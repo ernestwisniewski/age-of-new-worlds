@@ -15,12 +15,12 @@ and `city_yield_breakdown_view_model.dart` with its rows/text parts.
 | Manual/automatic/idle worked fields, allowed selection limit | `CityWorkedHexOptions` | Commands and map overlay connected |
 | Expansion candidate order, score, distance, tile yields and preferred choice | `CityExpansionOptions` | Commands and map overlay connected |
 | Tile contributions: center, population, worker, passive improvement, artifact | `CityYieldQuery` | Exact contribution transport exists; current panel only displays the tile total |
-| Building, river, specialization, technology and wonder contributions | Shared Rust city settlement calculation | Missing aggregate city inspection contract and breakdown UI |
-| Gross food, population upkeep, net food and actual food deposit | Rust city settlement calculation | Missing contract; tile food must not be labelled deposited food |
-| Growth threshold and ETA/stagnation | Paced Rust growth cost, current storage and actual deposit | Missing contract and presentation; no Dart growth formula |
-| Gold and production modifiers, stability and rounding adjustments | Rust settlement, in its actual operation order | Missing exact breakdown contract; rows must reconcile with returned totals |
-| City science: base, diminished building yield, specialization, technology, cap, artifacts, wonders, active project | Shared Rust research settlement and production forecast | Missing complete per-city breakdown; production inspection already exposes passive before/after totals |
-| Core city, distance, connected territory and cohesion charge | Shared Rust stability settlement | Only empire-wide cohesion is projected; add own-city detail without deriving it in Flutter |
+| Building, river, specialization, technology and wonder contributions | Shared Rust city settlement calculation | Core `city_economy_details` available; transport and breakdown UI remain |
+| Gross food, population upkeep, net food and actual food deposit | Rust city settlement calculation | Core exposes separate food values; transport/UI remain |
+| Growth threshold and ETA/stagnation | Paced Rust growth cost, current storage and actual deposit | Core returns paced threshold and conditional ETA; transport/UI remain |
+| Gold and production modifiers, stability and rounding adjustments | Rust settlement, in its actual operation order | Core source rows reconcile to net totals; transport/UI remain |
+| City science: base, diminished building yield, specialization, technology, cap, artifacts, wonders, active project | Shared Rust research settlement and production forecast | Core exposes all sources and the cap adjustment; transport/UI remain |
+| Core city, distance, connected territory and cohesion charge | Shared Rust stability settlement | Shared core-city/distance/connectivity/charge inspection available; transport/UI remain |
 | Stored artifact title, illustration and authored bonus description | Recipient-filtered artifact projection plus existing catalog | Transport exists; city summary remains |
 | Objectives on owned city territory, hold/contested/completed state and public rewards | Own territory, authored objectives and recipient objective progress | Objective panel already has safe live progress; city summary must reuse it |
 | Production catalog, target inspection, sorting, rush and specialization actions | Production queries/commands | Connected; see `production-field-map.md` |
@@ -53,3 +53,5 @@ Validation must include reconciliation with actual turn settlement, research cap
 river/technology capacity, disconnected or captured cities, foreign recipients,
 local/server equality and save/replay, followed by the three screen sizes and six
 locales at 200% text.
+
+Core semantics and validation: `city-economy-inspection.md`.

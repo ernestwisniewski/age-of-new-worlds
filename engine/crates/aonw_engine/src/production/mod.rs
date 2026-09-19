@@ -41,6 +41,6 @@ pub(crate) use commands::{
 pub(crate) use options::query_options;
 pub(crate) use rush::apply_rush;
 pub(crate) use turn::{
-    ResearchProjectScience, advance_turn_production, selected_research_project_science,
-    selected_wealth_project_gold,
+    ResearchProjectScience, advance_turn_production, city_economy_project,
+    selected_research_project_science, selected_wealth_project_gold,
 };

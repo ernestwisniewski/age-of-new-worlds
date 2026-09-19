@@ -33,6 +33,26 @@ const SCIENCE_BUILDINGS: [CityBuildingType; 3] = [
 ];
 
 #[test]
+fn city_inspection_separates_diminishing_buildings_from_artifacts_and_wonders() {
+    let (map, state, actor) = fixture();
+    let details = GameEngine::city_economy_details(
+        &state,
+        EngineContext::canonical(&actor, &map, RulesetDefinition::standard()),
+        aonw_engine::CityYieldQuery::new(9, state.cities()[0].id()),
+    )
+    .expect("city details");
+    assert_eq!(details.science.base, 2);
+    assert_eq!(details.science.buildings, 6);
+    assert_eq!(details.science.specialization, 2);
+    assert_eq!(details.science.technology, 0);
+    assert_eq!(details.science.cap_adjustment, 0);
+    assert_eq!(details.science.artifacts, 1);
+    assert_eq!(details.science.wonders, 1);
+    assert_eq!(details.science.project, 0);
+    assert_eq!(details.science.total, 12);
+}
+
+#[test]
 fn options_own_availability_cost_progress_prerequisites_and_boosts() {
     let (map, state, actor) = fixture();
     let context = EngineContext::canonical(&actor, &map, RulesetDefinition::standard());

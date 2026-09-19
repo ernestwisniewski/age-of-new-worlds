@@ -78,8 +78,10 @@ pub use diplomacy_policy::{
     DiplomacyPolicyQuery,
 };
 pub use economy::{
-    CityGoldIncomeSource, CityYieldBreakdown, CityYieldContribution, CityYieldContributionKind,
-    CityYieldQuery, EconomyForecast, EconomyForecastQuery, EconomyQueryError, StabilityBreakdown,
+    CityCohesionDetails, CityEconomyDetails, CityEconomyProject, CityEconomySource,
+    CityEconomySourceKind, CityGoldIncomeSource, CityGrowthDetails, CityScienceDetails,
+    CityYieldBreakdown, CityYieldContribution, CityYieldContributionKind, CityYieldQuery,
+    EconomyForecast, EconomyForecastQuery, EconomyQueryError, StabilityBreakdown,
     StrategicResourceAllocation, StrategicResourceBalance, StrategicResourceDeposit,
     StrategicResourceInventory, StrategicResourceProjection, StrategicResourceProjectionQuery,
     StrategicResourceSource, TreasuryWarning, UnitUpkeepBreakdown, UnitUpkeepSource,

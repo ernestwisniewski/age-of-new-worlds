@@ -34,6 +34,17 @@ fn economy_growth_uses_pre_growth_output_and_settles_claim_resources_gold_and_up
         claimed,
     } = economy_growth_fixture();
 
+    let inspection = GameEngine::city_economy_details(
+        &state,
+        EngineContext::canonical(&p1, &map, rules),
+        aonw_engine::CityYieldQuery::new(7, &city_id),
+    )
+    .expect("city economy inspection");
+    assert_eq!(inspection.growth.estimated_turns, Some(1));
+    assert!(!inspection.growth.growth_halted);
+    assert_eq!(inspection.net_yield.gold, 5);
+    assert_eq!(inspection.net_yield.production, 4);
+
     let transition = GameEngine::apply_player_owned(
         state,
         EngineContext::canonical(&p2, &map, rules),
@@ -44,6 +55,11 @@ fn economy_growth_uses_pre_growth_output_and_settles_claim_resources_gold_and_up
     let city = transition.state().city(&city_id).expect("updated city");
     assert_eq!(city.population(), 2);
     assert_eq!(city.stored_food(), 0);
+    assert_eq!(
+        city.stored_food(),
+        inspection.growth.stored_food + inspection.growth.food_deposit
+            - inspection.growth.growth_cost
+    );
     assert!(city.controlled_hexes().contains(&claimed));
     assert_eq!(
         city.production_queue()

@@ -24,6 +24,8 @@ use aonw_engine::{
 
 #[path = "production/availability.rs"]
 mod availability;
+#[path = "production/city_economy.rs"]
+mod city_economy;
 #[path = "production/constraints.rs"]
 mod constraints;
 #[path = "production/details.rs"]

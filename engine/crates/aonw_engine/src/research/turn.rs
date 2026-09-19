@@ -138,14 +138,25 @@ pub(crate) fn passive_city_science(
     context: EngineContext<'_>,
     city: &City,
 ) -> Result<i64, ResearchError> {
+    Ok(city_science_details(state, context, city, 0)?.total)
+}
+
+pub(crate) fn city_science_details(
+    state: &GameState,
+    context: EngineContext<'_>,
+    city: &City,
+    project: i64,
+) -> Result<crate::CityScienceDetails, ResearchError> {
     let player = city.owner_player_id();
     let effects = TechnologyUnlockQuery::new(context.ruleset(), player_research(state, player))
         .effect_summary()?;
-    checked_sum([
-        base_city_science(context, city, i64::from(effects.city_science_bonus))?,
-        artifact_science_for_city(state, city.id())?,
-        wonder_science_per_city(state, context, player)?,
-    ])
+    let mut details =
+        base_city_science_details(context, city, i64::from(effects.city_science_bonus))?;
+    details.artifacts = artifact_science_for_city(state, city.id())?;
+    details.wonders = wonder_science_per_city(state, context, player)?;
+    details.project = project;
+    details.total = checked_sum([details.total, details.artifacts, details.wonders, project])?;
+    Ok(details)
 }
 
 fn base_city_science(
@@ -153,6 +164,14 @@ fn base_city_science(
     city: &City,
     technology_bonus: i64,
 ) -> Result<i64, ResearchError> {
+    Ok(base_city_science_details(context, city, technology_bonus)?.total)
+}
+
+fn base_city_science_details(
+    context: EngineContext<'_>,
+    city: &City,
+    technology_bonus: i64,
+) -> Result<crate::CityScienceDetails, ResearchError> {
     let balance = context.ruleset().science_balance();
     let specialization = i64::from(matches!(
         city.specialization(),
@@ -166,7 +185,18 @@ fn base_city_science(
         buildings,
     ])?;
     let cap = balance.max_science_per_city();
-    Ok(if cap > 0 { uncapped.min(cap) } else { uncapped })
+    let total = if cap > 0 { uncapped.min(cap) } else { uncapped };
+    Ok(crate::CityScienceDetails {
+        base: balance.base_science_per_city(),
+        buildings,
+        specialization,
+        technology: technology_bonus,
+        cap_adjustment: total
+            .checked_sub(uncapped)
+            .ok_or_else(|| invalid("science cap adjustment overflow"))?,
+        total,
+        ..crate::CityScienceDetails::default()
+    })
 }
 
 fn building_science(context: EngineContext<'_>, city: &City) -> Result<i64, ResearchError> {

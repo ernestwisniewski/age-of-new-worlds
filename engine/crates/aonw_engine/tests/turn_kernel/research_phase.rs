@@ -35,6 +35,13 @@ fn research_project_contributes_to_the_supported_research_processor() {
         TurnProcessor::Research.requirement(&state, &map, std::slice::from_ref(&p2)),
         ProcessorRequirement::RequiredAndSupported
     );
+    let inspection = GameEngine::city_economy_details(
+        &state,
+        EngineContext::canonical(&p2, &map, ruleset),
+        aonw_engine::CityYieldQuery::new(7, state.cities()[0].id()),
+    )
+    .expect("research city inspection");
+    assert_eq!(inspection.science.project, 1);
     let transition = GameEngine::apply_player_owned(
         state,
         EngineContext::canonical(&p1, &map, ruleset),
@@ -47,6 +54,7 @@ fn research_project_contributes_to_the_supported_research_processor() {
     };
     assert_eq!(event.player_id(), &p2);
     assert_eq!(event.points(), 3);
+    assert_eq!(event.points(), inspection.science.total);
     assert!(matches!(transition.events()[1], DomainEvent::TurnEnded(_)));
 }
 

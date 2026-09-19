@@ -95,6 +95,36 @@ pub(crate) fn selected_research_project_science(
         .collect()
 }
 
+pub(crate) fn city_economy_project(
+    state: &GameState,
+    context: EngineContext<'_>,
+    city: &City,
+    base_production: i64,
+) -> Result<Option<crate::CityEconomyProject>, ProductionError> {
+    let Some(CityProductionTarget::Project(kind)) = city
+        .production_queue()
+        .map(aonw_domain::CityProductionQueue::target)
+    else {
+        return Ok(None);
+    };
+    let production = target_production(
+        state,
+        context,
+        city,
+        CityProductionTarget::Project(kind),
+        base_production,
+    )?;
+    let divisor = context
+        .ruleset()
+        .production()
+        .project_divisor(kind == CityProjectType::Research);
+    Ok(Some(crate::CityEconomyProject {
+        kind,
+        production,
+        output: project_output(production, divisor)?,
+    }))
+}
+
 /// Advances every scoped player's production in canonical player and city order.
 pub(crate) fn advance_turn_production(
     prepared: crate::economy::PreparedEconomyTurn,

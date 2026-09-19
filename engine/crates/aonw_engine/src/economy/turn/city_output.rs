@@ -15,6 +15,23 @@ pub(crate) struct CityTurnOutput {
     pub(crate) production: i64,
 }
 
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct CityTurnCalculation {
+    pub(crate) output: CityTurnOutput,
+    pub(crate) building: YieldValue,
+    pub(crate) wonder: YieldValue,
+    pub(crate) specialization: YieldValue,
+    pub(crate) technology: YieldValue,
+    pub(crate) gold_after_technology: i64,
+    pub(crate) gold_after_wonders: i64,
+    pub(crate) production_after_stability: i64,
+    pub(crate) population_food: i64,
+    pub(crate) net_food: i64,
+    pub(crate) food_after_buildings: i64,
+    pub(crate) stability_food_bonus: i64,
+    pub(crate) growth_halted: bool,
+}
+
 pub(crate) fn city_turn_output(
     state: &GameState,
     context: EngineContext<'_>,
@@ -27,13 +44,22 @@ pub(crate) fn city_turn_output(
     )
     .map_err(error)?
     .total();
+    Ok(city_turn_calculation(state, context, city, tile)?.output)
+}
+
+pub(crate) fn city_turn_calculation(
+    state: &GameState,
+    context: EngineContext<'_>,
+    city: &City,
+    tile: YieldValue,
+) -> Result<CityTurnCalculation, EconomyTurnError> {
     let building = building_yield(context, city)?;
     let (wonder, wonder_gold, wonder_production) = wonder_yield(state, context, city)?;
     let specialization = specialization_yield(city.specialization());
     let (technology, technology_gold) = technology_yield(state, context, city)?;
     let gross = checked_sum([tile, building, wonder, specialization, technology])?;
-    let gold = add_scaled(gross.gold, technology_gold)?;
-    let gold = add_scaled(gold, wonder_gold)?;
+    let gold_after_technology = add_scaled(gross.gold, technology_gold)?;
+    let gold_after_wonders = add_scaled(gold_after_technology, wonder_gold)?;
     let stability = state
         .economy()
         .player_stability_net()
@@ -41,12 +67,12 @@ pub(crate) fn city_turn_output(
         .copied()
         .unwrap_or_default();
     let modifier = context.ruleset().economy().stability_modifier(stability);
-    let gold = scale_floor(gold, i64::from(modifier.gold_basis_points()))?.max(0);
-    let production = scale_floor(
+    let gold = scale_floor(gold_after_wonders, i64::from(modifier.gold_basis_points()))?.max(0);
+    let production_after_stability = scale_floor(
         gross.production.max(0),
         i64::from(modifier.production_basis_points()),
     )?;
-    let production = add_scaled(production, wonder_production)?;
+    let production = add_scaled(production_after_stability, wonder_production)?;
     let population_food = context
         .ruleset()
         .economy()
@@ -58,12 +84,15 @@ pub(crate) fn city_turn_output(
         .checked_sub(population_food)
         .ok_or_else(|| error("city food calculation overflow"))?
         .max(0);
-    let food_deposit = if modifier.halts_growth() {
-        0
+    let growth_halted = modifier.halts_growth();
+    let (food_after_buildings, stability_food_bonus, food_deposit) = if growth_halted {
+        (0, 0, 0)
     } else {
-        food_after_buildings(context, city, net_food)?
+        let food = food_after_buildings(context, city, net_food)?;
+        let deposit = food
             .checked_add(modifier.food_bonus())
-            .ok_or_else(|| error("city food deposit overflow"))?
+            .ok_or_else(|| error("city food deposit overflow"))?;
+        (food, modifier.food_bonus(), deposit)
     };
     let pace = state
         .match_lifecycle()
@@ -76,12 +105,26 @@ pub(crate) fn city_turn_output(
         .economy()
         .paced_growth_cost(city.population(), city.territory_hex_count(), pace)
         .ok_or_else(|| error("city growth cost overflow"))?;
-    Ok(CityTurnOutput {
-        gross_yield: gross,
-        food_deposit,
-        growth_cost,
-        gold,
-        production,
+    Ok(CityTurnCalculation {
+        output: CityTurnOutput {
+            gross_yield: gross,
+            food_deposit,
+            growth_cost,
+            gold,
+            production,
+        },
+        building,
+        wonder,
+        specialization,
+        technology,
+        gold_after_technology,
+        gold_after_wonders,
+        production_after_stability,
+        population_food,
+        net_food,
+        food_after_buildings,
+        stability_food_bonus,
+        growth_halted,
     })
 }
 

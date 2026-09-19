@@ -10,6 +10,8 @@ use crate::{CombatTarget, DomainEvent, StabilityBandChangedEvent};
 use super::EconomyTurnError;
 
 mod calculation;
+mod cohesion;
+pub(crate) use cohesion::city_cohesion_details;
 
 use calculation::{StabilityFactors, stability_band, stability_breakdown, territory_shares};
 
