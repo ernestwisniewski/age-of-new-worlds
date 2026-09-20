@@ -1,0 +1,253 @@
+{
+  "apiVersion": 33,
+  "outcome": {
+    "status": "success",
+    "response": {
+      "type": "query",
+      "result": {
+        "type": "cityEconomyDetails",
+        "stamp": {
+          "revision": 8,
+          "stateDigest": "digest",
+          "mapHash": "map",
+          "rulesetHash": "rules"
+        },
+        "cityId": "city-1",
+        "details": {
+          "tileContributions": [
+            {
+              "kind": "center",
+              "coordinate": {
+                "col": 2,
+                "row": 2
+              },
+              "value": {
+                "food": 3,
+                "production": 2,
+                "gold": 1,
+                "defense": 2
+              }
+            },
+            {
+              "kind": "population",
+              "coordinate": {
+                "col": 3,
+                "row": 2
+              },
+              "value": {
+                "food": 2,
+                "production": 1,
+                "gold": 0,
+                "defense": 0
+              }
+            }
+          ],
+          "tileYield": {
+            "food": 5,
+            "production": 3,
+            "gold": 1,
+            "defense": 2
+          },
+          "sources": [
+            {
+              "kind": "center",
+              "count": 1,
+              "value": {
+                "food": 3,
+                "production": 2,
+                "gold": 1,
+                "defense": 2
+              }
+            },
+            {
+              "kind": "population",
+              "count": 1,
+              "value": {
+                "food": 2,
+                "production": 1,
+                "gold": 0,
+                "defense": 0
+              }
+            },
+            {
+              "kind": "worker",
+              "count": 0,
+              "value": {
+                "food": 0,
+                "production": 0,
+                "gold": 0,
+                "defense": 0
+              }
+            },
+            {
+              "kind": "passiveImprovement",
+              "count": 0,
+              "value": {
+                "food": 0,
+                "production": 0,
+                "gold": 0,
+                "defense": 0
+              }
+            },
+            {
+              "kind": "artifact",
+              "count": 0,
+              "value": {
+                "food": 0,
+                "production": 0,
+                "gold": 0,
+                "defense": 0
+              }
+            },
+            {
+              "kind": "buildings",
+              "count": 2,
+              "value": {
+                "food": 1,
+                "production": 1,
+                "gold": 0,
+                "defense": 0
+              }
+            },
+            {
+              "kind": "wonders",
+              "count": 1,
+              "value": {
+                "food": 0,
+                "production": 0,
+                "gold": 1,
+                "defense": 0
+              }
+            },
+            {
+              "kind": "technology",
+              "count": 0,
+              "value": {
+                "food": 0,
+                "production": 1,
+                "gold": 0,
+                "defense": 0
+              }
+            },
+            {
+              "kind": "specialization",
+              "count": 0,
+              "value": {
+                "food": 0,
+                "production": 0,
+                "gold": 0,
+                "defense": 0
+              }
+            },
+            {
+              "kind": "technologyGoldBonus",
+              "count": 0,
+              "value": {
+                "food": 0,
+                "production": 0,
+                "gold": 1,
+                "defense": 0
+              }
+            },
+            {
+              "kind": "wonderGoldBonus",
+              "count": 0,
+              "value": {
+                "food": 0,
+                "production": 0,
+                "gold": 0,
+                "defense": 0
+              }
+            },
+            {
+              "kind": "stability",
+              "count": 0,
+              "value": {
+                "food": 0,
+                "production": -1,
+                "gold": -1,
+                "defense": 0
+              }
+            },
+            {
+              "kind": "wonderProductionBonus",
+              "count": 0,
+              "value": {
+                "food": 0,
+                "production": 1,
+                "gold": 0,
+                "defense": 0
+              }
+            },
+            {
+              "kind": "populationUpkeep",
+              "count": 0,
+              "value": {
+                "food": -2,
+                "production": 0,
+                "gold": 0,
+                "defense": 0
+              }
+            },
+            {
+              "kind": "wealthProject",
+              "count": 0,
+              "value": {
+                "food": 0,
+                "production": 0,
+                "gold": 0,
+                "defense": 0
+              }
+            }
+          ],
+          "grossYield": {
+            "food": 6,
+            "production": 5,
+            "gold": 2,
+            "defense": 2
+          },
+          "netYield": {
+            "food": 4,
+            "production": 5,
+            "gold": 2,
+            "defense": 2
+          },
+          "growth": {
+            "storedFood": 7,
+            "growthCost": 20,
+            "populationUpkeep": 2,
+            "netFood": 4,
+            "foodAfterBuildings": 5,
+            "stabilityFoodBonus": 0,
+            "foodDeposit": 5,
+            "growthHalted": false,
+            "estimatedTurns": 3
+          },
+          "science": {
+            "base": 2,
+            "buildings": 6,
+            "specialization": 2,
+            "technology": 1,
+            "capAdjustment": -3,
+            "artifacts": 1,
+            "wonders": 1,
+            "project": 3,
+            "total": 13
+          },
+          "cohesion": {
+            "coreCityId": "city-1",
+            "distance": 0,
+            "connected": true,
+            "cost": 0
+          },
+          "maxControlledHexes": 7,
+          "project": {
+            "kind": "research",
+            "production": 5,
+            "output": 3
+          }
+        }
+      }
+    }
+  }
+}

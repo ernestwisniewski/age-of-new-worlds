@@ -138,3 +138,27 @@ pub(super) fn dispatch_production_options_query(
         options,
     })
 }
+
+pub(super) fn dispatch_city_economy_details(
+    session: &Session,
+    request: &CityYieldRequest,
+    workspace: &mut MovementSearchWorkspace,
+) -> Result<RuntimeQueryResult, RuntimeError> {
+    let result = GameEngine::query_with_workspace(
+        session.state(),
+        session.context(),
+        GameQuery::CityEconomyDetails(CityYieldQuery::new(
+            request.expected_revision,
+            &request.city_id,
+        )),
+        workspace,
+    )
+    .map_err(RuntimeError::Query)?;
+    let QueryResult::CityEconomyDetails(details) = result else {
+        unreachable!("city economy query returns city economy")
+    };
+    Ok(RuntimeQueryResult::CityEconomyDetails {
+        stamp: session.stamp(),
+        details,
+    })
+}

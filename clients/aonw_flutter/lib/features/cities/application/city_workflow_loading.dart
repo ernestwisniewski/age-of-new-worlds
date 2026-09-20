@@ -7,49 +7,60 @@ extension CityWorkflowLoading on CityWorkflow {
     required CityStatePublisher publish,
     required CityDisposed isDisposed,
   }) async {
-    final current = _selectedCity(readState(), cityId);
-    if (current == null) return;
-    final revision = current.recipient.stamp.revision;
+    final selected = _selectedCity(readState(), cityId);
+    if (selected == null || selected.interaction.city!.commandPending) return;
+    final current = selected.withInteraction(
+      selected.interaction.copyWith(
+        city: selected.interaction.city!.copyWith(
+          loading: true,
+          clearInspection: true,
+          clearFailure: true,
+          correlationId: ++_correlationId,
+        ),
+      ),
+    );
+    publish(current);
     try {
       final inspection = await _session.inspectCity(
-        expectedRevision: revision,
+        expectedRevision: current.recipient.stamp.revision,
         cityId: cityId,
       );
       if (isDisposed()) return;
-      final ready = _selectedCityAtRevision(readState(), cityId, revision);
+      final ready = _selectedCityForRequest(readState(), current);
       if (ready == null) return;
       publish(
         ready.withInteraction(
           ready.interaction.copyWith(
-            city: CityState(
-              cityId: cityId,
+            city: ready.interaction.city!.copyWith(
+              loading: false,
               inspection: inspection,
-              managementMode: ready.interaction.city?.managementMode,
             ),
           ),
         ),
       );
-    } on CitySessionException catch (error, stackTrace) {
-      _loadFailure(
-        error,
-        stackTrace,
-        subjectId: cityId,
-        founding: false,
-        expectedRevision: revision,
-        readState: readState,
-        publish: publish,
-        isDisposed: isDisposed,
-      );
     } on Object catch (error, stackTrace) {
-      _unexpectedLoadFailure(
-        error,
-        stackTrace,
-        subjectId: cityId,
-        founding: false,
-        expectedRevision: revision,
-        readState: readState,
-        publish: publish,
-        isDisposed: isDisposed,
+      if (isDisposed()) return;
+      final ready = _selectedCityForRequest(readState(), current);
+      if (ready == null) return;
+      if (error is CitySessionException) {
+        _report(error, stackTrace);
+      } else {
+        _diagnosticReporter('unexpected_city_failure', error, stackTrace);
+      }
+      publish(
+        ready.withInteraction(
+          ready.interaction.copyWith(
+            city: ready.interaction.city!.copyWith(
+              loading: false,
+              clearInspection: true,
+              failure: CityFailureView(
+                error is CitySessionException
+                    ? _failureCode(error.code)
+                    : CityFailureCode.requestFailed,
+              ),
+            ),
+          ),
+        ),
       );
     }
   }

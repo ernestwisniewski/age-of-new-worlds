@@ -1,5 +1,6 @@
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
+import 'city_economy_view.dart';
 
 final class CityView {
   CityView({
@@ -212,11 +213,13 @@ final class CityInspectionView {
     required this.workedHexes,
     required this.expansion,
     required this.cityYield,
+    required this.economy,
   });
 
   final CityWorkedHexOptionsView workedHexes;
   final CityExpansionOptionsView expansion;
   final CityYieldView cityYield;
+  final CityEconomyView economy;
 }
 
 sealed class CityActionView {

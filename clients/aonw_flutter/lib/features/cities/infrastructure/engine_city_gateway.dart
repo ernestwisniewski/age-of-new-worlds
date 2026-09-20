@@ -78,9 +78,9 @@ final class EngineCityGateway {
         ),
         send,
       );
-      final cityYield = await _query<AonwCityYieldResult>(
+      final economy = await _query<AonwCityEconomyDetailsResult>(
         context,
-        AonwCityRequest.cityYield(
+        AonwCityRequest.economyDetails(
           expectedRevision: expectedRevision,
           cityId: cityId,
         ),
@@ -89,7 +89,12 @@ final class EngineCityGateway {
       return _mapper.inspection(
         worked: worked,
         expansion: expansion,
-        cityYield: cityYield,
+        economy: economy,
+        expectedStamp: context.player.stamp,
+        controlledCityIds: context.player.cities
+            .where((value) => value.ownedDetails != null)
+            .map((value) => value.id)
+            .toSet(),
         map: context.map,
         city: city,
         expectedRevision: expectedRevision,

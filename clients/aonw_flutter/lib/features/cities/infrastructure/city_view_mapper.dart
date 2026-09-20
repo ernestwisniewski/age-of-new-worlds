@@ -2,7 +2,10 @@ import 'package:aonw_engine_client/aonw_engine_client.dart';
 
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
+import '../read_model/city_economy_view.dart';
 import '../read_model/city_view.dart';
+
+part 'city_economy_view_mapper.dart';
 
 final class CityViewMapper {
   const CityViewMapper();
@@ -56,24 +59,52 @@ final class CityViewMapper {
   CityInspectionView inspection({
     required AonwCityWorkedHexOptionsResult worked,
     required AonwCityExpansionOptionsResult expansion,
-    required AonwCityYieldResult cityYield,
+    required AonwCityEconomyDetailsResult economy,
+    required SessionStampView expectedStamp,
+    required Set<String> controlledCityIds,
     required MapView map,
     required CityView city,
     required int expectedRevision,
   }) {
-    for (final stamp in [worked.stamp, expansion.stamp, cityYield.stamp]) {
+    for (final stamp in [worked.stamp, expansion.stamp, economy.stamp]) {
       _validateStamp(stamp, map: map, revision: expectedRevision);
+      if ((
+            stamp.revision,
+            stamp.stateDigest,
+            stamp.mapHash,
+            stamp.rulesetHash,
+          ) !=
+          (
+            expectedStamp.revision,
+            expectedStamp.stateDigest,
+            expectedStamp.mapHash,
+            expectedStamp.rulesetHash,
+          )) {
+        throw const FormatException(
+          'City inspection does not match the recipient state.',
+        );
+      }
     }
     if (worked.cityId != city.id ||
         expansion.cityId != city.id ||
-        cityYield.cityId != city.id ||
+        economy.cityId != city.id ||
+        !controlledCityIds.contains(economy.details.cohesion.coreCityId) ||
         _coordinate(worked.center, map) != city.center) {
       throw const FormatException('City inspection mismatches request.');
     }
     return CityInspectionView(
       workedHexes: _worked(worked, map),
       expansion: _expansion(expansion, map),
-      cityYield: _yield(cityYield, map),
+      cityYield: _yield(
+        AonwCityYieldResult(
+          stamp: economy.stamp,
+          cityId: economy.cityId,
+          contributions: economy.details.tileContributions,
+          total: economy.details.tileYield,
+        ),
+        map,
+      ),
+      economy: _cityEconomy(economy),
     );
   }
 

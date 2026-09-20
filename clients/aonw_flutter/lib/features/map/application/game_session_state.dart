@@ -117,6 +117,17 @@ final class GameSessionReady extends GameSessionState {
       scene: scene.withPlayer(value),
       interaction: identityChanged
           ? interaction.copyWith(
+              clearCity:
+                  recipient.actorPlayerId != value.actorPlayerId ||
+                  (interaction.city?.cityId != null &&
+                      value.controlledCityById(interaction.city!.cityId!) ==
+                          null),
+              city: interaction.city?.copyWith(
+                clearInspection: true,
+                loading: interaction.city?.cityId == null
+                    ? interaction.city?.loading
+                    : false,
+              ),
               production: interaction.production?.invalidateInspection(
                 clear:
                     recipient.actorPlayerId != value.actorPlayerId ||

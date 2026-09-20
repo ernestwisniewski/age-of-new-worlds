@@ -6,6 +6,11 @@ use crate::{
 
 mod artifact;
 mod city;
+mod city_economy;
+pub use city_economy::{
+    CityCohesionDetailsDto, CityEconomyDetailsDto, CityEconomyProjectDto, CityEconomySourceDto,
+    CityEconomySourceKindDto, CityGrowthDetailsDto, CityScienceDetailsDto,
+};
 mod diplomacy;
 mod economy;
 mod hud_status;

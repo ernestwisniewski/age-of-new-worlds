@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/match_identity_test_fixture.dart';
 
 part 'native_production_details_smoke.dart';
+part 'native_city_economy_smoke.dart';
 
 void main() {
   test(
@@ -171,6 +172,7 @@ Future<AonwSessionStamp> _inspectAndConfigure(
     AonwCityRequest.cityYield(expectedRevision: revision, cityId: cityId),
   );
   expect(cityYield.contributions, isNotEmpty);
+  await _inspectCityEconomy(session, cityId, revision);
   expect(worked.availableHexes, isNotEmpty);
   expect(expansion.candidates, isNotEmpty);
 
@@ -275,6 +277,13 @@ Future<void> _assertForeignRecipient(
   );
   expect(privateQuery.isSuccess, isFalse);
   expect(privateQuery.error?.code, 'city_not_controlled');
+  final privateEconomy = await session.send(
+    AonwCityRequest.economyDetails(
+      expectedRevision: snapshot.stamp.revision,
+      cityId: cityId,
+    ),
+  );
+  expect(privateEconomy.error?.code, 'city_not_controlled');
   final privateProduction = await session.send(
     AonwProductionRequest.options(
       expectedRevision: snapshot.stamp.revision,
@@ -301,6 +310,14 @@ Future<void> _assertPersistence(
     AonwClientRequest.openSave(mapDocument: mapDocument, saveDocument: save),
   )).require<AonwSaveOpenedResponse>().stamp;
   expect(reopened.stateDigest, finalStamp.stateDigest);
+  final snapshot = (await session.send(
+    AonwClientRequest.snapshot(),
+  )).require<AonwSnapshotResponse>().snapshot;
+  await _inspectCityEconomy(
+    session,
+    snapshot.cities.single.id,
+    reopened.revision,
+  );
   final verification = (await session.send(
     AonwClientRequest.verifyReplay(
       mapDocument: mapDocument,

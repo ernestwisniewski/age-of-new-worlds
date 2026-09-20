@@ -73,6 +73,10 @@ extension CityWorkflowCommands on CityWorkflow {
     final synchronized = error.resyncedPlayer == null
         ? ready
         : ready.withRecipient(error.resyncedPlayer!);
+    if (synchronized.interaction.city == null) {
+      publish(synchronized);
+      return;
+    }
     publish(
       synchronized.withInteraction(
         synchronized.interaction.copyWith(

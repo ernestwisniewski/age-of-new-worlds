@@ -130,6 +130,8 @@ pub enum RuntimeQuery {
     CityExpansionOptions(CityExpansionOptionsRequest),
     /// Checked tile-level city yield.
     CityYield(CityYieldRequest),
+    /// Complete city settlement evidence.
+    CityEconomyDetails(CityYieldRequest),
     /// Technology-gated actor-owned extraction projection.
     StrategicResourceProjection(StrategicResourceProjectionRequest),
     /// Complete city-production options and blockers.
@@ -255,6 +257,13 @@ pub enum RuntimeQueryResult {
         /// Engine-owned query result.
         breakdown: CityYieldBreakdown,
     },
+    /// Complete city settlement evidence, boxed to bound cache entry size.
+    CityEconomyDetails {
+        /// Complete recipient and state identity.
+        stamp: SessionStamp,
+        /// Owned city economy.
+        details: Box<aonw_engine::CityEconomyDetails>,
+    },
     /// Engine-owned strategic resource projection.
     StrategicResourceProjection {
         /// Version and authoritative identity metadata.
@@ -331,6 +340,9 @@ pub(crate) fn dispatch_query(
             dispatch_city_expansion_query(session, &request, workspace)
         }
         RuntimeQuery::CityYield(request) => dispatch_city_yield_query(session, &request, workspace),
+        RuntimeQuery::CityEconomyDetails(request) => {
+            read_models::dispatch_city_economy_details(session, &request, workspace)
+        }
         RuntimeQuery::StrategicResourceProjection(request) => {
             dispatch_strategic_resource_query(session, request, workspace)
         }

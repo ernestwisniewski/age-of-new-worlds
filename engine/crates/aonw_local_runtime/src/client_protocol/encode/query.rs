@@ -59,6 +59,9 @@ pub(crate) fn query_result(value: &RuntimeQueryResult) -> ClientQueryResultDto {
             stamp: value_stamp,
             options,
         } => encode_production_options(*value_stamp, options),
+        RuntimeQueryResult::CityEconomyDetails { stamp, details } => {
+            aonw_contract_mapping::encode_city_economy_details(*stamp, details)
+        }
         RuntimeQueryResult::ProductionDetails { stamp, details } => {
             aonw_contract_mapping::encode_production_details(*stamp, details)
         }

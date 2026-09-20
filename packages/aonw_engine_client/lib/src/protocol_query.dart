@@ -12,6 +12,8 @@ import 'package:aonw_engine_client/src/protocol_values.dart';
 
 part 'protocol_city_planning_query.dart';
 part 'protocol_city_query.dart';
+part 'protocol_city_economy_query.dart';
+part 'protocol_city_economy_values.dart';
 part 'protocol_hex_query.dart';
 part 'protocol_turn_actions_query.dart';
 part 'protocol_production_query.dart';
@@ -53,6 +55,7 @@ final Map<String, _QueryResultParser> _queryResultParsers = {
   'cityWorkedHexOptions': AonwCityWorkedHexOptionsResult.fromJson,
   'cityExpansionOptions': AonwCityExpansionOptionsResult.fromJson,
   'cityYield': AonwCityYieldResult.fromJson,
+  'cityEconomyDetails': AonwCityEconomyDetailsResult.fromJson,
   'strategicResourceProjection': AonwStrategicResourceProjectionResult.fromJson,
   'productionOptions': AonwProductionOptionsResult.fromJson,
   'productionDetails': AonwProductionDetailsResult.fromJson,

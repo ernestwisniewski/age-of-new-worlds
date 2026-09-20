@@ -1,5 +1,8 @@
 //! Production protocol, runtime, save, and replay coverage.
 
+#[path = "production_runtime/city_economy.rs"]
+mod city_economy;
+
 use std::collections::BTreeMap;
 
 use aonw_content::{GridLayout, MapDefinition, RulesetDefinition, TerrainType, TileDefinition};

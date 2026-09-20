@@ -224,6 +224,15 @@ pub enum ClientQueryResultDto {
         /// Checked aggregate.
         total: YieldValueDto,
     },
+    /// Current settlement evidence for one controlled city.
+    CityEconomyDetails {
+        /// Complete recipient and state identity.
+        stamp: ClientSessionStampDto,
+        /// Controlled city identity.
+        city_id: String,
+        /// Checked city settlement sources, totals and progression.
+        details: Box<super::CityEconomyDetailsDto>,
+    },
     /// Technology-gated strategic resource output owned by the recipient.
     StrategicResourceProjection {
         /// Identity of the queried state.

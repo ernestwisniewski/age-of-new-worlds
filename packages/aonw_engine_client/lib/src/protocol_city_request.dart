@@ -50,6 +50,18 @@ abstract final class AonwCityRequest {
     },
   });
 
+  static AonwClientRequest economyDetails({
+    required int expectedRevision,
+    required String cityId,
+  }) => AonwClientRequest._({
+    'type': 'query',
+    'query': {
+      'type': 'cityEconomyDetails',
+      'expectedRevision': expectedRevision,
+      'cityId': cityId,
+    },
+  });
+
   static AonwClientRequest found({
     required int expectedRevision,
     required String founderUnitId,

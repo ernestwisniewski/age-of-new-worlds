@@ -5,6 +5,35 @@ GameSessionReady? _selectedCity(GameSessionState state, String cityId) =>
     ? state
     : null;
 
+GameSessionReady? _selectedCityForRequest(
+  GameSessionState state,
+  GameSessionReady requested,
+) {
+  final ready = _selectedCity(state, requested.interaction.city!.cityId!);
+  if (ready == null ||
+      ready.interaction.city!.correlationId !=
+          requested.interaction.city!.correlationId)
+    return null;
+  final before = requested.recipient;
+  final after = ready.recipient;
+  return (
+            before.actorPlayerId,
+            before.stamp.revision,
+            before.stamp.stateDigest,
+            before.stamp.mapHash,
+            before.stamp.rulesetHash,
+          ) ==
+          (
+            after.actorPlayerId,
+            after.stamp.revision,
+            after.stamp.stateDigest,
+            after.stamp.mapHash,
+            after.stamp.rulesetHash,
+          )
+      ? ready
+      : null;
+}
+
 GameSessionReady? _selectedUnit(GameSessionState state, String unitId) =>
     state is GameSessionReady && state.interaction.selectedUnitId == unitId
     ? state

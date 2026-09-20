@@ -43,6 +43,7 @@ CityFoundingOptionsView testCityFoundingOptionsView({
 CityInspectionView testCityInspectionView({
   String cityId = 'preview-city',
 }) => CityInspectionView(
+  economy: testCityEconomyView(cityId: cityId),
   workedHexes: CityWorkedHexOptionsView(
     stamp: testSessionStamp(),
     cityId: cityId,

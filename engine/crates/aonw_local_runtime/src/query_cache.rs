@@ -16,6 +16,7 @@ enum QueryKind {
     CityWorkedHexOptions,
     CityExpansionOptions,
     CityYield,
+    CityEconomyDetails,
     StrategicResourceProjection,
     ProductionOptions,
     ProductionDetails(aonw_domain::CityProductionTarget),
@@ -47,93 +48,7 @@ struct QueryCacheKey {
 
 impl QueryCacheKey {
     fn new(stamp: SessionStamp, request: &RuntimeQuery) -> Self {
-        let (expected_revision, subject, kind) = match request {
-            RuntimeQuery::CityPlanning(request) => (
-                request.expected_revision,
-                QuerySubject::Actor,
-                QueryKind::CityPlanning,
-            ),
-            RuntimeQuery::PendingTurnActions(request) => (
-                request.expected_revision,
-                QuerySubject::Actor,
-                QueryKind::PendingTurnActions,
-            ),
-            RuntimeQuery::HexInspection(request) => (
-                request.expected_revision,
-                QuerySubject::Actor,
-                QueryKind::HexInspection(request.coordinate),
-            ),
-            RuntimeQuery::ResearchOptions(request) => (
-                request.expected_revision,
-                QuerySubject::Actor,
-                QueryKind::ResearchOptions,
-            ),
-            RuntimeQuery::CityFoundingOptions(request) => (
-                request.expected_revision,
-                QuerySubject::Unit(request.founder_unit_id.clone()),
-                QueryKind::CityFoundingOptions,
-            ),
-            RuntimeQuery::CityWorkedHexOptions(request) => (
-                request.expected_revision,
-                QuerySubject::City(request.city_id.clone()),
-                QueryKind::CityWorkedHexOptions,
-            ),
-            RuntimeQuery::CityExpansionOptions(request) => (
-                request.expected_revision,
-                QuerySubject::City(request.city_id.clone()),
-                QueryKind::CityExpansionOptions,
-            ),
-            RuntimeQuery::CityYield(request) => (
-                request.expected_revision,
-                QuerySubject::City(request.city_id.clone()),
-                QueryKind::CityYield,
-            ),
-            RuntimeQuery::StrategicResourceProjection(request) => (
-                request.expected_revision,
-                QuerySubject::Actor,
-                QueryKind::StrategicResourceProjection,
-            ),
-            RuntimeQuery::ProductionOptions(request) => (
-                request.expected_revision,
-                QuerySubject::City(request.city_id.clone()),
-                QueryKind::ProductionOptions,
-            ),
-            RuntimeQuery::ProductionDetails(request) => (
-                request.expected_revision,
-                QuerySubject::City(request.city_id.clone()),
-                QueryKind::ProductionDetails(request.target),
-            ),
-            RuntimeQuery::ProductionBuildingRanks(request) => (
-                request.expected_revision,
-                QuerySubject::City(request.city_id.clone()),
-                QueryKind::ProductionBuildingRanks,
-            ),
-            RuntimeQuery::CombatPreview(request) => (
-                request.expected_revision,
-                QuerySubject::Unit(request.attacker_unit_id.clone()),
-                QueryKind::CombatPreview(request.defender),
-            ),
-            RuntimeQuery::Reachable(request) => (
-                request.expected_revision,
-                QuerySubject::Unit(request.unit_id.clone()),
-                QueryKind::Reachable,
-            ),
-            RuntimeQuery::RoutePlan(request) => (
-                request.expected_revision,
-                QuerySubject::Unit(request.unit_id.clone()),
-                QueryKind::RoutePlan(request.target),
-            ),
-            RuntimeQuery::UnitLogisticsOptions(request) => (
-                request.expected_revision,
-                QuerySubject::Unit(request.unit_id.clone()),
-                QueryKind::UnitLogisticsOptions,
-            ),
-            RuntimeQuery::WorkerOptions(request) => (
-                request.expected_revision,
-                QuerySubject::Unit(request.unit_id.clone()),
-                QueryKind::WorkerOptions,
-            ),
-        };
+        let (expected_revision, subject, kind) = query_identity(request);
         Self {
             revision: stamp.revision.get(),
             expected_revision,
@@ -143,6 +58,101 @@ impl QueryCacheKey {
             ruleset_hash: stamp.ruleset_hash,
             kind,
         }
+    }
+}
+
+fn query_identity(request: &RuntimeQuery) -> (u64, QuerySubject, QueryKind) {
+    match request {
+        RuntimeQuery::CityPlanning(request) => (
+            request.expected_revision,
+            QuerySubject::Actor,
+            QueryKind::CityPlanning,
+        ),
+        RuntimeQuery::PendingTurnActions(request) => (
+            request.expected_revision,
+            QuerySubject::Actor,
+            QueryKind::PendingTurnActions,
+        ),
+        RuntimeQuery::HexInspection(request) => (
+            request.expected_revision,
+            QuerySubject::Actor,
+            QueryKind::HexInspection(request.coordinate),
+        ),
+        RuntimeQuery::ResearchOptions(request) => (
+            request.expected_revision,
+            QuerySubject::Actor,
+            QueryKind::ResearchOptions,
+        ),
+        RuntimeQuery::CityFoundingOptions(request) => (
+            request.expected_revision,
+            QuerySubject::Unit(request.founder_unit_id.clone()),
+            QueryKind::CityFoundingOptions,
+        ),
+        RuntimeQuery::CityWorkedHexOptions(request) => (
+            request.expected_revision,
+            QuerySubject::City(request.city_id.clone()),
+            QueryKind::CityWorkedHexOptions,
+        ),
+        RuntimeQuery::CityExpansionOptions(request) => (
+            request.expected_revision,
+            QuerySubject::City(request.city_id.clone()),
+            QueryKind::CityExpansionOptions,
+        ),
+        RuntimeQuery::CityYield(request) => (
+            request.expected_revision,
+            QuerySubject::City(request.city_id.clone()),
+            QueryKind::CityYield,
+        ),
+        RuntimeQuery::CityEconomyDetails(request) => (
+            request.expected_revision,
+            QuerySubject::City(request.city_id.clone()),
+            QueryKind::CityEconomyDetails,
+        ),
+        RuntimeQuery::StrategicResourceProjection(request) => (
+            request.expected_revision,
+            QuerySubject::Actor,
+            QueryKind::StrategicResourceProjection,
+        ),
+        RuntimeQuery::ProductionOptions(request) => (
+            request.expected_revision,
+            QuerySubject::City(request.city_id.clone()),
+            QueryKind::ProductionOptions,
+        ),
+        RuntimeQuery::ProductionDetails(request) => (
+            request.expected_revision,
+            QuerySubject::City(request.city_id.clone()),
+            QueryKind::ProductionDetails(request.target),
+        ),
+        RuntimeQuery::ProductionBuildingRanks(request) => (
+            request.expected_revision,
+            QuerySubject::City(request.city_id.clone()),
+            QueryKind::ProductionBuildingRanks,
+        ),
+        RuntimeQuery::CombatPreview(request) => (
+            request.expected_revision,
+            QuerySubject::Unit(request.attacker_unit_id.clone()),
+            QueryKind::CombatPreview(request.defender),
+        ),
+        RuntimeQuery::Reachable(request) => (
+            request.expected_revision,
+            QuerySubject::Unit(request.unit_id.clone()),
+            QueryKind::Reachable,
+        ),
+        RuntimeQuery::RoutePlan(request) => (
+            request.expected_revision,
+            QuerySubject::Unit(request.unit_id.clone()),
+            QueryKind::RoutePlan(request.target),
+        ),
+        RuntimeQuery::UnitLogisticsOptions(request) => (
+            request.expected_revision,
+            QuerySubject::Unit(request.unit_id.clone()),
+            QueryKind::UnitLogisticsOptions,
+        ),
+        RuntimeQuery::WorkerOptions(request) => (
+            request.expected_revision,
+            QuerySubject::Unit(request.unit_id.clone()),
+            QueryKind::WorkerOptions,
+        ),
     }
 }
 

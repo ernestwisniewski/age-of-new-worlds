@@ -3,6 +3,7 @@ import 'package:aonw_flutter/features/cities/infrastructure/city_view_mapper.dar
 import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/city_economy_protocol_fixture.dart';
 import '../../../support/map_test_fixture.dart';
 
 void main() {
@@ -62,23 +63,11 @@ void main() {
           ),
         ],
       ),
-      cityYield: AonwCityYieldResult(
-        stamp: _stamp(),
-        cityId: 'preview-city',
-        contributions: const [
-          AonwCityYieldContribution(
-            kind: AonwCityYieldContributionKind.center,
-            coordinate: AonwCoordinate(col: 1, row: 1),
-            value: AonwYieldValue(food: 2, production: 1, gold: 0, defense: -1),
-          ),
-        ],
-        total: const AonwYieldValue(
-          food: 2,
-          production: 1,
-          gold: 0,
-          defense: -1,
-        ),
+      economy: AonwCityEconomyDetailsResult.fromJson(
+        cityEconomyProtocolFixture(stamp: _stamp()),
       ),
+      expectedStamp: testSessionStamp(),
+      controlledCityIds: {'preview-city'},
       map: map,
       city: testCityView(),
       expectedRevision: 0,
@@ -93,7 +82,10 @@ void main() {
           .having((value) => value.gold, 'gold', 3)
           .having((value) => value.defense, 'defense', 4),
     );
-    expect(inspection.cityYield.total.defense, -1);
+    expect(inspection.cityYield.total.defense, 2);
+    expect(inspection.economy.science.capAdjustment, -3);
+    expect(inspection.economy.growth.foodDeposit, 5);
+    expect(inspection.economy.project!.output, 3);
     expect(inspection.workedHexes.effectiveHexes, const [(col: 1, row: 0)]);
   });
 

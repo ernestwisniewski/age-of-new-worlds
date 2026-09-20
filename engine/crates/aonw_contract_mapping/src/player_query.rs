@@ -3,6 +3,8 @@ use aonw_domain::{CityId, UnitId};
 use aonw_engine::{GameQuery, QueryResult, ResearchOptionsQuery};
 use aonw_projection::SessionStamp;
 
+mod city_economy;
+pub use city_economy::encode_city_economy_details;
 mod city_planning;
 pub use city_planning::encode_city_planning;
 mod decode;
@@ -85,7 +87,8 @@ pub fn decode_client_player_query<R>(
         query @ (ClientQueryDto::CityFoundingOptions { .. }
         | ClientQueryDto::CityWorkedHexOptions { .. }
         | ClientQueryDto::CityExpansionOptions { .. }
-        | ClientQueryDto::CityYield { .. }) => decode::city(query, execute),
+        | ClientQueryDto::CityYield { .. }
+        | ClientQueryDto::CityEconomyDetails { .. }) => decode::city(query, execute),
         query @ (ClientQueryDto::StrategicResourceProjection { .. }
         | ClientQueryDto::ProductionOptions { .. }
         | ClientQueryDto::ProductionDetails { .. }

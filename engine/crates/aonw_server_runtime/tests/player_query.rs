@@ -1,5 +1,8 @@
 //! Local/server parity and privacy contract for authenticated player queries.
 
+#[path = "player_query/city_economy.rs"]
+mod city_economy;
+
 use aonw_content::RulesetDefinition;
 use aonw_contract_mapping::encode_game_state;
 use aonw_contracts::CoordinateDto;

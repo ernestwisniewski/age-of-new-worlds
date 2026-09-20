@@ -81,7 +81,7 @@ fn another_participant_cannot_inspect_city_effects_or_ranks() {
     }
 }
 
-fn production_fixture() -> support::Fixture {
+pub(super) fn production_fixture() -> support::Fixture {
     let mut fixture = fixture([]);
     let city = aonw_domain::City::builder(
         aonw_domain::CityId::new("city-1").expect("city"),

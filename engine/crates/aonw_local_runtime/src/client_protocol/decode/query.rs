@@ -32,7 +32,8 @@ pub(crate) fn query(query: ClientQueryDto) -> Result<RuntimeQuery, ClientDecodeE
         query @ (ClientQueryDto::CityFoundingOptions { .. }
         | ClientQueryDto::CityWorkedHexOptions { .. }
         | ClientQueryDto::CityExpansionOptions { .. }
-        | ClientQueryDto::CityYield { .. }) => city_query(query),
+        | ClientQueryDto::CityYield { .. }
+        | ClientQueryDto::CityEconomyDetails { .. }) => city_query(query),
         ClientQueryDto::StrategicResourceProjection { expected_revision } => {
             Ok(RuntimeQuery::StrategicResourceProjection(
                 StrategicResourceProjectionRequest { expected_revision },
@@ -118,6 +119,13 @@ fn city_query(query: ClientQueryDto) -> Result<RuntimeQuery, ClientDecodeError> 
             expected_revision,
             city_id,
         } => Ok(RuntimeQuery::CityYield(CityYieldRequest {
+            expected_revision,
+            city_id: decode_city_id(city_id)?,
+        })),
+        ClientQueryDto::CityEconomyDetails {
+            expected_revision,
+            city_id,
+        } => Ok(RuntimeQuery::CityEconomyDetails(CityYieldRequest {
             expected_revision,
             city_id: decode_city_id(city_id)?,
         })),

@@ -1,4 +1,7 @@
 //! Golden and strict-boundary tests for the shared client protocol.
+#[path = "client_contract/city_economy.rs"]
+mod city_economy;
+
 use std::collections::BTreeMap;
 
 use aonw_contracts::client::{

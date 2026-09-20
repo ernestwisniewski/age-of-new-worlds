@@ -28,6 +28,8 @@ pub enum GameQuery<'query> {
     CityExpansionOptions(CityExpansionOptionsQuery<'query>),
     /// Returns a display-ready breakdown of tile-level city yield.
     CityYield(CityYieldQuery<'query>),
+    /// Current settlement sources, totals and progression.
+    CityEconomyDetails(CityYieldQuery<'query>),
     /// Returns actor-owned gold, upkeep, and stability forecast evidence.
     EconomyForecast(EconomyForecastQuery),
     /// Returns actor-owned strategic resource extraction after technology gates.
@@ -69,6 +71,8 @@ pub enum QueryResult {
     CityExpansionOptions(CityExpansionOptions),
     /// Checked tile-level city yield contributions.
     CityYield(CityYieldBreakdown),
+    /// Current settlement evidence for a controlled city.
+    CityEconomyDetails(Box<crate::CityEconomyDetails>),
     /// Complete actor-owned next-settlement economy forecast.
     EconomyForecast(EconomyForecast),
     /// Checked strategic resource output and sources.
@@ -227,6 +231,12 @@ impl GameEngine {
             GameQuery::CityYield(query) => crate::economy::query_city_yield(state, context, query)
                 .map(QueryResult::CityYield)
                 .map_err(CanonicalQueryError::Economy),
+            GameQuery::CityEconomyDetails(query) => {
+                Self::city_economy_details(state, context, query)
+                    .map(Box::new)
+                    .map(QueryResult::CityEconomyDetails)
+                    .map_err(CanonicalQueryError::Economy)
+            }
             GameQuery::EconomyForecast(query) => {
                 crate::economy::query_economy_forecast(state, context, query)
                     .map(QueryResult::EconomyForecast)

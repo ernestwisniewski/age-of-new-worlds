@@ -51,6 +51,16 @@ pub(super) fn city<R>(
                 &city,
             ))))
         }
+        ClientQueryDto::CityEconomyDetails {
+            expected_revision,
+            city_id: value,
+        } => {
+            let city = city_id(value)?;
+            Ok(execute(GameQuery::CityEconomyDetails(CityYieldQuery::new(
+                expected_revision,
+                &city,
+            ))))
+        }
         _ => unreachable!("city query dispatcher received another family"),
     }
 }

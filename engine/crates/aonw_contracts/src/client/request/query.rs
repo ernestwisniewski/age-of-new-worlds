@@ -50,6 +50,11 @@ pub enum ClientQueryDto {
         /// Controlled city.
         city_id: String,
     },
+    /// Returns the complete current economy of one controlled city.
+    CityEconomyDetails {
+        expected_revision: u64,
+        city_id: String,
+    },
     /// Returns actor-owned strategic resource output after technology gates.
     StrategicResourceProjection {
         /// Revision observed by the client.

@@ -40,6 +40,7 @@ CityInspectionView _inspection(bool largeYield) {
   return CityInspectionView(
     workedHexes: source.workedHexes,
     cityYield: source.cityYield,
+    economy: source.economy,
     expansion: CityExpansionOptionsView(
       stamp: expansion.stamp,
       cityId: expansion.cityId,

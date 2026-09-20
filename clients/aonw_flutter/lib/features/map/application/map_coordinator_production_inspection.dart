@@ -17,8 +17,8 @@ extension MapCoordinatorProductionInspection on MapCoordinator {
   ) {
     if (previous is! GameSessionReady ||
         next is! GameSessionReady ||
-        _productionRecipientIdentity(previous) ==
-            _productionRecipientIdentity(next) ||
+        _recipientInspectionIdentity(previous) ==
+            _recipientInspectionIdentity(next) ||
         next.interaction.production?.inspection == null) {
       return;
     }
@@ -32,7 +32,7 @@ extension MapCoordinatorProductionInspection on MapCoordinator {
   }
 }
 
-(String, int, String, String, String) _productionRecipientIdentity(
+(String, int, String, String, String) _recipientInspectionIdentity(
   GameSessionReady state,
 ) => (
   state.recipient.actorPlayerId,

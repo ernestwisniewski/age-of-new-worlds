@@ -34,6 +34,7 @@ pub(super) fn query_result(stamp: SessionStamp, value: &QueryResult) -> ClientQu
         QueryResult::CityWorkedHexOptions(options) => city_worked_hex_options(stamp, options),
         QueryResult::CityExpansionOptions(options) => city_expansion_options(stamp, options),
         QueryResult::CityYield(breakdown) => city_yield(stamp, breakdown),
+        QueryResult::CityEconomyDetails(value) => super::encode_city_economy_details(stamp, value),
         QueryResult::StrategicResourceProjection(projection) => {
             strategic_resource_projection(stamp, projection)
         }
@@ -167,7 +168,7 @@ fn strategic_resource_projection(
     }
 }
 
-const fn yield_kind(value: CityYieldContributionKind) -> CityYieldContributionKindDto {
+pub(super) const fn yield_kind(value: CityYieldContributionKind) -> CityYieldContributionKindDto {
     match value {
         CityYieldContributionKind::Center => CityYieldContributionKindDto::Center,
         CityYieldContributionKind::Population => CityYieldContributionKindDto::Population,
@@ -179,7 +180,7 @@ const fn yield_kind(value: CityYieldContributionKind) -> CityYieldContributionKi
     }
 }
 
-const fn yield_value(value: YieldValue) -> YieldValueDto {
+pub(super) const fn yield_value(value: YieldValue) -> YieldValueDto {
     YieldValueDto {
         food: value.food,
         production: value.production,
