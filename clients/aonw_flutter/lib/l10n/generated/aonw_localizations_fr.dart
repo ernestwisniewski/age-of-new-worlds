@@ -1480,6 +1480,7 @@ class AonwLocalizationsFr extends AonwLocalizations {
       'foundingTitle': 'Fonder une ville',
       'loading': 'Chargement des détails de la ville',
       'owner': 'Propriétaire',
+      'unknownOwner': 'Propriétaire inconnu',
       'health': 'Santé',
       'population': 'Population',
       'territory': 'Territoire',

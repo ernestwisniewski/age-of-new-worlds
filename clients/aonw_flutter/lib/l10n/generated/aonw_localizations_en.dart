@@ -1453,6 +1453,7 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'foundingTitle': 'Found a city',
       'loading': 'Loading city details',
       'owner': 'Owner',
+      'unknownOwner': 'Unknown owner',
       'health': 'Health',
       'population': 'Population',
       'territory': 'Territory',

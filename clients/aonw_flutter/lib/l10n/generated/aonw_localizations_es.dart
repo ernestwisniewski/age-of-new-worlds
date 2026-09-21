@@ -1481,6 +1481,7 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'foundingTitle': 'Fundar una ciudad',
       'loading': 'Cargando detalles de la ciudad',
       'owner': 'Propietario',
+      'unknownOwner': 'Propietario desconocido',
       'health': 'Salud',
       'population': 'Población',
       'territory': 'Territorio',

@@ -3,15 +3,18 @@ import 'package:flutter/material.dart';
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../map/read_model/map_view.dart';
+import '../../map/read_model/player_map_view.dart';
 import '../application/city_state.dart';
 import '../read_model/city_view.dart';
 import 'city_copy.dart';
 import 'city_economy_copy.dart';
+import 'city_summary.dart';
 
 final class CitySelectionPanel extends StatelessWidget {
   const CitySelectionPanel({
     required this.state,
     required this.city,
+    required this.owner,
     required this.onToggleFoundingHex,
     required this.onConfirmFounding,
     required this.onCancelFounding,
@@ -24,6 +27,7 @@ final class CitySelectionPanel extends StatelessWidget {
 
   final CityState state;
   final CityView? city;
+  final MatchParticipantView? owner;
   final ValueChanged<MapHexCoordinate> onToggleFoundingHex;
   final VoidCallback onConfirmFounding;
   final VoidCallback onCancelFounding;
@@ -47,16 +51,7 @@ final class CitySelectionPanel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: AonwSpacing.sm),
-              Text(
-                city?.name ?? copy.text(CityText.foundingTitle),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              if (city case final city?)
-                _CitySummary(
-                  city: city,
-                  maxControlledHexes:
-                      state.inspection?.economy.maxControlledHexes,
-                ),
+              _header(context),
               if (state.loading)
                 AonwProgressIndicator(
                   semanticLabel: copy.text(CityText.loading),
@@ -93,41 +88,23 @@ final class CitySelectionPanel extends StatelessWidget {
     );
   }
 
+  Widget _header(BuildContext context) => switch (city) {
+    final city? => CitySummary(
+      city: city,
+      owner: owner,
+      economy: state.inspection?.economy,
+    ),
+    null => Text(
+      CityCopy.of(context).text(CityText.foundingTitle),
+      style: Theme.of(context).textTheme.titleMedium,
+    ),
+  };
+
   Widget _failure(BuildContext context, CityFailureView failure) => Text(
     CityCopy.of(context).failure(failure),
     key: const ValueKey('city-error'),
     style: TextStyle(color: Theme.of(context).colorScheme.error),
   );
-}
-
-final class _CitySummary extends StatelessWidget {
-  const _CitySummary({required this.city, required this.maxControlledHexes});
-
-  final int? maxControlledHexes;
-
-  final CityView city;
-
-  @override
-  Widget build(BuildContext context) {
-    final copy = CityCopy.of(context);
-    final details = city.ownedDetails;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('${copy.text(CityText.owner)}: ${city.ownerPlayerId}'),
-        if (city.hitPoints case final hitPoints?)
-          Text('${copy.text(CityText.health)}: $hitPoints'),
-        if (details != null) ...[
-          Text('${copy.text(CityText.population)}: ${details.population}'),
-          Text(
-            '${copy.text(CityText.territory)}: '
-            '${city.visibleControlledHexes.length}'
-            '${maxControlledHexes == null ? '' : '/$maxControlledHexes'}',
-          ),
-        ],
-      ],
-    );
-  }
 }
 
 final class _FoundingEditor extends StatelessWidget {

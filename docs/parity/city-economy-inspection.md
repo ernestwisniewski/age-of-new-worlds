@@ -46,4 +46,5 @@ Presentation validation covers three viewport sizes in all six locales at 200%
 text, signed corrections, distinct food surplus/deposit, halted and absent growth
 estimates, missing projects, read-only access and inspection invalidation. Three
 reviewed goldens cover sources, growth/science and project output. The illustrated
-city summary and the remaining M7 panels are separate parity work.
+selection summary is described in `city-field-map.md`; the remaining M7 panels
+and completed-item inspection remain separate parity work.

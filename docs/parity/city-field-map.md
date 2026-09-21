@@ -7,9 +7,9 @@ and `city_yield_breakdown_view_model.dart` with its rows/text parts.
 
 | Field or action | Recipient-safe source | Current state / remaining work |
 | --- | --- | --- |
-| Name, owner identity/color, location, disclosed HP | City and participant projection | City panel exists; replace raw owner ID with disclosed participant identity |
-| Own population, food storage, specialization, completed buildings/wonders, queue | Own city details | Transport exists; reference summary and completed-item inspection remain |
-| City illustration and player accent | Existing city art catalog, own population and disclosed technology visuals | Map sprites exist; illustrated selection summary remains |
+| Name, owner identity/color, location, disclosed HP | City and participant projection | Disclosed participant name and color shown; unavailable identity uses a localized fallback |
+| Own population, food storage, specialization, completed buildings/wonders, queue | Own city details | Population, storage/threshold, specialization and completed-item counts shown; completed-item inspection remains |
+| City illustration and player accent | Existing city art catalog, own population and disclosed technology visuals | Selection reuses the map frame and disclosed owner accent; technology-specific profiles remain |
 | Territory count and effective capacity | Own territory plus Rust `city::territory_capacity` | Panel displays effective Rust capacity, including persistent technology effects |
 | Founding center, required count, available and recommended fields | `CityFoundingOptions` | Commands and animated map selection connected |
 | Manual/automatic/idle worked fields, allowed selection limit | `CityWorkedHexOptions` | Commands and map overlay connected |
@@ -55,3 +55,19 @@ local/server equality and save/replay, followed by the three screen sizes and si
 locales at 200% text.
 
 Core semantics and validation: `city-economy-inspection.md`.
+
+## Illustrated selection summary
+
+The summary consumes `CityView`, its recipient-filtered `OwnedCityDetailsView`,
+the matching disclosed participant and the current city economy inspection.
+Effective capacity and growth threshold are omitted while inspection is absent;
+the client does not substitute base capacity or recalculate growth rules. Foreign
+cities show only their disclosed identity and health, with no private counters.
+
+The map and summary select city art through `MapSpriteCatalog`. This step reuses
+the current map's population artwork; it does not infer technology from hidden
+research. Keyed thumbnail scopes release the previous atlas when the visual level
+changes and the final atlas when selection closes. Tests verify both releases.
+Three reviewed goldens and all six locales at 200% cover the summary. Completed
+building/wonder inspection, stored artifacts, city objectives and technology
+profiles remain separate work.

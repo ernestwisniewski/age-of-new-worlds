@@ -61,12 +61,16 @@ final class _SelectionFeatureControls extends StatelessWidget {
   Widget _cityPanel() {
     final state = interaction.city;
     if (state == null) return const SizedBox.shrink();
+    final coreCityId = state.inspection?.economy.cohesion.coreCityId;
     return CityPanel(
       state: state,
       city: city,
-      coreCityName: player
-          .cityById(state.inspection?.economy.cohesion.coreCityId ?? '')
-          ?.name,
+      owner: player.participants
+          .where((participant) => participant.id == city?.ownerPlayerId)
+          .firstOrNull,
+      coreCityName: coreCityId == null
+          ? null
+          : player.cityById(coreCityId)?.name,
       onToggleFoundingHex: onToggleCityFoundingHex,
       onConfirmFounding: onConfirmCityFounding,
       onCancelFounding: onCancelCityFounding,

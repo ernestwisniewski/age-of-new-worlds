@@ -1475,6 +1475,7 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'foundingTitle': 'Een stad stichten',
       'loading': 'Stadsgegevens worden geladen',
       'owner': 'Eigenaar',
+      'unknownOwner': 'Onbekende eigenaar',
       'health': 'Gezondheid',
       'population': 'Bevolking',
       'territory': 'Gebied',

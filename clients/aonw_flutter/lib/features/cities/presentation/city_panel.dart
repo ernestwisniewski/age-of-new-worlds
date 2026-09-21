@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../map/read_model/map_view.dart';
+import '../../map/read_model/player_map_view.dart';
 import '../application/city_state.dart';
 import '../read_model/city_view.dart';
 import 'city_economy_panel.dart';
@@ -16,6 +17,7 @@ final class CityPanel extends StatefulWidget {
     required this.onStartManagement,
     required this.onCancelManagement,
     this.coreCityName,
+    this.owner,
     this.enabled = true,
     super.key,
   });
@@ -29,6 +31,7 @@ final class CityPanel extends StatefulWidget {
   final VoidCallback onCancelManagement;
   final bool enabled;
   final String? coreCityName;
+  final MatchParticipantView? owner;
 
   @override
   State<CityPanel> createState() => _CityPanelState();
@@ -60,6 +63,7 @@ final class _CityPanelState extends State<CityPanel> {
     return CitySelectionPanel(
       state: widget.state,
       city: widget.city,
+      owner: widget.owner,
       onToggleFoundingHex: widget.onToggleFoundingHex,
       onConfirmFounding: widget.onConfirmFounding,
       onCancelFounding: widget.onCancelFounding,

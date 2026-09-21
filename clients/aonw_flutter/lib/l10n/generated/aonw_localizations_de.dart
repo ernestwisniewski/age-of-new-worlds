@@ -1488,6 +1488,7 @@ class AonwLocalizationsDe extends AonwLocalizations {
       'foundingTitle': 'Stadt gründen',
       'loading': 'Stadtdetails werden geladen',
       'owner': 'Besitzer',
+      'unknownOwner': 'Unbekannter Besitzer',
       'health': 'Gesundheit',
       'population': 'Bevölkerung',
       'territory': 'Gebiet',

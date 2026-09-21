@@ -1456,6 +1456,7 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'foundingTitle': 'Załóż miasto',
       'loading': 'Ładowanie danych miasta',
       'owner': 'Właściciel',
+      'unknownOwner': 'Nieznany właściciel',
       'health': 'Zdrowie',
       'population': 'Populacja',
       'territory': 'Terytorium',

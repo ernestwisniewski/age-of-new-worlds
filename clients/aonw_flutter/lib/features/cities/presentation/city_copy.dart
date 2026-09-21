@@ -8,6 +8,7 @@ enum CityText {
   foundingTitle,
   loading,
   owner,
+  unknownOwner,
   health,
   population,
   territory,
