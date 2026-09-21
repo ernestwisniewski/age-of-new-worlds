@@ -86,6 +86,7 @@ pub(super) fn victory(value: &aonw_projection::PlayerVictoryView) -> PlayerVicto
             .iter()
             .map(|progress| MapObjectiveProgressDto {
                 objective_id: progress.objective_id().to_owned(),
+                status: objective_status(progress.status()),
                 controller_player_id: progress
                     .controller_player_id()
                     .map(|player| player.as_str().to_owned()),
@@ -308,5 +309,19 @@ const fn technology_era(value: aonw_content::TechnologyEra) -> TechnologyEraDto 
         aonw_content::TechnologyEra::Specialization => TechnologyEraDto::Specialization,
         aonw_content::TechnologyEra::Industry => TechnologyEraDto::Industry,
         aonw_content::TechnologyEra::Strategy => TechnologyEraDto::Strategy,
+    }
+}
+
+fn objective_status(
+    value: aonw_engine::MapObjectiveStatus,
+) -> aonw_contracts::client::MapObjectiveStatusDto {
+    use aonw_contracts::client::MapObjectiveStatusDto as Dto;
+    use aonw_engine::MapObjectiveStatus as Status;
+    match value {
+        Status::Unknown => Dto::Unknown,
+        Status::Neutral => Dto::Neutral,
+        Status::Contested => Dto::Contested,
+        Status::Holding => Dto::Holding,
+        Status::Completed => Dto::Completed,
     }
 }

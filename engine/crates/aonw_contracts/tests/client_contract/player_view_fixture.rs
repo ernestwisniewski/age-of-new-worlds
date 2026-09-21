@@ -166,6 +166,7 @@ pub(super) fn victory() -> PlayerVictoryViewDto {
             hold_turns: 0,
         },
         map_objectives: vec![MapObjectiveProgressDto {
+            status: aonw_contracts::client::MapObjectiveStatusDto::Holding,
             objective_id: "central-ruins".to_owned(),
             controller_player_id: Some("player-1".to_owned()),
             hold_turns: 2,

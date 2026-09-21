@@ -3,12 +3,11 @@ pub use status::{VictoryStatus, VictoryStatusKind};
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use aonw_domain::{
-    FogVisibility, GameState, PlayerId, RuleNumber, UnitMovementDomain, WorldArtifactLocation,
-};
+use aonw_domain::{GameState, PlayerId, RuleNumber, UnitMovementDomain, WorldArtifactLocation};
 
 use crate::{EngineContext, MovementCost, terrain_entry_cost};
 
+use super::map_objective::{MapObjectiveProgress, map_objective_progress};
 use super::{OutcomeResolutionError, calculate_empire_scores};
 
 /// Public domination pressure for one active participant.
@@ -63,34 +62,6 @@ impl CulturalVictoryProgress {
     /// Returns consecutive turns currently held above the cultural threshold.
     #[must_use]
     pub const fn hold_turns(self) -> u32 {
-        self.hold_turns
-    }
-}
-
-/// Recipient-safe controller state for one authored map objective.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct MapObjectiveProgress {
-    objective_id: Box<str>,
-    controller_player_id: Option<PlayerId>,
-    hold_turns: u32,
-}
-
-impl MapObjectiveProgress {
-    /// Returns the immutable authored objective identifier.
-    #[must_use]
-    pub const fn objective_id(&self) -> &str {
-        &self.objective_id
-    }
-
-    /// Returns the controller only when disclosure permits it.
-    #[must_use]
-    pub const fn controller_player_id(&self) -> Option<&PlayerId> {
-        self.controller_player_id.as_ref()
-    }
-
-    /// Returns the disclosed controller's consecutive hold count.
-    #[must_use]
-    pub const fn hold_turns(&self) -> u32 {
         self.hold_turns
     }
 }
@@ -349,34 +320,4 @@ fn cultural_progress(
             .copied()
             .unwrap_or_default(),
     })
-}
-
-fn map_objective_progress(
-    state: &GameState,
-    context: EngineContext<'_>,
-) -> Box<[MapObjectiveProgress]> {
-    let actor = context.actor_player_id();
-    context
-        .map()
-        .objectives()
-        .iter()
-        .map(|objective| {
-            let disclosed = state
-                .objectives()
-                .map_objective_hold_states()
-                .iter()
-                .find(|hold| hold.objective_id() == objective.id())
-                .filter(|hold| {
-                    hold.player_id() == actor
-                        || state.fog_of_war().visibility(actor, objective.coordinate())
-                            == FogVisibility::Visible
-                });
-            MapObjectiveProgress {
-                objective_id: objective.id().into(),
-                controller_player_id: disclosed.map(|hold| hold.player_id().clone()),
-                hold_turns: disclosed.map_or(0, aonw_domain::MapObjectiveHoldState::hold_turns),
-            }
-        })
-        .collect::<Vec<_>>()
-        .into_boxed_slice()
 }

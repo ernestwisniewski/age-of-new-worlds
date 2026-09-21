@@ -48,7 +48,20 @@ fn objective_events_are_recipient_safe_saved_and_exactly_replayed() {
             .map(PlayerId::as_str),
         Some("player-2")
     );
-    assert!(result.view_patch.victory.is_some());
+    assert_eq!(
+        visible_victory.map_objectives()[0].status(),
+        aonw_engine::MapObjectiveStatus::Completed
+    );
+    assert_eq!(
+        result
+            .view_patch
+            .victory
+            .as_ref()
+            .expect("victory patch")
+            .map_objectives[0]
+            .status,
+        aonw_contracts::client::MapObjectiveStatusDto::Completed
+    );
     assert!(events.iter().any(|event| matches!(
         event,
         ClientEventDto::DominationThresholdReached { player_id, .. }
@@ -85,6 +98,10 @@ fn objective_events_are_recipient_safe_saved_and_exactly_replayed() {
         None
     );
     assert_eq!(foreign_victory.map_objectives()[0].hold_turns(), 0);
+    assert_eq!(
+        foreign_victory.map_objectives()[0].status(),
+        aonw_engine::MapObjectiveStatus::Unknown
+    );
     assert!(result.view_patch.victory.is_some());
     let replay = foreign.export_replay_json().expect("foreign replay");
     assert!(replay.contains("mapObjectiveSecured"));

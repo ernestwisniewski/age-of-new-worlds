@@ -33,6 +33,7 @@ void main() {
               child: _ObjectiveHarness(
                 progress: const [
                   MapObjectiveProgressView(
+                    status: MapObjectiveStatusView.holding,
                     objectiveId: 'holy-site-1',
                     controllerPlayerId: 'player-1',
                     holdTurns: 3,

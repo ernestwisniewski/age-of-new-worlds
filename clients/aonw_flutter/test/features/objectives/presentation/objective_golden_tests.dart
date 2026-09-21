@@ -38,6 +38,9 @@ void objectiveGoldenTests() {
                   progress: [
                     for (final kind in MapObjectiveType.values)
                       MapObjectiveProgressView(
+                        status: kind.index.isEven
+                            ? MapObjectiveStatusView.holding
+                            : MapObjectiveStatusView.unknown,
                         objectiveId: kind.name,
                         controllerPlayerId: kind.index.isEven
                             ? 'player-1'

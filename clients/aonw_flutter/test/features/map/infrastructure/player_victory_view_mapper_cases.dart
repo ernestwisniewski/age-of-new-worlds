@@ -81,6 +81,7 @@ void registerPlayerVictoryViewMapperCases(PlayerMapViewMapper mapper) {
         victory: _victory(
           mapObjectives: const [
             AonwMapObjectiveProgress(
+              status: AonwMapObjectiveStatus.holding,
               objectiveId: 'central-ruins',
               controllerPlayerId: 'player-1',
               holdTurns: 2,
@@ -100,6 +101,7 @@ void registerPlayerVictoryViewMapperCases(PlayerMapViewMapper mapper) {
           victory: _victory(
             mapObjectives: const [
               AonwMapObjectiveProgress(
+                status: AonwMapObjectiveStatus.holding,
                 objectiveId: 'central-ruins',
                 controllerPlayerId: null,
                 holdTurns: 2,

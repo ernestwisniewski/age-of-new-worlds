@@ -62,9 +62,12 @@ final class AonwCulturalVictoryProgress {
   final int holdTurns;
 }
 
+enum AonwMapObjectiveStatus { unknown, neutral, contested, holding, completed }
+
 final class AonwMapObjectiveProgress {
   const AonwMapObjectiveProgress({
     required this.objectiveId,
+    required this.status,
     required this.controllerPlayerId,
     required this.holdTurns,
   });
@@ -73,20 +76,37 @@ final class AonwMapObjectiveProgress {
     final value = readObject(source, 'map objective progress');
     requireKeys(value, const {
       'objectiveId',
+      'status',
       'controllerPlayerId',
       'holdTurns',
     }, 'map objective progress');
+    final status = AonwMapObjectiveStatus.values.firstWhere(
+      (item) => item.name == value['status'],
+      orElse: () => throw const FormatException('Unknown objective status.'),
+    );
+    final controller = readNullableString(
+      value['controllerPlayerId'],
+      'map objective controller',
+    );
+    final turns = readUnsigned(value['holdTurns'], 'map objective hold turns');
+    final controlled =
+        status == AonwMapObjectiveStatus.holding ||
+        status == AonwMapObjectiveStatus.completed;
+    if (controlled != (controller != null) ||
+        (!controlled && turns != 0) ||
+        (status == AonwMapObjectiveStatus.completed && turns == 0)) {
+      throw const FormatException('Inconsistent objective control progress.');
+    }
     return AonwMapObjectiveProgress(
       objectiveId: readString(value['objectiveId'], 'map objective id'),
-      controllerPlayerId: readNullableString(
-        value['controllerPlayerId'],
-        'map objective controller',
-      ),
-      holdTurns: readUnsigned(value['holdTurns'], 'map objective hold turns'),
+      status: status,
+      controllerPlayerId: controller,
+      holdTurns: turns,
     );
   }
 
   final String objectiveId;
+  final AonwMapObjectiveStatus status;
   final String? controllerPlayerId;
   final int holdTurns;
 }

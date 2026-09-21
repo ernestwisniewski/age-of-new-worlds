@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
+import '../../../l10n/l10n.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../application/city_state.dart';
@@ -22,6 +23,7 @@ final class CitySelectionPanel extends StatelessWidget {
     required this.onCancelManagement,
     required this.onOpenEconomy,
     this.onOpenStructures,
+    this.onOpenObjectives,
     this.enabled = true,
     super.key,
   });
@@ -37,6 +39,7 @@ final class CitySelectionPanel extends StatelessWidget {
   final bool enabled;
   final VoidCallback onOpenEconomy;
   final VoidCallback? onOpenStructures;
+  final VoidCallback? onOpenObjectives;
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +80,7 @@ final class CitySelectionPanel extends StatelessWidget {
                   onCancelManagement: onCancelManagement,
                   onOpenEconomy: onOpenEconomy,
                   onOpenStructures: onOpenStructures,
+                  onOpenObjectives: onOpenObjectives,
                 ),
               if (state.commandPending)
                 AonwProgressIndicator(
@@ -191,6 +195,7 @@ final class _OwnedCityInspection extends StatelessWidget {
     required this.onCancelManagement,
     required this.onOpenEconomy,
     required this.onOpenStructures,
+    required this.onOpenObjectives,
   });
 
   final CityState state;
@@ -200,6 +205,7 @@ final class _OwnedCityInspection extends StatelessWidget {
   final VoidCallback onCancelManagement;
   final VoidCallback onOpenEconomy;
   final VoidCallback? onOpenStructures;
+  final VoidCallback? onOpenObjectives;
 
   @override
   Widget build(BuildContext context) {
@@ -242,6 +248,13 @@ final class _OwnedCityInspection extends StatelessWidget {
         icon: const Icon(Icons.analytics_outlined),
         label: Text(CityEconomyCopy.of(context).text(CityEconomyText.title)),
       ),
+      if (onOpenObjectives != null)
+        OutlinedButton.icon(
+          key: const ValueKey('open-city-objectives'),
+          onPressed: onOpenObjectives,
+          icon: const Icon(Icons.flag_outlined),
+          label: Text(context.aonwL10n.objectivesTitle),
+        ),
       if (onOpenStructures != null)
         OutlinedButton.icon(
           key: const ValueKey('open-city-structures'),

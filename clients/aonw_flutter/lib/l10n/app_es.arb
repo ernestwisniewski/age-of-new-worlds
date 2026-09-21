@@ -1449,5 +1449,7 @@
   "eventCombatStatDefense": "defensa",
   "eventCombatStatHp": "PV",
   "eventCombatStatRange": "alcance",
-  "productionDetailText": "{key, select, storedFood{Alimentos almacenados} tileLimit{Límite de casillas controladas} base{Base} effective{Con tecnología} upkeep{Mantenimiento base / turno} supplyUsed{Suministro utilizado (sin esta cola)} supplyCost{Coste de suministro} resourceOptions{Alternativas de recursos estratégicos} riverApplications{Casillas de río aplicadas} movement{Puntos de movimiento / turno} other{Base}}"
+  "productionDetailText": "{key, select, storedFood{Alimentos almacenados} tileLimit{Límite de casillas controladas} base{Base} effective{Con tecnología} upkeep{Mantenimiento base / turno} supplyUsed{Suministro utilizado (sin esta cola)} supplyCost{Coste de suministro} resourceOptions{Alternativas de recursos estratégicos} riverApplications{Casillas de río aplicadas} movement{Puntos de movimiento / turno} other{Base}}",
+  "objectiveStatus": "{status, select, neutral {Sin control} contested {En disputa} holding {En mantenimiento} completed {Completado} other {—}}",
+  "objectiveControllerUndisclosed": "Participante no revelado"
 }

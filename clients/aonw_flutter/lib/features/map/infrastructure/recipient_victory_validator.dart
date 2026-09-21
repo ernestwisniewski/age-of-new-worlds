@@ -93,15 +93,29 @@ final class RecipientVictoryValidator {
     }
     for (var index = 0; index < progress.length; index++) {
       final value = progress[index];
-      final controller = value.controllerPlayerId;
-      final invalidDisclosure = controller == null
-          ? value.holdTurns != 0
-          : value.holdTurns == 0 || !participantIds.contains(controller);
-      if (value.objectiveId != map.objectives[index].id || invalidDisclosure) {
+      if (value.objectiveId != map.objectives[index].id ||
+          !_validObjective(value, map.objectives[index], participantIds)) {
         throw const FormatException(
           'Recipient map objective progress is invalid.',
         );
       }
     }
+  }
+
+  static bool _validObjective(
+    AonwMapObjectiveProgress value,
+    MapObjectiveView objective,
+    Set<String> participantIds,
+  ) {
+    final controlled =
+        value.controllerPlayerId != null &&
+        participantIds.contains(value.controllerPlayerId);
+    return switch (value.status) {
+      AonwMapObjectiveStatus.completed =>
+        controlled && value.holdTurns >= objective.requiredHoldTurns,
+      AonwMapObjectiveStatus.holding =>
+        controlled && value.holdTurns < objective.requiredHoldTurns,
+      _ => value.controllerPlayerId == null && value.holdTurns == 0,
+    };
   }
 }

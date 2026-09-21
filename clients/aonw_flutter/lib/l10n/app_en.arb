@@ -1051,5 +1051,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "objectiveStatus": "{status, select, neutral {No controller} contested {Contested} holding {Holding} completed {Completed} other {—}}",
+  "objectiveControllerUndisclosed": "Undisclosed participant",
+  "@objectiveStatus": {"placeholders": {"status": {"type": "String"}}}
 }

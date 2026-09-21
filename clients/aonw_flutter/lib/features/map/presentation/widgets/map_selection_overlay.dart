@@ -68,6 +68,7 @@ final class MapSelectionOverlay extends StatelessWidget {
                   ? scene.player.cityAt(selected)
                   : scene.player.cityById(interaction.city!.cityId!),
               player: scene.player,
+              objectives: scene.map.objectives,
               onConfirmMove: controller.confirmMove,
               onToggleMoveTargeting: controller.canToggleMoveTargeting
                   ? controller.toggleMoveTargeting
@@ -110,6 +111,7 @@ final class _MapSelectionPanel extends StatelessWidget {
     required this.unit,
     required this.city,
     required this.player,
+    required this.objectives,
     required this.onConfirmMove,
     required this.onToggleMoveTargeting,
     required this.onUnitAction,
@@ -136,6 +138,7 @@ final class _MapSelectionPanel extends StatelessWidget {
   final VisibleUnitView? unit;
   final CityView? city;
   final PlayerMapView player;
+  final List<MapObjectiveView> objectives;
   final VoidCallback onConfirmMove;
   final VoidCallback? onToggleMoveTargeting;
   final ValueChanged<UnitActionKindView> onUnitAction;
@@ -197,6 +200,7 @@ final class _MapSelectionPanel extends StatelessWidget {
                 unit: unit,
                 city: city,
                 player: player,
+                objectives: objectives,
                 onConfirmCombat: onConfirmCombat,
                 onCityConquestAction: onCityConquestAction,
                 onToggleCityFoundingHex: onToggleCityFoundingHex,

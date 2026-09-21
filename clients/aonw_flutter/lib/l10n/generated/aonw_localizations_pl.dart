@@ -3529,4 +3529,19 @@ class AonwLocalizationsPl extends AonwLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String objectiveStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'neutral': 'Brak kontrolującego',
+      'contested': 'Sporny',
+      'holding': 'Utrzymywany',
+      'completed': 'Ukończony',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get objectiveControllerUndisclosed => 'Nieujawniony uczestnik';
 }

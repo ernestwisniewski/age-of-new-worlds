@@ -26,12 +26,30 @@ pub struct CulturalVictoryProgressDto {
     pub hold_turns: u32,
 }
 
+/// Recipient-safe current objective state, computed by the engine.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum MapObjectiveStatusDto {
+    /// Occupancy and hold progress are hidden.
+    Unknown,
+    /// No participant controls the site.
+    Neutral,
+    /// Multiple participants control or occupy the site.
+    Contested,
+    /// The sole current controller has not met the settlement threshold.
+    Holding,
+    /// The sole current controller has met the settlement threshold.
+    Completed,
+}
+
 /// Disclosure-filtered progress for one authored map objective.
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct MapObjectiveProgressDto {
     /// Stable authored objective identifier.
     pub objective_id: String,
+    /// Authoritative current control and completion status.
+    pub status: MapObjectiveStatusDto,
     /// Controller disclosed to the recipient, when permitted.
     pub controller_player_id: Option<String>,
     /// Disclosed controller's consecutive hold count.

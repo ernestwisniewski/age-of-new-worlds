@@ -22,7 +22,7 @@ and `city_yield_breakdown_view_model.dart` with its rows/text parts.
 | City science: base, diminished building yield, specialization, technology, cap, artifacts, wonders, active project | Shared Rust research settlement and production forecast | Every source, signed cap adjustment and authoritative total shown |
 | Core city, distance, connected territory and cohesion charge | Shared Rust stability settlement | Core identity, authoritative distance, connection and charge shown |
 | Stored artifact title, illustration and authored bonus description | Recipient-filtered artifact projection plus existing catalog | Transport exists; city summary remains |
-| Objectives on owned city territory, hold/contested/completed state and public rewards | Own territory, authored objectives and recipient objective progress | Objective panel already has safe live progress; city summary must reuse it |
+| Objectives on owned city territory, hold/contested/completed state and public rewards | Own territory, authored objectives and recipient objective progress | Shared objective cards in city inspection and global HUD; current status supplied by Rust API 35 |
 | Production catalog, target inspection, sorting, rush and specialization actions | Production queries/commands | Connected; see `production-field-map.md` |
 | Field selection, expansion and founding confirmation/cancellation | Revision-bound city commands and workflow | Connected; preserve panel/inner-overlay input ownership |
 
@@ -69,7 +69,8 @@ the current map's population artwork; it does not infer technology from hidden
 research. Keyed thumbnail scopes release the previous atlas when the visual level
 changes and the final atlas when selection closes. Tests verify both releases.
 Three reviewed goldens and all six locales at 200% cover the summary. Stored
-artifacts, city objectives and technology profiles remain separate work.
+artifacts and technology profiles remain separate work. City objective inspection
+is documented in `objective-control.md`.
 
 ## Completed structures
 

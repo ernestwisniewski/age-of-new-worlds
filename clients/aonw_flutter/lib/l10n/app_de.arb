@@ -1449,5 +1449,7 @@
   "eventCombatStatDefense": "Verteidigung",
   "eventCombatStatHp": "LP",
   "eventCombatStatRange": "Reichweite",
-  "productionDetailText": "{key, select, storedFood{Gelagerte Nahrung} tileLimit{Limit kontrollierter Felder} base{Basis} effective{Mit Technologie} upkeep{Grundunterhalt / Runde} supplyUsed{Genutzte Versorgung (ohne diese Warteschlange)} supplyCost{Versorgungskosten} resourceOptions{Strategische Ressourcenalternativen} riverApplications{Berücksichtigte Flussfelder} movement{Bewegungspunkte / Runde} other{Basis}}"
+  "productionDetailText": "{key, select, storedFood{Gelagerte Nahrung} tileLimit{Limit kontrollierter Felder} base{Basis} effective{Mit Technologie} upkeep{Grundunterhalt / Runde} supplyUsed{Genutzte Versorgung (ohne diese Warteschlange)} supplyCost{Versorgungskosten} resourceOptions{Strategische Ressourcenalternativen} riverApplications{Berücksichtigte Flussfelder} movement{Bewegungspunkte / Runde} other{Basis}}",
+  "objectiveStatus": "{status, select, neutral {Keine Kontrolle} contested {Umkämpft} holding {Wird gehalten} completed {Abgeschlossen} other {—}}",
+  "objectiveControllerUndisclosed": "Unbekannter Teilnehmer"
 }

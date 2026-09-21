@@ -1449,5 +1449,7 @@
   "eventCombatStatDefense": "défense",
   "eventCombatStatHp": "HP",
   "eventCombatStatRange": "plage",
-  "productionDetailText": "{key, select, storedFood{Nourriture stockée} tileLimit{Limite de cases contrôlées} base{Base} effective{Avec technologie} upkeep{Entretien de base / tour} supplyUsed{Ravitaillement utilisé (hors cette file)} supplyCost{Coût de ravitaillement} resourceOptions{Options de ressources stratégiques} riverApplications{Cases de rivière prises en compte} movement{Points de mouvement / tour} other{Base}}"
+  "productionDetailText": "{key, select, storedFood{Nourriture stockée} tileLimit{Limite de cases contrôlées} base{Base} effective{Avec technologie} upkeep{Entretien de base / tour} supplyUsed{Ravitaillement utilisé (hors cette file)} supplyCost{Coût de ravitaillement} resourceOptions{Options de ressources stratégiques} riverApplications{Cases de rivière prises en compte} movement{Points de mouvement / tour} other{Base}}",
+  "objectiveStatus": "{status, select, neutral {Sans contrôle} contested {Contesté} holding {En cours de maintien} completed {Terminé} other {—}}",
+  "objectiveControllerUndisclosed": "Participant non divulgué"
 }

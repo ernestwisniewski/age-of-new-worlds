@@ -471,9 +471,9 @@ fn deterministic_replay_signature_is_stable() {
     let replay_json = runtime.export_replay_json().expect("replay");
     assert!(!replay_json.contains("rngState"));
     assert!(!replay_json.contains("initialRngState"));
-    // Covers behavior identity and the API 34 recipient projection hashes.
+    // Covers behavior identity and the API 35 recipient projection hashes.
     assert_eq!(
         format!("{:x}", Sha256::digest(replay_json.as_bytes())),
-        "31dd3a9a8109f53e6175022664620f3e2d7ea307a4f9878ac1f09ddb3050a24a"
+        "1e2ccc456dcacf08b87a5e393a53bc91b0627e6fb834671e9a1db2198738977b"
     );
 }

@@ -13,6 +13,7 @@ import '../../map/read_model/player_victory_view.dart';
 import '../../turns/read_model/recipient_turn_view.dart';
 
 import 'match_outcome_overlay.dart';
+import 'objective_card.dart';
 
 final class ObjectiveOverlay extends StatelessWidget {
   const ObjectiveOverlay({
@@ -150,7 +151,7 @@ final class _ObjectivePanel extends StatelessWidget {
           else
             SliverList.builder(
               itemCount: objectives.length,
-              itemBuilder: (context, index) => _ObjectiveCard(
+              itemBuilder: (context, index) => ObjectiveCard(
                 objective: objectives[index],
                 progress: progress
                     .where((value) => value.objectiveId == objectives[index].id)
@@ -159,59 +160,6 @@ final class _ObjectivePanel extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-final class _ObjectiveCard extends StatelessWidget {
-  const _ObjectiveCard({
-    required this.objective,
-    required this.progress,
-    required this.playerNames,
-  });
-
-  final MapObjectiveView objective;
-  final MapObjectiveProgressView? progress;
-  final Map<String, String> playerNames;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.aonwL10n;
-    final controllerName = playerNames[progress?.controllerPlayerId];
-    return Card.outlined(
-      key: ValueKey(('objective', objective.id)),
-      child: ListTile(
-        leading: const Icon(Icons.flag_outlined),
-        title: Text(l10n.objectiveType(objective.type.name)),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.objectiveDetails(
-                objective.coordinate.col,
-                objective.coordinate.row,
-                objective.requiredHoldTurns,
-                objective.victoryPoints,
-                objective.goldPerTurn,
-              ),
-            ),
-            if (progress case final current?)
-              Padding(
-                padding: const EdgeInsets.only(top: AonwSpacing.xs),
-                child: Text(
-                  controllerName != null
-                      ? l10n.objectiveControlProgress(
-                          controllerName,
-                          current.holdTurns,
-                          objective.requiredHoldTurns,
-                        )
-                      : l10n.objectiveControlUnknown,
-                  key: ValueKey(('objective-progress', objective.id)),
-                ),
-              ),
-          ],
-        ),
       ),
     );
   }

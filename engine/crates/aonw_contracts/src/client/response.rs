@@ -82,7 +82,7 @@ pub use unit::{
 };
 pub use victory::{
     CulturalVictoryProgressDto, DominationVictoryProgressDto, MapObjectiveProgressDto,
-    PlayerVictoryViewDto,
+    MapObjectiveStatusDto, PlayerVictoryViewDto,
 };
 pub use worker::{
     FieldImprovementViewDto, RoadViewDto, WorkerAutomationActionDto, WorkerAutomationMetricsDto,

@@ -55,7 +55,7 @@ fn live_victory_progress_is_exact_and_recipient_safe() {
     )];
     let fog = FogOfWarState::try_new([
         PlayerFogState::new(p1.clone(), [HexCoord::new(0, 0)], [HexCoord::new(0, 0)]),
-        PlayerFogState::new(p2.clone(), [], []),
+        PlayerFogState::new(p2.clone(), [HexCoord::new(2, 0)], [HexCoord::new(2, 0)]),
     ])
     .expect("fog");
     let state = state_builder(
@@ -115,4 +115,109 @@ fn assert_rule_progress(progress: &aonw_engine::VictoryProgress) {
     assert!(progress.score_fallback_enabled());
     assert_eq!(progress.turn_limit(), Some(10));
     assert_eq!(progress.remaining_turns(), Some(3));
+}
+
+#[test]
+fn objective_control_uses_current_occupancy_and_only_matching_settled_holds() {
+    use aonw_engine::MapObjectiveStatus as Status;
+
+    for (city_owner, unit_col, previous_hold, expected, controller, turns) in [
+        (None, 0, 3, Status::Neutral, None, 0),
+        (Some("player-2"), 2, 3, Status::Contested, None, 0),
+        (None, 2, 3, Status::Holding, Some("player-1"), 0),
+        (Some("player-2"), 0, 0, Status::Holding, Some("player-2"), 0),
+        (Some("player-2"), 0, 2, Status::Holding, Some("player-2"), 2),
+        (
+            Some("player-2"),
+            0,
+            3,
+            Status::Completed,
+            Some("player-2"),
+            3,
+        ),
+    ] {
+        let state = objective_state(city_owner, unit_col, previous_hold, true);
+        let (state, map) = state;
+        let actor = player("player-1");
+        let progress = calculate_victory_progress(
+            &state,
+            EngineContext::canonical(&actor, &map, RulesetDefinition::standard()),
+        )
+        .expect("progress");
+        let objective = &progress.map_objectives()[0];
+        assert_eq!(objective.status(), expected);
+        assert_eq!(
+            objective.controller_player_id().map(PlayerId::as_str),
+            controller
+        );
+        assert_eq!(objective.hold_turns(), turns);
+    }
+}
+
+#[test]
+fn discovered_objectives_hide_occupancy_and_past_own_control() {
+    for city_owner in [None, Some("player-1"), Some("player-2")] {
+        for unit_col in [0, 2] {
+            let (state, map) = objective_state(city_owner, unit_col, 3, false);
+            for actor in [player("player-1"), player("player-2")] {
+                let progress = calculate_victory_progress(
+                    &state,
+                    EngineContext::canonical(&actor, &map, RulesetDefinition::standard()),
+                )
+                .expect("progress");
+                let objective = &progress.map_objectives()[0];
+                assert_eq!(objective.status(), aonw_engine::MapObjectiveStatus::Unknown);
+                assert_eq!(objective.controller_player_id(), None);
+                assert_eq!(objective.hold_turns(), 0);
+            }
+        }
+    }
+}
+
+fn objective_state(
+    city_owner: Option<&str>,
+    unit_col: i32,
+    previous_hold: u32,
+    visible: bool,
+) -> (GameState, MapDefinition) {
+    let p1 = player("player-1");
+    let p2 = player("player-2");
+    let coordinate = HexCoord::new(2, 0);
+    let objective = MapObjective::try_new("ruins", MapObjectiveType::Ruins, coordinate, 3, 7, 1)
+        .expect("objective");
+    let map = map(vec![objective]);
+    let identity = identity(MatchRules::default(), &p1, &p2);
+    let holds = (previous_hold > 0).then(|| {
+        MapObjectiveHoldState::try_new("ruins".into(), p2.clone(), previous_hold).expect("hold")
+    });
+    let objectives = ObjectiveState::try_new(&identity, BTreeMap::new(), BTreeMap::new(), holds)
+        .expect("objectives");
+    let cities = city_owner.map(|owner| {
+        City::new(
+            CityId::new("city").expect("city id"),
+            player(owner),
+            coordinate,
+            None,
+        )
+    });
+    let fog = FogOfWarState::try_new([
+        PlayerFogState::new(p1.clone(), [coordinate], visible.then_some(coordinate)),
+        PlayerFogState::new(p2.clone(), [coordinate], []),
+    ])
+    .expect("fog");
+    let state = state_builder(
+        &map,
+        identity,
+        7,
+        [
+            unit("unit-1", &p1, UnitKind::Commander, unit_col, 0),
+            unit("unit-2", &p2, UnitKind::Commander, 3, 0),
+        ],
+    )
+    .with_cities(cities)
+    .with_objectives(objectives)
+    .with_fog_of_war(fog)
+    .try_build()
+    .expect("state");
+    (state, map)
 }

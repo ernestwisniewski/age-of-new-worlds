@@ -2,14 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
+import '../../map/read_model/player_victory_view.dart';
 import '../../production/read_model/production_view.dart';
 import '../application/city_state.dart';
 import '../read_model/city_view.dart';
 import 'city_economy_panel.dart';
+import 'city_objectives_panel.dart';
 import 'city_selection_panel.dart';
 import 'city_structures_panel.dart';
 
-enum _CityPanelView { summary, economy, structures }
+enum _CityPanelView { summary, economy, structures, objectives }
 
 final class CityPanel extends StatefulWidget {
   const CityPanel({
@@ -20,6 +22,9 @@ final class CityPanel extends StatefulWidget {
     required this.onCancelFounding,
     required this.onStartManagement,
     required this.onCancelManagement,
+    this.objectives = const [],
+    this.objectiveProgress = const [],
+    this.playerNames = const {},
     this.coreCityName,
     this.owner,
     this.productionOptions,
@@ -28,6 +33,9 @@ final class CityPanel extends StatefulWidget {
     super.key,
   });
 
+  final List<MapObjectiveView> objectives;
+  final List<MapObjectiveProgressView> objectiveProgress;
+  final Map<String, String> playerNames;
   final CityState state;
   final CityView? city;
   final ValueChanged<MapHexCoordinate> onToggleFoundingHex;
@@ -70,6 +78,16 @@ final class _CityPanelState extends State<CityPanel> {
         onClose: _close,
       );
     }
+    if (_view == _CityPanelView.objectives &&
+        widget.city?.ownedDetails != null) {
+      return CityObjectivesPanel(
+        cityName: widget.city!.name,
+        objectives: _cityObjectives,
+        progress: widget.objectiveProgress,
+        playerNames: widget.playerNames,
+        onClose: _close,
+      );
+    }
     final options = widget.productionOptions;
     final onInspect = widget.onInspectStructure;
     if (_view == _CityPanelView.structures &&
@@ -87,6 +105,15 @@ final class _CityPanelState extends State<CityPanel> {
 
   void _close() => setState(() => _view = _CityPanelView.summary);
 
+  List<MapObjectiveView> get _cityObjectives {
+    final city = widget.city;
+    if (city?.ownedDetails == null) return const [];
+    final coordinates = {city!.center, ...city.visibleControlledHexes};
+    return widget.objectives
+        .where((objective) => coordinates.contains(objective.coordinate))
+        .toList(growable: false);
+  }
+
   Widget _summary() => CitySelectionPanel(
     state: widget.state,
     city: widget.city,
@@ -98,6 +125,9 @@ final class _CityPanelState extends State<CityPanel> {
     onCancelManagement: widget.onCancelManagement,
     enabled: widget.enabled,
     onOpenEconomy: () => setState(() => _view = _CityPanelView.economy),
+    onOpenObjectives: _cityObjectives.isEmpty
+        ? null
+        : () => setState(() => _view = _CityPanelView.objectives),
     onOpenStructures:
         widget.productionOptions == null || widget.onInspectStructure == null
         ? null

@@ -60,6 +60,7 @@ impl PlayerCulturalVictoryProgressView {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PlayerMapObjectiveProgressView {
     objective_id: Box<str>,
+    status: aonw_engine::MapObjectiveStatus,
     controller_player_id: Option<PlayerId>,
     hold_turns: u32,
 }
@@ -70,6 +71,12 @@ impl PlayerMapObjectiveProgressView {
     pub const fn objective_id(&self) -> &str {
         &self.objective_id
     }
+    /// Returns current control and completion after recipient filtering.
+    #[must_use]
+    pub const fn status(&self) -> aonw_engine::MapObjectiveStatus {
+        self.status
+    }
+
     /// Returns the controller when recipient disclosure permits it.
     #[must_use]
     pub const fn controller_player_id(&self) -> Option<&PlayerId> {
@@ -199,6 +206,7 @@ impl PlayerVictoryView {
                 .iter()
                 .map(|value| PlayerMapObjectiveProgressView {
                     objective_id: value.objective_id().into(),
+                    status: value.status(),
                     controller_player_id: value.controller_player_id().cloned(),
                     hold_turns: value.hold_turns(),
                 })

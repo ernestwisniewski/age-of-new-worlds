@@ -32,6 +32,7 @@ void objectiveProgressTests() {
           );
       await show(const [
         MapObjectiveProgressView(
+          status: MapObjectiveStatusView.holding,
           objectiveId: 'holy-site-1',
           controllerPlayerId: 'player-2',
           holdTurns: 9,
@@ -39,12 +40,40 @@ void objectiveProgressTests() {
       ]);
       final copy = tester.element(find.byType(ObjectiveOverlay)).aonwL10n;
       expect(
-        find.text(copy.objectiveControlProgress('Aleksandra', 9, 4)),
+        find.textContaining(copy.objectiveControlProgress('Aleksandra', 9, 4)),
         findsOneWidget,
         reason: 'presentation must not cap authoritative hold turns',
       );
+      for (final status in [
+        MapObjectiveStatusView.neutral,
+        MapObjectiveStatusView.contested,
+      ]) {
+        await show([
+          MapObjectiveProgressView(
+            status: status,
+            objectiveId: 'holy-site-1',
+            controllerPlayerId: null,
+            holdTurns: 0,
+          ),
+        ]);
+        expect(find.text(copy.objectiveStatus(status.name)), findsOneWidget);
+        expect(find.textContaining('Aleksandra'), findsNothing);
+      }
       await show(const [
         MapObjectiveProgressView(
+          status: MapObjectiveStatusView.completed,
+          objectiveId: 'holy-site-1',
+          controllerPlayerId: 'player-2',
+          holdTurns: 9,
+        ),
+      ]);
+      expect(
+        find.textContaining(copy.objectiveStatus('completed')),
+        findsOneWidget,
+      );
+      await show(const [
+        MapObjectiveProgressView(
+          status: MapObjectiveStatusView.unknown,
           objectiveId: 'holy-site-1',
           controllerPlayerId: null,
           holdTurns: 999,
@@ -55,6 +84,7 @@ void objectiveProgressTests() {
       expect(find.textContaining('999'), findsNothing);
       await show(const [
         MapObjectiveProgressView(
+          status: MapObjectiveStatusView.holding,
           objectiveId: 'another-objective',
           controllerPlayerId: 'player-2',
           holdTurns: 5,

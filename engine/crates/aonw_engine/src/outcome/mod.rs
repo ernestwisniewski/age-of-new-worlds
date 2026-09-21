@@ -1,3 +1,4 @@
+mod map_objective;
 mod scoring;
 mod victory_progress;
 
@@ -11,10 +12,12 @@ use aonw_domain::{
 
 use crate::{MovementCost, terrain_entry_cost};
 
+pub use map_objective::{MapObjectiveProgress, MapObjectiveStatus};
+pub(crate) use map_objective::{ObjectiveControl, objective_control};
 pub use scoring::calculate_empire_scores;
 pub use victory_progress::{
-    CulturalVictoryProgress, DominationVictoryProgress, MapObjectiveProgress, VictoryProgress,
-    VictoryStatus, VictoryStatusKind, calculate_victory_progress,
+    CulturalVictoryProgress, DominationVictoryProgress, VictoryProgress, VictoryStatus,
+    VictoryStatusKind, calculate_victory_progress,
 };
 
 /// Deterministic outcome-resolution failure caused by invalid content or overflow.

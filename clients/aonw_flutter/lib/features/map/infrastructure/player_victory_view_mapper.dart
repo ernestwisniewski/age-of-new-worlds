@@ -37,6 +37,7 @@ PlayerVictoryView mapPlayerVictoryView(AonwPlayerVictoryView value) =>
         for (final progress in value.mapObjectives)
           MapObjectiveProgressView(
             objectiveId: progress.objectiveId,
+            status: MapObjectiveStatusView.values.byName(progress.status.name),
             controllerPlayerId: progress.controllerPlayerId,
             holdTurns: progress.holdTurns,
           ),

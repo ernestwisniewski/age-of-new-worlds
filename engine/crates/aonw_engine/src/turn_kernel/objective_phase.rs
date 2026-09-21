@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use aonw_content::{MapDefinition, MapObjective};
+use aonw_content::MapDefinition;
 use aonw_domain::{
     EconomyAccountChange, EconomyState, GameState, MapObjectiveHoldState, ObjectiveState, PlayerId,
     Unit, UnitMovementDomain, WorldArtifactLocation, WorldArtifactType,
@@ -87,9 +87,12 @@ fn advance_map_objectives(
     let mut events = Vec::new();
     let mut gold_changes = Vec::new();
     for objective in map.objectives() {
-        let Some(controller) = objective_controller(state, units, objective) else {
+        let crate::outcome::ObjectiveControl::Controlled(controller) =
+            crate::outcome::objective_control(state, units, objective.coordinate())
+        else {
             continue;
         };
+        let controller = controller.clone();
         let previous = state
             .objectives()
             .map_objective_hold_states()
@@ -146,28 +149,6 @@ fn advance_map_objectives(
         )
         .map_err(objective_error)?;
     Ok((holds, economy, events))
-}
-
-fn objective_controller(
-    state: &GameState,
-    units: &[Unit],
-    objective: &MapObjective,
-) -> Option<PlayerId> {
-    let mut players = BTreeSet::new();
-    for city in state
-        .cities()
-        .iter()
-        .filter(|city| city.controls(objective.coordinate()))
-    {
-        players.insert(city.owner_player_id().clone());
-    }
-    for unit in units
-        .iter()
-        .filter(|unit| unit.position() == objective.coordinate())
-    {
-        players.insert(unit.owner_player_id().clone());
-    }
-    (players.len() == 1).then(|| players.into_iter().next().expect("one controller"))
 }
 
 fn advance_domination(

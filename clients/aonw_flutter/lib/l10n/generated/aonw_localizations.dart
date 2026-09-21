@@ -3204,6 +3204,18 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'{key, select, storedFood{Stored food} tileLimit{Controlled tile limit} base{Base} effective{With technology} upkeep{Base upkeep / turn} supplyUsed{Supply in use (excluding this queue)} supplyCost{Supply cost} resourceOptions{Strategic resource alternatives} riverApplications{Applied river tiles} movement{Movement points / turn} other{Base}}'**
   String productionDetailText(String key);
+
+  /// No description provided for @objectiveStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{status, select, neutral {No controller} contested {Contested} holding {Holding} completed {Completed} other {—}}'**
+  String objectiveStatus(String status);
+
+  /// No description provided for @objectiveControllerUndisclosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Undisclosed participant'**
+  String get objectiveControllerUndisclosed;
 }
 
 class _AonwLocalizationsDelegate

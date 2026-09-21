@@ -9,7 +9,7 @@
 ///
 /// Behavior 3 scores worker assignments using effective population work and net tile output.
 pub const ENGINE_BEHAVIOR_FINGERPRINT: &str =
-    concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-3");
+    concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-4");
 
 mod application;
 mod artifact;
@@ -104,7 +104,7 @@ pub use movement::{
     route_road_step_indices, stored_route_step_turns, terrain_entry_cost,
 };
 pub use outcome::{
-    CulturalVictoryProgress, DominationVictoryProgress, MapObjectiveProgress,
+    CulturalVictoryProgress, DominationVictoryProgress, MapObjectiveProgress, MapObjectiveStatus,
     OutcomeResolutionError, VictoryProgress, VictoryStatus, VictoryStatusKind,
     calculate_empire_scores, calculate_victory_progress, resolve_game_outcome,
 };

@@ -38,23 +38,28 @@ fn persistence_manifest_is_strict_and_bounded() {
 }
 
 #[test]
-fn pre_economy_worker_scoring_archives_are_rejected_without_replacing_the_session() {
+fn previous_behavior_archives_are_rejected_without_replacing_the_session() {
     let mut runtime = LocalRuntime::default();
     let expected = runtime.open(request()).expect("open");
     let mut save =
         SaveGameDto::from_json(&runtime.export_save_json().expect("save")).expect("save DTO");
     let mut replay = ReplayLogDto::from_json(&runtime.export_replay_json().expect("replay"))
         .expect("replay DTO");
-    save.behavior_fingerprint = "aonw-engine/0.1.0/behavior-2".to_owned();
-    replay
-        .behavior_fingerprint
-        .clone_from(&save.behavior_fingerprint);
-    assert_save_error(&mut runtime, &save, |error| {
-        matches!(error, PersistenceError::BehaviorFingerprintMismatch)
-    });
-    assert_replay_error(&replay, |error| {
-        matches!(error, PersistenceError::BehaviorFingerprintMismatch)
-    });
+    for fingerprint in [
+        "aonw-engine/0.1.0/behavior-2",
+        "aonw-engine/0.1.0/behavior-3",
+    ] {
+        save.behavior_fingerprint = fingerprint.to_owned();
+        replay
+            .behavior_fingerprint
+            .clone_from(&save.behavior_fingerprint);
+        assert_save_error(&mut runtime, &save, |error| {
+            matches!(error, PersistenceError::BehaviorFingerprintMismatch)
+        });
+        assert_replay_error(&replay, |error| {
+            matches!(error, PersistenceError::BehaviorFingerprintMismatch)
+        });
+    }
     assert_eq!(
         runtime.snapshot().expect("preserved session").stamp(),
         &expected

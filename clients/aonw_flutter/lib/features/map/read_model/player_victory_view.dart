@@ -25,14 +25,18 @@ final class CulturalVictoryProgressView {
   final int holdTurns;
 }
 
+enum MapObjectiveStatusView { unknown, neutral, contested, holding, completed }
+
 final class MapObjectiveProgressView {
   const MapObjectiveProgressView({
     required this.objectiveId,
+    required this.status,
     required this.controllerPlayerId,
     required this.holdTurns,
   });
 
   final String objectiveId;
+  final MapObjectiveStatusView status;
   final String? controllerPlayerId;
   final int holdTurns;
 }
