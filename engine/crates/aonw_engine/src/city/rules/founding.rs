@@ -153,7 +153,7 @@ pub(super) fn can_complete_founding(
         })
 }
 
-fn can_found_city(unit: &Unit) -> bool {
+pub(crate) fn can_found_city(unit: &Unit) -> bool {
     unit.kind() == UnitKind::Settler
         || unit.kind() == UnitKind::Commander
             && unit

@@ -10,6 +10,7 @@ final class RecipientResourceInventoryValidator {
   void validate(AonwPlayerViewSnapshot snapshot) {
     final economy = snapshot.economy;
     final inventory = economy.strategicResourceInventory;
+    _validateResourceReferences(inventory, economy);
     _validateRows(inventory, economy);
     final ownCities = {
       for (final city in snapshot.cities)
@@ -20,18 +21,39 @@ final class RecipientResourceInventoryValidator {
     _validateAlerts(inventory, snapshot.diplomacy.resourceTradeAgreements);
   }
 
+  void _validateResourceReferences(
+    AonwStrategicResourceInventory inventory,
+    AonwPlayerEconomyView economy,
+  ) {
+    final stockpiled = {
+      for (final row in inventory.balances)
+        if (row.stockpiled) row.resource,
+    };
+    final referenced = {
+      ...economy.strategicResourceShortages,
+      for (final amount in economy.strategicResourceStockpile) amount.resource,
+      for (final amount in economy.strategicResourceOutput) amount.resource,
+    };
+    if (!stockpiled.containsAll(referenced)) {
+      throw const FormatException(
+        'Economy references a missing stockpiled resource balance.',
+      );
+    }
+  }
+
   void _validateRows(
     AonwStrategicResourceInventory inventory,
     AonwPlayerEconomyView economy,
   ) {
-    if (inventory.balances.length != _resources.length) {
-      throw const FormatException(
-        'Strategic inventory must contain seven kinds.',
-      );
-    }
-    for (var index = 0; index < _resources.length; index++) {
-      final row = inventory.balances[index];
-      _validateBalance(row, _resources[index]);
+    int? previous;
+    for (final row in inventory.balances) {
+      if (previous != null && previous >= row.resource.index) {
+        throw const FormatException(
+          'Strategic inventory resources are repeated or unordered.',
+        );
+      }
+      previous = row.resource.index;
+      _validateBalance(row);
       if (row.shortage !=
           economy.strategicResourceShortages.contains(row.resource)) {
         throw const FormatException(
@@ -62,23 +84,17 @@ final class RecipientResourceInventoryValidator {
     }
   }
 
-  void _validateBalance(
-    AonwStrategicResourceBalance row,
-    AonwResourceType expected,
-  ) {
-    final stockpiled = _stockpiled(expected);
-    if (row.resource != expected ||
-        row.stockpiled != stockpiled ||
-        [
-          row.controlledDeposits,
-          row.available,
-          row.allocated,
-          row.storedTotal,
-          row.domesticProduction,
-          row.imports,
-          row.exports,
-          row.sourceCount,
-        ].any((amount) => amount < 0)) {
+  void _validateBalance(AonwStrategicResourceBalance row) {
+    if ([
+      row.controlledDeposits,
+      row.available,
+      row.allocated,
+      row.storedTotal,
+      row.domesticProduction,
+      row.imports,
+      row.exports,
+      row.sourceCount,
+    ].any((amount) => amount < 0)) {
       throw const FormatException(
         'Strategic inventory balance is invalid or unordered.',
       );
@@ -107,7 +123,9 @@ final class RecipientResourceInventoryValidator {
       final key = (allocation.cityId, allocation.resource.index);
       if (!cities.containsKey(allocation.cityId) ||
           allocation.amount <= 0 ||
-          !_stockpiled(allocation.resource) ||
+          !inventory.balances.any(
+            (row) => row.resource == allocation.resource && row.stockpiled,
+          ) ||
           (previous != null && _compareAllocation(previous, key) >= 0)) {
         throw const FormatException(
           'Strategic inventory allocation is invalid or unordered.',
@@ -138,6 +156,11 @@ final class RecipientResourceInventoryValidator {
     final producing = <AonwResourceType, int>{};
     AonwStrategicResourceDeposit? previous;
     for (final deposit in inventory.deposits) {
+      if (!inventory.balances.any((row) => row.resource == deposit.resource)) {
+        throw const FormatException(
+          'Strategic deposit has no resource balance.',
+        );
+      }
       _validateDeposit(deposit, cities[deposit.cityId]);
       if (previous != null && _compareDeposit(previous, deposit) >= 0) {
         throw const FormatException(
@@ -205,8 +228,7 @@ final class RecipientResourceInventoryValidator {
     AonwPlayerCityView? city,
   ) {
     final coordinate = deposit.coordinate;
-    if (!_resources.contains(deposit.resource) ||
-        city == null ||
+    if (city == null ||
         !map.isWithinBounds((col: coordinate.col, row: coordinate.row)) ||
         !(_sameCoordinate(city.center, coordinate) ||
             city.visibleControlledHexes.any(
@@ -249,19 +271,6 @@ final class RecipientResourceInventoryValidator {
     }
   }
 }
-
-const _resources = [
-  AonwResourceType.iron,
-  AonwResourceType.coal,
-  AonwResourceType.oil,
-  AonwResourceType.aluminium,
-  AonwResourceType.uranium,
-  AonwResourceType.horses,
-  AonwResourceType.marble,
-];
-
-bool _stockpiled(AonwResourceType value) =>
-    value == AonwResourceType.oil || value == AonwResourceType.aluminium;
 
 int _amount(
   List<AonwPlayerStrategicResourceAmount> amounts,

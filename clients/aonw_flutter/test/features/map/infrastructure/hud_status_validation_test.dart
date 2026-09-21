@@ -19,7 +19,7 @@ void main() {
     );
   });
 
-  test('shortages must be unique ordered stockpile resource kinds', () {
+  test('shortages must be unique ordered engine resource kinds', () {
     expect(
       () => validateStrategicShortages([
         AonwResourceType.oil,
@@ -27,10 +27,13 @@ void main() {
       ]),
       returnsNormally,
     );
+    expect(
+      () => validateStrategicShortages([AonwResourceType.wheat]),
+      returnsNormally,
+    );
     for (final resources in [
       [AonwResourceType.oil, AonwResourceType.oil],
       [AonwResourceType.aluminium, AonwResourceType.oil],
-      [AonwResourceType.wheat],
     ]) {
       expect(
         () => validateStrategicShortages(resources),

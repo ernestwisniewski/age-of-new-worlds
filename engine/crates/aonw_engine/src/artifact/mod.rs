@@ -10,3 +10,6 @@ pub(crate) use commands::{
     ArtifactMutation, apply_start_excavation, apply_store_in_city, apply_trade,
 };
 pub(crate) use turn::advance_turn_artifacts;
+
+mod rules;
+pub(crate) use rules::{excavation_source, storage_source};

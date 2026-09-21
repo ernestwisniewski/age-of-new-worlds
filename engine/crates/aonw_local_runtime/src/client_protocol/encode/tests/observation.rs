@@ -65,14 +65,24 @@ fn observed_ai_commands_keep_the_human_projection_and_disclosure() {
     assert!(commands[1].view_patch.upserted_units.is_empty());
     assert!(commands[2].view_patch.research.is_none());
     assert!(commands[2].view_patch.pending_action.is_none());
+    assert_eq!(
+        runtime
+            .snapshot()
+            .expect("restored human")
+            .recipient_player_id(),
+        &player("human")
+    );
     assert!(
         runtime
             .snapshot()
-            .expect("AI view")
+            .expect("human view")
             .research()
             .active_technology_id()
-            .is_some()
+            .is_none()
     );
+    ordinary
+        .handoff_hot_seat_actor(player("human"))
+        .expect("same save recipient");
     let replay = runtime.export_replay_json().expect("replay");
     assert_eq!(
         replay,
@@ -174,9 +184,13 @@ fn simulation_work_and_failed_batches_do_not_enter_later_observations() {
             )
             .is_err()
     );
-    runtime
-        .handoff_hot_seat_actor(player("human"))
-        .expect("restore");
+    assert_eq!(
+        runtime
+            .snapshot()
+            .expect("restored after failure")
+            .recipient_player_id(),
+        &player("human")
+    );
     assert!(
         runtime
             .advance_ai_turn_observed(

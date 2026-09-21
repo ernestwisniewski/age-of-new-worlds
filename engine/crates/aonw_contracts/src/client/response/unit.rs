@@ -37,6 +37,13 @@ pub struct PlayerUnitViewDto {
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct OwnedUnitDetailsViewDto {
+    /// Authoritative canOfferCityFounding affordance.
+    pub can_offer_city_founding: bool,
+    /// Authoritative canExcavateArtifact affordance.
+    pub can_excavate_artifact: bool,
+    /// Authoritative canStoreArtifact affordance.
+    pub can_store_artifact: bool,
+
     /// Army composition in canonical troop order.
     pub army: Vec<ArmyTroopDto>,
     /// Persisted manual route, when one is queued.

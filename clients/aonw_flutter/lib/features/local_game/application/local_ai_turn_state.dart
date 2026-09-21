@@ -1,4 +1,4 @@
-enum LocalAiTurnPhase { idle, running, failed }
+enum LocalAiTurnPhase { idle, resolving, running, failed }
 
 enum LocalAiTurnFailureViewCode {
   requestFailed,
@@ -15,6 +15,9 @@ final class LocalAiTurnState {
 
   const LocalAiTurnState.idle() : this._(phase: LocalAiTurnPhase.idle);
 
+  const LocalAiTurnState.resolving()
+    : this._(phase: LocalAiTurnPhase.resolving);
+
   const LocalAiTurnState.running(String playerId)
     : this._(phase: LocalAiTurnPhase.running, activePlayerId: playerId);
 
@@ -25,7 +28,8 @@ final class LocalAiTurnState {
   final String? activePlayerId;
   final LocalAiTurnFailureViewCode? failure;
 
-  bool get inFlight => phase == LocalAiTurnPhase.running;
+  bool get inFlight =>
+      phase == LocalAiTurnPhase.running || phase == LocalAiTurnPhase.resolving;
 
   bool get blocksGameplay => phase != LocalAiTurnPhase.idle;
 }

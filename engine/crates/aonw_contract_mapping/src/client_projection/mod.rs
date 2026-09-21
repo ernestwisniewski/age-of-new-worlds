@@ -119,6 +119,10 @@ fn unit(value: &PlayerUnitView) -> PlayerUnitViewDto {
         owned_details: value.owned_details().map(|details| {
             let activity = details.activity();
             OwnedUnitDetailsViewDto {
+                can_offer_city_founding: details.actions().can_offer_city_founding,
+                can_excavate_artifact: details.actions().can_excavate_artifact,
+                can_store_artifact: details.actions().can_store_artifact,
+
                 army: details
                     .army()
                     .iter()

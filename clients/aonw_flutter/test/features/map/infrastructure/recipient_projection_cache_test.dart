@@ -17,6 +17,7 @@ void main() {
       ),
     );
     final lifecycle = const AonwPlayerTurnLifecycle(
+      canEndTurn: true,
       ownState: AonwPlayerTurnState.finished,
       ownSubmitted: true,
       requiredSubmissionCount: 2,

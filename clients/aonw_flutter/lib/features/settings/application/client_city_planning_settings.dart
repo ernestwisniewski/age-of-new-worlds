@@ -1,6 +1,3 @@
-import 'package:flutter/foundation.dart';
-
-@immutable
 final class ClientCityPlanningSettings {
   const ClientCityPlanningSettings({
     this.showSites = false,

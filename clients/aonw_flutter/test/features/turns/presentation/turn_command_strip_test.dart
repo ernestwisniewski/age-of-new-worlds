@@ -109,6 +109,7 @@ Widget _screen({
   home: Scaffold(
     body: TurnPresentationOverlays(
       turn: RecipientTurnView(
+        canEndTurn: true,
         number: 8,
         ownState: RecipientTurnStateView.active,
         ownSubmitted: false,

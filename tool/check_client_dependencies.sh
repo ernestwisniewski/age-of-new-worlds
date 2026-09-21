@@ -190,7 +190,7 @@ while IFS= read -r -d '' source_file; do
       ;;
   esac
   case "${source_file}" in
-    */l10n/generated/*) ;;
+    */l10n/generated/*|*/l10n/aonw_locale_resolution.dart) ;;
     *)
       grep -nHE \
         "(Localizations\\.localeOf|languageCode[[:space:]]*==|==[[:space:]]*['\"](pl|en)['\"]|_(polish|english)|bool[[:space:]]+(polish|english))" \

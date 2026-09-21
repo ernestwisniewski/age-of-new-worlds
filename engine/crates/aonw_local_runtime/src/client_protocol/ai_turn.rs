@@ -60,3 +60,23 @@ pub(super) fn dispatch_ai_turn(
         Err(error) => failure("invalid_actor_player_id", error),
     }
 }
+
+pub(super) fn dispatch_next_local_participant(
+    runtime: &LocalRuntime,
+    after: String,
+) -> ClientResponseDto {
+    let actor = match aonw_domain::PlayerId::new(after) {
+        Ok(actor) => actor,
+        Err(error) => return failure("invalid_actor_player_id", error),
+    };
+    match runtime.next_local_participant(&actor) {
+        Ok(next) => match runtime.snapshot() {
+            Ok(snapshot) => success(ClientResponseBodyDto::NextLocalParticipant {
+                stamp: encode::stamp(*snapshot.stamp()),
+                player_id: next.map(|player| player.as_str().to_owned()),
+            }),
+            Err(error) => failure("local_turn_unavailable", error),
+        },
+        Err(error) => failure("local_turn_unavailable", error),
+    }
+}

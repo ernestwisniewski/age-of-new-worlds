@@ -472,3 +472,5 @@ fn city_settings_update(
         interaction: state.interaction().clone(),
     }))
 }
+
+pub(crate) use founding::can_found_city;

@@ -132,6 +132,36 @@ void main() {
     );
   });
 
+  test(
+    'retains engine rush eligibility without deriving blockers from the queue',
+    () {
+      final scene = testMapScene(cities: [testCityView()]);
+      for (final quote in [
+        const AonwProductionRushQuote(
+          production: 3,
+          goldCost: 6,
+          rejection: null,
+        ),
+        const AonwProductionRushQuote(
+          production: 0,
+          goldCost: 0,
+          rejection: AonwCommandRejectionCode.matchFinished,
+        ),
+      ]) {
+        expect(
+          () => mapper.options(
+            _options(rushQuote: quote),
+            map: scene.map,
+            player: scene.player,
+            cityId: 'preview-city',
+            expectedRevision: 0,
+          ),
+          returnsNormally,
+        );
+      }
+    },
+  );
+
   test('rejects incoherent project forecasts and rush availability', () {
     final scene = testMapScene(cities: [testCityView()]);
     for (final value in [
@@ -164,7 +194,7 @@ void main() {
       ),
       _options(
         rushQuote: const AonwProductionRushQuote(
-          production: 3,
+          production: -1,
           goldCost: 6,
           rejection: null,
         ),
@@ -173,7 +203,7 @@ void main() {
         rushQuote: const AonwProductionRushQuote(
           production: 0,
           goldCost: 0,
-          rejection: AonwCommandRejectionCode.workerNotFound,
+          rejection: null,
         ),
       ),
     ]) {

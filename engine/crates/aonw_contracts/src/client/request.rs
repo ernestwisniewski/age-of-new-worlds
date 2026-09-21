@@ -62,6 +62,11 @@ pub enum ClientRequestBodyDto {
         /// Participant receiving subsequent snapshots and commands.
         actor_player_id: String,
     },
+    /// Reads the next active participant of a local match without handing off visibility.
+    NextLocalParticipant {
+        /// Participant whose turn was just completed.
+        after_player_id: String,
+    },
     /// Executes one complete, bounded turn for an AI participant.
     AdvanceAiTurn {
         /// AI participant whose turn should be executed.

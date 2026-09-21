@@ -1,6 +1,10 @@
+pub(crate) use super::tile_output::{checked_add, from_content, tile_base_yield};
+use super::tile_output::{
+    effective_city_worked_hexes, improvement_yield, scaled_rounded_up, tile_yield,
+    worker_contribution,
+};
 use std::collections::{BTreeMap, BTreeSet};
 
-use aonw_content::{EconomyYield, TileDefinition};
 use aonw_domain::{
     City, FieldImprovementKind, GameState, HexCoord, PlayerResearchState, ResourceType, UnitKind,
     WorldArtifactLocation, WorldArtifactType,
@@ -238,10 +242,7 @@ pub(crate) fn query_city_yield(
     }
 
     let balance = context.ruleset().economy();
-    let worked_limit = context.ruleset().city().worked_hex_limit(city.population());
-    let manual = crate::city::normalized_manual_hexes(city, worked_limit);
-    let worked =
-        crate::city::effective_worked_hexes(city, context.map(), &manual, worked_limit, &balance);
+    let worked = effective_city_worked_hexes(city, context);
     let assigned = assigned_worker_hexes(state, city);
     let mut full_yield_hexes = worked.iter().copied().collect::<BTreeSet<_>>();
     full_yield_hexes.extend(assigned.iter().copied());
@@ -264,13 +265,7 @@ pub(crate) fn query_city_yield(
     }
     for coordinate in &assigned {
         let tile = tile_yield(state, context, *coordinate)?;
-        let full = if worked.binary_search(coordinate).is_ok() {
-            YieldValue::default()
-        } else {
-            tile
-        };
-        let bonus = scaled_rounded_up(tile, 1, 2)?;
-        let value = checked_add(full, bonus)?;
+        let value = worker_contribution(tile, worked.binary_search(coordinate).is_ok())?;
         if value != YieldValue::default() {
             push_contribution(
                 &mut contributions,
@@ -325,53 +320,6 @@ pub(crate) fn query_city_yield(
     ))
 }
 
-pub(crate) fn tile_base_yield(
-    tile: &TileDefinition,
-    balance: &aonw_content::EconomyBalance,
-) -> Result<YieldValue, EconomyQueryError> {
-    let mut value = from_content(balance.terrain_yield(tile.yield_terrain()));
-    if tile
-        .terrain_tags()
-        .contains(&aonw_content::TerrainType::River)
-    {
-        value = checked_add(value, from_content(balance.river_yield()))?;
-    }
-    for resource in tile.resources() {
-        value = checked_add(value, from_content(balance.resource_yield(*resource)))?;
-    }
-    Ok(value)
-}
-
-fn tile_yield(
-    state: &GameState,
-    context: EngineContext<'_>,
-    coordinate: HexCoord,
-) -> Result<YieldValue, EconomyQueryError> {
-    let mut value = context
-        .map()
-        .tile_at(coordinate)
-        .map_or(Ok(YieldValue::default()), |tile| {
-            tile_base_yield(tile, &context.ruleset().economy())
-        })?;
-    if let Some(improvement) = state.infrastructure().field_improvement_at(coordinate) {
-        value = checked_add(value, improvement_yield(context, improvement.kind())?)?;
-    }
-    Ok(value)
-}
-
-fn improvement_yield(
-    context: EngineContext<'_>,
-    kind: FieldImprovementKind,
-) -> Result<YieldValue, EconomyQueryError> {
-    let value = context
-        .ruleset()
-        .worker()
-        .improvement(kind)
-        .ok_or(EconomyQueryError::ArithmeticOverflow)?
-        .yield_delta();
-    Ok(value.into())
-}
-
 fn assigned_worker_hexes(state: &GameState, city: &City) -> Vec<HexCoord> {
     state
         .units()
@@ -420,65 +368,6 @@ const fn artifact_type_yield(artifact: WorldArtifactType) -> YieldValue {
         WorldArtifactType::FirstPeoplesChronicle => YieldValue::new(1, 0, 0, 0),
         WorldArtifactType::TempleReliquary => YieldValue::new(1, 0, 0, 1),
     }
-}
-
-pub(crate) const fn from_content(value: EconomyYield) -> YieldValue {
-    YieldValue::new(
-        value.food(),
-        value.production(),
-        value.gold(),
-        value.defense(),
-    )
-}
-
-pub(crate) fn checked_add(
-    left: YieldValue,
-    right: YieldValue,
-) -> Result<YieldValue, EconomyQueryError> {
-    Ok(YieldValue::new(
-        left.food
-            .checked_add(right.food)
-            .ok_or(EconomyQueryError::ArithmeticOverflow)?,
-        left.production
-            .checked_add(right.production)
-            .ok_or(EconomyQueryError::ArithmeticOverflow)?,
-        left.gold
-            .checked_add(right.gold)
-            .ok_or(EconomyQueryError::ArithmeticOverflow)?,
-        left.defense
-            .checked_add(right.defense)
-            .ok_or(EconomyQueryError::ArithmeticOverflow)?,
-    ))
-}
-
-fn scaled_rounded_up(
-    value: YieldValue,
-    numerator: u32,
-    denominator: u32,
-) -> Result<YieldValue, EconomyQueryError> {
-    if denominator == 0 {
-        return Err(EconomyQueryError::ArithmeticOverflow);
-    }
-    Ok(YieldValue::new(
-        scale_component(value.food, numerator, denominator)?,
-        scale_component(value.production, numerator, denominator)?,
-        scale_component(value.gold, numerator, denominator)?,
-        scale_component(value.defense, numerator, denominator)?,
-    ))
-}
-
-fn scale_component(value: i64, numerator: u32, denominator: u32) -> Result<i64, EconomyQueryError> {
-    if value <= 0 || numerator == 0 {
-        return Ok(0);
-    }
-    let numerator = i128::from(value)
-        .checked_mul(i128::from(numerator))
-        .ok_or(EconomyQueryError::ArithmeticOverflow)?;
-    let rounded = numerator
-        .checked_add(i128::from(denominator) - 1)
-        .ok_or(EconomyQueryError::ArithmeticOverflow)?
-        / i128::from(denominator);
-    i64::try_from(rounded).map_err(|_| EconomyQueryError::ArithmeticOverflow)
 }
 
 fn push_contribution(

@@ -9,16 +9,7 @@ extension CityWorkflowLoading on CityWorkflow {
   }) async {
     final selected = _selectedCity(readState(), cityId);
     if (selected == null || selected.interaction.city!.commandPending) return;
-    final current = selected.withInteraction(
-      selected.interaction.copyWith(
-        city: selected.interaction.city!.copyWith(
-          loading: true,
-          clearInspection: true,
-          clearFailure: true,
-          correlationId: ++_correlationId,
-        ),
-      ),
-    );
+    final current = _startInspection(selected);
     publish(current);
     try {
       final inspection = await _session.inspectCity(
@@ -63,6 +54,20 @@ extension CityWorkflowLoading on CityWorkflow {
         ),
       );
     }
+  }
+
+  GameSessionReady _startInspection(GameSessionReady selected) {
+    final current = selected.withInteraction(
+      selected.interaction.copyWith(
+        city: selected.interaction.city!.copyWith(
+          loading: true,
+          clearInspection: true,
+          clearFailure: true,
+          correlationId: ++_correlationId,
+        ),
+      ),
+    );
+    return current;
   }
 
   Future<void> _founding({

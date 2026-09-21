@@ -19,6 +19,8 @@ mod completion;
 mod manifest;
 #[path = "worker/scale.rs"]
 mod scale;
+#[path = "worker/score_parity.rs"]
+mod score_parity;
 #[path = "worker/support.rs"]
 mod support;
 

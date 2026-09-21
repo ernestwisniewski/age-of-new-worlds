@@ -261,6 +261,7 @@ const _snapshot = {
     'scoreByPlayerId': <String, int>{},
   },
   'turnLifecycle': {
+    'canEndTurn': true,
     'ownState': 'active',
     'ownSubmitted': false,
     'requiredSubmissionCount': 1,

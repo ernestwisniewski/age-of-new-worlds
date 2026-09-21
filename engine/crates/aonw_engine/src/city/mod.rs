@@ -18,3 +18,5 @@ pub(crate) use rules::{effective_worked_hexes, normalized_manual_hexes};
 pub(crate) use rules::{query_expansion, query_founding, query_worked_hexes};
 pub(crate) use site::can_found_on_terrain;
 pub(crate) use turn::{CityFoundingTurnUpdate, advance_city_founding};
+
+pub(crate) use rules::can_found_city;

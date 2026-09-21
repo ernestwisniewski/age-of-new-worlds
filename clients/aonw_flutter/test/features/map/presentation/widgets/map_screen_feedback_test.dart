@@ -21,7 +21,7 @@ void main() {
         location: MapArtifactLocationView((col: 0, row: 0)),
       );
       final scene = testMapScene(
-        units: [testVisibleUnit()],
+        units: [testVisibleUnit(canExcavateArtifact: true)],
         artifacts: const [artifact],
       );
       final session = FakeGameSession.success(

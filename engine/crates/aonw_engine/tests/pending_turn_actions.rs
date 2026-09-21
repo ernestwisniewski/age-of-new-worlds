@@ -267,6 +267,7 @@ fn inactive_submitted_removed_and_terminal_players_cannot_activate_work() {
             .expect("inactive state");
         let result = inspect(&changed, &map);
         assert!(!result.can_activate);
+        assert!(!aonw_engine::can_offer_end_turn(&changed, &actor));
         assert!(!result.actions.is_empty());
     }
     let outcome = GameOutcome::try_new(
@@ -338,4 +339,39 @@ fn builder(world: &GameState) -> aonw_domain::GameStateBuilder {
     )
     .with_match_lifecycle(world.match_lifecycle().clone())
     .with_cities(world.cities().to_vec())
+}
+
+#[test]
+fn end_turn_affordance_allows_undoable_skip_but_not_an_open_workflow() {
+    use aonw_domain::PendingInteraction;
+    let map = map(3, 3);
+    let actor = player("player-1");
+    let unit = unit("unit", &actor, UnitKind::Warrior, HexCoord::new(0, 0)).after_skip_turn();
+    let choices = [
+        (None, true),
+        (
+            Some(PendingInteraction::ResearchSelection {
+                owner_player_id: actor.clone(),
+            }),
+            false,
+        ),
+        (
+            Some(PendingInteraction::UnitTurnSkip {
+                owner_player_id: actor.clone(),
+                unit_id: unit.id().clone(),
+                restore_movement: MovementUnits::new(10),
+            }),
+            true,
+        ),
+    ];
+    for (pending, expected) in choices {
+        let world = state(
+            &map,
+            vec![unit.clone()],
+            vec![],
+            InteractionState::new(None, pending),
+        );
+        assert_eq!(aonw_engine::can_offer_end_turn(&world, &actor), expected);
+        assert!(!aonw_engine::can_offer_end_turn(&world, &player("absent")));
+    }
 }

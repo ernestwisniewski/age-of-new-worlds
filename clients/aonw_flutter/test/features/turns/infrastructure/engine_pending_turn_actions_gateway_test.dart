@@ -262,6 +262,7 @@ AonwPlayerViewSnapshot _snapshot() => AonwPlayerViewSnapshot(
     scoreByPlayerId: const {'preview-player': 0},
   ),
   turnLifecycle: const AonwPlayerTurnLifecycle(
+    canEndTurn: true,
     ownState: AonwPlayerTurnState.active,
     ownSubmitted: false,
     requiredSubmissionCount: 1,

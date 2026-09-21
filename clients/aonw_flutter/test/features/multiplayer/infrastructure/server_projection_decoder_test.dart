@@ -152,6 +152,7 @@ Map<String, Object?> _outcome() => {
       'research': null,
       'victory': null,
       'turnLifecycle': {
+        'canEndTurn': true,
         'ownState': 'active',
         'ownSubmitted': true,
         'requiredSubmissionCount': 2,
@@ -203,6 +204,7 @@ Map<String, Object?> _snapshot(int revision, {bool submitted = false}) => {
     'scoreByPlayerId': <String, int>{},
   },
   'turnLifecycle': {
+    'canEndTurn': true,
     'ownState': 'active',
     'ownSubmitted': submitted,
     'requiredSubmissionCount': 2,

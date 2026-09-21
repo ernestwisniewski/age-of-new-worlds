@@ -37,6 +37,19 @@ void registerResourceInventoryMapperCases(PlayerMapViewMapper mapper) {
   );
 
   test(
+    'accepts an authoritative catalog without a client-maintained resource list',
+    () {
+      final source = valid();
+      expect(
+        mapInventory(
+          _changedInventory(source, balances: source.balances.take(6).toList()),
+        ).economy.strategicResourceInventory.balances.length,
+        6,
+      );
+    },
+  );
+
+  test(
     'rejects partial, reordered, inconsistent and foreign inventory evidence',
     () {
       final source = valid();
@@ -48,7 +61,12 @@ void registerResourceInventoryMapperCases(PlayerMapViewMapper mapper) {
         amountPerTurn: 1,
       );
       final invalid = [
-        _changedInventory(source, balances: source.balances.take(6).toList()),
+        _changedInventory(
+          source,
+          balances: source.balances
+              .where((row) => row.resource != AonwResourceType.oil)
+              .toList(),
+        ),
         _changedInventory(source, balances: source.balances.reversed.toList()),
         _changedInventory(source, availableTypeCount: 2),
         _changedInventory(source, attentionCount: 1),

@@ -79,6 +79,13 @@ final class AonwClientRequest {
     'fogMode': fogEnabled ? 'enabled' : 'disabled',
   });
 
+  factory AonwClientRequest.nextLocalParticipant({
+    required String afterPlayerId,
+  }) => AonwClientRequest._({
+    'type': 'nextLocalParticipant',
+    'afterPlayerId': afterPlayerId,
+  });
+
   factory AonwClientRequest.handoffActor({required String actorPlayerId}) =>
       AonwClientRequest._({
         'type': 'handoffActor',

@@ -92,6 +92,25 @@ fn protocol_delivers_recipient_frames_for_ai_and_sequential_replay() {
     }
 }
 
+#[test]
+fn local_continuation_protocol_returns_only_an_actor_and_current_stamp() {
+    let (_, _, mut runtime) = opened();
+    let before = runtime.snapshot().expect("human view");
+    let result = dispatch(
+        &mut runtime,
+        ClientRequestBodyDto::NextLocalParticipant {
+            after_player_id: "human".to_owned(),
+        },
+    );
+    let ClientResponseBodyDto::NextLocalParticipant { player_id, stamp } = success_body(&result)
+    else {
+        panic!("continuation")
+    };
+    assert_eq!(player_id.as_deref(), Some("ai"));
+    assert_eq!(stamp.revision, before.stamp().revision.get());
+    assert_eq!(runtime.snapshot().expect("same recipient"), before);
+}
+
 fn request_json(request: ClientRequestBodyDto) -> String {
     ClientRequestDto {
         api_version: CLIENT_API_VERSION,

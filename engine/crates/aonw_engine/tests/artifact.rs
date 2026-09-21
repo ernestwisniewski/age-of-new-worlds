@@ -32,6 +32,14 @@ fn excavation_start_is_atomic_and_emits_the_typed_event() {
         false,
     );
 
+    assert!(
+        aonw_engine::unit_action_availability(
+            &state,
+            EngineContext::canonical(&p1, &map, RulesetDefinition::standard()),
+            state.unit(&unit_id).expect("unit")
+        )
+        .can_excavate_artifact
+    );
     let transition = GameEngine::apply_player_owned(
         state,
         EngineContext::canonical(&p1, &map, RulesetDefinition::standard()),
@@ -42,6 +50,14 @@ fn excavation_start_is_atomic_and_emits_the_typed_event() {
     assert!(transition.is_accepted());
     assert_eq!(transition.revision(), StateRevision::new(10));
     let excavator = transition.state().unit(&unit_id).expect("excavator");
+    assert!(
+        !aonw_engine::unit_action_availability(
+            transition.state(),
+            EngineContext::canonical(&p1, &map, RulesetDefinition::standard()),
+            excavator
+        )
+        .can_excavate_artifact
+    );
     assert_eq!(excavator.movement_units(), MovementUnits::ZERO);
     assert_eq!(
         excavator.activity().excavating_artifact_id(),
@@ -177,6 +193,14 @@ fn carried_artifact_stores_only_in_one_owned_city_slot() {
         )],
         None,
         false,
+    );
+    assert!(
+        aonw_engine::unit_action_availability(
+            &state,
+            EngineContext::canonical(&p1, &map, RulesetDefinition::standard()),
+            state.unit(&carrier_id).expect("carrier")
+        )
+        .can_store_artifact
     );
     let transition = GameEngine::apply_player_owned(
         state,

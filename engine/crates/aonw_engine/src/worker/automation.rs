@@ -1,5 +1,3 @@
-use std::cmp::Ordering;
-
 use aonw_domain::{City, GameState, HexCoord, Unit, UnitKind, UnitPosture};
 
 use super::model::{
@@ -12,7 +10,8 @@ use super::planner_support::{
 use super::rules::{
     WorkerMutation, WorkerRuleError, WorkerUpdate, improvement_city, start_improvement,
 };
-use super::score::{assignment_score, improvement_score};
+use super::score::{Candidate, improvement_score, weighted};
+use crate::economy::tile_output::{effective_city_worked_hexes, worker_assignment_gain};
 use crate::movement::{
     find_route_costs, movement_from_plan, plan_route_for_unit, reachable_path_hits_hidden_blocker,
 };
@@ -20,34 +19,11 @@ use crate::{
     CommandRejectionCode, DomainEvent, EngineContext, ExecutionEvidence, UnitMovementExecution,
 };
 
-#[derive(Clone, Debug)]
-struct Candidate {
-    option: WorkerAutomationOption,
-    score: i64,
-    build_turns: u32,
-    city_id: aonw_domain::CityId,
-    improvement_rank: usize,
-}
-
 #[derive(Clone, Copy)]
 struct ReachableTarget<'state> {
     city: &'state City,
     coordinate: HexCoord,
     movement_cost: u32,
-}
-
-impl Candidate {
-    fn compare_preference(&self, other: &Self) -> Ordering {
-        other
-            .option
-            .movement_cost_units()
-            .cmp(&self.option.movement_cost_units())
-            .then_with(|| self.score.cmp(&other.score))
-            .then_with(|| other.build_turns.cmp(&self.build_turns))
-            .then_with(|| other.city_id.cmp(&self.city_id))
-            .then_with(|| other.option.target().cmp(&self.option.target()))
-            .then_with(|| other.improvement_rank.cmp(&self.improvement_rank))
-    }
 }
 
 pub(super) fn plan_automation(
@@ -123,11 +99,15 @@ fn compute_automation_plan(
         })
         .collect::<Vec<_>>();
 
-    let build = (unit.worker_build_charges() > 0)
-        .then(|| best_build(state, planning_context, unit, &reachable, &mut metrics))
-        .flatten();
-    let candidate =
-        build.or_else(|| best_assignment(state, planning_context, unit, &reachable, &mut metrics));
+    let build = if unit.worker_build_charges() > 0 {
+        best_build(state, planning_context, unit, &reachable, &mut metrics)?
+    } else {
+        None
+    };
+    let candidate = match build {
+        Some(candidate) => Some(candidate),
+        None => best_assignment(state, planning_context, unit, &reachable, &mut metrics)?,
+    };
     let option = candidate
         .ok_or(CommandRejectionCode::WorkerAutomationNoTarget)?
         .option;
@@ -275,14 +255,14 @@ fn best_build(
     unit: &Unit,
     targets: &[ReachableTarget<'_>],
     metrics: &mut WorkerAutomationMetrics,
-) -> Option<Candidate> {
+) -> Result<Option<Candidate>, WorkerRuleError> {
     let mut best: Option<Candidate> = None;
     for target in targets {
         if metrics.legality_evaluations() >= context.ruleset().worker().automation_legality_budget()
         {
             break;
         }
-        let Some(candidate) = best_improvement_at(state, context, unit, *target, metrics) else {
+        let Some(candidate) = best_improvement_at(state, context, unit, *target, metrics)? else {
             continue;
         };
         if best
@@ -292,7 +272,7 @@ fn best_build(
             best = Some(candidate);
         }
     }
-    best
+    Ok(best)
 }
 
 fn best_improvement_at(
@@ -301,8 +281,10 @@ fn best_improvement_at(
     unit: &Unit,
     target: ReachableTarget<'_>,
     metrics: &mut WorkerAutomationMetrics,
-) -> Option<Candidate> {
-    let tile = context.map().tile_at(target.coordinate)?;
+) -> Result<Option<Candidate>, WorkerRuleError> {
+    let Some(tile) = context.map().tile_at(target.coordinate) else {
+        return Ok(None);
+    };
     let mut recommendation: Option<Candidate> = None;
     for (rank, definition) in context
         .ruleset()
@@ -327,7 +309,7 @@ fn best_improvement_at(
         {
             continue;
         }
-        let score = improvement_score(definition, tile);
+        let score = improvement_score(definition, tile, &context.ruleset().economy())?;
         let build_turns = context.ruleset().worker().improvement_turns(
             definition.base_build_turns(),
             state
@@ -357,7 +339,7 @@ fn best_improvement_at(
             recommendation = Some(candidate);
         }
     }
-    recommendation
+    Ok(recommendation)
 }
 
 fn best_assignment(
@@ -366,14 +348,16 @@ fn best_assignment(
     unit: &Unit,
     targets: &[ReachableTarget<'_>],
     metrics: &mut WorkerAutomationMetrics,
-) -> Option<Candidate> {
+) -> Result<Option<Candidate>, WorkerRuleError> {
     let mut best: Option<Candidate> = None;
     let mut evaluated_city = None;
     let mut city_has_capacity = false;
+    let mut worked = Vec::new();
     for target in targets {
         if evaluated_city != Some(target.city.id()) {
             evaluated_city = Some(target.city.id());
             city_has_capacity = automation_assignment_capacity(state, context, unit, target.city);
+            worked = effective_city_worked_hexes(target.city, context);
         }
         if !city_has_capacity {
             continue;
@@ -381,18 +365,19 @@ fn best_assignment(
         if !record_legality(context, metrics) {
             break;
         }
-        let Some(tile) = context.map().tile_at(target.coordinate) else {
-            continue;
-        };
-        let Some(improvement) = state
+        if state
             .infrastructure()
             .field_improvement_at(target.coordinate)
-        else {
+            .is_none()
+        {
             continue;
-        };
-        let Some(definition) = context.ruleset().worker().improvement(improvement.kind()) else {
-            continue;
-        };
+        }
+        let score = weighted(worker_assignment_gain(
+            state,
+            context,
+            target.coordinate,
+            &worked,
+        )?);
         let candidate = Candidate {
             option: WorkerAutomationOption::new(
                 target.coordinate,
@@ -400,7 +385,7 @@ fn best_assignment(
                 target.movement_cost,
                 *metrics,
             ),
-            score: assignment_score(target.city, target.coordinate, definition, tile),
+            score,
             build_turns: 0,
             city_id: target.city.id().clone(),
             improvement_rank: usize::MAX,
@@ -412,7 +397,7 @@ fn best_assignment(
             best = Some(candidate);
         }
     }
-    best
+    Ok(best)
 }
 
 fn record_legality(context: EngineContext<'_>, metrics: &mut WorkerAutomationMetrics) -> bool {

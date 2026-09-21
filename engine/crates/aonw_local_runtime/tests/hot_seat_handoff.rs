@@ -229,3 +229,43 @@ fn player(id: &str) -> PlayerId {
 fn unit_id(id: &str) -> UnitId {
     UnitId::new(id).expect("unit")
 }
+
+#[test]
+fn local_continuation_uses_current_lifecycle_and_preserves_recipient() {
+    let mut runtime = opened(GameMode::HotSeat);
+    let first = player("player-1");
+    let second = player("player-2");
+    let before = runtime.snapshot().expect("initial");
+    assert_eq!(
+        runtime.next_local_participant(&first).expect("next"),
+        Some(second.clone())
+    );
+    assert_eq!(runtime.snapshot().expect("unchanged"), before);
+    runtime
+        .handoff_hot_seat_actor(second.clone())
+        .expect("actor");
+    let stamp = *runtime.snapshot().expect("stamp").stamp();
+    let ended = runtime
+        .end_turn(aonw_local_runtime::TurnCommandRequest {
+            expected_revision: stamp.revision.get(),
+        })
+        .expect("end second turn");
+    assert!(ended.is_accepted());
+    assert_eq!(
+        runtime
+            .next_local_participant(&first)
+            .expect("skip finished"),
+        Some(first.clone())
+    );
+    assert_eq!(
+        runtime
+            .snapshot()
+            .expect("still second recipient")
+            .recipient_player_id(),
+        &second
+    );
+    assert!(matches!(
+        opened(GameMode::Multiplayer).next_local_participant(&first),
+        Err(ActorHandoffError::NotHotSeat)
+    ));
+}

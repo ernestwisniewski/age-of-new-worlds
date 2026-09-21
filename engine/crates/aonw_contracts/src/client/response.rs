@@ -150,6 +150,13 @@ pub enum ClientResponseBodyDto {
         /// Current authoritative identity after rebuilding recipient state.
         stamp: ClientSessionStampDto,
     },
+    /// Next active participant of a local match; absent for a finished match.
+    NextLocalParticipant {
+        /// Session identity at query time.
+        stamp: ClientSessionStampDto,
+        /// Next actor, without changing recipient visibility.
+        player_id: Option<String>,
+    },
     /// One bounded AI turn was executed through public runtime commands.
     AiTurnAdvanced {
         /// Current authoritative identity after AI execution.
@@ -374,6 +381,8 @@ pub struct PlayerViewSnapshotDto {
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PlayerTurnLifecycleViewDto {
+    /// Whether end turn can be offered without abandoning an open workflow.
+    pub can_end_turn: bool,
     /// Current lifecycle status of the recipient.
     pub own_state: Option<PlayerTurnStateDto>,
     /// Whether the recipient already submitted this turn.

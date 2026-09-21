@@ -63,6 +63,7 @@ pub fn encode_pending_action(value: &PendingActionView) -> PendingActionViewDto 
 #[must_use]
 pub fn encode_turn_lifecycle(value: PlayerTurnLifecycleView) -> PlayerTurnLifecycleViewDto {
     PlayerTurnLifecycleViewDto {
+        can_end_turn: value.can_end_turn(),
         own_state: value.own_state().map(|state| match state {
             PlayerTurnState::Active => aonw_contracts::PlayerTurnStateDto::Active,
             PlayerTurnState::Finished => aonw_contracts::PlayerTurnStateDto::Finished,

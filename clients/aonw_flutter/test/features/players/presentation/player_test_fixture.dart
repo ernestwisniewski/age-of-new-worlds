@@ -39,6 +39,7 @@ PlayerMapView playersFixture({String actor = 'one', bool submitted = false}) {
     victory: source.victory,
     units: source.units,
     turnView: RecipientTurnView(
+      canEndTurn: true,
       number: 8,
       ownState: RecipientTurnStateView.active,
       ownSubmitted: submitted,

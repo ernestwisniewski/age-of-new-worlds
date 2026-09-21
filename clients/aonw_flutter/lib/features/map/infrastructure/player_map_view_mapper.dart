@@ -128,6 +128,10 @@ final class PlayerMapViewMapper {
 
   VisibleUnitView _mapUnit(AonwPlayerUnitView unit, MapView map) =>
       VisibleUnitView(
+        canOfferCityFounding: unit.ownedDetails?.canOfferCityFounding ?? false,
+        canExcavateArtifact: unit.ownedDetails?.canExcavateArtifact ?? false,
+        canStoreArtifact: unit.ownedDetails?.canStoreArtifact ?? false,
+
         id: unit.id,
         ownerPlayerId: unit.ownerPlayerId,
         kind: _kind(unit.kind),
@@ -411,6 +415,7 @@ RecipientTurnView _mapTurnView(
   AonwPlayerViewSnapshot wire,
   PendingActionView? pendingAction,
 ) => RecipientTurnView(
+  canEndTurn: wire.turnLifecycle.canEndTurn,
   number: wire.turn,
   ownState: switch (wire.turnLifecycle.ownState) {
     AonwPlayerTurnState.active => RecipientTurnStateView.active,

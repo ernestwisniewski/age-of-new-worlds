@@ -1,14 +1,14 @@
 use aonw_engine::MovementSearchWorkspace;
 mod artifact;
+mod city;
 mod diplomacy;
 mod research;
 
 use crate::command_dispatch::{
     RuntimeUnitActionKind, RuntimeWorkerCommandKind, dispatch_assign_merchant_route,
     dispatch_attack, dispatch_auto_explore, dispatch_confirm_worker_improvement,
-    dispatch_detach_troop, dispatch_found_city, dispatch_move, dispatch_move_merchant_to_city,
-    dispatch_production, dispatch_select_city_expansion_hex, dispatch_select_worker_improvement,
-    dispatch_toggle_worked_hex, dispatch_unit_action, dispatch_worker_unit,
+    dispatch_detach_troop, dispatch_move, dispatch_move_merchant_to_city,
+    dispatch_select_worker_improvement, dispatch_unit_action, dispatch_worker_unit,
 };
 use crate::query_cache::{QueryCache, QueryCacheStats};
 use crate::query_dispatch::dispatch_query;
@@ -17,9 +17,8 @@ use crate::turn_dispatch::{
     dispatch_kick, dispatch_timeout, dispatch_turn,
 };
 use crate::{
-    AttackHexRequest, AutoExploreUnitRequest, CommandResult, DetachTroopRequest, FoundCityRequest,
-    MerchantCityRequest, MoveUnitRequest, ProductionCommandRequest, RuntimeQuery,
-    RuntimeQueryResult, SelectCityExpansionHexRequest, ToggleWorkedHexRequest, UnitActionRequest,
+    AttackHexRequest, AutoExploreUnitRequest, CommandResult, DetachTroopRequest,
+    MerchantCityRequest, MoveUnitRequest, RuntimeQuery, RuntimeQueryResult, UnitActionRequest,
     WorkerImprovementRequest, WorkerUnitRequest,
 };
 use aonw_projection::PlayerViewSnapshot;
@@ -28,6 +27,7 @@ use super::{OpenSession, OpenSessionError, RuntimeError, Session, SessionStamp};
 
 mod actor_handoff;
 pub(super) mod ai_turn;
+mod local_turns;
 mod observation;
 mod replay;
 
@@ -50,70 +50,6 @@ pub struct LocalRuntime {
 }
 
 impl LocalRuntime {
-    /// Schedules a validated city-founding job.
-    ///
-    /// # Errors
-    ///
-    /// Returns an internal transition or session error.
-    pub fn found_city(
-        &mut self,
-        command: &FoundCityRequest,
-    ) -> Result<CommandResult, RuntimeError> {
-        let result = {
-            let session = self.session_mut()?;
-            dispatch_found_city(session, command)
-        };
-        self.complete_dispatch(result)
-    }
-
-    /// Toggles one manually worked city coordinate.
-    ///
-    /// # Errors
-    ///
-    /// Returns an internal transition or session error.
-    pub fn toggle_worked_hex(
-        &mut self,
-        command: &ToggleWorkedHexRequest,
-    ) -> Result<CommandResult, RuntimeError> {
-        let result = {
-            let session = self.session_mut()?;
-            dispatch_toggle_worked_hex(session, command)
-        };
-        self.complete_dispatch(result)
-    }
-
-    /// Selects one current territory-expansion candidate.
-    ///
-    /// # Errors
-    ///
-    /// Returns an internal transition or session error.
-    pub fn select_city_expansion_hex(
-        &mut self,
-        command: &SelectCityExpansionHexRequest,
-    ) -> Result<CommandResult, RuntimeError> {
-        let result = {
-            let session = self.session_mut()?;
-            dispatch_select_city_expansion_hex(session, command)
-        };
-        self.complete_dispatch(result)
-    }
-
-    /// Executes one current city-production or specialization command.
-    ///
-    /// # Errors
-    ///
-    /// Returns a session or internal error; see [`Self`] for command acceptance semantics.
-    pub fn production(
-        &mut self,
-        command: &ProductionCommandRequest,
-    ) -> Result<CommandResult, RuntimeError> {
-        let result = {
-            let session = self.session_mut()?;
-            dispatch_production(session, command)
-        };
-        self.complete_dispatch(result)
-    }
-
     /// Starts one explicitly selected field improvement.
     ///
     /// # Errors

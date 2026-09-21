@@ -289,7 +289,7 @@ final class _SelectedUnitControls extends StatelessWidget {
           onOpenChanged: onWorkerOpenChanged,
           onPreview: onWorkerPreview,
         ),
-        if (!readOnly && !foundingActive && _canOfferCityFounding(unit))
+        if (_showFounding(foundingActive))
           TextButton.icon(
             key: const ValueKey('open-city-founding'),
             onPressed: onOpenCityFounding,
@@ -299,6 +299,9 @@ final class _SelectedUnitControls extends StatelessWidget {
       ],
     );
   }
+
+  bool _showFounding(bool foundingActive) =>
+      !readOnly && !foundingActive && (unit?.canOfferCityFounding ?? false);
 }
 
 final class _SelectedUnitActionDeck extends StatelessWidget {
@@ -405,11 +408,4 @@ final class _MovementFeedback extends StatelessWidget {
       ],
     );
   }
-}
-
-bool _canOfferCityFounding(VisibleUnitView? unit) {
-  if (unit == null) return false;
-  if (unit.kind == VisibleUnitKind.settler) return true;
-  return unit.kind == VisibleUnitKind.commander &&
-      unit.army.any((troop) => troop.kind == 'settler' && troop.count > 0);
 }

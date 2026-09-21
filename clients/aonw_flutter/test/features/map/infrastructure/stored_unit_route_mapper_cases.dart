@@ -111,6 +111,9 @@ AonwOwnedUnitDetails _routeDetails(
   List<int> roads = const [],
   AonwCoordinate target = const AonwCoordinate(col: 1, row: 0),
 }) => AonwOwnedUnitDetails(
+  canOfferCityFounding: false,
+  canExcavateArtifact: false,
+  canStoreArtifact: false,
   army: const [],
   queuedPath: AonwQueuedMovePath(
     stepTurns: turns,

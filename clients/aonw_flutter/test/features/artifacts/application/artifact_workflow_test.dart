@@ -13,7 +13,7 @@ void main() {
     'correlates one excavation command and applies its projection',
     () async {
       const artifactId = 'artifact-crown';
-      final unit = testVisibleUnit();
+      final unit = testVisibleUnit(canExcavateArtifact: true);
       const onMap = WorldArtifactView(
         id: artifactId,
         kind: WorldArtifactKindView.ancientImperialCrown,

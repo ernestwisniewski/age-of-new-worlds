@@ -38,9 +38,6 @@ final class ArtifactPanel extends StatelessWidget {
     final mapArtifact = artifacts
         .where((artifact) => artifact.location is MapArtifactLocationView)
         .firstOrNull;
-    final carriedArtifact = unit?.carriedArtifactId == null
-        ? null
-        : player.artifactById(unit!.carriedArtifactId!);
     final storedArtifacts = artifacts
         .where((artifact) => artifact.location is StoredArtifactLocationView)
         .toList(growable: false);
@@ -59,43 +56,11 @@ final class ArtifactPanel extends StatelessWidget {
             copy.text(ArtifactText.title),
             style: Theme.of(context).textTheme.labelLarge,
           ),
-          for (final artifact in artifacts)
-            Padding(
-              padding: const EdgeInsets.only(top: AonwSpacing.xs),
-              child: Semantics(
-                label: copy.artifactName(artifact.kind),
-                value: copy.location(artifact.location, player),
-                child: Text(
-                  '${copy.artifactName(artifact.kind)} · '
-                  '${copy.location(artifact.location, player)}',
-                ),
-              ),
-            ),
+          ..._artifactRows(context, copy, artifacts),
           if (mapArtifact != null && unit != null)
-            OutlinedButton.icon(
-              key: const ValueKey('start-artifact-excavation'),
-              onPressed: acceptsInput
-                  ? () => onAction(
-                      StartArtifactExcavationActionView(unitId: unit!.id),
-                    )
-                  : null,
-              icon: const Icon(Icons.architecture),
-              label: Text(copy.text(ArtifactText.startExcavation)),
-            ),
-          if (carriedArtifact != null && city?.ownedDetails != null)
-            OutlinedButton.icon(
-              key: const ValueKey('store-artifact-in-city'),
-              onPressed: acceptsInput
-                  ? () => onAction(
-                      StoreArtifactInCityActionView(
-                        unitId: unit!.id,
-                        cityId: city!.id,
-                      ),
-                    )
-                  : null,
-              icon: const Icon(Icons.inventory_2),
-              label: Text(copy.text(ArtifactText.storeInCity)),
-            ),
+            _excavationButton(copy, acceptsInput, unit!),
+          if (_hasCarriedArtifact && city?.ownedDetails != null)
+            _storageButton(copy, acceptsInput, unit!),
           for (final artifact in storedArtifacts)
             _ArtifactTradeEditor(
               key: ValueKey(('artifact-trade', artifact.id)),
@@ -119,6 +84,58 @@ final class ArtifactPanel extends StatelessWidget {
       ),
     );
   }
+
+  bool get _hasCarriedArtifact {
+    final id = unit?.carriedArtifactId;
+    return id != null && player.artifactById(id) != null;
+  }
+
+  Iterable<Widget> _artifactRows(
+    BuildContext context,
+    ArtifactCopy copy,
+    List<WorldArtifactView> artifacts,
+  ) => [
+    for (final artifact in artifacts)
+      Padding(
+        padding: const EdgeInsets.only(top: AonwSpacing.xs),
+        child: Semantics(
+          label: copy.artifactName(artifact.kind),
+          value: copy.location(artifact.location, player),
+          child: Text(
+            '${copy.artifactName(artifact.kind)} · '
+            '${copy.location(artifact.location, player)}',
+          ),
+        ),
+      ),
+  ];
+
+  Widget _excavationButton(
+    ArtifactCopy copy,
+    bool enabled,
+    VisibleUnitView unit,
+  ) => OutlinedButton.icon(
+    key: const ValueKey('start-artifact-excavation'),
+    onPressed: enabled && unit.canExcavateArtifact
+        ? () => onAction(StartArtifactExcavationActionView(unitId: unit.id))
+        : null,
+    icon: const Icon(Icons.architecture),
+    label: Text(copy.text(ArtifactText.startExcavation)),
+  );
+
+  Widget _storageButton(
+    ArtifactCopy copy,
+    bool enabled,
+    VisibleUnitView unit,
+  ) => OutlinedButton.icon(
+    key: const ValueKey('store-artifact-in-city'),
+    onPressed: enabled && unit.canStoreArtifact
+        ? () => onAction(
+            StoreArtifactInCityActionView(unitId: unit.id, cityId: city!.id),
+          )
+        : null,
+    icon: const Icon(Icons.inventory_2),
+    label: Text(copy.text(ArtifactText.storeInCity)),
+  );
 }
 
 final class _ArtifactTradeEditor extends StatefulWidget {

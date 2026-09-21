@@ -1,6 +1,9 @@
 part of 'map_test_fixture.dart';
 
 VisibleUnitView testVisibleUnit({
+  bool canOfferCityFounding = false,
+  bool canExcavateArtifact = false,
+  bool canStoreArtifact = false,
   String id = 'preview-commander',
   String ownerPlayerId = 'preview-player',
   MapHexCoordinate coordinate = (col: 0, row: 0),
@@ -17,6 +20,9 @@ VisibleUnitView testVisibleUnit({
   int? cityFoundingRemainingTurns,
   List<MapHexCoordinate> threatenedHexes = const [],
 }) => VisibleUnitView(
+  canOfferCityFounding: canOfferCityFounding,
+  canExcavateArtifact: canExcavateArtifact,
+  canStoreArtifact: canStoreArtifact,
   id: id,
   ownerPlayerId: ownerPlayerId,
   kind: kind,

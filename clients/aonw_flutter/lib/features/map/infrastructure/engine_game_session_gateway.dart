@@ -407,6 +407,19 @@ final class EngineGameSessionGateway
   ) => _advanceLocalAiTurn(request);
 
   @override
+  Future<String?> nextLocalParticipant(String afterPlayerId) =>
+      _serialize(() async {
+        final context = _context();
+        final response = await _send(
+          context,
+          AonwClientRequest.nextLocalParticipant(afterPlayerId: afterPlayerId),
+        );
+        final next = response.require<AonwNextLocalParticipantResponse>();
+        validateObservedStamp(context.player.stamp, next.stamp);
+        return next.playerId;
+      });
+
+  @override
   Future<PlayerMapView> handoffLocalActor(String playerId) =>
       _serialize(() => _restoreHuman(_context(), playerId));
 

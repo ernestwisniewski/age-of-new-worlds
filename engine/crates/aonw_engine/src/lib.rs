@@ -7,9 +7,9 @@
 
 /// Durable behavior identity shared by local archives and server replay.
 ///
-/// Behavior 2 canonicalizes commander armies by troop kind before state hashing.
+/// Behavior 3 scores worker assignments using effective population work and net tile output.
 pub const ENGINE_BEHAVIOR_FINGERPRINT: &str =
-    concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-2");
+    concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-3");
 
 mod application;
 mod artifact;
@@ -173,3 +173,9 @@ impl GameEngine {
 
 #[cfg(test)]
 mod tests;
+
+mod turn_availability;
+pub use turn_availability::can_offer_end_turn;
+
+mod unit_availability;
+pub use unit_availability::{UnitActionAvailability, unit_action_availability};

@@ -291,6 +291,7 @@ impl GameEngine {
 fn worker_query_error(error: crate::worker::WorkerRuleError) -> CanonicalQueryError {
     match error {
         crate::worker::WorkerRuleError::Rejected(code) => CanonicalQueryError::Worker(code),
+        crate::worker::WorkerRuleError::Economy(error) => CanonicalQueryError::Economy(error),
     }
 }
 

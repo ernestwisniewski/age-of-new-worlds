@@ -123,7 +123,8 @@ impl LocalRuntime {
     /// # Errors
     ///
     /// Returns invalid AI ownership, observer setup, or driver failures. Failed
-    /// batches discard their frames; callers may restore the recipient snapshot.
+    /// batches discard their frames. The runtime restores the observing recipient
+    /// after success, incomplete execution, and driver errors.
     pub fn advance_ai_turn_observed(
         &mut self,
         actor: PlayerId,
@@ -146,7 +147,10 @@ impl LocalRuntime {
             .map_err(AiTurnError::Observation)?;
         let execution = self.advance_ai_turn(actor, command_budget, runtime_profile, driver);
         let commands = self.finish_observing_recipient();
-        execution.map(|execution| ObservedAiTurn {
+        let restored = self.handoff_hot_seat_actor(recipient_player_id.clone());
+        let execution = execution?;
+        restored.map_err(AiTurnError::Handoff)?;
+        Ok(ObservedAiTurn {
             recipient_player_id,
             execution,
             commands,

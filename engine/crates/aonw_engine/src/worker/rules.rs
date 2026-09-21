@@ -12,14 +12,21 @@ use crate::movement::{MovementCost, terrain_entry_cost};
 use crate::{CommandRejectionCode, EngineContext, TechnologyUnlockQuery};
 
 /// Corrupt content/state failure or a normal worker rejection.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) enum WorkerRuleError {
     Rejected(CommandRejectionCode),
+    Economy(crate::EconomyQueryError),
 }
 
 impl From<CommandRejectionCode> for WorkerRuleError {
     fn from(value: CommandRejectionCode) -> Self {
         Self::Rejected(value)
+    }
+}
+
+impl From<crate::EconomyQueryError> for WorkerRuleError {
+    fn from(value: crate::EconomyQueryError) -> Self {
+        Self::Economy(value)
     }
 }
 
@@ -173,7 +180,11 @@ pub(crate) fn query_options(
         .collect::<Vec<_>>();
     let can_assign = assignment_city(state, context, unit, unit.position(), true).is_some();
     let can_build_road = validate_road(state, context, unit, unit.position(), true).is_ok();
-    let automation = super::automation::plan_automation(state, context, unit).ok();
+    let automation = match super::automation::plan_automation(state, context, unit) {
+        Ok(option) => Some(option),
+        Err(WorkerRuleError::Rejected(_)) => None,
+        Err(error) => return Err(error),
+    };
     Ok(WorkerOptions::new(
         state.revision().get(),
         unit.id().clone(),

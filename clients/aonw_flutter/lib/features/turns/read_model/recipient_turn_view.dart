@@ -28,6 +28,7 @@ final class GameOutcomeView {
 
 final class RecipientTurnView {
   const RecipientTurnView({
+    required this.canEndTurn,
     required this.number,
     required this.ownState,
     required this.ownSubmitted,
@@ -45,9 +46,5 @@ final class RecipientTurnView {
   final PendingActionView? pendingAction;
   final GameOutcomeView outcome;
 
-  bool get canEndTurn =>
-      !outcome.isTerminal &&
-      (pendingAction == null || pendingAction is PendingUnitTurnSkipView) &&
-      ownState == RecipientTurnStateView.active &&
-      !ownSubmitted;
+  final bool canEndTurn;
 }

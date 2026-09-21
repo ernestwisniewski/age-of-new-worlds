@@ -166,16 +166,6 @@ final class LocalMatchControlPlanView {
     }
     return null;
   }
-
-  Iterable<LocalParticipantControlView> after(String playerId) sync* {
-    final start = participants.indexWhere((item) => item.id == playerId);
-    if (start < 0) {
-      throw ArgumentError.value(playerId, 'playerId', 'must be a participant');
-    }
-    for (var offset = 1; offset <= participants.length; offset += 1) {
-      yield participants[(start + offset) % participants.length];
-    }
-  }
 }
 
 enum LocalAiRuntimeProfileView { standard, batterySaver }
@@ -214,6 +204,8 @@ final class LocalAiTurnExecutionView {
 
 abstract interface class LocalGameSessionPort {
   Future<MapScene> startLocalMatch(LocalMatchSetupView setup);
+
+  Future<String?> nextLocalParticipant(String afterPlayerId);
 
   Future<PlayerMapView> handoffLocalActor(String playerId);
 

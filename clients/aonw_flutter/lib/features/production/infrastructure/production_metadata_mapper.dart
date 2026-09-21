@@ -6,7 +6,7 @@ void _validateProductionMetadata(AonwProductionOptionsResult wire) {
   }
   final current = _validateProductionCatalog(wire);
   _validateActiveProduction(wire, current);
-  _validateRushQuote(wire.rushQuote, current);
+  _validateRushAmounts(wire.rushQuote);
 }
 
 AonwProductionOption? _validateProductionCatalog(
@@ -86,49 +86,13 @@ void _validateSpawnStatus(
   }
 }
 
-void _validateRushQuote(
-  AonwProductionRushQuote quote,
-  AonwProductionOption? current,
-) {
-  _validateRushAmounts(quote);
-  final expected = current == null
-      ? AonwCommandRejectionCode.productionQueueEmpty
-      : current.target.kind == AonwCityProductionTargetKind.project
-      ? AonwCommandRejectionCode.projectCannotBeRushed
-      : null;
-  _validateRushBlocker(quote, expected);
-}
-
 void _validateRushAmounts(AonwProductionRushQuote quote) {
   final blocker = quote.rejection;
   if (quote.production < 0 ||
       quote.goldCost < 0 ||
       (quote.production == 0) != (quote.goldCost == 0) ||
-      (blocker == null && quote.production == 0) ||
-      !const {
-        null,
-        AonwCommandRejectionCode.productionQueueEmpty,
-        AonwCommandRejectionCode.projectCannotBeRushed,
-        AonwCommandRejectionCode.rushProductionUnavailable,
-      }.contains(blocker)) {
+      (blocker == null && quote.production == 0)) {
     throw const FormatException('Production rush quote is invalid.');
-  }
-}
-
-void _validateRushBlocker(
-  AonwProductionRushQuote quote,
-  AonwCommandRejectionCode? expected,
-) {
-  final blocker = quote.rejection;
-  if (expected != null && (blocker != expected || quote.production != 0)) {
-    throw const FormatException('Production rush quote mismatches its queue.');
-  }
-  if (expected == null &&
-      blocker != null &&
-      blocker != AonwCommandRejectionCode.rushProductionUnavailable) {
-    throw const FormatException(
-      'Finite production has a mismatched rush blocker.',
-    );
   }
 }
 
@@ -147,9 +111,5 @@ void _validateAvailability(AonwProductionOption option) {
     throw const FormatException(
       'Only buildings and wonders can be completed in a city.',
     );
-  }
-  if (kind == AonwCityProductionTargetKind.project &&
-      (value.requiredTechnology != null || !value.technologyUnlocked)) {
-    throw const FormatException('Continuous projects cannot require research.');
   }
 }

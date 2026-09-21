@@ -193,7 +193,15 @@ final class SessionStampView {
 }
 
 final class VisibleUnitView {
+  final bool canOfferCityFounding;
+  final bool canExcavateArtifact;
+  final bool canStoreArtifact;
+
   VisibleUnitView({
+    this.canOfferCityFounding = false,
+    this.canExcavateArtifact = false,
+    this.canStoreArtifact = false,
+
     required this.id,
     required this.ownerPlayerId,
     required this.kind,
@@ -337,6 +345,7 @@ final class PlayerMapView {
     List<FieldImprovementView> fieldImprovements = const [],
     List<RoadView> roads = const [],
     CityFoundingDraftView? cityFoundingDraft,
+    bool canEndTurn = true,
     int actorColorValue = 0xff000000,
   }) => PlayerMapView(
     actorPlayerId: actorPlayerId,
@@ -356,6 +365,7 @@ final class PlayerMapView {
     research: PlayerResearchSummaryView.empty(),
     victory: PlayerVictoryView.empty(),
     turnView: RecipientTurnView(
+      canEndTurn: canEndTurn,
       number: turn,
       ownState: RecipientTurnStateView.active,
       ownSubmitted: false,

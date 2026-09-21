@@ -18,6 +18,7 @@ pub use inventory_model::{
 mod shortage;
 pub use shortage::strategic_resource_shortages;
 pub(crate) mod rules;
+pub(crate) mod tile_output;
 mod turn;
 mod warning;
 

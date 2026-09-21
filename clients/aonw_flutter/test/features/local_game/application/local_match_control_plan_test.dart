@@ -2,18 +2,14 @@ import 'package:aonw_flutter/features/local_game/application/local_game_session_
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('keeps participant order and wraps after the current actor', () {
+  test('retains display names and identifies private handoff', () {
     final plan = LocalMatchControlPlanView([
       _participant('player-1', LocalPlayerControlView.human),
       _participant('player-2', LocalPlayerControlView.ai),
       _participant('player-3', LocalPlayerControlView.human),
     ]);
 
-    expect(plan.after('player-2').map((participant) => participant.id), [
-      'player-3',
-      'player-1',
-      'player-2',
-    ]);
+    expect(plan.participant('player-2')?.name, 'player-2');
     expect(plan.requiresPrivateHandoff, isTrue);
     expect(plan.humanParticipants.map((participant) => participant.id), [
       'player-1',

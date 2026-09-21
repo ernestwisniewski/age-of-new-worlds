@@ -15,6 +15,7 @@ enum AonwPlayerTurnState {
 
 final class AonwPlayerTurnLifecycle {
   const AonwPlayerTurnLifecycle({
+    required this.canEndTurn,
     required this.ownState,
     required this.ownSubmitted,
     required this.requiredSubmissionCount,
@@ -24,12 +25,14 @@ final class AonwPlayerTurnLifecycle {
   factory AonwPlayerTurnLifecycle.fromJson(Object? source) {
     final value = readObject(source, 'player turn lifecycle');
     requireKeys(value, const {
+      'canEndTurn',
       'ownState',
       'ownSubmitted',
       'requiredSubmissionCount',
       'submittedCount',
     }, 'player turn lifecycle');
     return AonwPlayerTurnLifecycle(
+      canEndTurn: readBool(value['canEndTurn'], 'end turn availability'),
       ownState: value['ownState'] == null
           ? null
           : AonwPlayerTurnState.fromJson(value['ownState']),
@@ -42,6 +45,7 @@ final class AonwPlayerTurnLifecycle {
     );
   }
 
+  final bool canEndTurn;
   final AonwPlayerTurnState? ownState;
   final bool ownSubmitted;
   final int requiredSubmissionCount;
@@ -378,6 +382,9 @@ final class AonwCityFoundingJobView {
 
 final class AonwOwnedUnitDetails {
   const AonwOwnedUnitDetails({
+    required this.canOfferCityFounding,
+    required this.canExcavateArtifact,
+    required this.canStoreArtifact,
     required this.army,
     required this.queuedPath,
     required this.merchantTradeRoute,
@@ -392,6 +399,9 @@ final class AonwOwnedUnitDetails {
   factory AonwOwnedUnitDetails.fromJson(Object? source) {
     final value = readObject(source, 'owned unit details');
     requireKeys(value, const {
+      'canOfferCityFounding',
+      'canExcavateArtifact',
+      'canStoreArtifact',
       'army',
       'queuedPath',
       'merchantTradeRoute',
@@ -403,6 +413,16 @@ final class AonwOwnedUnitDetails {
       'experiencePoints',
     }, 'owned unit details');
     return AonwOwnedUnitDetails(
+      canOfferCityFounding: readBool(
+        value['canOfferCityFounding'],
+        'canOfferCityFounding',
+      ),
+      canExcavateArtifact: readBool(
+        value['canExcavateArtifact'],
+        'canExcavateArtifact',
+      ),
+      canStoreArtifact: readBool(value['canStoreArtifact'], 'canStoreArtifact'),
+
       army: readList(
         value['army'],
         'unit army',
@@ -438,6 +458,9 @@ final class AonwOwnedUnitDetails {
     );
   }
 
+  final bool canOfferCityFounding;
+  final bool canExcavateArtifact;
+  final bool canStoreArtifact;
   final List<AonwArmyTroop> army;
   final AonwQueuedMovePath? queuedPath;
   final AonwMerchantTradeRoute? merchantTradeRoute;

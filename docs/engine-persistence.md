@@ -10,10 +10,12 @@ checkpoints and exact command context and results. The shared client API version
 remains in place because Flutter, Godot, and native libraries are independently
 built components.
 
-Behavior 2 normalizes unit armies by troop kind before computing canonical state
-digests. Archives carrying the prior behavior fingerprint are rejected at the
-header validation boundary; they are not silently normalized and replayed under
-different digest semantics. The durable JSON schema remains version 2.
+Behavior 3 uses the shared economy calculation for worker automation, including
+population-assigned tiles, defense bonuses, and displaced passive improvement
+output. It retains behavior 2's canonical troop ordering. Archives carrying a
+prior behavior fingerprint are rejected at the header validation boundary;
+automation commands must not be replayed under different scoring semantics.
+The durable JSON schema remains version 2.
 
 ## Native write and restore contract
 

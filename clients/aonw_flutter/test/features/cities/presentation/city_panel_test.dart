@@ -44,7 +44,7 @@ void main() {
     expect(find.text('Initial territory: 1/1'), findsOneWidget);
   });
 
-  testWidgets('shows exact city yield and opens map management mode', (
+  testWidgets('shows settled city yield and effective territory capacity', (
     tester,
   ) async {
     CityManagementMode? managementMode;
@@ -71,7 +71,8 @@ void main() {
     );
 
     expect(find.text('Preview City'), findsOneWidget);
-    expect(find.textContaining('Food 2'), findsOneWidget);
+    expect(find.textContaining('Food 1'), findsOneWidget);
+    expect(find.textContaining('/4'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('start-worked-hex-management')));
     expect(managementMode, CityManagementMode.workedHexes);
     expect(tester.takeException(), isNull);
@@ -133,7 +134,7 @@ void main() {
     );
 
     expect(find.textContaining('Właściciel:'), findsOneWidget);
-    expect(find.textContaining('Żywność 2'), findsOneWidget);
+    expect(find.textContaining('Żywność 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

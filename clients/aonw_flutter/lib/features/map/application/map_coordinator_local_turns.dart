@@ -2,14 +2,44 @@ part of 'map_coordinator.dart';
 
 extension MapCoordinatorLocalTurns on MapCoordinator {
   Future<void> _advanceLocalTurns(GameSessionReady afterActor) async {
+    final generation = _loadGeneration;
+    try {
+      await _runLocalTurns(afterActor);
+    } on LocalGameSessionException catch (error, stackTrace) {
+      _publishAiSessionFailure(error, stackTrace, generation);
+    } on Object catch (error, stackTrace) {
+      _publishUnexpectedAiFailure(error, stackTrace, generation);
+    }
+  }
+
+  Future<void> _runLocalTurns(GameSessionReady afterActor) async {
     final plan = _localControlPlan;
     final localGame = _capabilities.localGame;
     if (plan == null || localGame == null) return;
     final generation = _loadGeneration;
     final actorPlayerId = afterActor.recipient.actorPlayerId;
-    var current = afterActor;
-    for (final participant in plan.after(actorPlayerId)) {
-      if (current.recipient.turnView.outcome.isTerminal) return;
+    var current = afterActor.withLocalAiTurn(
+      const LocalAiTurnState.resolving(),
+    );
+    _setState(current);
+    var afterPlayerId = actorPlayerId;
+    final visited = <String>{};
+    while (_isCurrent(generation)) {
+      if (current.recipient.turnView.outcome.isTerminal) {
+        _setState(current.withLocalAiTurn(const LocalAiTurnState.idle()));
+        return;
+      }
+      final participant = await _nextLocalParticipant(
+        localGame,
+        plan,
+        afterPlayerId,
+        visited,
+      );
+      if (!_isCurrent(generation)) return;
+      if (participant == null) {
+        _setState(current.withLocalAiTurn(const LocalAiTurnState.idle()));
+        return;
+      }
       if (participant.control == LocalPlayerControlView.human) {
         await _continueWithHuman(
           current,
@@ -28,7 +58,30 @@ extension MapCoordinatorLocalTurns on MapCoordinator {
       );
       if (advanced == null) return;
       current = advanced;
+      afterPlayerId = participant.id;
     }
+  }
+
+  Future<LocalParticipantControlView?> _nextLocalParticipant(
+    LocalGameSessionPort localGame,
+    LocalMatchControlPlanView plan,
+    String afterPlayerId,
+    Set<String> visited,
+  ) async {
+    final next = await localGame.nextLocalParticipant(afterPlayerId);
+    if (next == null) return null;
+    final participant = plan.participant(next);
+    if (!visited.add(next)) {
+      throw const LocalGameSessionException(
+        code: 'invalid_local_continuation',
+        message: 'Engine repeated a local participant.',
+      );
+    }
+    return participant ??
+        (throw const LocalGameSessionException(
+          code: 'invalid_local_continuation',
+          message: 'Engine returned an unknown local participant.',
+        ));
   }
 
   Future<void> _continueWithHuman(
@@ -77,7 +130,9 @@ extension MapCoordinatorLocalTurns on MapCoordinator {
         );
         return null;
       }
-      final completed = advanced.withLocalAiTurn(const LocalAiTurnState.idle());
+      final completed = advanced.withLocalAiTurn(
+        const LocalAiTurnState.resolving(),
+      );
       _setState(completed);
       return completed;
     } on LocalGameSessionException catch (error, stackTrace) {

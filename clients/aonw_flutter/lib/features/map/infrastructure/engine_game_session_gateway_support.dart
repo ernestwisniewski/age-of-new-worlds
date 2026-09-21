@@ -62,7 +62,7 @@ extension _EngineGameSessionGatewaySupport on EngineGameSessionGateway {
       );
       _ensureCurrentSession(context);
     } on Object catch (error, stackTrace) {
-      final player = await _tryRestoreHuman(context, request.humanPlayerId);
+      final player = await _tryResync(context);
       throw LocalGameSessionException(
         code: 'ai_turn_request_failed',
         message: 'The AI turn could not be completed.',
@@ -71,7 +71,7 @@ extension _EngineGameSessionGatewaySupport on EngineGameSessionGateway {
         resyncedPlayer: player,
       );
     }
-    final player = await _restoreHuman(context, request.humanPlayerId);
+    final player = await _resync(context);
     if (!response.isSuccess) {
       final error = response.error!;
       throw LocalGameSessionException(
@@ -298,12 +298,9 @@ extension _EngineGameSessionGatewaySupport on EngineGameSessionGateway {
     return player;
   }
 
-  Future<PlayerMapView?> _tryRestoreHuman(
-    EngineGameSessionContext context,
-    String humanPlayerId,
-  ) async {
+  Future<PlayerMapView?> _tryResync(EngineGameSessionContext context) async {
     try {
-      return await _restoreHuman(context, humanPlayerId);
+      return await _resync(context);
     } on Object {
       return null;
     }

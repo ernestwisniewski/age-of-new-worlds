@@ -72,6 +72,7 @@ fn player_snapshot() -> PlayerViewSnapshotDto {
             score_by_player_id: BTreeMap::new(),
         },
         turn_lifecycle: PlayerTurnLifecycleViewDto {
+            can_end_turn: true,
             own_state: Some(PlayerTurnStateDto::Active),
             own_submitted: false,
             required_submission_count: 2,

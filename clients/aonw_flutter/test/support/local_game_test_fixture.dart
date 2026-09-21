@@ -54,6 +54,13 @@ mixin FakeLocalGameSessionFixture implements LocalGameSessionPort {
   }
 
   @override
+  Future<String?> nextLocalParticipant(String afterPlayerId) async {
+    final participants = lastLocalMatchSetup!.participants;
+    final index = participants.indexWhere((item) => item.id == afterPlayerId);
+    return participants[(index + 1) % participants.length].id;
+  }
+
+  @override
   Future<PlayerMapView> handoffLocalActor(String playerId) async {
     handoffRequests.add(playerId);
     return handoffPlayers[playerId] ??

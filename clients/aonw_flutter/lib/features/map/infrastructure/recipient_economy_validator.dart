@@ -46,7 +46,7 @@ final class RecipientEconomyValidator {
       final unordered =
           previousResourceIndex != null &&
           previousResourceIndex >= amount.resource.index;
-      if (!_isStockpiled(amount.resource) || amount.amount <= 0 || unordered) {
+      if (amount.amount <= 0 || unordered) {
         throw FormatException('Recipient $label is invalid or not ordered.');
       }
       previousResourceIndex = amount.resource.index;
@@ -98,11 +98,6 @@ final class RecipientEconomyValidator {
     if (city == null || !_cityControls(city, source.coordinate)) {
       throw const FormatException(
         'Recipient strategic resource source city is inconsistent.',
-      );
-    }
-    if (!_matchesImprovement(source)) {
-      throw const FormatException(
-        'Recipient strategic resource source improvement is invalid.',
       );
     }
   }
@@ -206,8 +201,7 @@ final class RecipientEconomyValidator {
   }
 
   void _validateUpkeepSource(AonwUnitUpkeepSource source, int? previousKind) {
-    if (source.kind == AonwUnitKind.commander ||
-        source.paidUnitCount <= 0 ||
+    if (source.paidUnitCount <= 0 ||
         source.amount <= 0 ||
         (previousKind != null && previousKind >= source.kind.index)) {
       throw const FormatException(
@@ -277,18 +271,6 @@ bool _cityControls(AonwPlayerCityView city, AonwCoordinate coordinate) =>
 
 ({int col, int row}) _coordinateKey(AonwCoordinate value) =>
     (col: value.col, row: value.row);
-
-bool _matchesImprovement(AonwPlayerStrategicResourceSource source) =>
-    switch (source.resource) {
-      AonwResourceType.oil =>
-        source.improvement == AonwFieldImprovementKind.oilWell,
-      AonwResourceType.aluminium =>
-        source.improvement == AonwFieldImprovementKind.bauxiteMine,
-      _ => false,
-    };
-
-bool _isStockpiled(AonwResourceType resource) =>
-    resource == AonwResourceType.oil || resource == AonwResourceType.aluminium;
 
 bool _sameAmounts(
   Map<AonwResourceType, int> left,

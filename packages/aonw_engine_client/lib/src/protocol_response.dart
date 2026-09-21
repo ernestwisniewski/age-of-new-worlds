@@ -29,6 +29,7 @@ final Map<String, _ResponseParser> _responseParsers = {
   'mapInspected': AonwMapInspectedResponse.fromJson,
   'sessionOpened': AonwSessionOpenedResponse.fromJson,
   'actorHandedOff': AonwActorHandedOffResponse.fromJson,
+  'nextLocalParticipant': AonwNextLocalParticipantResponse.fromJson,
   'aiTurnAdvanced': AonwAiTurnAdvancedResponse.fromJson,
   'sessionClosed': AonwSessionClosedResponse.fromJson,
   'snapshot': AonwSnapshotResponse.fromJson,
@@ -363,4 +364,26 @@ final class AonwReplayVerification {
   final int entryCount;
   final int finalEventOffset;
   final AonwSessionStamp finalStamp;
+}
+
+final class AonwNextLocalParticipantResponse extends AonwClientResponseBody {
+  const AonwNextLocalParticipantResponse({
+    required this.stamp,
+    required this.playerId,
+  });
+  factory AonwNextLocalParticipantResponse.fromJson(
+    Map<String, Object?> value,
+  ) {
+    requireKeys(value, const {
+      'type',
+      'stamp',
+      'playerId',
+    }, 'next local participant response');
+    return AonwNextLocalParticipantResponse(
+      stamp: AonwSessionStamp.fromJson(value['stamp']),
+      playerId: readNullableString(value['playerId'], 'next local participant'),
+    );
+  }
+  final AonwSessionStamp stamp;
+  final String? playerId;
 }

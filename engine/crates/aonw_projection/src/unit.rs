@@ -12,6 +12,7 @@ use aonw_domain::{
 /// Complete unit state disclosed only to the owning recipient.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct OwnedUnitDetailsView {
+    actions: aonw_engine::UnitActionAvailability,
     army: Box<[ArmyTroop]>,
     queued_path: Option<Box<OwnedRouteView<QueuedMovePath>>>,
     merchant_trade_route: Option<Box<OwnedRouteView<MerchantTradeRoute>>>,
@@ -21,6 +22,12 @@ pub struct OwnedUnitDetailsView {
 }
 
 impl OwnedUnitDetailsView {
+    /// Returns authoritative action affordances for this recipient.
+    #[must_use]
+    pub const fn actions(&self) -> aonw_engine::UnitActionAvailability {
+        self.actions
+    }
+
     /// Returns army troops in canonical order.
     #[must_use]
     pub const fn army(&self) -> &[ArmyTroop] {
@@ -95,6 +102,7 @@ impl PlayerUnitView {
             carried_artifact_id: unit.carried_artifact_id().cloned(),
             threatened_hexes: Box::default(),
             owned_details: disclose_worker.then(|| OwnedUnitDetailsView {
+                actions: aonw_engine::UnitActionAvailability::default(),
                 army: unit.army().to_vec().into_boxed_slice(),
                 queued_path: unit.queued_path().and_then(|route| {
                     OwnedRouteView::new(state, ruleset, unit, route.clone(), route.steps())
@@ -192,6 +200,13 @@ pub(crate) fn visible_units(
         .map(|unit| {
             let disclose_worker = unit.owner_player_id() == actor;
             let mut view = PlayerUnitView::from_unit(state, ruleset, unit, disclose_worker);
+            if let Some(details) = &mut view.owned_details {
+                details.actions = aonw_engine::unit_action_availability(
+                    state,
+                    aonw_engine::EngineContext::canonical(actor, map, ruleset),
+                    unit,
+                );
+            }
             view.threatened_hexes =
                 aonw_engine::unit_threatened_hexes(state, map, ruleset, unit, actor);
             view

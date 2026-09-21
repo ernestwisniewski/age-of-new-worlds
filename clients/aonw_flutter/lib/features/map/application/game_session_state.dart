@@ -99,20 +99,7 @@ final class GameSessionReady extends GameSessionState {
     MapCommandFrameView? commandFrame,
   }) {
     final identityChanged =
-        (
-          value.actorPlayerId,
-          value.stamp.revision,
-          value.stamp.stateDigest,
-          value.stamp.mapHash,
-          value.stamp.rulesetHash,
-        ) !=
-        (
-          recipient.actorPlayerId,
-          recipient.stamp.revision,
-          recipient.stamp.stateDigest,
-          recipient.stamp.mapHash,
-          recipient.stamp.rulesetHash,
-        );
+        _recipientIdentity(value) != _recipientIdentity(recipient);
     return GameSessionReady(
       scene: scene.withPlayer(value),
       interaction: identityChanged
@@ -272,3 +259,12 @@ final class GameSessionFailure extends GameSessionState {
 
   final MapLoadFailureViewCode code;
 }
+
+(String, int, String, String, String) _recipientIdentity(PlayerMapView value) =>
+    (
+      value.actorPlayerId,
+      value.stamp.revision,
+      value.stamp.stateDigest,
+      value.stamp.mapHash,
+      value.stamp.rulesetHash,
+    );

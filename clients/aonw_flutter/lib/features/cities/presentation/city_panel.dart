@@ -48,7 +48,12 @@ final class CityPanel extends StatelessWidget {
                 city?.name ?? copy.text(CityText.foundingTitle),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
-              if (city case final city?) _CitySummary(city: city),
+              if (city case final city?)
+                _CitySummary(
+                  city: city,
+                  maxControlledHexes:
+                      state.inspection?.economy.maxControlledHexes,
+                ),
               if (state.loading)
                 AonwProgressIndicator(
                   semanticLabel: copy.text(CityText.loading),
@@ -76,22 +81,25 @@ final class CityPanel extends StatelessWidget {
                   semanticLabel: copy.text(CityText.executing),
                   compact: true,
                 ),
-              if (state.failure case final failure?)
-                Text(
-                  copy.failure(failure),
-                  key: const ValueKey('city-error'),
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
+              if (state.failure case final failure?) _failure(context, failure),
             ],
           ),
         ),
       ),
     );
   }
+
+  Widget _failure(BuildContext context, CityFailureView failure) => Text(
+    CityCopy.of(context).failure(failure),
+    key: const ValueKey('city-error'),
+    style: TextStyle(color: Theme.of(context).colorScheme.error),
+  );
 }
 
 final class _CitySummary extends StatelessWidget {
-  const _CitySummary({required this.city});
+  const _CitySummary({required this.city, required this.maxControlledHexes});
+
+  final int? maxControlledHexes;
 
   final CityView city;
 
@@ -109,7 +117,8 @@ final class _CitySummary extends StatelessWidget {
           Text('${copy.text(CityText.population)}: ${details.population}'),
           Text(
             '${copy.text(CityText.territory)}: '
-            '${city.visibleControlledHexes.length}/${details.maxHexes}',
+            '${city.visibleControlledHexes.length}'
+            '${maxControlledHexes == null ? '' : '/$maxControlledHexes'}',
           ),
         ],
       ],
@@ -208,7 +217,7 @@ final class _OwnedCityInspection extends StatelessWidget {
   Widget build(BuildContext context) {
     final copy = CityCopy.of(context);
     final worked = inspection.workedHexes;
-    final cityYield = inspection.cityYield.total;
+    final cityYield = inspection.economy.netYield;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

@@ -55,7 +55,6 @@ void main() {
       );
       expect(fixture.requests.skip(fixture.requests.indexOf('advanceAiTurn')), [
         'advanceAiTurn',
-        'handoffActor',
         'snapshot',
       ]);
     });

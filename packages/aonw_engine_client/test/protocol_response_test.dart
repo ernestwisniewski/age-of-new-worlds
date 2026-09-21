@@ -58,6 +58,7 @@ void main() {
           },
         ],
         'turnLifecycle': {
+          'canEndTurn': true,
           'ownState': 'active',
           'ownSubmitted': false,
           'requiredSubmissionCount': 1,

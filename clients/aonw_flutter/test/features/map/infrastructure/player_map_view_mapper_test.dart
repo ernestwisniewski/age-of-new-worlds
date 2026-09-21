@@ -144,6 +144,9 @@ void main() {
           _unit(
             'unit-a',
             ownedDetails: const AonwOwnedUnitDetails(
+              canOfferCityFounding: false,
+              canExcavateArtifact: false,
+              canStoreArtifact: false,
               army: [AonwArmyTroop(kind: AonwTroopKind.archer, count: 2)],
               queuedPath: AonwQueuedMovePath(
                 stepTurns: [1, 1],
@@ -285,6 +288,9 @@ void main() {
             'worker-a',
             kind: AonwUnitKind.worker,
             ownedDetails: const AonwOwnedUnitDetails(
+              canOfferCityFounding: false,
+              canExcavateArtifact: false,
+              canStoreArtifact: false,
               army: [],
               queuedPath: null,
               merchantTradeRoute: null,

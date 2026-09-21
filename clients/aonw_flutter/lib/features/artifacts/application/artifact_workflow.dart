@@ -134,12 +134,10 @@ bool _matchesSelection(GameSessionReady state, ArtifactActionView action) {
     StartArtifactExcavationActionView(:final unitId) =>
       state.interaction.selectedUnitId == unitId &&
           player.controlledUnitById(unitId)?.coordinate == selected &&
-          player
-              .artifactsAt(selected)
-              .any((artifact) => artifact.location is MapArtifactLocationView),
+          (player.controlledUnitById(unitId)?.canExcavateArtifact ?? false),
     StoreArtifactInCityActionView(:final unitId, :final cityId) =>
       state.interaction.selectedUnitId == unitId &&
-          player.controlledUnitById(unitId)?.carriedArtifactId != null &&
+          (player.controlledUnitById(unitId)?.canStoreArtifact ?? false) &&
           (cityId == null ||
               player.controlledCityById(cityId)?.center == selected),
     TradeArtifactActionView(

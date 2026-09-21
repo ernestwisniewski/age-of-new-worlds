@@ -112,6 +112,9 @@ impl ClientProtocol {
             ClientRequestBodyDto::HandoffActor { actor_player_id } => {
                 dispatch_handoff(runtime, actor_player_id)
             }
+            ClientRequestBodyDto::NextLocalParticipant { after_player_id } => {
+                ai_turn::dispatch_next_local_participant(runtime, after_player_id)
+            }
             ClientRequestBodyDto::AdvanceAiTurn {
                 actor_player_id,
                 command_budget,

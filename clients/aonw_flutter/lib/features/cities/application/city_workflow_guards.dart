@@ -12,8 +12,9 @@ GameSessionReady? _selectedCityForRequest(
   final ready = _selectedCity(state, requested.interaction.city!.cityId!);
   if (ready == null ||
       ready.interaction.city!.correlationId !=
-          requested.interaction.city!.correlationId)
+          requested.interaction.city!.correlationId) {
     return null;
+  }
   final before = requested.recipient;
   final after = ready.recipient;
   return (

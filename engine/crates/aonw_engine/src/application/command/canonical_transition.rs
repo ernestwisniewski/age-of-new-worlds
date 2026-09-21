@@ -105,6 +105,9 @@ pub(super) fn apply_worker(
 ) -> Result<DomainTransition, CanonicalEngineError> {
     let mutation = match mutation {
         Ok(value) => value,
+        Err(crate::worker::WorkerRuleError::Economy(error)) => {
+            return Err(CanonicalEngineError::Economy(error.to_string().into()));
+        }
         Err(crate::worker::WorkerRuleError::Rejected(code)) => {
             return Ok(DomainTransition::rejected(
                 state,

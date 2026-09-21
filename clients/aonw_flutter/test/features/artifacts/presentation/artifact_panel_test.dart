@@ -13,7 +13,7 @@ void main() {
   ) async {
     final semantics = tester.ensureSemantics();
     ArtifactActionView? dispatched;
-    final unit = testVisibleUnit();
+    final unit = testVisibleUnit(canExcavateArtifact: true);
     const artifact = WorldArtifactView(
       id: 'artifact-crown',
       kind: WorldArtifactKindView.ancientImperialCrown,
@@ -52,7 +52,10 @@ void main() {
     tester,
   ) async {
     final city = testCityView(center: (col: 0, row: 0));
-    final unit = testVisibleUnit(carriedArtifactId: 'artifact-carried');
+    final unit = testVisibleUnit(
+      carriedArtifactId: 'artifact-carried',
+      canStoreArtifact: true,
+    );
     const carried = WorldArtifactView(
       id: 'artifact-carried',
       kind: WorldArtifactKindView.heroSword,

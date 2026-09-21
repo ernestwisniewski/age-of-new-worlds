@@ -1,3 +1,4 @@
+use super::rules::{city_stores_artifact, excavation_source, invalid, storage_source};
 use aonw_domain::{
     ArtifactStateUpdate, EconomyAccountChange, EconomyStateBuildError, GameState,
     WorldArtifactLocation,
@@ -25,20 +26,7 @@ pub(crate) fn apply_start_excavation(
     command: StartArtifactExcavationCommand<'_>,
 ) -> Result<ArtifactMutation, ArtifactError> {
     validate_revision(state, command.expected_revision())?;
-    let unit = controlled_unit(state, context, command.unit_id())?;
-    if unit.activity().blocks_manual_movement()
-        || unit.posture() == aonw_domain::UnitPosture::Fortified
-    {
-        return Err(CommandRejectionCode::UnitUnavailable.into());
-    }
-    if unit.carried_artifact_id().is_some() {
-        return Err(CommandRejectionCode::UnitAlreadyCarryingArtifact.into());
-    }
-    let artifact = state
-        .artifacts()
-        .iter()
-        .find(|artifact| artifact.location() == &WorldArtifactLocation::Map(unit.position()))
-        .ok_or(CommandRejectionCode::ArtifactNotFound)?;
+    let (unit, artifact) = excavation_source(state, context, command.unit_id())?;
     let updated_unit = unit.after_artifact_excavation_started(artifact.id().clone());
     let updated_artifact = artifact
         .try_start_excavation(unit.id().clone(), unit.position(), EXCAVATION_TURNS)
@@ -69,32 +57,8 @@ pub(crate) fn apply_store_in_city(
     command: StoreArtifactInCityCommand<'_>,
 ) -> Result<ArtifactMutation, ArtifactError> {
     validate_revision(state, command.expected_revision())?;
-    let unit = controlled_unit(state, context, command.unit_id())?;
-    let artifact_id = unit
-        .carried_artifact_id()
-        .ok_or(CommandRejectionCode::UnitNotCarryingArtifact)?;
-    let artifact = state
-        .artifact(artifact_id)
-        .ok_or_else(|| invalid("carried artifact is absent from canonical state"))?;
-    if artifact.location() != &WorldArtifactLocation::Carried(unit.id().clone()) {
-        return Err(invalid("carried artifact ownership is inconsistent"));
-    }
-    let city = command
-        .city_id()
-        .map_or_else(
-            || state.city_at(unit.position()),
-            |city_id| state.city(city_id),
-        )
-        .ok_or(CommandRejectionCode::CityNotFound)?;
-    if city.owner_player_id() != context.actor_player_id() {
-        return Err(CommandRejectionCode::CityNotControlled.into());
-    }
-    if city.center() != unit.position() {
-        return Err(CommandRejectionCode::UnitNotInCity.into());
-    }
-    if city_stores_artifact(state, city.id()) {
-        return Err(CommandRejectionCode::CityArtifactSlotFull.into());
-    }
+    let (unit, artifact, city) =
+        storage_source(state, context, command.unit_id(), command.city_id())?;
     let updated_unit = unit
         .after_artifact_stored(artifact.id())
         .ok_or_else(|| invalid("unit failed to release its carried artifact"))?;
@@ -186,27 +150,6 @@ pub(crate) fn apply_trade(
         },
         events: vec![DomainEvent::ArtifactStored(event)].into_boxed_slice(),
     })
-}
-
-fn controlled_unit<'state>(
-    state: &'state GameState,
-    context: EngineContext<'_>,
-    unit_id: &aonw_domain::UnitId,
-) -> Result<&'state aonw_domain::Unit, ArtifactError> {
-    let unit = state
-        .unit(unit_id)
-        .ok_or(CommandRejectionCode::UnitNotFound)?;
-    if !context.can_act() || unit.owner_player_id() != context.actor_player_id() {
-        return Err(CommandRejectionCode::UnitNotControlled.into());
-    }
-    Ok(unit)
-}
-
-fn city_stores_artifact(state: &GameState, city_id: &aonw_domain::CityId) -> bool {
-    state
-        .artifacts()
-        .iter()
-        .any(|artifact| artifact.location() == &WorldArtifactLocation::Stored(city_id.clone()))
 }
 
 fn transfer_gold(
@@ -313,10 +256,6 @@ fn replace_artifact(
         .ok_or_else(|| invalid("validated artifact disappeared"))?;
     *slot = updated;
     Ok(())
-}
-
-fn invalid(message: impl Into<Box<str>>) -> ArtifactError {
-    ArtifactError::InvalidState(message.into())
 }
 
 #[cfg(test)]
