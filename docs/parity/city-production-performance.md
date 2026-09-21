@@ -84,3 +84,66 @@ Native renderer frame and resident-memory gates remain pending window access.
 
 The final native Flutter city FFI case also passes after the storage change,
 including selected production effects, all ranks, recipient secrecy and replay.
+
+
+## API 33–35 city economy and action availability review
+
+Three independent current reports agree exactly in all 264 structural rows,
+including the final API 35 / behavior 4 revision. The corpus has 18 additions
+since API 32: idle, research and wealth city-economy queries, each cold/cached
+at 1, 64 and 512 units. Every case uses three warmups and twenty samples.
+
+| City economy cache | Allocations | Reallocations | Allocated bytes | JSON bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Cold | 41 | 15 | 11,900 | 2,486 / 2,527 / 2,525 |
+| Warm | 22 | 14 | 8,409 | 2,486 / 2,527 / 2,525 |
+
+A separate extraction of commit `b62e0045` (API 34 / behavior 3), measured with
+the same toolchain, produces identical numerical columns in all 264 rows. Only
+76 JSON signatures change in API 35. The new objective status projection adds no
+measured numerical cost to these scenarios; the corpus does not contain a map
+objective and therefore does not establish the cost of populated objective maps.
+
+Compared with the checked-in API 32 baseline, 58 existing JSON signatures change
+and 23 numerical ceilings need explicit updates. API 34 added authoritative unit
+action flags and end-turn availability. Owned unit projection storage grew with
+alignment, affecting snapshots, transitions and the repeated MCTS evaluations;
+serialized command results grow by 82 bytes, and partial turn results by 19 bytes.
+These are existing API 34 costs, reproduced independently at that revision, not
+new API 35 regressions. The table records every changed numerical cell. No
+allocation counts, reallocation counts, work counters or minimum sample counts
+are relaxed. All other existing numerical ceilings retain their prior values.
+New economy rows use exact repeated measurements, without extra headroom.
+
+| Workload | Ceiling | Previous | Reviewed |
+| --- | --- | ---: | ---: |
+| ai/baseline_plan_execute/1200/1 | maxAllocatedBytes | 879061 | 879141 |
+| ai/mcts_plan/1200/1 | maxAllocatedBytes | 13867845 | 13868997 |
+| ai/mcts_plan_execute/1200/1 | maxAllocatedBytes | 14741249 | 14742481 |
+| ai/random_plan_execute/1200/1 | maxAllocatedBytes | 892314 | 892394 |
+| ai/strategic_plan_execute/1200/1 | maxAllocatedBytes | 888926 | 889006 |
+| runtime/client_json_combat_attack/1200/512 | maxPayloadBytes | 3416 | 3498 |
+| runtime/client_json_combat_attack/1200/64 | maxPayloadBytes | 3415 | 3497 |
+| runtime/client_json_dispatch_accepted/1200/1 | maxAllocatedBytes | 876879 | 876967 |
+| runtime/client_json_dispatch_accepted/1200/1 | maxPayloadBytes | 1566 | 1648 |
+| runtime/client_json_dispatch_accepted/1200/512 | maxPayloadBytes | 1566 | 1648 |
+| runtime/client_json_dispatch_accepted/1200/64 | maxPayloadBytes | 1566 | 1648 |
+| runtime/client_json_open/1200/1 | maxAllocatedBytes | 1216319 | 1216359 |
+| runtime/client_json_turn_submit_partial/1200/1 | maxAllocatedBytes | 28270 | 28310 |
+| runtime/client_json_turn_submit_partial/1200/1 | maxPayloadBytes | 1180 | 1199 |
+| runtime/client_json_turn_submit_partial/1200/512 | maxPayloadBytes | 1180 | 1199 |
+| runtime/client_json_turn_submit_partial/1200/64 | maxPayloadBytes | 1180 | 1199 |
+| runtime/runtime_dispatch_accepted/1200/1 | maxAllocatedBytes | 869638 | 869718 |
+| runtime/runtime_dispatch_hidden_noop/1200/2 | maxAllocatedBytes | 867447 | 867487 |
+| runtime/runtime_open/1200/1 | maxAllocatedBytes | 106250 | 106290 |
+| runtime/runtime_turn_kick_participant/1200/1 | maxAllocatedBytes | 24110 | 24150 |
+| runtime/runtime_turn_submit_partial/1200/1 | maxAllocatedBytes | 22387 | 22427 |
+| runtime/runtime_turn_timeout_finalization/1200/1 | maxAllocatedBytes | 75887 | 75927 |
+| runtime/turn_replay_verify/1200/1 | maxAllocatedBytes | 322642 | 322762 |
+
+The production validator accepts all 264 final rows. Its eight negative controls
+continue to reject signature, allocation, byte, payload, work, sample-count,
+workload-census and schema regressions. Rust contracts/outcome/turn tests (65),
+save/replay tests (26), server runtime suites, SDK tests (117) and the three
+native Flutter combat/diplomacy/research cases pass. Timings remain diagnostic;
+this audit does not replace the renderer frame-time and resident-memory gates.
