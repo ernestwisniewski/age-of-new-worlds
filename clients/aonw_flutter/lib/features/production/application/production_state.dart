@@ -53,6 +53,7 @@ final class ProductionState {
   final ProductionInspectionState? inspection;
 
   bool get commandPending => inFlightAction != null;
+  bool get overlayOpen => catalogOpen || inspection != null;
 
   ProductionState invalidateInspection({bool clear = false}) {
     final selected = inspection;

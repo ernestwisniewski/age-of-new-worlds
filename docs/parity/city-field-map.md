@@ -8,7 +8,7 @@ and `city_yield_breakdown_view_model.dart` with its rows/text parts.
 | Field or action | Recipient-safe source | Current state / remaining work |
 | --- | --- | --- |
 | Name, owner identity/color, location, disclosed HP | City and participant projection | Disclosed participant name and color shown; unavailable identity uses a localized fallback |
-| Own population, food storage, specialization, completed buildings/wonders, queue | Own city details | Population, storage/threshold, specialization and completed-item counts shown; completed-item inspection remains |
+| Own population, food storage, specialization, completed buildings/wonders, queue | Own city details and production queries | Summary and completed-item inspection connected; completion is supplied by Rust |
 | City illustration and player accent | Existing city art catalog, own population and disclosed technology visuals | Selection reuses the map frame and disclosed owner accent; technology-specific profiles remain |
 | Territory count and effective capacity | Own territory plus Rust `city::territory_capacity` | Panel displays effective Rust capacity, including persistent technology effects |
 | Founding center, required count, available and recommended fields | `CityFoundingOptions` | Commands and animated map selection connected |
@@ -68,6 +68,19 @@ The map and summary select city art through `MapSpriteCatalog`. This step reuses
 the current map's population artwork; it does not infer technology from hidden
 research. Keyed thumbnail scopes release the previous atlas when the visual level
 changes and the final atlas when selection closes. Tests verify both releases.
-Three reviewed goldens and all six locales at 200% cover the summary. Completed
-building/wonder inspection, stored artifacts, city objectives and technology
-profiles remain separate work.
+Three reviewed goldens and all six locales at 200% cover the summary. Stored
+artifacts, city objectives and technology profiles remain separate work.
+
+## Completed structures
+
+The city opens a lazy list of buildings and wonders whose production availability
+is marked `completedInCity` by Rust. Inspecting a row uses the existing stamped
+production details query and shared details dialog. It works without opening the
+production catalog, preserves the city selection and submits no gameplay command.
+Local, online and replay sessions use the same workflow and capability port.
+
+Closing details returns to the structure list; closing that list restores the city
+summary. The economy and structure panels share scrolling and input ownership.
+Late responses after close, selection or recipient changes cannot reopen details.
+Tests cover the normal and read-only map flow, keyboard/gamepad cancellation,
+unbuilt-item rejection, three reviewed goldens and six locales at 200% text.

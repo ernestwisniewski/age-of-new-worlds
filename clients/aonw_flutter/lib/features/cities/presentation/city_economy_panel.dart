@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
-import '../../map/presentation/input/map_gamepad_navigation.dart';
-import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../read_model/city_economy_view.dart';
 import 'city_economy_copy.dart';
 import 'city_economy_growth.dart';
 import 'city_economy_sources.dart';
 import 'city_economy_widgets.dart';
+import 'city_inspection_panel.dart';
 
 /// Inspection stays in the selection tree so recipient changes remove its data.
 final class CityEconomyPanel extends StatelessWidget {
@@ -27,36 +26,11 @@ final class CityEconomyPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final copy = CityEconomyCopy.of(context);
-    return MapGamepadRegion(
-      section: MapHudSection.selectionActions,
-      priority: MapGamepadPriority.panel,
-      scrollBeforeFocus: true,
-      onCancel: onClose,
-      child: SizedBox(
-        height: (MediaQuery.sizeOf(context).height * .4).clamp(0, 420),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${copy.text(CityEconomyText.title)} · $cityName',
-                    style: AonwTextStyles.cardTitle,
-                  ),
-                ),
-                IconButton(
-                  key: const ValueKey('close-city-economy'),
-                  onPressed: onClose,
-                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
-            const SizedBox(height: AonwSpacing.sm),
-            Expanded(child: _EconomyScroll(child: _details())),
-          ],
-        ),
-      ),
+    return CityInspectionPanel(
+      title: '${copy.text(CityEconomyText.title)} · $cityName',
+      onClose: onClose,
+      closeKey: const ValueKey('close-city-economy'),
+      slivers: [SliverToBoxAdapter(child: _details())],
     );
   }
 
@@ -73,35 +47,6 @@ final class CityEconomyPanel extends StatelessWidget {
         _Project(project: project),
       ],
     ],
-  );
-}
-
-final class _EconomyScroll extends StatefulWidget {
-  const _EconomyScroll({required this.child});
-  final Widget child;
-
-  @override
-  State<_EconomyScroll> createState() => _EconomyScrollState();
-}
-
-final class _EconomyScrollState extends State<_EconomyScroll> {
-  final _controller = ScrollController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Scrollbar(
-    controller: _controller,
-    thumbVisibility: true,
-    child: SingleChildScrollView(
-      controller: _controller,
-      padding: const EdgeInsets.only(right: AonwSpacing.md),
-      child: widget.child,
-    ),
   );
 }
 

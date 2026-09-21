@@ -1454,6 +1454,8 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'loading': 'Loading city details',
       'owner': 'Owner',
       'unknownOwner': 'Unknown owner',
+      'completedStructures': 'Buildings and wonders',
+      'noCompletedStructures': 'No completed buildings or wonders.',
       'health': 'Health',
       'population': 'Population',
       'territory': 'Territory',

@@ -15,6 +15,7 @@ import '../../../combat/presentation/combat_panel.dart';
 import '../../../combat/read_model/combat_view.dart';
 import '../../../logistics/read_model/unit_logistics_view.dart';
 import '../../../production/presentation/production_copy.dart';
+import '../../../production/read_model/production_view.dart';
 import '../../../unit_actions/presentation/unit_action_deck.dart';
 import '../../../unit_actions/read_model/unit_action_view.dart';
 import '../../../workers/presentation/worker_panel.dart';
@@ -91,6 +92,7 @@ final class MapSelectionOverlay extends StatelessWidget {
                 context.playGameSound(GameSoundCue.uiPanelOpen);
                 controller.setProductionCatalogOpen(true);
               },
+              onInspectCityStructure: controller.inspectProduction,
               onArtifactAction: controller.executeArtifactAction,
             ),
           ),
@@ -124,6 +126,7 @@ final class _MapSelectionPanel extends StatelessWidget {
     required this.onStartCityManagement,
     required this.onCancelCityManagement,
     required this.onOpenProduction,
+    required this.onInspectCityStructure,
     required this.onArtifactAction,
   });
 
@@ -149,6 +152,7 @@ final class _MapSelectionPanel extends StatelessWidget {
   final ValueChanged<CityManagementMode> onStartCityManagement;
   final VoidCallback onCancelCityManagement;
   final VoidCallback onOpenProduction;
+  final ValueChanged<ProductionTargetView> onInspectCityStructure;
   final ValueChanged<ArtifactActionView> onArtifactAction;
 
   @override
@@ -201,6 +205,7 @@ final class _MapSelectionPanel extends StatelessWidget {
                 onStartCityManagement: onStartCityManagement,
                 onCancelCityManagement: onCancelCityManagement,
                 onOpenProduction: onOpenProduction,
+                onInspectCityStructure: onInspectCityStructure,
                 onArtifactAction: onArtifactAction,
               ),
             ],

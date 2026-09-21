@@ -202,6 +202,7 @@ final class _BannerContentState extends State<_BannerContent> {
     final selected = target;
     final state = ProductionState(
       cityId: options.cityId,
+      catalogOpen: widget.modal,
       options: options,
       inFlightAction: widget.pending
           ? RushProductionActionView(cityId: options.cityId)

@@ -16,6 +16,34 @@ import '../presentation/production_catalog_fixture.dart';
 
 void main() {
   test(
+    'completed structures can be inspected without opening the catalog',
+    () async {
+      final h = _Harness(catalogOpen: false);
+      h.inspect('granary');
+      expect(h.session.requests, isEmpty);
+      h.inspect('housing');
+      expect(h.session.requests, hasLength(1));
+      expect(h.state.interaction.production!.catalogOpen, isFalse);
+      h.session.complete(0);
+      await pumpEventQueue();
+      expect(h.state.interaction.production!.inspection!.loading, isFalse);
+      h.inspect(null);
+      expect(h.state.interaction.production!.inspection, isNull);
+      expect(h.state.interaction.production!.catalogOpen, isFalse);
+    },
+  );
+
+  test('closing a standalone inspection discards its late response', () async {
+    final h = _Harness(catalogOpen: false);
+    h.inspect('housing');
+    h.inspect(null);
+    final closed = h.state;
+    h.session.complete(0);
+    await pumpEventQueue();
+    expect(h.state, same(closed));
+  });
+
+  test(
     'a newer target owns the result even when an older request finishes last',
     () async {
       final h = _Harness();
@@ -174,7 +202,7 @@ void main() {
 }
 
 final class _Harness {
-  _Harness() {
+  _Harness({bool catalogOpen = true}) {
     final ready = GameSessionReady.initial(
       testMapScene(cities: [testCityView()]),
     );
@@ -183,7 +211,7 @@ final class _Harness {
         city: const CityState(cityId: 'preview-city'),
         production: ProductionState(
           cityId: 'preview-city',
-          catalogOpen: true,
+          catalogOpen: catalogOpen,
           options: catalogOptions(),
         ),
       ),

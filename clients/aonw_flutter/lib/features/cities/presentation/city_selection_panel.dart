@@ -21,6 +21,7 @@ final class CitySelectionPanel extends StatelessWidget {
     required this.onStartManagement,
     required this.onCancelManagement,
     required this.onOpenEconomy,
+    this.onOpenStructures,
     this.enabled = true,
     super.key,
   });
@@ -35,6 +36,7 @@ final class CitySelectionPanel extends StatelessWidget {
   final VoidCallback onCancelManagement;
   final bool enabled;
   final VoidCallback onOpenEconomy;
+  final VoidCallback? onOpenStructures;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +76,7 @@ final class CitySelectionPanel extends StatelessWidget {
                   onStartManagement: onStartManagement,
                   onCancelManagement: onCancelManagement,
                   onOpenEconomy: onOpenEconomy,
+                  onOpenStructures: onOpenStructures,
                 ),
               if (state.commandPending)
                 AonwProgressIndicator(
@@ -187,6 +190,7 @@ final class _OwnedCityInspection extends StatelessWidget {
     required this.onStartManagement,
     required this.onCancelManagement,
     required this.onOpenEconomy,
+    required this.onOpenStructures,
   });
 
   final CityState state;
@@ -195,6 +199,7 @@ final class _OwnedCityInspection extends StatelessWidget {
   final ValueChanged<CityManagementMode> onStartManagement;
   final VoidCallback onCancelManagement;
   final VoidCallback onOpenEconomy;
+  final VoidCallback? onOpenStructures;
 
   @override
   Widget build(BuildContext context) {
@@ -222,15 +227,30 @@ final class _OwnedCityInspection extends StatelessWidget {
           onStart: onStartManagement,
           onCancel: onCancelManagement,
         ),
-        OutlinedButton.icon(
-          key: const ValueKey('open-city-economy'),
-          onPressed: onOpenEconomy,
-          icon: const Icon(Icons.analytics_outlined),
-          label: Text(CityEconomyCopy.of(context).text(CityEconomyText.title)),
-        ),
+        _inspectionActions(context),
       ],
     );
   }
+
+  Widget _inspectionActions(BuildContext context) => Wrap(
+    spacing: AonwSpacing.sm,
+    runSpacing: AonwSpacing.xs,
+    children: [
+      OutlinedButton.icon(
+        key: const ValueKey('open-city-economy'),
+        onPressed: onOpenEconomy,
+        icon: const Icon(Icons.analytics_outlined),
+        label: Text(CityEconomyCopy.of(context).text(CityEconomyText.title)),
+      ),
+      if (onOpenStructures != null)
+        OutlinedButton.icon(
+          key: const ValueKey('open-city-structures'),
+          onPressed: onOpenStructures,
+          icon: const Icon(Icons.account_balance),
+          label: Text(CityCopy.of(context).text(CityText.completedStructures)),
+        ),
+    ],
+  );
 }
 
 final class _CityManagementControls extends StatelessWidget {

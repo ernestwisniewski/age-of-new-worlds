@@ -60,7 +60,7 @@ final class _ReadyMap extends StatelessWidget {
       interactionEnabled &&
       !_blocksGameplay &&
       !controller.networkConnection.blocksGameplay &&
-      interaction.production?.catalogOpen == true &&
+      interaction.production?.overlayOpen == true &&
       scene.player.controlledCityById(interaction.production!.cityId) != null;
 
   @override

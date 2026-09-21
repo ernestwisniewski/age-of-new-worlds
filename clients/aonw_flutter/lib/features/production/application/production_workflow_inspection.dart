@@ -10,13 +10,16 @@ extension ProductionWorkflowInspection on ProductionWorkflow {
     final current = readState();
     if (current is! GameSessionReady) return;
     final production = current.interaction.production;
-    if (production == null || !production.catalogOpen) return;
+    if (production == null) return;
     final correlation = ++_inspectionCorrelationId;
     if (target == null) {
       publish(_withProductionInspection(current, null));
       return;
     }
-    if (production.loading || production.options?.optionFor(target) == null) {
+    final option = production.options?.optionFor(target);
+    if (production.loading ||
+        option == null ||
+        (!production.catalogOpen && !option.availability.completedInCity)) {
       return;
     }
     final inspection = ProductionInspectionState(
@@ -125,7 +128,8 @@ GameSessionReady? _currentInspection(
   final production = current?.interaction.production;
   if (current == null ||
       !_sameProductionRecipient(requested, current) ||
-      production?.catalogOpen != true ||
+      production?.catalogOpen !=
+          requested.interaction.production!.catalogOpen ||
       production?.inspection?.correlationId != inspection.correlationId) {
     return null;
   }

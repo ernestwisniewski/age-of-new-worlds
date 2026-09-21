@@ -1481,6 +1481,8 @@ class AonwLocalizationsFr extends AonwLocalizations {
       'loading': 'Chargement des détails de la ville',
       'owner': 'Propriétaire',
       'unknownOwner': 'Propriétaire inconnu',
+      'completedStructures': 'Bâtiments et merveilles',
+      'noCompletedStructures': 'Aucun bâtiment ni merveille achevé.',
       'health': 'Santé',
       'population': 'Population',
       'territory': 'Territoire',

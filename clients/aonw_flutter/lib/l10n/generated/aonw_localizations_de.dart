@@ -1489,6 +1489,8 @@ class AonwLocalizationsDe extends AonwLocalizations {
       'loading': 'Stadtdetails werden geladen',
       'owner': 'Besitzer',
       'unknownOwner': 'Unbekannter Besitzer',
+      'completedStructures': 'Gebäude und Wunder',
+      'noCompletedStructures': 'Keine fertiggestellten Gebäude oder Wunder.',
       'health': 'Gesundheit',
       'population': 'Bevölkerung',
       'territory': 'Gebiet',

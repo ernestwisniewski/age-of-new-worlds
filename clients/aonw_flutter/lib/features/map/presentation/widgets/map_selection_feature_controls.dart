@@ -16,6 +16,7 @@ final class _SelectionFeatureControls extends StatelessWidget {
     required this.onStartCityManagement,
     required this.onCancelCityManagement,
     required this.onOpenProduction,
+    required this.onInspectCityStructure,
     required this.onArtifactAction,
   });
 
@@ -33,6 +34,7 @@ final class _SelectionFeatureControls extends StatelessWidget {
   final ValueChanged<CityManagementMode> onStartCityManagement;
   final VoidCallback onCancelCityManagement;
   final VoidCallback onOpenProduction;
+  final ValueChanged<ProductionTargetView> onInspectCityStructure;
   final ValueChanged<ArtifactActionView> onArtifactAction;
 
   @override
@@ -71,6 +73,10 @@ final class _SelectionFeatureControls extends StatelessWidget {
       coreCityName: coreCityId == null
           ? null
           : player.cityById(coreCityId)?.name,
+      productionOptions: interaction.production?.loading == true
+          ? null
+          : interaction.production?.options,
+      onInspectStructure: onInspectCityStructure,
       onToggleFoundingHex: onToggleCityFoundingHex,
       onConfirmFounding: onConfirmCityFounding,
       onCancelFounding: onCancelCityFounding,

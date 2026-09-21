@@ -1476,6 +1476,8 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'loading': 'Stadsgegevens worden geladen',
       'owner': 'Eigenaar',
       'unknownOwner': 'Onbekende eigenaar',
+      'completedStructures': 'Gebouwen en wonderen',
+      'noCompletedStructures': 'Geen voltooide gebouwen of wonderen.',
       'health': 'Gezondheid',
       'population': 'Bevolking',
       'territory': 'Gebied',

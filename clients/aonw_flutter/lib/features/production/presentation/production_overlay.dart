@@ -39,6 +39,13 @@ final class ProductionOverlay extends StatelessWidget {
     }
 
     final inspection = state.inspection;
+    if (!state.catalogOpen && inspection != null) {
+      return ProductionTargetDetails(
+        inspection: inspection,
+        onClose: () => onInspect(null),
+        onRetry: () => onInspect(inspection.target),
+      );
+    }
     return Stack(
       fit: StackFit.expand,
       children: [

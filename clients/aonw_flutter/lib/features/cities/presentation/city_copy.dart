@@ -9,6 +9,8 @@ enum CityText {
   loading,
   owner,
   unknownOwner,
+  completedStructures,
+  noCompletedStructures,
   health,
   population,
   territory,

@@ -1457,6 +1457,8 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'loading': 'Ładowanie danych miasta',
       'owner': 'Właściciel',
       'unknownOwner': 'Nieznany właściciel',
+      'completedStructures': 'Budynki i cuda',
+      'noCompletedStructures': 'Brak ukończonych budynków i cudów.',
       'health': 'Zdrowie',
       'population': 'Populacja',
       'territory': 'Terytorium',

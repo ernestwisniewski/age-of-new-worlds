@@ -66,7 +66,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
 
   bool get _productionOpen => switch (widget.controller.state) {
     GameSessionReady(:final interaction) =>
-      interaction.production?.catalogOpen ?? false,
+      interaction.production?.overlayOpen ?? false,
     _ => false,
   };
 
