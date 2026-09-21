@@ -64,6 +64,9 @@ final class _SelectionFeatureControls extends StatelessWidget {
     return CityPanel(
       state: state,
       city: city,
+      coreCityName: player
+          .cityById(state.inspection?.economy.cohesion.coreCityId ?? '')
+          ?.name,
       onToggleFoundingHex: onToggleCityFoundingHex,
       onConfirmFounding: onConfirmCityFounding,
       onCancelFounding: onCancelCityFounding,

@@ -1371,6 +1371,82 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String cityEconomyText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'title': 'City economy',
+      'sources': 'Yield sources',
+      'gross': 'Before adjustments',
+      'net': 'Final yield',
+      'growth': 'Population growth',
+      'storedFood': 'Stored food',
+      'growthCost': 'Food needed for growth',
+      'populationUpkeep': 'Population upkeep',
+      'netFood': 'Food surplus',
+      'foodAfterBuildings': 'Food after buildings',
+      'stabilityFoodBonus': 'Stability food bonus',
+      'foodDeposit': 'Food deposited per turn',
+      'growthHalted': 'Growth halted',
+      'noGrowthEstimate': 'No growth at the current rate',
+      'estimateHint':
+          'The estimate assumes the current food deposit remains unchanged.',
+      'science': 'Science per turn',
+      'base': 'Base science',
+      'buildings': 'Buildings',
+      'specialization': 'Specialization',
+      'technology': 'Technology',
+      'capAdjustment': 'Science cap adjustment',
+      'artifacts': 'Artifacts',
+      'wonders': 'Wonders',
+      'project': 'Active project',
+      'total': 'Total',
+      'cohesion': 'Cohesion',
+      'coreCity': 'Core city',
+      'distance': 'Distance from core',
+      'connected': 'Connected to the core city',
+      'disconnected': 'Disconnected from the core city',
+      'cohesionCost': 'Cohesion cost',
+      'projectProduction': 'Production converted',
+      'projectOutput': 'Project output',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String cityEconomySource(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'center': 'City center',
+      'population': 'Worked by population',
+      'worker': 'Worked by units',
+      'passiveImprovement': 'Passive improvements',
+      'artifact': 'Artifacts',
+      'buildings': 'Buildings',
+      'wonders': 'Wonders',
+      'technology': 'Technology',
+      'specialization': 'Specialization',
+      'technologyGoldBonus': 'Technology gold bonus',
+      'wonderGoldBonus': 'Wonder gold bonus',
+      'stability': 'Stability adjustment',
+      'wonderProductionBonus': 'Wonder production bonus',
+      'populationUpkeep': 'Population upkeep',
+      'wealthProject': 'Wealth project',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String cityEconomyGrowthTurns(int turns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: 'Growth in $turns turns at this rate',
+      one: 'Growth in 1 turn at this rate',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String cityText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
       'title': 'City',

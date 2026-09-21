@@ -1399,6 +1399,82 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
+  String cityEconomyText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'title': 'Balance de la ciudad',
+      'sources': 'Fuentes de rendimiento',
+      'gross': 'Antes de ajustes',
+      'net': 'Rendimiento final',
+      'growth': 'Crecimiento de población',
+      'storedFood': 'Comida almacenada',
+      'growthCost': 'Comida necesaria para crecer',
+      'populationUpkeep': 'Mantenimiento de población',
+      'netFood': 'Excedente de comida',
+      'foodAfterBuildings': 'Comida tras edificios',
+      'stabilityFoodBonus': 'Bonificación de comida por estabilidad',
+      'foodDeposit': 'Comida almacenada por turno',
+      'growthHalted': 'Crecimiento detenido',
+      'noGrowthEstimate': 'Sin crecimiento al ritmo actual',
+      'estimateHint':
+          'La estimación supone que se mantiene el depósito de comida actual.',
+      'science': 'Ciencia por turno',
+      'base': 'Ciencia base',
+      'buildings': 'Edificios',
+      'specialization': 'Especialización',
+      'technology': 'Tecnología',
+      'capAdjustment': 'Ajuste del límite científico',
+      'artifacts': 'Artefactos',
+      'wonders': 'Maravillas',
+      'project': 'Proyecto activo',
+      'total': 'Total',
+      'cohesion': 'Cohesión',
+      'coreCity': 'Ciudad central',
+      'distance': 'Distancia al centro',
+      'connected': 'Conectada a la ciudad central',
+      'disconnected': 'Desconectada de la ciudad central',
+      'cohesionCost': 'Coste de cohesión',
+      'projectProduction': 'Producción convertida',
+      'projectOutput': 'Resultado del proyecto',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String cityEconomySource(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'center': 'Centro de la ciudad',
+      'population': 'Trabajo de población',
+      'worker': 'Trabajo de unidades',
+      'passiveImprovement': 'Mejoras pasivas',
+      'artifact': 'Artefactos',
+      'buildings': 'Edificios',
+      'wonders': 'Maravillas',
+      'technology': 'Tecnología',
+      'specialization': 'Especialización',
+      'technologyGoldBonus': 'Bonificación de oro por tecnología',
+      'wonderGoldBonus': 'Bonificación de oro por maravillas',
+      'stability': 'Ajuste de estabilidad',
+      'wonderProductionBonus': 'Bonificación de producción por maravillas',
+      'populationUpkeep': 'Mantenimiento de población',
+      'wealthProject': 'Proyecto de riqueza',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String cityEconomyGrowthTurns(int turns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: 'Crecimiento en $turns turnos a este ritmo',
+      one: 'Crecimiento en 1 turno a este ritmo',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String cityText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
       'title': 'Ciudad',

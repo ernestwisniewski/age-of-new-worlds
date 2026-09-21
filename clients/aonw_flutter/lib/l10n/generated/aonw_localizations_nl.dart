@@ -1393,6 +1393,82 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String cityEconomyText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'title': 'Stadsbalans',
+      'sources': 'Opbrengstbronnen',
+      'gross': 'Vóór aanpassingen',
+      'net': 'Uiteindelijke opbrengst',
+      'growth': 'Bevolkingsgroei',
+      'storedFood': 'Opgeslagen voedsel',
+      'growthCost': 'Voedsel nodig voor groei',
+      'populationUpkeep': 'Bevolkingsonderhoud',
+      'netFood': 'Voedseloverschot',
+      'foodAfterBuildings': 'Voedsel na gebouwen',
+      'stabilityFoodBonus': 'Voedselbonus door stabiliteit',
+      'foodDeposit': 'Opgeslagen voedsel per beurt',
+      'growthHalted': 'Groei gestopt',
+      'noGrowthEstimate': 'Geen groei bij het huidige tempo',
+      'estimateHint':
+          'De schatting gaat uit van een gelijkblijvende voedselopslag per beurt.',
+      'science': 'Wetenschap per beurt',
+      'base': 'Basiswetenschap',
+      'buildings': 'Gebouwen',
+      'specialization': 'Specialisatie',
+      'technology': 'Technologie',
+      'capAdjustment': 'Aanpassing wetenschapslimiet',
+      'artifacts': 'Artefacten',
+      'wonders': 'Wonderen',
+      'project': 'Actief project',
+      'total': 'Totaal',
+      'cohesion': 'Samenhang',
+      'coreCity': 'Kernstad',
+      'distance': 'Afstand tot de kern',
+      'connected': 'Verbonden met de kernstad',
+      'disconnected': 'Niet verbonden met de kernstad',
+      'cohesionCost': 'Samenhangskosten',
+      'projectProduction': 'Omgezette productie',
+      'projectOutput': 'Projectopbrengst',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String cityEconomySource(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'center': 'Stadscentrum',
+      'population': 'Werk door bevolking',
+      'worker': 'Werk door eenheden',
+      'passiveImprovement': 'Passieve verbeteringen',
+      'artifact': 'Artefacten',
+      'buildings': 'Gebouwen',
+      'wonders': 'Wonderen',
+      'technology': 'Technologie',
+      'specialization': 'Specialisatie',
+      'technologyGoldBonus': 'Goudbonus door technologie',
+      'wonderGoldBonus': 'Goudbonus door wonderen',
+      'stability': 'Stabiliteitsaanpassing',
+      'wonderProductionBonus': 'Productiebonus door wonderen',
+      'populationUpkeep': 'Bevolkingsonderhoud',
+      'wealthProject': 'Welvaartsproject',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String cityEconomyGrowthTurns(int turns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: 'Groei over $turns beurten bij dit tempo',
+      one: 'Groei over 1 beurt bij dit tempo',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String cityText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
       'title': 'Stad',

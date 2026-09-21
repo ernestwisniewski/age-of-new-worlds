@@ -1876,6 +1876,24 @@ abstract class AonwLocalizations {
   /// **'{playerId}: {score}'**
   String outcomeScoreLine(String playerId, int score);
 
+  /// No description provided for @cityEconomyText.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, title{City economy} sources{Yield sources} gross{Before adjustments} net{Final yield} growth{Population growth} storedFood{Stored food} growthCost{Food needed for growth} populationUpkeep{Population upkeep} netFood{Food surplus} foodAfterBuildings{Food after buildings} stabilityFoodBonus{Stability food bonus} foodDeposit{Food deposited per turn} growthHalted{Growth halted} noGrowthEstimate{No growth at the current rate} estimateHint{The estimate assumes the current food deposit remains unchanged.} science{Science per turn} base{Base science} buildings{Buildings} specialization{Specialization} technology{Technology} capAdjustment{Science cap adjustment} artifacts{Artifacts} wonders{Wonders} project{Active project} total{Total} cohesion{Cohesion} coreCity{Core city} distance{Distance from core} connected{Connected to the core city} disconnected{Disconnected from the core city} cohesionCost{Cohesion cost} projectProduction{Production converted} projectOutput{Project output} other{—}}'**
+  String cityEconomyText(String key);
+
+  /// No description provided for @cityEconomySource.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, center{City center} population{Worked by population} worker{Worked by units} passiveImprovement{Passive improvements} artifact{Artifacts} buildings{Buildings} wonders{Wonders} technology{Technology} specialization{Specialization} technologyGoldBonus{Technology gold bonus} wonderGoldBonus{Wonder gold bonus} stability{Stability adjustment} wonderProductionBonus{Wonder production bonus} populationUpkeep{Population upkeep} wealthProject{Wealth project} other{—}}'**
+  String cityEconomySource(String key);
+
+  /// No description provided for @cityEconomyGrowthTurns.
+  ///
+  /// In en, this message translates to:
+  /// **'{turns, plural, one{Growth in 1 turn at this rate} other{Growth in {turns} turns at this rate}}'**
+  String cityEconomyGrowthTurns(int turns);
+
   /// No description provided for @cityText.
   ///
   /// In en, this message translates to:
