@@ -837,5 +837,12 @@
   "eventCombatStatRange": "zasięg",
   "productionDetailText": "{key, select, storedFood{Magazynowana żywność} tileLimit{Limit kontrolowanych pól} base{Bazowe} effective{Z technologią} upkeep{Bazowe utrzymanie / turę} supplyUsed{Wykorzystane zaopatrzenie (bez tej kolejki)} supplyCost{Koszt zaopatrzenia} resourceOptions{Warianty zasobów strategicznych} riverApplications{Uwzględnione pola rzeczne} movement{Punkty ruchu / turę} other{Bazowe}}",
   "objectiveStatus": "{status, select, neutral {Brak kontrolującego} contested {Sporny} holding {Utrzymywany} completed {Ukończony} other {—}}",
-  "objectiveControllerUndisclosed": "Nieujawniony uczestnik"
+  "undisclosedParticipant": "Nieujawniony uczestnik",
+  "diplomacyRelationScore": "Relacje: {score}",
+  "diplomacyScoreChange": "Zmiana relacji: {score}",
+  "diplomacyExpires": "Wygasa w turze {turn}",
+  "diplomacyPeriod": "Utworzono: tura {created} · Wygasa: tura {expires}",
+  "diplomacyPayment": "Płatność w złocie: {gold}",
+  "diplomacyTradeTerms": "Jednostki zasobu na turę: {amount} · Złoto na turę: {gold} · Pozostałe tury: {turns}",
+  "diplomacyAwaitingResponse": "Oczekuje na odpowiedź"
 }

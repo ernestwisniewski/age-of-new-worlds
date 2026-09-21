@@ -1,9 +1,10 @@
 part of 'diplomacy_overlay.dart';
 
 final class _RelationCard extends StatelessWidget {
-  const _RelationCard({required this.relation});
+  const _RelationCard({required this.relation, required this.playerNames});
 
   final DiplomaticRelationView relation;
+  final Map<String, String> playerNames;
 
   @override
   Widget build(BuildContext context) {
@@ -11,10 +12,12 @@ final class _RelationCard extends StatelessWidget {
     return Card.outlined(
       key: ValueKey(('diplomatic-relation', relation.counterpartPlayerId)),
       child: ListTile(
-        title: Text(relation.counterpartPlayerId),
+        title: Text(
+          copy.participant(relation.counterpartPlayerId, playerNames),
+        ),
         subtitle: Text(
-          '${copy.name(relation.status)} · ${relation.relationScore}'
-          '${relation.statusExpiresOnTurn == null ? '' : ' · ${relation.statusExpiresOnTurn}'}',
+          '${copy.name(relation.status)} · ${copy.score(relation.relationScore)}'
+          '${relation.statusExpiresOnTurn == null ? '' : '\n${copy.expires(relation.statusExpiresOnTurn!)}'}',
         ),
       ),
     );
@@ -24,12 +27,14 @@ final class _RelationCard extends StatelessWidget {
 final class _ProposalCard extends StatelessWidget {
   const _ProposalCard({
     required this.actorPlayerId,
+    required this.playerNames,
     required this.proposal,
     required this.enabled,
     required this.onAction,
   });
 
   final String actorPlayerId;
+  final Map<String, String> playerNames;
   final DiplomaticProposalView proposal;
   final bool enabled;
   final ValueChanged<DiplomacyActionView> onAction;
@@ -45,10 +50,12 @@ final class _ProposalCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${copy.name(proposal.kind)} · ${proposal.id}'),
-            Text('${proposal.fromPlayerId} → ${proposal.toPlayerId}'),
+            Text(copy.name(proposal.kind)),
             Text(
-              '${proposal.createdTurn}–${proposal.expiresOnTurn} · ${proposal.goldPayment}',
+              '${copy.participant(proposal.fromPlayerId, playerNames)} → ${copy.participant(proposal.toPlayerId, playerNames)}',
+            ),
+            Text(
+              '${copy.period(proposal.createdTurn, proposal.expiresOnTurn)}\n${copy.payment(proposal.goldPayment)}',
             ),
             if (incoming)
               Wrap(
@@ -90,12 +97,14 @@ final class _ProposalCard extends StatelessWidget {
 final class _MessageCard extends StatelessWidget {
   const _MessageCard({
     required this.actorPlayerId,
+    required this.playerNames,
     required this.message,
     required this.enabled,
     required this.onAction,
   });
 
   final String actorPlayerId;
+  final Map<String, String> playerNames;
   final DiplomaticMessageView message;
   final bool enabled;
   final ValueChanged<DiplomacyActionView> onAction;
@@ -115,11 +124,13 @@ final class _MessageCard extends StatelessWidget {
             Text(
               '${copy.name(message.topic)} · ${copy.name(message.category)}',
             ),
-            Text('${message.fromPlayerId} → ${message.toPlayerId}'),
             Text(
-              '${message.createdTurn}–${message.expiresOnTurn} · '
-              '${message.response == null ? '-' : copy.name(message.response!)} · '
-              '${message.relationScoreDelta}',
+              '${copy.participant(message.fromPlayerId, playerNames)} → ${copy.participant(message.toPlayerId, playerNames)}',
+            ),
+            Text(
+              '${copy.period(message.createdTurn, message.expiresOnTurn)}\n'
+              '${message.response == null ? copy.awaitingResponse : copy.name(message.response!)} · '
+              '${copy.scoreChange(message.relationScoreDelta)}',
             ),
             if (incoming)
               Wrap(
@@ -152,9 +163,10 @@ final class _MessageCard extends StatelessWidget {
 }
 
 final class _AgreementCard extends StatelessWidget {
-  const _AgreementCard({required this.agreement});
+  const _AgreementCard({required this.agreement, required this.playerNames});
 
   final ResourceTradeAgreementView agreement;
+  final Map<String, String> playerNames;
 
   @override
   Widget build(BuildContext context) {
@@ -162,11 +174,10 @@ final class _AgreementCard extends StatelessWidget {
     return Card.outlined(
       key: ValueKey(('resource-trade-agreement', agreement.id)),
       child: ListTile(
-        title: Text('${copy.name(agreement.resource)} · ${agreement.id}'),
+        title: Text(copy.name(agreement.resource)),
         subtitle: Text(
-          '${agreement.exporterPlayerId} → ${agreement.importerPlayerId} · '
-          '${agreement.amountPerTurn} · ${agreement.goldPerTurn} · '
-          '${agreement.remainingTurns}',
+          '${copy.participant(agreement.exporterPlayerId, playerNames)} → ${copy.participant(agreement.importerPlayerId, playerNames)}\n'
+          '${copy.tradeTerms(agreement.amountPerTurn, agreement.goldPerTurn, agreement.remainingTurns)}',
         ),
       ),
     );

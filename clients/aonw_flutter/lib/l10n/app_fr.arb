@@ -1451,5 +1451,12 @@
   "eventCombatStatRange": "plage",
   "productionDetailText": "{key, select, storedFood{Nourriture stockée} tileLimit{Limite de cases contrôlées} base{Base} effective{Avec technologie} upkeep{Entretien de base / tour} supplyUsed{Ravitaillement utilisé (hors cette file)} supplyCost{Coût de ravitaillement} resourceOptions{Options de ressources stratégiques} riverApplications{Cases de rivière prises en compte} movement{Points de mouvement / tour} other{Base}}",
   "objectiveStatus": "{status, select, neutral {Sans contrôle} contested {Contesté} holding {En cours de maintien} completed {Terminé} other {—}}",
-  "objectiveControllerUndisclosed": "Participant non divulgué"
+  "undisclosedParticipant": "Participant non divulgué",
+  "diplomacyRelationScore": "Relations : {score}",
+  "diplomacyScoreChange": "Évolution des relations : {score}",
+  "diplomacyExpires": "Expire au tour {turn}",
+  "diplomacyPeriod": "Création : tour {created} · Expiration : tour {expires}",
+  "diplomacyPayment": "Paiement en or : {gold}",
+  "diplomacyTradeTerms": "Unités par tour : {amount} · Or par tour : {gold} · Tours restants : {turns}",
+  "diplomacyAwaitingResponse": "En attente d’une réponse"
 }

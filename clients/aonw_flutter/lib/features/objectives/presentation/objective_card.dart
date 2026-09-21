@@ -52,7 +52,7 @@ final class ObjectiveCard extends StatelessWidget {
                   ),
                   MapObjectiveStatusView.holding ||
                   MapObjectiveStatusView.completed =>
-                    '${l10n.objectiveStatus(current.status.name)}\n${l10n.objectiveControlProgress(controllerName ?? l10n.objectiveControllerUndisclosed, current.holdTurns, objective.requiredHoldTurns)}',
+                    '${l10n.objectiveStatus(current.status.name)}\n${l10n.objectiveControlProgress(controllerName ?? l10n.undisclosedParticipant, current.holdTurns, objective.requiredHoldTurns)}',
                 }, key: ValueKey(('objective-progress', objective.id))),
               ),
           ],

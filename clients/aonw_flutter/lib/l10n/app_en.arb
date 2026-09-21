@@ -1053,6 +1053,19 @@
     }
   },
   "objectiveStatus": "{status, select, neutral {No controller} contested {Contested} holding {Holding} completed {Completed} other {—}}",
-  "objectiveControllerUndisclosed": "Undisclosed participant",
-  "@objectiveStatus": {"placeholders": {"status": {"type": "String"}}}
+  "undisclosedParticipant": "Undisclosed participant",
+  "@objectiveStatus": {"placeholders": {"status": {"type": "String"}}},
+  "diplomacyRelationScore": "Relations: {score}",
+  "diplomacyScoreChange": "Relation change: {score}",
+  "diplomacyExpires": "Expires on turn {turn}",
+  "diplomacyPeriod": "Created: turn {created} · Expires: turn {expires}",
+  "diplomacyPayment": "Gold payment: {gold}",
+  "diplomacyTradeTerms": "Units per turn: {amount} · Gold per turn: {gold} · Turns remaining: {turns}",
+  "diplomacyAwaitingResponse": "Awaiting response",
+  "@diplomacyRelationScore": {"placeholders": {"score": {"type": "int"}}},
+  "@diplomacyScoreChange": {"placeholders": {"score": {"type": "int"}}},
+  "@diplomacyExpires": {"placeholders": {"turn": {"type": "int"}}},
+  "@diplomacyPeriod": {"placeholders": {"created": {"type": "int"}, "expires": {"type": "int"}}},
+  "@diplomacyPayment": {"placeholders": {"gold": {"type": "int"}}},
+  "@diplomacyTradeTerms": {"placeholders": {"amount": {"type": "int"}, "gold": {"type": "int"}, "turns": {"type": "int"}}}
 }

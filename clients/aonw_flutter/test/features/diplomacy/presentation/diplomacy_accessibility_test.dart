@@ -1,0 +1,120 @@
+import 'package:aonw_flutter/design_system/aonw_theme.dart';
+import 'package:aonw_flutter/features/diplomacy/application/diplomacy_state.dart';
+import 'package:aonw_flutter/features/diplomacy/presentation/diplomacy_overlay.dart';
+import 'package:aonw_flutter/features/diplomacy/read_model/diplomacy_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/localized_test_app.dart';
+import 'diplomacy_fixture.dart';
+
+void main() {
+  setUpAll(() async {
+    for (final font in [
+      ('Cinzel', 'assets/fonts/Cinzel-VariableFont_wght.ttf'),
+      ('Lato', 'assets/fonts/Lato-Regular.ttf'),
+      ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
+    ]) {
+      await (FontLoader(font.$1)..addFont(rootBundle.load(font.$2))).load();
+    }
+  });
+
+  testWidgets('disclosed names can change without retargeting commands', (
+    tester,
+  ) async {
+    final actions = <DiplomacyActionView>[];
+    await tester.pumpWidget(_app(onAction: actions.add));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(_app(names: const {}, onAction: actions.add));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Aleksandra'), findsNothing);
+    expect(find.textContaining('player-'), findsNothing);
+    expect(find.textContaining('Undisclosed participant'), findsWidgets);
+    await tester.tap(find.byKey(const ValueKey('submit-diplomacy-action')));
+    expect((actions.single as DeclareWarActionView).targetPlayerId, 'player-2');
+  });
+
+  for (final language in ['en', 'pl', 'de', 'fr', 'es', 'nl']) {
+    for (final size in [
+      const Size(390, 844),
+      const Size(1024, 768),
+      const Size(1440, 900),
+    ]) {
+      testWidgets('diplomacy $language ${size.width} at 200%', (tester) async {
+        _size(tester, size);
+        await tester.pumpWidget(_app(locale: language, scale: 2));
+        await tester.pumpAndSettle();
+        final target = find.byKey(const ValueKey('diplomacy-target'));
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final last = find.byKey(
+          const ValueKey(('resource-trade-agreement', 'trade-1')),
+        );
+        await tester.scrollUntilVisible(last, 160);
+        await tester.pumpAndSettle();
+        expect(last.hitTestable(), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  for (final sample in [
+    (name: 'phone', size: const Size(390, 844), locale: 'pl'),
+    (name: 'tablet', size: const Size(1024, 768), locale: 'de'),
+    (name: 'desktop', size: const Size(1440, 900), locale: 'en'),
+  ]) {
+    testWidgets('diplomacy golden ${sample.name}', (tester) async {
+      _size(tester, sample.size);
+      await tester.pumpWidget(_app(locale: sample.locale));
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byKey(const ValueKey('diplomacy-golden')),
+        matchesGoldenFile('goldens/diplomacy_${sample.name}.png'),
+      );
+    });
+  }
+}
+
+void _size(WidgetTester tester, Size size) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+Widget _app({
+  String locale = 'en',
+  double scale = 1,
+  Map<String, String> names = const {
+    'player-1': 'Ernest',
+    'player-2': 'Aleksandra',
+  },
+  ValueChanged<DiplomacyActionView>? onAction,
+}) => LocalizedTestApp(
+  locale: Locale(locale),
+  theme: AonwTheme.dark,
+  home: RepaintBoundary(
+    key: const ValueKey('diplomacy-golden'),
+    child: Scaffold(
+      body: MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: DiplomacyPanel(
+              actorPlayerId: 'player-1',
+              playerNames: names,
+              view: testDiplomacyView(),
+              state: const DiplomacyState(),
+              onAction: onAction ?? (_) {},
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+);

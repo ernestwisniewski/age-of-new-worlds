@@ -36,6 +36,18 @@ final class DiplomacyCopy {
   String get requested => _l10n.diplomacyText('requested');
   String get topic => _l10n.diplomacyText('topic');
 
+  String participant(String id, Map<String, String> names) =>
+      names[id] ?? _l10n.undisclosedParticipant;
+  String score(int value) => _l10n.diplomacyRelationScore(value);
+  String scoreChange(int value) => _l10n.diplomacyScoreChange(value);
+  String expires(int turn) => _l10n.diplomacyExpires(turn);
+  String period(int created, int expires) =>
+      _l10n.diplomacyPeriod(created, expires);
+  String payment(int gold) => _l10n.diplomacyPayment(gold);
+  String tradeTerms(int amount, int gold, int turns) =>
+      _l10n.diplomacyTradeTerms(amount, gold, turns);
+  String get awaitingResponse => _l10n.diplomacyAwaitingResponse;
+
   String name(Enum value) => switch (value) {
     DiplomaticProposalKindView() => _l10n.diplomaticProposalName(value.name),
     _ => _l10n.presentationName(value.name),

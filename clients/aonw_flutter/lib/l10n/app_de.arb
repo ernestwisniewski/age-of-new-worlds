@@ -1451,5 +1451,12 @@
   "eventCombatStatRange": "Reichweite",
   "productionDetailText": "{key, select, storedFood{Gelagerte Nahrung} tileLimit{Limit kontrollierter Felder} base{Basis} effective{Mit Technologie} upkeep{Grundunterhalt / Runde} supplyUsed{Genutzte Versorgung (ohne diese Warteschlange)} supplyCost{Versorgungskosten} resourceOptions{Strategische Ressourcenalternativen} riverApplications{Berücksichtigte Flussfelder} movement{Bewegungspunkte / Runde} other{Basis}}",
   "objectiveStatus": "{status, select, neutral {Keine Kontrolle} contested {Umkämpft} holding {Wird gehalten} completed {Abgeschlossen} other {—}}",
-  "objectiveControllerUndisclosed": "Unbekannter Teilnehmer"
+  "undisclosedParticipant": "Unbekannter Teilnehmer",
+  "diplomacyRelationScore": "Beziehung: {score}",
+  "diplomacyScoreChange": "Beziehungsänderung: {score}",
+  "diplomacyExpires": "Läuft in Runde {turn} ab",
+  "diplomacyPeriod": "Erstellt: Runde {created} · Ablauf: Runde {expires}",
+  "diplomacyPayment": "Goldzahlung: {gold}",
+  "diplomacyTradeTerms": "Ressourceneinheiten pro Runde: {amount} · Gold pro Runde: {gold} · Verbleibende Runden: {turns}",
+  "diplomacyAwaitingResponse": "Antwort ausstehend"
 }

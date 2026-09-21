@@ -3211,11 +3211,53 @@ abstract class AonwLocalizations {
   /// **'{status, select, neutral {No controller} contested {Contested} holding {Holding} completed {Completed} other {—}}'**
   String objectiveStatus(String status);
 
-  /// No description provided for @objectiveControllerUndisclosed.
+  /// No description provided for @undisclosedParticipant.
   ///
   /// In en, this message translates to:
   /// **'Undisclosed participant'**
-  String get objectiveControllerUndisclosed;
+  String get undisclosedParticipant;
+
+  /// No description provided for @diplomacyRelationScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Relations: {score}'**
+  String diplomacyRelationScore(int score);
+
+  /// No description provided for @diplomacyScoreChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Relation change: {score}'**
+  String diplomacyScoreChange(int score);
+
+  /// No description provided for @diplomacyExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires on turn {turn}'**
+  String diplomacyExpires(int turn);
+
+  /// No description provided for @diplomacyPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Created: turn {created} · Expires: turn {expires}'**
+  String diplomacyPeriod(int created, int expires);
+
+  /// No description provided for @diplomacyPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold payment: {gold}'**
+  String diplomacyPayment(int gold);
+
+  /// No description provided for @diplomacyTradeTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Units per turn: {amount} · Gold per turn: {gold} · Turns remaining: {turns}'**
+  String diplomacyTradeTerms(int amount, int gold, int turns);
+
+  /// No description provided for @diplomacyAwaitingResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting response'**
+  String get diplomacyAwaitingResponse;
 }
 
 class _AonwLocalizationsDelegate

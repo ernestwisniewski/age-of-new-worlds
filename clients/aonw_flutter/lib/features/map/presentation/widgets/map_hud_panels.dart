@@ -191,6 +191,10 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
           onRetry: widget.controller.refreshResearch,
         ),
         DiplomacyOverlay(
+          playerNames: {
+            for (final participant in widget.scene.player.participants)
+              participant.id: participant.name,
+          },
           readOnly: widget.controller.readOnly,
           actorPlayerId: widget.scene.player.actorPlayerId,
           view: widget.scene.player.diplomacy,

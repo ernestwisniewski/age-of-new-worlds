@@ -3648,5 +3648,38 @@ class AonwLocalizationsFr extends AonwLocalizations {
   }
 
   @override
-  String get objectiveControllerUndisclosed => 'Participant non divulgué';
+  String get undisclosedParticipant => 'Participant non divulgué';
+
+  @override
+  String diplomacyRelationScore(int score) {
+    return 'Relations : $score';
+  }
+
+  @override
+  String diplomacyScoreChange(int score) {
+    return 'Évolution des relations : $score';
+  }
+
+  @override
+  String diplomacyExpires(int turn) {
+    return 'Expire au tour $turn';
+  }
+
+  @override
+  String diplomacyPeriod(int created, int expires) {
+    return 'Création : tour $created · Expiration : tour $expires';
+  }
+
+  @override
+  String diplomacyPayment(int gold) {
+    return 'Paiement en or : $gold';
+  }
+
+  @override
+  String diplomacyTradeTerms(int amount, int gold, int turns) {
+    return 'Unités par tour : $amount · Or par tour : $gold · Tours restants : $turns';
+  }
+
+  @override
+  String get diplomacyAwaitingResponse => 'En attente d’une réponse';
 }

@@ -1451,5 +1451,12 @@
   "eventCombatStatRange": "bereik",
   "productionDetailText": "{key, select, storedFood{Opgeslagen voedsel} tileLimit{Limiet gecontroleerde tegels} base{Basis} effective{Met technologie} upkeep{Basisonderhoud / beurt} supplyUsed{Gebruikte bevoorrading (zonder deze wachtrij)} supplyCost{Bevoorradingskosten} resourceOptions{Alternatieven voor strategische grondstoffen} riverApplications{Meegetelde riviertegels} movement{Bewegingspunten / beurt} other{Basis}}",
   "objectiveStatus": "{status, select, neutral {Geen controle} contested {Betwist} holding {In bezit} completed {Voltooid} other {—}}",
-  "objectiveControllerUndisclosed": "Niet-onthulde deelnemer"
+  "undisclosedParticipant": "Niet-onthulde deelnemer",
+  "diplomacyRelationScore": "Relaties: {score}",
+  "diplomacyScoreChange": "Relatieverandering: {score}",
+  "diplomacyExpires": "Verloopt in beurt {turn}",
+  "diplomacyPeriod": "Aangemaakt: beurt {created} · Verloopt: beurt {expires}",
+  "diplomacyPayment": "Goudbetaling: {gold}",
+  "diplomacyTradeTerms": "Eenheden per beurt: {amount} · Goud per beurt: {gold} · Resterende beurten: {turns}",
+  "diplomacyAwaitingResponse": "Wacht op antwoord"
 }
