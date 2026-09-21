@@ -1,8 +1,6 @@
 use std::collections::BTreeSet;
 
-use aonw_domain::{
-    FogVisibility, GameState, HexCoord, PlayerResearchState, Unit, UnitKind, UnitPosture,
-};
+use aonw_domain::{FogVisibility, GameState, HexCoord, PlayerResearchState, Unit, UnitKind};
 
 use super::{PendingTurnAction, PendingTurnActions, PendingTurnActionsQuery};
 use crate::{EngineContext, TechnologyAvailability, TechnologyUnlockQuery};
@@ -102,14 +100,7 @@ pub(super) fn pending(
 }
 
 fn needs_manual_order(unit: &Unit) -> bool {
-    !unit.activity().blocks_manual_movement()
-        && !matches!(
-            unit.posture(),
-            UnitPosture::AutoExploring | UnitPosture::AutoWorking
-        )
-        && unit.movement_units().get() > 0
-        && unit.queued_path().is_none()
-        && unit.merchant_trade_route().is_none()
+    crate::unit_work_state(unit) == crate::UnitWorkState::Ready
 }
 
 fn category(context: EngineContext<'_>, unit: &Unit) -> Result<u8, PendingTurnActionsError> {

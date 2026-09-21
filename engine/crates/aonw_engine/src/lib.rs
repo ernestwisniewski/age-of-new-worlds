@@ -20,6 +20,7 @@ mod context;
 mod diplomacy;
 mod diplomacy_policy;
 mod economy;
+mod empire;
 mod hex_inspection;
 mod match_start;
 mod movement;
@@ -31,6 +32,7 @@ mod state_digest;
 mod technology_unlock;
 mod turn_kernel;
 mod unit_action;
+mod unit_work;
 mod worker;
 
 use aonw_domain::GameState;
@@ -88,6 +90,10 @@ pub use economy::{
     WealthProjectGoldIncomeSource, YieldValue, strategic_resource_inventory,
     strategic_resource_shortages,
 };
+pub use empire::{
+    EmpireCitySummary, EmpireOverview, EmpireOverviewQuery, EmpireQueryError, EmpireStatistics,
+    EmpireUnitSummary,
+};
 pub use hex_inspection::{
     HexAssessmentKind, HexAssessmentScore, HexAssessmentTag, HexImprovementAccess,
     HexImprovementOption, HexInspection, HexInspectionError, HexInspectionQuery, HexRecommendation,
@@ -132,6 +138,7 @@ pub use technology_unlock::{
     TechnologyEffectSummary, TechnologyQueryError, TechnologyUnlockQuery,
 };
 pub use unit_action::{UnitActionCommand, UnitActionError};
+pub use unit_work::{UnitWorkState, unit_work_state};
 pub use worker::{
     AssignWorkerToHexCommand, AutomateWorkerCommand, BuildRoadCommand,
     CancelWorkerAssignmentCommand, CancelWorkerJobCommand, ConfirmWorkerImprovementCommand,
