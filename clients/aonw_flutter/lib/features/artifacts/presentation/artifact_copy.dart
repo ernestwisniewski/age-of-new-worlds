@@ -30,6 +30,9 @@ final class ArtifactCopy {
 
   String text(ArtifactText key) => _l10n.artifactText(key.name);
 
+  String participant(String id, Map<String, String> names) =>
+      names[id] ?? _l10n.undisclosedParticipant;
+
   String artifactName(WorldArtifactKindView kind) =>
       _l10n.artifactName(kind.name);
 

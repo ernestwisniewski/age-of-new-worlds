@@ -1458,5 +1458,7 @@
   "diplomacyPeriod": "Aangemaakt: beurt {created} · Verloopt: beurt {expires}",
   "diplomacyPayment": "Goudbetaling: {gold}",
   "diplomacyTradeTerms": "Eenheden per beurt: {amount} · Goud per beurt: {gold} · Resterende beurten: {turns}",
-  "diplomacyAwaitingResponse": "Wacht op antwoord"
+  "diplomacyAwaitingResponse": "Wacht op antwoord",
+  "cityStoredArtifacts": "Opgeslagen artefacten",
+  "cityArtifactContribution": "Bijdrage van artefacten aan deze stad"
 }

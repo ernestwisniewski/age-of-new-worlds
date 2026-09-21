@@ -1067,5 +1067,7 @@
   "@diplomacyExpires": {"placeholders": {"turn": {"type": "int"}}},
   "@diplomacyPeriod": {"placeholders": {"created": {"type": "int"}, "expires": {"type": "int"}}},
   "@diplomacyPayment": {"placeholders": {"gold": {"type": "int"}}},
-  "@diplomacyTradeTerms": {"placeholders": {"amount": {"type": "int"}, "gold": {"type": "int"}, "turns": {"type": "int"}}}
+  "@diplomacyTradeTerms": {"placeholders": {"amount": {"type": "int"}, "gold": {"type": "int"}, "turns": {"type": "int"}}},
+  "cityStoredArtifacts": "Stored artifacts",
+  "cityArtifactContribution": "Artifact contribution to this city"
 }

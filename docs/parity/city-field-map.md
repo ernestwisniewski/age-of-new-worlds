@@ -21,7 +21,7 @@ and `city_yield_breakdown_view_model.dart` with its rows/text parts.
 | Gold and production modifiers, stability and rounding adjustments | Rust settlement, in its actual operation order | Signed source rows and Rust gross/net totals shown without client recalculation |
 | City science: base, diminished building yield, specialization, technology, cap, artifacts, wonders, active project | Shared Rust research settlement and production forecast | Every source, signed cap adjustment and authoritative total shown |
 | Core city, distance, connected territory and cohesion charge | Shared Rust stability settlement | Core identity, authoritative distance, connection and charge shown |
-| Stored artifact title, illustration and authored bonus description | Recipient-filtered artifact projection plus existing catalog | Transport exists; city summary remains |
+| Stored artifact title, illustration and effects | Recipient-filtered stored locations and city economy query | Dedicated city inspection, eight shared vector glyphs and exact aggregate city yield/science contributions; per-type rules are never inferred from descriptive text |
 | Objectives on owned city territory, hold/contested/completed state and public rewards | Own territory, authored objectives and recipient objective progress | Shared objective cards in city inspection and global HUD; current status supplied by Rust API 35 |
 | Production catalog, target inspection, sorting, rush and specialization actions | Production queries/commands | Connected; see `production-field-map.md` |
 | Field selection, expansion and founding confirmation/cancellation | Revision-bound city commands and workflow | Connected; preserve panel/inner-overlay input ownership |
@@ -68,8 +68,8 @@ The map and summary select city art through `MapSpriteCatalog`. This step reuses
 the current map's population artwork; it does not infer technology from hidden
 research. Keyed thumbnail scopes release the previous atlas when the visual level
 changes and the final atlas when selection closes. Tests verify both releases.
-Three reviewed goldens and all six locales at 200% cover the summary. Stored
-artifacts and technology profiles remain separate work. City objective inspection
+Three reviewed goldens and all six locales at 200% cover the summary.
+Technology profiles remain separate work. City objective inspection
 is documented in `objective-control.md`.
 
 ## Completed structures
@@ -85,3 +85,26 @@ summary. The economy and structure panels share scrolling and input ownership.
 Late responses after close, selection or recipient changes cannot reopen details.
 Tests cover the normal and read-only map flow, keyboard/gamepad cancellation,
 unbuilt-item rejection, three reviewed goldens and six locales at 200% text.
+
+
+## Stored artifacts
+
+The own-city inspection joins only projected `StoredArtifactLocationView` values
+with the inspected city ID. A stale inspection, foreign city, carried artifact or
+another city's storage does not expose a stored-artifact view. Its yield source
+rows and science contribution come directly from the current Rust city-economy
+query. They describe the combined city contribution; the client does not infer
+individual bonuses, empire-wide stability or combat effects from artifact kinds.
+
+Eight cached vector outlines reproduce the reference artifact glyphs and serve
+the city panel, selection rows, map markers and radial palette. The map retains
+component identity, culling and shared paint objects; no new update loop or atlas
+is needed. Normal/replay MapScreen tests cover Escape/B and preservation of city
+selection. Six locales at 200%, three city goldens and the eight-symbol sheet are
+reviewed. Synthetic yield values in the presentation fixture deliberately differ
+from stock artifact bonuses to catch accidental client-side reconstruction.
+
+Trade targets display only disclosed participant names. If an existing recipient
+disappears from the available contacts, sending is disabled until a new target is
+chosen explicitly. The entered amount remains intact. Engine commands retain
+exact artifact and participant IDs.

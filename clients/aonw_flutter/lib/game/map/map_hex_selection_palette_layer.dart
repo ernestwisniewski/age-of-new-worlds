@@ -7,6 +7,7 @@ import 'package:flutter/material.dart'
     show IconData, Icons, TextPainter, TextSpan, TextStyle;
 
 import '../../design_system/aonw_tokens.dart';
+import '../../features/artifacts/presentation/artifact_glyph.dart';
 import '../../features/map/presentation/geometry/odd_q_flat_top_geometry.dart';
 import '../../features/map/presentation/input/map_hex_selection_palette_intent.dart';
 import '../../features/map/presentation/map_hex_selection_palette_view.dart';

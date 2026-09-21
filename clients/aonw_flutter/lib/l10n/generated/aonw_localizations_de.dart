@@ -3681,4 +3681,11 @@ class AonwLocalizationsDe extends AonwLocalizations {
 
   @override
   String get diplomacyAwaitingResponse => 'Antwort ausstehend';
+
+  @override
+  String get cityStoredArtifacts => 'Gelagerte Artefakte';
+
+  @override
+  String get cityArtifactContribution =>
+      'Beitrag der Artefakte zu dieser Stadt';
 }

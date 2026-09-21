@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 
+import '../../artifacts/read_model/artifact_view.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../../map/read_model/player_victory_view.dart';
 import '../../production/read_model/production_view.dart';
 import '../application/city_state.dart';
 import '../read_model/city_view.dart';
+import 'city_artifacts_panel.dart';
 import 'city_economy_panel.dart';
 import 'city_objectives_panel.dart';
 import 'city_selection_panel.dart';
 import 'city_structures_panel.dart';
 
-enum _CityPanelView { summary, economy, structures, objectives }
+enum _CityPanelView { summary, economy, structures, objectives, artifacts }
 
 final class CityPanel extends StatefulWidget {
   const CityPanel({
@@ -22,6 +24,7 @@ final class CityPanel extends StatefulWidget {
     required this.onCancelFounding,
     required this.onStartManagement,
     required this.onCancelManagement,
+    this.artifacts = const [],
     this.objectives = const [],
     this.objectiveProgress = const [],
     this.playerNames = const {},
@@ -33,6 +36,7 @@ final class CityPanel extends StatefulWidget {
     super.key,
   });
 
+  final List<WorldArtifactView> artifacts;
   final List<MapObjectiveView> objectives;
   final List<MapObjectiveProgressView> objectiveProgress;
   final Map<String, String> playerNames;
@@ -61,6 +65,7 @@ final class _CityPanelState extends State<CityPanel> {
     super.didUpdateWidget(oldWidget);
     if (widget.state.cityId != oldWidget.state.cityId ||
         widget.state.inspection == null ||
+        (_view == _CityPanelView.artifacts && _storedArtifacts.isEmpty) ||
         (_view == _CityPanelView.structures &&
             widget.productionOptions == null)) {
       _view = _CityPanelView.summary;
@@ -70,6 +75,9 @@ final class _CityPanelState extends State<CityPanel> {
   @override
   Widget build(BuildContext context) {
     final inspection = widget.state.inspection;
+    if (_view == _CityPanelView.artifacts) {
+      return _artifactInspection() ?? _summary();
+    }
     if (_view == _CityPanelView.economy && inspection != null) {
       return CityEconomyPanel(
         economy: inspection.economy,
@@ -103,7 +111,35 @@ final class _CityPanelState extends State<CityPanel> {
     return _summary();
   }
 
+  Widget? _artifactInspection() {
+    final inspection = widget.state.inspection;
+    final city = widget.city;
+    final artifacts = _storedArtifacts;
+    if (inspection == null || city?.ownedDetails == null || artifacts.isEmpty) {
+      return null;
+    }
+    return CityArtifactsPanel(
+      cityName: city!.name,
+      artifacts: artifacts,
+      economy: inspection.economy,
+      onClose: _close,
+    );
+  }
+
   void _close() => setState(() => _view = _CityPanelView.summary);
+
+  List<WorldArtifactView> get _storedArtifacts {
+    if (widget.city?.ownedDetails == null) return const [];
+    return widget.artifacts
+        .where(
+          (artifact) => switch (artifact.location) {
+            StoredArtifactLocationView(:final cityId) =>
+              cityId == widget.city!.id,
+            _ => false,
+          },
+        )
+        .toList(growable: false);
+  }
 
   List<MapObjectiveView> get _cityObjectives {
     final city = widget.city;
@@ -125,6 +161,9 @@ final class _CityPanelState extends State<CityPanel> {
     onCancelManagement: widget.onCancelManagement,
     enabled: widget.enabled,
     onOpenEconomy: () => setState(() => _view = _CityPanelView.economy),
+    onOpenArtifacts: _storedArtifacts.isEmpty
+        ? null
+        : () => setState(() => _view = _CityPanelView.artifacts),
     onOpenObjectives: _cityObjectives.isEmpty
         ? null
         : () => setState(() => _view = _CityPanelView.objectives),

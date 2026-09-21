@@ -1458,5 +1458,7 @@
   "diplomacyPeriod": "Erstellt: Runde {created} · Ablauf: Runde {expires}",
   "diplomacyPayment": "Goldzahlung: {gold}",
   "diplomacyTradeTerms": "Ressourceneinheiten pro Runde: {amount} · Gold pro Runde: {gold} · Verbleibende Runden: {turns}",
-  "diplomacyAwaitingResponse": "Antwort ausstehend"
+  "diplomacyAwaitingResponse": "Antwort ausstehend",
+  "cityStoredArtifacts": "Gelagerte Artefakte",
+  "cityArtifactContribution": "Beitrag der Artefakte zu dieser Stadt"
 }

@@ -76,6 +76,19 @@ extension _MapHexSelectionPaletteRendering
     MapHexSelectionTargetView target,
     ui.Offset center,
   ) {
+    if (target case ArtifactHexSelectionTargetView(:final kind)) {
+      paintArtifactGlyph(
+        canvas,
+        ui.Rect.fromCenter(
+          center: center,
+          width: 36 * _screenScale,
+          height: 36 * _screenScale,
+        ),
+        kind,
+        _artifactGlyphPaint,
+      );
+      return;
+    }
     final icon = _iconFor(target);
     final painter = TextPainter(
       text: TextSpan(
@@ -94,6 +107,13 @@ extension _MapHexSelectionPaletteRendering
       center - ui.Offset(painter.width / 2, painter.height / 2),
     );
   }
+
+  static final _artifactGlyphPaint = ui.Paint()
+    ..color = AonwColorTokens.brandLight
+    ..style = ui.PaintingStyle.stroke
+    ..strokeWidth = 1.55
+    ..strokeCap = ui.StrokeCap.round
+    ..strokeJoin = ui.StrokeJoin.round;
 
   IconData _iconFor(MapHexSelectionTargetView target) => switch (target) {
     TerrainHexSelectionTargetView() => Icons.landscape_outlined,

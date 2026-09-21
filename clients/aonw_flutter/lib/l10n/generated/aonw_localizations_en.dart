@@ -3562,4 +3562,10 @@ class AonwLocalizationsEn extends AonwLocalizations {
 
   @override
   String get diplomacyAwaitingResponse => 'Awaiting response';
+
+  @override
+  String get cityStoredArtifacts => 'Stored artifacts';
+
+  @override
+  String get cityArtifactContribution => 'Artifact contribution to this city';
 }

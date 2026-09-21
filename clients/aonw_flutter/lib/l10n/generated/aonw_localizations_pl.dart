@@ -3577,4 +3577,10 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String get diplomacyAwaitingResponse => 'Oczekuje na odpowiedź';
+
+  @override
+  String get cityStoredArtifacts => 'Przechowywane artefakty';
+
+  @override
+  String get cityArtifactContribution => 'Wkład artefaktów w bilans miasta';
 }

@@ -8,6 +8,59 @@ import '../../../support/localized_test_app.dart';
 import '../../../support/map_test_fixture.dart';
 
 void main() {
+  testWidgets('lost trade contact requires a new explicit target selection', (
+    tester,
+  ) async {
+    final city = testCityView(center: (col: 0, row: 0));
+    const artifact = WorldArtifactView(
+      id: 'stored',
+      kind: WorldArtifactKindView.templeReliquary,
+      location: StoredArtifactLocationView('preview-city'),
+    );
+    final actions = <ArtifactActionView>[];
+    Widget panel(List<String> contacts) => _app(
+      ArtifactPanel(
+        state: const ArtifactState(),
+        player: testMapScene(
+          cities: [city],
+          artifacts: const [artifact],
+          diplomaticCounterpartPlayerIds: contacts,
+        ).player,
+        coordinate: city.center,
+        unit: null,
+        city: city,
+        onAction: actions.add,
+      ),
+    );
+    await tester.pumpWidget(panel(['first', 'second']));
+    await tester.pumpAndSettle();
+    expect(find.text('first'), findsNothing);
+    await tester.enterText(
+      find.byKey(const ValueKey(('artifact-trade-gold', 'stored'))),
+      '9',
+    );
+    await tester.pumpWidget(panel(['second']));
+    await tester.pumpAndSettle();
+    final trade = find.byKey(const ValueKey(('trade-artifact', 'stored')));
+    expect(tester.widget<OutlinedButton>(trade).onPressed, isNull);
+    expect(actions, isEmpty);
+    final target = find.byKey(
+      const ValueKey(('artifact-trade-target', 'stored')),
+    );
+    await tester.ensureVisible(target);
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Undisclosed participant').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(trade);
+    await tester.tap(trade);
+    final sent = actions.single as TradeArtifactActionView;
+    expect(sent.targetPlayerId, 'second');
+    expect(sent.offeredGold, 9);
+    expect(sent.offeredArtifactId, 'stored');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('shows exact excavation state and dispatches its unit', (
     tester,
   ) async {

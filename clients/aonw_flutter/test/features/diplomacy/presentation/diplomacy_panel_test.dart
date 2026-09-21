@@ -40,8 +40,9 @@ void main() {
       await tester.pumpAndSettle();
       for (final field in [('amount', '7'), ('duration', '9')]) {
         final input = find.byKey(ValueKey('diplomacy-${field.$1}'));
-        if (input.evaluate().isNotEmpty)
+        if (input.evaluate().isNotEmpty) {
           await tester.enterText(input, field.$2);
+        }
       }
       final submit = find.byKey(const ValueKey('submit-diplomacy-action'));
       await tester.ensureVisible(submit);

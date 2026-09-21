@@ -3258,6 +3258,18 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'Awaiting response'**
   String get diplomacyAwaitingResponse;
+
+  /// No description provided for @cityStoredArtifacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored artifacts'**
+  String get cityStoredArtifacts;
+
+  /// No description provided for @cityArtifactContribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Artifact contribution to this city'**
+  String get cityArtifactContribution;
 }
 
 class _AonwLocalizationsDelegate

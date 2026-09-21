@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../features/artifacts/presentation/artifact_glyph.dart';
 import '../../features/artifacts/read_model/artifact_view.dart';
 import '../../features/map/presentation/map_palette.dart';
 import '../../features/map/read_model/map_view.dart';
@@ -117,7 +118,13 @@ final class MapArtifactComponent extends PositionComponent {
     ..color = MapPalette.artifactOutline
     ..style = ui.PaintingStyle.stroke
     ..strokeWidth = 2;
-  static const sharedPaintCount = 3;
+  static final ui.Paint _glyphPaint = ui.Paint()
+    ..color = MapPalette.artifactOutline
+    ..style = ui.PaintingStyle.stroke
+    ..strokeWidth = 1.55
+    ..strokeCap = ui.StrokeCap.round
+    ..strokeJoin = ui.StrokeJoin.round;
+  static const sharedPaintCount = 4;
   static const _visualBounds = ui.Rect.fromLTWH(0, 0, _diameter, _diameter);
   static final _path = ui.Path()
     ..moveTo(_diameter / 2, 2)
@@ -147,5 +154,6 @@ final class MapArtifactComponent extends PositionComponent {
     final excavation = _artifact.location is ExcavationArtifactLocationView;
     canvas.drawPath(_path, excavation ? _excavationPaint : _mapPaint);
     canvas.drawPath(_path, _outlinePaint);
+    paintArtifactGlyph(canvas, _visualBounds, _artifact.kind, _glyphPaint);
   }
 }

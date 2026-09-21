@@ -1458,5 +1458,7 @@
   "diplomacyPeriod": "Creación: turno {created} · Caducidad: turno {expires}",
   "diplomacyPayment": "Pago en oro: {gold}",
   "diplomacyTradeTerms": "Unidades por turno: {amount} · Oro por turno: {gold} · Turnos restantes: {turns}",
-  "diplomacyAwaitingResponse": "Esperando respuesta"
+  "diplomacyAwaitingResponse": "Esperando respuesta",
+  "cityStoredArtifacts": "Artefactos almacenados",
+  "cityArtifactContribution": "Aporte de los artefactos a esta ciudad"
 }

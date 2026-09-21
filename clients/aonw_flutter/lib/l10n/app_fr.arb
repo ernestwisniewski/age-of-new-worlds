@@ -1458,5 +1458,7 @@
   "diplomacyPeriod": "Création : tour {created} · Expiration : tour {expires}",
   "diplomacyPayment": "Paiement en or : {gold}",
   "diplomacyTradeTerms": "Unités par tour : {amount} · Or par tour : {gold} · Tours restants : {turns}",
-  "diplomacyAwaitingResponse": "En attente d’une réponse"
+  "diplomacyAwaitingResponse": "En attente d’une réponse",
+  "cityStoredArtifacts": "Artefacts conservés",
+  "cityArtifactContribution": "Contribution des artefacts à cette ville"
 }

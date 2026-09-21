@@ -69,6 +69,7 @@ final class _SelectionFeatureControls extends StatelessWidget {
     return CityPanel(
       state: state,
       city: city,
+      artifacts: player.artifacts,
       objectives: objectives,
       objectiveProgress: player.victory.mapObjectives,
       playerNames: {

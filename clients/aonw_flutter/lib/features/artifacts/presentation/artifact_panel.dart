@@ -9,6 +9,9 @@ import '../../map/read_model/player_map_view.dart';
 import '../application/artifact_state.dart';
 import '../read_model/artifact_view.dart';
 import 'artifact_copy.dart';
+import 'artifact_icon.dart';
+
+part 'artifact_trade_editor.dart';
 
 final class ArtifactPanel extends StatelessWidget {
   const ArtifactPanel({
@@ -66,6 +69,7 @@ final class ArtifactPanel extends StatelessWidget {
               key: ValueKey(('artifact-trade', artifact.id)),
               artifact: artifact,
               counterpartPlayerIds: player.diplomaticCounterpartPlayerIds,
+              playerNames: _playerNames,
               enabled: acceptsInput && city?.ownedDetails != null,
               onAction: onAction,
             ),
@@ -85,6 +89,11 @@ final class ArtifactPanel extends StatelessWidget {
     );
   }
 
+  Map<String, String> get _playerNames => {
+    for (final participant in player.participants)
+      participant.id: participant.name,
+  };
+
   bool get _hasCarriedArtifact {
     final id = unit?.carriedArtifactId;
     return id != null && player.artifactById(id) != null;
@@ -101,9 +110,18 @@ final class ArtifactPanel extends StatelessWidget {
         child: Semantics(
           label: copy.artifactName(artifact.kind),
           value: copy.location(artifact.location, player),
-          child: Text(
-            '${copy.artifactName(artifact.kind)} · '
-            '${copy.location(artifact.location, player)}',
+          excludeSemantics: true,
+          child: Row(
+            children: [
+              ArtifactIcon(kind: artifact.kind),
+              const SizedBox(width: AonwSpacing.sm),
+              Expanded(
+                child: Text(
+                  '${copy.artifactName(artifact.kind)} · '
+                  '${copy.location(artifact.location, player)}',
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -136,103 +154,4 @@ final class ArtifactPanel extends StatelessWidget {
     icon: const Icon(Icons.inventory_2),
     label: Text(copy.text(ArtifactText.storeInCity)),
   );
-}
-
-final class _ArtifactTradeEditor extends StatefulWidget {
-  const _ArtifactTradeEditor({
-    required this.artifact,
-    required this.counterpartPlayerIds,
-    required this.enabled,
-    required this.onAction,
-    super.key,
-  });
-
-  final WorldArtifactView artifact;
-  final List<String> counterpartPlayerIds;
-  final bool enabled;
-  final ValueChanged<ArtifactActionView> onAction;
-
-  @override
-  State<_ArtifactTradeEditor> createState() => _ArtifactTradeEditorState();
-}
-
-final class _ArtifactTradeEditorState extends State<_ArtifactTradeEditor> {
-  late final TextEditingController _goldController;
-  String? _targetPlayerId;
-
-  @override
-  void initState() {
-    super.initState();
-    _goldController = TextEditingController(text: '0');
-    _targetPlayerId = widget.counterpartPlayerIds.firstOrNull;
-  }
-
-  @override
-  void didUpdateWidget(covariant _ArtifactTradeEditor oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (!widget.counterpartPlayerIds.contains(_targetPlayerId)) {
-      _targetPlayerId = widget.counterpartPlayerIds.firstOrNull;
-    }
-  }
-
-  @override
-  void dispose() {
-    _goldController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final copy = ArtifactCopy.of(context);
-    final canTrade = widget.enabled && _targetPlayerId != null;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        DropdownButtonFormField<String>(
-          key: ValueKey(('artifact-trade-target', widget.artifact.id)),
-          initialValue: _targetPlayerId,
-          decoration: InputDecoration(
-            labelText: copy.text(ArtifactText.targetPlayer),
-          ),
-          items: [
-            for (final playerId in widget.counterpartPlayerIds)
-              DropdownMenuItem(value: playerId, child: Text(playerId)),
-          ],
-          onChanged: widget.enabled
-              ? (value) => setState(() => _targetPlayerId = value)
-              : null,
-        ),
-        TextField(
-          key: ValueKey(('artifact-trade-gold', widget.artifact.id)),
-          controller: _goldController,
-          enabled: widget.enabled,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: InputDecoration(
-            labelText: copy.text(ArtifactText.offeredGold),
-          ),
-        ),
-        OutlinedButton.icon(
-          key: ValueKey(('trade-artifact', widget.artifact.id)),
-          onPressed: canTrade ? _trade : null,
-          icon: const Icon(Icons.swap_horiz),
-          label: Text(copy.text(ArtifactText.trade)),
-        ),
-      ],
-    );
-  }
-
-  void _trade() {
-    final target = _targetPlayerId;
-    final gold = int.tryParse(_goldController.text);
-    if (target == null || gold == null || gold < 0) return;
-    widget.onAction(
-      TradeArtifactActionView(
-        targetPlayerId: target,
-        offeredArtifactId: widget.artifact.id,
-        offeredGold: gold,
-      ),
-    );
-  }
 }

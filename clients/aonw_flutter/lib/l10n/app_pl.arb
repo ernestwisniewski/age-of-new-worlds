@@ -844,5 +844,7 @@
   "diplomacyPeriod": "Utworzono: tura {created} · Wygasa: tura {expires}",
   "diplomacyPayment": "Płatność w złocie: {gold}",
   "diplomacyTradeTerms": "Jednostki zasobu na turę: {amount} · Złoto na turę: {gold} · Pozostałe tury: {turns}",
-  "diplomacyAwaitingResponse": "Oczekuje na odpowiedź"
+  "diplomacyAwaitingResponse": "Oczekuje na odpowiedź",
+  "cityStoredArtifacts": "Przechowywane artefakty",
+  "cityArtifactContribution": "Wkład artefaktów w bilans miasta"
 }

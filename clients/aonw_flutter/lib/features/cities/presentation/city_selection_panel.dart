@@ -24,6 +24,7 @@ final class CitySelectionPanel extends StatelessWidget {
     required this.onOpenEconomy,
     this.onOpenStructures,
     this.onOpenObjectives,
+    this.onOpenArtifacts,
     this.enabled = true,
     super.key,
   });
@@ -40,6 +41,7 @@ final class CitySelectionPanel extends StatelessWidget {
   final VoidCallback onOpenEconomy;
   final VoidCallback? onOpenStructures;
   final VoidCallback? onOpenObjectives;
+  final VoidCallback? onOpenArtifacts;
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +83,7 @@ final class CitySelectionPanel extends StatelessWidget {
                   onOpenEconomy: onOpenEconomy,
                   onOpenStructures: onOpenStructures,
                   onOpenObjectives: onOpenObjectives,
+                  onOpenArtifacts: onOpenArtifacts,
                 ),
               if (state.commandPending)
                 AonwProgressIndicator(
@@ -196,6 +199,7 @@ final class _OwnedCityInspection extends StatelessWidget {
     required this.onOpenEconomy,
     required this.onOpenStructures,
     required this.onOpenObjectives,
+    required this.onOpenArtifacts,
   });
 
   final CityState state;
@@ -206,6 +210,7 @@ final class _OwnedCityInspection extends StatelessWidget {
   final VoidCallback onOpenEconomy;
   final VoidCallback? onOpenStructures;
   final VoidCallback? onOpenObjectives;
+  final VoidCallback? onOpenArtifacts;
 
   @override
   Widget build(BuildContext context) {
@@ -248,6 +253,13 @@ final class _OwnedCityInspection extends StatelessWidget {
         icon: const Icon(Icons.analytics_outlined),
         label: Text(CityEconomyCopy.of(context).text(CityEconomyText.title)),
       ),
+      if (onOpenArtifacts != null)
+        OutlinedButton.icon(
+          key: const ValueKey('open-city-artifacts'),
+          onPressed: onOpenArtifacts,
+          icon: const Icon(Icons.diamond_outlined),
+          label: Text(context.aonwL10n.cityStoredArtifacts),
+        ),
       if (onOpenObjectives != null)
         OutlinedButton.icon(
           key: const ValueKey('open-city-objectives'),
