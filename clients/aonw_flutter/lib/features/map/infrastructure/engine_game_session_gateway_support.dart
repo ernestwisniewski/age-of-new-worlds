@@ -212,6 +212,12 @@ extension _EngineGameSessionGatewaySupport on EngineGameSessionGateway {
         snapshot,
         map: context.map,
         actorPlayerId: context.actorPlayerId,
+        recentDiplomacyEvents: mapDiplomacyEvents(
+          command: command,
+          snapshot: snapshot,
+          previous: context.player,
+          map: context.map,
+        ),
         recentDiscoveries: mapResearchDiscoveries(
           command: command,
           snapshot: snapshot,

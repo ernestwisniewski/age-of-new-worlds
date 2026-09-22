@@ -1554,5 +1554,29 @@
         "type": "int"
       }
     }
+  },
+  "diplomacyEventText": "{key, select, title{Diplomatische Nachrichten} contact{Du hast Kontakt mit dieser Zivilisation aufgenommen.} accepted{Vorschlag angenommen} rejected{Vorschlag abgelehnt} expired{Vorschlag abgelaufen} promiseBroken{Versprechen gebrochen} close{Schließen} truceExpired{Waffenstillstand abgelaufen} other{Diplomatische Nachrichten}}",
+  "@diplomacyEventText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "diplomacyPromiseDue": "Frist des Versprechens: Runde {turn}",
+  "@diplomacyPromiseDue": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      }
+    }
+  },
+  "diplomacyObservedTurn": "Erhalten: Runde {turn}",
+  "@diplomacyObservedTurn": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      }
+    }
   }
 }

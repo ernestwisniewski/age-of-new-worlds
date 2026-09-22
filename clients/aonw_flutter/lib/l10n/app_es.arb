@@ -1554,5 +1554,29 @@
         "type": "int"
       }
     }
+  },
+  "diplomacyEventText": "{key, select, title{Noticias diplomáticas} contact{Has establecido contacto con esta civilización.} accepted{Propuesta aceptada} rejected{Propuesta rechazada} expired{Propuesta caducada} promiseBroken{Promesa incumplida} close{Cerrar} truceExpired{Tregua caducada} other{Noticias diplomáticas}}",
+  "@diplomacyEventText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "diplomacyPromiseDue": "Plazo de la promesa: turno {turn}",
+  "@diplomacyPromiseDue": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      }
+    }
+  },
+  "diplomacyObservedTurn": "Recibido: turno {turn}",
+  "@diplomacyObservedTurn": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -35,6 +35,40 @@ void main() {
     }
   });
 
+  test(
+    'retains diplomatic evidence across independent AI and replay traversals',
+    () {
+      final fixture = _Fixture(diplomacy: true);
+      final commands = [
+        for (final command in fixture.ai.commands)
+          _withEvents(command, [
+            const AonwDiplomaticProposalRespondedEvent(
+              proposalId: 'proposal',
+              fromPlayerId: 'human',
+              toPlayerId: 'ai',
+              proposalKind: AonwDiplomaticProposalKind.friendship,
+              accepted: false,
+            ),
+          ]),
+      ];
+      final observed = fixture.observe(commands: commands);
+      final first = observed.frames.iterator;
+      final second = observed.frames.iterator;
+      expect(first.moveNext(), isTrue);
+      expect(first.moveNext(), isTrue);
+      expect(second.moveNext(), isTrue);
+      expect(first.current.player.recentDiplomacyEvents, hasLength(2));
+      expect(second.current.player.recentDiplomacyEvents, hasLength(1));
+      expect(
+        observed.finalPlayer.recentDiplomacyEvents.map(
+          (event) => event.identity.key,
+        ),
+        ['event:1:0', 'event:2:0', 'event:3:0'],
+      );
+      expect(fixture.player().recentDiplomacyEvents, isEmpty);
+    },
+  );
+
   test('retains feedback order across independent lazy traversals', () {
     final fixture = _Fixture();
     final commands = [
@@ -197,7 +231,7 @@ void main() {
 }
 
 final class _Fixture {
-  _Fixture() {
+  _Fixture({bool diplomacy = false}) {
     final replay = _response('observed_replay_frame_response.json');
     final snapshot = replay['snapshot'] as Map<String, dynamic>;
     (snapshot['stamp'] as Map<String, dynamic>)
@@ -205,6 +239,23 @@ final class _Fixture {
       ..['stateDigest'] = 'a' * 64;
     final units = snapshot['units'] as List<dynamic>;
     (units.last as Map<String, dynamic>)['coordinate'] = {'col': 2, 'row': 0};
+    if (diplomacy) {
+      snapshot['diplomacy'] = {
+        'relations': [
+          {
+            'counterpartPlayerId': 'ai',
+            'status': 'neutral',
+            'relationScore': 0,
+            'statusExpiresOnTurn': null,
+            'lastChangedTurn': null,
+            'lastChangeReason': null,
+          },
+        ],
+        'proposals': <Object?>[],
+        'messages': <Object?>[],
+        'resourceTradeAgreements': <Object?>[],
+      };
+    }
     initial = AonwPlayerViewSnapshot.fromJson(snapshot);
     ai = AonwAiTurnAdvancedResponse.fromJson(
       _response('observed_ai_turn_response.json'),

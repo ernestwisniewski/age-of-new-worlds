@@ -1,6 +1,8 @@
 import 'package:aonw_engine_client/aonw_engine_client.dart';
 
 import '../../cities/read_model/city_view.dart';
+import '../../diplomacy/read_model/diplomacy_event_view.dart';
+import '../../diplomacy/read_model/diplomacy_view.dart';
 import '../../research/read_model/research_discovery_view.dart';
 import '../../research/read_model/research_view.dart';
 import '../read_model/map_feedback_view.dart';
@@ -10,6 +12,7 @@ import '../read_model/player_map_view.dart';
 import 'map_feedback_positions.dart';
 import 'map_sound_mapper.dart';
 
+part 'diplomacy_event_mapper.dart';
 part 'map_feedback_text_mapper.dart';
 part 'research_discovery_mapper.dart';
 

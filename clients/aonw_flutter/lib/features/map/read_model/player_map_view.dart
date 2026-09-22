@@ -1,5 +1,6 @@
 import '../../artifacts/read_model/artifact_view.dart';
 import '../../cities/read_model/city_view.dart';
+import '../../diplomacy/read_model/diplomacy_event_view.dart';
 import '../../diplomacy/read_model/diplomacy_view.dart';
 import '../../research/read_model/research_discovery_view.dart';
 import '../../turns/read_model/recipient_turn_view.dart';
@@ -276,12 +277,14 @@ final class PlayerMapView {
     required List<VisibleUnitView> units,
     List<MapFeedbackCueView> recentFeedback = const [],
     List<ResearchDiscoveryView> recentDiscoveries = const [],
+    List<DiplomacyEventView> recentDiplomacyEvents = const [],
     List<CityView> cities = const [],
     List<WorldArtifactView> artifacts = const [],
     List<FieldImprovementView> fieldImprovements = const [],
     List<RoadView> roads = const [],
     this.cityFoundingDraft,
-  }) : recentDiscoveries = List.unmodifiable(recentDiscoveries),
+  }) : recentDiplomacyEvents = List.unmodifiable(recentDiplomacyEvents),
+       recentDiscoveries = List.unmodifiable(recentDiscoveries),
        recentFeedback = List.unmodifiable(recentFeedback),
        participants = List.unmodifiable(participants),
        units = List.unmodifiable(units),
@@ -402,6 +405,7 @@ final class PlayerMapView {
   final List<VisibleUnitView> units;
   final List<MapFeedbackCueView> recentFeedback;
   final List<ResearchDiscoveryView> recentDiscoveries;
+  final List<DiplomacyEventView> recentDiplomacyEvents;
   final List<CityView> cities;
   final List<WorldArtifactView> artifacts;
   final List<FieldImprovementView> fieldImprovements;

@@ -940,5 +940,29 @@
         "type": "int"
       }
     }
+  },
+  "diplomacyEventText": "{key, select, title{Wiadomości dyplomatyczne} contact{Nawiązano kontakt z tą cywilizacją.} accepted{Propozycja przyjęta} rejected{Propozycja odrzucona} expired{Propozycja wygasła} promiseBroken{Złamana obietnica} close{Zamknij} truceExpired{Rozejm wygasł} other{Wiadomości dyplomatyczne}}",
+  "@diplomacyEventText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "diplomacyPromiseDue": "Termin obietnicy: tura {turn}",
+  "@diplomacyPromiseDue": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      }
+    }
+  },
+  "diplomacyObservedTurn": "Otrzymano: tura {turn}",
+  "@diplomacyObservedTurn": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -51,6 +51,12 @@ final class DiplomacyCopy {
 
   String name(Enum value) => switch (value) {
     DiplomaticProposalKindView() => _l10n.diplomaticProposalName(value.name),
+    DiplomaticRelationChangeReasonView.truceExpired => _l10n.diplomacyEventText(
+      'truceExpired',
+    ),
+    DiplomaticRelationChangeReasonView() => _l10n.diplomacyScoreReason(
+      value.name,
+    ),
     _ => _l10n.presentationName(value.name),
   };
 

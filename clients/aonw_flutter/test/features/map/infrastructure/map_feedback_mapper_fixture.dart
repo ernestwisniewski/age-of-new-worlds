@@ -2,6 +2,7 @@ part of 'map_feedback_mapper_test.dart';
 
 AonwPlayerViewSnapshot _snapshot({
   int revision = 1,
+  AonwPlayerDiplomacyView? diplomacy,
   bool cities = true,
   AonwCoordinate unitCoordinate = const AonwCoordinate(col: 0, row: 1),
   bool hasUnit = true,
@@ -56,12 +57,14 @@ AonwPlayerViewSnapshot _snapshot({
   ),
   pendingAction: null,
   cityFoundingDraft: null,
-  diplomacy: const AonwPlayerDiplomacyView(
-    relations: [],
-    proposals: [],
-    messages: [],
-    resourceTradeAgreements: [],
-  ),
+  diplomacy:
+      diplomacy ??
+      const AonwPlayerDiplomacyView(
+        relations: [],
+        proposals: [],
+        messages: [],
+        resourceTradeAgreements: [],
+      ),
   units: hasUnit
       ? [
           AonwPlayerUnitView(

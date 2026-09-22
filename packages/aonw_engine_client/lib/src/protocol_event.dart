@@ -13,6 +13,7 @@ import 'package:aonw_engine_client/src/protocol_values.dart';
 
 part 'protocol_artifact_event.dart';
 part 'protocol_city_event.dart';
+part 'protocol_diplomacy_event.dart';
 part 'protocol_event_schema.dart';
 part 'protocol_research_event.dart';
 part 'protocol_unit_status_event.dart';
@@ -217,7 +218,8 @@ AonwClientEvent _knownEvent(Map<String, Object?> value, String type) {
       .firstOrNull;
   if (kind == null) throw FormatException('Unknown AoNW client event $type.');
   _validatePresentationEvent(value, type);
-  return _cityEvent(value, kind) ??
+  return _diplomacyEvent(value, kind) ??
+      _cityEvent(value, kind) ??
       _researchEvent(value, kind) ??
       _artifactEvent(value, kind) ??
       _workerEvent(value, kind) ??

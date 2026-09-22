@@ -1,4 +1,5 @@
 import 'package:aonw_engine_client/aonw_engine_client.dart';
+import 'package:aonw_flutter/features/diplomacy/read_model/diplomacy_event_view.dart';
 import 'package:aonw_flutter/features/map/infrastructure/map_command_animation_mapper.dart';
 import 'package:aonw_flutter/features/map/infrastructure/map_feedback_mapper.dart';
 import 'package:aonw_flutter/features/map/infrastructure/player_map_view_mapper.dart';
@@ -9,13 +10,15 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/map_feedback_test_fixture.dart';
 import '../../../support/map_test_fixture.dart';
 
+part 'diplomacy_event_mapper_tests.dart';
 part 'map_command_animation_mapper_tests.dart';
-part 'research_discovery_mapper_tests.dart';
 part 'map_feedback_mapper_fixture.dart';
 part 'map_feedback_text_mapper_tests.dart';
 part 'map_sound_mapper_tests.dart';
+part 'research_discovery_mapper_tests.dart';
 
 void main() {
+  diplomacyEventMapperTests();
   researchDiscoveryMapperTests();
   textMapperTests();
   animationMapperTests();

@@ -3848,4 +3848,30 @@ class AonwLocalizationsEs extends AonwLocalizations {
   String diplomacyNoticeCount(int count) {
     return 'Diplomacia ($count)';
   }
+
+  @override
+  String diplomacyEventText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'title': 'Noticias diplomáticas',
+      'contact': 'Has establecido contacto con esta civilización.',
+      'accepted': 'Propuesta aceptada',
+      'rejected': 'Propuesta rechazada',
+      'expired': 'Propuesta caducada',
+      'promiseBroken': 'Promesa incumplida',
+      'close': 'Cerrar',
+      'truceExpired': 'Tregua caducada',
+      'other': 'Noticias diplomáticas',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyPromiseDue(int turn) {
+    return 'Plazo de la promesa: turno $turn';
+  }
+
+  @override
+  String diplomacyObservedTurn(int turn) {
+    return 'Recibido: turno $turn';
+  }
 }

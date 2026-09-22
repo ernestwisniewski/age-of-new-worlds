@@ -1,6 +1,7 @@
 import 'package:aonw_flutter/design_system/aonw_theme.dart';
 import 'package:aonw_flutter/features/diplomacy/application/diplomacy_state.dart';
 import 'package:aonw_flutter/features/diplomacy/presentation/diplomacy_notice_host.dart';
+import 'package:aonw_flutter/features/diplomacy/read_model/diplomacy_event_view.dart';
 import 'package:aonw_flutter/features/diplomacy/read_model/diplomacy_view.dart';
 import 'package:aonw_flutter/features/map/presentation/input/map_gamepad_input.dart';
 import 'package:aonw_flutter/features/map/presentation/input/map_gamepad_navigation.dart';
@@ -9,11 +10,15 @@ import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import '../../../support/localized_test_app.dart';
 import '../../../support/map_test_fixture.dart';
 import 'diplomacy_fixture.dart';
 
+part 'diplomacy_event_popup_tests.dart';
+
 void main() {
+  diplomacyEventPopupTests();
   setUpAll(() async {
     for (final font in [
       ('Cinzel', 'assets/fonts/Cinzel-VariableFont_wght.ttf'),
@@ -241,6 +246,8 @@ Widget _app({
   String actor = 'player-1',
   String locale = 'en',
   double scale = 1,
+  List<DiplomacyEventView> events = const [],
+  DiplomacyView? diplomacy,
 }) => LocalizedTestApp(
   theme: AonwTheme.dark,
   locale: Locale(locale),
@@ -254,7 +261,7 @@ Widget _app({
           state: state,
           blocked: blocked,
           enabled: enabled,
-          player: _player(actor),
+          player: _player(actor, events: events, diplomacy: diplomacy),
           onAction: onAction ?? (_) {},
           child: SizedBox.expand(
             child: Center(
@@ -270,7 +277,11 @@ Widget _app({
   ),
 );
 
-PlayerMapView _player(String actor) {
+PlayerMapView _player(
+  String actor, {
+  List<DiplomacyEventView> events = const [],
+  DiplomacyView? diplomacy,
+}) {
   final preview = PlayerMapView.preview(
     actorPlayerId: actor,
     stamp: testSessionStamp(),
@@ -304,7 +315,8 @@ PlayerMapView _player(String actor) {
     research: preview.research,
     victory: preview.victory,
     turnView: preview.turnView,
-    diplomacy: preview.diplomacy,
+    diplomacy: diplomacy ?? preview.diplomacy,
+    recentDiplomacyEvents: events,
     units: preview.units,
   );
 }

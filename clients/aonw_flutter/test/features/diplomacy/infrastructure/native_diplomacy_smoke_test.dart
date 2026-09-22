@@ -63,6 +63,13 @@ void main() {
         ),
       )).require<AonwCommandResponse>().result;
       expect(responded.accepted, isTrue);
+      final answer = responded.events
+          .whereType<AonwDiplomaticProposalRespondedEvent>()
+          .single;
+      expect(answer.proposalId, 'friendship-private');
+      expect(answer.accepted, isFalse);
+      expect(answer.fromPlayerId, 'player-1');
+      expect(answer.toPlayerId, 'player-2');
 
       await session.send(
         AonwClientRequest.handoffActor(actorPlayerId: 'player-1'),

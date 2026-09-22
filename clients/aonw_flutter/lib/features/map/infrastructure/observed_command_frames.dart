@@ -57,6 +57,12 @@ final class ObservedCommandFrames {
         snapshot,
         map: _map,
         actorPlayerId: previous.actorPlayerId,
+        recentDiplomacyEvents: mapDiplomacyEvents(
+          command: command,
+          snapshot: snapshot,
+          previous: previous,
+          map: _map,
+        ),
         recentDiscoveries: mapResearchDiscoveries(
           command: command,
           snapshot: snapshot,

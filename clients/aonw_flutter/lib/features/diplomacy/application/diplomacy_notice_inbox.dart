@@ -55,6 +55,8 @@ final class DiplomacyNoticeInbox {
 }
 
 List<DiplomacyNoticeView> _incoming(PlayerMapView player) => [
+  for (final event in player.recentDiplomacyEvents)
+    DiplomaticEventNoticeView(event),
   for (final proposal in player.diplomacy.proposals)
     if (proposal.toPlayerId == player.actorPlayerId)
       DiplomaticProposalNoticeView(proposal),

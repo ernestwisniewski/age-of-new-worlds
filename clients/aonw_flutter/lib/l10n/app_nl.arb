@@ -1554,5 +1554,29 @@
         "type": "int"
       }
     }
+  },
+  "diplomacyEventText": "{key, select, title{Diplomatiek nieuws} contact{Je hebt contact gelegd met deze beschaving.} accepted{Voorstel aanvaard} rejected{Voorstel afgewezen} expired{Voorstel verlopen} promiseBroken{Belofte gebroken} close{Sluiten} truceExpired{Wapenstilstand verlopen} other{Diplomatiek nieuws}}",
+  "@diplomacyEventText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "diplomacyPromiseDue": "Deadline van de belofte: beurt {turn}",
+  "@diplomacyPromiseDue": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      }
+    }
+  },
+  "diplomacyObservedTurn": "Ontvangen: beurt {turn}",
+  "@diplomacyObservedTurn": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      }
+    }
   }
 }

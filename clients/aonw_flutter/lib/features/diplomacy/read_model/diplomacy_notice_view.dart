@@ -1,3 +1,4 @@
+import 'diplomacy_event_view.dart';
 import 'diplomacy_view.dart';
 
 sealed class DiplomacyNoticeView {
@@ -22,4 +23,13 @@ final class DiplomaticMessageNoticeView extends DiplomacyNoticeView {
   (String, String) get key => ('message', message.id);
   @override
   String get counterpartPlayerId => message.fromPlayerId;
+}
+
+final class DiplomaticEventNoticeView extends DiplomacyNoticeView {
+  const DiplomaticEventNoticeView(this.event);
+  final DiplomacyEventView event;
+  @override
+  (String, String) get key => ('event', event.identity.key);
+  @override
+  String get counterpartPlayerId => event.identity.counterpartPlayerId;
 }

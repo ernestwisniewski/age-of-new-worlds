@@ -1163,5 +1163,29 @@
         "type": "int"
       }
     }
+  },
+  "diplomacyEventText": "{key, select, title{Diplomatic news} contact{You have established contact with this civilization.} accepted{Proposal accepted} rejected{Proposal rejected} expired{Proposal expired} promiseBroken{Promise broken} close{Close} truceExpired{Truce expired} other{Diplomatic news}}",
+  "@diplomacyEventText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "diplomacyPromiseDue": "Promise due: turn {turn}",
+  "@diplomacyPromiseDue": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      }
+    }
+  },
+  "diplomacyObservedTurn": "Received: turn {turn}",
+  "@diplomacyObservedTurn": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      }
+    }
   }
 }

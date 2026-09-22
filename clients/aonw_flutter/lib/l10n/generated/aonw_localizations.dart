@@ -3486,6 +3486,24 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'Diplomacy ({count})'**
   String diplomacyNoticeCount(int count);
+
+  /// No description provided for @diplomacyEventText.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, title{Diplomatic news} contact{You have established contact with this civilization.} accepted{Proposal accepted} rejected{Proposal rejected} expired{Proposal expired} promiseBroken{Promise broken} close{Close} truceExpired{Truce expired} other{Diplomatic news}}'**
+  String diplomacyEventText(String key);
+
+  /// No description provided for @diplomacyPromiseDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Promise due: turn {turn}'**
+  String diplomacyPromiseDue(int turn);
+
+  /// No description provided for @diplomacyObservedTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Received: turn {turn}'**
+  String diplomacyObservedTurn(int turn);
 }
 
 class _AonwLocalizationsDelegate

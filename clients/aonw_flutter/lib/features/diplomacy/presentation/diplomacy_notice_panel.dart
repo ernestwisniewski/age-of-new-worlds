@@ -5,6 +5,7 @@ import '../application/diplomacy_state.dart';
 import '../read_model/diplomacy_notice_view.dart';
 import '../read_model/diplomacy_view.dart';
 import 'diplomacy_copy.dart';
+import 'diplomacy_event_card.dart';
 import 'diplomacy_overlay.dart';
 
 final class DiplomacyNoticePanel extends StatelessWidget {
@@ -32,7 +33,7 @@ final class DiplomacyNoticePanel extends StatelessWidget {
     final l10n = context.aonwL10n;
     return AonwPanel(
       maxWidth: 560,
-      semanticLabel: l10n.diplomacyNoticeText('title'),
+      semanticLabel: _title(l10n),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -42,7 +43,7 @@ final class DiplomacyNoticePanel extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    l10n.diplomacyNoticeText('title'),
+                    _title(l10n),
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
@@ -66,7 +67,11 @@ final class DiplomacyNoticePanel extends StatelessWidget {
             TextButton(
               key: const ValueKey('dismiss-diplomacy-notice'),
               onPressed: state.commandPending ? null : onDismiss,
-              child: Text(l10n.diplomacyNoticeText('later')),
+              child: Text(
+                notice is DiplomaticEventNoticeView
+                    ? l10n.diplomacyEventText('close')
+                    : l10n.diplomacyNoticeText('later'),
+              ),
             ),
           ],
         ),
@@ -74,7 +79,15 @@ final class DiplomacyNoticePanel extends StatelessWidget {
     );
   }
 
+  String _title(AonwLocalizations l10n) => notice is DiplomaticEventNoticeView
+      ? l10n.diplomacyEventText('title')
+      : l10n.diplomacyNoticeText('title');
+
   Widget _requestCard() => switch (notice) {
+    DiplomaticEventNoticeView(:final event) => DiplomacyEventCard(
+      event: event,
+      names: names,
+    ),
     DiplomaticProposalNoticeView(:final proposal) => DiplomacyProposalCard(
       actorPlayerId: actorPlayerId,
       playerNames: names,

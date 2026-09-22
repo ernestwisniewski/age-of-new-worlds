@@ -92,3 +92,30 @@ recipient/handoff boundaries and six languages at 200%; three new popup goldens
 were inspected. Passive event notifications remain a subsequent stage.
 
 Full Flutter regression: 1758 tests pass; analyzer reports no issues.
+
+Passive notices now retain typed proposal answers/expiry, message answers,
+broken promises and relation transitions from Rust's existing recipient event
+stream. The SDK keeps their payload instead of reducing them to event kinds.
+A newly added contact in an accepted recipient projection produces a contact
+announcement; this does not discover or change contacts. Resync/open begins an
+empty presentation journal. Direct commands and observed AI/replay frames use
+the same adapter, with continuity, bilateral-recipient and known-contact checks.
+
+The journal retains at most 64 presentation facts. Stable revision/event keys
+prevent duplicate acknowledgement, and independent lazy frame traversals do not
+share mutable history. Displayed dates describe when the recipient received a
+fact, since the event contract does not carry a historical event-turn field.
+The existing inbox presents these facts and incoming requests with the same
+focus, handoff, input and read-only guards. No reply, score, expiry or relation
+is inferred by Flutter.
+
+Validation: 129 SDK tests, 59 focused event/popup/native/frame tests, six languages
+at 200% for all six fact variants, and three inspected passive-popup goldens.
+Architecture budgets remain unchanged. The recipient/native test also checks the
+actual Rust proposal-answer payload, while independent observed traversals
+preserve event order and reset on a fresh projection.
+
+Full Flutter regression: 1772 tests pass; analyzer and architecture gate pass
+without new debt. This stage changes neither the wire schema/API version nor
+engine mechanics, behavior fingerprint, canonical persistence or performance
+budgets.
