@@ -50,6 +50,7 @@ fn proposal(value: &PlayerDiplomaticProposalView) -> PlayerDiplomaticProposalVie
 
 fn message(value: &PlayerDiplomaticMessageView) -> PlayerDiplomaticMessageViewDto {
     PlayerDiplomaticMessageViewDto {
+        awaiting_response: value.awaiting_response(),
         id: value.id().to_owned(),
         from_player_id: value.from_player_id().as_str().to_owned(),
         to_player_id: value.to_player_id().as_str().to_owned(),

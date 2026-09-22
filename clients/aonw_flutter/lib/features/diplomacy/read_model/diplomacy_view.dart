@@ -120,6 +120,7 @@ final class DiplomaticMessageView {
     required this.createdTurn,
     required this.expiresOnTurn,
     required this.response,
+    required this.awaitingResponse,
     required this.respondedTurn,
     required this.relationScoreDelta,
     required this.relationScoreAfter,
@@ -135,6 +136,7 @@ final class DiplomaticMessageView {
   final int createdTurn;
   final int expiresOnTurn;
   final DiplomaticMessageResponseView? response;
+  final bool awaitingResponse;
   final int? respondedTurn;
   final int relationScoreDelta;
   final int? relationScoreAfter;

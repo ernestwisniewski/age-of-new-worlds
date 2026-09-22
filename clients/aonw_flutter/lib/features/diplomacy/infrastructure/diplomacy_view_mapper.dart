@@ -98,14 +98,7 @@ DiplomaticMessageView _message(
     actor,
     counterparts,
   );
-  final answered = value.response != null;
-  if (value.expiresOnTurn <= value.createdTurn ||
-      answered != (value.respondedTurn != null) ||
-      answered != (value.relationScoreAfter != null) ||
-      (!answered && value.relationScoreDelta != 0) ||
-      (value.promiseBroken && value.promiseDueTurn == null)) {
-    throw const FormatException('Diplomatic message is malformed.');
-  }
+  _validateMessageResponse(value);
   return DiplomaticMessageView(
     id: value.id,
     fromPlayerId: value.fromPlayerId,
@@ -118,11 +111,24 @@ DiplomaticMessageView _message(
         ? null
         : DiplomaticMessageResponseView.values.byName(value.response!.name),
     respondedTurn: value.respondedTurn,
+    awaitingResponse: value.awaitingResponse,
     relationScoreDelta: value.relationScoreDelta,
     relationScoreAfter: value.relationScoreAfter,
     promiseDueTurn: value.promiseDueTurn,
     promiseBroken: value.promiseBroken,
   );
+}
+
+void _validateMessageResponse(AonwPlayerDiplomaticMessageView value) {
+  final answered = value.response != null;
+  if (value.awaitingResponse && answered ||
+      value.expiresOnTurn <= value.createdTurn ||
+      answered != (value.respondedTurn != null) ||
+      answered != (value.relationScoreAfter != null) ||
+      (!answered && value.relationScoreDelta != 0) ||
+      (value.promiseBroken && value.promiseDueTurn == null)) {
+    throw const FormatException('Diplomatic message is malformed.');
+  }
 }
 
 ResourceTradeAgreementView _agreement(

@@ -62,6 +62,8 @@ pub struct PlayerDiplomaticProposalViewDto {
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PlayerDiplomaticMessageViewDto {
+    /// Whether the canonical turn and response state still permit an answer.
+    pub awaiting_response: bool,
     /// Stable message identifier.
     pub id: String,
     /// Sending participant.
@@ -74,7 +76,7 @@ pub struct PlayerDiplomaticMessageViewDto {
     pub category: DiplomaticMessageCategoryDto,
     /// Turn on which the message was created.
     pub created_turn: u32,
-    /// Last turn on which the message may be answered.
+    /// Exclusive expiry turn; responses are unavailable from this turn onward.
     pub expires_on_turn: u32,
     /// Selected response, when already answered.
     pub response: Option<DiplomaticMessageResponseDto>,

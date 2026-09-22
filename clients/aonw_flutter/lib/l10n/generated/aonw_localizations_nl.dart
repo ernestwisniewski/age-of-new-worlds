@@ -3820,4 +3820,21 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String diplomacyHistoryTurns(int first, int last) {
     return 'Beurten $first–$last';
   }
+
+  @override
+  String diplomacyNoticeText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'title': 'Diplomatiek verzoek',
+      'minimize': 'Minimaliseren',
+      'later': 'Later',
+      'expired': 'Antwoordtermijn verstreken',
+      'other': 'Diplomatiek verzoek',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyNoticeCount(int count) {
+    return 'Diplomatie ($count)';
+  }
 }

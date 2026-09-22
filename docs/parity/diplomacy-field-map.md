@@ -65,3 +65,30 @@ page correlation, malformed stamps/cursors, contact switching and idle behavior.
 Six languages at 200% and three inspected phone/tablet/desktop goldens pass.
 Analyzer and architecture budgets pass without new debt. Incoming notification
 popups and the remaining migration QA are separate follow-up stages.
+
+Client API 39 adds required `awaitingResponse` to each recipient message. The
+same domain predicate guards responses and supplies this projection: an
+unanswered message is available strictly before its expiry turn. Flutter does
+not recalculate that rule. The canonical document, behavior version and replay
+fingerprint are unchanged. Missing flags and answered/awaiting contradictions
+are rejected by the strict adapters.
+
+Incoming proposal/message notices share the contact panel's command cards.
+Their bounded-by-projection queue supports minimize, restore and presentation
+acknowledgement without answering a request. Failed commands keep the request
+available; pending commands disable dismissal. Recipient/session changes and
+rewinds reset acknowledgements. Handoff, terminal outcome, production, disabled
+interaction and disconnected states cover the inbox; replay never opens it.
+The popup excludes underlying focus, semantics and tooltips and captures gamepad
+input before map navigation or automatic turn advancement.
+
+Validation: 7 domain, 2 projection, 20 engine diplomacy and 29 contract tests pass;
+the added strict missing-field regression also passes. Workspace all-target
+Clippy, Rust/Dart architecture and dependency boundaries pass. Two reports agree
+on all 279 structural workloads. Only 91 JSON result signatures change; all
+numeric ceilings and minimum samples remain unchanged. Eight negative gate
+controls pass. The 60 focused Flutter tests include Escape/B, command rejection,
+recipient/handoff boundaries and six languages at 200%; three new popup goldens
+were inspected. Passive event notifications remain a subsequent stage.
+
+Full Flutter regression: 1758 tests pass; analyzer reports no issues.

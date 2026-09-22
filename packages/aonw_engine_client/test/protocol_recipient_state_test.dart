@@ -78,6 +78,45 @@ void main() {
   });
 
   test(
+    'message response availability is required and cannot contradict an answer',
+    () {
+      final wire = <String, dynamic>{
+        'id': 'message-1',
+        'fromPlayerId': 'player-2',
+        'toPlayerId': 'player-1',
+        'topic': 'avoidEscalation',
+        'category': 'warning',
+        'createdTurn': 5,
+        'expiresOnTurn': 7,
+        'response': 'conciliatory',
+        'respondedTurn': 6,
+        'relationScoreDelta': 2,
+        'relationScoreAfter': -5,
+        'promiseDueTurn': 10,
+        'promiseBroken': false,
+      };
+      expect(
+        () => AonwPlayerDiplomaticMessageView.fromJson(wire),
+        throwsFormatException,
+      );
+      expect(
+        () => AonwPlayerDiplomaticMessageView.fromJson({
+          ...wire,
+          'awaitingResponse': true,
+        }),
+        throwsFormatException,
+      );
+      expect(
+        AonwPlayerDiplomaticMessageView.fromJson({
+          ...wire,
+          'awaitingResponse': false,
+        }).awaitingResponse,
+        isFalse,
+      );
+    },
+  );
+
+  test(
     'diplomacy parser keeps the complete recipient-safe projection typed',
     () {
       final diplomacy = AonwPlayerDiplomacyView.fromJson({
@@ -117,6 +156,7 @@ void main() {
             'relationScoreAfter': -5,
             'promiseDueTurn': 10,
             'promiseBroken': false,
+            'awaitingResponse': false,
           },
         ],
         'resourceTradeAgreements': [

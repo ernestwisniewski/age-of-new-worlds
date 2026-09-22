@@ -140,7 +140,7 @@ GameSessionReady? _executable(
       (message) =>
           message.id == messageId &&
           message.toPlayerId == actor &&
-          message.response == null,
+          message.awaitingResponse,
     ),
   };
   return valid ? state : null;

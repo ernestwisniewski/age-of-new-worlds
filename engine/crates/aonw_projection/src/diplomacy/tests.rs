@@ -222,3 +222,25 @@ fn participant(id: PlayerId, color: u32) -> Participant {
 fn player(value: &str) -> PlayerId {
     PlayerId::new(value).expect("player")
 }
+
+#[test]
+fn response_availability_changes_at_expiry_without_exposing_other_pairs() {
+    let f = fixture();
+    let inspect = |turn| {
+        let state = GameState::builder(
+            f.state.revision(),
+            turn,
+            f.state.bounds(),
+            UnitOccupancyPolicy::Exclusive,
+            [],
+        )
+        .with_match_lifecycle(f.state.match_lifecycle().clone())
+        .with_diplomacy(f.state.diplomacy().clone())
+        .try_build()
+        .unwrap();
+        diplomacy_view(&state, &f.p1)
+    };
+    assert!(inspect(11).messages()[0].awaiting_response());
+    assert!(!inspect(12).messages()[0].awaiting_response());
+    assert_eq!(message_ids(&inspect(12)), ["message-12"]);
+}

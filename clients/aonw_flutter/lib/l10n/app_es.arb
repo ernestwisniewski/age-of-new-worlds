@@ -1538,5 +1538,21 @@
         "type": "int"
       }
     }
+  },
+  "diplomacyNoticeText": "{key, select, title{Solicitud diplomática} minimize{Minimizar} later{Más tarde} expired{Plazo de respuesta cerrado} other{Solicitud diplomática}}",
+  "@diplomacyNoticeText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "diplomacyNoticeCount": "Diplomacia ({count})",
+  "@diplomacyNoticeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -168,6 +168,7 @@ fn recipient_diplomacy_view_round_trips_strictly_without_score_history() {
             gold_payment: 0,
         }],
         messages: vec![PlayerDiplomaticMessageViewDto {
+            awaiting_response: false,
             id: "message-1".to_owned(),
             from_player_id: "player-2".to_owned(),
             to_player_id: "player-1".to_owned(),
@@ -200,6 +201,8 @@ fn recipient_diplomacy_view_round_trips_strictly_without_score_history() {
         view
     );
     assert!(!encoded.contains("scoreHistory"));
+    let missing_availability = encoded.replace("\"awaitingResponse\":false,", "");
+    assert!(serde_json::from_str::<PlayerDiplomacyViewDto>(&missing_availability).is_err());
     let unknown = encoded.replacen('{', "{\"unexpectedField\":true,", 1);
     assert!(serde_json::from_str::<PlayerDiplomacyViewDto>(&unknown).is_err());
 }

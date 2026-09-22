@@ -24,13 +24,14 @@ final class _RelationCard extends StatelessWidget {
   }
 }
 
-final class _ProposalCard extends StatelessWidget {
-  const _ProposalCard({
+final class DiplomacyProposalCard extends StatelessWidget {
+  const DiplomacyProposalCard({
     required this.actorPlayerId,
     required this.playerNames,
     required this.proposal,
     required this.enabled,
     required this.onAction,
+    super.key,
   });
 
   final String actorPlayerId;
@@ -94,13 +95,14 @@ final class _ProposalCard extends StatelessWidget {
   }
 }
 
-final class _MessageCard extends StatelessWidget {
-  const _MessageCard({
+final class DiplomacyMessageCard extends StatelessWidget {
+  const DiplomacyMessageCard({
     required this.actorPlayerId,
     required this.playerNames,
     required this.message,
     required this.enabled,
     required this.onAction,
+    super.key,
   });
 
   final String actorPlayerId;
@@ -113,7 +115,7 @@ final class _MessageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final copy = DiplomacyCopy.of(context);
     final incoming =
-        message.toPlayerId == actorPlayerId && message.response == null;
+        message.toPlayerId == actorPlayerId && message.awaitingResponse;
     return Card.outlined(
       key: ValueKey(('diplomatic-message', message.id)),
       child: Padding(
@@ -129,7 +131,7 @@ final class _MessageCard extends StatelessWidget {
             ),
             Text(
               '${copy.period(message.createdTurn, message.expiresOnTurn)}\n'
-              '${message.response == null ? copy.awaitingResponse : copy.name(message.response!)} · '
+              '${message.response == null ? (message.awaitingResponse ? copy.awaitingResponse : copy.responseExpired) : copy.name(message.response!)} · '
               '${copy.scoreChange(message.relationScoreDelta)}',
             ),
             if (incoming)

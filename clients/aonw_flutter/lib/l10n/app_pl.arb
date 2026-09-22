@@ -924,5 +924,21 @@
         "type": "int"
       }
     }
+  },
+  "diplomacyNoticeText": "{key, select, title{Prośba dyplomatyczna} minimize{Minimalizuj} later{Później} expired{Termin odpowiedzi minął} other{Prośba dyplomatyczna}}",
+  "@diplomacyNoticeText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "diplomacyNoticeCount": "Dyplomacja ({count})",
+  "@diplomacyNoticeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

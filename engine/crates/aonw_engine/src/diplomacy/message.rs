@@ -95,7 +95,7 @@ pub(crate) fn apply_respond_message(
         .message(command.message_id())
         .filter(|message| message.to_player_id() == actor)
         .ok_or(CommandRejectionCode::DiplomacyMessageNotFound)?;
-    if message.response().is_some() || state.turn() >= message.expires_on_turn() {
+    if !message.awaits_response(state.turn()) {
         return Err(CommandRejectionCode::DiplomacyMessageUnavailable.into());
     }
 

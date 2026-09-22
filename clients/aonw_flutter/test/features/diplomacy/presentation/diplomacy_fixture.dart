@@ -37,6 +37,7 @@ DiplomacyView testDiplomacyView() => DiplomacyView(
       createdTurn: 4,
       expiresOnTurn: 8,
       response: null,
+      awaitingResponse: true,
       respondedTurn: null,
       relationScoreDelta: 0,
       relationScoreAfter: null,

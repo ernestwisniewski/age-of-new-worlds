@@ -373,3 +373,15 @@ fn participant(id: PlayerId) -> Participant {
 fn player(value: &str) -> PlayerId {
     PlayerId::new(value).expect("player")
 }
+
+#[test]
+fn response_availability_uses_the_exclusive_expiry_and_persisted_answer() {
+    let f = fixture();
+    let pending = message("pending", &f.attacker, &f.defender, None);
+    assert!(pending.awaits_response(pending.created_turn()));
+    assert!(pending.awaits_response(pending.expires_on_turn() - 1));
+    assert!(!pending.awaits_response(pending.expires_on_turn()));
+    assert!(!pending.awaits_response(u32::MAX));
+    let answered = message("answered", &f.attacker, &f.defender, Some(7));
+    assert!(!answered.awaits_response(answered.created_turn()));
+}

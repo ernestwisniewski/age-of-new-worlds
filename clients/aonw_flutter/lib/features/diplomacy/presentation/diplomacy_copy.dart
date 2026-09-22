@@ -46,6 +46,7 @@ final class DiplomacyCopy {
   String payment(int gold) => _l10n.diplomacyPayment(gold);
   String tradeTerms(int amount, int gold, int turns) =>
       _l10n.diplomacyTradeTerms(amount, gold, turns);
+  String get responseExpired => _l10n.diplomacyNoticeText('expired');
   String get awaitingResponse => _l10n.diplomacyAwaitingResponse;
 
   String name(Enum value) => switch (value) {

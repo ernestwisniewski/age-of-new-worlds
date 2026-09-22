@@ -3831,4 +3831,21 @@ class AonwLocalizationsEs extends AonwLocalizations {
   String diplomacyHistoryTurns(int first, int last) {
     return 'Turnos $first–$last';
   }
+
+  @override
+  String diplomacyNoticeText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'title': 'Solicitud diplomática',
+      'minimize': 'Minimizar',
+      'later': 'Más tarde',
+      'expired': 'Plazo de respuesta cerrado',
+      'other': 'Solicitud diplomática',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyNoticeCount(int count) {
+    return 'Diplomacia ($count)';
+  }
 }

@@ -154,7 +154,7 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
     _heading(context, copy.proposals),
     for (final proposal in widget.view.proposals)
       if (_between(proposal.fromPlayerId, proposal.toPlayerId))
-        _ProposalCard(
+        DiplomacyProposalCard(
           actorPlayerId: widget.actorPlayerId,
           playerNames: widget.playerNames,
           proposal: proposal,
@@ -164,7 +164,7 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
     _heading(context, copy.messages),
     for (final message in widget.view.messages)
       if (_between(message.fromPlayerId, message.toPlayerId))
-        _MessageCard(
+        DiplomacyMessageCard(
           actorPlayerId: widget.actorPlayerId,
           playerNames: widget.playerNames,
           message: message,

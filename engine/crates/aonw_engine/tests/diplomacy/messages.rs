@@ -145,3 +145,47 @@ fn conciliatory_response_updates_score_and_creates_withdrawal_promise() {
     );
     assert_eq!(repeated.state(), responded.state());
 }
+
+#[test]
+fn a_message_response_is_unavailable_on_its_expiry_turn() {
+    let f = fixture(None, true, (20, 1), false);
+    let sent = GameEngine::apply_player_owned(
+        f.state.clone(),
+        EngineContext::canonical(&f.p1, &f.map, RulesetDefinition::standard()),
+        PlayerCommand::SendDiplomaticMessage(SendDiplomaticMessageCommand::new(
+            11,
+            &f.p2,
+            DiplomaticMessageTopic::AvoidEscalation,
+            Some("expires"),
+        )),
+    )
+    .unwrap();
+    let message = sent.state().diplomacy().message("expires").unwrap();
+    let state = aonw_domain::GameState::builder(
+        sent.state().revision(),
+        message.expires_on_turn(),
+        f.map.bounds(),
+        RulesetDefinition::standard().occupancy_policy(),
+        [],
+    )
+    .with_match_lifecycle(sent.state().match_lifecycle().clone())
+    .with_diplomacy(sent.state().diplomacy().clone())
+    .try_build()
+    .unwrap();
+    assert!(!message.awaits_response(state.turn()));
+    let result = GameEngine::apply_player_owned(
+        state.clone(),
+        EngineContext::canonical(&f.p2, &f.map, RulesetDefinition::standard()),
+        PlayerCommand::RespondDiplomaticMessage(RespondDiplomaticMessageCommand::new(
+            state.revision().get(),
+            "expires",
+            DiplomaticMessageResponse::Neutral,
+        )),
+    )
+    .unwrap();
+    assert_eq!(
+        result.rejection().unwrap().code(),
+        CommandRejectionCode::DiplomacyMessageUnavailable
+    );
+    assert_eq!(result.state(), &state);
+}

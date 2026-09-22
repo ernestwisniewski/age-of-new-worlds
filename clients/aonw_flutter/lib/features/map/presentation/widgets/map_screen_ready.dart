@@ -66,16 +66,7 @@ final class _ReadyMap extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Stack(
     children: [
-      ExcludeFocus(
-        excluding: _blocksGameplay || _productionOpen,
-        child: ExcludeSemantics(
-          excluding: _blocksGameplay || _productionOpen,
-          child: TooltipVisibility(
-            visible: !_blocksGameplay && !_productionOpen,
-            child: _gameplay(context),
-          ),
-        ),
-      ),
+      _notices(context),
       if (_productionOpen)
         Positioned.fill(
           child: ProductionOverlay(
@@ -121,6 +112,30 @@ final class _ReadyMap extends StatelessWidget {
         child: MapGamepadFocusRing(navigation: gamepadNavigation),
       ),
     ],
+  );
+
+  Widget _notices(BuildContext context) => DiplomacyNoticeHost(
+    player: scene.player,
+    session: controller,
+    state: diplomacy,
+    enabled: !controller.readOnly,
+    blocked:
+        _blocksGameplay ||
+        _productionOpen ||
+        !interactionEnabled ||
+        localAiTurn.blocksGameplay ||
+        controller.networkConnection.blocksGameplay,
+    onAction: controller.executeDiplomacyAction,
+    child: ExcludeFocus(
+      excluding: _blocksGameplay || _productionOpen,
+      child: ExcludeSemantics(
+        excluding: _blocksGameplay || _productionOpen,
+        child: TooltipVisibility(
+          visible: !_blocksGameplay && !_productionOpen,
+          child: _gameplay(context),
+        ),
+      ),
+    ),
   );
 
   Widget _gameplay(BuildContext context) => Stack(

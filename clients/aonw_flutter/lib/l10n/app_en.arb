@@ -1147,5 +1147,21 @@
         "type": "int"
       }
     }
+  },
+  "diplomacyNoticeText": "{key, select, title{Diplomatic request} minimize{Minimize} later{Later} expired{Response window closed} other{Diplomatic request}}",
+  "@diplomacyNoticeText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "diplomacyNoticeCount": "Diplomacy ({count})",
+  "@diplomacyNoticeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -11,6 +11,7 @@ import '../../../../game/map/map_display_options.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../audio/presentation/game_audio_actions.dart';
 import '../../../diplomacy/application/diplomacy_state.dart';
+import '../../../diplomacy/presentation/diplomacy_notice_host.dart';
 import '../../../local_game/application/local_ai_turn_state.dart';
 import '../../../local_game/application/local_handoff_state.dart';
 import '../../../local_game/presentation/local_handoff_overlay.dart';
@@ -58,15 +59,15 @@ import 'network_game_status_overlay.dart';
 part 'map_screen_action_palette.dart';
 part 'map_screen_automation.dart';
 part 'map_screen_binding.dart';
-part 'map_screen_hex_selection_palette.dart';
-part 'map_screen_lifecycle.dart';
-part 'map_screen_gamepad.dart';
-part 'map_screen_cursor.dart';
-part 'map_screen_keyboard.dart';
-part 'map_screen_ready.dart';
-part 'map_screen_scene.dart';
-part 'map_screen_save.dart';
 part 'map_screen_city_planning.dart';
+part 'map_screen_cursor.dart';
+part 'map_screen_gamepad.dart';
+part 'map_screen_hex_selection_palette.dart';
+part 'map_screen_keyboard.dart';
+part 'map_screen_lifecycle.dart';
+part 'map_screen_ready.dart';
+part 'map_screen_save.dart';
+part 'map_screen_scene.dart';
 
 final class MapScreen extends StatefulWidget {
   const MapScreen({

@@ -121,10 +121,16 @@ impl PlayerDiplomaticProposalView {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PlayerDiplomaticMessageView {
     message: DiplomaticMessage,
+    awaiting_response: bool,
 }
 
 #[allow(missing_docs)]
 impl PlayerDiplomaticMessageView {
+    #[must_use]
+    pub const fn awaiting_response(&self) -> bool {
+        self.awaiting_response
+    }
+
     #[must_use]
     pub fn id(&self) -> &str {
         self.message.id()
@@ -255,7 +261,10 @@ pub(crate) fn diplomacy_view(state: &GameState, actor: &PlayerId) -> PlayerDiplo
         .iter()
         .filter(|message| message.from_player_id() == actor || message.to_player_id() == actor)
         .cloned()
-        .map(|message| PlayerDiplomaticMessageView { message })
+        .map(|message| PlayerDiplomaticMessageView {
+            awaiting_response: message.awaits_response(state.turn()),
+            message,
+        })
         .collect();
     let resource_trade_agreements = diplomacy
         .resource_trade_agreements()

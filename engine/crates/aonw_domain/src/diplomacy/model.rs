@@ -347,6 +347,11 @@ impl DiplomaticMessage {
     pub const fn expires_on_turn(&self) -> u32 {
         self.expires_on_turn
     }
+    /// Whether this message still permits a response at the canonical turn.
+    #[must_use]
+    pub const fn awaits_response(&self, turn: u32) -> bool {
+        self.response.is_none() && turn < self.expires_on_turn
+    }
     #[must_use]
     pub const fn response(&self) -> Option<DiplomaticMessageResponse> {
         self.response

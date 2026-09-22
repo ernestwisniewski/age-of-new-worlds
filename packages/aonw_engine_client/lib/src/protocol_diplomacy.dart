@@ -225,6 +225,7 @@ final class AonwPlayerDiplomaticMessageView {
     required this.createdTurn,
     required this.expiresOnTurn,
     required this.response,
+    required this.awaitingResponse,
     required this.respondedTurn,
     required this.relationScoreDelta,
     required this.relationScoreAfter,
@@ -243,12 +244,22 @@ final class AonwPlayerDiplomaticMessageView {
       'createdTurn',
       'expiresOnTurn',
       'response',
+      'awaitingResponse',
       'respondedTurn',
       'relationScoreDelta',
       'relationScoreAfter',
       'promiseDueTurn',
       'promiseBroken',
     }, 'player diplomatic message');
+    final awaiting = readBool(value['awaitingResponse'], 'awaiting response');
+    final response = value['response'] == null
+        ? null
+        : AonwDiplomaticMessageResponse.fromJson(value['response']);
+    if (awaiting && response != null) {
+      throw const FormatException(
+        'An answered message cannot await a response.',
+      );
+    }
     return AonwPlayerDiplomaticMessageView(
       id: readString(value['id'], 'diplomatic message id'),
       fromPlayerId: readString(value['fromPlayerId'], 'message sender'),
@@ -260,9 +271,8 @@ final class AonwPlayerDiplomaticMessageView {
         value['expiresOnTurn'],
         'message expiry turn',
       ),
-      response: value['response'] == null
-          ? null
-          : AonwDiplomaticMessageResponse.fromJson(value['response']),
+      awaitingResponse: awaiting,
+      response: response,
       respondedTurn: _nullableUnsigned(
         value['respondedTurn'],
         'message response turn',
@@ -291,6 +301,7 @@ final class AonwPlayerDiplomaticMessageView {
   final int createdTurn;
   final int expiresOnTurn;
   final AonwDiplomaticMessageResponse? response;
+  final bool awaitingResponse;
   final int? respondedTurn;
   final int relationScoreDelta;
   final int? relationScoreAfter;

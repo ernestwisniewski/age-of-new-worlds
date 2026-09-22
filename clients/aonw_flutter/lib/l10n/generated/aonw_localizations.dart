@@ -3474,6 +3474,18 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'Turns {first}–{last}'**
   String diplomacyHistoryTurns(int first, int last);
+
+  /// No description provided for @diplomacyNoticeText.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, title{Diplomatic request} minimize{Minimize} later{Later} expired{Response window closed} other{Diplomatic request}}'**
+  String diplomacyNoticeText(String key);
+
+  /// No description provided for @diplomacyNoticeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Diplomacy ({count})'**
+  String diplomacyNoticeCount(int count);
 }
 
 class _AonwLocalizationsDelegate
