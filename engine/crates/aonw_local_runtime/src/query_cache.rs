@@ -8,6 +8,7 @@ const MAX_QUERY_CACHE_ENTRIES: usize = 64;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 enum QueryKind {
+    EmpireOverview,
     CityPlanning,
     PendingTurnActions,
     HexInspection(HexCoord),
@@ -63,6 +64,11 @@ impl QueryCacheKey {
 
 fn query_identity(request: &RuntimeQuery) -> (u64, QuerySubject, QueryKind) {
     match request {
+        RuntimeQuery::EmpireOverview(request) => (
+            request.expected_revision,
+            QuerySubject::Actor,
+            QueryKind::EmpireOverview,
+        ),
         RuntimeQuery::CityPlanning(request) => (
             request.expected_revision,
             QuerySubject::Actor,

@@ -14,6 +14,8 @@ use crate::{
 /// Read-only game query family.
 #[derive(Clone, Copy, Debug)]
 pub enum GameQuery<'query> {
+    /// Recipient-owned empire census and city comparison.
+    EmpireOverview(crate::EmpireOverviewQuery),
     /// Ordered manual work for the authenticated actor.
     PendingTurnActions(crate::PendingTurnActionsQuery),
     /// Discovered city-site and growth markings.
@@ -57,6 +59,8 @@ pub enum GameQuery<'query> {
 /// Typed query result.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum QueryResult {
+    /// Recipient-owned empire census and city comparison.
+    EmpireOverview(Box<crate::EmpireOverview>),
     /// Ordered actor-owned targets and lifecycle availability.
     PendingTurnActions(crate::PendingTurnActions),
     /// Actor-filtered city-site and growth candidates.
@@ -100,6 +104,8 @@ pub enum QueryResult {
 /// Failure from a canonical read-only query.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum CanonicalQueryError {
+    /// Empire query rejected the identity, revision or settlement.
+    Empire(crate::EmpireQueryError),
     /// Pending turn work failed validation.
     PendingTurnActions(crate::PendingTurnActionsError),
     /// City planning rejected the actor or revision.
@@ -133,6 +139,7 @@ impl CanonicalQueryError {
     #[must_use]
     pub const fn code(&self) -> &'static str {
         match self {
+            Self::Empire(error) => error.code(),
             Self::PendingTurnActions(error) => error.code(),
             Self::CityPlanning(error) => error.code(),
             Self::HexInspection(error) => error.code(),
@@ -153,6 +160,7 @@ impl CanonicalQueryError {
 impl core::fmt::Display for CanonicalQueryError {
     fn fmt(&self, formatter: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
+            Self::Empire(source) => source.fmt(formatter),
             Self::PendingTurnActions(source) => source.fmt(formatter),
             Self::CityPlanning(source) => source.fmt(formatter),
             Self::HexInspection(source) => source.fmt(formatter),
@@ -200,6 +208,10 @@ impl GameEngine {
     ) -> Result<QueryResult, CanonicalQueryError> {
         let context = context.with_world(state);
         match query {
+            GameQuery::EmpireOverview(query) => Self::empire_overview(state, context, query)
+                .map(Box::new)
+                .map(QueryResult::EmpireOverview)
+                .map_err(CanonicalQueryError::Empire),
             GameQuery::PendingTurnActions(query) => {
                 Self::pending_turn_actions(state, context, query)
                     .map(QueryResult::PendingTurnActions)

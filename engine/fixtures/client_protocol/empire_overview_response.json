@@ -1,0 +1,52 @@
+{
+  "apiVersion": 36,
+  "outcome": {
+    "status": "success",
+    "response": {
+      "type": "query",
+      "result": {
+        "type": "empireOverview",
+        "stamp": {
+          "revision": 8,
+          "stateDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mapHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "rulesetHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "statistics": {
+          "units": 1,
+          "readyUnits": 0,
+          "orderedUnits": 1,
+          "waitingUnits": 0,
+          "cities": 1,
+          "population": 4,
+          "buildings": 3,
+          "territoryHexes": 6,
+          "producingCities": 1,
+          "storedArtifacts": 1
+        },
+        "units": [
+          {
+            "unitId": "worker",
+            "kind": "worker",
+            "work": "ordered"
+          }
+        ],
+        "cities": [
+          {
+            "cityId": "capital",
+            "population": 4,
+            "buildings": 3,
+            "territoryHexes": 6,
+            "storedArtifacts": 1,
+            "producing": true,
+            "food": 5,
+            "production": 7,
+            "gold": 37,
+            "defense": 11,
+            "science": 13
+          }
+        ]
+      }
+    }
+  }
+}

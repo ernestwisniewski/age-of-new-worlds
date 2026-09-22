@@ -16,6 +16,7 @@ void main() {
       'cityPlanning',
       'hexInspection',
       'pendingTurnActions',
+      'empireOverview',
       'matchStart',
       'actorHandoff',
       'aiTurns',

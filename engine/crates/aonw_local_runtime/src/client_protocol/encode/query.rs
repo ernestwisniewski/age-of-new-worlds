@@ -22,6 +22,9 @@ use aonw_contract_mapping::encode_research_options;
 
 pub(crate) fn query_result(value: &RuntimeQueryResult) -> ClientQueryResultDto {
     match value {
+        RuntimeQueryResult::EmpireOverview { stamp, overview } => {
+            aonw_contract_mapping::encode_empire_overview(*stamp, overview)
+        }
         RuntimeQueryResult::CityPlanning { stamp, planning } => {
             aonw_contract_mapping::encode_city_planning(*stamp, planning)
         }

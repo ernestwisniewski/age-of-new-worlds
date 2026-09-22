@@ -9,6 +9,11 @@ use aonw_domain::HexCoord;
 
 pub(crate) fn query(query: ClientQueryDto) -> Result<RuntimeQuery, ClientDecodeError> {
     match query {
+        ClientQueryDto::EmpireOverview { expected_revision } => {
+            Ok(RuntimeQuery::EmpireOverview(crate::EmpireOverviewRequest {
+                expected_revision,
+            }))
+        }
         ClientQueryDto::CityPlanning { expected_revision } => {
             Ok(RuntimeQuery::CityPlanning(crate::CityPlanningRequest {
                 expected_revision,

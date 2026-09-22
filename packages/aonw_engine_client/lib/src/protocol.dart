@@ -115,6 +115,15 @@ final class AonwClientRequest {
         'query': {'type': 'cityPlanning', 'expectedRevision': expectedRevision},
       });
 
+  factory AonwClientRequest.empireOverview({required int expectedRevision}) =>
+      AonwClientRequest._({
+        'type': 'query',
+        'query': {
+          'type': 'empireOverview',
+          'expectedRevision': expectedRevision,
+        },
+      });
+
   factory AonwClientRequest.pendingTurnActions({
     required int expectedRevision,
   }) => AonwClientRequest._({

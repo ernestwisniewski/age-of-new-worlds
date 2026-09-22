@@ -8,7 +8,9 @@ pub use city_economy::encode_city_economy_details;
 mod city_planning;
 pub use city_planning::encode_city_planning;
 mod decode;
+mod empire;
 mod encode;
+pub use empire::encode_empire_overview;
 mod hex_inspection;
 mod pending_turn_actions;
 pub use pending_turn_actions::encode_pending_turn_actions;
@@ -64,6 +66,9 @@ pub fn decode_client_player_query<R>(
     execute: impl for<'query> FnOnce(GameQuery<'query>) -> R,
 ) -> Result<R, PlayerQueryMappingError> {
     match query {
+        ClientQueryDto::EmpireOverview { expected_revision } => Ok(execute(
+            GameQuery::EmpireOverview(aonw_engine::EmpireOverviewQuery::new(expected_revision)),
+        )),
         ClientQueryDto::CityPlanning { expected_revision } => Ok(execute(GameQuery::CityPlanning(
             aonw_engine::CityPlanningQuery::new(expected_revision),
         ))),

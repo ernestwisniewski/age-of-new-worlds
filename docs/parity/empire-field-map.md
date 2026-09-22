@@ -30,6 +30,27 @@ and production, then canonical name and ID. Foreign entities never enter the
 response, regardless of fog. Own entities remain inspectable when outside current
 visibility. An unknown recipient or stale revision is rejected before collection.
 
-The core query is implemented first. Transport, stamped client validation,
-on-demand workflow, complete overview presentation and its visual/performance
-gates remain the next integration stage; this document does not mark M7 complete.
+Client API 36 exposes this read-only query through the common contract mapper,
+local revision cache, server player query, and strict Dart SDK. Behavior version 4
+and replay fingerprints remain unchanged. Local handoff clears cached census
+entries even when the world revision is unchanged; accepted commands invalidate
+older results and stale queries cannot hit a cached success.
+
+Transport validation: 64 Rust contract/runtime tests, 122 Dart SDK tests, all-target
+Clippy and the engine dependency check pass. Shared Rust/Dart fixtures reject
+missing and unknown fields and actor overrides. The SDK also rejects duplicate
+identities and inconsistent census lengths. The Flutter workflow, complete
+presentation and visual/input gates are the next integration stage; M7 is not
+marked complete.
+
+## Query budget
+
+Two complete reports agree on all 270 structural workload results (20 samples
+per case). The six new empire cases cover 1, 64 and 512 units, with a single city
+including normal settlement sources, both cold and cached. The payload ranges
+from 783 to 28,273 bytes. Cold allocated bytes are 7,324 / 20,756 / 91,816; cached
+values are 3,562 / 15,122 / 71,882. Existing numeric ceilings and minimum iteration
+counts are retained exactly. Only 76 pre-existing JSON signatures change with
+the API 36 envelope. Eight negative controls verify that unreviewed signatures,
+allocations, payloads, work and sample counts still fail the gate. These figures
+bound this workload corpus, not every possible empire size or city composition.

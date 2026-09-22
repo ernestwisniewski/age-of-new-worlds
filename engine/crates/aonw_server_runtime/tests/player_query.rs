@@ -207,3 +207,105 @@ fn local_query(runtime: &mut LocalRuntime, query: ClientQueryDto) -> ServerPlaye
 mod support;
 
 use support::{fixture, map, player};
+
+#[test]
+fn empire_census_only_lists_the_authenticated_players_property() {
+    let fixture = production::production_fixture();
+    for actor in ["player-1", "player-2"] {
+        let mut local = LocalRuntime::default();
+        local
+            .open(OpenSession::from_state(
+                map(2),
+                RulesetDefinition::standard().clone(),
+                fixture.state.clone(),
+                player(actor),
+            ))
+            .unwrap();
+        let query = ClientQueryDto::EmpireOverview {
+            expected_revision: 7,
+        };
+        let actual = query_player_dto(
+            fixture.world.clone(),
+            request(&fixture, actor, query.clone()),
+        )
+        .unwrap();
+        assert_eq!(actual, local_query(&mut local, query));
+        let ServerPlayerQueryOutcomeDto::Success { result } = actual else {
+            panic!("empire census")
+        };
+        let aonw_contracts::client::ClientQueryResultDto::EmpireOverview {
+            cities,
+            units,
+            statistics,
+            ..
+        } = *result
+        else {
+            panic!("empire census")
+        };
+        let owned_cities = fixture
+            .state
+            .cities()
+            .iter()
+            .filter(|city| city.owner_player_id().as_str() == actor)
+            .count();
+        let owned_units = fixture
+            .state
+            .units()
+            .iter()
+            .filter(|unit| unit.owner_player_id().as_str() == actor)
+            .count();
+        assert_eq!(cities.len(), owned_cities);
+        assert_eq!(units.len(), owned_units);
+        assert_eq!(statistics.cities, u64::try_from(owned_cities).unwrap());
+        assert_eq!(statistics.units, u64::try_from(owned_units).unwrap());
+        for city in cities {
+            assert_eq!(
+                fixture
+                    .state
+                    .city(&aonw_domain::CityId::new(city.city_id).unwrap())
+                    .unwrap()
+                    .owner_player_id()
+                    .as_str(),
+                actor
+            );
+        }
+        for unit in units {
+            assert_eq!(
+                fixture
+                    .state
+                    .unit(&aonw_domain::UnitId::new(unit.unit_id).unwrap())
+                    .unwrap()
+                    .owner_player_id()
+                    .as_str(),
+                actor
+            );
+        }
+    }
+}
+
+#[test]
+fn empire_rejects_stale_revisions_identically_across_runtimes() {
+    let fixture = fixture([]);
+    let mut local = LocalRuntime::default();
+    local
+        .open(OpenSession::from_state(
+            map(2),
+            RulesetDefinition::standard().clone(),
+            fixture.state.clone(),
+            player("player-1"),
+        ))
+        .unwrap();
+    let query = ClientQueryDto::EmpireOverview {
+        expected_revision: 6,
+    };
+    let result = query_player_dto(
+        fixture.world.clone(),
+        request(&fixture, "player-1", query.clone()),
+    )
+    .unwrap();
+    assert_eq!(result, local_query(&mut local, query));
+    let ServerPlayerQueryOutcomeDto::Failure { error } = result else {
+        panic!("stale revision")
+    };
+    assert_eq!(error.code, "stale_revision");
+}

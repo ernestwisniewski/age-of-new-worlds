@@ -13,6 +13,10 @@ pub use city_economy::{
 };
 mod diplomacy;
 mod economy;
+mod empire;
+pub use empire::{
+    EmpireCitySummaryDto, EmpireStatisticsDto, EmpireUnitSummaryDto, UnitWorkStateDto,
+};
 mod hud_status;
 pub use hud_status::{TreasuryWarningDto, VictoryStatusDto, VictoryStatusKindDto};
 mod event;
@@ -243,6 +247,8 @@ pub struct ClientParticipantControlDto {
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum ClientFeatureDto {
+    /// Recipient-owned empire census and city comparison.
+    EmpireOverview,
     /// Discovered city-site and growth markings.
     CityPlanning,
     /// Artifact excavation, storage, trade, and recipient-safe projection.

@@ -120,6 +120,17 @@ pub enum ClientEvidenceDto {
     deny_unknown_fields
 )]
 pub enum ClientQueryResultDto {
+    /// Recipient-owned empire census and city comparison.
+    EmpireOverview {
+        /// Identity of the queried state.
+        stamp: ClientSessionStampDto,
+        /// Checked empire totals.
+        statistics: super::EmpireStatisticsDto,
+        /// Actor-owned unit work summaries in canonical order.
+        units: Vec<super::EmpireUnitSummaryDto>,
+        /// Actor-owned city comparison in engine-owned display order.
+        cities: Vec<super::EmpireCitySummaryDto>,
+    },
     /// Discovered city-site and growth markings.
     CityPlanning {
         /// Identity of the queried state.

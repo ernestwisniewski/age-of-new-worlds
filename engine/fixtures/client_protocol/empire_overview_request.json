@@ -1,0 +1,10 @@
+{
+  "apiVersion": 36,
+  "request": {
+    "type": "query",
+    "query": {
+      "type": "empireOverview",
+      "expectedRevision": 8
+    }
+  }
+}

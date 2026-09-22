@@ -24,6 +24,7 @@ use super::research::encode_research_options;
 
 pub(super) fn query_result(stamp: SessionStamp, value: &QueryResult) -> ClientQueryResultDto {
     match value {
+        QueryResult::EmpireOverview(overview) => super::encode_empire_overview(stamp, overview),
         QueryResult::CityPlanning(planning) => super::encode_city_planning(stamp, planning),
         QueryResult::PendingTurnActions(actions) => {
             super::encode_pending_turn_actions(stamp, actions)

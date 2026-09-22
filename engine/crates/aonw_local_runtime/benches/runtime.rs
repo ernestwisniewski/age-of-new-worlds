@@ -27,6 +27,8 @@ static GLOBAL: &StatsAlloc<System> = &INSTRUMENTED_SYSTEM;
 mod city_economy_support;
 #[path = "runtime/combat_support.rs"]
 mod combat_support;
+#[path = "runtime/empire_support.rs"]
+mod empire_support;
 #[path = "runtime/hidden_support.rs"]
 mod hidden_support;
 #[path = "runtime/production_details_support.rs"]
@@ -53,6 +55,7 @@ fn main() {
         production_support::benchmark(unit_count);
         production_details_support::benchmark(unit_count);
         city_economy_support::benchmark(unit_count);
+        empire_support::benchmark(unit_count);
     }
 }
 

@@ -23,11 +23,12 @@ pub use response::{
     ClientEvidenceDto, ClientFeatureDto, ClientLogisticsEvidenceDto, ClientOutcomeDto,
     ClientParticipantControlDto, ClientQueryResultDto, ClientReplayVerificationDto,
     ClientResponseBodyDto, ClientResponseDto, ClientSessionStampDto, CulturalVictoryProgressDto,
-    DetachmentOptionDto, DominationVictoryProgressDto, EconomyForecastDto, FieldImprovementViewDto,
-    GoldIncomeSourceDto, HexAssessmentKindDto, HexAssessmentScoreDto, HexAssessmentTagDto,
-    HexImprovementAccessDto, HexImprovementOptionDto, HexInspectionDto, HexRecommendationDto,
-    MapObjectiveProgressDto, MapObjectiveStatusDto, MerchantDestinationOptionDto,
-    MerchantRouteViewDto, MovementSearchMetricsDto, MovementStepViewDto, OwnedCityDetailsViewDto,
+    DetachmentOptionDto, DominationVictoryProgressDto, EconomyForecastDto, EmpireCitySummaryDto,
+    EmpireStatisticsDto, EmpireUnitSummaryDto, FieldImprovementViewDto, GoldIncomeSourceDto,
+    HexAssessmentKindDto, HexAssessmentScoreDto, HexAssessmentTagDto, HexImprovementAccessDto,
+    HexImprovementOptionDto, HexInspectionDto, HexRecommendationDto, MapObjectiveProgressDto,
+    MapObjectiveStatusDto, MerchantDestinationOptionDto, MerchantRouteViewDto,
+    MovementSearchMetricsDto, MovementStepViewDto, OwnedCityDetailsViewDto,
     OwnedUnitDetailsViewDto, PendingActionViewDto, PendingTurnActionDto,
     PlayerArtifactLocationViewDto, PlayerArtifactViewDto, PlayerCityViewDto,
     PlayerDiplomacyViewDto, PlayerDiplomaticMessageViewDto, PlayerDiplomaticProposalViewDto,
@@ -44,9 +45,9 @@ pub use response::{
     StrategicResourceInventoryDto, StrategicResourceSourceDto, TechnologyAvailabilityDto,
     TechnologyEraDto, TechnologyUnlockDto, TreasuryWarningDto, UnitMovementExecutionDto,
     UnitProductionDetailsDto, UnitProductionOptionDto, UnitUpkeepBreakdownDto, UnitUpkeepSourceDto,
-    VictoryStatusDto, VictoryStatusKindDto, WonderProductionDetailsDto, WorkerAutomationActionDto,
-    WorkerAutomationMetricsDto, WorkerAutomationOptionDto, WorkerImprovementOptionDto,
-    WorkerJobCompletionDto, WorkerJobViewDto, YieldValueDto,
+    UnitWorkStateDto, VictoryStatusDto, VictoryStatusKindDto, WonderProductionDetailsDto,
+    WorkerAutomationActionDto, WorkerAutomationMetricsDto, WorkerAutomationOptionDto,
+    WorkerImprovementOptionDto, WorkerJobCompletionDto, WorkerJobViewDto, YieldValueDto,
 };
 pub use response::{
     CityCohesionDetailsDto, CityEconomyDetailsDto, CityEconomyProjectDto, CityEconomySourceDto,
@@ -54,7 +55,7 @@ pub use response::{
 };
 
 /// The only client protocol version accepted by this build.
-pub const CLIENT_API_VERSION: u16 = 35;
+pub const CLIENT_API_VERSION: u16 = 36;
 
 /// Largest command series carried by one observed AI response.
 pub const MAX_CLIENT_OBSERVED_COMMANDS: usize = 1_024;

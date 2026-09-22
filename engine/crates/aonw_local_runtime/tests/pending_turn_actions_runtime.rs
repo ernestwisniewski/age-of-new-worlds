@@ -264,3 +264,60 @@ fn planning_query(runtime: &mut LocalRuntime, expected_revision: u64) -> ClientO
     )
     .outcome
 }
+
+#[test]
+fn empire_census_is_read_only_cached_and_invalidated_by_handoff_and_commands() {
+    let mut runtime = opened();
+    let before = runtime.export_replay_json().unwrap();
+    let first = empire_query(&mut runtime, 0);
+    let value = serde_json::to_value(&first).unwrap();
+    let result = &value["response"]["result"];
+    assert_eq!(result["statistics"]["units"], 1);
+    assert_eq!(result["statistics"]["readyUnits"], 1);
+    assert_eq!(result["statistics"]["cities"], 1);
+    assert_eq!(result["units"][0]["unitId"], "unit-0");
+    assert_eq!(result["cities"][0]["cityId"], "capital");
+    assert_eq!(empire_query(&mut runtime, 0), first);
+    assert_eq!(runtime.query_cache_stats().hits, 1);
+    assert_eq!(runtime.export_replay_json().unwrap(), before);
+    runtime.handoff_hot_seat_actor(player("player-2")).unwrap();
+    let second = empire_query(&mut runtime, 0);
+    let value = serde_json::to_value(&second).unwrap();
+    let result = &value["response"]["result"];
+    assert_eq!(result["units"][0]["unitId"], "unit-3");
+    assert_eq!(result["statistics"]["cities"], 0);
+    assert_eq!(result["cities"], json!([]));
+    assert_eq!(runtime.query_cache_stats().misses, 2);
+    runtime.handoff_hot_seat_actor(player("player-1")).unwrap();
+    let _ = ClientProtocol::dispatch(
+        &mut runtime,
+        ClientRequestDto {
+            api_version: CLIENT_API_VERSION,
+            request: ClientRequestBodyDto::Dispatch {
+                command: ClientCommandDto::SkipUnitTurn {
+                    expected_revision: 0,
+                    unit_id: "unit-0".into(),
+                },
+            },
+        },
+    );
+    let ClientOutcomeDto::Failure { error } = empire_query(&mut runtime, 0) else {
+        panic!("stale census")
+    };
+    assert_eq!(error.code, "stale_revision");
+    let value = serde_json::to_value(empire_query(&mut runtime, 1)).unwrap();
+    assert_eq!(value["response"]["result"]["statistics"]["readyUnits"], 0);
+    assert_eq!(value["response"]["result"]["statistics"]["waitingUnits"], 1);
+}
+fn empire_query(runtime: &mut LocalRuntime, expected_revision: u64) -> ClientOutcomeDto {
+    ClientProtocol::dispatch(
+        runtime,
+        ClientRequestDto {
+            api_version: CLIENT_API_VERSION,
+            request: ClientRequestBodyDto::Query {
+                query: ClientQueryDto::EmpireOverview { expected_revision },
+            },
+        },
+    )
+    .outcome
+}

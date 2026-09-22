@@ -411,6 +411,7 @@ fn reachable(
         | QueryResult::UnitLogisticsOptions(_)
         | QueryResult::WorkerOptions(_)
         | QueryResult::ResearchOptions(_)
+        | QueryResult::EmpireOverview(_)
         | QueryResult::PendingTurnActions(_)
         | QueryResult::CityPlanning(_)
         | QueryResult::HexInspection(_) => {
@@ -443,6 +444,7 @@ fn reachable_with_workspace(
         | QueryResult::UnitLogisticsOptions(_)
         | QueryResult::WorkerOptions(_)
         | QueryResult::ResearchOptions(_)
+        | QueryResult::EmpireOverview(_)
         | QueryResult::PendingTurnActions(_)
         | QueryResult::CityPlanning(_)
         | QueryResult::HexInspection(_) => {
@@ -473,6 +475,7 @@ fn route(
         | QueryResult::UnitLogisticsOptions(_)
         | QueryResult::WorkerOptions(_)
         | QueryResult::ResearchOptions(_)
+        | QueryResult::EmpireOverview(_)
         | QueryResult::PendingTurnActions(_)
         | QueryResult::CityPlanning(_)
         | QueryResult::HexInspection(_) => {

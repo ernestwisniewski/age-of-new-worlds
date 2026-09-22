@@ -12,6 +12,8 @@ use city::{
 };
 mod city_planning;
 pub use city_planning::CityPlanningRequest;
+mod empire;
+pub use empire::EmpireOverviewRequest;
 mod pending_turn_actions;
 pub use pending_turn_actions::PendingTurnActionsRequest;
 mod hex_inspection;
@@ -114,6 +116,8 @@ pub struct UnitLogisticsOptionsRequest {
 /// Versioned local query family.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum RuntimeQuery {
+    /// Recipient-owned empire census and city comparison.
+    EmpireOverview(EmpireOverviewRequest),
     /// Discovered city-site and growth markings.
     CityPlanning(CityPlanningRequest),
     /// Ordered actor-owned manual turn work.
@@ -201,6 +205,13 @@ pub struct UnitLogisticsOptionsResult {
 /// Versioned local query response family.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum RuntimeQueryResult {
+    /// Recipient-owned empire census and city comparison.
+    EmpireOverview {
+        /// Authoritative identity metadata.
+        stamp: SessionStamp,
+        /// Checked engine-owned empire evidence.
+        overview: Box<aonw_engine::EmpireOverview>,
+    },
     /// Disclosed planning candidates.
     CityPlanning {
         /// Version and authoritative identity metadata.
@@ -320,6 +331,7 @@ pub(crate) fn dispatch_query(
     workspace: &mut MovementSearchWorkspace,
 ) -> Result<RuntimeQueryResult, RuntimeError> {
     match request {
+        RuntimeQuery::EmpireOverview(request) => empire::dispatch(session, request, workspace),
         RuntimeQuery::CityPlanning(request) => city_planning::dispatch(session, request, workspace),
         RuntimeQuery::PendingTurnActions(request) => {
             pending_turn_actions::dispatch(session, request, workspace)

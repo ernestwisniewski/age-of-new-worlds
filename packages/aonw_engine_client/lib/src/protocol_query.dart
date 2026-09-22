@@ -11,6 +11,8 @@ import 'package:aonw_engine_client/src/protocol_research_values.dart';
 import 'package:aonw_engine_client/src/protocol_values.dart';
 
 part 'protocol_city_planning_query.dart';
+part 'protocol_empire_query.dart';
+part 'protocol_empire_values.dart';
 part 'protocol_city_query.dart';
 part 'protocol_city_economy_query.dart';
 part 'protocol_city_economy_values.dart';
@@ -44,6 +46,7 @@ typedef _QueryResultParser =
     AonwQueryResult Function(Map<String, Object?> value);
 
 final Map<String, _QueryResultParser> _queryResultParsers = {
+  'empireOverview': AonwEmpireOverviewResult.fromJson,
   'cityPlanning': AonwCityPlanningResult.fromJson,
   'hexInspection': AonwHexInspectionResult.fromJson,
   'pendingTurnActions': AonwPendingTurnActionsResult.fromJson,

@@ -11,6 +11,8 @@ use serde::{Deserialize, Serialize};
     deny_unknown_fields
 )]
 pub enum ClientQueryDto {
+    /// Recipient-owned empire census and city comparison.
+    EmpireOverview { expected_revision: u64 },
     /// Discovered city-site and growth markings.
     CityPlanning { expected_revision: u64 },
     /// Ordered manual work for the authenticated actor.
