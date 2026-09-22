@@ -1,5 +1,6 @@
 import 'package:aonw_engine_client/aonw_engine_client.dart';
 import 'package:aonw_flutter/features/artifacts/read_model/artifact_view.dart';
+import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
 import 'package:aonw_flutter/features/map/infrastructure/player_map_view_mapper.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
@@ -88,6 +89,10 @@ void main() {
       actorPlayerId: 'player-1',
     );
 
+    expect(
+      player.cities.single.ownedDetails!.architecture,
+      CityArchitectureView.industryModern,
+    );
     expect(player.research.activeTechnologyId, 'agriculture');
     expect(player.research.dominantEra, PlayerTechnologyEraView.specialization);
     expect(player.research.activeProgress, 4);
@@ -339,6 +344,17 @@ void main() {
     expect(
       player.roadAt((col: 2, row: 1))?.condition,
       TransportConditionView.pillaged,
+    );
+  });
+
+  test('rejects private city details belonging to another recipient', () {
+    expect(
+      () => mapper.fromWire(
+        _snapshot(const [], cities: [_city(ownerPlayerId: 'player-2')]),
+        map: testMapScene().map,
+        actorPlayerId: 'player-1',
+      ),
+      throwsFormatException,
     );
   });
 

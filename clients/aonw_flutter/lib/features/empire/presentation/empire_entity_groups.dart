@@ -83,9 +83,7 @@ final class EmpireEntityGroups extends StatelessWidget {
       key: ValueKey(('empire-city', city.id)),
       tilePadding: EdgeInsets.zero,
       leading: AonwSpriteThumbnail(
-        frame: MapSpriteCatalog.cityFrame(
-          visualLevel: MapSpriteCatalog.cityVisualLevel(summary.population),
-        ),
+        frame: MapSpriteCatalog.city(city),
         size: 48,
       ),
       title: Text(city.name),

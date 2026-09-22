@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:aonw_flutter/design_system/assets/sprite_frame_id.dart';
 import 'package:aonw_flutter/design_system/assets/texture_packer_sprite_frame_repository.dart';
+import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
@@ -61,7 +62,7 @@ void main() {
         );
       }
     }
-    for (final profile in MapCitySpriteProfile.values) {
+    for (final profile in CityArchitectureView.values) {
       for (var level = 0; level < 6; level += 1) {
         expect(
           frames,

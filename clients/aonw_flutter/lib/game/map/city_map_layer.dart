@@ -162,11 +162,11 @@ final class MapCityComponent extends PositionComponent
     required String actorPlayerId,
     required ui.Offset center,
   }) {
-    final levelChanged = _visualLevel(_city) != _visualLevel(city);
+    final frameChanged = _frameId != MapSpriteCatalog.city(city);
     _city = city;
     _controlled = city.ownerPlayerId == actorPlayerId;
     position.setValues(center.dx, center.dy);
-    if (levelChanged) _sprite.replaceFrame(_frameId, releaseAtlas: true);
+    if (frameChanged) _sprite.replaceFrame(_frameId, releaseAtlas: true);
   }
 
   @override
@@ -188,11 +188,7 @@ final class MapCityComponent extends PositionComponent
     canvas.drawPath(path, _outlinePaint);
   }
 
-  SpriteFrameId get _frameId =>
-      MapSpriteCatalog.cityFrame(visualLevel: _visualLevel(_city));
-
-  static int _visualLevel(CityView city) =>
-      MapSpriteCatalog.cityVisualLevel(city.ownedDetails?.population ?? 1);
+  SpriteFrameId get _frameId => MapSpriteCatalog.city(_city);
 
   void disposePresentation() => _sprite.dispose();
 

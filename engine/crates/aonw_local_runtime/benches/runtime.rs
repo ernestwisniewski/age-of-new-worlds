@@ -253,6 +253,31 @@ fn benchmark_runtime(unit_count: usize) {
 }
 
 fn benchmark_snapshot(base: &LocalRuntime, unit_count: usize) {
+    let request = client_request(ClientRequestBodyDto::Snapshot);
+    let sample = ClientProtocol::dispatch_json(&mut base.clone(), &request);
+    let value: serde_json::Value = serde_json::from_str(&sample).expect("snapshot JSON");
+    let response = &value["outcome"]["response"];
+    assert_eq!(response["type"], "snapshot");
+    assert_eq!(
+        response["snapshot"]["units"]
+            .as_array()
+            .expect("units")
+            .len(),
+        unit_count
+    );
+    assert_eq!(
+        response["snapshot"]["research"]["cityArchitecture"],
+        "growthCivic"
+    );
+    report_with_setup(
+        "client_json_snapshot",
+        unit_count,
+        || base.clone(),
+        |mut runtime| {
+            let response = ClientProtocol::dispatch_json(&mut runtime, &request);
+            (signature_bytes(&response), response.len())
+        },
+    );
     report_with_setup(
         "runtime_snapshot",
         unit_count,

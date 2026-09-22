@@ -42,7 +42,7 @@ pub use technology::{
     ScienceBalance, TechnologyBoost, TechnologyBoostCondition, TechnologyBuilding,
     TechnologyCostBalance, TechnologyDefinition, TechnologyEffect, TechnologyEra,
     TechnologyImprovement, TechnologyKey, TechnologyResource, TechnologyUnit, TechnologyUnlock,
-    TechnologyWonder,
+    TechnologyWonder, technology_catalog_position,
 };
 pub use validation::{MapValidationError, validate_map_id};
 

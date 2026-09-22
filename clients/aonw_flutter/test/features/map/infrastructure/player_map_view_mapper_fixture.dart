@@ -109,34 +109,35 @@ AonwPlayerVictoryView _victory({
   mapObjectives: mapObjectives,
 );
 
-AonwPlayerCityView _city() => AonwPlayerCityView(
-  id: 'city-a',
-  ownerPlayerId: 'player-1',
-  name: 'Capital',
-  center: const AonwCoordinate(col: 1, row: 1),
-  visibleControlledHexes: const [AonwCoordinate(col: 1, row: 1)],
-  hitPoints: 10,
-  ownedDetails: AonwOwnedCityDetails(
-    population: 3,
-    storedFood: 2,
-    maxHexes: 6,
-    territoryRadius: 2,
-    workedHexes: const [AonwCoordinate(col: 1, row: 1)],
-    buildings: const [AonwCityBuildingType.workshop],
-    wonders: const [AonwWonderType.greatLibrary],
-    productionQueue: AonwCityProductionQueue(
-      target: AonwCityProductionTarget.fromJson(const {
-        'kind': 'unit',
-        'unitType': 'tank',
-      }),
-      investedProduction: 7,
-      resourceAllocation: const {AonwResourceType.oil: 2},
-    ),
-    productionOverflow: 3,
-    specialization: AonwCitySpecialization.industry,
-    preferredExpansionHex: const AonwCoordinate(col: 2, row: 1),
-  ),
-);
+AonwPlayerCityView _city({String ownerPlayerId = 'player-1'}) =>
+    AonwPlayerCityView(
+      id: 'city-a',
+      ownerPlayerId: ownerPlayerId,
+      name: 'Capital',
+      center: const AonwCoordinate(col: 1, row: 1),
+      visibleControlledHexes: const [AonwCoordinate(col: 1, row: 1)],
+      hitPoints: 10,
+      ownedDetails: AonwOwnedCityDetails(
+        population: 3,
+        storedFood: 2,
+        maxHexes: 6,
+        territoryRadius: 2,
+        workedHexes: const [AonwCoordinate(col: 1, row: 1)],
+        buildings: const [AonwCityBuildingType.workshop],
+        wonders: const [AonwWonderType.greatLibrary],
+        productionQueue: AonwCityProductionQueue(
+          target: AonwCityProductionTarget.fromJson(const {
+            'kind': 'unit',
+            'unitType': 'tank',
+          }),
+          investedProduction: 7,
+          resourceAllocation: const {AonwResourceType.oil: 2},
+        ),
+        productionOverflow: 3,
+        specialization: AonwCitySpecialization.industry,
+        preferredExpansionHex: const AonwCoordinate(col: 2, row: 1),
+      ),
+    );
 
 AonwPlayerUnitView _unit(
   String id, {
@@ -269,6 +270,7 @@ AonwPlayerResearchView _research({
   String sourceCityId = 'city-a',
 }) => AonwPlayerResearchView(
   dominantEra: AonwTechnologyEra.specialization,
+  cityArchitecture: AonwCityArchitectureProfile.industryModern,
   activeTechnology: activeTechnology,
   activeProgress: activeProgress,
   activeEffectiveCost: activeEffectiveCost,

@@ -75,9 +75,10 @@ pub use query::{
 };
 pub use rejection::ClientCommandRejectionCodeDto;
 pub use research::{
-    PlayerResearchViewDto, ResearchOptionDto, ResearchRecommendationDto,
-    ResearchRecommendationReasonDto, ScienceYieldBreakdownDto, ScienceYieldSourceDto,
-    ScienceYieldSourceKindDto, TechnologyAvailabilityDto, TechnologyEraDto, TechnologyUnlockDto,
+    CityArchitectureProfileDto, PlayerResearchViewDto, ResearchOptionDto,
+    ResearchRecommendationDto, ResearchRecommendationReasonDto, ScienceYieldBreakdownDto,
+    ScienceYieldSourceDto, ScienceYieldSourceKindDto, TechnologyAvailabilityDto, TechnologyEraDto,
+    TechnologyUnlockDto,
 };
 pub use session::{ClientErrorDto, ClientReplayVerificationDto};
 pub use unit::{

@@ -167,6 +167,29 @@ void main() {
     expect(patch.removedCityIds, ['removed-city']);
   });
 
+  test('a research-only profile change updates only owned city art', () {
+    final owned = testCityView(id: 'owned');
+    final foreign = testCityView(
+      id: 'foreign',
+      ownerPlayerId: 'other',
+      owned: false,
+    );
+    final after = testCityView(
+      id: 'owned',
+      architecture: CityArchitectureView.militaryFortified,
+    );
+    final scene = testMapScene(cities: [owned, foreign]);
+    final before = _snapshot(scene, player: scene.player);
+    final next = _snapshot(
+      scene,
+      player: _player(units: const [], cities: [after, foreign]),
+    );
+    final patch = FlameScenePatch.between(before, next);
+    expect(patch.cityUpserts, [same(after)]);
+    expect(patch.removedCityIds, isEmpty);
+    expect(FlameScenePatch.between(next, next).cityUpserts, isEmpty);
+  });
+
   test('upserts a stable improvement when its public era band changes', () {
     const early = FieldImprovementView(
       coordinate: (col: 1, row: 0),

@@ -9,7 +9,7 @@ and `city_yield_breakdown_view_model.dart` with its rows/text parts.
 | --- | --- | --- |
 | Name, owner identity/color, location, disclosed HP | City and participant projection | Disclosed participant name and color shown; unavailable identity uses a localized fallback |
 | Own population, food storage, specialization, completed buildings/wonders, queue | Own city details and production queries | Summary and completed-item inspection connected; completion is supplied by Rust |
-| City illustration and player accent | Existing city art catalog, own population and disclosed technology visuals | Selection reuses the map frame and disclosed owner accent; technology-specific profiles remain |
+| City illustration and player accent | Existing city art catalog, own population and disclosed technology visuals | Map, selection and empire thumbnails share the engine-supplied own research profile and disclosed owner accent |
 | Territory count and effective capacity | Own territory plus Rust `city::territory_capacity` | Panel displays effective Rust capacity, including persistent technology effects |
 | Founding center, required count, available and recommended fields | `CityFoundingOptions` | Commands and animated map selection connected |
 | Manual/automatic/idle worked fields, allowed selection limit | `CityWorkedHexOptions` | Commands and map overlay connected |
@@ -64,12 +64,24 @@ Effective capacity and growth threshold are omitted while inspection is absent;
 the client does not substitute base capacity or recalculate growth rules. Foreign
 cities show only their disclosed identity and health, with no private counters.
 
-The map and summary select city art through `MapSpriteCatalog`. This step reuses
-the current map's population artwork; it does not infer technology from hidden
-research. Keyed thumbnail scopes release the previous atlas when the visual level
+The map, summary and empire select city art through `MapSpriteCatalog.city`.
+The owned research projection supplies `cityArchitecture` in Client API 37. Rust
+weights completed technologies by one plus their authored catalog column and
+chooses growth/civic, trade/knowledge/maritime, military/fortified or
+industry/modern. Ties retain that order. The catalog position is shared with
+research recommendation ranking, without duplicating technology tables in Dart.
+Active research and partial progress do not contribute.
+
+Foreign cities retain the neutral growth/civic illustration: their private research
+is never inspected or inferred, including when their city is currently visible.
+Population still selects the purely visual growth row of the existing atlas. Keyed thumbnail scopes release the previous atlas when the visual level
 changes and the final atlas when selection closes. Tests verify both releases.
 Three reviewed goldens and all six locales at 200% cover the summary.
-Technology profiles remain separate work. City objective inspection
+A research-only profile change updates existing city components, with no scene
+rebuild or added idle loop. Projection tests cover independent recipients and
+patches; client regressions cover strict parsing, frame replacement, unchanged
+population and foreign-city fallback. The city mapper also rejects private
+details attached to a foreign city before any presentation model is created. City objective inspection
 is documented in `objective-control.md`.
 
 ## Completed structures
@@ -108,3 +120,20 @@ Trade targets display only disclosed participant names. If an existing recipient
 disappears from the available contacts, sending is disabled until a new target is
 chosen explicitly. The entered amount remains intact. Engine commands retain
 exact artifact and participant IDs.
+
+## Architecture profile verification and budget
+
+Client API 37 adds one required enum to the recipient research projection, once
+per snapshot rather than per city. Canonical state, save/replay fingerprints and
+behavior version 4 are unchanged. Validation passes 9 Rust research/projection
+cases, 45 contract/local/server cases, all-target Clippy, 122 SDK tests and the
+full 1735-test Flutter suite. The architecture budgets remain unchanged.
+
+Two reports agree on all 273 structural workloads. The prior 270 retain every
+numeric ceiling and minimum sample count; 82 JSON signatures reflect API 37.
+The default profile adds 33 bytes to a serialized research object. Three new
+full-snapshot JSON cases cover 1 / 64 / 512 units and verify the response tag,
+unit census and profile outside the measured interval. Their payloads are
+4,781 / 38,018 / 275,016 bytes, with 11,401 / 102,504 / 801,796 allocated bytes.
+The existing object-only snapshot benchmark remains separate. These exact new
+ceilings describe this corpus, not all possible research/city compositions.

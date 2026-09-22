@@ -120,6 +120,7 @@ pub(super) fn economy() -> PlayerEconomyViewDto {
 
 pub(super) fn research() -> PlayerResearchViewDto {
     PlayerResearchViewDto {
+        city_architecture: aonw_contracts::client::CityArchitectureProfileDto::GrowthCivic,
         dominant_era: aonw_contracts::client::TechnologyEraDto::Foundation,
         active_technology_id: Some(TechnologyIdDto::Agriculture),
         active_progress: Some(9),

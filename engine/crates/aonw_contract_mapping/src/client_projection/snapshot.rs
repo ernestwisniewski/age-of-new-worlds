@@ -115,6 +115,7 @@ fn domination(
 pub(super) fn research(value: &aonw_projection::PlayerResearchView) -> PlayerResearchViewDto {
     PlayerResearchViewDto {
         dominant_era: technology_era(value.dominant_era()),
+        city_architecture: city_architecture(value.city_architecture()),
         active_technology_id: value.active_technology_id().map(crate::encode_technology),
         active_progress: value.active_progress(),
         active_effective_cost: value.active_effective_cost(),
@@ -323,5 +324,18 @@ fn objective_status(
         Status::Contested => Dto::Contested,
         Status::Holding => Dto::Holding,
         Status::Completed => Dto::Completed,
+    }
+}
+
+fn city_architecture(
+    value: aonw_projection::CityArchitectureProfile,
+) -> aonw_contracts::client::CityArchitectureProfileDto {
+    use aonw_contracts::client::CityArchitectureProfileDto as Target;
+    use aonw_projection::CityArchitectureProfile as Source;
+    match value {
+        Source::GrowthCivic => Target::GrowthCivic,
+        Source::TradeKnowledgeMaritime => Target::TradeKnowledgeMaritime,
+        Source::MilitaryFortified => Target::MilitaryFortified,
+        Source::IndustryModern => Target::IndustryModern,
     }
 }

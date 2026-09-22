@@ -4,6 +4,7 @@ import 'package:aonw_engine_client/src/protocol_research_values.dart';
 final class AonwPlayerResearchView {
   const AonwPlayerResearchView({
     required this.dominantEra,
+    required this.cityArchitecture,
     required this.activeTechnology,
     required this.activeProgress,
     required this.activeEffectiveCost,
@@ -13,6 +14,7 @@ final class AonwPlayerResearchView {
 
   factory AonwPlayerResearchView.empty() => AonwPlayerResearchView(
     dominantEra: AonwTechnologyEra.foundation,
+    cityArchitecture: AonwCityArchitectureProfile.growthCivic,
     activeTechnology: null,
     activeProgress: null,
     activeEffectiveCost: null,
@@ -28,6 +30,7 @@ final class AonwPlayerResearchView {
     final value = readObject(source, 'player research view');
     requireKeys(value, const {
       'dominantEra',
+      'cityArchitecture',
       'activeTechnologyId',
       'activeProgress',
       'activeEffectiveCost',
@@ -36,6 +39,9 @@ final class AonwPlayerResearchView {
     }, 'player research view');
     return AonwPlayerResearchView(
       dominantEra: AonwTechnologyEra.fromJson(value['dominantEra']),
+      cityArchitecture: AonwCityArchitectureProfile.fromJson(
+        value['cityArchitecture'],
+      ),
       activeTechnology: value['activeTechnologyId'] == null
           ? null
           : AonwTechnologyId.fromJson(value['activeTechnologyId']),
@@ -54,6 +60,7 @@ final class AonwPlayerResearchView {
   }
 
   final AonwTechnologyEra dominantEra;
+  final AonwCityArchitectureProfile cityArchitecture;
   final AonwTechnologyId? activeTechnology;
   final int? activeProgress;
   final int? activeEffectiveCost;

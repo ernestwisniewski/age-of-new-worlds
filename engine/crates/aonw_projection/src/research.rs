@@ -1,3 +1,6 @@
+mod city_architecture;
+pub use city_architecture::CityArchitectureProfile;
+
 use std::collections::BTreeMap;
 
 use aonw_content::{MapDefinition, RulesetDefinition, TechnologyEra};
@@ -39,6 +42,7 @@ impl PlayerScienceYieldSourceView {
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct PlayerResearchView {
     dominant_era: TechnologyEra,
+    city_architecture: CityArchitectureProfile,
     active_technology_id: Option<TechnologyId>,
     active_progress: Option<i64>,
     active_effective_cost: Option<u32>,
@@ -74,6 +78,10 @@ impl PlayerResearchView {
         debug_assert_eq!(active.is_some(), options.active_technology().is_some());
         let science = options.science_yield();
         Ok(Self {
+            city_architecture: state.research().players().get(actor).map_or_else(
+                CityArchitectureProfile::default,
+                CityArchitectureProfile::for_research,
+            ),
             dominant_era: state
                 .research()
                 .players()
@@ -110,6 +118,12 @@ impl PlayerResearchView {
     #[must_use]
     pub const fn dominant_era(&self) -> TechnologyEra {
         self.dominant_era
+    }
+
+    /// Returns the recipient-owned architectural profile for city illustrations.
+    #[must_use]
+    pub const fn city_architecture(&self) -> CityArchitectureProfile {
+        self.city_architecture
     }
 
     /// Returns the selected technology, when research is active.

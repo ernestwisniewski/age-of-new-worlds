@@ -21,6 +21,7 @@ bool _sameOwnedDetails(
 
 bool _sameOwnedScalars(OwnedCityDetailsView left, OwnedCityDetailsView right) =>
     left.population == right.population &&
+    left.architecture == right.architecture &&
     left.storedFood == right.storedFood &&
     left.maxHexes == right.maxHexes &&
     left.territoryRadius == right.territoryRadius &&

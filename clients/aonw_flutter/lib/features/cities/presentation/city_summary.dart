@@ -89,11 +89,7 @@ final class _Identity extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final copy = CityCopy.of(context);
-    final frame = MapSpriteCatalog.cityFrame(
-      visualLevel: MapSpriteCatalog.cityVisualLevel(
-        city.ownedDetails?.population ?? 1,
-      ),
-    );
+    final frame = MapSpriteCatalog.city(city);
     return Row(
       children: [
         ExcludeSemantics(

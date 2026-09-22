@@ -187,6 +187,7 @@ Map<String, Object?> _snapshot(int revision, {bool submitted = false}) => {
   'economy': _economy(),
   'research': {
     'dominantEra': 'foundation',
+    'cityArchitecture': 'growthCivic',
     'activeTechnologyId': null,
     'activeProgress': null,
     'activeEffectiveCost': null,

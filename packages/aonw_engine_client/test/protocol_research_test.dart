@@ -7,6 +7,7 @@ void main() {
   test('research era is a required closed recipient value', () {
     final source = <String, Object?>{
       'dominantEra': 'strategy',
+      'cityArchitecture': 'industryModern',
       'activeTechnologyId': 'agriculture',
       'activeProgress': 0,
       'activeEffectiveCost': 12,
@@ -21,6 +22,21 @@ void main() {
       AonwPlayerResearchView.fromJson(source).dominantEra,
       AonwTechnologyEra.strategy,
     );
+    expect(
+      AonwPlayerResearchView.fromJson(source).cityArchitecture,
+      AonwCityArchitectureProfile.industryModern,
+    );
+    source['cityArchitecture'] = 'unknownProfile';
+    expect(
+      () => AonwPlayerResearchView.fromJson(source),
+      throwsFormatException,
+    );
+    source.remove('cityArchitecture');
+    expect(
+      () => AonwPlayerResearchView.fromJson(source),
+      throwsFormatException,
+    );
+    source['cityArchitecture'] = 'growthCivic';
     source['dominantEra'] = 'futureEra';
     expect(
       () => AonwPlayerResearchView.fromJson(source),

@@ -102,6 +102,7 @@ AonwPlayerDiplomacyView _diplomacy() => const AonwPlayerDiplomacyView(
 
 AonwPlayerResearchView _research({int progress = 4}) => AonwPlayerResearchView(
   dominantEra: AonwTechnologyEra.specialization,
+  cityArchitecture: AonwCityArchitectureProfile.industryModern,
   activeTechnology: AonwTechnologyId.agriculture,
   activeProgress: progress,
   activeEffectiveCost: 20,

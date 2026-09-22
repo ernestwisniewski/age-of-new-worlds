@@ -1,14 +1,8 @@
 import '../../design_system/assets/sprite_frame_id.dart';
+import '../../features/cities/read_model/city_view.dart';
 import '../../features/map/read_model/map_view.dart';
 import '../../features/map/read_model/pending_action_view.dart';
 import '../../features/map/read_model/player_map_view.dart';
-
-enum MapCitySpriteProfile {
-  growthCivic,
-  tradeKnowledgeMaritime,
-  militaryFortified,
-  industryModern,
-}
 
 final class MapUnitSpriteMetrics {
   const MapUnitSpriteMetrics({required this.width, required this.height});
@@ -52,9 +46,15 @@ abstract final class MapSpriteCatalog {
     };
   }
 
+  static SpriteFrameId city(CityView city) => cityFrame(
+    visualLevel: cityVisualLevel(city.ownedDetails?.population ?? 1),
+    profile:
+        city.ownedDetails?.architecture ?? CityArchitectureView.growthCivic,
+  );
+
   static SpriteFrameId cityFrame({
     required int visualLevel,
-    MapCitySpriteProfile profile = MapCitySpriteProfile.growthCivic,
+    CityArchitectureView profile = CityArchitectureView.growthCivic,
   }) {
     final level = visualLevel.clamp(0, cityVisualLevelCount - 1);
     return SpriteFrameId('city.${profile.name}.$level');

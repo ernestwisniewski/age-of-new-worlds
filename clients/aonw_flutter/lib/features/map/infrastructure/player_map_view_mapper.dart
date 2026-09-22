@@ -10,6 +10,7 @@ import '../read_model/map_feedback_view.dart';
 import '../read_model/map_view.dart';
 import '../read_model/pending_action_view.dart';
 import '../read_model/player_map_view.dart';
+import 'city_projection_mapper.dart';
 import 'pending_action_view_mapper.dart';
 import 'player_economy_view_mapper.dart';
 import 'player_victory_view_mapper.dart';
@@ -42,7 +43,7 @@ final class PlayerMapViewMapper {
     _validateActor(wire.participants, actorPlayerId);
     validateVictoryStatusRecipient(wire.victory.status, actorPlayerId);
     final units = _mapUnits(wire.units, map, actorPlayerId);
-    final cities = [for (final city in wire.cities) _mapCity(city)];
+    final cities = mapCityProjections(wire, actorPlayerId: actorPlayerId);
     final artifacts = [
       for (final artifact in wire.artifacts) _mapArtifact(artifact),
     ];
@@ -162,63 +163,6 @@ final class PlayerMapViewMapper {
         carriedArtifactId: unit.carriedArtifactId,
         excavatingArtifactId: unit.ownedDetails?.excavatingArtifactId,
       );
-
-  static CityView _mapCity(AonwPlayerCityView city) => CityView(
-    id: city.id,
-    ownerPlayerId: city.ownerPlayerId,
-    name: city.name,
-    center: _cityCoordinate(city.center),
-    visibleControlledHexes: [
-      for (final coordinate in city.visibleControlledHexes)
-        _cityCoordinate(coordinate),
-    ],
-    hitPoints: city.hitPoints,
-    ownedDetails: city.ownedDetails == null
-        ? null
-        : OwnedCityDetailsView(
-            population: city.ownedDetails!.population,
-            storedFood: city.ownedDetails!.storedFood,
-            maxHexes: city.ownedDetails!.maxHexes,
-            territoryRadius: city.ownedDetails!.territoryRadius,
-            workedHexes: [
-              for (final coordinate in city.ownedDetails!.workedHexes)
-                _cityCoordinate(coordinate),
-            ],
-            preferredExpansionHex:
-                city.ownedDetails!.preferredExpansionHex == null
-                ? null
-                : _cityCoordinate(city.ownedDetails!.preferredExpansionHex!),
-            buildings: [
-              for (final building in city.ownedDetails!.buildings)
-                building.name,
-            ],
-            wonders: [
-              for (final wonder in city.ownedDetails!.wonders) wonder.name,
-            ],
-            productionQueue: city.ownedDetails!.productionQueue == null
-                ? null
-                : _mapProductionQueue(city.ownedDetails!.productionQueue!),
-            productionOverflow: city.ownedDetails!.productionOverflow,
-            specialization: city.ownedDetails!.specialization?.name,
-          ),
-  );
-
-  static CityProductionQueueView _mapProductionQueue(
-    AonwCityProductionQueue value,
-  ) => CityProductionQueueView(
-    targetKind: value.target.kind.name,
-    target: switch (value.target.kind) {
-      AonwCityProductionTargetKind.building => value.target.buildingType!.name,
-      AonwCityProductionTargetKind.unit => value.target.unitType!.name,
-      AonwCityProductionTargetKind.project => value.target.projectType!.name,
-      AonwCityProductionTargetKind.wonder => value.target.wonderType!.name,
-    },
-    investedProduction: value.investedProduction,
-    resourceAllocation: {
-      for (final entry in value.resourceAllocation.entries)
-        MapResource.values.byName(entry.key.name): entry.value,
-    },
-  );
 
   static WorldArtifactView _mapArtifact(AonwPlayerArtifactView value) =>
       WorldArtifactView(

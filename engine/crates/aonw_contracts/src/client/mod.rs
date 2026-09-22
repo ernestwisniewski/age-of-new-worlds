@@ -16,21 +16,21 @@ pub use request::{
     ClientRequestBodyDto, ClientRequestDto,
 };
 pub use response::{
-    AutoExploreOptionDto, BuildingProductionDetailsDto, CityExpansionCandidateDto,
-    CityFoundingDraftViewDto, CityFoundingJobViewDto, CitySpecializationOptionDto,
-    CityYieldContributionDto, CityYieldContributionKindDto, ClientCommandOutcomeDto,
-    ClientCommandRejectionCodeDto, ClientCommandResultDto, ClientErrorDto, ClientEventDto,
-    ClientEvidenceDto, ClientFeatureDto, ClientLogisticsEvidenceDto, ClientOutcomeDto,
-    ClientParticipantControlDto, ClientQueryResultDto, ClientReplayVerificationDto,
-    ClientResponseBodyDto, ClientResponseDto, ClientSessionStampDto, CulturalVictoryProgressDto,
-    DetachmentOptionDto, DominationVictoryProgressDto, EconomyForecastDto, EmpireCitySummaryDto,
-    EmpireStatisticsDto, EmpireUnitSummaryDto, FieldImprovementViewDto, GoldIncomeSourceDto,
-    HexAssessmentKindDto, HexAssessmentScoreDto, HexAssessmentTagDto, HexImprovementAccessDto,
-    HexImprovementOptionDto, HexInspectionDto, HexRecommendationDto, MapObjectiveProgressDto,
-    MapObjectiveStatusDto, MerchantDestinationOptionDto, MerchantRouteViewDto,
-    MovementSearchMetricsDto, MovementStepViewDto, OwnedCityDetailsViewDto,
-    OwnedUnitDetailsViewDto, PendingActionViewDto, PendingTurnActionDto,
-    PlayerArtifactLocationViewDto, PlayerArtifactViewDto, PlayerCityViewDto,
+    AutoExploreOptionDto, BuildingProductionDetailsDto, CityArchitectureProfileDto,
+    CityExpansionCandidateDto, CityFoundingDraftViewDto, CityFoundingJobViewDto,
+    CitySpecializationOptionDto, CityYieldContributionDto, CityYieldContributionKindDto,
+    ClientCommandOutcomeDto, ClientCommandRejectionCodeDto, ClientCommandResultDto, ClientErrorDto,
+    ClientEventDto, ClientEvidenceDto, ClientFeatureDto, ClientLogisticsEvidenceDto,
+    ClientOutcomeDto, ClientParticipantControlDto, ClientQueryResultDto,
+    ClientReplayVerificationDto, ClientResponseBodyDto, ClientResponseDto, ClientSessionStampDto,
+    CulturalVictoryProgressDto, DetachmentOptionDto, DominationVictoryProgressDto,
+    EconomyForecastDto, EmpireCitySummaryDto, EmpireStatisticsDto, EmpireUnitSummaryDto,
+    FieldImprovementViewDto, GoldIncomeSourceDto, HexAssessmentKindDto, HexAssessmentScoreDto,
+    HexAssessmentTagDto, HexImprovementAccessDto, HexImprovementOptionDto, HexInspectionDto,
+    HexRecommendationDto, MapObjectiveProgressDto, MapObjectiveStatusDto,
+    MerchantDestinationOptionDto, MerchantRouteViewDto, MovementSearchMetricsDto,
+    MovementStepViewDto, OwnedCityDetailsViewDto, OwnedUnitDetailsViewDto, PendingActionViewDto,
+    PendingTurnActionDto, PlayerArtifactLocationViewDto, PlayerArtifactViewDto, PlayerCityViewDto,
     PlayerDiplomacyViewDto, PlayerDiplomaticMessageViewDto, PlayerDiplomaticProposalViewDto,
     PlayerDiplomaticRelationViewDto, PlayerEconomyViewDto, PlayerFogViewDto,
     PlayerParticipantViewDto, PlayerResearchViewDto, PlayerResourceTradeAgreementViewDto,
@@ -55,7 +55,7 @@ pub use response::{
 };
 
 /// The only client protocol version accepted by this build.
-pub const CLIENT_API_VERSION: u16 = 36;
+pub const CLIENT_API_VERSION: u16 = 37;
 
 /// Largest command series carried by one observed AI response.
 pub const MAX_CLIENT_OBSERVED_COMMANDS: usize = 1_024;

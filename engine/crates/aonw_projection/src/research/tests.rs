@@ -59,6 +59,14 @@ fn research_era_patches_are_private_to_the_recipient() {
         .expect("second view");
     assert_eq!(first_view.dominant_era(), TechnologyEra::Settlement);
     assert_eq!(second_view.dominant_era(), TechnologyEra::Strategy);
+    assert_eq!(
+        first_view.city_architecture(),
+        super::CityArchitectureProfile::IndustryModern
+    );
+    assert_eq!(
+        second_view.city_architecture(),
+        super::CityArchitectureProfile::MilitaryFortified
+    );
     let projected = |state: &GameState, actor: &PlayerId| {
         ProjectedView::try_for_recipient(state, Arc::new(actor.clone()), &map, &ruleset)
             .expect("projection")
@@ -68,6 +76,14 @@ fn research_era_patches_are_private_to_the_recipient() {
         2,
         &projected(&before, &first),
         &projected(&after, &first),
+    );
+    assert_eq!(
+        own_patch
+            .research
+            .as_ref()
+            .expect("changed research")
+            .city_architecture(),
+        super::CityArchitectureProfile::TradeKnowledgeMaritime
     );
     assert_eq!(
         own_patch.research.expect("changed era").dominant_era(),

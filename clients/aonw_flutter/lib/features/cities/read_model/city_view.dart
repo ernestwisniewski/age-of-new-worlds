@@ -1,6 +1,9 @@
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
+import 'city_architecture_view.dart';
 import 'city_economy_view.dart';
+
+export 'city_architecture_view.dart';
 
 final class CityView {
   CityView({
@@ -35,6 +38,7 @@ final class OwnedCityDetailsView {
     this.productionQueue,
     this.productionOverflow = 0,
     this.specialization,
+    this.architecture = CityArchitectureView.growthCivic,
   }) : workedHexes = List.unmodifiable(workedHexes),
        buildings = List.unmodifiable(buildings),
        wonders = List.unmodifiable(wonders);
@@ -50,6 +54,7 @@ final class OwnedCityDetailsView {
   final CityProductionQueueView? productionQueue;
   final int productionOverflow;
   final String? specialization;
+  final CityArchitectureView architecture;
 }
 
 final class CityProductionQueueView {

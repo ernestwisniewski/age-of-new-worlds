@@ -17,6 +17,22 @@ enum AonwTechnologyEra {
   }
 }
 
+enum AonwCityArchitectureProfile {
+  growthCivic,
+  tradeKnowledgeMaritime,
+  militaryFortified,
+  industryModern;
+
+  factory AonwCityArchitectureProfile.fromJson(Object? source) {
+    final wire = readString(source, 'city architecture profile');
+    return values.firstWhere(
+      (value) => value.name == wire,
+      orElse: () =>
+          throw FormatException('Unknown city architecture profile $wire.'),
+    );
+  }
+}
+
 enum AonwTechnologyId {
   agriculture,
   woodworking,

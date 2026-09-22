@@ -1,11 +1,13 @@
 mod catalog;
 mod identity;
+mod position;
 mod unlock;
 
 use aonw_domain::{PaceProfile, TechnologyId};
 use serde::Serialize;
 
 pub use identity::{TechnologyEra, TechnologyKey};
+pub use position::technology_catalog_position;
 pub use unlock::{
     TechnologyBuilding, TechnologyImprovement, TechnologyResource, TechnologyUnit, TechnologyWonder,
 };
