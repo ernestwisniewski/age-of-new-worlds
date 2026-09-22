@@ -16,8 +16,9 @@ pub use map_objective::{MapObjectiveProgress, MapObjectiveStatus};
 pub(crate) use map_objective::{ObjectiveControl, objective_control};
 pub use scoring::calculate_empire_scores;
 pub use victory_progress::{
-    CulturalVictoryProgress, DominationVictoryProgress, VictoryProgress, VictoryStatus,
-    VictoryStatusKind, calculate_victory_progress,
+    CulturalVictoryProgress, DominationThreat, DominationThreatLevel, DominationVictoryProgress,
+    VictoryGoal, VictoryGuidance, VictoryProgress, VictoryStatus, VictoryStatusKind,
+    calculate_victory_progress,
 };
 
 /// Deterministic outcome-resolution failure caused by invalid content or overflow.

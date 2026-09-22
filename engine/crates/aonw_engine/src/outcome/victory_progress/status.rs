@@ -84,7 +84,10 @@ impl VictoryProgress {
         }
     }
 
-    fn domination_leader(&self, excluded: Option<&PlayerId>) -> Option<&DominationVictoryProgress> {
+    pub(super) fn domination_leader(
+        &self,
+        excluded: Option<&PlayerId>,
+    ) -> Option<&DominationVictoryProgress> {
         if !self.domination_enabled {
             return None;
         }
@@ -112,12 +115,12 @@ impl VictoryProgress {
                     .saturating_sub(leader.hold_turns)
     }
 
-    fn at_domination_threshold(&self, entry: &DominationVictoryProgress) -> bool {
+    pub(super) fn at_domination_threshold(&self, entry: &DominationVictoryProgress) -> bool {
         self.domination_required_control_percent
             .percent_requirement_met(entry.controlled_passable_hexes, entry.total_passable_hexes)
     }
 
-    fn opponent_threat(&self, entry: &DominationVictoryProgress) -> bool {
+    pub(super) fn opponent_threat(&self, entry: &DominationVictoryProgress) -> bool {
         if self.at_domination_threshold(entry) {
             return self.domination_required_hold_turns <= 3
                 || self

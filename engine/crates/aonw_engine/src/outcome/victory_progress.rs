@@ -1,3 +1,5 @@
+mod guidance;
+pub use guidance::{DominationThreat, DominationThreatLevel, VictoryGoal, VictoryGuidance};
 mod status;
 pub use status::{VictoryStatus, VictoryStatusKind};
 
@@ -321,3 +323,6 @@ fn cultural_progress(
             .unwrap_or_default(),
     })
 }
+
+#[cfg(test)]
+mod test_support;

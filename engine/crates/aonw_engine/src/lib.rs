@@ -112,9 +112,10 @@ pub use movement::{
     route_road_step_indices, stored_route_step_turns, terrain_entry_cost,
 };
 pub use outcome::{
-    CulturalVictoryProgress, DominationVictoryProgress, MapObjectiveProgress, MapObjectiveStatus,
-    OutcomeResolutionError, VictoryProgress, VictoryStatus, VictoryStatusKind,
-    calculate_empire_scores, calculate_victory_progress, resolve_game_outcome,
+    CulturalVictoryProgress, DominationThreat, DominationThreatLevel, DominationVictoryProgress,
+    MapObjectiveProgress, MapObjectiveStatus, OutcomeResolutionError, VictoryGoal, VictoryGuidance,
+    VictoryProgress, VictoryStatus, VictoryStatusKind, calculate_empire_scores,
+    calculate_victory_progress, resolve_game_outcome,
 };
 pub use pending_turn_actions::{
     PendingTurnAction, PendingTurnActions, PendingTurnActionsError, PendingTurnActionsQuery,
