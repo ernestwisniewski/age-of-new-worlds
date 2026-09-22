@@ -3689,4 +3689,110 @@ class AonwLocalizationsFr extends AonwLocalizations {
   @override
   String get cityArtifactContribution =>
       'Contribution des artefacts à cette ville';
+
+  @override
+  String get commonEmpire => 'Empire';
+
+  @override
+  String get globalHudCloseEmpire => 'Fermez l\'empire';
+
+  @override
+  String get unitsSection => 'Unités';
+
+  @override
+  String get commonCities => 'Villes';
+
+  @override
+  String get empireStatsTitle => 'Statut Empire';
+
+  @override
+  String get empireStatsSubtitle =>
+      'Une lecture rapide de la préparation, de la composition et de la croissance de la ville';
+
+  @override
+  String get empireStatsReadinessTitle => 'Préparation de l\'unité';
+
+  @override
+  String get empireStatsUnitCompositionTitle => 'Composition de l\'unité';
+
+  @override
+  String get empireStatsCityComparisonTitle => 'Comparaison des villes';
+
+  @override
+  String get empireStatsOrders => 'Avec des ordres';
+
+  @override
+  String get empireStatsNoMovement => 'Pas de mouvement';
+
+  @override
+  String get empireStatsAveragePopulation => '- Oui.';
+
+  @override
+  String get empireStatsTotalBuildings => 'Bâtiments';
+
+  @override
+  String get empireStatsStoredArtifacts => 'Artefacts';
+
+  @override
+  String get empireStatsTerritory => 'Territoire';
+
+  @override
+  String get empireStatsCitiesProducing => 'Production';
+
+  @override
+  String get empireStatsOther => 'Autres';
+
+  @override
+  String get empireStatsEmptyUnits => 'Aucune unité à analyser';
+
+  @override
+  String get empireStatsEmptyCities => 'Aucune ville à analyser';
+
+  @override
+  String get empireStatsMetricPopulation => 'Père.';
+
+  @override
+  String get empireStatsMetricProduction => 'Produit.';
+
+  @override
+  String get empireStatsMetricFood => 'Produits alimentaires';
+
+  @override
+  String get empireStatsMetricGold => 'Or';
+
+  @override
+  String get empireUnitsEmptyTitle => 'Pas d\'unités';
+
+  @override
+  String get empireUnitsEmptyBody =>
+      'De nouvelles unités apparaîtront ici après la production urbaine ou le recrutement d\'événements.';
+
+  @override
+  String get empireCitiesEmptyTitle => 'Pas de villes';
+
+  @override
+  String get empireCitiesEmptyBody =>
+      'Trouvé votre première ville avec un colon pour débloquer la production, la science, et les frontières de l\'empire.';
+
+  @override
+  String get empireShowUnitTooltip => 'Afficher l\'unité sur la carte';
+
+  @override
+  String get empireShowCityTooltip => 'Montrer la ville sur la carte';
+
+  @override
+  String empireText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'loading': 'Chargement de la vue de l’empire',
+      'failed': 'Impossible de charger la vue de l’empire.',
+      'ready': 'Prêtes',
+      'population': 'Population',
+      'science': 'Science',
+      'defense': 'Défense',
+      'producing': 'En production',
+      'idle': 'Inactive',
+      'other': 'Empire',
+    });
+    return '$_temp0';
+  }
 }

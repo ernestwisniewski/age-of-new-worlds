@@ -1069,5 +1069,42 @@
   "@diplomacyPayment": {"placeholders": {"gold": {"type": "int"}}},
   "@diplomacyTradeTerms": {"placeholders": {"amount": {"type": "int"}, "gold": {"type": "int"}, "turns": {"type": "int"}}},
   "cityStoredArtifacts": "Stored artifacts",
-  "cityArtifactContribution": "Artifact contribution to this city"
+  "cityArtifactContribution": "Artifact contribution to this city",
+  "commonEmpire": "Empire",
+  "globalHudCloseEmpire": "Close empire",
+  "unitsSection": "Units",
+  "commonCities": "Cities",
+  "empireStatsTitle": "Empire status",
+  "empireStatsSubtitle": "A quick read of readiness, composition, and city growth",
+  "empireStatsReadinessTitle": "Unit readiness",
+  "empireStatsUnitCompositionTitle": "Unit composition",
+  "empireStatsCityComparisonTitle": "City comparison",
+  "empireStatsOrders": "With orders",
+  "empireStatsNoMovement": "No movement",
+  "empireStatsAveragePopulation": "Avg. pop.",
+  "empireStatsTotalBuildings": "Buildings",
+  "empireStatsStoredArtifacts": "Artifacts",
+  "empireStatsTerritory": "Territory",
+  "empireStatsCitiesProducing": "Production",
+  "empireStatsOther": "Other",
+  "empireStatsEmptyUnits": "No units to analyze",
+  "empireStatsEmptyCities": "No cities to analyze",
+  "empireStatsMetricPopulation": "Pop.",
+  "empireStatsMetricProduction": "Prod.",
+  "empireStatsMetricFood": "Food",
+  "empireStatsMetricGold": "Gold",
+  "empireUnitsEmptyTitle": "No units",
+  "empireUnitsEmptyBody": "New units will appear here after city production or event recruitment.",
+  "empireCitiesEmptyTitle": "No cities",
+  "empireCitiesEmptyBody": "Found your first city with a settler to unlock production, science, and empire borders.",
+  "empireShowUnitTooltip": "Show unit on the map",
+  "empireShowCityTooltip": "Show city on the map",
+  "empireText": "{key, select, loading{Loading empire overview} failed{The empire overview could not be loaded.} ready{Ready} population{Population} science{Science} defense{Defense} producing{Producing} idle{Idle} other{Empire}}",
+  "@empireText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  }
 }

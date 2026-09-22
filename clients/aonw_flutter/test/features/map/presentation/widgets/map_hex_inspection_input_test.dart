@@ -89,6 +89,7 @@ final class _Harness {
         ),
         cityPlanning: FakeCityPlanningSession(),
         hexInspection: inspection,
+        empire: FakeEmpireOverviewSession(player: testMapScene().player),
       ),
     );
   }

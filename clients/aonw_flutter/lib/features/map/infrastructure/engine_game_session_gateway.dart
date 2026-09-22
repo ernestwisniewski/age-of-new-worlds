@@ -13,6 +13,9 @@ import '../../combat/read_model/combat_view.dart';
 import '../../diplomacy/application/diplomacy_session_port.dart';
 import '../../diplomacy/infrastructure/engine_diplomacy_gateway.dart';
 import '../../diplomacy/read_model/diplomacy_view.dart';
+import '../../empire/application/empire_overview_session_port.dart';
+import '../../empire/infrastructure/engine_empire_overview_gateway.dart';
+import '../../empire/read_model/empire_overview_view.dart';
 import '../../local_game/application/local_game_session_port.dart';
 import '../../local_game/infrastructure/local_match_mapper.dart';
 import '../../logistics/application/unit_logistics_session_port.dart';
@@ -65,13 +68,15 @@ import 'recipient_projection_cache.dart';
 
 part 'engine_game_artifact_session.dart';
 part 'engine_game_city_planning_session.dart';
-part 'engine_game_session_close.dart';
 part 'engine_game_city_session.dart';
+part 'engine_game_empire_session.dart';
+part 'engine_game_session_capabilities.dart';
 part 'engine_game_hex_inspection_session.dart';
 part 'engine_game_production_session.dart';
 part 'engine_game_remote_session.dart';
 part 'engine_game_replay_session.dart';
 part 'engine_game_save_session.dart';
+part 'engine_game_session_close.dart';
 part 'engine_game_session_gateway_support.dart';
 part 'engine_game_turn_session.dart';
 part 'engine_game_worker_session.dart';
@@ -127,6 +132,7 @@ final class EngineGameSessionGateway
          mapper: unitActionMapper,
        ) {
     citySession = _EngineGameCitySession(this);
+    empireSession = _EngineGameEmpireSession(this);
     hexInspectionSession = _EngineGameHexInspectionSession(this);
     cityPlanningSession = _EngineGameCityPlanningSession(this);
     workerSession = _EngineGameWorkerSession(this);
@@ -152,6 +158,7 @@ final class EngineGameSessionGateway
   final LocalMatchMapper _localMatchMapper;
   final EngineUnitActionGateway _unitActions;
   late final CitySessionPort citySession;
+  late final EmpireOverviewSessionPort empireSession;
   late final HexInspectionSessionPort hexInspectionSession;
   late final CityPlanningSessionPort cityPlanningSession;
   late final WorkerSessionPort workerSession;
@@ -161,24 +168,6 @@ final class EngineGameSessionGateway
   late final GameSaveSessionPort saveSession;
   late final TurnSessionPort turnSession;
 
-  GameSessionCapabilities get capabilities => GameSessionCapabilities(
-    map: this,
-    hexInspection: hexInspectionSession,
-    cityPlanning: cityPlanningSession,
-    movement: this,
-    combat: this,
-    cities: citySession,
-    logistics: this,
-    workers: workerSession,
-    production: productionSession,
-    artifacts: artifactSession,
-    research: this,
-    diplomacy: this,
-    unitActions: this,
-    turns: turnSession,
-    localGame: this,
-    save: saveSession,
-  );
   AonwEngineSession? _session;
   MapScene? _scene;
   MapView? _map;

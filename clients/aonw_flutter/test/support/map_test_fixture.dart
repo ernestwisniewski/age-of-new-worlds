@@ -6,6 +6,7 @@ import 'package:aonw_flutter/features/combat/application/combat_session_port.dar
 import 'package:aonw_flutter/features/combat/read_model/combat_view.dart';
 import 'package:aonw_flutter/features/diplomacy/application/diplomacy_session_port.dart';
 import 'package:aonw_flutter/features/diplomacy/read_model/diplomacy_view.dart';
+import 'package:aonw_flutter/features/empire/application/empire_overview_session_port.dart';
 import 'package:aonw_flutter/features/local_game/application/local_game_session_port.dart';
 import 'package:aonw_flutter/features/logistics/application/unit_logistics_session_port.dart';
 import 'package:aonw_flutter/features/logistics/read_model/unit_logistics_view.dart';
@@ -37,22 +38,24 @@ import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 
 import 'city_economy_test_fixture.dart';
 import 'city_planning_test_fixture.dart';
+import 'empire_test_fixture.dart';
 import 'hex_inspection_test_fixture.dart';
 import 'pending_turn_actions_test_fixture.dart';
 
 export 'city_planning_test_fixture.dart';
+export 'empire_test_fixture.dart';
 export 'pending_turn_actions_test_fixture.dart';
 
 part 'city_test_fixture.dart';
-part 'map_scene_test_fixture.dart';
-part 'production_overview_game_fixture.dart';
-part 'pending_turn_actions_game_fixture.dart';
-part 'map_research_test_fixture.dart';
 part 'game_session_capabilities_test_fixture.dart';
 part 'local_game_test_fixture.dart';
 part 'map_combat_test_fixture.dart';
-part 'map_unit_test_fixture.dart';
 part 'map_movement_test_fixture.dart';
+part 'map_research_test_fixture.dart';
+part 'map_scene_test_fixture.dart';
+part 'map_unit_test_fixture.dart';
+part 'pending_turn_actions_game_fixture.dart';
+part 'production_overview_game_fixture.dart';
 
 typedef ProductionOverviewFixture = ({
   ProductionOptionsView options,

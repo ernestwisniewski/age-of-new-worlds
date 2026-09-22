@@ -39,9 +39,23 @@ older results and stale queries cannot hit a cached success.
 Transport validation: 64 Rust contract/runtime tests, 122 Dart SDK tests, all-target
 Clippy and the engine dependency check pass. Shared Rust/Dart fixtures reject
 missing and unknown fields and actor overrides. The SDK also rejects duplicate
-identities and inconsistent census lengths. The Flutter workflow, complete
-presentation and visual/input gates are the next integration stage; M7 is not
-marked complete.
+identities and inconsistent census lengths. Flutter uses the same required capability in local, online and replay sessions.
+Its mapper binds the result to the current stamp and exact owned entity set;
+late responses after revision, recipient, map, close or handoff changes are
+ignored. The on-demand workflow performs no idle polling. It preserves required
+research selection and pauses automatic turn navigation while inspected.
+
+The panel presents totals, readiness and composition charts, engine-ordered city
+comparisons, expandable unit groups and illustrated city navigation. Charts only
+normalize supplied values for drawing; no game yield or readiness is inferred.
+It supports six languages, 200% text and keyboard/gamepad dismissal. The shared
+side-action enum fixes button positions for this and subsequent HUD additions.
+Validation: 35 focused empire tests cover strict mapping, native transport, late
+responses, retry/resync, six languages at 200% text, three viewport goldens and
+MapScreen/replay navigation. The gamepad regression preserves the selected unit.
+Full Flutter regression, analysis and architecture gates are recorded in the
+execution plan. The larger M7 objective, diplomacy and activity requirements
+remain open.
 
 ## Query budget
 

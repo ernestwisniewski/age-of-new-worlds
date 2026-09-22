@@ -1,4 +1,5 @@
 import '../../diplomacy/application/diplomacy_state.dart';
+import '../../empire/application/empire_overview_state.dart';
 import '../../local_game/application/local_ai_turn_state.dart';
 import '../../local_game/application/local_handoff_state.dart';
 import '../../research/application/research_state.dart';
@@ -33,6 +34,7 @@ final class GameSessionReady extends GameSessionState {
     required this.localSave,
     this.commandFrame,
     this.inspection,
+    this.empireOverview,
   });
 
   factory GameSessionReady.initial(
@@ -51,6 +53,7 @@ final class GameSessionReady extends GameSessionState {
   );
 
   final HexInspectionState? inspection;
+  final EmpireOverviewState? empireOverview;
   final MapScene scene;
   final MapInteractionState interaction;
   final TurnPresentationQueue turnPresentations;
@@ -63,6 +66,22 @@ final class GameSessionReady extends GameSessionState {
   final MapCommandFrameView? commandFrame;
 
   PlayerMapView get recipient => scene.player;
+
+  GameSessionReady withEmpireOverview(EmpireOverviewState? value) =>
+      GameSessionReady(
+        scene: scene,
+        interaction: interaction,
+        turnPresentations: turnPresentations,
+        turnAction: turnAction,
+        research: research,
+        diplomacy: diplomacy,
+        localAiTurn: localAiTurn,
+        localHandoff: localHandoff,
+        localSave: localSave,
+        commandFrame: commandFrame,
+        inspection: inspection,
+        empireOverview: value,
+      );
 
   GameSessionReady withInspection(HexInspectionState? value) =>
       GameSessionReady(
@@ -77,6 +96,7 @@ final class GameSessionReady extends GameSessionState {
         localSave: localSave,
         commandFrame: commandFrame,
         inspection: value,
+        empireOverview: empireOverview,
       );
 
   GameSessionReady withInteraction(MapInteractionState value) =>
@@ -92,6 +112,7 @@ final class GameSessionReady extends GameSessionState {
         localSave: localSave,
         commandFrame: commandFrame,
         inspection: inspection,
+        empireOverview: empireOverview,
       );
 
   GameSessionReady withRecipient(
@@ -140,6 +161,7 @@ final class GameSessionReady extends GameSessionState {
       localSave: localSave,
       commandFrame: commandFrame,
       inspection: identityChanged ? null : inspection,
+      empireOverview: identityChanged ? null : empireOverview,
     );
   }
 
@@ -156,6 +178,7 @@ final class GameSessionReady extends GameSessionState {
         localSave: localSave,
         commandFrame: commandFrame,
         inspection: inspection,
+        empireOverview: empireOverview,
       );
 
   GameSessionReady withTurnAction(TurnActionState value) => GameSessionReady(
@@ -170,6 +193,7 @@ final class GameSessionReady extends GameSessionState {
     localSave: localSave,
     commandFrame: commandFrame,
     inspection: inspection,
+    empireOverview: empireOverview,
   );
 
   GameSessionReady withResearch(ResearchState value) => GameSessionReady(
@@ -184,6 +208,7 @@ final class GameSessionReady extends GameSessionState {
     localSave: localSave,
     commandFrame: commandFrame,
     inspection: inspection,
+    empireOverview: empireOverview,
   );
 
   GameSessionReady withDiplomacy(DiplomacyState value) => GameSessionReady(
@@ -198,6 +223,7 @@ final class GameSessionReady extends GameSessionState {
     localSave: localSave,
     commandFrame: commandFrame,
     inspection: inspection,
+    empireOverview: empireOverview,
   );
 
   GameSessionReady withLocalAiTurn(LocalAiTurnState value) => GameSessionReady(
@@ -212,6 +238,7 @@ final class GameSessionReady extends GameSessionState {
     localSave: localSave,
     commandFrame: commandFrame,
     inspection: value.blocksGameplay ? null : inspection,
+    empireOverview: value.blocksGameplay ? null : empireOverview,
   );
 
   GameSessionReady withLocalHandoff(LocalHandoffState value) =>
@@ -227,6 +254,7 @@ final class GameSessionReady extends GameSessionState {
         localSave: localSave,
         commandFrame: commandFrame,
         inspection: value.blocksGameplay ? null : inspection,
+        empireOverview: value.blocksGameplay ? null : empireOverview,
       );
 
   GameSessionReady withLocalSave(LocalSaveState value) => GameSessionReady(
@@ -241,6 +269,7 @@ final class GameSessionReady extends GameSessionState {
     localSave: value,
     commandFrame: commandFrame,
     inspection: inspection,
+    empireOverview: empireOverview,
   );
 
   GameSessionReady completeTurnPresentation() =>

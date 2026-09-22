@@ -3669,4 +3669,110 @@ class AonwLocalizationsNl extends AonwLocalizations {
   @override
   String get cityArtifactContribution =>
       'Bijdrage van artefacten aan deze stad';
+
+  @override
+  String get commonEmpire => 'Empire';
+
+  @override
+  String get globalHudCloseEmpire => 'Sluit imperium';
+
+  @override
+  String get unitsSection => 'Eenheden';
+
+  @override
+  String get commonCities => 'Steden';
+
+  @override
+  String get empireStatsTitle => 'Empire-status';
+
+  @override
+  String get empireStatsSubtitle =>
+      'Een snelle lezing van paraatheid, compositie en stadsgroei';
+
+  @override
+  String get empireStatsReadinessTitle => 'Eenheid gereed';
+
+  @override
+  String get empireStatsUnitCompositionTitle => 'Samenstelling van de eenheid';
+
+  @override
+  String get empireStatsCityComparisonTitle => 'Vergelijking van steden';
+
+  @override
+  String get empireStatsOrders => 'Met bestellingen';
+
+  @override
+  String get empireStatsNoMovement => 'Geen beweging';
+
+  @override
+  String get empireStatsAveragePopulation => 'Gem. knal.';
+
+  @override
+  String get empireStatsTotalBuildings => 'Gebouwen';
+
+  @override
+  String get empireStatsStoredArtifacts => 'Artefacten';
+
+  @override
+  String get empireStatsTerritory => 'Grondgebied';
+
+  @override
+  String get empireStatsCitiesProducing => 'Productie';
+
+  @override
+  String get empireStatsOther => 'Ander';
+
+  @override
+  String get empireStatsEmptyUnits => 'Geen eenheden om te analyseren';
+
+  @override
+  String get empireStatsEmptyCities => 'Geen steden om te analyseren';
+
+  @override
+  String get empireStatsMetricPopulation => 'Knal.';
+
+  @override
+  String get empireStatsMetricProduction => 'Prod.';
+
+  @override
+  String get empireStatsMetricFood => 'Voedsel';
+
+  @override
+  String get empireStatsMetricGold => 'Goud';
+
+  @override
+  String get empireUnitsEmptyTitle => 'Geen eenheden';
+
+  @override
+  String get empireUnitsEmptyBody =>
+      'Nieuwe eenheden zullen hier verschijnen na stadsproductie of evenementenrekrutering.';
+
+  @override
+  String get empireCitiesEmptyTitle => 'Geen steden';
+
+  @override
+  String get empireCitiesEmptyBody =>
+      'Vind je eerste stad met een kolonist om productie-, wetenschaps- en imperiumgrenzen te ontgrendelen.';
+
+  @override
+  String get empireShowUnitTooltip => 'Toon eenheid op de kaart';
+
+  @override
+  String get empireShowCityTooltip => 'Toon stad op de kaart';
+
+  @override
+  String empireText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'loading': 'Imperiumoverzicht laden',
+      'failed': 'Het imperiumoverzicht kon niet worden geladen.',
+      'ready': 'Gereed',
+      'population': 'Bevolking',
+      'science': 'Wetenschap',
+      'defense': 'Verdediging',
+      'producing': 'In productie',
+      'idle': 'Inactief',
+      'other': 'Empire',
+    });
+    return '$_temp0';
+  }
 }

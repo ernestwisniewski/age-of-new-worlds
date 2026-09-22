@@ -1460,5 +1460,42 @@
   "diplomacyTradeTerms": "Unidades por turno: {amount} · Oro por turno: {gold} · Turnos restantes: {turns}",
   "diplomacyAwaitingResponse": "Esperando respuesta",
   "cityStoredArtifacts": "Artefactos almacenados",
-  "cityArtifactContribution": "Aporte de los artefactos a esta ciudad"
+  "cityArtifactContribution": "Aporte de los artefactos a esta ciudad",
+  "commonEmpire": "Imperio",
+  "globalHudCloseEmpire": "Cerrar imperio",
+  "unitsSection": "Unidades",
+  "commonCities": "Ciudades",
+  "empireStatsTitle": "Estado del imperio",
+  "empireStatsSubtitle": "Una lectura rápida de preparación, composición y crecimiento urbano",
+  "empireStatsReadinessTitle": "Preparación de unidades",
+  "empireStatsUnitCompositionTitle": "Composición de unidades",
+  "empireStatsCityComparisonTitle": "Comparación de ciudades",
+  "empireStatsOrders": "Con órdenes",
+  "empireStatsNoMovement": "Sin movimiento",
+  "empireStatsAveragePopulation": "Pob. media",
+  "empireStatsTotalBuildings": "Edificios",
+  "empireStatsStoredArtifacts": "Artefactos",
+  "empireStatsTerritory": "Territorio",
+  "empireStatsCitiesProducing": "Producción",
+  "empireStatsOther": "Otro",
+  "empireStatsEmptyUnits": "No hay unidades que analizar",
+  "empireStatsEmptyCities": "No hay ciudades que analizar",
+  "empireStatsMetricPopulation": "Pob.",
+  "empireStatsMetricProduction": "Prod.",
+  "empireStatsMetricFood": "Alimento",
+  "empireStatsMetricGold": "Oro",
+  "empireUnitsEmptyTitle": "Sin unidades",
+  "empireUnitsEmptyBody": "Las nuevas unidades aparecerán aquí tras la producción de ciudad o el reclutamiento por evento.",
+  "empireCitiesEmptyTitle": "Sin ciudades",
+  "empireCitiesEmptyBody": "Funda tu primera ciudad con un colono para desbloquear producción, ciencia y fronteras del imperio.",
+  "empireShowUnitTooltip": "Mostrar unidad en el mapa",
+  "empireShowCityTooltip": "Mostrar ciudad en el mapa",
+  "empireText": "{key, select, loading{Cargando el resumen del imperio} failed{No se pudo cargar el resumen del imperio.} ready{Listas} population{Población} science{Ciencia} defense{Defensa} producing{Produciendo} idle{Inactiva} other{Imperio}}",
+  "@empireText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  }
 }

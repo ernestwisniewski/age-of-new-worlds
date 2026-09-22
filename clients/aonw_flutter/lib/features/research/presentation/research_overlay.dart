@@ -118,7 +118,7 @@ final class ResearchOverlay extends StatelessWidget {
 
   Widget _trigger(BuildContext context, ResearchCopy copy, bool open) =>
       Positioned(
-        top: AonwHudSideMenuLayout.actionTop(context, 1),
+        top: AonwHudSideMenuLayout.actionTop(context, AonwHudSideAction.research),
         left: AonwHudSideMenuLayout.left(context),
         child: AonwHudIconButton(
           key: const ValueKey('open-research'),

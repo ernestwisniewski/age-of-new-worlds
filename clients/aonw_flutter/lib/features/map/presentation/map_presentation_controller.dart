@@ -187,6 +187,9 @@ final class MapPresentationController extends ChangeNotifier {
   void inspectHex(MapHexCoordinate coordinate) =>
       _coordinator.inspectHex(coordinate);
 
+  void inspectEmpire() => _coordinator.inspectEmpire();
+  void closeEmpireOverview() => _coordinator.closeEmpireOverview();
+
   void closeHexInspection() => _coordinator.closeHexInspection();
 
   void toggleMoveTargeting() => _coordinator.toggleMoveTargeting();

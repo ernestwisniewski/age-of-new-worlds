@@ -38,6 +38,7 @@ export 'protocol_response.dart';
 export 'protocol_values.dart';
 
 part 'protocol_city_request.dart';
+part 'protocol_empire_request.dart';
 part 'protocol_artifact_request.dart';
 part 'protocol_diplomacy_request.dart';
 part 'protocol_production_request.dart';
@@ -113,15 +114,6 @@ final class AonwClientRequest {
       AonwClientRequest._({
         'type': 'query',
         'query': {'type': 'cityPlanning', 'expectedRevision': expectedRevision},
-      });
-
-  factory AonwClientRequest.empireOverview({required int expectedRevision}) =>
-      AonwClientRequest._({
-        'type': 'query',
-        'query': {
-          'type': 'empireOverview',
-          'expectedRevision': expectedRevision,
-        },
       });
 
   factory AonwClientRequest.pendingTurnActions({

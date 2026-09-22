@@ -43,7 +43,7 @@ final class ObjectiveOverlay extends StatelessWidget {
       children: [
         if (!blockingOutcome)
           Positioned(
-            top: AonwHudSideMenuLayout.actionTop(context, 0),
+            top: AonwHudSideMenuLayout.actionTop(context, AonwHudSideAction.objectives),
             left: AonwHudSideMenuLayout.left(context),
             child: AonwHudIconButton(
               key: const ValueKey('open-objectives'),

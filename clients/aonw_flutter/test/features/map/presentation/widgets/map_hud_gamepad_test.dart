@@ -22,6 +22,24 @@ import '../../../../support/map_test_fixture.dart';
 import '../../../../support/recording_game_audio.dart';
 
 void main() {
+  testWidgets('B closes empire inspection without losing the selected unit', (
+    tester,
+  ) async {
+    final harness = await _Harness.mount(tester);
+    harness.controller.selectUnit('preview-commander');
+    await tester.pumpAndSettle();
+    final selected = harness.ready.interaction;
+    await tester.tap(find.byKey(const ValueKey('open-empire')));
+    await tester.pumpAndSettle();
+    expect(harness.ready.empireOverview, isNotNull);
+    await harness.press(tester, GamepadButton.b);
+    expect(find.byKey(const ValueKey('close-empire')), findsNothing);
+    expect(harness.ready.empireOverview, isNull);
+    expect(harness.ready.interaction, same(selected));
+    expect(harness.session.endTurnCalls, 0);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('routes held buttons to HUD and panel without moving the map', (
     tester,
   ) async {

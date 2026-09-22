@@ -210,6 +210,7 @@ void main() {
           FakeGameSession.success(scene),
           cityPlanning: FakeCityPlanningSession(),
           hexInspection: inspection,
+          empire: FakeEmpireOverviewSession(player: testMapScene().player),
         ),
       );
       addTearDown(controller.dispose);

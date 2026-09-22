@@ -3583,4 +3583,110 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String get cityArtifactContribution => 'Wkład artefaktów w bilans miasta';
+
+  @override
+  String get commonEmpire => 'Imperium';
+
+  @override
+  String get globalHudCloseEmpire => 'Zamknij imperium';
+
+  @override
+  String get unitsSection => 'Jednostki';
+
+  @override
+  String get commonCities => 'Miasta';
+
+  @override
+  String get empireStatsTitle => 'Stan imperium';
+
+  @override
+  String get empireStatsSubtitle =>
+      'Szybki obraz gotowości, składu i rozwoju miast';
+
+  @override
+  String get empireStatsReadinessTitle => 'Gotowość jednostek';
+
+  @override
+  String get empireStatsUnitCompositionTitle => 'Skład jednostek';
+
+  @override
+  String get empireStatsCityComparisonTitle => 'Porównanie miast';
+
+  @override
+  String get empireStatsOrders => 'Z rozkazami';
+
+  @override
+  String get empireStatsNoMovement => 'Bez ruchu';
+
+  @override
+  String get empireStatsAveragePopulation => 'Śr. pop.';
+
+  @override
+  String get empireStatsTotalBuildings => 'Budynki';
+
+  @override
+  String get empireStatsStoredArtifacts => 'Artefakty';
+
+  @override
+  String get empireStatsTerritory => 'Terytorium';
+
+  @override
+  String get empireStatsCitiesProducing => 'Produkcja';
+
+  @override
+  String get empireStatsOther => 'Inne';
+
+  @override
+  String get empireStatsEmptyUnits => 'Brak jednostek do analizy';
+
+  @override
+  String get empireStatsEmptyCities => 'Brak miast do analizy';
+
+  @override
+  String get empireStatsMetricPopulation => 'Pop.';
+
+  @override
+  String get empireStatsMetricProduction => 'Prod.';
+
+  @override
+  String get empireStatsMetricFood => 'Żyw.';
+
+  @override
+  String get empireStatsMetricGold => 'Złoto';
+
+  @override
+  String get empireUnitsEmptyTitle => 'Brak jednostek';
+
+  @override
+  String get empireUnitsEmptyBody =>
+      'Nowe jednostki pojawią się tutaj po produkcji w mieście albo rekrutacji z wydarzeń.';
+
+  @override
+  String get empireCitiesEmptyTitle => 'Brak miast';
+
+  @override
+  String get empireCitiesEmptyBody =>
+      'Załóż pierwsze miasto osadnikiem, aby odblokować produkcję, naukę i granice imperium.';
+
+  @override
+  String get empireShowUnitTooltip => 'Pokaż jednostkę na mapie';
+
+  @override
+  String get empireShowCityTooltip => 'Pokaż miasto na mapie';
+
+  @override
+  String empireText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'loading': 'Wczytywanie przeglądu imperium',
+      'failed': 'Nie udało się wczytać przeglądu imperium.',
+      'ready': 'Gotowe',
+      'population': 'Populacja',
+      'science': 'Nauka',
+      'defense': 'Obrona',
+      'producing': 'Produkuje',
+      'idle': 'Bezczynne',
+      'other': 'Imperium',
+    });
+    return '$_temp0';
+  }
 }

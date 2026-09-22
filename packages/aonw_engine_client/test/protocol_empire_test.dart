@@ -13,9 +13,7 @@ void main() {
   });
   test('empire request carries revision without an actor override', () {
     final request =
-        jsonDecode(
-              AonwClientRequest.empireOverview(expectedRevision: 8).toJson(),
-            )
+        jsonDecode(AonwEmpireRequest.overview(expectedRevision: 8).toJson())
             as Map;
     expect(request['request'], {
       'type': 'query',

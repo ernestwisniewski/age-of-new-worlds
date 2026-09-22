@@ -2,6 +2,7 @@ import '../../artifacts/application/artifact_session_port.dart';
 import '../../cities/application/city_session_port.dart';
 import '../../combat/application/combat_session_port.dart';
 import '../../diplomacy/application/diplomacy_session_port.dart';
+import '../../empire/application/empire_overview_session_port.dart';
 import '../../local_game/application/local_game_session_port.dart';
 import '../../logistics/application/unit_logistics_session_port.dart';
 import '../../production/application/production_session_port.dart';
@@ -21,6 +22,7 @@ final class GameSessionCapabilities {
   const GameSessionCapabilities({
     required this.map,
     required this.hexInspection,
+    required this.empire,
     required this.cityPlanning,
     required this.movement,
     required this.combat,
@@ -43,6 +45,7 @@ final class GameSessionCapabilities {
   final MapSessionPort map;
   final CityPlanningSessionPort cityPlanning;
   final HexInspectionSessionPort hexInspection;
+  final EmpireOverviewSessionPort empire;
   final MovementSessionPort movement;
   final CombatSessionPort combat;
   final CitySessionPort cities;
@@ -65,6 +68,7 @@ extension NetworkGameSessionCapabilities on GameSessionCapabilities {
         readOnly: readOnly,
         map: map,
         hexInspection: hexInspection,
+        empire: empire,
         cityPlanning: cityPlanning,
         movement: movement,
         combat: combat,
@@ -90,6 +94,7 @@ extension ReadOnlyGameSessionCapabilities on GameSessionCapabilities {
         readOnly: true,
         map: map,
         hexInspection: hexInspection,
+        empire: empire,
         cityPlanning: cityPlanning,
         movement: movement,
         combat: combat,

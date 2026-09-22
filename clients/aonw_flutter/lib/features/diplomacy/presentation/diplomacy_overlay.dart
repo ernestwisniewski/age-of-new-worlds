@@ -115,7 +115,7 @@ final class DiplomacyOverlay extends StatelessWidget {
   );
 
   Widget _trigger(BuildContext context, DiplomacyCopy copy) => Positioned(
-    top: AonwHudSideMenuLayout.actionTop(context, 2),
+    top: AonwHudSideMenuLayout.actionTop(context, AonwHudSideAction.diplomacy),
     left: AonwHudSideMenuLayout.left(context),
     child: AonwHudIconButton(
       key: const ValueKey('open-diplomacy'),

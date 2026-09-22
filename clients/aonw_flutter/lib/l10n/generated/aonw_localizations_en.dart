@@ -3568,4 +3568,110 @@ class AonwLocalizationsEn extends AonwLocalizations {
 
   @override
   String get cityArtifactContribution => 'Artifact contribution to this city';
+
+  @override
+  String get commonEmpire => 'Empire';
+
+  @override
+  String get globalHudCloseEmpire => 'Close empire';
+
+  @override
+  String get unitsSection => 'Units';
+
+  @override
+  String get commonCities => 'Cities';
+
+  @override
+  String get empireStatsTitle => 'Empire status';
+
+  @override
+  String get empireStatsSubtitle =>
+      'A quick read of readiness, composition, and city growth';
+
+  @override
+  String get empireStatsReadinessTitle => 'Unit readiness';
+
+  @override
+  String get empireStatsUnitCompositionTitle => 'Unit composition';
+
+  @override
+  String get empireStatsCityComparisonTitle => 'City comparison';
+
+  @override
+  String get empireStatsOrders => 'With orders';
+
+  @override
+  String get empireStatsNoMovement => 'No movement';
+
+  @override
+  String get empireStatsAveragePopulation => 'Avg. pop.';
+
+  @override
+  String get empireStatsTotalBuildings => 'Buildings';
+
+  @override
+  String get empireStatsStoredArtifacts => 'Artifacts';
+
+  @override
+  String get empireStatsTerritory => 'Territory';
+
+  @override
+  String get empireStatsCitiesProducing => 'Production';
+
+  @override
+  String get empireStatsOther => 'Other';
+
+  @override
+  String get empireStatsEmptyUnits => 'No units to analyze';
+
+  @override
+  String get empireStatsEmptyCities => 'No cities to analyze';
+
+  @override
+  String get empireStatsMetricPopulation => 'Pop.';
+
+  @override
+  String get empireStatsMetricProduction => 'Prod.';
+
+  @override
+  String get empireStatsMetricFood => 'Food';
+
+  @override
+  String get empireStatsMetricGold => 'Gold';
+
+  @override
+  String get empireUnitsEmptyTitle => 'No units';
+
+  @override
+  String get empireUnitsEmptyBody =>
+      'New units will appear here after city production or event recruitment.';
+
+  @override
+  String get empireCitiesEmptyTitle => 'No cities';
+
+  @override
+  String get empireCitiesEmptyBody =>
+      'Found your first city with a settler to unlock production, science, and empire borders.';
+
+  @override
+  String get empireShowUnitTooltip => 'Show unit on the map';
+
+  @override
+  String get empireShowCityTooltip => 'Show city on the map';
+
+  @override
+  String empireText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'loading': 'Loading empire overview',
+      'failed': 'The empire overview could not be loaded.',
+      'ready': 'Ready',
+      'population': 'Population',
+      'science': 'Science',
+      'defense': 'Defense',
+      'producing': 'Producing',
+      'idle': 'Idle',
+      'other': 'Empire',
+    });
+    return '$_temp0';
+  }
 }

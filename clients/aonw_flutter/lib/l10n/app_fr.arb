@@ -1460,5 +1460,42 @@
   "diplomacyTradeTerms": "Unités par tour : {amount} · Or par tour : {gold} · Tours restants : {turns}",
   "diplomacyAwaitingResponse": "En attente d’une réponse",
   "cityStoredArtifacts": "Artefacts conservés",
-  "cityArtifactContribution": "Contribution des artefacts à cette ville"
+  "cityArtifactContribution": "Contribution des artefacts à cette ville",
+  "commonEmpire": "Empire",
+  "globalHudCloseEmpire": "Fermez l'empire",
+  "unitsSection": "Unités",
+  "commonCities": "Villes",
+  "empireStatsTitle": "Statut Empire",
+  "empireStatsSubtitle": "Une lecture rapide de la préparation, de la composition et de la croissance de la ville",
+  "empireStatsReadinessTitle": "Préparation de l'unité",
+  "empireStatsUnitCompositionTitle": "Composition de l'unité",
+  "empireStatsCityComparisonTitle": "Comparaison des villes",
+  "empireStatsOrders": "Avec des ordres",
+  "empireStatsNoMovement": "Pas de mouvement",
+  "empireStatsAveragePopulation": "- Oui.",
+  "empireStatsTotalBuildings": "Bâtiments",
+  "empireStatsStoredArtifacts": "Artefacts",
+  "empireStatsTerritory": "Territoire",
+  "empireStatsCitiesProducing": "Production",
+  "empireStatsOther": "Autres",
+  "empireStatsEmptyUnits": "Aucune unité à analyser",
+  "empireStatsEmptyCities": "Aucune ville à analyser",
+  "empireStatsMetricPopulation": "Père.",
+  "empireStatsMetricProduction": "Produit.",
+  "empireStatsMetricFood": "Produits alimentaires",
+  "empireStatsMetricGold": "Or",
+  "empireUnitsEmptyTitle": "Pas d'unités",
+  "empireUnitsEmptyBody": "De nouvelles unités apparaîtront ici après la production urbaine ou le recrutement d'événements.",
+  "empireCitiesEmptyTitle": "Pas de villes",
+  "empireCitiesEmptyBody": "Trouvé votre première ville avec un colon pour débloquer la production, la science, et les frontières de l'empire.",
+  "empireShowUnitTooltip": "Afficher l'unité sur la carte",
+  "empireShowCityTooltip": "Montrer la ville sur la carte",
+  "empireText": "{key, select, loading{Chargement de la vue de l’empire} failed{Impossible de charger la vue de l’empire.} ready{Prêtes} population{Population} science{Science} defense{Défense} producing{En production} idle{Inactive} other{Empire}}",
+  "@empireText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  }
 }

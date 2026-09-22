@@ -10,6 +10,7 @@ import '../../combat/application/combat_workflow.dart';
 import '../../combat/read_model/combat_view.dart';
 import '../../diplomacy/application/diplomacy_workflow.dart';
 import '../../diplomacy/read_model/diplomacy_view.dart';
+import '../../empire/application/empire_overview_workflow.dart';
 import '../../local_game/application/local_ai_turn_state.dart';
 import '../../local_game/application/local_game_catalog.dart';
 import '../../local_game/application/local_game_session_port.dart';
@@ -59,20 +60,20 @@ import 'movement_command_runner.dart';
 import 'network_game_session_port.dart';
 import 'unit_action_workflow.dart';
 
-part 'map_coordinator_view_mode.dart';
-part 'map_coordinator_viewer.dart';
 part 'map_coordinator_actions.dart';
-part 'map_coordinator_production_inspection.dart';
-part 'map_coordinator_city_inspection.dart';
-part 'map_coordinator_cancellation.dart';
-part 'map_coordinator_local_save.dart';
 part 'map_coordinator_autosave.dart';
+part 'map_coordinator_cancellation.dart';
+part 'map_coordinator_city_inspection.dart';
+part 'map_coordinator_local_save.dart';
 part 'map_coordinator_local_turns.dart';
+part 'map_coordinator_movement.dart';
 part 'map_coordinator_network.dart';
+part 'map_coordinator_production_inspection.dart';
 part 'map_coordinator_selection.dart';
 part 'map_coordinator_targeting.dart';
 part 'map_coordinator_turn_navigation.dart';
-part 'map_coordinator_movement.dart';
+part 'map_coordinator_view_mode.dart';
+part 'map_coordinator_viewer.dart';
 
 typedef MapDiagnosticReporter =
     void Function(String code, Object error, StackTrace stackTrace);
@@ -160,6 +161,10 @@ final class MapCoordinator {
     onFailure: _turnNavigationFailure,
   );
   final MapSessionPort _session;
+  late final EmpireOverviewWorkflow _empire = EmpireOverviewWorkflow(
+    session: _capabilities.empire,
+    diagnosticReporter: _diagnosticReporter,
+  );
   late final HexInspectionWorkflow _hexInspection = HexInspectionWorkflow(
     session: _capabilities.hexInspection,
     diagnosticReporter: _diagnosticReporter,
@@ -289,6 +294,21 @@ final class MapCoordinator {
       return false;
     }
   }
+
+  void inspectEmpire() {
+    if (!_inspectionActive()) return;
+    final generation = _loadGeneration;
+    unawaited(
+      _empire.inspect(
+        readState: () => _state,
+        publish: _setState,
+        isDisposed: () => !_isCurrent(generation),
+      ),
+    );
+  }
+
+  void closeEmpireOverview() =>
+      _empire.close(readState: () => _state, publish: _setState);
 
   void inspectHex(MapHexCoordinate coordinate) {
     if (!_inspectionActive()) return;

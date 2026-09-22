@@ -4,6 +4,15 @@ import '../aonw_tokens.dart';
 
 enum AonwHudElevation { flat, raised, floating, modal }
 
+enum AonwHudSideAction {
+  objectives,
+  research,
+  diplomacy,
+  empire,
+  save,
+  mapMode,
+}
+
 abstract final class AonwHudSideMenuLayout {
   static const extent = 44.0;
   static const itemGap = 4.0;
@@ -21,13 +30,13 @@ abstract final class AonwHudSideMenuLayout {
     return MediaQuery.paddingOf(context).top + (compactPortrait ? 86 : 70);
   }
 
-  static double actionTop(BuildContext context, int index) =>
+  static double actionTop(BuildContext context, AonwHudSideAction action) =>
       top(context) +
       extent +
       itemGap +
       separatorHeight +
       itemGap +
-      index * (extent + itemGap);
+      action.index * (extent + itemGap);
 
   static double panelLeft(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 700;

@@ -5,11 +5,17 @@ GameSessionCapabilities testGameSessionCapabilities(
   MapSessionPort? map,
   CityPlanningSessionPort? cityPlanning,
   HexInspectionSessionPort? hexInspection,
+  EmpireOverviewSessionPort? empire,
   CitySessionPort? cities,
   MovementSessionPort? movement,
   GameSaveSessionPort? save,
 }) => GameSessionCapabilities(
   map: map ?? session,
+  empire:
+      empire ??
+      FakeEmpireOverviewSession(
+        player: (session.scene ?? testMapScene()).player,
+      ),
   cityPlanning: cityPlanning ?? FakeCityPlanningSession(),
   hexInspection:
       hexInspection ??

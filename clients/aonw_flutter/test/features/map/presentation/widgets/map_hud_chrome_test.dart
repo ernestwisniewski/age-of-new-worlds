@@ -76,6 +76,7 @@ void main() {
     expect(find.byKey(const ValueKey('open-research')), findsOneWidget);
     expect(find.byKey(const ValueKey('open-diplomacy')), findsOneWidget);
     expect(find.byKey(const ValueKey('open-objectives')), findsOneWidget);
+    expect(find.byKey(const ValueKey('open-empire')), findsOneWidget);
     expect(find.byKey(const ValueKey('map-selection-panel')), findsOneWidget);
     expect(
       tester.getSize(find.byKey(const ValueKey('resource-turn'))).height,
@@ -103,11 +104,11 @@ void main() {
     );
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('save-game'))),
-      const Offset(8, 292),
+      const Offset(8, 340),
     );
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('map-view-mode-toggle'))),
-      const Offset(8, 340),
+      const Offset(8, 388),
     );
     expect(tester.takeException(), isNull);
   });

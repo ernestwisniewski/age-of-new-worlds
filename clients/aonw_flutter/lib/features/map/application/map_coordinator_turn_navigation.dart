@@ -35,6 +35,7 @@ extension MapCoordinatorTurnNavigation on MapCoordinator {
         current == null ||
         current.turnAction.inFlight ||
         current.inspection != null ||
+        current.empireOverview != null ||
         current.recipient.turnView.ownSubmitted ||
         current.recipient.turnView.ownState != RecipientTurnStateView.active) {
       return null;

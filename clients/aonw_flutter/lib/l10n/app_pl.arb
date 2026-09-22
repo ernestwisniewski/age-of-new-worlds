@@ -846,5 +846,42 @@
   "diplomacyTradeTerms": "Jednostki zasobu na turę: {amount} · Złoto na turę: {gold} · Pozostałe tury: {turns}",
   "diplomacyAwaitingResponse": "Oczekuje na odpowiedź",
   "cityStoredArtifacts": "Przechowywane artefakty",
-  "cityArtifactContribution": "Wkład artefaktów w bilans miasta"
+  "cityArtifactContribution": "Wkład artefaktów w bilans miasta",
+  "commonEmpire": "Imperium",
+  "globalHudCloseEmpire": "Zamknij imperium",
+  "unitsSection": "Jednostki",
+  "commonCities": "Miasta",
+  "empireStatsTitle": "Stan imperium",
+  "empireStatsSubtitle": "Szybki obraz gotowości, składu i rozwoju miast",
+  "empireStatsReadinessTitle": "Gotowość jednostek",
+  "empireStatsUnitCompositionTitle": "Skład jednostek",
+  "empireStatsCityComparisonTitle": "Porównanie miast",
+  "empireStatsOrders": "Z rozkazami",
+  "empireStatsNoMovement": "Bez ruchu",
+  "empireStatsAveragePopulation": "Śr. pop.",
+  "empireStatsTotalBuildings": "Budynki",
+  "empireStatsStoredArtifacts": "Artefakty",
+  "empireStatsTerritory": "Terytorium",
+  "empireStatsCitiesProducing": "Produkcja",
+  "empireStatsOther": "Inne",
+  "empireStatsEmptyUnits": "Brak jednostek do analizy",
+  "empireStatsEmptyCities": "Brak miast do analizy",
+  "empireStatsMetricPopulation": "Pop.",
+  "empireStatsMetricProduction": "Prod.",
+  "empireStatsMetricFood": "Żyw.",
+  "empireStatsMetricGold": "Złoto",
+  "empireUnitsEmptyTitle": "Brak jednostek",
+  "empireUnitsEmptyBody": "Nowe jednostki pojawią się tutaj po produkcji w mieście albo rekrutacji z wydarzeń.",
+  "empireCitiesEmptyTitle": "Brak miast",
+  "empireCitiesEmptyBody": "Załóż pierwsze miasto osadnikiem, aby odblokować produkcję, naukę i granice imperium.",
+  "empireShowUnitTooltip": "Pokaż jednostkę na mapie",
+  "empireShowCityTooltip": "Pokaż miasto na mapie",
+  "empireText": "{key, select, loading{Wczytywanie przeglądu imperium} failed{Nie udało się wczytać przeglądu imperium.} ready{Gotowe} population{Populacja} science{Nauka} defense{Obrona} producing{Produkuje} idle{Bezczynne} other{Imperium}}",
+  "@empireText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  }
 }

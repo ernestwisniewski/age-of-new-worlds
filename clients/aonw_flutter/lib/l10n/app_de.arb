@@ -1460,5 +1460,42 @@
   "diplomacyTradeTerms": "Ressourceneinheiten pro Runde: {amount} · Gold pro Runde: {gold} · Verbleibende Runden: {turns}",
   "diplomacyAwaitingResponse": "Antwort ausstehend",
   "cityStoredArtifacts": "Gelagerte Artefakte",
-  "cityArtifactContribution": "Beitrag der Artefakte zu dieser Stadt"
+  "cityArtifactContribution": "Beitrag der Artefakte zu dieser Stadt",
+  "commonEmpire": "Imperium",
+  "globalHudCloseEmpire": "Imperium schließen",
+  "unitsSection": "Einheiten",
+  "commonCities": "Städte",
+  "empireStatsTitle": "Imperiumsstatus",
+  "empireStatsSubtitle": "Ein schneller Überblick über Bereitschaft, Zusammensetzung und Stadtwachstum",
+  "empireStatsReadinessTitle": "Einheitsbereitschaft",
+  "empireStatsUnitCompositionTitle": "Einheitszusammensetzung",
+  "empireStatsCityComparisonTitle": "Stadtvergleich",
+  "empireStatsOrders": "Mit Befehlen",
+  "empireStatsNoMovement": "Keine Bewegung",
+  "empireStatsAveragePopulation": "Ø Bev.",
+  "empireStatsTotalBuildings": "Gebäude",
+  "empireStatsStoredArtifacts": "Artefakte",
+  "empireStatsTerritory": "Gebiet",
+  "empireStatsCitiesProducing": "Produktion",
+  "empireStatsOther": "Sonstiges",
+  "empireStatsEmptyUnits": "Keine Einheiten zur Analyse",
+  "empireStatsEmptyCities": "Keine Städte zur Analyse",
+  "empireStatsMetricPopulation": "Bev.",
+  "empireStatsMetricProduction": "Prod.",
+  "empireStatsMetricFood": "Nahrung",
+  "empireStatsMetricGold": "Gold",
+  "empireUnitsEmptyTitle": "Keine Einheiten",
+  "empireUnitsEmptyBody": "Neue Einheiten erscheinen hier nach Stadtproduktion oder Ereignisrekrutierung.",
+  "empireCitiesEmptyTitle": "Keine Städte",
+  "empireCitiesEmptyBody": "Gründe deine erste Stadt mit einem Siedler, um Produktion, Wissenschaft und Imperiumsgrenzen freizuschalten.",
+  "empireShowUnitTooltip": "Einheit auf der Karte anzeigen",
+  "empireShowCityTooltip": "Stadt auf der Karte anzeigen",
+  "empireText": "{key, select, loading{Imperiumsübersicht wird geladen} failed{Die Imperiumsübersicht konnte nicht geladen werden.} ready{Bereit} population{Bevölkerung} science{Wissenschaft} defense{Verteidigung} producing{Produziert} idle{Inaktiv} other{Imperium}}",
+  "@empireText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../audio/presentation/game_audio_actions.dart';
 import '../../../diplomacy/application/diplomacy_state.dart';
 import '../../../diplomacy/presentation/diplomacy_overlay.dart';
+import '../../../empire/presentation/empire_overview_overlay.dart';
 import '../../../objectives/presentation/objective_overlay.dart';
 import '../../../players/presentation/player_overlay.dart';
 import '../../../players/presentation/player_rail.dart';
@@ -15,13 +16,17 @@ import '../../application/game_session_state.dart';
 import '../../application/network_game_session_port.dart';
 import '../../read_model/map_scene.dart';
 import '../../read_model/pending_action_view.dart';
+import '../../read_model/player_map_view.dart';
 import '../map_presentation_controller.dart';
+
+part 'map_hud_empire.dart';
 
 enum _MapHudPanel {
   players,
   objectives,
   research,
   diplomacy,
+  empire,
   gold,
   science,
   stability,
@@ -111,6 +116,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
         oldWidget.scene.map.contentHash != widget.scene.map.contentHash ||
         oldWidget.scene.player.actorPlayerId !=
             widget.scene.player.actorPlayerId;
+    _refreshEmpireAfter(oldWidget, sceneChanged);
     final selectionBecameRequired =
         oldWidget.scene.player.pendingAction is! PendingResearchSelectionView &&
         _researchSelectionRequired;
@@ -123,6 +129,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
         sceneChanged ||
         selectionBecameRequired ||
         matchBecameTerminal) {
+      _clearHiddenEmpire();
       _openPanel = null;
     }
   }
@@ -151,6 +158,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     if (_researchWasFocused != _researchFocused) {
       _researchWasFocused = _researchFocused;
       if (_researchFocused || !_researchSelectionRequired) {
+        _leaveEmpire();
         setState(() => _openPanel = null);
       }
       if (_researchFocused) context.playGameSound(GameSoundCue.technology);
@@ -161,6 +169,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     _productionWasOpen = _productionOpen;
     _workerActionsWereOpen = _workerActionsOpen;
     if (!becameOpen || _openPanel == null) return;
+    _leaveEmpire();
     setState(() => _openPanel = null);
     context.playGameSound(GameSoundCue.uiPanelClose);
   }
@@ -222,6 +231,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
             onDiplomacy: locked ? null : _openPlayerDiplomacy,
           ),
         _resources(effectivePanel, locked),
+        _empire(effectivePanel, locked),
         _discoveries(),
       ],
     );
@@ -253,7 +263,10 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
 
   _MapHudPanel? get _effectivePanel {
     if (widget.blocked || _terminal) return null;
-    if (_openPanel == _MapHudPanel.players) return _openPanel;
+    if (_openPanel == _MapHudPanel.players ||
+        _openPanel == _MapHudPanel.empire) {
+      return _openPanel;
+    }
     if (ResourcePopup.values.any((kind) => kind.name == _openPanel?.name)) {
       return _openPanel;
     }
@@ -261,6 +274,9 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
         ? _MapHudPanel.research
         : _openPanel;
   }
+
+  void _changeOpenPanel(_MapHudPanel? value) =>
+      setState(() => _openPanel = value);
 
   void _setGeneralDiplomacy(bool open) {
     _diplomacyTargetId = null;
@@ -276,6 +292,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
 
   void _setPlayer(String? id) {
     if (_panelsLocked) return;
+    _leaveEmpire();
     final next = _openPanel == _MapHudPanel.players && _selectedPlayerId == id
         ? null
         : id;
@@ -290,6 +307,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
 
   void _setResource(ResourcePopup? value) {
     if (_panelsLocked) return;
+    _leaveEmpire();
     final next = value == null ? null : _MapHudPanel.values.byName(value.name);
     if (next == _openPanel) return;
     setState(() => _openPanel = next);
@@ -328,6 +346,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
 
   void _setOpen(_MapHudPanel panel, bool open) {
     if (_panelsLocked) return;
+    _leaveEmpire();
     if (_researchSelectionRequired) {
       _cancelResearchFor(panel, open);
       return;

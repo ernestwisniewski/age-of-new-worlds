@@ -373,6 +373,7 @@ final class EngineGameSessionLoader {
 const _requiredClientFeatures = <AonwClientFeature>{
   AonwClientFeature.hexInspection,
   AonwClientFeature.pendingTurnActions,
+  AonwClientFeature.empireOverview,
   AonwClientFeature.inspectMap,
   AonwClientFeature.snapshot,
   AonwClientFeature.reachable,

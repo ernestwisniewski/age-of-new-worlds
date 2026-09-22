@@ -1460,5 +1460,42 @@
   "diplomacyTradeTerms": "Eenheden per beurt: {amount} · Goud per beurt: {gold} · Resterende beurten: {turns}",
   "diplomacyAwaitingResponse": "Wacht op antwoord",
   "cityStoredArtifacts": "Opgeslagen artefacten",
-  "cityArtifactContribution": "Bijdrage van artefacten aan deze stad"
+  "cityArtifactContribution": "Bijdrage van artefacten aan deze stad",
+  "commonEmpire": "Empire",
+  "globalHudCloseEmpire": "Sluit imperium",
+  "unitsSection": "Eenheden",
+  "commonCities": "Steden",
+  "empireStatsTitle": "Empire-status",
+  "empireStatsSubtitle": "Een snelle lezing van paraatheid, compositie en stadsgroei",
+  "empireStatsReadinessTitle": "Eenheid gereed",
+  "empireStatsUnitCompositionTitle": "Samenstelling van de eenheid",
+  "empireStatsCityComparisonTitle": "Vergelijking van steden",
+  "empireStatsOrders": "Met bestellingen",
+  "empireStatsNoMovement": "Geen beweging",
+  "empireStatsAveragePopulation": "Gem. knal.",
+  "empireStatsTotalBuildings": "Gebouwen",
+  "empireStatsStoredArtifacts": "Artefacten",
+  "empireStatsTerritory": "Grondgebied",
+  "empireStatsCitiesProducing": "Productie",
+  "empireStatsOther": "Ander",
+  "empireStatsEmptyUnits": "Geen eenheden om te analyseren",
+  "empireStatsEmptyCities": "Geen steden om te analyseren",
+  "empireStatsMetricPopulation": "Knal.",
+  "empireStatsMetricProduction": "Prod.",
+  "empireStatsMetricFood": "Voedsel",
+  "empireStatsMetricGold": "Goud",
+  "empireUnitsEmptyTitle": "Geen eenheden",
+  "empireUnitsEmptyBody": "Nieuwe eenheden zullen hier verschijnen na stadsproductie of evenementenrekrutering.",
+  "empireCitiesEmptyTitle": "Geen steden",
+  "empireCitiesEmptyBody": "Vind je eerste stad met een kolonist om productie-, wetenschaps- en imperiumgrenzen te ontgrendelen.",
+  "empireShowUnitTooltip": "Toon eenheid op de kaart",
+  "empireShowCityTooltip": "Toon stad op de kaart",
+  "empireText": "{key, select, loading{Imperiumoverzicht laden} failed{Het imperiumoverzicht kon niet worden geladen.} ready{Gereed} population{Bevolking} science{Wetenschap} defense{Verdediging} producing{In productie} idle{Inactief} other{Empire}}",
+  "@empireText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  }
 }

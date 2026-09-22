@@ -3270,6 +3270,186 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'Artifact contribution to this city'**
   String get cityArtifactContribution;
+
+  /// No description provided for @commonEmpire.
+  ///
+  /// In en, this message translates to:
+  /// **'Empire'**
+  String get commonEmpire;
+
+  /// No description provided for @globalHudCloseEmpire.
+  ///
+  /// In en, this message translates to:
+  /// **'Close empire'**
+  String get globalHudCloseEmpire;
+
+  /// No description provided for @unitsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get unitsSection;
+
+  /// No description provided for @commonCities.
+  ///
+  /// In en, this message translates to:
+  /// **'Cities'**
+  String get commonCities;
+
+  /// No description provided for @empireStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Empire status'**
+  String get empireStatsTitle;
+
+  /// No description provided for @empireStatsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A quick read of readiness, composition, and city growth'**
+  String get empireStatsSubtitle;
+
+  /// No description provided for @empireStatsReadinessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit readiness'**
+  String get empireStatsReadinessTitle;
+
+  /// No description provided for @empireStatsUnitCompositionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit composition'**
+  String get empireStatsUnitCompositionTitle;
+
+  /// No description provided for @empireStatsCityComparisonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'City comparison'**
+  String get empireStatsCityComparisonTitle;
+
+  /// No description provided for @empireStatsOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'With orders'**
+  String get empireStatsOrders;
+
+  /// No description provided for @empireStatsNoMovement.
+  ///
+  /// In en, this message translates to:
+  /// **'No movement'**
+  String get empireStatsNoMovement;
+
+  /// No description provided for @empireStatsAveragePopulation.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. pop.'**
+  String get empireStatsAveragePopulation;
+
+  /// No description provided for @empireStatsTotalBuildings.
+  ///
+  /// In en, this message translates to:
+  /// **'Buildings'**
+  String get empireStatsTotalBuildings;
+
+  /// No description provided for @empireStatsStoredArtifacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Artifacts'**
+  String get empireStatsStoredArtifacts;
+
+  /// No description provided for @empireStatsTerritory.
+  ///
+  /// In en, this message translates to:
+  /// **'Territory'**
+  String get empireStatsTerritory;
+
+  /// No description provided for @empireStatsCitiesProducing.
+  ///
+  /// In en, this message translates to:
+  /// **'Production'**
+  String get empireStatsCitiesProducing;
+
+  /// No description provided for @empireStatsOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get empireStatsOther;
+
+  /// No description provided for @empireStatsEmptyUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'No units to analyze'**
+  String get empireStatsEmptyUnits;
+
+  /// No description provided for @empireStatsEmptyCities.
+  ///
+  /// In en, this message translates to:
+  /// **'No cities to analyze'**
+  String get empireStatsEmptyCities;
+
+  /// No description provided for @empireStatsMetricPopulation.
+  ///
+  /// In en, this message translates to:
+  /// **'Pop.'**
+  String get empireStatsMetricPopulation;
+
+  /// No description provided for @empireStatsMetricProduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Prod.'**
+  String get empireStatsMetricProduction;
+
+  /// No description provided for @empireStatsMetricFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get empireStatsMetricFood;
+
+  /// No description provided for @empireStatsMetricGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold'**
+  String get empireStatsMetricGold;
+
+  /// No description provided for @empireUnitsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No units'**
+  String get empireUnitsEmptyTitle;
+
+  /// No description provided for @empireUnitsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New units will appear here after city production or event recruitment.'**
+  String get empireUnitsEmptyBody;
+
+  /// No description provided for @empireCitiesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No cities'**
+  String get empireCitiesEmptyTitle;
+
+  /// No description provided for @empireCitiesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Found your first city with a settler to unlock production, science, and empire borders.'**
+  String get empireCitiesEmptyBody;
+
+  /// No description provided for @empireShowUnitTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Show unit on the map'**
+  String get empireShowUnitTooltip;
+
+  /// No description provided for @empireShowCityTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Show city on the map'**
+  String get empireShowCityTooltip;
+
+  /// No description provided for @empireText.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, loading{Loading empire overview} failed{The empire overview could not be loaded.} ready{Ready} population{Population} science{Science} defense{Defense} producing{Producing} idle{Idle} other{Empire}}'**
+  String empireText(String key);
 }
 
 class _AonwLocalizationsDelegate
