@@ -1,4 +1,5 @@
 mod error;
+mod history;
 mod message;
 mod model;
 mod proposal;
@@ -7,6 +8,10 @@ pub(crate) mod support;
 mod war_gift;
 
 pub use error::DiplomacyError;
+pub use history::{
+    DIPLOMACY_HISTORY_PAGE_SIZE, DiplomacyHistory, DiplomacyHistoryError, DiplomacyHistoryPoint,
+    DiplomacyHistoryQuery,
+};
 pub use model::{
     DeclareWarCommand, OpenResourceExchangeCommand, OpenResourceTradeCommand,
     RespondDiplomaticMessageCommand, RespondDiplomaticProposalCommand,

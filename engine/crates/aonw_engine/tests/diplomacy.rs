@@ -1,5 +1,7 @@
 //! Canonical diplomacy proposal command evidence.
 
+#[path = "diplomacy/history.rs"]
+mod history;
 #[path = "diplomacy/messages.rs"]
 mod messages;
 #[path = "diplomacy/resource_trade.rs"]
