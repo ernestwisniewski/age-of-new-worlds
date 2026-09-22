@@ -31,6 +31,9 @@ void main() {
     expect(find.textContaining('Aleksandra'), findsNothing);
     expect(find.textContaining('player-'), findsNothing);
     expect(find.textContaining('Undisclosed participant'), findsWidgets);
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('submit-diplomacy-action')),
+    );
     await tester.tap(find.byKey(const ValueKey('submit-diplomacy-action')));
     expect((actions.single as DeclareWarActionView).targetPlayerId, 'player-2');
   });
@@ -109,7 +112,8 @@ Widget _app({
               actorPlayerId: 'player-1',
               playerNames: names,
               view: testDiplomacyView(),
-              state: const DiplomacyState(),
+              state: DiplomacyState(history: testDiplomacyHistory()),
+              onInspectHistory: (_, {bool earlier = false}) {},
               onAction: onAction ?? (_) {},
             ),
           ),

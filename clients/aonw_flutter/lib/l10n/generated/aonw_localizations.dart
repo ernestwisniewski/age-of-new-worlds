@@ -3450,6 +3450,30 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'{key, select, loading{Loading empire overview} failed{The empire overview could not be loaded.} ready{Ready} population{Population} science{Science} defense{Defense} producing{Producing} idle{Idle} other{Empire}}'**
   String empireText(String key);
+
+  /// No description provided for @diplomacyHistoryText.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, title{Relation history} loading{Loading relation history} retry{Try again} empty{No recorded changes.} earlier{Earlier changes} changes{Show changes} score{Score} other{Relation history}}'**
+  String diplomacyHistoryText(String key);
+
+  /// No description provided for @diplomacyScoreReason.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason, select, manual{Recorded adjustment} unitAttack{Unit attack} cityAttack{City attack} declarationOfWar{Declaration of war} warmongerPenalty{Warmonger penalty} proposalAccepted{Proposal accepted} proposalRejected{Proposal rejected} messageResponse{Message response} commonEnemyCooperation{Common enemy cooperation} goldGift{Gold gift} promiseBroken{Broken promise} other{Recorded adjustment}}'**
+  String diplomacyScoreReason(String reason);
+
+  /// No description provided for @diplomacyHistoryEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn {turn} · change {delta} · score {score}'**
+  String diplomacyHistoryEntry(int turn, int delta, int score);
+
+  /// No description provided for @diplomacyHistoryTurns.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns {first}–{last}'**
+  String diplomacyHistoryTurns(int first, int last);
 }
 
 class _AonwLocalizationsDelegate

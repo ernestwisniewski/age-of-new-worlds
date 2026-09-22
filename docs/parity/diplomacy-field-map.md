@@ -45,3 +45,23 @@ entries. Full pages at 128 and 4096 entries both return 7385 bytes and allocate
 21680 bytes cold / 16704 cached (20 samples each): history growth does not enlarge
 a page. Empty pages return 474 bytes. All eight negative gate controls pass.
 Flutter contact presentation is being implemented separately.
+
+The shared Flutter session now requires history support. Its mapper validates
+recipient contact, current score/turn, every stamp component and page continuity.
+The read workflow keeps command state separate, preserves selection/research,
+joins pages without reordering same-turn entries, retains earlier pages on retry,
+and discards late responses after close, supersession, handoff or revision change.
+The transport adapter is composed as a dedicated diplomacy capability.
+
+The contact selector scopes relation details, chart, proposals, messages and
+agreements to the selected participant. Losing a contact disables the existing
+draft instead of retargeting it. The chart renders only supplied score evidence;
+empty histories do not invent points. Earlier pages load explicitly, with no
+polling. Changes have textual accessible equivalents and localized reasons in
+all six languages. Read-only replay inspection cannot issue commands.
+
+Flutter validation: 1743 full-suite tests pass, including native recipient history,
+page correlation, malformed stamps/cursors, contact switching and idle behavior.
+Six languages at 200% and three inspected phone/tablet/desktop goldens pass.
+Analyzer and architecture budgets pass without new debt. Incoming notification
+popups and the remaining migration QA are separate follow-up stages.

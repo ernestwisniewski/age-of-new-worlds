@@ -8,6 +8,7 @@ import '../../cities/application/city_workflow.dart';
 import '../../cities/read_model/city_view.dart';
 import '../../combat/application/combat_workflow.dart';
 import '../../combat/read_model/combat_view.dart';
+import '../../diplomacy/application/diplomacy_history_workflow.dart';
 import '../../diplomacy/application/diplomacy_workflow.dart';
 import '../../diplomacy/read_model/diplomacy_view.dart';
 import '../../empire/application/empire_overview_workflow.dart';
@@ -61,6 +62,7 @@ import 'network_game_session_port.dart';
 import 'unit_action_workflow.dart';
 
 part 'map_coordinator_actions.dart';
+part 'map_coordinator_inspection.dart';
 part 'map_coordinator_autosave.dart';
 part 'map_coordinator_cancellation.dart';
 part 'map_coordinator_city_inspection.dart';
@@ -181,6 +183,12 @@ final class MapCoordinator {
   final ArtifactWorkflow _artifacts;
   final ResearchWorkflow _research;
   final DiplomacyWorkflow _diplomacy;
+  late final DiplomacyHistoryWorkflow _diplomacyHistory =
+      DiplomacyHistoryWorkflow(
+        session: _capabilities.diplomacy,
+        diagnosticReporter: _diagnosticReporter,
+      );
+
   final UnitActionWorkflow _unitActions;
   final TurnWorkflow _turns;
   CityPlanningSessionPort get cityPlanningSession => _capabilities.cityPlanning;
@@ -294,37 +302,6 @@ final class MapCoordinator {
       return false;
     }
   }
-
-  void inspectEmpire() {
-    if (!_inspectionActive()) return;
-    final generation = _loadGeneration;
-    unawaited(
-      _empire.inspect(
-        readState: () => _state,
-        publish: _setState,
-        isDisposed: () => !_isCurrent(generation),
-      ),
-    );
-  }
-
-  void closeEmpireOverview() =>
-      _empire.close(readState: () => _state, publish: _setState);
-
-  void inspectHex(MapHexCoordinate coordinate) {
-    if (!_inspectionActive()) return;
-    final generation = _loadGeneration;
-    unawaited(
-      _hexInspection.inspect(
-        coordinate: coordinate,
-        readState: () => _state,
-        publish: _setState,
-        isDisposed: () => !_isCurrent(generation),
-      ),
-    );
-  }
-
-  void closeHexInspection() =>
-      _hexInspection.close(readState: () => _state, publish: _setState);
 
   void hover(MapHexCoordinate? coordinate) {
     final current = _state;

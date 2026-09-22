@@ -1,5 +1,9 @@
+import 'package:aonw_flutter/features/diplomacy/application/diplomacy_history_state.dart';
+import 'package:aonw_flutter/features/diplomacy/read_model/diplomacy_history_view.dart';
 import 'package:aonw_flutter/features/diplomacy/read_model/diplomacy_view.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
+
+import '../../../support/map_test_fixture.dart';
 
 DiplomacyView testDiplomacyView() => DiplomacyView(
   relations: const [
@@ -52,4 +56,29 @@ DiplomacyView testDiplomacyView() => DiplomacyView(
       exchangeGroupId: null,
     ),
   ],
+);
+
+DiplomacyHistoryState testDiplomacyHistory() => DiplomacyHistoryState(
+  counterpartPlayerId: 'player-2',
+  view: DiplomacyHistoryView(
+    stamp: testSessionStamp(),
+    counterpartPlayerId: 'player-2',
+    currentTurn: 7,
+    currentScore: 12,
+    earlierCursor: 128,
+    points: [
+      for (final (turn, score, reason) in [
+        (1, -40, DiplomaticScoreChangeReasonView.declarationOfWar),
+        (2, -24, DiplomaticScoreChangeReasonView.proposalAccepted),
+        (4, 8, DiplomaticScoreChangeReasonView.goldGift),
+        (7, 12, DiplomaticScoreChangeReasonView.messageResponse),
+      ])
+        DiplomacyHistoryPointView(
+          turn: turn,
+          delta: 4,
+          scoreAfter: score,
+          reason: reason,
+        ),
+    ],
+  ),
 );

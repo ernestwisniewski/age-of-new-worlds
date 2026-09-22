@@ -1,0 +1,51 @@
+part of 'map_coordinator.dart';
+
+extension MapCoordinatorInspection on MapCoordinator {
+  void inspectEmpire() {
+    if (!_inspectionActive()) return;
+    final generation = _loadGeneration;
+    unawaited(
+      _empire.inspect(
+        readState: () => _state,
+        publish: _setState,
+        isDisposed: () => !_isCurrent(generation),
+      ),
+    );
+  }
+
+  void closeEmpireOverview() =>
+      _empire.close(readState: () => _state, publish: _setState);
+
+  void inspectHex(MapHexCoordinate coordinate) {
+    if (!_inspectionActive()) return;
+    final generation = _loadGeneration;
+    unawaited(
+      _hexInspection.inspect(
+        coordinate: coordinate,
+        readState: () => _state,
+        publish: _setState,
+        isDisposed: () => !_isCurrent(generation),
+      ),
+    );
+  }
+
+  void closeHexInspection() =>
+      _hexInspection.close(readState: () => _state, publish: _setState);
+
+  void inspectDiplomacyHistory(String counterpart, {bool earlier = false}) {
+    if (!_inspectionActive()) return;
+    final generation = _loadGeneration;
+    unawaited(
+      _diplomacyHistory.inspect(
+        counterpartPlayerId: counterpart,
+        earlier: earlier,
+        readState: () => _state,
+        publish: _setState,
+        isDisposed: () => !_isCurrent(generation),
+      ),
+    );
+  }
+
+  void closeDiplomacyHistory() =>
+      _diplomacyHistory.close(readState: () => _state, publish: _setState);
+}

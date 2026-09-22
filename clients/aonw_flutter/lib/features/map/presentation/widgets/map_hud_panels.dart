@@ -158,6 +158,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     if (_researchWasFocused != _researchFocused) {
       _researchWasFocused = _researchFocused;
       if (_researchFocused || !_researchSelectionRequired) {
+        _leaveDiplomacyHistory();
         _leaveEmpire();
         setState(() => _openPanel = null);
       }
@@ -169,6 +170,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     _productionWasOpen = _productionOpen;
     _workerActionsWereOpen = _workerActionsOpen;
     if (!becameOpen || _openPanel == null) return;
+    _leaveDiplomacyHistory();
     _leaveEmpire();
     setState(() => _openPanel = null);
     context.playGameSound(GameSoundCue.uiPanelClose);
@@ -199,21 +201,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
           onSelect: widget.controller.selectTechnology,
           onRetry: widget.controller.refreshResearch,
         ),
-        DiplomacyOverlay(
-          playerNames: {
-            for (final participant in widget.scene.player.participants)
-              participant.id: participant.name,
-          },
-          readOnly: widget.controller.readOnly,
-          actorPlayerId: widget.scene.player.actorPlayerId,
-          view: widget.scene.player.diplomacy,
-          state: widget.diplomacy,
-          open: effectivePanel == _MapHudPanel.diplomacy,
-          onOpenChanged: locked ? null : _setGeneralDiplomacy,
-          onAction: widget.controller.executeDiplomacyAction,
-          initialTargetPlayerId: _diplomacyTargetId,
-          initialTrade: _diplomacyTrade,
-        ),
+        _diplomacy(effectivePanel, locked),
         _objectives(effectivePanel, locked),
         if (!ResourcePopup.values.any(
           (kind) => kind.name == effectivePanel?.name,
@@ -253,6 +241,31 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
             : (open) => _setOpen(_MapHudPanel.objectives, open),
       );
 
+  Widget _diplomacy(_MapHudPanel? effectivePanel, bool locked) =>
+      DiplomacyOverlay(
+        historyScope: (
+          widget.scene.player.actorPlayerId,
+          widget.scene.player.stamp.revision,
+          widget.scene.player.stamp.stateDigest,
+          widget.scene.player.stamp.mapHash,
+          widget.scene.player.stamp.rulesetHash,
+        ),
+        onInspectHistory: widget.controller.inspectDiplomacyHistory,
+        playerNames: {
+          for (final participant in widget.scene.player.participants)
+            participant.id: participant.name,
+        },
+        readOnly: widget.controller.readOnly,
+        actorPlayerId: widget.scene.player.actorPlayerId,
+        view: widget.scene.player.diplomacy,
+        state: widget.diplomacy,
+        open: effectivePanel == _MapHudPanel.diplomacy,
+        onOpenChanged: locked ? null : _setGeneralDiplomacy,
+        onAction: widget.controller.executeDiplomacyAction,
+        initialTargetPlayerId: _diplomacyTargetId,
+        initialTrade: _diplomacyTrade,
+      );
+
   Widget _discoveries() => ResearchDiscoveryOverlay(
     player: widget.scene.player,
     session: widget.controller,
@@ -278,6 +291,12 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
   void _changeOpenPanel(_MapHudPanel? value) =>
       setState(() => _openPanel = value);
 
+  void _leaveDiplomacyHistory() {
+    if (_openPanel == _MapHudPanel.diplomacy) {
+      widget.controller.closeDiplomacyHistory();
+    }
+  }
+
   void _setGeneralDiplomacy(bool open) {
     _diplomacyTargetId = null;
     _diplomacyTrade = false;
@@ -292,6 +311,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
 
   void _setPlayer(String? id) {
     if (_panelsLocked) return;
+    _leaveDiplomacyHistory();
     _leaveEmpire();
     final next = _openPanel == _MapHudPanel.players && _selectedPlayerId == id
         ? null
@@ -307,6 +327,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
 
   void _setResource(ResourcePopup? value) {
     if (_panelsLocked) return;
+    _leaveDiplomacyHistory();
     _leaveEmpire();
     final next = value == null ? null : _MapHudPanel.values.byName(value.name);
     if (next == _openPanel) return;
@@ -346,6 +367,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
 
   void _setOpen(_MapHudPanel panel, bool open) {
     if (_panelsLocked) return;
+    _leaveDiplomacyHistory();
     _leaveEmpire();
     if (_researchSelectionRequired) {
       _cancelResearchFor(panel, open);

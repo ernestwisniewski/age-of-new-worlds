@@ -3794,4 +3794,48 @@ class AonwLocalizationsDe extends AonwLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String diplomacyHistoryText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'title': 'Beziehungsverlauf',
+      'loading': 'Beziehungsverlauf wird geladen',
+      'retry': 'Erneut versuchen',
+      'empty': 'Keine Änderungen aufgezeichnet.',
+      'earlier': 'Frühere Änderungen',
+      'changes': 'Änderungen anzeigen',
+      'score': 'Wert',
+      'other': 'Beziehungsverlauf',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyScoreReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'manual': 'Erfasste Anpassung',
+      'unitAttack': 'Angriff auf eine Einheit',
+      'cityAttack': 'Angriff auf eine Stadt',
+      'declarationOfWar': 'Kriegserklärung',
+      'warmongerPenalty': 'Kriegstreiberstrafe',
+      'proposalAccepted': 'Vorschlag angenommen',
+      'proposalRejected': 'Vorschlag abgelehnt',
+      'messageResponse': 'Antwort auf eine Nachricht',
+      'commonEnemyCooperation': 'Zusammenarbeit gegen einen gemeinsamen Feind',
+      'goldGift': 'Goldgeschenk',
+      'promiseBroken': 'Gebrochenes Versprechen',
+      'other': 'Erfasste Anpassung',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyHistoryEntry(int turn, int delta, int score) {
+    return 'Runde $turn · Änderung $delta · Wert $score';
+  }
+
+  @override
+  String diplomacyHistoryTurns(int first, int last) {
+    return 'Runden $first–$last';
+  }
 }

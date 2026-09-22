@@ -88,6 +88,8 @@ void main() {
       final finalSnapshot = await _snapshot(session);
       expect(finalSnapshot.diplomacy.messages.single.id, 'message-private');
 
+      await _inspectHistory(session, finalSnapshot);
+
       final save = (await session.send(
         AonwClientRequest.exportSave(),
       )).require<AonwSaveExportedResponse>().document;
@@ -111,6 +113,37 @@ void main() {
       expect(verified.finalStamp.stateDigest, finalSnapshot.stamp.stateDigest);
     },
   );
+}
+
+Future<void> _inspectHistory(
+  AonwEngineSession session,
+  AonwPlayerViewSnapshot finalSnapshot,
+) async {
+  final history =
+      (await session.send(
+            AonwDiplomacyRequest.history(
+              expectedRevision: finalSnapshot.stamp.revision,
+              counterpartPlayerId: 'player-1',
+            ),
+          )).require<AonwQueryResponse>().result
+          as AonwDiplomacyHistoryResult;
+  expect(
+    history.points.single.reason,
+    AonwDiplomaticScoreChangeReason.proposalRejected,
+  );
+  expect(history.points.single.delta, -6);
+  expect(history.currentScore, -6);
+  await session.send(AonwClientRequest.handoffActor(actorPlayerId: 'player-3'));
+  final otherHistory =
+      (await session.send(
+            AonwDiplomacyRequest.history(
+              expectedRevision: finalSnapshot.stamp.revision,
+              counterpartPlayerId: 'player-1',
+            ),
+          )).require<AonwQueryResponse>().result
+          as AonwDiplomacyHistoryResult;
+  expect(otherHistory.points, isEmpty);
+  await session.send(AonwClientRequest.handoffActor(actorPlayerId: 'player-2'));
 }
 
 Future<AonwPlayerViewSnapshot> _snapshot(AonwEngineSession session) async =>

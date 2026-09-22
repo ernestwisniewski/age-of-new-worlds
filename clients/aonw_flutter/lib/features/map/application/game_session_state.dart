@@ -232,7 +232,9 @@ final class GameSessionReady extends GameSessionState {
     turnPresentations: turnPresentations,
     turnAction: turnAction,
     research: research,
-    diplomacy: diplomacy,
+    diplomacy: value.blocksGameplay
+        ? diplomacy.copyWith(clearHistory: true)
+        : diplomacy,
     localAiTurn: value,
     localHandoff: localHandoff,
     localSave: localSave,
@@ -248,7 +250,9 @@ final class GameSessionReady extends GameSessionState {
         turnPresentations: turnPresentations,
         turnAction: turnAction,
         research: research,
-        diplomacy: diplomacy,
+        diplomacy: value.blocksGameplay
+            ? diplomacy.copyWith(clearHistory: true)
+            : diplomacy,
         localAiTurn: localAiTurn,
         localHandoff: value,
         localSave: localSave,

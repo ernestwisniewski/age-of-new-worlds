@@ -374,6 +374,7 @@ const _requiredClientFeatures = <AonwClientFeature>{
   AonwClientFeature.hexInspection,
   AonwClientFeature.pendingTurnActions,
   AonwClientFeature.empireOverview,
+  AonwClientFeature.diplomacyHistory,
   AonwClientFeature.inspectMap,
   AonwClientFeature.snapshot,
   AonwClientFeature.reachable,

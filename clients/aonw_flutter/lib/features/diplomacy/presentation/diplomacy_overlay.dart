@@ -12,9 +12,11 @@ import '../../map/read_model/map_view.dart';
 import '../application/diplomacy_state.dart';
 import '../read_model/diplomacy_view.dart';
 import 'diplomacy_copy.dart';
+import 'diplomacy_history_section.dart';
 
 part 'diplomacy_cards.dart';
 part 'diplomacy_composer.dart';
+part 'diplomacy_panel.dart';
 
 final class DiplomacyOverlay extends StatelessWidget {
   const DiplomacyOverlay({
@@ -25,12 +27,16 @@ final class DiplomacyOverlay extends StatelessWidget {
     required this.onOpenChanged,
     required this.onAction,
     this.playerNames = const {},
+    this.historyScope,
+    this.onInspectHistory,
     this.initialTargetPlayerId,
     this.initialTrade = false,
     this.readOnly = false,
     super.key,
   });
 
+  final Object? historyScope;
+  final void Function(String counterpart, {bool earlier})? onInspectHistory;
   final bool readOnly;
   final String actorPlayerId;
   final DiplomacyView view;
@@ -79,6 +85,9 @@ final class DiplomacyOverlay extends StatelessWidget {
                         _header(context, copy),
                         Expanded(
                           child: DiplomacyPanel(
+                            key: ValueKey(actorPlayerId),
+                            historyScope: historyScope,
+                            onInspectHistory: onInspectHistory,
                             readOnly: readOnly,
                             actorPlayerId: actorPlayerId,
                             playerNames: playerNames,
@@ -125,82 +134,6 @@ final class DiplomacyOverlay extends StatelessWidget {
       icon: const Icon(Icons.handshake),
     ),
   );
-}
-
-final class DiplomacyPanel extends StatelessWidget {
-  const DiplomacyPanel({
-    required this.actorPlayerId,
-    required this.view,
-    required this.state,
-    required this.onAction,
-    this.playerNames = const {},
-    this.initialTargetPlayerId,
-    this.initialTrade = false,
-    this.readOnly = false,
-    super.key,
-  });
-
-  final bool readOnly;
-  final String actorPlayerId;
-  final DiplomacyView view;
-  final DiplomacyState state;
-  final ValueChanged<DiplomacyActionView> onAction;
-  final Map<String, String> playerNames;
-  final String? initialTargetPlayerId;
-  final bool initialTrade;
-
-  @override
-  Widget build(BuildContext context) {
-    final copy = DiplomacyCopy.of(context);
-    final enabled = !readOnly && !state.commandPending;
-    return ListView(
-      key: const ValueKey('diplomacy-content'),
-      children: [
-        if (state.commandPending)
-          AonwProgressIndicator(semanticLabel: copy.pending, compact: true),
-        if (state.failure case final failure?)
-          Text(
-            copy.failure(failure),
-            key: const ValueKey('diplomacy-error'),
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
-        _DiplomacyComposer(
-          key: ValueKey((initialTargetPlayerId, initialTrade)),
-          initialTargetPlayerId: initialTargetPlayerId,
-          playerNames: playerNames,
-          initialTrade: initialTrade,
-          relations: view.relations,
-          enabled: enabled,
-          onAction: onAction,
-        ),
-        _heading(context, copy.relations),
-        if (view.relations.isEmpty) Text(copy.noContacts),
-        for (final relation in view.relations)
-          _RelationCard(relation: relation, playerNames: playerNames),
-        _heading(context, copy.proposals),
-        for (final proposal in view.proposals)
-          _ProposalCard(
-            actorPlayerId: actorPlayerId,
-            playerNames: playerNames,
-            proposal: proposal,
-            enabled: enabled,
-            onAction: onAction,
-          ),
-        _heading(context, copy.messages),
-        for (final message in view.messages)
-          _MessageCard(
-            actorPlayerId: actorPlayerId,
-            playerNames: playerNames,
-            message: message,
-            enabled: enabled,
-            onAction: onAction,
-          ),
-        _heading(context, copy.agreements),
-        for (final agreement in view.resourceTradeAgreements)
-          _AgreementCard(agreement: agreement, playerNames: playerNames),
-      ],
-    );
-  }
 }
 
 Widget _heading(BuildContext context, String value) => Padding(

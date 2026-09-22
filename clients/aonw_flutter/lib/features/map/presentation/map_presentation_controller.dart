@@ -235,6 +235,10 @@ final class MapPresentationController extends ChangeNotifier {
 
   void refreshResearch() => _coordinator.refreshResearch();
 
+  void inspectDiplomacyHistory(String counterpart, {bool earlier = false}) =>
+      _coordinator.inspectDiplomacyHistory(counterpart, earlier: earlier);
+  void closeDiplomacyHistory() => _coordinator.closeDiplomacyHistory();
+
   void executeDiplomacyAction(DiplomacyActionView action) =>
       _coordinator.executeDiplomacyAction(action);
 

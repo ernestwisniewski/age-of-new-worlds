@@ -883,5 +883,46 @@
         "type": "String"
       }
     }
+  },
+  "diplomacyHistoryText": "{key, select, title{Historia relacji} loading{Wczytywanie historii relacji} retry{Spróbuj ponownie} empty{Brak zapisanych zmian.} earlier{Wcześniejsze zmiany} changes{Pokaż zmiany} score{Ocena} other{Historia relacji}}",
+  "@diplomacyHistoryText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "diplomacyScoreReason": "{reason, select, manual{Zapisana korekta} unitAttack{Atak na jednostkę} cityAttack{Atak na miasto} declarationOfWar{Wypowiedzenie wojny} warmongerPenalty{Kara za agresję} proposalAccepted{Przyjęcie propozycji} proposalRejected{Odrzucenie propozycji} messageResponse{Odpowiedź na wiadomość} commonEnemyCooperation{Współpraca przeciw wspólnemu wrogowi} goldGift{Dar złota} promiseBroken{Złamana obietnica} other{Zapisana korekta}}",
+  "@diplomacyScoreReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "diplomacyHistoryEntry": "Tura {turn} · zmiana {delta} · ocena {score}",
+  "@diplomacyHistoryEntry": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      },
+      "delta": {
+        "type": "int"
+      },
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "diplomacyHistoryTurns": "Tury {first}–{last}",
+  "@diplomacyHistoryTurns": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      }
+    }
   }
 }

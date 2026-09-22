@@ -15,7 +15,7 @@ extension EngineGameSessionCapabilities on EngineGameSessionGateway {
     production: productionSession,
     artifacts: artifactSession,
     research: this,
-    diplomacy: this,
+    diplomacy: diplomacySession,
     unitActions: this,
     turns: turnSession,
     localGame: this,

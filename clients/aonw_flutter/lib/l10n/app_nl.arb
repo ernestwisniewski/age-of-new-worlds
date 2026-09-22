@@ -1497,5 +1497,46 @@
         "type": "String"
       }
     }
+  },
+  "diplomacyHistoryText": "{key, select, title{Relatiegeschiedenis} loading{Relatiegeschiedenis laden} retry{Opnieuw proberen} empty{Geen wijzigingen vastgelegd.} earlier{Eerdere wijzigingen} changes{Wijzigingen tonen} score{Score} other{Relatiegeschiedenis}}",
+  "@diplomacyHistoryText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "diplomacyScoreReason": "{reason, select, manual{Vastgelegde aanpassing} unitAttack{Aanval op een eenheid} cityAttack{Aanval op een stad} declarationOfWar{Oorlogsverklaring} warmongerPenalty{Straf voor oorlogszucht} proposalAccepted{Voorstel geaccepteerd} proposalRejected{Voorstel afgewezen} messageResponse{Antwoord op bericht} commonEnemyCooperation{Samenwerking tegen een gemeenschappelijke vijand} goldGift{Goudgeschenk} promiseBroken{Gebroken belofte} other{Vastgelegde aanpassing}}",
+  "@diplomacyScoreReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "diplomacyHistoryEntry": "Beurt {turn} · wijziging {delta} · score {score}",
+  "@diplomacyHistoryEntry": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      },
+      "delta": {
+        "type": "int"
+      },
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "diplomacyHistoryTurns": "Beurten {first}–{last}",
+  "@diplomacyHistoryTurns": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -41,7 +41,7 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer> {
   var _topic = DiplomaticMessageTopicView.avoidEscalation;
   var _resource = MapResource.iron;
   var _requestedResource = MapResource.marble;
-  late String? _target = widget.initialTargetPlayerId;
+  late final String? _target = widget.initialTargetPlayerId;
   var _invalid = false;
 
   @override
@@ -54,9 +54,6 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer> {
   @override
   Widget build(BuildContext context) {
     final copy = DiplomacyCopy.of(context);
-    final targets = widget.relations
-        .map((relation) => relation.counterpartPlayerId)
-        .toList(growable: false);
     final target = _resolvedTarget;
     return Card.outlined(
       child: Padding(
@@ -65,22 +62,6 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(copy.compose, style: Theme.of(context).textTheme.titleMedium),
-            DropdownButtonFormField<String>(
-              key: const ValueKey('diplomacy-target'),
-              initialValue: target,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: copy.target),
-              items: [
-                for (final value in targets)
-                  DropdownMenuItem(
-                    value: value,
-                    child: Text(copy.participant(value, widget.playerNames)),
-                  ),
-              ],
-              onChanged: widget.enabled
-                  ? (value) => setState(() => _target = value)
-                  : null,
-            ),
             DropdownButtonFormField<_ComposerAction>(
               key: const ValueKey('diplomacy-action'),
               initialValue: _action,

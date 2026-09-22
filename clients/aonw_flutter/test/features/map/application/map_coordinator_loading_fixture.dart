@@ -126,6 +126,13 @@ final class _CompletingGameSession
   }) => throw UnimplementedError();
 
   @override
+  Future<DiplomacyHistoryView> diplomacyHistory({
+    required int expectedRevision,
+    required String counterpartPlayerId,
+    int? beforeOrdinal,
+  }) => throw UnimplementedError();
+
+  @override
   Future<DiplomacyCommandResultView> executeDiplomacyAction({
     required int expectedRevision,
     required DiplomacyActionView action,

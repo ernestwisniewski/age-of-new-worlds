@@ -1106,5 +1106,46 @@
         "type": "String"
       }
     }
+  },
+  "diplomacyHistoryText": "{key, select, title{Relation history} loading{Loading relation history} retry{Try again} empty{No recorded changes.} earlier{Earlier changes} changes{Show changes} score{Score} other{Relation history}}",
+  "@diplomacyHistoryText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "diplomacyScoreReason": "{reason, select, manual{Recorded adjustment} unitAttack{Unit attack} cityAttack{City attack} declarationOfWar{Declaration of war} warmongerPenalty{Warmonger penalty} proposalAccepted{Proposal accepted} proposalRejected{Proposal rejected} messageResponse{Message response} commonEnemyCooperation{Common enemy cooperation} goldGift{Gold gift} promiseBroken{Broken promise} other{Recorded adjustment}}",
+  "@diplomacyScoreReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "diplomacyHistoryEntry": "Turn {turn} · change {delta} · score {score}",
+  "@diplomacyHistoryEntry": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      },
+      "delta": {
+        "type": "int"
+      },
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "diplomacyHistoryTurns": "Turns {first}–{last}",
+  "@diplomacyHistoryTurns": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      }
+    }
   }
 }

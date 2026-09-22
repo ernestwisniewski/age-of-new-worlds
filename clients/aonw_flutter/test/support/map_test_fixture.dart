@@ -5,6 +5,7 @@ import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
 import 'package:aonw_flutter/features/combat/application/combat_session_port.dart';
 import 'package:aonw_flutter/features/combat/read_model/combat_view.dart';
 import 'package:aonw_flutter/features/diplomacy/application/diplomacy_session_port.dart';
+import 'package:aonw_flutter/features/diplomacy/read_model/diplomacy_history_view.dart';
 import 'package:aonw_flutter/features/diplomacy/read_model/diplomacy_view.dart';
 import 'package:aonw_flutter/features/empire/application/empire_overview_session_port.dart';
 import 'package:aonw_flutter/features/local_game/application/local_game_session_port.dart';
@@ -47,6 +48,7 @@ export 'empire_test_fixture.dart';
 export 'pending_turn_actions_test_fixture.dart';
 
 part 'city_test_fixture.dart';
+part 'diplomacy_history_test_fixture.dart';
 part 'game_session_capabilities_test_fixture.dart';
 part 'local_game_test_fixture.dart';
 part 'map_combat_test_fixture.dart';
@@ -65,6 +67,7 @@ typedef ProductionOverviewFixture = ({
 final class FakeGameSession
     with
         FakeLocalGameSessionFixture,
+        FakeDiplomacyHistorySession,
         FakePendingTurnActionsSession,
         FakeProductionSessionFixture,
         FakeResearchSessionFixture
@@ -78,7 +81,6 @@ final class FakeGameSession
         ProductionSessionPort,
         ArtifactSessionPort,
         ResearchSessionPort,
-        DiplomacySessionPort,
         TurnSessionPort,
         UnitActionSessionPort,
         LocalGameSessionPort {

@@ -1497,5 +1497,46 @@
         "type": "String"
       }
     }
+  },
+  "diplomacyHistoryText": "{key, select, title{Historique des relations} loading{Chargement des relations} retry{Réessayer} empty{Aucun changement enregistré.} earlier{Changements précédents} changes{Afficher les changements} score{Score} other{Historique des relations}}",
+  "@diplomacyHistoryText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "diplomacyScoreReason": "{reason, select, manual{Ajustement enregistré} unitAttack{Attaque d’une unité} cityAttack{Attaque d’une ville} declarationOfWar{Déclaration de guerre} warmongerPenalty{Pénalité de bellicisme} proposalAccepted{Proposition acceptée} proposalRejected{Proposition refusée} messageResponse{Réponse à un message} commonEnemyCooperation{Coopération contre un ennemi commun} goldGift{Don d’or} promiseBroken{Promesse rompue} other{Ajustement enregistré}}",
+  "@diplomacyScoreReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "diplomacyHistoryEntry": "Tour {turn} · variation {delta} · score {score}",
+  "@diplomacyHistoryEntry": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      },
+      "delta": {
+        "type": "int"
+      },
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "diplomacyHistoryTurns": "Tours {first}–{last}",
+  "@diplomacyHistoryTurns": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      }
+    }
   }
 }

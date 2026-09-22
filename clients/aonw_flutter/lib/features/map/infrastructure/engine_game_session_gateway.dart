@@ -12,6 +12,8 @@ import '../../combat/infrastructure/engine_combat_gateway.dart';
 import '../../combat/read_model/combat_view.dart';
 import '../../diplomacy/application/diplomacy_session_port.dart';
 import '../../diplomacy/infrastructure/engine_diplomacy_gateway.dart';
+import '../../diplomacy/infrastructure/engine_diplomacy_history_gateway.dart';
+import '../../diplomacy/read_model/diplomacy_history_view.dart';
 import '../../diplomacy/read_model/diplomacy_view.dart';
 import '../../empire/application/empire_overview_session_port.dart';
 import '../../empire/infrastructure/engine_empire_overview_gateway.dart';
@@ -69,13 +71,14 @@ import 'recipient_projection_cache.dart';
 part 'engine_game_artifact_session.dart';
 part 'engine_game_city_planning_session.dart';
 part 'engine_game_city_session.dart';
+part 'engine_game_diplomacy_session.dart';
 part 'engine_game_empire_session.dart';
-part 'engine_game_session_capabilities.dart';
 part 'engine_game_hex_inspection_session.dart';
 part 'engine_game_production_session.dart';
 part 'engine_game_remote_session.dart';
 part 'engine_game_replay_session.dart';
 part 'engine_game_save_session.dart';
+part 'engine_game_session_capabilities.dart';
 part 'engine_game_session_close.dart';
 part 'engine_game_session_gateway_support.dart';
 part 'engine_game_turn_session.dart';
@@ -88,7 +91,6 @@ final class EngineGameSessionGateway
         CombatSessionPort,
         UnitLogisticsSessionPort,
         ResearchSessionPort,
-        DiplomacySessionPort,
         UnitActionSessionPort,
         LocalGameSessionPort {
   EngineGameSessionGateway({
@@ -133,6 +135,7 @@ final class EngineGameSessionGateway
        ) {
     citySession = _EngineGameCitySession(this);
     empireSession = _EngineGameEmpireSession(this);
+    diplomacySession = _EngineGameDiplomacySession(this);
     hexInspectionSession = _EngineGameHexInspectionSession(this);
     cityPlanningSession = _EngineGameCityPlanningSession(this);
     workerSession = _EngineGameWorkerSession(this);
@@ -159,6 +162,7 @@ final class EngineGameSessionGateway
   final EngineUnitActionGateway _unitActions;
   late final CitySessionPort citySession;
   late final EmpireOverviewSessionPort empireSession;
+  late final DiplomacySessionPort diplomacySession;
   late final HexInspectionSessionPort hexInspectionSession;
   late final CityPlanningSessionPort cityPlanningSession;
   late final WorkerSessionPort workerSession;
@@ -288,20 +292,6 @@ final class EngineGameSessionGateway
       readContext: _context,
       expectedRevision: expectedRevision,
       technology: technology,
-      send: _send,
-      applyPatch: _applyCommandPatch,
-    ),
-  );
-
-  @override
-  Future<DiplomacyCommandResultView> executeDiplomacyAction({
-    required int expectedRevision,
-    required DiplomacyActionView action,
-  }) => _serialize(
-    () => _diplomacyGateway.execute(
-      readContext: _context,
-      expectedRevision: expectedRevision,
-      action: action,
       send: _send,
       applyPatch: _applyCommandPatch,
     ),
