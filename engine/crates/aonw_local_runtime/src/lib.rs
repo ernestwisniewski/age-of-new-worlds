@@ -35,8 +35,8 @@ pub use query_cache::QueryCacheStats;
 pub use query_dispatch::{
     AutoExploreOptionView, CityExpansionOptionsRequest, CityFoundingOptionsRequest,
     CityPlanningRequest, CityWorkedHexOptionsRequest, CityYieldRequest, CombatPreviewRequest,
-    DetachmentOptionView, EmpireOverviewRequest, HexInspectionRequest, MerchantDestinationView,
-    MovementStepView, PendingTurnActionsRequest, ProductionDetailsRequest,
+    DetachmentOptionView, DiplomacyHistoryRequest, EmpireOverviewRequest, HexInspectionRequest,
+    MerchantDestinationView, MovementStepView, PendingTurnActionsRequest, ProductionDetailsRequest,
     ProductionOptionsRequest, ReachableRequest, ReachableResult, ReachableTileView,
     ResearchOptionsRequest, RoutePlanRequest, RoutePlanResult, RuntimeQuery, RuntimeQueryResult,
     StrategicResourceProjectionRequest, UnitLogisticsOptionsRequest, UnitLogisticsOptionsResult,

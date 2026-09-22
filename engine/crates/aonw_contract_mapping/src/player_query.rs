@@ -8,6 +8,8 @@ pub use city_economy::encode_city_economy_details;
 mod city_planning;
 pub use city_planning::encode_city_planning;
 mod decode;
+mod diplomacy_history;
+pub use diplomacy_history::encode_diplomacy_history;
 mod empire;
 mod encode;
 pub use empire::encode_empire_overview;
@@ -66,6 +68,21 @@ pub fn decode_client_player_query<R>(
     execute: impl for<'query> FnOnce(GameQuery<'query>) -> R,
 ) -> Result<R, PlayerQueryMappingError> {
     match query {
+        ClientQueryDto::DiplomacyHistory {
+            expected_revision,
+            counterpart_player_id,
+            before_ordinal,
+        } => {
+            let counterpart = aonw_domain::PlayerId::new(counterpart_player_id)
+                .map_err(|error| PlayerQueryMappingError::new("invalid_target_player_id", error))?;
+            Ok(execute(GameQuery::DiplomacyHistory(
+                aonw_engine::DiplomacyHistoryQuery::new(
+                    expected_revision,
+                    &counterpart,
+                    before_ordinal,
+                ),
+            )))
+        }
         ClientQueryDto::EmpireOverview { expected_revision } => Ok(execute(
             GameQuery::EmpireOverview(aonw_engine::EmpireOverviewQuery::new(expected_revision)),
         )),

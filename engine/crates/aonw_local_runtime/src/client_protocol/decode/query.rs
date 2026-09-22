@@ -9,6 +9,18 @@ use aonw_domain::HexCoord;
 
 pub(crate) fn query(query: ClientQueryDto) -> Result<RuntimeQuery, ClientDecodeError> {
     match query {
+        ClientQueryDto::DiplomacyHistory {
+            expected_revision,
+            counterpart_player_id,
+            before_ordinal,
+        } => Ok(RuntimeQuery::DiplomacyHistory(
+            crate::DiplomacyHistoryRequest {
+                expected_revision,
+                before_ordinal,
+                counterpart_player_id: aonw_domain::PlayerId::new(counterpart_player_id)
+                    .map_err(|error| ClientDecodeError::new("invalid_target_player_id", error))?,
+            },
+        )),
         ClientQueryDto::EmpireOverview { expected_revision } => {
             Ok(RuntimeQuery::EmpireOverview(crate::EmpireOverviewRequest {
                 expected_revision,

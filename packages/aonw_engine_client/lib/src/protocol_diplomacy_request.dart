@@ -2,6 +2,20 @@ part of 'protocol.dart';
 
 /// Diplomacy-specific request constructors for the strict client protocol.
 abstract final class AonwDiplomacyRequest {
+  static AonwClientRequest history({
+    required int expectedRevision,
+    required String counterpartPlayerId,
+    int? beforeOrdinal,
+  }) => AonwClientRequest._({
+    'type': 'query',
+    'query': {
+      'type': 'diplomacyHistory',
+      'expectedRevision': expectedRevision,
+      'counterpartPlayerId': counterpartPlayerId,
+      'beforeOrdinal': beforeOrdinal,
+    },
+  });
+
   static AonwClientRequest declareWar({
     required int expectedRevision,
     required String targetPlayerId,

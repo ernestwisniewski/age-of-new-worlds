@@ -22,6 +22,9 @@ use aonw_contract_mapping::encode_research_options;
 
 pub(crate) fn query_result(value: &RuntimeQueryResult) -> ClientQueryResultDto {
     match value {
+        RuntimeQueryResult::DiplomacyHistory { stamp, history } => {
+            aonw_contract_mapping::encode_diplomacy_history(*stamp, history)
+        }
         RuntimeQueryResult::EmpireOverview { stamp, overview } => {
             aonw_contract_mapping::encode_empire_overview(*stamp, overview)
         }
@@ -78,22 +81,7 @@ pub(crate) fn query_result(value: &RuntimeQueryResult) -> ClientQueryResultDto {
             stamp: encode_client_stamp(*value_stamp),
             preview: encode_combat_preview(preview),
         },
-        RuntimeQueryResult::Reachable(value) => ClientQueryResultDto::Reachable {
-            stamp: encode_client_stamp(value.stamp),
-            unit_id: value.unit_id.as_str().to_owned(),
-            available_movement_units: value.available_movement.get(),
-            can_start_targeting: value.can_start_targeting,
-            can_retain_targeting: value.can_retain_targeting,
-            tiles: value
-                .tiles
-                .iter()
-                .map(|tile| ReachableTileViewDto {
-                    coordinate: coordinate(tile.coordinate),
-                    cost_units: tile.cost.get(),
-                    exhausts_movement: tile.exhausts_movement,
-                })
-                .collect(),
-        },
+        RuntimeQueryResult::Reachable(value) => reachable(value),
         RuntimeQueryResult::RoutePlan(value) => ClientQueryResultDto::RoutePlan {
             stamp: encode_client_stamp(value.stamp),
             unit_id: value.unit_id.as_str().to_owned(),
@@ -354,6 +342,25 @@ pub(super) fn merchant_destination(
     MerchantDestinationOptionDto {
         city_id: value.city_id.as_str().to_owned(),
         total_cost_units: value.total_cost.get(),
+    }
+}
+
+fn reachable(value: &crate::ReachableResult) -> ClientQueryResultDto {
+    ClientQueryResultDto::Reachable {
+        stamp: encode_client_stamp(value.stamp),
+        unit_id: value.unit_id.as_str().to_owned(),
+        available_movement_units: value.available_movement.get(),
+        can_start_targeting: value.can_start_targeting,
+        can_retain_targeting: value.can_retain_targeting,
+        tiles: value
+            .tiles
+            .iter()
+            .map(|tile| ReachableTileViewDto {
+                coordinate: coordinate(tile.coordinate),
+                cost_units: tile.cost.get(),
+                exhausts_movement: tile.exhausts_movement,
+            })
+            .collect(),
     }
 }
 

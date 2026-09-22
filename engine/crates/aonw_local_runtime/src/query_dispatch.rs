@@ -12,6 +12,8 @@ use city::{
 };
 mod city_planning;
 pub use city_planning::CityPlanningRequest;
+mod diplomacy_history;
+pub use diplomacy_history::DiplomacyHistoryRequest;
 mod empire;
 pub use empire::EmpireOverviewRequest;
 mod pending_turn_actions;
@@ -116,6 +118,8 @@ pub struct UnitLogisticsOptionsRequest {
 /// Versioned local query family.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum RuntimeQuery {
+    /// Bounded history for a known contact.
+    DiplomacyHistory(DiplomacyHistoryRequest),
     /// Recipient-owned empire census and city comparison.
     EmpireOverview(EmpireOverviewRequest),
     /// Discovered city-site and growth markings.
@@ -205,6 +209,13 @@ pub struct UnitLogisticsOptionsResult {
 /// Versioned local query response family.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum RuntimeQueryResult {
+    /// Recipient-owned relationship history.
+    DiplomacyHistory {
+        /// Authoritative query identity.
+        stamp: SessionStamp,
+        /// Bounded engine-owned history evidence.
+        history: Box<aonw_engine::DiplomacyHistory>,
+    },
     /// Recipient-owned empire census and city comparison.
     EmpireOverview {
         /// Authoritative identity metadata.
@@ -331,6 +342,9 @@ pub(crate) fn dispatch_query(
     workspace: &mut MovementSearchWorkspace,
 ) -> Result<RuntimeQueryResult, RuntimeError> {
     match request {
+        RuntimeQuery::DiplomacyHistory(request) => {
+            diplomacy_history::dispatch(session, &request, workspace)
+        }
         RuntimeQuery::EmpireOverview(request) => empire::dispatch(session, request, workspace),
         RuntimeQuery::CityPlanning(request) => city_planning::dispatch(session, request, workspace),
         RuntimeQuery::PendingTurnActions(request) => {

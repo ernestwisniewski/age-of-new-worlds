@@ -2,6 +2,8 @@
 
 #[path = "player_query/city_economy.rs"]
 mod city_economy;
+#[path = "player_query/diplomacy_history.rs"]
+mod diplomacy_history;
 
 use aonw_content::RulesetDefinition;
 use aonw_contract_mapping::encode_game_state;

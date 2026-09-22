@@ -120,6 +120,22 @@ pub enum ClientEvidenceDto {
     deny_unknown_fields
 )]
 pub enum ClientQueryResultDto {
+    /// Bounded bilateral score history, with a cursor scoped to this pair.
+    DiplomacyHistory {
+        /// Identity of the queried state.
+        stamp: ClientSessionStampDto,
+        /// Known counterpart of the authenticated recipient.
+        counterpart_player_id: String,
+        /// Canonical current turn.
+        current_turn: u32,
+        /// Current effective relation score.
+        current_score: i64,
+        /// Exclusive ordinal for the preceding page, if one exists.
+        #[serde(deserialize_with = "Option::deserialize")]
+        earlier_cursor: Option<u64>,
+        /// Canonical chronological points, bounded by the engine page size.
+        points: Vec<super::DiplomacyHistoryPointDto>,
+    },
     /// Recipient-owned empire census and city comparison.
     EmpireOverview {
         /// Identity of the queried state.

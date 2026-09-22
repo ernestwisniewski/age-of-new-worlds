@@ -8,6 +8,8 @@ const MAX_QUERY_CACHE_ENTRIES: usize = 64;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 enum QueryKind {
+    DiplomacyHistoryLatest,
+    DiplomacyHistoryBefore(u64),
     EmpireOverview,
     CityPlanning,
     PendingTurnActions,
@@ -31,6 +33,7 @@ enum QueryKind {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 enum QuerySubject {
+    Player(aonw_domain::PlayerId),
     Actor,
     Unit(UnitId),
     City(CityId),
@@ -64,6 +67,7 @@ impl QueryCacheKey {
 
 fn query_identity(request: &RuntimeQuery) -> (u64, QuerySubject, QueryKind) {
     match request {
+        RuntimeQuery::DiplomacyHistory(request) => history_identity(request),
         RuntimeQuery::EmpireOverview(request) => (
             request.expected_revision,
             QuerySubject::Actor,
@@ -160,6 +164,17 @@ fn query_identity(request: &RuntimeQuery) -> (u64, QuerySubject, QueryKind) {
             QueryKind::WorkerOptions,
         ),
     }
+}
+
+fn history_identity(request: &crate::DiplomacyHistoryRequest) -> (u64, QuerySubject, QueryKind) {
+    (
+        request.expected_revision,
+        QuerySubject::Player(request.counterpart_player_id.clone()),
+        match request.before_ordinal {
+            None => QueryKind::DiplomacyHistoryLatest,
+            Some(cursor) => QueryKind::DiplomacyHistoryBefore(cursor),
+        },
+    )
 }
 
 /// Diagnostic counters for the bounded runtime query cache.

@@ -23,11 +23,11 @@ pub use response::{
     ClientEventDto, ClientEvidenceDto, ClientFeatureDto, ClientLogisticsEvidenceDto,
     ClientOutcomeDto, ClientParticipantControlDto, ClientQueryResultDto,
     ClientReplayVerificationDto, ClientResponseBodyDto, ClientResponseDto, ClientSessionStampDto,
-    CulturalVictoryProgressDto, DetachmentOptionDto, DominationVictoryProgressDto,
-    EconomyForecastDto, EmpireCitySummaryDto, EmpireStatisticsDto, EmpireUnitSummaryDto,
-    FieldImprovementViewDto, GoldIncomeSourceDto, HexAssessmentKindDto, HexAssessmentScoreDto,
-    HexAssessmentTagDto, HexImprovementAccessDto, HexImprovementOptionDto, HexInspectionDto,
-    HexRecommendationDto, MapObjectiveProgressDto, MapObjectiveStatusDto,
+    CulturalVictoryProgressDto, DetachmentOptionDto, DiplomacyHistoryPointDto,
+    DominationVictoryProgressDto, EconomyForecastDto, EmpireCitySummaryDto, EmpireStatisticsDto,
+    EmpireUnitSummaryDto, FieldImprovementViewDto, GoldIncomeSourceDto, HexAssessmentKindDto,
+    HexAssessmentScoreDto, HexAssessmentTagDto, HexImprovementAccessDto, HexImprovementOptionDto,
+    HexInspectionDto, HexRecommendationDto, MapObjectiveProgressDto, MapObjectiveStatusDto,
     MerchantDestinationOptionDto, MerchantRouteViewDto, MovementSearchMetricsDto,
     MovementStepViewDto, OwnedCityDetailsViewDto, OwnedUnitDetailsViewDto, PendingActionViewDto,
     PendingTurnActionDto, PlayerArtifactLocationViewDto, PlayerArtifactViewDto, PlayerCityViewDto,
@@ -55,7 +55,7 @@ pub use response::{
 };
 
 /// The only client protocol version accepted by this build.
-pub const CLIENT_API_VERSION: u16 = 37;
+pub const CLIENT_API_VERSION: u16 = 38;
 
 /// Largest command series carried by one observed AI response.
 pub const MAX_CLIENT_OBSERVED_COMMANDS: usize = 1_024;

@@ -27,6 +27,8 @@ static GLOBAL: &StatsAlloc<System> = &INSTRUMENTED_SYSTEM;
 mod city_economy_support;
 #[path = "runtime/combat_support.rs"]
 mod combat_support;
+#[path = "runtime/diplomacy_history_support.rs"]
+mod diplomacy_history_support;
 #[path = "runtime/empire_support.rs"]
 mod empire_support;
 #[path = "runtime/hidden_support.rs"]
@@ -57,6 +59,7 @@ fn main() {
         city_economy_support::benchmark(unit_count);
         empire_support::benchmark(unit_count);
     }
+    diplomacy_history_support::benchmark();
 }
 
 fn benchmark_turn_kernel(unit_count: usize) {

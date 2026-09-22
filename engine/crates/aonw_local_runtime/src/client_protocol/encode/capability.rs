@@ -5,6 +5,7 @@ use crate::LocalRuntime;
 pub(crate) fn capabilities() -> ClientResponseBodyDto {
     let capabilities = LocalRuntime::capabilities();
     let mut features = vec![
+        ClientFeatureDto::DiplomacyHistory,
         ClientFeatureDto::EmpireOverview,
         ClientFeatureDto::InspectMap,
         ClientFeatureDto::CityPlanning,

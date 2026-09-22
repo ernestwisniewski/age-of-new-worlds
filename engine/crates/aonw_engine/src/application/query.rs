@@ -14,6 +14,8 @@ use crate::{
 /// Read-only game query family.
 #[derive(Clone, Copy, Debug)]
 pub enum GameQuery<'query> {
+    /// Recipient-owned history for one known contact.
+    DiplomacyHistory(crate::DiplomacyHistoryQuery<'query>),
     /// Recipient-owned empire census and city comparison.
     EmpireOverview(crate::EmpireOverviewQuery),
     /// Ordered manual work for the authenticated actor.
@@ -59,6 +61,8 @@ pub enum GameQuery<'query> {
 /// Typed query result.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum QueryResult {
+    /// Bounded, recipient-owned relationship history.
+    DiplomacyHistory(Box<crate::DiplomacyHistory>),
     /// Recipient-owned empire census and city comparison.
     EmpireOverview(Box<crate::EmpireOverview>),
     /// Ordered actor-owned targets and lifecycle availability.
@@ -104,6 +108,8 @@ pub enum QueryResult {
 /// Failure from a canonical read-only query.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum CanonicalQueryError {
+    /// Bilateral history rejected the request or canonical timeline.
+    DiplomacyHistory(crate::DiplomacyHistoryError),
     /// Empire query rejected the identity, revision or settlement.
     Empire(crate::EmpireQueryError),
     /// Pending turn work failed validation.
@@ -139,6 +145,7 @@ impl CanonicalQueryError {
     #[must_use]
     pub const fn code(&self) -> &'static str {
         match self {
+            Self::DiplomacyHistory(error) => error.code(),
             Self::Empire(error) => error.code(),
             Self::PendingTurnActions(error) => error.code(),
             Self::CityPlanning(error) => error.code(),
@@ -160,6 +167,7 @@ impl CanonicalQueryError {
 impl core::fmt::Display for CanonicalQueryError {
     fn fmt(&self, formatter: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
+            Self::DiplomacyHistory(source) => source.fmt(formatter),
             Self::Empire(source) => source.fmt(formatter),
             Self::PendingTurnActions(source) => source.fmt(formatter),
             Self::CityPlanning(source) => source.fmt(formatter),
@@ -208,6 +216,10 @@ impl GameEngine {
     ) -> Result<QueryResult, CanonicalQueryError> {
         let context = context.with_world(state);
         match query {
+            GameQuery::DiplomacyHistory(query) => Self::diplomacy_history(state, context, query)
+                .map(Box::new)
+                .map(QueryResult::DiplomacyHistory)
+                .map_err(CanonicalQueryError::DiplomacyHistory),
             GameQuery::EmpireOverview(query) => Self::empire_overview(state, context, query)
                 .map(Box::new)
                 .map(QueryResult::EmpireOverview)

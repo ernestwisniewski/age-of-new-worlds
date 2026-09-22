@@ -1,6 +1,8 @@
 //! Golden and strict-boundary tests for the shared client protocol.
 #[path = "client_contract/city_economy.rs"]
 mod city_economy;
+#[path = "client_contract/diplomacy_history.rs"]
+mod diplomacy_history;
 
 use std::collections::BTreeMap;
 

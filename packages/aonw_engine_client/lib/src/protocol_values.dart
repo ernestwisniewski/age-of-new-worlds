@@ -9,6 +9,7 @@ enum AonwClientFeature {
   cityPlanning,
   hexInspection,
   pendingTurnActions,
+  diplomacyHistory,
   empireOverview,
   matchStart,
   actorHandoff,

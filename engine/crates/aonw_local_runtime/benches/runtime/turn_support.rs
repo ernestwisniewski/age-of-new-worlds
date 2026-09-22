@@ -13,6 +13,23 @@ pub(super) fn opened_turn_runtime(
     ruleset: RulesetDefinition,
     unit_count: usize,
 ) -> (LocalRuntime, PlayerId, PlayerId) {
+    opened_runtime(map, ruleset, unit_count, None)
+}
+
+pub(super) fn opened_history_runtime(
+    map: MapDefinition,
+    ruleset: RulesetDefinition,
+    history_points: usize,
+) -> (LocalRuntime, PlayerId, PlayerId) {
+    opened_runtime(map, ruleset, 1, Some(history_points))
+}
+
+fn opened_runtime(
+    map: MapDefinition,
+    ruleset: RulesetDefinition,
+    unit_count: usize,
+    history_points: Option<usize>,
+) -> (LocalRuntime, PlayerId, PlayerId) {
     let first = PlayerId::new("player-1").expect("first player");
     let second = PlayerId::new("player-2").expect("second player");
     let identity = MatchIdentity::try_new(
@@ -53,6 +70,23 @@ pub(super) fn opened_turn_runtime(
         .build()
         .expect("unit")
     });
+    let diplomacy = history_points.map_or_else(aonw_domain::DiplomacyState::default, |count| {
+        let pair = aonw_domain::PlayerPair::new(first.clone(), second.clone()).unwrap();
+        let entries = (0..count)
+            .map(|ordinal| {
+                aonw_domain::DiplomaticScoreEntry::try_new(
+                    pair.clone(),
+                    1,
+                    1,
+                    0,
+                    aonw_domain::DiplomaticScoreChangeReason::Manual,
+                    Some(format!("private-source-{ordinal:08}")),
+                )
+                .unwrap()
+            })
+            .collect::<Vec<_>>();
+        aonw_domain::DiplomacyState::try_new(&identity, [pair], [], [], [], entries, []).unwrap()
+    });
     let state = GameState::builder(
         StateRevision::INITIAL,
         1,
@@ -60,6 +94,7 @@ pub(super) fn opened_turn_runtime(
         ruleset.occupancy_policy(),
         units,
     )
+    .with_diplomacy(diplomacy)
     .with_match_lifecycle(MatchLifecycle::new(identity, lifecycle))
     .try_build()
     .expect("turn state");

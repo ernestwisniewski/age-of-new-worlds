@@ -29,4 +29,19 @@ read-only and has no active-turn requirement, so it can serve replay inspection.
 Core validation: 19 diplomacy tests, including 260-point pagination, reverse
 recipient symmetry, same-turn ordering, unrelated histories, empty history,
 stale revisions, invalid recipients/cursors and future evidence; all-target
-engine Clippy passes. Transport and Flutter presentation are the next stages.
+engine Clippy passes. Client API 38 exposes the same query through both runtimes and the typed Dart SDK.
+The cache distinguishes contact, revision, latest page and explicit cursor (including
+invalid maximum integers), and is cleared by a Hotseat recipient handoff.
+
+Transport validation: 29 strict contract tests and 11 authenticated query tests pass,
+including local/server parity for successes and rejections, same-revision recipient
+handoff, invalidation after a command and unchanged save/replay exports. Workspace
+all-target Clippy and engine architecture pass. The SDK suite has 126 tests.
+
+Two structural performance reports agree across 279 workloads. All 273 existing
+numeric budgets and minimum sample counts are preserved; 85 JSON signatures change
+with the API envelope. Six new cold/cached cases cover 0, 128 and 4096 canonical
+entries. Full pages at 128 and 4096 entries both return 7385 bytes and allocate
+21680 bytes cold / 16704 cached (20 samples each): history growth does not enlarge
+a page. Empty pages return 474 bytes. All eight negative gate controls pass.
+Flutter contact presentation is being implemented separately.

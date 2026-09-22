@@ -1,0 +1,12 @@
+{
+  "apiVersion": 38,
+  "request": {
+    "type": "query",
+    "query": {
+      "type": "diplomacyHistory",
+      "expectedRevision": 11,
+      "counterpartPlayerId": "player-2",
+      "beforeOrdinal": null
+    }
+  }
+}

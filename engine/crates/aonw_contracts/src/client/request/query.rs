@@ -11,6 +11,13 @@ use serde::{Deserialize, Serialize};
     deny_unknown_fields
 )]
 pub enum ClientQueryDto {
+    /// Bounded bilateral history belonging to the authenticated recipient.
+    DiplomacyHistory {
+        expected_revision: u64,
+        counterpart_player_id: String,
+        #[serde(deserialize_with = "Option::deserialize")]
+        before_ordinal: Option<u64>,
+    },
     /// Recipient-owned empire census and city comparison.
     EmpireOverview { expected_revision: u64 },
     /// Discovered city-site and growth markings.

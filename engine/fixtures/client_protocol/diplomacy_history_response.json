@@ -1,0 +1,36 @@
+{
+  "apiVersion": 38,
+  "outcome": {
+    "status": "success",
+    "response": {
+      "type": "query",
+      "result": {
+        "type": "diplomacyHistory",
+        "stamp": {
+          "revision": 11,
+          "stateDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mapHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "rulesetHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "counterpartPlayerId": "player-2",
+        "currentTurn": 7,
+        "currentScore": 19,
+        "earlierCursor": 128,
+        "points": [
+          {
+            "turn": 2,
+            "delta": 1,
+            "scoreAfter": 1,
+            "reason": "manual"
+          },
+          {
+            "turn": 3,
+            "delta": 4,
+            "scoreAfter": 5,
+            "reason": "goldGift"
+          }
+        ]
+      }
+    }
+  }
+}
