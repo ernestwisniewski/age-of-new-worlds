@@ -67,3 +67,88 @@ pub struct RoutePlanResult {
     /// Ordered route including the origin.
     pub steps: Box<[MovementStepView]>,
 }
+
+use super::{ReachableRequest, RoutePlanRequest, RuntimeQueryResult};
+use crate::{RuntimeError, session::Session};
+use aonw_engine::{
+    GameEngine, GameQuery, MovementSearchWorkspace, QueryResult, ReachableMovementQuery,
+    TerrainMovementQuery,
+};
+
+pub(super) fn dispatch_route(
+    session: &Session,
+    request: &RoutePlanRequest,
+    workspace: &mut MovementSearchWorkspace,
+) -> Result<RuntimeQueryResult, RuntimeError> {
+    let result = GameEngine::query_with_workspace(
+        session.state(),
+        session.context(),
+        GameQuery::PlanRoute(TerrainMovementQuery::new(
+            request.expected_revision,
+            &request.unit_id,
+            request.target,
+        )),
+        workspace,
+    )
+    .map_err(RuntimeError::Query)?;
+    let QueryResult::Route(result) = result else {
+        unreachable!("route query returns route response")
+    };
+    Ok(RuntimeQueryResult::RoutePlan(RoutePlanResult {
+        stamp: session.stamp(),
+        unit_id: result.unit_id().clone(),
+        target: result.target(),
+        destination: result.destination(),
+        total_cost: result.total_cost(),
+        available_movement: result.available_movement(),
+        remaining_movement: result.remaining_movement(),
+        estimated_turns: result.estimated_turns(),
+        step_turns: result.step_turns().collect(),
+        road_step_indices: result.road_step_indices().collect(),
+        steps: result
+            .steps()
+            .iter()
+            .map(|step| MovementStepView {
+                coordinate: step.coordinate(),
+                enter_cost: step.enter_cost(),
+                cumulative_cost: step.cumulative_cost(),
+            })
+            .collect(),
+    }))
+}
+
+pub(super) fn dispatch_reachable(
+    session: &Session,
+    request: &ReachableRequest,
+    workspace: &mut MovementSearchWorkspace,
+) -> Result<RuntimeQueryResult, RuntimeError> {
+    let result = GameEngine::query_with_workspace(
+        session.state(),
+        session.context(),
+        GameQuery::Reachable(ReachableMovementQuery::new(
+            request.expected_revision,
+            &request.unit_id,
+        )),
+        workspace,
+    )
+    .map_err(RuntimeError::Query)?;
+    let QueryResult::Reachable(result) = result else {
+        unreachable!("reachable query returns reachable response")
+    };
+    Ok(RuntimeQueryResult::Reachable(ReachableResult {
+        stamp: session.stamp(),
+        unit_id: result.unit_id().clone(),
+        available_movement: result.available_movement(),
+        can_start_targeting: result.can_start_targeting(),
+        can_retain_targeting: result.can_retain_targeting(),
+        tiles: result
+            .tiles()
+            .iter()
+            .map(|tile| ReachableTileView {
+                coordinate: tile.coordinate(),
+                cost: tile.cost(),
+                exhausts_movement: tile.exhausts_movement(),
+            })
+            .collect(),
+    }))
+}

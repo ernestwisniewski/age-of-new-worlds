@@ -15,6 +15,8 @@ mod capability;
 mod diplomacy;
 pub use capability::ClientFeatureDto;
 mod diplomacy_history;
+mod resource_trade_offers;
+pub use resource_trade_offers::ResourceExchangeOfferDto;
 mod economy;
 pub use diplomacy_history::DiplomacyHistoryPointDto;
 mod empire;

@@ -28,8 +28,12 @@ void main() {
                 beforeOrdinal: 128,
               ).toJson(),
             )
-            as Map;
-    expect(page['request']['query']['beforeOrdinal'], 128);
+            as Map<String, Object?>;
+    expect(
+      ((page['request']! as Map<String, Object?>)['query']!
+          as Map<String, Object?>)['beforeOrdinal'],
+      128,
+    );
   });
 
   test(
@@ -55,10 +59,11 @@ void main() {
   test(
     'history rejects missing fields and private metadata at each boundary',
     () {
-      for (final object in <Map Function(Map)>[
-        (v) => v,
-        (v) => (v['points'] as List).first as Map,
-      ]) {
+      for (final object
+          in <Map<String, Object?> Function(Map<String, Object?>)>[
+            (v) => v,
+            (v) => (v['points'] as List<Object?>).first as Map<String, Object?>,
+          ]) {
         for (final key in object(_value()).keys) {
           final value = _value();
           object(value).remove(key);
@@ -72,17 +77,18 @@ void main() {
   );
 
   test('history validates chronology, score bounds, page size and cursor', () {
-    for (final mutate in <void Function(Map)>[
+    for (final mutate in <void Function(Map<String, Object?>)>[
       (v) => v['currentScore'] = 101,
       (v) => v['currentTurn'] = 0,
       (v) => v['counterpartPlayerId'] = '',
       (v) => v['earlierCursor'] = 0,
       (v) => v['earlierCursor'] = -1,
-      (v) => v['points'][0]['turn'] = 8,
-      (v) => v['points'][1]['turn'] = 1,
-      (v) => v['points'][0]['scoreAfter'] = -101,
-      (v) => v['points'][0]['reason'] = 'hiddenReason',
-      (v) => v['points'] = List.filled(129, (v['points'] as List).first),
+      (v) => _points(v)[0]['turn'] = 8,
+      (v) => _points(v)[1]['turn'] = 1,
+      (v) => _points(v)[0]['scoreAfter'] = -101,
+      (v) => _points(v)[0]['reason'] = 'hiddenReason',
+      (v) =>
+          v['points'] = List.filled(129, (v['points'] as List<Object?>).first),
       (v) => v['points'] = <Object?>[],
     ]) {
       final value = _value();
@@ -103,6 +109,12 @@ void main() {
 String _document() => File(
   '../../tests/fixtures/client_protocol/diplomacy_history_response.json',
 ).readAsStringSync();
-Map<String, Object?> _value() =>
-    ((jsonDecode(_document()) as Map)['outcome']['response']['result'] as Map)
-        .cast<String, Object?>();
+Map<String, Object?> _value() {
+  final document = jsonDecode(_document()) as Map<String, Object?>;
+  final outcome = document['outcome']! as Map<String, Object?>;
+  final response = outcome['response']! as Map<String, Object?>;
+  return response['result']! as Map<String, Object?>;
+}
+
+List<Map<String, Object?>> _points(Map<String, Object?> value) =>
+    (value['points']! as List<Object?>).cast<Map<String, Object?>>();

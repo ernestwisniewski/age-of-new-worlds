@@ -2,6 +2,7 @@ import 'package:aonw_engine_client/src/protocol_coordinate.dart';
 import 'package:aonw_engine_client/src/protocol_json.dart';
 
 enum AonwClientFeature {
+  resourceTradeOffers,
   artifacts,
   cities,
   combat,

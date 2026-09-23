@@ -30,13 +30,13 @@ export 'protocol_pending_action.dart';
 export 'protocol_player_economy.dart';
 export 'protocol_player_research.dart';
 export 'protocol_player_victory.dart';
-export 'protocol_victory_guidance.dart';
 export 'protocol_player_view.dart';
 export 'protocol_query.dart';
 export 'protocol_research_values.dart';
 export 'protocol_resource_inventory.dart';
 export 'protocol_response.dart';
 export 'protocol_values.dart';
+export 'protocol_victory_guidance.dart';
 
 part 'protocol_city_request.dart';
 part 'protocol_empire_request.dart';

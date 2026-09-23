@@ -9,7 +9,9 @@ mod city_planning;
 pub use city_planning::encode_city_planning;
 mod decode;
 mod diplomacy_history;
+mod resource_trade_offers;
 pub use diplomacy_history::encode_diplomacy_history;
+pub use resource_trade_offers::encode_resource_trade_offers;
 mod empire;
 mod encode;
 pub use empire::encode_empire_overview;
@@ -68,6 +70,16 @@ pub fn decode_client_player_query<R>(
     execute: impl for<'query> FnOnce(GameQuery<'query>) -> R,
 ) -> Result<R, PlayerQueryMappingError> {
     match query {
+        ClientQueryDto::ResourceTradeOffers {
+            expected_revision,
+            counterpart_player_id,
+        } => {
+            let counterpart = aonw_domain::PlayerId::new(counterpart_player_id)
+                .map_err(|error| PlayerQueryMappingError::new("invalid_target_player_id", error))?;
+            Ok(execute(GameQuery::ResourceTradeOffers(
+                aonw_engine::ResourceTradeOffersQuery::new(expected_revision, &counterpart),
+            )))
+        }
         ClientQueryDto::DiplomacyHistory {
             expected_revision,
             counterpart_player_id,

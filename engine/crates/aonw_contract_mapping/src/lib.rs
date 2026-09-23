@@ -17,7 +17,7 @@ pub use player_query::{
     encode_city_economy_details, encode_city_planning, encode_diplomacy_history,
     encode_empire_overview, encode_hex_inspection, encode_pending_turn_actions,
     encode_production_building_ranks, encode_production_details, encode_production_options,
-    encode_research_options,
+    encode_research_options, encode_resource_trade_offers,
 };
 
 pub use client_projection::{

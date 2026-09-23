@@ -14,6 +14,6 @@
   "wallClockBudget": false,
   "commands": [],
   "queries": [],
-  "clientApiVersion": 40,
+  "clientApiVersion": 41,
   "unexpectedField": true
 }

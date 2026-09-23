@@ -37,6 +37,8 @@ mod hidden_support;
 mod production_details_support;
 #[path = "runtime/production_support.rs"]
 mod production_support;
+#[path = "runtime/resource_trade_offers_support.rs"]
+mod resource_trade_offers_support;
 #[path = "runtime/selection_support.rs"]
 mod selection_support;
 #[path = "runtime/turn_support.rs"]
@@ -58,6 +60,7 @@ fn main() {
         production_details_support::benchmark(unit_count);
         city_economy_support::benchmark(unit_count);
         empire_support::benchmark(unit_count);
+        resource_trade_offers_support::benchmark(unit_count);
     }
     diplomacy_history_support::benchmark();
 }

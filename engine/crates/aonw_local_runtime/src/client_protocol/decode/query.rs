@@ -9,18 +9,8 @@ use aonw_domain::HexCoord;
 
 pub(crate) fn query(query: ClientQueryDto) -> Result<RuntimeQuery, ClientDecodeError> {
     match query {
-        ClientQueryDto::DiplomacyHistory {
-            expected_revision,
-            counterpart_player_id,
-            before_ordinal,
-        } => Ok(RuntimeQuery::DiplomacyHistory(
-            crate::DiplomacyHistoryRequest {
-                expected_revision,
-                before_ordinal,
-                counterpart_player_id: aonw_domain::PlayerId::new(counterpart_player_id)
-                    .map_err(|error| ClientDecodeError::new("invalid_target_player_id", error))?,
-            },
-        )),
+        query @ (ClientQueryDto::ResourceTradeOffers { .. }
+        | ClientQueryDto::DiplomacyHistory { .. }) => diplomacy(query),
         ClientQueryDto::EmpireOverview { expected_revision } => {
             Ok(RuntimeQuery::EmpireOverview(crate::EmpireOverviewRequest {
                 expected_revision,
@@ -182,5 +172,33 @@ fn production(query: ClientQueryDto) -> Result<RuntimeQuery, ClientDecodeError> 
             },
         )),
         _ => unreachable!("production query dispatcher received another family"),
+    }
+}
+
+fn diplomacy(query: ClientQueryDto) -> Result<RuntimeQuery, ClientDecodeError> {
+    match query {
+        ClientQueryDto::ResourceTradeOffers {
+            expected_revision,
+            counterpart_player_id,
+        } => Ok(RuntimeQuery::ResourceTradeOffers(
+            crate::ResourceTradeOffersRequest {
+                expected_revision,
+                counterpart_player_id: aonw_domain::PlayerId::new(counterpart_player_id)
+                    .map_err(|error| ClientDecodeError::new("invalid_target_player_id", error))?,
+            },
+        )),
+        ClientQueryDto::DiplomacyHistory {
+            expected_revision,
+            counterpart_player_id,
+            before_ordinal,
+        } => Ok(RuntimeQuery::DiplomacyHistory(
+            crate::DiplomacyHistoryRequest {
+                expected_revision,
+                before_ordinal,
+                counterpart_player_id: aonw_domain::PlayerId::new(counterpart_player_id)
+                    .map_err(|error| ClientDecodeError::new("invalid_target_player_id", error))?,
+            },
+        )),
+        _ => unreachable!("diplomacy query dispatcher received another family"),
     }
 }

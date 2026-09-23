@@ -3,6 +3,8 @@
 mod city_economy;
 #[path = "client_contract/diplomacy_history.rs"]
 mod diplomacy_history;
+#[path = "client_contract/resource_trade_offers.rs"]
+mod resource_trade_offers;
 #[path = "client_contract/victory_guidance.rs"]
 mod victory_guidance;
 

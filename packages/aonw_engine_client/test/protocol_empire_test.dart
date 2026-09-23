@@ -14,7 +14,7 @@ void main() {
   test('empire request carries revision without an actor override', () {
     final request =
         jsonDecode(AonwEmpireRequest.overview(expectedRevision: 8).toJson())
-            as Map;
+            as Map<String, Object?>;
     expect(request['request'], {
       'type': 'query',
       'query': {'type': 'empireOverview', 'expectedRevision': 8},
@@ -34,12 +34,12 @@ void main() {
   });
 
   test('rejects missing or additional properties at every object boundary', () {
-    for (final object in <Map Function(Map)>[
+    for (final object in <Map<String, Object?> Function(Map<String, Object?>)>[
       (v) => v,
-      (v) => v['stamp'] as Map,
-      (v) => v['statistics'] as Map,
-      (v) => (v['units'] as List).single as Map,
-      (v) => (v['cities'] as List).single as Map,
+      (v) => v['stamp'] as Map<String, Object?>,
+      (v) => v['statistics'] as Map<String, Object?>,
+      (v) => (v['units'] as List<Object?>).single as Map<String, Object?>,
+      (v) => (v['cities'] as List<Object?>).single as Map<String, Object?>,
     ]) {
       for (final key in object(_value()).keys) {
         final value = _value();
@@ -60,15 +60,23 @@ void main() {
     'rejects inconsistent census, negative counts and unknown work states',
     () {
       for (final mutate in <void Function(Map<String, Object?>)>[
-        (v) => (v['statistics'] as Map)['units'] = 2,
-        (v) => (v['statistics'] as Map)['cities'] = -1,
-        (v) => (v['statistics'] as Map)['readyUnits'] = 1,
-        (v) => ((v['units'] as List).single as Map)['work'] = 'sleeping',
-        (v) => ((v['cities'] as List).single as Map)['gold'] = 0.5,
+        (v) => (v['statistics'] as Map<String, Object?>)['units'] = 2,
+        (v) => (v['statistics'] as Map<String, Object?>)['cities'] = -1,
+        (v) => (v['statistics'] as Map<String, Object?>)['readyUnits'] = 1,
+        (v) =>
+            ((v['units'] as List<Object?>).single
+                    as Map<String, Object?>)['work'] =
+                'sleeping',
+        (v) =>
+            ((v['cities'] as List<Object?>).single
+                    as Map<String, Object?>)['gold'] =
+                0.5,
         (v) {
-          (v['units'] as List).add((v['units'] as List).single);
-          (v['statistics'] as Map)['units'] = 2;
-          (v['statistics'] as Map)['orderedUnits'] = 2;
+          (v['units'] as List<Object?>).add(
+            (v['units'] as List<Object?>).single,
+          );
+          (v['statistics'] as Map<String, Object?>)['units'] = 2;
+          (v['statistics'] as Map<String, Object?>)['orderedUnits'] = 2;
         },
       ]) {
         final value = _value();
@@ -79,9 +87,13 @@ void main() {
   );
 }
 
-Map<String, Object?> _value() =>
-    ((jsonDecode(_document()) as Map)['outcome'] as Map)['response']['result']
-        as Map<String, Object?>;
+Map<String, Object?> _value() {
+  final document = jsonDecode(_document()) as Map<String, Object?>;
+  final outcome = document['outcome']! as Map<String, Object?>;
+  final response = outcome['response']! as Map<String, Object?>;
+  return response['result']! as Map<String, Object?>;
+}
+
 String _document() => File(
   '../../tests/fixtures/client_protocol/empire_overview_response.json',
 ).readAsStringSync();

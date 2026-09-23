@@ -11,6 +11,11 @@ use serde::{Deserialize, Serialize};
     deny_unknown_fields
 )]
 pub enum ClientQueryDto {
+    /// Resource choices scoped to the authenticated recipient and a known contact.
+    ResourceTradeOffers {
+        expected_revision: u64,
+        counterpart_player_id: String,
+    },
     /// Bounded bilateral history belonging to the authenticated recipient.
     DiplomacyHistory {
         expected_revision: u64,

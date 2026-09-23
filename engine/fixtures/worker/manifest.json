@@ -18,7 +18,7 @@
   ],
   "automationTileBudget": 1200,
   "automationLegalityBudget": 24000,
-  "clientApiVersion": 40,
+  "clientApiVersion": 41,
   "cases": [
     "all-seven-command-revision-precedence",
     "assignment-capacity",

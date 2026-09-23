@@ -2,8 +2,8 @@ use aonw_domain::{CityId, HexCoord, MovementUnits, TroopKind, UnitId};
 use aonw_engine::{
     CityExpansionOptions, CityFoundingOptions, CityWorkedHexOptions, CityYieldBreakdown,
     CombatPreview, GameEngine, GameQuery, MovementSearchMetrics, MovementSearchWorkspace,
-    ProductionOptions, QueryResult, ReachableMovementQuery, ResearchOptions, ResearchOptionsQuery,
-    StrategicResourceProjection, TerrainMovementQuery, WorkerOptions,
+    ProductionOptions, QueryResult, ResearchOptions, ResearchOptionsQuery,
+    StrategicResourceProjection, WorkerOptions,
 };
 
 mod city;
@@ -13,7 +13,9 @@ use city::{
 mod city_planning;
 pub use city_planning::CityPlanningRequest;
 mod diplomacy_history;
+mod resource_trade_offers;
 pub use diplomacy_history::DiplomacyHistoryRequest;
+pub use resource_trade_offers::ResourceTradeOffersRequest;
 mod empire;
 pub use empire::EmpireOverviewRequest;
 mod pending_turn_actions;
@@ -118,6 +120,8 @@ pub struct UnitLogisticsOptionsRequest {
 /// Versioned local query family.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum RuntimeQuery {
+    /// Recipient-safe resource trade offers.
+    ResourceTradeOffers(ResourceTradeOffersRequest),
     /// Bounded history for a known contact.
     DiplomacyHistory(DiplomacyHistoryRequest),
     /// Recipient-owned empire census and city comparison.
@@ -209,6 +213,13 @@ pub struct UnitLogisticsOptionsResult {
 /// Versioned local query response family.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum RuntimeQueryResult {
+    /// Bounded engine-owned resource offers.
+    ResourceTradeOffers {
+        /// Authoritative query identity.
+        stamp: SessionStamp,
+        /// Recipient-safe choices and current payment cap.
+        offers: Box<aonw_engine::ResourceTradeOffers>,
+    },
     /// Recipient-owned relationship history.
     DiplomacyHistory {
         /// Authoritative query identity.
@@ -342,6 +353,9 @@ pub(crate) fn dispatch_query(
     workspace: &mut MovementSearchWorkspace,
 ) -> Result<RuntimeQueryResult, RuntimeError> {
     match request {
+        RuntimeQuery::ResourceTradeOffers(request) => {
+            resource_trade_offers::dispatch(session, &request, workspace)
+        }
         RuntimeQuery::DiplomacyHistory(request) => {
             diplomacy_history::dispatch(session, &request, workspace)
         }
@@ -385,44 +399,10 @@ pub(crate) fn dispatch_query(
         RuntimeQuery::CombatPreview(request) => {
             dispatch_combat_preview_query(session, &request, workspace)
         }
-        RuntimeQuery::Reachable(request) => dispatch_reachable(session, &request, workspace),
-        RuntimeQuery::RoutePlan(request) => {
-            let result = GameEngine::query_with_workspace(
-                session.state(),
-                session.context(),
-                GameQuery::PlanRoute(TerrainMovementQuery::new(
-                    request.expected_revision,
-                    &request.unit_id,
-                    request.target,
-                )),
-                workspace,
-            )
-            .map_err(RuntimeError::Query)?;
-            let QueryResult::Route(result) = result else {
-                unreachable!("route query returns route response")
-            };
-            Ok(RuntimeQueryResult::RoutePlan(RoutePlanResult {
-                stamp: session.stamp(),
-                unit_id: result.unit_id().clone(),
-                target: result.target(),
-                destination: result.destination(),
-                total_cost: result.total_cost(),
-                available_movement: result.available_movement(),
-                remaining_movement: result.remaining_movement(),
-                estimated_turns: result.estimated_turns(),
-                step_turns: result.step_turns().collect(),
-                road_step_indices: result.road_step_indices().collect(),
-                steps: result
-                    .steps()
-                    .iter()
-                    .map(|step| MovementStepView {
-                        coordinate: step.coordinate(),
-                        enter_cost: step.enter_cost(),
-                        cumulative_cost: step.cumulative_cost(),
-                    })
-                    .collect(),
-            }))
+        RuntimeQuery::Reachable(request) => {
+            movement::dispatch_reachable(session, &request, workspace)
         }
+        RuntimeQuery::RoutePlan(request) => movement::dispatch_route(session, &request, workspace),
         RuntimeQuery::UnitLogisticsOptions(request) => {
             dispatch_logistics_query(session, &request, workspace)
         }
@@ -448,40 +428,4 @@ fn dispatch_research_query(
         stamp: session.stamp(),
         options,
     })
-}
-
-fn dispatch_reachable(
-    session: &Session,
-    request: &ReachableRequest,
-    workspace: &mut MovementSearchWorkspace,
-) -> Result<RuntimeQueryResult, RuntimeError> {
-    let result = GameEngine::query_with_workspace(
-        session.state(),
-        session.context(),
-        GameQuery::Reachable(ReachableMovementQuery::new(
-            request.expected_revision,
-            &request.unit_id,
-        )),
-        workspace,
-    )
-    .map_err(RuntimeError::Query)?;
-    let QueryResult::Reachable(result) = result else {
-        unreachable!("reachable query returns reachable response")
-    };
-    Ok(RuntimeQueryResult::Reachable(ReachableResult {
-        stamp: session.stamp(),
-        unit_id: result.unit_id().clone(),
-        available_movement: result.available_movement(),
-        can_start_targeting: result.can_start_targeting(),
-        can_retain_targeting: result.can_retain_targeting(),
-        tiles: result
-            .tiles()
-            .iter()
-            .map(|tile| ReachableTileView {
-                coordinate: tile.coordinate(),
-                cost: tile.cost(),
-                exhausts_movement: tile.exhausts_movement(),
-            })
-            .collect(),
-    }))
 }

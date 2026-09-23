@@ -1,3 +1,5 @@
+mod city;
+
 use aonw_domain::GameState;
 
 use crate::{
@@ -14,6 +16,8 @@ use crate::{
 /// Read-only game query family.
 #[derive(Clone, Copy, Debug)]
 pub enum GameQuery<'query> {
+    /// Resource purchases and reciprocal exchanges for one known contact.
+    ResourceTradeOffers(crate::ResourceTradeOffersQuery<'query>),
     /// Recipient-owned history for one known contact.
     DiplomacyHistory(crate::DiplomacyHistoryQuery<'query>),
     /// Recipient-owned empire census and city comparison.
@@ -61,6 +65,8 @@ pub enum GameQuery<'query> {
 /// Typed query result.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum QueryResult {
+    /// Bounded recipient-safe resource offers.
+    ResourceTradeOffers(Box<crate::ResourceTradeOffers>),
     /// Bounded, recipient-owned relationship history.
     DiplomacyHistory(Box<crate::DiplomacyHistory>),
     /// Recipient-owned empire census and city comparison.
@@ -108,6 +114,8 @@ pub enum QueryResult {
 /// Failure from a canonical read-only query.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum CanonicalQueryError {
+    /// Trade inspection rejected the recipient, contact or economic state.
+    ResourceTradeOffers(crate::ResourceTradeOffersError),
     /// Bilateral history rejected the request or canonical timeline.
     DiplomacyHistory(crate::DiplomacyHistoryError),
     /// Empire query rejected the identity, revision or settlement.
@@ -145,6 +153,7 @@ impl CanonicalQueryError {
     #[must_use]
     pub const fn code(&self) -> &'static str {
         match self {
+            Self::ResourceTradeOffers(error) => error.code(),
             Self::DiplomacyHistory(error) => error.code(),
             Self::Empire(error) => error.code(),
             Self::PendingTurnActions(error) => error.code(),
@@ -167,6 +176,7 @@ impl CanonicalQueryError {
 impl core::fmt::Display for CanonicalQueryError {
     fn fmt(&self, formatter: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
+            Self::ResourceTradeOffers(source) => source.fmt(formatter),
             Self::DiplomacyHistory(source) => source.fmt(formatter),
             Self::Empire(source) => source.fmt(formatter),
             Self::PendingTurnActions(source) => source.fmt(formatter),
@@ -216,6 +226,12 @@ impl GameEngine {
     ) -> Result<QueryResult, CanonicalQueryError> {
         let context = context.with_world(state);
         match query {
+            GameQuery::ResourceTradeOffers(query) => {
+                Self::resource_trade_offers(state, context, query)
+                    .map(Box::new)
+                    .map(QueryResult::ResourceTradeOffers)
+                    .map_err(CanonicalQueryError::ResourceTradeOffers)
+            }
             GameQuery::DiplomacyHistory(query) => Self::diplomacy_history(state, context, query)
                 .map(Box::new)
                 .map(QueryResult::DiplomacyHistory)
@@ -237,30 +253,14 @@ impl GameEngine {
                     .map(QueryResult::HexInspection)
                     .map_err(CanonicalQueryError::HexInspection)
             }
-            GameQuery::CityFoundingOptions(query) => {
-                crate::city::query_founding(state, context, query)
-                    .map(QueryResult::CityFoundingOptions)
-                    .map_err(city_query_error)
-            }
-            GameQuery::CityWorkedHexOptions(query) => {
-                crate::city::query_worked_hexes(state, context, query)
-                    .map(QueryResult::CityWorkedHexOptions)
-                    .map_err(city_query_error)
-            }
-            GameQuery::CityExpansionOptions(query) => {
-                crate::city::query_expansion(state, context, query)
-                    .map(QueryResult::CityExpansionOptions)
-                    .map_err(city_query_error)
-            }
-            GameQuery::CityYield(query) => crate::economy::query_city_yield(state, context, query)
-                .map(QueryResult::CityYield)
-                .map_err(CanonicalQueryError::Economy),
-            GameQuery::CityEconomyDetails(query) => {
-                Self::city_economy_details(state, context, query)
-                    .map(Box::new)
-                    .map(QueryResult::CityEconomyDetails)
-                    .map_err(CanonicalQueryError::Economy)
-            }
+            query @ (GameQuery::CityFoundingOptions(_)
+            | GameQuery::CityWorkedHexOptions(_)
+            | GameQuery::CityExpansionOptions(_)
+            | GameQuery::CityYield(_)
+            | GameQuery::CityEconomyDetails(_)
+            | GameQuery::ProductionOptions(_)
+            | GameQuery::ProductionDetails(_)
+            | GameQuery::ProductionBuildingRanks(_)) => city::query(state, context, query),
             GameQuery::EconomyForecast(query) => {
                 crate::economy::query_economy_forecast(state, context, query)
                     .map(QueryResult::EconomyForecast)
@@ -270,19 +270,6 @@ impl GameEngine {
                 crate::economy::query_strategic_resource_projection(state, context, query)
                     .map(QueryResult::StrategicResourceProjection)
                     .map_err(CanonicalQueryError::Economy)
-            }
-            GameQuery::ProductionOptions(query) => {
-                crate::production::query_options(state, context, query)
-                    .map(QueryResult::ProductionOptions)
-                    .map_err(CanonicalQueryError::Production)
-            }
-            GameQuery::ProductionDetails(query) => Self::production_details(state, context, query)
-                .map(QueryResult::ProductionDetails)
-                .map_err(CanonicalQueryError::Production),
-            GameQuery::ProductionBuildingRanks(query) => {
-                Self::production_building_ranks(state, context, query)
-                    .map(QueryResult::ProductionBuildingRanks)
-                    .map_err(CanonicalQueryError::Production)
             }
             GameQuery::CombatPreview(query) => crate::combat::preview(state, context, query)
                 .map(QueryResult::CombatPreview)
@@ -316,14 +303,6 @@ fn worker_query_error(error: crate::worker::WorkerRuleError) -> CanonicalQueryEr
     match error {
         crate::worker::WorkerRuleError::Rejected(code) => CanonicalQueryError::Worker(code),
         crate::worker::WorkerRuleError::Economy(error) => CanonicalQueryError::Economy(error),
-    }
-}
-
-fn city_query_error(error: crate::city::CityRuleError) -> CanonicalQueryError {
-    match error {
-        crate::city::CityRuleError::Rejected(code) => CanonicalQueryError::City(code),
-        crate::city::CityRuleError::Technology(error) => CanonicalQueryError::Technology(error),
-        crate::city::CityRuleError::Economy(error) => CanonicalQueryError::Economy(error),
     }
 }
 

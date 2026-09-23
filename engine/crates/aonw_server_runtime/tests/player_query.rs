@@ -4,6 +4,8 @@
 mod city_economy;
 #[path = "player_query/diplomacy_history.rs"]
 mod diplomacy_history;
+#[path = "player_query/resource_trade_offers.rs"]
+mod resource_trade_offers;
 
 use aonw_content::RulesetDefinition;
 use aonw_contract_mapping::encode_game_state;

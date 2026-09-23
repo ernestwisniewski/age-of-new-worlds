@@ -8,6 +8,7 @@ const MAX_QUERY_CACHE_ENTRIES: usize = 64;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 enum QueryKind {
+    ResourceTradeOffers,
     DiplomacyHistoryLatest,
     DiplomacyHistoryBefore(u64),
     EmpireOverview,
@@ -67,7 +68,9 @@ impl QueryCacheKey {
 
 fn query_identity(request: &RuntimeQuery) -> (u64, QuerySubject, QueryKind) {
     match request {
-        RuntimeQuery::DiplomacyHistory(request) => history_identity(request),
+        request @ (RuntimeQuery::ResourceTradeOffers(_) | RuntimeQuery::DiplomacyHistory(_)) => {
+            diplomacy_identity(request)
+        }
         RuntimeQuery::EmpireOverview(request) => (
             request.expected_revision,
             QuerySubject::Actor,
@@ -166,15 +169,23 @@ fn query_identity(request: &RuntimeQuery) -> (u64, QuerySubject, QueryKind) {
     }
 }
 
-fn history_identity(request: &crate::DiplomacyHistoryRequest) -> (u64, QuerySubject, QueryKind) {
-    (
-        request.expected_revision,
-        QuerySubject::Player(request.counterpart_player_id.clone()),
-        match request.before_ordinal {
-            None => QueryKind::DiplomacyHistoryLatest,
-            Some(cursor) => QueryKind::DiplomacyHistoryBefore(cursor),
-        },
-    )
+fn diplomacy_identity(request: &RuntimeQuery) -> (u64, QuerySubject, QueryKind) {
+    match request {
+        RuntimeQuery::ResourceTradeOffers(request) => (
+            request.expected_revision,
+            QuerySubject::Player(request.counterpart_player_id.clone()),
+            QueryKind::ResourceTradeOffers,
+        ),
+        RuntimeQuery::DiplomacyHistory(request) => (
+            request.expected_revision,
+            QuerySubject::Player(request.counterpart_player_id.clone()),
+            match request.before_ordinal {
+                None => QueryKind::DiplomacyHistoryLatest,
+                Some(cursor) => QueryKind::DiplomacyHistoryBefore(cursor),
+            },
+        ),
+        _ => unreachable!("diplomacy cache identity received another family"),
+    }
 }
 
 /// Diagnostic counters for the bounded runtime query cache.

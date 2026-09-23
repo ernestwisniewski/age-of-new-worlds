@@ -4,6 +4,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum ClientFeatureDto {
+    /// Recipient-safe resource purchases and reciprocal exchanges.
+    ResourceTradeOffers,
     /// Recipient-owned paginated relationship history.
     DiplomacyHistory,
     /// Recipient-owned empire census and city comparison.

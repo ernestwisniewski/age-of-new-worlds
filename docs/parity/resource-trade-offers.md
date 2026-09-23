@@ -35,3 +35,24 @@ Validation: 60 diplomacy/economy/outcome/worker tests pass, including seven new
 offer cases. Engine/domain all-target Clippy and the Rust architecture gate pass.
 The wider suites found stale fixture manifest API identities from API 34; all
 such manifests now match the existing API 40, preserving their negative cases.
+
+
+API 41 exposes the query through the shared contract mapper, local runtime,
+authenticated server queries and strict Dart SDK. The local cache scopes each
+request by contact as well as session identity, actor handoff and revision.
+Commands invalidate the cache; stale queries cannot reuse accepted offers.
+The query remains available to historical engine sessions without a write path.
+
+Transport verification: 33 strict contract tests, 14 server/local query tests,
+and 136 SDK tests pass. Server cases cover war, unknown/self contacts, stale
+revision, hotseat recipients, save/replay read stability and command invalidation.
+The SDK rejects unknown or missing fields, illegal resource types, duplicate or
+unordered choices, non-offered exchange targets and contradictory war limits.
+
+Two full performance measurements produce identical stable results for all 285
+workloads. Existing 279 workloads retain every numerical ceiling and minimum
+iteration count; only 91 API-dependent signatures change. Six new workloads
+measure populated offers with 1, 64 and 512 units. Cold queries use 49 allocations,
+14 reallocations and 6022 allocated bytes; cached queries use 18, 12 and 3390.
+Each returns 549 bytes, with identical costs across army sizes. These fixtures
+include one purchase and one exchange; they do not measure maximum 7/42 lists.

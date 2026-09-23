@@ -67,7 +67,10 @@ void main() {
           );
         }
         expect(
-          () => AonwClientEvent.fromJson({...source, 'privateHistory': []}),
+          () => AonwClientEvent.fromJson({
+            ...source,
+            'privateHistory': <Object?>[],
+          }),
           throwsFormatException,
         );
       }

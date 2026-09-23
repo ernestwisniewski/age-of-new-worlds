@@ -120,6 +120,22 @@ pub enum ClientEvidenceDto {
     deny_unknown_fields
 )]
 pub enum ClientQueryResultDto {
+    /// Bounded purchases and exchanges without foreign inventory details.
+    ResourceTradeOffers {
+        /// Exact query identity.
+        stamp: ClientSessionStampDto,
+        /// Known counterpart.
+        counterpart_player_id: String,
+        /// Authoritative bilateral trade restriction.
+        blocked_by_war: bool,
+        /// Current recipient payment cap, absent when blocked.
+        #[serde(deserialize_with = "Option::deserialize")]
+        maximum_gold_per_turn: Option<i64>,
+        /// Ordered strategic resource kinds, at most seven.
+        purchases: Vec<crate::ResourceTypeDto>,
+        /// Ordered distinct reciprocal pairs, at most 42.
+        exchanges: Vec<super::ResourceExchangeOfferDto>,
+    },
     /// Bounded bilateral score history, with a cursor scoped to this pair.
     DiplomacyHistory {
         /// Identity of the queried state.
