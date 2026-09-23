@@ -8,6 +8,7 @@ import '../../../design_system/widgets/aonw_panel.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
+import '../../onboarding/presentation/first_turn_guide_targets.dart';
 import '../application/research_state.dart';
 import '../read_model/research_view.dart';
 import 'research_browser.dart';
@@ -116,18 +117,24 @@ final class ResearchOverlay extends StatelessWidget {
     ],
   );
 
-  Widget _trigger(BuildContext context, ResearchCopy copy, bool open) =>
-      Positioned(
-        top: AonwHudSideMenuLayout.actionTop(context, AonwHudSideAction.research),
-        left: AonwHudSideMenuLayout.left(context),
-        child: AonwHudIconButton(
-          key: const ValueKey('open-research'),
-          tooltip: copy.text(ResearchText.open),
-          onPressed: onOpenChanged == null ? null : () => onOpenChanged!(!open),
-          active: open,
-          icon: const Icon(Icons.science),
-        ),
-      );
+  Widget _trigger(
+    BuildContext context,
+    ResearchCopy copy,
+    bool open,
+  ) => Positioned(
+    top: AonwHudSideMenuLayout.actionTop(context, AonwHudSideAction.research),
+    left: AonwHudSideMenuLayout.left(context),
+    child: FirstTurnGuideTarget(
+      anchor: FirstTurnGuideAnchor.research,
+      child: AonwHudIconButton(
+        key: const ValueKey('open-research'),
+        tooltip: copy.text(ResearchText.open),
+        onPressed: onOpenChanged == null ? null : () => onOpenChanged!(!open),
+        active: open,
+        icon: const Icon(Icons.science),
+      ),
+    ),
+  );
 }
 
 final class ResearchPanel extends StatelessWidget {

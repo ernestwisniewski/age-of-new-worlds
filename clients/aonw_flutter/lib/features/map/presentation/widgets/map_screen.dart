@@ -16,6 +16,7 @@ import '../../../local_game/application/local_ai_turn_state.dart';
 import '../../../local_game/application/local_handoff_state.dart';
 import '../../../local_game/presentation/local_handoff_overlay.dart';
 import '../../../objectives/presentation/match_outcome_overlay.dart';
+import '../../../onboarding/presentation/first_turn_guide_targets.dart';
 import '../../../production/presentation/production_overlay.dart';
 import '../../../research/application/research_state.dart';
 import '../../../save_game/application/local_save_state.dart';
@@ -98,6 +99,7 @@ final class MapScreen extends StatefulWidget {
 final class _MapScreenState extends State<MapScreen>
     with WidgetsBindingObserver, RouteAware, SingleTickerProviderStateMixin {
   late AonwFlameGame _flameGame;
+  final _guideTargets = FirstTurnGuideTargets();
   late final _cityPlanning = CityPlanningPresentation(
     onChanged: (value) => _flameGame.setCityPlanning(value),
   );
@@ -244,15 +246,18 @@ final class _MapScreenState extends State<MapScreen>
   void didPop() => _setRouteVisible(false);
 
   @override
-  Widget build(BuildContext context) => MapGamepadNavigationScope(
-    navigation: _gamepadNavigation,
-    child: ExcludeFocus(
-      excluding: !widget.interactionEnabled,
-      child: AbsorbPointer(
-        absorbing: !widget.interactionEnabled,
-        child: ListenableBuilder(
-          listenable: widget.controller,
-          builder: _buildState,
+  Widget build(BuildContext context) => FirstTurnGuideTargetScope(
+    targets: _guideTargets,
+    child: MapGamepadNavigationScope(
+      navigation: _gamepadNavigation,
+      child: ExcludeFocus(
+        excluding: !widget.interactionEnabled,
+        child: AbsorbPointer(
+          absorbing: !widget.interactionEnabled,
+          child: ListenableBuilder(
+            listenable: widget.controller,
+            builder: _buildState,
+          ),
         ),
       ),
     ),

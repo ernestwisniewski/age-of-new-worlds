@@ -5,6 +5,7 @@ import '../../../l10n/l10n.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../../map/read_model/player_map_view.dart';
+import '../../onboarding/presentation/first_turn_guide_targets.dart';
 import 'resource_pill.dart';
 import 'resource_popup.dart';
 import 'victory_status_copy.dart';
@@ -25,30 +26,33 @@ final class ResourceStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MapGamepadRegion(
     section: MapHudSection.topResources,
-    child: SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      reverse: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final kind in ResourcePopup.values)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: ResourcePill(
-                key: ValueKey('resource-${kind.name}'),
-                label: context.aonwL10n.resourceText(kind.name),
-                value: _value(kind, context.aonwL10n),
-                warning: _warning(kind, context.aonwL10n),
-                delta: kind == ResourcePopup.gold
-                    ? signedResourceAmount(player.economy.forecast.netPerTurn)
-                    : null,
-                icon: kind,
-                color: _color(kind),
-                active: open == kind,
-                onPressed: onOpen == null ? null : () => onOpen!(kind),
+    child: FirstTurnGuideTarget(
+      anchor: FirstTurnGuideAnchor.resources,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        reverse: true,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final kind in ResourcePopup.values)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: ResourcePill(
+                  key: ValueKey('resource-${kind.name}'),
+                  label: context.aonwL10n.resourceText(kind.name),
+                  value: _value(kind, context.aonwL10n),
+                  warning: _warning(kind, context.aonwL10n),
+                  delta: kind == ResourcePopup.gold
+                      ? signedResourceAmount(player.economy.forecast.netPerTurn)
+                      : null,
+                  icon: kind,
+                  color: _color(kind),
+                  active: open == kind,
+                  onPressed: onOpen == null ? null : () => onOpen!(kind),
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     ),
   );

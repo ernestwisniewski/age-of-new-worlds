@@ -3956,4 +3956,60 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String resourceTradeGoldLimit(int gold) {
     return 'Paiement maximal : $gold pièces d’or par tour';
   }
+
+  @override
+  String firstTurnGuideTitle(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'selection': 'Votre sélection',
+      'resources': 'Ressources et objectifs',
+      'menu': 'Menu de jeu',
+      'orders': 'Ordres des unités',
+      'research': 'Recherche',
+      'city': 'Villes et production',
+      'nextAction': 'Action suivante',
+      'endTurn': 'Terminer votre tour',
+      'other': 'Votre sélection',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String firstTurnGuideBody(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'selection':
+          'Sélectionnez une de vos unités ou villes. Le panneau de sélection affiche ses détails et les actions disponibles.',
+      'resources':
+          'Ouvrez une ressource dans la barre supérieure pour consulter son détail. Le panneau des objectifs affiche les conditions de victoire et votre progression.',
+      'menu':
+          'Le menu latéral ouvre les paramètres, les objectifs, la diplomatie, la recherche et votre empire. Vous pouvez aussi y sauvegarder une partie locale.',
+      'orders':
+          'Choisissez une action disponible dans le panneau de sélection. Examinez l’aperçu du déplacement ou de l’action, puis confirmez votre ordre.',
+      'research':
+          'Ouvrez la recherche pour consulter les technologies, leurs prérequis et les recommandations. Choisissez une technologie disponible lorsqu’une décision est nécessaire.',
+      'city':
+          'Sélectionnez une de vos villes pour consulter son économie et sa production. Examinez les projets disponibles et leurs coûts avant de confirmer.',
+      'nextAction':
+          'Les flèches près du bouton de tour vous conduisent aux unités et villes qui nécessitent votre attention. Le bouton principal indique les actions encore requises.',
+      'endTurn':
+          'Lorsque vous êtes prêt, utilisez le bouton de tour. Il termine votre tour ou soumet vos ordres à une résolution simultanée. Le bouton d’aide rouvre ce guide.',
+      'other':
+          'Sélectionnez une de vos unités ou villes. Le panneau de sélection affiche ses détails et les actions disponibles.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String firstTurnGuideText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'restore': 'Ouvrir le guide du premier tour',
+      'minimize': 'Réduire le guide',
+      'previous': 'Précédent',
+      'next': 'Suivant',
+      'done': 'Terminer',
+      'skip': 'Passer le guide',
+      'disable': 'Désactiver le guide',
+      'other': 'Ouvrir le guide du premier tour',
+    });
+    return '$_temp0';
+  }
 }

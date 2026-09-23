@@ -3936,4 +3936,60 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String resourceTradeGoldLimit(int gold) {
     return 'Maximale betaling: $gold goud per beurt';
   }
+
+  @override
+  String firstTurnGuideTitle(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'selection': 'Je selectie',
+      'resources': 'Grondstoffen en doelen',
+      'menu': 'Spelmenu',
+      'orders': 'Eenheidsbevelen',
+      'research': 'Onderzoek',
+      'city': 'Steden en productie',
+      'nextAction': 'Volgende actie',
+      'endTurn': 'Beurt beëindigen',
+      'other': 'Je selectie',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String firstTurnGuideBody(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'selection':
+          'Selecteer een eigen eenheid of stad. Het selectiepaneel toont details en beschikbare acties.',
+      'resources':
+          'Open een grondstof in de bovenbalk om de uitsplitsing te bekijken. Het doelenpaneel toont de overwinningsvoorwaarden en je huidige voortgang.',
+      'menu':
+          'Het zijmenu opent instellingen, doelen, diplomatie, onderzoek en je rijk. Je kunt hier ook een lokaal spel opslaan.',
+      'orders':
+          'Kies een beschikbare actie in het selectiepaneel. Bekijk de voorvertoning van de beweging of actie en bevestig het gewenste bevel.',
+      'research':
+          'Open onderzoek om technologieën, vereisten en aanbevelingen te bekijken. Kies een beschikbare technologie wanneer een onderzoekskeuze nodig is.',
+      'city':
+          'Selecteer een eigen stad om de economie en productie te bekijken. Controleer beschikbare projecten en hun kosten voordat je bevestigt.',
+      'nextAction':
+          'Gebruik de pijlen naast de beurtknop om eenheden en steden te bezoeken die aandacht nodig hebben. De hoofdknop geeft aan welke actie nog vereist is.',
+      'endTurn':
+          'Gebruik de beurtknop zodra je klaar bent. Deze beëindigt je beurt of dient bevelen in voor gelijktijdige verwerking. Met de hulpknop open je deze gids opnieuw.',
+      'other':
+          'Selecteer een eigen eenheid of stad. Het selectiepaneel toont details en beschikbare acties.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String firstTurnGuideText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'restore': 'Gids voor de eerste beurt openen',
+      'minimize': 'Gids minimaliseren',
+      'previous': 'Vorige',
+      'next': 'Volgende',
+      'done': 'Afronden',
+      'skip': 'Gids overslaan',
+      'disable': 'Gids uitschakelen',
+      'other': 'Gids voor de eerste beurt openen',
+    });
+    return '$_temp0';
+  }
 }

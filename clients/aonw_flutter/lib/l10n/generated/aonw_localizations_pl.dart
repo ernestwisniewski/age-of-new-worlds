@@ -3850,4 +3850,60 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String resourceTradeGoldLimit(int gold) {
     return 'Maksymalna płatność: $gold złota na turę';
   }
+
+  @override
+  String firstTurnGuideTitle(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'selection': 'Twoje zaznaczenie',
+      'resources': 'Zasoby i cele',
+      'menu': 'Menu gry',
+      'orders': 'Rozkazy jednostek',
+      'research': 'Badania',
+      'city': 'Miasta i produkcja',
+      'nextAction': 'Następna akcja',
+      'endTurn': 'Zakończenie tury',
+      'other': 'Twoje zaznaczenie',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String firstTurnGuideBody(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'selection':
+          'Wybierz własną jednostkę lub miasto. Panel zaznaczenia pokaże szczegóły i dostępne działania.',
+      'resources':
+          'Otwórz zasób na górnym pasku, aby zobaczyć szczegóły. Panel celów pokazuje warunki zwycięstwa i bieżący postęp.',
+      'menu':
+          'Boczne menu otwiera ustawienia, cele, dyplomację, badania i przegląd imperium. Tutaj możesz też zapisać grę lokalną.',
+      'orders':
+          'Wybierz dostępne działanie w panelu zaznaczenia. Sprawdź podgląd ruchu lub działania, a następnie potwierdź wybrany rozkaz.',
+      'research':
+          'Otwórz badania, aby przejrzeć technologie, wymagania i rekomendacje. Wybierz dostępną technologię, gdy badania wymagają decyzji.',
+      'city':
+          'Wybierz własne miasto, aby sprawdzić gospodarkę i produkcję. Przejrzyj dostępne projekty i ich koszty przed zatwierdzeniem.',
+      'nextAction':
+          'Strzałki obok przycisku tury prowadzą do jednostek i miast wymagających uwagi. Główny przycisk wskazuje działanie wymagane przed zakończeniem tury.',
+      'endTurn':
+          'Gdy wszystko będzie gotowe, użyj przycisku tury. Zakończy on twoją turę lub zatwierdzi rozkazy do wspólnego rozliczenia. Przycisk pomocy ponownie otwiera poradnik.',
+      'other':
+          'Wybierz własną jednostkę lub miasto. Panel zaznaczenia pokaże szczegóły i dostępne działania.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String firstTurnGuideText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'restore': 'Otwórz poradnik pierwszej tury',
+      'minimize': 'Zminimalizuj poradnik',
+      'previous': 'Wstecz',
+      'next': 'Dalej',
+      'done': 'Zakończ',
+      'skip': 'Pomiń poradnik',
+      'disable': 'Wyłącz poradnik',
+      'other': 'Otwórz poradnik pierwszej tury',
+    });
+    return '$_temp0';
+  }
 }

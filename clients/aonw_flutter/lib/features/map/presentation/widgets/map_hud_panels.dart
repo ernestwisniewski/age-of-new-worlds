@@ -5,6 +5,7 @@ import '../../../diplomacy/application/diplomacy_state.dart';
 import '../../../diplomacy/presentation/diplomacy_overlay.dart';
 import '../../../empire/presentation/empire_overview_overlay.dart';
 import '../../../objectives/presentation/objective_overlay.dart';
+import '../../../onboarding/presentation/first_turn_guide_overlay.dart';
 import '../../../players/presentation/player_overlay.dart';
 import '../../../players/presentation/player_rail.dart';
 import '../../../research/application/research_state.dart';
@@ -220,6 +221,14 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
           ),
         _resources(effectivePanel, locked),
         _empire(effectivePanel, locked),
+        FirstTurnGuideOverlay(
+          controller: widget.controller,
+          blocked:
+              locked ||
+              effectivePanel != null ||
+              _workerActionsOpen ||
+              _productionOpen,
+        ),
         _discoveries(),
       ],
     );

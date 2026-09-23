@@ -3948,4 +3948,60 @@ class AonwLocalizationsEs extends AonwLocalizations {
   String resourceTradeGoldLimit(int gold) {
     return 'Pago máximo: $gold de oro por turno';
   }
+
+  @override
+  String firstTurnGuideTitle(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'selection': 'Tu selección',
+      'resources': 'Recursos y objetivos',
+      'menu': 'Menú de juego',
+      'orders': 'Órdenes de unidades',
+      'research': 'Investigación',
+      'city': 'Ciudades y producción',
+      'nextAction': 'Siguiente acción',
+      'endTurn': 'Terminar tu turno',
+      'other': 'Tu selección',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String firstTurnGuideBody(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'selection':
+          'Selecciona una de tus unidades o ciudades. El panel de selección muestra sus detalles y las acciones disponibles.',
+      'resources':
+          'Abre un recurso de la barra superior para consultar su desglose. El panel de objetivos muestra las condiciones de victoria y tu progreso actual.',
+      'menu':
+          'El menú lateral abre los ajustes, objetivos, diplomacia, investigación y tu imperio. También puedes guardar una partida local desde aquí.',
+      'orders':
+          'Elige una acción disponible en el panel de selección. Revisa la vista previa del movimiento o de la acción y confirma la orden deseada.',
+      'research':
+          'Abre la investigación para consultar tecnologías, requisitos y recomendaciones. Elige una tecnología disponible cuando haga falta una decisión.',
+      'city':
+          'Selecciona una de tus ciudades para consultar su economía y producción. Revisa los proyectos disponibles y sus costes antes de confirmar.',
+      'nextAction':
+          'Las flechas junto al botón de turno te llevan a las unidades y ciudades que necesitan atención. El botón principal indica las acciones aún necesarias.',
+      'endTurn':
+          'Cuando estés listo, usa el botón de turno. Termina tu turno o envía las órdenes para su resolución simultánea. El botón de ayuda vuelve a abrir esta guía.',
+      'other':
+          'Selecciona una de tus unidades o ciudades. El panel de selección muestra sus detalles y las acciones disponibles.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String firstTurnGuideText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'restore': 'Abrir la guía del primer turno',
+      'minimize': 'Minimizar la guía',
+      'previous': 'Anterior',
+      'next': 'Siguiente',
+      'done': 'Finalizar',
+      'skip': 'Omitir la guía',
+      'disable': 'Desactivar la guía',
+      'other': 'Abrir la guía del primer turno',
+    });
+    return '$_temp0';
+  }
 }

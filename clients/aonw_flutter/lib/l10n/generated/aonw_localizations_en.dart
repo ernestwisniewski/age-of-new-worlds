@@ -3833,4 +3833,60 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String resourceTradeGoldLimit(int gold) {
     return 'Maximum payment: $gold gold per turn';
   }
+
+  @override
+  String firstTurnGuideTitle(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'selection': 'Your selection',
+      'resources': 'Resources and goals',
+      'menu': 'Game menu',
+      'orders': 'Unit orders',
+      'research': 'Research',
+      'city': 'Cities and production',
+      'nextAction': 'Next action',
+      'endTurn': 'End your turn',
+      'other': 'Your selection',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String firstTurnGuideBody(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'selection':
+          'Select one of your units or cities. The selection panel shows its details and available actions.',
+      'resources':
+          'Open a resource in the top bar to inspect its breakdown. The goals panel shows the victory conditions and your current progress.',
+      'menu':
+          'Use the side menu to open settings, goals, diplomacy, research and your empire. You can save a local game from here.',
+      'orders':
+          'Choose an available action in the selection panel. Review the movement or action preview, then confirm your intended order.',
+      'research':
+          'Open research to browse technologies, requirements and recommendations. Choose an available technology when research needs your attention.',
+      'city':
+          'Select one of your cities to inspect its economy and production. Choose from the available projects and review their costs before confirming.',
+      'nextAction':
+          'Use the arrows beside the turn button to visit units and cities that need attention. The main button identifies a required action when one remains.',
+      'endTurn':
+          'When you are ready, use the turn button. It ends your turn or submits your orders for simultaneous resolution. You can reopen this guide with the help button.',
+      'other':
+          'Select one of your units or cities. The selection panel shows its details and available actions.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String firstTurnGuideText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'restore': 'Open first-turn guide',
+      'minimize': 'Minimize guide',
+      'previous': 'Previous',
+      'next': 'Next',
+      'done': 'Finish',
+      'skip': 'Skip guide',
+      'disable': 'Turn off guide',
+      'other': 'Open first-turn guide',
+    });
+    return '$_temp0';
+  }
 }

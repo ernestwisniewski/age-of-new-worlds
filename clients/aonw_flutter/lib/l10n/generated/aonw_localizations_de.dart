@@ -3955,4 +3955,60 @@ class AonwLocalizationsDe extends AonwLocalizations {
   String resourceTradeGoldLimit(int gold) {
     return 'Maximale Zahlung: $gold Gold pro Runde';
   }
+
+  @override
+  String firstTurnGuideTitle(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'selection': 'Deine Auswahl',
+      'resources': 'Ressourcen und Ziele',
+      'menu': 'Spielmenü',
+      'orders': 'Einheitenbefehle',
+      'research': 'Forschung',
+      'city': 'Städte und Produktion',
+      'nextAction': 'Nächste Aktion',
+      'endTurn': 'Zug beenden',
+      'other': 'Deine Auswahl',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String firstTurnGuideBody(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'selection':
+          'Wähle eine eigene Einheit oder Stadt aus. Das Auswahlfenster zeigt Details und verfügbare Aktionen.',
+      'resources':
+          'Öffne eine Ressource in der oberen Leiste, um ihre Aufschlüsselung zu sehen. Das Zielfenster zeigt Siegbedingungen und aktuellen Fortschritt.',
+      'menu':
+          'Das Seitenmenü öffnet Einstellungen, Ziele, Diplomatie, Forschung und die Reichsübersicht. Hier kannst du auch ein lokales Spiel speichern.',
+      'orders':
+          'Wähle eine verfügbare Aktion im Auswahlfenster. Prüfe die Vorschau für Bewegung oder Aktionen und bestätige den gewünschten Befehl.',
+      'research':
+          'Öffne die Forschung, um Technologien, Voraussetzungen und Empfehlungen zu prüfen. Wähle eine verfügbare Technologie, wenn eine Forschungsentscheidung ansteht.',
+      'city':
+          'Wähle eine eigene Stadt aus, um Wirtschaft und Produktion zu prüfen. Sieh dir verfügbare Projekte und ihre Kosten vor der Bestätigung an.',
+      'nextAction':
+          'Die Pfeile neben der Zugschaltfläche führen zu Einheiten und Städten, die Aufmerksamkeit benötigen. Die Hauptschaltfläche zeigt noch erforderliche Aktionen an.',
+      'endTurn':
+          'Nutze die Zugschaltfläche, wenn du bereit bist. Sie beendet deinen Zug oder reicht Befehle zur gleichzeitigen Auswertung ein. Die Hilfe öffnet diese Anleitung erneut.',
+      'other':
+          'Wähle eine eigene Einheit oder Stadt aus. Das Auswahlfenster zeigt Details und verfügbare Aktionen.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String firstTurnGuideText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'restore': 'Anleitung für den ersten Zug öffnen',
+      'minimize': 'Anleitung minimieren',
+      'previous': 'Zurück',
+      'next': 'Weiter',
+      'done': 'Abschließen',
+      'skip': 'Anleitung überspringen',
+      'disable': 'Anleitung ausschalten',
+      'other': 'Anleitung für den ersten Zug öffnen',
+    });
+    return '$_temp0';
+  }
 }

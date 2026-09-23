@@ -8,6 +8,7 @@ import 'package:aonw_flutter/features/map/infrastructure/gamepad_map_input_sourc
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
+import 'package:aonw_flutter/features/onboarding/application/first_turn_guide_progress.dart';
 import 'package:aonw_flutter/features/turns/read_model/turn_activity_view.dart';
 import 'package:aonw_flutter/features/turns/read_model/turn_command_view.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
@@ -19,7 +20,7 @@ import '../../../../support/localized_test_app.dart';
 import '../../../../support/map_test_fixture.dart';
 
 final class HandoffGamepadHarness {
-  HandoffGamepadHarness() {
+  HandoffGamepadHarness({FirstTurnGuideStore? guideStore}) {
     input = GamepadMapInputSource(events: events.stream);
     session = FakeGameSession.success(
       testMapScene(cols: 7, rows: 7).withPlayer(_player('player-1', 0)),
@@ -40,6 +41,7 @@ final class HandoffGamepadHarness {
     );
     controller = MapPresentationController(
       capabilities: testGameSessionCapabilities(session),
+      guideStore: guideStore,
     );
   }
 
@@ -51,8 +53,11 @@ final class HandoffGamepadHarness {
   var settingsOpened = 0;
   GameSessionReady get ready => controller.state as GameSessionReady;
 
-  static Future<HandoffGamepadHarness> mount(WidgetTester tester) async {
-    final harness = HandoffGamepadHarness();
+  static Future<HandoffGamepadHarness> mount(
+    WidgetTester tester, {
+    FirstTurnGuideStore? guideStore,
+  }) async {
+    final harness = HandoffGamepadHarness(guideStore: guideStore);
     addTearDown(harness.controller.dispose);
     addTearDown(harness.input.close);
     addTearDown(harness.events.close);

@@ -203,11 +203,14 @@ final class _ReadyMap extends StatelessWidget {
         left: AonwHudSideMenuLayout.left(context),
         child: MapGamepadRegion(
           section: MapHudSection.menu,
-          child: AonwHudIconButton(
-            key: const ValueKey('open-settings'),
-            tooltip: context.aonwL10n.openSettings,
-            onPressed: openSettings,
-            icon: const Icon(Icons.settings),
+          child: FirstTurnGuideTarget(
+            anchor: FirstTurnGuideAnchor.menu,
+            child: AonwHudIconButton(
+              key: const ValueKey('open-settings'),
+              tooltip: context.aonwL10n.openSettings,
+              onPressed: openSettings,
+              icon: const Icon(Icons.settings),
+            ),
           ),
         ),
       ),

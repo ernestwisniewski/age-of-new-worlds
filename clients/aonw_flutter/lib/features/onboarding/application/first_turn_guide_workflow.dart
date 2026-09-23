@@ -25,6 +25,7 @@ final class FirstTurnGuideWorkflow {
   int _generation = 0;
 
   bool get loaded => _loaded;
+  bool hasProgress(String playerId) => _players.containsKey(playerId);
   FirstTurnGuideProgress progress(String playerId) =>
       _players[playerId] ?? const FirstTurnGuideProgress();
 

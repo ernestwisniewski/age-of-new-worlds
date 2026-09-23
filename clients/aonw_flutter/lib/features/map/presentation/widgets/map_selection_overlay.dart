@@ -14,6 +14,7 @@ import '../../../cities/read_model/city_view.dart';
 import '../../../combat/presentation/combat_panel.dart';
 import '../../../combat/read_model/combat_view.dart';
 import '../../../logistics/read_model/unit_logistics_view.dart';
+import '../../../onboarding/presentation/first_turn_guide_targets.dart';
 import '../../../production/presentation/production_copy.dart';
 import '../../../production/read_model/production_view.dart';
 import '../../../unit_actions/presentation/unit_action_deck.dart';
@@ -57,44 +58,47 @@ final class MapSelectionOverlay extends StatelessWidget {
           minimum: const EdgeInsets.fromLTRB(10, 0, 10, 66),
           child: Align(
             alignment: Alignment.bottomCenter,
-            child: _MapSelectionPanel(
-              readOnly: controller.readOnly,
-              coordinate: selected,
-              interaction: interaction,
-              unit: selectedUnitId == null
-                  ? null
-                  : scene.player.controlledUnitById(selectedUnitId),
-              city: interaction.city?.cityId == null
-                  ? scene.player.cityAt(selected)
-                  : scene.player.cityById(interaction.city!.cityId!),
-              player: scene.player,
-              objectives: scene.map.objectives,
-              onConfirmMove: controller.confirmMove,
-              onToggleMoveTargeting: controller.canToggleMoveTargeting
-                  ? controller.toggleMoveTargeting
-                  : null,
-              onUnitAction: controller.executeUnitAction,
-              onUnitLogistics: controller.executeUnitLogistics,
-              onWorkerAction: controller.executeWorkerAction,
-              onWorkerOpenChanged: controller.setWorkerActionsOpen,
-              onWorkerPreview: (kind) => controller.previewWorkerImprovement(
-                interaction.worker!.unitId,
-                kind,
+            child: FirstTurnGuideTarget(
+              anchor: FirstTurnGuideAnchor.selection,
+              child: _MapSelectionPanel(
+                readOnly: controller.readOnly,
+                coordinate: selected,
+                interaction: interaction,
+                unit: selectedUnitId == null
+                    ? null
+                    : scene.player.controlledUnitById(selectedUnitId),
+                city: interaction.city?.cityId == null
+                    ? scene.player.cityAt(selected)
+                    : scene.player.cityById(interaction.city!.cityId!),
+                player: scene.player,
+                objectives: scene.map.objectives,
+                onConfirmMove: controller.confirmMove,
+                onToggleMoveTargeting: controller.canToggleMoveTargeting
+                    ? controller.toggleMoveTargeting
+                    : null,
+                onUnitAction: controller.executeUnitAction,
+                onUnitLogistics: controller.executeUnitLogistics,
+                onWorkerAction: controller.executeWorkerAction,
+                onWorkerOpenChanged: controller.setWorkerActionsOpen,
+                onWorkerPreview: (kind) => controller.previewWorkerImprovement(
+                  interaction.worker!.unitId,
+                  kind,
+                ),
+                onConfirmCombat: controller.confirmCombat,
+                onCityConquestAction: controller.setCityConquestAction,
+                onOpenCityFounding: controller.openCityFounding,
+                onToggleCityFoundingHex: controller.toggleCityFoundingHex,
+                onConfirmCityFounding: controller.confirmCityFounding,
+                onCancelCityFounding: controller.cancelCityFounding,
+                onStartCityManagement: controller.startCityManagement,
+                onCancelCityManagement: controller.cancelCityManagement,
+                onOpenProduction: () {
+                  context.playGameSound(GameSoundCue.uiPanelOpen);
+                  controller.setProductionCatalogOpen(true);
+                },
+                onInspectCityStructure: controller.inspectProduction,
+                onArtifactAction: controller.executeArtifactAction,
               ),
-              onConfirmCombat: controller.confirmCombat,
-              onCityConquestAction: controller.setCityConquestAction,
-              onOpenCityFounding: controller.openCityFounding,
-              onToggleCityFoundingHex: controller.toggleCityFoundingHex,
-              onConfirmCityFounding: controller.confirmCityFounding,
-              onCancelCityFounding: controller.cancelCityFounding,
-              onStartCityManagement: controller.startCityManagement,
-              onCancelCityManagement: controller.cancelCityManagement,
-              onOpenProduction: () {
-                context.playGameSound(GameSoundCue.uiPanelOpen);
-                controller.setProductionCatalogOpen(true);
-              },
-              onInspectCityStructure: controller.inspectProduction,
-              onArtifactAction: controller.executeArtifactAction,
             ),
           ),
         ),
