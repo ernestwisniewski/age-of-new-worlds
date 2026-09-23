@@ -11,6 +11,7 @@ use std::sync::Arc;
 use aonw_content::ContentHash;
 use aonw_engine::StateDigest;
 
+pub mod activity;
 mod artifact;
 mod city;
 mod diplomacy;
