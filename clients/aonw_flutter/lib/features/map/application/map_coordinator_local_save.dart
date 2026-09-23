@@ -56,6 +56,9 @@ extension MapCoordinatorLocalSave on MapCoordinator {
         LocalResumeFailureViewCode.incompatible,
       );
     }
+    _clientSessionIdentity = ClientSessionIdentity(
+      restoreKey: 'local:${attempt.slot!.id}',
+    );
     _localGameEntry = attempt.entry;
     _localSaveSlot = attempt.slot?.automatic == true ? null : attempt.slot;
     _localControlPlan = attempt.controlPlan;
@@ -107,6 +110,9 @@ extension MapCoordinatorLocalSave on MapCoordinator {
     if (!_isCurrent(generation)) return;
     if (result.saved) {
       _localSaveSlot = result.slot;
+      _clientSessionIdentity = _clientSessionIdentity?.withSave(
+        result.slot!.id,
+      );
       await _captureReplay(entry);
       if (!_isCurrent(generation)) return;
     }

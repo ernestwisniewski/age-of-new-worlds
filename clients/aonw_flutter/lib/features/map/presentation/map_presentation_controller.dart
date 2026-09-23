@@ -11,6 +11,8 @@ import '../../diplomacy/read_model/diplomacy_view.dart';
 import '../../local_game/application/local_game_catalog.dart';
 import '../../local_game/application/local_game_session_port.dart';
 import '../../logistics/read_model/unit_logistics_view.dart';
+import '../../onboarding/application/first_turn_guide_progress.dart';
+import '../../onboarding/application/first_turn_guide_workflow.dart';
 import '../../production/read_model/production_view.dart';
 import '../../replay/application/replay_capture.dart';
 import '../../research/read_model/research_view.dart';
@@ -23,6 +25,7 @@ import '../../turns/read_model/pending_turn_actions_view.dart';
 import '../../unit_actions/read_model/unit_action_view.dart';
 import '../../workers/read_model/worker_view.dart';
 import '../application/city_planning_session_port.dart';
+import '../application/client_session_identity.dart';
 import '../application/game_session_capabilities.dart';
 import '../application/game_session_state.dart';
 import '../application/map_coordinator.dart';
@@ -41,6 +44,7 @@ final class MapPresentationController extends ChangeNotifier {
     LocalSaveStore? saveStore,
     LocalSaveTransferPort? saveTransfer,
     ReplayCapture? replayCapture,
+    FirstTurnGuideStore? guideStore,
     MapAssetPaths assets = MapAssetPaths.starter,
     MapDiagnosticReporter diagnosticReporter = _reportMapDiagnostic,
   }) : this.fromCoordinator(
@@ -53,6 +57,7 @@ final class MapPresentationController extends ChangeNotifier {
            diagnosticReporter: diagnosticReporter,
          ),
          networkGame: capabilities.networkGame,
+         guideStore: guideStore,
        );
 
   MapPresentationController.viewer({
@@ -72,12 +77,28 @@ final class MapPresentationController extends ChangeNotifier {
   MapPresentationController.fromCoordinator(
     this._coordinator, {
     NetworkGameSessionPort? networkGame,
+    FirstTurnGuideStore? guideStore,
   }) : _networkGame = networkGame {
+    _firstTurnGuide = guideStore == null
+        ? null
+        : FirstTurnGuideWorkflow(
+            store: guideStore,
+            onChanged: () {
+              if (!_disposed) notifyListeners();
+            },
+            onFailure: (error, stackTrace) => _reportMapDiagnostic(
+              'guide_preferences_failed',
+              error,
+              stackTrace,
+            ),
+          );
+    _observeGuideSession();
     _interactionAudio = MapInteractionAudio(
       readState: () => state,
       play: (cue) => _interactionSoundSink?.call(cue),
     );
     _subscription = _coordinator.changes.listen((state) {
+      _observeGuideSession();
       _interactionAudio.observe(state);
       notifyListeners();
     });
@@ -93,6 +114,13 @@ final class MapPresentationController extends ChangeNotifier {
 
   CityPlanningSessionPort get cityPlanningSession =>
       _coordinator.cityPlanningSession;
+  late final FirstTurnGuideWorkflow? _firstTurnGuide;
+  FirstTurnGuideWorkflow? get firstTurnGuide => _firstTurnGuide;
+  void _observeGuideSession() {
+    final identity = _coordinator.clientSessionIdentity;
+    if (identity != null) unawaited(_firstTurnGuide?.observe(identity));
+  }
+
   final MapCoordinator _coordinator;
   final NetworkGameSessionPort? _networkGame;
   late final StreamSubscription<GameSessionState> _subscription;
@@ -119,6 +147,9 @@ final class MapPresentationController extends ChangeNotifier {
   }
 
   bool get readOnly => _coordinator.readOnly;
+
+  ClientSessionIdentity? get clientSessionIdentity =>
+      _coordinator.clientSessionIdentity;
 
   GameSessionState get state => _coordinator.state;
 
@@ -320,6 +351,7 @@ final class MapPresentationController extends ChangeNotifier {
   void dispose() {
     if (_disposed) return;
     _disposed = true;
+    _firstTurnGuide?.dispose();
     bindInteractionSounds(null);
     unawaited(_subscription.cancel());
     unawaited(_networkSubscription?.cancel());

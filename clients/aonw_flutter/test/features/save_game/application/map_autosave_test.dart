@@ -22,6 +22,7 @@ void main() {
       final h = _Harness(simultaneous: simultaneous);
       addTearDown(h.coordinator.dispose);
       await h.start();
+      final identity = h.coordinator.clientSessionIdentity!;
       h.save.onExport = () {
         expect(h.game.aiTurnCalls, 1);
         expect(h.ready.recipient.stamp.revision, 2);
@@ -34,6 +35,11 @@ void main() {
       h.coordinator.endTurn();
       await saved;
       expect(h.store.documents, ['engine-save']);
+      expect(
+        h.coordinator.clientSessionIdentity!.instance,
+        same(identity.instance),
+      );
+      expect(h.coordinator.clientSessionIdentity!.storageKeys, isNotEmpty);
       expect(
         h.store.modes.single,
         simultaneous
@@ -70,12 +76,17 @@ void main() {
       final h = _Harness();
       addTearDown(h.coordinator.dispose);
       await h.start();
+      final previousIdentity = h.coordinator.clientSessionIdentity!;
       h.save.pending = Completer<String>();
       final exporting = Completer<void>();
       h.save.onExport = exporting.complete;
       h.coordinator.endTurn();
       await exporting.future;
       await h.start();
+      expect(
+        h.coordinator.clientSessionIdentity!.instance,
+        isNot(same(previousIdentity.instance)),
+      );
       h.save.pending!.complete('obsolete-save');
       await pumpEventQueue();
       expect(h.store.documents, isEmpty);

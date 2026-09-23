@@ -32,6 +32,14 @@ void resumeMapViewTests() {
       await saved;
       expect(store.slot!.id, 'created-${_entry.id.name}');
       expect(store.slot!.automatic, isFalse);
+      expect(
+        coordinator.clientSessionIdentity!.restoreKey,
+        'local:automatic-slot',
+      );
+      expect(coordinator.clientSessionIdentity!.storageKeys, {
+        'local:automatic-slot',
+        'local:${store.slot!.id}',
+      });
     },
   );
 

@@ -53,6 +53,7 @@ import '../read_model/movement_view.dart';
 import '../read_model/pending_action_view.dart';
 import '../read_model/player_map_view.dart';
 import 'city_planning_session_port.dart';
+import 'client_session_identity.dart';
 import 'game_session_capabilities.dart';
 import 'game_session_state.dart';
 import 'hex_inspection_workflow.dart';
@@ -174,6 +175,8 @@ final class MapCoordinator {
   );
   LocalGameCatalogEntryView? _localGameEntry;
   LocalSaveSlotView? _localSaveSlot;
+  ClientSessionIdentity? _clientSessionIdentity;
+  ClientSessionIdentity? get clientSessionIdentity => _clientSessionIdentity;
   LocalMatchControlPlanView? _localControlPlan;
   final MovementCommandRunner _movement;
   final CombatWorkflow _combat;
@@ -258,6 +261,7 @@ final class MapCoordinator {
     Future<MapScene> Function() open, {
     required LocalGameCatalogEntryView? localGameEntry,
     required LocalMatchControlPlanView? controlPlan,
+    String? presentationRestoreKey,
   }) async {
     if (_disposed) return false;
     final generation = ++_loadGeneration;
@@ -267,6 +271,9 @@ final class MapCoordinator {
     try {
       final opened = await _openPreferredScene(open, generation);
       if (opened == null) return false;
+      _clientSessionIdentity = ClientSessionIdentity(
+        restoreKey: presentationRestoreKey,
+      );
       _localGameEntry = localGameEntry;
       _localSaveSlot = null;
       _localControlPlan = controlPlan;

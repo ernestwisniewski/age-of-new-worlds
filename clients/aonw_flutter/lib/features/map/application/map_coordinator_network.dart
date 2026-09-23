@@ -16,6 +16,7 @@ extension MapCoordinatorNetwork on MapCoordinator {
           },
           localGameEntry: null,
           controlPlan: null,
+          presentationRestoreKey: 'online:${setup.matchId}',
         );
 
   Future<bool> reconnectNetworkMatch() async {

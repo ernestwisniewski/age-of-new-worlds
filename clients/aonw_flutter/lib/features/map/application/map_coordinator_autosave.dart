@@ -37,6 +37,9 @@ extension MapCoordinatorAutosave on MapCoordinator {
   ) async {
     if (!_isCurrent(generation)) return;
     if (result.saved) {
+      _clientSessionIdentity = _clientSessionIdentity?.withSave(
+        result.slot!.id,
+      );
       await _captureReplay(entry);
       if (!_isCurrent(generation)) return;
     }

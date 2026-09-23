@@ -38,6 +38,8 @@ void main() {
       addTearDown(coordinator.dispose);
       await coordinator.startLocalMatch(_entry, _setup());
 
+      final identity = coordinator.clientSessionIdentity!;
+      expect(identity.storageKeys, isEmpty);
       coordinator.saveLocalGame();
       await Future<void>.delayed(Duration.zero);
       await Future<void>.delayed(Duration.zero);
@@ -47,6 +49,13 @@ void main() {
       expect(store.primary, '{"engine":"save"}');
       expect(replay.entries, [_entry]);
       expect(ready.localSave.phase, LocalSavePhase.saved);
+      expect(
+        coordinator.clientSessionIdentity!.instance,
+        same(identity.instance),
+      );
+      expect(coordinator.clientSessionIdentity!.storageKeys, {
+        'local:${store.slot!.id}',
+      });
     },
   );
 
@@ -101,12 +110,14 @@ void main() {
     addTearDown(coordinator.dispose);
     await coordinator.startLocalMatch(_entry, _setup());
     final before = coordinator.state;
+    final identityBefore = coordinator.clientSessionIdentity;
 
     final result = await coordinator.resumeLatestLocalGame();
 
     expect(result.started, isFalse);
     expect(result.failure, LocalResumeFailureViewCode.incompatible);
     expect(coordinator.state, same(before));
+    expect(coordinator.clientSessionIdentity, same(identityBefore));
   });
 
   test('resumes only the explicitly selected scenario slot', () async {
@@ -131,6 +142,10 @@ void main() {
 
     expect(result.started, isTrue);
     expect(saveSession.openedDocuments, ['dravonia-save']);
+    expect(
+      coordinator.clientSessionIdentity!.restoreKey,
+      'local:${store.slot!.id}',
+    );
     expect((coordinator.state as GameSessionReady).scene, same(restored));
 
     final resumedSlotId = store.slot!.id;

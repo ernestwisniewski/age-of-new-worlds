@@ -19,6 +19,8 @@ import '../../features/multiplayer/infrastructure/serverpod_multiplayer_session.
 import '../../features/multiplayer/infrastructure/serverpod_replay_session_gateway.dart';
 import '../../features/multiplayer/presentation/multiplayer_access_controller.dart';
 import '../../features/multiplayer/presentation/multiplayer_controller.dart';
+import '../../features/onboarding/application/first_turn_guide_progress.dart';
+import '../../features/onboarding/infrastructure/shared_preferences_first_turn_guide_store.dart';
 import '../../features/replay/infrastructure/atomic_local_replay_store.dart';
 import '../../features/replay/presentation/replay_presentation_controller.dart';
 import '../../features/save_game/application/local_save_store.dart';
@@ -46,6 +48,7 @@ final class AppComposition {
     ReplayPresentationController? replayController,
     MapInputSource? mapInputSource,
     ClientSettingsStore? settingsStore,
+    FirstTurnGuideStore? guideStore,
     WindowSettingsController? windowSettingsController,
     GameAudioPort? audio,
     AonwFlameGame Function() flameGameFactory = AonwFlameGame.new,
@@ -61,6 +64,7 @@ final class AppComposition {
            saveStore: saveStore,
            saveTransfer: saveTransfer,
            replayCapture: replayController,
+           guideStore: guideStore,
          ),
          mapInputSource: mapInputSource,
          audio: audio,
@@ -117,6 +121,7 @@ final class AppComposition {
       replayController: replayController,
       mapInputSource: GamepadMapInputSource(),
       settingsStore: SharedPreferencesClientSettingsStore(),
+      guideStore: SharedPreferencesFirstTurnGuideStore(),
       windowSettingsController: WindowSettingsController(
         WindowSettingsCoordinator(
           window: PlatformGameWindow(),

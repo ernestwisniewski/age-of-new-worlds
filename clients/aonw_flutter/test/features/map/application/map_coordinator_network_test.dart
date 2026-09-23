@@ -26,6 +26,8 @@ void main() {
     );
 
     expect(opened, isTrue);
+    final identity = coordinator.clientSessionIdentity!;
+    expect(identity.restoreKey, 'online:match-7');
     expect(network.setups.single.matchId, 'match-7');
     expect(network.setups.single.playerId, 'player-2');
     expect((coordinator.state as GameSessionReady).scene, same(scene));
@@ -35,6 +37,7 @@ void main() {
     );
     coordinator.readInitialMapViewMode = () async => MapViewMode.graphic;
     expect(await coordinator.reconnectNetworkMatch(), isTrue);
+    expect(coordinator.clientSessionIdentity, same(identity));
     expect(
       (coordinator.state as GameSessionReady).interaction.viewMode,
       MapViewMode.tile,
