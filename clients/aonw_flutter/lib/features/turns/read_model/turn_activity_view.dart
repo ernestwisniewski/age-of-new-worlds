@@ -39,6 +39,7 @@ enum TurnActivityKindView {
   allPlayersSubmitted,
   playerTimedOut,
   playerKicked,
+  playerResigned,
   workerCompletedJob,
 }
 

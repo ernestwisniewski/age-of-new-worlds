@@ -16,6 +16,7 @@ part 'protocol_city_event.dart';
 part 'protocol_diplomacy_event.dart';
 part 'protocol_event_schema.dart';
 part 'protocol_research_event.dart';
+part 'protocol_resignation_event.dart';
 part 'protocol_unit_status_event.dart';
 part 'protocol_worker_event.dart';
 
@@ -60,6 +61,7 @@ enum AonwClientEventKind {
   allPlayersSubmitted,
   playerTimedOut,
   playerKicked,
+  playerResigned,
   workerCompletedJob,
 }
 
@@ -75,6 +77,7 @@ sealed class AonwClientEvent {
       'allPlayersSubmitted' => AonwAllPlayersSubmittedEvent.fromJson(value),
       'playerTimedOut' => AonwPlayerTimedOutEvent.fromJson(value),
       'playerKicked' => AonwPlayerKickedEvent.fromJson(value),
+      'playerResigned' => AonwPlayerResignedEvent.fromJson(value),
       'matchEnded' => AonwMatchEndedEvent.fromJson(value),
       _ => _knownEvent(value, type),
     };

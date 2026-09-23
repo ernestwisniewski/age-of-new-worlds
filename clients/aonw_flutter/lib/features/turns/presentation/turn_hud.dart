@@ -294,5 +294,6 @@ const _activityCategories = <TurnActivityKindView, String>{
   TurnActivityKindView.allPlayersSubmitted: 'turn',
   TurnActivityKindView.playerTimedOut: 'turn',
   TurnActivityKindView.playerKicked: 'turn',
+  TurnActivityKindView.playerResigned: 'turn',
   TurnActivityKindView.workerCompletedJob: 'worker',
 };

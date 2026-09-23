@@ -419,6 +419,7 @@ List<Map<String, Object?>> _unitAndTurnEvents() {
       'reason': 'timeout',
       'timeoutStreak': 3,
     },
+    {'type': 'playerResigned', 'turn': 7, 'playerId': 'p2'},
     {
       'type': 'workerCompletedJob',
       'yieldDelta': {'food': 2, 'production': 0, 'gold': 0, 'defense': 0},

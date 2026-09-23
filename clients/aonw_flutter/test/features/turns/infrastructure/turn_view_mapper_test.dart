@@ -17,6 +17,7 @@ void main() {
         events: [
           const AonwTurnEndedEvent(playerId: 'player-1'),
           AonwAllPlayersSubmittedEvent(turn: 7, playerIds: ['player-1']),
+          const AonwPlayerResignedEvent(turn: 7, playerId: 'player-2'),
         ],
         evidence: AonwTurnKernelEvidence(
           processors: const ['movement', 'production'],
@@ -35,9 +36,10 @@ void main() {
     expect(result.activities.map((item) => item.kind), [
       TurnActivityKindView.turnEnded,
       TurnActivityKindView.allPlayersSubmitted,
+      TurnActivityKindView.playerResigned,
     ]);
     expect(result.activities.last.identity.revision, 8);
-    expect(result.activities.last.identity.eventIndex, 1);
+    expect(result.activities.last.identity.eventIndex, 2);
     expect(result.evidence.processors, ['movement', 'production']);
   });
 
