@@ -25,6 +25,7 @@ use aonw_projection::PlayerViewSnapshot;
 
 use super::{OpenSession, OpenSessionError, RuntimeError, Session, SessionStamp};
 
+mod activity;
 mod actor_handoff;
 pub(super) mod ai_turn;
 mod local_turns;

@@ -6,7 +6,13 @@
 
 #![forbid(unsafe_code)]
 
+mod activity;
 mod client_projection;
+pub use activity::{
+    ActivityMappingError, decode_activity_category, decode_activity_histories,
+    decode_activity_history, encode_activity_category, encode_activity_history,
+    encode_activity_record,
+};
 mod client_rejection;
 mod game_state_mapping;
 mod map_values;

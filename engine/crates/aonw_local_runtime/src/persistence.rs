@@ -57,7 +57,11 @@ impl ReplayRecorder {
         digest: aonw_engine::StateDigest,
         event_offset: u64,
     ) -> Self {
-        let current_segment = Self::checkpoint(state, digest, event_offset);
+        let current_segment = Self::checkpoint(state, digest, event_offset, Vec::new());
+        Self::with_checkpoint(current_segment)
+    }
+
+    pub(crate) fn with_checkpoint(current_segment: ReplaySegmentDto) -> Self {
         let current_segment_bytes = segment_json_bytes(&current_segment);
         Self {
             completed_segments: Vec::new(),
@@ -75,9 +79,11 @@ impl ReplayRecorder {
         state: &aonw_domain::GameState,
         digest: aonw_engine::StateDigest,
         event_offset: u64,
+        initial_activity_histories: Vec<aonw_contracts::activity::ActivityHistoryDto>,
     ) -> ReplaySegmentDto {
         ReplaySegmentDto {
             initial_state: encode_game_state(state),
+            initial_activity_histories,
             initial_state_digest: digest.to_string(),
             initial_event_offset: event_offset,
             entries: Vec::new(),
@@ -200,6 +206,7 @@ impl LocalRuntime {
             event_offset: session.event_offset(),
             state_digest: session.stamp().state_digest.to_string(),
             state: encode_game_state(session.state()),
+            activity_histories: session.activity_checkpoint(),
         };
         dto.to_json()
             .map_err(|error| PersistenceError::Serialize(error.to_string()))
@@ -225,7 +232,11 @@ impl LocalRuntime {
         let actor = PlayerId::new(save.actor_player_id).map_err(PersistenceError::InvalidActor)?;
         let request = OpenSession::from_state(map, ruleset, state, actor)
             .with_event_offset(save.event_offset);
-        self.open(request).map_err(PersistenceError::Open)
+        let mut candidate = Self::default();
+        let stamp = candidate.open(request).map_err(PersistenceError::Open)?;
+        candidate.restore_activity_checkpoint(save.activity_histories)?;
+        *self = candidate;
+        Ok(stamp)
     }
 
     /// Serializes the bounded deterministic replay segment for the open session.

@@ -49,17 +49,44 @@ session identity and typed event payload. Starting a journal from an existing
 checkpoint explicitly records where observation began; it does not manufacture
 earlier history. Timeline counts cover retained milestones, not unbounded totals.
 
-## Implementation status
+## Durable runtime integration
 
-The shared projection, bounded journal, pagination, timeline and restoration
-invariants are implemented in Rust. Runtime persistence, server transaction
-storage, the versioned client transport and Flutter history/timeline panels are
-the next stages. No existing command path or save/replay schema uses this model
-yet; Client API 41 and engine behavior 4 are unchanged. Existing performance
-ceilings remain intact; integration must measure the cost of recording recipients.
+The shared contract mapper validates the verified stamp, complete recipient set,
+subject identifiers, owners, map bounds, future turns and journal ordering.
+Removed units/cities need not exist in the current state. Typed events and stored
+categories are engine-authored auxiliary facts, not a second canonical state;
+online hosts must never restore a journal supplied by a player.
 
-Foundation validation: all 32 projection tests pass, including 15 new history
-cases exercising real combat/worker/production/diplomacy transitions, removed
-subjects, hidden later metadata, recipient isolation, page continuity, retention,
-empty transitions, corrupted restoration, atomic rejection and sequence overflow.
-Projection Clippy with warnings denied and the engine architecture gate pass.
+Local sessions retain a journal for every participant, including across actor
+handoffs. Existing actor projections are shared; other participants use compact
+observations containing visible identities and fog. History does not recalculate
+HUD economy, action availability, threats or route forecasts. Both observation
+forms use the same `RecipientDisclosure` policy. Planner simulations disable
+journal recording and keep the live session's history unchanged.
+
+Durable schema 3 includes journals in saves and replay rollover checkpoints.
+Schema 2 remains readable with behavior 4, explicitly starting a new history at
+its canonical checkpoint. Restore is transactional. Replay verification checks
+journal continuity between retained segments; random seeks restore the selected
+checkpoint before applying its commands. Canonical state, digest and behavior
+fingerprint remain unchanged.
+
+The client transport, server transaction storage and Flutter history/timeline
+panels remain the next integration stage. Client API 41 is unchanged.
+
+Foundation validation: 32 projection tests, including 15 history cases covering
+real combat/worker/production/diplomacy transitions, removed subjects, hidden
+later metadata, recipient isolation, pagination, retention, empty transitions,
+corrupted restoration, atomic rejection and sequence overflow.
+
+Durability validation adds save/handoff, simulation isolation, third-participant
+privacy, transactional corrupt-archive rejection and replay rollover/random-seek
+coverage. Compact observations match full projections for all fixture recipients.
+The current contract/mapping suites pass 105 tests; the updated local runtime
+library passes 27 tests, including AI observation and sequential replay. Three
+bounded-codec tests pass after the smaller auxiliary writer buffer change.
+The outdated replay fixture's victory guidance was corrected without changing
+its canonical digest. Runtime integration suites continue in the migration gate.
+All-target Clippy and Rust architecture checks pass. The explicit allocation
+review and two identical 294-workload reports are documented in
+[`activity-history-performance.md`](activity-history-performance.md).

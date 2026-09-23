@@ -1,0 +1,623 @@
+{
+  "baselineCommit": "b256c45d",
+  "reviewedDate": "2026-09-27",
+  "previousWorkloadCount": 285,
+  "workloadCount": 294,
+  "changedSignatures": 0,
+  "changedExistingCeilings": [
+    {
+      "workload": "ai/baseline_plan_execute/1200/1",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 267,
+          "after": 276
+        },
+        "maxAllocatedBytes": {
+          "before": 879181,
+          "after": 885629
+        }
+      }
+    },
+    {
+      "workload": "ai/baseline_plan_execute/1200/512",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 11489,
+          "after": 11498
+        }
+      }
+    },
+    {
+      "workload": "ai/baseline_plan_execute/1200/64",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 3374,
+          "after": 3383
+        }
+      }
+    },
+    {
+      "workload": "ai/mcts_plan_execute/1200/1",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 3685,
+          "after": 3694
+        },
+        "maxAllocatedBytes": {
+          "before": 14743161,
+          "after": 14749609
+        }
+      }
+    },
+    {
+      "workload": "ai/mcts_plan_execute/1200/512",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 137358,
+          "after": 137367
+        }
+      }
+    },
+    {
+      "workload": "ai/mcts_plan_execute/1200/64",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 36852,
+          "after": 36861
+        }
+      }
+    },
+    {
+      "workload": "ai/random_plan_execute/1200/1",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 270,
+          "after": 279
+        },
+        "maxAllocatedBytes": {
+          "before": 892434,
+          "after": 898882
+        }
+      }
+    },
+    {
+      "workload": "ai/random_plan_execute/1200/512",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 11493,
+          "after": 11502
+        }
+      }
+    },
+    {
+      "workload": "ai/random_plan_execute/1200/64",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 3378,
+          "after": 3387
+        }
+      }
+    },
+    {
+      "workload": "ai/strategic_plan_execute/1200/1",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 482,
+          "after": 491
+        },
+        "maxAllocatedBytes": {
+          "before": 889046,
+          "after": 895494
+        }
+      }
+    },
+    {
+      "workload": "ai/strategic_plan_execute/1200/512",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 13237,
+          "after": 13246
+        }
+      }
+    },
+    {
+      "workload": "ai/strategic_plan_execute/1200/64",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 3778,
+          "after": 3787
+        }
+      }
+    },
+    {
+      "workload": "runtime/client_json_combat_attack/1200/512",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 6514,
+          "after": 11229
+        },
+        "maxReallocations": {
+          "before": 81,
+          "after": 115
+        },
+        "maxAllocatedBytes": {
+          "before": 806447,
+          "after": 966446
+        }
+      }
+    },
+    {
+      "workload": "runtime/client_json_combat_attack/1200/64",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 1138,
+          "after": 1821
+        },
+        "maxReallocations": {
+          "before": 72,
+          "after": 97
+        },
+        "maxAllocatedBytes": {
+          "before": 135085,
+          "after": 165878
+        }
+      }
+    },
+    {
+      "workload": "runtime/client_json_dispatch_accepted/1200/1",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 247,
+          "after": 256
+        },
+        "maxAllocatedBytes": {
+          "before": 877103,
+          "after": 883551
+        }
+      }
+    },
+    {
+      "workload": "runtime/client_json_dispatch_accepted/1200/512",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 4846,
+          "after": 4855
+        }
+      }
+    },
+    {
+      "workload": "runtime/client_json_dispatch_accepted/1200/64",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 814,
+          "after": 823
+        }
+      }
+    },
+    {
+      "workload": "runtime/client_json_open/1200/1",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 24231,
+          "after": 24237
+        },
+        "maxAllocatedBytes": {
+          "before": 1216447,
+          "after": 1221351
+        }
+      }
+    },
+    {
+      "workload": "runtime/client_json_open/1200/512",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 32407,
+          "after": 32413
+        }
+      }
+    },
+    {
+      "workload": "runtime/client_json_open/1200/64",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 25239,
+          "after": 25245
+        }
+      }
+    },
+    {
+      "workload": "runtime/client_json_turn_submit_partial/1200/1",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 248,
+          "after": 271
+        },
+        "maxAllocatedBytes": {
+          "before": 28446,
+          "after": 35354
+        }
+      }
+    },
+    {
+      "workload": "runtime/client_json_turn_submit_partial/1200/512",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 5869,
+          "after": 7425
+        },
+        "maxReallocations": {
+          "before": 59,
+          "after": 66
+        },
+        "maxAllocatedBytes": {
+          "before": 751942,
+          "after": 774696
+        }
+      }
+    },
+    {
+      "workload": "runtime/client_json_turn_submit_partial/1200/64",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 941,
+          "after": 1153
+        },
+        "maxReallocations": {
+          "before": 53,
+          "after": 57
+        },
+        "maxAllocatedBytes": {
+          "before": 115962,
+          "after": 125312
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_combat_attack/1200/512",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 6468,
+          "after": 11183
+        },
+        "maxReallocations": {
+          "before": 66,
+          "after": 100
+        },
+        "maxAllocatedBytes": {
+          "before": 796207,
+          "after": 955854
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_combat_attack/1200/64",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 1092,
+          "after": 1775
+        },
+        "maxReallocations": {
+          "before": 57,
+          "after": 82
+        },
+        "maxAllocatedBytes": {
+          "before": 124845,
+          "after": 155286
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_dispatch_accepted/1200/1",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 225,
+          "after": 234
+        },
+        "maxAllocatedBytes": {
+          "before": 869758,
+          "after": 876206
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_dispatch_accepted/1200/512",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 4824,
+          "after": 4833
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_dispatch_accepted/1200/64",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 792,
+          "after": 801
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_dispatch_hidden_noop/1200/2",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 224,
+          "after": 247
+        },
+        "maxAllocatedBytes": {
+          "before": 867527,
+          "after": 874438
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_dispatch_rejected/1200/1",
+      "ceilings": {
+        "maxAllocatedBytes": {
+          "before": 7981,
+          "after": 8005
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_dispatch_rejected/1200/512",
+      "ceilings": {
+        "maxAllocatedBytes": {
+          "before": 212784,
+          "after": 212808
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_dispatch_rejected/1200/64",
+      "ceilings": {
+        "maxAllocatedBytes": {
+          "before": 33172,
+          "after": 33196
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_open/1200/1",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 174,
+          "after": 180
+        },
+        "maxAllocatedBytes": {
+          "before": 106330,
+          "after": 111234
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_open/1200/512",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 3240,
+          "after": 3246
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_open/1200/64",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 552,
+          "after": 558
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_turn_kick_participant/1200/1",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 251,
+          "after": 298
+        },
+        "maxReallocations": {
+          "before": 33,
+          "after": 43
+        },
+        "maxAllocatedBytes": {
+          "before": 24190,
+          "after": 33886
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_turn_kick_participant/1200/512",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 5872,
+          "after": 10518
+        },
+        "maxReallocations": {
+          "before": 46,
+          "after": 75
+        },
+        "maxAllocatedBytes": {
+          "before": 747918,
+          "after": 885830
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_turn_kick_participant/1200/64",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 944,
+          "after": 1558
+        },
+        "maxReallocations": {
+          "before": 40,
+          "after": 60
+        },
+        "maxAllocatedBytes": {
+          "before": 111938,
+          "after": 137206
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_turn_submit_partial/1200/1",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 235,
+          "after": 258
+        },
+        "maxAllocatedBytes": {
+          "before": 22467,
+          "after": 29375
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_turn_submit_partial/1200/512",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 5856,
+          "after": 7412
+        },
+        "maxReallocations": {
+          "before": 46,
+          "after": 53
+        },
+        "maxAllocatedBytes": {
+          "before": 746203,
+          "after": 768717
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_turn_submit_partial/1200/64",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 928,
+          "after": 1140
+        },
+        "maxReallocations": {
+          "before": 40,
+          "after": 44
+        },
+        "maxAllocatedBytes": {
+          "before": 110223,
+          "after": 119333
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_turn_timeout_finalization/1200/1",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 473,
+          "after": 515
+        },
+        "maxReallocations": {
+          "before": 51,
+          "after": 58
+        },
+        "maxAllocatedBytes": {
+          "before": 75967,
+          "after": 81917
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_turn_timeout_finalization/1200/512",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 13807,
+          "after": 18448
+        },
+        "maxReallocations": {
+          "before": 85,
+          "after": 110
+        },
+        "maxAllocatedBytes": {
+          "before": 1112879,
+          "after": 1248267
+        }
+      }
+    },
+    {
+      "workload": "runtime/runtime_turn_timeout_finalization/1200/64",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 2117,
+          "after": 2726
+        },
+        "maxReallocations": {
+          "before": 67,
+          "after": 84
+        },
+        "maxAllocatedBytes": {
+          "before": 194287,
+          "after": 221127
+        }
+      }
+    },
+    {
+      "workload": "runtime/turn_replay_verify/1200/1",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 3494,
+          "after": 3628
+        },
+        "maxReallocations": {
+          "before": 176,
+          "after": 228
+        },
+        "maxAllocatedBytes": {
+          "before": 322882,
+          "after": 348532
+        }
+      }
+    },
+    {
+      "workload": "runtime/turn_replay_verify/1200/512",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 27559,
+          "after": 36891
+        },
+        "maxReallocations": {
+          "before": 259,
+          "after": 348
+        },
+        "maxAllocatedBytes": {
+          "before": 2965841,
+          "after": 3618187
+        }
+      }
+    },
+    {
+      "workload": "runtime/turn_replay_verify/1200/64",
+      "ceilings": {
+        "maxAllocations": {
+          "before": 6461,
+          "after": 7729
+        },
+        "maxReallocations": {
+          "before": 218,
+          "after": 291
+        },
+        "maxAllocatedBytes": {
+          "before": 626361,
+          "after": 736219
+        }
+      }
+    }
+  ],
+  "newWorkloads": [
+    "runtime/runtime_activity_archive_0/1200/1",
+    "runtime/runtime_activity_archive_2048/1200/1",
+    "runtime/runtime_activity_archive_64/1200/1",
+    "runtime/runtime_activity_page_0/1200/1",
+    "runtime/runtime_activity_page_2048/1200/1",
+    "runtime/runtime_activity_page_64/1200/1",
+    "runtime/runtime_activity_timeline_0/1200/1",
+    "runtime/runtime_activity_timeline_2048/1200/1",
+    "runtime/runtime_activity_timeline_64/1200/1"
+  ]
+}

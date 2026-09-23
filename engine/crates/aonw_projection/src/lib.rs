@@ -147,6 +147,15 @@ impl PlayerFogView {
     pub fn visible_hexes(&self) -> &[HexCoord] {
         &self.visible_hexes
     }
+
+    pub(crate) fn discloses_entity(
+        &self,
+        recipient: &PlayerId,
+        owner: &PlayerId,
+        coordinate: HexCoord,
+    ) -> bool {
+        owner == recipient || !self.enabled || self.visible_hexes.binary_search(&coordinate).is_ok()
+    }
 }
 
 /// Complete recipient-safe presentation snapshot.

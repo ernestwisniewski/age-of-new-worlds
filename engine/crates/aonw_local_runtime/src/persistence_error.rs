@@ -9,6 +9,13 @@ use crate::{ActorHandoffError, OpenSessionError, RuntimeError};
 pub enum PersistenceError {
     /// Strict JSON codec failure.
     Codec(PersistenceCodecError),
+    /// Auxiliary activity history does not match the canonical checkpoint.
+    Activity(aonw_contract_mapping::ActivityMappingError),
+    /// An auxiliary checkpoint differs from the replayed preceding segment.
+    ReplayActivityMismatch {
+        /// Zero-based replay segment.
+        segment: usize,
+    },
     /// JSON serialization failure.
     Serialize(String),
     /// Persisted map identifier differs from supplied content.
@@ -95,6 +102,11 @@ impl core::fmt::Display for PersistenceError {
     fn fmt(&self, formatter: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
             Self::Codec(source) => source.fmt(formatter),
+            Self::Activity(source) => source.fmt(formatter),
+            Self::ReplayActivityMismatch { segment } => write!(
+                formatter,
+                "activity checkpoint mismatch in segment {segment}"
+            ),
             Self::Serialize(source) => write!(formatter, "serialization failed: {source}"),
             Self::MapIdMismatch => formatter.write_str("save map id does not match content"),
             Self::MapHashMismatch => formatter.write_str("save map hash does not match content"),

@@ -1,7 +1,7 @@
 use aonw_domain::{CityId, HexCoord, PlayerId, UnitId, UnitKind};
 use aonw_engine::{CombatTarget, DomainEvent};
 
-use crate::{PlayerCityView, PlayerUnitView, ProjectedView};
+use super::ActivityObservation;
 
 /// Compact unit context, excluding army composition, orders and private details.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -39,6 +39,25 @@ pub struct ActivitySubjectsView {
 }
 
 impl ActivitySubjectsView {
+    /// Restores compact context without accepting duplicates or unsorted identities.
+    ///
+    /// The boundary adapter validates identifiers, names and map coordinates.
+    ///
+    /// # Errors
+    /// Rejects excessive or noncanonical subject collections.
+    pub fn restore(
+        units: Vec<ActivityUnitView>,
+        cities: Vec<ActivityCityView>,
+    ) -> Result<Self, super::history::ActivityHistoryError> {
+        if units.len() > 3
+            || cities.len() > 1
+            || units.windows(2).any(|pair| pair[0].id >= pair[1].id)
+        {
+            return Err(super::history::ActivityHistoryError::InvalidSubjects);
+        }
+        Ok(Self { units, cities })
+    }
+
     /// Returns referenced units in stable identity order, at most three.
     #[must_use]
     pub fn units(&self) -> &[ActivityUnitView] {
@@ -52,31 +71,20 @@ impl ActivitySubjectsView {
 
     pub(super) fn capture(
         event: &DomainEvent,
-        before: &ProjectedView,
-        after: &ProjectedView,
+        before: &ActivityObservation,
+        after: &ActivityObservation,
     ) -> Self {
         let mut subjects = Self::default();
         let (units, cities) = references(event);
         for id in units.into_iter().flatten() {
-            if let Some(unit) = unit(after, id).or_else(|| unit(before, id)) {
-                subjects.units.push(ActivityUnitView {
-                    id: unit.id().clone(),
-                    owner_player_id: unit.owner_player_id().clone(),
-                    kind: unit.kind(),
-                    name: unit.name().into(),
-                    coordinate: HexCoord::new(unit.col(), unit.row()),
-                });
+            if let Some(unit) = after.unit(id).or_else(|| before.unit(id)) {
+                subjects.units.push(unit);
             }
         }
         if let Some(id) = cities
-            && let Some(city) = city(after, id).or_else(|| city(before, id))
+            && let Some(city) = after.city(id).or_else(|| before.city(id))
         {
-            subjects.cities.push(ActivityCityView {
-                id: city.id().clone(),
-                owner_player_id: city.owner_player_id().clone(),
-                name: city.name().into(),
-                coordinate: city.center(),
-            });
+            subjects.cities.push(city);
         }
         subjects
             .units
@@ -84,39 +92,6 @@ impl ActivitySubjectsView {
         subjects.units.dedup_by(|left, right| left.id == right.id);
         subjects
     }
-}
-
-fn visible(view: &ProjectedView, owner: &PlayerId, coordinate: HexCoord) -> bool {
-    owner == view.recipient_player_id()
-        || !view.fog().enabled()
-        || view
-            .fog()
-            .visible_hexes()
-            .binary_search(&coordinate)
-            .is_ok()
-}
-
-fn unit<'a>(view: &'a ProjectedView, id: &UnitId) -> Option<&'a PlayerUnitView> {
-    let index = view
-        .units()
-        .binary_search_by(|unit| unit.id().cmp(id))
-        .ok()?;
-    let unit = &view.units()[index];
-    visible(
-        view,
-        unit.owner_player_id(),
-        HexCoord::new(unit.col(), unit.row()),
-    )
-    .then_some(unit)
-}
-
-fn city<'a>(view: &'a ProjectedView, id: &CityId) -> Option<&'a PlayerCityView> {
-    let index = view
-        .cities()
-        .binary_search_by(|city| city.id().cmp(id))
-        .ok()?;
-    let city = &view.cities()[index];
-    visible(view, city.owner_player_id(), city.center()).then_some(city)
 }
 
 type References<'a> = ([Option<&'a UnitId>; 3], Option<&'a CityId>);

@@ -85,6 +85,7 @@ impl LocalRuntime {
         let mut session = self.session.clone();
         if let Some(session) = session.as_mut() {
             session.disable_replay();
+            session.disable_activity();
         }
         Self {
             session,

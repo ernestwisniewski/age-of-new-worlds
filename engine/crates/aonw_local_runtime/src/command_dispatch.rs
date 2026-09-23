@@ -462,6 +462,13 @@ pub(crate) fn dispatch_player(
         |after| diff_view(before_revision, next_revision, session.projection(), after),
     );
     if let Some(projection) = next_projection {
+        session.record_activity(
+            &parts.state,
+            parts.digest.expect("accepted transition has a digest"),
+            &projection,
+            &events,
+            evidence.as_ref(),
+        )?;
         session.replace_state(
             parts.state,
             parts.digest.expect("accepted transition has a digest"),

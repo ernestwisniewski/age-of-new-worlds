@@ -6,6 +6,9 @@ use aonw_engine::{
 use aonw_projection::ProjectedView;
 use std::sync::Arc;
 
+mod activity;
+use activity::SessionActivity;
+
 use crate::SessionStamp;
 use crate::persistence::ReplayRecorder;
 use crate::prepared_world::PreparedWorld;
@@ -23,6 +26,7 @@ pub(crate) struct Session {
     replay: Arc<ReplayRecorder>,
     records_replay: bool,
     projection: Arc<ProjectedView>,
+    activity: Option<Arc<SessionActivity>>,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -94,7 +98,7 @@ impl Session {
             )
             .map_err(OpenSessionError::Projection)?,
         );
-        Ok(Self {
+        let mut session = Self {
             world,
             state: Some(request.state),
             actor,
@@ -104,7 +108,10 @@ impl Session {
             replay,
             records_replay: true,
             projection,
-        })
+            activity: None,
+        };
+        session.initialize_activity();
+        Ok(session)
     }
 
     pub(crate) const fn state(&self) -> &GameState {
@@ -185,13 +192,26 @@ impl Session {
         self.records_replay = false;
     }
 
+    pub(crate) fn reset_replay_checkpoint(&mut self) {
+        self.replay = Arc::new(ReplayRecorder::with_checkpoint(ReplayRecorder::checkpoint(
+            self.state(),
+            self.state_digest,
+            self.event_offset,
+            self.activity_checkpoint(),
+        )));
+    }
+
     pub(crate) fn prepare_replay_segment(&mut self) {
         if !self.records_replay {
             return;
         }
         if self.replay.is_full() {
-            let checkpoint =
-                ReplayRecorder::checkpoint(self.state(), self.state_digest, self.event_offset);
+            let checkpoint = ReplayRecorder::checkpoint(
+                self.state(),
+                self.state_digest,
+                self.event_offset,
+                self.activity_checkpoint(),
+            );
             Arc::make_mut(&mut self.replay).rollover(checkpoint);
         }
     }
@@ -199,7 +219,12 @@ impl Session {
     pub(crate) fn push_replay(&mut self, entry: aonw_contracts::ReplayEntryDto) {
         if self.records_replay {
             let replacement = self.replay.requires_checkpoint_for(&entry).then(|| {
-                ReplayRecorder::checkpoint(self.state(), self.state_digest, self.event_offset)
+                ReplayRecorder::checkpoint(
+                    self.state(),
+                    self.state_digest,
+                    self.event_offset,
+                    self.activity_checkpoint(),
+                )
             });
             Arc::make_mut(&mut self.replay).push_bounded(entry, replacement);
         }

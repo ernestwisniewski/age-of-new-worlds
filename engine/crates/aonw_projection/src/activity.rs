@@ -1,6 +1,8 @@
 //! Historical presentation facts captured at the time of an authoritative transition.
 
 mod category;
+mod observation;
+pub use observation::ActivityObservation;
 /// Bounded historical read models and their recipient-scoped queries.
 pub mod history;
 mod subjects;
@@ -78,10 +80,46 @@ pub fn project_recipient_activity<'a>(
     if before.turn_number() > after.turn_number() {
         return Err(ActivityProjectionError::TurnRegressed);
     }
-    let disclosure = RecipientDisclosure::observed_transition(
-        before.recipient_player_id().clone(),
-        before,
-        after,
+    if !events
+        .iter()
+        .any(|event| activity_category(event).is_some())
+    {
+        return Ok(Box::new([]));
+    }
+    project_observed_activity(
+        &ActivityObservation::from_projected(before),
+        &ActivityObservation::from_projected(after),
+        events,
+        evidence,
+    )
+}
+
+/// Captures history from compact engine observations using the same disclosure as full views.
+///
+/// # Errors
+/// Rejects changed recipients and reversed turns.
+pub fn project_observed_activity<'a>(
+    before: &ActivityObservation,
+    after: &ActivityObservation,
+    events: &'a [DomainEvent],
+    evidence: Option<&ExecutionEvidence>,
+) -> Result<Box<[RecipientActivityView<'a>]>, ActivityProjectionError> {
+    if before.recipient != after.recipient {
+        return Err(ActivityProjectionError::RecipientChanged);
+    }
+    if before.turn > after.turn {
+        return Err(ActivityProjectionError::TurnRegressed);
+    }
+    if !events
+        .iter()
+        .any(|event| activity_category(event).is_some())
+    {
+        return Ok(Box::new([]));
+    }
+    let disclosure = RecipientDisclosure::observed_subjects(
+        before.recipient.clone(),
+        before.disclosure_subjects(),
+        after.disclosure_subjects(),
         evidence,
     );
     Ok(events
@@ -92,7 +130,7 @@ pub fn project_recipient_activity<'a>(
                 return None;
             }
             Some(RecipientActivityView {
-                turn: event_turn(event, before.turn_number()),
+                turn: event_turn(event, before.turn),
                 category,
                 event,
                 subjects: ActivitySubjectsView::capture(event, before, after),

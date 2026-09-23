@@ -21,7 +21,7 @@ pub const MAX_REPLAY_ENTRY_COUNT: usize = 512;
 /// Maximum self-contained replay segments retained in one archive.
 pub const MAX_REPLAY_SEGMENT_COUNT: usize = 8;
 /// Durable save and replay schema version.
-pub const PERSISTENCE_FORMAT_VERSION: u16 = 2;
+pub const PERSISTENCE_FORMAT_VERSION: u16 = 3;
 
 /// Complete canonical save envelope.
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
@@ -47,6 +47,9 @@ pub struct SaveGameDto {
     pub state_digest: String,
     /// Complete canonical game state.
     pub state: GameStateDto,
+    /// Optional auxiliary history; absence starts recording at this checkpoint.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub activity_histories: Vec<crate::activity::ActivityHistoryDto>,
 }
 
 /// Closed replay record boundary distinguishing player and trusted system input.
@@ -188,6 +191,9 @@ pub struct ReplaySegmentDto {
     pub initial_state_digest: String,
     /// Complete initial canonical state.
     pub initial_state: GameStateDto,
+    /// Recipient journals at this checkpoint, independent of canonical replay validation.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub initial_activity_histories: Vec<crate::activity::ActivityHistoryDto>,
     /// Commands and exact expected outcomes.
     pub entries: Vec<ReplayEntryDto>,
 }
@@ -247,6 +253,8 @@ pub enum PersistenceCodecError {
         /// Maximum accepted segment count.
         maximum: usize,
     },
+    /// Auxiliary activity history exceeds its structural bounds.
+    InvalidActivityHistory,
     /// JSON violates the strict DTO contract.
     Json(serde_json::Error),
 }
@@ -273,6 +281,7 @@ impl core::fmt::Display for PersistenceCodecError {
                 formatter,
                 "replay archive has {actual} segments; maximum is {maximum}"
             ),
+            Self::InvalidActivityHistory => formatter.write_str("invalid activity history bounds"),
             Self::Json(source) => source.fmt(formatter),
         }
     }

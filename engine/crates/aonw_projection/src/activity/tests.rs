@@ -10,6 +10,55 @@ use crate::{PlayerDiplomacyView, PlayerTurnLifecycleView, ProjectedView};
 use support::{Fixture, player, worker};
 
 #[test]
+fn compact_observations_match_complete_views_for_every_recipient() {
+    use super::{ActivityObservation, project_observed_activity};
+    use aonw_domain::{FogOfWarState, GameState, PlayerFogState, UnitOccupancyPolicy};
+    let mut f = Fixture::new();
+    f.state = GameState::builder(
+        f.state.revision(),
+        f.state.turn(),
+        f.state.bounds(),
+        UnitOccupancyPolicy::Exclusive,
+        f.state.units().iter().cloned(),
+    )
+    .with_cities(f.state.cities().iter().cloned())
+    .with_match_lifecycle(f.state.match_lifecycle().clone())
+    .with_diplomacy(f.state.diplomacy().clone())
+    .with_fog_of_war(
+        FogOfWarState::try_new([
+            PlayerFogState::new(player("test-player"), [], []),
+            PlayerFogState::new(
+                player("player-2"),
+                [HexCoord::new(1, 1)],
+                [HexCoord::new(1, 1)],
+            ),
+            PlayerFogState::new(player("player-3"), [], []),
+        ])
+        .expect("fog"),
+    )
+    .try_build()
+    .expect("fog state");
+    let result = f.complete_work();
+    for recipient in ["test-player", "player-2", "player-3"] {
+        let actor = player(recipient);
+        let before = ActivityObservation::for_recipient(&f.state, &actor).expect("before");
+        let after = ActivityObservation::for_recipient(result.state(), &actor).expect("after");
+        let full_before = f.project(&f.state, recipient);
+        let full_after = f.project(result.state(), recipient);
+        assert_eq!(
+            project_observed_activity(&before, &after, result.events(), result.evidence()),
+            project_recipient_activity(
+                &full_before,
+                &full_after,
+                result.events(),
+                result.evidence()
+            )
+        );
+    }
+    assert!(ActivityObservation::for_recipient(&f.state, &player("unknown")).is_none());
+}
+
+#[test]
 fn private_diplomacy_history_has_no_third_party_entries_and_preserves_order() {
     let f = Fixture::new();
     let second = player("player-2");

@@ -1,10 +1,9 @@
-use serde::{Deserialize, Serialize};
-
 use super::{
     MAX_REPLAY_ENTRY_COUNT, MAX_REPLAY_LOG_JSON_BYTES, MAX_REPLAY_SEGMENT_COUNT,
     MAX_SAVE_GAME_JSON_BYTES, PERSISTENCE_FORMAT_VERSION, PersistenceCodecError, ReplayLogDto,
     SaveGameDto,
 };
+use crate::bounded_json::{parse_bounded, serialize_bounded};
 
 impl SaveGameDto {
     /// Parses a bounded strict save document.
@@ -15,6 +14,10 @@ impl SaveGameDto {
     pub fn from_json(input: &str) -> Result<Self, PersistenceCodecError> {
         let save: Self = parse_bounded(input, MAX_SAVE_GAME_JSON_BYTES)?;
         validate_format_version(save.format_version)?;
+        validate_histories(
+            &save.activity_histories,
+            save.state.match_identity.participants.len(),
+        )?;
         Ok(save)
     }
 
@@ -25,6 +28,10 @@ impl SaveGameDto {
     /// Returns an error if serialization fails.
     pub fn to_json(&self) -> Result<String, PersistenceCodecError> {
         validate_format_version(self.format_version)?;
+        validate_histories(
+            &self.activity_histories,
+            self.state.match_identity.participants.len(),
+        )?;
         serialize_bounded(self, MAX_SAVE_GAME_JSON_BYTES)
     }
 }
@@ -64,6 +71,10 @@ impl ReplayLogDto {
             });
         }
         for segment in &self.segments {
+            validate_histories(
+                &segment.initial_activity_histories,
+                segment.initial_state.match_identity.participants.len(),
+            )?;
             if segment.entries.len() > MAX_REPLAY_ENTRY_COUNT {
                 return Err(PersistenceCodecError::TooManyReplayEntries {
                     actual: segment.entries.len(),
@@ -75,82 +86,26 @@ impl ReplayLogDto {
     }
 }
 
-fn parse_bounded<T>(input: &str, maximum: usize) -> Result<T, PersistenceCodecError>
-where
-    T: for<'input> Deserialize<'input>,
-{
-    if input.len() > maximum {
-        return Err(PersistenceCodecError::TooLarge {
-            actual: input.len(),
-            maximum,
-        });
+fn validate_histories(
+    values: &[crate::activity::ActivityHistoryDto],
+    participants: usize,
+) -> Result<(), PersistenceCodecError> {
+    if values.len() > participants {
+        return Err(PersistenceCodecError::InvalidActivityHistory);
     }
-    serde_json::from_str(input).map_err(PersistenceCodecError::Json)
-}
-
-fn serialize_bounded<T>(value: &T, maximum: usize) -> Result<String, PersistenceCodecError>
-where
-    T: Serialize,
-{
-    let mut output = BoundedWriter::new(maximum);
-    let serialized = serde_json::to_writer(&mut output, value);
-    if output.overflowed {
-        return Err(PersistenceCodecError::TooLarge {
-            actual: maximum.saturating_add(1),
-            maximum,
-        });
+    for value in values {
+        value.validate_bounds()?;
     }
-    serialized.map_err(PersistenceCodecError::Json)?;
-    String::from_utf8(output.bytes).map_err(|error| {
-        PersistenceCodecError::Json(serde_json::Error::io(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            error,
-        )))
-    })
+    Ok(())
 }
 
 fn validate_format_version(found: u16) -> Result<(), PersistenceCodecError> {
-    if found == PERSISTENCE_FORMAT_VERSION {
+    if found == 2 || found == PERSISTENCE_FORMAT_VERSION {
         Ok(())
     } else {
         Err(PersistenceCodecError::UnsupportedFormatVersion {
             found,
             supported: PERSISTENCE_FORMAT_VERSION,
         })
-    }
-}
-
-struct BoundedWriter {
-    bytes: Vec<u8>,
-    maximum: usize,
-    overflowed: bool,
-}
-
-impl BoundedWriter {
-    fn new(maximum: usize) -> Self {
-        Self {
-            bytes: Vec::with_capacity(maximum.min(1024 * 1024)),
-            maximum,
-            overflowed: false,
-        }
-    }
-}
-
-impl std::io::Write for BoundedWriter {
-    fn write(&mut self, buffer: &[u8]) -> std::io::Result<usize> {
-        let Some(next_len) = self.bytes.len().checked_add(buffer.len()) else {
-            self.overflowed = true;
-            return Err(std::io::Error::other("persistence size overflow"));
-        };
-        if next_len > self.maximum {
-            self.overflowed = true;
-            return Err(std::io::Error::other("persistence size limit exceeded"));
-        }
-        self.bytes.extend_from_slice(buffer);
-        Ok(buffer.len())
-    }
-
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
     }
 }

@@ -7,6 +7,8 @@
 
 #![forbid(unsafe_code)]
 
+pub mod activity;
+mod bounded_json;
 mod canonical;
 pub mod client;
 mod combat;

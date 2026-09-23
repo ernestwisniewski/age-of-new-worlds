@@ -79,6 +79,15 @@ fn completed_farm_preserves_its_yield_after_the_worker_is_consumed() {
         document["yieldDelta"],
         serde_json::json!({"food": 1, "production": 0, "gold": 0, "defense": 0})
     );
+    let history = runtime
+        .activity_history(completed.stamp.revision)
+        .expect("history");
+    let recorded = history
+        .entries()
+        .find(|entry| matches!(entry.data.event, ClientEventDto::WorkerCompletedJob { .. }))
+        .expect("recorded completion");
+    assert_eq!(recorded.data.subjects.units()[0].id.as_str(), "worker-1");
+    assert!(!recorded.data.subjects.units()[0].name.is_empty());
 }
 
 fn accepted(

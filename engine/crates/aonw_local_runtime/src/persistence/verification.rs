@@ -27,10 +27,20 @@ pub(crate) fn verify_replay(
     let segment_count = replay.segments.len();
     let mut owned_context = Some((source_content.0, source_content.1, actor));
     let mut previous_checkpoint = None;
+    let mut previous_activity = None;
     let mut entry_count = 0;
     let mut final_stamp = None;
     let mut final_event_offset = 0;
     for (segment_index, segment) in replay.segments.into_iter().enumerate() {
+        if !segment.initial_activity_histories.is_empty()
+            && previous_activity
+                .as_ref()
+                .is_some_and(|expected| expected != &segment.initial_activity_histories)
+        {
+            return Err(PersistenceError::ReplayActivityMismatch {
+                segment: segment_index,
+            });
+        }
         let initial_event_offset = segment.initial_event_offset;
         let initial_state_digest = segment.initial_state_digest;
         let entries = segment.entries;
@@ -65,6 +75,7 @@ pub(crate) fn verify_replay(
                     .with_event_offset(initial_event_offset),
             )
             .map_err(PersistenceError::Open)?;
+        runtime.restore_activity_checkpoint(segment.initial_activity_histories)?;
         verify_segment(&mut runtime, segment_index, &entries)?;
         entry_count += entries.len();
         let session = runtime.session_ref().map_err(PersistenceError::Runtime)?;
@@ -72,6 +83,7 @@ pub(crate) fn verify_replay(
         final_stamp = Some(stamp);
         final_event_offset = session.event_offset();
         previous_checkpoint = Some((stamp.state_digest.to_string(), session.event_offset()));
+        previous_activity = Some(session.activity_checkpoint());
     }
     Ok(ReplayVerification {
         entry_count,

@@ -1,21 +1,22 @@
 # Engine persistence
 
-The Rust engine supports one current canonical save contract and one current
-bounded replay contract. These contracts are shared by the native clients;
-they do not carry speculative aliases, fallback readers, or upcasters.
+The Rust engine emits durable schema 3 and also reads schema 2 archives produced
+by the same supported behavior fingerprint. Schema 3 adds bounded, recipient-specific
+activity histories to saves and replay checkpoints. Schema 2 has no such histories;
+recording starts at its verified checkpoint revision. There is no conversion of
+canonical gameplay or reconstruction of events preceding that checkpoint.
 
 `SaveGameDto` owns the complete canonical state, content identities, actor,
-event offset, and state digest. `ReplayLogDto` owns a bounded chain of canonical
-checkpoints and exact command context and results. The shared client API version
-remains in place because Flutter, Godot, and native libraries are independently
-built components.
+event offset, state digest and auxiliary activity journals. `ReplayLogDto` owns a
+bounded chain of canonical checkpoints, journal checkpoints and exact command
+context and results. The independently versioned client API remains unchanged by
+this archive extension.
 
-Behavior 3 uses the shared economy calculation for worker automation, including
-population-assigned tiles, defense bonuses, and displaced passive improvement
-output. It retains behavior 2's canonical troop ordering. Archives carrying a
-prior behavior fingerprint are rejected at the header validation boundary;
-automation commands must not be replayed under different scoring semantics.
-The durable JSON schema remains version 2.
+The current engine behavior is 4. Archives carrying another behavior fingerprint
+are rejected at header validation; the activity extension does not alter behavior,
+canonical state, command results or the state digest. Auxiliary histories use a
+separate version 1 envelope. Hosts restore them only after verifying canonical
+content and identity; these records are not cryptographic proofs of past events.
 
 ## Native write and restore contract
 
@@ -35,9 +36,9 @@ mutating the open session. If it fails, the backup must pass the same current
 contract before it is opened and promoted to repair the primary. If both fail,
 the caller's session remains unchanged.
 
-Backup is another copy of the current format, not an alternate schema. A
-reader/upcaster may be introduced only if a second real supported durable
-format is intentionally created.
+Backup uses the same strict reader as the primary. A schema 2 backup remains
+readable with its matching behavior; a subsequent write emits schema 3. Unknown
+fields, duplicate fields and unsupported schema or behavior versions are rejected.
 
 ## Evidence
 

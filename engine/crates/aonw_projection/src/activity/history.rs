@@ -82,6 +82,8 @@ pub enum ActivityHistoryError {
     OrderMismatch,
     /// Persisted sequences, bounds or cursor are invalid.
     InvalidSequence,
+    /// Persisted context exceeds subject bounds or repeats an identity.
+    InvalidSubjects,
     /// A sequence would exceed the representable identity range.
     SequenceOverflow,
 }

@@ -38,14 +38,38 @@ impl RecipientDisclosure {
                 .windows(2)
                 .all(|pair| pair[0].id() < pair[1].id())
         );
+        let owned_unit_ids = visible_units
+            .iter()
+            .filter(|unit| unit.owner_player_id() == &actor)
+            .map(|unit| unit.id().clone())
+            .collect();
+        Self::from_ids(
+            actor,
+            visible_units.iter().map(|unit| unit.id().clone()).collect(),
+            owned_unit_ids,
+            visible_cities
+                .iter()
+                .map(|city| city.id().clone())
+                .collect(),
+            evidence,
+        )
+    }
+
+    fn from_ids(
+        actor: PlayerId,
+        unit_ids: Box<[UnitId]>,
+        owned_unit_ids: Box<[UnitId]>,
+        city_ids: Box<[CityId]>,
+        evidence: Option<&ExecutionEvidence>,
+    ) -> Self {
         let mut combats = Vec::new();
         match evidence {
             Some(ExecutionEvidence::Combat(execution)) => {
-                push_visible_combat(&mut combats, execution, visible_units, visible_cities);
+                push_visible_combat(&mut combats, execution, &unit_ids, &city_ids);
             }
             Some(ExecutionEvidence::TurnKernel(execution)) => {
                 for combat in execution.combat_executions() {
-                    push_visible_combat(&mut combats, combat, visible_units, visible_cities);
+                    push_visible_combat(&mut combats, combat, &unit_ids, &city_ids);
                 }
             }
             Some(
@@ -58,17 +82,10 @@ impl RecipientDisclosure {
         combats.sort_unstable_by(compare_combat);
         combats.dedup();
         Self {
-            owned_unit_ids: visible_units
-                .iter()
-                .filter(|unit| unit.owner_player_id() == &actor)
-                .map(|unit| unit.id().clone())
-                .collect(),
             actor,
-            unit_ids: visible_units.iter().map(|unit| unit.id().clone()).collect(),
-            city_ids: visible_cities
-                .iter()
-                .map(|city| city.id().clone())
-                .collect(),
+            unit_ids,
+            owned_unit_ids,
+            city_ids,
             combats: combats.into_boxed_slice(),
             observed_fog: None,
         }
@@ -82,48 +99,32 @@ impl RecipientDisclosure {
         after: &ProjectedView,
         evidence: Option<&ExecutionEvidence>,
     ) -> Self {
-        let fog = before.fog();
-        let visible_cities: Vec<_> = before
-            .cities()
-            .iter()
-            .filter(|city| {
-                city.owner_player_id() == &actor
-                    || !fog.enabled()
-                    || fog.visible_hexes().binary_search(&city.center()).is_ok()
-            })
-            .cloned()
-            .collect();
-        let mut value = Self::new(actor, before.units(), &visible_cities, evidence);
-        value.unit_ids = extend_ids(
-            value.unit_ids,
-            after.units().iter().map(|unit| unit.id().clone()),
+        let before = DisclosureSubjects::from_projected(before, &actor);
+        let after = DisclosureSubjects::from_projected(after, &actor);
+        Self::observed_subjects(actor, before, after, evidence)
+    }
+
+    pub(crate) fn observed_subjects(
+        actor: PlayerId,
+        before: DisclosureSubjects,
+        after: DisclosureSubjects,
+        evidence: Option<&ExecutionEvidence>,
+    ) -> Self {
+        let mut value = Self::from_ids(
+            actor,
+            before.unit_ids,
+            before.owned_unit_ids,
+            before.city_ids,
+            evidence,
         );
+        value.unit_ids = extend_ids(value.unit_ids, after.unit_ids.into_vec().into_iter());
         value.owned_unit_ids = extend_ids(
             value.owned_unit_ids,
-            after
-                .units()
-                .iter()
-                .filter(|unit| unit.owner_player_id() == &value.actor)
-                .map(|unit| unit.id().clone()),
+            after.owned_unit_ids.into_vec().into_iter(),
         );
-        value.city_ids = extend_ids(
-            value.city_ids,
-            after
-                .cities()
-                .iter()
-                .filter(|city| {
-                    city.owner_player_id() == &value.actor
-                        || !after.fog().enabled()
-                        || after
-                            .fog()
-                            .visible_hexes()
-                            .binary_search(&city.center())
-                            .is_ok()
-                })
-                .map(|city| city.id().clone()),
-        );
-        if fog.enabled() && after.fog().enabled() {
-            value.observed_fog = Some((fog.clone(), after.fog().clone()));
+        value.city_ids = extend_ids(value.city_ids, after.city_ids.into_vec().into_iter());
+        if before.fog.enabled() && after.fog.enabled() {
+            value.observed_fog = Some((before.fog, after.fog));
         }
         value
     }
@@ -315,20 +316,16 @@ fn extend_ids<T: Ord>(current: Box<[T]>, next: impl Iterator<Item = T>) -> Box<[
 fn push_visible_combat(
     output: &mut Vec<(UnitId, CombatTarget)>,
     execution: &CombatExecution,
-    visible_units: &[PlayerUnitView],
-    visible_cities: &[PlayerCityView],
+    visible_units: &[UnitId],
+    visible_cities: &[CityId],
 ) {
     let preview = &execution.preview;
     let attacker_visible = visible_units
-        .binary_search_by(|unit| unit.id().cmp(&preview.attacker_unit_id))
+        .binary_search(&preview.attacker_unit_id)
         .is_ok();
     let target_visible = match &preview.target {
-        CombatTarget::Unit(id) => visible_units
-            .binary_search_by(|unit| unit.id().cmp(id))
-            .is_ok(),
-        CombatTarget::City(id) => visible_cities
-            .binary_search_by(|city| city.id().cmp(id))
-            .is_ok(),
+        CombatTarget::Unit(id) => visible_units.binary_search(id).is_ok(),
+        CombatTarget::City(id) => visible_cities.binary_search(id).is_ok(),
     };
     if attacker_visible && target_visible {
         output.push((preview.attacker_unit_id.clone(), preview.target.clone()));
@@ -355,5 +352,36 @@ fn compare_target(left: &CombatTarget, right: &CombatTarget) -> Ordering {
         (CombatTarget::City(left), CombatTarget::City(right)) => left.cmp(right),
         (CombatTarget::Unit(_), CombatTarget::City(_)) => Ordering::Less,
         (CombatTarget::City(_), CombatTarget::Unit(_)) => Ordering::Greater,
+    }
+}
+
+pub(crate) struct DisclosureSubjects {
+    pub unit_ids: Box<[UnitId]>,
+    pub owned_unit_ids: Box<[UnitId]>,
+    pub city_ids: Box<[CityId]>,
+    pub fog: PlayerFogView,
+}
+
+impl DisclosureSubjects {
+    pub(crate) fn from_projected(view: &ProjectedView, actor: &PlayerId) -> Self {
+        Self {
+            unit_ids: view.units().iter().map(|unit| unit.id().clone()).collect(),
+            owned_unit_ids: view
+                .units()
+                .iter()
+                .filter(|unit| unit.owner_player_id() == actor)
+                .map(|unit| unit.id().clone())
+                .collect(),
+            city_ids: view
+                .cities()
+                .iter()
+                .filter(|city| {
+                    view.fog()
+                        .discloses_entity(actor, city.owner_player_id(), city.center())
+                })
+                .map(|city| city.id().clone())
+                .collect(),
+            fog: view.fog().clone(),
+        }
     }
 }

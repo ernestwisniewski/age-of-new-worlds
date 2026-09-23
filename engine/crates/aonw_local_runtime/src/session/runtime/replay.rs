@@ -194,6 +194,7 @@ fn build_candidate(
                 .with_event_offset(segment.initial_event_offset),
         )
         .map_err(PersistenceError::Open)?;
+    candidate.restore_activity_checkpoint(segment.initial_activity_histories.clone())?;
     candidate
         .session
         .as_mut()

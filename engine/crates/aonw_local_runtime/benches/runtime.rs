@@ -23,6 +23,8 @@ use stats_alloc::{INSTRUMENTED_SYSTEM, Region, Stats, StatsAlloc};
 #[global_allocator]
 static GLOBAL: &StatsAlloc<System> = &INSTRUMENTED_SYSTEM;
 
+#[path = "runtime/activity_history_support.rs"]
+mod activity_history_support;
 #[path = "runtime/city_economy_support.rs"]
 mod city_economy_support;
 #[path = "runtime/combat_support.rs"]
@@ -63,6 +65,7 @@ fn main() {
         resource_trade_offers_support::benchmark(unit_count);
     }
     diplomacy_history_support::benchmark();
+    activity_history_support::benchmark();
 }
 
 fn benchmark_turn_kernel(unit_count: usize) {
