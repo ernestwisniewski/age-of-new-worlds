@@ -9,6 +9,7 @@ import '../../../l10n/l10n.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../../map/read_model/player_map_view.dart';
+import '../../objectives/presentation/victory_guidance_card.dart';
 import 'resource_details.dart';
 import 'resource_strip.dart';
 import 'strategic_resource_panel.dart';
@@ -132,6 +133,14 @@ final class _ResourcePanel extends StatelessWidget {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
+                    if (kind == ResourcePopup.victory)
+                      VictoryGuidanceCard(
+                        guidance: player.victory.guidance,
+                        playerNames: {
+                          for (final value in player.participants)
+                            value.id: value.name,
+                        },
+                      ),
                     if (details.isEmpty) Text(l10n.resourceText('empty')),
                     for (final detail in details) _detailRow(detail),
                   ],

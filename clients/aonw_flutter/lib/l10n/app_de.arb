@@ -1127,7 +1127,7 @@
   "mapCityGrowthDescription": "Erkundete Felder außerhalb bekannter Stadtgebiete anzeigen.",
   "resourceTurnsCompact": "{turns}Z",
   "@resourceTurnsCompact": {"placeholders": {"turns": {"type": "int"}}},
-  "resourceText": "{key, select, gold{Gold} science{Wissenschaft} stability{Stabilität} resources{Ressourcen} victory{Sieg} turn{Runde} close{Details schließen} treasury{Staatskasse} income{Einkommen} cityIncome{Stadteinkommen} projectIncome{Projekteinkommen} upkeep{Einheitenunterhalt} netPerTurn{Pro Runde} freeUnits{Kostenlose Einheiten} paidUnits{Unterhaltspflichtige Einheiten} nextWorker{Unterhalt des nächsten Arbeiters} activeResearch{Aktive Forschung} overflow{Gespeicherte Wissenschaft} sources{Quellen} baseOrder{Grundordnung} buildings{Gebäude} luxuries{Luxusgüter} technologies{Technologien} artifacts{Artefakte} wonders{Wunder} cities{Städte} population{Bevölkerung} cohesion{Zusammenhalt} conqueredCities{Eroberte Städte} warWeariness{Kriegsmüdigkeit} hegemony{Hegemoniesteuer} relativeStanding{Relative Stellung} totalSources{Quellen gesamt} totalCosts{Kosten gesamt} stockpile{Vorrat} output{Ertrag pro Runde} empty{Keine Quellen} score{Punktzahl} conquest{Eroberung} domination{Vorherrschaft} culture{Kultur} holdTurns{Gehaltene Runden} remainingTurns{Verbleibende Runden} turnLimit{Rundenlimit} submitted{Bestätigt} required{Erforderliche Bestätigungen} content{Zufrieden} stable{Stabil} strained{Angespannt} unrest{Unruhen} warning{Warnung} negativeBalance{Die Staatskasse ist im Minus.} deficitWithinThreeTurns{Bei den aktuellen Einnahmen wird die Staatskasse innerhalb von drei Runden negativ.} shortage{Nicht genug Ressourcen für freigeschaltete Einheiten} victoryCritical{Eine Siegbedingung nähert sich der Erfüllung.} leader{Führender} noVictory{Keine Siegbedingung} goalCompact{Ziel} scoreCapCompact{LIMIT} other{Ressourcen}}",
+  "resourceText": "{key, select, enabled{Aktiviert} gold{Gold} science{Wissenschaft} stability{Stabilität} resources{Ressourcen} victory{Sieg} turn{Runde} close{Details schließen} treasury{Staatskasse} income{Einkommen} cityIncome{Stadteinkommen} projectIncome{Projekteinkommen} upkeep{Einheitenunterhalt} netPerTurn{Pro Runde} freeUnits{Kostenlose Einheiten} paidUnits{Unterhaltspflichtige Einheiten} nextWorker{Unterhalt des nächsten Arbeiters} activeResearch{Aktive Forschung} overflow{Gespeicherte Wissenschaft} sources{Quellen} baseOrder{Grundordnung} buildings{Gebäude} luxuries{Luxusgüter} technologies{Technologien} artifacts{Artefakte} wonders{Wunder} cities{Städte} population{Bevölkerung} cohesion{Zusammenhalt} conqueredCities{Eroberte Städte} warWeariness{Kriegsmüdigkeit} hegemony{Hegemoniesteuer} relativeStanding{Relative Stellung} totalSources{Quellen gesamt} totalCosts{Kosten gesamt} stockpile{Vorrat} output{Ertrag pro Runde} empty{Keine Quellen} score{Punktzahl} conquest{Eroberung} domination{Vorherrschaft} culture{Kultur} holdTurns{Gehaltene Runden} remainingTurns{Verbleibende Runden} turnLimit{Rundenlimit} submitted{Bestätigt} required{Erforderliche Bestätigungen} content{Zufrieden} stable{Stabil} strained{Angespannt} unrest{Unruhen} warning{Warnung} negativeBalance{Die Staatskasse ist im Minus.} deficitWithinThreeTurns{Bei den aktuellen Einnahmen wird die Staatskasse innerhalb von drei Runden negativ.} shortage{Nicht genug Ressourcen für freigeschaltete Einheiten} victoryCritical{Eine Siegbedingung nähert sich der Erfüllung.} leader{Führender} noVictory{Keine Siegbedingung} goalCompact{Ziel} scoreCapCompact{LIMIT} other{Ressourcen}}",
   "@resourceText": {
     "placeholders": {
       "key": {
@@ -1575,6 +1575,42 @@
   "@diplomacyObservedTurn": {
     "placeholders": {
       "turn": {
+        "type": "int"
+      }
+    }
+  },
+  "victoryGuidanceText": "{key, select, goal{Dein nächstes Ziel} threat{Territorialer Druck} other{Dein nächstes Ziel}}",
+  "@victoryGuidanceText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "victoryGuidanceGoal": "{goal, select, none{Kein aktives Siegesziel.} conquest{Besiege die verbleibenden Gegner.} expandTerritory{Zusätzlich zu kontrollierende begehbare Felder: {remaining}.} holdTerritory{Verbleibende aufeinanderfolgende Halterunden: {remaining}.} collectArtifacts{Zusätzlich einzulagernde verschiedene Artefakttypen: {remaining}.} holdArtifacts{Verbleibende Halterunden für die Sammlung: {remaining}.} awaitScore{Runden bis zur Punktewertung: {remaining}.} ready{Schwelle und erforderliche Haltedauer sind erreicht.} other{Kein aktives Siegesziel.}}",
+  "@victoryGuidanceGoal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "victoryGuidanceThreat": "{level, select, approaching{{player} nähert sich der Kontrollschwelle. Fehlende Felder: {hexes}.} holding{{player} hält die Kontrollschwelle. Unterbrich die Kontrolle innerhalb von {turns} Runden.} imminent{{player} steht vor einem Dominanzsieg. Verbleibende Halterunden: {turns}.} other{{player} nähert sich der Kontrollschwelle. Fehlende Felder: {hexes}.}}",
+  "@victoryGuidanceThreat": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "player": {
+        "type": "String"
+      },
+      "hexes": {
+        "type": "int"
+      },
+      "turns": {
         "type": "int"
       }
     }

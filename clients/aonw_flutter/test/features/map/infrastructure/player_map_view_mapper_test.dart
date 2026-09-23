@@ -5,6 +5,7 @@ import 'package:aonw_flutter/features/map/infrastructure/player_map_view_mapper.
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
+import 'package:aonw_flutter/features/map/read_model/victory_guidance_view.dart';
 import 'package:aonw_flutter/features/turns/read_model/recipient_turn_view.dart';
 import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,7 @@ part 'player_map_view_mapper_fixture.dart';
 part 'player_economy_view_mapper_cases.dart';
 part 'resource_inventory_mapper_cases.dart';
 part 'player_victory_view_mapper_cases.dart';
+part 'victory_guidance_mapper_cases.dart';
 part 'stored_unit_route_mapper_cases.dart';
 
 void main() {
@@ -22,6 +24,7 @@ void main() {
   registerPlayerEconomyViewMapperCases(mapper);
   registerResourceInventoryMapperCases(mapper);
   registerPlayerVictoryViewMapperCases(mapper);
+  registerVictoryGuidanceMapperCases(mapper);
   registerStoredUnitRouteCases(mapper);
 
   test('maps the complete recipient-safe unit snapshot', () {

@@ -63,7 +63,8 @@ List<ResourceDetail> _victoryDetails(
           warning: false,
           value: '$score',
         ),
-    if (victory.conquestEnabled) _detail(l10n, 'conquest', '✓'),
+    if (victory.conquestEnabled)
+      _detail(l10n, 'conquest', l10n.resourceText('enabled')),
     if (victory.dominationEnabled) ...[
       _detail(
         l10n,

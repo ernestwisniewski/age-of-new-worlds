@@ -51,6 +51,10 @@ pub use resource_inventory::{
 mod session;
 mod unit;
 mod victory;
+mod victory_guidance;
+pub use victory_guidance::{
+    DominationThreatDto, DominationThreatLevelDto, VictoryGoalDto, VictoryGuidanceDto,
+};
 mod worker;
 pub use artifact::{PlayerArtifactLocationViewDto, PlayerArtifactViewDto};
 pub use city::{

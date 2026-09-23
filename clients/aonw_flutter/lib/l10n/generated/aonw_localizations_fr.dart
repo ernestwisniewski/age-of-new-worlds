@@ -2788,6 +2788,7 @@ class AonwLocalizationsFr extends AonwLocalizations {
   @override
   String resourceText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
+      'enabled': 'Activée',
       'gold': 'Or',
       'science': 'Science',
       'stability': 'Stabilité',
@@ -3881,5 +3882,54 @@ class AonwLocalizationsFr extends AonwLocalizations {
   @override
   String diplomacyObservedTurn(int turn) {
     return 'Reçu : tour $turn';
+  }
+
+  @override
+  String victoryGuidanceText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'goal': 'Votre prochain objectif',
+      'threat': 'Pression territoriale',
+      'other': 'Votre prochain objectif',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String victoryGuidanceGoal(String goal, int remaining) {
+    String _temp0 = intl.Intl.selectLogic(goal, {
+      'none': 'Aucun objectif de victoire actif.',
+      'conquest': 'Éliminez les adversaires restants.',
+      'expandTerritory':
+          'Cases praticables supplémentaires à contrôler : $remaining.',
+      'holdTerritory': 'Tours consécutifs de contrôle restants : $remaining.',
+      'collectArtifacts':
+          'Types distincts supplémentaires d’artefacts à entreposer : $remaining.',
+      'holdArtifacts':
+          'Tours consécutifs restants pour conserver la collection : $remaining.',
+      'awaitScore': 'Tours avant le décompte des points : $remaining.',
+      'ready': 'Le seuil et la durée de maintien requis sont atteints.',
+      'other': 'Aucun objectif de victoire actif.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String victoryGuidanceThreat(
+    String level,
+    String player,
+    int hexes,
+    int turns,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'approaching':
+          '$player approche du seuil de contrôle. Cases manquantes : $hexes.',
+      'holding':
+          '$player maintient le seuil de contrôle. Brisez ce contrôle sous $turns tours.',
+      'imminent':
+          '$player menace de remporter une victoire par domination. Tours de maintien restants : $turns.',
+      'other':
+          '$player approche du seuil de contrôle. Cases manquantes : $hexes.',
+    });
+    return '$_temp0';
   }
 }

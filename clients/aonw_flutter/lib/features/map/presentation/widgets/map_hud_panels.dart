@@ -230,6 +230,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
         showOutcome: false,
         objectives: widget.scene.map.objectives,
         progress: widget.scene.player.victory.mapObjectives,
+        guidance: widget.scene.player.victory.guidance,
         playerNames: {
           for (final player in widget.scene.player.participants)
             player.id: player.name,

@@ -9,6 +9,7 @@ const _stamp = {
 
 const _victory = {
   'status': {'kind': 'conquest', 'critical': false, 'leaderPlayerId': null},
+  'guidance': {'goal': 'none', 'remaining': 0, 'threat': null},
   'conquestEnabled': true,
   'dominationEnabled': true,
   'dominationRequiredControlPercent': 60,

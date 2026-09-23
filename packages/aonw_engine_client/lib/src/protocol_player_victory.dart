@@ -1,5 +1,6 @@
 import 'package:aonw_engine_client/src/protocol_hud_status.dart';
 import 'package:aonw_engine_client/src/protocol_json.dart';
+import 'package:aonw_engine_client/src/protocol_victory_guidance.dart';
 
 final class AonwDominationVictoryProgress {
   const AonwDominationVictoryProgress({
@@ -113,6 +114,7 @@ final class AonwMapObjectiveProgress {
 
 final class AonwPlayerVictoryView {
   const AonwPlayerVictoryView({
+    required this.guidance,
     required this.status,
     required this.conquestEnabled,
     required this.dominationEnabled,
@@ -131,6 +133,7 @@ final class AonwPlayerVictoryView {
   });
 
   factory AonwPlayerVictoryView.empty() => const AonwPlayerVictoryView(
+    guidance: AonwVictoryGuidance.empty,
     status: AonwVictoryStatus.empty,
     conquestEnabled: false,
     dominationEnabled: false,
@@ -154,6 +157,7 @@ final class AonwPlayerVictoryView {
   factory AonwPlayerVictoryView.fromJson(Object? source) =>
       _playerVictoryView(source);
 
+  final AonwVictoryGuidance guidance;
   final AonwVictoryStatus status;
   final bool conquestEnabled;
   final bool dominationEnabled;
@@ -177,6 +181,7 @@ AonwPlayerVictoryView _playerVictoryView(Object? source) {
   final rules = _victoryRules(value);
   final progress = _victoryProgress(value);
   return AonwPlayerVictoryView(
+    guidance: AonwVictoryGuidance.fromJson(value['guidance']),
     status: AonwVictoryStatus.fromJson(value['status']),
     conquestEnabled: rules.conquest,
     dominationEnabled: rules.domination,
@@ -265,6 +270,7 @@ typedef _VictoryProgress = ({
 });
 
 const _playerVictoryKeys = {
+  'guidance',
   'status',
   'conquestEnabled',
   'dominationEnabled',

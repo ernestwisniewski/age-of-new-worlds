@@ -308,6 +308,7 @@ Map<String, Object?> _victory() => {
     'critical': false,
     'leaderPlayerId': 'player-1',
   },
+  'guidance': {'goal': 'none', 'remaining': 0, 'threat': null},
   'conquestEnabled': true,
   'dominationEnabled': true,
   'dominationRequiredControlPercent': 60,

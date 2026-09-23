@@ -2788,6 +2788,7 @@ class AonwLocalizationsEs extends AonwLocalizations {
   @override
   String resourceText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
+      'enabled': 'Activada',
       'gold': 'Oro',
       'science': 'Ciencia',
       'stability': 'Estabilidad',
@@ -3873,5 +3874,54 @@ class AonwLocalizationsEs extends AonwLocalizations {
   @override
   String diplomacyObservedTurn(int turn) {
     return 'Recibido: turno $turn';
+  }
+
+  @override
+  String victoryGuidanceText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'goal': 'Tu próximo objetivo',
+      'threat': 'Presión territorial',
+      'other': 'Tu próximo objetivo',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String victoryGuidanceGoal(String goal, int remaining) {
+    String _temp0 = intl.Intl.selectLogic(goal, {
+      'none': 'No hay un objetivo de victoria activo.',
+      'conquest': 'Elimina a los adversarios restantes.',
+      'expandTerritory':
+          'Casillas transitables adicionales que controlar: $remaining.',
+      'holdTerritory': 'Turnos consecutivos de control restantes: $remaining.',
+      'collectArtifacts':
+          'Tipos distintos de artefactos adicionales que almacenar: $remaining.',
+      'holdArtifacts':
+          'Turnos consecutivos restantes para mantener la colección: $remaining.',
+      'awaitScore': 'Turnos hasta la resolución por puntos: $remaining.',
+      'ready': 'Se han cumplido el umbral y la duración de control.',
+      'other': 'No hay un objetivo de victoria activo.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String victoryGuidanceThreat(
+    String level,
+    String player,
+    int hexes,
+    int turns,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'approaching':
+          '$player se acerca al umbral de control. Casillas que faltan: $hexes.',
+      'holding':
+          '$player mantiene el umbral de control. Rompe su control antes de $turns turnos.',
+      'imminent':
+          '$player amenaza con una victoria por dominación inminente. Turnos de control restantes: $turns.',
+      'other':
+          '$player se acerca al umbral de control. Casillas que faltan: $hexes.',
+    });
+    return '$_temp0';
   }
 }

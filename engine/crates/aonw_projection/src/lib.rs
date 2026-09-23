@@ -22,6 +22,8 @@ mod research;
 mod resource_inventory;
 mod unit;
 mod victory;
+mod victory_guidance;
+pub use victory_guidance::{PlayerDominationThreatView, PlayerVictoryGuidanceView};
 mod view_diff;
 
 pub(crate) use artifact::visible_artifacts;

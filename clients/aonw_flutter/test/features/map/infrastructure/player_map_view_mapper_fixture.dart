@@ -72,10 +72,12 @@ AonwPlayerViewSnapshot _snapshot(
 );
 
 AonwPlayerVictoryView _victory({
+  AonwVictoryGuidance guidance = AonwVictoryGuidance.empty,
   AonwVictoryStatus status = AonwVictoryStatus.empty,
   Map<String, int> scoreByPlayerId = const {'player-1': 37, 'player-2': 21},
   List<AonwMapObjectiveProgress> mapObjectives = const [],
 }) => AonwPlayerVictoryView(
+  guidance: guidance,
   status: status,
   conquestEnabled: true,
   dominationEnabled: true,

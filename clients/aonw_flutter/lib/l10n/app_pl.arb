@@ -513,7 +513,7 @@
   "mapCityGrowthDescription": "Pokazuj odkryte pola poza terytorium znanych miast.",
   "resourceTurnsCompact": "{turns}T",
   "@resourceTurnsCompact": {"placeholders": {"turns": {"type": "int"}}},
-  "resourceText": "{key, select, gold{Złoto} science{Nauka} stability{Stabilność} resources{Zasoby} victory{Zwycięstwo} turn{Tura} close{Zamknij szczegóły} treasury{Skarbiec} income{Przychód} cityIncome{Przychód miast} projectIncome{Przychód projektów} upkeep{Utrzymanie jednostek} netPerTurn{Na turę} freeUnits{Darmowe jednostki} paidUnits{Płatne jednostki} nextWorker{Utrzymanie następnego robotnika} activeResearch{Aktywne badanie} overflow{Zgromadzona nauka} sources{Źródła} baseOrder{Porządek bazowy} buildings{Budynki} luxuries{Dobra luksusowe} technologies{Technologie} artifacts{Artefakty} wonders{Cuda} cities{Miasta} population{Populacja} cohesion{Spójność} conqueredCities{Podbite miasta} warWeariness{Zmęczenie wojną} hegemony{Podatek hegemonii} relativeStanding{Pozycja względna} totalSources{Suma źródeł} totalCosts{Suma kosztów} stockpile{Zapasy} output{Produkcja na turę} empty{Brak źródeł} score{Wynik} conquest{Podbój} domination{Dominacja} culture{Kultura} holdTurns{Tury utrzymania} remainingTurns{Pozostałe tury} turnLimit{Limit tur} submitted{Zatwierdzono} required{Wymagane zatwierdzenia} content{Zadowolenie} stable{Stabilność} strained{Napięcie} unrest{Niepokoje} warning{Ostrzeżenie} negativeBalance{Skarbiec ma ujemne saldo.} deficitWithinThreeTurns{Przy obecnym dochodzie skarbiec będzie miał ujemne saldo w ciągu trzech tur.} shortage{Brakuje zasobów dla odblokowanych jednostek} victoryCritical{Zbliża się rozstrzygnięcie warunku zwycięstwa.} leader{Lider} noVictory{Brak warunku zwycięstwa} goalCompact{Cel} scoreCapCompact{LIMIT} other{Zasoby}}",
+  "resourceText": "{key, select, enabled{Włączone} gold{Złoto} science{Nauka} stability{Stabilność} resources{Zasoby} victory{Zwycięstwo} turn{Tura} close{Zamknij szczegóły} treasury{Skarbiec} income{Przychód} cityIncome{Przychód miast} projectIncome{Przychód projektów} upkeep{Utrzymanie jednostek} netPerTurn{Na turę} freeUnits{Darmowe jednostki} paidUnits{Płatne jednostki} nextWorker{Utrzymanie następnego robotnika} activeResearch{Aktywne badanie} overflow{Zgromadzona nauka} sources{Źródła} baseOrder{Porządek bazowy} buildings{Budynki} luxuries{Dobra luksusowe} technologies{Technologie} artifacts{Artefakty} wonders{Cuda} cities{Miasta} population{Populacja} cohesion{Spójność} conqueredCities{Podbite miasta} warWeariness{Zmęczenie wojną} hegemony{Podatek hegemonii} relativeStanding{Pozycja względna} totalSources{Suma źródeł} totalCosts{Suma kosztów} stockpile{Zapasy} output{Produkcja na turę} empty{Brak źródeł} score{Wynik} conquest{Podbój} domination{Dominacja} culture{Kultura} holdTurns{Tury utrzymania} remainingTurns{Pozostałe tury} turnLimit{Limit tur} submitted{Zatwierdzono} required{Wymagane zatwierdzenia} content{Zadowolenie} stable{Stabilność} strained{Napięcie} unrest{Niepokoje} warning{Ostrzeżenie} negativeBalance{Skarbiec ma ujemne saldo.} deficitWithinThreeTurns{Przy obecnym dochodzie skarbiec będzie miał ujemne saldo w ciągu trzech tur.} shortage{Brakuje zasobów dla odblokowanych jednostek} victoryCritical{Zbliża się rozstrzygnięcie warunku zwycięstwa.} leader{Lider} noVictory{Brak warunku zwycięstwa} goalCompact{Cel} scoreCapCompact{LIMIT} other{Zasoby}}",
   "@resourceText": {
     "placeholders": {
       "key": {
@@ -961,6 +961,42 @@
   "@diplomacyObservedTurn": {
     "placeholders": {
       "turn": {
+        "type": "int"
+      }
+    }
+  },
+  "victoryGuidanceText": "{key, select, goal{Twój następny cel} threat{Presja terytorialna} other{Twój następny cel}}",
+  "@victoryGuidanceText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "victoryGuidanceGoal": "{goal, select, none{Brak aktywnego celu zwycięstwa.} conquest{Wyeliminuj pozostałych przeciwników.} expandTerritory{Dodatkowe przechodnie pola do opanowania: {remaining}.} holdTerritory{Pozostałe kolejne tury utrzymania kontroli: {remaining}.} collectArtifacts{Dodatkowe różne typy artefaktów do przechowania: {remaining}.} holdArtifacts{Pozostałe kolejne tury utrzymania kolekcji: {remaining}.} awaitScore{Tury do rozstrzygnięcia punktowego: {remaining}.} ready{Próg i wymagany czas utrzymania zostały osiągnięte.} other{Brak aktywnego celu zwycięstwa.}}",
+  "@victoryGuidanceGoal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "victoryGuidanceThreat": "{level, select, approaching{{player} zbliża się do progu kontroli. Brakujące pola: {hexes}.} holding{{player} utrzymuje próg kontroli. Przerwij kontrolę w ciągu {turns} tur.} imminent{{player} jest blisko zwycięstwa przez dominację. Pozostałe tury utrzymania: {turns}.} other{{player} zbliża się do progu kontroli. Brakujące pola: {hexes}.}}",
+  "@victoryGuidanceThreat": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "player": {
+        "type": "String"
+      },
+      "hexes": {
+        "type": "int"
+      },
+      "turns": {
         "type": "int"
       }
     }

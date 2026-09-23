@@ -80,31 +80,34 @@ PlayerMapView resourcePlayerFixture({
   );
 }
 
-PlayerVictoryView resourceVictoryFixture(VictoryStatusView status) =>
-    PlayerVictoryView(
-      status: status,
-      conquestEnabled: true,
-      dominationEnabled: true,
-      dominationRequiredControlPercent: 60,
-      dominationRequiredHoldTurns: 5,
-      culturalEnabled: true,
-      culturalRequiredArtifacts: 6,
-      culturalRequiredHoldTurns: 5,
-      scoreFallbackEnabled: true,
-      turnLimit: 20,
-      remainingTurns: 3,
-      scoreByPlayerId: const {'player-1': 40},
-      domination: const [
-        DominationVictoryProgressView(
-          playerId: 'player-1',
-          controlledPassableHexes: 54,
-          totalPassableHexes: 100,
-          holdTurns: 0,
-        ),
-      ],
-      ownCultural: const CulturalVictoryProgressView(
-        uniqueStoredArtifacts: 2,
-        holdTurns: 0,
-      ),
-      mapObjectives: const [],
-    );
+PlayerVictoryView resourceVictoryFixture(
+  VictoryStatusView status, {
+  VictoryGuidanceView guidance = VictoryGuidanceView.empty,
+}) => PlayerVictoryView(
+  guidance: guidance,
+  status: status,
+  conquestEnabled: true,
+  dominationEnabled: true,
+  dominationRequiredControlPercent: 60,
+  dominationRequiredHoldTurns: 5,
+  culturalEnabled: true,
+  culturalRequiredArtifacts: 6,
+  culturalRequiredHoldTurns: 5,
+  scoreFallbackEnabled: true,
+  turnLimit: 20,
+  remainingTurns: 3,
+  scoreByPlayerId: const {'player-1': 40},
+  domination: const [
+    DominationVictoryProgressView(
+      playerId: 'player-1',
+      controlledPassableHexes: 54,
+      totalPassableHexes: 100,
+      holdTurns: 0,
+    ),
+  ],
+  ownCultural: const CulturalVictoryProgressView(
+    uniqueStoredArtifacts: 2,
+    holdTurns: 0,
+  ),
+  mapObjectives: const [],
+);

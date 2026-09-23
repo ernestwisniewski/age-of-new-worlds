@@ -24,3 +24,35 @@ pub(super) fn victory_status(value: &aonw_projection::PlayerVictoryView) -> Vict
             .map(|player| player.as_str().to_owned()),
     }
 }
+
+pub(super) fn victory_guidance(
+    value: &aonw_projection::PlayerVictoryGuidanceView,
+) -> aonw_contracts::client::VictoryGuidanceDto {
+    use aonw_contracts::client::{
+        DominationThreatDto, DominationThreatLevelDto, VictoryGoalDto, VictoryGuidanceDto,
+    };
+    use aonw_engine::{DominationThreatLevel, VictoryGoal};
+    VictoryGuidanceDto {
+        goal: match value.goal() {
+            VictoryGoal::None => VictoryGoalDto::None,
+            VictoryGoal::Conquest => VictoryGoalDto::Conquest,
+            VictoryGoal::ExpandTerritory => VictoryGoalDto::ExpandTerritory,
+            VictoryGoal::HoldTerritory => VictoryGoalDto::HoldTerritory,
+            VictoryGoal::CollectArtifacts => VictoryGoalDto::CollectArtifacts,
+            VictoryGoal::HoldArtifacts => VictoryGoalDto::HoldArtifacts,
+            VictoryGoal::AwaitScore => VictoryGoalDto::AwaitScore,
+            VictoryGoal::Ready => VictoryGoalDto::Ready,
+        },
+        remaining: value.remaining(),
+        threat: value.threat().map(|threat| DominationThreatDto {
+            player_id: threat.player_id().as_str().to_owned(),
+            level: match threat.level() {
+                DominationThreatLevel::Approaching => DominationThreatLevelDto::Approaching,
+                DominationThreatLevel::Holding => DominationThreatLevelDto::Holding,
+                DominationThreatLevel::Imminent => DominationThreatLevelDto::Imminent,
+            },
+            missing_control_hexes: threat.missing_control_hexes(),
+            remaining_hold_turns: threat.remaining_hold_turns(),
+        }),
+    }
+}

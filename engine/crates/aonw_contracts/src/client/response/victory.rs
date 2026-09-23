@@ -61,6 +61,8 @@ pub struct MapObjectiveProgressDto {
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PlayerVictoryViewDto {
+    /// Detailed authoritative objective and public territorial threat.
+    pub guidance: super::VictoryGuidanceDto,
     /// Authoritative compact HUD condition and warning.
     pub status: super::VictoryStatusDto,
     /// Whether conquest victory is enabled.

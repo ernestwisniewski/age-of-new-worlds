@@ -2782,6 +2782,7 @@ class AonwLocalizationsNl extends AonwLocalizations {
   @override
   String resourceText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
+      'enabled': 'Ingeschakeld',
       'gold': 'Goud',
       'science': 'Wetenschap',
       'stability': 'Stabiliteit',
@@ -3862,5 +3863,53 @@ class AonwLocalizationsNl extends AonwLocalizations {
   @override
   String diplomacyObservedTurn(int turn) {
     return 'Ontvangen: beurt $turn';
+  }
+
+  @override
+  String victoryGuidanceText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'goal': 'Je volgende doel',
+      'threat': 'Territoriale druk',
+      'other': 'Je volgende doel',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String victoryGuidanceGoal(String goal, int remaining) {
+    String _temp0 = intl.Intl.selectLogic(goal, {
+      'none': 'Geen actief overwinningsdoel.',
+      'conquest': 'Versla de resterende tegenstanders.',
+      'expandTerritory': 'Extra begaanbare velden om te beheersen: $remaining.',
+      'holdTerritory':
+          'Resterende opeenvolgende beurten van controle: $remaining.',
+      'collectArtifacts':
+          'Extra verschillende soorten artefacten om op te slaan: $remaining.',
+      'holdArtifacts':
+          'Resterende opeenvolgende beurten om de verzameling te behouden: $remaining.',
+      'awaitScore': 'Beurten tot de puntentelling: $remaining.',
+      'ready': 'De drempel en vereiste duur zijn bereikt.',
+      'other': 'Geen actief overwinningsdoel.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String victoryGuidanceThreat(
+    String level,
+    String player,
+    int hexes,
+    int turns,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'approaching':
+          '$player nadert de controledrempel. Ontbrekende velden: $hexes.',
+      'holding':
+          '$player houdt de controledrempel vast. Doorbreek de controle binnen $turns beurten.',
+      'imminent':
+          '$player dreigt binnenkort door dominantie te winnen. Resterende beurten van controle: $turns.',
+      'other': '$player nadert de controledrempel. Ontbrekende velden: $hexes.',
+    });
+    return '$_temp0';
   }
 }

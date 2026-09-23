@@ -1127,7 +1127,7 @@
   "mapCityGrowthDescription": "Toon verkende velden buiten het grondgebied van bekende steden.",
   "resourceTurnsCompact": "{turns}T",
   "@resourceTurnsCompact": {"placeholders": {"turns": {"type": "int"}}},
-  "resourceText": "{key, select, gold{Goud} science{Wetenschap} stability{Stabiliteit} resources{Grondstoffen} victory{Overwinning} turn{Beurt} close{Details sluiten} treasury{Schatkist} income{Inkomsten} cityIncome{Stadsinkomsten} projectIncome{Projectinkomsten} upkeep{Eenheidsonderhoud} netPerTurn{Per beurt} freeUnits{Gratis eenheden} paidUnits{Betaalde eenheden} nextWorker{Onderhoud volgende werker} activeResearch{Actief onderzoek} overflow{Opgeslagen wetenschap} sources{Bronnen} baseOrder{Basisorde} buildings{Gebouwen} luxuries{Luxegoederen} technologies{Technologieën} artifacts{Artefacten} wonders{Wereldwonderen} cities{Steden} population{Bevolking} cohesion{Samenhang} conqueredCities{Veroverde steden} warWeariness{Oorlogsmoeheid} hegemony{Hegemoniebelasting} relativeStanding{Relatieve positie} totalSources{Totaal bronnen} totalCosts{Totale kosten} stockpile{Voorraad} output{Opbrengst per beurt} empty{Geen bronnen} score{Score} conquest{Verovering} domination{Dominantie} culture{Cultuur} holdTurns{Beurten behouden} remainingTurns{Resterende beurten} turnLimit{Beurtlimiet} submitted{Bevestigd} required{Vereiste bevestigingen} content{Tevreden} stable{Stabiel} strained{Gespannen} unrest{Onrust} warning{Waarschuwing} negativeBalance{De schatkist is negatief.} deficitWithinThreeTurns{Met het huidige inkomen wordt de schatkist binnen drie beurten negatief.} shortage{Onvoldoende grondstoffen voor vrijgespeelde eenheden} victoryCritical{Een overwinningsvoorwaarde nadert.} leader{Leider} noVictory{Geen overwinningsvoorwaarde} goalCompact{Doel} scoreCapCompact{LIMIET} other{Grondstoffen}}",
+  "resourceText": "{key, select, enabled{Ingeschakeld} gold{Goud} science{Wetenschap} stability{Stabiliteit} resources{Grondstoffen} victory{Overwinning} turn{Beurt} close{Details sluiten} treasury{Schatkist} income{Inkomsten} cityIncome{Stadsinkomsten} projectIncome{Projectinkomsten} upkeep{Eenheidsonderhoud} netPerTurn{Per beurt} freeUnits{Gratis eenheden} paidUnits{Betaalde eenheden} nextWorker{Onderhoud volgende werker} activeResearch{Actief onderzoek} overflow{Opgeslagen wetenschap} sources{Bronnen} baseOrder{Basisorde} buildings{Gebouwen} luxuries{Luxegoederen} technologies{Technologieën} artifacts{Artefacten} wonders{Wereldwonderen} cities{Steden} population{Bevolking} cohesion{Samenhang} conqueredCities{Veroverde steden} warWeariness{Oorlogsmoeheid} hegemony{Hegemoniebelasting} relativeStanding{Relatieve positie} totalSources{Totaal bronnen} totalCosts{Totale kosten} stockpile{Voorraad} output{Opbrengst per beurt} empty{Geen bronnen} score{Score} conquest{Verovering} domination{Dominantie} culture{Cultuur} holdTurns{Beurten behouden} remainingTurns{Resterende beurten} turnLimit{Beurtlimiet} submitted{Bevestigd} required{Vereiste bevestigingen} content{Tevreden} stable{Stabiel} strained{Gespannen} unrest{Onrust} warning{Waarschuwing} negativeBalance{De schatkist is negatief.} deficitWithinThreeTurns{Met het huidige inkomen wordt de schatkist binnen drie beurten negatief.} shortage{Onvoldoende grondstoffen voor vrijgespeelde eenheden} victoryCritical{Een overwinningsvoorwaarde nadert.} leader{Leider} noVictory{Geen overwinningsvoorwaarde} goalCompact{Doel} scoreCapCompact{LIMIET} other{Grondstoffen}}",
   "@resourceText": {
     "placeholders": {
       "key": {
@@ -1575,6 +1575,42 @@
   "@diplomacyObservedTurn": {
     "placeholders": {
       "turn": {
+        "type": "int"
+      }
+    }
+  },
+  "victoryGuidanceText": "{key, select, goal{Je volgende doel} threat{Territoriale druk} other{Je volgende doel}}",
+  "@victoryGuidanceText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "victoryGuidanceGoal": "{goal, select, none{Geen actief overwinningsdoel.} conquest{Versla de resterende tegenstanders.} expandTerritory{Extra begaanbare velden om te beheersen: {remaining}.} holdTerritory{Resterende opeenvolgende beurten van controle: {remaining}.} collectArtifacts{Extra verschillende soorten artefacten om op te slaan: {remaining}.} holdArtifacts{Resterende opeenvolgende beurten om de verzameling te behouden: {remaining}.} awaitScore{Beurten tot de puntentelling: {remaining}.} ready{De drempel en vereiste duur zijn bereikt.} other{Geen actief overwinningsdoel.}}",
+  "@victoryGuidanceGoal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "victoryGuidanceThreat": "{level, select, approaching{{player} nadert de controledrempel. Ontbrekende velden: {hexes}.} holding{{player} houdt de controledrempel vast. Doorbreek de controle binnen {turns} beurten.} imminent{{player} dreigt binnenkort door dominantie te winnen. Resterende beurten van controle: {turns}.} other{{player} nadert de controledrempel. Ontbrekende velden: {hexes}.}}",
+  "@victoryGuidanceThreat": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "player": {
+        "type": "String"
+      },
+      "hexes": {
+        "type": "int"
+      },
+      "turns": {
         "type": "int"
       }
     }

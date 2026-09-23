@@ -2806,6 +2806,7 @@ class AonwLocalizationsDe extends AonwLocalizations {
   @override
   String resourceText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
+      'enabled': 'Aktiviert',
       'gold': 'Gold',
       'science': 'Wissenschaft',
       'stability': 'Stabilität',
@@ -3880,5 +3881,54 @@ class AonwLocalizationsDe extends AonwLocalizations {
   @override
   String diplomacyObservedTurn(int turn) {
     return 'Erhalten: Runde $turn';
+  }
+
+  @override
+  String victoryGuidanceText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'goal': 'Dein nächstes Ziel',
+      'threat': 'Territorialer Druck',
+      'other': 'Dein nächstes Ziel',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String victoryGuidanceGoal(String goal, int remaining) {
+    String _temp0 = intl.Intl.selectLogic(goal, {
+      'none': 'Kein aktives Siegesziel.',
+      'conquest': 'Besiege die verbleibenden Gegner.',
+      'expandTerritory':
+          'Zusätzlich zu kontrollierende begehbare Felder: $remaining.',
+      'holdTerritory':
+          'Verbleibende aufeinanderfolgende Halterunden: $remaining.',
+      'collectArtifacts':
+          'Zusätzlich einzulagernde verschiedene Artefakttypen: $remaining.',
+      'holdArtifacts': 'Verbleibende Halterunden für die Sammlung: $remaining.',
+      'awaitScore': 'Runden bis zur Punktewertung: $remaining.',
+      'ready': 'Schwelle und erforderliche Haltedauer sind erreicht.',
+      'other': 'Kein aktives Siegesziel.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String victoryGuidanceThreat(
+    String level,
+    String player,
+    int hexes,
+    int turns,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'approaching':
+          '$player nähert sich der Kontrollschwelle. Fehlende Felder: $hexes.',
+      'holding':
+          '$player hält die Kontrollschwelle. Unterbrich die Kontrolle innerhalb von $turns Runden.',
+      'imminent':
+          '$player steht vor einem Dominanzsieg. Verbleibende Halterunden: $turns.',
+      'other':
+          '$player nähert sich der Kontrollschwelle. Fehlende Felder: $hexes.',
+    });
+    return '$_temp0';
   }
 }

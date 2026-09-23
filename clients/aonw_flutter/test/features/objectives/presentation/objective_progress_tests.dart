@@ -11,6 +11,7 @@ void objectiveProgressTests() {
               locale: Locale(language),
               home: Scaffold(
                 body: ObjectiveOverlay(
+                  guidance: VictoryGuidanceView.empty,
                   objectives: const [
                     MapObjectiveView(
                       id: 'holy-site-1',

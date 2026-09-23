@@ -2705,6 +2705,7 @@ class AonwLocalizationsEn extends AonwLocalizations {
   @override
   String resourceText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
+      'enabled': 'Enabled',
       'gold': 'Gold',
       'science': 'Science',
       'stability': 'Stability',
@@ -3760,5 +3761,52 @@ class AonwLocalizationsEn extends AonwLocalizations {
   @override
   String diplomacyObservedTurn(int turn) {
     return 'Received: turn $turn';
+  }
+
+  @override
+  String victoryGuidanceText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'goal': 'Your next goal',
+      'threat': 'Territorial pressure',
+      'other': 'Your next goal',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String victoryGuidanceGoal(String goal, int remaining) {
+    String _temp0 = intl.Intl.selectLogic(goal, {
+      'none': 'No applicable victory goal.',
+      'conquest': 'Eliminate the remaining opponents.',
+      'expandTerritory': 'Additional passable hexes to control: $remaining.',
+      'holdTerritory': 'Consecutive turns to hold control: $remaining.',
+      'collectArtifacts':
+          'Additional distinct artifact types to store: $remaining.',
+      'holdArtifacts': 'Consecutive turns to keep the collection: $remaining.',
+      'awaitScore': 'Turns until score resolution: $remaining.',
+      'ready': 'The threshold and hold requirement are satisfied.',
+      'other': 'No applicable victory goal.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String victoryGuidanceThreat(
+    String level,
+    String player,
+    int hexes,
+    int turns,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'approaching':
+          '$player is approaching the control threshold. Additional hexes: $hexes.',
+      'holding':
+          '$player is holding the control threshold. Break their control within $turns turns.',
+      'imminent':
+          '$player poses an imminent domination threat. Remaining hold turns: $turns.',
+      'other':
+          '$player is approaching the control threshold. Additional hexes: $hexes.',
+    });
+    return '$_temp0';
   }
 }

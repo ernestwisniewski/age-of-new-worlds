@@ -4,6 +4,7 @@ void validateVictoryStatus(
   AonwPlayerVictoryView victory,
   Set<String> participants,
 ) {
+  _validateGuidance(victory, participants);
   final status = victory.status;
   final leader = status.leaderPlayerId;
   if (leader != null && !participants.contains(leader)) {
@@ -56,3 +57,40 @@ void validateVictoryStatusRecipient(AonwVictoryStatus status, String actor) {
     );
   }
 }
+
+void _validateGuidance(
+  AonwPlayerVictoryView victory,
+  Set<String> participants,
+) {
+  final guidance = victory.guidance;
+  if (!_guidanceEnabled(victory)) {
+    throw const FormatException('Victory guidance uses a disabled condition.');
+  }
+  final threat = guidance.threat;
+  if (threat != null &&
+      (!victory.dominationEnabled || !participants.contains(threat.playerId))) {
+    throw const FormatException('Victory threat is not disclosed.');
+  }
+}
+
+void validateVictoryGuidanceRecipient(
+  AonwVictoryGuidance guidance,
+  String actor,
+) {
+  if (guidance.threat?.playerId == actor) {
+    throw const FormatException('Victory threat cannot be the recipient.');
+  }
+}
+
+bool _guidanceEnabled(AonwPlayerVictoryView victory) =>
+    switch (victory.guidance.goal) {
+      AonwVictoryGoal.none => true,
+      AonwVictoryGoal.conquest => victory.conquestEnabled,
+      AonwVictoryGoal.expandTerritory ||
+      AonwVictoryGoal.holdTerritory => victory.dominationEnabled,
+      AonwVictoryGoal.collectArtifacts ||
+      AonwVictoryGoal.holdArtifacts => victory.culturalEnabled,
+      AonwVictoryGoal.awaitScore => victory.remainingTurns != null,
+      AonwVictoryGoal.ready =>
+        victory.dominationEnabled || victory.culturalEnabled,
+    };

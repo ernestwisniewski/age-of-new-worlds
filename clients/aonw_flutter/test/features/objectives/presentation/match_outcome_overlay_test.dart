@@ -146,6 +146,7 @@ Widget _overlay({
 );
 
 final _progress = PlayerVictoryView(
+  guidance: VictoryGuidanceView.empty,
   status: VictoryStatusView.empty,
   conquestEnabled: true,
   dominationEnabled: true,

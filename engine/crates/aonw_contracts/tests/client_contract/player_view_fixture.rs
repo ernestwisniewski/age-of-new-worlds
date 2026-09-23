@@ -140,6 +140,7 @@ pub(super) fn research() -> PlayerResearchViewDto {
 
 pub(super) fn victory() -> PlayerVictoryViewDto {
     PlayerVictoryViewDto {
+        guidance: aonw_contracts::client::VictoryGuidanceDto::default(),
         status: aonw_contracts::client::VictoryStatusDto {
             kind: aonw_contracts::client::VictoryStatusKindDto::Culture,
             critical: false,

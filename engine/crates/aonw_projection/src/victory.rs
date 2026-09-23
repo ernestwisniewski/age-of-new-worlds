@@ -93,6 +93,7 @@ impl PlayerMapObjectiveProgressView {
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PlayerVictoryView {
+    guidance: crate::PlayerVictoryGuidanceView,
     status_kind: aonw_engine::VictoryStatusKind,
     status_critical: bool,
     status_leader_index: Option<usize>,
@@ -115,6 +116,7 @@ pub struct PlayerVictoryView {
 impl Default for PlayerVictoryView {
     fn default() -> Self {
         Self {
+            guidance: crate::PlayerVictoryGuidanceView::default(),
             status_kind: aonw_engine::VictoryStatusKind::None,
             status_critical: false,
             status_leader_index: None,
@@ -137,6 +139,12 @@ impl Default for PlayerVictoryView {
 }
 
 impl PlayerVictoryView {
+    /// Returns authoritative goal counts and public territorial threats.
+    #[must_use]
+    pub const fn guidance(&self) -> &crate::PlayerVictoryGuidanceView {
+        &self.guidance
+    }
+
     /// Returns the condition emphasized by the authoritative HUD policy.
     #[must_use]
     pub const fn status_kind(&self) -> aonw_engine::VictoryStatusKind {
@@ -165,6 +173,7 @@ impl PlayerVictoryView {
                 .map_err(CanonicalQueryError::Outcome)?;
         let status = progress.status(actor);
         Ok(Self {
+            guidance: progress.guidance(actor).into(),
             status_kind: status.kind(),
             status_critical: status.critical(),
             status_leader_index: status.leader_player_id().and_then(|leader| {

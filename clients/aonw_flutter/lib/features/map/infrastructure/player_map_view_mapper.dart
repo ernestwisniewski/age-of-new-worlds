@@ -44,6 +44,7 @@ final class PlayerMapViewMapper {
     RecipientProjectionValidator(map).validateSnapshot(wire);
     _validateActor(wire.participants, actorPlayerId);
     validateVictoryStatusRecipient(wire.victory.status, actorPlayerId);
+    validateVictoryGuidanceRecipient(wire.victory.guidance, actorPlayerId);
     final units = _mapUnits(wire.units, map, actorPlayerId);
     final cities = mapCityProjections(wire, actorPlayerId: actorPlayerId);
     final artifacts = [

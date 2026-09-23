@@ -1127,7 +1127,7 @@
   "mapCityGrowthDescription": "Afficher les cases explorées en dehors du territoire des villes connues.",
   "resourceTurnsCompact": "{turns}T",
   "@resourceTurnsCompact": {"placeholders": {"turns": {"type": "int"}}},
-  "resourceText": "{key, select, gold{Or} science{Science} stability{Stabilité} resources{Ressources} victory{Victoire} turn{Tour} close{Fermer les détails} treasury{Trésorerie} income{Revenus} cityIncome{Revenus des villes} projectIncome{Revenus des projets} upkeep{Entretien des unités} netPerTurn{Par tour} freeUnits{Unités gratuites} paidUnits{Unités payantes} nextWorker{Entretien du prochain ouvrier} activeResearch{Recherche active} overflow{Science stockée} sources{Sources} baseOrder{Ordre de base} buildings{Bâtiments} luxuries{Produits de luxe} technologies{Technologies} artifacts{Artefacts} wonders{Merveilles} cities{Villes} population{Population} cohesion{Cohésion} conqueredCities{Villes conquises} warWeariness{Lassitude de guerre} hegemony{Taxe hégémonique} relativeStanding{Position relative} totalSources{Total des sources} totalCosts{Total des coûts} stockpile{Réserves} output{Production par tour} empty{Aucune source} score{Score} conquest{Conquête} domination{Domination} culture{Culture} holdTurns{Tours de maintien} remainingTurns{Tours restants} turnLimit{Limite de tours} submitted{Confirmé} required{Confirmations requises} content{Satisfait} stable{Stable} strained{Tendu} unrest{Troubles} warning{Avertissement} negativeBalance{La trésorerie est négative.} deficitWithinThreeTurns{Au revenu actuel, la trésorerie sera négative dans les trois prochains tours.} shortage{Ressources insuffisantes pour les unités débloquées} victoryCritical{Une condition de victoire est proche.} leader{En tête} noVictory{Aucune condition de victoire} goalCompact{Objectif} scoreCapCompact{LIMITE} other{Ressources}}",
+  "resourceText": "{key, select, enabled{Activée} gold{Or} science{Science} stability{Stabilité} resources{Ressources} victory{Victoire} turn{Tour} close{Fermer les détails} treasury{Trésorerie} income{Revenus} cityIncome{Revenus des villes} projectIncome{Revenus des projets} upkeep{Entretien des unités} netPerTurn{Par tour} freeUnits{Unités gratuites} paidUnits{Unités payantes} nextWorker{Entretien du prochain ouvrier} activeResearch{Recherche active} overflow{Science stockée} sources{Sources} baseOrder{Ordre de base} buildings{Bâtiments} luxuries{Produits de luxe} technologies{Technologies} artifacts{Artefacts} wonders{Merveilles} cities{Villes} population{Population} cohesion{Cohésion} conqueredCities{Villes conquises} warWeariness{Lassitude de guerre} hegemony{Taxe hégémonique} relativeStanding{Position relative} totalSources{Total des sources} totalCosts{Total des coûts} stockpile{Réserves} output{Production par tour} empty{Aucune source} score{Score} conquest{Conquête} domination{Domination} culture{Culture} holdTurns{Tours de maintien} remainingTurns{Tours restants} turnLimit{Limite de tours} submitted{Confirmé} required{Confirmations requises} content{Satisfait} stable{Stable} strained{Tendu} unrest{Troubles} warning{Avertissement} negativeBalance{La trésorerie est négative.} deficitWithinThreeTurns{Au revenu actuel, la trésorerie sera négative dans les trois prochains tours.} shortage{Ressources insuffisantes pour les unités débloquées} victoryCritical{Une condition de victoire est proche.} leader{En tête} noVictory{Aucune condition de victoire} goalCompact{Objectif} scoreCapCompact{LIMITE} other{Ressources}}",
   "@resourceText": {
     "placeholders": {
       "key": {
@@ -1575,6 +1575,42 @@
   "@diplomacyObservedTurn": {
     "placeholders": {
       "turn": {
+        "type": "int"
+      }
+    }
+  },
+  "victoryGuidanceText": "{key, select, goal{Votre prochain objectif} threat{Pression territoriale} other{Votre prochain objectif}}",
+  "@victoryGuidanceText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "victoryGuidanceGoal": "{goal, select, none{Aucun objectif de victoire actif.} conquest{Éliminez les adversaires restants.} expandTerritory{Cases praticables supplémentaires à contrôler : {remaining}.} holdTerritory{Tours consécutifs de contrôle restants : {remaining}.} collectArtifacts{Types distincts supplémentaires d’artefacts à entreposer : {remaining}.} holdArtifacts{Tours consécutifs restants pour conserver la collection : {remaining}.} awaitScore{Tours avant le décompte des points : {remaining}.} ready{Le seuil et la durée de maintien requis sont atteints.} other{Aucun objectif de victoire actif.}}",
+  "@victoryGuidanceGoal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "victoryGuidanceThreat": "{level, select, approaching{{player} approche du seuil de contrôle. Cases manquantes : {hexes}.} holding{{player} maintient le seuil de contrôle. Brisez ce contrôle sous {turns} tours.} imminent{{player} menace de remporter une victoire par domination. Tours de maintien restants : {turns}.} other{{player} approche du seuil de contrôle. Cases manquantes : {hexes}.}}",
+  "@victoryGuidanceThreat": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "player": {
+        "type": "String"
+      },
+      "hexes": {
+        "type": "int"
+      },
+      "turns": {
         "type": "int"
       }
     }

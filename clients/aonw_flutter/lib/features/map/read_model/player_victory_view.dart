@@ -1,5 +1,8 @@
 import 'hud_status_view.dart';
+import 'victory_guidance_view.dart';
+
 export 'hud_status_view.dart';
+export 'victory_guidance_view.dart';
 
 final class DominationVictoryProgressView {
   const DominationVictoryProgressView({
@@ -43,6 +46,7 @@ final class MapObjectiveProgressView {
 
 final class PlayerVictoryView {
   PlayerVictoryView({
+    required this.guidance,
     required this.status,
     required this.conquestEnabled,
     required this.dominationEnabled,
@@ -63,6 +67,7 @@ final class PlayerVictoryView {
        mapObjectives = List.unmodifiable(mapObjectives);
 
   factory PlayerVictoryView.empty() => PlayerVictoryView(
+    guidance: VictoryGuidanceView.empty,
     status: VictoryStatusView.empty,
     conquestEnabled: false,
     dominationEnabled: false,
@@ -83,6 +88,7 @@ final class PlayerVictoryView {
     mapObjectives: const [],
   );
 
+  final VictoryGuidanceView guidance;
   final VictoryStatusView status;
   final bool conquestEnabled;
   final bool dominationEnabled;

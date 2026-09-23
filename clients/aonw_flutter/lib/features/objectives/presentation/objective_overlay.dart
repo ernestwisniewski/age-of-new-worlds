@@ -14,11 +14,13 @@ import '../../turns/read_model/recipient_turn_view.dart';
 
 import 'match_outcome_overlay.dart';
 import 'objective_card.dart';
+import 'victory_guidance_card.dart';
 
 final class ObjectiveOverlay extends StatelessWidget {
   const ObjectiveOverlay({
     required this.objectives,
     required this.progress,
+    required this.guidance,
     required this.playerNames,
     required this.outcome,
     required this.open,
@@ -29,6 +31,7 @@ final class ObjectiveOverlay extends StatelessWidget {
 
   final List<MapObjectiveView> objectives;
   final List<MapObjectiveProgressView> progress;
+  final VictoryGuidanceView guidance;
   final Map<String, String> playerNames;
   final GameOutcomeView outcome;
   final bool open;
@@ -43,7 +46,10 @@ final class ObjectiveOverlay extends StatelessWidget {
       children: [
         if (!blockingOutcome)
           Positioned(
-            top: AonwHudSideMenuLayout.actionTop(context, AonwHudSideAction.objectives),
+            top: AonwHudSideMenuLayout.actionTop(
+              context,
+              AonwHudSideAction.objectives,
+            ),
             left: AonwHudSideMenuLayout.left(context),
             child: AonwHudIconButton(
               key: const ValueKey('open-objectives'),
@@ -78,6 +84,7 @@ final class ObjectiveOverlay extends StatelessWidget {
                 child: _ObjectivePanel(
                   objectives: objectives,
                   progress: progress,
+                  guidance: guidance,
                   playerNames: playerNames,
                   onClose: () => onOpenChanged?.call(false),
                 ),
@@ -100,12 +107,14 @@ final class _ObjectivePanel extends StatelessWidget {
   const _ObjectivePanel({
     required this.objectives,
     required this.progress,
+    required this.guidance,
     required this.playerNames,
     required this.onClose,
   });
 
   final List<MapObjectiveView> objectives;
   final List<MapObjectiveProgressView> progress;
+  final VictoryGuidanceView guidance;
   final Map<String, String> playerNames;
   final VoidCallback onClose;
 
@@ -137,6 +146,10 @@ final class _ObjectivePanel extends StatelessWidget {
                       icon: const Icon(Icons.close),
                     ),
                   ],
+                ),
+                VictoryGuidanceCard(
+                  guidance: guidance,
+                  playerNames: playerNames,
                 ),
                 Text(l10n.objectivesAuthoredRules),
                 const SizedBox(height: AonwSpacing.sm),

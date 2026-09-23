@@ -2711,6 +2711,7 @@ class AonwLocalizationsPl extends AonwLocalizations {
   @override
   String resourceText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
+      'enabled': 'Włączone',
       'gold': 'Złoto',
       'science': 'Nauka',
       'stability': 'Stabilność',
@@ -3775,5 +3776,54 @@ class AonwLocalizationsPl extends AonwLocalizations {
   @override
   String diplomacyObservedTurn(int turn) {
     return 'Otrzymano: tura $turn';
+  }
+
+  @override
+  String victoryGuidanceText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'goal': 'Twój następny cel',
+      'threat': 'Presja terytorialna',
+      'other': 'Twój następny cel',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String victoryGuidanceGoal(String goal, int remaining) {
+    String _temp0 = intl.Intl.selectLogic(goal, {
+      'none': 'Brak aktywnego celu zwycięstwa.',
+      'conquest': 'Wyeliminuj pozostałych przeciwników.',
+      'expandTerritory':
+          'Dodatkowe przechodnie pola do opanowania: $remaining.',
+      'holdTerritory':
+          'Pozostałe kolejne tury utrzymania kontroli: $remaining.',
+      'collectArtifacts':
+          'Dodatkowe różne typy artefaktów do przechowania: $remaining.',
+      'holdArtifacts':
+          'Pozostałe kolejne tury utrzymania kolekcji: $remaining.',
+      'awaitScore': 'Tury do rozstrzygnięcia punktowego: $remaining.',
+      'ready': 'Próg i wymagany czas utrzymania zostały osiągnięte.',
+      'other': 'Brak aktywnego celu zwycięstwa.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String victoryGuidanceThreat(
+    String level,
+    String player,
+    int hexes,
+    int turns,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'approaching':
+          '$player zbliża się do progu kontroli. Brakujące pola: $hexes.',
+      'holding':
+          '$player utrzymuje próg kontroli. Przerwij kontrolę w ciągu $turns tur.',
+      'imminent':
+          '$player jest blisko zwycięstwa przez dominację. Pozostałe tury utrzymania: $turns.',
+      'other': '$player zbliża się do progu kontroli. Brakujące pola: $hexes.',
+    });
+    return '$_temp0';
   }
 }

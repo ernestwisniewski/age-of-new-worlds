@@ -57,6 +57,7 @@ pub fn encode_player_view_snapshot(value: &PlayerViewSnapshot) -> PlayerViewSnap
 
 pub(super) fn victory(value: &aonw_projection::PlayerVictoryView) -> PlayerVictoryViewDto {
     PlayerVictoryViewDto {
+        guidance: super::hud_status::victory_guidance(value.guidance()),
         status: super::hud_status::victory_status(value),
         conquest_enabled: value.conquest_enabled(),
         domination_enabled: value.domination_enabled(),

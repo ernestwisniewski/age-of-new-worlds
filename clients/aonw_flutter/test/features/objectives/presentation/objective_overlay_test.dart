@@ -191,6 +191,7 @@ final class _ObjectiveHarnessState extends State<_ObjectiveHarness> {
 
   @override
   Widget build(BuildContext context) => ObjectiveOverlay(
+    guidance: VictoryGuidanceView.empty,
     objectives: widget.objectives,
     progress: widget.progress,
     playerNames: widget.playerNames,

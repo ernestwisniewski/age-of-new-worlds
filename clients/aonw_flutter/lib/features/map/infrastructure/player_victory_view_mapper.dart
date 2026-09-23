@@ -4,6 +4,7 @@ import '../read_model/player_victory_view.dart';
 
 PlayerVictoryView mapPlayerVictoryView(AonwPlayerVictoryView value) =>
     PlayerVictoryView(
+      guidance: _guidance(value.guidance),
       status: VictoryStatusView(
         kind: VictoryStatusKindView.values.byName(value.status.kind.name),
         critical: value.status.critical,
@@ -43,3 +44,17 @@ PlayerVictoryView mapPlayerVictoryView(AonwPlayerVictoryView value) =>
           ),
       ],
     );
+
+VictoryGuidanceView _guidance(AonwVictoryGuidance value) => VictoryGuidanceView(
+  goal: VictoryGoalView.values.byName(value.goal.name),
+  remaining: value.remaining,
+  threat: switch (value.threat) {
+    null => null,
+    final threat => DominationThreatView(
+      playerId: threat.playerId,
+      level: DominationThreatLevelView.values.byName(threat.level.name),
+      missingControlHexes: threat.missingControlHexes,
+      remainingHoldTurns: threat.remainingHoldTurns,
+    ),
+  },
+);

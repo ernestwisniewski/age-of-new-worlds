@@ -2659,7 +2659,7 @@ abstract class AonwLocalizations {
   /// No description provided for @resourceText.
   ///
   /// In en, this message translates to:
-  /// **'{key, select, gold{Gold} science{Science} stability{Stability} resources{Resources} victory{Victory} turn{Turn} close{Close details} treasury{Treasury} income{Income} cityIncome{City income} projectIncome{Project income} upkeep{Unit upkeep} netPerTurn{Per turn} freeUnits{Free units} paidUnits{Paid units} nextWorker{Next worker upkeep} activeResearch{Active research} overflow{Stored science} sources{Sources} baseOrder{Base order} buildings{Buildings} luxuries{Luxuries} technologies{Technologies} artifacts{Artifacts} wonders{Wonders} cities{Cities} population{Population} cohesion{Cohesion} conqueredCities{Conquered cities} warWeariness{War weariness} hegemony{Hegemony tax} relativeStanding{Relative standing} totalSources{Total sources} totalCosts{Total costs} stockpile{Stockpile} output{Output per turn} empty{No sources} score{Score} conquest{Conquest} domination{Domination} culture{Culture} holdTurns{Hold turns} remainingTurns{Remaining turns} turnLimit{Turn limit} submitted{Submitted} required{Required submissions} content{Content} stable{Stable} strained{Strained} unrest{Unrest} warning{Warning} negativeBalance{The treasury is negative.} deficitWithinThreeTurns{At the current income, the treasury will be negative within three turns.} shortage{Insufficient resources for unlocked units} victoryCritical{A victory condition is approaching.} leader{Leader} noVictory{No victory condition} goalCompact{Goal} scoreCapCompact{CAP} other{Resources}}'**
+  /// **'{key, select, enabled{Enabled} gold{Gold} science{Science} stability{Stability} resources{Resources} victory{Victory} turn{Turn} close{Close details} treasury{Treasury} income{Income} cityIncome{City income} projectIncome{Project income} upkeep{Unit upkeep} netPerTurn{Per turn} freeUnits{Free units} paidUnits{Paid units} nextWorker{Next worker upkeep} activeResearch{Active research} overflow{Stored science} sources{Sources} baseOrder{Base order} buildings{Buildings} luxuries{Luxuries} technologies{Technologies} artifacts{Artifacts} wonders{Wonders} cities{Cities} population{Population} cohesion{Cohesion} conqueredCities{Conquered cities} warWeariness{War weariness} hegemony{Hegemony tax} relativeStanding{Relative standing} totalSources{Total sources} totalCosts{Total costs} stockpile{Stockpile} output{Output per turn} empty{No sources} score{Score} conquest{Conquest} domination{Domination} culture{Culture} holdTurns{Hold turns} remainingTurns{Remaining turns} turnLimit{Turn limit} submitted{Submitted} required{Required submissions} content{Content} stable{Stable} strained{Strained} unrest{Unrest} warning{Warning} negativeBalance{The treasury is negative.} deficitWithinThreeTurns{At the current income, the treasury will be negative within three turns.} shortage{Insufficient resources for unlocked units} victoryCritical{A victory condition is approaching.} leader{Leader} noVictory{No victory condition} goalCompact{Goal} scoreCapCompact{CAP} other{Resources}}'**
   String resourceText(String key);
 
   /// No description provided for @automaticSave.
@@ -3504,6 +3504,29 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'Received: turn {turn}'**
   String diplomacyObservedTurn(int turn);
+
+  /// No description provided for @victoryGuidanceText.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, goal{Your next goal} threat{Territorial pressure} other{Your next goal}}'**
+  String victoryGuidanceText(String key);
+
+  /// No description provided for @victoryGuidanceGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal, select, none{No applicable victory goal.} conquest{Eliminate the remaining opponents.} expandTerritory{Additional passable hexes to control: {remaining}.} holdTerritory{Consecutive turns to hold control: {remaining}.} collectArtifacts{Additional distinct artifact types to store: {remaining}.} holdArtifacts{Consecutive turns to keep the collection: {remaining}.} awaitScore{Turns until score resolution: {remaining}.} ready{The threshold and hold requirement are satisfied.} other{No applicable victory goal.}}'**
+  String victoryGuidanceGoal(String goal, int remaining);
+
+  /// No description provided for @victoryGuidanceThreat.
+  ///
+  /// In en, this message translates to:
+  /// **'{level, select, approaching{{player} is approaching the control threshold. Additional hexes: {hexes}.} holding{{player} is holding the control threshold. Break their control within {turns} turns.} imminent{{player} poses an imminent domination threat. Remaining hold turns: {turns}.} other{{player} is approaching the control threshold. Additional hexes: {hexes}.}}'**
+  String victoryGuidanceThreat(
+    String level,
+    String player,
+    int hexes,
+    int turns,
+  );
 }
 
 class _AonwLocalizationsDelegate
