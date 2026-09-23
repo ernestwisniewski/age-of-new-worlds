@@ -5,6 +5,8 @@ mod model;
 mod proposal;
 mod resource_trade;
 pub(crate) mod support;
+mod trade_offers;
+mod trade_policy;
 mod war_gift;
 
 pub use error::DiplomacyError;
@@ -16,6 +18,9 @@ pub use model::{
     DeclareWarCommand, OpenResourceExchangeCommand, OpenResourceTradeCommand,
     RespondDiplomaticMessageCommand, RespondDiplomaticProposalCommand,
     SendDiplomaticMessageCommand, SendDiplomaticProposalCommand, SendGoldGiftCommand,
+};
+pub use trade_offers::{
+    ResourceExchangeOffer, ResourceTradeOffers, ResourceTradeOffersError, ResourceTradeOffersQuery,
 };
 
 pub(crate) use message::{apply_respond_message, apply_send_message};

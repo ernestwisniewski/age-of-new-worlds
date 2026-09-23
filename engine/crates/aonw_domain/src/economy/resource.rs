@@ -40,6 +40,17 @@ pub enum ResourceType {
 }
 
 impl ResourceType {
+    /// Strategic resources in canonical inventory and trade-offer order.
+    pub const STRATEGIC: [Self; 7] = [
+        Self::Iron,
+        Self::Coal,
+        Self::Oil,
+        Self::Aluminium,
+        Self::Uranium,
+        Self::Horses,
+        Self::Marble,
+    ];
+
     /// Returns whether this resource participates in strategic-resource trade.
     #[must_use]
     pub const fn is_strategic(self) -> bool {

@@ -73,9 +73,10 @@ pub use context::{EngineContext, SystemContext};
 pub use diplomacy::{
     DIPLOMACY_HISTORY_PAGE_SIZE, DeclareWarCommand, DiplomacyError, DiplomacyHistory,
     DiplomacyHistoryError, DiplomacyHistoryPoint, DiplomacyHistoryQuery,
-    OpenResourceExchangeCommand, OpenResourceTradeCommand, RespondDiplomaticMessageCommand,
-    RespondDiplomaticProposalCommand, SendDiplomaticMessageCommand, SendDiplomaticProposalCommand,
-    SendGoldGiftCommand,
+    OpenResourceExchangeCommand, OpenResourceTradeCommand, ResourceExchangeOffer,
+    ResourceTradeOffers, ResourceTradeOffersError, ResourceTradeOffersQuery,
+    RespondDiplomaticMessageCommand, RespondDiplomaticProposalCommand,
+    SendDiplomaticMessageCommand, SendDiplomaticProposalCommand, SendGoldGiftCommand,
 };
 pub use diplomacy_policy::{
     DiplomacyDisclosure, DiplomacyPolicy, DiplomacyPolicyError, DiplomacyPolicyPlayerRole,

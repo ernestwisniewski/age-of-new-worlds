@@ -1,5 +1,9 @@
 #[path = "resource_trade/fixture.rs"]
 mod fixture;
+#[path = "resource_trade/offers.rs"]
+mod offers;
+#[path = "resource_trade/offers_stockpile.rs"]
+mod offers_stockpile;
 
 use aonw_domain::{DiplomaticRelationStatus, ResourceType, StateRevision};
 use aonw_engine::{CommandRejectionCode, GameEngine, OpenResourceTradeCommand, PlayerCommand};

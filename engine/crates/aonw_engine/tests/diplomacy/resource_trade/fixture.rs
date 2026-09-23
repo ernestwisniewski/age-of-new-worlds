@@ -28,7 +28,16 @@ pub(super) fn fixture(
     contact: bool,
     agreements: impl IntoIterator<Item = ResourceTradeAgreement>,
 ) -> Fixture {
-    let map = resource_map();
+    fixture_on_map(resource_map(), status, actor_gold, contact, agreements)
+}
+
+pub(super) fn fixture_on_map(
+    map: MapDefinition,
+    status: Option<DiplomaticRelationStatus>,
+    actor_gold: i64,
+    contact: bool,
+    agreements: impl IntoIterator<Item = ResourceTradeAgreement>,
+) -> Fixture {
     let p1 = player("player-1");
     let p2 = player("player-2");
     let identity = MatchIdentity::try_new(

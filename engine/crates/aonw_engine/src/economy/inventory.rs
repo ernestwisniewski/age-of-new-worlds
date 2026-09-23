@@ -9,16 +9,6 @@ use super::{
     strategic_resource_shortages,
 };
 
-const RESOURCES: [ResourceType; 7] = [
-    ResourceType::Iron,
-    ResourceType::Coal,
-    ResourceType::Oil,
-    ResourceType::Aluminium,
-    ResourceType::Uranium,
-    ResourceType::Horses,
-    ResourceType::Marble,
-];
-
 /// Computes the recipient's complete strategic inventory without changing state.
 /// Presence availability counts domestic deposits and active import agreements;
 /// stockpiled availability is the free balance, excluding committed production.
@@ -39,7 +29,7 @@ pub fn strategic_resource_inventory(
     let production = strategic_resource_projection_for_player(state, context, actor)?;
     let deposits = controlled_deposits(state, context, &production);
     let allocations = city_allocations(state, context);
-    let mut balances = RESOURCES.map(StrategicResourceBalance::empty);
+    let mut balances = ResourceType::STRATEGIC.map(StrategicResourceBalance::empty);
     for balance in &mut balances {
         fill_balance(
             state,
@@ -142,7 +132,7 @@ fn resources_at<'a>(
         .binary_search_by_key(&coordinate, |placement| placement.coordinate())
         .ok()
         .map(|index| placements[index].resource());
-    RESOURCES.into_iter().filter(move |resource| {
+    ResourceType::STRATEGIC.into_iter().filter(move |resource| {
         placed == Some(*resource)
             || tile_resources
                 .iter()
