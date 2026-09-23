@@ -10,8 +10,9 @@ final class DiplomacyPanel extends StatefulWidget {
     this.initialTargetPlayerId,
     this.initialTrade = false,
     this.readOnly = false,
-    this.historyScope,
+    this.inspectionScope,
     this.onInspectHistory,
+    this.onInspectTradeOffers,
     super.key,
   });
   final String actorPlayerId;
@@ -22,7 +23,8 @@ final class DiplomacyPanel extends StatefulWidget {
   final String? initialTargetPlayerId;
   final bool initialTrade;
   final bool readOnly;
-  final Object? historyScope;
+  final ValueChanged<String>? onInspectTradeOffers;
+  final Object? inspectionScope;
   final void Function(String counterpart, {bool earlier})? onInspectHistory;
 
   @override
@@ -38,7 +40,7 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
   @override
   void initState() {
     super.initState();
-    _loadHistory();
+    _loadContactQueries();
   }
 
   @override
@@ -49,26 +51,27 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
       _target =
           widget.initialTargetPlayerId ??
           widget.view.relations.firstOrNull?.counterpartPlayerId;
-      _loadHistory();
-    } else if (oldWidget.historyScope != widget.historyScope ||
+      _loadContactQueries();
+    } else if (oldWidget.inspectionScope != widget.inspectionScope ||
         oldWidget.view.relationWith(_target ?? '') == null &&
             _relation != null) {
-      _loadHistory();
+      _loadContactQueries();
     }
   }
 
   DiplomaticRelationView? get _relation =>
       widget.view.relationWith(_target ?? '');
 
-  void _loadHistory() {
+  void _loadContactQueries() {
     final generation = ++_loadGeneration;
     final target = _relation?.counterpartPlayerId;
-    if (target == null || widget.onInspectHistory == null) return;
+    if (target == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted &&
           generation == _loadGeneration &&
           _relation?.counterpartPlayerId == target) {
-        widget.onInspectHistory!(target);
+        widget.onInspectHistory?.call(target);
+        widget.onInspectTradeOffers?.call(target);
       }
     });
   }
@@ -114,6 +117,8 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
           relations: widget.view.relations,
           enabled: enabled && relation != null,
           onAction: widget.onAction,
+          tradeOffers: widget.state.tradeOffers,
+          onInspectTradeOffers: widget.onInspectTradeOffers,
         ),
         if (relation != null) ..._conversation(context, copy, enabled),
       ],
@@ -142,7 +147,7 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
             ? null
             : (value) {
                 setState(() => _target = value);
-                _loadHistory();
+                _loadContactQueries();
               },
       );
 

@@ -1,0 +1,254 @@
+import 'package:flutter/material.dart';
+
+import '../../../l10n/l10n.dart';
+import '../../map/read_model/map_view.dart';
+import '../application/diplomacy_state.dart';
+import '../application/resource_trade_offers_state.dart';
+import '../read_model/diplomacy_view.dart';
+import '../read_model/resource_trade_offers_view.dart';
+import 'diplomacy_copy.dart';
+
+final class ResourceTradeEditor extends StatefulWidget {
+  const ResourceTradeEditor({
+    required this.counterpartPlayerId,
+    required this.state,
+    required this.exchange,
+    required this.enabled,
+    required this.onAction,
+    required this.onRetry,
+    super.key,
+  });
+  final String? counterpartPlayerId;
+  final ResourceTradeOffersState? state;
+  final bool exchange;
+  final bool enabled;
+  final ValueChanged<DiplomacyActionView> onAction;
+  final ValueChanged<String>? onRetry;
+
+  @override
+  State<ResourceTradeEditor> createState() => _ResourceTradeEditorState();
+}
+
+final class _ResourceTradeEditorState extends State<ResourceTradeEditor> {
+  final _amount = TextEditingController(text: '1');
+  final _duration = TextEditingController(text: '5');
+  MapResource? _purchase;
+  (MapResource, MapResource)? _exchange;
+  var _invalid = false;
+
+  ResourceTradeOffersView? get _offers {
+    final state = widget.state;
+    return state?.counterpartPlayerId == widget.counterpartPlayerId &&
+            state?.loading == false &&
+            state?.failure == null
+        ? state?.view
+        : null;
+  }
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _duration.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final copy = DiplomacyCopy.of(context);
+    final l10n = context.aonwL10n;
+    final state = widget.state;
+    final offers = _offers;
+    if (widget.counterpartPlayerId == null) return const SizedBox.shrink();
+    if (state?.counterpartPlayerId != widget.counterpartPlayerId ||
+        state == null ||
+        state.loading) {
+      return Text(l10n.resourceTradeOfferText('loading'));
+    }
+    if (state.failure case final failure?) {
+      return _failure(copy, state, failure);
+    }
+    return _availableOffers(copy, offers);
+  }
+
+  Widget _availableOffers(DiplomacyCopy copy, ResourceTradeOffersView? offers) {
+    final l10n = context.aonwL10n;
+    if (offers == null) return const SizedBox.shrink();
+    if (offers.blockedByWar) return Text(l10n.resourceTradeOfferText('war'));
+    if (widget.exchange ? offers.exchanges.isEmpty : offers.purchases.isEmpty) {
+      return Text(
+        l10n.resourceTradeOfferText(
+          widget.exchange ? 'noExchanges' : 'noPurchases',
+        ),
+      );
+    }
+    return _form(copy, offers);
+  }
+
+  Widget _failure(
+    DiplomacyCopy copy,
+    ResourceTradeOffersState state,
+    DiplomacyFailureView failure,
+  ) {
+    final l10n = context.aonwL10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(copy.failure(failure)),
+        TextButton(
+          onPressed: widget.onRetry == null
+              ? null
+              : () => widget.onRetry!(state.counterpartPlayerId),
+          child: Text(l10n.resourceTradeOfferText('retry')),
+        ),
+      ],
+    );
+  }
+
+  Widget _form(DiplomacyCopy copy, ResourceTradeOffersView offers) {
+    final l10n = context.aonwL10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (widget.exchange)
+          _exchangeField(copy, offers)
+        else
+          _purchaseField(copy, offers),
+        if (!widget.exchange) ...[
+          Text(l10n.resourceTradeGoldLimit(offers.maximumGoldPerTurn!)),
+          _numberField(copy.goldPerTurn, _amount, 'diplomacy-amount'),
+        ],
+        _numberField(copy.duration, _duration, 'diplomacy-duration'),
+        if (_invalid)
+          Text(
+            copy.invalid,
+            key: const ValueKey('diplomacy-form-error'),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: FilledButton(
+            key: const ValueKey('submit-diplomacy-action'),
+            onPressed: widget.enabled ? () => _submit(offers) : null,
+            child: Text(copy.send),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _purchaseField(DiplomacyCopy copy, ResourceTradeOffersView offers) {
+    final selected = _purchase ?? offers.purchases.first;
+    final value = offers.purchases.contains(selected) ? selected : null;
+    return DropdownButtonFormField<MapResource>(
+      key: ValueKey(('trade-purchase', value)),
+      initialValue: value,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: copy.resource),
+      items: [
+        for (final resource in offers.purchases)
+          DropdownMenuItem(value: resource, child: Text(copy.name(resource))),
+      ],
+      onChanged: widget.enabled
+          ? (value) => setState(() => _purchase = value)
+          : null,
+    );
+  }
+
+  Widget _exchangeField(DiplomacyCopy copy, ResourceTradeOffersView offers) {
+    final pairs = [
+      for (final pair in offers.exchanges)
+        (pair.offeredResource, pair.requestedResource),
+    ];
+    final selected = _exchange ?? pairs.first;
+    final value = pairs.contains(selected) ? selected : null;
+    return DropdownButtonFormField<(MapResource, MapResource)>(
+      key: ValueKey(('trade-exchange', value)),
+      initialValue: value,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: context.aonwL10n.resourceTradeOfferText('exchange'),
+      ),
+      items: [
+        for (final pair in pairs)
+          DropdownMenuItem(
+            value: pair,
+            child: Text(
+              context.aonwL10n.resourceTradeExchangePair(
+                copy.name(pair.$1),
+                copy.name(pair.$2),
+              ),
+            ),
+          ),
+      ],
+      onChanged: widget.enabled
+          ? (value) => setState(() => _exchange = value)
+          : null,
+    );
+  }
+
+  Widget _numberField(
+    String label,
+    TextEditingController controller,
+    String key,
+  ) => TextField(
+    key: ValueKey(key),
+    controller: controller,
+    enabled: widget.enabled,
+    decoration: InputDecoration(labelText: label),
+    keyboardType: TextInputType.number,
+  );
+
+  void _submit(ResourceTradeOffersView offers) {
+    final duration = int.tryParse(_duration.text);
+    final action = duration == null || duration <= 0
+        ? null
+        : widget.exchange
+        ? _exchangeAction(offers, duration)
+        : _purchaseAction(offers, duration);
+    setState(() => _invalid = action == null);
+    if (action != null) widget.onAction(action);
+  }
+
+  DiplomacyActionView? _purchaseAction(
+    ResourceTradeOffersView offers,
+    int duration,
+  ) {
+    final resource = _purchase ?? offers.purchases.first;
+    final amount = int.tryParse(_amount.text);
+    if (!offers.purchases.contains(resource) ||
+        amount == null ||
+        amount < 0 ||
+        amount > offers.maximumGoldPerTurn!) {
+      return null;
+    }
+    return OpenResourceTradeActionView(
+      targetPlayerId: offers.counterpartPlayerId,
+      resource: resource,
+      goldPerTurn: amount,
+      durationTurns: duration,
+    );
+  }
+
+  DiplomacyActionView? _exchangeAction(
+    ResourceTradeOffersView offers,
+    int duration,
+  ) {
+    final pair =
+        _exchange ??
+        (
+          offers.exchanges.first.offeredResource,
+          offers.exchanges.first.requestedResource,
+        );
+    if (!offers.exchanges.any(
+      (value) => (value.offeredResource, value.requestedResource) == pair,
+    )) {
+      return null;
+    }
+    return OpenResourceExchangeActionView(
+      targetPlayerId: offers.counterpartPlayerId,
+      offeredResource: pair.$1,
+      requestedResource: pair.$2,
+      durationTurns: duration,
+    );
+  }
+}

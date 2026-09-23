@@ -8,11 +8,12 @@ import '../../../design_system/widgets/aonw_panel.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
-import '../../map/read_model/map_view.dart';
 import '../application/diplomacy_state.dart';
+import '../application/resource_trade_offers_state.dart';
 import '../read_model/diplomacy_view.dart';
 import 'diplomacy_copy.dart';
 import 'diplomacy_history_section.dart';
+import 'resource_trade_editor.dart';
 
 part 'diplomacy_cards.dart';
 part 'diplomacy_composer.dart';
@@ -27,15 +28,17 @@ final class DiplomacyOverlay extends StatelessWidget {
     required this.onOpenChanged,
     required this.onAction,
     this.playerNames = const {},
-    this.historyScope,
+    this.inspectionScope,
     this.onInspectHistory,
+    this.onInspectTradeOffers,
     this.initialTargetPlayerId,
     this.initialTrade = false,
     this.readOnly = false,
     super.key,
   });
 
-  final Object? historyScope;
+  final ValueChanged<String>? onInspectTradeOffers;
+  final Object? inspectionScope;
   final void Function(String counterpart, {bool earlier})? onInspectHistory;
   final bool readOnly;
   final String actorPlayerId;
@@ -86,8 +89,9 @@ final class DiplomacyOverlay extends StatelessWidget {
                         Expanded(
                           child: DiplomacyPanel(
                             key: ValueKey(actorPlayerId),
-                            historyScope: historyScope,
+                            inspectionScope: inspectionScope,
                             onInspectHistory: onInspectHistory,
+                            onInspectTradeOffers: onInspectTradeOffers,
                             readOnly: readOnly,
                             actorPlayerId: actorPlayerId,
                             playerNames: playerNames,

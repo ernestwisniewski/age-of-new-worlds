@@ -56,3 +56,28 @@ measure populated offers with 1, 64 and 512 units. Cold queries use 49 allocatio
 14 reallocations and 6022 allocated bytes; cached queries use 18, 12 and 3390.
 Each returns 549 bytes, with identical costs across army sizes. These fixtures
 include one purchase and one exchange; they do not measure maximum 7/42 lists.
+
+
+The Flutter diplomacy port uses one engine gateway for local, online and replay
+inspection. The mapper copies offered resources, ordered pairs and payment caps;
+it does not inspect foreign inventories or reproduce extraction and commitment
+rules. Opening a contact queries its history and trade offers. Rebuilds and idle
+frames do not poll; a new revision, contact or recipient invalidates the result.
+Late completions after closure, replacement, AI resolution and private hotseat
+handoff cannot restore discarded data. The shared diplomacy inspection reset
+clears both history and offers at these lifecycle boundaries.
+
+The composer presents purchases and complete exchange pairs supplied by Rust.
+Numeric parsing and bounds from the response are form validation only; all
+commands remain authoritative in the engine. War, empty offers, loading and
+retry states cannot submit. Read-only replay retains inspection and disables
+commands. The strategic-resource panel opens this same composer with the
+selected contact. Six locales and 200% text are covered, with three inspected
+widget goldens for phone, tablet and desktop. These are form references, not
+full-map or physical-device validation.
+
+
+Flutter validation: 95 focused tests and the full 1808-test suite pass. Static
+analysis and both dependency/architecture gates pass without increasing debt.
+The native smoke test exercises the real API and confirms query purity; server
+and core fixtures cover populated purchases, exchanges and accepted commands.

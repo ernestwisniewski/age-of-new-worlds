@@ -3,6 +3,7 @@ import 'package:aonw_flutter/features/diplomacy/presentation/diplomacy_overlay.d
 import 'package:aonw_flutter/features/diplomacy/read_model/diplomacy_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import '../../../support/localized_test_app.dart';
 import 'diplomacy_fixture.dart';
 
@@ -13,6 +14,7 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(1000, 1300));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final requests = <(String, bool)>[];
+      final tradeRequests = <String>[];
       final actions = <DiplomacyActionView>[];
       Widget app({int revision = 0, bool lost = false}) => LocalizedTestApp(
         home: Scaffold(
@@ -21,7 +23,8 @@ void main() {
             playerNames: const {'player-2': 'Aleksandra', 'player-3': 'Beata'},
             view: _view(lost: lost),
             state: DiplomacyState(history: testDiplomacyHistory()),
-            historyScope: revision,
+            inspectionScope: revision,
+            onInspectTradeOffers: tradeRequests.add,
             onInspectHistory: (target, {bool earlier = false}) =>
                 requests.add((target, earlier)),
             onAction: actions.add,
@@ -31,6 +34,7 @@ void main() {
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
       expect(requests, [('player-2', false)]);
+      expect(tradeRequests, ['player-2']);
       expect(
         find.byKey(const ValueKey('diplomacy-history-chart')),
         findsOneWidget,
@@ -38,6 +42,7 @@ void main() {
       await tester.pumpWidget(app());
       await tester.pump(const Duration(seconds: 10));
       expect(requests, hasLength(1));
+      expect(tradeRequests, hasLength(1));
       await tester.tap(find.byKey(const ValueKey('earlier-diplomacy-history')));
       expect(requests.last, ('player-2', true));
       await tester.tap(find.byKey(const ValueKey('diplomacy-target')));
@@ -66,6 +71,7 @@ void main() {
       await tester.pump();
       expect(requests.last, ('player-3', false));
       expect(requests, hasLength(4));
+      expect(tradeRequests, ['player-2', 'player-3', 'player-3']);
       await tester.pumpWidget(app(revision: 2, lost: true));
       await tester.pump();
       expect(
@@ -77,6 +83,7 @@ void main() {
         isNull,
       );
       expect(requests, hasLength(4));
+      expect(tradeRequests, ['player-2', 'player-3', 'player-3']);
       expect(tester.takeException(), isNull);
     },
   );

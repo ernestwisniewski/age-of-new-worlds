@@ -1000,5 +1000,32 @@
         "type": "int"
       }
     }
+  },
+  "resourceTradeOfferText": "{key, select, loading{Wczytywanie ofert handlowych} retry{Spróbuj ponownie} war{Handel jest niedostępny podczas wojny.} noPurchases{Brak zasobów dostępnych do zakupu.} noExchanges{Brak dostępnych wymian zasobów.} exchange{Wymiana zasobów} other{Wymiana zasobów}}",
+  "@resourceTradeOfferText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "resourceTradeExchangePair": "Oddaj {offered} za {requested}",
+  "@resourceTradeExchangePair": {
+    "placeholders": {
+      "offered": {
+        "type": "String"
+      },
+      "requested": {
+        "type": "String"
+      }
+    }
+  },
+  "resourceTradeGoldLimit": "Maksymalna płatność: {gold} złota na turę",
+  "@resourceTradeGoldLimit": {
+    "placeholders": {
+      "gold": {
+        "type": "int"
+      }
+    }
   }
 }

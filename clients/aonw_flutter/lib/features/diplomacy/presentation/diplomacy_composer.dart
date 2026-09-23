@@ -18,6 +18,8 @@ final class _DiplomacyComposer extends StatefulWidget {
     this.playerNames = const {},
     this.initialTargetPlayerId,
     this.initialTrade = false,
+    this.tradeOffers,
+    this.onInspectTradeOffers,
     super.key,
   });
 
@@ -27,6 +29,8 @@ final class _DiplomacyComposer extends StatefulWidget {
   final Map<String, String> playerNames;
   final String? initialTargetPlayerId;
   final bool initialTrade;
+  final ResourceTradeOffersState? tradeOffers;
+  final ValueChanged<String>? onInspectTradeOffers;
 
   @override
   State<_DiplomacyComposer> createState() => _DiplomacyComposerState();
@@ -34,20 +38,16 @@ final class _DiplomacyComposer extends StatefulWidget {
 
 final class _DiplomacyComposerState extends State<_DiplomacyComposer> {
   final _amount = TextEditingController(text: '1');
-  final _duration = TextEditingController(text: '5');
   late var _action = widget.initialTrade
       ? _ComposerAction.resourceTrade
       : _ComposerAction.declareWar;
   var _topic = DiplomaticMessageTopicView.avoidEscalation;
-  var _resource = MapResource.iron;
-  var _requestedResource = MapResource.marble;
   late final String? _target = widget.initialTargetPlayerId;
   var _invalid = false;
 
   @override
   void dispose() {
     _amount.dispose();
-    _duration.dispose();
     super.dispose();
   }
 
@@ -82,14 +82,15 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer> {
                 key: const ValueKey('diplomacy-form-error'),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: FilledButton(
-                key: const ValueKey('submit-diplomacy-action'),
-                onPressed: widget.enabled && target != null ? _submit : null,
-                child: Text(copy.send),
+            if (!_isTrade)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: FilledButton(
+                  key: const ValueKey('submit-diplomacy-action'),
+                  onPressed: widget.enabled && target != null ? _submit : null,
+                  child: Text(copy.send),
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -117,30 +118,16 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer> {
             : null,
       ),
     ],
-    _ComposerAction.resourceTrade => [
-      _resourceField(
-        copy,
-        copy.resource,
-        _resource,
-        (value) => _resource = value,
+    _ComposerAction.resourceTrade || _ComposerAction.resourceExchange => [
+      ResourceTradeEditor(
+        key: ValueKey((_target, _action)),
+        counterpartPlayerId: _resolvedTarget,
+        state: widget.tradeOffers,
+        exchange: _action == _ComposerAction.resourceExchange,
+        enabled: widget.enabled,
+        onAction: widget.onAction,
+        onRetry: widget.onInspectTradeOffers,
       ),
-      _numberField(copy.goldPerTurn, _amount, 'diplomacy-amount'),
-      _numberField(copy.duration, _duration, 'diplomacy-duration'),
-    ],
-    _ComposerAction.resourceExchange => [
-      _resourceField(
-        copy,
-        copy.offered,
-        _resource,
-        (value) => _resource = value,
-      ),
-      _resourceField(
-        copy,
-        copy.requested,
-        _requestedResource,
-        (value) => _requestedResource = value,
-      ),
-      _numberField(copy.duration, _duration, 'diplomacy-duration'),
     ],
   };
 
@@ -155,21 +142,9 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer> {
     keyboardType: TextInputType.number,
   );
 
-  Widget _resourceField(
-    DiplomacyCopy copy,
-    String label,
-    MapResource value,
-    ValueChanged<MapResource> update,
-  ) => DropdownButtonFormField<MapResource>(
-    initialValue: value,
-    isExpanded: true,
-    decoration: InputDecoration(labelText: label),
-    items: [
-      for (final resource in MapResource.values)
-        DropdownMenuItem(value: resource, child: Text(copy.name(resource))),
-    ],
-    onChanged: widget.enabled ? (next) => setState(() => update(next!)) : null,
-  );
+  bool get _isTrade =>
+      _action == _ComposerAction.resourceTrade ||
+      _action == _ComposerAction.resourceExchange;
 
   String? get _resolvedTarget {
     final targets = widget.relations.map((value) => value.counterpartPlayerId);
@@ -200,8 +175,7 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer> {
       targetPlayerId: target,
       topic: _topic,
     ),
-    _ComposerAction.resourceTrade => _resourceTrade(target),
-    _ComposerAction.resourceExchange => _resourceExchange(target),
+    _ComposerAction.resourceTrade || _ComposerAction.resourceExchange => null,
   };
 
   DiplomacyActionView? _goldGift(String target) {
@@ -217,33 +191,6 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer> {
       targetPlayerId: target,
       kind: DiplomaticProposalKindView.truce,
       goldPayment: amount,
-    );
-  }
-
-  DiplomacyActionView? _resourceTrade(String target) {
-    final amount = int.tryParse(_amount.text);
-    final duration = int.tryParse(_duration.text);
-    if (amount == null || amount < 0 || duration == null || duration <= 0) {
-      return null;
-    }
-    return OpenResourceTradeActionView(
-      targetPlayerId: target,
-      resource: _resource,
-      goldPerTurn: amount,
-      durationTurns: duration,
-    );
-  }
-
-  DiplomacyActionView? _resourceExchange(String target) {
-    final duration = int.tryParse(_duration.text);
-    if (_resource == _requestedResource || duration == null || duration <= 0) {
-      return null;
-    }
-    return OpenResourceExchangeActionView(
-      targetPlayerId: target,
-      offeredResource: _resource,
-      requestedResource: _requestedResource,
-      durationTurns: duration,
     );
   }
 }

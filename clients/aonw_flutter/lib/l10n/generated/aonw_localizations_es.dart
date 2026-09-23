@@ -3924,4 +3924,28 @@ class AonwLocalizationsEs extends AonwLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String resourceTradeOfferText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'loading': 'Cargando ofertas comerciales',
+      'retry': 'Reintentar',
+      'war': 'El comercio no está disponible durante la guerra.',
+      'noPurchases': 'No hay recursos disponibles para comprar.',
+      'noExchanges': 'No hay intercambios de recursos disponibles.',
+      'exchange': 'Intercambio de recursos',
+      'other': 'Intercambio de recursos',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String resourceTradeExchangePair(String offered, String requested) {
+    return 'Ofrecer $offered por $requested';
+  }
+
+  @override
+  String resourceTradeGoldLimit(int gold) {
+    return 'Pago máximo: $gold de oro por turno';
+  }
 }

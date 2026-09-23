@@ -48,4 +48,19 @@ extension MapCoordinatorInspection on MapCoordinator {
 
   void closeDiplomacyHistory() =>
       _diplomacyHistory.close(readState: () => _state, publish: _setState);
+  void inspectResourceTradeOffers(String counterpart) {
+    if (!_inspectionActive()) return;
+    final generation = _loadGeneration;
+    unawaited(
+      _resourceTradeOffers.inspect(
+        counterpartPlayerId: counterpart,
+        readState: () => _state,
+        publish: _setState,
+        isDisposed: () => !_isCurrent(generation),
+      ),
+    );
+  }
+
+  void closeResourceTradeOffers() =>
+      _resourceTradeOffers.close(readState: () => _state, publish: _setState);
 }

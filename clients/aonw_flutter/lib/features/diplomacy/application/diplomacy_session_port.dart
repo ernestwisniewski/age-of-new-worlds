@@ -1,8 +1,14 @@
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/diplomacy_history_view.dart';
 import '../read_model/diplomacy_view.dart';
+import '../read_model/resource_trade_offers_view.dart';
 
 abstract interface class DiplomacySessionPort {
+  Future<ResourceTradeOffersView> resourceTradeOffers({
+    required int expectedRevision,
+    required String counterpartPlayerId,
+  });
+
   Future<DiplomacyHistoryView> diplomacyHistory({
     required int expectedRevision,
     required String counterpartPlayerId,

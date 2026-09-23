@@ -1614,5 +1614,32 @@
         "type": "int"
       }
     }
+  },
+  "resourceTradeOfferText": "{key, select, loading{Handelsangebote werden geladen} retry{Erneut versuchen} war{Während eines Krieges ist kein Handel möglich.} noPurchases{Keine Ressourcen zum Kauf verfügbar.} noExchanges{Kein Ressourcentausch verfügbar.} exchange{Ressourcentausch} other{Ressourcentausch}}",
+  "@resourceTradeOfferText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "resourceTradeExchangePair": "{offered} gegen {requested} anbieten",
+  "@resourceTradeExchangePair": {
+    "placeholders": {
+      "offered": {
+        "type": "String"
+      },
+      "requested": {
+        "type": "String"
+      }
+    }
+  },
+  "resourceTradeGoldLimit": "Maximale Zahlung: {gold} Gold pro Runde",
+  "@resourceTradeGoldLimit": {
+    "placeholders": {
+      "gold": {
+        "type": "int"
+      }
+    }
   }
 }

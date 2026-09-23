@@ -1223,5 +1223,32 @@
         "type": "int"
       }
     }
+  },
+  "resourceTradeOfferText": "{key, select, loading{Loading trade offers} retry{Try again} war{Trade is unavailable during war.} noPurchases{No resources available to purchase.} noExchanges{No resource exchanges available.} exchange{Resource exchange} other{Resource exchange}}",
+  "@resourceTradeOfferText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "resourceTradeExchangePair": "Offer {offered} for {requested}",
+  "@resourceTradeExchangePair": {
+    "placeholders": {
+      "offered": {
+        "type": "String"
+      },
+      "requested": {
+        "type": "String"
+      }
+    }
+  },
+  "resourceTradeGoldLimit": "Maximum payment: {gold} gold per turn",
+  "@resourceTradeGoldLimit": {
+    "placeholders": {
+      "gold": {
+        "type": "int"
+      }
+    }
   }
 }

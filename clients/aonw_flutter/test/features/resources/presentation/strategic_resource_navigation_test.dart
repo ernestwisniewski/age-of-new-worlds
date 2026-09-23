@@ -1,9 +1,11 @@
 import 'package:aonw_flutter/features/diplomacy/application/diplomacy_session_port.dart';
 import 'package:aonw_flutter/features/diplomacy/presentation/diplomacy_overlay.dart';
 import 'package:aonw_flutter/features/diplomacy/read_model/diplomacy_view.dart';
+import 'package:aonw_flutter/features/diplomacy/read_model/resource_trade_offers_view.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
+import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -60,6 +62,10 @@ void main() {
     expect(session.diplomacyCommandCalls, 1);
     final action = session.lastDiplomacyAction as OpenResourceTradeActionView;
     expect(action.targetPlayerId, 'partner');
+    expect(action.resource, MapResource.marble);
+    expect(session.tradeOffersRequests, [
+      (session.scene!.player.stamp.revision, 'partner'),
+    ]);
     expect(tester.takeException(), isNull);
   });
 }
@@ -82,6 +88,15 @@ Future<(MapPresentationController, FakeGameSession)> _mount(
       rejectionCode: DiplomacyRejectionCodeView.resourceTradeExportUnavailable,
     ),
   );
+  session.tradeOffersHandler = (revision, target) async =>
+      ResourceTradeOffersView(
+        stamp: scene.player.stamp,
+        counterpartPlayerId: target,
+        blockedByWar: false,
+        maximumGoldPerTurn: 19,
+        purchases: [MapResource.marble],
+        exchanges: [],
+      );
   final controller = MapPresentationController(
     capabilities: testGameSessionCapabilities(session),
   );

@@ -126,6 +126,12 @@ final class _CompletingGameSession
   }) => throw UnimplementedError();
 
   @override
+  Future<ResourceTradeOffersView> resourceTradeOffers({
+    required int expectedRevision,
+    required String counterpartPlayerId,
+  }) => throw UnimplementedError();
+
+  @override
   Future<DiplomacyHistoryView> diplomacyHistory({
     required int expectedRevision,
     required String counterpartPlayerId,

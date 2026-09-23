@@ -28,6 +28,7 @@ void main() {
       expect(opened.isSuccess, isTrue);
       final initial = await _snapshot(session);
       expect(initial.diplomacy.relations, hasLength(2));
+      await _inspectOffers(session, initial);
 
       final sent = (await session.send(
         AonwDiplomacyRequest.sendProposal(
@@ -119,6 +120,27 @@ void main() {
       expect(verified.entryCount, 3);
       expect(verified.finalStamp.stateDigest, finalSnapshot.stamp.stateDigest);
     },
+  );
+}
+
+Future<void> _inspectOffers(
+  AonwEngineSession session,
+  AonwPlayerViewSnapshot initial,
+) async {
+  final offers =
+      (await session.send(
+            AonwDiplomacyRequest.tradeOffers(
+              expectedRevision: initial.stamp.revision,
+              counterpartPlayerId: 'player-2',
+            ),
+          )).require<AonwQueryResponse>().result
+          as AonwResourceTradeOffersResult;
+  expect(offers.counterpartPlayerId, 'player-2');
+  expect(offers.maximumGoldPerTurn, isNonNegative);
+  expect(offers.blockedByWar, isFalse);
+  expect(
+    (await _snapshot(session)).stamp.stateDigest,
+    initial.stamp.stateDigest,
   );
 }
 

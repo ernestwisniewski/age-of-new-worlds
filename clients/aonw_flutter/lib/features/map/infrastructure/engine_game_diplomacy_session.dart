@@ -5,6 +5,19 @@ final class _EngineGameDiplomacySession implements DiplomacySessionPort {
   final EngineGameSessionGateway _owner;
 
   @override
+  Future<ResourceTradeOffersView> resourceTradeOffers({
+    required int expectedRevision,
+    required String counterpartPlayerId,
+  }) => _owner._serialize(
+    () => const EngineResourceTradeOffersGateway().inspect(
+      readContext: _owner._context,
+      expectedRevision: expectedRevision,
+      counterpartPlayerId: counterpartPlayerId,
+      send: _owner._send,
+    ),
+  );
+
+  @override
   Future<DiplomacyHistoryView> diplomacyHistory({
     required int expectedRevision,
     required String counterpartPlayerId,

@@ -1,6 +1,8 @@
 import 'package:aonw_flutter/features/diplomacy/application/diplomacy_history_state.dart';
+import 'package:aonw_flutter/features/diplomacy/application/resource_trade_offers_state.dart';
 import 'package:aonw_flutter/features/diplomacy/read_model/diplomacy_history_view.dart';
 import 'package:aonw_flutter/features/diplomacy/read_model/diplomacy_view.dart';
+import 'package:aonw_flutter/features/diplomacy/read_model/resource_trade_offers_view.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 
 import '../../../support/map_test_fixture.dart';
@@ -81,5 +83,29 @@ DiplomacyHistoryState testDiplomacyHistory() => DiplomacyHistoryState(
           reason: reason,
         ),
     ],
+  ),
+);
+
+ResourceTradeOffersState testResourceTradeOffers({
+  bool blockedByWar = false,
+  bool empty = false,
+}) => ResourceTradeOffersState(
+  counterpartPlayerId: 'player-2',
+  view: ResourceTradeOffersView(
+    stamp: testSessionStamp(),
+    counterpartPlayerId: 'player-2',
+    blockedByWar: blockedByWar,
+    maximumGoldPerTurn: blockedByWar ? null : 19,
+    purchases: blockedByWar || empty
+        ? []
+        : [MapResource.iron, MapResource.marble],
+    exchanges: blockedByWar || empty
+        ? []
+        : [
+            const ResourceExchangeOfferView(
+              offeredResource: MapResource.iron,
+              requestedResource: MapResource.marble,
+            ),
+          ],
   ),
 );

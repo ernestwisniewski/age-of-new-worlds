@@ -1614,5 +1614,32 @@
         "type": "int"
       }
     }
+  },
+  "resourceTradeOfferText": "{key, select, loading{Cargando ofertas comerciales} retry{Reintentar} war{El comercio no está disponible durante la guerra.} noPurchases{No hay recursos disponibles para comprar.} noExchanges{No hay intercambios de recursos disponibles.} exchange{Intercambio de recursos} other{Intercambio de recursos}}",
+  "@resourceTradeOfferText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "resourceTradeExchangePair": "Ofrecer {offered} por {requested}",
+  "@resourceTradeExchangePair": {
+    "placeholders": {
+      "offered": {
+        "type": "String"
+      },
+      "requested": {
+        "type": "String"
+      }
+    }
+  },
+  "resourceTradeGoldLimit": "Pago máximo: {gold} de oro por turno",
+  "@resourceTradeGoldLimit": {
+    "placeholders": {
+      "gold": {
+        "type": "int"
+      }
+    }
   }
 }

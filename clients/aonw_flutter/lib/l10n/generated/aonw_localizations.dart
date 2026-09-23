@@ -3527,6 +3527,24 @@ abstract class AonwLocalizations {
     int hexes,
     int turns,
   );
+
+  /// No description provided for @resourceTradeOfferText.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, loading{Loading trade offers} retry{Try again} war{Trade is unavailable during war.} noPurchases{No resources available to purchase.} noExchanges{No resource exchanges available.} exchange{Resource exchange} other{Resource exchange}}'**
+  String resourceTradeOfferText(String key);
+
+  /// No description provided for @resourceTradeExchangePair.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer {offered} for {requested}'**
+  String resourceTradeExchangePair(String offered, String requested);
+
+  /// No description provided for @resourceTradeGoldLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum payment: {gold} gold per turn'**
+  String resourceTradeGoldLimit(int gold);
 }
 
 class _AonwLocalizationsDelegate

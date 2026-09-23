@@ -2,6 +2,7 @@ import 'package:aonw_flutter/features/diplomacy/application/diplomacy_notice_inb
 import 'package:aonw_flutter/features/diplomacy/read_model/diplomacy_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import '../../../support/map_test_fixture.dart';
 import '../presentation/diplomacy_fixture.dart';
 

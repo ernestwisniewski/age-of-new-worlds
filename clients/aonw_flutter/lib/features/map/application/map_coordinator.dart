@@ -10,6 +10,7 @@ import '../../combat/application/combat_workflow.dart';
 import '../../combat/read_model/combat_view.dart';
 import '../../diplomacy/application/diplomacy_history_workflow.dart';
 import '../../diplomacy/application/diplomacy_workflow.dart';
+import '../../diplomacy/application/resource_trade_offers_workflow.dart';
 import '../../diplomacy/read_model/diplomacy_view.dart';
 import '../../empire/application/empire_overview_workflow.dart';
 import '../../local_game/application/local_ai_turn_state.dart';
@@ -62,10 +63,10 @@ import 'network_game_session_port.dart';
 import 'unit_action_workflow.dart';
 
 part 'map_coordinator_actions.dart';
-part 'map_coordinator_inspection.dart';
 part 'map_coordinator_autosave.dart';
 part 'map_coordinator_cancellation.dart';
 part 'map_coordinator_city_inspection.dart';
+part 'map_coordinator_inspection.dart';
 part 'map_coordinator_local_save.dart';
 part 'map_coordinator_local_turns.dart';
 part 'map_coordinator_movement.dart';
@@ -185,6 +186,12 @@ final class MapCoordinator {
   final DiplomacyWorkflow _diplomacy;
   late final DiplomacyHistoryWorkflow _diplomacyHistory =
       DiplomacyHistoryWorkflow(
+        session: _capabilities.diplomacy,
+        diagnosticReporter: _diagnosticReporter,
+      );
+
+  late final ResourceTradeOffersWorkflow _resourceTradeOffers =
+      ResourceTradeOffersWorkflow(
         session: _capabilities.diplomacy,
         diagnosticReporter: _diagnosticReporter,
       );

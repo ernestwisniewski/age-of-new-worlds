@@ -7,6 +7,7 @@ import 'package:aonw_flutter/features/combat/read_model/combat_view.dart';
 import 'package:aonw_flutter/features/diplomacy/application/diplomacy_session_port.dart';
 import 'package:aonw_flutter/features/diplomacy/read_model/diplomacy_history_view.dart';
 import 'package:aonw_flutter/features/diplomacy/read_model/diplomacy_view.dart';
+import 'package:aonw_flutter/features/diplomacy/read_model/resource_trade_offers_view.dart';
 import 'package:aonw_flutter/features/empire/application/empire_overview_session_port.dart';
 import 'package:aonw_flutter/features/local_game/application/local_game_session_port.dart';
 import 'package:aonw_flutter/features/logistics/application/unit_logistics_session_port.dart';

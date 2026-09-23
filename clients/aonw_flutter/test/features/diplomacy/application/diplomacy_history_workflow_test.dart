@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:aonw_flutter/features/diplomacy/application/diplomacy_history_workflow.dart';
 import 'package:aonw_flutter/features/diplomacy/application/diplomacy_session_port.dart';
 import 'package:aonw_flutter/features/diplomacy/application/diplomacy_state.dart';
@@ -8,6 +9,7 @@ import 'package:aonw_flutter/features/local_game/application/local_handoff_state
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import '../../../support/map_test_fixture.dart';
 
 void main() {

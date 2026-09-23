@@ -1614,5 +1614,32 @@
         "type": "int"
       }
     }
+  },
+  "resourceTradeOfferText": "{key, select, loading{Handelsaanbiedingen laden} retry{Opnieuw proberen} war{Handel is niet beschikbaar tijdens oorlog.} noPurchases{Geen grondstoffen beschikbaar om te kopen.} noExchanges{Geen grondstoffenruil beschikbaar.} exchange{Grondstoffenruil} other{Grondstoffenruil}}",
+  "@resourceTradeOfferText": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "resourceTradeExchangePair": "Bied {offered} voor {requested}",
+  "@resourceTradeExchangePair": {
+    "placeholders": {
+      "offered": {
+        "type": "String"
+      },
+      "requested": {
+        "type": "String"
+      }
+    }
+  },
+  "resourceTradeGoldLimit": "Maximale betaling: {gold} goud per beurt",
+  "@resourceTradeGoldLimit": {
+    "placeholders": {
+      "gold": {
+        "type": "int"
+      }
+    }
   }
 }
