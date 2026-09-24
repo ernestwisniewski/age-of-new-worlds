@@ -169,6 +169,7 @@ final class _PresenceLobby {
     final created = await endpoint.createMatch(
       owner,
       game.GameCreateMatchRequest(
+        visibility: 'public',
         mapId: 'postgres-ai-owner-map',
         mapDocument: _mapDocument(),
         scenarioDocument: _scenarioDocument(),

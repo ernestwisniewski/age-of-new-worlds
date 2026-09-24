@@ -1,0 +1,4 @@
+class: GamePublicLobbyPage
+fields:
+  matches: List<GamePublicLobbyView>
+  beforeListingId: int?

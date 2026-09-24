@@ -9,7 +9,13 @@ Future<GameLobbyView> _lobby(Session session, String rawMatchId) async {
   final participant = await _participant(session, match.id!, userIdentifier);
   final participants = await _matchParticipants(session, match.id!);
   final connected = await _connectedLobbyParticipants(session, match.id!);
-  return _lobbyView(match, participant, participants, connected);
+  return _publishedLobbyView(
+    session,
+    match,
+    participant,
+    participants,
+    connected,
+  );
 }
 
 Future<GameLobbyView> _setReady(
@@ -50,7 +56,14 @@ Future<GameLobbyView> _setReady(
       match.id!,
       transaction: transaction,
     );
-    return _lobbyView(match, updated, participants, connected);
+    return _publishedLobbyView(
+      session,
+      match,
+      updated,
+      participants,
+      connected,
+      transaction: transaction,
+    );
   });
 }
 
@@ -103,7 +116,14 @@ Future<GameLobbyView> _startMatch(Session session, String rawMatchId) {
       ),
       transaction: transaction,
     );
-    return _lobbyView(started, caller, participants, connected);
+    return _publishedLobbyView(
+      session,
+      started,
+      caller,
+      participants,
+      connected,
+      transaction: transaction,
+    );
   });
 }
 

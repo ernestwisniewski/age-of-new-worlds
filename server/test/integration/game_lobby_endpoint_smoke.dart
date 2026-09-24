@@ -11,12 +11,14 @@ import 'lobby_watch_fixture.dart';
 import 'test_tools/serverpod_test_tools.dart';
 
 part 'game_lobby_presence_cases.dart';
+part 'game_lobby_discovery_cases.dart';
 
 void main() {
   withServerpod(
     'Game lobby endpoint',
     (sessionBuilder, _) {
       lobbyPresenceCases(sessionBuilder);
+      lobbyDiscoveryCases(sessionBuilder);
       test('rejects an AI-controlled creator seat', () async {
         addTearDown(shutdownAonwGameNativeHost);
         final owner = sessionBuilder
@@ -31,6 +33,7 @@ void main() {
           GameEndpoint().createMatch(
             owner,
             game.GameCreateMatchRequest(
+              visibility: 'public',
               mapId: 'postgres-ai-owner-map',
               mapDocument: _mapDocument(),
               scenarioDocument: _scenarioDocument(),
@@ -64,6 +67,7 @@ void main() {
           final created = await endpoint.createMatch(
             owner,
             game.GameCreateMatchRequest(
+              visibility: 'public',
               mapId: 'postgres-ai-owner-map',
               mapDocument: _mapDocument(),
               scenarioDocument: _scenarioDocument(),

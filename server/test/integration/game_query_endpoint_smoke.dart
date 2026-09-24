@@ -26,6 +26,7 @@ void main() {
         final created = await endpoint.createMatch(
           owner,
           game.GameCreateMatchRequest(
+            visibility: 'public',
             mapId: 'postgres-query-map',
             mapDocument: _mapDocument(),
             scenarioDocument: _scenarioDocument(),

@@ -23,7 +23,10 @@ abstract class GameCreateMatchRequest
     required this.matchIdentityJson,
     required this.fogEnabled,
     required this.creatorPlayerId,
-  });
+    String? visibility,
+    String? name,
+  }) : visibility = visibility ?? 'private',
+       name = name ?? '';
 
   factory GameCreateMatchRequest({
     required String mapId,
@@ -33,6 +36,8 @@ abstract class GameCreateMatchRequest
     required String matchIdentityJson,
     required bool fogEnabled,
     required String creatorPlayerId,
+    String? visibility,
+    String? name,
   }) = _GameCreateMatchRequestImpl;
 
   factory GameCreateMatchRequest.fromJson(
@@ -48,6 +53,8 @@ abstract class GameCreateMatchRequest
         jsonSerialization['fogEnabled'],
       ),
       creatorPlayerId: jsonSerialization['creatorPlayerId'] as String,
+      visibility: jsonSerialization['visibility'] as String?,
+      name: jsonSerialization['name'] as String?,
     );
   }
 
@@ -65,6 +72,10 @@ abstract class GameCreateMatchRequest
 
   String creatorPlayerId;
 
+  String visibility;
+
+  String name;
+
   /// Returns a shallow copy of this [GameCreateMatchRequest]
   /// with some or all fields replaced by the given arguments.
   @_i1.useResult
@@ -76,6 +87,8 @@ abstract class GameCreateMatchRequest
     String? matchIdentityJson,
     bool? fogEnabled,
     String? creatorPlayerId,
+    String? visibility,
+    String? name,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -88,6 +101,8 @@ abstract class GameCreateMatchRequest
       'matchIdentityJson': matchIdentityJson,
       'fogEnabled': fogEnabled,
       'creatorPlayerId': creatorPlayerId,
+      'visibility': visibility,
+      'name': name,
     };
   }
 
@@ -102,6 +117,8 @@ abstract class GameCreateMatchRequest
       'matchIdentityJson': matchIdentityJson,
       'fogEnabled': fogEnabled,
       'creatorPlayerId': creatorPlayerId,
+      'visibility': visibility,
+      'name': name,
     };
   }
 
@@ -120,6 +137,8 @@ class _GameCreateMatchRequestImpl extends GameCreateMatchRequest {
     required String matchIdentityJson,
     required bool fogEnabled,
     required String creatorPlayerId,
+    String? visibility,
+    String? name,
   }) : super._(
          mapId: mapId,
          mapDocument: mapDocument,
@@ -128,6 +147,8 @@ class _GameCreateMatchRequestImpl extends GameCreateMatchRequest {
          matchIdentityJson: matchIdentityJson,
          fogEnabled: fogEnabled,
          creatorPlayerId: creatorPlayerId,
+         visibility: visibility,
+         name: name,
        );
 
   /// Returns a shallow copy of this [GameCreateMatchRequest]
@@ -142,6 +163,8 @@ class _GameCreateMatchRequestImpl extends GameCreateMatchRequest {
     String? matchIdentityJson,
     bool? fogEnabled,
     String? creatorPlayerId,
+    String? visibility,
+    String? name,
   }) {
     return GameCreateMatchRequest(
       mapId: mapId ?? this.mapId,
@@ -151,6 +174,8 @@ class _GameCreateMatchRequestImpl extends GameCreateMatchRequest {
       matchIdentityJson: matchIdentityJson ?? this.matchIdentityJson,
       fogEnabled: fogEnabled ?? this.fogEnabled,
       creatorPlayerId: creatorPlayerId ?? this.creatorPlayerId,
+      visibility: visibility ?? this.visibility,
+      name: name ?? this.name,
     );
   }
 }

@@ -1,0 +1,6 @@
+class: GameLobbySeatView
+fields:
+  playerId: String
+  name: String
+  country: String
+  colorValue: int

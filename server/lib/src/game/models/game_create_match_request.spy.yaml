@@ -7,3 +7,5 @@ fields:
   matchIdentityJson: String
   fogEnabled: bool
   creatorPlayerId: String
+  visibility: String, default='private'
+  name: String, default=''

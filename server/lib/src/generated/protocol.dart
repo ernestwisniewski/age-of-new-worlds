@@ -34,24 +34,28 @@ import 'game/models/game_exception.dart' as _i18;
 import 'game/models/game_join_match_request.dart' as _i19;
 import 'game/models/game_kick_participant_request.dart' as _i20;
 import 'game/models/game_lobby_connection.dart' as _i21;
-import 'game/models/game_lobby_participant_view.dart' as _i22;
-import 'game/models/game_lobby_view.dart' as _i23;
-import 'game/models/game_match.dart' as _i24;
-import 'game/models/game_match_history_entry.dart' as _i25;
-import 'game/models/game_match_history_page.dart' as _i26;
-import 'game/models/game_match_view.dart' as _i27;
-import 'game/models/game_participant.dart' as _i28;
-import 'game/models/game_player_command_request.dart' as _i29;
-import 'game/models/game_player_query_outcome.dart' as _i30;
-import 'game/models/game_player_query_request.dart' as _i31;
-import 'game/models/game_recipient_snapshot.dart' as _i32;
-import 'game/models/game_replay_entry.dart' as _i33;
-import 'game/models/game_replay_frame.dart' as _i34;
-import 'game/models/game_resign_match_request.dart' as _i35;
-import 'game/models/game_resync.dart' as _i36;
-import 'game/models/game_submit_turn_request.dart' as _i37;
+import 'game/models/game_lobby_listing.dart' as _i22;
+import 'game/models/game_lobby_participant_view.dart' as _i23;
+import 'game/models/game_lobby_seat_view.dart' as _i24;
+import 'game/models/game_lobby_view.dart' as _i25;
+import 'game/models/game_match.dart' as _i26;
+import 'game/models/game_match_history_entry.dart' as _i27;
+import 'game/models/game_match_history_page.dart' as _i28;
+import 'game/models/game_match_view.dart' as _i29;
+import 'game/models/game_participant.dart' as _i30;
+import 'game/models/game_player_command_request.dart' as _i31;
+import 'game/models/game_player_query_outcome.dart' as _i32;
+import 'game/models/game_player_query_request.dart' as _i33;
+import 'game/models/game_public_lobby_page.dart' as _i34;
+import 'game/models/game_public_lobby_view.dart' as _i35;
+import 'game/models/game_recipient_snapshot.dart' as _i36;
+import 'game/models/game_replay_entry.dart' as _i37;
+import 'game/models/game_replay_frame.dart' as _i38;
+import 'game/models/game_resign_match_request.dart' as _i39;
+import 'game/models/game_resync.dart' as _i40;
+import 'game/models/game_submit_turn_request.dart' as _i41;
 import 'package:aonw_server/src/generated/game/models/game_match_view.dart'
-    as _i38;
+    as _i42;
 export 'auth/models/account.dart';
 export 'auth/models/account_auth_exception.dart';
 export 'auth/models/external_auth_poll_result.dart';
@@ -69,7 +73,9 @@ export 'game/models/game_exception.dart';
 export 'game/models/game_join_match_request.dart';
 export 'game/models/game_kick_participant_request.dart';
 export 'game/models/game_lobby_connection.dart';
+export 'game/models/game_lobby_listing.dart';
 export 'game/models/game_lobby_participant_view.dart';
+export 'game/models/game_lobby_seat_view.dart';
 export 'game/models/game_lobby_view.dart';
 export 'game/models/game_match.dart';
 export 'game/models/game_match_history_entry.dart';
@@ -79,6 +85,8 @@ export 'game/models/game_participant.dart';
 export 'game/models/game_player_command_request.dart';
 export 'game/models/game_player_query_outcome.dart';
 export 'game/models/game_player_query_request.dart';
+export 'game/models/game_public_lobby_page.dart';
+export 'game/models/game_public_lobby_view.dart';
 export 'game/models/game_recipient_snapshot.dart';
 export 'game/models/game_replay_entry.dart';
 export 'game/models/game_replay_frame.dart';
@@ -704,6 +712,106 @@ class Protocol extends _i1.SerializationManagerServer {
             _i2.IndexElementDefinition(
               type: _i2.IndexElementDefinitionType.column,
               definition: 'expiresAt',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _i2.TableDefinition(
+      name: 'aonw_game_lobby_listing',
+      dartName: 'GameLobbyListing',
+      schema: 'public',
+      module: 'aonw',
+      columns: [
+        _i2.ColumnDefinition(
+          name: 'id',
+          columnType: _i2.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault:
+              'nextval(\'aonw_game_lobby_listing_id_seq\'::regclass)',
+        ),
+        _i2.ColumnDefinition(
+          name: 'matchId',
+          columnType: _i2.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _i2.ColumnDefinition(
+          name: 'visibility',
+          columnType: _i2.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _i2.ColumnDefinition(
+          name: 'name',
+          columnType: _i2.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _i2.ColumnDefinition(
+          name: 'inviteCode',
+          columnType: _i2.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _i2.IndexDefinition(
+          indexName: 'aonw_game_lobby_listing_pkey',
+          tableSpace: null,
+          elements: [
+            _i2.IndexElementDefinition(
+              type: _i2.IndexElementDefinitionType.column,
+              definition: 'id',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: true,
+        ),
+        _i2.IndexDefinition(
+          indexName: 'aonw_game_lobby_listing_match_idx',
+          tableSpace: null,
+          elements: [
+            _i2.IndexElementDefinition(
+              type: _i2.IndexElementDefinitionType.column,
+              definition: 'matchId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+        _i2.IndexDefinition(
+          indexName: 'aonw_game_lobby_listing_invite_idx',
+          tableSpace: null,
+          elements: [
+            _i2.IndexElementDefinition(
+              type: _i2.IndexElementDefinitionType.column,
+              definition: 'inviteCode',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+        _i2.IndexDefinition(
+          indexName: 'aonw_game_lobby_listing_visibility_idx',
+          tableSpace: null,
+          elements: [
+            _i2.IndexElementDefinition(
+              type: _i2.IndexElementDefinitionType.column,
+              definition: 'visibility',
+            ),
+            _i2.IndexElementDefinition(
+              type: _i2.IndexElementDefinitionType.column,
+              definition: 'id',
             ),
           ],
           type: 'btree',
@@ -1593,53 +1701,65 @@ class Protocol extends _i1.SerializationManagerServer {
     if (t == _i21.GameLobbyConnection) {
       return _i21.GameLobbyConnection.fromJson(data) as T;
     }
-    if (t == _i22.GameLobbyParticipantView) {
-      return _i22.GameLobbyParticipantView.fromJson(data) as T;
+    if (t == _i22.GameLobbyListing) {
+      return _i22.GameLobbyListing.fromJson(data) as T;
     }
-    if (t == _i23.GameLobbyView) {
-      return _i23.GameLobbyView.fromJson(data) as T;
+    if (t == _i23.GameLobbyParticipantView) {
+      return _i23.GameLobbyParticipantView.fromJson(data) as T;
     }
-    if (t == _i24.GameMatch) {
-      return _i24.GameMatch.fromJson(data) as T;
+    if (t == _i24.GameLobbySeatView) {
+      return _i24.GameLobbySeatView.fromJson(data) as T;
     }
-    if (t == _i25.GameMatchHistoryEntry) {
-      return _i25.GameMatchHistoryEntry.fromJson(data) as T;
+    if (t == _i25.GameLobbyView) {
+      return _i25.GameLobbyView.fromJson(data) as T;
     }
-    if (t == _i26.GameMatchHistoryPage) {
-      return _i26.GameMatchHistoryPage.fromJson(data) as T;
+    if (t == _i26.GameMatch) {
+      return _i26.GameMatch.fromJson(data) as T;
     }
-    if (t == _i27.GameMatchView) {
-      return _i27.GameMatchView.fromJson(data) as T;
+    if (t == _i27.GameMatchHistoryEntry) {
+      return _i27.GameMatchHistoryEntry.fromJson(data) as T;
     }
-    if (t == _i28.GameParticipant) {
-      return _i28.GameParticipant.fromJson(data) as T;
+    if (t == _i28.GameMatchHistoryPage) {
+      return _i28.GameMatchHistoryPage.fromJson(data) as T;
     }
-    if (t == _i29.GamePlayerCommandRequest) {
-      return _i29.GamePlayerCommandRequest.fromJson(data) as T;
+    if (t == _i29.GameMatchView) {
+      return _i29.GameMatchView.fromJson(data) as T;
     }
-    if (t == _i30.GamePlayerQueryOutcome) {
-      return _i30.GamePlayerQueryOutcome.fromJson(data) as T;
+    if (t == _i30.GameParticipant) {
+      return _i30.GameParticipant.fromJson(data) as T;
     }
-    if (t == _i31.GamePlayerQueryRequest) {
-      return _i31.GamePlayerQueryRequest.fromJson(data) as T;
+    if (t == _i31.GamePlayerCommandRequest) {
+      return _i31.GamePlayerCommandRequest.fromJson(data) as T;
     }
-    if (t == _i32.GameRecipientSnapshot) {
-      return _i32.GameRecipientSnapshot.fromJson(data) as T;
+    if (t == _i32.GamePlayerQueryOutcome) {
+      return _i32.GamePlayerQueryOutcome.fromJson(data) as T;
     }
-    if (t == _i33.GameReplayEntry) {
-      return _i33.GameReplayEntry.fromJson(data) as T;
+    if (t == _i33.GamePlayerQueryRequest) {
+      return _i33.GamePlayerQueryRequest.fromJson(data) as T;
     }
-    if (t == _i34.GameReplayFrame) {
-      return _i34.GameReplayFrame.fromJson(data) as T;
+    if (t == _i34.GamePublicLobbyPage) {
+      return _i34.GamePublicLobbyPage.fromJson(data) as T;
     }
-    if (t == _i35.GameResignMatchRequest) {
-      return _i35.GameResignMatchRequest.fromJson(data) as T;
+    if (t == _i35.GamePublicLobbyView) {
+      return _i35.GamePublicLobbyView.fromJson(data) as T;
     }
-    if (t == _i36.GameResync) {
-      return _i36.GameResync.fromJson(data) as T;
+    if (t == _i36.GameRecipientSnapshot) {
+      return _i36.GameRecipientSnapshot.fromJson(data) as T;
     }
-    if (t == _i37.GameSubmitTurnRequest) {
-      return _i37.GameSubmitTurnRequest.fromJson(data) as T;
+    if (t == _i37.GameReplayEntry) {
+      return _i37.GameReplayEntry.fromJson(data) as T;
+    }
+    if (t == _i38.GameReplayFrame) {
+      return _i38.GameReplayFrame.fromJson(data) as T;
+    }
+    if (t == _i39.GameResignMatchRequest) {
+      return _i39.GameResignMatchRequest.fromJson(data) as T;
+    }
+    if (t == _i40.GameResync) {
+      return _i40.GameResync.fromJson(data) as T;
+    }
+    if (t == _i41.GameSubmitTurnRequest) {
+      return _i41.GameSubmitTurnRequest.fromJson(data) as T;
     }
     if (t == _i1.getType<_i5.AonwAccount?>()) {
       return (data != null ? _i5.AonwAccount.fromJson(data) : null) as T;
@@ -1703,65 +1823,79 @@ class Protocol extends _i1.SerializationManagerServer {
       return (data != null ? _i21.GameLobbyConnection.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i22.GameLobbyParticipantView?>()) {
+    if (t == _i1.getType<_i22.GameLobbyListing?>()) {
+      return (data != null ? _i22.GameLobbyListing.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i23.GameLobbyParticipantView?>()) {
       return (data != null
-              ? _i22.GameLobbyParticipantView.fromJson(data)
+              ? _i23.GameLobbyParticipantView.fromJson(data)
               : null)
           as T;
     }
-    if (t == _i1.getType<_i23.GameLobbyView?>()) {
-      return (data != null ? _i23.GameLobbyView.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i24.GameLobbySeatView?>()) {
+      return (data != null ? _i24.GameLobbySeatView.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i24.GameMatch?>()) {
-      return (data != null ? _i24.GameMatch.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i25.GameLobbyView?>()) {
+      return (data != null ? _i25.GameLobbyView.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i25.GameMatchHistoryEntry?>()) {
-      return (data != null ? _i25.GameMatchHistoryEntry.fromJson(data) : null)
+    if (t == _i1.getType<_i26.GameMatch?>()) {
+      return (data != null ? _i26.GameMatch.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i27.GameMatchHistoryEntry?>()) {
+      return (data != null ? _i27.GameMatchHistoryEntry.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i26.GameMatchHistoryPage?>()) {
-      return (data != null ? _i26.GameMatchHistoryPage.fromJson(data) : null)
+    if (t == _i1.getType<_i28.GameMatchHistoryPage?>()) {
+      return (data != null ? _i28.GameMatchHistoryPage.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i27.GameMatchView?>()) {
-      return (data != null ? _i27.GameMatchView.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i29.GameMatchView?>()) {
+      return (data != null ? _i29.GameMatchView.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i28.GameParticipant?>()) {
-      return (data != null ? _i28.GameParticipant.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i30.GameParticipant?>()) {
+      return (data != null ? _i30.GameParticipant.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i29.GamePlayerCommandRequest?>()) {
+    if (t == _i1.getType<_i31.GamePlayerCommandRequest?>()) {
       return (data != null
-              ? _i29.GamePlayerCommandRequest.fromJson(data)
+              ? _i31.GamePlayerCommandRequest.fromJson(data)
               : null)
           as T;
     }
-    if (t == _i1.getType<_i30.GamePlayerQueryOutcome?>()) {
-      return (data != null ? _i30.GamePlayerQueryOutcome.fromJson(data) : null)
+    if (t == _i1.getType<_i32.GamePlayerQueryOutcome?>()) {
+      return (data != null ? _i32.GamePlayerQueryOutcome.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i31.GamePlayerQueryRequest?>()) {
-      return (data != null ? _i31.GamePlayerQueryRequest.fromJson(data) : null)
+    if (t == _i1.getType<_i33.GamePlayerQueryRequest?>()) {
+      return (data != null ? _i33.GamePlayerQueryRequest.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i32.GameRecipientSnapshot?>()) {
-      return (data != null ? _i32.GameRecipientSnapshot.fromJson(data) : null)
+    if (t == _i1.getType<_i34.GamePublicLobbyPage?>()) {
+      return (data != null ? _i34.GamePublicLobbyPage.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i33.GameReplayEntry?>()) {
-      return (data != null ? _i33.GameReplayEntry.fromJson(data) : null) as T;
-    }
-    if (t == _i1.getType<_i34.GameReplayFrame?>()) {
-      return (data != null ? _i34.GameReplayFrame.fromJson(data) : null) as T;
-    }
-    if (t == _i1.getType<_i35.GameResignMatchRequest?>()) {
-      return (data != null ? _i35.GameResignMatchRequest.fromJson(data) : null)
+    if (t == _i1.getType<_i35.GamePublicLobbyView?>()) {
+      return (data != null ? _i35.GamePublicLobbyView.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i36.GameResync?>()) {
-      return (data != null ? _i36.GameResync.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i36.GameRecipientSnapshot?>()) {
+      return (data != null ? _i36.GameRecipientSnapshot.fromJson(data) : null)
+          as T;
     }
-    if (t == _i1.getType<_i37.GameSubmitTurnRequest?>()) {
-      return (data != null ? _i37.GameSubmitTurnRequest.fromJson(data) : null)
+    if (t == _i1.getType<_i37.GameReplayEntry?>()) {
+      return (data != null ? _i37.GameReplayEntry.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i38.GameReplayFrame?>()) {
+      return (data != null ? _i38.GameReplayFrame.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i39.GameResignMatchRequest?>()) {
+      return (data != null ? _i39.GameResignMatchRequest.fromJson(data) : null)
+          as T;
+    }
+    if (t == _i1.getType<_i40.GameResync?>()) {
+      return (data != null ? _i40.GameResync.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i41.GameSubmitTurnRequest?>()) {
+      return (data != null ? _i41.GameSubmitTurnRequest.fromJson(data) : null)
           as T;
     }
     if (t == List<String>) {
@@ -1773,22 +1907,22 @@ class Protocol extends _i1.SerializationManagerServer {
               : null)
           as T;
     }
-    if (t == List<_i22.GameLobbyParticipantView>) {
+    if (t == List<_i23.GameLobbyParticipantView>) {
       return (data as List)
-              .map((e) => deserialize<_i22.GameLobbyParticipantView>(e))
+              .map((e) => deserialize<_i23.GameLobbyParticipantView>(e))
               .toList()
           as T;
     }
-    if (t == List<_i28.GameParticipant>) {
+    if (t == List<_i30.GameParticipant>) {
       return (data as List)
-              .map((e) => deserialize<_i28.GameParticipant>(e))
+              .map((e) => deserialize<_i30.GameParticipant>(e))
               .toList()
           as T;
     }
-    if (t == _i1.getType<List<_i28.GameParticipant>?>()) {
+    if (t == _i1.getType<List<_i30.GameParticipant>?>()) {
       return (data != null
               ? (data as List)
-                    .map((e) => deserialize<_i28.GameParticipant>(e))
+                    .map((e) => deserialize<_i30.GameParticipant>(e))
                     .toList()
               : null)
           as T;
@@ -1819,30 +1953,30 @@ class Protocol extends _i1.SerializationManagerServer {
               : null)
           as T;
     }
-    if (t == List<_i32.GameRecipientSnapshot>) {
+    if (t == List<_i36.GameRecipientSnapshot>) {
       return (data as List)
-              .map((e) => deserialize<_i32.GameRecipientSnapshot>(e))
+              .map((e) => deserialize<_i36.GameRecipientSnapshot>(e))
               .toList()
           as T;
     }
-    if (t == _i1.getType<List<_i32.GameRecipientSnapshot>?>()) {
+    if (t == _i1.getType<List<_i36.GameRecipientSnapshot>?>()) {
       return (data != null
               ? (data as List)
-                    .map((e) => deserialize<_i32.GameRecipientSnapshot>(e))
+                    .map((e) => deserialize<_i36.GameRecipientSnapshot>(e))
                     .toList()
               : null)
           as T;
     }
-    if (t == List<_i33.GameReplayEntry>) {
+    if (t == List<_i37.GameReplayEntry>) {
       return (data as List)
-              .map((e) => deserialize<_i33.GameReplayEntry>(e))
+              .map((e) => deserialize<_i37.GameReplayEntry>(e))
               .toList()
           as T;
     }
-    if (t == _i1.getType<List<_i33.GameReplayEntry>?>()) {
+    if (t == _i1.getType<List<_i37.GameReplayEntry>?>()) {
       return (data != null
               ? (data as List)
-                    .map((e) => deserialize<_i33.GameReplayEntry>(e))
+                    .map((e) => deserialize<_i37.GameReplayEntry>(e))
                     .toList()
               : null)
           as T;
@@ -1861,15 +1995,27 @@ class Protocol extends _i1.SerializationManagerServer {
               : null)
           as T;
     }
-    if (t == List<_i25.GameMatchHistoryEntry>) {
+    if (t == List<_i27.GameMatchHistoryEntry>) {
       return (data as List)
-              .map((e) => deserialize<_i25.GameMatchHistoryEntry>(e))
+              .map((e) => deserialize<_i27.GameMatchHistoryEntry>(e))
               .toList()
           as T;
     }
-    if (t == List<_i38.GameMatchView>) {
+    if (t == List<_i35.GamePublicLobbyView>) {
       return (data as List)
-              .map((e) => deserialize<_i38.GameMatchView>(e))
+              .map((e) => deserialize<_i35.GamePublicLobbyView>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i24.GameLobbySeatView>) {
+      return (data as List)
+              .map((e) => deserialize<_i24.GameLobbySeatView>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i42.GameMatchView>) {
+      return (data as List)
+              .map((e) => deserialize<_i42.GameMatchView>(e))
               .toList()
           as T;
     }
@@ -1904,22 +2050,26 @@ class Protocol extends _i1.SerializationManagerServer {
       _i19.GameJoinMatchRequest => 'GameJoinMatchRequest',
       _i20.GameKickParticipantRequest => 'GameKickParticipantRequest',
       _i21.GameLobbyConnection => 'GameLobbyConnection',
-      _i22.GameLobbyParticipantView => 'GameLobbyParticipantView',
-      _i23.GameLobbyView => 'GameLobbyView',
-      _i24.GameMatch => 'GameMatch',
-      _i25.GameMatchHistoryEntry => 'GameMatchHistoryEntry',
-      _i26.GameMatchHistoryPage => 'GameMatchHistoryPage',
-      _i27.GameMatchView => 'GameMatchView',
-      _i28.GameParticipant => 'GameParticipant',
-      _i29.GamePlayerCommandRequest => 'GamePlayerCommandRequest',
-      _i30.GamePlayerQueryOutcome => 'GamePlayerQueryOutcome',
-      _i31.GamePlayerQueryRequest => 'GamePlayerQueryRequest',
-      _i32.GameRecipientSnapshot => 'GameRecipientSnapshot',
-      _i33.GameReplayEntry => 'GameReplayEntry',
-      _i34.GameReplayFrame => 'GameReplayFrame',
-      _i35.GameResignMatchRequest => 'GameResignMatchRequest',
-      _i36.GameResync => 'GameResync',
-      _i37.GameSubmitTurnRequest => 'GameSubmitTurnRequest',
+      _i22.GameLobbyListing => 'GameLobbyListing',
+      _i23.GameLobbyParticipantView => 'GameLobbyParticipantView',
+      _i24.GameLobbySeatView => 'GameLobbySeatView',
+      _i25.GameLobbyView => 'GameLobbyView',
+      _i26.GameMatch => 'GameMatch',
+      _i27.GameMatchHistoryEntry => 'GameMatchHistoryEntry',
+      _i28.GameMatchHistoryPage => 'GameMatchHistoryPage',
+      _i29.GameMatchView => 'GameMatchView',
+      _i30.GameParticipant => 'GameParticipant',
+      _i31.GamePlayerCommandRequest => 'GamePlayerCommandRequest',
+      _i32.GamePlayerQueryOutcome => 'GamePlayerQueryOutcome',
+      _i33.GamePlayerQueryRequest => 'GamePlayerQueryRequest',
+      _i34.GamePublicLobbyPage => 'GamePublicLobbyPage',
+      _i35.GamePublicLobbyView => 'GamePublicLobbyView',
+      _i36.GameRecipientSnapshot => 'GameRecipientSnapshot',
+      _i37.GameReplayEntry => 'GameReplayEntry',
+      _i38.GameReplayFrame => 'GameReplayFrame',
+      _i39.GameResignMatchRequest => 'GameResignMatchRequest',
+      _i40.GameResync => 'GameResync',
+      _i41.GameSubmitTurnRequest => 'GameSubmitTurnRequest',
       _ => null,
     };
   }
@@ -1968,37 +2118,45 @@ class Protocol extends _i1.SerializationManagerServer {
         return 'GameKickParticipantRequest';
       case _i21.GameLobbyConnection():
         return 'GameLobbyConnection';
-      case _i22.GameLobbyParticipantView():
+      case _i22.GameLobbyListing():
+        return 'GameLobbyListing';
+      case _i23.GameLobbyParticipantView():
         return 'GameLobbyParticipantView';
-      case _i23.GameLobbyView():
+      case _i24.GameLobbySeatView():
+        return 'GameLobbySeatView';
+      case _i25.GameLobbyView():
         return 'GameLobbyView';
-      case _i24.GameMatch():
+      case _i26.GameMatch():
         return 'GameMatch';
-      case _i25.GameMatchHistoryEntry():
+      case _i27.GameMatchHistoryEntry():
         return 'GameMatchHistoryEntry';
-      case _i26.GameMatchHistoryPage():
+      case _i28.GameMatchHistoryPage():
         return 'GameMatchHistoryPage';
-      case _i27.GameMatchView():
+      case _i29.GameMatchView():
         return 'GameMatchView';
-      case _i28.GameParticipant():
+      case _i30.GameParticipant():
         return 'GameParticipant';
-      case _i29.GamePlayerCommandRequest():
+      case _i31.GamePlayerCommandRequest():
         return 'GamePlayerCommandRequest';
-      case _i30.GamePlayerQueryOutcome():
+      case _i32.GamePlayerQueryOutcome():
         return 'GamePlayerQueryOutcome';
-      case _i31.GamePlayerQueryRequest():
+      case _i33.GamePlayerQueryRequest():
         return 'GamePlayerQueryRequest';
-      case _i32.GameRecipientSnapshot():
+      case _i34.GamePublicLobbyPage():
+        return 'GamePublicLobbyPage';
+      case _i35.GamePublicLobbyView():
+        return 'GamePublicLobbyView';
+      case _i36.GameRecipientSnapshot():
         return 'GameRecipientSnapshot';
-      case _i33.GameReplayEntry():
+      case _i37.GameReplayEntry():
         return 'GameReplayEntry';
-      case _i34.GameReplayFrame():
+      case _i38.GameReplayFrame():
         return 'GameReplayFrame';
-      case _i35.GameResignMatchRequest():
+      case _i39.GameResignMatchRequest():
         return 'GameResignMatchRequest';
-      case _i36.GameResync():
+      case _i40.GameResync():
         return 'GameResync';
-      case _i37.GameSubmitTurnRequest():
+      case _i41.GameSubmitTurnRequest():
         return 'GameSubmitTurnRequest';
     }
     className = _i2.Protocol().getClassNameForObject(data);
@@ -2073,53 +2231,65 @@ class Protocol extends _i1.SerializationManagerServer {
     if (dataClassName == 'GameLobbyConnection') {
       return deserialize<_i21.GameLobbyConnection>(data['data']);
     }
+    if (dataClassName == 'GameLobbyListing') {
+      return deserialize<_i22.GameLobbyListing>(data['data']);
+    }
     if (dataClassName == 'GameLobbyParticipantView') {
-      return deserialize<_i22.GameLobbyParticipantView>(data['data']);
+      return deserialize<_i23.GameLobbyParticipantView>(data['data']);
+    }
+    if (dataClassName == 'GameLobbySeatView') {
+      return deserialize<_i24.GameLobbySeatView>(data['data']);
     }
     if (dataClassName == 'GameLobbyView') {
-      return deserialize<_i23.GameLobbyView>(data['data']);
+      return deserialize<_i25.GameLobbyView>(data['data']);
     }
     if (dataClassName == 'GameMatch') {
-      return deserialize<_i24.GameMatch>(data['data']);
+      return deserialize<_i26.GameMatch>(data['data']);
     }
     if (dataClassName == 'GameMatchHistoryEntry') {
-      return deserialize<_i25.GameMatchHistoryEntry>(data['data']);
+      return deserialize<_i27.GameMatchHistoryEntry>(data['data']);
     }
     if (dataClassName == 'GameMatchHistoryPage') {
-      return deserialize<_i26.GameMatchHistoryPage>(data['data']);
+      return deserialize<_i28.GameMatchHistoryPage>(data['data']);
     }
     if (dataClassName == 'GameMatchView') {
-      return deserialize<_i27.GameMatchView>(data['data']);
+      return deserialize<_i29.GameMatchView>(data['data']);
     }
     if (dataClassName == 'GameParticipant') {
-      return deserialize<_i28.GameParticipant>(data['data']);
+      return deserialize<_i30.GameParticipant>(data['data']);
     }
     if (dataClassName == 'GamePlayerCommandRequest') {
-      return deserialize<_i29.GamePlayerCommandRequest>(data['data']);
+      return deserialize<_i31.GamePlayerCommandRequest>(data['data']);
     }
     if (dataClassName == 'GamePlayerQueryOutcome') {
-      return deserialize<_i30.GamePlayerQueryOutcome>(data['data']);
+      return deserialize<_i32.GamePlayerQueryOutcome>(data['data']);
     }
     if (dataClassName == 'GamePlayerQueryRequest') {
-      return deserialize<_i31.GamePlayerQueryRequest>(data['data']);
+      return deserialize<_i33.GamePlayerQueryRequest>(data['data']);
+    }
+    if (dataClassName == 'GamePublicLobbyPage') {
+      return deserialize<_i34.GamePublicLobbyPage>(data['data']);
+    }
+    if (dataClassName == 'GamePublicLobbyView') {
+      return deserialize<_i35.GamePublicLobbyView>(data['data']);
     }
     if (dataClassName == 'GameRecipientSnapshot') {
-      return deserialize<_i32.GameRecipientSnapshot>(data['data']);
+      return deserialize<_i36.GameRecipientSnapshot>(data['data']);
     }
     if (dataClassName == 'GameReplayEntry') {
-      return deserialize<_i33.GameReplayEntry>(data['data']);
+      return deserialize<_i37.GameReplayEntry>(data['data']);
     }
     if (dataClassName == 'GameReplayFrame') {
-      return deserialize<_i34.GameReplayFrame>(data['data']);
+      return deserialize<_i38.GameReplayFrame>(data['data']);
     }
     if (dataClassName == 'GameResignMatchRequest') {
-      return deserialize<_i35.GameResignMatchRequest>(data['data']);
+      return deserialize<_i39.GameResignMatchRequest>(data['data']);
     }
     if (dataClassName == 'GameResync') {
-      return deserialize<_i36.GameResync>(data['data']);
+      return deserialize<_i40.GameResync>(data['data']);
     }
     if (dataClassName == 'GameSubmitTurnRequest') {
-      return deserialize<_i37.GameSubmitTurnRequest>(data['data']);
+      return deserialize<_i41.GameSubmitTurnRequest>(data['data']);
     }
     if (dataClassName.startsWith('serverpod.')) {
       data['className'] = dataClassName.substring(10);
@@ -2171,14 +2341,16 @@ class Protocol extends _i1.SerializationManagerServer {
         return _i17.GameEvent.t;
       case _i21.GameLobbyConnection:
         return _i21.GameLobbyConnection.t;
-      case _i24.GameMatch:
-        return _i24.GameMatch.t;
-      case _i28.GameParticipant:
-        return _i28.GameParticipant.t;
-      case _i32.GameRecipientSnapshot:
-        return _i32.GameRecipientSnapshot.t;
-      case _i33.GameReplayEntry:
-        return _i33.GameReplayEntry.t;
+      case _i22.GameLobbyListing:
+        return _i22.GameLobbyListing.t;
+      case _i26.GameMatch:
+        return _i26.GameMatch.t;
+      case _i30.GameParticipant:
+        return _i30.GameParticipant.t;
+      case _i36.GameRecipientSnapshot:
+        return _i36.GameRecipientSnapshot.t;
+      case _i37.GameReplayEntry:
+        return _i37.GameReplayEntry.t;
     }
     return null;
   }

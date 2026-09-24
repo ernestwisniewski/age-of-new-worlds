@@ -21,12 +21,19 @@ abstract class GameLobbyView implements _i1.SerializableModel {
     required this.match,
     required this.participants,
     required this.canStart,
-  });
+    String? visibility,
+    String? name,
+    this.inviteCode,
+  }) : visibility = visibility ?? 'private',
+       name = name ?? '';
 
   factory GameLobbyView({
     required _i2.GameMatchView match,
     required List<_i3.GameLobbyParticipantView> participants,
     required bool canStart,
+    String? visibility,
+    String? name,
+    String? inviteCode,
   }) = _GameLobbyViewImpl;
 
   factory GameLobbyView.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -39,6 +46,9 @@ abstract class GameLobbyView implements _i1.SerializableModel {
             jsonSerialization['participants'],
           ),
       canStart: _i1.BoolJsonExtension.fromJson(jsonSerialization['canStart']),
+      visibility: jsonSerialization['visibility'] as String?,
+      name: jsonSerialization['name'] as String?,
+      inviteCode: jsonSerialization['inviteCode'] as String?,
     );
   }
 
@@ -48,6 +58,12 @@ abstract class GameLobbyView implements _i1.SerializableModel {
 
   bool canStart;
 
+  String visibility;
+
+  String name;
+
+  String? inviteCode;
+
   /// Returns a shallow copy of this [GameLobbyView]
   /// with some or all fields replaced by the given arguments.
   @_i1.useResult
@@ -55,6 +71,9 @@ abstract class GameLobbyView implements _i1.SerializableModel {
     _i2.GameMatchView? match,
     List<_i3.GameLobbyParticipantView>? participants,
     bool? canStart,
+    String? visibility,
+    String? name,
+    String? inviteCode,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -63,6 +82,9 @@ abstract class GameLobbyView implements _i1.SerializableModel {
       'match': match.toJson(),
       'participants': participants.toJson(valueToJson: (v) => v.toJson()),
       'canStart': canStart,
+      'visibility': visibility,
+      'name': name,
+      if (inviteCode != null) 'inviteCode': inviteCode,
     };
   }
 
@@ -72,15 +94,23 @@ abstract class GameLobbyView implements _i1.SerializableModel {
   }
 }
 
+class _Undefined {}
+
 class _GameLobbyViewImpl extends GameLobbyView {
   _GameLobbyViewImpl({
     required _i2.GameMatchView match,
     required List<_i3.GameLobbyParticipantView> participants,
     required bool canStart,
+    String? visibility,
+    String? name,
+    String? inviteCode,
   }) : super._(
          match: match,
          participants: participants,
          canStart: canStart,
+         visibility: visibility,
+         name: name,
+         inviteCode: inviteCode,
        );
 
   /// Returns a shallow copy of this [GameLobbyView]
@@ -91,12 +121,18 @@ class _GameLobbyViewImpl extends GameLobbyView {
     _i2.GameMatchView? match,
     List<_i3.GameLobbyParticipantView>? participants,
     bool? canStart,
+    String? visibility,
+    String? name,
+    Object? inviteCode = _Undefined,
   }) {
     return GameLobbyView(
       match: match ?? this.match.copyWith(),
       participants:
           participants ?? this.participants.map((e0) => e0.copyWith()).toList(),
       canStart: canStart ?? this.canStart,
+      visibility: visibility ?? this.visibility,
+      name: name ?? this.name,
+      inviteCode: inviteCode is String? ? inviteCode : this.inviteCode,
     );
   }
 }

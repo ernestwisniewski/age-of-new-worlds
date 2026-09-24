@@ -2,3 +2,4 @@ class: GameJoinMatchRequest
 fields:
   matchId: String
   playerId: String
+  inviteCode: String?

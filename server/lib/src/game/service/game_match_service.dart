@@ -9,6 +9,8 @@ import 'package:serverpod/serverpod.dart';
 part 'game_match_service_commands.dart';
 part 'game_match_service_activity.dart';
 part 'game_match_service_creation.dart';
+part 'game_match_service_admission.dart';
+part 'game_match_service_discovery.dart';
 part 'game_match_service_history.dart';
 part 'game_match_service_lifecycle.dart';
 part 'game_match_service_membership.dart';
@@ -43,6 +45,17 @@ final class GameMatchService {
 
   Future<List<GameMatchView>> listMatches(Session session) =>
       _listMatches(session);
+
+  Future<GamePublicLobbyPage> publicLobbies(
+    Session session, {
+    int? beforeListingId,
+  }) => _publicLobbies(session, beforeListingId);
+
+  Future<GameLobbyView> joinInvitation(
+    Session session,
+    String inviteCode, {
+    String? preferredCountry,
+  }) => _joinInvitation(session, inviteCode, preferredCountry);
 
   Future<GameMatchHistoryPage> matchHistory(
     Session session, {

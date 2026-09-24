@@ -162,6 +162,7 @@ final class _GameEndpointJourney {
     final created = await endpoint.createMatch(
       ownerSession,
       game.GameCreateMatchRequest(
+        visibility: 'public',
         mapId: 'postgres-game-map',
         mapDocument: _mapDocument(),
         scenarioDocument: _scenarioDocument(),

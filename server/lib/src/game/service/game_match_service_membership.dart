@@ -5,6 +5,7 @@ Future<GameResync> _joinMatch(Session session, GameJoinMatchRequest request) {
     userIdentifier: _requireUser(session),
     matchId: _identifier(request.matchId, 'matchId'),
     playerId: _identifier(request.playerId, 'playerId'),
+    inviteCode: request.inviteCode,
   );
   return session.db.transaction(
     (transaction) => _joinTransaction(session, transaction, claim),
@@ -30,6 +31,13 @@ Future<GameResync> _joinTransaction(
     lock: true,
   );
   _assertUserCanClaim(existingUser, claim.playerId);
+  await _requireAdmission(
+    session,
+    transaction,
+    match,
+    existingUser,
+    claim.inviteCode,
+  );
   if (match.state != _matchStateLobby &&
       (existingUser == null || !_isActiveParticipant(existingUser))) {
     throw _error(
@@ -172,9 +180,11 @@ final class _ParticipantClaim {
     required this.userIdentifier,
     required this.matchId,
     required this.playerId,
+    this.inviteCode,
   });
 
   final String userIdentifier;
   final String matchId;
   final String playerId;
+  final String? inviteCode;
 }

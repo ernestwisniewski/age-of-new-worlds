@@ -1,0 +1,7 @@
+class: GamePublicLobbyView
+fields:
+  match: GameMatchView
+  name: String
+  availableSeats: List<GameLobbySeatView>
+  occupiedSeats: int
+  totalSeats: int

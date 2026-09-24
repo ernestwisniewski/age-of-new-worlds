@@ -3,3 +3,6 @@ fields:
   match: GameMatchView
   participants: List<GameLobbyParticipantView>
   canStart: bool
+  visibility: String, default='private'
+  name: String, default=''
+  inviteCode: String?

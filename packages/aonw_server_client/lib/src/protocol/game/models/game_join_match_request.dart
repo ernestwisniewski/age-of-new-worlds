@@ -17,11 +17,13 @@ abstract class GameJoinMatchRequest implements _i1.SerializableModel {
   GameJoinMatchRequest._({
     required this.matchId,
     required this.playerId,
+    this.inviteCode,
   });
 
   factory GameJoinMatchRequest({
     required String matchId,
     required String playerId,
+    String? inviteCode,
   }) = _GameJoinMatchRequestImpl;
 
   factory GameJoinMatchRequest.fromJson(
@@ -30,6 +32,7 @@ abstract class GameJoinMatchRequest implements _i1.SerializableModel {
     return GameJoinMatchRequest(
       matchId: jsonSerialization['matchId'] as String,
       playerId: jsonSerialization['playerId'] as String,
+      inviteCode: jsonSerialization['inviteCode'] as String?,
     );
   }
 
@@ -37,12 +40,15 @@ abstract class GameJoinMatchRequest implements _i1.SerializableModel {
 
   String playerId;
 
+  String? inviteCode;
+
   /// Returns a shallow copy of this [GameJoinMatchRequest]
   /// with some or all fields replaced by the given arguments.
   @_i1.useResult
   GameJoinMatchRequest copyWith({
     String? matchId,
     String? playerId,
+    String? inviteCode,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -50,6 +56,7 @@ abstract class GameJoinMatchRequest implements _i1.SerializableModel {
       '__className__': 'GameJoinMatchRequest',
       'matchId': matchId,
       'playerId': playerId,
+      if (inviteCode != null) 'inviteCode': inviteCode,
     };
   }
 
@@ -59,13 +66,17 @@ abstract class GameJoinMatchRequest implements _i1.SerializableModel {
   }
 }
 
+class _Undefined {}
+
 class _GameJoinMatchRequestImpl extends GameJoinMatchRequest {
   _GameJoinMatchRequestImpl({
     required String matchId,
     required String playerId,
+    String? inviteCode,
   }) : super._(
          matchId: matchId,
          playerId: playerId,
+         inviteCode: inviteCode,
        );
 
   /// Returns a shallow copy of this [GameJoinMatchRequest]
@@ -75,10 +86,12 @@ class _GameJoinMatchRequestImpl extends GameJoinMatchRequest {
   GameJoinMatchRequest copyWith({
     String? matchId,
     String? playerId,
+    Object? inviteCode = _Undefined,
   }) {
     return GameJoinMatchRequest(
       matchId: matchId ?? this.matchId,
       playerId: playerId ?? this.playerId,
+      inviteCode: inviteCode is String? ? inviteCode : this.inviteCode,
     );
   }
 }

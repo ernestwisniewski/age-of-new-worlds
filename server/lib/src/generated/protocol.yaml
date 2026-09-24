@@ -28,6 +28,8 @@ game:
   - createMatch:
   - joinMatch:
   - listMatches:
+  - publicLobbies:
+  - joinInvitation:
   - matchHistory:
   - replayFrame:
   - replayQuery:

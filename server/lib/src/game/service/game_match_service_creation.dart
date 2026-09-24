@@ -76,6 +76,7 @@ _PreparedCreation _preparedCreation({
   }
   _requireHumanParticipantState(state, creatorPlayerId);
   return _PreparedCreation(
+    publication: _LobbyPublication.fromRequest(request),
     mapId: mapId,
     rulesetId: rulesetId,
     creatorPlayerId: creatorPlayerId,
@@ -108,6 +109,11 @@ Future<GameMatchView> _persistCreatedMatch(
     prepared.matchRow(now),
     transaction: transaction,
   );
+  await GameLobbyListing.db.insertRow(
+    session,
+    prepared.publication.listing(row.id!),
+    transaction: transaction,
+  );
   await GameParticipant.db.insertRow(
     session,
     GameParticipant(
@@ -133,6 +139,7 @@ Future<GameMatchView> _persistCreatedMatch(
 
 final class _PreparedCreation {
   const _PreparedCreation({
+    required this.publication,
     required this.mapId,
     required this.rulesetId,
     required this.creatorPlayerId,
@@ -147,6 +154,7 @@ final class _PreparedCreation {
     required this.recipients,
   });
 
+  final _LobbyPublication publication;
   final String mapId;
   final String rulesetId;
   final String creatorPlayerId;

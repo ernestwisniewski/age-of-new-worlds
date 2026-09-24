@@ -533,6 +533,49 @@ class Endpoints extends _i1.EndpointDispatch {
               ) async =>
                   (endpoints['game'] as _i11.GameEndpoint).listMatches(session),
         ),
+        'publicLobbies': _i1.MethodConnector(
+          name: 'publicLobbies',
+          params: {
+            'beforeListingId': _i1.ParameterDescription(
+              name: 'beforeListingId',
+              type: _i1.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _i1.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['game'] as _i11.GameEndpoint).publicLobbies(
+                session,
+                beforeListingId: params['beforeListingId'],
+              ),
+        ),
+        'joinInvitation': _i1.MethodConnector(
+          name: 'joinInvitation',
+          params: {
+            'inviteCode': _i1.ParameterDescription(
+              name: 'inviteCode',
+              type: _i1.getType<String>(),
+              nullable: false,
+            ),
+            'preferredCountry': _i1.ParameterDescription(
+              name: 'preferredCountry',
+              type: _i1.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _i1.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['game'] as _i11.GameEndpoint).joinInvitation(
+                    session,
+                    params['inviteCode'],
+                    preferredCountry: params['preferredCountry'],
+                  ),
+        ),
         'matchHistory': _i1.MethodConnector(
           name: 'matchHistory',
           params: {

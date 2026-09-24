@@ -23,6 +23,21 @@ final class GameEndpoint extends Endpoint {
   Future<List<GameMatchView>> listMatches(Session session) =>
       _service.listMatches(session);
 
+  Future<GamePublicLobbyPage> publicLobbies(
+    Session session, {
+    int? beforeListingId,
+  }) => _service.publicLobbies(session, beforeListingId: beforeListingId);
+
+  Future<GameLobbyView> joinInvitation(
+    Session session,
+    String inviteCode, {
+    String? preferredCountry,
+  }) => _service.joinInvitation(
+    session,
+    inviteCode,
+    preferredCountry: preferredCountry,
+  );
+
   Future<GameMatchHistoryPage> matchHistory(
     Session session, {
     int? beforeParticipantId,
