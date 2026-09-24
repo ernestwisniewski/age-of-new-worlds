@@ -62,3 +62,12 @@ checks still reject signature, allocation, bytes, payload, work, sample-count,
 workload-census and schema regressions. The baseline's pre-existing resource-offer
 rows were also sorted to satisfy its strict key-order validation; their budgets
 and signatures did not change.
+
+## Client API 42 query transport
+
+Two independent reports have identical structural results for all 300
+workloads. All 294 previous numerical ceilings and minimum iteration counts are
+preserved. Exactly 97 client JSON signatures change for API 42; no engine
+or non-JSON runtime signature changes. Six new workloads exercise complete page
+and timeline response mapping/serialization with 0, 64 and 2048 entries.
+The review manifest is `activity-query-performance.json`.

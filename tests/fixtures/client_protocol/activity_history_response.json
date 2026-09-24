@@ -1,0 +1,41 @@
+{
+  "apiVersion": 42,
+  "outcome": {
+    "status": "success",
+    "response": {
+      "type": "query",
+      "result": {
+        "type": "activityHistory",
+        "stamp": {
+          "revision": 11,
+          "stateDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mapHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "rulesetHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "recipientPlayerId": "player-1",
+        "currentTurn": 7,
+        "startedAtRevision": 7,
+        "truncated": false,
+        "category": null,
+        "nextBeforeSequence": null,
+        "entries": [
+          {
+            "sequence": 1,
+            "revision": 11,
+            "turn": 7,
+            "category": "other",
+            "subjects": {
+              "units": [],
+              "cities": []
+            },
+            "event": {
+              "type": "playerResigned",
+              "turn": 7,
+              "playerId": "player-2"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

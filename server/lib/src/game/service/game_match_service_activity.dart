@@ -23,3 +23,40 @@ Future<List<Map<String, Object?>>> _loadActivityHistories(
   }
   return histories;
 }
+
+bool _isActivityQuery(Map<String, Object?> query) =>
+    query['type'] == 'activityHistory' || query['type'] == 'activityTimeline';
+
+Future<Map<String, Object?>?> _recipientActivityHistory(
+  Session session,
+  Transaction transaction,
+  int matchId,
+  String playerId,
+) async {
+  final row = await _snapshot(
+    session,
+    matchId,
+    playerId,
+    transaction: transaction,
+  );
+  final document = row.activityHistoryJson;
+  return document == null
+      ? null
+      : decodeGameObjectDocument(document, 'activityHistory');
+}
+
+Map<String, Object?> _replayActivityHistory(
+  Map<String, Object?> result,
+  String recipient,
+) {
+  for (final value in _list(
+    result['activityHistories'],
+    'replay.activityHistories',
+  )) {
+    final history = _object(value, 'replay.activityHistory');
+    if (history['recipientPlayerId'] == recipient) return history;
+  }
+  throw StateError(
+    'Verified replay omitted the authenticated recipient journal.',
+  );
+}

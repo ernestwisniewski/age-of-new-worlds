@@ -154,6 +154,7 @@ fn player_query_returns_one_owned_recipient_safe_response() {
     unsafe { aonw_server_native_response_free(create_response) };
 
     let query = PlayerQueryServerRequestDto {
+        activity_history: None,
         api_version: SERVER_HOST_API_VERSION,
         authenticated_actor_player_id: "player-1".to_owned(),
         query: ClientQueryDto::Reachable {

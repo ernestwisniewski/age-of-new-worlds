@@ -38,6 +38,7 @@ void main() {
       jsonEncode({
         'apiVersion': aonwServerHostApiVersion,
         'authenticatedActorPlayerId': 'player-1',
+        'activityHistory': null,
         'query': {
           'type': 'reachable',
           'expectedRevision': state['revision'],

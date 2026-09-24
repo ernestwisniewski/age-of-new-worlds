@@ -11,6 +11,16 @@ use serde::{Deserialize, Serialize};
     deny_unknown_fields
 )]
 pub enum ClientQueryDto {
+    /// Recipient-owned durable milestones, filtered and newest first.
+    ActivityHistory {
+        expected_revision: u64,
+        #[serde(deserialize_with = "Option::deserialize")]
+        before_sequence: Option<u64>,
+        #[serde(deserialize_with = "Option::deserialize")]
+        category: Option<crate::activity::ActivityCategoryDto>,
+    },
+    /// Per-turn counts across the entire retained recipient journal.
+    ActivityTimeline { expected_revision: u64 },
     /// Resource choices scoped to the authenticated recipient and a known contact.
     ResourceTradeOffers {
         expected_revision: u64,

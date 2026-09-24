@@ -9,6 +9,7 @@ part 'protocol_response_fixture.dart';
 void main() {
   test('capability parser covers the complete current engine feature set', () {
     const featureWires = [
+      'activityHistory',
       'resourceTradeOffers',
       'artifacts',
       'cities',

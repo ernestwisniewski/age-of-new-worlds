@@ -16,7 +16,7 @@ pub use codec::ServerHostCodecError;
 pub use replay::*;
 
 /// The only stateless server-host protocol version accepted by this build.
-pub const SERVER_HOST_API_VERSION: u16 = 4;
+pub const SERVER_HOST_API_VERSION: u16 = 5;
 /// Maximum accepted native host request, including one canonical state.
 pub const MAX_SERVER_HOST_REQUEST_JSON_BYTES: usize = 32 * 1024 * 1024;
 /// Maximum emitted native host response, including all recipient projections.
@@ -146,6 +146,9 @@ pub struct PlayerQueryServerRequestDto {
     pub ruleset_hash: String,
     /// Canonical state loaded by the Serverpod request.
     pub state: GameStateDto,
+    /// Only the authenticated recipient's server-owned auxiliary checkpoint.
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub activity_history: Option<crate::activity::ActivityHistoryDto>,
 }
 
 /// Stable error codes emitted by the stateless native host.

@@ -1,0 +1,32 @@
+{
+  "apiVersion": 42,
+  "outcome": {
+    "status": "success",
+    "response": {
+      "type": "query",
+      "result": {
+        "type": "activityTimeline",
+        "stamp": {
+          "revision": 11,
+          "stateDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mapHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "rulesetHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "recipientPlayerId": "player-1",
+        "currentTurn": 7,
+        "startedAtRevision": 7,
+        "truncated": false,
+        "points": [
+          {
+            "turn": 7,
+            "combat": 0,
+            "city": 0,
+            "diplomacy": 0,
+            "technology": 0,
+            "other": 1
+          }
+        ]
+      }
+    }
+  }
+}

@@ -70,6 +70,12 @@ pub fn decode_client_player_query<R>(
     execute: impl for<'query> FnOnce(GameQuery<'query>) -> R,
 ) -> Result<R, PlayerQueryMappingError> {
     match query {
+        ClientQueryDto::ActivityHistory { .. } | ClientQueryDto::ActivityTimeline { .. } => {
+            Err(PlayerQueryMappingError::new(
+                "activity_history_unavailable",
+                "auxiliary queries require a recipient journal",
+            ))
+        }
         ClientQueryDto::ResourceTradeOffers {
             expected_revision,
             counterpart_player_id,

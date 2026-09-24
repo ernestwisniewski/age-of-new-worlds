@@ -1,0 +1,10 @@
+{
+  "apiVersion": 42,
+  "request": {
+    "type": "query",
+    "query": {
+      "type": "activityTimeline",
+      "expectedRevision": 11
+    }
+  }
+}

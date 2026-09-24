@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:aonw_engine_client/src/api.dart';
 import 'package:aonw_engine_client/src/native_identity.dart';
+import 'package:aonw_engine_client/src/protocol_activity_values.dart';
 import 'package:aonw_engine_client/src/protocol_ai.dart';
 import 'package:aonw_engine_client/src/protocol_city_view.dart';
 import 'package:aonw_engine_client/src/protocol_coordinate.dart';
@@ -12,6 +13,8 @@ import 'package:aonw_engine_client/src/protocol_research_values.dart';
 import 'package:aonw_engine_client/src/protocol_response.dart';
 import 'package:aonw_engine_client/src/protocol_values.dart';
 
+export 'protocol_activity_timeline.dart';
+export 'protocol_activity_values.dart';
 export 'protocol_ai.dart';
 export 'protocol_artifact.dart';
 export 'protocol_city_view.dart';
@@ -39,6 +42,7 @@ export 'protocol_values.dart';
 export 'protocol_victory_guidance.dart';
 
 part 'protocol_city_request.dart';
+part 'protocol_activity_request.dart';
 part 'protocol_empire_request.dart';
 part 'protocol_artifact_request.dart';
 part 'protocol_diplomacy_request.dart';

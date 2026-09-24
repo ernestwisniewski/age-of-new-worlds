@@ -1,5 +1,7 @@
 //! Local/server parity and privacy contract for authenticated player queries.
 
+#[path = "player_query/activity.rs"]
+mod activity;
 #[path = "player_query/city_economy.rs"]
 mod city_economy;
 #[path = "player_query/diplomacy_history.rs"]
@@ -175,6 +177,7 @@ fn request(
     query: ClientQueryDto,
 ) -> PlayerQueryServerRequestDto {
     PlayerQueryServerRequestDto {
+        activity_history: None,
         api_version: SERVER_HOST_API_VERSION,
         authenticated_actor_player_id: actor.to_owned(),
         query,

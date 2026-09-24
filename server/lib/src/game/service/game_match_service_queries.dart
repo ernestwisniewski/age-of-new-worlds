@@ -38,12 +38,21 @@ Future<GamePlayerQueryOutcome> _query(
         expectedRulesetHash: match.rulesetHash,
       ),
     );
+    final activityHistory = _isActivityQuery(query)
+        ? await _recipientActivityHistory(
+            session,
+            transaction,
+            match.id!,
+            participant.playerId,
+          )
+        : null;
     final outcome = _translateNative(
       () => service._native.queryPlayer(
         content: content,
         authenticatedActorPlayerId: participant.playerId,
         query: query,
         canonicalState: state,
+        activityHistory: activityHistory,
       ),
     );
     _validateQueryOutcome(outcome);

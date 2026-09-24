@@ -4,6 +4,8 @@ use crate::{
     CoordinateDto, GameOutcomeDto, PlayerCountryDto, PlayerKindDto, PlayerTurnStateDto, TurnModeDto,
 };
 
+mod activity;
+pub use activity::ActivityTimelinePointDto;
 mod artifact;
 mod city;
 mod city_economy;

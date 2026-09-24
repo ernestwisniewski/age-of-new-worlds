@@ -158,6 +158,7 @@ extension _GameEndpointReplay on _GameEndpointJourney {
     final result = _object(outcome['result']);
     expect(result['type'], 'cityPlanning');
     expect(result['stamp'], stamp);
+    await _verifyReplayActivity(joined, session, player, initialFrame, decoded);
   }
 
   Future<void> _verifyReplayDrift(_JoinedMatch joined) async {
@@ -210,3 +211,40 @@ Future<void> _expectReplayError(Future<Object?> operation, String code) =>
         isA<game.GameException>().having((error) => error.code, 'code', code),
       ),
     );
+
+Future<void> _verifyReplayActivity(
+  _JoinedMatch joined,
+  Session session,
+  String player,
+  Map<String, Object?> initial,
+  Map<String, Object?> finalFrame,
+) async {
+  for (final frame in [initial, finalFrame, initial]) {
+    final stamp = _object(_object(frame['snapshot'])['stamp']);
+    final response = await joined.endpoint.replayQuery(
+      session,
+      game.GamePlayerQueryRequest(
+        matchId: joined.created.matchId,
+        queryJson: jsonEncode({
+          'type': 'activityHistory',
+          'expectedRevision': stamp['revision'],
+          'beforeSequence': null,
+          'category': null,
+        }),
+      ),
+      frame['position']! as int,
+    );
+    final result = _object(_object(jsonDecode(response.outcomeJson))['result']);
+    expect(result['recipientPlayerId'], player);
+    expect(result['stamp'], stamp);
+    final entries = result['entries']! as List<Object?>;
+    if (frame['position'] == 0) {
+      expect(entries, isEmpty);
+    } else {
+      expect(
+        entries.map((e) => _object(_object(e)['event'])['type']),
+        contains('playerResigned'),
+      );
+    }
+  }
+}

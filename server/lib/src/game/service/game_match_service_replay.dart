@@ -53,6 +53,9 @@ Future<GamePlayerQueryOutcome> _replayQuery(
       authenticatedActorPlayerId: access.playerId,
       query: query,
       canonicalState: _object(result['state'], 'replay.state'),
+      activityHistory: _isActivityQuery(query)
+          ? _replayActivityHistory(result, access.playerId)
+          : null,
     ),
   );
   _validateQueryOutcome(outcome);

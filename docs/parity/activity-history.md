@@ -71,12 +71,12 @@ journal continuity between retained segments; random seeks restore the selected
 checkpoint before applying its commands. Canonical state, digest and behavior
 fingerprint remain unchanged.
 
-The client transport and Flutter history/timeline panels remain the next
-integration stage. Client API 41 is unchanged.
+Client API 42 exposes recipient-owned history and timeline queries. Flutter
+history/timeline panels are the next presentation stage.
 
 ## Stateless server storage
 
-Host API 4 requires a complete trusted journal collection with player, submit and
+Host API 5 retains the API 4 requirement of a complete trusted journal collection with player, submit and
 system commands. The host validates it against the locked canonical checkpoint,
 captures disclosed historical subjects from its existing before/after views, and
 uses the same append/retention policy as local sessions. Rejected commands leave
@@ -92,8 +92,10 @@ the durable archive. No player request may supply an archive.
 Replay batch continuations carry every journal alongside their server-only
 canonical checkpoint. This preserves the original recording boundary and event
 sequences across the 256-command batch limit. Only the selected recipient's
-snapshot and observed command enter the public replay response. Per-recipient
-history reads will use the shared client query contract in the next stage.
+snapshot and observed command enter the public replay response. Host API 5 adds
+an explicitly nullable own journal to trusted query requests. Serverpod supplies
+only the authenticated recipient archive from the locked snapshot or verified
+replay checkpoint; it never takes auxiliary history from client input.
 
 Server validation: all 28 PostgreSQL integration tests and 115 server unit and
 architecture tests pass, including command
@@ -120,3 +122,24 @@ its canonical digest. Runtime integration suites continue in the migration gate.
 All-target Clippy and Rust architecture checks pass. The explicit allocation
 review and two identical 294-workload reports are documented in
 [`activity-history-performance.md`](activity-history-performance.md).
+
+## Shared activity queries
+
+Client API 42 adds `activityHistory` (required nullable category and exclusive
+`beforeSequence`) and `activityTimeline`, both bound to `expectedRevision`.
+Neither accepts an actor or archive. Local and online adapters call the same
+contract-mapping query over `ActivityHistory`, preserving its 64-entry pages,
+retention, starting revision and category counts. Stable errors distinguish
+stale revisions and invalid cursors. Auxiliary reads do not enter the canonical
+query/cache layer or mutate save/replay documents.
+
+The SDK preserves immutable, typed historical subjects, entries and timeline
+points. It rejects future revisions/turns, out-of-order sequences, mismatched
+filters, invalid cursors, excessive page/retention bounds and unknown fields.
+Four JSON fixtures are shared between the Rust contract and Dart parser suites.
+
+Validation: 35 Rust client contract tests, 16 local/server query tests, 145 SDK
+tests and 28 PostgreSQL integrations pass. The integration suite queries both
+recipients and seeks replay history forward/backward without leaking later facts.
+The schema-3 replay document checksum is updated after the prior durability
+change; the canonical digest and behavior-4 identity are unchanged.

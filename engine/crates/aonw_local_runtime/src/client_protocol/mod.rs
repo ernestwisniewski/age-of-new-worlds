@@ -1,7 +1,9 @@
+mod activity;
 mod ai_turn;
 mod decode;
 mod encode;
 mod persistence_open;
+mod query;
 
 use std::fmt::Write as _;
 
@@ -132,15 +134,7 @@ impl ClientProtocol {
                 }),
                 Err(error) => runtime_failure(error),
             },
-            ClientRequestBodyDto::Query { query } => match decode::query(query) {
-                Ok(query) => match runtime.query(&query) {
-                    Ok(result) => success(ClientResponseBodyDto::Query {
-                        result: encode::query_result(&result),
-                    }),
-                    Err(error) => runtime_failure(error),
-                },
-                Err(error) => error.into_response(),
-            },
+            ClientRequestBodyDto::Query { query } => query::dispatch(runtime, query),
             ClientRequestBodyDto::Dispatch { command } => match decode::command(command) {
                 Ok(command) => dispatch_command(runtime, command),
                 Err(error) => error.into_response(),

@@ -199,6 +199,7 @@ final class GameNativeRuntime {
     required String authenticatedActorPlayerId,
     required Map<String, Object?> query,
     required Map<String, Object?> canonicalState,
+    Map<String, Object?>? activityHistory,
   }) {
     try {
       final response = _host.queryPlayerJson(
@@ -210,6 +211,7 @@ final class GameNativeRuntime {
           'mapHash': content.mapHash,
           'rulesetHash': content.rulesetHash,
           'state': canonicalState,
+          'activityHistory': activityHistory,
         }),
       );
       return _result(response, 'playerQueryExecuted');

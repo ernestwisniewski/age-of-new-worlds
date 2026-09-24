@@ -9,6 +9,12 @@ use aonw_domain::HexCoord;
 
 pub(crate) fn query(query: ClientQueryDto) -> Result<RuntimeQuery, ClientDecodeError> {
     match query {
+        ClientQueryDto::ActivityHistory { .. } | ClientQueryDto::ActivityTimeline { .. } => {
+            Err(ClientDecodeError::new(
+                "activity_history_unavailable",
+                "auxiliary queries require a recipient journal",
+            ))
+        }
         query @ (ClientQueryDto::ResourceTradeOffers { .. }
         | ClientQueryDto::DiplomacyHistory { .. }) => diplomacy(query),
         ClientQueryDto::EmpireOverview { expected_revision } => {

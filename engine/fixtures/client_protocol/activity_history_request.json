@@ -1,0 +1,12 @@
+{
+  "apiVersion": 42,
+  "request": {
+    "type": "query",
+    "query": {
+      "type": "activityHistory",
+      "expectedRevision": 11,
+      "beforeSequence": null,
+      "category": null
+    }
+  }
+}

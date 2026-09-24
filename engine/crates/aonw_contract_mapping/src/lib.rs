@@ -9,9 +9,9 @@
 mod activity;
 mod client_projection;
 pub use activity::{
-    ActivityMappingError, decode_activity_category, decode_activity_histories,
-    decode_activity_history, encode_activity_category, encode_activity_history,
-    encode_activity_record,
+    ActivityMappingError, ActivityQuery, activity_query_error_code, decode_activity_category,
+    decode_activity_histories, decode_activity_history, decode_activity_query,
+    encode_activity_category, encode_activity_history, encode_activity_record, query_activity,
 };
 mod client_rejection;
 mod game_state_mapping;

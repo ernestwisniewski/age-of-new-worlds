@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 mod activity;
+mod activity_query;
 
 use std::sync::Arc;
 
@@ -270,6 +271,9 @@ pub fn query_player_dto(
         .map_err(|error| ServerBoundaryError::InvalidAuthenticatedActor(error.to_string()))?;
     let state = decode_game_state(request.state)
         .map_err(|error| ServerBoundaryError::InvalidCanonicalState(error.to_string()))?;
+    if let Some(query) = aonw_contract_mapping::decode_activity_query(&request.query) {
+        return activity_query::execute(&world, &state, &actor, request.activity_history, query);
+    }
     let request_actor = actor.clone();
     match decode_client_player_query(request.query, move |query| {
         query_player(PlayerQueryRequest {

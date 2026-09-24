@@ -13,6 +13,8 @@ use aonw_projection::activity::history::{
 
 use crate::encode_client_stamp;
 
+mod query;
+pub use query::{ActivityQuery, activity_query_error_code, decode_activity_query, query_activity};
 mod subjects;
 #[cfg(test)]
 mod tests;

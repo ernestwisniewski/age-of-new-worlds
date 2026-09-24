@@ -147,7 +147,7 @@ fn assert_failure(outcome: ServerPlayerQueryOutcomeDto, code: &str) {
     assert_eq!(error.code, code);
 }
 
-fn opened(f: &support::Fixture, actor: &str) -> LocalRuntime {
+pub(super) fn opened(f: &support::Fixture, actor: &str) -> LocalRuntime {
     let mut local = LocalRuntime::default();
     local
         .open(OpenSession::from_state(
@@ -160,7 +160,7 @@ fn opened(f: &support::Fixture, actor: &str) -> LocalRuntime {
     local
 }
 
-fn history_fixture() -> support::Fixture {
+pub(super) fn history_fixture() -> support::Fixture {
     let f = fixture([]);
     let ids = [player("player-1"), player("player-2"), player("player-3")];
     let identity = MatchIdentity::try_new(

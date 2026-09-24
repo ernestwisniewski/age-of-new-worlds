@@ -120,6 +120,30 @@ pub enum ClientEvidenceDto {
     deny_unknown_fields
 )]
 pub enum ClientQueryResultDto {
+    /// Engine-filtered durable milestones, bounded by the shared page size.
+    #[allow(missing_docs)]
+    ActivityHistory {
+        stamp: ClientSessionStampDto,
+        recipient_player_id: String,
+        current_turn: u32,
+        started_at_revision: u64,
+        truncated: bool,
+        #[serde(deserialize_with = "Option::deserialize")]
+        category: Option<crate::activity::ActivityCategoryDto>,
+        #[serde(deserialize_with = "Option::deserialize")]
+        next_before_sequence: Option<u64>,
+        entries: Vec<crate::activity::ActivityRecordDto>,
+    },
+    /// Disjoint category counts over retained recipient history.
+    #[allow(missing_docs)]
+    ActivityTimeline {
+        stamp: ClientSessionStampDto,
+        recipient_player_id: String,
+        current_turn: u32,
+        started_at_revision: u64,
+        truncated: bool,
+        points: Vec<super::ActivityTimelinePointDto>,
+    },
     /// Bounded purchases and exchanges without foreign inventory details.
     ResourceTradeOffers {
         /// Exact query identity.

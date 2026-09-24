@@ -1,3 +1,5 @@
+import 'package:aonw_engine_client/src/protocol_activity_timeline.dart';
+import 'package:aonw_engine_client/src/protocol_activity_values.dart';
 import 'package:aonw_engine_client/src/protocol_city_view.dart';
 import 'package:aonw_engine_client/src/protocol_coordinate.dart';
 import 'package:aonw_engine_client/src/protocol_evidence.dart';
@@ -10,6 +12,7 @@ import 'package:aonw_engine_client/src/protocol_player_view.dart';
 import 'package:aonw_engine_client/src/protocol_research_values.dart';
 import 'package:aonw_engine_client/src/protocol_values.dart';
 
+part 'protocol_activity_query.dart';
 part 'protocol_city_planning_query.dart';
 part 'protocol_diplomacy_history.dart';
 part 'protocol_resource_trade_offers.dart';
@@ -49,6 +52,8 @@ typedef _QueryResultParser =
     AonwQueryResult Function(Map<String, Object?> value);
 
 final Map<String, _QueryResultParser> _queryResultParsers = {
+  'activityHistory': AonwActivityHistoryResult.fromJson,
+  'activityTimeline': AonwActivityTimelineResult.fromJson,
   'resourceTradeOffers': AonwResourceTradeOffersResult.fromJson,
   'diplomacyHistory': AonwDiplomacyHistoryResult.fromJson,
   'empireOverview': AonwEmpireOverviewResult.fromJson,

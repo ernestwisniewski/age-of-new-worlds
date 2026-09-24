@@ -1,7 +1,11 @@
 use super::{map, report_with_setup, signature_bytes, turn_support};
 use aonw_content::RulesetDefinition;
-use aonw_contract_mapping::{encode_activity_history, encode_activity_record};
-use aonw_contracts::client::ClientEventDto;
+use aonw_contract_mapping::{
+    ActivityQuery, encode_activity_history, encode_activity_record, query_activity,
+};
+use aonw_contracts::client::{
+    CLIENT_API_VERSION, ClientEventDto, ClientOutcomeDto, ClientResponseBodyDto, ClientResponseDto,
+};
 use aonw_domain::StateRevision;
 use aonw_projection::activity::history::{ActivityBatch, ActivityHistory, ActivityRecordData};
 use aonw_projection::activity::{ActivityCategory, ActivitySubjectsView};
@@ -72,6 +76,50 @@ pub(super) fn benchmark() {
                 let json = encode_activity_history(&history)
                     .to_json()
                     .expect("archive");
+                (signature_bytes(&json), json.len())
+            },
+        );
+        benchmark_queries(&history, &actor, after, count);
+    }
+}
+
+fn benchmark_queries(
+    history: &ActivityHistory<ClientEventDto>,
+    actor: &aonw_domain::PlayerId,
+    after: aonw_projection::SessionStamp,
+    count: u32,
+) {
+    for (name, query) in [
+        (
+            "page",
+            ActivityQuery::History {
+                expected_revision: 1,
+                before_sequence: None,
+                category: None,
+            },
+        ),
+        (
+            "timeline",
+            ActivityQuery::Timeline {
+                expected_revision: 1,
+            },
+        ),
+    ] {
+        report_with_setup(
+            &format!("runtime_activity_query_{name}_{count}"),
+            1,
+            || (),
+            |()| {
+                let result =
+                    query_activity(history, actor, after, count.div_ceil(4), query).expect("query");
+                let json = ClientResponseDto {
+                    api_version: CLIENT_API_VERSION,
+                    outcome: ClientOutcomeDto::Success {
+                        response: Box::new(ClientResponseBodyDto::Query { result }),
+                    },
+                }
+                .to_json()
+                .expect("response");
                 (signature_bytes(&json), json.len())
             },
         );

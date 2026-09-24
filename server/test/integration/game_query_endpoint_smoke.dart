@@ -4,6 +4,7 @@ import 'package:aonw_server/src/game/game_endpoint.dart';
 import 'package:aonw_server/src/game/native/game_native_runtime.dart';
 import 'package:aonw_server/src/generated/protocol.dart' as game;
 import 'package:test/test.dart';
+import 'package:serverpod/serverpod.dart';
 
 import 'lobby_watch_fixture.dart';
 import 'test_tools/serverpod_test_tools.dart';
@@ -74,6 +75,14 @@ void main() {
         final result = _object(reachableOutcome['result']);
         expect(result['type'], 'reachable');
         expect(result['unitId'], 'unit-1');
+
+        await _verifyEmptyActivity(
+          endpoint,
+          owner,
+          guest,
+          created.matchId,
+          created.revision,
+        );
 
         final invalid = await endpoint.query(
           owner,
@@ -225,4 +234,35 @@ String _matchIdentityDocument() => jsonEncode({
 Map<String, Object?> _object(Object? value) {
   if (value is Map<String, Object?>) return value;
   throw FormatException('Expected an object, got ${value.runtimeType}.');
+}
+
+Future<void> _verifyEmptyActivity(
+  GameEndpoint endpoint,
+  Session owner,
+  Session guest,
+  String matchId,
+  int revision,
+) async {
+  for (final (session, player) in [(owner, 'player-1'), (guest, 'player-2')]) {
+    for (final type in ['activityHistory', 'activityTimeline']) {
+      final response = await endpoint.query(
+        session,
+        game.GamePlayerQueryRequest(
+          matchId: matchId,
+          queryJson: jsonEncode({
+            'type': type,
+            'expectedRevision': revision,
+            if (type == 'activityHistory') ...{
+              'beforeSequence': null,
+              'category': null,
+            },
+          }),
+        ),
+      );
+      final page = _object(_object(jsonDecode(response.outcomeJson))['result']);
+      expect(page['recipientPlayerId'], player);
+      expect(page['startedAtRevision'], revision);
+      expect(page[type == 'activityHistory' ? 'entries' : 'points'], isEmpty);
+    }
+  }
 }

@@ -1,1 +1,1 @@
-{"apiVersion":41,"request":{"type":"dispatch","command":{"type":"moveUnit","expectedRevision":7,"unitId":"unit-1","target":{"col":3,"row":4}}}}
+{"apiVersion":42,"request":{"type":"dispatch","command":{"type":"moveUnit","expectedRevision":7,"unitId":"unit-1","target":{"col":3,"row":4}}}}
