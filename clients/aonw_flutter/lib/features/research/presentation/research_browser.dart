@@ -15,12 +15,14 @@ final class ResearchBrowser extends StatefulWidget {
     required this.catalog,
     required this.details,
     this.recommendations,
+    this.header,
     super.key,
   });
 
   final List<ResearchOptionView> options;
   final Widget catalog;
   final Widget? recommendations;
+  final Widget? header;
   final Widget Function(ResearchOptionView) details;
 
   @override
@@ -46,39 +48,9 @@ final class _ResearchBrowserState extends State<ResearchBrowser> {
     final selected = widget.options
         .where((option) => option.technology == _selected)
         .firstOrNull;
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: Wrap(
-            alignment: WrapAlignment.end,
-            children: [
-              if (!_tree && widget.recommendations != null)
-                TextButton(
-                  key: const ValueKey("research-recommendations-mode"),
-                  onPressed: () => setState(() => _catalog = !_catalog),
-                  child: Text(
-                    copy.text(
-                      _catalog
-                          ? ResearchText.recommendations
-                          : ResearchText.catalog,
-                    ),
-                  ),
-                ),
-              TextButton.icon(
-                key: const ValueKey('research-view-mode'),
-                onPressed: _tree ? _back : () => setState(() => _tree = true),
-                icon: Icon(
-                  _tree ? Icons.arrow_back : Icons.account_tree_outlined,
-                ),
-                label: Text(copy.text(_modeLabel(selected))),
-              ),
-            ],
-          ),
-        ),
-        Expanded(child: _body(copy, selected)),
-      ],
+    final content = LayoutBuilder(
+      builder: (context, constraints) =>
+          _layout(context, constraints, copy, selected),
     );
     if (!_tree) return content;
     return MapGamepadRegion(
@@ -91,6 +63,58 @@ final class _ResearchBrowserState extends State<ResearchBrowser> {
       ),
     );
   }
+
+  Widget _layout(
+    BuildContext context,
+    BoxConstraints constraints,
+    ResearchCopy copy,
+    ResearchOptionView? selected,
+  ) {
+    final toolbar = _toolbar(copy, selected);
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    if (constraints.maxHeight >= 300 * scale) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ?widget.header,
+          toolbar,
+          Expanded(child: _body(copy, selected)),
+        ],
+      );
+    }
+    return NestedScrollView(
+      headerSliverBuilder: (context, innerBoxIsScrolled) => [
+        if (widget.header case final header?) SliverToBoxAdapter(child: header),
+        SliverToBoxAdapter(child: toolbar),
+      ],
+      body: _body(copy, selected),
+    );
+  }
+
+  Widget _toolbar(ResearchCopy copy, ResearchOptionView? selected) => Align(
+    alignment: AlignmentDirectional.centerEnd,
+    child: Wrap(
+      alignment: WrapAlignment.end,
+      children: [
+        if (!_tree && widget.recommendations != null)
+          TextButton(
+            key: const ValueKey("research-recommendations-mode"),
+            onPressed: () => setState(() => _catalog = !_catalog),
+            child: Text(
+              copy.text(
+                _catalog ? ResearchText.recommendations : ResearchText.catalog,
+              ),
+            ),
+          ),
+        TextButton.icon(
+          key: const ValueKey('research-view-mode'),
+          onPressed: _tree ? _back : () => setState(() => _tree = true),
+          icon: Icon(_tree ? Icons.arrow_back : Icons.account_tree_outlined),
+          label: Text(copy.text(_modeLabel(selected))),
+        ),
+      ],
+    ),
+  );
 
   ResearchText _modeLabel(ResearchOptionView? selected) {
     if (selected != null) return ResearchText.backToTree;

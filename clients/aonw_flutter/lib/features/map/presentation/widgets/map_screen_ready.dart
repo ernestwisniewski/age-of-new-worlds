@@ -225,7 +225,7 @@ final class _ReadyMap extends StatelessWidget {
     if (!controller.readOnly)
       Positioned(
         top: AonwHudSideMenuLayout.actionTop(context, AonwHudSideAction.save),
-        left: AonwHudSideMenuLayout.left(context),
+        left: AonwHudSideMenuLayout.actionLeft(context, AonwHudSideAction.save),
         child: MapGamepadRegion(
           section: MapHudSection.globalActions,
           child: _SaveAction(
@@ -238,7 +238,10 @@ final class _ReadyMap extends StatelessWidget {
       ),
     Positioned(
       top: AonwHudSideMenuLayout.actionTop(context, AonwHudSideAction.mapMode),
-      left: AonwHudSideMenuLayout.left(context),
+      left: AonwHudSideMenuLayout.actionLeft(
+        context,
+        AonwHudSideAction.mapMode,
+      ),
       child: MapGamepadRegion(
         section: MapHudSection.globalActions,
         child: MapViewModeToggle(

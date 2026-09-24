@@ -40,27 +40,10 @@ final class ObjectiveOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.aonwL10n;
     final blockingOutcome = showOutcome && outcome.isTerminal;
     return Stack(
       children: [
-        if (!blockingOutcome)
-          Positioned(
-            top: AonwHudSideMenuLayout.actionTop(
-              context,
-              AonwHudSideAction.objectives,
-            ),
-            left: AonwHudSideMenuLayout.left(context),
-            child: AonwHudIconButton(
-              key: const ValueKey('open-objectives'),
-              tooltip: l10n.openObjectives,
-              onPressed: onOpenChanged == null
-                  ? null
-                  : () => onOpenChanged!(!open),
-              active: open,
-              icon: const Icon(Icons.flag),
-            ),
-          ),
+        if (!blockingOutcome) _trigger(context),
         if (open && !blockingOutcome)
           Positioned(
             top: AonwHudSideMenuLayout.top(context),
@@ -101,6 +84,21 @@ final class ObjectiveOverlay extends StatelessWidget {
       ],
     );
   }
+
+  Widget _trigger(BuildContext context) => Positioned(
+    top: AonwHudSideMenuLayout.actionTop(context, AonwHudSideAction.objectives),
+    left: AonwHudSideMenuLayout.actionLeft(
+      context,
+      AonwHudSideAction.objectives,
+    ),
+    child: AonwHudIconButton(
+      key: const ValueKey('open-objectives'),
+      tooltip: context.aonwL10n.openObjectives,
+      onPressed: onOpenChanged == null ? null : () => onOpenChanged!(!open),
+      active: open,
+      icon: const Icon(Icons.flag),
+    ),
+  );
 }
 
 final class _ObjectivePanel extends StatelessWidget {

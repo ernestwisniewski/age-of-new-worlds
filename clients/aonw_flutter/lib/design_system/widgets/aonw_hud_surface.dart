@@ -31,13 +31,30 @@ abstract final class AonwHudSideMenuLayout {
     return MediaQuery.paddingOf(context).top + (compactPortrait ? 86 : 70);
   }
 
-  static double actionTop(BuildContext context, AonwHudSideAction action) =>
-      top(context) +
-      extent +
-      itemGap +
-      separatorHeight +
-      itemGap +
-      action.index * (extent + itemGap);
+  static bool _shortViewport(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final padding = MediaQuery.paddingOf(context);
+    return size.height < 560 && size.width - padding.horizontal >= 400;
+  }
+
+  static double actionTop(BuildContext context, AonwHudSideAction action) {
+    final first = top(context) + extent + separatorHeight + itemGap * 2;
+    if (_shortViewport(context)) {
+      return action == AonwHudSideAction.mapMode ? first : top(context);
+    }
+    return first + action.index * (extent + itemGap);
+  }
+
+  static double actionLeft(BuildContext context, AonwHudSideAction action) {
+    if (!_shortViewport(context) || action == AonwHudSideAction.mapMode) {
+      return left(context);
+    }
+    return left(context) +
+        extent +
+        separatorHeight +
+        itemGap * 2 +
+        action.index * (extent + itemGap);
+  }
 
   static double panelLeft(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 700;

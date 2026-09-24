@@ -39,7 +39,10 @@ final class ActivityOverlay extends StatelessWidget {
           context,
           AonwHudSideAction.activity,
         ),
-        left: AonwHudSideMenuLayout.left(context),
+        left: AonwHudSideMenuLayout.actionLeft(
+          context,
+          AonwHudSideAction.activity,
+        ),
         child: AonwHudIconButton(
           key: const ValueKey('open-activity'),
           tooltip: context.aonwL10n.activityText('title'),

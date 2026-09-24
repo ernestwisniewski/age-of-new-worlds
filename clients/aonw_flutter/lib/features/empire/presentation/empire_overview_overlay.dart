@@ -33,7 +33,10 @@ final class EmpireOverviewOverlay extends StatelessWidget {
     children: [
       Positioned(
         top: AonwHudSideMenuLayout.actionTop(context, AonwHudSideAction.empire),
-        left: AonwHudSideMenuLayout.left(context),
+        left: AonwHudSideMenuLayout.actionLeft(
+          context,
+          AonwHudSideAction.empire,
+        ),
         child: AonwHudIconButton(
           key: const ValueKey('open-empire'),
           tooltip: context.aonwL10n.commonEmpire,

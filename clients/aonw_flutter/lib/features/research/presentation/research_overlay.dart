@@ -123,7 +123,7 @@ final class ResearchOverlay extends StatelessWidget {
     bool open,
   ) => Positioned(
     top: AonwHudSideMenuLayout.actionTop(context, AonwHudSideAction.research),
-    left: AonwHudSideMenuLayout.left(context),
+    left: AonwHudSideMenuLayout.actionLeft(context, AonwHudSideAction.research),
     child: FirstTurnGuideTarget(
       anchor: FirstTurnGuideAnchor.research,
       child: AonwHudIconButton(
@@ -182,53 +182,60 @@ final class ResearchPanel extends StatelessWidget {
         ),
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _ResearchSummary(options: options),
-        if (state.commandPending)
-          AonwProgressIndicator(
-            semanticLabel: copy.text(ResearchText.selecting),
-            compact: true,
-          ),
-        if (state.failure case final failure?)
-          Text(
-            copy.failure(failure),
-            key: const ValueKey('research-error'),
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
-        const SizedBox(height: AonwSpacing.sm),
-        Expanded(child: _browser(options)),
-      ],
-    );
+    return _browser(options, _summary(context, copy, options));
   }
 
-  Widget _browser(ResearchOptionsView options) => ResearchBrowser(
-    key: ValueKey((
-      options.playerId,
-      options.stamp.mapHash,
-      options.stamp.rulesetHash,
-      options.stamp.stateDigest,
-    )),
-    options: options.options,
-    recommendations: options.recommendations.isEmpty
-        ? null
-        : _ResearchRecommendations(
-            options: options,
-            enabled: !readOnly && !state.commandPending,
-            onSelect: onSelect,
-          ),
-    catalog: _ResearchCatalog(
-      options: options.options,
-      enabled: !readOnly && !state.commandPending,
-      onSelect: onSelect,
-    ),
-    details: (option) => _TechnologyOptionCard(
-      option: option,
-      enabled: !readOnly && !state.commandPending,
-      onSelect: onSelect,
-    ),
+  Widget _summary(
+    BuildContext context,
+    ResearchCopy copy,
+    ResearchOptionsView options,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _ResearchSummary(options: options),
+      if (state.commandPending)
+        AonwProgressIndicator(
+          semanticLabel: copy.text(ResearchText.selecting),
+          compact: true,
+        ),
+      if (state.failure case final failure?)
+        Text(
+          copy.failure(failure),
+          key: const ValueKey('research-error'),
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
+      const SizedBox(height: AonwSpacing.sm),
+    ],
   );
+
+  Widget _browser(ResearchOptionsView options, Widget header) =>
+      ResearchBrowser(
+        header: header,
+        key: ValueKey((
+          options.playerId,
+          options.stamp.mapHash,
+          options.stamp.rulesetHash,
+          options.stamp.stateDigest,
+        )),
+        options: options.options,
+        recommendations: options.recommendations.isEmpty
+            ? null
+            : _ResearchRecommendations(
+                options: options,
+                enabled: !readOnly && !state.commandPending,
+                onSelect: onSelect,
+              ),
+        catalog: _ResearchCatalog(
+          options: options.options,
+          enabled: !readOnly && !state.commandPending,
+          onSelect: onSelect,
+        ),
+        details: (option) => _TechnologyOptionCard(
+          option: option,
+          enabled: !readOnly && !state.commandPending,
+          onSelect: onSelect,
+        ),
+      );
 }
 
 final class _ResearchSummary extends StatelessWidget {
