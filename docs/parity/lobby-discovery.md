@@ -31,3 +31,31 @@ public lobbies and filtered page continuation), 115 server unit/architecture
 tests and the generated client round-trip pass. Server/client analysis and the
 unchanged Dart architecture/dependency gates pass. Client browsing, sharing and
 quickplay are subsequent stages.
+
+## Quickplay queue
+
+Quickplay uses the same validated creation path and seat-claim transaction. A
+compatibility key includes Rust's map/ruleset hashes, parsed scenario, fog mode,
+and normalized canonical match rules and seat IDs/kinds. JSON object ordering
+and participant display identity do not split otherwise compatible queues.
+Civilization is a preference among available immutable seats; the returned lobby
+always reports the actual assigned civilization. Computer seats are rejected.
+
+A PostgreSQL advisory transaction lock serializes each compatibility queue,
+including initial creation when no match row exists. At most 64 eligible listings
+are scanned. A new queue has a one-minute connection grace period; the existing
+lobby lease loop renews availability only while its current host is connected.
+Expired queues cannot attract new accounts. An account's active matching lobby or
+running match takes priority over new matching, so retries after expiry or start
+resume the same membership. Cancellation uses normal seat release/host transfer.
+
+Quickplay marks its joining participant ready. The existing connection watcher
+uses the same readiness/presence gate and start transition as the host's manual
+start. A full queue without live connections remains in the lobby. Starting
+changes host lifecycle/deadline metadata, not canonical game state or replay.
+There is no new client polling loop or gameplay policy in Flutter.
+
+Validation: 35 PostgreSQL integrations pass, including four accounts concurrently
+filling two two-seat matches in independent transactions, repeat requests before
+and after start, expired host recovery, differing fog configuration, cancellation
+and the canonical-state invariant. All 115 server tests and server analysis pass.

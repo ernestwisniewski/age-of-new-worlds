@@ -1048,6 +1048,37 @@ class _GameEndpoint {
     });
   }
 
+  _i3.Future<_i14.GameLobbyView> quickplay(
+    _i1.TestSessionBuilder sessionBuilder,
+    _i10.GameCreateMatchRequest fallback,
+  ) async {
+    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'game',
+            method: 'quickplay',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'game',
+          methodName: 'quickplay',
+          parameters: _i1.testObjectToJson({'fallback': fallback}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _i3.Future<_i14.GameLobbyView>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
   _i3.Future<_i15.GameMatchHistoryPage> matchHistory(
     _i1.TestSessionBuilder sessionBuilder, {
     int? beforeParticipantId,

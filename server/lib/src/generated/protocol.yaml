@@ -30,6 +30,7 @@ game:
   - listMatches:
   - publicLobbies:
   - joinInvitation:
+  - quickplay:
   - matchHistory:
   - replayFrame:
   - replayQuery:

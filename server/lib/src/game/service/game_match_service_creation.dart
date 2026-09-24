@@ -6,6 +6,24 @@ Future<GameMatchView> _createMatch(
   GameCreateMatchRequest request,
 ) async {
   final userIdentifier = _requireUser(session);
+  if (request.visibility == 'quickplay') {
+    throw _error(
+      'quickplay_required',
+      'Use the matchmaking queue for quickplay.',
+    );
+  }
+  final prepared = _prepareMatchCreation(service, userIdentifier, request);
+  return session.db.transaction(
+    (transaction) => _persistCreatedMatch(session, transaction, prepared),
+  );
+}
+
+_PreparedCreation _prepareMatchCreation(
+  GameMatchService service,
+  String userIdentifier,
+  GameCreateMatchRequest request,
+) {
+  _LobbyPublication.fromRequest(request);
   final mapId = _identifier(request.mapId, 'mapId');
   final rulesetId = _identifier(request.rulesetId, 'rulesetId');
   final creatorPlayerId = _identifier(
@@ -31,7 +49,7 @@ Future<GameMatchView> _createMatch(
       fogEnabled: request.fogEnabled,
     ),
   );
-  final prepared = _preparedCreation(
+  return _preparedCreation(
     request: request,
     created: created,
     content: content,
@@ -39,9 +57,6 @@ Future<GameMatchView> _createMatch(
     rulesetId: rulesetId,
     creatorPlayerId: creatorPlayerId,
     userIdentifier: userIdentifier,
-  );
-  return session.db.transaction(
-    (transaction) => _persistCreatedMatch(session, transaction, prepared),
   );
 }
 
@@ -77,6 +92,9 @@ _PreparedCreation _preparedCreation({
   _requireHumanParticipantState(state, creatorPlayerId);
   return _PreparedCreation(
     publication: _LobbyPublication.fromRequest(request),
+    matchmakingKey: request.visibility == 'quickplay'
+        ? _quickplayKey(request, content, state)
+        : null,
     mapId: mapId,
     rulesetId: rulesetId,
     creatorPlayerId: creatorPlayerId,
@@ -111,7 +129,11 @@ Future<GameMatchView> _persistCreatedMatch(
   );
   await GameLobbyListing.db.insertRow(
     session,
-    prepared.publication.listing(row.id!),
+    prepared.publication.listing(
+      row.id!,
+      matchmakingKey: prepared.matchmakingKey,
+      now: now,
+    ),
     transaction: transaction,
   );
   await GameParticipant.db.insertRow(
@@ -140,6 +162,7 @@ Future<GameMatchView> _persistCreatedMatch(
 final class _PreparedCreation {
   const _PreparedCreation({
     required this.publication,
+    required this.matchmakingKey,
     required this.mapId,
     required this.rulesetId,
     required this.creatorPlayerId,
@@ -155,6 +178,7 @@ final class _PreparedCreation {
   });
 
   final _LobbyPublication publication;
+  final String? matchmakingKey;
   final String mapId;
   final String rulesetId;
   final String creatorPlayerId;

@@ -1,9 +1,11 @@
+import 'dart:collection';
 import 'dart:convert';
 
 import 'package:aonw_server/src/game/native/game_native_runtime.dart';
 import 'package:aonw_server/src/game/service/game_turn_timeout_policy.dart';
 import 'package:aonw_server/src/generated/protocol.dart';
 import 'package:aonw_server_native/aonw_server_native.dart';
+import 'package:crypto/crypto.dart';
 import 'package:serverpod/serverpod.dart';
 
 part 'game_match_service_commands.dart';
@@ -11,6 +13,8 @@ part 'game_match_service_activity.dart';
 part 'game_match_service_creation.dart';
 part 'game_match_service_admission.dart';
 part 'game_match_service_discovery.dart';
+part 'game_match_service_quickplay.dart';
+part 'game_match_service_quickplay_presence.dart';
 part 'game_match_service_history.dart';
 part 'game_match_service_lifecycle.dart';
 part 'game_match_service_membership.dart';
@@ -56,6 +60,11 @@ final class GameMatchService {
     String inviteCode, {
     String? preferredCountry,
   }) => _joinInvitation(session, inviteCode, preferredCountry);
+
+  Future<GameLobbyView> quickplay(
+    Session session,
+    GameCreateMatchRequest fallback,
+  ) => _quickplay(this, session, fallback);
 
   Future<GameMatchHistoryPage> matchHistory(
     Session session, {

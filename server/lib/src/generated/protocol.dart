@@ -759,8 +759,31 @@ class Protocol extends _i1.SerializationManagerServer {
           isNullable: true,
           dartType: 'String?',
         ),
+        _i2.ColumnDefinition(
+          name: 'matchmakingKey',
+          columnType: _i2.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _i2.ColumnDefinition(
+          name: 'availableUntil',
+          columnType: _i2.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
       ],
-      foreignKeys: [],
+      foreignKeys: [
+        _i2.ForeignKeyDefinition(
+          constraintName: 'aonw_game_lobby_listing_fk_0',
+          columns: ['matchId'],
+          referenceTable: 'aonw_game_match',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _i2.ForeignKeyAction.noAction,
+          onDelete: _i2.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
       indexes: [
         _i2.IndexDefinition(
           indexName: 'aonw_game_lobby_listing_pkey',
@@ -812,6 +835,23 @@ class Protocol extends _i1.SerializationManagerServer {
             _i2.IndexElementDefinition(
               type: _i2.IndexElementDefinitionType.column,
               definition: 'id',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+        _i2.IndexDefinition(
+          indexName: 'aonw_game_lobby_listing_queue_idx',
+          tableSpace: null,
+          elements: [
+            _i2.IndexElementDefinition(
+              type: _i2.IndexElementDefinitionType.column,
+              definition: 'matchmakingKey',
+            ),
+            _i2.IndexElementDefinition(
+              type: _i2.IndexElementDefinitionType.column,
+              definition: 'availableUntil',
             ),
           ],
           type: 'btree',
@@ -1991,6 +2031,20 @@ class Protocol extends _i1.SerializationManagerServer {
       return (data != null
               ? (data as List)
                     .map((e) => deserialize<_i21.GameLobbyConnection>(e))
+                    .toList()
+              : null)
+          as T;
+    }
+    if (t == List<_i22.GameLobbyListing>) {
+      return (data as List)
+              .map((e) => deserialize<_i22.GameLobbyListing>(e))
+              .toList()
+          as T;
+    }
+    if (t == _i1.getType<List<_i22.GameLobbyListing>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_i22.GameLobbyListing>(e))
                     .toList()
               : null)
           as T;

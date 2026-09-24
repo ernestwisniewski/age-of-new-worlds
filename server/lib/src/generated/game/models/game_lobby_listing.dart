@@ -8,36 +8,55 @@
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
 // ignore_for_file: invalid_use_of_internal_member
-
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+// ignore_for_file: unnecessary_null_comparison
 
 import 'package:serverpod/serverpod.dart' as _i1;
+import '../../game/models/game_match.dart' as _i2;
+import 'package:aonw_server/src/generated/protocol.dart' as _i3;
 
 abstract class GameLobbyListing
     implements _i1.TableRow<int?>, _i1.ProtocolSerialization {
   GameLobbyListing._({
     this.id,
     required this.matchId,
+    this.match,
     required this.visibility,
     required this.name,
     this.inviteCode,
+    this.matchmakingKey,
+    this.availableUntil,
   });
 
   factory GameLobbyListing({
     int? id,
     required int matchId,
+    _i2.GameMatch? match,
     required String visibility,
     required String name,
     String? inviteCode,
+    String? matchmakingKey,
+    DateTime? availableUntil,
   }) = _GameLobbyListingImpl;
 
   factory GameLobbyListing.fromJson(Map<String, dynamic> jsonSerialization) {
     return GameLobbyListing(
       id: jsonSerialization['id'] as int?,
       matchId: jsonSerialization['matchId'] as int,
+      match: jsonSerialization['match'] == null
+          ? null
+          : _i3.Protocol().deserialize<_i2.GameMatch>(
+              jsonSerialization['match'],
+            ),
       visibility: jsonSerialization['visibility'] as String,
       name: jsonSerialization['name'] as String,
       inviteCode: jsonSerialization['inviteCode'] as String?,
+      matchmakingKey: jsonSerialization['matchmakingKey'] as String?,
+      availableUntil: jsonSerialization['availableUntil'] == null
+          ? null
+          : _i1.DateTimeJsonExtension.fromJson(
+              jsonSerialization['availableUntil'],
+            ),
     );
   }
 
@@ -50,11 +69,17 @@ abstract class GameLobbyListing
 
   int matchId;
 
+  _i2.GameMatch? match;
+
   String visibility;
 
   String name;
 
   String? inviteCode;
+
+  String? matchmakingKey;
+
+  DateTime? availableUntil;
 
   @override
   _i1.Table<int?> get table => t;
@@ -65,9 +90,12 @@ abstract class GameLobbyListing
   GameLobbyListing copyWith({
     int? id,
     int? matchId,
+    _i2.GameMatch? match,
     String? visibility,
     String? name,
     String? inviteCode,
+    String? matchmakingKey,
+    DateTime? availableUntil,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -75,9 +103,12 @@ abstract class GameLobbyListing
       '__className__': 'GameLobbyListing',
       if (id != null) 'id': id,
       'matchId': matchId,
+      if (match != null) 'match': match?.toJson(),
       'visibility': visibility,
       'name': name,
       if (inviteCode != null) 'inviteCode': inviteCode,
+      if (matchmakingKey != null) 'matchmakingKey': matchmakingKey,
+      if (availableUntil != null) 'availableUntil': availableUntil?.toJson(),
     };
   }
 
@@ -86,8 +117,8 @@ abstract class GameLobbyListing
     return {};
   }
 
-  static GameLobbyListingInclude include() {
-    return GameLobbyListingInclude._();
+  static GameLobbyListingInclude include({_i2.GameMatchInclude? match}) {
+    return GameLobbyListingInclude._(match: match);
   }
 
   static GameLobbyListingIncludeList includeList({
@@ -122,15 +153,21 @@ class _GameLobbyListingImpl extends GameLobbyListing {
   _GameLobbyListingImpl({
     int? id,
     required int matchId,
+    _i2.GameMatch? match,
     required String visibility,
     required String name,
     String? inviteCode,
+    String? matchmakingKey,
+    DateTime? availableUntil,
   }) : super._(
          id: id,
          matchId: matchId,
+         match: match,
          visibility: visibility,
          name: name,
          inviteCode: inviteCode,
+         matchmakingKey: matchmakingKey,
+         availableUntil: availableUntil,
        );
 
   /// Returns a shallow copy of this [GameLobbyListing]
@@ -140,16 +177,26 @@ class _GameLobbyListingImpl extends GameLobbyListing {
   GameLobbyListing copyWith({
     Object? id = _Undefined,
     int? matchId,
+    Object? match = _Undefined,
     String? visibility,
     String? name,
     Object? inviteCode = _Undefined,
+    Object? matchmakingKey = _Undefined,
+    Object? availableUntil = _Undefined,
   }) {
     return GameLobbyListing(
       id: id is int? ? id : this.id,
       matchId: matchId ?? this.matchId,
+      match: match is _i2.GameMatch? ? match : this.match?.copyWith(),
       visibility: visibility ?? this.visibility,
       name: name ?? this.name,
       inviteCode: inviteCode is String? ? inviteCode : this.inviteCode,
+      matchmakingKey: matchmakingKey is String?
+          ? matchmakingKey
+          : this.matchmakingKey,
+      availableUntil: availableUntil is DateTime?
+          ? availableUntil
+          : this.availableUntil,
     );
   }
 }
@@ -177,6 +224,18 @@ class GameLobbyListingUpdateTable
     table.inviteCode,
     value,
   );
+
+  _i1.ColumnValue<String, String> matchmakingKey(String? value) =>
+      _i1.ColumnValue(
+        table.matchmakingKey,
+        value,
+      );
+
+  _i1.ColumnValue<DateTime, DateTime> availableUntil(DateTime? value) =>
+      _i1.ColumnValue(
+        table.availableUntil,
+        value,
+      );
 }
 
 class GameLobbyListingTable extends _i1.Table<int?> {
@@ -199,17 +258,44 @@ class GameLobbyListingTable extends _i1.Table<int?> {
       'inviteCode',
       this,
     );
+    matchmakingKey = _i1.ColumnString(
+      'matchmakingKey',
+      this,
+    );
+    availableUntil = _i1.ColumnDateTime(
+      'availableUntil',
+      this,
+    );
   }
 
   late final GameLobbyListingUpdateTable updateTable;
 
   late final _i1.ColumnInt matchId;
 
+  _i2.GameMatchTable? _match;
+
   late final _i1.ColumnString visibility;
 
   late final _i1.ColumnString name;
 
   late final _i1.ColumnString inviteCode;
+
+  late final _i1.ColumnString matchmakingKey;
+
+  late final _i1.ColumnDateTime availableUntil;
+
+  _i2.GameMatchTable get match {
+    if (_match != null) return _match!;
+    _match = _i1.createRelationTable(
+      relationFieldName: 'match',
+      field: GameLobbyListing.t.matchId,
+      foreignField: _i2.GameMatch.t.id,
+      tableRelation: tableRelation,
+      createTable: (foreignTableRelation) =>
+          _i2.GameMatchTable(tableRelation: foreignTableRelation),
+    );
+    return _match!;
+  }
 
   @override
   List<_i1.Column> get columns => [
@@ -218,14 +304,28 @@ class GameLobbyListingTable extends _i1.Table<int?> {
     visibility,
     name,
     inviteCode,
+    matchmakingKey,
+    availableUntil,
   ];
+
+  @override
+  _i1.Table? getRelationTable(String relationField) {
+    if (relationField == 'match') {
+      return match;
+    }
+    return null;
+  }
 }
 
 class GameLobbyListingInclude extends _i1.IncludeObject {
-  GameLobbyListingInclude._();
+  GameLobbyListingInclude._({_i2.GameMatchInclude? match}) {
+    _match = match;
+  }
+
+  _i2.GameMatchInclude? _match;
 
   @override
-  Map<String, _i1.Include?> get includes => {};
+  Map<String, _i1.Include?> get includes => {'match': _match};
 
   @override
   _i1.Table<int?> get table => GameLobbyListing.t;
@@ -253,6 +353,8 @@ class GameLobbyListingIncludeList extends _i1.IncludeList {
 
 class GameLobbyListingRepository {
   const GameLobbyListingRepository._();
+
+  final attachRow = const GameLobbyListingAttachRowRepository._();
 
   /// Returns a list of [GameLobbyListing]s matching the given query parameters.
   ///
@@ -285,6 +387,7 @@ class GameLobbyListingRepository {
     bool orderDescending = false,
     _i1.OrderByListBuilder<GameLobbyListingTable>? orderByList,
     _i1.Transaction? transaction,
+    GameLobbyListingInclude? include,
     _i1.LockMode? lockMode,
     _i1.LockBehavior? lockBehavior,
   }) async {
@@ -296,6 +399,7 @@ class GameLobbyListingRepository {
       limit: limit,
       offset: offset,
       transaction: transaction,
+      include: include,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
     );
@@ -326,6 +430,7 @@ class GameLobbyListingRepository {
     bool orderDescending = false,
     _i1.OrderByListBuilder<GameLobbyListingTable>? orderByList,
     _i1.Transaction? transaction,
+    GameLobbyListingInclude? include,
     _i1.LockMode? lockMode,
     _i1.LockBehavior? lockBehavior,
   }) async {
@@ -336,6 +441,7 @@ class GameLobbyListingRepository {
       orderDescending: orderDescending,
       offset: offset,
       transaction: transaction,
+      include: include,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
     );
@@ -346,12 +452,14 @@ class GameLobbyListingRepository {
     _i1.DatabaseSession session,
     int id, {
     _i1.Transaction? transaction,
+    GameLobbyListingInclude? include,
     _i1.LockMode? lockMode,
     _i1.LockBehavior? lockBehavior,
   }) async {
     return session.db.findById<GameLobbyListing>(
       id,
       transaction: transaction,
+      include: include,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
     );
@@ -535,6 +643,33 @@ class GameLobbyListingRepository {
       where: where(GameLobbyListing.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,
+      transaction: transaction,
+    );
+  }
+}
+
+class GameLobbyListingAttachRowRepository {
+  const GameLobbyListingAttachRowRepository._();
+
+  /// Creates a relation between the given [GameLobbyListing] and [GameMatch]
+  /// by setting the [GameLobbyListing]'s foreign key `matchId` to refer to the [GameMatch].
+  Future<void> match(
+    _i1.DatabaseSession session,
+    GameLobbyListing gameLobbyListing,
+    _i2.GameMatch match, {
+    _i1.Transaction? transaction,
+  }) async {
+    if (gameLobbyListing.id == null) {
+      throw ArgumentError.notNull('gameLobbyListing.id');
+    }
+    if (match.id == null) {
+      throw ArgumentError.notNull('match.id');
+    }
+
+    var $gameLobbyListing = gameLobbyListing.copyWith(matchId: match.id);
+    await session.db.updateRow<GameLobbyListing>(
+      $gameLobbyListing,
+      columns: [GameLobbyListing.t.matchId],
       transaction: transaction,
     );
   }

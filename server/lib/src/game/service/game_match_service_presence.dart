@@ -43,6 +43,7 @@ Stream<GameLobbyView> _watchLobby(Session session, String rawMatchId) async* {
           expiresAt: DateTime.now().toUtc().add(_lobbyConnectionLifetime),
         ),
       );
+      await _refreshQuickplayLobby(session, matchId);
       final lobby = await _lobby(session, matchId);
       yield lobby;
       if (lobby.match.state != _matchStateLobby) return;

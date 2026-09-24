@@ -12,13 +12,17 @@ import 'test_tools/serverpod_test_tools.dart';
 
 part 'game_lobby_presence_cases.dart';
 part 'game_lobby_discovery_cases.dart';
+part 'game_quickplay_cases.dart';
+part 'game_quickplay_concurrency_cases.dart';
 
 void main() {
+  quickplayConcurrencyCases();
   withServerpod(
     'Game lobby endpoint',
     (sessionBuilder, _) {
       lobbyPresenceCases(sessionBuilder);
       lobbyDiscoveryCases(sessionBuilder);
+      quickplayCases(sessionBuilder);
       test('rejects an AI-controlled creator seat', () async {
         addTearDown(shutdownAonwGameNativeHost);
         final owner = sessionBuilder

@@ -576,6 +576,24 @@ class Endpoints extends _i1.EndpointDispatch {
                     preferredCountry: params['preferredCountry'],
                   ),
         ),
+        'quickplay': _i1.MethodConnector(
+          name: 'quickplay',
+          params: {
+            'fallback': _i1.ParameterDescription(
+              name: 'fallback',
+              type: _i1.getType<_i12.GameCreateMatchRequest>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _i1.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['game'] as _i11.GameEndpoint).quickplay(
+                session,
+                params['fallback'],
+              ),
+        ),
         'matchHistory': _i1.MethodConnector(
           name: 'matchHistory',
           params: {

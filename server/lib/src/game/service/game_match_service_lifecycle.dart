@@ -106,16 +106,7 @@ Future<GameLobbyView> _startMatch(Session session, String rawMatchId) {
       );
     }
     final now = DateTime.now().toUtc();
-    final started = await GameMatch.db.updateRow(
-      session,
-      match.copyWith(
-        state: _matchStateRunning,
-        startedAt: now,
-        turnDeadlineAt: now.add(gameTurnTimeoutDuration),
-        updatedAt: now,
-      ),
-      transaction: transaction,
-    );
+    final started = await _activateLobby(session, transaction, match, now);
     return _publishedLobbyView(
       session,
       started,
@@ -126,6 +117,22 @@ Future<GameLobbyView> _startMatch(Session session, String rawMatchId) {
     );
   });
 }
+
+Future<GameMatch> _activateLobby(
+  Session session,
+  Transaction transaction,
+  GameMatch match,
+  DateTime now,
+) => GameMatch.db.updateRow(
+  session,
+  match.copyWith(
+    state: _matchStateRunning,
+    startedAt: now,
+    turnDeadlineAt: now.add(gameTurnTimeoutDuration),
+    updatedAt: now,
+  ),
+  transaction: transaction,
+);
 
 Future<GameMatchView> _leaveLobby(Session session, String rawMatchId) {
   final userIdentifier = _requireUser(session);

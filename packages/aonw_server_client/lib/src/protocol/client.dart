@@ -367,6 +367,14 @@ class EndpointGame extends _i1.EndpointRef {
     },
   );
 
+  _i2.Future<_i14.GameLobbyView> quickplay(
+    _i10.GameCreateMatchRequest fallback,
+  ) => caller.callServerEndpoint<_i14.GameLobbyView>(
+    'game',
+    'quickplay',
+    {'fallback': fallback},
+  );
+
   _i2.Future<_i15.GameMatchHistoryPage> matchHistory({
     int? beforeParticipantId,
   }) => caller.callServerEndpoint<_i15.GameMatchHistoryPage>(

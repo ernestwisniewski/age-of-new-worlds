@@ -18,7 +18,8 @@ import '../../game/models/game_event.dart' as _i4;
 import '../../game/models/game_recipient_snapshot.dart' as _i5;
 import '../../game/models/game_replay_entry.dart' as _i6;
 import '../../game/models/game_lobby_connection.dart' as _i7;
-import 'package:aonw_server/src/generated/protocol.dart' as _i8;
+import '../../game/models/game_lobby_listing.dart' as _i8;
+import 'package:aonw_server/src/generated/protocol.dart' as _i9;
 
 abstract class GameMatch
     implements _i1.TableRow<int?>, _i1.ProtocolSerialization {
@@ -53,6 +54,7 @@ abstract class GameMatch
     this.recipientSnapshots,
     this.replayEntries,
     this.lobbyConnections,
+    this.publications,
   });
 
   factory GameMatch({
@@ -86,6 +88,7 @@ abstract class GameMatch
     List<_i5.GameRecipientSnapshot>? recipientSnapshots,
     List<_i6.GameReplayEntry>? replayEntries,
     List<_i7.GameLobbyConnection>? lobbyConnections,
+    List<_i8.GameLobbyListing>? publications,
   }) = _GameMatchImpl;
 
   factory GameMatch.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -129,33 +132,38 @@ abstract class GameMatch
       ),
       participants: jsonSerialization['participants'] == null
           ? null
-          : _i8.Protocol().deserialize<List<_i2.GameParticipant>>(
+          : _i9.Protocol().deserialize<List<_i2.GameParticipant>>(
               jsonSerialization['participants'],
             ),
       commands: jsonSerialization['commands'] == null
           ? null
-          : _i8.Protocol().deserialize<List<_i3.GameCommandLedger>>(
+          : _i9.Protocol().deserialize<List<_i3.GameCommandLedger>>(
               jsonSerialization['commands'],
             ),
       events: jsonSerialization['events'] == null
           ? null
-          : _i8.Protocol().deserialize<List<_i4.GameEvent>>(
+          : _i9.Protocol().deserialize<List<_i4.GameEvent>>(
               jsonSerialization['events'],
             ),
       recipientSnapshots: jsonSerialization['recipientSnapshots'] == null
           ? null
-          : _i8.Protocol().deserialize<List<_i5.GameRecipientSnapshot>>(
+          : _i9.Protocol().deserialize<List<_i5.GameRecipientSnapshot>>(
               jsonSerialization['recipientSnapshots'],
             ),
       replayEntries: jsonSerialization['replayEntries'] == null
           ? null
-          : _i8.Protocol().deserialize<List<_i6.GameReplayEntry>>(
+          : _i9.Protocol().deserialize<List<_i6.GameReplayEntry>>(
               jsonSerialization['replayEntries'],
             ),
       lobbyConnections: jsonSerialization['lobbyConnections'] == null
           ? null
-          : _i8.Protocol().deserialize<List<_i7.GameLobbyConnection>>(
+          : _i9.Protocol().deserialize<List<_i7.GameLobbyConnection>>(
               jsonSerialization['lobbyConnections'],
+            ),
+      publications: jsonSerialization['publications'] == null
+          ? null
+          : _i9.Protocol().deserialize<List<_i8.GameLobbyListing>>(
+              jsonSerialization['publications'],
             ),
     );
   }
@@ -225,6 +233,8 @@ abstract class GameMatch
 
   List<_i7.GameLobbyConnection>? lobbyConnections;
 
+  List<_i8.GameLobbyListing>? publications;
+
   @override
   _i1.Table<int?> get table => t;
 
@@ -262,6 +272,7 @@ abstract class GameMatch
     List<_i5.GameRecipientSnapshot>? recipientSnapshots,
     List<_i6.GameReplayEntry>? replayEntries,
     List<_i7.GameLobbyConnection>? lobbyConnections,
+    List<_i8.GameLobbyListing>? publications,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -308,6 +319,8 @@ abstract class GameMatch
         'lobbyConnections': lobbyConnections?.toJson(
           valueToJson: (v) => v.toJson(),
         ),
+      if (publications != null)
+        'publications': publications?.toJson(valueToJson: (v) => v.toJson()),
     };
   }
 
@@ -342,6 +355,7 @@ abstract class GameMatch
     _i5.GameRecipientSnapshotIncludeList? recipientSnapshots,
     _i6.GameReplayEntryIncludeList? replayEntries,
     _i7.GameLobbyConnectionIncludeList? lobbyConnections,
+    _i8.GameLobbyListingIncludeList? publications,
   }) {
     return GameMatchInclude._(
       participants: participants,
@@ -350,6 +364,7 @@ abstract class GameMatch
       recipientSnapshots: recipientSnapshots,
       replayEntries: replayEntries,
       lobbyConnections: lobbyConnections,
+      publications: publications,
     );
   }
 
@@ -413,6 +428,7 @@ class _GameMatchImpl extends GameMatch {
     List<_i5.GameRecipientSnapshot>? recipientSnapshots,
     List<_i6.GameReplayEntry>? replayEntries,
     List<_i7.GameLobbyConnection>? lobbyConnections,
+    List<_i8.GameLobbyListing>? publications,
   }) : super._(
          id: id,
          publicId: publicId,
@@ -444,6 +460,7 @@ class _GameMatchImpl extends GameMatch {
          recipientSnapshots: recipientSnapshots,
          replayEntries: replayEntries,
          lobbyConnections: lobbyConnections,
+         publications: publications,
        );
 
   /// Returns a shallow copy of this [GameMatch]
@@ -481,6 +498,7 @@ class _GameMatchImpl extends GameMatch {
     Object? recipientSnapshots = _Undefined,
     Object? replayEntries = _Undefined,
     Object? lobbyConnections = _Undefined,
+    Object? publications = _Undefined,
   }) {
     return GameMatch(
       id: id is int? ? id : this.id,
@@ -541,6 +559,9 @@ class _GameMatchImpl extends GameMatch {
       lobbyConnections: lobbyConnections is List<_i7.GameLobbyConnection>?
           ? lobbyConnections
           : this.lobbyConnections?.map((e0) => e0.copyWith()).toList(),
+      publications: publications is List<_i8.GameLobbyListing>?
+          ? publications
+          : this.publications?.map((e0) => e0.copyWith()).toList(),
     );
   }
 }
@@ -845,6 +866,10 @@ class GameMatchTable extends _i1.Table<int?> {
 
   _i1.ManyRelation<_i7.GameLobbyConnectionTable>? _lobbyConnections;
 
+  _i8.GameLobbyListingTable? ___publications;
+
+  _i1.ManyRelation<_i8.GameLobbyListingTable>? _publications;
+
   _i2.GameParticipantTable get __participants {
     if (___participants != null) return ___participants!;
     ___participants = _i1.createRelationTable(
@@ -921,6 +946,19 @@ class GameMatchTable extends _i1.Table<int?> {
           _i7.GameLobbyConnectionTable(tableRelation: foreignTableRelation),
     );
     return ___lobbyConnections!;
+  }
+
+  _i8.GameLobbyListingTable get __publications {
+    if (___publications != null) return ___publications!;
+    ___publications = _i1.createRelationTable(
+      relationFieldName: '__publications',
+      field: GameMatch.t.id,
+      foreignField: _i8.GameLobbyListing.t.matchId,
+      tableRelation: tableRelation,
+      createTable: (foreignTableRelation) =>
+          _i8.GameLobbyListingTable(tableRelation: foreignTableRelation),
+    );
+    return ___publications!;
   }
 
   _i1.ManyRelation<_i2.GameParticipantTable> get participants {
@@ -1037,6 +1075,25 @@ class GameMatchTable extends _i1.Table<int?> {
     return _lobbyConnections!;
   }
 
+  _i1.ManyRelation<_i8.GameLobbyListingTable> get publications {
+    if (_publications != null) return _publications!;
+    var relationTable = _i1.createRelationTable(
+      relationFieldName: 'publications',
+      field: GameMatch.t.id,
+      foreignField: _i8.GameLobbyListing.t.matchId,
+      tableRelation: tableRelation,
+      createTable: (foreignTableRelation) =>
+          _i8.GameLobbyListingTable(tableRelation: foreignTableRelation),
+    );
+    _publications = _i1.ManyRelation<_i8.GameLobbyListingTable>(
+      tableWithRelations: relationTable,
+      table: _i8.GameLobbyListingTable(
+        tableRelation: relationTable.tableRelation!.lastRelation,
+      ),
+    );
+    return _publications!;
+  }
+
   @override
   List<_i1.Column> get columns => [
     id,
@@ -1085,6 +1142,9 @@ class GameMatchTable extends _i1.Table<int?> {
     if (relationField == 'lobbyConnections') {
       return __lobbyConnections;
     }
+    if (relationField == 'publications') {
+      return __publications;
+    }
     return null;
   }
 }
@@ -1097,6 +1157,7 @@ class GameMatchInclude extends _i1.IncludeObject {
     _i5.GameRecipientSnapshotIncludeList? recipientSnapshots,
     _i6.GameReplayEntryIncludeList? replayEntries,
     _i7.GameLobbyConnectionIncludeList? lobbyConnections,
+    _i8.GameLobbyListingIncludeList? publications,
   }) {
     _participants = participants;
     _commands = commands;
@@ -1104,6 +1165,7 @@ class GameMatchInclude extends _i1.IncludeObject {
     _recipientSnapshots = recipientSnapshots;
     _replayEntries = replayEntries;
     _lobbyConnections = lobbyConnections;
+    _publications = publications;
   }
 
   _i2.GameParticipantIncludeList? _participants;
@@ -1118,6 +1180,8 @@ class GameMatchInclude extends _i1.IncludeObject {
 
   _i7.GameLobbyConnectionIncludeList? _lobbyConnections;
 
+  _i8.GameLobbyListingIncludeList? _publications;
+
   @override
   Map<String, _i1.Include?> get includes => {
     'participants': _participants,
@@ -1126,6 +1190,7 @@ class GameMatchInclude extends _i1.IncludeObject {
     'recipientSnapshots': _recipientSnapshots,
     'replayEntries': _replayEntries,
     'lobbyConnections': _lobbyConnections,
+    'publications': _publications,
   };
 
   @override
@@ -1605,6 +1670,31 @@ class GameMatchAttachRepository {
       transaction: transaction,
     );
   }
+
+  /// Creates a relation between this [GameMatch] and the given [GameLobbyListing]s
+  /// by setting each [GameLobbyListing]'s foreign key `matchId` to refer to this [GameMatch].
+  Future<void> publications(
+    _i1.DatabaseSession session,
+    GameMatch gameMatch,
+    List<_i8.GameLobbyListing> gameLobbyListing, {
+    _i1.Transaction? transaction,
+  }) async {
+    if (gameLobbyListing.any((e) => e.id == null)) {
+      throw ArgumentError.notNull('gameLobbyListing.id');
+    }
+    if (gameMatch.id == null) {
+      throw ArgumentError.notNull('gameMatch.id');
+    }
+
+    var $gameLobbyListing = gameLobbyListing
+        .map((e) => e.copyWith(matchId: gameMatch.id))
+        .toList();
+    await session.db.update<_i8.GameLobbyListing>(
+      $gameLobbyListing,
+      columns: [_i8.GameLobbyListing.t.matchId],
+      transaction: transaction,
+    );
+  }
 }
 
 class GameMatchAttachRowRepository {
@@ -1748,6 +1838,29 @@ class GameMatchAttachRowRepository {
     await session.db.updateRow<_i7.GameLobbyConnection>(
       $gameLobbyConnection,
       columns: [_i7.GameLobbyConnection.t.matchId],
+      transaction: transaction,
+    );
+  }
+
+  /// Creates a relation between this [GameMatch] and the given [GameLobbyListing]
+  /// by setting the [GameLobbyListing]'s foreign key `matchId` to refer to this [GameMatch].
+  Future<void> publications(
+    _i1.DatabaseSession session,
+    GameMatch gameMatch,
+    _i8.GameLobbyListing gameLobbyListing, {
+    _i1.Transaction? transaction,
+  }) async {
+    if (gameLobbyListing.id == null) {
+      throw ArgumentError.notNull('gameLobbyListing.id');
+    }
+    if (gameMatch.id == null) {
+      throw ArgumentError.notNull('gameMatch.id');
+    }
+
+    var $gameLobbyListing = gameLobbyListing.copyWith(matchId: gameMatch.id);
+    await session.db.updateRow<_i8.GameLobbyListing>(
+      $gameLobbyListing,
+      columns: [_i8.GameLobbyListing.t.matchId],
       transaction: transaction,
     );
   }

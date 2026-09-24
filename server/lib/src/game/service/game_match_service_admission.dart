@@ -23,10 +23,18 @@ final class _LobbyPublication {
   final String visibility;
   final String name;
 
-  GameLobbyListing listing(int matchId) => GameLobbyListing(
+  GameLobbyListing listing(
+    int matchId, {
+    required String? matchmakingKey,
+    required DateTime now,
+  }) => GameLobbyListing(
     matchId: matchId,
     visibility: visibility,
     name: name,
+    matchmakingKey: matchmakingKey,
+    availableUntil: matchmakingKey == null
+        ? null
+        : now.add(const Duration(minutes: 1)),
     inviteCode: visibility == 'private' ? const Uuid().v4() : null,
   );
 }

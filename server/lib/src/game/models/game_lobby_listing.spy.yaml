@@ -2,10 +2,12 @@ class: GameLobbyListing
 table: aonw_game_lobby_listing
 serverOnly: true
 fields:
-  matchId: int
+  match: GameMatch?, relation(name=game_match_publications, onDelete=Cascade)
   visibility: String
   name: String
   inviteCode: String?
+  matchmakingKey: String?
+  availableUntil: DateTime?
 indexes:
   aonw_game_lobby_listing_match_idx:
     fields: matchId
@@ -15,3 +17,5 @@ indexes:
     unique: true
   aonw_game_lobby_listing_visibility_idx:
     fields: visibility, id
+  aonw_game_lobby_listing_queue_idx:
+    fields: matchmakingKey, availableUntil

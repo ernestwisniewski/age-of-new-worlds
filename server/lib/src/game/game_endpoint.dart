@@ -38,6 +38,11 @@ final class GameEndpoint extends Endpoint {
     preferredCountry: preferredCountry,
   );
 
+  Future<GameLobbyView> quickplay(
+    Session session,
+    GameCreateMatchRequest fallback,
+  ) => _service.quickplay(session, fallback);
+
   Future<GameMatchHistoryPage> matchHistory(
     Session session, {
     int? beforeParticipantId,
