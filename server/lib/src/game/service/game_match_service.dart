@@ -7,6 +7,7 @@ import 'package:aonw_server_native/aonw_server_native.dart';
 import 'package:serverpod/serverpod.dart';
 
 part 'game_match_service_commands.dart';
+part 'game_match_service_activity.dart';
 part 'game_match_service_creation.dart';
 part 'game_match_service_history.dart';
 part 'game_match_service_lifecycle.dart';

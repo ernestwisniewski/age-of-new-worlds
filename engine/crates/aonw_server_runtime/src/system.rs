@@ -25,6 +25,8 @@ pub fn apply_system_command_dto(
     validate_content_identity(&world, &request.map_hash, &request.ruleset_hash)?;
     let state = decode_game_state(request.state)
         .map_err(|error| ServerBoundaryError::InvalidCanonicalState(error.to_string()))?;
+    let activity =
+        crate::activity::ServerActivity::restore(request.activity_histories, &state, &world)?;
     let initial_event_offset = request.initial_event_offset;
     let outcome = match request.command {
         ReplaySystemCommandDto::FinalizeTimedOutTurn {
@@ -88,7 +90,7 @@ pub fn apply_system_command_dto(
         }
     }
     .map_err(ServerBoundaryError::Host)?;
-    Ok(encode_server_command_result(&outcome))
+    encode_server_command_result(&outcome, activity)
 }
 
 fn validate_kick(reason: &str, timeout_streak: i64) -> Result<(), ServerBoundaryError> {

@@ -138,6 +138,7 @@ final class _GameEndpointJourney {
     final accepted = await joined.endpoint.applyCommand(ownerSession, request);
     final retry = await joined.endpoint.applyCommand(ownerSession, request);
     expect(accepted.duplicate, isFalse);
+    expect(accepted.outcomeJson, isNot(contains('activityHistory')));
     expect(retry.duplicate, isTrue);
     expect(retry.outcomeJson, accepted.outcomeJson);
     final outcome = _object(jsonDecode(accepted.outcomeJson));
@@ -321,6 +322,7 @@ final class _GameEndpointJourney {
     final accepted = await joined.endpoint.submitTurn(ownerSession, request);
     final retry = await joined.endpoint.submitTurn(ownerSession, request);
     expect(accepted.duplicate, isFalse);
+    expect(accepted.outcomeJson, isNot(contains('activityHistory')));
     expect(retry.duplicate, isTrue);
     expect(retry.outcomeJson, accepted.outcomeJson);
     expect(retry.initialEventOffset, accepted.initialEventOffset);
@@ -360,6 +362,7 @@ final class _GameEndpointJourney {
       ),
     );
     expect(accepted.duplicate, isFalse);
+    expect(accepted.outcomeJson, isNot(contains('activityHistory')));
     final outcome = _object(jsonDecode(accepted.outcomeJson));
     expect(_object(outcome['recipient'])['recipientPlayerId'], 'player-2');
     final resync = await endpoint.resync(guestSession, joined.created.matchId);

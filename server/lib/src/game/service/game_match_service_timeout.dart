@@ -55,6 +55,11 @@ Future<bool> _finalizeTimedOutTurnTransaction(
     match: match,
     participant: participant,
     duplicate: null,
+    activityHistories: await _loadActivityHistories(
+      session,
+      transaction,
+      match.id!,
+    ),
   );
   final applied = _executeSystemCommand(service, context, command);
   if (applied.rejection != null) {

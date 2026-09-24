@@ -91,12 +91,14 @@ final class GameNativeRuntime {
     required int expectedRevision,
     required int initialEventOffset,
     required Map<String, Object?> canonicalState,
+    required List<Map<String, Object?>> activityHistories,
   }) => applyPlayerCommand(
     content: content,
     authenticatedActorPlayerId: authenticatedActorPlayerId,
     command: {'type': 'submitTurn', 'expectedRevision': expectedRevision},
     initialEventOffset: initialEventOffset,
     canonicalState: canonicalState,
+    activityHistories: activityHistories,
   );
 
   Map<String, Object?> applyPlayerCommand({
@@ -105,6 +107,7 @@ final class GameNativeRuntime {
     required Map<String, Object?> command,
     required int initialEventOffset,
     required Map<String, Object?> canonicalState,
+    required List<Map<String, Object?>> activityHistories,
   }) {
     try {
       final response = _host.applyPlayerCommandJson(
@@ -117,6 +120,7 @@ final class GameNativeRuntime {
           'mapHash': content.mapHash,
           'rulesetHash': content.rulesetHash,
           'state': canonicalState,
+          'activityHistories': activityHistories,
         }),
       );
       return _result(response, 'commandApplied');
@@ -135,6 +139,7 @@ final class GameNativeRuntime {
     required Map<String, Object?> command,
     required int initialEventOffset,
     required Map<String, Object?> canonicalState,
+    required List<Map<String, Object?>> activityHistories,
   }) {
     try {
       final response = _host.applySystemCommandJson(
@@ -146,6 +151,7 @@ final class GameNativeRuntime {
           'mapHash': content.mapHash,
           'rulesetHash': content.rulesetHash,
           'state': canonicalState,
+          'activityHistories': activityHistories,
         }),
       );
       return _result(response, 'commandApplied');
@@ -168,6 +174,7 @@ final class GameNativeRuntime {
     required int initialEventOffset,
     required String recipientPlayerId,
     required List<Map<String, Object?>> steps,
+    required List<Map<String, Object?>> activityHistories,
   }) => _result(
     _host.replayBatchJson(
       content._world,
@@ -181,6 +188,7 @@ final class GameNativeRuntime {
         'initialEventOffset': initialEventOffset,
         'recipientPlayerId': recipientPlayerId,
         'steps': steps,
+        'activityHistories': activityHistories,
       }),
     ),
     'replayBatchExecuted',

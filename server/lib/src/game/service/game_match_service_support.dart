@@ -168,6 +168,9 @@ List<GameRecipientSnapshot> _updatedSnapshots(
       snapshotJson: jsonEncode(
         _object(entry.value['snapshot'], r'$.recipient.snapshot'),
       ),
+      activityHistoryJson: jsonEncode(
+        _object(entry.value['activityHistory'], r'$.recipient.activityHistory'),
+      ),
       updatedAt: now,
     ),
 ];

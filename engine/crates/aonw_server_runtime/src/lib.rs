@@ -2,6 +2,8 @@
 
 #![forbid(unsafe_code)]
 
+mod activity;
+
 use std::sync::Arc;
 
 use aonw_content::{MapDocument, RulesetDefinition, ScenarioDefinition};
@@ -73,6 +75,8 @@ pub enum ServerBoundaryError {
     InvalidSystemCommand(String),
     /// Replay checkpoint or recorded transition does not match execution.
     ReplayMismatch,
+    /// A trusted auxiliary journal did not match the canonical checkpoint.
+    Activity(aonw_contract_mapping::ActivityMappingError),
     /// Stateless authoritative execution failed before persistence.
     Host(ServerHostError),
 }
@@ -96,6 +100,7 @@ impl ServerBoundaryError {
                 ServerHostErrorCodeDto::InvalidRequest
             }
             Self::ReplayMismatch => ServerHostErrorCodeDto::ReplayMismatch,
+            Self::Activity(_) => ServerHostErrorCodeDto::InvalidRequest,
             Self::Host(error) => match error {
                 ServerHostError::EmptyParticipants => ServerHostErrorCodeDto::EmptyParticipants,
                 ServerHostError::UnknownAuthenticatedActor(_) => {
@@ -111,7 +116,8 @@ impl ServerBoundaryError {
                 }
                 ServerHostError::CompiledMovementMap(_)
                 | ServerHostError::Projection(_)
-                | ServerHostError::Engine(_) => ServerHostErrorCodeDto::EngineFailure,
+                | ServerHostError::Engine(_)
+                | ServerHostError::ActivityProjection(_) => ServerHostErrorCodeDto::EngineFailure,
             },
         }
     }
@@ -157,6 +163,7 @@ impl core::fmt::Display for ServerBoundaryError {
             }
             Self::ReplayMismatch => formatter.write_str("replay evidence does not match execution"),
             Self::Host(source) => source.fmt(formatter),
+            Self::Activity(source) => source.fmt(formatter),
         }
     }
 }
@@ -199,6 +206,7 @@ pub fn apply_submit_turn_dto(
         .map_err(|error| ServerBoundaryError::InvalidAuthenticatedActor(error.to_string()))?;
     let state = decode_game_state(request.state)
         .map_err(|error| ServerBoundaryError::InvalidCanonicalState(error.to_string()))?;
+    let activity = activity::ServerActivity::restore(request.activity_histories, &state, &world)?;
     let outcome = apply_submit_turn(SubmitTurnRequest {
         state,
         world,
@@ -207,7 +215,7 @@ pub fn apply_submit_turn_dto(
         initial_event_offset: request.initial_event_offset,
     })
     .map_err(ServerBoundaryError::Host)?;
-    Ok(encode_server_command_result(&outcome))
+    encode_server_command_result(&outcome, activity)
 }
 
 /// Applies one strict current player-command DTO and maps the transactional result.
@@ -226,6 +234,7 @@ pub fn apply_player_command_dto(
         .map_err(|error| ServerBoundaryError::InvalidAuthenticatedActor(error.to_string()))?;
     let state = decode_game_state(request.state)
         .map_err(|error| ServerBoundaryError::InvalidCanonicalState(error.to_string()))?;
+    let activity = activity::ServerActivity::restore(request.activity_histories, &state, &world)?;
     let request_actor = actor.clone();
     let outcome = decode_client_player_command(request.command, &actor, move |command| {
         apply_player_command(PlayerCommandRequest {
@@ -238,7 +247,7 @@ pub fn apply_player_command_dto(
     })
     .map_err(|error| ServerBoundaryError::InvalidPlayerCommand(error.to_string()))?
     .map_err(ServerBoundaryError::Host)?;
-    Ok(encode_server_command_result(&outcome))
+    encode_server_command_result(&outcome, activity)
 }
 
 /// Executes one strict current player-query DTO in recipient context.
@@ -398,8 +407,12 @@ fn validate_content_identity(
     }
 }
 
-fn encode_server_command_result(outcome: &ServerCommandOutcome) -> ServerCommandResultDto {
-    ServerCommandResultDto {
+fn encode_server_command_result(
+    outcome: &ServerCommandOutcome,
+    activity: activity::ServerActivity,
+) -> Result<ServerCommandResultDto, ServerBoundaryError> {
+    let mut histories = activity.advance(outcome)?;
+    Ok(ServerCommandResultDto {
         state: encode_game_state(&outcome.state),
         rejection: outcome.rejection.map(encode_command_rejection),
         events: outcome.events.iter().map(encode_client_event).collect(),
@@ -411,6 +424,9 @@ fn encode_server_command_result(outcome: &ServerCommandOutcome) -> ServerCommand
             .recipients
             .iter()
             .map(|recipient| ServerRecipientOutcomeDto {
+                activity_history: histories
+                    .remove(&recipient.recipient_player_id)
+                    .expect("validated recipient set"),
                 recipient_player_id: recipient.recipient_player_id.as_str().to_owned(),
                 snapshot: encode_player_view_snapshot(&recipient.snapshot),
                 patch: encode_player_view_patch(&recipient.patch),
@@ -420,7 +436,7 @@ fn encode_server_command_result(outcome: &ServerCommandOutcome) -> ServerCommand
                 }),
             })
             .collect(),
-    }
+    })
 }
 
 fn query_failure(code: &str, error: impl core::fmt::Display) -> ServerPlayerQueryOutcomeDto {

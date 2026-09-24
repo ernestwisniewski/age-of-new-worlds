@@ -89,6 +89,8 @@ pub struct RecipientOutcome {
     /// Ordered events safe to disclose to this recipient.
     pub events: Box<[DomainEvent]>,
     pub(crate) disclosure: RecipientDisclosure,
+    /// Disclosed historical facts captured before removed subjects disappear.
+    pub activity: Vec<aonw_projection::activity::history::ActivityRecordData<DomainEvent>>,
 }
 
 /// All-or-nothing result returned to the transactional Serverpod boundary.
@@ -167,6 +169,8 @@ pub enum ServerHostError {
     Projection(CanonicalQueryError),
     /// The engine encountered corrupt canonical state or content.
     Engine(CanonicalEngineError),
+    /// Historical before/after observations are inconsistent.
+    ActivityProjection(aonw_projection::activity::ActivityProjectionError),
 }
 
 impl core::fmt::Display for ServerHostError {
@@ -191,6 +195,9 @@ impl core::fmt::Display for ServerHostError {
             Self::CompiledMovementMap(source) => source.fmt(formatter),
             Self::Projection(source) => write!(formatter, "recipient projection failed: {source}"),
             Self::Engine(source) => source.fmt(formatter),
+            Self::ActivityProjection(source) => {
+                write!(formatter, "invalid activity observation: {source:?}")
+            }
         }
     }
 }

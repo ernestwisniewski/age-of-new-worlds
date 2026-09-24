@@ -126,6 +126,9 @@ Future<_CommandContext> _loadResignContext(
     match: match,
     participant: participant,
     duplicate: duplicate,
+    activityHistories: duplicate == null
+        ? await _loadActivityHistories(session, transaction, match.id!)
+        : const [],
   );
 }
 
@@ -221,6 +224,7 @@ _AppliedTurn _executeSystemCommand(
       command: command,
       initialEventOffset: context.match.eventOffset,
       canonicalState: state,
+      activityHistories: context.activityHistories,
     ),
   );
   return _parseAppliedTurn(result, context);

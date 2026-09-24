@@ -61,6 +61,7 @@ fn trusted_kick_uses_the_transactional_recipient_safe_path() {
 fn strict_timeout_dto_advances_the_same_canonical_turn() {
     let fixture = fixture([]);
     let request = SystemCommandServerRequestDto {
+        activity_histories: Vec::new(),
         api_version: SERVER_HOST_API_VERSION,
         command: ReplaySystemCommandDto::FinalizeTimedOutTurn {
             expected_revision: 7,
@@ -94,6 +95,7 @@ fn strict_timeout_dto_advances_the_same_canonical_turn() {
 fn strict_resignation_dto_returns_terminal_recipient_safe_results() {
     let fixture = fixture([]);
     let request = SystemCommandServerRequestDto {
+        activity_histories: Vec::new(),
         api_version: SERVER_HOST_API_VERSION,
         command: ReplaySystemCommandDto::ResignParticipant {
             expected_revision: 7,
@@ -129,6 +131,7 @@ fn strict_resignation_dto_returns_terminal_recipient_safe_results() {
 fn strict_system_dto_rejects_invalid_host_values_before_execution() {
     let fixture = fixture([]);
     let request = SystemCommandServerRequestDto {
+        activity_histories: Vec::new(),
         api_version: SERVER_HOST_API_VERSION,
         command: ReplaySystemCommandDto::KickParticipant {
             expected_revision: 7,

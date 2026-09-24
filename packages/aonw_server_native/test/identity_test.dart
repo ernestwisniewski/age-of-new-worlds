@@ -69,6 +69,7 @@ void main() {
           'timeoutStreak': 3,
         },
         'initialEventOffset': 0,
+        'activityHistories': <Map<String, Object?>>[],
         'mapHash': world.mapHash,
         'rulesetHash': world.rulesetHash,
         'state': state,
@@ -106,6 +107,7 @@ void _verifyReplay(
     'initialStateDigest': stamp['stateDigest'],
     'initialEventOffset': 0,
     'recipientPlayerId': 'player-2',
+    'activityHistories': <Map<String, Object?>>[],
     'steps': [
       {
         'record': {

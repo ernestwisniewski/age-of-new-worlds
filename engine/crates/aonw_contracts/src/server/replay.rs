@@ -31,6 +31,8 @@ pub struct ServerReplayBatchRequestDto {
     pub recipient_player_id: String,
     /// Consecutive accepted transitions after the checkpoint.
     pub steps: Vec<ServerReplayStepDto>,
+    /// Server-only journals carried across verified batch continuations.
+    pub activity_histories: Vec<crate::activity::ActivityHistoryDto>,
 }
 
 /// One transition with independently persisted evidence.
@@ -88,6 +90,8 @@ pub struct ServerReplayBatchResultDto {
     pub snapshot: PlayerViewSnapshotDto,
     /// Last transition for single-step animation; absent for an empty batch.
     pub command: Option<ClientCommandResultDto>,
+    /// Server-only journals carried across verified batch continuations.
+    pub activity_histories: Vec<crate::activity::ActivityHistoryDto>,
 }
 
 impl ServerReplayBatchRequestDto {

@@ -16,7 +16,7 @@ pub use codec::ServerHostCodecError;
 pub use replay::*;
 
 /// The only stateless server-host protocol version accepted by this build.
-pub const SERVER_HOST_API_VERSION: u16 = 3;
+pub const SERVER_HOST_API_VERSION: u16 = 4;
 /// Maximum accepted native host request, including one canonical state.
 pub const MAX_SERVER_HOST_REQUEST_JSON_BYTES: usize = 32 * 1024 * 1024;
 /// Maximum emitted native host response, including all recipient projections.
@@ -84,6 +84,8 @@ pub struct SubmitTurnServerRequestDto {
     pub ruleset_hash: String,
     /// Canonical state locked by the Serverpod transaction.
     pub state: GameStateDto,
+    /// Complete server-owned journals at the locked canonical checkpoint.
+    pub activity_histories: Vec<crate::activity::ActivityHistoryDto>,
 }
 
 /// Strict request for one authenticated player command.
@@ -104,6 +106,8 @@ pub struct PlayerCommandServerRequestDto {
     pub ruleset_hash: String,
     /// Canonical state locked by the Serverpod transaction.
     pub state: GameStateDto,
+    /// Complete server-owned journals at the locked canonical checkpoint.
+    pub activity_histories: Vec<crate::activity::ActivityHistoryDto>,
 }
 
 /// Strict request for one trusted host-owned lifecycle command.
@@ -122,6 +126,8 @@ pub struct SystemCommandServerRequestDto {
     pub ruleset_hash: String,
     /// Canonical state locked by the trusted server transaction.
     pub state: GameStateDto,
+    /// Complete server-owned journals at the locked canonical checkpoint.
+    pub activity_histories: Vec<crate::activity::ActivityHistoryDto>,
 }
 
 /// Strict request for one authenticated recipient-safe player query.
@@ -218,6 +224,8 @@ pub struct ServerRecipientOutcomeDto {
     pub events: Vec<ClientEventDto>,
     /// Exact execution evidence filtered for this recipient.
     pub evidence: Option<ClientEvidenceDto>,
+    /// Updated recipient journal for atomic server-only persistence.
+    pub activity_history: crate::activity::ActivityHistoryDto,
 }
 
 /// One complete recipient-safe projection used for initial delivery and resync.

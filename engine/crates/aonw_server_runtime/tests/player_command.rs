@@ -89,6 +89,7 @@ fn strict_player_command_dto_uses_the_same_typed_command_shape() {
     let map_hash = fixture.world.map_hash().to_string();
     let ruleset_hash = fixture.world.ruleset_hash().to_string();
     let request = PlayerCommandServerRequestDto {
+        activity_histories: Vec::new(),
         api_version: SERVER_HOST_API_VERSION,
         authenticated_actor_player_id: "player-1".to_owned(),
         command: ClientCommandDto::FortifyUnit {
@@ -121,6 +122,7 @@ fn strict_player_command_dto_uses_the_same_typed_command_shape() {
 fn strict_player_command_dto_rejects_invalid_nested_identity() {
     let fixture = fixture([]);
     let request = PlayerCommandServerRequestDto {
+        activity_histories: Vec::new(),
         api_version: SERVER_HOST_API_VERSION,
         authenticated_actor_player_id: "player-1".to_owned(),
         command: ClientCommandDto::MoveUnit {

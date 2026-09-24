@@ -109,6 +109,9 @@ Future<_CommandContext> _loadCommandContext(
     match: match,
     participant: participant,
     duplicate: duplicate,
+    activityHistories: duplicate == null
+        ? await _loadActivityHistories(session, transaction, match.id!)
+        : const [],
   );
 }
 
@@ -133,6 +136,7 @@ _AppliedTurn _executeCommand(
       command: input.command,
       initialEventOffset: context.match.eventOffset,
       canonicalState: state,
+      activityHistories: context.activityHistories,
     ),
   );
   return _parseAppliedTurn(result, context);
@@ -321,11 +325,13 @@ final class _CommandContext {
     required this.match,
     required this.participant,
     required this.duplicate,
+    required this.activityHistories,
   });
 
   final GameMatch match;
   final GameParticipant participant;
   final GameCommandLedger? duplicate;
+  final List<Map<String, Object?>> activityHistories;
 }
 
 final class _AppliedTurn {
@@ -355,8 +361,17 @@ final class _AppliedTurn {
   final Object? rejection;
   final DateTime now;
 
-  String get safeOutcomeJson =>
-      jsonEncode({'stamp': stamp, 'rejection': rejection, 'recipient': caller});
+  String get safeOutcomeJson => jsonEncode({
+    'stamp': stamp,
+    'rejection': rejection,
+    'recipient': {
+      'recipientPlayerId': caller['recipientPlayerId'],
+      'snapshot': caller['snapshot'],
+      'patch': caller['patch'],
+      'events': caller['events'],
+      'evidence': caller['evidence'],
+    },
+  });
 
   List<GameEvent> eventRows(int matchId) => [
     for (var index = 0; index < events.length; index++)

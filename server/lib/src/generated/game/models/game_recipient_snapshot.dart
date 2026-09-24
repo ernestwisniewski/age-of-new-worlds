@@ -24,6 +24,7 @@ abstract class GameRecipientSnapshot
     required this.playerId,
     required this.eventOffset,
     required this.snapshotJson,
+    this.activityHistoryJson,
     required this.updatedAt,
   });
 
@@ -34,6 +35,7 @@ abstract class GameRecipientSnapshot
     required String playerId,
     required int eventOffset,
     required String snapshotJson,
+    String? activityHistoryJson,
     required DateTime updatedAt,
   }) = _GameRecipientSnapshotImpl;
 
@@ -51,6 +53,7 @@ abstract class GameRecipientSnapshot
       playerId: jsonSerialization['playerId'] as String,
       eventOffset: jsonSerialization['eventOffset'] as int,
       snapshotJson: jsonSerialization['snapshotJson'] as String,
+      activityHistoryJson: jsonSerialization['activityHistoryJson'] as String?,
       updatedAt: _i1.DateTimeJsonExtension.fromJson(
         jsonSerialization['updatedAt'],
       ),
@@ -74,6 +77,8 @@ abstract class GameRecipientSnapshot
 
   String snapshotJson;
 
+  String? activityHistoryJson;
+
   DateTime updatedAt;
 
   @override
@@ -89,6 +94,7 @@ abstract class GameRecipientSnapshot
     String? playerId,
     int? eventOffset,
     String? snapshotJson,
+    String? activityHistoryJson,
     DateTime? updatedAt,
   });
   @override
@@ -101,6 +107,8 @@ abstract class GameRecipientSnapshot
       'playerId': playerId,
       'eventOffset': eventOffset,
       'snapshotJson': snapshotJson,
+      if (activityHistoryJson != null)
+        'activityHistoryJson': activityHistoryJson,
       'updatedAt': updatedAt.toJson(),
     };
   }
@@ -159,6 +167,7 @@ class _GameRecipientSnapshotImpl extends GameRecipientSnapshot {
     required String playerId,
     required int eventOffset,
     required String snapshotJson,
+    String? activityHistoryJson,
     required DateTime updatedAt,
   }) : super._(
          id: id,
@@ -167,6 +176,7 @@ class _GameRecipientSnapshotImpl extends GameRecipientSnapshot {
          playerId: playerId,
          eventOffset: eventOffset,
          snapshotJson: snapshotJson,
+         activityHistoryJson: activityHistoryJson,
          updatedAt: updatedAt,
        );
 
@@ -181,6 +191,7 @@ class _GameRecipientSnapshotImpl extends GameRecipientSnapshot {
     String? playerId,
     int? eventOffset,
     String? snapshotJson,
+    Object? activityHistoryJson = _Undefined,
     DateTime? updatedAt,
   }) {
     return GameRecipientSnapshot(
@@ -190,6 +201,9 @@ class _GameRecipientSnapshotImpl extends GameRecipientSnapshot {
       playerId: playerId ?? this.playerId,
       eventOffset: eventOffset ?? this.eventOffset,
       snapshotJson: snapshotJson ?? this.snapshotJson,
+      activityHistoryJson: activityHistoryJson is String?
+          ? activityHistoryJson
+          : this.activityHistoryJson,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
@@ -219,6 +233,12 @@ class GameRecipientSnapshotUpdateTable
     value,
   );
 
+  _i1.ColumnValue<String, String> activityHistoryJson(String? value) =>
+      _i1.ColumnValue(
+        table.activityHistoryJson,
+        value,
+      );
+
   _i1.ColumnValue<DateTime, DateTime> updatedAt(DateTime value) =>
       _i1.ColumnValue(
         table.updatedAt,
@@ -246,6 +266,10 @@ class GameRecipientSnapshotTable extends _i1.Table<int?> {
       'snapshotJson',
       this,
     );
+    activityHistoryJson = _i1.ColumnString(
+      'activityHistoryJson',
+      this,
+    );
     updatedAt = _i1.ColumnDateTime(
       'updatedAt',
       this,
@@ -263,6 +287,8 @@ class GameRecipientSnapshotTable extends _i1.Table<int?> {
   late final _i1.ColumnInt eventOffset;
 
   late final _i1.ColumnString snapshotJson;
+
+  late final _i1.ColumnString activityHistoryJson;
 
   late final _i1.ColumnDateTime updatedAt;
 
@@ -286,6 +312,7 @@ class GameRecipientSnapshotTable extends _i1.Table<int?> {
     playerId,
     eventOffset,
     snapshotJson,
+    activityHistoryJson,
     updatedAt,
   ];
 

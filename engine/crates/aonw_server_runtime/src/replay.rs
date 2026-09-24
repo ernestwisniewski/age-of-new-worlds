@@ -32,6 +32,9 @@ pub fn replay_server_batch_dto(
     }
     let state = decode_game_state(request.initial_state.clone())
         .map_err(|error| ServerBoundaryError::InvalidCanonicalState(error.to_string()))?;
+    let activity_histories =
+        crate::activity::ServerActivity::restore(request.activity_histories, &state, world)?
+            .checkpoint();
     let projection = project_server_state(world, &state)?;
     if projection.stamp.state_digest != request.initial_state_digest {
         return Err(ServerBoundaryError::ReplayMismatch);
@@ -43,6 +46,7 @@ pub fn replay_server_batch_dto(
         .ok_or(ServerBoundaryError::ReplayMismatch)?;
     let mut result = ServerReplayBatchResultDto {
         state: request.initial_state,
+        activity_histories,
         stamp: projection.stamp,
         final_event_offset: request.initial_event_offset,
         recipient_player_id: request.recipient_player_id,
@@ -69,6 +73,7 @@ pub fn replay_server_batch_dto(
                     map_hash: request.map_hash.clone(),
                     ruleset_hash: request.ruleset_hash.clone(),
                     state: result.state,
+                    activity_histories: result.activity_histories,
                 },
             )?,
             ServerReplayRecordDto::System { command } => apply_system_command_dto(
@@ -80,6 +85,7 @@ pub fn replay_server_batch_dto(
                     map_hash: request.map_hash.clone(),
                     ruleset_hash: request.ruleset_hash.clone(),
                     state: result.state,
+                    activity_histories: result.activity_histories,
                 },
             )?,
         };
@@ -91,22 +97,44 @@ pub fn replay_server_batch_dto(
         {
             return Err(ServerBoundaryError::ReplayMismatch);
         }
-        let recipient = applied
-            .recipients
-            .into_iter()
-            .find(|recipient| recipient.recipient_player_id == result.recipient_player_id)
-            .ok_or(ServerBoundaryError::ReplayMismatch)?;
-        result.state = applied.state;
-        result.snapshot = recipient.snapshot;
-        result.final_event_offset = applied.final_event_offset;
-        result.command = Some(ClientCommandResultDto {
-            stamp: applied.stamp.clone(),
-            outcome: ClientCommandOutcomeDto::Accepted,
-            events: recipient.events,
-            evidence: recipient.evidence,
-            view_patch: recipient.patch,
-        });
-        result.stamp = applied.stamp;
+        result = retain_verified_result(result.recipient_player_id, applied)?;
     }
     Ok(result)
+}
+
+fn retain_verified_result(
+    recipient_player_id: String,
+    applied: aonw_contracts::server::ServerCommandResultDto,
+) -> Result<ServerReplayBatchResultDto, ServerBoundaryError> {
+    let mut selected = None;
+    let mut activity_histories = Vec::with_capacity(applied.recipients.len());
+    for recipient in applied.recipients {
+        activity_histories.push(recipient.activity_history);
+        if recipient.recipient_player_id == recipient_player_id {
+            selected = Some((
+                recipient.snapshot,
+                recipient.events,
+                recipient.evidence,
+                recipient.patch,
+            ));
+        }
+    }
+    let (snapshot, events, evidence, patch) =
+        selected.ok_or(ServerBoundaryError::ReplayMismatch)?;
+    let command = Some(ClientCommandResultDto {
+        stamp: applied.stamp.clone(),
+        outcome: ClientCommandOutcomeDto::Accepted,
+        events,
+        evidence,
+        view_patch: patch,
+    });
+    Ok(ServerReplayBatchResultDto {
+        state: applied.state,
+        stamp: applied.stamp,
+        final_event_offset: applied.final_event_offset,
+        recipient_player_id,
+        snapshot,
+        command,
+        activity_histories,
+    })
 }

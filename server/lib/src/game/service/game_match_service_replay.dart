@@ -119,6 +119,7 @@ Future<Map<String, Object?>> _readReplay(
       initialEventOffset: 0,
       recipientPlayerId: access.playerId,
       steps: const [],
+      activityHistories: const [],
     ),
   );
   if (_replayRevision(result) != match.initialRevision) {
@@ -153,6 +154,10 @@ Future<Map<String, Object?>> _readReplay(
         ),
         recipientPlayerId: access.playerId,
         steps: rows.map(_replayStep).toList(growable: false),
+        activityHistories:
+            _list(result['activityHistories'], 'replay.activityHistories')
+                .map((value) => _object(value, 'replay.activityHistory'))
+                .toList(growable: false),
       ),
     );
     current += rows.length;
@@ -174,6 +179,7 @@ Future<Map<String, Object?>> _readReplay(
       initialEventOffset: match.eventOffset,
       recipientPlayerId: access.playerId,
       steps: const [],
+      activityHistories: const [],
     ),
   );
   return selected ?? (throw _error('replay_mismatch'));

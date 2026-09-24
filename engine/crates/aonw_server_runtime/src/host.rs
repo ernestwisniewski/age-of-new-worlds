@@ -390,6 +390,25 @@ fn recipient_outcome(
         || unchanged_view(before_revision, before),
         |after| diff_view(before_revision, state.revision().get(), before, after),
     );
+    let activity = if accepted {
+        aonw_projection::activity::project_recipient_activity(
+            before,
+            after.as_ref().unwrap_or(before),
+            events,
+            evidence,
+        )
+        .map_err(ServerHostError::ActivityProjection)?
+        .iter()
+        .map(|entry| {
+            aonw_projection::activity::history::ActivityRecordData::from_projection(
+                entry,
+                Clone::clone,
+            )
+        })
+        .collect()
+    } else {
+        Vec::new()
+    };
     let snapshot = after.as_ref().unwrap_or(before).snapshot(stamp);
     let events = events
         .iter()
@@ -402,5 +421,6 @@ fn recipient_outcome(
         patch,
         events,
         disclosure,
+        activity,
     })
 }

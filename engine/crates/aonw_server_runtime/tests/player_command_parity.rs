@@ -74,6 +74,7 @@ fn verify_fixture(fixture: &CanonicalFixture) {
     let server_result = apply_player_command_dto(
         world.clone(),
         PlayerCommandServerRequestDto {
+            activity_histories: Vec::new(),
             api_version: SERVER_HOST_API_VERSION,
             authenticated_actor_player_id: actor.as_str().to_owned(),
             command: input.command().clone(),
@@ -226,6 +227,7 @@ fn verify_command_shape(
     let server_result = apply_player_command_dto(
         fixture.world.clone(),
         PlayerCommandServerRequestDto {
+            activity_histories: Vec::new(),
             api_version: SERVER_HOST_API_VERSION,
             authenticated_actor_player_id: actor.as_str().to_owned(),
             command,

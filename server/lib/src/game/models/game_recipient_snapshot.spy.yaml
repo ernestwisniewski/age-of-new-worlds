@@ -5,6 +5,7 @@ fields:
   playerId: String
   eventOffset: int
   snapshotJson: String
+  activityHistoryJson: String?, scope=serverOnly
   updatedAt: DateTime
 indexes:
   aonw_game_recipient_snapshot_idx:

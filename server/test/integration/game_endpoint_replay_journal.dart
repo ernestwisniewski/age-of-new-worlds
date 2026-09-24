@@ -34,6 +34,11 @@ extension _GameEndpointReplayJournal on _GameEndpointJourney {
     expect(current!.revision, _initialMatch.revision);
     expect(current.canonicalStateJson, _initialMatch.canonicalStateJson);
     expect(current.eventOffset, 0);
+    final snapshots = await game.GameRecipientSnapshot.db.find(
+      databaseSession,
+      where: (table) => table.matchId.equals(current.id!),
+    );
+    expect(snapshots.every((row) => row.activityHistoryJson == null), isTrue);
     expect(
       await game.GameCommandLedger.db.find(
         databaseSession,
@@ -113,6 +118,21 @@ extension _GameEndpointReplayJournal on _GameEndpointJourney {
     );
     final stamp = _object(_object(jsonDecode(snapshot!.snapshotJson))['stamp']);
     expect(entries.last.stateDigest, stamp['stateDigest']);
+    final histories = await game.GameRecipientSnapshot.db.find(
+      databaseSession,
+      where: (table) => table.matchId.equals(current.id!),
+    );
+    for (final row in histories) {
+      final history = _object(jsonDecode(row.activityHistoryJson!));
+      final snapshot = _object(jsonDecode(row.snapshotJson));
+      expect(history['recipientPlayerId'], row.playerId);
+      expect(history['stamp'], snapshot['stamp']);
+      expect(history['startedAtRevision'], current.initialRevision);
+      expect(
+        jsonEncode(row.toJsonForProtocol()),
+        isNot(contains('activityHistoryJson')),
+      );
+    }
     expect(current.canonicalStateJson, isNot(current.initialStateJson));
   }
 

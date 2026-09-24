@@ -201,6 +201,7 @@ fn strict_dto_maps_transactional_and_recipient_safe_output() {
     let result = apply_submit_turn_dto(
         fixture.world.clone(),
         SubmitTurnServerRequestDto {
+            activity_histories: Vec::new(),
             api_version: SERVER_HOST_API_VERSION,
             authenticated_actor_player_id: "player-1".to_owned(),
             expected_revision: 7,
@@ -263,6 +264,7 @@ fn strict_dto_maps_transactional_and_recipient_safe_output() {
 fn strict_dto_rejects_version_and_content_identity_before_execution() {
     let fixture = fixture([]);
     let request = SubmitTurnServerRequestDto {
+        activity_histories: Vec::new(),
         api_version: SERVER_HOST_API_VERSION + 1,
         authenticated_actor_player_id: "player-1".to_owned(),
         expected_revision: 7,

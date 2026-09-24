@@ -71,8 +71,38 @@ journal continuity between retained segments; random seeks restore the selected
 checkpoint before applying its commands. Canonical state, digest and behavior
 fingerprint remain unchanged.
 
-The client transport, server transaction storage and Flutter history/timeline
-panels remain the next integration stage. Client API 41 is unchanged.
+The client transport and Flutter history/timeline panels remain the next
+integration stage. Client API 41 is unchanged.
+
+## Stateless server storage
+
+Host API 4 requires a complete trusted journal collection with player, submit and
+system commands. The host validates it against the locked canonical checkpoint,
+captures disclosed historical subjects from its existing before/after views, and
+uses the same append/retention policy as local sessions. Rejected commands leave
+the journals unchanged. A wholly absent collection starts observation at the
+current checkpoint; partial, repeated, stale or foreign collections fail.
+
+Serverpod reads these journals only from recipient snapshot rows and persists
+the updated auxiliary JSON in the same transaction as canonical state, event
+offsets, replay records and command idempotency. The new nullable column is
+`serverOnly`; command responses explicitly select their public fields and omit
+the durable archive. No player request may supply an archive.
+
+Replay batch continuations carry every journal alongside their server-only
+canonical checkpoint. This preserves the original recording boundary and event
+sequences across the 256-command batch limit. Only the selected recipient's
+snapshot and observed command enter the public replay response. Per-recipient
+history reads will use the shared client query contract in the next stage.
+
+Server validation: all 28 PostgreSQL integration tests and 115 server unit and
+architecture tests pass, including command
+idempotency, atomic replay-write rollback, timeout/resignation, batch replay and
+server-only serialization checks. Both new Rust journal cases pass: stateless
+continuation/rejected commands and corrupted/partial checkpoints. Server and SDK
+analysis, all-target host/native Clippy, both architecture gates and diff checks
+pass without increasing complexity budgets. Remaining Rust integration suites
+continue in the overall migration gate.
 
 Foundation validation: 32 projection tests, including 15 history cases covering
 real combat/worker/production/diplomacy transitions, removed subjects, hidden

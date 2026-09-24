@@ -20,6 +20,7 @@ use support::{Fixture, fixture};
 
 fn request(fixture: &Fixture) -> ServerReplayBatchRequestDto {
     ServerReplayBatchRequestDto {
+        activity_histories: Vec::new(),
         api_version: SERVER_HOST_API_VERSION,
         map_hash: fixture.world.map_hash().to_string(),
         ruleset_hash: fixture.world.ruleset_hash().to_string(),
@@ -41,6 +42,7 @@ fn journal(fixture: &Fixture) -> ServerReplayBatchRequestDto {
     let applied = apply_player_command_dto(
         fixture.world.clone(),
         PlayerCommandServerRequestDto {
+            activity_histories: Vec::new(),
             api_version: SERVER_HOST_API_VERSION,
             authenticated_actor_player_id: "player-1".to_owned(),
             command: command.clone(),
@@ -112,6 +114,7 @@ fn replay_system_command_continues_from_verified_checkpoint() {
     let applied = apply_system_command_dto(
         fixture.world.clone(),
         SystemCommandServerRequestDto {
+            activity_histories: first.activity_histories.clone(),
             api_version: SERVER_HOST_API_VERSION,
             command: command.clone(),
             initial_event_offset: first.final_event_offset,
@@ -123,6 +126,7 @@ fn replay_system_command_continues_from_verified_checkpoint() {
     .expect("record system command");
     assert_eq!(applied.rejection, None);
     let mut input = request(&fixture);
+    input.activity_histories = first.activity_histories;
     input.initial_state = first.state;
     input.initial_state_digest = first.stamp.state_digest;
     input.initial_event_offset = first.final_event_offset;
@@ -137,6 +141,14 @@ fn replay_system_command_continues_from_verified_checkpoint() {
     assert_eq!(result.state, applied.state);
     assert_eq!(result.stamp, applied.stamp);
     assert_eq!(result.final_event_offset, applied.final_event_offset);
+    assert_eq!(
+        result.activity_histories,
+        applied
+            .recipients
+            .into_iter()
+            .map(|r| r.activity_history)
+            .collect::<Vec<_>>()
+    );
 }
 
 #[test]
@@ -153,6 +165,7 @@ fn timeout_replay_retains_explicit_context_and_batch_boundaries() {
     let applied = apply_system_command_dto(
         fixture.world.clone(),
         SystemCommandServerRequestDto {
+            activity_histories: first.activity_histories.clone(),
             api_version: SERVER_HOST_API_VERSION,
             command: command.clone(),
             initial_event_offset: first.final_event_offset,
@@ -172,6 +185,7 @@ fn timeout_replay_retains_explicit_context_and_batch_boundaries() {
         final_event_offset: applied.final_event_offset,
     });
     let whole = replay_server_batch_dto(&fixture.world, input.clone()).expect("whole batch");
+    input.activity_histories = first.activity_histories;
     input.initial_state = first.state;
     input.initial_state_digest = first.stamp.state_digest;
     input.initial_event_offset = first.final_event_offset;
