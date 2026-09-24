@@ -34,9 +34,23 @@ Future<bool> _finalizeTimedOutTurnTransaction(
       deadline.toUtc().isAfter(now)) {
     return false;
   }
-  final state = _persistedState(match);
-  final selection = _timeoutSelection(state);
-  if (selection.skippedPlayerIds.isEmpty) {
+  final content = _translateNative(
+    () => service._native.prepareContent(
+      mapDocument: match.mapDocument!,
+      rulesetId: match.rulesetId,
+      expectedMapHash: match.mapHash,
+      expectedRulesetHash: match.rulesetHash,
+    ),
+  );
+  final command = _translateNative(
+    () => service._native.prepareTurnTimeout(
+      content: content,
+      canonicalState: _persistedState(match),
+      expectedRevision: match.revision,
+      nextTurnStartedAt: now,
+    ),
+  );
+  if (command == null) {
     throw StateError('An expired turn has no participants left to finalize.');
   }
   final participant = await _timeoutOutcomeRecipient(
@@ -44,13 +58,6 @@ Future<bool> _finalizeTimedOutTurnTransaction(
     transaction,
     match.id!,
   );
-  final command = {
-    'type': 'finalizeTimedOutTurn',
-    'expectedRevision': match.revision,
-    'playerIds': selection.playerIds,
-    'skippedPlayerIds': selection.skippedPlayerIds,
-    'nextTurnStartedAt': now.toIso8601String(),
-  };
   final context = _CommandContext(
     match: match,
     participant: participant,
@@ -113,76 +120,4 @@ Future<void> _persistSystemTurn(
     applied.now,
     transaction,
   );
-}
-
-_TimedOutTurnSelection _timeoutSelection(Map<String, Object?> state) {
-  final identity = _object(state['matchIdentity'], r'$.state.matchIdentity');
-  final lifecycle = _object(state['turnLifecycle'], r'$.state.turnLifecycle');
-  final required = _playerIdSet(
-    lifecycle['requiredSubmissionPlayerIds'],
-    r'$.state.turnLifecycle.requiredSubmissionPlayerIds',
-  );
-  final submitted = _playerIdSet(
-    lifecycle['submittedPlayerIds'],
-    r'$.state.turnLifecycle.submittedPlayerIds',
-  );
-  final removed = {
-    ..._playerIdSet(
-      lifecycle['kickedPlayerIds'],
-      r'$.state.turnLifecycle.kickedPlayerIds',
-    ),
-    ..._playerIdSet(
-      lifecycle['resignedPlayerIds'],
-      r'$.state.turnLifecycle.resignedPlayerIds',
-    ),
-  };
-  final playerIds =
-      _list(identity['participants'], r'$.state.matchIdentity.participants')
-          .map((value) => _timeoutParticipantId(value, required, removed))
-          .whereType<String>()
-          .toList(growable: false);
-  return _TimedOutTurnSelection(
-    playerIds: playerIds,
-    skippedPlayerIds: [
-      for (final playerId in playerIds)
-        if (!submitted.contains(playerId)) playerId,
-    ],
-  );
-}
-
-String? _timeoutParticipantId(
-  Object? value,
-  Set<String> required,
-  Set<String> removed,
-) {
-  final participant = _object(value, r'$.state.matchIdentity.participant');
-  final playerId = _identifier(
-    _string(participant['id'], r'$.state.matchIdentity.participant.id'),
-    'playerId',
-  );
-  return !removed.contains(playerId) &&
-          (required.isEmpty || required.contains(playerId))
-      ? playerId
-      : null;
-}
-
-Set<String> _playerIdSet(Object? value, String path) {
-  final result = <String>{};
-  for (final (index, item) in _list(value, path).indexed) {
-    final playerId = _identifier(_string(item, '$path[$index]'), 'playerId');
-    if (!result.add(playerId)) {
-      throw StateError('Canonical turn lifecycle contains a duplicate player.');
-    }
-  }
-  return result;
-}
-
-final class _TimedOutTurnSelection {
-  const _TimedOutTurnSelection({
-    required this.playerIds,
-    required this.skippedPlayerIds,
-  });
-
-  final List<String> playerIds;
-  final List<String> skippedPlayerIds;
 }

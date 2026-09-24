@@ -134,6 +134,34 @@ final class GameNativeRuntime {
     }
   }
 
+  /// Obtains a replayable timeout command from the canonical turn policy.
+  Map<String, Object?>? prepareTurnTimeout({
+    required PreparedGameContent content,
+    required Map<String, Object?> canonicalState,
+    required int expectedRevision,
+    required DateTime nextTurnStartedAt,
+  }) {
+    final response = _host
+        .prepareTurnTimeoutJson(
+          content._world,
+          jsonEncode({
+            'apiVersion': aonwServerHostApiVersion,
+            'mapHash': content.mapHash,
+            'rulesetHash': content.rulesetHash,
+            'state': canonicalState,
+            'expectedRevision': expectedRevision,
+            'nextTurnStartedAt': nextTurnStartedAt.toUtc().toIso8601String(),
+          }),
+        )
+        .requireSuccess('turnTimeoutPrepared');
+    final command = response['command'];
+    if (command == null) return null;
+    if (command is! Map<String, Object?>) {
+      throw const FormatException('Timeout command must be an object.');
+    }
+    return command;
+  }
+
   Map<String, Object?> applySystemCommand({
     required PreparedGameContent content,
     required Map<String, Object?> command,

@@ -14,6 +14,8 @@ mod production_phase;
 mod research_phase;
 #[path = "turn_kernel/system_commands.rs"]
 mod system_commands;
+#[path = "turn_kernel/timeout_scope.rs"]
+mod timeout_scope;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};

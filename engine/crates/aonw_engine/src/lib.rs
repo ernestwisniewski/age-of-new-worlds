@@ -31,6 +31,7 @@ mod research;
 mod state_digest;
 mod technology_unlock;
 mod turn_kernel;
+pub use turn_kernel::TimedOutTurnScope;
 mod unit_action;
 mod unit_work;
 mod worker;

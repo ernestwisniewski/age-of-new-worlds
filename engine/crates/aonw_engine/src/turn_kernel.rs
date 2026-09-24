@@ -9,6 +9,9 @@ mod processor_order;
 mod resignation;
 mod support;
 mod system;
+mod timeout_scope;
+
+pub use timeout_scope::TimedOutTurnScope;
 mod worker_phase;
 
 use std::collections::BTreeSet;

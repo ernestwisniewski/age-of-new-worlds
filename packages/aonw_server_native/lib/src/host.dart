@@ -152,6 +152,29 @@ final class AonwServerNativeHost {
     }
   }
 
+  AonwServerHostResponse prepareTurnTimeoutJson(
+    AonwPreparedServerWorld world,
+    String request,
+  ) {
+    if (world.isClosed) {
+      throw StateError('Prepared server world is closed.');
+    }
+    final native = _invoke(
+      request,
+      (input, length) => bindings.aonwServerNativePrepareTurnTimeout(
+        world._handle,
+        input,
+        length,
+      ),
+    );
+    try {
+      native.response.requireSuccess('turnTimeoutPrepared');
+      return native.response;
+    } finally {
+      native.close();
+    }
+  }
+
   AonwServerHostResponse applySystemCommandJson(
     AonwPreparedServerWorld world,
     String request,

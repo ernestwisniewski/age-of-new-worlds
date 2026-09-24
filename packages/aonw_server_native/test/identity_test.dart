@@ -58,6 +58,8 @@ void main() {
     expect(result['type'], 'reachable');
     expect(result['unitId'], 'unit-1');
 
+    _verifyTimeoutPreparation(host, world, state);
+
     final applied = host.applySystemCommandJson(
       world,
       jsonEncode({
@@ -85,6 +87,33 @@ void main() {
     expect(lifecycle['kickedPlayerIds'], ['player-2']);
     expect((command['recipients'] as List<Object?>), hasLength(2));
     _verifyReplay(host, world, created, state, command, nextState);
+  });
+}
+
+void _verifyTimeoutPreparation(
+  AonwServerNativeHost host,
+  AonwPreparedServerWorld world,
+  Map<String, Object?> state,
+) {
+  final prepared = host
+      .prepareTurnTimeoutJson(
+        world,
+        jsonEncode({
+          'apiVersion': aonwServerHostApiVersion,
+          'mapHash': world.mapHash,
+          'rulesetHash': world.rulesetHash,
+          'state': state,
+          'expectedRevision': state['revision'],
+          'nextTurnStartedAt': '2026-09-27T12:00:00Z',
+        }),
+      )
+      .requireSuccess('turnTimeoutPrepared');
+  expect(prepared['command'], {
+    'type': 'finalizeTimedOutTurn',
+    'expectedRevision': state['revision'],
+    'playerIds': ['player-1', 'player-2'],
+    'skippedPlayerIds': ['player-1', 'player-2'],
+    'nextTurnStartedAt': '2026-09-27T12:00:00Z',
   });
 }
 

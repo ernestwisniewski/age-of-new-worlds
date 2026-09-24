@@ -185,7 +185,7 @@ fn resignation_waits_for_one_remaining_participant() {
     ));
 }
 
-fn three_player_state(players: &[PlayerId; 3]) -> GameState {
+pub(super) fn three_player_state(players: &[PlayerId; 3]) -> GameState {
     let identity = MatchIdentity::try_new(
         MatchRules::default(),
         [

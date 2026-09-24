@@ -50,6 +50,15 @@ pub(super) fn success(body: ServerHostResponseBodyDto) -> Result<String, ServerH
     .map_err(|error| failure(ServerHostErrorCodeDto::ResponseTooLarge, error.to_string()))
 }
 
+pub(super) fn encoded(
+    body: ServerHostResponseBodyDto,
+) -> Result<NativeResponse, ServerHostResponseDto> {
+    Ok(NativeResponse {
+        bytes: success(body)?.into_bytes().into_boxed_slice(),
+        world: None,
+    })
+}
+
 pub(super) fn failure(
     code: ServerHostErrorCodeDto,
     message: impl Into<String>,

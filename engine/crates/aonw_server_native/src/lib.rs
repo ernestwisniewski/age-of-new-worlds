@@ -6,19 +6,19 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 
 use aonw_contracts::server::{
     CreateServerMatchRequestDto, MAX_SERVER_HOST_REQUEST_JSON_BYTES, PlayerCommandServerRequestDto,
-    PlayerQueryServerRequestDto, PrepareServerWorldRequestDto, ProjectServerStateRequestDto,
-    SERVER_HOST_API_VERSION, ServerHostErrorCodeDto, ServerHostResponseBodyDto,
-    ServerHostResponseDto, ServerReplayBatchRequestDto, SubmitTurnServerRequestDto,
-    SystemCommandServerRequestDto,
+    PlayerQueryServerRequestDto, PrepareServerWorldRequestDto, PrepareTurnTimeoutRequestDto,
+    ProjectServerStateRequestDto, SERVER_HOST_API_VERSION, ServerHostErrorCodeDto,
+    ServerHostResponseBodyDto, ServerHostResponseDto, ServerReplayBatchRequestDto,
+    SubmitTurnServerRequestDto, SystemCommandServerRequestDto,
 };
 use aonw_server_runtime::{
     PreparedServerWorld, apply_player_command_dto, apply_submit_turn_dto, apply_system_command_dto,
-    create_server_match_dto, prepare_server_world, project_server_state_dto, query_player_dto,
-    replay_server_batch_dto,
+    create_server_match_dto, prepare_server_world, prepare_turn_timeout_dto,
+    project_server_state_dto, query_player_dto, replay_server_batch_dto,
 };
 
 mod response;
-use response::{boundary_error, codec_error, contain, failure, success};
+use response::{boundary_error, codec_error, contain, encoded, failure, success};
 
 static BUILD_IDENTITY: &[u8] = concat!("aonw_server_native/", env!("CARGO_PKG_VERSION")).as_bytes();
 
@@ -154,12 +154,8 @@ pub unsafe extern "C" fn aonw_server_native_submit_turn(
         let world = unsafe { &*world.cast::<PreparedServerWorld>() }.clone();
         let result =
             apply_submit_turn_dto(world, request).map_err(|error| boundary_error(&error))?;
-        let response = success(ServerHostResponseBodyDto::CommandApplied {
+        encoded(ServerHostResponseBodyDto::CommandApplied {
             result: Box::new(result),
-        })?;
-        Ok(NativeResponse {
-            bytes: response.into_bytes().into_boxed_slice(),
-            world: None,
         })
     })
 }
@@ -191,13 +187,40 @@ pub unsafe extern "C" fn aonw_server_native_apply_player_command(
         let world = unsafe { &*world.cast::<PreparedServerWorld>() }.clone();
         let result =
             apply_player_command_dto(world, request).map_err(|error| boundary_error(&error))?;
-        let response = success(ServerHostResponseBodyDto::CommandApplied {
+        encoded(ServerHostResponseBodyDto::CommandApplied {
             result: Box::new(result),
-        })?;
-        Ok(NativeResponse {
-            bytes: response.into_bytes().into_boxed_slice(),
-            world: None,
         })
+    })
+}
+
+/// Prepares a trusted timeout command against a prepared world.
+///
+/// # Safety
+///
+/// `world` must be a live prepared handle for the duration of the call.
+/// `request` follows the same rules as [`aonw_server_native_prepare_world`].
+#[allow(unsafe_code)]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn aonw_server_native_prepare_turn_timeout(
+    world: *const core::ffi::c_void,
+    request: *const u8,
+    request_len: usize,
+) -> *mut core::ffi::c_void {
+    contain(|| {
+        if world.is_null() {
+            return Err(failure(
+                ServerHostErrorCodeDto::InvalidFfiArgument,
+                "prepared world pointer is null",
+            ));
+        }
+        let input = unsafe { read_request(request, request_len) }?;
+        let request =
+            PrepareTurnTimeoutRequestDto::from_json(input).map_err(|error| codec_error(&error))?;
+        // SAFETY: The caller keeps the immutable world alive for this call.
+        let world = unsafe { &*world.cast::<PreparedServerWorld>() }.clone();
+        let result =
+            prepare_turn_timeout_dto(&world, request).map_err(|error| boundary_error(&error))?;
+        encoded(ServerHostResponseBodyDto::TurnTimeoutPrepared { command: result })
     })
 }
 
@@ -228,12 +251,8 @@ pub unsafe extern "C" fn aonw_server_native_apply_system_command(
         let world = unsafe { &*world.cast::<PreparedServerWorld>() }.clone();
         let result =
             apply_system_command_dto(world, request).map_err(|error| boundary_error(&error))?;
-        let response = success(ServerHostResponseBodyDto::CommandApplied {
+        encoded(ServerHostResponseBodyDto::CommandApplied {
             result: Box::new(result),
-        })?;
-        Ok(NativeResponse {
-            bytes: response.into_bytes().into_boxed_slice(),
-            world: None,
         })
     })
 }
@@ -264,12 +283,8 @@ pub unsafe extern "C" fn aonw_server_native_query_player(
         // SAFETY: The caller keeps the immutable world alive for this call.
         let world = unsafe { &*world.cast::<PreparedServerWorld>() }.clone();
         let result = query_player_dto(world, request).map_err(|error| boundary_error(&error))?;
-        let response = success(ServerHostResponseBodyDto::PlayerQueryExecuted {
+        encoded(ServerHostResponseBodyDto::PlayerQueryExecuted {
             result: Box::new(result),
-        })?;
-        Ok(NativeResponse {
-            bytes: response.into_bytes().into_boxed_slice(),
-            world: None,
         })
     })
 }
@@ -301,12 +316,8 @@ pub unsafe extern "C" fn aonw_server_native_replay_batch(
         let world = unsafe { &*world.cast::<PreparedServerWorld>() };
         let result =
             replay_server_batch_dto(world, request).map_err(|error| boundary_error(&error))?;
-        let response = success(ServerHostResponseBodyDto::ReplayBatchExecuted {
+        encoded(ServerHostResponseBodyDto::ReplayBatchExecuted {
             result: Box::new(result),
-        })?;
-        Ok(NativeResponse {
-            bytes: response.into_bytes().into_boxed_slice(),
-            world: None,
         })
     })
 }
@@ -338,12 +349,8 @@ pub unsafe extern "C" fn aonw_server_native_project_state(
         let world = unsafe { &*world.cast::<PreparedServerWorld>() };
         let result =
             project_server_state_dto(world, request).map_err(|error| boundary_error(&error))?;
-        let response = success(ServerHostResponseBodyDto::StateProjected {
+        encoded(ServerHostResponseBodyDto::StateProjected {
             result: Box::new(result),
-        })?;
-        Ok(NativeResponse {
-            bytes: response.into_bytes().into_boxed_slice(),
-            world: None,
         })
     })
 }
@@ -375,12 +382,8 @@ pub unsafe extern "C" fn aonw_server_native_create_match(
         let world = unsafe { &*world.cast::<PreparedServerWorld>() };
         let result =
             create_server_match_dto(world, request).map_err(|error| boundary_error(&error))?;
-        let response = success(ServerHostResponseBodyDto::MatchCreated {
+        encoded(ServerHostResponseBodyDto::MatchCreated {
             result: Box::new(result),
-        })?;
-        Ok(NativeResponse {
-            bytes: response.into_bytes().into_boxed_slice(),
-            world: None,
         })
     })
 }

@@ -33,6 +33,11 @@ void *aonw_server_native_apply_player_command(
     const uint8_t *request,
     size_t request_len);
 
+void *aonw_server_native_prepare_turn_timeout(
+    const void *world,
+    const uint8_t *request,
+    size_t request_len);
+
 void *aonw_server_native_apply_system_command(
     const void *world,
     const uint8_t *request,
