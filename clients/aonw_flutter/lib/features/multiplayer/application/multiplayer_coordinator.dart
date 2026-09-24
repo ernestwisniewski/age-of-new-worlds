@@ -1,13 +1,16 @@
 import 'dart:async';
 import 'dart:math';
 
+import '../read_model/multiplayer_discovery_view.dart';
 import '../read_model/multiplayer_view.dart';
 import 'account_profile_port.dart';
 import 'match_history_port.dart';
+import 'multiplayer_discovery_port.dart';
 import 'multiplayer_session_port.dart';
 import 'multiplayer_state.dart';
 
 part 'multiplayer_lobby_lifecycle.dart';
+part 'multiplayer_discovery.dart';
 part 'multiplayer_lobby_presence.dart';
 part 'multiplayer_match_lifecycle.dart';
 part 'multiplayer_account_profile.dart';

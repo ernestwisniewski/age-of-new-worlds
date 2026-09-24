@@ -1046,5 +1046,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "lobbyFlow": "{mode, select, quickplay{Szybka gra} publicBrowse{Przeglądaj mecze publiczne} publicHost{Utwórz mecz publiczny} privateHost{Utwórz mecz prywatny} privateJoin{Dołącz do meczu prywatnego} other{Szybka gra}}",
+  "lobbyCopy": "{message, select, modeLabel{Tryb multiplayer} name{Nazwa meczu} publicEmpty{Brak dostępnych meczów publicznych.} publicTitle{Mecze publiczne} more{Więcej meczów} code{Kod zaproszenia} joinPrivate{Dołącz przez zaproszenie} copy{Kopiuj zaproszenie} copied{Skopiowano zaproszenie.} copyFailed{Nie udało się skopiować zaproszenia.} inviteIntro{Udostępnij ten kod znajomym.} quickWait{Oczekiwanie na graczy. Mecz rozpocznie się automatycznie, gdy wszyscy się połączą.} quickJoin{Znajdź mecz} quickPreferred{Preferowana cywilizacja zostanie wybrana, jeśli jest dostępna.} unnamed{Mecz publiczny} privateDenied{Zaproszenie jest nieprawidłowe lub to lobby nie jest już dostępne.} full{Lobby jest pełne. Odśwież listę.} other{Mecze publiczne}}",
+  "lobbySeatCount": "Gracze: {occupied} / {total}"
 }

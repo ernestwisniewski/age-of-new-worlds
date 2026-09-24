@@ -4085,4 +4085,50 @@ class AonwLocalizationsDe extends AonwLocalizations {
   String activityTurn(int turn) {
     return 'Runde $turn';
   }
+
+  @override
+  String lobbyFlow(String mode) {
+    String _temp0 = intl.Intl.selectLogic(mode, {
+      'quickplay': 'Schnelles Spiel',
+      'publicBrowse': 'Öffentliche Spiele suchen',
+      'publicHost': 'Öffentliches Spiel erstellen',
+      'privateHost': 'Privates Spiel erstellen',
+      'privateJoin': 'Privatem Spiel beitreten',
+      'other': 'Schnelles Spiel',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lobbyCopy(String message) {
+    String _temp0 = intl.Intl.selectLogic(message, {
+      'modeLabel': 'Mehrspielermodus',
+      'name': 'Spielname',
+      'publicEmpty': 'Keine öffentlichen Spiele verfügbar.',
+      'publicTitle': 'Öffentliche Spiele',
+      'more': 'Weitere Spiele',
+      'code': 'Einladungscode',
+      'joinPrivate': 'Mit Einladung beitreten',
+      'copy': 'Einladung kopieren',
+      'copied': 'Einladung kopiert.',
+      'copyFailed': 'Die Einladung konnte nicht kopiert werden.',
+      'inviteIntro': 'Teile diesen Code mit deinen Freunden.',
+      'quickWait':
+          'Warten auf Spieler. Das Spiel startet automatisch, sobald alle verbunden sind.',
+      'quickJoin': 'Spiel finden',
+      'quickPreferred':
+          'Deine bevorzugte Zivilisation wird gewählt, wenn sie verfügbar ist.',
+      'unnamed': 'Öffentliches Spiel',
+      'privateDenied':
+          'Die Einladung ist ungültig oder die Lobby ist nicht mehr verfügbar.',
+      'full': 'Die Lobby ist voll. Aktualisiere die Liste.',
+      'other': 'Öffentliche Spiele',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lobbySeatCount(int occupied, int total) {
+    return '$occupied / $total Spieler';
+  }
 }

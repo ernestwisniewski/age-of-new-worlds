@@ -45,7 +45,12 @@ final class _WaitingRoomContent extends StatelessWidget {
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: AonwSpacing.xs),
+        if (state.lobby.name.isNotEmpty) Text(state.lobby.name),
         SelectableText(l10n.matchIdentifier(state.lobby.match.matchId)),
+        if (state.lobby.inviteCode case final code?)
+          _LobbyInvitation(code: code),
+        if (state.lobby.visibility == MultiplayerLobbyVisibility.quickplay)
+          Text(l10n.lobbyCopy('quickWait')),
         const SizedBox(height: AonwSpacing.lg),
         for (final participant in state.lobby.participants)
           _LobbyParticipantTile(
@@ -96,19 +101,21 @@ final class _WaitingRoomActions extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        OutlinedButton.icon(
-          key: const ValueKey('multiplayer-ready'),
-          onPressed: context.withGameSound(
-            state.busy || state.connection != LobbyConnectionPhase.connected
-                ? null
-                : () => controller.setReady(!current.isReady),
+        if (state.lobby.visibility != MultiplayerLobbyVisibility.quickplay)
+          OutlinedButton.icon(
+            key: const ValueKey('multiplayer-ready'),
+            onPressed: context.withGameSound(
+              state.busy || state.connection != LobbyConnectionPhase.connected
+                  ? null
+                  : () => controller.setReady(!current.isReady),
+            ),
+            icon: Icon(
+              current.isReady ? Icons.close : Icons.check_circle_outline,
+            ),
+            label: Text(current.isReady ? l10n.markNotReady : l10n.markReady),
           ),
-          icon: Icon(
-            current.isReady ? Icons.close : Icons.check_circle_outline,
-          ),
-          label: Text(current.isReady ? l10n.markNotReady : l10n.markReady),
-        ),
-        _HostStartAction(controller: controller, state: state),
+        if (state.lobby.visibility != MultiplayerLobbyVisibility.quickplay)
+          _HostStartAction(controller: controller, state: state),
         const SizedBox(height: AonwSpacing.sm),
         OutlinedButton.icon(
           key: const ValueKey('multiplayer-leave-lobby'),

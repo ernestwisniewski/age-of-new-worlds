@@ -7,15 +7,7 @@ Future<MultiplayerMatchLobbyView> _createRemoteMatch(
   session._ensureAuthenticated();
   try {
     final created = await session._client.game.createMatch(
-      server.GameCreateMatchRequest(
-        mapId: documents.mapId,
-        mapDocument: documents.mapDocument,
-        scenarioDocument: documents.scenarioDocument,
-        rulesetId: documents.rulesetId,
-        matchIdentityJson: documents.matchIdentityDocument,
-        fogEnabled: documents.fogEnabled,
-        creatorPlayerId: documents.creatorPlayerId,
-      ),
+      _creationRequest(documents),
     );
     final lobby = decodeServerLobby(
       await session._client.game.lobby(created.matchId),

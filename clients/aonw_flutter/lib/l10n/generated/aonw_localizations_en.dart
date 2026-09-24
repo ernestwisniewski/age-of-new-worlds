@@ -3962,4 +3962,49 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String activityTurn(int turn) {
     return 'Turn $turn';
   }
+
+  @override
+  String lobbyFlow(String mode) {
+    String _temp0 = intl.Intl.selectLogic(mode, {
+      'quickplay': 'Quickplay',
+      'publicBrowse': 'Browse public matches',
+      'publicHost': 'Host a public match',
+      'privateHost': 'Host a private match',
+      'privateJoin': 'Join a private match',
+      'other': 'Quickplay',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lobbyCopy(String message) {
+    String _temp0 = intl.Intl.selectLogic(message, {
+      'modeLabel': 'Multiplayer mode',
+      'name': 'Match name',
+      'publicEmpty': 'No public matches are available.',
+      'publicTitle': 'Public matches',
+      'more': 'More matches',
+      'code': 'Invitation code',
+      'joinPrivate': 'Join with invitation',
+      'copy': 'Copy invitation',
+      'copied': 'Invitation copied.',
+      'copyFailed': 'Could not copy the invitation.',
+      'inviteIntro': 'Share this code with your friends.',
+      'quickWait':
+          'Waiting for players. The match starts automatically when everyone is connected.',
+      'quickJoin': 'Find a match',
+      'quickPreferred': 'Your preferred civilization is used when available.',
+      'unnamed': 'Public match',
+      'privateDenied':
+          'The invitation is invalid or this lobby is no longer available.',
+      'full': 'The lobby is full. Refresh the list.',
+      'other': 'Public matches',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lobbySeatCount(int occupied, int total) {
+    return '$occupied / $total players';
+  }
 }

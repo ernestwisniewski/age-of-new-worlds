@@ -29,8 +29,7 @@ Validation: 32 PostgreSQL integrations (including private bypass attempts,
 unknown/closed invitations, rejoining, host transfer, occupied/disconnected
 public lobbies and filtered page continuation), 115 server unit/architecture
 tests and the generated client round-trip pass. Server/client analysis and the
-unchanged Dart architecture/dependency gates pass. Client browsing, sharing and
-quickplay are subsequent stages.
+unchanged Dart architecture/dependency gates pass.
 
 ## Quickplay queue
 
@@ -59,3 +58,25 @@ Validation: 35 PostgreSQL integrations pass, including four accounts concurrentl
 filling two two-seat matches in independent transactions, repeat requests before
 and after start, expired host recovery, differing fog configuration, cancellation
 and the canonical-state invariant. All 115 server tests and server analysis pass.
+
+## Shared client flow
+
+Flutter offers public browsing, public/private creation, invitation joining and
+quickplay through typed discovery ports. The public list forwards the actual
+available seat from the server, and invitation/quickplay admission uses the
+returned participant. Creation keeps the common map/scenario/fog setup. The
+waiting room shares private invitation codes through the platform clipboard;
+quickplay displays its automatic-start status and the ordinary leave action.
+
+Directory reads are explicit and cursor-bounded, preserve earlier pages on
+failure, and never poll in idle. Account generations protect every asynchronous
+read/admission, including logout while match assets are loading before dispatch.
+Starting a match still requires the existing fresh recipient resync. Flutter
+contains no matchmaking, admission, readiness or gameplay policy.
+
+Validation: 159 multiplayer/router tests and all 1,935 Flutter tests pass.
+The five entry modes, invitation sharing and waiting rooms are exercised in all
+six languages at 200% text scale in both phone orientations. Nine production-font
+goldens cover public/private/quickplay at 390×844, 1024×768 and 1440×900; all were
+visually inspected. Analysis, generated-code reproducibility, Rust/Dart
+architecture and dependency checks pass without increasing complexity budgets.

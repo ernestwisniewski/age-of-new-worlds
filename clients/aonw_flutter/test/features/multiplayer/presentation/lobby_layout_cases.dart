@@ -120,8 +120,8 @@ void onlineSetupLayoutCases() {
         for (final key in [
           'multiplayer-fog-of-war',
           'multiplayer-create-match',
-          'multiplayer-match-id',
-          'multiplayer-join-match',
+          'multiplayer-lobby-name',
+          'multiplayer-entry-mode',
         ]) {
           final action = find.byKey(ValueKey(key));
           await tester.ensureVisible(action);

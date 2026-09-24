@@ -57,6 +57,14 @@ final class MultiplayerController extends ChangeNotifier
   Future<void> joinMatch({required String matchId, required String playerId}) =>
       _coordinator.joinMatch(matchId: matchId, playerId: playerId);
 
+  Future<void> loadPublicLobbies({bool nextPage = false}) =>
+      _coordinator.loadPublicLobbies(nextPage: nextPage);
+
+  Future<void> joinInvitation(String code) => _coordinator.joinInvitation(code);
+
+  Future<void> quickplay(MultiplayerMatchSetupView setup) =>
+      _coordinator.quickplay(setup);
+
   Future<void> openMatch(MultiplayerMatchView match) =>
       _coordinator.openMatch(match);
 

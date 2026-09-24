@@ -4,8 +4,10 @@ import 'dart:math';
 import 'package:aonw_flutter/features/multiplayer/application/account_profile_port.dart';
 import 'package:aonw_flutter/features/multiplayer/application/match_history_port.dart';
 import 'package:aonw_flutter/features/multiplayer/application/multiplayer_coordinator.dart';
+import 'package:aonw_flutter/features/multiplayer/application/multiplayer_discovery_port.dart';
 import 'package:aonw_flutter/features/multiplayer/application/multiplayer_session_port.dart';
 import 'package:aonw_flutter/features/multiplayer/application/multiplayer_state.dart';
+import 'package:aonw_flutter/features/multiplayer/read_model/multiplayer_discovery_view.dart';
 import 'package:aonw_flutter/features/multiplayer/read_model/multiplayer_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,9 +16,11 @@ part 'multiplayer_session_fixture.dart';
 part 'account_profile_cases.dart';
 part 'match_history_cases.dart';
 part 'lobby_presence_cases.dart';
+part 'lobby_discovery_cases.dart';
 
 void main() {
   lobbyPresenceCases();
+  lobbyDiscoveryCases();
   accountProfileCases();
   matchHistoryCases();
   test('restores an authenticated account into its match lobby', () async {

@@ -14,9 +14,7 @@ final class _LobbyPanel extends StatelessWidget {
       children: [
         _LobbyAccountPanel(controller: controller, state: state),
         const SizedBox(height: AonwSpacing.md),
-        _MultiplayerCreateMatchPanel(controller: controller, busy: state.busy),
-        const SizedBox(height: AonwSpacing.md),
-        _JoinMatchPanel(controller: controller, busy: state.busy),
+        _LobbyEntryPanel(controller: controller, state: state),
         _LobbyProgress(state: state),
         const SizedBox(height: AonwSpacing.lg),
         Text(l10n.yourMatches, style: Theme.of(context).textTheme.titleLarge),
@@ -88,10 +86,12 @@ final class _MultiplayerCreateMatchPanel extends StatefulWidget {
   const _MultiplayerCreateMatchPanel({
     required this.controller,
     required this.busy,
+    required this.visibility,
   });
 
   final MultiplayerController controller;
   final bool busy;
+  final MultiplayerLobbyVisibility visibility;
 
   @override
   State<_MultiplayerCreateMatchPanel> createState() =>
@@ -103,6 +103,13 @@ final class _MultiplayerCreateMatchPanelState
   var _scenario = LocalGameCatalog.entries.first;
   var _country = LocalPlayerCountryView.poland;
   var _fogEnabled = true;
+  final _name = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -121,6 +128,16 @@ final class _MultiplayerCreateMatchPanelState
           const SizedBox(height: AonwSpacing.xs),
           Text(l10n.multiplayerSetupIntro),
           const SizedBox(height: AonwSpacing.lg),
+          if (widget.visibility != MultiplayerLobbyVisibility.quickplay)
+            TextField(
+              key: const ValueKey('multiplayer-lobby-name'),
+              controller: _name,
+              enabled: !widget.busy,
+              maxLength: 80,
+              decoration: InputDecoration(labelText: l10n.lobbyCopy('name')),
+            ),
+          if (widget.visibility == MultiplayerLobbyVisibility.quickplay)
+            Text(l10n.lobbyCopy('quickPreferred')),
           _civilizationSection(l10n),
           const SizedBox(height: AonwSpacing.md),
           _gameSetupSection(l10n),
@@ -131,7 +148,11 @@ final class _MultiplayerCreateMatchPanelState
             key: const ValueKey('multiplayer-create-match'),
             onPressed: context.withGameSound(widget.busy ? null : _createMatch),
             icon: const Icon(Icons.arrow_forward),
-            label: Text(l10n.continueToLobby),
+            label: Text(
+              widget.visibility == MultiplayerLobbyVisibility.quickplay
+                  ? l10n.lobbyCopy('quickJoin')
+                  : l10n.continueToLobby,
+            ),
           ),
         ],
       ),
@@ -237,99 +258,18 @@ final class _MultiplayerCreateMatchPanelState
   );
 
   void _createMatch() {
-    widget.controller.createMatch(
-      MultiplayerMatchSetupView(
-        mapId: _scenario.mapId,
-        creatorCountry: _country.name,
-        fogEnabled: _fogEnabled,
-      ),
+    final setup = MultiplayerMatchSetupView(
+      mapId: _scenario.mapId,
+      creatorCountry: _country.name,
+      fogEnabled: _fogEnabled,
+      visibility: widget.visibility,
+      name: _name.text.trim(),
     );
-  }
-}
-
-final class _JoinMatchPanel extends StatefulWidget {
-  const _JoinMatchPanel({required this.controller, required this.busy});
-
-  final MultiplayerController controller;
-  final bool busy;
-
-  @override
-  State<_JoinMatchPanel> createState() => _JoinMatchPanelState();
-}
-
-final class _JoinMatchPanelState extends State<_JoinMatchPanel> {
-  final _matchId = TextEditingController();
-  var _playerId = 'player-2';
-
-  @override
-  void dispose() {
-    _matchId.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.aonwL10n;
-    return AonwPanel(
-      semanticLabel: l10n.joinMultiplayerMatch,
-      maxWidth: 760,
-      padding: const EdgeInsets.all(AonwSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.joinMultiplayerMatch,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: AonwSpacing.md),
-          TextField(
-            key: const ValueKey('multiplayer-match-id'),
-            controller: _matchId,
-            decoration: InputDecoration(labelText: l10n.matchIdLabel),
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: AonwSpacing.sm),
-          DropdownButtonFormField<String>(
-            isExpanded: true,
-            isDense: false,
-            itemHeight: null,
-            key: ValueKey(('multiplayer-player-id', _playerId)),
-            initialValue: _playerId,
-            decoration: InputDecoration(labelText: l10n.playerSeatLabel),
-            items: [
-              for (
-                var number = 1;
-                number <= LocalGameCatalog.maximumCivilizations;
-                number++
-              )
-                DropdownMenuItem(
-                  value: 'player-$number',
-                  child: Text(l10n.playerSeatNumber(number)),
-                ),
-            ],
-            onChanged: context.withGameSoundValue(
-              widget.busy
-                  ? null
-                  : (value) => setState(() => _playerId = value!),
-            ),
-          ),
-          const SizedBox(height: AonwSpacing.sm),
-          OutlinedButton.icon(
-            key: const ValueKey('multiplayer-join-match'),
-            onPressed: context.withGameSound(
-              widget.busy || _matchId.text.trim().isEmpty
-                  ? null
-                  : () => widget.controller.joinMatch(
-                      matchId: _matchId.text,
-                      playerId: _playerId,
-                    ),
-            ),
-            icon: const Icon(Icons.login),
-            label: Text(l10n.joinMultiplayerMatch),
-          ),
-        ],
-      ),
-    );
+    if (widget.visibility == MultiplayerLobbyVisibility.quickplay) {
+      widget.controller.quickplay(setup);
+    } else {
+      widget.controller.createMatch(setup);
+    }
   }
 }
 

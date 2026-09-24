@@ -4086,4 +4086,50 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String activityTurn(int turn) {
     return 'Tour $turn';
   }
+
+  @override
+  String lobbyFlow(String mode) {
+    String _temp0 = intl.Intl.selectLogic(mode, {
+      'quickplay': 'Partie rapide',
+      'publicBrowse': 'Parcourir les parties publiques',
+      'publicHost': 'Créer une partie publique',
+      'privateHost': 'Créer une partie privée',
+      'privateJoin': 'Rejoindre une partie privée',
+      'other': 'Partie rapide',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lobbyCopy(String message) {
+    String _temp0 = intl.Intl.selectLogic(message, {
+      'modeLabel': 'Mode multijoueur',
+      'name': 'Nom de la partie',
+      'publicEmpty': 'Aucune partie publique disponible.',
+      'publicTitle': 'Parties publiques',
+      'more': 'Plus de parties',
+      'code': 'Code d’invitation',
+      'joinPrivate': 'Rejoindre sur invitation',
+      'copy': 'Copier l’invitation',
+      'copied': 'Invitation copiée.',
+      'copyFailed': 'Impossible de copier l’invitation.',
+      'inviteIntro': 'Partagez ce code avec vos amis.',
+      'quickWait':
+          'En attente de joueurs. La partie démarre automatiquement quand tout le monde est connecté.',
+      'quickJoin': 'Trouver une partie',
+      'quickPreferred':
+          'Votre civilisation préférée est choisie si elle est disponible.',
+      'unnamed': 'Partie publique',
+      'privateDenied':
+          'L’invitation est invalide ou ce salon n’est plus disponible.',
+      'full': 'Le salon est complet. Actualisez la liste.',
+      'other': 'Parties publiques',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lobbySeatCount(int occupied, int total) {
+    return '$occupied / $total joueurs';
+  }
 }

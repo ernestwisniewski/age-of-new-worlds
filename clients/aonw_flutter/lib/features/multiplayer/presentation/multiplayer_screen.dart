@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_menu_backdrop.dart';
@@ -10,10 +11,14 @@ import '../../local_game/application/local_game_catalog.dart';
 import '../../local_game/application/local_game_session_port.dart';
 import '../../local_game/presentation/new_game_widgets.dart';
 import '../application/multiplayer_state.dart';
+import '../read_model/multiplayer_discovery_view.dart';
 import '../read_model/multiplayer_view.dart';
 import 'multiplayer_controller.dart';
 
 part 'multiplayer_lobby.dart';
+part 'multiplayer_entry_panel.dart';
+part 'multiplayer_public_directory.dart';
+part 'multiplayer_invitation.dart';
 part 'multiplayer_lobby_participant.dart';
 part 'multiplayer_match_actions.dart';
 part 'multiplayer_waiting_room.dart';
@@ -325,9 +330,12 @@ final class _FailureText extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     liveRegion: true,
-    child: Text(
-      context.aonwL10n.multiplayerFailure(code),
-      style: TextStyle(color: Theme.of(context).colorScheme.error),
-    ),
+    child: Text(switch (code) {
+      'invitation_required' ||
+      'invitation_not_found' => context.aonwL10n.lobbyCopy('privateDenied'),
+      'lobby_full' ||
+      'participant_claimed' => context.aonwL10n.lobbyCopy('full'),
+      _ => context.aonwL10n.multiplayerFailure(code),
+    }, style: TextStyle(color: Theme.of(context).colorScheme.error)),
   );
 }

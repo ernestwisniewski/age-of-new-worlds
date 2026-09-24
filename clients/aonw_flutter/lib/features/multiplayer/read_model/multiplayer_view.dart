@@ -6,6 +6,8 @@ final class MultiplayerAccountView {
   final String userId;
 }
 
+enum MultiplayerLobbyVisibility { private, public, quickplay }
+
 enum MultiplayerMatchPhase { lobby, running, finished, abandoned }
 
 final class MultiplayerMatchView {
@@ -65,11 +67,17 @@ final class MultiplayerMatchLobbyView {
     required this.match,
     required this.participants,
     required this.canStart,
+    this.visibility = MultiplayerLobbyVisibility.private,
+    this.name = '',
+    this.inviteCode,
   });
 
   final MultiplayerMatchView match;
   final List<MultiplayerLobbyParticipantView> participants;
   final bool canStart;
+  final MultiplayerLobbyVisibility visibility;
+  final String name;
+  final String? inviteCode;
 
   MultiplayerLobbyParticipantView get currentParticipant =>
       participants.singleWhere((participant) => participant.isCurrentUser);
@@ -139,6 +147,8 @@ final class MultiplayerMatchSetupView {
     required this.mapId,
     required this.creatorCountry,
     required this.fogEnabled,
+    this.visibility = MultiplayerLobbyVisibility.private,
+    this.name = '',
   });
 
   static const defaults = MultiplayerMatchSetupView(
@@ -147,6 +157,8 @@ final class MultiplayerMatchSetupView {
     fogEnabled: true,
   );
 
+  final MultiplayerLobbyVisibility visibility;
+  final String name;
   final String mapId;
   final String creatorCountry;
   final bool fogEnabled;
@@ -161,8 +173,12 @@ final class MultiplayerMatchDocuments {
     required this.matchIdentityDocument,
     required this.fogEnabled,
     required this.creatorPlayerId,
+    this.visibility = MultiplayerLobbyVisibility.private,
+    this.name = '',
   });
 
+  final MultiplayerLobbyVisibility visibility;
+  final String name;
   final String mapId;
   final String mapDocument;
   final String scenarioDocument;

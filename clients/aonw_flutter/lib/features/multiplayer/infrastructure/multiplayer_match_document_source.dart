@@ -26,6 +26,8 @@ final class AssetMultiplayerMatchDocumentSource
     _validateMapDocument(mapDocument, entry);
     _validateScenarioDocument(scenarioDocument, entry);
     return MultiplayerMatchDocuments(
+      visibility: setup.visibility,
+      name: setup.name,
       mapId: entry.mapId,
       mapDocument: mapDocument,
       scenarioDocument: scenarioDocument,

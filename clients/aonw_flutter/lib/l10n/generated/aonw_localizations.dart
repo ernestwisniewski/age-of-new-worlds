@@ -3575,6 +3575,24 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'Turn {turn}'**
   String activityTurn(int turn);
+
+  /// No description provided for @lobbyFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'{mode, select, quickplay{Quickplay} publicBrowse{Browse public matches} publicHost{Host a public match} privateHost{Host a private match} privateJoin{Join a private match} other{Quickplay}}'**
+  String lobbyFlow(String mode);
+
+  /// No description provided for @lobbyCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'{message, select, modeLabel{Multiplayer mode} name{Match name} publicEmpty{No public matches are available.} publicTitle{Public matches} more{More matches} code{Invitation code} joinPrivate{Join with invitation} copy{Copy invitation} copied{Invitation copied.} copyFailed{Could not copy the invitation.} inviteIntro{Share this code with your friends.} quickWait{Waiting for players. The match starts automatically when everyone is connected.} quickJoin{Find a match} quickPreferred{Your preferred civilization is used when available.} unnamed{Public match} privateDenied{The invitation is invalid or this lobby is no longer available.} full{The lobby is full. Refresh the list.} other{Public matches}}'**
+  String lobbyCopy(String message);
+
+  /// No description provided for @lobbySeatCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{occupied} / {total} players'**
+  String lobbySeatCount(int occupied, int total);
 }
 
 class _AonwLocalizationsDelegate

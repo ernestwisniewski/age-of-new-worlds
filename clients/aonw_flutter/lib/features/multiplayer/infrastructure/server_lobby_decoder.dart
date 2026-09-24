@@ -63,6 +63,8 @@ void _validateMatchOffsets(server.GameMatchView value) {
 
 MultiplayerMatchLobbyView decodeServerLobby(server.GameLobbyView value) {
   final match = decodeServerMatch(value.match);
+  final visibility = _decodeVisibility(value.visibility);
+  _validatePublication(value, visibility);
   final seen = <String>{};
   final participants = [
     for (final participant in value.participants)
@@ -74,6 +76,9 @@ MultiplayerMatchLobbyView decodeServerLobby(server.GameLobbyView value) {
     match: match,
     participants: List.unmodifiable(participants),
     canStart: value.canStart,
+    visibility: visibility,
+    name: value.name,
+    inviteCode: value.inviteCode,
   );
 }
 
@@ -149,5 +154,26 @@ void _validateCanStart(
       );
   if (canStart != expected) {
     throw const FormatException('The server returned an invalid lobby.');
+  }
+}
+
+MultiplayerLobbyVisibility _decodeVisibility(String value) => switch (value) {
+  'private' => MultiplayerLobbyVisibility.private,
+  'public' => MultiplayerLobbyVisibility.public,
+  'quickplay' => MultiplayerLobbyVisibility.quickplay,
+  _ => throw const FormatException('The lobby visibility is invalid.'),
+};
+
+void _validatePublication(
+  server.GameLobbyView value,
+  MultiplayerLobbyVisibility visibility,
+) {
+  if (value.name.runes.length > 80 ||
+      (value.inviteCode != null &&
+          (value.inviteCode!.isEmpty ||
+              value.inviteCode!.length > 128 ||
+              visibility != MultiplayerLobbyVisibility.private ||
+              value.match.state != 'lobby'))) {
+    throw const FormatException('The lobby publication is invalid.');
   }
 }

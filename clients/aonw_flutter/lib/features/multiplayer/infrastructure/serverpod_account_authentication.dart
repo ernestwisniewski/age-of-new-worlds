@@ -12,6 +12,46 @@ extension _ServerpodAccountAuthentication on ServerpodMultiplayerSession {
     return MultiplayerAccountView(userId: userId);
   }
 
+  Future<MultiplayerAccountView> _installAuthentication(
+    auth.AuthSuccess value,
+  ) async {
+    final refreshToken = value.refreshToken;
+    if (value.token.isEmpty || refreshToken == null || refreshToken.isEmpty) {
+      throw const MultiplayerSessionException(
+        code: 'invalid_authentication_response',
+        message: 'The server returned incomplete authentication credentials.',
+      );
+    }
+    final userId = value.authUserId.toString();
+    if (userId.isEmpty) {
+      throw const MultiplayerSessionException(
+        code: 'invalid_authentication_response',
+        message: 'The server returned an empty account identifier.',
+      );
+    }
+    await _tokenStore.writeRefreshToken(refreshToken);
+    _authProvider.token = value.token;
+    _refreshToken = refreshToken;
+    _userId = userId;
+    return MultiplayerAccountView(userId: userId);
+  }
+
+  Future<auth.AuthSuccess> _rotate(String refreshToken) async {
+    final previousUserId = _userId;
+    final next = await _client.jwtRefresh.refreshAccessToken(
+      refreshToken: refreshToken,
+    );
+    final account = await _installAuthentication(next);
+    if (previousUserId != null && previousUserId != account.userId) {
+      await _clearCredentials();
+      throw const MultiplayerSessionException(
+        code: 'authentication_identity_changed',
+        message: 'The refreshed session changed account identity.',
+      );
+    }
+    return next;
+  }
+
   Future<void> _clearCredentials() async {
     _authProvider.token = null;
     _refreshToken = null;

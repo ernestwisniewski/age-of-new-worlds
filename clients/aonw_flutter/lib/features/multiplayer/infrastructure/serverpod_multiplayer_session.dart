@@ -7,16 +7,20 @@ import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
 
 import '../application/account_profile_port.dart';
 import '../application/match_history_port.dart';
+import '../application/multiplayer_discovery_port.dart';
 import '../application/multiplayer_session_port.dart';
+import '../read_model/multiplayer_discovery_view.dart';
 import '../read_model/multiplayer_view.dart';
 import 'auth_token_store.dart';
 import 'server_connection_config.dart';
+import 'server_discovery_decoder.dart';
 import 'server_lobby_decoder.dart';
 import 'server_projection_decoder.dart';
 import 'serverpod_game_transport.dart';
 import 'serverpod_replay_transport.dart';
 
 part 'serverpod_multiplayer_lifecycle.dart';
+part 'serverpod_multiplayer_discovery.dart';
 part 'serverpod_lobby_presence.dart';
 part 'serverpod_account_profile.dart';
 part 'serverpod_account_authentication.dart';
@@ -27,6 +31,7 @@ final class ServerpodMultiplayerSession
     implements
         MultiplayerSessionPort,
         MultiplayerLobbyWatchPort,
+        MultiplayerDiscoveryPort,
         AccountProfilePort,
         MatchHistoryPort {
   ServerpodMultiplayerSession({
@@ -56,6 +61,22 @@ final class ServerpodMultiplayerSession
   @override
   Stream<MultiplayerMatchLobbyView> watchLobby(String matchId) =>
       _watchRemoteLobby(this, matchId);
+
+  @override
+  Future<PublicLobbyPageView> publicLobbies({int? beforeListingId}) =>
+      _readPublicLobbies(this, beforeListingId);
+
+  @override
+  Future<MultiplayerMatchLobbyView> joinInvitation(String inviteCode) =>
+      _remoteLobbyCall(this, () => _client.game.joinInvitation(inviteCode));
+
+  @override
+  Future<MultiplayerMatchLobbyView> quickplay(
+    MultiplayerMatchDocuments fallback,
+  ) => _remoteLobbyCall(
+    this,
+    () => _client.game.quickplay(_creationRequest(fallback)),
+  );
 
   @override
   Future<MatchHistoryPageView> readMatchHistory({int? beforeParticipantId}) =>
@@ -290,46 +311,6 @@ final class ServerpodMultiplayerSession
     } on Object catch (error, stackTrace) {
       throw _translate(error, stackTrace);
     }
-  }
-
-  Future<MultiplayerAccountView> _installAuthentication(
-    auth.AuthSuccess value,
-  ) async {
-    final refreshToken = value.refreshToken;
-    if (value.token.isEmpty || refreshToken == null || refreshToken.isEmpty) {
-      throw const MultiplayerSessionException(
-        code: 'invalid_authentication_response',
-        message: 'The server returned incomplete authentication credentials.',
-      );
-    }
-    final userId = value.authUserId.toString();
-    if (userId.isEmpty) {
-      throw const MultiplayerSessionException(
-        code: 'invalid_authentication_response',
-        message: 'The server returned an empty account identifier.',
-      );
-    }
-    await _tokenStore.writeRefreshToken(refreshToken);
-    _authProvider.token = value.token;
-    _refreshToken = refreshToken;
-    _userId = userId;
-    return MultiplayerAccountView(userId: userId);
-  }
-
-  Future<auth.AuthSuccess> _rotate(String refreshToken) async {
-    final previousUserId = _userId;
-    final next = await _client.jwtRefresh.refreshAccessToken(
-      refreshToken: refreshToken,
-    );
-    final account = await _installAuthentication(next);
-    if (previousUserId != null && previousUserId != account.userId) {
-      await _clearCredentials();
-      throw const MultiplayerSessionException(
-        code: 'authentication_identity_changed',
-        message: 'The refreshed session changed account identity.',
-      );
-    }
-    return next;
   }
 
   Future<T> _gameRequest<T>(Future<T> Function() operation) async {

@@ -4078,4 +4078,50 @@ class AonwLocalizationsEs extends AonwLocalizations {
   String activityTurn(int turn) {
     return 'Turno $turn';
   }
+
+  @override
+  String lobbyFlow(String mode) {
+    String _temp0 = intl.Intl.selectLogic(mode, {
+      'quickplay': 'Partida rápida',
+      'publicBrowse': 'Explorar partidas públicas',
+      'publicHost': 'Crear partida pública',
+      'privateHost': 'Crear partida privada',
+      'privateJoin': 'Unirse a una partida privada',
+      'other': 'Partida rápida',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lobbyCopy(String message) {
+    String _temp0 = intl.Intl.selectLogic(message, {
+      'modeLabel': 'Modo multijugador',
+      'name': 'Nombre de la partida',
+      'publicEmpty': 'No hay partidas públicas disponibles.',
+      'publicTitle': 'Partidas públicas',
+      'more': 'Más partidas',
+      'code': 'Código de invitación',
+      'joinPrivate': 'Unirse con invitación',
+      'copy': 'Copiar invitación',
+      'copied': 'Invitación copiada.',
+      'copyFailed': 'No se pudo copiar la invitación.',
+      'inviteIntro': 'Comparte este código con tus amigos.',
+      'quickWait':
+          'Esperando jugadores. La partida comienza automáticamente cuando todos estén conectados.',
+      'quickJoin': 'Buscar partida',
+      'quickPreferred':
+          'Se elegirá tu civilización preferida si está disponible.',
+      'unnamed': 'Partida pública',
+      'privateDenied':
+          'La invitación no es válida o esta sala ya no está disponible.',
+      'full': 'La sala está llena. Actualiza la lista.',
+      'other': 'Partidas públicas',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lobbySeatCount(int occupied, int total) {
+    return '$occupied / $total jugadores';
+  }
 }

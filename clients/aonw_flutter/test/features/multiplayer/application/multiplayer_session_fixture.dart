@@ -1,7 +1,29 @@
 part of 'multiplayer_coordinator_test.dart';
 
 final class _Session
-    implements MultiplayerSessionPort, AccountProfilePort, MatchHistoryPort {
+    implements
+        MultiplayerSessionPort,
+        AccountProfilePort,
+        MatchHistoryPort,
+        MultiplayerDiscoveryPort {
+  Future<PublicLobbyPageView> Function(int?)? directoryRequest;
+  Future<MultiplayerMatchLobbyView> Function(String)? invitationRequest;
+  Future<MultiplayerMatchLobbyView> Function()? quickplayRequest;
+  var quickplayCalls = 0;
+  @override
+  Future<PublicLobbyPageView> publicLobbies({int? beforeListingId}) =>
+      directoryRequest!(beforeListingId);
+  @override
+  Future<MultiplayerMatchLobbyView> joinInvitation(String code) =>
+      invitationRequest!(code);
+  @override
+  Future<MultiplayerMatchLobbyView> quickplay(
+    MultiplayerMatchDocuments fallback,
+  ) async {
+    quickplayCalls++;
+    return quickplayRequest == null ? _lobbyView() : await quickplayRequest!();
+  }
+
   Future<MatchHistoryPageView> Function(int?)? historyRequest;
   @override
   Future<MatchHistoryPageView> readMatchHistory({

@@ -1,8 +1,12 @@
+import 'package:aonw_flutter/features/multiplayer/infrastructure/server_discovery_decoder.dart';
 import 'package:aonw_flutter/features/multiplayer/infrastructure/server_lobby_decoder.dart';
 import 'package:aonw_server_client/aonw_server_client.dart' as server;
 import 'package:flutter_test/flutter_test.dart';
 
+part 'server_discovery_decoder_cases.dart';
+
 void main() {
+  serverDiscoveryDecoderCases();
   test(
     'claimed ready seats remain offline until an authoritative connection',
     () {

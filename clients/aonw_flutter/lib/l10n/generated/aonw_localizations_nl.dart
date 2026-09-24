@@ -4066,4 +4066,50 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String activityTurn(int turn) {
     return 'Beurt $turn';
   }
+
+  @override
+  String lobbyFlow(String mode) {
+    String _temp0 = intl.Intl.selectLogic(mode, {
+      'quickplay': 'Snel spelen',
+      'publicBrowse': 'Openbare spellen bekijken',
+      'publicHost': 'Openbaar spel maken',
+      'privateHost': 'Privéspel maken',
+      'privateJoin': 'Deelnemen aan privéspel',
+      'other': 'Snel spelen',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lobbyCopy(String message) {
+    String _temp0 = intl.Intl.selectLogic(message, {
+      'modeLabel': 'Multiplayermodus',
+      'name': 'Spelnaam',
+      'publicEmpty': 'Er zijn geen openbare spellen beschikbaar.',
+      'publicTitle': 'Openbare spellen',
+      'more': 'Meer spellen',
+      'code': 'Uitnodigingscode',
+      'joinPrivate': 'Deelnemen via uitnodiging',
+      'copy': 'Uitnodiging kopiëren',
+      'copied': 'Uitnodiging gekopieerd.',
+      'copyFailed': 'De uitnodiging kon niet worden gekopieerd.',
+      'inviteIntro': 'Deel deze code met je vrienden.',
+      'quickWait':
+          'Wachten op spelers. Het spel begint automatisch zodra iedereen verbonden is.',
+      'quickJoin': 'Spel zoeken',
+      'quickPreferred':
+          'Je voorkeursbeschaving wordt gekozen als die beschikbaar is.',
+      'unnamed': 'Openbaar spel',
+      'privateDenied':
+          'De uitnodiging is ongeldig of deze lobby is niet meer beschikbaar.',
+      'full': 'De lobby is vol. Vernieuw de lijst.',
+      'other': 'Openbare spellen',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lobbySeatCount(int occupied, int total) {
+    return '$occupied / $total spelers';
+  }
 }

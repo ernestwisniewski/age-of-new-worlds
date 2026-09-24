@@ -6,11 +6,14 @@ import 'package:aonw_flutter/design_system/widgets/aonw_menu_backdrop.dart';
 import 'package:aonw_flutter/features/local_game/application/local_game_catalog.dart';
 import 'package:aonw_flutter/features/multiplayer/application/account_profile_port.dart';
 import 'package:aonw_flutter/features/multiplayer/application/multiplayer_coordinator.dart';
+import 'package:aonw_flutter/features/multiplayer/application/multiplayer_discovery_port.dart';
 import 'package:aonw_flutter/features/multiplayer/application/multiplayer_session_port.dart';
 import 'package:aonw_flutter/features/multiplayer/presentation/multiplayer_controller.dart';
 import 'package:aonw_flutter/features/multiplayer/presentation/multiplayer_screen.dart';
+import 'package:aonw_flutter/features/multiplayer/read_model/multiplayer_discovery_view.dart';
 import 'package:aonw_flutter/features/multiplayer/read_model/multiplayer_view.dart';
 import 'package:aonw_flutter/features/settings/presentation/account_profile_settings.dart';
+import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -22,6 +25,9 @@ part 'account_profile_widget_cases.dart';
 part 'lobby_layout_cases.dart';
 part 'lobby_golden_cases.dart';
 part 'lobby_presence_widget_cases.dart';
+part 'lobby_discovery_widget_cases.dart';
+part 'lobby_discovery_golden_cases.dart';
+part 'lobby_discovery_widget_fixture.dart';
 
 void main() {
   accountProfileWidgetCases();
@@ -29,6 +35,8 @@ void main() {
   onlineSetupLayoutCases();
   lobbyGoldenCases();
   lobbyPresenceWidgetCases();
+  lobbyDiscoveryWidgetCases();
+  lobbyDiscoveryGoldenCases();
   testWidgets('configures a match and exposes an accessible turn action', (
     tester,
   ) async {
@@ -63,9 +71,14 @@ void main() {
       )),
     );
     await tester.ensureVisible(scenario);
+    await tester.pumpAndSettle();
     await tester.tap(scenario);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Dravonia').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('multiplayer-fog-of-war')),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('multiplayer-fog-of-war')));
     await tester.pumpAndSettle();
@@ -357,7 +370,14 @@ MultiplayerMatchLobbyView _matchLobby({
   bool guestClaimed = true,
   int revision = 7,
   int eventOffset = 10,
+  String currentPlayerId = 'player-1',
+  MultiplayerLobbyVisibility visibility = MultiplayerLobbyVisibility.private,
+  String? inviteCode,
+  String name = '',
 }) => MultiplayerMatchLobbyView(
+  visibility: visibility,
+  inviteCode: inviteCode,
+  name: name,
   match: MultiplayerMatchView(
     matchId: 'match-1',
     mapId: 'map-1',
@@ -383,7 +403,7 @@ MultiplayerMatchLobbyView _matchLobby({
       isClaimed: true,
       isConnected: true,
       isReady: ready,
-      isCurrentUser: true,
+      isCurrentUser: currentPlayerId == 'player-1',
     ),
     MultiplayerLobbyParticipantView(
       country: 'germany',
@@ -395,10 +415,10 @@ MultiplayerMatchLobbyView _matchLobby({
       isClaimed: guestClaimed,
       isConnected: guestClaimed,
       isReady: true,
-      isCurrentUser: false,
+      isCurrentUser: currentPlayerId == 'player-2',
     ),
   ],
-  canStart: !running && ready && guestClaimed,
+  canStart: !running && ready && guestClaimed && currentPlayerId == 'player-1',
 );
 
 final class _Documents implements MultiplayerMatchDocumentSource {
@@ -409,7 +429,9 @@ final class _Documents implements MultiplayerMatchDocumentSource {
     MultiplayerMatchSetupView setup,
   ) async {
     lastSetup = setup;
-    return const MultiplayerMatchDocuments(
+    return MultiplayerMatchDocuments(
+      visibility: setup.visibility,
+      name: setup.name,
       mapId: 'map-1',
       mapDocument: '{}',
       scenarioDocument: '{}',

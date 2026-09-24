@@ -1,3 +1,4 @@
+import '../read_model/multiplayer_discovery_view.dart';
 import '../read_model/multiplayer_view.dart';
 
 sealed class MultiplayerState {
@@ -24,21 +25,25 @@ final class MultiplayerLobby extends MultiplayerState {
     required this.matches,
     this.busy = false,
     this.failureCode,
+    this.directory,
   });
 
   final MultiplayerAccountView account;
   final List<MultiplayerMatchView> matches;
   final bool busy;
   final String? failureCode;
+  final PublicLobbyPageView? directory;
 
   MultiplayerLobby copyWith({
     List<MultiplayerMatchView>? matches,
+    PublicLobbyPageView? directory,
     bool? busy,
     String? failureCode,
     bool clearFailure = false,
   }) => MultiplayerLobby(
     account: account,
     matches: matches ?? this.matches,
+    directory: directory ?? this.directory,
     busy: busy ?? this.busy,
     failureCode: clearFailure ? null : failureCode ?? this.failureCode,
   );

@@ -26,6 +26,7 @@ extension MultiplayerLobbyLifecycle on MultiplayerCoordinator {
     _setState(current.copyWith(busy: true, clearFailure: true));
     try {
       final documents = await _documents.load(setup);
+      if (!_isCurrent(generation)) return;
       final lobby = await _session.createMatch(documents);
       _validateLobby(
         lobby,

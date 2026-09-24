@@ -3979,4 +3979,50 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String activityTurn(int turn) {
     return 'Tura $turn';
   }
+
+  @override
+  String lobbyFlow(String mode) {
+    String _temp0 = intl.Intl.selectLogic(mode, {
+      'quickplay': 'Szybka gra',
+      'publicBrowse': 'Przeglądaj mecze publiczne',
+      'publicHost': 'Utwórz mecz publiczny',
+      'privateHost': 'Utwórz mecz prywatny',
+      'privateJoin': 'Dołącz do meczu prywatnego',
+      'other': 'Szybka gra',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lobbyCopy(String message) {
+    String _temp0 = intl.Intl.selectLogic(message, {
+      'modeLabel': 'Tryb multiplayer',
+      'name': 'Nazwa meczu',
+      'publicEmpty': 'Brak dostępnych meczów publicznych.',
+      'publicTitle': 'Mecze publiczne',
+      'more': 'Więcej meczów',
+      'code': 'Kod zaproszenia',
+      'joinPrivate': 'Dołącz przez zaproszenie',
+      'copy': 'Kopiuj zaproszenie',
+      'copied': 'Skopiowano zaproszenie.',
+      'copyFailed': 'Nie udało się skopiować zaproszenia.',
+      'inviteIntro': 'Udostępnij ten kod znajomym.',
+      'quickWait':
+          'Oczekiwanie na graczy. Mecz rozpocznie się automatycznie, gdy wszyscy się połączą.',
+      'quickJoin': 'Znajdź mecz',
+      'quickPreferred':
+          'Preferowana cywilizacja zostanie wybrana, jeśli jest dostępna.',
+      'unnamed': 'Mecz publiczny',
+      'privateDenied':
+          'Zaproszenie jest nieprawidłowe lub to lobby nie jest już dostępne.',
+      'full': 'Lobby jest pełne. Odśwież listę.',
+      'other': 'Mecze publiczne',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lobbySeatCount(int occupied, int total) {
+    return 'Gracze: $occupied / $total';
+  }
 }
