@@ -1,3 +1,4 @@
+import 'package:aonw_flutter/features/activity/application/activity_session_port.dart';
 import 'package:aonw_flutter/features/artifacts/application/artifact_session_port.dart';
 import 'package:aonw_flutter/features/artifacts/read_model/artifact_view.dart';
 import 'package:aonw_flutter/features/cities/application/city_session_port.dart';
@@ -38,12 +39,14 @@ import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_view.d
 import 'package:aonw_flutter/features/workers/application/worker_session_port.dart';
 import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 
+import 'activity_test_fixture.dart';
 import 'city_economy_test_fixture.dart';
 import 'city_planning_test_fixture.dart';
 import 'empire_test_fixture.dart';
 import 'hex_inspection_test_fixture.dart';
 import 'pending_turn_actions_test_fixture.dart';
 
+export 'activity_test_fixture.dart';
 export 'city_planning_test_fixture.dart';
 export 'empire_test_fixture.dart';
 export 'pending_turn_actions_test_fixture.dart';

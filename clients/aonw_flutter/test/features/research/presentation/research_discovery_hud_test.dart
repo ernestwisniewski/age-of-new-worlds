@@ -30,6 +30,7 @@ void main() {
         return LocalizedTestApp(
           home: Scaffold(
             body: MapHudPanels(
+              onFocus: (_) {},
               scene: scene.withPlayer(player),
               controller: controller,
               research: ResearchState(options: discoveryOptions(player)),

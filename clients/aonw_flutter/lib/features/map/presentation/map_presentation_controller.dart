@@ -1,7 +1,7 @@
 import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 
+import '../../activity/read_model/activity_history_view.dart';
 import '../../artifacts/read_model/artifact_view.dart';
 import '../../audio/application/game_audio_port.dart';
 import '../../cities/application/city_state.dart';
@@ -217,6 +217,12 @@ final class MapPresentationController extends ChangeNotifier {
 
   void inspectHex(MapHexCoordinate coordinate) =>
       _coordinator.inspectHex(coordinate);
+
+  void inspectActivity({
+    ActivityCategoryView? category,
+    bool earlier = false,
+  }) => _coordinator.inspectActivity(category: category, earlier: earlier);
+  void closeActivity() => _coordinator.closeActivity();
 
   void inspectEmpire() => _coordinator.inspectEmpire();
   void closeEmpireOverview() => _coordinator.closeEmpireOverview();

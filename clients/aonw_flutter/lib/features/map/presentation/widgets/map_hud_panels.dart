@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../activity/presentation/activity_overlay.dart';
+import '../../../activity/read_model/activity_history_view.dart';
 import '../../../audio/presentation/game_audio_actions.dart';
 import '../../../diplomacy/application/diplomacy_state.dart';
 import '../../../diplomacy/presentation/diplomacy_overlay.dart';
@@ -16,10 +18,13 @@ import '../../../resources/presentation/resource_strip.dart';
 import '../../application/game_session_state.dart';
 import '../../application/network_game_session_port.dart';
 import '../../read_model/map_scene.dart';
+import '../../read_model/map_view.dart';
 import '../../read_model/pending_action_view.dart';
 import '../../read_model/player_map_view.dart';
 import '../map_presentation_controller.dart';
 
+part 'map_hud_activity.dart';
+part 'map_hud_content.dart';
 part 'map_hud_empire.dart';
 
 enum _MapHudPanel {
@@ -28,6 +33,7 @@ enum _MapHudPanel {
   research,
   diplomacy,
   empire,
+  activity,
   gold,
   science,
   stability,
@@ -42,6 +48,7 @@ final class MapHudPanels extends StatefulWidget {
     required this.research,
     required this.diplomacy,
     required this.controller,
+    required this.onFocus,
     this.blocked = false,
     super.key,
   });
@@ -50,6 +57,7 @@ final class MapHudPanels extends StatefulWidget {
   final ResearchState research;
   final DiplomacyState diplomacy;
   final MapPresentationController controller;
+  final ValueChanged<MapHexCoordinate> onFocus;
   final bool blocked;
 
   @override
@@ -58,6 +66,7 @@ final class MapHudPanels extends StatefulWidget {
 
 final class _MapHudPanelsState extends State<MapHudPanels> {
   _MapHudPanel? _openPanel;
+  ActivityCategoryView? _activityCategory;
   String? _selectedPlayerId;
   String? _diplomacyTargetId;
   var _diplomacyTrade = false;
@@ -118,6 +127,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
         oldWidget.scene.player.actorPlayerId !=
             widget.scene.player.actorPlayerId;
     _refreshEmpireAfter(oldWidget, sceneChanged);
+    _refreshActivityAfter(oldWidget, sceneChanged);
     final selectionBecameRequired =
         oldWidget.scene.player.pendingAction is! PendingResearchSelectionView &&
         _researchSelectionRequired;
@@ -131,6 +141,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
         selectionBecameRequired ||
         matchBecameTerminal) {
       _clearHiddenEmpire();
+      _clearHiddenActivity();
       _openPanel = null;
     }
   }
@@ -161,6 +172,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
       if (_researchFocused || !_researchSelectionRequired) {
         _leaveDiplomacyInspections();
         _leaveEmpire();
+        _leaveActivity();
         setState(() => _openPanel = null);
       }
       if (_researchFocused) context.playGameSound(GameSoundCue.technology);
@@ -173,6 +185,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     if (!becameOpen || _openPanel == null) return;
     _leaveDiplomacyInspections();
     _leaveEmpire();
+    _leaveActivity();
     setState(() => _openPanel = null);
     context.playGameSound(GameSoundCue.uiPanelClose);
   }
@@ -221,6 +234,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
           ),
         _resources(effectivePanel, locked),
         _empire(effectivePanel, locked),
+        _activity(effectivePanel, locked),
         FirstTurnGuideOverlay(
           controller: widget.controller,
           blocked:
@@ -234,61 +248,11 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     );
   }
 
-  Widget _objectives(_MapHudPanel? effectivePanel, bool locked) =>
-      ObjectiveOverlay(
-        showOutcome: false,
-        objectives: widget.scene.map.objectives,
-        progress: widget.scene.player.victory.mapObjectives,
-        guidance: widget.scene.player.victory.guidance,
-        playerNames: {
-          for (final player in widget.scene.player.participants)
-            player.id: player.name,
-        },
-        outcome: widget.scene.player.turnView.outcome,
-        open: effectivePanel == _MapHudPanel.objectives,
-        onOpenChanged: locked
-            ? null
-            : (open) => _setOpen(_MapHudPanel.objectives, open),
-      );
-
-  Widget _diplomacy(_MapHudPanel? effectivePanel, bool locked) =>
-      DiplomacyOverlay(
-        inspectionScope: (
-          widget.scene.player.actorPlayerId,
-          widget.scene.player.stamp.revision,
-          widget.scene.player.stamp.stateDigest,
-          widget.scene.player.stamp.mapHash,
-          widget.scene.player.stamp.rulesetHash,
-        ),
-        onInspectHistory: widget.controller.inspectDiplomacyHistory,
-        onInspectTradeOffers: widget.controller.inspectResourceTradeOffers,
-        playerNames: {
-          for (final participant in widget.scene.player.participants)
-            participant.id: participant.name,
-        },
-        readOnly: widget.controller.readOnly,
-        actorPlayerId: widget.scene.player.actorPlayerId,
-        view: widget.scene.player.diplomacy,
-        state: widget.diplomacy,
-        open: effectivePanel == _MapHudPanel.diplomacy,
-        onOpenChanged: locked ? null : _setGeneralDiplomacy,
-        onAction: widget.controller.executeDiplomacyAction,
-        initialTargetPlayerId: _diplomacyTargetId,
-        initialTrade: _diplomacyTrade,
-      );
-
-  Widget _discoveries() => ResearchDiscoveryOverlay(
-    player: widget.scene.player,
-    session: widget.controller,
-    options: widget.research.options,
-    blocked:
-        _panelsLocked || widget.controller.networkConnection.blocksGameplay,
-  );
-
   _MapHudPanel? get _effectivePanel {
     if (widget.blocked || _terminal) return null;
     if (_openPanel == _MapHudPanel.players ||
-        _openPanel == _MapHudPanel.empire) {
+        _openPanel == _MapHudPanel.empire ||
+        _openPanel == _MapHudPanel.activity) {
       return _openPanel;
     }
     if (ResourcePopup.values.any((kind) => kind.name == _openPanel?.name)) {
@@ -325,6 +289,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     if (_panelsLocked) return;
     _leaveDiplomacyInspections();
     _leaveEmpire();
+    _leaveActivity();
     final next = _openPanel == _MapHudPanel.players && _selectedPlayerId == id
         ? null
         : id;
@@ -341,6 +306,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     if (_panelsLocked) return;
     _leaveDiplomacyInspections();
     _leaveEmpire();
+    _leaveActivity();
     final next = value == null ? null : _MapHudPanel.values.byName(value.name);
     if (next == _openPanel) return;
     setState(() => _openPanel = next);
@@ -381,6 +347,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     if (_panelsLocked) return;
     _leaveDiplomacyInspections();
     _leaveEmpire();
+    _leaveActivity();
     if (_researchSelectionRequired) {
       _cancelResearchFor(panel, open);
       return;

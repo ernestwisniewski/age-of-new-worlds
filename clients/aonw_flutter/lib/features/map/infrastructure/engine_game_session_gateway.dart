@@ -1,6 +1,10 @@
 import 'package:aonw_engine_client/aonw_engine_client.dart';
 import 'package:flutter/services.dart';
 
+import '../../activity/application/activity_session_port.dart';
+import '../../activity/infrastructure/engine_activity_gateway.dart';
+import '../../activity/read_model/activity_history_view.dart';
+import '../../activity/read_model/activity_timeline_view.dart';
 import '../../artifacts/application/artifact_session_port.dart';
 import '../../artifacts/infrastructure/engine_artifact_gateway.dart';
 import '../../artifacts/read_model/artifact_view.dart';
@@ -70,6 +74,7 @@ import 'observed_command_frames.dart';
 import 'player_map_view_mapper.dart';
 import 'recipient_projection_cache.dart';
 
+part 'engine_game_activity_session.dart';
 part 'engine_game_artifact_session.dart';
 part 'engine_game_city_planning_session.dart';
 part 'engine_game_city_session.dart';
@@ -137,6 +142,7 @@ final class EngineGameSessionGateway
        ) {
     citySession = _EngineGameCitySession(this);
     empireSession = _EngineGameEmpireSession(this);
+    activitySession = _EngineGameActivitySession(this);
     diplomacySession = _EngineGameDiplomacySession(this);
     hexInspectionSession = _EngineGameHexInspectionSession(this);
     cityPlanningSession = _EngineGameCityPlanningSession(this);
@@ -164,6 +170,7 @@ final class EngineGameSessionGateway
   final EngineUnitActionGateway _unitActions;
   late final CitySessionPort citySession;
   late final EmpireOverviewSessionPort empireSession;
+  late final ActivitySessionPort activitySession;
   late final DiplomacySessionPort diplomacySession;
   late final HexInspectionSessionPort hexInspectionSession;
   late final CityPlanningSessionPort cityPlanningSession;

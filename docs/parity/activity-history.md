@@ -72,7 +72,7 @@ checkpoint before applying its commands. Canonical state, digest and behavior
 fingerprint remain unchanged.
 
 Client API 42 exposes recipient-owned history and timeline queries. Flutter
-history/timeline panels are the next presentation stage.
+uses the same required activity capability for local, online and replay sessions.
 
 ## Stateless server storage
 
@@ -143,3 +143,24 @@ tests and 28 PostgreSQL integrations pass. The integration suite queries both
 recipients and seeks replay history forward/backward without leaking later facts.
 The schema-3 replay document checksum is updated after the prior durability
 change; the canonical digest and behavior-4 identity are unchanged.
+
+## Shared Flutter presentation
+
+The application workflow reads pages on demand, binds them to the complete
+recipient/stamp identity, merges exclusive older cursors and discards late
+responses after close, handoff, AI, replay seek or session changes. Filters
+reuse the same authoritative timeline. No timers poll while idle. Inspection
+preserves pending research and suspends automatic turn navigation.
+
+The virtualized log displays historical names, unit artwork, localized typed
+facts and optional camera focus. Focusing a recorded coordinate preserves the
+current selection and never dispatches a game command. The chart filters only
+the supplied category counts; its geometry uses actual turns and the current
+turn boundary. An expandable numerical list communicates values without color.
+Removed entities are never looked up in the current map to reconstruct history.
+
+Validation includes two native activity-port cases, mapper/identity and late
+response tests, six languages at 200% text in four viewports, three reviewed
+panel goldens, three reviewed replay goldens and Escape/B selection regressions.
+The SDK now preserves seven previously generic milestone payloads without
+changing the wire version or game behavior. Its complete suite passes 148 tests.

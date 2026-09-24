@@ -3889,4 +3889,77 @@ class AonwLocalizationsEn extends AonwLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String activityText(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'road': 'Road',
+      'title': 'Activity log',
+      'close': 'Close activity log',
+      'loading': 'Loading activity…',
+      'failed': 'Activity could not be loaded.',
+      'empty': 'No recorded activity in this category.',
+      'earlier': 'Earlier activity',
+      'all': 'All',
+      'combat': 'Combat',
+      'city': 'Cities',
+      'diplomacy': 'Diplomacy',
+      'technology': 'Technology',
+      'other': 'Other',
+      'timeline': 'Activity by turn',
+      'details': 'Details',
+      'focus': 'Show recorded location',
+      'truncated': 'Only the most recent activity is retained.',
+      'partial': 'Earlier activity is unavailable for this save.',
+      'production': 'Refunded production',
+      'delta': 'Relation change',
+      'score': 'Relation score',
+      'expires': 'Expires on turn',
+      'net': 'Stability balance',
+      'holdTurns': 'Turns held',
+      'requiredHoldTurns': 'Required turns',
+      'victoryPoints': 'Victory points',
+      'goldPerTurn': 'Gold per turn',
+      'controlPercent': 'Territory control (%)',
+      'requiredControlPercent': 'Required control (%)',
+      'unknownPlayer': 'Unknown participant',
+      'accepted': 'Accepted',
+      'rejected': 'Rejected',
+      'combatResolved': 'Combat resolved',
+      'unitKilled': 'Unit defeated',
+      'unitRetreated': 'Unit retreated',
+      'cityFounded': 'City founded',
+      'cityBuiltBuilding': 'Building completed',
+      'cityProducedUnit': 'Unit produced',
+      'cityBuiltWonder': 'Wonder completed',
+      'wonderProductionRefunded': 'Wonder production refunded',
+      'cityClaimedHex': 'City expanded',
+      'cityCaptured': 'City captured',
+      'cityDestroyed': 'City destroyed',
+      'workerCompletedJob': 'Worker job completed',
+      'technologyResearched': 'Technology discovered',
+      'diplomaticScoreChanged': 'Diplomatic relations changed',
+      'diplomaticProposalSent': 'Diplomatic proposal sent',
+      'diplomaticProposalResponded': 'Diplomatic proposal answered',
+      'diplomaticProposalExpired': 'Diplomatic proposal expired',
+      'diplomaticMessageSent': 'Diplomatic message sent',
+      'diplomaticMessageResponded': 'Diplomatic message answered',
+      'diplomaticPromiseBroken': 'Diplomatic promise broken',
+      'diplomaticRelationChanged': 'Diplomatic status changed',
+      'stabilityBandChanged': 'Stability changed',
+      'mapObjectiveSecured': 'Map objective secured',
+      'dominationThresholdReached': 'Domination threshold reached',
+      'matchEnded': 'Match ended',
+      'allPlayersSubmitted': 'All turns submitted',
+      'playerTimedOut': 'Turn timed out',
+      'playerKicked': 'Participant removed',
+      'playerResigned': 'Participant resigned',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String activityTurn(int turn) {
+    return 'Turn $turn';
+  }
 }

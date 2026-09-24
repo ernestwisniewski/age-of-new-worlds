@@ -3906,4 +3906,77 @@ class AonwLocalizationsPl extends AonwLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String activityText(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'road': 'Droga',
+      'title': 'Dziennik aktywności',
+      'close': 'Zamknij dziennik',
+      'loading': 'Wczytywanie aktywności…',
+      'failed': 'Nie udało się wczytać aktywności.',
+      'empty': 'Brak zapisanych zdarzeń w tej kategorii.',
+      'earlier': 'Wcześniejsze zdarzenia',
+      'all': 'Wszystkie',
+      'combat': 'Walka',
+      'city': 'Miasta',
+      'diplomacy': 'Dyplomacja',
+      'technology': 'Technologia',
+      'other': 'Pozostałe',
+      'timeline': 'Aktywność według tur',
+      'details': 'Szczegóły',
+      'focus': 'Pokaż zapisane miejsce',
+      'truncated': 'Zachowano tylko najnowsze zdarzenia.',
+      'partial': 'Wcześniejsze zdarzenia są niedostępne dla tego zapisu.',
+      'production': 'Zwrócona produkcja',
+      'delta': 'Zmiana relacji',
+      'score': 'Punkty relacji',
+      'expires': 'Wygasa w turze',
+      'net': 'Bilans stabilności',
+      'holdTurns': 'Utrzymane tury',
+      'requiredHoldTurns': 'Wymagane tury',
+      'victoryPoints': 'Punkty zwycięstwa',
+      'goldPerTurn': 'Złoto na turę',
+      'controlPercent': 'Kontrola terytorium (%)',
+      'requiredControlPercent': 'Wymagana kontrola (%)',
+      'unknownPlayer': 'Nieznany uczestnik',
+      'accepted': 'Przyjęto',
+      'rejected': 'Odrzucono',
+      'combatResolved': 'Rozstrzygnięto walkę',
+      'unitKilled': 'Jednostka pokonana',
+      'unitRetreated': 'Jednostka wycofana',
+      'cityFounded': 'Założono miasto',
+      'cityBuiltBuilding': 'Ukończono budynek',
+      'cityProducedUnit': 'Utworzono jednostkę',
+      'cityBuiltWonder': 'Ukończono cud',
+      'wonderProductionRefunded': 'Zwrócono produkcję cudu',
+      'cityClaimedHex': 'Miasto poszerzyło granice',
+      'cityCaptured': 'Zdobyto miasto',
+      'cityDestroyed': 'Zniszczono miasto',
+      'workerCompletedJob': 'Robotnik ukończył pracę',
+      'technologyResearched': 'Odkryto technologię',
+      'diplomaticScoreChanged': 'Zmieniono stosunki dyplomatyczne',
+      'diplomaticProposalSent': 'Wysłano propozycję dyplomatyczną',
+      'diplomaticProposalResponded': 'Odpowiedziano na propozycję',
+      'diplomaticProposalExpired': 'Propozycja dyplomatyczna wygasła',
+      'diplomaticMessageSent': 'Wysłano wiadomość dyplomatyczną',
+      'diplomaticMessageResponded': 'Odpowiedziano na wiadomość',
+      'diplomaticPromiseBroken': 'Złamano obietnicę dyplomatyczną',
+      'diplomaticRelationChanged': 'Zmieniono status dyplomatyczny',
+      'stabilityBandChanged': 'Zmieniła się stabilność',
+      'mapObjectiveSecured': 'Zabezpieczono cel mapy',
+      'dominationThresholdReached': 'Osiągnięto próg dominacji',
+      'matchEnded': 'Mecz zakończony',
+      'allPlayersSubmitted': 'Wszyscy zatwierdzili turę',
+      'playerTimedOut': 'Upłynął czas tury',
+      'playerKicked': 'Usunięto uczestnika',
+      'playerResigned': 'Uczestnik zrezygnował',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String activityTurn(int turn) {
+    return 'Tura $turn';
+  }
 }

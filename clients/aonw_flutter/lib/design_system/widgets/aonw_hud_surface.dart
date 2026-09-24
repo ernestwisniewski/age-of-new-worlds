@@ -9,6 +9,7 @@ enum AonwHudSideAction {
   research,
   diplomacy,
   empire,
+  activity,
   save,
   mapMode,
 }

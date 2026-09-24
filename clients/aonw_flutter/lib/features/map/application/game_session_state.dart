@@ -1,3 +1,4 @@
+import '../../activity/application/activity_state.dart';
 import '../../diplomacy/application/diplomacy_state.dart';
 import '../../empire/application/empire_overview_state.dart';
 import '../../local_game/application/local_ai_turn_state.dart';
@@ -35,6 +36,7 @@ final class GameSessionReady extends GameSessionState {
     this.commandFrame,
     this.inspection,
     this.empireOverview,
+    this.activity,
   });
 
   factory GameSessionReady.initial(
@@ -54,6 +56,7 @@ final class GameSessionReady extends GameSessionState {
 
   final HexInspectionState? inspection;
   final EmpireOverviewState? empireOverview;
+  final ActivityState? activity;
   final MapScene scene;
   final MapInteractionState interaction;
   final TurnPresentationQueue turnPresentations;
@@ -66,6 +69,22 @@ final class GameSessionReady extends GameSessionState {
   final MapCommandFrameView? commandFrame;
 
   PlayerMapView get recipient => scene.player;
+
+  GameSessionReady withActivity(ActivityState? value) => GameSessionReady(
+    scene: scene,
+    interaction: interaction,
+    turnPresentations: turnPresentations,
+    turnAction: turnAction,
+    research: research,
+    diplomacy: diplomacy,
+    localAiTurn: localAiTurn,
+    localHandoff: localHandoff,
+    localSave: localSave,
+    commandFrame: commandFrame,
+    inspection: inspection,
+    empireOverview: empireOverview,
+    activity: value,
+  );
 
   GameSessionReady withEmpireOverview(EmpireOverviewState? value) =>
       GameSessionReady(
@@ -81,6 +100,7 @@ final class GameSessionReady extends GameSessionState {
         commandFrame: commandFrame,
         inspection: inspection,
         empireOverview: value,
+        activity: activity,
       );
 
   GameSessionReady withInspection(HexInspectionState? value) =>
@@ -97,6 +117,7 @@ final class GameSessionReady extends GameSessionState {
         commandFrame: commandFrame,
         inspection: value,
         empireOverview: empireOverview,
+        activity: activity,
       );
 
   GameSessionReady withInteraction(MapInteractionState value) =>
@@ -113,6 +134,7 @@ final class GameSessionReady extends GameSessionState {
         commandFrame: commandFrame,
         inspection: inspection,
         empireOverview: empireOverview,
+        activity: activity,
       );
 
   GameSessionReady withRecipient(
@@ -123,33 +145,7 @@ final class GameSessionReady extends GameSessionState {
         _recipientIdentity(value) != _recipientIdentity(recipient);
     return GameSessionReady(
       scene: scene.withPlayer(value),
-      interaction: identityChanged
-          ? interaction.copyWith(
-              clearCity:
-                  recipient.actorPlayerId != value.actorPlayerId ||
-                  (interaction.city?.cityId != null &&
-                      value.controlledCityById(interaction.city!.cityId!) ==
-                          null),
-              city: interaction.city?.copyWith(
-                clearInspection: true,
-                loading: interaction.city?.cityId == null
-                    ? interaction.city?.loading
-                    : false,
-              ),
-              production: interaction.production?.invalidateInspection(
-                clear:
-                    recipient.actorPlayerId != value.actorPlayerId ||
-                    value.controlledCityById(interaction.production!.cityId) ==
-                        null,
-              ),
-              moveTargeting: false,
-              researchFocused: false,
-              worker: interaction.worker?.copyWith(
-                actionsOpen: false,
-                clearPreview: true,
-              ),
-            )
-          : interaction,
+      interaction: _recipientInteraction(value, identityChanged),
       turnPresentations: turnPresentations.observe(value.turn),
       turnAction: turnAction,
       research: identityChanged
@@ -162,8 +158,39 @@ final class GameSessionReady extends GameSessionState {
       commandFrame: commandFrame,
       inspection: identityChanged ? null : inspection,
       empireOverview: identityChanged ? null : empireOverview,
+      activity: identityChanged ? null : activity,
     );
   }
+
+  MapInteractionState _recipientInteraction(
+    PlayerMapView value,
+    bool identityChanged,
+  ) => identityChanged
+      ? interaction.copyWith(
+          clearCity:
+              recipient.actorPlayerId != value.actorPlayerId ||
+              (interaction.city?.cityId != null &&
+                  value.controlledCityById(interaction.city!.cityId!) == null),
+          city: interaction.city?.copyWith(
+            clearInspection: true,
+            loading: interaction.city?.cityId == null
+                ? interaction.city?.loading
+                : false,
+          ),
+          production: interaction.production?.invalidateInspection(
+            clear:
+                recipient.actorPlayerId != value.actorPlayerId ||
+                value.controlledCityById(interaction.production!.cityId) ==
+                    null,
+          ),
+          moveTargeting: false,
+          researchFocused: false,
+          worker: interaction.worker?.copyWith(
+            actionsOpen: false,
+            clearPreview: true,
+          ),
+        )
+      : interaction;
 
   GameSessionReady withTurnPresentations(TurnPresentationQueue value) =>
       GameSessionReady(
@@ -179,6 +206,7 @@ final class GameSessionReady extends GameSessionState {
         commandFrame: commandFrame,
         inspection: inspection,
         empireOverview: empireOverview,
+        activity: activity,
       );
 
   GameSessionReady withTurnAction(TurnActionState value) => GameSessionReady(
@@ -194,6 +222,7 @@ final class GameSessionReady extends GameSessionState {
     commandFrame: commandFrame,
     inspection: inspection,
     empireOverview: empireOverview,
+    activity: activity,
   );
 
   GameSessionReady withResearch(ResearchState value) => GameSessionReady(
@@ -209,6 +238,7 @@ final class GameSessionReady extends GameSessionState {
     commandFrame: commandFrame,
     inspection: inspection,
     empireOverview: empireOverview,
+    activity: activity,
   );
 
   GameSessionReady withDiplomacy(DiplomacyState value) => GameSessionReady(
@@ -224,6 +254,7 @@ final class GameSessionReady extends GameSessionState {
     commandFrame: commandFrame,
     inspection: inspection,
     empireOverview: empireOverview,
+    activity: activity,
   );
 
   GameSessionReady withLocalAiTurn(LocalAiTurnState value) => GameSessionReady(
@@ -241,6 +272,7 @@ final class GameSessionReady extends GameSessionState {
     commandFrame: commandFrame,
     inspection: value.blocksGameplay ? null : inspection,
     empireOverview: value.blocksGameplay ? null : empireOverview,
+    activity: value.blocksGameplay ? null : activity,
   );
 
   GameSessionReady withLocalHandoff(LocalHandoffState value) =>
@@ -259,6 +291,7 @@ final class GameSessionReady extends GameSessionState {
         commandFrame: commandFrame,
         inspection: value.blocksGameplay ? null : inspection,
         empireOverview: value.blocksGameplay ? null : empireOverview,
+        activity: value.blocksGameplay ? null : activity,
       );
 
   GameSessionReady withLocalSave(LocalSaveState value) => GameSessionReady(
@@ -274,6 +307,7 @@ final class GameSessionReady extends GameSessionState {
     commandFrame: commandFrame,
     inspection: inspection,
     empireOverview: empireOverview,
+    activity: activity,
   );
 
   GameSessionReady completeTurnPresentation() =>

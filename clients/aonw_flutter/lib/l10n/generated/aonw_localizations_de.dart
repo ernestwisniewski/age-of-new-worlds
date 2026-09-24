@@ -4011,4 +4011,78 @@ class AonwLocalizationsDe extends AonwLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String activityText(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'road': 'Straße',
+      'title': 'Ereignisprotokoll',
+      'close': 'Protokoll schließen',
+      'loading': 'Ereignisse werden geladen…',
+      'failed': 'Ereignisse konnten nicht geladen werden.',
+      'empty': 'Keine aufgezeichneten Ereignisse in dieser Kategorie.',
+      'earlier': 'Frühere Ereignisse',
+      'all': 'Alle',
+      'combat': 'Kampf',
+      'city': 'Städte',
+      'diplomacy': 'Diplomatie',
+      'technology': 'Technologie',
+      'other': 'Sonstige',
+      'timeline': 'Ereignisse pro Runde',
+      'details': 'Details',
+      'focus': 'Aufgezeichneten Ort anzeigen',
+      'truncated': 'Nur die neuesten Ereignisse werden aufbewahrt.',
+      'partial':
+          'Frühere Ereignisse sind für diesen Spielstand nicht verfügbar.',
+      'production': 'Erstattete Produktion',
+      'delta': 'Beziehungsänderung',
+      'score': 'Beziehungswert',
+      'expires': 'Läuft ab in Runde',
+      'net': 'Stabilitätsbilanz',
+      'holdTurns': 'Gehaltene Runden',
+      'requiredHoldTurns': 'Erforderliche Runden',
+      'victoryPoints': 'Siegpunkte',
+      'goldPerTurn': 'Gold pro Runde',
+      'controlPercent': 'Gebietskontrolle (%)',
+      'requiredControlPercent': 'Erforderliche Kontrolle (%)',
+      'unknownPlayer': 'Unbekannter Teilnehmer',
+      'accepted': 'Angenommen',
+      'rejected': 'Abgelehnt',
+      'combatResolved': 'Kampf entschieden',
+      'unitKilled': 'Einheit besiegt',
+      'unitRetreated': 'Einheit zurückgezogen',
+      'cityFounded': 'Stadt gegründet',
+      'cityBuiltBuilding': 'Gebäude fertiggestellt',
+      'cityProducedUnit': 'Einheit ausgebildet',
+      'cityBuiltWonder': 'Wunder fertiggestellt',
+      'wonderProductionRefunded': 'Wunderproduktion erstattet',
+      'cityClaimedHex': 'Stadt erweitert',
+      'cityCaptured': 'Stadt erobert',
+      'cityDestroyed': 'Stadt zerstört',
+      'workerCompletedJob': 'Arbeiterauftrag abgeschlossen',
+      'technologyResearched': 'Technologie entdeckt',
+      'diplomaticScoreChanged': 'Diplomatische Beziehungen geändert',
+      'diplomaticProposalSent': 'Diplomatisches Angebot gesendet',
+      'diplomaticProposalResponded': 'Diplomatisches Angebot beantwortet',
+      'diplomaticProposalExpired': 'Diplomatisches Angebot abgelaufen',
+      'diplomaticMessageSent': 'Diplomatische Nachricht gesendet',
+      'diplomaticMessageResponded': 'Diplomatische Nachricht beantwortet',
+      'diplomaticPromiseBroken': 'Diplomatisches Versprechen gebrochen',
+      'diplomaticRelationChanged': 'Diplomatischer Status geändert',
+      'stabilityBandChanged': 'Stabilität geändert',
+      'mapObjectiveSecured': 'Kartenziel gesichert',
+      'dominationThresholdReached': 'Vorherrschaftsschwelle erreicht',
+      'matchEnded': 'Partie beendet',
+      'allPlayersSubmitted': 'Alle Runden abgegeben',
+      'playerTimedOut': 'Rundenzeit abgelaufen',
+      'playerKicked': 'Teilnehmer entfernt',
+      'playerResigned': 'Teilnehmer hat aufgegeben',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String activityTurn(int turn) {
+    return 'Runde $turn';
+  }
 }

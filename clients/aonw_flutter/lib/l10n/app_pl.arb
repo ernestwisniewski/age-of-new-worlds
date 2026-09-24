@@ -1030,5 +1030,21 @@
   },
   "firstTurnGuideTitle": "{key, select, selection{Twoje zaznaczenie} resources{Zasoby i cele} menu{Menu gry} orders{Rozkazy jednostek} research{Badania} city{Miasta i produkcja} nextAction{Następna akcja} endTurn{Zakończenie tury} other{Twoje zaznaczenie}}",
   "firstTurnGuideBody": "{key, select, selection{Wybierz własną jednostkę lub miasto. Panel zaznaczenia pokaże szczegóły i dostępne działania.} resources{Otwórz zasób na górnym pasku, aby zobaczyć szczegóły. Panel celów pokazuje warunki zwycięstwa i bieżący postęp.} menu{Boczne menu otwiera ustawienia, cele, dyplomację, badania i przegląd imperium. Tutaj możesz też zapisać grę lokalną.} orders{Wybierz dostępne działanie w panelu zaznaczenia. Sprawdź podgląd ruchu lub działania, a następnie potwierdź wybrany rozkaz.} research{Otwórz badania, aby przejrzeć technologie, wymagania i rekomendacje. Wybierz dostępną technologię, gdy badania wymagają decyzji.} city{Wybierz własne miasto, aby sprawdzić gospodarkę i produkcję. Przejrzyj dostępne projekty i ich koszty przed zatwierdzeniem.} nextAction{Strzałki obok przycisku tury prowadzą do jednostek i miast wymagających uwagi. Główny przycisk wskazuje działanie wymagane przed zakończeniem tury.} endTurn{Gdy wszystko będzie gotowe, użyj przycisku tury. Zakończy on twoją turę lub zatwierdzi rozkazy do wspólnego rozliczenia. Przycisk pomocy ponownie otwiera poradnik.} other{Wybierz własną jednostkę lub miasto. Panel zaznaczenia pokaże szczegóły i dostępne działania.}}",
-  "firstTurnGuideText": "{key, select, restore{Otwórz poradnik pierwszej tury} minimize{Zminimalizuj poradnik} previous{Wstecz} next{Dalej} done{Zakończ} skip{Pomiń poradnik} disable{Wyłącz poradnik} other{Otwórz poradnik pierwszej tury}}"
+  "firstTurnGuideText": "{key, select, restore{Otwórz poradnik pierwszej tury} minimize{Zminimalizuj poradnik} previous{Wstecz} next{Dalej} done{Zakończ} skip{Pomiń poradnik} disable{Wyłącz poradnik} other{Otwórz poradnik pierwszej tury}}",
+  "activityText": "{value, select, road{Droga} title{Dziennik aktywności} close{Zamknij dziennik} loading{Wczytywanie aktywności…} failed{Nie udało się wczytać aktywności.} empty{Brak zapisanych zdarzeń w tej kategorii.} earlier{Wcześniejsze zdarzenia} all{Wszystkie} combat{Walka} city{Miasta} diplomacy{Dyplomacja} technology{Technologia} other{Pozostałe} timeline{Aktywność według tur} details{Szczegóły} focus{Pokaż zapisane miejsce} truncated{Zachowano tylko najnowsze zdarzenia.} partial{Wcześniejsze zdarzenia są niedostępne dla tego zapisu.} production{Zwrócona produkcja} delta{Zmiana relacji} score{Punkty relacji} expires{Wygasa w turze} net{Bilans stabilności} holdTurns{Utrzymane tury} requiredHoldTurns{Wymagane tury} victoryPoints{Punkty zwycięstwa} goldPerTurn{Złoto na turę} controlPercent{Kontrola terytorium (%)} requiredControlPercent{Wymagana kontrola (%)} unknownPlayer{Nieznany uczestnik} accepted{Przyjęto} rejected{Odrzucono} combatResolved{Rozstrzygnięto walkę} unitKilled{Jednostka pokonana} unitRetreated{Jednostka wycofana} cityFounded{Założono miasto} cityBuiltBuilding{Ukończono budynek} cityProducedUnit{Utworzono jednostkę} cityBuiltWonder{Ukończono cud} wonderProductionRefunded{Zwrócono produkcję cudu} cityClaimedHex{Miasto poszerzyło granice} cityCaptured{Zdobyto miasto} cityDestroyed{Zniszczono miasto} workerCompletedJob{Robotnik ukończył pracę} technologyResearched{Odkryto technologię} diplomaticScoreChanged{Zmieniono stosunki dyplomatyczne} diplomaticProposalSent{Wysłano propozycję dyplomatyczną} diplomaticProposalResponded{Odpowiedziano na propozycję} diplomaticProposalExpired{Propozycja dyplomatyczna wygasła} diplomaticMessageSent{Wysłano wiadomość dyplomatyczną} diplomaticMessageResponded{Odpowiedziano na wiadomość} diplomaticPromiseBroken{Złamano obietnicę dyplomatyczną} diplomaticRelationChanged{Zmieniono status dyplomatyczny} stabilityBandChanged{Zmieniła się stabilność} mapObjectiveSecured{Zabezpieczono cel mapy} dominationThresholdReached{Osiągnięto próg dominacji} matchEnded{Mecz zakończony} allPlayersSubmitted{Wszyscy zatwierdzili turę} playerTimedOut{Upłynął czas tury} playerKicked{Usunięto uczestnika} playerResigned{Uczestnik zrezygnował}}",
+  "@activityText": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "activityTurn": "Tura {turn}",
+  "@activityTurn": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      }
+    }
+  }
 }

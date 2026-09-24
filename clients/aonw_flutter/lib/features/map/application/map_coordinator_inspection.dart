@@ -1,6 +1,23 @@
 part of 'map_coordinator.dart';
 
 extension MapCoordinatorInspection on MapCoordinator {
+  void inspectActivity({ActivityCategoryView? category, bool earlier = false}) {
+    if (!_inspectionActive()) return;
+    final generation = _loadGeneration;
+    unawaited(
+      _activity.inspect(
+        category: category,
+        earlier: earlier,
+        readState: () => _state,
+        publish: _setState,
+        isDisposed: () => !_isCurrent(generation),
+      ),
+    );
+  }
+
+  void closeActivity() =>
+      _activity.close(readState: () => _state, publish: _setState);
+
   void inspectEmpire() {
     if (!_inspectionActive()) return;
     final generation = _loadGeneration;

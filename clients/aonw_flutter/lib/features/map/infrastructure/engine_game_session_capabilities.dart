@@ -6,6 +6,7 @@ extension EngineGameSessionCapabilities on EngineGameSessionGateway {
     map: this,
     hexInspection: hexInspectionSession,
     empire: empireSession,
+    activity: activitySession,
     cityPlanning: cityPlanningSession,
     movement: this,
     combat: this,

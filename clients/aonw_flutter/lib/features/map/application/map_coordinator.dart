@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../activity/application/activity_workflow.dart';
+import '../../activity/read_model/activity_history_view.dart';
 import '../../artifacts/application/artifact_state.dart';
 import '../../artifacts/application/artifact_workflow.dart';
 import '../../artifacts/read_model/artifact_view.dart';
@@ -165,6 +167,10 @@ final class MapCoordinator {
     onFailure: _turnNavigationFailure,
   );
   final MapSessionPort _session;
+  late final ActivityWorkflow _activity = ActivityWorkflow(
+    session: _capabilities.activity,
+    diagnosticReporter: _diagnosticReporter,
+  );
   late final EmpireOverviewWorkflow _empire = EmpireOverviewWorkflow(
     session: _capabilities.empire,
     diagnosticReporter: _diagnosticReporter,

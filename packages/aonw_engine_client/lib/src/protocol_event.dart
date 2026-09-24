@@ -1,6 +1,7 @@
 import 'package:aonw_engine_client/src/protocol_city_view.dart';
 import 'package:aonw_engine_client/src/protocol_coordinate.dart';
 import 'package:aonw_engine_client/src/protocol_diplomacy.dart';
+import 'package:aonw_engine_client/src/protocol_economy_forecast.dart';
 import 'package:aonw_engine_client/src/protocol_evidence.dart';
 import 'package:aonw_engine_client/src/protocol_json.dart';
 import 'package:aonw_engine_client/src/protocol_map.dart';
@@ -11,6 +12,7 @@ import 'package:aonw_engine_client/src/protocol_query.dart';
 import 'package:aonw_engine_client/src/protocol_research_values.dart';
 import 'package:aonw_engine_client/src/protocol_values.dart';
 
+part 'protocol_activity_event.dart';
 part 'protocol_artifact_event.dart';
 part 'protocol_city_event.dart';
 part 'protocol_diplomacy_event.dart';
@@ -221,7 +223,8 @@ AonwClientEvent _knownEvent(Map<String, Object?> value, String type) {
       .firstOrNull;
   if (kind == null) throw FormatException('Unknown AoNW client event $type.');
   _validatePresentationEvent(value, type);
-  return _diplomacyEvent(value, kind) ??
+  return _activityEvent(value, kind) ??
+      _diplomacyEvent(value, kind) ??
       _cityEvent(value, kind) ??
       _researchEvent(value, kind) ??
       _artifactEvent(value, kind) ??

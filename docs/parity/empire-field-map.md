@@ -68,3 +68,16 @@ counts are retained exactly. Only 76 pre-existing JSON signatures change with
 the API 36 envelope. Eight negative controls verify that unreviewed signatures,
 allocations, payloads, work and sample counts still fail the gate. These figures
 bound this workload corpus, not every possible empire size or city composition.
+
+## Reference scope clarification
+
+A second inspection of the source at the revision above finds no independent
+historical empire-statistics series. `EmpireStatisticsPanel` consumes the current
+`EmpireOverviewViewModel`: demographics, readiness, composition and city
+comparisons. `empire_statistics_view_data.dart` contains no historical storage.
+The source's historical chart is `activity_log/turn_timeline_chart.dart`, derived
+from event categories. The target supplies those counts through the durable
+Rust activity timeline. Earlier execution notes describing a separate missing
+statistics history conflated these two views; they are not a new gameplay
+requirement. The field inventory above and the activity-history document cover
+the observed statistical presentations.

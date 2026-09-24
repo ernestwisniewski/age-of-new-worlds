@@ -1,3 +1,4 @@
+import '../../activity/application/activity_session_port.dart';
 import '../../artifacts/application/artifact_session_port.dart';
 import '../../cities/application/city_session_port.dart';
 import '../../combat/application/combat_session_port.dart';
@@ -23,6 +24,7 @@ final class GameSessionCapabilities {
     required this.map,
     required this.hexInspection,
     required this.empire,
+    required this.activity,
     required this.cityPlanning,
     required this.movement,
     required this.combat,
@@ -46,6 +48,7 @@ final class GameSessionCapabilities {
   final CityPlanningSessionPort cityPlanning;
   final HexInspectionSessionPort hexInspection;
   final EmpireOverviewSessionPort empire;
+  final ActivitySessionPort activity;
   final MovementSessionPort movement;
   final CombatSessionPort combat;
   final CitySessionPort cities;
@@ -69,6 +72,7 @@ extension NetworkGameSessionCapabilities on GameSessionCapabilities {
         map: map,
         hexInspection: hexInspection,
         empire: empire,
+        activity: activity,
         cityPlanning: cityPlanning,
         movement: movement,
         combat: combat,
@@ -95,6 +99,7 @@ extension ReadOnlyGameSessionCapabilities on GameSessionCapabilities {
         map: map,
         hexInspection: hexInspection,
         empire: empire,
+        activity: activity,
         cityPlanning: cityPlanning,
         movement: movement,
         combat: combat,

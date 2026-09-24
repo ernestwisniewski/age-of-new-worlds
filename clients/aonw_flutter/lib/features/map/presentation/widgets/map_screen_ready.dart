@@ -257,6 +257,7 @@ final class _ReadyMap extends StatelessWidget {
       child: MapGamepadRegion(
         section: MapHudSection.globalActions,
         child: MapHudPanels(
+          onFocus: flameGame.mapCamera.centerOnHex,
           blocked: !interactionEnabled,
           scene: scene,
           research: research,

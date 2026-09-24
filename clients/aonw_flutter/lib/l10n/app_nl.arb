@@ -1644,5 +1644,21 @@
   },
   "firstTurnGuideTitle": "{key, select, selection{Je selectie} resources{Grondstoffen en doelen} menu{Spelmenu} orders{Eenheidsbevelen} research{Onderzoek} city{Steden en productie} nextAction{Volgende actie} endTurn{Beurt beëindigen} other{Je selectie}}",
   "firstTurnGuideBody": "{key, select, selection{Selecteer een eigen eenheid of stad. Het selectiepaneel toont details en beschikbare acties.} resources{Open een grondstof in de bovenbalk om de uitsplitsing te bekijken. Het doelenpaneel toont de overwinningsvoorwaarden en je huidige voortgang.} menu{Het zijmenu opent instellingen, doelen, diplomatie, onderzoek en je rijk. Je kunt hier ook een lokaal spel opslaan.} orders{Kies een beschikbare actie in het selectiepaneel. Bekijk de voorvertoning van de beweging of actie en bevestig het gewenste bevel.} research{Open onderzoek om technologieën, vereisten en aanbevelingen te bekijken. Kies een beschikbare technologie wanneer een onderzoekskeuze nodig is.} city{Selecteer een eigen stad om de economie en productie te bekijken. Controleer beschikbare projecten en hun kosten voordat je bevestigt.} nextAction{Gebruik de pijlen naast de beurtknop om eenheden en steden te bezoeken die aandacht nodig hebben. De hoofdknop geeft aan welke actie nog vereist is.} endTurn{Gebruik de beurtknop zodra je klaar bent. Deze beëindigt je beurt of dient bevelen in voor gelijktijdige verwerking. Met de hulpknop open je deze gids opnieuw.} other{Selecteer een eigen eenheid of stad. Het selectiepaneel toont details en beschikbare acties.}}",
-  "firstTurnGuideText": "{key, select, restore{Gids voor de eerste beurt openen} minimize{Gids minimaliseren} previous{Vorige} next{Volgende} done{Afronden} skip{Gids overslaan} disable{Gids uitschakelen} other{Gids voor de eerste beurt openen}}"
+  "firstTurnGuideText": "{key, select, restore{Gids voor de eerste beurt openen} minimize{Gids minimaliseren} previous{Vorige} next{Volgende} done{Afronden} skip{Gids overslaan} disable{Gids uitschakelen} other{Gids voor de eerste beurt openen}}",
+  "activityText": "{value, select, road{Weg} title{Activiteitenlog} close{Logboek sluiten} loading{Activiteit laden…} failed{Activiteit kon niet worden geladen.} empty{Geen vastgelegde activiteit in deze categorie.} earlier{Eerdere activiteit} all{Alles} combat{Gevecht} city{Steden} diplomacy{Diplomatie} technology{Technologie} other{Overig} timeline{Activiteit per beurt} details{Details} focus{Vastgelegde locatie tonen} truncated{Alleen de meest recente activiteit wordt bewaard.} partial{Eerdere activiteit is niet beschikbaar voor deze opgeslagen partij.} production{Teruggegeven productie} delta{Relatieverandering} score{Relatiescore} expires{Verloopt in beurt} net{Stabiliteitssaldo} holdTurns{Beurten behouden} requiredHoldTurns{Vereiste beurten} victoryPoints{Overwinningspunten} goldPerTurn{Goud per beurt} controlPercent{Gebiedscontrole (%)} requiredControlPercent{Vereiste controle (%)} unknownPlayer{Onbekende deelnemer} accepted{Geaccepteerd} rejected{Afgewezen} combatResolved{Gevecht beslist} unitKilled{Eenheid verslagen} unitRetreated{Eenheid teruggetrokken} cityFounded{Stad gesticht} cityBuiltBuilding{Gebouw voltooid} cityProducedUnit{Eenheid geproduceerd} cityBuiltWonder{Wonder voltooid} wonderProductionRefunded{Wonderproductie teruggegeven} cityClaimedHex{Stad uitgebreid} cityCaptured{Stad veroverd} cityDestroyed{Stad vernietigd} workerCompletedJob{Werkopdracht voltooid} technologyResearched{Technologie ontdekt} diplomaticScoreChanged{Diplomatieke relaties veranderd} diplomaticProposalSent{Diplomatiek voorstel verzonden} diplomaticProposalResponded{Diplomatiek voorstel beantwoord} diplomaticProposalExpired{Diplomatiek voorstel verlopen} diplomaticMessageSent{Diplomatiek bericht verzonden} diplomaticMessageResponded{Diplomatiek bericht beantwoord} diplomaticPromiseBroken{Diplomatieke belofte gebroken} diplomaticRelationChanged{Diplomatieke status veranderd} stabilityBandChanged{Stabiliteit veranderd} mapObjectiveSecured{Kaartdoel veiliggesteld} dominationThresholdReached{Drempel voor overheersing bereikt} matchEnded{Partij beëindigd} allPlayersSubmitted{Alle beurten ingediend} playerTimedOut{Beurttijd verstreken} playerKicked{Deelnemer verwijderd} playerResigned{Deelnemer heeft opgegeven}}",
+  "@activityText": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "activityTurn": "Beurt {turn}",
+  "@activityTurn": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      }
+    }
+  }
 }

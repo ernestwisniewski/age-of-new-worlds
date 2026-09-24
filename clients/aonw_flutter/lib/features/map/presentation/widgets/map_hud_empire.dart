@@ -23,6 +23,7 @@ extension _MapHudEmpire on _MapHudPanelsState {
 
   void _setEmpireOpen(bool open) {
     if (_panelsLocked) return;
+    _leaveActivity();
     _changeOpenPanel(open ? _MapHudPanel.empire : null);
     if (open) {
       widget.controller.inspectEmpire();

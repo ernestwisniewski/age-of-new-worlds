@@ -3992,4 +3992,78 @@ class AonwLocalizationsNl extends AonwLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String activityText(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'road': 'Weg',
+      'title': 'Activiteitenlog',
+      'close': 'Logboek sluiten',
+      'loading': 'Activiteit laden…',
+      'failed': 'Activiteit kon niet worden geladen.',
+      'empty': 'Geen vastgelegde activiteit in deze categorie.',
+      'earlier': 'Eerdere activiteit',
+      'all': 'Alles',
+      'combat': 'Gevecht',
+      'city': 'Steden',
+      'diplomacy': 'Diplomatie',
+      'technology': 'Technologie',
+      'other': 'Overig',
+      'timeline': 'Activiteit per beurt',
+      'details': 'Details',
+      'focus': 'Vastgelegde locatie tonen',
+      'truncated': 'Alleen de meest recente activiteit wordt bewaard.',
+      'partial':
+          'Eerdere activiteit is niet beschikbaar voor deze opgeslagen partij.',
+      'production': 'Teruggegeven productie',
+      'delta': 'Relatieverandering',
+      'score': 'Relatiescore',
+      'expires': 'Verloopt in beurt',
+      'net': 'Stabiliteitssaldo',
+      'holdTurns': 'Beurten behouden',
+      'requiredHoldTurns': 'Vereiste beurten',
+      'victoryPoints': 'Overwinningspunten',
+      'goldPerTurn': 'Goud per beurt',
+      'controlPercent': 'Gebiedscontrole (%)',
+      'requiredControlPercent': 'Vereiste controle (%)',
+      'unknownPlayer': 'Onbekende deelnemer',
+      'accepted': 'Geaccepteerd',
+      'rejected': 'Afgewezen',
+      'combatResolved': 'Gevecht beslist',
+      'unitKilled': 'Eenheid verslagen',
+      'unitRetreated': 'Eenheid teruggetrokken',
+      'cityFounded': 'Stad gesticht',
+      'cityBuiltBuilding': 'Gebouw voltooid',
+      'cityProducedUnit': 'Eenheid geproduceerd',
+      'cityBuiltWonder': 'Wonder voltooid',
+      'wonderProductionRefunded': 'Wonderproductie teruggegeven',
+      'cityClaimedHex': 'Stad uitgebreid',
+      'cityCaptured': 'Stad veroverd',
+      'cityDestroyed': 'Stad vernietigd',
+      'workerCompletedJob': 'Werkopdracht voltooid',
+      'technologyResearched': 'Technologie ontdekt',
+      'diplomaticScoreChanged': 'Diplomatieke relaties veranderd',
+      'diplomaticProposalSent': 'Diplomatiek voorstel verzonden',
+      'diplomaticProposalResponded': 'Diplomatiek voorstel beantwoord',
+      'diplomaticProposalExpired': 'Diplomatiek voorstel verlopen',
+      'diplomaticMessageSent': 'Diplomatiek bericht verzonden',
+      'diplomaticMessageResponded': 'Diplomatiek bericht beantwoord',
+      'diplomaticPromiseBroken': 'Diplomatieke belofte gebroken',
+      'diplomaticRelationChanged': 'Diplomatieke status veranderd',
+      'stabilityBandChanged': 'Stabiliteit veranderd',
+      'mapObjectiveSecured': 'Kaartdoel veiliggesteld',
+      'dominationThresholdReached': 'Drempel voor overheersing bereikt',
+      'matchEnded': 'Partij beëindigd',
+      'allPlayersSubmitted': 'Alle beurten ingediend',
+      'playerTimedOut': 'Beurttijd verstreken',
+      'playerKicked': 'Deelnemer verwijderd',
+      'playerResigned': 'Deelnemer heeft opgegeven',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String activityTurn(int turn) {
+    return 'Beurt $turn';
+  }
 }

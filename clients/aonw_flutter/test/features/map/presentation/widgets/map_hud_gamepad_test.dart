@@ -22,6 +22,24 @@ import '../../../../support/map_test_fixture.dart';
 import '../../../../support/recording_game_audio.dart';
 
 void main() {
+  testWidgets('B closes activity inspection without losing the selected unit', (
+    tester,
+  ) async {
+    final harness = await _Harness.mount(tester);
+    harness.controller.selectUnit('preview-commander');
+    await tester.pumpAndSettle();
+    final selected = harness.ready.interaction;
+    await tester.tap(find.byKey(const ValueKey('open-activity')));
+    await tester.pumpAndSettle();
+    expect(harness.ready.activity, isNotNull);
+    await harness.press(tester, GamepadButton.b);
+    expect(find.byKey(const ValueKey('close-activity')), findsNothing);
+    expect(harness.ready.activity, isNull);
+    expect(harness.ready.interaction, same(selected));
+    expect(harness.session.endTurnCalls, 0);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('B closes empire inspection without losing the selected unit', (
     tester,
   ) async {

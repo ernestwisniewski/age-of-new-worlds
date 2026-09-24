@@ -231,6 +231,7 @@ GameSessionCapabilities _capabilities(_LifecycleGameSession session) =>
       cityPlanning: FakeCityPlanningSession(),
       hexInspection: FakeHexInspectionSession(scene: testMapScene()),
       empire: FakeEmpireOverviewSession(player: testMapScene().player),
+      activity: FakeActivitySession(player: testMapScene().player),
       movement: session,
       combat: session,
       cities: session,
