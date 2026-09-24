@@ -625,6 +625,11 @@ class Endpoints extends _i1.EndpointDispatch {
               type: _i1.getType<int>(),
               nullable: false,
             ),
+            'throughRevision': _i1.ParameterDescription(
+              name: 'throughRevision',
+              type: _i1.getType<int?>(),
+              nullable: true,
+            ),
           },
           call:
               (
@@ -634,6 +639,7 @@ class Endpoints extends _i1.EndpointDispatch {
                 session,
                 params['matchId'],
                 params['position'],
+                throughRevision: params['throughRevision'],
               ),
         ),
         'replayQuery': _i1.MethodConnector(
@@ -649,6 +655,11 @@ class Endpoints extends _i1.EndpointDispatch {
               type: _i1.getType<int>(),
               nullable: false,
             ),
+            'throughRevision': _i1.ParameterDescription(
+              name: 'throughRevision',
+              type: _i1.getType<int?>(),
+              nullable: true,
+            ),
           },
           call:
               (
@@ -658,7 +669,64 @@ class Endpoints extends _i1.EndpointDispatch {
                 session,
                 params['request'],
                 params['position'],
+                throughRevision: params['throughRevision'],
               ),
+        ),
+        'matchArchive': _i1.MethodConnector(
+          name: 'matchArchive',
+          params: {
+            'matchId': _i1.ParameterDescription(
+              name: 'matchId',
+              type: _i1.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _i1.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['game'] as _i11.GameEndpoint).matchArchive(
+                session,
+                params['matchId'],
+              ),
+        ),
+        'exportMatchReference': _i1.MethodConnector(
+          name: 'exportMatchReference',
+          params: {
+            'matchId': _i1.ParameterDescription(
+              name: 'matchId',
+              type: _i1.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _i1.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['game'] as _i11.GameEndpoint).exportMatchReference(
+                    session,
+                    params['matchId'],
+                  ),
+        ),
+        'inspectMatchReference': _i1.MethodConnector(
+          name: 'inspectMatchReference',
+          params: {
+            'document': _i1.ParameterDescription(
+              name: 'document',
+              type: _i1.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _i1.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['game'] as _i11.GameEndpoint)
+                  .inspectMatchReference(
+                    session,
+                    params['document'],
+                  ),
         ),
         'lobby': _i1.MethodConnector(
           name: 'lobby',

@@ -48,6 +48,8 @@ GameMatchHistoryEntry _historyEntry(GameParticipant participant) {
     winnerPlayerId: match.winnerPlayerId,
     resignedAt: participant.resignedAt,
     kickedAt: participant.kickedAt,
-    replayAvailable: _hasReplayCheckpoint(match),
+    replayAvailable:
+        _hasReplayCheckpoint(match) &&
+        {_matchStateRunning, _matchStateFinished}.contains(match.state),
   );
 }

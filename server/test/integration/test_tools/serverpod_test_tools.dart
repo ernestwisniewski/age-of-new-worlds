@@ -43,16 +43,18 @@ import 'package:aonw_server/src/generated/game/models/game_player_query_outcome.
     as _i17;
 import 'package:aonw_server/src/generated/game/models/game_player_query_request.dart'
     as _i18;
-import 'package:aonw_server/src/generated/game/models/game_command_outcome.dart'
+import 'package:aonw_server/src/generated/game/models/game_match_history_entry.dart'
     as _i19;
-import 'package:aonw_server/src/generated/game/models/game_submit_turn_request.dart'
+import 'package:aonw_server/src/generated/game/models/game_command_outcome.dart'
     as _i20;
-import 'package:aonw_server/src/generated/game/models/game_player_command_request.dart'
+import 'package:aonw_server/src/generated/game/models/game_submit_turn_request.dart'
     as _i21;
-import 'package:aonw_server/src/generated/game/models/game_kick_participant_request.dart'
+import 'package:aonw_server/src/generated/game/models/game_player_command_request.dart'
     as _i22;
-import 'package:aonw_server/src/generated/game/models/game_resign_match_request.dart'
+import 'package:aonw_server/src/generated/game/models/game_kick_participant_request.dart'
     as _i23;
+import 'package:aonw_server/src/generated/game/models/game_resign_match_request.dart'
+    as _i24;
 import 'package:aonw_server/src/generated/protocol.dart';
 import 'package:aonw_server/src/generated/endpoints.dart';
 export 'package:serverpod_test/serverpod_test_public_exports.dart';
@@ -1115,8 +1117,9 @@ class _GameEndpoint {
   _i3.Future<_i16.GameReplayFrame> replayFrame(
     _i1.TestSessionBuilder sessionBuilder,
     String matchId,
-    int position,
-  ) async {
+    int position, {
+    int? throughRevision,
+  }) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
           (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
@@ -1131,6 +1134,7 @@ class _GameEndpoint {
           parameters: _i1.testObjectToJson({
             'matchId': matchId,
             'position': position,
+            'throughRevision': throughRevision,
           }),
           serializationManager: _serializationManager,
         );
@@ -1150,8 +1154,9 @@ class _GameEndpoint {
   _i3.Future<_i17.GamePlayerQueryOutcome> replayQuery(
     _i1.TestSessionBuilder sessionBuilder,
     _i18.GamePlayerQueryRequest request,
-    int position,
-  ) async {
+    int position, {
+    int? throughRevision,
+  }) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
           (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
@@ -1166,6 +1171,7 @@ class _GameEndpoint {
           parameters: _i1.testObjectToJson({
             'request': request,
             'position': position,
+            'throughRevision': throughRevision,
           }),
           serializationManager: _serializationManager,
         );
@@ -1175,6 +1181,99 @@ class _GameEndpoint {
                   _localCallContext.arguments,
                 )
                 as _i3.Future<_i17.GamePlayerQueryOutcome>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _i3.Future<_i19.GameMatchHistoryEntry> matchArchive(
+    _i1.TestSessionBuilder sessionBuilder,
+    String matchId,
+  ) async {
+    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'game',
+            method: 'matchArchive',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'game',
+          methodName: 'matchArchive',
+          parameters: _i1.testObjectToJson({'matchId': matchId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _i3.Future<_i19.GameMatchHistoryEntry>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _i3.Future<String> exportMatchReference(
+    _i1.TestSessionBuilder sessionBuilder,
+    String matchId,
+  ) async {
+    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'game',
+            method: 'exportMatchReference',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'game',
+          methodName: 'exportMatchReference',
+          parameters: _i1.testObjectToJson({'matchId': matchId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _i3.Future<String>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _i3.Future<_i19.GameMatchHistoryEntry> inspectMatchReference(
+    _i1.TestSessionBuilder sessionBuilder,
+    String document,
+  ) async {
+    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'game',
+            method: 'inspectMatchReference',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'game',
+          methodName: 'inspectMatchReference',
+          parameters: _i1.testObjectToJson({'document': document}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _i3.Future<_i19.GameMatchHistoryEntry>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1342,9 +1441,9 @@ class _GameEndpoint {
     });
   }
 
-  _i3.Future<_i19.GameCommandOutcome> submitTurn(
+  _i3.Future<_i20.GameCommandOutcome> submitTurn(
     _i1.TestSessionBuilder sessionBuilder,
-    _i20.GameSubmitTurnRequest request,
+    _i21.GameSubmitTurnRequest request,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -1365,7 +1464,7 @@ class _GameEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i19.GameCommandOutcome>);
+                as _i3.Future<_i20.GameCommandOutcome>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1373,9 +1472,9 @@ class _GameEndpoint {
     });
   }
 
-  _i3.Future<_i19.GameCommandOutcome> applyCommand(
+  _i3.Future<_i20.GameCommandOutcome> applyCommand(
     _i1.TestSessionBuilder sessionBuilder,
-    _i21.GamePlayerCommandRequest request,
+    _i22.GamePlayerCommandRequest request,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -1396,7 +1495,7 @@ class _GameEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i19.GameCommandOutcome>);
+                as _i3.Future<_i20.GameCommandOutcome>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1404,9 +1503,9 @@ class _GameEndpoint {
     });
   }
 
-  _i3.Future<_i19.GameCommandOutcome> kickParticipant(
+  _i3.Future<_i20.GameCommandOutcome> kickParticipant(
     _i1.TestSessionBuilder sessionBuilder,
-    _i22.GameKickParticipantRequest request,
+    _i23.GameKickParticipantRequest request,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -1427,7 +1526,7 @@ class _GameEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i19.GameCommandOutcome>);
+                as _i3.Future<_i20.GameCommandOutcome>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1435,9 +1534,9 @@ class _GameEndpoint {
     });
   }
 
-  _i3.Future<_i19.GameCommandOutcome> resignMatch(
+  _i3.Future<_i20.GameCommandOutcome> resignMatch(
     _i1.TestSessionBuilder sessionBuilder,
-    _i23.GameResignMatchRequest request,
+    _i24.GameResignMatchRequest request,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -1458,7 +1557,7 @@ class _GameEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i19.GameCommandOutcome>);
+                as _i3.Future<_i20.GameCommandOutcome>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

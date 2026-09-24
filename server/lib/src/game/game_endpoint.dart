@@ -52,14 +52,37 @@ final class GameEndpoint extends Endpoint {
   Future<GameReplayFrame> replayFrame(
     Session session,
     String matchId,
-    int position,
-  ) => _service.replayFrame(session, matchId, position);
+    int position, {
+    int? throughRevision,
+  }) => _service.replayFrame(
+    session,
+    matchId,
+    position,
+    throughRevision: throughRevision,
+  );
 
   Future<GamePlayerQueryOutcome> replayQuery(
     Session session,
     GamePlayerQueryRequest request,
-    int position,
-  ) => _service.replayQuery(session, request, position);
+    int position, {
+    int? throughRevision,
+  }) => _service.replayQuery(
+    session,
+    request,
+    position,
+    throughRevision: throughRevision,
+  );
+
+  Future<GameMatchHistoryEntry> matchArchive(Session session, String matchId) =>
+      _service.matchArchive(session, matchId);
+
+  Future<String> exportMatchReference(Session session, String matchId) =>
+      _service.exportMatchReference(session, matchId);
+
+  Future<GameMatchHistoryEntry> inspectMatchReference(
+    Session session,
+    String document,
+  ) => _service.inspectMatchReference(session, document);
 
   Future<GameLobbyView> lobby(Session session, String matchId) =>
       _service.lobby(session, matchId);

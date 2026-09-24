@@ -45,17 +45,19 @@ import 'package:aonw_server_client/src/protocol/game/models/game_player_query_ou
     as _i17;
 import 'package:aonw_server_client/src/protocol/game/models/game_player_query_request.dart'
     as _i18;
-import 'package:aonw_server_client/src/protocol/game/models/game_command_outcome.dart'
+import 'package:aonw_server_client/src/protocol/game/models/game_match_history_entry.dart'
     as _i19;
-import 'package:aonw_server_client/src/protocol/game/models/game_submit_turn_request.dart'
+import 'package:aonw_server_client/src/protocol/game/models/game_command_outcome.dart'
     as _i20;
-import 'package:aonw_server_client/src/protocol/game/models/game_player_command_request.dart'
+import 'package:aonw_server_client/src/protocol/game/models/game_submit_turn_request.dart'
     as _i21;
-import 'package:aonw_server_client/src/protocol/game/models/game_kick_participant_request.dart'
+import 'package:aonw_server_client/src/protocol/game/models/game_player_command_request.dart'
     as _i22;
-import 'package:aonw_server_client/src/protocol/game/models/game_resign_match_request.dart'
+import 'package:aonw_server_client/src/protocol/game/models/game_kick_participant_request.dart'
     as _i23;
-import 'protocol.dart' as _i24;
+import 'package:aonw_server_client/src/protocol/game/models/game_resign_match_request.dart'
+    as _i24;
+import 'protocol.dart' as _i25;
 
 /// {@category Endpoint}
 class EndpointAppStatus extends _i1.EndpointRef {
@@ -385,26 +387,52 @@ class EndpointGame extends _i1.EndpointRef {
 
   _i2.Future<_i16.GameReplayFrame> replayFrame(
     String matchId,
-    int position,
-  ) => caller.callServerEndpoint<_i16.GameReplayFrame>(
+    int position, {
+    int? throughRevision,
+  }) => caller.callServerEndpoint<_i16.GameReplayFrame>(
     'game',
     'replayFrame',
     {
       'matchId': matchId,
       'position': position,
+      'throughRevision': throughRevision,
     },
   );
 
   _i2.Future<_i17.GamePlayerQueryOutcome> replayQuery(
     _i18.GamePlayerQueryRequest request,
-    int position,
-  ) => caller.callServerEndpoint<_i17.GamePlayerQueryOutcome>(
+    int position, {
+    int? throughRevision,
+  }) => caller.callServerEndpoint<_i17.GamePlayerQueryOutcome>(
     'game',
     'replayQuery',
     {
       'request': request,
       'position': position,
+      'throughRevision': throughRevision,
     },
+  );
+
+  _i2.Future<_i19.GameMatchHistoryEntry> matchArchive(String matchId) =>
+      caller.callServerEndpoint<_i19.GameMatchHistoryEntry>(
+        'game',
+        'matchArchive',
+        {'matchId': matchId},
+      );
+
+  _i2.Future<String> exportMatchReference(String matchId) =>
+      caller.callServerEndpoint<String>(
+        'game',
+        'exportMatchReference',
+        {'matchId': matchId},
+      );
+
+  _i2.Future<_i19.GameMatchHistoryEntry> inspectMatchReference(
+    String document,
+  ) => caller.callServerEndpoint<_i19.GameMatchHistoryEntry>(
+    'game',
+    'inspectMatchReference',
+    {'document': document},
   );
 
   _i2.Future<_i14.GameLobbyView> lobby(String matchId) =>
@@ -451,33 +479,33 @@ class EndpointGame extends _i1.EndpointRef {
         {'matchId': matchId},
       );
 
-  _i2.Future<_i19.GameCommandOutcome> submitTurn(
-    _i20.GameSubmitTurnRequest request,
-  ) => caller.callServerEndpoint<_i19.GameCommandOutcome>(
+  _i2.Future<_i20.GameCommandOutcome> submitTurn(
+    _i21.GameSubmitTurnRequest request,
+  ) => caller.callServerEndpoint<_i20.GameCommandOutcome>(
     'game',
     'submitTurn',
     {'request': request},
   );
 
-  _i2.Future<_i19.GameCommandOutcome> applyCommand(
-    _i21.GamePlayerCommandRequest request,
-  ) => caller.callServerEndpoint<_i19.GameCommandOutcome>(
+  _i2.Future<_i20.GameCommandOutcome> applyCommand(
+    _i22.GamePlayerCommandRequest request,
+  ) => caller.callServerEndpoint<_i20.GameCommandOutcome>(
     'game',
     'applyCommand',
     {'request': request},
   );
 
-  _i2.Future<_i19.GameCommandOutcome> kickParticipant(
-    _i22.GameKickParticipantRequest request,
-  ) => caller.callServerEndpoint<_i19.GameCommandOutcome>(
+  _i2.Future<_i20.GameCommandOutcome> kickParticipant(
+    _i23.GameKickParticipantRequest request,
+  ) => caller.callServerEndpoint<_i20.GameCommandOutcome>(
     'game',
     'kickParticipant',
     {'request': request},
   );
 
-  _i2.Future<_i19.GameCommandOutcome> resignMatch(
-    _i23.GameResignMatchRequest request,
-  ) => caller.callServerEndpoint<_i19.GameCommandOutcome>(
+  _i2.Future<_i20.GameCommandOutcome> resignMatch(
+    _i24.GameResignMatchRequest request,
+  ) => caller.callServerEndpoint<_i20.GameCommandOutcome>(
     'game',
     'resignMatch',
     {'request': request},
@@ -530,7 +558,7 @@ class Client extends _i1.ServerpodClientShared {
     bool? disconnectStreamsOnLostInternetConnection,
   }) : super(
          host,
-         _i24.Protocol(),
+         _i25.Protocol(),
          securityContext: securityContext,
          streamingConnectionTimeout: streamingConnectionTimeout,
          connectionTimeout: connectionTimeout,

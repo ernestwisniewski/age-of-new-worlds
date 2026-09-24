@@ -16,6 +16,7 @@ part 'game_endpoint_fixture.dart';
 part 'game_endpoint_persistence.dart';
 part 'game_endpoint_replay_journal.dart';
 part 'game_endpoint_replay.dart';
+part 'game_endpoint_reference.dart';
 
 void main() {
   withServerpod(
@@ -44,6 +45,15 @@ void main() {
         addTearDown(shutdownAonwGameNativeHost);
         await _GameEndpointJourney(sessionBuilder).verifyReplayPages();
       });
+      test(
+        'validates portable references and freezes active replay boundaries',
+        () async {
+          addTearDown(shutdownAonwGameNativeHost);
+          await _GameEndpointJourney(
+            sessionBuilder,
+          ).verifyReferenceAndActiveReplay();
+        },
+      );
       test('rolls back gameplay when the replay write fails', () async {
         addTearDown(shutdownAonwGameNativeHost);
         await _GameEndpointJourney(sessionBuilder).verifyReplayWriteRollback();

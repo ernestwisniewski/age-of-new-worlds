@@ -5,8 +5,16 @@ Future<GameReplayFrame> _replayFrame(
   Session session,
   String rawMatchId,
   int position,
+  int? throughRevision,
+  Transaction transaction,
 ) async {
-  final access = await _replayAccess(session, rawMatchId, position);
+  final access = await _replayAccess(
+    session,
+    rawMatchId,
+    position,
+    throughRevision,
+    transaction,
+  );
   final result = await _readReplay(service, session, access, position);
   return GameReplayFrame(
     matchId: access.match.publicId,
@@ -27,8 +35,16 @@ Future<GamePlayerQueryOutcome> _replayQuery(
   Session session,
   GamePlayerQueryRequest request,
   int position,
+  int? throughRevision,
+  Transaction transaction,
 ) async {
-  final access = await _replayAccess(session, request.matchId, position);
+  final access = await _replayAccess(
+    session,
+    request.matchId,
+    position,
+    throughRevision,
+    transaction,
+  );
   _document(
     request.queryJson,
     'queryJson',
@@ -69,30 +85,47 @@ Future<_ReplayAccess> _replayAccess(
   Session session,
   String rawMatchId,
   int position,
+  int? throughRevision,
+  Transaction transaction,
 ) async {
   final user = _requireUser(session);
   final match = await _matchByPublicId(
     session,
     _identifier(rawMatchId, 'matchId'),
+    transaction: transaction,
   );
-  final participant = await _participantForUser(session, match.id!, user);
+  final participant = await _participantForUser(
+    session,
+    match.id!,
+    user,
+    transaction: transaction,
+  );
   if (participant == null || participant.leftAt != null) {
     throw _error('not_participant', 'The account is not a match participant.');
   }
-  if (match.state != _matchStateFinished) {
-    throw _error(
-      'replay_unavailable',
-      'Only completed matches can be replayed.',
-    );
+  if (match.state != _matchStateFinished && match.state != _matchStateRunning) {
+    throw _error('replay_unavailable', 'Only started matches can be replayed.');
   }
   if (!_hasReplayCheckpoint(match)) {
     throw _error('replay_unavailable', 'This match has no replay checkpoint.');
   }
-  final count = match.revision - match.initialRevision!;
-  if (count < 0 || position < 0 || position > count) {
-    throw _error('invalid_replay_position', 'The replay position is invalid.');
+  final end = _replayBoundary(match, throughRevision, position);
+  return _ReplayAccess(
+    match,
+    participant.playerId,
+    end - match.initialRevision!,
+    end,
+    transaction,
+  );
+}
+
+int _replayBoundary(GameMatch match, int? throughRevision, int position) {
+  final end = throughRevision ?? match.revision;
+  final count = end - match.initialRevision!;
+  if (end > match.revision || count < 0 || position < 0 || position > count) {
+    throw _error('invalid_replay_position', 'The replay boundary is invalid.');
   }
-  return _ReplayAccess(match, participant.playerId, count);
+  return end;
 }
 
 Future<Map<String, Object?>> _readReplay(
@@ -137,9 +170,11 @@ Future<Map<String, Object?>> _readReplay(
       session,
       where: (table) =>
           table.matchId.equals(match.id!) &
-          (table.revision > _replayRevision(result)),
+          (table.revision > _replayRevision(result)) &
+          (table.revision <= access.throughRevision),
       orderBy: (table) => table.revision,
       limit: limit,
+      transaction: access.transaction,
     );
     if (rows.isEmpty) throw _error('replay_mismatch');
     result = _translateNative(
@@ -167,24 +202,26 @@ Future<Map<String, Object?>> _readReplay(
     if (current == position) selected = result;
   }
   await _verifyReplayEnd(session, access, result, current);
-  _translateNative(
-    () => service._native.replayBatch(
-      content: content,
-      behaviorFingerprint: match.replayBehaviorFingerprint!,
-      initialState: decodeGameObjectDocument(
-        match.canonicalStateJson!,
-        'finalState',
+  if (access.throughRevision == match.revision) {
+    _translateNative(
+      () => service._native.replayBatch(
+        content: content,
+        behaviorFingerprint: match.replayBehaviorFingerprint!,
+        initialState: decodeGameObjectDocument(
+          match.canonicalStateJson!,
+          'finalState',
+        ),
+        initialStateDigest: _string(
+          _object(result['stamp'], 'stamp')['stateDigest'],
+          'digest',
+        ),
+        initialEventOffset: match.eventOffset,
+        recipientPlayerId: access.playerId,
+        steps: const [],
+        activityHistories: const [],
       ),
-      initialStateDigest: _string(
-        _object(result['stamp'], 'stamp')['stateDigest'],
-        'digest',
-      ),
-      initialEventOffset: match.eventOffset,
-      recipientPlayerId: access.playerId,
-      steps: const [],
-      activityHistories: const [],
-    ),
-  );
+    );
+  }
   return selected ?? (throw _error('replay_mismatch'));
 }
 
@@ -214,21 +251,32 @@ Future<void> _verifyReplayEnd(
   int count,
 ) async {
   final match = access.match;
-  final finalSnapshot = await _snapshot(session, match.id!, access.playerId);
+  final rows = await GameReplayEntry.db.count(
+    session,
+    where: (table) =>
+        table.matchId.equals(match.id!) &
+        (table.revision <= access.throughRevision),
+    transaction: access.transaction,
+  );
+  if (count != access.entryCount ||
+      rows != count ||
+      _replayRevision(result) != access.throughRevision) {
+    throw _error('replay_mismatch');
+  }
+  if (access.throughRevision != match.revision) return;
+  final finalSnapshot = await _snapshot(
+    session,
+    match.id!,
+    access.playerId,
+    transaction: access.transaction,
+  );
   final snapshot = decodeGameObjectDocument(
     finalSnapshot.snapshotJson,
     'snapshot',
   );
   final stamp = _object(result['stamp'], 'stamp');
   final expected = _object(snapshot['stamp'], 'snapshot.stamp');
-  final rows = await GameReplayEntry.db.count(
-    session,
-    where: (table) => table.matchId.equals(match.id!),
-  );
-  if (count != access.entryCount ||
-      rows != count ||
-      _replayRevision(result) != match.revision ||
-      result['finalEventOffset'] != match.eventOffset ||
+  if (result['finalEventOffset'] != match.eventOffset ||
       stamp['stateDigest'] != expected['stateDigest']) {
     throw _error('replay_mismatch');
   }
@@ -238,10 +286,18 @@ int _replayRevision(Map<String, Object?> result) =>
     _nonNegativeInt(_object(result['stamp'], 'stamp')['revision'], 'revision');
 
 final class _ReplayAccess {
-  const _ReplayAccess(this.match, this.playerId, this.entryCount);
+  const _ReplayAccess(
+    this.match,
+    this.playerId,
+    this.entryCount,
+    this.throughRevision,
+    this.transaction,
+  );
   final GameMatch match;
   final String playerId;
   final int entryCount;
+  final int throughRevision;
+  final Transaction transaction;
 }
 
 bool _hasReplayCheckpoint(GameMatch match) =>

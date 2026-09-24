@@ -55,10 +55,12 @@ extension _GameEndpointReplay on _GameEndpointJourney {
 
   Future<void> verifyReplayRead() async {
     final joined = await _createAndJoin();
-    await _expectReplayError(
-      joined.endpoint.replayFrame(ownerSession, joined.created.matchId, 0),
-      'replay_unavailable',
+    final active = await joined.endpoint.replayFrame(
+      ownerSession,
+      joined.created.matchId,
+      0,
     );
+    expect(_object(jsonDecode(active.frameJson))['entryCount'], 0);
     await joined.endpoint.resignMatch(
       ownerSession,
       game.GameResignMatchRequest(

@@ -22,6 +22,7 @@ part 'game_match_service_presence.dart';
 part 'game_match_service_queries.dart';
 part 'game_match_service_replay_journal.dart';
 part 'game_match_service_replay.dart';
+part 'game_match_service_reference.dart';
 part 'game_match_service_support.dart';
 part 'game_match_service_system.dart';
 part 'game_match_service_timeout.dart';
@@ -74,14 +75,51 @@ final class GameMatchService {
   Future<GameReplayFrame> replayFrame(
     Session session,
     String matchId,
-    int position,
-  ) => _replayFrame(this, session, matchId, position);
+    int position, {
+    int? throughRevision,
+  }) => session.db.transaction(
+    (transaction) => _replayFrame(
+      this,
+      session,
+      matchId,
+      position,
+      throughRevision,
+      transaction,
+    ),
+    settings: const TransactionSettings(
+      isolationLevel: IsolationLevel.repeatableRead,
+    ),
+  );
 
   Future<GamePlayerQueryOutcome> replayQuery(
     Session session,
     GamePlayerQueryRequest request,
-    int position,
-  ) => _replayQuery(this, session, request, position);
+    int position, {
+    int? throughRevision,
+  }) => session.db.transaction(
+    (transaction) => _replayQuery(
+      this,
+      session,
+      request,
+      position,
+      throughRevision,
+      transaction,
+    ),
+    settings: const TransactionSettings(
+      isolationLevel: IsolationLevel.repeatableRead,
+    ),
+  );
+
+  Future<GameMatchHistoryEntry> matchArchive(Session session, String matchId) =>
+      _matchArchive(session, matchId);
+
+  Future<String> exportMatchReference(Session session, String matchId) =>
+      _exportMatchReference(session, matchId);
+
+  Future<GameMatchHistoryEntry> inspectMatchReference(
+    Session session,
+    String document,
+  ) => _inspectMatchReference(session, document);
 
   Future<GameLobbyView> lobby(Session session, String matchId) =>
       _lobby(session, matchId);

@@ -34,6 +34,9 @@ game:
   - matchHistory:
   - replayFrame:
   - replayQuery:
+  - matchArchive:
+  - exportMatchReference:
+  - inspectMatchReference:
   - lobby:
   - watchLobby:
   - setReady:
