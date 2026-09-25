@@ -20,11 +20,11 @@ These images render the source project's `PumpGameHudTest`, `FakeHudRepository`,
 
 ## Populated source map
 
-Twelve further captures on 2026-09-27 mount the source `GameRenderer` behind its
+Twenty-one further captures on 2026-09-27 mount the source `GameRenderer` behind its
 real `GameHud`. The authored 10×8 fixture contains coast, grass, an elevation
 strip, Warsaw and a warrior. All cells are disclosed explicitly; black beyond
 the map is the renderer background. The scenarios are separate to avoid a panel
-covering the button that opens the next one. All twelve tests pass and images
+covering the button that opens the next one. All 21 tests pass and images
 were inspected. These are widget viewport captures, not native mobile trials.
 
 | State | Phone | Tablet | Desktop |
@@ -33,12 +33,20 @@ were inspected. These are widget viewport captures, not native mobile trials.
 | Populated empire | [Image](reference-map/phone_empire.png) | [Image](reference-map/tablet_empire.png) | [Image](reference-map/desktop_empire.png) |
 | Research | [Image](reference-map/phone_research.png) | [Image](reference-map/tablet_research.png) | [Image](reference-map/desktop_research.png) |
 | Objectives | [Image](reference-map/phone_objectives.png) | [Image](reference-map/tablet_objectives.png) | [Image](reference-map/desktop_objectives.png) |
+| Technology tree | [Image](reference-map/phone_research_tree.png) | [Image](reference-map/tablet_research_tree.png) | [Image](reference-map/desktop_research_tree.png) |
+| Hotseat handoff | [Image](reference-map/phone_handoff.png) | [Image](reference-map/tablet_handoff.png) | [Image](reference-map/desktop_handoff.png) |
+| Terminal match | [Image](reference-map/phone_outcome.png) | [Image](reference-map/tablet_outcome.png) | [Image](reference-map/desktop_outcome.png) |
 
 [The manifest](reference-map/manifest.json) records source revision and hashes.
 Run `python3 tool/reference/capture_map_reference.py --source /path/to/flame_4x
 --output /path/to/captures --flutter /path/to/flutter` to reproduce. The runner
 creates uniquely named temporary test files and removes only its own unchanged
 files. Source numeric values are fixture data, not replacement gameplay rules.
+Handoff adds a second participant's settler to keep the source match live;
+the outcome scenario supplies terminal server metadata. Lato is also the fixture
+theme's default font, so plain handoff/avatar text does not use Flutter's Ahem
+test font. The source handoff leaves the map faintly visible through its tinted
+background; the target intentionally keeps an opaque privacy barrier.
 
 ## Source decisions
 
@@ -88,8 +96,8 @@ Paths below are relative to `flame_4x/lib/game/presentation/widgets` for the ref
 
 Native source desktop/phone/tablet runs and comparison recordings remain open.
 Widget reference captures cover menu, production/details, the populated map and
-the listed HUD panels. Source setup/lobby, worker, diplomacy, full technology
-tree, battle, populated activity, handoff, terminal and fog/camera sequences
+the listed HUD panels. Source setup/lobby, worker, diplomacy, battle, populated
+activity and fog/camera sequences
 still lack equivalent capture evidence. Target behavior and regression tests
 are recorded separately; an implemented screen does not close this evidence
 gap. Field and behavior accounting is complete in `ui-authority-map.md`.

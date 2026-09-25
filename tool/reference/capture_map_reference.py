@@ -23,6 +23,9 @@ def main():
         "import 'package:flutter/material.dart';",
         "import 'package:flutter/material.dart';\nimport 'package:flame/game.dart';",
     ).replace(
+        "child: MaterialApp(",
+        "child: MaterialApp(theme: ThemeData(fontFamily: 'Lato'),",
+    ).replace(
         "body: GameHud(",
         "body: Stack(fit: StackFit.expand, children: ["
         "GameWidget(game: activeRenderer), GameHud(",
@@ -47,7 +50,7 @@ def main():
         manifest = {
             "sourceRevision": revision,
             "kind": "source GameRenderer and GameHud widget capture",
-            "fixture": "10x8 authored map, one city and one warrior; no commands",
+            "fixture": "10x8 authored map, Warsaw and one warrior; handoff adds a second participant's settler; outcome uses terminal match metadata; no commands",
             "limitations": "Viewport classes, not native devices or production saves. All authored hexes disclosed. Reduced motion.",
             "images": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                        for p in sorted(output.glob("*.png"))},
