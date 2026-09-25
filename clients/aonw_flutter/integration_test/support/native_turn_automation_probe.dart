@@ -112,6 +112,9 @@ final class NativeTurnAutomationProbe {
       () => ready.research.options != null && !ready.research.loading,
       'research options',
     );
+    if (find.byKey(const ValueKey('research-options')).evaluate().isEmpty) {
+      await tap(const ValueKey('research-recommendations-mode'));
+    }
     technology = ready.research.options!.options
         .firstWhere(
           (option) =>
