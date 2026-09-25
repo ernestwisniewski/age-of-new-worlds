@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -5,16 +6,24 @@ import 'package:aonw/game/application/ports/save_snapshot.dart';
 import 'package:aonw/game/application/ports/auth_token.dart';
 import 'package:aonw/game/application/ports/network_session.dart';
 import 'package:aonw/game/application/services/game_handoff.dart';
+import 'package:aonw/game/application/use_cases/dispatch_command_use_case.dart';
 import 'package:aonw/game/domain/game_state.dart';
 import 'package:aonw/game/presentation/engine/game_renderer.dart';
 import 'package:aonw/game/presentation/providers.dart';
+import 'package:aonw/game/presentation/providers/game/game_event_notifications_provider.dart';
 import 'package:aonw/game/presentation/widgets.dart';
+import 'package:aonw/game/presentation/widgets/diplomacy/diplomacy_player_modal.dart';
 import 'package:aonw_core/domain.dart';
 import 'package:aonw_core/protocol.dart';
 import 'package:aonw_core/game/domain/city.dart';
 import 'package:aonw_core/game/domain/unit.dart';
 import 'package:aonw_core/game/domain/fog.dart';
 import 'package:aonw_core/game/domain/hex.dart';
+import 'package:aonw_core/game/domain/combat.dart';
+import 'package:aonw_core/game/domain/diplomacy.dart';
+import 'package:aonw_core/game/domain/event.dart';
+import 'package:aonw_core/game/domain/command.dart';
+import 'package:aonw_core/game/domain/technology.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -24,6 +33,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'game/support/CAPTURE_FIXTURE.dart';
 import 'game/support/game_hud_shared_fixtures.dart';
+
+part 'CAPTURE_FIXTURE_states.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -49,6 +60,12 @@ void main() {
       'research_tree',
       'handoff',
       'outcome',
+      'worker',
+      'combat',
+      'diplomacy',
+      'activityLog',
+      'fog',
+      'camera',
     ]) {
       testWidgets('${sample.name} $panel populated reference', (tester) async {
         SharedPreferences.setMockInitialValues({});
@@ -75,53 +92,59 @@ void main() {
                 ),
           ],
         );
-        final state = GameClientState(
-          activePlayerId: 'player_1',
-          fogOfWar: FogOfWarState(
-            players: {
-              'player_1': PlayerFogOfWar(
-                playerId: 'player_1',
-                visibleHexes: {
-                  for (var row = 0; row < 8; row++)
-                    for (var col = 0; col < 10; col++)
-                      HexCoordinate(col: col, row: row),
-                },
+        final state = _scenarioState(
+          panel,
+          GameClientState(
+            activePlayerId: 'player_1',
+            fogOfWar: FogOfWarState(
+              players: {
+                'player_1': PlayerFogOfWar(
+                  playerId: 'player_1',
+                  visibleHexes: {
+                    for (var row = 0; row < 8; row++)
+                      for (var col = 0; col < 10; col++)
+                        HexCoordinate(col: col, row: row),
+                  },
+                ),
+              },
+            ),
+            cities: [
+              GameCity(
+                id: 'city_1',
+                ownerPlayerId: 'player_1',
+                name: 'Warsaw',
+                center: const CityHex(col: 3, row: 3),
+                controlledHexes: panel == 'worker'
+                    ? const [CityHex(col: 4, row: 4)]
+                    : const [],
+                population: 4,
+                productionQueue: CityProductionQueue.building(
+                  buildingType: CityBuildingType.granary,
+                  investedProduction: 4,
+                ),
               ),
-            },
+            ],
+            units: [
+              GameUnit(
+                id: 'warrior_1',
+                ownerPlayerId: 'player_1',
+                type: GameUnitType.warrior,
+                name: 'Warrior',
+                col: 4,
+                row: 3,
+                movementPoints: 2,
+              ),
+              if (panel == 'handoff')
+                GameUnit.produced(
+                  id: 'settler_2',
+                  ownerPlayerId: 'player_2',
+                  type: GameUnitType.settler,
+                  col: 8,
+                  row: 7,
+                ),
+            ],
+            playerGold: const {'player_1': 120},
           ),
-          cities: [
-            GameCity(
-              id: 'city_1',
-              ownerPlayerId: 'player_1',
-              name: 'Warsaw',
-              center: const CityHex(col: 3, row: 3),
-              population: 4,
-              productionQueue: CityProductionQueue.building(
-                buildingType: CityBuildingType.granary,
-                investedProduction: 4,
-              ),
-            ),
-          ],
-          units: [
-            GameUnit(
-              id: 'warrior_1',
-              ownerPlayerId: 'player_1',
-              type: GameUnitType.warrior,
-              name: 'Warrior',
-              col: 4,
-              row: 3,
-              movementPoints: 2,
-            ),
-            if (panel == 'handoff')
-              GameUnit.produced(
-                id: 'settler_2',
-                ownerPlayerId: 'player_2',
-                type: GameUnitType.settler,
-                col: 8,
-                row: 7,
-              ),
-          ],
-          playerGold: const {'player_1': 120},
         );
         final renderer = GameRenderer(
           mapData: map,
@@ -129,7 +152,14 @@ void main() {
           reduceMotion: true,
           focusActivePlayerOnFirstState: true,
         );
-        final save = ['outcome', 'handoff'].contains(panel)
+        final save =
+            [
+              'outcome',
+              'handoff',
+              'diplomacy',
+              'combat',
+              'activityLog',
+            ].contains(panel)
             ? hudSave.copyWith(
                 gameMode: panel == 'outcome'
                     ? GameMode.multiplayer
@@ -182,6 +212,7 @@ void main() {
           await tester.pump(const Duration(milliseconds: 100));
         }
         renderer.pauseEngine();
+        await _prepareScenario(tester, panel, state, save, map);
         if (panel == 'handoff') {
           ProviderScope.containerOf(
                 tester.element(find.byType(GameHud)),
@@ -199,7 +230,13 @@ void main() {
               );
           await tester.pump(const Duration(milliseconds: 500));
         }
-        if (!['map', 'handoff', 'outcome'].contains(panel)) {
+        if ([
+          'empire',
+          'research',
+          'objectives',
+          'research_tree',
+          'activityLog',
+        ].contains(panel)) {
           final actionName = panel == 'research_tree' ? 'research' : panel;
           final action = find.byKey(Key('globalHud.action.$actionName'));
           expect(action.hitTestable(), findsOneWidget);
@@ -226,6 +263,22 @@ void main() {
           expect(find.text('VICTORY'), findsOneWidget);
         }
         await _capture(tester, '${sample.name}_$panel');
+        if (panel == 'fog') {
+          renderer.applyState(_revealedState(state));
+          renderer.resumeEngine();
+          await tester.pump(const Duration(milliseconds: 500));
+          renderer.pauseEngine();
+          await tester.pump();
+          await _capture(tester, '${sample.name}_fog_revealed');
+        } else if (panel == 'camera') {
+          renderer.setZoom(renderer.camera.viewfinder.zoom * 1.5);
+          renderer.camera.viewfinder.position.x += 60;
+          renderer.resumeEngine();
+          await tester.pump(const Duration(milliseconds: 500));
+          renderer.pauseEngine();
+          await tester.pump();
+          await _capture(tester, '${sample.name}_camera_zoomed');
+        }
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();
         renderer.disposeRenderer();
@@ -236,9 +289,19 @@ void main() {
 }
 
 Future<void> _capture(WidgetTester tester, String name) async {
+  for (var frame = 0; frame < 3; frame++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  }
   expect(tester.takeException(), isNull);
+  expect(
+    MediaQuery.sizeOf(tester.element(find.byType(GameHud))),
+    tester.view.physicalSize / tester.view.devicePixelRatio,
+  );
   final boundary = tester.firstRenderObject<RenderRepaintBoundary>(
-    find.byType(RepaintBoundary),
+    find.byKey(const Key('reference.capture')),
   );
   await tester.runAsync(() async {
     final image = await boundary.toImage();

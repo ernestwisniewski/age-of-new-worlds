@@ -1,0 +1,190 @@
+part of 'CAPTURE_FIXTURE_test.dart';
+
+GameClientState _scenarioState(String panel, GameClientState state) {
+  if (panel == 'worker') {
+    return state.copyWith(
+      units: [
+        ...state.units,
+        GameUnit.produced(
+          id: 'worker_1',
+          ownerPlayerId: 'player_1',
+          type: GameUnitType.worker,
+          col: 4,
+          row: 4,
+        ),
+      ],
+      research: ResearchState(
+        players: {
+          'player_1': PlayerResearchState(
+            unlockedTechnologyIds: {TechnologyId.agriculture},
+          ),
+        },
+      ),
+    );
+  }
+  if (['combat', 'diplomacy', 'activityLog'].contains(panel)) {
+    return state.copyWith(
+      units: [
+        ...state.units,
+        GameUnit.produced(
+          id: 'enemy_1',
+          ownerPlayerId: 'player_2',
+          type: GameUnitType.warrior,
+          col: 5,
+          row: 3,
+        ),
+      ],
+      diplomacy: DiplomacyState.empty
+          .adjustRelationScore(
+            'player_1',
+            'player_2',
+            -10,
+            turn: 1,
+            reason: DiplomaticScoreChangeReason.unitAttack,
+            sourceId: 'fixture_contact',
+          )
+          .adjustRelationScore(
+            'player_1',
+            'player_2',
+            18,
+            turn: 2,
+            reason: DiplomaticScoreChangeReason.proposalAccepted,
+            sourceId: 'fixture_proposal',
+          ),
+    );
+  }
+  if (panel == 'fog') {
+    return state.copyWith(
+      fogOfWar: FogOfWarState(
+        players: {
+          'player_1': PlayerFogOfWar(
+            playerId: 'player_1',
+            discoveredHexes: {
+              for (var row = 1; row < 7; row++)
+                for (var col = 1; col < 7; col++)
+                  HexCoordinate(col: col, row: row),
+            },
+            visibleHexes: {
+              for (var row = 2; row < 5; row++)
+                for (var col = 2; col < 5; col++)
+                  HexCoordinate(col: col, row: row),
+            },
+          ),
+        },
+      ),
+    );
+  }
+  return state;
+}
+
+GameClientState _revealedState(GameClientState state) => state.copyWith(
+  fogOfWar: FogOfWarState(
+    players: {
+      'player_1': state.fogOfWar.players['player_1']!.withVisibleHexes({
+        for (var row = 2; row < 6; row++)
+          for (var col = 3; col < 8; col++) HexCoordinate(col: col, row: row),
+      }),
+    },
+  ),
+);
+
+Future<void> _prepareScenario(
+  WidgetTester tester,
+  String panel,
+  GameClientState state,
+  GameSave save,
+  WorldMap map,
+) async {
+  final context = tester.element(find.byType(GameHud));
+  final container = ProviderScope.containerOf(context, listen: false);
+  final dispatcher = container.read(gameCommandControllerProvider.notifier);
+  if (panel == 'worker') {
+    await dispatcher.dispatchIntent(const SelectUnitCommand('worker_1'));
+    await dispatcher.dispatchIntent(
+      const StartWorkerActionSelectionCommand('worker_1'),
+    );
+    await dispatcher.dispatchIntent(
+      const ChooseWorkerImprovementIntent(
+        'worker_1',
+        FieldImprovementType.farm,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(
+      find.byKey(const Key('selectionInfo.workerBuild.optionsList')),
+      findsOneWidget,
+    );
+    expect(find.text('Build Farm'), findsOneWidget);
+  } else if (panel == 'combat') {
+    await dispatcher.dispatchIntent(const SelectUnitCommand('warrior_1'));
+    await dispatcher.dispatchIntent(
+      const StartAttackTargetingCommand('warrior_1'),
+    );
+    await dispatcher.dispatchIntent(const TileTappedCommand(5, 3));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(const Key('hudCombatConfirm.surface')), findsOneWidget);
+  } else if (panel == 'diplomacy') {
+    unawaited(
+      showDiplomacyPlayerModal(
+        context,
+        gameSave: save,
+        gameState: state,
+        mapData: map,
+        activePlayerId: 'player_1',
+        targetPlayerId: 'player_2',
+        onCommand: (_) async =>
+            DispatchCommandResult(state: state, accepted: false),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(
+      find.byKey(const Key('diplomacyPlayerModal.surface')),
+      findsOneWidget,
+    );
+  } else if (panel == 'activityLog') {
+    final events = <GameEvent>[
+      const CityFoundedEvent(cityId: 'city_1', ownerPlayerId: 'player_1'),
+      const TechnologyResearchedEvent(
+        playerId: 'player_1',
+        technologyId: TechnologyId.agriculture,
+      ),
+      CombatResolvedEvent(
+        attackerUnitId: 'warrior_1',
+        defenderUnitId: 'enemy_1',
+        outcome: CombatOutcome(
+          attackerUnitId: 'warrior_1',
+          defenderUnitId: 'enemy_1',
+          attackerHpAfter: 3,
+          defenderHpAfter: 0,
+          attackerKilled: false,
+          defenderKilled: true,
+          steps: [AttackStep(damage: 3)],
+        ),
+      ),
+      const DiplomaticMessageSentEvent(
+        messageId: 'message_1',
+        fromPlayerId: 'player_1',
+        toPlayerId: 'player_2',
+        topic: DiplomaticMessageTopic.commonEnemy,
+        category: DiplomaticMessageCategory.cooperation,
+        expiresOnTurn: 8,
+      ),
+    ];
+    container.read(gameActivityLogProvider.notifier).addAll([
+      for (var index = 0; index < events.length; index++)
+        GameEventNotification(
+          id: index,
+          event: events[index],
+          state: state,
+          playerId: 'player_1',
+          turn: index + 1,
+        ),
+    ]);
+    await tester.pump();
+  }
+}

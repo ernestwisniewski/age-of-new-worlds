@@ -1,0 +1,147 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:aonw/game/presentation/providers.dart';
+import 'package:aonw/game/presentation/screens/new_game/new_game_screen.dart';
+import 'package:aonw/l10n/generated/app_localizations.dart';
+import 'package:aonw/map/providers/map_providers.dart';
+import 'package:aonw/shared/theme/game_ui_theme.dart';
+import 'package:aonw_core/game/domain/player.dart';
+import 'package:aonw_core/map/domain/map_selection.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'game/CAPTURE_FIXTURE.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    for (final font in [
+      ('Cinzel', 'assets/fonts/Cinzel-VariableFont_wght.ttf'),
+      ('Lato', 'assets/fonts/Lato-Regular.ttf'),
+      ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
+    ]) {
+      await (FontLoader(font.$1)..addFont(rootBundle.load(font.$2))).load();
+    }
+  });
+  for (final sample in [
+    (name: 'phone', size: const Size(390, 844)),
+    (name: 'tablet', size: const Size(1024, 768)),
+    (name: 'desktop', size: const Size(1440, 900)),
+  ]) {
+    for (final scene in ['setup', 'review', 'lobby', 'quickplay']) {
+      testWidgets('${sample.name} $scene source reference', (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        FlutterSecureStorage.setMockInitialValues({});
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = sample.size;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.binding.setSurfaceSize(sample.size);
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        if (scene == 'setup' || scene == 'review') {
+          await _pumpSetup(tester);
+          if (scene == 'review') {
+            final next = find.text('CONTINUE');
+            await tester.ensureVisible(next);
+            await tester.tap(next);
+            await tester.pumpAndSettle();
+            expect(find.text('Expedition ready'), findsOneWidget);
+          }
+        } else {
+          await pumpLobbyCapture(tester, queue: scene == 'quickplay');
+          expect(
+            find.byKey(
+              Key(
+                scene == 'quickplay'
+                    ? 'multiplayer.queuePanel'
+                    : 'multiplayer.quickplayAction',
+              ),
+            ),
+            findsOneWidget,
+          );
+        }
+        await tester.runAsync(() async {
+          final context = tester.element(find.byType(Scaffold).first);
+          await precacheImage(
+            const AssetImage('assets/main_menu/background.png'),
+            context,
+          );
+        });
+        await tester.pumpAndSettle();
+        expect(
+          MediaQuery.sizeOf(tester.element(find.byType(Scaffold).first)),
+          sample.size,
+        );
+        expect(tester.takeException(), isNull);
+        await _capture(tester, '${sample.name}_$scene');
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+}
+
+Future<void> _pumpSetup(WidgetTester tester) async {
+  const selection = MapSelection(name: 'verdantia', source: MapSource.asset);
+  final router = GoRouter(
+    initialLocation: '/new-game',
+    routes: [
+      GoRoute(
+        path: '/new-game',
+        builder: (_, _) =>
+            const NewGameScreen(initialPlayerCountry: PlayerCountry.poland),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        gameRepositoryProvider.overrideWithValue(captureRepository()),
+        availableMapsProvider.overrideWithValue(const AsyncData([selection])),
+        activeMapProvider(selection).overrideWithValue(AsyncData(captureMap())),
+      ],
+      child: MaterialApp.router(
+        debugShowCheckedModeBanner: false,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: ThemeData(
+          brightness: Brightness.dark,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: GameUiTheme.gold,
+            brightness: Brightness.dark,
+            surface: GameUiTheme.surface,
+          ),
+          fontFamily: GameUiTheme.bodyFont,
+          scaffoldBackgroundColor: GameUiTheme.bg,
+        ),
+        routerConfig: router,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _capture(WidgetTester tester, String name) async {
+  final boundary = tester.firstRenderObject<RenderRepaintBoundary>(
+    find.byType(RepaintBoundary),
+  );
+  await tester.runAsync(() async {
+    final image = await boundary.toImage();
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    const output = String.fromEnvironment('AONW_REFERENCE_OUTPUT');
+    final file = File('$output/$name.png');
+    file.parent.createSync(recursive: true);
+    file.writeAsBytesSync(bytes!.buffer.asUint8List());
+    image.dispose();
+  });
+}

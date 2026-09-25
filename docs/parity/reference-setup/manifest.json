@@ -1,0 +1,20 @@
+{
+  "sourceRevision": "c6473641e57eb4337218234669c361db01c45d6e",
+  "kind": "source setup and lobby widget capture",
+  "fixture": "Single setup/review with authored Verdantia; source fake network session, match client and no-op live events for lobby/quickplay",
+  "limitations": "Viewport classes, not native devices. In-memory fixtures only; no account or network service. Current target setup content follows .codex/ui-screens.",
+  "images": {
+    "desktop_lobby.png": "5e8513b86b2c6bdfe481f47661e262f3f5efdef1bbab107b4356644181045986",
+    "desktop_quickplay.png": "0b6f5afab71c59d630578940fb4dfb4413ea74b1a32c43fef3e460a5f443ccaf",
+    "desktop_review.png": "cd3d989a945a51a65d77094a25487d00d2b4981da82f5041ade6bac0ed39e538",
+    "desktop_setup.png": "95483749cbc22ba2652a0b1850f78d0d5f38698343c57c5ad57882ca759392bb",
+    "phone_lobby.png": "4c15c7c4dcb9620b6d55716c82c25c43844a52cb351921d0a41f6070331b704f",
+    "phone_quickplay.png": "ae429f8b22239a5ac7f40259693e5b88e4a44c06957195f333f05f778647915a",
+    "phone_review.png": "7dbebaa7ff2d786bca787e73b1ddeec4e5b2fd22b65a08e362d6e9ee6de0ef25",
+    "phone_setup.png": "51ca8d2a793592d0f62958c0d98316e2acda3fb0316da4e3f13cf74cc5a7f60b",
+    "tablet_lobby.png": "b4bc0ce35c01e223023de1a1abede47b641262bd5fd34a06cac054a534963706",
+    "tablet_quickplay.png": "e0e95bc63a64f93ba8c9cf7f0f6a5a2124c438053371bce224f0442a0878054f",
+    "tablet_review.png": "b71d97de2afa854e78357584258c2ecea2dbc1fa6bb4e0730682ed88dd0f1f4d",
+    "tablet_setup.png": "3a61f84d31e7b3ad866ee5779da4567a60b4231c06d56efbbd7820a551ce5176"
+  }
+}

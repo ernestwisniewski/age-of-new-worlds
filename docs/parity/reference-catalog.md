@@ -20,11 +20,12 @@ These images render the source project's `PumpGameHudTest`, `FakeHudRepository`,
 
 ## Populated source map
 
-Twenty-one further captures on 2026-09-27 mount the source `GameRenderer` behind its
+Forty-five captures on 2026-09-27 mount the source `GameRenderer` behind its
 real `GameHud`. The authored 10×8 fixture contains coast, grass, an elevation
-strip, Warsaw and a warrior. All cells are disclosed explicitly; black beyond
-the map is the renderer background. The scenarios are separate to avoid a panel
-covering the button that opens the next one. All 21 tests pass and images
+strip, Warsaw and a warrior. The baseline discloses all cells explicitly; dedicated fog states distinguish
+visible, discovered and hidden terrain. Black beyond the map is the renderer
+background. The scenarios are separate to avoid a panel
+covering the button that opens the next one. All 39 tests pass and images
 were inspected. These are widget viewport captures, not native mobile trials.
 
 | State | Phone | Tablet | Desktop |
@@ -36,6 +37,14 @@ were inspected. These are widget viewport captures, not native mobile trials.
 | Technology tree | [Image](reference-map/phone_research_tree.png) | [Image](reference-map/tablet_research_tree.png) | [Image](reference-map/desktop_research_tree.png) |
 | Hotseat handoff | [Image](reference-map/phone_handoff.png) | [Image](reference-map/tablet_handoff.png) | [Image](reference-map/desktop_handoff.png) |
 | Terminal match | [Image](reference-map/phone_outcome.png) | [Image](reference-map/tablet_outcome.png) | [Image](reference-map/desktop_outcome.png) |
+| Worker improvement | [Image](reference-map/phone_worker.png) | [Image](reference-map/tablet_worker.png) | [Image](reference-map/desktop_worker.png) |
+| Combat confirmation | [Image](reference-map/phone_combat.png) | [Image](reference-map/tablet_combat.png) | [Image](reference-map/desktop_combat.png) |
+| Diplomacy history | [Image](reference-map/phone_diplomacy.png) | [Image](reference-map/tablet_diplomacy.png) | [Image](reference-map/desktop_diplomacy.png) |
+| Populated activity | [Image](reference-map/phone_activityLog.png) | [Image](reference-map/tablet_activityLog.png) | [Image](reference-map/desktop_activityLog.png) |
+| Fog before reveal | [Image](reference-map/phone_fog.png) | [Image](reference-map/tablet_fog.png) | [Image](reference-map/desktop_fog.png) |
+| Fog after reveal | [Image](reference-map/phone_fog_revealed.png) | [Image](reference-map/tablet_fog_revealed.png) | [Image](reference-map/desktop_fog_revealed.png) |
+| Camera before zoom | [Image](reference-map/phone_camera.png) | [Image](reference-map/tablet_camera.png) | [Image](reference-map/desktop_camera.png) |
+| Camera after zoom/pan | [Image](reference-map/phone_camera_zoomed.png) | [Image](reference-map/tablet_camera_zoomed.png) | [Image](reference-map/desktop_camera_zoomed.png) |
 
 [The manifest](reference-map/manifest.json) records source revision and hashes.
 Run `python3 tool/reference/capture_map_reference.py --source /path/to/flame_4x
@@ -47,6 +56,34 @@ the outcome scenario supplies terminal server metadata. Lato is also the fixture
 theme's default font, so plain handoff/avatar text does not use Flutter's Ahem
 test font. The source handoff leaves the map faintly visible through its tinted
 background; the target intentionally keeps an opaque privacy barrier.
+The worker stands on an explicitly controlled city field with agriculture
+unlocked and a selected farm; its options are the source query result. Combat
+opens the prediction without confirming the attack. Diplomacy and activity use
+authored history, with a second warrior keeping both participants alive.
+The capture boundary includes the Navigator overlays and waits for their route
+animations. Widget presence alone had initially captured the map under those
+modals; only the corrected, visually reviewed images are retained. Fog reveal
+and camera zoom/pan are paired state snapshots, not input/animation recordings.
+
+## Source setup and lobby
+
+Twelve captures use the source setup/review and Online lobby/quickplay queue with
+real source widgets and in-memory source test adapters. No real account, network
+server or save is used. All 12 cases pass and images were inspected. Setup values
+are reference fixture data; target content still follows `.codex/ui-screens`.
+
+| State | Phone | Tablet | Desktop |
+| --- | --- | --- | --- |
+| Single setup | [Image](reference-setup/phone_setup.png) | [Image](reference-setup/tablet_setup.png) | [Image](reference-setup/desktop_setup.png) |
+| Single review | [Image](reference-setup/phone_review.png) | [Image](reference-setup/tablet_review.png) | [Image](reference-setup/desktop_review.png) |
+| Online entry | [Image](reference-setup/phone_lobby.png) | [Image](reference-setup/tablet_lobby.png) | [Image](reference-setup/desktop_lobby.png) |
+| Quickplay queue | [Image](reference-setup/phone_quickplay.png) | [Image](reference-setup/tablet_quickplay.png) | [Image](reference-setup/desktop_quickplay.png) |
+
+[Manifest](reference-setup/manifest.json) records revision and hashes.
+`tool/reference/capture_setup_reference.py` accepts the same `--source`, `--output`
+and `--flutter` arguments as the map runner and removes only its own temporary
+files. These images cover source viewports, not native device compatibility.
+
 
 ## Source decisions
 
@@ -86,7 +123,7 @@ Paths below are relative to `flame_4x/lib/game/presentation/widgets` for the ref
 
 ## Observed layout constraints
 
-- Research recommendations use three columns on a large panel and a scrolling single column on the phone. The panel has a title/science header, mode control and independently scrolling body. The tree view is a separate state, not captured here.
+- Research recommendations use three columns on a large panel and a scrolling single column on the phone. The panel has a title/science header, mode control and independently scrolling body. The separate tree view is captured in the populated map series.
 - Empire uses readiness/composition and city comparisons. The phone stacks readiness and composition cards while larger views place them side by side.
 - Activity log uses category tabs and a centered empty state. On a phone the diplomacy label is abbreviated; target controls must remain accessible at increased text scale.
 - Objectives can remain beside the side menu, whereas broad research/empire panels use much more of the viewport. A hard-coded 640-pixel child cannot fit the phone target.
@@ -95,12 +132,12 @@ Paths below are relative to `flame_4x/lib/game/presentation/widgets` for the ref
 ## Still required for reference completion
 
 Native source desktop/phone/tablet runs and comparison recordings remain open.
-Widget reference captures cover menu, production/details, the populated map and
-the listed HUD panels. Source setup/lobby, worker, diplomacy, battle, populated
-activity and fog/camera sequences
-still lack equivalent capture evidence. Target behavior and regression tests
-are recorded separately; an implemented screen does not close this evidence
-gap. Field and behavior accounting is complete in `ui-authority-map.md`.
+Widget reference captures cover menu, setup/review, lobby/queue, production/details,
+the populated map, worker/combat/diplomacy/activity panels and paired fog/camera
+states. Continuous animation and native input recordings remain open. Target
+behavior and regression tests are recorded separately; viewport images do not
+close the device evidence gap. Field and behavior accounting is complete in
+`ui-authority-map.md`.
 
 
 ## Research discovery acknowledgement

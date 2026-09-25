@@ -18,13 +18,20 @@ def main():
     suffix = "aonw_capture_" + uuid.uuid4().hex
     helper = source / f"test/game/support/{suffix}.dart"
     test = source / f"test/{suffix}_test.dart"
+    states = source / f"test/{suffix}_states.dart"
     original = source / "test/game/support/game_hud_external_fixtures.dart"
     fixture = original.read_text().replace(
         "import 'package:flutter/material.dart';",
         "import 'package:flutter/material.dart';\nimport 'package:flame/game.dart';",
     ).replace(
+        "await tester.pumpWidget(\n      ProviderScope(",
+        "await tester.pumpWidget(\n      RepaintBoundary(key: const Key('reference.capture'), child: ProviderScope(",
+    ).replace(
+        "\n      ),\n    );",
+        "\n      )),\n    );",
+    ).replace(
         "child: MaterialApp(",
-        "child: MaterialApp(theme: ThemeData(fontFamily: 'Lato'),",
+        "child: MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Lato'),",
     ).replace(
         "body: GameHud(",
         "body: Stack(fit: StackFit.expand, children: ["
@@ -34,7 +41,12 @@ def main():
         "aiAutopilotEnabled: aiAutopilotEnabled,\n            ),]),",
     )
     template = Path(__file__).with_name("capture_map_test.dart.template").read_text()
-    files = {helper: fixture, test: template.replace("CAPTURE_FIXTURE", suffix)}
+    state_template = Path(__file__).with_name("capture_map_states.dart.template").read_text()
+    files = {
+        helper: fixture,
+        test: template.replace("CAPTURE_FIXTURE", suffix),
+        states: state_template.replace("CAPTURE_FIXTURE", suffix),
+    }
     created = []
     try:
         for path, contents in files.items():
@@ -50,8 +62,8 @@ def main():
         manifest = {
             "sourceRevision": revision,
             "kind": "source GameRenderer and GameHud widget capture",
-            "fixture": "10x8 authored map, Warsaw and one warrior; handoff adds a second participant's settler; outcome uses terminal match metadata; no commands",
-            "limitations": "Viewport classes, not native devices or production saves. All authored hexes disclosed. Reduced motion.",
+            "fixture": "10x8 authored map and Warsaw; additional worker, opposing warrior, diplomacy history and activity events in named scenarios; handoff adds a second participant's settler; outcome uses terminal metadata",
+            "limitations": "Viewport classes, not native devices or production saves. Source interaction intents open worker/combat panels without resolving gameplay. Fog and camera snapshots use explicit fixture changes. Reduced motion.",
             "images": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                        for p in sorted(output.glob("*.png"))},
         }
