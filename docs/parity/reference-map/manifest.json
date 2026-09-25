@@ -1,0 +1,20 @@
+{
+  "sourceRevision": "c6473641e57eb4337218234669c361db01c45d6e",
+  "kind": "source GameRenderer and GameHud widget capture",
+  "fixture": "10x8 authored map, one city and one warrior; no commands",
+  "limitations": "Viewport classes, not native devices or production saves. All authored hexes disclosed. Reduced motion.",
+  "images": {
+    "desktop_empire.png": "3de652621c7e23b002df23ada2e6750cafac4f1be845a7eb437b887a1a8adb6d",
+    "desktop_map.png": "d1bca4422fe90e45e295aae33ad8d9cbe562e5c98bd818ce3fda9444e4904155",
+    "desktop_objectives.png": "71638918e973335f6fa359761878ba7d666520b0a6c6ea4a7be27580a4beb73a",
+    "desktop_research.png": "eb5a0424c1013cd3bc7bf3659d9421ef3b3603acadbfe28e7feb8f02fa6713cd",
+    "phone_empire.png": "9bdd531b7fa1e0510f442ab476e835e3b1cfc0c7d75e18e99710968af5e72a10",
+    "phone_map.png": "904b1b43cb0d68d241a73f76d0e5d95fba26c6a208917c222e24b14bcf5477ab",
+    "phone_objectives.png": "2d42c43a075e62610dc55deb71d725a3ea42603d5bb27ae2c5e7a29166667c5c",
+    "phone_research.png": "995e387a7121b5ca60e5a83dd4d18cd97ae08ba450308d4da3bbc2f4fbd49678",
+    "tablet_empire.png": "26b0315429199f00e988d919c9d22c70904ccde62c8e98b9ae63f03eca51e663",
+    "tablet_map.png": "f0de7d2007c8a587d4342391dfefbc8457ebff1427c5b7f65452c5263c55a663",
+    "tablet_objectives.png": "55da7d758278c275b55b8fb4dbc2f0c0a0bf0c288b1239330eec900eb9575935",
+    "tablet_research.png": "48ad228594f0323bd6d343ecd9868480328e98e06169994a58921317e9a48d7f"
+  }
+}

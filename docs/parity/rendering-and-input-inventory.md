@@ -57,20 +57,20 @@ The mounting sources are `widgets/hud/game_hud.dart`,
 | --- | --- | --- |
 | Gold, science, stability, strategic resources, turn, victory details | `widgets/resources` | Shared strip/popovers, API 28 warnings/priority and API 29 full strategic panel with city/trade navigation; native full-screen comparison remains open |
 | Avatar details and Online status rail | `widgets/multiplayer` | Shared recipient-safe participants/known relations; own submission and aggregate total |
-| Selection/action deck, previous/next, End/Submit | `widgets/hud/action_deck`, `widgets/selection` | Existing typed actions and Rust pending queue; integrated deck audit open |
+| Selection/action deck, previous/next, End/Submit | `widgets/hud/action_deck`, `widgets/selection` | Shared typed actions and Rust pending queue; input/idle/End versus Submit audit in `final-renderer-input-audit.md` |
 | Movement, combat and worker confirmation | `widgets/selection` | Rust preview/options plus local confirmation state |
-| City management, production, building/unit/project/wonder details | `widgets/city` | Typed Rust city and production queries; full composition audit open |
+| City management, production, building/unit/project/wonder details | `widgets/city` | Full city economy/structures/artifacts/objectives and production modal/details/ranking from Rust; `city-field-map.md`, `production-field-map.md` |
 | Research recommendations, tree, technology details | `widgets/technology` | Responsive catalog/tree/details and Rust API 25 recommendation ranking implemented |
 | Technology discovery, minimize/restore, suppress future popups | `widgets/technology/technology_discovery_popup_*` | Own filtered completion journal, 54 atlas thumbnails and six-language discovery prose implemented; full-screen comparison remains open |
-| Civilization met, diplomatic messages/events/proposals | `widgets/diplomacy` | Known contacts, own messages/proposals; notification routing and full trade composition open |
-| Objectives and guidance | `widgets/options`, `widgets/hud/overlay` | Authored requirements and recipient-safe live hold/controller data shown; priority guidance requires authoritative policy |
-| Empire overview, readiness, army composition, city comparisons | `widgets/empire` | Own projected entities available; readiness definition and full panel open |
-| Activity log, category tabs, notification focus | `widgets/activity_log`, `widgets/hud/notifications` | Recipient event journal available; full read model/filter/focus UI open |
+| Civilization met, diplomatic messages/events/proposals | `widgets/diplomacy` | Rust bilateral history, incoming requests, passive notices and trade offers; `diplomacy-field-map.md`, `resource-trade-offers.md` |
+| Objectives and guidance | `widgets/options`, `widgets/hud/overlay` | Rust objective-control and victory-guidance policies; `objective-control.md`, `victory-guidance.md` |
+| Empire overview, readiness, army composition, city comparisons | `widgets/empire` | Rust empire query with shared work classification/city balances; `empire-field-map.md` |
+| Activity log, category tabs, notification focus | `widgets/activity_log`, `widgets/hud/notifications` | Rust durable activity history/timeline, filters, pages and disclosed focus targets; `activity-history.md` |
 | Feedback toast, turn-start banner, mode banner | `widgets/hud/feedback`, `widgets/hud/overlay`, `widgets/hud/mode_banner` | Command/turn presentation exists; reference comparison open |
-| First-turn coachmarks and next-action guidance | `widgets/hud/overlay/hud_first_turn_coachmarks_slot.dart` | Rust pending queue navigation present; coachmark composition open |
+| First-turn coachmarks and next-action guidance | `widgets/hud/overlay/hud_first_turn_coachmarks_slot.dart` | Rust pending queue and eight anchored coachmarks, input/privacy barriers and durable acknowledgement; `first-turn-guide.md` |
 | Private Hotseat handoff | `widgets/multiplayer/hot_seat_handoff_overlay.dart` | Canonical identity/turn, opaque privacy barrier and isolated pointer, keyboard and gamepad input; `hotseat-handoff.md` |
 | Outcome and finished-match overlay | `widgets/hud` | Authoritative winner/metrics, four outcome tones and menu exit; four reviewed goldens, recipient privacy and input regression coverage in `match-outcome.md` |
-| Options/help, minimized popup restore, resign confirmation | `widgets/options` | Existing preferences/input/resign flows; help/restore audit open |
+| Options/help, minimized popup restore, resign confirmation | `widgets/options` | Client settings/help, bounded notification restoration and authoritative resign; routing in `final-renderer-input-audit.md` |
 | Reconnect/resync/errors and replay controls | Target session overlays | Required by current transport; shared renderer, recipient-scoped replay and visible failure state |
 
 Options and help are mutually exclusive in the reference. Opening either closes
@@ -139,10 +139,10 @@ retain their existing frame and memory limits and require separate passing runs.
 ## Outstanding evidence
 
 The inventory accounts for every visual layer in the reference component factory
-and the mounted HUD surface/input families. It does not claim a field-by-field
-mapping of every panel: readiness and notification
-payloads still need separate Rust contracts or audits. Route timing/roads and
-compact HUD warnings and the full resource inventory now have explicit recipient-safe contracts.
+and the mounted HUD surface/input families. The [authority map](ui-authority-map.md) completes field-family accounting,
+including readiness, notifications, route timing/roads, warnings and resources.
+The [final renderer/input audit](final-renderer-input-audit.md) records culling,
+bounded transient work, focus routing and lifecycle coverage.
 Native captures, populated panels, full-screen comparisons and physical input
 verification remain required by the execution plan.
 

@@ -1,6 +1,6 @@
 # Flutter parity reference catalog
 
-The target combines the presentation of `flame_4x` with the menu flows in `.codex/ui-screens` and authoritative Rust rules. This catalog records observed presentation, identifies the corresponding recipient-safe data, and keeps unimplemented behavior visible.
+The target combines the presentation of `flame_4x` with the menu flows in `.codex/ui-screens` and authoritative Rust rules. This catalog records observed presentation, identifies the corresponding recipient-safe data, and separates implemented functionality from remaining device/reference evidence. The current field-family mapping is [UI authority](ui-authority-map.md); the renderer/input review is [the closure audit](final-renderer-input-audit.md).
 
 ## Captured reference
 
@@ -18,6 +18,28 @@ These images render the source project's `PumpGameHudTest`, `FakeHudRepository`,
 
 [Manifest](reference-hud/manifest.json) records dimensions and SHA-256 hashes. The [capture template](../../tool/reference/capture_hud_test.dart.template) is intended to be copied to an unused test filename in the reference checkout, run with `flutter test --no-pub`, and removed afterwards. `AONW_REFERENCE_OUTPUT` can select an output directory through `--dart-define`. Running the template does not require signing in or touching real saves. Preserve existing files in the reference checkout.
 
+## Populated source map
+
+Twelve further captures on 2026-09-27 mount the source `GameRenderer` behind its
+real `GameHud`. The authored 10×8 fixture contains coast, grass, an elevation
+strip, Warsaw and a warrior. All cells are disclosed explicitly; black beyond
+the map is the renderer background. The scenarios are separate to avoid a panel
+covering the button that opens the next one. All twelve tests pass and images
+were inspected. These are widget viewport captures, not native mobile trials.
+
+| State | Phone | Tablet | Desktop |
+| --- | --- | --- | --- |
+| Map and HUD | [Image](reference-map/phone_map.png) | [Image](reference-map/tablet_map.png) | [Image](reference-map/desktop_map.png) |
+| Populated empire | [Image](reference-map/phone_empire.png) | [Image](reference-map/tablet_empire.png) | [Image](reference-map/desktop_empire.png) |
+| Research | [Image](reference-map/phone_research.png) | [Image](reference-map/tablet_research.png) | [Image](reference-map/desktop_research.png) |
+| Objectives | [Image](reference-map/phone_objectives.png) | [Image](reference-map/tablet_objectives.png) | [Image](reference-map/desktop_objectives.png) |
+
+[The manifest](reference-map/manifest.json) records source revision and hashes.
+Run `python3 tool/reference/capture_map_reference.py --source /path/to/flame_4x
+--output /path/to/captures --flutter /path/to/flutter` to reproduce. The runner
+creates uniquely named temporary test files and removes only its own unchanged
+files. Source numeric values are fixture data, not replacement gameplay rules.
+
 ## Source decisions
 
 | Source behavior | Decision | Target |
@@ -30,7 +52,7 @@ These images render the source project's `PumpGameHudTest`, `FakeHudRepository`,
 | Map, HUD, camera and panel presentation | Retain behavior | Shared Flame renderer, recipient-safe state, accessible input |
 | Settings grouping | Overridden by settings specification | Profile, accessibility, language, window, map, markings, camera, animations, automation, audio, AI, performance, collapsed gamepad and keyboard |
 | Audio, AI battery saver and performance controls | Retain controls | Three sound channels/volumes, Rust AI effort, FPS and map zoom |
-| Load Game list | Overridden by load specification | Single/Hotseat/Online, resume/replay/export, import; Online history and recipient-safe playback; portable Online export remains open |
+| Load Game list | Overridden by load specification | Single/Hotseat/Online, resume/replay/export, import; Online history and recipient-safe playback; authorized same-server/account references and bounded verified replay checkpoints implemented; see `online-archives.md` |
 
 The [rendering and input inventory](rendering-and-input-inventory.md) enumerates
 the reference component factory, mounted HUD surfaces and input families.
@@ -39,20 +61,20 @@ the reference component factory, mounted HUD surfaces and input families.
 
 Paths below are relative to `flame_4x/lib/game/presentation/widgets` for the reference and `clients/aonw_flutter/lib/features` for the target. A present data field does not certify visual parity.
 
-| Presentation | Reference location | Current recipient-safe source | Remaining work |
+| Presentation | Reference location | Current recipient-safe source | Implementation / evidence |
 | --- | --- | --- | --- |
 | Top resources and details | `hud/resources` | `PlayerMapView.economy`, `research`, `victory`, `turnView` | API 29 full inventory panel, exact city/trade navigation, six languages/200% and five reviewed goldens; native full-screen comparison remains open |
 | Avatars and Online status | `hud/game_hud_chrome.dart` | Participants, own submission, known diplomacy and aggregate submissions | Final full-map visual comparison |
-| Action deck and selection | `hud/action_deck`, `selection` | Selected visible unit/city, typed action options and Rust pending-turn query | Integrated command/selection deck, expansion and detail behavior |
+| Action deck and selection | `hud/action_deck`, `selection` | Selected visible unit/city, typed action options and Rust pending-turn query | Shared selection/action deck, Rust pending queue, End/Submit labels and blocked/idle/input regression coverage |
 | Research | `technology/technology_tree_dialog.dart` | `ResearchOptionsView`: availability, costs, progress, prerequisites, exclusions and unlocks | Responsive catalog, tree/details and recommendations from Rust API 25 implemented; completion popup uses own accepted events; 54 atlas illustrations and six-language authored discovery descriptions implemented |
-| City and production | `city` | City inspection, founding/growth/production queries and own city projection | Full panel composition and comparative visual audit |
-| Workers and improvements | `hud/action_deck`, `selection` | Worker options and accepted command feedback | Detail layout and popup/gamepad audit |
-| Diplomacy | `diplomacy` | Known relations, own proposals/messages, typed commands | Full message/trade composition and visual audit |
-| Objectives and victory | `options`, `hud/overlay` | Map objectives and projected victory progress/outcome | Outcome comparison/input complete in `match-outcome.md`; prioritized objective guidance remains open |
-| Empire and statistics | `empire/empire_overview_dialog.dart` | Own projected units/cities/resources and score | Aggregate readiness definitions and complete overview UI |
-| Activity log and notifications | `activity_log`, `hud/notifications` | Bounded recipient event journal and turn activities | Detailed event read model, filtering, focus targets and replay integration |
-| Hotseat handoff | `hud/game_hud_handoff.dart` | Local control plan and authoritative actor switch | Native complete-session and visual checks |
-| Online history and replay | Load Game and profile flows | Server-only checkpoint/journal, verified recipient frames and historical queries | Shared client playback implemented; portable export and long-archive performance remain open |
+| City and production | `city` | City inspection, founding/growth/production queries and own city projection | Full city economy, structures/artifacts/objectives, production catalog/details/ranks and responsive modal implemented; `city-field-map.md` and `production-field-map.md` |
+| Workers and improvements | `hud/action_deck`, `selection` | Worker options and accepted command feedback | Worker/road/automation options and confirmation use engine queries; input review in `final-renderer-input-audit.md` |
+| Diplomacy | `diplomacy` | Known relations, own proposals/messages, typed commands | History, incoming requests, passive notices and Rust trade offers implemented; `diplomacy-field-map.md` and `resource-trade-offers.md` |
+| Objectives and victory | `options`, `hud/overlay` | Map objectives and projected victory progress/outcome | Authoritative outcome/control and prioritized guidance implemented; `match-outcome.md`, `objective-control.md`, `victory-guidance.md` |
+| Empire and statistics | `empire/empire_overview_dialog.dart` | Own projected units/cities/resources and score | Rust readiness/composition/city comparisons and full panel implemented; `empire-field-map.md` |
+| Activity log and notifications | `activity_log`, `hud/notifications` | Bounded recipient event journal and turn activities | Durable recipient history/timeline, filters, pagination, focus and shared replay UI implemented; `activity-history.md` |
+| Hotseat handoff | `hud/game_hud_handoff.dart` | Local control plan and authoritative actor switch | Reviewed handoff goldens and native two-way handoff scenario; `hotseat-handoff.md` |
+| Online history and replay | Load Game and profile flows | Server-only checkpoint/journal, verified recipient frames and historical queries | Shared playback, authorized portable references, fixed active boundary and bounded checkpoint cache; `online-archives.md` |
 
 ## Observed layout constraints
 
@@ -64,7 +86,13 @@ Paths below are relative to `flame_4x/lib/game/presentation/widgets` for the ref
 
 ## Still required for reference completion
 
-Native desktop/phone/tablet runs; menu, setup and lobby captures; populated city, production, worker, diplomacy, technology tree, battle, log, handoff and terminal states; terrain/fog/camera captures and recordings; complete field-level mappings for all remaining presentation policies. This catalog does not mark M0 or M7 complete.
+Native source desktop/phone/tablet runs and comparison recordings remain open.
+Widget reference captures cover menu, production/details, the populated map and
+the listed HUD panels. Source setup/lobby, worker, diplomacy, full technology
+tree, battle, populated activity, handoff, terminal and fog/camera sequences
+still lack equivalent capture evidence. Target behavior and regression tests
+are recorded separately; an implemented screen does not close this evidence
+gap. Field and behavior accounting is complete in `ui-authority-map.md`.
 
 
 ## Research discovery acknowledgement
@@ -130,8 +158,7 @@ in both phone orientations; they failed before the layout change. The panel
 bounds and close action are checked explicitly. The three populated target
 images under `test/features/objectives/presentation/goldens` use actual test-view
 sizes of 390×844, 1024×768 and 1440×900, bundled fonts and Polish/German/English.
-They were inspected visually. These are isolated panel regressions; full-map
-comparison and priority guidance remain separate work.
+They were inspected visually. These are isolated panel regressions; native reference comparison remains separate evidence. Priority guidance is implemented in `victory-guidance.md`.
 
 
 ## Capture viewport correction
@@ -192,9 +219,11 @@ Twenty-four cases now cover setup/waiting, six languages and both phone
 orientations at 200%. Waiting tests reach every action and verify the ready
 transition enables Start through the controller. Four inspected target images
 under `test/features/multiplayer/presentation/goldens/waiting_room_*` cover the
-three standard sizes and German phone text at 200%. These regressions do not
-complete reference lobby parity: participant country/connection detail, full
-setup flow comparison and native multiplayer sessions remain to be audited.
+three standard sizes and German phone text at 200%. These regressions are widget
+evidence. Participant identity/presence and all admission flows were subsequently
+completed in `lobby-presence.md` and `lobby-discovery.md`; public transport journeys
+are described in `../critical-e2e.md`. Native source lobby comparison remains
+separate evidence.
 
 
 ## Populated production reference
