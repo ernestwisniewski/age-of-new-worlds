@@ -10,6 +10,7 @@ import '../../audio/presentation/game_audio_actions.dart';
 import '../../local_game/application/local_game_catalog.dart';
 import '../../multiplayer/application/match_history_port.dart';
 import '../../multiplayer/presentation/match_history_section.dart';
+import '../../multiplayer/read_model/multiplayer_view.dart';
 import '../../replay/application/replay_state.dart';
 import '../../replay/presentation/replay_presentation_controller.dart';
 import '../application/local_save_state.dart';
@@ -17,10 +18,12 @@ import '../application/local_save_store.dart';
 import '../application/local_save_summary.dart';
 import '../application/local_save_transfer.dart';
 
-part 'load_game_save_card.dart';
-part 'load_game_online_card.dart';
-part 'load_game_feedback.dart';
 part 'load_game_body.dart';
+part 'load_game_feedback.dart';
+part 'load_game_online_card.dart';
+part 'load_game_online_reference.dart';
+part 'load_game_online_workflow.dart';
+part 'load_game_save_card.dart';
 
 typedef LocalSaveIndexReader = Future<List<LocalSaveSummaryView>> Function();
 typedef LocalGameResume =
@@ -56,6 +59,8 @@ final class LoadGameScreen extends StatefulWidget {
     this.onOpenMultiplayer,
     this.matchHistory,
     this.openOnlineReplay,
+    this.readOnlineArchive,
+    this.onExportOnlineSave,
     super.key,
   });
 
@@ -68,6 +73,9 @@ final class LoadGameScreen extends StatefulWidget {
   final VoidCallback onStartSinglePlayer;
   final LocalSaveImport? onImportSave;
   final LocalSaveExport? onExportSave;
+  final Future<MatchHistoryEntryView> Function(String)? readOnlineArchive;
+  final Future<LocalSaveTransferResultView> Function(String)?
+  onExportOnlineSave;
   final Listenable? onlineChanges;
   final Future<void> Function()? initializeOnline;
   final OnlineSaveIndexReader onlineIndex;
@@ -93,6 +101,7 @@ final class _LoadGameScreenState extends State<LoadGameScreen> {
   String? _activeOnlineMatchId;
   String? _activeOnlineReplayId;
   String? _onlineFailureCode;
+  LocalSaveTransferResultView? _importedOnline;
   LocalResumeFailureViewCode? _resumeFailure;
   ReplayFailureViewCode? _replayFailure;
   _LocalSaveTransferAction? _transferAction;
@@ -160,11 +169,16 @@ final class _LoadGameScreenState extends State<LoadGameScreen> {
             onlineFailureCode: _onlineFailureCode,
             onResumeOnline: _resumeOnline,
             onOpenMultiplayer: widget.onOpenMultiplayer,
+            onReplayActiveOnline: _activeReplayAction,
+            onExportOnline: _onlineExportAction,
+            importedOnline: _importedReference,
           ),
         ),
       ),
     ),
   );
+
+  void _updateOnline(VoidCallback update) => setState(update);
 
   bool get _busy => _resuming || _openingReplay || _transferring;
 
@@ -252,53 +266,6 @@ final class _LoadGameScreenState extends State<LoadGameScreen> {
     });
   }
 
-  Future<void> _openHistoryReplay(MatchHistoryEntryView entry) async {
-    final open = widget.openOnlineReplay;
-    final userId = widget.onlineIndex().userId;
-    if (_busy || _resumingOnline || open == null || userId == null) return;
-    setState(() {
-      _openingReplay = true;
-      _activeOnlineReplayId = entry.match.matchId;
-      _replayFailure = null;
-    });
-    ReplayOpenResultView result;
-    try {
-      result = await open(entry, userId);
-    } on Object {
-      result = const ReplayOpenResultView.failed(
-        ReplayFailureViewCode.incompatible,
-      );
-    }
-    if (!mounted) return;
-    final sameAccount = widget.onlineIndex().userId == userId;
-    setState(() {
-      _openingReplay = false;
-      _activeOnlineReplayId = null;
-      _replayFailure = sameAccount
-          ? result.failure
-          : ReplayFailureViewCode.unavailable;
-    });
-    if (sameAccount && result.started) widget.onReplayOpened();
-  }
-
-  Future<void> _resumeOnline(String matchId) async {
-    setState(() {
-      _resumingOnline = true;
-      _activeOnlineMatchId = matchId;
-      _onlineFailureCode = null;
-      _resumeFailure = null;
-      _replayFailure = null;
-      _transferResult = null;
-    });
-    final opened = await widget.resumeOnlineGame(matchId);
-    if (!mounted) return;
-    setState(() {
-      _resumingOnline = false;
-      _activeOnlineMatchId = null;
-      if (!opened) _onlineFailureCode = 'multiplayer_match_open_failed';
-    });
-  }
-
   Future<void> _importSave() => _runTransfer(
     action: _LocalSaveTransferAction.importSave,
     operation: widget.onImportSave!,
@@ -342,6 +309,7 @@ final class _LoadGameScreenState extends State<LoadGameScreen> {
       _transferResult = result;
       if (result.completed && action == _LocalSaveTransferAction.importSave) {
         _availability = _readAvailability();
+        if (result.onlineEntry != null) _importedOnline = result;
       }
     });
   }

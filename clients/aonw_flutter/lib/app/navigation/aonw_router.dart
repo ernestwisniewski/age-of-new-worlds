@@ -22,6 +22,7 @@ import '../../features/replay/application/replay_state.dart';
 import '../../features/replay/presentation/replay_presentation_controller.dart';
 import '../../features/replay/presentation/replay_screen.dart';
 import '../../features/save_game/application/local_save_summary.dart';
+import '../../features/save_game/application/local_save_transfer.dart';
 import '../../features/save_game/presentation/load_game_screen.dart';
 import '../../features/settings/presentation/client_settings_controller.dart';
 import '../../features/settings/presentation/settings_screen.dart';
@@ -198,6 +199,11 @@ final class AonwRouter {
           onOpenGame: (projection) => _openNetworkGame(context, projection),
         );
 
+  Future<LocalSaveTransferResultView> Function(String)? get _onlineExport =>
+      mapController.canTransferOnlineSaves
+      ? mapController.exportOnlineSave
+      : null;
+
   Widget _loadGameScreen(BuildContext context) {
     final onlineController = multiplayerController;
     final online = onlineController == null
@@ -205,6 +211,8 @@ final class AonwRouter {
         : AonwLoadGameOnline(onlineController);
     return LoadGameScreen(
       matchHistory: onlineController,
+      readOnlineArchive: onlineController?.readArchive,
+      onExportOnlineSave: _onlineExport,
       openOnlineReplay: replayController?.canOpenOnlineReplay == true
           ? replayController!.openOnline
           : null,

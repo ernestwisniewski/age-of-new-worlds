@@ -1317,5 +1317,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "onlineReferenceHelp": "Online reference: sign in to the same account and server to resume or replay.",
+  "onlineReferenceCompleted": "Online match reference is ready.",
+  "onlineReferenceAuthenticationRequired": "Sign in to the matching account and server before importing this online reference."
 }

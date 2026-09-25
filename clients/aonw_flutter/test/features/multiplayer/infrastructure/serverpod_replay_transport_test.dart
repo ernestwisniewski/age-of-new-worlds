@@ -12,9 +12,11 @@ void main() {
     'opens once and exposes effects only for a single forward step',
     () async {
       final calls = <int>[];
+      final boundaries = <int?>[];
       final transport = _transport(
-        frame: (position) async {
+        frame: (position, boundary) async {
           calls.add(position);
+          boundaries.add(boundary);
           return _frame(position);
         },
       );
@@ -35,6 +37,9 @@ void main() {
       );
       expect(repeated.require<AonwReplayFrameResponse>().command, isNull);
       expect(calls, [0, 1, 3, 3]);
+      expect(boundaries.first, isNull);
+      expect(boundaries.skip(1).toSet(), hasLength(1));
+      expect(boundaries[1], isNotNull);
     },
   );
 
@@ -54,7 +59,7 @@ void main() {
     ];
     for (final change in changes) {
       final transport = _transport(
-        frame: (position) async {
+        frame: (position, _) async {
           final frame = _frame(position);
           if (position > 0) change(frame);
           return frame;
@@ -76,7 +81,7 @@ void main() {
       requireAuthorized: () {
         if (!authorized) throw StateError('account changed');
       },
-      frame: (position) async => position == 0 ? _frame(0) : pending.future,
+      frame: (position, _) async => position == 0 ? _frame(0) : pending.future,
     );
     await transport.send(AonwClientRequest.seekReplay(position: 0));
     final request = transport.send(AonwClientRequest.seekReplay(position: 1));
@@ -95,7 +100,7 @@ void main() {
     final pending = Completer<server.GameReplayFrame>();
     var released = 0;
     final transport = _transport(
-      frame: (_) => pending.future,
+      frame: (_, _) => pending.future,
       release: () => released++,
     );
     final request = transport.send(AonwClientRequest.seekReplay(position: 0));
@@ -134,7 +139,7 @@ void main() {
       int? capturedPosition;
       server.GamePlayerQueryRequest? captured;
       final transport = _transport(
-        query: (request, position) async {
+        query: (request, position, _) async {
           captured = request;
           capturedPosition = position;
           return server.GamePlayerQueryOutcome(
@@ -164,7 +169,7 @@ void main() {
 
   test('concurrent requests cannot race the retained cursor', () async {
     final pending = Completer<server.GameReplayFrame>();
-    final transport = _transport(frame: (_) => pending.future);
+    final transport = _transport(frame: (_, _) => pending.future);
     final first = transport.send(AonwClientRequest.seekReplay(position: 0));
     await expectLater(
       transport.send(AonwClientRequest.seekReplay(position: 0)),
@@ -189,8 +194,8 @@ ServerpodReplayTransport _transport({
     playerId: 'human',
     mapHash: stamp['mapHash'] as String,
     rulesetHash: stamp['rulesetHash'] as String,
-    frame: frame ?? (position) async => _frame(position),
-    query: query ?? (_, _) => throw UnimplementedError(),
+    frame: frame ?? (position, _) async => _frame(position),
+    query: query ?? (_, _, _) => throw UnimplementedError(),
     requireAuthorized: requireAuthorized ?? () {},
     release: release ?? () {},
   );

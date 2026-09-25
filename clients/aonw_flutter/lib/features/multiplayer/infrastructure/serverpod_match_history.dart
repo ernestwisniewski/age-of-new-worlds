@@ -57,10 +57,18 @@ final class MatchHistoryMapper {
 
 MatchHistoryEntryView _decodeHistoryEntry(server.GameMatchHistoryEntry value) {
   final match = decodeServerMatch(value.match);
-  if (match.phase != MultiplayerMatchPhase.finished ||
-      value.turn < 1 ||
-      value.playerId.trim().isEmpty) {
+  if (match.phase != MultiplayerMatchPhase.finished) {
     throw const FormatException('The history entry is not a completed match.');
+  }
+  return _decodeArchiveEntry(value);
+}
+
+MatchHistoryEntryView _decodeArchiveEntry(server.GameMatchHistoryEntry value) {
+  final match = decodeServerMatch(value.match);
+  if (value.turn < 1 ||
+      value.playerId.trim().isEmpty ||
+      match.phase == MultiplayerMatchPhase.abandoned) {
+    throw const FormatException('Invalid archive metadata.');
   }
   return MatchHistoryEntryView(
     match: match,

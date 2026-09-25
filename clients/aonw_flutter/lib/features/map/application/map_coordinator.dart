@@ -22,6 +22,7 @@ import '../../local_game/application/local_handoff_state.dart';
 import '../../logistics/application/unit_logistics_state.dart';
 import '../../logistics/application/unit_logistics_workflow.dart';
 import '../../logistics/read_model/unit_logistics_view.dart';
+import '../../multiplayer/application/online_archive_port.dart';
 import '../../production/application/production_state.dart';
 import '../../production/application/production_workflow.dart';
 import '../../production/read_model/production_view.dart';
@@ -34,6 +35,7 @@ import '../../save_game/application/local_save_store.dart';
 import '../../save_game/application/local_save_summary.dart';
 import '../../save_game/application/local_save_transfer.dart';
 import '../../save_game/application/local_save_workflow.dart';
+import '../../save_game/application/online_save_transfer_workflow.dart';
 import '../../turns/application/automatic_turn_policy.dart';
 import '../../turns/application/pending_turn_navigation.dart';
 import '../../turns/application/turn_action_state.dart';
@@ -103,6 +105,7 @@ final class MapCoordinator {
     required GameSessionCapabilities capabilities,
     LocalSaveStore? saveStore,
     LocalSaveTransferPort? saveTransfer,
+    OnlineArchivePort? onlineArchive,
     ReplayCapture? replayCapture,
     this.assets = MapAssetPaths.starter,
     MapDiagnosticReporter? diagnosticReporter,
@@ -149,11 +152,12 @@ final class MapCoordinator {
          diagnosticReporter: diagnosticReporter ?? _ignoreDiagnostic,
        ),
        _capabilities = capabilities,
-       _saveWorkflow = LocalSaveWorkflow(
-         session: capabilities.readOnly ? null : capabilities.save,
-         store: capabilities.readOnly ? null : saveStore,
-         transfer: capabilities.readOnly ? null : saveTransfer,
-         diagnosticReporter: diagnosticReporter ?? _ignoreDiagnostic,
+       _saveWorkflow = _createSaveWorkflow(
+         capabilities,
+         saveStore,
+         saveTransfer,
+         onlineArchive,
+         diagnosticReporter,
        ),
        _replayCapture = replayCapture,
        _diagnosticReporter = diagnosticReporter ?? _ignoreDiagnostic;

@@ -29,18 +29,20 @@ MatchHistoryPageView historyPage({
   String userId = 'account',
   bool second = false,
   bool replayAvailable = false,
+  String? matchId,
+  MultiplayerMatchPhase phase = MultiplayerMatchPhase.finished,
 }) => MatchHistoryPageView(
   userId: userId,
   nextBeforeParticipantId: second ? null : 42,
   entries: [
     MatchHistoryEntryView(
       match: MultiplayerMatchView(
-        matchId: second ? 'match-second' : 'match-first',
+        matchId: matchId ?? (second ? 'match-second' : 'match-first'),
         mapId: 'Dravonia',
         mapHash: 'a' * 64,
         rulesetId: 'rules',
         rulesetHash: 'b' * 64,
-        phase: MultiplayerMatchPhase.finished,
+        phase: phase,
         hostPlayerId: 'player-1',
         startedAt: DateTime.utc(2026, 9, 1),
         revision: 120,

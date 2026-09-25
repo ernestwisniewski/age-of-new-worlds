@@ -63,6 +63,7 @@ final class AppComposition {
            capabilities: capabilities,
            saveStore: saveStore,
            saveTransfer: saveTransfer,
+           onlineArchive: multiplayerController,
            replayCapture: replayController,
            guideStore: guideStore,
          ),

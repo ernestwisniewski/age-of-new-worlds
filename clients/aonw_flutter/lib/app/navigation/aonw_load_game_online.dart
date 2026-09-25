@@ -75,10 +75,34 @@ final class AonwLoadGameOnline {
       return true;
     }
     if (current is! MultiplayerLobby) return false;
-    final match = _findActiveMatch(current.matches, matchId);
-    if (match == null) return false;
+    return _resumeFromLobby(current, matchId, openGame, openWaitingRoom);
+  }
+
+  Future<bool> _resumeFromLobby(
+    MultiplayerLobby current,
+    String matchId,
+    OnlineProjectionOpen openGame,
+    OnlineWaitingRoomOpen openWaitingRoom,
+  ) async {
+    final match =
+        _findActiveMatch(current.matches, matchId) ??
+        await _referencedMatch(matchId);
+    if (match == null || !identical(_controller.state, current)) return false;
     await _controller.openMatch(match);
     return _openResolvedState(matchId, openGame, openWaitingRoom);
+  }
+
+  Future<MultiplayerMatchView?> _referencedMatch(String matchId) async {
+    try {
+      final entry = await _controller.readArchive(matchId);
+      return _isActive(entry.match) &&
+              entry.resignedAt == null &&
+              entry.kickedAt == null
+          ? entry.match
+          : null;
+    } on Object {
+      return null;
+    }
   }
 
   Future<bool> _openResolvedState(

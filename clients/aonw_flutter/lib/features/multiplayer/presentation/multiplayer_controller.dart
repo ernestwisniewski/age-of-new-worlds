@@ -6,10 +6,11 @@ import '../application/account_profile_port.dart';
 import '../application/match_history_port.dart';
 import '../application/multiplayer_coordinator.dart';
 import '../application/multiplayer_state.dart';
+import '../application/online_archive_port.dart';
 import '../read_model/multiplayer_view.dart';
 
 final class MultiplayerController extends ChangeNotifier
-    implements AccountProfilePort, MatchHistoryPort {
+    implements AccountProfilePort, MatchHistoryPort, OnlineArchivePort {
   MultiplayerController(this._coordinator) {
     _subscription = _coordinator.changes.listen((_) => notifyListeners());
   }
@@ -19,6 +20,18 @@ final class MultiplayerController extends ChangeNotifier
   var _disposed = false;
 
   MultiplayerState get state => _coordinator.state;
+
+  @override
+  String? get archiveAccountId => _coordinator.archiveAccountId;
+  @override
+  Future<MatchHistoryEntryView> readArchive(String matchId) =>
+      _coordinator.readArchive(matchId);
+  @override
+  Future<String> exportReference(String matchId) =>
+      _coordinator.exportReference(matchId);
+  @override
+  Future<MatchHistoryEntryView> inspectReference(String document) =>
+      _coordinator.inspectReference(document);
 
   @override
   Future<MatchHistoryPageView> readMatchHistory({int? beforeParticipantId}) =>

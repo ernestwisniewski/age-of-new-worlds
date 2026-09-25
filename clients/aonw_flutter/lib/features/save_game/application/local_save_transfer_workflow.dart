@@ -29,6 +29,8 @@ extension LocalSaveTransferWorkflow on LocalSaveWorkflow {
         LocalSaveTransferFailureViewCode.tooLarge,
       );
     }
+    final online = await onlineTransfer?.importReference(document);
+    if (online != null) return online;
     final scenario = await _matchingScenario(session, document);
     if (scenario == null) {
       return const LocalSaveTransferResultView.failed(

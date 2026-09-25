@@ -44,7 +44,7 @@ void main() {
         playerId: assets.actorPlayerId,
         mapHash: initialFrame.snapshot.stamp.mapHash,
         rulesetHash: initialFrame.snapshot.stamp.rulesetHash,
-        frame: (position) async {
+        frame: (position, _) async {
           frameReads++;
           final raw = await backend.requestJson(
             AonwClientRequest.seekReplay(position: position).toJson(),
@@ -56,7 +56,7 @@ void main() {
             frameJson: jsonEncode(envelope['outcome']['response']),
           );
         },
-        query: (request, position) async {
+        query: (request, position, _) async {
           final raw = await backend.requestJson(
             jsonEncode({
               'apiVersion': aonwClientApiVersion,

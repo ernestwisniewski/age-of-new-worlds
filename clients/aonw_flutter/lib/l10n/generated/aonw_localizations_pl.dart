@@ -4025,4 +4025,16 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String lobbySeatCount(int occupied, int total) {
     return 'Gracze: $occupied / $total';
   }
+
+  @override
+  String get onlineReferenceHelp =>
+      'Odnośnik Online: zaloguj się na to samo konto i serwer, aby wznowić grę lub powtórkę.';
+
+  @override
+  String get onlineReferenceCompleted =>
+      'Odnośnik do meczu Online jest gotowy.';
+
+  @override
+  String get onlineReferenceAuthenticationRequired =>
+      'Przed importem odnośnika Online zaloguj się na właściwe konto i serwer.';
 }

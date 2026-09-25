@@ -4112,4 +4112,16 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String lobbySeatCount(int occupied, int total) {
     return '$occupied / $total spelers';
   }
+
+  @override
+  String get onlineReferenceHelp =>
+      'Onlineverwijzing: meld je aan met hetzelfde account en dezelfde server om verder te spelen of de herhaling te bekijken.';
+
+  @override
+  String get onlineReferenceCompleted =>
+      'De verwijzing naar de onlinewedstrijd is klaar.';
+
+  @override
+  String get onlineReferenceAuthenticationRequired =>
+      'Meld je aan met het juiste account en de juiste server voordat je deze verwijzing importeert.';
 }

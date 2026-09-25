@@ -29,6 +29,9 @@ final class _LoadGameBody extends StatelessWidget {
     required this.matchHistory,
     required this.onReplayOnline,
     required this.replayingOnlineMatchId,
+    required this.onReplayActiveOnline,
+    required this.onExportOnline,
+    required this.importedOnline,
   });
 
   final _LoadAvailability? availability;
@@ -58,6 +61,9 @@ final class _LoadGameBody extends StatelessWidget {
   final MatchHistoryPort? matchHistory;
   final Future<void> Function(MatchHistoryEntryView)? onReplayOnline;
   final String? replayingOnlineMatchId;
+  final Future<void> Function(String)? onReplayActiveOnline;
+  final Future<void> Function(String)? onExportOnline;
+  final MatchHistoryEntryView? importedOnline;
 
   @override
   Widget build(BuildContext context) => ListView(
@@ -92,14 +98,7 @@ final class _LoadGameBody extends StatelessWidget {
                 onStartSinglePlayer: onStartSinglePlayer,
                 onExportSave: onExportSave,
               ),
-              _OnlineSaveSection(
-                index: onlineIndex,
-                busy: busy,
-                resuming: resumingOnline,
-                activeMatchId: activeOnlineMatchId,
-                onResume: onResumeOnline,
-                onOpenMultiplayer: onOpenMultiplayer,
-              ),
+              _onlineSaves(),
               _LoadFailureMessages(
                 onlineFailureCode: onlineFailureCode,
                 resumeFailure: resumeFailure,
@@ -115,6 +114,30 @@ final class _LoadGameBody extends StatelessWidget {
     ],
   );
 
+  Widget _onlineSaves() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (importedOnline case final entry?)
+        _ImportedOnlineReference(
+          entry: entry,
+          busy: busy,
+          onResume: onResumeOnline,
+          onReplay: onReplayOnline,
+          onExport: onExportOnline,
+        ),
+      _OnlineSaveSection(
+        index: onlineIndex,
+        busy: busy,
+        resuming: resumingOnline,
+        activeMatchId: activeOnlineMatchId,
+        onResume: onResumeOnline,
+        onOpenMultiplayer: onOpenMultiplayer,
+        onReplay: onReplayActiveOnline,
+        onExport: onExportOnline,
+      ),
+    ],
+  );
+
   Widget _history() {
     final port = matchHistory;
     final userId = onlineIndex.userId;
@@ -125,6 +148,7 @@ final class _LoadGameBody extends StatelessWidget {
       onReplay: onReplayOnline,
       replayBusy: busy,
       replayingMatchId: replayingOnlineMatchId,
+      onExport: onExportOnline,
     );
   }
 

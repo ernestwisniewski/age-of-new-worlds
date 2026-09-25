@@ -26,5 +26,26 @@ Server validation: all 36 PostgreSQL integrations and 115 unit/architecture test
 pass, including reference round-trip before/after completion, another participant,
 unauthenticated access, changed hashes/fingerprint/version, extra fields, frozen
 history after a live move, invalid/future boundaries, archive drift, recipient
-privacy, and historical activity queries. Server analysis passes. Client UI and
-long-archive performance are the next implementation stages.
+privacy, and historical activity queries. Server analysis passes.
+
+Flutter now exposes replay/export on active Online cards and export in completed
+history. Import routes the versioned Online envelope to an authenticated archive
+port; local documents continue through Rust validation and atomic local storage.
+The imported card supports resume/replay/export as authorized by its metadata and
+disappears on account change. Older memberships outside the short active index
+are resolved by the same authorized archive endpoint before resync. The client
+never stores the locator as a canonical local save.
+
+The shared replay transport retains the first validated frame's absolute ending
+revision and sends it on every later frame/query. It rejects changed boundaries,
+identities and late account responses. Local/Online/Replay continue to use one
+renderer and HUD. Source-specific work remains in ports and adapters.
+
+Client validation: all 1,967 Flutter tests and static analysis pass. New cases
+cover account changes before/after asynchronous reads, reference format/origin
+and size, platform export cancellation/failure, metadata identity, active/history
+actions and imported-card privacy. Eighteen layout cases exercise six languages
+at 200% text on portrait/landscape phones and tablets. Three whole-screen Load
+Game goldens were visually inspected. Generated code is reproducible, and the
+architecture/dependency budgets remain unchanged. Long-archive performance is
+being verified separately.

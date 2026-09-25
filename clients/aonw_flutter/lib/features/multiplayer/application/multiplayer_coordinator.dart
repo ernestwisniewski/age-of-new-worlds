@@ -8,13 +8,15 @@ import 'match_history_port.dart';
 import 'multiplayer_discovery_port.dart';
 import 'multiplayer_session_port.dart';
 import 'multiplayer_state.dart';
+import 'online_archive_port.dart';
 
-part 'multiplayer_lobby_lifecycle.dart';
-part 'multiplayer_discovery.dart';
-part 'multiplayer_lobby_presence.dart';
-part 'multiplayer_match_lifecycle.dart';
 part 'multiplayer_account_profile.dart';
+part 'multiplayer_archives.dart';
+part 'multiplayer_discovery.dart';
+part 'multiplayer_lobby_lifecycle.dart';
+part 'multiplayer_lobby_presence.dart';
 part 'multiplayer_match_history.dart';
+part 'multiplayer_match_lifecycle.dart';
 
 typedef MultiplayerDiagnosticReporter =
     void Function(String code, Object error, StackTrace stackTrace);

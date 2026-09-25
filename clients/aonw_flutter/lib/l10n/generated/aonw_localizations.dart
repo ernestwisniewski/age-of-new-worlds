@@ -3593,6 +3593,24 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'{occupied} / {total} players'**
   String lobbySeatCount(int occupied, int total);
+
+  /// No description provided for @onlineReferenceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Online reference: sign in to the same account and server to resume or replay.'**
+  String get onlineReferenceHelp;
+
+  /// No description provided for @onlineReferenceCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Online match reference is ready.'**
+  String get onlineReferenceCompleted;
+
+  /// No description provided for @onlineReferenceAuthenticationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to the matching account and server before importing this online reference.'**
+  String get onlineReferenceAuthenticationRequired;
 }
 
 class _AonwLocalizationsDelegate

@@ -15,6 +15,7 @@ final class MatchHistorySection extends StatefulWidget {
     required this.port,
     required this.userId,
     this.onReplay,
+    this.onExport,
     this.replayBusy = false,
     this.replayingMatchId,
     super.key,
@@ -23,6 +24,7 @@ final class MatchHistorySection extends StatefulWidget {
   final MatchHistoryPort port;
   final String userId;
   final Future<void> Function(MatchHistoryEntryView)? onReplay;
+  final Future<void> Function(String)? onExport;
   final bool replayBusy;
   final String? replayingMatchId;
 
@@ -90,6 +92,9 @@ final class _MatchHistorySectionState extends State<MatchHistorySection> {
 
   Widget _card(MatchHistoryEntryView entry) => _MatchHistoryCard(
     entry: entry,
+    onExport: !widget.replayBusy && widget.onExport != null
+        ? () => widget.onExport!(entry.match.matchId)
+        : null,
     onReplay: widget.onReplay == null || widget.replayBusy || _controller.busy
         ? null
         : () => widget.onReplay!(entry),

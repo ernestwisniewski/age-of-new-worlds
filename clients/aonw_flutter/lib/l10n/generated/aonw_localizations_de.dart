@@ -4131,4 +4131,16 @@ class AonwLocalizationsDe extends AonwLocalizations {
   String lobbySeatCount(int occupied, int total) {
     return '$occupied / $total Spieler';
   }
+
+  @override
+  String get onlineReferenceHelp =>
+      'Online-Verweis: Melde dich mit demselben Konto und Server an, um fortzusetzen oder die Wiederholung anzusehen.';
+
+  @override
+  String get onlineReferenceCompleted =>
+      'Der Verweis auf das Online-Spiel ist bereit.';
+
+  @override
+  String get onlineReferenceAuthenticationRequired =>
+      'Melde dich vor dem Import mit dem passenden Konto und Server an.';
 }

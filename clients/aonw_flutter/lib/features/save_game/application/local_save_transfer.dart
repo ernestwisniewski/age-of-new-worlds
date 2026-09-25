@@ -1,4 +1,5 @@
 import '../../local_game/application/local_game_catalog.dart';
+import '../../multiplayer/application/match_history_port.dart';
 
 enum LocalSaveTransferFailureViewCode {
   unavailable,
@@ -8,6 +9,7 @@ enum LocalSaveTransferFailureViewCode {
   missing,
   writeFailed,
   exportFailed,
+  authenticationRequired,
 }
 
 enum LocalSaveTransferStatusView { completed, cancelled, failed }
@@ -15,17 +17,34 @@ enum LocalSaveTransferStatusView { completed, cancelled, failed }
 final class LocalSaveTransferResultView {
   const LocalSaveTransferResultView.completed({required this.scenario})
     : status = LocalSaveTransferStatusView.completed,
-      failure = null;
+      failure = null,
+      onlineAccountId = null,
+      onlineEntry = null;
 
   const LocalSaveTransferResultView.cancelled()
     : status = LocalSaveTransferStatusView.cancelled,
       scenario = null,
-      failure = null;
+      failure = null,
+      onlineAccountId = null,
+      onlineEntry = null;
 
   const LocalSaveTransferResultView.failed(this.failure)
     : status = LocalSaveTransferStatusView.failed,
-      scenario = null;
+      scenario = null,
+      onlineAccountId = null,
+      onlineEntry = null;
 
+  const LocalSaveTransferResultView.online({
+    required String accountId,
+    required MatchHistoryEntryView entry,
+  }) : status = LocalSaveTransferStatusView.completed,
+       failure = null,
+       scenario = null,
+       onlineAccountId = accountId,
+       onlineEntry = entry;
+
+  final String? onlineAccountId;
+  final MatchHistoryEntryView? onlineEntry;
   final LocalSaveTransferStatusView status;
   final LocalGameScenarioView? scenario;
   final LocalSaveTransferFailureViewCode? failure;

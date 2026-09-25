@@ -64,11 +64,17 @@ final class _TransferMessage extends StatelessWidget {
         padding: const EdgeInsets.only(top: AonwSpacing.md),
         child: _FailureMessage(
           key: const ValueKey('save-transfer-failure'),
-          message: context.aonwL10n.saveTransferFailure(failure.name),
+          message:
+              failure == LocalSaveTransferFailureViewCode.authenticationRequired
+              ? context.aonwL10n.onlineReferenceAuthenticationRequired
+              : context.aonwL10n.saveTransferFailure(failure.name),
         ),
       );
     }
-    final mapName = context.aonwL10n.localScenarioName(current.scenario!.name);
+    final scenario = current.scenario;
+    final mapName = scenario == null
+        ? context.aonwL10n.multiplayerTitle
+        : context.aonwL10n.localScenarioName(scenario.name);
     final message = action == _LocalSaveTransferAction.importSave
         ? context.aonwL10n.saveImportCompleted(mapName)
         : context.aonwL10n.saveExportCompleted(mapName);
@@ -77,7 +83,9 @@ final class _TransferMessage extends StatelessWidget {
       child: Semantics(
         liveRegion: true,
         child: Text(
-          message,
+          scenario == null
+              ? context.aonwL10n.onlineReferenceCompleted
+              : message,
           key: const ValueKey('save-transfer-success'),
           style: TextStyle(color: Theme.of(context).colorScheme.primary),
         ),

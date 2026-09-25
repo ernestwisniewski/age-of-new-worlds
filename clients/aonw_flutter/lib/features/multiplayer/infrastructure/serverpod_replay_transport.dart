@@ -6,11 +6,12 @@ import 'package:aonw_server_client/aonw_server_client.dart' as server;
 import 'server_projection_decoder.dart';
 
 typedef ServerpodReplayFrameRead =
-    Future<server.GameReplayFrame> Function(int position);
+    Future<server.GameReplayFrame> Function(int position, int? throughRevision);
 typedef ServerpodReplayQueryRead =
     Future<server.GamePlayerQueryOutcome> Function(
       server.GamePlayerQueryRequest request,
       int position,
+      int throughRevision,
     );
 
 /// Read-only replay transport using the shared Rust client response contract.
@@ -39,6 +40,7 @@ final class ServerpodReplayTransport implements AonwEngineSession {
   final void Function() _release;
   Map<String, Object?>? _current;
   AonwReplayFrameResponse? _currentFrame;
+  int? _throughRevision;
   bool _closed = false;
   bool _busy = false;
 
@@ -80,7 +82,7 @@ final class ServerpodReplayTransport implements AonwEngineSession {
     _keys(body, {'type', 'position'});
     final previous = _currentFrame;
     final position = _requestedPosition(body['position'], previous);
-    final response = await _frame(position);
+    final response = await _frame(position, _throughRevision);
     _ensureOpen();
     if (response.matchId != matchId ||
         response.playerId != playerId ||
@@ -94,6 +96,8 @@ final class ServerpodReplayTransport implements AonwEngineSession {
       _success(value),
     ).require<AonwReplayFrameResponse>();
     _validateFrame(frame, position, previous);
+    _throughRevision ??=
+        frame.snapshot.stamp.revision - position + frame.entryCount;
     final advancing = previous != null && position == previous.position + 1;
     final presented = {...value, if (!advancing) 'command': null};
     final encoded = _success(presented);
@@ -115,8 +119,17 @@ final class ServerpodReplayTransport implements AonwEngineSession {
         (previous != null && frame.entryCount != previous.entryCount)) {
       throw const FormatException('Replay frame identity changed.');
     }
+    _validateBoundary(frame, position);
     if (previous != null && position == previous.position + 1) {
       _validateAdvance(frame, previous);
+    }
+  }
+
+  void _validateBoundary(AonwReplayFrameResponse frame, int position) {
+    if (_throughRevision != null &&
+        frame.snapshot.stamp.revision - position + frame.entryCount !=
+            _throughRevision) {
+      throw const FormatException('Replay boundary changed.');
     }
   }
 
@@ -130,6 +143,7 @@ final class ServerpodReplayTransport implements AonwEngineSession {
         queryJson: jsonEncode(_object(body['query'])),
       ),
       current.position,
+      _throughRevision!,
     );
     _ensureOpen();
     if (response.matchId != matchId ||

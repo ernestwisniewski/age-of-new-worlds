@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../activity/read_model/activity_history_view.dart';
@@ -11,6 +12,7 @@ import '../../diplomacy/read_model/diplomacy_view.dart';
 import '../../local_game/application/local_game_catalog.dart';
 import '../../local_game/application/local_game_session_port.dart';
 import '../../logistics/read_model/unit_logistics_view.dart';
+import '../../multiplayer/application/online_archive_port.dart';
 import '../../onboarding/application/first_turn_guide_progress.dart';
 import '../../onboarding/application/first_turn_guide_workflow.dart';
 import '../../production/read_model/production_view.dart';
@@ -43,6 +45,7 @@ final class MapPresentationController extends ChangeNotifier {
     required GameSessionCapabilities capabilities,
     LocalSaveStore? saveStore,
     LocalSaveTransferPort? saveTransfer,
+    OnlineArchivePort? onlineArchive,
     ReplayCapture? replayCapture,
     FirstTurnGuideStore? guideStore,
     MapAssetPaths assets = MapAssetPaths.starter,
@@ -52,6 +55,7 @@ final class MapPresentationController extends ChangeNotifier {
            capabilities: capabilities,
            saveStore: saveStore,
            saveTransfer: saveTransfer,
+           onlineArchive: onlineArchive,
            replayCapture: replayCapture,
            assets: assets,
            diagnosticReporter: diagnosticReporter,
@@ -180,6 +184,10 @@ final class MapPresentationController extends ChangeNotifier {
       _coordinator.listLocalSaves();
 
   bool get canTransferLocalSaves => _coordinator.canTransferLocalSaves;
+
+  bool get canTransferOnlineSaves => _coordinator.canTransferOnlineSaves;
+  Future<LocalSaveTransferResultView> exportOnlineSave(String matchId) =>
+      _coordinator.exportOnlineSave(matchId);
 
   Future<LocalSaveTransferResultView> importLocalSave() =>
       _coordinator.importLocalSave();

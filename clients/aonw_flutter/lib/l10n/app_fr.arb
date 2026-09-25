@@ -1663,5 +1663,8 @@
   },
   "lobbyFlow": "{mode, select, quickplay{Partie rapide} publicBrowse{Parcourir les parties publiques} publicHost{Créer une partie publique} privateHost{Créer une partie privée} privateJoin{Rejoindre une partie privée} other{Partie rapide}}",
   "lobbyCopy": "{message, select, modeLabel{Mode multijoueur} name{Nom de la partie} publicEmpty{Aucune partie publique disponible.} publicTitle{Parties publiques} more{Plus de parties} code{Code d’invitation} joinPrivate{Rejoindre sur invitation} copy{Copier l’invitation} copied{Invitation copiée.} copyFailed{Impossible de copier l’invitation.} inviteIntro{Partagez ce code avec vos amis.} quickWait{En attente de joueurs. La partie démarre automatiquement quand tout le monde est connecté.} quickJoin{Trouver une partie} quickPreferred{Votre civilisation préférée est choisie si elle est disponible.} unnamed{Partie publique} privateDenied{L’invitation est invalide ou ce salon n’est plus disponible.} full{Le salon est complet. Actualisez la liste.} other{Parties publiques}}",
-  "lobbySeatCount": "{occupied} / {total} joueurs"
+  "lobbySeatCount": "{occupied} / {total} joueurs",
+  "onlineReferenceHelp": "Référence en ligne : connectez-vous au même compte et serveur pour reprendre ou revoir la partie.",
+  "onlineReferenceCompleted": "La référence de la partie en ligne est prête.",
+  "onlineReferenceAuthenticationRequired": "Connectez-vous au compte et au serveur correspondants avant d’importer cette référence."
 }

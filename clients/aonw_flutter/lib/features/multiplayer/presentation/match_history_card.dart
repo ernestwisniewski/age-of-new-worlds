@@ -4,11 +4,13 @@ final class _MatchHistoryCard extends StatelessWidget {
   const _MatchHistoryCard({
     required this.entry,
     this.onReplay,
+    this.onExport,
     this.replaying = false,
   });
 
   final MatchHistoryEntryView entry;
   final VoidCallback? onReplay;
+  final VoidCallback? onExport;
   final bool replaying;
 
   @override
@@ -45,7 +47,23 @@ final class _MatchHistoryCard extends StatelessWidget {
               ),
             if (entry.resignedAt != null) Text(copy.historyText('resigned')),
             if (entry.kickedAt != null) Text(copy.historyText('removed')),
-            if (entry.replayAvailable) _replayButton(context),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (entry.replayAvailable) _replayButton(context),
+                if (onExport != null)
+                  Tooltip(
+                    message: copy.onlineReferenceHelp,
+                    child: OutlinedButton.icon(
+                      key: ValueKey(('history-export', entry.match.matchId)),
+                      onPressed: onExport,
+                      icon: const Icon(Icons.file_download_outlined),
+                      label: Text(copy.exportSave),
+                    ),
+                  ),
+              ],
+            ),
           ],
         ),
       ),

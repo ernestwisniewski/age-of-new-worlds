@@ -2,6 +2,12 @@ part of 'map_coordinator.dart';
 
 extension MapCoordinatorLocalSave on MapCoordinator {
   bool get canTransferLocalSaves => _saveWorkflow.canTransfer;
+  bool get canTransferOnlineSaves => _saveWorkflow.onlineTransfer != null;
+  Future<LocalSaveTransferResultView> exportOnlineSave(String matchId) async =>
+      await _saveWorkflow.onlineTransfer?.exportReference(matchId) ??
+      const LocalSaveTransferResultView.failed(
+        LocalSaveTransferFailureViewCode.unavailable,
+      );
 
   Future<bool> hasLocalSave() => _saveWorkflow.hasSave();
 
@@ -145,3 +151,19 @@ extension MapCoordinatorLocalSave on MapCoordinator {
     }
   }
 }
+
+LocalSaveWorkflow _createSaveWorkflow(
+  GameSessionCapabilities capabilities,
+  LocalSaveStore? store,
+  LocalSaveTransferPort? transfer,
+  OnlineArchivePort? online,
+  MapDiagnosticReporter? reporter,
+) => LocalSaveWorkflow(
+  session: capabilities.readOnly ? null : capabilities.save,
+  store: capabilities.readOnly ? null : store,
+  transfer: capabilities.readOnly ? null : transfer,
+  onlineTransfer: !capabilities.readOnly && online != null && transfer != null
+      ? OnlineSaveTransferWorkflow(archive: online, transfer: transfer)
+      : null,
+  diagnosticReporter: reporter ?? _ignoreDiagnostic,
+);

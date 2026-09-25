@@ -10,6 +10,7 @@ import 'local_save_state.dart';
 import 'local_save_store.dart';
 import 'local_save_summary.dart';
 import 'local_save_transfer.dart';
+import 'online_save_transfer_workflow.dart';
 
 part 'local_save_transfer_workflow.dart';
 
@@ -55,12 +56,14 @@ final class LocalSaveWorkflow {
     required GameSaveSessionPort? session,
     required LocalSaveStore? store,
     LocalSaveTransferPort? transfer,
+    this.onlineTransfer,
     required LocalSaveDiagnosticReporter diagnosticReporter,
   }) : _session = session,
        _store = store,
        _transfer = transfer,
        _diagnosticReporter = diagnosticReporter;
 
+  final OnlineSaveTransferWorkflow? onlineTransfer;
   final GameSaveSessionPort? _session;
   final LocalSaveStore? _store;
   final LocalSaveTransferPort? _transfer;

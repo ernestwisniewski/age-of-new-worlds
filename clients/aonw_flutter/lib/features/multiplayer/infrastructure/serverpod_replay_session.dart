@@ -30,10 +30,20 @@ extension ServerpodMultiplayerReplay on ServerpodMultiplayerSession {
       playerId: playerId,
       mapHash: mapHash,
       rulesetHash: rulesetHash,
-      frame: (position) =>
-          _gameRequest(() => client.game.replayFrame(matchId, position)),
-      query: (request, position) =>
-          _gameRequest(() => client.game.replayQuery(request, position)),
+      frame: (position, throughRevision) => _gameRequest(
+        () => client.game.replayFrame(
+          matchId,
+          position,
+          throughRevision: throughRevision,
+        ),
+      ),
+      query: (request, position, throughRevision) => _gameRequest(
+        () => client.game.replayQuery(
+          request,
+          position,
+          throughRevision: throughRevision,
+        ),
+      ),
       requireAuthorized: requireAuthorized,
       release: client.close,
     );

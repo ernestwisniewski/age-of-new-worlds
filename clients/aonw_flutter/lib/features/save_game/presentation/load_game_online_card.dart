@@ -7,6 +7,8 @@ final class _OnlineSaveSection extends StatelessWidget {
     required this.resuming,
     required this.activeMatchId,
     required this.onResume,
+    this.onReplay,
+    this.onExport,
     required this.onOpenMultiplayer,
   });
 
@@ -15,6 +17,8 @@ final class _OnlineSaveSection extends StatelessWidget {
   final bool resuming;
   final String? activeMatchId;
   final Future<void> Function(String matchId) onResume;
+  final Future<void> Function(String)? onReplay;
+  final Future<void> Function(String)? onExport;
   final VoidCallback? onOpenMultiplayer;
 
   @override
@@ -39,6 +43,8 @@ final class _OnlineSaveSection extends StatelessWidget {
       resuming: resuming,
       activeMatchId: activeMatchId,
       onResume: onResume,
+      onReplay: onReplay,
+      onExport: onExport,
     ),
   };
 }
@@ -110,6 +116,8 @@ final class _OnlineSaveList extends StatelessWidget {
     required this.resuming,
     required this.activeMatchId,
     required this.onResume,
+    this.onReplay,
+    this.onExport,
   });
 
   final List<OnlineSaveSummaryView> saves;
@@ -118,6 +126,8 @@ final class _OnlineSaveList extends StatelessWidget {
   final bool resuming;
   final String? activeMatchId;
   final Future<void> Function(String matchId) onResume;
+  final Future<void> Function(String)? onReplay;
+  final Future<void> Function(String)? onExport;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -129,6 +139,11 @@ final class _OnlineSaveList extends StatelessWidget {
           busy: busy,
           resuming: resuming && activeMatchId == save.matchId,
           onResume: () => onResume(save.matchId),
+          onReplay:
+              save.phase == OnlineSavePhaseView.running && onReplay != null
+              ? () => onReplay!(save.matchId)
+              : null,
+          onExport: onExport != null ? () => onExport!(save.matchId) : null,
         ),
         const SizedBox(height: AonwSpacing.md),
       ],
@@ -144,12 +159,16 @@ final class _OnlineSaveCard extends StatelessWidget {
     required this.busy,
     required this.resuming,
     required this.onResume,
+    this.onReplay,
+    this.onExport,
   });
 
   final OnlineSaveSummaryView save;
   final bool busy;
   final bool resuming;
-  final VoidCallback onResume;
+  final VoidCallback? onResume;
+  final VoidCallback? onReplay;
+  final VoidCallback? onExport;
 
   @override
   Widget build(BuildContext context) => Card(
@@ -173,6 +192,8 @@ final class _OnlineSaveCard extends StatelessWidget {
             enabled: !busy,
             resuming: resuming,
             onResume: onResume,
+            onReplay: onReplay,
+            onExport: onExport,
           ),
         ],
       ),
@@ -195,12 +216,16 @@ final class _OnlineSaveActions extends StatelessWidget {
     required this.enabled,
     required this.resuming,
     required this.onResume,
+    this.onReplay,
+    this.onExport,
   });
 
   final String matchId;
   final bool enabled;
   final bool resuming;
-  final VoidCallback onResume;
+  final VoidCallback? onResume;
+  final VoidCallback? onReplay;
+  final VoidCallback? onExport;
 
   @override
   Widget build(BuildContext context) => Wrap(
@@ -217,20 +242,17 @@ final class _OnlineSaveActions extends StatelessWidget {
               : context.aonwL10n.continueGame,
         ),
       ),
-      Tooltip(
-        message: context.aonwL10n.replayFailure(
-          ReplayFailureViewCode.unavailable.name,
-        ),
-        child: OutlinedButton.icon(
-          onPressed: null,
-          icon: const Icon(Icons.movie_filter_outlined),
-          label: Text(context.aonwL10n.replayTitle),
-        ),
+      OutlinedButton.icon(
+        key: ValueKey('replay-online-$matchId'),
+        onPressed: context.withGameSound(enabled ? onReplay : null),
+        icon: const Icon(Icons.movie_filter_outlined),
+        label: Text(context.aonwL10n.replayTitle),
       ),
       Tooltip(
-        message: context.aonwL10n.saveTransferUnavailable,
+        message: context.aonwL10n.onlineReferenceHelp,
         child: OutlinedButton.icon(
-          onPressed: null,
+          key: ValueKey('export-online-$matchId'),
+          onPressed: context.withGameSound(enabled ? onExport : null),
           icon: const Icon(Icons.file_download_outlined),
           label: Text(context.aonwL10n.exportSave),
         ),

@@ -9,9 +9,11 @@ import '../application/account_profile_port.dart';
 import '../application/match_history_port.dart';
 import '../application/multiplayer_discovery_port.dart';
 import '../application/multiplayer_session_port.dart';
+import '../application/online_archive_port.dart';
 import '../read_model/multiplayer_discovery_view.dart';
 import '../read_model/multiplayer_view.dart';
 import 'auth_token_store.dart';
+import 'online_reference_envelope.dart';
 import 'server_connection_config.dart';
 import 'server_discovery_decoder.dart';
 import 'server_lobby_decoder.dart';
@@ -19,12 +21,13 @@ import 'server_projection_decoder.dart';
 import 'serverpod_game_transport.dart';
 import 'serverpod_replay_transport.dart';
 
-part 'serverpod_multiplayer_lifecycle.dart';
-part 'serverpod_multiplayer_discovery.dart';
-part 'serverpod_lobby_presence.dart';
-part 'serverpod_account_profile.dart';
 part 'serverpod_account_authentication.dart';
+part 'serverpod_account_profile.dart';
+part 'serverpod_lobby_presence.dart';
 part 'serverpod_match_history.dart';
+part 'serverpod_multiplayer_discovery.dart';
+part 'serverpod_multiplayer_lifecycle.dart';
+part 'serverpod_online_archives.dart';
 part 'serverpod_replay_session.dart';
 
 final class ServerpodMultiplayerSession
@@ -33,7 +36,8 @@ final class ServerpodMultiplayerSession
         MultiplayerLobbyWatchPort,
         MultiplayerDiscoveryPort,
         AccountProfilePort,
-        MatchHistoryPort {
+        MatchHistoryPort,
+        OnlineArchivePort {
   ServerpodMultiplayerSession({
     required ServerConnectionConfig config,
     required AuthTokenStore tokenStore,
@@ -47,6 +51,17 @@ final class ServerpodMultiplayerSession
        ) {
     _client.authKeyProvider = _authProvider;
   }
+
+  @override
+  String? get archiveAccountId => _userId;
+  @override
+  Future<MatchHistoryEntryView> readArchive(String matchId) =>
+      _readArchive(matchId);
+  @override
+  Future<String> exportReference(String matchId) => _exportReference(matchId);
+  @override
+  Future<MatchHistoryEntryView> inspectReference(String document) =>
+      _inspectReference(document);
 
   final ServerConnectionConfig _config;
   final AuthTokenStore _tokenStore;

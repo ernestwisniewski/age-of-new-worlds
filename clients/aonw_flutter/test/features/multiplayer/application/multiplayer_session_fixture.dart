@@ -5,7 +5,20 @@ final class _Session
         MultiplayerSessionPort,
         AccountProfilePort,
         MatchHistoryPort,
-        MultiplayerDiscoveryPort {
+        MultiplayerDiscoveryPort,
+        OnlineArchivePort {
+  Future<MatchHistoryEntryView> Function(String)? archiveRead;
+  Future<String> Function(String)? referenceExport;
+  @override
+  String? get archiveAccountId => restored?.userId;
+  @override
+  Future<MatchHistoryEntryView> readArchive(String matchId) =>
+      archiveRead!(matchId);
+  @override
+  Future<String> exportReference(String matchId) => referenceExport!(matchId);
+  @override
+  Future<MatchHistoryEntryView> inspectReference(String document) =>
+      archiveRead!(document);
   Future<PublicLobbyPageView> Function(int?)? directoryRequest;
   Future<MultiplayerMatchLobbyView> Function(String)? invitationRequest;
   Future<MultiplayerMatchLobbyView> Function()? quickplayRequest;
