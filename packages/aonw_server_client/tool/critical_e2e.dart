@@ -6,6 +6,8 @@ import 'package:aonw_server_client/aonw_server_client.dart' as sp;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as sp_auth;
 
+part 'critical_lobby_journey.dart';
+
 Future<void> main(List<String> args) async {
   late final _CriticalE2eConfig config;
   try {
@@ -36,6 +38,7 @@ final class _CriticalE2e {
 
   final _CriticalE2eConfig config;
   final List<sp.Client> _clients = [];
+  final List<StreamSubscription<sp.GameLobbyView>> _lobbyWatches = [];
 
   Future<void> run() async {
     final host = _normalizeHost(config.host);
@@ -102,13 +105,10 @@ final class _CriticalE2e {
       final ownerInitial = await _request(
         ownerClient.game.resync(created.matchId),
       );
-      final guestInitial = await _request(
-        guestClient.game.joinMatch(
-          sp.GameJoinMatchRequest(
-            matchId: created.matchId,
-            playerId: 'player-2',
-          ),
-        ),
+      final guestInitial = await _joinAndStart(
+        ownerClient,
+        guestClient,
+        created.matchId,
       );
       _expectPrivateSnapshot(ownerInitial, 'player-1');
       _expectPrivateSnapshot(guestInitial, 'player-2');
@@ -207,6 +207,9 @@ final class _CriticalE2e {
         ..writeln('  final revision: $finalRevision')
         ..writeln('  listener isolation: $loopbackProof');
     } finally {
+      for (final watch in _lobbyWatches.reversed) {
+        await watch.cancel();
+      }
       for (final client in _clients.reversed) {
         client.close();
       }

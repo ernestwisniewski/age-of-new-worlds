@@ -1,15 +1,31 @@
 # Critical end-to-end journeys
 
-Unit tests are complemented by two real-boundary journeys.
+Unit tests are complemented by native, database and real HTTP journeys.
 
 | Journey | Boundary | Command |
 | --- | --- | --- |
 | Native local client | Flutter integration runner, packaged Native Assets engine, production composition, and secure storage | `make flutter-client-device-test` |
-| Public multiplayer | Serverpod authentication, PostgreSQL transactions, generated client, idempotent engine command, reconnect, and recipient resync | `make server-integration-test` |
+| Database host | PostgreSQL transactions, lobby policies, journal integrity and replay | `make server-integration-test` |
+| Public multiplayer | Authentication, invitations, live presence, ready/start, gameplay commands, reconnect and resync | `bash tool/run_server_integration.sh public-client` |
 
 The local integration test is
 `clients/aonw_flutter/integration_test/inspect_map_native_test.dart`. It loads
 the packaged native artifact rather than a fake Dart gateway.
+
+The `public-client` runner creates a fresh PostgreSQL volume and random loopback
+ports, starts the hardened public Serverpod host, runs the generated SDK journey
+and the Flutter transport journey, then removes only its own server/database.
+Set `DART` and `FLUTTER` if they are outside PATH. Docker must be available.
+No existing development services or accounts are changed.
+
+Both clients join a private invitation and hold presence subscriptions before
+ready/start. The SDK also round-trips an authorized online reference and reads an
+active replay. Flutter queries Rust for research, reachable destinations, combat
+preview and founding territory, then dispatches selection, movement, attack and
+founding through `ServerpodGameTransport`. Both players submit, tokens rotate,
+and resync reveals the city completed by the turn kernel. A subsequent worked-hex
+command verifies continued gameplay after reconnection. The fixture authors only
+starting terrain/positions; it neither edits canonical state nor calculates rules.
 
 Server integration tests run serially with the integration profile and exercise
 the database-backed host. For a running local product journey, OrbStack or

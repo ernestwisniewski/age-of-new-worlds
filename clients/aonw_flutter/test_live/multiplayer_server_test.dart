@@ -1,5 +1,8 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:aonw_engine_client/aonw_engine_client.dart';
 import 'package:aonw_flutter/features/multiplayer/infrastructure/auth_token_store.dart';
 import 'package:aonw_flutter/features/multiplayer/infrastructure/multiplayer_match_document_source.dart';
 import 'package:aonw_flutter/features/multiplayer/infrastructure/server_connection_config.dart';
@@ -7,6 +10,8 @@ import 'package:aonw_flutter/features/multiplayer/infrastructure/serverpod_multi
 import 'package:aonw_flutter/features/multiplayer/read_model/multiplayer_view.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+part 'multiplayer_gameplay_journey.dart';
 
 void main() {
   test(
@@ -53,11 +58,11 @@ void main() {
       final documents = await AssetMultiplayerMatchDocumentSource(
         assets: _FileAssetBundle(),
       ).load(MultiplayerMatchSetupView.defaults);
-      final ownerLobby = await owner.createMatch(documents);
-      final guestLobby = await guest.joinMatch(
-        matchId: ownerLobby.match.matchId,
-        playerId: 'player-2',
-      );
+      final ownerLobby = await owner.createMatch(_gameplayDocuments(documents));
+      expect(ownerLobby.inviteCode, isNotEmpty);
+      final guestLobby = await guest.joinInvitation(ownerLobby.inviteCode!);
+      await _watchConnected(owner, ownerLobby.match.matchId);
+      await _watchConnected(guest, ownerLobby.match.matchId);
       expect(ownerLobby.currentParticipant.playerId, 'player-1');
       expect(guestLobby.currentParticipant.playerId, 'player-2');
       await owner.setReady(matchId: ownerLobby.match.matchId, ready: true);
@@ -73,16 +78,20 @@ void main() {
       expect(ownerInitial.visibleUnitCount, greaterThan(0));
       expect(guestInitial.visibleUnitCount, greaterThan(0));
 
+      final transport = owner.openGameTransport(ownerInitial.matchId);
+      addTearDown(transport.close);
+      final prepared = await _prepareGameplay(transport, ownerInitial.revision);
+
       const commandId = '00000000-0000-4000-8000-000000000001';
       final ownerCommand = await owner.submitTurn(
         matchId: ownerInitial.matchId,
         clientCommandId: commandId,
-        expectedRevision: ownerInitial.revision,
+        expectedRevision: prepared,
       );
       final ownerDuplicate = await owner.submitTurn(
         matchId: ownerInitial.matchId,
         clientCommandId: commandId,
-        expectedRevision: ownerInitial.revision,
+        expectedRevision: prepared,
       );
       expect(ownerCommand.accepted, isTrue);
       expect(ownerCommand.duplicate, isFalse);
@@ -105,6 +114,7 @@ void main() {
       final ownerSynchronized = await owner.resync(ownerInitial.matchId);
       expect(ownerSynchronized.revision, guestCommand.projection.revision);
       expect(ownerSynchronized.eventOffset, guestCommand.finalEventOffset);
+      await _verifyFoundedCity(transport, ownerSynchronized.revision);
       expect(
         (await owner.listMatches()).map((match) => match.matchId),
         contains(ownerInitial.matchId),
@@ -136,4 +146,29 @@ final class _MemoryTokenStore implements AuthTokenStore {
 
   @override
   Future<void> writeRefreshToken(String next) async => value = next;
+}
+
+Future<void> _watchConnected(
+  ServerpodMultiplayerSession session,
+  String matchId,
+) async {
+  final connected = Completer<void>();
+  final subscription = session
+      .watchLobby(matchId)
+      .listen(
+        (lobby) {
+          if (lobby.currentParticipant.isConnected && !connected.isCompleted) {
+            connected.complete();
+          }
+        },
+        onError: (Object error, StackTrace stack) {
+          if (!connected.isCompleted) {
+            connected.completeError(error, stack);
+          } else {
+            fail('Lobby stream failed: $error');
+          }
+        },
+      );
+  addTearDown(subscription.cancel);
+  await connected.future.timeout(const Duration(seconds: 10));
 }

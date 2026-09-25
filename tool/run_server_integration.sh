@@ -4,6 +4,12 @@ set -euo pipefail
 workspace="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${workspace}"
 
+journey="${1:-integration}"
+if (($# > 1)) || [[ "${journey}" != integration && "${journey}" != public-client ]]; then
+  echo "Usage: $0 [integration|public-client]" >&2
+  exit 64
+fi
+
 random_hex() {
   local byte_count="$1"
   local expected_length=$((byte_count * 2))
@@ -91,6 +97,15 @@ if [[ "${postgres_ready}" != true ]]; then
 fi
 
 "${compose[@]}" exec -T postgres createdb -U "${POSTGRES_USER}" "${test_database}"
+
+if [[ "${journey}" == public-client ]]; then
+  env -i PATH="${PATH:?}" HOME="${HOME:?}" TMPDIR="${TMPDIR:-/tmp}" \
+    SERVERPOD_DATABASE_PORT="${postgres_port}" \
+    SERVERPOD_PASSWORD_database="${postgres_password}" \
+    python3 tool/run_public_client_journeys.py \
+      --dart "${dart_command[0]}" --flutter "${FLUTTER:-flutter}"
+  exit 0
+fi
 
 tests=()
 while IFS= read -r test_path; do
