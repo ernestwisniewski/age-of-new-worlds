@@ -47,5 +47,39 @@ and size, platform export cancellation/failure, metadata identity, active/histor
 actions and imported-card privacy. Eighteen layout cases exercise six languages
 at 200% text on portrait/landscape phones and tablets. Three whole-screen Load
 Game goldens were visually inspected. Generated code is reproducible, and the
-architecture/dependency budgets remain unchanged. Long-archive performance is
-being verified separately.
+architecture/dependency budgets remain unchanged.
+
+## Bounded replay checkpoints
+
+The server retains verified continuation states every 128 commands and at viewed
+positions. A cache entry includes canonical state and activity histories only
+inside the trusted server process. Its key hashes the engine build, recipient,
+content, initial checkpoint, replay boundary and the complete ordered journal.
+For the current head it also includes the stored final snapshot/state/offset.
+PostgreSQL hashes every recorded field on each request in the same repeatable-read
+transaction. Editing or deleting a row invalidates warm entries immediately;
+authorization is checked before every cache lookup.
+
+A cold read still replays and verifies the entire chosen archive in Rust. Staged
+checkpoints become reusable only after terminal validation succeeds. A warm read
+starts at the nearest retained earlier checkpoint; an exact frame/panel query
+needs no command replay, and adjacent playback generally needs one command.
+The journal checksum scan remains O(n); the cache does not claim constant total
+database work. Eviction can require a new full verification.
+
+Each service cache is bounded by 128 entries and 32 MiB of conservatively counted
+UTF-16 document/key storage plus entry allowance. Each cold request has a separate
+staging cache with the same bounds. Returned results are decoded copies, so a
+caller cannot mutate retained checkpoints. No schema or engine behavior changed.
+
+The PostgreSQL/Rust integration constructs 1,025 canonical commands, checks nine
+positions around checkpoint boundaries, compares a cached final frame with a
+fresh full replay, and confirms eight cache hits. On this macOS arm64 run, the
+first verified read took 324.648 ms; subsequent reads took 23.573–59.809 ms.
+Fifteen retained checkpoints used 320,262 counted bytes. These are fixture
+measurements, not an SLA or a replacement for large-map benchmarks.
+
+All 36 PostgreSQL integrations and 118 server unit/architecture tests pass,
+including warm-cache journal drift, recipient isolation, capacity/byte eviction,
+mutation isolation and staging atomicity. Static analysis and the unchanged
+architecture gate pass. Source measurements: [online replay sample](online-replay-performance.json).

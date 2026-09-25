@@ -2,7 +2,9 @@ import 'dart:convert';
 
 import 'package:aonw_server/src/game/game_endpoint.dart';
 import 'package:aonw_server/src/game/native/game_native_runtime.dart';
+import 'package:aonw_server/src/game/service/game_match_service.dart';
 import 'package:aonw_server/src/game/service/game_turn_timeout_service.dart';
+import 'package:aonw_server/src/game/service/replay_checkpoint_cache.dart';
 import 'package:aonw_server/src/generated/protocol.dart' as game;
 import 'package:aonw_server/src/stats/public_game_stats_service.dart';
 import 'package:aonw_server/src/stats/public_game_stats_store.dart';
@@ -14,9 +16,9 @@ import 'test_tools/serverpod_test_tools.dart';
 
 part 'game_endpoint_fixture.dart';
 part 'game_endpoint_persistence.dart';
-part 'game_endpoint_replay_journal.dart';
-part 'game_endpoint_replay.dart';
 part 'game_endpoint_reference.dart';
+part 'game_endpoint_replay.dart';
+part 'game_endpoint_replay_journal.dart';
 
 void main() {
   withServerpod(
@@ -41,10 +43,14 @@ void main() {
           await _GameEndpointJourney(sessionBuilder).verifyReplayRead();
         },
       );
-      test('replays journal pages across the native batch boundary', () async {
-        addTearDown(shutdownAonwGameNativeHost);
-        await _GameEndpointJourney(sessionBuilder).verifyReplayPages();
-      });
+      test(
+        'replays journal pages across the native batch boundary',
+        () async {
+          addTearDown(shutdownAonwGameNativeHost);
+          await _GameEndpointJourney(sessionBuilder).verifyReplayPages();
+        },
+        timeout: const Timeout(Duration(minutes: 3)),
+      );
       test(
         'validates portable references and freezes active replay boundaries',
         () async {
@@ -167,8 +173,8 @@ final class _GameEndpointJourney {
     return _nonNegativeInt(_object(outcome['stamp'])['revision']);
   }
 
-  Future<_JoinedMatch> _createAndJoin() async {
-    final endpoint = GameEndpoint();
+  Future<_JoinedMatch> _createAndJoin({GameMatchService? service}) async {
+    final endpoint = GameEndpoint(service: service);
     final created = await endpoint.createMatch(
       ownerSession,
       game.GameCreateMatchRequest(

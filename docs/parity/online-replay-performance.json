@@ -1,0 +1,16 @@
+{
+  "scenario": "online-replay-1025",
+  "platform": "macOS arm64",
+  "map": "5x5 PostgreSQL integration fixture, two participants",
+  "commands": 1025,
+  "positions": [0, 1, 127, 128, 129, 255, 256, 257, 1025],
+  "elapsedMicroseconds": [324648, 36872, 59809, 29612, 28184, 57571, 29477, 28329, 23573],
+  "warmCacheHits": 8,
+  "retainedCheckpoints": 15,
+  "retainedBytes": 320262,
+  "maximumCacheBytes": 33554432,
+  "maximumCacheEntries": 128,
+  "checkpointStride": 128,
+  "cachedFinalEqualsColdReplay": true,
+  "scope": "Observational integration measurement; complete journal checksum remains linear in archive length."
+}

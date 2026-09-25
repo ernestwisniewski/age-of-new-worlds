@@ -3,26 +3,29 @@ import 'dart:convert';
 
 import 'package:aonw_server/src/game/native/game_native_runtime.dart';
 import 'package:aonw_server/src/game/service/game_turn_timeout_policy.dart';
+import 'package:aonw_server/src/game/service/replay_checkpoint_cache.dart';
 import 'package:aonw_server/src/generated/protocol.dart';
 import 'package:aonw_server_native/aonw_server_native.dart';
 import 'package:crypto/crypto.dart';
 import 'package:serverpod/serverpod.dart';
 
-part 'game_match_service_commands.dart';
 part 'game_match_service_activity.dart';
-part 'game_match_service_creation.dart';
 part 'game_match_service_admission.dart';
+part 'game_match_service_commands.dart';
+part 'game_match_service_creation.dart';
 part 'game_match_service_discovery.dart';
-part 'game_match_service_quickplay.dart';
-part 'game_match_service_quickplay_presence.dart';
 part 'game_match_service_history.dart';
 part 'game_match_service_lifecycle.dart';
 part 'game_match_service_membership.dart';
 part 'game_match_service_presence.dart';
 part 'game_match_service_queries.dart';
-part 'game_match_service_replay_journal.dart';
-part 'game_match_service_replay.dart';
+part 'game_match_service_quickplay.dart';
+part 'game_match_service_quickplay_presence.dart';
 part 'game_match_service_reference.dart';
+part 'game_match_service_replay.dart';
+part 'game_match_service_replay_journal.dart';
+part 'game_match_service_replay_proof.dart';
+part 'game_match_service_replay_reader.dart';
 part 'game_match_service_support.dart';
 part 'game_match_service_system.dart';
 part 'game_match_service_timeout.dart';
@@ -35,10 +38,14 @@ const _maximumQueryDocumentBytes = 64 * 1024;
 
 /// Transactional application service for engine-authoritative matches.
 final class GameMatchService {
-  GameMatchService({GameNativeRuntime? nativeRuntime})
-    : _native = nativeRuntime ?? aonwGameNativeRuntime;
+  GameMatchService({
+    GameNativeRuntime? nativeRuntime,
+    ReplayCheckpointCache? replayCache,
+  }) : _native = nativeRuntime ?? aonwGameNativeRuntime,
+       _replayCache = replayCache ?? ReplayCheckpointCache();
 
   final GameNativeRuntime _native;
+  final ReplayCheckpointCache _replayCache;
 
   Future<GameMatchView> createMatch(
     Session session,

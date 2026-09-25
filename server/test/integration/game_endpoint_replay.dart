@@ -2,9 +2,12 @@ part of 'game_endpoint_smoke.dart';
 
 extension _GameEndpointReplay on _GameEndpointJourney {
   Future<void> verifyReplayPages() async {
-    final joined = await _createAndJoin();
+    final cache = ReplayCheckpointCache();
+    final joined = await _createAndJoin(
+      service: GameMatchService(replayCache: cache),
+    );
     var revision = joined.created.revision;
-    for (var index = 0; index < 260; index++) {
+    for (var index = 0; index < 1024; index++) {
       final applied = await joined.endpoint.applyCommand(
         ownerSession,
         game.GamePlayerCommandRequest(
@@ -29,14 +32,17 @@ extension _GameEndpointReplay on _GameEndpointJourney {
         expectedRevision: revision,
       ),
     );
-    for (final position in [0, 1, 255, 256, 257, 261]) {
+    final timings = <int>[];
+    for (final position in [0, 1, 127, 128, 129, 255, 256, 257, 1025]) {
+      final clock = Stopwatch()..start();
       final response = await joined.endpoint.replayFrame(
         ownerSession,
         joined.created.matchId,
         position,
       );
       final frame = _object(jsonDecode(response.frameJson));
-      expect(frame['entryCount'], 261);
+      timings.add(clock.elapsedMicroseconds);
+      expect(frame['entryCount'], 1025);
       expect(frame['position'], position);
       final snapshot = _object(frame['snapshot']);
       expect(
@@ -51,6 +57,28 @@ extension _GameEndpointReplay on _GameEndpointJourney {
         );
       }
     }
+    expect(cache.hits, 8);
+    expect(cache.retainedBytes, lessThanOrEqualTo(cache.maximumBytes));
+    expect(cache.length, lessThanOrEqualTo(cache.capacity));
+    final cachedFinal = await joined.endpoint.replayFrame(
+      ownerSession,
+      joined.created.matchId,
+      1025,
+    );
+    final coldFinal = await GameEndpoint().replayFrame(
+      ownerSession,
+      joined.created.matchId,
+      1025,
+    );
+    expect(jsonDecode(cachedFinal.frameJson), jsonDecode(coldFinal.frameJson));
+    print(
+      jsonEncode({
+        'benchmark': 'online-replay-1025',
+        'microseconds': timings,
+        'cacheBytes': cache.retainedBytes,
+        'checkpoints': cache.length,
+      }),
+    );
   }
 
   Future<void> verifyReplayRead() async {
