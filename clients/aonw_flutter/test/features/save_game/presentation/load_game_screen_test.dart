@@ -13,6 +13,39 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/localized_test_app.dart';
 
 void main() {
+  testWidgets('opens a replay without a save or a pending export', (
+    tester,
+  ) async {
+    LocalGameScenarioView? opened;
+    var replayOpened = false;
+    await tester.pumpWidget(
+      LocalizedTestApp(
+        home: LoadGameScreen(
+          listLocalSaves: () async => const [],
+          resumeLocalGame: (_) async => const LocalResumeResultView.failed(
+            LocalResumeFailureViewCode.missing,
+          ),
+          onResumed: () {},
+          hasLocalReplay: (scenario) async =>
+              scenario == LocalGameScenarioView.starterDuel,
+          openReplay: (scenario) async {
+            opened = scenario;
+            return const ReplayOpenResultView.started();
+          },
+          onReplayOpened: () => replayOpened = true,
+          onStartSinglePlayer: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.textContaining('incompatible'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('open-replay-starterDuel')));
+    await tester.pumpAndSettle();
+    expect(opened, LocalGameScenarioView.starterDuel);
+    expect(replayOpened, isTrue);
+  });
+
   testWidgets('shows an honest empty state and unavailable transfer action', (
     tester,
   ) async {

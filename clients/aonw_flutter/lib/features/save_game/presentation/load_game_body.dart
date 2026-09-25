@@ -203,27 +203,28 @@ final class _LocalSaveSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final entry in availability?.entries ?? const <_LoadEntry>[])
-          Padding(
-            padding: const EdgeInsets.only(bottom: AonwSpacing.md),
-            child: _LocalSaveCard(
-              entry: entry,
-              busy: busy,
-              resuming: resuming && activeSaveId == entry.save?.slot.id,
-              openingReplay:
-                  openingReplay && activeReplayScenario == entry.scenario,
-              exporting: exportingSaveId == entry.save?.slot.id,
-              onResume: entry.save == null
-                  ? null
-                  : () => onResume(entry.save!.slot),
-              onOpenReplay: () => onOpenReplay(entry.scenario),
-              onExportSave: onExportSave == null
-                  ? null
-                  : entry.save == null
-                  ? null
-                  : () => onExportSave!(entry.save!.slot),
-            ),
-          ),
+          _buildEntryCard(entry),
       ],
+    );
+  }
+
+  Widget _buildEntryCard(_LoadEntry entry) {
+    final slot = entry.save?.slot;
+    final export = onExportSave;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AonwSpacing.md),
+      child: _LocalSaveCard(
+        entry: entry,
+        busy: busy,
+        resuming: resuming && activeSaveId == slot?.id,
+        openingReplay: openingReplay && activeReplayScenario == entry.scenario,
+        exporting: exportingSaveId != null && exportingSaveId == slot?.id,
+        onResume: slot == null ? null : () => onResume(slot),
+        onOpenReplay: () => onOpenReplay(entry.scenario),
+        onExportSave: export == null || slot == null
+            ? null
+            : () => export(slot),
+      ),
     );
   }
 }

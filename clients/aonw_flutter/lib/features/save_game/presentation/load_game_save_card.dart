@@ -79,10 +79,11 @@ final class _LocalSaveCard extends StatelessWidget {
 
   String _metadata(BuildContext context, LocalSaveSummaryView? save) {
     final l10n = context.aonwL10n;
-    if (save?.compatible != true) {
+    if (save == null) return l10n.replayTitle;
+    if (!save.compatible) {
       return l10n.resumeFailure(LocalResumeFailureViewCode.incompatible.name);
     }
-    final savedAt = save!.slot.savedAt.toLocal();
+    final savedAt = save.slot.savedAt.toLocal();
     final material = MaterialLocalizations.of(context);
     final date = material.formatMediumDate(savedAt);
     final time = material.formatTimeOfDay(
