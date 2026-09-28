@@ -2,12 +2,14 @@ import 'package:aonw_flutter/features/map/application/map_interaction_state.dart
 import 'package:aonw_flutter/features/map/presentation/map_render_snapshot.dart';
 import 'package:aonw_flutter/features/map/read_model/map_scene.dart';
 import 'package:aonw_flutter/features/map/read_model/movement_view.dart';
+import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
 import 'package:aonw_flutter/game/map/gameplay_map_layers.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/map_target_feedback_test_fixture.dart';
 import '../support/map_test_fixture.dart';
 
 void main() {
@@ -53,33 +55,139 @@ void main() {
       game.replaceCursor((col: 1, row: 0));
       expect(
         game.world.selectionLayer.debugHoverIntent,
-        MapHoverMarkerKind.move,
+        MapTargetFeedbackKind.move,
       );
 
       game.replaceCursor((col: 2, row: 0));
       expect(
         game.world.selectionLayer.debugHoverIntent,
-        MapHoverMarkerKind.attack,
+        MapTargetFeedbackKind.attack,
+      );
+      expect(
+        game.world.selectionLayer.debugTargetFeedback!.status,
+        MapTargetFeedbackStatus.informational,
+        reason: 'a visible foreign unit does not prove an attack is legal',
       );
 
       game.replaceScene(
         _snapshot(scene, interaction.copyWith(moveTargeting: false)),
       );
-      expect(game.world.selectionLayer.debugHoverIntent, isNull);
+      expect(
+        game.world.selectionLayer.debugHoverIntent,
+        MapTargetFeedbackKind.inspect,
+      );
       game.replaceCursor((col: 1, row: 0));
-      expect(game.world.selectionLayer.debugHoverIntent, isNull);
+      expect(
+        game.world.selectionLayer.debugHoverIntent,
+        MapTargetFeedbackKind.inspect,
+      );
       game.replaceScene(_snapshot(scene, interaction));
       expect(
         game.world.selectionLayer.debugHoverIntent,
-        MapHoverMarkerKind.move,
+        MapTargetFeedbackKind.move,
       );
       game.replaceCursor((col: 3, row: 0));
-      expect(game.world.selectionLayer.debugHoverIntent, isNull);
+      expect(
+        game.world.selectionLayer.debugHoverIntent,
+        MapTargetFeedbackKind.move,
+      );
+      expect(
+        game.world.selectionLayer.debugTargetFeedback!.status,
+        MapTargetFeedbackStatus.informational,
+        reason: 'absence from current-turn reachable does not mean blocked',
+      );
       expect(
         game.world.selectionLayer.isVisible,
         isTrue,
-        reason: 'the selected top face remains visible without hover intent',
+        reason:
+            'the selected top face remains visible for an unverified target',
       );
+    },
+  );
+
+  testWithGame<AonwFlameGame>(
+    'keeps a touch preview and makes long press inspection explicit',
+    AonwFlameGame.new,
+    (game) async {
+      final scene = testMapScene(units: [testVisibleUnit()]);
+      final interaction = MapInteractionState(
+        selected: const (col: 1, row: 0),
+        selectedUnitId: 'preview-commander',
+        moveTargeting: true,
+        reachable: testReachableView(),
+        route: testRoutePlanView(),
+      );
+      game.replaceScene(_snapshot(scene, interaction));
+      await game.ready();
+      game.replaceCursor(null);
+      expect(
+        game.world.selectionLayer.debugHoverIntent,
+        MapTargetFeedbackKind.move,
+      );
+      expect(game.world.selectionLayer.debugTargetFeedback!.coordinate, (
+        col: 1,
+        row: 0,
+      ));
+      game.world.selectionLayer.applyInspection((col: 1, row: 0));
+      expect(
+        game.world.selectionLayer.debugHoverIntent,
+        MapTargetFeedbackKind.inspect,
+      );
+      game.world.selectionLayer.applyInspection(null);
+      expect(
+        game.world.selectionLayer.debugHoverIntent,
+        MapTargetFeedbackKind.move,
+      );
+      game.setViewportActive(true);
+      game.world.selectionLayer.applyInspection((col: 0, row: 1));
+      game.setViewportActive(false);
+      expect(
+        game.world.selectionLayer.debugHoverIntent,
+        MapTargetFeedbackKind.move,
+      );
+    },
+  );
+
+  testWithGame<AonwFlameGame>(
+    'recipient fog refresh removes a hidden selection and preview',
+    AonwFlameGame.new,
+    (game) async {
+      final scene = testMapScene(units: [testVisibleUnit()]);
+      final interaction = MapInteractionState(
+        selected: const (col: 1, row: 0),
+        selectedUnitId: 'preview-commander',
+        moveTargeting: true,
+        reachable: testReachableView(),
+        route: testRoutePlanView(),
+        movementError: const MapMovementFailure.rejected(
+          CommandRejectionCodeView.movePathNotFound,
+        ),
+      );
+      game.replaceScene(_snapshot(scene, interaction));
+      await game.ready();
+      expect(
+        game.world.selectionLayer.debugTargetFeedback!.status,
+        MapTargetFeedbackStatus.blocked,
+      );
+      final player = targetFeedbackPlayer(
+        scene.player,
+        fog: MapFogView(
+          enabled: true,
+          discoveredHexes: const [],
+          visibleHexes: const [(col: 0, row: 0)],
+        ),
+      );
+      game.replaceScene(
+        MapRenderSnapshot(
+          map: scene.map,
+          interaction: interaction,
+          reference: scene.reference,
+          player: player,
+        ),
+      );
+      expect(game.world.selectionLayer.debugTargetFeedback, isNull);
+      expect(game.world.selectionLayer.debugSelectionBounds, isNull);
+      expect(game.world.selectionLayer.isVisible, isFalse);
     },
   );
 

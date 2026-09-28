@@ -6,12 +6,15 @@ import 'package:flutter/foundation.dart';
 
 import '../../features/map/application/map_interaction_state.dart';
 import '../../features/map/presentation/map_palette.dart';
+import '../../features/map/presentation/map_target_feedback.dart';
 import '../../features/map/read_model/map_view.dart';
 import '../../features/map/read_model/player_map_view.dart';
 import 'map_interaction_geometry.dart';
+import 'map_target_feedback_painter.dart';
 import 'static_map_layers.dart';
 
-enum MapHoverMarkerKind { move, attack }
+export '../../features/map/presentation/map_target_feedback.dart'
+    show MapTargetFeedbackKind, MapTargetFeedbackStatus;
 
 final class MapSelectionLayerComponent extends Component with HasVisibility {
   MapSelectionLayerComponent() : super(priority: 60) {
@@ -39,64 +42,17 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
     ..strokeWidth = 3.8
     ..strokeCap = ui.StrokeCap.round
     ..strokeJoin = ui.StrokeJoin.round;
-  static final _moveGlowPaint = ui.Paint()
-    ..color = MapPalette.moveHoverGlow
-    ..style = ui.PaintingStyle.stroke
-    ..strokeWidth = 5
-    ..strokeCap = ui.StrokeCap.round
-    ..strokeJoin = ui.StrokeJoin.round
-    ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 2.8);
-  static final _moveLinePaint = ui.Paint()
-    ..color = MapPalette.route
-    ..style = ui.PaintingStyle.stroke
-    ..strokeWidth = 2
-    ..strokeCap = ui.StrokeCap.round
-    ..strokeJoin = ui.StrokeJoin.round;
-  static final _moveHaloPaint = ui.Paint()
-    ..color = MapPalette.moveHoverHalo
-    ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 4);
-  static final _moveDotPaint = ui.Paint()..color = MapPalette.route;
-  static final _attackFillPaint = ui.Paint()
-    ..color = MapPalette.attackHoverFill;
-  static final _attackGlowPaint = ui.Paint()
-    ..color = MapPalette.attackHoverGlow
-    ..style = ui.PaintingStyle.stroke
-    ..strokeWidth = 5
-    ..strokeCap = ui.StrokeCap.round
-    ..strokeJoin = ui.StrokeJoin.round;
-  static final _attackLinePaint = ui.Paint()
-    ..color = MapPalette.attackHoverLine
-    ..style = ui.PaintingStyle.stroke
-    ..strokeWidth = 2.8
-    ..strokeCap = ui.StrokeCap.round
-    ..strokeJoin = ui.StrokeJoin.round;
-  static final _badgeShadowPaint = ui.Paint()
-    ..color = MapPalette.intentBadgeShadow;
-  static final _badgeFillPaint = ui.Paint()..color = MapPalette.intentBadgeFill;
-  static final _badgeBorderPaint = ui.Paint()
-    ..color = MapPalette.intentBadgeBorder
-    ..style = ui.PaintingStyle.stroke
-    ..strokeWidth = 1.5;
-  static final _badgeHighlightPaint = ui.Paint()
-    ..color = MapPalette.intentBadgeHighlight
-    ..style = ui.PaintingStyle.stroke
-    ..strokeWidth = 1;
-  static final _badgeGlyphPaint = ui.Paint()
-    ..color = MapPalette.intentBadgeGlyph
-    ..style = ui.PaintingStyle.stroke
-    ..strokeWidth = 1.8
-    ..strokeCap = ui.StrokeCap.round
-    ..strokeJoin = ui.StrokeJoin.round;
-
+  MapView? _map;
   MapInteractionState? _interaction;
   PlayerMapView? _player;
   MapHexCoordinate? _cursor;
+  MapHexCoordinate? _inspectionCoordinate;
   MapStaticRenderCache? _cache;
   List<ui.Offset>? _selectionCorners;
   ui.Path? _selectionPath;
   ui.Path? _hoverPath;
   ui.Offset? _hoverCenter;
-  MapHoverMarkerKind? _hoverIntent;
+  MapTargetFeedbackView? _feedback;
   var _updateCount = 0;
   var _cursorUpdateCount = 0;
 
@@ -107,7 +63,10 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
   int get debugCursorUpdateCount => _cursorUpdateCount;
 
   @visibleForTesting
-  MapHoverMarkerKind? get debugHoverIntent => _hoverIntent;
+  MapTargetFeedbackKind? get debugHoverIntent => _feedback?.kind;
+
+  @visibleForTesting
+  MapTargetFeedbackView? get debugTargetFeedback => _feedback;
 
   @visibleForTesting
   ui.Rect? get debugSelectionBounds => _selectionPath?.getBounds();
@@ -115,15 +74,19 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
   void applySelection(
     MapStaticRenderCache cache,
     MapInteractionState interaction,
-    PlayerMapView player,
-  ) {
-    if (identical(_interaction, interaction) && identical(_player, player)) {
+    PlayerMapView player, {
+    required MapView map,
+  }) {
+    if (identical(_interaction, interaction) &&
+        identical(_player, player) &&
+        identical(_cache, cache)) {
       return;
     }
+    _map = map;
     _interaction = interaction;
     _player = player;
     _cache = cache;
-    final selected = interaction.selected;
+    final selected = _disclosedSelection(interaction.selected, map, player);
     _selectionCorners = selected == null
         ? null
         : mapProjectedTopFaceCorners(cache, selected);
@@ -144,59 +107,61 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
     _refreshVisibility();
   }
 
+  void applyInspection(MapHexCoordinate? coordinate) {
+    if (_inspectionCoordinate == coordinate) return;
+    _inspectionCoordinate = coordinate;
+    _syncHover();
+    _refreshVisibility();
+  }
+
   void clearLayer() {
     _interaction = null;
+    _map = null;
     _player = null;
     _cursor = null;
+    _inspectionCoordinate = null;
     _cache = null;
     _selectionCorners = null;
     _selectionPath = null;
     _hoverPath = null;
     _hoverCenter = null;
-    _hoverIntent = null;
+    _feedback = null;
     isVisible = false;
   }
 
   void _syncHover() {
     final cache = _cache;
-    final coordinate = _cursor;
+    final map = _map;
     final interaction = _interaction;
     final player = _player;
-    if (cache == null ||
-        coordinate == null ||
-        interaction == null ||
-        player == null ||
-        !_hasHoverTargeting(interaction)) {
+    if (cache == null || map == null || interaction == null || player == null) {
       _clearHover();
       return;
     }
-    final hasForeignUnit = player
-        .unitsAt(coordinate)
-        .any((unit) => unit.ownerPlayerId != player.actorPlayerId);
-    final city = player.cityAt(coordinate);
-    final hasForeignCity =
-        city != null && city.ownerPlayerId != player.actorPlayerId;
-    final moveTarget =
-        interaction.reachable?.tileAt(coordinate) != null ||
-        interaction.route?.target == coordinate;
-    final intent = hasForeignUnit || hasForeignCity
-        ? MapHoverMarkerKind.attack
-        : moveTarget
-        ? MapHoverMarkerKind.move
-        : null;
-    if (intent == null) {
+    final feedback = projectMapTargetFeedback(
+      map: map,
+      player: player,
+      interaction: interaction,
+      cursor: _cursor,
+      inspectionCoordinate: _inspectionCoordinate,
+    );
+    if (feedback == null) {
       _clearHover();
       return;
     }
-    _hoverIntent = intent;
-    _hoverPath = mapProjectedTopFacePath(cache, coordinate, scale: 0.9);
-    _hoverCenter = mapProjectedTopFaceCenter(cache, coordinate);
+    _feedback = feedback;
+    _hoverPath = mapProjectedTopFacePath(
+      cache,
+      feedback.coordinate,
+      scale: 0.9,
+    );
+    _hoverCenter = mapProjectedTopFaceCenter(cache, feedback.coordinate);
   }
 
   void _clearHover() {
     _hoverPath = null;
     _hoverCenter = null;
-    _hoverIntent = null;
+    _feedback = null;
   }
 
   void _refreshVisibility() {
@@ -214,23 +179,9 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
     }
     final hover = _hoverPath;
     final center = _hoverCenter;
-    if (hover == null || center == null) return;
-    switch (_hoverIntent) {
-      case MapHoverMarkerKind.move:
-        canvas
-          ..drawPath(hover, _moveGlowPaint)
-          ..drawPath(hover, _moveLinePaint)
-          ..drawCircle(center, 7, _moveHaloPaint)
-          ..drawCircle(center, 3.2, _moveDotPaint);
-      case MapHoverMarkerKind.attack:
-        canvas
-          ..drawPath(hover, _attackFillPaint)
-          ..drawPath(hover, _attackGlowPaint)
-          ..drawPath(hover, _attackLinePaint);
-        _paintAttackBadge(canvas, center);
-      case null:
-        break;
-    }
+    final feedback = _feedback;
+    if (hover == null || center == null || feedback == null) return;
+    paintMapTargetFeedback(canvas, hover, center, feedback);
   }
 }
 
@@ -278,45 +229,13 @@ void _paintDashedLine(
   }
 }
 
-void _paintAttackBadge(ui.Canvas canvas, ui.Offset center) {
-  const size = 24.0;
-  final rect = ui.RRect.fromRectAndRadius(
-    ui.Rect.fromCenter(center: center, width: size, height: size),
-    const ui.Radius.circular(size * 0.38),
-  );
-  canvas
-    ..drawRRect(
-      ui.RRect.fromRectAndRadius(
-        rect.outerRect.inflate(3),
-        const ui.Radius.circular(size * 0.5),
-      ),
-      ui.Paint()
-        ..color = MapPalette.attackBadgeGlow
-        ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 4),
-    )
-    ..drawRRect(
-      rect.shift(const ui.Offset(0, 1.5)),
-      MapSelectionLayerComponent._badgeShadowPaint,
-    )
-    ..drawRRect(rect, MapSelectionLayerComponent._badgeFillPaint)
-    ..drawRRect(rect, MapSelectionLayerComponent._badgeBorderPaint)
-    ..drawRRect(
-      rect.deflate(1.4),
-      MapSelectionLayerComponent._badgeHighlightPaint,
-    )
-    ..drawLine(
-      center.translate(-4.2, 0),
-      center.translate(4.2, 0),
-      MapSelectionLayerComponent._badgeGlyphPaint,
-    )
-    ..drawLine(
-      center.translate(0, -4.2),
-      center.translate(0, 4.2),
-      MapSelectionLayerComponent._badgeGlyphPaint,
-    )
-    ..drawCircle(center, 2.7, MapSelectionLayerComponent._badgeGlyphPaint);
+MapHexCoordinate? _disclosedSelection(
+  MapHexCoordinate? coordinate,
+  MapView map,
+  PlayerMapView player,
+) {
+  if (coordinate == null || !map.contains(coordinate)) return null;
+  return player.fog.visibilityAt(coordinate) == MapFogVisibilityView.hidden
+      ? null
+      : coordinate;
 }
-
-bool _hasHoverTargeting(MapInteractionState interaction) =>
-    interaction.selectedUnitId != null &&
-    (interaction.moveTargeting || interaction.combat != null);

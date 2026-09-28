@@ -202,6 +202,7 @@ base class AonwFlameGame extends FlameGame<AonwWorld>
       _keyboardPanX = 0;
       _keyboardPanY = 0;
       _longPressedHex = null;
+      world.selectionLayer.applyInspection(null);
       world.hexSelectionPaletteLayer.clearLayer();
     }
     _synchronizeGameLoop();

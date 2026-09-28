@@ -193,7 +193,12 @@ final class AonwWorld extends World implements FlameSceneSink {
       snapshot.interaction.city,
       snapshot.player,
     );
-    selectionLayer.applySelection(cache, snapshot.interaction, snapshot.player);
+    selectionLayer.applySelection(
+      cache,
+      snapshot.interaction,
+      snapshot.player,
+      map: snapshot.map,
+    );
     selectionLayer.applyCursor(cache, _cursor);
     actionPaletteLayer.applyPalette(cache, snapshot.actionPalette);
     hexSelectionPaletteLayer.clearLayer();
