@@ -4,15 +4,18 @@ extension MapCoordinatorSelection on MapCoordinator {
   Future<void> _selectUnitById(
     String unitId, {
     bool startTargeting = true,
+    MapHexCoordinate? expectedCoordinate,
   }) async {
     final current = _availableSelectionState();
     if (current == null) return;
     final unit = current.recipient.visibleUnitById(unitId);
-    if (unit == null) return;
+    if (unit == null || !_unitVisibleAt(current, unit.coordinate)) return;
+    if (expectedCoordinate != null && unit.coordinate != expectedCoordinate) {
+      return;
+    }
     final controlled = current.recipient.controlledUnitById(unitId);
     if (controlled == null) {
-      _interactionGeneration += 1;
-      _selectPlainHex(current, unit.coordinate);
+      inspectUnit(unit.coordinate, unit.id);
       return;
     }
     final generation = ++_interactionGeneration;

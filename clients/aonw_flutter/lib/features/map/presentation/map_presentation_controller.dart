@@ -40,6 +40,8 @@ import '../read_model/map_view_mode.dart';
 import '../read_model/pending_action_view.dart';
 import 'map_interaction_audio.dart';
 
+part 'map_presentation_inspections.dart';
+
 final class MapPresentationController extends ChangeNotifier {
   MapPresentationController({
     required GameSessionCapabilities capabilities,
@@ -210,7 +212,8 @@ final class MapPresentationController extends ChangeNotifier {
     () => _coordinator.select(coordinate),
   );
 
-  void selectUnit(String unitId) => _coordinator.selectUnit(unitId);
+  void selectUnit(String unitId, {MapHexCoordinate? expectedCoordinate}) =>
+      _coordinator.selectUnit(unitId, expectedCoordinate: expectedCoordinate);
 
   void selectCity(String cityId) => _interactionAudio.perform(
     MapInteractionAudioAction.selectCity,
@@ -222,29 +225,6 @@ final class MapPresentationController extends ChangeNotifier {
   void cancelInteraction() => _coordinator.cancelInteraction();
 
   bool get canToggleMoveTargeting => _coordinator.canToggleMoveTargeting;
-
-  void inspectHex(MapHexCoordinate coordinate) =>
-      _coordinator.inspectHex(coordinate);
-
-  void inspectFieldImprovement(MapHexCoordinate coordinate) =>
-      _coordinator.inspectFieldImprovement(coordinate);
-
-  void inspectArtifact(MapHexCoordinate coordinate, String artifactId) =>
-      _coordinator.inspectArtifact(coordinate, artifactId);
-
-  void inspectObjective(MapHexCoordinate coordinate, String objectiveId) =>
-      _coordinator.inspectObjective(coordinate, objectiveId);
-
-  void inspectActivity({
-    ActivityCategoryView? category,
-    bool earlier = false,
-  }) => _coordinator.inspectActivity(category: category, earlier: earlier);
-  void closeActivity() => _coordinator.closeActivity();
-
-  void inspectEmpire() => _coordinator.inspectEmpire();
-  void closeEmpireOverview() => _coordinator.closeEmpireOverview();
-
-  void closeHexInspection() => _coordinator.closeHexInspection();
 
   void toggleMoveTargeting() => _coordinator.toggleMoveTargeting();
 
@@ -288,13 +268,6 @@ final class MapPresentationController extends ChangeNotifier {
       _coordinator.selectTechnology(technology);
 
   void refreshResearch() => _coordinator.refreshResearch();
-
-  void inspectDiplomacyHistory(String counterpart, {bool earlier = false}) =>
-      _coordinator.inspectDiplomacyHistory(counterpart, earlier: earlier);
-  void closeDiplomacyHistory() => _coordinator.closeDiplomacyHistory();
-  void inspectResourceTradeOffers(String counterpart) =>
-      _coordinator.inspectResourceTradeOffers(counterpart);
-  void closeResourceTradeOffers() => _coordinator.closeResourceTradeOffers();
 
   void executeDiplomacyAction(DiplomacyActionView action) =>
       _coordinator.executeDiplomacyAction(action);

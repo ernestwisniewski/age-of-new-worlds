@@ -9,6 +9,11 @@ class AonwLocalizationsEn extends AonwLocalizations {
   AonwLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String researchUnlockSource(String technology) {
+    return 'Unlocked by: $technology';
+  }
+
+  @override
   String get moveTargeting => 'Move';
 
   @override
@@ -921,7 +926,7 @@ class AonwLocalizationsEn extends AonwLocalizations {
 
   @override
   String get mapInputHint =>
-      'Use WASD or arrow keys to pan the camera, Enter to select, M for movement, I to inspect, R to switch map views, brackets for pending actions, and Space for the next action or to end the turn. Use Tab to focus controls.';
+      'Use WASD or arrow keys to pan the camera, Enter to select, M for movement, I to inspect, R to switch map views, brackets for pending actions, and Space for the next action or to end the turn. Use Tab to focus controls. Long press a hex to choose an object. To execute a movement preview, use Confirm; Tab and Enter activate the button.';
 
   @override
   String get noHexSelected => 'No hex selected';
@@ -3860,13 +3865,13 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String firstTurnGuideBody(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
       'selection':
-          'Select one of your units or cities. The selection panel shows its details and available actions.',
+          'Select a unit or city to see its actions. Long press a hex, or use Inspect, to choose among its units, city and terrain.',
       'resources':
           'Open a resource in the top bar to inspect its breakdown. The goals panel shows the victory conditions and your current progress.',
       'menu':
           'Use the side menu to open settings, goals, diplomacy, research and your empire. You can save a local game from here.',
       'orders':
-          'Choose an available action in the selection panel. Review the movement or action preview, then confirm your intended order.',
+          'Choose an action and inspect its preview. Selecting the target again only updates the preview. Use Confirm to issue the order; with a keyboard, Tab to Confirm and press Enter. Cancel with the visible button or Escape.',
       'research':
           'Open research to browse technologies, requirements and recommendations. Choose an available technology when research needs your attention.',
       'city':
@@ -3911,6 +3916,9 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'city': 'Cities',
       'diplomacy': 'Diplomacy',
       'technology': 'Technology',
+      'artifactExcavationStarted': 'Excavation started',
+      'artifactCarried': 'Artifact picked up',
+      'artifactStored': 'Artifact stored',
       'other': 'Other',
       'timeline': 'Activity by turn',
       'details': 'Details',

@@ -1,6 +1,15 @@
 part of 'map_coordinator.dart';
 
 extension MapCoordinatorInspection on MapCoordinator {
+  Future<ActivityHistoryView?> latestActivityForNotifications() {
+    if (readOnly || !_inspectionActive()) return Future.value(null);
+    final generation = _loadGeneration;
+    return _activity.readLatest(
+      readState: () => _state,
+      isDisposed: () => !_isCurrent(generation) || !_inspectionActive(),
+    );
+  }
+
   void inspectActivity({ActivityCategoryView? category, bool earlier = false}) {
     if (!_inspectionActive()) return;
     final generation = _loadGeneration;

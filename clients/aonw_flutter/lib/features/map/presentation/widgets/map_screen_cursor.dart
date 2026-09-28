@@ -50,7 +50,7 @@ extension _MapScreenCursor on _MapScreenState {
       state,
       viewportCenter: _viewportCenterHex,
     );
-    if (coordinate != null) widget.controller.inspectHex(coordinate);
+    if (coordinate != null) widget.controller.inspectMapCoordinate(coordinate);
   }
 
   MapHexCoordinate? get _viewportCenterHex {

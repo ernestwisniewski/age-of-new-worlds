@@ -1,0 +1,151 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../../design_system/aonw_tokens.dart';
+import '../../map/presentation/input/map_gamepad_navigation.dart';
+import '../../map/presentation/widgets/map_gamepad_region.dart';
+import '../../map/read_model/map_view.dart';
+import '../../map/read_model/player_map_view.dart';
+import '../application/activity_notification_inbox.dart';
+import '../read_model/activity_history_view.dart';
+import 'activity_notification_card.dart';
+
+part 'activity_notification_lifecycle.dart';
+
+final class ActivityNotificationHost extends StatefulWidget {
+  const ActivityNotificationHost({
+    required this.session,
+    required this.player,
+    required this.readLatest,
+    required this.onHistory,
+    required this.onFocus,
+    this.blocked = false,
+    this.enabled = true,
+    this.duration = const Duration(seconds: 8),
+    super.key,
+  }) : assert(duration > Duration.zero);
+
+  final Object session;
+  final PlayerMapView player;
+  final Future<ActivityHistoryView?> Function() readLatest;
+  final VoidCallback onHistory;
+  final ValueChanged<MapHexCoordinate> onFocus;
+  final bool blocked;
+  final bool enabled;
+  final Duration duration;
+
+  @override
+  State<ActivityNotificationHost> createState() =>
+      _ActivityNotificationHostState();
+}
+
+final class _ActivityNotificationHostState
+    extends State<ActivityNotificationHost>
+    with WidgetsBindingObserver {
+  final _inbox = ActivityNotificationInbox();
+  final _timers = <int, Timer>{};
+  final _held = <int>{};
+  Object? _attemptedStamp;
+  var _request = 0;
+  var _inFlight = false;
+  var _foreground = true;
+  var _tickerActive = true;
+
+  Object get _scope => (
+    widget.session,
+    widget.player.actorPlayerId,
+    widget.player.stamp.mapHash,
+    widget.player.stamp.rulesetHash,
+    widget.enabled,
+  );
+  bool get _paused =>
+      widget.blocked || !widget.enabled || !_foreground || !_tickerActive;
+
+  @override
+  void initState() {
+    super.initState();
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    _foreground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
+    WidgetsBinding.instance.addObserver(this);
+    _synchronize();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _tickerActive = TickerMode.valuesOf(context).enabled;
+    _synchronize();
+  }
+
+  @override
+  void didUpdateWidget(ActivityNotificationHost oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.duration != widget.duration) _cancelTimers();
+    _synchronize();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    setState(() => _foreground = state == AppLifecycleState.resumed);
+    _synchronize();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _cancelTimers();
+    super.dispose();
+  }
+
+  void _change(VoidCallback update) => setState(update);
+
+  @override
+  Widget build(BuildContext context) {
+    if (_paused || _inbox.items.isEmpty) return const SizedBox.shrink();
+    return MapGamepadRegion(
+      section: MapHudSection.globalActions,
+      child: SingleChildScrollView(
+        key: const ValueKey('activity-notifications'),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final item in _inbox.items)
+              Padding(
+                key: ValueKey((
+                  'activity-notification-slot',
+                  item.entry.sequence,
+                )),
+                padding: const EdgeInsets.only(bottom: AonwSpacing.sm),
+                child: _card(item),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _card(ActivityNotification item) {
+    final entry = item.entry;
+    final coordinate =
+        entry.coordinate ?? entry.subjects.firstOrNull?.coordinate;
+    final revealed =
+        coordinate != null &&
+        widget.player.fog.visibilityAt(coordinate) !=
+            MapFogVisibilityView.hidden;
+    return ActivityNotificationCard(
+      key: ValueKey(('activity-notification', entry.sequence)),
+      notification: item,
+      playerNames: {for (final p in widget.player.participants) p.id: p.name},
+      onInteraction: (held) => _interact(entry.sequence, held),
+      onDismiss: () => _dismiss(entry.sequence),
+      onHistory: _openHistory,
+      onFocus: revealed
+          ? () {
+              _dismiss(entry.sequence);
+              widget.onFocus(coordinate);
+            }
+          : null,
+    );
+  }
+}

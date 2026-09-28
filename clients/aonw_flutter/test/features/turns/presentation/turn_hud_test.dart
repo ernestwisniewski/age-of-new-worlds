@@ -90,7 +90,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(session.endTurnCalls, 1);
-      expect(find.text('Turn updated'), findsWidgets);
+      // The persistent turn counter carries routine updates; notifications are
+      // reserved for concrete events that need the player's attention.
+      expect(find.text('Turn updated'), findsNothing);
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('resource-turn')),

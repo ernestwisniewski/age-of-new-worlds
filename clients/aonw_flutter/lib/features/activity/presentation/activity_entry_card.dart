@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/assets/sprite_frame_id.dart';
 import '../../../design_system/widgets/aonw_sprite_thumbnail.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/read_model/map_view.dart';
-import '../read_model/activity_fact_view.dart';
 import '../read_model/activity_history_view.dart';
+import 'activity_entry_copy.dart';
 
 final class ActivityEntryCard extends StatelessWidget {
   const ActivityEntryCard({
@@ -25,11 +24,7 @@ final class ActivityEntryCard extends StatelessWidget {
     final l10n = context.aonwL10n;
     final subject = entry.subjects.firstOrNull;
     final coordinate = entry.coordinate ?? subject?.coordinate;
-    final details = [
-      for (final subject in entry.subjects)
-        subject.name.isEmpty ? l10n.commonCities : subject.name,
-      for (final fact in entry.facts) _fact(l10n, fact, playerNames),
-    ];
+    final details = activityEntryDetails(l10n, entry, playerNames);
     return Card(
       key: ValueKey(('activity-entry', entry.sequence)),
       child: Padding(
@@ -94,48 +89,3 @@ final class ActivityEntryCard extends StatelessWidget {
     );
   }
 }
-
-String _fact(
-  AonwLocalizations l10n,
-  ActivityFactView fact,
-  Map<String, String> players,
-) => switch (fact) {
-  ActivityPlayerFact(:final playerId) =>
-    players[playerId] ?? l10n.activityText('unknownPlayer'),
-  ActivityDecisionFact(:final accepted) => l10n.activityText(
-    accepted ? 'accepted' : 'rejected',
-  ),
-  ActivityNumberFact(:final metric, :final value) =>
-    '${l10n.activityText(metric.name)}: ${NumberFormat.decimalPattern(l10n.localeName).format(value)}',
-  ActivityContentFact(:final kind, :final code) => _content(l10n, kind, code),
-};
-
-String _content(
-  AonwLocalizations l10n,
-  ActivityContentKind kind,
-  String code,
-) => switch (kind) {
-  ActivityContentKind.building ||
-  ActivityContentKind.wonder => l10n.cityContentName(code),
-  ActivityContentKind.technology => l10n.technologyName(code),
-  ActivityContentKind.objective => l10n.objectiveType(code),
-  ActivityContentKind.stability => l10n.resourceText(code),
-  ActivityContentKind.improvement => _improvementName(l10n, code),
-  ActivityContentKind.outcome => l10n.turnText(
-    'outcome${code[0].toUpperCase()}${code.substring(1)}',
-  ),
-  _ => _diplomacyContent(l10n, kind, code),
-};
-
-String _improvementName(AonwLocalizations l10n, String code) =>
-    code == 'road' ? l10n.activityText('road') : l10n.presentationName(code);
-
-String _diplomacyContent(
-  AonwLocalizations l10n,
-  ActivityContentKind kind,
-  String code,
-) => switch (kind) {
-  ActivityContentKind.proposal => l10n.diplomaticProposalName(code),
-  ActivityContentKind.scoreReason => l10n.diplomacyScoreReason(code),
-  _ => l10n.presentationName(code),
-};

@@ -8,9 +8,11 @@ import '../../application/hex_inspection_state.dart';
 import '../../read_model/map_scene.dart';
 import '../geometry/odd_q_flat_top_geometry.dart';
 import '../input/map_gamepad_navigation.dart';
+import '../input/map_hex_selection_palette_intent.dart';
 import 'hex_inspection_content.dart';
 import 'hex_inspection_placement.dart';
 import 'hex_object_inspection_content.dart';
+import 'hex_stack_selection_content.dart';
 import 'map_gamepad_region.dart';
 
 final class HexInspectionOverlay extends StatelessWidget {
@@ -20,6 +22,7 @@ final class HexInspectionOverlay extends StatelessWidget {
     required this.anchor,
     required this.onClose,
     required this.onRetry,
+    this.onSelectTarget,
     super.key,
   });
 
@@ -28,6 +31,7 @@ final class HexInspectionOverlay extends StatelessWidget {
   final AonwPoint? anchor;
   final VoidCallback onClose;
   final VoidCallback onRetry;
+  final ValueChanged<MapHexSelectionPaletteIntent>? onSelectTarget;
 
   @override
   Widget build(BuildContext context) => Positioned.fill(
@@ -53,7 +57,7 @@ final class HexInspectionOverlay extends StatelessWidget {
                 child: MapGamepadRegion(
                   section: MapHudSection.selectionActions,
                   priority: MapGamepadPriority.popup,
-                  scrollBeforeFocus: true,
+                  scrollBeforeFocus: state is! HexStackInspectionReady,
                   onCancel: onClose,
                   child: CustomPaint(
                     painter: _InspectionPointer(placement),
@@ -64,6 +68,7 @@ final class HexInspectionOverlay extends StatelessWidget {
                         scene: scene,
                         onClose: onClose,
                         onRetry: onRetry,
+                        onSelectTarget: onSelectTarget,
                       ),
                     ),
                   ),
@@ -83,12 +88,14 @@ final class _Popover extends StatelessWidget {
     required this.scene,
     required this.onClose,
     required this.onRetry,
+    required this.onSelectTarget,
   });
 
   final HexInspectionState state;
   final MapScene scene;
   final VoidCallback onClose;
   final VoidCallback onRetry;
+  final ValueChanged<MapHexSelectionPaletteIntent>? onSelectTarget;
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +106,11 @@ final class _Popover extends StatelessWidget {
       padding: EdgeInsets.zero,
       semanticLabel: l10n.hexInspectionText('title'),
       child: SingleChildScrollView(
-        key: ValueKey(('hex-inspection-scroll', state.coordinate)),
+        key: ValueKey((
+          'hex-inspection-scroll',
+          state.coordinate,
+          state.runtimeType,
+        )),
         padding: const EdgeInsets.all(12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -135,6 +146,13 @@ final class _Popover extends StatelessWidget {
   }, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700));
 
   List<Widget> _body(AonwLocalizations l10n) => switch (state) {
+    HexStackInspectionReady(:final coordinate) => [
+      HexStackSelectionContent(
+        coordinate: coordinate,
+        scene: scene,
+        onSelected: onSelectTarget,
+      ),
+    ],
     HexInspectionReady(:final view) => [
       HexInspectionContent(view: view, scene: scene),
     ],

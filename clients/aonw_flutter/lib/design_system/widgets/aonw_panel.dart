@@ -10,6 +10,7 @@ final class AonwPanel extends StatelessWidget {
     this.liveRegion = false,
     this.maxWidth,
     this.ornamented = false,
+    this.opaque = false,
     this.padding = const EdgeInsets.all(AonwSpacing.md),
     super.key,
   });
@@ -19,6 +20,7 @@ final class AonwPanel extends StatelessWidget {
   final bool liveRegion;
   final double? maxWidth;
   final bool ornamented;
+  final bool opaque;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -27,6 +29,7 @@ final class AonwPanel extends StatelessWidget {
     liveRegion: liveRegion,
     maxWidth: maxWidth,
     ornamented: ornamented,
+    opaque: opaque,
     padding: padding,
     child: child,
   );

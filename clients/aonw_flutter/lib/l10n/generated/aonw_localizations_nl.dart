@@ -9,6 +9,11 @@ class AonwLocalizationsNl extends AonwLocalizations {
   AonwLocalizationsNl([String locale = 'nl']) : super(locale);
 
   @override
+  String researchUnlockSource(String technology) {
+    return 'Ontgrendeld door: $technology';
+  }
+
+  @override
   String get moveTargeting => 'Verplaatsen';
 
   @override
@@ -928,7 +933,7 @@ class AonwLocalizationsNl extends AonwLocalizations {
 
   @override
   String get mapInputHint =>
-      'Gebruik WASD of de pijltjestoetsen om de camera te verschuiven, Enter om te selecteren, M voor verplaatsen, I om te inspecteren, R om de kaartweergave te wisselen, vierkante haakjes voor openstaande acties en Spatie voor de volgende actie of om de beurt te beëindigen. Gebruik Tab om bedieningselementen te focussen.';
+      'Gebruik WASD of de pijltjestoetsen om de camera te verschuiven, Enter om te selecteren, M voor verplaatsen, I om te inspecteren, R om de kaartweergave te wisselen, vierkante haakjes voor openstaande acties en Spatie voor de volgende actie of om de beurt te beëindigen. Gebruik Tab om bedieningselementen te focussen. Houd een vak ingedrukt om een object te kiezen. Voer een verplaatsing uit het voorbeeld uit met Bevestigen; gebruik Tab en Enter voor de knop.';
 
   @override
   String get noHexSelected => 'Geen hex geselecteerd';
@@ -3963,13 +3968,13 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String firstTurnGuideBody(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
       'selection':
-          'Selecteer een eigen eenheid of stad. Het selectiepaneel toont details en beschikbare acties.',
+          'Selecteer een eenheid of stad om de acties te zien. Houd een vak ingedrukt of gebruik Inspecteren om tussen eenheden, stad en terrein te kiezen.',
       'resources':
           'Open een grondstof in de bovenbalk om de uitsplitsing te bekijken. Het doelenpaneel toont de overwinningsvoorwaarden en je huidige voortgang.',
       'menu':
           'Het zijmenu opent instellingen, doelen, diplomatie, onderzoek en je rijk. Je kunt hier ook een lokaal spel opslaan.',
       'orders':
-          'Kies een beschikbare actie in het selectiepaneel. Bekijk de voorvertoning van de beweging of actie en bevestig het gewenste bevel.',
+          'Kies een actie en bekijk het voorbeeld. Het doel opnieuw selecteren werkt alleen het voorbeeld bij. Geef de opdracht met Bevestigen; ga met Tab naar die knop en druk op Enter. Annuleer met de zichtbare knop of Escape.',
       'research':
           'Open onderzoek om technologieën, vereisten en aanbevelingen te bekijken. Kies een beschikbare technologie wanneer een onderzoekskeuze nodig is.',
       'city':
@@ -4014,6 +4019,9 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'city': 'Steden',
       'diplomacy': 'Diplomatie',
       'technology': 'Technologie',
+      'artifactExcavationStarted': 'Opgraving gestart',
+      'artifactCarried': 'Artefact opgepakt',
+      'artifactStored': 'Artefact opgeslagen',
       'other': 'Overig',
       'timeline': 'Activiteit per beurt',
       'details': 'Details',

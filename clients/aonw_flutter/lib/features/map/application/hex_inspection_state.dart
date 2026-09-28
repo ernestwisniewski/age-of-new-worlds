@@ -2,6 +2,7 @@ import '../../artifacts/read_model/artifact_view.dart';
 import '../../workers/read_model/worker_view.dart';
 import '../read_model/hex_inspection_view.dart';
 import '../read_model/map_view.dart';
+import '../read_model/player_map_view.dart';
 
 sealed class HexInspectionState {
   const HexInspectionState(this.coordinate);
@@ -22,9 +23,19 @@ final class HexInspectionFailure extends HexInspectionState {
   final HexInspectionFailureCode code;
 }
 
+final class HexStackInspectionReady extends HexInspectionState {
+  const HexStackInspectionReady(super.coordinate);
+}
+
 /// An exact, disclosed map object, independent of the unit issuing commands.
 sealed class HexObjectInspectionState extends HexInspectionState {
   const HexObjectInspectionState(super.coordinate);
+}
+
+final class UnitInspectionReady extends HexObjectInspectionState {
+  UnitInspectionReady(this.unit) : super(unit.coordinate);
+
+  final VisibleUnitView unit;
 }
 
 final class FieldImprovementInspectionReady extends HexObjectInspectionState {

@@ -1,0 +1,44 @@
+part of 'map_presentation_controller.dart';
+
+/// Presentation inspection intents share the coordinator's recipient and
+/// lifecycle checks; these adapters never issue gameplay commands.
+extension MapPresentationInspections on MapPresentationController {
+  void inspectUnitStack(MapHexCoordinate coordinate) =>
+      _coordinator.inspectUnitStack(coordinate);
+
+  void inspectMapCoordinate(MapHexCoordinate coordinate) =>
+      _coordinator.inspectMapCoordinate(coordinate);
+
+  void inspectHex(MapHexCoordinate coordinate) =>
+      _coordinator.inspectHex(coordinate);
+
+  void inspectFieldImprovement(MapHexCoordinate coordinate) =>
+      _coordinator.inspectFieldImprovement(coordinate);
+
+  void inspectArtifact(MapHexCoordinate coordinate, String artifactId) =>
+      _coordinator.inspectArtifact(coordinate, artifactId);
+
+  void inspectObjective(MapHexCoordinate coordinate, String objectiveId) =>
+      _coordinator.inspectObjective(coordinate, objectiveId);
+
+  void inspectActivity({
+    ActivityCategoryView? category,
+    bool earlier = false,
+  }) => _coordinator.inspectActivity(category: category, earlier: earlier);
+  void closeActivity() => _coordinator.closeActivity();
+
+  Future<ActivityHistoryView?> latestActivityForNotifications() =>
+      _coordinator.latestActivityForNotifications();
+
+  void inspectEmpire() => _coordinator.inspectEmpire();
+  void closeEmpireOverview() => _coordinator.closeEmpireOverview();
+
+  void closeHexInspection() => _coordinator.closeHexInspection();
+
+  void inspectDiplomacyHistory(String counterpart, {bool earlier = false}) =>
+      _coordinator.inspectDiplomacyHistory(counterpart, earlier: earlier);
+  void closeDiplomacyHistory() => _coordinator.closeDiplomacyHistory();
+  void inspectResourceTradeOffers(String counterpart) =>
+      _coordinator.inspectResourceTradeOffers(counterpart);
+  void closeResourceTradeOffers() => _coordinator.closeResourceTradeOffers();
+}

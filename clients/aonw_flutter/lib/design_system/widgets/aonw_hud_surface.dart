@@ -74,6 +74,7 @@ final class AonwHudSurface extends StatelessWidget {
     this.liveRegion = false,
     this.maxWidth,
     this.ornamented = false,
+    this.opaque = false,
     this.padding = const EdgeInsets.all(AonwSpacing.md),
     this.borderRadius = const BorderRadius.all(
       Radius.circular(AonwRadii.panel),
@@ -89,6 +90,7 @@ final class AonwHudSurface extends StatelessWidget {
   final bool liveRegion;
   final double? maxWidth;
   final bool ornamented;
+  final bool opaque;
   final EdgeInsetsGeometry padding;
   final BorderRadiusGeometry borderRadius;
 
@@ -112,11 +114,7 @@ final class AonwHudSurface extends StatelessWidget {
         container: true,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: highContrast
-                ? colors.surface
-                : (background ?? spec.background).withAlpha(
-                    spec.backgroundAlpha,
-                  ),
+            color: _surfaceColor(spec, colors, highContrast),
             borderRadius: borderRadius,
             border: Border.all(
               color: highContrast
@@ -151,6 +149,16 @@ final class AonwHudSurface extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Color _surfaceColor(
+    _HudSurfaceSpec spec,
+    ColorScheme colors,
+    bool highContrast,
+  ) {
+    if (highContrast) return colors.surface;
+    final color = background ?? spec.background;
+    return opaque ? color : color.withAlpha(spec.backgroundAlpha);
   }
 }
 

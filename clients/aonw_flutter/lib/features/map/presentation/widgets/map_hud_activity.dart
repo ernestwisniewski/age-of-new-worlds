@@ -1,6 +1,70 @@
 part of 'map_hud_panels.dart';
 
 extension _MapHudActivity on _MapHudPanelsState {
+  Widget _notifications(_MapHudPanel? panel, bool locked) => LayoutBuilder(
+    builder: (context, constraints) {
+      final size = constraints.biggest;
+      final short = size.height < 520 && size.width > size.height;
+      return SafeArea(
+        top: false,
+        left: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            AonwHudSideMenuLayout.panelLeft(context),
+            MediaQuery.paddingOf(context).top + (short ? 128 : 70),
+            playerRailWidth(
+                  size,
+                  online:
+                      widget.controller.networkConnection.phase !=
+                      NetworkGameConnectionPhase.inactive,
+                ) +
+                12,
+            0,
+          ),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: 440,
+                maxHeight: size.height * .3,
+              ),
+              child: ActivityNotificationHost(
+                session:
+                    widget.controller.clientSessionIdentity?.instance ??
+                    widget.controller,
+                player: widget.scene.player,
+                enabled: !widget.controller.readOnly,
+                blocked: locked || panel != null || _notificationBlocked(short),
+                readLatest: widget.controller.latestActivityForNotifications,
+                onHistory: () {
+                  _activityCategory = null;
+                  _setActivityOpen(true);
+                },
+                onFocus: widget.onFocus,
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
+  bool _notificationBlocked(bool short) {
+    final state = widget.controller.state;
+    if (state is! GameSessionReady) return true;
+    return _notificationSessionBlocked(state) ||
+        _productionOpen ||
+        _workerActionsOpen ||
+        (short && state.interaction.selected != null);
+  }
+
+  bool _notificationSessionBlocked(GameSessionReady state) =>
+      state.localHandoff.blocksGameplay ||
+      state.localAiTurn.blocksGameplay ||
+      state.localSave.inFlight ||
+      state.turnAction.inFlight ||
+      widget.controller.networkConnection.blocksGameplay;
+
   Widget _activity(_MapHudPanel? panel, bool locked) => ActivityOverlay(
     open: panel == _MapHudPanel.activity,
     state: switch (widget.controller.state) {

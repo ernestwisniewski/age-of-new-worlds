@@ -1,6 +1,36 @@
 part of 'map_coordinator.dart';
 
 extension MapCoordinatorObjectInspection on MapCoordinator {
+  void inspectMapCoordinate(MapHexCoordinate coordinate) {
+    final current = _inspectableHex(coordinate);
+    if (current == null) return;
+    if (_unitVisibleAt(current, coordinate) &&
+        current.recipient.unitsAt(coordinate).length > 1) {
+      inspectUnitStack(coordinate);
+    } else {
+      inspectHex(coordinate);
+    }
+  }
+
+  void inspectUnitStack(MapHexCoordinate coordinate) {
+    final current = _inspectableHex(coordinate);
+    if (current == null || !_unitVisibleAt(current, coordinate)) return;
+    if (current.recipient.unitsAt(coordinate).length < 2) return;
+    _setState(current.withInspection(HexStackInspectionReady(coordinate)));
+  }
+
+  void inspectUnit(MapHexCoordinate coordinate, String unitId) {
+    final current = _inspectableHex(coordinate);
+    if (current == null || !_unitVisibleAt(current, coordinate)) return;
+    final unit = current.recipient.visibleUnitById(unitId);
+    if (unit == null || unit.coordinate != coordinate) return;
+    _setState(current.withInspection(UnitInspectionReady(unit)));
+  }
+
+  bool _unitVisibleAt(GameSessionReady ready, MapHexCoordinate coordinate) =>
+      ready.recipient.fog.visibilityAt(coordinate) ==
+      MapFogVisibilityView.visible;
+
   void inspectFieldImprovement(MapHexCoordinate coordinate) {
     final current = _inspectableHex(coordinate);
     if (current == null) return;

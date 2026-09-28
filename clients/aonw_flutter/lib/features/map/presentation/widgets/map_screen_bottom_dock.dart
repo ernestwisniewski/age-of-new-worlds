@@ -14,7 +14,6 @@ extension _ReadyMapBottomDock on _ReadyMap {
       turn: scene.player.turnView,
       turnMode: scene.player.turnMode,
       action: turnAction,
-      presentations: turnPresentations,
       localAiTurn: localAiTurn,
       onPrimaryAction: onPrimaryTurnAction,
       onNavigateTurn: onNavigateTurn,

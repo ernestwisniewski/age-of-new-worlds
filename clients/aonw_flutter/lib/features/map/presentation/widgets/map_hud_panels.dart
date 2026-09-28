@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/widgets/aonw_hud_surface.dart';
+import '../../../activity/presentation/activity_notification_host.dart';
 import '../../../activity/presentation/activity_overlay.dart';
 import '../../../activity/read_model/activity_history_view.dart';
 import '../../../audio/presentation/game_audio_actions.dart';
@@ -196,6 +198,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     final effectivePanel = _effectivePanel;
     return Stack(
       children: [
+        _notifications(effectivePanel, locked),
         ResearchOverlay(
           key: ObjectKey(widget.controller),
           readOnly: widget.controller.readOnly,

@@ -311,6 +311,7 @@ final class _MapScreenState extends State<MapScreen>
           flameFocusNode: _flameFocusNode,
           gamepadNavigation: _gamepadNavigation,
           onRetryFlame: _retryFlame,
+          onSelectHexPaletteIntent: _hexPaletteHandlerFor(state),
         ),
     };
   }
@@ -348,7 +349,7 @@ final class _MapScreenState extends State<MapScreen>
     if (state == null) return;
     if (_gamepadNavigation.handlePanelKeyboardCommand(command)) return;
     if (command == MapInputCommand.inspectHex) {
-      widget.controller.inspectHex(
+      widget.controller.inspectMapCoordinate(
         widget.controller.cursor.value ??
             state.interaction.selected ??
             _viewportCenterHex ??

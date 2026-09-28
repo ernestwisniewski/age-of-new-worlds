@@ -20,6 +20,33 @@ final class ActivityWorkflow {
   final ActivitySessionPort _session;
   final ActivityDiagnosticReporter _diagnosticReporter;
 
+  Future<ActivityHistoryView?> readLatest({
+    required ActivityStateReader readState,
+    required bool Function() isDisposed,
+  }) async {
+    final initial = _notificationState(readState(), isDisposed());
+    if (initial == null) return null;
+    try {
+      final page = await _session.activityHistory(
+        expectedRevision: initial.recipient.stamp.revision,
+      );
+      final current = _notificationState(readState(), isDisposed());
+      if (current == null ||
+          _identity(current.recipient) != _identity(initial.recipient) ||
+          current.scene.map.mapId != initial.scene.map.mapId) {
+        return null;
+      }
+      return _merge(page, null, initial.recipient, null);
+    } on Object catch (error, stackTrace) {
+      _diagnosticReporter(
+        'activity_notification_read_failed',
+        error,
+        stackTrace,
+      );
+      return null;
+    }
+  }
+
   Future<void> inspect({
     ActivityCategoryView? category,
     bool earlier = false,
@@ -119,6 +146,14 @@ final class ActivityWorkflow {
     }
   }
 }
+
+GameSessionReady? _notificationState(GameSessionState state, bool disposed) =>
+    !disposed &&
+        state is GameSessionReady &&
+        !state.localHandoff.blocksGameplay &&
+        !state.localAiTurn.blocksGameplay
+    ? state
+    : null;
 
 GameSessionReady? _current(
   GameSessionState state,

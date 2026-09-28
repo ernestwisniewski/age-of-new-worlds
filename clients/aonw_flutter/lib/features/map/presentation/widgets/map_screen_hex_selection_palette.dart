@@ -1,6 +1,20 @@
 part of 'map_screen.dart';
 
 extension _MapScreenHexSelectionPalette on _MapScreenState {
+  ValueChanged<MapHexSelectionPaletteIntent> _hexPaletteHandlerFor(
+    GameSessionReady state,
+  ) {
+    final controller = widget.controller;
+    return (intent) {
+      if (!mounted ||
+          !identical(widget.controller, controller) ||
+          !identical(controller.state, state)) {
+        return;
+      }
+      _handleHexSelectionPaletteIntent(intent);
+    };
+  }
+
   void _openHexSelectionPalette(
     MapHexCoordinate? coordinate,
     AonwPoint screenPosition,
@@ -21,6 +35,11 @@ extension _MapScreenHexSelectionPalette on _MapScreenState {
       _flameGame.clearHexSelectionPalette();
       return;
     }
+    if (view.targets.whereType<UnitHexSelectionTargetView>().length > 1) {
+      _flameGame.clearHexSelectionPalette();
+      widget.controller.inspectUnitStack(coordinate);
+      return;
+    }
     _flameGame.openHexSelectionPalette(
       view,
       anchorScreenPosition: screenPosition,
@@ -29,9 +48,14 @@ extension _MapScreenHexSelectionPalette on _MapScreenState {
 
   void _handleHexSelectionPaletteIntent(MapHexSelectionPaletteIntent intent) {
     if (!_hexSelectionPaletteInputAvailable) return;
+    if (widget.controller.state case GameSessionReady(
+      inspection: HexStackInspectionReady(),
+    )) {
+      widget.controller.closeHexInspection();
+    }
     switch (intent) {
-      case SelectUnitHexPaletteIntent(:final unitId):
-        widget.controller.selectUnit(unitId);
+      case SelectUnitHexPaletteIntent(:final unitId, :final coordinate):
+        widget.controller.selectUnit(unitId, expectedCoordinate: coordinate);
       case SelectCityHexPaletteIntent(:final cityId):
         widget.controller.selectCity(cityId);
       case SelectTerrainHexPaletteIntent(:final coordinate):

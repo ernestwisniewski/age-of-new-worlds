@@ -9,6 +9,11 @@ class AonwLocalizationsFr extends AonwLocalizations {
   AonwLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String researchUnlockSource(String technology) {
+    return 'Débloqué par : $technology';
+  }
+
+  @override
   String get moveTargeting => 'Déplacer';
 
   @override
@@ -932,7 +937,7 @@ class AonwLocalizationsFr extends AonwLocalizations {
 
   @override
   String get mapInputHint =>
-      'Utilisez WASD ou les flèches pour déplacer la caméra, Entrée pour sélectionner, M pour déplacer une unité, I pour inspecter, R pour changer de vue, les crochets pour parcourir les actions en attente et Espace pour passer à l’action suivante ou terminer le tour. Tab permet de parcourir les commandes.';
+      'Utilisez WASD ou les flèches pour déplacer la caméra, Entrée pour sélectionner, M pour déplacer une unité, I pour inspecter, R pour changer de vue, les crochets pour parcourir les actions en attente et Espace pour passer à l’action suivante ou terminer le tour. Tab permet de parcourir les commandes. Maintenez une case appuyée pour choisir un objet. Exécutez le déplacement affiché en aperçu avec Confirmer ; activez le bouton avec Tab et Entrée.';
 
   @override
   String get noHexSelected => 'Aucun hexagone sélectionné';
@@ -3983,13 +3988,13 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String firstTurnGuideBody(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
       'selection':
-          'Sélectionnez une de vos unités ou villes. Le panneau de sélection affiche ses détails et les actions disponibles.',
+          'Sélectionnez une unité ou une ville pour voir ses actions. Maintenez une case appuyée ou utilisez Inspecter pour choisir parmi ses unités, sa ville et son terrain.',
       'resources':
           'Ouvrez une ressource dans la barre supérieure pour consulter son détail. Le panneau des objectifs affiche les conditions de victoire et votre progression.',
       'menu':
           'Le menu latéral ouvre les paramètres, les objectifs, la diplomatie, la recherche et votre empire. Vous pouvez aussi y sauvegarder une partie locale.',
       'orders':
-          'Choisissez une action disponible dans le panneau de sélection. Examinez l’aperçu du déplacement ou de l’action, puis confirmez votre ordre.',
+          'Choisissez une action et examinez son aperçu. Sélectionner à nouveau la cible ne fait que mettre à jour l’aperçu. Utilisez Confirmer pour donner l’ordre ; au clavier, rejoignez ce bouton avec Tab puis appuyez sur Entrée. Annulez avec le bouton visible ou Échap.',
       'research':
           'Ouvrez la recherche pour consulter les technologies, leurs prérequis et les recommandations. Choisissez une technologie disponible lorsqu’une décision est nécessaire.',
       'city':
@@ -4034,6 +4039,9 @@ class AonwLocalizationsFr extends AonwLocalizations {
       'city': 'Villes',
       'diplomacy': 'Diplomatie',
       'technology': 'Technologie',
+      'artifactExcavationStarted': 'Fouilles commencées',
+      'artifactCarried': 'Artefact récupéré',
+      'artifactStored': 'Artefact déposé',
       'other': 'Autres',
       'timeline': 'Événements par tour',
       'details': 'Détails',

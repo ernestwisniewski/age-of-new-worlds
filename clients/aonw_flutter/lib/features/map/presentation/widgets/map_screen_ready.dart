@@ -26,6 +26,7 @@ final class _ReadyMap extends StatelessWidget {
     required this.flameFocusNode,
     required this.gamepadNavigation,
     required this.onRetryFlame,
+    required this.onSelectHexPaletteIntent,
   });
 
   final MapScene scene;
@@ -52,6 +53,7 @@ final class _ReadyMap extends StatelessWidget {
   final FocusNode flameFocusNode;
   final MapGamepadNavigation gamepadNavigation;
   final VoidCallback onRetryFlame;
+  final ValueChanged<MapHexSelectionPaletteIntent> onSelectHexPaletteIntent;
 
   bool get _terminal =>
       !controller.readOnly && scene.player.turnView.outcome.isTerminal;
@@ -173,6 +175,7 @@ final class _ReadyMap extends StatelessWidget {
           anchor: flameGame.mapCamera.screenForHex(value.coordinate),
           onClose: controller.closeHexInspection,
           onRetry: () => controller.inspectHex(value.coordinate),
+          onSelectTarget: onSelectHexPaletteIntent,
         ),
       NetworkGameStatusOverlay(
         connection: controller.networkConnection,

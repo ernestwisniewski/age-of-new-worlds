@@ -19,6 +19,9 @@ final class HexObjectInspectionContent extends StatelessWidget {
 
   static String title(AonwLocalizations l10n, HexObjectInspectionState state) =>
       switch (state) {
+        UnitInspectionReady(:final unit) => l10n.presentationName(
+          unit.kind.name,
+        ),
         FieldImprovementInspectionReady(:final improvement) =>
           l10n.presentationName(improvement.improvement.name),
         ArtifactInspectionReady(:final artifact) => l10n.artifactName(
@@ -37,6 +40,7 @@ final class HexObjectInspectionContent extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: switch (state) {
+        UnitInspectionReady(:final unit) => _unitDetails(l10n, unit),
         FieldImprovementInspectionReady(:final coordinate) => [
           Text(l10n.hexInspectionText('alreadyImproved')),
           Text(l10n.hexLabel(coordinate.col, coordinate.row)),
@@ -59,5 +63,24 @@ final class HexObjectInspectionContent extends StatelessWidget {
         ],
       },
     );
+  }
+
+  List<Widget> _unitDetails(AonwLocalizations l10n, VisibleUnitView unit) {
+    final owner =
+        player.participants
+            .where((value) => value.id == unit.ownerPlayerId)
+            .firstOrNull
+            ?.name ??
+        l10n.cityText('unknownOwner');
+    final health = unit.hitPoints;
+    final maximum = unit.maximumHitPoints;
+    return [
+      Text('${l10n.cityText('owner')}: $owner'),
+      Text(l10n.hexLabel(unit.coordinate.col, unit.coordinate.row)),
+      if (health != null)
+        Text(
+          '${l10n.cityText('health')}: ${maximum == null ? '$health' : '$health/$maximum'}',
+        ),
+    ];
   }
 }

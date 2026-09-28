@@ -172,7 +172,9 @@ void main() {
       pendingAction: null,
       units: const [],
     );
-    for (final inspection in <HexObjectInspectionState>[
+    for (final inspection in <HexInspectionState>[
+      HexStackInspectionReady(inspectionStackHex),
+      UnitInspectionReady(scene.player.units.single),
       FieldImprovementInspectionReady(scene.player.fieldImprovements.single),
       ArtifactInspectionReady(inspectionStackHex, scene.player.artifacts.first),
       ObjectiveInspectionReady(scene.map.objectives.single),

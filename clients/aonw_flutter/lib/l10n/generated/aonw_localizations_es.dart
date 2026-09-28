@@ -9,6 +9,11 @@ class AonwLocalizationsEs extends AonwLocalizations {
   AonwLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String researchUnlockSource(String technology) {
+    return 'Se desbloquea con: $technology';
+  }
+
+  @override
   String get moveTargeting => 'Mover';
 
   @override
@@ -932,7 +937,7 @@ class AonwLocalizationsEs extends AonwLocalizations {
 
   @override
   String get mapInputHint =>
-      'Usa WASD o las flechas para desplazar la cámara, Intro para seleccionar, M para mover, I para inspeccionar, R para cambiar la vista del mapa, los corchetes para las acciones pendientes y Espacio para la siguiente acción o para terminar el turno. Usa Tab para enfocar los controles.';
+      'Usa WASD o las flechas para desplazar la cámara, Intro para seleccionar, M para mover, I para inspeccionar, R para cambiar la vista del mapa, los corchetes para las acciones pendientes y Espacio para la siguiente acción o para terminar el turno. Usa Tab para enfocar los controles. Mantén pulsada una casilla para elegir un objeto. Ejecuta el movimiento de la vista previa con Confirmar; activa el botón con Tab e Intro.';
 
   @override
   String get noHexSelected => 'Ningún hexágono seleccionado';
@@ -3975,13 +3980,13 @@ class AonwLocalizationsEs extends AonwLocalizations {
   String firstTurnGuideBody(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
       'selection':
-          'Selecciona una de tus unidades o ciudades. El panel de selección muestra sus detalles y las acciones disponibles.',
+          'Selecciona una unidad o ciudad para ver sus acciones. Mantén pulsada una casilla o usa Inspeccionar para elegir entre sus unidades, ciudad y terreno.',
       'resources':
           'Abre un recurso de la barra superior para consultar su desglose. El panel de objetivos muestra las condiciones de victoria y tu progreso actual.',
       'menu':
           'El menú lateral abre los ajustes, objetivos, diplomacia, investigación y tu imperio. También puedes guardar una partida local desde aquí.',
       'orders':
-          'Elige una acción disponible en el panel de selección. Revisa la vista previa del movimiento o de la acción y confirma la orden deseada.',
+          'Elige una acción y revisa la vista previa. Volver a seleccionar el objetivo solo actualiza la vista previa. Usa Confirmar para dar la orden; con el teclado, llega al botón con Tab y pulsa Intro. Cancela con el botón visible o Escape.',
       'research':
           'Abre la investigación para consultar tecnologías, requisitos y recomendaciones. Elige una tecnología disponible cuando haga falta una decisión.',
       'city':
@@ -4026,6 +4031,9 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'city': 'Ciudades',
       'diplomacy': 'Diplomacia',
       'technology': 'Tecnología',
+      'artifactExcavationStarted': 'Excavación iniciada',
+      'artifactCarried': 'Artefacto recogido',
+      'artifactStored': 'Artefacto depositado',
       'other': 'Otros',
       'timeline': 'Actividad por turno',
       'details': 'Detalles',

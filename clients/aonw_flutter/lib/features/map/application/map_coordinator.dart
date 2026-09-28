@@ -344,8 +344,8 @@ final class MapCoordinator {
     unawaited(_select(coordinate));
   }
 
-  void selectUnit(String unitId) {
-    unawaited(_selectUnitById(unitId));
+  void selectUnit(String unitId, {MapHexCoordinate? expectedCoordinate}) {
+    unawaited(_selectUnitById(unitId, expectedCoordinate: expectedCoordinate));
   }
 
   void selectCity(String cityId) {

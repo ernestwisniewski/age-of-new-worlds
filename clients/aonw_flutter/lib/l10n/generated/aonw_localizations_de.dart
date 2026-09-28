@@ -9,6 +9,11 @@ class AonwLocalizationsDe extends AonwLocalizations {
   AonwLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String researchUnlockSource(String technology) {
+    return 'Freigeschaltet durch: $technology';
+  }
+
+  @override
   String get moveTargeting => 'Bewegen';
 
   @override
@@ -936,7 +941,7 @@ class AonwLocalizationsDe extends AonwLocalizations {
 
   @override
   String get mapInputHint =>
-      'Verschiebe die Kamera mit WASD oder den Pfeiltasten. Wähle mit Eingabe aus, aktiviere mit M den Bewegungsmodus, untersuche mit I und wechsle mit R die Kartenansicht. Mit den eckigen Klammern wechselst du zwischen offenen Aktionen. Die Leertaste öffnet die nächste Aktion oder beendet die Runde. Mit Tab wechselst du zwischen Bedienelementen.';
+      'Verschiebe die Kamera mit WASD oder den Pfeiltasten. Wähle mit Eingabe aus, aktiviere mit M den Bewegungsmodus, untersuche mit I und wechsle mit R die Kartenansicht. Mit den eckigen Klammern wechselst du zwischen offenen Aktionen. Die Leertaste öffnet die nächste Aktion oder beendet die Runde. Mit Tab wechselst du zwischen Bedienelementen. Halte ein Feld gedrückt, um ein Objekt zu wählen. Führe eine Bewegung aus der Vorschau mit Bestätigen aus; nutze dafür Tab und Eingabe.';
 
   @override
   String get noHexSelected => 'Kein Hexfeld ausgewählt';
@@ -3982,13 +3987,13 @@ class AonwLocalizationsDe extends AonwLocalizations {
   String firstTurnGuideBody(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
       'selection':
-          'Wähle eine eigene Einheit oder Stadt aus. Das Auswahlfenster zeigt Details und verfügbare Aktionen.',
+          'Wähle eine Einheit oder Stadt, um ihre Aktionen zu sehen. Halte ein Feld gedrückt oder nutze Untersuchen, um zwischen Einheiten, Stadt und Gelände zu wählen.',
       'resources':
           'Öffne eine Ressource in der oberen Leiste, um ihre Aufschlüsselung zu sehen. Das Zielfenster zeigt Siegbedingungen und aktuellen Fortschritt.',
       'menu':
           'Das Seitenmenü öffnet Einstellungen, Ziele, Diplomatie, Forschung und die Reichsübersicht. Hier kannst du auch ein lokales Spiel speichern.',
       'orders':
-          'Wähle eine verfügbare Aktion im Auswahlfenster. Prüfe die Vorschau für Bewegung oder Aktionen und bestätige den gewünschten Befehl.',
+          'Wähle eine Aktion und prüfe die Vorschau. Erneutes Auswählen des Ziels aktualisiert nur die Vorschau. Erteile den Befehl mit Bestätigen; per Tastatur mit Tab dorthin wechseln und Eingabe drücken. Brich mit der Schaltfläche oder Escape ab.',
       'research':
           'Öffne die Forschung, um Technologien, Voraussetzungen und Empfehlungen zu prüfen. Wähle eine verfügbare Technologie, wenn eine Forschungsentscheidung ansteht.',
       'city':
@@ -4033,6 +4038,9 @@ class AonwLocalizationsDe extends AonwLocalizations {
       'city': 'Städte',
       'diplomacy': 'Diplomatie',
       'technology': 'Technologie',
+      'artifactExcavationStarted': 'Ausgrabung begonnen',
+      'artifactCarried': 'Artefakt aufgenommen',
+      'artifactStored': 'Artefakt eingelagert',
       'other': 'Sonstige',
       'timeline': 'Ereignisse pro Runde',
       'details': 'Details',

@@ -9,6 +9,11 @@ class AonwLocalizationsPl extends AonwLocalizations {
   AonwLocalizationsPl([String locale = 'pl']) : super(locale);
 
   @override
+  String researchUnlockSource(String technology) {
+    return 'Odblokowywane przez: $technology';
+  }
+
+  @override
   String get moveTargeting => 'Ruch';
 
   @override
@@ -921,7 +926,7 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String get mapInputHint =>
-      'WASD lub strzałki przesuwają kamerę, Enter wybiera, M włącza ruch, I pokazuje inspekcję, R zmienia widok mapy, nawiasy kwadratowe przechodzą między czynnościami, a spacja wybiera następną czynność lub kończy turę. Tab przenosi fokus między kontrolkami.';
+      'WASD lub strzałki przesuwają kamerę, Enter wybiera, M włącza ruch, I pokazuje inspekcję, R zmienia widok mapy, nawiasy kwadratowe przechodzą między czynnościami, a spacja wybiera następną czynność lub kończy turę. Tab przenosi fokus między kontrolkami. Przytrzymaj pole, aby wybrać obiekt. Ruch z podglądu wykonasz przyciskiem Potwierdź; klawiaturą użyj Tab i Enter.';
 
   @override
   String get noHexSelected => 'Nie wybrano heksa';
@@ -3877,13 +3882,13 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String firstTurnGuideBody(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
       'selection':
-          'Wybierz własną jednostkę lub miasto. Panel zaznaczenia pokaże szczegóły i dostępne działania.',
+          'Wybierz jednostkę lub miasto, aby zobaczyć dostępne działania. Przytrzymaj pole albo użyj inspekcji, aby wybrać jedną z jednostek, miasto lub teren.',
       'resources':
           'Otwórz zasób na górnym pasku, aby zobaczyć szczegóły. Panel celów pokazuje warunki zwycięstwa i bieżący postęp.',
       'menu':
           'Boczne menu otwiera ustawienia, cele, dyplomację, badania i przegląd imperium. Tutaj możesz też zapisać grę lokalną.',
       'orders':
-          'Wybierz dostępne działanie w panelu zaznaczenia. Sprawdź podgląd ruchu lub działania, a następnie potwierdź wybrany rozkaz.',
+          'Wybierz działanie i sprawdź podgląd. Ponowne wskazanie celu tylko odświeża podgląd. Rozkaz wydaje przycisk Potwierdź; klawiaturą przejdź do niego klawiszem Tab i naciśnij Enter. Anuluj widocznym przyciskiem lub Escape.',
       'research':
           'Otwórz badania, aby przejrzeć technologie, wymagania i rekomendacje. Wybierz dostępną technologię, gdy badania wymagają decyzji.',
       'city':
@@ -3928,6 +3933,9 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'city': 'Miasta',
       'diplomacy': 'Dyplomacja',
       'technology': 'Technologia',
+      'artifactExcavationStarted': 'Rozpoczęto wykopaliska',
+      'artifactCarried': 'Podniesiono artefakt',
+      'artifactStored': 'Zdeponowano artefakt',
       'other': 'Pozostałe',
       'timeline': 'Aktywność według tur',
       'details': 'Szczegóły',

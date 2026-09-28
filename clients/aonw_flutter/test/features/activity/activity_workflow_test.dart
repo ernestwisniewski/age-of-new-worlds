@@ -16,6 +16,54 @@ import '../../support/map_test_fixture.dart';
 
 void main() {
   test(
+    'notification read leaves history panel and timeline untouched',
+    () async {
+      final h = _Harness();
+      final initial = h.state;
+      final pending = h.workflow.readLatest(
+        readState: () => h.state,
+        isDisposed: () => h.disposed,
+      );
+      h.complete(0, sequences: [1]);
+      expect((await pending)!.entries.single.sequence, 1);
+      expect(h.state, same(initial));
+      expect(h.ready.activity, isNull);
+      expect(h.session.timelineRequests, 0);
+    },
+  );
+
+  test(
+    'notification reads discard stale revisions, handoff, and disposal',
+    () async {
+      for (final boundary in ['revision', 'recipient', 'handoff', 'disposed']) {
+        final h = _Harness();
+        final pending = h.workflow.readLatest(
+          readState: () => h.state,
+          isDisposed: () => h.disposed,
+        );
+        switch (boundary) {
+          case 'revision':
+            h.state = h.ready.withRecipient(_player(revision: 11));
+          case 'recipient':
+            h.state = h.ready.withRecipient(_player(actor: 'other'));
+          case 'handoff':
+            h.state = h.ready.withLocalHandoff(
+              const LocalHandoffState.awaitingConfirmation(
+                playerId: 'other',
+                playerName: 'Other',
+              ),
+            );
+          case 'disposed':
+            h.disposed = true;
+        }
+        h.complete(0, sequences: [1]);
+        expect(await pending, isNull, reason: boundary);
+        expect(h.ready.activity, isNull);
+      }
+    },
+  );
+
+  test(
     'uses engine cursors and categories, retains pages and reuses the stamped timeline',
     () async {
       final h = _Harness();

@@ -4,7 +4,6 @@ import 'package:aonw_flutter/features/local_game/application/local_ai_turn_state
 import 'package:aonw_flutter/features/map/presentation/widgets/map_selection_section.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/turns/application/turn_action_state.dart';
-import 'package:aonw_flutter/features/turns/application/turn_presentation_queue.dart';
 import 'package:aonw_flutter/features/turns/presentation/turn_hud.dart';
 import 'package:aonw_flutter/features/turns/read_model/recipient_turn_view.dart';
 import 'package:flutter/material.dart';
@@ -144,7 +143,6 @@ Widget _screen({
           turn: _turn,
           turnMode: MatchTurnModeView.simultaneous,
           action: TurnActionState(inFlight: busy),
-          presentations: TurnPresentationQueue.start(8),
           onPrimaryAction: () async => onCommand?.call(),
           onNavigateTurn: (_) {},
           localAiTurn: const LocalAiTurnState.idle(),

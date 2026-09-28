@@ -5,11 +5,12 @@ PlayerMapView targetFeedbackPlayer(
   MapFogView? fog,
   SessionStampView? stamp,
   String? actorPlayerId,
+  List<MatchParticipantView>? participants,
 }) => PlayerMapView(
   actorPlayerId: actorPlayerId ?? source.actorPlayerId,
   stamp: stamp ?? source.stamp,
   turnMode: source.turnMode,
-  participants: source.participants,
+  participants: participants ?? source.participants,
   fog: fog ?? source.fog,
   economy: source.economy,
   research: source.research,

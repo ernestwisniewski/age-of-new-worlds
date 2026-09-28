@@ -48,10 +48,16 @@ final class UnitHexSelectionTargetView extends MapHexSelectionTargetView {
     required super.label,
     required this.unitId,
     required this.kind,
+    this.ownerName,
+    this.hitPoints,
+    this.maximumHitPoints,
   });
 
   final String unitId;
   final VisibleUnitKind kind;
+  final String? ownerName;
+  final int? hitPoints;
+  final int? maximumHitPoints;
 
   @override
   String get key => 'unit:$unitId';
@@ -125,7 +131,7 @@ MapHexSelectionPaletteView? buildMapHexSelectionPaletteView({
       player.fog.visibilityAt(coordinate) == MapFogVisibilityView.hidden) {
     return null;
   }
-  final unit = _firstUnitAt(player, coordinate);
+  final units = _visibleUnitsAt(player, coordinate);
   final city = player.cityAt(coordinate);
   final improvement = player.fieldImprovementAt(coordinate);
   final artifact = _firstVisibleArtifactAt(player, coordinate);
@@ -138,13 +144,8 @@ MapHexSelectionPaletteView? buildMapHexSelectionPaletteView({
         label: l10n.selectionTerrain,
         terrain: tile.displayTerrain,
       ),
-      if (unit != null)
-        UnitHexSelectionTargetView(
-          coordinate: coordinate,
-          label: l10n.presentationName(unit.kind.name),
-          unitId: unit.id,
-          kind: unit.kind,
-        ),
+      for (var index = 0; index < units.length; index += 1)
+        _unitTarget(units[index], index, units.length, player, l10n),
       if (city != null)
         CityHexSelectionTargetView(
           coordinate: coordinate,
@@ -175,14 +176,35 @@ MapHexSelectionPaletteView? buildMapHexSelectionPaletteView({
   );
 }
 
-VisibleUnitView? _firstUnitAt(
+List<VisibleUnitView> _visibleUnitsAt(
   PlayerMapView player,
   MapHexCoordinate coordinate,
 ) {
-  for (final unit in player.unitsAt(coordinate)) {
-    return unit;
-  }
-  return null;
+  return player.fog.visibilityAt(coordinate) == MapFogVisibilityView.visible
+      ? player.unitsAt(coordinate).toList(growable: false)
+      : const [];
+}
+
+UnitHexSelectionTargetView _unitTarget(
+  VisibleUnitView unit,
+  int index,
+  int count,
+  PlayerMapView player,
+  AonwLocalizations l10n,
+) {
+  final label = l10n.presentationName(unit.kind.name);
+  return UnitHexSelectionTargetView(
+    coordinate: unit.coordinate,
+    label: count > 1 ? '$label · ${index + 1}' : label,
+    unitId: unit.id,
+    kind: unit.kind,
+    ownerName: player.participants
+        .where((value) => value.id == unit.ownerPlayerId)
+        .firstOrNull
+        ?.name,
+    hitPoints: unit.hitPoints,
+    maximumHitPoints: unit.maximumHitPoints,
+  );
 }
 
 WorldArtifactView? _firstVisibleArtifactAt(
