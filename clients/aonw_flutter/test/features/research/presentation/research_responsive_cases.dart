@@ -2,7 +2,13 @@ part of 'research_overlay_test.dart';
 
 void researchResponsiveCases() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  final frames = SpriteFrames.createScope();
+  tearDownAll(frames.dispose);
   setUpAll(() async {
+    await frames.preload([
+      for (final technology in TechnologyIdView.values)
+        SpriteFrameId('technology.${technology.name}'),
+    ]);
     await (FontLoader('Cinzel')..addFont(
           rootBundle.load('assets/fonts/Cinzel-VariableFont_wght.ttf'),
         ))

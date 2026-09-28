@@ -6,6 +6,7 @@ final class _ResearchRecommendations extends StatelessWidget {
     required this.options,
     required this.enabled,
     required this.onSelect,
+    super.key,
   });
 
   final ResearchOptionsView options;

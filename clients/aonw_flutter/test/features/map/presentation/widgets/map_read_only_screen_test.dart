@@ -1,3 +1,4 @@
+import 'package:aonw_flutter/design_system/widgets/aonw_button.dart';
 import 'package:aonw_flutter/features/map/application/game_session_capabilities.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
@@ -52,12 +53,12 @@ void main() {
         await tester.pumpAndSettle();
         final choices = find.byWidgetPredicate(
           (widget) =>
-              widget is FilledButton &&
+              widget is AonwButton &&
               widget.key is ValueKey &&
               widget.key.toString().contains('select-technology'),
         );
         expect(choices, findsWidgets);
-        for (final choice in tester.widgetList<FilledButton>(choices)) {
+        for (final choice in tester.widgetList<AonwButton>(choices)) {
           expect(choice.onPressed, isNull);
         }
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);

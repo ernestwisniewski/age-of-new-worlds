@@ -221,7 +221,7 @@ void main() {
     await harness.press(tester, GamepadButton.dpadDown);
     await harness.press(tester, GamepadButton.a);
     expect(
-      find.byKey(const ValueKey('research-tree-horizontal')),
+      find.byKey(const PageStorageKey('research-tree-horizontal')),
       findsOneWidget,
     );
     await harness.press(tester, GamepadButton.dpadDown);

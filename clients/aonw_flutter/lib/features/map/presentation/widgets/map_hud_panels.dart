@@ -197,6 +197,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     return Stack(
       children: [
         ResearchOverlay(
+          key: ObjectKey(widget.controller),
           readOnly: widget.controller.readOnly,
           state: widget.research,
           trailingReserve:

@@ -1,7 +1,11 @@
 import 'package:aonw_flutter/design_system/aonw_theme.dart';
+import 'package:aonw_flutter/design_system/assets/sprite_frame_id.dart';
+import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
+import 'package:aonw_flutter/design_system/widgets/aonw_button.dart';
 import 'package:aonw_flutter/features/map/presentation/input/map_gamepad_navigation.dart';
 import 'package:aonw_flutter/features/map/presentation/input/map_input.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_gamepad_region.dart';
+import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/research/application/research_state.dart';
 import 'package:aonw_flutter/features/research/presentation/research_overlay.dart';
 import 'package:aonw_flutter/features/research/presentation/research_tree_layout.dart';
@@ -15,11 +19,13 @@ import '../../../support/map_test_fixture.dart';
 
 part 'research_responsive_cases.dart';
 part 'research_tree_cases.dart';
+part 'research_navigation_cases.dart';
 part 'research_recommendation_cases.dart';
 
 void main() {
   researchResponsiveCases();
   researchTreeCases();
+  researchNavigationCases();
   researchRecommendationCases();
   testWidgets('shows exact research data and selects only available option', (
     tester,
@@ -52,8 +58,8 @@ void main() {
     final locked = find.byKey(
       const ValueKey(('select-technology', 'woodworking')),
     );
-    expect(tester.widget<FilledButton>(available).onPressed, isNotNull);
-    expect(tester.widget<FilledButton>(locked).onPressed, isNull);
+    expect(tester.widget<AonwButton>(available).onPressed, isNotNull);
+    expect(tester.widget<AonwButton>(locked).onPressed, isNull);
 
     await tester.tap(available);
     expect(selected, TechnologyIdView.agriculture);

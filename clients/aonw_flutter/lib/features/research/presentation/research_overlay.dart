@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_button.dart';
 import '../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../design_system/widgets/aonw_panel.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
@@ -13,8 +14,11 @@ import '../application/research_state.dart';
 import '../read_model/research_view.dart';
 import 'research_browser.dart';
 import 'research_copy.dart';
+import 'research_navigation.dart';
+import 'technology_card_content.dart';
 
 part 'research_catalog.dart';
+part 'research_panel.dart';
 part 'research_recommendations.dart';
 part 'technology_option_card.dart';
 
@@ -135,107 +139,6 @@ final class ResearchOverlay extends StatelessWidget {
       ),
     ),
   );
-}
-
-final class ResearchPanel extends StatelessWidget {
-  const ResearchPanel({
-    required this.state,
-    required this.onSelect,
-    required this.onRetry,
-    this.readOnly = false,
-    super.key,
-  });
-
-  final bool readOnly;
-  final ResearchState state;
-  final ValueChanged<TechnologyIdView> onSelect;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final copy = ResearchCopy.of(context);
-    if (state.loading) {
-      return Center(
-        child: AonwProgressIndicator(
-          semanticLabel: copy.text(ResearchText.loading),
-        ),
-      );
-    }
-    final options = state.options;
-    if (options == null) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (state.failure case final failure?)
-              Text(
-                copy.failure(failure),
-                key: const ValueKey('research-error'),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            FilledButton(
-              key: const ValueKey('retry-research'),
-              onPressed: onRetry,
-              child: Text(copy.text(ResearchText.retry)),
-            ),
-          ],
-        ),
-      );
-    }
-    return _browser(options, _summary(context, copy, options));
-  }
-
-  Widget _summary(
-    BuildContext context,
-    ResearchCopy copy,
-    ResearchOptionsView options,
-  ) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      _ResearchSummary(options: options),
-      if (state.commandPending)
-        AonwProgressIndicator(
-          semanticLabel: copy.text(ResearchText.selecting),
-          compact: true,
-        ),
-      if (state.failure case final failure?)
-        Text(
-          copy.failure(failure),
-          key: const ValueKey('research-error'),
-          style: TextStyle(color: Theme.of(context).colorScheme.error),
-        ),
-      const SizedBox(height: AonwSpacing.sm),
-    ],
-  );
-
-  Widget _browser(ResearchOptionsView options, Widget header) =>
-      ResearchBrowser(
-        header: header,
-        key: ValueKey((
-          options.playerId,
-          options.stamp.mapHash,
-          options.stamp.rulesetHash,
-          options.stamp.stateDigest,
-        )),
-        options: options.options,
-        recommendations: options.recommendations.isEmpty
-            ? null
-            : _ResearchRecommendations(
-                options: options,
-                enabled: !readOnly && !state.commandPending,
-                onSelect: onSelect,
-              ),
-        catalog: _ResearchCatalog(
-          options: options.options,
-          enabled: !readOnly && !state.commandPending,
-          onSelect: onSelect,
-        ),
-        details: (option) => _TechnologyOptionCard(
-          option: option,
-          enabled: !readOnly && !state.commandPending,
-          onSelect: onSelect,
-        ),
-      );
 }
 
 final class _ResearchSummary extends StatelessWidget {

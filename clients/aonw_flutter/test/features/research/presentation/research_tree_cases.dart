@@ -38,13 +38,13 @@ void researchTreeCases() {
     final choose = find.byKey(
       const ValueKey(('select-technology', 'agriculture')),
     );
-    expect(tester.widget<FilledButton>(choose).onPressed, isNotNull);
+    expect(tester.widget<AonwButton>(choose).onPressed, isNotNull);
     await tester.tap(choose);
     expect(selected, [TechnologyIdView.agriculture]);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump();
     expect(
-      find.byKey(const ValueKey('research-tree-horizontal')),
+      find.byKey(const PageStorageKey('research-tree-horizontal')),
       findsOneWidget,
     );
     await tester.tap(
@@ -53,7 +53,7 @@ void researchTreeCases() {
     await tester.pump();
     expect(
       tester
-          .widget<FilledButton>(
+          .widget<AonwButton>(
             find.byKey(const ValueKey(('select-technology', 'woodworking'))),
           )
           .onPressed,
@@ -86,7 +86,7 @@ void researchTreeCases() {
       expect(navigation.handleCommand(MapInputCommand.cancel), isTrue);
       await tester.pump();
       expect(
-        find.byKey(const ValueKey('research-tree-horizontal')),
+        find.byKey(const PageStorageKey('research-tree-horizontal')),
         findsOneWidget,
       );
       expect(navigation.handleCommand(MapInputCommand.cancel), isTrue);
@@ -109,7 +109,7 @@ void researchTreeCases() {
       await tester.pump();
       expect(
         tester
-            .widget<FilledButton>(
+            .widget<AonwButton>(
               find.byKey(const ValueKey(('select-technology', 'agriculture'))),
             )
             .onPressed,
@@ -121,7 +121,7 @@ void researchTreeCases() {
       await tester.pump();
       expect(find.byKey(const ValueKey('research-options')), findsOneWidget);
       expect(
-        find.byKey(const ValueKey('research-tree-horizontal')),
+        find.byKey(const PageStorageKey('research-tree-horizontal')),
         findsNothing,
       );
       expect(tester.takeException(), isNull);
@@ -152,7 +152,10 @@ void researchTreeCases() {
       await tester.pumpAndSettle();
       expect(
         find.byKey(
-          const ValueKey(('research-tree-details', TechnologyIdView.fishing)),
+          const PageStorageKey((
+            'research-tree-details',
+            TechnologyIdView.fishing,
+          )),
         ),
         findsOneWidget,
       );
@@ -191,7 +194,7 @@ void researchTreeCases() {
       await tester.pumpAndSettle();
       expect(
         find.byKey(
-          const ValueKey((
+          const PageStorageKey((
             'research-tree-details',
             TechnologyIdView.nuclearPhysics,
           )),
@@ -207,6 +210,9 @@ Widget _treeApp(
   ResearchOptionsView options,
   ValueChanged<TechnologyIdView> onSelect, {
   bool pending = false,
+  bool loading = false,
+  bool readOnly = false,
+  Object session = 'test-session',
   Size size = const Size(800, 600),
   String language = 'de',
   double scale = 1.3,
@@ -219,11 +225,17 @@ Widget _treeApp(
       body: MediaQuery(
         data: MediaQueryData(size: size, textScaler: TextScaler.linear(scale)),
         child: ResearchOverlay(
-          state: ResearchState(
-            requestedRevision: 0,
-            options: options,
-            inFlightTechnology: pending ? TechnologyIdView.agriculture : null,
-          ),
+          key: ValueKey(session),
+          readOnly: readOnly,
+          state: loading
+              ? const ResearchState.loading(1)
+              : ResearchState(
+                  requestedRevision: 0,
+                  options: options,
+                  inFlightTechnology: pending
+                      ? TechnologyIdView.agriculture
+                      : null,
+                ),
           selectionRequired: false,
           open: true,
           trailingReserve: 60,
@@ -236,27 +248,33 @@ Widget _treeApp(
   ),
 );
 
-ResearchOptionsView _treeOptions({String player = 'preview-player'}) {
+ResearchOptionsView _treeOptions({
+  String player = 'preview-player',
+  SessionStampView? stamp,
+  List<ResearchOptionView>? optionList,
+}) {
   final base = testResearchOptionsView();
   return ResearchOptionsView(
-    stamp: base.stamp,
+    stamp: stamp ?? base.stamp,
     playerId: player,
     activeTechnology: null,
     scienceOverflow: 3,
     scienceYield: base.scienceYield,
-    options: [
-      _treeOption(TechnologyIdView.agriculture, []),
-      _treeOption(TechnologyIdView.woodworking, []),
-      _treeOption(TechnologyIdView.mining, [TechnologyIdView.agriculture]),
-      _treeOption(TechnologyIdView.animalHusbandry, [
-        TechnologyIdView.woodworking,
-      ]),
-      _treeOption(TechnologyIdView.hunting, [TechnologyIdView.mining]),
-      _treeOption(TechnologyIdView.fishing, [
-        TechnologyIdView.mining,
-        TechnologyIdView.animalHusbandry,
-      ]),
-    ],
+    options:
+        optionList ??
+        [
+          _treeOption(TechnologyIdView.agriculture, []),
+          _treeOption(TechnologyIdView.woodworking, []),
+          _treeOption(TechnologyIdView.mining, [TechnologyIdView.agriculture]),
+          _treeOption(TechnologyIdView.animalHusbandry, [
+            TechnologyIdView.woodworking,
+          ]),
+          _treeOption(TechnologyIdView.hunting, [TechnologyIdView.mining]),
+          _treeOption(TechnologyIdView.fishing, [
+            TechnologyIdView.mining,
+            TechnologyIdView.animalHusbandry,
+          ]),
+        ],
   );
 }
 

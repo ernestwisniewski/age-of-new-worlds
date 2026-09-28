@@ -5,6 +5,7 @@ final class _ResearchCatalog extends StatelessWidget {
     required this.options,
     required this.enabled,
     required this.onSelect,
+    super.key,
   });
 
   final List<ResearchOptionView> options;

@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../read_model/research_view.dart';
-import 'research_copy.dart';
 import 'research_tree_layout.dart';
+import 'technology_card_content.dart';
 
 part 'research_tree_edges.dart';
 part 'research_tree_geometry.dart';
@@ -63,10 +63,10 @@ final class _ResearchTreeState extends State<ResearchTree> {
       child: ClipRect(
         child: SingleChildScrollView(
           controller: _horizontal,
-          key: const ValueKey('research-tree-horizontal'),
+          key: const PageStorageKey('research-tree-horizontal'),
           scrollDirection: Axis.horizontal,
           child: SingleChildScrollView(
-            key: const ValueKey('research-tree-vertical'),
+            key: const PageStorageKey('research-tree-vertical'),
             child: RepaintBoundary(
               child: SizedBox.fromSize(
                 size: size,
@@ -121,7 +121,6 @@ final class _ResearchTreeNode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final copy = ResearchCopy.of(context);
     final colors = Theme.of(context).colorScheme;
     final border = switch (option.availability) {
       TechnologyAvailabilityView.active => colors.secondary,
@@ -141,25 +140,7 @@ final class _ResearchTreeNode extends StatelessWidget {
       ),
       child: SizedBox(
         width: double.infinity,
-        child: DefaultTextStyle(
-          style: Theme.of(context).textTheme.bodySmall!,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                copy.technology(option.technology),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              Text(copy.availability(option.availability)),
-              Text(
-                '${copy.text(ResearchText.progress)}: '
-                '${option.progress} / ${option.effectiveCost}',
-              ),
-            ],
-          ),
-        ),
+        child: TechnologyCardContent(option: option, compact: true),
       ),
     );
   }

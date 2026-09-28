@@ -19,9 +19,6 @@ final class _TechnologyOptionCard extends StatelessWidget {
     String technologies(List<TechnologyIdView> values) => values.isEmpty
         ? copy.text(ResearchText.none)
         : values.map(copy.technology).join(', ');
-    final unlocks = option.unlocks.isEmpty
-        ? copy.text(ResearchText.none)
-        : option.unlocks.map(copy.unlock).join(', ');
     final percent = option.boostDiscountBasisPoints / 100;
     return Card.outlined(
       key: ValueKey(('research-option', option.technology.name)),
@@ -30,14 +27,10 @@ final class _TechnologyOptionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            TechnologyCardContent(option: option),
+            const SizedBox(height: AonwSpacing.sm),
             Text(
-              copy.technology(option.technology),
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            Text(copy.availability(option.availability)),
-            Text(
-              '${copy.text(ResearchText.progress)}: ${option.progress} / '
-              '${option.effectiveCost} · ${copy.text(ResearchText.boost)}: '
+              '${copy.text(ResearchText.boost)}: '
               '${percent.toStringAsFixed(percent.truncateToDouble() == percent ? 0 : 2)}%',
             ),
             Text(
@@ -48,15 +41,17 @@ final class _TechnologyOptionCard extends StatelessWidget {
               '${copy.text(ResearchText.blockedBy)}: '
               '${technologies(option.blockedBy)}',
             ),
-            Text('${copy.text(ResearchText.unlocks)}: $unlocks'),
             Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: FilledButton(
+              child: AonwButton(
                 key: ValueKey(('select-technology', option.technology.name)),
                 onPressed: enabled && available
                     ? () => onSelect(option.technology)
                     : null,
-                child: Text(copy.text(ResearchText.choose)),
+                label: copy.text(ResearchText.choose),
+                disabledReason: available
+                    ? null
+                    : copy.availability(option.availability),
               ),
             ),
           ],

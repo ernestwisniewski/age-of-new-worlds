@@ -93,7 +93,7 @@ void researchRecommendationCases() {
         const ValueKey(('select-technology', 'mining')),
       );
       await tester.ensureVisible(select);
-      expect(tester.widget<FilledButton>(select).onPressed, isNull);
+      expect(tester.widget<AonwButton>(select).onPressed, isNull);
       expect(tester.takeException(), isNull);
     });
   }
