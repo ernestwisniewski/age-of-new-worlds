@@ -34,7 +34,7 @@ extension MapCoordinatorInspection on MapCoordinator {
       _empire.close(readState: () => _state, publish: _setState);
 
   void inspectHex(MapHexCoordinate coordinate) {
-    if (!_inspectionActive()) return;
+    if (_inspectableHex(coordinate) == null) return;
     final generation = _loadGeneration;
     unawaited(
       _hexInspection.inspect(

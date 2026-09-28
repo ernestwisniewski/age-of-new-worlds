@@ -14,7 +14,7 @@ final class _EndTurnAction extends StatefulWidget {
   final RecipientTurnView turn;
   final MatchTurnModeView turnMode;
   final TurnActionState action;
-  final VoidCallback onPressed;
+  final Future<void> Function() onPressed;
   final LocalAiTurnState aiTurn;
 
   @override
@@ -24,6 +24,7 @@ final class _EndTurnAction extends StatefulWidget {
 final class _EndTurnActionState extends State<_EndTurnAction>
     with SingleTickerProviderStateMixin {
   late final AnimationController _pulse;
+  var _activationPending = false;
 
   @override
   void initState() {
@@ -62,11 +63,26 @@ final class _EndTurnActionState extends State<_EndTurnAction>
   _EndTurnMode _mode(_EndTurnAction value) {
     if (value.action.inFlight ||
         value.aiTurn.blocksGameplay ||
-        value.turn.ownSubmitted) {
+        value.turn.ownSubmitted ||
+        value.turn.ownState != RecipientTurnStateView.active ||
+        value.turn.outcome.isTerminal) {
       return _EndTurnMode.waiting;
     }
     if (value.turn.canEndTurn) return _EndTurnMode.ready;
     return _EndTurnMode.action;
+  }
+
+  bool get _canActivate =>
+      !_activationPending && _mode(widget) != _EndTurnMode.waiting;
+
+  Future<void> _activate() async {
+    if (!_canActivate) return;
+    setState(() => _activationPending = true);
+    try {
+      await widget.onPressed();
+    } finally {
+      if (mounted) setState(() => _activationPending = false);
+    }
   }
 
   void _syncPulse() {
@@ -104,14 +120,13 @@ final class _EndTurnActionState extends State<_EndTurnAction>
         message: visual.tooltip,
         child: Semantics(
           button: true,
-          enabled: mode == _EndTurnMode.ready,
+          enabled: _canActivate,
           label: visual.tooltip,
           child: _interactive(
-            mode,
             GestureDetector(
               key: const ValueKey('end-turn'),
               behavior: HitTestBehavior.opaque,
-              onTap: mode == _EndTurnMode.ready ? widget.onPressed : null,
+              onTap: _canActivate ? _activate : null,
               child: AnimatedOpacity(
                 duration: duration,
                 opacity: mode == _EndTurnMode.waiting ? 0.62 : 1,
@@ -136,19 +151,18 @@ final class _EndTurnActionState extends State<_EndTurnAction>
     );
   }
 
-  Widget _interactive(_EndTurnMode mode, Widget child) =>
-      FocusableActionDetector(
-        enabled: mode == _EndTurnMode.ready,
-        actions: {
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (_) {
-              if (mode == _EndTurnMode.ready) widget.onPressed();
-              return null;
-            },
-          ),
+  Widget _interactive(Widget child) => FocusableActionDetector(
+    enabled: _canActivate,
+    actions: {
+      ActivateIntent: CallbackAction<ActivateIntent>(
+        onInvoke: (_) {
+          unawaited(_activate());
+          return null;
         },
-        child: child,
-      );
+      ),
+    },
+    child: child,
+  );
 
   Widget _button({
     required bool compact,

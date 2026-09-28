@@ -125,7 +125,7 @@ Widget _screen({
       turnMode: mode,
       action: TurnActionState(inFlight: inFlight),
       presentations: TurnPresentationQueue.start(8),
-      onEndTurn: onEnd,
+      onPrimaryAction: () async => onEnd(),
       onNavigateTurn: onNavigate,
       localAiTurn: aiTurn,
     ),

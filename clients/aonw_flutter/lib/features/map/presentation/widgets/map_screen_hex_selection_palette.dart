@@ -28,17 +28,36 @@ extension _MapScreenHexSelectionPalette on _MapScreenState {
   }
 
   void _handleHexSelectionPaletteIntent(MapHexSelectionPaletteIntent intent) {
-    if (!_routeVisible || _lifecycleState != AppLifecycleState.resumed) return;
-    if (widget.controller.networkConnection.blocksGameplay) return;
-    final state = widget.controller.state;
-    if (state is! GameSessionReady || state.localHandoff.blocksGameplay) return;
+    if (!_hexSelectionPaletteInputAvailable) return;
     switch (intent) {
       case SelectUnitHexPaletteIntent(:final unitId):
         widget.controller.selectUnit(unitId);
       case SelectCityHexPaletteIntent(:final cityId):
         widget.controller.selectCity(cityId);
-      case MapHexSelectionPaletteIntent(:final coordinate):
-        widget.controller.select(coordinate);
+      case SelectTerrainHexPaletteIntent(:final coordinate):
+        widget.controller.inspectHex(coordinate);
+      case InspectFieldImprovementHexPaletteIntent(:final coordinate):
+        widget.controller.inspectFieldImprovement(coordinate);
+      case InspectArtifactHexPaletteIntent(
+        :final coordinate,
+        :final artifactId,
+      ):
+        widget.controller.inspectArtifact(coordinate, artifactId);
+      case InspectObjectiveHexPaletteIntent(
+        :final coordinate,
+        :final objectiveId,
+      ):
+        widget.controller.inspectObjective(coordinate, objectiveId);
     }
+  }
+
+  bool get _hexSelectionPaletteInputAvailable {
+    final state = widget.controller.state;
+    return widget.interactionEnabled &&
+        _routeVisible &&
+        _lifecycleState == AppLifecycleState.resumed &&
+        !widget.controller.networkConnection.blocksGameplay &&
+        state is GameSessionReady &&
+        !state.localHandoff.blocksGameplay;
   }
 }

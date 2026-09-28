@@ -25,7 +25,7 @@ final class TurnPresentationOverlays extends StatelessWidget {
     required this.turnMode,
     required this.action,
     required this.presentations,
-    required this.onEndTurn,
+    required this.onPrimaryAction,
     this.onNavigateTurn,
     required this.localAiTurn,
     super.key,
@@ -35,7 +35,7 @@ final class TurnPresentationOverlays extends StatelessWidget {
   final MatchTurnModeView turnMode;
   final TurnActionState action;
   final TurnPresentationQueue presentations;
-  final VoidCallback onEndTurn;
+  final Future<void> Function() onPrimaryAction;
   final ValueChanged<int>? onNavigateTurn;
   final LocalAiTurnState localAiTurn;
 
@@ -48,7 +48,7 @@ final class TurnPresentationOverlays extends StatelessWidget {
           turnMode: turnMode,
           action: action,
           localAiTurn: localAiTurn,
-          onEndTurn: onEndTurn,
+          onPrimaryAction: onPrimaryAction,
           onNavigateTurn: onNavigateTurn,
         ),
       ),
@@ -62,7 +62,7 @@ final class _TurnCommandDeck extends StatelessWidget {
     required this.turn,
     required this.turnMode,
     required this.action,
-    required this.onEndTurn,
+    required this.onPrimaryAction,
     this.onNavigateTurn,
     required this.localAiTurn,
   });
@@ -70,7 +70,7 @@ final class _TurnCommandDeck extends StatelessWidget {
   final RecipientTurnView turn;
   final MatchTurnModeView turnMode;
   final TurnActionState action;
-  final VoidCallback onEndTurn;
+  final Future<void> Function() onPrimaryAction;
   final ValueChanged<int>? onNavigateTurn;
   final LocalAiTurnState localAiTurn;
 
@@ -157,7 +157,7 @@ final class _TurnCommandDeck extends StatelessWidget {
             turnMode: turnMode,
             action: action,
             aiTurn: localAiTurn,
-            onPressed: onEndTurn,
+            onPressed: onPrimaryAction,
           ),
           if (onNavigateTurn case final navigate?)
             _TurnNavigationActions(

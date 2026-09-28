@@ -299,6 +299,7 @@ final class _MapScreenState extends State<MapScreen>
           interactionEnabled: widget.interactionEnabled,
           onInput: _handleInput,
           onTurnShortcut: _handleKeyboardTurnShortcut,
+          onPrimaryTurnAction: _handleHudPrimaryTurnAction,
           onNavigateTurn: _handleHudTurnNavigation,
           canPanKeyboard: () => _keyboardMapInputAvailable,
           onOpenSettings: widget.onOpenSettings,

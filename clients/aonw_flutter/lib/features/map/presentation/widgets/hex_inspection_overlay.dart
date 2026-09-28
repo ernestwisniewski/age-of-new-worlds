@@ -10,6 +10,7 @@ import '../geometry/odd_q_flat_top_geometry.dart';
 import '../input/map_gamepad_navigation.dart';
 import 'hex_inspection_content.dart';
 import 'hex_inspection_placement.dart';
+import 'hex_object_inspection_content.dart';
 import 'map_gamepad_region.dart';
 
 final class HexInspectionOverlay extends StatelessWidget {
@@ -124,16 +125,24 @@ final class _Popover extends StatelessWidget {
     );
   }
 
-  Widget _title(AonwLocalizations l10n) => Text(
-    state is HexInspectionReady
-        ? l10n.hexInspectionKind((state as HexInspectionReady).view.kind.name)
-        : l10n.hexInspectionText('title'),
-    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-  );
+  Widget _title(AonwLocalizations l10n) => Text(switch (state) {
+    HexInspectionReady(:final view) => l10n.hexInspectionKind(view.kind.name),
+    HexObjectInspectionState() => HexObjectInspectionContent.title(
+      l10n,
+      state as HexObjectInspectionState,
+    ),
+    _ => l10n.hexInspectionText('title'),
+  }, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700));
 
   List<Widget> _body(AonwLocalizations l10n) => switch (state) {
     HexInspectionReady(:final view) => [
       HexInspectionContent(view: view, scene: scene),
+    ],
+    HexObjectInspectionState() => [
+      HexObjectInspectionContent(
+        state: state as HexObjectInspectionState,
+        player: scene.player,
+      ),
     ],
     HexInspectionLoading() => [
       AonwProgressIndicator(

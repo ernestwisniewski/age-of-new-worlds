@@ -226,6 +226,15 @@ final class MapPresentationController extends ChangeNotifier {
   void inspectHex(MapHexCoordinate coordinate) =>
       _coordinator.inspectHex(coordinate);
 
+  void inspectFieldImprovement(MapHexCoordinate coordinate) =>
+      _coordinator.inspectFieldImprovement(coordinate);
+
+  void inspectArtifact(MapHexCoordinate coordinate, String artifactId) =>
+      _coordinator.inspectArtifact(coordinate, artifactId);
+
+  void inspectObjective(MapHexCoordinate coordinate, String objectiveId) =>
+      _coordinator.inspectObjective(coordinate, objectiveId);
+
   void inspectActivity({
     ActivityCategoryView? category,
     bool earlier = false,

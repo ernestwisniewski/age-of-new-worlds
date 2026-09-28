@@ -26,7 +26,16 @@ extension _MapScreenKeyboard on _MapScreenState {
     );
   }
 
-  void _handleHudTurnNavigation(int step) {
+  Future<void> _handleHudPrimaryTurnAction() =>
+      _navigateHudTurnActions(1, endWhenEmpty: true);
+
+  void _handleHudTurnNavigation(int step) =>
+      unawaited(_navigateHudTurnActions(step));
+
+  Future<void> _navigateHudTurnActions(
+    int step, {
+    bool endWhenEmpty = false,
+  }) async {
     final controller = widget.controller;
     final game = _flameGame;
     final generation = _automaticGeneration;
@@ -35,20 +44,25 @@ extension _MapScreenKeyboard on _MapScreenState {
         identical(controller, widget.controller) &&
         identical(game, _flameGame) &&
         generation == _automaticGeneration &&
-        _routeVisible &&
-        _lifecycleState == AppLifecycleState.resumed &&
-        !_gamepadNavigation.hasOpenPanel &&
-        !controller.networkConnection.blocksGameplay &&
-        !game.hasActiveUnitEffects;
+        _hudTurnInputAvailable;
     if (!available()) return;
-    unawaited(
-      controller.navigateTurnActions(
-        step: step,
-        inputAvailable: available,
-        onFocus: game.mapCamera.centerOnHex,
-      ),
+    await controller.navigateTurnActions(
+      step: step,
+      endWhenEmpty: endWhenEmpty,
+      inputAvailable: available,
+      onFocus: game.mapCamera.centerOnHex,
     );
   }
+
+  bool get _hudTurnInputAvailable =>
+      widget.interactionEnabled &&
+      !widget.controller.readOnly &&
+      _routeVisible &&
+      _lifecycleState == AppLifecycleState.resumed &&
+      !_sessionOverlayBlocksInput &&
+      !_gamepadNavigation.hasOpenPanel &&
+      !widget.controller.networkConnection.blocksGameplay &&
+      !_flameGame.hasActiveUnitEffects;
 
   bool get _keyboardTurnInputAvailable =>
       !widget.controller.readOnly &&

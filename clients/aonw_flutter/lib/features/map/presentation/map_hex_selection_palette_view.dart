@@ -189,6 +189,9 @@ WorldArtifactView? _firstVisibleArtifactAt(
   PlayerMapView player,
   MapHexCoordinate coordinate,
 ) {
+  if (player.fog.visibilityAt(coordinate) != MapFogVisibilityView.visible) {
+    return null;
+  }
   for (final artifact in player.artifactsAt(coordinate)) {
     if (artifact.location is MapArtifactLocationView ||
         artifact.location is ExcavationArtifactLocationView) {

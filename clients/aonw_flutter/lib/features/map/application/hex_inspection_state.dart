@@ -1,3 +1,5 @@
+import '../../artifacts/read_model/artifact_view.dart';
+import '../../workers/read_model/worker_view.dart';
 import '../read_model/hex_inspection_view.dart';
 import '../read_model/map_view.dart';
 
@@ -18,6 +20,30 @@ final class HexInspectionReady extends HexInspectionState {
 final class HexInspectionFailure extends HexInspectionState {
   const HexInspectionFailure(super.coordinate, this.code);
   final HexInspectionFailureCode code;
+}
+
+/// An exact, disclosed map object, independent of the unit issuing commands.
+sealed class HexObjectInspectionState extends HexInspectionState {
+  const HexObjectInspectionState(super.coordinate);
+}
+
+final class FieldImprovementInspectionReady extends HexObjectInspectionState {
+  FieldImprovementInspectionReady(this.improvement)
+    : super(improvement.coordinate);
+
+  final FieldImprovementView improvement;
+}
+
+final class ArtifactInspectionReady extends HexObjectInspectionState {
+  const ArtifactInspectionReady(super.coordinate, this.artifact);
+
+  final WorldArtifactView artifact;
+}
+
+final class ObjectiveInspectionReady extends HexObjectInspectionState {
+  ObjectiveInspectionReady(this.objective) : super(objective.coordinate);
+
+  final MapObjectiveView objective;
 }
 
 enum HexInspectionFailureCode {

@@ -16,6 +16,7 @@ final class _ReadyMap extends StatelessWidget {
     required this.interactionEnabled,
     required this.onInput,
     required this.onTurnShortcut,
+    required this.onPrimaryTurnAction,
     required this.onNavigateTurn,
     required this.canPanKeyboard,
     required this.onOpenSettings,
@@ -41,6 +42,7 @@ final class _ReadyMap extends StatelessWidget {
   final bool interactionEnabled;
   final ValueChanged<MapInputCommand> onInput;
   final ValueChanged<MapTurnShortcut> onTurnShortcut;
+  final Future<void> Function() onPrimaryTurnAction;
   final ValueChanged<int> onNavigateTurn;
   final bool Function() canPanKeyboard;
   final VoidCallback? onOpenSettings;
@@ -169,7 +171,7 @@ final class _ReadyMap extends StatelessWidget {
             action: turnAction,
             presentations: turnPresentations,
             localAiTurn: localAiTurn,
-            onEndTurn: controller.endTurn,
+            onPrimaryAction: onPrimaryTurnAction,
             onNavigateTurn: onNavigateTurn,
           ),
         ),
