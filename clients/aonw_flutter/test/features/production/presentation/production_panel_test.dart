@@ -45,8 +45,18 @@ void main() {
         of: find.widgetWithText(ProductionChoiceCard, 'Workshop'),
         matching: find.byType(FilledButton),
       );
-      expect(find.text('cost 12 · About 5 turns'), findsOneWidget);
-      expect(find.text('cost 15 · About 5 turns'), findsOneWidget);
+      expect(
+        find.textContaining('cost 12', findRichText: true),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('cost 15', findRichText: true),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('About 5 turns', findRichText: true),
+        findsNWidgets(2),
+      );
       expect(tester.widget<FilledButton>(blocked).onPressed, isNull);
       await tester.tap(available);
 

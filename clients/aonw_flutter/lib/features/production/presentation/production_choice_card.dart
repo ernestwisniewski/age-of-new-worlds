@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_button.dart';
+import '../../../design_system/widgets/aonw_stat_chip.dart';
 import '../read_model/production_view.dart';
 import 'production_copy.dart';
 import 'production_target_artwork.dart';
@@ -86,9 +88,20 @@ final class ProductionChoiceCard extends StatelessWidget {
             style: AonwTextStyles.bodySmall,
           )
         else
-          Text(
-            '${copy.text(ProductionText.cost)} ${option.cost} · ${copy.estimate(option.forecast)}',
-            style: AonwTextStyles.bodySmall,
+          Wrap(
+            spacing: AonwSpacing.xs,
+            runSpacing: AonwSpacing.xs,
+            children: [
+              AonwStatChip(
+                label: copy.text(ProductionText.cost),
+                value: '${option.cost}',
+                icon: Icons.construction_outlined,
+              ),
+              AonwStatChip(
+                value: copy.estimate(option.forecast),
+                icon: Icons.schedule_outlined,
+              ),
+            ],
           ),
         if (resourceCost case final cost?)
           Text(cost, style: AonwTextStyles.bodySmall),
@@ -101,14 +114,14 @@ final class ProductionChoiceCard extends StatelessWidget {
 
   Widget _produce(ProductionCopy copy) => Padding(
     padding: const EdgeInsets.only(top: AonwSpacing.xs),
-    child: FilledButton(
+    child: AonwButton(
       onPressed: onProduce,
-      style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
-      child: Text(
-        copy.text(active ? ProductionText.inProgress : ProductionText.produce),
-        semanticsLabel:
-            '${copy.target(option.target)}. ${copy.text(active ? ProductionText.inProgress : ProductionText.produce)}',
+      label: copy.text(
+        active ? ProductionText.inProgress : ProductionText.produce,
       ),
+      semanticLabel:
+          '${copy.target(option.target)}. ${copy.text(active ? ProductionText.inProgress : ProductionText.produce)}',
+      disabledReason: copy.rejection(blocker ?? option.blocker),
     ),
   );
 
