@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_button.dart';
 import '../../../design_system/widgets/aonw_hud_surface.dart';
+import '../../../design_system/widgets/aonw_icon_button.dart';
 import '../../../design_system/widgets/aonw_panel.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
@@ -67,6 +68,7 @@ final class ResearchOverlay extends StatelessWidget {
                     : () => onOpenChanged?.call(false),
                 child: SafeArea(
                   child: AonwPanel(
+                    ornamented: true,
                     semanticLabel: copy.text(ResearchText.title),
                     liveRegion: selectionRequired,
                     maxWidth: 980,
@@ -112,11 +114,11 @@ final class ResearchOverlay extends StatelessWidget {
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
-      IconButton(
+      AonwIconButton(
         key: const ValueKey('close-research'),
         tooltip: copy.text(ResearchText.close),
         onPressed: onOpenChanged == null ? null : () => onOpenChanged!(false),
-        icon: const Icon(Icons.close),
+        icon: Icons.close,
       ),
     ],
   );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../design_system/widgets/aonw_button.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../read_model/research_view.dart';
@@ -9,10 +10,14 @@ import 'research_navigation.dart';
 import 'research_tree.dart';
 
 /// Navigation inside a recipient's research projection. Selecting a graph node
-/// only opens details; the supplied detail widget owns the command callback.
+/// only opens details; explicit action buttons own the command callback.
 final class ResearchBrowser extends StatefulWidget {
   const ResearchBrowser({
     required this.options,
+    required this.activeTechnology,
+    required this.estimates,
+    required this.enabled,
+    required this.onSelect,
     required this.navigation,
     required this.catalog,
     required this.details,
@@ -22,6 +27,10 @@ final class ResearchBrowser extends StatefulWidget {
   });
 
   final List<ResearchOptionView> options;
+  final TechnologyIdView? activeTechnology;
+  final Map<TechnologyIdView, int> estimates;
+  final bool enabled;
+  final ValueChanged<TechnologyIdView> onSelect;
   final ResearchNavigation navigation;
   final Widget catalog;
   final Widget? recommendations;
@@ -33,6 +42,13 @@ final class ResearchBrowser extends StatefulWidget {
 }
 
 final class _ResearchBrowserState extends State<ResearchBrowser> {
+  int _locateRequest = 0;
+
+  void _locate(TechnologyIdView technology) => setState(() {
+    _navigation.pathTarget = technology;
+    _locateRequest++;
+  });
+
   ResearchNavigation get _navigation => widget.navigation;
 
   void _back() => setState(() {
@@ -98,19 +114,37 @@ final class _ResearchBrowserState extends State<ResearchBrowser> {
       alignment: WrapAlignment.end,
       children: [
         if (!_navigation.tree && widget.recommendations != null)
-          TextButton(
+          AonwButton(
+            variant: AonwButtonVariant.quiet,
             key: const ValueKey("research-recommendations-mode"),
             onPressed: () =>
                 setState(() => _navigation.catalog = !_navigation.catalog),
-            child: Text(
-              copy.text(
-                _navigation.catalog
-                    ? ResearchText.recommendations
-                    : ResearchText.catalog,
-              ),
+            label: copy.text(
+              _navigation.catalog
+                  ? ResearchText.recommendations
+                  : ResearchText.catalog,
             ),
           ),
-        TextButton.icon(
+        if (_navigation.tree && selected == null) ...[
+          if (widget.activeTechnology case final active?)
+            AonwButton(
+              key: const ValueKey('research-locate-active'),
+              variant: AonwButtonVariant.quiet,
+              label: copy.locateActive,
+              icon: const Icon(Icons.my_location),
+              onPressed: () => _locate(active),
+            ),
+          if (_navigation.pathTarget case final target?)
+            AonwButton(
+              key: const ValueKey('research-locate-selection'),
+              variant: AonwButtonVariant.quiet,
+              label: copy.locateSelection,
+              icon: const Icon(Icons.center_focus_strong),
+              onPressed: () => _locate(target),
+            ),
+        ],
+        AonwButton(
+          variant: AonwButtonVariant.quiet,
           key: const ValueKey('research-view-mode'),
           onPressed: _navigation.tree
               ? _back
@@ -118,7 +152,7 @@ final class _ResearchBrowserState extends State<ResearchBrowser> {
           icon: Icon(
             _navigation.tree ? Icons.arrow_back : Icons.account_tree_outlined,
           ),
-          label: Text(copy.text(_modeLabel(selected))),
+          label: copy.text(_modeLabel(selected)),
         ),
       ],
     ),
@@ -141,14 +175,21 @@ final class _ResearchBrowserState extends State<ResearchBrowser> {
     }
     final tree = ResearchTree(
       options: widget.options,
+      pathTarget: _navigation.pathTarget,
+      estimates: widget.estimates,
+      enabled: widget.enabled,
+      onSelect: widget.onSelect,
+      locateRequest: _locateRequest,
       fallback: Column(
         children: [
           Text(copy.text(ResearchText.treeUnavailable)),
           Expanded(child: widget.catalog),
         ],
       ),
-      onInspect: (technology) =>
-          setState(() => _navigation.selected = technology),
+      onInspect: (technology) => setState(() {
+        _navigation.selected = technology;
+        _navigation.pathTarget = technology;
+      }),
     );
     return Stack(
       fit: StackFit.expand,

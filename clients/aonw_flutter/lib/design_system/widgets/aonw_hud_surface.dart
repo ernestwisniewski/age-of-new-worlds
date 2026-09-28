@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../aonw_button_styles.dart';
 import '../aonw_tokens.dart';
+import 'aonw_panel_ornaments.dart';
 
 enum AonwHudElevation { flat, raised, floating, modal }
 
@@ -15,7 +17,7 @@ enum AonwHudSideAction {
 }
 
 abstract final class AonwHudSideMenuLayout {
-  static const extent = 44.0;
+  static const extent = AonwSizes.minimumInteractive;
   static const itemGap = 4.0;
   static const separatorHeight = 10.0;
 
@@ -71,6 +73,7 @@ final class AonwHudSurface extends StatelessWidget {
     this.semanticLabel,
     this.liveRegion = false,
     this.maxWidth,
+    this.ornamented = false,
     this.padding = const EdgeInsets.all(AonwSpacing.md),
     this.borderRadius = const BorderRadius.all(
       Radius.circular(AonwRadii.panel),
@@ -85,12 +88,15 @@ final class AonwHudSurface extends StatelessWidget {
   final String? semanticLabel;
   final bool liveRegion;
   final double? maxWidth;
+  final bool ornamented;
   final EdgeInsetsGeometry padding;
   final BorderRadiusGeometry borderRadius;
 
   @override
   Widget build(BuildContext context) {
     final spec = _HudSurfaceSpec.forElevation(elevation);
+    final highContrast = MediaQuery.highContrastOf(context);
+    final colors = Theme.of(context).colorScheme;
     Widget content = Padding(padding: padding, child: child);
     if (maxWidth case final width?) {
       content = ConstrainedBox(
@@ -106,13 +112,17 @@ final class AonwHudSurface extends StatelessWidget {
         container: true,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: (background ?? spec.background).withAlpha(
-              spec.backgroundAlpha,
-            ),
+            color: highContrast
+                ? colors.surface
+                : (background ?? spec.background).withAlpha(
+                    spec.backgroundAlpha,
+                  ),
             borderRadius: borderRadius,
             border: Border.all(
-              color: spec.borderColor(accent).withAlpha(spec.borderAlpha),
-              width: spec.borderWidth,
+              color: highContrast
+                  ? colors.outline
+                  : spec.borderColor(accent).withAlpha(spec.borderAlpha),
+              width: highContrast ? 2 : spec.borderWidth,
             ),
             boxShadow: [
               BoxShadow(
@@ -127,7 +137,17 @@ final class AonwHudSurface extends StatelessWidget {
                 ),
             ],
           ),
-          child: Material(type: MaterialType.transparency, child: content),
+          child: Material(
+            type: MaterialType.transparency,
+            child: ornamented
+                ? Stack(
+                    children: [
+                      const Positioned.fill(child: AonwPanelOrnaments()),
+                      content,
+                    ],
+                  )
+                : content,
+          ),
         ),
       ),
     );
@@ -154,51 +174,24 @@ final class AonwHudIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = active
-        ? AonwColorTokens.brandLight
-        : AonwColorTokens.brand;
-    return Tooltip(
-      message: tooltip,
-      child: Semantics(
-        button: true,
-        selected: active,
-        enabled: onPressed != null,
-        label: tooltip,
-        excludeSemantics: true,
-        child: Material(
-          color: AonwColorTokens.background.withAlpha(205),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AonwRadii.panel),
-            side: BorderSide(
-              color: AonwColorTokens.brand.withAlpha(active ? 255 : 92),
-            ),
-          ),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              SizedBox.square(
-                dimension: 44,
-                child: InkWell(
-                  onTap: onPressed,
-                  onLongPress: onLongPress,
-                  borderRadius: BorderRadius.circular(AonwRadii.panel),
-                  child: IconTheme(
-                    data: IconThemeData(
-                      color: onPressed == null
-                          ? AonwColorTokens.textTertiary
-                          : foreground,
-                      size: 18,
-                    ),
-                    child: Center(child: icon),
-                  ),
-                ),
-              ),
-              if (badgeLabel case final label?)
-                Positioned(right: -3, top: -3, child: _HudBadge(label: label)),
-            ],
-          ),
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        IconButton(
+          tooltip: tooltip,
+          icon: icon,
+          onPressed: onPressed,
+          onLongPress: onLongPress,
+          isSelected: active,
+          style: AonwButtonStyles.icon(Theme.of(context).colorScheme),
         ),
-      ),
+        if (badgeLabel case final label?)
+          Positioned(
+            right: -3,
+            top: -3,
+            child: IgnorePointer(child: _HudBadge(label: label)),
+          ),
+      ],
     );
   }
 }

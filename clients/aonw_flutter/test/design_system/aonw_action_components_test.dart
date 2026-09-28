@@ -1,11 +1,67 @@
 import 'package:aonw_flutter/design_system/aonw_theme.dart';
 import 'package:aonw_flutter/design_system/widgets/aonw_button.dart';
+import 'package:aonw_flutter/design_system/widgets/aonw_hud_surface.dart';
+import 'package:aonw_flutter/design_system/widgets/aonw_icon_button.dart';
 import 'package:aonw_flutter/design_system/widgets/aonw_stat_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('high contrast panels stay opaque and hide decoration', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AonwTheme.darkFor(highContrast: true),
+        home: const MediaQuery(
+          data: MediaQueryData(highContrast: true),
+          child: Center(
+            child: AonwHudSurface(ornamented: true, child: Text('Research')),
+          ),
+        ),
+      ),
+    );
+    final decoration =
+        tester
+                .widget<DecoratedBox>(
+                  find.descendant(
+                    of: find.byType(AonwHudSurface),
+                    matching: find.byType(DecoratedBox),
+                  ),
+                )
+                .decoration
+            as BoxDecoration;
+    expect(decoration.color!.a, 1);
+    expect(find.byType(Image), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('icon action supports focus, tooltip and a 48px target', (
+    tester,
+  ) async {
+    var activations = 0;
+    await tester.pumpWidget(
+      _app(
+        AonwIconButton(
+          tooltip: 'Show active research',
+          icon: Icons.science_outlined,
+          onPressed: () => activations++,
+        ),
+      ),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(activations, 1);
+    final bounds = tester.getSize(find.byType(IconButton));
+    expect(bounds.height, greaterThanOrEqualTo(48));
+    expect(bounds.width, greaterThanOrEqualTo(48));
+    await tester.longPress(find.byType(AonwIconButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Show active research'), findsOneWidget);
+  });
+
   for (final variant in AonwButtonVariant.values) {
     testWidgets('${variant.name} action supports keyboard and large text', (
       tester,

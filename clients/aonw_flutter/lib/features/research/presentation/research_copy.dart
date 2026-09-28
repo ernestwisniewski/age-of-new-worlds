@@ -40,6 +40,10 @@ final class ResearchCopy {
 
   String text(ResearchText key) => _l10n.researchText(key.name);
 
+  String get locateActive => _l10n.researchLocateActive;
+
+  String get locateSelection => _l10n.researchLocateSelection;
+
   String recommendationReason(ResearchRecommendationReasonView reason) =>
       _l10n.researchRecommendationReason(reason.name);
 

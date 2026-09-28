@@ -25,6 +25,7 @@ final class _EndTurnActionState extends State<_EndTurnAction>
     with SingleTickerProviderStateMixin {
   late final AnimationController _pulse;
   var _activationPending = false;
+  var _focused = false;
 
   @override
   void initState() {
@@ -102,18 +103,12 @@ final class _EndTurnActionState extends State<_EndTurnAction>
 
   @override
   Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < 360;
     final mode = _mode(widget);
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : AonwMotion.scene;
     final visual = _EndTurnVisual.resolve(context, widget, mode);
-    final button = _button(
-      compact: compact,
-      duration: duration,
-      visual: visual,
-      mode: mode,
-    );
+    final button = _button(duration: duration, visual: visual, mode: mode);
     return FocusTraversalOrder(
       order: const NumericFocusOrder(3),
       child: Tooltip(
@@ -153,6 +148,10 @@ final class _EndTurnActionState extends State<_EndTurnAction>
 
   Widget _interactive(Widget child) => FocusableActionDetector(
     enabled: _canActivate,
+    mouseCursor: _canActivate
+        ? SystemMouseCursors.click
+        : SystemMouseCursors.basic,
+    onShowFocusHighlight: (focused) => setState(() => _focused = focused),
     actions: {
       ActivateIntent: CallbackAction<ActivateIntent>(
         onInvoke: (_) {
@@ -165,15 +164,15 @@ final class _EndTurnActionState extends State<_EndTurnAction>
   );
 
   Widget _button({
-    required bool compact,
     required Duration duration,
     required _EndTurnVisual visual,
     required _EndTurnMode mode,
   }) => AnimatedContainer(
     duration: duration,
     curve: AonwMotion.stateChange,
-    width: compact ? 96 : 136,
-    height: 48,
+    width: 136 * MediaQuery.textScalerOf(context).scale(13) / 13,
+    constraints: const BoxConstraints(minHeight: 48),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
     decoration: BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topLeft,
@@ -181,7 +180,12 @@ final class _EndTurnActionState extends State<_EndTurnAction>
         colors: visual.gradient,
       ),
       borderRadius: BorderRadius.circular(AonwRadii.button),
-      border: Border.all(color: visual.border, width: 1.4),
+      border: Border.all(
+        color: _focused
+            ? Theme.of(context).colorScheme.onSurface
+            : visual.border,
+        width: _focused ? 2.5 : 1.4,
+      ),
       boxShadow: mode == _EndTurnMode.waiting
           ? null
           : [
@@ -196,21 +200,18 @@ final class _EndTurnActionState extends State<_EndTurnAction>
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(visual.icon, size: compact ? 12 : 14, color: visual.foreground),
-        SizedBox(width: compact ? 4 : 6),
+        Icon(visual.icon, size: 16, color: visual.foreground),
+        const SizedBox(width: 6),
         Flexible(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              visual.label,
-              maxLines: 1,
-              style: TextStyle(
-                color: visual.foreground,
-                fontFamily: AonwTypography.headingFamily,
-                fontSize: compact ? 10 : 11,
-                fontWeight: FontWeight.w700,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+          child: Text(
+            visual.label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: visual.foreground,
+              fontFamily: AonwTypography.bodyFamily,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ),

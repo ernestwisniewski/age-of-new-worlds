@@ -92,6 +92,7 @@ final class ProductionOverlay extends StatelessWidget {
                 height: MediaQuery.sizeOf(context).height * 0.82,
                 child: AonwHudSurface(
                   key: const ValueKey('production-modal'),
+                  ornamented: true,
                   elevation: AonwHudElevation.modal,
                   background: AonwColorTokens.background,
                   padding: const EdgeInsets.all(AonwSpacing.md),

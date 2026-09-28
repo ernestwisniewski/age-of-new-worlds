@@ -1972,6 +1972,18 @@ abstract class AonwLocalizations {
   /// **'{code, select, requestFailed{The artifact request could not be completed.} responseIncompatible{The artifact response is incompatible.} sessionUnavailable{The local game session is unavailable.} staleRevision{The game state changed. Review the artifact and try again.} matchFinished{The match has already finished.} unitNotFound{The unit is no longer available.} unitNotControlled{The unit is not controlled by this player.} unitUnavailable{The unit is unavailable.} unitAlreadyCarryingArtifact{The unit already carries an artifact.} artifactNotFound{The artifact is no longer available.} unitNotCarryingArtifact{The unit is not carrying an artifact.} cityNotFound{The city is no longer available.} cityNotControlled{The city is not controlled by this player.} unitNotInCity{The unit is not in that city.} cityArtifactSlotFull{The city artifact slot is full.} artifactTradeActorUnavailable{This player cannot trade artifacts.} artifactTradeTargetInvalid{The target player is invalid.} artifactTradeGoldInvalid{The gold offer is invalid.} artifactTradeBlockedByWar{Artifact trade is blocked by war.} artifactTradeGoldUnavailable{The offered gold is unavailable.} offeredArtifactUnavailable{The offered artifact is unavailable.} targetArtifactSlotUnavailable{The target has no artifact slot.} stateRevisionOverflow{The game state cannot advance further.} other{The artifact request could not be completed.}}'**
   String artifactFailure(String code);
 
+  /// No description provided for @researchLocateActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Show active research'**
+  String get researchLocateActive;
+
+  /// No description provided for @researchLocateSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Show selected technology'**
+  String get researchLocateSelection;
+
   /// No description provided for @researchText.
   ///
   /// In en, this message translates to:

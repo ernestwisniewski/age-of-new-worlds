@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_button.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../../features/logistics/application/unit_logistics_state.dart';
 import '../../../features/logistics/presentation/unit_logistics_failure_messages.dart';
@@ -17,6 +18,7 @@ final class UnitActionDeck extends StatelessWidget {
     required this.onAction,
     required this.onLogisticsAction,
     this.enabled = true,
+    this.cityNames = const {},
     super.key,
   });
 
@@ -25,6 +27,7 @@ final class UnitActionDeck extends StatelessWidget {
   final ValueChanged<UnitActionKindView> onAction;
   final ValueChanged<UnitLogisticsActionView> onLogisticsAction;
   final bool enabled;
+  final Map<String, String> cityNames;
 
   @override
   Widget build(BuildContext context) {
@@ -65,11 +68,12 @@ final class UnitActionDeck extends StatelessWidget {
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ],
-          if (logistics case final logistics?)
+          if (logistics case final logistics? when _showLogistics(logistics))
             _UnitLogisticsDeck(
               state: logistics,
               enabled: enabled && !state.commandPending,
               onAction: onLogisticsAction,
+              cityNames: cityNames,
             ),
         ],
       ),
@@ -77,15 +81,23 @@ final class UnitActionDeck extends StatelessWidget {
   }
 }
 
+bool _showLogistics(UnitLogisticsState state) =>
+    state.loading ||
+    state.commandPending ||
+    state.failure != null ||
+    (state.options?.isEmpty == false);
+
 final class _UnitLogisticsDeck extends StatelessWidget {
   const _UnitLogisticsDeck({
     required this.state,
     required this.enabled,
     required this.onAction,
+    required this.cityNames,
   });
 
   final UnitLogisticsState state;
   final bool enabled;
+  final Map<String, String> cityNames;
   final ValueChanged<UnitLogisticsActionView> onAction;
 
   @override
@@ -98,32 +110,30 @@ final class _UnitLogisticsDeck extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: AonwSpacing.md),
-        Text(
-          l10n.unitActionLabel('logisticsTitle'),
-          style: Theme.of(context).textTheme.labelLarge,
-        ),
-        if (state.loading) ...[
-          const SizedBox(height: AonwSpacing.xs),
+        if (state.loading)
           AonwProgressIndicator(
             semanticLabel: l10n.unitActionLabel('logisticsLoading'),
             compact: true,
-          ),
-        ] else if (options != null) ...[
-          const SizedBox(height: AonwSpacing.xs),
-          if (options.isEmpty)
-            Text(l10n.unitActionLabel('logisticsEmpty'))
-          else
-            Wrap(
-              spacing: AonwSpacing.xs,
-              runSpacing: AonwSpacing.xs,
-              children: _logisticsButtons(
-                l10n,
-                options,
-                acceptsInput,
-                onAction,
+          )
+        else if (options != null && !options.isEmpty)
+          ExpansionTile(
+            key: const ValueKey('unit-logistics-details'),
+            tilePadding: EdgeInsets.zero,
+            title: Text(l10n.unitActionLabel('logisticsTitle')),
+            children: [
+              Wrap(
+                spacing: AonwSpacing.xs,
+                runSpacing: AonwSpacing.xs,
+                children: _logisticsButtons(
+                  l10n,
+                  options,
+                  acceptsInput,
+                  onAction,
+                  cityNames,
+                ),
               ),
-            ),
-        ],
+            ],
+          ),
         if (state.commandPending) ...[
           const SizedBox(height: AonwSpacing.sm),
           AonwProgressIndicator(
@@ -149,6 +159,7 @@ List<Widget> _logisticsButtons(
   UnitLogisticsOptionsView options,
   bool enabled,
   ValueChanged<UnitLogisticsActionView> onAction,
+  Map<String, String> cityNames,
 ) {
   final buttons = <Widget>[];
   var order = 10.0;
@@ -156,11 +167,16 @@ List<Widget> _logisticsButtons(
     buttons.add(
       FocusTraversalOrder(
         order: NumericFocusOrder(order++),
-        child: OutlinedButton.icon(
-          key: ValueKey(('unit-logistics', action.labelKey, label)),
+        child: AonwButton(
+          variant: AonwButtonVariant.secondary,
+          key: ValueKey((
+            'unit-logistics',
+            action.labelKey,
+            _actionIdentity(action),
+          )),
           onPressed: enabled ? () => onAction(action) : null,
           icon: Icon(icon),
-          label: Text(label),
+          label: label,
         ),
       ),
     );
@@ -179,7 +195,7 @@ List<Widget> _logisticsButtons(
         unitId: options.unitId,
         destinationCityId: option.cityId,
       ),
-      '${l10n.unitActionLabel('merchantRoute')} · ${option.cityId} '
+      '${l10n.unitActionLabel('merchantRoute')} · ${_cityName(l10n, cityNames, option.cityId)} '
       '(${option.totalCostUnits})',
       Icons.currency_exchange,
     );
@@ -190,7 +206,7 @@ List<Widget> _logisticsButtons(
         unitId: options.unitId,
         destinationCityId: option.cityId,
       ),
-      '${l10n.unitActionLabel('merchantTravel')} · ${option.cityId} '
+      '${l10n.unitActionLabel('merchantTravel')} · ${_cityName(l10n, cityNames, option.cityId)} '
       '(${option.totalCostUnits})',
       Icons.storefront_outlined,
     );
@@ -208,6 +224,18 @@ List<Widget> _logisticsButtons(
   }
   return buttons;
 }
+
+String _cityName(AonwLocalizations l10n, Map<String, String> names, String id) {
+  final name = names[id];
+  return name == null || name.trim().isEmpty ? l10n.cityText('title') : name;
+}
+
+Object _actionIdentity(UnitLogisticsActionView action) => switch (action) {
+  AssignMerchantRouteActionView(:final destinationCityId) => destinationCityId,
+  MoveMerchantToCityActionView(:final destinationCityId) => destinationCityId,
+  DetachTroopActionView(:final troopKind) => troopKind,
+  AutoExploreActionView(:final unitId) => unitId,
+};
 
 List<Widget> _actionButtons(
   AonwLocalizations l10n,
@@ -260,11 +288,12 @@ final class _ActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FocusTraversalOrder(
     order: NumericFocusOrder(order),
-    child: OutlinedButton.icon(
+    child: AonwButton(
+      variant: AonwButtonVariant.secondary,
       key: ValueKey(('unit-action', action.name)),
       onPressed: enabled ? () => onAction(action) : null,
       icon: Icon(icon),
-      label: Text(label),
+      label: label,
     ),
   );
 }

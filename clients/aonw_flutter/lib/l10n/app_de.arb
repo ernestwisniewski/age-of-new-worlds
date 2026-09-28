@@ -855,6 +855,8 @@
       }
     }
   },
+  "researchLocateActive": "Aktive Forschung anzeigen",
+  "researchLocateSelection": "Ausgewählte Technologie anzeigen",
   "researchText": "{key, select, recommendations{Empfehlungen} title{Forschung} open{Forschung öffnen} close{Forschung schließen} loading{Forschungsoptionen werden geladen} retry{Erneut versuchen} selecting{Technologie wird ausgewählt} selectionRequired{Wähle eine Technologie, um fortzufahren} sciencePerTurn{Wissenschaft pro Runde} overflow{Gespeicherte Wissenschaft} active{Aktive Technologie} none{Keine} cost{Kosten} progress{Fortschritt} boost{Kostenreduktion durch Förderung} prerequisites{Voraussetzungen} blockedBy{Gesperrt durch} unlocks{Schaltet frei} choose{Auswählen} tree{Technologiebaum} catalog{Forschungskatalog} backToTree{Zurück zum Baum} treeUnavailable{Das Abhängigkeitsdiagramm ist nicht verfügbar.} other{Forschung}}",
   "@researchText": {
     "placeholders": {

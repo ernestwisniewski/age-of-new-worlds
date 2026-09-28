@@ -112,30 +112,32 @@ final class ProductionChoiceCard extends StatelessWidget {
     );
   }
 
-  Widget _produce(ProductionCopy copy) => Padding(
-    padding: const EdgeInsets.only(top: AonwSpacing.xs),
-    child: AonwButton(
-      onPressed: onProduce,
-      label: copy.text(
-        active ? ProductionText.inProgress : ProductionText.produce,
-      ),
-      semanticLabel:
-          '${copy.target(option.target)}. ${copy.text(active ? ProductionText.inProgress : ProductionText.produce)}',
-      disabledReason: copy.rejection(blocker ?? option.blocker),
+  Widget _produce(ProductionCopy copy) => AonwButton(
+    onPressed: onProduce,
+    label: copy.text(
+      active ? ProductionText.inProgress : ProductionText.produce,
     ),
+    semanticLabel:
+        '${copy.target(option.target)}. ${copy.text(active ? ProductionText.inProgress : ProductionText.produce)}',
+    disabledReason: copy.rejection(blocker ?? option.blocker),
   );
 
-  Widget _actions(ProductionCopy copy) => Wrap(
-    crossAxisAlignment: WrapCrossAlignment.center,
-    children: [
-      if (onDetails != null)
-        IconButton(
-          tooltip:
-              '${copy.text(ProductionText.details)}: ${copy.target(option.target)}',
-          onPressed: onDetails,
-          icon: const Icon(Icons.help_outline),
-        ),
-      _produce(copy),
-    ],
+  Widget _actions(ProductionCopy copy) => Padding(
+    padding: const EdgeInsets.only(top: AonwSpacing.xs),
+    child: Wrap(
+      spacing: AonwSpacing.sm,
+      runSpacing: AonwSpacing.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (onDetails != null)
+          IconButton(
+            tooltip:
+                '${copy.text(ProductionText.details)}: ${copy.target(option.target)}',
+            onPressed: onDetails,
+            icon: const Icon(Icons.help_outline),
+          ),
+        _produce(copy),
+      ],
+    ),
   );
 }

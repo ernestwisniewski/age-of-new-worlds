@@ -103,11 +103,11 @@ final class _SelectionFeatureControls extends StatelessWidget {
     if (production == null || interaction.city?.managementMode != null) {
       return const SizedBox.shrink();
     }
-    return FilledButton.icon(
+    return AonwButton(
       key: const ValueKey('open-production'),
       onPressed: production.commandPending ? null : onOpenProduction,
       icon: const Icon(Icons.construction),
-      label: Text(ProductionCopy.of(context).text(ProductionText.title)),
+      label: ProductionCopy.of(context).text(ProductionText.title),
     );
   }
 

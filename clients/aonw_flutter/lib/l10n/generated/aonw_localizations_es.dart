@@ -1784,6 +1784,12 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
+  String get researchLocateActive => 'Mostrar investigación activa';
+
+  @override
+  String get researchLocateSelection => 'Mostrar tecnología seleccionada';
+
+  @override
   String researchText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
       'recommendations': 'Recomendaciones',

@@ -71,10 +71,10 @@ final class _ResearchPanelState extends State<ResearchPanel> {
                 key: const ValueKey('research-error'),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
-            FilledButton(
+            AonwButton(
               key: const ValueKey('retry-research'),
               onPressed: widget.onRetry,
-              child: Text(copy.text(ResearchText.retry)),
+              label: copy.text(ResearchText.retry),
             ),
           ],
         ),
@@ -106,32 +106,44 @@ final class _ResearchPanelState extends State<ResearchPanel> {
     ],
   );
 
-  Widget _browser(ResearchOptionsView options, Widget header) => PageStorage(
-    bucket: _navigation.storage,
-    child: ResearchBrowser(
-      header: header,
-      key: ObjectKey(_navigation),
-      navigation: _navigation,
-      options: options.options,
-      recommendations: options.recommendations.isEmpty
-          ? null
-          : _ResearchRecommendations(
-              key: const PageStorageKey('research-recommendations-scroll'),
-              options: options,
-              enabled: !widget.readOnly && !widget.state.commandPending,
-              onSelect: widget.onSelect,
-            ),
-      catalog: _ResearchCatalog(
-        key: const PageStorageKey('research-catalog-scroll'),
+  Widget _browser(ResearchOptionsView options, Widget header) {
+    final estimates = <TechnologyIdView, int>{
+      for (final recommendation in options.recommendations)
+        recommendation.technology: ?recommendation.turnsRemaining,
+    };
+    return PageStorage(
+      bucket: _navigation.storage,
+      child: ResearchBrowser(
+        header: header,
+        key: ObjectKey(_navigation),
+        navigation: _navigation,
         options: options.options,
+        activeTechnology: options.activeTechnology,
+        estimates: estimates,
         enabled: !widget.readOnly && !widget.state.commandPending,
         onSelect: widget.onSelect,
+        recommendations: options.recommendations.isEmpty
+            ? null
+            : _ResearchRecommendations(
+                key: const PageStorageKey('research-recommendations-scroll'),
+                options: options,
+                enabled: !widget.readOnly && !widget.state.commandPending,
+                onSelect: widget.onSelect,
+              ),
+        catalog: _ResearchCatalog(
+          key: const PageStorageKey('research-catalog-scroll'),
+          options: options.options,
+          estimates: estimates,
+          enabled: !widget.readOnly && !widget.state.commandPending,
+          onSelect: widget.onSelect,
+        ),
+        details: (option) => _TechnologyOptionCard(
+          option: option,
+          turnsRemaining: estimates[option.technology],
+          enabled: !widget.readOnly && !widget.state.commandPending,
+          onSelect: widget.onSelect,
+        ),
       ),
-      details: (option) => _TechnologyOptionCard(
-        option: option,
-        enabled: !widget.readOnly && !widget.state.commandPending,
-        onSelect: widget.onSelect,
-      ),
-    ),
-  );
+    );
+  }
 }

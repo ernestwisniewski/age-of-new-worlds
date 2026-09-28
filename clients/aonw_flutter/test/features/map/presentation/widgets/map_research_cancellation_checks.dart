@@ -58,7 +58,9 @@ void researchCancellationTests() {
       );
       expect(
         tester
-            .widget<IconButton>(find.byKey(const ValueKey('close-research')))
+            .widget<AonwIconButton>(
+              find.byKey(const ValueKey('close-research')),
+            )
             .onPressed,
         isNull,
       );

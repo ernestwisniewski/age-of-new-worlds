@@ -160,7 +160,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Unit preview-commander'), findsOneWidget);
+    expect(find.text('Commander'), findsOneWidget);
+    expect(find.text('Unit preview-commander'), findsNothing);
     expect(flameGame.world.selectionLayer.isVisible, isTrue);
     expect(flameGame.world.unitLayer.debugUnitCount, 1);
 
@@ -248,8 +249,9 @@ void main() {
       );
       expect(
         flameGame.world.selectionLayer.isVisible,
-        isFalse,
-        reason: 'legacy standard hover has no generic hex outline',
+        isTrue,
+        reason:
+            'disclosed terrain has inspect feedback without changing the scene',
       );
     },
   );

@@ -1,3 +1,4 @@
+import 'package:aonw_flutter/design_system/widgets/aonw_button.dart';
 import 'package:aonw_flutter/features/logistics/application/unit_logistics_state.dart';
 import 'package:aonw_flutter/features/logistics/read_model/unit_logistics_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
@@ -62,7 +63,7 @@ void main() {
       ),
     );
 
-    final fortify = tester.widget<OutlinedButton>(
+    final fortify = tester.widget<AonwButton>(
       find.byKey(const ValueKey(('unit-action', 'fortify'))),
     );
     expect(fortify.onPressed, isNull);
@@ -100,7 +101,16 @@ void main() {
         merchantRouteDestinations: const [
           MerchantDestinationOptionView(cityId: 'city-2', totalCostUnits: 12),
         ],
-        merchantTravelDestinations: const [],
+        merchantTravelDestinations: const [
+          MerchantDestinationOptionView(
+            cityId: 'unrevealed-id',
+            totalCostUnits: 9,
+          ),
+          MerchantDestinationOptionView(
+            cityId: 'blank-name',
+            totalCostUnits: 9,
+          ),
+        ],
         detachments: const [
           DetachmentOptionView(
             troopKind: LogisticsTroopKindView.warrior,
@@ -118,6 +128,7 @@ void main() {
               child: UnitActionDeck(
                 state: const ActionDeckViewState(unitId: 'unit-1'),
                 logistics: logistics,
+                cityNames: const {'city-2': 'Kraków', 'blank-name': ' '},
                 onAction: (_) {},
                 onLogisticsAction: (action) => dispatched = action,
               ),
@@ -128,10 +139,25 @@ void main() {
     );
 
     expect(find.text('Logistics'), findsOneWidget);
-    expect(find.textContaining('Assign trade route · city-2'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('unit-logistics-details')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Assign trade route · Kraków'), findsOneWidget);
+    expect(find.textContaining('city-2'), findsNothing);
+    expect(find.textContaining('unrevealed-id'), findsNothing);
+    expect(find.textContaining('Move to city · City (9)'), findsNWidgets(2));
     expect(find.textContaining('Detach troop · Warrior'), findsOneWidget);
+    await tester.ensureVisible(find.textContaining('Auto explore · 8'));
     await tester.tap(find.textContaining('Auto explore · 8'));
     expect(dispatched, isA<AutoExploreActionView>());
+    await tester.ensureVisible(
+      find.textContaining('Assign trade route · Kraków'),
+    );
+    await tester.tap(find.textContaining('Assign trade route · Kraków'));
+    expect(dispatched, isA<AssignMerchantRouteActionView>());
+    expect(
+      (dispatched! as AssignMerchantRouteActionView).destinationCityId,
+      'city-2',
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -154,7 +180,7 @@ void main() {
       ),
     );
 
-    final fortify = tester.widget<OutlinedButton>(
+    final fortify = tester.widget<AonwButton>(
       find.byKey(const ValueKey(('unit-action', 'fortify'))),
     );
     expect(fortify.onPressed, isNull);

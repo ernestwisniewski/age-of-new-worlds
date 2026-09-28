@@ -51,16 +51,25 @@ final class ProductionDetailLine extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            met == null
-                ? Icons.circle
-                : met!
-                ? Icons.check_circle_outline
-                : Icons.cancel_outlined,
-            size: met == null ? 6 : 18,
-            color: met == false
-                ? AonwColorTokens.danger
-                : AonwColorTokens.brandLight,
+          SizedBox(
+            height:
+                MediaQuery.textScalerOf(
+                  context,
+                ).scale(AonwTextStyles.body.fontSize!) *
+                1.2,
+            child: Center(
+              child: Icon(
+                met == null
+                    ? Icons.circle
+                    : met!
+                    ? Icons.check_circle_outline
+                    : Icons.cancel_outlined,
+                size: met == null ? 6 : 18,
+                color: met == false
+                    ? AonwColorTokens.danger
+                    : AonwColorTokens.brandLight,
+              ),
+            ),
           ),
           const SizedBox(width: AonwSpacing.sm),
           Expanded(child: Text(text, style: AonwTextStyles.body)),

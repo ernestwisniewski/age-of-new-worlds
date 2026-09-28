@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "regions": {
+    "corner": {
+      "source": "assets/ui/1.webp",
+      "sourceSha256": "c0bd9a3193d358ca845e63031f2739544cea1599ab539d45bb3472487a018f91",
+      "coordinatesSha256": "83f557c33f28d9a4f5984a0172c3f6a9e90f019ce947a4620bb3f8a5271af154",
+      "region": "corner.top.left.outer.webp",
+      "width": 264,
+      "height": 241,
+      "sha256": "4f982229fe5b386821b3916423c259f53590be567b7f3c16aca13afb1e034212"
+    },
+    "divider": {
+      "source": "assets/ui/3.webp",
+      "sourceSha256": "7087b6f72d0e201f7b731b4f961fc548ff0e31a67e160f946d019220eb1385bd",
+      "coordinatesSha256": "0c47f2f54972c3a36d7ada224747bd7670750045d9043549411e606969b4ed1f",
+      "region": "divider.gold.webp",
+      "width": 694,
+      "height": 59,
+      "sha256": "be70bc804da3d2b3978069d19bbd743555918b81ecb05b860ab6b6b048fd9550"
+    }
+  }
+}

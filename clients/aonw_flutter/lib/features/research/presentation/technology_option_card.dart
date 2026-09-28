@@ -5,10 +5,12 @@ final class _TechnologyOptionCard extends StatelessWidget {
     required this.option,
     required this.enabled,
     required this.onSelect,
+    this.turnsRemaining,
   });
 
   final ResearchOptionView option;
   final bool enabled;
+  final int? turnsRemaining;
   final ValueChanged<TechnologyIdView> onSelect;
 
   @override
@@ -27,7 +29,10 @@ final class _TechnologyOptionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TechnologyCardContent(option: option),
+            TechnologyCardContent(
+              option: option,
+              turnsRemaining: turnsRemaining,
+            ),
             const SizedBox(height: AonwSpacing.sm),
             Text(
               '${copy.text(ResearchText.boost)}: '

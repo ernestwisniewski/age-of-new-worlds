@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/panel_ornament_images.dart';
+
 import 'production_banner_fixture.dart';
 import 'production_details_fixture.dart';
 
@@ -64,6 +66,7 @@ void main() {
           size: sample.size,
         ),
       );
+      await preloadPanelOrnaments(tester);
       await tester.pumpAndSettle();
       final help = find.byIcon(Icons.help_outline);
       await tester.ensureVisible(help);

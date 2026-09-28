@@ -1,0 +1,189 @@
+import 'package:aonw_flutter/design_system/aonw_theme.dart';
+import 'package:aonw_flutter/design_system/widgets/aonw_button.dart';
+import 'package:aonw_flutter/features/local_game/application/local_ai_turn_state.dart';
+import 'package:aonw_flutter/features/map/presentation/widgets/map_selection_section.dart';
+import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
+import 'package:aonw_flutter/features/turns/application/turn_action_state.dart';
+import 'package:aonw_flutter/features/turns/application/turn_presentation_queue.dart';
+import 'package:aonw_flutter/features/turns/presentation/turn_hud.dart';
+import 'package:aonw_flutter/features/turns/read_model/recipient_turn_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/localized_test_app.dart';
+
+void main() {
+  for (final size in [
+    const Size(320, 568),
+    const Size(667, 375),
+    const Size(1440, 900),
+  ]) {
+    for (final locale in ['en', 'pl', 'de']) {
+      testWidgets('dock $size/$locale keeps CTA visible at 200% text', (
+        tester,
+      ) async {
+        await tester.binding.setSurfaceSize(size);
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        var commands = 0;
+        var contextActions = 0;
+        await tester.pumpWidget(
+          _screen(
+            locale: locale,
+            decisionOpen: true,
+            onCommand: () => commands++,
+            onContextAction: () => contextActions++,
+          ),
+        );
+        await tester.pumpAndSettle();
+        _expectGeometry(tester, size);
+        final lastAction = find.byKey(const ValueKey('context-action-7'));
+        await tester.ensureVisible(lastAction);
+        await tester.pumpAndSettle();
+        await tester.tap(lastAction);
+        expect(contextActions, 1);
+        _expectGeometry(tester, size);
+        await tester.tap(find.byKey(const ValueKey('end-turn')));
+        await tester.pumpAndSettle();
+        expect(commands, 1);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  for (final locale in ['pl', 'de']) {
+    testWidgets('busy CTA keeps its complete $locale label in low landscape', (
+      tester,
+    ) async {
+      const size = Size(667, 375);
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        _screen(locale: locale, decisionOpen: true, busy: true),
+      );
+      await tester.pumpAndSettle();
+      _expectGeometry(tester, size);
+      final label = tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(const ValueKey('end-turn')),
+          matching: find.byType(Text),
+        ),
+      );
+      expect(label.maxLines, isNull);
+      expect(label.overflow, isNull);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets(
+    'low landscape collapses details until expanded or preview opens',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(667, 375));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(_screen());
+      await tester.pumpAndSettle();
+      final details = find.byKey(const ValueKey('map-selection-scroll'));
+      final toggle = find.byKey(const ValueKey('toggle-selection-details'));
+      expect(details, findsNothing);
+      expect(tester.getSize(toggle), const Size(48, 48));
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(details, findsOneWidget);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(details, findsNothing);
+      await tester.pumpWidget(_screen(decisionOpen: true));
+      await tester.pumpAndSettle();
+      expect(details, findsOneWidget);
+      _expectGeometry(tester, const Size(667, 375));
+      expect(tester.takeException(), isNull);
+    },
+  );
+}
+
+void _expectGeometry(WidgetTester tester, Size viewport) {
+  final dock = tester.getRect(find.byKey(const ValueKey('map-bottom-dock')));
+  final panel = tester.getRect(
+    find.byKey(const ValueKey('map-selection-panel')),
+  );
+  final command = tester.getRect(find.byKey(const ValueKey('turn-hud')));
+  final primary = find.byKey(const ValueKey('end-turn'));
+  final primaryRect = tester.getRect(primary);
+  expect(dock.left, greaterThanOrEqualTo(88));
+  expect(dock.right, lessThanOrEqualTo(viewport.width - 22));
+  final short = viewport.height < 520 && viewport.width > viewport.height;
+  expect(dock.top, greaterThanOrEqualTo(short ? 128 : 160));
+  expect(dock.bottom, lessThanOrEqualTo(viewport.height - 32));
+  expect(panel.bottom, lessThanOrEqualTo(command.top - 8));
+  expect(primaryRect.height, greaterThanOrEqualTo(48));
+  expect(primaryRect.width, greaterThan(136));
+  expect(primary.hitTestable(), findsOneWidget);
+  expect(
+    tester.getSize(find.byKey(const ValueKey('next-turn-action'))),
+    const Size(48, 48),
+  );
+}
+
+Widget _screen({
+  String locale = 'en',
+  bool decisionOpen = false,
+  bool busy = false,
+  VoidCallback? onCommand,
+  VoidCallback? onContextAction,
+}) => LocalizedTestApp(
+  locale: Locale(locale),
+  theme: AonwTheme.dark,
+  home: Builder(
+    builder: (context) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        padding: const EdgeInsets.fromLTRB(24, 0, 12, 24),
+        textScaler: const TextScaler.linear(2),
+        disableAnimations: true,
+      ),
+      child: Scaffold(
+        body: TurnPresentationOverlays(
+          turn: _turn,
+          turnMode: MatchTurnModeView.simultaneous,
+          action: TurnActionState(inFlight: busy),
+          presentations: TurnPresentationQueue.start(8),
+          onPrimaryAction: () async => onCommand?.call(),
+          onNavigateTurn: (_) {},
+          localAiTurn: const LocalAiTurnState.idle(),
+          selection: MapSelectionSection(
+            title: 'Kraków · Legio I · Commander',
+            identity: 'commander-1',
+            decisionOpen: decisionOpen,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var index = 0; index < 8; index++)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: AonwButton(
+                      key: ValueKey('context-action-$index'),
+                      label: 'Action $index',
+                      onPressed: onContextAction ?? () {},
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
+final _turn = RecipientTurnView(
+  canEndTurn: true,
+  number: 8,
+  ownState: RecipientTurnStateView.active,
+  ownSubmitted: false,
+  requiredSubmissionCount: 3,
+  submittedCount: 2,
+  pendingAction: null,
+  outcome: GameOutcomeView(
+    condition: GameOutcomeConditionView.ongoing,
+    winnerPlayerId: null,
+    scoreByPlayerId: const {},
+  ),
+);

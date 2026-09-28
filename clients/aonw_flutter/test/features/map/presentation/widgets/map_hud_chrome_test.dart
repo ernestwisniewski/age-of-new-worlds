@@ -84,8 +84,8 @@ void main() {
       44,
     );
     expect(
-      tester.getSize(find.byKey(const ValueKey('end-turn'))),
-      const Size(96, 48),
+      tester.getSize(find.byKey(const ValueKey('end-turn'))).width,
+      closeTo(136 * 1.3, 0.01),
     );
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('open-settings'))),
@@ -93,27 +93,27 @@ void main() {
     );
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('open-objectives'))),
-      const Offset(8, 148),
+      const Offset(8, 152),
     );
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('open-research'))),
-      const Offset(8, 196),
+      const Offset(8, 204),
     );
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('open-diplomacy'))),
-      const Offset(8, 244),
+      const Offset(8, 256),
     );
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('open-activity'))),
-      const Offset(8, 340),
+      const Offset(8, 360),
     );
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('save-game'))),
-      const Offset(8, 388),
+      const Offset(8, 412),
     );
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('map-view-mode-toggle'))),
-      const Offset(8, 436),
+      const Offset(8, 464),
     );
     expect(tester.takeException(), isNull);
   });

@@ -141,6 +141,10 @@ void _isolationNavigationCases() {
       );
       await tester.tap(find.byKey(const ValueKey('research-view-mode')));
       await tester.pumpAndSettle();
+      expect(
+        tester.widget<ResearchTree>(find.byType(ResearchTree)).pathTarget,
+        isNull,
+      );
       expect(_treeScroll(tester, Axis.horizontal).pixels, 0);
       expect(_treeScroll(tester, Axis.vertical).pixels, 0);
     });
@@ -181,6 +185,10 @@ void _selectionNavigationCases() {
         )),
       ),
       findsNothing,
+    );
+    expect(
+      tester.widget<ResearchTree>(find.byType(ResearchTree)).pathTarget,
+      isNull,
     );
   });
 

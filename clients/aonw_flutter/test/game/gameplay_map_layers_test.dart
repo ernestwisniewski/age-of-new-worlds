@@ -2,6 +2,7 @@ import 'package:aonw_flutter/features/artifacts/read_model/artifact_view.dart';
 import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
 import 'package:aonw_flutter/features/map/application/map_interaction_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_render_snapshot.dart';
+import 'package:aonw_flutter/features/map/presentation/map_target_feedback.dart';
 import 'package:aonw_flutter/features/map/read_model/map_scene.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
@@ -97,7 +98,11 @@ void main() {
         game.world.selectionLayer.debugCursorUpdateCount,
         cursorUpdates + 1,
       );
-      expect(game.world.selectionLayer.isVisible, isFalse);
+      expect(game.world.selectionLayer.isVisible, isTrue);
+      expect(
+        game.world.selectionLayer.debugHoverIntent,
+        MapTargetFeedbackKind.inspect,
+      );
 
       game.replaceCursor((col: 1, row: 0));
       expect(

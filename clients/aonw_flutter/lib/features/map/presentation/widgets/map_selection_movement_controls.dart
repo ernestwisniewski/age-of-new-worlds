@@ -54,11 +54,11 @@ final class _MovementControls extends StatelessWidget {
           l10n.routeSummary(route.totalCostUnits, route.remainingMovementUnits),
         ),
         const SizedBox(height: AonwSpacing.sm),
-        FilledButton.icon(
+        AonwButton(
           key: const ValueKey('confirm-move'),
           onPressed: commandPending ? null : onConfirmMove,
           icon: const Icon(Icons.directions_walk),
-          label: Text(l10n.confirmMove),
+          label: l10n.confirmMove,
         ),
       ],
     );
@@ -72,6 +72,7 @@ final class _MoveTargetingToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FilterChip(
     key: const ValueKey('unit-move-targeting'),
+    materialTapTargetSize: MaterialTapTargetSize.padded,
     selected: active,
     label: Text(context.aonwL10n.moveTargeting),
     avatar: const Icon(Icons.directions_walk),

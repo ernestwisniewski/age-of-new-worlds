@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 
+import 'aonw_button_styles.dart';
 import 'aonw_tokens.dart';
 
 abstract final class AonwTheme {
@@ -13,9 +14,6 @@ abstract final class AonwTheme {
       contrastLevel: highContrast ? 1 : 0,
       surface: AonwColorTokens.surface,
     );
-    const minimumInteractiveSize = WidgetStatePropertyAll(
-      Size.square(AonwSizes.minimumInteractive),
-    );
     return ThemeData(
       brightness: Brightness.dark,
       colorScheme: colorScheme,
@@ -27,11 +25,18 @@ abstract final class AonwTheme {
       snackBarTheme: _snackBarTheme(),
       tooltipTheme: _tooltipTheme(),
       cardTheme: _cardTheme(),
-      iconButtonTheme: const IconButtonThemeData(
-        style: ButtonStyle(minimumSize: minimumInteractiveSize),
+      iconButtonTheme: IconButtonThemeData(
+        style: AonwButtonStyles.icon(colorScheme),
       ),
-      filledButtonTheme: _filledButtonTheme(minimumInteractiveSize),
-      outlinedButtonTheme: _outlinedButtonTheme(minimumInteractiveSize),
+      filledButtonTheme: FilledButtonThemeData(
+        style: AonwButtonStyles.action(colorScheme),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: AonwButtonStyles.action(colorScheme, outlined: true),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: AonwButtonStyles.action(colorScheme),
+      ),
     );
   }
 
@@ -81,40 +86,6 @@ abstract final class AonwTheme {
     shape: RoundedRectangleBorder(
       side: BorderSide(color: AonwColorTokens.brand.withValues(alpha: 0.48)),
       borderRadius: const BorderRadius.all(Radius.circular(AonwRadii.panel)),
-    ),
-  );
-
-  static FilledButtonThemeData _filledButtonTheme(
-    WidgetStateProperty<Size?> minimumSize,
-  ) => FilledButtonThemeData(
-    style: ButtonStyle(
-      minimumSize: minimumSize,
-      textStyle: const WidgetStatePropertyAll(AonwTextStyles.menuButton),
-      shape: const WidgetStatePropertyAll(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(AonwRadii.panel)),
-        ),
-      ),
-    ),
-  );
-
-  static OutlinedButtonThemeData _outlinedButtonTheme(
-    WidgetStateProperty<Size?> minimumSize,
-  ) => OutlinedButtonThemeData(
-    style: ButtonStyle(
-      minimumSize: minimumSize,
-      foregroundColor: const WidgetStatePropertyAll(
-        AonwColorTokens.textPrimary,
-      ),
-      textStyle: const WidgetStatePropertyAll(AonwTextStyles.actionLabel),
-      side: WidgetStatePropertyAll(
-        BorderSide(color: AonwColorTokens.brand.withValues(alpha: 0.72)),
-      ),
-      shape: const WidgetStatePropertyAll(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(AonwRadii.panel)),
-        ),
-      ),
     ),
   );
 

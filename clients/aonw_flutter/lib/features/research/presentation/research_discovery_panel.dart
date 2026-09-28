@@ -57,10 +57,10 @@ final class _DiscoveryPanel extends StatelessWidget {
               value: suppress,
               onChanged: (value) => onSuppress(value ?? false),
             ),
-            FilledButton(
+            AonwButton(
               autofocus: true,
               onPressed: onDismiss,
-              child: Text(l10n.researchDiscoveryContinue),
+              label: l10n.researchDiscoveryContinue,
             ),
           ],
         ),
@@ -82,10 +82,10 @@ final class _DiscoveryPanel extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium,
           ),
         ),
-        IconButton(
+        AonwIconButton(
           onPressed: onMinimize,
           tooltip: l10n.researchDiscoveryMinimize,
-          icon: const Icon(Icons.minimize),
+          icon: Icons.minimize,
         ),
       ],
     );

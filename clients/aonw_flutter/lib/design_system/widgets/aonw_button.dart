@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../aonw_button_styles.dart';
 import '../aonw_tokens.dart';
 import 'aonw_progress_indicator.dart';
 
@@ -16,6 +17,7 @@ final class AonwButton extends StatelessWidget {
     this.loadingLabel,
     this.disabledReason,
     this.semanticLabel,
+    this.autofocus = false,
     super.key,
   }) : assert(!loading || loadingLabel != null);
 
@@ -29,23 +31,35 @@ final class AonwButton extends StatelessWidget {
   final String? loadingLabel;
   final String? disabledReason;
   final String? semanticLabel;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
     final action = loading ? null : onPressed;
-    final style = _style(Theme.of(context).colorScheme);
+    final style = AonwButtonStyles.action(
+      Theme.of(context).colorScheme,
+      outlined: variant == AonwButtonVariant.secondary,
+      destructive: variant == AonwButtonVariant.destructive,
+    );
     final content = _content();
     final button = switch (variant) {
-      AonwButtonVariant.primary || AonwButtonVariant.destructive =>
-        FilledButton(onPressed: action, style: style, child: content),
+      AonwButtonVariant.primary ||
+      AonwButtonVariant.destructive => FilledButton(
+        onPressed: action,
+        style: style,
+        autofocus: autofocus,
+        child: content,
+      ),
       AonwButtonVariant.secondary => OutlinedButton(
         onPressed: action,
         style: style,
+        autofocus: autofocus,
         child: content,
       ),
       AonwButtonVariant.quiet => TextButton(
         onPressed: action,
         style: style,
+        autofocus: autofocus,
         child: content,
       ),
     };
@@ -109,52 +123,4 @@ final class AonwButton extends StatelessWidget {
             ],
           );
   }
-
-  ButtonStyle _style(ColorScheme colors) => ButtonStyle(
-    minimumSize: const WidgetStatePropertyAll(
-      Size.square(AonwSizes.minimumInteractive),
-    ),
-    padding: const WidgetStatePropertyAll(
-      EdgeInsets.symmetric(
-        horizontal: AonwSpacing.lg,
-        vertical: AonwSpacing.sm,
-      ),
-    ),
-    textStyle: const WidgetStatePropertyAll(
-      TextStyle(
-        fontFamily: AonwTypography.bodyFamily,
-        fontSize: 13,
-        fontWeight: FontWeight.w700,
-        fontFeatures: AonwTypography.tabularFigures,
-      ),
-    ),
-    shape: const WidgetStatePropertyAll(
-      RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(AonwRadii.button)),
-      ),
-    ),
-    side: WidgetStateProperty.resolveWith((states) {
-      if (states.contains(WidgetState.focused)) {
-        return BorderSide(color: colors.onSurface, width: 2);
-      }
-      if (variant != AonwButtonVariant.secondary) return BorderSide.none;
-      return BorderSide(
-        color: states.contains(WidgetState.disabled)
-            ? colors.onSurface.withValues(alpha: 0.25)
-            : colors.primary,
-      );
-    }),
-    backgroundColor: variant == AonwButtonVariant.destructive
-        ? WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.disabled)) return null;
-            return colors.error;
-          })
-        : null,
-    foregroundColor: variant == AonwButtonVariant.destructive
-        ? WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.disabled)) return null;
-            return colors.onError;
-          })
-        : null,
-  );
 }

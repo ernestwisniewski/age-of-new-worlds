@@ -139,6 +139,7 @@ void researchTreeCases() {
       await tester.pumpWidget(_treeApp(_treeOptions(), (_) {}, size: size));
       await tester.tap(find.byKey(const ValueKey('research-view-mode')));
       await tester.pumpAndSettle();
+      await preloadPanelOrnaments(tester);
       await expectLater(
         find.byKey(const ValueKey('tree-golden')),
         matchesGoldenFile('goldens/tree_${size.width.toInt()}.png'),
@@ -182,7 +183,7 @@ void researchTreeCases() {
       await tester.tap(find.byKey(const ValueKey('research-view-mode')));
       await tester.pumpAndSettle();
       expect(
-        find.byType(OutlinedButton),
+        find.byType(TechnologyCardContent),
         findsNWidgets(TechnologyIdView.values.length),
       );
       final last = find.byKey(
@@ -252,12 +253,13 @@ ResearchOptionsView _treeOptions({
   String player = 'preview-player',
   SessionStampView? stamp,
   List<ResearchOptionView>? optionList,
+  TechnologyIdView? active,
 }) {
   final base = testResearchOptionsView();
   return ResearchOptionsView(
     stamp: stamp ?? base.stamp,
     playerId: player,
-    activeTechnology: null,
+    activeTechnology: active,
     scienceOverflow: 3,
     scienceYield: base.scienceYield,
     options:

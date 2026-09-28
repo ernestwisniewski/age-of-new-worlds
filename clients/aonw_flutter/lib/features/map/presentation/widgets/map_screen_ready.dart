@@ -163,25 +163,8 @@ final class _ReadyMap extends StatelessWidget {
           presentation: turnPresentations.active,
           onFinished: controller.completeTurnPresentation,
         ),
-      if (!controller.readOnly)
-        Positioned.fill(
-          child: TurnPresentationOverlays(
-            turn: scene.player.turnView,
-            turnMode: scene.player.turnMode,
-            action: turnAction,
-            presentations: turnPresentations,
-            localAiTurn: localAiTurn,
-            onPrimaryAction: onPrimaryTurnAction,
-            onNavigateTurn: onNavigateTurn,
-          ),
-        ),
+      Positioned.fill(child: _bottomDock()),
       ..._mapActions(context),
-      if (interactionEnabled)
-        MapSelectionOverlay(
-          scene: scene,
-          interaction: interaction,
-          controller: controller,
-        ),
       ..._featureOverlays(),
       if (inspection case final value? when interactionEnabled)
         HexInspectionOverlay(

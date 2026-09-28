@@ -14,20 +14,31 @@ final class _LobbyPanel extends StatelessWidget {
       children: [
         _LobbyAccountPanel(controller: controller, state: state),
         const SizedBox(height: AonwSpacing.md),
-        _LobbyEntryPanel(controller: controller, state: state),
-        _LobbyProgress(state: state),
-        const SizedBox(height: AonwSpacing.lg),
-        Text(l10n.yourMatches, style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: AonwSpacing.sm),
-        if (state.matches.isEmpty)
-          Text(l10n.noMultiplayerMatches)
-        else
-          for (final match in state.matches)
-            _LobbyMatchCard(
-              controller: controller,
-              match: match,
-              busy: state.busy,
-            ),
+        AonwPanel(
+          maxWidth: 760,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _LobbyEntryPanel(controller: controller, state: state),
+              _LobbyProgress(state: state),
+              const SizedBox(height: AonwSpacing.lg),
+              Text(
+                l10n.yourMatches,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: AonwSpacing.sm),
+              if (state.matches.isEmpty)
+                Text(l10n.noMultiplayerMatches)
+              else
+                for (final match in state.matches)
+                  _LobbyMatchCard(
+                    controller: controller,
+                    match: match,
+                    busy: state.busy,
+                  ),
+            ],
+          ),
+        ),
       ],
     );
   }

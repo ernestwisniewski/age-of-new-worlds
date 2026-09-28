@@ -2,35 +2,62 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../design_system/aonw_button_styles.dart';
+import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_button.dart';
 import '../read_model/research_view.dart';
+import 'research_copy.dart';
 import 'research_tree_layout.dart';
+import 'research_tree_path.dart';
 import 'technology_card_content.dart';
 
 part 'research_tree_edges.dart';
 part 'research_tree_geometry.dart';
+part 'research_tree_node.dart';
+part 'research_tree_viewport.dart';
 
 final class ResearchTree extends StatefulWidget {
   const ResearchTree({
     required this.options,
     required this.onInspect,
     required this.fallback,
+    required this.pathTarget,
+    required this.estimates,
+    required this.enabled,
+    required this.onSelect,
+    required this.locateRequest,
     super.key,
   });
 
   final List<ResearchOptionView> options;
   final ValueChanged<TechnologyIdView> onInspect;
   final Widget fallback;
+  final TechnologyIdView? pathTarget;
+  final Map<TechnologyIdView, int> estimates;
+  final bool enabled;
+  final ValueChanged<TechnologyIdView> onSelect;
+  final int locateRequest;
 
   @override
   State<ResearchTree> createState() => _ResearchTreeState();
 }
 
 final class _ResearchTreeState extends State<ResearchTree> {
-  final _horizontal = ScrollController();
+  final _viewport = _ResearchTreeViewport();
+
+  @override
+  void didUpdateWidget(ResearchTree oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.locateRequest != oldWidget.locateRequest) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _viewport.center(context, widget.pathTarget);
+      });
+    }
+  }
 
   @override
   void dispose() {
-    _horizontal.dispose();
+    _viewport.dispose();
     super.dispose();
   }
 
@@ -50,53 +77,68 @@ final class _ResearchTreeState extends State<ResearchTree> {
     final nodeWidth = math
         .min(260 * scale, math.max(160, width - 8))
         .toDouble();
-    final nodeSize = Size(nodeWidth, _nodeHeight(context, options, nodeWidth));
+    final nodeSize = Size(
+      nodeWidth,
+      _nodeHeight(context, options, nodeWidth, widget.estimates),
+    );
     final bounds = _nodeBounds(layout, nodeSize);
+    _viewport.bounds = bounds;
+    final path = ResearchTreePath(options, widget.pathTarget);
     final size = Size(
       layout.columns.length * (nodeSize.width + 48),
       layout.columns.map((column) => column.length).reduce(math.max) *
           (nodeSize.height + 20),
     );
-    return Scrollbar(
-      controller: _horizontal,
-      thumbVisibility: true,
-      child: ClipRect(
-        child: SingleChildScrollView(
-          controller: _horizontal,
-          key: const PageStorageKey('research-tree-horizontal'),
-          scrollDirection: Axis.horizontal,
-          child: SingleChildScrollView(
-            key: const PageStorageKey('research-tree-vertical'),
-            child: RepaintBoundary(
-              child: SizedBox.fromSize(
-                size: size,
-                child: CustomPaint(
-                  painter: _ResearchTreeEdges(
-                    options: options,
-                    bounds: bounds,
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
-                  child: Stack(
-                    children: [
-                      for (final column in layout.columns)
-                        for (final option in column)
-                          Positioned.fromRect(
-                            rect: bounds[option.technology]!,
-                            child: _ResearchTreeNode(
-                              option: option,
-                              onInspect: widget.onInspect,
-                            ),
-                          ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
+    return _scrollCanvas(
+      size,
+      CustomPaint(
+        painter: _ResearchTreeEdges(
+          options: options,
+          bounds: bounds,
+          colors: Theme.of(context).colorScheme,
+          path: path,
         ),
+        child: _nodes(bounds, path),
       ),
     );
   }
+
+  Widget _nodes(Map<TechnologyIdView, Rect> bounds, ResearchTreePath path) =>
+      Stack(
+        children: [
+          for (final option in widget.options)
+            Positioned.fromRect(
+              rect: bounds[option.technology]!,
+              child: _ResearchTreeNode(
+                option: option,
+                onInspect: widget.onInspect,
+                onSelect: widget.onSelect,
+                enabled: widget.enabled,
+                turnsRemaining: widget.estimates[option.technology],
+                path: path,
+              ),
+            ),
+        ],
+      );
+
+  Widget _scrollCanvas(Size size, Widget child) => Scrollbar(
+    controller: _viewport.horizontal,
+    thumbVisibility: true,
+    child: ClipRect(
+      child: SingleChildScrollView(
+        controller: _viewport.horizontal,
+        key: const PageStorageKey('research-tree-horizontal'),
+        scrollDirection: Axis.horizontal,
+        child: SingleChildScrollView(
+          controller: _viewport.vertical,
+          key: const PageStorageKey('research-tree-vertical'),
+          child: RepaintBoundary(
+            child: SizedBox.fromSize(size: size, child: child),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 Map<TechnologyIdView, Rect> _nodeBounds(
@@ -112,36 +154,3 @@ Map<TechnologyIdView, Rect> _nodeBounds(
         nodeSize.height,
       ),
 };
-
-final class _ResearchTreeNode extends StatelessWidget {
-  const _ResearchTreeNode({required this.option, required this.onInspect});
-
-  final ResearchOptionView option;
-  final ValueChanged<TechnologyIdView> onInspect;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final border = switch (option.availability) {
-      TechnologyAvailabilityView.active => colors.secondary,
-      TechnologyAvailabilityView.available => colors.primary,
-      TechnologyAvailabilityView.unlocked => colors.tertiary,
-      _ => colors.outline,
-    };
-    return OutlinedButton(
-      key: ValueKey(('research-tree-node', option.technology.name)),
-      onPressed: () => onInspect(option.technology),
-      style: OutlinedButton.styleFrom(
-        backgroundColor: Theme.of(context).cardTheme.color ?? colors.surface,
-        foregroundColor: colors.onSurface,
-        side: BorderSide(color: border, width: 2),
-        padding: const EdgeInsets.all(12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      ),
-      child: SizedBox(
-        width: double.infinity,
-        child: TechnologyCardContent(option: option, compact: true),
-      ),
-    );
-  }
-}

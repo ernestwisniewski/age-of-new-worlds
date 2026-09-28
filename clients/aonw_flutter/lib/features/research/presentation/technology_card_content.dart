@@ -14,11 +14,15 @@ final class TechnologyCardContent extends StatelessWidget {
   const TechnologyCardContent({
     required this.option,
     this.compact = false,
+    this.turnsRemaining,
     super.key,
   });
 
   final ResearchOptionView option;
   final bool compact;
+
+  /// An estimate supplied by the recipient projection, never derived here.
+  final int? turnsRemaining;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +49,13 @@ final class TechnologyCardContent extends StatelessWidget {
           color: _stateColor(theme.colorScheme, option.availability),
           semanticsLabel: _progress(copy, option),
         ),
+        if (turnsRemaining case final turns?) ...[
+          const SizedBox(height: AonwSpacing.xs),
+          Text(
+            copy.recommendationTurns(turns),
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
         if (option.unlocks.isNotEmpty) ...[
           const SizedBox(height: AonwSpacing.sm),
           Text(
@@ -137,22 +148,13 @@ Color _stateColor(ColorScheme colors, TechnologyAvailabilityView state) =>
 double technologyCardContentHeight(
   BuildContext context,
   ResearchOptionView option,
-  double width,
-) {
+  double width, {
+  int? turnsRemaining,
+}) {
   final copy = ResearchCopy.of(context);
   final theme = Theme.of(context).textTheme;
-  double height(String text, TextStyle? style, double width, {int? maxLines}) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: maxLines,
-      ellipsis: maxLines == null ? null : '…',
-    )..layout(maxWidth: math.max(1, width));
-    final result = painter.height;
-    painter.dispose();
-    return result;
-  }
+  double height(String text, TextStyle? style, double width, {int? maxLines}) =>
+      _textHeight(context, text, style, width, maxLines: maxLines);
 
   final wide = _wideHeader(context, width);
   final titleWidth = wide
@@ -173,6 +175,14 @@ double technologyCardContentHeight(
       height(_progress(copy, option), theme.bodySmall, width) +
       AonwSpacing.xs +
       3 +
+      (turnsRemaining == null
+          ? 0
+          : AonwSpacing.xs +
+                height(
+                  copy.recommendationTurns(turnsRemaining),
+                  theme.bodySmall,
+                  width,
+                )) +
       (option.unlocks.isEmpty
           ? 0
           : AonwSpacing.sm +
@@ -182,4 +192,23 @@ double technologyCardContentHeight(
                   width,
                   maxLines: 3,
                 ));
+}
+
+double _textHeight(
+  BuildContext context,
+  String text,
+  TextStyle? style,
+  double width, {
+  int? maxLines,
+}) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: maxLines,
+    ellipsis: maxLines == null ? null : '…',
+  )..layout(maxWidth: math.max(1, width));
+  final result = painter.height;
+  painter.dispose();
+  return result;
 }

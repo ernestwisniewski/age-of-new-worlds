@@ -9,10 +9,14 @@ final class ResearchNavigation {
   bool tree = false;
   bool catalog = false;
   TechnologyIdView? selected;
+  TechnologyIdView? pathTarget;
 
   void revalidate(List<ResearchOptionView> options) {
     if (!options.any((option) => option.technology == selected)) {
       selected = null;
+    }
+    if (!options.any((option) => option.technology == pathTarget)) {
+      pathTarget = null;
     }
   }
 }

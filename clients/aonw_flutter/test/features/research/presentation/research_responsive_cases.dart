@@ -98,6 +98,7 @@ void researchResponsiveCases() {
         lessThan(TechnologyIdView.values.length),
       );
       if (sample.name != 'landscape') {
+        await preloadPanelOrnaments(tester);
         await expectLater(
           find.byKey(const ValueKey('research-golden')),
           matchesGoldenFile('goldens/research_${sample.name}.png'),

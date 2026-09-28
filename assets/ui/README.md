@@ -1,6 +1,29 @@
 # UI WebP coordinate atlases
 
-Five lossless WebP sheets preserve the source artwork at its original `1254 × 1254` resolution. They are intentionally **not imported by the game or homepage yet**: there is no `pubspec.yaml`, runtime-manifest, loader, or homepage-build entry for this directory.
+Five lossless WebP sheets preserve the source artwork at its original `1254 × 1254` resolution. The full sheets are not bundled by the game or homepage. Flutter imports only the two decorative crops described below; source coordinates remain authoritative.
+
+## Selected Flutter ornaments
+
+`tool/assets/compile/ui_ornaments.dart` converts `1/corner.top.left.outer` and
+`3/divider.gold` from JSON Hash coordinates to transparent PNGs in
+`clients/aonw_flutter/assets/ui_ornaments`. It preserves source pixels and alpha,
+rejects rotated, trimmed or out-of-bounds regions, and records source, coordinate
+and output hashes in `manifest.json`. Both crops together use about 409 KiB when
+decoded as RGBA, instead of decoding all five source sheets. No text or embedded
+button artwork is included. The runtime mirrors the corner around research and
+production panels; high-contrast mode hides these decorative layers.
+
+Run from the repository root, using the Flutter client's locked Dart packages:
+
+```sh
+dart --packages=clients/aonw_flutter/.dart_tool/package_config.json tool/assets/compile/ui_ornaments.dart build
+dart --packages=clients/aonw_flutter/.dart_tool/package_config.json tool/assets/compile/ui_ornaments.dart check
+```
+
+The source artwork is the existing repository UI artwork; this conversion does
+not introduce an external asset or change its licensing. The source files and
+their hashes remain listed below. The Flutter test suite checks the generated
+crops against their sources.
 
 The FreeTexturePacker JSON Hash files (`1.json`, `3.json`, `4.json`, `5.json`,
 and `6.json`) are the source of truth for coordinates. Coordinates use a

@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/assets/sprite_frame_id.dart';
+import '../../../design_system/widgets/aonw_button.dart';
+import '../../../design_system/widgets/aonw_icon_button.dart';
 import '../../../design_system/widgets/aonw_panel.dart';
 import '../../../design_system/widgets/aonw_sprite_thumbnail.dart';
 import '../../../l10n/l10n.dart';
@@ -66,11 +68,11 @@ final class _ResearchDiscoveryOverlayState
       alignment: Alignment.centerRight,
       child: MapGamepadRegion(
         section: MapHudSection.globalActions,
-        child: FilledButton.icon(
+        child: AonwButton(
           key: const ValueKey('restore-research-discovery'),
           onPressed: () => setState(() => _inbox.minimized = false),
           icon: const Icon(Icons.science_outlined),
-          label: Text(context.aonwL10n.researchDiscoveryRestore),
+          label: context.aonwL10n.researchDiscoveryRestore,
         ),
       ),
     ),

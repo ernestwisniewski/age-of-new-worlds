@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/panel_ornament_images.dart';
+
 import 'production_banner_fixture.dart';
 import 'production_catalog_fixture.dart';
 
@@ -54,6 +56,7 @@ void main() {
             size: sample.size,
           ),
         );
+        await preloadPanelOrnaments(tester);
         await tester.pumpAndSettle();
         if (sample.expanded) {
           final group = find.byKey(

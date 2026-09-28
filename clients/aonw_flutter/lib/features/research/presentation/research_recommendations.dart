@@ -54,8 +54,6 @@ final class _ResearchRecommendations extends StatelessWidget {
                 copy.recommendationRank(index + 1),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
-              if (recommendation.turnsRemaining case final turns?)
-                Text(copy.recommendationTurns(turns)),
               for (final reason in recommendation.reasons)
                 Text(copy.recommendationReason(reason)),
             ],
@@ -63,6 +61,7 @@ final class _ResearchRecommendations extends StatelessWidget {
         ),
         _TechnologyOptionCard(
           option: option,
+          turnsRemaining: recommendation.turnsRemaining,
           enabled: enabled,
           onSelect: onSelect,
         ),

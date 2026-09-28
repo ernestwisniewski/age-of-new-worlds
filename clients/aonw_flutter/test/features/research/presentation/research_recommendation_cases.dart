@@ -65,6 +65,7 @@ void researchRecommendationCases() {
         ),
       );
       await tester.pumpAndSettle();
+      await preloadPanelOrnaments(tester);
       await expectLater(
         find.byKey(const ValueKey('tree-golden')),
         matchesGoldenFile('goldens/recommendations_${sample.language}.png'),
