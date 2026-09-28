@@ -14,6 +14,7 @@ final class ProductionChoiceCard extends StatelessWidget {
     required this.onProduce,
     this.onDetails,
     this.resourceCost,
+    this.resourcePicker,
     this.blocker,
     super.key,
   });
@@ -23,6 +24,7 @@ final class ProductionChoiceCard extends StatelessWidget {
   final VoidCallback? onProduce;
   final VoidCallback? onDetails;
   final String? resourceCost;
+  final Widget? resourcePicker;
   final ProductionRejectionCodeView? blocker;
 
   @override
@@ -61,6 +63,11 @@ final class ProductionChoiceCard extends StatelessWidget {
                   ),
                   const SizedBox(height: AonwSpacing.xs),
                   _metadata(copy),
+                  if (resourcePicker case final picker?)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AonwSpacing.sm),
+                      child: picker,
+                    ),
                   if (!wide) _actions(copy),
                 ],
               ),

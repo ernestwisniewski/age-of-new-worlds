@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
-import '../../map/read_model/map_view.dart';
 import '../read_model/production_view.dart';
 import 'production_building_choices.dart';
 import 'production_choice_card.dart';
 import 'production_copy.dart';
+import 'production_unit_choice.dart';
 
 final class ProductionCatalog extends StatelessWidget {
   const ProductionCatalog({
@@ -43,7 +43,22 @@ final class ProductionCatalog extends StatelessWidget {
             ),
           ),
         ),
-        _section(copy.text(ProductionText.units), _units(copy)),
+        _section(copy.text(ProductionText.units), [
+          for (final unit in options.units)
+            (_) => ProductionUnitChoice(
+              key: ValueKey((
+                'production-unit',
+                options.cityId,
+                _targetKey(unit.option.target),
+              )),
+              unit: unit,
+              cityId: options.cityId,
+              active: options.isCurrent(unit.option.target),
+              enabled: enabled,
+              onAction: onAction,
+              onDetails: onDetails,
+            ),
+        ]),
         _section(copy.text(ProductionText.projects), [
           for (final option in options.projects)
             (_) => _choice(
@@ -72,57 +87,22 @@ final class ProductionCatalog extends StatelessWidget {
     );
   }
 
-  Widget _choice(
-    ProductionOptionView option,
-    ProductionActionView action, {
-    String? resourceCost,
-    ProductionRejectionCodeView? blocker,
-  }) => ProductionChoiceCard(
-    key: ValueKey((
-      'production-choice',
-      action.runtimeType,
-      _targetKey(option.target),
-      resourceCost,
-    )),
-    option: option,
-    onDetails: option.target is ProjectProductionTargetView
-        ? null
-        : () => onDetails(option.target),
-    active: options.isCurrent(option.target),
-    resourceCost: resourceCost,
-    blocker: blocker,
-    onProduce: enabled && option.blocker == null && blocker == null
-        ? () => onAction(action)
-        : null,
-  );
-
-  List<WidgetBuilder> _units(ProductionCopy copy) => [
-    for (final unit in options.units)
-      if (unit.resourceOptions.isEmpty)
-        (_) => _choice(
-          unit.option,
-          StartUnitProductionActionView(
-            cityId: options.cityId,
-            unit: (unit.option.target as UnitProductionTargetView).unit,
-            resourceOptionIndex: null,
-          ),
-        )
-      else
-        for (var index = 0; index < unit.resourceOptions.length; index++)
-          (_) => _choice(
-            unit.option,
-            StartUnitProductionActionView(
-              cityId: options.cityId,
-              unit: (unit.option.target as UnitProductionTargetView).unit,
-              resourceOptionIndex: index,
-            ),
-            resourceCost: _stockpile(copy, unit.resourceOptions[index]),
-            blocker: unit.affordableResourceOptionIndices.contains(index)
-                ? null
-                : ProductionRejectionCodeView
-                      .unitProductionMissingStrategicResource,
-          ),
-  ];
+  Widget _choice(ProductionOptionView option, ProductionActionView action) =>
+      ProductionChoiceCard(
+        key: ValueKey((
+          'production-choice',
+          action.runtimeType,
+          _targetKey(option.target),
+        )),
+        option: option,
+        onDetails: option.target is ProjectProductionTargetView
+            ? null
+            : () => onDetails(option.target),
+        active: options.isCurrent(option.target),
+        onProduce: enabled && option.blocker == null
+            ? () => onAction(action)
+            : null,
+      );
 
   Widget _specialization(
     ProductionCopy copy,
@@ -173,8 +153,3 @@ String _targetKey(ProductionTargetView target) => switch (target) {
   WonderProductionTargetView(:final wonder) => wonder,
   ProjectProductionTargetView(:final project) => project,
 };
-
-String _stockpile(ProductionCopy copy, Map<MapResource, int> value) => value
-    .entries
-    .map((entry) => '${copy.resource(entry.key)} ${entry.value}')
-    .join(' + ');
