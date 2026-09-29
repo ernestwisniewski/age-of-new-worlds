@@ -15,11 +15,13 @@ final class TechnologyCardContent extends StatelessWidget {
     required this.option,
     this.compact = false,
     this.turnsRemaining,
+    this.showUnlocks = true,
     super.key,
   });
 
   final ResearchOptionView option;
   final bool compact;
+  final bool showUnlocks;
 
   /// An estimate supplied by the recipient projection, never derived here.
   final int? turnsRemaining;
@@ -56,7 +58,7 @@ final class TechnologyCardContent extends StatelessWidget {
             style: theme.textTheme.bodySmall,
           ),
         ],
-        if (option.unlocks.isNotEmpty) ...[
+        if (showUnlocks && option.unlocks.isNotEmpty) ...[
           const SizedBox(height: AonwSpacing.sm),
           Text(
             _unlocks(copy, option),

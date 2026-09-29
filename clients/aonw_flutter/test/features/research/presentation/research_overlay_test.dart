@@ -12,6 +12,7 @@ import 'package:aonw_flutter/features/research/presentation/research_overlay.dar
 import 'package:aonw_flutter/features/research/presentation/research_tree.dart';
 import 'package:aonw_flutter/features/research/presentation/research_tree_layout.dart';
 import 'package:aonw_flutter/features/research/presentation/research_tree_path.dart';
+import 'package:aonw_flutter/features/research/presentation/research_unlock_details.dart';
 import 'package:aonw_flutter/features/research/presentation/technology_card_content.dart';
 import 'package:aonw_flutter/features/research/read_model/research_view.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +29,8 @@ part 'research_tree_interaction_cases.dart';
 part 'research_tree_path_cases.dart';
 part 'research_navigation_cases.dart';
 part 'research_recommendation_cases.dart';
+part 'research_unlock_cases.dart';
+part 'research_unlock_responsive_cases.dart';
 
 void main() {
   researchResponsiveCases();
@@ -36,6 +39,8 @@ void main() {
   researchTreePathCases();
   researchNavigationCases();
   researchRecommendationCases();
+  researchUnlockCases();
+  researchUnlockResponsiveCases();
   testWidgets('shows exact research data and selects only available option', (
     tester,
   ) async {
@@ -60,7 +65,8 @@ void main() {
     expect(find.textContaining('Science per turn: 5'), findsOneWidget);
     expect(find.textContaining('Progress: 6 / 12'), findsOneWidget);
     expect(find.textContaining('Prerequisites: Hunting'), findsOneWidget);
-    expect(find.textContaining('Unlocks: Building: Granary'), findsOneWidget);
+    expect(find.text('Unlocks'), findsOneWidget);
+    expect(find.text('Building: Granary'), findsOneWidget);
     final available = find.byKey(
       const ValueKey(('select-technology', 'agriculture')),
     );
@@ -136,6 +142,7 @@ void main() {
       find.byType(Card).evaluate().length,
       lessThan(TechnologyIdView.values.length),
     );
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);

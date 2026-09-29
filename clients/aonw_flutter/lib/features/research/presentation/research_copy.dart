@@ -71,6 +71,23 @@ final class ResearchCopy {
     },
   );
 
+  String unlockSource(TechnologyIdView technology) =>
+      _l10n.researchUnlockSource(this.technology(technology));
+
+  String unlockDescription(TechnologyUnlockView value) => switch (value.kind) {
+    TechnologyUnlockKindView.building => _l10n.productionBuildingDescription(
+      value.target,
+    ),
+    TechnologyUnlockKindView.unit => _l10n.productionUnitDescription(
+      value.target,
+    ),
+    TechnologyUnlockKindView.wonder => _l10n.productionWonderDescription(
+      value.target,
+    ),
+    TechnologyUnlockKindView.improvement ||
+    TechnologyUnlockKindView.resourceVisibility => '',
+  };
+
   String failure(ResearchFailureView failure) {
     final key = failure.rejectionCode?.name ?? failure.code.name;
     return _l10n.researchFailure(key);

@@ -8,6 +8,7 @@ void researchResponsiveCases() {
     await frames.preload([
       for (final technology in TechnologyIdView.values)
         SpriteFrameId('technology.${technology.name}'),
+      for (final unlock in _unlockSamples) researchUnlockArtwork(unlock),
     ]);
     await (FontLoader('Cinzel')..addFont(
           rootBundle.load('assets/fonts/Cinzel-VariableFont_wght.ttf'),
@@ -103,9 +104,12 @@ void researchResponsiveCases() {
           find.byKey(const ValueKey('research-golden')),
           matchesGoldenFile('goldens/research_${sample.name}.png'),
         );
-        await tester.tap(
-          find.byKey(const ValueKey(('select-technology', 'agriculture'))),
+        final select = find.byKey(
+          const ValueKey(('select-technology', 'agriculture')),
         );
+        await tester.ensureVisible(select);
+        await tester.pumpAndSettle();
+        await tester.tap(select);
         expect(selected, [TechnologyIdView.agriculture]);
       }
       expect(tester.takeException(), isNull);

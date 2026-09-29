@@ -113,35 +113,40 @@ final class _ResearchPanelState extends State<ResearchPanel> {
     };
     return PageStorage(
       bucket: _navigation.storage,
-      child: ResearchBrowser(
-        header: header,
+      child: ResearchUnlockInspector(
         key: ObjectKey(_navigation),
-        navigation: _navigation,
         options: options.options,
-        activeTechnology: options.activeTechnology,
-        estimates: estimates,
-        enabled: !widget.readOnly && !widget.state.commandPending,
-        onSelect: widget.onSelect,
-        recommendations: options.recommendations.isEmpty
-            ? null
-            : _ResearchRecommendations(
-                key: const PageStorageKey('research-recommendations-scroll'),
-                options: options,
-                enabled: !widget.readOnly && !widget.state.commandPending,
-                onSelect: widget.onSelect,
-              ),
-        catalog: _ResearchCatalog(
-          key: const PageStorageKey('research-catalog-scroll'),
+        navigation: _navigation,
+        child: ResearchBrowser(
+          header: header,
+          key: ObjectKey(_navigation),
+          navigation: _navigation,
           options: options.options,
+          activeTechnology: options.activeTechnology,
           estimates: estimates,
           enabled: !widget.readOnly && !widget.state.commandPending,
           onSelect: widget.onSelect,
-        ),
-        details: (option) => _TechnologyOptionCard(
-          option: option,
-          turnsRemaining: estimates[option.technology],
-          enabled: !widget.readOnly && !widget.state.commandPending,
-          onSelect: widget.onSelect,
+          recommendations: options.recommendations.isEmpty
+              ? null
+              : _ResearchRecommendations(
+                  key: const PageStorageKey('research-recommendations-scroll'),
+                  options: options,
+                  enabled: !widget.readOnly && !widget.state.commandPending,
+                  onSelect: widget.onSelect,
+                ),
+          catalog: _ResearchCatalog(
+            key: const PageStorageKey('research-catalog-scroll'),
+            options: options.options,
+            estimates: estimates,
+            enabled: !widget.readOnly && !widget.state.commandPending,
+            onSelect: widget.onSelect,
+          ),
+          details: (option) => _TechnologyOptionCard(
+            option: option,
+            turnsRemaining: estimates[option.technology],
+            enabled: !widget.readOnly && !widget.state.commandPending,
+            onSelect: widget.onSelect,
+          ),
         ),
       ),
     );

@@ -16,6 +16,8 @@ import '../read_model/research_view.dart';
 import 'research_browser.dart';
 import 'research_copy.dart';
 import 'research_navigation.dart';
+import 'research_unlock_inspector.dart';
+import 'research_unlock_list.dart';
 import 'technology_card_content.dart';
 
 part 'research_catalog.dart';

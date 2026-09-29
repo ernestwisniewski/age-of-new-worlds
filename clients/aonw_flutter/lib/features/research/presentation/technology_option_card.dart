@@ -32,7 +32,9 @@ final class _TechnologyOptionCard extends StatelessWidget {
             TechnologyCardContent(
               option: option,
               turnsRemaining: turnsRemaining,
+              showUnlocks: false,
             ),
+            ResearchUnlockList(option: option),
             const SizedBox(height: AonwSpacing.sm),
             Text(
               '${copy.text(ResearchText.boost)}: '

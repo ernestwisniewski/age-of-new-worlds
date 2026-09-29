@@ -18,6 +18,7 @@ final class AonwButton extends StatelessWidget {
     this.disabledReason,
     this.semanticLabel,
     this.autofocus = false,
+    this.focusNode,
     super.key,
   }) : assert(!loading || loadingLabel != null);
 
@@ -32,6 +33,7 @@ final class AonwButton extends StatelessWidget {
   final String? disabledReason;
   final String? semanticLabel;
   final bool autofocus;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -48,18 +50,21 @@ final class AonwButton extends StatelessWidget {
         onPressed: action,
         style: style,
         autofocus: autofocus,
+        focusNode: focusNode,
         child: content,
       ),
       AonwButtonVariant.secondary => OutlinedButton(
         onPressed: action,
         style: style,
         autofocus: autofocus,
+        focusNode: focusNode,
         child: content,
       ),
       AonwButtonVariant.quiet => TextButton(
         onPressed: action,
         style: style,
         autofocus: autofocus,
+        focusNode: focusNode,
         child: content,
       ),
     };
