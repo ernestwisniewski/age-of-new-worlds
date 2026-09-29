@@ -21,6 +21,7 @@ final class StrategicResourcePanel extends StatelessWidget {
     required this.onClose,
     this.onCity,
     this.onTradePartner,
+    this.opaque = false,
     super.key,
   });
 
@@ -28,6 +29,7 @@ final class StrategicResourcePanel extends StatelessWidget {
   final VoidCallback onClose;
   final ValueChanged<String>? onCity;
   final ValueChanged<String>? onTradePartner;
+  final bool opaque;
 
   @override
   Widget build(BuildContext context) => CallbackShortcuts(
@@ -37,6 +39,7 @@ final class StrategicResourcePanel extends StatelessWidget {
       child: AonwHudSurface(
         key: const ValueKey('resource-details-resources'),
         elevation: AonwHudElevation.raised,
+        opaque: opaque,
         semanticLabel: context.aonwL10n.resourceInventoryText('title'),
         child: Column(
           mainAxisSize: MainAxisSize.min,

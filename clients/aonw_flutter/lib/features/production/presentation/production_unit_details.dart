@@ -6,6 +6,7 @@ import '../read_model/production_view.dart';
 import 'production_detail_copy.dart';
 import 'production_detail_requirements.dart';
 import 'production_detail_widgets.dart';
+import 'production_requirement_link.dart';
 
 final class ProductionUnitDetails extends StatelessWidget {
   const ProductionUnitDetails({
@@ -19,6 +20,7 @@ final class ProductionUnitDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final copy = ProductionDetailCopy.of(context);
+    final scope = ProductionRequirementScope.maybeOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -46,6 +48,17 @@ final class ProductionUnitDetails extends StatelessWidget {
         ),
         _logistics(copy),
         if (effects.resourceOptions.isNotEmpty) _resources(copy),
+        if (scope != null &&
+            (effects.resourceOptions.isNotEmpty ||
+                effects.presenceResources.isNotEmpty))
+          Padding(
+            padding: const EdgeInsets.only(top: AonwSpacing.sm),
+            child: ProductionRequirementLink(
+              key: const ValueKey('inspect-required-resources'),
+              label: copy.l10n.resourceInventoryText('title'),
+              onInspect: scope.onResources,
+            ),
+          ),
       ],
     );
   }

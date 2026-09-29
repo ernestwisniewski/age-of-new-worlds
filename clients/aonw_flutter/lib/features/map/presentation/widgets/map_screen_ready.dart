@@ -71,22 +71,7 @@ final class _ReadyMap extends StatelessWidget {
   Widget build(BuildContext context) => Stack(
     children: [
       _notices(context),
-      if (_productionOpen)
-        Positioned.fill(
-          child: ProductionOverlay(
-            state: interaction.production!,
-            cityName: scene.player
-                .controlledCityById(interaction.production!.cityId)!
-                .name,
-            treasury: scene.player.economy.gold,
-            enabled:
-                !controller.readOnly &&
-                !(interaction.city?.commandPending ?? false),
-            onAction: controller.executeProductionAction,
-            onInspect: controller.inspectProduction,
-            onClose: () => controller.setProductionCatalogOpen(false),
-          ),
-        ),
+      if (_productionOpen) _production(),
       Positioned.fill(
         child: LocalHandoffOverlay(
           state: localHandoff,
@@ -116,6 +101,37 @@ final class _ReadyMap extends StatelessWidget {
         child: MapGamepadFocusRing(navigation: gamepadNavigation),
       ),
     ],
+  );
+
+  Widget _production() => Positioned.fill(
+    child: ProductionRequirementInspector(
+      key: ValueKey((
+        controller,
+        scene.player.actorPlayerId,
+        scene.player.stamp.mapHash,
+        scene.player.stamp.rulesetHash,
+        interaction.production!.cityId,
+      )),
+      contextKey: (
+        interaction.production!.cityId,
+        interaction.production!.inspection?.correlationId,
+      ),
+      player: scene.player,
+      research: research,
+      child: ProductionOverlay(
+        state: interaction.production!,
+        cityName: scene.player
+            .controlledCityById(interaction.production!.cityId)!
+            .name,
+        treasury: scene.player.economy.gold,
+        enabled:
+            !controller.readOnly &&
+            !(interaction.city?.commandPending ?? false),
+        onAction: controller.executeProductionAction,
+        onInspect: controller.inspectProduction,
+        onClose: () => controller.setProductionCatalogOpen(false),
+      ),
+    ),
   );
 
   Widget _notices(BuildContext context) => DiplomacyNoticeHost(

@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../design_system/aonw_tokens.dart';
 import '../read_model/production_ranking_view.dart';
 import '../read_model/production_view.dart';
-import 'production_building_sort.dart';
 import 'production_building_sort_control.dart';
+import 'production_catalog_preferences.dart';
 import 'production_copy.dart';
 
 /// Lazy building groups inside the production catalog's single viewport.
@@ -14,6 +14,8 @@ final class ProductionBuildingChoices extends StatefulWidget {
     required this.options,
     required this.choice,
     this.ranks = const [],
+    this.preferences,
+    this.searching = false,
     super.key,
   });
 
@@ -21,6 +23,8 @@ final class ProductionBuildingChoices extends StatefulWidget {
   final List<ProductionBuildingRankView> ranks;
   final List<ProductionOptionView> options;
   final Widget Function(ProductionOptionView) choice;
+  final ProductionCatalogPreferences? preferences;
+  final bool searching;
 
   @override
   State<ProductionBuildingChoices> createState() =>
@@ -29,17 +33,16 @@ final class ProductionBuildingChoices extends StatefulWidget {
 
 final class _ProductionBuildingChoicesState
     extends State<ProductionBuildingChoices> {
-  ProductionBuildingSort _sort = ProductionBuildingSort.recommended;
-  bool _futureOpen = false;
-  bool _completedOpen = false;
+  late ProductionCatalogPreferences _localPreferences =
+      ProductionCatalogPreferences(widget.cityId);
+  ProductionCatalogPreferences get _preferences =>
+      widget.preferences ?? _localPreferences;
 
   @override
   void didUpdateWidget(ProductionBuildingChoices oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.cityId != widget.cityId) {
-      _futureOpen = false;
-      _completedOpen = false;
-      _sort = ProductionBuildingSort.recommended;
+      _localPreferences = ProductionCatalogPreferences(widget.cityId);
     }
   }
 
@@ -47,7 +50,11 @@ final class _ProductionBuildingChoicesState
   Widget build(BuildContext context) {
     final copy = ProductionCopy.of(context);
     final (current, future, completed) = _buildingGroups(
-      _sort.order(widget.options, widget.ranks, copy.target),
+      _preferences.buildingSort.order(
+        widget.options,
+        widget.ranks,
+        copy.target,
+      ),
     );
     return SliverMainAxisGroup(
       slivers: [
@@ -55,8 +62,9 @@ final class _ProductionBuildingChoicesState
           SliverToBoxAdapter(
             child: ProductionBuildingHeader(
               title: copy.text(ProductionText.buildings),
-              sort: widget.ranks.isEmpty ? null : _sort,
-              onChanged: (mode) => setState(() => _sort = mode),
+              sort: widget.ranks.isEmpty ? null : _preferences.buildingSort,
+              onChanged: (mode) =>
+                  setState(() => _preferences.buildingSort = mode),
             ),
           ),
         if (current.isNotEmpty) _choices(current),
@@ -65,18 +73,21 @@ final class _ProductionBuildingChoicesState
             'production-future-buildings',
             copy.text(ProductionText.futureBuildings),
             copy.text(ProductionText.futureBuildingsHint),
-            (open) => setState(() => _futureOpen = open),
+            _preferences.futureOpen,
+            (open) => setState(() => _preferences.futureOpen = open),
           ),
-          if (_futureOpen) _choices(future),
+          if (widget.searching || _preferences.futureOpen) _choices(future),
         ],
         if (completed.isNotEmpty) ...[
           _disclosure(
             'production-completed-buildings',
             copy.text(ProductionText.completedBuildings),
             null,
-            (open) => setState(() => _completedOpen = open),
+            _preferences.completedOpen,
+            (open) => setState(() => _preferences.completedOpen = open),
           ),
-          if (_completedOpen) _choices(completed),
+          if (widget.searching || _preferences.completedOpen)
+            _choices(completed),
         ],
       ],
     );
@@ -86,17 +97,24 @@ final class _ProductionBuildingChoicesState
     String key,
     String title,
     String? hint,
+    bool open,
     ValueChanged<bool> onChanged,
   ) => SliverToBoxAdapter(
-    child: ExpansionTile(
-      key: ValueKey((key, widget.cityId)),
-      tilePadding: EdgeInsets.zero,
-      title: Text(title, style: AonwTextStyles.bodyStrong),
-      subtitle: hint == null
-          ? null
-          : Text(hint, style: AonwTextStyles.bodySmall),
-      onExpansionChanged: onChanged,
-    ),
+    child: widget.searching
+        ? Padding(
+            padding: const EdgeInsets.symmetric(vertical: AonwSpacing.sm),
+            child: Text(title, style: AonwTextStyles.bodyStrong),
+          )
+        : ExpansionTile(
+            key: ValueKey((key, widget.cityId)),
+            tilePadding: EdgeInsets.zero,
+            initiallyExpanded: open,
+            title: Text(title, style: AonwTextStyles.bodyStrong),
+            subtitle: hint == null
+                ? null
+                : Text(hint, style: AonwTextStyles.bodySmall),
+            onExpansionChanged: onChanged,
+          ),
   );
 
   Widget _choices(List<ProductionOptionView> values) => SliverList.builder(

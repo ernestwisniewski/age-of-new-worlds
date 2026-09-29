@@ -3,16 +3,20 @@ import 'package:flutter/material.dart';
 import '../../../design_system/aonw_tokens.dart';
 import '../read_model/production_view.dart';
 import 'production_building_choices.dart';
+import 'production_catalog_filter.dart';
+import 'production_catalog_preferences.dart';
+import 'production_catalog_search.dart';
 import 'production_choice_card.dart';
 import 'production_copy.dart';
 import 'production_unit_choice.dart';
 
-final class ProductionCatalog extends StatelessWidget {
+final class ProductionCatalog extends StatefulWidget {
   const ProductionCatalog({
     required this.options,
     required this.enabled,
     required this.onAction,
     required this.onDetails,
+    required this.preferences,
     this.header,
     super.key,
   });
@@ -22,70 +26,151 @@ final class ProductionCatalog extends StatelessWidget {
   final ValueChanged<ProductionActionView> onAction;
   final ValueChanged<ProductionTargetView> onDetails;
   final Widget? header;
+  final ProductionCatalogPreferences preferences;
+
+  @override
+  State<ProductionCatalog> createState() => _ProductionCatalogState();
+}
+
+final class _ProductionCatalogState extends State<ProductionCatalog> {
+  late final _search = TextEditingController(text: widget.preferences.query);
+  late final _scroll = ScrollController(
+    initialScrollOffset: widget.preferences.scrollOffset,
+    keepScrollOffset: false,
+  )..addListener(_rememberScroll);
+
+  @override
+  void initState() {
+    super.initState();
+    widget.preferences.reconcile(widget.options);
+  }
+
+  @override
+  void didUpdateWidget(ProductionCatalog oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    widget.preferences.reconcile(widget.options);
+    if (!identical(oldWidget.preferences, widget.preferences)) {
+      _search.text = widget.preferences.query;
+      if (_scroll.hasClients) _scroll.jumpTo(widget.preferences.scrollOffset);
+    }
+  }
+
+  void _rememberScroll() => widget.preferences.scrollOffset = _scroll.offset;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _searchChanged(String value) {
+    setState(() => widget.preferences.query = value);
+    widget.preferences.scrollOffset = 0;
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
 
   @override
   Widget build(BuildContext context) {
     final copy = ProductionCopy.of(context);
-    return CustomScrollView(
-      key: const ValueKey('production-catalog-scroll'),
-      slivers: [
-        if (header != null) SliverToBoxAdapter(child: header),
-        ProductionBuildingChoices(
-          cityId: options.cityId,
-          options: options.buildings,
-          ranks: options.buildingRanks,
-          choice: (option) => _choice(
-            option,
-            StartBuildingActionView(
-              cityId: options.cityId,
-              building:
-                  (option.target as BuildingProductionTargetView).building,
-            ),
+    return Column(
+      children: [
+        ProductionCatalogSearch(controller: _search, onChanged: _searchChanged),
+        Expanded(
+          child: CustomScrollView(
+            key: const ValueKey('production-catalog-scroll'),
+            controller: _scroll,
+            slivers: _slivers(copy),
           ),
         ),
-        _section(copy.text(ProductionText.units), [
-          for (final unit in options.units)
-            (_) => ProductionUnitChoice(
-              key: ValueKey((
-                'production-unit',
-                options.cityId,
-                _targetKey(unit.option.target),
-              )),
-              unit: unit,
-              cityId: options.cityId,
-              active: options.isCurrent(unit.option.target),
-              enabled: enabled,
-              onAction: onAction,
-              onDetails: onDetails,
-            ),
-        ]),
-        _section(copy.text(ProductionText.projects), [
-          for (final option in options.projects)
-            (_) => _choice(
-              option,
-              StartCityProjectActionView(
-                cityId: options.cityId,
-                project: (option.target as ProjectProductionTargetView).project,
-              ),
-            ),
-        ]),
-        _section(copy.text(ProductionText.wonders), [
-          for (final option in options.wonders)
-            (_) => _choice(
-              option,
-              StartWonderActionView(
-                cityId: options.cityId,
-                wonder: (option.target as WonderProductionTargetView).wonder,
-              ),
-            ),
-        ]),
-        _section(copy.text(ProductionText.specializations), [
-          for (final option in options.specializations)
-            (_) => _specialization(copy, option),
-        ]),
       ],
     );
   }
+
+  List<Widget> _slivers(ProductionCopy copy) {
+    final options = widget.options;
+    final query = widget.preferences.query;
+    final results = ProductionCatalogFilter(options, copy, query);
+    return [
+      if (widget.header != null) SliverToBoxAdapter(child: widget.header),
+      if (results.isEmpty && query.trim().isNotEmpty) _emptySearch(copy),
+      _buildings(results),
+      _units(copy, results),
+      _section(copy.text(ProductionText.projects), [
+        for (final option in results.projects)
+          (_) => _choice(
+            option,
+            StartCityProjectActionView(
+              cityId: options.cityId,
+              project: (option.target as ProjectProductionTargetView).project,
+            ),
+          ),
+      ]),
+      _section(copy.text(ProductionText.wonders), [
+        for (final option in results.wonders)
+          (_) => _choice(
+            option,
+            StartWonderActionView(
+              cityId: options.cityId,
+              wonder: (option.target as WonderProductionTargetView).wonder,
+            ),
+          ),
+      ]),
+      _section(copy.text(ProductionText.specializations), [
+        for (final option in results.specializations)
+          (_) => _specialization(copy, option),
+      ]),
+      const SliverToBoxAdapter(child: SizedBox(height: AonwSpacing.md)),
+    ];
+  }
+
+  Widget _emptySearch(ProductionCopy copy) => SliverToBoxAdapter(
+    child: Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AonwSpacing.md),
+        child: Text(
+          copy.text(ProductionText.noSearchResults),
+          key: const ValueKey('production-no-search-results'),
+        ),
+      ),
+    ),
+  );
+
+  Widget _buildings(ProductionCatalogFilter results) =>
+      ProductionBuildingChoices(
+        cityId: widget.options.cityId,
+        preferences: widget.preferences,
+        searching: widget.preferences.query.trim().isNotEmpty,
+        options: results.buildings,
+        ranks: widget.options.buildingRanks,
+        choice: (option) => _choice(
+          option,
+          StartBuildingActionView(
+            cityId: widget.options.cityId,
+            building: (option.target as BuildingProductionTargetView).building,
+          ),
+        ),
+      );
+
+  Widget _units(ProductionCopy copy, ProductionCatalogFilter results) =>
+      _section(copy.text(ProductionText.units), [
+        for (final unit in results.units)
+          (_) => ProductionUnitChoice(
+            key: ValueKey((
+              'production-unit',
+              widget.options.cityId,
+              _targetKey(unit.option.target),
+            )),
+            unit: unit,
+            preferences: widget.preferences,
+            cityId: widget.options.cityId,
+            active: widget.options.isCurrent(unit.option.target),
+            enabled: widget.enabled,
+            onAction: widget.onAction,
+            onDetails: widget.onDetails,
+          ),
+      ]);
 
   Widget _choice(ProductionOptionView option, ProductionActionView action) =>
       ProductionChoiceCard(
@@ -97,10 +182,10 @@ final class ProductionCatalog extends StatelessWidget {
         option: option,
         onDetails: option.target is ProjectProductionTargetView
             ? null
-            : () => onDetails(option.target),
-        active: options.isCurrent(option.target),
-        onProduce: enabled && option.blocker == null
-            ? () => onAction(action)
+            : () => widget.onDetails(option.target),
+        active: widget.options.isCurrent(option.target),
+        onProduce: widget.enabled && option.blocker == null
+            ? () => widget.onAction(action)
             : null,
       );
 
@@ -112,10 +197,10 @@ final class ProductionCatalog extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: AonwSpacing.sm),
       child: OutlinedButton(
-        onPressed: enabled && option.blocker == null
-            ? () => onAction(
+        onPressed: widget.enabled && option.blocker == null
+            ? () => widget.onAction(
                 SetCitySpecializationActionView(
-                  cityId: options.cityId,
+                  cityId: widget.options.cityId,
                   specialization: option.specialization,
                 ),
               )
@@ -135,7 +220,10 @@ Widget _section(String title, List<WidgetBuilder> rows) => SliverMainAxisGroup(
     if (rows.isNotEmpty) ...[
       SliverToBoxAdapter(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AonwSpacing.sm),
+          padding: const EdgeInsets.only(
+            top: AonwSpacing.md,
+            bottom: AonwSpacing.sm,
+          ),
           child: Text(title, style: AonwTextStyles.sectionHeader),
         ),
       ),

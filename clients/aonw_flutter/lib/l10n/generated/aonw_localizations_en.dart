@@ -1611,6 +1611,9 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'inProgress': 'In progress',
       'details': 'Details',
       'completed': 'Completed in this city',
+      'search': 'Search production',
+      'clearSearch': 'Clear search',
+      'noSearchResults': 'No matching production',
       'other': 'Production',
     });
     return '$_temp0';

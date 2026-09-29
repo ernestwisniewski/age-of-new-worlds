@@ -1643,6 +1643,9 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'inProgress': 'Bezig',
       'details': 'Details',
       'completed': 'Voltooid in deze stad',
+      'search': 'Productie zoeken',
+      'clearSearch': 'Zoekopdracht wissen',
+      'noSearchResults': 'Geen overeenkomende productie',
       'other': 'Productie',
     });
     return '$_temp0';

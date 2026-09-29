@@ -34,6 +34,9 @@ enum ProductionText {
   futureBuildings,
   futureBuildingsHint,
   completedBuildings,
+  search,
+  clearSearch,
+  noSearchResults,
 }
 
 final class ProductionCopy {

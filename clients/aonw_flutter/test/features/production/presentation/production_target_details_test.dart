@@ -129,14 +129,20 @@ void main() {
             );
             await tester.pumpAndSettle();
             final help = find.byIcon(Icons.help_outline);
+            final catalogScroll = find
+                .descendant(
+                  of: find.byKey(const ValueKey('production-catalog-scroll')),
+                  matching: find.byType(Scrollable),
+                )
+                .first;
             await tester.scrollUntilVisible(
               help,
               250,
-              scrollable: find.byType(Scrollable).first,
+              scrollable: catalogScroll,
             );
             await tester.pumpAndSettle();
             final catalogPosition = tester
-                .state<ScrollableState>(find.byType(Scrollable).first)
+                .state<ScrollableState>(catalogScroll)
                 .position;
             final catalogOffset = catalogPosition.pixels;
             await tester.tap(help);

@@ -1652,6 +1652,9 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'inProgress': 'En curso',
       'details': 'Detalles',
       'completed': 'Completado en esta ciudad',
+      'search': 'Buscar producción',
+      'clearSearch': 'Borrar búsqueda',
+      'noSearchResults': 'No hay producción coincidente',
       'other': 'Producción',
     });
     return '$_temp0';

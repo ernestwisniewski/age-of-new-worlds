@@ -6,9 +6,10 @@ import '../application/production_state.dart';
 import '../read_model/production_view.dart';
 import 'production_active_banner.dart';
 import 'production_catalog.dart';
+import 'production_catalog_preferences.dart';
 import 'production_copy.dart';
 
-final class ProductionPanel extends StatelessWidget {
+final class ProductionPanel extends StatefulWidget {
   const ProductionPanel({
     required this.state,
     required this.onAction,
@@ -29,6 +30,23 @@ final class ProductionPanel extends StatelessWidget {
   final VoidCallback? onClose;
 
   @override
+  State<ProductionPanel> createState() => _ProductionPanelState();
+}
+
+final class _ProductionPanelState extends State<ProductionPanel> {
+  late ProductionCatalogPreferences _preferences = ProductionCatalogPreferences(
+    widget.state.cityId,
+  );
+
+  @override
+  void didUpdateWidget(ProductionPanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.state.cityId != widget.state.cityId) {
+      _preferences = ProductionCatalogPreferences(widget.state.cityId);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final copy = ProductionCopy.of(context);
@@ -41,19 +59,20 @@ final class ProductionPanel extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _header(context, copy),
-            if (state.loading)
+            const SizedBox(height: AonwSpacing.sm),
+            if (widget.state.loading)
               AonwProgressIndicator(
                 semanticLabel: copy.text(ProductionText.loading),
                 compact: true,
               )
-            else if (state.options case final options?)
+            else if (widget.state.options case final options?)
               ..._content(options, compact),
-            if (state.commandPending)
+            if (widget.state.commandPending)
               AonwProgressIndicator(
                 semanticLabel: copy.text(ProductionText.executing),
                 compact: true,
               ),
-            if (state.failure case final failure?)
+            if (widget.state.failure case final failure?)
               Text(
                 copy.failure(failure),
                 key: const ValueKey('production-error'),
@@ -75,34 +94,38 @@ final class ProductionPanel extends StatelessWidget {
               copy.text(ProductionText.title),
               style: AonwTextStyles.screenTitle,
             ),
-            if (cityName case final name?)
+            if (widget.cityName case final name?)
               Text(name, style: AonwTextStyles.cardTitle),
           ],
         ),
       ),
-      if (onClose != null)
+      if (widget.onClose != null)
         IconButton(
           key: const ValueKey('close-production'),
           tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          onPressed: state.commandPending ? null : onClose,
+          onPressed: widget.state.commandPending ? null : widget.onClose,
           icon: const Icon(Icons.close),
         ),
     ],
   );
 
   List<Widget> _content(ProductionOptionsView options, bool compact) {
-    final acceptsInput = enabled && !state.commandPending;
+    final acceptsInput = widget.enabled && !widget.state.commandPending;
     final overview = Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ProductionActiveBanner(
           options: options,
           enabled: acceptsInput,
-          onAction: onAction,
-          treasury: treasury,
+          onAction: widget.onAction,
+          treasury: widget.treasury,
         ),
-        if (state.resources case final resources?)
-          _ResourceSummary(resources: resources),
+        if (widget.state.resources case final resources?)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AonwSpacing.sm),
+            child: _ResourceSummary(resources: resources),
+          ),
       ],
     );
     return [
@@ -119,11 +142,12 @@ final class ProductionPanel extends StatelessWidget {
     bool acceptsInput,
   ) => ProductionCatalog(
     key: ValueKey(options.cityId),
+    preferences: _preferences,
     header: header,
     options: options,
     enabled: acceptsInput,
-    onAction: onAction,
-    onDetails: onInspect,
+    onAction: widget.onAction,
+    onDetails: widget.onInspect,
   );
 }
 

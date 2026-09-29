@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../map/read_model/map_view.dart';
+import '../../map/read_model/player_map_view.dart';
 import '../read_model/production_view.dart';
+import 'production_catalog_preferences.dart';
 import 'production_choice_card.dart';
 import 'production_copy.dart';
 
@@ -17,6 +19,7 @@ final class ProductionUnitChoice extends StatefulWidget {
     required this.enabled,
     required this.onAction,
     required this.onDetails,
+    this.preferences,
     super.key,
   });
 
@@ -26,6 +29,7 @@ final class ProductionUnitChoice extends StatefulWidget {
   final bool enabled;
   final ValueChanged<ProductionActionView> onAction;
   final ValueChanged<ProductionTargetView> onDetails;
+  final ProductionCatalogPreferences? preferences;
 
   @override
   State<ProductionUnitChoice> createState() => _ProductionUnitChoiceState();
@@ -33,7 +37,22 @@ final class ProductionUnitChoice extends StatefulWidget {
 
 final class _ProductionUnitChoiceState extends State<ProductionUnitChoice>
     with AutomaticKeepAliveClientMixin {
-  Map<MapResource, int>? _selectedResources;
+  Map<MapResource, int>? _localResources;
+  VisibleUnitKind get _kind =>
+      (widget.unit.option.target as UnitProductionTargetView).unit;
+  Map<MapResource, int>? get _selectedResources => widget.preferences == null
+      ? _localResources
+      : widget.preferences!.resourceSelections[_kind];
+  set _selectedResources(Map<MapResource, int>? value) {
+    final preferences = widget.preferences;
+    if (preferences == null) {
+      _localResources = value;
+    } else if (value == null) {
+      preferences.resourceSelections.remove(_kind);
+    } else {
+      preferences.resourceSelections[_kind] = Map.unmodifiable(value);
+    }
+  }
 
   @override
   bool get wantKeepAlive => _selectedResources != null;
