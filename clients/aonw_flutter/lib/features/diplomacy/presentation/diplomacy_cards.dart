@@ -47,9 +47,10 @@ final class DiplomacyProposalCard extends StatelessWidget {
     return Card.outlined(
       key: ValueKey(('diplomatic-proposal', proposal.id)),
       child: Padding(
-        padding: const EdgeInsets.all(AonwSpacing.sm),
+        padding: const EdgeInsets.all(AonwSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AonwSpacing.sm,
           children: [
             Text(copy.name(proposal.kind)),
             Text(
@@ -61,6 +62,7 @@ final class DiplomacyProposalCard extends StatelessWidget {
             if (incoming)
               Wrap(
                 spacing: AonwSpacing.sm,
+                runSpacing: AonwSpacing.sm,
                 children: [
                   FilledButton(
                     key: ValueKey(('accept-proposal', proposal.id)),
@@ -119,9 +121,10 @@ final class DiplomacyMessageCard extends StatelessWidget {
     return Card.outlined(
       key: ValueKey(('diplomatic-message', message.id)),
       child: Padding(
-        padding: const EdgeInsets.all(AonwSpacing.sm),
+        padding: const EdgeInsets.all(AonwSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AonwSpacing.sm,
           children: [
             Text(
               '${copy.name(message.topic)} · ${copy.name(message.category)}',
@@ -136,7 +139,8 @@ final class DiplomacyMessageCard extends StatelessWidget {
             ),
             if (incoming)
               Wrap(
-                spacing: AonwSpacing.xs,
+                spacing: AonwSpacing.sm,
+                runSpacing: AonwSpacing.sm,
                 children: [
                   for (final response in DiplomaticMessageResponseView.values)
                     OutlinedButton(

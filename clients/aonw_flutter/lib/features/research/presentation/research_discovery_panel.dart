@@ -39,6 +39,7 @@ final class _DiscoveryPanel extends StatelessWidget {
               copy.technology(technology),
               style: Theme.of(context).textTheme.headlineSmall,
             ),
+            const SizedBox(height: AonwSpacing.xs),
             Text(playerName),
             const SizedBox(height: AonwSpacing.md),
             Text(copy.description(technology)),
@@ -48,7 +49,15 @@ final class _DiscoveryPanel extends StatelessWidget {
                 copy.text(ResearchText.unlocks),
                 style: Theme.of(context).textTheme.titleSmall,
               ),
-              for (final unlock in details.unlocks) Text(copy.unlock(unlock)),
+              const SizedBox(height: AonwSpacing.sm),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AonwSpacing.sm,
+                children: [
+                  for (final unlock in details.unlocks)
+                    Text(copy.unlock(unlock)),
+                ],
+              ),
             ],
             const SizedBox(height: AonwSpacing.md),
             CheckboxListTile(
@@ -57,6 +66,7 @@ final class _DiscoveryPanel extends StatelessWidget {
               value: suppress,
               onChanged: (value) => onSuppress(value ?? false),
             ),
+            const SizedBox(height: AonwSpacing.sm),
             AonwButton(
               autofocus: true,
               onPressed: onDismiss,

@@ -83,11 +83,13 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
     final relation = _relation;
     return ListView(
       key: const ValueKey('diplomacy-content'),
+      padding: const EdgeInsets.only(bottom: AonwSpacing.sm),
       children: [
         KeyedSubtree(
           key: const ValueKey('diplomacy-target'),
           child: _contactSelector(copy),
         ),
+        const SizedBox(height: AonwSpacing.md),
         if (relation == null) Text(copy.noContacts),
         if (relation != null) ...[
           _RelationCard(relation: relation, playerNames: widget.playerNames),
@@ -109,6 +111,7 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
             key: const ValueKey('diplomacy-error'),
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
+        const SizedBox(height: AonwSpacing.md),
         _DiplomacyComposer(
           key: ValueKey((_target, widget.initialTrade)),
           initialTargetPlayerId: _target,
@@ -130,6 +133,7 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
         key: ValueKey(('diplomacy-contact', _relation?.counterpartPlayerId)),
         initialValue: _relation?.counterpartPlayerId,
         isExpanded: true,
+        itemHeight: null,
         decoration: InputDecoration(labelText: copy.target),
         items: [
           for (final relation in widget.view.relations)

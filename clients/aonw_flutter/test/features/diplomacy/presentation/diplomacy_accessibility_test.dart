@@ -31,10 +31,11 @@ void main() {
     expect(find.textContaining('Aleksandra'), findsNothing);
     expect(find.textContaining('player-'), findsNothing);
     expect(find.textContaining('Undisclosed participant'), findsWidgets);
-    await tester.ensureVisible(
-      find.byKey(const ValueKey('submit-diplomacy-action')),
-    );
-    await tester.tap(find.byKey(const ValueKey('submit-diplomacy-action')));
+    final submit = find.byKey(const ValueKey('submit-diplomacy-action'));
+    await tester.ensureVisible(submit);
+    await tester.pumpAndSettle();
+    expect(submit.hitTestable(), findsOneWidget);
+    await tester.tap(submit);
     expect((actions.single as DeclareWarActionView).targetPlayerId, 'player-2');
   });
 
@@ -54,6 +55,13 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+        final action = find.byKey(const ValueKey('diplomacy-action'));
+        await tester.scrollUntilVisible(action, 160);
+        await tester.tap(action);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
         final last = find.byKey(
           const ValueKey(('resource-trade-agreement', 'trade-1')),
         );

@@ -57,15 +57,17 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer> {
     final target = _resolvedTarget;
     return Card.outlined(
       child: Padding(
-        padding: const EdgeInsets.all(AonwSpacing.sm),
+        padding: const EdgeInsets.all(AonwSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AonwSpacing.md,
           children: [
             Text(copy.compose, style: Theme.of(context).textTheme.titleMedium),
             DropdownButtonFormField<_ComposerAction>(
               key: const ValueKey('diplomacy-action'),
               initialValue: _action,
               isExpanded: true,
+              itemHeight: null,
               decoration: InputDecoration(labelText: copy.action),
               items: [
                 for (final value in _ComposerAction.values)
@@ -108,6 +110,7 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer> {
         key: const ValueKey('diplomacy-topic'),
         initialValue: _topic,
         isExpanded: true,
+        itemHeight: null,
         decoration: InputDecoration(labelText: copy.topic),
         items: [
           for (final value in DiplomaticMessageTopicView.values)

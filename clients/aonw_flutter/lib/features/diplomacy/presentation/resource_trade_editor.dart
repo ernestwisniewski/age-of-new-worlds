@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../design_system/aonw_tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/read_model/map_view.dart';
 import '../application/diplomacy_state.dart';
@@ -92,6 +93,7 @@ final class _ResourceTradeEditorState extends State<ResourceTradeEditor> {
     final l10n = context.aonwL10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AonwSpacing.sm,
       children: [
         Text(copy.failure(failure)),
         TextButton(
@@ -108,6 +110,7 @@ final class _ResourceTradeEditorState extends State<ResourceTradeEditor> {
     final l10n = context.aonwL10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AonwSpacing.md,
       children: [
         if (widget.exchange)
           _exchangeField(copy, offers)
@@ -143,6 +146,7 @@ final class _ResourceTradeEditorState extends State<ResourceTradeEditor> {
       key: ValueKey(('trade-purchase', value)),
       initialValue: value,
       isExpanded: true,
+      itemHeight: null,
       decoration: InputDecoration(labelText: copy.resource),
       items: [
         for (final resource in offers.purchases)
@@ -165,6 +169,7 @@ final class _ResourceTradeEditorState extends State<ResourceTradeEditor> {
       key: ValueKey(('trade-exchange', value)),
       initialValue: value,
       isExpanded: true,
+      itemHeight: null,
       decoration: InputDecoration(
         labelText: context.aonwL10n.resourceTradeOfferText('exchange'),
       ),

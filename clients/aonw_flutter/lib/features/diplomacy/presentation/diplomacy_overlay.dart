@@ -75,43 +75,44 @@ final class DiplomacyOverlay extends StatelessWidget {
               section: MapHudSection.globalActions,
               priority: MapGamepadPriority.panel,
               onCancel: () => onOpenChanged?.call(false),
-              child: SafeArea(
-                child: AonwPanel(
-                  semanticLabel: copy.title,
-                  maxWidth: 720,
-                  padding: const EdgeInsets.all(AonwSpacing.md),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _header(context, copy),
-                        Expanded(
-                          child: DiplomacyPanel(
-                            key: ValueKey(actorPlayerId),
-                            inspectionScope: inspectionScope,
-                            onInspectHistory: onInspectHistory,
-                            onInspectTradeOffers: onInspectTradeOffers,
-                            readOnly: readOnly,
-                            actorPlayerId: actorPlayerId,
-                            playerNames: playerNames,
-                            view: view,
-                            state: state,
-                            onAction: onAction,
-                            initialTargetPlayerId: initialTargetPlayerId,
-                            initialTrade: initialTrade,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+              child: SafeArea(child: _panel(context, copy)),
             ),
           ),
       ],
     );
   }
+
+  Widget _panel(BuildContext context, DiplomacyCopy copy) => AonwPanel(
+    semanticLabel: copy.title,
+    maxWidth: 720,
+    padding: const EdgeInsets.all(AonwSpacing.md),
+    child: SizedBox(
+      width: double.infinity,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _header(context, copy),
+          const SizedBox(height: AonwSpacing.md),
+          Expanded(
+            child: DiplomacyPanel(
+              key: ValueKey(actorPlayerId),
+              inspectionScope: inspectionScope,
+              onInspectHistory: onInspectHistory,
+              onInspectTradeOffers: onInspectTradeOffers,
+              readOnly: readOnly,
+              actorPlayerId: actorPlayerId,
+              playerNames: playerNames,
+              view: view,
+              state: state,
+              onAction: onAction,
+              initialTargetPlayerId: initialTargetPlayerId,
+              initialTrade: initialTrade,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 
   Widget _header(BuildContext context, DiplomacyCopy copy) => Row(
     children: [
@@ -144,6 +145,9 @@ final class DiplomacyOverlay extends StatelessWidget {
 }
 
 Widget _heading(BuildContext context, String value) => Padding(
-  padding: const EdgeInsets.only(top: AonwSpacing.md),
-  child: Text(value, style: Theme.of(context).textTheme.titleMedium),
+  padding: const EdgeInsets.only(top: AonwSpacing.lg, bottom: AonwSpacing.sm),
+  child: Semantics(
+    header: true,
+    child: Text(value, style: Theme.of(context).textTheme.titleMedium),
+  ),
 );

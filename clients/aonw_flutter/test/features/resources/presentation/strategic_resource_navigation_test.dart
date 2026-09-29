@@ -57,6 +57,8 @@ void main() {
     expect(panel.initialTrade, isTrue);
     final submit = find.byKey(const ValueKey('submit-diplomacy-action'));
     await tester.ensureVisible(submit);
+    await tester.pumpAndSettle();
+    expect(submit.hitTestable(), findsOneWidget);
     await tester.tap(submit);
     await tester.pumpAndSettle();
     expect(session.diplomacyCommandCalls, 1);

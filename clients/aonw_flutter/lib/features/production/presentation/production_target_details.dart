@@ -39,6 +39,7 @@ final class ProductionTargetDetails extends StatelessWidget {
         children: [
           ModalBarrier(color: Colors.black54, onDismiss: onClose),
           SafeArea(
+            minimum: const EdgeInsets.all(AonwSpacing.md),
             child: Center(
               child: ConstrainedBox(
                 constraints: BoxConstraints(
@@ -78,11 +79,11 @@ final class ProductionTargetDetails extends StatelessWidget {
   Widget _header(BuildContext context, ProductionCopy copy) => ColoredBox(
     color: AonwColorTokens.chipSurface,
     child: Padding(
-      padding: const EdgeInsets.all(AonwSpacing.sm),
+      padding: const EdgeInsets.all(AonwSpacing.md),
       child: Row(
         children: [
           ProductionTargetArtwork(target: inspection.target, size: 56),
-          const SizedBox(width: AonwSpacing.sm),
+          const SizedBox(width: AonwSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -37,53 +37,56 @@ final class WorkerPanel extends StatelessWidget {
     final acceptsInput = enabled && !state.loading && !state.commandPending;
     return FocusTraversalGroup(
       policy: OrderedTraversalPolicy(),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: AonwSpacing.md),
-          Text(
-            copy.text(WorkerText.title),
-            style: Theme.of(context).textTheme.labelLarge,
-          ),
-          Text(
-            '${copy.text(WorkerText.buildCharges)}: ${unit.workerBuildCharges}',
-          ),
-          if (unit.workerJob case final job?) _WorkerJobProgress(job: job),
-          if (unit.workerAssignment case final assignment?)
+      child: Padding(
+        padding: const EdgeInsets.only(top: AonwSpacing.md),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AonwSpacing.sm,
+          children: [
             Text(
-              '${copy.text(WorkerText.assigned)}: ${assignment.col}, ${assignment.row}',
+              copy.text(WorkerText.title),
+              style: Theme.of(context).textTheme.labelLarge,
             ),
-          if (state.loading)
-            AonwProgressIndicator(
-              semanticLabel: copy.text(WorkerText.loading),
-              compact: true,
-            )
-          else if (state.options case final options?)
-            _WorkerActions(
-              readOnly: readOnly,
-              options: options,
-              unit: unit,
-              state: state,
-              onOpenChanged: onOpenChanged,
-              onPreview: onPreview,
-              enabled: acceptsInput,
-              onAction: onAction,
-            ),
-          if (state.commandPending)
-            AonwProgressIndicator(
-              semanticLabel: copy.text(WorkerText.executing),
-              compact: true,
-            ),
-          if (state.lastAutomation case final execution?)
-            _AutomationPlan(execution: execution),
-          if (state.failure case final failure?)
             Text(
-              copy.failure(failure),
-              key: const ValueKey('worker-error'),
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+              '${copy.text(WorkerText.buildCharges)}: ${unit.workerBuildCharges}',
             ),
-        ],
+            if (unit.workerJob case final job?) _WorkerJobProgress(job: job),
+            if (unit.workerAssignment case final assignment?)
+              Text(
+                '${copy.text(WorkerText.assigned)}: ${assignment.col}, ${assignment.row}',
+              ),
+            if (state.loading)
+              AonwProgressIndicator(
+                semanticLabel: copy.text(WorkerText.loading),
+                compact: true,
+              )
+            else if (state.options case final options?)
+              _WorkerActions(
+                readOnly: readOnly,
+                options: options,
+                unit: unit,
+                state: state,
+                onOpenChanged: onOpenChanged,
+                onPreview: onPreview,
+                enabled: acceptsInput,
+                onAction: onAction,
+              ),
+            if (state.commandPending)
+              AonwProgressIndicator(
+                semanticLabel: copy.text(WorkerText.executing),
+                compact: true,
+              ),
+            if (state.lastAutomation case final execution?)
+              _AutomationPlan(execution: execution),
+            if (state.failure case final failure?)
+              Text(
+                copy.failure(failure),
+                key: const ValueKey('worker-error'),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -194,8 +197,8 @@ final class _WorkerActions extends StatelessWidget {
     return buttons.isEmpty
         ? Text(copy.text(WorkerText.empty))
         : Wrap(
-            spacing: AonwSpacing.xs,
-            runSpacing: AonwSpacing.xs,
+            spacing: AonwSpacing.sm,
+            runSpacing: AonwSpacing.sm,
             children: buttons,
           );
   }

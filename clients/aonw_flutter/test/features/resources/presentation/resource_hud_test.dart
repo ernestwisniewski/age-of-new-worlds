@@ -103,42 +103,47 @@ void main() {
     const Size(1024, 768),
     const Size(1440, 900),
   ]) {
-    testWidgets('resource HUD fits $size at 130 percent text', (tester) async {
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(
-        LocalizedTestApp(
-          home: MediaQuery(
-            data: MediaQueryData(
-              size: size,
-              textScaler: TextScaler.linear(1.3),
-            ),
-            child: Scaffold(
-              body: ResourceHudTestHost(
-                player: testMapScene().player,
-                sessionIdentity: 0,
+    for (final scale in [1.3, 2.0]) {
+      testWidgets('resource HUD fits $size at ${scale * 100} percent text', (
+        tester,
+      ) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.pumpWidget(
+          LocalizedTestApp(
+            locale: const Locale('pl'),
+            home: MediaQuery(
+              data: MediaQueryData(
+                size: size,
+                textScaler: TextScaler.linear(scale),
+              ),
+              child: Scaffold(
+                body: ResourceHudTestHost(
+                  player: testMapScene().player,
+                  sessionIdentity: 0,
+                ),
               ),
             ),
           ),
-        ),
-      );
-      final trigger = find.byKey(const ValueKey('resource-stability'));
-      await tester.ensureVisible(trigger);
-      await tester.tap(trigger);
-      await tester.pumpAndSettle();
-      expect(
-        find.byKey(const ValueKey('resource-details-stability')),
-        findsOneWidget,
-      );
-      expect(tester.takeException(), isNull);
-      expect(
-        tester
-            .getRect(find.byKey(const ValueKey('close-resource-details')))
-            .right,
-        lessThanOrEqualTo(size.width),
-      );
-    });
+        );
+        final trigger = find.byKey(const ValueKey('resource-stability'));
+        await tester.ensureVisible(trigger);
+        await tester.tap(trigger);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('resource-details-stability')),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+        expect(
+          tester
+              .getRect(find.byKey(const ValueKey('close-resource-details')))
+              .right,
+          lessThanOrEqualTo(size.width),
+        );
+      });
+    }
   }
 }

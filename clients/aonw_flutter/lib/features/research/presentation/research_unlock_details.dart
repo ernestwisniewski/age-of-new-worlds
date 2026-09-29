@@ -103,6 +103,7 @@ final class ResearchUnlockDetails extends StatelessWidget {
         ],
         const SizedBox(height: AonwSpacing.md),
         Text(copy.unlockSource(source.technology)),
+        const SizedBox(height: AonwSpacing.xs),
         Text(copy.availability(source.availability)),
       ],
     );

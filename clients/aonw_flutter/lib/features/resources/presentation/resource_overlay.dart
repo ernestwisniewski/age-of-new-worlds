@@ -131,9 +131,10 @@ final class _ResourcePanel extends StatelessWidget {
             const Divider(),
             Flexible(
               child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(vertical: AonwSpacing.xs),
                 child: Column(
                   children: [
-                    if (kind == ResourcePopup.victory)
+                    if (kind == ResourcePopup.victory) ...[
                       VictoryGuidanceCard(
                         guidance: player.victory.guidance,
                         playerNames: {
@@ -141,8 +142,10 @@ final class _ResourcePanel extends StatelessWidget {
                             value.id: value.name,
                         },
                       ),
+                      const SizedBox(height: AonwSpacing.md),
+                    ],
                     if (details.isEmpty) Text(l10n.resourceText('empty')),
-                    for (final detail in details) _detailRow(detail),
+                    for (final detail in details) _detailRow(context, detail),
                   ],
                 ),
               ),
@@ -153,27 +156,47 @@ final class _ResourcePanel extends StatelessWidget {
     );
   }
 
-  Widget _detailRow(ResourceDetail detail) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 5),
-    child: detail.warning
-        ? _warning(detail)
-        : Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(flex: 3, child: Text(detail.label)),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 2,
-                child: Text(
+  Widget _detailRow(BuildContext context, ResourceDetail detail) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: AonwSpacing.sm),
+    child: MergeSemantics(
+      child: detail.warning
+          ? _warning(detail)
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                final stacked =
+                    constraints.maxWidth < 320 ||
+                    MediaQuery.textScalerOf(context).scale(14) > 20;
+                final value = Text(
                   detail.value,
-                  textAlign: TextAlign.end,
+                  textAlign: stacked ? TextAlign.start : TextAlign.end,
                   style: const TextStyle(
                     fontFeatures: AonwTypography.tabularFigures,
                   ),
-                ),
-              ),
-            ],
-          ),
+                );
+                if (stacked) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: AonwSpacing.xs,
+                    children: [
+                      Text(
+                        detail.label,
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
+                      value,
+                    ],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 3, child: Text(detail.label)),
+                    const SizedBox(width: AonwSpacing.md),
+                    Expanded(flex: 2, child: value),
+                  ],
+                );
+              },
+            ),
+    ),
   );
 
   Widget _warning(ResourceDetail detail) => Semantics(

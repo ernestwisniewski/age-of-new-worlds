@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../design_system/aonw_tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../application/diplomacy_history_state.dart';
 import '../read_model/diplomacy_history_view.dart';
@@ -25,9 +26,10 @@ final class DiplomacyHistorySection extends StatelessWidget {
     final view = current?.view;
     return Card.outlined(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(AonwSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AonwSpacing.sm,
           children: [
             Text(
               l10n.diplomacyHistoryText('title'),

@@ -29,8 +29,8 @@ final class _WorkerImprovementSelection extends StatelessWidget {
               onOpenChanged(false),
       },
       child: Wrap(
-        spacing: AonwSpacing.xs,
-        runSpacing: AonwSpacing.xs,
+        spacing: AonwSpacing.sm,
+        runSpacing: AonwSpacing.sm,
         children: [_toggle(copy), if (state.actionsOpen) ..._choices(copy)],
       ),
     );

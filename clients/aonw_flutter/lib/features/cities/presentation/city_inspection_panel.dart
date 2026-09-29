@@ -45,7 +45,7 @@ final class _CityInspectionPanelState extends State<CityInspectionPanel> {
       child: Column(
         children: [
           _header(context),
-          const SizedBox(height: AonwSpacing.sm),
+          const SizedBox(height: AonwSpacing.md),
           Expanded(
             child: Scrollbar(
               controller: _scroll,
@@ -54,7 +54,10 @@ final class _CityInspectionPanelState extends State<CityInspectionPanel> {
                 controller: _scroll,
                 slivers: [
                   SliverPadding(
-                    padding: const EdgeInsets.only(right: AonwSpacing.md),
+                    padding: const EdgeInsets.only(
+                      right: AonwSpacing.md,
+                      bottom: AonwSpacing.md,
+                    ),
                     sliver: SliverMainAxisGroup(slivers: widget.slivers),
                   ),
                 ],

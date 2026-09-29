@@ -38,12 +38,12 @@ final class CityEconomyPanel extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       CityEconomySources(economy: economy),
-      const SizedBox(height: AonwSpacing.sm),
+      const SizedBox(height: AonwSpacing.md),
       _GrowthAndScience(economy: economy),
-      const SizedBox(height: AonwSpacing.sm),
+      const SizedBox(height: AonwSpacing.md),
       _Cohesion(economy: economy, coreCityName: coreCityName),
       if (economy.project case final project?) ...[
-        const SizedBox(height: AonwSpacing.sm),
+        const SizedBox(height: AonwSpacing.md),
         _Project(project: project),
       ],
     ],
@@ -65,7 +65,7 @@ final class _GrowthAndScience extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             growth,
-            const SizedBox(height: AonwSpacing.sm),
+            const SizedBox(height: AonwSpacing.md),
             science,
           ],
         );
@@ -74,7 +74,7 @@ final class _GrowthAndScience extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(child: growth),
-          const SizedBox(width: AonwSpacing.sm),
+          const SizedBox(width: AonwSpacing.md),
           Expanded(child: science),
         ],
       );
