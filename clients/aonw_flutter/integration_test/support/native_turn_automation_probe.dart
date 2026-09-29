@@ -108,13 +108,33 @@ final class NativeTurnAutomationProbe {
     if (find.byKey(const ValueKey('close-research')).evaluate().isEmpty) {
       await tap(const ValueKey('open-research'));
     }
-    await until(
-      () => ready.research.options != null && !ready.research.loading,
-      'research options',
+    final catalog = find.byKey(const ValueKey('research-options'));
+    final recommendations = find.byKey(
+      const ValueKey('research-recommendations'),
     );
-    if (find.byKey(const ValueKey('research-options')).evaluate().isEmpty) {
+    await until(
+      () =>
+          _currentResearchOptions &&
+          (catalog.evaluate().isNotEmpty ||
+              recommendations.evaluate().isNotEmpty),
+      'current recipient research options rendered',
+    );
+    if (catalog.evaluate().isEmpty) {
       await tap(const ValueKey('research-recommendations-mode'));
     }
+    final scrollable = find.descendant(
+      of: catalog,
+      matching: find.byType(Scrollable),
+    );
+    // Native benchmarkLive frames may trail the model and the mode toggle.
+    // Wait for the actual catalog viewport before asking Flutter to scroll it.
+    await until(
+      () => _currentResearchOptions && scrollable.evaluate().length == 1,
+      'current recipient research catalog viewport',
+    );
+    expect(catalog, findsOneWidget);
+    expect(scrollable, findsOneWidget);
+    expect(ready.research.failure, isNull);
     technology = ready.research.options!.options
         .firstWhere(
           (option) =>
@@ -125,10 +145,7 @@ final class NativeTurnAutomationProbe {
     await tester.scrollUntilVisible(
       find.byKey(ValueKey(('select-technology', technology!))),
       300,
-      scrollable: find.descendant(
-        of: find.byKey(const ValueKey('research-options')),
-        matching: find.byType(Scrollable),
-      ),
+      scrollable: scrollable,
     );
     await tap(ValueKey(('select-technology', technology!)));
     await until(
@@ -141,6 +158,20 @@ final class NativeTurnAutomationProbe {
         find.byKey(const ValueKey('close-research')).evaluate().isNotEmpty) {
       await tap(const ValueKey('close-research'));
     }
+  }
+
+  bool get _currentResearchOptions {
+    final state = ready;
+    final options = state.research.options;
+    final stamp = state.recipient.stamp;
+    return options != null &&
+        !state.research.loading &&
+        !state.research.commandPending &&
+        options.playerId == state.recipient.actorPlayerId &&
+        options.stamp.revision == stamp.revision &&
+        options.stamp.stateDigest == stamp.stateDigest &&
+        options.stamp.mapHash == stamp.mapHash &&
+        options.stamp.rulesetHash == stamp.rulesetHash;
   }
 
   Future<void> enableAutomaticEnds() => settings.update(
