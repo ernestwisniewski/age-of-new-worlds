@@ -180,50 +180,51 @@ void _researchTreeLocateCases() {
 }
 
 void _researchTreeEstimateCases() {
-  testWidgets(
-    'all research modes use only projected recommendation estimates',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(1440, 900));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(
-        _treeApp(_recommendedOptions(), (_) {}, language: 'en', scale: 1),
-      );
-      for (final toggle in [
-        null,
-        'research-recommendations-mode',
-        'research-view-mode',
-      ]) {
-        if (toggle != null) {
-          await tester.tap(find.byKey(ValueKey(toggle)));
-          await tester.pumpAndSettle();
-        }
-        final cards = tester.widgetList<TechnologyCardContent>(
-          find.byType(TechnologyCardContent),
-        );
-        expect(
-          cards
-              .firstWhere(
-                (card) => card.option.technology == TechnologyIdView.mining,
-              )
-              .turnsRemaining,
-          17,
-        );
-        expect(
-          cards
-              .firstWhere(
-                (card) => card.option.technology == TechnologyIdView.fishing,
-              )
-              .turnsRemaining,
-          isNull,
-        );
+  testWidgets('all research modes use only projected option estimates', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1440, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      _treeApp(_recommendedOptions(), (_) {}, language: 'en', scale: 1),
+    );
+    for (final toggle in [
+      null,
+      'research-recommendations-mode',
+      'research-view-mode',
+    ]) {
+      if (toggle != null) {
+        await tester.tap(find.byKey(ValueKey(toggle)));
+        await tester.pumpAndSettle();
       }
-      final node = find.byKey(const ValueKey(('research-tree-node', 'mining')));
-      await tester.ensureVisible(node);
-      await tester.pumpAndSettle();
-      await tester.tap(node);
-      await tester.pumpAndSettle();
-      expect(find.text('Estimated turns: 17'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
+      final cards = tester.widgetList<TechnologyCardContent>(
+        find.byType(TechnologyCardContent),
+      );
+      expect(
+        cards
+            .firstWhere(
+              (card) => card.option.technology == TechnologyIdView.mining,
+            )
+            .option
+            .turnsRemaining,
+        17,
+      );
+      expect(
+        cards
+            .firstWhere(
+              (card) => card.option.technology == TechnologyIdView.fishing,
+            )
+            .option
+            .turnsRemaining,
+        isNull,
+      );
+    }
+    final node = find.byKey(const ValueKey(('research-tree-node', 'mining')));
+    await tester.ensureVisible(node);
+    await tester.pumpAndSettle();
+    await tester.tap(node);
+    await tester.pumpAndSettle();
+    expect(find.text('Estimated turns: 17'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

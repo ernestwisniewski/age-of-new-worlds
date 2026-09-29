@@ -61,7 +61,6 @@ final class _ResearchRecommendations extends StatelessWidget {
         ),
         _TechnologyOptionCard(
           option: option,
-          turnsRemaining: recommendation.turnsRemaining,
           enabled: enabled,
           onSelect: onSelect,
         ),

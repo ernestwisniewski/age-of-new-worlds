@@ -84,6 +84,7 @@ pub(super) fn response() -> ClientResponseBodyDto {
                 availability: TechnologyAvailabilityDto::Available,
                 effective_cost: 10,
                 progress: 2,
+                turns_remaining: Some(3),
                 boost_discount_basis_points: 2_500,
                 prerequisites: Vec::new(),
                 blocked_by: Vec::new(),
@@ -112,9 +113,49 @@ fn recommendations_require_explicit_nullable_estimates_and_closed_fields() {
     for (field, invalid) in [
         ("extra", serde_json::json!(true)),
         ("reasons", serde_json::json!(["future"])),
+        ("turnsRemaining", serde_json::json!(0)),
+        ("turnsRemaining", serde_json::json!(-1)),
+        ("turnsRemaining", serde_json::json!(u64::from(u32::MAX) + 1)),
     ] {
         let mut changed = source.clone();
         changed[field] = invalid;
         assert!(serde_json::from_value::<ResearchRecommendationDto>(changed).is_err());
+    }
+}
+
+#[test]
+fn research_options_require_explicit_nullable_current_rate_forecasts() {
+    let source = serde_json::json!({
+        "technologyId": "agriculture", "availability": "available",
+        "effectiveCost": 10, "progress": 2, "turnsRemaining": 3,
+        "boostDiscountBasisPoints": 0, "prerequisites": [], "blockedBy": [], "unlocks": [],
+    });
+    for estimate in [
+        serde_json::json!(1),
+        serde_json::json!(u32::MAX),
+        serde_json::Value::Null,
+    ] {
+        let mut json = source.clone();
+        json["turnsRemaining"] = estimate;
+        let option: ResearchOptionDto = serde_json::from_value(json.clone()).expect("option");
+        assert_eq!(serde_json::to_value(option).expect("wire"), json);
+    }
+    let mut missing = source.clone();
+    missing
+        .as_object_mut()
+        .expect("object")
+        .remove("turnsRemaining");
+    assert!(serde_json::from_value::<ResearchOptionDto>(missing).is_err());
+    for invalid in [
+        serde_json::json!("3"),
+        serde_json::json!(3.5),
+        serde_json::json!(true),
+        serde_json::json!(0),
+        serde_json::json!(-1),
+        serde_json::json!(u64::from(u32::MAX) + 1),
+    ] {
+        let mut json = source.clone();
+        json["turnsRemaining"] = invalid;
+        assert!(serde_json::from_value::<ResearchOptionDto>(json).is_err());
     }
 }

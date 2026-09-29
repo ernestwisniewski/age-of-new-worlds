@@ -1,6 +1,6 @@
 use aonw_domain::{PendingInteraction, ResearchStateUpdate};
 
-use super::rules::{player_research, selection_cost, validate_revision};
+use super::rules::{player_research, selection_cost, selection_overflow_cap, validate_revision};
 use super::{CancelResearchSelectionCommand, ResearchError, SelectTechnologyCommand};
 use crate::{CommandRejectionCode, EngineContext, TechnologyAvailability, TechnologyUnlockQuery};
 
@@ -26,7 +26,8 @@ pub(crate) fn apply_select_technology(
         return Err(CommandRejectionCode::TechnologyNotAvailable.into());
     }
     let cost = selection_cost(state, context, actor, command.technology())?;
-    let selected = current.try_after_selecting(command.technology(), i64::from(cost / 2))?;
+    let selected =
+        current.try_after_selecting(command.technology(), selection_overflow_cap(cost))?;
     let research = state.research().updating_player(actor.clone(), selected);
     let knowledge = state.knowledge().with_research(research);
     let interaction = match state.interaction().pending() {

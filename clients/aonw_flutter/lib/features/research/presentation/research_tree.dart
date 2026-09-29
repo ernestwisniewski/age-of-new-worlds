@@ -22,7 +22,6 @@ final class ResearchTree extends StatefulWidget {
     required this.onInspect,
     required this.fallback,
     required this.pathTarget,
-    required this.estimates,
     required this.enabled,
     required this.onSelect,
     required this.locateRequest,
@@ -33,7 +32,6 @@ final class ResearchTree extends StatefulWidget {
   final ValueChanged<TechnologyIdView> onInspect;
   final Widget fallback;
   final TechnologyIdView? pathTarget;
-  final Map<TechnologyIdView, int> estimates;
   final bool enabled;
   final ValueChanged<TechnologyIdView> onSelect;
   final int locateRequest;
@@ -77,10 +75,7 @@ final class _ResearchTreeState extends State<ResearchTree> {
     final nodeWidth = math
         .min(260 * scale, math.max(160, width - 8))
         .toDouble();
-    final nodeSize = Size(
-      nodeWidth,
-      _nodeHeight(context, options, nodeWidth, widget.estimates),
-    );
+    final nodeSize = Size(nodeWidth, _nodeHeight(context, options, nodeWidth));
     final bounds = _nodeBounds(layout, nodeSize);
     _viewport.bounds = bounds;
     final path = ResearchTreePath(options, widget.pathTarget);
@@ -114,7 +109,6 @@ final class _ResearchTreeState extends State<ResearchTree> {
                 onInspect: widget.onInspect,
                 onSelect: widget.onSelect,
                 enabled: widget.enabled,
-                turnsRemaining: widget.estimates[option.technology],
                 path: path,
               ),
             ),

@@ -6,7 +6,6 @@ final class _ResearchTreeNode extends StatelessWidget {
     required this.onInspect,
     required this.onSelect,
     required this.enabled,
-    required this.turnsRemaining,
     required this.path,
   });
 
@@ -14,7 +13,6 @@ final class _ResearchTreeNode extends StatelessWidget {
   final ValueChanged<TechnologyIdView> onInspect;
   final ValueChanged<TechnologyIdView> onSelect;
   final bool enabled;
-  final int? turnsRemaining;
   final ResearchTreePath path;
 
   @override
@@ -51,11 +49,7 @@ final class _ResearchTreeNode extends StatelessWidget {
                 onTap: () => onInspect(option.technology),
                 child: Padding(
                   padding: _treeContentPadding,
-                  child: TechnologyCardContent(
-                    option: option,
-                    compact: true,
-                    turnsRemaining: turnsRemaining,
-                  ),
+                  child: TechnologyCardContent(option: option, compact: true),
                 ),
               ),
             ),

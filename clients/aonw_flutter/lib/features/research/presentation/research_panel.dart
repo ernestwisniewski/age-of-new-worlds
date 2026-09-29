@@ -107,10 +107,6 @@ final class _ResearchPanelState extends State<ResearchPanel> {
   );
 
   Widget _browser(ResearchOptionsView options, Widget header) {
-    final estimates = <TechnologyIdView, int>{
-      for (final recommendation in options.recommendations)
-        recommendation.technology: ?recommendation.turnsRemaining,
-    };
     return PageStorage(
       bucket: _navigation.storage,
       child: ResearchUnlockInspector(
@@ -123,7 +119,6 @@ final class _ResearchPanelState extends State<ResearchPanel> {
           navigation: _navigation,
           options: options.options,
           activeTechnology: options.activeTechnology,
-          estimates: estimates,
           enabled: !widget.readOnly && !widget.state.commandPending,
           onSelect: widget.onSelect,
           recommendations: options.recommendations.isEmpty
@@ -137,13 +132,11 @@ final class _ResearchPanelState extends State<ResearchPanel> {
           catalog: _ResearchCatalog(
             key: const PageStorageKey('research-catalog-scroll'),
             options: options.options,
-            estimates: estimates,
             enabled: !widget.readOnly && !widget.state.commandPending,
             onSelect: widget.onSelect,
           ),
           details: (option) => _TechnologyOptionCard(
             option: option,
-            turnsRemaining: estimates[option.technology],
             enabled: !widget.readOnly && !widget.state.commandPending,
             onSelect: widget.onSelect,
           ),

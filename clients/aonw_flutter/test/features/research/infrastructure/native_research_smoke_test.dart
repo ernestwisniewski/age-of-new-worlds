@@ -20,14 +20,11 @@ void main() {
       expect(options.playerId, scene.player.actorPlayerId);
       expect(options.recommendations, hasLength(3));
       for (final recommendation in options.recommendations) {
-        expect(
-          options.options
-              .singleWhere(
-                (option) => option.technology == recommendation.technology,
-              )
-              .availability,
-          TechnologyAvailabilityView.available,
+        final option = options.options.singleWhere(
+          (option) => option.technology == recommendation.technology,
         );
+        expect(option.availability, TechnologyAvailabilityView.available);
+        expect(option.turnsRemaining, recommendation.turnsRemaining);
       }
       expect(options.options, hasLength(TechnologyIdView.values.length));
       expect(

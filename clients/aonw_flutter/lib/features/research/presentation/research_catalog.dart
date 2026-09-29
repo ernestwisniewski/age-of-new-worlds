@@ -5,13 +5,11 @@ final class _ResearchCatalog extends StatelessWidget {
     required this.options,
     required this.enabled,
     required this.onSelect,
-    required this.estimates,
     super.key,
   });
 
   final List<ResearchOptionView> options;
   final bool enabled;
-  final Map<TechnologyIdView, int> estimates;
   final ValueChanged<TechnologyIdView> onSelect;
 
   @override
@@ -43,7 +41,6 @@ final class _ResearchCatalog extends StatelessWidget {
       ? const SizedBox.shrink()
       : _TechnologyOptionCard(
           option: options[index],
-          turnsRemaining: estimates[options[index].technology],
           enabled: enabled,
           onSelect: onSelect,
         );

@@ -116,6 +116,7 @@ final class AonwResearchOption {
     required List<AonwTechnologyId> prerequisites,
     required List<AonwTechnologyId> blockedBy,
     required List<AonwTechnologyUnlock> unlocks,
+    this.turnsRemaining,
   }) : prerequisites = List.unmodifiable(prerequisites),
        blockedBy = List.unmodifiable(blockedBy),
        unlocks = List.unmodifiable(unlocks);
@@ -131,6 +132,7 @@ final class AonwResearchOption {
       'prerequisites',
       'blockedBy',
       'unlocks',
+      'turnsRemaining',
     }, 'research option');
     return AonwResearchOption(
       technology: AonwTechnologyId.fromJson(value['technologyId']),
@@ -140,6 +142,7 @@ final class AonwResearchOption {
         'effective research cost',
       ),
       progress: readInt(value['progress'], 'research progress'),
+      turnsRemaining: _researchOptionTurns(value['turnsRemaining']),
       boostDiscountBasisPoints: readUnsigned(
         value['boostDiscountBasisPoints'],
         'research boost discount',
@@ -166,10 +169,20 @@ final class AonwResearchOption {
   final AonwTechnologyAvailability availability;
   final int effectiveCost;
   final int progress;
+  final int? turnsRemaining;
   final int boostDiscountBasisPoints;
   final List<AonwTechnologyId> prerequisites;
   final List<AonwTechnologyId> blockedBy;
   final List<AonwTechnologyUnlock> unlocks;
+}
+
+int? _researchOptionTurns(Object? value) {
+  if (value == null) return null;
+  final turns = readInt(value, 'research turn estimate');
+  if (turns <= 0 || turns > 0xffffffff) {
+    throw const FormatException('Invalid research option turn estimate.');
+  }
+  return turns;
 }
 
 final class AonwResearchOptionsResult extends AonwQueryResult {

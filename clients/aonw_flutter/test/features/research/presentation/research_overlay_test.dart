@@ -31,6 +31,7 @@ part 'research_navigation_cases.dart';
 part 'research_recommendation_cases.dart';
 part 'research_unlock_cases.dart';
 part 'research_unlock_responsive_cases.dart';
+part 'research_eta_cases.dart';
 
 void main() {
   researchResponsiveCases();
@@ -41,6 +42,7 @@ void main() {
   researchRecommendationCases();
   researchUnlockCases();
   researchUnlockResponsiveCases();
+  researchEtaCases();
   testWidgets('shows exact research data and selects only available option', (
     tester,
   ) async {

@@ -14,7 +14,6 @@ final class TechnologyCardContent extends StatelessWidget {
   const TechnologyCardContent({
     required this.option,
     this.compact = false,
-    this.turnsRemaining,
     this.showUnlocks = true,
     super.key,
   });
@@ -22,9 +21,6 @@ final class TechnologyCardContent extends StatelessWidget {
   final ResearchOptionView option;
   final bool compact;
   final bool showUnlocks;
-
-  /// An estimate supplied by the recipient projection, never derived here.
-  final int? turnsRemaining;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +47,7 @@ final class TechnologyCardContent extends StatelessWidget {
           color: _stateColor(theme.colorScheme, option.availability),
           semanticsLabel: _progress(copy, option),
         ),
-        if (turnsRemaining case final turns?) ...[
+        if (option.turnsRemaining case final turns?) ...[
           const SizedBox(height: AonwSpacing.xs),
           Text(
             copy.recommendationTurns(turns),
@@ -150,9 +146,8 @@ Color _stateColor(ColorScheme colors, TechnologyAvailabilityView state) =>
 double technologyCardContentHeight(
   BuildContext context,
   ResearchOptionView option,
-  double width, {
-  int? turnsRemaining,
-}) {
+  double width,
+) {
   final copy = ResearchCopy.of(context);
   final theme = Theme.of(context).textTheme;
   double height(String text, TextStyle? style, double width, {int? maxLines}) =>
@@ -177,11 +172,11 @@ double technologyCardContentHeight(
       height(_progress(copy, option), theme.bodySmall, width) +
       AonwSpacing.xs +
       3 +
-      (turnsRemaining == null
+      (option.turnsRemaining == null
           ? 0
           : AonwSpacing.xs +
                 height(
-                  copy.recommendationTurns(turnsRemaining),
+                  copy.recommendationTurns(option.turnsRemaining!),
                   theme.bodySmall,
                   width,
                 )) +

@@ -33,31 +33,33 @@ pub(crate) fn query_options(
     for definition in context.ruleset().technologies() {
         let technology = definition.id();
         let discount = best_boost_discount(state, context, actor, *definition);
-        options.push(ResearchOption::new(
-            technology,
-            unlocks.availability(technology)?,
-            unlocks.effective_cost_with_discount(technology, city_count, discount, pace)?,
-            research
-                .progress_by_technology_id()
-                .get(&technology)
-                .copied()
-                .unwrap_or(0),
-            discount,
-            definition
-                .prerequisites()
-                .iter()
-                .map(|required| required.domain())
-                .collect::<Vec<_>>(),
-            definition
-                .blocked_by()
-                .iter()
-                .map(|blocked| blocked.domain())
-                .collect::<Vec<_>>(),
-            definition.unlocks().to_vec(),
-        ));
+        options.push(
+            ResearchOption::new(
+                technology,
+                unlocks.availability(technology)?,
+                unlocks.effective_cost_with_discount(technology, city_count, discount, pace)?,
+                research
+                    .progress_by_technology_id()
+                    .get(&technology)
+                    .copied()
+                    .unwrap_or(0),
+                discount,
+                definition
+                    .prerequisites()
+                    .iter()
+                    .map(|required| required.domain())
+                    .collect::<Vec<_>>(),
+                definition
+                    .blocked_by()
+                    .iter()
+                    .map(|blocked| blocked.domain())
+                    .collect::<Vec<_>>(),
+                definition.unlocks().to_vec(),
+            )
+            .with_science_forecast(science_yield.total(), research.science_overflow()),
+        );
     }
-    let recommendations =
-        super::recommendation::recommend(&options, science_yield.total(), context.ruleset());
+    let recommendations = super::recommendation::recommend(&options, context.ruleset());
     Ok(ResearchOptions::new(
         actor.clone(),
         research.active_technology_id(),
@@ -66,6 +68,10 @@ pub(crate) fn query_options(
         options,
         recommendations,
     ))
+}
+
+pub(super) fn selection_overflow_cap(effective_cost: u32) -> i64 {
+    i64::from(effective_cost / 2)
 }
 
 pub(super) fn selection_cost(

@@ -1,5 +1,6 @@
 mod commands;
 mod error;
+mod forecast;
 mod model;
 mod recommendation;
 mod rules;

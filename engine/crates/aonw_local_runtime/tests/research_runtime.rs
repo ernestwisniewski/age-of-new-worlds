@@ -34,14 +34,41 @@ fn research_protocol_is_complete_and_replayable() {
 
     assert_initial_research(&runtime);
 
-    let capabilities = dispatch(&mut runtime, ClientRequestBodyDto::Capabilities);
+    assert_research_discovery(&mut runtime);
+    let selected_forecast = select_agriculture(&mut runtime);
+    let progressed_forecast = advance_research_turn(&mut runtime);
+    assert_eq!(progressed_forecast, selected_forecast - 1);
+
+    let expected = runtime.snapshot().expect("research snapshot");
+    assert_eq!(expected.research().active_progress(), Some(2));
+    let save = runtime.export_save_json().expect("research save");
+    let mut reopened = LocalRuntime::default();
+    reopened
+        .open_save_json(map.clone(), ruleset.clone(), &save)
+        .expect("reopen research save");
+    assert_eq!(reopened.snapshot().expect("reopened snapshot"), expected);
+    assert_eq!(
+        assert_active_forecast(&mut reopened, 2),
+        progressed_forecast
+    );
+
+    let replay = runtime.export_replay_json().expect("research replay");
+    assert!(replay.contains("researchPointsGained"));
+    let verification =
+        LocalRuntime::verify_replay_json(map, ruleset, &replay).expect("verify research replay");
+    assert_eq!(verification.entry_count, 2);
+    assert_eq!(verification.final_stamp.revision, StateRevision::new(2));
+}
+
+fn assert_research_discovery(runtime: &mut LocalRuntime) {
+    let capabilities = dispatch(runtime, ClientRequestBodyDto::Capabilities);
     let ClientResponseBodyDto::Capabilities { features } = capabilities else {
         panic!("capabilities response")
     };
     assert!(features.contains(&ClientFeatureDto::Research));
 
     let queried = dispatch(
-        &mut runtime,
+        runtime,
         ClientRequestBodyDto::Query {
             query: ClientQueryDto::ResearchOptions {
                 expected_revision: 0,
@@ -64,9 +91,11 @@ fn research_protocol_is_complete_and_replayable() {
     assert_eq!(player_id, "player-1");
     assert_eq!(active_technology_id, None);
     assert_research_choices(&options, &recommendations);
+}
 
+fn select_agriculture(runtime: &mut LocalRuntime) -> i64 {
     let selected = dispatch(
-        &mut runtime,
+        runtime,
         ClientRequestBodyDto::Dispatch {
             command: ClientCommandDto::SelectTechnology {
                 expected_revision: 0,
@@ -87,9 +116,12 @@ fn research_protocol_is_complete_and_replayable() {
     assert_eq!(selected_research.active_progress, Some(0));
     assert!(selected_research.active_effective_cost.is_some());
     assert_eq!(selected_research.science_yield.total, 2);
+    assert_active_forecast(runtime, 1)
+}
 
+fn advance_research_turn(runtime: &mut LocalRuntime) -> i64 {
     let advanced = dispatch(
-        &mut runtime,
+        runtime,
         ClientRequestBodyDto::Dispatch {
             command: ClientCommandDto::EndTurn {
                 expected_revision: 1,
@@ -109,22 +141,7 @@ fn research_protocol_is_complete_and_replayable() {
     let progressed_research = result.view_patch.research.expect("research progress patch");
     assert_eq!(progressed_research.active_progress, Some(2));
     assert_eq!(progressed_research.science_yield.total, 2);
-
-    let expected = runtime.snapshot().expect("research snapshot");
-    assert_eq!(expected.research().active_progress(), Some(2));
-    let save = runtime.export_save_json().expect("research save");
-    let mut reopened = LocalRuntime::default();
-    reopened
-        .open_save_json(map.clone(), ruleset.clone(), &save)
-        .expect("reopen research save");
-    assert_eq!(reopened.snapshot().expect("reopened snapshot"), expected);
-
-    let replay = runtime.export_replay_json().expect("research replay");
-    assert!(replay.contains("researchPointsGained"));
-    let verification =
-        LocalRuntime::verify_replay_json(map, ruleset, &replay).expect("verify research replay");
-    assert_eq!(verification.entry_count, 2);
-    assert_eq!(verification.final_stamp.revision, StateRevision::new(2));
+    assert_active_forecast(runtime, 2)
 }
 
 fn assert_initial_research(runtime: &LocalRuntime) {
@@ -231,10 +248,56 @@ fn assert_research_choices(
         assert!(options.iter().any(
             |option| option.technology_id == recommendation.technology_id
                 && option.availability == TechnologyAvailabilityDto::Available
+                && option.turns_remaining == recommendation.turns_remaining
         ));
     }
+    let available = options
+        .iter()
+        .filter(|option| option.availability == TechnologyAvailabilityDto::Available)
+        .collect::<Vec<_>>();
+    assert!(
+        available
+            .iter()
+            .all(|option| option.turns_remaining.is_some())
+    );
     assert!(options.iter().any(|option| {
         option.technology_id == TechnologyIdDto::Agriculture
             && option.availability == TechnologyAvailabilityDto::Available
     }));
+}
+
+fn assert_active_forecast(runtime: &mut LocalRuntime, revision: u64) -> i64 {
+    let queried = dispatch(
+        runtime,
+        ClientRequestBodyDto::Query {
+            query: ClientQueryDto::ResearchOptions {
+                expected_revision: revision,
+            },
+        },
+    );
+    let ClientResponseBodyDto::Query {
+        result: ClientQueryResultDto::ResearchOptions { options, .. },
+    } = queried
+    else {
+        panic!("research response")
+    };
+    let active = options
+        .iter()
+        .find(|option| option.availability == TechnologyAvailabilityDto::Active)
+        .expect("active research");
+    assert_eq!(active.technology_id, TechnologyIdDto::Agriculture);
+    let forecast = active.turns_remaining.expect("active forecast");
+    assert!(forecast > 0);
+    assert!(
+        options
+            .iter()
+            .filter(|option| matches!(
+                option.availability,
+                TechnologyAvailabilityDto::Unlocked
+                    | TechnologyAvailabilityDto::LockedByPrerequisites
+                    | TechnologyAvailabilityDto::LockedByTechnology
+            ))
+            .all(|option| option.turns_remaining.is_none())
+    );
+    forecast
 }

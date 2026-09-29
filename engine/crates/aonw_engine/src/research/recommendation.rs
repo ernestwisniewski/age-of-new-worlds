@@ -63,7 +63,6 @@ impl ResearchRecommendation {
 
 pub(super) fn recommend(
     options: &[ResearchOption],
-    science_per_turn: i64,
     ruleset: &RulesetDefinition,
 ) -> ResearchRecommendations {
     let candidates = options
@@ -73,7 +72,7 @@ pub(super) fn recommend(
             let effects = ruleset
                 .technology(option.technology())
                 .map_or(0, |definition| definition.effects().len());
-            score(option, science_per_turn, effects)
+            score(option, effects)
         });
     rank(candidates)
 }
@@ -129,11 +128,11 @@ fn priority_key(entry: &ResearchRecommendation) -> (Reverse<i64>, i64, (u8, u8),
     )
 }
 
-fn score(option: &ResearchOption, science: i64, effects: usize) -> ResearchRecommendation {
+fn score(option: &ResearchOption, effects: usize) -> ResearchRecommendation {
     use ResearchRecommendationReason as Reason;
     let mut score = 0_i64;
     let mut reasons = 0;
-    let turns = turns_remaining(option, science);
+    let turns = option.turns_remaining();
     let contributions = [
         (
             Reason::Boost,
@@ -181,15 +180,6 @@ fn weighted_count(count: usize, weight: i64) -> i64 {
     i64::try_from(count)
         .unwrap_or(i64::MAX)
         .saturating_mul(weight)
-}
-
-fn turns_remaining(option: &ResearchOption, science: i64) -> Option<i64> {
-    let cost = i64::from(option.effective_cost());
-    let remaining = cost - option.progress().clamp(0, cost);
-    if science <= 0 || remaining <= 0 {
-        return None;
-    }
-    Some(remaining / science + i64::from(remaining % science != 0))
 }
 
 const fn opens_worker_yields(technology: TechnologyId) -> bool {

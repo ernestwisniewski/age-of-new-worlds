@@ -154,6 +154,10 @@ final class _ResearchSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final copy = ResearchCopy.of(context);
     final active = options.activeTechnology;
+    final turns = options.options
+        .where((option) => option.technology == active)
+        .firstOrNull
+        ?.turnsRemaining;
     return Wrap(
       spacing: AonwSpacing.md,
       runSpacing: AonwSpacing.xs,
@@ -165,7 +169,8 @@ final class _ResearchSummary extends StatelessWidget {
         Text('${copy.text(ResearchText.overflow)}: ${options.scienceOverflow}'),
         Text(
           '${copy.text(ResearchText.active)}: '
-          '${active == null ? copy.text(ResearchText.none) : copy.technology(active)}',
+          '${active == null ? copy.text(ResearchText.none) : copy.technology(active)}'
+          '${turns == null ? '' : ' · ${copy.recommendationTurns(turns)}'}',
         ),
       ],
     );

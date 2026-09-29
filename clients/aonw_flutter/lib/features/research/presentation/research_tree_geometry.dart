@@ -12,7 +12,6 @@ double _nodeHeight(
   BuildContext context,
   List<ResearchOptionView> options,
   double width,
-  Map<TechnologyIdView, int> estimates,
 ) {
   final actionHeight = _actionHeight(
     context,
@@ -26,7 +25,6 @@ double _nodeHeight(
             context,
             option,
             width - _treeContentPadding.horizontal,
-            turnsRemaining: estimates[option.technology],
           ).ceilToDouble() +
           _treeContentPadding.vertical +
           actionHeight +

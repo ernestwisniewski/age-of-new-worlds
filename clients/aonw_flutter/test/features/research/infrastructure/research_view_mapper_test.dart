@@ -126,6 +126,78 @@ void main() {
     );
   });
 
+  test('maps active and non-recommended ETA without local calculation', () {
+    final scene = testMapScene(cities: [testCityView()]);
+    final result = mapper.options(
+      _projection(
+        active: AonwTechnologyId.agriculture,
+        options: _options(
+          turns: {AonwTechnologyId.agriculture: 19, AonwTechnologyId.mining: 7},
+          availability: {
+            AonwTechnologyId.agriculture: AonwTechnologyAvailability.active,
+            AonwTechnologyId.mining: AonwTechnologyAvailability.available,
+          },
+        ),
+      ),
+      map: scene.map,
+      player: scene.player,
+      expectedRevision: 0,
+    );
+    expect(result.recommendations, isEmpty);
+    expect(result.options.first.turnsRemaining, 19);
+    expect(
+      result.options
+          .singleWhere((option) => option.technology == TechnologyIdView.mining)
+          .turnsRemaining,
+      7,
+    );
+    expect(result.options[1].turnsRemaining, isNull);
+  });
+
+  test('rejects invalid typed ETA and forecasts for blocked options', () {
+    final scene = testMapScene(cities: [testCityView()]);
+    for (final turns in [
+      {AonwTechnologyId.agriculture: 0},
+      {AonwTechnologyId.agriculture: -1},
+      {AonwTechnologyId.agriculture: 0x100000000},
+      {AonwTechnologyId.mining: 2},
+    ]) {
+      expect(
+        () => mapper.options(
+          _projection(options: _options(turns: turns)),
+          map: scene.map,
+          player: scene.player,
+          expectedRevision: 0,
+        ),
+        throwsFormatException,
+      );
+    }
+  });
+
+  test('retains invested science above a newly discounted cost', () {
+    final scene = testMapScene(cities: [testCityView()]);
+    ResearchOptionsView map(int progress) => mapper.options(
+      _projection(
+        active: AonwTechnologyId.agriculture,
+        options: _options(
+          progress: {AonwTechnologyId.agriculture: progress},
+          turns: {AonwTechnologyId.agriculture: 1},
+          availability: {
+            AonwTechnologyId.agriculture: AonwTechnologyAvailability.active,
+          },
+        ),
+      ),
+      map: scene.map,
+      player: scene.player,
+      expectedRevision: 0,
+    );
+    final active = map(15).options.first;
+    expect(active.progress, 15);
+    expect(active.effectiveCost, 12);
+    expect(active.turnsRemaining, 1);
+    expect(() => map(-1), throwsFormatException);
+  });
+
   test('only cancellation accepts an unchanged authoritative revision', () {
     final map = testMapScene().map;
     expect(
@@ -194,12 +266,13 @@ void main() {
 
 AonwResearchOptionsResult _projection({
   List<AonwResearchOption>? options,
+  AonwTechnologyId? active,
   AonwScienceYieldBreakdown? scienceYield,
   List<AonwResearchRecommendation> recommendations = const [],
 }) => AonwResearchOptionsResult(
   stamp: _stamp(),
   playerId: 'preview-player',
-  activeTechnology: null,
+  activeTechnology: active,
   scienceOverflow: 3,
   scienceYield:
       scienceYield ??
@@ -218,15 +291,24 @@ AonwResearchOptionsResult _projection({
   recommendations: recommendations,
 );
 
-List<AonwResearchOption> _options() => [
+List<AonwResearchOption> _options({
+  Map<AonwTechnologyId, int> progress = const {},
+  Map<AonwTechnologyId, int> turns = const {},
+  Map<AonwTechnologyId, AonwTechnologyAvailability> availability = const {},
+}) => [
   for (final technology in AonwTechnologyId.values)
     AonwResearchOption(
       technology: technology,
-      availability: technology == AonwTechnologyId.agriculture
-          ? AonwTechnologyAvailability.available
-          : AonwTechnologyAvailability.lockedByPrerequisites,
+      availability:
+          availability[technology] ??
+          (technology == AonwTechnologyId.agriculture
+              ? AonwTechnologyAvailability.available
+              : AonwTechnologyAvailability.lockedByPrerequisites),
       effectiveCost: technology == AonwTechnologyId.agriculture ? 12 : 20,
-      progress: technology == AonwTechnologyId.agriculture ? 6 : 0,
+      progress:
+          progress[technology] ??
+          (technology == AonwTechnologyId.agriculture ? 6 : 0),
+      turnsRemaining: turns[technology],
       boostDiscountBasisPoints: technology == AonwTechnologyId.agriculture
           ? 2500
           : 0,

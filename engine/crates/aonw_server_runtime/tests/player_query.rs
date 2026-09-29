@@ -120,7 +120,10 @@ fn strict_server_queries_match_the_local_client_protocol() {
         let server_outcome =
             query_player_dto(fixture.world.clone(), request(&fixture, "player-1", query))
                 .expect("server boundary");
-        assert_eq!(server_outcome, local_outcome);
+        let document = serde_json::to_string(&server_outcome).expect("server response JSON");
+        let decoded: ServerPlayerQueryOutcomeDto =
+            serde_json::from_str(&document).expect("strict server response");
+        assert_eq!(decoded, local_outcome);
     }
 }
 

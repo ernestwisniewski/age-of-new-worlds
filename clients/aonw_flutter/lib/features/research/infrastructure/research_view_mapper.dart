@@ -102,9 +102,9 @@ final class ResearchViewMapper {
 }
 
 ResearchOptionView _option(AonwResearchOption value) {
+  _validateOptionTurns(value);
   if (value.effectiveCost < 1 ||
       value.progress < 0 ||
-      value.progress > value.effectiveCost ||
       value.boostDiscountBasisPoints > 10000 ||
       value.prerequisites.toSet().length != value.prerequisites.length ||
       value.blockedBy.toSet().length != value.blockedBy.length ||
@@ -119,6 +119,7 @@ ResearchOptionView _option(AonwResearchOption value) {
     ),
     effectiveCost: value.effectiveCost,
     progress: value.progress,
+    turnsRemaining: value.turnsRemaining,
     boostDiscountBasisPoints: value.boostDiscountBasisPoints,
     prerequisites: [
       for (final item in value.prerequisites)
@@ -130,6 +131,17 @@ ResearchOptionView _option(AonwResearchOption value) {
     ],
     unlocks: [for (final item in value.unlocks) _unlock(item)],
   );
+}
+
+void _validateOptionTurns(AonwResearchOption value) {
+  final turns = value.turnsRemaining;
+  if (turns == null) return;
+  final canResearch =
+      value.availability == AonwTechnologyAvailability.active ||
+      value.availability == AonwTechnologyAvailability.available;
+  if (turns <= 0 || turns > 0xffffffff || !canResearch) {
+    throw const FormatException('Research option turn estimate is invalid.');
+  }
 }
 
 TechnologyUnlockView _unlock(AonwTechnologyUnlock value) => switch (value) {

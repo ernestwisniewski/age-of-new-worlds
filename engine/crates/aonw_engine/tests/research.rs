@@ -2,6 +2,8 @@
 
 #[path = "research/cancellation.rs"]
 mod cancellation;
+#[path = "research/forecasts.rs"]
+mod forecasts;
 #[path = "research/recommendations.rs"]
 mod recommendations;
 

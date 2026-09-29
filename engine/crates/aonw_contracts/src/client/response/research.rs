@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::num::NonZeroU32;
 
 use serde::{Deserialize, Serialize};
 
@@ -137,6 +138,12 @@ pub struct ResearchOptionDto {
     pub effective_cost: u32,
     /// Persisted science progress.
     pub progress: i64,
+    /// Positive ticks at current yield, including capped stored science when
+    /// selecting an available choice now. Active progress already includes that
+    /// transfer. At least one positive tick is needed; locked/completed choices
+    /// and non-positive yield have no estimate.
+    #[serde(deserialize_with = "deserialize_turns_remaining")]
+    pub turns_remaining: Option<i64>,
     /// Best currently fulfilled boost discount.
     pub boost_discount_basis_points: u32,
     /// Required technologies in catalog order.
@@ -167,9 +174,17 @@ pub struct ResearchRecommendationDto {
     pub technology_id: TechnologyIdDto,
     /// Deterministic recommendation score.
     pub score: i64,
-    /// Current-rate estimate, absent without positive science and remaining cost.
-    #[serde(deserialize_with = "Option::deserialize")]
+    /// Same current-rate estimate as the corresponding available research option.
+    #[serde(deserialize_with = "deserialize_turns_remaining")]
     pub turns_remaining: Option<i64>,
     /// Positive contributions in stable presentation order.
     pub reasons: Vec<ResearchRecommendationReasonDto>,
+}
+
+fn deserialize_turns_remaining<'de, D>(deserializer: D) -> Result<Option<i64>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Option::<NonZeroU32>::deserialize(deserializer)
+        .map(|turns| turns.map(|value| i64::from(value.get())))
 }

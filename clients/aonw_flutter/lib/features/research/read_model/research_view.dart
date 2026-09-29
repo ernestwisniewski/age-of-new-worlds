@@ -122,6 +122,7 @@ final class ResearchOptionView {
     required List<TechnologyIdView> prerequisites,
     required List<TechnologyIdView> blockedBy,
     required List<TechnologyUnlockView> unlocks,
+    this.turnsRemaining,
   }) : prerequisites = List.unmodifiable(prerequisites),
        blockedBy = List.unmodifiable(blockedBy),
        unlocks = List.unmodifiable(unlocks);
@@ -130,6 +131,9 @@ final class ResearchOptionView {
   final TechnologyAvailabilityView availability;
   final int effectiveCost;
   final int progress;
+
+  /// Engine forecast; absent when no completion estimate is available.
+  final int? turnsRemaining;
   final int boostDiscountBasisPoints;
   final List<TechnologyIdView> prerequisites;
   final List<TechnologyIdView> blockedBy;

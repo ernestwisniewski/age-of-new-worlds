@@ -16,10 +16,10 @@ fn option(technology: TechnologyId, discount: u32, cost: u32, progress: i64) -> 
 #[test]
 fn weights_worker_boost_and_completion_without_mutating_option_order() {
     let options = [
-        option(TechnologyId::Mining, 0, 9, 0),
-        option(TechnologyId::Agriculture, 2500, 9, 0),
+        option(TechnologyId::Mining, 0, 9, 0).with_science_forecast(3, 0),
+        option(TechnologyId::Agriculture, 2500, 9, 0).with_science_forecast(3, 0),
     ];
-    let result = recommend(&options, 3, RulesetDefinition::standard());
+    let result = recommend(&options, RulesetDefinition::standard());
     assert_eq!(result[0].technology(), TechnologyId::Agriculture);
     assert_eq!(result[0].score(), 143); // boost 80 + worker 48 + three-turn bonus 15
     assert_eq!(result[0].turns_remaining(), Some(3));
@@ -35,38 +35,6 @@ fn weights_worker_boost_and_completion_without_mutating_option_order() {
 }
 
 #[test]
-fn estimates_ceiling_and_bounds_extreme_progress_and_science() {
-    assert_eq!(
-        turns_remaining(&option(TechnologyId::Mining, 0, 10, 0), 3),
-        Some(4)
-    );
-    assert_eq!(
-        turns_remaining(&option(TechnologyId::Mining, 0, 10, 5), 3),
-        Some(2)
-    );
-    assert_eq!(
-        turns_remaining(&option(TechnologyId::Mining, 0, u32::MAX, i64::MIN), 1),
-        Some(i64::from(u32::MAX))
-    );
-    assert_eq!(
-        turns_remaining(&option(TechnologyId::Mining, 0, 10, i64::MAX), 1),
-        None
-    );
-    assert_eq!(
-        turns_remaining(&option(TechnologyId::Mining, 0, 10, 0), i64::MAX),
-        Some(1)
-    );
-    assert_eq!(
-        turns_remaining(&option(TechnologyId::Mining, 0, 10, 0), 0),
-        None
-    );
-    assert_eq!(
-        turns_remaining(&option(TechnologyId::Mining, 0, 0, 0), 1),
-        None
-    );
-}
-
-#[test]
 fn filters_unavailable_and_uses_authored_priority_for_ties() {
     let mut options = [
         TechnologyId::Hunting,
@@ -77,7 +45,7 @@ fn filters_unavailable_and_uses_authored_priority_for_ties() {
     ]
     .map(|id| option(id, 0, 10, 0))
     .to_vec();
-    let result = recommend(&options, 0, RulesetDefinition::standard());
+    let result = recommend(&options, RulesetDefinition::standard());
     assert_eq!(
         result
             .iter()
@@ -90,10 +58,7 @@ fn filters_unavailable_and_uses_authored_priority_for_ties() {
         ]
     );
     options.reverse();
-    assert_eq!(
-        recommend(&options, 0, RulesetDefinition::standard()),
-        result
-    );
+    assert_eq!(recommend(&options, RulesetDefinition::standard()), result);
     let excluded = [
         TechnologyAvailability::Unlocked,
         TechnologyAvailability::Active,
@@ -112,7 +77,7 @@ fn filters_unavailable_and_uses_authored_priority_for_ties() {
             Vec::new(),
         )
     });
-    assert!(recommend(&excluded, 1, RulesetDefinition::standard()).is_empty());
+    assert!(recommend(&excluded, RulesetDefinition::standard()).is_empty());
 }
 
 #[test]
@@ -168,8 +133,9 @@ fn matches_independent_reference_rankings_and_catalog_priorities() {
                     Vec::new(),
                     Vec::new(),
                     unlocks,
-                );
-                score(&option, case["science"].as_i64().expect("science"), effects)
+                )
+                .with_science_forecast(case["science"].as_i64().expect("science"), 0);
+                score(&option, effects)
             })
             .collect::<Vec<_>>();
         let result = rank(candidates);

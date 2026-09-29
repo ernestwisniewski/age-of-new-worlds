@@ -117,6 +117,7 @@ void main() {
                   'availability': 'available',
                   'effectiveCost': 12,
                   'progress': 6,
+                  'turnsRemaining': 2,
                   'boostDiscountBasisPoints': 5000,
                   'prerequisites': <Object?>[],
                   'blockedBy': ['hunting'],
@@ -143,6 +144,7 @@ void main() {
     expect(result.scienceOverflow, 3);
     expect(result.scienceYield.byCityId, {'c1': 5});
     expect(result.options.single.technology, AonwTechnologyId.agriculture);
+    expect(result.options.single.turnsRemaining, 2);
     expect(
       result.options.single.availability,
       AonwTechnologyAvailability.available,
@@ -157,6 +159,7 @@ void main() {
         'availability': 'available',
         'effectiveCost': 12,
         'progress': 0,
+        'turnsRemaining': null,
         'boostDiscountBasisPoints': 0,
         'prerequisites': <Object?>[],
         'blockedBy': <Object?>[],

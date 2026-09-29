@@ -50,6 +50,7 @@ pub fn encode_research_options(
                 availability: availability(option.availability()),
                 effective_cost: option.effective_cost(),
                 progress: option.progress(),
+                turns_remaining: option.turns_remaining(),
                 boost_discount_basis_points: option.boost_discount_basis_points(),
                 prerequisites: option
                     .prerequisites()

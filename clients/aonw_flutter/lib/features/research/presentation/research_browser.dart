@@ -15,7 +15,6 @@ final class ResearchBrowser extends StatefulWidget {
   const ResearchBrowser({
     required this.options,
     required this.activeTechnology,
-    required this.estimates,
     required this.enabled,
     required this.onSelect,
     required this.navigation,
@@ -28,7 +27,6 @@ final class ResearchBrowser extends StatefulWidget {
 
   final List<ResearchOptionView> options;
   final TechnologyIdView? activeTechnology;
-  final Map<TechnologyIdView, int> estimates;
   final bool enabled;
   final ValueChanged<TechnologyIdView> onSelect;
   final ResearchNavigation navigation;
@@ -176,7 +174,6 @@ final class _ResearchBrowserState extends State<ResearchBrowser> {
     final tree = ResearchTree(
       options: widget.options,
       pathTarget: _navigation.pathTarget,
-      estimates: widget.estimates,
       enabled: widget.enabled,
       onSelect: widget.onSelect,
       locateRequest: _locateRequest,

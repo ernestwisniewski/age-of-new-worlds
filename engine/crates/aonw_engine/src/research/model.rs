@@ -1,3 +1,5 @@
+use std::num::NonZeroU32;
+
 use aonw_content::TechnologyUnlock;
 use aonw_domain::{PlayerId, TechnologyId};
 
@@ -74,6 +76,7 @@ pub struct ResearchOption {
     availability: TechnologyAvailability,
     effective_cost: u32,
     progress: i64,
+    turns_remaining: Option<NonZeroU32>,
     boost_discount_basis_points: u32,
     prerequisites: Box<[TechnologyId]>,
     blocked_by: Box<[TechnologyId]>,
@@ -97,6 +100,7 @@ impl ResearchOption {
             availability,
             effective_cost,
             progress,
+            turns_remaining: None,
             boost_discount_basis_points,
             prerequisites: prerequisites.into(),
             blocked_by: blocked_by.into(),
@@ -123,6 +127,19 @@ impl ResearchOption {
     #[must_use]
     pub const fn progress(&self) -> i64 {
         self.progress
+    }
+    /// Estimates positive ticks at the current science yield. Available choices
+    /// include capped stored science applied by selecting now; active choices
+    /// use persisted progress only. Locked/completed choices and zero yield have
+    /// no forecast. Even fully covered cost needs one positive tick to complete.
+    #[must_use]
+    pub fn turns_remaining(&self) -> Option<i64> {
+        self.turns_remaining.map(|turns| i64::from(turns.get()))
+    }
+
+    pub(super) fn with_science_forecast(mut self, science: i64, stored_science: i64) -> Self {
+        self.turns_remaining = super::forecast::turns_remaining(&self, science, stored_science);
+        self
     }
     /// Returns the best currently fulfilled boost discount.
     #[must_use]

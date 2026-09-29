@@ -3,6 +3,7 @@ part of 'map_test_fixture.dart';
 ResearchOptionsView testResearchOptionsView({
   int revision = 0,
   TechnologyIdView? activeTechnology,
+  Map<TechnologyIdView, int> turnsRemaining = const {},
 }) => ResearchOptionsView(
   stamp: testSessionStamp(revision: revision),
   playerId: 'preview-player',
@@ -22,6 +23,7 @@ ResearchOptionsView testResearchOptionsView({
             : TechnologyAvailabilityView.available,
         effectiveCost: 1,
         progress: 0,
+        turnsRemaining: turnsRemaining[technology],
         boostDiscountBasisPoints: 0,
         prerequisites: const [],
         blockedBy: const [],

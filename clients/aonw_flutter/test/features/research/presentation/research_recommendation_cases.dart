@@ -101,7 +101,12 @@ void researchRecommendationCases() {
 }
 
 ResearchOptionsView _recommendedOptions() {
-  final base = testResearchOptionsView();
+  final base = testResearchOptionsView(
+    turnsRemaining: {
+      TechnologyIdView.mining: 17,
+      TechnologyIdView.agriculture: 2,
+    },
+  );
   return ResearchOptionsView(
     stamp: base.stamp,
     playerId: base.playerId,
