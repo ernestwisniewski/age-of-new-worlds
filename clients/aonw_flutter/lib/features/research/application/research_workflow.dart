@@ -45,17 +45,15 @@ final class ResearchWorkflow {
     ),
   );
 
-  void cancelSelection({
+  Future<bool> cancelSelection({
     required ResearchStateReader readState,
     required ResearchStatePublisher publish,
     required ResearchDisposed isDisposed,
-  }) => unawaited(
-    _command(
-      technology: null,
-      readState: readState,
-      publish: publish,
-      isDisposed: isDisposed,
-    ),
+  }) => _command(
+    technology: null,
+    readState: readState,
+    publish: publish,
+    isDisposed: isDisposed,
   );
 
   Future<void> _load({
@@ -115,14 +113,14 @@ final class ResearchWorkflow {
     }
   }
 
-  Future<void> _command({
+  Future<bool> _command({
     required TechnologyIdView? technology,
     required ResearchStateReader readState,
     required ResearchStatePublisher publish,
     required ResearchDisposed isDisposed,
   }) async {
     final current = _commandState(readState(), technology);
-    if (current == null) return;
+    if (current == null) return false;
     final correlationId = ++_correlationId;
     publish(
       current.withResearch(
@@ -138,17 +136,18 @@ final class ResearchWorkflow {
     try {
       final revision = current.recipient.stamp.revision;
       final result = await _dispatch(revision, technology);
-      if (isDisposed()) return;
+      if (isDisposed()) return false;
       final ready = _correlated(readState(), correlationId);
-      if (ready == null) return;
+      if (ready == null) return false;
       publish(_afterCommand(ready, result, cancelled: technology == null));
+      return result.accepted;
     } on ResearchSessionException catch (error, stackTrace) {
-      if (isDisposed()) return;
+      if (isDisposed()) return false;
       _report(error, stackTrace);
       final ready = _correlated(readState(), correlationId);
       if (ready != null) publish(_sessionFailure(ready, error));
     } on Object catch (error, stackTrace) {
-      if (isDisposed()) return;
+      if (isDisposed()) return false;
       _diagnosticReporter('unexpected_research_failure', error, stackTrace);
       final ready = _correlated(readState(), correlationId);
       if (ready != null) {
@@ -165,6 +164,7 @@ final class ResearchWorkflow {
         );
       }
     }
+    return false;
   }
 
   Future<ResearchCommandResultView> _dispatch(

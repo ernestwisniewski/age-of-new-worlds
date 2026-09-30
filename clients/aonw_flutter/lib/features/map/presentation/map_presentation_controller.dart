@@ -309,15 +309,19 @@ final class MapPresentationController extends ChangeNotifier {
 
   Future<void> navigateTurnActions({
     required int step,
+    PendingTurnActionView? target,
     bool endWhenEmpty = false,
     AutomaticTurnPolicyBuilder? automatic,
     required bool Function() inputAvailable,
+    bool Function()? focusAvailable,
     void Function(MapHexCoordinate)? onFocus,
   }) => _coordinator.navigateTurnActions(
     step: step,
+    target: target,
     endWhenEmpty: endWhenEmpty,
     automatic: automatic,
     inputAvailable: inputAvailable,
+    focusAvailable: focusAvailable,
     onFocused: (action) {
       switch (action) {
         case PendingUnitTurnActionView(:final coordinate):

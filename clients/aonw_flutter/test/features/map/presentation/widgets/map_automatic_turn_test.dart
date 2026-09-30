@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:aonw_flutter/design_system/widgets/aonw_icon_button.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
+import 'package:aonw_flutter/features/map/presentation/widgets/map_hud_panels.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
 import 'package:aonw_flutter/features/map/read_model/map_scene.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
@@ -13,6 +14,7 @@ import 'package:aonw_flutter/features/settings/application/client_settings.dart'
 import 'package:aonw_flutter/features/settings/application/client_settings_store.dart';
 import 'package:aonw_flutter/features/settings/presentation/client_settings_controller.dart';
 import 'package:aonw_flutter/features/settings/presentation/client_settings_scope.dart';
+import 'package:aonw_flutter/features/turns/application/automatic_turn_policy.dart';
 import 'package:aonw_flutter/features/turns/application/turn_session_port.dart';
 import 'package:aonw_flutter/features/turns/read_model/pending_turn_actions_view.dart';
 import 'package:aonw_flutter/features/unit_actions/application/unit_action_session_port.dart';
@@ -35,6 +37,32 @@ const _research = PendingResearchTurnActionView();
 
 void main() {
   researchCancellationTests();
+  testWidgets(
+    'refreshing the work cache does not reschedule automatic queries',
+    (tester) async {
+      final h = _Harness();
+      h.session.pendingTurnActionsHandler = (_) async =>
+          h.work([_unit, _research]);
+      await h.mount(tester);
+      final interaction = h.ready.interaction;
+      final previous = h.ready.turnAction.pendingWork.view;
+      final queries = h.session.pendingTurnActionsRevisions.length;
+      await h.controller.navigateTurnActions(
+        step: 1,
+        automatic: (_, _) => const AutomaticTurnPolicy(advanceActions: false),
+        inputAvailable: () => true,
+      );
+      expect(h.ready.turnAction.pendingWork.view, isNot(same(previous)));
+      expect(h.ready.interaction, same(interaction));
+      expect(h.session.pendingTurnActionsRevisions, hasLength(queries + 1));
+      for (var frame = 0; frame < 10; frame++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(h.session.pendingTurnActionsRevisions, hasLength(queries + 1));
+      expect(h.session.endTurnCalls, 0);
+    },
+  );
+
   testWidgets('automatically focuses pending work once without gamepad input', (
     tester,
   ) async {
@@ -144,24 +172,28 @@ void main() {
     },
   );
 
-  testWidgets('saved disabled options load before any automatic query', (
-    tester,
-  ) async {
-    final h = _Harness();
-    final loading = Completer<ClientSettings>();
-    h.store.loading = loading;
-    await h.mount(tester, waitForSettings: false);
-    expect(h.session.pendingTurnActionsRevisions, isEmpty);
-    loading.complete(
-      ClientSettings.defaults.copyWith(
-        automation: const ClientAutomationSettings(advanceActions: false),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(h.settings.isLoaded, isTrue);
-    expect(h.session.pendingTurnActionsRevisions, isEmpty);
-    expect(h.ready.interaction.selectedUnitId, isNull);
-  });
+  testWidgets(
+    'saved disabled options allow metadata without automatic navigation',
+    (tester) async {
+      final h = _Harness();
+      final loading = Completer<ClientSettings>();
+      h.store.loading = loading;
+      await h.mount(tester, waitForSettings: false);
+      expect(h.session.pendingTurnActionsRevisions, [0]);
+      expect(h.ready.turnAction.pendingWork.view?.actions, hasLength(2));
+      expect(h.ready.interaction.selectedUnitId, isNull);
+      loading.complete(
+        ClientSettings.defaults.copyWith(
+          automation: const ClientAutomationSettings(advanceActions: false),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(h.settings.isLoaded, isTrue);
+      expect(h.session.pendingTurnActionsRevisions, [0]);
+      expect(h.ready.interaction.selectedUnitId, isNull);
+      expect(h.session.endTurnCalls, 0);
+    },
+  );
 
   testWidgets('completing an authoritative unit action advances to research', (
     tester,
@@ -199,11 +231,16 @@ void main() {
     await h.mount(tester);
     expect(h.ready.interaction.selectedUnitId, 'preview-commander');
     h.controller.executeUnitAction(UnitActionKindView.skip);
-    await tester.pumpAndSettle();
+    // Resolving work starts the source toolbar's repeating border reminder.
+    await _pumpResearchUi(tester);
     expect(h.session.unitActionCalls, 1);
     expect(h.ready.recipient.stamp.revision, 1);
     expect(h.ready.interaction.researchFocused, isTrue);
     expect(h.session.endTurnCalls, 0);
+    final queries = h.session.pendingTurnActionsRevisions.length;
+    await tester.pump(const Duration(seconds: 10));
+    await _pumpResearchUi(tester);
+    expect(h.session.pendingTurnActionsRevisions, hasLength(queries));
   });
 
   testWidgets(

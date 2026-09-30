@@ -9,7 +9,8 @@ extension _MapCoordinatorUpdates on MapCoordinator {
       previous,
       unitOptions.state,
     );
-    final next = logisticsOptions.state;
+    final turnWork = _prepareTurnWork(previous, logisticsOptions.state);
+    final next = turnWork.state;
     _state = next;
     _changes.add(next);
     _refreshProductionInspection(previous, next);
@@ -20,6 +21,7 @@ extension _MapCoordinatorUpdates on MapCoordinator {
     if (logisticsOptions.load) {
       _scheduleUnitLogisticsOptions(next as GameSessionReady);
     }
+    if (turnWork.load) _scheduleTurnWork(next as GameSessionReady);
     if (_shouldLoadResearch(previous, next)) {
       scheduleMicrotask(() {
         if (_disposed) return;

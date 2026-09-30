@@ -3,17 +3,46 @@ part of 'map_coordinator.dart';
 extension MapCoordinatorTurnNavigation on MapCoordinator {
   Future<void> navigateTurnActions({
     required int step,
+    PendingTurnActionView? target,
     bool endWhenEmpty = false,
     AutomaticTurnPolicyBuilder? automatic,
     required bool Function() inputAvailable,
+    bool Function()? focusAvailable,
     void Function(PendingTurnActionView)? onFocused,
-  }) => _turnNavigation.navigate(
-    step: step,
-    endWhenEmpty: endWhenEmpty,
-    automatic: automatic,
-    inputAvailable: inputAvailable,
-    onFocused: onFocused,
-  );
+  }) async {
+    var available = inputAvailable;
+    if (automatic == null && _requiredTurnResearch) {
+      final prepared = await _prepareResearchTurnTarget(
+        step,
+        target,
+        inputAvailable,
+        focusAvailable ?? inputAvailable,
+      );
+      if (prepared == null) return;
+      target = prepared.target;
+      if (prepared.cancelled) available = focusAvailable ?? inputAvailable;
+    }
+    void focused(PendingTurnActionView action) {
+      if (focusAvailable?.call() ?? available()) onFocused?.call(action);
+    }
+
+    if (endWhenEmpty &&
+        target == null &&
+        automatic == null &&
+        available() &&
+        await _focusPrimaryTurnDecision(focused)) {
+      return;
+    }
+    await _turnNavigation.navigate(
+      step: step,
+      target: target,
+      endWhenEmpty: endWhenEmpty,
+      automatic: automatic,
+      inputAvailable: available,
+      focusAvailable: focusAvailable,
+      onFocused: onFocused,
+    );
+  }
 
   void closeTurnResearch() {
     final current = _state;
@@ -91,12 +120,31 @@ extension MapCoordinatorTurnNavigation on MapCoordinator {
       case PendingResearchTurnActionView():
         _focusTurnResearch(current);
     }
-    return _waitForTurnFocus(
+    final scope = _turnNavigationScope();
+    final focused = await _waitForTurnFocus(
       load,
       stamp.revision,
-      _turnNavigationScope(),
+      scope,
       selection,
     );
+    if (focused && action is PendingCityProductionTurnActionView) {
+      return _openTurnProduction(scope, action.cityId);
+    }
+    return focused;
+  }
+
+  Future<bool> _openTurnProduction(Object? scope, String cityId) async {
+    // A synchronous state stream may complete the focus wait during publication.
+    await Future<void>.delayed(Duration.zero);
+    final current = _turnNavigationState();
+    if (scope != _turnNavigationScope() ||
+        current?.interaction.production?.cityId != cityId) {
+      return false;
+    }
+    setProductionCatalogOpen(true);
+    final ready = _state;
+    return ready is GameSessionReady &&
+        ready.interaction.production?.catalogOpen == true;
   }
 
   void _focusTurnResearch(GameSessionReady current) {
@@ -113,6 +161,10 @@ extension MapCoordinatorTurnNavigation on MapCoordinator {
           worker: current.interaction.worker?.copyWith(
             actionsOpen: false,
             clearPreview: true,
+          ),
+          production: current.interaction.production?.copyWith(
+            catalogOpen: false,
+            clearInspection: true,
           ),
         ),
       ),

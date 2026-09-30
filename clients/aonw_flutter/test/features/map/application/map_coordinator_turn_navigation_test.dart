@@ -22,12 +22,14 @@ void main() {
       await h.navigate();
       expect(h.ready.interaction.city?.cityId, 'preview-city');
       expect(h.ready.interaction.production, isNotNull);
+      expect(h.ready.interaction.production?.catalogOpen, isTrue);
       expect(h.ready.interaction.selected, (col: 1, row: 1));
       await h.navigate();
       expect(h.ready.interaction.researchFocused, isTrue);
       expect(h.ready.interaction.moveTargeting, isFalse);
       expect(h.ready.recipient.pendingAction, isNull);
       expect(h.ready.interaction.city?.cityId, 'preview-city');
+      expect(h.ready.interaction.production?.overlayOpen, isFalse);
       h.controller.closeTurnResearch();
       expect(h.ready.interaction.researchFocused, isFalse);
       await h.navigate();
@@ -43,8 +45,73 @@ void main() {
     await h.controller.load();
     await Future.wait([h.navigate(), h.navigate(), h.navigate()]);
     expect(h.ready.interaction.researchFocused, isTrue);
-    expect(h.session.pendingTurnActionsRevisions, [0, 0, 0]);
+    expect(h.session.pendingTurnActionsRevisions, [0, 0, 0, 0]);
   });
+
+  test(
+    'a new selection prevents the previous city catalog from reopening',
+    () async {
+      final h = _Harness();
+      addTearDown(h.controller.dispose);
+      await h.controller.load();
+      var redirected = false;
+      final subscription = h.controller.changes.listen((state) {
+        if (redirected || state is! GameSessionReady) return;
+        final interaction = state.interaction;
+        if (interaction.city?.cityId != 'preview-city' ||
+            interaction.city!.loading ||
+            interaction.production?.loading != false) {
+          return;
+        }
+        redirected = true;
+        scheduleMicrotask(() => h.controller.select((col: 2, row: 1)));
+      });
+      addTearDown(subscription.cancel);
+      final focused = <PendingTurnActionView>[];
+      await h.controller.navigateTurnActions(
+        step: 1,
+        target: const PendingCityProductionTurnActionView(
+          cityId: 'preview-city',
+          coordinate: (col: 1, row: 1),
+        ),
+        inputAvailable: () => true,
+        onFocused: focused.add,
+      );
+      expect(redirected, isTrue);
+      expect(h.ready.interaction.selected, (col: 2, row: 1));
+      expect(h.ready.interaction.production, isNull);
+      expect(focused, isEmpty);
+    },
+  );
+
+  test(
+    'menu targets focus production and research without executing commands',
+    () async {
+      final h = _Harness();
+      addTearDown(h.controller.dispose);
+      await h.controller.load();
+      await h.controller.navigateTurnActions(
+        step: 1,
+        target: const PendingCityProductionTurnActionView(
+          cityId: 'preview-city',
+          coordinate: (col: 1, row: 1),
+        ),
+        inputAvailable: () => true,
+      );
+      expect(h.ready.interaction.city?.cityId, 'preview-city');
+      expect(h.ready.interaction.production?.catalogOpen, isTrue);
+      expect(h.ready.interaction.moveTargeting, isFalse);
+      await h.controller.navigateTurnActions(
+        step: 1,
+        target: const PendingResearchTurnActionView(),
+        inputAvailable: () => true,
+      );
+      expect(h.ready.interaction.researchFocused, isTrue);
+      expect(h.ready.interaction.production?.overlayOpen, isFalse);
+      expect(h.ready.recipient.pendingAction, isNull);
+      expect(h.session.endTurnCalls, 0);
+    },
+  );
 
   test('selection, reload and disposal invalidate a pending Start', () async {
     for (final change in ['selection', 'reload', 'dispose']) {

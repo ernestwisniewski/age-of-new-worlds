@@ -93,7 +93,11 @@ Object _automaticStateKey(GameSessionState state) => switch (state) {
   GameSessionReady() => (
     state.recipient,
     state.interaction,
-    state.turnAction,
+    (
+      state.turnAction.correlationId,
+      state.turnAction.inFlight,
+      state.turnAction.failure,
+    ),
     state.inspection,
     state.research.commandPending,
     state.diplomacy.commandPending,

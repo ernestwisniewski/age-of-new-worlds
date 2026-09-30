@@ -109,14 +109,16 @@ void main() {
     final coordinator = _coordinator(gameplay, saveSession, store);
     addTearDown(coordinator.dispose);
     await coordinator.startLocalMatch(_entry, _setup());
-    final before = coordinator.state;
+    final before = coordinator.state as GameSessionReady;
     final identityBefore = coordinator.clientSessionIdentity;
 
     final result = await coordinator.resumeLatestLocalGame();
 
     expect(result.started, isFalse);
     expect(result.failure, LocalResumeFailureViewCode.incompatible);
-    expect(coordinator.state, same(before));
+    final after = coordinator.state as GameSessionReady;
+    expect(after.scene, same(before.scene));
+    expect(after.interaction, same(before.interaction));
     expect(coordinator.clientSessionIdentity, same(identityBefore));
   });
 

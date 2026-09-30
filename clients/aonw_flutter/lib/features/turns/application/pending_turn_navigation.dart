@@ -1,8 +1,8 @@
 import '../../map/application/game_session_state.dart';
-import '../../map/read_model/pending_action_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/pending_turn_actions_view.dart';
 import 'automatic_turn_policy.dart';
+import 'pending_turn_action_cursor.dart';
 import 'turn_session_port.dart';
 
 /// Serializes navigation intents while allowing each successful focus to advance its scope.
@@ -14,6 +14,7 @@ final class PendingTurnNavigation {
     required this.focus,
     required this.endTurn,
     required this.onFailure,
+    this.onWork,
   });
 
   final TurnSessionPort session;
@@ -22,14 +23,17 @@ final class PendingTurnNavigation {
   final Future<bool> Function(PendingTurnActionView) focus;
   final void Function() endTurn;
   final void Function(TurnSessionException) onFailure;
+  final void Function(PendingTurnActionsView)? onWork;
   Future<void> _tail = Future.value();
   _NavigationBatch? _batch;
 
   Future<void> navigate({
     required int step,
+    PendingTurnActionView? target,
     bool endWhenEmpty = false,
     AutomaticTurnPolicyBuilder? automatic,
     required bool Function() inputAvailable,
+    bool Function()? focusAvailable,
     void Function(PendingTurnActionView)? onFocused,
   }) {
     if (!inputAvailable()) return Future.value();
@@ -39,9 +43,11 @@ final class PendingTurnNavigation {
       (_) => _execute(
         batch,
         step,
+        target,
         endWhenEmpty,
         automatic,
         inputAvailable,
+        focusAvailable,
         onFocused,
       ),
     );
@@ -55,9 +61,11 @@ final class PendingTurnNavigation {
   Future<void> _execute(
     _NavigationBatch batch,
     int step,
+    PendingTurnActionView? target,
     bool endWhenEmpty,
     AutomaticTurnPolicyBuilder? automatic,
     bool Function() inputAvailable,
+    bool Function()? focusAvailable,
     void Function(PendingTurnActionView)? onFocused,
   ) async {
     bool current() =>
@@ -80,14 +88,17 @@ final class PendingTurnNavigation {
         return;
       }
       _validate(work, latest);
+      onWork?.call(work);
       await _activate(
         batch,
         work,
         latest,
         step,
+        target,
         endWhenEmpty,
         automatic,
         inputAvailable,
+        focusAvailable,
         onFocused,
       );
     } on TurnSessionException catch (error) {
@@ -113,9 +124,11 @@ final class PendingTurnNavigation {
     PendingTurnActionsView work,
     GameSessionReady state,
     int step,
+    PendingTurnActionView? target,
     bool endWhenEmpty,
     AutomaticTurnPolicyBuilder? automatic,
     bool Function() inputAvailable,
+    bool Function()? focusAvailable,
     void Function(PendingTurnActionView)? onFocused,
   ) async {
     if (!work.canActivate) {
@@ -124,6 +137,15 @@ final class PendingTurnNavigation {
     }
     final policy = automatic?.call(work, state);
     if (policy != null && !policy.canAdvance(work, state)) return;
+    if (target != null) {
+      final action = pendingTurnActionTarget(work.actions, target);
+      if (action == null) {
+        batch.cancelled = true;
+        return;
+      }
+      await _focus(batch, action, focusAvailable ?? inputAvailable, onFocused);
+      return;
+    }
     if (work.actions.isEmpty) {
       if (policy?.endTurn ?? endWhenEmpty) {
         batch.cancelled = true;
@@ -131,13 +153,22 @@ final class PendingTurnNavigation {
       }
       return;
     }
-    final action = _next(work.actions, state, step);
+    final action = pendingTurnActionAfter(work.actions, state, step);
+    await _focus(batch, action, focusAvailable ?? inputAvailable, onFocused);
+  }
+
+  Future<void> _focus(
+    _NavigationBatch batch,
+    PendingTurnActionView action,
+    bool Function() focusAvailable,
+    void Function(PendingTurnActionView)? onFocused,
+  ) async {
     if (!await focus(action)) {
       batch.cancelled = true;
       return;
     }
     batch.scope = readScope();
-    if (inputAvailable()) onFocused?.call(action);
+    if (focusAvailable()) onFocused?.call(action);
   }
 }
 
@@ -146,38 +177,6 @@ final class _NavigationBatch {
   Object? scope;
   var pending = 0;
   var cancelled = false;
-}
-
-PendingTurnActionView _next(
-  List<PendingTurnActionView> actions,
-  GameSessionReady state,
-  int step,
-) {
-  final interaction = state.interaction;
-  final research =
-      interaction.researchFocused ||
-      state.recipient.pendingAction is PendingResearchSelectionView;
-  var index = research
-      ? actions.indexWhere((value) => value is PendingResearchTurnActionView)
-      : -1;
-  if (index == -1) {
-    index = actions.indexWhere(
-      (value) =>
-          value is PendingUnitTurnActionView &&
-          value.unitId == interaction.selectedUnitId,
-    );
-  }
-  if (index == -1) {
-    index = actions.indexWhere(
-      (value) =>
-          value is PendingCityProductionTurnActionView &&
-          value.cityId == interaction.city?.cityId,
-    );
-  }
-  final direction = step < 0 ? -1 : 1;
-  return actions[index < 0
-      ? (direction > 0 ? 0 : actions.length - 1)
-      : (index + direction) % actions.length];
 }
 
 bool _sameStamp(SessionStampView a, SessionStampView b) =>

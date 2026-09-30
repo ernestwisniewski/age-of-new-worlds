@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:aonw_flutter/features/cities/application/city_state.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/turns/application/automatic_turn_policy.dart';
+import 'package:aonw_flutter/features/turns/application/pending_turn_action_cursor.dart';
 import 'package:aonw_flutter/features/turns/application/pending_turn_navigation.dart';
 import 'package:aonw_flutter/features/turns/application/turn_action_state.dart';
 import 'package:aonw_flutter/features/turns/application/turn_session_port.dart';
@@ -83,6 +84,89 @@ void main() {
     expect(h.ends, 0);
   });
 
+  test('fresh work is published once before the target is focused', () async {
+    final h = _Harness();
+    h.session.pendingTurnActionsResult = h.work(actions: [h.research]);
+    await h.navigate();
+    expect(h.observedWork, [h.session.pendingTurnActionsResult]);
+    expect(h.focused, [h.research]);
+    expect(h.workObservedBeforeFocus, isTrue);
+  });
+
+  test(
+    'menu choice resolves its identity against the latest engine order',
+    () async {
+      final h = _Harness();
+      final target = PendingCityProductionTurnActionView(
+        cityId: h.city.cityId,
+        coordinate: h.city.coordinate,
+      );
+      h.session.pendingTurnActionsResult = h.work(
+        actions: [h.research, h.unit, h.city],
+      );
+      await h.navigate(target: target, endWhenEmpty: true);
+      expect(h.focused, [h.city]);
+      expect(identical(h.focused.single, target), isFalse);
+      expect(h.session.pendingTurnActionsRevisions, [0]);
+      expect(h.ends, 0);
+      expect(pendingTurnActionIndex(h.work().actions, h.state), 1);
+      await h.navigate();
+      expect(h.focused, [h.city, h.research]);
+    },
+  );
+
+  test(
+    'removed or moved menu targets cannot focus other work or end turn',
+    () async {
+      for (final actions in <List<PendingTurnActionView>>[
+        [],
+        [const PendingResearchTurnActionView()],
+        [
+          const PendingUnitTurnActionView(
+            unitId: 'unit',
+            coordinate: (col: 2, row: 0),
+          ),
+        ],
+      ]) {
+        final h = _Harness();
+        h.session.pendingTurnActionsResult = h.work(actions: actions);
+        await h.navigate(target: h.unit, endWhenEmpty: true);
+        expect(h.focused, isEmpty);
+        expect(h.ends, 0);
+        expect(h.failures, isEmpty);
+      }
+    },
+  );
+
+  test('city coordinates are part of a menu target identity', () async {
+    final h = _Harness();
+    h.session.pendingTurnActionsResult = h.work(
+      actions: [
+        const PendingCityProductionTurnActionView(
+          cityId: 'city',
+          coordinate: (col: 2, row: 1),
+        ),
+      ],
+    );
+    await h.navigate(target: h.city, endWhenEmpty: true);
+    expect(h.focused, isEmpty);
+    expect(h.ends, 0);
+  });
+
+  test(
+    'menu research focus participates in forward and backward cycling',
+    () async {
+      final h = _Harness();
+      await h.navigate(target: const PendingResearchTurnActionView());
+      expect(pendingTurnActionIndex(h.work().actions, h.state), 2);
+      await h.navigate(step: -1);
+      expect(h.focused, [h.research, h.city]);
+      await h.navigate();
+      expect(h.focused, [h.research, h.city, h.research]);
+      expect(h.ends, 0);
+    },
+  );
+
   test('inactive response cannot end a turn or focus work', () async {
     final h = _Harness();
     h.session.pendingTurnActionsResult = h.work(
@@ -136,6 +220,7 @@ void main() {
         h.session.pendingTurnActionsResult = work;
         await h.navigate(endWhenEmpty: true);
         expect(h.failures.single.code, 'invalid_session_protocol');
+        expect(h.observedWork, isEmpty);
         expect(h.ends, 0);
       }
     },
@@ -327,6 +412,7 @@ final class _Harness {
       focus: focus,
       endTurn: () => ends++,
       onFailure: failures.add,
+      onWork: observedWork.add,
     );
   }
   final session = FakeGameSession.success(testMapScene());
@@ -336,7 +422,9 @@ final class _Harness {
   var available = true;
   var ready = true;
   final failures = <TurnSessionException>[];
+  final observedWork = <PendingTurnActionsView>[];
   final focused = <PendingTurnActionView>[];
+  var workObservedBeforeFocus = false;
   final unit = const PendingUnitTurnActionView(
     unitId: 'unit',
     coordinate: (col: 0, row: 0),
@@ -359,10 +447,12 @@ final class _Harness {
   );
   Future<void> navigate({
     int step = 1,
+    PendingTurnActionView? target,
     bool endWhenEmpty = false,
     AutomaticTurnPolicy? automatic,
   }) => navigation.navigate(
     step: step,
+    target: target,
     endWhenEmpty: endWhenEmpty,
     automatic: automatic == null ? null : (_, _) => automatic,
     inputAvailable: () => available,
@@ -370,6 +460,7 @@ final class _Harness {
 
   Future<bool> focus(PendingTurnActionView action) async {
     await Future<void>.delayed(Duration.zero);
+    workObservedBeforeFocus = observedWork.isNotEmpty;
     focused.add(action);
     final interaction = state.interaction;
     state = state.withInteraction(switch (action) {

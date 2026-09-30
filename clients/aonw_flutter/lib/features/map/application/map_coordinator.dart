@@ -37,6 +37,7 @@ import '../../save_game/application/local_save_transfer.dart';
 import '../../save_game/application/local_save_workflow.dart';
 import '../../save_game/application/online_save_transfer_workflow.dart';
 import '../../turns/application/automatic_turn_policy.dart';
+import '../../turns/application/pending_turn_action_cursor.dart';
 import '../../turns/application/pending_turn_navigation.dart';
 import '../../turns/application/turn_action_state.dart';
 import '../../turns/application/turn_session_port.dart';
@@ -83,6 +84,9 @@ part 'map_coordinator_production_inspection.dart';
 part 'map_coordinator_selection.dart';
 part 'map_coordinator_targeting.dart';
 part 'map_coordinator_turn_navigation.dart';
+part 'map_coordinator_turn_primary.dart';
+part 'map_coordinator_turn_research.dart';
+part 'map_coordinator_turn_work.dart';
 part 'map_coordinator_view_mode.dart';
 part 'map_coordinator_viewer.dart';
 part 'map_coordinator_unit_action_options.dart';
@@ -175,6 +179,7 @@ final class MapCoordinator {
     focus: _focusTurnAction,
     endTurn: endTurn,
     onFailure: _turnNavigationFailure,
+    onWork: _acceptTurnWork,
   );
   final MapSessionPort _session;
   late final ActivityWorkflow _activity = ActivityWorkflow(
@@ -237,6 +242,7 @@ final class MapCoordinator {
   var _disposed = false;
   var _loadGeneration = 0;
   var _interactionGeneration = 0;
+  var _turnWorkRequestId = 0;
 
   bool get readOnly => _capabilities.readOnly;
 

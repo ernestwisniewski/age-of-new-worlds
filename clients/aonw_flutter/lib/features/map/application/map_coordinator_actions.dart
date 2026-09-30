@@ -192,10 +192,12 @@ extension MapCoordinatorActions on MapCoordinator {
 
   void cancelResearchSelection() {
     if (!_gameplayActive()) return;
-    _research.cancelSelection(
-      readState: () => _state,
-      publish: _setState,
-      isDisposed: () => _disposed,
+    unawaited(
+      _research.cancelSelection(
+        readState: () => _state,
+        publish: _setState,
+        isDisposed: () => _disposed,
+      ),
     );
   }
 
