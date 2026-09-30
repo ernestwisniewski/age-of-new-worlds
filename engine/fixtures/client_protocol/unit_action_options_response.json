@@ -1,5 +1,5 @@
 {
-  "apiVersion": 44,
+  "apiVersion": 45,
   "outcome": {
     "status": "success",
     "response": {
@@ -23,7 +23,34 @@
         "hasCancelableOrder": false,
         "movementUnits": 12,
         "maximumMovementUnits": 12,
-        "movementUnitsPerPoint": 2
+        "movementUnitsPerPoint": 2,
+        "attack": {
+          "supportsAttack": true,
+          "canStartTargeting": true,
+          "rejectionCode": null,
+          "targets": [
+            {
+              "coordinate": {
+                "col": 1,
+                "row": 0
+              },
+              "target": {
+                "type": "unit",
+                "unitId": "enemy-1"
+              }
+            },
+            {
+              "coordinate": {
+                "col": 1,
+                "row": 1
+              },
+              "target": {
+                "type": "city",
+                "cityId": "enemy-city-1"
+              }
+            }
+          ]
+        }
       }
     }
   }

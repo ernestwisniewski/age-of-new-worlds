@@ -1,4 +1,7 @@
-use aonw_contracts::client::ClientQueryResultDto;
+use aonw_contracts::{
+    CombatTargetDto, CoordinateDto,
+    client::{ClientQueryResultDto, UnitAttackOptionsDto, UnitAttackTargetDto},
+};
 use aonw_engine::UnitActionOptions;
 use aonw_projection::SessionStamp;
 
@@ -13,6 +16,30 @@ pub fn encode_unit_action_options(
     ClientQueryResultDto::UnitActionOptions {
         stamp: encode_client_stamp(stamp),
         unit_id: value.unit_id.as_str().to_owned(),
+        attack: UnitAttackOptionsDto {
+            supports_attack: value.attack.supports_attack,
+            can_start_targeting: value.attack.can_start_targeting,
+            rejection_code: value.attack.rejection_code.map(encode_command_rejection),
+            targets: value
+                .attack
+                .targets
+                .iter()
+                .map(|target| UnitAttackTargetDto {
+                    coordinate: CoordinateDto {
+                        col: target.coordinate.col(),
+                        row: target.coordinate.row(),
+                    },
+                    target: match &target.target {
+                        aonw_engine::CombatTarget::Unit(id) => CombatTargetDto::Unit {
+                            unit_id: id.as_str().to_owned(),
+                        },
+                        aonw_engine::CombatTarget::City(id) => CombatTargetDto::City {
+                            city_id: id.as_str().to_owned(),
+                        },
+                    },
+                })
+                .collect(),
+        },
         can_fortify: value.can_fortify,
         can_skip: value.can_skip,
         can_cancel: value.can_cancel,

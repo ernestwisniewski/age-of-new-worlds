@@ -10,7 +10,7 @@ use aonw_domain::{
 };
 use aonw_engine::{
     AttackHexCommand, CombatPreviewQuery, EngineContext, GameEngine, GameQuery,
-    MovementSearchMetrics, PlayerCommand, QueryResult, TurnCommand,
+    MovementSearchMetrics, PlayerCommand, QueryResult, TurnCommand, UnitActionOptionsQuery,
 };
 
 use super::support::{mix, report, signature_bytes};
@@ -111,6 +111,87 @@ pub(super) fn benchmark(map: &MapDefinition, cols: u16, rows: u16, unit_count: u
                     mix(
                         u64::try_from(transition.events().len()).unwrap_or(u64::MAX),
                         u64::from(transition.digest().as_bytes()[0]),
+                    )
+                },
+            )
+        },
+    );
+}
+
+pub(super) fn benchmark_attack_options(
+    map: &MapDefinition,
+    cols: u16,
+    rows: u16,
+    unit_count: usize,
+) {
+    let (template, actor, enemy) = combat_state(cols, rows, unit_count);
+    let attacker_id = UnitId::new("combat-attacker-0").expect("attacker");
+    let units = (0..unit_count).map(|index| {
+        let id = if index == 0 {
+            attacker_id.clone()
+        } else {
+            UnitId::new(format!("option-defender-{index}")).expect("defender")
+        };
+        unit(
+            id,
+            if index == 0 {
+                actor.clone()
+            } else {
+                enemy.clone()
+            },
+            UnitKind::Warrior,
+            HexCoord::new(
+                i32::try_from(index % usize::from(cols)).expect("column"),
+                i32::try_from(index / usize::from(cols)).expect("row"),
+            ),
+        )
+    });
+    let state = GameState::builder(
+        template.revision(),
+        template.turn(),
+        map.bounds(),
+        UnitOccupancyPolicy::Exclusive,
+        units,
+    )
+    .with_match_lifecycle(template.match_lifecycle().clone())
+    .try_build()
+    .expect("visible battlefield");
+    report_attack_options(map, cols, rows, unit_count, &state, &actor, &attacker_id);
+}
+
+fn report_attack_options(
+    map: &MapDefinition,
+    cols: u16,
+    rows: u16,
+    unit_count: usize,
+    state: &GameState,
+    actor: &PlayerId,
+    attacker_id: &UnitId,
+) {
+    let context = EngineContext::canonical(actor, map, RulesetDefinition::standard());
+    report(
+        "unit_attack_options",
+        cols,
+        rows,
+        unit_count,
+        MovementSearchMetrics::default(),
+        0,
+        || {
+            let options = GameEngine::unit_action_options(
+                black_box(state),
+                context,
+                UnitActionOptionsQuery::new(state.revision().get(), attacker_id),
+            )
+            .expect("owned combat unit");
+            options.attack.targets.iter().fold(
+                u64::from(options.attack.can_start_targeting),
+                |signature, target| {
+                    mix(
+                        signature,
+                        mix(
+                            target.coordinate.col().unsigned_abs().into(),
+                            target.coordinate.row().unsigned_abs().into(),
+                        ),
                     )
                 },
             )

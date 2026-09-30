@@ -6,7 +6,7 @@
     "strategicResourceProjection"
   ],
   "turnProcessors": [],
-  "clientApiVersion": 44,
+  "clientApiVersion": 45,
   "cases": [
     "account-transition-atomicity",
     "account-transition-overflow",

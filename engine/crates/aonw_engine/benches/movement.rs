@@ -35,6 +35,12 @@ fn main() {
     println!(
         "workload,tiles,units,iterations,allocations,reallocations,allocated_bytes,payload_bytes,frontier_pops,expanded_tiles,examined_edges,heap_pushes,route_records,signature,median_ns,p95_ns"
     );
+    if std::env::args().any(|argument| argument == "--unit-attack-options") {
+        for (cols, rows, units) in [(10, 10, 10), (40, 30, 512)] {
+            combat::benchmark_attack_options(&map(cols, rows), cols, rows, units);
+        }
+        return;
+    }
     for (cols, rows, unit_counts) in [
         (10, 10, &[1, 10][..]),
         (30, 20, &[1, 64][..]),

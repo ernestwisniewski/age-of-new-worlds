@@ -34,7 +34,9 @@ mod turn_kernel;
 pub use turn_kernel::TimedOutTurnScope;
 mod unit_action;
 mod unit_action_options;
-pub use unit_action_options::{UnitActionOptions, UnitActionOptionsQuery};
+pub use unit_action_options::{
+    UnitActionOptions, UnitActionOptionsQuery, UnitAttackOptions, UnitAttackTarget,
+};
 mod unit_work;
 mod worker;
 

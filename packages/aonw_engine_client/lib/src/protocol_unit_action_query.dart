@@ -16,6 +16,7 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
     required this.movementUnits,
     required this.maximumMovementUnits,
     required this.movementUnitsPerPoint,
+    required this.attack,
   });
 
   factory AonwUnitActionOptionsResult.fromJson(Map<String, Object?> value) {
@@ -49,6 +50,7 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
               'maximum movement units',
             ),
       movementUnitsPerPoint: scale,
+      attack: AonwUnitAttackOptions.fromJson(value['attack']),
     );
   }
 
@@ -65,6 +67,7 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
   final int movementUnits;
   final int? maximumMovementUnits;
   final int movementUnitsPerPoint;
+  final AonwUnitAttackOptions attack;
 }
 
 AonwCommandRejectionCode? _routineActionRejection(
@@ -104,6 +107,7 @@ const _unitActionOptionFields = {
   'movementUnits',
   'maximumMovementUnits',
   'movementUnitsPerPoint',
+  'attack',
 };
 
 const _routineUnitActionBlockers = <AonwCommandRejectionCode?>{

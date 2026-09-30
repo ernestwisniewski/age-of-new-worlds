@@ -120,4 +120,10 @@ AonwUnitActionOptionsResult _wire({
   movementUnits: 7,
   maximumMovementUnits: 12,
   movementUnitsPerPoint: scale,
+  attack: const AonwUnitAttackOptions(
+    supportsAttack: false,
+    canStartTargeting: false,
+    rejectionCode: AonwCommandRejectionCode.attackerCannotAttack,
+    targets: [],
+  ),
 );

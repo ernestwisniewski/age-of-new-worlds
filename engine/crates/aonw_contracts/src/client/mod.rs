@@ -44,9 +44,10 @@ pub use response::{
     ScienceYieldSourceKindDto, StabilityBreakdownDto, StrategicResourceAllocationDto,
     StrategicResourceAmountDto, StrategicResourceBalanceDto, StrategicResourceDepositDto,
     StrategicResourceInventoryDto, StrategicResourceSourceDto, TechnologyAvailabilityDto,
-    TechnologyEraDto, TechnologyUnlockDto, TreasuryWarningDto, UnitMovementExecutionDto,
-    UnitProductionDetailsDto, UnitProductionOptionDto, UnitUpkeepBreakdownDto, UnitUpkeepSourceDto,
-    UnitWorkStateDto, VictoryGoalDto, VictoryGuidanceDto, VictoryStatusDto, VictoryStatusKindDto,
+    TechnologyEraDto, TechnologyUnlockDto, TreasuryWarningDto, UnitAttackOptionsDto,
+    UnitAttackTargetDto, UnitMovementExecutionDto, UnitProductionDetailsDto,
+    UnitProductionOptionDto, UnitUpkeepBreakdownDto, UnitUpkeepSourceDto, UnitWorkStateDto,
+    VictoryGoalDto, VictoryGuidanceDto, VictoryStatusDto, VictoryStatusKindDto,
     WonderProductionDetailsDto, WorkerAutomationActionDto, WorkerAutomationMetricsDto,
     WorkerAutomationOptionDto, WorkerImprovementOptionDto, WorkerJobCompletionDto,
     WorkerJobViewDto, YieldValueDto,
@@ -57,7 +58,7 @@ pub use response::{
 };
 
 /// The only client protocol version accepted by this build.
-pub const CLIENT_API_VERSION: u16 = 44;
+pub const CLIENT_API_VERSION: u16 = 45;
 pub use response::ResourceExchangeOfferDto;
 
 /// Largest command series carried by one observed AI response.

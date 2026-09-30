@@ -1,4 +1,4 @@
-use aonw_domain::{GameState, MovementUnits, Unit, UnitId, UnitPosture};
+use aonw_domain::{GameState, HexCoord, MovementUnits, Unit, UnitId, UnitPosture};
 
 use crate::{CommandRejectionCode, EngineContext, GameEngine};
 
@@ -20,6 +20,28 @@ impl<'query> UnitActionOptionsQuery<'query> {
     }
 }
 
+/// One disclosed legal target, selected using canonical combat defender order.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct UnitAttackTarget {
+    /// Target hex accepted by combat preview and the attack command.
+    pub coordinate: HexCoord,
+    /// Exact defender identity used by both operations.
+    pub target: crate::CombatTarget,
+}
+
+/// Authoritative attack targeting capabilities for one controlled unit.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct UnitAttackOptions {
+    /// Current offensive capability, independent of turn or movement availability.
+    pub supports_attack: bool,
+    /// The attacker may start choosing a target, even when none are visible.
+    pub can_start_targeting: bool,
+    /// Canonical attacker or lifecycle blocker, when unavailable.
+    pub rejection_code: Option<CommandRejectionCode>,
+    /// Unique disclosed legal target hexes in canonical coordinate order.
+    pub targets: Vec<UnitAttackTarget>,
+}
+
 /// Current command affordances and facts for one controlled unit.
 #[derive(Clone, Debug, Eq, PartialEq)]
 #[allow(
@@ -29,6 +51,8 @@ impl<'query> UnitActionOptionsQuery<'query> {
 pub struct UnitActionOptions {
     /// Queried unit identity.
     pub unit_id: UnitId,
+    /// Canonical attack affordance and disclosed targets.
+    pub attack: UnitAttackOptions,
     /// Current fortification command passes canonical preconditions.
     pub can_fortify: bool,
     /// Current skip command passes canonical preconditions.
@@ -99,6 +123,7 @@ fn options(state: &GameState, context: EngineContext<'_>, unit: &Unit) -> UnitAc
     let cancel_rejection_code = rejection(crate::unit_action::UnitActionKind::Cancel);
     UnitActionOptions {
         unit_id: unit.id().clone(),
+        attack: crate::combat::unit_attack_options(state, context, unit, blocked),
         can_fortify: fortify_rejection_code.is_none(),
         can_skip: skip_rejection_code.is_none(),
         can_cancel: cancel_rejection_code.is_none(),

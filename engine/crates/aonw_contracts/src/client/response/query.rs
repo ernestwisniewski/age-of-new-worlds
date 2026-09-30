@@ -424,6 +424,8 @@ pub enum ClientQueryResultDto {
         stamp: ClientSessionStampDto,
         /// Queried controlled unit.
         unit_id: String,
+        /// Authoritative attack targeting affordance and disclosed targets.
+        attack: super::UnitAttackOptionsDto,
         /// Fortification passes current command preconditions.
         can_fortify: bool,
         /// Skip passes current command preconditions.

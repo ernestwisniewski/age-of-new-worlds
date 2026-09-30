@@ -12,7 +12,7 @@ use aonw_domain::{
 use aonw_engine::ExecutionEvidence;
 use aonw_local_runtime::{
     AttackHexRequest, CombatPreviewRequest, LocalRuntime, OpenSession, RuntimeQuery,
-    RuntimeQueryResult,
+    RuntimeQueryResult, UnitActionOptionsRequest,
 };
 
 #[path = "combat_runtime/common.rs"]
@@ -34,6 +34,30 @@ fn combat_preview_dispatch_save_and_replay_use_one_exact_execution() {
             actor,
         ))
         .expect("open");
+
+    let before_query = runtime.snapshot().expect("before options");
+    let replay_before = runtime.export_replay_json().expect("replay before options");
+    let RuntimeQueryResult::UnitActionOptions { options, stamp } = runtime
+        .query(&RuntimeQuery::UnitActionOptions(UnitActionOptionsRequest {
+            expected_revision: 11,
+            unit_id: attacker_id.clone(),
+        }))
+        .expect("attack options")
+    else {
+        panic!("unit options")
+    };
+    assert!(options.attack.supports_attack && options.attack.can_start_targeting);
+    assert_eq!(options.attack.targets.len(), 1);
+    assert_eq!(
+        options.attack.targets[0].target,
+        aonw_engine::CombatTarget::Unit(defender_id.clone())
+    );
+    assert_eq!(&stamp, before_query.stamp());
+    assert_eq!(runtime.snapshot().expect("after options"), before_query);
+    assert_eq!(
+        runtime.export_replay_json().expect("replay after options"),
+        replay_before
+    );
 
     let query = runtime
         .query(&RuntimeQuery::CombatPreview(CombatPreviewRequest {

@@ -54,6 +54,8 @@ pub use resource_inventory::{
 };
 mod session;
 mod unit;
+mod unit_attack;
+pub use unit_attack::{UnitAttackOptionsDto, UnitAttackTargetDto};
 mod victory;
 mod victory_guidance;
 pub use victory_guidance::{

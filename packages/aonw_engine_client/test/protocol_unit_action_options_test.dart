@@ -4,7 +4,7 @@ import 'package:aonw_engine_client/aonw_engine_client.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('selected unit query keeps API44, revision and unit identity', () {
+  test('selected unit query keeps API45, revision and unit identity', () {
     final request = AonwClientRequest.unitActionOptions(
       expectedRevision: 8,
       unitId: 'unit-0',
@@ -15,7 +15,7 @@ void main() {
       'unitId': 'unit-0',
     };
     expect(jsonDecode(request.toJson()), {
-      'apiVersion': 44,
+      'apiVersion': 45,
       'request': {'type': 'query', 'query': query},
     });
     expect(jsonDecode(request.toPlayerQueryJson()), query);
@@ -42,6 +42,10 @@ void main() {
     expect(ready.movementUnits, 12);
     expect(ready.maximumMovementUnits, 16);
     expect(ready.movementUnitsPerPoint, 2);
+    expect(ready.attack.canStartTargeting, isTrue);
+    expect(ready.attack.supportsAttack, isTrue);
+    expect(ready.attack.targets.single.coordinate.col, 2);
+    expect(ready.attack.targets.single.target, isA<AonwUnitCombatTarget>());
     final busy = _parse({
       ..._options(),
       'canFortify': false,
@@ -195,6 +199,17 @@ Map<String, Object?> _options() => {
   'movementUnits': 12,
   'maximumMovementUnits': 16,
   'movementUnitsPerPoint': 2,
+  'attack': {
+    'supportsAttack': true,
+    'canStartTargeting': true,
+    'rejectionCode': null,
+    'targets': [
+      {
+        'coordinate': {'col': 2, 'row': 3},
+        'target': {'type': 'unit', 'unitId': 'enemy'},
+      },
+    ],
+  },
 };
 
 const _ownedDetails = {

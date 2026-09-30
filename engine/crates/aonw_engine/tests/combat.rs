@@ -1,5 +1,9 @@
 //! Canonical combat command and preview acceptance tests.
 
+#[path = "combat/attack_options.rs"]
+mod attack_options;
+#[path = "combat/attack_support.rs"]
+mod attack_support;
 #[path = "combat/integrated_turn.rs"]
 mod integrated_turn;
 #[path = "combat/manifest.rs"]
