@@ -1,6 +1,6 @@
 # Flutter UI migration verification — 2026-09-27
 
-This report covers four UI increments from `0acb6bd6` through `47714ab3` against the
+This report covers five UI increments from `0acb6bd6` through `3dcffc0e` against the
 legacy reference `flame_4x` at `c6473641`. The user requested selective behavioral
 migration and a consistent historical UI rather than a visual copy. The detailed
 Polish plan is kept at the user-selected `.codex/ui-flutter-plan.md`, outside Git.
@@ -21,6 +21,8 @@ Polish plan is kept at the user-selected `.codex/ui-flutter-plan.md`, outside Gi
 | `e0d4e617` | Search all production categories, retain browser preferences and inspect technology/resource requirements in context. |
 | `b8bd0911` | Consistent popup section spacing, growing diplomacy dropdowns and stacked resource metrics for large text. |
 | `47714ab3` | Native research selection waits for the current recipient's rendered catalog before scrolling. Native rerun remains outstanding. |
+| `3fc58e09` | Readable popup section margins, separate artifact trade forms and opaque activity, empire and objective surfaces. |
+| `3dcffc0e` | Fixed map confirmation/cancellation, wrapping worker choices and working keyboard traversal between the map, HUD and recovery controls. |
 
 Global Enter selects a map target. To confirm a movement preview with the
 keyboard, focus the Confirm control with Tab and activate it with Enter. Space
@@ -178,6 +180,67 @@ historical HUD profile above was not repeated for this increment. Full Rust
 tests, release adapter compilation, native hotseat/replay and focused-window
 lifecycle checks must be repeated in a working desktop environment.
 
+## Fifth increment: fixed decisions and readable popup sections
+
+The remaining popup families now share spacing between headings, facts, fields,
+expanded details and scroll endings. Artifact trades have individually named
+cards with 12 px field spacing and growing dropdown entries. Activity, empire
+and objectives use opaque backgrounds to keep map controls from showing through
+text. These changes are recorded in `3fc58e09`; `3dcffc0e` also stacks city
+conquest choices vertically in narrow or large-text layouts.
+
+Movement, combat, founding and worker-improvement confirmation controls now live
+outside the selection detail scroll. Cancel sits beside the disclosure control
+in the fixed header; both actions remain reachable after collapsing details.
+Confirmation uses the feature's existing guard and payload. The dock's identity
+resets an in-progress pointer gesture when the acting unit or map target changes.
+Pending commands disable both confirm and cancel; read-only inspection exposes
+no writable footer and retains its inline control for closing worker inspection.
+An available worker choice still requires explicit preview
+and confirmation, and its complete name remains visible after collapse.
+
+At more than 150% text scaling, the dock can use the available height minus the
+existing map reserve (160 logical px, or 128 in short landscape). Controls retain their
+48 px touch targets and full wrapping labels. The detail viewport yields space
+first. Worker improvement choices use wrapping, selectable native buttons;
+the original single-line chips faded long names at 200% text.
+
+The keyboard regression also exposed Flame's extra focus stop: after entering
+its internal GameWidget focus, Tab was swallowed, and the empty renderer scope
+could also trap traversal. The renderer subtree is excluded from focus. Its
+Flutter recovery panel explicitly attaches to the AoNW viewport focus, retaining
+Tab and Enter for Retry. Map shortcuts run only while the viewport has primary
+focus. Ordinary HUD regions let Tab leave for the parent scope; panel, popup
+and modal regions keep their closed traversal loop.
+
+The founding scenario keeps a running Flame loop for its dashed border animation.
+Its regression tests therefore wait for the actual ready projection, completed
+scroll and command result, rather than waiting for the whole game to become idle.
+No timeout was increased to obtain those results.
+
+The final `make flutter-client-check` passed through `3dcffc0e`: **2242 tests**,
+followed by the separate **2 geometry + 3 map-bundle tests**, packaged asset
+checks, client boundary negative controls and the Dart architecture gate.
+Formatting checked **1269 files without changes**; the analyzer reported no
+issues and `git diff --check` was clean. The first gate exposed additional
+complexity in keyboard handling and a long worker test. Extracting the pan-key
+handler and the worker-choice finder restored the existing budgets; no threshold
+was increased. The final run includes the read-only worker-close regression.
+
+Regression coverage includes real Tab/Enter and simulated gamepad activation,
+Retry after renderer failure, stale pointer gestures, pending command deduplication,
+cancel preserving the acting unit, collapsed details and scrolling. Construction
+scenarios cover 320×568, 390×844 and 667×375 at 200% text. Combat layouts cover all
+six locales at 200%; small-dock geometry tests load the actual application fonts.
+**Fourteen visual references were inspected**: twelve updated popup references
+and two new decision-dock references. The latter isolate the actual dock against
+a static background; they are not native full-map screenshots.
+
+The native host limitations recorded above still apply. A bounded 15-second
+Rust test-harness launch probe remained blocked before the harness started and
+was stopped. No new native performance or physical-device qualification is
+claimed here; the profile above belongs to the first three increments.
+
 ## Remaining qualification and data work
 
 - Physical touch/gamepad, prolonged play, the outstanding native integration
@@ -189,8 +252,9 @@ lifecycle checks must be repeated in a working desktop environment.
   projection independent of city-specific production inspection.
 - Worker feedback covers the current query coordinate; trade feedback marks
   disclosed offered cities, without inventing route legality or travel costs.
-- Further layout consolidation remains in the plan. Confirm/Cancel are
-  accessible in the scrolling context; the primary turn CTA stays outside it.
+- Further layout consolidation remains in the plan. Movement, combat, founding
+  and worker-improvement Confirm/Cancel are now outside the scrolling details.
+  City-management actions retain their existing inline workflow.
 - Notification exposure is a configurable host duration (8 seconds by default),
   without a new user-facing settings control in this increment.
 
