@@ -9,6 +9,33 @@ class AonwLocalizationsDe extends AonwLocalizations {
   AonwLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get combatAttackAction => 'Angriff';
+
+  @override
+  String get combatCancelAttack => 'Angriff abbrechen';
+
+  @override
+  String get combatAttackInstructionEmpty =>
+      'Wähle einen markierten Gegner oder sein Hex-Feld, um die Kampfprognose zu sehen.';
+
+  @override
+  String get combatAttackInstructionSelected =>
+      'Prüfe die Kampfprognose und bestätige den Angriff.';
+
+  @override
+  String get combatPreviewBody =>
+      'Schaden und Vergeltung werden als Bereiche angegeben. Bestätige den Angriffsbefehl.';
+
+  @override
+  String get combatForecastTitle => 'Kampfprognose';
+
+  @override
+  String get combatAttackerLabel => 'Angreifer';
+
+  @override
+  String get combatDefenderLabel => 'Verteidiger';
+
+  @override
   String researchUnlockSource(String technology) {
     return 'Freigeschaltet durch: $technology';
   }
@@ -1085,6 +1112,12 @@ class AonwLocalizationsDe extends AonwLocalizations {
       'combatFailureAttackTargetOutOfRange': 'Das Ziel ist außer Reichweite.',
       'combatFailureAttackCityHasNoHealth':
           'Diese Stadt kann nicht angegriffen werden.',
+      'combatFailureTurnPlayerNotActive':
+          'Dieser Spieler kann jetzt nicht handeln.',
+      'combatFailureStateRevisionOverflow':
+          'Der Spielzustand kann nicht weiter fortgeschrieben werden.',
+      'combatFailureUnitDefinitionMissing':
+          'Für diese Einheit ist kein Kampf definiert.',
       'other': 'Die Einheitenaktion konnte nicht abgeschlossen werden.',
     });
     return '$_temp0';

@@ -10,6 +10,7 @@ import '../../../../game/aonw_flame_game.dart';
 import '../../../../game/map/map_display_options.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../audio/presentation/game_audio_actions.dart';
+import '../../../combat/application/combat_preview_identity.dart';
 import '../../../diplomacy/application/diplomacy_state.dart';
 import '../../../diplomacy/presentation/diplomacy_notice_host.dart';
 import '../../../local_game/application/local_ai_turn_state.dart';
@@ -67,6 +68,7 @@ part 'map_screen_automation.dart';
 part 'map_screen_binding.dart';
 part 'map_screen_bottom_dock.dart';
 part 'map_screen_city_planning.dart';
+part 'map_screen_combat.dart';
 part 'map_screen_cursor.dart';
 part 'map_screen_gamepad.dart';
 part 'map_screen_hex_selection_palette.dart';
@@ -107,6 +109,7 @@ final class _MapScreenState extends State<MapScreen>
   late AonwFlameGame _flameGame;
   GlobalKey _turnCommandActionKey = GlobalKey(debugLabel: 'AoNW turn command');
   Object? _turnCommandScope;
+  Object? _attackPreviewFocusKey;
   final _guideTargets = FirstTurnGuideTargets();
   late final _cityPlanning = CityPlanningPresentation(
     onChanged: (value) => _flameGame.setCityPlanning(value),

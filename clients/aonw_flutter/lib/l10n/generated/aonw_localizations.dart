@@ -106,6 +106,54 @@ abstract class AonwLocalizations {
     Locale('pl'),
   ];
 
+  /// No description provided for @combatAttackAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Attack'**
+  String get combatAttackAction;
+
+  /// No description provided for @combatCancelAttack.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel attack'**
+  String get combatCancelAttack;
+
+  /// No description provided for @combatAttackInstructionEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a highlighted enemy or its hex to see the combat forecast.'**
+  String get combatAttackInstructionEmpty;
+
+  /// No description provided for @combatAttackInstructionSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the combat forecast and confirm the attack.'**
+  String get combatAttackInstructionSelected;
+
+  /// No description provided for @combatPreviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Damage and retaliation are ranges. Confirm to issue the attack.'**
+  String get combatPreviewBody;
+
+  /// No description provided for @combatForecastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Combat forecast'**
+  String get combatForecastTitle;
+
+  /// No description provided for @combatAttackerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Attacker'**
+  String get combatAttackerLabel;
+
+  /// No description provided for @combatDefenderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Defender'**
+  String get combatDefenderLabel;
+
   /// No description provided for @researchUnlockSource.
   ///
   /// In en, this message translates to:
@@ -1495,7 +1543,7 @@ abstract class AonwLocalizations {
   /// No description provided for @unitActionFailure.
   ///
   /// In en, this message translates to:
-  /// **'{failure, select, requestFailed{The unit action request could not be completed.} responseIncompatible{The unit action response is incompatible with this client.} sessionUnavailable{The local game session is unavailable.} stale{The game state changed. Review the unit and try again.} matchFinished{The match has already finished.} unitUnavailable{That unit is no longer available to command.} unitBusy{That unit is busy and cannot perform this action now.} internal{The unit action could not be applied. Try again.} logisticsRequestFailed{The logistics request could not be completed.} logisticsResponseIncompatible{The logistics response is incompatible with this client.} logisticsOptionUnavailable{That logistics option is no longer available.} combatFailureRequestFailed{The combat request could not be completed.} combatFailureResponseIncompatible{The combat response is incompatible with this client.} combatFailureSessionUnavailable{The local game session is unavailable.} combatFailureTargetUnavailable{No attack preview is available for that target.} combatFailureStaleRevision{The game state changed. Review it and try again.} combatFailureMatchFinished{The match has already finished.} combatFailureAttackerNotFound{The attacking unit is no longer available.} combatFailureAttackerNotControlled{The attacking unit is not controlled by this player.} combatFailureAttackerUnavailable{The attacking unit is unavailable.} combatFailureAttackerExhausted{The attacking unit is exhausted.} combatFailureAttackerOutOfBounds{The attacking unit is outside the map.} combatFailureAttackerCannotAttack{That unit cannot attack.} combatFailureAttackTargetNotVisible{The target is not visible.} combatFailureAttackTargetOutOfBounds{The target is outside the map.} combatFailureAttackTargetNotFound{No target is present there.} combatFailureAttackTargetNotEnemy{That target is not an enemy.} combatFailureAttackTargetProtectedByTreaty{A treaty protects that target.} combatFailureAttackTargetOutOfRange{The target is out of range.} combatFailureAttackCityHasNoHealth{That city cannot be attacked.} other{The unit action could not be completed.}}'**
+  /// **'{failure, select, requestFailed{The unit action request could not be completed.} responseIncompatible{The unit action response is incompatible with this client.} sessionUnavailable{The local game session is unavailable.} stale{The game state changed. Review the unit and try again.} matchFinished{The match has already finished.} unitUnavailable{That unit is no longer available to command.} unitBusy{That unit is busy and cannot perform this action now.} internal{The unit action could not be applied. Try again.} logisticsRequestFailed{The logistics request could not be completed.} logisticsResponseIncompatible{The logistics response is incompatible with this client.} logisticsOptionUnavailable{That logistics option is no longer available.} combatFailureRequestFailed{The combat request could not be completed.} combatFailureResponseIncompatible{The combat response is incompatible with this client.} combatFailureSessionUnavailable{The local game session is unavailable.} combatFailureTargetUnavailable{No attack preview is available for that target.} combatFailureStaleRevision{The game state changed. Review it and try again.} combatFailureMatchFinished{The match has already finished.} combatFailureAttackerNotFound{The attacking unit is no longer available.} combatFailureAttackerNotControlled{The attacking unit is not controlled by this player.} combatFailureAttackerUnavailable{The attacking unit is unavailable.} combatFailureAttackerExhausted{The attacking unit is exhausted.} combatFailureAttackerOutOfBounds{The attacking unit is outside the map.} combatFailureAttackerCannotAttack{That unit cannot attack.} combatFailureAttackTargetNotVisible{The target is not visible.} combatFailureAttackTargetOutOfBounds{The target is outside the map.} combatFailureAttackTargetNotFound{No target is present there.} combatFailureAttackTargetNotEnemy{That target is not an enemy.} combatFailureAttackTargetProtectedByTreaty{A treaty protects that target.} combatFailureAttackTargetOutOfRange{The target is out of range.} combatFailureAttackCityHasNoHealth{That city cannot be attacked.} combatFailureTurnPlayerNotActive{This player cannot act now.} combatFailureStateRevisionOverflow{The game state cannot advance further.} combatFailureUnitDefinitionMissing{That unit has no combat definition.} other{The unit action could not be completed.}}'**
   String unitActionFailure(String failure);
 
   /// No description provided for @turnSummary.

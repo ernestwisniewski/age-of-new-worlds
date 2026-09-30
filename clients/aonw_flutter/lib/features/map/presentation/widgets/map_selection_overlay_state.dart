@@ -1,0 +1,153 @@
+part of 'map_selection_overlay.dart';
+
+final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
+    with WidgetsBindingObserver {
+  final _cityPanelController = CityPanelController();
+  var _detailRevision = 0;
+  final _attackActionFocus = FocusNode(debugLabel: 'AoNW Attack action');
+  late final _attackPointerHandler = _attackFocusPointer;
+  late final _attackKeyHandler = _attackFocusKeyboard;
+  late final _attackFocusListener = _attackFocusChanged;
+  late final _attackCursorListener = _cancelAttackFocus;
+  ({Object selection, Object instance})? _attackFocusRequest;
+  ({Object selection, Object instance})? _attackFocusScheduled;
+  late Object _attackSelectionScope;
+  FocusNode? _attackFocusBaseline;
+  bool _attackFocusWatching = false;
+  late Object _selectionIdentity;
+
+  MapScene get scene => widget.scene;
+  MapInteractionState get interaction => widget.interaction;
+  MapPresentationController get controller => widget.controller;
+
+  Object _identity(MapSelectionOverlay overlay) => (
+    overlay.controller.clientSessionIdentity?.instance ?? overlay.controller,
+    overlay.scene.map.mapId,
+    overlay.scene.map.contentHash,
+    overlay.scene.player.actorPlayerId,
+    overlay.interaction.selected,
+    overlay.interaction.selectedUnitId,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _selectionIdentity = _identity(widget);
+    _startAttackFocusObservation();
+  }
+
+  @override
+  void didUpdateWidget(MapSelectionOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final identity = _identity(widget);
+    _updateAttackFocusRestoration(oldWidget, identity);
+    if (_selectionIdentity != identity) {
+      _cityPanelController.value = CityPanelView.summary;
+      _detailRevision = 0;
+    }
+    _selectionIdentity = identity;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.isCurrentOf(context) == false) {
+      _cancelAttackFocus();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) {
+      _cancelAttackFocus();
+    }
+  }
+
+  @override
+  void dispose() {
+    _cityPanelController.dispose();
+    _stopAttackFocusObservation();
+    _attackActionFocus.dispose();
+    super.dispose();
+  }
+
+  void _openCityDetail(CityPanelView view) => setState(() {
+    _cityPanelController.value = view;
+    _detailRevision++;
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = interaction.selected;
+    if (selected == null) {
+      return MapBottomDockLayout.commandOf(context) ?? const SizedBox.shrink();
+    }
+    return _withCombatPreview(
+      MapGamepadRegion(
+        section: MapHudSection.selectionActions,
+        child: FirstTurnGuideTarget(
+          anchor: FirstTurnGuideAnchor.selection,
+          child: _panel(context, selected),
+        ),
+      ),
+    );
+  }
+
+  Widget _panel(BuildContext context, MapHexCoordinate selected) =>
+      _MapSelectionPanel(
+        selectionIdentity: _selectionIdentity,
+        readOnly: controller.readOnly,
+        coordinate: selected,
+        interaction: interaction,
+        unit: _selectedUnit,
+        city: _selectedCity(selected),
+        player: scene.player,
+        objectives: scene.map.objectives,
+        tile: scene.map.tileAt(selected),
+        onInspect: () => controller.inspectMapCoordinate(selected),
+        cityPanelController: _cityPanelController,
+        detailRequest: _detailRevision == 0 ? null : _detailRevision,
+        onOpenCityDetail: _openCityDetail,
+        actions: _selectionActions(interaction, controller),
+        onToggleMoveTargeting: controller.canToggleMoveTargeting
+            ? controller.toggleMoveTargeting
+            : null,
+        onStartAttackTargeting: controller.canStartAttackTargeting
+            ? controller.startAttackTargeting
+            : null,
+        attackFocusNode: _attackActionFocus,
+        onUnitAction: controller.executeUnitAction,
+        onUnitLogistics: controller.executeUnitLogistics,
+        onWorkerAction: controller.executeWorkerAction,
+        onWorkerOpenChanged: controller.setWorkerActionsOpen,
+        onWorkerPreview: _previewWorker,
+        onConfirmCombat: controller.confirmCombat,
+        onCityConquestAction: controller.setCityConquestAction,
+        onOpenCityFounding: controller.openCityFounding,
+        onToggleCityFoundingHex: controller.toggleCityFoundingHex,
+        onConfirmCityFounding: controller.confirmCityFounding,
+        onCancelCityFounding: controller.cancelCityFounding,
+        onStartCityManagement: controller.startCityManagement,
+        onCancelCityManagement: controller.cancelCityManagement,
+        onOpenProduction: () => _openProduction(context),
+        onInspectCityStructure: controller.inspectProduction,
+        onArtifactAction: controller.executeArtifactAction,
+      );
+
+  VisibleUnitView? get _selectedUnit => interaction.selectedUnitId == null
+      ? null
+      : scene.player.controlledUnitById(interaction.selectedUnitId!);
+
+  CityView? _selectedCity(MapHexCoordinate selected) =>
+      interaction.city?.cityId == null
+      ? scene.player.cityAt(selected)
+      : scene.player.cityById(interaction.city!.cityId!);
+
+  void _previewWorker(FieldImprovementKind kind) =>
+      controller.previewWorkerImprovement(interaction.worker!.unitId, kind);
+
+  void _openProduction(BuildContext context) {
+    context.playGameSound(GameSoundCue.uiPanelOpen);
+    controller.setProductionCatalogOpen(true);
+  }
+}

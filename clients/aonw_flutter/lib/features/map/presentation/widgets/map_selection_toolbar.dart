@@ -2,6 +2,14 @@ part of 'map_selection_overlay.dart';
 
 extension _MapSelectionToolbar on _MapSelectionPanel {
   Widget? _toolbar(BuildContext context) {
+    if (interaction.attackTargeting != null) {
+      return MapSelectionActionStrip(
+        identity: selectionIdentity,
+        groups: [
+          if (actions?.cancel case final cancel?) [cancel],
+        ],
+      );
+    }
     if (_decisionOwnsToolbar) return null;
     return FocusTraversalGroup(
       policy: WidgetOrderTraversalPolicy(),
@@ -17,6 +25,7 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
 
   bool get _decisionOwnsToolbar =>
       actions != null &&
+      interaction.attackTargeting == null &&
       [
         interaction.route != null,
         interaction.combat != null,
@@ -90,19 +99,19 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
   }
 
   List<List<Widget>> _unitGroups(BuildContext context) => [
-    [
-      if (!_hasCancelableOrder)
+    if (!_hasCancelableOrder) ...[
+      [
         _MoveTargetingToggle(
           active: interaction.moveTargeting,
           onToggle: onToggleMoveTargeting,
         ),
-      _inspectAction(context),
-    ],
-    if (!_hasCancelableOrder) ...[
+      ],
+      _attackActions(context),
       _foundingActions(context),
       _workerActions(context),
       _artifactActions(context),
     ],
+    [_inspectAction(context)],
     ..._routineUnitGroups(context),
   ];
 

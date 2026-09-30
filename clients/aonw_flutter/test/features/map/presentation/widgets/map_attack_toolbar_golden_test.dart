@@ -1,0 +1,45 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'map_attack_toolbar_fixture.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    for (final font in [
+      ('Cinzel', 'assets/fonts/Cinzel-VariableFont_wght.ttf'),
+      ('Lato', 'assets/fonts/Lato-Regular.ttf'),
+      ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
+    ]) {
+      await (FontLoader(font.$1)..addFont(rootBundle.load(font.$2))).load();
+    }
+  });
+  for (final sample in [
+    (
+      name: 'targeting_phone_pl_200',
+      size: const Size(390, 844),
+      preview: false,
+    ),
+    (
+      name: 'preview_landscape_pl_200',
+      size: const Size(667, 375),
+      preview: true,
+    ),
+  ]) {
+    testWidgets('attack dock and forecast ${sample.name}', (tester) async {
+      final fixture = AttackToolbarFixture();
+      await fixture.pump(tester, size: sample.size, scale: 2);
+      if (sample.preview) {
+        await fixture.preview(tester);
+      } else {
+        await fixture.start(tester);
+      }
+      expect(tester.takeException(), isNull);
+      await expectLater(
+        find.byKey(const ValueKey('attack-toolbar-golden')),
+        matchesGoldenFile('goldens/attack_${sample.name}.png'),
+      );
+    });
+  }
+}

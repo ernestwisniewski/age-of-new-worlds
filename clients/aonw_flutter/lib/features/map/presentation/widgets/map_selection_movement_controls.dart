@@ -11,7 +11,9 @@ final class _SelectedUnitMovement extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      foundingActive || interaction.combat != null
+      foundingActive ||
+          interaction.combat != null ||
+          interaction.attackTargeting != null
       ? const SizedBox.shrink()
       : _MovementControls(interaction: interaction);
 }

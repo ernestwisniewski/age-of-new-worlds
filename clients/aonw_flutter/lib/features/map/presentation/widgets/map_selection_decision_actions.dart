@@ -1,6 +1,6 @@
 part of 'map_selection_overlay.dart';
 
-enum _SelectionDecision { founding, worker, combat, movement }
+enum _SelectionDecision { founding, worker, combat, attack, movement }
 
 ({Widget? confirmation, Widget cancel})? _selectionActions(
   MapInteractionState interaction,
@@ -9,35 +9,53 @@ enum _SelectionDecision { founding, worker, combat, movement }
   if (controller.readOnly || interaction.city?.managementMode != null) {
     return null;
   }
-  final decision = switch (interaction) {
-    MapInteractionState(city: CityState(founderUnitId: _?)) =>
-      _SelectionDecision.founding,
-    MapInteractionState(worker: WorkerState(actionsOpen: true)) =>
-      _SelectionDecision.worker,
-    MapInteractionState(combat: CombatState(lastExecution: null)) =>
-      _SelectionDecision.combat,
-    MapInteractionState(route: _?) => _SelectionDecision.movement,
-    MapInteractionState(moveTargeting: true) => _SelectionDecision.movement,
-    _ => null,
-  };
+  final decision = _selectionDecision(interaction);
   if (decision == null) return null;
   return (
     confirmation: _selectionConfirmation(decision, interaction, controller),
     cancel: Builder(
-      builder: (context) => AonwToolbarButton(
-        key: decision == _SelectionDecision.founding
-            ? const ValueKey('cancel-city-founding')
-            : const ValueKey('cancel-map-decision'),
-        tooltip: MaterialLocalizations.of(context).cancelButtonLabel,
-        icon: AonwToolbarIconData.close,
-        danger: true,
-        onPressed: controller.canCancelInteraction
-            ? controller.cancelInteraction
-            : null,
-      ),
+      builder: (context) =>
+          _selectionCancel(context, decision, interaction, controller),
     ),
   );
 }
+
+_SelectionDecision? _selectionDecision(MapInteractionState interaction) =>
+    switch (interaction) {
+      MapInteractionState(city: CityState(founderUnitId: _?)) =>
+        _SelectionDecision.founding,
+      MapInteractionState(worker: WorkerState(actionsOpen: true)) =>
+        _SelectionDecision.worker,
+      MapInteractionState(combat: CombatState(lastExecution: null)) =>
+        _SelectionDecision.combat,
+      MapInteractionState(attackTargeting: _?) => _SelectionDecision.attack,
+      MapInteractionState(route: _?) => _SelectionDecision.movement,
+      MapInteractionState(moveTargeting: true) => _SelectionDecision.movement,
+      _ => null,
+    };
+
+Widget _selectionCancel(
+  BuildContext context,
+  _SelectionDecision decision,
+  MapInteractionState interaction,
+  MapPresentationController controller,
+) => AonwToolbarButton(
+  key: interaction.attackTargeting != null
+      ? const ValueKey('cancel-attack-targeting')
+      : decision == _SelectionDecision.founding
+      ? const ValueKey('cancel-city-founding')
+      : const ValueKey('cancel-map-decision'),
+  tooltip: interaction.attackTargeting != null
+      ? context.aonwL10n.combatCancelAttack
+      : MaterialLocalizations.of(context).cancelButtonLabel,
+  icon: AonwToolbarIconData.close,
+  danger: true,
+  selected: interaction.attackTargeting != null,
+  showLabel: interaction.attackTargeting != null,
+  onPressed: controller.canCancelInteraction
+      ? controller.cancelInteraction
+      : null,
+);
 
 Widget? _selectionConfirmation(
   _SelectionDecision decision,
@@ -45,6 +63,11 @@ Widget? _selectionConfirmation(
   MapPresentationController controller,
 ) {
   if (decision == _SelectionDecision.movement && interaction.route == null) {
+    return null;
+  }
+  if (decision == _SelectionDecision.attack) return null;
+  if (decision == _SelectionDecision.combat &&
+      interaction.attackTargeting != null) {
     return null;
   }
   return _SelectionDecisionActions(
@@ -79,6 +102,7 @@ final class _SelectionDecisionActions extends StatelessWidget {
   Widget _confirm(BuildContext context) {
     final enabled = controller.canCancelInteraction;
     return switch (decision) {
+      _SelectionDecision.attack => const SizedBox.shrink(),
       _SelectionDecision.founding => CityFoundingConfirmation(
         state: interaction.city!,
         enabled: enabled,
@@ -92,7 +116,7 @@ final class _SelectionDecisionActions extends StatelessWidget {
       ),
       _SelectionDecision.combat => CombatConfirmation(
         state: interaction.combat!,
-        enabled: enabled,
+        enabled: controller.canConfirmCombat,
         onConfirm: controller.confirmCombat,
       ),
       _SelectionDecision.movement =>

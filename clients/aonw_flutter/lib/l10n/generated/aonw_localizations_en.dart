@@ -9,6 +9,33 @@ class AonwLocalizationsEn extends AonwLocalizations {
   AonwLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get combatAttackAction => 'Attack';
+
+  @override
+  String get combatCancelAttack => 'Cancel attack';
+
+  @override
+  String get combatAttackInstructionEmpty =>
+      'Choose a highlighted enemy or its hex to see the combat forecast.';
+
+  @override
+  String get combatAttackInstructionSelected =>
+      'Review the combat forecast and confirm the attack.';
+
+  @override
+  String get combatPreviewBody =>
+      'Damage and retaliation are ranges. Confirm to issue the attack.';
+
+  @override
+  String get combatForecastTitle => 'Combat forecast';
+
+  @override
+  String get combatAttackerLabel => 'Attacker';
+
+  @override
+  String get combatDefenderLabel => 'Defender';
+
+  @override
   String researchUnlockSource(String technology) {
     return 'Unlocked by: $technology';
   }
@@ -1061,6 +1088,11 @@ class AonwLocalizationsEn extends AonwLocalizations {
           'A treaty protects that target.',
       'combatFailureAttackTargetOutOfRange': 'The target is out of range.',
       'combatFailureAttackCityHasNoHealth': 'That city cannot be attacked.',
+      'combatFailureTurnPlayerNotActive': 'This player cannot act now.',
+      'combatFailureStateRevisionOverflow':
+          'The game state cannot advance further.',
+      'combatFailureUnitDefinitionMissing':
+          'That unit has no combat definition.',
       'other': 'The unit action could not be completed.',
     });
     return '$_temp0';

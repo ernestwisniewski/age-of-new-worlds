@@ -9,6 +9,33 @@ class AonwLocalizationsNl extends AonwLocalizations {
   AonwLocalizationsNl([String locale = 'nl']) : super(locale);
 
   @override
+  String get combatAttackAction => 'Aanval';
+
+  @override
+  String get combatCancelAttack => 'Aanval annuleren';
+
+  @override
+  String get combatAttackInstructionEmpty =>
+      'Kies een gemarkeerde vijand of zijn hex om de gevechtsvoorspelling te zien.';
+
+  @override
+  String get combatAttackInstructionSelected =>
+      'Controleer de gevechtsvoorspelling en bevestig de aanval.';
+
+  @override
+  String get combatPreviewBody =>
+      'Schade en tegenaanval worden als bereiken getoond. Bevestig om de aanval te bevelen.';
+
+  @override
+  String get combatForecastTitle => 'Gevechtsvoorspelling';
+
+  @override
+  String get combatAttackerLabel => 'Aanvaller';
+
+  @override
+  String get combatDefenderLabel => 'Verdediger';
+
+  @override
   String researchUnlockSource(String technology) {
     return 'Ontgrendeld door: $technology';
   }
@@ -1074,6 +1101,11 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'combatFailureAttackTargetOutOfRange': 'Het doel is buiten bereik.',
       'combatFailureAttackCityHasNoHealth':
           'Die stad kan niet worden aangevallen.',
+      'combatFailureTurnPlayerNotActive': 'Deze speler kan nu niet handelen.',
+      'combatFailureStateRevisionOverflow':
+          'De spelstatus kan niet verder worden gewijzigd.',
+      'combatFailureUnitDefinitionMissing':
+          'Deze eenheid heeft geen gevechtsdefinitie.',
       'other': 'De eenheidsactie kon niet worden voltooid.',
     });
     return '$_temp0';

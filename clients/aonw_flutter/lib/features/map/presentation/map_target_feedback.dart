@@ -1,8 +1,10 @@
 import '../../cities/application/city_state.dart';
 import '../../cities/read_model/city_view.dart';
+import '../../combat/application/combat_preview_identity.dart';
 import '../../combat/application/combat_state.dart';
 import '../../combat/read_model/combat_view.dart';
 import '../../logistics/read_model/unit_logistics_view.dart';
+import '../../unit_actions/read_model/unit_attack_target_view.dart';
 import '../../workers/application/worker_state.dart';
 import '../../workers/read_model/worker_view.dart';
 import '../application/map_interaction_state.dart';
@@ -10,6 +12,7 @@ import '../read_model/map_view.dart';
 import '../read_model/movement_view.dart';
 import '../read_model/player_map_view.dart';
 
+part 'map_target_feedback_attack.dart';
 part 'map_target_feedback_city.dart';
 part 'map_target_feedback_unit.dart';
 
@@ -70,7 +73,8 @@ MapTargetFeedbackView? projectMapTargetFeedback({
       player.fog.visibilityAt(coordinate) == MapFogVisibilityView.discovered) {
     return context.feedback(MapTargetFeedbackKind.inspect);
   }
-  return context.cityFeedback() ??
+  return context.attackSelectionFeedback(map) ??
+      context.cityFeedback() ??
       context.unitFeedback() ??
       context.feedback(MapTargetFeedbackKind.inspect);
 }

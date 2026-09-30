@@ -9,6 +9,33 @@ class AonwLocalizationsPl extends AonwLocalizations {
   AonwLocalizationsPl([String locale = 'pl']) : super(locale);
 
   @override
+  String get combatAttackAction => 'Atak';
+
+  @override
+  String get combatCancelAttack => 'Przerwij atak';
+
+  @override
+  String get combatAttackInstructionEmpty =>
+      'Wskaż podświetlonego wroga lub jego heks, aby zobaczyć prognozę walki.';
+
+  @override
+  String get combatAttackInstructionSelected =>
+      'Sprawdź prognozę walki i potwierdź atak.';
+
+  @override
+  String get combatPreviewBody =>
+      'Obrażenia i odwet podano jako przedziały. Potwierdź, aby wydać rozkaz ataku.';
+
+  @override
+  String get combatForecastTitle => 'Prognoza walki';
+
+  @override
+  String get combatAttackerLabel => 'Atakujący';
+
+  @override
+  String get combatDefenderLabel => 'Obrońca';
+
+  @override
   String researchUnlockSource(String technology) {
     return 'Odblokowywane przez: $technology';
   }
@@ -1063,6 +1090,12 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'combatFailureAttackTargetProtectedByTreaty': 'Traktat chroni ten cel.',
       'combatFailureAttackTargetOutOfRange': 'Cel jest poza zasięgiem.',
       'combatFailureAttackCityHasNoHealth': 'Tego miasta nie można zaatakować.',
+      'combatFailureTurnPlayerNotActive':
+          'Ten gracz nie może teraz wykonać akcji.',
+      'combatFailureStateRevisionOverflow':
+          'Stan gry nie może zostać dalej zmieniony.',
+      'combatFailureUnitDefinitionMissing':
+          'Ta jednostka nie ma definicji walki.',
       'other': 'Nie udało się wykonać akcji jednostki.',
     });
     return '$_temp0';

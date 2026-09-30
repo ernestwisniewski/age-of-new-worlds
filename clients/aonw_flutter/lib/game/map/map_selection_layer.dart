@@ -53,6 +53,8 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
   ui.Path? _hoverPath;
   ui.Offset? _hoverCenter;
   MapTargetFeedbackView? _feedback;
+  final _attackTargets =
+      <({ui.Path path, ui.Offset center, MapTargetFeedbackView feedback})>[];
   var _updateCount = 0;
   var _cursorUpdateCount = 0;
 
@@ -70,6 +72,11 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
 
   @visibleForTesting
   ui.Rect? get debugSelectionBounds => _selectionPath?.getBounds();
+
+  @visibleForTesting
+  List<MapHexCoordinate> get debugAttackTargets => List.unmodifiable(
+    _attackTargets.map((target) => target.feedback.coordinate),
+  );
 
   void applySelection(
     MapStaticRenderCache cache,
@@ -93,6 +100,7 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
     _selectionPath = selected == null
         ? null
         : mapProjectedTopFacePath(cache, selected);
+    _syncAttackTargets(cache, interaction, player, map);
     _syncHover();
     _updateCount += 1;
     _refreshVisibility();
@@ -126,6 +134,7 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
     _hoverPath = null;
     _hoverCenter = null;
     _feedback = null;
+    _attackTargets.clear();
     isVisible = false;
   }
 
@@ -165,11 +174,22 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
   }
 
   void _refreshVisibility() {
-    isVisible = _selectionPath != null || _hoverPath != null;
+    isVisible =
+        _selectionPath != null ||
+        _hoverPath != null ||
+        _attackTargets.isNotEmpty;
   }
 
   @override
   void render(ui.Canvas canvas) {
+    for (final target in _attackTargets) {
+      paintMapTargetFeedback(
+        canvas,
+        target.path,
+        target.center,
+        target.feedback,
+      );
+    }
     final selection = _selectionPath;
     final corners = _selectionCorners;
     if (selection != null && corners != null) {
@@ -182,6 +202,30 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
     final feedback = _feedback;
     if (hover == null || center == null || feedback == null) return;
     paintMapTargetFeedback(canvas, hover, center, feedback);
+  }
+
+  void _syncAttackTargets(
+    MapStaticRenderCache cache,
+    MapInteractionState interaction,
+    PlayerMapView player,
+    MapView map,
+  ) {
+    _attackTargets.clear();
+    for (final coordinate in projectAttackTargetCoordinates(
+      map: map,
+      player: player,
+      interaction: interaction,
+    )) {
+      _attackTargets.add((
+        path: mapProjectedTopFacePath(cache, coordinate, scale: 0.9),
+        center: mapProjectedTopFaceCenter(cache, coordinate),
+        feedback: MapTargetFeedbackView(
+          coordinate: coordinate,
+          kind: MapTargetFeedbackKind.attack,
+          status: MapTargetFeedbackStatus.available,
+        ),
+      ));
+    }
   }
 }
 

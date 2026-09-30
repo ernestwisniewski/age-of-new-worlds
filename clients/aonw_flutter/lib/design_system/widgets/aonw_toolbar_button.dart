@@ -16,9 +16,11 @@ final class AonwToolbarButton extends StatefulWidget {
     this.prominent = false,
     this.danger = false,
     this.autofocus = false,
+    this.focusNode,
     this.color,
     this.badgeLabel,
     this.showLabel = false,
+    this.disabledOpacity,
     super.key,
   });
 
@@ -30,9 +32,11 @@ final class AonwToolbarButton extends StatefulWidget {
   final bool prominent;
   final bool danger;
   final bool autofocus;
+  final FocusNode? focusNode;
   final Color? color;
   final String? badgeLabel;
   final bool showLabel;
+  final double? disabledOpacity;
 
   @override
   State<AonwToolbarButton> createState() => _ToolbarButtonState();
@@ -56,14 +60,12 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
           child: AnimatedOpacity(
             opacity: widget.onPressed != null
                 ? 1
-                : widget.information
-                ? 0.44
-                : 0.42,
+                : widget.disabledOpacity ?? (widget.information ? 0.44 : 0.42),
             duration: AonwMotion.snap,
             child: AnimatedContainer(
               duration: AonwMotion.snap,
               curve: AonwMotion.enter,
-              width: _width,
+              width: _width(context),
               height: AonwSizes.minimumInteractive,
               decoration: style.decoration(focused: _focused),
               child: Material(
@@ -71,6 +73,7 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
                 child: InkWell(
                   onTap: widget.onPressed,
                   autofocus: widget.autofocus,
+                  focusNode: widget.focusNode,
                   canRequestFocus: widget.onPressed != null,
                   onFocusChange: _focusChanged,
                   borderRadius: BorderRadius.circular(AonwRadii.chip),
@@ -91,10 +94,25 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
     if (_focused != focused) setState(() => _focused = focused);
   }
 
-  double get _width {
+  double _width(BuildContext context) {
     if (!widget.showLabel) return AonwSizes.minimumInteractive;
-    if (widget.tooltip.length > 24) return 304;
-    return widget.tooltip.length > 14 ? 216 : 136;
+    final sourceWidth = widget.tooltip.length > 24
+        ? 304.0
+        : widget.tooltip.length > 14
+        ? 216.0
+        : 136.0;
+    final scaler = MediaQuery.textScalerOf(context);
+    final fontSize = AonwTextStyles.actionLabel.fontSize!;
+    if (scaler.scale(fontSize) <= fontSize) return sourceWidth;
+    final label = TextPainter(
+      text: TextSpan(text: widget.tooltip, style: AonwTextStyles.actionLabel),
+      textDirection: Directionality.of(context),
+      textScaler: scaler,
+    )..layout();
+    // Preserve source geometry at normal scale and the full enlarged label.
+    final readableWidth = label.width.ceilToDouble() + 56;
+    label.dispose();
+    return readableWidth > sourceWidth ? readableWidth : sourceWidth;
   }
 
   Widget _content(_ToolbarButtonStyle style) => Stack(

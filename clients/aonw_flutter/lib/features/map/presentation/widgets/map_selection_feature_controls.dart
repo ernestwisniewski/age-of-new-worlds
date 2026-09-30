@@ -54,6 +54,11 @@ final class _SelectionFeatureControls extends StatelessWidget {
   Widget _combatPanel() {
     final combat = interaction.combat;
     if (combat == null) return const SizedBox.shrink();
+    if (interaction.attackTargeting != null &&
+        combat.preview != null &&
+        combat.lastExecution == null) {
+      return const SizedBox.shrink();
+    }
     return CombatPanel(
       showConfirmation: false,
       state: combat,

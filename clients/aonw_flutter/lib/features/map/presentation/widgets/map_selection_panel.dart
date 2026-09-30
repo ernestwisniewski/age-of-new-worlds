@@ -1,0 +1,215 @@
+part of 'map_selection_overlay.dart';
+
+final class _MapSelectionPanel extends StatelessWidget {
+  const _MapSelectionPanel({
+    required this.selectionIdentity,
+    required this.coordinate,
+    required this.actions,
+    required this.interaction,
+    required this.readOnly,
+    required this.unit,
+    required this.city,
+    required this.player,
+    required this.objectives,
+    required this.tile,
+    required this.onInspect,
+    required this.cityPanelController,
+    required this.detailRequest,
+    required this.onOpenCityDetail,
+    required this.onToggleMoveTargeting,
+    required this.onStartAttackTargeting,
+    required this.attackFocusNode,
+    required this.onUnitAction,
+    required this.onUnitLogistics,
+    required this.onWorkerAction,
+    required this.onWorkerOpenChanged,
+    required this.onWorkerPreview,
+    required this.onConfirmCombat,
+    required this.onCityConquestAction,
+    required this.onOpenCityFounding,
+    required this.onToggleCityFoundingHex,
+    required this.onConfirmCityFounding,
+    required this.onCancelCityFounding,
+    required this.onStartCityManagement,
+    required this.onCancelCityManagement,
+    required this.onOpenProduction,
+    required this.onInspectCityStructure,
+    required this.onArtifactAction,
+  });
+
+  final Object selectionIdentity;
+  final MapHexCoordinate coordinate;
+  final ({Widget? confirmation, Widget cancel})? actions;
+  final bool readOnly;
+  final MapInteractionState interaction;
+  final VisibleUnitView? unit;
+  final CityView? city;
+  final PlayerMapView player;
+  final List<MapObjectiveView> objectives;
+  final MapTileView? tile;
+  final VoidCallback onInspect;
+  final CityPanelController cityPanelController;
+  final Object? detailRequest;
+  final ValueChanged<CityPanelView> onOpenCityDetail;
+  final VoidCallback? onToggleMoveTargeting;
+  final VoidCallback? onStartAttackTargeting;
+  final FocusNode attackFocusNode;
+  final ValueChanged<UnitActionKindView> onUnitAction;
+  final ValueChanged<UnitLogisticsActionView> onUnitLogistics;
+  final ValueChanged<WorkerActionView> onWorkerAction;
+  final ValueChanged<bool> onWorkerOpenChanged;
+  final ValueChanged<FieldImprovementKind> onWorkerPreview;
+  final VoidCallback onConfirmCombat;
+  final ValueChanged<CityConquestActionView> onCityConquestAction;
+  final VoidCallback onOpenCityFounding;
+  final ValueChanged<MapHexCoordinate> onToggleCityFoundingHex;
+  final VoidCallback onConfirmCityFounding;
+  final VoidCallback onCancelCityFounding;
+  final ValueChanged<CityManagementMode> onStartCityManagement;
+  final VoidCallback onCancelCityManagement;
+  final VoidCallback onOpenProduction;
+  final ValueChanged<ProductionTargetView> onInspectCityStructure;
+  final ValueChanged<ArtifactActionView> onArtifactAction;
+
+  @override
+  Widget build(BuildContext context) => MapSelectionSection(
+    title: _title(context.aonwL10n),
+    leading: _thumbnail(context),
+    subtitle: _subtitle(context.aonwL10n),
+    contextLabels: _contextLabels(context.aonwL10n),
+    onInspectContext: onInspect,
+    toolbar: _toolbar(context),
+    detailRequest: detailRequest,
+    actions: actions?.confirmation,
+    headerAction: _decisionOwnsToolbar ? actions?.cancel : null,
+    identity: selectionIdentity,
+    decisionOpen: _decisionOpen,
+    child: _details(),
+  );
+
+  bool get _decisionOpen =>
+      interaction.route != null ||
+      interaction.attackTargeting != null ||
+      interaction.combat != null ||
+      interaction.city?.founderUnitId != null ||
+      interaction.city?.managementMode != null ||
+      interaction.worker?.actionsOpen == true ||
+      _feedbackOpen;
+
+  Widget _details() => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (interaction.attackTargeting != null)
+        _AttackTargetingInstruction(
+          selected: interaction.combat?.preview != null,
+        ),
+      if (interaction.selectedUnitId != null) _unitControls(),
+      _featureControls(),
+    ],
+  );
+
+  Widget _featureControls() => _SelectionFeatureControls(
+    readOnly: readOnly,
+    coordinate: coordinate,
+    interaction: interaction,
+    unit: unit,
+    city: city,
+    player: player,
+    objectives: objectives,
+    onConfirmCombat: onConfirmCombat,
+    onCityConquestAction: onCityConquestAction,
+    onToggleCityFoundingHex: onToggleCityFoundingHex,
+    onConfirmCityFounding: onConfirmCityFounding,
+    onCancelCityFounding: onCancelCityFounding,
+    onStartCityManagement: onStartCityManagement,
+    onCancelCityManagement: onCancelCityManagement,
+    onInspectCityStructure: onInspectCityStructure,
+    onArtifactAction: onArtifactAction,
+    cityPanelController: cityPanelController,
+  );
+
+  String _title(AonwLocalizations l10n) {
+    if (unit case final value?) {
+      final kind = l10n.presentationName(value.kind.name);
+      return value.name.isEmpty || value.name == kind
+          ? kind
+          : '${value.name} · $kind';
+    }
+    return city?.name ?? l10n.hexLabel(coordinate.col, coordinate.row);
+  }
+
+  List<String> _contextLabels(AonwLocalizations l10n) =>
+      city != null && unit == null
+      ? const []
+      : [
+          l10n.hexInspectionText('description'),
+          if (tile != null) l10n.hexInspectionText('terrain'),
+          if (unit == null && tile != null) ...[
+            l10n.hexInspectionText('resources'),
+            l10n.selectionContextImprovements,
+          ],
+        ];
+
+  Widget? _thumbnail(BuildContext context) {
+    final frame = unit != null
+        ? MapSpriteCatalog.idleUnitSequence(unit!.kind).frame(0)
+        : city != null
+        ? MapSpriteCatalog.city(city!)
+        : tile != null
+        ? MapSpriteCatalog.terrainFrame(tile!.displayTerrain)
+        : null;
+    return frame == null
+        ? null
+        : ExcludeSemantics(
+            child: AonwSpriteThumbnail(
+              frame: frame,
+              size:
+                  42 +
+                  ((MediaQuery.textScalerOf(context).scale(1) - 1) * 18).clamp(
+                    0.0,
+                    14.0,
+                  ),
+              fit: city != null && unit == null ? BoxFit.cover : BoxFit.contain,
+            ),
+          );
+  }
+
+  String _subtitle(AonwLocalizations l10n) {
+    if (unit case final value?) {
+      return '${l10n.unitDetailsMovement}: ${_movementLabel(l10n)}'
+          '${value.hitPoints == null ? '' : ' · ${l10n.cityText('health')}: ${value.hitPoints}/${value.maximumHitPoints ?? value.hitPoints}'}';
+    }
+    if (city?.ownedDetails case final details?) {
+      return '${l10n.cityText('population')}: ${details.population} · '
+          '${l10n.hexLabel(coordinate.col, coordinate.row)}';
+    }
+    return tile == null
+        ? ''
+        : l10n.hexInspectionTerrain(tile!.displayTerrain.name);
+  }
+
+  String _movementLabel(AonwLocalizations l10n) {
+    final state = interaction.actionDeck;
+    final options = state?.loading == true ? null : state?.options;
+    if (options == null) return '—';
+    final format = NumberFormat('0.#', l10n.localeName);
+    String points(int units) =>
+        format.format(units / options.movementUnitsPerPoint);
+    final current = points(options.movementUnits);
+    final maximum = options.maximumMovementUnits;
+    return maximum == null ? current : '$current/${points(maximum)}';
+  }
+
+  Widget _unitControls() => _SelectedUnitControls(
+    readOnly: readOnly,
+    interaction: interaction,
+    unit: unit,
+    cityNames: {for (final city in player.cities) city.id: city.name},
+    onUnitAction: onUnitAction,
+    onUnitLogistics: onUnitLogistics,
+    onWorkerAction: onWorkerAction,
+    onWorkerOpenChanged: onWorkerOpenChanged,
+    onWorkerPreview: onWorkerPreview,
+  );
+}

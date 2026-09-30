@@ -14,6 +14,7 @@ final class CombatPanel extends StatelessWidget {
     required this.onConfirm,
     required this.onCityConquestAction,
     this.showConfirmation = true,
+    this.showTargetIdentity = true,
     super.key,
   });
 
@@ -21,6 +22,7 @@ final class CombatPanel extends StatelessWidget {
   final VoidCallback onConfirm;
   final ValueChanged<CityConquestActionView> onCityConquestAction;
   final bool showConfirmation;
+  final bool showTargetIdentity;
 
   @override
   Widget build(BuildContext context) {
@@ -82,6 +84,7 @@ final class CombatPanel extends StatelessWidget {
       onConfirm: onConfirm,
       onCityConquestAction: onCityConquestAction,
       showConfirmation: showConfirmation,
+      showTargetIdentity: showTargetIdentity,
     );
   }
 }
@@ -93,6 +96,7 @@ final class _CombatPreview extends StatelessWidget {
     required this.onConfirm,
     required this.onCityConquestAction,
     this.showConfirmation = true,
+    this.showTargetIdentity = true,
     super.key,
   });
 
@@ -101,6 +105,7 @@ final class _CombatPreview extends StatelessWidget {
   final VoidCallback onConfirm;
   final ValueChanged<CityConquestActionView> onCityConquestAction;
   final bool showConfirmation;
+  final bool showTargetIdentity;
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +118,8 @@ final class _CombatPreview extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AonwSpacing.sm,
       children: [
-        Text('${l10n.turnText('combatTarget')}: ${preview.target.id}'),
+        if (showTargetIdentity)
+          Text('${l10n.turnText('combatTarget')}: ${preview.target.id}'),
         Text('${l10n.turnText('combatDistance')}: ${preview.distance}'),
         Text(
           '${l10n.turnText('combatOutgoing')}: '

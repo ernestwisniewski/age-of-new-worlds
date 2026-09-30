@@ -11,7 +11,12 @@ void paintMapTargetFeedback(
   ui.Offset center,
   MapTargetFeedbackView feedback,
 ) {
-  final color = _statusColor(feedback.status);
+  final color =
+      feedback.kind == MapTargetFeedbackKind.attack &&
+          (feedback.status == MapTargetFeedbackStatus.available ||
+              feedback.status == MapTargetFeedbackStatus.selected)
+      ? MapPalette.unitDanger
+      : _statusColor(feedback.status);
   final stroke = ui.Paint()
     ..color = color
     ..style = ui.PaintingStyle.stroke

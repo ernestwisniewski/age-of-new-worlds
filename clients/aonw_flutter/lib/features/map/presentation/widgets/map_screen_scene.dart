@@ -40,6 +40,7 @@ extension _MapScreenScene on _MapScreenState {
       case GameSessionLoading() || GameSessionFailure():
         _flameGame.sceneSink.clearScene();
     }
+    _focusAttackPreview();
     _synchronizeCityPlanning();
     _observeAutomaticTurn();
   }
