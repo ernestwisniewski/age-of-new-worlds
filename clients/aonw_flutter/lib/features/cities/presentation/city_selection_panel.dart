@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
-import '../../../design_system/widgets/aonw_icon_button.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
+import '../../../design_system/widgets/aonw_toolbar_button.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
@@ -66,31 +66,31 @@ final class CitySelectionPanel extends StatelessWidget {
     if (inspection == null) return const [];
     return [
       if (onOpenEconomy != null)
-        AonwIconButton(
+        AonwToolbarButton(
           key: const ValueKey('open-city-economy'),
           tooltip: CityEconomyCopy.of(context).text(CityEconomyText.title),
-          icon: Icons.analytics_outlined,
+          icon: AonwToolbarIconData.stats,
           onPressed: onOpenEconomy,
         ),
       if (onOpenStructures != null)
-        AonwIconButton(
+        AonwToolbarButton(
           key: const ValueKey('open-city-structures'),
           tooltip: CityCopy.of(context).text(CityText.completedStructures),
-          icon: Icons.account_balance,
+          icon: AonwToolbarIconData.city,
           onPressed: onOpenStructures,
         ),
       if (onOpenArtifacts != null)
-        AonwIconButton(
+        AonwToolbarButton(
           key: const ValueKey('open-city-artifacts'),
           tooltip: context.aonwL10n.cityStoredArtifacts,
-          icon: Icons.diamond_outlined,
+          icon: AonwToolbarIconData.artifact,
           onPressed: onOpenArtifacts,
         ),
       if (onOpenObjectives != null)
-        AonwIconButton(
+        AonwToolbarButton(
           key: const ValueKey('open-city-objectives'),
           tooltip: context.aonwL10n.objectivesTitle,
-          icon: Icons.flag_outlined,
+          icon: AonwToolbarIconData.flag,
           onPressed: onOpenObjectives,
         ),
       ..._CityManagementControls(
@@ -373,25 +373,28 @@ final class _CityManagementControls extends StatelessWidget {
     final copy = CityCopy.of(context);
     if (mode != null) {
       return [
-        AonwIconButton(
+        AonwToolbarButton(
           key: const ValueKey('cancel-city-management'),
           tooltip: copy.text(CityText.managementCancel),
-          icon: Icons.close,
+          icon: AonwToolbarIconData.close,
+          selected: true,
+          danger: true,
+          showLabel: true,
           onPressed: _cancel,
         ),
       ];
     }
     return [
-      AonwIconButton(
+      AonwToolbarButton(
         key: const ValueKey('start-worked-hex-management'),
         tooltip: copy.text(CityText.workedHexSelect),
-        icon: Icons.grid_view,
+        icon: AonwToolbarIconData.workedHexes,
         onPressed: _startWorkedHexes,
       ),
-      AonwIconButton(
+      AonwToolbarButton(
         key: const ValueKey('start-expansion-management'),
         tooltip: copy.text(CityText.expansionSelect),
-        icon: Icons.open_in_full,
+        icon: AonwToolbarIconData.workedHexes,
         onPressed: _startExpansion,
       ),
     ];

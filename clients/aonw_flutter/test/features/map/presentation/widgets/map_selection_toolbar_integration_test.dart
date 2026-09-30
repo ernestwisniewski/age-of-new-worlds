@@ -1,4 +1,4 @@
-import 'package:aonw_flutter/design_system/widgets/aonw_icon_button.dart';
+import 'package:aonw_flutter/design_system/widgets/aonw_toolbar_button.dart';
 import 'package:aonw_flutter/features/cities/application/city_state.dart';
 import 'package:aonw_flutter/features/map/application/hex_inspection_state.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
@@ -95,6 +95,45 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('landscape city management remains cancelable after collapse', (
+    tester,
+  ) async {
+    final fixture = SelectionToolbarFixture(ToolbarSelectionSample.city);
+    await fixture.pump(tester, size: const Size(667, 375), textScale: 1);
+    final selected = fixture.ready.interaction.selected;
+    final scene = fixture.ready.scene;
+    await _tap(tester, const ValueKey('start-worked-hex-management'));
+    expect(
+      fixture.ready.interaction.city!.managementMode,
+      CityManagementMode.workedHexes,
+    );
+    expect(_details, findsOneWidget);
+
+    await _tap(tester, const ValueKey('map-compact-deck-toggle'));
+    final cancel = find.byKey(const ValueKey('cancel-city-management'));
+    expect(cancel.hitTestable(), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('end-turn')).hitTestable(),
+      findsOneWidget,
+    );
+    expect(_details, findsNothing);
+    expect(find.byKey(const ValueKey('map-selection-context')), findsNothing);
+    expect(_actionScroll, findsOneWidget);
+    expect(
+      find.descendant(of: _actionScroll, matching: cancel),
+      findsOneWidget,
+    );
+
+    await _tap(tester, const ValueKey('cancel-city-management'));
+    expect(fixture.ready.interaction.city!.managementMode, isNull);
+    expect(fixture.ready.interaction.city!.cityId, fixture.city.id);
+    expect(fixture.ready.interaction.selected, selected);
+    expect(fixture.ready.scene, same(scene));
+    expect(fixture.session.cityCommandCalls, 0);
+    expect(fixture.session.productionCommandCalls, 0);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('hex toolbar inspects the selection without changing it', (
     tester,
   ) async {
@@ -112,6 +151,87 @@ void main() {
     ]);
     expect(fixture.session.unitActionCalls, 0);
     expect(fixture.session.cityCommandCalls, 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'landscape deck collapse preserves selection, CTA and worker decisions',
+    (tester) async {
+      final fixture = SelectionToolbarFixture(ToolbarSelectionSample.worker);
+      await fixture.pump(tester, size: const Size(667, 375), textScale: 1);
+      final context = find.byKey(const ValueKey('map-selection-context'));
+      final compactToggle = const ValueKey('map-compact-deck-toggle');
+      final primary = find.byKey(const ValueKey('end-turn'));
+      final interaction = fixture.ready.interaction;
+      final queries = _queryCounts(fixture);
+      final commands = _commandCounts(fixture);
+      final buttons = find.descendant(
+        of: _actionScroll,
+        matching: find.byType(AonwToolbarButton),
+      );
+      expect(buttons, findsNWidgets(9));
+      expect(buttons.hitTestable(), findsNWidgets(9));
+      expect(context, findsOneWidget);
+
+      await _tap(tester, compactToggle);
+      expect(_actionScroll, findsNothing);
+      expect(context, findsNothing);
+      expect(primary.hitTestable(), findsOneWidget);
+      expect(fixture.ready.interaction, same(interaction));
+      expect(_queryCounts(fixture), queries);
+      expect(_commandCounts(fixture), commands);
+
+      await _tap(tester, compactToggle);
+      expect(_actionScroll, findsOneWidget);
+      expect(context, findsOneWidget);
+      expect(fixture.ready.interaction, same(interaction));
+      expect(fixture.ready.interaction.selectedUnitId, fixture.unit.id);
+      expect(_queryCounts(fixture), queries);
+      expect(_commandCounts(fixture), commands);
+
+      await _tap(tester, const ValueKey('worker-actions-toggle'));
+      await _tap(
+        tester,
+        const ValueKey(('worker-improvement', FieldImprovementKind.farm)),
+      );
+      final confirm = find.byKey(const ValueKey('worker-improvement-confirm'));
+      final cancel = find.byKey(const ValueKey('cancel-map-decision'));
+      expect(confirm.hitTestable(), findsOneWidget);
+      expect(cancel.hitTestable(), findsOneWidget);
+      if (find.byKey(compactToggle).evaluate().isNotEmpty) {
+        await _tap(tester, compactToggle);
+      }
+      expect(confirm.hitTestable(), findsOneWidget);
+      expect(cancel.hitTestable(), findsOneWidget);
+      expect(fixture.ready.interaction.worker!.actionsOpen, isTrue);
+      expect(
+        fixture.ready.interaction.worker!.previewedImprovement,
+        FieldImprovementKind.farm,
+      );
+      expect(_queryCounts(fixture), queries);
+      expect(_commandCounts(fixture), commands);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('hex context token opens inspection without changing selection', (
+    tester,
+  ) async {
+    final fixture = SelectionToolbarFixture(ToolbarSelectionSample.hex);
+    await fixture.pump(tester, textScale: 1);
+    final interaction = fixture.ready.interaction;
+    final queries = _queryCounts(fixture);
+    final commands = _commandCounts(fixture);
+    expect(_details, findsNothing);
+    await _tap(tester, const ValueKey(('map-selection-context-token', 1)));
+    expect(fixture.ready.inspection, isA<HexInspectionReady>());
+    expect(fixture.ready.interaction, same(interaction));
+    expect(fixture.inspection.requests, [
+      (revision: 0, coordinate: (col: 2, row: 0)),
+    ]);
+    expect(_queryCounts(fixture), queries);
+    expect(_commandCounts(fixture), commands);
+    expect(_details, findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -156,11 +276,22 @@ void main() {
         final panel = tester.getRect(
           find.byKey(const ValueKey('map-selection-panel')),
         );
+        final dock = tester.getRect(
+          find.byKey(const ValueKey('map-bottom-dock')),
+        );
         final turn = tester.getRect(find.byKey(const ValueKey('turn-hud')));
-        expect(panel.left, greaterThanOrEqualTo(0));
-        expect(panel.right, lessThanOrEqualTo(size.width));
+        final short = size.height < 520 && size.width > size.height;
+        final horizontal = size.width >= 900 ? 16.0 : 10.0;
+        final leftInset = short ? 64.0 : horizontal;
+        final rightInset = short ? 8.0 : horizontal;
+        expect(panel.left, greaterThanOrEqualTo(leftInset));
+        expect(panel.right, lessThanOrEqualTo(size.width - rightInset));
+        expect(
+          dock.center.dx,
+          closeTo((leftInset + size.width - rightInset) / 2, 0.01),
+        );
         expect(panel.bottom, lessThanOrEqualTo(turn.top - 8));
-        expect(turn.bottom, lessThanOrEqualTo(size.height));
+        expect(turn.bottom, lessThanOrEqualTo(size.height - (short ? 6 : 10)));
         expect(
           find.ancestor(of: _actionScroll, matching: _details),
           findsNothing,
@@ -168,20 +299,26 @@ void main() {
         _expectSingleCommandKeys();
         final inspect = find.byKey(const ValueKey('inspect-selection'));
         expect(inspect.hitTestable(), findsOneWidget);
-        for (final icon in tester.widgetList<AonwIconButton>(
+        final buttons = tester.widgetList<AonwToolbarButton>(
           find.descendant(
             of: _actionScroll,
-            matching: find.byType(AonwIconButton),
+            matching: find.byType(AonwToolbarButton),
           ),
-        )) {
-          final bounds = tester.getRect(find.byWidget(icon));
-          expect(bounds.height, greaterThanOrEqualTo(48));
+        );
+        expect(buttons, isNotEmpty);
+        for (final button in buttons) {
+          final bounds = tester.getRect(find.byWidget(button));
+          expect(bounds.size, const Size(48, 48));
           expect(bounds.top, greaterThanOrEqualTo(panel.top));
           expect(bounds.bottom, lessThanOrEqualTo(panel.bottom));
         }
         expect(tester.takeException(), isNull);
         await _tap(tester, const ValueKey('toggle-selection-details'));
         expect(_details, findsOneWidget);
+        expect(
+          tester.getRect(_details).bottom,
+          lessThanOrEqualTo(tester.getRect(_actionScroll).top),
+        );
         _expectSingleCommandKeys();
         expect(tester.takeException(), isNull);
       });
@@ -191,6 +328,24 @@ void main() {
 
 final _details = find.byKey(const ValueKey('map-selection-scroll'));
 final _actionScroll = find.byKey(const ValueKey('map-selection-action-scroll'));
+
+List<int> _queryCounts(SelectionToolbarFixture fixture) => [
+  fixture.session.unitActionOptionsCalls,
+  fixture.session.logisticsOptionCalls,
+  fixture.session.workerOptionCalls,
+  fixture.session.selectionRequestOrder.length,
+];
+
+List<int> _commandCounts(SelectionToolbarFixture fixture) => [
+  fixture.session.unitActionCalls,
+  fixture.session.workerCommandCalls,
+  fixture.session.logisticsCommandCalls,
+  fixture.session.cityCommandCalls,
+  fixture.session.productionCommandCalls,
+  fixture.session.artifactCommandCalls,
+  fixture.session.combatAttackCalls,
+  fixture.session.endTurnCalls,
+];
 
 Future<void> _tap(WidgetTester tester, Key key) async {
   final action = find.byKey(key);

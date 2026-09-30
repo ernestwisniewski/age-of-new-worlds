@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_button.dart';
-import '../../../design_system/widgets/aonw_icon_button.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
+import '../../../design_system/widgets/aonw_toolbar_button.dart';
 import '../../../features/logistics/application/unit_logistics_state.dart';
 import '../../../features/logistics/presentation/unit_logistics_failure_messages.dart';
 import '../../../features/logistics/read_model/unit_logistics_view.dart';
@@ -145,27 +145,18 @@ List<Widget> _routineToolbarButtons(
 ) {
   Widget button(
     UnitActionKindView action,
-    IconData icon,
+    AonwToolbarIconData icon,
     bool available,
     UnitRoutineActionRejectionCodeView? rejection, {
     bool selected = false,
   }) {
-    final label = l10n.unitActionLabel(action.name);
-    final reason = rejection == null
-        ? ''
-        : l10n.unitActionFailure(switch (rejection) {
-            UnitRoutineActionRejectionCodeView.matchFinished => 'matchFinished',
-            UnitRoutineActionRejectionCodeView.unitBusy => 'unitBusy',
-            UnitRoutineActionRejectionCodeView.turnPlayerNotActive ||
-            UnitRoutineActionRejectionCodeView.unitNotControlled =>
-              'unitUnavailable',
-            _ => 'internal',
-          });
-    return AonwIconButton(
+    return AonwToolbarButton(
       key: ValueKey(('unit-action', action.name)),
-      tooltip: reason.isEmpty ? label : '$label · $reason',
+      tooltip: _routineActionTooltip(l10n, action, rejection),
       icon: icon,
       selected: selected,
+      danger: action == UnitActionKindView.cancel,
+      showLabel: action == UnitActionKindView.cancel,
       onPressed: enabled && available ? () => onAction(action) : null,
     );
   }
@@ -174,7 +165,7 @@ List<Widget> _routineToolbarButtons(
     return [
       button(
         UnitActionKindView.cancel,
-        Icons.cancel_outlined,
+        AonwToolbarIconData.close,
         options!.canCancel,
         options.cancelRejectionCode,
         selected: true,
@@ -184,18 +175,35 @@ List<Widget> _routineToolbarButtons(
   return [
     button(
       UnitActionKindView.skip,
-      Icons.skip_next,
+      AonwToolbarIconData.skipTurn,
       options?.canSkip ?? false,
       options?.skipRejectionCode,
       selected: options?.isTurnSkipped ?? false,
     ),
     button(
       UnitActionKindView.fortify,
-      Icons.shield_outlined,
+      AonwToolbarIconData.defense,
       options?.canFortify ?? false,
       options?.fortifyRejectionCode,
     ),
   ];
+}
+
+String _routineActionTooltip(
+  AonwLocalizations l10n,
+  UnitActionKindView action,
+  UnitRoutineActionRejectionCodeView? rejection,
+) {
+  final label = l10n.unitActionLabel(action.name);
+  if (rejection == null) return label;
+  final reason = l10n.unitActionFailure(switch (rejection) {
+    UnitRoutineActionRejectionCodeView.matchFinished => 'matchFinished',
+    UnitRoutineActionRejectionCodeView.unitBusy => 'unitBusy',
+    UnitRoutineActionRejectionCodeView.turnPlayerNotActive ||
+    UnitRoutineActionRejectionCodeView.unitNotControlled => 'unitUnavailable',
+    _ => 'internal',
+  });
+  return '$label · $reason';
 }
 
 bool _showLogistics(UnitLogisticsState state) =>
@@ -288,14 +296,18 @@ List<Widget> _logisticsButtons(
       FocusTraversalOrder(
         order: NumericFocusOrder(order++),
         child: compact
-            ? AonwIconButton(
+            ? AonwToolbarButton(
                 key: ValueKey((
                   'unit-logistics',
                   action.labelKey,
                   _actionIdentity(action),
                 )),
                 onPressed: enabled ? () => onAction(action) : null,
-                icon: icon,
+                icon: _logisticsToolbarIcon(action),
+                color: action is AutoExploreActionView
+                    ? AonwColorTokens.info
+                    : AonwColorTokens.brand,
+                prominent: enabled,
                 tooltip: label,
               )
             : AonwButton(
@@ -367,6 +379,14 @@ Object _actionIdentity(UnitLogisticsActionView action) => switch (action) {
   DetachTroopActionView(:final troopKind) => troopKind,
   AutoExploreActionView(:final unitId) => unitId,
 };
+
+AonwToolbarIconData _logisticsToolbarIcon(UnitLogisticsActionView action) =>
+    switch (action) {
+      AutoExploreActionView() => AonwToolbarIconData.visibility,
+      AssignMerchantRouteActionView() => AonwToolbarIconData.commerce,
+      MoveMerchantToCityActionView() => AonwToolbarIconData.city,
+      DetachTroopActionView() => AonwToolbarIconData.split,
+    };
 
 List<Widget> _actionButtons(
   AonwLocalizations l10n,

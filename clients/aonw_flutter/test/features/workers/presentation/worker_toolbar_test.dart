@@ -1,4 +1,4 @@
-import 'package:aonw_flutter/design_system/widgets/aonw_icon_button.dart';
+import 'package:aonw_flutter/design_system/widgets/aonw_toolbar_button.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/workers/application/worker_state.dart';
@@ -41,7 +41,17 @@ void main() {
       ),
     );
 
-    expect(find.byType(AonwIconButton), findsNWidgets(3));
+    expect(find.byType(AonwToolbarButton), findsNWidgets(3));
+    expect(
+      tester
+          .widgetList<AonwToolbarButton>(find.byType(AonwToolbarButton))
+          .map((button) => button.icon),
+      [
+        AonwToolbarIconData.production,
+        AonwToolbarIconData.road,
+        AonwToolbarIconData.autoWork,
+      ],
+    );
     expect(find.byTooltip('Assign to hex'), findsNothing);
     await tester.tap(find.byTooltip('Build road'));
     expect(commands.single, isA<BuildRoadActionView>());
@@ -69,7 +79,7 @@ void main() {
         onOpenChanged: (value) => opened = value,
       ),
     );
-    final road = tester.widget<AonwIconButton>(
+    final road = tester.widget<AonwToolbarButton>(
       find.byKey(
         ValueKey(('worker-action', BuildRoadActionView, 'Build road')),
       ),
@@ -96,7 +106,7 @@ void main() {
         onOpenChanged: (_) {},
       ),
     );
-    expect(find.byType(AonwIconButton), findsNothing);
+    expect(find.byType(AonwToolbarButton), findsNothing);
   });
 
   testWidgets('pending command disables the compact controls', (tester) async {
@@ -113,8 +123,8 @@ void main() {
         onOpenChanged: (_) {},
       ),
     );
-    for (final control in tester.widgetList<AonwIconButton>(
-      find.byType(AonwIconButton),
+    for (final control in tester.widgetList<AonwToolbarButton>(
+      find.byType(AonwToolbarButton),
     )) {
       expect(control.onPressed, isNull);
     }

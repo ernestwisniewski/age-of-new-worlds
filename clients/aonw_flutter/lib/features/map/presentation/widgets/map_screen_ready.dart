@@ -181,8 +181,8 @@ final class _ReadyMap extends StatelessWidget {
           presentation: turnPresentations.active,
           onFinished: controller.completeTurnPresentation,
         ),
-      Positioned.fill(child: _bottomDock()),
       ..._mapActions(context),
+      Positioned.fill(child: _bottomDock()),
       ..._featureOverlays(),
       if (inspection case final value? when interactionEnabled)
         HexInspectionOverlay(

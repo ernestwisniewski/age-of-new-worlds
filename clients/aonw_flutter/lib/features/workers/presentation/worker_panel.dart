@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
-import '../../../design_system/widgets/aonw_icon_button.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
+import '../../../design_system/widgets/aonw_toolbar_button.dart';
 import '../../map/read_model/pending_action_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../application/worker_state.dart';
@@ -192,20 +192,26 @@ final class _WorkerActions extends StatelessWidget {
       if (unit.workerJob == null && options.improvements.isNotEmpty)
         FocusTraversalOrder(
           order: NumericFocusOrder(order++),
-          child: AonwIconButton(
+          child: AonwToolbarButton(
             key: const ValueKey('worker-actions-toggle'),
             tooltip: copy.text(WorkerText.openActions),
-            icon: Icons.handyman_outlined,
+            icon: AonwToolbarIconData.production,
+            color: AonwColorTokens.success,
+            prominent: enabled,
             onPressed: enabled ? () => onOpenChanged(true) : null,
           ),
         ),
       for (final command in _workerCommands(copy, options, unit))
         FocusTraversalOrder(
           order: NumericFocusOrder(order++),
-          child: AonwIconButton(
+          child: AonwToolbarButton(
             key: command.key,
             tooltip: command.label,
-            icon: command.icon,
+            icon: command.toolbarIcon,
+            color: command.toolbarColor,
+            selected: command.canceling,
+            danger: command.canceling,
+            showLabel: command.canceling,
             onPressed: _commandsEnabled ? () => onAction(command.action) : null,
           ),
         ),
@@ -271,6 +277,23 @@ final class _WorkerCommand {
   final IconData icon;
 
   Key get key => ValueKey(('worker-action', action.runtimeType, label));
+
+  bool get canceling =>
+      action is CancelWorkerJobActionView ||
+      action is CancelWorkerAssignmentActionView;
+
+  AonwToolbarIconData get toolbarIcon => switch (action) {
+    BuildRoadActionView() => AonwToolbarIconData.road,
+    AutomateWorkerActionView() => AonwToolbarIconData.autoWork,
+    AssignWorkerToHexActionView() => AonwToolbarIconData.workedHexes,
+    _ => AonwToolbarIconData.close,
+  };
+
+  Color get toolbarColor => switch (action) {
+    AutomateWorkerActionView() => AonwColorTokens.info,
+    BuildRoadActionView() => AonwColorTokens.brand,
+    _ => AonwColorTokens.success,
+  };
 }
 
 List<_WorkerCommand> _workerCommands(

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:aonw_flutter/design_system/aonw_theme.dart';
 import 'package:aonw_flutter/design_system/widgets/aonw_button.dart';
-import 'package:aonw_flutter/design_system/widgets/aonw_icon_button.dart';
+import 'package:aonw_flutter/design_system/widgets/aonw_toolbar_button.dart';
 import 'package:aonw_flutter/features/combat/read_model/combat_view.dart';
 import 'package:aonw_flutter/features/map/application/game_session_capabilities.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
@@ -89,7 +89,7 @@ void main() {
       await tester.pump();
       expect(tester.widget<AonwButton>(confirm).onPressed, isNull);
       expect(
-        tester.widget<AonwIconButton>(_key('cancel-map-decision')).onPressed,
+        tester.widget<AonwToolbarButton>(_key('cancel-map-decision')).onPressed,
         isNull,
       );
       previousConfirm();
@@ -220,13 +220,23 @@ void main() {
     await tester.pump(const Duration(milliseconds: 40));
     input.addContinuous(MapGamepadInput.idle);
     await tester.pumpAndSettle();
-    expect(_hasFocus(tester, _key('toggle-selection-details')), isTrue);
-    input.add(MapInputCommand.cursorRight);
-    await tester.pumpAndSettle();
-    expect(_hasFocus(tester, _key('cancel-map-decision')), isTrue);
-    input.add(MapInputCommand.cursorRight);
-    await tester.pumpAndSettle();
     final confirm = _key('confirm-move');
+    expect(_hasFocus(tester, confirm), isTrue);
+    final contextControls = [
+      _key('toggle-selection-details'),
+      find.byKey(const ValueKey(('map-selection-context-token', 0))),
+      find.byKey(const ValueKey(('map-selection-context-token', 1))),
+      _key('cancel-map-decision'),
+    ];
+    for (final control in contextControls) {
+      input.add(MapInputCommand.cursorRight);
+      await tester.pumpAndSettle();
+      expect(_hasFocus(tester, control), isTrue);
+    }
+    for (var step = 0; step < contextControls.length; step++) {
+      input.add(MapInputCommand.cursorLeft);
+      await tester.pumpAndSettle();
+    }
     expect(_hasFocus(tester, confirm), isTrue);
     expect(_key('map-selection-scroll'), findsNothing);
     expect(confirm.hitTestable(), findsOneWidget);
@@ -281,6 +291,7 @@ bool _hasFocus(WidgetTester tester, Finder control) {
 Future<void> _scrollAndCollapse(WidgetTester tester, Finder confirm) async {
   final scroll = _key('map-selection-scroll');
   expect(scroll, findsOneWidget);
+  expect(scroll.hitTestable(), findsOneWidget);
   expect(find.descendant(of: scroll, matching: confirm), findsNothing);
   expect(
     find.descendant(of: _key('map-selection-actions'), matching: confirm),
@@ -330,6 +341,7 @@ Future<void> _pumpScreen(
       home: Builder(
         builder: (context) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
+            size: size,
             textScaler: const TextScaler.linear(2),
             disableAnimations: true,
           ),

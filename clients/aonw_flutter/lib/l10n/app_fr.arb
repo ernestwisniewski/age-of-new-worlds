@@ -2,6 +2,7 @@
   "researchUnlockSource": "Débloqué par : {technology}",
   "@@locale": "fr",
   "moveTargeting": "Déplacer",
+  "selectionContextImprovements": "Améliorations",
   "appTitle": "Age of New Worlds",
   "mainMenuTitle": "Menu principal",
   "mainMenuWelcome": "Bienvenue dans Age of New Worlds. Fondez des villes, dirigez vos commandants, découvrez de nouvelles terres et écrivez l’histoire de votre civilisation.",

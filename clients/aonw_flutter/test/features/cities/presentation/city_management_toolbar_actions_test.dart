@@ -1,5 +1,5 @@
 import 'package:aonw_flutter/design_system/aonw_theme.dart';
-import 'package:aonw_flutter/design_system/widgets/aonw_icon_button.dart';
+import 'package:aonw_flutter/design_system/widgets/aonw_toolbar_button.dart';
 import 'package:aonw_flutter/features/cities/application/city_state.dart';
 import 'package:aonw_flutter/features/cities/presentation/city_panel.dart';
 import 'package:aonw_flutter/features/cities/presentation/city_selection_panel.dart';
@@ -35,7 +35,7 @@ void main() {
       tester,
       state: const CityState.loadingCity('preview-city'),
     );
-    expect(find.byType(AonwIconButton), findsNothing);
+    expect(find.byType(AonwToolbarButton), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -50,7 +50,7 @@ void main() {
     );
     final expansion = _key('start-expansion-management');
     expect(expansion, findsOneWidget);
-    expect(tester.widget<AonwIconButton>(expansion).onPressed, isNull);
+    expect(tester.widget<AonwToolbarButton>(expansion).onPressed, isNull);
     await tester.tap(expansion);
     expect(started, isEmpty);
     await tester.tap(_key('start-worked-hex-management'));
@@ -82,10 +82,10 @@ void main() {
             onStart: (_) => commands++,
             onCancel: () => commands++,
           );
-          final controls = find.byType(AonwIconButton);
+          final controls = find.byType(AonwToolbarButton);
           expect(controls, mode == null ? findsNWidgets(2) : findsOneWidget);
           for (final control in controls.evaluate()) {
-            expect((control.widget as AonwIconButton).onPressed, isNull);
+            expect((control.widget as AonwToolbarButton).onPressed, isNull);
             await tester.tap(find.byWidget(control.widget));
           }
         }
@@ -133,6 +133,12 @@ void main() {
         expect(_key('start-expansion-management'), findsNothing);
         expect(_key('cancel-city-management'), findsOneWidget);
         expect(find.byTooltip('Finish map selection'), findsOneWidget);
+        final cancel = tester.widget<AonwToolbarButton>(
+          _key('cancel-city-management'),
+        );
+        expect(cancel.icon, AonwToolbarIconData.close);
+        expect(cancel.danger, isTrue);
+        expect(cancel.showLabel, isTrue);
         await tester.tap(_key('cancel-city-management'));
         expect(cancellations, 1);
         expect(tester.takeException(), isNull);

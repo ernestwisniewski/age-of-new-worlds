@@ -24,12 +24,13 @@ enum _SelectionDecision { founding, worker, combat, movement }
   return (
     confirmation: _selectionConfirmation(decision, interaction, controller),
     cancel: Builder(
-      builder: (context) => AonwIconButton(
+      builder: (context) => AonwToolbarButton(
         key: decision == _SelectionDecision.founding
             ? const ValueKey('cancel-city-founding')
             : const ValueKey('cancel-map-decision'),
         tooltip: MaterialLocalizations.of(context).cancelButtonLabel,
-        icon: Icons.close,
+        icon: AonwToolbarIconData.close,
+        danger: true,
         onPressed: controller.canCancelInteraction
             ? controller.cancelInteraction
             : null,

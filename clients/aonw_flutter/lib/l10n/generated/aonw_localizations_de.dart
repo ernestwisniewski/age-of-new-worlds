@@ -17,6 +17,9 @@ class AonwLocalizationsDe extends AonwLocalizations {
   String get moveTargeting => 'Bewegen';
 
   @override
+  String get selectionContextImprovements => 'Verbesserungen';
+
+  @override
   String get appTitle => 'Age of New Worlds';
 
   @override

@@ -3,6 +3,10 @@
   "@researchUnlockSource": {"placeholders": {"technology": {"type": "String"}}},
   "@@locale": "en",
   "moveTargeting": "Move",
+  "selectionContextImprovements": "Improvements",
+  "@selectionContextImprovements": {
+    "description": "Compact improvements shortcut in the map selection context."
+  },
   "appTitle": "Age of New Worlds",
   "mainMenuTitle": "Main menu",
   "mainMenuWelcome": "Welcome to the Age of New Worlds. Build cities, lead commanders, discover new lands, and write the history of your civilization.",

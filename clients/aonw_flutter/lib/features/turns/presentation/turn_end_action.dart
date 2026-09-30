@@ -170,9 +170,9 @@ final class _EndTurnActionState extends State<_EndTurnAction>
   }) => AnimatedContainer(
     duration: duration,
     curve: AonwMotion.stateChange,
-    width: 136 * MediaQuery.textScalerOf(context).scale(13) / 13,
+    width: 136 * MediaQuery.textScalerOf(context).scale(11) / 11,
     constraints: const BoxConstraints(minHeight: 48),
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     decoration: BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topLeft,
@@ -196,27 +196,29 @@ final class _EndTurnActionState extends State<_EndTurnAction>
               ),
             ],
     ),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(visual.icon, size: 16, color: visual.foreground),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Text(
-            visual.label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: visual.foreground,
-              fontFamily: AonwTypography.bodyFamily,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+    child: _label(visual),
+  );
+
+  Widget _label(_EndTurnVisual visual) => Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      AonwToolbarIcon(visual.icon, size: 20, color: visual.foreground),
+      const SizedBox(width: 6),
+      Flexible(
+        child: Text(
+          visual.label,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: visual.foreground,
+            fontFamily: AonwTypography.headingFamily,
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            fontFeatures: AonwTypography.tabularFigures,
           ),
         ),
-      ],
-    ),
+      ),
+    ],
   );
 }
 
@@ -237,7 +239,7 @@ final class _EndTurnVisual {
   final Color foreground;
   final String label;
   final String tooltip;
-  final IconData icon;
+  final AonwToolbarIconData icon;
 
   factory _EndTurnVisual.resolve(
     BuildContext context,
@@ -260,7 +262,7 @@ final class _EndTurnVisual {
             )
           : _turnStatus(context.aonwL10n, action.turn),
       tooltip: _turnStatus(context.aonwL10n, action.turn),
-      icon: Icons.hourglass_empty,
+      icon: AonwToolbarIconData.hourglass,
     ),
     _EndTurnMode.ready => _EndTurnVisual(
       gradient: const [Color(0xFFD2A856), Color(0xFFB68838)],
@@ -269,7 +271,7 @@ final class _EndTurnVisual {
       foreground: AonwColorTokens.background,
       label: _endTurnLabel(context, action),
       tooltip: _endTurnLabel(context, action),
-      icon: Icons.check_circle_outline,
+      icon: AonwToolbarIconData.checkCircle,
     ),
     _EndTurnMode.action => _EndTurnVisual(
       gradient: [
@@ -281,7 +283,7 @@ final class _EndTurnVisual {
       foreground: AonwColorTokens.brandLight,
       label: _turnStatus(context.aonwL10n, action.turn),
       tooltip: _turnStatus(context.aonwL10n, action.turn),
-      icon: Icons.arrow_forward,
+      icon: AonwToolbarIconData.arrowRight,
     ),
   };
 }

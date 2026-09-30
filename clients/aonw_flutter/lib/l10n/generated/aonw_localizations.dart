@@ -118,6 +118,12 @@ abstract class AonwLocalizations {
   /// **'Move'**
   String get moveTargeting;
 
+  /// Compact improvements shortcut in the map selection context.
+  ///
+  /// In en, this message translates to:
+  /// **'Improvements'**
+  String get selectionContextImprovements;
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:

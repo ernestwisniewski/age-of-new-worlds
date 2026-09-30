@@ -41,11 +41,11 @@ final class _MoveTargetingToggle extends StatelessWidget {
   final bool active;
   final VoidCallback? onToggle;
   @override
-  Widget build(BuildContext context) => AonwIconButton(
+  Widget build(BuildContext context) => AonwToolbarButton(
     key: const ValueKey('unit-move-targeting'),
     selected: active,
     tooltip: context.aonwL10n.moveTargeting,
-    icon: Icons.directions_walk,
+    icon: AonwToolbarIconData.move,
     onPressed: onToggle,
   );
 }

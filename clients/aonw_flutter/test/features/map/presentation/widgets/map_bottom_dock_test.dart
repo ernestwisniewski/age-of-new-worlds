@@ -97,6 +97,12 @@ void main() {
         final cancel = find.byKey(const ValueKey('test-cancel'));
         final position = tester.getRect(footer);
         _expectGeometry(tester, size);
+        expect(
+          tester
+              .getRect(find.byKey(const ValueKey('map-selection-scroll')))
+              .bottom,
+          lessThanOrEqualTo(position.top),
+        );
         expect(confirm.hitTestable(), findsOneWidget);
         await tester.ensureVisible(
           find.byKey(const ValueKey('context-action-7')),
@@ -156,7 +162,8 @@ void main() {
       final details = find.byKey(const ValueKey('map-selection-scroll'));
       final toggle = find.byKey(const ValueKey('toggle-selection-details'));
       expect(details, findsNothing);
-      expect(tester.getSize(toggle), const Size(48, 48));
+      expect(tester.getSize(toggle).height, greaterThanOrEqualTo(48));
+      expect(tester.getSize(toggle).width, greaterThan(48));
       await tester.tap(toggle);
       await tester.pumpAndSettle();
       expect(details, findsOneWidget);
@@ -180,11 +187,21 @@ void _expectGeometry(WidgetTester tester, Size viewport) {
   final command = tester.getRect(find.byKey(const ValueKey('turn-hud')));
   final primary = find.byKey(const ValueKey('end-turn'));
   final primaryRect = tester.getRect(primary);
-  expect(dock.left, greaterThanOrEqualTo(88));
-  expect(dock.right, lessThanOrEqualTo(viewport.width - 22));
   final short = viewport.height < 520 && viewport.width > viewport.height;
+  final horizontal = viewport.width >= 900 ? 16.0 : 10.0;
+  final leftInset = 24 + (short ? 64 : horizontal);
+  final rightInset = 12 + (short ? 8 : horizontal);
+  expect(dock.left, greaterThanOrEqualTo(leftInset));
+  expect(dock.right, lessThanOrEqualTo(viewport.width - rightInset));
+  expect(
+    dock.center.dx,
+    closeTo((leftInset + viewport.width - rightInset) / 2, 0.01),
+  );
   expect(dock.top, greaterThanOrEqualTo(short ? 128 : 160));
-  expect(dock.bottom, lessThanOrEqualTo(viewport.height - 32));
+  expect(
+    dock.bottom,
+    lessThanOrEqualTo(viewport.height - 24 - (short ? 6 : 10)),
+  );
   expect(panel.bottom, lessThanOrEqualTo(command.top - 8));
   expect(primaryRect.height, greaterThanOrEqualTo(48));
   expect(primaryRect.width, greaterThan(136));

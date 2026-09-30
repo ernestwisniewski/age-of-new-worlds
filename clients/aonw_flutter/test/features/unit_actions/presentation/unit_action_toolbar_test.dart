@@ -1,5 +1,5 @@
 import 'package:aonw_flutter/design_system/aonw_theme.dart';
-import 'package:aonw_flutter/design_system/widgets/aonw_icon_button.dart';
+import 'package:aonw_flutter/design_system/widgets/aonw_toolbar_button.dart';
 import 'package:aonw_flutter/features/logistics/application/unit_logistics_state.dart';
 import 'package:aonw_flutter/features/logistics/read_model/unit_logistics_view.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_selection_action_strip.dart';
@@ -23,6 +23,14 @@ void main() {
       expect(_routine(UnitActionKindView.skip), findsOneWidget);
       expect(_routine(UnitActionKindView.fortify), findsOneWidget);
       expect(_routine(UnitActionKindView.cancel), findsNothing);
+      expect(
+        _button(tester, _routine(UnitActionKindView.skip)).icon,
+        AonwToolbarIconData.skipTurn,
+      );
+      expect(
+        _button(tester, _routine(UnitActionKindView.fortify)).icon,
+        AonwToolbarIconData.defense,
+      );
       expect(
         _button(tester, _routine(UnitActionKindView.skip)).onPressed,
         isNull,
@@ -126,11 +134,14 @@ void main() {
         onLogistics: (_) =>
             fail('Existing orders must hide new logistics commands.'),
       );
-      expect(find.byType(AonwIconButton), findsOneWidget);
+      expect(find.byType(AonwToolbarButton), findsOneWidget);
       expect(_routine(UnitActionKindView.skip), findsNothing);
       expect(_routine(UnitActionKindView.fortify), findsNothing);
       final cancel = _routine(UnitActionKindView.cancel);
       expect(_button(tester, cancel).selected, isTrue);
+      expect(_button(tester, cancel).icon, AonwToolbarIconData.close);
+      expect(_button(tester, cancel).danger, isTrue);
+      expect(_button(tester, cancel).showLabel, isTrue);
       expect(_button(tester, cancel).onPressed, isNotNull);
       await tester.tap(cancel);
       expect(dispatched, [UnitActionKindView.cancel]);
@@ -152,7 +163,7 @@ void main() {
       onAction: (_) => commands++,
     );
     final cancel = _routine(UnitActionKindView.cancel);
-    expect(find.byType(AonwIconButton), findsOneWidget);
+    expect(find.byType(AonwToolbarButton), findsOneWidget);
     expect(_button(tester, cancel).onPressed, isNull);
     expect(
       _button(tester, cancel).tooltip,
@@ -196,10 +207,10 @@ void main() {
             onAction: (_) => commands++,
             onLogistics: (_) => commands++,
           );
-          final controls = find.byType(AonwIconButton);
+          final controls = find.byType(AonwToolbarButton);
           expect(controls, hasOrder ? findsOneWidget : findsNWidgets(8));
           for (final element in controls.evaluate()) {
-            final control = element.widget as AonwIconButton;
+            final control = element.widget as AonwToolbarButton;
             expect(control.onPressed, isNull, reason: condition);
             await tester.tap(find.byKey(control.key!));
           }
@@ -293,7 +304,7 @@ void main() {
         options: _options(canSkip: true),
         logistics: _logistics().copyWith(loading: true),
       );
-      expect(find.byType(AonwIconButton), findsNWidgets(2));
+      expect(find.byType(AonwToolbarButton), findsNWidgets(2));
       expect(
         _button(tester, _routine(UnitActionKindView.skip)).onPressed,
         isNotNull,
@@ -320,10 +331,10 @@ void main() {
           onAction: (_) => commands++,
           onLogistics: (_) => commands++,
         );
-        final controls = find.byType(AonwIconButton);
+        final controls = find.byType(AonwToolbarButton);
         expect(controls, hasOrder ? findsOneWidget : findsNWidgets(8));
         for (final element in controls.evaluate()) {
-          final control = element.widget as AonwIconButton;
+          final control = element.widget as AonwToolbarButton;
           expect(control.onPressed, isNull);
           await tester.tap(find.byKey(control.key!));
         }
@@ -342,8 +353,8 @@ ValueKey<(String, String, Object)> _logisticsKey(
   Object identity,
 ) => ValueKey(('unit-logistics', label, identity));
 
-AonwIconButton _button(WidgetTester tester, Finder finder) =>
-    tester.widget<AonwIconButton>(finder);
+AonwToolbarButton _button(WidgetTester tester, Finder finder) =>
+    tester.widget<AonwToolbarButton>(finder);
 
 UnitActionOptionsView _options({
   int movementUnits = 12,

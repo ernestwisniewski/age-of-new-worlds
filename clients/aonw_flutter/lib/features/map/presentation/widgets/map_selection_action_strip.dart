@@ -44,16 +44,14 @@ final class _SelectionActionStripBodyState
     final groups = widget.groups.where((group) => group.isNotEmpty).toList();
     if (groups.isEmpty) return const SizedBox.shrink();
     return SizedBox(
-      height: AonwSizes.minimumInteractive + AonwSpacing.sm,
-      child: Scrollbar(
-        controller: _scrollController,
-        thumbVisibility: true,
-        thickness: 3,
+      height: AonwSizes.minimumInteractive,
+      child: Align(
         child: SingleChildScrollView(
           key: const ValueKey('map-selection-action-scroll'),
           controller: _scrollController,
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.only(bottom: AonwSpacing.sm),
+          clipBehavior: Clip.none,
+          physics: const BouncingScrollPhysics(),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -103,7 +101,7 @@ final class _ActionGroupSeparator extends StatelessWidget {
       width: 14,
       child: Center(
         child: ColoredBox(
-          color: AonwColorTokens.brand.withAlpha(92),
+          color: Colors.white.withAlpha(36),
           child: const SizedBox(width: 1, height: 28),
         ),
       ),

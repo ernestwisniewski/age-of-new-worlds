@@ -3,9 +3,9 @@ import 'package:intl/intl.dart';
 
 import '../../../../design_system/aonw_tokens.dart';
 import '../../../../design_system/widgets/aonw_button.dart';
-import '../../../../design_system/widgets/aonw_icon_button.dart';
 import '../../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../../../design_system/widgets/aonw_sprite_thumbnail.dart';
+import '../../../../design_system/widgets/aonw_toolbar_button.dart';
 import '../../../../game/map/map_sprite_catalog.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../artifacts/presentation/artifact_panel.dart';
@@ -38,6 +38,7 @@ import '../../read_model/pending_action_view.dart';
 import '../../read_model/player_map_view.dart';
 import '../input/map_gamepad_navigation.dart';
 import '../map_presentation_controller.dart';
+import 'map_bottom_dock.dart';
 import 'map_failure_messages.dart';
 import 'map_gamepad_region.dart';
 import 'map_selection_action_strip.dart';
@@ -115,7 +116,9 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay> {
   @override
   Widget build(BuildContext context) {
     final selected = interaction.selected;
-    if (selected == null) return const SizedBox.shrink();
+    if (selected == null) {
+      return MapBottomDockLayout.commandOf(context) ?? const SizedBox.shrink();
+    }
     final selectedUnitId = interaction.selectedUnitId;
     return MapGamepadRegion(
       section: MapHudSection.selectionActions,
@@ -241,12 +244,14 @@ final class _MapSelectionPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MapSelectionSection(
     title: _title(context.aonwL10n),
-    leading: _thumbnail(),
+    leading: _thumbnail(context),
     subtitle: _subtitle(context.aonwL10n),
+    contextLabels: _contextLabels(context.aonwL10n),
+    onInspectContext: onInspect,
     toolbar: _toolbar(context),
     detailRequest: detailRequest,
     actions: actions?.confirmation,
-    headerAction: actions?.cancel,
+    headerAction: _decisionOwnsToolbar ? actions?.cancel : null,
     identity: selectionIdentity,
     decisionOpen:
         interaction.route != null ||
@@ -293,7 +298,19 @@ final class _MapSelectionPanel extends StatelessWidget {
     return city?.name ?? l10n.hexLabel(coordinate.col, coordinate.row);
   }
 
-  Widget? _thumbnail() {
+  List<String> _contextLabels(AonwLocalizations l10n) =>
+      city != null && unit == null
+      ? const []
+      : [
+          l10n.hexInspectionText('description'),
+          if (tile != null) l10n.hexInspectionText('terrain'),
+          if (unit == null && tile != null) ...[
+            l10n.hexInspectionText('resources'),
+            l10n.selectionContextImprovements,
+          ],
+        ];
+
+  Widget? _thumbnail(BuildContext context) {
     final frame = unit != null
         ? MapSpriteCatalog.idleUnitSequence(unit!.kind).frame(0)
         : city != null
@@ -306,7 +323,12 @@ final class _MapSelectionPanel extends StatelessWidget {
         : ExcludeSemantics(
             child: AonwSpriteThumbnail(
               frame: frame,
-              size: 48,
+              size:
+                  42 +
+                  ((MediaQuery.textScalerOf(context).scale(1) - 1) * 18).clamp(
+                    0.0,
+                    14.0,
+                  ),
               fit: city != null && unit == null ? BoxFit.cover : BoxFit.contain,
             ),
           );

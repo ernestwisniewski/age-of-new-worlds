@@ -31,7 +31,7 @@ void main() {
       expect(_controller(tester).position.maxScrollExtent, greaterThan(0));
       expect(
         tester.getSize(find.byType(MapSelectionActionStrip)).height,
-        AonwSizes.minimumInteractive + AonwSpacing.sm,
+        AonwSizes.minimumInteractive,
       );
       expect(tester.takeException(), isNull);
 
@@ -94,6 +94,10 @@ void main() {
 
     final separator = _key('map-selection-action-separator');
     expect(separator, findsOneWidget);
+    expect(
+      tester.getRect(_scroll).center.dx,
+      tester.getRect(find.byType(MapSelectionActionStrip)).center.dx,
+    );
     expect(tester.getRect(_key('action-0')).left, tester.getRect(_scroll).left);
     expect(
       tester.getRect(_key('action-1')).left,

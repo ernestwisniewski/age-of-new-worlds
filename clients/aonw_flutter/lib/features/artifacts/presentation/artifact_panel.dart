@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
-import '../../../design_system/widgets/aonw_icon_button.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
+import '../../../design_system/widgets/aonw_toolbar_button.dart';
 import '../../cities/read_model/city_view.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
@@ -167,13 +167,15 @@ final class ArtifactPanel extends StatelessWidget {
     VisibleUnitView unit, {
     bool compact = false,
   }) => compact
-      ? AonwIconButton(
+      ? AonwToolbarButton(
           key: const ValueKey('start-artifact-excavation'),
           onPressed: enabled && unit.canExcavateArtifact
               ? () =>
                     onAction(StartArtifactExcavationActionView(unitId: unit.id))
               : null,
-          icon: Icons.architecture,
+          icon: AonwToolbarIconData.shovel,
+          color: const Color(0xFFA78BFA),
+          prominent: enabled && unit.canExcavateArtifact,
           tooltip: copy.text(ArtifactText.startExcavation),
         )
       : OutlinedButton.icon(
@@ -192,7 +194,7 @@ final class ArtifactPanel extends StatelessWidget {
     VisibleUnitView unit, {
     bool compact = false,
   }) => compact
-      ? AonwIconButton(
+      ? AonwToolbarButton(
           key: const ValueKey('store-artifact-in-city'),
           onPressed: enabled && unit.canStoreArtifact
               ? () => onAction(
@@ -202,7 +204,9 @@ final class ArtifactPanel extends StatelessWidget {
                   ),
                 )
               : null,
-          icon: Icons.inventory_2,
+          icon: AonwToolbarIconData.artifact,
+          color: const Color(0xFFA78BFA),
+          prominent: enabled && unit.canStoreArtifact,
           tooltip: copy.text(ArtifactText.storeInCity),
         )
       : OutlinedButton.icon(

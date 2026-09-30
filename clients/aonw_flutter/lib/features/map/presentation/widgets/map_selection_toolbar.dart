@@ -7,7 +7,10 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
       policy: WidgetOrderTraversalPolicy(),
       child: MapSelectionActionStrip(
         identity: selectionIdentity,
-        groups: unit == null ? _hexGroups(context) : _unitGroups(context),
+        groups: [
+          ...unit == null ? _hexGroups(context) : _unitGroups(context),
+          if (actions?.cancel case final cancel?) [cancel],
+        ],
       ),
     );
   }
@@ -28,10 +31,11 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
       interaction.actionDeck?.loading != true &&
       interaction.actionDeck?.options?.hasCancelableOrder == true;
 
-  Widget _inspectAction(BuildContext context) => AonwIconButton(
+  Widget _inspectAction(BuildContext context) => AonwToolbarButton(
     key: const ValueKey('inspect-selection'),
     tooltip: context.aonwL10n.hexInspectionText('description'),
-    icon: Icons.info_outline,
+    icon: AonwToolbarIconData.info,
+    information: true,
     onPressed: onInspect,
   );
 
@@ -76,10 +80,10 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
       return const [];
     }
     return [
-      AonwIconButton(
+      AonwToolbarButton(
         key: const ValueKey('open-production'),
         onPressed: production.commandPending ? null : onOpenProduction,
-        icon: Icons.construction,
+        icon: AonwToolbarIconData.production,
         tooltip: ProductionCopy.of(context).text(ProductionText.title),
       ),
     ];
@@ -105,10 +109,12 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
   List<Widget> _foundingActions(BuildContext context) {
     if (readOnly || !unit!.canOfferCityFounding) return const [];
     return [
-      AonwIconButton(
+      AonwToolbarButton(
         key: const ValueKey('open-city-founding'),
         onPressed: _commandsEnabled ? onOpenCityFounding : null,
-        icon: Icons.add_location_alt,
+        icon: AonwToolbarIconData.foundCity,
+        color: AonwColorTokens.success,
+        prominent: true,
         tooltip: CityCopy.of(context).text(CityText.foundingOpen),
       ),
     ];
