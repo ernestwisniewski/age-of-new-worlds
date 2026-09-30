@@ -11,10 +11,15 @@ final class UnitLogisticsViewMapper {
     AonwUnitLogisticsOptionsResult wire, {
     required MapView map,
     required String unitId,
-    required int expectedRevision,
+    required PlayerMapView expectedPlayer,
   }) {
-    _validateStamp(wire.stamp, map: map, revision: expectedRevision);
-    if (wire.unitId != unitId) {
+    final expected = expectedPlayer.stamp;
+    _validateStamp(wire.stamp, map: map, revision: expected.revision);
+    if (wire.unitId != unitId ||
+        expectedPlayer.controlledUnitById(unitId) == null ||
+        wire.stamp.stateDigest != expected.stateDigest ||
+        wire.stamp.mapHash != expected.mapHash ||
+        wire.stamp.rulesetHash != expected.rulesetHash) {
       throw const FormatException('Logistics options belong to another unit.');
     }
     final result = UnitLogisticsOptionsView(
@@ -43,7 +48,23 @@ final class UnitLogisticsViewMapper {
       ],
     );
     _validateOptions(result);
+    _validateMerchantRecipients(result, expectedPlayer);
     return result;
+  }
+
+  static void _validateMerchantRecipients(
+    UnitLogisticsOptionsView options,
+    PlayerMapView player,
+  ) {
+    for (final destination in [
+      ...options.merchantRouteDestinations,
+      ...options.merchantTravelDestinations,
+    ]) {
+      if (player.cityById(destination.cityId)?.ownerPlayerId !=
+          player.actorPlayerId) {
+        throw const FormatException('Merchant destination is not disclosed.');
+      }
+    }
   }
 
   ({

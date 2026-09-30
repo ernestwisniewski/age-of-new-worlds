@@ -3,11 +3,14 @@ import 'dart:async';
 import '../../map/application/game_session_state.dart';
 import '../../map/application/map_interaction_state.dart';
 import '../../map/read_model/player_map_view.dart';
+import '../../turns/read_model/recipient_turn_view.dart';
 import '../read_model/unit_logistics_view.dart';
 import 'unit_logistics_session_port.dart';
 import 'unit_logistics_state.dart';
 
 part 'unit_logistics_options_loader.dart';
+part 'unit_logistics_command_request.dart';
+part 'unit_logistics_command_updates.dart';
 
 typedef LogisticsStateReader = GameSessionState Function();
 typedef LogisticsStatePublisher = void Function(GameSessionReady value);
@@ -15,6 +18,13 @@ typedef LogisticsDisposed = bool Function();
 typedef LogisticsScopeReader = Object? Function();
 typedef LogisticsDiagnosticReporter =
     void Function(String code, Object error, StackTrace stackTrace);
+
+typedef _LogisticsCallbacks = ({
+  LogisticsStateReader readState,
+  LogisticsStatePublisher publish,
+  LogisticsScopeReader readScope,
+  LogisticsDisposed isDisposed,
+});
 
 final class UnitLogisticsWorkflow {
   UnitLogisticsWorkflow({
@@ -31,8 +41,12 @@ final class UnitLogisticsWorkflow {
   final LogisticsDiagnosticReporter _diagnosticReporter;
   final _UnitLogisticsOptionsLoader _optionsLoader;
   var _correlationId = 0;
+  _LogisticsCommand? _command;
 
-  void invalidate() => _optionsLoader.invalidate();
+  void invalidate() {
+    _optionsLoader.invalidate();
+    _command = null;
+  }
 
   void load({
     required String unitId,
@@ -54,120 +68,97 @@ final class UnitLogisticsWorkflow {
     required LogisticsStatePublisher publish,
     required LogisticsScopeReader readScope,
     required LogisticsDisposed isDisposed,
-  }) {
-    unawaited(
-      _execute(
-        action: action,
-        readState: readState,
-        publish: publish,
-        readScope: readScope,
-        isDisposed: isDisposed,
-      ),
-    );
-  }
-
-  Future<void> _execute({
-    required UnitLogisticsActionView action,
-    required LogisticsStateReader readState,
-    required LogisticsStatePublisher publish,
-    required LogisticsScopeReader readScope,
-    required LogisticsDisposed isDisposed,
-  }) async {
-    final current = _executable(readState(), action);
-    if (current == null) return;
-    final correlationId = ++_correlationId;
-    publish(_pending(current, action, correlationId));
-    try {
-      final result = await _session.executeUnitLogistics(
-        expectedRevision: current.recipient.stamp.revision,
-        action: action,
-      );
-      _handleResult(
-        result: result,
-        action: action,
-        correlationId: correlationId,
-        readState: readState,
-        publish: publish,
-        readScope: readScope,
-        isDisposed: isDisposed,
-      );
-    } on UnitLogisticsSessionException catch (error, stackTrace) {
-      _handleSessionFailure(
-        error: error,
-        stackTrace: stackTrace,
-        unitId: action.unitId,
-        correlationId: correlationId,
-        readState: readState,
-        publish: publish,
-        isDisposed: isDisposed,
-      );
-    } on Object catch (error, stackTrace) {
-      _handleUnexpectedFailure(
-        error: error,
-        stackTrace: stackTrace,
-        unitId: action.unitId,
-        correlationId: correlationId,
-        readState: readState,
-        publish: publish,
-        isDisposed: isDisposed,
-      );
-    }
-  }
-
-  void _handleResult({
-    required UnitLogisticsCommandResultView result,
-    required UnitLogisticsActionView action,
-    required int correlationId,
-    required LogisticsStateReader readState,
-    required LogisticsStatePublisher publish,
-    required LogisticsScopeReader readScope,
-    required LogisticsDisposed isDisposed,
-  }) {
-    if (isDisposed()) return;
-    final ready = _correlated(readState(), action.unitId, correlationId);
-    if (ready == null) return;
-    if (!result.accepted) {
-      publish(_rejected(ready, result.rejectionCode!));
-      return;
-    }
-    publish(_accepted(ready, result.player!, action.unitId));
-    load(
-      unitId: action.unitId,
+  }) => unawaited(
+    _execute(action, (
       readState: readState,
       publish: publish,
       readScope: readScope,
       isDisposed: isDisposed,
+    )),
+  );
+
+  Future<void> _execute(
+    UnitLogisticsActionView action,
+    _LogisticsCallbacks callbacks,
+  ) async {
+    if (callbacks.isDisposed()) return;
+    final current = _executable(callbacks.readState(), action);
+    if (current == null) return;
+    final request = _LogisticsCommand(
+      ++_correlationId,
+      action,
+      callbacks.readScope(),
+      current.recipient,
+    );
+    _command = request;
+    callbacks.publish(_pending(current, action, request.id));
+    if (_activeCommand(request, callbacks) == null) return;
+    try {
+      final result = await _session.executeUnitLogistics(
+        expectedRevision: request.stamp.revision,
+        action: action,
+      );
+      _handleResult(result, request, callbacks);
+    } on UnitLogisticsSessionException catch (error, stackTrace) {
+      _handleSessionFailure(error, stackTrace, request, callbacks);
+    } on Object catch (error, stackTrace) {
+      _handleUnexpectedFailure(error, stackTrace, request, callbacks);
+    }
+  }
+
+  void _handleResult(
+    UnitLogisticsCommandResultView result,
+    _LogisticsCommand request,
+    _LogisticsCallbacks callbacks,
+  ) {
+    final ready = _activeCommand(request, callbacks, accepted: result.player);
+    if (ready == null) return;
+    if (!result.accepted) {
+      callbacks.publish(_rejected(ready, result.rejectionCode!));
+      return;
+    }
+    if (!_validAcceptedLogisticsPlayer(result.player!, request)) {
+      throw const FormatException(
+        'Logistics result recipient is incompatible.',
+      );
+    }
+    callbacks.publish(_accepted(ready, result.player!, request.action.unitId));
+    if (callbacks.readScope() != request.scope) return;
+    load(
+      unitId: request.action.unitId,
+      readState: callbacks.readState,
+      publish: callbacks.publish,
+      readScope: callbacks.readScope,
+      isDisposed: callbacks.isDisposed,
     );
   }
 
-  void _handleSessionFailure({
-    required UnitLogisticsSessionException error,
-    required StackTrace stackTrace,
-    required String unitId,
-    required int correlationId,
-    required LogisticsStateReader readState,
-    required LogisticsStatePublisher publish,
-    required LogisticsDisposed isDisposed,
-  }) {
-    if (isDisposed()) return;
+  void _handleSessionFailure(
+    UnitLogisticsSessionException error,
+    StackTrace stackTrace,
+    _LogisticsCommand request,
+    _LogisticsCallbacks callbacks,
+  ) {
+    final ready = _activeCommand(request, callbacks);
+    if (ready == null) return;
+    final player = error.resyncedPlayer;
+    if (player != null && !_validResyncedLogisticsPlayer(player, request)) {
+      return;
+    }
     _report(error, stackTrace);
-    final ready = _correlated(readState(), unitId, correlationId);
-    if (ready != null) publish(_commandFailure(ready, error));
+    callbacks.publish(_commandFailure(ready, error));
   }
 
-  void _handleUnexpectedFailure({
-    required Object error,
-    required StackTrace stackTrace,
-    required String unitId,
-    required int correlationId,
-    required LogisticsStateReader readState,
-    required LogisticsStatePublisher publish,
-    required LogisticsDisposed isDisposed,
-  }) {
-    if (isDisposed()) return;
+  void _handleUnexpectedFailure(
+    Object error,
+    StackTrace stackTrace,
+    _LogisticsCommand request,
+    _LogisticsCallbacks callbacks,
+  ) {
+    final ready = _activeCommand(request, callbacks);
+    if (ready == null) return;
     _diagnosticReporter('unexpected_unit_logistics_failure', error, stackTrace);
-    final ready = _correlated(readState(), unitId, correlationId);
-    if (ready != null) publish(_unexpectedCommandFailure(ready));
+    callbacks.publish(_unexpectedCommandFailure(ready));
   }
 
   void _report(UnitLogisticsSessionException error, StackTrace stackTrace) {
@@ -181,164 +172,3 @@ final class UnitLogisticsWorkflow {
     }
   }
 }
-
-GameSessionReady? _selected(GameSessionState state, String unitId) {
-  if (state is! GameSessionReady) return null;
-  if (state.interaction.selectedUnitId != unitId ||
-      state.interaction.unitLogistics?.unitId != unitId ||
-      state.recipient.controlledUnitById(unitId) == null) {
-    return null;
-  }
-  return state;
-}
-
-GameSessionReady? _executable(
-  GameSessionState state,
-  UnitLogisticsActionView action,
-) {
-  final current = _selected(state, action.unitId);
-  final logistics = current?.interaction.unitLogistics;
-  if (current == null ||
-      current.research.commandPending ||
-      current.diplomacy.commandPending ||
-      logistics == null ||
-      logistics.loading ||
-      logistics.commandPending ||
-      logistics.options == null ||
-      !_sameLogisticsStamp(logistics.options!.stamp, current.recipient.stamp) ||
-      !_containsAction(logistics.options, action)) {
-    return null;
-  }
-  return current;
-}
-
-GameSessionReady? _correlated(
-  GameSessionState state,
-  String unitId,
-  int correlationId,
-) {
-  final ready = _selected(state, unitId);
-  return ready?.interaction.unitLogistics?.correlationId == correlationId
-      ? ready
-      : null;
-}
-
-GameSessionReady _pending(
-  GameSessionReady current,
-  UnitLogisticsActionView action,
-  int correlationId,
-) => current.withInteraction(
-  current.interaction.copyWith(
-    clearReachable: true,
-    clearRoute: true,
-    unitLogistics: current.interaction.unitLogistics!.copyWith(
-      correlationId: correlationId,
-      inFlightAction: action,
-      clearFailure: true,
-    ),
-  ),
-);
-
-GameSessionReady _rejected(
-  GameSessionReady current,
-  UnitLogisticsRejectionCodeView code,
-) => current.withInteraction(
-  current.interaction.copyWith(
-    unitLogistics: current.interaction.unitLogistics!.copyWith(
-      clearInFlightAction: true,
-      failure: UnitLogisticsFailureView.rejected(code),
-    ),
-  ),
-);
-
-GameSessionReady _accepted(
-  GameSessionReady current,
-  PlayerMapView player,
-  String unitId,
-) {
-  final synchronized = current.withRecipient(player);
-  final unit = synchronized.recipient.controlledUnitById(unitId);
-  if (unit == null) {
-    return synchronized.withInteraction(_clearUnitSelection(synchronized));
-  }
-  return synchronized.withInteraction(
-    synchronized.interaction.copyWith(
-      selected: unit.coordinate,
-      unitLogistics: UnitLogisticsState.loading(unitId),
-      actionDeck: synchronized.interaction.actionDeck?.copyWith(
-        clearFailure: true,
-      ),
-    ),
-  );
-}
-
-GameSessionReady _commandFailure(
-  GameSessionReady current,
-  UnitLogisticsSessionException error,
-) {
-  final player = error.resyncedPlayer;
-  final synchronized = player == null ? current : current.withRecipient(player);
-  final logistics = synchronized.interaction.unitLogistics!;
-  if (player != null &&
-      synchronized.recipient.controlledUnitById(logistics.unitId) == null) {
-    return synchronized.withInteraction(_clearUnitSelection(synchronized));
-  }
-  return synchronized.withInteraction(
-    synchronized.interaction.copyWith(
-      unitLogistics: logistics.copyWith(
-        clearInFlightAction: true,
-        failure: UnitLogisticsFailureView(_failureCode(error.code)),
-      ),
-    ),
-  );
-}
-
-GameSessionReady _unexpectedCommandFailure(GameSessionReady current) =>
-    current.withInteraction(
-      current.interaction.copyWith(
-        unitLogistics: current.interaction.unitLogistics!.copyWith(
-          clearInFlightAction: true,
-          failure: const UnitLogisticsFailureView(
-            UnitLogisticsFailureCode.requestFailed,
-          ),
-        ),
-      ),
-    );
-
-MapInteractionState _clearUnitSelection(GameSessionReady current) =>
-    current.interaction.copyWith(
-      clearSelected: true,
-      clearSelectedUnit: true,
-      clearReachable: true,
-      clearRoute: true,
-      clearActionDeck: true,
-      clearUnitLogistics: true,
-      clearProduction: true,
-    );
-
-bool _containsAction(
-  UnitLogisticsOptionsView? options,
-  UnitLogisticsActionView action,
-) {
-  if (options == null || options.unitId != action.unitId) return false;
-  return switch (action) {
-    AutoExploreActionView() => options.autoExplore != null,
-    AssignMerchantRouteActionView(:final destinationCityId) =>
-      options.merchantRouteDestinations.any(
-        (option) => option.cityId == destinationCityId,
-      ),
-    MoveMerchantToCityActionView(:final destinationCityId) =>
-      options.merchantTravelDestinations.any(
-        (option) => option.cityId == destinationCityId,
-      ),
-    DetachTroopActionView(:final troopKind) => options.detachments.any(
-      (option) => option.troopKind == troopKind,
-    ),
-  };
-}
-
-UnitLogisticsFailureCode _failureCode(String code) => switch (code) {
-  'invalid_session_protocol' => UnitLogisticsFailureCode.responseIncompatible,
-  'session_not_open' => UnitLogisticsFailureCode.sessionUnavailable,
-  _ => UnitLogisticsFailureCode.requestFailed,
-};

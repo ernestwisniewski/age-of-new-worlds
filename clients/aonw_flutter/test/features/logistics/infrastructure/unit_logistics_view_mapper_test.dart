@@ -1,12 +1,16 @@
 import 'package:aonw_engine_client/aonw_engine_client.dart';
 import 'package:aonw_flutter/features/logistics/infrastructure/unit_logistics_view_mapper.dart';
 import 'package:aonw_flutter/features/logistics/read_model/unit_logistics_view.dart';
+import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/map_test_fixture.dart';
 
+part 'unit_logistics_options_mapper_cases.dart';
+
 void main() {
   const mapper = UnitLogisticsViewMapper();
+  _registerOptionsIdentityCases(mapper);
 
   test('maps engine-owned options without reconstructing legality', () {
     final options = mapper.options(
@@ -37,7 +41,7 @@ void main() {
       ),
       map: testMapScene().map,
       unitId: 'preview-commander',
-      expectedRevision: 0,
+      expectedPlayer: _player(),
     );
 
     expect(options.autoExplore?.target, (col: 1, row: 0));
@@ -96,7 +100,7 @@ void main() {
         ),
         map: testMapScene().map,
         unitId: 'preview-commander',
-        expectedRevision: 0,
+        expectedPlayer: _player(),
       ),
       throwsFormatException,
     );
@@ -158,3 +162,8 @@ AonwPlayerViewPatch _patch({int toRevision = 0}) => AonwPlayerViewPatch(
   cityFoundingDraft: null,
   diplomacy: null,
 );
+
+PlayerMapView _player() => testMapScene(
+  units: [testVisibleUnit()],
+  cities: [testCityView(id: 'city-2')],
+).player;

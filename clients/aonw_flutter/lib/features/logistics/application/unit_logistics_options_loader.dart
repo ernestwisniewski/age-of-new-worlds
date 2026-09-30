@@ -20,6 +20,7 @@ final class _UnitLogisticsOptionsLoader {
     required LogisticsScopeReader readScope,
     required LogisticsDisposed isDisposed,
   }) {
+    if (isDisposed()) return;
     final current = _selected(readState(), unitId);
     if (current == null || _logisticsQueriesSuspended(current)) return;
     final logistics = current.interaction.unitLogistics!;
@@ -51,6 +52,7 @@ final class _UnitLogisticsOptionsLoader {
       if (isDisposed() || query.id != _requestId) return null;
       final selected = _selected(readState(), unitId);
       if (selected == null || _logisticsQueriesSuspended(selected)) return null;
+      if (selected.interaction.unitLogistics!.commandPending) return null;
       return query.matches(selected, readScope()) ? selected : null;
     }
 
@@ -62,6 +64,10 @@ final class _UnitLogisticsOptionsLoader {
     GameSessionReady? Function() active,
     LogisticsStatePublisher publish,
   ) async {
+    if (active() == null) {
+      if (identical(_query, query)) _query = null;
+      return;
+    }
     try {
       final options = await _session.unitLogisticsOptions(
         expectedRevision: query.stamp.revision,
@@ -166,7 +172,8 @@ final class _LogisticsQuery {
 }
 
 bool _logisticsQueriesSuspended(GameSessionReady state) =>
-    state.localAiTurn.inFlight || state.commandFrame != null;
+    !_logisticsGameplayAvailable(state) ||
+    _logisticsOtherCommandPending(state.interaction);
 
 bool _sameLogisticsStamp(SessionStampView left, SessionStampView right) =>
     left.revision == right.revision &&

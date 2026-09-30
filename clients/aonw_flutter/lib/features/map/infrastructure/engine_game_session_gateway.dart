@@ -83,6 +83,7 @@ part 'engine_game_combat_session.dart';
 part 'engine_game_diplomacy_session.dart';
 part 'engine_game_empire_session.dart';
 part 'engine_game_hex_inspection_session.dart';
+part 'engine_game_logistics_session.dart';
 part 'engine_game_production_session.dart';
 part 'engine_game_remote_session.dart';
 part 'engine_game_replay_session.dart';
@@ -344,9 +345,10 @@ final class EngineGameSessionGateway
   Future<UnitLogisticsOptionsView> unitLogisticsOptions({
     required int expectedRevision,
     required String unitId,
-  }) => _serialize(
-    () => _logisticsGateway.options(
-      readContext: _context,
+  }) => _serializeLogistics(
+    expectedRevision: expectedRevision,
+    operation: (readContext) => _logisticsGateway.options(
+      readContext: readContext,
       expectedRevision: expectedRevision,
       unitId: unitId,
       send: _send,
@@ -357,9 +359,10 @@ final class EngineGameSessionGateway
   Future<UnitLogisticsCommandResultView> executeUnitLogistics({
     required int expectedRevision,
     required UnitLogisticsActionView action,
-  }) => _serialize(
-    () => _logisticsGateway.execute(
-      readContext: _context,
+  }) => _serializeLogistics(
+    expectedRevision: expectedRevision,
+    operation: (readContext) => _logisticsGateway.execute(
+      readContext: readContext,
       expectedRevision: expectedRevision,
       action: action,
       send: _send,

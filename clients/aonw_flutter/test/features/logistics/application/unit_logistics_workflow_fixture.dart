@@ -33,6 +33,7 @@ final class LogisticsWorkflowFixture {
   final diagnostics = <String>[];
   Object scope = Object();
   bool disposed = false;
+  void Function(GameSessionReady)? afterPublication;
   UnitLogisticsState get logistics => state.interaction.unitLogistics!;
 
   void select(String unitId) => state = state.withInteraction(
@@ -61,6 +62,7 @@ final class LogisticsWorkflowFixture {
   void publish(GameSessionReady value) {
     state = value;
     published.add(value);
+    afterPublication?.call(value);
   }
 
   void load() => workflow.load(
@@ -77,6 +79,15 @@ final class LogisticsWorkflowFixture {
     publish: publish,
     readScope: () => scope,
     isDisposed: () => disposed,
+  );
+
+  void readyOptions() => state = state.withInteraction(
+    state.interaction.copyWith(
+      unitLogistics: UnitLogisticsState(
+        unitId: 'unit-a',
+        options: logisticsOptions(),
+      ),
+    ),
   );
 }
 
