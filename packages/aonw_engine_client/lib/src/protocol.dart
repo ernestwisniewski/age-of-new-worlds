@@ -49,6 +49,7 @@ part 'protocol_diplomacy_request.dart';
 part 'protocol_production_request.dart';
 part 'protocol_research_request.dart';
 part 'protocol_worker_request.dart';
+part 'protocol_unit_request.dart';
 
 final class AonwClientRequest {
   AonwClientRequest._(this.request);
@@ -181,6 +182,13 @@ final class AonwClientRequest {
       'unitId': unitId,
     },
   });
+
+  factory AonwClientRequest.unitActionOptions({
+    required int expectedRevision,
+    required String unitId,
+  }) => AonwClientRequest._(
+    _unitQuery('unitActionOptions', expectedRevision, unitId),
+  );
 
   factory AonwClientRequest.combatPreview({
     required int expectedRevision,
@@ -369,34 +377,6 @@ final class AonwClientRequest {
     }
     return jsonEncode(query);
   }
-
-  static Map<String, Object?> _unitCommand(
-    String type,
-    int expectedRevision,
-    String unitId,
-  ) => {
-    'type': 'dispatch',
-    'command': {
-      'type': type,
-      'expectedRevision': expectedRevision,
-      'unitId': unitId,
-    },
-  };
-
-  static Map<String, Object?> _merchantCommand(
-    String type,
-    int expectedRevision,
-    String unitId,
-    String destinationCityId,
-  ) => {
-    'type': 'dispatch',
-    'command': {
-      'type': type,
-      'expectedRevision': expectedRevision,
-      'unitId': unitId,
-      'destinationCityId': destinationCityId,
-    },
-  };
 }
 
 final class AonwClientResponse {

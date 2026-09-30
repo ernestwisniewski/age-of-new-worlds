@@ -1,0 +1,30 @@
+{
+  "apiVersion": 44,
+  "outcome": {
+    "status": "success",
+    "response": {
+      "type": "query",
+      "result": {
+        "type": "unitActionOptions",
+        "stamp": {
+          "revision": 7,
+          "stateDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "mapHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "rulesetHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "unitId": "unit-1",
+        "canFortify": true,
+        "canSkip": true,
+        "canCancel": true,
+        "fortifyRejectionCode": null,
+        "skipRejectionCode": null,
+        "cancelRejectionCode": null,
+        "isTurnSkipped": false,
+        "hasCancelableOrder": false,
+        "movementUnits": 12,
+        "maximumMovementUnits": 12,
+        "movementUnitsPerPoint": 2
+      }
+    }
+  }
+}

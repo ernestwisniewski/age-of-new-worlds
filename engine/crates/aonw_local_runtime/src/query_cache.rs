@@ -29,6 +29,7 @@ enum QueryKind {
     Reachable,
     RoutePlan(HexCoord),
     UnitLogisticsOptions,
+    UnitActionOptions,
     WorkerOptions,
 }
 
@@ -141,31 +142,12 @@ fn query_identity(request: &RuntimeQuery) -> (u64, QuerySubject, QueryKind) {
             QuerySubject::City(request.city_id.clone()),
             QueryKind::ProductionBuildingRanks,
         ),
-        RuntimeQuery::CombatPreview(request) => (
-            request.expected_revision,
-            QuerySubject::Unit(request.attacker_unit_id.clone()),
-            QueryKind::CombatPreview(request.defender),
-        ),
-        RuntimeQuery::Reachable(request) => (
-            request.expected_revision,
-            QuerySubject::Unit(request.unit_id.clone()),
-            QueryKind::Reachable,
-        ),
-        RuntimeQuery::RoutePlan(request) => (
-            request.expected_revision,
-            QuerySubject::Unit(request.unit_id.clone()),
-            QueryKind::RoutePlan(request.target),
-        ),
-        RuntimeQuery::UnitLogisticsOptions(request) => (
-            request.expected_revision,
-            QuerySubject::Unit(request.unit_id.clone()),
-            QueryKind::UnitLogisticsOptions,
-        ),
-        RuntimeQuery::WorkerOptions(request) => (
-            request.expected_revision,
-            QuerySubject::Unit(request.unit_id.clone()),
-            QueryKind::WorkerOptions,
-        ),
+        request @ (RuntimeQuery::CombatPreview(_)
+        | RuntimeQuery::Reachable(_)
+        | RuntimeQuery::RoutePlan(_)
+        | RuntimeQuery::UnitLogisticsOptions(_)
+        | RuntimeQuery::UnitActionOptions(_)
+        | RuntimeQuery::WorkerOptions(_)) => unit_identity(request),
     }
 }
 
@@ -255,5 +237,41 @@ impl QueryCache {
             self.scope = Some(stamp);
             self.entries.clear();
         }
+    }
+}
+
+fn unit_identity(request: &RuntimeQuery) -> (u64, QuerySubject, QueryKind) {
+    match request {
+        RuntimeQuery::CombatPreview(request) => (
+            request.expected_revision,
+            QuerySubject::Unit(request.attacker_unit_id.clone()),
+            QueryKind::CombatPreview(request.defender),
+        ),
+        RuntimeQuery::Reachable(request) => (
+            request.expected_revision,
+            QuerySubject::Unit(request.unit_id.clone()),
+            QueryKind::Reachable,
+        ),
+        RuntimeQuery::RoutePlan(request) => (
+            request.expected_revision,
+            QuerySubject::Unit(request.unit_id.clone()),
+            QueryKind::RoutePlan(request.target),
+        ),
+        RuntimeQuery::UnitLogisticsOptions(request) => (
+            request.expected_revision,
+            QuerySubject::Unit(request.unit_id.clone()),
+            QueryKind::UnitLogisticsOptions,
+        ),
+        RuntimeQuery::UnitActionOptions(request) => (
+            request.expected_revision,
+            QuerySubject::Unit(request.unit_id.clone()),
+            QueryKind::UnitActionOptions,
+        ),
+        RuntimeQuery::WorkerOptions(request) => (
+            request.expected_revision,
+            QuerySubject::Unit(request.unit_id.clone()),
+            QueryKind::WorkerOptions,
+        ),
+        _ => unreachable!("unit cache identity received another family"),
     }
 }

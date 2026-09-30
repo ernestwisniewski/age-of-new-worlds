@@ -1,15 +1,15 @@
 # UI field and behavior authority
 
 Reviewed against the source inventory at `flame_4x`
-`c6473641e57eb4337218234669c361db01c45d6e`, Client API 42, behavior 4.
+`c6473641e57eb4337218234669c361db01c45d6e`, Client API 44, behavior 4.
 This is the master field-family index for M0; the linked audits expand individual
 panels. It records implemented boundaries, separately from device qualification.
 
-Every gameplay row below is available through the shared local, online and
-read-only replay adapters. Queries carry the expected revision; adapters reject
+Gameplay data below comes from shared local/online adapters or recipient-safe
+recorded observations in replay. Queries carry the expected revision; adapters reject
 inconsistent recipient, map/ruleset identity or response stamp. Only accepted
 engine outcomes update gameplay projections. Replay does not acquire command
-capabilities.
+capabilities or issue selected-unit action-options queries.
 
 | Surface and required fields | Authoritative source | Flutter responsibility / detailed audit |
 | --- | --- | --- |
@@ -17,6 +17,7 @@ capabilities.
 | Visible/discovered coordinates, visible units/cities/artifacts/improvements/roads | Recipient projection in `aonw_projection` | Draw disclosed objects; never discover a hidden object locally |
 | Unit ID, owner, kind, name, position, health, posture and public presentation | Visible unit projection | Marker, stack, health bar and animation clip |
 | Own movement allowance, orders, work/founding/excavation progress, carried units/artifacts | Owner-only unit details | Status label and supplied action availability; omit private details for foreign units |
+| Selected unit fortify/skip/cancel availability and blockers, reversible skip/order facts, current/maximum movement and display scale | Rust `unitActionOptions`, using shared command validation | Revision/recipient-bound contextual toolbar; [routine actions](unit-action-affordances.md) |
 | Current reachable cells/costs, route steps, future turn boundaries, road edges and targeting flags | Rust reachable/route queries and owned stored routes | Cursor, confirmation, dashed path and ghost; [route mapping](route-presentation.md) |
 | Attack target, effective stats, damage bounds, counters, retreat and actual damage | Combat preview and accepted execution evidence | Confirmation, effects and labels; no combat RNG or damage formula |
 | Selection, hover and target palette | Local input over disclosed projection, with Rust action options | Transient UI intent; choosing an icon does not validate a command |

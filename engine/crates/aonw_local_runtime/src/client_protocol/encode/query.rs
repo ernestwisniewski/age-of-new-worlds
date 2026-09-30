@@ -107,6 +107,9 @@ pub(crate) fn query_result(value: &RuntimeQueryResult) -> ClientQueryResultDto {
                 .collect(),
         },
         RuntimeQueryResult::UnitLogisticsOptions(value) => logistics_options(value),
+        RuntimeQueryResult::UnitActionOptions { stamp, options } => {
+            aonw_contract_mapping::encode_unit_action_options(*stamp, options)
+        }
         RuntimeQueryResult::WorkerOptions {
             stamp: value_stamp,
             options,

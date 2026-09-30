@@ -100,6 +100,11 @@ pub enum ClientQueryDto {
         expected_revision: u64,
         city_id: String,
     },
+    /// Returns routine actions for one recipient-owned selected unit.
+    UnitActionOptions {
+        expected_revision: u64,
+        unit_id: String,
+    },
     /// Returns current worker actions and an engine-selected automation target.
     WorkerOptions {
         expected_revision: u64,

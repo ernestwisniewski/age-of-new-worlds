@@ -1,0 +1,213 @@
+import 'dart:convert';
+
+import 'package:aonw_engine_client/aonw_engine_client.dart';
+import 'package:test/test.dart';
+
+void main() {
+  test('selected unit query keeps API44, revision and unit identity', () {
+    final request = AonwClientRequest.unitActionOptions(
+      expectedRevision: 8,
+      unitId: 'unit-0',
+    );
+    const query = {
+      'type': 'unitActionOptions',
+      'expectedRevision': 8,
+      'unitId': 'unit-0',
+    };
+    expect(jsonDecode(request.toJson()), {
+      'apiVersion': 44,
+      'request': {'type': 'query', 'query': query},
+    });
+    expect(jsonDecode(request.toPlayerQueryJson()), query);
+  });
+
+  test('query response preserves permissions, blockers, skip and movement', () {
+    final response = AonwClientResponse.parse(
+      jsonEncode({
+        'apiVersion': aonwClientApiVersion,
+        'outcome': {
+          'status': 'success',
+          'response': {'type': 'query', 'result': _options()},
+        },
+      }),
+    ).require<AonwQueryResponse>();
+    final ready = response.result as AonwUnitActionOptionsResult;
+    expect(ready.stamp.revision, 8);
+    expect(ready.unitId, 'unit-0');
+    expect(ready.canFortify, isTrue);
+    expect(ready.canSkip, isTrue);
+    expect(ready.canCancel, isTrue);
+    expect(ready.hasCancelableOrder, isFalse);
+    expect(ready.isTurnSkipped, isFalse);
+    expect(ready.movementUnits, 12);
+    expect(ready.maximumMovementUnits, 16);
+    expect(ready.movementUnitsPerPoint, 2);
+    final busy = _parse({
+      ..._options(),
+      'canFortify': false,
+      'fortifyRejectionCode': 'unit_busy',
+      'hasCancelableOrder': true,
+      'isTurnSkipped': true,
+    });
+    expect(busy.canFortify, isFalse);
+    expect(busy.fortifyRejectionCode, AonwCommandRejectionCode.unitBusy);
+    expect(busy.canSkip, isTrue);
+    expect(busy.canCancel, isTrue);
+    expect(busy.hasCancelableOrder, isTrue);
+    expect(busy.isTurnSkipped, isTrue);
+  });
+
+  test('every query field is required and unknown fields are rejected', () {
+    for (final field in _options().keys) {
+      expect(
+        () => _parse(_options()..remove(field)),
+        throwsFormatException,
+        reason: field,
+      );
+    }
+    expect(
+      () => _parse({..._options(), 'canHeal': true}),
+      throwsFormatException,
+    );
+  });
+
+  test('query scalars have exact types and movement scale is positive', () {
+    for (final (field, invalid) in [
+      ('type', 1),
+      ('stamp', null),
+      ('unitId', null),
+      ('canFortify', 1),
+      ('canSkip', 'true'),
+      ('canCancel', null),
+      ('fortifyRejectionCode', 1),
+      ('skipRejectionCode', false),
+      ('cancelRejectionCode', 1),
+      ('isTurnSkipped', 1),
+      ('hasCancelableOrder', null),
+      ('movementUnits', -1),
+      ('movementUnits', 0.5),
+      ('maximumMovementUnits', false),
+      ('maximumMovementUnits', -1),
+      ('movementUnitsPerPoint', 0),
+      ('movementUnitsPerPoint', -1),
+      ('movementUnitsPerPoint', 0.5),
+    ]) {
+      expect(
+        () => _parse({..._options(), field: invalid}),
+        throwsFormatException,
+        reason: '$field=$invalid',
+      );
+    }
+    final absentDefinition = _parse({
+      ..._options(),
+      'maximumMovementUnits': null,
+      'movementUnits': 0,
+      'movementUnitsPerPoint': 3,
+    });
+    expect(absentDefinition.maximumMovementUnits, isNull);
+    expect(absentDefinition.movementUnits, 0);
+    expect(absentDefinition.movementUnitsPerPoint, 3);
+  });
+
+  test('routine permissions reject contradictory and unrelated blockers', () {
+    for (final action in ['fortify', 'skip', 'cancel']) {
+      final permission = 'can${action[0].toUpperCase()}${action.substring(1)}';
+      for (final blocker in [
+        'unit_busy',
+        'future_blocker',
+        'move_path_not_found',
+      ]) {
+        expect(
+          () => _parse({..._options(), '${action}RejectionCode': blocker}),
+          throwsFormatException,
+          reason: '$action enabled with $blocker',
+        );
+      }
+      expect(
+        () => _parse({..._options(), permission: false}),
+        throwsFormatException,
+        reason: '$action disabled without blocker',
+      );
+      for (final blocker in [
+        'match_finished',
+        'turn_player_not_active',
+        'unit_not_controlled',
+        'state_revision_overflow',
+      ]) {
+        final value = _parse({
+          ..._options(),
+          permission: false,
+          '${action}RejectionCode': blocker,
+        });
+        expect(value, isA<AonwUnitActionOptionsResult>());
+      }
+    }
+    for (final (action, blocker) in [
+      ('skip', 'unit_busy'),
+      ('fortify', 'unit_definition_missing'),
+    ]) {
+      final permission = 'can${action[0].toUpperCase()}${action.substring(1)}';
+      expect(
+        () => _parse({
+          ..._options(),
+          permission: false,
+          '${action}RejectionCode': blocker,
+        }),
+        throwsFormatException,
+      );
+    }
+  });
+
+  test('owned unit details no longer carry selected unit query fields', () {
+    final value = AonwOwnedUnitDetails.fromJson(_ownedDetails);
+    expect(value.canOfferCityFounding, isFalse);
+    expect(value.canExcavateArtifact, isFalse);
+    expect(value.canStoreArtifact, isFalse);
+    for (final field in ['canFortify', 'isTurnSkipped', 'hasCancelableOrder']) {
+      expect(
+        () => AonwOwnedUnitDetails.fromJson({..._ownedDetails, field: true}),
+        throwsFormatException,
+      );
+    }
+  });
+}
+
+AonwUnitActionOptionsResult _parse(Map<String, Object?> source) =>
+    AonwQueryResult.fromJson(source) as AonwUnitActionOptionsResult;
+
+Map<String, Object?> _options() => {
+  'type': 'unitActionOptions',
+  'stamp': {
+    'revision': 8,
+    'stateDigest': 'b' * 64,
+    'mapHash': 'a' * 64,
+    'rulesetHash': 'c' * 64,
+  },
+  'unitId': 'unit-0',
+  'canFortify': true,
+  'canSkip': true,
+  'canCancel': true,
+  'fortifyRejectionCode': null,
+  'skipRejectionCode': null,
+  'cancelRejectionCode': null,
+  'isTurnSkipped': false,
+  'hasCancelableOrder': false,
+  'movementUnits': 12,
+  'maximumMovementUnits': 16,
+  'movementUnitsPerPoint': 2,
+};
+
+const _ownedDetails = {
+  'canOfferCityFounding': false,
+  'canExcavateArtifact': false,
+  'canStoreArtifact': false,
+  'army': <Object?>[],
+  'queuedPath': null,
+  'merchantTradeRoute': null,
+  'workerJob': null,
+  'cityFoundingJob': null,
+  'workerAssignment': null,
+  'excavatingArtifactId': null,
+  'workerBuildCharges': 0,
+  'experiencePoints': 0,
+};

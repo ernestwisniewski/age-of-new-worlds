@@ -90,6 +90,9 @@ pub(super) fn query_result(stamp: SessionStamp, value: &QueryResult) -> ClientQu
                 .collect(),
         },
         QueryResult::UnitLogisticsOptions(options) => logistics_options(stamp, options),
+        QueryResult::UnitActionOptions(options) => {
+            super::encode_unit_action_options(stamp, options)
+        }
         QueryResult::WorkerOptions(options) => worker_options(stamp, options),
         QueryResult::EconomyForecast(_) => {
             unreachable!("economy forecast has no public client query variant")

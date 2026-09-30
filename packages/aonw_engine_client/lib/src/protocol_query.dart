@@ -33,6 +33,7 @@ part 'protocol_production_forecast.dart';
 part 'protocol_research_query.dart';
 part 'protocol_research_recommendation.dart';
 part 'protocol_worker_query.dart';
+part 'protocol_unit_action_query.dart';
 
 sealed class AonwQueryResult {
   const AonwQueryResult();
@@ -63,6 +64,7 @@ final Map<String, _QueryResultParser> _queryResultParsers = {
   'reachable': AonwReachableResult.fromJson,
   'routePlan': AonwRoutePlanResult.fromJson,
   'unitLogisticsOptions': AonwUnitLogisticsOptionsResult.fromJson,
+  'unitActionOptions': AonwUnitActionOptionsResult.fromJson,
   'combatPreview': AonwCombatPreviewResult.fromJson,
   'cityFoundingOptions': AonwCityFoundingOptionsResult.fromJson,
   'cityWorkedHexOptions': AonwCityWorkedHexOptionsResult.fromJson,

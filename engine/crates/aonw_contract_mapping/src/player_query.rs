@@ -8,6 +8,8 @@ pub use city_economy::encode_city_economy_details;
 mod city_planning;
 pub use city_planning::encode_city_planning;
 mod decode;
+mod unit_actions;
+pub use unit_actions::encode_unit_action_options;
 mod diplomacy_history;
 mod resource_trade_offers;
 pub use diplomacy_history::encode_diplomacy_history;
@@ -133,7 +135,8 @@ pub fn decode_client_player_query<R>(
         | ClientQueryDto::ProductionOptions { .. }
         | ClientQueryDto::ProductionDetails { .. }
         | ClientQueryDto::ProductionBuildingRanks { .. }) => decode::economy(query, execute),
-        query @ (ClientQueryDto::WorkerOptions { .. }
+        query @ (ClientQueryDto::UnitActionOptions { .. }
+        | ClientQueryDto::WorkerOptions { .. }
         | ClientQueryDto::CombatPreview { .. }
         | ClientQueryDto::Reachable { .. }
         | ClientQueryDto::RoutePlan { .. }

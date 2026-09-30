@@ -116,6 +116,15 @@ pub(super) fn unit<R>(
     execute: impl for<'query> FnOnce(GameQuery<'query>) -> R,
 ) -> Result<R, PlayerQueryMappingError> {
     match query {
+        ClientQueryDto::UnitActionOptions {
+            expected_revision,
+            unit_id: value,
+        } => {
+            let unit = unit_id(value)?;
+            Ok(execute(GameQuery::UnitActionOptions(
+                aonw_engine::UnitActionOptionsQuery::new(expected_revision, &unit),
+            )))
+        }
         ClientQueryDto::WorkerOptions {
             expected_revision,
             unit_id: value,

@@ -1,0 +1,32 @@
+# Routine unit action affordances
+
+Client API 44 adds the revision-bound `unitActionOptions` query for one selected,
+recipient-owned unit. Its result contains fortify, skip and cancel availability,
+explicit nullable rejection codes, reversible skip and cancelable order facts,
+current/maximum movement, and the engine-defined movement units per display
+point. Foreign and missing units reject the query; their private facts are never
+returned. The query leaves map snapshots and patches unchanged.
+
+Rust evaluates availability with the validator that executes the same commands.
+Match and turn lifecycle checks block capabilities while preserving owned order
+facts for display. Flutter renders this evidence and sends typed commands. It
+refreshes selected-unit options with the current recipient and revision instead
+of deriving command legality or movement scale locally.
+
+`hasCancelableOrder` includes standing posture, activity, queued movement,
+merchant route, targeting, founding draft and reversible turn skip. Cancellation
+restores movement recorded by skip and clears its facts. A unit may accept the
+canonical cancel command without owning an order; the toolbar uses the explicit
+order fact to choose its presentation. No healing command is introduced.
+
+The selected-unit query avoids adding fields to every map unit or publishing
+every owned unit again when turn permissions change. Existing snapshot/patch
+payloads, allocation ceilings, canonical state and replay result hashes remain
+unchanged. The behavior fingerprint remains 4, and saves/replays retain their
+existing compatibility. API 44 changes wire envelope version signatures only.
+
+Verification covers command/affordance agreement, lifecycle blockers, strict
+Rust and Dart contracts, native skip/cancel restoration, stale query rejection,
+recipient changes and shared local/server encoding. Portable performance uses
+the same workloads and ceilings; only versioned response signature expectations
+are migrated after the unchanged limits pass.

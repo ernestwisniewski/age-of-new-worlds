@@ -56,6 +56,8 @@ pub enum GameQuery<'query> {
     Reachable(ReachableMovementQuery<'query>),
     /// Complete engine-owned logistics options for one unit.
     UnitLogisticsOptions(UnitLogisticsOptionsQuery<'query>),
+    /// Current routine actions for one controlled unit.
+    UnitActionOptions(crate::UnitActionOptionsQuery<'query>),
     /// Complete legal worker options and deterministic automation target.
     WorkerOptions(WorkerOptionsQuery<'query>),
     /// Every technology with engine-owned availability, cost, and progress.
@@ -105,6 +107,8 @@ pub enum QueryResult {
     Reachable(ReachableMovement),
     /// Auto-explore, merchant, and detachment options.
     UnitLogisticsOptions(UnitLogisticsOptions),
+    /// Current routine action capabilities and order facts.
+    UnitActionOptions(crate::UnitActionOptions),
     /// Improvement, assignment, road, and automation options.
     WorkerOptions(WorkerOptions),
     /// Complete actor-owned research selection choices.
@@ -136,6 +140,8 @@ pub enum CanonicalQueryError {
     Rejected(TerrainMovementQueryError),
     /// Logistics options were rejected by deterministic rules.
     Logistics(crate::MovementLogisticsError),
+    /// Selected unit routine actions rejected the revision or recipient.
+    UnitActions(crate::CommandRejectionCode),
     /// Worker options were rejected by deterministic rules.
     Worker(crate::CommandRejectionCode),
     /// Economy query failed or overflowed.
@@ -164,9 +170,10 @@ impl CanonicalQueryError {
             Self::Production(error) => error.code(),
             Self::Research(error) => error.code(),
             Self::Outcome(_) => "outcome_projection_invalid",
-            Self::City(rejection) | Self::Combat(rejection) | Self::Worker(rejection) => {
-                rejection.as_str()
-            }
+            Self::City(rejection)
+            | Self::Combat(rejection)
+            | Self::Worker(rejection)
+            | Self::UnitActions(rejection) => rejection.as_str(),
             Self::Rejected(rejection) => rejection.code().as_str(),
             Self::Logistics(rejection) => rejection.code().as_str(),
         }
@@ -187,9 +194,10 @@ impl core::fmt::Display for CanonicalQueryError {
             Self::Production(source) => source.fmt(formatter),
             Self::Research(source) => source.fmt(formatter),
             Self::Outcome(source) => source.fmt(formatter),
-            Self::City(source) | Self::Combat(source) | Self::Worker(source) => {
-                source.fmt(formatter)
-            }
+            Self::City(source)
+            | Self::Combat(source)
+            | Self::Worker(source)
+            | Self::UnitActions(source) => source.fmt(formatter),
             Self::Rejected(source) => source.fmt(formatter),
             Self::Logistics(source) => source.fmt(formatter),
         }
@@ -287,6 +295,9 @@ impl GameEngine {
                     .map(QueryResult::UnitLogisticsOptions)
                     .map_err(CanonicalQueryError::Logistics)
             }
+            GameQuery::UnitActionOptions(query) => Self::unit_action_options(state, context, query)
+                .map(QueryResult::UnitActionOptions)
+                .map_err(CanonicalQueryError::UnitActions),
             GameQuery::WorkerOptions(query) => crate::worker::query_options(state, context, query)
                 .map(QueryResult::WorkerOptions)
                 .map_err(worker_query_error),

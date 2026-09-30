@@ -7,7 +7,7 @@
 
 /// Durable behavior identity shared by local archives and server replay.
 ///
-/// Behavior 3 scores worker assignments using effective population work and net tile output.
+/// Behavior 4 preserves reviewed worker automation and recipient replay evidence.
 pub const ENGINE_BEHAVIOR_FINGERPRINT: &str =
     concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-4");
 
@@ -33,6 +33,8 @@ mod technology_unlock;
 mod turn_kernel;
 pub use turn_kernel::TimedOutTurnScope;
 mod unit_action;
+mod unit_action_options;
+pub use unit_action_options::{UnitActionOptions, UnitActionOptionsQuery};
 mod unit_work;
 mod worker;
 

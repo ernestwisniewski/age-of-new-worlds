@@ -55,6 +55,15 @@ pub(crate) fn query(query: ClientQueryDto) -> Result<RuntimeQuery, ClientDecodeE
         query @ (ClientQueryDto::ProductionOptions { .. }
         | ClientQueryDto::ProductionDetails { .. }
         | ClientQueryDto::ProductionBuildingRanks { .. }) => production(query),
+        ClientQueryDto::UnitActionOptions {
+            expected_revision,
+            unit_id,
+        } => Ok(RuntimeQuery::UnitActionOptions(
+            crate::UnitActionOptionsRequest {
+                expected_revision,
+                unit_id: decode_unit_id(unit_id)?,
+            },
+        )),
         ClientQueryDto::WorkerOptions {
             expected_revision,
             unit_id,

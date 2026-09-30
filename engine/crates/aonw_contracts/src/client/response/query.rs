@@ -418,6 +418,39 @@ pub enum ClientQueryResultDto {
         /// Exact legal troop-detachment actions.
         detachments: Vec<DetachmentOptionDto>,
     },
+    /// Routine actions for one recipient-owned selected unit.
+    UnitActionOptions {
+        /// Identity of the queried state.
+        stamp: ClientSessionStampDto,
+        /// Queried controlled unit.
+        unit_id: String,
+        /// Fortification passes current command preconditions.
+        can_fortify: bool,
+        /// Skip passes current command preconditions.
+        can_skip: bool,
+        /// Cancellation passes current command preconditions.
+        can_cancel: bool,
+        /// Explicit nullable canonical fortification blocker.
+        #[serde(deserialize_with = "Option::deserialize")]
+        fortify_rejection_code: Option<super::ClientCommandRejectionCodeDto>,
+        /// Explicit nullable canonical skip blocker.
+        #[serde(deserialize_with = "Option::deserialize")]
+        skip_rejection_code: Option<super::ClientCommandRejectionCodeDto>,
+        /// Explicit nullable canonical cancellation blocker.
+        #[serde(deserialize_with = "Option::deserialize")]
+        cancel_rejection_code: Option<super::ClientCommandRejectionCodeDto>,
+        /// Whether a reversible skip currently belongs to this unit.
+        is_turn_skipped: bool,
+        /// Whether a standing order or interaction can be cleared.
+        has_cancelable_order: bool,
+        /// Current fixed-point movement balance.
+        movement_units: u32,
+        /// Explicit nullable ruleset-defined maximum balance.
+        #[serde(deserialize_with = "Option::deserialize")]
+        maximum_movement_units: Option<u32>,
+        /// Engine-defined units in one displayed movement point.
+        movement_units_per_point: u32,
+    },
     /// Complete legal worker options.
     WorkerOptions {
         /// Identity of the queried state.

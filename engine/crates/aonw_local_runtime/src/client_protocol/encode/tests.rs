@@ -76,6 +76,10 @@ fn protocol_exercises_every_request_family() {
 
 fn dispatch_queries(runtime: &mut LocalRuntime) {
     for query in [
+        ClientQueryDto::UnitActionOptions {
+            expected_revision: 0,
+            unit_id: "unit-1".to_owned(),
+        },
         ClientQueryDto::Reachable {
             expected_revision: 0,
             unit_id: "unit-1".to_owned(),

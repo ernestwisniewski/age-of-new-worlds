@@ -39,7 +39,7 @@ pub use query_dispatch::{
     MerchantDestinationView, MovementStepView, PendingTurnActionsRequest, ProductionDetailsRequest,
     ProductionOptionsRequest, ReachableRequest, ReachableResult, ReachableTileView,
     ResearchOptionsRequest, ResourceTradeOffersRequest, RoutePlanRequest, RoutePlanResult,
-    RuntimeQuery, RuntimeQueryResult, StrategicResourceProjectionRequest,
+    RuntimeQuery, RuntimeQueryResult, StrategicResourceProjectionRequest, UnitActionOptionsRequest,
     UnitLogisticsOptionsRequest, UnitLogisticsOptionsResult, WorkerOptionsRequest,
 };
 pub use session::{

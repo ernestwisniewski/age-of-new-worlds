@@ -7,6 +7,8 @@ mod city_economy;
 mod diplomacy_history;
 #[path = "client_contract/resource_trade_offers.rs"]
 mod resource_trade_offers;
+#[path = "client_contract/unit_action_options.rs"]
+mod unit_action_options;
 #[path = "client_contract/victory_guidance.rs"]
 mod victory_guidance;
 

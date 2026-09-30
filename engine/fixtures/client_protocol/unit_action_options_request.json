@@ -1,0 +1,11 @@
+{
+  "apiVersion": 44,
+  "request": {
+    "type": "query",
+    "query": {
+      "type": "unitActionOptions",
+      "expectedRevision": 7,
+      "unitId": "unit-1"
+    }
+  }
+}

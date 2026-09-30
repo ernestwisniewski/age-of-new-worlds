@@ -28,7 +28,9 @@ mod movement;
 mod production;
 mod read_models;
 pub use production::ProductionDetailsRequest;
+mod unit_actions;
 mod worker;
+pub use unit_actions::UnitActionOptionsRequest;
 
 use logistics::dispatch_logistics_query;
 pub use movement::{MovementStepView, ReachableResult, ReachableTileView, RoutePlanResult};
@@ -152,6 +154,8 @@ pub enum RuntimeQuery {
     ProductionDetails(ProductionDetailsRequest),
     /// Authoritative building priorities.
     ProductionBuildingRanks(ProductionOptionsRequest),
+    /// Routine capabilities and order facts for one controlled selected unit.
+    UnitActionOptions(UnitActionOptionsRequest),
     /// Improvement, assignment, road, and automation options.
     WorkerOptions(WorkerOptionsRequest),
     /// Effective combat stats and damage bounds without RNG evidence.
@@ -325,6 +329,13 @@ pub enum RuntimeQueryResult {
         /// Complete building priorities.
         ranks: aonw_engine::ProductionBuildingRanks,
     },
+    /// Engine-owned selected-unit routine actions.
+    UnitActionOptions {
+        /// Authoritative query identity.
+        stamp: SessionStamp,
+        /// Current capabilities and order facts.
+        options: aonw_engine::UnitActionOptions,
+    },
     /// Engine-owned worker options.
     WorkerOptions {
         /// Version and authoritative identity metadata.
@@ -394,6 +405,9 @@ pub(crate) fn dispatch_query(
         }
         RuntimeQuery::ProductionBuildingRanks(request) => {
             production::dispatch_ranks(session, &request, workspace)
+        }
+        RuntimeQuery::UnitActionOptions(request) => {
+            unit_actions::dispatch(session, &request, workspace)
         }
         RuntimeQuery::WorkerOptions(request) => dispatch_worker_query(session, &request, workspace),
         RuntimeQuery::CombatPreview(request) => {

@@ -477,3 +477,6 @@ fn deterministic_replay_signature_is_stable() {
         "6d3b49bced756abd9dc9fb64cfeb6150e9afd2859f14c99811801d7e0745bd64"
     );
 }
+
+#[path = "local_session/unit_action_options.rs"]
+mod unit_action_options;

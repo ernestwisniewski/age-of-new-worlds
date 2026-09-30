@@ -98,12 +98,7 @@ pub(crate) fn apply_unit_action(
     let unit = state
         .unit(command.unit_id())
         .ok_or(UnitActionError::UnitNotFound)?;
-    if !context.can_act() || unit.owner_player_id() != context.actor_player_id() {
-        return Err(UnitActionError::UnitNotControlled);
-    }
-    if matches!(kind, UnitActionKind::Fortify) && unit.activity().blocks_manual_movement() {
-        return Err(UnitActionError::UnitBusy);
-    }
+    validate_unit_action(state, context, unit, kind)?;
     let (updated, interaction, cancelled_excavation) = match kind {
         UnitActionKind::Cancel => {
             let maximum = context
@@ -141,106 +136,32 @@ pub(crate) fn apply_unit_action(
     })
 }
 
-#[cfg(test)]
-mod tests {
-    use aonw_content::{GridLayout, MapDefinition, RulesetDefinition, TerrainType, TileDefinition};
-    use aonw_domain::{
-        GameState, HexCoord, HexGridBounds, MovementUnits, PlayerId, StateRevision, Unit, UnitId,
-        UnitKind, UnitOccupancyPolicy, UnitPosture,
-    };
-
-    use super::{UnitActionCommand, UnitActionError, UnitActionKind, apply_unit_action};
-    use crate::EngineContext;
-
-    fn world() -> (GameState, MapDefinition, PlayerId, UnitId) {
-        let player = PlayerId::new("player-1").expect("player");
-        let unit_id = UnitId::new("unit-1").expect("unit");
-        let unit = Unit::builder(
-            unit_id.clone(),
-            player.clone(),
-            UnitKind::Commander,
-            "Commander",
-            HexCoord::new(0, 0),
-            MovementUnits::new(6),
-        )
-        .build()
-        .expect("unit");
-        let state = GameState::try_new(
-            StateRevision::new(3),
-            1,
-            HexGridBounds::new(1, 1).expect("bounds"),
-            UnitOccupancyPolicy::Exclusive,
-            [unit],
-        )
-        .expect("state");
-        let map = MapDefinition::try_new(
-            "unit-actions",
-            GridLayout::OddQFlatTop,
-            1,
-            1,
-            vec![
-                TileDefinition::try_new_for_simulation(
-                    HexCoord::new(0, 0),
-                    vec![TerrainType::Grassland],
-                    Vec::new(),
-                    0,
-                )
-                .expect("tile"),
-            ],
-            Vec::new(),
-        )
-        .expect("map");
-        (state, map, player, unit_id)
+/// Shared current-state preconditions for execution and recipient affordances.
+pub(crate) fn validate_unit_action(
+    state: &GameState,
+    context: EngineContext<'_>,
+    unit: &Unit,
+    kind: UnitActionKind,
+) -> Result<(), UnitActionError> {
+    if !context.can_act() || unit.owner_player_id() != context.actor_player_id() {
+        return Err(UnitActionError::UnitNotControlled);
     }
-
-    #[test]
-    fn validation_order_is_revision_identity_control_then_activity() {
-        let (state, map, player, unit_id) = world();
-        let context = EngineContext::canonical(&player, &map, RulesetDefinition::standard());
-        assert_eq!(
-            apply_unit_action(
-                &state,
-                context,
-                UnitActionCommand::new(2, &unit_id),
-                UnitActionKind::Fortify,
-            )
-            .map(|_| ()),
-            Err(UnitActionError::StaleRevision)
-        );
-        let missing = UnitId::new("missing").expect("unit");
-        assert_eq!(
-            apply_unit_action(
-                &state,
-                context,
-                UnitActionCommand::new(3, &missing),
-                UnitActionKind::Fortify,
-            )
-            .map(|_| ()),
-            Err(UnitActionError::UnitNotFound)
-        );
+    if matches!(kind, UnitActionKind::Fortify) && unit.activity().blocks_manual_movement() {
+        return Err(UnitActionError::UnitBusy);
     }
-
-    #[test]
-    fn skip_cancel_and_fortify_are_deterministic() {
-        let (state, map, player, unit_id) = world();
-        let context = EngineContext::canonical(&player, &map, RulesetDefinition::standard());
-        let skipped = apply_unit_action(
-            &state,
-            context,
-            UnitActionCommand::new(3, &unit_id),
-            UnitActionKind::Skip,
-        )
-        .expect("skip");
-        assert_eq!(skipped.unit.movement_units(), MovementUnits::ZERO);
-        assert_eq!(skipped.revision, StateRevision::new(4));
-
-        let fortified = apply_unit_action(
-            &state,
-            context,
-            UnitActionCommand::new(3, &unit_id),
-            UnitActionKind::Fortify,
-        )
-        .expect("fortify");
-        assert_eq!(fortified.unit.posture(), UnitPosture::Fortified);
+    if matches!(kind, UnitActionKind::Cancel)
+        && context
+            .ruleset()
+            .maximum_movement(unit.kind(), unit.carried_artifact_id().is_some())
+            .is_none()
+    {
+        return Err(UnitActionError::UnitDefinitionMissing);
     }
+    if state.revision().checked_next().is_none() {
+        return Err(UnitActionError::RevisionOverflow);
+    }
+    Ok(())
 }
+
+#[cfg(test)]
+mod tests;

@@ -1,5 +1,8 @@
 //! Local/server parity and privacy contract for authenticated player queries.
 
+#[path = "player_query/unit_action_options.rs"]
+mod unit_action_options;
+
 #[path = "player_query/activity.rs"]
 mod activity;
 #[path = "player_query/city_economy.rs"]

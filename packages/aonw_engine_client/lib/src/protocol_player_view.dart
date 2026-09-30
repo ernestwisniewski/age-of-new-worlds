@@ -12,6 +12,7 @@ import 'package:aonw_engine_client/src/protocol_player_victory.dart';
 import 'package:aonw_engine_client/src/protocol_values.dart';
 
 part 'protocol_player_details.dart';
+part 'protocol_unit_details.dart';
 
 final class AonwPlayerUnitView {
   const AonwPlayerUnitView({
