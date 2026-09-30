@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../logistics/application/unit_logistics_state.dart';
+import '../../unit_actions/application/action_deck_state.dart';
 import '../../unit_actions/application/unit_action_command_runner.dart';
 import '../../unit_actions/read_model/unit_action_view.dart';
 import 'game_session_state.dart';
@@ -43,7 +44,7 @@ final class UnitActionWorkflow {
     required UnitActionDisposed isDisposed,
     required UnitActionSelectionRetained onSelectionRetained,
   }) async {
-    final current = _actionable(readState());
+    final current = _actionable(readState(), action);
     if (current == null) return;
     final unitId = current.interaction.selectedUnitId!;
     final correlationId = ++_correlationId;
@@ -73,25 +74,55 @@ final class UnitActionWorkflow {
   }
 }
 
-GameSessionReady? _actionable(GameSessionState state) {
+GameSessionReady? _actionable(
+  GameSessionState state,
+  UnitActionKindView action,
+) {
   if (state is! GameSessionReady) return null;
   final interaction = state.interaction;
   final deck = interaction.actionDeck;
   final unitId = interaction.selectedUnitId;
-  if (interaction.movementPending ||
-      state.research.commandPending ||
-      state.diplomacy.commandPending ||
-      (interaction.combat?.commandPending ?? false) ||
-      (interaction.combat?.loading ?? false) ||
-      (interaction.unitLogistics?.commandPending ?? false) ||
-      (interaction.worker?.commandPending ?? false) ||
-      deck == null ||
-      deck.commandPending ||
-      unitId == null ||
-      deck.unitId != unitId) {
-    return null;
+  if (deck == null || unitId == null) return null;
+  final blocked = [
+    interaction.movementPending,
+    state.research.commandPending,
+    state.diplomacy.commandPending,
+    interaction.combat?.commandPending ?? false,
+    interaction.combat?.loading ?? false,
+    interaction.unitLogistics?.commandPending ?? false,
+    interaction.worker?.commandPending ?? false,
+    !_queryAllows(state, deck, action),
+    deck.commandPending,
+    deck.unitId != unitId,
+    state.localAiTurn.inFlight,
+    state.commandFrame != null,
+  ];
+  return blocked.contains(true) ? null : state;
+}
+
+bool _queryAllows(
+  GameSessionReady state,
+  ActionDeckViewState deck,
+  UnitActionKindView action,
+) {
+  final options = deck.options;
+  if (deck.loading || options == null || options.unitId != deck.unitId) {
+    return false;
   }
-  return state;
+  final stamp = state.recipient.stamp;
+  return (
+            options.stamp.revision,
+            options.stamp.stateDigest,
+            options.stamp.mapHash,
+            options.stamp.rulesetHash,
+          ) ==
+          (
+            stamp.revision,
+            stamp.stateDigest,
+            stamp.mapHash,
+            stamp.rulesetHash,
+          ) &&
+      options.permits(action);
 }
 
 GameSessionReady _pending(

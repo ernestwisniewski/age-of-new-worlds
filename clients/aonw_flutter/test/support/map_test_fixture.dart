@@ -35,6 +35,7 @@ import 'package:aonw_flutter/features/turns/read_model/pending_turn_actions_view
 import 'package:aonw_flutter/features/turns/read_model/recipient_turn_view.dart';
 import 'package:aonw_flutter/features/turns/read_model/turn_command_view.dart';
 import 'package:aonw_flutter/features/unit_actions/application/unit_action_session_port.dart';
+import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_view.dart';
 import 'package:aonw_flutter/features/workers/application/worker_session_port.dart';
 import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
@@ -62,6 +63,7 @@ part 'map_scene_test_fixture.dart';
 part 'map_unit_test_fixture.dart';
 part 'pending_turn_actions_game_fixture.dart';
 part 'production_overview_game_fixture.dart';
+part 'unit_action_session_fixture.dart';
 
 typedef ProductionOverviewFixture = ({
   ProductionOptionsView options,
@@ -74,7 +76,8 @@ final class FakeGameSession
         FakeDiplomacyHistorySession,
         FakePendingTurnActionsSession,
         FakeProductionSessionFixture,
-        FakeResearchSessionFixture
+        FakeResearchSessionFixture,
+        FakeUnitActionSessionFixture
     implements
         MapSessionPort,
         MovementSessionPort,
@@ -96,6 +99,7 @@ final class FakeGameSession
     this.moveFailure,
     this.unitActionResult,
     this.unitActionFailure,
+    this.unitActionOptionsResult,
     this.turnResult,
     this.turnFailure,
     this.logisticsOptions,
@@ -136,6 +140,7 @@ final class FakeGameSession
       moveFailure = null,
       unitActionResult = null,
       unitActionFailure = null,
+      unitActionOptionsResult = null,
       turnResult = null,
       turnFailure = null,
       logisticsOptions = null,
@@ -174,8 +179,12 @@ final class FakeGameSession
   final RoutePlanView? routeResult;
   final MoveUnitResultView? moveResult;
   final MovementSessionException? moveFailure;
+  @override
   final UnitActionResultView? unitActionResult;
+  @override
   final UnitActionSessionException? unitActionFailure;
+  @override
+  final UnitActionOptionsView? unitActionOptionsResult;
   final TurnCommandResultView? turnResult;
   final TurnSessionException? turnFailure;
   final UnitLogisticsOptionsView? logisticsOptions;
@@ -219,10 +228,6 @@ final class FakeGameSession
   final LocalGameSessionException? aiTurnFailure;
   @override
   final Map<String, PlayerMapView> handoffPlayers;
-  var unitActionCalls = 0;
-  UnitActionKindView? lastUnitAction;
-  int? lastUnitActionExpectedRevision;
-  String? lastUnitActionUnitId;
   var endTurnCalls = 0;
   int? lastEndTurnExpectedRevision;
   var logisticsOptionCalls = 0;
@@ -352,21 +357,6 @@ final class FakeGameSession
     final error = cityFailure;
     if (error != null) throw error;
     return cityResult ?? (throw StateError('No city command fixture.'));
-  }
-
-  @override
-  Future<UnitActionResultView> executeUnitAction({
-    required int expectedRevision,
-    required String unitId,
-    required UnitActionKindView action,
-  }) async {
-    unitActionCalls += 1;
-    lastUnitAction = action;
-    lastUnitActionExpectedRevision = expectedRevision;
-    lastUnitActionUnitId = unitId;
-    final error = unitActionFailure;
-    if (error != null) throw error;
-    return unitActionResult ?? (throw StateError('No unit action fixture.'));
   }
 
   @override

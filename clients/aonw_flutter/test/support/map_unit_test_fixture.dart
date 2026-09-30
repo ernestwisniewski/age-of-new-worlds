@@ -40,3 +40,32 @@ VisibleUnitView testVisibleUnit({
   cityFoundingRemainingTurns: cityFoundingRemainingTurns,
   threatenedHexes: threatenedHexes,
 );
+
+UnitActionOptionsView testUnitActionOptions({
+  String unitId = 'preview-commander',
+  SessionStampView? stamp,
+  bool enabled = true,
+  int movementUnits = 12,
+  bool isTurnSkipped = false,
+  bool hasCancelableOrder = false,
+}) => UnitActionOptionsView(
+  stamp: stamp ?? testSessionStamp(),
+  unitId: unitId,
+  canFortify: enabled,
+  canSkip: enabled,
+  canCancel: enabled,
+  fortifyRejectionCode: enabled
+      ? null
+      : UnitRoutineActionRejectionCodeView.unitNotControlled,
+  skipRejectionCode: enabled
+      ? null
+      : UnitRoutineActionRejectionCodeView.unitNotControlled,
+  cancelRejectionCode: enabled
+      ? null
+      : UnitRoutineActionRejectionCodeView.unitNotControlled,
+  isTurnSkipped: isTurnSkipped,
+  hasCancelableOrder: hasCancelableOrder,
+  movementUnits: movementUnits,
+  maximumMovementUnits: 12,
+  movementUnitsPerPoint: 2,
+);

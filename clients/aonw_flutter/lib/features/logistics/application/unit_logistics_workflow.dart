@@ -7,9 +7,12 @@ import '../read_model/unit_logistics_view.dart';
 import 'unit_logistics_session_port.dart';
 import 'unit_logistics_state.dart';
 
+part 'unit_logistics_options_loader.dart';
+
 typedef LogisticsStateReader = GameSessionState Function();
 typedef LogisticsStatePublisher = void Function(GameSessionReady value);
 typedef LogisticsDisposed = bool Function();
+typedef LogisticsScopeReader = Object? Function();
 typedef LogisticsDiagnosticReporter =
     void Function(String code, Object error, StackTrace stackTrace);
 
@@ -18,32 +21,38 @@ final class UnitLogisticsWorkflow {
     required UnitLogisticsSessionPort session,
     required LogisticsDiagnosticReporter diagnosticReporter,
   }) : _session = session,
-       _diagnosticReporter = diagnosticReporter;
+       _diagnosticReporter = diagnosticReporter,
+       _optionsLoader = _UnitLogisticsOptionsLoader(
+         session,
+         diagnosticReporter,
+       );
 
   final UnitLogisticsSessionPort _session;
   final LogisticsDiagnosticReporter _diagnosticReporter;
+  final _UnitLogisticsOptionsLoader _optionsLoader;
   var _correlationId = 0;
+
+  void invalidate() => _optionsLoader.invalidate();
 
   void load({
     required String unitId,
     required LogisticsStateReader readState,
     required LogisticsStatePublisher publish,
+    required LogisticsScopeReader readScope,
     required LogisticsDisposed isDisposed,
-  }) {
-    unawaited(
-      _load(
-        unitId: unitId,
-        readState: readState,
-        publish: publish,
-        isDisposed: isDisposed,
-      ),
-    );
-  }
+  }) => _optionsLoader.load(
+    unitId: unitId,
+    readState: readState,
+    publish: publish,
+    readScope: readScope,
+    isDisposed: isDisposed,
+  );
 
   void execute({
     required UnitLogisticsActionView action,
     required LogisticsStateReader readState,
     required LogisticsStatePublisher publish,
+    required LogisticsScopeReader readScope,
     required LogisticsDisposed isDisposed,
   }) {
     unawaited(
@@ -51,56 +60,17 @@ final class UnitLogisticsWorkflow {
         action: action,
         readState: readState,
         publish: publish,
+        readScope: readScope,
         isDisposed: isDisposed,
       ),
     );
-  }
-
-  Future<void> _load({
-    required String unitId,
-    required LogisticsStateReader readState,
-    required LogisticsStatePublisher publish,
-    required LogisticsDisposed isDisposed,
-  }) async {
-    final current = _selected(readState(), unitId);
-    if (current == null) return;
-    final expectedRevision = current.recipient.stamp.revision;
-    try {
-      final options = await _session.unitLogisticsOptions(
-        expectedRevision: expectedRevision,
-        unitId: unitId,
-      );
-      if (isDisposed()) return;
-      final ready = _selectedAtRevision(readState(), unitId, expectedRevision);
-      if (ready == null) return;
-      publish(
-        ready.withInteraction(
-          ready.interaction.copyWith(
-            unitLogistics: UnitLogisticsState(unitId: unitId, options: options),
-          ),
-        ),
-      );
-    } on UnitLogisticsSessionException catch (error, stackTrace) {
-      if (isDisposed()) return;
-      _report(error, stackTrace);
-      final ready = _selected(readState(), unitId);
-      if (ready != null) publish(_loadFailure(ready, error));
-    } on Object catch (error, stackTrace) {
-      if (isDisposed()) return;
-      _diagnosticReporter(
-        'unexpected_unit_logistics_failure',
-        error,
-        stackTrace,
-      );
-      final ready = _selected(readState(), unitId);
-      if (ready != null) publish(_unexpectedLoadFailure(ready));
-    }
   }
 
   Future<void> _execute({
     required UnitLogisticsActionView action,
     required LogisticsStateReader readState,
     required LogisticsStatePublisher publish,
+    required LogisticsScopeReader readScope,
     required LogisticsDisposed isDisposed,
   }) async {
     final current = _executable(readState(), action);
@@ -118,6 +88,7 @@ final class UnitLogisticsWorkflow {
         correlationId: correlationId,
         readState: readState,
         publish: publish,
+        readScope: readScope,
         isDisposed: isDisposed,
       );
     } on UnitLogisticsSessionException catch (error, stackTrace) {
@@ -149,6 +120,7 @@ final class UnitLogisticsWorkflow {
     required int correlationId,
     required LogisticsStateReader readState,
     required LogisticsStatePublisher publish,
+    required LogisticsScopeReader readScope,
     required LogisticsDisposed isDisposed,
   }) {
     if (isDisposed()) return;
@@ -163,6 +135,7 @@ final class UnitLogisticsWorkflow {
       unitId: action.unitId,
       readState: readState,
       publish: publish,
+      readScope: readScope,
       isDisposed: isDisposed,
     );
   }
@@ -209,18 +182,14 @@ final class UnitLogisticsWorkflow {
   }
 }
 
-GameSessionReady? _selected(GameSessionState state, String unitId) =>
-    state is GameSessionReady && state.interaction.selectedUnitId == unitId
-    ? state
-    : null;
-
-GameSessionReady? _selectedAtRevision(
-  GameSessionState state,
-  String unitId,
-  int revision,
-) {
-  final ready = _selected(state, unitId);
-  return ready?.recipient.stamp.revision == revision ? ready : null;
+GameSessionReady? _selected(GameSessionState state, String unitId) {
+  if (state is! GameSessionReady) return null;
+  if (state.interaction.selectedUnitId != unitId ||
+      state.interaction.unitLogistics?.unitId != unitId ||
+      state.recipient.controlledUnitById(unitId) == null) {
+    return null;
+  }
+  return state;
 }
 
 GameSessionReady? _executable(
@@ -233,7 +202,10 @@ GameSessionReady? _executable(
       current.research.commandPending ||
       current.diplomacy.commandPending ||
       logistics == null ||
+      logistics.loading ||
       logistics.commandPending ||
+      logistics.options == null ||
+      !_sameLogisticsStamp(logistics.options!.stamp, current.recipient.stamp) ||
       !_containsAction(logistics.options, action)) {
     return null;
   }
@@ -299,30 +271,6 @@ GameSessionReady _accepted(
     ),
   );
 }
-
-GameSessionReady _loadFailure(
-  GameSessionReady current,
-  UnitLogisticsSessionException error,
-) => current.withInteraction(
-  current.interaction.copyWith(
-    unitLogistics: UnitLogisticsState(
-      unitId: current.interaction.selectedUnitId!,
-      failure: UnitLogisticsFailureView(_failureCode(error.code)),
-    ),
-  ),
-);
-
-GameSessionReady _unexpectedLoadFailure(GameSessionReady current) =>
-    current.withInteraction(
-      current.interaction.copyWith(
-        unitLogistics: UnitLogisticsState(
-          unitId: current.interaction.selectedUnitId!,
-          failure: const UnitLogisticsFailureView(
-            UnitLogisticsFailureCode.requestFailed,
-          ),
-        ),
-      ),
-    );
 
 GameSessionReady _commandFailure(
   GameSessionReady current,

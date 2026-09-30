@@ -15,6 +15,8 @@ import 'package:aonw_flutter/features/settings/presentation/client_settings_cont
 import 'package:aonw_flutter/features/settings/presentation/client_settings_scope.dart';
 import 'package:aonw_flutter/features/turns/application/turn_session_port.dart';
 import 'package:aonw_flutter/features/turns/read_model/pending_turn_actions_view.dart';
+import 'package:aonw_flutter/features/unit_actions/application/unit_action_session_port.dart';
+import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_view.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
 import 'package:flutter/material.dart';
@@ -177,6 +179,15 @@ void main() {
         unitId: 'preview-commander',
         player: player,
       ),
+      unitOptions: {
+        0: testUnitActionOptions(),
+        1: testUnitActionOptions(
+          stamp: player.stamp,
+          movementUnits: 0,
+          isTurnSkipped: true,
+          hasCancelableOrder: true,
+        ),
+      },
     );
     h.session.pendingTurnActionsHandler = (revision) async =>
         PendingTurnActionsView(
@@ -277,6 +288,15 @@ void main() {
         unitId: 'preview-commander',
         player: player,
       ),
+      unitOptions: {
+        0: testUnitActionOptions(),
+        1: testUnitActionOptions(
+          stamp: player.stamp,
+          movementUnits: 0,
+          isTurnSkipped: true,
+          hasCancelableOrder: true,
+        ),
+      },
     );
     h.store.value = ClientSettings.defaults.copyWith(
       automation: const ClientAutomationSettings(endTurn: true),
@@ -309,6 +329,7 @@ final class _Harness {
   _Harness({
     List<PendingTurnActionView> actions = const [_unit, _research],
     UnitActionResultView? unitResult,
+    Map<int, UnitActionOptionsView> unitOptions = const {},
     bool requiredResearch = false,
   }) {
     scene = testMapScene(
@@ -330,7 +351,12 @@ final class _Harness {
     );
     session.pendingTurnActionsResult = work(actions);
     controller = MapPresentationController(
-      capabilities: testGameSessionCapabilities(session),
+      capabilities: testGameSessionCapabilities(
+        session,
+        unitActions: unitOptions.isEmpty
+            ? null
+            : _FixtureUnitActionSession(session, unitOptions),
+      ),
     );
   }
   late final MapScene scene;
@@ -379,6 +405,36 @@ final class _Harness {
       await _pumpResearchUi(tester);
     }
   }
+}
+
+final class _FixtureUnitActionSession implements UnitActionSessionPort {
+  const _FixtureUnitActionSession(this.session, this.options);
+
+  final FakeGameSession session;
+  final Map<int, UnitActionOptionsView> options;
+
+  @override
+  Future<UnitActionOptionsView> unitActionOptions({
+    required int expectedRevision,
+    required String unitId,
+  }) async {
+    final result = options[expectedRevision];
+    if (result == null || result.unitId != unitId) {
+      throw StateError('No unit options fixture for this revision and unit.');
+    }
+    return result;
+  }
+
+  @override
+  Future<UnitActionResultView> executeUnitAction({
+    required int expectedRevision,
+    required String unitId,
+    required UnitActionKindView action,
+  }) => session.executeUnitAction(
+    expectedRevision: expectedRevision,
+    unitId: unitId,
+    action: action,
+  );
 }
 
 final class _Store implements ClientSettingsStore {

@@ -1,7 +1,14 @@
 import '../../map/read_model/player_map_view.dart';
+import '../read_model/unit_action_options_view.dart';
 import '../read_model/unit_action_view.dart';
 
 abstract interface class UnitActionSessionPort {
+  /// No cached result survives a recipient, revision, or selected-unit change.
+  Future<UnitActionOptionsView> unitActionOptions({
+    required int expectedRevision,
+    required String unitId,
+  });
+
   Future<UnitActionResultView> executeUnitAction({
     required int expectedRevision,
     required String unitId,

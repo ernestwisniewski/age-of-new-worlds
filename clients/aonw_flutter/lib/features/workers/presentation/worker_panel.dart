@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_icon_button.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../map/read_model/pending_action_view.dart';
 import '../../map/read_model/player_map_view.dart';
@@ -21,6 +22,7 @@ final class WorkerPanel extends StatelessWidget {
     required this.onPreview,
     required this.onAction,
     this.enabled = true,
+    this.showCommands = true,
     this.showDecisionActions = true,
     super.key,
   });
@@ -32,12 +34,39 @@ final class WorkerPanel extends StatelessWidget {
   final ValueChanged<FieldImprovementKind> onPreview;
   final ValueChanged<WorkerActionView> onAction;
   final bool enabled;
+  final bool showCommands;
   final bool showDecisionActions;
+
+  /// Compact controls for the map's shared selection toolbar.
+  static List<Widget> toolbarActions(
+    BuildContext context, {
+    required WorkerState state,
+    required VisibleUnitView unit,
+    required ValueChanged<bool> onOpenChanged,
+    required ValueChanged<FieldImprovementKind> onPreview,
+    required ValueChanged<WorkerActionView> onAction,
+    bool readOnly = false,
+    bool enabled = true,
+  }) {
+    final options = state.options;
+    if (state.actionsOpen || options == null) return const [];
+    return _WorkerActions(
+      options: options,
+      state: state,
+      unit: unit,
+      readOnly: readOnly,
+      onOpenChanged: onOpenChanged,
+      onPreview: onPreview,
+      onAction: onAction,
+      enabled: enabled && !state.loading && !state.commandPending,
+      showCommands: true,
+      showDecisionActions: false,
+    ).toolbarActions(context);
+  }
 
   @override
   Widget build(BuildContext context) {
     final copy = WorkerCopy.of(context);
-    final acceptsInput = enabled && !state.loading && !state.commandPending;
     return FocusTraversalGroup(
       policy: OrderedTraversalPolicy(),
       child: Padding(
@@ -47,53 +76,66 @@ final class WorkerPanel extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: AonwSpacing.sm,
           children: [
-            Text(
-              copy.text(WorkerText.title),
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-            Text(
-              '${copy.text(WorkerText.buildCharges)}: ${unit.workerBuildCharges}',
-            ),
-            if (unit.workerJob case final job?) _WorkerJobProgress(job: job),
-            if (unit.workerAssignment case final assignment?)
-              Text(
-                '${copy.text(WorkerText.assigned)}: ${assignment.col}, ${assignment.row}',
-              ),
-            if (state.loading)
-              AonwProgressIndicator(
-                semanticLabel: copy.text(WorkerText.loading),
-                compact: true,
-              )
-            else if (state.options case final options?)
-              _WorkerActions(
-                readOnly: readOnly,
-                options: options,
-                unit: unit,
-                state: state,
-                onOpenChanged: onOpenChanged,
-                onPreview: onPreview,
-                enabled: acceptsInput,
-                showDecisionActions: showDecisionActions,
-                onAction: onAction,
-              ),
-            if (state.commandPending)
-              AonwProgressIndicator(
-                semanticLabel: copy.text(WorkerText.executing),
-                compact: true,
-              ),
-            if (state.lastAutomation case final execution?)
-              _AutomationPlan(execution: execution),
-            if (state.failure case final failure?)
-              Text(
-                copy.failure(failure),
-                key: const ValueKey('worker-error'),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
+            ..._summary(context, copy),
+            if (state.loading || state.options != null) _controls(copy),
+            ..._status(context, copy),
           ],
         ),
       ),
     );
   }
+
+  List<Widget> _summary(BuildContext context, WorkerCopy copy) => [
+    Text(
+      copy.text(WorkerText.title),
+      style: Theme.of(context).textTheme.labelLarge,
+    ),
+    Text('${copy.text(WorkerText.buildCharges)}: ${unit.workerBuildCharges}'),
+    if (unit.workerJob case final job?) _WorkerJobProgress(job: job),
+    if (unit.workerAssignment case final assignment?)
+      Text(
+        '${copy.text(WorkerText.assigned)}: ${assignment.col}, ${assignment.row}',
+      ),
+  ];
+
+  Widget _controls(WorkerCopy copy) {
+    if (state.loading) {
+      return AonwProgressIndicator(
+        semanticLabel: copy.text(WorkerText.loading),
+        compact: true,
+      );
+    }
+    final options = state.options;
+    if (options == null) return const SizedBox.shrink();
+    return _WorkerActions(
+      readOnly: readOnly,
+      options: options,
+      unit: unit,
+      state: state,
+      onOpenChanged: onOpenChanged,
+      onPreview: onPreview,
+      enabled: enabled && !state.commandPending,
+      showCommands: showCommands,
+      showDecisionActions: showDecisionActions,
+      onAction: onAction,
+    );
+  }
+
+  List<Widget> _status(BuildContext context, WorkerCopy copy) => [
+    if (state.commandPending)
+      AonwProgressIndicator(
+        semanticLabel: copy.text(WorkerText.executing),
+        compact: true,
+      ),
+    if (state.lastAutomation case final execution?)
+      _AutomationPlan(execution: execution),
+    if (state.failure case final failure?)
+      Text(
+        copy.failure(failure),
+        key: const ValueKey('worker-error'),
+        style: TextStyle(color: Theme.of(context).colorScheme.error),
+      ),
+  ];
 }
 
 final class _WorkerJobProgress extends StatelessWidget {
@@ -127,6 +169,7 @@ final class _WorkerActions extends StatelessWidget {
     required this.enabled,
     required this.onAction,
     required this.showDecisionActions,
+    required this.showCommands,
   });
 
   final WorkerOptionsView options;
@@ -138,70 +181,68 @@ final class _WorkerActions extends StatelessWidget {
   final bool enabled;
   final ValueChanged<WorkerActionView> onAction;
   final bool showDecisionActions;
+  final bool showCommands;
 
   bool get _commandsEnabled => enabled && !readOnly;
+
+  List<Widget> toolbarActions(BuildContext context) {
+    final copy = WorkerCopy.of(context);
+    var order = 20.0;
+    return [
+      if (unit.workerJob == null && options.improvements.isNotEmpty)
+        FocusTraversalOrder(
+          order: NumericFocusOrder(order++),
+          child: AonwIconButton(
+            key: const ValueKey('worker-actions-toggle'),
+            tooltip: copy.text(WorkerText.openActions),
+            icon: Icons.handyman_outlined,
+            onPressed: enabled ? () => onOpenChanged(true) : null,
+          ),
+        ),
+      for (final command in _workerCommands(copy, options, unit))
+        FocusTraversalOrder(
+          order: NumericFocusOrder(order++),
+          child: AonwIconButton(
+            key: command.key,
+            tooltip: command.label,
+            icon: command.icon,
+            onPressed: _commandsEnabled ? () => onAction(command.action) : null,
+          ),
+        ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
     final copy = WorkerCopy.of(context);
     final buttons = <Widget>[];
     var order = 20.0;
-    void add(WorkerActionView action, String label, IconData icon) {
-      buttons.add(
-        FocusTraversalOrder(
-          order: NumericFocusOrder(order++),
-          child: OutlinedButton.icon(
-            key: ValueKey(('worker-action', action.runtimeType, label)),
-            onPressed: _commandsEnabled ? () => onAction(action) : null,
-            icon: Icon(icon),
-            label: Text(label),
-          ),
-        ),
-      );
-    }
-
-    if (unit.workerJob == null && options.improvements.isNotEmpty) {
+    if (unit.workerJob == null &&
+        options.improvements.isNotEmpty &&
+        (showCommands || state.actionsOpen)) {
       buttons.add(_improvementSelection());
     }
-    if (unit.workerJob != null) {
-      add(
-        CancelWorkerJobActionView(unitId: options.unitId),
-        copy.text(WorkerText.cancelJob),
-        Icons.cancel_outlined,
-      );
-    }
-    if (options.canAssign) {
-      add(
-        AssignWorkerToHexActionView(unitId: options.unitId),
-        copy.text(WorkerText.assign),
-        Icons.person_pin_circle_outlined,
-      );
-    }
-    if (unit.workerAssignment != null) {
-      add(
-        CancelWorkerAssignmentActionView(unitId: options.unitId),
-        copy.text(WorkerText.cancelAssignment),
-        Icons.person_off_outlined,
-      );
-    }
-    if (options.canBuildRoad) {
-      add(
-        BuildRoadActionView(unitId: options.unitId),
-        copy.text(WorkerText.buildRoad),
-        Icons.add_road,
-      );
-    }
-    if (options.automation case final automation?) {
-      add(
-        AutomateWorkerActionView(unitId: options.unitId, option: automation),
-        '${copy.text(WorkerText.automate)} · '
-        '${automation.target.col}, ${automation.target.row} · '
-        '${copy.automationAction(automation.action)}',
-        Icons.auto_fix_high_outlined,
-      );
+    if (showCommands) {
+      for (final command in _workerCommands(copy, options, unit)) {
+        buttons.add(
+          FocusTraversalOrder(
+            order: NumericFocusOrder(order++),
+            child: OutlinedButton.icon(
+              key: command.key,
+              onPressed: _commandsEnabled
+                  ? () => onAction(command.action)
+                  : null,
+              icon: Icon(command.icon),
+              label: Text(command.label),
+            ),
+          ),
+        );
+      }
     }
     return buttons.isEmpty
-        ? Text(copy.text(WorkerText.empty))
+        ? showCommands
+              ? Text(copy.text(WorkerText.empty))
+              : const SizedBox.shrink()
         : Wrap(
             spacing: AonwSpacing.sm,
             runSpacing: AonwSpacing.sm,
@@ -218,8 +259,58 @@ final class _WorkerActions extends StatelessWidget {
     onPreview: onPreview,
     onAction: onAction,
     showDecisionActions: showDecisionActions,
+    showCommands: showCommands,
   );
 }
+
+final class _WorkerCommand {
+  const _WorkerCommand(this.action, this.label, this.icon);
+
+  final WorkerActionView action;
+  final String label;
+  final IconData icon;
+
+  Key get key => ValueKey(('worker-action', action.runtimeType, label));
+}
+
+List<_WorkerCommand> _workerCommands(
+  WorkerCopy copy,
+  WorkerOptionsView options,
+  VisibleUnitView unit,
+) => [
+  if (unit.workerJob != null)
+    _WorkerCommand(
+      CancelWorkerJobActionView(unitId: options.unitId),
+      copy.text(WorkerText.cancelJob),
+      Icons.cancel_outlined,
+    ),
+  if (options.canAssign)
+    _WorkerCommand(
+      AssignWorkerToHexActionView(unitId: options.unitId),
+      copy.text(WorkerText.assign),
+      Icons.person_pin_circle_outlined,
+    ),
+  if (unit.workerAssignment != null)
+    _WorkerCommand(
+      CancelWorkerAssignmentActionView(unitId: options.unitId),
+      copy.text(WorkerText.cancelAssignment),
+      Icons.person_off_outlined,
+    ),
+  if (options.canBuildRoad)
+    _WorkerCommand(
+      BuildRoadActionView(unitId: options.unitId),
+      copy.text(WorkerText.buildRoad),
+      Icons.add_road,
+    ),
+  if (options.automation case final automation?)
+    _WorkerCommand(
+      AutomateWorkerActionView(unitId: options.unitId, option: automation),
+      '${copy.text(WorkerText.automate)} · '
+      '${automation.target.col}, ${automation.target.row} · '
+      '${copy.automationAction(automation.action)}',
+      Icons.auto_fix_high_outlined,
+    ),
+];
 
 final class _AutomationPlan extends StatelessWidget {
   const _AutomationPlan({required this.execution});

@@ -145,6 +145,9 @@ final class _CompletingGameSession
   }) => throw UnimplementedError();
 
   @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
+  @override
   Future<UnitActionResultView> executeUnitAction({
     required int expectedRevision,
     required String unitId,

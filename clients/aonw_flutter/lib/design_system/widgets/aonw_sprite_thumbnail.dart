@@ -6,10 +6,16 @@ import '../assets/sprite_frames.dart';
 
 /// A static HUD image sharing the same scoped atlas pages as the map.
 final class AonwSpriteThumbnail extends StatefulWidget {
-  const AonwSpriteThumbnail({required this.frame, this.size = 72, super.key});
+  const AonwSpriteThumbnail({
+    required this.frame,
+    this.size = 72,
+    this.fit = BoxFit.fill,
+    super.key,
+  });
 
   final SpriteFrameId frame;
   final double size;
+  final BoxFit fit;
 
   @override
   State<AonwSpriteThumbnail> createState() => _AonwSpriteThumbnailState();
@@ -45,7 +51,9 @@ final class _AonwSpriteThumbnailState extends State<AonwSpriteThumbnail> {
       future: _future,
       initialData: _scope.cached(widget.frame),
       builder: (context, snapshot) => switch (snapshot.data) {
-        final frame? => CustomPaint(painter: _ThumbnailPainter(frame)),
+        final frame? => CustomPaint(
+          painter: _ThumbnailPainter(frame, widget.fit),
+        ),
         null => const SizedBox.shrink(),
       },
     ),
@@ -53,15 +61,23 @@ final class _AonwSpriteThumbnailState extends State<AonwSpriteThumbnail> {
 }
 
 final class _ThumbnailPainter extends CustomPainter {
-  const _ThumbnailPainter(this.frame);
+  const _ThumbnailPainter(this.frame, this.fit);
 
   final SpriteFrame frame;
+  final BoxFit fit;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final fitted = applyBoxFit(fit, frame.originalSize, size);
     final geometry = frame.geometryFor(
-      logicalSource: Offset.zero & frame.originalSize,
-      destination: Offset.zero & size,
+      logicalSource: Alignment.center.inscribe(
+        fitted.source,
+        Offset.zero & frame.originalSize,
+      ),
+      destination: Alignment.center.inscribe(
+        fitted.destination,
+        Offset.zero & size,
+      ),
     );
     canvas.drawImageRect(
       frame.image,
@@ -73,5 +89,5 @@ final class _ThumbnailPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ThumbnailPainter oldDelegate) =>
-      !identical(frame, oldDelegate.frame);
+      !identical(frame, oldDelegate.frame) || fit != oldDelegate.fit;
 }

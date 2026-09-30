@@ -16,9 +16,9 @@ final class _SelectionFeatureControls extends StatelessWidget {
     required this.onCancelCityFounding,
     required this.onStartCityManagement,
     required this.onCancelCityManagement,
-    required this.onOpenProduction,
     required this.onInspectCityStructure,
     required this.onArtifactAction,
+    required this.cityPanelController,
   });
 
   final MapHexCoordinate coordinate;
@@ -35,9 +35,9 @@ final class _SelectionFeatureControls extends StatelessWidget {
   final VoidCallback onCancelCityFounding;
   final ValueChanged<CityManagementMode> onStartCityManagement;
   final VoidCallback onCancelCityManagement;
-  final VoidCallback onOpenProduction;
   final ValueChanged<ProductionTargetView> onInspectCityStructure;
   final ValueChanged<ArtifactActionView> onArtifactAction;
+  final CityPanelController cityPanelController;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -46,7 +46,6 @@ final class _SelectionFeatureControls extends StatelessWidget {
     children: [
       _combatPanel(),
       _cityPanel(),
-      _productionPanel(context),
       _artifactPanel(),
       _MovementFeedback(interaction: interaction),
     ],
@@ -68,6 +67,9 @@ final class _SelectionFeatureControls extends StatelessWidget {
     if (state == null) return const SizedBox.shrink();
     final coreCityId = state.inspection?.economy.cohesion.coreCityId;
     return CityPanel(
+      controller: cityPanelController,
+      showInspectionActions: false,
+      showManagementActions: false,
       showFoundingActions: false,
       state: state,
       city: city,
@@ -100,25 +102,13 @@ final class _SelectionFeatureControls extends StatelessWidget {
     );
   }
 
-  Widget _productionPanel(BuildContext context) {
-    final production = interaction.production;
-    if (production == null || interaction.city?.managementMode != null) {
-      return const SizedBox.shrink();
-    }
-    return AonwButton(
-      key: const ValueKey('open-production'),
-      onPressed: production.commandPending ? null : onOpenProduction,
-      icon: const Icon(Icons.construction),
-      label: ProductionCopy.of(context).text(ProductionText.title),
-    );
-  }
-
   Widget _artifactPanel() {
     final artifact = interaction.artifact;
     if (artifact == null || interaction.city?.managementMode != null) {
       return const SizedBox.shrink();
     }
     return ArtifactPanel(
+      showMapActions: false,
       state: artifact,
       player: player,
       coordinate: coordinate,

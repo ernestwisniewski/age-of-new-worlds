@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../design_system/aonw_tokens.dart';
 import '../../../../design_system/widgets/aonw_button.dart';
 import '../../../../design_system/widgets/aonw_icon_button.dart';
 import '../../../../design_system/widgets/aonw_progress_indicator.dart';
+import '../../../../design_system/widgets/aonw_sprite_thumbnail.dart';
+import '../../../../game/map/map_sprite_catalog.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../artifacts/presentation/artifact_panel.dart';
 import '../../../artifacts/read_model/artifact_view.dart';
@@ -12,6 +15,7 @@ import '../../../cities/application/city_state.dart';
 import '../../../cities/presentation/city_copy.dart';
 import '../../../cities/presentation/city_founding_confirmation.dart';
 import '../../../cities/presentation/city_panel.dart';
+import '../../../cities/presentation/city_selection_panel.dart';
 import '../../../cities/read_model/city_view.dart';
 import '../../../combat/application/combat_state.dart';
 import '../../../combat/presentation/combat_confirmation.dart';
@@ -36,13 +40,17 @@ import '../input/map_gamepad_navigation.dart';
 import '../map_presentation_controller.dart';
 import 'map_failure_messages.dart';
 import 'map_gamepad_region.dart';
+import 'map_selection_action_strip.dart';
 import 'map_selection_section.dart';
 
 part 'map_selection_decision_actions.dart';
 part 'map_selection_feature_controls.dart';
 part 'map_selection_movement_controls.dart';
+part 'map_selection_toolbar.dart';
+part 'map_selection_unit_details.dart';
+part 'map_selection_feedback.dart';
 
-final class MapSelectionOverlay extends StatelessWidget {
+final class MapSelectionOverlay extends StatefulWidget {
   const MapSelectionOverlay({
     required this.scene,
     required this.interaction,
@@ -55,6 +63,56 @@ final class MapSelectionOverlay extends StatelessWidget {
   final MapPresentationController controller;
 
   @override
+  State<MapSelectionOverlay> createState() => _MapSelectionOverlayState();
+}
+
+final class _MapSelectionOverlayState extends State<MapSelectionOverlay> {
+  final _cityPanelController = CityPanelController();
+  var _detailRevision = 0;
+  late Object _selectionIdentity;
+
+  MapScene get scene => widget.scene;
+  MapInteractionState get interaction => widget.interaction;
+  MapPresentationController get controller => widget.controller;
+
+  Object _identity(MapSelectionOverlay overlay) => (
+    overlay.controller.clientSessionIdentity?.instance ?? overlay.controller,
+    overlay.scene.map.mapId,
+    overlay.scene.map.contentHash,
+    overlay.scene.player.actorPlayerId,
+    overlay.interaction.selected,
+    overlay.interaction.selectedUnitId,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _selectionIdentity = _identity(widget);
+  }
+
+  @override
+  void didUpdateWidget(MapSelectionOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final identity = _identity(widget);
+    if (_selectionIdentity != identity) {
+      _cityPanelController.value = CityPanelView.summary;
+      _detailRevision = 0;
+    }
+    _selectionIdentity = identity;
+  }
+
+  @override
+  void dispose() {
+    _cityPanelController.dispose();
+    super.dispose();
+  }
+
+  void _openCityDetail(CityPanelView view) => setState(() {
+    _cityPanelController.value = view;
+    _detailRevision++;
+  });
+
+  @override
   Widget build(BuildContext context) {
     final selected = interaction.selected;
     if (selected == null) return const SizedBox.shrink();
@@ -64,6 +122,7 @@ final class MapSelectionOverlay extends StatelessWidget {
       child: FirstTurnGuideTarget(
         anchor: FirstTurnGuideAnchor.selection,
         child: _MapSelectionPanel(
+          selectionIdentity: _selectionIdentity,
           readOnly: controller.readOnly,
           coordinate: selected,
           interaction: interaction,
@@ -75,6 +134,11 @@ final class MapSelectionOverlay extends StatelessWidget {
               : scene.player.cityById(interaction.city!.cityId!),
           player: scene.player,
           objectives: scene.map.objectives,
+          tile: scene.map.tileAt(selected),
+          onInspect: () => controller.inspectMapCoordinate(selected),
+          cityPanelController: _cityPanelController,
+          detailRequest: _detailRevision == 0 ? null : _detailRevision,
+          onOpenCityDetail: _openCityDetail,
           actions: _selectionActions(interaction, controller),
           onToggleMoveTargeting: controller.canToggleMoveTargeting
               ? controller.toggleMoveTargeting
@@ -109,6 +173,7 @@ final class MapSelectionOverlay extends StatelessWidget {
 
 final class _MapSelectionPanel extends StatelessWidget {
   const _MapSelectionPanel({
+    required this.selectionIdentity,
     required this.coordinate,
     required this.actions,
     required this.interaction,
@@ -117,6 +182,11 @@ final class _MapSelectionPanel extends StatelessWidget {
     required this.city,
     required this.player,
     required this.objectives,
+    required this.tile,
+    required this.onInspect,
+    required this.cityPanelController,
+    required this.detailRequest,
+    required this.onOpenCityDetail,
     required this.onToggleMoveTargeting,
     required this.onUnitAction,
     required this.onUnitLogistics,
@@ -136,14 +206,20 @@ final class _MapSelectionPanel extends StatelessWidget {
     required this.onArtifactAction,
   });
 
+  final Object selectionIdentity;
   final MapHexCoordinate coordinate;
-  final ({Widget confirmation, Widget cancel})? actions;
+  final ({Widget? confirmation, Widget cancel})? actions;
   final bool readOnly;
   final MapInteractionState interaction;
   final VisibleUnitView? unit;
   final CityView? city;
   final PlayerMapView player;
   final List<MapObjectiveView> objectives;
+  final MapTileView? tile;
+  final VoidCallback onInspect;
+  final CityPanelController cityPanelController;
+  final Object? detailRequest;
+  final ValueChanged<CityPanelView> onOpenCityDetail;
   final VoidCallback? onToggleMoveTargeting;
   final ValueChanged<UnitActionKindView> onUnitAction;
   final ValueChanged<UnitLogisticsActionView> onUnitLogistics;
@@ -165,15 +241,20 @@ final class _MapSelectionPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MapSelectionSection(
     title: _title(context.aonwL10n),
+    leading: _thumbnail(),
+    subtitle: _subtitle(context.aonwL10n),
+    toolbar: _toolbar(context),
+    detailRequest: detailRequest,
     actions: actions?.confirmation,
     headerAction: actions?.cancel,
-    identity: (player.actorPlayerId, coordinate, interaction.selectedUnitId),
+    identity: selectionIdentity,
     decisionOpen:
         interaction.route != null ||
         interaction.combat != null ||
         interaction.city?.founderUnitId != null ||
         interaction.city?.managementMode != null ||
-        interaction.worker?.actionsOpen == true,
+        interaction.worker?.actionsOpen == true ||
+        _feedbackOpen,
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -194,9 +275,9 @@ final class _MapSelectionPanel extends StatelessWidget {
           onCancelCityFounding: onCancelCityFounding,
           onStartCityManagement: onStartCityManagement,
           onCancelCityManagement: onCancelCityManagement,
-          onOpenProduction: onOpenProduction,
           onInspectCityStructure: onInspectCityStructure,
           onArtifactAction: onArtifactAction,
+          cityPanelController: cityPanelController,
         ),
       ],
     ),
@@ -212,204 +293,60 @@ final class _MapSelectionPanel extends StatelessWidget {
     return city?.name ?? l10n.hexLabel(coordinate.col, coordinate.row);
   }
 
+  Widget? _thumbnail() {
+    final frame = unit != null
+        ? MapSpriteCatalog.idleUnitSequence(unit!.kind).frame(0)
+        : city != null
+        ? MapSpriteCatalog.city(city!)
+        : tile != null
+        ? MapSpriteCatalog.terrainFrame(tile!.displayTerrain)
+        : null;
+    return frame == null
+        ? null
+        : ExcludeSemantics(
+            child: AonwSpriteThumbnail(
+              frame: frame,
+              size: 48,
+              fit: city != null && unit == null ? BoxFit.cover : BoxFit.contain,
+            ),
+          );
+  }
+
+  String _subtitle(AonwLocalizations l10n) {
+    if (unit case final value?) {
+      return '${l10n.unitDetailsMovement}: ${_movementLabel(l10n)}'
+          '${value.hitPoints == null ? '' : ' · ${l10n.cityText('health')}: ${value.hitPoints}/${value.maximumHitPoints ?? value.hitPoints}'}';
+    }
+    if (city?.ownedDetails case final details?) {
+      return '${l10n.cityText('population')}: ${details.population} · '
+          '${l10n.hexLabel(coordinate.col, coordinate.row)}';
+    }
+    return tile == null
+        ? ''
+        : l10n.hexInspectionTerrain(tile!.displayTerrain.name);
+  }
+
+  String _movementLabel(AonwLocalizations l10n) {
+    final state = interaction.actionDeck;
+    final options = state?.loading == true ? null : state?.options;
+    if (options == null) return '—';
+    final format = NumberFormat('0.#', l10n.localeName);
+    String points(int units) =>
+        format.format(units / options.movementUnitsPerPoint);
+    final current = points(options.movementUnits);
+    final maximum = options.maximumMovementUnits;
+    return maximum == null ? current : '$current/${points(maximum)}';
+  }
+
   Widget _unitControls() => _SelectedUnitControls(
     readOnly: readOnly,
     interaction: interaction,
     unit: unit,
     cityNames: {for (final city in player.cities) city.id: city.name},
-    onToggleMoveTargeting: onToggleMoveTargeting,
     onUnitAction: onUnitAction,
     onUnitLogistics: onUnitLogistics,
     onWorkerAction: onWorkerAction,
     onWorkerOpenChanged: onWorkerOpenChanged,
     onWorkerPreview: onWorkerPreview,
-    onOpenCityFounding: onOpenCityFounding,
   );
-}
-
-final class _SelectedUnitControls extends StatelessWidget {
-  const _SelectedUnitControls({
-    required this.cityNames,
-    required this.interaction,
-    required this.readOnly,
-    required this.unit,
-    required this.onToggleMoveTargeting,
-    required this.onUnitAction,
-    required this.onUnitLogistics,
-    required this.onWorkerAction,
-    required this.onWorkerOpenChanged,
-    required this.onWorkerPreview,
-    required this.onOpenCityFounding,
-  });
-
-  final Map<String, String> cityNames;
-  final bool readOnly;
-  final MapInteractionState interaction;
-  final VisibleUnitView? unit;
-  final VoidCallback? onToggleMoveTargeting;
-  final ValueChanged<UnitActionKindView> onUnitAction;
-  final ValueChanged<UnitLogisticsActionView> onUnitLogistics;
-  final ValueChanged<WorkerActionView> onWorkerAction;
-  final ValueChanged<bool> onWorkerOpenChanged;
-  final ValueChanged<FieldImprovementKind> onWorkerPreview;
-  final VoidCallback onOpenCityFounding;
-
-  @override
-  Widget build(BuildContext context) {
-    final foundingActive = interaction.city?.founderUnitId != null;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: AonwSpacing.xs),
-        if (!foundingActive && interaction.worker?.actionsOpen != true)
-          _MoveTargetingToggle(
-            active: interaction.moveTargeting,
-            onToggle: onToggleMoveTargeting,
-          ),
-        _SelectedUnitMovement(
-          interaction: interaction,
-          foundingActive: foundingActive,
-        ),
-        _SelectedUnitActionDeck(
-          cityNames: cityNames,
-          readOnly: readOnly,
-          interaction: interaction,
-          foundingActive: foundingActive,
-          onAction: onUnitAction,
-          onLogisticsAction: onUnitLogistics,
-        ),
-        _SelectedWorkerControls(
-          readOnly: readOnly,
-          interaction: interaction,
-          unit: unit,
-          foundingActive: foundingActive,
-          onAction: onWorkerAction,
-          onOpenChanged: onWorkerOpenChanged,
-          onPreview: onWorkerPreview,
-        ),
-        if (_showFounding(foundingActive))
-          AonwButton(
-            variant: AonwButtonVariant.secondary,
-            key: const ValueKey('open-city-founding'),
-            onPressed: onOpenCityFounding,
-            icon: const Icon(Icons.add_location_alt),
-            label: CityCopy.of(context).text(CityText.foundingOpen),
-          ),
-      ],
-    );
-  }
-
-  bool _showFounding(bool foundingActive) =>
-      !readOnly && !foundingActive && (unit?.canOfferCityFounding ?? false);
-}
-
-final class _SelectedUnitActionDeck extends StatelessWidget {
-  const _SelectedUnitActionDeck({
-    required this.interaction,
-    required this.readOnly,
-    required this.foundingActive,
-    required this.onAction,
-    required this.onLogisticsAction,
-    required this.cityNames,
-  });
-
-  final bool readOnly;
-  final MapInteractionState interaction;
-  final bool foundingActive;
-  final ValueChanged<UnitActionKindView> onAction;
-  final ValueChanged<UnitLogisticsActionView> onLogisticsAction;
-  final Map<String, String> cityNames;
-
-  @override
-  Widget build(BuildContext context) {
-    final actionDeck = interaction.actionDeck;
-    if (foundingActive || actionDeck == null) return const SizedBox.shrink();
-    return UnitActionDeck(
-      state: actionDeck,
-      logistics: interaction.unitLogistics,
-      cityNames: cityNames,
-      enabled:
-          !readOnly &&
-          !interaction.movementPending &&
-          !(interaction.worker?.commandPending ?? false) &&
-          !(interaction.production?.commandPending ?? false) &&
-          !(interaction.artifact?.commandPending ?? false),
-      onAction: onAction,
-      onLogisticsAction: onLogisticsAction,
-    );
-  }
-}
-
-final class _SelectedWorkerControls extends StatelessWidget {
-  const _SelectedWorkerControls({
-    required this.interaction,
-    required this.readOnly,
-    required this.unit,
-    required this.onOpenChanged,
-    required this.onPreview,
-    required this.foundingActive,
-    required this.onAction,
-  });
-
-  final bool readOnly;
-  final MapInteractionState interaction;
-  final VisibleUnitView? unit;
-  final ValueChanged<bool> onOpenChanged;
-  final ValueChanged<FieldImprovementKind> onPreview;
-  final bool foundingActive;
-  final ValueChanged<WorkerActionView> onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    final worker = interaction.worker;
-    final selectedUnit = unit;
-    if (foundingActive || worker == null || selectedUnit == null) {
-      return const SizedBox.shrink();
-    }
-    return WorkerPanel(
-      showDecisionActions: false,
-      readOnly: readOnly,
-      state: worker,
-      unit: selectedUnit,
-      onOpenChanged: onOpenChanged,
-      onPreview: onPreview,
-      enabled:
-          !interaction.movementPending &&
-          !(interaction.actionDeck?.commandPending ?? false) &&
-          !(interaction.unitLogistics?.commandPending ?? false) &&
-          !(interaction.production?.commandPending ?? false) &&
-          !(interaction.artifact?.commandPending ?? false),
-      onAction: onAction,
-    );
-  }
-}
-
-final class _MovementFeedback extends StatelessWidget {
-  const _MovementFeedback({required this.interaction});
-
-  final MapInteractionState interaction;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.aonwL10n;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (interaction.movementPending) ...[
-          const SizedBox(height: AonwSpacing.sm),
-          AonwProgressIndicator(semanticLabel: l10n.movingUnit, compact: true),
-        ],
-        if (interaction.movementError case final message?) ...[
-          const SizedBox(height: AonwSpacing.sm),
-          Text(
-            movementFailureMessage(l10n, message),
-            key: const ValueKey('movement-error'),
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
-        ],
-      ],
-    );
-  }
 }

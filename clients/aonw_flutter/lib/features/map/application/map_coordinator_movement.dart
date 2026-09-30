@@ -65,6 +65,7 @@ extension MapCoordinatorMovement on MapCoordinator {
     }
     _logistics.load(
       unitId: unitId,
+      readScope: _unitActionOptionsScope,
       readState: () => _state,
       publish: _setState,
       isDisposed: () => _disposed,

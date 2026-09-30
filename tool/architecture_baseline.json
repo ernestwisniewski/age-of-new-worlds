@@ -49,7 +49,6 @@
         "clients/aonw_flutter/lib/features/diplomacy/application/diplomacy_workflow.dart::class:DiplomacyWorkflow/method:_execute": 61,
         "clients/aonw_flutter/lib/features/diplomacy/infrastructure/engine_diplomacy_gateway.dart::function:_request": 71,
         "clients/aonw_flutter/lib/features/help/presentation/help_screen.dart::class:HelpScreen/method:build": 61,
-        "clients/aonw_flutter/lib/features/map/application/map_coordinator_selection.dart::extension:MapCoordinatorSelection/method:_selectControlledUnit": 74,
         "clients/aonw_flutter/lib/features/map/infrastructure/recipient_projection_cache.dart::function:_samePendingAction": 61,
         "clients/aonw_flutter/lib/features/multiplayer/presentation/multiplayer_screen.dart::class:_AuthPanelState/method:build": 69,
         "clients/aonw_flutter/lib/features/onboarding/presentation/onboarding_screen.dart::class:_OnboardingScreenState/method:build": 82
@@ -60,7 +59,6 @@
         "clients/aonw_flutter/lib/features/artifacts/application/artifact_workflow.dart::function:_executable": 18,
         "clients/aonw_flutter/lib/features/artifacts/application/artifact_workflow.dart::function:_matchesSelection": 11,
         "clients/aonw_flutter/lib/features/artifacts/infrastructure/artifact_view_mapper.dart::class:ArtifactViewMapper/method:command": 14,
-        "clients/aonw_flutter/lib/features/artifacts/presentation/artifact_panel.dart::class:ArtifactPanel/method:build": 12,
         "clients/aonw_flutter/lib/features/cities/application/city_workflow_guards.dart::function:_executable": 13,
         "clients/aonw_flutter/lib/features/diplomacy/application/diplomacy_workflow.dart::class:DiplomacyWorkflow/method:_execute": 11,
         "clients/aonw_flutter/lib/features/diplomacy/application/diplomacy_workflow.dart::function:_executable": 15,
@@ -68,7 +66,6 @@
         "clients/aonw_flutter/lib/features/diplomacy/infrastructure/diplomacy_command_mapper.dart::function:_validateEvents": 17,
         "clients/aonw_flutter/lib/features/map/application/map_coordinator.dart::class:MapCoordinator/method:_openSession": 11,
         "clients/aonw_flutter/lib/features/map/application/map_coordinator.dart::function:_interactionBusy": 12,
-        "clients/aonw_flutter/lib/features/map/application/unit_action_workflow.dart::function:_actionable": 13,
         "clients/aonw_flutter/lib/features/map/infrastructure/player_map_view_mapper.dart::class:PlayerMapViewMapper/method:_validateArtifactReferences": 23,
         "clients/aonw_flutter/lib/features/map/infrastructure/recipient_projection_cache.dart::function:_samePendingAction": 16,
         "clients/aonw_flutter/lib/features/multiplayer/infrastructure/server_connection_config.dart::class:ServerConnectionConfig/constructor:checked": 18,
@@ -94,7 +91,7 @@
     "flutter_client_test": {
       "files": {},
       "declarations": {
-        "clients/aonw_flutter/test/support/map_test_fixture.dart::class:FakeGameSession": 409
+        "clients/aonw_flutter/test/support/map_test_fixture.dart::class:FakeGameSession": 397
       },
       "callableLines": {
         "clients/aonw_flutter/test/architecture/architecture_callable_metrics_test.dart::function:main/closure:test[control-flow_complexity_has_deterministic_golden_values]#1": 131

@@ -1,3 +1,4 @@
+import '../read_model/unit_action_options_view.dart';
 import '../read_model/unit_action_view.dart';
 
 enum UnitActionFailureViewCode {
@@ -23,12 +24,20 @@ final class ActionDeckViewState {
     this.correlationId = 0,
     this.inFlightAction,
     this.failure,
+    this.options,
+    this.loading = false,
+    this.queryCorrelationId = 0,
+    this.queryFailure,
   });
 
   final String unitId;
   final int correlationId;
   final UnitActionKindView? inFlightAction;
   final UnitActionFailure? failure;
+  final UnitActionOptionsView? options;
+  final bool loading;
+  final int queryCorrelationId;
+  final UnitActionFailure? queryFailure;
 
   bool get commandPending => inFlightAction != null;
 
@@ -38,6 +47,12 @@ final class ActionDeckViewState {
     bool clearInFlightAction = false,
     UnitActionFailure? failure,
     bool clearFailure = false,
+    UnitActionOptionsView? options,
+    bool clearOptions = false,
+    bool? loading,
+    int? queryCorrelationId,
+    UnitActionFailure? queryFailure,
+    bool clearQueryFailure = false,
   }) => ActionDeckViewState(
     unitId: unitId,
     correlationId: correlationId ?? this.correlationId,
@@ -45,5 +60,9 @@ final class ActionDeckViewState {
         ? null
         : inFlightAction ?? this.inFlightAction,
     failure: clearFailure ? null : failure ?? this.failure,
+    options: clearOptions ? null : options ?? this.options,
+    loading: loading ?? this.loading,
+    queryCorrelationId: queryCorrelationId ?? this.queryCorrelationId,
+    queryFailure: clearQueryFailure ? null : queryFailure ?? this.queryFailure,
   );
 }

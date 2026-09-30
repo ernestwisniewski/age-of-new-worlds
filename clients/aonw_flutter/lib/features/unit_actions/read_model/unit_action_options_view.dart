@@ -1,0 +1,50 @@
+import '../../map/read_model/player_map_view.dart';
+import 'unit_action_view.dart';
+
+enum UnitRoutineActionRejectionCodeView {
+  matchFinished,
+  turnPlayerNotActive,
+  unitNotControlled,
+  stateRevisionOverflow,
+  unitBusy,
+  unitDefinitionMissing,
+}
+
+/// Selected-unit query facts, valid only for this recipient revision.
+final class UnitActionOptionsView {
+  const UnitActionOptionsView({
+    required this.stamp,
+    required this.unitId,
+    required this.canFortify,
+    required this.canSkip,
+    required this.canCancel,
+    required this.movementUnitsPerPoint,
+    this.fortifyRejectionCode,
+    this.skipRejectionCode,
+    this.cancelRejectionCode,
+    this.isTurnSkipped = false,
+    this.hasCancelableOrder = false,
+    this.movementUnits = 0,
+    this.maximumMovementUnits,
+  });
+
+  final SessionStampView stamp;
+  final String unitId;
+  final bool canFortify;
+  final bool canSkip;
+  final bool canCancel;
+  final UnitRoutineActionRejectionCodeView? fortifyRejectionCode;
+  final UnitRoutineActionRejectionCodeView? skipRejectionCode;
+  final UnitRoutineActionRejectionCodeView? cancelRejectionCode;
+  final bool isTurnSkipped;
+  final bool hasCancelableOrder;
+  final int movementUnits;
+  final int? maximumMovementUnits;
+  final int movementUnitsPerPoint;
+
+  bool permits(UnitActionKindView action) => switch (action) {
+    UnitActionKindView.fortify => canFortify,
+    UnitActionKindView.skip => canSkip,
+    UnitActionKindView.cancel => canCancel,
+  };
+}

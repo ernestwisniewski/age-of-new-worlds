@@ -10,10 +10,11 @@ import '../read_model/city_view.dart';
 import 'city_artifacts_panel.dart';
 import 'city_economy_panel.dart';
 import 'city_objectives_panel.dart';
+import 'city_panel_controller.dart';
 import 'city_selection_panel.dart';
 import 'city_structures_panel.dart';
 
-enum _CityPanelView { summary, economy, structures, objectives, artifacts }
+export 'city_panel_controller.dart';
 
 final class CityPanel extends StatefulWidget {
   const CityPanel({
@@ -34,6 +35,9 @@ final class CityPanel extends StatefulWidget {
     this.onInspectStructure,
     this.enabled = true,
     this.showFoundingActions = true,
+    this.showManagementActions = true,
+    this.showInspectionActions = true,
+    this.controller,
     super.key,
   });
 
@@ -50,37 +54,88 @@ final class CityPanel extends StatefulWidget {
   final VoidCallback onCancelManagement;
   final bool enabled;
   final bool showFoundingActions;
+  final bool showManagementActions;
+  final bool showInspectionActions;
+  final CityPanelController? controller;
   final String? coreCityName;
   final MatchParticipantView? owner;
   final ProductionOptionsView? productionOptions;
   final ValueChanged<ProductionTargetView>? onInspectStructure;
+
+  static List<WorldArtifactView> storedArtifactsFor({
+    required CityView? city,
+    required List<WorldArtifactView> artifacts,
+  }) {
+    if (city?.ownedDetails == null) return const [];
+    return artifacts
+        .where(
+          (artifact) => switch (artifact.location) {
+            StoredArtifactLocationView(:final cityId) => cityId == city!.id,
+            _ => false,
+          },
+        )
+        .toList(growable: false);
+  }
+
+  static List<MapObjectiveView> objectivesFor({
+    required CityView? city,
+    required List<MapObjectiveView> objectives,
+  }) {
+    if (city?.ownedDetails == null) return const [];
+    final coordinates = {city!.center, ...city.visibleControlledHexes};
+    return objectives
+        .where((objective) => coordinates.contains(objective.coordinate))
+        .toList(growable: false);
+  }
 
   @override
   State<CityPanel> createState() => _CityPanelState();
 }
 
 final class _CityPanelState extends State<CityPanel> {
-  var _view = _CityPanelView.summary;
+  var _view = CityPanelView.summary;
+
+  CityPanelView get _selectedView => widget.controller?.value ?? _view;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller?.addListener(_onViewChanged);
+  }
+
+  void _onViewChanged() => setState(() {});
+
+  @override
+  void dispose() {
+    widget.controller?.removeListener(_onViewChanged);
+    super.dispose();
+  }
 
   @override
   void didUpdateWidget(CityPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.state.cityId != oldWidget.state.cityId ||
-        widget.state.inspection == null ||
-        (_view == _CityPanelView.artifacts && _storedArtifacts.isEmpty) ||
-        (_view == _CityPanelView.structures &&
-            widget.productionOptions == null)) {
-      _view = _CityPanelView.summary;
+    if (widget.controller != oldWidget.controller) {
+      oldWidget.controller?.removeListener(_onViewChanged);
+      widget.controller?.addListener(_onViewChanged);
+    }
+    if (widget.controller == null &&
+        (widget.state.cityId != oldWidget.state.cityId ||
+            widget.state.inspection == null ||
+            (_view == CityPanelView.artifacts && _storedArtifacts.isEmpty) ||
+            (_view == CityPanelView.structures &&
+                widget.productionOptions == null))) {
+      _view = CityPanelView.summary;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final inspection = widget.state.inspection;
-    if (_view == _CityPanelView.artifacts) {
+    final view = _selectedView;
+    if (view == CityPanelView.artifacts) {
       return _artifactInspection() ?? _summary();
     }
-    if (_view == _CityPanelView.economy && inspection != null) {
+    if (view == CityPanelView.economy && inspection != null) {
       return CityEconomyPanel(
         economy: inspection.economy,
         cityName: widget.city?.name ?? inspection.economy.cityId,
@@ -88,8 +143,7 @@ final class _CityPanelState extends State<CityPanel> {
         onClose: _close,
       );
     }
-    if (_view == _CityPanelView.objectives &&
-        widget.city?.ownedDetails != null) {
+    if (view == CityPanelView.objectives && widget.city?.ownedDetails != null) {
       return CityObjectivesPanel(
         cityName: widget.city!.name,
         objectives: _cityObjectives,
@@ -100,7 +154,7 @@ final class _CityPanelState extends State<CityPanel> {
     }
     final options = widget.productionOptions;
     final onInspect = widget.onInspectStructure;
-    if (_view == _CityPanelView.structures &&
+    if (view == CityPanelView.structures &&
         options != null &&
         onInspect != null) {
       return CityStructuresPanel(
@@ -128,29 +182,24 @@ final class _CityPanelState extends State<CityPanel> {
     );
   }
 
-  void _close() => setState(() => _view = _CityPanelView.summary);
-
-  List<WorldArtifactView> get _storedArtifacts {
-    if (widget.city?.ownedDetails == null) return const [];
-    return widget.artifacts
-        .where(
-          (artifact) => switch (artifact.location) {
-            StoredArtifactLocationView(:final cityId) =>
-              cityId == widget.city!.id,
-            _ => false,
-          },
-        )
-        .toList(growable: false);
+  void _open(CityPanelView view) {
+    final controller = widget.controller;
+    if (controller != null) {
+      controller.open(view);
+    } else {
+      setState(() => _view = view);
+    }
   }
 
-  List<MapObjectiveView> get _cityObjectives {
-    final city = widget.city;
-    if (city?.ownedDetails == null) return const [];
-    final coordinates = {city!.center, ...city.visibleControlledHexes};
-    return widget.objectives
-        .where((objective) => coordinates.contains(objective.coordinate))
-        .toList(growable: false);
-  }
+  void _close() => _open(CityPanelView.summary);
+
+  List<WorldArtifactView> get _storedArtifacts => CityPanel.storedArtifactsFor(
+    city: widget.city,
+    artifacts: widget.artifacts,
+  );
+
+  List<MapObjectiveView> get _cityObjectives =>
+      CityPanel.objectivesFor(city: widget.city, objectives: widget.objectives);
 
   Widget _summary() => CitySelectionPanel(
     state: widget.state,
@@ -163,16 +212,18 @@ final class _CityPanelState extends State<CityPanel> {
     onCancelManagement: widget.onCancelManagement,
     enabled: widget.enabled,
     showFoundingActions: widget.showFoundingActions,
-    onOpenEconomy: () => setState(() => _view = _CityPanelView.economy),
+    showManagementActions: widget.showManagementActions,
+    showInspectionActions: widget.showInspectionActions,
+    onOpenEconomy: () => _open(CityPanelView.economy),
     onOpenArtifacts: _storedArtifacts.isEmpty
         ? null
-        : () => setState(() => _view = _CityPanelView.artifacts),
+        : () => _open(CityPanelView.artifacts),
     onOpenObjectives: _cityObjectives.isEmpty
         ? null
-        : () => setState(() => _view = _CityPanelView.objectives),
+        : () => _open(CityPanelView.objectives),
     onOpenStructures:
         widget.productionOptions == null || widget.onInspectStructure == null
         ? null
-        : () => setState(() => _view = _CityPanelView.structures),
+        : () => _open(CityPanelView.structures),
   );
 }

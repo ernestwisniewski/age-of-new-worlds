@@ -1,0 +1,123 @@
+import 'package:aonw_engine_client/aonw_engine_client.dart';
+import 'package:aonw_flutter/features/unit_actions/infrastructure/unit_action_options_view_mapper.dart';
+import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/map_test_fixture.dart';
+
+void main() {
+  const mapper = UnitActionOptionsViewMapper();
+
+  test(
+    'maps authoritative blockers, cancel state and exact movement scale',
+    () {
+      final result = mapper.options(
+        _wire(
+          canFortify: false,
+          fortifyBlocker: AonwCommandRejectionCode.unitBusy,
+        ),
+        unitId: 'preview-commander',
+        expectedStamp: testSessionStamp(),
+      );
+      expect(result.canFortify, isFalse);
+      expect(
+        result.fortifyRejectionCode,
+        UnitRoutineActionRejectionCodeView.unitBusy,
+      );
+      expect(result.canSkip, isTrue);
+      expect(result.canCancel, isTrue);
+      expect(result.isTurnSkipped, isTrue);
+      expect(result.hasCancelableOrder, isTrue);
+      expect(result.movementUnits, 7);
+      expect(result.maximumMovementUnits, 12);
+      expect(result.movementUnitsPerPoint, 2);
+    },
+  );
+
+  for (final field in [
+    'unit',
+    'revision',
+    'stateDigest',
+    'mapHash',
+    'rulesetHash',
+  ]) {
+    test('rejects options for a different $field', () {
+      expect(
+        () => mapper.options(
+          _wire(
+            unitId: field == 'unit' ? 'another-unit' : 'preview-commander',
+            stamp: AonwSessionStamp(
+              revision: field == 'revision' ? 1 : 0,
+              stateDigest: field == 'stateDigest' ? 'd' * 64 : 'b' * 64,
+              mapHash: field == 'mapHash' ? 'd' * 64 : 'a' * 64,
+              rulesetHash: field == 'rulesetHash' ? 'd' * 64 : 'c' * 64,
+            ),
+          ),
+          unitId: 'preview-commander',
+          expectedStamp: testSessionStamp(),
+        ),
+        throwsFormatException,
+      );
+    });
+  }
+
+  test('fails closed for inconsistent or unrelated affordance blockers', () {
+    for (final wire in [
+      _wire(canFortify: false),
+      _wire(fortifyBlocker: AonwCommandRejectionCode.unitBusy),
+      _wire(
+        canFortify: false,
+        fortifyBlocker: AonwCommandRejectionCode.movePathNotFound,
+      ),
+    ]) {
+      expect(
+        () => mapper.options(
+          wire,
+          unitId: 'preview-commander',
+          expectedStamp: testSessionStamp(),
+        ),
+        throwsFormatException,
+      );
+    }
+  });
+
+  test('rejects zero movement scale instead of calculating display units', () {
+    expect(
+      () => mapper.options(
+        _wire(scale: 0),
+        unitId: 'preview-commander',
+        expectedStamp: testSessionStamp(),
+      ),
+      throwsFormatException,
+    );
+  });
+}
+
+AonwUnitActionOptionsResult _wire({
+  String unitId = 'preview-commander',
+  AonwSessionStamp? stamp,
+  bool canFortify = true,
+  AonwCommandRejectionCode? fortifyBlocker,
+  int scale = 2,
+}) => AonwUnitActionOptionsResult(
+  stamp:
+      stamp ??
+      AonwSessionStamp(
+        revision: 0,
+        stateDigest: 'b' * 64,
+        mapHash: 'a' * 64,
+        rulesetHash: 'c' * 64,
+      ),
+  unitId: unitId,
+  canFortify: canFortify,
+  canSkip: true,
+  canCancel: true,
+  fortifyRejectionCode: fortifyBlocker,
+  skipRejectionCode: null,
+  cancelRejectionCode: null,
+  isTurnSkipped: true,
+  hasCancelableOrder: true,
+  movementUnits: 7,
+  maximumMovementUnits: 12,
+  movementUnitsPerPoint: scale,
+);

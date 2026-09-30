@@ -22,6 +22,7 @@ final class UnitLogisticsState {
     required this.unitId,
     this.loading = false,
     this.correlationId = 0,
+    this.queryCorrelationId = 0,
     this.options,
     this.inFlightAction,
     this.failure,
@@ -33,6 +34,7 @@ final class UnitLogisticsState {
   final String unitId;
   final bool loading;
   final int correlationId;
+  final int queryCorrelationId;
   final UnitLogisticsOptionsView? options;
   final UnitLogisticsActionView? inFlightAction;
   final UnitLogisticsFailureView? failure;
@@ -42,6 +44,7 @@ final class UnitLogisticsState {
   UnitLogisticsState copyWith({
     bool? loading,
     int? correlationId,
+    int? queryCorrelationId,
     UnitLogisticsOptionsView? options,
     bool clearOptions = false,
     UnitLogisticsActionView? inFlightAction,
@@ -52,6 +55,7 @@ final class UnitLogisticsState {
     unitId: unitId,
     loading: loading ?? this.loading,
     correlationId: correlationId ?? this.correlationId,
+    queryCorrelationId: queryCorrelationId ?? this.queryCorrelationId,
     options: clearOptions ? null : options ?? this.options,
     inFlightAction: clearInFlightAction
         ? null

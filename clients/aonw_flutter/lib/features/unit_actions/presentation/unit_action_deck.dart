@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_button.dart';
+import '../../../design_system/widgets/aonw_icon_button.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../../features/logistics/application/unit_logistics_state.dart';
 import '../../../features/logistics/presentation/unit_logistics_failure_messages.dart';
 import '../../../features/logistics/read_model/unit_logistics_view.dart';
 import '../../../l10n/l10n.dart';
 import '../application/action_deck_state.dart';
+import '../read_model/unit_action_options_view.dart';
 import '../read_model/unit_action_view.dart';
 import 'unit_action_failure_messages.dart';
 
@@ -18,6 +20,7 @@ final class UnitActionDeck extends StatelessWidget {
     required this.onAction,
     required this.onLogisticsAction,
     this.enabled = true,
+    this.showCommands = true,
     this.cityNames = const {},
     super.key,
   });
@@ -27,7 +30,38 @@ final class UnitActionDeck extends StatelessWidget {
   final ValueChanged<UnitActionKindView> onAction;
   final ValueChanged<UnitLogisticsActionView> onLogisticsAction;
   final bool enabled;
+  final bool showCommands;
   final Map<String, String> cityNames;
+
+  static List<List<Widget>> toolbarGroups(
+    BuildContext context, {
+    required ActionDeckViewState state,
+    required UnitLogisticsState? logistics,
+    required bool enabled,
+    required ValueChanged<UnitActionKindView> onAction,
+    required ValueChanged<UnitLogisticsActionView> onLogisticsAction,
+    required Map<String, String> cityNames,
+  }) {
+    final acceptsInput =
+        enabled &&
+        !state.loading &&
+        !state.commandPending &&
+        !(logistics?.commandPending ?? false);
+    final l10n = context.aonwL10n;
+    return [
+      if (logistics?.options case final options?
+          when state.options?.hasCancelableOrder != true && !logistics!.loading)
+        _logisticsButtons(
+          l10n,
+          options,
+          acceptsInput,
+          onLogisticsAction,
+          cityNames,
+          compact: true,
+        ),
+      _routineToolbarButtons(l10n, state.options, acceptsInput, onAction),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,43 +76,126 @@ final class UnitActionDeck extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: AonwSpacing.sm),
-          Text(
-            l10n.unitActionLabel('title'),
-            style: Theme.of(context).textTheme.labelLarge,
-          ),
-          const SizedBox(height: AonwSpacing.xs),
-          Wrap(
-            spacing: AonwSpacing.xs,
-            runSpacing: AonwSpacing.xs,
-            children: _actionButtons(l10n, acceptsInput, onAction),
-          ),
-          if (state.commandPending) ...[
-            const SizedBox(height: AonwSpacing.sm),
-            AonwProgressIndicator(
-              semanticLabel: l10n.unitActionLabel('executing'),
-              compact: true,
-            ),
-          ],
-          if (state.failure case final failure?) ...[
+          if (showCommands) ...[
             const SizedBox(height: AonwSpacing.sm),
             Text(
-              unitActionFailureMessage(l10n, failure),
-              key: const ValueKey('unit-action-error'),
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+              l10n.unitActionLabel('title'),
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
+            const SizedBox(height: AonwSpacing.xs),
+            Wrap(
+              spacing: AonwSpacing.xs,
+              runSpacing: AonwSpacing.xs,
+              children: _actionButtons(l10n, acceptsInput, onAction),
             ),
           ],
+          _UnitActionFeedback(state: state),
           if (logistics case final logistics? when _showLogistics(logistics))
             _UnitLogisticsDeck(
               state: logistics,
               enabled: enabled && !state.commandPending,
               onAction: onLogisticsAction,
               cityNames: cityNames,
+              showCommands: showCommands,
             ),
         ],
       ),
     );
   }
+}
+
+final class _UnitActionFeedback extends StatelessWidget {
+  const _UnitActionFeedback({required this.state});
+
+  final ActionDeckViewState state;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (state.commandPending) ...[
+        const SizedBox(height: AonwSpacing.sm),
+        AonwProgressIndicator(
+          semanticLabel: context.aonwL10n.unitActionLabel('executing'),
+          compact: true,
+        ),
+      ],
+      for (final (key, failure) in [
+        ('unit-action-error', state.failure),
+        ('unit-action-options-error', state.queryFailure),
+      ])
+        if (failure != null) ...[
+          const SizedBox(height: AonwSpacing.sm),
+          Text(
+            unitActionFailureMessage(context.aonwL10n, failure),
+            key: ValueKey(key),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        ],
+    ],
+  );
+}
+
+List<Widget> _routineToolbarButtons(
+  AonwLocalizations l10n,
+  UnitActionOptionsView? options,
+  bool enabled,
+  ValueChanged<UnitActionKindView> onAction,
+) {
+  Widget button(
+    UnitActionKindView action,
+    IconData icon,
+    bool available,
+    UnitRoutineActionRejectionCodeView? rejection, {
+    bool selected = false,
+  }) {
+    final label = l10n.unitActionLabel(action.name);
+    final reason = rejection == null
+        ? ''
+        : l10n.unitActionFailure(switch (rejection) {
+            UnitRoutineActionRejectionCodeView.matchFinished => 'matchFinished',
+            UnitRoutineActionRejectionCodeView.unitBusy => 'unitBusy',
+            UnitRoutineActionRejectionCodeView.turnPlayerNotActive ||
+            UnitRoutineActionRejectionCodeView.unitNotControlled =>
+              'unitUnavailable',
+            _ => 'internal',
+          });
+    return AonwIconButton(
+      key: ValueKey(('unit-action', action.name)),
+      tooltip: reason.isEmpty ? label : '$label · $reason',
+      icon: icon,
+      selected: selected,
+      onPressed: enabled && available ? () => onAction(action) : null,
+    );
+  }
+
+  if (options?.hasCancelableOrder == true) {
+    return [
+      button(
+        UnitActionKindView.cancel,
+        Icons.cancel_outlined,
+        options!.canCancel,
+        options.cancelRejectionCode,
+        selected: true,
+      ),
+    ];
+  }
+  return [
+    button(
+      UnitActionKindView.skip,
+      Icons.skip_next,
+      options?.canSkip ?? false,
+      options?.skipRejectionCode,
+      selected: options?.isTurnSkipped ?? false,
+    ),
+    button(
+      UnitActionKindView.fortify,
+      Icons.shield_outlined,
+      options?.canFortify ?? false,
+      options?.fortifyRejectionCode,
+    ),
+  ];
 }
 
 bool _showLogistics(UnitLogisticsState state) =>
@@ -93,11 +210,13 @@ final class _UnitLogisticsDeck extends StatelessWidget {
     required this.enabled,
     required this.onAction,
     required this.cityNames,
+    required this.showCommands,
   });
 
   final UnitLogisticsState state;
   final bool enabled;
   final Map<String, String> cityNames;
+  final bool showCommands;
   final ValueChanged<UnitLogisticsActionView> onAction;
 
   @override
@@ -115,7 +234,7 @@ final class _UnitLogisticsDeck extends StatelessWidget {
             semanticLabel: l10n.unitActionLabel('logisticsLoading'),
             compact: true,
           )
-        else if (options != null && !options.isEmpty)
+        else if (showCommands && options != null && !options.isEmpty)
           ExpansionTile(
             key: const ValueKey('unit-logistics-details'),
             tilePadding: EdgeInsets.zero,
@@ -159,25 +278,37 @@ List<Widget> _logisticsButtons(
   UnitLogisticsOptionsView options,
   bool enabled,
   ValueChanged<UnitLogisticsActionView> onAction,
-  Map<String, String> cityNames,
-) {
+  Map<String, String> cityNames, {
+  bool compact = false,
+}) {
   final buttons = <Widget>[];
   var order = 10.0;
   void add(UnitLogisticsActionView action, String label, IconData icon) {
     buttons.add(
       FocusTraversalOrder(
         order: NumericFocusOrder(order++),
-        child: AonwButton(
-          variant: AonwButtonVariant.secondary,
-          key: ValueKey((
-            'unit-logistics',
-            action.labelKey,
-            _actionIdentity(action),
-          )),
-          onPressed: enabled ? () => onAction(action) : null,
-          icon: Icon(icon),
-          label: label,
-        ),
+        child: compact
+            ? AonwIconButton(
+                key: ValueKey((
+                  'unit-logistics',
+                  action.labelKey,
+                  _actionIdentity(action),
+                )),
+                onPressed: enabled ? () => onAction(action) : null,
+                icon: icon,
+                tooltip: label,
+              )
+            : AonwButton(
+                variant: AonwButtonVariant.secondary,
+                key: ValueKey((
+                  'unit-logistics',
+                  action.labelKey,
+                  _actionIdentity(action),
+                )),
+                onPressed: enabled ? () => onAction(action) : null,
+                icon: Icon(icon),
+                label: label,
+              ),
       ),
     );
   }

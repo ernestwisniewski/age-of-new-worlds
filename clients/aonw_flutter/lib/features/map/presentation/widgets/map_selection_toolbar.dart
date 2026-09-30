@@ -1,0 +1,160 @@
+part of 'map_selection_overlay.dart';
+
+extension _MapSelectionToolbar on _MapSelectionPanel {
+  Widget? _toolbar(BuildContext context) {
+    if (_decisionOwnsToolbar) return null;
+    return FocusTraversalGroup(
+      policy: WidgetOrderTraversalPolicy(),
+      child: MapSelectionActionStrip(
+        identity: selectionIdentity,
+        groups: unit == null ? _hexGroups(context) : _unitGroups(context),
+      ),
+    );
+  }
+
+  bool get _decisionOwnsToolbar =>
+      actions != null &&
+      [
+        interaction.route != null,
+        interaction.combat != null,
+        interaction.city?.founderUnitId != null,
+        interaction.worker?.actionsOpen == true,
+      ].contains(true);
+
+  bool get _commandsEnabled =>
+      !readOnly && !_commandPending && interaction.actionDeck?.loading != true;
+
+  bool get _hasCancelableOrder =>
+      interaction.actionDeck?.loading != true &&
+      interaction.actionDeck?.options?.hasCancelableOrder == true;
+
+  Widget _inspectAction(BuildContext context) => AonwIconButton(
+    key: const ValueKey('inspect-selection'),
+    tooltip: context.aonwL10n.hexInspectionText('description'),
+    icon: Icons.info_outline,
+    onPressed: onInspect,
+  );
+
+  List<List<Widget>> _hexGroups(BuildContext context) => [
+    [_inspectAction(context)],
+    _cityActions(context),
+    _productionActions(context),
+  ];
+
+  List<Widget> _cityActions(BuildContext context) {
+    final state = interaction.city;
+    if (state == null) return const [];
+    return CitySelectionPanel.toolbarActions(
+      context,
+      state: state,
+      enabled: _commandsEnabled,
+      onStartManagement: onStartCityManagement,
+      onCancelManagement: onCancelCityManagement,
+      onOpenEconomy: state.inspection == null
+          ? null
+          : () => onOpenCityDetail(CityPanelView.economy),
+      onOpenStructures: interaction.production?.options == null
+          ? null
+          : () => onOpenCityDetail(CityPanelView.structures),
+      onOpenArtifacts:
+          CityPanel.storedArtifactsFor(
+            city: city,
+            artifacts: player.artifacts,
+          ).isEmpty
+          ? null
+          : () => onOpenCityDetail(CityPanelView.artifacts),
+      onOpenObjectives:
+          CityPanel.objectivesFor(city: city, objectives: objectives).isEmpty
+          ? null
+          : () => onOpenCityDetail(CityPanelView.objectives),
+    );
+  }
+
+  List<Widget> _productionActions(BuildContext context) {
+    final production = interaction.production;
+    if (production == null || interaction.city?.managementMode != null) {
+      return const [];
+    }
+    return [
+      AonwIconButton(
+        key: const ValueKey('open-production'),
+        onPressed: production.commandPending ? null : onOpenProduction,
+        icon: Icons.construction,
+        tooltip: ProductionCopy.of(context).text(ProductionText.title),
+      ),
+    ];
+  }
+
+  List<List<Widget>> _unitGroups(BuildContext context) => [
+    [
+      if (!_hasCancelableOrder)
+        _MoveTargetingToggle(
+          active: interaction.moveTargeting,
+          onToggle: onToggleMoveTargeting,
+        ),
+      _inspectAction(context),
+    ],
+    if (!_hasCancelableOrder) ...[
+      _foundingActions(context),
+      _workerActions(context),
+      _artifactActions(context),
+    ],
+    ..._routineUnitGroups(context),
+  ];
+
+  List<Widget> _foundingActions(BuildContext context) {
+    if (readOnly || !unit!.canOfferCityFounding) return const [];
+    return [
+      AonwIconButton(
+        key: const ValueKey('open-city-founding'),
+        onPressed: _commandsEnabled ? onOpenCityFounding : null,
+        icon: Icons.add_location_alt,
+        tooltip: CityCopy.of(context).text(CityText.foundingOpen),
+      ),
+    ];
+  }
+
+  List<Widget> _workerActions(BuildContext context) {
+    final worker = interaction.worker;
+    if (worker == null) return const [];
+    return WorkerPanel.toolbarActions(
+      context,
+      state: worker,
+      unit: unit!,
+      onOpenChanged: onWorkerOpenChanged,
+      onPreview: onWorkerPreview,
+      onAction: onWorkerAction,
+      readOnly: readOnly,
+      enabled: _commandsEnabled || readOnly,
+    );
+  }
+
+  List<Widget> _artifactActions(BuildContext context) {
+    final artifact = interaction.artifact;
+    if (artifact == null) return const [];
+    return ArtifactPanel.toolbarActions(
+      context,
+      state: artifact,
+      player: player,
+      coordinate: coordinate,
+      unit: unit,
+      city: city,
+      onAction: onArtifactAction,
+      enabled: _commandsEnabled,
+    );
+  }
+
+  List<List<Widget>> _routineUnitGroups(BuildContext context) {
+    final actionDeck = interaction.actionDeck;
+    if (actionDeck == null) return const [];
+    return UnitActionDeck.toolbarGroups(
+      context,
+      state: actionDeck,
+      logistics: interaction.unitLogistics,
+      enabled: _commandsEnabled,
+      onAction: onUnitAction,
+      onLogisticsAction: onUnitLogistics,
+      cityNames: {for (final city in player.cities) city.id: city.name},
+    );
+  }
+}

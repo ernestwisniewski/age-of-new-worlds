@@ -1,0 +1,34 @@
+part of 'map_coordinator.dart';
+
+extension _MapCoordinatorUpdates on MapCoordinator {
+  void _publishState(GameSessionState value) {
+    if (_disposed) return;
+    final previous = _state;
+    final unitOptions = _prepareUnitActionOptions(previous, value);
+    final logisticsOptions = _prepareUnitLogisticsOptions(
+      previous,
+      unitOptions.state,
+    );
+    final next = logisticsOptions.state;
+    _state = next;
+    _changes.add(next);
+    _refreshProductionInspection(previous, next);
+    _refreshCityInspection(previous, next);
+    if (unitOptions.load) {
+      _scheduleUnitActionOptions(next as GameSessionReady);
+    }
+    if (logisticsOptions.load) {
+      _scheduleUnitLogisticsOptions(next as GameSessionReady);
+    }
+    if (_shouldLoadResearch(previous, next)) {
+      scheduleMicrotask(() {
+        if (_disposed) return;
+        _research.load(
+          readState: () => _state,
+          publish: _setState,
+          isDisposed: () => _disposed,
+        );
+      });
+    }
+  }
+}

@@ -5,7 +5,9 @@ import '../../map/infrastructure/engine_game_session_operations.dart';
 import '../../map/infrastructure/player_map_view_mapper.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../application/unit_action_session_port.dart';
+import '../read_model/unit_action_options_view.dart';
 import '../read_model/unit_action_view.dart';
+import 'unit_action_options_view_mapper.dart';
 import 'unit_action_view_mapper.dart';
 
 typedef EngineSessionGuard = void Function(EngineGameSessionContext context);
@@ -21,6 +23,63 @@ final class EngineUnitActionGateway {
 
   final PlayerMapViewMapper _playerMapper;
   final UnitActionViewMapper _mapper;
+
+  Future<UnitActionOptionsView> options({
+    required EngineGameSessionContextReader readContext,
+    required int expectedRevision,
+    required String unitId,
+    required EngineRequestSender send,
+  }) async {
+    try {
+      final context = readContext();
+      requireControlledUnit(context, unitId);
+      if (context.player.stamp.revision != expectedRevision) {
+        throw const FormatException('Unit action options revision is stale.');
+      }
+      final response = await send(
+        context,
+        AonwClientRequest.unitActionOptions(
+          expectedRevision: expectedRevision,
+          unitId: unitId,
+        ),
+      );
+      final current = readContext();
+      if (current.generation != context.generation ||
+          !identical(current.session, context.session) ||
+          current.actorPlayerId != context.actorPlayerId) {
+        throw const UnitActionSessionException(
+          code: 'unit_action_options_superseded',
+          message: 'A newer session replaced this unit action query.',
+        );
+      }
+      final result = response.require<AonwQueryResponse>().result;
+      if (result is! AonwUnitActionOptionsResult) {
+        throw const FormatException('Expected selected unit action options.');
+      }
+      return const UnitActionOptionsViewMapper().options(
+        result,
+        unitId: unitId,
+        expectedStamp: current.player.stamp,
+      );
+    } on UnitActionSessionException {
+      rethrow;
+    } on EngineSessionTransportException catch (error) {
+      throw UnitActionSessionException(
+        code: error.code,
+        message: 'The unit action options request could not be completed.',
+        diagnosticCause: error.diagnosticCause,
+        diagnosticStackTrace: error.diagnosticStackTrace,
+        resyncedPlayer: error.resyncedPlayer,
+      );
+    } on FormatException catch (error, stackTrace) {
+      throw UnitActionSessionException(
+        code: 'invalid_session_protocol',
+        message: 'The unit action options are incompatible with this client.',
+        diagnosticCause: error,
+        diagnosticStackTrace: stackTrace,
+      );
+    }
+  }
 
   Future<UnitActionResultView> execute({
     required EngineGameSessionContext context,

@@ -47,6 +47,7 @@ import '../../turns/read_model/turn_command_view.dart';
 import '../../unit_actions/application/unit_action_session_port.dart';
 import '../../unit_actions/infrastructure/engine_unit_action_gateway.dart';
 import '../../unit_actions/infrastructure/unit_action_view_mapper.dart';
+import '../../unit_actions/read_model/unit_action_options_view.dart';
 import '../../unit_actions/read_model/unit_action_view.dart';
 import '../../workers/application/worker_session_port.dart';
 import '../../workers/infrastructure/engine_worker_gateway.dart';
@@ -359,6 +360,19 @@ final class EngineGameSessionGateway
       action: action,
       send: _send,
       applyPatch: _applyCommandPatch,
+    ),
+  );
+
+  @override
+  Future<UnitActionOptionsView> unitActionOptions({
+    required int expectedRevision,
+    required String unitId,
+  }) => _serialize(
+    () => _unitActions.options(
+      readContext: _context,
+      expectedRevision: expectedRevision,
+      unitId: unitId,
+      send: _send,
     ),
   );
 

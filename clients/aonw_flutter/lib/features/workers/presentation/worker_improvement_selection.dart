@@ -10,6 +10,7 @@ final class _WorkerImprovementSelection extends StatelessWidget {
     required this.onPreview,
     required this.onAction,
     required this.showDecisionActions,
+    required this.showCommands,
   });
 
   final bool readOnly;
@@ -20,6 +21,7 @@ final class _WorkerImprovementSelection extends StatelessWidget {
   final ValueChanged<FieldImprovementKind> onPreview;
   final ValueChanged<WorkerActionView> onAction;
   final bool showDecisionActions;
+  final bool showCommands;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +36,8 @@ final class _WorkerImprovementSelection extends StatelessWidget {
         spacing: AonwSpacing.sm,
         runSpacing: AonwSpacing.sm,
         children: [
-          if (!state.actionsOpen || showDecisionActions || readOnly)
+          if (showCommands &&
+              (!state.actionsOpen || showDecisionActions || readOnly))
             _toggle(copy),
           if (state.actionsOpen) ..._choices(context, copy),
         ],

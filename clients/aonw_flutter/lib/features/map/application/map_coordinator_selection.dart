@@ -257,15 +257,20 @@ extension MapCoordinatorSelection on MapCoordinator {
     );
 
     if (_currentInteraction(generation) == null) return;
+    _loadSelectedUnitFeatures(unit, city);
+  }
+
+  void _loadSelectedUnitFeatures(VisibleUnitView unit, CityView? city) {
     _logistics.load(
-      unitId: unitId,
+      unitId: unit.id,
+      readScope: _unitActionOptionsScope,
       readState: () => _state,
       publish: _setState,
       isDisposed: () => _disposed,
     );
-    if (isWorker) {
+    if (unit.kind == VisibleUnitKind.worker) {
       _workers.load(
-        unitId: unitId,
+        unitId: unit.id,
         readState: () => _state,
         publish: _setState,
         isDisposed: () => _disposed,

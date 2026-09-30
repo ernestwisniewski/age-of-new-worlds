@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_icon_button.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../cities/read_model/city_view.dart';
 import '../../map/read_model/map_view.dart';
@@ -22,6 +23,7 @@ final class ArtifactPanel extends StatelessWidget {
     required this.city,
     required this.onAction,
     this.enabled = true,
+    this.showMapActions = true,
     super.key,
   });
 
@@ -32,15 +34,36 @@ final class ArtifactPanel extends StatelessWidget {
   final CityView? city;
   final ValueChanged<ArtifactActionView> onAction;
   final bool enabled;
+  final bool showMapActions;
+
+  static List<Widget> toolbarActions(
+    BuildContext context, {
+    required ArtifactState state,
+    required PlayerMapView player,
+    required MapHexCoordinate coordinate,
+    required VisibleUnitView? unit,
+    required CityView? city,
+    required ValueChanged<ArtifactActionView> onAction,
+    required bool enabled,
+  }) =>
+      ArtifactPanel(
+        state: state,
+        player: player,
+        coordinate: coordinate,
+        unit: unit,
+        city: city,
+        onAction: onAction,
+      )._mapActions(
+        ArtifactCopy.of(context),
+        enabled && !state.commandPending,
+        compact: true,
+      );
 
   @override
   Widget build(BuildContext context) {
     final copy = ArtifactCopy.of(context);
     final artifacts = player.artifactsAt(coordinate).toList(growable: false);
     final acceptsInput = enabled && !state.commandPending;
-    final mapArtifact = artifacts
-        .where((artifact) => artifact.location is MapArtifactLocationView)
-        .firstOrNull;
     final storedArtifacts = artifacts
         .where((artifact) => artifact.location is StoredArtifactLocationView)
         .toList(growable: false);
@@ -62,10 +85,7 @@ final class ArtifactPanel extends StatelessWidget {
               style: Theme.of(context).textTheme.labelLarge,
             ),
             ..._artifactRows(context, copy, artifacts),
-            if (mapArtifact != null && unit != null)
-              _excavationButton(copy, acceptsInput, unit!),
-            if (_hasCarriedArtifact && city?.ownedDetails != null)
-              _storageButton(copy, acceptsInput, unit!),
+            if (showMapActions) ..._mapActions(copy, acceptsInput),
             for (final artifact in storedArtifacts)
               _ArtifactTradeEditor(
                 key: ValueKey(('artifact-trade', artifact.id)),
@@ -102,6 +122,20 @@ final class ArtifactPanel extends StatelessWidget {
     return id != null && player.artifactById(id) != null;
   }
 
+  List<Widget> _mapActions(
+    ArtifactCopy copy,
+    bool enabled, {
+    bool compact = false,
+  }) => [
+    if (unit != null &&
+        player
+            .artifactsAt(coordinate)
+            .any((artifact) => artifact.location is MapArtifactLocationView))
+      _excavationButton(copy, enabled, unit!, compact: compact),
+    if (_hasCarriedArtifact && city?.ownedDetails != null)
+      _storageButton(copy, enabled, unit!, compact: compact),
+  ];
+
   Iterable<Widget> _artifactRows(
     BuildContext context,
     ArtifactCopy copy,
@@ -130,28 +164,58 @@ final class ArtifactPanel extends StatelessWidget {
   Widget _excavationButton(
     ArtifactCopy copy,
     bool enabled,
-    VisibleUnitView unit,
-  ) => OutlinedButton.icon(
-    key: const ValueKey('start-artifact-excavation'),
-    onPressed: enabled && unit.canExcavateArtifact
-        ? () => onAction(StartArtifactExcavationActionView(unitId: unit.id))
-        : null,
-    icon: const Icon(Icons.architecture),
-    label: Text(copy.text(ArtifactText.startExcavation)),
-  );
+    VisibleUnitView unit, {
+    bool compact = false,
+  }) => compact
+      ? AonwIconButton(
+          key: const ValueKey('start-artifact-excavation'),
+          onPressed: enabled && unit.canExcavateArtifact
+              ? () =>
+                    onAction(StartArtifactExcavationActionView(unitId: unit.id))
+              : null,
+          icon: Icons.architecture,
+          tooltip: copy.text(ArtifactText.startExcavation),
+        )
+      : OutlinedButton.icon(
+          key: const ValueKey('start-artifact-excavation'),
+          onPressed: enabled && unit.canExcavateArtifact
+              ? () =>
+                    onAction(StartArtifactExcavationActionView(unitId: unit.id))
+              : null,
+          icon: const Icon(Icons.architecture),
+          label: Text(copy.text(ArtifactText.startExcavation)),
+        );
 
   Widget _storageButton(
     ArtifactCopy copy,
     bool enabled,
-    VisibleUnitView unit,
-  ) => OutlinedButton.icon(
-    key: const ValueKey('store-artifact-in-city'),
-    onPressed: enabled && unit.canStoreArtifact
-        ? () => onAction(
-            StoreArtifactInCityActionView(unitId: unit.id, cityId: city!.id),
-          )
-        : null,
-    icon: const Icon(Icons.inventory_2),
-    label: Text(copy.text(ArtifactText.storeInCity)),
-  );
+    VisibleUnitView unit, {
+    bool compact = false,
+  }) => compact
+      ? AonwIconButton(
+          key: const ValueKey('store-artifact-in-city'),
+          onPressed: enabled && unit.canStoreArtifact
+              ? () => onAction(
+                  StoreArtifactInCityActionView(
+                    unitId: unit.id,
+                    cityId: city!.id,
+                  ),
+                )
+              : null,
+          icon: Icons.inventory_2,
+          tooltip: copy.text(ArtifactText.storeInCity),
+        )
+      : OutlinedButton.icon(
+          key: const ValueKey('store-artifact-in-city'),
+          onPressed: enabled && unit.canStoreArtifact
+              ? () => onAction(
+                  StoreArtifactInCityActionView(
+                    unitId: unit.id,
+                    cityId: city!.id,
+                  ),
+                )
+              : null,
+          icon: const Icon(Icons.inventory_2),
+          label: Text(copy.text(ArtifactText.storeInCity)),
+        );
 }

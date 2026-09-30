@@ -288,6 +288,9 @@ final class _LifecycleGameSession
         DiplomacySessionPort,
         TurnSessionPort,
         UnitActionSessionPort {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
   _LifecycleGameSession() {
     final scene = testMapScene();
     pendingTurnActionsResult = PendingTurnActionsView(

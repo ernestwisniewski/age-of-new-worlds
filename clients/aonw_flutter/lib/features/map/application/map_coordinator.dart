@@ -45,6 +45,7 @@ import '../../turns/read_model/pending_turn_actions_view.dart';
 import '../../turns/read_model/recipient_turn_view.dart';
 import '../../unit_actions/application/action_deck_state.dart';
 import '../../unit_actions/application/unit_action_command_runner.dart';
+import '../../unit_actions/application/unit_action_options_workflow.dart';
 import '../../unit_actions/read_model/unit_action_view.dart';
 import '../../workers/application/worker_state.dart';
 import '../../workers/application/worker_workflow.dart';
@@ -84,6 +85,9 @@ part 'map_coordinator_targeting.dart';
 part 'map_coordinator_turn_navigation.dart';
 part 'map_coordinator_view_mode.dart';
 part 'map_coordinator_viewer.dart';
+part 'map_coordinator_unit_action_options.dart';
+part 'map_coordinator_unit_logistics_options.dart';
+part 'map_coordinator_updates.dart';
 
 typedef MapDiagnosticReporter =
     void Function(String code, Object error, StackTrace stackTrace);
@@ -212,6 +216,11 @@ final class MapCoordinator {
       );
 
   final UnitActionWorkflow _unitActions;
+  late final UnitActionOptionsWorkflow _unitActionOptions =
+      UnitActionOptionsWorkflow(
+        session: _capabilities.unitActions,
+        diagnosticReporter: _diagnosticReporter,
+      );
   final TurnWorkflow _turns;
   CityPlanningSessionPort get cityPlanningSession => _capabilities.cityPlanning;
   final GameSessionCapabilities _capabilities;
@@ -387,24 +396,7 @@ final class MapCoordinator {
     return current is GameSessionReady ? current : null;
   }
 
-  void _setState(GameSessionState value) {
-    if (_disposed) return;
-    final previous = _state;
-    _state = value;
-    _changes.add(value);
-    _refreshProductionInspection(previous, value);
-    _refreshCityInspection(previous, value);
-    if (_shouldLoadResearch(previous, value)) {
-      scheduleMicrotask(() {
-        if (_disposed) return;
-        _research.load(
-          readState: () => _state,
-          publish: _setState,
-          isDisposed: () => _disposed,
-        );
-      });
-    }
-  }
+  void _setState(GameSessionState value) => _publishState(value);
 
   void _setCursor(MapHexCoordinate? value) {
     if (_disposed || value == _hovered) return;

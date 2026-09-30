@@ -12,6 +12,10 @@ final class MapSelectionSection extends StatefulWidget {
     this.decisionOpen = false,
     this.actions,
     this.headerAction,
+    this.toolbar,
+    this.leading,
+    this.subtitle = '',
+    this.detailRequest,
     super.key,
   });
 
@@ -21,6 +25,10 @@ final class MapSelectionSection extends StatefulWidget {
   final Widget child;
   final Widget? actions;
   final Widget? headerAction;
+  final Widget? toolbar;
+  final Widget? leading;
+  final String subtitle;
+  final Object? detailRequest;
 
   @override
   State<MapSelectionSection> createState() => _MapSelectionSectionState();
@@ -34,12 +42,19 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
     super.didUpdateWidget(oldWidget);
     if (widget.identity != oldWidget.identity) _expanded = null;
     if (widget.decisionOpen && !oldWidget.decisionOpen) _expanded = true;
+    if (widget.detailRequest != null &&
+        widget.detailRequest != oldWidget.detailRequest) {
+      _expanded = true;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final short = MapBottomDockLayout.isShortLandscape(context);
-    final expanded = _expanded ?? (widget.decisionOpen || !short);
+    final expanded =
+        _expanded ??
+        (widget.decisionOpen ||
+            widget.toolbar == null &&
+                !MapBottomDockLayout.isShortLandscape(context));
     return AonwHudSurface(
       key: const ValueKey('map-selection-panel'),
       elevation: AonwHudElevation.flat,
@@ -48,6 +63,11 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (widget.toolbar case final toolbar?)
+            Padding(
+              padding: const EdgeInsets.only(top: AonwSpacing.sm),
+              child: toolbar,
+            ),
           _header(context, expanded),
           if (expanded)
             Flexible(
@@ -77,15 +97,37 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
 
   Widget _header(BuildContext context, bool expanded) => Row(
     children: [
+      if (widget.leading case final leading?) ...[
+        leading,
+        const SizedBox(width: AonwSpacing.sm),
+      ],
       Expanded(
         child: Tooltip(
-          message: widget.title,
-          child: Text(
+          message: [
             widget.title,
-            key: const ValueKey('map-selection-summary'),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AonwTextStyles.bodyStrong.copyWith(fontSize: 14),
+            if (widget.subtitle.isNotEmpty) widget.subtitle,
+          ].join('\n'),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                widget.title,
+                key: const ValueKey('map-selection-summary'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AonwTextStyles.bodyStrong.copyWith(fontSize: 14),
+              ),
+              if (widget.subtitle.isNotEmpty &&
+                  !MapBottomDockLayout.isShortLandscape(context))
+                Text(
+                  widget.subtitle,
+                  key: const ValueKey('map-selection-subtitle'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AonwTextStyles.bodySmall.copyWith(fontSize: 12),
+                ),
+            ],
           ),
         ),
       ),

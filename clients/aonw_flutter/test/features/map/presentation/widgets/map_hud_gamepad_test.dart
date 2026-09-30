@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:aonw_flutter/design_system/widgets/aonw_icon_button.dart';
 import 'package:aonw_flutter/features/audio/presentation/game_audio_host.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/infrastructure/gamepad_map_input_source.dart';
@@ -118,11 +119,11 @@ void main() {
     harness.controller.selectUnit('preview-commander');
     await tester.pumpAndSettle();
     final toggle = find.byKey(const ValueKey('unit-move-targeting'));
-    expect(tester.widget<FilterChip>(toggle).selected, isTrue);
+    expect(tester.widget<AonwIconButton>(toggle).selected, isTrue);
     await harness.press(tester, GamepadButton.x, hold: true);
     expect(harness.ready.interaction.moveTargeting, isFalse);
     expect(harness.ready.interaction.selectedUnitId, 'preview-commander');
-    expect(tester.widget<FilterChip>(toggle).selected, isFalse);
+    expect(tester.widget<AonwIconButton>(toggle).selected, isFalse);
     harness.release(GamepadButton.x);
     await tester.pump();
     await tester.tap(toggle);

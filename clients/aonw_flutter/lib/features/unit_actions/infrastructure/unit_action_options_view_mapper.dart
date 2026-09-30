@@ -1,0 +1,101 @@
+import 'package:aonw_engine_client/aonw_engine_client.dart';
+
+import '../../map/read_model/player_map_view.dart';
+import '../read_model/unit_action_options_view.dart';
+
+final class UnitActionOptionsViewMapper {
+  const UnitActionOptionsViewMapper();
+
+  UnitActionOptionsView options(
+    AonwUnitActionOptionsResult wire, {
+    required String unitId,
+    required SessionStampView expectedStamp,
+  }) {
+    _validateIdentity(wire, unitId, expectedStamp);
+    _validateMovement(wire);
+    final stamp = wire.stamp;
+    return UnitActionOptionsView(
+      stamp: SessionStampView(
+        revision: stamp.revision,
+        stateDigest: stamp.stateDigest,
+        mapHash: stamp.mapHash,
+        rulesetHash: stamp.rulesetHash,
+      ),
+      unitId: unitId,
+      canFortify: wire.canFortify,
+      canSkip: wire.canSkip,
+      canCancel: wire.canCancel,
+      fortifyRejectionCode: _blocker(
+        wire.canFortify,
+        wire.fortifyRejectionCode,
+        additional: AonwCommandRejectionCode.unitBusy,
+      ),
+      skipRejectionCode: _blocker(wire.canSkip, wire.skipRejectionCode),
+      cancelRejectionCode: _blocker(
+        wire.canCancel,
+        wire.cancelRejectionCode,
+        additional: AonwCommandRejectionCode.unitDefinitionMissing,
+      ),
+      isTurnSkipped: wire.isTurnSkipped,
+      hasCancelableOrder: wire.hasCancelableOrder,
+      movementUnits: wire.movementUnits,
+      maximumMovementUnits: wire.maximumMovementUnits,
+      movementUnitsPerPoint: wire.movementUnitsPerPoint,
+    );
+  }
+
+  static void _validateIdentity(
+    AonwUnitActionOptionsResult wire,
+    String unitId,
+    SessionStampView expected,
+  ) {
+    final stamp = wire.stamp;
+    if (wire.unitId != unitId || stamp.revision != expected.revision) {
+      throw const FormatException('Unit action options identity is stale.');
+    }
+    final digest = RegExp(r'^[0-9a-f]{64}$');
+    for (final (actual, expectedHash) in [
+      (stamp.stateDigest, expected.stateDigest),
+      (stamp.mapHash, expected.mapHash),
+      (stamp.rulesetHash, expected.rulesetHash),
+    ]) {
+      if (actual != expectedHash || !digest.hasMatch(actual)) {
+        throw const FormatException('Unit action options identity is stale.');
+      }
+    }
+  }
+
+  static void _validateMovement(AonwUnitActionOptionsResult wire) {
+    for (final valid in [
+      wire.movementUnits >= 0,
+      (wire.maximumMovementUnits ?? 0) >= 0,
+      wire.movementUnitsPerPoint > 0,
+    ]) {
+      if (!valid) {
+        throw const FormatException('Unit action movement scale is invalid.');
+      }
+    }
+  }
+
+  static UnitRoutineActionRejectionCodeView? _blocker(
+    bool available,
+    AonwCommandRejectionCode? rejection, {
+    AonwCommandRejectionCode? additional,
+  }) {
+    if (available != (rejection == null)) {
+      throw const FormatException('Inconsistent unit action availability.');
+    }
+    if (rejection == null) return null;
+    if (!_commonBlockers.contains(rejection) && rejection != additional) {
+      throw const FormatException('Unrelated unit action blocker.');
+    }
+    return UnitRoutineActionRejectionCodeView.values.byName(rejection.name);
+  }
+}
+
+const _commonBlockers = {
+  AonwCommandRejectionCode.matchFinished,
+  AonwCommandRejectionCode.turnPlayerNotActive,
+  AonwCommandRejectionCode.unitNotControlled,
+  AonwCommandRejectionCode.stateRevisionOverflow,
+};

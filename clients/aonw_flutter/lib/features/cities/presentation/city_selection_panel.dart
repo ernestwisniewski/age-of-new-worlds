@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_icon_button.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/read_model/map_view.dart';
@@ -28,6 +29,8 @@ final class CitySelectionPanel extends StatelessWidget {
     this.onOpenArtifacts,
     this.enabled = true,
     this.showFoundingActions = true,
+    this.showManagementActions = true,
+    this.showInspectionActions = true,
     super.key,
   });
 
@@ -41,10 +44,64 @@ final class CitySelectionPanel extends StatelessWidget {
   final VoidCallback onCancelManagement;
   final bool enabled;
   final bool showFoundingActions;
+  final bool showManagementActions;
+  final bool showInspectionActions;
   final VoidCallback onOpenEconomy;
   final VoidCallback? onOpenStructures;
   final VoidCallback? onOpenObjectives;
   final VoidCallback? onOpenArtifacts;
+
+  static List<Widget> toolbarActions(
+    BuildContext context, {
+    required CityState state,
+    required bool enabled,
+    required ValueChanged<CityManagementMode> onStartManagement,
+    required VoidCallback onCancelManagement,
+    VoidCallback? onOpenEconomy,
+    VoidCallback? onOpenStructures,
+    VoidCallback? onOpenArtifacts,
+    VoidCallback? onOpenObjectives,
+  }) {
+    final inspection = state.inspection;
+    if (inspection == null) return const [];
+    return [
+      if (onOpenEconomy != null)
+        AonwIconButton(
+          key: const ValueKey('open-city-economy'),
+          tooltip: CityEconomyCopy.of(context).text(CityEconomyText.title),
+          icon: Icons.analytics_outlined,
+          onPressed: onOpenEconomy,
+        ),
+      if (onOpenStructures != null)
+        AonwIconButton(
+          key: const ValueKey('open-city-structures'),
+          tooltip: CityCopy.of(context).text(CityText.completedStructures),
+          icon: Icons.account_balance,
+          onPressed: onOpenStructures,
+        ),
+      if (onOpenArtifacts != null)
+        AonwIconButton(
+          key: const ValueKey('open-city-artifacts'),
+          tooltip: context.aonwL10n.cityStoredArtifacts,
+          icon: Icons.diamond_outlined,
+          onPressed: onOpenArtifacts,
+        ),
+      if (onOpenObjectives != null)
+        AonwIconButton(
+          key: const ValueKey('open-city-objectives'),
+          tooltip: context.aonwL10n.objectivesTitle,
+          icon: Icons.flag_outlined,
+          onPressed: onOpenObjectives,
+        ),
+      ..._CityManagementControls(
+        mode: state.managementMode,
+        expansionAvailable: inspection.expansion.candidates.isNotEmpty,
+        enabled: enabled && !state.commandPending,
+        onStart: onStartManagement,
+        onCancel: onCancelManagement,
+      ).toolbarActions(context),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +145,8 @@ final class CitySelectionPanel extends StatelessWidget {
                   onOpenStructures: onOpenStructures,
                   onOpenObjectives: onOpenObjectives,
                   onOpenArtifacts: onOpenArtifacts,
+                  showManagementActions: showManagementActions,
+                  showInspectionActions: showInspectionActions,
                 ),
               if (state.commandPending)
                 AonwProgressIndicator(
@@ -201,6 +260,8 @@ final class _OwnedCityInspection extends StatelessWidget {
     required this.onOpenStructures,
     required this.onOpenObjectives,
     required this.onOpenArtifacts,
+    required this.showManagementActions,
+    required this.showInspectionActions,
   });
 
   final CityState state;
@@ -212,6 +273,8 @@ final class _OwnedCityInspection extends StatelessWidget {
   final VoidCallback? onOpenStructures;
   final VoidCallback? onOpenObjectives;
   final VoidCallback? onOpenArtifacts;
+  final bool showManagementActions;
+  final bool showInspectionActions;
 
   @override
   Widget build(BuildContext context) {
@@ -238,8 +301,9 @@ final class _OwnedCityInspection extends StatelessWidget {
           enabled: enabled,
           onStart: onStartManagement,
           onCancel: onCancelManagement,
+          showActions: showManagementActions,
         ),
-        _inspectionActions(context),
+        if (showInspectionActions) _inspectionActions(context),
       ],
     );
   }
@@ -286,6 +350,7 @@ final class _CityManagementControls extends StatelessWidget {
     required this.enabled,
     required this.onStart,
     required this.onCancel,
+    this.showActions = true,
   });
 
   final CityManagementMode? mode;
@@ -293,6 +358,44 @@ final class _CityManagementControls extends StatelessWidget {
   final bool enabled;
   final ValueChanged<CityManagementMode> onStart;
   final VoidCallback onCancel;
+  final bool showActions;
+
+  VoidCallback? get _startWorkedHexes =>
+      enabled ? () => onStart(CityManagementMode.workedHexes) : null;
+
+  VoidCallback? get _startExpansion => enabled && expansionAvailable
+      ? () => onStart(CityManagementMode.expansion)
+      : null;
+
+  VoidCallback? get _cancel => enabled ? onCancel : null;
+
+  List<Widget> toolbarActions(BuildContext context) {
+    final copy = CityCopy.of(context);
+    if (mode != null) {
+      return [
+        AonwIconButton(
+          key: const ValueKey('cancel-city-management'),
+          tooltip: copy.text(CityText.managementCancel),
+          icon: Icons.close,
+          onPressed: _cancel,
+        ),
+      ];
+    }
+    return [
+      AonwIconButton(
+        key: const ValueKey('start-worked-hex-management'),
+        tooltip: copy.text(CityText.workedHexSelect),
+        icon: Icons.grid_view,
+        onPressed: _startWorkedHexes,
+      ),
+      AonwIconButton(
+        key: const ValueKey('start-expansion-management'),
+        tooltip: copy.text(CityText.expansionSelect),
+        icon: Icons.open_in_full,
+        onPressed: _startExpansion,
+      ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -306,32 +409,30 @@ final class _CityManagementControls extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(copy.text(hint)),
-          OutlinedButton.icon(
-            key: const ValueKey('cancel-city-management'),
-            onPressed: enabled ? onCancel : null,
-            icon: const Icon(Icons.close),
-            label: Text(copy.text(CityText.managementCancel)),
-          ),
+          if (showActions)
+            OutlinedButton.icon(
+              key: const ValueKey('cancel-city-management'),
+              onPressed: _cancel,
+              icon: const Icon(Icons.close),
+              label: Text(copy.text(CityText.managementCancel)),
+            ),
         ],
       );
     }
+    if (!showActions) return const SizedBox.shrink();
     return Wrap(
       spacing: AonwSpacing.xs,
       runSpacing: AonwSpacing.xs,
       children: [
         FilledButton.icon(
           key: const ValueKey('start-worked-hex-management'),
-          onPressed: enabled
-              ? () => onStart(CityManagementMode.workedHexes)
-              : null,
+          onPressed: _startWorkedHexes,
           icon: const Icon(Icons.grid_view),
           label: Text(copy.text(CityText.workedHexSelect)),
         ),
         OutlinedButton.icon(
           key: const ValueKey('start-expansion-management'),
-          onPressed: enabled && expansionAvailable
-              ? () => onStart(CityManagementMode.expansion)
-              : null,
+          onPressed: _startExpansion,
           icon: const Icon(Icons.open_in_full),
           label: Text(copy.text(CityText.expansionSelect)),
         ),

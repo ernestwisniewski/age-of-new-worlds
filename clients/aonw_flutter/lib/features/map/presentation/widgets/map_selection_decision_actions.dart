@@ -2,7 +2,7 @@ part of 'map_selection_overlay.dart';
 
 enum _SelectionDecision { founding, worker, combat, movement }
 
-({Widget confirmation, Widget cancel})? _selectionActions(
+({Widget? confirmation, Widget cancel})? _selectionActions(
   MapInteractionState interaction,
   MapPresentationController controller,
 ) {
@@ -22,12 +22,7 @@ enum _SelectionDecision { founding, worker, combat, movement }
   };
   if (decision == null) return null;
   return (
-    confirmation: _SelectionDecisionActions(
-      key: ValueKey((decision, interaction.worker?.previewedImprovement)),
-      decision: decision,
-      interaction: interaction,
-      controller: controller,
-    ),
+    confirmation: _selectionConfirmation(decision, interaction, controller),
     cancel: Builder(
       builder: (context) => AonwIconButton(
         key: decision == _SelectionDecision.founding
@@ -40,6 +35,22 @@ enum _SelectionDecision { founding, worker, combat, movement }
             : null,
       ),
     ),
+  );
+}
+
+Widget? _selectionConfirmation(
+  _SelectionDecision decision,
+  MapInteractionState interaction,
+  MapPresentationController controller,
+) {
+  if (decision == _SelectionDecision.movement && interaction.route == null) {
+    return null;
+  }
+  return _SelectionDecisionActions(
+    key: ValueKey((decision, interaction.worker?.previewedImprovement)),
+    decision: decision,
+    interaction: interaction,
+    controller: controller,
   );
 }
 

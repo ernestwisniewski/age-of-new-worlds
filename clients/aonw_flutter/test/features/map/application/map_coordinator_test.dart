@@ -326,6 +326,7 @@ void main() {
           unitId: fortified.id,
           player: player,
         ),
+        unitActionOptionsResult: testUnitActionOptions(),
       );
       final controller = MapCoordinator(
         capabilities: testGameSessionCapabilities(session),
@@ -372,6 +373,7 @@ void main() {
         unitId: 'preview-commander',
         code: UnitActionRejectionCodeView.unitBusy,
       ),
+      unitActionOptionsResult: testUnitActionOptions(),
     );
     final controller = MapCoordinator(
       capabilities: testGameSessionCapabilities(session),
@@ -410,6 +412,7 @@ void main() {
         message: 'Recipient projection was resynchronized.',
         resyncedPlayer: resyncedPlayer,
       ),
+      unitActionOptionsResult: testUnitActionOptions(),
     );
     final controller = MapCoordinator(
       capabilities: testGameSessionCapabilities(session),

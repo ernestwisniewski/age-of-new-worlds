@@ -62,6 +62,9 @@ final class _FailingUnitActionSession implements UnitActionSessionPort {
   final Object error;
 
   @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
+  @override
   Future<UnitActionResultView> executeUnitAction({
     required int expectedRevision,
     required String unitId,

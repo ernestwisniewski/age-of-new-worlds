@@ -4,6 +4,8 @@ import 'package:aonw_flutter/features/local_game/application/local_ai_turn_state
 import 'package:aonw_flutter/features/local_game/application/local_game_catalog.dart';
 import 'package:aonw_flutter/features/local_game/application/local_game_session_port.dart';
 import 'package:aonw_flutter/features/local_game/application/local_handoff_state.dart';
+import 'package:aonw_flutter/features/logistics/application/unit_logistics_session_port.dart';
+import 'package:aonw_flutter/features/logistics/read_model/unit_logistics_view.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/application/map_coordinator.dart';
 import 'package:aonw_flutter/features/map/application/map_session_port.dart';
@@ -12,6 +14,8 @@ import 'package:aonw_flutter/features/map/read_model/map_view_mode.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/turns/read_model/turn_activity_view.dart';
 import 'package:aonw_flutter/features/turns/read_model/turn_command_view.dart';
+import 'package:aonw_flutter/features/unit_actions/application/unit_action_session_port.dart';
+import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/map_test_fixture.dart';
@@ -263,8 +267,17 @@ void main() {
   });
 }
 
-MapCoordinator _controller(FakeGameSession session) =>
-    MapCoordinator(capabilities: testGameSessionCapabilities(session));
+MapCoordinator _controller(
+  FakeGameSession session, {
+  UnitActionSessionPort? unitActions,
+  UnitLogisticsSessionPort? logistics,
+}) => MapCoordinator(
+  capabilities: testGameSessionCapabilities(
+    session,
+    unitActions: unitActions,
+    logistics: logistics,
+  ),
+);
 
 LocalMatchSetupView _localSetup({
   LocalPlayerControlView secondControl = LocalPlayerControlView.ai,
