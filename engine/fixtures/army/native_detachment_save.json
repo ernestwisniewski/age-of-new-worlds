@@ -1,0 +1,387 @@
+{
+  "activityHistories": [
+    {
+      "entries": [],
+      "formatVersion": 1,
+      "nextSequence": 1,
+      "recipientPlayerId": "player-1",
+      "stamp": {
+        "mapHash": "4d5603cc00fa8963a71c23133570f89f43c734598d86579e12e1b1059da8712d",
+        "revision": 9,
+        "rulesetHash": "c8bec5b750ded25f60e989dd0e87c6a1a1a7ab87914d574aea830856441ad7ed",
+        "stateDigest": "5626ccc7824bac403b61e8bf2ed4420d548c1d96f291e554e5adb976b7c768fa"
+      },
+      "startedAtRevision": 9
+    },
+    {
+      "entries": [],
+      "formatVersion": 1,
+      "nextSequence": 1,
+      "recipientPlayerId": "player-2",
+      "stamp": {
+        "mapHash": "4d5603cc00fa8963a71c23133570f89f43c734598d86579e12e1b1059da8712d",
+        "revision": 9,
+        "rulesetHash": "c8bec5b750ded25f60e989dd0e87c6a1a1a7ab87914d574aea830856441ad7ed",
+        "stateDigest": "5626ccc7824bac403b61e8bf2ed4420d548c1d96f291e554e5adb976b7c768fa"
+      },
+      "startedAtRevision": 9
+    }
+  ],
+  "actorPlayerId": "player-1",
+  "behaviorFingerprint": "aonw-engine/0.1.0/behavior-4",
+  "eventOffset": 0,
+  "formatVersion": 3,
+  "mapHash": "4d5603cc00fa8963a71c23133570f89f43c734598d86579e12e1b1059da8712d",
+  "mapId": "aonw2_starter",
+  "rulesetHash": "c8bec5b750ded25f60e989dd0e87c6a1a1a7ab87914d574aea830856441ad7ed",
+  "rulesetId": "aonw-standard",
+  "state": {
+    "artifacts": [],
+    "cities": [],
+    "cols": 7,
+    "culturalVictoryHoldTurnsByPlayerId": {},
+    "diplomacy": {
+      "contacts": [],
+      "messages": [],
+      "pendingProposals": [],
+      "relations": [],
+      "scoreHistory": []
+    },
+    "dominationHoldTurnsByPlayerId": {},
+    "economy": {
+      "initialResourceDistribution": {
+        "placements": [],
+        "seed": 0
+      },
+      "playerGold": {},
+      "playerStabilityNet": {},
+      "playerWarWeariness": {},
+      "strategicResources": {}
+    },
+    "fieldImprovements": [],
+    "fogOfWar": [
+      {
+        "discoveredHexes": [
+          {
+            "col": 0,
+            "row": 0
+          },
+          {
+            "col": 0,
+            "row": 1
+          },
+          {
+            "col": 0,
+            "row": 2
+          },
+          {
+            "col": 1,
+            "row": 0
+          },
+          {
+            "col": 1,
+            "row": 1
+          },
+          {
+            "col": 2,
+            "row": 0
+          },
+          {
+            "col": 2,
+            "row": 1
+          },
+          {
+            "col": 2,
+            "row": 2
+          },
+          {
+            "col": 3,
+            "row": 0
+          },
+          {
+            "col": 3,
+            "row": 1
+          },
+          {
+            "col": 3,
+            "row": 2
+          },
+          {
+            "col": 4,
+            "row": 0
+          }
+        ],
+        "playerId": "player-1",
+        "visibleHexes": [
+          {
+            "col": 0,
+            "row": 0
+          },
+          {
+            "col": 0,
+            "row": 1
+          },
+          {
+            "col": 0,
+            "row": 2
+          },
+          {
+            "col": 1,
+            "row": 0
+          },
+          {
+            "col": 1,
+            "row": 1
+          },
+          {
+            "col": 2,
+            "row": 0
+          },
+          {
+            "col": 2,
+            "row": 1
+          },
+          {
+            "col": 2,
+            "row": 2
+          },
+          {
+            "col": 3,
+            "row": 0
+          },
+          {
+            "col": 3,
+            "row": 1
+          },
+          {
+            "col": 3,
+            "row": 2
+          },
+          {
+            "col": 4,
+            "row": 0
+          }
+        ]
+      },
+      {
+        "discoveredHexes": [
+          {
+            "col": 3,
+            "row": 6
+          },
+          {
+            "col": 4,
+            "row": 5
+          },
+          {
+            "col": 4,
+            "row": 6
+          },
+          {
+            "col": 5,
+            "row": 4
+          },
+          {
+            "col": 5,
+            "row": 5
+          },
+          {
+            "col": 5,
+            "row": 6
+          },
+          {
+            "col": 6,
+            "row": 4
+          },
+          {
+            "col": 6,
+            "row": 5
+          },
+          {
+            "col": 6,
+            "row": 6
+          }
+        ],
+        "playerId": "player-2",
+        "visibleHexes": [
+          {
+            "col": 3,
+            "row": 6
+          },
+          {
+            "col": 4,
+            "row": 5
+          },
+          {
+            "col": 4,
+            "row": 6
+          },
+          {
+            "col": 5,
+            "row": 4
+          },
+          {
+            "col": 5,
+            "row": 5
+          },
+          {
+            "col": 5,
+            "row": 6
+          },
+          {
+            "col": 6,
+            "row": 4
+          },
+          {
+            "col": 6,
+            "row": 5
+          },
+          {
+            "col": 6,
+            "row": 6
+          }
+        ]
+      }
+    ],
+    "intendedAttacks": [],
+    "interaction": {
+      "cityFoundingDraft": null,
+      "pending": null
+    },
+    "mapObjectiveHoldStates": [],
+    "matchIdentity": {
+      "gameMode": "hotSeat",
+      "matchRules": {
+        "balance": {},
+        "gameLength": {
+          "kind": "unlimited",
+          "paceProfile": "unlimited",
+          "scoreFallbackEnabled": false,
+          "targetMinutes": null,
+          "turnLimit": null
+        },
+        "victory": {
+          "conquestEnabled": true,
+          "culturalEnabled": true,
+          "culturalHoldTurns": 5,
+          "culturalRequiredArtifacts": 6,
+          "dominationControlPercent": 60,
+          "dominationEnabled": true,
+          "dominationHoldTurns": 5,
+          "hardTimeLimitMinutes": null,
+          "scoreFallbackEnabled": false,
+          "turnLimit": null
+        }
+      },
+      "participants": [
+        {
+          "ai": null,
+          "colorValue": 4282210944,
+          "country": "poland",
+          "id": "player-1",
+          "kind": "human",
+          "name": "player-1"
+        },
+        {
+          "ai": null,
+          "colorValue": 4282210944,
+          "country": "poland",
+          "id": "player-2",
+          "kind": "human",
+          "name": "player-2"
+        }
+      ],
+      "turnMode": "sequential"
+    },
+    "occupancyPolicy": "friendlyStacking",
+    "outcome": {
+      "condition": "ongoing",
+      "scoreByPlayerId": {},
+      "winnerPlayerId": null
+    },
+    "research": {
+      "players": {}
+    },
+    "resourceTradeAgreements": [],
+    "revision": 9,
+    "rows": 7,
+    "transportNetwork": [],
+    "turn": 4,
+    "turnLifecycle": {
+      "afkPlayerIds": [],
+      "kickedPlayerIds": [],
+      "requiredSubmissionPlayerIds": [],
+      "resignedPlayerIds": [],
+      "submittedPlayerIds": [],
+      "timeoutStreaksByPlayerId": {},
+      "turnStartedAt": null,
+      "turnStatesByPlayerId": {
+        "player-1": "active",
+        "player-2": "active"
+      }
+    },
+    "units": [
+      {
+        "activity": {
+          "cityFoundingJob": null,
+          "excavatingArtifactId": null,
+          "workerAssignment": null,
+          "workerJob": null
+        },
+        "army": [
+          {
+            "count": 2,
+            "kind": "warrior"
+          },
+          {
+            "count": 1,
+            "kind": "archer"
+          },
+          {
+            "count": 1,
+            "kind": "settler"
+          }
+        ],
+        "carriedArtifactId": null,
+        "col": 2,
+        "experiencePoints": 7,
+        "hitPoints": 3,
+        "id": "army-commander",
+        "kind": "commander",
+        "merchantTradeRoute": null,
+        "movementUnits": 0,
+        "name": "Army commander",
+        "ownerPlayerId": "player-1",
+        "posture": "active",
+        "queuedPath": null,
+        "row": 1,
+        "workerBuildCharges": 0
+      },
+      {
+        "activity": {
+          "cityFoundingJob": null,
+          "excavatingArtifactId": null,
+          "workerAssignment": null,
+          "workerJob": null
+        },
+        "army": [],
+        "carriedArtifactId": null,
+        "col": 5,
+        "experiencePoints": 0,
+        "hitPoints": null,
+        "id": "foreign-warrior",
+        "kind": "warrior",
+        "merchantTradeRoute": null,
+        "movementUnits": 6,
+        "name": "Foreign warrior",
+        "ownerPlayerId": "player-2",
+        "posture": "active",
+        "queuedPath": null,
+        "row": 5,
+        "workerBuildCharges": 0
+      }
+    ],
+    "wonderRegistry": {}
+  },
+  "stateDigest": "5626ccc7824bac403b61e8bf2ed4420d548c1d96f291e554e5adb976b7c768fa"
+}
