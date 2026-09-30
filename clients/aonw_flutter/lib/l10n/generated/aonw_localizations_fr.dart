@@ -4164,4 +4164,60 @@ class AonwLocalizationsFr extends AonwLocalizations {
   @override
   String get onlineReferenceAuthenticationRequired =>
       'Connectez-vous au compte et au serveur correspondants avant d’importer cette référence.';
+
+  @override
+  String get turnActionButtonLabel => 'Décision';
+
+  @override
+  String get endTurnButtonLabel => 'Fin du tour';
+
+  @override
+  String get waitingTurnButtonLabel => 'Attendre';
+
+  @override
+  String get waitingForPlayersTooltip => 'Attendre d\'autres joueurs';
+
+  @override
+  String submitTurnTooltip(int turn) {
+    return 'Soumettre l\'état de préparation au tour $turn';
+  }
+
+  @override
+  String endTurnTooltip(int turn) {
+    return 'Fin du tour $turn';
+  }
+
+  @override
+  String get nextActionTooltip => 'Aller à la prochaine action';
+
+  @override
+  String nextActionWithCountTooltip(int count) {
+    return 'Aller à l\'action suivante ($count à gauche)';
+  }
+
+  @override
+  String get turnActionListTooltip => 'Choisissez une action dans la liste';
+
+  @override
+  String get turnActionUnitKind => 'Unité';
+
+  @override
+  String get turnActionCityProductionKind => 'Ville';
+
+  @override
+  String get turnActionResearchKind => 'Recherche';
+
+  @override
+  String turnActionCityProductionLabel(String cityName) {
+    return 'Production $cityName';
+  }
+
+  @override
+  String get turnActionResearchLabel => 'Choisir la recherche';
+
+  @override
+  String get turnWorkLoadingTooltip => 'Chargement des actions du tour';
+
+  @override
+  String get bottomToolbarResolvingTurn => 'Résolution du tour';
 }

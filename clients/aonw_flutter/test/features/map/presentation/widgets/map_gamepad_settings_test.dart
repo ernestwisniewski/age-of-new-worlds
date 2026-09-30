@@ -31,7 +31,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(h.ready.interaction.selected, isNull);
-      expect(h.session.pendingTurnActionsRevisions, isEmpty);
+      expect(h.session.pendingTurnActionsRevisions, [0]);
+      expect(h.session.endTurnCalls, 0);
       expect(h.game.mapCamera.debugTransform!.worldCenter, center);
       await h.inputFrame(tester, const MapGamepadInput(activate: true));
       await h.configure(tester, const ClientGamepadSettings());
@@ -79,7 +80,7 @@ void main() {
     final response = Completer<PendingTurnActionsView>();
     h.session.pendingTurnActionsHandler = (_) => response.future;
     await h.inputFrame(tester, const MapGamepadInput(primaryAction: true));
-    expect(h.session.pendingTurnActionsRevisions, [0]);
+    expect(h.session.pendingTurnActionsRevisions, [0, 0]);
     await h.configure(tester, const ClientGamepadSettings(enabled: false));
     await h.configure(tester, const ClientGamepadSettings());
     response.complete(

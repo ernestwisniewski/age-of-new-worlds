@@ -52,6 +52,7 @@ final class MapHudPanels extends StatefulWidget {
     required this.controller,
     required this.onFocus,
     this.blocked = false,
+    this.turnCommand,
     super.key,
   });
 
@@ -61,6 +62,7 @@ final class MapHudPanels extends StatefulWidget {
   final MapPresentationController controller;
   final ValueChanged<MapHexCoordinate> onFocus;
   final bool blocked;
+  final Widget? turnCommand;
 
   @override
   State<MapHudPanels> createState() => _MapHudPanelsState();
@@ -169,16 +171,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
   }
 
   void _observeWorkerActions() {
-    if (_researchWasFocused != _researchFocused) {
-      _researchWasFocused = _researchFocused;
-      if (_researchFocused || !_researchSelectionRequired) {
-        _leaveDiplomacyInspections();
-        _leaveEmpire();
-        _leaveActivity();
-        setState(() => _openPanel = null);
-      }
-      if (_researchFocused) context.playGameSound(GameSoundCue.technology);
-    }
+    _observeResearchFocus();
     final becameOpen =
         (!_workerActionsWereOpen && _workerActionsOpen) ||
         (!_productionWasOpen && _productionOpen);
@@ -190,6 +183,21 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     _leaveActivity();
     setState(() => _openPanel = null);
     context.playGameSound(GameSoundCue.uiPanelClose);
+  }
+
+  void _observeResearchFocus() {
+    if (_researchWasFocused != _researchFocused) {
+      _researchWasFocused = _researchFocused;
+      if (_researchFocused ||
+          (!_researchSelectionRequired &&
+              _openPanel == _MapHudPanel.research)) {
+        _leaveDiplomacyInspections();
+        _leaveEmpire();
+        _leaveActivity();
+        setState(() => _openPanel = null);
+      }
+      if (_researchFocused) context.playGameSound(GameSoundCue.technology);
+    }
   }
 
   @override
@@ -218,6 +226,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
               : (open) => _setOpen(_MapHudPanel.research, open),
           onSelect: widget.controller.selectTechnology,
           onRetry: widget.controller.refreshResearch,
+          turnCommand: widget.turnCommand,
         ),
         _diplomacy(effectivePanel, locked),
         _objectives(effectivePanel, locked),

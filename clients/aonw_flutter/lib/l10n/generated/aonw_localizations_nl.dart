@@ -4144,4 +4144,60 @@ class AonwLocalizationsNl extends AonwLocalizations {
   @override
   String get onlineReferenceAuthenticationRequired =>
       'Meld je aan met het juiste account en de juiste server voordat je deze verwijzing importeert.';
+
+  @override
+  String get turnActionButtonLabel => 'Actie';
+
+  @override
+  String get endTurnButtonLabel => 'Einde beurt';
+
+  @override
+  String get waitingTurnButtonLabel => 'Wachten';
+
+  @override
+  String get waitingForPlayersTooltip => 'Wachten op andere spelers';
+
+  @override
+  String submitTurnTooltip(int turn) {
+    return 'Gereedheid indienen bij beurt $turn';
+  }
+
+  @override
+  String endTurnTooltip(int turn) {
+    return 'Einde beurt $turn';
+  }
+
+  @override
+  String get nextActionTooltip => 'Ga naar de volgende actie';
+
+  @override
+  String nextActionWithCountTooltip(int count) {
+    return 'Ga naar de volgende actie ($count links)';
+  }
+
+  @override
+  String get turnActionListTooltip => 'Kies een actie uit de lijst';
+
+  @override
+  String get turnActionUnitKind => 'Eenheid';
+
+  @override
+  String get turnActionCityProductionKind => 'Stad';
+
+  @override
+  String get turnActionResearchKind => 'Onderzoek';
+
+  @override
+  String turnActionCityProductionLabel(String cityName) {
+    return '$cityName-productie';
+  }
+
+  @override
+  String get turnActionResearchLabel => 'Kies voor onderzoek';
+
+  @override
+  String get turnWorkLoadingTooltip => 'Beurtacties laden';
+
+  @override
+  String get bottomToolbarResolvingTurn => 'De beurt oplossen';
 }

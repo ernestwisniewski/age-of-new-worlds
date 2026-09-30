@@ -1670,5 +1670,21 @@
   "lobbySeatCount": "{occupied} / {total} jugadores",
   "onlineReferenceHelp": "Referencia en línea: inicia sesión con la misma cuenta y servidor para continuar o ver la repetición.",
   "onlineReferenceCompleted": "La referencia de la partida en línea está lista.",
-  "onlineReferenceAuthenticationRequired": "Inicia sesión con la cuenta y el servidor correspondientes antes de importar esta referencia."
+  "onlineReferenceAuthenticationRequired": "Inicia sesión con la cuenta y el servidor correspondientes antes de importar esta referencia.",
+  "turnActionButtonLabel": "Acción",
+  "endTurnButtonLabel": "Terminar turno",
+  "waitingTurnButtonLabel": "Esperando",
+  "waitingForPlayersTooltip": "Esperando a otros jugadores",
+  "submitTurnTooltip": "Enviar preparación en el turno {turn}",
+  "endTurnTooltip": "Terminar turno {turn}",
+  "nextActionTooltip": "Ir a la siguiente acción",
+  "nextActionWithCountTooltip": "Ir a la siguiente acción ({count} restantes)",
+  "turnActionListTooltip": "Elige una acción de la lista",
+  "turnActionUnitKind": "Unidad",
+  "turnActionCityProductionKind": "Ciudad",
+  "turnActionResearchKind": "Investigación",
+  "turnActionCityProductionLabel": "producción de {cityName}",
+  "turnActionResearchLabel": "Elegir investigación",
+  "turnWorkLoadingTooltip": "Cargando acciones del turno",
+  "bottomToolbarResolvingTurn": "Resolviendo turno"
 }

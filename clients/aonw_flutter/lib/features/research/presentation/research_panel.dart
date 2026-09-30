@@ -6,6 +6,7 @@ final class ResearchPanel extends StatefulWidget {
     required this.onSelect,
     required this.onRetry,
     this.readOnly = false,
+    this.header,
     super.key,
   });
 
@@ -13,6 +14,7 @@ final class ResearchPanel extends StatefulWidget {
   final ResearchState state;
   final ValueChanged<TechnologyIdView> onSelect;
   final VoidCallback onRetry;
+  final Widget? header;
 
   @override
   State<ResearchPanel> createState() => _ResearchPanelState();
@@ -90,6 +92,7 @@ final class _ResearchPanelState extends State<ResearchPanel> {
   ) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
+      ?widget.header,
       _ResearchSummary(options: options),
       if (widget.state.commandPending)
         AonwProgressIndicator(

@@ -39,30 +39,29 @@ void main() {
     expect(avatar, findsOneWidget);
   });
 
-  testWidgets('HUD arrows navigate Rust work while the map lacks focus', (
+  testWidgets('HUD action menu selects Rust work while the map lacks focus', (
     tester,
   ) async {
     final h = await _Harness.mount(tester);
     h.textFocus.requestFocus();
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('next-turn-action')));
-    await tester.pumpAndSettle();
+    expect(h.textFocus.hasFocus, isTrue);
+    expect(
+      tester.getSize(find.byKey(const ValueKey('turn-action-menu'))).height,
+      greaterThanOrEqualTo(48),
+    );
+    await _selectMenuAction(tester, 0);
     expect(h.ready.interaction.selectedUnitId, 'preview-commander');
     expect(h.session.endTurnCalls, 0);
-    await tester.tap(find.byKey(const ValueKey('previous-turn-action')));
-    await tester.pumpAndSettle();
+    await _selectMenuAction(tester, 1);
     expect(h.ready.interaction.researchFocused, isTrue);
     await tester.tap(find.byKey(const ValueKey('close-research')));
     await tester.pumpAndSettle();
     h.session.pendingTurnActionsResult = h.work([]);
-    await tester.tap(find.byKey(const ValueKey('next-turn-action')));
-    await tester.pumpAndSettle();
-    expect(h.session.pendingTurnActionsRevisions, [0, 0, 0]);
+    await _selectMenuAction(tester, 0);
+    expect(h.session.pendingTurnActionsRevisions, [0, 0, 0, 0]);
     expect(h.session.endTurnCalls, 0);
-    expect(
-      tester.getSize(find.byKey(const ValueKey('next-turn-action'))),
-      const Size(48, 48),
-    );
+    expect(find.byKey(const ValueKey('turn-action-menu')), findsNothing);
   });
 
   for (final interruption in ['panel', 'lifecycle']) {
@@ -72,9 +71,8 @@ void main() {
       final h = await _Harness.mount(tester);
       final response = Completer<PendingTurnActionsView>();
       h.session.pendingTurnActionsHandler = (_) => response.future;
-      await tester.tap(find.byKey(const ValueKey('next-turn-action')));
-      await tester.pump();
-      expect(h.session.pendingTurnActionsRevisions, [0]);
+      await _selectMenuAction(tester, 0);
+      expect(h.session.pendingTurnActionsRevisions, [0, 0]);
       if (interruption == 'panel') {
         await tester.tap(find.byKey(const ValueKey('open-objectives')));
         await tester.pumpAndSettle();
@@ -112,7 +110,7 @@ void main() {
     expect(h.ready.interaction.selectedUnitId, 'preview-commander');
     await tester.sendKeyRepeatEvent(LogicalKeyboardKey.space);
     await tester.pumpAndSettle();
-    expect(h.session.pendingTurnActionsRevisions, [0]);
+    expect(h.session.pendingTurnActionsRevisions, [0, 0]);
     expect(h.session.endTurnCalls, 0);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.space);
     h.session.pendingTurnActionsResult = h.work([]);
@@ -137,14 +135,14 @@ void main() {
     expect(h.ready.interaction.researchFocused, isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pumpAndSettle();
-    expect(h.session.pendingTurnActionsRevisions, [0, 0]);
+    expect(h.session.pendingTurnActionsRevisions, [0, 0, 0]);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(h.ready.interaction.researchFocused, isFalse);
     h.session.pendingTurnActionsResult = h.work([]);
     await tester.sendKeyEvent(LogicalKeyboardKey.bracketRight);
     await tester.pumpAndSettle();
-    expect(h.session.pendingTurnActionsRevisions, [0, 0, 0]);
+    expect(h.session.pendingTurnActionsRevisions, [0, 0, 0, 0]);
     expect(h.session.endTurnCalls, 0);
   });
 
@@ -182,7 +180,8 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(h.ready.interaction.viewMode, MapViewMode.tile);
-    expect(h.session.pendingTurnActionsRevisions, isEmpty);
+    expect(h.session.pendingTurnActionsRevisions, [0]);
+    expect(h.session.endTurnCalls, 0);
   });
 
   testWidgets('I inspects the pointer without changing the selected unit', (
@@ -215,7 +214,7 @@ void main() {
     h.session.pendingTurnActionsHandler = (_) => response.future;
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pump();
-    expect(h.session.pendingTurnActionsRevisions, [0]);
+    expect(h.session.pendingTurnActionsRevisions, [0, 0]);
     h.textFocus.requestFocus();
     await tester.pumpAndSettle();
     for (final key in [
@@ -227,7 +226,7 @@ void main() {
       await tester.sendKeyEvent(key);
     }
     await tester.pumpAndSettle();
-    expect(h.session.pendingTurnActionsRevisions, [0]);
+    expect(h.session.pendingTurnActionsRevisions, [0, 0]);
     expect(h.inspection.requests, isEmpty);
     expect(h.ready.interaction.viewMode, MapViewMode.graphic);
     await tester.tap(find.byKey(const ValueKey('open-objectives')));
@@ -281,7 +280,7 @@ void main() {
       await tester.sendKeyEvent(key);
     }
     await tester.pumpAndSettle();
-    expect(h.session.pendingTurnActionsRevisions, [0]);
+    expect(h.session.pendingTurnActionsRevisions, [0, 0]);
     expect(h.inspection.requests, isEmpty);
     expect(h.ready.interaction.viewMode, MapViewMode.graphic);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.keyW);
@@ -306,7 +305,7 @@ void main() {
     );
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pumpAndSettle();
-    expect(h.session.pendingTurnActionsRevisions, [0]);
+    expect(h.session.pendingTurnActionsRevisions, [0, 0]);
     expect(h.session.endTurnCalls, 0);
     expect(tester.takeException(), isNull);
   });
@@ -325,9 +324,16 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     response.complete(h.work([]));
     await tester.pumpAndSettle();
-    expect(h.session.pendingTurnActionsRevisions, [0]);
+    expect(h.session.pendingTurnActionsRevisions, [0, 0]);
     expect(h.session.endTurnCalls, 0);
   });
+}
+
+Future<void> _selectMenuAction(WidgetTester tester, int index) async {
+  await tester.tap(find.byKey(const ValueKey('turn-action-menu')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(ValueKey(('turn-action-menu-item', index))));
+  await tester.pumpAndSettle();
 }
 
 final class _Harness {

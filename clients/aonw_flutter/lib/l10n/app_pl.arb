@@ -1056,5 +1056,21 @@
   "lobbySeatCount": "Gracze: {occupied} / {total}",
   "onlineReferenceHelp": "Odnośnik Online: zaloguj się na to samo konto i serwer, aby wznowić grę lub powtórkę.",
   "onlineReferenceCompleted": "Odnośnik do meczu Online jest gotowy.",
-  "onlineReferenceAuthenticationRequired": "Przed importem odnośnika Online zaloguj się na właściwe konto i serwer."
+  "onlineReferenceAuthenticationRequired": "Przed importem odnośnika Online zaloguj się na właściwe konto i serwer.",
+  "turnActionButtonLabel": "Akcja",
+  "endTurnButtonLabel": "Koniec tury",
+  "waitingTurnButtonLabel": "Czeka",
+  "waitingForPlayersTooltip": "Czeka na innych graczy",
+  "submitTurnTooltip": "Zgłoś gotowość w turze {turn}",
+  "endTurnTooltip": "Koniec tury {turn}",
+  "nextActionTooltip": "Przejdź do następnej akcji",
+  "nextActionWithCountTooltip": "Przejdź do następnej akcji ({count} pozostało)",
+  "turnActionListTooltip": "Wybierz akcję z listy",
+  "turnActionUnitKind": "Jednostka",
+  "turnActionCityProductionKind": "Miasto",
+  "turnActionResearchKind": "Badania",
+  "turnActionCityProductionLabel": "{cityName} produkcja",
+  "turnActionResearchLabel": "Wybierz badanie",
+  "turnWorkLoadingTooltip": "Wczytywanie akcji tury",
+  "bottomToolbarResolvingTurn": "Rozliczanie tury"
 }

@@ -1,5 +1,33 @@
 part of 'aonw_toolbar_icon.dart';
 
+List<Path> _sciencePaths() => [
+  Path()
+    ..moveTo(12, 3)
+    ..lineTo(12, 9),
+  Path()
+    ..moveTo(9, 21)
+    ..lineTo(15, 21),
+  Path()
+    ..moveTo(10, 9)
+    ..lineTo(14, 9)
+    ..lineTo(18, 18)
+    ..arcToPoint(
+      const Offset(16.2, 21),
+      radius: const Radius.elliptical(2, 2),
+      clockwise: true,
+    )
+    ..lineTo(7.8, 21)
+    ..arcToPoint(
+      const Offset(6, 18),
+      radius: const Radius.elliptical(2, 2),
+      clockwise: true,
+    )
+    ..lineTo(10, 9),
+  Path()
+    ..moveTo(8.5, 16)
+    ..lineTo(15.5, 16),
+];
+
 List<Path> _visibilityPaths() => [
   Path()
     ..moveTo(3, 12)

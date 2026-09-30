@@ -22,6 +22,7 @@ import 'technology_card_content.dart';
 
 part 'research_catalog.dart';
 part 'research_panel.dart';
+part 'research_overlay_panel.dart';
 part 'research_recommendations.dart';
 part 'technology_option_card.dart';
 
@@ -35,6 +36,7 @@ final class ResearchOverlay extends StatelessWidget {
     required this.onRetry,
     this.trailingReserve = 0,
     this.readOnly = false,
+    this.turnCommand,
     super.key,
   });
 
@@ -46,6 +48,7 @@ final class ResearchOverlay extends StatelessWidget {
   final ValueChanged<TechnologyIdView> onSelect;
   final VoidCallback onRetry;
   final double trailingReserve;
+  final Widget? turnCommand;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -54,55 +57,7 @@ final class ResearchOverlay extends StatelessWidget {
       return Stack(
         children: [
           _trigger(context, copy, open),
-          if (open)
-            Positioned(
-              top: AonwHudSideMenuLayout.top(context),
-              left: _panelMargin(constraints.maxWidth - trailingReserve),
-              right:
-                  _panelMargin(constraints.maxWidth - trailingReserve) +
-                  trailingReserve,
-              bottom: AonwSpacing.md,
-              child: MapGamepadRegion(
-                section: MapHudSection.globalActions,
-                priority: MapGamepadPriority.panel,
-                onCancel: onOpenChanged == null
-                    ? null
-                    : () => onOpenChanged?.call(false),
-                child: SafeArea(
-                  child: AonwPanel(
-                    ornamented: true,
-                    semanticLabel: copy.text(ResearchText.title),
-                    liveRegion: selectionRequired,
-                    maxWidth: 980,
-                    padding: const EdgeInsets.all(AonwSpacing.md),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _header(context, copy),
-                          if (selectionRequired)
-                            Text(
-                              copy.text(ResearchText.selectionRequired),
-                              key: const ValueKey(
-                                'research-selection-required',
-                              ),
-                            ),
-                          Expanded(
-                            child: ResearchPanel(
-                              readOnly: readOnly,
-                              state: state,
-                              onSelect: onSelect,
-                              onRetry: onRetry,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          if (open) _openPanel(context, constraints, copy),
         ],
       );
     },

@@ -33,10 +33,12 @@ final class MapGamepadRegion extends StatefulWidget {
     this.onCancel,
     this.bottomCommand = false,
     this.scrollBeforeFocus = false,
+    this.allowsTurnNavigation = false,
     super.key,
   });
 
   final bool bottomCommand;
+  final bool allowsTurnNavigation;
   final bool scrollBeforeFocus;
   final MapHudSection section;
   final MapGamepadPriority priority;
@@ -77,6 +79,7 @@ final class _MapGamepadRegionState extends State<MapGamepadRegion> {
       MapGamepadRegionEntry(
         scope: _scope,
         bottomCommand: widget.bottomCommand,
+        allowsTurnNavigation: widget.allowsTurnNavigation,
         scrollBeforeFocus: widget.scrollBeforeFocus,
         section: widget.section,
         priority: widget.priority,

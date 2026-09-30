@@ -18,6 +18,8 @@ final class _ReadyMap extends StatelessWidget {
     required this.onTurnShortcut,
     required this.onPrimaryTurnAction,
     required this.onNavigateTurn,
+    required this.onSelectTurnAction,
+    required this.commandActionKey,
     required this.canPanKeyboard,
     required this.onOpenSettings,
     required this.onReturnToMenu,
@@ -45,6 +47,8 @@ final class _ReadyMap extends StatelessWidget {
   final ValueChanged<MapTurnShortcut> onTurnShortcut;
   final Future<void> Function() onPrimaryTurnAction;
   final ValueChanged<int> onNavigateTurn;
+  final ValueChanged<PendingTurnActionView> onSelectTurnAction;
+  final Key commandActionKey;
   final bool Function() canPanKeyboard;
   final VoidCallback? onOpenSettings;
   final VoidCallback? onReturnToMenu;
@@ -66,6 +70,14 @@ final class _ReadyMap extends StatelessWidget {
       !controller.networkConnection.blocksGameplay &&
       interaction.production?.overlayOpen == true &&
       scene.player.controlledCityById(interaction.production!.cityId) != null;
+
+  bool get _turnResearchOpen =>
+      !controller.readOnly &&
+      (interaction.researchFocused ||
+          scene.player.pendingAction is PendingResearchSelectionView);
+
+  bool get _turnProductionOpen =>
+      _productionOpen && interaction.production?.catalogOpen == true;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -130,6 +142,9 @@ final class _ReadyMap extends StatelessWidget {
         onAction: controller.executeProductionAction,
         onInspect: controller.inspectProduction,
         onClose: () => controller.setProductionCatalogOpen(false),
+        turnCommand: _turnProductionOpen
+            ? _bottomDock(commandOnly: true)
+            : null,
       ),
     ),
   );
@@ -182,7 +197,11 @@ final class _ReadyMap extends StatelessWidget {
           onFinished: controller.completeTurnPresentation,
         ),
       ..._mapActions(context),
-      Positioned.fill(child: _bottomDock()),
+      if (!_turnProductionOpen && !_turnResearchOpen)
+        Positioned.fill(
+          key: const ValueKey('map-bottom-dock-layer'),
+          child: _bottomDock(),
+        ),
       ..._featureOverlays(),
       if (inspection case final value? when interactionEnabled)
         HexInspectionOverlay(
@@ -261,6 +280,7 @@ final class _ReadyMap extends StatelessWidget {
 
   List<Widget> _featureOverlays() => [
     Positioned.fill(
+      key: const ValueKey('map-hud-panels-layer'),
       child: MapGamepadRegion(
         section: MapHudSection.globalActions,
         child: MapHudPanels(
@@ -270,6 +290,9 @@ final class _ReadyMap extends StatelessWidget {
           research: research,
           diplomacy: diplomacy,
           controller: controller,
+          turnCommand: _turnResearchOpen && !_turnProductionOpen
+              ? _bottomDock(commandOnly: true)
+              : null,
         ),
       ),
     ),

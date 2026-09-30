@@ -3635,6 +3635,102 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'Sign in to the matching account and server before importing this online reference.'**
   String get onlineReferenceAuthenticationRequired;
+
+  /// No description provided for @turnActionButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get turnActionButtonLabel;
+
+  /// No description provided for @endTurnButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'End turn'**
+  String get endTurnButtonLabel;
+
+  /// No description provided for @waitingTurnButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get waitingTurnButtonLabel;
+
+  /// No description provided for @waitingForPlayersTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for other players'**
+  String get waitingForPlayersTooltip;
+
+  /// No description provided for @submitTurnTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit readiness on turn {turn}'**
+  String submitTurnTooltip(int turn);
+
+  /// No description provided for @endTurnTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'End turn {turn}'**
+  String endTurnTooltip(int turn);
+
+  /// No description provided for @nextActionTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the next action'**
+  String get nextActionTooltip;
+
+  /// No description provided for @nextActionWithCountTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the next action ({count} left)'**
+  String nextActionWithCountTooltip(int count);
+
+  /// No description provided for @turnActionListTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an action from the list'**
+  String get turnActionListTooltip;
+
+  /// No description provided for @turnActionUnitKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get turnActionUnitKind;
+
+  /// No description provided for @turnActionCityProductionKind.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get turnActionCityProductionKind;
+
+  /// No description provided for @turnActionResearchKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Research'**
+  String get turnActionResearchKind;
+
+  /// No description provided for @turnActionCityProductionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{cityName} production'**
+  String turnActionCityProductionLabel(String cityName);
+
+  /// No description provided for @turnActionResearchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose research'**
+  String get turnActionResearchLabel;
+
+  /// No description provided for @turnWorkLoadingTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading turn actions'**
+  String get turnWorkLoadingTooltip;
+
+  /// No description provided for @bottomToolbarResolvingTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolving turn'**
+  String get bottomToolbarResolvingTurn;
 }
 
 class _AonwLocalizationsDelegate

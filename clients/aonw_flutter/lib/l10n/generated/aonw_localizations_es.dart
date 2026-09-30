@@ -4156,4 +4156,60 @@ class AonwLocalizationsEs extends AonwLocalizations {
   @override
   String get onlineReferenceAuthenticationRequired =>
       'Inicia sesión con la cuenta y el servidor correspondientes antes de importar esta referencia.';
+
+  @override
+  String get turnActionButtonLabel => 'Acción';
+
+  @override
+  String get endTurnButtonLabel => 'Terminar turno';
+
+  @override
+  String get waitingTurnButtonLabel => 'Esperando';
+
+  @override
+  String get waitingForPlayersTooltip => 'Esperando a otros jugadores';
+
+  @override
+  String submitTurnTooltip(int turn) {
+    return 'Enviar preparación en el turno $turn';
+  }
+
+  @override
+  String endTurnTooltip(int turn) {
+    return 'Terminar turno $turn';
+  }
+
+  @override
+  String get nextActionTooltip => 'Ir a la siguiente acción';
+
+  @override
+  String nextActionWithCountTooltip(int count) {
+    return 'Ir a la siguiente acción ($count restantes)';
+  }
+
+  @override
+  String get turnActionListTooltip => 'Elige una acción de la lista';
+
+  @override
+  String get turnActionUnitKind => 'Unidad';
+
+  @override
+  String get turnActionCityProductionKind => 'Ciudad';
+
+  @override
+  String get turnActionResearchKind => 'Investigación';
+
+  @override
+  String turnActionCityProductionLabel(String cityName) {
+    return 'producción de $cityName';
+  }
+
+  @override
+  String get turnActionResearchLabel => 'Elegir investigación';
+
+  @override
+  String get turnWorkLoadingTooltip => 'Cargando acciones del turno';
+
+  @override
+  String get bottomToolbarResolvingTurn => 'Resolviendo turno';
 }

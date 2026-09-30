@@ -1670,5 +1670,21 @@
   "lobbySeatCount": "{occupied} / {total} Spieler",
   "onlineReferenceHelp": "Online-Verweis: Melde dich mit demselben Konto und Server an, um fortzusetzen oder die Wiederholung anzusehen.",
   "onlineReferenceCompleted": "Der Verweis auf das Online-Spiel ist bereit.",
-  "onlineReferenceAuthenticationRequired": "Melde dich vor dem Import mit dem passenden Konto und Server an."
+  "onlineReferenceAuthenticationRequired": "Melde dich vor dem Import mit dem passenden Konto und Server an.",
+  "turnActionButtonLabel": "Aktion",
+  "endTurnButtonLabel": "Zug beenden",
+  "waitingTurnButtonLabel": "Warten",
+  "waitingForPlayersTooltip": "Warte auf andere Spieler",
+  "submitTurnTooltip": "Bereitschaft in Zug {turn} senden",
+  "endTurnTooltip": "Zug {turn} beenden",
+  "nextActionTooltip": "Zur nächsten Aktion gehen",
+  "nextActionWithCountTooltip": "Zur nächsten Aktion gehen ({count} übrig)",
+  "turnActionListTooltip": "Eine Aktion aus der Liste wählen",
+  "turnActionUnitKind": "Einheit",
+  "turnActionCityProductionKind": "Stadt",
+  "turnActionResearchKind": "Forschung",
+  "turnActionCityProductionLabel": "Produktion von {cityName}",
+  "turnActionResearchLabel": "Forschung wählen",
+  "turnWorkLoadingTooltip": "Zugaktionen werden geladen",
+  "bottomToolbarResolvingTurn": "Zug wird ausgewertet"
 }

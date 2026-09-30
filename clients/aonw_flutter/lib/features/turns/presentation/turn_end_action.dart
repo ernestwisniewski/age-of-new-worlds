@@ -9,6 +9,12 @@ final class _EndTurnAction extends StatefulWidget {
     required this.action,
     required this.onPressed,
     required this.aiTurn,
+    this.pendingWork,
+    this.recipient,
+    this.currentActionIndex = -1,
+    this.workLoading = false,
+    this.onSelectTurnAction,
+    super.key,
   });
 
   final RecipientTurnView turn;
@@ -16,6 +22,11 @@ final class _EndTurnAction extends StatefulWidget {
   final TurnActionState action;
   final Future<void> Function() onPressed;
   final LocalAiTurnState aiTurn;
+  final PendingTurnActionsView? pendingWork;
+  final PlayerMapView? recipient;
+  final int currentActionIndex;
+  final bool workLoading;
+  final ValueChanged<PendingTurnActionView>? onSelectTurnAction;
 
   @override
   State<_EndTurnAction> createState() => _EndTurnActionState();
@@ -26,6 +37,13 @@ final class _EndTurnActionState extends State<_EndTurnAction>
   late final AnimationController _pulse;
   var _activationPending = false;
   var _focused = false;
+  var _pulseRequested = false;
+  String? _lastWorkActor;
+  int? _lastWorkTurn;
+  int? _lastResolvedCount;
+
+  List<PendingTurnActionView> get _options =>
+      widget.pendingWork?.actions ?? const [];
 
   @override
   void initState() {
@@ -34,6 +52,7 @@ final class _EndTurnActionState extends State<_EndTurnAction>
       vsync: this,
       duration: const Duration(milliseconds: 1100),
     );
+    _rememberWork(_mode(widget));
   }
 
   @override
@@ -47,12 +66,40 @@ final class _EndTurnActionState extends State<_EndTurnAction>
     super.didUpdateWidget(oldWidget);
     final previous = _mode(oldWidget);
     final current = _mode(widget);
-    if (previous != current &&
-        current == _EndTurnMode.ready &&
-        !MediaQuery.disableAnimationsOf(context)) {
-      unawaited(HapticFeedback.mediumImpact());
+    _rememberWork(current);
+    if (previous != current && !MediaQuery.disableAnimationsOf(context)) {
+      if (current == _EndTurnMode.ready) {
+        unawaited(HapticFeedback.mediumImpact());
+      } else if (current == _EndTurnMode.action &&
+          previous == _EndTurnMode.waiting) {
+        unawaited(HapticFeedback.selectionClick());
+      }
     }
     _syncPulse();
+  }
+
+  void _rememberWork(_EndTurnMode mode) {
+    final actor =
+        widget.recipient?.actorPlayerId ?? widget.pendingWork?.actorPlayerId;
+    if (_lastWorkTurn != widget.turn.number ||
+        (actor != null && actor != _lastWorkActor)) {
+      _lastResolvedCount = null;
+      _pulseRequested = false;
+    }
+    _lastWorkTurn = widget.turn.number;
+    if (actor != null) _lastWorkActor = actor;
+    if (mode == _EndTurnMode.waiting) {
+      _pulseRequested = false;
+      return;
+    }
+    if (widget.pendingWork == null) return;
+    final count = _options.length;
+    if (count == 0) {
+      _pulseRequested = false;
+    } else if (_lastResolvedCount != null && count < _lastResolvedCount!) {
+      _pulseRequested = true;
+    }
+    _lastResolvedCount = count;
   }
 
   @override
@@ -62,23 +109,35 @@ final class _EndTurnActionState extends State<_EndTurnAction>
   }
 
   _EndTurnMode _mode(_EndTurnAction value) {
-    if (value.action.inFlight ||
-        value.aiTurn.blocksGameplay ||
-        value.turn.ownSubmitted ||
-        value.turn.ownState != RecipientTurnStateView.active ||
-        value.turn.outcome.isTerminal) {
-      return _EndTurnMode.waiting;
+    if (_waiting(value)) return _EndTurnMode.waiting;
+    if ((value.pendingWork?.actions.isNotEmpty ?? false) ||
+        (value.pendingWork == null && value.recipient != null)) {
+      return _EndTurnMode.action;
     }
-    if (value.turn.canEndTurn) return _EndTurnMode.ready;
-    return _EndTurnMode.action;
+    return value.turn.canEndTurn ? _EndTurnMode.ready : _EndTurnMode.action;
   }
 
+  bool _waiting(_EndTurnAction value) =>
+      value.workLoading ||
+      value.action.inFlight ||
+      value.aiTurn.blocksGameplay ||
+      value.turn.ownSubmitted ||
+      value.turn.ownState != RecipientTurnStateView.active ||
+      value.turn.outcome.isTerminal;
+
   bool get _canActivate =>
-      !_activationPending && _mode(widget) != _EndTurnMode.waiting;
+      mounted &&
+      !_activationPending &&
+      _mode(widget) != _EndTurnMode.waiting &&
+      (widget.pendingWork?.canActivate ?? true);
 
   Future<void> _activate() async {
     if (!_canActivate) return;
-    setState(() => _activationPending = true);
+    setState(() {
+      _activationPending = true;
+      _pulseRequested = false;
+    });
+    _syncPulse();
     try {
       await widget.onPressed();
     } finally {
@@ -86,11 +145,17 @@ final class _EndTurnActionState extends State<_EndTurnAction>
     }
   }
 
+  void _select(PendingTurnActionView target) {
+    if (!_canActivate) return;
+    setState(() => _pulseRequested = false);
+    _syncPulse();
+    widget.onSelectTurnAction?.call(target);
+  }
+
   void _syncPulse() {
     final shouldPulse =
-        widget.turn.pendingAction != null &&
-        _mode(widget) != _EndTurnMode.waiting &&
-        !widget.turn.outcome.isTerminal &&
+        _pulseRequested &&
+        _mode(widget) == _EndTurnMode.action &&
         !(MediaQuery.maybeOf(context)?.disableAnimations ?? false);
     if (shouldPulse && !_pulse.isAnimating) {
       unawaited(_pulse.repeat(reverse: true));
@@ -102,49 +167,99 @@ final class _EndTurnActionState extends State<_EndTurnAction>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(builder: _buildCommand);
+
+  Widget _buildCommand(BuildContext context, BoxConstraints constraints) {
     final mode = _mode(widget);
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : AonwMotion.scene;
+    final scale = MediaQuery.textScalerOf(context).scale(11) / 11;
+    final showMenu =
+        mode == _EndTurnMode.action &&
+        _options.isNotEmpty &&
+        widget.onSelectTurnAction != null;
+    final compact =
+        MapBottomDockLayout.isShortLandscape(context) ||
+        MediaQuery.sizeOf(context).width < 360 ||
+        (136 + (showMenu ? 50 : 0)) * scale > constraints.maxWidth;
     final visual = _EndTurnVisual.resolve(context, widget, mode);
-    final button = _button(duration: duration, visual: visual, mode: mode);
-    return FocusTraversalOrder(
-      order: const NumericFocusOrder(3),
-      child: Tooltip(
-        message: visual.tooltip,
-        child: Semantics(
-          button: true,
-          enabled: _canActivate,
-          label: visual.tooltip,
-          child: _interactive(
-            GestureDetector(
-              key: const ValueKey('end-turn'),
-              behavior: HitTestBehavior.opaque,
-              onTap: _canActivate ? _activate : null,
-              child: AnimatedOpacity(
-                duration: duration,
-                opacity: mode == _EndTurnMode.waiting ? 0.62 : 1,
-                child: widget.turn.pendingAction == null
-                    ? button
-                    : AnimatedBuilder(
-                        animation: _pulse,
-                        child: button,
-                        builder: (context, child) => CustomPaint(
-                          foregroundPainter: _PulsingBorderPainter(
-                            progress: _pulse.value,
-                            color: visual.glow,
-                          ),
-                          child: child,
-                        ),
-                      ),
-              ),
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _mainSegment(visual, compact, scale, showMenu),
+        if (showMenu)
+          _EndTurnActionMenu(
+            compact: compact,
+            scale: scale,
+            visual: visual,
+            options: _options,
+            recipient: widget.recipient,
+            currentIndex: widget.currentActionIndex,
+            enabled: _canActivate,
+            onSelected: _select,
+            preview: _preview,
+          ),
+      ],
+    );
+    return AnimatedOpacity(
+      duration: _duration,
+      opacity: mode == _EndTurnMode.waiting ? 0.62 : 1,
+      child: _EndTurnBorder(
+        visual: visual,
+        waiting: mode == _EndTurnMode.waiting,
+        focused: _focused,
+        pulse: _pulse,
+        child: content,
+      ),
+    );
+  }
+
+  Duration get _duration => MediaQuery.disableAnimationsOf(context)
+      ? Duration.zero
+      : AonwMotion.scene;
+
+  PendingTurnActionView? get _preview {
+    if (_options.isEmpty) return null;
+    final index = widget.currentActionIndex;
+    if (_options.length == 1 && index == 0) return null;
+    return _options[index < 0 || index >= _options.length
+        ? 0
+        : (index + 1) % _options.length];
+  }
+
+  Widget _mainSegment(
+    _EndTurnVisual visual,
+    bool compact,
+    double scale,
+    bool joined,
+  ) => FocusTraversalOrder(
+    order: const NumericFocusOrder(3),
+    child: Tooltip(
+      message: visual.tooltip,
+      child: Semantics(
+        button: true,
+        enabled: _canActivate,
+        label: visual.tooltip,
+        child: _interactive(
+          GestureDetector(
+            key: const ValueKey('end-turn'),
+            behavior: HitTestBehavior.opaque,
+            onTap: _canActivate ? _activate : null,
+            child: _EndTurnMainSurface(
+              compact: compact,
+              scale: scale,
+              joined: joined,
+              duration: _duration,
+              visual: visual,
+              preview: joined || _mode(widget) != _EndTurnMode.action
+                  ? null
+                  : _preview,
+              recipient: widget.recipient,
             ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 
   Widget _interactive(Widget child) => FocusableActionDetector(
     enabled: _canActivate,
@@ -162,174 +277,4 @@ final class _EndTurnActionState extends State<_EndTurnAction>
     },
     child: child,
   );
-
-  Widget _button({
-    required Duration duration,
-    required _EndTurnVisual visual,
-    required _EndTurnMode mode,
-  }) => AnimatedContainer(
-    duration: duration,
-    curve: AonwMotion.stateChange,
-    width: 136 * MediaQuery.textScalerOf(context).scale(11) / 11,
-    constraints: const BoxConstraints(minHeight: 48),
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: visual.gradient,
-      ),
-      borderRadius: BorderRadius.circular(AonwRadii.button),
-      border: Border.all(
-        color: _focused
-            ? Theme.of(context).colorScheme.onSurface
-            : visual.border,
-        width: _focused ? 2.5 : 1.4,
-      ),
-      boxShadow: mode == _EndTurnMode.waiting
-          ? null
-          : [
-              BoxShadow(
-                color: visual.glow.withAlpha(96),
-                blurRadius: 20,
-                offset: const Offset(0, 6),
-              ),
-            ],
-    ),
-    child: _label(visual),
-  );
-
-  Widget _label(_EndTurnVisual visual) => Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      AonwToolbarIcon(visual.icon, size: 20, color: visual.foreground),
-      const SizedBox(width: 6),
-      Flexible(
-        child: Text(
-          visual.label,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: visual.foreground,
-            fontFamily: AonwTypography.headingFamily,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            fontFeatures: AonwTypography.tabularFigures,
-          ),
-        ),
-      ),
-    ],
-  );
 }
-
-final class _EndTurnVisual {
-  const _EndTurnVisual({
-    required this.gradient,
-    required this.border,
-    required this.glow,
-    required this.foreground,
-    required this.label,
-    required this.tooltip,
-    required this.icon,
-  });
-
-  final List<Color> gradient;
-  final Color border;
-  final Color glow;
-  final Color foreground;
-  final String label;
-  final String tooltip;
-  final AonwToolbarIconData icon;
-
-  factory _EndTurnVisual.resolve(
-    BuildContext context,
-    _EndTurnAction action,
-    _EndTurnMode mode,
-  ) => switch (mode) {
-    _EndTurnMode.waiting => _EndTurnVisual(
-      gradient: [
-        Color.lerp(AonwColorTokens.surface.withAlpha(150), Colors.white, 0.08)!,
-        AonwColorTokens.surface.withAlpha(150),
-      ],
-      border: const Color(0xFF555566).withAlpha(210),
-      glow: const Color(0xFF555566),
-      foreground: const Color(0xFF555566),
-      label: action.action.inFlight || action.aiTurn.inFlight
-          ? context.aonwL10n.turnText(
-              action.turnMode == MatchTurnModeView.simultaneous
-                  ? 'actionSubmitting'
-                  : 'actionEnding',
-            )
-          : _turnStatus(context.aonwL10n, action.turn),
-      tooltip: _turnStatus(context.aonwL10n, action.turn),
-      icon: AonwToolbarIconData.hourglass,
-    ),
-    _EndTurnMode.ready => _EndTurnVisual(
-      gradient: const [Color(0xFFD2A856), Color(0xFFB68838)],
-      border: AonwColorTokens.copperDeep,
-      glow: AonwColorTokens.copper,
-      foreground: AonwColorTokens.background,
-      label: _endTurnLabel(context, action),
-      tooltip: _endTurnLabel(context, action),
-      icon: AonwToolbarIconData.checkCircle,
-    ),
-    _EndTurnMode.action => _EndTurnVisual(
-      gradient: [
-        Color.lerp(AonwColorTokens.surface.withAlpha(222), Colors.white, 0.08)!,
-        AonwColorTokens.surface.withAlpha(222),
-      ],
-      border: AonwColorTokens.brandLight.withAlpha(210),
-      glow: AonwColorTokens.brandLight,
-      foreground: AonwColorTokens.brandLight,
-      label: _turnStatus(context.aonwL10n, action.turn),
-      tooltip: _turnStatus(context.aonwL10n, action.turn),
-      icon: AonwToolbarIconData.arrowRight,
-    ),
-  };
-}
-
-final class _PulsingBorderPainter extends CustomPainter {
-  const _PulsingBorderPainter({required this.progress, required this.color});
-
-  final double progress;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final pulse = Curves.easeInOut.transform(progress);
-    final rect = BorderRadius.circular(
-      AonwRadii.button,
-    ).toRRect((Offset.zero & size).deflate(1.2 + pulse * 0.2));
-    canvas
-      ..drawRRect(
-        rect,
-        Paint()
-          ..color = color.withAlpha((42 + pulse * 74).round())
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4 + pulse * 2.6
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-      )
-      ..drawRRect(
-        rect,
-        Paint()
-          ..color = Color.lerp(
-            color,
-            Colors.white,
-            0.16,
-          )!.withAlpha((188 + pulse * 56).round())
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.7 + pulse,
-      );
-  }
-
-  @override
-  bool shouldRepaint(covariant _PulsingBorderPainter oldDelegate) =>
-      oldDelegate.progress != progress || oldDelegate.color != color;
-}
-
-String _endTurnLabel(BuildContext context, _EndTurnAction action) =>
-    context.aonwL10n.turnText(
-      action.turnMode == MatchTurnModeView.simultaneous
-          ? 'actionSubmit'
-          : 'actionEnd',
-    );

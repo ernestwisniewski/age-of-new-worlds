@@ -19,6 +19,7 @@ final class ProductionOverlay extends StatelessWidget {
     required this.onAction,
     required this.onInspect,
     required this.onClose,
+    this.turnCommand,
     super.key,
   });
 
@@ -29,6 +30,7 @@ final class ProductionOverlay extends StatelessWidget {
   final ValueChanged<ProductionActionView> onAction;
   final ValueChanged<ProductionTargetView?> onInspect;
   final VoidCallback onClose;
+  final Widget? turnCommand;
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +77,7 @@ final class ProductionOverlay extends StatelessWidget {
   Widget _catalog(BuildContext context, VoidCallback close) => MapGamepadRegion(
     section: MapHudSection.selectionActions,
     priority: MapGamepadPriority.modal,
+    allowsTurnNavigation: turnCommand != null,
     onCancel: close,
     child: Stack(
       children: [
@@ -84,32 +87,36 @@ final class ProductionOverlay extends StatelessWidget {
           onDismiss: close,
         ),
         SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(AonwSpacing.md),
-              child: SizedBox(
-                width: 760,
-                height: MediaQuery.sizeOf(context).height * 0.82,
-                child: AonwHudSurface(
-                  key: const ValueKey('production-modal'),
-                  ornamented: true,
-                  elevation: AonwHudElevation.modal,
-                  background: AonwColorTokens.background,
-                  padding: const EdgeInsets.all(AonwSpacing.md),
-                  child: ProductionPanel(
-                    state: state,
-                    cityName: cityName,
-                    treasury: treasury,
-                    enabled: enabled,
-                    onAction: onAction,
-                    onInspect: onInspect,
-                    onClose: close,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: turnCommand == null ? 0 : 64),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AonwSpacing.md),
+                child: SizedBox(
+                  width: 760,
+                  height: MediaQuery.sizeOf(context).height * 0.82,
+                  child: AonwHudSurface(
+                    key: const ValueKey('production-modal'),
+                    ornamented: true,
+                    elevation: AonwHudElevation.modal,
+                    background: AonwColorTokens.background,
+                    padding: const EdgeInsets.all(AonwSpacing.md),
+                    child: ProductionPanel(
+                      state: state,
+                      cityName: cityName,
+                      treasury: treasury,
+                      enabled: enabled,
+                      onAction: onAction,
+                      onInspect: onInspect,
+                      onClose: close,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
         ),
+        if (turnCommand case final command?) Positioned.fill(child: command),
       ],
     ),
   );

@@ -89,12 +89,15 @@ void researchCancellationTests() {
     h.session.researchCancellationHandler = (_) => response.future;
     _currentResearchWork(h);
     await h.mount(tester, settle: false);
+    final hudState = tester.state(find.byType(MapHudPanels));
     await tester.tap(find.byKey(const ValueKey('open-objectives')));
     await tester.pump();
+    expect(h.session.researchCancellationCalls, 1);
     expect(find.byKey(const ValueKey('close-objectives')), findsNothing);
     expect(find.byKey(const ValueKey('close-research')), findsOneWidget);
     response.complete(_cancelledResearch());
     await _pumpResearchUi(tester);
+    expect(tester.state(find.byType(MapHudPanels)), same(hudState));
     expect(find.byKey(const ValueKey('close-objectives')), findsOneWidget);
     expect(find.byKey(const ValueKey('close-research')), findsNothing);
     expect(h.session.researchCancellationCalls, 1);

@@ -27,10 +27,12 @@ final class MapGamepadRegionEntry {
     this.bottomCommand = false,
     this.scrollBeforeFocus = false,
     this.onScroll,
+    this.allowsTurnNavigation = false,
   });
 
   final bool Function(MapInputCommand)? onScroll;
   final bool bottomCommand;
+  final bool allowsTurnNavigation;
   final bool scrollBeforeFocus;
   final FocusScopeNode scope;
   final MapHudSection section;
@@ -65,6 +67,9 @@ final class MapGamepadNavigation extends ChangeNotifier {
   bool get hasOpenPanel => _topPanel != null;
 
   bool get hasModal => _topPanel?.value.priority == MapGamepadPriority.modal;
+
+  bool get allowsTurnNavigation =>
+      _topPanel?.value.allowsTurnNavigation ?? false;
 
   bool handlePanelKeyboardCommand(MapInputCommand command) {
     final panel = _topPanel;

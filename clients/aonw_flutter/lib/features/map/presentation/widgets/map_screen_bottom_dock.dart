@@ -1,8 +1,21 @@
 part of 'map_screen.dart';
 
+extension _MapScreenTurnCommandIdentity on _MapScreenState {
+  void _synchronizeTurnCommandIdentity() {
+    final scope = (
+      widget.controller,
+      widget.controller.clientSessionIdentity?.instance,
+    );
+    if (scope == _turnCommandScope) return;
+    _turnCommandScope = scope;
+    _turnCommandActionKey = GlobalKey(debugLabel: 'AoNW turn command');
+  }
+}
+
 extension _ReadyMapBottomDock on _ReadyMap {
-  Widget _bottomDock() {
-    final selection = interactionEnabled && interaction.selected != null
+  Widget _bottomDock({bool commandOnly = false}) {
+    final selection =
+        !commandOnly && interactionEnabled && interaction.selected != null
         ? MapSelectionOverlay(
             scene: scene,
             interaction: interaction,
@@ -10,6 +23,8 @@ extension _ReadyMapBottomDock on _ReadyMap {
           )
         : null;
     if (controller.readOnly) return MapBottomDock(selection: selection);
+    final ready = controller.state;
+    final work = turnAction.pendingWork;
     return TurnPresentationOverlays(
       turn: scene.player.turnView,
       turnMode: scene.player.turnMode,
@@ -17,6 +32,14 @@ extension _ReadyMapBottomDock on _ReadyMap {
       localAiTurn: localAiTurn,
       onPrimaryAction: onPrimaryTurnAction,
       onNavigateTurn: onNavigateTurn,
+      pendingWork: work.view,
+      workLoading: work.loading,
+      recipient: scene.player,
+      currentActionIndex: ready is GameSessionReady
+          ? pendingTurnActionIndex(work.view?.actions ?? const [], ready)
+          : -1,
+      onSelectTurnAction: onSelectTurnAction,
+      commandActionKey: commandActionKey,
       selection: selection,
     );
   }

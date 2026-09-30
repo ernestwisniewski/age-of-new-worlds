@@ -1670,5 +1670,21 @@
   "lobbySeatCount": "{occupied} / {total} spelers",
   "onlineReferenceHelp": "Onlineverwijzing: meld je aan met hetzelfde account en dezelfde server om verder te spelen of de herhaling te bekijken.",
   "onlineReferenceCompleted": "De verwijzing naar de onlinewedstrijd is klaar.",
-  "onlineReferenceAuthenticationRequired": "Meld je aan met het juiste account en de juiste server voordat je deze verwijzing importeert."
+  "onlineReferenceAuthenticationRequired": "Meld je aan met het juiste account en de juiste server voordat je deze verwijzing importeert.",
+  "turnActionButtonLabel": "Actie",
+  "endTurnButtonLabel": "Einde beurt",
+  "waitingTurnButtonLabel": "Wachten",
+  "waitingForPlayersTooltip": "Wachten op andere spelers",
+  "submitTurnTooltip": "Gereedheid indienen bij beurt {turn}",
+  "endTurnTooltip": "Einde beurt {turn}",
+  "nextActionTooltip": "Ga naar de volgende actie",
+  "nextActionWithCountTooltip": "Ga naar de volgende actie ({count} links)",
+  "turnActionListTooltip": "Kies een actie uit de lijst",
+  "turnActionUnitKind": "Eenheid",
+  "turnActionCityProductionKind": "Stad",
+  "turnActionResearchKind": "Onderzoek",
+  "turnActionCityProductionLabel": "{cityName}-productie",
+  "turnActionResearchLabel": "Kies voor onderzoek",
+  "turnWorkLoadingTooltip": "Beurtacties laden",
+  "bottomToolbarResolvingTurn": "De beurt oplossen"
 }

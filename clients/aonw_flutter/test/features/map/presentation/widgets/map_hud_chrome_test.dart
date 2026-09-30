@@ -60,7 +60,10 @@ void main() {
     await tester.pumpWidget(
       LocalizedTestApp(
         home: MediaQuery(
-          data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+          data: const MediaQueryData(
+            size: Size(360, 640),
+            textScaler: TextScaler.linear(1.3),
+          ),
           child: MapScreen(controller: controller, onOpenSettings: () {}),
         ),
       ),

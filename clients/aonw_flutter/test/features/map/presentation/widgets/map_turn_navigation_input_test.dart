@@ -36,7 +36,7 @@ void main() {
           await tester.tap(action);
         }
         await tester.pumpAndSettle();
-        expect(h.session.pendingTurnActionsRevisions, [0]);
+        expect(h.session.pendingTurnActionsRevisions, [0, 0]);
         expect(h.ready.interaction.selectedUnitId, 'preview-commander');
         expect(h.session.endTurnCalls, 0);
         expect(tester.takeException(), isNull);
@@ -51,7 +51,7 @@ void main() {
     h.session.pendingTurnActionsResult = h.work([]);
     await tester.tap(find.byKey(const ValueKey('end-turn')));
     await tester.pumpAndSettle();
-    expect(h.session.pendingTurnActionsRevisions, [0]);
+    expect(h.session.pendingTurnActionsRevisions, [0, 0]);
     expect(h.session.endTurnCalls, 0);
     expect(tester.takeException(), isNull);
   });
@@ -66,7 +66,7 @@ void main() {
       await tester.tap(action);
       await tester.tap(action);
       await tester.pump();
-      expect(h.session.pendingTurnActionsRevisions, [0]);
+      expect(h.session.pendingTurnActionsRevisions, [0, 0]);
       expect(h.session.endTurnCalls, 0);
       response.complete(h.work([]));
       await tester.pumpAndSettle();
@@ -84,7 +84,7 @@ void main() {
     h.session.pendingTurnActionsHandler = (_) => response.future;
     await tester.tap(find.byKey(const ValueKey('end-turn')));
     await tester.pump();
-    expect(h.session.pendingTurnActionsRevisions, [0]);
+    expect(h.session.pendingTurnActionsRevisions, [0, 0]);
     await tester.tap(find.byKey(const ValueKey('open-objectives')));
     await tester.pumpAndSettle();
     h.input.add(MapInputCommand.cancel);
@@ -97,32 +97,37 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'bumpers focus map work once per press; research owns Start and B',
-    (tester) async {
-      final h = await _Harness.mount(tester);
-      await h.press(tester, const MapGamepadInput(focusNext: true));
-      expect(h.ready.interaction.selectedUnitId, 'preview-commander');
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(h.session.pendingTurnActionsRevisions, [0]);
-      await h.release(tester);
-      await h.press(tester, const MapGamepadInput(focusPrevious: true));
-      expect(h.ready.interaction.researchFocused, isTrue);
-      await tester.pump();
-      expect(find.byKey(const ValueKey('close-research')), findsOneWidget);
-      await h.release(tester);
-      await h.press(tester, const MapGamepadInput(primaryAction: true));
-      expect(h.session.pendingTurnActionsRevisions, [0, 0]);
-      expect(h.session.endTurnCalls, 0);
-      await h.release(tester);
-      h.input.add(MapInputCommand.cancel);
-      await tester.pumpAndSettle();
-      expect(h.ready.interaction.researchFocused, isFalse);
-      expect(h.ready.interaction.selectedUnitId, 'preview-commander');
-      expect(find.byKey(const ValueKey('close-research')), findsNothing);
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('bumpers focus once; Start advances research and B closes it', (
+    tester,
+  ) async {
+    final h = await _Harness.mount(tester);
+    await h.press(tester, const MapGamepadInput(focusNext: true));
+    expect(h.ready.interaction.selectedUnitId, 'preview-commander');
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(h.session.pendingTurnActionsRevisions, [0, 0]);
+    await h.release(tester);
+    await h.press(tester, const MapGamepadInput(focusPrevious: true));
+    expect(h.ready.interaction.researchFocused, isTrue);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('close-research')), findsOneWidget);
+    await h.release(tester);
+    await h.press(tester, const MapGamepadInput(primaryAction: true));
+    expect(h.session.pendingTurnActionsRevisions, [0, 0, 0, 0]);
+    expect(h.ready.interaction.researchFocused, isFalse);
+    expect(h.ready.interaction.selectedUnitId, 'preview-commander');
+    expect(h.session.endTurnCalls, 0);
+    await h.release(tester);
+    await h.press(tester, const MapGamepadInput(focusPrevious: true));
+    expect(h.ready.interaction.researchFocused, isTrue);
+    await h.release(tester);
+    h.input.add(MapInputCommand.cancel);
+    await tester.pumpAndSettle();
+    expect(h.ready.interaction.researchFocused, isFalse);
+    expect(h.ready.interaction.selectedUnitId, 'preview-commander');
+    expect(find.byKey(const ValueKey('close-research')), findsNothing);
+    expect(h.session.pendingTurnActionsRevisions, [0, 0, 0, 0, 0]);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'Start focuses pending work, then ends an empty turn once while held',
@@ -150,7 +155,7 @@ void main() {
     h.session.pendingTurnActionsHandler = (_) => response.future;
     await h.press(tester, const MapGamepadInput(primaryAction: true));
     await h.release(tester);
-    expect(h.session.pendingTurnActionsRevisions, [0]);
+    expect(h.session.pendingTurnActionsRevisions, [0, 0]);
     await tester.tap(find.byKey(const ValueKey('open-objectives')));
     await tester.pumpAndSettle();
     h.input.add(MapInputCommand.cancel);
@@ -171,14 +176,14 @@ void main() {
         const MapGamepadInput(primaryAction: true, activate: true),
       );
       await h.release(tester);
-      expect(h.session.pendingTurnActionsRevisions, isEmpty);
+      expect(h.session.pendingTurnActionsRevisions, [0]);
       await h.press(tester, const MapGamepadInput(hudFocusNext: true));
       await h.release(tester);
       await h.press(tester, const MapGamepadInput(focusNext: true));
       await h.release(tester);
       await h.press(tester, const MapGamepadInput(primaryAction: true));
       await h.release(tester);
-      expect(h.session.pendingTurnActionsRevisions, isEmpty);
+      expect(h.session.pendingTurnActionsRevisions, [0]);
       expect(h.session.endTurnCalls, 0);
     },
   );

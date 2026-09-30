@@ -1328,5 +1328,49 @@
   },
   "onlineReferenceHelp": "Online reference: sign in to the same account and server to resume or replay.",
   "onlineReferenceCompleted": "Online match reference is ready.",
-  "onlineReferenceAuthenticationRequired": "Sign in to the matching account and server before importing this online reference."
+  "onlineReferenceAuthenticationRequired": "Sign in to the matching account and server before importing this online reference.",
+  "turnActionButtonLabel": "Action",
+  "endTurnButtonLabel": "End turn",
+  "waitingTurnButtonLabel": "Waiting",
+  "waitingForPlayersTooltip": "Waiting for other players",
+  "submitTurnTooltip": "Submit readiness on turn {turn}",
+  "@submitTurnTooltip": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      }
+    }
+  },
+  "endTurnTooltip": "End turn {turn}",
+  "@endTurnTooltip": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      }
+    }
+  },
+  "nextActionTooltip": "Go to the next action",
+  "nextActionWithCountTooltip": "Go to the next action ({count} left)",
+  "@nextActionWithCountTooltip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "turnActionListTooltip": "Choose an action from the list",
+  "turnActionUnitKind": "Unit",
+  "turnActionCityProductionKind": "City",
+  "turnActionResearchKind": "Research",
+  "turnActionCityProductionLabel": "{cityName} production",
+  "@turnActionCityProductionLabel": {
+    "placeholders": {
+      "cityName": {
+        "type": "String"
+      }
+    }
+  },
+  "turnActionResearchLabel": "Choose research",
+  "turnWorkLoadingTooltip": "Loading turn actions",
+  "bottomToolbarResolvingTurn": "Resolving turn"
 }

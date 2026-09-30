@@ -1670,5 +1670,21 @@
   "lobbySeatCount": "{occupied} / {total} joueurs",
   "onlineReferenceHelp": "Référence en ligne : connectez-vous au même compte et serveur pour reprendre ou revoir la partie.",
   "onlineReferenceCompleted": "La référence de la partie en ligne est prête.",
-  "onlineReferenceAuthenticationRequired": "Connectez-vous au compte et au serveur correspondants avant d’importer cette référence."
+  "onlineReferenceAuthenticationRequired": "Connectez-vous au compte et au serveur correspondants avant d’importer cette référence.",
+  "turnActionButtonLabel": "Décision",
+  "endTurnButtonLabel": "Fin du tour",
+  "waitingTurnButtonLabel": "Attendre",
+  "waitingForPlayersTooltip": "Attendre d'autres joueurs",
+  "submitTurnTooltip": "Soumettre l'état de préparation au tour {turn}",
+  "endTurnTooltip": "Fin du tour {turn}",
+  "nextActionTooltip": "Aller à la prochaine action",
+  "nextActionWithCountTooltip": "Aller à l'action suivante ({count} à gauche)",
+  "turnActionListTooltip": "Choisissez une action dans la liste",
+  "turnActionUnitKind": "Unité",
+  "turnActionCityProductionKind": "Ville",
+  "turnActionResearchKind": "Recherche",
+  "turnActionCityProductionLabel": "Production {cityName}",
+  "turnActionResearchLabel": "Choisir la recherche",
+  "turnWorkLoadingTooltip": "Chargement des actions du tour",
+  "bottomToolbarResolvingTurn": "Résolution du tour"
 }

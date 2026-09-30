@@ -4,12 +4,14 @@ extension _MapScreenBinding on _MapScreenState {
   void _updateInspectionBinding(MapScreen oldWidget) {
     if (oldWidget.interactionEnabled != widget.interactionEnabled) {
       _invalidateKeyboardInput();
+      _turnFocusGeneration += 1;
       _gamepadFrames.prime(_gamepadInput);
       if (!widget.interactionEnabled) {
         _flameGame.setKeyboardPanDirection(x: 0, y: 0);
       }
     }
     if (oldWidget.controller != widget.controller) {
+      _turnFocusGeneration += 1;
       if (widget.controller.state case GameSessionReady(
         commandFrame: null,
       ) when widget.controller.readOnly) {

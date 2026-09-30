@@ -72,16 +72,16 @@ extension _MapScreenGamepad on _MapScreenState {
       _synchronizeGamepadTicker();
       return;
     }
-    if (!frame.isIdle &&
-        _acceptsGamepadInput &&
-        !_gamepadNavigation.handleFrame(frame)) {
-      if (_navigateTurnFrame(frame)) {
-        _synchronizeGamepadTicker();
-        return;
-      }
-      _applyMapFrame(frame, dt);
-    }
+    _routeActiveGamepad(frame, dt);
     _synchronizeGamepadTicker();
+  }
+
+  void _routeActiveGamepad(MapGamepadFrame frame, double dt) {
+    if (frame.isIdle || !_acceptsGamepadInput) return;
+    if (_turnCatalogAvailable && _navigateTurnFrame(frame)) return;
+    if (_gamepadNavigation.handleFrame(frame)) return;
+    if (_navigateTurnFrame(frame)) return;
+    _applyMapFrame(frame, dt);
   }
 
   bool get _sessionOverlayBlocksInput {
@@ -126,6 +126,8 @@ extension _MapScreenTurnInput on _MapScreenState {
       return true;
     }
     final controller = widget.controller;
+    final game = _flameGame;
+    final focusGeneration = _turnFocusGeneration;
     final generation = _flameGeneration;
     final ownerGeneration = _gamepadOwnerGeneration;
     bool available() =>
@@ -138,7 +140,9 @@ extension _MapScreenTurnInput on _MapScreenState {
         step: frame.primaryActionPressed || frame.focusNextPressed ? 1 : -1,
         endWhenEmpty: frame.primaryActionPressed,
         inputAvailable: available,
-        onFocus: _flameGame.mapCamera.centerOnHex,
+        focusAvailable: () =>
+            _turnFocusAvailable(controller, game, focusGeneration),
+        onFocus: game.mapCamera.centerOnHex,
       ),
     );
     return true;
@@ -151,7 +155,7 @@ extension _MapScreenTurnInput on _MapScreenState {
       _lifecycleState == AppLifecycleState.resumed &&
       _acceptsGamepadInput &&
       !_sessionOverlayBlocksInput &&
-      !_gamepadNavigation.capturesInput &&
+      (!_gamepadNavigation.capturesInput || _turnCatalogAvailable) &&
       !_flameGame.hasActiveUnitEffects;
 
   bool _hasTurnIntent(MapGamepadFrame frame) =>

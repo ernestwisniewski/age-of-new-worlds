@@ -6,7 +6,9 @@ import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/turns/application/turn_action_state.dart';
 import 'package:aonw_flutter/features/turns/presentation/turn_hud.dart';
 import 'package:aonw_flutter/features/turns/read_model/recipient_turn_view.dart';
+import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -37,6 +39,7 @@ void main() {
         var contextActions = 0;
         await tester.pumpWidget(
           _screen(
+            size: size,
             locale: locale,
             decisionOpen: true,
             onCommand: () => commands++,
@@ -70,6 +73,7 @@ void main() {
         var cancels = 0;
         await tester.pumpWidget(
           _screen(
+            size: size,
             locale: locale,
             decisionOpen: true,
             decisionActions: SizedBox(
@@ -136,7 +140,7 @@ void main() {
       await tester.binding.setSurfaceSize(size);
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
-        _screen(locale: locale, decisionOpen: true, busy: true),
+        _screen(size: size, locale: locale, decisionOpen: true, busy: true),
       );
       await tester.pumpAndSettle();
       _expectGeometry(tester, size);
@@ -146,7 +150,15 @@ void main() {
           matching: find.byType(Text),
         ),
       );
-      expect(label.maxLines, isNull);
+      expect(
+        label.data,
+        tester
+            .element(find.byKey(const ValueKey('end-turn')))
+            .aonwL10n
+            .waitingTurnButtonLabel
+            .toUpperCase(),
+      );
+      expect(label.maxLines, 1);
       expect(label.overflow, isNull);
       expect(tester.takeException(), isNull);
     });
@@ -204,15 +216,29 @@ void _expectGeometry(WidgetTester tester, Size viewport) {
   );
   expect(panel.bottom, lessThanOrEqualTo(command.top - 8));
   expect(primaryRect.height, greaterThanOrEqualTo(48));
-  expect(primaryRect.width, greaterThan(136));
-  expect(primary.hitTestable(), findsOneWidget);
   expect(
-    tester.getSize(find.byKey(const ValueKey('next-turn-action'))),
-    const Size(48, 48),
+    primaryRect.width,
+    closeTo((short || viewport.width < 360 ? 96 : 136) * 2, 0.01),
   );
+  expect(primary.hitTestable(), findsOneWidget);
+  expect(primaryRect.left, greaterThanOrEqualTo(dock.left));
+  expect(primaryRect.right, lessThanOrEqualTo(dock.right));
+  expect(find.byKey(const ValueKey('next-turn-action')), findsNothing);
+  final label = find.descendant(of: primary, matching: find.byType(Text));
+  final paragraph = tester.renderObject<RenderParagraph>(label);
+  expect(paragraph.didExceedMaxLines, isFalse);
+  final painted = MatrixUtils.transformRect(
+    paragraph.getTransformTo(null),
+    Offset.zero & paragraph.size,
+  );
+  expect(painted.left, greaterThanOrEqualTo(primaryRect.left));
+  expect(painted.right, lessThanOrEqualTo(primaryRect.right));
+  expect(painted.top, greaterThanOrEqualTo(primaryRect.top));
+  expect(painted.bottom, lessThanOrEqualTo(primaryRect.bottom));
 }
 
 Widget _screen({
+  Size size = const Size(667, 375),
   String locale = 'en',
   bool decisionOpen = false,
   bool busy = false,
@@ -226,6 +252,7 @@ Widget _screen({
   home: Builder(
     builder: (context) => MediaQuery(
       data: MediaQuery.of(context).copyWith(
+        size: size,
         padding: const EdgeInsets.fromLTRB(24, 0, 12, 24),
         textScaler: const TextScaler.linear(2),
         disableAnimations: true,

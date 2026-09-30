@@ -9,6 +9,12 @@ final class _TurnCommandDeck extends StatelessWidget {
     required this.localAiTurn,
     this.onNavigateTurn,
     this.selection,
+    this.pendingWork,
+    this.recipient,
+    this.currentActionIndex = -1,
+    this.workLoading = false,
+    this.onSelectTurnAction,
+    this.commandActionKey,
   });
 
   final RecipientTurnView turn;
@@ -18,10 +24,19 @@ final class _TurnCommandDeck extends StatelessWidget {
   final ValueChanged<int>? onNavigateTurn;
   final LocalAiTurnState localAiTurn;
   final Widget? selection;
+  final PendingTurnActionsView? pendingWork;
+  final PlayerMapView? recipient;
+  final int currentActionIndex;
+  final bool workLoading;
+  final ValueChanged<PendingTurnActionView>? onSelectTurnAction;
+  final Key? commandActionKey;
 
   @override
   Widget build(BuildContext context) {
-    final failure = _turnFailure(context.aonwL10n, action.failure);
+    final failure = _turnFailure(
+      context.aonwL10n,
+      action.failure ?? action.pendingWork.failure,
+    );
     final aiFailure = localAiTurn.failure == null
         ? null
         : context.aonwL10n.aiTurnFailure(localAiTurn.failure!.name);
@@ -48,61 +63,24 @@ final class _TurnCommandDeck extends StatelessWidget {
     );
   }
 
-  bool get _canNavigate =>
-      !action.inFlight &&
-      !localAiTurn.blocksGameplay &&
-      !turn.outcome.isTerminal &&
-      !turn.ownSubmitted &&
-      turn.ownState == RecipientTurnStateView.active;
-
   Widget _command(BuildContext context) => FocusTraversalGroup(
     policy: OrderedTraversalPolicy(),
     child: MapGamepadRegion(
       section: MapHudSection.selectionActions,
       bottomCommand: true,
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: AonwSpacing.xs,
-        runSpacing: AonwSpacing.xs,
-        children: [
-          _EndTurnAction(
-            turn: turn,
-            turnMode: turnMode,
-            action: action,
-            aiTurn: localAiTurn,
-            onPressed: onPrimaryAction,
-          ),
-          if (turn.requiredSubmissionCount > 1 || onNavigateTurn != null)
-            _secondaryActions(context),
-        ],
+      child: _EndTurnAction(
+        key: commandActionKey,
+        turn: turn,
+        turnMode: turnMode,
+        action: action,
+        aiTurn: localAiTurn,
+        onPressed: onPrimaryAction,
+        pendingWork: pendingWork,
+        recipient: recipient,
+        currentActionIndex: currentActionIndex,
+        workLoading: workLoading,
+        onSelectTurnAction: onSelectTurnAction,
       ),
-    ),
-  );
-
-  Widget _secondaryActions(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      if (turn.requiredSubmissionCount > 1) ...[
-        Flexible(child: _progress(context)),
-        const SizedBox(width: AonwSpacing.xs),
-      ],
-      if (onNavigateTurn case final navigate?)
-        _TurnNavigationActions(enabled: _canNavigate, onNavigate: navigate),
-    ],
-  );
-
-  Widget _progress(BuildContext context) => Tooltip(
-    message: context.aonwL10n.turnSummary(
-      'progress',
-      turn.number,
-      turn.submittedCount,
-      turn.requiredSubmissionCount,
-    ),
-    child: Text(
-      '${turn.submittedCount}/${turn.requiredSubmissionCount}',
-      key: const ValueKey('turn-progress'),
-      style: AonwTextStyles.bodySmall,
     ),
   );
 }

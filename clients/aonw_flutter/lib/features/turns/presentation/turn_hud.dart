@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/assets/sprite_frame_id.dart';
 import '../../../design_system/widgets/aonw_hud_surface.dart';
+import '../../../design_system/widgets/aonw_sprite_thumbnail.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
+import '../../../game/map/map_sprite_catalog.dart';
 import '../../../l10n/l10n.dart';
 import '../../local_game/application/local_ai_turn_state.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
@@ -14,11 +17,16 @@ import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../../onboarding/presentation/first_turn_guide_targets.dart';
 import '../application/turn_action_state.dart';
+import '../read_model/pending_turn_actions_view.dart';
 import '../read_model/recipient_turn_view.dart';
 
 part 'turn_command_deck.dart';
 part 'turn_end_action.dart';
-part 'turn_navigation_actions.dart';
+part 'turn_end_action_content.dart';
+part 'turn_end_action_menu.dart';
+part 'turn_end_action_thumbnail.dart';
+part 'turn_end_action_visual.dart';
+part 'turn_end_action_border.dart';
 
 final class TurnPresentationOverlays extends StatelessWidget {
   const TurnPresentationOverlays({
@@ -28,6 +36,12 @@ final class TurnPresentationOverlays extends StatelessWidget {
     required this.onPrimaryAction,
     this.onNavigateTurn,
     this.selection,
+    this.pendingWork,
+    this.recipient,
+    this.currentActionIndex = -1,
+    this.workLoading = false,
+    this.onSelectTurnAction,
+    this.commandActionKey,
     required this.localAiTurn,
     super.key,
   });
@@ -39,6 +53,12 @@ final class TurnPresentationOverlays extends StatelessWidget {
   final ValueChanged<int>? onNavigateTurn;
   final Widget? selection;
   final LocalAiTurnState localAiTurn;
+  final PendingTurnActionsView? pendingWork;
+  final PlayerMapView? recipient;
+  final int currentActionIndex;
+  final bool workLoading;
+  final ValueChanged<PendingTurnActionView>? onSelectTurnAction;
+  final Key? commandActionKey;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -52,6 +72,12 @@ final class TurnPresentationOverlays extends StatelessWidget {
           onPrimaryAction: onPrimaryAction,
           onNavigateTurn: onNavigateTurn,
           selection: selection,
+          pendingWork: pendingWork,
+          recipient: recipient,
+          currentActionIndex: currentActionIndex,
+          workLoading: workLoading,
+          onSelectTurnAction: onSelectTurnAction,
+          commandActionKey: commandActionKey,
         ),
       ),
     ],

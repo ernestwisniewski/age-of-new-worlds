@@ -70,10 +70,15 @@ void main() {
       );
       await tester.pumpWidget(h.app(route: AonwRoute.map));
       await tester.pumpAndSettle();
-      await h.press(tester, GamepadButton.start);
-      expect(h.session.pendingTurnActionsRevisions, isEmpty);
-      await h.press(tester, GamepadButton.home);
       expect(h.session.pendingTurnActionsRevisions, [0]);
+      await h.press(tester, GamepadButton.start);
+      expect(h.session.pendingTurnActionsRevisions, [0]);
+      expect(
+        (h.controller.state as GameSessionReady).interaction.selectedUnitId,
+        isNull,
+      );
+      await h.press(tester, GamepadButton.home);
+      expect(h.session.pendingTurnActionsRevisions, [0, 0]);
       expect(
         (h.controller.state as GameSessionReady).interaction.selectedUnitId,
         'preview-commander',

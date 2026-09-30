@@ -24,16 +24,19 @@ import '../../../save_game/application/local_save_state.dart';
 import '../../../settings/application/client_gamepad_settings.dart';
 import '../../../settings/presentation/client_settings_scope.dart';
 import '../../../turns/application/automatic_turn_flow.dart';
+import '../../../turns/application/pending_turn_action_cursor.dart';
 import '../../../turns/application/turn_action_state.dart';
 import '../../../turns/application/turn_presentation_queue.dart';
 import '../../../turns/presentation/turn_banner.dart';
 import '../../../turns/presentation/turn_hud.dart';
+import '../../../turns/read_model/pending_turn_actions_view.dart';
 import '../../../workers/read_model/worker_view.dart';
 import '../../application/game_session_state.dart';
 import '../../application/hex_inspection_state.dart';
 import '../../application/map_interaction_state.dart';
 import '../../read_model/map_scene.dart';
 import '../../read_model/map_view.dart';
+import '../../read_model/pending_action_view.dart';
 import '../city_planning_presentation.dart';
 import '../geometry/odd_q_flat_top_geometry.dart';
 import '../input/map_action_palette_intent.dart';
@@ -102,6 +105,8 @@ final class MapScreen extends StatefulWidget {
 final class _MapScreenState extends State<MapScreen>
     with WidgetsBindingObserver, RouteAware, SingleTickerProviderStateMixin {
   late AonwFlameGame _flameGame;
+  GlobalKey _turnCommandActionKey = GlobalKey(debugLabel: 'AoNW turn command');
+  Object? _turnCommandScope;
   final _guideTargets = FirstTurnGuideTargets();
   late final _cityPlanning = CityPlanningPresentation(
     onChanged: (value) => _flameGame.setCityPlanning(value),
@@ -118,6 +123,7 @@ final class _MapScreenState extends State<MapScreen>
   var _sceneEpoch = 0;
   var _gamepadOwnerGeneration = 0;
   var _keyboardInputGeneration = 0;
+  var _turnFocusGeneration = 0;
   StreamSubscription<MapInputCommand>? _inputSubscription;
   StreamSubscription<MapGamepadInput>? _continuousInputSubscription;
   final _gamepadCursor = MapGamepadCursor();
@@ -232,6 +238,7 @@ final class _MapScreenState extends State<MapScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _invalidateKeyboardInput();
+    _turnFocusGeneration += 1;
     _lifecycleState = state;
     _synchronizeFlameLifecycle();
   }
@@ -269,6 +276,7 @@ final class _MapScreenState extends State<MapScreen>
   Widget _buildState(BuildContext context, Widget? child) {
     final state = widget.controller.state;
     _applyClientSettings(context);
+    _synchronizeTurnCommandIdentity();
     return switch (state) {
       GameSessionLoading() => const LoadingMap(),
       GameSessionFailure(:final code) => MapFailure(
@@ -304,6 +312,8 @@ final class _MapScreenState extends State<MapScreen>
           onTurnShortcut: _handleKeyboardTurnShortcut,
           onPrimaryTurnAction: _handleHudPrimaryTurnAction,
           onNavigateTurn: _handleHudTurnNavigation,
+          onSelectTurnAction: _handleHudSelectTurnAction,
+          commandActionKey: _turnCommandActionKey,
           canPanKeyboard: () => _keyboardMapInputAvailable,
           onOpenSettings: widget.onOpenSettings,
           onReturnToMenu: widget.onReturnToMenu,
@@ -318,6 +328,7 @@ final class _MapScreenState extends State<MapScreen>
   }
 
   void _installFreshFlameGame() {
+    _turnFocusGeneration += 1;
     _gamepadCursor.reset();
     widget.controller.silencePendingInteractionSounds();
     _flameGame.setSoundSink(null);

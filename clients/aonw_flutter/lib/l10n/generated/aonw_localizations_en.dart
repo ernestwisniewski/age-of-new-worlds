@@ -4038,4 +4038,60 @@ class AonwLocalizationsEn extends AonwLocalizations {
   @override
   String get onlineReferenceAuthenticationRequired =>
       'Sign in to the matching account and server before importing this online reference.';
+
+  @override
+  String get turnActionButtonLabel => 'Action';
+
+  @override
+  String get endTurnButtonLabel => 'End turn';
+
+  @override
+  String get waitingTurnButtonLabel => 'Waiting';
+
+  @override
+  String get waitingForPlayersTooltip => 'Waiting for other players';
+
+  @override
+  String submitTurnTooltip(int turn) {
+    return 'Submit readiness on turn $turn';
+  }
+
+  @override
+  String endTurnTooltip(int turn) {
+    return 'End turn $turn';
+  }
+
+  @override
+  String get nextActionTooltip => 'Go to the next action';
+
+  @override
+  String nextActionWithCountTooltip(int count) {
+    return 'Go to the next action ($count left)';
+  }
+
+  @override
+  String get turnActionListTooltip => 'Choose an action from the list';
+
+  @override
+  String get turnActionUnitKind => 'Unit';
+
+  @override
+  String get turnActionCityProductionKind => 'City';
+
+  @override
+  String get turnActionResearchKind => 'Research';
+
+  @override
+  String turnActionCityProductionLabel(String cityName) {
+    return '$cityName production';
+  }
+
+  @override
+  String get turnActionResearchLabel => 'Choose research';
+
+  @override
+  String get turnWorkLoadingTooltip => 'Loading turn actions';
+
+  @override
+  String get bottomToolbarResolvingTurn => 'Resolving turn';
 }

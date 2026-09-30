@@ -4057,4 +4057,60 @@ class AonwLocalizationsPl extends AonwLocalizations {
   @override
   String get onlineReferenceAuthenticationRequired =>
       'Przed importem odnośnika Online zaloguj się na właściwe konto i serwer.';
+
+  @override
+  String get turnActionButtonLabel => 'Akcja';
+
+  @override
+  String get endTurnButtonLabel => 'Koniec tury';
+
+  @override
+  String get waitingTurnButtonLabel => 'Czeka';
+
+  @override
+  String get waitingForPlayersTooltip => 'Czeka na innych graczy';
+
+  @override
+  String submitTurnTooltip(int turn) {
+    return 'Zgłoś gotowość w turze $turn';
+  }
+
+  @override
+  String endTurnTooltip(int turn) {
+    return 'Koniec tury $turn';
+  }
+
+  @override
+  String get nextActionTooltip => 'Przejdź do następnej akcji';
+
+  @override
+  String nextActionWithCountTooltip(int count) {
+    return 'Przejdź do następnej akcji ($count pozostało)';
+  }
+
+  @override
+  String get turnActionListTooltip => 'Wybierz akcję z listy';
+
+  @override
+  String get turnActionUnitKind => 'Jednostka';
+
+  @override
+  String get turnActionCityProductionKind => 'Miasto';
+
+  @override
+  String get turnActionResearchKind => 'Badania';
+
+  @override
+  String turnActionCityProductionLabel(String cityName) {
+    return '$cityName produkcja';
+  }
+
+  @override
+  String get turnActionResearchLabel => 'Wybierz badanie';
+
+  @override
+  String get turnWorkLoadingTooltip => 'Wczytywanie akcji tury';
+
+  @override
+  String get bottomToolbarResolvingTurn => 'Rozliczanie tury';
 }

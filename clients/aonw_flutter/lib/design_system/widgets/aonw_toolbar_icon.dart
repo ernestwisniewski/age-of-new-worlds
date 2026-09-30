@@ -11,6 +11,7 @@ enum AonwToolbarIconData {
   terrain(_terrainPaths),
   resources(_resourcesPaths),
   improvement(_improvementPaths),
+  science(_sciencePaths),
   move(_movePaths),
   defense(_defensePaths),
   skip(_skipPaths),
