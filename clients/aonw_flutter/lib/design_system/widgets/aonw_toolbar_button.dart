@@ -1,0 +1,276 @@
+import 'package:flutter/material.dart';
+
+import '../aonw_tokens.dart';
+import 'aonw_toolbar_icon.dart';
+
+export 'aonw_toolbar_icon.dart';
+
+/// A selection action chip with the same geometry as flame_4x's toolbar.
+final class AonwToolbarButton extends StatefulWidget {
+  const AonwToolbarButton({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+    this.selected = false,
+    this.information = false,
+    this.prominent = false,
+    this.danger = false,
+    this.autofocus = false,
+    this.color,
+    this.badgeLabel,
+    this.showLabel = false,
+    super.key,
+  });
+
+  final String tooltip;
+  final AonwToolbarIconData icon;
+  final VoidCallback? onPressed;
+  final bool selected;
+  final bool information;
+  final bool prominent;
+  final bool danger;
+  final bool autofocus;
+  final Color? color;
+  final String? badgeLabel;
+  final bool showLabel;
+
+  @override
+  State<AonwToolbarButton> createState() => _ToolbarButtonState();
+}
+
+final class _ToolbarButtonState extends State<AonwToolbarButton> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = _ToolbarButtonStyle(widget);
+    return Tooltip(
+      message: widget.tooltip,
+      child: Semantics(
+        label: widget.tooltip,
+        button: true,
+        enabled: widget.onPressed != null,
+        selected: widget.selected,
+        onTap: widget.onPressed,
+        child: ExcludeSemantics(
+          child: AnimatedOpacity(
+            opacity: widget.onPressed != null
+                ? 1
+                : widget.information
+                ? 0.44
+                : 0.42,
+            duration: AonwMotion.snap,
+            child: AnimatedContainer(
+              duration: AonwMotion.snap,
+              curve: AonwMotion.enter,
+              width: _width,
+              height: AonwSizes.minimumInteractive,
+              decoration: style.decoration(focused: _focused),
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: widget.onPressed,
+                  autofocus: widget.autofocus,
+                  canRequestFocus: widget.onPressed != null,
+                  onFocusChange: _focusChanged,
+                  borderRadius: BorderRadius.circular(AonwRadii.chip),
+                  hoverColor: style.accent.withAlpha(22),
+                  focusColor: style.accent.withAlpha(28),
+                  splashColor: style.accent.withAlpha(42),
+                  child: _content(style),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _focusChanged(bool focused) {
+    if (_focused != focused) setState(() => _focused = focused);
+  }
+
+  double get _width {
+    if (!widget.showLabel) return AonwSizes.minimumInteractive;
+    if (widget.tooltip.length > 24) return 304;
+    return widget.tooltip.length > 14 ? 216 : 136;
+  }
+
+  Widget _content(_ToolbarButtonStyle style) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      Center(child: _mainContent(style)),
+      if (widget.badgeLabel case final badge?)
+        Positioned(
+          top: -5,
+          right: -5,
+          child: _ToolbarButtonBadge(
+            label: badge,
+            color: style.accent,
+            includeShadow: !widget.information,
+          ),
+        ),
+    ],
+  );
+
+  Widget _mainContent(_ToolbarButtonStyle style) {
+    final icon = AonwToolbarIcon(
+      widget.icon,
+      color: style.foreground,
+      size: widget.information || widget.showLabel ? 20 : 28,
+    );
+    if (!widget.showLabel) return icon;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          icon,
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              widget.tooltip,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AonwTextStyles.actionLabel.copyWith(
+                color: style.foreground,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+final class _ToolbarButtonStyle {
+  const _ToolbarButtonStyle(this.button);
+
+  final AonwToolbarButton button;
+
+  Color get _baseAccent =>
+      button.color ??
+      (button.information ? AonwColorTokens.textMuted : AonwColorTokens.brand);
+
+  Color get _selectedAccent =>
+      button.information ? _baseAccent : AonwColorTokens.brand;
+
+  Color get _dangerFill =>
+      Color.lerp(AonwColorTokens.danger, AonwColorTokens.copper, 0.18)!;
+
+  Color get accent {
+    if (button.danger) return _dangerFill;
+    return button.selected ? _selectedAccent : _baseAccent;
+  }
+
+  Color get foreground {
+    if (button.danger) return Colors.black;
+    if (button.selected) return AonwColorTokens.background;
+    return button.information
+        ? accent
+        : Color.lerp(accent, Colors.white, 0.22)!;
+  }
+
+  Color get fill {
+    if (button.danger) return _dangerFill.withAlpha(245);
+    if (button.selected) return accent.withAlpha(235);
+    if (button.prominent) {
+      return Color.lerp(AonwColorTokens.surface, accent, 0.18)!.withAlpha(230);
+    }
+    return AonwColorTokens.surface.withAlpha(210);
+  }
+
+  Color get borderColor {
+    if (button.danger) {
+      return Color.lerp(
+        const Color(0xFF5A2425),
+        AonwColorTokens.copperDeep,
+        0.22,
+      )!;
+    }
+    return accent.withAlpha(_highlighted ? 220 : 160);
+  }
+
+  double get _borderWidth {
+    if (button.danger) return button.selected ? 1.8 : 1.6;
+    if (button.selected) return 2;
+    return button.prominent ? 1.7 : 1.2;
+  }
+
+  bool get _highlighted => button.selected || button.prominent;
+  bool get _raised => _highlighted || button.danger;
+  double get _shadowBlur => button.selected
+      ? 20
+      : _raised
+      ? 18
+      : 12;
+  double get _shadowOffset => button.selected
+      ? 6
+      : _raised
+      ? 7
+      : 4;
+
+  BoxDecoration decoration({required bool focused}) => BoxDecoration(
+    color: fill,
+    borderRadius: BorderRadius.circular(AonwRadii.chip),
+    border: Border.all(
+      color: focused ? AonwColorTokens.textBright : borderColor,
+      width: focused ? 2 : _borderWidth,
+    ),
+    boxShadow: [
+      BoxShadow(
+        color: Colors.black.withAlpha(_raised ? 115 : 80),
+        blurRadius: _shadowBlur,
+        offset: Offset(0, _shadowOffset),
+      ),
+      if (_highlighted && button.onPressed != null && !button.danger)
+        BoxShadow(
+          color: accent.withAlpha(button.selected ? 90 : 78),
+          blurRadius: _shadowBlur,
+        ),
+    ],
+  );
+}
+
+final class _ToolbarButtonBadge extends StatelessWidget {
+  const _ToolbarButtonBadge({
+    required this.label,
+    required this.color,
+    required this.includeShadow,
+  });
+
+  final String label;
+  final Color color;
+  final bool includeShadow;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: color.withAlpha(235),
+      borderRadius: BorderRadius.circular(AonwRadii.pill),
+      border: Border.all(color: AonwColorTokens.background.withAlpha(220)),
+      boxShadow: includeShadow
+          ? [
+              BoxShadow(
+                color: Colors.black.withAlpha(115),
+                blurRadius: 20,
+                offset: const Offset(0, 6),
+              ),
+            ]
+          : null,
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: AonwColorTokens.background,
+          fontSize: 10,
+          fontWeight: FontWeight.w900,
+          fontFeatures: AonwTypography.tabularFigures,
+        ),
+      ),
+    ),
+  );
+}
