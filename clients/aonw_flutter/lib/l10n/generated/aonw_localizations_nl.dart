@@ -4232,4 +4232,30 @@ class AonwLocalizationsNl extends AonwLocalizations {
 
   @override
   String get bottomToolbarResolvingTurn => 'De beurt oplossen';
+
+  @override
+  String get armyTitle => 'Leger';
+
+  @override
+  String get armyEmpty => 'Dit leger heeft geen troepen.';
+
+  @override
+  String get armyUndisclosed =>
+      'De samenstelling van het leger is niet onthuld.';
+
+  @override
+  String get armyUnknownTroop => 'Onbekende troep';
+
+  @override
+  String get armyClose => 'Terug naar eenheid';
+
+  @override
+  String armyDetachTroop(String troop) {
+    return '$troop afsplitsen';
+  }
+
+  @override
+  String armyTroopCount(String troop, String count) {
+    return '$troop: $count';
+  }
 }

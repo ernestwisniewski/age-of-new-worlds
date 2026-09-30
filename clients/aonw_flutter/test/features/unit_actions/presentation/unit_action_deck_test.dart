@@ -145,7 +145,19 @@ void main() {
     expect(find.textContaining('city-2'), findsNothing);
     expect(find.textContaining('unrevealed-id'), findsNothing);
     expect(find.textContaining('Move to city · City (9)'), findsNWidgets(2));
-    expect(find.textContaining('Detach troop · Warrior'), findsOneWidget);
+    expect(find.textContaining('Detach troop'), findsNothing);
+    for (final kind in LogisticsTroopKindView.values) {
+      expect(
+        find.byKey(
+          ValueKey<(String, String, Object)>((
+            'unit-logistics',
+            'detachTroop',
+            kind,
+          )),
+        ),
+        findsNothing,
+      );
+    }
     await tester.ensureVisible(find.textContaining('Auto explore · 8'));
     await tester.tap(find.textContaining('Auto explore · 8'));
     expect(dispatched, isA<AutoExploreActionView>());

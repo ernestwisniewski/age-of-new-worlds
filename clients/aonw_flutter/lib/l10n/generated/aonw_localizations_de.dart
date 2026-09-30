@@ -4252,4 +4252,29 @@ class AonwLocalizationsDe extends AonwLocalizations {
 
   @override
   String get bottomToolbarResolvingTurn => 'Zug wird ausgewertet';
+
+  @override
+  String get armyTitle => 'Armee';
+
+  @override
+  String get armyEmpty => 'Diese Armee hat keine Truppen.';
+
+  @override
+  String get armyUndisclosed => 'Die Zusammensetzung der Armee ist unbekannt.';
+
+  @override
+  String get armyUnknownTroop => 'Unbekannte Truppe';
+
+  @override
+  String get armyClose => 'Zur Einheit zurück';
+
+  @override
+  String armyDetachTroop(String troop) {
+    return '$troop abtrennen';
+  }
+
+  @override
+  String armyTroopCount(String troop, String count) {
+    return '$troop: $count';
+  }
 }

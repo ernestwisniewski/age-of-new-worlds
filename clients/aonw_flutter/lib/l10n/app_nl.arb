@@ -1694,5 +1694,12 @@
   "turnActionCityProductionLabel": "{cityName}-productie",
   "turnActionResearchLabel": "Kies voor onderzoek",
   "turnWorkLoadingTooltip": "Beurtacties laden",
-  "bottomToolbarResolvingTurn": "De beurt oplossen"
+  "bottomToolbarResolvingTurn": "De beurt oplossen",
+  "armyTitle": "Leger",
+  "armyEmpty": "Dit leger heeft geen troepen.",
+  "armyUndisclosed": "De samenstelling van het leger is niet onthuld.",
+  "armyUnknownTroop": "Onbekende troep",
+  "armyClose": "Terug naar eenheid",
+  "armyDetachTroop": "{troop} afsplitsen",
+  "armyTroopCount": "{troop}: {count}"
 }

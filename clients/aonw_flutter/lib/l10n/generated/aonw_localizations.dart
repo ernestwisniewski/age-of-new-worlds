@@ -3779,6 +3779,48 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'Resolving turn'**
   String get bottomToolbarResolvingTurn;
+
+  /// No description provided for @armyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Army'**
+  String get armyTitle;
+
+  /// No description provided for @armyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This army has no troops.'**
+  String get armyEmpty;
+
+  /// No description provided for @armyUndisclosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Army composition is undisclosed.'**
+  String get armyUndisclosed;
+
+  /// No description provided for @armyUnknownTroop.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown troop'**
+  String get armyUnknownTroop;
+
+  /// No description provided for @armyClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to unit'**
+  String get armyClose;
+
+  /// No description provided for @armyDetachTroop.
+  ///
+  /// In en, this message translates to:
+  /// **'Detach {troop}'**
+  String armyDetachTroop(String troop);
+
+  /// No description provided for @armyTroopCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{troop}: {count}'**
+  String armyTroopCount(String troop, String count);
 }
 
 class _AonwLocalizationsDelegate

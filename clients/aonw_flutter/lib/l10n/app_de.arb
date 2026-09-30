@@ -1694,5 +1694,12 @@
   "turnActionCityProductionLabel": "Produktion von {cityName}",
   "turnActionResearchLabel": "Forschung wählen",
   "turnWorkLoadingTooltip": "Zugaktionen werden geladen",
-  "bottomToolbarResolvingTurn": "Zug wird ausgewertet"
+  "bottomToolbarResolvingTurn": "Zug wird ausgewertet",
+  "armyTitle": "Armee",
+  "armyEmpty": "Diese Armee hat keine Truppen.",
+  "armyUndisclosed": "Die Zusammensetzung der Armee ist unbekannt.",
+  "armyUnknownTroop": "Unbekannte Truppe",
+  "armyClose": "Zur Einheit zurück",
+  "armyDetachTroop": "{troop} abtrennen",
+  "armyTroopCount": "{troop}: {count}"
 }

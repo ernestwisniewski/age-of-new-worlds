@@ -1080,5 +1080,12 @@
   "turnActionCityProductionLabel": "{cityName} produkcja",
   "turnActionResearchLabel": "Wybierz badanie",
   "turnWorkLoadingTooltip": "Wczytywanie akcji tury",
-  "bottomToolbarResolvingTurn": "Rozliczanie tury"
+  "bottomToolbarResolvingTurn": "Rozliczanie tury",
+  "armyTitle": "Armia",
+  "armyEmpty": "Ta armia nie ma oddziałów.",
+  "armyUndisclosed": "Skład armii nie został ujawniony.",
+  "armyUnknownTroop": "Nieznany oddział",
+  "armyClose": "Powrót do jednostki",
+  "armyDetachTroop": "Odłącz: {troop}",
+  "armyTroopCount": "{troop}: {count}"
 }

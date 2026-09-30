@@ -48,6 +48,19 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
     onPressed: onInspect,
   );
 
+  List<Widget> _unitInspectionActions(BuildContext context) => [
+    _inspectAction(context),
+    if (ArmyDetailPanel.supportsInspection(unit))
+      AonwToolbarButton(
+        key: const ValueKey('open-army'),
+        tooltip: context.aonwL10n.armyTitle,
+        icon: AonwToolbarIconData.army,
+        selected: unitPanelView == _UnitPanelView.army,
+        focusNode: armyFocusNode,
+        onPressed: onToggleArmyDetail,
+      ),
+  ];
+
   List<List<Widget>> _hexGroups(BuildContext context) => [
     [_inspectAction(context)],
     _cityActions(context),
@@ -111,7 +124,7 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
       _workerActions(context),
       _artifactActions(context),
     ],
-    [_inspectAction(context)],
+    _unitInspectionActions(context),
     ..._routineUnitGroups(context),
   ];
 

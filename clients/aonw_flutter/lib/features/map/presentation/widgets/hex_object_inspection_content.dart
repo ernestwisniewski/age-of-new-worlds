@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/l10n.dart';
+import '../../../army/presentation/army_detail_panel.dart';
 import '../../../artifacts/presentation/artifact_copy.dart';
 import '../../../artifacts/presentation/artifact_icon.dart';
 import '../../application/hex_inspection_state.dart';
@@ -81,6 +82,8 @@ final class HexObjectInspectionContent extends StatelessWidget {
         Text(
           '${l10n.cityText('health')}: ${maximum == null ? '$health' : '$health/$maximum'}',
         ),
+      if (ArmyDetailPanel.supportsInspection(unit))
+        ArmyDetailPanel(unit: unit, player: player),
     ];
   }
 }

@@ -4146,4 +4146,29 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String get bottomToolbarResolvingTurn => 'Rozliczanie tury';
+
+  @override
+  String get armyTitle => 'Armia';
+
+  @override
+  String get armyEmpty => 'Ta armia nie ma oddziałów.';
+
+  @override
+  String get armyUndisclosed => 'Skład armii nie został ujawniony.';
+
+  @override
+  String get armyUnknownTroop => 'Nieznany oddział';
+
+  @override
+  String get armyClose => 'Powrót do jednostki';
+
+  @override
+  String armyDetachTroop(String troop) {
+    return 'Odłącz: $troop';
+  }
+
+  @override
+  String armyTroopCount(String troop, String count) {
+    return '$troop: $count';
+  }
 }

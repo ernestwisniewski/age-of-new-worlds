@@ -16,11 +16,16 @@ final class _MapSelectionPanel extends StatelessWidget {
     required this.cityPanelController,
     required this.detailRequest,
     required this.onOpenCityDetail,
+    required this.unitPanelView,
+    required this.onToggleArmyDetail,
+    required this.onCloseArmyDetail,
+    required this.armyFocusNode,
     required this.onToggleMoveTargeting,
     required this.onStartAttackTargeting,
     required this.attackFocusNode,
     required this.onUnitAction,
     required this.onUnitLogistics,
+    required this.onArmyDetach,
     required this.onWorkerAction,
     required this.onWorkerOpenChanged,
     required this.onWorkerPreview,
@@ -51,11 +56,16 @@ final class _MapSelectionPanel extends StatelessWidget {
   final CityPanelController cityPanelController;
   final Object? detailRequest;
   final ValueChanged<CityPanelView> onOpenCityDetail;
+  final _UnitPanelView unitPanelView;
+  final VoidCallback onToggleArmyDetail;
+  final VoidCallback onCloseArmyDetail;
+  final FocusNode armyFocusNode;
   final VoidCallback? onToggleMoveTargeting;
   final VoidCallback? onStartAttackTargeting;
   final FocusNode attackFocusNode;
   final ValueChanged<UnitActionKindView> onUnitAction;
   final ValueChanged<UnitLogisticsActionView> onUnitLogistics;
+  final ValueChanged<UnitLogisticsActionView>? onArmyDetach;
   final ValueChanged<WorkerActionView> onWorkerAction;
   final ValueChanged<bool> onWorkerOpenChanged;
   final ValueChanged<FieldImprovementKind> onWorkerPreview;
@@ -72,20 +82,25 @@ final class _MapSelectionPanel extends StatelessWidget {
   final ValueChanged<ArtifactActionView> onArtifactAction;
 
   @override
-  Widget build(BuildContext context) => MapSelectionSection(
-    title: _title(context.aonwL10n),
-    leading: _thumbnail(context),
-    subtitle: _subtitle(context.aonwL10n),
-    contextLabels: _contextLabels(context.aonwL10n),
-    onInspectContext: onInspect,
-    toolbar: _toolbar(context),
-    detailRequest: detailRequest,
-    actions: actions?.confirmation,
-    headerAction: _decisionOwnsToolbar ? actions?.cancel : null,
-    identity: selectionIdentity,
-    decisionOpen: _decisionOpen,
-    child: _details(),
-  );
+  Widget build(BuildContext context) {
+    if (_useCompactArmy(context)) {
+      return _compactArmy(context);
+    }
+    return MapSelectionSection(
+      title: _title(context.aonwL10n),
+      leading: _thumbnail(context),
+      subtitle: _subtitle(context.aonwL10n),
+      contextLabels: _contextLabels(context.aonwL10n),
+      onInspectContext: onInspect,
+      toolbar: _toolbar(context),
+      detailRequest: detailRequest,
+      actions: actions?.confirmation,
+      headerAction: _decisionOwnsToolbar ? actions?.cancel : null,
+      identity: selectionIdentity,
+      decisionOpen: _decisionOpen,
+      child: _details(),
+    );
+  }
 
   bool get _decisionOpen =>
       interaction.route != null ||
@@ -96,7 +111,21 @@ final class _MapSelectionPanel extends StatelessWidget {
       interaction.worker?.actionsOpen == true ||
       _feedbackOpen;
 
-  Widget _details() => Column(
+  Widget _details() {
+    if (unitPanelView == _UnitPanelView.army && unit != null) {
+      return ArmyDetailPanel(
+        unit: unit!,
+        player: player,
+        logistics: interaction.unitLogistics,
+        enabled: _commandsEnabled && interaction.combat?.commandPending != true,
+        onDetach: onArmyDetach,
+        onClose: onCloseArmyDetail,
+      );
+    }
+    return _summaryDetails();
+  }
+
+  Widget _summaryDetails() => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [

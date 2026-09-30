@@ -1694,5 +1694,12 @@
   "turnActionCityProductionLabel": "Production {cityName}",
   "turnActionResearchLabel": "Choisir la recherche",
   "turnWorkLoadingTooltip": "Chargement des actions du tour",
-  "bottomToolbarResolvingTurn": "Résolution du tour"
+  "bottomToolbarResolvingTurn": "Résolution du tour",
+  "armyTitle": "Armée",
+  "armyEmpty": "Cette armée ne contient aucune troupe.",
+  "armyUndisclosed": "La composition de cette armée est inconnue.",
+  "armyUnknownTroop": "Troupe inconnue",
+  "armyClose": "Revenir à l’unité",
+  "armyDetachTroop": "Détacher : {troop}",
+  "armyTroopCount": "{troop} : {count}"
 }

@@ -354,17 +354,6 @@ List<Widget> _logisticsButtons(
       Icons.storefront_outlined,
     );
   }
-  for (final option in options.detachments) {
-    add(
-      DetachTroopActionView(
-        unitId: options.unitId,
-        troopKind: option.troopKind,
-      ),
-      '${l10n.unitActionLabel('detachTroop')} · '
-      '${l10n.presentationName(option.troopKind.name)}',
-      Icons.call_split,
-    );
-  }
   return buttons;
 }
 

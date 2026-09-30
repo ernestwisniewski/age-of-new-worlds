@@ -1694,5 +1694,12 @@
   "turnActionCityProductionLabel": "producción de {cityName}",
   "turnActionResearchLabel": "Elegir investigación",
   "turnWorkLoadingTooltip": "Cargando acciones del turno",
-  "bottomToolbarResolvingTurn": "Resolviendo turno"
+  "bottomToolbarResolvingTurn": "Resolviendo turno",
+  "armyTitle": "Ejército",
+  "armyEmpty": "Este ejército no tiene tropas.",
+  "armyUndisclosed": "La composición del ejército no se ha revelado.",
+  "armyUnknownTroop": "Tropa desconocida",
+  "armyClose": "Volver a la unidad",
+  "armyDetachTroop": "Separar: {troop}",
+  "armyTroopCount": "{troop}: {count}"
 }

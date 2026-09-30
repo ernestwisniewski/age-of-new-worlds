@@ -208,7 +208,7 @@ void main() {
             onLogistics: (_) => commands++,
           );
           final controls = find.byType(AonwToolbarButton);
-          expect(controls, hasOrder ? findsOneWidget : findsNWidgets(8));
+          expect(controls, hasOrder ? findsOneWidget : findsNWidgets(6));
           for (final element in controls.evaluate()) {
             final control = element.widget as AonwToolbarButton;
             expect(control.onPressed, isNull, reason: condition);
@@ -222,7 +222,7 @@ void main() {
   );
 
   testWidgets(
-    'logistics buttons preserve projected unit, destination and troop identities',
+    'logistics buttons preserve destinations and leave detach in Army inspection',
     (tester) async {
       final routine = <UnitActionKindView>[];
       final logistics = <UnitLogisticsActionView>[];
@@ -239,19 +239,20 @@ void main() {
       );
       expect(find.byTooltip('Assign trade route · City (18)'), findsOneWidget);
       expect(find.byTooltip('Move to city · Kraków (9)'), findsOneWidget);
-      expect(find.byTooltip('Detach troop · Warrior'), findsOneWidget);
-      expect(find.byTooltip('Detach troop · Settler'), findsOneWidget);
+      expect(find.byTooltip('Detach troop · Warrior'), findsNothing);
+      expect(find.byTooltip('Detach troop · Settler'), findsNothing);
+      for (final kind in LogisticsTroopKindView.values) {
+        expect(find.byKey(_logisticsKey('detachTroop', kind)), findsNothing);
+      }
       for (final key in [
         _logisticsKey('autoExplore', _unitId),
         _logisticsKey('merchantRoute', 'city-1'),
         _logisticsKey('merchantRoute', 'hidden-city'),
         _logisticsKey('merchantTravel', 'city-1'),
-        _logisticsKey('detachTroop', LogisticsTroopKindView.warrior),
-        _logisticsKey('detachTroop', LogisticsTroopKindView.settler),
       ]) {
         await tester.tap(find.byKey(key));
       }
-      expect(logistics, hasLength(6));
+      expect(logistics, hasLength(4));
       expect(logistics.map((action) => action.unitId), everyElement(_unitId));
       expect(logistics[0], isA<AutoExploreActionView>());
       expect(
@@ -265,14 +266,6 @@ void main() {
       expect(
         (logistics[3] as MoveMerchantToCityActionView).destinationCityId,
         'city-1',
-      );
-      expect(
-        (logistics[4] as DetachTroopActionView).troopKind,
-        LogisticsTroopKindView.warrior,
-      );
-      expect(
-        (logistics[5] as DetachTroopActionView).troopKind,
-        LogisticsTroopKindView.settler,
       );
       await tester.tap(_routine(UnitActionKindView.skip));
       await tester.tap(_routine(UnitActionKindView.fortify));
@@ -332,7 +325,7 @@ void main() {
           onLogistics: (_) => commands++,
         );
         final controls = find.byType(AonwToolbarButton);
-        expect(controls, hasOrder ? findsOneWidget : findsNWidgets(8));
+        expect(controls, hasOrder ? findsOneWidget : findsNWidgets(6));
         for (final element in controls.evaluate()) {
           final control = element.widget as AonwToolbarButton;
           expect(control.onPressed, isNull);

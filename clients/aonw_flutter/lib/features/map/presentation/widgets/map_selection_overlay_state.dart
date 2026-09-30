@@ -4,6 +4,8 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
     with WidgetsBindingObserver {
   final _cityPanelController = CityPanelController();
   var _detailRevision = 0;
+  _UnitPanelView _unitPanelView = _UnitPanelView.summary;
+  final _armyActionFocus = FocusNode(debugLabel: 'AoNW Army inspection');
   final _attackActionFocus = FocusNode(debugLabel: 'AoNW Attack action');
   late final _attackPointerHandler = _attackFocusPointer;
   late final _attackKeyHandler = _attackFocusKeyboard;
@@ -43,7 +45,12 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
     _updateAttackFocusRestoration(oldWidget, identity);
     if (_selectionIdentity != identity) {
       _cityPanelController.value = CityPanelView.summary;
+      _unitPanelView = _UnitPanelView.summary;
       _detailRevision = 0;
+    }
+    if (!ArmyDetailPanel.supportsInspection(_selectedUnit) ||
+        interaction.attackTargeting != null) {
+      _unitPanelView = _UnitPanelView.summary;
     }
     _selectionIdentity = identity;
   }
@@ -68,6 +75,7 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
     _cityPanelController.dispose();
     _stopAttackFocusObservation();
     _attackActionFocus.dispose();
+    _armyActionFocus.dispose();
     super.dispose();
   }
 
@@ -76,6 +84,12 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
     _detailRevision++;
   });
 
+  void _transitionUnitPanel(_UnitPanelView view, {bool expand = false}) =>
+      setState(() {
+        _unitPanelView = view;
+        if (expand) _detailRevision++;
+      });
+
   @override
   Widget build(BuildContext context) {
     final selected = interaction.selected;
@@ -83,11 +97,20 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
       return MapBottomDockLayout.commandOf(context) ?? const SizedBox.shrink();
     }
     return _withCombatPreview(
-      MapGamepadRegion(
-        section: MapHudSection.selectionActions,
-        child: FirstTurnGuideTarget(
-          anchor: FirstTurnGuideAnchor.selection,
-          child: _panel(context, selected),
+      Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onKeyEvent: _onArmyKeyEvent,
+        child: MapGamepadRegion(
+          section: MapHudSection.selectionActions,
+          priority: _armyDetailOpen
+              ? MapGamepadPriority.panel
+              : MapGamepadPriority.hud,
+          onCancel: _armyDetailOpen ? _closeArmyDetail : null,
+          child: FirstTurnGuideTarget(
+            anchor: FirstTurnGuideAnchor.selection,
+            child: _panel(context, selected),
+          ),
         ),
       ),
     );
@@ -108,6 +131,10 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
         cityPanelController: _cityPanelController,
         detailRequest: _detailRevision == 0 ? null : _detailRevision,
         onOpenCityDetail: _openCityDetail,
+        unitPanelView: _unitPanelView,
+        onToggleArmyDetail: _toggleArmyDetail,
+        onCloseArmyDetail: _closeArmyDetail,
+        armyFocusNode: _armyActionFocus,
         actions: _selectionActions(interaction, controller),
         onToggleMoveTargeting: controller.canToggleMoveTargeting
             ? controller.toggleMoveTargeting
@@ -118,6 +145,7 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
         attackFocusNode: _attackActionFocus,
         onUnitAction: controller.executeUnitAction,
         onUnitLogistics: controller.executeUnitLogistics,
+        onArmyDetach: _armyDetachCallback,
         onWorkerAction: controller.executeWorkerAction,
         onWorkerOpenChanged: controller.setWorkerActionsOpen,
         onWorkerPreview: _previewWorker,

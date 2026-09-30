@@ -1380,5 +1380,29 @@
   },
   "turnActionResearchLabel": "Choose research",
   "turnWorkLoadingTooltip": "Loading turn actions",
-  "bottomToolbarResolvingTurn": "Resolving turn"
+  "bottomToolbarResolvingTurn": "Resolving turn",
+  "armyTitle": "Army",
+  "armyEmpty": "This army has no troops.",
+  "armyUndisclosed": "Army composition is undisclosed.",
+  "armyUnknownTroop": "Unknown troop",
+  "armyClose": "Return to unit",
+  "armyDetachTroop": "Detach {troop}",
+  "armyTroopCount": "{troop}: {count}",
+  "@armyDetachTroop": {
+    "placeholders": {
+      "troop": {
+        "type": "String"
+      }
+    }
+  },
+  "@armyTroopCount": {
+    "placeholders": {
+      "troop": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }
