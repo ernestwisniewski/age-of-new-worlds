@@ -30,6 +30,7 @@ final class EmpireOverviewPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
     return AonwPanel(
+      opaque: true,
       semanticLabel: l10n.commonEmpire,
       maxWidth: 860,
       child: Column(
@@ -54,6 +55,7 @@ final class EmpireOverviewPanel extends StatelessWidget {
               EmpireOverviewReady(:final view) => _content(view),
               EmpireOverviewFailure() => SingleChildScrollView(
                 child: Column(
+                  spacing: AonwSpacing.sm,
                   children: [
                     Text(l10n.empireText('failed')),
                     TextButton(onPressed: onRetry, child: Text(l10n.retry)),
@@ -75,6 +77,7 @@ final class EmpireOverviewPanel extends StatelessWidget {
 
   Widget _content(EmpireOverviewView view) => ListView(
     key: const ValueKey('empire-overview-scroll'),
+    padding: const EdgeInsets.only(bottom: AonwSpacing.sm),
     children: [
       EmpireStatistics(view: view),
       const SizedBox(height: AonwSpacing.lg),

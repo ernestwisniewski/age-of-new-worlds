@@ -120,6 +120,7 @@ final class _ObjectivePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
     return AonwPanel(
+      opaque: true,
       semanticLabel: l10n.objectivesTitle,
       maxWidth: 520,
       child: CustomScrollView(
@@ -145,10 +146,12 @@ final class _ObjectivePanel extends StatelessWidget {
                     ),
                   ],
                 ),
+                const SizedBox(height: AonwSpacing.md),
                 VictoryGuidanceCard(
                   guidance: guidance,
                   playerNames: playerNames,
                 ),
+                const SizedBox(height: AonwSpacing.md),
                 Text(l10n.objectivesAuthoredRules),
                 const SizedBox(height: AonwSpacing.sm),
               ],

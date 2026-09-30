@@ -34,7 +34,6 @@ final class HexInspectionContent extends StatelessWidget {
               '${l10n.hexInspectionDescription(view.kind.name)} '
               '${l10n.hexInspectionRecommendationDetail(view.recommendation.name)}',
             ),
-            const SizedBox(height: 6),
             HexInspectionYield(value: view.yieldValue),
             if (view.hasRiver) Text(l10n.hexInspectionText('riverBonus')),
             if (view.yieldValue.defense > 0)

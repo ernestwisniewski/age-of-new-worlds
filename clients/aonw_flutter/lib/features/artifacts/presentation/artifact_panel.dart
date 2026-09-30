@@ -49,42 +49,45 @@ final class ArtifactPanel extends StatelessWidget {
     }
     return FocusTraversalGroup(
       policy: OrderedTraversalPolicy(),
-      child: Column(
-        key: const ValueKey('artifact-panel'),
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: AonwSpacing.md),
-          Text(
-            copy.text(ArtifactText.title),
-            style: Theme.of(context).textTheme.labelLarge,
-          ),
-          ..._artifactRows(context, copy, artifacts),
-          if (mapArtifact != null && unit != null)
-            _excavationButton(copy, acceptsInput, unit!),
-          if (_hasCarriedArtifact && city?.ownedDetails != null)
-            _storageButton(copy, acceptsInput, unit!),
-          for (final artifact in storedArtifacts)
-            _ArtifactTradeEditor(
-              key: ValueKey(('artifact-trade', artifact.id)),
-              artifact: artifact,
-              counterpartPlayerIds: player.diplomaticCounterpartPlayerIds,
-              playerNames: _playerNames,
-              enabled: acceptsInput && city?.ownedDetails != null,
-              onAction: onAction,
-            ),
-          if (state.commandPending)
-            AonwProgressIndicator(
-              semanticLabel: copy.text(ArtifactText.executing),
-              compact: true,
-            ),
-          if (state.failure case final failure?)
+      child: Padding(
+        padding: const EdgeInsets.only(top: AonwSpacing.md),
+        child: Column(
+          key: const ValueKey('artifact-panel'),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AonwSpacing.sm,
+          children: [
             Text(
-              copy.failure(failure),
-              key: const ValueKey('artifact-error'),
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+              copy.text(ArtifactText.title),
+              style: Theme.of(context).textTheme.labelLarge,
             ),
-        ],
+            ..._artifactRows(context, copy, artifacts),
+            if (mapArtifact != null && unit != null)
+              _excavationButton(copy, acceptsInput, unit!),
+            if (_hasCarriedArtifact && city?.ownedDetails != null)
+              _storageButton(copy, acceptsInput, unit!),
+            for (final artifact in storedArtifacts)
+              _ArtifactTradeEditor(
+                key: ValueKey(('artifact-trade', artifact.id)),
+                artifact: artifact,
+                counterpartPlayerIds: player.diplomaticCounterpartPlayerIds,
+                playerNames: _playerNames,
+                enabled: acceptsInput && city?.ownedDetails != null,
+                onAction: onAction,
+              ),
+            if (state.commandPending)
+              AonwProgressIndicator(
+                semanticLabel: copy.text(ArtifactText.executing),
+                compact: true,
+              ),
+            if (state.failure case final failure?)
+              Text(
+                copy.failure(failure),
+                key: const ValueKey('artifact-error'),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -105,24 +108,21 @@ final class ArtifactPanel extends StatelessWidget {
     List<WorldArtifactView> artifacts,
   ) => [
     for (final artifact in artifacts)
-      Padding(
-        padding: const EdgeInsets.only(top: AonwSpacing.xs),
-        child: Semantics(
-          label: copy.artifactName(artifact.kind),
-          value: copy.location(artifact.location, player),
-          excludeSemantics: true,
-          child: Row(
-            children: [
-              ArtifactIcon(kind: artifact.kind),
-              const SizedBox(width: AonwSpacing.sm),
-              Expanded(
-                child: Text(
-                  '${copy.artifactName(artifact.kind)} · '
-                  '${copy.location(artifact.location, player)}',
-                ),
+      Semantics(
+        label: copy.artifactName(artifact.kind),
+        value: copy.location(artifact.location, player),
+        excludeSemantics: true,
+        child: Row(
+          children: [
+            ArtifactIcon(kind: artifact.kind),
+            const SizedBox(width: AonwSpacing.sm),
+            Expanded(
+              child: Text(
+                '${copy.artifactName(artifact.kind)} · '
+                '${copy.location(artifact.location, player)}',
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
   ];

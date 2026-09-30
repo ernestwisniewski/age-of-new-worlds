@@ -42,47 +42,62 @@ final class _ArtifactTradeEditorState extends State<_ArtifactTradeEditor> {
     final copy = ArtifactCopy.of(context);
     final target = _resolvedTarget;
     final canTrade = widget.enabled && target != null;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        DropdownButtonFormField<String>(
-          key: ValueKey(('artifact-trade-target', widget.artifact.id)),
-          initialValue: target,
-          isExpanded: true,
-          decoration: InputDecoration(
-            labelText: copy.text(ArtifactText.targetPlayer),
-          ),
-          items: [
-            for (final playerId in widget.counterpartPlayerIds)
-              DropdownMenuItem(
-                value: playerId,
-                child: Text(copy.participant(playerId, widget.playerNames)),
+    return Card.outlined(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(AonwSpacing.md),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AonwSpacing.md,
+          children: [
+            Text(
+              copy.artifactName(widget.artifact.kind),
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            _targetField(copy, target),
+            TextField(
+              key: ValueKey(('artifact-trade-gold', widget.artifact.id)),
+              controller: _goldController,
+              enabled: widget.enabled,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: InputDecoration(
+                labelText: copy.text(ArtifactText.offeredGold),
               ),
+            ),
+            OutlinedButton.icon(
+              key: ValueKey(('trade-artifact', widget.artifact.id)),
+              onPressed: canTrade ? _trade : null,
+              icon: const Icon(Icons.swap_horiz),
+              label: Text(copy.text(ArtifactText.trade)),
+            ),
           ],
-          onChanged: widget.enabled
-              ? (value) => setState(() => _targetPlayerId = value)
-              : null,
         ),
-        TextField(
-          key: ValueKey(('artifact-trade-gold', widget.artifact.id)),
-          controller: _goldController,
-          enabled: widget.enabled,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: InputDecoration(
-            labelText: copy.text(ArtifactText.offeredGold),
-          ),
-        ),
-        OutlinedButton.icon(
-          key: ValueKey(('trade-artifact', widget.artifact.id)),
-          onPressed: canTrade ? _trade : null,
-          icon: const Icon(Icons.swap_horiz),
-          label: Text(copy.text(ArtifactText.trade)),
-        ),
-      ],
+      ),
     );
   }
+
+  Widget _targetField(ArtifactCopy copy, String? target) =>
+      DropdownButtonFormField<String>(
+        key: ValueKey(('artifact-trade-target', widget.artifact.id)),
+        initialValue: target,
+        isExpanded: true,
+        itemHeight: null,
+        decoration: InputDecoration(
+          labelText: copy.text(ArtifactText.targetPlayer),
+        ),
+        items: [
+          for (final playerId in widget.counterpartPlayerIds)
+            DropdownMenuItem(
+              value: playerId,
+              child: Text(copy.participant(playerId, widget.playerNames)),
+            ),
+        ],
+        onChanged: widget.enabled
+            ? (value) => setState(() => _targetPlayerId = value)
+            : null,
+      );
 
   String? get _resolvedTarget =>
       widget.counterpartPlayerIds.contains(_targetPlayerId)

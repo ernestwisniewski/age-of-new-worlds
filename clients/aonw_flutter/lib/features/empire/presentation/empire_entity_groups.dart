@@ -33,11 +33,13 @@ final class EmpireEntityGroups extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l10n.unitsSection, style: AonwTextStyles.cardTitle),
+        const SizedBox(height: AonwSpacing.sm),
         if (groups.isEmpty) Text(l10n.empireUnitsEmptyBody),
         for (final group in groups.entries)
           ExpansionTile(
             key: ValueKey(('empire-unit-group', group.key)),
             tilePadding: EdgeInsets.zero,
+            childrenPadding: const EdgeInsets.only(bottom: AonwSpacing.sm),
             leading: AonwSpriteThumbnail(
               frame: SpriteFrameId('unit.${group.key.name}.idle.0'),
               size: 40,
@@ -49,6 +51,7 @@ final class EmpireEntityGroups extends StatelessWidget {
           ),
         const SizedBox(height: AonwSpacing.md),
         Text(l10n.commonCities, style: AonwTextStyles.cardTitle),
+        const SizedBox(height: AonwSpacing.sm),
         if (view.cities.isEmpty) Text(l10n.empireCitiesEmptyBody),
         for (final city in view.cities) _city(context, city),
       ],
@@ -82,6 +85,7 @@ final class EmpireEntityGroups extends StatelessWidget {
     return ExpansionTile(
       key: ValueKey(('empire-city', city.id)),
       tilePadding: EdgeInsets.zero,
+      childrenPadding: const EdgeInsets.all(AonwSpacing.sm),
       leading: AonwSpriteThumbnail(
         frame: MapSpriteCatalog.city(city),
         size: 48,
@@ -95,6 +99,7 @@ final class EmpireEntityGroups extends StatelessWidget {
       ),
       children: [
         Text(l10n.empireText(summary.producing ? 'producing' : 'idle')),
+        const SizedBox(height: AonwSpacing.sm),
         TextButton.icon(
           onPressed: () => onCity(city.id),
           icon: const Icon(Icons.my_location),
@@ -150,7 +155,7 @@ final class EmpireCityComparison extends StatelessWidget {
         ),
         if (view.cities.isEmpty) Text(l10n.empireStatsEmptyCities),
         for (final city in view.cities.take(6)) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: AonwSpacing.sm),
           TextButton(
             onPressed: () => onCity(city.cityId),
             child: Text(player.controlledCityById(city.cityId)!.name),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/aonw_tokens.dart';
 import '../../../../l10n/l10n.dart';
 import '../../read_model/hex_inspection_view.dart';
 import '../../read_model/player_map_view.dart';
@@ -52,10 +53,11 @@ final class _Improvement extends StatelessWidget {
         : Theme.of(context).colorScheme.error;
     return Padding(
       key: ValueKey(('hex-inspection-improvement', option.kind)),
-      padding: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.only(top: AonwSpacing.sm),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AonwSpacing.xs,
         children: [
           Text(
             l10n.presentationName(option.kind.name),

@@ -31,19 +31,24 @@ final class ActivityEntryCard extends StatelessWidget {
         padding: const EdgeInsets.all(AonwSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AonwSpacing.sm,
           children: [
             _heading(context, coordinate),
             for (final detail in details.take(2)) Text(detail),
             if (details.length > 2)
               ExpansionTile(
+                key: ValueKey(('activity-entry-details', entry.sequence)),
                 tilePadding: EdgeInsets.zero,
+                childrenPadding: const EdgeInsets.only(bottom: AonwSpacing.sm),
                 title: Text(l10n.activityText('details')),
                 children: [
-                  for (final detail in details.skip(2))
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(detail),
-                    ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: AonwSpacing.sm,
+                    children: [
+                      for (final detail in details.skip(2)) Text(detail),
+                    ],
+                  ),
                 ],
               ),
           ],
@@ -60,7 +65,7 @@ final class ActivityEntryCard extends StatelessWidget {
       children: [
         if (subject?.unitKind case final kind?)
           Padding(
-            padding: const EdgeInsets.only(right: 12),
+            padding: const EdgeInsets.only(right: AonwSpacing.md),
             child: AonwSpriteThumbnail(
               frame: SpriteFrameId('unit.${kind.name}.idle.0'),
               size: 40,
@@ -69,6 +74,7 @@ final class ActivityEntryCard extends StatelessWidget {
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AonwSpacing.xs,
             children: [
               Text(
                 l10n.activityText(entry.kind.name),

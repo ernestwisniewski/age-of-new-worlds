@@ -48,11 +48,13 @@ void main() {
       const ValueKey(('artifact-trade-target', 'stored')),
     );
     await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
     await tester.tap(target);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Undisclosed participant').last);
     await tester.pumpAndSettle();
     await tester.ensureVisible(trade);
+    await tester.pumpAndSettle();
     await tester.tap(trade);
     final sent = actions.single as TradeArtifactActionView;
     expect(sent.targetPlayerId, 'second');
@@ -145,9 +147,12 @@ void main() {
       const ValueKey(('artifact-trade-gold', 'artifact-stored')),
     );
     await tester.enterText(gold, '7');
-    await tester.tap(
-      find.byKey(const ValueKey(('trade-artifact', 'artifact-stored'))),
+    final tradeControl = find.byKey(
+      const ValueKey(('trade-artifact', 'artifact-stored')),
     );
+    await tester.ensureVisible(tradeControl);
+    await tester.pumpAndSettle();
+    await tester.tap(tradeControl);
 
     expect(dispatched.first, isA<StoreArtifactInCityActionView>());
     expect((dispatched.first as StoreArtifactInCityActionView).cityId, city.id);

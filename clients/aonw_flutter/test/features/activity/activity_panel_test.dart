@@ -1,10 +1,12 @@
 import 'package:aonw_flutter/design_system/aonw_theme.dart';
 import 'package:aonw_flutter/design_system/assets/sprite_frame_id.dart';
 import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
+import 'package:aonw_flutter/features/activity/presentation/activity_entry_card.dart';
 import 'package:aonw_flutter/features/activity/presentation/activity_overlay.dart';
 import 'package:aonw_flutter/features/activity/presentation/activity_timeline_chart.dart';
 import 'package:aonw_flutter/features/activity/read_model/activity_history_view.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
+import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -107,6 +109,57 @@ void main() {
         find.byKey(const ValueKey('activity-golden')),
         matchesGoldenFile('goldens/activity_$name.png'),
       );
+    });
+  }
+  for (final language in ['pl', 'de']) {
+    testWidgets('expanded $language event details remain readable at 200%', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final entry = populatedActivity().history!.entries[2];
+      await tester.pumpWidget(
+        LocalizedTestApp(
+          locale: Locale(language),
+          theme: AonwTheme.dark,
+          home: Scaffold(
+            body: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(12),
+                child: ActivityEntryCard(
+                  entry: entry,
+                  playerNames: const {
+                    'player-1': 'Polska',
+                    'player-2': 'Niemcy',
+                  },
+                  onFocus: (_) =>
+                      fail('Expanding facts must not navigate the map'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final l10n = tester.element(find.byType(ActivityEntryCard)).aonwL10n;
+      final accepted = find.text(l10n.activityText('accepted'));
+      expect(accepted, findsNothing);
+      final expand = find.byKey(
+        ValueKey(('activity-entry-details', entry.sequence)),
+      );
+      await tester.ensureVisible(expand);
+      await tester.pumpAndSettle();
+      await tester.tap(expand);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(accepted);
+      await tester.pumpAndSettle();
+      expect(accepted.hitTestable(), findsOneWidget);
+      expect(
+        find.text(l10n.diplomaticProposalName('friendship')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
     });
   }
   testWidgets(

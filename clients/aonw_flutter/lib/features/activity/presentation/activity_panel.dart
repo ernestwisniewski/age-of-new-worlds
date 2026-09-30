@@ -33,6 +33,7 @@ final class ActivityPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
     return AonwPanel(
+      opaque: true,
       semanticLabel: l10n.activityText('title'),
       maxWidth: 860,
       child: Column(
@@ -69,6 +70,7 @@ final class ActivityPanel extends StatelessWidget {
         SliverToBoxAdapter(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AonwSpacing.md,
             children: [
               ActivityFilters(
                 category: state?.category,
@@ -101,6 +103,7 @@ final class ActivityPanel extends StatelessWidget {
               label: Text(context.aonwL10n.activityText('earlier')),
             ),
           ),
+        const SliverToBoxAdapter(child: SizedBox(height: AonwSpacing.sm)),
       ],
     );
   }

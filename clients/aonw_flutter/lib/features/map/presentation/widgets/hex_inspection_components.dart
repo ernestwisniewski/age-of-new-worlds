@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/aonw_tokens.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../cities/read_model/city_view.dart';
 
@@ -14,14 +15,22 @@ final class HexInspectionSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 10),
+    padding: const EdgeInsets.only(top: AonwSpacing.md),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: Theme.of(context).textTheme.labelLarge),
-        const SizedBox(height: 4),
-        ...children,
+        Semantics(
+          header: true,
+          child: Text(title, style: Theme.of(context).textTheme.labelLarge),
+        ),
+        const SizedBox(height: AonwSpacing.sm),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AonwSpacing.xs,
+          children: children,
+        ),
       ],
     ),
   );
@@ -35,8 +44,8 @@ final class HexInspectionYield extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
     return Wrap(
-      spacing: 8,
-      runSpacing: 4,
+      spacing: AonwSpacing.sm,
+      runSpacing: AonwSpacing.xs,
       children: [
         for (final entry in [
           ('food', value.food),
