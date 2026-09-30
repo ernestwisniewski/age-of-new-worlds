@@ -101,16 +101,19 @@ final class _FlameMapViewportState extends State<FlameMapViewport> {
                 onPointerDown: widget.focusNode.requestFocus,
                 child: ColoredBox(
                   color: Theme.of(context).colorScheme.surface,
-                  child: GameWidget<AonwFlameGame>(
-                    key: ValueKey(('flame-viewport', widget.generation)),
-                    game: widget.game,
-                    autofocus: false,
-                    addRepaintBoundary: false,
-                    behavior: HitTestBehavior.opaque,
-                    loadingBuilder: (_) => const SizedBox.expand(
-                      key: ValueKey('flame-viewport-loading'),
+                  // AoNW owns map input; Flame's empty scope must not trap Tab.
+                  child: ExcludeFocus(
+                    child: GameWidget<AonwFlameGame>(
+                      key: ValueKey(('flame-viewport', widget.generation)),
+                      game: widget.game,
+                      autofocus: false,
+                      addRepaintBoundary: false,
+                      behavior: HitTestBehavior.opaque,
+                      loadingBuilder: (_) => const SizedBox.expand(
+                        key: ValueKey('flame-viewport-loading'),
+                      ),
+                      errorBuilder: _buildError,
                     ),
-                    errorBuilder: _buildError,
                   ),
                 ),
               ),
@@ -123,19 +126,26 @@ final class _FlameMapViewportState extends State<FlameMapViewport> {
 
   Widget _buildError(BuildContext context, Object error) {
     final l10n = context.aonwL10n;
-    return Center(
-      child: AonwMessagePanel(
-        key: const ValueKey('flame-load-error'),
-        semanticLabel: l10n.mapLoadingFailed,
-        title: l10n.mapUnavailable,
-        message: l10n.mapLoadFailure,
-        actionLabel: l10n.retry,
-        onAction: widget.onRetry,
+    // Recovery is Flutter UI, so attach its focus outside the excluded renderer.
+    return Focus(
+      parentNode: widget.focusNode,
+      canRequestFocus: false,
+      skipTraversal: true,
+      child: Center(
+        child: AonwMessagePanel(
+          key: const ValueKey('flame-load-error'),
+          semanticLabel: l10n.mapLoadingFailed,
+          title: l10n.mapUnavailable,
+          message: l10n.mapLoadFailure,
+          actionLabel: l10n.retry,
+          onAction: widget.onRetry,
+        ),
       ),
     );
   }
 
   KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
+    if (!node.hasPrimaryFocus) return KeyEventResult.ignored;
     final key = event.logicalKey;
     if (MapKeyboardShortcuts.hasModifiers) {
       _pressedPanKeys.clear();
@@ -143,12 +153,7 @@ final class _FlameMapViewportState extends State<FlameMapViewport> {
       return KeyEventResult.ignored;
     }
     if (_panKeys.contains(key)) {
-      if (!widget.canPan() || event is KeyUpEvent) {
-        _pressedPanKeys.remove(key);
-      } else if (event is KeyDownEvent || event is KeyRepeatEvent) {
-        _pressedPanKeys.add(key);
-      }
-      _synchronizeKeyboardPan();
+      _handlePanKey(key, event);
       return KeyEventResult.handled;
     }
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
@@ -160,6 +165,15 @@ final class _FlameMapViewportState extends State<FlameMapViewport> {
     if (command == null) return KeyEventResult.ignored;
     widget.onInput(command);
     return KeyEventResult.handled;
+  }
+
+  void _handlePanKey(LogicalKeyboardKey key, KeyEvent event) {
+    if (!widget.canPan() || event is KeyUpEvent) {
+      _pressedPanKeys.remove(key);
+    } else if (event is KeyDownEvent || event is KeyRepeatEvent) {
+      _pressedPanKeys.add(key);
+    }
+    _synchronizeKeyboardPan();
   }
 
   void _onFocusChange(bool focused) {

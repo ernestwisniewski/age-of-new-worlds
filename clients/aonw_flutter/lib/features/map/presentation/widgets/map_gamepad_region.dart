@@ -68,18 +68,23 @@ final class _MapGamepadRegionState extends State<MapGamepadRegion> {
     _register();
   }
 
-  void _register() => _navigation?.register(
-    this,
-    MapGamepadRegionEntry(
-      scope: _scope,
-      bottomCommand: widget.bottomCommand,
-      scrollBeforeFocus: widget.scrollBeforeFocus,
-      section: widget.section,
-      priority: widget.priority,
-      onCancel: widget.onCancel,
-      onScroll: _scrollPanel,
-    ),
-  );
+  void _register() {
+    _scope.traversalEdgeBehavior = widget.priority == MapGamepadPriority.hud
+        ? TraversalEdgeBehavior.parentScope
+        : TraversalEdgeBehavior.closedLoop;
+    _navigation?.register(
+      this,
+      MapGamepadRegionEntry(
+        scope: _scope,
+        bottomCommand: widget.bottomCommand,
+        scrollBeforeFocus: widget.scrollBeforeFocus,
+        section: widget.section,
+        priority: widget.priority,
+        onCancel: widget.onCancel,
+        onScroll: _scrollPanel,
+      ),
+    );
+  }
 
   @override
   void dispose() {

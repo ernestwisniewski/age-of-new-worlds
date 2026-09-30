@@ -7,11 +7,21 @@ import 'package:aonw_flutter/features/turns/application/turn_action_state.dart';
 import 'package:aonw_flutter/features/turns/presentation/turn_hud.dart';
 import 'package:aonw_flutter/features/turns/read_model/recipient_turn_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/localized_test_app.dart';
 
 void main() {
+  setUpAll(() async {
+    for (final (family, asset) in [
+      ('Cinzel', 'assets/fonts/Cinzel-VariableFont_wght.ttf'),
+      ('Lato', 'assets/fonts/Lato-Regular.ttf'),
+      ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
+    ]) {
+      await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
+    }
+  });
   for (final size in [
     const Size(320, 568),
     const Size(667, 375),
@@ -44,6 +54,69 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('end-turn')));
         await tester.pumpAndSettle();
         expect(commands, 1);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  for (final size in [const Size(320, 568), const Size(667, 375)]) {
+    for (final locale in ['pl', 'de']) {
+      testWidgets('decision footer stays visible at $size/$locale 200%', (
+        tester,
+      ) async {
+        await tester.binding.setSurfaceSize(size);
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        var confirms = 0;
+        var cancels = 0;
+        await tester.pumpWidget(
+          _screen(
+            locale: locale,
+            decisionOpen: true,
+            decisionActions: SizedBox(
+              key: const ValueKey('test-decision-footer'),
+              width: double.infinity,
+              child: AonwButton(
+                key: const ValueKey('test-confirm'),
+                label: locale == 'pl'
+                    ? 'Potwierdź ulepszenie'
+                    : 'Verbesserung bestätigen',
+                onPressed: () => confirms++,
+              ),
+            ),
+            decisionCancel: IconButton(
+              key: const ValueKey('test-cancel'),
+              tooltip: 'Cancel',
+              onPressed: () => cancels++,
+              icon: const Icon(Icons.close),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final footer = find.byKey(const ValueKey('test-decision-footer'));
+        final confirm = find.byKey(const ValueKey('test-confirm'));
+        final cancel = find.byKey(const ValueKey('test-cancel'));
+        final position = tester.getRect(footer);
+        _expectGeometry(tester, size);
+        expect(confirm.hitTestable(), findsOneWidget);
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('context-action-7')),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.getRect(footer), position);
+        await tester.tap(
+          find.byKey(const ValueKey('toggle-selection-details')),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('map-selection-scroll')),
+          findsNothing,
+        );
+        expect(confirm.hitTestable(), findsOneWidget);
+        expect(cancel.hitTestable(), findsOneWidget);
+        await tester.tap(confirm);
+        await tester.tap(cancel);
+        expect(confirms, 1);
+        expect(cancels, 1);
         expect(tester.takeException(), isNull);
       });
     }
@@ -126,6 +199,8 @@ Widget _screen({
   String locale = 'en',
   bool decisionOpen = false,
   bool busy = false,
+  Widget? decisionActions,
+  Widget? decisionCancel,
   VoidCallback? onCommand,
   VoidCallback? onContextAction,
 }) => LocalizedTestApp(
@@ -150,6 +225,8 @@ Widget _screen({
             title: 'Kraków · Legio I · Commander',
             identity: 'commander-1',
             decisionOpen: decisionOpen,
+            actions: decisionActions,
+            headerAction: decisionCancel,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [

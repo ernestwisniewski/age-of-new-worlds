@@ -224,6 +224,8 @@ final class MapPresentationController extends ChangeNotifier {
 
   void cancelInteraction() => _coordinator.cancelInteraction();
 
+  bool get canCancelInteraction => _coordinator.canCancelInteraction;
+
   bool get canToggleMoveTargeting => _coordinator.canToggleMoveTargeting;
 
   void toggleMoveTargeting() => _coordinator.toggleMoveTargeting();

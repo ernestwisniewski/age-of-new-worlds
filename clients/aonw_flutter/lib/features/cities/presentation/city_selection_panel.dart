@@ -9,6 +9,7 @@ import '../application/city_state.dart';
 import '../read_model/city_view.dart';
 import 'city_copy.dart';
 import 'city_economy_copy.dart';
+import 'city_founding_confirmation.dart';
 import 'city_summary.dart';
 
 final class CitySelectionPanel extends StatelessWidget {
@@ -26,6 +27,7 @@ final class CitySelectionPanel extends StatelessWidget {
     this.onOpenObjectives,
     this.onOpenArtifacts,
     this.enabled = true,
+    this.showFoundingActions = true,
     super.key,
   });
 
@@ -38,6 +40,7 @@ final class CitySelectionPanel extends StatelessWidget {
   final ValueChanged<CityManagementMode> onStartManagement;
   final VoidCallback onCancelManagement;
   final bool enabled;
+  final bool showFoundingActions;
   final VoidCallback onOpenEconomy;
   final VoidCallback? onOpenStructures;
   final VoidCallback? onOpenObjectives;
@@ -72,6 +75,7 @@ final class CitySelectionPanel extends StatelessWidget {
                   onToggle: onToggleFoundingHex,
                   onConfirm: onConfirmFounding,
                   onCancel: onCancelFounding,
+                  showActions: showFoundingActions,
                 ),
               if (state.inspection case final inspection?)
                 _OwnedCityInspection(
@@ -125,6 +129,7 @@ final class _FoundingEditor extends StatelessWidget {
     required this.onToggle,
     required this.onConfirm,
     required this.onCancel,
+    required this.showActions,
   });
 
   final CityState state;
@@ -133,6 +138,7 @@ final class _FoundingEditor extends StatelessWidget {
   final ValueChanged<MapHexCoordinate> onToggle;
   final VoidCallback onConfirm;
   final VoidCallback onCancel;
+  final bool showActions;
 
   @override
   Widget build(BuildContext context) {
@@ -161,29 +167,24 @@ final class _FoundingEditor extends StatelessWidget {
               ),
           ],
         ),
-        Wrap(
-          spacing: AonwSpacing.xs,
-          runSpacing: AonwSpacing.xs,
-          children: [
-            FilledButton.icon(
-              key: const ValueKey('confirm-city-founding'),
-              onPressed:
-                  enabled &&
-                      state.foundingSelection.length ==
-                          options.requiredControlledHexes
-                  ? onConfirm
-                  : null,
-              icon: const Icon(Icons.location_city),
-              label: Text(copy.text(CityText.foundingConfirm)),
-            ),
-            OutlinedButton.icon(
-              key: const ValueKey('cancel-city-founding'),
-              onPressed: enabled ? onCancel : null,
-              icon: const Icon(Icons.close),
-              label: Text(copy.text(CityText.foundingCancel)),
-            ),
-          ],
-        ),
+        if (showActions)
+          Wrap(
+            spacing: AonwSpacing.xs,
+            runSpacing: AonwSpacing.xs,
+            children: [
+              CityFoundingConfirmation(
+                state: state,
+                enabled: enabled,
+                onConfirm: onConfirm,
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey('cancel-city-founding'),
+                onPressed: enabled ? onCancel : null,
+                icon: const Icon(Icons.close),
+                label: Text(copy.text(CityText.foundingCancel)),
+              ),
+            ],
+          ),
       ],
     );
   }

@@ -2,12 +2,61 @@ import 'package:aonw_flutter/features/combat/application/combat_state.dart';
 import 'package:aonw_flutter/features/combat/presentation/combat_panel.dart';
 import 'package:aonw_flutter/features/combat/read_model/combat_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
+import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/localized_test_app.dart';
 
 void main() {
+  for (final language in ['en', 'pl', 'de', 'fr', 'es', 'nl']) {
+    testWidgets('city conquest choices fit $language phone at 200 percent', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final choices = <CityConquestActionView>[];
+      var confirms = 0;
+      await tester.pumpWidget(
+        LocalizedTestApp(
+          locale: Locale(language),
+          home: Scaffold(
+            body: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(12),
+                child: CombatPanel(
+                  state: CombatState(
+                    attackerUnitId: 'attacker',
+                    defenderCoordinate: const (col: 1, row: 0),
+                    preview: _preview(kind: CombatTargetKindView.city),
+                  ),
+                  onConfirm: () => confirms++,
+                  onCityConquestAction: choices.add,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final l10n = tester.element(find.byType(CombatPanel)).aonwL10n;
+      final destroy = find.text(l10n.turnText('combatDestroy'));
+      await tester.ensureVisible(destroy);
+      await tester.pumpAndSettle();
+      await tester.tap(destroy);
+      expect(choices, [CityConquestActionView.destroy]);
+      expect(confirms, 0);
+      final confirm = find.byKey(const ValueKey('confirm-combat'));
+      await tester.ensureVisible(confirm);
+      await tester.pumpAndSettle();
+      expect(confirm.hitTestable(), findsOneWidget);
+      await tester.tap(confirm);
+      expect(confirms, 1);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets(
     'shows authoritative preview and dispatches one accessible attack',
     (tester) async {
@@ -97,7 +146,9 @@ void main() {
   });
 }
 
-CombatPreviewView _preview() => CombatPreviewView(
+CombatPreviewView _preview({
+  CombatTargetKindView kind = CombatTargetKindView.unit,
+}) => CombatPreviewView(
   stamp: const SessionStampView(
     revision: 0,
     stateDigest:
@@ -108,10 +159,7 @@ CombatPreviewView _preview() => CombatPreviewView(
   ),
   attackerUnitId: 'attacker',
   defenderCoordinate: const (col: 1, row: 0),
-  target: const CombatTargetView(
-    kind: CombatTargetKindView.unit,
-    id: 'defender',
-  ),
+  target: CombatTargetView(kind: kind, id: 'defender'),
   distance: 1,
   attacker: CombatStatsView(
     attack: 7,

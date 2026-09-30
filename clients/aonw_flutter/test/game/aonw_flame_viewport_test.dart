@@ -1,8 +1,10 @@
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
+import 'package:aonw_flutter/features/map/presentation/widgets/flame_map_viewport.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/localized_test_app.dart';
@@ -67,48 +69,73 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('converts an onLoad failure into Flutter recovery UI', (
-    tester,
-  ) async {
-    final games = <AonwFlameGame>[];
-    final session = FakeGameSession.success(testMapScene());
-    final controller = MapPresentationController(
-      capabilities: testGameSessionCapabilities(session),
+  for (final keyboard in [false, true]) {
+    testWidgets(
+      'recovers from onLoad failure through ${keyboard ? 'Tab and Enter' : 'tap'}',
+      (tester) async {
+        final games = <AonwFlameGame>[];
+        final session = FakeGameSession.success(testMapScene());
+        final controller = MapPresentationController(
+          capabilities: testGameSessionCapabilities(session),
+        );
+        addTearDown(controller.dispose);
+
+        await tester.pumpWidget(
+          LocalizedTestApp(
+            home: MapScreen(
+              controller: controller,
+              flameGameFactory: () {
+                final game = games.isEmpty
+                    ? _FailingAonwFlameGame()
+                    : AonwFlameGame();
+                games.add(game);
+                return game;
+              },
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const ValueKey('flame-load-error')), findsOneWidget);
+        expect(find.text('Map unavailable'), findsOneWidget);
+        expect(find.text('sensitive renderer failure'), findsNothing);
+
+        if (keyboard) {
+          tester
+              .widget<FlameMapViewport>(find.byType(FlameMapViewport))
+              .focusNode
+              .requestFocus();
+          await tester.pump();
+          final retryFocus = Focus.of(tester.element(find.text('Retry')));
+          expect(retryFocus.canRequestFocus, isTrue);
+          for (var step = 0; step < 32 && !retryFocus.hasPrimaryFocus; step++) {
+            await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+            await tester.pumpAndSettle();
+          }
+          expect(
+            retryFocus.hasPrimaryFocus,
+            isTrue,
+            reason: FocusManager.instance.rootScope.toStringDeep(),
+          );
+          expect(games, hasLength(1));
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        } else {
+          await tester.tap(find.text('Retry'));
+        }
+        await tester.pumpAndSettle();
+
+        expect(games, hasLength(2));
+        expect(games.first.debugDisposed, isTrue);
+        expect(games.last.debugMountCount, 1);
+        expect(find.byKey(const ValueKey('flame-load-error')), findsNothing);
+        expect(
+          find.byKey(const ValueKey('flame-viewport-repaint-boundary')),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      },
     );
-    addTearDown(controller.dispose);
-
-    await tester.pumpWidget(
-      LocalizedTestApp(
-        home: MapScreen(
-          controller: controller,
-          flameGameFactory: () {
-            final game = games.isEmpty
-                ? _FailingAonwFlameGame()
-                : AonwFlameGame();
-            games.add(game);
-            return game;
-          },
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const ValueKey('flame-load-error')), findsOneWidget);
-    expect(find.text('Map unavailable'), findsOneWidget);
-    expect(find.text('sensitive renderer failure'), findsNothing);
-
-    await tester.tap(find.text('Retry'));
-    await tester.pumpAndSettle();
-
-    expect(games, hasLength(2));
-    expect(games.first.debugDisposed, isTrue);
-    expect(games.last.debugMountCount, 1);
-    expect(find.byKey(const ValueKey('flame-load-error')), findsNothing);
-    expect(
-      find.byKey(const ValueKey('flame-viewport-repaint-boundary')),
-      findsOneWidget,
-    );
-  });
+  }
 }
 
 final class _FailingAonwFlameGame extends AonwFlameGame {

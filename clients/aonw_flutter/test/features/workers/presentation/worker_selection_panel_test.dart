@@ -67,11 +67,20 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(find.byType(ChoiceChip), findsNothing);
+        expect(
+          find.byKey(
+            const ValueKey(('worker-improvement', FieldImprovementKind.farm)),
+          ),
+          findsNothing,
+        );
         expect(confirm, findsNothing);
         await tester.tap(toggle);
         await tester.pump();
-        await tester.tap(find.byType(ChoiceChip));
+        await tester.tap(
+          find.byKey(
+            const ValueKey(('worker-improvement', FieldImprovementKind.farm)),
+          ),
+        );
         await tester.pump();
         expect(commands, isEmpty);
         expect(confirm, findsOneWidget);
@@ -84,7 +93,11 @@ void main() {
         await tester.tap(toggle);
         await tester.pump();
         expect(confirm, findsNothing);
-        await tester.tap(find.byType(ChoiceChip));
+        await tester.tap(
+          find.byKey(
+            const ValueKey(('worker-improvement', FieldImprovementKind.farm)),
+          ),
+        );
         await tester.pump();
         await tester.tap(confirm);
         expect(commands, hasLength(1));

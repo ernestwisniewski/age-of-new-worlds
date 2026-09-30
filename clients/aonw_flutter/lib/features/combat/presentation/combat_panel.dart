@@ -5,6 +5,7 @@ import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../../l10n/l10n.dart';
 import '../application/combat_state.dart';
 import '../read_model/combat_view.dart';
+import 'combat_confirmation.dart';
 import 'combat_failure_messages.dart';
 
 final class CombatPanel extends StatelessWidget {
@@ -12,12 +13,14 @@ final class CombatPanel extends StatelessWidget {
     required this.state,
     required this.onConfirm,
     required this.onCityConquestAction,
+    this.showConfirmation = true,
     super.key,
   });
 
   final CombatState state;
   final VoidCallback onConfirm;
   final ValueChanged<CityConquestActionView> onCityConquestAction;
+  final bool showConfirmation;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +35,7 @@ final class CombatPanel extends StatelessWidget {
           l10n.turnText('combatTitle'),
           style: Theme.of(context).textTheme.labelLarge,
         ),
+        const SizedBox(height: AonwSpacing.sm),
         AnimatedSwitcher(
           duration: reducedMotion
               ? Duration.zero
@@ -77,6 +81,7 @@ final class CombatPanel extends StatelessWidget {
       preview: preview,
       onConfirm: onConfirm,
       onCityConquestAction: onCityConquestAction,
+      showConfirmation: showConfirmation,
     );
   }
 }
@@ -87,6 +92,7 @@ final class _CombatPreview extends StatelessWidget {
     required this.preview,
     required this.onConfirm,
     required this.onCityConquestAction,
+    this.showConfirmation = true,
     super.key,
   });
 
@@ -94,6 +100,7 @@ final class _CombatPreview extends StatelessWidget {
   final CombatPreviewView preview;
   final VoidCallback onConfirm;
   final ValueChanged<CityConquestActionView> onCityConquestAction;
+  final bool showConfirmation;
 
   @override
   Widget build(BuildContext context) {
@@ -104,8 +111,8 @@ final class _CombatPreview extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AonwSpacing.sm,
       children: [
-        const SizedBox(height: AonwSpacing.xs),
         Text('${l10n.turnText('combatTarget')}: ${preview.target.id}'),
         Text('${l10n.turnText('combatDistance')}: ${preview.distance}'),
         Text(
@@ -113,39 +120,38 @@ final class _CombatPreview extends StatelessWidget {
           '${preview.outgoingDamageMin}–${preview.outgoingDamageMax}',
         ),
         Text('${l10n.turnText('combatRetaliation')}: $retaliation'),
-        if (preview.target.kind == CombatTargetKindView.city) ...[
-          const SizedBox(height: AonwSpacing.xs),
-          SegmentedButton<CityConquestActionView>(
-            segments: [
-              ButtonSegment(
-                value: CityConquestActionView.capture,
-                label: Text(l10n.turnText('combatCapture')),
-              ),
-              ButtonSegment(
-                value: CityConquestActionView.destroy,
-                label: Text(l10n.turnText('combatDestroy')),
-              ),
-            ],
-            selected: {state.cityConquestAction},
-            onSelectionChanged: state.commandPending
-                ? null
-                : (values) => onCityConquestAction(values.single),
+        if (preview.target.kind == CombatTargetKindView.city)
+          LayoutBuilder(
+            builder: (context, constraints) =>
+                SegmentedButton<CityConquestActionView>(
+                  direction:
+                      constraints.maxWidth < 420 ||
+                          MediaQuery.textScalerOf(context).scale(14) > 20
+                      ? Axis.vertical
+                      : Axis.horizontal,
+                  segments: [
+                    ButtonSegment(
+                      value: CityConquestActionView.capture,
+                      label: Text(l10n.turnText('combatCapture')),
+                    ),
+                    ButtonSegment(
+                      value: CityConquestActionView.destroy,
+                      label: Text(l10n.turnText('combatDestroy')),
+                    ),
+                  ],
+                  selected: {state.cityConquestAction},
+                  onSelectionChanged: state.commandPending
+                      ? null
+                      : (values) => onCityConquestAction(values.single),
+                ),
           ),
-        ],
-        const SizedBox(height: AonwSpacing.sm),
-        FilledButton.icon(
-          key: const ValueKey('confirm-combat'),
-          onPressed: state.commandPending ? null : onConfirm,
-          icon: const Icon(Icons.flash_on_outlined),
-          label: Text(l10n.turnText('combatConfirm')),
-        ),
-        if (state.commandPending) ...[
-          const SizedBox(height: AonwSpacing.sm),
+        if (showConfirmation)
+          CombatConfirmation(state: state, onConfirm: onConfirm),
+        if (state.commandPending)
           AonwProgressIndicator(
             semanticLabel: l10n.turnText('combatExecuting'),
             compact: true,
           ),
-        ],
       ],
     );
   }
@@ -167,8 +173,8 @@ final class _CombatResult extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AonwSpacing.sm,
         children: [
-          const SizedBox(height: AonwSpacing.xs),
           Text(l10n.turnText('combatResolved')),
           Text(
             '${l10n.turnText('combatOutgoing')}: '

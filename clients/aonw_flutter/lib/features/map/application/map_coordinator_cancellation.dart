@@ -1,6 +1,13 @@
 part of 'map_coordinator.dart';
 
 extension MapCoordinatorCancellation on MapCoordinator {
+  bool get canCancelInteraction {
+    final current = _state;
+    if (current is! GameSessionReady) return false;
+    return current.inspection != null ||
+        (_inspectionActive() && !_cancellationBlocked(current));
+  }
+
   void cancelInteraction() {
     final current = _state;
     if (current is! GameSessionReady) return;

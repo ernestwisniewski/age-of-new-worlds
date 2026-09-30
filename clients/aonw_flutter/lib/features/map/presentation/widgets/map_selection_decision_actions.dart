@@ -1,0 +1,97 @@
+part of 'map_selection_overlay.dart';
+
+enum _SelectionDecision { founding, worker, combat, movement }
+
+({Widget confirmation, Widget cancel})? _selectionActions(
+  MapInteractionState interaction,
+  MapPresentationController controller,
+) {
+  if (controller.readOnly || interaction.city?.managementMode != null) {
+    return null;
+  }
+  final decision = switch (interaction) {
+    MapInteractionState(city: CityState(founderUnitId: _?)) =>
+      _SelectionDecision.founding,
+    MapInteractionState(worker: WorkerState(actionsOpen: true)) =>
+      _SelectionDecision.worker,
+    MapInteractionState(combat: CombatState(lastExecution: null)) =>
+      _SelectionDecision.combat,
+    MapInteractionState(route: _?) => _SelectionDecision.movement,
+    MapInteractionState(moveTargeting: true) => _SelectionDecision.movement,
+    _ => null,
+  };
+  if (decision == null) return null;
+  return (
+    confirmation: _SelectionDecisionActions(
+      key: ValueKey((decision, interaction.worker?.previewedImprovement)),
+      decision: decision,
+      interaction: interaction,
+      controller: controller,
+    ),
+    cancel: Builder(
+      builder: (context) => AonwIconButton(
+        key: decision == _SelectionDecision.founding
+            ? const ValueKey('cancel-city-founding')
+            : const ValueKey('cancel-map-decision'),
+        tooltip: MaterialLocalizations.of(context).cancelButtonLabel,
+        icon: Icons.close,
+        onPressed: controller.canCancelInteraction
+            ? controller.cancelInteraction
+            : null,
+      ),
+    ),
+  );
+}
+
+/// The existing feature controls own their availability and command payloads.
+/// This compositor only places the current decision outside the detail scroll.
+final class _SelectionDecisionActions extends StatelessWidget {
+  const _SelectionDecisionActions({
+    required this.decision,
+    required this.interaction,
+    required this.controller,
+    super.key,
+  });
+
+  final _SelectionDecision decision;
+  final MapInteractionState interaction;
+  final MapPresentationController controller;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    key: const ValueKey('map-selection-actions'),
+    width: double.infinity,
+    child: _confirm(context),
+  );
+
+  Widget _confirm(BuildContext context) {
+    final enabled = controller.canCancelInteraction;
+    return switch (decision) {
+      _SelectionDecision.founding => CityFoundingConfirmation(
+        state: interaction.city!,
+        enabled: enabled,
+        compact: true,
+        onConfirm: controller.confirmCityFounding,
+      ),
+      _SelectionDecision.worker => WorkerImprovementConfirmation(
+        state: interaction.worker!,
+        enabled: enabled,
+        onAction: controller.executeWorkerAction,
+      ),
+      _SelectionDecision.combat => CombatConfirmation(
+        state: interaction.combat!,
+        enabled: enabled,
+        onConfirm: controller.confirmCombat,
+      ),
+      _SelectionDecision.movement =>
+        interaction.route == null
+            ? const SizedBox.shrink()
+            : AonwButton(
+                key: const ValueKey('confirm-move'),
+                onPressed: enabled ? controller.confirmMove : null,
+                icon: const Icon(Icons.directions_walk),
+                label: context.aonwL10n.confirmMove,
+              ),
+    };
+  }
+}

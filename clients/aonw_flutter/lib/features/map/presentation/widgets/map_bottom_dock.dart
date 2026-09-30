@@ -27,13 +27,13 @@ final class MapBottomDock extends StatelessWidget {
           8,
         ),
         child: LayoutBuilder(
-          builder: (context, constraints) => _layout(constraints),
+          builder: (context, constraints) => _layout(context, constraints),
         ),
       ),
     );
   }
 
-  Widget _layout(BoxConstraints constraints) {
+  Widget _layout(BuildContext context, BoxConstraints constraints) {
     final short =
         constraints.maxHeight < 520 &&
         constraints.maxWidth > constraints.maxHeight;
@@ -45,7 +45,7 @@ final class MapBottomDock extends StatelessWidget {
           key: const ValueKey('map-bottom-dock'),
           constraints: BoxConstraints(
             maxWidth: 840,
-            maxHeight: _height(constraints.maxHeight, short),
+            maxHeight: _height(context, constraints.maxHeight, short),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -61,10 +61,16 @@ final class MapBottomDock extends StatelessWidget {
     );
   }
 
-  double _height(double available, bool short) => math.max(
-    0,
-    math.min(available * (short ? 0.7 : 0.52), available - (short ? 128 : 160)),
-  );
+  double _height(BuildContext context, double available, bool short) {
+    final reserve = short ? 128.0 : 160.0;
+    final largeText = MediaQuery.textScalerOf(context).scale(13) > 19.5;
+    return math.max(
+      0,
+      largeText && selection != null
+          ? available - reserve
+          : math.min(available * (short ? 0.7 : 0.52), available - reserve),
+    );
+  }
 }
 
 /// Shares the actual map viewport policy with the selection surface.

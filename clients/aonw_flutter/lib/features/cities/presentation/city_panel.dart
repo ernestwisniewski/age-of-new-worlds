@@ -33,6 +33,7 @@ final class CityPanel extends StatefulWidget {
     this.productionOptions,
     this.onInspectStructure,
     this.enabled = true,
+    this.showFoundingActions = true,
     super.key,
   });
 
@@ -48,6 +49,7 @@ final class CityPanel extends StatefulWidget {
   final ValueChanged<CityManagementMode> onStartManagement;
   final VoidCallback onCancelManagement;
   final bool enabled;
+  final bool showFoundingActions;
   final String? coreCityName;
   final MatchParticipantView? owner;
   final ProductionOptionsView? productionOptions;
@@ -160,6 +162,7 @@ final class _CityPanelState extends State<CityPanel> {
     onStartManagement: widget.onStartManagement,
     onCancelManagement: widget.onCancelManagement,
     enabled: widget.enabled,
+    showFoundingActions: widget.showFoundingActions,
     onOpenEconomy: () => setState(() => _view = _CityPanelView.economy),
     onOpenArtifacts: _storedArtifacts.isEmpty
         ? null

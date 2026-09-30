@@ -9,6 +9,7 @@ final class _WorkerImprovementSelection extends StatelessWidget {
     required this.onOpenChanged,
     required this.onPreview,
     required this.onAction,
+    required this.showDecisionActions,
   });
 
   final bool readOnly;
@@ -18,6 +19,7 @@ final class _WorkerImprovementSelection extends StatelessWidget {
   final ValueChanged<bool> onOpenChanged;
   final ValueChanged<FieldImprovementKind> onPreview;
   final ValueChanged<WorkerActionView> onAction;
+  final bool showDecisionActions;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +33,11 @@ final class _WorkerImprovementSelection extends StatelessWidget {
       child: Wrap(
         spacing: AonwSpacing.sm,
         runSpacing: AonwSpacing.sm,
-        children: [_toggle(copy), if (state.actionsOpen) ..._choices(copy)],
+        children: [
+          if (!state.actionsOpen || showDecisionActions || readOnly)
+            _toggle(copy),
+          if (state.actionsOpen) ..._choices(context, copy),
+        ],
       ),
     );
   }
@@ -47,35 +53,42 @@ final class _WorkerImprovementSelection extends StatelessWidget {
     ),
   );
 
-  List<Widget> _choices(WorkerCopy copy) => [
+  List<Widget> _choices(BuildContext context, WorkerCopy copy) => [
     for (final option in options.improvements)
-      ChoiceChip(
+      _improvement(context, copy, option),
+    if (showDecisionActions)
+      WorkerImprovementConfirmation(
+        state: state,
+        enabled: enabled,
+        readOnly: readOnly,
+        onAction: onAction,
+      ),
+  ];
+
+  Widget _improvement(
+    BuildContext context,
+    WorkerCopy copy,
+    WorkerImprovementOptionView option,
+  ) {
+    final selected = state.previewedImprovement == option.improvement;
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      selected: selected,
+      child: OutlinedButton.icon(
+        key: ValueKey(('worker-improvement', option.improvement)),
+        style: selected
+            ? OutlinedButton.styleFrom(
+                backgroundColor: colors.primaryContainer,
+                foregroundColor: colors.onPrimaryContainer,
+              )
+            : null,
+        icon: Icon(selected ? Icons.check_circle : Icons.circle_outlined),
+        onPressed: enabled ? () => onPreview(option.improvement) : null,
         label: Text(
           '${copy.text(WorkerText.selectImprovement)} '
           '${copy.improvement(option.improvement.name)} (${option.buildTurns})',
         ),
-        selected: state.previewedImprovement == option.improvement,
-        onSelected: enabled ? (_) => onPreview(option.improvement) : null,
       ),
-    if (state.previewedImprovement case final kind?) _confirm(copy, kind),
-  ];
-
-  Widget _confirm(
-    WorkerCopy copy,
-    FieldImprovementKind kind,
-  ) => OutlinedButton.icon(
-    key: const ValueKey('worker-improvement-confirm'),
-    onPressed: enabled && !readOnly
-        ? () => onAction(
-            ConfirmWorkerImprovementActionView(
-              unitId: options.unitId,
-              improvement: kind,
-            ),
-          )
-        : null,
-    icon: const Icon(Icons.check_circle_outline),
-    label: Text(
-      '${copy.text(WorkerText.confirmImprovement)} · ${copy.improvement(kind.name)}',
-    ),
-  );
+    );
+  }
 }

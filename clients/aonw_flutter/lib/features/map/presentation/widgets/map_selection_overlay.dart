@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../design_system/aonw_tokens.dart';
 import '../../../../design_system/widgets/aonw_button.dart';
+import '../../../../design_system/widgets/aonw_icon_button.dart';
 import '../../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../artifacts/presentation/artifact_panel.dart';
@@ -9,8 +10,11 @@ import '../../../artifacts/read_model/artifact_view.dart';
 import '../../../audio/presentation/game_audio_actions.dart';
 import '../../../cities/application/city_state.dart';
 import '../../../cities/presentation/city_copy.dart';
+import '../../../cities/presentation/city_founding_confirmation.dart';
 import '../../../cities/presentation/city_panel.dart';
 import '../../../cities/read_model/city_view.dart';
+import '../../../combat/application/combat_state.dart';
+import '../../../combat/presentation/combat_confirmation.dart';
 import '../../../combat/presentation/combat_panel.dart';
 import '../../../combat/read_model/combat_view.dart';
 import '../../../logistics/read_model/unit_logistics_view.dart';
@@ -19,6 +23,8 @@ import '../../../production/presentation/production_copy.dart';
 import '../../../production/read_model/production_view.dart';
 import '../../../unit_actions/presentation/unit_action_deck.dart';
 import '../../../unit_actions/read_model/unit_action_view.dart';
+import '../../../workers/application/worker_state.dart';
+import '../../../workers/presentation/worker_improvement_confirmation.dart';
 import '../../../workers/presentation/worker_panel.dart';
 import '../../../workers/read_model/worker_view.dart';
 import '../../application/map_interaction_state.dart';
@@ -32,6 +38,7 @@ import 'map_failure_messages.dart';
 import 'map_gamepad_region.dart';
 import 'map_selection_section.dart';
 
+part 'map_selection_decision_actions.dart';
 part 'map_selection_feature_controls.dart';
 part 'map_selection_movement_controls.dart';
 
@@ -68,7 +75,7 @@ final class MapSelectionOverlay extends StatelessWidget {
               : scene.player.cityById(interaction.city!.cityId!),
           player: scene.player,
           objectives: scene.map.objectives,
-          onConfirmMove: controller.confirmMove,
+          actions: _selectionActions(interaction, controller),
           onToggleMoveTargeting: controller.canToggleMoveTargeting
               ? controller.toggleMoveTargeting
               : null,
@@ -103,13 +110,13 @@ final class MapSelectionOverlay extends StatelessWidget {
 final class _MapSelectionPanel extends StatelessWidget {
   const _MapSelectionPanel({
     required this.coordinate,
+    required this.actions,
     required this.interaction,
     required this.readOnly,
     required this.unit,
     required this.city,
     required this.player,
     required this.objectives,
-    required this.onConfirmMove,
     required this.onToggleMoveTargeting,
     required this.onUnitAction,
     required this.onUnitLogistics,
@@ -130,13 +137,13 @@ final class _MapSelectionPanel extends StatelessWidget {
   });
 
   final MapHexCoordinate coordinate;
+  final ({Widget confirmation, Widget cancel})? actions;
   final bool readOnly;
   final MapInteractionState interaction;
   final VisibleUnitView? unit;
   final CityView? city;
   final PlayerMapView player;
   final List<MapObjectiveView> objectives;
-  final VoidCallback onConfirmMove;
   final VoidCallback? onToggleMoveTargeting;
   final ValueChanged<UnitActionKindView> onUnitAction;
   final ValueChanged<UnitLogisticsActionView> onUnitLogistics;
@@ -158,6 +165,8 @@ final class _MapSelectionPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MapSelectionSection(
     title: _title(context.aonwL10n),
+    actions: actions?.confirmation,
+    headerAction: actions?.cancel,
     identity: (player.actorPlayerId, coordinate, interaction.selectedUnitId),
     decisionOpen:
         interaction.route != null ||
@@ -208,7 +217,6 @@ final class _MapSelectionPanel extends StatelessWidget {
     interaction: interaction,
     unit: unit,
     cityNames: {for (final city in player.cities) city.id: city.name},
-    onConfirmMove: onConfirmMove,
     onToggleMoveTargeting: onToggleMoveTargeting,
     onUnitAction: onUnitAction,
     onUnitLogistics: onUnitLogistics,
@@ -225,7 +233,6 @@ final class _SelectedUnitControls extends StatelessWidget {
     required this.interaction,
     required this.readOnly,
     required this.unit,
-    required this.onConfirmMove,
     required this.onToggleMoveTargeting,
     required this.onUnitAction,
     required this.onUnitLogistics,
@@ -239,7 +246,6 @@ final class _SelectedUnitControls extends StatelessWidget {
   final bool readOnly;
   final MapInteractionState interaction;
   final VisibleUnitView? unit;
-  final VoidCallback onConfirmMove;
   final VoidCallback? onToggleMoveTargeting;
   final ValueChanged<UnitActionKindView> onUnitAction;
   final ValueChanged<UnitLogisticsActionView> onUnitLogistics;
@@ -264,7 +270,6 @@ final class _SelectedUnitControls extends StatelessWidget {
         _SelectedUnitMovement(
           interaction: interaction,
           foundingActive: foundingActive,
-          onConfirmMove: onConfirmMove,
         ),
         _SelectedUnitActionDeck(
           cityNames: cityNames,
@@ -363,6 +368,7 @@ final class _SelectedWorkerControls extends StatelessWidget {
       return const SizedBox.shrink();
     }
     return WorkerPanel(
+      showDecisionActions: false,
       readOnly: readOnly,
       state: worker,
       unit: selectedUnit,

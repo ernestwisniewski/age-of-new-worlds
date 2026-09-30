@@ -54,7 +54,7 @@ void main() {
       controller.selectUnit('preview-commander');
       await tester.pumpAndSettle();
       expect(audio.cues, isEmpty);
-      expect(find.byType(ChoiceChip), findsNothing);
+      expect(_farmChoice(), findsNothing);
       expect(game.world.actionPaletteLayer.debugView, isNull);
       await tester.tap(find.byKey(const ValueKey('open-objectives')));
       await tester.pump();
@@ -82,18 +82,18 @@ void main() {
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
-      expect(find.byType(ChoiceChip), findsNothing);
+      expect(_farmChoice(), findsNothing);
       expect(
         (controller.state as GameSessionReady).interaction.selectedUnitId,
         'preview-commander',
       );
       await tester.tap(find.byKey(const ValueKey('worker-actions-toggle')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(ChoiceChip));
+      await tester.tap(_farmChoice());
       await tester.pumpAndSettle();
       input.add(MapInputCommand.cancel);
       await tester.pumpAndSettle();
-      expect(find.byType(ChoiceChip), findsNothing);
+      expect(_farmChoice(), findsNothing);
       expect(session.workerCommandCalls, 0);
       expect(audio.cues, [
         GameSoundCue.uiPanelOpen,
@@ -106,7 +106,7 @@ void main() {
       final bounds = game.world.actionPaletteLayer.debugBounds!;
       await _tapWorld(tester, game, bounds.center + const Offset(100, 0));
       await tester.pumpAndSettle();
-      expect(find.byType(ChoiceChip), findsNothing);
+      expect(_farmChoice(), findsNothing);
       expect(game.world.actionPaletteLayer.debugView, isNull);
       await tester.tap(find.byKey(const ValueKey('worker-actions-toggle')));
       await tester.pumpAndSettle();
@@ -159,3 +159,7 @@ Future<void> _tapWorld(
   final origin = tester.getTopLeft(find.byKey(const ValueKey('map-viewport')));
   await tester.tapAt(origin + Offset(projected.x, projected.y));
 }
+
+Finder _farmChoice() => find.byKey(
+  const ValueKey(('worker-improvement', FieldImprovementKind.farm)),
+);

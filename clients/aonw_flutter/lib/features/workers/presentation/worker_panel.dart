@@ -8,6 +8,7 @@ import '../../map/read_model/player_map_view.dart';
 import '../application/worker_state.dart';
 import '../read_model/worker_view.dart';
 import 'worker_copy.dart';
+import 'worker_improvement_confirmation.dart';
 
 part 'worker_improvement_selection.dart';
 
@@ -20,6 +21,7 @@ final class WorkerPanel extends StatelessWidget {
     required this.onPreview,
     required this.onAction,
     this.enabled = true,
+    this.showDecisionActions = true,
     super.key,
   });
 
@@ -30,6 +32,7 @@ final class WorkerPanel extends StatelessWidget {
   final ValueChanged<FieldImprovementKind> onPreview;
   final ValueChanged<WorkerActionView> onAction;
   final bool enabled;
+  final bool showDecisionActions;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +73,7 @@ final class WorkerPanel extends StatelessWidget {
                 onOpenChanged: onOpenChanged,
                 onPreview: onPreview,
                 enabled: acceptsInput,
+                showDecisionActions: showDecisionActions,
                 onAction: onAction,
               ),
             if (state.commandPending)
@@ -122,6 +126,7 @@ final class _WorkerActions extends StatelessWidget {
     required this.onPreview,
     required this.enabled,
     required this.onAction,
+    required this.showDecisionActions,
   });
 
   final WorkerOptionsView options;
@@ -132,6 +137,7 @@ final class _WorkerActions extends StatelessWidget {
   final ValueChanged<FieldImprovementKind> onPreview;
   final bool enabled;
   final ValueChanged<WorkerActionView> onAction;
+  final bool showDecisionActions;
 
   bool get _commandsEnabled => enabled && !readOnly;
 
@@ -211,6 +217,7 @@ final class _WorkerActions extends StatelessWidget {
     onOpenChanged: onOpenChanged,
     onPreview: onPreview,
     onAction: onAction,
+    showDecisionActions: showDecisionActions,
   );
 }
 

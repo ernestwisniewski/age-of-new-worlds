@@ -56,6 +56,7 @@ final class _SelectionFeatureControls extends StatelessWidget {
     final combat = interaction.combat;
     if (combat == null) return const SizedBox.shrink();
     return CombatPanel(
+      showConfirmation: false,
       state: combat,
       onConfirm: onConfirmCombat,
       onCityConquestAction: onCityConquestAction,
@@ -67,6 +68,7 @@ final class _SelectionFeatureControls extends StatelessWidget {
     if (state == null) return const SizedBox.shrink();
     final coreCityId = state.inspection?.economy.cohesion.coreCityId;
     return CityPanel(
+      showFoundingActions: false,
       state: state,
       city: city,
       artifacts: player.artifacts,

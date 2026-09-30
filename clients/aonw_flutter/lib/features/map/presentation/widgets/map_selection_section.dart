@@ -10,6 +10,8 @@ final class MapSelectionSection extends StatefulWidget {
     required this.identity,
     required this.child,
     this.decisionOpen = false,
+    this.actions,
+    this.headerAction,
     super.key,
   });
 
@@ -17,6 +19,8 @@ final class MapSelectionSection extends StatefulWidget {
   final Object identity;
   final bool decisionOpen;
   final Widget child;
+  final Widget? actions;
+  final Widget? headerAction;
 
   @override
   State<MapSelectionSection> createState() => _MapSelectionSectionState();
@@ -42,6 +46,7 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
       padding: const EdgeInsets.fromLTRB(10, 0, 6, 4),
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _header(context, expanded),
           if (expanded)
@@ -55,6 +60,14 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
                     child: widget.child,
                   ),
                 ),
+              ),
+            ),
+          if (widget.actions case final actions?)
+            Padding(
+              padding: const EdgeInsets.only(top: AonwSpacing.sm),
+              child: KeyedSubtree(
+                key: ValueKey(('selection-actions', widget.identity)),
+                child: actions,
               ),
             ),
         ],
@@ -85,6 +98,11 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
         onPressed: () => setState(() => _expanded = !expanded),
         icon: Icon(expanded ? Icons.expand_more : Icons.expand_less),
       ),
+      if (widget.headerAction case final action?)
+        KeyedSubtree(
+          key: ValueKey(('selection-header-action', widget.identity)),
+          child: action,
+        ),
     ],
   );
 }
