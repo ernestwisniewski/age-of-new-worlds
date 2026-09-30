@@ -1,6 +1,8 @@
 import 'package:aonw_engine_client/aonw_engine_client.dart';
 import 'package:aonw_flutter/features/combat/infrastructure/combat_view_mapper.dart';
 import 'package:aonw_flutter/features/combat/read_model/combat_view.dart';
+import 'package:aonw_flutter/features/map/read_model/map_view.dart';
+import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/map_test_fixture.dart';
@@ -14,7 +16,7 @@ void main() {
       map: testMapScene().map,
       attackerUnitId: 'preview-commander',
       defender: (col: 1, row: 0),
-      expectedRevision: 0,
+      expectedPlayer: _player(),
     );
 
     expect(preview.target.id, 'defender');
@@ -85,7 +87,7 @@ void main() {
         map: testMapScene().map,
         attackerUnitId: 'preview-commander',
         defender: (col: 1, row: 0),
-        expectedRevision: 0,
+        expectedPlayer: _player(),
       ),
       throwsFormatException,
     );
@@ -103,6 +105,68 @@ void main() {
       throwsFormatException,
     );
   });
+
+  for (final field in ['stateDigest', 'mapHash', 'rulesetHash']) {
+    test('preview requires the complete expected $field', () {
+      expect(
+        () => mapper.preview(
+          AonwCombatPreviewResult(
+            stamp: _stamp(
+              stateDigest: field == 'stateDigest' ? 'd' * 64 : null,
+              mapHash: field == 'mapHash' ? 'd' * 64 : null,
+              rulesetHash: field == 'rulesetHash' ? 'd' * 64 : null,
+            ),
+            preview: _wirePreview(),
+          ),
+          map: testMapScene().map,
+          attackerUnitId: 'preview-commander',
+          defender: (col: 1, row: 0),
+          expectedPlayer: _player(),
+        ),
+        throwsFormatException,
+      );
+    });
+  }
+
+  test('preview requires the current actor and exact disclosed target', () {
+    for (final player in [
+      _player(actor: 'another-player'),
+      _player(defenderId: 'replacement'),
+      _player(defenderOwner: 'preview-player'),
+      _player(defenderCoordinate: (col: 2, row: 0)),
+    ]) {
+      expect(
+        () => mapper.preview(
+          AonwCombatPreviewResult(stamp: _stamp(), preview: _wirePreview()),
+          map: testMapScene().map,
+          attackerUnitId: 'preview-commander',
+          defender: (col: 1, row: 0),
+          expectedPlayer: player,
+        ),
+        throwsFormatException,
+      );
+    }
+  });
+
+  test('maps lifecycle and overflow command rejection codes', () {
+    for (final code in [
+      AonwCommandRejectionCode.turnPlayerNotActive,
+      AonwCommandRejectionCode.stateRevisionOverflow,
+      AonwCommandRejectionCode.unitDefinitionMissing,
+    ]) {
+      final result = mapper.command(
+        _rejected(code),
+        map: testMapScene().map,
+        attack: CombatAttackView(
+          preview: _mappedPreview(),
+          cityConquestAction: CityConquestActionView.capture,
+        ),
+        expectedRevision: 0,
+        currentRevision: 0,
+      );
+      expect(result.rejection!.name, code.name);
+    }
+  });
 }
 
 CombatPreviewView _mappedPreview() => const CombatViewMapper().preview(
@@ -110,7 +174,7 @@ CombatPreviewView _mappedPreview() => const CombatViewMapper().preview(
   map: testMapScene().map,
   attackerUnitId: 'preview-commander',
   defender: (col: 1, row: 0),
-  expectedRevision: 0,
+  expectedPlayer: _player(),
 );
 
 AonwCombatPreview _wirePreview({int outgoingDamageMax = 5}) =>
@@ -188,11 +252,16 @@ AonwCommandResult _rejected(AonwCommandRejectionCode code) => AonwCommandResult(
   viewPatch: _patch(),
 );
 
-AonwSessionStamp _stamp({int revision = 0}) => AonwSessionStamp(
+AonwSessionStamp _stamp({
+  int revision = 0,
+  String? stateDigest,
+  String? mapHash,
+  String? rulesetHash,
+}) => AonwSessionStamp(
   revision: revision,
-  stateDigest: 'b' * 64,
-  mapHash: 'a' * 64,
-  rulesetHash: 'c' * 64,
+  stateDigest: stateDigest ?? 'b' * 64,
+  mapHash: mapHash ?? 'a' * 64,
+  rulesetHash: rulesetHash ?? 'c' * 64,
 );
 
 AonwPlayerViewPatch _patch({int toRevision = 0}) => AonwPlayerViewPatch(
@@ -215,4 +284,24 @@ AonwPlayerViewPatch _patch({int toRevision = 0}) => AonwPlayerViewPatch(
   pendingAction: null,
   cityFoundingDraft: null,
   diplomacy: null,
+);
+
+PlayerMapView _player({
+  String actor = 'preview-player',
+  String defenderId = 'defender',
+  String defenderOwner = 'enemy',
+  MapHexCoordinate defenderCoordinate = (col: 1, row: 0),
+}) => PlayerMapView.preview(
+  actorPlayerId: actor,
+  stamp: testSessionStamp(),
+  turn: 1,
+  pendingAction: null,
+  units: [
+    testVisibleUnit(),
+    testVisibleUnit(
+      id: defenderId,
+      ownerPlayerId: defenderOwner,
+      coordinate: defenderCoordinate,
+    ),
+  ],
 );

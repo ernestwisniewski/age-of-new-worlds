@@ -1,5 +1,8 @@
 import '../../map/read_model/player_map_view.dart';
 import 'unit_action_view.dart';
+import 'unit_attack_options_view.dart';
+
+export 'unit_attack_options_view.dart';
 
 enum UnitRoutineActionRejectionCodeView {
   matchFinished,
@@ -26,6 +29,7 @@ final class UnitActionOptionsView {
     this.hasCancelableOrder = false,
     this.movementUnits = 0,
     this.maximumMovementUnits,
+    this.attack = const UnitAttackOptionsView.unavailable(),
   });
 
   final SessionStampView stamp;
@@ -41,6 +45,7 @@ final class UnitActionOptionsView {
   final int movementUnits;
   final int? maximumMovementUnits;
   final int movementUnitsPerPoint;
+  final UnitAttackOptionsView attack;
 
   bool permits(UnitActionKindView action) => switch (action) {
     UnitActionKindView.fortify => canFortify,

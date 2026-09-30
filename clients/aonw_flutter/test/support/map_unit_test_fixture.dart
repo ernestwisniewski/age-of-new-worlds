@@ -48,6 +48,7 @@ UnitActionOptionsView testUnitActionOptions({
   int movementUnits = 12,
   bool isTurnSkipped = false,
   bool hasCancelableOrder = false,
+  UnitAttackOptionsView? attack,
 }) => UnitActionOptionsView(
   stamp: stamp ?? testSessionStamp(),
   unitId: unitId,
@@ -68,4 +69,5 @@ UnitActionOptionsView testUnitActionOptions({
   movementUnits: movementUnits,
   maximumMovementUnits: 12,
   movementUnitsPerPoint: 2,
+  attack: attack ?? const UnitAttackOptionsView.unavailable(),
 );

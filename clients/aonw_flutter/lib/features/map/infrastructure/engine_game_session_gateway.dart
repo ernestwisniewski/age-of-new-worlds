@@ -79,6 +79,7 @@ part 'engine_game_activity_session.dart';
 part 'engine_game_artifact_session.dart';
 part 'engine_game_city_planning_session.dart';
 part 'engine_game_city_session.dart';
+part 'engine_game_combat_session.dart';
 part 'engine_game_diplomacy_session.dart';
 part 'engine_game_empire_session.dart';
 part 'engine_game_hex_inspection_session.dart';
@@ -312,9 +313,10 @@ final class EngineGameSessionGateway
     required int expectedRevision,
     required String attackerUnitId,
     required MapHexCoordinate defender,
-  }) => _serialize(
-    () => _combatGateway.preview(
-      readContext: _context,
+  }) => _serializeCombat(
+    expectedRevision: expectedRevision,
+    operation: (readContext) => _combatGateway.preview(
+      readContext: readContext,
       expectedRevision: expectedRevision,
       attackerUnitId: attackerUnitId,
       defender: defender,
@@ -326,9 +328,11 @@ final class EngineGameSessionGateway
   Future<CombatCommandResultView> attack({
     required int expectedRevision,
     required CombatAttackView attack,
-  }) => _serialize(
-    () => _combatGateway.attack(
-      readContext: _context,
+  }) => _serializeCombat(
+    expectedRevision: expectedRevision,
+    previewStamp: attack.preview.stamp,
+    operation: (readContext) => _combatGateway.attack(
+      readContext: readContext,
       expectedRevision: expectedRevision,
       attack: attack,
       send: _send,

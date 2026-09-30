@@ -23,7 +23,13 @@ final class EngineCombatGateway {
   }) async {
     try {
       final context = readContext();
+      if (context.actorPlayerId != context.player.actorPlayerId) {
+        throw const FormatException('Combat recipient actor is stale.');
+      }
       requireControlledUnit(context, attackerUnitId);
+      if (context.player.stamp.revision != expectedRevision) {
+        throw const FormatException('Combat preview revision is stale.');
+      }
       final response = await send(
         context,
         AonwClientRequest.combatPreview(
@@ -33,16 +39,25 @@ final class EngineCombatGateway {
           defenderRow: defender.row,
         ),
       );
+      final current = readContext();
+      if (current.generation != context.generation ||
+          !identical(current.session, context.session) ||
+          current.actorPlayerId != context.actorPlayerId) {
+        throw const CombatSessionException(
+          code: 'combat_preview_superseded',
+          message: 'A newer session replaced this combat query.',
+        );
+      }
       final result = response.require<AonwQueryResponse>().result;
       if (result is! AonwCombatPreviewResult) {
         throw const FormatException('Expected combat preview.');
       }
       return _mapper.preview(
         result,
-        map: context.map,
+        map: current.map,
         attackerUnitId: attackerUnitId,
         defender: defender,
-        expectedRevision: expectedRevision,
+        expectedPlayer: current.player,
       );
     } on CombatSessionException {
       rethrow;

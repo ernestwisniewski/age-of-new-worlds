@@ -45,7 +45,6 @@
       "files": {},
       "declarations": {},
       "callableLines": {
-        "clients/aonw_flutter/lib/features/combat/application/combat_workflow.dart::class:CombatWorkflow/method:_attack": 65,
         "clients/aonw_flutter/lib/features/diplomacy/application/diplomacy_workflow.dart::class:DiplomacyWorkflow/method:_execute": 61,
         "clients/aonw_flutter/lib/features/diplomacy/infrastructure/engine_diplomacy_gateway.dart::function:_request": 71,
         "clients/aonw_flutter/lib/features/help/presentation/help_screen.dart::class:HelpScreen/method:build": 61,

@@ -35,7 +35,7 @@ extension MapCoordinatorCancellation on MapCoordinator {
       setWorkerActionsOpen(false);
       return;
     }
-    if (_hasUnitPreview(interaction) || interaction.moveTargeting) {
+    if (_hasCancelableUnitPreview(interaction)) {
       _cancelUnitPreview(current);
       return;
     }
@@ -89,6 +89,11 @@ bool _hasUnitPreview(MapInteractionState interaction) =>
     interaction.combat != null ||
     interaction.route != null ||
     (interaction.movementPending && interaction.reachable != null);
+
+bool _hasCancelableUnitPreview(MapInteractionState interaction) =>
+    _hasUnitPreview(interaction) ||
+    interaction.moveTargeting ||
+    interaction.attackTargeting != null;
 
 bool _cancellationBlocked(GameSessionReady current) =>
     current.research.commandPending ||

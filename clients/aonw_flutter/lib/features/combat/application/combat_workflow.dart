@@ -1,11 +1,16 @@
 import 'dart:async';
 
 import '../../map/application/game_session_state.dart';
+import '../../map/application/map_interaction_state.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
+import '../../turns/read_model/recipient_turn_view.dart';
 import '../read_model/combat_view.dart';
+import 'combat_preview_identity.dart';
 import 'combat_session_port.dart';
 import 'combat_state.dart';
+
+part 'combat_workflow_request.dart';
 
 typedef CombatStateReader = GameSessionState Function();
 typedef CombatStatePublisher = void Function(GameSessionReady value);
@@ -17,12 +22,20 @@ final class CombatWorkflow {
   CombatWorkflow({
     required CombatSessionPort session,
     required CombatDiagnosticReporter diagnosticReporter,
+    Object? Function()? readScope,
   }) : _session = session,
-       _diagnosticReporter = diagnosticReporter;
+       _diagnosticReporter = diagnosticReporter,
+       _readScope = readScope;
 
   final CombatSessionPort _session;
   final CombatDiagnosticReporter _diagnosticReporter;
+  final Object? Function()? _readScope;
+  _CombatRequest? _request;
   var _correlationId = 0;
+
+  void invalidate() => _request = null;
+
+  bool canAttack(GameSessionState state) => _canAttack(state);
 
   void preview({
     required String attackerUnitId,
@@ -30,6 +43,7 @@ final class CombatWorkflow {
     required CombatStateReader readState,
     required CombatStatePublisher publish,
     required CombatDisposed isDisposed,
+    CombatTargetView? expectedTarget,
   }) {
     unawaited(
       _preview(
@@ -38,6 +52,7 @@ final class CombatWorkflow {
         readState: readState,
         publish: publish,
         isDisposed: isDisposed,
+        expectedTarget: expectedTarget,
       ),
     );
   }
@@ -58,7 +73,7 @@ final class CombatWorkflow {
     required CombatStatePublisher publish,
   }) {
     final ready = readState();
-    if (ready is! GameSessionReady) return;
+    if (ready is! GameSessionReady || !_canAttack(ready)) return;
     final combat = ready.interaction.combat;
     if (combat?.preview?.target.kind != CombatTargetKindView.city ||
         combat!.commandPending) {
@@ -79,7 +94,9 @@ final class CombatWorkflow {
     required CombatStateReader readState,
     required CombatStatePublisher publish,
     required CombatDisposed isDisposed,
+    CombatTargetView? expectedTarget,
   }) async {
+    if (isDisposed()) return;
     final current = _selected(readState(), attackerUnitId);
     if (current == null ||
         current.research.commandPending ||
@@ -88,8 +105,16 @@ final class CombatWorkflow {
       return;
     }
     final revision = current.recipient.stamp.revision;
-    final correlationId = ++_correlationId;
+    final correlationId = _beginRequest(
+      current,
+      attackerUnitId,
+      defender,
+      expectedTarget: expectedTarget,
+    );
     publish(_previewPending(current, attackerUnitId, defender, correlationId));
+    if (isDisposed() || !_requestCanDispatch(readState(), correlationId)) {
+      return;
+    }
     try {
       final preview = await _session.combatPreview(
         expectedRevision: revision,
@@ -129,34 +154,26 @@ final class CombatWorkflow {
     required CombatStatePublisher publish,
     required CombatDisposed isDisposed,
   }) async {
+    if (isDisposed()) return;
     final current = readState();
-    if (current is! GameSessionReady) return;
-    final combat = current.interaction.combat;
-    final preview = combat?.preview;
-    if (current.research.commandPending ||
-        current.diplomacy.commandPending ||
-        combat == null ||
-        preview == null ||
-        combat.commandPending) {
-      return;
-    }
-    final correlationId = ++_correlationId;
+    if (current is! GameSessionReady || !_canAttack(current)) return;
+    final combat = current.interaction.combat!;
+    final preview = combat.preview!;
+    final correlationId = _beginRequest(
+      current,
+      combat.attackerUnitId,
+      combat.defenderCoordinate,
+      expectedTarget: preview.target,
+      command: true,
+    );
     final attack = CombatAttackView(
       preview: preview,
       cityConquestAction: combat.cityConquestAction,
     );
-    publish(
-      current.withInteraction(
-        current.interaction.copyWith(
-          combat: combat.copyWith(
-            correlationId: correlationId,
-            commandPending: true,
-            clearFailure: true,
-            clearLastExecution: true,
-          ),
-        ),
-      ),
-    );
+    publish(_attackPending(current, combat, correlationId));
+    if (isDisposed() || !_requestCanDispatch(readState(), correlationId)) {
+      return;
+    }
     try {
       final result = await _session.attack(
         expectedRevision: current.recipient.stamp.revision,
@@ -200,6 +217,12 @@ final class CombatWorkflow {
     if (isDisposed()) return;
     final ready = _correlated(readState(), correlationId);
     if (ready == null) return;
+    if (!_matchesCombatPreview(ready, preview, _request!)) {
+      throw const CombatSessionException(
+        code: 'invalid_session_protocol',
+        message: 'Combat preview does not match the current request.',
+      );
+    }
     publish(
       ready.withInteraction(
         ready.interaction.copyWith(
@@ -239,9 +262,10 @@ final class CombatWorkflow {
     required CombatDisposed isDisposed,
   }) {
     if (isDisposed()) return;
-    _report(error, stackTrace);
     final ready = _correlated(readState(), correlationId);
-    if (ready != null) publish(_previewFailure(ready, error));
+    if (ready == null) return;
+    _report(error, stackTrace);
+    publish(_previewFailure(ready, error));
   }
 
   void _handleUnexpectedPreviewFailure({
@@ -253,9 +277,10 @@ final class CombatWorkflow {
     required CombatDisposed isDisposed,
   }) {
     if (isDisposed()) return;
-    _diagnosticReporter('unexpected_combat_failure', error, stackTrace);
     final ready = _correlated(readState(), correlationId);
-    if (ready != null) publish(_unexpectedPreviewFailure(ready));
+    if (ready == null) return;
+    _diagnosticReporter('unexpected_combat_failure', error, stackTrace);
+    publish(_unexpectedPreviewFailure(ready));
   }
 
   void _handleAttackFailure({
@@ -267,9 +292,10 @@ final class CombatWorkflow {
     required CombatDisposed isDisposed,
   }) {
     if (isDisposed()) return;
-    _report(error, stackTrace);
     final ready = _correlated(readState(), correlationId);
-    if (ready != null) publish(_attackFailure(ready, error));
+    if (ready == null) return;
+    _report(error, stackTrace);
+    publish(_attackFailure(ready, error));
   }
 
   void _handleUnexpectedAttackFailure({
@@ -281,9 +307,10 @@ final class CombatWorkflow {
     required CombatDisposed isDisposed,
   }) {
     if (isDisposed()) return;
-    _diagnosticReporter('unexpected_combat_failure', error, stackTrace);
     final ready = _correlated(readState(), correlationId);
-    if (ready != null) publish(_unexpectedAttackFailure(ready));
+    if (ready == null) return;
+    _diagnosticReporter('unexpected_combat_failure', error, stackTrace);
+    publish(_unexpectedAttackFailure(ready));
   }
 
   void _report(CombatSessionException error, StackTrace stackTrace) {
@@ -300,13 +327,10 @@ final class CombatWorkflow {
 
 GameSessionReady? _selected(GameSessionState state, String attackerUnitId) =>
     state is GameSessionReady &&
-        state.interaction.selectedUnitId == attackerUnitId
-    ? state
-    : null;
-
-GameSessionReady? _correlated(GameSessionState state, int correlationId) =>
-    state is GameSessionReady &&
-        state.interaction.combat?.correlationId == correlationId
+        state.interaction.selectedUnitId == attackerUnitId &&
+        state.recipient.controlledUnitById(attackerUnitId) != null &&
+        _combatGameplayAvailable(state) &&
+        !_combatCommandPending(state.interaction)
     ? state
     : null;
 
@@ -328,6 +352,21 @@ GameSessionReady _previewPending(
     ),
     movementPending: false,
     clearMovementError: true,
+  ),
+);
+
+GameSessionReady _attackPending(
+  GameSessionReady current,
+  CombatState combat,
+  int correlationId,
+) => current.withInteraction(
+  current.interaction.copyWith(
+    combat: combat.copyWith(
+      correlationId: correlationId,
+      commandPending: true,
+      clearFailure: true,
+      clearLastExecution: true,
+    ),
   ),
 );
 

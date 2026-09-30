@@ -1,4 +1,5 @@
 import 'package:aonw_engine_client/aonw_engine_client.dart';
+import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/unit_actions/infrastructure/unit_action_options_view_mapper.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +18,8 @@ void main() {
           fortifyBlocker: AonwCommandRejectionCode.unitBusy,
         ),
         unitId: 'preview-commander',
-        expectedStamp: testSessionStamp(),
+        expectedPlayer: _player(),
+        map: testMapScene().map,
       );
       expect(result.canFortify, isFalse);
       expect(
@@ -54,7 +56,8 @@ void main() {
             ),
           ),
           unitId: 'preview-commander',
-          expectedStamp: testSessionStamp(),
+          expectedPlayer: _player(),
+          map: testMapScene().map,
         ),
         throwsFormatException,
       );
@@ -74,7 +77,8 @@ void main() {
         () => mapper.options(
           wire,
           unitId: 'preview-commander',
-          expectedStamp: testSessionStamp(),
+          expectedPlayer: _player(),
+          map: testMapScene().map,
         ),
         throwsFormatException,
       );
@@ -86,11 +90,34 @@ void main() {
       () => mapper.options(
         _wire(scale: 0),
         unitId: 'preview-commander',
-        expectedStamp: testSessionStamp(),
+        expectedPlayer: _player(),
+        map: testMapScene().map,
       ),
       throwsFormatException,
     );
   });
+
+  test(
+    'rejects options after the actor no longer controls the requested unit',
+    () {
+      final player = PlayerMapView.preview(
+        actorPlayerId: 'another-player',
+        stamp: testSessionStamp(),
+        turn: 1,
+        pendingAction: null,
+        units: [testVisibleUnit()],
+      );
+      expect(
+        () => mapper.options(
+          _wire(),
+          unitId: 'preview-commander',
+          expectedPlayer: player,
+          map: testMapScene().map,
+        ),
+        throwsFormatException,
+      );
+    },
+  );
 }
 
 AonwUnitActionOptionsResult _wire({
@@ -127,3 +154,5 @@ AonwUnitActionOptionsResult _wire({
     targets: [],
   ),
 );
+
+PlayerMapView _player() => testMapScene(units: [testVisibleUnit()]).player;

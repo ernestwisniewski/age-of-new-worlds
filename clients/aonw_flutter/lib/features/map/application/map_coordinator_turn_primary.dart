@@ -84,6 +84,9 @@ _PrimaryTurnDecision _primaryMoveDecision(GameSessionReady current) {
 
 _PrimaryTurnDecision _primaryLocalDecision(GameSessionReady current) {
   final interaction = current.interaction;
+  if (interaction.attackTargeting case final attack?) {
+    return _primaryUnitDecision(current, attack.unitId);
+  }
   final combat = interaction.combat;
   if (combat != null && combat.lastExecution == null) {
     return _primaryUnitDecision(current, combat.attackerUnitId);

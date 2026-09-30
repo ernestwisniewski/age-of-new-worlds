@@ -44,7 +44,10 @@ void main() {
     final session = FakeGameSession.success(
       scene,
       reachableResult: testReachableView(),
-      combatPreviewResult: testCombatPreviewView(defender: (col: 2, row: 0)),
+      combatPreviewResult: testCombatPreviewView(
+        defender: (col: 2, row: 0),
+        defenderId: 'foreign',
+      ),
     );
     final controller = MapCoordinator(
       capabilities: testGameSessionCapabilities(session),

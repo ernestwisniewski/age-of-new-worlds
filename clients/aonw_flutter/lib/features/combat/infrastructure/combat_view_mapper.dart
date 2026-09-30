@@ -3,6 +3,7 @@ import 'package:aonw_engine_client/aonw_engine_client.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/combat_view.dart';
+import 'combat_target_view_mapper.dart';
 
 final class CombatViewMapper {
   const CombatViewMapper();
@@ -12,13 +13,23 @@ final class CombatViewMapper {
     required MapView map,
     required String attackerUnitId,
     required MapHexCoordinate defender,
-    required int expectedRevision,
+    required PlayerMapView expectedPlayer,
   }) {
-    _validateStamp(wire.stamp, map: map, revision: expectedRevision);
+    final expected = expectedPlayer.stamp;
+    _validateStamp(wire.stamp, map: map, revision: expected.revision);
     if (wire.preview.attackerUnitId != attackerUnitId ||
-        !map.contains(defender)) {
+        expectedPlayer.controlledUnitById(attackerUnitId) == null ||
+        wire.stamp.stateDigest != expected.stateDigest ||
+        wire.stamp.rulesetHash != expected.rulesetHash ||
+        wire.stamp.mapHash != expected.mapHash) {
       throw const FormatException('Combat preview mismatches its request.');
     }
+    const CombatTargetViewMapper().target(
+      wire.preview.target,
+      map: map,
+      player: expectedPlayer,
+      coordinate: defender,
+    );
     return _preview(wire.preview, _stamp(wire.stamp), defender);
   }
 
@@ -206,6 +217,12 @@ void _validateStamp(
 const _rejections = <AonwCommandRejectionCode, CombatRejectionCodeView>{
   AonwCommandRejectionCode.staleRevision: CombatRejectionCodeView.staleRevision,
   AonwCommandRejectionCode.matchFinished: CombatRejectionCodeView.matchFinished,
+  AonwCommandRejectionCode.turnPlayerNotActive:
+      CombatRejectionCodeView.turnPlayerNotActive,
+  AonwCommandRejectionCode.stateRevisionOverflow:
+      CombatRejectionCodeView.stateRevisionOverflow,
+  AonwCommandRejectionCode.unitDefinitionMissing:
+      CombatRejectionCodeView.unitDefinitionMissing,
   AonwCommandRejectionCode.attackerNotFound:
       CombatRejectionCodeView.attackerNotFound,
   AonwCommandRejectionCode.attackerNotControlled:

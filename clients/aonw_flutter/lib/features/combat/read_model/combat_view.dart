@@ -144,6 +144,9 @@ final class CombatExecutionView {
 enum CombatRejectionCodeView {
   staleRevision,
   matchFinished,
+  turnPlayerNotActive,
+  stateRevisionOverflow,
+  unitDefinitionMissing,
   attackerNotFound,
   attackerNotControlled,
   attackerUnavailable,

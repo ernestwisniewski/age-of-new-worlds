@@ -9,6 +9,7 @@ GameSessionCapabilities testGameSessionCapabilities(
   ActivitySessionPort? activity,
   CitySessionPort? cities,
   MovementSessionPort? movement,
+  CombatSessionPort? combat,
   UnitActionSessionPort? unitActions,
   UnitLogisticsSessionPort? logistics,
   GameSaveSessionPort? save,
@@ -27,7 +28,7 @@ GameSessionCapabilities testGameSessionCapabilities(
       hexInspection ??
       FakeHexInspectionSession(scene: session.scene ?? testMapScene()),
   movement: movement ?? session,
-  combat: session,
+  combat: combat ?? session,
   cities: cities ?? session,
   logistics: logistics ?? session,
   workers: session,

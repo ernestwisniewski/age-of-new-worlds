@@ -8,6 +8,7 @@ import '../../artifacts/read_model/artifact_view.dart';
 import '../../cities/application/city_state.dart';
 import '../../cities/application/city_workflow.dart';
 import '../../cities/read_model/city_view.dart';
+import '../../combat/application/combat_preview_identity.dart';
 import '../../combat/application/combat_workflow.dart';
 import '../../combat/read_model/combat_view.dart';
 import '../../diplomacy/application/diplomacy_history_workflow.dart';
@@ -58,6 +59,7 @@ import '../read_model/map_view_mode.dart';
 import '../read_model/movement_view.dart';
 import '../read_model/pending_action_view.dart';
 import '../read_model/player_map_view.dart';
+import 'attack_selection_intent.dart';
 import 'city_planning_session_port.dart';
 import 'client_session_identity.dart';
 import 'game_session_capabilities.dart';
@@ -71,9 +73,11 @@ import 'network_game_session_port.dart';
 import 'unit_action_workflow.dart';
 
 part 'map_coordinator_actions.dart';
+part 'map_coordinator_attack_targeting.dart';
 part 'map_coordinator_autosave.dart';
 part 'map_coordinator_cancellation.dart';
 part 'map_coordinator_city_inspection.dart';
+part 'map_coordinator_combat_freshness.dart';
 part 'map_coordinator_inspection.dart';
 part 'map_coordinator_object_inspection.dart';
 part 'map_coordinator_local_save.dart';
@@ -122,10 +126,6 @@ final class MapCoordinator {
   }) : _session = capabilities.map,
        _movement = MovementCommandRunner(
          session: capabilities.movement,
-         diagnosticReporter: diagnosticReporter ?? _ignoreDiagnostic,
-       ),
-       _combat = CombatWorkflow(
-         session: capabilities.combat,
          diagnosticReporter: diagnosticReporter ?? _ignoreDiagnostic,
        ),
        _cities = CityWorkflow(
@@ -200,7 +200,11 @@ final class MapCoordinator {
   ClientSessionIdentity? get clientSessionIdentity => _clientSessionIdentity;
   LocalMatchControlPlanView? _localControlPlan;
   final MovementCommandRunner _movement;
-  final CombatWorkflow _combat;
+  late final CombatWorkflow _combat = CombatWorkflow(
+    session: _capabilities.combat,
+    diagnosticReporter: _diagnosticReporter,
+    readScope: _unitActionOptionsScope,
+  );
   final CityWorkflow _cities;
   final UnitLogisticsWorkflow _logistics;
   final WorkerWorkflow _workers;

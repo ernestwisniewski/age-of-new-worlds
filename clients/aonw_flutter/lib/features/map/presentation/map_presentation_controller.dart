@@ -228,6 +228,14 @@ final class MapPresentationController extends ChangeNotifier {
 
   bool get canToggleMoveTargeting => _coordinator.canToggleMoveTargeting;
 
+  bool get canStartAttackTargeting => _coordinator.canStartAttackTargeting;
+
+  bool get canConfirmCombat => _coordinator.canConfirmCombat;
+
+  void startAttackTargeting() => _coordinator.startAttackTargeting();
+
+  void cancelAttackTargeting() => _coordinator.cancelAttackTargeting();
+
   void toggleMoveTargeting() => _coordinator.toggleMoveTargeting();
 
   void moveMapCursor(MapHexCoordinate coordinate) =>

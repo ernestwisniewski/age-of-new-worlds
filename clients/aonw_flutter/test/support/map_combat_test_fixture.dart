@@ -3,14 +3,12 @@ part of 'map_test_fixture.dart';
 CombatPreviewView testCombatPreviewView({
   String attackerUnitId = 'preview-commander',
   MapHexCoordinate defender = const (col: 1, row: 0),
+  String defenderId = 'defender',
 }) => CombatPreviewView(
   stamp: testSessionStamp(),
   attackerUnitId: attackerUnitId,
   defenderCoordinate: defender,
-  target: const CombatTargetView(
-    kind: CombatTargetKindView.unit,
-    id: 'defender',
-  ),
+  target: CombatTargetView(kind: CombatTargetKindView.unit, id: defenderId),
   distance: 1,
   attacker: CombatStatsView(
     attack: 7,

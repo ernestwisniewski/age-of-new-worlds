@@ -105,8 +105,12 @@ bool _otherTargetingMode(GameSessionReady current) =>
     current.interaction.city?.founderUnitId != null ||
     current.interaction.city?.managementMode != null ||
     current.interaction.worker?.actionsOpen == true ||
-    current.interaction.combat != null ||
+    _combatDecisionActive(current.interaction) ||
+    current.interaction.attackTargeting != null ||
     current.recipient.pendingAction != null;
+
+bool _combatDecisionActive(MapInteractionState interaction) =>
+    interaction.combat != null && interaction.combat!.lastExecution == null;
 
 bool _canStartMoveTargeting(GameSessionReady current) {
   final interaction = current.interaction;

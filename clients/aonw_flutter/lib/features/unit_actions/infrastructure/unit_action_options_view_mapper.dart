@@ -1,7 +1,9 @@
 import 'package:aonw_engine_client/aonw_engine_client.dart';
 
+import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/unit_action_options_view.dart';
+import 'unit_attack_options_view_mapper.dart';
 
 final class UnitActionOptionsViewMapper {
   const UnitActionOptionsViewMapper();
@@ -9,9 +11,14 @@ final class UnitActionOptionsViewMapper {
   UnitActionOptionsView options(
     AonwUnitActionOptionsResult wire, {
     required String unitId,
-    required SessionStampView expectedStamp,
+    required PlayerMapView expectedPlayer,
+    required MapView map,
   }) {
-    _validateIdentity(wire, unitId, expectedStamp);
+    _validateIdentity(wire, unitId, expectedPlayer.stamp);
+    if (expectedPlayer.controlledUnitById(unitId) == null ||
+        map.contentHash != expectedPlayer.stamp.mapHash) {
+      throw const FormatException('Unit action options recipient is stale.');
+    }
     _validateMovement(wire);
     final stamp = wire.stamp;
     return UnitActionOptionsView(
@@ -41,6 +48,11 @@ final class UnitActionOptionsViewMapper {
       movementUnits: wire.movementUnits,
       maximumMovementUnits: wire.maximumMovementUnits,
       movementUnitsPerPoint: wire.movementUnitsPerPoint,
+      attack: const UnitAttackOptionsViewMapper().options(
+        wire.attack,
+        map: map,
+        player: expectedPlayer,
+      ),
     );
   }
 

@@ -4,7 +4,8 @@ extension _MapCoordinatorUpdates on MapCoordinator {
   void _publishState(GameSessionState value) {
     if (_disposed) return;
     final previous = _state;
-    final unitOptions = _prepareUnitActionOptions(previous, value);
+    final combatState = _prepareCombatInteraction(previous, value);
+    final unitOptions = _prepareUnitActionOptions(previous, combatState);
     final logisticsOptions = _prepareUnitLogisticsOptions(
       previous,
       unitOptions.state,

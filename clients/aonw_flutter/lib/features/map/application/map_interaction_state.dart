@@ -8,6 +8,7 @@ import '../../workers/application/worker_state.dart';
 import '../read_model/map_view.dart';
 import '../read_model/map_view_mode.dart';
 import '../read_model/movement_view.dart';
+import 'attack_selection_intent.dart';
 
 enum MapMovementFailureViewCode {
   requestFailed,
@@ -40,6 +41,7 @@ final class MapInteractionState {
     this.actionDeck,
     this.unitLogistics,
     this.combat,
+    this.attackTargeting,
     this.city,
     this.worker,
     this.production,
@@ -59,6 +61,7 @@ final class MapInteractionState {
   final ActionDeckViewState? actionDeck;
   final UnitLogisticsState? unitLogistics;
   final CombatState? combat;
+  final AttackSelectionIntent? attackTargeting;
   final CityState? city;
   final WorkerState? worker;
   final ProductionState? production;
@@ -86,6 +89,8 @@ final class MapInteractionState {
     bool clearUnitLogistics = false,
     CombatState? combat,
     bool clearCombat = false,
+    AttackSelectionIntent? attackTargeting,
+    bool clearAttackTargeting = false,
     CityState? city,
     bool clearCity = false,
     WorkerState? worker,
@@ -107,23 +112,27 @@ final class MapInteractionState {
     moveTargeting: clearSelectedUnit || clearReachable
         ? false
         : moveTargeting ?? this.moveTargeting,
-    movementError: clearMovementError
-        ? null
-        : movementError ?? this.movementError,
+    movementError: _nextMovementError(movementError, clearMovementError),
     lastMovementExecution: lastMovementExecution ?? this.lastMovementExecution,
     actionDeck: _replaceNullable(this.actionDeck, actionDeck, clearActionDeck),
-    unitLogistics: _replaceNullable(
-      this.unitLogistics,
-      unitLogistics,
-      clearUnitLogistics,
-    ),
+    unitLogistics: clearUnitLogistics
+        ? null
+        : unitLogistics ?? this.unitLogistics,
     combat: _replaceNullable(this.combat, combat, clearCombat),
+    attackTargeting: clearSelectedUnit || clearAttackTargeting
+        ? null
+        : attackTargeting ?? (clearCombat ? null : this.attackTargeting),
     city: _replaceNullable(this.city, city, clearCity),
     worker: _replaceNullable(this.worker, worker, clearWorker),
     production: _replaceNullable(this.production, production, clearProduction),
     artifact: _replaceNullable(this.artifact, artifact, clearArtifact),
     viewMode: viewMode ?? this.viewMode,
   );
+
+  MapMovementFailure? _nextMovementError(
+    MapMovementFailure? replacement,
+    bool clear,
+  ) => clear ? null : replacement ?? movementError;
 }
 
 T? _replaceNullable<T>(T? current, T? replacement, bool clear) =>

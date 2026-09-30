@@ -32,6 +32,9 @@ final class EngineUnitActionGateway {
   }) async {
     try {
       final context = readContext();
+      if (context.actorPlayerId != context.player.actorPlayerId) {
+        throw const FormatException('Unit action recipient actor is stale.');
+      }
       requireControlledUnit(context, unitId);
       if (context.player.stamp.revision != expectedRevision) {
         throw const FormatException('Unit action options revision is stale.');
@@ -59,7 +62,8 @@ final class EngineUnitActionGateway {
       return const UnitActionOptionsViewMapper().options(
         result,
         unitId: unitId,
-        expectedStamp: current.player.stamp,
+        expectedPlayer: current.player,
+        map: current.map,
       );
     } on UnitActionSessionException {
       rethrow;
