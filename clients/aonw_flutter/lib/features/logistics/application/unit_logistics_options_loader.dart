@@ -172,7 +172,11 @@ final class _LogisticsQuery {
 }
 
 bool _logisticsQueriesSuspended(GameSessionReady state) =>
-    !_logisticsGameplayAvailable(state) ||
+    state.localAiTurn.inFlight ||
+    state.commandFrame != null ||
+    state.turnAction.inFlight ||
+    state.research.commandPending ||
+    state.diplomacy.commandPending ||
     _logisticsOtherCommandPending(state.interaction);
 
 bool _sameLogisticsStamp(SessionStampView left, SessionStampView right) =>

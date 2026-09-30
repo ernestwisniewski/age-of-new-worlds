@@ -30,30 +30,57 @@ void main() {
     'finished',
     'terminal',
   ]) {
-    test('$gate blocks logistics options and command entry points', () {
-      final fixture = LogisticsWorkflowFixture()..readyOptions();
-      fixture.state = _blockGameplay(fixture.state, gate);
-      fixture.execute();
-      fixture.load();
-      expect(fixture.session.commands, isEmpty);
-      expect(fixture.session.queries, isEmpty);
-      expect(fixture.published, isEmpty);
-    });
-    test('synchronous $gate publication blocks logistics transport', () async {
-      final command = LogisticsWorkflowFixture()..readyOptions();
-      command.afterPublication = (state) =>
-          command.state = _blockGameplay(state, gate);
-      command.execute();
-      final query = LogisticsWorkflowFixture();
-      query.afterPublication = (state) =>
-          query.state = _blockGameplay(state, gate);
-      query.load();
-      await pumpEventQueue();
-      expect(command.session.commands, isEmpty);
-      expect(query.session.queries, isEmpty);
-    });
+    final inspectionAllowed = _inspectionOnlyGates.contains(gate);
+    test(
+      '$gate blocks commands with inspection allowed: $inspectionAllowed',
+      () async {
+        final fixture = LogisticsWorkflowFixture()..readyOptions();
+        fixture.state = _blockGameplay(fixture.state, gate);
+        fixture.execute();
+        fixture.load();
+        expect(fixture.session.commands, isEmpty);
+        expect(fixture.session.queries, hasLength(inspectionAllowed ? 1 : 0));
+        expect(fixture.published, hasLength(inspectionAllowed ? 1 : 0));
+        if (inspectionAllowed) {
+          fixture.session.queries.single.result.complete(logisticsOptions());
+          await pumpEventQueue();
+          expect(fixture.logistics.options, isNotNull);
+          expect(fixture.logistics.loading, isFalse);
+          expect(fixture.diagnostics, isEmpty);
+        }
+      },
+    );
+    test(
+      'synchronous $gate publication rechecks command and query gates',
+      () async {
+        final command = LogisticsWorkflowFixture()..readyOptions();
+        command.afterPublication = (state) =>
+            command.state = _blockGameplay(state, gate);
+        command.execute();
+        final query = LogisticsWorkflowFixture();
+        query.afterPublication = (state) =>
+            query.state = _blockGameplay(state, gate);
+        query.load();
+        expect(command.session.commands, isEmpty);
+        expect(query.session.queries, hasLength(inspectionAllowed ? 1 : 0));
+        if (inspectionAllowed) {
+          query.session.queries.single.result.complete(logisticsOptions());
+          await pumpEventQueue();
+          expect(query.logistics.options, isNotNull);
+          expect(query.diagnostics, isEmpty);
+        }
+      },
+    );
   }
 }
+
+const _inspectionOnlyGates = {
+  'ai-failed',
+  'handoff',
+  'submitted',
+  'finished',
+  'terminal',
+};
 
 GameSessionReady _blockGameplay(GameSessionReady state, String gate) {
   if (gate.startsWith('ai-')) return _blockAiGameplay(state, gate);
