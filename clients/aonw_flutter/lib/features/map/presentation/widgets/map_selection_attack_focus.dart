@@ -115,12 +115,14 @@ extension _MapSelectionAttackFocus on _MapSelectionOverlayState {
   void _attackFocusPointer(PointerEvent event) {
     if (event is PointerDownEvent) {
       _cancelAttackFocus();
+      _cancelMerchantFocus();
     }
   }
 
   bool _attackFocusKeyboard(KeyEvent event) {
     if (event is KeyDownEvent) {
       _cancelAttackFocus();
+      _cancelMerchantFocus();
     }
     return false;
   }

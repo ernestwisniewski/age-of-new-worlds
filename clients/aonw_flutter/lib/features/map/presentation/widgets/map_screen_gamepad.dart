@@ -134,7 +134,8 @@ extension _MapScreenTurnInput on _MapScreenState {
         identical(controller, widget.controller) &&
         generation == _flameGeneration &&
         ownerGeneration == _gamepadOwnerGeneration &&
-        _turnInputAvailable;
+        _turnInputAvailable &&
+        (frame.primaryActionPressed || !_merchantTurnChoiceOpen);
     unawaited(
       controller.navigateTurnActions(
         step: frame.primaryActionPressed || frame.focusNextPressed ? 1 : -1,

@@ -332,34 +332,7 @@ List<Widget> _logisticsButtons(
       Icons.explore_outlined,
     );
   }
-  for (final option in options.merchantRouteDestinations) {
-    add(
-      AssignMerchantRouteActionView(
-        unitId: options.unitId,
-        destinationCityId: option.cityId,
-      ),
-      '${l10n.unitActionLabel('merchantRoute')} · ${_cityName(l10n, cityNames, option.cityId)} '
-      '(${option.totalCostUnits})',
-      Icons.currency_exchange,
-    );
-  }
-  for (final option in options.merchantTravelDestinations) {
-    add(
-      MoveMerchantToCityActionView(
-        unitId: options.unitId,
-        destinationCityId: option.cityId,
-      ),
-      '${l10n.unitActionLabel('merchantTravel')} · ${_cityName(l10n, cityNames, option.cityId)} '
-      '(${option.totalCostUnits})',
-      Icons.storefront_outlined,
-    );
-  }
   return buttons;
-}
-
-String _cityName(AonwLocalizations l10n, Map<String, String> names, String id) {
-  final name = names[id];
-  return name == null || name.trim().isEmpty ? l10n.cityText('title') : name;
 }
 
 Object _actionIdentity(UnitLogisticsActionView action) => switch (action) {

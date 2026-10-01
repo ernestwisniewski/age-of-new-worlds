@@ -113,12 +113,13 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
 
   List<List<Widget>> _unitGroups(BuildContext context) => [
     if (!_hasCancelableOrder) ...[
-      [
-        _MoveTargetingToggle(
-          active: interaction.moveTargeting,
-          onToggle: onToggleMoveTargeting,
-        ),
-      ],
+      if (!_merchantSupported)
+        [
+          _MoveTargetingToggle(
+            active: interaction.moveTargeting,
+            onToggle: onToggleMoveTargeting,
+          ),
+        ],
       _attackActions(context),
       _foundingActions(context),
       _workerActions(context),
@@ -175,14 +176,21 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
   List<List<Widget>> _routineUnitGroups(BuildContext context) {
     final actionDeck = interaction.actionDeck;
     if (actionDeck == null) return const [];
-    return UnitActionDeck.toolbarGroups(
-      context,
-      state: actionDeck,
-      logistics: interaction.unitLogistics,
-      enabled: _commandsEnabled,
-      onAction: onUnitAction,
-      onLogisticsAction: onUnitLogistics,
-      cityNames: {for (final city in player.cities) city.id: city.name},
-    );
+    final merchant = _merchantActions(context);
+    if (_hasCancelableOrder && (_savedMerchantRoute || _savedMerchantTravel)) {
+      return [merchant];
+    }
+    return [
+      merchant,
+      ...UnitActionDeck.toolbarGroups(
+        context,
+        state: actionDeck,
+        logistics: interaction.unitLogistics,
+        enabled: _commandsEnabled,
+        onAction: onUnitAction,
+        onLogisticsAction: onUnitLogistics,
+        cityNames: {for (final city in player.cities) city.id: city.name},
+      ),
+    ];
   }
 }

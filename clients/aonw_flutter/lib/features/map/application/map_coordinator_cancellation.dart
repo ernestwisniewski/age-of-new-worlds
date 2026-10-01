@@ -22,6 +22,10 @@ extension MapCoordinatorCancellation on MapCoordinator {
     if (!_inspectionActive()) return;
     if (_cancellationBlocked(current)) return;
     final interaction = current.interaction;
+    if (interaction.unitLogistics?.merchantSelection != null) {
+      cancelMerchantSelection();
+      return;
+    }
     if (_cancelProductionOverlay(interaction)) return;
     if (interaction.city?.founderUnitId != null) {
       cancelCityFounding();

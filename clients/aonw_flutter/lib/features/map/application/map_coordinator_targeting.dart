@@ -107,6 +107,7 @@ bool _otherTargetingMode(GameSessionReady current) =>
     current.interaction.worker?.actionsOpen == true ||
     _combatDecisionActive(current.interaction) ||
     current.interaction.attackTargeting != null ||
+    current.interaction.unitLogistics?.merchantSelection != null ||
     current.recipient.pendingAction != null;
 
 bool _combatDecisionActive(MapInteractionState interaction) =>

@@ -150,10 +150,10 @@ void main() {
     expect(find.text('Logistics'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('unit-logistics-details')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Assign trade route · Kraków'), findsOneWidget);
+    expect(find.textContaining('Assign trade route · Kraków'), findsNothing);
     expect(find.textContaining('city-2'), findsNothing);
     expect(find.textContaining('unrevealed-id'), findsNothing);
-    expect(find.textContaining('Move to city · City (9)'), findsNWidgets(2));
+    expect(find.textContaining('Move to city · City (9)'), findsNothing);
     expect(find.textContaining('Detach troop'), findsNothing);
     for (final kind in LogisticsTroopKindView.values) {
       expect(
@@ -170,15 +170,6 @@ void main() {
     await tester.ensureVisible(find.textContaining('Auto explore · 8'));
     await tester.tap(find.textContaining('Auto explore · 8'));
     expect(dispatched, isA<AutoExploreActionView>());
-    await tester.ensureVisible(
-      find.textContaining('Assign trade route · Kraków'),
-    );
-    await tester.tap(find.textContaining('Assign trade route · Kraków'));
-    expect(dispatched, isA<AssignMerchantRouteActionView>());
-    expect(
-      (dispatched! as AssignMerchantRouteActionView).destinationCityId,
-      'city-2',
-    );
     expect(tester.takeException(), isNull);
   });
 

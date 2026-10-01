@@ -11,7 +11,7 @@ extension _MapCoordinatorUpdates on MapCoordinator {
       unitOptions.state,
     );
     final turnWork = _prepareTurnWork(previous, logisticsOptions.state);
-    final next = turnWork.state;
+    final next = _prepareMerchantSelection(turnWork.state);
     _state = next;
     _changes.add(next);
     _refreshProductionInspection(previous, next);

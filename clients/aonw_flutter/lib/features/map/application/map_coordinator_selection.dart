@@ -51,7 +51,7 @@ extension MapCoordinatorSelection on MapCoordinator {
   }
 
   Future<void> _select(MapHexCoordinate? coordinate) async {
-    if (_routeAttackSelection(coordinate)) return;
+    if (_routeLocalUnitSelection(coordinate)) return;
     final current = _availableSelectionState();
     if (current == null) return;
     final next = _selectableCoordinate(current, coordinate);

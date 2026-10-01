@@ -28,6 +28,9 @@ import '../../../combat/presentation/combat_panel.dart';
 import '../../../combat/presentation/combat_preview_modal_host.dart';
 import '../../../combat/read_model/combat_view.dart';
 import '../../../logistics/application/unit_logistics_options_freshness.dart';
+import '../../../logistics/application/unit_logistics_state.dart';
+import '../../../logistics/presentation/merchant_destination_picker.dart';
+import '../../../logistics/presentation/merchant_toolbar_actions.dart';
 import '../../../logistics/read_model/unit_logistics_view.dart';
 import '../../../onboarding/presentation/first_turn_guide_targets.dart';
 import '../../../production/presentation/production_copy.dart';
@@ -61,6 +64,8 @@ part 'map_selection_attack_controls.dart';
 part 'map_selection_attack_focus.dart';
 part 'map_selection_army_detail.dart';
 part 'map_selection_compact_army.dart';
+part 'map_selection_merchant.dart';
+part 'map_selection_merchant_focus.dart';
 part 'map_selection_panel.dart';
 part 'map_selection_overlay_state.dart';
 

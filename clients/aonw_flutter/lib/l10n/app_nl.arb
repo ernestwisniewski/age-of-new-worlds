@@ -1701,5 +1701,10 @@
   "armyUnknownTroop": "Onbekende troep",
   "armyClose": "Terug naar eenheid",
   "armyDetachTroop": "{troop} afsplitsen",
-  "armyTroopCount": "{troop}: {count}"
+  "armyTroopCount": "{troop}: {count}",
+  "merchantText": "{key, select, routeTitle{Handelsroute} travelTitle{Reis naar een stad} routeInstruction{Kies de doelstad op de kaart of hieronder. De handelaar keert na aankomst automatisch terug naar de beginstad.} travelInstruction{Kies de doelstad op de kaart of hieronder. Deze reis eindigt in het stadscentrum.} cancelRoute{Routekeuze annuleren} cancelTravel{Reiskeuze annuleren} empty{Geen bereikbare doelsteden.} cancelRouteOrder{Handelsroute annuleren} cancelTravelOrder{Huidige reis annuleren} other{Handelaar}}",
+  "merchantAvailabilityReason": "{reason, select, working{Deze eenheid is aan het werk.} fortified{Annuleer eerst de versterking.} routeConflict{Annuleer eerst de huidige handelsroute.} merchantNotInCity{Begin de route in het centrum van een eigen stad.} noDestination{Er is geen andere doelstad.} noPath{Geen pad naar een doelstad.} matchFinished{De wedstrijd is afgelopen.} turnPlayerNotActive{Wacht op je beurt.} stateRevisionOverflow{Deze actie is niet beschikbaar.} other{Deze actie is niet beschikbaar.}}",
+  "merchantDestinationCost": "{points} bewegingspunten",
+  "merchantDestinationCostCompact": "{points} BP",
+  "merchantDestinationEta": "{turns, plural, =1{1 beurt} other{{turns} beurten}}"
 }

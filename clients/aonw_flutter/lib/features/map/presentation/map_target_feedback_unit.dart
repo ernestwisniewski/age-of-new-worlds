@@ -6,10 +6,10 @@ extension _UnitTargetFeedback on _TargetFeedbackContext {
     if (unitId == null) return null;
     final unit = player.controlledUnitById(unitId);
     if (unit == null) return null;
-    return _worker(unit) ??
+    return _trade(unit.id) ??
+        _worker(unit) ??
         _combat(unit.id) ??
-        _movement(unit.id) ??
-        _trade(unit.id);
+        _movement(unit.id);
   }
 
   MapTargetFeedbackView? _combat(String unitId) {
@@ -180,40 +180,7 @@ extension _UnitTargetFeedback on _TargetFeedbackContext {
           : MapTargetFeedbackStatus.informational,
     );
   }
-
-  MapTargetFeedbackView? _trade(String unitId) {
-    final logistics = interaction.unitLogistics;
-    final options = logistics?.options;
-    if (logistics?.unitId != unitId || options == null) return null;
-    if (options.unitId != unitId || !current(options.stamp)) return null;
-    final city = player.cityAt(coordinate);
-    if (city == null) return null;
-    final destinations = [
-      ...options.merchantRouteDestinations,
-      ...options.merchantTravelDestinations,
-    ];
-    for (final option in destinations) {
-      if (option.cityId != city.id) continue;
-      return feedback(
-        MapTargetFeedbackKind.trade,
-        costUnits: option.totalCostUnits,
-        status: _tradePending(logistics!.inFlightAction, city.id)
-            ? MapTargetFeedbackStatus.pending
-            : MapTargetFeedbackStatus.informational,
-      );
-    }
-    return null;
-  }
 }
-
-bool _tradePending(UnitLogisticsActionView? action, String cityId) =>
-    switch (action) {
-      AssignMerchantRouteActionView(:final destinationCityId) ||
-      MoveMerchantToCityActionView(
-        :final destinationCityId,
-      ) => destinationCityId == cityId,
-      _ => false,
-    };
 
 const _blockedMoves = {
   CommandRejectionCodeView.moveTargetIsForeignCityCenter,

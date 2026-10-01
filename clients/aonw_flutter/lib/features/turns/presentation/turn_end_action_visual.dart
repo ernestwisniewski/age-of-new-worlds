@@ -110,6 +110,10 @@ String _readyTooltip(AonwLocalizations l10n, _EndTurnAction action) =>
     );
 
 String _actionTooltip(AonwLocalizations l10n, _EndTurnAction action) {
+  if (action.hasPrimaryManualDecision) {
+    return action.primaryManualDecisionTooltip ??
+        l10n.turnText('statusPendingAction');
+  }
   final options = action.pendingWork?.actions ?? const [];
   final navigation = options.isEmpty
       ? l10n.nextActionTooltip

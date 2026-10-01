@@ -4258,4 +4258,61 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String armyTroopCount(String troop, String count) {
     return '$troop: $count';
   }
+
+  @override
+  String merchantText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'routeTitle': 'Handelsroute',
+      'travelTitle': 'Reis naar een stad',
+      'routeInstruction':
+          'Kies de doelstad op de kaart of hieronder. De handelaar keert na aankomst automatisch terug naar de beginstad.',
+      'travelInstruction':
+          'Kies de doelstad op de kaart of hieronder. Deze reis eindigt in het stadscentrum.',
+      'cancelRoute': 'Routekeuze annuleren',
+      'cancelTravel': 'Reiskeuze annuleren',
+      'empty': 'Geen bereikbare doelsteden.',
+      'cancelRouteOrder': 'Handelsroute annuleren',
+      'cancelTravelOrder': 'Huidige reis annuleren',
+      'other': 'Handelaar',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String merchantAvailabilityReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'working': 'Deze eenheid is aan het werk.',
+      'fortified': 'Annuleer eerst de versterking.',
+      'routeConflict': 'Annuleer eerst de huidige handelsroute.',
+      'merchantNotInCity': 'Begin de route in het centrum van een eigen stad.',
+      'noDestination': 'Er is geen andere doelstad.',
+      'noPath': 'Geen pad naar een doelstad.',
+      'matchFinished': 'De wedstrijd is afgelopen.',
+      'turnPlayerNotActive': 'Wacht op je beurt.',
+      'stateRevisionOverflow': 'Deze actie is niet beschikbaar.',
+      'other': 'Deze actie is niet beschikbaar.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String merchantDestinationCost(String points) {
+    return '$points bewegingspunten';
+  }
+
+  @override
+  String merchantDestinationCostCompact(String points) {
+    return '$points BP';
+  }
+
+  @override
+  String merchantDestinationEta(int turns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: '$turns beurten',
+      one: '1 beurt',
+    );
+    return '$_temp0';
+  }
 }

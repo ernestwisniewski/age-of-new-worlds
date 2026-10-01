@@ -1701,5 +1701,10 @@
   "armyUnknownTroop": "Unbekannte Truppe",
   "armyClose": "Zur Einheit zurück",
   "armyDetachTroop": "{troop} abtrennen",
-  "armyTroopCount": "{troop}: {count}"
+  "armyTroopCount": "{troop}: {count}",
+  "merchantText": "{key, select, routeTitle{Handelsroute} travelTitle{Reise zu einer Stadt} routeInstruction{Wähle die Zielstadt auf der Karte oder unten. Nach der Ankunft kehrt der Händler automatisch zur Ausgangsstadt zurück.} travelInstruction{Wähle die Zielstadt auf der Karte oder unten. Diese Reise endet in ihrem Zentrum.} cancelRoute{Routenauswahl abbrechen} cancelTravel{Reiseauswahl abbrechen} empty{Keine erreichbaren Zielstädte.} cancelRouteOrder{Handelsroute abbrechen} cancelTravelOrder{Aktuelle Reise abbrechen} other{Händler}}",
+  "merchantAvailabilityReason": "{reason, select, working{Diese Einheit arbeitet.} fortified{Zuerst die Befestigung aufheben.} routeConflict{Zuerst die aktuelle Handelsroute abbrechen.} merchantNotInCity{Beginne die Route im Zentrum einer eigenen Stadt.} noDestination{Keine andere Zielstadt verfügbar.} noPath{Kein Weg zu einer Zielstadt.} matchFinished{Das Spiel ist beendet.} turnPlayerNotActive{Warte auf deinen Zug.} stateRevisionOverflow{Diese Aktion ist nicht verfügbar.} other{Diese Aktion ist nicht verfügbar.}}",
+  "merchantDestinationCost": "{points} Bewegungspunkte",
+  "merchantDestinationCostCompact": "{points} BP",
+  "merchantDestinationEta": "{turns, plural, =1{1 Runde} other{{turns} Runden}}"
 }

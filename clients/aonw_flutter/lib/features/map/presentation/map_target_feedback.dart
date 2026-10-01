@@ -3,6 +3,7 @@ import '../../cities/read_model/city_view.dart';
 import '../../combat/application/combat_preview_identity.dart';
 import '../../combat/application/combat_state.dart';
 import '../../combat/read_model/combat_view.dart';
+import '../../logistics/application/unit_logistics_state.dart';
 import '../../logistics/read_model/unit_logistics_view.dart';
 import '../../unit_actions/read_model/unit_attack_target_view.dart';
 import '../../workers/application/worker_state.dart';
@@ -14,6 +15,7 @@ import '../read_model/player_map_view.dart';
 
 part 'map_target_feedback_attack.dart';
 part 'map_target_feedback_city.dart';
+part 'map_target_feedback_merchant.dart';
 part 'map_target_feedback_unit.dart';
 
 enum MapTargetFeedbackKind {

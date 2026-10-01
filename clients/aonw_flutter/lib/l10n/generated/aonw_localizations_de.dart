@@ -4277,4 +4277,61 @@ class AonwLocalizationsDe extends AonwLocalizations {
   String armyTroopCount(String troop, String count) {
     return '$troop: $count';
   }
+
+  @override
+  String merchantText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'routeTitle': 'Handelsroute',
+      'travelTitle': 'Reise zu einer Stadt',
+      'routeInstruction':
+          'Wähle die Zielstadt auf der Karte oder unten. Nach der Ankunft kehrt der Händler automatisch zur Ausgangsstadt zurück.',
+      'travelInstruction':
+          'Wähle die Zielstadt auf der Karte oder unten. Diese Reise endet in ihrem Zentrum.',
+      'cancelRoute': 'Routenauswahl abbrechen',
+      'cancelTravel': 'Reiseauswahl abbrechen',
+      'empty': 'Keine erreichbaren Zielstädte.',
+      'cancelRouteOrder': 'Handelsroute abbrechen',
+      'cancelTravelOrder': 'Aktuelle Reise abbrechen',
+      'other': 'Händler',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String merchantAvailabilityReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'working': 'Diese Einheit arbeitet.',
+      'fortified': 'Zuerst die Befestigung aufheben.',
+      'routeConflict': 'Zuerst die aktuelle Handelsroute abbrechen.',
+      'merchantNotInCity': 'Beginne die Route im Zentrum einer eigenen Stadt.',
+      'noDestination': 'Keine andere Zielstadt verfügbar.',
+      'noPath': 'Kein Weg zu einer Zielstadt.',
+      'matchFinished': 'Das Spiel ist beendet.',
+      'turnPlayerNotActive': 'Warte auf deinen Zug.',
+      'stateRevisionOverflow': 'Diese Aktion ist nicht verfügbar.',
+      'other': 'Diese Aktion ist nicht verfügbar.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String merchantDestinationCost(String points) {
+    return '$points Bewegungspunkte';
+  }
+
+  @override
+  String merchantDestinationCostCompact(String points) {
+    return '$points BP';
+  }
+
+  @override
+  String merchantDestinationEta(int turns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: '$turns Runden',
+      one: '1 Runde',
+    );
+    return '$_temp0';
+  }
 }

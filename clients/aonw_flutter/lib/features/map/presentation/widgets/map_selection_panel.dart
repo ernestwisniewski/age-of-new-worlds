@@ -23,6 +23,14 @@ final class _MapSelectionPanel extends StatelessWidget {
     required this.onToggleMoveTargeting,
     required this.onStartAttackTargeting,
     required this.attackFocusNode,
+    required this.merchantRouteFocusNode,
+    required this.merchantTravelFocusNode,
+    required this.onStartMerchantSelection,
+    required this.canStartMerchantRoute,
+    required this.canStartMerchantTravel,
+    required this.onCancelMerchantSelection,
+    required this.onMerchantDestination,
+    required this.onCancelMerchantOrder,
     required this.onUnitAction,
     required this.onUnitLogistics,
     required this.onArmyDetach,
@@ -63,6 +71,14 @@ final class _MapSelectionPanel extends StatelessWidget {
   final VoidCallback? onToggleMoveTargeting;
   final VoidCallback? onStartAttackTargeting;
   final FocusNode attackFocusNode;
+  final FocusNode merchantRouteFocusNode;
+  final FocusNode merchantTravelFocusNode;
+  final ValueChanged<MerchantSelectionMode> onStartMerchantSelection;
+  final bool canStartMerchantRoute;
+  final bool canStartMerchantTravel;
+  final VoidCallback? onCancelMerchantSelection;
+  final ValueChanged<String>? onMerchantDestination;
+  final VoidCallback? onCancelMerchantOrder;
   final ValueChanged<UnitActionKindView> onUnitAction;
   final ValueChanged<UnitLogisticsActionView> onUnitLogistics;
   final ValueChanged<UnitLogisticsActionView>? onArmyDetach;
@@ -83,6 +99,9 @@ final class _MapSelectionPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (interaction.unitLogistics?.merchantSelection != null) {
+      return _merchantPanel(context);
+    }
     if (_useCompactArmy(context)) {
       return _compactArmy(context);
     }

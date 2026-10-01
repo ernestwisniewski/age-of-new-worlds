@@ -20,12 +20,16 @@ void main() {
       addTearDown(h.controller.dispose);
       await h.select();
       expect(h.controller.canStartAttackTargeting, isTrue);
+      expect(h.ready.recipient.turnView.canEndTurn, isTrue);
+      expect(h.ready.turnAction.pendingWork.view!.actions, isEmpty);
       h.controller.startAttackTargeting();
       expect(h.ready.interaction.attackTargeting?.unitId, 'preview-commander');
+      expect(h.controller.hasPrimaryManualDecision, isTrue);
       expect(h.ready.interaction.moveTargeting, isFalse);
       expect(h.controller.canToggleMoveTargeting, isFalse);
       h.controller.cancelInteraction();
       expect(h.ready.interaction.attackTargeting, isNull);
+      expect(h.controller.hasPrimaryManualDecision, isFalse);
       expect(h.ready.interaction.selectedUnitId, 'preview-commander');
       expect(h.ready.interaction.selected, (col: 0, row: 0));
       expect(h.session.combatPreviewCalls, 0);

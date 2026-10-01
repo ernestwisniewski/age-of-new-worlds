@@ -23,6 +23,7 @@ void main() {
       await h.select((col: 1, row: 0));
       final interaction = h.ready.interaction;
       expect(interaction.route, isNotNull);
+      expect(h.controller.hasPrimaryManualDecision, isTrue);
       final queries = h.session.pendingTurnActionsRevisions.length;
       await h.primary();
       expect(h.ready.interaction, same(interaction));
@@ -37,7 +38,7 @@ void main() {
   );
 
   test('primary action preserves the worker improvement preview', () async {
-    final h = _Harness(worker: true);
+    final h = _Harness(worker: true, emptyWork: true);
     addTearDown(h.controller.dispose);
     await h.start();
     await h.select((col: 0, row: 0));
@@ -47,7 +48,10 @@ void main() {
       FieldImprovementKind.farm,
     );
     final worker = h.ready.interaction.worker;
+    expect(h.ready.recipient.turnView.canEndTurn, isTrue);
+    expect(h.ready.turnAction.pendingWork.view!.actions, isEmpty);
     expect(worker?.previewedImprovement, FieldImprovementKind.farm);
+    expect(h.controller.hasPrimaryManualDecision, isTrue);
     await h.primary();
     expect(h.ready.interaction.worker, same(worker));
     expect(h.ready.interaction.selectedUnitId, 'preview-commander');
@@ -66,6 +70,7 @@ void main() {
     h.controller.toggleCityFoundingHex((col: 1, row: 0));
     final city = h.ready.interaction.city;
     expect(city?.foundingSelection, [(col: 1, row: 0)]);
+    expect(h.controller.hasPrimaryManualDecision, isTrue);
     await h.primary();
     expect(h.ready.interaction.city, same(city));
     expect(h.focused.single, isA<PendingUnitTurnActionView>());
@@ -86,6 +91,7 @@ void main() {
       addTearDown(h.controller.dispose);
       await h.start();
       final draft = h.ready.recipient.cityFoundingDraft;
+      expect(h.controller.hasPrimaryManualDecision, isTrue);
       final queries = h.session.pendingTurnActionsRevisions.length;
       await h.primary();
       expect(h.ready.recipient.cityFoundingDraft, same(draft));
@@ -138,6 +144,7 @@ void _projectedDecisionTests() {
       addTearDown(h.controller.dispose);
       await h.start();
       final interaction = h.ready.interaction;
+      expect(h.controller.hasPrimaryManualDecision, isTrue);
       final queries = h.session.pendingTurnActionsRevisions.length;
       await h.primary();
       expect(h.ready.interaction, same(interaction));
@@ -300,6 +307,7 @@ final class _Harness {
     bool worker = false,
     bool cityOnly = false,
     bool researchOnly = false,
+    bool emptyWork = false,
     PendingActionView? pending,
     CityFoundingDraftView? founding,
   }) {
@@ -340,17 +348,17 @@ final class _Harness {
       actorPlayerId: scene.player.actorPlayerId,
       canActivate: true,
       actions: [
-        if (!cityOnly && !researchOnly)
+        if (!emptyWork && !cityOnly && !researchOnly)
           const PendingUnitTurnActionView(
             unitId: 'preview-commander',
             coordinate: (col: 0, row: 0),
           ),
-        if (!researchOnly)
+        if (!emptyWork && !researchOnly)
           const PendingCityProductionTurnActionView(
             cityId: 'preview-city',
             coordinate: (col: 1, row: 1),
           ),
-        if (!cityOnly) const PendingResearchTurnActionView(),
+        if (!emptyWork && !cityOnly) const PendingResearchTurnActionView(),
       ],
     );
     controller = MapCoordinator(

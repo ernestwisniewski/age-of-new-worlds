@@ -47,6 +47,14 @@ void main() {
   );
   final logistics = UnitLogisticsState(
     unitId: 'preview-commander',
+    merchantSelection: MerchantSelectionIntent(
+      mode: MerchantSelectionMode.tradeRoute,
+      unitId: 'preview-commander',
+      stamp: testSessionStamp(),
+      actorPlayerId: scene.player.actorPlayerId,
+      scope: Object(),
+      queryCorrelationId: 0,
+    ),
     options: UnitLogisticsOptionsView(
       movementUnitsPerPoint: 2,
       merchantRouteAvailability: MerchantActionAvailabilityView.available,
@@ -92,7 +100,7 @@ void main() {
   );
 
   test(
-    'trade destinations are informative and only resolve disclosed city IDs',
+    'active trade destinations are available and only resolve disclosed city IDs',
     () {
       final interaction = MapInteractionState(
         selectedUnitId: 'preview-commander',
@@ -100,12 +108,9 @@ void main() {
       );
       final destination = project(interaction, cursor: (col: 1, row: 1))!;
       expect(destination.kind, MapTargetFeedbackKind.trade);
-      expect(
-        destination.status,
-        MapTargetFeedbackStatus.informational,
-        reason: 'map trade targeting is not implemented',
-      );
+      expect(destination.status, MapTargetFeedbackStatus.available);
       expect(destination.costUnits, 12);
+      expect(destination.turns, 3);
       expect(
         project(interaction, cursor: (col: 2, row: 1))!.kind,
         MapTargetFeedbackKind.inspect,
@@ -124,6 +129,17 @@ void main() {
       );
     },
   );
+
+  test('idle merchant does not expose unioned route or travel affordances', () {
+    final interaction = MapInteractionState(
+      selectedUnitId: 'preview-commander',
+      unitLogistics: logistics.copyWith(clearMerchantSelection: true),
+    );
+    final destination = project(interaction, cursor: (col: 1, row: 1))!;
+    expect(destination.kind, MapTargetFeedbackKind.inspect);
+    expect(destination.costUnits, isNull);
+    expect(destination.turns, isNull);
+  });
 
   test(
     'stale worker and logistics options never expose costs or availability',

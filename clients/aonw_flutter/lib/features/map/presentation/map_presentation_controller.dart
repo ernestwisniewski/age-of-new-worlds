@@ -11,6 +11,7 @@ import '../../combat/read_model/combat_view.dart';
 import '../../diplomacy/read_model/diplomacy_view.dart';
 import '../../local_game/application/local_game_catalog.dart';
 import '../../local_game/application/local_game_session_port.dart';
+import '../../logistics/application/unit_logistics_state.dart';
 import '../../logistics/read_model/unit_logistics_view.dart';
 import '../../multiplayer/application/online_archive_port.dart';
 import '../../onboarding/application/first_turn_guide_progress.dart';
@@ -41,6 +42,7 @@ import '../read_model/pending_action_view.dart';
 import 'map_interaction_audio.dart';
 
 part 'map_presentation_inspections.dart';
+part 'map_presentation_merchant_selection.dart';
 
 final class MapPresentationController extends ChangeNotifier {
   MapPresentationController({
@@ -342,6 +344,8 @@ final class MapPresentationController extends ChangeNotifier {
       }
     },
   );
+
+  bool get hasPrimaryManualDecision => _coordinator.hasPrimaryManualDecision;
 
   void closeTurnResearch() => _coordinator.closeTurnResearch();
 

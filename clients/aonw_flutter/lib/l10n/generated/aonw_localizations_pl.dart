@@ -4171,4 +4171,63 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String armyTroopCount(String troop, String count) {
     return '$troop: $count';
   }
+
+  @override
+  String merchantText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'routeTitle': 'Szlak handlowy',
+      'travelTitle': 'Podróż do miasta',
+      'routeInstruction':
+          'Wybierz miasto docelowe na mapie lub poniżej. Po dotarciu kupiec automatycznie wróci do miasta początkowego.',
+      'travelInstruction':
+          'Wybierz miasto docelowe na mapie lub poniżej. Ta podróż kończy się w jego centrum.',
+      'cancelRoute': 'Anuluj wybór szlaku',
+      'cancelTravel': 'Anuluj wybór podróży',
+      'empty': 'Brak dostępnych miast docelowych.',
+      'cancelRouteOrder': 'Anuluj szlak handlowy',
+      'cancelTravelOrder': 'Anuluj obecną podróż',
+      'other': 'Kupiec',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String merchantAvailabilityReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'working': 'Jednostka pracuje.',
+      'fortified': 'Najpierw anuluj umocnienie.',
+      'routeConflict': 'Najpierw anuluj obecny szlak handlowy.',
+      'merchantNotInCity': 'Rozpocznij szlak z centrum własnego miasta.',
+      'noDestination': 'Brak innego miasta docelowego.',
+      'noPath': 'Brak drogi do miasta docelowego.',
+      'matchFinished': 'Rozgrywka zakończona.',
+      'turnPlayerNotActive': 'Poczekaj na swoją turę.',
+      'stateRevisionOverflow': 'Akcja niedostępna.',
+      'other': 'Akcja niedostępna.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String merchantDestinationCost(String points) {
+    return '$points pkt ruchu';
+  }
+
+  @override
+  String merchantDestinationCostCompact(String points) {
+    return '$points PR';
+  }
+
+  @override
+  String merchantDestinationEta(int turns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: '$turns tury',
+      many: '$turns tur',
+      few: '$turns tury',
+      one: '1 tura',
+    );
+    return '$_temp0';
+  }
 }

@@ -4270,4 +4270,61 @@ class AonwLocalizationsEs extends AonwLocalizations {
   String armyTroopCount(String troop, String count) {
     return '$troop: $count';
   }
+
+  @override
+  String merchantText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'routeTitle': 'Ruta comercial',
+      'travelTitle': 'Viajar a una ciudad',
+      'routeInstruction':
+          'Elige la ciudad de destino en el mapa o abajo. El mercader regresa automáticamente a la ciudad inicial tras llegar.',
+      'travelInstruction':
+          'Elige la ciudad de destino en el mapa o abajo. Este viaje termina en su centro.',
+      'cancelRoute': 'Cancelar selección de ruta',
+      'cancelTravel': 'Cancelar selección de viaje',
+      'empty': 'No hay ciudades de destino accesibles.',
+      'cancelRouteOrder': 'Cancelar ruta comercial',
+      'cancelTravelOrder': 'Cancelar viaje actual',
+      'other': 'Mercader',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String merchantAvailabilityReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'working': 'Esta unidad está trabajando.',
+      'fortified': 'Cancela primero la fortificación.',
+      'routeConflict': 'Cancela primero la ruta comercial actual.',
+      'merchantNotInCity': 'Inicia la ruta en el centro de una ciudad propia.',
+      'noDestination': 'No hay otra ciudad de destino.',
+      'noPath': 'No hay camino a una ciudad de destino.',
+      'matchFinished': 'La partida ha terminado.',
+      'turnPlayerNotActive': 'Espera tu turno.',
+      'stateRevisionOverflow': 'Esta acción no está disponible.',
+      'other': 'Esta acción no está disponible.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String merchantDestinationCost(String points) {
+    return '$points puntos de movimiento';
+  }
+
+  @override
+  String merchantDestinationCostCompact(String points) {
+    return '$points PM';
+  }
+
+  @override
+  String merchantDestinationEta(int turns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: '$turns turnos',
+      one: '1 turno',
+    );
+    return '$_temp0';
+  }
 }

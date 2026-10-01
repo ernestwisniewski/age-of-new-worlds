@@ -25,22 +25,36 @@ extension _ReadyMapBottomDock on _ReadyMap {
     if (controller.readOnly) return MapBottomDock(selection: selection);
     final ready = controller.state;
     final work = turnAction.pendingWork;
-    return TurnPresentationOverlays(
-      turn: scene.player.turnView,
-      turnMode: scene.player.turnMode,
-      action: turnAction,
-      localAiTurn: localAiTurn,
-      onPrimaryAction: onPrimaryTurnAction,
-      onNavigateTurn: onNavigateTurn,
-      pendingWork: work.view,
-      workLoading: work.loading,
-      recipient: scene.player,
-      currentActionIndex: ready is GameSessionReady
-          ? pendingTurnActionIndex(work.view?.actions ?? const [], ready)
-          : -1,
-      onSelectTurnAction: onSelectTurnAction,
-      commandActionKey: commandActionKey,
-      selection: selection,
+    return Builder(
+      builder: (context) => TurnPresentationOverlays(
+        turn: scene.player.turnView,
+        turnMode: scene.player.turnMode,
+        action: turnAction,
+        localAiTurn: localAiTurn,
+        onPrimaryAction: onPrimaryTurnAction,
+        onNavigateTurn: onNavigateTurn,
+        pendingWork: work.view,
+        workLoading: work.loading,
+        hasPrimaryManualDecision: controller.hasPrimaryManualDecision,
+        primaryManualDecisionTooltip: _primaryManualDecisionTooltip(context),
+        recipient: scene.player,
+        currentActionIndex: ready is GameSessionReady
+            ? pendingTurnActionIndex(work.view?.actions ?? const [], ready)
+            : -1,
+        onSelectTurnAction: onSelectTurnAction,
+        commandActionKey: commandActionKey,
+        selection: selection,
+      ),
+    );
+  }
+
+  String? _primaryManualDecisionTooltip(BuildContext context) {
+    final mode = interaction.unitLogistics?.merchantSelection?.mode;
+    if (mode == null) return null;
+    return context.aonwL10n.merchantText(
+      mode == MerchantSelectionMode.tradeRoute
+          ? 'routeInstruction'
+          : 'travelInstruction',
     );
   }
 }

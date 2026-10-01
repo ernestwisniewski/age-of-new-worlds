@@ -4278,4 +4278,61 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String armyTroopCount(String troop, String count) {
     return '$troop : $count';
   }
+
+  @override
+  String merchantText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'routeTitle': 'Route commerciale',
+      'travelTitle': 'Voyage vers une ville',
+      'routeInstruction':
+          'Choisissez la ville de destination sur la carte ou ci-dessous. Le marchand retourne automatiquement à la ville de départ après son arrivée.',
+      'travelInstruction':
+          'Choisissez la ville de destination sur la carte ou ci-dessous. Ce voyage se termine dans son centre.',
+      'cancelRoute': 'Annuler le choix de route',
+      'cancelTravel': 'Annuler le choix de voyage',
+      'empty': 'Aucune ville de destination accessible.',
+      'cancelRouteOrder': 'Annuler la route commerciale',
+      'cancelTravelOrder': 'Annuler le voyage en cours',
+      'other': 'Marchand',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String merchantAvailabilityReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'working': 'Cette unité travaille.',
+      'fortified': 'Annulez d’abord la fortification.',
+      'routeConflict': 'Annulez d’abord la route commerciale actuelle.',
+      'merchantNotInCity': 'Commencez la route au centre d’une de vos villes.',
+      'noDestination': 'Aucune autre ville de destination.',
+      'noPath': 'Aucun chemin vers une ville de destination.',
+      'matchFinished': 'La partie est terminée.',
+      'turnPlayerNotActive': 'Attendez votre tour.',
+      'stateRevisionOverflow': 'Cette action est indisponible.',
+      'other': 'Cette action est indisponible.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String merchantDestinationCost(String points) {
+    return '$points points de mouvement';
+  }
+
+  @override
+  String merchantDestinationCostCompact(String points) {
+    return '$points PM';
+  }
+
+  @override
+  String merchantDestinationEta(int turns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: '$turns tours',
+      one: '1 tour',
+    );
+    return '$_temp0';
+  }
 }

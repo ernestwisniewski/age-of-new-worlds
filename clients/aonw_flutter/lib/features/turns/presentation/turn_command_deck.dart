@@ -13,6 +13,8 @@ final class _TurnCommandDeck extends StatelessWidget {
     this.recipient,
     this.currentActionIndex = -1,
     this.workLoading = false,
+    this.hasPrimaryManualDecision = false,
+    this.primaryManualDecisionTooltip,
     this.onSelectTurnAction,
     this.commandActionKey,
   });
@@ -28,6 +30,8 @@ final class _TurnCommandDeck extends StatelessWidget {
   final PlayerMapView? recipient;
   final int currentActionIndex;
   final bool workLoading;
+  final bool hasPrimaryManualDecision;
+  final String? primaryManualDecisionTooltip;
   final ValueChanged<PendingTurnActionView>? onSelectTurnAction;
   final Key? commandActionKey;
 
@@ -79,6 +83,8 @@ final class _TurnCommandDeck extends StatelessWidget {
         recipient: recipient,
         currentActionIndex: currentActionIndex,
         workLoading: workLoading,
+        hasPrimaryManualDecision: hasPrimaryManualDecision,
+        primaryManualDecisionTooltip: primaryManualDecisionTooltip,
         onSelectTurnAction: onSelectTurnAction,
       ),
     ),

@@ -1,4 +1,9 @@
 import '../read_model/unit_logistics_view.dart';
+import 'merchant_selection_intent.dart';
+
+export 'merchant_order_cancellation_intent.dart';
+export 'merchant_selection_intent.dart';
+export 'merchant_selection_start_intent.dart';
 
 enum UnitLogisticsFailureCode {
   requestFailed,
@@ -26,6 +31,7 @@ final class UnitLogisticsState {
     this.options,
     this.inFlightAction,
     this.failure,
+    this.merchantSelection,
   });
 
   const UnitLogisticsState.loading(String unitId)
@@ -38,6 +44,7 @@ final class UnitLogisticsState {
   final UnitLogisticsOptionsView? options;
   final UnitLogisticsActionView? inFlightAction;
   final UnitLogisticsFailureView? failure;
+  final MerchantSelectionIntent? merchantSelection;
 
   bool get commandPending => inFlightAction != null;
 
@@ -51,6 +58,8 @@ final class UnitLogisticsState {
     bool clearInFlightAction = false,
     UnitLogisticsFailureView? failure,
     bool clearFailure = false,
+    MerchantSelectionIntent? merchantSelection,
+    bool clearMerchantSelection = false,
   }) => UnitLogisticsState(
     unitId: unitId,
     loading: loading ?? this.loading,
@@ -61,5 +70,8 @@ final class UnitLogisticsState {
         ? null
         : inFlightAction ?? this.inFlightAction,
     failure: clearFailure ? null : failure ?? this.failure,
+    merchantSelection: clearOptions || clearMerchantSelection
+        ? null
+        : merchantSelection ?? this.merchantSelection,
   );
 }

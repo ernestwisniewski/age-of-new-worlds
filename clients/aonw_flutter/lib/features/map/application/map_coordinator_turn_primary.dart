@@ -1,6 +1,14 @@
 part of 'map_coordinator.dart';
 
 extension MapCoordinatorTurnPrimary on MapCoordinator {
+  bool get hasPrimaryManualDecision {
+    final current = _state;
+    return !_disposed &&
+        !readOnly &&
+        current is GameSessionReady &&
+        _primaryManualDecision(current).active;
+  }
+
   Future<bool> _focusPrimaryTurnDecision(
     void Function(PendingTurnActionView)? onFocused,
   ) async {
@@ -84,6 +92,9 @@ _PrimaryTurnDecision _primaryMoveDecision(GameSessionReady current) {
 
 _PrimaryTurnDecision _primaryLocalDecision(GameSessionReady current) {
   final interaction = current.interaction;
+  if (interaction.unitLogistics?.merchantSelection case final merchant?) {
+    return _primaryUnitDecision(current, merchant.unitId);
+  }
   if (interaction.attackTargeting case final attack?) {
     return _primaryUnitDecision(current, attack.unitId);
   }

@@ -13,6 +13,8 @@ final class _EndTurnAction extends StatefulWidget {
     this.recipient,
     this.currentActionIndex = -1,
     this.workLoading = false,
+    this.hasPrimaryManualDecision = false,
+    this.primaryManualDecisionTooltip,
     this.onSelectTurnAction,
     super.key,
   });
@@ -26,6 +28,8 @@ final class _EndTurnAction extends StatefulWidget {
   final PlayerMapView? recipient;
   final int currentActionIndex;
   final bool workLoading;
+  final bool hasPrimaryManualDecision;
+  final String? primaryManualDecisionTooltip;
   final ValueChanged<PendingTurnActionView>? onSelectTurnAction;
 
   @override
@@ -110,6 +114,7 @@ final class _EndTurnActionState extends State<_EndTurnAction>
 
   _EndTurnMode _mode(_EndTurnAction value) {
     if (_waiting(value)) return _EndTurnMode.waiting;
+    if (value.hasPrimaryManualDecision) return _EndTurnMode.action;
     if ((value.pendingWork?.actions.isNotEmpty ?? false) ||
         (value.pendingWork == null && value.recipient != null)) {
       return _EndTurnMode.action;

@@ -1404,5 +1404,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "merchantText": "{key, select, routeTitle{Trade route} travelTitle{Travel to a city} routeInstruction{Choose your destination city on the map or below. The merchant returns to the starting city automatically after arrival.} travelInstruction{Choose your destination city on the map or below. This journey ends at its city center.} cancelRoute{Cancel route selection} cancelTravel{Cancel journey selection} empty{No reachable destination cities.} cancelRouteOrder{Cancel trade route} cancelTravelOrder{Cancel current journey} other{Merchant}}",
+  "merchantAvailabilityReason": "{reason, select, working{This unit is working.} fortified{Cancel fortification first.} routeConflict{Cancel the current trade route first.} merchantNotInCity{Start the trade route from one of your city centers.} noDestination{There is no other destination city.} noPath{No route to a destination city.} matchFinished{The match has ended.} turnPlayerNotActive{Wait for your turn.} stateRevisionOverflow{This action is unavailable.} other{This action is unavailable.}}",
+  "merchantDestinationCost": "{points} movement points",
+  "merchantDestinationCostCompact": "{points} MP",
+  "merchantDestinationEta": "{turns, plural, =1{1 turn} other{{turns} turns}}",
+  "@merchantText": {"placeholders": {"key": {"type": "String"}}},
+  "@merchantAvailabilityReason": {"placeholders": {"reason": {"type": "String"}}},
+  "@merchantDestinationCost": {"placeholders": {"points": {"type": "String"}}},
+  "@merchantDestinationCostCompact": {"placeholders": {"points": {"type": "String"}}},
+  "@merchantDestinationEta": {"placeholders": {"turns": {"type": "int"}}}
 }

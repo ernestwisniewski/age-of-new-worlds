@@ -7,6 +7,9 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
   _UnitPanelView _unitPanelView = _UnitPanelView.summary;
   final _armyActionFocus = FocusNode(debugLabel: 'AoNW Army inspection');
   final _attackActionFocus = FocusNode(debugLabel: 'AoNW Attack action');
+  final _merchantRouteFocus = FocusNode(debugLabel: 'AoNW Merchant route');
+  final _merchantTravelFocus = FocusNode(debugLabel: 'AoNW Merchant journey');
+  Object? _merchantFocusRequest;
   late final _attackPointerHandler = _attackFocusPointer;
   late final _attackKeyHandler = _attackFocusKeyboard;
   late final _attackFocusListener = _attackFocusChanged;
@@ -43,6 +46,7 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
     super.didUpdateWidget(oldWidget);
     final identity = _identity(widget);
     _updateAttackFocusRestoration(oldWidget, identity);
+    _updateMerchantFocusRestoration(oldWidget);
     if (_selectionIdentity != identity) {
       _cityPanelController.value = CityPanelView.summary;
       _unitPanelView = _UnitPanelView.summary;
@@ -50,6 +54,9 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
     }
     if (!ArmyDetailPanel.supportsInspection(_selectedUnit) ||
         interaction.attackTargeting != null) {
+      _unitPanelView = _UnitPanelView.summary;
+    }
+    if (interaction.unitLogistics?.merchantSelection != null) {
       _unitPanelView = _UnitPanelView.summary;
     }
     _selectionIdentity = identity;
@@ -60,6 +67,7 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
     super.didChangeDependencies();
     if (ModalRoute.isCurrentOf(context) == false) {
       _cancelAttackFocus();
+      _cancelMerchantFocus();
     }
   }
 
@@ -67,6 +75,7 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) {
       _cancelAttackFocus();
+      _cancelMerchantFocus();
     }
   }
 
@@ -76,6 +85,8 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
     _stopAttackFocusObservation();
     _attackActionFocus.dispose();
     _armyActionFocus.dispose();
+    _merchantRouteFocus.dispose();
+    _merchantTravelFocus.dispose();
     super.dispose();
   }
 
@@ -100,13 +111,18 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
       Focus(
         canRequestFocus: false,
         skipTraversal: true,
-        onKeyEvent: _onArmyKeyEvent,
+        onKeyEvent: _onSelectionKeyEvent,
         child: MapGamepadRegion(
           section: MapHudSection.selectionActions,
-          priority: _armyDetailOpen
+          priority: _armyDetailOpen || _merchantSelectionOpen
               ? MapGamepadPriority.panel
               : MapGamepadPriority.hud,
-          onCancel: _armyDetailOpen ? _closeArmyDetail : null,
+          allowsTurnNavigation: _merchantSelectionOpen,
+          onCancel: _merchantSelectionOpen
+              ? _cancelMerchantSelection
+              : _armyDetailOpen
+              ? _closeArmyDetail
+              : null,
           child: FirstTurnGuideTarget(
             anchor: FirstTurnGuideAnchor.selection,
             child: _panel(context, selected),
@@ -143,6 +159,20 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
             ? controller.startAttackTargeting
             : null,
         attackFocusNode: _attackActionFocus,
+        merchantRouteFocusNode: _merchantRouteFocus,
+        merchantTravelFocusNode: _merchantTravelFocus,
+        canStartMerchantRoute: controller.canStartMerchantSelection(
+          MerchantSelectionMode.tradeRoute,
+        ),
+        canStartMerchantTravel: controller.canStartMerchantSelection(
+          MerchantSelectionMode.travelToCity,
+        ),
+        onStartMerchantSelection: _merchantStartCallback,
+        onCancelMerchantSelection: controller.canCancelMerchantSelection
+            ? _merchantCancelCallback
+            : null,
+        onMerchantDestination: _merchantDestinationCallback,
+        onCancelMerchantOrder: _merchantOrderCancelCallback,
         onUnitAction: controller.executeUnitAction,
         onUnitLogistics: controller.executeUnitLogistics,
         onArmyDetach: _armyDetachCallback,

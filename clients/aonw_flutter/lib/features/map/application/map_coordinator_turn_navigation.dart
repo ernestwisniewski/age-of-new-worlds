@@ -62,16 +62,20 @@ extension MapCoordinatorTurnNavigation on MapCoordinator {
     if (_disposed ||
         readOnly ||
         current == null ||
-        current.turnAction.inFlight ||
-        current.inspection != null ||
-        current.empireOverview != null ||
-        current.activity != null ||
-        current.recipient.turnView.ownSubmitted ||
-        current.recipient.turnView.ownState != RecipientTurnStateView.active) {
+        _turnNavigationBlocked(current)) {
       return null;
     }
     return current;
   }
+
+  bool _turnNavigationBlocked(GameSessionReady current) =>
+      current.turnAction.inFlight ||
+      current.interaction.unitLogistics?.commandPending == true ||
+      current.inspection != null ||
+      current.empireOverview != null ||
+      current.activity != null ||
+      current.recipient.turnView.ownSubmitted ||
+      current.recipient.turnView.ownState != RecipientTurnStateView.active;
 
   Object? _turnNavigationScope() {
     final current = _state;

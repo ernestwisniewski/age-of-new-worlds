@@ -16,6 +16,7 @@ import '../../../diplomacy/presentation/diplomacy_notice_host.dart';
 import '../../../local_game/application/local_ai_turn_state.dart';
 import '../../../local_game/application/local_handoff_state.dart';
 import '../../../local_game/presentation/local_handoff_overlay.dart';
+import '../../../logistics/application/unit_logistics_state.dart';
 import '../../../objectives/presentation/match_outcome_overlay.dart';
 import '../../../onboarding/presentation/first_turn_guide_targets.dart';
 import '../../../production/presentation/production_overlay.dart';

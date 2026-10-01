@@ -11,12 +11,7 @@ void paintMapTargetFeedback(
   ui.Offset center,
   MapTargetFeedbackView feedback,
 ) {
-  final color =
-      feedback.kind == MapTargetFeedbackKind.attack &&
-          (feedback.status == MapTargetFeedbackStatus.available ||
-              feedback.status == MapTargetFeedbackStatus.selected)
-      ? MapPalette.unitDanger
-      : _statusColor(feedback.status);
+  final color = _feedbackColor(feedback);
   final stroke = ui.Paint()
     ..color = color
     ..style = ui.PaintingStyle.stroke
@@ -32,6 +27,18 @@ void paintMapTargetFeedback(
   _paintKind(canvas, stroke, feedback.kind);
   canvas.restore();
   _paintStatus(canvas, center.translate(10, 10), stroke, feedback.status);
+}
+
+ui.Color _feedbackColor(MapTargetFeedbackView feedback) {
+  if (feedback.status == MapTargetFeedbackStatus.available ||
+      feedback.status == MapTargetFeedbackStatus.selected) {
+    return switch (feedback.kind) {
+      MapTargetFeedbackKind.attack => MapPalette.unitDanger,
+      MapTargetFeedbackKind.trade => MapPalette.unitGoldLight,
+      _ => _statusColor(feedback.status),
+    };
+  }
+  return _statusColor(feedback.status);
 }
 
 ui.Color _statusColor(MapTargetFeedbackStatus status) => switch (status) {

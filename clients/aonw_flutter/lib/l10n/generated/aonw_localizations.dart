@@ -3821,6 +3821,36 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'{troop}: {count}'**
   String armyTroopCount(String troop, String count);
+
+  /// No description provided for @merchantText.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, routeTitle{Trade route} travelTitle{Travel to a city} routeInstruction{Choose your destination city on the map or below. The merchant returns to the starting city automatically after arrival.} travelInstruction{Choose your destination city on the map or below. This journey ends at its city center.} cancelRoute{Cancel route selection} cancelTravel{Cancel journey selection} empty{No reachable destination cities.} cancelRouteOrder{Cancel trade route} cancelTravelOrder{Cancel current journey} other{Merchant}}'**
+  String merchantText(String key);
+
+  /// No description provided for @merchantAvailabilityReason.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason, select, working{This unit is working.} fortified{Cancel fortification first.} routeConflict{Cancel the current trade route first.} merchantNotInCity{Start the trade route from one of your city centers.} noDestination{There is no other destination city.} noPath{No route to a destination city.} matchFinished{The match has ended.} turnPlayerNotActive{Wait for your turn.} stateRevisionOverflow{This action is unavailable.} other{This action is unavailable.}}'**
+  String merchantAvailabilityReason(String reason);
+
+  /// No description provided for @merchantDestinationCost.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} movement points'**
+  String merchantDestinationCost(String points);
+
+  /// No description provided for @merchantDestinationCostCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} MP'**
+  String merchantDestinationCostCompact(String points);
+
+  /// No description provided for @merchantDestinationEta.
+  ///
+  /// In en, this message translates to:
+  /// **'{turns, plural, =1{1 turn} other{{turns} turns}}'**
+  String merchantDestinationEta(int turns);
 }
 
 class _AonwLocalizationsDelegate

@@ -53,7 +53,8 @@ extension _MapScreenKeyboard on _MapScreenState {
         identical(controller, widget.controller) &&
         identical(game, _flameGame) &&
         generation == _automaticGeneration &&
-        _hudTurnInputAvailable;
+        _hudTurnInputAvailable &&
+        (endWhenEmpty || !_merchantTurnChoiceOpen);
     if (!available()) return;
     await controller.navigateTurnActions(
       step: step,
@@ -97,8 +98,15 @@ extension _MapScreenKeyboard on _MapScreenState {
         state is GameSessionReady &&
         (state.interaction.production?.catalogOpen == true ||
             state.interaction.researchFocused ||
+            _merchantTurnChoiceOpen ||
             state.recipient.pendingAction is PendingResearchSelectionView);
   }
+
+  bool get _merchantTurnChoiceOpen => switch (widget.controller.state) {
+    GameSessionReady(:final interaction) =>
+      interaction.unitLogistics?.merchantSelection != null,
+    _ => false,
+  };
 
   bool get _compatibleTurnCatalog {
     final state = widget.controller.state;
