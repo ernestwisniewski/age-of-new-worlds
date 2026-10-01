@@ -24,7 +24,7 @@ extension _UnitLogisticsCommandGuards on UnitLogisticsWorkflow {
     }
     final current = _selected(callbacks.readState(), request.action.unitId);
     if (current == null ||
-        !_logisticsGameplayAvailable(current) ||
+        !unitLogisticsGameplayAvailable(current) ||
         _logisticsOtherCommandPending(current.interaction)) {
       return null;
     }
@@ -57,7 +57,7 @@ GameSessionReady? _executable(
 ) {
   final current = _selected(state, action.unitId);
   if (current == null ||
-      !_logisticsGameplayAvailable(current) ||
+      !unitLogisticsGameplayAvailable(current) ||
       _logisticsOtherCommandPending(current.interaction)) {
     return null;
   }
@@ -89,17 +89,6 @@ bool _logisticsCommandStampMatches(
     (accepted != null &&
         _validAcceptedLogisticsPlayer(accepted, request) &&
         _sameLogisticsStamp(current, accepted.stamp));
-
-bool _logisticsGameplayAvailable(GameSessionReady state) =>
-    !state.localAiTurn.blocksGameplay &&
-    state.commandFrame == null &&
-    !state.localHandoff.blocksGameplay &&
-    !state.turnAction.inFlight &&
-    !state.recipient.turnView.outcome.isTerminal &&
-    !state.recipient.turnView.ownSubmitted &&
-    state.recipient.turnView.ownState == RecipientTurnStateView.active &&
-    !state.research.commandPending &&
-    !state.diplomacy.commandPending;
 
 bool _logisticsOtherCommandPending(MapInteractionState interaction) => [
   interaction.movementPending,
@@ -135,13 +124,15 @@ bool _containsAction(
   return switch (action) {
     AutoExploreActionView() => options.autoExplore != null,
     AssignMerchantRouteActionView(:final destinationCityId) =>
-      options.merchantRouteDestinations.any(
-        (option) => option.cityId == destinationCityId,
-      ),
+      options.merchantRouteAvailability.canStart &&
+          options.merchantRouteDestinations.any(
+            (option) => option.cityId == destinationCityId,
+          ),
     MoveMerchantToCityActionView(:final destinationCityId) =>
-      options.merchantTravelDestinations.any(
-        (option) => option.cityId == destinationCityId,
-      ),
+      options.merchantTravelAvailability.canStart &&
+          options.merchantTravelDestinations.any(
+            (option) => option.cityId == destinationCityId,
+          ),
     DetachTroopActionView(:final troopKind) => options.detachments.any(
       (option) => option.troopKind == troopKind,
     ),

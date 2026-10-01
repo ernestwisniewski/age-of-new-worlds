@@ -233,6 +233,7 @@ extension MapCoordinatorActions on MapCoordinator {
     if (!_gameplayActive()) return;
     _unitActions.execute(
       action: action,
+      readScope: _unitActionOptionsScope,
       readState: () => _state,
       publish: _setState,
       isDisposed: () => _disposed,

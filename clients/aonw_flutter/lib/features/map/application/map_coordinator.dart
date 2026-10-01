@@ -381,8 +381,10 @@ final class MapCoordinator {
     _loadGeneration += 1;
     _interactionGeneration += 1;
     unawaited(_session.close());
-    unawaited(_changes.close());
-    unawaited(_cursorChanges.close());
+    scheduleMicrotask(() {
+      unawaited(_changes.close());
+      unawaited(_cursorChanges.close());
+    });
   }
 
   bool _isCurrent(int generation) =>
@@ -413,19 +415,6 @@ final class MapCoordinator {
     _hovered = value;
     _cursorChanges.add(value);
   }
-}
-
-bool _shouldLoadResearch(GameSessionState previous, GameSessionState next) {
-  if (next is! GameSessionReady ||
-      !next.research.loading ||
-      next.localAiTurn.inFlight) {
-    return false;
-  }
-  final before = previous is GameSessionReady ? previous.research : null;
-  return (previous is GameSessionReady && previous.localAiTurn.inFlight) ||
-      before == null ||
-      !before.loading ||
-      before.requestedRevision != next.research.requestedRevision;
 }
 
 void _ignoreDiagnostic(String code, Object error, StackTrace stackTrace) {}

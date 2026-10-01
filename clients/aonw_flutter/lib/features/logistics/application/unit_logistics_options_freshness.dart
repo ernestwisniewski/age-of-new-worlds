@@ -1,4 +1,6 @@
+import '../../map/application/game_session_state.dart';
 import '../../map/read_model/player_map_view.dart';
+import '../../turns/read_model/recipient_turn_view.dart';
 import 'unit_logistics_state.dart';
 
 bool unitLogisticsOptionsAreCurrent(
@@ -28,3 +30,14 @@ bool unitLogisticsOptionsAreCurrent(
             player.stamp.rulesetHash,
           );
 }
+
+bool unitLogisticsGameplayAvailable(GameSessionReady state) =>
+    !state.localAiTurn.blocksGameplay &&
+    state.commandFrame == null &&
+    !state.localHandoff.blocksGameplay &&
+    !state.turnAction.inFlight &&
+    !state.recipient.turnView.outcome.isTerminal &&
+    !state.recipient.turnView.ownSubmitted &&
+    state.recipient.turnView.ownState == RecipientTurnStateView.active &&
+    !state.research.commandPending &&
+    !state.diplomacy.commandPending;

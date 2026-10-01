@@ -1,16 +1,30 @@
 import 'dart:async';
 
+import '../../logistics/application/unit_logistics_options_freshness.dart';
 import '../../logistics/application/unit_logistics_state.dart';
 import '../../unit_actions/application/action_deck_state.dart';
 import '../../unit_actions/application/unit_action_command_runner.dart';
 import '../../unit_actions/read_model/unit_action_view.dart';
+import '../read_model/player_map_view.dart';
 import 'game_session_state.dart';
+import 'map_interaction_state.dart';
 import 'unit_action_state_reducer.dart';
+
+part 'unit_action_command_request.dart';
 
 typedef UnitActionStateReader = GameSessionState Function();
 typedef UnitActionStatePublisher = void Function(GameSessionReady value);
 typedef UnitActionDisposed = bool Function();
 typedef UnitActionSelectionRetained = void Function(String unitId);
+typedef UnitActionScopeReader = Object? Function();
+
+typedef _UnitActionCallbacks = ({
+  UnitActionStateReader readState,
+  UnitActionStatePublisher publish,
+  UnitActionDisposed isDisposed,
+  UnitActionSelectionRetained onSelectionRetained,
+  UnitActionScopeReader readScope,
+});
 
 final class UnitActionWorkflow {
   UnitActionWorkflow({required UnitActionCommandRunner runner})
@@ -18,6 +32,7 @@ final class UnitActionWorkflow {
 
   final UnitActionCommandRunner _runner;
   var _correlationId = 0;
+  _UnitActionCommand? _command;
 
   void execute({
     required UnitActionKindView action,
@@ -25,52 +40,71 @@ final class UnitActionWorkflow {
     required UnitActionStatePublisher publish,
     required UnitActionDisposed isDisposed,
     required UnitActionSelectionRetained onSelectionRetained,
+    UnitActionScopeReader readScope = _defaultUnitActionScope,
   }) {
     unawaited(
-      _execute(
-        action: action,
+      _execute(action, (
         readState: readState,
         publish: publish,
         isDisposed: isDisposed,
         onSelectionRetained: onSelectionRetained,
-      ),
+        readScope: readScope,
+      )),
     );
   }
 
-  Future<void> _execute({
-    required UnitActionKindView action,
-    required UnitActionStateReader readState,
-    required UnitActionStatePublisher publish,
-    required UnitActionDisposed isDisposed,
-    required UnitActionSelectionRetained onSelectionRetained,
-  }) async {
-    final current = _actionable(readState(), action);
+  Future<void> _execute(
+    UnitActionKindView action,
+    _UnitActionCallbacks callbacks,
+  ) async {
+    if (callbacks.isDisposed()) return;
+    final current = _actionable(callbacks.readState(), action);
     if (current == null) return;
-    final unitId = current.interaction.selectedUnitId!;
-    final correlationId = ++_correlationId;
-    publish(_pending(current, action, correlationId));
-    final completion = await _runner.execute(
-      expectedRevision: current.recipient.stamp.revision,
-      unitId: unitId,
-      action: action,
+    final request = _UnitActionCommand(
+      ++_correlationId,
+      action,
+      callbacks.readScope(),
+      current,
     );
-    if (isDisposed()) return;
-    final ready = _correlated(readState(), correlationId);
+    _command = request;
+    callbacks.publish(_pending(current, action, request.id));
+    if (_activeCommand(request, callbacks) == null) return;
+    final completion = await _runner.execute(
+      expectedRevision: request.stamp.revision,
+      unitId: request.unitId,
+      action: action,
+      isCurrent: (resynced) =>
+          _activeCommand(request, callbacks, resynced: resynced) != null,
+    );
+    final ready = _activeCommand(
+      request,
+      callbacks,
+      accepted: completion.result?.player,
+      resynced: completion.resyncedPlayer,
+    );
     if (ready == null) return;
-    final reduced = reduceUnitActionCompletion(ready, completion);
+    final compatible = _unitActionCompletionMatches(completion, request)
+        ? completion
+        : const UnitActionCommandCompletion.failed(
+            UnitActionFailure(UnitActionFailureViewCode.responseIncompatible),
+          );
+    final reduced = reduceUnitActionCompletion(ready, compatible);
+    _command = null;
     final selectedUnitId = reduced.interaction.selectedUnitId;
     if (selectedUnitId == null) {
-      publish(reduced);
+      callbacks.publish(reduced);
       return;
     }
-    publish(
+    callbacks.publish(
       reduced.withInteraction(
         reduced.interaction.copyWith(
           unitLogistics: UnitLogisticsState.loading(selectedUnitId),
         ),
       ),
     );
-    onSelectionRetained(selectedUnitId);
+    if (_unitActionRefreshContextIsCurrent(request, reduced, callbacks)) {
+      callbacks.onSelectionRetained(selectedUnitId);
+    }
   }
 }
 
@@ -84,6 +118,8 @@ GameSessionReady? _actionable(
   final unitId = interaction.selectedUnitId;
   if (deck == null || unitId == null) return null;
   final blocked = [
+    !unitLogisticsGameplayAvailable(state),
+    state.recipient.controlledUnitById(unitId) == null,
     interaction.movementPending,
     state.research.commandPending,
     state.diplomacy.commandPending,
@@ -91,11 +127,12 @@ GameSessionReady? _actionable(
     interaction.combat?.loading ?? false,
     interaction.unitLogistics?.commandPending ?? false,
     interaction.worker?.commandPending ?? false,
+    interaction.city?.commandPending ?? false,
+    interaction.production?.commandPending ?? false,
+    interaction.artifact?.commandPending ?? false,
     !_queryAllows(state, deck, action),
     deck.commandPending,
     deck.unitId != unitId,
-    state.localAiTurn.inFlight,
-    state.commandFrame != null,
   ];
   return blocked.contains(true) ? null : state;
 }
@@ -106,7 +143,10 @@ bool _queryAllows(
   UnitActionKindView action,
 ) {
   final options = deck.options;
-  if (deck.loading || options == null || options.unitId != deck.unitId) {
+  if (deck.loading ||
+      deck.queryFailure != null ||
+      options == null ||
+      options.unitId != deck.unitId) {
     return false;
   }
   final stamp = state.recipient.stamp;
@@ -143,8 +183,4 @@ GameSessionReady _pending(
   ),
 );
 
-GameSessionReady? _correlated(GameSessionState state, int correlationId) =>
-    state is GameSessionReady &&
-        state.interaction.actionDeck?.correlationId == correlationId
-    ? state
-    : null;
+Object? _defaultUnitActionScope() => null;

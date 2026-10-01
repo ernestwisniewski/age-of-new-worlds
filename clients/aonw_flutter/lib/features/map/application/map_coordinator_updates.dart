@@ -35,3 +35,16 @@ extension _MapCoordinatorUpdates on MapCoordinator {
     }
   }
 }
+
+bool _shouldLoadResearch(GameSessionState previous, GameSessionState next) {
+  if (next is! GameSessionReady ||
+      !next.research.loading ||
+      next.localAiTurn.inFlight) {
+    return false;
+  }
+  final before = previous is GameSessionReady ? previous.research : null;
+  return (previous is GameSessionReady && previous.localAiTurn.inFlight) ||
+      before == null ||
+      !before.loading ||
+      before.requestedRevision != next.research.requestedRevision;
+}

@@ -5,6 +5,7 @@ import 'unit_action_session_port.dart';
 
 typedef UnitActionDiagnosticReporter =
     void Function(String code, Object error, StackTrace stackTrace);
+typedef UnitActionCompletionGuard = bool Function(PlayerMapView? resynced);
 
 final class UnitActionCommandCompletion {
   const UnitActionCommandCompletion.completed(this.result)
@@ -33,6 +34,7 @@ final class UnitActionCommandRunner {
     required int expectedRevision,
     required String unitId,
     required UnitActionKindView action,
+    UnitActionCompletionGuard? isCurrent,
   }) async {
     try {
       final result = await _session.executeUnitAction(
@@ -43,7 +45,7 @@ final class UnitActionCommandRunner {
       return UnitActionCommandCompletion.completed(result);
     } on UnitActionSessionException catch (error, stackTrace) {
       final cause = error.diagnosticCause;
-      if (cause != null) {
+      if (cause != null && (isCurrent?.call(error.resyncedPlayer) ?? true)) {
         _diagnosticReporter(
           error.code,
           cause,
@@ -55,7 +57,13 @@ final class UnitActionCommandRunner {
         resyncedPlayer: error.resyncedPlayer,
       );
     } on Object catch (error, stackTrace) {
-      _diagnosticReporter('unexpected_unit_action_failure', error, stackTrace);
+      if (isCurrent?.call(null) ?? true) {
+        _diagnosticReporter(
+          'unexpected_unit_action_failure',
+          error,
+          stackTrace,
+        );
+      }
       return const UnitActionCommandCompletion.failed(
         UnitActionFailure(UnitActionFailureViewCode.requestFailed),
       );
