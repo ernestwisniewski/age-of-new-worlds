@@ -20,6 +20,7 @@ final class AonwToolbarButton extends StatefulWidget {
     this.color,
     this.badgeLabel,
     this.showLabel = false,
+    this.label,
     this.disabledOpacity,
     super.key,
   });
@@ -36,6 +37,7 @@ final class AonwToolbarButton extends StatefulWidget {
   final Color? color;
   final String? badgeLabel;
   final bool showLabel;
+  final String? label;
   final double? disabledOpacity;
 
   @override
@@ -96,16 +98,17 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
 
   double _width(BuildContext context) {
     if (!widget.showLabel) return AonwSizes.minimumInteractive;
-    final sourceWidth = widget.tooltip.length > 24
+    final caption = widget.label ?? widget.tooltip;
+    final sourceWidth = caption.length > 24
         ? 304.0
-        : widget.tooltip.length > 14
+        : caption.length > 14
         ? 216.0
         : 136.0;
     final scaler = MediaQuery.textScalerOf(context);
     final fontSize = AonwTextStyles.actionLabel.fontSize!;
     if (scaler.scale(fontSize) <= fontSize) return sourceWidth;
     final label = TextPainter(
-      text: TextSpan(text: widget.tooltip, style: AonwTextStyles.actionLabel),
+      text: TextSpan(text: caption, style: AonwTextStyles.actionLabel),
       textDirection: Directionality.of(context),
       textScaler: scaler,
     )..layout();
@@ -148,7 +151,7 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              widget.tooltip,
+              widget.label ?? widget.tooltip,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AonwTextStyles.actionLabel.copyWith(

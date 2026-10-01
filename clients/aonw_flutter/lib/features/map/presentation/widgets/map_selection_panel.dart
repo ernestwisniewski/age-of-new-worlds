@@ -31,6 +31,7 @@ final class _MapSelectionPanel extends StatelessWidget {
     required this.onCancelMerchantSelection,
     required this.onMerchantDestination,
     required this.onCancelMerchantOrder,
+    required this.onCancelActiveOrder,
     required this.onUnitAction,
     required this.onUnitLogistics,
     required this.onArmyDetach,
@@ -79,6 +80,7 @@ final class _MapSelectionPanel extends StatelessWidget {
   final VoidCallback? onCancelMerchantSelection;
   final ValueChanged<String>? onMerchantDestination;
   final VoidCallback? onCancelMerchantOrder;
+  final VoidCallback? onCancelActiveOrder;
   final ValueChanged<UnitActionKindView> onUnitAction;
   final ValueChanged<UnitLogisticsActionView> onUnitLogistics;
   final ValueChanged<UnitLogisticsActionView>? onArmyDetach;

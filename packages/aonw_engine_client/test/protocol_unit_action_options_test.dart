@@ -3,8 +3,11 @@ import 'dart:convert';
 import 'package:aonw_engine_client/aonw_engine_client.dart';
 import 'package:test/test.dart';
 
+part 'protocol_active_unit_order_cases.dart';
+
 void main() {
-  test('selected unit query keeps API45, revision and unit identity', () {
+  _activeUnitOrderCases();
+  test('selected unit query keeps API47, revision and unit identity', () {
     final request = AonwClientRequest.unitActionOptions(
       expectedRevision: 8,
       unitId: 'unit-0',
@@ -37,6 +40,9 @@ void main() {
     expect(ready.canFortify, isTrue);
     expect(ready.canSkip, isTrue);
     expect(ready.canCancel, isTrue);
+    expect(ready.canHeal, isFalse);
+    expect(ready.activeOrder, isNull);
+    expect(ready.queuedMove, isNull);
     expect(ready.hasCancelableOrder, isFalse);
     expect(ready.isTurnSkipped, isFalse);
     expect(ready.movementUnits, 12);
@@ -70,7 +76,7 @@ void main() {
       );
     }
     expect(
-      () => _parse({..._options(), 'canHeal': true}),
+      () => _parse({..._options(), 'futureGameplayRule': true}),
       throwsFormatException,
     );
   });
@@ -83,6 +89,9 @@ void main() {
       ('canFortify', 1),
       ('canSkip', 'true'),
       ('canCancel', null),
+      ('canHeal', 1),
+      ('activeOrder', false),
+      ('queuedMove', <Object?>[]),
       ('fortifyRejectionCode', 1),
       ('skipRejectionCode', false),
       ('cancelRejectionCode', 1),
@@ -191,6 +200,9 @@ Map<String, Object?> _options() => {
   'canFortify': true,
   'canSkip': true,
   'canCancel': true,
+  'canHeal': false,
+  'activeOrder': null,
+  'queuedMove': null,
   'fortifyRejectionCode': null,
   'skipRejectionCode': null,
   'cancelRejectionCode': null,

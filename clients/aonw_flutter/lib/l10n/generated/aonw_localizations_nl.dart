@@ -1044,6 +1044,13 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'merchantRoute': 'Handelsroute toewijzen',
       'merchantTravel': 'Naar stad verplaatsen',
       'detachTroop': 'Troep afsplitsen',
+      'heal': 'Genezen',
+      'stopHealing': 'Stop met genezen',
+      'stopFortifying': 'Stop met versterken',
+      'cancelAutoExplore': 'Verkenning annuleren',
+      'cancelAutoWork': 'Automatisch werk annuleren',
+      'cancelExcavation': 'Artefactopgraving annuleren',
+      'cancelMove': 'Zet annuleren',
       'other': 'Eenheidsactie',
     });
     return '$_temp0';

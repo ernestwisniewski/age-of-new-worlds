@@ -6,8 +6,8 @@ events, command outcomes, and monotonic offsets. Rust is the only gameplay
 authority; Dart validates the authenticated request, executes the database
 transaction, and persists the Rust result.
 
-The current recipient client contract is version 46; the native server host
-contract is version 10. Both reject older and newer wire versions.
+The current recipient client contract is version 47; the native server host
+contract is version 11. Both reject older and newer wire versions.
 
 Every native host request that restores persisted canonical state carries the
 match's stored `behaviorFingerprint`. The key is required and its value is
@@ -34,6 +34,11 @@ the real Rust and packaged Dart FFI adapters. Server integration tests use an
 isolated PostgreSQL database and compare persisted rows after rejected commands,
 queries, timeout processing, lobby activation and quickplay retries. They also
 verify legacy queue isolation and preserved stored resync/idempotency responses.
+
+`unitActionOptions` carries native injury, active cancellation and queued-move
+timing facts. Exclusive modes and ordinary movement/skip controls are separate;
+the selected cancellation command uses its own shared validator. See
+`docs/parity/active-unit-orders.md` for the source priority and client boundary.
 
 `unitLogisticsOptions` includes `movementUnitsPerPoint`, separate typed
 `merchantRouteAvailability` and `merchantTravelAvailability`, and each city's

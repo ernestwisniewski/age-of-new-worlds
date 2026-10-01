@@ -46,6 +46,21 @@ produced identical stable measurements for all 300 workloads. Native state
 signatures and work counters retain their previous values; timing remains
 diagnostic.
 
+### Active-order query metadata review, 2026-10-01
+
+Client API 47 adds native active-order descriptions, the injury fact and saved
+movement timing to `unitActionOptions`. The portable census does not invoke this
+query, so its latency and payload are not qualified by these 300 workloads.
+
+The new version header changes exactly 103 response signatures: 97
+`runtime/client_json_*` workloads and six activity page/timeline workloads. A
+temporary, nonallocating benchmark normalization of only the leading API 47
+header to API 46 passed all 300 against the previous baseline. After restoring
+the benchmark byte for byte, two normal reports had identical stable metrics
+and provenance. All metrics also matched the normalized report except those
+103 signatures. Only those signature values were updated; every existing
+structural ceiling, iteration minimum, workload and policy remains unchanged.
+
 ## Complete runtime gate
 
 The hard latency gate measures accepted operations through the local

@@ -10,6 +10,7 @@ import 'package:aonw_flutter/features/map/presentation/widgets/map_selection_ove
 import 'package:aonw_flutter/features/map/read_model/map_scene.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/turns/presentation/turn_hud.dart';
+import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
 import 'package:aonw_flutter/game/map/map_sprite_catalog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,13 +28,21 @@ final class AttackToolbarFixture {
     CombatRejectionCodeView? rejection,
     bool empty = false,
     bool hasCancelableOrder = false,
+    ActiveUnitOrderView? activeOrder,
     GameSessionCapabilities Function(FakeGameSession)? buildCapabilities,
   }) {
     final kind = city ? CombatTargetKindView.city : CombatTargetKindView.unit;
     final targetId = city ? 'defender-city' : 'defender';
     scene = testMapScene(
       units: [
-        testVisibleUnit(kind: unitKind, hitPoints: 10, maximumHitPoints: 10),
+        testVisibleUnit(
+          kind: unitKind,
+          hitPoints: 10,
+          maximumHitPoints: 10,
+          posture: activeOrder?.kind == ActiveUnitOrderKindView.fortification
+              ? VisibleUnitPosture.fortified
+              : VisibleUnitPosture.active,
+        ),
         if (!city)
           testVisibleUnit(
             id: 'defender',
@@ -59,6 +68,7 @@ final class AttackToolbarFixture {
         canStart: canStart,
         rejection: rejection,
         hasCancelableOrder: hasCancelableOrder,
+        activeOrder: activeOrder,
         targets: empty || !canStart
             ? []
             : [attackTestTarget(kind: kind, id: targetId)],

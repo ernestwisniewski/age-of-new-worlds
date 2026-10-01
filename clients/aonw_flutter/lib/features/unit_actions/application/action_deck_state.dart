@@ -1,3 +1,4 @@
+import '../../workers/read_model/worker_view.dart';
 import '../read_model/unit_action_options_view.dart';
 import '../read_model/unit_action_view.dart';
 
@@ -9,13 +10,21 @@ enum UnitActionFailureViewCode {
 }
 
 final class UnitActionFailure {
-  const UnitActionFailure(this.code) : rejectionCode = null;
+  const UnitActionFailure(this.code)
+    : rejectionCode = null,
+      workerRejectionCode = null;
 
   const UnitActionFailure.rejected(this.rejectionCode)
-    : code = UnitActionFailureViewCode.rejected;
+    : code = UnitActionFailureViewCode.rejected,
+      workerRejectionCode = null;
+
+  const UnitActionFailure.workerRejected(this.workerRejectionCode)
+    : code = UnitActionFailureViewCode.rejected,
+      rejectionCode = null;
 
   final UnitActionFailureViewCode code;
   final UnitActionRejectionCodeView? rejectionCode;
+  final WorkerRejectionCodeView? workerRejectionCode;
 }
 
 final class ActionDeckViewState {

@@ -9,8 +9,8 @@ import '../../../features/logistics/presentation/unit_logistics_failure_messages
 import '../../../features/logistics/read_model/unit_logistics_view.dart';
 import '../../../l10n/l10n.dart';
 import '../application/action_deck_state.dart';
-import '../read_model/unit_action_options_view.dart';
 import '../read_model/unit_action_view.dart';
+import 'active_unit_order_toolbar.dart';
 import 'unit_action_failure_messages.dart';
 
 final class UnitActionDeck extends StatelessWidget {
@@ -41,6 +41,7 @@ final class UnitActionDeck extends StatelessWidget {
     required ValueChanged<UnitActionKindView> onAction,
     required ValueChanged<UnitLogisticsActionView> onLogisticsAction,
     required Map<String, String> cityNames,
+    VoidCallback? onCancelActiveOrder,
   }) {
     final acceptsInput =
         enabled &&
@@ -50,7 +51,7 @@ final class UnitActionDeck extends StatelessWidget {
     final l10n = context.aonwL10n;
     return [
       if (logistics?.options case final options?
-          when state.options?.hasCancelableOrder != true && !logistics!.loading)
+          when state.options?.activeOrder == null && !logistics!.loading)
         _logisticsButtons(
           l10n,
           options,
@@ -59,7 +60,13 @@ final class UnitActionDeck extends StatelessWidget {
           cityNames,
           compact: true,
         ),
-      _routineToolbarButtons(l10n, state.options, acceptsInput, onAction),
+      routineUnitToolbarButtons(
+        l10n,
+        state.options,
+        acceptsInput,
+        onAction,
+        onCancelActiveOrder: onCancelActiveOrder,
+      ),
     ];
   }
 
@@ -135,75 +142,6 @@ final class _UnitActionFeedback extends StatelessWidget {
         ],
     ],
   );
-}
-
-List<Widget> _routineToolbarButtons(
-  AonwLocalizations l10n,
-  UnitActionOptionsView? options,
-  bool enabled,
-  ValueChanged<UnitActionKindView> onAction,
-) {
-  Widget button(
-    UnitActionKindView action,
-    AonwToolbarIconData icon,
-    bool available,
-    UnitRoutineActionRejectionCodeView? rejection, {
-    bool selected = false,
-  }) {
-    return AonwToolbarButton(
-      key: ValueKey(('unit-action', action.name)),
-      tooltip: _routineActionTooltip(l10n, action, rejection),
-      icon: icon,
-      selected: selected,
-      danger: action == UnitActionKindView.cancel,
-      showLabel: action == UnitActionKindView.cancel,
-      onPressed: enabled && available ? () => onAction(action) : null,
-    );
-  }
-
-  if (options?.hasCancelableOrder == true) {
-    return [
-      button(
-        UnitActionKindView.cancel,
-        AonwToolbarIconData.close,
-        options!.canCancel,
-        options.cancelRejectionCode,
-        selected: true,
-      ),
-    ];
-  }
-  return [
-    button(
-      UnitActionKindView.skip,
-      AonwToolbarIconData.skipTurn,
-      options?.canSkip ?? false,
-      options?.skipRejectionCode,
-      selected: options?.isTurnSkipped ?? false,
-    ),
-    button(
-      UnitActionKindView.fortify,
-      AonwToolbarIconData.defense,
-      options?.canFortify ?? false,
-      options?.fortifyRejectionCode,
-    ),
-  ];
-}
-
-String _routineActionTooltip(
-  AonwLocalizations l10n,
-  UnitActionKindView action,
-  UnitRoutineActionRejectionCodeView? rejection,
-) {
-  final label = l10n.unitActionLabel(action.name);
-  if (rejection == null) return label;
-  final reason = l10n.unitActionFailure(switch (rejection) {
-    UnitRoutineActionRejectionCodeView.matchFinished => 'matchFinished',
-    UnitRoutineActionRejectionCodeView.unitBusy => 'unitBusy',
-    UnitRoutineActionRejectionCodeView.turnPlayerNotActive ||
-    UnitRoutineActionRejectionCodeView.unitNotControlled => 'unitUnavailable',
-    _ => 'internal',
-  });
-  return '$label · $reason';
 }
 
 bool _showLogistics(UnitLogisticsState state) =>

@@ -36,6 +36,13 @@ final class UnitActionToolbarFixture {
         stamp: harness.map.scene.player.stamp,
         unitId: id,
         hasCancelableOrder: hasOrder,
+        activeOrder: hasOrder
+            ? const ActiveUnitOrderView(
+                kind: ActiveUnitOrderKindView.other,
+                cancelCommand: ActiveUnitOrderCancelCommandView.unitCancel,
+                cancellationRejectionCode: null,
+              )
+            : null,
         attack: attackAvailable
             ? UnitAttackOptionsView(
                 supportsAttack: true,

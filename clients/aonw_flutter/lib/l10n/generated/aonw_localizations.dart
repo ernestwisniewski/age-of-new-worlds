@@ -1537,7 +1537,7 @@ abstract class AonwLocalizations {
   /// No description provided for @unitActionLabel.
   ///
   /// In en, this message translates to:
-  /// **'{label, select, title{Unit actions} fortify{Fortify} skip{Skip} cancel{Cancel action} executing{Executing unit action} logisticsTitle{Logistics} logisticsLoading{Loading logistics options} logisticsEmpty{No logistics actions are currently available.} autoExplore{Auto explore} merchantRoute{Assign trade route} merchantTravel{Move to city} detachTroop{Detach troop} other{Unit action}}'**
+  /// **'{label, select, title{Unit actions} fortify{Fortify} skip{Skip} cancel{Cancel action} executing{Executing unit action} logisticsTitle{Logistics} logisticsLoading{Loading logistics options} logisticsEmpty{No logistics actions are currently available.} autoExplore{Auto explore} merchantRoute{Assign trade route} merchantTravel{Move to city} detachTroop{Detach troop} heal{Heal} stopHealing{Stop healing} stopFortifying{Stop fortifying} cancelAutoExplore{Cancel exploration} cancelAutoWork{Cancel auto work} cancelExcavation{Cancel artifact excavation} cancelMove{Cancel move} other{Unit action}}'**
   String unitActionLabel(String label);
 
   /// No description provided for @unitActionFailure.

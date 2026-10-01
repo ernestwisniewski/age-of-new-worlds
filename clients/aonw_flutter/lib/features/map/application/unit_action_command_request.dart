@@ -1,10 +1,17 @@
 part of 'unit_action_workflow.dart';
 
 final class _UnitActionCommand {
-  _UnitActionCommand(this.id, this.action, this.scope, GameSessionReady state)
-    : unitId = state.interaction.selectedUnitId!,
-      actor = state.recipient.actorPlayerId,
-      stamp = state.recipient.stamp;
+  _UnitActionCommand(
+    this.id,
+    this.action,
+    this.scope,
+    GameSessionReady state, {
+    this.cancellation,
+    this.expectedIntent,
+    this.isContextCurrent,
+  }) : unitId = state.interaction.selectedUnitId!,
+       actor = state.recipient.actorPlayerId,
+       stamp = state.recipient.stamp;
 
   final int id;
   final UnitActionKindView action;
@@ -12,6 +19,9 @@ final class _UnitActionCommand {
   final String unitId;
   final String actor;
   final SessionStampView stamp;
+  final ActiveOrderCancellationIntent? cancellation;
+  final UnitActionIntent? expectedIntent;
+  final UnitActionCommandContextGuard? isContextCurrent;
 }
 
 extension _UnitActionCommandGuards on UnitActionWorkflow {
@@ -28,8 +38,7 @@ extension _UnitActionCommandGuards on UnitActionWorkflow {
     }
     final current = _unitActionSelection(callbacks.readState(), request);
     if (current == null ||
-        !unitLogisticsGameplayAvailable(current) ||
-        _unitActionOtherCommandPending(current.interaction)) {
+        !_unitActionCommandContextAvailable(current, request)) {
       return null;
     }
     if (!_unitActionStampMatches(current.recipient.stamp, request, accepted)) {
@@ -39,6 +48,40 @@ extension _UnitActionCommandGuards on UnitActionWorkflow {
         ? current
         : null;
   }
+}
+
+bool _unitActionCommandContextAvailable(
+  GameSessionReady current,
+  _UnitActionCommand request,
+) => ![
+  !unitLogisticsGameplayAvailable(current),
+  _unitActionOtherCommandPending(current.interaction),
+  !_activeOrderCommandQueryMatches(current, request),
+  !_unitActionEntryCommandContextMatches(current, request),
+].contains(true);
+
+bool _unitActionEntryCommandContextMatches(
+  GameSessionReady current,
+  _UnitActionCommand request,
+) {
+  final intent = request.expectedIntent;
+  return (intent == null || _capturedUnitActionQueryMatches(current, intent)) &&
+      (request.isContextCurrent?.call(current) ?? true);
+}
+
+bool _activeOrderCommandQueryMatches(
+  GameSessionReady current,
+  _UnitActionCommand request,
+) {
+  final intent = request.cancellation;
+  if (intent == null) return true;
+  final deck = current.interaction.actionDeck!;
+  return !unitActionToolbarDecisionActive(current.interaction) &&
+      !deck.loading &&
+      deck.queryFailure == null &&
+      deck.queryCorrelationId == intent.queryCorrelationId &&
+      identical(deck.options, intent.options) &&
+      identical(deck.options?.activeOrder, intent.order);
 }
 
 GameSessionReady? _unitActionSelection(

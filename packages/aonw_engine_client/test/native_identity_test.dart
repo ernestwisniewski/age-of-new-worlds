@@ -35,6 +35,16 @@ void main() {
     expect(identity.isCompatible, isFalse);
   });
 
+  test('rejects the preceding API46 contract', () {
+    final identity = AonwNativeIdentity.evaluate(
+      runtimeAvailable: true,
+      clientApiVersion: 46,
+      buildIdentity: aonwExpectedNativeBuildIdentity,
+    );
+    expect(aonwClientApiVersion, 47);
+    expect(identity.status, AonwNativeIdentityStatus.contractMismatch);
+  });
+
   test('rejects a foreign native build', () {
     final identity = AonwNativeIdentity.evaluate(
       runtimeAvailable: true,

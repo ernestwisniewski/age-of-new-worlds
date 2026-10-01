@@ -1,4 +1,5 @@
 mod automation;
+mod cancellation;
 mod model;
 mod planner_support;
 mod rules;
@@ -14,6 +15,7 @@ pub use model::{
 };
 
 pub(crate) use automation::apply_automation;
+pub(crate) use cancellation::{WorkerCancellationKind, validate_cancellation};
 pub(crate) use rules::{
     WorkerMutation, WorkerRuleError, WorkerUpdate, apply_assign, apply_build_road,
     apply_cancel_assignment, apply_cancel_job, apply_confirm, apply_select, query_options,

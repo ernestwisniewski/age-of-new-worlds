@@ -1,7 +1,9 @@
 import '../../map/read_model/player_map_view.dart';
+import 'active_unit_order_view.dart';
 import 'unit_action_view.dart';
 import 'unit_attack_options_view.dart';
 
+export 'active_unit_order_view.dart';
 export 'unit_attack_options_view.dart';
 
 enum UnitRoutineActionRejectionCodeView {
@@ -21,7 +23,10 @@ final class UnitActionOptionsView {
     required this.canFortify,
     required this.canSkip,
     required this.canCancel,
+    required this.canHeal,
     required this.movementUnitsPerPoint,
+    this.activeOrder,
+    this.queuedMove,
     this.fortifyRejectionCode,
     this.skipRejectionCode,
     this.cancelRejectionCode,
@@ -37,6 +42,9 @@ final class UnitActionOptionsView {
   final bool canFortify;
   final bool canSkip;
   final bool canCancel;
+  final bool canHeal;
+  final ActiveUnitOrderView? activeOrder;
+  final QueuedUnitMoveView? queuedMove;
   final UnitRoutineActionRejectionCodeView? fortifyRejectionCode;
   final UnitRoutineActionRejectionCodeView? skipRejectionCode;
   final UnitRoutineActionRejectionCodeView? cancelRejectionCode;

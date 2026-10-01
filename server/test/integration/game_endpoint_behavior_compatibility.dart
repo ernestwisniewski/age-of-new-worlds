@@ -89,7 +89,20 @@ extension _GameEndpointBehaviorCompatibility on _GameEndpointJourney {
           }),
         ),
       );
-      expect(_object(jsonDecode(result.outcomeJson))['status'], 'success');
+      final outcome = _object(jsonDecode(result.outcomeJson));
+      expect(outcome['status'], 'success');
+      if (type == 'unitActionOptions') {
+        final options = _object(outcome['result']);
+        expect(options['canHeal'], isFalse);
+        expect(options['queuedMove'], isNull);
+        expect(options.keys, contains('queuedMove'));
+        expect(options['hasCancelableOrder'], isTrue);
+        expect(_object(options['activeOrder']), {
+          'kind': 'fortification',
+          'cancelCommand': 'unitCancel',
+          'cancellationRejectionCode': null,
+        });
+      }
     }
     expect(await _behaviorRows(match.publicId), before);
   }

@@ -15,6 +15,7 @@ import 'package:aonw_flutter/features/map/read_model/map_scene.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/turns/presentation/turn_hud.dart';
+import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_view.dart';
 import 'package:aonw_flutter/game/map/map_sprite_catalog.dart';
 import 'package:aonw_flutter/l10n/l10n.dart';
@@ -66,6 +67,7 @@ final class MerchantToolbarFixture {
     MerchantActionAvailabilityView availability =
         MerchantActionAvailabilityView.available,
     List<String>? names,
+    int? savedTravelFutureTurns,
   }) {
     unit = VisibleUnitView(
       id: 'merchant-unit',
@@ -121,6 +123,16 @@ final class MerchantToolbarFixture {
       unitActionOptionsResult: testUnitActionOptions(
         unitId: unit.id,
         hasCancelableOrder: order != MerchantFixtureOrder.none,
+        activeOrder: order == MerchantFixtureOrder.fortified
+            ? const ActiveUnitOrderView(
+                kind: ActiveUnitOrderKindView.fortification,
+                cancelCommand: ActiveUnitOrderCancelCommandView.unitCancel,
+                cancellationRejectionCode: null,
+              )
+            : null,
+        queuedMove: order == MerchantFixtureOrder.travel
+            ? QueuedUnitMoveView(futureTurns: savedTravelFutureTurns)
+            : null,
         movementUnits: 0,
       ),
       unitActionResult: const UnitActionResultView.rejected(

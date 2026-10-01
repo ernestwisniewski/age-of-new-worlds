@@ -17,7 +17,8 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
         identity: selectionIdentity,
         groups: [
           ...unit == null ? _hexGroups(context) : _unitGroups(context),
-          if (actions?.cancel case final cancel?) [cancel],
+          if (actions?.cancel case final cancel? when !_hasExclusiveOrder)
+            [cancel],
         ],
       ),
     );
@@ -36,9 +37,9 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
   bool get _commandsEnabled =>
       !readOnly && !_commandPending && interaction.actionDeck?.loading != true;
 
-  bool get _hasCancelableOrder =>
+  bool get _hasExclusiveOrder =>
       interaction.actionDeck?.loading != true &&
-      interaction.actionDeck?.options?.hasCancelableOrder == true;
+      interaction.actionDeck?.options?.activeOrder != null;
 
   Widget _inspectAction(BuildContext context) => AonwToolbarButton(
     key: const ValueKey('inspect-selection'),
@@ -112,12 +113,17 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
   }
 
   List<List<Widget>> _unitGroups(BuildContext context) => [
-    if (!_hasCancelableOrder) ...[
+    if (!_hasExclusiveOrder) ...[
       if (!_merchantSupported)
         [
           _MoveTargetingToggle(
             active: interaction.moveTargeting,
             onToggle: onToggleMoveTargeting,
+            queuedMove: interaction.actionDeck?.options?.queuedMove,
+            canCancelOrder:
+                _commandsEnabled &&
+                interaction.actionDeck?.options?.canCancel == true,
+            onCancelOrder: () => onUnitAction(UnitActionKindView.cancel),
           ),
         ],
       _attackActions(context),
@@ -176,18 +182,15 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
   List<List<Widget>> _routineUnitGroups(BuildContext context) {
     final actionDeck = interaction.actionDeck;
     if (actionDeck == null) return const [];
-    final merchant = _merchantActions(context);
-    if (_hasCancelableOrder && (_savedMerchantRoute || _savedMerchantTravel)) {
-      return [merchant];
-    }
     return [
-      merchant,
+      if (!_hasExclusiveOrder) _merchantActions(context),
       ...UnitActionDeck.toolbarGroups(
         context,
         state: actionDeck,
         logistics: interaction.unitLogistics,
         enabled: _commandsEnabled,
         onAction: onUnitAction,
+        onCancelActiveOrder: onCancelActiveOrder,
         onLogisticsAction: onUnitLogistics,
         cityNames: {for (final city in player.cities) city.id: city.name},
       ),

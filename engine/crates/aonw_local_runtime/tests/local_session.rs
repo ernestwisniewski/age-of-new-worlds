@@ -471,10 +471,23 @@ fn deterministic_replay_signature_is_stable() {
     let replay_json = runtime.export_replay_json().expect("replay");
     assert!(!replay_json.contains("rngState"));
     assert!(!replay_json.contains("initialRngState"));
-    // Covers durable schema 3, behavior identity and recipient projection hashes.
+    // These commands perform no turn reset. Replacing only the behavior-5 header
+    // must recover the reviewed behavior-4 bytes, including every result hash.
+    let current_header = "\"behaviorFingerprint\":\"aonw-engine/0.1.0/behavior-5\"";
+    assert_eq!(replay_json.matches(current_header).count(), 1);
+    let previous = replay_json.replacen(
+        current_header,
+        "\"behaviorFingerprint\":\"aonw-engine/0.1.0/behavior-4\"",
+        1,
+    );
+    assert_eq!(
+        format!("{:x}", Sha256::digest(previous.as_bytes())),
+        "6d3b49bced756abd9dc9fb64cfeb6150e9afd2859f14c99811801d7e0745bd64"
+    );
+    // Covers the current schema 3 and behavior 5 canonical archive separately.
     assert_eq!(
         format!("{:x}", Sha256::digest(replay_json.as_bytes())),
-        "6d3b49bced756abd9dc9fb64cfeb6150e9afd2859f14c99811801d7e0745bd64"
+        "b2c8ebc10de9446ed5379fadd330dfbecfed88cbea236aa5b842fb3813b11a52"
     );
 }
 

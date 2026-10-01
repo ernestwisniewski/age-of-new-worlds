@@ -48,6 +48,9 @@ UnitActionOptionsView testUnitActionOptions({
   String unitId = 'preview-commander',
   SessionStampView? stamp,
   bool enabled = true,
+  bool canHeal = false,
+  ActiveUnitOrderView? activeOrder,
+  QueuedUnitMoveView? queuedMove,
   int movementUnits = 12,
   bool isTurnSkipped = false,
   bool hasCancelableOrder = false,
@@ -58,6 +61,9 @@ UnitActionOptionsView testUnitActionOptions({
   canFortify: enabled,
   canSkip: enabled,
   canCancel: enabled,
+  canHeal: canHeal,
+  activeOrder: activeOrder,
+  queuedMove: queuedMove,
   fortifyRejectionCode: enabled
       ? null
       : UnitRoutineActionRejectionCodeView.unitNotControlled,

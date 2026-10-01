@@ -1,6 +1,46 @@
 part of 'map_coordinator.dart';
 
 extension MapCoordinatorUnitActionIntents on MapCoordinator {
+  ActiveOrderCancellationIntent? captureActiveOrderCancellation({
+    required UnitActionOptionsView expectedOptions,
+    required ActiveUnitOrderView expectedOrder,
+  }) {
+    final current = _state;
+    if (_disposed || !_gameplayActive() || current is! GameSessionReady) {
+      return null;
+    }
+    if (!_unitActions.canCancelActiveOrder(state: current)) return null;
+    final deck = current.interaction.actionDeck!;
+    if (!identical(deck.options, expectedOptions) ||
+        !identical(expectedOptions.activeOrder, expectedOrder)) {
+      return null;
+    }
+    return ActiveOrderCancellationIntent(
+      unitId: deck.unitId,
+      actorPlayerId: current.recipient.actorPlayerId,
+      stamp: current.recipient.stamp,
+      scope: _unitActionOptionsScope(),
+      queryCorrelationId: deck.queryCorrelationId,
+      options: expectedOptions,
+      order: expectedOrder,
+    );
+  }
+
+  void cancelActiveOrder({required ActiveOrderCancellationIntent intent}) {
+    if (_disposed || !_gameplayActive()) return;
+    _unitActions.executeActiveOrderCancellation(
+      intent: intent,
+      readScope: _unitActionOptionsScope,
+      readState: () => _state,
+      publish: _setState,
+      isDisposed: () => _disposed,
+      onSelectionRetained: (unitId) {
+        unawaited(_loadMovementAvailability(unitId));
+        _refreshUnitOptions(unitId);
+      },
+    );
+  }
+
   UnitActionIntent? captureUnitAction(
     UnitActionKindView action, {
     required UnitActionOptionsView expectedOptions,
@@ -31,7 +71,7 @@ extension MapCoordinatorUnitActionIntents on MapCoordinator {
     if (_disposed ||
         !_gameplayActive() ||
         current is! GameSessionReady ||
-        _unitActionToolbarDecisionActive(current.interaction) ||
+        unitActionToolbarDecisionActive(current.interaction) ||
         !_unitActions.canExecute(state: current, action: action)) {
       return null;
     }
@@ -52,11 +92,13 @@ extension MapCoordinatorUnitActionIntents on MapCoordinator {
   }
 }
 
-bool _unitActionToolbarDecisionActive(MapInteractionState interaction) => [
-  interaction.route != null,
-  interaction.attackTargeting != null,
-  interaction.combat != null,
-  interaction.city?.founderUnitId != null,
-  interaction.worker?.actionsOpen == true,
-  interaction.unitLogistics?.merchantSelection != null,
-].contains(true);
+UnitActionWorkflow _unitActionWorkflow(
+  GameSessionCapabilities capabilities,
+  MapDiagnosticReporter? diagnosticReporter,
+) => UnitActionWorkflow(
+  runner: UnitActionCommandRunner(
+    session: capabilities.unitActions,
+    workerSession: capabilities.workers,
+    diagnosticReporter: diagnosticReporter ?? _ignoreDiagnostic,
+  ),
+);

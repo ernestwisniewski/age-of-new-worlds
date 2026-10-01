@@ -8,6 +8,9 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
     required this.canFortify,
     required this.canSkip,
     required this.canCancel,
+    required this.canHeal,
+    required this.activeOrder,
+    required this.queuedMove,
     required this.fortifyRejectionCode,
     required this.skipRejectionCode,
     required this.cancelRejectionCode,
@@ -28,12 +31,19 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
     if (scale == 0) {
       throw const FormatException('AoNW movement scale must be positive.');
     }
-    return AonwUnitActionOptionsResult(
+    final result = AonwUnitActionOptionsResult(
       stamp: AonwSessionStamp.fromJson(value['stamp']),
       unitId: readString(value['unitId'], 'unit action options unit id'),
       canFortify: readBool(value['canFortify'], 'fortification availability'),
       canSkip: readBool(value['canSkip'], 'skip availability'),
       canCancel: readBool(value['canCancel'], 'cancellation availability'),
+      canHeal: readBool(value['canHeal'], 'unit healing capability'),
+      activeOrder: value['activeOrder'] == null
+          ? null
+          : AonwActiveUnitOrder.fromJson(value['activeOrder']),
+      queuedMove: value['queuedMove'] == null
+          ? null
+          : AonwQueuedUnitMove.fromJson(value['queuedMove']),
       fortifyRejectionCode: _routineActionRejection(value, 'fortify'),
       skipRejectionCode: _routineActionRejection(value, 'skip'),
       cancelRejectionCode: _routineActionRejection(value, 'cancel'),
@@ -52,6 +62,8 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
       movementUnitsPerPoint: scale,
       attack: AonwUnitAttackOptions.fromJson(value['attack']),
     );
+    _validateUnitOrderFacts(result);
+    return result;
   }
 
   final AonwSessionStamp stamp;
@@ -59,6 +71,9 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
   final bool canFortify;
   final bool canSkip;
   final bool canCancel;
+  final bool canHeal;
+  final AonwActiveUnitOrder? activeOrder;
+  final AonwQueuedUnitMove? queuedMove;
   final AonwCommandRejectionCode? fortifyRejectionCode;
   final AonwCommandRejectionCode? skipRejectionCode;
   final AonwCommandRejectionCode? cancelRejectionCode;
@@ -99,6 +114,9 @@ const _unitActionOptionFields = {
   'canFortify',
   'canSkip',
   'canCancel',
+  'canHeal',
+  'activeOrder',
+  'queuedMove',
   'fortifyRejectionCode',
   'skipRejectionCode',
   'cancelRejectionCode',

@@ -1,5 +1,5 @@
 {
-  "apiVersion": 46,
+  "apiVersion": 47,
   "outcome": {
     "status": "success",
     "response": {
@@ -16,6 +16,9 @@
         "canFortify": true,
         "canSkip": true,
         "canCancel": true,
+        "canHeal": false,
+        "activeOrder": null,
+        "queuedMove": null,
         "fortifyRejectionCode": null,
         "skipRejectionCode": null,
         "cancelRejectionCode": null,

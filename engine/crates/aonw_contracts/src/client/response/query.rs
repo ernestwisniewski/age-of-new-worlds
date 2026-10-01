@@ -438,6 +438,14 @@ pub enum ClientQueryResultDto {
         can_skip: bool,
         /// Cancellation passes current command preconditions.
         can_cancel: bool,
+        /// Explicit injury fact, independent of fortification legality.
+        can_heal: bool,
+        /// Required nullable exclusive presentation mode.
+        #[serde(deserialize_with = "Option::deserialize")]
+        active_order: Option<super::ActiveUnitOrderDto>,
+        /// Required nullable independent saved movement timing.
+        #[serde(deserialize_with = "Option::deserialize")]
+        queued_move: Option<super::QueuedUnitMoveDto>,
         /// Explicit nullable canonical fortification blocker.
         #[serde(deserialize_with = "Option::deserialize")]
         fortify_rejection_code: Option<super::ClientCommandRejectionCodeDto>,

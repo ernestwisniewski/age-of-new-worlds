@@ -2,6 +2,7 @@ import 'package:aonw_flutter/design_system/widgets/aonw_button.dart';
 import 'package:aonw_flutter/design_system/widgets/aonw_toolbar_button.dart';
 import 'package:aonw_flutter/features/combat/read_model/combat_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
+import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -132,7 +133,14 @@ void main() {
   testWidgets(
     'existing engine order retains inspection and cancel instead of Attack',
     (tester) async {
-      final fixture = AttackToolbarFixture(hasCancelableOrder: true);
+      final fixture = AttackToolbarFixture(
+        hasCancelableOrder: true,
+        activeOrder: const ActiveUnitOrderView(
+          kind: ActiveUnitOrderKindView.fortification,
+          cancelCommand: ActiveUnitOrderCancelCommandView.unitCancel,
+          cancellationRejectionCode: null,
+        ),
+      );
       await fixture.pump(tester);
       expect(find.byKey(const ValueKey('unit-attack-targeting')), findsNothing);
       expect(find.byKey(const ValueKey('inspect-selection')), findsOneWidget);

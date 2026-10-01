@@ -25,9 +25,9 @@ definition rejects the enclosing turn atomically. Recovery preserves unrelated
 unit state and uses the existing turn diff, digest and save/replay pipeline.
 
 The durable engine fingerprint advances from behavior 4 to 5 because replaying
-future turns can now produce different health. Persistence schema 3 and Client
-API 46 retain their formats. Native host API 10 carries persisted behavior
-identity through live boundaries. The existing archive policy
+future turns can now produce different health. Persistence schema 3 retains its format. Client API 47 exposes the native
+injury and active-order facts used by the toolbar. Native host API 11 carries
+persisted behavior identity through live boundaries and shares these queries. The existing archive policy
 rejects other behavior fingerprints; it does not reinterpret behavior-4
 archives using the new rules. Rust fixture authors regenerate their own
 current-behavior saves.
@@ -39,9 +39,10 @@ of inferring compatibility. Lobby activation uses the same guarded native
 checkpoint boundary; replay retains its strict validation. Existing online
 matches have not been migrated or deployed. See `docs/multiplayer-protocol.md`.
 
-The toolbar's Heal/Stop healing labels still require the forthcoming native
-unit-action projection and presentation stage. Flutter does not calculate the
-health deficit, recovery amount, turn scope or maximum health.
+The toolbar uses the native injury fact for Heal and the active-order
+description for Stop healing or Stop fortifying. Heal starts the existing
+fortification command. Flutter does not calculate the health deficit, recovery
+amount, turn scope or maximum health.
 
 Verification covers native injury/recovery helpers, scoped turn-kernel
 transitions, atomic failure, and real client-protocol save/reopen/replay. The

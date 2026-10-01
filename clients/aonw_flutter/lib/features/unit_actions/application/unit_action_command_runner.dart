@@ -1,7 +1,12 @@
 import '../../map/read_model/player_map_view.dart';
+import '../../workers/application/worker_session_port.dart';
+import '../../workers/read_model/worker_view.dart';
+import '../read_model/unit_action_options_view.dart';
 import '../read_model/unit_action_view.dart';
 import 'action_deck_state.dart';
 import 'unit_action_session_port.dart';
+
+part 'unit_action_worker_cancel_runner.dart';
 
 typedef UnitActionDiagnosticReporter =
     void Function(String code, Object error, StackTrace stackTrace);
@@ -24,10 +29,13 @@ final class UnitActionCommandRunner {
   const UnitActionCommandRunner({
     required UnitActionSessionPort session,
     required UnitActionDiagnosticReporter diagnosticReporter,
+    WorkerSessionPort? workerSession,
   }) : _session = session,
+       _workerSession = workerSession,
        _diagnosticReporter = diagnosticReporter;
 
   final UnitActionSessionPort _session;
+  final WorkerSessionPort? _workerSession;
   final UnitActionDiagnosticReporter _diagnosticReporter;
 
   Future<UnitActionCommandCompletion> execute({
@@ -35,7 +43,17 @@ final class UnitActionCommandRunner {
     required String unitId,
     required UnitActionKindView action,
     UnitActionCompletionGuard? isCurrent,
+    ActiveUnitOrderCancelCommandView? cancellationCommand,
   }) async {
+    if (cancellationCommand != null &&
+        cancellationCommand != ActiveUnitOrderCancelCommandView.unitCancel) {
+      return _cancelWorkerOrder(
+        expectedRevision: expectedRevision,
+        unitId: unitId,
+        command: cancellationCommand,
+        isCurrent: isCurrent,
+      );
+    }
     try {
       final result = await _session.executeUnitAction(
         expectedRevision: expectedRevision,

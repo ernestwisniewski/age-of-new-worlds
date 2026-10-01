@@ -2,6 +2,9 @@ use aonw_domain::{GameState, HexCoord, MovementUnits, Unit, UnitId, UnitPosture}
 
 use crate::{CommandRejectionCode, EngineContext, GameEngine};
 
+mod orders;
+pub use orders::{ActiveUnitOrder, ActiveUnitOrderKind, QueuedUnitMove, UnitOrderCancelCommand};
+
 /// Revision-bound inspection of one recipient-owned unit's routine actions.
 #[derive(Clone, Copy, Debug)]
 pub struct UnitActionOptionsQuery<'query> {
@@ -59,6 +62,12 @@ pub struct UnitActionOptions {
     pub can_skip: bool,
     /// Current cancellation command passes canonical preconditions.
     pub can_cancel: bool,
+    /// Current explicit health is below its authoritative persistent maximum.
+    pub can_heal: bool,
+    /// Exclusive presentation mode with its actual cancellation command availability.
+    pub active_order: Option<ActiveUnitOrder>,
+    /// Independent saved movement order, including native future-turn timing.
+    pub queued_move: Option<QueuedUnitMove>,
     /// Canonical fortification blocker, when unavailable.
     pub fortify_rejection_code: Option<CommandRejectionCode>,
     /// Canonical skip blocker, when unavailable.
@@ -121,12 +130,23 @@ fn options(state: &GameState, context: EngineContext<'_>, unit: &Unit) -> UnitAc
     let fortify_rejection_code = rejection(crate::unit_action::UnitActionKind::Fortify);
     let skip_rejection_code = rejection(crate::unit_action::UnitActionKind::Skip);
     let cancel_rejection_code = rejection(crate::unit_action::UnitActionKind::Cancel);
+    let can_heal = crate::unit_can_heal(state, context.ruleset(), unit);
     UnitActionOptions {
         unit_id: unit.id().clone(),
         attack: crate::combat::unit_attack_options(state, context, unit, blocked),
         can_fortify: fortify_rejection_code.is_none(),
         can_skip: skip_rejection_code.is_none(),
         can_cancel: cancel_rejection_code.is_none(),
+        can_heal,
+        active_order: orders::active_order(
+            state,
+            context,
+            unit,
+            can_heal,
+            blocked,
+            cancel_rejection_code,
+        ),
+        queued_move: orders::queued_move(unit, context),
         fortify_rejection_code,
         skip_rejection_code,
         cancel_rejection_code,
@@ -157,3 +177,6 @@ fn has_cancelable_order(state: &GameState, unit: &Unit) -> bool {
             .city_founding_draft()
             .is_some_and(|draft| draft.unit_id() == unit.id())
 }
+
+#[cfg(test)]
+mod tests;

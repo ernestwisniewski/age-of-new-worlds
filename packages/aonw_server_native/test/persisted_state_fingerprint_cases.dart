@@ -15,7 +15,7 @@ enum _FingerprintCase {
   empty,
   missing,
   wrongType,
-  api9,
+  api10,
 }
 
 void _persistedStateFingerprintTests() {
@@ -50,6 +50,46 @@ void _persistedStateFingerprintTests() {
         });
       }
     }
+    test('fortified query exposes native active-order metadata', () {
+      final command = _invokePersistedBoundary(
+        fixture,
+        _PersistedBoundary.playerCommand,
+        _persistedBoundaryRequest(fixture, _PersistedBoundary.playerCommand),
+      );
+      final applied = _object(
+        command.requireSuccess('commandApplied')['result'],
+      );
+      final state = _object(applied['state']);
+      final request = _persistedBoundaryRequest(
+        fixture,
+        _PersistedBoundary.playerQuery,
+      );
+      request['state'] = state;
+      request['query'] = {
+        'type': 'unitActionOptions',
+        'unitId': 'unit-1',
+        'expectedRevision': state['revision'],
+      };
+      final response = _invokePersistedBoundary(
+        fixture,
+        _PersistedBoundary.playerQuery,
+        request,
+      );
+      final outcome = _object(
+        response.requireSuccess('playerQueryExecuted')['result'],
+      );
+      expect(outcome['status'], 'success');
+      final options = _object(outcome['result']);
+      expect(options['canHeal'], isFalse);
+      expect(options.keys, contains('queuedMove'));
+      expect(options['queuedMove'], isNull);
+      expect(options['hasCancelableOrder'], isTrue);
+      expect(options['activeOrder'], {
+        'kind': 'fortification',
+        'cancelCommand': 'unitCancel',
+        'cancellationRejectionCode': null,
+      });
+    });
   });
 }
 
@@ -58,7 +98,7 @@ String _fingerprintFailureCode(_FingerprintCase invalid) => switch (invalid) {
   _FingerprintCase.explicitNull ||
   _FingerprintCase.empty => 'behavior_fingerprint_mismatch',
   _FingerprintCase.missing || _FingerprintCase.wrongType => 'invalid_request',
-  _FingerprintCase.api9 => 'unsupported_api_version',
+  _FingerprintCase.api10 => 'unsupported_api_version',
 };
 
 void _invalidateFingerprint(
@@ -77,8 +117,8 @@ void _invalidateFingerprint(
       request.remove('behaviorFingerprint');
     case _FingerprintCase.wrongType:
       request['behaviorFingerprint'] = 17;
-    case _FingerprintCase.api9:
-      request['apiVersion'] = 9;
+    case _FingerprintCase.api10:
+      request['apiVersion'] = 10;
   }
 }
 

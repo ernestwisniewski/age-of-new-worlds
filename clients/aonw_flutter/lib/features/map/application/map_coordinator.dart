@@ -47,9 +47,11 @@ import '../../turns/application/turn_workflow.dart';
 import '../../turns/read_model/pending_turn_actions_view.dart';
 import '../../turns/read_model/recipient_turn_view.dart';
 import '../../unit_actions/application/action_deck_state.dart';
+import '../../unit_actions/application/active_order_cancellation_intent.dart';
 import '../../unit_actions/application/unit_action_command_runner.dart';
 import '../../unit_actions/application/unit_action_intent.dart';
 import '../../unit_actions/application/unit_action_options_workflow.dart';
+import '../../unit_actions/application/unit_action_toolbar_ownership.dart';
 import '../../unit_actions/read_model/unit_action_options_view.dart';
 import '../../unit_actions/read_model/unit_action_view.dart';
 import '../../workers/application/worker_state.dart';
@@ -105,16 +107,6 @@ part 'map_coordinator_updates.dart';
 
 typedef MapDiagnosticReporter =
     void Function(String code, Object error, StackTrace stackTrace);
-
-UnitActionWorkflow _unitActionWorkflow(
-  GameSessionCapabilities capabilities,
-  MapDiagnosticReporter? diagnosticReporter,
-) => UnitActionWorkflow(
-  runner: UnitActionCommandRunner(
-    session: capabilities.unitActions,
-    diagnosticReporter: diagnosticReporter ?? _ignoreDiagnostic,
-  ),
-);
 
 final class MapCoordinator {
   Future<void> Function()? waitForCommandEffects;

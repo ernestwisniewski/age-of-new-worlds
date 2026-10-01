@@ -1038,6 +1038,13 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'merchantRoute': 'Assign trade route',
       'merchantTravel': 'Move to city',
       'detachTroop': 'Detach troop',
+      'heal': 'Heal',
+      'stopHealing': 'Stop healing',
+      'stopFortifying': 'Stop fortifying',
+      'cancelAutoExplore': 'Cancel exploration',
+      'cancelAutoWork': 'Cancel auto work',
+      'cancelExcavation': 'Cancel artifact excavation',
+      'cancelMove': 'Cancel move',
       'other': 'Unit action',
     });
     return '$_temp0';

@@ -1040,6 +1040,13 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'merchantRoute': 'Przypisz szlak handlowy',
       'merchantTravel': 'Przenieś do miasta',
       'detachTroop': 'Odłącz oddział',
+      'heal': 'Lecz',
+      'stopHealing': 'Przerwij leczenie',
+      'stopFortifying': 'Przerwij fortyfikację',
+      'cancelAutoExplore': 'Przerwij eksplorację',
+      'cancelAutoWork': 'Anuluj automatyczną pracę',
+      'cancelExcavation': 'Przerwij wykopywanie artefaktu',
+      'cancelMove': 'Anuluj ruch',
       'other': 'Akcja jednostki',
     });
     return '$_temp0';

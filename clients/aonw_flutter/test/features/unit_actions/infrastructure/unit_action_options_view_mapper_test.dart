@@ -6,8 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/map_test_fixture.dart';
 
+part 'active_unit_order_view_mapper_cases.dart';
+
 void main() {
   const mapper = UnitActionOptionsViewMapper();
+  _activeUnitOrderMapperCases();
 
   test(
     'maps authoritative blockers, cancel state and exact movement scale',
@@ -28,6 +31,9 @@ void main() {
       );
       expect(result.canSkip, isTrue);
       expect(result.canCancel, isTrue);
+      expect(result.canHeal, isFalse);
+      expect(result.activeOrder, isNull);
+      expect(result.queuedMove, isNull);
       expect(result.isTurnSkipped, isTrue);
       expect(result.hasCancelableOrder, isTrue);
       expect(result.movementUnits, 7);
@@ -125,6 +131,14 @@ AonwUnitActionOptionsResult _wire({
   AonwSessionStamp? stamp,
   bool canFortify = true,
   AonwCommandRejectionCode? fortifyBlocker,
+  bool canCancel = true,
+  AonwCommandRejectionCode? cancelBlocker,
+  bool canHeal = false,
+  AonwActiveUnitOrder? activeOrder,
+  AonwQueuedUnitMove? queuedMove,
+  bool hasCancelableOrder = true,
+  bool isTurnSkipped = true,
+  int? maximumMovementUnits = 12,
   int scale = 2,
 }) => AonwUnitActionOptionsResult(
   stamp:
@@ -138,14 +152,17 @@ AonwUnitActionOptionsResult _wire({
   unitId: unitId,
   canFortify: canFortify,
   canSkip: true,
-  canCancel: true,
+  canCancel: canCancel,
+  canHeal: canHeal,
+  activeOrder: activeOrder,
+  queuedMove: queuedMove,
   fortifyRejectionCode: fortifyBlocker,
   skipRejectionCode: null,
-  cancelRejectionCode: null,
-  isTurnSkipped: true,
-  hasCancelableOrder: true,
+  cancelRejectionCode: cancelBlocker,
+  isTurnSkipped: isTurnSkipped,
+  hasCancelableOrder: hasCancelableOrder,
   movementUnits: 7,
-  maximumMovementUnits: 12,
+  maximumMovementUnits: maximumMovementUnits,
   movementUnitsPerPoint: scale,
   attack: const AonwUnitAttackOptions(
     supportsAttack: false,

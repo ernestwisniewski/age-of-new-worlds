@@ -3,6 +3,9 @@
 #[path = "player_query/unit_action_options.rs"]
 mod unit_action_options;
 
+#[path = "player_query/active_unit_orders.rs"]
+mod active_unit_orders;
+
 #[path = "player_query/activity.rs"]
 mod activity;
 #[path = "player_query/city_economy.rs"]

@@ -3,7 +3,10 @@ import 'dart:async';
 import '../../logistics/application/unit_logistics_options_freshness.dart';
 import '../../logistics/application/unit_logistics_state.dart';
 import '../../unit_actions/application/action_deck_state.dart';
+import '../../unit_actions/application/active_order_cancellation_intent.dart';
 import '../../unit_actions/application/unit_action_command_runner.dart';
+import '../../unit_actions/application/unit_action_intent.dart';
+import '../../unit_actions/application/unit_action_toolbar_ownership.dart';
 import '../../unit_actions/read_model/unit_action_view.dart';
 import '../read_model/player_map_view.dart';
 import 'game_session_state.dart';
@@ -11,12 +14,14 @@ import 'map_interaction_state.dart';
 import 'unit_action_state_reducer.dart';
 
 part 'unit_action_command_request.dart';
+part 'unit_action_workflow_state.dart';
 
 typedef UnitActionStateReader = GameSessionState Function();
 typedef UnitActionStatePublisher = void Function(GameSessionReady value);
 typedef UnitActionDisposed = bool Function();
 typedef UnitActionSelectionRetained = void Function(String unitId);
 typedef UnitActionScopeReader = Object? Function();
+typedef UnitActionCommandContextGuard = bool Function(GameSessionReady state);
 
 typedef _UnitActionCallbacks = ({
   UnitActionStateReader readState,
@@ -39,8 +44,11 @@ final class UnitActionWorkflow {
     required UnitActionKindView action,
   }) => _actionable(state, action) != null;
 
-  void execute({
-    required UnitActionKindView action,
+  bool canCancelActiveOrder({required GameSessionState state}) =>
+      _cancelableActiveOrder(state) != null;
+
+  void executeActiveOrderCancellation({
+    required ActiveOrderCancellationIntent intent,
     required UnitActionStateReader readState,
     required UnitActionStatePublisher publish,
     required UnitActionDisposed isDisposed,
@@ -48,28 +56,66 @@ final class UnitActionWorkflow {
     UnitActionScopeReader readScope = _defaultUnitActionScope,
   }) {
     unawaited(
-      _execute(action, (
+      _execute(UnitActionKindView.cancel, (
         readState: readState,
         publish: publish,
         isDisposed: isDisposed,
         onSelectionRetained: onSelectionRetained,
         readScope: readScope,
-      )),
+      ), cancellation: intent),
+    );
+  }
+
+  void execute({
+    required UnitActionKindView action,
+    required UnitActionStateReader readState,
+    required UnitActionStatePublisher publish,
+    required UnitActionDisposed isDisposed,
+    required UnitActionSelectionRetained onSelectionRetained,
+    UnitActionScopeReader readScope = _defaultUnitActionScope,
+    UnitActionIntent? expectedIntent,
+    UnitActionCommandContextGuard? isContextCurrent,
+  }) {
+    unawaited(
+      _execute(
+        action,
+        (
+          readState: readState,
+          publish: publish,
+          isDisposed: isDisposed,
+          onSelectionRetained: onSelectionRetained,
+          readScope: readScope,
+        ),
+        expectedIntent: expectedIntent,
+        isContextCurrent: isContextCurrent,
+      ),
     );
   }
 
   Future<void> _execute(
     UnitActionKindView action,
-    _UnitActionCallbacks callbacks,
-  ) async {
+    _UnitActionCallbacks callbacks, {
+    ActiveOrderCancellationIntent? cancellation,
+    UnitActionIntent? expectedIntent,
+    UnitActionCommandContextGuard? isContextCurrent,
+  }) async {
     if (callbacks.isDisposed()) return;
-    final current = _actionable(callbacks.readState(), action);
+    final current = _executionState(
+      action,
+      callbacks,
+      cancellation,
+      expectedIntent,
+      isContextCurrent,
+    );
     if (current == null) return;
     final request = _UnitActionCommand(
       ++_correlationId,
       action,
       callbacks.readScope(),
       current,
+      cancellation: cancellation,
+      expectedIntent: expectedIntent,
+      isContextCurrent: isContextCurrent,
     );
     _command = request;
     callbacks.publish(_pending(current, action, request.id));
@@ -78,6 +124,7 @@ final class UnitActionWorkflow {
       expectedRevision: request.stamp.revision,
       unitId: request.unitId,
       action: action,
+      cancellationCommand: cancellation?.order.cancelCommand,
       isCurrent: (resynced) =>
           _activeCommand(request, callbacks, resynced: resynced) != null,
     );
@@ -88,6 +135,15 @@ final class UnitActionWorkflow {
       resynced: completion.resyncedPlayer,
     );
     if (ready == null) return;
+    _completeCommand(request, ready, completion, callbacks);
+  }
+
+  void _completeCommand(
+    _UnitActionCommand request,
+    GameSessionReady ready,
+    UnitActionCommandCompletion completion,
+    _UnitActionCallbacks callbacks,
+  ) {
     final compatible = _unitActionCompletionMatches(completion, request)
         ? completion
         : const UnitActionCommandCompletion.failed(
@@ -112,80 +168,5 @@ final class UnitActionWorkflow {
     }
   }
 }
-
-GameSessionReady? _actionable(
-  GameSessionState state,
-  UnitActionKindView action,
-) {
-  if (state is! GameSessionReady) return null;
-  final interaction = state.interaction;
-  final deck = interaction.actionDeck;
-  final unitId = interaction.selectedUnitId;
-  if (deck == null || unitId == null) return null;
-  final blocked = [
-    !unitLogisticsGameplayAvailable(state),
-    state.recipient.controlledUnitById(unitId) == null,
-    interaction.movementPending,
-    state.research.commandPending,
-    state.diplomacy.commandPending,
-    interaction.combat?.commandPending ?? false,
-    interaction.combat?.loading ?? false,
-    interaction.unitLogistics?.commandPending ?? false,
-    interaction.worker?.commandPending ?? false,
-    interaction.city?.commandPending ?? false,
-    interaction.production?.commandPending ?? false,
-    interaction.artifact?.commandPending ?? false,
-    !_queryAllows(state, deck, action),
-    deck.commandPending,
-    deck.unitId != unitId,
-  ];
-  return blocked.contains(true) ? null : state;
-}
-
-bool _queryAllows(
-  GameSessionReady state,
-  ActionDeckViewState deck,
-  UnitActionKindView action,
-) {
-  final options = deck.options;
-  if (deck.loading ||
-      deck.queryFailure != null ||
-      options == null ||
-      options.unitId != deck.unitId) {
-    return false;
-  }
-  final stamp = state.recipient.stamp;
-  return (
-            options.stamp.revision,
-            options.stamp.stateDigest,
-            options.stamp.mapHash,
-            options.stamp.rulesetHash,
-          ) ==
-          (
-            stamp.revision,
-            stamp.stateDigest,
-            stamp.mapHash,
-            stamp.rulesetHash,
-          ) &&
-      options.permits(action);
-}
-
-GameSessionReady _pending(
-  GameSessionReady current,
-  UnitActionKindView action,
-  int correlationId,
-) => current.withInteraction(
-  current.interaction.copyWith(
-    clearReachable: true,
-    clearRoute: true,
-    clearMovementError: true,
-    clearCombat: true,
-    actionDeck: current.interaction.actionDeck!.copyWith(
-      correlationId: correlationId,
-      inFlightAction: action,
-      clearFailure: true,
-    ),
-  ),
-);
 
 Object? _defaultUnitActionScope() => null;

@@ -1052,6 +1052,13 @@ class AonwLocalizationsDe extends AonwLocalizations {
       'merchantRoute': 'Handelsroute zuweisen',
       'merchantTravel': 'Zur Stadt bewegen',
       'detachTroop': 'Trupp abtrennen',
+      'heal': 'Heilen',
+      'stopHealing': 'Heilung stoppen',
+      'stopFortifying': 'Befestigen stoppen',
+      'cancelAutoExplore': 'Erkundung abbrechen',
+      'cancelAutoWork': 'Auto-Arbeit abbrechen',
+      'cancelExcavation': 'Artefaktausgrabung abbrechen',
+      'cancelMove': 'Bewegung abbrechen',
       'other': 'Einheitenaktion',
     });
     return '$_temp0';

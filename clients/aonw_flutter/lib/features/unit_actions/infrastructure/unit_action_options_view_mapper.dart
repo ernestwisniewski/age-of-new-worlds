@@ -3,6 +3,7 @@ import 'package:aonw_engine_client/aonw_engine_client.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/unit_action_options_view.dart';
+import 'active_unit_order_view_mapper.dart';
 import 'unit_attack_options_view_mapper.dart';
 
 final class UnitActionOptionsViewMapper {
@@ -20,6 +21,7 @@ final class UnitActionOptionsViewMapper {
       throw const FormatException('Unit action options recipient is stale.');
     }
     _validateMovement(wire);
+    final orders = const ActiveUnitOrderViewMapper().facts(wire);
     final stamp = wire.stamp;
     return UnitActionOptionsView(
       stamp: SessionStampView(
@@ -32,6 +34,9 @@ final class UnitActionOptionsViewMapper {
       canFortify: wire.canFortify,
       canSkip: wire.canSkip,
       canCancel: wire.canCancel,
+      canHeal: wire.canHeal,
+      activeOrder: orders.activeOrder,
+      queuedMove: orders.queuedMove,
       fortifyRejectionCode: _blocker(
         wire.canFortify,
         wire.fortifyRejectionCode,

@@ -11,6 +11,7 @@ GameSessionCapabilities testGameSessionCapabilities(
   MovementSessionPort? movement,
   CombatSessionPort? combat,
   UnitActionSessionPort? unitActions,
+  WorkerSessionPort? workers,
   UnitLogisticsSessionPort? logistics,
   GameSaveSessionPort? save,
 }) => GameSessionCapabilities(
@@ -31,7 +32,7 @@ GameSessionCapabilities testGameSessionCapabilities(
   combat: combat ?? session,
   cities: cities ?? session,
   logistics: logistics ?? session,
-  workers: session,
+  workers: workers ?? session,
   production: session,
   artifacts: session,
   research: session,

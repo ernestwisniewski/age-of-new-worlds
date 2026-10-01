@@ -15,6 +15,7 @@ import 'package:aonw_flutter/features/unit_actions/application/unit_action_inten
 import 'package:aonw_flutter/features/unit_actions/application/unit_action_session_port.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_view.dart';
+import 'package:aonw_flutter/features/workers/application/worker_session_port.dart';
 import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,6 +30,7 @@ final class UnitActionIntentFixture {
     VisibleUnitKind sourceKind = VisibleUnitKind.commander,
     WorkerOptionsView? workerOptions,
     UnitLogisticsOptionsView? logisticsOptions,
+    WorkerSessionPort? workerSession,
   }) {
     map = UnitActionIntentMap(
       testMapScene(
@@ -59,6 +61,7 @@ final class UnitActionIntentFixture {
       map: map,
       movement: UnitActionIntentMovement(() => actions.stamp),
       unitActions: actions,
+      workers: workerSession,
     );
     controller = MapCoordinator(
       capabilities: readOnly ? capabilities.forViewer(map: map) : capabilities,

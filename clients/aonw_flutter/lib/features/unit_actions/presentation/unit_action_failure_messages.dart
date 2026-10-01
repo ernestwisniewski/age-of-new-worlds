@@ -15,10 +15,10 @@ String unitActionFailureMessage(
   UnitActionFailureViewCode.sessionUnavailable => l10n.unitActionFailure(
     'sessionUnavailable',
   ),
-  UnitActionFailureViewCode.rejected => _rejectionMessage(
-    l10n,
-    failure.rejectionCode!,
-  ),
+  UnitActionFailureViewCode.rejected =>
+    failure.workerRejectionCode != null
+        ? l10n.workerFailure(failure.workerRejectionCode!.name)
+        : _rejectionMessage(l10n, failure.rejectionCode!),
 };
 
 String _rejectionMessage(

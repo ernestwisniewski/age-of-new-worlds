@@ -596,7 +596,7 @@
   },
   "chooseHighlightedDestination": "Wähle ein hervorgehobenes Ziel.",
   "movingUnit": "Einheit wird bewegt",
-  "unitActionLabel": "{label, select, title{Einheitenaktionen} fortify{Befestigen} skip{Aussetzen} cancel{Aktion abbrechen} executing{Einheitenaktion wird ausgeführt} logisticsTitle{Logistik} logisticsLoading{Logistikoptionen werden geladen} logisticsEmpty{Derzeit sind keine Logistikaktionen verfügbar.} autoExplore{Automatisch erkunden} merchantRoute{Handelsroute zuweisen} merchantTravel{Zur Stadt bewegen} detachTroop{Trupp abtrennen} other{Einheitenaktion}}",
+  "unitActionLabel": "{label, select, title{Einheitenaktionen} fortify{Befestigen} skip{Aussetzen} cancel{Aktion abbrechen} executing{Einheitenaktion wird ausgeführt} logisticsTitle{Logistik} logisticsLoading{Logistikoptionen werden geladen} logisticsEmpty{Derzeit sind keine Logistikaktionen verfügbar.} autoExplore{Automatisch erkunden} merchantRoute{Handelsroute zuweisen} merchantTravel{Zur Stadt bewegen} detachTroop{Trupp abtrennen} heal{Heilen} stopHealing{Heilung stoppen} stopFortifying{Befestigen stoppen} cancelAutoExplore{Erkundung abbrechen} cancelAutoWork{Auto-Arbeit abbrechen} cancelExcavation{Artefaktausgrabung abbrechen} cancelMove{Bewegung abbrechen} other{Einheitenaktion}}",
   "@unitActionLabel": {
     "placeholders": {
       "label": {

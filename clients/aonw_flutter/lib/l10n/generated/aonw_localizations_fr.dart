@@ -1050,6 +1050,13 @@ class AonwLocalizationsFr extends AonwLocalizations {
       'merchantRoute': 'Affecter une route commerciale',
       'merchantTravel': 'Rejoindre une ville',
       'detachTroop': 'Détacher une troupe',
+      'heal': 'Soigner',
+      'stopHealing': 'Arrêter les soins',
+      'stopFortifying': 'Arrêter la fortification',
+      'cancelAutoExplore': 'Annuler l\'exploration',
+      'cancelAutoWork': 'Annuler le travail automatique',
+      'cancelExcavation': 'Annuler l\'excavation des artefacts',
+      'cancelMove': 'Annuler le déplacement',
       'other': 'Action de l’unité',
     });
     return '$_temp0';

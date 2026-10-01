@@ -7,6 +7,7 @@ extension MapCoordinatorMerchantOrder on MapCoordinator {
   }) {
     final current = _merchantOrderState(expectedOptions, mode);
     if (current == null) return null;
+    final deck = current.interaction.actionDeck!;
     return MerchantOrderCancellationIntent(
       mode: mode,
       options: expectedOptions,
@@ -14,6 +15,15 @@ extension MapCoordinatorMerchantOrder on MapCoordinator {
       actorPlayerId: current.recipient.actorPlayerId,
       scope: _unitActionOptionsScope(),
       queryCorrelationId: current.interaction.unitLogistics!.queryCorrelationId,
+      unitAction: UnitActionIntent(
+        action: UnitActionKindView.cancel,
+        unitId: deck.unitId,
+        actorPlayerId: current.recipient.actorPlayerId,
+        stamp: current.recipient.stamp,
+        scope: _unitActionOptionsScope(),
+        queryCorrelationId: deck.queryCorrelationId,
+        options: deck.options!,
+      ),
     );
   }
 
@@ -22,7 +32,36 @@ extension MapCoordinatorMerchantOrder on MapCoordinator {
     if (current == null || !_merchantOrderContextMatches(current, intent)) {
       return;
     }
-    executeUnitAction(UnitActionKindView.cancel);
+    _unitActions.execute(
+      action: UnitActionKindView.cancel,
+      expectedIntent: intent.unitAction,
+      isContextCurrent: (state) =>
+          _merchantOrderCommandContextMatches(state, intent),
+      readScope: _unitActionOptionsScope,
+      readState: () => _state,
+      publish: _setState,
+      isDisposed: () => _disposed,
+      onSelectionRetained: (unitId) {
+        unawaited(_loadMovementAvailability(unitId));
+        _refreshUnitOptions(unitId);
+      },
+    );
+  }
+
+  bool _merchantOrderCommandContextMatches(
+    GameSessionReady current,
+    MerchantOrderCancellationIntent intent,
+  ) {
+    if (!_merchantOrderContextMatches(current, intent)) return false;
+    if (!_currentMerchantOrderQuery(
+      current,
+      current.interaction.unitLogistics,
+      intent.options,
+    )) {
+      return false;
+    }
+    final unit = current.recipient.controlledUnitById(intent.options.unitId);
+    return unit != null && _disclosedMerchantOrder(unit, intent.mode);
   }
 
   GameSessionReady? _merchantOrderState(

@@ -12,6 +12,7 @@ UnitActionOptionsView attackTestOptions({
   bool canStart = true,
   CombatRejectionCodeView? rejection,
   bool hasCancelableOrder = false,
+  ActiveUnitOrderView? activeOrder,
   List<UnitAttackTargetView>? targets,
 }) => UnitActionOptionsView(
   stamp: stamp ?? testSessionStamp(),
@@ -19,6 +20,8 @@ UnitActionOptionsView attackTestOptions({
   canFortify: true,
   canSkip: true,
   canCancel: hasCancelableOrder,
+  canHeal: false,
+  activeOrder: activeOrder,
   movementUnitsPerPoint: 2,
   movementUnits: 12,
   maximumMovementUnits: 12,

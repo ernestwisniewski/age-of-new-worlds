@@ -14,6 +14,11 @@ import '../../../support/localized_test_app.dart';
 import '../../../support/map_test_fixture.dart';
 
 const _unitId = 'guard-7';
+const _cancelOrder = ActiveUnitOrderView(
+  kind: ActiveUnitOrderKindView.other,
+  cancelCommand: ActiveUnitOrderCancelCommandView.unitCancel,
+  cancellationRejectionCode: null,
+);
 
 void main() {
   testWidgets(
@@ -117,7 +122,7 @@ void main() {
   );
 
   testWidgets(
-    'a skipped turn exposes only active cancel and suppresses logistics',
+    'a skipped turn keeps its selected icon and independent query actions',
     (tester) async {
       final dispatched = <UnitActionKindView>[];
       await _pumpToolbar(
@@ -131,19 +136,18 @@ void main() {
         ),
         logistics: _logistics(),
         onAction: dispatched.add,
-        onLogistics: (_) =>
-            fail('Existing orders must hide new logistics commands.'),
+        onLogistics: (_) {},
       );
-      expect(find.byType(AonwToolbarButton), findsOneWidget);
-      expect(_routine(UnitActionKindView.skip), findsNothing);
-      expect(_routine(UnitActionKindView.fortify), findsNothing);
-      final cancel = _routine(UnitActionKindView.cancel);
-      expect(_button(tester, cancel).selected, isTrue);
-      expect(_button(tester, cancel).icon, AonwToolbarIconData.close);
-      expect(_button(tester, cancel).danger, isTrue);
-      expect(_button(tester, cancel).showLabel, isTrue);
-      expect(_button(tester, cancel).onPressed, isNotNull);
-      await tester.tap(cancel);
+      expect(find.byType(AonwToolbarButton), findsNWidgets(3));
+      expect(_routine(UnitActionKindView.cancel), findsNothing);
+      expect(_routine(UnitActionKindView.fortify), findsOneWidget);
+      final skip = _routine(UnitActionKindView.skip);
+      expect(_button(tester, skip).selected, isTrue);
+      expect(_button(tester, skip).icon, AonwToolbarIconData.skipTurn);
+      expect(_button(tester, skip).danger, isTrue);
+      expect(_button(tester, skip).showLabel, isFalse);
+      expect(_button(tester, skip).onPressed, isNotNull);
+      await tester.tap(skip);
       expect(dispatched, [UnitActionKindView.cancel]);
       expect(tester.takeException(), isNull);
     },
@@ -157,6 +161,12 @@ void main() {
       tester,
       options: _options(
         hasCancelableOrder: true,
+        activeOrder: const ActiveUnitOrderView(
+          kind: ActiveUnitOrderKindView.other,
+          cancelCommand: ActiveUnitOrderCancelCommandView.unitCancel,
+          cancellationRejectionCode:
+              ActiveUnitOrderCancellationRejectionCodeView.matchFinished,
+        ),
         cancelRejectionCode: UnitRoutineActionRejectionCodeView.matchFinished,
       ),
       logistics: _logistics(),
@@ -191,6 +201,7 @@ void main() {
               canFortify: true,
               canCancel: true,
               hasCancelableOrder: hasOrder,
+              activeOrder: hasOrder ? _cancelOrder : null,
             ),
             enabled: condition != 'read-only',
             state: ActionDeckViewState(
@@ -303,6 +314,7 @@ void main() {
             canFortify: true,
             canCancel: true,
             hasCancelableOrder: hasOrder,
+            activeOrder: hasOrder ? _cancelOrder : null,
           ),
           state: const ActionDeckViewState(unitId: _unitId, loading: true),
           logistics: _logistics(),
@@ -341,6 +353,7 @@ UnitActionOptionsView _options({
   bool canCancel = false,
   bool hasCancelableOrder = false,
   bool isTurnSkipped = false,
+  ActiveUnitOrderView? activeOrder,
   UnitRoutineActionRejectionCodeView? skipRejectionCode,
   UnitRoutineActionRejectionCodeView? fortifyRejectionCode,
   UnitRoutineActionRejectionCodeView? cancelRejectionCode,
@@ -353,6 +366,8 @@ UnitActionOptionsView _options({
   canSkip: canSkip,
   canFortify: canFortify,
   canCancel: canCancel,
+  canHeal: false,
+  activeOrder: activeOrder,
   hasCancelableOrder: hasCancelableOrder,
   isTurnSkipped: isTurnSkipped,
   skipRejectionCode: skipRejectionCode,
@@ -426,6 +441,8 @@ Future<void> _pumpToolbar(
               logistics: logistics,
               enabled: enabled,
               onAction: onAction ?? (_) {},
+              onCancelActiveOrder: () =>
+                  onAction?.call(UnitActionKindView.cancel),
               onLogisticsAction: onLogistics ?? (_) {},
               cityNames: const {'city-1': 'Kraków'},
             ),

@@ -3,6 +3,7 @@ use aonw_domain::{
     InteractionState, PendingInteraction, StateRevision, Unit, UnitKind, WorkerJob,
 };
 
+use super::cancellation::{WorkerCancellationKind, validate_cancellation, validate_worker_control};
 use super::model::{
     AssignWorkerToHexCommand, BuildRoadCommand, CancelWorkerAssignmentCommand,
     CancelWorkerJobCommand, ConfirmWorkerImprovementCommand, SelectWorkerImprovementCommand,
@@ -80,10 +81,10 @@ pub(crate) fn apply_cancel_job(
     command: CancelWorkerJobCommand<'_>,
 ) -> Result<WorkerMutation, WorkerRuleError> {
     validate_revision(state, command.expected_revision())?;
-    let unit = controlled_worker(state, context, command.unit_id())?;
-    if unit.activity().worker_job().is_none() {
-        return Err(CommandRejectionCode::WorkerJobNotActive.into());
-    }
+    let unit = state
+        .unit(command.unit_id())
+        .ok_or(CommandRejectionCode::WorkerNotFound)?;
+    validate_cancellation(state, context, unit, WorkerCancellationKind::Job)?;
     update_unit(
         state,
         unit.with_worker_job(None),
@@ -113,10 +114,10 @@ pub(crate) fn apply_cancel_assignment(
     command: CancelWorkerAssignmentCommand<'_>,
 ) -> Result<WorkerMutation, WorkerRuleError> {
     validate_revision(state, command.expected_revision())?;
-    let unit = controlled_worker(state, context, command.unit_id())?;
-    if unit.activity().worker_assignment().is_none() {
-        return Err(CommandRejectionCode::WorkerAssignmentNotActive.into());
-    }
+    let unit = state
+        .unit(command.unit_id())
+        .ok_or(CommandRejectionCode::WorkerNotFound)?;
+    validate_cancellation(state, context, unit, WorkerCancellationKind::Assignment)?;
     update_unit(
         state,
         unit.after_worker_assignment_cancelled(),
@@ -397,9 +398,7 @@ fn controlled_worker<'state>(
     let unit = state
         .unit(unit_id)
         .ok_or(CommandRejectionCode::WorkerNotFound)?;
-    if !context.can_act() || unit.owner_player_id() != context.actor_player_id() {
-        return Err(CommandRejectionCode::WorkerNotControlled.into());
-    }
+    validate_worker_control(context, unit)?;
     Ok(unit)
 }
 

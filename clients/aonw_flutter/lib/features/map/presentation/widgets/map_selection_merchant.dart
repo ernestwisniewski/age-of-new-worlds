@@ -86,10 +86,9 @@ extension _MapSelectionMerchantPanel on _MapSelectionPanel {
     final options = logistics?.options;
     if (!MerchantToolbarActions.supports(options)) return const [];
     final current = unitLogisticsOptionsAreCurrent(logistics, player, unit!.id);
-    final queued = unit!.queuedRoute;
-    final eta = queued == null || queued.stepTurns.isEmpty
-        ? null
-        : context.aonwL10n.resourceTurnsCompact(queued.stepTurns.last);
+    final futureTurns =
+        interaction.actionDeck?.options?.queuedMove?.futureTurns;
+    final eta = futureTurns?.toString();
     return MerchantToolbarActions.buttons(
       context,
       options: options!,
@@ -114,5 +113,5 @@ extension _MapSelectionMerchantPanel on _MapSelectionPanel {
       _merchantSupported && unit?.merchantRouteDestinationCityId != null;
 
   bool get _savedMerchantTravel =>
-      _merchantSupported && unit?.queuedTarget != null;
+      _merchantSupported && interaction.actionDeck?.options?.queuedMove != null;
 }

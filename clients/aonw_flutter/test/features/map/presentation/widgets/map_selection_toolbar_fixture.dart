@@ -24,7 +24,15 @@ enum ToolbarSelectionSample { soldier, worker, city, hex }
 
 /// Real selection/query/command workflows, without an animated Flame viewport.
 final class SelectionToolbarFixture {
-  SelectionToolbarFixture(this.sample) {
+  SelectionToolbarFixture(
+    this.sample, {
+    ActiveUnitOrderView? activeOrder,
+    QueuedUnitMoveView? queuedMove,
+    bool canHeal = true,
+    bool isTurnSkipped = false,
+    UnitActionKindView rejectedAction = UnitActionKindView.fortify,
+    bool? movementTargetingAvailable,
+  }) {
     unit = VisibleUnitView(
       id: 'toolbar-unit',
       ownerPlayerId: 'preview-player',
@@ -34,7 +42,11 @@ final class SelectionToolbarFixture {
       name: sample == ToolbarSelectionSample.worker ? 'Marcus' : 'Legio I',
       coordinate: (col: 0, row: 0),
       movementUnits: 12,
-      posture: VisibleUnitPosture.active,
+      posture: switch (activeOrder?.kind) {
+        ActiveUnitOrderKindView.healing ||
+        ActiveUnitOrderKindView.fortification => VisibleUnitPosture.fortified,
+        _ => VisibleUnitPosture.active,
+      },
       hitPoints: 8,
       maximumHitPoints: 10,
       workerBuildCharges: 3,
@@ -53,7 +65,11 @@ final class SelectionToolbarFixture {
     inspection = FakeHexInspectionSession(scene: scene);
     session = FakeGameSession.success(
       scene,
-      reachableResult: testReachableView(unitId: unit.id),
+      reachableResult: testReachableView(
+        unitId: unit.id,
+        canStartTargeting: movementTargetingAvailable ?? queuedMove == null,
+        canRetainTargeting: movementTargetingAvailable ?? queuedMove == null,
+      ),
       routeResult: testRoutePlanView(unitId: unit.id),
       cityInspection: testCityInspectionView(),
       workerOptionsResult: WorkerOptionsView(
@@ -86,7 +102,7 @@ final class SelectionToolbarFixture {
         ),
       ),
       unitActionResult: UnitActionResultView.rejected(
-        action: UnitActionKindView.fortify,
+        action: rejectedAction,
         unitId: unit.id,
         code: UnitActionRejectionCodeView.unitBusy,
       ),
@@ -95,12 +111,16 @@ final class SelectionToolbarFixture {
         unitId: unit.id,
         canFortify: true,
         canSkip: true,
-        canCancel: false,
+        canCancel: true,
+        canHeal: canHeal,
+        activeOrder: activeOrder,
+        queuedMove: queuedMove,
         fortifyRejectionCode: null,
         skipRejectionCode: null,
         cancelRejectionCode: null,
-        isTurnSkipped: false,
-        hasCancelableOrder: false,
+        isTurnSkipped: isTurnSkipped,
+        hasCancelableOrder:
+            activeOrder != null || queuedMove != null || isTurnSkipped,
         movementUnits: 12,
         maximumMovementUnits: 12,
         movementUnitsPerPoint: 2,
