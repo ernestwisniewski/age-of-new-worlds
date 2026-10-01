@@ -7,6 +7,7 @@ use super::{ArmyTroop, MerchantTradeRoute, TroopKind, UnitActivity, WorkerJob};
 
 mod artifact;
 mod logistics;
+mod recovery;
 mod worker;
 
 const MAX_UNIT_NAME_BYTES: usize = 256;

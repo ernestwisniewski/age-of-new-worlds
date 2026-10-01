@@ -12,11 +12,14 @@ bounded chain of canonical checkpoints, journal checkpoints and exact command
 context and results. The independently versioned client API remains unchanged by
 this archive extension.
 
-The current engine behavior is 4. Archives carrying another behavior fingerprint
-are rejected at header validation; the activity extension does not alter behavior,
-canonical state, command results or the state digest. Auxiliary histories use a
-separate version 1 envelope. Hosts restore them only after verifying canonical
-content and identity; these records are not cryptographic proofs of past events.
+The current engine behavior is 5. Fortified units recover one health point at
+their owner's turn reset; this changes subsequent transitions and therefore the
+durable behavior identity. Archives carrying another behavior fingerprint are
+rejected at header validation. The activity extension itself does not alter
+behavior, canonical state, command results or the state digest. Auxiliary
+histories use a separate version 1 envelope. Hosts restore them only after
+verifying canonical content and identity; these records are not cryptographic
+proofs of past events.
 
 ## Native write and restore contract
 

@@ -65,11 +65,12 @@ forms use the same `RecipientDisclosure` policy. Planner simulations disable
 journal recording and keep the live session's history unchanged.
 
 Durable schema 3 includes journals in saves and replay rollover checkpoints.
-Schema 2 remains readable with behavior 4, explicitly starting a new history at
-its canonical checkpoint. Restore is transactional. Replay verification checks
-journal continuity between retained segments; random seeks restore the selected
+Schema 2 remains readable with the current supported behavior, explicitly
+starting a new history at its canonical checkpoint. Restore is transactional.
+Replay verification checks journal continuity between retained segments; random seeks restore the selected
 checkpoint before applying its commands. Canonical state, digest and behavior
-fingerprint remain unchanged.
+fingerprint were unchanged by the history extension. Fortified recovery later
+raised the supported behavior to 5; see `docs/engine-persistence.md`.
 
 Client API 42 exposes recipient-owned history and timeline queries. Flutter
 uses the same required activity capability for local, online and replay sessions.

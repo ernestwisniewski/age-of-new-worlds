@@ -1,0 +1,858 @@
+{
+  "behaviorFingerprint": "aonw-engine/0.1.0/behavior-5",
+  "finalSave": {
+    "activityHistories": [
+      {
+        "entries": [],
+        "formatVersion": 1,
+        "nextSequence": 1,
+        "recipientPlayerId": "player-1",
+        "stamp": {
+          "mapHash": "9d7a2386a0a703450411bad6df710ebf14045ab50dd81003317fd8a601ac1731",
+          "revision": 9,
+          "rulesetHash": "c8bec5b750ded25f60e989dd0e87c6a1a1a7ab87914d574aea830856441ad7ed",
+          "stateDigest": "d5b77ad63c1c7437a45fe7d6dc54c0c2229211fc195242d05ce496edb6a7fdaf"
+        },
+        "startedAtRevision": 7
+      },
+      {
+        "entries": [],
+        "formatVersion": 1,
+        "nextSequence": 1,
+        "recipientPlayerId": "player-2",
+        "stamp": {
+          "mapHash": "9d7a2386a0a703450411bad6df710ebf14045ab50dd81003317fd8a601ac1731",
+          "revision": 9,
+          "rulesetHash": "c8bec5b750ded25f60e989dd0e87c6a1a1a7ab87914d574aea830856441ad7ed",
+          "stateDigest": "d5b77ad63c1c7437a45fe7d6dc54c0c2229211fc195242d05ce496edb6a7fdaf"
+        },
+        "startedAtRevision": 7
+      }
+    ],
+    "actorPlayerId": "player-2",
+    "behaviorFingerprint": "aonw-engine/0.1.0/behavior-5",
+    "eventOffset": 2,
+    "formatVersion": 3,
+    "mapHash": "9d7a2386a0a703450411bad6df710ebf14045ab50dd81003317fd8a601ac1731",
+    "mapId": "recovery",
+    "rulesetHash": "c8bec5b750ded25f60e989dd0e87c6a1a1a7ab87914d574aea830856441ad7ed",
+    "rulesetId": "aonw-standard",
+    "state": {
+      "artifacts": [],
+      "cities": [],
+      "cols": 2,
+      "culturalVictoryHoldTurnsByPlayerId": {},
+      "diplomacy": {
+        "contacts": [
+          {
+            "firstPlayerId": "player-1",
+            "secondPlayerId": "player-2"
+          }
+        ],
+        "messages": [],
+        "pendingProposals": [],
+        "relations": [],
+        "scoreHistory": []
+      },
+      "dominationHoldTurnsByPlayerId": {},
+      "economy": {
+        "initialResourceDistribution": {
+          "placements": [],
+          "seed": 0
+        },
+        "playerGold": {},
+        "playerStabilityNet": {
+          "player-1": 9,
+          "player-2": 9
+        },
+        "playerWarWeariness": {},
+        "strategicResources": {}
+      },
+      "fieldImprovements": [],
+      "fogOfWar": [
+        {
+          "discoveredHexes": [
+            {
+              "col": 0,
+              "row": 0
+            },
+            {
+              "col": 1,
+              "row": 0
+            }
+          ],
+          "playerId": "player-1",
+          "visibleHexes": [
+            {
+              "col": 0,
+              "row": 0
+            },
+            {
+              "col": 1,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "discoveredHexes": [
+            {
+              "col": 0,
+              "row": 0
+            },
+            {
+              "col": 1,
+              "row": 0
+            }
+          ],
+          "playerId": "player-2",
+          "visibleHexes": [
+            {
+              "col": 0,
+              "row": 0
+            },
+            {
+              "col": 1,
+              "row": 0
+            }
+          ]
+        }
+      ],
+      "intendedAttacks": [],
+      "interaction": {
+        "cityFoundingDraft": null,
+        "pending": null
+      },
+      "mapObjectiveHoldStates": [],
+      "matchIdentity": {
+        "gameMode": "hotSeat",
+        "matchRules": {
+          "balance": {},
+          "gameLength": {
+            "kind": "unlimited",
+            "paceProfile": "unlimited",
+            "scoreFallbackEnabled": false,
+            "targetMinutes": null,
+            "turnLimit": null
+          },
+          "victory": {
+            "conquestEnabled": true,
+            "culturalEnabled": true,
+            "culturalHoldTurns": 5,
+            "culturalRequiredArtifacts": 6,
+            "dominationControlPercent": 60,
+            "dominationEnabled": true,
+            "dominationHoldTurns": 5,
+            "hardTimeLimitMinutes": null,
+            "scoreFallbackEnabled": false,
+            "turnLimit": null
+          }
+        },
+        "participants": [
+          {
+            "ai": null,
+            "colorValue": 4282210944,
+            "country": "poland",
+            "id": "player-1",
+            "kind": "human",
+            "name": "player-1"
+          },
+          {
+            "ai": null,
+            "colorValue": 4282210944,
+            "country": "poland",
+            "id": "player-2",
+            "kind": "human",
+            "name": "player-2"
+          }
+        ],
+        "turnMode": "sequential"
+      },
+      "occupancyPolicy": "friendlyStacking",
+      "outcome": {
+        "condition": "ongoing",
+        "scoreByPlayerId": {},
+        "winnerPlayerId": null
+      },
+      "research": {
+        "players": {}
+      },
+      "resourceTradeAgreements": [],
+      "revision": 9,
+      "rows": 1,
+      "transportNetwork": [],
+      "turn": 8,
+      "turnLifecycle": {
+        "afkPlayerIds": [],
+        "kickedPlayerIds": [],
+        "requiredSubmissionPlayerIds": [],
+        "resignedPlayerIds": [],
+        "submittedPlayerIds": [],
+        "timeoutStreaksByPlayerId": {},
+        "turnStartedAt": null,
+        "turnStatesByPlayerId": {
+          "player-1": "active",
+          "player-2": "active"
+        }
+      },
+      "units": [
+        {
+          "activity": {
+            "cityFoundingJob": null,
+            "excavatingArtifactId": null,
+            "workerAssignment": null,
+            "workerJob": null
+          },
+          "army": [],
+          "carriedArtifactId": null,
+          "col": 0,
+          "experiencePoints": 0,
+          "hitPoints": 8,
+          "id": "unit-1",
+          "kind": "warrior",
+          "merchantTradeRoute": null,
+          "movementUnits": 0,
+          "name": "unit-1",
+          "ownerPlayerId": "player-1",
+          "posture": "fortified",
+          "queuedPath": null,
+          "row": 0,
+          "workerBuildCharges": 0
+        },
+        {
+          "activity": {
+            "cityFoundingJob": null,
+            "excavatingArtifactId": null,
+            "workerAssignment": null,
+            "workerJob": null
+          },
+          "army": [],
+          "carriedArtifactId": null,
+          "col": 1,
+          "experiencePoints": 0,
+          "hitPoints": null,
+          "id": "unit-2",
+          "kind": "warrior",
+          "merchantTradeRoute": null,
+          "movementUnits": 0,
+          "name": "unit-2",
+          "ownerPlayerId": "player-2",
+          "posture": "fortified",
+          "queuedPath": null,
+          "row": 0,
+          "workerBuildCharges": 0
+        }
+      ],
+      "wonderRegistry": {}
+    },
+    "stateDigest": "d5b77ad63c1c7437a45fe7d6dc54c0c2229211fc195242d05ce496edb6a7fdaf"
+  },
+  "initialSave": {
+    "activityHistories": [
+      {
+        "entries": [],
+        "formatVersion": 1,
+        "nextSequence": 1,
+        "recipientPlayerId": "player-1",
+        "stamp": {
+          "mapHash": "9d7a2386a0a703450411bad6df710ebf14045ab50dd81003317fd8a601ac1731",
+          "revision": 7,
+          "rulesetHash": "c8bec5b750ded25f60e989dd0e87c6a1a1a7ab87914d574aea830856441ad7ed",
+          "stateDigest": "1c9e94e1df573eb3f936a2880b522eb8582243872c2ef0bfa4b304d91a0f2cfd"
+        },
+        "startedAtRevision": 7
+      },
+      {
+        "entries": [],
+        "formatVersion": 1,
+        "nextSequence": 1,
+        "recipientPlayerId": "player-2",
+        "stamp": {
+          "mapHash": "9d7a2386a0a703450411bad6df710ebf14045ab50dd81003317fd8a601ac1731",
+          "revision": 7,
+          "rulesetHash": "c8bec5b750ded25f60e989dd0e87c6a1a1a7ab87914d574aea830856441ad7ed",
+          "stateDigest": "1c9e94e1df573eb3f936a2880b522eb8582243872c2ef0bfa4b304d91a0f2cfd"
+        },
+        "startedAtRevision": 7
+      }
+    ],
+    "actorPlayerId": "player-1",
+    "behaviorFingerprint": "aonw-engine/0.1.0/behavior-5",
+    "eventOffset": 0,
+    "formatVersion": 3,
+    "mapHash": "9d7a2386a0a703450411bad6df710ebf14045ab50dd81003317fd8a601ac1731",
+    "mapId": "recovery",
+    "rulesetHash": "c8bec5b750ded25f60e989dd0e87c6a1a1a7ab87914d574aea830856441ad7ed",
+    "rulesetId": "aonw-standard",
+    "state": {
+      "artifacts": [],
+      "cities": [],
+      "cols": 2,
+      "culturalVictoryHoldTurnsByPlayerId": {},
+      "diplomacy": {
+        "contacts": [
+          {
+            "firstPlayerId": "player-1",
+            "secondPlayerId": "player-2"
+          }
+        ],
+        "messages": [],
+        "pendingProposals": [],
+        "relations": [],
+        "scoreHistory": []
+      },
+      "dominationHoldTurnsByPlayerId": {},
+      "economy": {
+        "initialResourceDistribution": {
+          "placements": [],
+          "seed": 0
+        },
+        "playerGold": {},
+        "playerStabilityNet": {},
+        "playerWarWeariness": {},
+        "strategicResources": {}
+      },
+      "fieldImprovements": [],
+      "fogOfWar": [
+        {
+          "discoveredHexes": [
+            {
+              "col": 0,
+              "row": 0
+            },
+            {
+              "col": 1,
+              "row": 0
+            }
+          ],
+          "playerId": "player-1",
+          "visibleHexes": [
+            {
+              "col": 0,
+              "row": 0
+            },
+            {
+              "col": 1,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "discoveredHexes": [
+            {
+              "col": 0,
+              "row": 0
+            },
+            {
+              "col": 1,
+              "row": 0
+            }
+          ],
+          "playerId": "player-2",
+          "visibleHexes": [
+            {
+              "col": 0,
+              "row": 0
+            },
+            {
+              "col": 1,
+              "row": 0
+            }
+          ]
+        }
+      ],
+      "intendedAttacks": [],
+      "interaction": {
+        "cityFoundingDraft": null,
+        "pending": null
+      },
+      "mapObjectiveHoldStates": [],
+      "matchIdentity": {
+        "gameMode": "hotSeat",
+        "matchRules": {
+          "balance": {},
+          "gameLength": {
+            "kind": "unlimited",
+            "paceProfile": "unlimited",
+            "scoreFallbackEnabled": false,
+            "targetMinutes": null,
+            "turnLimit": null
+          },
+          "victory": {
+            "conquestEnabled": true,
+            "culturalEnabled": true,
+            "culturalHoldTurns": 5,
+            "culturalRequiredArtifacts": 6,
+            "dominationControlPercent": 60,
+            "dominationEnabled": true,
+            "dominationHoldTurns": 5,
+            "hardTimeLimitMinutes": null,
+            "scoreFallbackEnabled": false,
+            "turnLimit": null
+          }
+        },
+        "participants": [
+          {
+            "ai": null,
+            "colorValue": 4282210944,
+            "country": "poland",
+            "id": "player-1",
+            "kind": "human",
+            "name": "player-1"
+          },
+          {
+            "ai": null,
+            "colorValue": 4282210944,
+            "country": "poland",
+            "id": "player-2",
+            "kind": "human",
+            "name": "player-2"
+          }
+        ],
+        "turnMode": "sequential"
+      },
+      "occupancyPolicy": "friendlyStacking",
+      "outcome": {
+        "condition": "ongoing",
+        "scoreByPlayerId": {},
+        "winnerPlayerId": null
+      },
+      "research": {
+        "players": {}
+      },
+      "resourceTradeAgreements": [],
+      "revision": 7,
+      "rows": 1,
+      "transportNetwork": [],
+      "turn": 7,
+      "turnLifecycle": {
+        "afkPlayerIds": [],
+        "kickedPlayerIds": [],
+        "requiredSubmissionPlayerIds": [],
+        "resignedPlayerIds": [],
+        "submittedPlayerIds": [],
+        "timeoutStreaksByPlayerId": {},
+        "turnStartedAt": null,
+        "turnStatesByPlayerId": {
+          "player-1": "active",
+          "player-2": "active"
+        }
+      },
+      "units": [
+        {
+          "activity": {
+            "cityFoundingJob": null,
+            "excavatingArtifactId": null,
+            "workerAssignment": null,
+            "workerJob": null
+          },
+          "army": [],
+          "carriedArtifactId": null,
+          "col": 0,
+          "experiencePoints": 0,
+          "hitPoints": 7,
+          "id": "unit-1",
+          "kind": "warrior",
+          "merchantTradeRoute": null,
+          "movementUnits": 0,
+          "name": "unit-1",
+          "ownerPlayerId": "player-1",
+          "posture": "fortified",
+          "queuedPath": null,
+          "row": 0,
+          "workerBuildCharges": 0
+        },
+        {
+          "activity": {
+            "cityFoundingJob": null,
+            "excavatingArtifactId": null,
+            "workerAssignment": null,
+            "workerJob": null
+          },
+          "army": [],
+          "carriedArtifactId": null,
+          "col": 1,
+          "experiencePoints": 0,
+          "hitPoints": 9,
+          "id": "unit-2",
+          "kind": "warrior",
+          "merchantTradeRoute": null,
+          "movementUnits": 0,
+          "name": "unit-2",
+          "ownerPlayerId": "player-2",
+          "posture": "fortified",
+          "queuedPath": null,
+          "row": 0,
+          "workerBuildCharges": 0
+        }
+      ],
+      "wonderRegistry": {}
+    },
+    "stateDigest": "1c9e94e1df573eb3f936a2880b522eb8582243872c2ef0bfa4b304d91a0f2cfd"
+  },
+  "turnResponses": [
+    {
+      "apiVersion": 46,
+      "outcome": {
+        "response": {
+          "result": {
+            "events": [
+              {
+                "playerId": "player-1",
+                "type": "turnEnded"
+              }
+            ],
+            "evidence": {
+              "combatExecutions": [],
+              "finishedAutoExploreUnitIds": [],
+              "foundedCityIds": [],
+              "invalidatedOrderUnitIds": [],
+              "movementExecutions": [],
+              "processors": [
+                "lifecycle",
+                "cityFounding",
+                "workerJobs",
+                "economy",
+                "production",
+                "artifacts",
+                "movementReset",
+                "queuedMovement",
+                "tradeRoutes",
+                "workerAutomation",
+                "autoExplore",
+                "reversibleSkipCleanup",
+                "research",
+                "diplomacy",
+                "agreements",
+                "objectives",
+                "outcome"
+              ],
+              "resetUnitIds": [
+                "unit-2"
+              ],
+              "type": "turnKernel"
+            },
+            "outcome": {
+              "status": "accepted"
+            },
+            "stamp": {
+              "mapHash": "9d7a2386a0a703450411bad6df710ebf14045ab50dd81003317fd8a601ac1731",
+              "revision": 8,
+              "rulesetHash": "c8bec5b750ded25f60e989dd0e87c6a1a1a7ab87914d574aea830856441ad7ed",
+              "stateDigest": "e1d4a8f6290d274242dc60c1ade69dd4cb3b785757849bd965daad5b9f31a049"
+            },
+            "viewPatch": {
+              "cityFoundingDraft": null,
+              "diplomacy": null,
+              "economy": {
+                "forecast": {
+                  "cityIncome": 0,
+                  "citySources": [],
+                  "grossIncome": 0,
+                  "netPerTurn": 0,
+                  "projectIncome": 0,
+                  "projectSources": [],
+                  "stability": {
+                    "artifactSources": 0,
+                    "band": "content",
+                    "baseOrder": 6,
+                    "buildingSources": 0,
+                    "cityCost": 0,
+                    "cohesionCost": 0,
+                    "conqueredCityCost": 0,
+                    "costTotal": 0,
+                    "effectiveNet": 9,
+                    "hegemonyTax": 0,
+                    "luxurySources": 0,
+                    "populationCost": 0,
+                    "relativeStandingAdjustment": 3,
+                    "sourceTotal": 6,
+                    "technologySources": 0,
+                    "warWearinessCost": 0,
+                    "wonderSources": 0
+                  },
+                  "treasury": 0,
+                  "treasuryWarning": "none",
+                  "upkeep": {
+                    "freeUnitCount": 2,
+                    "nextWorkerUpkeep": 0,
+                    "paidUnitCount": 0,
+                    "sources": [],
+                    "total": 0,
+                    "upkeepBearingUnitCount": 1
+                  }
+                },
+                "gold": 0,
+                "stabilityNet": 9,
+                "strategicResourceInventory": {
+                  "allocations": [],
+                  "attentionCount": 0,
+                  "availableTypeCount": 0,
+                  "balances": [
+                    {
+                      "allocated": 0,
+                      "available": 0,
+                      "controlledDeposits": 0,
+                      "domesticProduction": 0,
+                      "exports": 0,
+                      "imports": 0,
+                      "netPerTurn": 0,
+                      "noFreeStock": false,
+                      "resource": "iron",
+                      "shortage": false,
+                      "sourceCount": 0,
+                      "stockpiled": false,
+                      "storedTotal": 0
+                    },
+                    {
+                      "allocated": 0,
+                      "available": 0,
+                      "controlledDeposits": 0,
+                      "domesticProduction": 0,
+                      "exports": 0,
+                      "imports": 0,
+                      "netPerTurn": 0,
+                      "noFreeStock": false,
+                      "resource": "coal",
+                      "shortage": false,
+                      "sourceCount": 0,
+                      "stockpiled": false,
+                      "storedTotal": 0
+                    },
+                    {
+                      "allocated": 0,
+                      "available": 0,
+                      "controlledDeposits": 0,
+                      "domesticProduction": 0,
+                      "exports": 0,
+                      "imports": 0,
+                      "netPerTurn": 0,
+                      "noFreeStock": false,
+                      "resource": "oil",
+                      "shortage": false,
+                      "sourceCount": 0,
+                      "stockpiled": true,
+                      "storedTotal": 0
+                    },
+                    {
+                      "allocated": 0,
+                      "available": 0,
+                      "controlledDeposits": 0,
+                      "domesticProduction": 0,
+                      "exports": 0,
+                      "imports": 0,
+                      "netPerTurn": 0,
+                      "noFreeStock": false,
+                      "resource": "aluminium",
+                      "shortage": false,
+                      "sourceCount": 0,
+                      "stockpiled": true,
+                      "storedTotal": 0
+                    },
+                    {
+                      "allocated": 0,
+                      "available": 0,
+                      "controlledDeposits": 0,
+                      "domesticProduction": 0,
+                      "exports": 0,
+                      "imports": 0,
+                      "netPerTurn": 0,
+                      "noFreeStock": false,
+                      "resource": "uranium",
+                      "shortage": false,
+                      "sourceCount": 0,
+                      "stockpiled": false,
+                      "storedTotal": 0
+                    },
+                    {
+                      "allocated": 0,
+                      "available": 0,
+                      "controlledDeposits": 0,
+                      "domesticProduction": 0,
+                      "exports": 0,
+                      "imports": 0,
+                      "netPerTurn": 0,
+                      "noFreeStock": false,
+                      "resource": "horses",
+                      "shortage": false,
+                      "sourceCount": 0,
+                      "stockpiled": false,
+                      "storedTotal": 0
+                    },
+                    {
+                      "allocated": 0,
+                      "available": 0,
+                      "controlledDeposits": 0,
+                      "domesticProduction": 0,
+                      "exports": 0,
+                      "imports": 0,
+                      "netPerTurn": 0,
+                      "noFreeStock": false,
+                      "resource": "marble",
+                      "shortage": false,
+                      "sourceCount": 0,
+                      "stockpiled": false,
+                      "storedTotal": 0
+                    }
+                  ],
+                  "deposits": [],
+                  "expiringTradeIds": [],
+                  "shortageTypeCount": 0
+                },
+                "strategicResourceOutput": [],
+                "strategicResourceShortages": [],
+                "strategicResourceSources": [],
+                "strategicResourceStockpile": [],
+                "warWeariness": 0
+              },
+              "fog": null,
+              "fromRevision": 7,
+              "outcome": null,
+              "pendingAction": null,
+              "removedArtifactIds": [],
+              "removedCityIds": [],
+              "removedFieldImprovementCoordinates": [],
+              "removedRoadCoordinates": [],
+              "removedUnitIds": [],
+              "research": null,
+              "toRevision": 8,
+              "turn": 7,
+              "turnLifecycle": {
+                "canEndTurn": false,
+                "ownState": "finished",
+                "ownSubmitted": false,
+                "requiredSubmissionCount": 2,
+                "submittedCount": 0
+              },
+              "turnMode": "sequential",
+              "upsertedArtifacts": [],
+              "upsertedCities": [],
+              "upsertedFieldImprovements": [],
+              "upsertedRoads": [],
+              "upsertedUnits": [
+                {
+                  "carriedArtifactId": null,
+                  "coordinate": {
+                    "col": 1,
+                    "row": 0
+                  },
+                  "hitPoints": null,
+                  "id": "unit-2",
+                  "kind": "warrior",
+                  "maximumHitPoints": null,
+                  "movementUnits": 0,
+                  "name": "unit-2",
+                  "ownedDetails": null,
+                  "ownerPlayerId": "player-2",
+                  "posture": "fortified",
+                  "threatenedHexes": []
+                }
+              ],
+              "victory": null
+            }
+          },
+          "type": "command"
+        },
+        "status": "success"
+      }
+    },
+    {
+      "apiVersion": 46,
+      "outcome": {
+        "response": {
+          "result": {
+            "events": [
+              {
+                "playerId": "player-2",
+                "type": "turnEnded"
+              }
+            ],
+            "evidence": {
+              "combatExecutions": [],
+              "finishedAutoExploreUnitIds": [],
+              "foundedCityIds": [],
+              "invalidatedOrderUnitIds": [],
+              "movementExecutions": [],
+              "processors": [
+                "lifecycle",
+                "cityFounding",
+                "workerJobs",
+                "economy",
+                "production",
+                "artifacts",
+                "movementReset",
+                "queuedMovement",
+                "tradeRoutes",
+                "workerAutomation",
+                "autoExplore",
+                "reversibleSkipCleanup",
+                "research",
+                "diplomacy",
+                "agreements",
+                "objectives",
+                "outcome"
+              ],
+              "resetUnitIds": [
+                "unit-1"
+              ],
+              "type": "turnKernel"
+            },
+            "outcome": {
+              "status": "accepted"
+            },
+            "stamp": {
+              "mapHash": "9d7a2386a0a703450411bad6df710ebf14045ab50dd81003317fd8a601ac1731",
+              "revision": 9,
+              "rulesetHash": "c8bec5b750ded25f60e989dd0e87c6a1a1a7ab87914d574aea830856441ad7ed",
+              "stateDigest": "d5b77ad63c1c7437a45fe7d6dc54c0c2229211fc195242d05ce496edb6a7fdaf"
+            },
+            "viewPatch": {
+              "cityFoundingDraft": null,
+              "diplomacy": null,
+              "economy": null,
+              "fog": null,
+              "fromRevision": 8,
+              "outcome": null,
+              "pendingAction": null,
+              "removedArtifactIds": [],
+              "removedCityIds": [],
+              "removedFieldImprovementCoordinates": [],
+              "removedRoadCoordinates": [],
+              "removedUnitIds": [],
+              "research": null,
+              "toRevision": 9,
+              "turn": 8,
+              "turnLifecycle": null,
+              "turnMode": "sequential",
+              "upsertedArtifacts": [],
+              "upsertedCities": [],
+              "upsertedFieldImprovements": [],
+              "upsertedRoads": [],
+              "upsertedUnits": [
+                {
+                  "carriedArtifactId": null,
+                  "coordinate": {
+                    "col": 0,
+                    "row": 0
+                  },
+                  "hitPoints": 8,
+                  "id": "unit-1",
+                  "kind": "warrior",
+                  "maximumHitPoints": 10,
+                  "movementUnits": 0,
+                  "name": "unit-1",
+                  "ownedDetails": null,
+                  "ownerPlayerId": "player-1",
+                  "posture": "fortified",
+                  "threatenedHexes": []
+                }
+              ],
+              "victory": null
+            }
+          },
+          "type": "command"
+        },
+        "status": "success"
+      }
+    }
+  ]
+}

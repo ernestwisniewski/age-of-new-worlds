@@ -48,6 +48,7 @@ fn previous_behavior_archives_are_rejected_without_replacing_the_session() {
     for fingerprint in [
         "aonw-engine/0.1.0/behavior-2",
         "aonw-engine/0.1.0/behavior-3",
+        "aonw-engine/0.1.0/behavior-4",
     ] {
         save.behavior_fingerprint = fingerprint.to_owned();
         replay

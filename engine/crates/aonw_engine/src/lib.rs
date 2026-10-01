@@ -7,9 +7,9 @@
 
 /// Durable behavior identity shared by local archives and server replay.
 ///
-/// Behavior 4 preserves reviewed worker automation and recipient replay evidence.
+/// Behavior 5 adds reviewed fortified health recovery at the owner's turn reset.
 pub const ENGINE_BEHAVIOR_FINGERPRINT: &str =
-    concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-4");
+    concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-5");
 
 mod application;
 mod artifact;
@@ -37,7 +37,9 @@ mod unit_action_options;
 pub use unit_action_options::{
     UnitActionOptions, UnitActionOptionsQuery, UnitAttackOptions, UnitAttackTarget,
 };
+mod unit_recovery;
 mod unit_work;
+pub use unit_recovery::unit_can_heal;
 mod worker;
 
 use aonw_domain::GameState;

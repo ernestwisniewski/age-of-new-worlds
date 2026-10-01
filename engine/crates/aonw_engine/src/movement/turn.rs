@@ -229,21 +229,22 @@ fn reset_and_advance_orders(
         return Err(crate::CommandRejectionCode::UnitDefinitionMissing);
     }
     let mut reset_unit_ids = Vec::new();
-    let mut units = state
-        .units()
-        .iter()
-        .map(|unit| {
-            if !scope.contains(unit.owner_player_id()) {
-                return unit.clone();
-            }
-            reset_unit_ids.push(unit.id().clone());
-            unit.after_turn_movement_reset(maximum_movement_units(
-                ruleset,
-                unit.kind(),
-                unit.carried_artifact_id().is_some(),
-            ))
-        })
-        .collect::<Vec<_>>();
+    let mut units = Vec::with_capacity(state.units().len());
+    for unit in state.units() {
+        if !scope.contains(unit.owner_player_id()) {
+            units.push(unit.clone());
+            continue;
+        }
+        reset_unit_ids.push(unit.id().clone());
+        let reset = unit.after_turn_movement_reset(maximum_movement_units(
+            ruleset,
+            unit.kind(),
+            unit.carried_artifact_id().is_some(),
+        ));
+        units.push(crate::unit_recovery::recover_fortified_unit(
+            state, ruleset, reset,
+        )?);
+    }
     let mut fog = state.fog_of_war().clone();
     let mut diplomacy = state.diplomacy().clone();
     let mut events = Vec::new();

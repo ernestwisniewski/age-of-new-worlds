@@ -10,12 +10,16 @@ mod economy_requirement;
 mod objective_phase;
 #[path = "turn_kernel/production_phase.rs"]
 mod production_phase;
+#[path = "turn_kernel/recovery_scope.rs"]
+mod recovery_scope;
 #[path = "turn_kernel/research_phase.rs"]
 mod research_phase;
 #[path = "turn_kernel/system_commands.rs"]
 mod system_commands;
 #[path = "turn_kernel/timeout_scope.rs"]
 mod timeout_scope;
+#[path = "turn_kernel/unit_recovery.rs"]
+mod unit_recovery;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
