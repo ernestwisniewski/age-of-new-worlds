@@ -8,6 +8,9 @@ use crate::GameStateDto;
 pub struct PrepareTurnTimeoutRequestDto {
     /// Independently deployed server-host protocol version.
     pub api_version: u16,
+    /// Stored behavior identity; explicit null identifies an historical unknown.
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub behavior_fingerprint: Option<String>,
     /// Exact map identity stored with the match row.
     pub map_hash: String,
     /// Exact ruleset identity stored with the match row.

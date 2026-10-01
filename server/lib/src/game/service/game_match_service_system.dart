@@ -221,6 +221,7 @@ _AppliedTurn _executeSystemCommand(
   final result = _translateNative(
     () => service._native.applySystemCommand(
       content: content,
+      behaviorFingerprint: context.match.replayBehaviorFingerprint,
       command: command,
       initialEventOffset: context.match.eventOffset,
       canonicalState: state,

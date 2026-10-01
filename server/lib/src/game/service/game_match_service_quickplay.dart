@@ -20,10 +20,15 @@ Future<GameLobbyView> _quickplay(
       transaction: transaction,
       parameters: QueryParameters.named({'lockName': 'aonw-quickplay:$key'}),
     );
-    final existing = await _existingQuickplay(session, transaction, prepared);
+    final existing = await _existingQuickplay(
+      service,
+      session,
+      transaction,
+      prepared,
+    );
     final candidate =
         existing ??
-        await _claimQuickplayCandidate(session, transaction, prepared);
+        await _claimQuickplayCandidate(service, session, transaction, prepared);
     final match =
         candidate ?? await _persistCreatedMatch(session, transaction, prepared);
     await _readyQuickplayParticipant(session, transaction, match.matchId, user);
@@ -33,6 +38,7 @@ Future<GameLobbyView> _quickplay(
 }
 
 Future<GameMatchView?> _claimQuickplayCandidate(
+  GameMatchService service,
   Session session,
   Transaction transaction,
   _PreparedCreation prepared,
@@ -70,6 +76,7 @@ Future<GameMatchView?> _claimQuickplayCandidate(
           _isActiveParticipant(claim),
     );
     if (!existing && _availableLobbySeats(match, claims).isEmpty) continue;
+    _requireCompatibleMatch(service, match);
     await _joinAvailableSeat(
       session,
       transaction,
@@ -101,6 +108,8 @@ Future<void> _readyQuickplayParticipant(
     user,
     transaction: transaction,
   );
+  // The enclosing transaction validated an existing locked match before claim
+  // or retry writes; a new match was created by this native host.
   await GameParticipant.db.updateRow(
     session,
     participant.copyWith(readyAt: DateTime.now().toUtc()),
@@ -109,6 +118,7 @@ Future<void> _readyQuickplayParticipant(
 }
 
 Future<GameMatchView?> _existingQuickplay(
+  GameMatchService service,
   Session session,
   Transaction transaction,
   _PreparedCreation prepared,
@@ -149,6 +159,7 @@ Future<GameMatchView?> _existingQuickplay(
     lock: true,
   );
   if (participant == null || !_isActiveParticipant(participant)) return null;
+  _requireCompatibleMatch(service, match);
   if (match.state == _matchStateLobby &&
       participant.playerId == match.hostPlayerId) {
     await GameLobbyListing.db.updateRow(
@@ -176,8 +187,9 @@ String _quickplayCountry(_PreparedCreation prepared) {
 String _quickplayKey(
   GameCreateMatchRequest request,
   PreparedGameContent content,
-  Map<String, Object?> state,
-) {
+  Map<String, Object?> state, {
+  required String behaviorFingerprint,
+}) {
   final identity = _object(state['matchIdentity'], r'$.matchIdentity');
   final participants = _list(
     identity['participants'],
@@ -201,6 +213,7 @@ String _quickplayKey(
     jsonDecode(request.scenarioDocument),
     request.fogEnabled,
     compatibleIdentity,
+    behaviorFingerprint,
   ];
   return sha256
       .convert(utf8.encode(jsonEncode(_orderedQueueDocument(compatibility))))

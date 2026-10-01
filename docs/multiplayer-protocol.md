@@ -7,7 +7,33 @@ authority; Dart validates the authenticated request, executes the database
 transaction, and persists the Rust result.
 
 The current recipient client contract is version 46; the native server host
-contract is version 9. Both reject older and newer wire versions.
+contract is version 10. Both reject older and newer wire versions.
+
+Every native host request that restores persisted canonical state carries the
+match's stored `behaviorFingerprint`. The key is required and its value is
+nullable to represent historical rows honestly. Rust rejects null, empty or
+incompatible values with `behavior_fingerprint_mismatch` before restoring state
+or executing rules. A missing key or a value of another type fails strict
+request decoding. Dart forwards the locked match value without substituting the
+current engine identity.
+
+This boundary covers player commands, the dedicated turn submission, system
+commands, timeout preparation, player queries and projection. Replay retains
+its separate strict behavior check and passes that validated identity into
+internal command requests. Immutable content preparation and new-match creation
+need no input fingerprint; creation returns the engine-authored identity.
+
+Lobby activation also validates its persisted checkpoint through native
+projection. Quickplay includes the engine-authored fingerprint in its queue
+identity so new games do not claim a lobby from another engine behavior.
+Stored resync snapshots and already persisted idempotency outcomes
+remain readable because returning them executes no new engine behavior.
+
+The persisted-state regression matrix exercises all six boundaries through
+the real Rust and packaged Dart FFI adapters. Server integration tests use an
+isolated PostgreSQL database and compare persisted rows after rejected commands,
+queries, timeout processing, lobby activation and quickplay retries. They also
+verify legacy queue isolation and preserved stored resync/idempotency responses.
 
 `unitLogisticsOptions` includes `movementUnitsPerPoint`, separate typed
 `merchantRouteAvailability` and `merchantTravelAvailability`, and each city's
@@ -137,12 +163,12 @@ network boundary through create, submit, retry, or recovery paths.
 An online behavior or wire-shape change must:
 
 1. update the exact Rust contract and its strict validation;
-2. update the Serverpod YAML models and regenerate server and client output;
+2. update Serverpod YAML models and regenerate output when their exposed shape changes;
 3. add Rust runtime and ABI tests for accepted and rejected inputs;
 4. add server transaction tests for authorization, idempotency, persistence,
    recipient isolation, and restart recovery;
 5. update the single initial schema when the persisted model changes;
-6. update the Flutter network-session fixtures before deployment.
+6. update affected Flutter network-session fixtures before deployment.
 
 Run:
 

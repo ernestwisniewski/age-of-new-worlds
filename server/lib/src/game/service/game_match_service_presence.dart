@@ -5,7 +5,11 @@ const _lobbyConnectionLifetime = Duration(seconds: 15);
 
 /// A separate lease belongs to each authenticated subscription. Closing an old
 /// tab must not disconnect another tab or a newly reclaimed participant seat.
-Stream<GameLobbyView> _watchLobby(Session session, String rawMatchId) async* {
+Stream<GameLobbyView> _watchLobby(
+  GameMatchService service,
+  Session session,
+  String rawMatchId,
+) async* {
   final userIdentifier = _requireUser(session);
   final matchId = _identifier(rawMatchId, 'matchId');
   final match = await _matchByPublicId(session, matchId);
@@ -43,7 +47,7 @@ Stream<GameLobbyView> _watchLobby(Session session, String rawMatchId) async* {
           expiresAt: DateTime.now().toUtc().add(_lobbyConnectionLifetime),
         ),
       );
-      await _refreshQuickplayLobby(session, matchId);
+      await _refreshQuickplayLobby(service, session, matchId);
       final lobby = await _lobby(session, matchId);
       yield lobby;
       if (lobby.match.state != _matchStateLobby) return;

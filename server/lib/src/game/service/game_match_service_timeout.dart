@@ -45,6 +45,7 @@ Future<bool> _finalizeTimedOutTurnTransaction(
   final command = _translateNative(
     () => service._native.prepareTurnTimeout(
       content: content,
+      behaviorFingerprint: match.replayBehaviorFingerprint,
       canonicalState: _persistedState(match),
       expectedRevision: match.revision,
       nextTurnStartedAt: now,

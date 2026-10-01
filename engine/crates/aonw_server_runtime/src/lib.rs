@@ -68,6 +68,8 @@ pub enum ServerBoundaryError {
     UnsupportedRuleset(String),
     /// Match content hashes do not match the prepared immutable world.
     ContentIdentityMismatch,
+    /// Stored behavior identity is absent or incompatible with this engine.
+    BehaviorFingerprintMismatch,
     /// The canonical state DTO violated a domain invariant.
     InvalidCanonicalState(String),
     /// The authenticated actor identifier was invalid.
@@ -97,6 +99,9 @@ impl ServerBoundaryError {
             Self::MatchStartFailed(_) => ServerHostErrorCodeDto::MatchStartFailed,
             Self::UnsupportedRuleset(_) => ServerHostErrorCodeDto::UnsupportedRuleset,
             Self::ContentIdentityMismatch => ServerHostErrorCodeDto::ContentIdentityMismatch,
+            Self::BehaviorFingerprintMismatch => {
+                ServerHostErrorCodeDto::BehaviorFingerprintMismatch
+            }
             Self::InvalidCanonicalState(_) => ServerHostErrorCodeDto::InvalidCanonicalState,
             Self::InvalidAuthenticatedActor(_) => ServerHostErrorCodeDto::InvalidAuthenticatedActor,
             Self::InvalidPlayerCommand(_) | Self::InvalidSystemCommand(_) => {
@@ -152,6 +157,9 @@ impl core::fmt::Display for ServerBoundaryError {
             Self::ContentIdentityMismatch => {
                 formatter.write_str("match content identity does not match prepared world")
             }
+            Self::BehaviorFingerprintMismatch => {
+                formatter.write_str("match behavior fingerprint does not match the current engine")
+            }
             Self::InvalidCanonicalState(message) => {
                 write!(formatter, "invalid canonical state: {message}")
             }
@@ -205,6 +213,7 @@ pub fn apply_submit_turn_dto(
 ) -> Result<ServerCommandResultDto, ServerBoundaryError> {
     require_api_version(request.api_version)?;
     validate_content_identity(&world, &request.map_hash, &request.ruleset_hash)?;
+    require_behavior_fingerprint(request.behavior_fingerprint.as_deref())?;
     let actor = PlayerId::new(request.authenticated_actor_player_id)
         .map_err(|error| ServerBoundaryError::InvalidAuthenticatedActor(error.to_string()))?;
     let state = decode_game_state(request.state)
@@ -233,6 +242,7 @@ pub fn apply_player_command_dto(
 ) -> Result<ServerCommandResultDto, ServerBoundaryError> {
     require_api_version(request.api_version)?;
     validate_content_identity(&world, &request.map_hash, &request.ruleset_hash)?;
+    require_behavior_fingerprint(request.behavior_fingerprint.as_deref())?;
     let actor = PlayerId::new(request.authenticated_actor_player_id)
         .map_err(|error| ServerBoundaryError::InvalidAuthenticatedActor(error.to_string()))?;
     let state = decode_game_state(request.state)
@@ -269,6 +279,7 @@ pub fn query_player_dto(
 ) -> Result<ServerPlayerQueryOutcomeDto, ServerBoundaryError> {
     require_api_version(request.api_version)?;
     validate_content_identity(&world, &request.map_hash, &request.ruleset_hash)?;
+    require_behavior_fingerprint(request.behavior_fingerprint.as_deref())?;
     let actor = PlayerId::new(request.authenticated_actor_player_id)
         .map_err(|error| ServerBoundaryError::InvalidAuthenticatedActor(error.to_string()))?;
     let state = decode_game_state(request.state)
@@ -309,6 +320,7 @@ pub fn project_server_state_dto(
 ) -> Result<ServerProjectionResultDto, ServerBoundaryError> {
     require_api_version(request.api_version)?;
     validate_content_identity(world, &request.map_hash, &request.ruleset_hash)?;
+    require_behavior_fingerprint(request.behavior_fingerprint.as_deref())?;
     let state = decode_game_state(request.state)
         .map_err(|error| ServerBoundaryError::InvalidCanonicalState(error.to_string()))?;
     project_server_state(world, &state)
@@ -397,6 +409,14 @@ fn require_api_version(actual: u16) -> Result<(), ServerBoundaryError> {
         Ok(())
     } else {
         Err(ServerBoundaryError::UnsupportedApiVersion { actual })
+    }
+}
+
+fn require_behavior_fingerprint(actual: Option<&str>) -> Result<(), ServerBoundaryError> {
+    if actual == Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT) {
+        Ok(())
+    } else {
+        Err(ServerBoundaryError::BehaviorFingerprintMismatch)
     }
 }
 

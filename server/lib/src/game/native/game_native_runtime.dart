@@ -87,6 +87,7 @@ final class GameNativeRuntime {
 
   Map<String, Object?> submitTurn({
     required PreparedGameContent content,
+    required String? behaviorFingerprint,
     required String authenticatedActorPlayerId,
     required int expectedRevision,
     required int initialEventOffset,
@@ -94,6 +95,7 @@ final class GameNativeRuntime {
     required List<Map<String, Object?>> activityHistories,
   }) => applyPlayerCommand(
     content: content,
+    behaviorFingerprint: behaviorFingerprint,
     authenticatedActorPlayerId: authenticatedActorPlayerId,
     command: {'type': 'submitTurn', 'expectedRevision': expectedRevision},
     initialEventOffset: initialEventOffset,
@@ -103,6 +105,7 @@ final class GameNativeRuntime {
 
   Map<String, Object?> applyPlayerCommand({
     required PreparedGameContent content,
+    required String? behaviorFingerprint,
     required String authenticatedActorPlayerId,
     required Map<String, Object?> command,
     required int initialEventOffset,
@@ -114,6 +117,7 @@ final class GameNativeRuntime {
         content._world,
         jsonEncode({
           'apiVersion': aonwServerHostApiVersion,
+          'behaviorFingerprint': behaviorFingerprint,
           'authenticatedActorPlayerId': authenticatedActorPlayerId,
           'command': command,
           'initialEventOffset': initialEventOffset,
@@ -129,6 +133,7 @@ final class GameNativeRuntime {
       _rethrowInvalidRequest(
         error: error,
         content: content,
+        behaviorFingerprint: behaviorFingerprint,
         canonicalState: canonicalState,
       );
     }
@@ -137,6 +142,7 @@ final class GameNativeRuntime {
   /// Obtains a replayable timeout command from the canonical turn policy.
   Map<String, Object?>? prepareTurnTimeout({
     required PreparedGameContent content,
+    required String? behaviorFingerprint,
     required Map<String, Object?> canonicalState,
     required int expectedRevision,
     required DateTime nextTurnStartedAt,
@@ -146,6 +152,7 @@ final class GameNativeRuntime {
           content._world,
           jsonEncode({
             'apiVersion': aonwServerHostApiVersion,
+            'behaviorFingerprint': behaviorFingerprint,
             'mapHash': content.mapHash,
             'rulesetHash': content.rulesetHash,
             'state': canonicalState,
@@ -164,6 +171,7 @@ final class GameNativeRuntime {
 
   Map<String, Object?> applySystemCommand({
     required PreparedGameContent content,
+    required String? behaviorFingerprint,
     required Map<String, Object?> command,
     required int initialEventOffset,
     required Map<String, Object?> canonicalState,
@@ -174,6 +182,7 @@ final class GameNativeRuntime {
         content._world,
         jsonEncode({
           'apiVersion': aonwServerHostApiVersion,
+          'behaviorFingerprint': behaviorFingerprint,
           'command': command,
           'initialEventOffset': initialEventOffset,
           'mapHash': content.mapHash,
@@ -188,6 +197,7 @@ final class GameNativeRuntime {
       _rethrowInvalidRequest(
         error: error,
         content: content,
+        behaviorFingerprint: behaviorFingerprint,
         canonicalState: canonicalState,
       );
     }
@@ -224,6 +234,7 @@ final class GameNativeRuntime {
 
   Map<String, Object?> queryPlayer({
     required PreparedGameContent content,
+    required String? behaviorFingerprint,
     required String authenticatedActorPlayerId,
     required Map<String, Object?> query,
     required Map<String, Object?> canonicalState,
@@ -234,6 +245,7 @@ final class GameNativeRuntime {
         content._world,
         jsonEncode({
           'apiVersion': aonwServerHostApiVersion,
+          'behaviorFingerprint': behaviorFingerprint,
           'authenticatedActorPlayerId': authenticatedActorPlayerId,
           'query': query,
           'mapHash': content.mapHash,
@@ -248,25 +260,41 @@ final class GameNativeRuntime {
       _rethrowInvalidRequest(
         error: error,
         content: content,
+        behaviorFingerprint: behaviorFingerprint,
         canonicalState: canonicalState,
       );
     }
   }
 
+  Map<String, Object?> projectState({
+    required PreparedGameContent content,
+    required String? behaviorFingerprint,
+    required Map<String, Object?> canonicalState,
+  }) => _result(
+    _host.projectStateJson(
+      content._world,
+      jsonEncode({
+        'apiVersion': aonwServerHostApiVersion,
+        'behaviorFingerprint': behaviorFingerprint,
+        'mapHash': content.mapHash,
+        'rulesetHash': content.rulesetHash,
+        'state': canonicalState,
+      }),
+    ),
+    'stateProjected',
+  );
+
   Never _rethrowInvalidRequest({
     required AonwServerNativeException error,
     required PreparedGameContent content,
+    required String? behaviorFingerprint,
     required Map<String, Object?> canonicalState,
   }) {
     try {
-      _host.projectStateJson(
-        content._world,
-        jsonEncode({
-          'apiVersion': aonwServerHostApiVersion,
-          'mapHash': content.mapHash,
-          'rulesetHash': content.rulesetHash,
-          'state': canonicalState,
-        }),
+      projectState(
+        content: content,
+        behaviorFingerprint: behaviorFingerprint,
+        canonicalState: canonicalState,
       );
     } on AonwServerNativeException catch (stateError) {
       if (stateError.code != 'invalid_request') rethrow;

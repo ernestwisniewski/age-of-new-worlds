@@ -173,6 +173,7 @@ fn player_query_returns_one_owned_recipient_safe_response() {
     let query = PlayerQueryServerRequestDto {
         activity_history: None,
         api_version: SERVER_HOST_API_VERSION,
+        behavior_fingerprint: Some(result.behavior_fingerprint),
         authenticated_actor_player_id: "player-1".to_owned(),
         query: ClientQueryDto::Reachable {
             expected_revision: result.state.revision,

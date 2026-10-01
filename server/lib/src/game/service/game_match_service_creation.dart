@@ -83,6 +83,10 @@ _PreparedCreation _preparedCreation({
   final projection = _object(created['projection'], r'$.result.projection');
   final stamp = _object(projection['stamp'], r'$.projection.stamp');
   final recipients = _recipientSnapshots(projection['recipients']);
+  final behaviorFingerprint = _identifier(
+    created['behaviorFingerprint'] as String,
+    'behaviorFingerprint',
+  );
   if (!recipients.containsKey(creatorPlayerId)) {
     throw _error(
       'creator_not_participant',
@@ -93,7 +97,12 @@ _PreparedCreation _preparedCreation({
   return _PreparedCreation(
     publication: _LobbyPublication.fromRequest(request),
     matchmakingKey: request.visibility == 'quickplay'
-        ? _quickplayKey(request, content, state)
+        ? _quickplayKey(
+            request,
+            content,
+            state,
+            behaviorFingerprint: behaviorFingerprint,
+          )
         : null,
     mapId: mapId,
     rulesetId: rulesetId,
@@ -106,10 +115,7 @@ _PreparedCreation _preparedCreation({
       stamp['stateDigest'] as String,
       'stateDigest',
     ),
-    replayBehaviorFingerprint: _identifier(
-      created['behaviorFingerprint'] as String,
-      'behaviorFingerprint',
-    ),
+    replayBehaviorFingerprint: behaviorFingerprint,
     facts: _matchFacts(state),
     revision: _nonNegativeInt(stamp['revision'], r'$.stamp.revision'),
     recipients: recipients,

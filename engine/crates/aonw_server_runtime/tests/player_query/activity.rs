@@ -31,6 +31,7 @@ fn durable_queries_match_across_hosts_and_never_reconstruct_private_events() {
         fixture.world.clone(),
         PlayerCommandServerRequestDto {
             api_version: SERVER_HOST_API_VERSION,
+            behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
             authenticated_actor_player_id: "player-1".into(),
             command: command.clone(),
             initial_event_offset: 0,

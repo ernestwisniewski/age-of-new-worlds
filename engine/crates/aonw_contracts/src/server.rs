@@ -18,7 +18,7 @@ pub use codec::ServerHostCodecError;
 pub use replay::*;
 
 /// The only stateless server-host protocol version accepted by this build.
-pub const SERVER_HOST_API_VERSION: u16 = 9;
+pub const SERVER_HOST_API_VERSION: u16 = 10;
 /// Maximum accepted native host request, including one canonical state.
 pub const MAX_SERVER_HOST_REQUEST_JSON_BYTES: usize = 32 * 1024 * 1024;
 /// Maximum emitted native host response, including all recipient projections.
@@ -42,6 +42,9 @@ pub struct PrepareServerWorldRequestDto {
 pub struct ProjectServerStateRequestDto {
     /// Independently deployed server-host protocol version.
     pub api_version: u16,
+    /// Stored behavior identity; explicit null identifies an historical unknown.
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub behavior_fingerprint: Option<String>,
     /// Exact map identity stored with the match row.
     pub map_hash: String,
     /// Exact ruleset identity stored with the match row.
@@ -74,6 +77,9 @@ pub struct CreateServerMatchRequestDto {
 pub struct SubmitTurnServerRequestDto {
     /// Independently deployed server-host protocol version.
     pub api_version: u16,
+    /// Stored behavior identity; explicit null identifies an historical unknown.
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub behavior_fingerprint: Option<String>,
     /// Actor derived by Serverpod from its authenticated session.
     pub authenticated_actor_player_id: String,
     /// Revision supplied by the remote command.
@@ -96,6 +102,9 @@ pub struct SubmitTurnServerRequestDto {
 pub struct PlayerCommandServerRequestDto {
     /// Independently deployed server-host protocol version.
     pub api_version: u16,
+    /// Stored behavior identity; explicit null identifies an historical unknown.
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub behavior_fingerprint: Option<String>,
     /// Actor derived by Serverpod from its authenticated session.
     pub authenticated_actor_player_id: String,
     /// Closed player command shared with local clients and replay.
@@ -118,6 +127,9 @@ pub struct PlayerCommandServerRequestDto {
 pub struct SystemCommandServerRequestDto {
     /// Independently deployed server-host protocol version.
     pub api_version: u16,
+    /// Stored behavior identity; explicit null identifies an historical unknown.
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub behavior_fingerprint: Option<String>,
     /// Closed system command unavailable through the player protocol.
     pub command: ReplaySystemCommandDto,
     /// Durable event offset immediately before this command.
@@ -138,6 +150,9 @@ pub struct SystemCommandServerRequestDto {
 pub struct PlayerQueryServerRequestDto {
     /// Independently deployed server-host protocol version.
     pub api_version: u16,
+    /// Stored behavior identity; explicit null identifies an historical unknown.
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub behavior_fingerprint: Option<String>,
     /// Actor derived by Serverpod from its authenticated session.
     pub authenticated_actor_player_id: String,
     /// Closed query shared with local clients.
@@ -165,6 +180,8 @@ pub enum ServerHostErrorCodeDto {
     InvalidRequest,
     /// The independently deployed caller uses another protocol version.
     UnsupportedApiVersion,
+    /// Stored behavior identity is absent or incompatible with this engine.
+    BehaviorFingerprintMismatch,
     /// The authored map document was invalid.
     InvalidMapDocument,
     /// The authored scenario document was invalid.

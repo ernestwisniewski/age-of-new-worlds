@@ -49,6 +49,7 @@ Future<GamePlayerQueryOutcome> _query(
     final outcome = _translateNative(
       () => service._native.queryPlayer(
         content: content,
+        behaviorFingerprint: match.replayBehaviorFingerprint,
         authenticatedActorPlayerId: participant.playerId,
         query: query,
         canonicalState: state,

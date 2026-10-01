@@ -66,6 +66,7 @@ Future<GamePlayerQueryOutcome> _replayQuery(
   final outcome = _translateNative(
     () => service._native.queryPlayer(
       content: content,
+      behaviorFingerprint: match.replayBehaviorFingerprint,
       authenticatedActorPlayerId: access.playerId,
       query: query,
       canonicalState: _object(result['state'], 'replay.state'),

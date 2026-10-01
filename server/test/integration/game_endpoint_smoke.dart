@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:convert';
 
 import 'package:aonw_server/src/game/game_endpoint.dart';
@@ -8,6 +9,7 @@ import 'package:aonw_server/src/game/service/replay_checkpoint_cache.dart';
 import 'package:aonw_server/src/generated/protocol.dart' as game;
 import 'package:aonw_server/src/stats/public_game_stats_service.dart';
 import 'package:aonw_server/src/stats/public_game_stats_store.dart';
+import 'package:crypto/crypto.dart';
 import 'package:serverpod/serverpod.dart';
 import 'package:test/test.dart';
 
@@ -15,6 +17,9 @@ import 'lobby_watch_fixture.dart';
 import 'test_tools/serverpod_test_tools.dart';
 
 part 'game_endpoint_fixture.dart';
+part 'game_endpoint_behavior_compatibility.dart';
+part 'game_endpoint_behavior_fixture.dart';
+part 'game_endpoint_behavior_queue.dart';
 part 'game_endpoint_persistence.dart';
 part 'game_endpoint_reference.dart';
 part 'game_endpoint_replay.dart';
@@ -24,6 +29,7 @@ void main() {
   withServerpod(
     'Game endpoint',
     (sessionBuilder, _) {
+      behaviorCompatibilityCases(sessionBuilder);
       test('persists commands once and resyncs privately', () async {
         addTearDown(shutdownAonwGameNativeHost);
         await _GameEndpointJourney(sessionBuilder).run();
@@ -173,7 +179,10 @@ final class _GameEndpointJourney {
     return _nonNegativeInt(_object(outcome['stamp'])['revision']);
   }
 
-  Future<_JoinedMatch> _createAndJoin({GameMatchService? service}) async {
+  Future<_JoinedMatch> _createAndJoin({
+    GameMatchService? service,
+    bool start = true,
+  }) async {
     final endpoint = GameEndpoint(service: service);
     final created = await endpoint.createMatch(
       ownerSession,
@@ -201,7 +210,7 @@ final class _GameEndpointJourney {
     expect(guestInitial.playerId, 'player-2');
     _expectPrivateSnapshot(ownerInitial.snapshotJson, 'player-1');
     _expectPrivateSnapshot(guestInitial.snapshotJson, 'player-2');
-    await _verifyLobbyLifecycle(endpoint, created);
+    if (start) await _verifyLobbyLifecycle(endpoint, created);
     return _JoinedMatch(endpoint: endpoint, created: created);
   }
 

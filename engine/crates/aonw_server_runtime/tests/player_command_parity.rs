@@ -76,6 +76,7 @@ fn verify_fixture(fixture: &CanonicalFixture) {
         PlayerCommandServerRequestDto {
             activity_histories: Vec::new(),
             api_version: SERVER_HOST_API_VERSION,
+            behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
             authenticated_actor_player_id: actor.as_str().to_owned(),
             command: input.command().clone(),
             initial_event_offset: INITIAL_EVENT_OFFSET,
@@ -229,6 +230,7 @@ fn verify_command_shape(
         PlayerCommandServerRequestDto {
             activity_histories: Vec::new(),
             api_version: SERVER_HOST_API_VERSION,
+            behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
             authenticated_actor_player_id: actor.as_str().to_owned(),
             command,
             initial_event_offset: INITIAL_EVENT_OFFSET,

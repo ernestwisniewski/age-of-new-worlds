@@ -12,6 +12,7 @@ import 'package:serverpod/serverpod.dart';
 part 'game_match_service_activity.dart';
 part 'game_match_service_admission.dart';
 part 'game_match_service_commands.dart';
+part 'game_match_service_compatibility.dart';
 part 'game_match_service_creation.dart';
 part 'game_match_service_discovery.dart';
 part 'game_match_service_history.dart';
@@ -132,13 +133,13 @@ final class GameMatchService {
       _lobby(session, matchId);
 
   Stream<GameLobbyView> watchLobby(Session session, String matchId) =>
-      _watchLobby(session, matchId);
+      _watchLobby(this, session, matchId);
 
   Future<GameLobbyView> setReady(Session session, String matchId, bool ready) =>
       _setReady(session, matchId, ready);
 
   Future<GameLobbyView> startMatch(Session session, String matchId) =>
-      _startMatch(session, matchId);
+      _startMatch(this, session, matchId);
 
   Future<GameMatchView> leaveLobby(Session session, String matchId) =>
       _leaveLobby(session, matchId);

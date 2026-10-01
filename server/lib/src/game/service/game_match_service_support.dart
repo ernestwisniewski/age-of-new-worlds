@@ -1,6 +1,7 @@
 part of 'game_match_service.dart';
 
 const _publicNativeErrorCodes = {
+  'behavior_fingerprint_mismatch',
   'invalid_request',
   'invalid_map_document',
   'invalid_scenario_document',

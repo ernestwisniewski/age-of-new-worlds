@@ -132,6 +132,7 @@ _AppliedTurn _executeCommand(
   final result = _translateNative(
     () => service._native.applyPlayerCommand(
       content: content,
+      behaviorFingerprint: context.match.replayBehaviorFingerprint,
       authenticatedActorPlayerId: context.participant.playerId,
       command: input.command,
       initialEventOffset: context.match.eventOffset,

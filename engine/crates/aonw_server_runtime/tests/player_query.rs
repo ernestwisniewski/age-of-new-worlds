@@ -185,6 +185,7 @@ fn request(
     PlayerQueryServerRequestDto {
         activity_history: None,
         api_version: SERVER_HOST_API_VERSION,
+        behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
         authenticated_actor_player_id: actor.to_owned(),
         query,
         map_hash: fixture.world.map_hash().to_string(),

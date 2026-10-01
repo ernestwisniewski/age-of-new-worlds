@@ -21,6 +21,14 @@ histories use a separate version 1 envelope. Hosts restore them only after
 verifying canonical content and identity; these records are not cryptographic
 proofs of past events.
 
+Native server host API 10 applies the same behavior identity to live persisted
+checkpoints. Serverpod forwards `GameMatch.replayBehaviorFingerprint`, including
+historical null, through player/system commands, timeout preparation, queries
+and projection. Rust rejects incompatible or absent identity before restoration
+or execution. This contract change does not alter canonical state, archive
+schema or the recipient client protocol. Stored snapshots and command-ledger
+responses remain readable without executing new rules.
+
 ## Native write and restore contract
 
 `PersistenceFileStore` is an I/O boundary in `aonw_local_runtime`; pure domain

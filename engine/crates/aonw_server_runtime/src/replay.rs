@@ -67,6 +67,7 @@ pub fn replay_server_batch_dto(
                 world.clone(),
                 PlayerCommandServerRequestDto {
                     api_version: request.api_version,
+                    behavior_fingerprint: Some(request.behavior_fingerprint.clone()),
                     authenticated_actor_player_id: actor_player_id,
                     command,
                     initial_event_offset: result.final_event_offset,
@@ -80,6 +81,7 @@ pub fn replay_server_batch_dto(
                 world.clone(),
                 SystemCommandServerRequestDto {
                     api_version: request.api_version,
+                    behavior_fingerprint: Some(request.behavior_fingerprint.clone()),
                     command,
                     initial_event_offset: result.final_event_offset,
                     map_hash: request.map_hash.clone(),

@@ -203,6 +203,7 @@ fn strict_dto_maps_transactional_and_recipient_safe_output() {
         SubmitTurnServerRequestDto {
             activity_histories: Vec::new(),
             api_version: SERVER_HOST_API_VERSION,
+            behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
             authenticated_actor_player_id: "player-1".to_owned(),
             expected_revision: 7,
             initial_event_offset: 80,
@@ -266,6 +267,7 @@ fn strict_dto_rejects_version_and_content_identity_before_execution() {
     let request = SubmitTurnServerRequestDto {
         activity_histories: Vec::new(),
         api_version: SERVER_HOST_API_VERSION + 1,
+        behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
         authenticated_actor_player_id: "player-1".to_owned(),
         expected_revision: 7,
         initial_event_offset: 0,

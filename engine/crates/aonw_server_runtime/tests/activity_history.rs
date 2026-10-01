@@ -22,6 +22,7 @@ fn stateless_commands_preserve_the_recording_boundary_and_rejections_append_noth
         fixture.world.clone(),
         PlayerCommandServerRequestDto {
             api_version: SERVER_HOST_API_VERSION,
+            behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
             authenticated_actor_player_id: "player-1".into(),
             command: ClientCommandDto::FortifyUnit {
                 expected_revision: 7,
@@ -43,6 +44,7 @@ fn stateless_commands_preserve_the_recording_boundary_and_rejections_append_noth
     );
     let request = SystemCommandServerRequestDto {
         api_version: SERVER_HOST_API_VERSION,
+        behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
         command: ReplaySystemCommandDto::ResignParticipant {
             expected_revision: 8,
             player_id: "player-2".into(),
@@ -98,6 +100,7 @@ fn corrupt_or_partial_server_journals_fail_before_a_command_result_exists() {
     let fixture = support::fixture([]);
     let mut request = SystemCommandServerRequestDto {
         api_version: SERVER_HOST_API_VERSION,
+        behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
         command: ReplaySystemCommandDto::ResignParticipant {
             expected_revision: 7,
             player_id: "player-2".into(),

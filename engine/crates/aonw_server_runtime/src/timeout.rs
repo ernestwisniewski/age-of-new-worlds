@@ -5,8 +5,8 @@ use aonw_domain::UtcTimestamp;
 use aonw_engine::GameEngine;
 
 use crate::{
-    PreparedServerWorld, ServerBoundaryError, require_api_version, validate_content_identity,
-    validate_state,
+    PreparedServerWorld, ServerBoundaryError, require_api_version, require_behavior_fingerprint,
+    validate_content_identity, validate_state,
 };
 
 /// Prepares a trusted timeout command without projecting players or applying it.
@@ -23,6 +23,7 @@ pub fn prepare_turn_timeout_dto(
 ) -> Result<Option<ReplaySystemCommandDto>, ServerBoundaryError> {
     require_api_version(request.api_version)?;
     validate_content_identity(world, &request.map_hash, &request.ruleset_hash)?;
+    require_behavior_fingerprint(request.behavior_fingerprint.as_deref())?;
     let state = decode_game_state(request.state)
         .map_err(|error| ServerBoundaryError::InvalidCanonicalState(error.to_string()))?;
     validate_state(&state, world).map_err(ServerBoundaryError::Host)?;

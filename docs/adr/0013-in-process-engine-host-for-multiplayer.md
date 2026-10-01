@@ -42,6 +42,9 @@ flowchart LR
   needed for correlation, audience, offset, and delivery.
 - Payload bounds, panic containment, native build identity, and startup
   verification fail closed.
+- Persisted-state calls carry the match's durable behavior fingerprint. Rust
+  validates it before restoring or executing the checkpoint; Serverpod forwards
+  the stored nullable value without inferring compatibility.
 - A sidecar or alternate gameplay backend is not maintained in parallel.
 
 ## Consequences

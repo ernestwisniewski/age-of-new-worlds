@@ -25,18 +25,19 @@ definition rejects the enclosing turn atomically. Recovery preserves unrelated
 unit state and uses the existing turn diff, digest and save/replay pipeline.
 
 The durable engine fingerprint advances from behavior 4 to 5 because replaying
-future turns can now produce different health. Persistence schema 3, Client API
-46 and native host API 9 retain their formats. The existing archive policy
+future turns can now produce different health. Persistence schema 3 and Client
+API 46 retain their formats. Native host API 10 carries persisted behavior
+identity through live boundaries. The existing archive policy
 rejects other behavior fingerprints; it does not reinterpret behavior-4
 archives using the new rules. Rust fixture authors regenerate their own
 current-behavior saves.
 
-Before deploying behavior 5, live server transitions also need a persisted
-behavior-identity boundary. Player, system and timeout requests currently restore
-canonical state without checking the match's stored replay fingerprint. Replay
-reads already reject an incompatible fingerprint. Carrying the locked match's
-identity through the native transition boundary remains a separate required
-contract stage; existing online matches have not been migrated or deployed.
+Live player, system and timeout transitions, queries and checkpoint projection
+validate the match's stored behavior identity in Rust before restoring state.
+The required nullable host field preserves historical missing identity instead
+of inferring compatibility. Lobby activation uses the same guarded native
+checkpoint boundary; replay retains its strict validation. Existing online
+matches have not been migrated or deployed. See `docs/multiplayer-protocol.md`.
 
 The toolbar's Heal/Stop healing labels still require the forthcoming native
 unit-action projection and presentation stage. Flutter does not calculate the

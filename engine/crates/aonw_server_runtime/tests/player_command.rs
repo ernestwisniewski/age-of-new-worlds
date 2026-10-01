@@ -91,6 +91,7 @@ fn strict_player_command_dto_uses_the_same_typed_command_shape() {
     let request = PlayerCommandServerRequestDto {
         activity_histories: Vec::new(),
         api_version: SERVER_HOST_API_VERSION,
+        behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
         authenticated_actor_player_id: "player-1".to_owned(),
         command: ClientCommandDto::FortifyUnit {
             expected_revision: 7,
@@ -124,6 +125,7 @@ fn strict_player_command_dto_rejects_invalid_nested_identity() {
     let request = PlayerCommandServerRequestDto {
         activity_histories: Vec::new(),
         api_version: SERVER_HOST_API_VERSION,
+        behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
         authenticated_actor_player_id: "player-1".to_owned(),
         command: ClientCommandDto::MoveUnit {
             expected_revision: 7,

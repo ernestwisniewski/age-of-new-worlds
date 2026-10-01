@@ -12,6 +12,7 @@ use support::{fixture, player};
 fn request(fixture: &support::Fixture) -> PrepareTurnTimeoutRequestDto {
     PrepareTurnTimeoutRequestDto {
         api_version: SERVER_HOST_API_VERSION,
+        behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
         map_hash: fixture.world.map_hash().to_string(),
         ruleset_hash: fixture.world.ruleset_hash().to_string(),
         state: encode_game_state(&fixture.state),

@@ -44,6 +44,7 @@ fn journal(fixture: &Fixture) -> ServerReplayBatchRequestDto {
         PlayerCommandServerRequestDto {
             activity_histories: Vec::new(),
             api_version: SERVER_HOST_API_VERSION,
+            behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
             authenticated_actor_player_id: "player-1".to_owned(),
             command: command.clone(),
             initial_event_offset: 23,
@@ -116,6 +117,7 @@ fn replay_system_command_continues_from_verified_checkpoint() {
         SystemCommandServerRequestDto {
             activity_histories: first.activity_histories.clone(),
             api_version: SERVER_HOST_API_VERSION,
+            behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
             command: command.clone(),
             initial_event_offset: first.final_event_offset,
             map_hash: first.stamp.map_hash.clone(),
@@ -167,6 +169,7 @@ fn timeout_replay_retains_explicit_context_and_batch_boundaries() {
         SystemCommandServerRequestDto {
             activity_histories: first.activity_histories.clone(),
             api_version: SERVER_HOST_API_VERSION,
+            behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
             command: command.clone(),
             initial_event_offset: first.final_event_offset,
             map_hash: input.map_hash.clone(),
@@ -263,4 +266,37 @@ fn replay_json_is_strict_and_round_trips() {
     let mut value: serde_json::Value = serde_json::from_str(&json).expect("value");
     value["steps"][0]["record"]["system"] = true.into();
     assert!(ServerReplayBatchRequestDto::from_json(&value.to_string()).is_err());
+}
+
+#[test]
+fn replay_rejects_previous_behavior_before_decoding_the_checkpoint() {
+    let fixture = fixture([]);
+    let mut input = journal(&fixture);
+    input.initial_state.units[0].id = "   ".to_owned();
+    assert!(matches!(
+        replay_server_batch_dto(&fixture.world, input.clone()),
+        Err(ServerBoundaryError::InvalidCanonicalState(_))
+    ));
+    input.behavior_fingerprint = "aonw-engine/0.1.0/behavior-4".to_owned();
+    assert_eq!(
+        replay_server_batch_dto(&fixture.world, input),
+        Err(ServerBoundaryError::ReplayMismatch)
+    );
+}
+
+#[test]
+fn replay_behavior_identity_remains_required_and_non_nullable() {
+    let fixture = fixture([]);
+    let document = serde_json::to_value(request(&fixture)).unwrap();
+    let mut missing = document.clone();
+    missing
+        .as_object_mut()
+        .unwrap()
+        .remove("behaviorFingerprint");
+    assert!(ServerReplayBatchRequestDto::from_json(&missing.to_string()).is_err());
+    for wrong in [serde_json::Value::Null, serde_json::json!(5)] {
+        let mut invalid = document.clone();
+        invalid["behaviorFingerprint"] = wrong;
+        assert!(ServerReplayBatchRequestDto::from_json(&invalid.to_string()).is_err());
+    }
 }

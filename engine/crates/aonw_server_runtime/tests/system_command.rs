@@ -63,6 +63,7 @@ fn strict_timeout_dto_advances_the_same_canonical_turn() {
     let request = SystemCommandServerRequestDto {
         activity_histories: Vec::new(),
         api_version: SERVER_HOST_API_VERSION,
+        behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
         command: ReplaySystemCommandDto::FinalizeTimedOutTurn {
             expected_revision: 7,
             player_ids: vec!["player-1".to_owned(), "player-2".to_owned()],
@@ -97,6 +98,7 @@ fn strict_resignation_dto_returns_terminal_recipient_safe_results() {
     let request = SystemCommandServerRequestDto {
         activity_histories: Vec::new(),
         api_version: SERVER_HOST_API_VERSION,
+        behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
         command: ReplaySystemCommandDto::ResignParticipant {
             expected_revision: 7,
             player_id: "player-1".to_owned(),
@@ -133,6 +135,7 @@ fn strict_system_dto_rejects_invalid_host_values_before_execution() {
     let request = SystemCommandServerRequestDto {
         activity_histories: Vec::new(),
         api_version: SERVER_HOST_API_VERSION,
+        behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
         command: ReplaySystemCommandDto::KickParticipant {
             expected_revision: 7,
             player_id: "   ".to_owned(),

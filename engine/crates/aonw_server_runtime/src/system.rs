@@ -8,7 +8,8 @@ use aonw_engine::{
 
 use crate::{
     PreparedServerWorld, ServerBoundaryError, SystemCommandRequest, apply_system_command,
-    encode_server_command_result, require_api_version, validate_content_identity,
+    encode_server_command_result, require_api_version, require_behavior_fingerprint,
+    validate_content_identity,
 };
 
 /// Applies one strict current trusted-system-command DTO.
@@ -23,6 +24,7 @@ pub fn apply_system_command_dto(
 ) -> Result<ServerCommandResultDto, ServerBoundaryError> {
     require_api_version(request.api_version)?;
     validate_content_identity(&world, &request.map_hash, &request.ruleset_hash)?;
+    require_behavior_fingerprint(request.behavior_fingerprint.as_deref())?;
     let state = decode_game_state(request.state)
         .map_err(|error| ServerBoundaryError::InvalidCanonicalState(error.to_string()))?;
     let activity =

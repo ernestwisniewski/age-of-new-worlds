@@ -1,6 +1,7 @@
 part of 'game_match_service.dart';
 
 Future<void> _refreshQuickplayLobby(
+  GameMatchService service,
   Session session,
   String matchId,
 ) => session.db.transaction((transaction) async {
@@ -41,6 +42,12 @@ Future<void> _refreshQuickplayLobby(
     host.userIdentifier,
     host.joinedAt,
   ));
+  // Validate before the first write; automatic and manual starts share the gate.
+  if (_lobbyView(match, host, claims, connected).canStart) {
+    await _activateLobby(service, session, transaction, match, now);
+  } else {
+    _requireCompatibleMatch(service, match);
+  }
   await GameLobbyListing.db.updateRow(
     session,
     publication!.copyWith(
@@ -48,8 +55,4 @@ Future<void> _refreshQuickplayLobby(
     ),
     transaction: transaction,
   );
-  // Use the same authoritative readiness/presence gate as a manual host start.
-  if (_lobbyView(match, host, claims, connected).canStart) {
-    await _activateLobby(session, transaction, match, now);
-  }
 });

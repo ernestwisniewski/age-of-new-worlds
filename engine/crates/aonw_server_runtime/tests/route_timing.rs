@@ -123,6 +123,7 @@ fn query(available: u32, kind: UnitKind, roads: bool) -> ClientQueryResultDto {
         PlayerQueryServerRequestDto {
             activity_history: None,
             api_version: SERVER_HOST_API_VERSION,
+            behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
             authenticated_actor_player_id: "player-1".into(),
             query,
             map_hash: world.map_hash().to_string(),

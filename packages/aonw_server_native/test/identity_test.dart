@@ -3,7 +3,11 @@ import 'dart:convert';
 import 'package:aonw_server_native/aonw_server_native.dart';
 import 'package:test/test.dart';
 
+part 'persisted_state_fingerprint_cases.dart';
+part 'server_native_fixture.dart';
+
 void main() {
+  _persistedStateFingerprintTests();
   test('packaged native artifact identity fails closed and is exact', () {
     final identity = AonwServerNativeIdentity.read();
     expect(identity.status, AonwServerNativeIdentityStatus.exactMatch);
@@ -29,14 +33,16 @@ void main() {
         'fogEnabled': true,
       }),
     );
-    final state = _object(
-      _object(created.requireSuccess('matchCreated')['result'])['state'],
-    );
+    final initial = _object(created.requireSuccess('matchCreated')['result']);
+    final state = _object(initial['state']);
+    final behaviorFingerprint = initial['behaviorFingerprint'] as String;
+    expect(behaviorFingerprint, isNotEmpty);
 
     final queried = host.queryPlayerJson(
       world,
       jsonEncode({
         'apiVersion': aonwServerHostApiVersion,
+        'behaviorFingerprint': behaviorFingerprint,
         'authenticatedActorPlayerId': 'player-1',
         'activityHistory': null,
         'query': {
@@ -58,12 +64,13 @@ void main() {
     expect(result['type'], 'reachable');
     expect(result['unitId'], 'unit-1');
 
-    _verifyTimeoutPreparation(host, world, state);
+    _verifyTimeoutPreparation(host, world, state, behaviorFingerprint);
 
     final applied = host.applySystemCommandJson(
       world,
       jsonEncode({
         'apiVersion': aonwServerHostApiVersion,
+        'behaviorFingerprint': behaviorFingerprint,
         'command': {
           'type': 'kickParticipant',
           'expectedRevision': state['revision'],
@@ -94,12 +101,14 @@ void _verifyTimeoutPreparation(
   AonwServerNativeHost host,
   AonwPreparedServerWorld world,
   Map<String, Object?> state,
+  String behaviorFingerprint,
 ) {
   final prepared = host
       .prepareTurnTimeoutJson(
         world,
         jsonEncode({
           'apiVersion': aonwServerHostApiVersion,
+          'behaviorFingerprint': behaviorFingerprint,
           'mapHash': world.mapHash,
           'rulesetHash': world.rulesetHash,
           'state': state,
@@ -167,7 +176,9 @@ void _verifyReplay(
   expect(replayed['recipientPlayerId'], 'player-2');
   expect(replayed['finalEventOffset'], 1);
   expect(replayed['command'], isNotNull);
-  replayRequest['behaviorFingerprint'] = 'incompatible';
+  replayRequest['behaviorFingerprint'] = _oldBehaviorFingerprint(
+    initial['behaviorFingerprint'] as String,
+  );
   expect(
     () => host.replayBatchJson(world, jsonEncode(replayRequest)),
     throwsA(
@@ -178,99 +189,4 @@ void _verifyReplay(
       ),
     ),
   );
-}
-
-Map<String, Object?> _mapDocument() => {
-  'schemaVersion': 1,
-  'gridLayout': 'oddQFlatTop',
-  'cols': 5,
-  'rows': 5,
-  'mapName': 'native-package-test',
-  'defaultZoom': 1.0,
-  'objectives': <Object?>[],
-  'tiles': [
-    for (var col = 0; col < 5; col++)
-      for (var row = 0; row < 5; row++)
-        {
-          'col': col,
-          'row': row,
-          'terrainTags': ['plains'],
-          'resources': <Object?>[],
-          'height': 0,
-        },
-  ],
-};
-
-const _scenarioDocument = <String, Object?>{
-  'schemaVersion': 1,
-  'scenarioId': 'native-package-scenario',
-  'mapId': 'native-package-test',
-  'rulesetId': 'aonw-standard',
-  'initialUnits': [
-    {
-      'id': 'unit-1',
-      'ownerPlayerId': 'player-1',
-      'kind': 'commander',
-      'name': 'One',
-      'col': 0,
-      'row': 0,
-    },
-    {
-      'id': 'unit-2',
-      'ownerPlayerId': 'player-2',
-      'kind': 'commander',
-      'name': 'Two',
-      'col': 4,
-      'row': 4,
-    },
-  ],
-};
-
-const _matchIdentity = <String, Object?>{
-  'matchRules': {
-    'gameLength': {
-      'kind': 'unlimited',
-      'targetMinutes': null,
-      'turnLimit': null,
-      'paceProfile': 'unlimited',
-      'scoreFallbackEnabled': false,
-    },
-    'victory': {
-      'conquestEnabled': true,
-      'dominationEnabled': true,
-      'dominationControlPercent': 60,
-      'dominationHoldTurns': 5,
-      'scoreFallbackEnabled': false,
-      'turnLimit': null,
-      'hardTimeLimitMinutes': null,
-      'culturalEnabled': true,
-      'culturalRequiredArtifacts': 6,
-      'culturalHoldTurns': 5,
-    },
-    'balance': <String, Object?>{},
-  },
-  'participants': [
-    {
-      'id': 'player-1',
-      'name': 'One',
-      'colorValue': 0xff0000ff,
-      'country': 'poland',
-      'kind': 'human',
-      'ai': null,
-    },
-    {
-      'id': 'player-2',
-      'name': 'Two',
-      'colorValue': 0x00ff00ff,
-      'country': 'germany',
-      'kind': 'human',
-      'ai': null,
-    },
-  ],
-  'gameMode': 'multiplayer',
-};
-
-Map<String, Object?> _object(Object? value) {
-  if (value is Map<String, Object?>) return value;
-  throw FormatException('Expected a JSON object, got ${value.runtimeType}.');
 }
