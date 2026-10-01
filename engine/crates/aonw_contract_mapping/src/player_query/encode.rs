@@ -1,4 +1,5 @@
 use super::encode_production_options;
+use crate::encode_merchant_availability;
 use aonw_contracts::CoordinateDto;
 use aonw_contracts::client::{
     AutoExploreOptionDto, CityExpansionCandidateDto, CityYieldContributionDto,
@@ -104,6 +105,13 @@ fn logistics_options(stamp: SessionStamp, value: &UnitLogisticsOptions) -> Clien
     ClientQueryResultDto::UnitLogisticsOptions {
         stamp: encode_client_stamp(stamp),
         unit_id: value.unit_id().as_str().to_owned(),
+        movement_units_per_point: value.movement_units_per_point(),
+        merchant_route_availability: encode_merchant_availability(
+            value.merchant_route_availability(),
+        ),
+        merchant_travel_availability: encode_merchant_availability(
+            value.merchant_travel_availability(),
+        ),
         auto_explore: value.auto_explore().map(|option| AutoExploreOptionDto {
             target: coordinate(option.target()),
             total_cost_units: option.total_cost_units(),
@@ -324,6 +332,7 @@ fn merchant_destination(
     value: &aonw_engine::MerchantDestinationOption,
 ) -> MerchantDestinationOptionDto {
     MerchantDestinationOptionDto {
+        estimated_turns: value.estimated_turns(),
         city_id: value.city_id().as_str().to_owned(),
         total_cost_units: value.total_cost_units(),
     }

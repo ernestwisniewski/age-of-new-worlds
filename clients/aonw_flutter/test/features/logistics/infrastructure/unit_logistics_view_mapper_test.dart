@@ -7,14 +7,20 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/map_test_fixture.dart';
 
 part 'unit_logistics_options_mapper_cases.dart';
+part 'unit_logistics_merchant_mapper_cases.dart';
 
 void main() {
   const mapper = UnitLogisticsViewMapper();
   _registerOptionsIdentityCases(mapper);
+  _registerMerchantMetadataCases(mapper);
 
   test('maps engine-owned options without reconstructing legality', () {
     final options = mapper.options(
       AonwUnitLogisticsOptionsResult(
+        movementUnitsPerPoint: 2,
+        merchantRouteAvailability: AonwMerchantActionAvailability.available,
+        merchantTravelAvailability:
+            AonwMerchantActionAvailability.noDestination,
         stamp: _stamp(),
         unitId: 'preview-commander',
         autoExplore: const AonwAutoExploreOption(
@@ -29,7 +35,11 @@ void main() {
           ),
         ),
         merchantRouteDestinations: const [
-          AonwMerchantDestinationOption(cityId: 'city-2', totalCostUnits: 8),
+          AonwMerchantDestinationOption(
+            estimatedTurns: 3,
+            cityId: 'city-2',
+            totalCostUnits: 8,
+          ),
         ],
         merchantTravelDestinations: const [],
         detachments: const [
@@ -91,6 +101,10 @@ void main() {
     expect(
       () => mapper.options(
         AonwUnitLogisticsOptionsResult(
+          movementUnitsPerPoint: 2,
+          merchantRouteAvailability: AonwMerchantActionAvailability.notMerchant,
+          merchantTravelAvailability:
+              AonwMerchantActionAvailability.notMerchant,
           stamp: _stamp(revision: 1),
           unitId: 'preview-commander',
           autoExplore: null,

@@ -18,9 +18,10 @@ use aonw_engine::{
 };
 #[path = "movement_logistics/manifest.rs"]
 mod manifest;
+#[path = "movement_logistics/merchant_metadata.rs"]
+mod merchant_metadata;
 #[path = "movement_logistics/support.rs"]
 mod support;
-
 use support::*;
 
 #[test]

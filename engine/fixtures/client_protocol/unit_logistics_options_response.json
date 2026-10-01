@@ -1,0 +1,38 @@
+{
+  "apiVersion": 46,
+  "outcome": {
+    "status": "success",
+    "response": {
+      "type": "query",
+      "result": {
+        "type": "unitLogisticsOptions",
+        "stamp": {
+          "revision": 7,
+          "stateDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "mapHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "rulesetHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "unitId": "merchant-1",
+        "movementUnitsPerPoint": 2,
+        "merchantRouteAvailability": "available",
+        "merchantTravelAvailability": "available",
+        "autoExplore": null,
+        "merchantRouteDestinations": [
+          {
+            "cityId": "city-b",
+            "totalCostUnits": 12,
+            "estimatedTurns": 3
+          }
+        ],
+        "merchantTravelDestinations": [
+          {
+            "cityId": "city-b",
+            "totalCostUnits": 12,
+            "estimatedTurns": 3
+          }
+        ],
+        "detachments": []
+      }
+    }
+  }
+}

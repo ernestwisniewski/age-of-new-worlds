@@ -175,6 +175,9 @@ final class ArmyLogisticsSession implements UnitLogisticsSessionPort {
   }) async {
     queries += 1;
     return UnitLogisticsOptionsView(
+      movementUnitsPerPoint: 2,
+      merchantRouteAvailability: MerchantActionAvailabilityView.notMerchant,
+      merchantTravelAvailability: MerchantActionAvailabilityView.notMerchant,
       stamp: player.stamp,
       unitId: unitId,
       autoExplore: null,

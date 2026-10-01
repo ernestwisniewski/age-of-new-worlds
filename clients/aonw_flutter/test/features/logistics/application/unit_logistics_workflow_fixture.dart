@@ -135,6 +135,9 @@ UnitLogisticsOptionsView logisticsOptions({
   SessionStampView? stamp,
   int cost = 4,
 }) => UnitLogisticsOptionsView(
+  movementUnitsPerPoint: 2,
+  merchantRouteAvailability: MerchantActionAvailabilityView.notMerchant,
+  merchantTravelAvailability: MerchantActionAvailabilityView.notMerchant,
   stamp: stamp ?? testSessionStamp(),
   unitId: unitId,
   autoExplore: AutoExploreOptionView(

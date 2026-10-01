@@ -6,6 +6,58 @@ events, command outcomes, and monotonic offsets. Rust is the only gameplay
 authority; Dart validates the authenticated request, executes the database
 transaction, and persists the Rust result.
 
+The current recipient client contract is version 46; the native server host
+contract is version 9. Both reject older and newer wire versions.
+
+`unitLogisticsOptions` includes `movementUnitsPerPoint`, separate typed
+`merchantRouteAvailability` and `merchantTravelAvailability`, and each city's
+`estimatedTurns`. Rust derives candidate timing from the same movement plan used
+to create the accepted order. Calendar timing includes the partially spent
+current turn. Clients format the returned values without estimating routes.
+
+Read-only queries can retain owned destination facts after a match finishes or
+an actor submits their turn, while the availability reports the authoritative
+lifecycle blocker. Cyclic routes require an owned origin city; one-time travel
+does not. Existing queued travel can be replaced by a native travel command;
+travel is blocked by an existing cyclic route. Physical availability checks are
+shared by queries and command validation.
+
+## Merchant logistics query
+
+Both merchant destination lists contain only native pathing candidates. Each
+candidate requires `cityId`, unsigned `totalCostUnits`, and positive
+`estimatedTurns`. The query requires a positive `movementUnitsPerPoint` for
+displaying fixed-point costs. Unknown availability values, missing fields, and
+foreign contract versions fail closed in the client SDK.
+
+`merchantRouteAvailability` and `merchantTravelAvailability` use this shared
+public enum:
+
+| Wire value | Meaning |
+| --- | --- |
+| `available` | At least one destination is available for this action. |
+| `notMerchant` | The queried controlled unit does not support merchant orders. |
+| `matchFinished` | The authoritative match result is terminal. |
+| `turnPlayerNotActive` | The actor cannot issue gameplay commands in the current lifecycle. |
+| `stateRevisionOverflow` | The authoritative revision cannot advance. |
+| `working` | A persisted activity prevents manual movement. |
+| `fortified` | The merchant is fortified. |
+| `routeConflict` | One-time travel conflicts with a saved cyclic route. |
+| `merchantNotInCity` | A cyclic route has no owned origin city at the merchant's position. |
+| `noDestination` | There is no other owned destination city for this action. |
+| `noPath` | Owned destinations exist, but native pathing finds no legal route. |
+
+`available` requires a nonempty corresponding list. A lifecycle blocker can
+coexist with physically reachable city candidates for read-only inspection;
+the presence of candidates alone does not authorize a command. A non-merchant
+has neither merchant destination list.
+
+`estimatedTurns` uses calendar turns: the partially spent current turn is one,
+and a merchant with no movement remaining starts traversing steps in turn two.
+This is the same timing used by stored route `stepTurns`, including steps that
+exhaust a positive movement remainder. It is not a division of route cost by a
+guessed per-turn capacity.
+
 ## Code map
 
 | Area | Location |

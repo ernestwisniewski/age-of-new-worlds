@@ -15,7 +15,7 @@ void main() {
       'unitId': 'unit-0',
     };
     expect(jsonDecode(request.toJson()), {
-      'apiVersion': 45,
+      'apiVersion': aonwClientApiVersion,
       'request': {'type': 'query', 'query': query},
     });
     expect(jsonDecode(request.toPlayerQueryJson()), query);

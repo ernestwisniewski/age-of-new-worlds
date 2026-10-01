@@ -3,6 +3,22 @@ import '../../map/read_model/player_map_view.dart';
 
 enum LogisticsTroopKindView { settler, warrior, archer }
 
+enum MerchantActionAvailabilityView {
+  available,
+  notMerchant,
+  matchFinished,
+  turnPlayerNotActive,
+  stateRevisionOverflow,
+  working,
+  fortified,
+  routeConflict,
+  merchantNotInCity,
+  noDestination,
+  noPath;
+
+  bool get canStart => this == available;
+}
+
 final class AutoExploreOptionView {
   const AutoExploreOptionView({
     required this.target,
@@ -17,10 +33,12 @@ final class MerchantDestinationOptionView {
   const MerchantDestinationOptionView({
     required this.cityId,
     required this.totalCostUnits,
+    required this.estimatedTurns,
   });
 
   final String cityId;
   final int totalCostUnits;
+  final int estimatedTurns;
 }
 
 final class DetachmentOptionView {
@@ -38,6 +56,9 @@ final class UnitLogisticsOptionsView {
     required this.stamp,
     required this.unitId,
     required this.autoExplore,
+    required this.movementUnitsPerPoint,
+    required this.merchantRouteAvailability,
+    required this.merchantTravelAvailability,
     required List<MerchantDestinationOptionView> merchantRouteDestinations,
     required List<MerchantDestinationOptionView> merchantTravelDestinations,
     required List<DetachmentOptionView> detachments,
@@ -50,12 +71,18 @@ final class UnitLogisticsOptionsView {
   final SessionStampView stamp;
   final String unitId;
   final AutoExploreOptionView? autoExplore;
+  final int movementUnitsPerPoint;
+  final MerchantActionAvailabilityView merchantRouteAvailability;
+  final MerchantActionAvailabilityView merchantTravelAvailability;
   final List<MerchantDestinationOptionView> merchantRouteDestinations;
   final List<MerchantDestinationOptionView> merchantTravelDestinations;
   final List<DetachmentOptionView> detachments;
 
   bool get isEmpty =>
       autoExplore == null &&
+      merchantRouteAvailability == MerchantActionAvailabilityView.notMerchant &&
+      merchantTravelAvailability ==
+          MerchantActionAvailabilityView.notMerchant &&
       merchantRouteDestinations.isEmpty &&
       merchantTravelDestinations.isEmpty &&
       detachments.isEmpty;

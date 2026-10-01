@@ -138,6 +138,9 @@ void _readyAllOptions(LogisticsWorkflowFixture fixture) {
       unitLogistics: UnitLogisticsState(
         unitId: 'unit-a',
         options: UnitLogisticsOptionsView(
+          movementUnitsPerPoint: 2,
+          merchantRouteAvailability: MerchantActionAvailabilityView.available,
+          merchantTravelAvailability: MerchantActionAvailabilityView.available,
           stamp: testSessionStamp(),
           unitId: 'unit-a',
           autoExplore: const AutoExploreOptionView(
@@ -145,10 +148,18 @@ void _readyAllOptions(LogisticsWorkflowFixture fixture) {
             totalCostUnits: 4,
           ),
           merchantRouteDestinations: const [
-            MerchantDestinationOptionView(cityId: 'city-2', totalCostUnits: 4),
+            MerchantDestinationOptionView(
+              estimatedTurns: 3,
+              cityId: 'city-2',
+              totalCostUnits: 4,
+            ),
           ],
           merchantTravelDestinations: const [
-            MerchantDestinationOptionView(cityId: 'city-2', totalCostUnits: 4),
+            MerchantDestinationOptionView(
+              estimatedTurns: 3,
+              cityId: 'city-2',
+              totalCostUnits: 4,
+            ),
           ],
           detachments: const [
             DetachmentOptionView(

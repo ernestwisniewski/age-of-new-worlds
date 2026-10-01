@@ -64,6 +64,7 @@ part 'map_unit_test_fixture.dart';
 part 'pending_turn_actions_game_fixture.dart';
 part 'production_overview_game_fixture.dart';
 part 'unit_action_session_fixture.dart';
+part 'unit_logistics_session_fixture.dart';
 
 typedef ProductionOverviewFixture = ({
   ProductionOptionsView options,
@@ -378,13 +379,9 @@ final class FakeGameSession
     final error = logisticsFailure;
     if (error != null) throw error;
     return logisticsOptions ??
-        UnitLogisticsOptionsView(
-          stamp: testSessionStamp(revision: expectedRevision),
+        testEmptyUnitLogisticsOptions(
           unitId: unitId,
-          autoExplore: null,
-          merchantRouteDestinations: const [],
-          merchantTravelDestinations: const [],
-          detachments: const [],
+          revision: expectedRevision,
         );
   }
 

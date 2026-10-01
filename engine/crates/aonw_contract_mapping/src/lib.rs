@@ -16,6 +16,8 @@ pub use activity::{
 mod client_rejection;
 mod game_state_mapping;
 mod map_values;
+mod merchant_availability;
+pub use merchant_availability::encode_merchant_availability;
 mod player_command;
 mod player_query;
 pub use map_values::{encode_map_resource, encode_map_terrain};

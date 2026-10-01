@@ -197,6 +197,7 @@ impl AutoExploreOption {
 pub struct MerchantDestinationOption {
     pub(crate) city_id: CityId,
     pub(crate) total_cost_units: u32,
+    pub(crate) estimated_turns: u32,
 }
 
 impl MerchantDestinationOption {
@@ -209,6 +210,11 @@ impl MerchantDestinationOption {
     #[must_use]
     pub const fn total_cost_units(&self) -> u32 {
         self.total_cost_units
+    }
+    /// Returns calendar turns including the partially spent current turn.
+    #[must_use]
+    pub const fn estimated_turns(&self) -> u32 {
+        self.estimated_turns
     }
 }
 
@@ -238,6 +244,9 @@ pub struct UnitLogisticsOptions {
     pub(crate) revision: u64,
     pub(crate) unit_id: UnitId,
     pub(crate) auto_explore: Option<AutoExploreOption>,
+    pub(crate) movement_units_per_point: u32,
+    pub(crate) merchant_route_availability: super::MerchantActionAvailability,
+    pub(crate) merchant_travel_availability: super::MerchantActionAvailability,
     pub(crate) merchant_route_destinations: Box<[MerchantDestinationOption]>,
     pub(crate) merchant_travel_destinations: Box<[MerchantDestinationOption]>,
     pub(crate) detachments: Box<[DetachmentOption]>,
@@ -258,6 +267,21 @@ impl UnitLogisticsOptions {
     #[must_use]
     pub const fn auto_explore(&self) -> Option<AutoExploreOption> {
         self.auto_explore
+    }
+    /// Returns the fixed-point movement scale.
+    #[must_use]
+    pub const fn movement_units_per_point(&self) -> u32 {
+        self.movement_units_per_point
+    }
+    /// Returns the engine-owned cyclic-route availability.
+    #[must_use]
+    pub const fn merchant_route_availability(&self) -> super::MerchantActionAvailability {
+        self.merchant_route_availability
+    }
+    /// Returns the engine-owned one-time travel availability.
+    #[must_use]
+    pub const fn merchant_travel_availability(&self) -> super::MerchantActionAvailability {
+        self.merchant_travel_availability
     }
     /// Returns valid cyclic-route destinations in city-id order.
     #[must_use]

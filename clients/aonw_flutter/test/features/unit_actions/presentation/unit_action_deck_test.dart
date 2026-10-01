@@ -84,6 +84,9 @@ void main() {
     final logistics = UnitLogisticsState(
       unitId: 'unit-1',
       options: UnitLogisticsOptionsView(
+        movementUnitsPerPoint: 2,
+        merchantRouteAvailability: MerchantActionAvailabilityView.available,
+        merchantTravelAvailability: MerchantActionAvailabilityView.available,
         stamp: const SessionStampView(
           revision: 0,
           stateDigest:
@@ -99,14 +102,20 @@ void main() {
           totalCostUnits: 8,
         ),
         merchantRouteDestinations: const [
-          MerchantDestinationOptionView(cityId: 'city-2', totalCostUnits: 12),
+          MerchantDestinationOptionView(
+            estimatedTurns: 3,
+            cityId: 'city-2',
+            totalCostUnits: 12,
+          ),
         ],
         merchantTravelDestinations: const [
           MerchantDestinationOptionView(
+            estimatedTurns: 3,
             cityId: 'unrevealed-id',
             totalCostUnits: 9,
           ),
           MerchantDestinationOptionView(
+            estimatedTurns: 3,
             cityId: 'blank-name',
             totalCostUnits: 9,
           ),

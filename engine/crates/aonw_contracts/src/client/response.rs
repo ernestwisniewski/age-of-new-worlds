@@ -78,7 +78,8 @@ pub use economy::{
 pub use event::ClientEventDto;
 pub use logistics::{
     AutoExploreOptionDto, ClientLogisticsEvidenceDto, DetachmentOptionDto,
-    MerchantDestinationOptionDto, MovementSearchMetricsDto, UnitMovementExecutionDto,
+    MerchantActionAvailabilityDto, MerchantDestinationOptionDto, MovementSearchMetricsDto,
+    UnitMovementExecutionDto,
 };
 pub use production::{
     CitySpecializationOptionDto, ProductionAvailabilityDto, ProductionForecastDto,

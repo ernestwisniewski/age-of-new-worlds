@@ -246,6 +246,9 @@ UnitLogisticsOptionsView _options(
   String unitId = 'preview-commander',
   List<LogisticsTroopKindView> legal = const [LogisticsTroopKindView.warrior],
 }) => UnitLogisticsOptionsView(
+  movementUnitsPerPoint: 2,
+  merchantRouteAvailability: MerchantActionAvailabilityView.notMerchant,
+  merchantTravelAvailability: MerchantActionAvailabilityView.notMerchant,
   stamp: stamp,
   unitId: unitId,
   autoExplore: null,

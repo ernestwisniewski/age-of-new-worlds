@@ -32,6 +32,24 @@ pub struct AutoExploreOptionDto {
     pub search_metrics: MovementSearchMetricsDto,
 }
 
+/// Authoritative availability of one merchant action.
+#[allow(missing_docs)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum MerchantActionAvailabilityDto {
+    Available,
+    NotMerchant,
+    MatchFinished,
+    TurnPlayerNotActive,
+    StateRevisionOverflow,
+    Working,
+    Fortified,
+    RouteConflict,
+    MerchantNotInCity,
+    NoDestination,
+    NoPath,
+}
+
 /// One owned city accepted by merchant pathing rules.
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -40,6 +58,8 @@ pub struct MerchantDestinationOptionDto {
     pub city_id: String,
     /// Complete fixed-point route cost.
     pub total_cost_units: u32,
+    /// Calendar turns including the partially spent current turn.
+    pub estimated_turns: u32,
 }
 
 /// One troop and deterministic destination accepted for detachment.

@@ -119,6 +119,9 @@ String _logisticsOptionsResponse() => _successResponse({
     'stamp': _snapshotJson()['stamp'],
     'unitId': 'human-unit',
     'autoExplore': null,
+    'movementUnitsPerPoint': 2,
+    'merchantRouteAvailability': 'notMerchant',
+    'merchantTravelAvailability': 'notMerchant',
     'merchantRouteDestinations': <Object?>[],
     'merchantTravelDestinations': <Object?>[],
     'detachments': [

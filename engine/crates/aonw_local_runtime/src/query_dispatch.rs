@@ -186,6 +186,8 @@ pub struct MerchantDestinationView {
     pub city_id: CityId,
     /// Complete route cost.
     pub total_cost: MovementUnits,
+    /// Calendar turns including the partially spent current turn.
+    pub estimated_turns: u32,
 }
 
 /// One exact legal troop-detachment action.
@@ -204,6 +206,12 @@ pub struct UnitLogisticsOptionsResult {
     pub stamp: SessionStamp,
     /// Queried unit.
     pub unit_id: UnitId,
+    /// Fixed-point units per movement point.
+    pub movement_units_per_point: u32,
+    /// Engine-owned cyclic-route availability.
+    pub merchant_route_availability: aonw_engine::MerchantActionAvailability,
+    /// Engine-owned one-time travel availability.
+    pub merchant_travel_availability: aonw_engine::MerchantActionAvailability,
     /// Selected auto-exploration action, when legal.
     pub auto_explore: Option<AutoExploreOptionView>,
     /// Valid cyclic-route destinations.

@@ -25,6 +25,13 @@ final class UnitLogisticsViewMapper {
     final result = UnitLogisticsOptionsView(
       stamp: _stamp(wire.stamp),
       unitId: unitId,
+      movementUnitsPerPoint: wire.movementUnitsPerPoint,
+      merchantRouteAvailability: MerchantActionAvailabilityView.values.byName(
+        wire.merchantRouteAvailability.name,
+      ),
+      merchantTravelAvailability: MerchantActionAvailabilityView.values.byName(
+        wire.merchantTravelAvailability.name,
+      ),
       autoExplore: wire.autoExplore == null
           ? null
           : AutoExploreOptionView(
@@ -188,20 +195,52 @@ final class UnitLogisticsViewMapper {
       MerchantDestinationOptionView(
         cityId: option.cityId,
         totalCostUnits: option.totalCostUnits,
+        estimatedTurns: option.estimatedTurns,
       ),
   ];
 
   static void _validateOptions(UnitLogisticsOptionsView value) {
+    if (value.movementUnitsPerPoint <= 0) {
+      throw const FormatException('Logistics movement scale is invalid.');
+    }
+    if ((value.merchantRouteAvailability ==
+            MerchantActionAvailabilityView.notMerchant) !=
+        (value.merchantTravelAvailability ==
+            MerchantActionAvailabilityView.notMerchant)) {
+      throw const FormatException('Merchant action support is inconsistent.');
+    }
+    _validateMerchantAvailability(
+      value.merchantRouteAvailability,
+      value.merchantRouteDestinations,
+    );
+    _validateMerchantAvailability(
+      value.merchantTravelAvailability,
+      value.merchantTravelDestinations,
+    );
     for (final options in [
       value.merchantRouteDestinations,
       value.merchantTravelDestinations,
     ]) {
       final ids = <String>{};
       for (final option in options) {
-        if (option.cityId.isEmpty || !ids.add(option.cityId)) {
+        if (option.cityId.isEmpty ||
+            !ids.add(option.cityId) ||
+            option.totalCostUnits < 0 ||
+            option.estimatedTurns <= 0) {
           throw const FormatException('Invalid merchant destination options.');
         }
       }
+    }
+  }
+
+  static void _validateMerchantAvailability(
+    MerchantActionAvailabilityView availability,
+    List<MerchantDestinationOptionView> destinations,
+  ) {
+    if ((availability.canStart && destinations.isEmpty) ||
+        (availability == MerchantActionAvailabilityView.notMerchant &&
+            destinations.isNotEmpty)) {
+      throw const FormatException('Merchant availability mismatches options.');
     }
   }
 

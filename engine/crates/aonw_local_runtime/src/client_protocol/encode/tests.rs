@@ -316,6 +316,7 @@ fn encoder_maps_logistics_metrics_and_destination_values() {
     let metrics = movement_metrics(aonw_engine::MovementSearchMetrics::default());
     assert_eq!(metrics.frontier_pops, 0);
     let destination = merchant_destination(&crate::MerchantDestinationView {
+        estimated_turns: 3,
         city_id: CityId::new("destination").expect("city id"),
         total_cost: MovementUnits::new(7),
     });

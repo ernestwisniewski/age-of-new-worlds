@@ -378,6 +378,9 @@ UnitActionOptionsView _options({
 UnitLogisticsState _logistics() => UnitLogisticsState(
   unitId: _unitId,
   options: UnitLogisticsOptionsView(
+    movementUnitsPerPoint: 2,
+    merchantRouteAvailability: MerchantActionAvailabilityView.available,
+    merchantTravelAvailability: MerchantActionAvailabilityView.available,
     stamp: testSessionStamp(),
     unitId: _unitId,
     autoExplore: const AutoExploreOptionView(
@@ -385,11 +388,23 @@ UnitLogisticsState _logistics() => UnitLogisticsState(
       totalCostUnits: 8,
     ),
     merchantRouteDestinations: const [
-      MerchantDestinationOptionView(cityId: 'city-1', totalCostUnits: 12),
-      MerchantDestinationOptionView(cityId: 'hidden-city', totalCostUnits: 18),
+      MerchantDestinationOptionView(
+        estimatedTurns: 3,
+        cityId: 'city-1',
+        totalCostUnits: 12,
+      ),
+      MerchantDestinationOptionView(
+        estimatedTurns: 3,
+        cityId: 'hidden-city',
+        totalCostUnits: 18,
+      ),
     ],
     merchantTravelDestinations: const [
-      MerchantDestinationOptionView(cityId: 'city-1', totalCostUnits: 9),
+      MerchantDestinationOptionView(
+        estimatedTurns: 3,
+        cityId: 'city-1',
+        totalCostUnits: 9,
+      ),
     ],
     detachments: const [
       DetachmentOptionView(

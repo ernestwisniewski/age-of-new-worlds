@@ -20,6 +20,9 @@ void main() {
       testMapScene(units: [unit]),
       reachableResult: testReachableView(),
       logisticsOptions: UnitLogisticsOptionsView(
+        movementUnitsPerPoint: 2,
+        merchantRouteAvailability: MerchantActionAvailabilityView.notMerchant,
+        merchantTravelAvailability: MerchantActionAvailabilityView.notMerchant,
         stamp: testSessionStamp(),
         unitId: unit.id,
         autoExplore: const AutoExploreOptionView(

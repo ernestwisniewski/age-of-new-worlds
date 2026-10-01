@@ -110,12 +110,12 @@ pub use match_start::{MatchStartError, start_match};
 pub use movement::{
     AssignMerchantTradeRouteCommand, AutoExploreOption, AutoExploreUnitCommand,
     CompiledMovementMap, CompiledMovementMapError, DetachTroopCommand, DetachmentOption,
-    MerchantDestinationOption, MoveMerchantToCityCommand, MoveUnitCommand, MoveUnitError,
-    MovementCost, MovementLogisticsError, MovementSearchMetrics, MovementSearchWorkspace,
-    MovementVisibility, ReachableMovement, ReachableMovementQuery, ReachableMovementTile,
-    TerrainMovementPlan, TerrainMovementQuery, TerrainMovementQueryError, UnitLogisticsOptions,
-    UnitLogisticsOptionsQuery, UnitMovedEvent, UnitMovementExecution, maximum_movement_units,
-    route_road_step_indices, stored_route_step_turns, terrain_entry_cost,
+    MerchantActionAvailability, MerchantDestinationOption, MoveMerchantToCityCommand,
+    MoveUnitCommand, MoveUnitError, MovementCost, MovementLogisticsError, MovementSearchMetrics,
+    MovementSearchWorkspace, MovementVisibility, ReachableMovement, ReachableMovementQuery,
+    ReachableMovementTile, TerrainMovementPlan, TerrainMovementQuery, TerrainMovementQueryError,
+    UnitLogisticsOptions, UnitLogisticsOptionsQuery, UnitMovedEvent, UnitMovementExecution,
+    maximum_movement_units, route_road_step_indices, stored_route_step_turns, terrain_entry_cost,
 };
 pub use outcome::{
     CulturalVictoryProgress, DominationThreat, DominationThreatLevel, DominationVictoryProgress,

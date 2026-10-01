@@ -48,11 +48,15 @@ void main() {
   final logistics = UnitLogisticsState(
     unitId: 'preview-commander',
     options: UnitLogisticsOptionsView(
+      movementUnitsPerPoint: 2,
+      merchantRouteAvailability: MerchantActionAvailabilityView.available,
+      merchantTravelAvailability: MerchantActionAvailabilityView.noDestination,
       stamp: testSessionStamp(),
       unitId: 'preview-commander',
       autoExplore: null,
       merchantRouteDestinations: const [
         MerchantDestinationOptionView(
+          estimatedTurns: 3,
           cityId: 'preview-city',
           totalCostUnits: 12,
         ),

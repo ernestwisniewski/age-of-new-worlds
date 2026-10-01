@@ -1,6 +1,4 @@
-use aonw_domain::{
-    City, CityId, GameState, MerchantTradeRoute, QueuedMovePath, Unit, UnitKind, UnitPosture,
-};
+use aonw_domain::{City, CityId, GameState, MerchantTradeRoute, QueuedMovePath, Unit, UnitKind};
 
 use super::TerrainMovementPlan;
 use super::auto_explore::validate_revision;
@@ -155,6 +153,7 @@ pub(super) fn route_destinations(
             .map(|plan| MerchantDestinationOption {
                 city_id: city.id().clone(),
                 total_cost_units: plan.total_cost().get(),
+                estimated_turns: plan.estimated_turns(),
             })
         })
         .collect()
@@ -185,6 +184,7 @@ pub(super) fn travel_destinations(
             .map(|plan| MerchantDestinationOption {
                 city_id: city.id().clone(),
                 total_cost_units: plan.total_cost().get(),
+                estimated_turns: plan.estimated_turns(),
             })
         })
         .collect()
@@ -255,12 +255,7 @@ fn validate_available(
     merchant: &Unit,
     kind: MerchantPlanKind,
 ) -> Result<(), MovementLogisticsError> {
-    let route_conflict =
-        kind == MerchantPlanKind::ExplicitTravel && merchant.merchant_trade_route().is_some();
-    if merchant.activity().blocks_manual_movement()
-        || merchant.posture() == UnitPosture::Fortified
-        || route_conflict
-    {
+    if super::merchant_availability::physical_blocker(merchant, kind).is_some() {
         return Err(MovementLogisticsError::new(
             CommandRejectionCode::UnitUnavailable,
         ));
@@ -268,7 +263,10 @@ fn validate_available(
     Ok(())
 }
 
-fn origin_city<'state>(state: &'state GameState, merchant: &Unit) -> Option<&'state City> {
+pub(super) fn origin_city<'state>(
+    state: &'state GameState,
+    merchant: &Unit,
+) -> Option<&'state City> {
     state.cities().iter().find(|city| {
         city.owner_player_id() == merchant.owner_player_id() && city.center() == merchant.position()
     })

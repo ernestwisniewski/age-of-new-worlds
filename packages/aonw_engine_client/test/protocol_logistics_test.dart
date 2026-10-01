@@ -56,6 +56,9 @@ void main() {
               'type': 'unitLogisticsOptions',
               'stamp': _stamp,
               'unitId': 'unit-1',
+              'movementUnitsPerPoint': 2,
+              'merchantRouteAvailability': 'available',
+              'merchantTravelAvailability': 'available',
               'autoExplore': {
                 'target': {'col': 3, 'row': 2},
                 'totalCostUnits': 12,
@@ -68,10 +71,10 @@ void main() {
                 },
               },
               'merchantRouteDestinations': [
-                {'cityId': 'city-2', 'totalCostUnits': 20},
+                {'cityId': 'city-2', 'totalCostUnits': 20, 'estimatedTurns': 3},
               ],
               'merchantTravelDestinations': [
-                {'cityId': 'city-3', 'totalCostUnits': 16},
+                {'cityId': 'city-3', 'totalCostUnits': 16, 'estimatedTurns': 2},
               ],
               'detachments': [
                 {
@@ -83,6 +86,12 @@ void main() {
             as AonwUnitLogisticsOptionsResult;
 
     expect(result.unitId, 'unit-1');
+    expect(result.movementUnitsPerPoint, 2);
+    expect(
+      result.merchantRouteAvailability,
+      AonwMerchantActionAvailability.available,
+    );
+    expect(result.merchantTravelDestinations.single.estimatedTurns, 2);
     expect(result.autoExplore?.target.col, 3);
     expect(result.autoExplore?.target.row, 2);
     expect(result.autoExplore?.searchMetrics.examinedEdges, 14);

@@ -19,6 +19,33 @@ The reviewed baseline is `engine/quality/performance_baseline.json`. Generate a
 candidate with `make engine-performance-snapshot`; never install it without
 reviewing why each changed signature or ceiling differs.
 
+### Merchant query metadata review, 2026-10-01
+
+Client API 46 adds required movement scale and Merchant availability metadata to
+logistics responses, plus native calendar-turn estimates to Merchant candidates.
+The existing non-Merchant logistics benchmark has no candidates; its three new
+fields add exactly 111 JSON bytes. This crosses the serializer's 512-byte buffer
+capacity and adds one reallocation with 512 allocated bytes.
+
+The reviewed changes affect only these three response workloads:
+`runtime/client_json_unit_logistics_options/1200/{1,64,512}`.
+
+| Ceiling | Previous | Reviewed |
+| --- | ---: | ---: |
+| Allocations | 18 | 18 |
+| Reallocations | 11 | 12 |
+| Allocated bytes | 4568 | 5080 |
+| Payload bytes | 496 | 607 |
+
+All 300 workloads, minimum iterations, provenance, and other structural ceilings
+remain unchanged. The 103 changed response signatures come from the API version
+and required metadata. A temporary benchmark-only normalization of those wire
+bytes reproduced every previous signature across all 141 runtime workloads.
+The benchmark source was then restored byte for byte, and two real reports
+produced identical stable measurements for all 300 workloads. Native state
+signatures and work counters retain their previous values; timing remains
+diagnostic.
+
 ## Complete runtime gate
 
 The hard latency gate measures accepted operations through the local

@@ -8,6 +8,7 @@ mod fog;
 pub(crate) use fog::visible_from_unit;
 mod logistics;
 mod merchant;
+mod merchant_availability;
 mod metrics;
 mod occupancy;
 mod options;
@@ -36,6 +37,7 @@ pub use logistics::{
     DetachmentOption, MerchantDestinationOption, MoveMerchantToCityCommand, MovementLogisticsError,
     UnitLogisticsOptions, UnitLogisticsOptionsQuery,
 };
+pub use merchant_availability::MerchantActionAvailability;
 pub use metrics::MovementSearchMetrics;
 pub(crate) use occupancy::MovementOccupancy;
 pub(crate) use planning_view::MovementPlanningView;

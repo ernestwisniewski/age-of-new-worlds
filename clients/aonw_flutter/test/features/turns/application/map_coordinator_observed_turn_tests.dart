@@ -205,6 +205,9 @@ final class _RetainedSelectedUnitSession
       );
     }
     return UnitLogisticsOptionsView(
+      movementUnitsPerPoint: 2,
+      merchantRouteAvailability: MerchantActionAvailabilityView.notMerchant,
+      merchantTravelAvailability: MerchantActionAvailabilityView.notMerchant,
       stamp: _observedPlayer(expectedRevision).stamp,
       unitId: unitId,
       autoExplore: null,

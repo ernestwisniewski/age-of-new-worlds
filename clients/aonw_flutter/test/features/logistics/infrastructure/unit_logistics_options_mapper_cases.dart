@@ -83,12 +83,33 @@ AonwUnitLogisticsOptionsResult _nativeOptions({
   String unitId = 'preview-commander',
   bool destination = false,
   bool travel = false,
+  int movementUnitsPerPoint = 2,
+  int estimatedTurns = 3,
+  int totalCostUnits = 4,
+  AonwMerchantActionAvailability? routeAvailability,
 }) {
-  const option = AonwMerchantDestinationOption(
+  final option = AonwMerchantDestinationOption(
+    estimatedTurns: estimatedTurns,
     cityId: 'city-2',
-    totalCostUnits: 4,
+    totalCostUnits: totalCostUnits,
   );
   return AonwUnitLogisticsOptionsResult(
+    movementUnitsPerPoint: movementUnitsPerPoint,
+    merchantRouteAvailability:
+        routeAvailability ??
+        (destination && !travel
+            ? AonwMerchantActionAvailability.available
+            : destination
+            ? AonwMerchantActionAvailability.noDestination
+            : AonwMerchantActionAvailability.notMerchant),
+    merchantTravelAvailability:
+        routeAvailability == AonwMerchantActionAvailability.notMerchant
+        ? AonwMerchantActionAvailability.notMerchant
+        : destination && travel
+        ? AonwMerchantActionAvailability.available
+        : destination || routeAvailability != null
+        ? AonwMerchantActionAvailability.noDestination
+        : AonwMerchantActionAvailability.notMerchant,
     stamp: stamp ?? _stamp(),
     unitId: unitId,
     autoExplore: null,

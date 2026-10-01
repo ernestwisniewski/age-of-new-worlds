@@ -8,10 +8,10 @@ use crate::{
 use super::{
     AutoExploreOptionDto, CityExpansionCandidateDto, CitySpecializationOptionDto,
     CityYieldContributionDto, ClientLogisticsEvidenceDto, ClientSessionStampDto,
-    DetachmentOptionDto, MerchantDestinationOptionDto, MovementStepViewDto, ProductionOptionDto,
-    ProductionRushQuoteDto, StrategicResourceAmountDto, StrategicResourceSourceDto,
-    UnitMovementExecutionDto, UnitProductionOptionDto, WorkerAutomationOptionDto,
-    WorkerImprovementOptionDto, YieldValueDto,
+    DetachmentOptionDto, MerchantActionAvailabilityDto, MerchantDestinationOptionDto,
+    MovementStepViewDto, ProductionOptionDto, ProductionRushQuoteDto, StrategicResourceAmountDto,
+    StrategicResourceSourceDto, UnitMovementExecutionDto, UnitProductionOptionDto,
+    WorkerAutomationOptionDto, WorkerImprovementOptionDto, YieldValueDto,
 };
 use super::{ResearchOptionDto, ScienceYieldBreakdownDto};
 
@@ -409,6 +409,12 @@ pub enum ClientQueryResultDto {
         stamp: ClientSessionStampDto,
         /// Queried unit.
         unit_id: String,
+        /// Fixed-point units per movement point.
+        movement_units_per_point: u32,
+        /// Engine-owned cyclic-route availability.
+        merchant_route_availability: MerchantActionAvailabilityDto,
+        /// Engine-owned one-time travel availability.
+        merchant_travel_availability: MerchantActionAvailabilityDto,
         /// Selected auto-exploration action, when legal.
         auto_explore: Option<AutoExploreOptionDto>,
         /// Valid cyclic merchant-route destinations.

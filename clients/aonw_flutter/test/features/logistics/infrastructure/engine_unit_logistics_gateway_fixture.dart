@@ -134,6 +134,9 @@ AonwClientResponse _optionsResponse() => _response({
     'stamp': _stampJson(),
     'unitId': 'preview-commander',
     'autoExplore': null,
+    'movementUnitsPerPoint': 2,
+    'merchantRouteAvailability': 'notMerchant',
+    'merchantTravelAvailability': 'notMerchant',
     'merchantRouteDestinations': <Object?>[],
     'merchantTravelDestinations': <Object?>[],
     'detachments': [

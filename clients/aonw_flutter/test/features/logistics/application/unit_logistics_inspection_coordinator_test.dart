@@ -15,6 +15,10 @@ void main() {
       () async {
         final stamp = testSessionStamp();
         final options = UnitLogisticsOptionsView(
+          movementUnitsPerPoint: 2,
+          merchantRouteAvailability: MerchantActionAvailabilityView.notMerchant,
+          merchantTravelAvailability:
+              MerchantActionAvailabilityView.notMerchant,
           stamp: stamp,
           unitId: 'worker',
           autoExplore: null,

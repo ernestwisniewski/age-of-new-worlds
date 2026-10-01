@@ -468,6 +468,11 @@ fn logistics_response() -> ClientResponseBodyDto {
         result: ClientQueryResultDto::UnitLogisticsOptions {
             stamp: stamp(),
             unit_id: "scout-1".to_owned(),
+            movement_units_per_point: 2,
+            merchant_route_availability:
+                aonw_contracts::client::MerchantActionAvailabilityDto::NotMerchant,
+            merchant_travel_availability:
+                aonw_contracts::client::MerchantActionAvailabilityDto::NotMerchant,
             auto_explore: Some(AutoExploreOptionDto {
                 target: coordinate(4, 3),
                 total_cost_units: 10,
