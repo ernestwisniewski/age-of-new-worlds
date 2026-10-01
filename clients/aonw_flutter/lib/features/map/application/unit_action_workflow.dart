@@ -34,6 +34,11 @@ final class UnitActionWorkflow {
   var _correlationId = 0;
   _UnitActionCommand? _command;
 
+  bool canExecute({
+    required GameSessionState state,
+    required UnitActionKindView action,
+  }) => _actionable(state, action) != null;
+
   void execute({
     required UnitActionKindView action,
     required UnitActionStateReader readState,

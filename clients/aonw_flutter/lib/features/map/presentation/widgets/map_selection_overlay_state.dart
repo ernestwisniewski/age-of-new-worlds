@@ -173,7 +173,7 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
             : null,
         onMerchantDestination: _merchantDestinationCallback,
         onCancelMerchantOrder: _merchantOrderCancelCallback,
-        onUnitAction: controller.executeUnitAction,
+        onUnitAction: _capturedUnitActionCallback(),
         onUnitLogistics: controller.executeUnitLogistics,
         onArmyDetach: _armyDetachCallback,
         onWorkerAction: controller.executeWorkerAction,
@@ -191,6 +191,22 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
         onInspectCityStructure: controller.inspectProduction,
         onArtifactAction: controller.executeArtifactAction,
       );
+
+  ValueChanged<UnitActionKindView> _capturedUnitActionCallback() {
+    final options = interaction.actionDeck?.options;
+    final intents = {
+      if (options != null)
+        for (final action in UnitActionKindView.values)
+          action: ?controller.captureUnitAction(
+            action,
+            expectedOptions: options,
+          ),
+    };
+    return (action) {
+      final intent = intents[action];
+      if (intent != null) controller.executeUnitActionIntent(intent: intent);
+    };
+  }
 
   VisibleUnitView? get _selectedUnit => interaction.selectedUnitId == null
       ? null

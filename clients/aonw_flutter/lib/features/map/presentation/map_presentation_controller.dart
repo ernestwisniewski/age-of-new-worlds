@@ -25,6 +25,8 @@ import '../../save_game/application/local_save_summary.dart';
 import '../../save_game/application/local_save_transfer.dart';
 import '../../turns/application/automatic_turn_policy.dart';
 import '../../turns/read_model/pending_turn_actions_view.dart';
+import '../../unit_actions/application/unit_action_intent.dart';
+import '../../unit_actions/read_model/unit_action_options_view.dart';
 import '../../unit_actions/read_model/unit_action_view.dart';
 import '../../workers/read_model/worker_view.dart';
 import '../application/city_planning_session_port.dart';
@@ -43,6 +45,7 @@ import 'map_interaction_audio.dart';
 
 part 'map_presentation_inspections.dart';
 part 'map_presentation_merchant_selection.dart';
+part 'map_presentation_unit_action_intents.dart';
 
 final class MapPresentationController extends ChangeNotifier {
   MapPresentationController({

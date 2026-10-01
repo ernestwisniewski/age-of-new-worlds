@@ -48,7 +48,9 @@ import '../../turns/read_model/pending_turn_actions_view.dart';
 import '../../turns/read_model/recipient_turn_view.dart';
 import '../../unit_actions/application/action_deck_state.dart';
 import '../../unit_actions/application/unit_action_command_runner.dart';
+import '../../unit_actions/application/unit_action_intent.dart';
 import '../../unit_actions/application/unit_action_options_workflow.dart';
+import '../../unit_actions/read_model/unit_action_options_view.dart';
 import '../../unit_actions/read_model/unit_action_view.dart';
 import '../../workers/application/worker_state.dart';
 import '../../workers/application/worker_workflow.dart';
@@ -97,6 +99,7 @@ part 'map_coordinator_turn_work.dart';
 part 'map_coordinator_view_mode.dart';
 part 'map_coordinator_viewer.dart';
 part 'map_coordinator_unit_action_options.dart';
+part 'map_coordinator_unit_action_intents.dart';
 part 'map_coordinator_unit_logistics_options.dart';
 part 'map_coordinator_updates.dart';
 

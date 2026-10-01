@@ -19,11 +19,20 @@ restores movement recorded by skip and clears its facts. A unit may accept the
 canonical cancel command without owning an order; the toolbar uses the explicit
 order fact to choose its presentation. No healing command is introduced.
 
+Routine toolbar callbacks capture the action, unit, actor, complete native stamp,
+session scope, query correlation and exact options at build time. Dispatch checks
+these facts again before entering the shared command workflow. A callback retained
+across A–B–A selection or a same-stamp reload cannot act on a newer query. A local
+decision that takes ownership of the toolbar also blocks that captured entry.
+The immediate action API remains available for intentional current-context input;
+the workflow still rechecks context after publishing pending state and after the
+command returns.
+
 The selected-unit query avoids adding fields to every map unit or publishing
 every owned unit again when turn permissions change. Existing snapshot/patch
 payloads, allocation ceilings, canonical state and replay result hashes remain
-unchanged. The behavior fingerprint remains 4, and saves/replays retain their
-existing compatibility. API 44 changes wire envelope version signatures only.
+unchanged by this query. API 44 retained behavior 4 and existing save/replay
+compatibility; it changed wire envelope version signatures only.
 
 Verification covers command/affordance agreement, lifecycle blockers, strict
 Rust and Dart contracts, native skip/cancel restoration, stale query rejection,
