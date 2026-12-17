@@ -10,6 +10,7 @@ import '../../turns/application/turn_presentation_queue.dart';
 import '../read_model/map_command_frame_view.dart';
 import '../read_model/map_scene.dart';
 import '../read_model/map_view_mode.dart';
+import '../read_model/pending_action_view.dart';
 import '../read_model/player_map_view.dart';
 import 'hex_inspection_state.dart';
 import 'map_interaction_state.dart';
@@ -44,7 +45,11 @@ final class GameSessionReady extends GameSessionState {
     MapViewMode viewMode = MapViewMode.graphic,
   }) => GameSessionReady(
     scene: scene,
-    interaction: MapInteractionState(viewMode: viewMode),
+    interaction: MapInteractionState(
+      viewMode: viewMode,
+      researchFocused:
+          scene.player.pendingAction is PendingResearchSelectionView,
+    ),
     turnPresentations: TurnPresentationQueue.start(scene.player.turn),
     turnAction: const TurnActionState(),
     research: ResearchState.loading(scene.player.stamp.revision),
@@ -184,13 +189,23 @@ final class GameSessionReady extends GameSessionState {
                     null,
           ),
           moveTargeting: false,
-          researchFocused: false,
+          researchFocused: _researchFocusFor(value),
           worker: interaction.worker?.copyWith(
             actionsOpen: false,
             clearPreview: true,
           ),
         )
       : interaction;
+
+  // A new decision opens once. Updates to the same turn must respect a
+  // local dismissal, even when a different command changed the revision.
+  bool _researchFocusFor(PlayerMapView value) {
+    if (value.pendingAction is! PendingResearchSelectionView) return false;
+    return recipient.actorPlayerId != value.actorPlayerId ||
+        recipient.turn != value.turn ||
+        recipient.pendingAction is! PendingResearchSelectionView ||
+        interaction.researchFocused;
+  }
 
   GameSessionReady withTurnPresentations(TurnPresentationQueue value) =>
       GameSessionReady(

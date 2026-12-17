@@ -140,6 +140,15 @@ void main() {
     _expectLobbySetup(network.setups.single);
     expect(find.byKey(const ValueKey('map-viewport')), findsOneWidget);
 
+    await tester.tap(find.byKey(const ValueKey('map-menu')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('map-save-exit')), findsNothing);
+    expect(find.byKey(const ValueKey('map-exit')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('map-exit-cancel')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('map-viewport')), findsOneWidget);
+    expect(network.setups, hasLength(1));
+
     Navigator.of(
       tester.element(find.byKey(const ValueKey('map-viewport'))),
     ).pop();

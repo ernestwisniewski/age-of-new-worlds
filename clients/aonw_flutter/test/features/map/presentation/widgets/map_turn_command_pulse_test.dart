@@ -26,7 +26,7 @@ void main() {
     await h.mount(tester);
     final key = _commandKey(tester);
     final element = tester.element(find.byKey(key));
-    expect(h.ready.interaction.researchFocused, isFalse);
+    expect(h.ready.interaction.researchFocused, isTrue);
     expect(find.byKey(const ValueKey('close-research')), findsOneWidget);
     expect(h.ready.turnAction.pendingWork.view!.actions, hasLength(2));
 

@@ -1,10 +1,10 @@
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../features/map/application/map_interaction_state.dart';
+import '../../features/map/presentation/camera/map_viewport_projection.dart';
 import '../../features/map/presentation/map_palette.dart';
 import '../../features/map/presentation/map_target_feedback.dart';
 import '../../features/map/read_model/map_view.dart';
@@ -21,8 +21,6 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
     isVisible = false;
   }
 
-  static const _selectionDashLength = 6.0;
-  static const _selectionGapLength = 4.0;
   static final _selectionGlowPaint = ui.Paint()
     ..color = MapPalette.selectionGlow
     ..style = ui.PaintingStyle.stroke
@@ -48,13 +46,12 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
   MapHexCoordinate? _cursor;
   MapHexCoordinate? _inspectionCoordinate;
   MapStaticRenderCache? _cache;
-  List<ui.Offset>? _selectionCorners;
   ui.Path? _selectionPath;
   ui.Path? _hoverPath;
   ui.Offset? _hoverCenter;
   MapTargetFeedbackView? _feedback;
-  final _attackTargets =
-      <({ui.Path path, ui.Offset center, MapTargetFeedbackView feedback})>[];
+  final _attackTargets = <MapHexCoordinate, ui.Path>{};
+  ui.Color? _actorColor;
   var _updateCount = 0;
   var _cursorUpdateCount = 0;
 
@@ -71,12 +68,20 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
   MapTargetFeedbackView? get debugTargetFeedback => _feedback;
 
   @visibleForTesting
-  ui.Rect? get debugSelectionBounds => _selectionPath?.getBounds();
+  ui.Rect? get debugSelectionBounds {
+    final bounds = _selectionPath?.getBounds();
+    if (bounds == null) return null;
+    return ui.Rect.fromLTRB(
+      bounds.left,
+      bounds.top * _perspective,
+      bounds.right,
+      bounds.bottom * _perspective,
+    );
+  }
 
   @visibleForTesting
-  List<MapHexCoordinate> get debugAttackTargets => List.unmodifiable(
-    _attackTargets.map((target) => target.feedback.coordinate),
-  );
+  List<MapHexCoordinate> get debugAttackTargets =>
+      List.unmodifiable(_attackTargets.keys);
 
   void applySelection(
     MapStaticRenderCache cache,
@@ -94,12 +99,14 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
     _player = player;
     _cache = cache;
     final selected = _disclosedSelection(interaction.selected, map, player);
-    _selectionCorners = selected == null
-        ? null
-        : mapProjectedTopFaceCorners(cache, selected);
-    _selectionPath = selected == null
-        ? null
-        : mapProjectedTopFacePath(cache, selected);
+    _actorColor = null;
+    for (final participant in player.participants) {
+      if (participant.id == player.actorPlayerId) {
+        _actorColor = ui.Color(participant.colorValue);
+        break;
+      }
+    }
+    _selectionPath = selected == null ? null : _boardPath(cache, selected);
     _syncAttackTargets(cache, interaction, player, map);
     _syncHover();
     _updateCount += 1;
@@ -129,7 +136,7 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
     _cursor = null;
     _inspectionCoordinate = null;
     _cache = null;
-    _selectionCorners = null;
+    _actorColor = null;
     _selectionPath = null;
     _hoverPath = null;
     _hoverCenter = null;
@@ -159,12 +166,19 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
       return;
     }
     _feedback = feedback;
-    _hoverPath = mapProjectedTopFacePath(
-      cache,
-      feedback.coordinate,
-      scale: 0.9,
+    // Keep passive selection clear. Pointer hover and explicit inspection
+    // show the magnifier without obscuring a newly focused unit at rest.
+    if (feedback.kind == MapTargetFeedbackKind.inspect &&
+        _cursor == null &&
+        _inspectionCoordinate == null) {
+      _hoverPath = null;
+      _hoverCenter = null;
+      return;
+    }
+    _hoverPath = _boardPath(cache, feedback.coordinate, scale: 0.9);
+    _hoverCenter = _boardPoint(
+      mapProjectedTopFaceCenter(cache, feedback.coordinate),
     );
-    _hoverCenter = mapProjectedTopFaceCenter(cache, feedback.coordinate);
   }
 
   void _clearHover() {
@@ -182,26 +196,34 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
 
   @override
   void render(ui.Canvas canvas) {
-    for (final target in _attackTargets) {
-      paintMapTargetFeedback(
-        canvas,
-        target.path,
-        target.center,
-        target.feedback,
-      );
+    // Match HexGrid's transform. Scaling just the corners would leave
+    // borders, dots and glyphs taller than their original board markers.
+    canvas
+      ..save()
+      ..scale(1, _perspective);
+    for (final target in _attackTargets.values) {
+      paintAttackTarget(canvas, target);
     }
     final selection = _selectionPath;
-    final corners = _selectionCorners;
-    if (selection != null && corners != null) {
-      _paintDashedPolygon(canvas, corners, _selectionGlowPaint);
-      _paintDashedPolygon(canvas, corners, _selectionBackingPaint);
-      _paintDashedPolygon(canvas, corners, _selectionHighlightPaint);
+    if (selection != null) {
+      canvas
+        ..drawPath(selection, _selectionGlowPaint)
+        ..drawPath(selection, _selectionBackingPaint)
+        ..drawPath(selection, _selectionHighlightPaint);
     }
     final hover = _hoverPath;
     final center = _hoverCenter;
     final feedback = _feedback;
-    if (hover == null || center == null || feedback == null) return;
-    paintMapTargetFeedback(canvas, hover, center, feedback);
+    if (hover != null && center != null && feedback != null) {
+      paintMapTargetFeedback(
+        canvas,
+        hover,
+        center,
+        feedback,
+        actorColor: _actorColor,
+      );
+    }
+    canvas.restore();
   }
 
   void _syncAttackTargets(
@@ -216,60 +238,8 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
       player: player,
       interaction: interaction,
     )) {
-      _attackTargets.add((
-        path: mapProjectedTopFacePath(cache, coordinate, scale: 0.9),
-        center: mapProjectedTopFaceCenter(cache, coordinate),
-        feedback: MapTargetFeedbackView(
-          coordinate: coordinate,
-          kind: MapTargetFeedbackKind.attack,
-          status: MapTargetFeedbackStatus.available,
-        ),
-      ));
+      _attackTargets[coordinate] = _boardPath(cache, coordinate);
     }
-  }
-}
-
-void _paintDashedPolygon(
-  ui.Canvas canvas,
-  List<ui.Offset> corners,
-  ui.Paint paint,
-) {
-  for (var index = 0; index < corners.length; index += 1) {
-    _paintDashedLine(
-      canvas,
-      corners[index],
-      corners[(index + 1) % corners.length],
-      paint,
-    );
-  }
-}
-
-void _paintDashedLine(
-  ui.Canvas canvas,
-  ui.Offset from,
-  ui.Offset to,
-  ui.Paint paint,
-) {
-  final delta = to - from;
-  final length = delta.distance;
-  if (length <= 0) return;
-  final direction = delta / length;
-  var distance = 0.0;
-  var drawing = true;
-  while (distance < length) {
-    final segment = drawing
-        ? MapSelectionLayerComponent._selectionDashLength
-        : MapSelectionLayerComponent._selectionGapLength;
-    final end = math.min(distance + segment, length);
-    if (drawing) {
-      canvas.drawLine(
-        from + direction * distance,
-        from + direction * end,
-        paint,
-      );
-    }
-    distance = end;
-    drawing = !drawing;
   }
 }
 
@@ -282,4 +252,18 @@ MapHexCoordinate? _disclosedSelection(
   return player.fog.visibilityAt(coordinate) == MapFogVisibilityView.hidden
       ? null
       : coordinate;
+}
+
+const _perspective = MapViewportProjection.perspectiveY;
+
+ui.Offset _boardPoint(ui.Offset point) =>
+    ui.Offset(point.dx, point.dy / _perspective);
+
+ui.Path _boardPath(
+  MapStaticRenderCache cache,
+  MapHexCoordinate coordinate, {
+  double scale = 1,
+}) {
+  final corners = mapProjectedTopFaceCorners(cache, coordinate, scale: scale);
+  return mapPathFromCorners(corners.map(_boardPoint).toList(growable: false));
 }

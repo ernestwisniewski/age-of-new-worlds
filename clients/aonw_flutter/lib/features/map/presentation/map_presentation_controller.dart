@@ -211,6 +211,8 @@ final class MapPresentationController extends ChangeNotifier {
 
   void saveLocalGame() => _coordinator.saveLocalGame();
 
+  Future<bool> saveLocalGameAndWait() => _coordinator.saveLocalGameAndWait();
+
   void hover(MapHexCoordinate? coordinate) => _coordinator.hover(coordinate);
 
   void select(MapHexCoordinate? coordinate) => _interactionAudio.perform(
@@ -350,6 +352,8 @@ final class MapPresentationController extends ChangeNotifier {
   );
 
   bool get hasPrimaryManualDecision => _coordinator.hasPrimaryManualDecision;
+
+  void reopenTurnResearch() => _coordinator.reopenTurnResearch();
 
   void closeTurnResearch() => _coordinator.closeTurnResearch();
 

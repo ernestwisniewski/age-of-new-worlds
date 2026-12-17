@@ -41,104 +41,70 @@ void researchCancellationTests() {
     expect(h.session.endTurnCalls, 0);
   });
 
+  for (final escape in [false, true]) {
+    testWidgets(
+      'deferring with ${escape ? 'escape' : 'close'} preserves required research',
+      (tester) async {
+        final h = _Harness(actions: [_research], requiredResearch: true);
+        _currentResearchWork(h);
+        await h.mount(tester, settle: false);
+        final recipient = h.ready.recipient;
+        if (escape) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        } else {
+          await tester.tap(find.byKey(const ValueKey('close-research')));
+        }
+        await _pumpResearchUi(tester);
+        expect(find.byKey(const ValueKey('close-research')), findsNothing);
+        expect(
+          find.byKey(const ValueKey('map-bottom-dock-layer')),
+          findsOneWidget,
+        );
+        expect(h.ready.interaction.researchFocused, isFalse);
+        expect(h.ready.recipient, same(recipient));
+        expect(
+          h.ready.recipient.pendingAction,
+          isA<PendingResearchSelectionView>(),
+        );
+        await tester.pump(const Duration(seconds: 10));
+        expect(find.byKey(const ValueKey('close-research')), findsNothing);
+        await tester.tap(find.byKey(const ValueKey('open-research')));
+        await _pumpResearchUi(tester);
+        expect(
+          find.byKey(const ValueKey('research-selection-required')),
+          findsOneWidget,
+        );
+        expect(h.ready.recipient, same(recipient));
+        expect(h.session.researchCancellationCalls, 0);
+        expect(h.session.researchCommandCalls, 0);
+        expect(h.session.endTurnCalls, 0);
+      },
+    );
+  }
+
   testWidgets(
-    'required research closes after acknowledgement without automatic reopening',
+    'switching to another HUD panel defers required research locally',
     (tester) async {
       final h = _Harness(actions: [_research], requiredResearch: true);
-      final response = Completer<ResearchCommandResultView>();
-      h.session.researchCancellationHandler = (_) => response.future;
       _currentResearchWork(h);
       await h.mount(tester, settle: false);
-      await tester.tap(find.byKey(const ValueKey('close-research')));
-      await tester.pump();
-      expect(h.session.researchCancellationCalls, 1);
-      expect(
-        h.ready.recipient.pendingAction,
-        isA<PendingResearchSelectionView>(),
-      );
-      expect(
-        tester
-            .widget<AonwIconButton>(
-              find.byKey(const ValueKey('close-research')),
-            )
-            .onPressed,
-        isNull,
-      );
-      response.complete(_cancelledResearch());
+      final hudState = tester.state(find.byType(MapHudPanels));
+      final recipient = h.ready.recipient;
+      await tester.tap(find.byKey(const ValueKey('open-objectives')));
       await _pumpResearchUi(tester);
-      expect(h.ready.recipient.pendingAction, isNull);
+      expect(tester.state(find.byType(MapHudPanels)), same(hudState));
+      expect(find.byKey(const ValueKey('close-objectives')), findsOneWidget);
       expect(find.byKey(const ValueKey('close-research')), findsNothing);
-      final queries = h.session.pendingTurnActionsRevisions.length;
-      await tester.pump(const Duration(seconds: 10));
+      await tester.tap(find.byKey(const ValueKey('close-objectives')));
       await _pumpResearchUi(tester);
       expect(find.byKey(const ValueKey('close-research')), findsNothing);
-      expect(h.session.pendingTurnActionsRevisions, hasLength(queries));
+      expect(h.ready.recipient, same(recipient));
+      expect(h.session.researchCancellationCalls, 0);
+      expect(h.session.researchCommandCalls, 0);
       expect(h.session.endTurnCalls, 0);
-      await tester.tap(find.byKey(const ValueKey('open-research')));
-      await _pumpResearchUi(tester);
-      expect(find.byKey(const ValueKey('close-research')), findsOneWidget);
-      expect(h.session.researchCancellationCalls, 1);
     },
   );
-
-  testWidgets('another HUD panel opens after required research is cancelled', (
-    tester,
-  ) async {
-    final h = _Harness(actions: [_research], requiredResearch: true);
-    final response = Completer<ResearchCommandResultView>();
-    h.session.researchCancellationHandler = (_) => response.future;
-    _currentResearchWork(h);
-    await h.mount(tester, settle: false);
-    final hudState = tester.state(find.byType(MapHudPanels));
-    await tester.tap(find.byKey(const ValueKey('open-objectives')));
-    await tester.pump();
-    expect(h.session.researchCancellationCalls, 1);
-    expect(find.byKey(const ValueKey('close-objectives')), findsNothing);
-    expect(find.byKey(const ValueKey('close-research')), findsOneWidget);
-    response.complete(_cancelledResearch());
-    await _pumpResearchUi(tester);
-    expect(tester.state(find.byType(MapHudPanels)), same(hudState));
-    expect(find.byKey(const ValueKey('close-objectives')), findsOneWidget);
-    expect(find.byKey(const ValueKey('close-research')), findsNothing);
-    expect(h.session.researchCancellationCalls, 1);
-  });
-
-  testWidgets('rejected cancellation keeps the panel open and permits retry', (
-    tester,
-  ) async {
-    final h = _Harness(actions: [_research], requiredResearch: true);
-    h.session.researchCancellationHandler = (_) async =>
-        const ResearchCommandResultView.rejected(
-          rejectionCode: ResearchRejectionCodeView.staleRevision,
-        );
-    _currentResearchWork(h);
-    await h.mount(tester, settle: false);
-    await tester.tap(find.byKey(const ValueKey('close-research')));
-    await _pumpResearchUi(tester);
-    expect(find.byKey(const ValueKey('close-research')), findsOneWidget);
-    expect(h.ready.research.failure, isNotNull);
-    expect(
-      h.ready.recipient.pendingAction,
-      isA<PendingResearchSelectionView>(),
-    );
-    h.session.researchCancellationHandler = (_) async => _cancelledResearch();
-    await tester.tap(find.byKey(const ValueKey('close-research')));
-    await _pumpResearchUi(tester);
-    expect(find.byKey(const ValueKey('close-research')), findsNothing);
-    expect(h.session.researchCancellationCalls, 2);
-  });
 }
-
-ResearchCommandResultView _cancelledResearch() =>
-    ResearchCommandResultView.accepted(
-      player: PlayerMapView.preview(
-        actorPlayerId: 'preview-player',
-        stamp: testSessionStamp(revision: 1),
-        turn: 1,
-        pendingAction: null,
-        units: [testVisibleUnit()],
-      ),
-    );
 
 void _currentResearchWork(_Harness h) {
   h.session.pendingTurnActionsResult = null;

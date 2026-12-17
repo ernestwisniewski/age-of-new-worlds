@@ -55,7 +55,7 @@ extension WorkerWorkflowSelection on WorkerWorkflow {
 }
 
 bool _canOpenWorkerActions(GameSessionReady current) {
-  if (current.recipient.pendingAction is PendingResearchSelectionView) {
+  if (current.interaction.researchFocused) {
     return false;
   }
   final worker = current.interaction.worker;

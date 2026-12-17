@@ -451,6 +451,9 @@
   "replayControls": "Commandes de rediffusion",
   "playReplay": "Lire la rediffusion",
   "pauseReplay": "Mettre la rediffusion en pause",
+  "saveAndExit": "Enregistrer et quitter",
+  "exitWithoutSaving": "Quitter sans enregistrer",
+  "unsavedGameWarning": "Si vous quittez sans enregistrer, vous perdrez les modifications depuis la dernière sauvegarde.",
   "backToMenu": "Retour au menu principal",
   "replayProgress": "{position} sur {entryCount}",
   "@replayProgress": {

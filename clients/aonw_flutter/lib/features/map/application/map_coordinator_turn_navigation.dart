@@ -10,26 +10,14 @@ extension MapCoordinatorTurnNavigation on MapCoordinator {
     bool Function()? focusAvailable,
     void Function(PendingTurnActionView)? onFocused,
   }) async {
-    var available = inputAvailable;
-    if (automatic == null && _requiredTurnResearch) {
-      final prepared = await _prepareResearchTurnTarget(
-        step,
-        target,
-        inputAvailable,
-        focusAvailable ?? inputAvailable,
-      );
-      if (prepared == null) return;
-      target = prepared.target;
-      if (prepared.cancelled) available = focusAvailable ?? inputAvailable;
-    }
     void focused(PendingTurnActionView action) {
-      if (focusAvailable?.call() ?? available()) onFocused?.call(action);
+      if (focusAvailable?.call() ?? inputAvailable()) onFocused?.call(action);
     }
 
     if (endWhenEmpty &&
         target == null &&
         automatic == null &&
-        available() &&
+        inputAvailable() &&
         await _focusPrimaryTurnDecision(focused)) {
       return;
     }
@@ -38,9 +26,24 @@ extension MapCoordinatorTurnNavigation on MapCoordinator {
       target: target,
       endWhenEmpty: endWhenEmpty,
       automatic: automatic,
-      inputAvailable: available,
+      inputAvailable: inputAvailable,
       focusAvailable: focusAvailable,
       onFocused: onFocused,
+    );
+  }
+
+  void reopenTurnResearch() {
+    final current = _turnNavigationState();
+    if (current == null ||
+        current.recipient.pendingAction is! PendingResearchSelectionView ||
+        current.interaction.researchFocused) {
+      return;
+    }
+    _interactionGeneration += 1;
+    _setState(
+      current.withInteraction(
+        current.interaction.copyWith(researchFocused: true),
+      ),
     );
   }
 

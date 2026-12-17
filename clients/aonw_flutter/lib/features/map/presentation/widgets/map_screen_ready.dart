@@ -72,9 +72,7 @@ final class _ReadyMap extends StatelessWidget {
       scene.player.controlledCityById(interaction.production!.cityId) != null;
 
   bool get _turnResearchOpen =>
-      !controller.readOnly &&
-      (interaction.researchFocused ||
-          scene.player.pendingAction is PendingResearchSelectionView);
+      !controller.readOnly && interaction.researchFocused;
 
   bool get _turnProductionOpen =>
       _productionOpen && interaction.production?.catalogOpen == true;
@@ -197,6 +195,8 @@ final class _ReadyMap extends StatelessWidget {
           onFinished: controller.completeTurnPresentation,
         ),
       ..._mapActions(context),
+      if (onReturnToMenu case final leave? when !controller.readOnly)
+        _menu(context, leave),
       if (!_turnProductionOpen && !_turnResearchOpen)
         Positioned.fill(
           key: const ValueKey('map-bottom-dock-layer'),
@@ -219,6 +219,25 @@ final class _ReadyMap extends StatelessWidget {
     ],
   );
 
+  Widget _menu(BuildContext context, VoidCallback leave) => Positioned(
+    top: MediaQuery.paddingOf(context).top + 5,
+    left: MediaQuery.paddingOf(context).left + 10,
+    child: MapGamepadRegion(
+      section: MapHudSection.menu,
+      child: _MapMenuButton(
+        enabled:
+            interactionEnabled &&
+            !_blocksGameplay &&
+            !localSave.inFlight &&
+            !localAiTurn.blocksGameplay &&
+            !turnAction.inFlight &&
+            !interaction.movementPending,
+        controller: controller,
+        onReturnToMenu: leave,
+      ),
+    ),
+  );
+
   List<Widget> _mapActions(BuildContext context) => [
     if (onOpenSettings case final openSettings?)
       Positioned(
@@ -237,15 +256,10 @@ final class _ReadyMap extends StatelessWidget {
           ),
         ),
       ),
-    Positioned(
-      top:
-          AonwHudSideMenuLayout.top(context) +
-          AonwHudSideMenuLayout.extent +
-          AonwHudSideMenuLayout.itemGap,
-      left: AonwHudSideMenuLayout.left(context),
-      child: const AonwHudSideMenuSeparator(),
-    ),
-    if (!controller.readOnly)
+    ..._separators(context),
+    if (!controller.readOnly &&
+        controller.networkConnection.phase ==
+            NetworkGameConnectionPhase.inactive)
       Positioned(
         top: AonwHudSideMenuLayout.actionTop(context, AonwHudSideAction.save),
         left: AonwHudSideMenuLayout.actionLeft(context, AonwHudSideAction.save),
@@ -276,6 +290,29 @@ final class _ReadyMap extends StatelessWidget {
         ),
       ),
     ),
+  ];
+
+  List<Widget> _separators(BuildContext context) => [
+    Positioned(
+      top:
+          AonwHudSideMenuLayout.top(context) +
+          (AonwHudFrame.verticalRail(context)
+              ? 48
+              : AonwHudSideMenuLayout.extent + AonwHudSideMenuLayout.itemGap),
+      left: AonwHudSideMenuLayout.left(context),
+      child: const AonwHudSideMenuSeparator(),
+    ),
+    if (AonwHudFrame.verticalRail(context))
+      Positioned(
+        top:
+            AonwHudSideMenuLayout.actionTop(
+              context,
+              AonwHudSideAction.objectives,
+            ) +
+            48,
+        left: AonwHudSideMenuLayout.left(context),
+        child: const AonwHudSideMenuSeparator(),
+      ),
   ];
 
   List<Widget> _featureOverlays() => [

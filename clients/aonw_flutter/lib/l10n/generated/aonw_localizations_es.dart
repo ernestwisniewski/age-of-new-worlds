@@ -870,6 +870,16 @@ class AonwLocalizationsEs extends AonwLocalizations {
   String get pauseReplay => 'Pausar repetición';
 
   @override
+  String get saveAndExit => 'Guardar y salir';
+
+  @override
+  String get exitWithoutSaving => 'Salir sin guardar';
+
+  @override
+  String get unsavedGameWarning =>
+      'Si sales sin guardar, perderás los cambios desde la última partida guardada.';
+
+  @override
   String get backToMenu => 'Volver al menú principal';
 
   @override

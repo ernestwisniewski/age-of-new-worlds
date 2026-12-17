@@ -15,6 +15,7 @@ import '../../features/map/read_model/map_view_mode.dart';
 import 'map_canvas_clip.dart';
 import 'map_path_regions.dart';
 
+part 'map_grid_layer.dart';
 part 'map_terrain_regions.dart';
 
 typedef MapStaticRenderIdentity = ({
@@ -36,11 +37,10 @@ final class MapStaticRenderCache {
     required this.elevationWallRegions,
     required this.terrainPaths,
     required this.terrainRegions,
-    required this.gridPath,
-    required this.gridRegions,
+    required MapView map,
     required this.clipPath,
     required this.size,
-  });
+  }) : _map = map;
 
   factory MapStaticRenderCache.build(MapView map) {
     final geometry = AonwOddQFlatTopGeometry(
@@ -58,16 +58,12 @@ final class MapStaticRenderCache {
       projection,
       wallRegions,
     );
-    final gridRegions = MapPathRegionBuilder<int>();
-    final gridPath = ui.Path();
     for (final tile in map.tiles) {
       final hex = aonwProjectedHexPath(projection, tile.coordinate);
       tilePaths[tile.coordinate] = hex;
       terrainPaths
           .putIfAbsent(tile.displayTerrain, ui.Path.new)
           .addPath(hex, ui.Offset.zero);
-      gridPath.addPath(hex, ui.Offset.zero);
-      gridRegions.add(0, hex);
     }
     return MapStaticRenderCache._(
       identity: (
@@ -83,8 +79,7 @@ final class MapStaticRenderCache {
       elevationWallRegions: wallRegions.build(),
       terrainPaths: Map.unmodifiable(terrainPaths),
       terrainRegions: _buildTerrainRegions(map, tilePaths),
-      gridPath: gridPath,
-      gridRegions: gridRegions.build(),
+      map: map,
       clipPath: aonwProjectedMapClipPath(map, projection),
       size: ui.Size(
         bounds.width,
@@ -101,8 +96,10 @@ final class MapStaticRenderCache {
   final MapPathRegions<int> elevationWallRegions;
   final Map<MapTerrain, ui.Path> terrainPaths;
   final List<MapTerrainRegion> terrainRegions;
-  final ui.Path gridPath;
-  final MapPathRegions<int> gridRegions;
+  ui.Path get gridPath => clipPath;
+  final MapView _map;
+  // Do not allocate thousands of edge segments when both options are off.
+  late final gridRegions = _gridRegions(_map, projection);
   final ui.Path clipPath;
   final ui.Size size;
 }
@@ -338,69 +335,6 @@ final class MapReferenceLayerComponent extends Component
     if (isMounted && game.isAttached && game.paused) {
       game.stepEngine(stepTime: 0);
     }
-  }
-}
-
-final class MapGridLayerComponent extends Component with HasVisibility {
-  MapGridLayerComponent() : super(priority: 20) {
-    isVisible = false;
-  }
-
-  final _paint = ui.Paint()
-    ..color = MapPalette.grid
-    ..style = ui.PaintingStyle.stroke
-    ..strokeWidth = 1.2;
-  MapStaticRenderCache? _cache;
-  var _cacheUpdateCount = 0;
-  var _gridVisible = false;
-  var _renderedRegionCount = 0;
-  late final _passes = [(0, _paint)];
-
-  @visibleForTesting
-  int get debugRenderedRegionCount => _renderedRegionCount;
-
-  @visibleForTesting
-  int get debugCacheUpdateCount => _cacheUpdateCount;
-
-  @visibleForTesting
-  bool get debugGridVisible => _gridVisible;
-
-  @visibleForTesting
-  MapStaticRenderIdentity? get debugIdentity => _cache?.identity;
-
-  bool setGridVisible(bool visible) {
-    if (_gridVisible == visible) return false;
-    _gridVisible = visible;
-    _updateVisibility();
-    return true;
-  }
-
-  void applyCache(MapStaticRenderCache cache) {
-    if (_cache?.identity == cache.identity) return;
-    _cache = cache;
-    _cacheUpdateCount += 1;
-    _updateVisibility();
-  }
-
-  void clearCache() {
-    _cache = null;
-    isVisible = false;
-  }
-
-  void _updateVisibility() {
-    isVisible = _cache != null && _gridVisible;
-  }
-
-  @override
-  void render(ui.Canvas canvas) {
-    _renderedRegionCount = 0;
-    final cache = _cache;
-    if (cache == null) return;
-    _renderedRegionCount = renderMapPathRegions(
-      canvas,
-      cache.gridRegions,
-      _passes,
-    );
   }
 }
 

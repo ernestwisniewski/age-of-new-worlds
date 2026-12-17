@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
@@ -46,7 +47,7 @@ final class ResourceOverlay extends StatelessWidget {
       Positioned(
         key: const ValueKey('resource-strip-position'),
         top: MediaQuery.paddingOf(context).top + 6,
-        left: 8,
+        left: AonwHudFrame.reservesMenu(context) ? 84 : 8,
         right: 8,
         child: Align(
           alignment: Alignment.topRight,

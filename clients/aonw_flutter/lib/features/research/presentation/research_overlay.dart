@@ -8,6 +8,7 @@ import '../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../design_system/widgets/aonw_icon_button.dart';
 import '../../../design_system/widgets/aonw_panel.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
+import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../../onboarding/presentation/first_turn_guide_targets.dart';
@@ -95,6 +96,7 @@ final class ResearchOverlay extends StatelessWidget {
         onPressed: onOpenChanged == null ? null : () => onOpenChanged!(!open),
         active: open,
         icon: const Icon(Icons.science),
+        mapIcon: AonwToolbarIconData.science,
       ),
     ),
   );

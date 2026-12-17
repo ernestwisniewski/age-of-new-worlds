@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../design_system/aonw_tokens.dart';
-import '../../../design_system/widgets/aonw_menu_backdrop.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/presentation/map_presentation_controller.dart';
 import '../application/local_game_catalog.dart';
 import '../application/local_game_session_port.dart';
+import 'expedition_frame.dart';
 import 'local_game_launch_mode.dart';
 import 'new_game_opponent_setup.dart';
 import 'new_game_review_step.dart';
@@ -76,32 +75,26 @@ final class _NewGameScreenState extends State<NewGameScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
-    final title = _reviewing
-        ? l10n.gameSummaryTitle
-        : widget.initialMode == LocalGameLaunchModeView.hotseat
-        ? l10n.hotseatSetupTitle
-        : l10n.singlePlayerSetupTitle;
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(title),
-        backgroundColor: Colors.transparent,
-        scrolledUnderElevation: 0,
+    final mapName = l10n.localScenarioName(_scenario.id.name);
+    final playerCount = _activeOpponents.length + 1;
+    return ExpeditionFrame(
+      mode: widget.initialMode,
+      reviewing: _reviewing,
+      starting: _starting,
+      mapName: mapName,
+      mapDetails: l10n.mapSetupDetails(
+        mapName,
+        _scenario.columns,
+        _scenario.rows,
+        playerCount,
       ),
-      body: AonwMenuBackdrop(
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              key: ValueKey(_reviewing),
-              padding: const EdgeInsets.all(AonwSpacing.lg),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 760),
-                child: _reviewing ? _reviewStep() : _setupStep(),
-              ),
-            ),
-          ),
-        ),
-      ),
+      seats: l10n.lobbySeatCount(playerCount, _scenario.maximumPlayers),
+      onReviewChanged: (value) => setState(() {
+        _reviewing = value;
+        _failed = false;
+      }),
+      onStart: _start,
+      child: _reviewing ? _reviewStep() : _setupStep(),
     );
   }
 
@@ -129,10 +122,6 @@ final class _NewGameScreenState extends State<NewGameScreen> {
     onFogChanged: (value) => setState(() => _fogEnabled = value),
     onTurnModeChanged: (value) => setState(() => _turnMode = value),
     onPaceChanged: (value) => setState(() => _selectedPace = value),
-    onContinue: () => setState(() {
-      _reviewing = true;
-      _failed = false;
-    }),
   );
 
   Widget _reviewStep() => NewGameReviewStep(
@@ -141,17 +130,11 @@ final class _NewGameScreenState extends State<NewGameScreen> {
     humanCountry: _humanCountry,
     opponents: _activeOpponents,
     fogEnabled: _fogEnabled,
-    selectedPace: _selectedPace,
+    selectedPace: _paceProfile,
     turnMode: widget.initialMode == LocalGameLaunchModeView.hotseat
         ? LocalTurnModeView.sequential
         : _turnMode,
-    starting: _starting,
     failed: _failed,
-    onBack: () => setState(() {
-      _reviewing = false;
-      _failed = false;
-    }),
-    onStart: _start,
   );
 
   void _changeHumanCountry(LocalPlayerCountryView value) {

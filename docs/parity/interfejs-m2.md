@@ -1,0 +1,37 @@
+# M2. Przygotowanie wyprawy, mapa i wyjście z gry
+
+Stan z 18 grudnia 2026 r. Punktem odniesienia jest archiwum `aonw` w wersji `c6473641`. Zmiany dotyczą klienta Flutter po [przywróceniu startu na pięciu mapach](start-m0-m1.md) w `261a122f`. Nie zmieniają protokołu, formatu zapisu ani zasad rozgrywki.
+
+## Od menu do mapy
+
+W trybach Single i Hotseat wróciły tło i nagłówek wyprawy, dwa etapy, karty w rozwijanym wyborze mapy oraz stały pasek na dole. Tryb nadal wybiera się w menu głównym. Zachowano nowe ustawienia, w tym skład i parametry AI. Rozmieszczenie przycisków zależy od szerokości dostępnej w oknie gry.
+
+| Przygotowanie | Pierwsza tura na Starterze | Powrót do menu |
+|---|---|---|
+| ![Plan wyprawy](../../clients/aonw_flutter/test/features/local_game/presentation/goldens/setup_singlePlayer_phone.png) | ![Zaznaczony wojownik](m2/starter_phone.png) | ![Zapis i wyjście](m2/exit_phone.png) |
+
+Dwa ostatnie kadry pochodzą z testu Fluttera na macOS ARM64 z natywnym silnikiem Rust i widokiem 390 × 844. [Archiwalny kadr](reference-map/phone_map.png) przedstawia późniejszą turę z miastem. Do porównania całego ekranu trzeba jeszcze odtworzyć tę samą turę, kamerę, widoczność i zaznaczenie.
+
+- Przycisk Menu wrócił do lewego górnego rogu. Pasek zasobów rezerwuje dla niego miejsce. Boczny pasek zachowuje kolejność podstawowych ikon i udostępnia nowsze akcje.
+- [Wyjście z gry](../../clients/aonw_flutter/test/app/navigation/aonw_router_map_exit.dart) pozwala zapisać lokalną partię, zrezygnować z zapisu albo wrócić na mapę. Błąd zapisu zostawia gracza w oknie z możliwością ponowienia. W grze online okno podaje stan połączenia przy otwarciu i ukrywa lokalny zapis.
+- [Zamknięcie badań](../../clients/aonw_flutter/test/features/map/application/map_coordinator_turn_research_test.dart) i przejście do innego panelu zmieniają tylko stan Fluttera. Gracz nadal może wrócić do wymaganej decyzji. Samo przejście nie wysyła rozkazu ani nie zwiększa rewizji meczu.
+
+## Zgodność map i oznaczeń
+
+| Zakres | Wynik |
+|---|---|
+| [Dane pięciu map](../../tool/check_reference_maps.py) | 2624 heksy i 11 celów. Trzy pola terenu wyliczane przez Rust sprawdza osobno [test natywnego odczytu](../../clients/aonw_flutter/test/features/map/infrastructure/native_reference_maps_test.dart). |
+| Tekstury | Na Dravonii, Terenos i Verdantii 16 stron JPEG ma identyczną zawartość i położenie. Sześć stron Myranth zachowuje poprawkę dolnego brzegu dla nieparzystych kolumn oraz archiwalne próbki koloru wszystkich 475 heksów. Starter nie miał tekstury JPEG w archiwum. |
+| Geometria | Przywrócono grubość siatki, pojedyncze rysowanie wspólnych krawędzi i ściany wysokości w trybie graficznym. W trybie kafelkowym obrys pokrywa się z mgłą i obszarem kliknięcia. Archiwalne przesunięcie powierzchni o 7,44 px przy powiększeniu 1 powodowało rozbieżność na krawędziach. |
+| [Oznaczenia](../../clients/aonw_flutter/test/game/map_marker_parity_test.dart) | 43 powiązania ikon terenu i zasobów. Dziesięć renderów RGBA 160 × 96 zgodnych piksel po pikselu z archiwum na tym samym Macu przy ograniczonym ruchu. Obejmują zaznaczenie, ruch, blokadę, atak, zakładanie miasta, pracę robotnika, handel, eksploatowane pole, inspekcję i ekspansję. |
+| Jednostki i [miasta](../../clients/aonw_flutter/test/game/city_marker_label_test.dart) | Przywrócono wygląd pasków zdrowia jednostek, ikony stanów, oznaczenie artefaktu, skalowanie przy zmianie powiększenia i etykietę z nazwą miasta. Liczbę mieszkańców widzi właściciel. |
+
+## Jak sprawdzić
+
+- `make test-reference-start` porównuje mapy z przypiętą rewizją w sąsiednim katalogu `aonw` i uruchamia testy archiwum w tymczasowej kopii. Inną lokalizację wskazuje `AONW_REFERENCE_REPO`.
+- `make test-start` uruchamia m.in. natywny odczyt map, testy oznaczeń i etykiet miast oraz przejście od menu do pierwszego rozkazu. Nie wymaga archiwum.
+- `make flutter-client-check` sprawdza również obrazy przygotowania wyprawy, sceny Flame i powtórek, analizę statyczną i granice warstw. `make generated-code-check` sprawdza generowane pliki, w tym sześć wersji językowych.
+
+## Dalsze prace
+
+Pozostają punkty A1 i A2 z [planu migracji](plan-migracji.md), potwierdzenie zmiany rozpoczętej produkcji i weryfikacja zaopatrzenia. Kliknięcie etykiety miasta wymaga osobnej obsługi. Do pokazania stolicy i proporcjonalnego paska zdrowia miasta potrzebne są wiarygodne dane o statusie stolicy i maksymalnym zdrowiu. Osobnego porównania wymaga animacja lupy przy pełnym ruchu.

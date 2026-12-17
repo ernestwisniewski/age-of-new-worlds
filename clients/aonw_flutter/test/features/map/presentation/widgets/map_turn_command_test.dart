@@ -9,8 +9,6 @@ import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/movement_view.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
-import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
-import 'package:aonw_flutter/features/research/application/research_session_port.dart';
 import 'package:aonw_flutter/features/settings/application/client_settings.dart';
 import 'package:aonw_flutter/features/settings/application/client_settings_store.dart';
 import 'package:aonw_flutter/features/settings/presentation/client_settings_controller.dart';
@@ -75,20 +73,19 @@ void main() {
   });
 
   for (final index in [0, 1]) {
-    testWidgets('required research menu switches to target $index after ACK', (
+    testWidgets('required research menu switches to target $index locally', (
       tester,
     ) async {
       final h = _Harness(requiredResearch: true);
       await h.mount(tester);
       expect(find.byKey(const ValueKey('close-research')), findsOneWidget);
-      await h.startChoice(tester, index);
-      expect(h.session.researchCancellationCalls, 1);
-      expect(find.byKey(const ValueKey('close-research')), findsOneWidget);
-      expect(h.ready.interaction.selectedUnitId, isNull);
-      expect(h.ready.interaction.production, isNull);
-      h.acceptResearch();
-      await tester.pumpAndSettle();
-      expect(h.ready.recipient.pendingAction, isNull);
+      final recipient = h.ready.recipient;
+      await h.choose(tester, index);
+      expect(h.ready.recipient, same(recipient));
+      expect(
+        h.ready.recipient.pendingAction,
+        isA<PendingResearchSelectionView>(),
+      );
       expect(find.byKey(const ValueKey('close-research')), findsNothing);
       if (index == 0) {
         expect(h.ready.interaction.selectedUnitId, 'preview-commander');
@@ -96,7 +93,8 @@ void main() {
         expect(h.ready.interaction.production?.catalogOpen, isTrue);
         expect(find.byKey(const ValueKey('production-modal')), findsOneWidget);
       }
-      expect(h.session.researchCancellationCalls, 1);
+      expect(h.session.researchCancellationCalls, 0);
+      expect(h.session.researchCommandCalls, 0);
       expect(h.session.endTurnCalls, 0);
       expect(tester.takeException(), isNull);
     });
@@ -165,11 +163,9 @@ final class _Harness {
     );
     session = FakeGameSession.success(
       scene,
-      reachableResult: testReachableView(revision: requiredResearch ? 1 : 0),
+      reachableResult: testReachableView(),
       cityInspection: testCityInspectionView(),
-      unitActionOptionsResult: testUnitActionOptions(
-        stamp: testSessionStamp(revision: requiredResearch ? 1 : 0),
-      ),
+      unitActionOptionsResult: testUnitActionOptions(stamp: testSessionStamp()),
     );
     delayedMovement = delayReachable ? _DelayedReachableSession(session) : null;
     session.pendingTurnActionsResult = PendingTurnActionsView(
@@ -188,17 +184,6 @@ final class _Harness {
         PendingResearchTurnActionView(),
       ],
     );
-    if (requiredResearch) {
-      final actions = session.pendingTurnActionsResult!.actions;
-      session.pendingTurnActionsHandler = (revision) async =>
-          PendingTurnActionsView(
-            stamp: testSessionStamp(revision: revision),
-            actorPlayerId: scene.player.actorPlayerId,
-            canActivate: true,
-            actions: actions,
-          );
-      session.researchCancellationHandler = (_) => researchReply.future;
-    }
     controller = MapPresentationController(
       capabilities: testGameSessionCapabilities(
         session,
@@ -220,26 +205,12 @@ final class _Harness {
   late final FakeGameSession session;
   late final MapPresentationController controller;
   late final _DelayedReachableSession? delayedMovement;
-  final researchReply = Completer<ResearchCommandResultView>();
   final game = AonwFlameGame();
   final routes = RouteObserver<ModalRoute<void>>();
   final input = TestMapInputSource();
   final settings = ClientSettingsController(store: _Settings());
   GameSessionReady get ready => controller.state as GameSessionReady;
   Finder get command => find.byKey(const ValueKey('end-turn'));
-
-  void acceptResearch() => researchReply.complete(
-    ResearchCommandResultView.accepted(
-      player: PlayerMapView.preview(
-        actorPlayerId: 'preview-player',
-        stamp: testSessionStamp(revision: 1),
-        turn: 1,
-        pendingAction: null,
-        units: [testVisibleUnit()],
-        cities: [testCityView()],
-      ),
-    ),
-  );
 
   Future<void> mount(WidgetTester tester) async {
     addTearDown(controller.dispose);

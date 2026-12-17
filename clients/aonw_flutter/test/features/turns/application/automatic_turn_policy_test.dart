@@ -122,7 +122,9 @@ void main() {
     final state = GameSessionReady.initial(
       testMapScene(pendingAction: const PendingResearchSelectionView()),
     );
-    expect(_automatic.canAdvance(_work(state, [_research]), state), isTrue);
+    expect(_automatic.canAdvance(_work(state, [_research]), state), isFalse);
+    final closed = state.withInteraction(const MapInteractionState());
+    expect(_automatic.canAdvance(_work(closed, [_research]), closed), isTrue);
     expect(_automatic.canAdvance(_work(state, [_unit]), state), isFalse);
     expect(_automatic.canAdvance(_work(state, []), state), isFalse);
     expect(

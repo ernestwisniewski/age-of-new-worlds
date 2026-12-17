@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../design_system/widgets/aonw_hud_surface.dart';
+import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
@@ -49,6 +50,7 @@ final class ActivityOverlay extends StatelessWidget {
           active: open,
           onPressed: onOpenChanged == null ? null : () => onOpenChanged!(!open),
           icon: const Icon(Icons.history),
+          mapIcon: AonwToolbarIconData.activityLog,
         ),
       ),
       if (open)

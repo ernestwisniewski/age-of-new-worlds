@@ -4,8 +4,6 @@ import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/application/map_coordinator.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
-import 'package:aonw_flutter/features/research/application/research_session_port.dart';
-import 'package:aonw_flutter/features/research/read_model/research_view.dart';
 import 'package:aonw_flutter/features/turns/application/automatic_turn_policy.dart';
 import 'package:aonw_flutter/features/turns/read_model/pending_turn_actions_view.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,49 +22,40 @@ const _research = PendingResearchTurnActionView();
 
 void main() {
   for (final target in [_unit, _city]) {
-    test(
-      'required research exits to ${target.runtimeType} after ACK',
-      () async {
-        final h = _Harness();
-        await h.start();
-        final navigation = h.navigate(target: target);
-        await pumpEventQueue();
-        expect(h.session.researchCancellationCalls, 1);
-        expect(
-          h.ready.recipient.pendingAction,
-          isA<PendingResearchSelectionView>(),
-        );
-        expect(h.ready.interaction.selectedUnitId, isNull);
-        expect(h.ready.interaction.production, isNull);
-        expect(h.focused, isEmpty);
-        h.accept();
-        await navigation;
-        expect(h.ready.recipient.pendingAction, isNull);
-        expect(h.ready.recipient.stamp.revision, 1);
-        expect(h.focused.single, same(target));
-        expect(h.session.pendingTurnActionsRevisions.last, 1);
-        expect(h.session.endTurnCalls, 0);
-        if (target == _city) {
-          expect(h.ready.interaction.production?.catalogOpen, isTrue);
-        } else {
-          expect(h.ready.interaction.selectedUnitId, 'preview-commander');
-        }
-      },
-    );
+    test('required research yields locally to ${target.runtimeType}', () async {
+      final h = _Harness();
+      await h.start();
+      final recipient = h.ready.recipient;
+      await h.navigate(target: target);
+      expect(h.session.researchCancellationCalls, 0);
+      expect(h.session.researchCommandCalls, 0);
+      expect(h.ready.recipient, same(recipient));
+      expect(h.ready.interaction.researchFocused, isFalse);
+      expect(h.focused.single, same(target));
+      expect(h.session.pendingTurnActionsRevisions, everyElement(0));
+      expect(h.session.endTurnCalls, 0);
+      if (target == _city) {
+        expect(h.ready.interaction.production?.catalogOpen, isTrue);
+      } else {
+        expect(h.ready.interaction.selectedUnitId, 'preview-commander');
+      }
+    });
   }
 
   for (final entry in [(step: 1, target: _unit), (step: -1, target: _city)]) {
     test(
-      'required research cursor resolves step ${entry.step} before ACK',
+      'cycles from research in direction ${entry.step} without cancellation',
       () async {
         final h = _Harness();
         await h.start();
-        final navigation = h.navigate(step: entry.step);
-        await pumpEventQueue();
-        h.accept();
-        await navigation;
+        await h.navigate(step: entry.step);
         expect(h.focused.single, same(entry.target));
-        expect(h.session.researchCancellationCalls, 1);
+        await h.navigate(step: -entry.step);
+        expect(h.focused.last, same(_research));
+        expect(h.ready.interaction.researchFocused, isTrue);
+        expect(h.session.researchCancellationCalls, 0);
+        expect(h.session.researchCommandCalls, 0);
+        expect(h.session.endTurnCalls, 0);
       },
     );
   }
@@ -88,46 +77,37 @@ void main() {
   );
 
   test(
-    'rejected cancellation preserves research and permits manual retry',
+    'same-turn updates keep dismissal local to this decision and player',
     () async {
       final h = _Harness();
       await h.start();
-      final navigation = h.navigate(target: _unit);
-      await pumpEventQueue();
-      h.reply.complete(
-        const ResearchCommandResultView.rejected(
-          rejectionCode: ResearchRejectionCodeView.staleRevision,
-        ),
-      );
-      await navigation;
-      expect(
-        h.ready.recipient.pendingAction,
-        isA<PendingResearchSelectionView>(),
-      );
-      expect(h.ready.research.failure, isNotNull);
-      expect(h.focused, isEmpty);
-      h.reply = Completer<ResearchCommandResultView>();
-      final retry = h.navigate(target: _unit);
-      await pumpEventQueue();
-      h.accept();
-      await retry;
-      expect(h.ready.recipient.pendingAction, isNull);
-      expect(h.focused.single, same(_unit));
-      expect(h.session.researchCancellationCalls, 2);
+      h.controller.closeTurnResearch();
+      expect(h.ready.interaction.researchFocused, isFalse);
+      GameSessionReady update(int turn, {String actor = 'preview-player'}) =>
+          h.ready.withRecipient(
+            PlayerMapView.preview(
+              actorPlayerId: actor,
+              units: const [],
+              stamp: testSessionStamp(revision: 1),
+              turn: turn,
+              pendingAction: const PendingResearchSelectionView(),
+            ),
+          );
+      expect(update(1).interaction.researchFocused, isFalse);
+      expect(update(2).interaction.researchFocused, isTrue);
+      expect(update(1, actor: 'other').interaction.researchFocused, isTrue);
+      expect(h.session.researchCancellationCalls, 0);
     },
   );
 
   test(
-    'target removed after ACK cannot focus different work or end turn',
+    'missing target never substitutes another action or ends the turn',
     () async {
       final h = _Harness();
       await h.start();
-      final navigation = h.navigate(target: _unit);
-      await pumpEventQueue();
-      h.afterActions = [_city, _research];
-      h.accept();
-      await navigation;
-      expect(h.ready.recipient.pendingAction, isNull);
+      h.actions = [_city, _research];
+      await h.navigate(target: _unit);
+      expect(h.ready.interaction.researchFocused, isTrue);
       expect(h.ready.interaction.selectedUnitId, isNull);
       expect(h.ready.interaction.production, isNull);
       expect(h.focused, isEmpty);
@@ -135,44 +115,34 @@ void main() {
     },
   );
 
-  test(
-    'input lost during cancellation stops the continuation after ACK',
-    () async {
-      final h = _Harness();
-      await h.start();
-      final navigation = h.navigate(target: _unit);
-      await pumpEventQueue();
-      h.available = false;
-      h.focusAvailable = false;
-      h.accept();
-      await navigation;
-      expect(h.ready.interaction.selectedUnitId, isNull);
-      expect(h.focused, isEmpty);
-      expect(h.session.endTurnCalls, 0);
-    },
-  );
+  test('a pending decision protects against an empty work response', () async {
+    final h = _Harness();
+    await h.start();
+    h.controller.closeTurnResearch();
+    h.actions = [];
+    await h.navigate();
+    expect(h.focused, isEmpty);
+    expect(h.session.endTurnCalls, 0);
+    expect(h.session.researchCancellationCalls, 0);
+  });
 
-  test(
-    'closing its own research owner does not invalidate the continuation',
-    () async {
-      final h = _Harness();
-      await h.start();
-      final subscription = h.controller.changes.listen((state) {
-        if (state is GameSessionReady &&
-            state.recipient.pendingAction == null) {
-          h.available = false;
-        }
-      });
-      addTearDown(subscription.cancel);
-      final navigation = h.navigate(target: _unit);
-      await pumpEventQueue();
-      h.accept();
-      await navigation;
-      expect(h.available, isFalse);
-      expect(h.ready.interaction.selectedUnitId, 'preview-commander');
-      expect(h.focused.single, same(_unit));
-    },
-  );
+  test('delayed work cannot override a newer local dismissal', () async {
+    final h = _Harness();
+    await h.start();
+    final work = h.ready.turnAction.pendingWork.view!;
+    final reply = Completer<PendingTurnActionsView>();
+    h.session.pendingTurnActionsHandler = (_) => reply.future;
+    final navigation = h.navigate(target: _unit);
+    await pumpEventQueue();
+    h.controller.closeTurnResearch();
+    reply.complete(work);
+    await navigation;
+    expect(h.ready.interaction.selectedUnitId, isNull);
+    expect(h.ready.interaction.researchFocused, isFalse);
+    expect(h.focused, isEmpty);
+    expect(h.session.researchCancellationCalls, 0);
+    expect(h.session.endTurnCalls, 0);
+  });
 
   test('automatic navigation never sends research cancellation', () async {
     final h = _Harness();
@@ -199,7 +169,7 @@ final class _Harness {
     );
     session = FakeGameSession.success(
       scene,
-      reachableResult: testReachableView(revision: 1),
+      reachableResult: testReachableView(),
       cityInspection: testCityInspectionView(),
     );
     session.pendingTurnActionsHandler = (revision) async =>
@@ -207,19 +177,15 @@ final class _Harness {
           stamp: testSessionStamp(revision: revision),
           actorPlayerId: 'preview-player',
           canActivate: true,
-          actions: revision == 0 ? [_unit, _city, _research] : afterActions,
+          actions: actions,
         );
-    session.researchCancellationHandler = (_) => reply.future;
     controller = MapCoordinator(
       capabilities: testGameSessionCapabilities(session),
     );
   }
   late final FakeGameSession session;
   late final MapCoordinator controller;
-  var reply = Completer<ResearchCommandResultView>();
-  var afterActions = <PendingTurnActionView>[_unit, _city, _research];
-  var available = true;
-  var focusAvailable = true;
+  var actions = <PendingTurnActionView>[_unit, _city, _research];
   final focused = <PendingTurnActionView>[];
   GameSessionReady get ready => controller.state as GameSessionReady;
 
@@ -234,21 +200,7 @@ final class _Harness {
         step: step,
         target: target,
         endWhenEmpty: true,
-        inputAvailable: () => available,
-        focusAvailable: () => focusAvailable,
+        inputAvailable: () => true,
         onFocused: focused.add,
       );
-
-  void accept() => reply.complete(
-    ResearchCommandResultView.accepted(
-      player: PlayerMapView.preview(
-        actorPlayerId: 'preview-player',
-        stamp: testSessionStamp(revision: 1),
-        turn: 1,
-        pendingAction: null,
-        units: [testVisibleUnit()],
-        cities: [testCityView()],
-      ),
-    ),
-  );
 }

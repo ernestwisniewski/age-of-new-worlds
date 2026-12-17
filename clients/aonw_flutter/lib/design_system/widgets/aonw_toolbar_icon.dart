@@ -7,6 +7,13 @@ part 'aonw_toolbar_icon_paths_special.dart';
 /// The 24-pixel vector catalog used by the historical selection toolbar.
 /// Geometry is retained from flame_4x; no sprite atlas or font glyph is needed.
 enum AonwToolbarIconData {
+  activityLog(_activityLogPaths),
+  help(_helpPaths),
+  menu(_menuPaths),
+  back(_backPaths),
+  archer(_archerPaths),
+  settler(_settlerPaths),
+  ship(_shipPaths),
   info(_infoPaths),
   terrain(_terrainPaths),
   resources(_resourcesPaths),
@@ -54,7 +61,33 @@ enum AonwToolbarIconData {
   final List<Path> Function() _buildPaths;
   final bool filled;
   final double strokeWidth;
+
+  // Map markers and toolbar buttons share the same 24 px vector paths.
+  void paint(
+    Canvas canvas, {
+    required Color color,
+    required double size,
+    Offset topLeft = Offset.zero,
+  }) {
+    final paint = _iconPaint
+      ..color = color
+      ..style = filled ? PaintingStyle.fill : PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final paths = _toolbarIconPaths.putIfAbsent(this, _buildPaths);
+    canvas
+      ..save()
+      ..translate(topLeft.dx, topLeft.dy)
+      ..scale(size / 24);
+    for (final path in paths) {
+      canvas.drawPath(path, paint);
+    }
+    canvas.restore();
+  }
 }
+
+final _iconPaint = Paint();
 
 final _toolbarIconPaths = <AonwToolbarIconData, List<Path>>{};
 
@@ -87,19 +120,7 @@ final class _ToolbarIconPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = icon.filled ? PaintingStyle.fill : PaintingStyle.stroke
-      ..strokeWidth = icon.strokeWidth
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final paths = _toolbarIconPaths.putIfAbsent(icon, icon._buildPaths);
-    canvas.save();
-    canvas.scale(size.shortestSide / 24);
-    for (final path in paths) {
-      canvas.drawPath(path, paint);
-    }
-    canvas.restore();
+    icon.paint(canvas, color: color, size: size.shortestSide);
   }
 
   @override

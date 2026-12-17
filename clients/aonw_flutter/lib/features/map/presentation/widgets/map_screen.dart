@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../../../design_system/aonw_tokens.dart';
+import '../../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../../design_system/widgets/aonw_panel.dart';
 import '../../../../game/aonw_flame_game.dart';
@@ -36,9 +37,9 @@ import '../../../workers/read_model/worker_view.dart';
 import '../../application/game_session_state.dart';
 import '../../application/hex_inspection_state.dart';
 import '../../application/map_interaction_state.dart';
+import '../../application/network_game_session_port.dart';
 import '../../read_model/map_scene.dart';
 import '../../read_model/map_view.dart';
-import '../../read_model/pending_action_view.dart';
 import '../city_planning_presentation.dart';
 import '../geometry/odd_q_flat_top_geometry.dart';
 import '../input/map_action_palette_intent.dart';
@@ -75,6 +76,7 @@ part 'map_screen_gamepad.dart';
 part 'map_screen_hex_selection_palette.dart';
 part 'map_screen_keyboard.dart';
 part 'map_screen_lifecycle.dart';
+part 'map_screen_menu.dart';
 part 'map_screen_ready.dart';
 part 'map_screen_save.dart';
 part 'map_screen_scene.dart';
@@ -299,34 +301,38 @@ final class _MapScreenState extends State<MapScreen>
         :final localSave,
         :final inspection,
       ) =>
-        _ReadyMap(
-          scene: scene,
-          interaction: interaction,
-          turnPresentations: turnPresentations,
-          turnAction: turnAction,
-          research: research,
-          diplomacy: diplomacy,
-          localAiTurn: localAiTurn,
-          localHandoff: localHandoff,
-          localSave: localSave,
-          inspection: inspection,
-          controller: widget.controller,
-          interactionEnabled: widget.interactionEnabled,
-          onInput: _handleInput,
-          onTurnShortcut: _handleKeyboardTurnShortcut,
-          onPrimaryTurnAction: _handleHudPrimaryTurnAction,
-          onNavigateTurn: _handleHudTurnNavigation,
-          onSelectTurnAction: _handleHudSelectTurnAction,
-          commandActionKey: _turnCommandActionKey,
-          canPanKeyboard: () => _keyboardMapInputAvailable,
-          onOpenSettings: widget.onOpenSettings,
-          onReturnToMenu: widget.onReturnToMenu,
-          flameGame: _flameGame,
-          flameGeneration: _flameGeneration,
-          flameFocusNode: _flameFocusNode,
-          gamepadNavigation: _gamepadNavigation,
-          onRetryFlame: _retryFlame,
-          onSelectHexPaletteIntent: _hexPaletteHandlerFor(state),
+        AonwHudFrame(
+          hasMenu: widget.onReturnToMenu != null && !widget.controller.readOnly,
+          hasGuide: widget.controller.firstTurnGuide != null,
+          child: _ReadyMap(
+            scene: scene,
+            interaction: interaction,
+            turnPresentations: turnPresentations,
+            turnAction: turnAction,
+            research: research,
+            diplomacy: diplomacy,
+            localAiTurn: localAiTurn,
+            localHandoff: localHandoff,
+            localSave: localSave,
+            inspection: inspection,
+            controller: widget.controller,
+            interactionEnabled: widget.interactionEnabled,
+            onInput: _handleInput,
+            onTurnShortcut: _handleKeyboardTurnShortcut,
+            onPrimaryTurnAction: _handleHudPrimaryTurnAction,
+            onNavigateTurn: _handleHudTurnNavigation,
+            onSelectTurnAction: _handleHudSelectTurnAction,
+            commandActionKey: _turnCommandActionKey,
+            canPanKeyboard: () => _keyboardMapInputAvailable,
+            onOpenSettings: widget.onOpenSettings,
+            onReturnToMenu: widget.onReturnToMenu,
+            flameGame: _flameGame,
+            flameGeneration: _flameGeneration,
+            flameFocusNode: _flameFocusNode,
+            gamepadNavigation: _gamepadNavigation,
+            onRetryFlame: _retryFlame,
+            onSelectHexPaletteIntent: _hexPaletteHandlerFor(state),
+          ),
         ),
     };
   }

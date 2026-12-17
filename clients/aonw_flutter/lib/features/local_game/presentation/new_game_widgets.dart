@@ -96,38 +96,126 @@ final class NewGameFact extends StatelessWidget {
 
 final class NewGameSummaryRow extends StatelessWidget {
   const NewGameSummaryRow({
+    required this.icon,
     required this.label,
     required this.value,
     super.key,
   });
 
+  final IconData icon;
   final String label;
   final String value;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: AonwSpacing.sm),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 170,
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AonwColorTokens.textSecondary,
+  Widget build(BuildContext context) {
+    final name = Text(
+      label,
+      style: AonwTextStyles.toolbarLabel.copyWith(
+        color: AonwColorTokens.textSecondary,
+      ),
+    );
+    final detail = Text(
+      value,
+      style: AonwTextStyles.bodyStrong.copyWith(
+        color: AonwColorTokens.brandLight,
+      ),
+    );
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AonwColorTokens.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AonwColorTokens.brandDark.withAlpha(115)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 15, color: AonwColorTokens.brand),
+          const SizedBox(width: 8),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, bounds) {
+                if (bounds.maxWidth <
+                    MediaQuery.textScalerOf(context).scale(240)) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [name, const SizedBox(height: 4), detail],
+                  );
+                }
+                return Row(
+                  children: [
+                    SizedBox(
+                      width: (bounds.maxWidth * 0.35).clamp(90, 170),
+                      child: name,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(child: detail),
+                  ],
+                );
+              },
             ),
           ),
-        ),
-        const SizedBox(width: AonwSpacing.md),
+        ],
+      ),
+    );
+  }
+}
+
+/// One map tile for both the selected entry and the keyboard-accessible menu.
+final class NewGameMapCard extends StatelessWidget {
+  const NewGameMapCard({
+    required this.name,
+    required this.dimensions,
+    required this.selected,
+    super.key,
+  });
+
+  final String name;
+  final String dimensions;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.symmetric(vertical: 4),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    decoration: BoxDecoration(
+      color: selected
+          ? AonwColorTokens.brand.withAlpha(38)
+          : AonwColorTokens.card,
+      borderRadius: BorderRadius.circular(AonwRadii.panel),
+      border: Border.all(
+        color: selected
+            ? AonwColorTokens.brandLight
+            : AonwColorTokens.brandDark,
+      ),
+    ),
+    child: Row(
+      children: [
+        const Icon(Icons.public, color: AonwColorTokens.brand, size: 19),
+        const SizedBox(width: 12),
         Expanded(
-          child: Text(
-            value,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(name, style: AonwTextStyles.cardTitle),
+              const SizedBox(height: 4),
+              RichText(
+                text: TextSpan(
+                  text: dimensions,
+                  style: AonwTextStyles.cardMeta,
+                ),
+                textScaler: MediaQuery.textScalerOf(context),
+              ),
+            ],
           ),
         ),
+        if (selected)
+          const Icon(
+            Icons.check_circle_outline,
+            color: AonwColorTokens.brandLight,
+            size: 18,
+          ),
       ],
     ),
   );

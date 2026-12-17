@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../../design_system/widgets/aonw_hud_surface.dart';
+import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/application/game_session_state.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
@@ -34,26 +36,35 @@ final class FirstTurnGuideOverlay extends StatelessWidget {
     final active =
         progress.status == FirstTurnGuideStatus.active &&
         (guide.hasProgress(actor) || _firstSelection(state));
+    if (active) {
+      return Positioned.fill(
+        child: FirstTurnGuideCallout(progress: progress, onChanged: update),
+      );
+    }
+    final button = MapGamepadRegion(
+      section: MapHudSection.globalActions,
+      child: AonwHudIconButton(
+        key: const ValueKey('restore-first-turn-guide'),
+        tooltip: context.aonwL10n.firstTurnGuideText('restore'),
+        icon: const Icon(Icons.help_outline),
+        mapIcon: AonwToolbarIconData.help,
+        onPressed: () => update(progress.restore()),
+      ),
+    );
+    if (AonwHudFrame.verticalRail(context)) {
+      return Positioned(
+        top: AonwHudSideMenuLayout.top(context) + 62,
+        left: AonwHudSideMenuLayout.left(context),
+        child: button,
+      );
+    }
     return Positioned.fill(
-      child: active
-          ? FirstTurnGuideCallout(progress: progress, onChanged: update)
-          : SafeArea(
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: MapGamepadRegion(
-                    section: MapHudSection.globalActions,
-                    child: AonwHudIconButton(
-                      key: const ValueKey('restore-first-turn-guide'),
-                      tooltip: context.aonwL10n.firstTurnGuideText('restore'),
-                      icon: const Icon(Icons.help_outline),
-                      onPressed: () => update(progress.restore()),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+      child: SafeArea(
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: Padding(padding: const EdgeInsets.all(12), child: button),
+        ),
+      ),
     );
   }
 

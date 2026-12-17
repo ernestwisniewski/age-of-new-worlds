@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:aonw_flutter/design_system/widgets/aonw_icon_button.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_hud_panels.dart';
@@ -8,8 +7,6 @@ import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
 import 'package:aonw_flutter/features/map/read_model/map_scene.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
-import 'package:aonw_flutter/features/research/application/research_session_port.dart';
-import 'package:aonw_flutter/features/research/read_model/research_view.dart';
 import 'package:aonw_flutter/features/settings/application/client_settings.dart';
 import 'package:aonw_flutter/features/settings/application/client_settings_store.dart';
 import 'package:aonw_flutter/features/settings/presentation/client_settings_controller.dart';
@@ -22,6 +19,7 @@ import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_option
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_view.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/localized_test_app.dart';

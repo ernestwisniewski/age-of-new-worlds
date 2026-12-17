@@ -866,6 +866,16 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get pauseReplay => 'Herhaling pauzeren';
 
   @override
+  String get saveAndExit => 'Opslaan en afsluiten';
+
+  @override
+  String get exitWithoutSaving => 'Afsluiten zonder opslaan';
+
+  @override
+  String get unsavedGameWarning =>
+      'Als je afsluit zonder op te slaan, verlies je de wijzigingen sinds de laatste opslag.';
+
+  @override
   String get backToMenu => 'Terug naar het hoofdmenu';
 
   @override

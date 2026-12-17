@@ -10,6 +10,16 @@ extension MapUnitAnimations on MapUnitLayerComponent {
   @visibleForTesting
   int get debugAnimationUnitCount => _frameClock.participantCount;
 
+  void setMarkerZoom(double zoom, {required bool compactPortrait}) {
+    if (_density.zoom == zoom && _density.compactPortrait == compactPortrait) {
+      return;
+    }
+    _density = MapMarkerDensity(zoom, compactPortrait: compactPortrait);
+    for (final unit in _unitsById.values.followedBy(_retainedUnits.values)) {
+      unit._setDensity(_density);
+    }
+  }
+
   void setIdleAnimations(bool enabled) {
     if (_idleEnabled == enabled) return;
     _frameClock.flush();
@@ -21,6 +31,9 @@ extension MapUnitAnimations on MapUnitLayerComponent {
     if (_reducedMotion == enabled) return;
     _frameClock.flush();
     _reducedMotion = enabled;
+    for (final unit in _unitsById.values.followedBy(_retainedUnits.values)) {
+      unit._pulse.reducedMotion = enabled;
+    }
     _synchronizeAnimations();
   }
 

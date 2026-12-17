@@ -7,12 +7,14 @@ import 'package:flutter/foundation.dart';
 
 import '../../design_system/assets/sprite_frame_repository.dart';
 import '../../features/artifacts/read_model/artifact_view.dart';
+import '../../features/combat/read_model/combat_view.dart';
 import '../../features/map/presentation/map_palette.dart';
 import '../../features/map/read_model/map_view.dart';
 import '../../features/map/read_model/pending_action_view.dart';
 import '../../features/map/read_model/player_map_view.dart';
 import '../presentation/flame_scene_patch.dart';
 import 'map_canvas_clip.dart';
+import 'map_marker_density.dart';
 import 'map_sprite_catalog.dart';
 import 'map_sprite_shadow.dart';
 import 'map_unit_frame_clock.dart';
@@ -68,6 +70,7 @@ final class MapUnitLayerComponent extends Component with HasVisibility {
   var _idleEnabled = true;
   var _viewportActive = false;
   var _reducedMotion = false;
+  var _density = const MapMarkerDensity(1);
   var _animationZoom = 0.0;
   var _applyingPatch = false;
   ui.Rect _animationViewport = ui.Rect.zero;
@@ -109,21 +112,10 @@ final class MapUnitLayerComponent extends Component with HasVisibility {
   void _applyUnitPatch(FlameScenePatch patch, MapStaticRenderCache cache) {
     final animatedIds = {for (final value in patch.movements) value.unitId};
     final changedIds = {for (final value in patch.unitUpserts) value.id};
-    for (final unitId in patch.removedUnitIds) {
-      final component = _unitsById.remove(unitId);
-      _visualOffsetsById.remove(unitId);
-      if (component != null) {
-        if (component._presentationHolds > 0) {
-          _retainedUnits[unitId] = component;
-        } else {
-          component.disposePresentation();
-          component.removeFromParent();
-        }
-        _removedCount += 1;
-      }
-    }
+    _removeUnits(patch.removedUnitIds);
     final snapshot = patch.snapshot;
     final placements = _cityPlacements(snapshot.player);
+    final target = snapshot.interaction.combat?.preview?.target;
     final ownerColors = {
       for (final participant in snapshot.player.participants)
         participant.id: ui.Color(participant.colorValue),
@@ -168,8 +160,31 @@ final class MapUnitLayerComponent extends Component with HasVisibility {
         );
         if (changedIds.contains(unit.id)) _updatedCount += 1;
       }
+      final marker = _unitsById[unit.id]!;
+      marker._setDensity(_density);
+      marker._attackTarget =
+          target?.kind == CombatTargetKindView.unit && target?.id == unit.id;
+      marker._pulse
+        ..active = visual.selected || marker._attackTarget
+        ..reducedMotion = _reducedMotion;
     }
     _updatePresentationVisibility();
+  }
+
+  void _removeUnits(List<String> removedIds) {
+    for (final unitId in removedIds) {
+      final component = _unitsById.remove(unitId);
+      _visualOffsetsById.remove(unitId);
+      if (component != null) {
+        if (component._presentationHolds > 0) {
+          _retainedUnits[unitId] = component;
+        } else {
+          component.disposePresentation();
+          component.removeFromParent();
+        }
+        _removedCount += 1;
+      }
+    }
   }
 
   void clearLayer() {

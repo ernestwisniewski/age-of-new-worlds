@@ -13,12 +13,22 @@ import 'package:aonw_flutter/game/aonw_flame_game.dart';
 import 'package:aonw_flutter/game/map/map_sprite_catalog.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show FontLoader, rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/map_test_fixture.dart';
 import 'starter_map_golden_support.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    for (final (family, path) in const [
+      ('Cinzel', 'assets/fonts/Cinzel-VariableFont_wght.ttf'),
+      ('Lato', 'assets/fonts/Lato-Regular.ttf'),
+    ]) {
+      await (FontLoader(family)..addFont(rootBundle.load(path))).load();
+    }
+  });
   final defaultComparator = goldenFileComparator;
   if (defaultComparator is LocalFileComparator) {
     goldenFileComparator = _OnePixelGoldenFileComparator(

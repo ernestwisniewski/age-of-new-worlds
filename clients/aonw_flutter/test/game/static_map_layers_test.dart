@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:aonw_flutter/features/map/application/map_interaction_state.dart';
 import 'package:aonw_flutter/features/map/presentation/camera/map_viewport_projection.dart';
 import 'package:aonw_flutter/features/map/presentation/map_render_snapshot.dart';
@@ -7,11 +9,13 @@ import 'package:aonw_flutter/features/map/read_model/map_view_mode.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
 import 'package:aonw_flutter/game/map/fog_map_layer.dart';
+import 'package:aonw_flutter/game/map/map_display_options.dart';
 import 'package:aonw_flutter/game/map/static_map_layers.dart';
 import 'package:flame/components.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../features/map/presentation/widgets/starter_map_golden_support.dart';
 import '../support/map_test_fixture.dart';
 
 void main() {
@@ -54,6 +58,74 @@ void main() {
       cache.elevationWallPaths.bottom.getBounds().height,
       closeTo(7 * MapViewportProjection.perspectiveY, 1e-5),
     );
+  });
+
+  test(
+    'graphic height walls render over the image without enabling the grid',
+    () async {
+      final map = _withHeight(
+        testMapScene(cols: 2, rows: 2).map,
+        coordinate: (col: 0, row: 0),
+        height: 2,
+      );
+      final layer = MapGridLayerComponent()
+        ..applyCache(MapStaticRenderCache.build(map))
+        ..setGraphicWalls(true);
+      expect(layer.isVisible, isTrue);
+      expect(layer.debugGridVisible, isFalse);
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      layer.render(canvas);
+      final picture = recorder.endRecording();
+      addTearDown(picture.dispose);
+      final image = await picture.toImage(160, 100);
+      addTearDown(image.dispose);
+      final rgba = (await image.toByteData())!;
+      // The bottom cliff spans y=64.43 to 68.77 on the projected board.
+      expect(rgba.getUint32(4 * (66 * 160 + 60)), 0x111820ff);
+      expect(rgba.getUint32(4 * (70 * 160 + 60)), 0);
+      expect(rgba.getUint32(4 * 60), 0);
+      layer.setGridVisible(true);
+      layer.setGraphicWalls(false);
+      expect(layer.isVisible, isTrue);
+      layer.setGridVisible(false);
+      expect(layer.isVisible, isFalse);
+      expect(layer.debugCacheUpdateCount, 1);
+    },
+  );
+
+  testWidgets('height walls follow mode switches without enabling grid lines', (
+    tester,
+  ) async {
+    final starter = await loadStarterMapGoldenFixture(tester);
+    final scene = MapScene(
+      map: starter.map,
+      reference: starter.reference,
+      player: testMapScene(
+        cols: 7,
+        rows: 7,
+        contentHash: starter.map.contentHash,
+      ).player,
+    );
+    final world = AonwWorld();
+    world.applyMapDisplayOptions(
+      const MapDisplayOptions(showElevationWalls: true),
+    );
+    for (final mode in [
+      MapViewMode.graphic,
+      MapViewMode.tile,
+      MapViewMode.graphic,
+    ]) {
+      world.replaceScene(
+        _snapshot(scene, interaction: MapInteractionState(viewMode: mode)),
+      );
+      expect(world.gridLayer.debugGridVisible, isFalse);
+      expect(world.gridLayer.isVisible, mode.showsReference);
+      expect(world.terrainLayer.isVisible, mode.showsTerrain);
+    }
+    world.applyMapDisplayOptions(const MapDisplayOptions());
+    expect(world.gridLayer.isVisible, isFalse);
+    expect(world.gridLayer.debugCacheUpdateCount, 1);
   });
 
   test('terrain surface follows explicit graphic and tile modes', () {

@@ -33,6 +33,7 @@ extension AonwFlameGameEffects on AonwFlameGame {
     mapCamera.setMotionEnabled(_smoothCameraMovement && !enabled);
     world.effectHost.setReducedMotion(enabled);
     world.unitLayer.setReducedMotion(enabled);
+    world.cityLayer.setReducedMotion(enabled);
     world.routeLayer.setReducedMotion(enabled);
     world.cloudLayer.setReducedMotion(enabled);
     world.eraTintLayer.setReducedMotion(enabled);

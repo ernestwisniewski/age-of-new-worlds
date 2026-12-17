@@ -109,9 +109,19 @@ final class AonwWorld extends World implements FlameSceneSink {
     final planningChanged = _synchronizePlanning();
     final gridChanged = gridLayer.setGridVisible(options.showGrid);
     final wallsChanged = terrainLayer.setWalls(options.showElevationWalls);
+    final graphicWallsChanged = _syncGraphicWalls();
     final detailsChanged = tileDetailsLayer.setOptions(options);
-    return planningChanged || gridChanged || wallsChanged || detailsChanged;
+    return planningChanged ||
+        gridChanged ||
+        wallsChanged ||
+        graphicWallsChanged ||
+        detailsChanged;
   }
+
+  bool _syncGraphicWalls() => gridLayer.setGraphicWalls(
+    _displayOptions.showElevationWalls &&
+        (_scene?.effectiveViewMode.showsReference ?? false),
+  );
 
   bool applyCityPlanning(CityPlanningView? planning) {
     _cityPlanning = planning;
@@ -163,6 +173,7 @@ final class AonwWorld extends World implements FlameSceneSink {
       visible: snapshot.effectiveViewMode.showsReference,
     );
     gridLayer.applyCache(cache);
+    _syncGraphicWalls();
     cityTerritoryLayer.applySnapshot(snapshot, cache);
     tileDetailsLayer.applyMap(
       snapshot.map,

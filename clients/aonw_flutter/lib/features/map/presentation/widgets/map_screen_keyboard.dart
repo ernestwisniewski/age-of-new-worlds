@@ -98,8 +98,7 @@ extension _MapScreenKeyboard on _MapScreenState {
         state is GameSessionReady &&
         (state.interaction.production?.catalogOpen == true ||
             state.interaction.researchFocused ||
-            _merchantTurnChoiceOpen ||
-            state.recipient.pendingAction is PendingResearchSelectionView);
+            _merchantTurnChoiceOpen);
   }
 
   bool get _merchantTurnChoiceOpen => switch (widget.controller.state) {

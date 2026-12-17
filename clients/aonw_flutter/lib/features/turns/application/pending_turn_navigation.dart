@@ -1,4 +1,5 @@
 import '../../map/application/game_session_state.dart';
+import '../../map/read_model/pending_action_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/pending_turn_actions_view.dart';
 import 'automatic_turn_policy.dart';
@@ -147,6 +148,7 @@ final class PendingTurnNavigation {
       return;
     }
     if (work.actions.isEmpty) {
+      if (state.recipient.pendingAction is PendingResearchSelectionView) return;
       if (policy?.endTurn ?? endWhenEmpty) {
         batch.cancelled = true;
         endTurn();

@@ -58,6 +58,22 @@ final class MapUnitComponent extends PositionComponent
     visualCenter - const ui.Offset(_diameter / 2, _diameter / 2),
   );
   var _moving = false;
+  var _density = const MapMarkerDensity(1);
+  final _pulse = MapMarkerPulse();
+  var _attackTarget = false;
+
+  void _setDensity(MapMarkerDensity value) {
+    if (identical(_density, value)) return;
+    _density = value;
+    scale.setAll(value.worldScale);
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _pulse.update(dt);
+  }
+
   var _presentationHolds = 0;
   var _presentationDisposed = false;
   Object? _combatOwner;
@@ -99,7 +115,8 @@ final class MapUnitComponent extends PositionComponent
 
   ui.Size get _spriteSize {
     final metrics = MapSpriteCatalog.unitMetrics(_unit.kind, onCity: _onCity);
-    final scale = _visual.workBadgeLabel == null ? 1.0 : 0.72;
+    final scale =
+        _density.spriteScale * (_visual.workBadgeLabel == null ? 1.0 : 0.72);
     return ui.Size(metrics.width * scale, metrics.height * scale);
   }
 
@@ -216,11 +233,17 @@ final class MapUnitComponent extends PositionComponent
     if (!mapCanvasClipBounds(canvas).overlaps(_visualBounds)) return;
     _paintCount++;
     const center = ui.Offset(_diameter / 2, _diameter / 2);
+    canvas
+      ..save()
+      ..translate(center.dx, center.dy)
+      ..scale(_density.spriteScale)
+      ..translate(-center.dx, -center.dy);
     _shadows.paintUnit(
       canvas,
       center: center,
       compact: _onCity || _visual.workBadgeLabel != null,
     );
+    canvas.restore();
     final size = _spriteSize;
     final destination = ui.Rect.fromCenter(
       center: ui.Offset(
@@ -253,7 +276,7 @@ final class MapUnitComponent extends PositionComponent
     final statusTop =
         destination.top +
         (_sprite.statusTopOffset(size) ?? (compact || _onCity ? 6 : 9));
-    final statusWidth = size.width * 0.68;
+
     MapUnitMarkerDetails.paint(
       canvas,
       center: center,
@@ -262,8 +285,11 @@ final class MapUnitComponent extends PositionComponent
       selected: _visual.selected,
       skippedTurn: _visual.skippedTurn,
       onCity: _onCity,
-      statusTop: statusTop,
-      statusWidth: statusWidth < 28 ? 28 : statusWidth,
+      statusTop: _density.statusTop(center.dy, statusTop),
+      statusWidth: _density.statusWidth(size.width),
+      showState: _density.showState,
+      pulse: _pulse.value,
+      attackTarget: _attackTarget,
       workBadgeLabel: _visual.workBadgeLabel,
     );
   }

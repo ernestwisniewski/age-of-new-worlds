@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_hud_frame.dart';
 import 'resource_icon.dart';
 import 'resource_popup.dart';
 
@@ -30,6 +31,7 @@ final class ResourcePill extends StatelessWidget {
   Widget build(BuildContext context) {
     final foreground = active ? AonwColorTokens.background : color;
     final compact = MediaQuery.sizeOf(context).width < 520;
+    final besideMenu = AonwHudFrame.reservesMenu(context);
     final description =
         '$label: $value${delta == null ? '' : ' ($delta)'}'
         '${warning == null ? '' : '\n$warning'}';
@@ -51,7 +53,7 @@ final class ResourcePill extends StatelessWidget {
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
-                child: _surface(compact, foreground),
+                child: _surface(compact, foreground, besideMenu),
               ),
             ),
           ),
@@ -60,18 +62,10 @@ final class ResourcePill extends StatelessWidget {
     );
   }
 
-  Widget _surface(bool compact, Color foreground) => Container(
+  Widget _surface(bool compact, Color foreground, bool besideMenu) => Container(
     constraints: const BoxConstraints(minHeight: 34),
     padding: EdgeInsets.symmetric(horizontal: compact ? 7 : 9, vertical: 7),
-    decoration: BoxDecoration(
-      color: active
-          ? color.withAlpha(230)
-          : AonwColorTokens.surface.withAlpha(235),
-      borderRadius: BorderRadius.circular(99),
-      border: Border.all(
-        color: active ? AonwColorTokens.brandLight : color.withAlpha(170),
-      ),
-    ),
+    decoration: _decoration(besideMenu),
     child: ExcludeSemantics(
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -80,22 +74,54 @@ final class ResourcePill extends StatelessWidget {
             Icon(Icons.warning_amber_rounded, size: 16, color: foreground),
             const SizedBox(width: 4),
           ],
-          ResourceIcon(kind: icon, size: compact ? 12 : 16, color: foreground),
-          const SizedBox(width: 5),
+          if (_showIcon(besideMenu, compact)) ...[
+            ResourceIcon(
+              kind: icon,
+              size: compact ? 12 : 16,
+              color: foreground,
+            ),
+            const SizedBox(width: 5),
+          ],
           Text(
-            value,
+            _displayValue(besideMenu),
             style: TextStyle(
               color: foreground,
+              fontSize: besideMenu ? 12 : null,
               fontWeight: FontWeight.w700,
               fontFeatures: AonwTypography.tabularFigures,
             ),
           ),
-          if (delta case final change?) ...[
+          if (_displayDelta(besideMenu) case final change?) ...[
             const SizedBox(width: 5),
             Text(change, style: TextStyle(color: foreground, fontSize: 11)),
           ],
         ],
       ),
+    ),
+  );
+
+  String _displayValue(bool besideMenu) =>
+      besideMenu && icon == ResourcePopup.turn ? 'T$value' : value;
+
+  String? _displayDelta(bool besideMenu) =>
+      besideMenu && delta == '0' ? null : delta;
+
+  bool _showIcon(bool besideMenu, bool compact) =>
+      !besideMenu ||
+      (icon != ResourcePopup.turn &&
+          (!compact || icon != ResourcePopup.victory));
+
+  BoxDecoration _decoration(bool besideMenu) => BoxDecoration(
+    color: active
+        ? color.withAlpha(230)
+        : besideMenu
+        ? AonwColorTokens.background.withAlpha(210)
+        : AonwColorTokens.surface.withAlpha(235),
+    borderRadius: BorderRadius.circular(99),
+    border: Border.all(
+      color: active
+          ? AonwColorTokens.brandLight
+          : color.withAlpha(besideMenu ? 100 : 170),
     ),
   );
 }

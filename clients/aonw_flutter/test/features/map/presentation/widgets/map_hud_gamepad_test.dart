@@ -241,7 +241,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('B cancels required research through the authoritative command', (
+  testWidgets('B defers required research while preserving the choice', (
     tester,
   ) async {
     final harness = await _Harness.mount(tester, requiredResearch: true);
@@ -249,9 +249,13 @@ void main() {
     for (var frame = 0; frame < 20; frame++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(harness.session.researchCancellationCalls, 1);
+    expect(harness.session.researchCancellationCalls, 0);
     expect(harness.session.researchCommandCalls, 0);
-    expect(harness.ready.recipient.pendingAction, isNull);
+    expect(
+      harness.ready.recipient.pendingAction,
+      isA<PendingResearchSelectionView>(),
+    );
+    expect(harness.ready.recipient.stamp.revision, 0);
     expect(find.byKey(const ValueKey('close-research')), findsNothing);
     harness.release(GamepadButton.b);
   });

@@ -91,12 +91,12 @@ extension MapCoordinatorLocalSave on MapCoordinator {
     );
   }
 
-  void saveLocalGame() => unawaited(_saveLocalGame());
+  void saveLocalGame() => unawaited(saveLocalGameAndWait());
 
-  Future<void> _saveLocalGame() async {
-    if (readOnly) return;
+  Future<bool> saveLocalGameAndWait() async {
+    if (readOnly) return false;
     final current = _state;
-    if (current is! GameSessionReady || _localFlowBusy(current)) return;
+    if (current is! GameSessionReady || _localFlowBusy(current)) return false;
     final entry = _localGameEntry;
     if (entry == null) {
       _setState(
@@ -104,7 +104,7 @@ extension MapCoordinatorLocalSave on MapCoordinator {
           const LocalSaveState.failed(LocalSaveFailureViewCode.unavailable),
         ),
       );
-      return;
+      return false;
     }
     final generation = _loadGeneration;
     _setState(current.withLocalSave(const LocalSaveState.saving()));
@@ -113,25 +113,25 @@ extension MapCoordinatorLocalSave on MapCoordinator {
       slot: _localSaveSlot,
       isCurrent: () => _isCurrent(generation),
     );
-    if (!_isCurrent(generation)) return;
+    if (!_isCurrent(generation)) return false;
     if (result.saved) {
       _localSaveSlot = result.slot;
       _clientSessionIdentity = _clientSessionIdentity?.withSave(
         result.slot!.id,
       );
       await _captureReplay(entry);
-      if (!_isCurrent(generation)) return;
+      if (!_isCurrent(generation)) return false;
     }
     final ready = _state;
-    if (ready is GameSessionReady) {
-      _setState(
-        ready.withLocalSave(
-          result.saved
-              ? const LocalSaveState.saved()
-              : LocalSaveState.failed(result.failure!),
-        ),
-      );
-    }
+    if (ready is! GameSessionReady) return false;
+    _setState(
+      ready.withLocalSave(
+        result.saved
+            ? const LocalSaveState.saved()
+            : LocalSaveState.failed(result.failure!),
+      ),
+    );
+    return result.saved;
   }
 
   bool _localFlowBusy(GameSessionReady current) =>

@@ -41,7 +41,10 @@ List<RegionComparison> regionalPathComparisons() {
   final terrain = MapTerrainLayerComponent()
     ..applyCache(cache)
     ..setWalls(true);
-  final grid = MapGridLayerComponent()..applyCache(cache);
+  final grid = MapGridLayerComponent()
+    ..applyCache(cache)
+    ..setGridVisible(true);
+  final gridPaths = _fullGrid(map);
   final referenceTerrain = MapTerrainLayerComponent()..applyCache(cache);
   final fogView = MapFogView(
     enabled: true,
@@ -107,10 +110,16 @@ List<RegionComparison> regionalPathComparisons() {
     (
       name: 'grid',
       actual: grid.render,
-      expected: (canvas) => canvas.drawPath(
-        cache.gridPath,
-        _stroke(MapPalette.grid, 1.2)..strokeCap = ui.StrokeCap.butt,
-      ),
+      expected: (canvas) {
+        final outline = _stroke(MapPalette.grid, 0.8)
+          ..strokeCap = ui.StrokeCap.butt;
+        canvas.save();
+        canvas.scale(1, 0.62);
+        for (final path in gridPaths) {
+          canvas.drawPath(path, outline);
+        }
+        canvas.restore();
+      },
       rendered: () => grid.debugRenderedRegionCount,
       builds: () => grid.debugCacheUpdateCount,
     ),
@@ -174,3 +183,44 @@ MapView _withHeights(MapView source) => MapView(
       ),
   ],
 );
+
+// Independent odd-q reference from the original HexTileGeometryLayout.
+List<ui.Path> _fullGrid(MapView map) {
+  final paths = List.generate(4, (_) => ui.Path());
+  const h = 60 * 1.7320508075688772 / 2;
+  for (final tile in map.tiles) {
+    final (col: col, row: row) = tile.coordinate;
+    final lower = col.isOdd ? row + 1 : row;
+    final neighbors = [
+      (col: col + 1, row: lower),
+      (col: col, row: row + 1),
+      (col: col - 1, row: lower),
+      (col: col - 1, row: lower - 1),
+      (col: col, row: row - 1),
+      (col: col + 1, row: lower - 1),
+    ];
+    final x = 60.0 + 90 * col;
+    final y = (row * 2 + (col.isOdd ? 2 : 1)) * h;
+    final corners = [
+      ui.Offset(x + 60, y),
+      ui.Offset(x + 30, y + h),
+      ui.Offset(x - 30, y + h),
+      ui.Offset(x - 60, y),
+      ui.Offset(x - 30, y - h),
+      ui.Offset(x + 30, y - h),
+    ];
+    for (var edge = 0; edge < 6; edge++) {
+      final other = map.tileAt(neighbors[edge])?.height;
+      if (other != null &&
+          (other > tile.height || other == tile.height && edge >= 3)) {
+        continue;
+      }
+      final end = corners[(edge + 1) % 6];
+      final side = edge < 3 && tile.height > (other ?? 0) ? edge + 1 : 0;
+      paths[side]
+        ..moveTo(corners[edge].dx, corners[edge].dy)
+        ..lineTo(end.dx, end.dy);
+    }
+  }
+  return paths;
+}

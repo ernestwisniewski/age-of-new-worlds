@@ -451,6 +451,9 @@
   "replayControls": "Controles de repetición",
   "playReplay": "Reproducir repetición",
   "pauseReplay": "Pausar repetición",
+  "saveAndExit": "Guardar y salir",
+  "exitWithoutSaving": "Salir sin guardar",
+  "unsavedGameWarning": "Si sales sin guardar, perderás los cambios desde la última partida guardada.",
   "backToMenu": "Volver al menú principal",
   "replayProgress": "{position} de {entryCount}",
   "@replayProgress": {

@@ -1,6 +1,6 @@
 # Interfejs, okna i oprawa gry
 
-[Plan migracji](plan-migracji.md) · [Scenariusze odbioru](scenariusze-migracji.md)
+[Plan migracji](plan-migracji.md) · [Postęp M2](interfejs-m2.md) · [Scenariusze odbioru](scenariusze-migracji.md)
 
 **W czasie gry wzorcem jest archiwalne `aonw`.** Układ i kolejność informacji mają pozostać znajome dla gracza. Ulepszony ekran opcji zostaje w obecnym kształcie. Poniżej zestawiono zapisane obrazy z repozytorium. Tam, gdzie różnią się język, stan, podkład albo rodzaj testu, można porównać kompozycję. Liczby i puste fragmenty otoczenia nie są dowodem błędu rozgrywki.
 
@@ -16,7 +16,7 @@ Logo, motyw, obramowania i stopka są bliskie oryginałowi. Proponuję zachować
 |---|---|
 | ![Przygotowanie wyprawy](reference-setup/phone_setup.png) | ![Wybór mapy, trybu i przeciwników](../../clients/aonw_flutter/test/features/local_game/presentation/goldens/setup_singlePlayer_phone.png) |
 
-Odtworzyć nagłówek wyprawy, etapy planu i podsumowania, widoczne karty map i stały dolny przycisk. Wejście z menu od razu wybiera odpowiedni tryb. Zachować nowe opcje przeciwników. Przywrócić tempo, liczbę osób, własne mapy i walidację, jak w S03–S06. Osobno porównać [podsumowanie](reference-setup/phone_review.png), [lobby](reference-setup/phone_lobby.png) i [szybką grę](reference-setup/phone_quickplay.png).
+Przywrócono nagłówek wyprawy, etapy planu i podsumowania, karty w rozwijanym wyborze mapy i stały dolny przycisk. Wejście z menu od razu wybiera odpowiedni tryb. Zachowano nowe opcje przeciwników i wybór tempa. Dalsza weryfikacja obejmuje własne mapy i walidację z S03–S06, [podsumowanie](reference-setup/phone_review.png), [lobby](reference-setup/phone_lobby.png) i [szybką grę](reference-setup/phone_quickplay.png).
 
 **Opcje objęte ochroną.** Profil, język systemowy i sześć tłumaczeń, skala tekstu, kontrast, ograniczenie ruchu, ustawienia okna, mapa graficzna i kafelkowa, siatka, wysokości, zasoby, miejsca pod miasta, kierunek wzrostu, kamera i jej czułość, animacje, automatyzacja tury, powiadomienia o badaniach, trzy kanały dźwięku, oszczędzanie baterii AI, FPS i powiększenie, pad z przypisaniami i konfliktami, skróty klawiaturowe oraz przywracanie domyślnych wartości. Testować zmianę w menu, w grze, po ponownym uruchomieniu i po resecie. Ochronie podlegają też [dostępność](../../clients/aonw_flutter/test/features/settings/presentation/goldens/settings_phone_accessibility.png), [kamera](../../clients/aonw_flutter/test/features/settings/presentation/goldens/settings_phone_camera.png) i [pad](../../clients/aonw_flutter/test/features/settings/presentation/goldens/settings_phone_gamepad.png).
 
@@ -30,7 +30,7 @@ Oba obrazy pochodzą z archiwum. Potrzebny jest nowy pełny kadr tej samej sceny
 
 | Element | Co odtworzyć lub utrzymać | Sprawdzenie |
 |---|---|---|
-| Menu na mapie | W archiwum przycisk Menu, rozwijane opcje, pomoc i powrót. [Dziś](../../clients/aonw_flutter/lib/features/map/presentation/widgets/map_screen_ready.dart) przycisk zębatki otwiera ustawienia, a powrót do menu trafia do ekranu końcowego. | Podczas gry umożliwić powrót i lokalne „Zapisz i wyjdź”. Online pokazać stan synchronizacji. Obecny lokalny zapis online kończy się [brakiem dostępności](../../clients/aonw_flutter/lib/features/map/application/map_coordinator_local_save.dart). |
+| Menu na mapie | [Przycisk Menu i okno powrotu](../../clients/aonw_flutter/lib/features/map/presentation/widgets/map_screen_menu.dart) są dostępne podczas gry. Ustawienia pozostały pod zębatką. | [Testy](../../clients/aonw_flutter/test/app/navigation/aonw_router_map_exit.dart) obejmują anulowanie, zapis, ponowienie po błędzie i grę online bez lokalnego zapisu. |
 | Górny pasek i boki | Zasoby, nauka, stabilność, zapasy, tura, zwycięstwo, gracz, awatary i boczny pasek z licznikami. | Kliknięcie i skrót otwierają ten sam panel. Rozwinięcie salda prowadzi do właściwego miasta, surowca lub kontaktu. Zamknięcie zachowuje zaznaczenie. |
 | Dół ekranu | Zachować odtworzone [rozkazy](active-unit-orders.md), [podgląd trasy](route-presentation.md), przyciski Anuluj i Potwierdź, miniaturę, licznik i poprzednie/następne działanie. | Porównać stany bez wyboru, heks, stos, własna i obca jednostka, osadnik, robotnik, kupiec, dowódca i miasto. Długie przytrzymanie otwiera opis także bez kursora. |
 | Sterowanie | Tapnięcie, długie przytrzymanie, prawy przycisk, przeciąganie, szczypanie i kółko. Enter wybiera cel, M ruch, I inspekcję, R tryb mapy, nawiasy kwadratowe nawigację, spacja akcję, Esc powrót, Tab fokus. | Inspekcja nie kasuje wykonawcy. Ponowny wybór celu nie wydaje rozkazu. Pad respektuje własne przypisania, podłączenie i odpięcie. Przytrzymany przycisk nie zatwierdza następnego okna. |

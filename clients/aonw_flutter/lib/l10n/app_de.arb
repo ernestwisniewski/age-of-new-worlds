@@ -451,6 +451,9 @@
   "replayControls": "Wiedergabesteuerung",
   "playReplay": "Wiederholung abspielen",
   "pauseReplay": "Wiederholung pausieren",
+  "saveAndExit": "Speichern und beenden",
+  "exitWithoutSaving": "Ohne Speichern beenden",
+  "unsavedGameWarning": "Beim Beenden ohne Speichern gehen alle Änderungen seit dem letzten Spielstand verloren.",
   "backToMenu": "Zurück zum Hauptmenü",
   "replayProgress": "{position} von {entryCount}",
   "@replayProgress": {

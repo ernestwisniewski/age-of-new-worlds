@@ -238,7 +238,11 @@ extension MapCoordinatorLocalTurns on MapCoordinator {
         ready
             .withRecipient(player)
             .withInteraction(
-              MapInteractionState(viewMode: current.interaction.viewMode),
+              MapInteractionState(
+                viewMode: current.interaction.viewMode,
+                researchFocused:
+                    player.pendingAction is PendingResearchSelectionView,
+              ),
             )
             .withLocalHandoff(
               LocalHandoffState.awaitingConfirmation(

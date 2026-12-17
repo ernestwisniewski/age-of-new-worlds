@@ -860,6 +860,16 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String get pauseReplay => 'Wstrzymaj powtórkę';
 
   @override
+  String get saveAndExit => 'Zapisz i wyjdź';
+
+  @override
+  String get exitWithoutSaving => 'Wyjdź bez zapisywania';
+
+  @override
+  String get unsavedGameWarning =>
+      'Jeśli wyjdziesz bez zapisywania, utracisz zmiany od ostatniego zapisu.';
+
+  @override
   String get backToMenu => 'Wróć do menu głównego';
 
   @override

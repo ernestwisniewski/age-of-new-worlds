@@ -79,8 +79,9 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
   var _researchWasFocused = false;
 
   bool get _researchFocused => switch (widget.controller.state) {
-    GameSessionReady(:final interaction) => interaction.researchFocused,
-    _ => false,
+    GameSessionReady(:final interaction) =>
+      !widget.controller.readOnly && interaction.researchFocused,
+    _ => _researchSelectionRequired,
   };
 
   bool get _productionOpen => switch (widget.controller.state) {
@@ -137,9 +138,6 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
         _researchSelectionRequired;
     final matchBecameTerminal =
         !oldWidget.scene.player.turnView.outcome.isTerminal && _terminal;
-    if (_completedResearchCancellation(oldWidget, sceneChanged)) {
-      context.playGameSound(GameSoundCue.uiPanelClose);
-    }
     if (widget.blocked ||
         sceneChanged ||
         selectionBecameRequired ||
@@ -149,16 +147,6 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
       _openPanel = null;
     }
   }
-
-  bool _completedResearchCancellation(
-    MapHudPanels previous,
-    bool sceneChanged,
-  ) =>
-      !sceneChanged &&
-      !_terminal &&
-      previous.research.cancellingSelection &&
-      !widget.research.commandPending &&
-      !_researchSelectionRequired;
 
   void _synchronizeController(MapPresentationController previous) {
     if (identical(previous, widget.controller)) return;
@@ -271,9 +259,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     if (ResourcePopup.values.any((kind) => kind.name == _openPanel?.name)) {
       return _openPanel;
     }
-    return _researchSelectionRequired || _researchFocused
-        ? _MapHudPanel.research
-        : _openPanel;
+    return _researchFocused ? _MapHudPanel.research : _openPanel;
   }
 
   void _changeOpenPanel(_MapHudPanel? value) =>
@@ -351,27 +337,12 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     );
   }
 
-  void _cancelResearchFor(_MapHudPanel panel, bool open) {
-    setState(() => _openPanel = open ? panel : null);
-    widget.controller.cancelResearchSelection();
-  }
-
   void _setOpen(_MapHudPanel panel, bool open) {
     if (_panelsLocked) return;
     _leaveDiplomacyInspections();
     _leaveEmpire();
     _leaveActivity();
-    if (_researchSelectionRequired) {
-      _cancelResearchFor(panel, open);
-      return;
-    }
-    if (_researchFocused) {
-      widget.controller.closeTurnResearch();
-      if (!open) {
-        context.playGameSound(GameSoundCue.uiPanelClose);
-        return;
-      }
-    }
+    if (_handleTurnResearch(panel, open)) return;
     final next = open ? panel : (_openPanel == panel ? null : _openPanel);
     if (next == _openPanel) return;
     final cue = next == _MapHudPanel.research
@@ -381,5 +352,26 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
         : GameSoundCue.uiPanelClose;
     setState(() => _openPanel = next);
     context.playGameSound(cue);
+  }
+
+  // The pending choice stays in the player's snapshot. Only the local focus
+  // determines whether research owns the turn controls.
+  bool _handleTurnResearch(_MapHudPanel panel, bool open) {
+    if (_researchSelectionRequired && panel == _MapHudPanel.research && open) {
+      if (_researchFocused) {
+        _changeOpenPanel(null);
+      } else {
+        widget.controller.reopenTurnResearch();
+      }
+      return true;
+    }
+    if (_researchFocused) {
+      widget.controller.closeTurnResearch();
+      if (!open) {
+        context.playGameSound(GameSoundCue.uiPanelClose);
+        return true;
+      }
+    }
+    return false;
   }
 }

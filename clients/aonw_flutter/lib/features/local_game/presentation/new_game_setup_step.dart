@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
-import '../../../design_system/widgets/aonw_panel.dart';
 import '../../../l10n/l10n.dart';
 import '../../audio/presentation/game_audio_actions.dart';
 import '../application/local_game_catalog.dart';
@@ -29,7 +28,6 @@ final class NewGameSetupStep extends StatelessWidget {
     required this.onFogChanged,
     required this.onTurnModeChanged,
     required this.onPaceChanged,
-    required this.onContinue,
     super.key,
   });
 
@@ -54,41 +52,49 @@ final class NewGameSetupStep extends StatelessWidget {
   final ValueChanged<bool> onFogChanged;
   final ValueChanged<LocalTurnModeView> onTurnModeChanged;
   final ValueChanged<LocalPaceProfileView> onPaceChanged;
-  final VoidCallback onContinue;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
-    return Column(
-      key: const ValueKey('new-game-setup'),
+    final plan = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AonwPanel(
-          child: Text(
-            launchMode == LocalGameLaunchModeView.hotseat
-                ? l10n.hotseatSetupIntro
-                : l10n.singlePlayerSetupIntro,
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
-        ),
-        const SizedBox(height: AonwSpacing.lg),
         _civilizationSection(context, l10n),
         const SizedBox(height: AonwSpacing.md),
         _gameSetupSection(context, l10n),
         const SizedBox(height: AonwSpacing.md),
+        _paceSection(context, l10n),
+      ],
+    );
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         _opponentsSection(l10n),
         const SizedBox(height: AonwSpacing.md),
-        _paceSection(context, l10n),
-        const SizedBox(height: AonwSpacing.md),
         _facts(l10n),
-        const SizedBox(height: AonwSpacing.lg),
-        FilledButton.icon(
-          key: const ValueKey('continue-to-summary'),
-          onPressed: context.withGameSound(onContinue),
-          icon: const Icon(Icons.arrow_forward),
-          label: Text(l10n.continueToSummary),
-        ),
       ],
+    );
+    return LayoutBuilder(
+      key: const ValueKey('new-game-setup'),
+      builder: (context, constraints) {
+        final split =
+            constraints.maxWidth >= 860 &&
+            MediaQuery.textScalerOf(context).scale(14) <= 21;
+        if (!split) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [plan, const SizedBox(height: 12), details],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(flex: 6, child: plan),
+            const SizedBox(width: 12),
+            Expanded(flex: 5, child: details),
+          ],
+        );
+      },
     );
   }
 
@@ -113,9 +119,30 @@ final class NewGameSetupStep extends StatelessWidget {
         icon: Icons.tune,
         child: Column(
           children: [
-            _scenarioField(context, l10n),
-            const SizedBox(height: AonwSpacing.md),
-            _turnModeField(context, l10n),
+            LayoutBuilder(
+              builder: (context, bounds) {
+                final map = _scenarioField(context, l10n);
+                final turns = _turnModeField(context, l10n);
+                if (bounds.maxWidth <
+                    MediaQuery.textScalerOf(context).scale(660)) {
+                  return Column(
+                    children: [
+                      map,
+                      const SizedBox(height: AonwSpacing.md),
+                      turns,
+                    ],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: map),
+                    const SizedBox(width: AonwSpacing.md),
+                    Expanded(child: turns),
+                  ],
+                );
+              },
+            ),
             SwitchListTile.adaptive(
               key: const ValueKey('fog-of-war'),
               contentPadding: EdgeInsets.zero,
@@ -224,7 +251,11 @@ final class NewGameSetupStep extends StatelessWidget {
                   : LocalGameCatalog.entries)
             DropdownMenuItem(
               value: entry,
-              child: Text(l10n.localScenarioName(entry.id.name)),
+              child: NewGameMapCard(
+                name: l10n.localScenarioName(entry.id.name),
+                dimensions: '${entry.columns} × ${entry.rows}',
+                selected: entry == scenario,
+              ),
             ),
         ],
         onChanged: context.withGameSoundValue(
@@ -257,17 +288,6 @@ final class NewGameSetupStep extends StatelessWidget {
 
   Widget _facts(AonwLocalizations l10n) => Column(
     children: [
-      NewGameFact(
-        title: l10n.mapSetupTitle,
-        body: l10n.mapSetupDetails(
-          l10n.localScenarioName(scenario.id.name),
-          scenario.columns,
-          scenario.rows,
-          opponents.length + 1,
-        ),
-        icon: Icons.map_outlined,
-      ),
-      const SizedBox(height: AonwSpacing.md),
       NewGameFact(
         title: l10n.victoryPathsTitle,
         body: l10n.victoryPathsBody,

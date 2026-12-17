@@ -175,3 +175,87 @@ List<Path> _heartPlusPaths() => [
     ..moveTo(14, 11)
     ..lineTo(20, 11),
 ];
+
+List<Path> _menuPaths() => [
+  for (final y in [6.0, 12.0, 18.0])
+    Path()
+      ..moveTo(3, y)
+      ..lineTo(21, y),
+];
+
+List<Path> _backPaths() => [
+  Path()
+    ..moveTo(19, 12)
+    ..lineTo(5, 12),
+  Path()
+    ..moveTo(12, 5)
+    ..lineTo(5, 12)
+    ..lineTo(12, 19),
+];
+
+List<Path> _archerPaths() => [
+  Path()
+    ..moveTo(6, 4)
+    ..cubicTo(14, 7, 14, 17, 6, 20),
+  Path()
+    ..moveTo(6, 4)
+    ..lineTo(6, 20),
+  Path()
+    ..moveTo(4, 12)
+    ..lineTo(18, 12),
+  Path()
+    ..moveTo(15, 9)
+    ..lineTo(18, 12)
+    ..lineTo(15, 15),
+];
+
+List<Path> _settlerPaths() => [
+  Path()
+    ..moveTo(5, 20)
+    ..lineTo(5, 9)
+    ..lineTo(12, 4)
+    ..lineTo(19, 9)
+    ..lineTo(19, 20),
+  Path()
+    ..moveTo(9, 20)
+    ..lineTo(9, 14)
+    ..lineTo(15, 14)
+    ..lineTo(15, 20),
+];
+
+List<Path> _shipPaths() => [
+  Path()
+    ..moveTo(4, 16)
+    ..lineTo(6, 20)
+    ..lineTo(18, 20)
+    ..lineTo(20, 16)
+    ..close(),
+  Path()
+    ..moveTo(8, 16)
+    ..lineTo(8, 5)
+    ..lineTo(16, 9)
+    ..lineTo(16, 16),
+  Path()
+    ..moveTo(8, 9)
+    ..lineTo(16, 9),
+];
+
+List<Path> _activityLogPaths() => [
+  for (final y in [6.0, 12.0, 18.0])
+    Path()
+      ..moveTo(8, y)
+      ..lineTo(20, y)
+      ..moveTo(4, y)
+      ..lineTo(5, y),
+];
+
+List<Path> _helpPaths() => [
+  Path()..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 9)),
+  Path()
+    ..moveTo(9.5, 9)
+    ..arcToPoint(const Offset(14.5, 10.7), radius: const Radius.circular(2.8))
+    ..cubicTo(14.5, 12.7, 12, 12.9, 12, 14.7),
+  Path()
+    ..moveTo(12, 18)
+    ..lineTo(12, 18.2),
+];

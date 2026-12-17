@@ -1360,6 +1360,24 @@ abstract class AonwLocalizations {
   /// **'Pause replay'**
   String get pauseReplay;
 
+  /// No description provided for @saveAndExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and exit'**
+  String get saveAndExit;
+
+  /// No description provided for @exitWithoutSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit without saving'**
+  String get exitWithoutSaving;
+
+  /// No description provided for @unsavedGameWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes since the last save will be lost if you exit without saving.'**
+  String get unsavedGameWarning;
+
   /// No description provided for @backToMenu.
   ///
   /// In en, this message translates to:

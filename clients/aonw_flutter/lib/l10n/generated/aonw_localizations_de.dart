@@ -873,6 +873,16 @@ class AonwLocalizationsDe extends AonwLocalizations {
   String get pauseReplay => 'Wiederholung pausieren';
 
   @override
+  String get saveAndExit => 'Speichern und beenden';
+
+  @override
+  String get exitWithoutSaving => 'Ohne Speichern beenden';
+
+  @override
+  String get unsavedGameWarning =>
+      'Beim Beenden ohne Speichern gehen alle Änderungen seit dem letzten Spielstand verloren.';
+
+  @override
   String get backToMenu => 'Zurück zum Hauptmenü';
 
   @override

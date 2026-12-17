@@ -1,8 +1,8 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart' show IconData, Icons, TextStyle;
 import 'package:flutter/painting.dart';
 
+import '../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../features/map/presentation/map_palette.dart';
 import '../../features/map/read_model/player_map_view.dart';
 
@@ -13,17 +13,16 @@ const _healthGap = 6.0;
 const _ownerGap = 2.0;
 const _typeBadgeSize = 15.0;
 const _strokeWidth = 1.0;
-final _iconLayouts = <({int codePoint, int color, double size}), TextPainter>{};
 final _workLayouts = <String, TextPainter>{};
 final ui.Paint _shadowPaint = ui.Paint()..color = MapPalette.unitShadow;
-final ui.Paint _surfacePaint = ui.Paint()..color = MapPalette.unitSurfaceDeep;
+final ui.Paint _surfacePaint = ui.Paint()
+  ..color = MapPalette.unitSurfaceDeep.withAlpha(220);
 final ui.Paint _dynamicFillPaint = ui.Paint();
 final ui.Paint _goldStrokePaint = ui.Paint()
   ..color = MapPalette.unitGoldBorder
   ..style = ui.PaintingStyle.stroke
   ..strokeWidth = _strokeWidth;
-final ui.Paint _selectedGlowPaint = ui.Paint()
-  ..color = MapPalette.unitSelectedGlow;
+final ui.Paint _detailStrokePaint = ui.Paint()..style = ui.PaintingStyle.stroke;
 final ui.Paint _healthBackdropPaint = ui.Paint()
   ..color = MapPalette.unitHealthBackdrop;
 final ui.Paint _workStrokePaint = ui.Paint()
@@ -54,24 +53,24 @@ final ui.Paint _exhaustedPaint = ui.Paint()
     0,
   ]);
 
-const _unitIcons = <VisibleUnitKind, IconData>{
-  VisibleUnitKind.commander: Icons.shield,
-  VisibleUnitKind.warrior: Icons.gps_fixed,
-  VisibleUnitKind.spearman: Icons.gps_fixed,
-  VisibleUnitKind.fieldCannon: Icons.gps_fixed,
-  VisibleUnitKind.archer: Icons.arrow_upward,
-  VisibleUnitKind.rifleman: Icons.arrow_upward,
-  VisibleUnitKind.settler: Icons.home_outlined,
-  VisibleUnitKind.worker: Icons.construction_outlined,
-  VisibleUnitKind.catapult: Icons.construction_outlined,
-  VisibleUnitKind.merchant: Icons.storefront_outlined,
-  VisibleUnitKind.scout: Icons.explore_outlined,
-  VisibleUnitKind.reconPlane: Icons.explore_outlined,
-  VisibleUnitKind.cavalry: Icons.directions_run,
-  VisibleUnitKind.heavyInfantry: Icons.security,
-  VisibleUnitKind.tank: Icons.security,
-  VisibleUnitKind.scoutShip: Icons.directions_boat_outlined,
-  VisibleUnitKind.warship: Icons.directions_boat_outlined,
+const _unitIcons = <VisibleUnitKind, AonwToolbarIconData>{
+  VisibleUnitKind.commander: AonwToolbarIconData.army,
+  VisibleUnitKind.warrior: AonwToolbarIconData.attack,
+  VisibleUnitKind.spearman: AonwToolbarIconData.attack,
+  VisibleUnitKind.fieldCannon: AonwToolbarIconData.attack,
+  VisibleUnitKind.archer: AonwToolbarIconData.archer,
+  VisibleUnitKind.rifleman: AonwToolbarIconData.archer,
+  VisibleUnitKind.settler: AonwToolbarIconData.settler,
+  VisibleUnitKind.worker: AonwToolbarIconData.production,
+  VisibleUnitKind.catapult: AonwToolbarIconData.production,
+  VisibleUnitKind.merchant: AonwToolbarIconData.commerce,
+  VisibleUnitKind.scout: AonwToolbarIconData.visibility,
+  VisibleUnitKind.reconPlane: AonwToolbarIconData.visibility,
+  VisibleUnitKind.cavalry: AonwToolbarIconData.move,
+  VisibleUnitKind.heavyInfantry: AonwToolbarIconData.defense,
+  VisibleUnitKind.tank: AonwToolbarIconData.defense,
+  VisibleUnitKind.scoutShip: AonwToolbarIconData.ship,
+  VisibleUnitKind.warship: AonwToolbarIconData.ship,
 };
 
 final class MapUnitMarkerDetails {
@@ -113,6 +112,9 @@ final class MapUnitMarkerDetails {
     required double statusTop,
     required double statusWidth,
     required String? workBadgeLabel,
+    bool showState = true,
+    bool attackTarget = false,
+    double pulse = 0,
   }) {
     _paintStatusBars(
       canvas,
@@ -121,14 +123,18 @@ final class MapUnitMarkerDetails {
       width: statusWidth,
       unit: unit,
       ownerColor: ownerColor,
-      selected: selected,
+      selected: selected || attackTarget,
+      activeColor: attackTarget ? MapPalette.unitDanger : MapPalette.unitGold,
+      pulse: pulse,
     );
-    _paintStateBadge(
-      canvas,
-      center: center,
-      badge: stateBadgeFor(unit: unit, skippedTurn: skippedTurn),
-      onCity: onCity,
-    );
+    if (showState || selected || attackTarget) {
+      _paintStateBadge(
+        canvas,
+        center: center,
+        badge: stateBadgeFor(unit: unit, skippedTurn: skippedTurn),
+        onCity: onCity,
+      );
+    }
     if (unit.carriedArtifactId != null) {
       _paintArtifactBadge(canvas, center: center, onCity: onCity);
     }
@@ -180,6 +186,8 @@ void _paintStatusBars(
   required VisibleUnitView unit,
   required ui.Color ownerColor,
   required bool selected,
+  required ui.Color activeColor,
+  required double pulse,
 }) {
   final healthRect = ui.Rect.fromLTWH(
     center.dx - width / 2,
@@ -206,13 +214,35 @@ void _paintStatusBars(
         badgeRect.inflate(3.2),
         const ui.Radius.circular(6.4),
       ),
-      _selectedGlowPaint,
+      _dynamicFillPaint
+        ..color = activeColor.withAlpha(42 + (28 * pulse).round()),
+    );
+    canvas.drawRRect(
+      ui.RRect.fromRectAndRadius(
+        badgeRect.inflate(1.7 + pulse),
+        ui.Radius.circular(5.8 + pulse * 0.8),
+      ),
+      _detailStrokePaint
+        ..color = MapPalette.unitGoldLight.withAlpha(130 + (54 * pulse).round())
+        ..strokeWidth = 1 + pulse * 0.6,
     );
   }
-  _dynamicFillPaint.color = ownerColor;
+  _dynamicFillPaint.color = selected
+      ? ui.Color.alphaBlend(
+          activeColor.withAlpha(60),
+          ownerColor.withAlpha(245),
+        )
+      : ownerColor.withAlpha(220);
   canvas
     ..drawRRect(badge, _dynamicFillPaint)
-    ..drawRRect(badge, _goldStrokePaint);
+    ..drawRRect(
+      badge,
+      _detailStrokePaint
+        ..color = MapPalette.unitGoldLight.withAlpha(
+          selected ? 180 + (34 * pulse).round() : 180,
+        )
+        ..strokeWidth = selected ? 1.05 + pulse * 0.35 : 1,
+    );
   _paintIcon(
     canvas,
     _unitIcons[unit.kind]!,
@@ -241,7 +271,12 @@ void _paintHealth(ui.Canvas canvas, ui.Rect outerRect, double fraction) {
       ui.RRect.fromRectAndRadius(fill, ui.Radius.circular(inner.height / 2)),
       _dynamicFillPaint..color = _healthColor(fraction),
     )
-    ..drawRRect(outer, _goldStrokePaint);
+    ..drawRRect(
+      outer,
+      _detailStrokePaint
+        ..color = MapPalette.unitTextBright.withAlpha(220)
+        ..strokeWidth = 1,
+    );
 }
 
 void _paintStateBadge(
@@ -256,16 +291,22 @@ void _paintStateBadge(
   canvas
     ..drawCircle(badgeCenter.translate(0, 1.2), radius + 1, _shadowPaint)
     ..drawCircle(badgeCenter, radius + 0.6, _surfacePaint);
-  _dynamicFillPaint.color = _stateColor(badge);
+  _dynamicFillPaint.color = _stateColor(badge).withAlpha(205);
   canvas
     ..drawCircle(badgeCenter, radius, _dynamicFillPaint)
-    ..drawCircle(badgeCenter, radius, _goldStrokePaint);
+    ..drawCircle(
+      badgeCenter,
+      radius,
+      _detailStrokePaint
+        ..color = MapPalette.unitGoldLight.withAlpha(130)
+        ..strokeWidth = 1,
+    );
   _paintIcon(
     canvas,
     _stateIcon(badge),
     center: badgeCenter,
-    size: radius * 1.15,
-    color: MapPalette.unitGoldLight,
+    size: radius * 2 - 4,
+    color: MapPalette.unitGoldLight.withAlpha(220),
   );
 }
 
@@ -279,16 +320,16 @@ void _paintArtifactBadge(
   canvas
     ..drawCircle(badgeCenter.translate(0, 1.2), radius + 1, _shadowPaint)
     ..drawCircle(badgeCenter, radius + 0.8, _surfacePaint);
-  _dynamicFillPaint.color = MapPalette.unitGold;
+  _dynamicFillPaint.color = MapPalette.unitGold.withAlpha(226);
   canvas
     ..drawCircle(badgeCenter, radius, _dynamicFillPaint)
     ..drawCircle(badgeCenter, radius, _goldStrokePaint);
   _paintIcon(
     canvas,
-    Icons.diamond_outlined,
+    AonwToolbarIconData.resources,
     center: badgeCenter,
-    size: radius * 1.2,
-    color: MapPalette.unitBackground,
+    size: radius * 2 - 4,
+    color: MapPalette.unitBackground.withAlpha(220),
   );
 }
 
@@ -348,41 +389,22 @@ TextPainter _workLayout(String label) {
 
 void _paintIcon(
   ui.Canvas canvas,
-  IconData icon, {
+  AonwToolbarIconData icon, {
   required ui.Offset center,
   required double size,
   required ui.Color color,
-}) {
-  final key = (codePoint: icon.codePoint, color: color.toARGB32(), size: size);
-  final cached = _iconLayouts.remove(key);
-  final painter =
-      cached ??
-      (TextPainter(
-        text: TextSpan(
-          text: String.fromCharCode(icon.codePoint),
-          style: TextStyle(
-            inherit: false,
-            color: color,
-            fontSize: size,
-            fontFamily: icon.fontFamily,
-            package: icon.fontPackage,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout());
-  _iconLayouts[key] = painter;
-  if (_iconLayouts.length > 48) _iconLayouts.remove(_iconLayouts.keys.first);
-  painter.paint(
-    canvas,
-    ui.Offset(center.dx - painter.width / 2, center.dy - painter.height / 2),
-  );
-}
+}) => icon.paint(
+  canvas,
+  topLeft: center.translate(-size / 2, -size / 2),
+  color: color,
+  size: size,
+);
 
-IconData _stateIcon(MapUnitStateBadge badge) => switch (badge) {
-  MapUnitStateBadge.fortified => Icons.shield_outlined,
-  MapUnitStateBadge.healing => Icons.favorite_border,
-  MapUnitStateBadge.skippedTurn => Icons.skip_next,
-  MapUnitStateBadge.exhausted => Icons.hourglass_empty,
+AonwToolbarIconData _stateIcon(MapUnitStateBadge badge) => switch (badge) {
+  MapUnitStateBadge.fortified => AonwToolbarIconData.defense,
+  MapUnitStateBadge.healing => AonwToolbarIconData.heartPlus,
+  MapUnitStateBadge.skippedTurn => AonwToolbarIconData.skipTurn,
+  MapUnitStateBadge.exhausted => AonwToolbarIconData.hourglass,
 };
 
 ui.Color _stateColor(MapUnitStateBadge badge) => switch (badge) {

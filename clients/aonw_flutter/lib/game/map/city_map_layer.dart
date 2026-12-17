@@ -4,17 +4,23 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart' show TextPainter, TextSpan, TextStyle;
 
 import '../../design_system/assets/sprite_frame_id.dart';
 import '../../design_system/assets/sprite_frame_repository.dart';
+import '../../design_system/widgets/aonw_toolbar_icon.dart';
+import '../../features/artifacts/read_model/artifact_view.dart';
 import '../../features/cities/read_model/city_view.dart';
 import '../../features/map/presentation/map_palette.dart';
 import '../presentation/flame_scene_patch.dart';
 import 'map_canvas_clip.dart';
+import 'map_marker_density.dart';
 import 'map_sprite_catalog.dart';
 import 'map_sprite_frame_binding.dart';
 import 'map_sprite_painter.dart';
 import 'static_map_layers.dart';
+
+part 'city_marker_label.dart';
 
 final class MapCityLayerComponent extends Component with HasVisibility {
   MapCityLayerComponent() : super(priority: 45) {
@@ -25,6 +31,24 @@ final class MapCityLayerComponent extends Component with HasVisibility {
   var _createdCount = 0;
   var _updatedCount = 0;
   var _removedCount = 0;
+  bool _reducedMotion = false;
+  double _worldScale = 1;
+
+  void setMarkerZoom(double zoom) {
+    final scale = MapMarkerDensity(zoom).worldScale;
+    if (_worldScale == scale) return;
+    _worldScale = scale;
+    for (final city in _citiesById.values) {
+      city.scale.setAll(scale);
+    }
+  }
+
+  void setReducedMotion(bool enabled) {
+    _reducedMotion = enabled;
+    for (final city in _citiesById.values) {
+      city._pulse.reducedMotion = enabled;
+    }
+  }
 
   @visibleForTesting
   int get debugCityCount => _citiesById.length;
@@ -75,6 +99,36 @@ final class MapCityLayerComponent extends Component with HasVisibility {
       }
     }
     isVisible = _citiesById.isNotEmpty;
+    if (isVisible) _refreshMarkers(patch);
+  }
+
+  // Selection, ownership colours and stored artifacts may change even if
+  // no city payload was updated in this patch.
+  void _refreshMarkers(FlameScenePatch patch) {
+    final player = patch.snapshot.player;
+    final colors = {
+      for (final owner in player.participants)
+        owner.id: ui.Color(owner.colorValue),
+    };
+    final storage = {
+      for (final artifact in player.artifacts)
+        if (artifact.location case StoredArtifactLocationView(:final cityId))
+          cityId,
+    };
+    final selection = patch.snapshot.interaction.city?.cityId;
+    for (final marker in _citiesById.values) {
+      final city = marker._city;
+      marker.scale.setAll(_worldScale);
+      marker._ownerColor =
+          colors[city.ownerPlayerId] ??
+          (marker._controlled
+              ? MapPalette.controlledCity
+              : MapPalette.foreignCity);
+      marker._pulse
+        ..active = city.id == selection
+        ..reducedMotion = _reducedMotion;
+      marker._storedArtifact = storage.contains(city.id);
+    }
   }
 
   @override
@@ -114,35 +168,60 @@ final class MapCityComponent extends PositionComponent
 
   static const _width = 120.0;
   static final _height = 60 * math.sqrt(3) * 0.62;
-  static final ui.Paint _controlledPaint = ui.Paint()
-    ..color = MapPalette.controlledCity;
-  static final ui.Paint _foreignPaint = ui.Paint()
-    ..color = MapPalette.foreignCity;
-  static final ui.Paint _outlinePaint = ui.Paint()
-    ..color = MapPalette.cityOutline
+  static final _fill = ui.Paint();
+  static final _stroke = ui.Paint()..style = ui.PaintingStyle.stroke;
+  static final _surface = ui.Paint()..color = const ui.Color(0x1E101620);
+  static final _glow = ui.Paint()
+    ..color = const ui.Color(0x828C6926)
     ..style = ui.PaintingStyle.stroke
-    ..strokeWidth = 3;
-  static final ui.Paint _spriteSurfacePaint = ui.Paint()
-    ..color = const ui.Color(0x28181713);
-  static final ui.Paint _spriteRimPaint = ui.Paint()
-    ..color = const ui.Color(0xF5D4B46A)
+    ..strokeWidth = 6.2
+    ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 4.4);
+  static final _halo = ui.Paint()
+    ..color = const ui.Color(0x468C6926)
     ..style = ui.PaintingStyle.stroke
-    ..strokeWidth = 3;
+    ..strokeWidth = 5
+    ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 2.9);
   static const sharedPaintCount = 5;
 
   CityView _city;
   bool _controlled;
+  final _pulse = MapMarkerPulse();
+  var _ownerColor = MapPalette.controlledCity;
+  bool _storedArtifact = false;
+  _CityMarkerLabel? _label;
+
+  int? get _population => _controlled ? _city.ownedDetails?.population : null;
+  @visibleForTesting
+  int? get debugPopulation => _population;
+  @visibleForTesting
+  bool get debugSelected => _pulse.active;
+  @visibleForTesting
+  bool get debugStoredArtifact => _storedArtifact;
+  @visibleForTesting
+  ui.Color get debugOwnerColor => _ownerColor;
+  @visibleForTesting
+  double get debugPulse => _pulse.value;
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _pulse.update(dt);
+  }
+
   late final _sprite = MapSpriteFrameBinding(
     id: _frameId,
     onLoaded: _refreshGameWidget,
   );
 
-  static final _visualBounds = ui.Rect.fromLTWH(
-    0,
-    0,
-    _width,
-    _height,
-  ).inflate(4);
+  static final _bounds = ui.Rect.fromLTWH(0, 0, _width, _height);
+  static final _path = MapSpritePainter.flatTopHexPath(_bounds);
+  // Include label, selection glow and the badge left of the hex.
+  static final _visualBounds = ui.Rect.fromLTRB(
+    -18,
+    -28,
+    _width + 16,
+    _height + 16,
+  );
   var _paintCount = 0;
 
   @visibleForTesting
@@ -163,8 +242,15 @@ final class MapCityComponent extends PositionComponent
     required ui.Offset center,
   }) {
     final frameChanged = _frameId != MapSpriteCatalog.city(city);
+    final controlled = city.ownerPlayerId == actorPlayerId;
+    if (_city.name != city.name ||
+        _controlled != controlled ||
+        _population != (controlled ? city.ownedDetails?.population : null)) {
+      _label?.dispose();
+      _label = null;
+    }
     _city = city;
-    _controlled = city.ownerPlayerId == actorPlayerId;
+    _controlled = controlled;
     position.setValues(center.dx, center.dy);
     if (frameChanged) _sprite.replaceFrame(_frameId, releaseAtlas: true);
   }
@@ -175,22 +261,76 @@ final class MapCityComponent extends PositionComponent
     _sprite.setVisible(clip.overlaps(_visualBounds.inflate(128)));
     if (!clip.overlaps(_visualBounds)) return;
     _paintCount++;
-    final bounds = ui.Rect.fromLTWH(0, 0, _width, _height);
-    final path = MapSpritePainter.flatTopHexPath(bounds);
+    canvas.drawPath(_path, _surface);
     final frame = _sprite.frame;
-    if (frame != null) {
-      canvas.drawPath(path, _spriteSurfacePaint);
-      MapSpritePainter.paint(canvas, frame, destination: bounds, clip: path);
-      canvas.drawPath(path, _spriteRimPaint);
-      return;
+    if (frame == null) {
+      AonwToolbarIconData.cityFilled.paint(
+        canvas,
+        color: MapPalette.unitGoldLight,
+        size: 34,
+        topLeft: _bounds.center.translate(-17, -17),
+      );
+    } else {
+      MapSpritePainter.paint(canvas, frame, destination: _bounds, clip: _path);
     }
-    canvas.drawPath(path, _controlled ? _controlledPaint : _foreignPaint);
-    canvas.drawPath(path, _outlinePaint);
+    if (_pulse.active) {
+      canvas
+        ..drawPath(_path, _glow)
+        ..drawPath(_path, _halo);
+    }
+    canvas.drawPath(
+      _path,
+      _stroke
+        ..color = _pulse.active
+            ? MapPalette.unitGoldBorder
+            : const ui.Color(0xB4D4B46A)
+        ..strokeWidth = 2.8,
+    );
+    if (_storedArtifact) _paintStoredArtifact(canvas);
+    final label = _label ??= _CityMarkerLabel(_city.name, _population);
+    label.paint(canvas, _bounds.center.dx, _ownerColor, _pulse);
+  }
+
+  void _paintStoredArtifact(ui.Canvas canvas) {
+    const center = ui.Offset(-9, 11);
+    canvas
+      ..drawCircle(
+        center.translate(0, 1.2),
+        8.6,
+        _fill..color = const ui.Color(0x82000000),
+      )
+      ..drawCircle(
+        center,
+        7,
+        _fill..color = MapPalette.unitBackground.withAlpha(220),
+      )
+      ..drawCircle(
+        center,
+        7,
+        _stroke
+          ..color = MapPalette.unitGoldLight
+          ..strokeWidth = 1.1,
+      )
+      ..drawCircle(
+        center,
+        5.5,
+        _fill..color = MapPalette.unitGold.withAlpha(245),
+      );
+    AonwToolbarIconData.artifact.paint(
+      canvas,
+      topLeft: center.translate(-4.8, -4.8),
+      size: 9.6,
+      color: MapPalette.unitBackground,
+    );
   }
 
   SpriteFrameId get _frameId => MapSpriteCatalog.city(_city);
 
-  void disposePresentation() => _sprite.dispose();
+  void disposePresentation() {
+    _label?.dispose();
+    _label = null;
+    _sprite.dispose();
+  }
 
   @override
   void onRemove() {

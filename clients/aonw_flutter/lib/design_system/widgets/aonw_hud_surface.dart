@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../aonw_button_styles.dart';
 import '../aonw_tokens.dart';
+import 'aonw_hud_frame.dart';
 import 'aonw_panel_ornaments.dart';
+import 'aonw_toolbar_icon.dart';
 
 enum AonwHudElevation { flat, raised, floating, modal }
 
@@ -40,11 +42,29 @@ abstract final class AonwHudSideMenuLayout {
   }
 
   static double actionTop(BuildContext context, AonwHudSideAction action) {
+    if (AonwHudFrame.verticalRail(context)) {
+      return _railTop(context, action);
+    }
     final first = top(context) + extent + separatorHeight + itemGap * 2;
     if (_shortViewport(context)) {
       return action == AonwHudSideAction.mapMode ? first : top(context);
     }
     return first + action.index * (extent + itemGap);
+  }
+
+  static double _railTop(BuildContext context, AonwHudSideAction action) {
+    final guide = AonwHudFrame.of(context)!.hasGuide ? 48.0 : 0.0;
+    final objectives = top(context) + 62 + guide;
+    return objectives +
+        switch (action) {
+          AonwHudSideAction.objectives => 0,
+          AonwHudSideAction.activity => 62,
+          AonwHudSideAction.research => 110,
+          AonwHudSideAction.empire => 158,
+          AonwHudSideAction.diplomacy => 206,
+          AonwHudSideAction.save => 254,
+          AonwHudSideAction.mapMode => 302,
+        };
   }
 
   static double actionLeft(BuildContext context, AonwHudSideAction action) {
@@ -170,6 +190,7 @@ final class AonwHudIconButton extends StatelessWidget {
     this.active = false,
     this.onLongPress,
     this.badgeLabel,
+    this.mapIcon,
     super.key,
   });
 
@@ -179,6 +200,7 @@ final class AonwHudIconButton extends StatelessWidget {
   final bool active;
   final VoidCallback? onLongPress;
   final String? badgeLabel;
+  final AonwToolbarIconData? mapIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -187,11 +209,23 @@ final class AonwHudIconButton extends StatelessWidget {
       children: [
         IconButton(
           tooltip: tooltip,
-          icon: icon,
+          icon: switch (mapIcon) {
+            final glyph? when AonwHudFrame.reservesMenu(context) =>
+              AonwToolbarIcon(
+                glyph,
+                size: 18,
+                color: onPressed == null
+                    ? AonwColorTokens.textTertiary
+                    : AonwColorTokens.brand,
+              ),
+            _ => icon,
+          },
           onPressed: onPressed,
           onLongPress: onLongPress,
           isSelected: active,
-          style: AonwButtonStyles.icon(Theme.of(context).colorScheme),
+          style: AonwHudFrame.verticalRail(context)
+              ? _railButtonStyle(context)
+              : AonwButtonStyles.icon(Theme.of(context).colorScheme),
         ),
         if (badgeLabel case final label?)
           Positioned(
@@ -202,6 +236,31 @@ final class AonwHudIconButton extends StatelessWidget {
       ],
     );
   }
+}
+
+ButtonStyle _railButtonStyle(BuildContext context) {
+  final contrast = MediaQuery.highContrastOf(context);
+  const gold = AonwColorTokens.brand;
+  return IconButton.styleFrom(
+    backgroundColor: AonwColorTokens.background.withAlpha(contrast ? 255 : 205),
+    foregroundColor: gold,
+    iconSize: 18,
+    fixedSize: const Size.square(44),
+    minimumSize: const Size.square(44),
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+  ).copyWith(
+    side: WidgetStateProperty.resolveWith((states) {
+      final focus = states.contains(WidgetState.focused);
+      final active = states.contains(WidgetState.selected);
+      return BorderSide(
+        color: focus
+            ? AonwColorTokens.textBright
+            : gold.withAlpha(active || contrast ? 240 : 100),
+        width: focus || active ? 2 : 1,
+      );
+    }),
+  );
 }
 
 final class AonwHudSideMenuSeparator extends StatelessWidget {

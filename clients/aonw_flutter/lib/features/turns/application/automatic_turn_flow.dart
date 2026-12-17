@@ -72,7 +72,7 @@ final class AutomaticTurnFlow {
   void _observeResearch(GameSessionReady state) {
     final required =
         state.recipient.pendingAction is PendingResearchSelectionView;
-    final focused = state.interaction.researchFocused || required;
+    final focused = state.interaction.researchFocused;
     final cancelled =
         _researchSelectionRequired &&
         !required &&

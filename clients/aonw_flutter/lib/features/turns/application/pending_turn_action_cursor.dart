@@ -39,8 +39,7 @@ int _researchIndex(
   List<PendingTurnActionView> actions,
   GameSessionReady state,
 ) {
-  if (!state.interaction.researchFocused &&
-      state.recipient.pendingAction is! PendingResearchSelectionView) {
+  if (!state.interaction.researchFocused) {
     return -1;
   }
   return actions.indexWhere(

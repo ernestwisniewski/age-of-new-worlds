@@ -14,12 +14,17 @@ abstract final class MapPalette {
   static const routeBoundaryBorder = Color(0xB4000000);
   static const moveHoverGlow = Color(0x3CFFFFFF);
   static const moveHoverHalo = Color(0x1EFFFFFF);
+  static const attackTargetFill = Color(0x5AC0392B);
+  static const attackTargetHatch = Color(0x825A2425);
   static const attackHoverFill = Color(0x3CC0392B);
   static const attackHoverGlow = Color(0x5AC0392B);
   static const attackHoverLine = Color(0xDCC0392B);
   static const attackBadgeGlow = Color(0x1EE1A884);
   static const intentBadgeShadow = Color(0x5C000000);
-  static const intentBadgeFill = Color(0xFF2A2D31);
+  static final intentBadgeFill = Color.alphaBlend(
+    unitGoldLight.withAlpha(30),
+    const Color(0xFF101620),
+  );
   static const intentBadgeBorder = Color(0xF5F0DCAE);
   static const intentBadgeHighlight = Color(0x3CF8F2E4);
   static const intentBadgeGlyph = Color(0xF5F0DCAE);

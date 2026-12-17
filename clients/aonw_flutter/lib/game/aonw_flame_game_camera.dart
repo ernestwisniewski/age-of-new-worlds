@@ -9,6 +9,13 @@ extension AonwFlameGameCamera on AonwFlameGame {
 
   void _handleMapCameraTransform(MapCameraTransform transform) {
     world.cityProductionLayer.applyCamera(transform);
+    world.cityLayer.setMarkerZoom(transform.zoom);
+    world.unitLayer.setMarkerZoom(
+      transform.zoom,
+      compactPortrait:
+          transform.viewport.width <= 720 &&
+          transform.viewport.height > transform.viewport.width,
+    );
     _synchronizeAnimatedViewport();
   }
 

@@ -451,6 +451,9 @@
   "replayControls": "Herhalingsbediening",
   "playReplay": "Herhaling afspelen",
   "pauseReplay": "Herhaling pauzeren",
+  "saveAndExit": "Opslaan en afsluiten",
+  "exitWithoutSaving": "Afsluiten zonder opslaan",
+  "unsavedGameWarning": "Als je afsluit zonder op te slaan, verlies je de wijzigingen sinds de laatste opslag.",
   "backToMenu": "Terug naar het hoofdmenu",
   "replayProgress": "{position} van {entryCount}",
   "@replayProgress": {

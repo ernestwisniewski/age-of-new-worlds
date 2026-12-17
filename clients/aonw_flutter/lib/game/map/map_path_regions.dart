@@ -59,10 +59,11 @@ final class MapPathRegions<T extends Object> {
 }
 
 final class MapPathRegionBuilder<T extends Object> {
-  MapPathRegionBuilder({this.padding = 5});
+  MapPathRegionBuilder({this.padding = 5, this.regionHeight = span});
 
   static const span = 512.0;
   final double padding;
+  final double regionHeight;
   final _paths = <(T, ui.Path)>[];
   final _regions = <(int, int), List<int>>{};
 
@@ -76,8 +77,8 @@ final class MapPathRegionBuilder<T extends Object> {
       x++
     ) {
       for (
-        var y = (bounds.top / span).floor();
-        y <= (bounds.bottom / span).floor();
+        var y = (bounds.top / regionHeight).floor();
+        y <= (bounds.bottom / regionHeight).floor();
         y++
       ) {
         (_regions[(x, y)] ??= []).add(index);
@@ -92,9 +93,9 @@ final class MapPathRegionBuilder<T extends Object> {
         (
           ui.Rect.fromLTWH(
             entry.key.$1 * span,
-            entry.key.$2 * span,
+            entry.key.$2 * regionHeight,
             span,
-            span,
+            regionHeight,
           ),
           List<int>.unmodifiable(entry.value),
         ),

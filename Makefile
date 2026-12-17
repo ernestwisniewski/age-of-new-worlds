@@ -86,6 +86,7 @@ start-assets-test:
 	@python3 -B tool/test_start_assets.py
 
 test-reference-start: toolchain-check
+	@python3 -B tool/check_reference_maps.py
 	@tool/test_reference_start.sh
 
 test-start-online: toolchain-check dependencies
@@ -98,7 +99,9 @@ test-start: start-assets-test toolchain-check
 	@cd $(FLUTTER_CLIENT) && $(FLUTTER) test --no-pub \
 		test/features/local_game test/features/multiplayer test/app/navigation \
 		test/features/replay test/features/settings \
+		test/features/map/infrastructure/native_reference_maps_test.dart \
 		test/features/map/infrastructure/recipient_projection_cache_test.dart \
+		test/game/map_marker_parity_test.dart test/game/city_marker_label_test.dart \
 		test/game/map_tile_details_layer_test.dart \
 		test/features/map/application/map_coordinator_roster_test.dart \
 		test/features/map/application/map_coordinator_network_test.dart

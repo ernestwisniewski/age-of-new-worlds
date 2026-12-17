@@ -870,6 +870,16 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String get pauseReplay => 'Mettre la rediffusion en pause';
 
   @override
+  String get saveAndExit => 'Enregistrer et quitter';
+
+  @override
+  String get exitWithoutSaving => 'Quitter sans enregistrer';
+
+  @override
+  String get unsavedGameWarning =>
+      'Si vous quittez sans enregistrer, vous perdrez les modifications depuis la dernière sauvegarde.';
+
+  @override
   String get backToMenu => 'Retour au menu principal';
 
   @override

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:aonw_flutter/app/navigation/aonw_app.dart';
 import 'package:aonw_flutter/app/navigation/aonw_router.dart';
 import 'package:aonw_flutter/design_system/widgets/aonw_hud_surface.dart';
@@ -17,7 +19,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/map_test_fixture.dart';
 
+part 'aonw_router_map_exit.dart';
+
 void main() {
+  _mapExitTests();
   testWidgets('opens the map route and fails closed for an unknown route', (
     tester,
   ) async {
@@ -386,6 +391,8 @@ final class _SingleSaveStore implements LocalSaveStore {
   _SingleSaveStore([this.document]);
 
   String? document;
+  int createAttempts = 0;
+  Future<void> Function()? beforeCreate;
   final slot = LocalSaveSlotView(
     id: 'test-starter-save',
     scenario: LocalGameScenarioView.starterDuel,
@@ -407,6 +414,8 @@ final class _SingleSaveStore implements LocalSaveStore {
     required String? name,
     required String document,
   }) async {
+    createAttempts++;
+    await beforeCreate?.call();
     this.document = document;
     return slot;
   }
