@@ -112,14 +112,24 @@ extension AonwFlameGameViewportInput on AonwFlameGame {
             _handleActionPaletteTap(screenPosition)) {
           break;
         }
-        _hexIntentSink?.call(
-          MapHexSelectIntent(mapCamera.hexAtScreen(screenPosition)),
-        );
+        _hexIntentSink?.call(_selectionAt(screenPosition));
       case MapViewportFrameIntent():
         _handleViewportFrame(intent);
       case MapPanIntent() || MapZoomIntent():
         world.hexSelectionPaletteLayer.clearLayer();
     }
+  }
+
+  MapHexSelectIntent _selectionAt(AonwPoint position) {
+    final point = mapCamera.worldAtScreen(position);
+    if (point != null) {
+      final id = world.cityLayer.cityIdAtLabel(Offset(point.x, point.y));
+      final city = id == null ? null : world._scene?.player.cityById(id);
+      if (city != null) {
+        return MapHexSelectIntent(city.center, preferredCityId: city.id);
+      }
+    }
+    return MapHexSelectIntent(mapCamera.hexAtScreen(position));
   }
 
   void _handleViewportFrame(MapViewportFrameIntent intent) {

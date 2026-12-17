@@ -215,10 +215,11 @@ final class MapPresentationController extends ChangeNotifier {
 
   void hover(MapHexCoordinate? coordinate) => _coordinator.hover(coordinate);
 
-  void select(MapHexCoordinate? coordinate) => _interactionAudio.perform(
-    MapInteractionAudioAction.selectHex,
-    () => _coordinator.select(coordinate),
-  );
+  void select(MapHexCoordinate? coordinate, {String? preferredCityId}) =>
+      _interactionAudio.perform(
+        MapInteractionAudioAction.selectHex,
+        () => _coordinator.select(coordinate, preferredCityId: preferredCityId),
+      );
 
   void selectUnit(String unitId, {MapHexCoordinate? expectedCoordinate}) =>
       _coordinator.selectUnit(unitId, expectedCoordinate: expectedCoordinate);

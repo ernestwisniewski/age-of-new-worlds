@@ -26,6 +26,12 @@ Dwa ostatnie kadry pochodzą z testu Fluttera na macOS ARM64 z natywnym silnikie
 | [Oznaczenia](../../clients/aonw_flutter/test/game/map_marker_parity_test.dart) | 43 powiązania ikon terenu i zasobów. Dziesięć renderów RGBA 160 × 96 zgodnych piksel po pikselu z archiwum na tym samym Macu przy ograniczonym ruchu. Obejmują zaznaczenie, ruch, blokadę, atak, zakładanie miasta, pracę robotnika, handel, eksploatowane pole, inspekcję i ekspansję. |
 | Jednostki i [miasta](../../clients/aonw_flutter/test/game/city_marker_label_test.dart) | Przywrócono wygląd pasków zdrowia jednostek, ikony stanów, oznaczenie artefaktu, skalowanie przy zmianie powiększenia i etykietę z nazwą miasta. Liczbę mieszkańców widzi właściciel. |
 
+## Kliknięcie etykiety miasta
+
+Gracz może kliknąć nazwę nad miastem, nawet gdy pod napisem znajduje się sąsiedni heks. W zwykłym trybie nazwa wybiera miasto, także przy obecności garnizonu. Podczas wyboru celu rozkazu klient kieruje kliknięcie na pole miasta. Wybór z palety otwartej nad mapą ma pierwszeństwo przed etykietą.
+
+[Geometria etykiety](../../clients/aonw_flutter/test/game/city_marker_label_test.dart) uwzględnia szerokość nazwy, zaokrąglenia, powiększenie, kolejność rysowania i przycięcie widoku. [Test wejścia](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_city_label_input_test.dart) sprawdza zaznaczenie miasta w dwóch trybach kamery, odrzucenie nieaktualnego identyfikatora oraz wybór trasy kupca.
+
 ## Zmiana produkcji
 
 [Okno potwierdzenia](../../clients/aonw_flutter/lib/features/production/presentation/production_change_dialog.dart) otwiera się przy zmianie zadania, jeśli miasto ma już wkład w produkcję lub rezerwację surowców. [Silnik](../../engine/crates/aonw_engine/src/production/commands.rs) przenosi dotychczasowy wkład na nowy cel. Gracz widzi zwalniane zasoby, nową rezerwację i ilości pozostałe w magazynie. Prezentacja korzysta z wariantów i bilansu gracza przekazanych przez Rust.
@@ -44,4 +50,4 @@ Archiwum pomijało ponowny wybór tej samej jednostki. Nowy klient pozwala wybra
 
 ## Dalsze prace
 
-Pozostają punkty A1 i A2 z [planu migracji](plan-migracji.md) oraz weryfikacja zaopatrzenia. Kliknięcie etykiety miasta wymaga osobnej obsługi. Do pokazania stolicy i proporcjonalnego paska zdrowia miasta potrzebne są wiarygodne dane o statusie stolicy i maksymalnym zdrowiu. Osobnego porównania wymaga animacja lupy przy pełnym ruchu.
+Pozostają punkty A1 i A2 z [planu migracji](plan-migracji.md) oraz weryfikacja zaopatrzenia. Do pokazania stolicy i proporcjonalnego paska zdrowia miasta potrzebne są wiarygodne dane o statusie stolicy i maksymalnym zdrowiu. Osobnego porównania wymaga animacja lupy przy pełnym ruchu.

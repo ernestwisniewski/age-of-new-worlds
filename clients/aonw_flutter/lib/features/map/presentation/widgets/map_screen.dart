@@ -420,8 +420,8 @@ final class _MapScreenState extends State<MapScreen>
     switch (intent) {
       case MapHexHoverIntent(:final coordinate):
         widget.controller.hover(coordinate);
-      case MapHexSelectIntent(:final coordinate):
-        widget.controller.select(coordinate);
+      case MapHexSelectIntent(:final coordinate, :final preferredCityId):
+        widget.controller.select(coordinate, preferredCityId: preferredCityId);
       case MapHexLongPressIntent(:final coordinate, :final screenPosition):
         _openHexSelectionPalette(coordinate, screenPosition);
     }

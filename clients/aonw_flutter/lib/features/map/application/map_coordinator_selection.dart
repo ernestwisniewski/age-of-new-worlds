@@ -29,15 +29,6 @@ extension MapCoordinatorSelection on MapCoordinator {
     );
   }
 
-  void _selectCityById(String cityId) {
-    final current = _availableSelectionState();
-    if (current == null) return;
-    final city = current.recipient.cityById(cityId);
-    if (city == null) return;
-    _interactionGeneration += 1;
-    _selectCity(current, city.center, city);
-  }
-
   GameSessionReady? _availableSelectionState() {
     final current = _state;
     if (current is! GameSessionReady ||
@@ -157,52 +148,6 @@ extension MapCoordinatorSelection on MapCoordinator {
         ),
       ),
     );
-  }
-
-  void _selectCity(
-    GameSessionReady current,
-    MapHexCoordinate coordinate,
-    CityView city,
-  ) {
-    final owned = city.ownedDetails != null;
-    _setState(
-      current.withInteraction(
-        current.interaction.copyWith(
-          researchFocused: false,
-          selected: coordinate,
-          clearSelectedUnit: true,
-          clearReachable: true,
-          clearRoute: true,
-          clearActionDeck: true,
-          clearUnitLogistics: true,
-          clearWorker: true,
-          production: owned ? ProductionState.loading(city.id) : null,
-          clearProduction: !owned,
-          artifact: const ArtifactState(),
-          clearCombat: true,
-          city: owned
-              ? CityState.loadingCity(city.id)
-              : CityState(cityId: city.id),
-          movementPending: false,
-          moveTargeting: false,
-          clearMovementError: true,
-        ),
-      ),
-    );
-    if (owned) {
-      _cities.inspect(
-        cityId: city.id,
-        readState: () => _state,
-        publish: _setState,
-        isDisposed: () => _disposed,
-      );
-      _production.load(
-        cityId: city.id,
-        readState: () => _state,
-        publish: _setState,
-        isDisposed: () => _disposed,
-      );
-    }
   }
 
   Future<void> _selectControlledUnit(

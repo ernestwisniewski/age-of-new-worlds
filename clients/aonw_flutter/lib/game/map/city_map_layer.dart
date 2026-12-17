@@ -68,6 +68,23 @@ final class MapCityLayerComponent extends Component with HasVisibility {
   @visibleForTesting
   MapCityComponent? debugComponentForCity(String cityId) => _citiesById[cityId];
 
+  /// Resolve only painted nameplates, starting with Flame's topmost marker.
+  String? cityIdAtLabel(ui.Offset worldPoint) {
+    if (!isVisible || !worldPoint.isFinite) return null;
+    final point = Vector2(worldPoint.dx, worldPoint.dy);
+    final local = Vector2.zero();
+    for (final marker in children.reversed().whereType<MapCityComponent>()) {
+      if (marker.isRemoving || marker._label == null) continue;
+      marker.parentToLocal(point, output: local);
+      final offset = ui.Offset(local.x, local.y);
+      if (!marker._paintedClip.contains(offset)) continue;
+      if (marker._label!.contains(offset)) return marker._city.id;
+      // A closer city can cover a nameplate when zoomed out.
+      if (MapCityComponent._path.contains(offset)) return null;
+    }
+    return null;
+  }
+
   void applyPatch(FlameScenePatch patch, MapStaticRenderCache cache) {
     for (final cityId in patch.removedCityIds) {
       final component = _citiesById.remove(cityId);
@@ -189,6 +206,7 @@ final class MapCityComponent extends PositionComponent
   var _ownerColor = MapPalette.controlledCity;
   bool _storedArtifact = false;
   _CityMarkerLabel? _label;
+  ui.Rect _paintedClip = ui.Rect.zero;
 
   int? get _population => _controlled ? _city.ownedDetails?.population : null;
   @visibleForTesting
@@ -258,6 +276,7 @@ final class MapCityComponent extends PositionComponent
   @override
   void render(ui.Canvas canvas) {
     final clip = mapCanvasClipBounds(canvas);
+    _paintedClip = clip;
     _sprite.setVisible(clip.overlaps(_visualBounds.inflate(128)));
     if (!clip.overlaps(_visualBounds)) return;
     _paintCount++;
@@ -287,8 +306,12 @@ final class MapCityComponent extends PositionComponent
         ..strokeWidth = 2.8,
     );
     if (_storedArtifact) _paintStoredArtifact(canvas);
-    final label = _label ??= _CityMarkerLabel(_city.name, _population);
-    label.paint(canvas, _bounds.center.dx, _ownerColor, _pulse);
+    final label = _label ??= _CityMarkerLabel(
+      _city.name,
+      _population,
+      _bounds.center.dx,
+    );
+    label.paint(canvas, _ownerColor, _pulse);
   }
 
   void _paintStoredArtifact(ui.Canvas canvas) {

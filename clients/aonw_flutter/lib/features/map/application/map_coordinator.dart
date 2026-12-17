@@ -355,7 +355,13 @@ final class MapCoordinator {
     _setCursor(next);
   }
 
-  void select(MapHexCoordinate? coordinate) {
+  void select(MapHexCoordinate? coordinate, {String? preferredCityId}) {
+    if (preferredCityId != null) {
+      if (coordinate != null) {
+        _selectCityById(preferredCityId, tappedAt: coordinate);
+      }
+      return;
+    }
     unawaited(_select(coordinate));
   }
 

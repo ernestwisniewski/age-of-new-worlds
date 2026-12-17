@@ -3,7 +3,7 @@ part of 'city_map_layer.dart';
 /// Cached historical 116 × 18 city label. Only the recipient's population is
 /// available. Never infer a capital from order or a health ratio from raw HP.
 final class _CityMarkerLabel {
-  _CityMarkerLabel(String name, int? population) {
+  _CityMarkerLabel(String name, int? population, double centerX) {
     if (population != null) {
       _population = _layout(
         population.toString(),
@@ -30,13 +30,19 @@ final class _CityMarkerLabel {
       ),
       maxWidth: math.max(0, 116 - 12 - reserved),
     );
-    _width = math.min(116, 12 + _name.width + reserved);
+    final width = math.min(116.0, 12 + _name.width + reserved);
+    _shape = ui.RRect.fromRectAndRadius(
+      ui.Rect.fromLTWH(centerX - width / 2, -22, width, 18),
+      const ui.Radius.circular(9),
+    );
   }
 
   late final TextPainter _name;
   TextPainter? _population;
   double _badgeWidth = 0;
-  late final double _width;
+  late final ui.RRect _shape;
+
+  bool contains(ui.Offset point) => _shape.contains(point);
 
   static TextPainter _layout(
     String text,
@@ -49,13 +55,8 @@ final class _CityMarkerLabel {
     ellipsis: maxWidth == null ? null : '...',
   )..layout(maxWidth: maxWidth ?? double.infinity);
 
-  void paint(
-    ui.Canvas canvas,
-    double centerX,
-    ui.Color owner,
-    MapMarkerPulse pulse,
-  ) {
-    final rect = ui.Rect.fromLTWH(centerX - _width / 2, -22, _width, 18);
+  void paint(ui.Canvas canvas, ui.Color owner, MapMarkerPulse pulse) {
+    final rect = _shape.outerRect;
     const radius = ui.Radius.circular(9);
     final fill = MapCityComponent._fill;
     final stroke = MapCityComponent._stroke;
@@ -65,7 +66,7 @@ final class _CityMarkerLabel {
         fill..color = const ui.Color(0x82000000),
       )
       ..drawRRect(
-        ui.RRect.fromRectAndRadius(rect, radius),
+        _shape,
         fill..color = MapPalette.unitBackground.withAlpha(220),
       );
     final t = pulse.value;

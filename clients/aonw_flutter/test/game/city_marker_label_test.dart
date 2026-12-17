@@ -96,6 +96,101 @@ void main() {
     },
   );
 
+  testWithGame<AonwFlameGame>(
+    'label hits follow the painted width, rounded corners and marker zoom',
+    AonwFlameGame.new,
+    (game) async {
+      MapRenderSnapshot scene(String name) => _snapshot(
+        testMapScene(
+          cities: [testCityView(id: 'city', name: name)],
+        ),
+      );
+      game.replaceScene(scene('A'));
+      await game.ready();
+      final layer = game.world.cityLayer..setMarkerZoom(1);
+      final city = layer.debugComponentForCity('city')!;
+      final center = _labelCenter(city);
+      expect(layer.cityIdAtLabel(center), isNull);
+      _paintLayer(layer);
+      expect(layer.cityIdAtLabel(center), 'city');
+      expect(layer.cityIdAtLabel(center.translate(40, 0)), isNull);
+      expect(layer.cityIdAtLabel(center.translate(0, 10)), isNull);
+
+      game.replaceScene(scene('A very long city name on a strategic map'));
+      layer.setMarkerZoom(1);
+      expect(layer.cityIdAtLabel(center), isNull);
+      _paintLayer(layer);
+      expect(layer.cityIdAtLabel(center.translate(40, 0)), 'city');
+      expect(layer.cityIdAtLabel(center.translate(59, 0)), isNull);
+      expect(layer.cityIdAtLabel(center.translate(56, -8)), isNull);
+
+      layer.setMarkerZoom(0.275);
+      _paintLayer(layer);
+      final scaled = _labelCenter(city);
+      expect(layer.cityIdAtLabel(center), isNull);
+      expect(layer.cityIdAtLabel(scaled.translate(80, 0)), 'city');
+      expect(layer.cityIdAtLabel(scaled.translate(118, 0)), isNull);
+    },
+  );
+
+  testWithGame<AonwFlameGame>(
+    'clipped, hidden and removed city labels cannot be tapped',
+    AonwFlameGame.new,
+    (game) async {
+      game.replaceScene(
+        _snapshot(testMapScene(cities: [testCityView(id: 'city')])),
+      );
+      await game.ready();
+      final layer = game.world.cityLayer;
+      final center = _labelCenter(layer.debugComponentForCity('city')!);
+      final left = center.translate(-10, 0);
+      final right = center.translate(10, 0);
+      _paintLayer(layer);
+      expect(layer.cityIdAtLabel(right), 'city');
+      _paintLayer(
+        layer,
+        clip: ui.Rect.fromLTWH(center.dx - 30, center.dy - 20, 30, 40),
+      );
+      expect(layer.cityIdAtLabel(left), 'city');
+      expect(layer.cityIdAtLabel(right), isNull);
+      _paintLayer(
+        layer,
+        clip: center.translate(500, 500) & const ui.Size.square(10),
+      );
+      expect(layer.cityIdAtLabel(left), isNull);
+      _paintLayer(layer);
+      expect(layer.cityIdAtLabel(left), 'city');
+      layer.isVisible = false;
+      expect(layer.cityIdAtLabel(left), isNull);
+      layer.isVisible = true;
+      game.replaceScene(_snapshot(testMapScene()));
+      expect(layer.cityIdAtLabel(left), isNull);
+    },
+  );
+
+  testWithGame<AonwFlameGame>(
+    'overlapping cities resolve in reverse paint order, including sprite occlusion',
+    AonwFlameGame.new,
+    (game) async {
+      final back = testCityView(id: 'back');
+      final front = testCityView(id: 'front', center: (col: 0, row: 1));
+      game.replaceScene(_snapshot(testMapScene(cities: [back, front])));
+      await game.ready();
+      final layer = game.world.cityLayer;
+      final lower = layer.debugComponentForCity('back')!;
+      final upper = layer.debugComponentForCity('front')!;
+      final center = _labelCenter(lower);
+      upper.position.setFrom(lower.position);
+      _paintLayer(layer);
+      expect(layer.cityIdAtLabel(center), 'front');
+      upper.position.setValues(center.dx, center.dy);
+      _paintLayer(layer);
+      expect(layer.cityIdAtLabel(center), isNull);
+      game.replaceScene(_snapshot(testMapScene(cities: [back])));
+      expect(layer.cityIdAtLabel(center), 'back');
+    },
+  );
+
   test(
     'historical zoom density tucks badges towards the hex without hiding health',
     () {
@@ -125,6 +220,19 @@ MapRenderSnapshot _snapshot(MapScene scene, {bool select = false}) =>
         city: select ? const CityState(cityId: 'city') : null,
       ),
     );
+
+ui.Offset _labelCenter(MapCityComponent city) => ui.Offset(
+  city.position.x,
+  city.position.y - (city.size.y / 2 + 13) * city.scale.y,
+);
+
+void _paintLayer(MapCityLayerComponent layer, {ui.Rect? clip}) {
+  final recorder = ui.PictureRecorder();
+  final canvas = ui.Canvas(recorder);
+  if (clip != null) canvas.clipRect(clip);
+  layer.renderTree(canvas);
+  recorder.endRecording().dispose();
+}
 
 // Clip to the label alone, outside the terrain sprite.
 Future<List<int>> _render(MapCityComponent city) async {

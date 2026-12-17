@@ -60,7 +60,10 @@ final class MapHexHoverIntent extends MapHexIntent {
 }
 
 final class MapHexSelectIntent extends MapHexIntent {
-  const MapHexSelectIntent(super.coordinate);
+  const MapHexSelectIntent(super.coordinate, {this.preferredCityId});
+
+  /// A tap on the visible nameplate takes precedence over a garrison.
+  final String? preferredCityId;
 }
 
 final class MapHexLongPressIntent extends MapHexIntent {
