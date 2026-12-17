@@ -1,5 +1,5 @@
 {
-  "apiVersion": 48,
+  "apiVersion": 49,
   "outcome": {
     "status": "success",
     "response": {
@@ -17,11 +17,12 @@
         "canSkip": true,
         "canCancel": true,
         "canHeal": false,
-        "activeOrder": null,
         "queuedMove": null,
         "fortifyRejectionCode": null,
         "skipRejectionCode": null,
         "cancelRejectionCode": null,
+        "workerJobCancelRejectionCode": "worker_job_not_active",
+        "workerAssignmentCancelRejectionCode": "worker_assignment_not_active",
         "isTurnSkipped": false,
         "hasCancelableOrder": false,
         "movementUnits": 12,

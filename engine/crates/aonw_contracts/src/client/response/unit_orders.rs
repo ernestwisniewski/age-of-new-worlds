@@ -1,46 +1,5 @@
 use serde::{Deserialize, Deserializer, Serialize};
 
-use super::ClientCommandRejectionCodeDto;
-
-/// Exclusive selected-unit presentation modes chosen by the engine.
-#[allow(missing_docs)]
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub enum ActiveUnitOrderKindDto {
-    Founding,
-    AutoExplore,
-    AutoWork,
-    WorkerJob,
-    WorkerAssignment,
-    Excavation,
-    Healing,
-    Fortification,
-    Other,
-}
-
-/// Canonical command used to cancel the displayed mode.
-#[allow(missing_docs)]
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub enum UnitOrderCancelCommandDto {
-    UnitCancel,
-    WorkerJobCancel,
-    WorkerAssignmentCancel,
-}
-
-/// One exclusive mode and its command-specific availability.
-#[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct ActiveUnitOrderDto {
-    /// Engine-selected presentation kind.
-    pub kind: ActiveUnitOrderKindDto,
-    /// Exact canonical cancellation command.
-    pub cancel_command: UnitOrderCancelCommandDto,
-    /// Required nullable blocker; null means this command passes its preconditions.
-    #[serde(deserialize_with = "Option::deserialize")]
-    pub cancellation_rejection_code: Option<ClientCommandRejectionCodeDto>,
-}
-
 /// Independent saved movement timing; ordinary movement and skip may coexist.
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

@@ -154,7 +154,7 @@ UnitActionOptionsView _options({
   canSkip: true,
   canCancel: genericCancelAvailable,
   canHeal: order?.kind != ActiveUnitOrderKindView.fortification,
-  activeOrder: order,
+  activeOrders: [?order],
   hasCancelableOrder: order != null,
   cancelRejectionCode: genericCancelAvailable
       ? null

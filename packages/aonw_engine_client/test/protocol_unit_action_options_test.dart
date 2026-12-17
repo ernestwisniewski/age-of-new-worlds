@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'package:aonw_engine_client/aonw_engine_client.dart';
 import 'package:test/test.dart';
 
-part 'protocol_active_unit_order_cases.dart';
+part 'protocol_unit_order_facts_cases.dart';
 
 void main() {
-  _activeUnitOrderCases();
-  test('selected unit query keeps API48, revision and unit identity', () {
+  _unitOrderFactsCases();
+  test('selected unit query keeps API, revision and unit identity', () {
     final request = AonwClientRequest.unitActionOptions(
       expectedRevision: 8,
       unitId: 'unit-0',
@@ -41,7 +41,14 @@ void main() {
     expect(ready.canSkip, isTrue);
     expect(ready.canCancel, isTrue);
     expect(ready.canHeal, isFalse);
-    expect(ready.activeOrder, isNull);
+    expect(
+      ready.workerJobCancelRejectionCode,
+      AonwCommandRejectionCode.workerJobNotActive,
+    );
+    expect(
+      ready.workerAssignmentCancelRejectionCode,
+      AonwCommandRejectionCode.workerAssignmentNotActive,
+    );
     expect(ready.queuedMove, isNull);
     expect(ready.hasCancelableOrder, isFalse);
     expect(ready.isTurnSkipped, isFalse);
@@ -90,7 +97,8 @@ void main() {
       ('canSkip', 'true'),
       ('canCancel', null),
       ('canHeal', 1),
-      ('activeOrder', false),
+      ('workerJobCancelRejectionCode', false),
+      ('workerAssignmentCancelRejectionCode', 1),
       ('queuedMove', <Object?>[]),
       ('fortifyRejectionCode', 1),
       ('skipRejectionCode', false),
@@ -151,6 +159,8 @@ void main() {
           ..._options(),
           permission: false,
           '${action}RejectionCode': blocker,
+          if (action == 'cancel' && _lifecycle.contains(blocker))
+            ..._facts(job: blocker, assignment: blocker),
         });
         expect(value, isA<AonwUnitActionOptionsResult>());
       }
@@ -201,7 +211,7 @@ Map<String, Object?> _options() => {
   'canSkip': true,
   'canCancel': true,
   'canHeal': false,
-  'activeOrder': null,
+  ..._facts(),
   'queuedMove': null,
   'fortifyRejectionCode': null,
   'skipRejectionCode': null,

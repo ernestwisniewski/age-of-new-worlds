@@ -6,8 +6,12 @@ events, command outcomes, and monotonic offsets. Rust is the only gameplay
 authority; Dart validates the authenticated request, executes the database
 transaction, and persists the Rust result.
 
-The current recipient client contract is version 48. The native server host
-contract is version 12. Both reject older and newer wire versions.
+The recipient client contract is version 49. The native server host contract
+is version 13. Both native boundaries reject older and newer wire versions.
+Serverpod transports a player query and its outcome as JSON without
+negotiating the client API version. Deploy the Flutter client with its matching
+SDK and native library, and the server with its matching native host.
+Coordinate both updates before allowing clients to use the new query shape.
 
 Snapshots and fog patches can contain `fog.discoveredResources`. Each item
 contains `col`, `row` and `resource` in column-major order. These are additional
@@ -47,10 +51,35 @@ isolated PostgreSQL database and compare persisted rows after rejected commands,
 queries, timeout processing, lobby activation and quickplay retries. They also
 verify legacy queue isolation and preserved stored resync/idempotency responses.
 
-`unitActionOptions` carries native injury, active cancellation and queued-move
-timing facts. Exclusive modes and ordinary movement/skip controls are separate;
-the selected cancellation command uses its own shared validator. See
-`docs/parity/active-unit-orders.md` for the source priority and client boundary.
+## Unit action options
+
+`unitActionOptions` is a read-only query for an owned unit at a specific
+revision. Serverpod authenticates the recipient and returns the native
+result directly. The server stores no toolbar choice or query result in the
+command ledger.
+
+Client API 49 removes `activeOrder`. The result includes three required
+nullable fields. A null value means that the corresponding cancellation
+passes command validation at the queried revision.
+
+| Command | Result field |
+| --- | --- |
+| `cancelUnitAction` | `cancelRejectionCode` |
+| `cancelWorkerJob` | `workerJobCancelRejectionCode` |
+| `cancelWorkerAssignment` | `workerAssignmentCancelRejectionCode` |
+
+The worker fields report `worker_job_not_active` or
+`worker_assignment_not_active` for an absent activity when the player can
+act. A lifecycle blocker such as `turn_player_not_active` takes precedence.
+`canCancel` describes general cancellation only. A blocked worker command
+must never trigger a broader cancellation.
+
+Flutter combines `canHeal`, `isTurnSkipped`, `queuedMove` and the cancellation
+results with the matching recipient view. That view already carries the
+unit's activities, `pendingAction` and `cityFoundingDraft`. The client chooses
+which order to emphasize under [ADR 0015](adr/0015-unit-order-priority.md).
+
+## Merchant logistics query
 
 `unitLogisticsOptions` includes `movementUnitsPerPoint`, separate typed
 `merchantRouteAvailability` and `merchantTravelAvailability`, and each city's
@@ -64,8 +93,6 @@ lifecycle blocker. Cyclic routes require an owned origin city; one-time travel
 does not. Existing queued travel can be replaced by a native travel command;
 travel is blocked by an existing cyclic route. Physical availability checks are
 shared by queries and command validation.
-
-## Merchant logistics query
 
 Both merchant destination lists contain only native pathing candidates. Each
 candidate requires `cityId`, unsigned `totalCostUnits`, and positive

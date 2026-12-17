@@ -39,8 +39,9 @@ of inferring compatibility. Lobby activation uses the same guarded native
 checkpoint boundary; replay retains its strict validation. Existing online
 matches have not been migrated or deployed. See `docs/multiplayer-protocol.md`.
 
-The toolbar uses the native injury fact for Heal and the active-order
-description for Stop healing or Stop fortifying. Heal starts the existing
+With [client API 49](active-unit-orders.md), Flutter combines the native
+injury fact and projected posture to choose Heal, Stop healing or Stop
+fortifying. Heal starts the existing
 fortification command. Flutter does not calculate the health deficit, recovery
 amount, turn scope or maximum health.
 

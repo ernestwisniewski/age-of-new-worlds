@@ -9,11 +9,12 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
     required this.canSkip,
     required this.canCancel,
     required this.canHeal,
-    required this.activeOrder,
     required this.queuedMove,
     required this.fortifyRejectionCode,
     required this.skipRejectionCode,
     required this.cancelRejectionCode,
+    required this.workerJobCancelRejectionCode,
+    required this.workerAssignmentCancelRejectionCode,
     required this.isTurnSkipped,
     required this.hasCancelableOrder,
     required this.movementUnits,
@@ -38,15 +39,20 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
       canSkip: readBool(value['canSkip'], 'skip availability'),
       canCancel: readBool(value['canCancel'], 'cancellation availability'),
       canHeal: readBool(value['canHeal'], 'unit healing capability'),
-      activeOrder: value['activeOrder'] == null
-          ? null
-          : AonwActiveUnitOrder.fromJson(value['activeOrder']),
       queuedMove: value['queuedMove'] == null
           ? null
           : AonwQueuedUnitMove.fromJson(value['queuedMove']),
       fortifyRejectionCode: _routineActionRejection(value, 'fortify'),
       skipRejectionCode: _routineActionRejection(value, 'skip'),
       cancelRejectionCode: _routineActionRejection(value, 'cancel'),
+      workerJobCancelRejectionCode: _workerCancellationRejection(
+        value['workerJobCancelRejectionCode'],
+        AonwCommandRejectionCode.workerJobNotActive,
+      ),
+      workerAssignmentCancelRejectionCode: _workerCancellationRejection(
+        value['workerAssignmentCancelRejectionCode'],
+        AonwCommandRejectionCode.workerAssignmentNotActive,
+      ),
       isTurnSkipped: readBool(value['isTurnSkipped'], 'reversible skip'),
       hasCancelableOrder: readBool(
         value['hasCancelableOrder'],
@@ -72,11 +78,14 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
   final bool canSkip;
   final bool canCancel;
   final bool canHeal;
-  final AonwActiveUnitOrder? activeOrder;
   final AonwQueuedUnitMove? queuedMove;
   final AonwCommandRejectionCode? fortifyRejectionCode;
   final AonwCommandRejectionCode? skipRejectionCode;
   final AonwCommandRejectionCode? cancelRejectionCode;
+
+  /// Each worker cancellation is available when its own blocker is null.
+  final AonwCommandRejectionCode? workerJobCancelRejectionCode;
+  final AonwCommandRejectionCode? workerAssignmentCancelRejectionCode;
   final bool isTurnSkipped;
   final bool hasCancelableOrder;
   final int movementUnits;
@@ -115,11 +124,12 @@ const _unitActionOptionFields = {
   'canSkip',
   'canCancel',
   'canHeal',
-  'activeOrder',
   'queuedMove',
   'fortifyRejectionCode',
   'skipRejectionCode',
   'cancelRejectionCode',
+  'workerJobCancelRejectionCode',
+  'workerAssignmentCancelRejectionCode',
   'isTurnSkipped',
   'hasCancelableOrder',
   'movementUnits',

@@ -62,7 +62,7 @@ UnitActionOptionsView testUnitActionOptions({
   canSkip: enabled,
   canCancel: enabled,
   canHeal: canHeal,
-  activeOrder: activeOrder,
+  activeOrders: [?activeOrder],
   queuedMove: queuedMove,
   fortifyRejectionCode: enabled
       ? null

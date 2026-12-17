@@ -19,6 +19,18 @@ The reviewed baseline is `engine/quality/performance_baseline.json`. Generate a
 candidate with `make engine-performance-snapshot`; never install it without
 reviewing why each changed signature or ceiling differs.
 
+### Unit order priority review, 2026-12-18
+
+Client API 49 replaces the exclusive toolbar mode with independent worker
+cancellation checks. The 300 portable workloads exclude `unitActionOptions`.
+They measure no change to the size or latency of that particular response.
+
+Compared with the API 48 report, all 300 workloads retained their iteration,
+allocation, payload and domain counts. The version header changed 103 runtime
+signatures across 97 client JSON responses and six activity responses.
+The baseline updates those signatures and the review date. All previous
+ceilings and minimum iterations remain in force.
+
 ### Merchant query metadata review, 2026-10-01
 
 Client API 46 adds required movement scale and Merchant availability metadata to

@@ -97,11 +97,18 @@ extension _GameEndpointBehaviorCompatibility on _GameEndpointJourney {
         expect(options['queuedMove'], isNull);
         expect(options.keys, contains('queuedMove'));
         expect(options['hasCancelableOrder'], isTrue);
-        expect(_object(options['activeOrder']), {
-          'kind': 'fortification',
-          'cancelCommand': 'unitCancel',
-          'cancellationRejectionCode': null,
-        });
+        expect(options['isTurnSkipped'], isFalse);
+        expect(options['canCancel'], isTrue);
+        expect(options.keys, isNot(contains('activeOrder')));
+        expect(options.keys, isNot(contains('orderFacts')));
+        expect(
+          options['workerJobCancelRejectionCode'],
+          'worker_job_not_active',
+        );
+        expect(
+          options['workerAssignmentCancelRejectionCode'],
+          'worker_assignment_not_active',
+        );
       }
     }
     expect(await _behaviorRows(match.publicId), before);

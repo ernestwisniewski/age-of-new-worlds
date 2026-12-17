@@ -21,14 +21,21 @@ histories use a separate version 1 envelope. Hosts restore them only after
 verifying canonical content and identity; these records are not cryptographic
 proofs of past events.
 
-Native server host API 12 applies the same behavior identity to live persisted
+Native server host API 13 applies the same behavior identity to live persisted
 checkpoints. Serverpod forwards `GameMatch.replayBehaviorFingerprint`, including
 historical null, through player/system commands, timeout preparation, queries
 and projection. Rust rejects incompatible or absent identity before restoration
-or execution. The discovered resources in client API 48 are a projection of
+or execution. The discovered resources introduced in client API 48 are a projection of
 the distribution already stored in the economy. Loading an archive does not
 repeat the start generator. Stored snapshots and command-ledger
 responses remain readable without executing new rules.
+
+Client API 49 changes the read-only [unit action query](multiplayer-protocol.md#unit-action-options).
+The recipient view already contains the orders used by the toolbar. On restore,
+Flutter uses that view and fresh cancellation checks to choose the primary
+control under [ADR 0015](adr/0015-unit-order-priority.md). Toolbar priority
+is never written to saves, replay checkpoints or the command journal. This
+change preserves schema 3, behavior 5 and canonical state digests.
 
 ## Native write and restore contract
 

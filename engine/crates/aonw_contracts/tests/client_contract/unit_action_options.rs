@@ -27,11 +27,12 @@ fn routine_action_result_requires_every_fact_and_exact_wire_types() {
         ("canSkip", json!(1)),
         ("canCancel", json!(1)),
         ("canHeal", json!(1)),
-        ("activeOrder", json!(1)),
         ("queuedMove", json!(1)),
         ("fortifyRejectionCode", json!(1)),
         ("skipRejectionCode", json!(1)),
         ("cancelRejectionCode", json!(1)),
+        ("workerJobCancelRejectionCode", json!(1)),
+        ("workerAssignmentCancelRejectionCode", json!(false)),
         ("isTurnSkipped", json!(1)),
         ("hasCancelableOrder", json!(1)),
         ("movementUnits", json!(-1)),
@@ -105,44 +106,48 @@ fn attack_options_require_closed_nested_capability_and_target_documents() {
 }
 
 #[test]
-fn active_order_requires_closed_kinds_commands_and_explicit_nullable_blocker() {
-    for (kind, command) in [
-        ("founding", "unitCancel"),
-        ("autoExplore", "unitCancel"),
-        ("autoWork", "unitCancel"),
-        ("workerJob", "workerJobCancel"),
-        ("workerAssignment", "workerAssignmentCancel"),
-        ("excavation", "unitCancel"),
-        ("healing", "unitCancel"),
-        ("fortification", "unitCancel"),
-        ("other", "unitCancel"),
+fn worker_cancellation_codes_are_independent_and_explicitly_nullable() {
+    for (job, assignment) in [
+        (Value::Null, Value::Null),
+        (json!("worker_job_not_active"), Value::Null),
+        (Value::Null, json!("worker_assignment_not_active")),
+        (
+            json!("turn_player_not_active"),
+            json!("turn_player_not_active"),
+        ),
     ] {
         let mut value: Value = serde_json::from_str(RESPONSE).unwrap();
-        value["outcome"]["response"]["result"]["activeOrder"] = json!({
-            "kind": kind, "cancelCommand": command, "cancellationRejectionCode": null,
-        });
-        let parsed = ClientResponseDto::from_json(&value.to_string()).expect("closed mode");
+        let result = &mut value["outcome"]["response"]["result"];
+        result["workerJobCancelRejectionCode"] = job;
+        result["workerAssignmentCancelRejectionCode"] = assignment;
+        let parsed = ClientResponseDto::from_json(&value.to_string()).expect("worker blockers");
         assert_eq!(
             serde_json::from_str::<Value>(&parsed.to_json().unwrap()).unwrap(),
             value
         );
-        for (field, invalid) in [
-            ("kind", json!("futureMode")),
-            ("cancelCommand", json!("futureCancel")),
-            ("cancellationRejectionCode", json!("private_future_blocker")),
-        ] {
-            let mut missing = value.clone();
-            missing["outcome"]["response"]["result"]["activeOrder"]
-                .as_object_mut()
-                .unwrap()
-                .remove(field);
-            assert!(ClientResponseDto::from_json(&missing.to_string()).is_err());
-            let mut wrong = value.clone();
-            wrong["outcome"]["response"]["result"]["activeOrder"][field] = invalid;
-            assert!(ClientResponseDto::from_json(&wrong.to_string()).is_err());
-        }
-        value["outcome"]["response"]["result"]["activeOrder"]["secret"] = json!(true);
-        assert!(ClientResponseDto::from_json(&value.to_string()).is_err());
+    }
+}
+
+#[test]
+fn action_options_reject_unknown_blockers_and_presentation_fields() {
+    for (field, invalid) in [
+        ("workerJobCancelRejectionCode", json!("future_blocker")),
+        (
+            "workerAssignmentCancelRejectionCode",
+            json!("future_blocker"),
+        ),
+        ("activeOrder", Value::Null),
+        ("orderFacts", json!({})),
+        ("cancelCommand", json!("unitCancel")),
+        ("pendingSelection", json!("attackTargeting")),
+        ("hasFoundingDraft", json!(true)),
+    ] {
+        let mut value: Value = serde_json::from_str(RESPONSE).unwrap();
+        value["outcome"]["response"]["result"][field] = invalid;
+        assert!(
+            ClientResponseDto::from_json(&value.to_string()).is_err(),
+            "unexpected {field}"
+        );
     }
 }
 
@@ -172,14 +177,14 @@ fn queued_move_requires_explicit_nullable_positive_future_turns() {
 fn previous_client_api_is_rejected_for_action_options() {
     for document in [REQUEST, RESPONSE] {
         let mut value: Value = serde_json::from_str(document).unwrap();
-        value["apiVersion"] = json!(47);
+        value["apiVersion"] = json!(48);
         if document == REQUEST {
             assert!(matches!(
                 ClientRequestDto::from_json(&value.to_string()),
                 Err(
                     aonw_contracts::client::ClientCodecError::UnsupportedVersion {
-                        found: 47,
-                        supported: 48
+                        found: 48,
+                        supported: 49
                     }
                 )
             ));
@@ -188,8 +193,8 @@ fn previous_client_api_is_rejected_for_action_options() {
                 ClientResponseDto::from_json(&value.to_string()),
                 Err(
                     aonw_contracts::client::ClientCodecError::UnsupportedVersion {
-                        found: 47,
-                        supported: 48
+                        found: 48,
+                        supported: 49
                     }
                 )
             ));

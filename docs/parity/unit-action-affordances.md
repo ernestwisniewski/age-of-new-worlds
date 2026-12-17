@@ -16,8 +16,9 @@ of deriving command legality or movement scale locally.
 `hasCancelableOrder` includes standing posture, activity, queued movement,
 merchant route, targeting, founding draft and reversible turn skip. Cancellation
 restores movement recorded by skip and clears its facts. A unit may accept the
-canonical cancel command without owning an order; the toolbar uses the explicit
-order fact to choose its presentation. No healing command is introduced.
+canonical cancel command without owning an order. Since client API 49,
+[Flutter selects the primary order](active-unit-orders.md) from the owned
+projection and independent cancellation checks. Healing uses fortification.
 
 Routine toolbar callbacks capture the action, unit, actor, complete native stamp,
 session scope, query correlation and exact options at build time. Dispatch checks

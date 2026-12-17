@@ -1,59 +1,81 @@
 # Active unit orders in the selection toolbar
 
-Reference: `flame_4x` selection mode, worker and unit action specifications in
+Flutter chooses the primary control for the selected unit. Rust validates each
+command and returns the facts needed for that choice. [ADR 0015](../adr/0015-unit-order-priority.md)
+records the boundary. The reference is the archived `aonw` revision
+`c6473641`, particularly `hud_selection_unit_mode_action_specs.dart` and
+`hud_selection_worker_action_specs.dart` under
 `lib/game/presentation/widgets/hud/selection`.
 
-Client API 47 exposes three required fields in the revision-bound
-`unitActionOptions` query: `canHeal`, nullable `activeOrder` and nullable
-`queuedMove`. Server host API 11 shares this query shape. The canonical archive
-schema and behavior fingerprint remain at 3 and behavior 5.
+## Inputs at one revision
 
-Rust selects an exclusive mode in source priority: owned interaction or founding
-draft, founding job, Scout exploration, Worker automation/job/assignment,
-excavation, then fortification or healing. Imported worker slots on another
-unit kind retain their legal typed cancellation after those source modes.
-Remaining busy postures use the generic cancellation description. Ordinary
-queued movement, reversible skip and a saved Merchant route remain separate
-facts; they do not imply an exclusive mode or exclude another activity slot.
+[Client API 49 and server host API 13](../multiplayer-protocol.md#unit-action-options)
+remove the exclusive `activeOrder` field. The [query](../../engine/crates/aonw_engine/src/unit_action_options.rs)
+returns three independent validation results. A null rejection code means
+the command passed its own preflight.
 
-The mode includes a closed kind, its cancellation command and the exact
-command's current rejection code. Generic cancellation clears all native
-activities and standing orders. Worker-job and assignment cancellation clear
-only their own slot and queued movement, preserving unrelated activities and
-posture. Their availability comes from the shared command preflight, including
-its revision and lifecycle checks; it does not inherit generic cancellation's
-maximum-movement-definition requirement. Flutter does not query Worker options
-or classify a unit kind to choose the command.
+| Command | Required field | Cancellation scope |
+| --- | --- | --- |
+| General cancellation | `cancelRejectionCode` | All activities and standing orders, including restoring movement for a reversible skip |
+| Cancel construction | `workerJobCancelRejectionCode` | The job and queued movement |
+| End an assignment | `workerAssignmentCancelRejectionCode` | The assignment and queued movement |
 
-`canHeal` is the shared native injury fact, independent of command availability.
-Heal uses the existing fortification command. The active healing/fortification
-buttons show their own icons and Stop labels. Queued Move and active Skip retain
-their ordinary selected icons and invoke captured generic cancellation. The
-saved Merchant controls retain ordinary Skip alongside them.
+Both worker commands preserve unrelated activities and posture. A missing
+movement definition can block general cancellation while leaving a worker
+command available. Lifecycle checks run before slot checks. A lifecycle
+blocker alone therefore says nothing about whether a particular job exists.
 
-Queued movement carries nullable `futureTurns`: a positive count of future
-turns from the native stored itinerary, or null for current-turn completion or
-unknown timing. The source-style badge formats that value directly; it performs
-no turn or movement arithmetic in Dart. Other jobs and cyclic Merchant routes
-receive no invented ETA.
+The [Flutter mapper](../../clients/aonw_flutter/lib/features/unit_actions/infrastructure/unit_action_options_view_mapper.dart)
+checks the selected unit, recipient, revision, state digest, map hash and
+ruleset hash before joining the result to the owning player's view. That
+view already includes posture, job, assignment, excavation, founding,
+pending selections and routes. The mapper rejects mismatched worker slots.
+The toolbar needs no extra worker query. This read-only change leaves
+archive schema 3 and engine behavior 5 unchanged.
 
-An active cancellation callback pins unit, actor, all four stamp fields,
-session/load scope, exact query identity, exact options and exact mode. Dispatch
-publishes pending synchronously and checks the context again before calling the
-selected unit/worker port. Completion cannot replace a different selection,
-query, local decision or session. Ordinary Merchant cancellation additionally
-retains its logistics disclosure and query context.
+## Presentation order
 
-The presentation retains 48-pixel input targets, separate visible captions and
-complete tooltip/semantic reasons. Its responsive checks cover phone, short
-landscape with bottom safe areas and desktop at 200% Polish text. Widget and
-golden coverage does not qualify a physical phone or desktop. Native guidance
-and pulse suggestions remain a subsequent query/presentation stage.
+The [pure Flutter function](../../clients/aonw_flutter/lib/features/unit_actions/read_model/active_unit_orders.dart)
+builds an immutable list. The toolbar uses the first entry even when its
+command is blocked. A blocked job cannot fall through to an assignment or
+general cancellation.
 
-Verification includes 3189 Flutter tests, 189 SDK tests, ten inspected active-order
-goldens, native mode/priority/cancellation/timing tests, local/server query parity,
-45 packaged-server FFI tests and 64 isolated database integration tests. Queued
-Move dispatches one captured generic cancellation without entering local movement;
-Merchant travel formats the supplied native ETA even when a candidate has another
-estimate. Existing army, attack and Merchant goldens remain unchanged; four idle
-unit goldens now use the native injury fact to show Heal.
+1. A pending attack, worker selection, merchant destination or commander
+   merge for this unit takes priority. Each has a distinct caption.
+2. A founding draft belonging to this unit or a saved founding job follows.
+3. A scout exploring automatically or a worker working automatically shows
+   the corresponding stop control.
+4. A worker's job precedes its assignment.
+5. Excavation precedes fortified posture. A fortified unit shows Stop healing
+   with the heart icon when `canHeal` is true and Stop fortifying with the
+   defense icon otherwise. Both use general cancellation.
+6. Imported worker activities on another unit kind keep their typed
+   commands after the standard modes. An unusual automatic posture retains
+   a generic cancel control.
+
+Local targeting and confirmation panels retain their own controls. A saved
+merchant route, queued movement and a reversible skip keep their ordinary
+buttons when no primary entry replaces them. A queued move can coexist with
+a skip. Its badge displays the positive `queuedMove.futureTurns` from the
+stored itinerary. Null means completion this turn or unknown timing.
+
+## Input and verification
+
+An active control captures the unit, actor, session scope, full stamp,
+query identifier, options object and selected entry. The workflow rechecks
+that context after publishing the pending state and before dispatch. A
+different selection, including a return to the same unit, invalidates the
+old callback. A stale completion cannot replace newer options.
+
+- [Engine tests](../../engine/crates/aonw_engine/src/unit_action_options/tests/cancellation.rs)
+  compare preflights with actual commands. [Runtime tests](../../engine/crates/aonw_server_runtime/tests/player_query/active_unit_orders.rs)
+  compare local and online responses.
+- [Priority tests](../../clients/aonw_flutter/test/features/unit_actions/read_model/active_unit_orders_test.dart)
+  cover simultaneous activities and imported units. [Toolbar tests](../../clients/aonw_flutter/test/features/unit_actions/presentation/active_unit_order_toolbar_test.dart)
+  check that switching layouts preserves legal commands and dispatches none.
+- [Selection tests](../../clients/aonw_flutter/test/features/map/application/map_unit_action_options_test.dart)
+  cover overlapping requests. [Cancellation tests](../../clients/aonw_flutter/test/features/map/application/map_active_order_cancellation_test.dart)
+  cover duplicate clicks, stale callbacks and blocked worker actions.
+- [HUD comparisons](interfejs-m2.md) describe the visual reference and its limits.
+  [Golden tests](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_active_order_toolbar_golden_test.dart)
+  exercise phone, landscape and desktop layouts at 200% Polish text scaling.

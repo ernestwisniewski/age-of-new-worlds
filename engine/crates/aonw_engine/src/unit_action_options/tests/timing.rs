@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn ordinary_merchant_movement_and_skip_do_not_become_exclusive_modes() {
+fn merchant_movement_and_skip_are_cleared_by_general_cancel() {
     let route = aonw_domain::MerchantTradeRoute::new(
         aonw_domain::CityId::new("origin").unwrap(),
         aonw_domain::CityId::new("destination").unwrap(),
@@ -22,7 +22,6 @@ fn ordinary_merchant_movement_and_skip_do_not_become_exclusive_modes() {
     .unwrap();
     let state = state(&unit, InteractionState::default().after_skip(&unit), 7);
     let options = inspect(&state, true);
-    assert_eq!(options.active_order, None);
     assert!(options.is_turn_skipped && options.has_cancelable_order);
     assert!(options.queued_move.unwrap().future_turns.is_some());
     let cancelled = GameEngine::apply_player_owned(
@@ -78,10 +77,7 @@ fn queued_movement_reports_future_turns_using_the_stored_itinerary() {
                 .filter(|future| *future > 0);
         assert_eq!(options.queued_move.unwrap().future_turns, expected);
         assert_eq!(expected, expected_future);
-        assert_eq!(
-            options.active_order.is_some(),
-            posture == UnitPosture::Fortified
-        );
+        assert!(options.can_cancel);
         assert!(options.has_cancelable_order);
         assert_eq!(map.bounds(), state.bounds());
     }

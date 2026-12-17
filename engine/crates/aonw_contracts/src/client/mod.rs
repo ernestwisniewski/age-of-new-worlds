@@ -16,15 +16,15 @@ pub use request::{
     ClientRequestBodyDto, ClientRequestDto,
 };
 pub use response::{
-    ActiveUnitOrderDto, ActiveUnitOrderKindDto, ActivityTimelinePointDto, AutoExploreOptionDto,
-    BuildingProductionDetailsDto, CityArchitectureProfileDto, CityExpansionCandidateDto,
-    CityFoundingDraftViewDto, CityFoundingJobViewDto, CitySpecializationOptionDto,
-    CityYieldContributionDto, CityYieldContributionKindDto, ClientCommandOutcomeDto,
-    ClientCommandRejectionCodeDto, ClientCommandResultDto, ClientErrorDto, ClientEventDto,
-    ClientEvidenceDto, ClientFeatureDto, ClientLogisticsEvidenceDto, ClientOutcomeDto,
-    ClientParticipantControlDto, ClientQueryResultDto, ClientReplayVerificationDto,
-    ClientResponseBodyDto, ClientResponseDto, ClientSessionStampDto, CulturalVictoryProgressDto,
-    DetachmentOptionDto, DiplomacyHistoryPointDto, DominationThreatDto, DominationThreatLevelDto,
+    ActivityTimelinePointDto, AutoExploreOptionDto, BuildingProductionDetailsDto,
+    CityArchitectureProfileDto, CityExpansionCandidateDto, CityFoundingDraftViewDto,
+    CityFoundingJobViewDto, CitySpecializationOptionDto, CityYieldContributionDto,
+    CityYieldContributionKindDto, ClientCommandOutcomeDto, ClientCommandRejectionCodeDto,
+    ClientCommandResultDto, ClientErrorDto, ClientEventDto, ClientEvidenceDto, ClientFeatureDto,
+    ClientLogisticsEvidenceDto, ClientOutcomeDto, ClientParticipantControlDto,
+    ClientQueryResultDto, ClientReplayVerificationDto, ClientResponseBodyDto, ClientResponseDto,
+    ClientSessionStampDto, CulturalVictoryProgressDto, DetachmentOptionDto,
+    DiplomacyHistoryPointDto, DominationThreatDto, DominationThreatLevelDto,
     DominationVictoryProgressDto, EconomyForecastDto, EmpireCitySummaryDto, EmpireStatisticsDto,
     EmpireUnitSummaryDto, FieldImprovementViewDto, GoldIncomeSourceDto, HexAssessmentKindDto,
     HexAssessmentScoreDto, HexAssessmentTagDto, HexImprovementAccessDto, HexImprovementOptionDto,
@@ -47,11 +47,11 @@ pub use response::{
     StrategicResourceBalanceDto, StrategicResourceDepositDto, StrategicResourceInventoryDto,
     StrategicResourceSourceDto, TechnologyAvailabilityDto, TechnologyEraDto, TechnologyUnlockDto,
     TreasuryWarningDto, UnitAttackOptionsDto, UnitAttackTargetDto, UnitMovementExecutionDto,
-    UnitOrderCancelCommandDto, UnitProductionDetailsDto, UnitProductionOptionDto,
-    UnitUpkeepBreakdownDto, UnitUpkeepSourceDto, UnitWorkStateDto, VictoryGoalDto,
-    VictoryGuidanceDto, VictoryStatusDto, VictoryStatusKindDto, WonderProductionDetailsDto,
-    WorkerAutomationActionDto, WorkerAutomationMetricsDto, WorkerAutomationOptionDto,
-    WorkerImprovementOptionDto, WorkerJobCompletionDto, WorkerJobViewDto, YieldValueDto,
+    UnitProductionDetailsDto, UnitProductionOptionDto, UnitUpkeepBreakdownDto, UnitUpkeepSourceDto,
+    UnitWorkStateDto, VictoryGoalDto, VictoryGuidanceDto, VictoryStatusDto, VictoryStatusKindDto,
+    WonderProductionDetailsDto, WorkerAutomationActionDto, WorkerAutomationMetricsDto,
+    WorkerAutomationOptionDto, WorkerImprovementOptionDto, WorkerJobCompletionDto,
+    WorkerJobViewDto, YieldValueDto,
 };
 pub use response::{
     CityCohesionDetailsDto, CityEconomyDetailsDto, CityEconomyProjectDto, CityEconomySourceDto,
@@ -59,7 +59,7 @@ pub use response::{
 };
 
 /// The only client protocol version accepted by this build.
-pub const CLIENT_API_VERSION: u16 = 48;
+pub const CLIENT_API_VERSION: u16 = 49;
 pub use response::ResourceExchangeOfferDto;
 
 /// Largest command series carried by one observed AI response.

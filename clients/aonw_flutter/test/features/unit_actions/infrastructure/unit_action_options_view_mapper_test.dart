@@ -1,7 +1,10 @@
 import 'package:aonw_engine_client/aonw_engine_client.dart';
+import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
+import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/unit_actions/infrastructure/unit_action_options_view_mapper.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
+import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/map_test_fixture.dart';
@@ -134,7 +137,10 @@ AonwUnitActionOptionsResult _wire({
   bool canCancel = true,
   AonwCommandRejectionCode? cancelBlocker,
   bool canHeal = false,
-  AonwActiveUnitOrder? activeOrder,
+  AonwCommandRejectionCode? jobBlocker =
+      AonwCommandRejectionCode.workerJobNotActive,
+  AonwCommandRejectionCode? assignmentBlocker =
+      AonwCommandRejectionCode.workerAssignmentNotActive,
   AonwQueuedUnitMove? queuedMove,
   bool hasCancelableOrder = true,
   bool isTurnSkipped = true,
@@ -154,7 +160,8 @@ AonwUnitActionOptionsResult _wire({
   canSkip: true,
   canCancel: canCancel,
   canHeal: canHeal,
-  activeOrder: activeOrder,
+  workerJobCancelRejectionCode: jobBlocker,
+  workerAssignmentCancelRejectionCode: assignmentBlocker,
   queuedMove: queuedMove,
   fortifyRejectionCode: fortifyBlocker,
   skipRejectionCode: null,

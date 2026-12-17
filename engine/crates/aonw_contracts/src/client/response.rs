@@ -28,6 +28,8 @@ pub use empire::{
 mod hud_status;
 pub use hud_status::{TreasuryWarningDto, VictoryStatusDto, VictoryStatusKindDto};
 mod event;
+mod pending_action;
+pub use pending_action::PendingActionViewDto;
 mod pending_turn_actions;
 pub use pending_turn_actions::PendingTurnActionDto;
 mod hex_inspection;
@@ -57,9 +59,7 @@ mod unit;
 mod unit_attack;
 pub use unit_attack::{UnitAttackOptionsDto, UnitAttackTargetDto};
 mod unit_orders;
-pub use unit_orders::{
-    ActiveUnitOrderDto, ActiveUnitOrderKindDto, QueuedUnitMoveDto, UnitOrderCancelCommandDto,
-};
+pub use unit_orders::QueuedUnitMoveDto;
 mod victory;
 mod victory_guidance;
 pub use victory_guidance::{
@@ -89,9 +89,7 @@ pub use production::{
     CitySpecializationOptionDto, ProductionAvailabilityDto, ProductionForecastDto,
     ProductionOptionDto, ProductionRushQuoteDto, UnitProductionOptionDto,
 };
-pub use query::{
-    ClientEvidenceDto, ClientQueryResultDto, PendingActionViewDto, ReachableTileViewDto,
-};
+pub use query::{ClientEvidenceDto, ClientQueryResultDto, ReachableTileViewDto};
 pub use rejection::ClientCommandRejectionCodeDto;
 pub use research::{
     CityArchitectureProfileDto, PlayerResearchViewDto, ResearchOptionDto,

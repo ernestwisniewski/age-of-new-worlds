@@ -1,7 +1,7 @@
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/unit_action_options_view.dart';
 
-/// Captured native order and the exact query that disclosed its cancellation.
+/// Captured toolbar choice and the exact query that authorized cancellation.
 final class ActiveOrderCancellationIntent {
   const ActiveOrderCancellationIntent({
     required this.unitId,

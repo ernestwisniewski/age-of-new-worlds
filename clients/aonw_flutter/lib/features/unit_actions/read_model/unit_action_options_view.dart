@@ -17,7 +17,7 @@ enum UnitRoutineActionRejectionCodeView {
 
 /// Selected-unit query facts, valid only for this recipient revision.
 final class UnitActionOptionsView {
-  const UnitActionOptionsView({
+  UnitActionOptionsView({
     required this.stamp,
     required this.unitId,
     required this.canFortify,
@@ -25,7 +25,7 @@ final class UnitActionOptionsView {
     required this.canCancel,
     required this.canHeal,
     required this.movementUnitsPerPoint,
-    this.activeOrder,
+    List<ActiveUnitOrderView> activeOrders = const [],
     this.queuedMove,
     this.fortifyRejectionCode,
     this.skipRejectionCode,
@@ -35,7 +35,7 @@ final class UnitActionOptionsView {
     this.movementUnits = 0,
     this.maximumMovementUnits,
     this.attack = const UnitAttackOptionsView.unavailable(),
-  });
+  }) : activeOrders = List.unmodifiable(activeOrders);
 
   final SessionStampView stamp;
   final String unitId;
@@ -43,7 +43,8 @@ final class UnitActionOptionsView {
   final bool canSkip;
   final bool canCancel;
   final bool canHeal;
-  final ActiveUnitOrderView? activeOrder;
+  final List<ActiveUnitOrderView> activeOrders;
+  ActiveUnitOrderView? get activeOrder => activeOrders.firstOrNull;
   final QueuedUnitMoveView? queuedMove;
   final UnitRoutineActionRejectionCodeView? fortifyRejectionCode;
   final UnitRoutineActionRejectionCodeView? skipRejectionCode;
@@ -58,11 +59,6 @@ final class UnitActionOptionsView {
   bool permits(UnitActionKindView action) => switch (action) {
     UnitActionKindView.fortify => canFortify,
     UnitActionKindView.skip => canSkip,
-    // A routine cancel clears all orders. Worker controls use a narrower port.
-    UnitActionKindView.cancel =>
-      canCancel &&
-          (activeOrder == null ||
-              activeOrder!.cancelCommand ==
-                  ActiveUnitOrderCancelCommandView.unitCancel),
+    UnitActionKindView.cancel => canCancel,
   };
 }

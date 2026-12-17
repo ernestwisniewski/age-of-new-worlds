@@ -1,8 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    CityProductionTargetDto, CombatExecutionDto, CombatPreviewDto, CoordinateDto,
-    FieldImprovementKindDto, TechnologyIdDto,
+    CityProductionTargetDto, CombatExecutionDto, CombatPreviewDto, CoordinateDto, TechnologyIdDto,
 };
 
 use super::{
@@ -14,46 +13,6 @@ use super::{
     WorkerAutomationOptionDto, WorkerImprovementOptionDto, YieldValueDto,
 };
 use super::{ResearchOptionDto, ScienceYieldBreakdownDto};
-
-/// Recipient-owned action awaiting player input.
-#[allow(missing_docs)]
-#[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
-#[serde(
-    tag = "type",
-    rename_all = "camelCase",
-    rename_all_fields = "camelCase",
-    deny_unknown_fields
-)]
-pub enum PendingActionViewDto {
-    ResearchSelection,
-    CityWorkedHexSelection {
-        city_id: String,
-    },
-    CityExpansionSelection {
-        city_id: String,
-    },
-    WorkerActionSelection {
-        unit_id: String,
-        improvement: Option<FieldImprovementKindDto>,
-    },
-    MerchantTradeRouteSelection {
-        unit_id: String,
-    },
-    MerchantMoveToCitySelection {
-        unit_id: String,
-    },
-    UnitTurnSkip {
-        unit_id: String,
-        restore_movement_units: u32,
-    },
-    AttackTargeting {
-        unit_id: String,
-        defender: Option<CoordinateDto>,
-    },
-    CommanderMergeSelection {
-        unit_id: String,
-    },
-}
 
 /// Exact client-visible execution evidence.
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
@@ -440,9 +399,6 @@ pub enum ClientQueryResultDto {
         can_cancel: bool,
         /// Explicit injury fact, independent of fortification legality.
         can_heal: bool,
-        /// Required nullable exclusive presentation mode.
-        #[serde(deserialize_with = "Option::deserialize")]
-        active_order: Option<super::ActiveUnitOrderDto>,
         /// Required nullable independent saved movement timing.
         #[serde(deserialize_with = "Option::deserialize")]
         queued_move: Option<super::QueuedUnitMoveDto>,
@@ -455,6 +411,12 @@ pub enum ClientQueryResultDto {
         /// Explicit nullable canonical cancellation blocker.
         #[serde(deserialize_with = "Option::deserialize")]
         cancel_rejection_code: Option<super::ClientCommandRejectionCodeDto>,
+        /// Null when cancelling a worker job passes its own preconditions.
+        #[serde(deserialize_with = "Option::deserialize")]
+        worker_job_cancel_rejection_code: Option<super::ClientCommandRejectionCodeDto>,
+        /// Null when cancelling a worker assignment passes its own preconditions.
+        #[serde(deserialize_with = "Option::deserialize")]
+        worker_assignment_cancel_rejection_code: Option<super::ClientCommandRejectionCodeDto>,
         /// Whether a reversible skip currently belongs to this unit.
         is_turn_skipped: bool,
         /// Whether a standing order or interaction can be cleared.

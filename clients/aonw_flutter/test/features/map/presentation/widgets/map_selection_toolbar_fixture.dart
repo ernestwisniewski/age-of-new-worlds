@@ -113,7 +113,7 @@ final class SelectionToolbarFixture {
         canSkip: true,
         canCancel: true,
         canHeal: canHeal,
-        activeOrder: activeOrder,
+        activeOrders: [?activeOrder],
         queuedMove: queuedMove,
         fortifyRejectionCode: null,
         skipRejectionCode: null,

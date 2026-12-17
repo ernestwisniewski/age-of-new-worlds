@@ -1,85 +1,80 @@
 use super::*;
 
 #[test]
-fn projected_cancel_blockers_match_actual_command_boundaries() {
-    for (activity, posture, command) in [
-        (
-            UnitActivity::new(Some(job()), None, Some(origin()), None),
-            UnitPosture::Active,
-            UnitOrderCancelCommand::WorkerJobCancel,
-        ),
-        (
-            UnitActivity::new(None, None, Some(origin()), None),
-            UnitPosture::Active,
-            UnitOrderCancelCommand::WorkerAssignmentCancel,
-        ),
-        (
-            UnitActivity::default(),
+fn independent_cancel_blockers_match_all_three_commands_even_without_active_work() {
+    for activity in [
+        UnitActivity::default(),
+        UnitActivity::new(Some(job()), None, None, None),
+        UnitActivity::new(None, None, Some(origin()), None),
+        UnitActivity::new(Some(job()), None, Some(origin()), None),
+    ] {
+        // Imported worker slots on other kinds use the very same preflight.
+        let unit = unit(
+            UnitKind::Warrior,
             UnitPosture::Fortified,
-            UnitOrderCancelCommand::UnitCancel,
+            activity,
+            Some(7),
+            0,
+        );
+        for (revision, permission) in [(7, true), (7, false), (u64::MAX, true)] {
+            let state = state(&unit, InteractionState::default(), revision);
+            assert_cancel_preflights(&state, permission);
+        }
+        let base = state(&unit, InteractionState::default(), u64::MAX);
+        let outcome = GameOutcome::try_new(
+            base.match_lifecycle().identity(),
+            GameOutcomeCondition::Draw,
+            None,
+            std::collections::BTreeMap::new(),
+        )
+        .unwrap();
+        let terminal = GameState::builder(
+            base.revision(),
+            base.turn(),
+            base.bounds(),
+            base.occupancy_policy(),
+            [unit],
+        )
+        .with_outcome(outcome)
+        .try_build()
+        .unwrap();
+        assert_cancel_preflights(&terminal, false);
+    }
+}
+
+fn assert_cancel_preflights(state: &GameState, permission: bool) {
+    let options = inspect(state, permission);
+    let revision = state.revision().get();
+    let id = &options.unit_id;
+    let map = map();
+    let player = player();
+    assert_eq!(options.can_cancel, options.cancel_rejection_code.is_none());
+    for (command, projected) in [
+        (
+            PlayerCommand::CancelUnitAction(UnitActionCommand::new(revision, id)),
+            options.cancel_rejection_code,
+        ),
+        (
+            PlayerCommand::CancelWorkerJob(CancelWorkerJobCommand::new(revision, id)),
+            options.worker_job_cancel_rejection_code,
+        ),
+        (
+            PlayerCommand::CancelWorkerAssignment(CancelWorkerAssignmentCommand::new(revision, id)),
+            options.worker_assignment_cancel_rejection_code,
         ),
     ] {
-        for (revision, permission, terminal, expected) in [
-            (7, true, false, None),
-            (
-                7,
-                false,
-                false,
-                Some(CommandRejectionCode::TurnPlayerNotActive),
-            ),
-            (
-                u64::MAX,
-                true,
-                false,
-                Some(CommandRejectionCode::StateRevisionOverflow),
-            ),
-            (
-                u64::MAX,
-                false,
-                true,
-                Some(CommandRejectionCode::MatchFinished),
-            ),
-        ] {
-            let unit = unit(UnitKind::Warrior, posture, activity.clone(), Some(7), 0);
-            let mut state = state(&unit, InteractionState::default(), revision);
-            if terminal {
-                let outcome = GameOutcome::try_new(
-                    state.match_lifecycle().identity(),
-                    GameOutcomeCondition::Draw,
-                    None,
-                    std::collections::BTreeMap::new(),
-                )
-                .unwrap();
-                state = GameState::builder(
-                    state.revision(),
-                    state.turn(),
-                    state.bounds(),
-                    state.occupancy_policy(),
-                    state.units().iter().cloned(),
-                )
-                .with_outcome(outcome)
-                .try_build()
-                .unwrap();
-            }
-            let options = inspect(&state, permission);
-            let order = options.active_order.unwrap();
-            assert_eq!(order.cancel_command, command);
-            assert_eq!(order.cancellation_rejection_code, expected);
-            let map = map();
-            let player = player();
-            let transition = GameEngine::apply_player_owned(
-                state.clone(),
-                context(&map, &player, permission),
-                cancel(command, revision, unit.id()),
-            )
-            .unwrap();
-            assert_eq!(
-                transition.rejection().map(crate::DomainRejection::code),
-                expected
-            );
-            if expected.is_some() {
-                assert_eq!(transition.state(), &state);
-            }
+        let transition = GameEngine::apply_player_owned(
+            state.clone(),
+            context(&map, &player, permission),
+            command,
+        )
+        .unwrap();
+        assert_eq!(
+            transition.rejection().map(crate::DomainRejection::code),
+            projected
+        );
+        if projected.is_some() {
+            assert_eq!(transition.state(), state);
         }
     }
 }
@@ -100,10 +95,13 @@ fn typed_worker_cancel_preserves_other_activities_and_pending_interactions() {
     let state = state(&unit, interaction.clone(), 7);
     let map = map();
     let player = player();
+    let before = inspect(&state, true);
+    assert_eq!(before.worker_job_cancel_rejection_code, None);
+    assert_eq!(before.worker_assignment_cancel_rejection_code, None);
     let first = GameEngine::apply_player_owned(
         state,
         context(&map, &player, true),
-        cancel(UnitOrderCancelCommand::WorkerJobCancel, 7, unit.id()),
+        PlayerCommand::CancelWorkerJob(CancelWorkerJobCommand::new(7, unit.id())),
     )
     .unwrap();
     assert_eq!(
@@ -111,15 +109,16 @@ fn typed_worker_cancel_preserves_other_activities_and_pending_interactions() {
         Some(&unit.with_worker_job(None))
     );
     assert_eq!(first.state().interaction(), &interaction);
-    let next = inspect(first.state(), true).active_order.unwrap();
+    let next = inspect(first.state(), true);
     assert_eq!(
-        next.cancel_command,
-        UnitOrderCancelCommand::WorkerAssignmentCancel
+        next.worker_job_cancel_rejection_code,
+        Some(CommandRejectionCode::WorkerJobNotActive)
     );
+    assert_eq!(next.worker_assignment_cancel_rejection_code, None);
     let second = GameEngine::apply_player_owned(
         first.into_parts().state,
         context(&map, &player, true),
-        cancel(next.cancel_command, 8, unit.id()),
+        PlayerCommand::CancelWorkerAssignment(CancelWorkerAssignmentCommand::new(8, unit.id())),
     )
     .unwrap();
     assert_eq!(
@@ -131,8 +130,10 @@ fn typed_worker_cancel_preserves_other_activities_and_pending_interactions() {
         )
     );
     assert_eq!(second.state().interaction(), &interaction);
+    let final_options = inspect(second.state(), true);
     assert_eq!(
-        inspect(second.state(), true).active_order.unwrap().kind,
-        ActiveUnitOrderKind::Other
+        final_options.worker_assignment_cancel_rejection_code,
+        Some(CommandRejectionCode::WorkerAssignmentNotActive)
     );
+    assert!(final_options.has_cancelable_order && final_options.can_cancel);
 }

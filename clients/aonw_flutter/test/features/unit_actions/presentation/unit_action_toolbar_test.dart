@@ -367,7 +367,7 @@ UnitActionOptionsView _options({
   canFortify: canFortify,
   canCancel: canCancel,
   canHeal: false,
-  activeOrder: activeOrder,
+  activeOrders: [?activeOrder],
   hasCancelableOrder: hasCancelableOrder,
   isTurnSkipped: isTurnSkipped,
   skipRejectionCode: skipRejectionCode,

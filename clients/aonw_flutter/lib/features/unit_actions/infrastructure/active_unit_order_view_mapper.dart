@@ -1,43 +1,44 @@
 import 'package:aonw_engine_client/aonw_engine_client.dart';
 
+import '../../map/read_model/player_map_view.dart';
 import '../read_model/active_unit_order_view.dart';
+import '../read_model/active_unit_orders.dart';
 
+/// Joins the query and the owned projection after recipient and stamp checks.
 final class ActiveUnitOrderViewMapper {
   const ActiveUnitOrderViewMapper();
 
-  ({ActiveUnitOrderView? activeOrder, QueuedUnitMoveView? queuedMove}) facts(
+  ({List<ActiveUnitOrderView> activeOrders, QueuedUnitMoveView? queuedMove})
+  facts(
     AonwUnitActionOptionsResult wire,
+    VisibleUnitView unit,
+    PlayerMapView player,
   ) {
+    final orders = activeUnitOrders(
+      unit: unit,
+      pendingAction: player.pendingAction,
+      founderUnitId: player.cityFoundingDraft?.founderUnitId,
+      canHeal: wire.canHeal,
+      unitCancelRejection: _unitBlocker(wire.cancelRejectionCode),
+      jobCancelRejection: _workerBlocker(
+        wire.workerJobCancelRejectionCode,
+        unit.workerJob != null,
+        AonwCommandRejectionCode.workerJobNotActive,
+      ),
+      assignmentCancelRejection: _workerBlocker(
+        wire.workerAssignmentCancelRejectionCode,
+        unit.workerAssignment != null,
+        AonwCommandRejectionCode.workerAssignmentNotActive,
+      ),
+    );
     if (!wire.hasCancelableOrder &&
-        (wire.activeOrder != null ||
+        (orders.isNotEmpty ||
             wire.queuedMove != null ||
-            wire.isTurnSkipped)) {
+            wire.isTurnSkipped ||
+            unit.merchantRouteDestinationCityId != null)) {
       throw const FormatException('Inconsistent cancelable unit order.');
     }
-    return (
-      activeOrder: _activeOrder(wire),
-      queuedMove: _queuedMove(wire.queuedMove),
-    );
-  }
-
-  ActiveUnitOrderView? _activeOrder(AonwUnitActionOptionsResult wire) {
-    final order = wire.activeOrder;
-    if (order == null) return null;
-    final rejection = order.cancellationRejectionCode;
-    if (!_validActiveOrder(wire, order)) {
-      throw const FormatException('Inconsistent active unit order facts.');
-    }
-    return ActiveUnitOrderView(
-      kind: ActiveUnitOrderKindView.values.byName(order.kind.name),
-      cancelCommand: ActiveUnitOrderCancelCommandView.values.byName(
-        order.cancelCommand.name,
-      ),
-      cancellationRejectionCode: rejection == null
-          ? null
-          : ActiveUnitOrderCancellationRejectionCodeView.values.byName(
-              rejection.name,
-            ),
-    );
+    return (activeOrders: orders, queuedMove: _queuedMove(wire.queuedMove));
   }
 
   QueuedUnitMoveView? _queuedMove(AonwQueuedUnitMove? wire) {
@@ -50,46 +51,32 @@ final class ActiveUnitOrderViewMapper {
   }
 }
 
-AonwActiveUnitOrderCancelCommand _command(AonwActiveUnitOrderKind kind) =>
-    switch (kind) {
-      AonwActiveUnitOrderKind.workerJob =>
-        AonwActiveUnitOrderCancelCommand.workerJobCancel,
-      AonwActiveUnitOrderKind.workerAssignment =>
-        AonwActiveUnitOrderCancelCommand.workerAssignmentCancel,
-      _ => AonwActiveUnitOrderCancelCommand.unitCancel,
-    };
+typedef _Blocker = ActiveUnitOrderCancellationRejectionCodeView;
+typedef _Code = AonwCommandRejectionCode;
 
-const _commonBlockers = <AonwCommandRejectionCode?>{
-  null,
-  AonwCommandRejectionCode.matchFinished,
-  AonwCommandRejectionCode.turnPlayerNotActive,
-  AonwCommandRejectionCode.stateRevisionOverflow,
+_Blocker? _unitBlocker(_Code? rejection) => switch (rejection) {
+  null => null,
+  _Code.unitDefinitionMissing => _Blocker.unitDefinitionMissing,
+  _Code.unitNotControlled => _Blocker.unitNotControlled,
+  _Code.matchFinished => _Blocker.matchFinished,
+  _Code.turnPlayerNotActive => _Blocker.turnPlayerNotActive,
+  _Code.stateRevisionOverflow => _Blocker.stateRevisionOverflow,
+  _ => throw const FormatException('Unrelated cancellation blocker.'),
 };
 
-bool _validActiveOrder(
-  AonwUnitActionOptionsResult wire,
-  AonwActiveUnitOrder order,
-) =>
-    _healingFact(order.kind, wire.canHeal) &&
-    _cancellationBlocker(order) &&
-    order.cancelCommand == _command(order.kind) &&
-    _cancellationFact(order, wire.cancelRejectionCode);
-
-bool _healingFact(AonwActiveUnitOrderKind kind, bool canHeal) => switch (kind) {
-  AonwActiveUnitOrderKind.healing => canHeal,
-  AonwActiveUnitOrderKind.fortification => !canHeal,
-  _ => true,
-};
-
-bool _cancellationBlocker(AonwActiveUnitOrder order) =>
-    _commonBlockers.contains(order.cancellationRejectionCode) ||
-    (order.cancelCommand == AonwActiveUnitOrderCancelCommand.unitCancel &&
-        order.cancellationRejectionCode ==
-            AonwCommandRejectionCode.unitDefinitionMissing);
-
-bool _cancellationFact(
-  AonwActiveUnitOrder order,
-  AonwCommandRejectionCode? genericRejection,
-) =>
-    order.cancelCommand != AonwActiveUnitOrderCancelCommand.unitCancel ||
-    order.cancellationRejectionCode == genericRejection;
+// Lifecycle checks run before slot validation. Otherwise an absent slot must
+// have its own inactive code, and a present slot must never have that code.
+_Blocker? _workerBlocker(_Code? rejection, bool present, _Code inactive) {
+  if (rejection == _Code.matchFinished ||
+      rejection == _Code.turnPlayerNotActive) {
+    return _unitBlocker(rejection);
+  }
+  if (!present && rejection == inactive) return null;
+  if (present &&
+      (rejection == null || rejection == _Code.stateRevisionOverflow)) {
+    return _unitBlocker(rejection);
+  }
+  throw const FormatException(
+    'Worker cancellation does not match the owned unit.',
+  );
+}

@@ -1,13 +1,8 @@
 use aonw_contracts::{
     CombatTargetDto, CoordinateDto,
-    client::{
-        ActiveUnitOrderDto, ActiveUnitOrderKindDto, ClientQueryResultDto, QueuedUnitMoveDto,
-        UnitAttackOptionsDto, UnitAttackTargetDto, UnitOrderCancelCommandDto,
-    },
+    client::{ClientQueryResultDto, QueuedUnitMoveDto, UnitAttackOptionsDto, UnitAttackTargetDto},
 };
-use aonw_engine::{
-    ActiveUnitOrder, ActiveUnitOrderKind, UnitActionOptions, UnitOrderCancelCommand,
-};
+use aonw_engine::UnitActionOptions;
 use aonw_projection::SessionStamp;
 
 use crate::{encode_client_stamp, encode_command_rejection};
@@ -49,7 +44,6 @@ pub fn encode_unit_action_options(
         can_skip: value.can_skip,
         can_cancel: value.can_cancel,
         can_heal: value.can_heal,
-        active_order: value.active_order.as_ref().map(encode_active_order),
         queued_move: value
             .queued_move
             .as_ref()
@@ -59,36 +53,16 @@ pub fn encode_unit_action_options(
         fortify_rejection_code: value.fortify_rejection_code.map(encode_command_rejection),
         skip_rejection_code: value.skip_rejection_code.map(encode_command_rejection),
         cancel_rejection_code: value.cancel_rejection_code.map(encode_command_rejection),
+        worker_job_cancel_rejection_code: value
+            .worker_job_cancel_rejection_code
+            .map(encode_command_rejection),
+        worker_assignment_cancel_rejection_code: value
+            .worker_assignment_cancel_rejection_code
+            .map(encode_command_rejection),
         is_turn_skipped: value.is_turn_skipped,
         has_cancelable_order: value.has_cancelable_order,
         movement_units: value.movement_units,
         maximum_movement_units: value.maximum_movement_units,
         movement_units_per_point: value.movement_units_per_point,
-    }
-}
-
-fn encode_active_order(value: &ActiveUnitOrder) -> ActiveUnitOrderDto {
-    ActiveUnitOrderDto {
-        kind: match value.kind {
-            ActiveUnitOrderKind::Founding => ActiveUnitOrderKindDto::Founding,
-            ActiveUnitOrderKind::AutoExplore => ActiveUnitOrderKindDto::AutoExplore,
-            ActiveUnitOrderKind::AutoWork => ActiveUnitOrderKindDto::AutoWork,
-            ActiveUnitOrderKind::WorkerJob => ActiveUnitOrderKindDto::WorkerJob,
-            ActiveUnitOrderKind::WorkerAssignment => ActiveUnitOrderKindDto::WorkerAssignment,
-            ActiveUnitOrderKind::Excavation => ActiveUnitOrderKindDto::Excavation,
-            ActiveUnitOrderKind::Healing => ActiveUnitOrderKindDto::Healing,
-            ActiveUnitOrderKind::Fortification => ActiveUnitOrderKindDto::Fortification,
-            ActiveUnitOrderKind::Other => ActiveUnitOrderKindDto::Other,
-        },
-        cancel_command: match value.cancel_command {
-            UnitOrderCancelCommand::UnitCancel => UnitOrderCancelCommandDto::UnitCancel,
-            UnitOrderCancelCommand::WorkerJobCancel => UnitOrderCancelCommandDto::WorkerJobCancel,
-            UnitOrderCancelCommand::WorkerAssignmentCancel => {
-                UnitOrderCancelCommandDto::WorkerAssignmentCancel
-            }
-        },
-        cancellation_rejection_code: value
-            .cancellation_rejection_code
-            .map(encode_command_rejection),
     }
 }

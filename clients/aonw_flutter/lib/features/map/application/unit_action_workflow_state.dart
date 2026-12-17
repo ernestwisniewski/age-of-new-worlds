@@ -64,9 +64,13 @@ GameSessionReady? _actionable(
   UnitActionKindView action,
 ) {
   final current = _readyForUnitAction(state);
-  return current?.interaction.actionDeck?.options?.permits(action) == true
-      ? current
-      : null;
+  final options = current?.interaction.actionDeck?.options;
+  // Active buttons must use their captured command, even when the engine
+  // would also accept the broader routine cancellation.
+  if (action == UnitActionKindView.cancel && options?.activeOrder != null) {
+    return null;
+  }
+  return options?.permits(action) == true ? current : null;
 }
 
 GameSessionReady? _cancelableActiveOrder(GameSessionState state) {

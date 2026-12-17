@@ -1,9 +1,9 @@
 use aonw_domain::{GameState, HexCoord, MovementUnits, Unit, UnitId, UnitPosture};
 
-use crate::{CommandRejectionCode, EngineContext, GameEngine};
+use crate::{CommandRejectionCode, EngineContext, GameEngine, worker::WorkerCancellationKind};
 
 mod orders;
-pub use orders::{ActiveUnitOrder, ActiveUnitOrderKind, QueuedUnitMove, UnitOrderCancelCommand};
+pub use orders::QueuedUnitMove;
 
 /// Revision-bound inspection of one recipient-owned unit's routine actions.
 #[derive(Clone, Copy, Debug)]
@@ -64,8 +64,6 @@ pub struct UnitActionOptions {
     pub can_cancel: bool,
     /// Current explicit health is below its authoritative persistent maximum.
     pub can_heal: bool,
-    /// Exclusive presentation mode with its actual cancellation command availability.
-    pub active_order: Option<ActiveUnitOrder>,
     /// Independent saved movement order, including native future-turn timing.
     pub queued_move: Option<QueuedUnitMove>,
     /// Canonical fortification blocker, when unavailable.
@@ -74,6 +72,10 @@ pub struct UnitActionOptions {
     pub skip_rejection_code: Option<CommandRejectionCode>,
     /// Canonical cancellation blocker, when unavailable.
     pub cancel_rejection_code: Option<CommandRejectionCode>,
+    /// Canonical blocker for cancelling a worker job, including an absent job.
+    pub worker_job_cancel_rejection_code: Option<CommandRejectionCode>,
+    /// Canonical blocker for cancelling a worker assignment, including an absent assignment.
+    pub worker_assignment_cancel_rejection_code: Option<CommandRejectionCode>,
     /// Unit owns the current reversible turn skip.
     pub is_turn_skipped: bool,
     /// A standing order or interaction can be cleared by cancellation.
@@ -130,26 +132,24 @@ fn options(state: &GameState, context: EngineContext<'_>, unit: &Unit) -> UnitAc
     let fortify_rejection_code = rejection(crate::unit_action::UnitActionKind::Fortify);
     let skip_rejection_code = rejection(crate::unit_action::UnitActionKind::Skip);
     let cancel_rejection_code = rejection(crate::unit_action::UnitActionKind::Cancel);
-    let can_heal = crate::unit_can_heal(state, context.ruleset(), unit);
+    let worker_rejection = |kind| {
+        blocked.or_else(|| crate::worker::validate_cancellation(state, context, unit, kind).err())
+    };
     UnitActionOptions {
         unit_id: unit.id().clone(),
         attack: crate::combat::unit_attack_options(state, context, unit, blocked),
         can_fortify: fortify_rejection_code.is_none(),
         can_skip: skip_rejection_code.is_none(),
         can_cancel: cancel_rejection_code.is_none(),
-        can_heal,
-        active_order: orders::active_order(
-            state,
-            context,
-            unit,
-            can_heal,
-            blocked,
-            cancel_rejection_code,
-        ),
+        can_heal: crate::unit_can_heal(state, context.ruleset(), unit),
         queued_move: orders::queued_move(unit, context),
         fortify_rejection_code,
         skip_rejection_code,
         cancel_rejection_code,
+        worker_job_cancel_rejection_code: worker_rejection(WorkerCancellationKind::Job),
+        worker_assignment_cancel_rejection_code: worker_rejection(
+            WorkerCancellationKind::Assignment,
+        ),
         is_turn_skipped: state.interaction().turn_skip_restore(unit.id()).is_some(),
         has_cancelable_order: has_cancelable_order(state, unit),
         movement_units: unit.movement_units().get(),

@@ -21,7 +21,7 @@ UnitActionOptionsView attackTestOptions({
   canSkip: true,
   canCancel: hasCancelableOrder,
   canHeal: false,
-  activeOrder: activeOrder,
+  activeOrders: [?activeOrder],
   movementUnitsPerPoint: 2,
   movementUnits: 12,
   maximumMovementUnits: 12,

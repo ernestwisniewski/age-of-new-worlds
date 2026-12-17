@@ -1,6 +1,6 @@
 # ADR 0014: Shared gameplay decisions and local turn continuation
 
-- Status: Accepted
+- Status: Accepted, superseded by [ADR 0015](0015-unit-order-priority.md) only for the priority of orders in the selected unit's toolbar
 - Date: 2026-09-26
 - Implementation: Implemented
 

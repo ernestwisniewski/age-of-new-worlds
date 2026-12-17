@@ -16,12 +16,16 @@ final class UnitActionOptionsViewMapper {
     required MapView map,
   }) {
     _validateIdentity(wire, unitId, expectedPlayer.stamp);
-    if (expectedPlayer.controlledUnitById(unitId) == null ||
-        map.contentHash != expectedPlayer.stamp.mapHash) {
+    final unit = expectedPlayer.controlledUnitById(unitId);
+    if (unit == null || map.contentHash != expectedPlayer.stamp.mapHash) {
       throw const FormatException('Unit action options recipient is stale.');
     }
     _validateMovement(wire);
-    final orders = const ActiveUnitOrderViewMapper().facts(wire);
+    final orders = const ActiveUnitOrderViewMapper().facts(
+      wire,
+      unit,
+      expectedPlayer,
+    );
     final stamp = wire.stamp;
     return UnitActionOptionsView(
       stamp: SessionStampView(
@@ -35,7 +39,7 @@ final class UnitActionOptionsViewMapper {
       canSkip: wire.canSkip,
       canCancel: wire.canCancel,
       canHeal: wire.canHeal,
-      activeOrder: orders.activeOrder,
+      activeOrders: orders.activeOrders,
       queuedMove: orders.queuedMove,
       fortifyRejectionCode: _blocker(
         wire.canFortify,

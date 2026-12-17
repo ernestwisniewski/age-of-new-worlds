@@ -1,23 +1,5 @@
 use super::*;
 
-pub(super) fn cancel(
-    command: UnitOrderCancelCommand,
-    revision: u64,
-    id: &UnitId,
-) -> PlayerCommand<'_> {
-    match command {
-        UnitOrderCancelCommand::UnitCancel => {
-            PlayerCommand::CancelUnitAction(UnitActionCommand::new(revision, id))
-        }
-        UnitOrderCancelCommand::WorkerJobCancel => {
-            PlayerCommand::CancelWorkerJob(CancelWorkerJobCommand::new(revision, id))
-        }
-        UnitOrderCancelCommand::WorkerAssignmentCancel => {
-            PlayerCommand::CancelWorkerAssignment(CancelWorkerAssignmentCommand::new(revision, id))
-        }
-    }
-}
-
 pub(super) fn inspect(state: &GameState, permission: bool) -> UnitActionOptions {
     let before = state.clone();
     let map = map();

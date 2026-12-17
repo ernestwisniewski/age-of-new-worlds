@@ -15,7 +15,7 @@ enum _FingerprintCase {
   empty,
   missing,
   wrongType,
-  api11,
+  api12,
 }
 
 void _persistedStateFingerprintTests() {
@@ -50,7 +50,7 @@ void _persistedStateFingerprintTests() {
         });
       }
     }
-    test('fortified query exposes native active-order metadata', () {
+    test('fortified query exposes independent cancellation facts', () {
       final command = _invokePersistedBoundary(
         fixture,
         _PersistedBoundary.playerCommand,
@@ -84,11 +84,15 @@ void _persistedStateFingerprintTests() {
       expect(options.keys, contains('queuedMove'));
       expect(options['queuedMove'], isNull);
       expect(options['hasCancelableOrder'], isTrue);
-      expect(options['activeOrder'], {
-        'kind': 'fortification',
-        'cancelCommand': 'unitCancel',
-        'cancellationRejectionCode': null,
-      });
+      expect(options['isTurnSkipped'], isFalse);
+      expect(options['canCancel'], isTrue);
+      expect(options.keys, isNot(contains('activeOrder')));
+      expect(options.keys, isNot(contains('orderFacts')));
+      expect(options['workerJobCancelRejectionCode'], 'worker_job_not_active');
+      expect(
+        options['workerAssignmentCancelRejectionCode'],
+        'worker_assignment_not_active',
+      );
     });
   });
 }
@@ -98,7 +102,7 @@ String _fingerprintFailureCode(_FingerprintCase invalid) => switch (invalid) {
   _FingerprintCase.explicitNull ||
   _FingerprintCase.empty => 'behavior_fingerprint_mismatch',
   _FingerprintCase.missing || _FingerprintCase.wrongType => 'invalid_request',
-  _FingerprintCase.api11 => 'unsupported_api_version',
+  _FingerprintCase.api12 => 'unsupported_api_version',
 };
 
 void _invalidateFingerprint(
@@ -117,8 +121,8 @@ void _invalidateFingerprint(
       request.remove('behaviorFingerprint');
     case _FingerprintCase.wrongType:
       request['behaviorFingerprint'] = 17;
-    case _FingerprintCase.api11:
-      request['apiVersion'] = 11;
+    case _FingerprintCase.api12:
+      request['apiVersion'] = 12;
   }
 }
 

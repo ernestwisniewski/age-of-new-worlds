@@ -101,7 +101,7 @@ UnitActionOptionsView cancellationOptions({
   cancelRejectionCode: genericCancel
       ? null
       : UnitRoutineActionRejectionCodeView.unitDefinitionMissing,
-  activeOrder: order,
+  activeOrders: [order],
   hasCancelableOrder: true,
   movementUnits: 12,
   maximumMovementUnits: 12,

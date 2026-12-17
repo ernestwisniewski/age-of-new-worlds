@@ -15,7 +15,8 @@ ADRs explain why a long-lived boundary exists and what new code must preserve. R
 | [0011](0011-logical-map-workbench-and-generation.md) | Logical Map Workbench And Procedural Generation Boundary | Accepted | Implemented |
 | [0012](0012-flame-renderer-for-flutter.md) | Flame Renderer For Flutter | Accepted | Implemented |
 | [0013](0013-in-process-engine-host-for-multiplayer.md) | In-Process Engine Host For Multiplayer | Accepted | Implemented |
-| [0014](0014-shared-gameplay-read-models.md) | Shared Gameplay Decisions And Local Turn Continuation | Accepted | Implemented |
+| [0014](0014-shared-gameplay-read-models.md) | Shared Gameplay Decisions And Local Turn Continuation | Accepted, superseded only for toolbar order priority by [0015](0015-unit-order-priority.md) | Implemented |
+| [0015](0015-unit-order-priority.md) | Unit Order Priority In The HUD | Accepted | Implemented |
 
 ## Status
 
