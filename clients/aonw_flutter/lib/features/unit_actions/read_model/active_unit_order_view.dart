@@ -1,3 +1,5 @@
+import '../../map/read_model/pending_action_view.dart';
+
 enum ActiveUnitOrderKindView {
   founding,
   autoExplore,
@@ -20,18 +22,21 @@ enum ActiveUnitOrderCancellationRejectionCodeView {
   matchFinished,
   turnPlayerNotActive,
   unitDefinitionMissing,
+  unitNotControlled,
   stateRevisionOverflow,
 }
 
-/// Engine-selected replacement mode; unrelated native activity may coexist.
+/// One toolbar candidate with the availability of its exact command.
 final class ActiveUnitOrderView {
   const ActiveUnitOrderView({
     required this.kind,
+    this.pendingSelection,
     required this.cancelCommand,
     required this.cancellationRejectionCode,
   });
 
   final ActiveUnitOrderKindView kind;
+  final PendingActionView? pendingSelection;
   final ActiveUnitOrderCancelCommandView cancelCommand;
   final ActiveUnitOrderCancellationRejectionCodeView? cancellationRejectionCode;
 

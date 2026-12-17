@@ -11,6 +11,7 @@ import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_view.d
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/map_test_fixture.dart';
+import 'map_active_order_cancellation_fixture.dart';
 
 void main() {
   test('read-only viewer does not query gameplay capabilities', () async {
@@ -84,6 +85,75 @@ void main() {
       expect(_deck(coordinator).options?.canSkip, isFalse);
     },
   );
+
+  for (final viaSecondUnit in [false, true]) {
+    final path = viaSecondUnit ? 'A-B-A' : 'A-A';
+    test('$path ignores obsolete active orders at the same revision', () async {
+      final session = _DeferredUnitActions();
+      final coordinator = _coordinator(session);
+      addTearDown(coordinator.dispose);
+      await coordinator.load();
+      final units = [
+        'preview-commander',
+        if (viaSecondUnit) 'second-unit',
+        'preview-commander',
+      ];
+      for (final unit in units) {
+        coordinator.selectUnit(unit);
+        await pumpEventQueue();
+      }
+      expect(session.queries.map((q) => q.unitId), units);
+      final latestQuery = _deck(coordinator).queryCorrelationId;
+      final old = testUnitActionOptions(
+        hasCancelableOrder: true,
+        activeOrder: cancellationOrder(
+          ActiveUnitOrderCancelCommandView.workerJobCancel,
+        ),
+      );
+      final latest = testUnitActionOptions(
+        hasCancelableOrder: true,
+        activeOrder: cancellationOrder(
+          ActiveUnitOrderCancelCommandView.workerAssignmentCancel,
+        ),
+      );
+      if (viaSecondUnit) {
+        session.queries.first.result.complete(old);
+        await pumpEventQueue();
+        expect(_deck(coordinator).loading, isTrue);
+        expect(_deck(coordinator).options, isNull);
+      }
+      session.queries.last.result.complete(latest);
+      await pumpEventQueue();
+      if (viaSecondUnit) {
+        session.queries[1].result.completeError(
+          const UnitActionSessionException(
+            code: 'session_not_open',
+            message: 'Obsolete B',
+          ),
+        );
+      } else {
+        session.queries.first.result.complete(old);
+      }
+      await pumpEventQueue();
+      final deck = _deck(coordinator);
+      expect(deck.queryFailure, isNull);
+      expect(deck.queryCorrelationId, latestQuery);
+      expect(deck.options, same(latest));
+      expect(
+        coordinator.captureActiveOrderCancellation(
+          expectedOptions: old,
+          expectedOrder: old.activeOrder!,
+        ),
+        isNull,
+      );
+      final current = coordinator.captureActiveOrderCancellation(
+        expectedOptions: latest,
+        expectedOrder: latest.activeOrder!,
+      );
+      expect(current?.queryCorrelationId, latestQuery);
+      expect(session.commandCalls, 0);
+    });
+  }
 
   test(
     'every recipient update clears permissions before publication and reloads',

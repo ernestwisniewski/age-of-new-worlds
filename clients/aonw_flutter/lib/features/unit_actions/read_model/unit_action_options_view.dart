@@ -58,6 +58,11 @@ final class UnitActionOptionsView {
   bool permits(UnitActionKindView action) => switch (action) {
     UnitActionKindView.fortify => canFortify,
     UnitActionKindView.skip => canSkip,
-    UnitActionKindView.cancel => canCancel,
+    // A routine cancel clears all orders. Worker controls use a narrower port.
+    UnitActionKindView.cancel =>
+      canCancel &&
+          (activeOrder == null ||
+              activeOrder!.cancelCommand ==
+                  ActiveUnitOrderCancelCommandView.unitCancel),
   };
 }

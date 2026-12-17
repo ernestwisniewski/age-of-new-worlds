@@ -84,31 +84,51 @@ void main() {
     }
   }
 
-  test('native cancellation blocker cannot be captured', () async {
-    final h = ActiveOrderCancellationFixture(
-      command: ActiveUnitOrderCancelCommandView.workerJobCancel,
+  for (final command in [
+    ActiveUnitOrderCancelCommandView.workerJobCancel,
+    ActiveUnitOrderCancelCommandView.workerAssignmentCancel,
+  ]) {
+    test(
+      'blocked ${command.name} cannot fall back to generic cancel',
+      () async {
+        final h = ActiveOrderCancellationFixture(command: command);
+        final controller = h.harness.controller;
+        addTearDown(controller.dispose);
+        final blocked = cancellationOrder(
+          command,
+          blocker: ActiveUnitOrderCancellationRejectionCodeView
+              .stateRevisionOverflow,
+        );
+        h.harness.actions.repeatedOptions[intentUnitA] = cancellationOptions(
+          unitId: intentUnitA,
+          stamp: h.harness.map.scene.player.stamp,
+          order: blocked,
+          genericCancel: true,
+        );
+        await h.harness.load();
+        expect(h.options.canCancel, isTrue);
+        expect(
+          controller.captureActiveOrderCancellation(
+            expectedOptions: h.options,
+            expectedOrder: blocked,
+          ),
+          isNull,
+        );
+        expect(
+          controller.captureUnitAction(
+            UnitActionKindView.cancel,
+            expectedOptions: h.options,
+          ),
+          isNull,
+        );
+        controller.executeUnitAction(UnitActionKindView.cancel);
+        await pumpEventQueue();
+        expect(h.commandCount, 0);
+        expect(h.workers.queryCount, 0);
+        expect(h.ready.interaction.actionDeck!.commandPending, isFalse);
+      },
     );
-    addTearDown(h.harness.controller.dispose);
-    final blocked = cancellationOrder(
-      h.command,
-      blocker:
-          ActiveUnitOrderCancellationRejectionCodeView.stateRevisionOverflow,
-    );
-    h.harness.actions.repeatedOptions[intentUnitA] = cancellationOptions(
-      unitId: intentUnitA,
-      stamp: h.harness.map.scene.player.stamp,
-      order: blocked,
-    );
-    await h.harness.load();
-    expect(
-      h.harness.controller.captureActiveOrderCancellation(
-        expectedOptions: h.options,
-        expectedOrder: blocked,
-      ),
-      isNull,
-    );
-    expect(h.commandCount, 0);
-  });
+  }
 
   test(
     'old job cancellation cannot cancel a later accepted assignment order',
