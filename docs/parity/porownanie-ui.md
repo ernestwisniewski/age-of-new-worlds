@@ -45,7 +45,7 @@ Oba obrazy pochodzą z archiwum. Potrzebny jest nowy pełny kadr tej samej sceny
 
 Przywrócić zwarty nagłówek miasta, pasek aktywnego zadania, koszt, postęp, skarbiec i przyspieszenie. Wiersz przy zwykłej skali ma mieścić ilustrację, nazwę, koszt, ETA, szczegóły i akcję. Przy dużym tekście wiersz może rosnąć. Zachować wyszukiwanie, osiem sposobów sortowania budynków, warianty zasobów i przejście do wymagań. W pionie szczegóły otwierają się nad całym oknem, w poziomie nad katalogiem. Wracając, gracz trafia na ten sam produkt. Koszt w szczegółach ma zgadzać się z katalogiem także w przyspieszonym profilu.
 
-**Ważna różnica zachowania.** `../aonw/lib/game/presentation/widgets/city/city_production_request_flow.dart` wymaga potwierdzenia zmiany zadania, gdy zainwestowano produkcję lub zarezerwowano surowce. Obecny [przepływ](../../clients/aonw_flutter/lib/features/production/application/production_workflow_commands.dart) wykonuje przesłaną akcję. Przed wysłaniem przywrócić wybór alternatywy, pokazać obecną i nową rezerwację oraz rozliczenie inwestycji według odpowiedzi Rust. Po zmianie rewizji odświeżyć wycenę i ponownie poprosić gracza o decyzję. Anulowanie wysyła zero komend, szybkie podwójne zatwierdzenie dokładnie jedną.
+[Potwierdzenie zmiany produkcji](interfejs-m2.md#zmiana-produkcji) wróciło do katalogu Fluttera. Wymaga decyzji przy zainwestowanej produkcji lub rezerwacji surowców. Po odświeżeniu opcji lub magazynu gracz ponownie wybiera wariant. Anulowanie nie wysyła komendy, podwójne zatwierdzenie wysyła jedną.
 
 ## 4. Badania i cele
 

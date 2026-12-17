@@ -3265,6 +3265,31 @@ class AonwLocalizationsFr extends AonwLocalizations {
   }
 
   @override
+  String get cityProductionChangeTitle => 'Changer la production ?';
+
+  @override
+  String get cityProductionChangeWarning =>
+      'L\'objectif de production actuel sera remplacé. Toute la progression sera transférée au nouvel objectif.';
+
+  @override
+  String cityProductionChangeRelease(String resources) {
+    return 'Libère : $resources';
+  }
+
+  @override
+  String cityProductionChangeAllocate(String resources) {
+    return 'Alloue : $resources';
+  }
+
+  @override
+  String cityProductionChangeFreeAfter(String resources) {
+    return 'Libre après le changement : $resources';
+  }
+
+  @override
+  String get cityProductionChangeAction => 'Changer la production';
+
+  @override
   String productionRushPrice(int production, int gold) {
     return 'Accélérer de $production · $gold or';
   }

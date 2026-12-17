@@ -26,6 +26,16 @@ Dwa ostatnie kadry pochodzą z testu Fluttera na macOS ARM64 z natywnym silnikie
 | [Oznaczenia](../../clients/aonw_flutter/test/game/map_marker_parity_test.dart) | 43 powiązania ikon terenu i zasobów. Dziesięć renderów RGBA 160 × 96 zgodnych piksel po pikselu z archiwum na tym samym Macu przy ograniczonym ruchu. Obejmują zaznaczenie, ruch, blokadę, atak, zakładanie miasta, pracę robotnika, handel, eksploatowane pole, inspekcję i ekspansję. |
 | Jednostki i [miasta](../../clients/aonw_flutter/test/game/city_marker_label_test.dart) | Przywrócono wygląd pasków zdrowia jednostek, ikony stanów, oznaczenie artefaktu, skalowanie przy zmianie powiększenia i etykietę z nazwą miasta. Liczbę mieszkańców widzi właściciel. |
 
+## Zmiana produkcji
+
+[Okno potwierdzenia](../../clients/aonw_flutter/lib/features/production/presentation/production_change_dialog.dart) otwiera się przy zmianie zadania, jeśli miasto ma już wkład w produkcję lub rezerwację surowców. [Silnik](../../engine/crates/aonw_engine/src/production/commands.rs) przenosi dotychczasowy wkład na nowy cel. Gracz widzi zwalniane zasoby, nową rezerwację i ilości pozostałe w magazynie. Prezentacja korzysta z wariantów i bilansu gracza przekazanych przez Rust.
+
+Archiwum pomijało ponowny wybór tej samej jednostki. Nowy klient pozwala wybrać inny wariant jej zaopatrzenia i potwierdzić zmianę rezerwacji. Identyczny wybór pozostaje bez skutku. Przyspieszanie produkcji oraz ustawienie specjalizacji zachowują własne akcje.
+
+- [Test mapy](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_production_change_test.dart) sprawdza zamknięcie przyciskiem, klawiszem Esc i padem. Katalog zostaje otwarty. Dopiero zatwierdzenie wysyła zlecenie.
+- [Test wariantów](../../clients/aonw_flutter/test/features/production/presentation/production_change_preview_test.dart) sprawdza rozliczenie magazynu, ochronę przed powtórnym zatwierdzeniem i unieważnienie wyboru po zmianie danych.
+- [Test okna](../../clients/aonw_flutter/test/features/production/presentation/production_change_dialog_test.dart) obejmuje sześć języków, obie orientacje ekranu i tekst w skali 200%.
+
 ## Jak sprawdzić
 
 - `make test-reference-start` porównuje mapy z przypiętą rewizją w sąsiednim katalogu `aonw` i uruchamia testy archiwum w tymczasowej kopii. Inną lokalizację wskazuje `AONW_REFERENCE_REPO`.
@@ -34,4 +44,4 @@ Dwa ostatnie kadry pochodzą z testu Fluttera na macOS ARM64 z natywnym silnikie
 
 ## Dalsze prace
 
-Pozostają punkty A1 i A2 z [planu migracji](plan-migracji.md), potwierdzenie zmiany rozpoczętej produkcji i weryfikacja zaopatrzenia. Kliknięcie etykiety miasta wymaga osobnej obsługi. Do pokazania stolicy i proporcjonalnego paska zdrowia miasta potrzebne są wiarygodne dane o statusie stolicy i maksymalnym zdrowiu. Osobnego porównania wymaga animacja lupy przy pełnym ruchu.
+Pozostają punkty A1 i A2 z [planu migracji](plan-migracji.md) oraz weryfikacja zaopatrzenia. Kliknięcie etykiety miasta wymaga osobnej obsługi. Do pokazania stolicy i proporcjonalnego paska zdrowia miasta potrzebne są wiarygodne dane o statusie stolicy i maksymalnym zdrowiu. Osobnego porównania wymaga animacja lupy przy pełnym ruchu.

@@ -144,6 +144,7 @@ Widget _screen(
       ),
       child: Scaffold(
         body: ProductionOverlay(
+          inventory: PlayerStrategicResourceInventoryView.empty(),
           state: ProductionState(
             cityId: 'preview-city',
             catalogOpen: true,

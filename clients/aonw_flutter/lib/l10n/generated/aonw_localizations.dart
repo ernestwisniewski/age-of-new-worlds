@@ -2914,6 +2914,42 @@ abstract class AonwLocalizations {
   /// **'{amount} production / turn'**
   String productionRate(int amount);
 
+  /// No description provided for @cityProductionChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change production?'**
+  String get cityProductionChangeTitle;
+
+  /// No description provided for @cityProductionChangeWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The current production target will be replaced. All progress will carry over to the new target.'**
+  String get cityProductionChangeWarning;
+
+  /// No description provided for @cityProductionChangeRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Releases: {resources}'**
+  String cityProductionChangeRelease(String resources);
+
+  /// No description provided for @cityProductionChangeAllocate.
+  ///
+  /// In en, this message translates to:
+  /// **'Allocates: {resources}'**
+  String cityProductionChangeAllocate(String resources);
+
+  /// No description provided for @cityProductionChangeFreeAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Free after change: {resources}'**
+  String cityProductionChangeFreeAfter(String resources);
+
+  /// No description provided for @cityProductionChangeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change production'**
+  String get cityProductionChangeAction;
+
   /// No description provided for @productionRushPrice.
   ///
   /// In en, this message translates to:

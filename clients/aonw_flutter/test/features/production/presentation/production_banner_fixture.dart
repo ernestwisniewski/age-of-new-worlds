@@ -219,6 +219,7 @@ final class _BannerContentState extends State<_BannerContent> {
     void inspect(ProductionTargetView? value) => setState(() => target = value);
     if (widget.modal) {
       return ProductionOverlay(
+        inventory: PlayerStrategicResourceInventoryView.empty(),
         state: state,
         cityName: 'Warszawa',
         treasury: 150,

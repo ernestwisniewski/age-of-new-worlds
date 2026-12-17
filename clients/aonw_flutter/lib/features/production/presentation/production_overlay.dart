@@ -5,14 +5,20 @@ import '../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../audio/presentation/game_audio_actions.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
+import '../../map/read_model/map_view.dart';
+import '../../map/read_model/player_map_view.dart';
 import '../application/production_state.dart';
 import '../read_model/production_view.dart';
+import 'production_change_dialog.dart';
+import 'production_change_preview.dart';
+import 'production_copy.dart';
 import 'production_panel.dart';
 import 'production_target_details.dart';
 
-final class ProductionOverlay extends StatelessWidget {
+final class ProductionOverlay extends StatefulWidget {
   const ProductionOverlay({
     required this.state,
+    required this.inventory,
     required this.cityName,
     required this.treasury,
     required this.enabled,
@@ -24,6 +30,7 @@ final class ProductionOverlay extends StatelessWidget {
   });
 
   final ProductionState state;
+  final PlayerStrategicResourceInventoryView inventory;
   final String cityName;
   final int treasury;
   final bool enabled;
@@ -33,42 +40,121 @@ final class ProductionOverlay extends StatelessWidget {
   final Widget? turnCommand;
 
   @override
+  State<ProductionOverlay> createState() => _ProductionOverlayState();
+}
+
+final class _ProductionOverlayState extends State<ProductionOverlay> {
+  ProductionChangePreview? _change;
+
+  @override
+  void didUpdateWidget(ProductionOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Options and their variant indices belong to a single recipient snapshot.
+    if (!identical(oldWidget.state.options, widget.state.options) ||
+        !identical(oldWidget.inventory, widget.inventory) ||
+        !widget.state.catalogOpen ||
+        widget.state.inspection != null ||
+        !_canRequest) {
+      _change = null;
+    }
+  }
+
+  bool get _canRequest =>
+      widget.enabled && !widget.state.loading && !widget.state.commandPending;
+
+  void _request(ProductionActionView action) {
+    final options = widget.state.options;
+    if (!_canRequest || _change != null || options == null) return;
+    final preview = ProductionChangePreview.forAction(
+      action,
+      options,
+      widget.inventory,
+    );
+    if (preview == null) return;
+    if (!preview.requiresConfirmation) {
+      widget.onAction(action);
+      return;
+    }
+    setState(() => _change = preview);
+  }
+
+  void _closeChange() => setState(() => _change = null);
+
+  void _confirm(ProductionChangePreview preview) {
+    if (!mounted || !_canRequest || !identical(_change, preview)) return;
+    _closeChange();
+    widget.onAction(preview.action);
+  }
+
+  Widget _confirmation(BuildContext context, ProductionChangePreview change) {
+    final copy = ProductionCopy.of(context);
+    String label(Map<MapResource, int> amounts, String separator) => amounts
+        .entries
+        .map((entry) => '${entry.value} ${copy.resource(entry.key)}')
+        .join(separator);
+    return MapGamepadRegion(
+      section: MapHudSection.selectionActions,
+      priority: MapGamepadPriority.modal,
+      onCancel: _closeChange,
+      scrollBeforeFocus: true,
+      child: Stack(
+        children: [
+          ModalBarrier(color: Colors.black54, onDismiss: _closeChange),
+          SafeArea(
+            child: Center(
+              child: ProductionChangeDialog(
+                released: label(change.released, ' + '),
+                allocated: label(change.allocated, ' + '),
+                freeAfter: label(change.freeAfter, ' · '),
+                onConfirm: () => _confirm(change),
+                onCancel: _closeChange,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     void close() {
-      if (state.commandPending) return;
+      if (widget.state.commandPending) return;
       context.playGameSound(GameSoundCue.uiPanelClose);
-      onClose();
+      widget.onClose();
     }
 
-    final inspection = state.inspection;
-    if (!state.catalogOpen && inspection != null) {
+    final inspection = widget.state.inspection;
+    if (!widget.state.catalogOpen && inspection != null) {
       return ProductionTargetDetails(
         inspection: inspection,
-        onClose: () => onInspect(null),
-        onRetry: () => onInspect(inspection.target),
+        onClose: () => widget.onInspect(null),
+        onRetry: () => widget.onInspect(inspection.target),
       );
     }
+    final covered = inspection != null || _change != null;
     return Stack(
       fit: StackFit.expand,
       children: [
         ExcludeFocus(
-          excluding: inspection != null,
+          excluding: covered,
           child: ExcludeSemantics(
-            excluding: inspection != null,
+            excluding: covered,
             child: TooltipVisibility(
-              visible: inspection == null,
+              visible: !covered,
               child: IgnorePointer(
-                ignoring: inspection != null,
+                ignoring: covered,
                 child: _catalog(context, close),
               ),
             ),
           ),
         ),
+        if (_change case final change?) _confirmation(context, change),
         if (inspection != null)
           ProductionTargetDetails(
             inspection: inspection,
-            onClose: () => onInspect(null),
-            onRetry: () => onInspect(inspection.target),
+            onClose: () => widget.onInspect(null),
+            onRetry: () => widget.onInspect(inspection.target),
           ),
       ],
     );
@@ -77,18 +163,20 @@ final class ProductionOverlay extends StatelessWidget {
   Widget _catalog(BuildContext context, VoidCallback close) => MapGamepadRegion(
     section: MapHudSection.selectionActions,
     priority: MapGamepadPriority.modal,
-    allowsTurnNavigation: turnCommand != null,
+    allowsTurnNavigation: widget.turnCommand != null,
     onCancel: close,
     child: Stack(
       children: [
         ModalBarrier(
           color: Colors.black54,
-          dismissible: !state.commandPending,
+          dismissible: !widget.state.commandPending,
           onDismiss: close,
         ),
         SafeArea(
           child: Padding(
-            padding: EdgeInsets.only(bottom: turnCommand == null ? 0 : 64),
+            padding: EdgeInsets.only(
+              bottom: widget.turnCommand == null ? 0 : 64,
+            ),
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.all(AonwSpacing.md),
@@ -102,12 +190,12 @@ final class ProductionOverlay extends StatelessWidget {
                     background: AonwColorTokens.background,
                     padding: const EdgeInsets.all(AonwSpacing.md),
                     child: ProductionPanel(
-                      state: state,
-                      cityName: cityName,
-                      treasury: treasury,
-                      enabled: enabled,
-                      onAction: onAction,
-                      onInspect: onInspect,
+                      state: widget.state,
+                      cityName: widget.cityName,
+                      treasury: widget.treasury,
+                      enabled: widget.enabled,
+                      onAction: _request,
+                      onInspect: widget.onInspect,
                       onClose: close,
                     ),
                   ),
@@ -116,7 +204,8 @@ final class ProductionOverlay extends StatelessWidget {
             ),
           ),
         ),
-        if (turnCommand case final command?) Positioned.fill(child: command),
+        if (widget.turnCommand case final command?)
+          Positioned.fill(child: command),
       ],
     ),
   );

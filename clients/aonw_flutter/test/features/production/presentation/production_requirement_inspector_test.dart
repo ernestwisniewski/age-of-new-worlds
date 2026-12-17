@@ -39,6 +39,7 @@ void main() {
           builder: (context, setState) {
             final selected = target;
             return ProductionOverlay(
+              inventory: PlayerStrategicResourceInventoryView.empty(),
               state: ProductionState(
                 cityId: options.cityId,
                 catalogOpen: true,

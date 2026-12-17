@@ -129,6 +129,7 @@ final class _ReadyMap extends StatelessWidget {
       player: scene.player,
       research: research,
       child: ProductionOverlay(
+        inventory: scene.player.economy.strategicResourceInventory,
         state: interaction.production!,
         cityName: scene.player
             .controlledCityById(interaction.production!.cityId)!
