@@ -1,5 +1,7 @@
 import 'package:aonw_engine_client/src/protocol_json.dart';
 
+part 'protocol_pace_presets.dart';
+
 enum AonwGameMode { hotSeat, multiplayer }
 
 enum AonwTurnMode {
@@ -238,6 +240,26 @@ final class AonwMatchRules {
     this.gameLength = const AonwGameLength.unlimited(),
     AonwVictoryRules? victory,
   }) : victory = victory ?? AonwVictoryRules();
+
+  /// Expands a preset for the existing full match-rules wire contract.
+  factory AonwMatchRules.forPaceProfile(AonwPaceProfile profile) {
+    if (profile == AonwPaceProfile.unlimited) return AonwMatchRules();
+    final (minutes, turns, score, control, hold) = _targetPaces[profile]!;
+    return AonwMatchRules(
+      gameLength: AonwGameLength.targetMinutes(
+        targetMinutes: minutes,
+        turnLimit: turns,
+        paceProfile: profile,
+        scoreFallbackEnabled: score,
+      ),
+      victory: AonwVictoryRules(
+        dominationControlPercent: control,
+        dominationHoldTurns: hold,
+        turnLimit: turns,
+        scoreFallbackEnabled: score,
+      ),
+    );
+  }
 
   final AonwGameLength gameLength;
   final AonwVictoryRules victory;

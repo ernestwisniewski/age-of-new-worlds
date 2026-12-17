@@ -169,17 +169,17 @@ fn queued_move_requires_explicit_nullable_positive_future_turns() {
 }
 
 #[test]
-fn previous_client_api_is_rejected_for_new_action_options_shape() {
+fn previous_client_api_is_rejected_for_action_options() {
     for document in [REQUEST, RESPONSE] {
         let mut value: Value = serde_json::from_str(document).unwrap();
-        value["apiVersion"] = json!(46);
+        value["apiVersion"] = json!(47);
         if document == REQUEST {
             assert!(matches!(
                 ClientRequestDto::from_json(&value.to_string()),
                 Err(
                     aonw_contracts::client::ClientCodecError::UnsupportedVersion {
-                        found: 46,
-                        supported: 47
+                        found: 47,
+                        supported: 48
                     }
                 )
             ));
@@ -188,8 +188,8 @@ fn previous_client_api_is_rejected_for_new_action_options_shape() {
                 ClientResponseDto::from_json(&value.to_string()),
                 Err(
                     aonw_contracts::client::ClientCodecError::UnsupportedVersion {
-                        found: 46,
-                        supported: 47
+                        found: 47,
+                        supported: 48
                     }
                 )
             ));

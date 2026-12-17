@@ -1,16 +1,26 @@
 import 'dart:convert';
 
 import 'package:aonw_engine_client/aonw_engine_client.dart';
+import 'package:aonw_flutter/features/map/application/network_game_session_port.dart';
 import 'package:aonw_flutter/features/multiplayer/application/multiplayer_session_port.dart';
 import 'package:aonw_flutter/features/multiplayer/infrastructure/serverpod_game_transport.dart';
 import 'package:aonw_server_client/aonw_server_client.dart' as server;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  const setup = NetworkMatchSetupView(
+    matchId: 'match-1',
+    playerId: 'player-1',
+    mapId: 'terenos',
+    mapHash: 'map-hash',
+    rulesetId: 'aonw-standard',
+    rulesetHash: 'ruleset-hash',
+  );
+
   test('forwards the exact closed player query and maps its failure', () async {
     server.GamePlayerQueryRequest? captured;
     final transport = ServerpodGameTransport(
-      matchId: 'match-1',
+      setup: setup,
       resync: (_) => throw UnimplementedError(),
       query: (request) async {
         captured = request;
@@ -45,7 +55,7 @@ void main() {
     server.GamePlayerCommandRequest? captured;
     final failure = StateError('stop after capture');
     final transport = ServerpodGameTransport(
-      matchId: 'match-1',
+      setup: setup,
       resync: (_) => throw UnimplementedError(),
       query: (_) => throw UnimplementedError(),
       command: (request) async {
@@ -72,7 +82,7 @@ void main() {
 
   test('rejects local-only requests and requests after close', () async {
     final transport = ServerpodGameTransport(
-      matchId: 'match-1',
+      setup: setup,
       resync: (_) => throw UnimplementedError(),
       query: (_) => throw UnimplementedError(),
       command: (_) => throw UnimplementedError(),
@@ -96,7 +106,7 @@ void main() {
     var reconnectCalls = 0;
     final retryFailure = StateError('retry reached');
     final transport = ServerpodGameTransport(
-      matchId: 'match-1',
+      setup: setup,
       resync: (_) => throw UnimplementedError(),
       query: (_) => throw UnimplementedError(),
       command: (request) async {
@@ -128,7 +138,7 @@ void main() {
     final notices = <String>[];
     var queryCalls = 0;
     final transport = ServerpodGameTransport(
-      matchId: 'match-1',
+      setup: setup,
       resync: (_) => throw UnimplementedError(),
       query: (request) async {
         queryCalls += 1;

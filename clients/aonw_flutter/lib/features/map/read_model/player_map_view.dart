@@ -24,7 +24,9 @@ final class MapFogView {
     required this.enabled,
     required List<MapHexCoordinate> discoveredHexes,
     required List<MapHexCoordinate> visibleHexes,
+    Map<MapHexCoordinate, MapResource> discoveredResources = const {},
   }) : discoveredHexes = List.unmodifiable(discoveredHexes),
+       discoveredResources = Map.unmodifiable(discoveredResources),
        visibleHexes = List.unmodifiable(visibleHexes),
        _discoveredHexes = Set.unmodifiable(discoveredHexes),
        _visibleHexes = Set.unmodifiable(visibleHexes);
@@ -38,6 +40,7 @@ final class MapFogView {
   final bool enabled;
   final List<MapHexCoordinate> discoveredHexes;
   final List<MapHexCoordinate> visibleHexes;
+  final Map<MapHexCoordinate, MapResource> discoveredResources;
   final Set<MapHexCoordinate> _discoveredHexes;
   final Set<MapHexCoordinate> _visibleHexes;
 

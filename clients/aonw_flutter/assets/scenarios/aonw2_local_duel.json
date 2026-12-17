@@ -1,24 +1,41 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "scenarioId": "aonw2_local_duel",
   "mapId": "aonw2_starter",
   "rulesetId": "aonw-standard",
+  "startSeed": 1001,
   "initialUnits": [
     {
-      "id": "player-1-commander",
+      "id": "player-1-warrior",
       "ownerPlayerId": "player-1",
-      "kind": "commander",
-      "name": "Commander",
+      "kind": "warrior",
+      "name": "Warrior",
+      "col": 2,
+      "row": 2
+    },
+    {
+      "id": "player-1-settler",
+      "ownerPlayerId": "player-1",
+      "kind": "settler",
+      "name": "Settler",
       "col": 2,
       "row": 1
     },
     {
-      "id": "player-2-commander",
+      "id": "player-2-warrior",
       "ownerPlayerId": "player-2",
-      "kind": "commander",
-      "name": "Commander",
-      "col": 6,
+      "kind": "warrior",
+      "name": "Warrior",
+      "col": 5,
       "row": 3
+    },
+    {
+      "id": "player-2-settler",
+      "ownerPlayerId": "player-2",
+      "kind": "settler",
+      "name": "Settler",
+      "col": 4,
+      "row": 4
     }
   ]
 }

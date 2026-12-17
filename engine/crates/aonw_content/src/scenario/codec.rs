@@ -5,7 +5,6 @@ use crate::{MapDefinition, RulesetDefinition};
 
 use super::{MAX_SCENARIO_UNITS, ScenarioDefinition, ScenarioLoadError, ScenarioUnitDefinition};
 
-const CURRENT_SCENARIO_SCHEMA_VERSION: u16 = 1;
 const MAX_SCENARIO_JSON_BYTES: usize = 1024 * 1024;
 
 #[derive(Deserialize)]
@@ -15,7 +14,14 @@ struct RawScenario {
     scenario_id: String,
     map_id: String,
     ruleset_id: String,
+    #[serde(default, deserialize_with = "present_seed")]
+    start_seed: Option<i32>,
     initial_units: Vec<RawScenarioUnit>,
+}
+
+// Omission is valid for authored v1 scenarios. Explicit null is never valid.
+fn present_seed<'de, D: serde::Deserializer<'de>>(decoder: D) -> Result<Option<i32>, D::Error> {
+    i32::deserialize(decoder).map(Some)
 }
 
 #[derive(Deserialize)]
@@ -48,8 +54,15 @@ impl ScenarioDefinition {
             });
         }
         let raw: RawScenario = serde_json::from_slice(input).map_err(ScenarioLoadError::Json)?;
-        if raw.schema_version != CURRENT_SCENARIO_SCHEMA_VERSION {
-            return Err(ScenarioLoadError::UnsupportedVersion(raw.schema_version));
+        match (raw.schema_version, raw.start_seed) {
+            (1, None) | (2, Some(1..)) => {}
+            (1 | 2, _) => {
+                return Err(ScenarioLoadError::InvalidField {
+                    path: "$.startSeed".into(),
+                    message: "must be omitted in v1 and a positive 32-bit integer in v2".into(),
+                });
+            }
+            (version, _) => return Err(ScenarioLoadError::UnsupportedVersion(version)),
         }
         if raw.map_id != map.map_id() {
             return Err(ScenarioLoadError::ContentMismatch("map"));
@@ -66,8 +79,15 @@ impl ScenarioDefinition {
             .enumerate()
             .map(|(index, unit)| decode_scenario_unit(index, unit))
             .collect::<Result<Vec<_>, _>>()?;
-        Self::try_new(raw.scenario_id, map, ruleset, initial_units)
-            .map_err(ScenarioLoadError::Validation)
+        let mut scenario = Self::try_new(raw.scenario_id, map, ruleset, initial_units)
+            .map_err(ScenarioLoadError::Validation)?;
+        if let Some(seed) = raw.start_seed {
+            super::roster::validate(map, ruleset, scenario.initial_units())
+                .map_err(ScenarioLoadError::Validation)?;
+            scenario.schema_version = raw.schema_version;
+            scenario.start_seed = Some(seed);
+        }
+        Ok(scenario)
     }
 }
 

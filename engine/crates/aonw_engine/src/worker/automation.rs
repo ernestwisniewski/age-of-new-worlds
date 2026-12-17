@@ -309,7 +309,7 @@ fn best_improvement_at(
         {
             continue;
         }
-        let score = improvement_score(definition, tile, &context.ruleset().economy())?;
+        let score = improvement_score(state, definition, tile, &context.ruleset().economy())?;
         let build_turns = context.ruleset().worker().improvement_turns(
             definition.base_build_turns(),
             state
@@ -357,7 +357,7 @@ fn best_assignment(
         if evaluated_city != Some(target.city.id()) {
             evaluated_city = Some(target.city.id());
             city_has_capacity = automation_assignment_capacity(state, context, unit, target.city);
-            worked = effective_city_worked_hexes(target.city, context);
+            worked = effective_city_worked_hexes(state, target.city, context);
         }
         if !city_has_capacity {
             continue;

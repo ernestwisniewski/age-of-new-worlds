@@ -548,6 +548,21 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String get gameSetupTitle => 'Game setup';
 
   @override
+  String get gamePaceTitle => 'Game pace';
+
+  @override
+  String gamePaceName(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'standard60': '≈ 60 min',
+      'normal90': '≈ 90 min',
+      'long120': '≈ 120 min',
+      'unlimited': 'Unlimited',
+      'other': 'Unknown',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get turnModeTitle => 'Turn mode';
 
   @override

@@ -18,6 +18,7 @@ final class NewGameReviewStep extends StatelessWidget {
     required this.opponents,
     required this.fogEnabled,
     required this.turnMode,
+    required this.selectedPace,
     required this.starting,
     required this.failed,
     required this.onBack,
@@ -31,6 +32,7 @@ final class NewGameReviewStep extends StatelessWidget {
   final List<NewGameOpponentView> opponents;
   final bool fogEnabled;
   final LocalTurnModeView turnMode;
+  final LocalPaceProfileView? selectedPace;
   final bool starting;
   final bool failed;
   final VoidCallback onBack;
@@ -110,6 +112,11 @@ final class NewGameReviewStep extends StatelessWidget {
             label: l10n.summaryTurnModeLabel,
             value: l10n.turnModeName(turnMode.name),
           ),
+          if (selectedPace case final pace?)
+            NewGameSummaryRow(
+              label: l10n.gamePaceTitle,
+              value: l10n.gamePaceName(pace.name),
+            ),
           NewGameSummaryRow(
             label: l10n.summaryCivilizationLabel,
             value: '${l10n.defaultPlayerName} · $country',

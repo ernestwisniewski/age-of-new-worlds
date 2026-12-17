@@ -1,32 +1,57 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "scenarioId": "myranth_local",
   "mapId": "myranth",
   "rulesetId": "aonw-standard",
+  "startSeed": 1003,
   "initialUnits": [
     {
-      "id": "player-1-commander",
+      "id": "player-1-warrior",
       "ownerPlayerId": "player-1",
-      "kind": "commander",
-      "name": "Commander",
+      "kind": "warrior",
+      "name": "Warrior",
+      "col": 7,
+      "row": 4
+    },
+    {
+      "id": "player-1-settler",
+      "ownerPlayerId": "player-1",
+      "kind": "settler",
+      "name": "Settler",
       "col": 6,
       "row": 4
     },
     {
-      "id": "player-2-commander",
+      "id": "player-2-warrior",
       "ownerPlayerId": "player-2",
-      "kind": "commander",
-      "name": "Commander",
+      "kind": "warrior",
+      "name": "Warrior",
       "col": 18,
       "row": 14
     },
     {
-      "id": "player-3-commander",
+      "id": "player-2-settler",
+      "ownerPlayerId": "player-2",
+      "kind": "settler",
+      "name": "Settler",
+      "col": 17,
+      "row": 14
+    },
+    {
+      "id": "player-3-warrior",
       "ownerPlayerId": "player-3",
-      "kind": "commander",
-      "name": "Commander",
-      "col": 18,
-      "row": 4
+      "kind": "warrior",
+      "name": "Warrior",
+      "col": 12,
+      "row": 5
+    },
+    {
+      "id": "player-3-settler",
+      "ownerPlayerId": "player-3",
+      "kind": "settler",
+      "name": "Settler",
+      "col": 13,
+      "row": 5
     }
   ]
 }

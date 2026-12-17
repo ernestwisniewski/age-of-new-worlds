@@ -337,6 +337,12 @@ MapFogView _mapFog(AonwPlayerFogView fog) => MapFogView(
     for (final coordinate in fog.visibleHexes)
       (col: coordinate.col, row: coordinate.row),
   ],
+  discoveredResources: {
+    for (final deposit in fog.discoveredResources)
+      (col: deposit.coordinate.col, row: deposit.coordinate.row): MapResource
+          .values
+          .byName(deposit.resource.name),
+  },
 );
 
 PlayerResearchSummaryView _mapResearch(

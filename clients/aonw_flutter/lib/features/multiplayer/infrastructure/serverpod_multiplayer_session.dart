@@ -5,6 +5,7 @@ import 'package:aonw_server_client/aonw_server_client.dart' as server;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as auth;
 
+import '../../map/application/network_game_session_port.dart';
 import '../application/account_profile_port.dart';
 import '../application/match_history_port.dart';
 import '../application/multiplayer_discovery_port.dart';
@@ -282,14 +283,14 @@ final class ServerpodMultiplayerSession
   );
 
   ServerpodGameTransport openGameTransport(
-    String matchId, {
+    NetworkMatchSetupView setup, {
     void Function()? onReconnecting,
     void Function()? onRecovered,
     ServerpodGameRecoveryFailure? onRecoveryFailed,
   }) {
     _ensureAuthenticated();
     return ServerpodGameTransport(
-      matchId: matchId,
+      setup: setup,
       resync: (value) => _gameRequest(() => _client.game.resync(value)),
       query: (value) => _gameRequest(() => _client.game.query(value)),
       command: (value) => _gameRequest(() => _client.game.applyCommand(value)),

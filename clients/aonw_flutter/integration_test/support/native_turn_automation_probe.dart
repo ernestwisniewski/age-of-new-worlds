@@ -41,16 +41,15 @@ final class NativeTurnAutomationProbe {
   String? technology;
   GameSessionReady get ready => controller.state as GameSessionReady;
 
-  Future<void> start(
-    LocalTurnModeView mode, {
-    LocalPlayerControlView opponent = LocalPlayerControlView.ai,
-  }) async {
+  Future<void> openMenu() async {
     expect(aonwEngineClientAvailable, isTrue);
-    await windowManager.ensureInitialized();
-    _windowSize = await windowManager.getSize();
-    await windowManager.setSize(const Size(1280, 900));
-    await windowManager.show();
-    await windowManager.focus();
+    if (tester.binding is LiveTestWidgetsFlutterBinding) {
+      await windowManager.ensureInitialized();
+      _windowSize = await windowManager.getSize();
+      await windowManager.setSize(const Size(1280, 900));
+      await windowManager.show();
+      await windowManager.focus();
+    }
     await tester.pumpWidget(
       AonwApp(
         mapController: controller,
@@ -59,6 +58,13 @@ final class NativeTurnAutomationProbe {
       ),
     );
     await until(() => settings.isLoaded, 'settings loaded');
+  }
+
+  Future<void> start(
+    LocalTurnModeView mode, {
+    LocalPlayerControlView opponent = LocalPlayerControlView.ai,
+  }) async {
+    await openMenu();
     final entry = LocalGameCatalog.entries.first;
     expect(
       await controller.startLocalMatch(entry, _setup(mode, opponent)),
@@ -67,10 +73,7 @@ final class NativeTurnAutomationProbe {
     Navigator.of(
       tester.element(find.byKey(const ValueKey('single-player'))),
     ).pushNamed(AonwRoute.map.location);
-    await until(
-      () => ready.interaction.selectedUnitId == 'player-1-commander',
-      'automatic unit focus',
-    );
+    await until(() => startingUnitFocused, 'automatic unit focus');
     expect(ready.recipient.actorPlayerId, 'player-1');
     expect(ready.recipient.turnView.number, 1);
     expect(ready.recipient.turnMode.name, mode.name);
@@ -78,13 +81,38 @@ final class NativeTurnAutomationProbe {
     await idle();
   }
 
-  Future<void> skipAndDismissResearch() async {
+  bool get startingUnitFocused {
+    final actor = ready.recipient.actorPlayerId;
+    final unit = ready.interaction.selectedUnitId;
+    final deck = ready.interaction.actionDeck;
+    return (unit == '$actor-warrior' || unit == '$actor-settler') &&
+        deck?.unitId == unit &&
+        deck?.options != null;
+  }
+
+  Future<void> skipFirstUnit() async {
+    expect(startingUnitFocused, isTrue);
+    final first = ready.interaction.selectedUnitId;
     await tap(const ValueKey(('unit-action', 'skip')));
+    await until(
+      () => startingUnitFocused && ready.interaction.selectedUnitId != first,
+      'actions for the other starting unit after skipping $first',
+    );
+    expect(ready.interaction.researchFocused, isFalse);
+  }
+
+  Future<void> skipStartingUnits() async {
+    await skipFirstUnit();
+    await tap(const ValueKey(('unit-action', 'skip')));
+  }
+
+  Future<void> skipAndDismissResearch() async {
+    await skipStartingUnits();
     await until(
       () => ready.interaction.researchFocused,
       'research focus after unit skip',
     );
-    expect(count('skipUnitTurn'), 1);
+    expect(count('skipUnitTurn'), 2);
     expect(count('endTurn'), 0);
     await tap(const ValueKey('close-research'));
     await until(() => !ready.interaction.researchFocused, 'research dismissal');
@@ -181,9 +209,9 @@ final class NativeTurnAutomationProbe {
   );
 
   Future<void> skipNextTurn() async {
-    await tap(const ValueKey(('unit-action', 'skip')));
+    await skipStartingUnits();
     await nextHumanTurn(3);
-    expect(count('skipUnitTurn'), 2);
+    expect(count('skipUnitTurn'), 4);
     expect(count('endTurn'), 2);
     expect(count('advanceAiTurn'), 2);
     await idle();
@@ -194,22 +222,32 @@ final class NativeTurnAutomationProbe {
         ready.recipient.turnView.number == turn &&
         !ready.turnAction.inFlight &&
         !ready.localAiTurn.blocksGameplay &&
-        ready.interaction.selectedUnitId == 'player-1-commander',
+        ready.recipient.actorPlayerId == 'player-1' &&
+        startingUnitFocused,
     'human turn $turn after automatic ending and AI',
   );
 
-  Future<void> tap(Key key) async {
-    final target = find.byKey(key);
-    await until(() => target.evaluate().isNotEmpty, 'visible $key');
+  Future<void> tap(Key key) => tapTarget(find.byKey(key));
+
+  Future<void> tapTarget(Finder target) async {
+    await until(() => target.evaluate().isNotEmpty, 'visible $target');
     await tester.ensureVisible(target);
-    await pumpFrame();
+    await until(
+      () => target.hitTestable().evaluate().isNotEmpty,
+      'interactive $target',
+    );
     await tester.tap(target);
     await pumpFrame();
   }
 
   Future<void> pumpFrame() async {
     final lifecycle = tester.binding.lifecycleState;
-    if (lifecycle != null && lifecycle != AppLifecycleState.resumed) {
+    if (tester.binding is AutomatedTestWidgetsFlutterBinding) {
+      // Let the real engine isolate and texture decoder finish between frames.
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 8)),
+      );
+    } else if (lifecycle != null && lifecycle != AppLifecycleState.resumed) {
       await _restoreForeground();
     }
     await tester.pump(const Duration(milliseconds: 100));
@@ -301,7 +339,11 @@ final class NativeTurnAutomationProbe {
     await pumpFrame();
     await tester.pumpWidget(const SizedBox.shrink());
     await pumpFrame();
-    await gateway.close();
+    if (tester.binding is AutomatedTestWidgetsFlutterBinding) {
+      await tester.runAsync(gateway.close);
+    } else {
+      await gateway.close();
+    }
     if (_windowSize case final original?) await windowManager.setSize(original);
   }
 }

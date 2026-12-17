@@ -1,32 +1,57 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "scenarioId": "terenos_local",
   "mapId": "terenos",
   "rulesetId": "aonw-standard",
+  "startSeed": 1004,
   "initialUnits": [
     {
-      "id": "player-1-commander",
+      "id": "player-1-warrior",
       "ownerPlayerId": "player-1",
-      "kind": "commander",
-      "name": "Commander",
-      "col": 4,
-      "row": 3
+      "kind": "warrior",
+      "name": "Warrior",
+      "col": 5,
+      "row": 8
     },
     {
-      "id": "player-2-commander",
+      "id": "player-1-settler",
+      "ownerPlayerId": "player-1",
+      "kind": "settler",
+      "name": "Settler",
+      "col": 5,
+      "row": 9
+    },
+    {
+      "id": "player-2-warrior",
       "ownerPlayerId": "player-2",
-      "kind": "commander",
-      "name": "Commander",
+      "kind": "warrior",
+      "name": "Warrior",
+      "col": 16,
+      "row": 12
+    },
+    {
+      "id": "player-2-settler",
+      "ownerPlayerId": "player-2",
+      "kind": "settler",
+      "name": "Settler",
       "col": 15,
       "row": 11
     },
     {
-      "id": "player-3-commander",
+      "id": "player-3-warrior",
       "ownerPlayerId": "player-3",
-      "kind": "commander",
-      "name": "Commander",
-      "col": 15,
-      "row": 3
+      "kind": "warrior",
+      "name": "Warrior",
+      "col": 14,
+      "row": 6
+    },
+    {
+      "id": "player-3-settler",
+      "ownerPlayerId": "player-3",
+      "kind": "settler",
+      "name": "Settler",
+      "col": 14,
+      "row": 5
     }
   ]
 }

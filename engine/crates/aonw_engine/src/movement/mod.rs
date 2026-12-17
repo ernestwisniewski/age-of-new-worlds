@@ -21,7 +21,6 @@ mod route_roads;
 mod route_search;
 mod route_turns;
 mod stored_route_turns;
-mod terrain_profile;
 mod transition;
 #[cfg(test)]
 mod transition_tests;

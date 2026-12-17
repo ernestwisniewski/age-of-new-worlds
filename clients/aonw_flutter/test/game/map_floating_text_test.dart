@@ -5,6 +5,8 @@ import 'package:aonw_flutter/game/map/map_floating_text.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'map_image_golden.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
@@ -47,10 +49,7 @@ void main() {
     final picture = recorder.endRecording();
     final image = await picture.toImage(900, 240);
     picture.dispose();
-    await expectLater(
-      image,
-      matchesGoldenFile('goldens/map_floating_text.png'),
-    );
+    await expectMapGolden(image, 'goldens/map_floating_text.png');
     image.dispose();
   });
 

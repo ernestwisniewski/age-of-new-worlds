@@ -1,6 +1,20 @@
 SHELL := /bin/sh
 .DEFAULT_GOAL := help
 
+ifneq ($(wildcard $(CURDIR)/.toolchains/cargo/bin/rustup),)
+export RUSTUP_HOME := $(CURDIR)/.toolchains/rustup
+export CARGO_HOME := $(CURDIR)/.toolchains/cargo
+export PATH := $(CARGO_HOME)/bin:$(PATH)
+endif
+ifneq ($(wildcard $(CURDIR)/.toolchains/flutter/bin/flutter),)
+export PATH := $(CURDIR)/.toolchains/flutter/bin:$(PATH)
+export PUB_CACHE ?= $(CURDIR)/.toolchains/pub-cache
+test-start test-reference-start test-start-online flutter-client-check server-integration-test: export HOME := $(CURDIR)/.toolchains/home
+# Resolve Docker's selected context before changing HOME for the Dart hooks.
+LOCAL_DOCKER_CONFIG := $(if $(DOCKER_CONFIG),$(DOCKER_CONFIG),$(HOME)/.docker)
+server-integration-test test-start-online: export DOCKER_CONFIG := $(LOCAL_DOCKER_CONFIG)
+endif
+
 LOCAL_FLUTTER_BIN := $(CURDIR)/.fvm/flutter_sdk/bin
 ifneq ($(wildcard $(LOCAL_FLUTTER_BIN)/flutter),)
 export PATH := $(LOCAL_FLUTTER_BIN):$(PATH)
@@ -18,6 +32,8 @@ GODOT_PINNED_VERSION := $(strip $(shell cat .godot-version 2>/dev/null))
 GODOT_BIN ?= $(if $(wildcard /Applications/Godot.app/Contents/MacOS/Godot),/Applications/Godot.app/Contents/MacOS/Godot,godot)
 FLUTTER_CLIENT_DEVICE ?= macos
 LOCAL_API_BASE_URL ?= http://127.0.0.1:8080
+FLUTTER_CLIENT_API_BASE_URL ?= https://api.aonw.net
+FLUTTER_CLIENT_BUILD_NUMBER ?= 1
 SERVER_ENV_FILE ?= $(CURDIR)/.env
 PROFILE ?= dev
 HEALTH_URL ?= https://api.aonw.net/readyz
@@ -33,6 +49,7 @@ COMPOSE_PROFILE = $(COMPOSE) $(COMPOSE_PROFILE_FILES) --profile "$(PROFILE)"
 
 .PHONY: \
 	help toolchain-check bootstrap dependencies \
+	bootstrap-start test-start test-start-online test-reference-start start-assets-test flutter-release-config-check \
 	flutter-client-dependencies flutter-client-format-check \
 	flutter-client-analyze flutter-client-test flutter-client-map-contract-test \
 	flutter-client-check flutter-client-coverage-report \
@@ -58,8 +75,40 @@ COMPOSE_PROFILE = $(COMPOSE) $(COMPOSE_PROFILE_FILES) --profile "$(PROFILE)"
 	serverpod-seed-test-users serverpod-runtime-smoke \
 	up health local local-start local-up local-health local-multiplayer-smoke local-down
 
+# Keep bootstrap caches and Flutter settings local to this checkout.
+bootstrap-start: export HOME := $(CURDIR)/.toolchains/home
+bootstrap-start:
+	@mkdir -p "$(HOME)"
+	@tool/bootstrap_start_macos.sh
+	@$(MAKE) test-start
+
+start-assets-test:
+	@python3 -B tool/test_start_assets.py
+
+test-reference-start: toolchain-check
+	@tool/test_reference_start.sh
+
+test-start-online: toolchain-check dependencies
+	@DART="$(DART)" FLUTTER="$(FLUTTER)" COMPOSE="$(COMPOSE)" tool/run_server_integration.sh public-client
+
+test-start: start-assets-test toolchain-check
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked -p aonw_content -p aonw_domain -p aonw_engine -p aonw_ai -p aonw_local_runtime -p aonw_server_runtime
+	@$(MAKE) engine-client-dependencies flutter-client-dependencies
+	@cd packages/aonw_engine_client && $(DART) test test/protocol_match_test.dart test/protocol_player_fog_test.dart
+	@cd $(FLUTTER_CLIENT) && $(FLUTTER) test --no-pub \
+		test/features/local_game test/features/multiplayer test/app/navigation \
+		test/features/replay test/features/settings \
+		test/features/map/infrastructure/recipient_projection_cache_test.dart \
+		test/game/map_tile_details_layer_test.dart \
+		test/features/map/application/map_coordinator_roster_test.dart \
+		test/features/map/application/map_coordinator_network_test.dart
+
 help:
 	@echo "AoNW development targets"
+	@echo "  make bootstrap-start           Install pinned SDKs (Apple Silicon) and run opening tests"
+	@echo "  make test-start                Test packaged openings with installed SDKs"
+	@echo "  make test-start-online         Test SDK and Flutter against isolated PostgreSQL and Serverpod"
+	@echo "  make test-reference-start      Test the pinned archive in a temporary directory"
 	@echo "  make bootstrap                 Install locked dependencies and Serverpod CLI"
 	@echo "  make engine-quality-check      Run the engine quality gate"
 	@echo "  make engine-performance-check  Verify portable engine work budgets"
@@ -79,7 +128,7 @@ toolchain-check:
 	@command -v $(DART) >/dev/null || { echo "dart is required."; exit 1; }
 	@command -v $(FLUTTER) >/dev/null || { echo "flutter is required."; exit 1; }
 	@required_flutter=$$(sed -n 's/.*"flutter"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' .fvmrc); \
-		actual_flutter=$$($(FLUTTER) --version | awk 'NR == 1 { print $$2 }'); \
+		actual_flutter=$$($(FLUTTER) --version | awk '$$1 == "Flutter" { print $$2; exit }'); \
 		test -n "$$required_flutter" && test "$$actual_flutter" = "$$required_flutter" || { \
 			echo "Flutter $$required_flutter is required; found $${actual_flutter:-unknown}."; exit 1; \
 		}
@@ -110,7 +159,7 @@ server-dependencies:
 	@cd server && $(DART) pub get --enforce-lockfile
 
 flutter-client-format-check:
-	@cd $(FLUTTER_CLIENT) && $(DART) format --output=none --set-exit-if-changed lib test integration_test test_live tool
+	@cd $(FLUTTER_CLIENT) && $(DART) format --output=none --set-exit-if-changed lib test integration_test test_live
 
 flutter-client-analyze: flutter-client-dependencies
 	@cd $(FLUTTER_CLIENT) && $(FLUTTER) analyze --no-pub --fatal-infos --fatal-warnings
@@ -157,8 +206,14 @@ flutter-client-full-hud-performance-check: flutter-client-dependencies
 flutter-client-run: flutter-client-dependencies
 	@cd $(FLUTTER_CLIENT) && $(FLUTTER) run --no-pub -d $(FLUTTER_CLIENT_DEVICE) --dart-define=AONW_API_BASE_URL=$(LOCAL_API_BASE_URL)
 
-flutter-client-release-build: flutter-client-dependencies
-	@cd $(FLUTTER_CLIENT) && $(FLUTTER) build macos --release --no-pub --dart-define=AONW_API_BASE_URL=$(LOCAL_API_BASE_URL)
+flutter-release-config-check:
+	@python3 tool/check_flutter_release.py "$(FLUTTER_CLIENT_API_BASE_URL)" "$(FLUTTER_CLIENT_BUILD_NUMBER)"
+
+flutter-client-release-build: flutter-release-config-check flutter-client-dependencies
+	@cd $(FLUTTER_CLIENT) && $(FLUTTER) build macos --release --no-pub \
+		--build-number="$(FLUTTER_CLIENT_BUILD_NUMBER)" \
+		--dart-define=AONW_BUILD_NUMBER="$(FLUTTER_CLIENT_BUILD_NUMBER)" \
+		--dart-define=AONW_API_BASE_URL="$(FLUTTER_CLIENT_API_BASE_URL)"
 
 flutter-client-release-check: flutter-client-check flutter-client-device-test flutter-client-performance-check flutter-client-full-hud-performance-check flutter-client-release-build
 
@@ -273,7 +328,7 @@ analyze: rust-clippy flutter-client-analyze server-client-analyze server-native-
 
 check: rust-test flutter-client-test server-client-test server-native-test server-test
 
-ci: format-check engine-quality-check generated-code-check flutter-client-check server-client-test server-native-test server-test compose-check
+ci: start-assets-test format-check engine-quality-check generated-code-check flutter-client-check server-client-test server-native-test server-test compose-check
 
 release-check: ci rust-test-release engine-runtime-performance-check flutter-client-release-check serverpod-ops-check
 

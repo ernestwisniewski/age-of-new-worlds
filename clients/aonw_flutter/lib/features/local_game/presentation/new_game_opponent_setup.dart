@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../design_system/aonw_tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../../audio/presentation/game_audio_actions.dart';
+import '../application/local_game_catalog.dart';
 import '../application/local_game_session_port.dart';
 import 'local_game_launch_mode.dart';
 
@@ -36,6 +37,8 @@ final class NewGameOpponentSetup extends StatelessWidget {
   const NewGameOpponentSetup({
     required this.launchMode,
     required this.opponents,
+    required this.capacity,
+    required this.onCountChanged,
     required this.onCountryChanged,
     required this.onControlChanged,
     required this.onDifficultyChanged,
@@ -45,6 +48,8 @@ final class NewGameOpponentSetup extends StatelessWidget {
 
   final LocalGameLaunchModeView launchMode;
   final List<NewGameOpponentView> opponents;
+  final int capacity;
+  final ValueChanged<int> onCountChanged;
   final void Function(int index, LocalPlayerCountryView value) onCountryChanged;
   final void Function(int index, LocalPlayerControlView value) onControlChanged;
   final void Function(int index, LocalAiDifficultyView value)
@@ -67,7 +72,35 @@ final class NewGameOpponentSetup extends StatelessWidget {
         if (index + 1 < opponents.length)
           const SizedBox(height: AonwSpacing.md),
       ],
+      if (launchMode == LocalGameLaunchModeView.hotseat &&
+          capacity > LocalGameCatalog.minimumHotseatOpponents) ...[
+        const SizedBox(height: AonwSpacing.md),
+        _countField(context),
+      ],
     ],
+  );
+
+  Widget _countField(BuildContext context) => DropdownButtonFormField<int>(
+    key: ValueKey(('opponent-count', opponents.length)),
+    isExpanded: true,
+    isDense: false,
+    itemHeight: null,
+    initialValue: opponents.length,
+    decoration: InputDecoration(
+      labelText: context.aonwL10n.multiplayerParticipants,
+    ),
+    items: [
+      for (
+        var count = LocalGameCatalog.minimumHotseatOpponents;
+        count <= capacity;
+        count++
+      )
+        DropdownMenuItem(
+          value: count,
+          child: Text(context.aonwL10n.lobbySeatCount(count + 1, capacity + 1)),
+        ),
+    ],
+    onChanged: context.withGameSoundValue((value) => onCountChanged(value!)),
   );
 }
 

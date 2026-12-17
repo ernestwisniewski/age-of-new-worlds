@@ -1,57 +1,9 @@
-use aonw_content::{MapDefinition, TerrainType, TileDefinition};
+use aonw_content::{MapDefinition, TileDefinition};
+pub use aonw_content::{MovementCost, terrain_entry_cost};
 use aonw_domain::{HexCoord, MovementUnits, UnitMovementDomain};
 
 use super::MovementAccess;
-use super::terrain_profile::TerrainProfile;
 use crate::EngineContext;
-
-/// Result of applying terrain passability and entry-cost rules.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum MovementCost {
-    /// The destination cannot be entered.
-    Blocked,
-    /// The destination is passable at the given fixed-point cost.
-    Passable(MovementUnits),
-}
-
-/// Computes the canonical terrain cost for entering a tile.
-#[must_use]
-pub fn terrain_entry_cost(tile: &TileDefinition, domain: UnitMovementDomain) -> MovementCost {
-    let profile = TerrainProfile::from_tile(tile);
-    if profile.has_mountain() {
-        return MovementCost::Blocked;
-    }
-    if domain == UnitMovementDomain::Naval {
-        return match profile.base {
-            Some(TerrainType::Coast | TerrainType::Ocean) => {
-                MovementCost::Passable(MovementUnits::new(2))
-            }
-            _ => MovementCost::Blocked,
-        };
-    }
-
-    let Some(mut cost) = base_land_cost(profile.base) else {
-        return MovementCost::Blocked;
-    };
-    if profile.has_forest()
-        && (profile.base != Some(TerrainType::Snow)
-            || profile.has_jungle()
-            || profile.has_wetlands()
-            || profile.has_hills())
-    {
-        cost += MovementUnits::PER_POINT;
-    }
-    if profile.has_jungle() {
-        cost += MovementUnits::PER_POINT;
-    }
-    if profile.has_wetlands() {
-        cost += MovementUnits::PER_POINT;
-    }
-    if profile.has_hills() {
-        cost += MovementUnits::PER_POINT;
-    }
-    MovementCost::Passable(MovementUnits::new(cost))
-}
 
 fn movement_cost_for_edge(
     from_index: usize,
@@ -107,24 +59,6 @@ pub(super) fn movement_cost_for_index(
     map.tile_at(to).map_or(MovementCost::Blocked, |tile| {
         movement_cost_for_edge(from_index, to_index, tile, domain, access)
     })
-}
-
-const fn base_land_cost(base: Option<TerrainType>) -> Option<u32> {
-    match base {
-        Some(TerrainType::Grassland | TerrainType::Plains | TerrainType::Coast) => Some(2),
-        Some(TerrainType::Desert | TerrainType::Tundra | TerrainType::Wetlands) => Some(4),
-        Some(TerrainType::Snow) => Some(6),
-        Some(
-            TerrainType::Ocean
-            | TerrainType::Lake
-            | TerrainType::Forest
-            | TerrainType::Jungle
-            | TerrainType::Hills
-            | TerrainType::Mountain
-            | TerrainType::River,
-        )
-        | None => None,
-    }
 }
 
 #[cfg(test)]

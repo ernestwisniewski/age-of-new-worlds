@@ -143,3 +143,56 @@ fn scenario_json_is_strict_and_bound_to_content() {
     .expect("other map");
     assert!(ScenarioDefinition::from_json(source, &other_map, ruleset).is_err());
 }
+
+#[test]
+fn standard_start_validates_its_seed_and_seats_without_changing_v1() {
+    let rules = RulesetDefinition::standard();
+    let map = map();
+    let mut document = serde_json::json!({
+        "schemaVersion": 1,
+        "scenarioId": "test-version",
+        "mapId": map.map_id(),
+        "rulesetId": rules.ruleset_id(),
+        "initialUnits": [{
+            "id": "unit-1", "ownerPlayerId": "player-1", "kind": "commander",
+            "name": "Commander", "col": 0, "row": 0
+        }]
+    });
+    let decode = |value: &serde_json::Value| {
+        ScenarioDefinition::from_json(value.to_string().as_bytes(), &map, rules)
+    };
+    let authored = decode(&document).expect("v1 retains authored commanders");
+    let state = authored.bootstrap(&map, rules).expect("authored state");
+    assert!(state.artifacts().is_empty());
+    assert!(
+        state
+            .economy()
+            .initial_resource_distribution()
+            .placements()
+            .is_empty()
+    );
+    for seed in [serde_json::Value::Null, serde_json::json!(42)] {
+        document["startSeed"] = seed;
+        assert!(decode(&document).is_err());
+    }
+    document["schemaVersion"] = serde_json::json!(2);
+    assert!(matches!(
+        decode(&document),
+        Err(super::ScenarioLoadError::Validation(_))
+    ));
+    for seed in [-1_i64, 0] {
+        document["startSeed"] = serde_json::json!(seed);
+        assert!(matches!(
+            decode(&document),
+            Err(super::ScenarioLoadError::InvalidField { .. })
+        ));
+    }
+    document
+        .as_object_mut()
+        .expect("object")
+        .remove("startSeed");
+    assert!(matches!(
+        decode(&document),
+        Err(super::ScenarioLoadError::InvalidField { .. })
+    ));
+}

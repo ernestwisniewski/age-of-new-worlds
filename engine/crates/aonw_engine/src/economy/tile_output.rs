@@ -6,12 +6,14 @@ use aonw_content::{EconomyYield, TileDefinition};
 use aonw_domain::{City, FieldImprovementKind, GameState, HexCoord};
 
 pub(crate) fn effective_city_worked_hexes(
+    state: &GameState,
     city: &City,
     context: EngineContext<'_>,
 ) -> Vec<HexCoord> {
     let limit = context.ruleset().city().worked_hex_limit(city.population());
     let manual = crate::city::normalized_manual_hexes(city, limit);
     crate::city::effective_worked_hexes(
+        state,
         city,
         context.map(),
         &manual,
@@ -77,6 +79,7 @@ pub(crate) fn worker_assignment_gain(
 }
 
 pub(crate) fn tile_base_yield(
+    state: &GameState,
     tile: &TileDefinition,
     balance: &aonw_content::EconomyBalance,
 ) -> Result<YieldValue, EconomyQueryError> {
@@ -87,8 +90,8 @@ pub(crate) fn tile_base_yield(
     {
         value = checked_add(value, from_content(balance.river_yield()))?;
     }
-    for resource in tile.resources() {
-        value = checked_add(value, from_content(balance.resource_yield(*resource)))?;
+    for resource in super::deposits::tile_resources(state, tile) {
+        value = checked_add(value, from_content(balance.resource_yield(resource)))?;
     }
     Ok(value)
 }
@@ -102,7 +105,7 @@ pub(super) fn tile_yield(
         .map()
         .tile_at(coordinate)
         .map_or(Ok(YieldValue::default()), |tile| {
-            tile_base_yield(tile, &context.ruleset().economy())
+            tile_base_yield(state, tile, &context.ruleset().economy())
         })?;
     if let Some(improvement) = state.infrastructure().field_improvement_at(coordinate) {
         value = checked_add(value, improvement_yield(context, improvement.kind())?)?;

@@ -40,6 +40,7 @@ impl ProjectedView {
                 enabled: false,
                 discovered_hexes: Arc::from([]),
                 visible_hexes: Arc::from([]),
+                discovered_resources: Box::default(),
             }),
             economy: Arc::new(PlayerEconomyView::empty()),
             research: Arc::new(PlayerResearchView::default()),
@@ -71,6 +72,7 @@ impl ProjectedView {
             enabled: true,
             discovered_hexes: Arc::from(discovered_hexes),
             visible_hexes: Arc::from(visible_hexes),
+            discovered_resources: Box::default(),
         });
         self
     }

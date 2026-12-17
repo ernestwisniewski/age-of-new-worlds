@@ -7,6 +7,8 @@ enum LocalPlayerControlView { human, ai }
 
 enum LocalTurnModeView { sequential, simultaneous }
 
+enum LocalPaceProfileView { standard60, normal90, long120, unlimited }
+
 enum LocalPlayerCountryView {
   poland,
   ukraine,
@@ -97,12 +99,14 @@ final class LocalMatchSetupView {
     required Iterable<LocalParticipantSetupView> participants,
     required this.fogEnabled,
     this.turnMode = LocalTurnModeView.sequential,
+    this.paceProfile = LocalPaceProfileView.unlimited,
   }) : participants = _validateParticipants(participants, assets.actorPlayerId);
 
   final MapAssetPaths assets;
   final List<LocalParticipantSetupView> participants;
   final bool fogEnabled;
   final LocalTurnModeView turnMode;
+  final LocalPaceProfileView paceProfile;
 
   LocalMatchControlPlanView get controlPlan =>
       LocalMatchControlPlanView.fromParticipants(participants);

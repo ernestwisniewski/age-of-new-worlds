@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:aonw_engine_client/aonw_engine_client.dart';
 import 'package:aonw_server_client/aonw_server_client.dart' as server;
 
+import '../../map/application/network_game_session_port.dart';
 import '../read_model/multiplayer_view.dart';
 
 final class ServerProjectionDecoder {
@@ -25,16 +26,22 @@ final class ServerProjectionDecoder {
     return AonwPlayerViewSnapshot.fromJson(jsonDecode(value.snapshotJson));
   }
 
-  String snapshotResponseJson(server.GameResync value) {
-    snapshotFromResync(value);
+  String snapshotResponseJson(
+    server.GameResync value,
+    NetworkMatchSetupView setup,
+  ) {
+    final snapshot = snapshotFromResync(value);
+    _requireRecipient(setup, value.matchId, value.playerId, snapshot.stamp);
     return _successResponseJson({
       'type': 'snapshot',
       'snapshot': jsonDecode(value.snapshotJson),
     });
   }
 
-  AonwClientResponse snapshotResponse(server.GameResync value) =>
-      AonwClientResponse.parse(snapshotResponseJson(value));
+  AonwClientResponse snapshotResponse(
+    server.GameResync value,
+    NetworkMatchSetupView setup,
+  ) => AonwClientResponse.parse(snapshotResponseJson(value, setup));
 
   String queryResponseJson(server.GamePlayerQueryOutcome value) {
     _identifier(value.matchId, 'match id');
@@ -52,15 +59,23 @@ final class ServerProjectionDecoder {
   MultiplayerCommandView command(server.GameCommandOutcome value) =>
       _decodeCommand(value).view;
 
-  String commandResponseJson(server.GameCommandOutcome value) {
-    final decoded = _decodeCommand(value);
+  String commandResponseJson(
+    server.GameCommandOutcome value,
+    NetworkMatchSetupView setup,
+  ) {
+    final decoded = _decodeCommand(value, setup: setup);
     return _successResponseJson({'type': 'command', 'result': decoded.result});
   }
 
-  AonwClientResponse commandResponse(server.GameCommandOutcome value) =>
-      AonwClientResponse.parse(commandResponseJson(value));
+  AonwClientResponse commandResponse(
+    server.GameCommandOutcome value,
+    NetworkMatchSetupView setup,
+  ) => AonwClientResponse.parse(commandResponseJson(value, setup));
 
-  _DecodedServerCommand _decodeCommand(server.GameCommandOutcome value) {
+  _DecodedServerCommand _decodeCommand(
+    server.GameCommandOutcome value, {
+    NetworkMatchSetupView? setup,
+  }) {
     final decoded = _commandEnvelope(value);
     final outcome = decoded.outcome;
     final recipient = decoded.recipient;
@@ -75,6 +90,9 @@ final class ServerProjectionDecoder {
       'viewPatch': recipient['patch'],
     };
     final command = AonwCommandResult.fromJson(commandResult);
+    if (setup != null) {
+      _requireRecipient(setup, value.matchId, decoded.playerId, command.stamp);
+    }
     final snapshot = AonwPlayerViewSnapshot.fromJson(recipient['snapshot']);
     if (!_sameStamp(command.stamp, snapshot.stamp) ||
         command.viewPatch.toRevision != snapshot.stamp.revision) {
@@ -138,6 +156,20 @@ final class ServerProjectionDecoder {
       outcomeCondition: snapshot.outcome.condition.name,
       winnerPlayerId: snapshot.outcome.winnerPlayerId,
     );
+  }
+}
+
+void _requireRecipient(
+  NetworkMatchSetupView setup,
+  String matchId,
+  String playerId,
+  AonwSessionStamp stamp,
+) {
+  if (matchId != setup.matchId ||
+      playerId != setup.playerId ||
+      stamp.mapHash != setup.mapHash ||
+      stamp.rulesetHash != setup.rulesetHash) {
+    throw const FormatException('The player view does not match the lobby.');
   }
 }
 

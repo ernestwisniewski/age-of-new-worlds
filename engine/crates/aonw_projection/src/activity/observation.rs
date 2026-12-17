@@ -35,7 +35,7 @@ impl ActivityObservation {
         if !state.match_lifecycle().identity().contains(recipient) {
             return None;
         }
-        let fog = PlayerFogView::for_recipient(state, recipient);
+        let fog = PlayerFogView::visibility_only(state, recipient);
         let units = state
             .units()
             .iter()

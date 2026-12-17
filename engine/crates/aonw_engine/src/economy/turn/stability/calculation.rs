@@ -59,7 +59,7 @@ pub(super) fn stability_breakdown(
         .iter()
         .filter(|city| city.owner_player_id() == player)
         .collect::<Vec<_>>();
-    let metrics = city_metrics(&cities, map, ruleset, player, values)?;
+    let metrics = city_metrics(state, &cities, map, ruleset, player, values)?;
     let city_cost = metrics
         .city_count
         .saturating_sub(1)
@@ -157,6 +157,7 @@ struct CityStabilityMetrics {
 }
 
 fn city_metrics(
+    state: &GameState,
     cities: &[&City],
     map: &MapDefinition,
     ruleset: &RulesetDefinition,
@@ -207,10 +208,7 @@ fn city_metrics(
             std::iter::once(city.center()).chain(city.controlled_hexes().iter().copied())
         {
             if let Some(tile) = map.tile_at(coordinate) {
-                for resource in tile
-                    .resources()
-                    .iter()
-                    .copied()
+                for resource in crate::economy::deposits::tile_resources(state, tile)
                     .filter(|resource| ruleset.economy().is_luxury_resource(*resource))
                 {
                     if !luxuries.contains(&resource) {

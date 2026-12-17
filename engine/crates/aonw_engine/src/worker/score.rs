@@ -2,7 +2,7 @@ use super::model::WorkerAutomationOption;
 use crate::economy::rules::tile_base_yield;
 use crate::{EconomyQueryError, YieldValue};
 use aonw_content::{EconomyBalance, TileDefinition, WorkerImprovementDefinition};
-use aonw_domain::CityId;
+use aonw_domain::{CityId, GameState};
 use std::cmp::Ordering;
 
 #[derive(Clone, Debug)]
@@ -29,11 +29,12 @@ impl Candidate {
 }
 
 pub(super) fn improvement_score(
+    state: &GameState,
     definition: WorkerImprovementDefinition,
     tile: &TileDefinition,
     balance: &EconomyBalance,
 ) -> Result<i128, EconomyQueryError> {
-    let base = tile_base_yield(tile, balance)?;
+    let base = tile_base_yield(state, tile, balance)?;
     Ok(weighted(definition.yield_delta().into())
         + if definition.specialist() { 700 } else { 0 }
         + i128::from(base.food) * 20

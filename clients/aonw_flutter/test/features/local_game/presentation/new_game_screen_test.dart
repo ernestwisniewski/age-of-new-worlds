@@ -56,6 +56,7 @@ void main() {
       LocalPlayerControlView.ai,
     ]);
     expect(setup.participants[1].ai, isNull);
+    expect(setup.paceProfile, LocalPaceProfileView.unlimited);
     expect(
       setup.participants.skip(2).map((participant) => participant.ai),
       everyElement(isNotNull),
@@ -129,6 +130,7 @@ void main() {
 
     final setup = session.lastLocalMatchSetup!;
     expect(setup.assets.scenarioDocument, endsWith('dravonia_local.json'));
+    expect(setup.paceProfile, LocalPaceProfileView.normal90);
     expect(setup.participants.map((participant) => participant.id), [
       'player-1',
       'player-2',

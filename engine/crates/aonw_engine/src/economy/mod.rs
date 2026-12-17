@@ -5,6 +5,7 @@ pub use city_details_model::{
     CityCohesionDetails, CityEconomyDetails, CityEconomyProject, CityEconomySource,
     CityEconomySourceKind, CityGrowthDetails, CityScienceDetails,
 };
+pub(crate) mod deposits;
 mod forecast;
 mod forecast_rules;
 mod inventory;

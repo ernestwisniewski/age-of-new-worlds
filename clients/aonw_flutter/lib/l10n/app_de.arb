@@ -263,6 +263,8 @@
   "hotseatSetupIntro": "Teilt euch ein Gerät. Die Ansicht jedes menschlichen Spielers bleibt verborgen, bis der nächste Spieler die Übergabe bestätigt.",
   "chooseCivilizationTitle": "Zivilisation wählen",
   "gameSetupTitle": "Spieleinstellungen",
+  "gamePaceTitle": "Spieltempo",
+  "gamePaceName": "{value, select, standard60{≈ 60 Min.} normal90{≈ 90 Min.} long120{≈ 120 Min.} unlimited{Unbegrenzt} other{Unbekannt}}",
   "turnModeTitle": "Rundenmodus",
   "turnModeName": "{value, select, sequential{Traditionell} simultaneous{Gleichzeitig} other{Unbekannt}}",
   "@turnModeName": {

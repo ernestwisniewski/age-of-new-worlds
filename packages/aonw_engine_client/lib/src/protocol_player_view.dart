@@ -3,6 +3,7 @@ import 'package:aonw_engine_client/src/protocol_city_view.dart';
 import 'package:aonw_engine_client/src/protocol_coordinate.dart';
 import 'package:aonw_engine_client/src/protocol_diplomacy.dart';
 import 'package:aonw_engine_client/src/protocol_json.dart';
+import 'package:aonw_engine_client/src/protocol_map.dart';
 import 'package:aonw_engine_client/src/protocol_match.dart';
 import 'package:aonw_engine_client/src/protocol_outcome.dart';
 import 'package:aonw_engine_client/src/protocol_pending_action.dart';
@@ -12,6 +13,7 @@ import 'package:aonw_engine_client/src/protocol_player_victory.dart';
 import 'package:aonw_engine_client/src/protocol_values.dart';
 
 part 'protocol_player_details.dart';
+part 'protocol_player_fog.dart';
 part 'protocol_unit_details.dart';
 
 final class AonwPlayerUnitView {
@@ -138,38 +140,6 @@ final class AonwPlayerParticipantView {
   final int colorValue;
   final AonwPlayerCountry country;
   final AonwPlayerKind kind;
-}
-
-final class AonwPlayerFogView {
-  const AonwPlayerFogView({
-    required this.enabled,
-    required this.discoveredHexes,
-    required this.visibleHexes,
-  });
-
-  factory AonwPlayerFogView.fromJson(Object? source) {
-    final value = readObject(source, 'player fog view');
-    requireKeys(value, const {
-      'enabled',
-      'discoveredHexes',
-      'visibleHexes',
-    }, 'player fog view');
-    return AonwPlayerFogView(
-      enabled: readBool(value['enabled'], 'fog enabled state'),
-      discoveredHexes: _coordinates(
-        value['discoveredHexes'],
-        'discovered fog coordinates',
-      ),
-      visibleHexes: _coordinates(
-        value['visibleHexes'],
-        'visible fog coordinates',
-      ),
-    );
-  }
-
-  final bool enabled;
-  final List<AonwCoordinate> discoveredHexes;
-  final List<AonwCoordinate> visibleHexes;
 }
 
 final class AonwPlayerViewSnapshot {

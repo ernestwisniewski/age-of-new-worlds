@@ -3,15 +3,20 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:aonw_engine_client/aonw_engine_client.dart';
+import 'package:aonw_flutter/features/local_game/application/local_game_catalog.dart';
+import 'package:aonw_flutter/features/map/infrastructure/engine_game_session_gateway.dart';
+import 'package:aonw_flutter/features/multiplayer/application/multiplayer_map_assets.dart';
 import 'package:aonw_flutter/features/multiplayer/infrastructure/auth_token_store.dart';
 import 'package:aonw_flutter/features/multiplayer/infrastructure/multiplayer_match_document_source.dart';
 import 'package:aonw_flutter/features/multiplayer/infrastructure/server_connection_config.dart';
+import 'package:aonw_flutter/features/multiplayer/infrastructure/serverpod_game_session_gateway.dart';
 import 'package:aonw_flutter/features/multiplayer/infrastructure/serverpod_multiplayer_session.dart';
 import 'package:aonw_flutter/features/multiplayer/read_model/multiplayer_view.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 part 'multiplayer_gameplay_journey.dart';
+part 'multiplayer_packaged_starts.dart';
 
 void main() {
   test(
@@ -58,27 +63,21 @@ void main() {
       final documents = await AssetMultiplayerMatchDocumentSource(
         assets: _FileAssetBundle(),
       ).load(MultiplayerMatchSetupView.defaults);
-      final ownerLobby = await owner.createMatch(_gameplayDocuments(documents));
-      expect(ownerLobby.inviteCode, isNotEmpty);
-      final guestLobby = await guest.joinInvitation(ownerLobby.inviteCode!);
-      await _watchConnected(owner, ownerLobby.match.matchId);
-      await _watchConnected(guest, ownerLobby.match.matchId);
-      expect(ownerLobby.currentParticipant.playerId, 'player-1');
-      expect(guestLobby.currentParticipant.playerId, 'player-2');
-      await owner.setReady(matchId: ownerLobby.match.matchId, ready: true);
-      await guest.setReady(matchId: ownerLobby.match.matchId, ready: true);
-      final readyLobby = await owner.lobby(ownerLobby.match.matchId);
-      expect(readyLobby.canStart, isTrue);
-      final startedLobby = await owner.startMatch(ownerLobby.match.matchId);
-      expect(startedLobby.match.phase.name, 'running');
-      final ownerInitial = await owner.resync(ownerLobby.match.matchId);
-      final guestInitial = await guest.resync(ownerLobby.match.matchId);
+      final startedLobby = await _startLobby(
+        owner,
+        guest,
+        _gameplayDocuments(documents),
+      );
+      final ownerInitial = await owner.resync(startedLobby.match.matchId);
+      final guestInitial = await guest.resync(startedLobby.match.matchId);
       expect(ownerInitial.playerId, 'player-1');
       expect(guestInitial.playerId, 'player-2');
       expect(ownerInitial.visibleUnitCount, greaterThan(0));
       expect(guestInitial.visibleUnitCount, greaterThan(0));
 
-      final transport = owner.openGameTransport(ownerInitial.matchId);
+      final transport = owner.openGameTransport(
+        networkMatchForLobby(startedLobby),
+      );
       addTearDown(transport.close);
       final prepared = await _prepareGameplay(transport, ownerInitial.revision);
 
@@ -123,7 +122,15 @@ void main() {
         (await guest.listMatches()).map((match) => match.matchId),
         contains(ownerInitial.matchId),
       );
+      await _verifyPackagedStarts(
+        owner,
+        guest,
+        config,
+        guestTokens,
+        guestAccount.userId,
+      );
     },
+    timeout: const Timeout(Duration(minutes: 3)),
   );
 }
 
@@ -148,7 +155,31 @@ final class _MemoryTokenStore implements AuthTokenStore {
   Future<void> writeRefreshToken(String next) async => value = next;
 }
 
-Future<void> _watchConnected(
+Future<MultiplayerMatchLobbyView> _startLobby(
+  ServerpodMultiplayerSession owner,
+  ServerpodMultiplayerSession guest,
+  MultiplayerMatchDocuments documents,
+) async {
+  final lobby = await owner.createMatch(documents);
+  final id = lobby.match.matchId;
+  expect(lobby.inviteCode, isNotEmpty);
+  final joined = await guest.joinInvitation(lobby.inviteCode!);
+  expect(joined.match.matchId, id);
+  expect(lobby.currentParticipant.playerId, 'player-1');
+  expect(joined.currentParticipant.playerId, 'player-2');
+  final hostPresence = await _watchConnected(owner, id);
+  final guestPresence = await _watchConnected(guest, id);
+  await owner.setReady(matchId: id, ready: true);
+  await guest.setReady(matchId: id, ready: true);
+  expect((await owner.lobby(id)).canStart, isTrue);
+  final started = await owner.startMatch(id);
+  expect(started.match.phase, MultiplayerMatchPhase.running);
+  await hostPresence.cancel();
+  await guestPresence.cancel();
+  return started;
+}
+
+Future<StreamSubscription<MultiplayerMatchLobbyView>> _watchConnected(
   ServerpodMultiplayerSession session,
   String matchId,
 ) async {
@@ -171,4 +202,5 @@ Future<void> _watchConnected(
       );
   addTearDown(subscription.cancel);
   await connected.future.timeout(const Duration(seconds: 10));
+  return subscription;
 }

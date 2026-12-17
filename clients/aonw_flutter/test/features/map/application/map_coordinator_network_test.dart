@@ -9,6 +9,15 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/map_test_fixture.dart';
 
 void main() {
+  const setup = NetworkMatchSetupView(
+    matchId: 'match-7',
+    playerId: 'player-2',
+    mapId: 'dravonia',
+    mapHash: 'map-hash',
+    rulesetId: 'aonw-standard',
+    rulesetHash: 'ruleset-hash',
+  );
+
   test('opens a network match through the shared map state', () async {
     final scene = testMapScene();
     final network = _NetworkGameSession(scene);
@@ -21,9 +30,7 @@ void main() {
     addTearDown(coordinator.dispose);
 
     coordinator.readInitialMapViewMode = () async => MapViewMode.tile;
-    final opened = await coordinator.startNetworkMatch(
-      const NetworkMatchSetupView(matchId: 'match-7', playerId: 'player-2'),
-    );
+    final opened = await coordinator.startNetworkMatch(setup);
 
     expect(opened, isTrue);
     final identity = coordinator.clientSessionIdentity!;
@@ -52,9 +59,7 @@ void main() {
     );
     addTearDown(coordinator.dispose);
 
-    final opened = await coordinator.startNetworkMatch(
-      const NetworkMatchSetupView(matchId: 'match-7', playerId: 'player-2'),
-    );
+    final opened = await coordinator.startNetworkMatch(setup);
 
     expect(opened, isFalse);
     expect(coordinator.state, isA<GameSessionFailure>());

@@ -63,6 +63,7 @@ impl ScenarioUnitDefinition {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ScenarioDefinition {
     pub(super) schema_version: u16,
+    pub(super) start_seed: Option<i32>,
     pub(super) scenario_id: Box<str>,
     pub(super) map_id: Box<str>,
     pub(super) map_hash: ContentHash,
@@ -90,6 +91,7 @@ impl ScenarioDefinition {
         validate_units(map, ruleset, &initial_units)?;
         Ok(Self {
             schema_version: 1,
+            start_seed: None,
             scenario_id,
             map_id: map.map_id().into(),
             map_hash: map

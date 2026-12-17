@@ -11,7 +11,9 @@ final class ServerConnectionConfig {
   factory ServerConnectionConfig.production() => ServerConnectionConfig.checked(
     source: const String.fromEnvironment(
       'AONW_API_BASE_URL',
-      defaultValue: 'http://127.0.0.1:8080',
+      defaultValue: kReleaseMode
+          ? 'https://api.aonw.net'
+          : 'http://127.0.0.1:8080',
     ),
     platform: defaultTargetPlatform.name,
     buildNumber: const int.fromEnvironment(

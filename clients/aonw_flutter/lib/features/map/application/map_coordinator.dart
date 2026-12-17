@@ -467,12 +467,13 @@ void _validateCatalogSetup(
   final participantIds = [
     for (final participant in setup.participants) participant.id,
   ];
-  if (participantIds.length != entry.participantIds.length ||
-      !entry.participantIds.every(participantIds.contains)) {
+  if (participantIds.length < 2 ||
+      participantIds.length > entry.maximumPlayers ||
+      !participantIds.every(entry.participantIds.contains)) {
     throw ArgumentError.value(
       participantIds,
       'setup.participants',
-      'participants must match the selected catalog entry',
+      'at least two participants must occupy seats on the selected map',
     );
   }
 }

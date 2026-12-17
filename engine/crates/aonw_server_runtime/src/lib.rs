@@ -353,7 +353,7 @@ pub fn create_server_match_dto(
         return Err(ServerBoundaryError::UnsupportedGameMode);
     }
     let seed = scenario
-        .bootstrap(compiled.map(), compiled.ruleset())
+        .bootstrap_for_match(compiled.map(), compiled.ruleset(), &identity)
         .map_err(|error| ServerBoundaryError::InvalidScenarioDocument(error.to_string()))?;
     let state = start_match(seed, compiled.map(), identity, request.fog_enabled)
         .map_err(|error| ServerBoundaryError::MatchStartFailed(error.to_string()))?;

@@ -9,6 +9,7 @@ import '../../map/application/map_session_port.dart';
 import '../../map/presentation/map_presentation_controller.dart';
 import '../../map/read_model/map_view_mode.dart';
 import '../../multiplayer/application/match_history_port.dart';
+import '../../multiplayer/application/multiplayer_map_assets.dart';
 import '../application/local_replay_store.dart';
 import '../application/network_replay_session_port.dart';
 import '../application/replay_capture.dart';

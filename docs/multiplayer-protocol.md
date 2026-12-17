@@ -6,8 +6,20 @@ events, command outcomes, and monotonic offsets. Rust is the only gameplay
 authority; Dart validates the authenticated request, executes the database
 transaction, and persists the Rust result.
 
-The current recipient client contract is version 47; the native server host
-contract is version 11. Both reject older and newer wire versions.
+The current recipient client contract is version 48. The native server host
+contract is version 12. Both reject older and newer wire versions.
+
+Snapshots and fog patches can contain `fog.discoveredResources`. Each item
+contains `col`, `row` and `resource` in column-major order. These are additional
+deposits from the match's initial distribution. The engine includes only
+deposits revealed by the recipient's research and, when fog is enabled, only
+on previously discovered tiles. An absent list within a fog object means no
+known deposits. A null fog patch preserves the entire prior fog view.
+The base map and its content hash stay unchanged.
+
+On game start or reconnect, the Flutter client resolves the map and ruleset
+from the lobby. It checks the recipient, match and both content hashes before
+applying a snapshot or command response, including responses to retried commands.
 
 Every native host request that restores persisted canonical state carries the
 match's stored `behaviorFingerprint`. The key is required and its value is

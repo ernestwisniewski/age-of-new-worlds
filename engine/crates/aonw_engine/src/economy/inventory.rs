@@ -127,11 +127,7 @@ fn resources_at<'a>(
         .map()
         .tile_at(coordinate)
         .map_or(&[][..], aonw_content::TileDefinition::resources);
-    let placements = state.economy().initial_resource_distribution().placements();
-    let placed = placements
-        .binary_search_by_key(&coordinate, |placement| placement.coordinate())
-        .ok()
-        .map(|index| placements[index].resource());
+    let placed = super::deposits::placement(state, coordinate);
     ResourceType::STRATEGIC.into_iter().filter(move |resource| {
         placed == Some(*resource)
             || tile_resources

@@ -1,38 +1,71 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "scenarioId": "dravonia_local",
   "mapId": "dravonia",
   "rulesetId": "aonw-standard",
+  "startSeed": 1002,
   "initialUnits": [
     {
-      "id": "player-1-commander",
+      "id": "player-1-warrior",
       "ownerPlayerId": "player-1",
-      "kind": "commander",
-      "name": "Commander",
+      "kind": "warrior",
+      "name": "Warrior",
+      "col": 9,
+      "row": 7
+    },
+    {
+      "id": "player-1-settler",
+      "ownerPlayerId": "player-1",
+      "kind": "settler",
+      "name": "Settler",
       "col": 10,
       "row": 7
     },
     {
-      "id": "player-2-commander",
+      "id": "player-2-warrior",
       "ownerPlayerId": "player-2",
-      "kind": "commander",
-      "name": "Commander",
+      "kind": "warrior",
+      "name": "Warrior",
+      "col": 29,
+      "row": 22
+    },
+    {
+      "id": "player-2-settler",
+      "ownerPlayerId": "player-2",
+      "kind": "settler",
+      "name": "Settler",
       "col": 30,
       "row": 22
     },
     {
-      "id": "player-3-commander",
+      "id": "player-3-warrior",
       "ownerPlayerId": "player-3",
-      "kind": "commander",
-      "name": "Commander",
+      "kind": "warrior",
+      "name": "Warrior",
       "col": 30,
       "row": 7
     },
     {
-      "id": "player-4-commander",
+      "id": "player-3-settler",
+      "ownerPlayerId": "player-3",
+      "kind": "settler",
+      "name": "Settler",
+      "col": 30,
+      "row": 6
+    },
+    {
+      "id": "player-4-warrior",
       "ownerPlayerId": "player-4",
-      "kind": "commander",
-      "name": "Commander",
+      "kind": "warrior",
+      "name": "Warrior",
+      "col": 10,
+      "row": 23
+    },
+    {
+      "id": "player-4-settler",
+      "ownerPlayerId": "player-4",
+      "kind": "settler",
+      "name": "Settler",
       "col": 10,
       "row": 22
     }

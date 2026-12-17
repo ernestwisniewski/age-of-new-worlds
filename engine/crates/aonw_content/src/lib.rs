@@ -13,6 +13,7 @@ mod content_hash;
 mod document;
 mod error;
 mod model;
+mod movement;
 mod raw;
 mod ruleset;
 mod scenario;
@@ -27,6 +28,7 @@ pub use model::{
     MAX_MAP_COLS, MAX_MAP_ROWS, MIN_MAP_COLS, MIN_MAP_ROWS, MapDefinition, MapObjective,
     TerrainProfile, TileDefinition,
 };
+pub use movement::{MovementCost, terrain_entry_cost};
 pub use ruleset::{
     BuildingProductionDefinition, CityBalance, CityNameSet, CombatStats, DiplomacyBalance,
     EconomyBalance, EconomyYield, OutcomeBalance, ProductionBalance, ProductionRequirement,

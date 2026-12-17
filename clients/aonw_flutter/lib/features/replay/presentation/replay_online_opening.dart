@@ -13,25 +13,23 @@ extension ReplayOnlineOpening on ReplayPresentationController {
     _networkUserId = userId;
     _setState(const ReplayLoading());
     final network = _networkSession;
-    final catalog = LocalGameCatalog.entries
-        .where(
-          (candidate) =>
-              candidate.mapId == entry.match.mapId &&
-              candidate.rulesetId == entry.match.rulesetId,
-        )
-        .firstOrNull;
+    final assets = multiplayerMapAssets(
+      mapId: entry.match.mapId,
+      rulesetId: entry.match.rulesetId,
+      playerId: entry.playerId,
+    );
     if (network == null ||
         _session == null ||
-        catalog == null ||
+        assets == null ||
         !entry.replayAvailable) {
       return _failOpen(generation, ReplayFailureViewCode.unavailable);
     }
-    return _openNetworkEntry(network, catalog, entry, userId, generation);
+    return _openNetworkEntry(network, assets, entry, userId, generation);
   }
 
   Future<ReplayOpenResultView> _openNetworkEntry(
     NetworkReplaySessionPort network,
-    LocalGameCatalogEntryView catalog,
+    MapAssetPaths assets,
     MatchHistoryEntryView entry,
     String userId,
     int generation,
@@ -49,12 +47,7 @@ extension ReplayOnlineOpening on ReplayPresentationController {
         matchId: entry.match.matchId,
         mapHash: entry.match.mapHash,
         rulesetHash: entry.match.rulesetHash,
-        assets: MapAssetPaths(
-          document: catalog.assets.document,
-          bundleManifest: catalog.assets.bundleManifest,
-          scenarioDocument: catalog.assets.scenarioDocument,
-          actorPlayerId: entry.playerId,
-        ),
+        assets: assets,
       );
       if (!_isCurrent(generation)) {
         return const ReplayOpenResultView.failed(

@@ -26,13 +26,17 @@ struct CanonicalScenario<'a>(&'a ScenarioDefinition);
 impl Serialize for CanonicalScenario<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let scenario = self.0;
-        let mut value = serializer.serialize_struct("CanonicalScenario", 7)?;
+        let fields = if scenario.start_seed.is_some() { 8 } else { 7 };
+        let mut value = serializer.serialize_struct("CanonicalScenario", fields)?;
         value.serialize_field("schemaVersion", &scenario.schema_version)?;
         value.serialize_field("scenarioId", &scenario.scenario_id)?;
         value.serialize_field("mapId", &scenario.map_id)?;
         value.serialize_field("mapHash", scenario.map_hash.as_bytes())?;
         value.serialize_field("rulesetId", &scenario.ruleset_id)?;
         value.serialize_field("rulesetHash", scenario.ruleset_hash.as_bytes())?;
+        if let Some(seed) = scenario.start_seed {
+            value.serialize_field("startSeed", &seed)?;
+        }
         value.serialize_field("initialUnits", &CanonicalUnits(&scenario.initial_units))?;
         value.end()
     }

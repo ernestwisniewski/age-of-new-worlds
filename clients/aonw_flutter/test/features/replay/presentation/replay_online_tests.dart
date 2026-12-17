@@ -18,6 +18,7 @@ void replayOnlineTests() {
       );
       expect(network.userId, 'account');
       expect(network.assets!.actorPlayerId, 'player-2');
+      expect(network.assets!.document, 'assets/maps/myranth/map.json');
       expect(controller.cityPlanningSession, same(session));
       controller.play();
       await tester.pump(const Duration(milliseconds: 800));
@@ -87,7 +88,7 @@ MatchHistoryEntryView _history({bool available = true}) =>
     MatchHistoryEntryView(
       match: MultiplayerMatchView(
         matchId: 'completed',
-        mapId: 'aonw2_starter',
+        mapId: 'myranth',
         mapHash: 'a' * 64,
         rulesetId: 'aonw-standard',
         rulesetHash: 'b' * 64,

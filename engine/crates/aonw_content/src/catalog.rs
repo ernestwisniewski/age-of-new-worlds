@@ -106,6 +106,16 @@ impl TerrainType {
         !matches!(self, Self::River)
     }
 
+    /// Whether this yield terrain is eligible for a city center.
+    /// Distance and territory checks depend on the live game state.
+    #[must_use]
+    pub const fn permits_city_center(self) -> bool {
+        !matches!(
+            self,
+            Self::Ocean | Self::Lake | Self::Mountain | Self::River
+        )
+    }
+
     pub(crate) const fn canonical_rank(self) -> u8 {
         match self {
             Self::Ocean => 0,

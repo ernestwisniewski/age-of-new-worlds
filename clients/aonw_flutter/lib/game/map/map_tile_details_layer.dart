@@ -182,6 +182,7 @@ final class MapTileDetailsLayerComponent extends Component
   MapStaticRenderIdentity? _identity;
   List<MapTileIconPlacement> _terrainIcons = const [];
   List<MapTileIconPlacement> _resourceIcons = const [];
+  Map<MapHexCoordinate, MapResource> _discovered = const {};
   List<MapHeightBadgePlacement> _heightBadges = const [];
   var _framesScope = SpriteFrames.createScope();
   var _loadGeneration = 0;
@@ -226,10 +227,44 @@ final class MapTileDetailsLayerComponent extends Component
     return true;
   }
 
-  void applyMap(MapView map, MapStaticRenderCache cache) {
-    if (_identity == cache.identity) return;
+  void applyMap(
+    MapView map,
+    MapStaticRenderCache cache, {
+    Map<MapHexCoordinate, MapResource> discoveredResources = const {},
+  }) {
+    if (_identity == cache.identity &&
+        mapEquals(_discovered, discoveredResources)) {
+      return;
+    }
+    if (_identity != cache.identity) {
+      _buildTerrain(map, cache);
+    }
+    _discovered = Map.unmodifiable(discoveredResources);
+    final icons = <MapTileIconPlacement>[];
+    for (final tile in map.tiles) {
+      final deposit = _discovered[tile.coordinate];
+      if (tile.resources.isEmpty && deposit == null) continue;
+      final resources = {...tile.resources, ?deposit}.toList()
+        ..sort((left, right) => left.name.compareTo(right.name));
+      final center = cache.projection.hexTopFaceCenter(tile.coordinate);
+      final rects = MapTileDetailLayout.resourceIcons(
+        topCenter: ui.Offset(center.x, center.y),
+        iconCount: resources.length,
+      );
+      for (var index = 0; index < resources.length; index += 1) {
+        icons.add((
+          frameId: MapSpriteCatalog.resourceFrame(resources[index]),
+          destination: rects[index],
+        ));
+      }
+    }
+    _resourceIcons = List.unmodifiable(icons);
+    _updateVisibility();
+    if (isLoaded) unawaited(_preloadVisibleFrames());
+  }
+
+  void _buildTerrain(MapView map, MapStaticRenderCache cache) {
     final terrainIcons = <MapTileIconPlacement>[];
-    final resourceIcons = <MapTileIconPlacement>[];
     final heightBadges = <MapHeightBadgePlacement>[];
     final paragraphs = <int, (ui.Paragraph, ui.Paragraph)>{};
     for (final tile in map.tiles) {
@@ -237,26 +272,14 @@ final class MapTileDetailsLayerComponent extends Component
       final center = ui.Offset(centerPoint.x, centerPoint.y);
       final terrains = [...tile.terrainTags]
         ..sort((left, right) => left.name.compareTo(right.name));
-      final resources = [...tile.resources]
-        ..sort((left, right) => left.name.compareTo(right.name));
       final terrainRects = MapTileDetailLayout.terrainIcons(
         center: center,
         iconCount: terrains.length,
-      );
-      final resourceRects = MapTileDetailLayout.resourceIcons(
-        topCenter: center,
-        iconCount: resources.length,
       );
       for (var index = 0; index < terrains.length; index += 1) {
         terrainIcons.add((
           frameId: MapSpriteCatalog.terrainFrame(terrains[index]),
           destination: terrainRects[index],
-        ));
-      }
-      for (var index = 0; index < resources.length; index += 1) {
-        resourceIcons.add((
-          frameId: MapSpriteCatalog.resourceFrame(resources[index]),
-          destination: resourceRects[index],
         ));
       }
       if (tile.height > 0) {
@@ -279,11 +302,8 @@ final class MapTileDetailsLayerComponent extends Component
     }
     _identity = cache.identity;
     _terrainIcons = List.unmodifiable(terrainIcons);
-    _resourceIcons = List.unmodifiable(resourceIcons);
     _heightBadges = List.unmodifiable(heightBadges);
     _cacheUpdateCount += 1;
-    _updateVisibility();
-    if (isLoaded) unawaited(_preloadVisibleFrames());
   }
 
   void clearLayer() {
@@ -291,6 +311,7 @@ final class MapTileDetailsLayerComponent extends Component
     _framesScope.dispose();
     _framesScope = SpriteFrames.createScope();
     _identity = null;
+    _discovered = const {};
     _terrainIcons = const [];
     _resourceIcons = const [];
     _heightBadges = const [];

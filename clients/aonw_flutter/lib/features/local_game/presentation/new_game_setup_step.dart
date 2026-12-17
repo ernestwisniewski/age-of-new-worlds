@@ -18,7 +18,9 @@ final class NewGameSetupStep extends StatelessWidget {
     required this.opponents,
     required this.fogEnabled,
     required this.turnMode,
+    required this.paceProfile,
     required this.onScenarioChanged,
+    required this.onOpponentCountChanged,
     required this.onHumanCountryChanged,
     required this.onOpponentCountryChanged,
     required this.onOpponentControlChanged,
@@ -26,6 +28,7 @@ final class NewGameSetupStep extends StatelessWidget {
     required this.onOpponentPersonaChanged,
     required this.onFogChanged,
     required this.onTurnModeChanged,
+    required this.onPaceChanged,
     required this.onContinue,
     super.key,
   });
@@ -36,7 +39,9 @@ final class NewGameSetupStep extends StatelessWidget {
   final List<NewGameOpponentView> opponents;
   final bool fogEnabled;
   final LocalTurnModeView turnMode;
+  final LocalPaceProfileView paceProfile;
   final ValueChanged<LocalGameCatalogEntryView> onScenarioChanged;
+  final ValueChanged<int> onOpponentCountChanged;
   final ValueChanged<LocalPlayerCountryView> onHumanCountryChanged;
   final void Function(int index, LocalPlayerCountryView value)
   onOpponentCountryChanged;
@@ -48,6 +53,7 @@ final class NewGameSetupStep extends StatelessWidget {
   onOpponentPersonaChanged;
   final ValueChanged<bool> onFogChanged;
   final ValueChanged<LocalTurnModeView> onTurnModeChanged;
+  final ValueChanged<LocalPaceProfileView> onPaceChanged;
   final VoidCallback onContinue;
 
   @override
@@ -71,6 +77,8 @@ final class NewGameSetupStep extends StatelessWidget {
         _gameSetupSection(context, l10n),
         const SizedBox(height: AonwSpacing.md),
         _opponentsSection(l10n),
+        const SizedBox(height: AonwSpacing.md),
+        _paceSection(context, l10n),
         const SizedBox(height: AonwSpacing.md),
         _facts(l10n),
         const SizedBox(height: AonwSpacing.lg),
@@ -126,12 +134,37 @@ final class NewGameSetupStep extends StatelessWidget {
     child: NewGameOpponentSetup(
       launchMode: launchMode,
       opponents: opponents,
+      capacity: scenario.opponentCount,
+      onCountChanged: onOpponentCountChanged,
       onCountryChanged: onOpponentCountryChanged,
       onControlChanged: onOpponentControlChanged,
       onDifficultyChanged: onOpponentDifficultyChanged,
       onPersonaChanged: onOpponentPersonaChanged,
     ),
   );
+
+  Widget _paceSection(BuildContext context, AonwLocalizations l10n) =>
+      NewGameSection(
+        title: l10n.gamePaceTitle,
+        icon: Icons.timer_outlined,
+        child: DropdownButtonFormField<LocalPaceProfileView>(
+          key: const ValueKey('game-pace'),
+          isExpanded: true,
+          isDense: false,
+          itemHeight: null,
+          initialValue: paceProfile,
+          items: [
+            for (final profile in LocalPaceProfileView.values)
+              DropdownMenuItem(
+                value: profile,
+                child: Text(l10n.gamePaceName(profile.name)),
+              ),
+          ],
+          onChanged: context.withGameSoundValue(
+            (value) => onPaceChanged(value!),
+          ),
+        ),
+      );
 
   Widget _turnModeField(BuildContext context, AonwLocalizations l10n) => Column(
     key: const ValueKey('turn-mode'),
@@ -230,7 +263,7 @@ final class NewGameSetupStep extends StatelessWidget {
           l10n.localScenarioName(scenario.id.name),
           scenario.columns,
           scenario.rows,
-          scenario.maximumPlayers,
+          opponents.length + 1,
         ),
         icon: Icons.map_outlined,
       ),

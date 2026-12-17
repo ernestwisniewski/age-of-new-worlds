@@ -263,6 +263,8 @@
   "hotseatSetupIntro": "Comparte un dispositivo. La vista de cada jugador humano permanece oculta hasta que el siguiente jugador confirma el relevo.",
   "chooseCivilizationTitle": "Elegir civilización",
   "gameSetupTitle": "Configuración de la partida",
+  "gamePaceTitle": "Ritmo de juego",
+  "gamePaceName": "{value, select, standard60{≈ 60 min} normal90{≈ 90 min} long120{≈ 120 min} unlimited{Sin límite} other{Desconocido}}",
   "turnModeTitle": "Modo de turnos",
   "turnModeName": "{value, select, sequential{Tradicional} simultaneous{Simultáneo} other{Desconocido}}",
   "@turnModeName": {

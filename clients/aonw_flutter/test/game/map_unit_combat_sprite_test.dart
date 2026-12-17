@@ -5,6 +5,8 @@ import 'package:aonw_flutter/game/map/map_sprite_catalog.dart';
 import 'package:aonw_flutter/game/map/map_unit_sprite_animation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'map_image_golden.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -104,7 +106,7 @@ void main() {
     }
     final picture = recorder.endRecording();
     final image = await picture.toImage(528, 700);
-    await expectLater(image, matchesGoldenFile('goldens/map_unit_combat.png'));
+    await expectMapGolden(image, 'goldens/map_unit_combat.png');
     image.dispose();
     picture.dispose();
   });

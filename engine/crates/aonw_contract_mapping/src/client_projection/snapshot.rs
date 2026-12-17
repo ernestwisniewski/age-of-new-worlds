@@ -290,6 +290,15 @@ pub(super) fn fog(value: &aonw_projection::PlayerFogView) -> PlayerFogViewDto {
             .copied()
             .map(coordinate)
             .collect(),
+        discovered_resources: value
+            .discovered_resources()
+            .iter()
+            .map(|placement| aonw_contracts::InitialResourcePlacementDto {
+                col: placement.coordinate().col(),
+                row: placement.coordinate().row(),
+                resource: crate::encode_resource(placement.resource()),
+            })
+            .collect(),
     }
 }
 

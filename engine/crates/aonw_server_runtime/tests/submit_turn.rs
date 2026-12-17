@@ -404,3 +404,6 @@ fn server_match_creation_requires_multiplayer_with_simultaneous_turns() {
 mod support;
 
 use support::{expected_economy, expected_research, fixture, map, match_identity, player};
+
+#[path = "submit_turn/standard_start.rs"]
+mod standard_start;

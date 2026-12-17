@@ -1,4 +1,4 @@
-use aonw_domain::{GameState, StateRevision, Unit};
+use aonw_domain::{GameState, MatchIdentity, StateRevision, Unit};
 
 use crate::{MapDefinition, RulesetDefinition};
 
@@ -16,6 +16,45 @@ impl ScenarioDefinition {
         map: &MapDefinition,
         ruleset: &RulesetDefinition,
     ) -> Result<GameState, ScenarioBootstrapError> {
+        self.materialize(map, ruleset, None)
+    }
+
+    /// Starts a standard game using only the seats in the supplied identity.
+    /// Authored v1 scenarios keep their original units and validation semantics.
+    ///
+    /// # Errors
+    ///
+    /// Rejects missing seats, content mismatches and invalid initial worlds.
+    pub fn bootstrap_for_match(
+        &self,
+        map: &MapDefinition,
+        ruleset: &RulesetDefinition,
+        identity: &MatchIdentity,
+    ) -> Result<GameState, ScenarioBootstrapError> {
+        if self.start_seed.is_none() {
+            return self.bootstrap(map, ruleset);
+        }
+        if identity.participants().len() < 2
+            || identity.participants().iter().any(|player| {
+                !self
+                    .initial_units()
+                    .iter()
+                    .any(|unit| unit.owner_player_id() == player.id())
+            })
+        {
+            return Err(ScenarioBootstrapError::InvalidStandardStart(
+                "every participant needs a seat, with at least two players",
+            ));
+        }
+        self.materialize(map, ruleset, Some(identity))
+    }
+
+    fn materialize(
+        &self,
+        map: &MapDefinition,
+        ruleset: &RulesetDefinition,
+        identity: Option<&MatchIdentity>,
+    ) -> Result<GameState, ScenarioBootstrapError> {
         let map_hash = map
             .content_hash()
             .map_err(|error| ScenarioBootstrapError::ContentHash(error.to_string().into()))?;
@@ -31,6 +70,7 @@ impl ScenarioDefinition {
         let units = self
             .initial_units
             .iter()
+            .filter(|unit| identity.is_none_or(|roster| roster.contains(unit.owner_player_id())))
             .map(|initial| {
                 let definition = ruleset.unit(initial.kind()).ok_or(
                     ScenarioBootstrapError::MissingUnitDefinition(initial.kind()),
@@ -47,13 +87,22 @@ impl ScenarioDefinition {
                 .map_err(ScenarioBootstrapError::InvalidUnit)
             })
             .collect::<Result<Vec<_>, _>>()?;
-        GameState::try_new(
+        let world = self
+            .start_seed
+            .map(|seed| super::standard::initial_world(map, ruleset, &units, i64::from(seed)))
+            .transpose()?;
+        let mut builder = GameState::builder(
             StateRevision::INITIAL,
             1,
             map.bounds(),
             ruleset.occupancy_policy(),
             units,
-        )
-        .map_err(ScenarioBootstrapError::InvalidState)
+        );
+        if let Some((economy, artifacts)) = world {
+            builder = builder.with_economy(economy).with_artifacts(artifacts);
+        }
+        builder
+            .try_build()
+            .map_err(ScenarioBootstrapError::InvalidState)
     }
 }

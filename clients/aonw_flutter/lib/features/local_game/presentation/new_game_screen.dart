@@ -39,8 +39,10 @@ final class _NewGameScreenState extends State<NewGameScreen> {
   late LocalGameCatalogEntryView _scenario;
   var _humanCountry = LocalPlayerCountryView.poland;
   var _opponents = <NewGameOpponentView>[];
+  int? _requestedOpponentCount;
   var _fogEnabled = true;
   var _turnMode = LocalTurnModeView.sequential;
+  LocalPaceProfileView? _selectedPace;
   var _reviewing = false;
   var _starting = false;
   var _failed = false;
@@ -54,12 +56,22 @@ final class _NewGameScreenState extends State<NewGameScreen> {
     _opponents = _initialOpponents(_scenario.opponentCount);
   }
 
+  // Keep unused seats configured when the player resizes the roster.
+  List<NewGameOpponentView> get _activeOpponents =>
+      _opponents.take(_requestedOpponentCount ?? _opponents.length).toList();
+
   LocalGameLaunchModeView get _actualMode =>
-      _opponents.any(
+      _activeOpponents.any(
         (opponent) => opponent.control == LocalPlayerControlView.human,
       )
       ? LocalGameLaunchModeView.hotseat
       : LocalGameLaunchModeView.singlePlayer;
+
+  LocalPaceProfileView get _paceProfile =>
+      _selectedPace ??
+      (widget.initialMode == LocalGameLaunchModeView.singlePlayer
+          ? LocalPaceProfileView.normal90
+          : LocalPaceProfileView.unlimited);
 
   @override
   Widget build(BuildContext context) {
@@ -97,10 +109,13 @@ final class _NewGameScreenState extends State<NewGameScreen> {
     launchMode: widget.initialMode,
     scenario: _scenario,
     humanCountry: _humanCountry,
-    opponents: _opponents,
+    opponents: _activeOpponents,
     fogEnabled: _fogEnabled,
     turnMode: _turnMode,
+    paceProfile: _paceProfile,
     onScenarioChanged: _changeScenario,
+    onOpponentCountChanged: (value) =>
+        setState(() => _requestedOpponentCount = value),
     onHumanCountryChanged: _changeHumanCountry,
     onOpponentCountryChanged: _changeOpponentCountry,
     onOpponentControlChanged: (index, value) =>
@@ -113,6 +128,7 @@ final class _NewGameScreenState extends State<NewGameScreen> {
         _updateOpponent(index, (opponent) => opponent.copyWith(persona: value)),
     onFogChanged: (value) => setState(() => _fogEnabled = value),
     onTurnModeChanged: (value) => setState(() => _turnMode = value),
+    onPaceChanged: (value) => setState(() => _selectedPace = value),
     onContinue: () => setState(() {
       _reviewing = true;
       _failed = false;
@@ -123,8 +139,9 @@ final class _NewGameScreenState extends State<NewGameScreen> {
     actualMode: _actualMode,
     scenario: _scenario,
     humanCountry: _humanCountry,
-    opponents: _opponents,
+    opponents: _activeOpponents,
     fogEnabled: _fogEnabled,
+    selectedPace: _selectedPace,
     turnMode: widget.initialMode == LocalGameLaunchModeView.hotseat
         ? LocalTurnModeView.sequential
         : _turnMode,
@@ -193,6 +210,7 @@ final class _NewGameScreenState extends State<NewGameScreen> {
     });
     final l10n = context.aonwL10n;
     final seed = DateTime.now().microsecondsSinceEpoch;
+    final opponents = _activeOpponents;
     final started = await widget.mapController.startLocalMatch(
       _scenario,
       LocalMatchSetupView(
@@ -205,10 +223,11 @@ final class _NewGameScreenState extends State<NewGameScreen> {
             country: _humanCountry,
             control: LocalPlayerControlView.human,
           ),
-          for (var index = 0; index < _opponents.length; index++)
-            _participant(l10n, index, _opponents[index], seed),
+          for (var index = 0; index < opponents.length; index++)
+            _participant(l10n, index, opponents[index], seed),
         ],
         fogEnabled: _fogEnabled,
+        paceProfile: _paceProfile,
         turnMode: widget.initialMode == LocalGameLaunchModeView.hotseat
             ? LocalTurnModeView.sequential
             : _turnMode,

@@ -4,6 +4,7 @@ import '../../map/application/map_session_port.dart';
 import '../../map/application/network_game_session_port.dart';
 import '../../map/infrastructure/engine_game_session_gateway.dart';
 import '../../map/read_model/map_scene.dart';
+import '../application/multiplayer_map_assets.dart';
 import '../application/multiplayer_session_port.dart';
 import 'serverpod_multiplayer_session.dart';
 
@@ -12,13 +13,11 @@ final class ServerpodGameSessionGateway implements NetworkGameSessionPort {
   ServerpodGameSessionGateway({
     required EngineGameSessionGateway gameplay,
     required ServerpodMultiplayerSession multiplayer,
-    this.assets = MapAssetPaths.starter,
   }) : _gameplay = gameplay,
        _multiplayer = multiplayer;
 
   final EngineGameSessionGateway _gameplay;
   final ServerpodMultiplayerSession _multiplayer;
-  final MapAssetPaths assets;
   final StreamController<NetworkGameConnectionView> _connectionChanges =
       StreamController<NetworkGameConnectionView>.broadcast(sync: true);
   NetworkGameConnectionView _connection = NetworkGameConnectionView.inactive;
@@ -74,27 +73,34 @@ final class ServerpodGameSessionGateway implements NetworkGameSessionPort {
     }
   }
 
-  Future<MapScene> _open(NetworkMatchSetupView setup) =>
-      _gameplay.startRemoteMatch(
-        assets: MapAssetPaths(
-          document: assets.document,
-          bundleManifest: assets.bundleManifest,
-          scenarioDocument: assets.scenarioDocument,
-          actorPlayerId: setup.playerId,
-        ),
-        session: _multiplayer.openGameTransport(
-          setup.matchId,
-          onReconnecting: () => _publish(
-            const NetworkGameConnectionView(
-              NetworkGameConnectionPhase.reconnecting,
-            ),
-          ),
-          onRecovered: () => _publish(
-            const NetworkGameConnectionView(NetworkGameConnectionPhase.ready),
-          ),
-          onRecoveryFailed: _publishFailure,
-        ),
+  Future<MapScene> _open(NetworkMatchSetupView setup) {
+    final assets = multiplayerMapAssets(
+      mapId: setup.mapId,
+      rulesetId: setup.rulesetId,
+      playerId: setup.playerId,
+    );
+    if (assets == null) {
+      throw const MapLoadException(
+        code: 'invalid_map_protocol',
+        message: 'The multiplayer match is incompatible with this client.',
       );
+    }
+    return _gameplay.startRemoteMatch(
+      assets: assets,
+      session: _multiplayer.openGameTransport(
+        setup,
+        onReconnecting: () => _publish(
+          const NetworkGameConnectionView(
+            NetworkGameConnectionPhase.reconnecting,
+          ),
+        ),
+        onRecovered: () => _publish(
+          const NetworkGameConnectionView(NetworkGameConnectionPhase.ready),
+        ),
+        onRecoveryFailed: _publishFailure,
+      ),
+    );
+  }
 
   void _publishFailure(String code) => _publish(
     NetworkGameConnectionView(

@@ -1,4 +1,4 @@
-use aonw_content::{TerrainType, TileDefinition};
+use crate::{TerrainType, TileDefinition};
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub(super) struct TerrainProfile {

@@ -958,6 +958,18 @@ abstract class AonwLocalizations {
   /// **'Game setup'**
   String get gameSetupTitle;
 
+  /// No description provided for @gamePaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Game pace'**
+  String get gamePaceTitle;
+
+  /// No description provided for @gamePaceName.
+  ///
+  /// In en, this message translates to:
+  /// **'{value, select, standard60{≈ 60 min} normal90{≈ 90 min} long120{≈ 120 min} unlimited{Unlimited} other{Unknown}}'**
+  String gamePaceName(String value);
+
   /// No description provided for @turnModeTitle.
   ///
   /// In en, this message translates to:

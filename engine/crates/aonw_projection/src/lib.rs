@@ -3,13 +3,13 @@
 #![forbid(unsafe_code)]
 
 use aonw_domain::{
-    CityId, FieldImprovementKind, GameState, HexCoord, PendingInteraction, PlayerId, TurnMode,
-    UnitId,
+    CityId, FieldImprovementKind, GameState, HexCoord, InitialResourcePlacement,
+    PendingInteraction, PlayerId, PlayerResearchState, TurnMode, UnitId,
 };
 use std::sync::Arc;
 
-use aonw_content::ContentHash;
-use aonw_engine::StateDigest;
+use aonw_content::{ContentHash, RulesetDefinition};
+use aonw_engine::{StateDigest, TechnologyUnlockQuery};
 
 pub mod activity;
 mod artifact;
@@ -108,10 +108,11 @@ pub struct PlayerFogView {
     enabled: bool,
     discovered_hexes: Arc<[HexCoord]>,
     visible_hexes: Arc<[HexCoord]>,
+    discovered_resources: Box<[InitialResourcePlacement]>,
 }
 
 impl PlayerFogView {
-    fn for_recipient(state: &GameState, actor: &PlayerId) -> Self {
+    fn visibility_only(state: &GameState, actor: &PlayerId) -> Self {
         let fog = state.fog_of_war();
         let enabled = !fog.players().is_empty();
         let (discovered_hexes, visible_hexes) = fog.player(actor).map_or_else(
@@ -127,7 +128,32 @@ impl PlayerFogView {
             enabled,
             discovered_hexes,
             visible_hexes,
+            discovered_resources: Box::default(),
         }
+    }
+
+    fn for_recipient(state: &GameState, actor: &PlayerId, ruleset: &RulesetDefinition) -> Self {
+        let mut fog = Self::visibility_only(state, actor);
+        let placements = state.economy().initial_resource_distribution().placements();
+        if placements.is_empty() {
+            return fog;
+        }
+        let empty = PlayerResearchState::default();
+        let research = state.research().players().get(actor).unwrap_or(&empty);
+        let technology = TechnologyUnlockQuery::new(ruleset, research);
+        fog.discovered_resources = placements
+            .iter()
+            .copied()
+            .filter(|placement| {
+                !fog.enabled
+                    || fog
+                        .discovered_hexes
+                        .binary_search(&placement.coordinate())
+                        .is_ok()
+            })
+            .filter(|placement| technology.is_resource_revealed(placement.resource()))
+            .collect();
+        fog
     }
 
     /// Returns whether fog rules are enabled for this match.
@@ -146,6 +172,12 @@ impl PlayerFogView {
     #[must_use]
     pub fn visible_hexes(&self) -> &[HexCoord] {
         &self.visible_hexes
+    }
+
+    /// Generated resources revealed by research on discovered tiles, subject to fog settings.
+    #[must_use]
+    pub fn discovered_resources(&self) -> &[InitialResourcePlacement] {
+        &self.discovered_resources
     }
 
     pub(crate) fn discloses_entity(

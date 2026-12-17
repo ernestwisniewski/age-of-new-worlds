@@ -97,6 +97,14 @@ final class RecipientProjectionValidator {
       throw const FormatException('Disabled recipient fog is not empty.');
     }
     final discovered = fog.discoveredHexes.map(coordinateKey).toSet();
+    final deposits = [
+      for (final entry in fog.discoveredResources) entry.coordinate,
+    ];
+    validateOrderedCoordinateValues(deposits, 'resource');
+    if (fog.enabled &&
+        deposits.any((hex) => !discovered.contains(coordinateKey(hex)))) {
+      throw const FormatException('Resource on an undiscovered tile.');
+    }
     if (fog.visibleHexes.any(
       (coordinate) => !discovered.contains(coordinateKey(coordinate)),
     )) {

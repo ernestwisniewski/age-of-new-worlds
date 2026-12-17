@@ -1,7 +1,8 @@
 import 'dart:convert';
 
+import 'package:aonw_flutter/features/local_game/application/local_game_catalog.dart';
 import 'package:aonw_flutter/features/local_game/application/local_game_session_port.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -9,11 +10,18 @@ import 'support/native_ai_settings_probe.dart';
 import 'support/native_hotseat_automation_probe.dart';
 import 'support/native_turn_automation_probe.dart';
 import 'support/native_window_automation_probe.dart';
+import 'support/packaged_opening.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   // Use native frames so a pump remains a bounded wait when the window is hidden.
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.benchmarkLive;
+  for (final entry in LocalGameCatalog.entries) {
+    testWidgets(
+      'starts founding on ${entry.mapId} from the main menu',
+      (tester) => startFoundingFromMenu(tester, entry),
+    );
+  }
   for (final mode in LocalTurnModeView.values) {
     testWidgets('automates native ${mode.name} turns with an AI opponent', (
       tester,
@@ -91,7 +99,7 @@ void main() {
         probe.technology,
       );
       await probe.confirmPrivateHandoff('player-1');
-      expect(probe.count('skipUnitTurn'), 2);
+      expect(probe.count('skipUnitTurn'), 4);
       expect(probe.count('selectTechnology'), 2);
       expect(probe.count('endTurn'), 2);
       expect(probe.count('advanceAiTurn'), 0);

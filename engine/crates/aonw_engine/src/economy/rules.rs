@@ -130,24 +130,13 @@ pub(crate) fn resources_at(
     context: EngineContext<'_>,
     coordinate: HexCoord,
 ) -> BTreeSet<ResourceType> {
-    let mut resources = context
+    context
         .map()
         .tile_at(coordinate)
         .into_iter()
-        .flat_map(aonw_content::TileDefinition::resources)
-        .copied()
+        .flat_map(|tile| super::deposits::tile_resources(state, tile))
         .map(domain_resource)
-        .collect::<BTreeSet<_>>();
-    resources.extend(
-        state
-            .economy()
-            .initial_resource_distribution()
-            .placements()
-            .iter()
-            .filter(|placement| placement.coordinate() == coordinate)
-            .map(|placement| placement.resource()),
-    );
-    resources
+        .collect()
 }
 
 const fn extraction_improvement(resource: ResourceType) -> Option<FieldImprovementKind> {
@@ -242,7 +231,7 @@ pub(crate) fn query_city_yield(
     }
 
     let balance = context.ruleset().economy();
-    let worked = effective_city_worked_hexes(city, context);
+    let worked = effective_city_worked_hexes(state, city, context);
     let assigned = assigned_worker_hexes(state, city);
     let mut full_yield_hexes = worked.iter().copied().collect::<BTreeSet<_>>();
     full_yield_hexes.extend(assigned.iter().copied());

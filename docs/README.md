@@ -11,6 +11,7 @@ This directory documents contracts that are easy to misuse or expensive to redis
 | Change gameplay rules | [`adr/README.md`](adr/README.md) and [`game-design/README.md`](game-design/README.md) |
 | Change multiplayer | [`multiplayer-protocol.md`](multiplayer-protocol.md) |
 | Work on the engine or a client | [`../engine/README.md`](../engine/README.md), [`../clients/README.md`](../clients/README.md), [`engine-quality.md`](engine-quality.md), and [`engine-persistence.md`](engine-persistence.md) |
+| Complete the migration from the archived Flutter game | [M0 and M1 results](parity/start-m0-m1.md), [migration plan](parity/plan-migracji.md), [acceptance scenarios](parity/scenariusze-migracji.md), and [UI comparison](parity/porownanie-ui.md) (Polish) |
 | Change tests or quality gates | [`static-analysis.md`](static-analysis.md), [`architecture-budgets.md`](architecture-budgets.md), [`performance-benchmarks.md`](performance-benchmarks.md), [`critical-e2e.md`](critical-e2e.md), and [`multiplayer-protocol.md`](multiplayer-protocol.md) |
 | Release or operate the backend | [`build-and-deploy.md`](build-and-deploy.md) |
 

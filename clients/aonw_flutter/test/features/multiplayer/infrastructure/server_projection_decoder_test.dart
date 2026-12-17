@@ -1,12 +1,23 @@
 import 'dart:convert';
 
 import 'package:aonw_engine_client/aonw_engine_client.dart';
+import 'package:aonw_flutter/features/map/application/network_game_session_port.dart';
+import 'package:aonw_flutter/features/multiplayer/application/multiplayer_session_port.dart';
 import 'package:aonw_flutter/features/multiplayer/infrastructure/server_projection_decoder.dart';
+import 'package:aonw_flutter/features/multiplayer/infrastructure/serverpod_game_transport.dart';
 import 'package:aonw_server_client/aonw_server_client.dart' as server;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   const decoder = ServerProjectionDecoder();
+  const setup = NetworkMatchSetupView(
+    matchId: 'match-1',
+    playerId: 'player-1',
+    mapId: 'myranth',
+    mapHash: 'map-hash',
+    rulesetId: 'aonw-standard',
+    rulesetHash: 'ruleset-hash',
+  );
 
   test('decodes one strict recipient resync without canonical state', () {
     final projection = decoder.resync(
@@ -29,8 +40,35 @@ void main() {
         eventOffset: 10,
         snapshotJson: jsonEncode(_snapshot(7)),
       ),
+      setup,
     );
     expect(response.require<AonwSnapshotResponse>().snapshot.stamp.revision, 7);
+  });
+
+  test('rejects resyncs for another player, match, map or ruleset', () async {
+    for (final mismatch in ['playerId', 'matchId', 'mapHash', 'rulesetHash']) {
+      final stamp = _stamp(7);
+      if (stamp.containsKey(mismatch)) stamp[mismatch] = 'wrong-hash';
+      final response = server.GameResync(
+        matchId: mismatch == 'matchId' ? 'match-2' : setup.matchId,
+        playerId: mismatch == 'playerId' ? 'player-2' : setup.playerId,
+        eventOffset: 10,
+        snapshotJson: jsonEncode(_snapshot(7)..['stamp'] = stamp),
+      );
+      final transport = ServerpodGameTransport(
+        setup: setup,
+        resync: (_) async => response,
+        query: (_) => throw UnimplementedError(),
+        command: (_) => throw UnimplementedError(),
+        reconnect: () => throw UnimplementedError(),
+      );
+      addTearDown(transport.close);
+      await expectLater(
+        transport.send(AonwClientRequest.snapshot()),
+        throwsFormatException,
+        reason: mismatch,
+      );
+    }
   });
 
   test('decodes a contiguous recipient-only command outcome', () {
@@ -58,9 +96,63 @@ void main() {
         duplicate: false,
         outcomeJson: jsonEncode(_outcome()),
       ),
+      setup,
     );
     expect(response.require<AonwCommandResponse>().result.accepted, isTrue);
   });
+
+  test(
+    'a retry with a different recipient or lobby never reports ready',
+    () async {
+      for (final mismatch in [
+        'playerId',
+        'matchId',
+        'mapHash',
+        'rulesetHash',
+      ]) {
+        final outcome = _outcome();
+        final recipient = outcome['recipient']! as Map<String, Object?>;
+        final stamp = outcome['stamp']! as Map<String, Object?>;
+        if (mismatch == 'playerId') recipient['recipientPlayerId'] = 'player-2';
+        if (stamp.containsKey(mismatch)) stamp[mismatch] = 'another-hash';
+        (recipient['snapshot']! as Map<String, Object?>)['stamp'] = stamp;
+        final notices = <String>[];
+        var attempts = 0;
+        final transport = ServerpodGameTransport(
+          setup: setup,
+          resync: (_) => throw UnimplementedError(),
+          query: (_) => throw UnimplementedError(),
+          command: (request) async {
+            if (++attempts == 1) {
+              throw const MultiplayerSessionException(
+                code: 'connection_interrupted',
+                message: 'lost reply',
+                retryable: true,
+              );
+            }
+            return server.GameCommandOutcome(
+              matchId: mismatch == 'matchId' ? 'match-2' : request.matchId,
+              clientCommandId: request.clientCommandId,
+              initialEventOffset: 10,
+              finalEventOffset: 11,
+              duplicate: true,
+              outcomeJson: jsonEncode(outcome),
+            );
+          },
+          reconnect: () async => notices.add('reconnecting'),
+          onRecovered: () => notices.add('ready'),
+          onRecoveryFailed: notices.add,
+        );
+        addTearDown(transport.close);
+        await expectLater(
+          transport.send(AonwClientRequest.endTurn(expectedRevision: 7)),
+          throwsFormatException,
+          reason: mismatch,
+        );
+        expect(notices, ['reconnecting', 'connection_interrupted']);
+      }
+    },
+  );
 
   test(
     'maps server query success and failure to the local client protocol',

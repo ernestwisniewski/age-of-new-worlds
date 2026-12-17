@@ -1,5 +1,7 @@
 //! Economy account and city-yield acceptance tests.
 
+#[path = "economy/deposits.rs"]
+mod deposits;
 #[path = "economy/inventory.rs"]
 mod inventory;
 #[path = "economy/manifest.rs"]

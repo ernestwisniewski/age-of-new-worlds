@@ -73,7 +73,7 @@ void _validateScenarioDocument(
     }
     owners.add(owner);
   }
-  if (value['schemaVersion'] != 1 ||
+  if (!_validScenarioVersion(value) ||
       value['mapId'] != entry.mapId ||
       value['rulesetId'] != entry.rulesetId ||
       owners.length != entry.maximumPlayers ||
@@ -82,6 +82,14 @@ void _validateScenarioDocument(
       'The packaged multiplayer scenario is invalid.',
     );
   }
+}
+
+bool _validScenarioVersion(Map<String, Object?> value) {
+  final version = value['schemaVersion'];
+  if (version is! int) return false;
+  if (version == 1) return !value.containsKey('startSeed');
+  final seed = value['startSeed'];
+  return version == 2 && seed is int && seed > 0 && seed <= 0x7fffffff;
 }
 
 Map<String, Object?> _matchIdentity(

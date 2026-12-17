@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/map_test_fixture.dart';
 
 part 'recipient_projection_cache_fixture.dart';
+part 'recipient_projection_cache_fog.dart';
 
 void main() {
   test('applies current values, replacements and clears atomically', () {
@@ -189,41 +190,7 @@ void main() {
     expect(after.units.single.coordinate.col, 0);
   });
 
-  test('replaces fog atomically and rejects invalid visibility', () {
-    final initial = _snapshot();
-    final cache = _cache(initial);
-    const fog = AonwPlayerFogView(
-      enabled: true,
-      discoveredHexes: [
-        AonwCoordinate(col: 0, row: 0),
-        AonwCoordinate(col: 1, row: 0),
-      ],
-      visibleHexes: [AonwCoordinate(col: 1, row: 0)],
-    );
-
-    final after = cache.apply(
-      _command(
-        stamp: _stamp(revision: 1, stateDigest: 'd' * 64),
-        patch: _patch(fromRevision: 0, toRevision: 1, turn: 1, fog: fog),
-      ),
-    );
-
-    expect(after.fog, same(fog));
-    expect(
-      () => cache.replaceAfterResync(
-        _snapshot(
-          revision: 2,
-          fog: const AonwPlayerFogView(
-            enabled: true,
-            discoveredHexes: [AonwCoordinate(col: 0, row: 0)],
-            visibleHexes: [AonwCoordinate(col: 1, row: 0)],
-          ),
-        ),
-      ),
-      throwsFormatException,
-    );
-    expect(cache.snapshot, same(after));
-  });
+  _fogTests();
 
   test('rejects missing or overflowing authoritative unit health', () {
     expect(

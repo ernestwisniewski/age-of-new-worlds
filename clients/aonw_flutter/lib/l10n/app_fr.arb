@@ -263,6 +263,8 @@
   "hotseatSetupIntro": "Partagez un même appareil. La vue de chaque joueur humain reste masquée jusqu’à ce que le joueur suivant confirme qu’il a reçu l’appareil.",
   "chooseCivilizationTitle": "Choisir une civilisation",
   "gameSetupTitle": "Configuration de la partie",
+  "gamePaceTitle": "Rythme de jeu",
+  "gamePaceName": "{value, select, standard60{≈ 60 min} normal90{≈ 90 min} long120{≈ 120 min} unlimited{Sans limite} other{Inconnu}}",
   "turnModeTitle": "Mode de tours",
   "turnModeName": "{value, select, sequential{Traditionnel} simultaneous{Simultané} other{Inconnu}}",
   "@turnModeName": {

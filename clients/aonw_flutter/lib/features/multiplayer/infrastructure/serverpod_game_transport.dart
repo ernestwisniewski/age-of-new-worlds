@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:aonw_engine_client/aonw_engine_client.dart';
 import 'package:aonw_server_client/aonw_server_client.dart' as server;
 
+import '../../map/application/network_game_session_port.dart';
 import '../application/multiplayer_session_port.dart';
 import 'server_projection_decoder.dart';
 
@@ -24,7 +25,7 @@ typedef ServerpodGameRecoveryFailure = void Function(String code);
 /// Adapts authenticated Serverpod gameplay to the shared local client protocol.
 final class ServerpodGameTransport implements AonwEngineSession {
   ServerpodGameTransport({
-    required String matchId,
+    required NetworkMatchSetupView setup,
     required ServerpodGameResync resync,
     required ServerpodGameQuery query,
     required ServerpodGameCommand command,
@@ -35,7 +36,8 @@ final class ServerpodGameTransport implements AonwEngineSession {
     ServerProjectionDecoder decoder = const ServerProjectionDecoder(),
     ServerpodCommandIdFactory? commandIdFactory,
     Random? secureRandom,
-  }) : _matchId = _identifier(matchId, 'match id'),
+  }) : _setup = setup,
+       _matchId = _identifier(setup.matchId, 'match id'),
        _resync = resync,
        _query = query,
        _command = command,
@@ -47,6 +49,7 @@ final class ServerpodGameTransport implements AonwEngineSession {
 
   static const _maximumRequestBytes = 128 * 1024;
 
+  final NetworkMatchSetupView _setup;
   final String _matchId;
   final ServerpodGameResync _resync;
   final ServerpodGameQuery _query;
@@ -83,9 +86,10 @@ final class ServerpodGameTransport implements AonwEngineSession {
 
   Future<String> _snapshot(Map<String, Object?> request) async {
     _expectKeys(request, const {'type'}, 'snapshot request');
-    final response = await _withReconnect(() => _resync(_matchId));
-    _requireMatch(response.matchId);
-    return _decoder.snapshotResponseJson(response);
+    return _withReconnect(
+      () async =>
+          _decoder.snapshotResponseJson(await _resync(_matchId), _setup),
+    );
   }
 
   Future<String> _executeQuery(Map<String, Object?> request) async {
@@ -94,9 +98,11 @@ final class ServerpodGameTransport implements AonwEngineSession {
       matchId: _matchId,
       queryJson: jsonEncode(_object(request['query'], 'player query')),
     );
-    final response = await _withReconnect(() => _query(query));
-    _requireMatch(response.matchId);
-    return _decoder.queryResponseJson(response);
+    return _withReconnect(() async {
+      final response = await _query(query);
+      _requireMatch(response.matchId);
+      return _decoder.queryResponseJson(response);
+    });
   }
 
   Future<String> _executeCommand(Map<String, Object?> request) async {
@@ -107,17 +113,18 @@ final class ServerpodGameTransport implements AonwEngineSession {
       clientCommandId: commandId,
       commandJson: jsonEncode(_object(request['command'], 'player command')),
     );
-    final response = await _withReconnect(() => _command(command));
-    _requireMatch(response.matchId);
-    if (response.clientCommandId != commandId) {
-      throw const FormatException(
-        'Server command identity does not match the request.',
-      );
-    }
-    return _decoder.commandResponseJson(response);
+    return _withReconnect(() async {
+      final response = await _command(command);
+      if (response.clientCommandId != commandId) {
+        throw const FormatException(
+          'Server command identity does not match the request.',
+        );
+      }
+      return _decoder.commandResponseJson(response, _setup);
+    });
   }
 
-  Future<T> _withReconnect<T>(Future<T> Function() request) async {
+  Future<String> _withReconnect(Future<String> Function() request) async {
     try {
       return await request();
     } on MultiplayerSessionException catch (error) {

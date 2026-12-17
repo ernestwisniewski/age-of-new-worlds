@@ -549,6 +549,21 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String get gameSetupTitle => 'Ustawienie rozgrywki';
 
   @override
+  String get gamePaceTitle => 'Tempo gry';
+
+  @override
+  String gamePaceName(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'standard60': '≈ 60 min',
+      'normal90': '≈ 90 min',
+      'long120': '≈ 120 min',
+      'unlimited': 'Bez limitu',
+      'other': 'Nieznane',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get turnModeTitle => 'Tryb tur';
 
   @override

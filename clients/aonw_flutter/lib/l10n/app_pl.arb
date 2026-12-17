@@ -146,6 +146,8 @@
   "hotseatSetupIntro": "Korzystajcie z jednego urządzenia. Widok każdego człowieka pozostaje ukryty do potwierdzenia przekazania tury.",
   "chooseCivilizationTitle": "Wybierz cywilizację",
   "gameSetupTitle": "Ustawienie rozgrywki",
+  "gamePaceTitle": "Tempo gry",
+  "gamePaceName": "{value, select, standard60{≈ 60 min} normal90{≈ 90 min} long120{≈ 120 min} unlimited{Bez limitu} other{Nieznane}}",
   "turnModeTitle": "Tryb tur",
   "turnModeName": "{value, select, sequential{Tradycyjne} simultaneous{Symultaniczne} other{Nieznane}}",
   "turnModeSequentialDescription": "Cywilizacje wykonują i rozliczają swoje tury kolejno.",

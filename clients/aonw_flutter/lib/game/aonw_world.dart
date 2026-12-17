@@ -131,14 +131,7 @@ final class AonwWorld extends World implements FlameSceneSink {
     );
   }
 
-  @override
-  void replaceScene(MapRenderSnapshot snapshot) {
-    if (identical(_scene, snapshot)) return;
-    _resetEffectsFor(snapshot);
-    final patch = FlameScenePatch.between(_scene, snapshot);
-    effectHost.preparePatch(patch);
-    _scene = snapshot;
-    _sceneWriteCount += 1;
+  MapStaticRenderCache _cacheFor(MapRenderSnapshot snapshot) {
     final identity = (
       mapId: snapshot.map.mapId,
       contentHash: snapshot.map.contentHash,
@@ -149,6 +142,18 @@ final class AonwWorld extends World implements FlameSceneSink {
         ? _staticCache!
         : MapStaticRenderCache.build(snapshot.map);
     _staticCache = cache;
+    return cache;
+  }
+
+  @override
+  void replaceScene(MapRenderSnapshot snapshot) {
+    if (identical(_scene, snapshot)) return;
+    _resetEffectsFor(snapshot);
+    final patch = FlameScenePatch.between(_scene, snapshot);
+    effectHost.preparePatch(patch);
+    _scene = snapshot;
+    _sceneWriteCount += 1;
+    final cache = _cacheFor(snapshot);
     _synchronizePlanning();
     terrainLayer.applyCache(cache);
     terrainLayer.setViewMode(snapshot.effectiveViewMode);
@@ -159,7 +164,11 @@ final class AonwWorld extends World implements FlameSceneSink {
     );
     gridLayer.applyCache(cache);
     cityTerritoryLayer.applySnapshot(snapshot, cache);
-    tileDetailsLayer.applyMap(snapshot.map, cache);
+    tileDetailsLayer.applyMap(
+      snapshot.map,
+      cache,
+      discoveredResources: snapshot.player.fog.discoveredResources,
+    );
     eraTintLayer.applySnapshot(snapshot, cache);
     workerInfrastructureLayer.applyPatch(patch, cache);
     fogLayer.applyFog(cache, snapshot.player.fog);

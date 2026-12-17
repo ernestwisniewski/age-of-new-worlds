@@ -61,6 +61,24 @@ and provenance. All metrics also matched the normalized report except those
 103 signatures. Only those signature values were updated; every existing
 structural ceiling, iteration minimum, workload and policy remains unchanged.
 
+### Packaged starts and recipient deposits, 2026-12-17
+
+The same 300 workloads were run with the new game rules and client API 47.
+All result signatures matched the preceding baseline. Client API 48 changed
+103 runtime JSON response signatures. Two API 48 runs agreed on every stable
+metric. Timings are diagnostic.
+
+The recipient fog view now carries a boxed deposit slice and the wire DTO
+carries a vector. The empty slice requires no separate allocation. The larger
+structures increased allocated bytes in 121 workloads. The reviewed increases
+per measured operation are 16 bytes (17 workloads), 24 (92), 40 (1), 48 (3),
+64 (6), 256 (1) and 272 (1). The two largest differences come from repeated
+AI search projections. Only those byte ceilings and the versioned signatures
+changed. Allocation counts, reallocation counts, payload ceilings, minimum
+iterations and domain work limits remain unchanged. The portable workloads
+measure the cost of the new fields with empty distributions. They do not
+establish a latency bound for a fully explored map with generated resources.
+
 ## Complete runtime gate
 
 The hard latency gate measures accepted operations through the local

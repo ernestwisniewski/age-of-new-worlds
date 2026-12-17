@@ -127,7 +127,7 @@ impl ProjectedView {
         let artifacts = visible_artifacts(state, recipient).into();
         let pending_action = pending_action(state, recipient).map(Arc::new);
         let city_founding_draft = city_founding_draft(state, recipient).map(Arc::new);
-        let fog = Arc::new(PlayerFogView::for_recipient(state, recipient));
+        let fog = Arc::new(PlayerFogView::for_recipient(state, recipient, ruleset));
         let economy = Arc::new(PlayerEconomyView::try_for_recipient(
             state, recipient, map, ruleset,
         )?);

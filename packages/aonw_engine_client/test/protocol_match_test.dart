@@ -4,6 +4,29 @@ import 'package:aonw_engine_client/aonw_engine_client.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('preset rules preserve the historical limits without a clock', () {
+    for (final (profile, minutes, turns, control, hold) in [
+      (AonwPaceProfile.standard60, 60, 120, 45, 10),
+      (AonwPaceProfile.normal90, 90, 180, 47, 12),
+      (AonwPaceProfile.long120, 120, 240, 50, 14),
+      (AonwPaceProfile.unlimited, null, null, 60, 5),
+    ]) {
+      final rules = AonwMatchRules.forPaceProfile(profile);
+      expect(rules.gameLength.paceProfile, profile);
+      expect(rules.gameLength.targetMinutes, minutes);
+      expect(rules.gameLength.turnLimit, turns);
+      expect(rules.gameLength.scoreFallbackEnabled, turns != null);
+      expect(rules.victory.turnLimit, turns);
+      expect(rules.victory.hardTimeLimitMinutes, isNull);
+      expect(rules.victory.scoreFallbackEnabled, turns != null);
+      expect(rules.victory.dominationControlPercent, control);
+      expect(rules.victory.dominationHoldTurns, hold);
+      expect(rules.victory.culturalEnabled, isTrue);
+      expect(rules.victory.culturalRequiredArtifacts, 6);
+      expect(rules.victory.culturalHoldTurns, 5);
+    }
+  });
+
   test('start-match request serializes one strict typed local AI roster', () {
     final identity = AonwMatchIdentity(
       participants: [

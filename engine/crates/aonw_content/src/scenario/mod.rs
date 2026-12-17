@@ -3,6 +3,8 @@ mod canonical;
 mod codec;
 mod error;
 mod model;
+mod roster;
+mod standard;
 
 pub use error::{ScenarioBootstrapError, ScenarioLoadError, ScenarioValidationError};
 pub use model::{ScenarioDefinition, ScenarioUnitDefinition};

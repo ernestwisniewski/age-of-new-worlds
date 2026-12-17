@@ -7,7 +7,7 @@ part 'protocol_active_unit_order_cases.dart';
 
 void main() {
   _activeUnitOrderCases();
-  test('selected unit query keeps API47, revision and unit identity', () {
+  test('selected unit query keeps API48, revision and unit identity', () {
     final request = AonwClientRequest.unitActionOptions(
       expectedRevision: 8,
       unitId: 'unit-0',

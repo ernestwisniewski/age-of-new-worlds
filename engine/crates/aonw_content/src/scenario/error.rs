@@ -96,6 +96,8 @@ pub enum ScenarioBootstrapError {
     MissingUnitDefinition(UnitKind),
     /// An initial unit violates entity invariants.
     InvalidUnit(UnitBuildError),
+    /// Standard start generation could not satisfy the map constraints.
+    InvalidStandardStart(&'static str),
     /// Initial units violate aggregate invariants.
     InvalidState(GameStateBuildError),
 }
@@ -114,6 +116,9 @@ impl core::fmt::Display for ScenarioBootstrapError {
                 write!(formatter, "ruleset has no definition for {kind:?}")
             }
             Self::InvalidUnit(source) => write!(formatter, "invalid initial unit: {source}"),
+            Self::InvalidStandardStart(reason) => {
+                write!(formatter, "invalid standard start: {reason}")
+            }
             Self::InvalidState(source) => write!(formatter, "invalid initial state: {source}"),
         }
     }

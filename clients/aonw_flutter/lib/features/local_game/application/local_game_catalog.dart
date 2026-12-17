@@ -36,7 +36,7 @@ final class LocalGameCatalogEntryView {
 }
 
 abstract final class LocalGameCatalog {
-  static const minimumHotseatOpponents = 2;
+  static const minimumHotseatOpponents = 1;
   static const maximumCivilizations = 4;
 
   static const entries = <LocalGameCatalogEntryView>[
@@ -117,8 +117,12 @@ abstract final class LocalGameCatalog {
     ),
   ];
 
-  static List<LocalGameCatalogEntryView> get hotseatEntries => [
+  // Keep the four-seat Dravonia default while also offering the Starter duel.
+  static final hotseatEntries = List<LocalGameCatalogEntryView>.unmodifiable([
     for (final entry in entries)
-      if (entry.opponentCount >= minimumHotseatOpponents) entry,
-  ];
+      if (entry.id != LocalGameScenarioView.starterDuel) entry,
+    entries.singleWhere(
+      (entry) => entry.id == LocalGameScenarioView.starterDuel,
+    ),
+  ]);
 }

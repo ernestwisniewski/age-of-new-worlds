@@ -265,10 +265,8 @@ pub(super) fn improvement_city<'state>(
         .improvement(improvement)
         .ok_or(CommandRejectionCode::WorkerImprovementUnavailable)?;
     if !definition.required_resources().is_empty()
-        && !definition
-            .required_resources()
-            .iter()
-            .any(|resource| tile.resources().contains(resource))
+        && !crate::economy::deposits::tile_resources(state, tile)
+            .any(|resource| definition.required_resources().contains(&resource))
         || !definition.required_base_terrains().is_empty()
             && !definition
                 .required_base_terrains()

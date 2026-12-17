@@ -1,10 +1,21 @@
 import '../read_model/map_scene.dart';
 
 final class NetworkMatchSetupView {
-  const NetworkMatchSetupView({required this.matchId, required this.playerId});
+  const NetworkMatchSetupView({
+    required this.matchId,
+    required this.playerId,
+    required this.mapId,
+    required this.mapHash,
+    required this.rulesetId,
+    required this.rulesetHash,
+  });
 
   final String matchId;
   final String playerId;
+  final String mapId;
+  final String mapHash;
+  final String rulesetId;
+  final String rulesetHash;
 }
 
 enum NetworkGameConnectionPhase {

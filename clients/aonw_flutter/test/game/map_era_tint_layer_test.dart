@@ -8,6 +8,7 @@ import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/map_era_test_fixture.dart';
+import 'map_image_golden.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -40,7 +41,7 @@ void main() {
       final picture = recorder.endRecording();
       final image = await picture.toImage(1030, 570);
       picture.dispose();
-      await expectLater(image, matchesGoldenFile('goldens/map_era_tints.png'));
+      await expectMapGolden(image, 'goldens/map_era_tints.png');
       image.dispose();
     },
   );

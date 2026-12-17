@@ -42,10 +42,21 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test('forwards every local pace without changing the turn mode', () {
+    for (final profile in LocalPaceProfileView.values) {
+      final wire = const LocalMatchMapper().toWire(_setup(profile));
+      expect(wire.matchRules.gameLength.paceProfile.name, profile.name);
+      expect(wire.turnMode.name, 'simultaneous');
+    }
+  });
 }
 
-LocalMatchSetupView _setup() => LocalMatchSetupView(
+LocalMatchSetupView _setup([
+  LocalPaceProfileView profile = LocalPaceProfileView.unlimited,
+]) => LocalMatchSetupView(
   assets: MapAssetPaths.starter,
+  paceProfile: profile,
   participants: [
     LocalParticipantSetupView(
       id: 'preview-player',

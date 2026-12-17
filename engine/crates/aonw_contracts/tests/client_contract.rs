@@ -5,6 +5,8 @@ mod activity;
 mod city_economy;
 #[path = "client_contract/diplomacy_history.rs"]
 mod diplomacy_history;
+#[path = "client_contract/discovered_resources.rs"]
+mod discovered_resources;
 #[path = "client_contract/resource_trade_offers.rs"]
 mod resource_trade_offers;
 #[path = "client_contract/unit_action_options.rs"]
@@ -72,6 +74,7 @@ fn player_snapshot() -> PlayerViewSnapshotDto {
             enabled: true,
             discovered_hexes: vec![coordinate(2, 4), coordinate(3, 4)],
             visible_hexes: vec![coordinate(3, 4)],
+            discovered_resources: Vec::new(),
         },
         economy: economy(),
         research: research(),
@@ -133,6 +136,7 @@ fn command_result() -> ClientCommandResultDto {
                 enabled: true,
                 discovered_hexes: vec![coordinate(2, 4), coordinate(3, 4)],
                 visible_hexes: vec![coordinate(3, 4)],
+                discovered_resources: Vec::new(),
             }),
             economy: Some(economy()),
             research: Some(research()),

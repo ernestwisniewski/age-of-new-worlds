@@ -303,6 +303,9 @@ pub struct PlayerFogViewDto {
     pub discovered_hexes: Vec<CoordinateDto>,
     /// Coordinates currently visible to the recipient in canonical order.
     pub visible_hexes: Vec<CoordinateDto>,
+    /// Match-start deposits on discovered tiles, sorted by column then row.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub discovered_resources: Vec<crate::InitialResourcePlacementDto>,
 }
 
 /// Complete recipient-safe player snapshot.

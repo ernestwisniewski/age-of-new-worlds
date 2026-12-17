@@ -263,6 +263,8 @@
   "hotseatSetupIntro": "Deel één apparaat. De weergave van elke menselijke speler blijft verborgen totdat de volgende speler de overdracht bevestigt.",
   "chooseCivilizationTitle": "Beschaving kiezen",
   "gameSetupTitle": "Spelinstellingen",
+  "gamePaceTitle": "Speltempo",
+  "gamePaceName": "{value, select, standard60{≈ 60 min} normal90{≈ 90 min} long120{≈ 120 min} unlimited{Onbeperkt} other{Onbekend}}",
   "turnModeTitle": "Beurtmodus",
   "turnModeName": "{value, select, sequential{Traditioneel} simultaneous{Gelijktijdig} other{Onbekend}}",
   "@turnModeName": {

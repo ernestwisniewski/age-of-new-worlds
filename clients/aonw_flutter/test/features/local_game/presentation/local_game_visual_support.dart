@@ -21,11 +21,11 @@ Widget newGameTestRoute(
   initialRoute: '/setup',
   onGenerateRoute: (settings) => MaterialPageRoute<void>(
     settings: settings,
-    builder: (_) => settings.name == '/setup'
+    builder: (context) => settings.name == '/setup'
         ? NewGameScreen(
             mapController: controller,
             initialMode: mode,
-            onStarted: () {},
+            onStarted: () => Navigator.pop(context),
           )
         : const SizedBox.shrink(),
   ),

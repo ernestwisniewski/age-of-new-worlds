@@ -1,40 +1,73 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "scenarioId": "verdantia_local",
   "mapId": "verdantia",
   "rulesetId": "aonw-standard",
+  "startSeed": 1005,
   "initialUnits": [
     {
-      "id": "player-1-commander",
+      "id": "player-1-warrior",
       "ownerPlayerId": "player-1",
-      "kind": "commander",
-      "name": "Commander",
+      "kind": "warrior",
+      "name": "Warrior",
+      "col": 6,
+      "row": 4
+    },
+    {
+      "id": "player-1-settler",
+      "ownerPlayerId": "player-1",
+      "kind": "settler",
+      "name": "Settler",
       "col": 7,
       "row": 4
     },
     {
-      "id": "player-2-commander",
+      "id": "player-2-warrior",
       "ownerPlayerId": "player-2",
-      "kind": "commander",
-      "name": "Commander",
-      "col": 22,
+      "kind": "warrior",
+      "name": "Warrior",
+      "col": 18,
       "row": 15
     },
     {
-      "id": "player-3-commander",
+      "id": "player-2-settler",
+      "ownerPlayerId": "player-2",
+      "kind": "settler",
+      "name": "Settler",
+      "col": 19,
+      "row": 15
+    },
+    {
+      "id": "player-3-warrior",
       "ownerPlayerId": "player-3",
-      "kind": "commander",
-      "name": "Commander",
-      "col": 22,
-      "row": 5
+      "kind": "warrior",
+      "name": "Warrior",
+      "col": 21,
+      "row": 4
     },
     {
-      "id": "player-4-commander",
+      "id": "player-3-settler",
+      "ownerPlayerId": "player-3",
+      "kind": "settler",
+      "name": "Settler",
+      "col": 22,
+      "row": 4
+    },
+    {
+      "id": "player-4-warrior",
       "ownerPlayerId": "player-4",
-      "kind": "commander",
-      "name": "Commander",
-      "col": 7,
+      "kind": "warrior",
+      "name": "Warrior",
+      "col": 10,
       "row": 15
+    },
+    {
+      "id": "player-4-settler",
+      "ownerPlayerId": "player-4",
+      "kind": "settler",
+      "name": "Settler",
+      "col": 11,
+      "row": 14
     }
   ]
 }

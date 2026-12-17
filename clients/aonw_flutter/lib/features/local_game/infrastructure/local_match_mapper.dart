@@ -6,6 +6,9 @@ final class LocalMatchMapper {
   const LocalMatchMapper();
 
   AonwMatchIdentity toWire(LocalMatchSetupView setup) => AonwMatchIdentity(
+    matchRules: AonwMatchRules.forPaceProfile(
+      AonwPaceProfile.values.byName(setup.paceProfile.name),
+    ),
     participants: setup.participants.map(_participant),
     gameMode: AonwGameMode.hotSeat,
     turnMode: AonwTurnMode.values.byName(setup.turnMode.name),

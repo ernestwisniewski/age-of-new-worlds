@@ -48,7 +48,7 @@ extension NativeHotseatAutomationProbe on NativeTurnAutomationProbe {
       () =>
           !ready.localHandoff.blocksGameplay &&
           ready.recipient.actorPlayerId == actor &&
-          ready.interaction.selectedUnitId == '$actor-commander',
+          startingUnitFocused,
       'automatic unit focus for $actor after confirmation',
     );
     expect(find.byKey(const ValueKey('local-handoff-overlay')), findsNothing);
@@ -56,7 +56,7 @@ extension NativeHotseatAutomationProbe on NativeTurnAutomationProbe {
   }
 
   Future<void> skipAndChooseResearch() async {
-    await tap(const ValueKey(('unit-action', 'skip')));
+    await skipStartingUnits();
     await until(
       () => ready.interaction.researchFocused,
       'research focus for the next human participant',

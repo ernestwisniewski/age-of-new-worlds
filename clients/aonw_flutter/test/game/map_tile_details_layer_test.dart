@@ -12,6 +12,29 @@ import '../support/map_test_fixture.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test(
+    'refreshes discovered deposits on handoff without rebuilding terrain',
+    () {
+      final map = testMapScene(cols: 2, rows: 2).map;
+      final cache = MapStaticRenderCache.build(map);
+      final layer = MapTileDetailsLayerComponent()..applyMap(map, cache);
+      addTearDown(layer.clearLayer);
+      final original = layer.debugResourceIconCount;
+      final resource = MapResource.values.firstWhere(
+        (kind) => !map.tiles.first.resources.contains(kind),
+      );
+      layer.applyMap(
+        map,
+        cache,
+        discoveredResources: {map.tiles.first.coordinate: resource},
+      );
+      expect(layer.debugResourceIconCount, original + 1);
+      layer.applyMap(map, cache);
+      expect(layer.debugResourceIconCount, original);
+      expect(layer.debugCacheUpdateCount, 1);
+    },
+  );
+
   test('culls tile details without rebuilding their geometry', () {
     final map = _withTileDetails(testMapScene(cols: 2, rows: 2).map);
     final layer = MapTileDetailsLayerComponent()

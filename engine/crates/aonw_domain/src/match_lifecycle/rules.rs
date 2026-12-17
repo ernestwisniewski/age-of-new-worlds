@@ -265,6 +265,37 @@ impl VictoryRules {
 }
 
 impl MatchRules {
+    /// Builds the standard rules for a new match. Minutes are a pacing target,
+    /// never a wall-clock deadline. Saved and custom rules remain explicit.
+    ///
+    /// # Panics
+    ///
+    /// Panics if a built-in domination percentage is not a valid JSON number.
+    #[must_use]
+    pub fn for_pace_profile(pace_profile: PaceProfile) -> Self {
+        let (minutes, turns, control, hold) = match pace_profile {
+            PaceProfile::Unlimited => return Self::default(),
+            PaceProfile::Standard60 => (60, 120, "45", 10),
+            PaceProfile::Normal90 => (90, 180, "47", 12),
+            PaceProfile::Long120 => (120, 240, "50", 14),
+        };
+        let game_length = GameLengthConfig {
+            kind: GameLengthKind::TargetMinutes,
+            target_minutes: Some(minutes),
+            turn_limit: Some(turns),
+            pace_profile,
+            score_fallback_enabled: true,
+        };
+        let victory = VictoryRules {
+            domination_control_percent: RuleNumber::new(control).expect("constant JSON number"),
+            domination_hold_turns: hold,
+            score_fallback_enabled: game_length.score_fallback_enabled,
+            turn_limit: game_length.turn_limit,
+            ..VictoryRules::default()
+        };
+        Self::new(game_length, victory, BTreeMap::new())
+    }
+
     /// Combines validated match rule components.
     #[must_use]
     pub const fn new(

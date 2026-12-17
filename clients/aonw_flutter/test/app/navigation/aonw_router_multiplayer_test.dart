@@ -137,8 +137,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('multiplayer-open-game')));
     await tester.pumpAndSettle();
 
-    expect(network.setups.single.matchId, 'match-1');
-    expect(network.setups.single.playerId, 'player-1');
+    _expectLobbySetup(network.setups.single);
     expect(find.byKey(const ValueKey('map-viewport')), findsOneWidget);
 
     Navigator.of(
@@ -185,15 +184,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Multiplayer · map-1'), findsOneWidget);
+    expect(find.text('Multiplayer · Verdantia'), findsOneWidget);
     expect(find.text('Match: finished-match'), findsNothing);
     expect(find.text('Match: abandoned-match'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('continue-online-match-1')));
     await tester.pumpAndSettle();
 
     expect(multiplayerSession.resyncCalls, 1);
-    expect(network.setups.single.matchId, 'match-1');
-    expect(network.setups.single.playerId, 'player-1');
+    _expectLobbySetup(network.setups.single);
     expect(find.byKey(const ValueKey('map-viewport')), findsOneWidget);
 
     Navigator.of(
@@ -206,6 +204,15 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });
+}
+
+void _expectLobbySetup(NetworkMatchSetupView setup) {
+  expect(setup.matchId, 'match-1');
+  expect(setup.playerId, 'player-1');
+  expect(setup.mapId, 'verdantia');
+  expect(setup.mapHash, 'map-hash');
+  expect(setup.rulesetId, 'aonw-standard');
+  expect(setup.rulesetHash, 'ruleset-hash');
 }
 
 final class _UpdateRequiredAccess implements MultiplayerAccessPort {
@@ -357,10 +364,10 @@ final class _MultiplayerDocuments implements MultiplayerMatchDocumentSource {
   Future<MultiplayerMatchDocuments> load(
     MultiplayerMatchSetupView setup,
   ) async => const MultiplayerMatchDocuments(
-    mapId: 'map-1',
+    mapId: 'verdantia',
     mapDocument: '{}',
     scenarioDocument: '{}',
-    rulesetId: 'ruleset-1',
+    rulesetId: 'aonw-standard',
     matchIdentityDocument: '{}',
     fogEnabled: true,
     creatorPlayerId: 'player-1',
@@ -389,9 +396,9 @@ MultiplayerMatchLobbyView _routerLobby({
 }) => MultiplayerMatchLobbyView(
   match: MultiplayerMatchView(
     matchId: 'match-1',
-    mapId: 'map-1',
+    mapId: 'verdantia',
     mapHash: 'map-hash',
-    rulesetId: 'ruleset-1',
+    rulesetId: 'aonw-standard',
     rulesetHash: 'ruleset-hash',
     phase: running
         ? MultiplayerMatchPhase.running

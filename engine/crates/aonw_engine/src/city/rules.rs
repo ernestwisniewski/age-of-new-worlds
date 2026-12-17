@@ -175,7 +175,7 @@ pub(crate) fn query_founding(
         balance.founding_controlled_hexes(),
         balance.founding_max_radius(),
     );
-    let ranked_available = ranked_founding_hexes(&available, context);
+    let ranked_available = ranked_founding_hexes(state, &available, context);
     if selected.is_empty()
         && !can_complete_founding(
             founder.position(),
@@ -200,6 +200,7 @@ pub(crate) fn query_founding(
 }
 
 fn ranked_founding_hexes(
+    state: &GameState,
     available: &[aonw_domain::HexCoord],
     context: EngineContext<'_>,
 ) -> Vec<aonw_domain::HexCoord> {
@@ -213,8 +214,13 @@ fn ranked_founding_hexes(
             .map()
             .tile_at(*right)
             .expect("legal founding candidate has map tile");
-        expansion_score(right_tile, &context.ruleset().economy())
-            .cmp(&expansion_score(left_tile, &context.ruleset().economy()))
+        expansion_score(state, context, context.actor_player_id(), right_tile)
+            .cmp(&expansion_score(
+                state,
+                context,
+                context.actor_player_id(),
+                left_tile,
+            ))
             .then_with(|| left.cmp(right))
     });
     ranked
@@ -230,6 +236,7 @@ pub(crate) fn query_worked_hexes(
     let limit = context.ruleset().city().worked_hex_limit(city.population());
     let selected = normalized_manual_hexes(city, limit);
     let effective = effective_worked_hexes(
+        state,
         city,
         context.map(),
         &selected,
@@ -302,6 +309,7 @@ pub(crate) fn normalized_manual_hexes(city: &City, limit: u32) -> Vec<HexCoord> 
 }
 
 pub(crate) fn effective_worked_hexes(
+    state: &GameState,
     city: &City,
     map: &MapDefinition,
     selected: &[HexCoord],
@@ -323,7 +331,7 @@ pub(crate) fn effective_worked_hexes(
             (
                 coordinate,
                 map.tile_at(coordinate)
-                    .map_or(i32::MIN, |tile| worked_score(tile, economy)),
+                    .map_or(i32::MIN, |tile| worked_score(state, tile, economy)),
             )
         })
         .collect::<Vec<_>>();
@@ -379,11 +387,11 @@ fn expansion_candidates(
                 .tile_at(target)
                 .expect("claimable expansion has map tile");
             let tile_yield =
-                crate::economy::rules::tile_base_yield(tile, &context.ruleset().economy())
+                crate::economy::rules::tile_base_yield(state, tile, &context.ruleset().economy())
                     .map_err(CityRuleError::Economy)?;
             candidates.push(CityExpansionCandidate::new(
                 target,
-                expansion_score(tile, &context.ruleset().economy()),
+                expansion_score(state, context, city.owner_player_id(), tile),
                 u32::try_from(city.center().distance_to(target)).unwrap_or(u32::MAX),
                 tile_yield,
             ));

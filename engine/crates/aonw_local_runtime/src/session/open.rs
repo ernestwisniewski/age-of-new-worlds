@@ -59,7 +59,7 @@ impl OpenSession {
         fog_enabled: bool,
     ) -> Result<Self, OpenSessionError> {
         let seed = scenario
-            .bootstrap(&map, &ruleset)
+            .bootstrap_for_match(&map, &ruleset, &identity)
             .map_err(OpenSessionError::Scenario)?;
         let state =
             start_match(seed, &map, identity, fog_enabled).map_err(OpenSessionError::MatchStart)?;
