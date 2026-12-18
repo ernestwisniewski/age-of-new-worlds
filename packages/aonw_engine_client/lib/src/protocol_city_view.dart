@@ -342,6 +342,32 @@ final class AonwOwnedCityDetails {
   final AonwCoordinate? preferredExpansionHex;
 }
 
+/// Founding facts in a recipient's current set of known cities.
+final class AonwCityOrigin {
+  const AonwCityOrigin({
+    required this.foundingOwnerPlayerId,
+    required this.knownOrder,
+  });
+
+  factory AonwCityOrigin.fromJson(Object? source) {
+    final value = readObject(source, 'city origin');
+    requireKeys(value, const {
+      'foundingOwnerPlayerId',
+      'knownOrder',
+    }, 'city origin');
+    return AonwCityOrigin(
+      foundingOwnerPlayerId: readNullableString(
+        value['foundingOwnerPlayerId'],
+        'city founder',
+      ),
+      knownOrder: readUnsigned(value['knownOrder'], 'known city order'),
+    );
+  }
+
+  final String? foundingOwnerPlayerId;
+  final int knownOrder;
+}
+
 final class AonwPlayerCityView {
   const AonwPlayerCityView({
     required this.id,
@@ -350,12 +376,14 @@ final class AonwPlayerCityView {
     required this.center,
     required this.visibleControlledHexes,
     required this.ownedDetails,
+    this.origin,
     this.hitPoints,
   });
 
   factory AonwPlayerCityView.fromJson(Object? source) {
     final value = readObject(source, 'player city view');
-    requireKeys(value, const {
+    requireKeys(value, {
+      if (value.containsKey('origin')) 'origin',
       'id',
       'ownerPlayerId',
       'name',
@@ -365,6 +393,9 @@ final class AonwPlayerCityView {
       'ownedDetails',
     }, 'player city view');
     return AonwPlayerCityView(
+      origin: value.containsKey('origin')
+          ? AonwCityOrigin.fromJson(value['origin'])
+          : null,
       id: readString(value['id'], 'city id'),
       ownerPlayerId: readString(value['ownerPlayerId'], 'city owner'),
       name: readString(value['name'], 'city name'),
@@ -388,6 +419,7 @@ final class AonwPlayerCityView {
   final AonwCoordinate center;
   final List<AonwCoordinate> visibleControlledHexes;
   final AonwOwnedCityDetails? ownedDetails;
+  final AonwCityOrigin? origin;
   final int? hitPoints;
 }
 

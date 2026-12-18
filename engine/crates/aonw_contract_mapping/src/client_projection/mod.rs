@@ -10,7 +10,7 @@ mod worker;
 use route::{merchant_route, queued_route};
 
 use aonw_contracts::client::{
-    CityFoundingDraftViewDto, CityFoundingJobViewDto, FieldImprovementViewDto,
+    CityFoundingDraftViewDto, CityFoundingJobViewDto, CityOriginViewDto, FieldImprovementViewDto,
     OwnedCityDetailsViewDto, OwnedUnitDetailsViewDto, PlayerCityViewDto, PlayerUnitViewDto,
     PlayerViewPatchDto, RoadViewDto, WorkerJobViewDto,
 };
@@ -189,6 +189,12 @@ fn city(value: &PlayerCityView) -> PlayerCityViewDto {
         id: value.id().as_str().to_owned(),
         owner_player_id: value.owner_player_id().as_str().to_owned(),
         name: value.name().to_owned(),
+        origin: value
+            .origin()
+            .map(|(founder, known_order)| CityOriginViewDto {
+                founding_owner_player_id: founder.map(|id| id.as_str().to_owned()),
+                known_order,
+            }),
         center: coordinate(value.center()),
         visible_controlled_hexes: value
             .visible_controlled_hexes()

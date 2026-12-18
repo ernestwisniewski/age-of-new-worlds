@@ -3,8 +3,8 @@ use aonw_contracts::{
     UnitOccupancyPolicyDto,
 };
 use aonw_domain::{
-    City, FogOfWarState, GameState, GameStateBuildError, HexGridBounds, InfrastructureState,
-    MatchIdentity, StateRevision, TransportNetwork, UnitOccupancyPolicy,
+    City, CityId, FogOfWarState, GameState, GameStateBuildError, HexGridBounds,
+    InfrastructureState, MatchIdentity, StateRevision, TransportNetwork, UnitOccupancyPolicy,
 };
 
 use super::artifact::{decode_artifact, encode_artifact};
@@ -113,6 +113,11 @@ pub fn decode_game_state(dto: GameStateDto) -> Result<GameState, GameStateMappin
     .with_objectives(objectives)
     .with_outcome(outcome)
     .with_cities(cities)
+    .with_city_founding_order(
+        dto.city_founding_order
+            .map(decode_city_founding_order)
+            .transpose()?,
+    )
     .with_artifacts(artifacts)
     .with_interaction(interaction)
     .with_fog_of_war(fog)
@@ -122,10 +127,25 @@ pub fn decode_game_state(dto: GameStateDto) -> Result<GameState, GameStateMappin
     .map_err(|error| map_aggregate_error(&error))
 }
 
+fn decode_city_founding_order(ids: Vec<String>) -> Result<Vec<CityId>, GameStateMappingError> {
+    ids.into_iter()
+        .enumerate()
+        .map(|(index, id)| {
+            CityId::new(id).map_err(|error| {
+                GameStateMappingError::new(
+                    format!("$.cityFoundingOrder[{index}]"),
+                    error.to_string(),
+                )
+            })
+        })
+        .collect()
+}
+
 fn map_aggregate_error(error: &GameStateBuildError) -> GameStateMappingError {
     let path = match error {
         GameStateBuildError::UnitPlayerNotFound { .. }
         | GameStateBuildError::UnitArtifactActivityConflict { .. } => "$.units",
+        GameStateBuildError::InvalidCityFoundingOrder => "$.cityFoundingOrder",
         GameStateBuildError::CityPlayerNotFound { .. }
         | GameStateBuildError::InvalidCity { .. }
         | GameStateBuildError::CityTerritoryOverlap { .. }
@@ -221,6 +241,9 @@ pub fn encode_game_state(state: &GameState) -> GameStateDto {
         },
         units: state.units().iter().map(encode_unit).collect(),
         cities: state.cities().iter().map(encode_city).collect(),
+        city_founding_order: state
+            .city_founding_order()
+            .map(|order| order.iter().map(|id| id.as_str().to_owned()).collect()),
         artifacts: state.artifacts().iter().map(encode_artifact).collect(),
         field_improvements: state
             .field_improvements()

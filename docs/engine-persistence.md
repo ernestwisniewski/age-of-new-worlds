@@ -21,7 +21,7 @@ histories use a separate version 1 envelope. Hosts restore them only after
 verifying canonical content and identity; these records are not cryptographic
 proofs of past events.
 
-Native server host API 15 applies the same behavior identity to live persisted
+Native server host API 16 applies the same behavior identity to live persisted
 checkpoints. Serverpod forwards `GameMatch.replayBehaviorFingerprint`, including
 historical null, through player/system commands, timeout preparation, queries
 and projection. Rust rejects incompatible or absent identity before restoration
@@ -29,6 +29,24 @@ or execution. The discovered resources introduced in client API 48 are a project
 the distribution already stored in the economy. Loading an archive does not
 repeat the start generator. Stored snapshots and command-ledger
 responses remain readable without executing new rules.
+
+### City founding history
+
+New scenarios store the IDs of surviving cities in `cityFoundingOrder` in
+canonical saves, replay checkpoints and server state. The list starts empty.
+Each founding job appends its city when it completes. A capture preserves the
+position and a destruction removes the ID. Reusing the same site starts a new
+entry. The main city registry remains sorted by ID. Import requires each
+existing city exactly once.
+
+Behavior 5 and schema 3 remain in use. The field is optional on input. Its
+presence adds a tagged sequence to the state digest, even for an empty list.
+An older save omits it throughout subsequent play. Its digest and replay
+receipts retain their original encoding. The [replay checks](../engine/crates/aonw_local_runtime/tests/local_session/replay_signature.rs)
+pin both signatures and reject removal of the new field. Keep a backup before
+upgrading. Older binaries reject new documents that contain the field.
+
+### Recipient queries
 
 Client API 49 changes the read-only [unit action query](multiplayer-protocol.md#unit-action-options).
 The recipient view already contains the orders used by the toolbar. On restore,

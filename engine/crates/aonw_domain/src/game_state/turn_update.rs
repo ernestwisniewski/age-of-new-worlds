@@ -98,6 +98,7 @@ impl CombatResolutionBatch {
         let mut artifacts = core::mem::take(&mut state.artifacts).into_vec();
         apply_unit_changes(&mut units, update.unit_changes)?;
         apply_city_changes(&mut cities, update.city_changes)?;
+        retain_surviving_cities(&mut state.city_founding_order, &cities);
         apply_artifact_changes(&mut artifacts, update.artifact_changes)?;
 
         let unit_indices_by_position =
@@ -184,6 +185,18 @@ fn apply_city_changes(
         }
     }
     Ok(())
+}
+
+fn retain_surviving_cities(order: &mut Option<Vec<CityId>>, cities: &[City]) {
+    if let Some(order) = order
+        && cities.len() < order.len()
+    {
+        let surviving = cities
+            .iter()
+            .map(City::id)
+            .collect::<std::collections::BTreeSet<_>>();
+        order.retain(|id| surviving.contains(id));
+    }
 }
 
 fn apply_artifact_changes(
@@ -300,6 +313,7 @@ impl GameState {
         let mut builder = self.into_builder();
         builder.revision = update.revision;
         builder.units = update.units;
+        retain_surviving_cities(&mut builder.city_founding_order, &update.cities);
         builder.cities = update.cities;
         builder.artifacts = update.artifacts;
         builder.combat = update.combat;

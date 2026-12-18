@@ -19,6 +19,16 @@ pub struct CityFoundingDraftViewDto {
     pub controlled_hexes: Vec<CoordinateDto>,
 }
 
+/// Historical facts relative to the recipient's set of known cities.
+#[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CityOriginViewDto {
+    /// Original founder when recorded, independent of the current owner.
+    pub founding_owner_player_id: Option<String>,
+    /// Zero-based chronological position after filtering undiscovered cities.
+    pub known_order: usize,
+}
+
 /// Recipient-safe city read model.
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -37,6 +47,9 @@ pub struct PlayerCityViewDto {
     pub hit_points: Option<i64>,
     /// Complete private state, present only for an owned city.
     pub owned_details: Option<OwnedCityDetailsViewDto>,
+    /// Absent for historical saves without founding order. Preserve their exact receipts.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub origin: Option<CityOriginViewDto>,
 }
 
 /// Complete city state visible only to the owning recipient.

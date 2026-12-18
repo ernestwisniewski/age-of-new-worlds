@@ -62,6 +62,7 @@ fn founding_phase_updates_visibility_and_discovers_contacts() {
         ])
         .expect("fog"),
     )
+    .with_city_founding_order(Some(Vec::new()))
     .with_interaction(interaction.clone())
     .try_build()
     .expect("state");
@@ -73,6 +74,10 @@ fn founding_phase_updates_visibility_and_discovers_contacts() {
     let phase = advance_city_phase(state, &map, rules, std::slice::from_ref(&actor))
         .expect("founding phase");
     assert_eq!(phase.founded_city_ids.len(), 1);
+    assert_eq!(
+        phase.state.city_founding_order(),
+        Some(phase.founded_city_ids.as_slice())
+    );
     assert_eq!(phase.events.len(), 1);
     assert!(phase.state.unit(&founder_id).is_none());
     assert_eq!(phase.state.revision(), StateRevision::new(9));

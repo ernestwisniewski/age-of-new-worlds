@@ -51,6 +51,7 @@ pub struct GameState {
     units: Box<[Unit]>,
     unit_indices_by_position: Box<[usize]>,
     cities: Box<[City]>,
+    city_founding_order: Option<Vec<CityId>>,
     city_territory_indices: Box<[(HexCoord, usize)]>,
     artifacts: Box<[WorldArtifact]>,
     interaction: InteractionState,
@@ -75,6 +76,7 @@ pub struct GameStateBuilder {
     occupancy_policy: UnitOccupancyPolicy,
     units: Vec<Unit>,
     cities: Vec<City>,
+    city_founding_order: Option<Vec<CityId>>,
     artifacts: Vec<WorldArtifact>,
     interaction: InteractionState,
     fog_of_war: FogOfWarState,
@@ -103,6 +105,7 @@ impl GameStateBuilder {
             occupancy_policy,
             units: units.into_iter().collect(),
             cities: Vec::new(),
+            city_founding_order: None,
             artifacts: Vec::new(),
             interaction: InteractionState::default(),
             fog_of_war: FogOfWarState::default(),
@@ -150,6 +153,12 @@ impl GameStateBuilder {
     /// Replaces the empty city collection.
     pub fn with_cities(mut self, values: impl IntoIterator<Item = City>) -> Self {
         self.cities = values.into_iter().collect();
+        self
+    }
+
+    /// Supplies the founding sequence of surviving cities. Older worlds lack this history.
+    pub fn with_city_founding_order(mut self, order: Option<Vec<CityId>>) -> Self {
+        self.city_founding_order = order;
         self
     }
 
@@ -224,6 +233,9 @@ impl GameStateBuilder {
         let unit_indices_by_position =
             unit_position_indices(self.bounds, self.occupancy_policy, &self.units)?;
         let city_territory_indices = city_territory_indices(self.bounds, &self.cities)?;
+        if let Some(order) = &self.city_founding_order {
+            validation::validate_city_founding_order(&self.cities, order)?;
+        }
         validate_artifact_ids(&self.artifacts)?;
         validate_player_references(
             self.match_lifecycle.identity(),
@@ -280,6 +292,7 @@ impl GameStateBuilder {
             units: self.units.into_boxed_slice(),
             unit_indices_by_position: unit_indices_by_position.into_boxed_slice(),
             cities: self.cities.into_boxed_slice(),
+            city_founding_order: self.city_founding_order,
             city_territory_indices: city_territory_indices.into_boxed_slice(),
             artifacts: self.artifacts.into_boxed_slice(),
             interaction: self.interaction,
@@ -406,6 +419,11 @@ impl GameState {
     pub const fn cities(&self) -> &[City] {
         &self.cities
     }
+    /// Returns surviving cities in founding order, or no sequence for older worlds.
+    #[must_use]
+    pub fn city_founding_order(&self) -> Option<&[CityId]> {
+        self.city_founding_order.as_deref()
+    }
     /// Returns artifacts in identifier order.
     #[must_use]
     pub const fn artifacts(&self) -> &[WorldArtifact] {
@@ -519,6 +537,7 @@ impl GameState {
             occupancy_policy: self.occupancy_policy,
             units: self.units.into_vec(),
             cities: self.cities.into_vec(),
+            city_founding_order: self.city_founding_order,
             artifacts: self.artifacts.into_vec(),
             interaction: self.interaction,
             fog_of_war: self.fog_of_war,

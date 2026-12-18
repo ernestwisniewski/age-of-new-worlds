@@ -64,6 +64,9 @@ pub struct GameStateDto {
     pub occupancy_policy: UnitOccupancyPolicyDto,
     pub units: Vec<UnitDto>,
     pub cities: Vec<CityDto>,
+    /// Surviving cities in founding order. Legacy snapshots omit the sequence.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub city_founding_order: Option<Vec<String>>,
     pub artifacts: Vec<WorldArtifactDto>,
     pub field_improvements: Vec<FieldImprovementDto>,
     pub interaction: InteractionStateDto,

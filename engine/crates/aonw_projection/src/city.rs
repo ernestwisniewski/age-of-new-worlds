@@ -87,10 +87,11 @@ pub struct PlayerCityView {
     visible_controlled_hexes: Box<[HexCoord]>,
     hit_points: Option<i64>,
     owned_details: Option<OwnedCityDetailsView>,
+    origin: Option<(Option<PlayerId>, usize)>,
 }
 
 impl PlayerCityView {
-    fn from_city(city: &City, state: &GameState, actor: &PlayerId) -> Self {
+    fn from_city(city: &City, state: &GameState, actor: &PlayerId, order: Option<usize>) -> Self {
         let owned = city.owner_player_id() == actor;
         let visible_controlled_hexes = city
             .controlled_hexes()
@@ -125,9 +126,18 @@ impl PlayerCityView {
             visible_controlled_hexes: visible_controlled_hexes.into_boxed_slice(),
             hit_points: city.hit_points(),
             owned_details,
+            origin: order.map(|index| (city.founding_owner_player_id().cloned(), index)),
         }
     }
 
+    /// Returns the recorded founder and zero-based order among known cities only.
+    /// Historical states without chronology have no origin record.
+    #[must_use]
+    pub fn origin(&self) -> Option<(Option<&PlayerId>, usize)> {
+        self.origin
+            .as_ref()
+            .map(|(founder, index)| (founder.as_ref(), *index))
+    }
     /// Returns city identity.
     #[must_use]
     pub const fn id(&self) -> &CityId {
@@ -201,15 +211,29 @@ impl CityFoundingDraftView {
 }
 
 pub(crate) fn visible_cities(state: &GameState, actor: &PlayerId) -> Vec<PlayerCityView> {
-    state
-        .cities()
+    let known = |city: &&City| {
+        city.owner_player_id() == actor
+            || state.fog_of_war().visibility(actor, city.center()) != FogVisibility::Hidden
+    };
+    let Some(order) = state.city_founding_order() else {
+        return state
+            .cities()
+            .iter()
+            .filter(known)
+            .map(|city| PlayerCityView::from_city(city, state, actor, None))
+            .collect();
+    };
+    // Number only disclosed cities. A gap in the sequence would reveal a hidden settlement.
+    let mut cities: Vec<_> = order
         .iter()
-        .filter(|city| {
-            city.owner_player_id() == actor
-                || state.fog_of_war().visibility(actor, city.center()) != FogVisibility::Hidden
-        })
-        .map(|city| PlayerCityView::from_city(city, state, actor))
-        .collect()
+        .filter_map(|id| state.city(id))
+        .filter(known)
+        .enumerate()
+        .map(|(index, city)| PlayerCityView::from_city(city, state, actor, Some(index)))
+        .collect();
+    // The entity diff and client patch merger both rely on identifier order.
+    cities.sort_unstable_by(|a, b| a.id.cmp(&b.id));
+    cities
 }
 
 pub(crate) fn city_founding_draft(
@@ -222,3 +246,6 @@ pub(crate) fn city_founding_draft(
         .filter(|draft| draft.owner_player_id() == actor)
         .map(CityFoundingDraftView::from_draft)
 }
+
+#[cfg(test)]
+mod tests;

@@ -102,6 +102,7 @@ impl ScenarioDefinition {
             builder = builder.with_economy(economy).with_artifacts(artifacts);
         }
         builder
+            .with_city_founding_order(Some(Vec::new()))
             .try_build()
             .map_err(ScenarioBootstrapError::InvalidState)
     }

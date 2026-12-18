@@ -31,6 +31,7 @@ fn starter_scenario_bootstraps_against_canonical_content() {
     assert_eq!(scenario.map_id(), document.map().map_id());
     assert_eq!(scenario.ruleset_id(), ruleset.ruleset_id());
     assert_eq!(state.units().len(), 1);
+    assert_eq!(state.city_founding_order(), Some([].as_slice()));
 }
 
 #[test]

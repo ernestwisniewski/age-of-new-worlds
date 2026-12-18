@@ -443,3 +443,42 @@ fn unit_and_improvement_identity_tags_are_stable_and_total() {
 fn tag_index(expected: usize) -> u8 {
     u8::try_from(expected).expect("tag index fits u8")
 }
+
+#[test]
+fn founding_history_changes_the_digest_independently_of_registry_order() {
+    use aonw_contract_mapping::decode_game_state;
+
+    let mut source = fixture::complete_state_contract();
+    let legacy = digest_state(&decode_game_state(source.clone()).expect("legacy state"));
+    source.city_founding_order = Some(vec!["city-2".into(), "city-1".into()]);
+    let original = digest_state(&decode_game_state(source.clone()).expect("recorded state"));
+    assert_ne!(original, legacy);
+    source.cities.reverse();
+    assert_eq!(
+        original,
+        digest_state(&decode_game_state(source.clone()).expect("reordered registry"))
+    );
+    source.city_founding_order = Some(vec!["city-1".into(), "city-2".into()]);
+    assert_ne!(
+        original,
+        digest_state(&decode_game_state(source).expect("different sequence"))
+    );
+}
+
+#[test]
+fn empty_founding_history_differs_from_unrecorded_history() {
+    let digest = |order| {
+        let state = GameState::builder(
+            StateRevision::INITIAL,
+            1,
+            HexGridBounds::new(1, 1).expect("bounds"),
+            UnitOccupancyPolicy::Exclusive,
+            [],
+        )
+        .with_city_founding_order(order)
+        .try_build()
+        .expect("state");
+        digest_state(&state)
+    };
+    assert_ne!(digest(None), digest(Some(Vec::new())));
+}

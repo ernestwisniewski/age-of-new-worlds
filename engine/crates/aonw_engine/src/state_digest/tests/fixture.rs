@@ -57,6 +57,7 @@ pub(super) fn complete_state_contract() -> GameStateDto {
         occupancy_policy: UnitOccupancyPolicyDto::FriendlyStacking,
         units: vec![complete_unit()],
         cities: vec![complete_city(), secondary_city()],
+        city_founding_order: None,
         artifacts: vec![
             WorldArtifactDto {
                 id: "artifact-1".to_owned(),

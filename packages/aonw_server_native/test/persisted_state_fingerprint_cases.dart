@@ -15,7 +15,7 @@ enum _FingerprintCase {
   empty,
   missing,
   wrongType,
-  api14,
+  api15,
 }
 
 void _persistedStateFingerprintTests() {
@@ -102,7 +102,7 @@ String _fingerprintFailureCode(_FingerprintCase invalid) => switch (invalid) {
   _FingerprintCase.explicitNull ||
   _FingerprintCase.empty => 'behavior_fingerprint_mismatch',
   _FingerprintCase.missing || _FingerprintCase.wrongType => 'invalid_request',
-  _FingerprintCase.api14 => 'unsupported_api_version',
+  _FingerprintCase.api15 => 'unsupported_api_version',
 };
 
 void _invalidateFingerprint(
@@ -121,8 +121,8 @@ void _invalidateFingerprint(
       request.remove('behaviorFingerprint');
     case _FingerprintCase.wrongType:
       request['behaviorFingerprint'] = 17;
-    case _FingerprintCase.api14:
-      request['apiVersion'] = 14;
+    case _FingerprintCase.api15:
+      request['apiVersion'] = 15;
   }
 }
 

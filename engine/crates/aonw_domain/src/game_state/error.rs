@@ -27,6 +27,8 @@ pub enum GameStateBuildError {
     DuplicateCityId(CityId),
     /// A requested city update does not belong to the aggregate.
     CityNotFound(CityId),
+    /// The founding sequence must contain each surviving city exactly once.
+    InvalidCityFoundingOrder,
     /// A city violates its entity-local numeric or topology invariants.
     InvalidCity {
         /// Invalid city.
@@ -203,6 +205,8 @@ impl core::fmt::Display for GameStateBuildError {
             ),
             Self::DuplicateCityId(id) => write!(formatter, "duplicate city id: {id}"),
             Self::CityNotFound(id) => write!(formatter, "city not found: {id}"),
+            Self::InvalidCityFoundingOrder => formatter
+                .write_str("city founding order must contain each surviving city exactly once"),
             Self::InvalidCity { city_id, error } => {
                 write!(formatter, "city {city_id} is invalid: {error}")
             }

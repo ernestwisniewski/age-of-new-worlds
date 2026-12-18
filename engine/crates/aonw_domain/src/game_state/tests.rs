@@ -391,3 +391,93 @@ fn empty_bound_builder(
     )
     .with_match_lifecycle(lifecycle)
 }
+
+#[test]
+fn founding_sequence_survives_capture_and_forgets_destroyed_cities_before_refounding() {
+    use crate::{
+        CityFoundingStateUpdate, CombatBatchStepUpdate, CombatCityStateChange, CombatState,
+        CombatStateUpdate,
+    };
+
+    let city = |id: &str, col| {
+        City::new(
+            CityId::new(id).expect("id"),
+            PlayerId::new("player-1").expect("owner"),
+            HexCoord::new(col, 0),
+            [],
+        )
+    };
+    let first = city("z", 0);
+    let next = city("a", 1);
+    let start = GameState::builder(
+        StateRevision::INITIAL,
+        1,
+        HexGridBounds::new(2, 1).expect("bounds"),
+        UnitOccupancyPolicy::Exclusive,
+        [],
+    );
+    let founding = |cities| CityFoundingStateUpdate {
+        units: Vec::new(),
+        cities,
+        fog_of_war: FogOfWarState::default(),
+        diplomacy: DiplomacyState::default(),
+    };
+    let founded = start
+        .with_city_founding_order(Some(Vec::new()))
+        .try_build()
+        .expect("initial")
+        .into_after_city_founding(founding(vec![first.clone(), next.clone()]))
+        .expect("founded");
+    assert_eq!(founded.cities()[0].id(), next.id());
+    assert_eq!(
+        founded.city_founding_order().expect("recorded"),
+        [first.id().clone(), next.id().clone()]
+    );
+
+    let captured = first.after_combat(PlayerId::new("player-2").expect("rival"), Some(8));
+    let combat = |cities| CombatStateUpdate {
+        revision: StateRevision::new(1),
+        units: Vec::new(),
+        cities,
+        artifacts: Vec::new(),
+        combat: CombatState::default(),
+        fog_of_war: FogOfWarState::default(),
+        diplomacy: DiplomacyState::default(),
+    };
+    let after_capture = founded
+        .clone()
+        .into_after_combat(combat(vec![next.clone(), captured]))
+        .expect("captured");
+    assert_eq!(
+        after_capture.city_founding_order(),
+        founded.city_founding_order()
+    );
+    let destroyed = after_capture
+        .into_after_combat(combat(vec![next.clone()]))
+        .expect("destroyed");
+    assert_eq!(
+        destroyed.city_founding_order().expect("recorded"),
+        std::slice::from_ref(next.id())
+    );
+
+    let batch = founded
+        .into_combat_resolution_batch()
+        .into_after_step(CombatBatchStepUpdate {
+            unit_changes: Vec::new(),
+            city_changes: vec![CombatCityStateChange::Remove(first.id().clone())],
+            artifact_changes: Vec::new(),
+            diplomacy: DiplomacyState::default(),
+        })
+        .expect("batch destruction");
+    assert_eq!(
+        batch.state().city_founding_order(),
+        destroyed.city_founding_order()
+    );
+    let refounded = destroyed
+        .into_after_city_founding(founding(vec![next.clone(), first.clone()]))
+        .expect("refounded");
+    assert_eq!(
+        refounded.city_founding_order().expect("recorded"),
+        [next.id().clone(), first.id().clone()]
+    );
+}

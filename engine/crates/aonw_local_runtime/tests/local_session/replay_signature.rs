@@ -1,12 +1,11 @@
-use super::{content, request};
+use super::{OpenSession, PlayerId, SaveGameDto, content, decode_game_state, request};
 use aonw_domain::{HexCoord, UnitId};
 use aonw_local_runtime::{LocalRuntime, MoveUnitRequest, UnitActionRequest};
 use sha2::{Digest, Sha256};
 
-#[test]
-fn deterministic_replay_signature_is_stable() {
+fn record(session: OpenSession) -> String {
     let mut runtime = LocalRuntime::default();
-    runtime.open(request()).expect("open");
+    runtime.open(session).expect("open");
     let unit_id = UnitId::new("unit-1").expect("unit id");
     runtime
         .dispatch(&MoveUnitRequest {
@@ -29,7 +28,39 @@ fn deterministic_replay_signature_is_stable() {
         })
         .expect("fortify");
 
-    let replay_json = runtime.export_replay_json().expect("replay");
+    runtime.export_replay_json().expect("replay")
+}
+
+#[test]
+fn new_world_replay_authenticates_the_founding_sequence() {
+    let replay = record(request());
+    assert!(replay.contains(r#""cityFoundingOrder":[]"#));
+    assert_eq!(
+        format!("{:x}", Sha256::digest(replay.as_bytes())),
+        "692c5e791852b3580138a412e72a4dc2ce38be2cf5eb7f7ea9271dcec236d90e"
+    );
+    let (map, rules) = content();
+    LocalRuntime::verify_replay_json(map, rules, &replay).expect("new replay");
+    let stripped = replay.replace(r#""cityFoundingOrder":[],"#, "");
+    let (map, rules) = content();
+    assert!(LocalRuntime::verify_replay_json(map, rules, &stripped).is_err());
+}
+
+#[test]
+fn deterministic_replay_signature_is_stable() {
+    // Bootstrap the old canonical shape, then verify every pre-chronology signature unchanged.
+    let mut runtime = LocalRuntime::default();
+    runtime.open(request()).expect("open");
+    let mut save =
+        SaveGameDto::from_json(&runtime.export_save_json().expect("save")).expect("contract");
+    save.state.city_founding_order = None;
+    let (map, rules) = content();
+    let replay_json = record(OpenSession::from_state(
+        map,
+        rules,
+        decode_game_state(save.state).expect("legacy state"),
+        PlayerId::new("player-1").expect("player id"),
+    ));
     assert!(!replay_json.contains("rngState"));
     assert!(!replay_json.contains("initialRngState"));
     // Current, version-tagged receipts preserve every outcome independently

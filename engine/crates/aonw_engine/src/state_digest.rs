@@ -90,6 +90,14 @@ pub(crate) fn digest_state(state: &GameState) -> StateDigest {
     hash_diplomacy(&mut writer, state.diplomacy());
 
     hash_infrastructure(&mut writer, state.infrastructure());
+    // Append only when recorded so legacy worlds retain their original digest.
+    if let Some(order) = state.city_founding_order() {
+        writer.text("city-founding-order");
+        writer.usize(order.len());
+        for id in order {
+            writer.text(id.as_str());
+        }
+    }
     StateDigest(writer.finish())
 }
 

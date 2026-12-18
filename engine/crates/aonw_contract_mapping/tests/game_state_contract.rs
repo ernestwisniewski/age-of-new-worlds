@@ -25,6 +25,8 @@ use aonw_contracts::{
 };
 use aonw_domain::{FogVisibility, HexCoord, PlayerId, PlayerPair, TurnMode, UnitId};
 
+#[path = "game_state_contract/city_founding_order.rs"]
+mod city_founding_order;
 #[path = "game_state_contract/numeric_invariant_contract.rs"]
 mod numeric_invariant_contract;
 #[path = "game_state_contract/outcome_contract.rs"]
@@ -91,6 +93,7 @@ fn contract() -> GameStateDto {
             carried_artifact_id: None,
         }],
         cities: vec![city()],
+        city_founding_order: None,
         artifacts: vec![
             WorldArtifactDto {
                 id: "artifact-1".to_owned(),

@@ -53,6 +53,16 @@ verify legacy queue isolation and preserved stored resync/idempotency responses.
 
 ## Player snapshots and patches
 
+Deploy client API 52 and native server host API 16 together. In worlds with
+[founding history](engine-persistence.md#city-founding-history) each city in a
+snapshot or patch carries an `origin` record. Its `foundingOwnerPlayerId` is
+nullable. The zero-based `knownOrder` counts only cities disclosed to that
+recipient. Discovering or losing a city can therefore update the positions of
+other known cities in the same patch. Entity lists remain sorted by ID.
+An older world omits `origin` on every city. The client rejects mixed,
+duplicate, out-of-range or unknown origin records after merging the patch.
+Only Flutter chooses which city names receive a star.
+
 Client API 51 replaces the old research profile with `completedTechnologies`
 entries containing `technologyId` and `catalogColumn`. An improvement carries
 `ownedByRecipient` in place of its sprite column. The economy forecast supplies

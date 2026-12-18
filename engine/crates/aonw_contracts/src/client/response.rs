@@ -62,7 +62,8 @@ mod victory;
 mod worker;
 pub use artifact::{PlayerArtifactLocationViewDto, PlayerArtifactViewDto};
 pub use city::{
-    CityExpansionCandidateDto, CityFoundingDraftViewDto, OwnedCityDetailsViewDto, PlayerCityViewDto,
+    CityExpansionCandidateDto, CityFoundingDraftViewDto, CityOriginViewDto,
+    OwnedCityDetailsViewDto, PlayerCityViewDto,
 };
 pub use diplomacy::{
     PlayerDiplomacyViewDto, PlayerDiplomaticMessageViewDto, PlayerDiplomaticProposalViewDto,

@@ -17,7 +17,7 @@ pub use request::{
 };
 pub use response::{
     ActivityTimelinePointDto, AutoExploreOptionDto, BuildingProductionDetailsDto,
-    CityExpansionCandidateDto, CityFoundingDraftViewDto, CityFoundingJobViewDto,
+    CityExpansionCandidateDto, CityFoundingDraftViewDto, CityFoundingJobViewDto, CityOriginViewDto,
     CitySpecializationOptionDto, CityYieldContributionDto, CityYieldContributionKindDto,
     ClientCommandOutcomeDto, ClientCommandRejectionCodeDto, ClientCommandResultDto, ClientErrorDto,
     ClientEventDto, ClientEvidenceDto, ClientFeatureDto, ClientLogisticsEvidenceDto,
@@ -57,7 +57,7 @@ pub use response::{
 };
 
 /// The only client protocol version accepted by this build.
-pub const CLIENT_API_VERSION: u16 = 51;
+pub const CLIENT_API_VERSION: u16 = 52;
 pub use response::ResourceExchangeOfferDto;
 
 /// Largest command series carried by one observed AI response.

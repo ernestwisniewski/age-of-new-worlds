@@ -1,12 +1,27 @@
 use std::collections::BTreeMap;
 
 use crate::{
-    City, CityFoundingDraft, DiplomacyState, FogOfWarState, HexGridBounds, InfrastructureState,
-    InteractionState, MatchIdentity, PendingInteraction, Unit, UnitPosture, WonderRegistry,
-    WonderType, WorldArtifact, WorldArtifactLocation,
+    City, CityFoundingDraft, CityId, DiplomacyState, FogOfWarState, HexGridBounds,
+    InfrastructureState, InteractionState, MatchIdentity, PendingInteraction, Unit, UnitPosture,
+    WonderRegistry, WonderType, WorldArtifact, WorldArtifactLocation,
 };
 
 use super::{GameStateBuildError, UnitOccupancyPolicy};
+
+pub(super) fn validate_city_founding_order(
+    cities: &[City],
+    order: &[CityId],
+) -> Result<(), GameStateBuildError> {
+    if order.len() != cities.len() {
+        return Err(GameStateBuildError::InvalidCityFoundingOrder);
+    }
+    let mut ids = order.iter().collect::<Vec<_>>();
+    ids.sort_unstable();
+    if ids.into_iter().ne(cities.iter().map(City::id)) {
+        return Err(GameStateBuildError::InvalidCityFoundingOrder);
+    }
+    Ok(())
+}
 
 pub(super) fn validate_wonder_hosts(
     cities: &[City],

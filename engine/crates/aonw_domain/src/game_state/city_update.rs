@@ -25,7 +25,7 @@ pub struct CityStateUpdate {
 pub struct CityFoundingStateUpdate {
     /// Complete unit collection after progressing or completing founding jobs.
     pub units: Vec<Unit>,
-    /// Complete city collection, including newly founded cities.
+    /// Complete city collection, with new cities in the order their jobs completed.
     pub cities: Vec<City>,
     /// Visibility recomputed after founders are consumed and cities appear.
     pub fog_of_war: FogOfWarState,
@@ -59,6 +59,18 @@ impl GameState {
     ) -> Result<Self, GameStateBuildError> {
         let mut builder = self.into_builder();
         builder.units = update.units;
+        // Preserve the order of completed jobs before the registry is sorted by ID.
+        if let Some(order) = &mut builder.city_founding_order {
+            for city in &update.cities {
+                if builder
+                    .cities
+                    .binary_search_by(|old| old.id().cmp(city.id()))
+                    .is_err()
+                {
+                    order.push(city.id().clone());
+                }
+            }
+        }
         builder.cities = update.cities;
         builder.fog_of_war = update.fog_of_war;
         builder.diplomacy = update.diplomacy;
