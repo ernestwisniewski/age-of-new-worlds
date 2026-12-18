@@ -156,30 +156,37 @@ final class ResourceBreakdown extends StatelessWidget {
     spacing: 7,
     children: [
       ResourceIcon(kind: kind, color: accent, size: 18),
-      Flexible(
-        flex: 4,
-        child: Semantics(
-          header: true,
-          child: Text(title, style: _titleStyle(accent)),
-        ),
-      ),
-      Transform.rotate(
-        angle: math.pi / 4,
-        child: Container(
-          width: 4,
-          height: 4,
-          color: AonwColorTokens.brandLight.withAlpha(190),
-        ),
-      ),
       Expanded(
-        flex: 3,
-        child: Container(
-          height: 1.2,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [accent.withAlpha(150), accent.withAlpha(0)],
+        child: Row(
+          spacing: 7,
+          children: [
+            Flexible(
+              flex: 4,
+              child: Semantics(
+                header: true,
+                child: Text(title, style: _titleStyle(accent)),
+              ),
             ),
-          ),
+            Transform.rotate(
+              angle: math.pi / 4,
+              child: Container(
+                width: 4,
+                height: 4,
+                color: AonwColorTokens.brandLight.withAlpha(190),
+              ),
+            ),
+            Expanded(
+              flex: 3,
+              child: Container(
+                height: 1.2,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [accent.withAlpha(150), accent.withAlpha(0)],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
       IconButton(
