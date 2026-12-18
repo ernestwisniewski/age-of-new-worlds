@@ -3,7 +3,12 @@ part of 'city_map_layer.dart';
 /// Cached historical 116 × 18 city label. Only the recipient's population is
 /// available. Never infer a capital from order or a health ratio from raw HP.
 final class _CityMarkerLabel {
-  _CityMarkerLabel(String name, int? population, double centerX) {
+  _CityMarkerLabel(
+    String name,
+    int? population,
+    double centerX, {
+    required bool hasHealthBar,
+  }) {
     if (population != null) {
       _population = _layout(
         population.toString(),
@@ -31,8 +36,9 @@ final class _CityMarkerLabel {
       maxWidth: math.max(0, 116 - 12 - reserved),
     );
     final width = math.min(116.0, 12 + _name.width + reserved);
+    final lift = hasHealthBar ? MapMarkerHealthBar.verticalFootprint : 0.0;
     _shape = ui.RRect.fromRectAndRadius(
-      ui.Rect.fromLTWH(centerX - width / 2, -22, width, 18),
+      ui.Rect.fromLTWH(centerX - width / 2, -22 - lift, width, 18),
       const ui.Radius.circular(9),
     );
   }

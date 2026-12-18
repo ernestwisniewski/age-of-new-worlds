@@ -13,6 +13,7 @@ final class CityView {
     required this.center,
     required List<MapHexCoordinate> visibleControlledHexes,
     required this.hitPoints,
+    this.baseHitPoints,
     required this.ownedDetails,
   }) : visibleControlledHexes = List.unmodifiable(visibleControlledHexes);
 
@@ -22,6 +23,10 @@ final class CityView {
   final MapHexCoordinate center;
   final List<MapHexCoordinate> visibleControlledHexes;
   final int? hitPoints;
+
+  /// Public ruleset value before city-specific bonuses. Unknown for
+  /// unrecognized rulesets and views without a session stamp.
+  final int? baseHitPoints;
   final OwnedCityDetailsView? ownedDetails;
 }
 

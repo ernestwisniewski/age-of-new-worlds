@@ -1,8 +1,12 @@
 part of 'player_map_view_mapper_test.dart';
 
+const _standardRulesetHash =
+    'c8bec5b750ded25f60e989dd0e87c6a1a1a7ab87914d574aea830856441ad7ed';
+
 AonwPlayerViewSnapshot _snapshot(
   List<AonwPlayerUnitView> units, {
   String? mapHash,
+  String? rulesetHash,
   AonwPendingActionView? pendingAction,
   List<AonwPlayerCityView> cities = const [],
   List<AonwPlayerArtifactView> artifacts = const [],
@@ -25,7 +29,7 @@ AonwPlayerViewSnapshot _snapshot(
     revision: 7,
     stateDigest: 'b' * 64,
     mapHash: mapHash ?? 'a' * 64,
-    rulesetHash: 'c' * 64,
+    rulesetHash: rulesetHash ?? 'c' * 64,
   ),
   turn: 7,
   turnMode: AonwTurnMode.sequential,

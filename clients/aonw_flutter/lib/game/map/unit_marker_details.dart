@@ -5,11 +5,10 @@ import 'package:flutter/painting.dart';
 import '../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../features/map/presentation/map_palette.dart';
 import '../../features/map/read_model/player_map_view.dart';
+import 'marker_health_bar.dart';
 
 enum MapUnitStateBadge { fortified, healing, skippedTurn, exhausted }
 
-const _healthHeight = 4.0;
-const _healthGap = 6.0;
 const _ownerGap = 2.0;
 const _typeBadgeSize = 15.0;
 const _strokeWidth = 1.0;
@@ -23,8 +22,6 @@ final ui.Paint _goldStrokePaint = ui.Paint()
   ..style = ui.PaintingStyle.stroke
   ..strokeWidth = _strokeWidth;
 final ui.Paint _detailStrokePaint = ui.Paint()..style = ui.PaintingStyle.stroke;
-final ui.Paint _healthBackdropPaint = ui.Paint()
-  ..color = MapPalette.unitHealthBackdrop;
 final ui.Paint _workStrokePaint = ui.Paint()
   ..color = MapPalette.unitWorkBorder
   ..style = ui.PaintingStyle.stroke
@@ -189,11 +186,10 @@ void _paintStatusBars(
   required ui.Color activeColor,
   required double pulse,
 }) {
-  final healthRect = ui.Rect.fromLTWH(
-    center.dx - width / 2,
-    top - _healthGap - _healthHeight,
-    width,
-    _healthHeight,
+  final healthRect = MapMarkerHealthBar.shape(
+    centerX: center.dx,
+    top: top,
+    width: width,
   );
   final badgeRect = ui.Rect.fromCenter(
     center: ui.Offset(
@@ -250,33 +246,13 @@ void _paintStatusBars(
     size: 9.5,
     color: MapPalette.unitGoldLight,
   );
-  _paintHealth(canvas, healthRect, MapUnitMarkerDetails.healthFraction(unit));
-}
-
-void _paintHealth(ui.Canvas canvas, ui.Rect outerRect, double fraction) {
-  final outer = ui.RRect.fromRectAndRadius(
-    outerRect,
-    const ui.Radius.circular(_healthHeight / 2),
+  MapMarkerHealthBar.paint(
+    canvas,
+    healthRect,
+    MapUnitMarkerDetails.healthFraction(unit),
+    fillPaint: _dynamicFillPaint,
+    strokePaint: _detailStrokePaint,
   );
-  final inner = outerRect.deflate(_strokeWidth);
-  final fill = ui.Rect.fromLTWH(
-    inner.left,
-    inner.top,
-    inner.width * fraction,
-    inner.height,
-  );
-  canvas
-    ..drawRRect(outer, _healthBackdropPaint)
-    ..drawRRect(
-      ui.RRect.fromRectAndRadius(fill, ui.Radius.circular(inner.height / 2)),
-      _dynamicFillPaint..color = _healthColor(fraction),
-    )
-    ..drawRRect(
-      outer,
-      _detailStrokePaint
-        ..color = MapPalette.unitTextBright.withAlpha(220)
-        ..strokeWidth = 1,
-    );
 }
 
 void _paintStateBadge(
@@ -413,18 +389,3 @@ ui.Color _stateColor(MapUnitStateBadge badge) => switch (badge) {
   MapUnitStateBadge.skippedTurn => MapPalette.unitTextSecondary,
   MapUnitStateBadge.exhausted => MapPalette.unitTextTertiary,
 };
-
-ui.Color _healthColor(double fraction) {
-  if (fraction >= 0.5) {
-    return ui.Color.lerp(
-      MapPalette.unitWarning,
-      MapPalette.unitSuccess,
-      (fraction - 0.5) / 0.5,
-    )!;
-  }
-  return ui.Color.lerp(
-    MapPalette.unitDanger,
-    MapPalette.unitWarning,
-    fraction / 0.5,
-  )!;
-}

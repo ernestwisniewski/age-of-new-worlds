@@ -18,6 +18,7 @@ import 'map_marker_density.dart';
 import 'map_sprite_catalog.dart';
 import 'map_sprite_frame_binding.dart';
 import 'map_sprite_painter.dart';
+import 'marker_health_bar.dart';
 import 'static_map_layers.dart';
 
 part 'city_marker_label.dart';
@@ -83,7 +84,11 @@ final class MapCityLayerComponent extends Component with HasVisibility {
       if (!marker._paintedClip.contains(offset)) continue;
       if (marker._label!.contains(offset)) return marker._city.id;
       // A closer city can cover a nameplate when zoomed out.
-      if (MapCityComponent._path.contains(offset)) return null;
+      if (MapCityComponent._path.contains(offset) ||
+          (marker._hasHealthBar &&
+              MapCityComponent._healthBar.contains(offset))) {
+        return null;
+      }
     }
     return null;
   }
@@ -227,6 +232,7 @@ final class MapCityComponent extends PositionComponent
   _CityMarkerLabel? _label;
   ui.Rect _paintedClip = ui.Rect.zero;
 
+  bool get _hasHealthBar => (_city.baseHitPoints ?? 0) > 0;
   int? get _population => _controlled ? _city.ownedDetails?.population : null;
   @visibleForTesting
   int? get debugPopulation => _population;
@@ -252,10 +258,16 @@ final class MapCityComponent extends PositionComponent
 
   static final _bounds = ui.Rect.fromLTWH(0, 0, _width, _height);
   static final _path = MapSpritePainter.flatTopHexPath(_bounds);
-  // Include label, selection glow and the badge left of the hex.
+  // The archived width is capped at 62 px for a 120 px city.
+  static final _healthBar = MapMarkerHealthBar.shape(
+    centerX: _bounds.center.dx,
+    top: _bounds.top,
+    width: 62,
+  );
+  // Include the raised label, selection glow and the badge left of the hex.
   static final _visualBounds = ui.Rect.fromLTRB(
     -18,
-    -28,
+    -28 - MapMarkerHealthBar.verticalFootprint,
     _width + 16,
     _height + 16,
   );
@@ -282,6 +294,7 @@ final class MapCityComponent extends PositionComponent
     final controlled = city.ownerPlayerId == actorPlayerId;
     if (_city.name != city.name ||
         _controlled != controlled ||
+        _hasHealthBar != ((city.baseHitPoints ?? 0) > 0) ||
         _population != (controlled ? city.ownedDetails?.population : null)) {
       _label?.dispose();
       _label = null;
@@ -330,11 +343,25 @@ final class MapCityComponent extends PositionComponent
             : const ui.Color(0xB4D4B46A)
         ..strokeWidth = 2.8,
     );
+    if (_hasHealthBar) {
+      // The reference uses public base health, even if a private artifact
+      // raises the effective maximum. Unset current HP means full health.
+      final base = _city.baseHitPoints!;
+      final fraction = ((_city.hitPoints ?? base) / base).clamp(0.0, 1.0);
+      MapMarkerHealthBar.paint(
+        canvas,
+        _healthBar,
+        fraction,
+        fillPaint: _fill,
+        strokePaint: _stroke,
+      );
+    }
     if (_storedArtifact) _paintStoredArtifact(canvas);
     final label = _label ??= _CityMarkerLabel(
       _city.name,
       _population,
       _bounds.center.dx,
+      hasHealthBar: _hasHealthBar,
     );
     label.paint(canvas, _ownerColor, _pulse);
   }

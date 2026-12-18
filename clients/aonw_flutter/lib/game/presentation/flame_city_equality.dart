@@ -7,6 +7,7 @@ bool sameFlameCity(CityView? left, CityView right) {
       left.name == right.name &&
       left.center == right.center &&
       left.hitPoints == right.hitPoints &&
+      left.baseHitPoints == right.baseHitPoints &&
       _sameList(left.visibleControlledHexes, right.visibleControlledHexes) &&
       _sameOwnedDetails(left.ownedDetails, right.ownedDetails);
 }
