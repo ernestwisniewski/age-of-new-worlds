@@ -96,6 +96,14 @@ test-m2-visuals: toolchain-check
 		test/features/map/infrastructure/player_map_view_mapper_test.dart \
 		test/features/production/presentation/production_change_dialog_test.dart \
 		test/features/map/presentation/widgets/map_production_change_test.dart \
+		test/features/cities/infrastructure/native_city_smoke_test.dart \
+		test/features/combat/presentation/ \
+		test/features/map/presentation/widgets/map_attack_toolbar_test.dart \
+		test/features/map/presentation/widgets/map_attack_toolbar_golden_test.dart \
+		test/features/resources/presentation/ \
+		test/features/objectives/presentation/victory_guidance_test.dart \
+		test/game/static_map_layers_test.dart test/game/map_terrain_culling_test.dart \
+		test/game/map_path_regions_test.dart test/game/map_territory_culling_test.dart \
 		test/features/cities/presentation/city_artifacts_panel_test.dart \
 		test/game/city_health_bar_test.dart test/game/city_capital_marker_test.dart \
 		test/features/map/presentation/widgets/flame_static_map_golden_test.dart \
@@ -112,6 +120,7 @@ test-m2-visuals: toolchain-check
 test-reference-m2: test-m2-visuals
 	@python3 -B tool/check_reference_maps.py
 	@FLUTTER="$(FLUTTER)" bash tool/reference/check_m2_visuals.sh $(PUB_GET_FLAGS)
+	@FLUTTER="$(FLUTTER)" bash tool/reference/check_m2_board.sh $(PUB_GET_FLAGS)
 
 test-start-online: toolchain-check dependencies
 	@DART="$(DART)" FLUTTER="$(FLUTTER)" COMPOSE="$(COMPOSE)" tool/run_server_integration.sh public-client

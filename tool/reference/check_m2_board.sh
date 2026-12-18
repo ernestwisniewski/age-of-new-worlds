@@ -15,6 +15,20 @@ git -C "$archive" archive --format=tar "$revision" | tar -xf - -C "$scratch"
 
 # The old renderer can consume a read-only projection without the old engine.
 mv "$scratch/packages/aonw_rust_client/hook/build.dart" "$scratch/unused_build.dart"
+# Expose the private discovery widget only in the disposable archive.
+cat >> "$scratch/lib/game/presentation/widgets/technology/technology_discovery_popup_overlay.dart" <<'DART'
+
+Future<void> showBoardDiscovery(BuildContext context, String player) async {
+  await showGameModal<_TechnologyDiscoveryDialogResult>(
+    context: context,
+    builder: (_) => _TechnologyDiscoveryDialog(
+      technologyId: TechnologyId.mining,
+      playerName: player,
+      gamepadRouter: null,
+    ),
+  );
+}
+DART
 client=clients/aonw_flutter
 mkdir -p "$scratch/test/support"
 cp "$client/test/support/m2_board_fixture.dart" "$scratch/test/support/"

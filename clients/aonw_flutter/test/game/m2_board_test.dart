@@ -1,23 +1,30 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:aonw_flutter/design_system/aonw_theme.dart';
+import 'package:aonw_flutter/design_system/assets/sprite_frame_id.dart';
 import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
 import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
 import 'package:aonw_flutter/features/map/application/map_interaction_state.dart';
+import 'package:aonw_flutter/features/map/presentation/input/map_viewport_intent.dart';
 import 'package:aonw_flutter/features/map/presentation/map_render_snapshot.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view_mode.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
+import 'package:aonw_flutter/features/research/presentation/research_discovery_overlay.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
 import 'package:aonw_flutter/game/map/flame_map_camera.dart';
 import 'package:aonw_flutter/game/map/map_sprite_catalog.dart';
+import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../features/map/presentation/widgets/starter_map_golden_support.dart';
+import '../features/research/discovery_fixture.dart' show firstDiscovery;
 import '../support/m2_board_fixture.dart';
 import '../support/map_test_fixture.dart';
 
-PlayerMapView _player(String hash, bool fog) {
+PlayerMapView _player(String hash, bool fog, {bool discovered = false}) {
   final preview = PlayerMapView.preview(
     actorPlayerId: BoardFixture.player,
     actorColorValue: BoardFixture.color,
@@ -59,7 +66,15 @@ PlayerMapView _player(String hash, bool fog) {
   );
   return PlayerMapView(
     actorPlayerId: preview.actorPlayerId,
-    stamp: preview.stamp,
+    stamp: discovered
+        ? SessionStampView(
+            revision: 1,
+            stateDigest: 'a' * 64,
+            mapHash: hash,
+            rulesetHash: preview.stamp.rulesetHash,
+          )
+        : preview.stamp,
+    recentDiscoveries: [if (discovered) firstDiscovery],
     turnMode: preview.turnMode,
     turnView: preview.turnView,
     participants: preview.participants,
@@ -80,13 +95,42 @@ PlayerMapView _player(String hash, bool fog) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(BoardFixture.fonts);
-  testWidgets('Starter board with all tiles visible and behind fog', (
+  testWidgets('Starter before and after fog and Mining discovery', (
     tester,
   ) async {
     final loaded = await loadStarterMapGoldenFixture(tester);
     final game = AonwFlameGame()..setReducedMotion(true);
-    for (final fog in [false, true]) {
-      final name = fog ? 'fog' : 'visible';
+    final event = ValueNotifier(false);
+    addTearDown(event.dispose);
+    Widget application(Widget board) => MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AonwTheme.dark,
+      locale: const Locale('en'),
+      localizationsDelegates: AonwLocalizations.localizationsDelegates,
+      supportedLocales: AonwLocalizations.supportedLocales,
+      home: Scaffold(
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            board,
+            ValueListenableBuilder<bool>(
+              valueListenable: event,
+              builder: (_, discovered, _) => ResearchDiscoveryOverlay(
+                player: _player(
+                  loaded.map.contentHash,
+                  false,
+                  discovered: discovered,
+                ),
+                session: game,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    for (final name in ['visible', 'fog', 'discovery']) {
+      final fog = name == 'fog';
+      final discovery = name == 'discovery';
       final player = _player(loaded.map.contentHash, fog);
       game.replaceScene(
         MapRenderSnapshot(
@@ -96,21 +140,37 @@ void main() {
           player: player,
         ),
       );
-      if (!fog) {
+      if (name == 'visible') {
         await tester.runAsync(() async {
           final frames = SpriteFrames.createScope();
           addTearDown(frames.dispose);
           await frames.preload([
+            const SpriteFrameId('technology.mining'),
             MapSpriteCatalog.city(player.cities.single),
             ...MapSpriteCatalog.idleUnitFrames(VisibleUnitKind.warrior),
           ]);
           await game.world.tileDetailsLayer.debugPreloadVisibleFrames();
         });
-        await BoardFixture.mount(tester, game);
+        await BoardFixture.mount(
+          tester,
+          game,
+          shell: application,
+          size: BoardFixture.viewport,
+        );
         await tester.runAsync(
           () => game.world.unitLayer
               .componentForUnit('warrior')!
               .debugLoadSprite(),
+        );
+      }
+      if (discovery) {
+        tester.view.physicalSize = BoardFixture.desktop;
+        await tester.pump();
+        game.mapCamera.applyIntent(
+          MapZoomIntent(
+            focalPoint: game.mapCamera.viewportCenter!,
+            factor: BoardFixture.desktopZoom / game.mapCamera.zoom,
+          ),
         );
       }
       game.mapCamera.centerOnWorld(BoardFixture.center);
@@ -123,11 +183,13 @@ void main() {
         game.world.unitLayer.componentForUnit('warrior')!.debugSpriteFrame,
         isNotNull,
       );
+      if (discovery) event.value = true;
       final image = await BoardFixture.capture(
         tester,
         game,
         'board_${name}_current',
         fog: fog,
+        discovery: discovery,
       );
       if (BoardFixture.output.isNotEmpty) {
         await tester.runAsync(() => _compare(image, name));
@@ -158,6 +220,13 @@ Future<void> _compare(ui.Image current, String name) async {
       if (delta > 0) changed++;
       total += delta;
     }
+    if (name == 'discovery') {
+      // The face is opaque. Leave the rounded corners, dimmed shadow and
+      // surrounding terrain to the full-frame comparison below.
+      final panelChanges = _changedPanelPixels(a, b, current.width);
+      expect(panelChanges, 0, reason: 'Archived opaque Mining panel');
+      debugPrint('Mining panel: $panelChanges/105000 different pixels');
+    }
     final pixels = current.width * current.height;
     debugPrint(
       'Starter $name: $changed/$pixels different pixels, '
@@ -166,4 +235,17 @@ Future<void> _compare(ui.Image current, String name) async {
   } finally {
     archived.dispose();
   }
+}
+
+int _changedPanelPixels(Uint8List a, Uint8List b, int width) {
+  final pixelsA = a.buffer.asUint32List(a.offsetInBytes);
+  final pixelsB = b.buffer.asUint32List(b.offsetInBytes);
+  var changed = 0;
+  for (var y = 256; y < 466; y++) {
+    for (var x = 390; x < 890; x++) {
+      final index = y * width + x;
+      if (pixelsA[index] != pixelsB[index]) changed++;
+    }
+  }
+  return changed;
 }

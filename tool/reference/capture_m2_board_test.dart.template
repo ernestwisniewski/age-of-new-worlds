@@ -1,8 +1,14 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:aonw/game/domain/game_state.dart';
 import 'package:aonw/game/presentation/engine/game_renderer.dart';
+import 'package:aonw/game/presentation/widgets/technology/technology_discovery_popup_overlay.dart';
+import 'package:aonw/l10n/generated/app_localizations.dart';
+import 'package:aonw/shared/assets/sprite_frame_id.dart';
+import 'package:aonw/shared/assets/sprite_frames.dart';
+import 'package:aonw/shared/theme/game_ui_theme.dart';
 import 'package:aonw_core/domain.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
@@ -84,37 +90,79 @@ GameClientState _state(bool fog) {
   );
 }
 
+Widget _application(Widget board) => MaterialApp(
+  debugShowCheckedModeBanner: false,
+  locale: const Locale('en'),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  theme: ThemeData(
+    brightness: Brightness.dark,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: GameUiTheme.gold,
+      brightness: Brightness.dark,
+      surface: GameUiTheme.surface,
+    ),
+    fontFamily: GameUiTheme.bodyFont,
+    scaffoldBackgroundColor: GameUiTheme.bg,
+    useMaterial3: true,
+  ),
+  home: Scaffold(body: board),
+);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(BoardFixture.fonts);
-  for (final fog in [false, true]) {
-    final name = fog ? 'fog' : 'visible';
+  for (final name in ['visible', 'fog', 'discovery']) {
+    final fog = name == 'fog';
+    final discovery = name == 'discovery';
+    final size = discovery ? BoardFixture.desktop : BoardFixture.viewport;
+    final zoom = discovery ? BoardFixture.desktopZoom : 1.0;
     testWidgets('archived Starter board $name', (tester) async {
       final game = GameRenderer(
         mapData: _starter(),
         onCommand: (_) async {},
         reduceMotion: true,
       );
-      await BoardFixture.mount(tester, game);
+      if (discovery) {
+        await tester.runAsync(
+          () =>
+              SpriteFrames.preload([const SpriteFrameId('technology.mining')]),
+        );
+      }
+      await BoardFixture.mount(
+        tester,
+        game,
+        shell: discovery ? _application : null,
+        size: size,
+      );
       game
         ..applyStateWithoutCameraFocus(
           _state(fog),
           currentTurn: BoardFixture.turn,
         )
-        ..setZoom(1);
+        ..setZoom(zoom);
       const center = BoardFixture.center;
       game.camera.viewfinder.position = Vector2(
-        center.x - BoardFixture.viewport.width / 2,
-        center.y - BoardFixture.viewport.height / 2,
+        center.x - size.width / (2 * zoom),
+        center.y - size.height / (2 * zoom),
       );
       game.stepEngine(stepTime: 0);
       await BoardFixture.settle(tester, game);
       expect(game.unitMarkerPositionForTesting('warrior'), isNotNull);
+      if (discovery) {
+        unawaited(
+          showBoardDiscovery(
+            tester.element(find.byType(Scaffold)),
+            BoardFixture.player,
+          ),
+        );
+      }
       await BoardFixture.capture(
         tester,
         game,
         'board_${name}_archive',
         fog: fog,
+        discovery: discovery,
       );
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
