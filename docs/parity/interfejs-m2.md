@@ -1,53 +1,107 @@
-# M2. Przygotowanie wyprawy, mapa i wyjście z gry
+# M2. Expedition setup, map controls and unit orders
 
-Stan z 18 grudnia 2026 r. Punktem odniesienia jest archiwum `aonw` w wersji `c6473641`. Zmiany dotyczą klienta Flutter po [przywróceniu startu na pięciu mapach](start-m0-m1.md) w `261a122f`. Nie zmieniają protokołu, formatu zapisu ani zasad rozgrywki.
+This 18 December 2026 report covers work since [playable starts on all five maps](start-m0-m1.md) in `261a122f`. The reference is the archived `aonw` project at `c6473641`. The setup, map and dialog changes are local to Flutter. The A1 work also changes the unit action query shared by the client and server. The save format and gameplay rules remain unchanged.
 
-## Od menu do mapy
+## From the main menu to the map
 
-W trybach Single i Hotseat wróciły tło i nagłówek wyprawy, dwa etapy, karty w rozwijanym wyborze mapy oraz stały pasek na dole. Tryb nadal wybiera się w menu głównym. Zachowano nowe ustawienia, w tym skład i parametry AI. Rozmieszczenie przycisków zależy od szerokości dostępnej w oknie gry.
+Single Player and Hotseat use the expedition background and heading, a two-step setup, map cards in an expandable picker and a fixed bottom bar. Players still choose the mode in the main menu and keep the newer settings, including AI slots and parameters. The buttons adapt to the available window width.
 
-| Przygotowanie | Pierwsza tura na Starterze | Powrót do menu |
+| Expedition setup | First turn on Starter | Return to the menu |
 |---|---|---|
-| ![Plan wyprawy](../../clients/aonw_flutter/test/features/local_game/presentation/goldens/setup_singlePlayer_phone.png) | ![Zaznaczony wojownik](m2/starter_phone.png) | ![Zapis i wyjście](m2/exit_phone.png) |
+| ![Expedition plan](../../clients/aonw_flutter/test/features/local_game/presentation/goldens/setup_singlePlayer_phone.png) | ![Selected warrior](m2/starter_phone.png) | ![Save and exit](m2/exit_phone.png) |
 
-Dwa ostatnie kadry pochodzą z testu Fluttera na macOS ARM64 z natywnym silnikiem Rust i widokiem 390 × 844. [Archiwalny kadr](reference-map/phone_map.png) przedstawia późniejszą turę z miastem. Do porównania całego ekranu trzeba jeszcze odtworzyć tę samą turę, kamerę, widoczność i zaznaczenie.
+The last two images come from a Flutter test on macOS ARM64 with the native Rust engine and a 390 × 844 viewport. The [archived screenshot](reference-map/phone_map.png) shows a later turn with a city. A full-screen comparison still requires the same turn, camera, visibility and selection.
 
-- Przycisk Menu wrócił do lewego górnego rogu. Pasek zasobów rezerwuje dla niego miejsce. Boczny pasek zachowuje kolejność podstawowych ikon i udostępnia nowsze akcje.
-- [Wyjście z gry](../../clients/aonw_flutter/test/app/navigation/aonw_router_map_exit.dart) pozwala zapisać lokalną partię, zrezygnować z zapisu albo wrócić na mapę. Błąd zapisu zostawia gracza w oknie z możliwością ponowienia. W grze online okno podaje stan połączenia przy otwarciu i ukrywa lokalny zapis.
-- [Zamknięcie badań](../../clients/aonw_flutter/test/features/map/application/map_coordinator_turn_research_test.dart) i przejście do innego panelu zmieniają tylko stan Fluttera. Gracz nadal może wrócić do wymaganej decyzji. Samo przejście nie wysyła rozkazu ani nie zwiększa rewizji meczu.
+- The Menu button sits in the upper left. The resource bar reserves space for it. The side toolbar keeps the original core icons in order and includes the newer actions.
+- The [exit dialog](../../clients/aonw_flutter/test/app/navigation/aonw_router_map_exit.dart) lets local players save and exit, leave without saving or return to the map. A save error keeps the dialog open for another attempt. Online, the dialog reports connection status at the time it opens and hides the local save option.
+- [Closing research](../../clients/aonw_flutter/test/features/map/application/map_coordinator_turn_research_test.dart) or switching panels changes only Flutter state. The required decision remains available. Navigation sends no command and leaves the match revision unchanged.
 
-## Zgodność map i oznaczeń
+## Maps and markers
 
-| Zakres | Wynik |
-|---|---|
-| [Dane pięciu map](../../tool/check_reference_maps.py) | 2624 heksy i 11 celów. Trzy pola terenu wyliczane przez Rust sprawdza osobno [test natywnego odczytu](../../clients/aonw_flutter/test/features/map/infrastructure/native_reference_maps_test.dart). |
-| Tekstury | Na Dravonii, Terenos i Verdantii 16 stron JPEG ma identyczną zawartość i położenie. Sześć stron Myranth zachowuje poprawkę dolnego brzegu dla nieparzystych kolumn oraz archiwalne próbki koloru wszystkich 475 heksów. Starter nie miał tekstury JPEG w archiwum. |
-| Geometria | Przywrócono grubość siatki, pojedyncze rysowanie wspólnych krawędzi i ściany wysokości w trybie graficznym. W trybie kafelkowym obrys pokrywa się z mgłą i obszarem kliknięcia. Archiwalne przesunięcie powierzchni o 7,44 px przy powiększeniu 1 powodowało rozbieżność na krawędziach. |
-| [Oznaczenia](../../clients/aonw_flutter/test/game/map_marker_parity_test.dart) | 43 powiązania ikon terenu i zasobów. Dziesięć renderów RGBA 160 × 96 zgodnych piksel po pikselu z archiwum na tym samym Macu przy ograniczonym ruchu. Obejmują zaznaczenie, ruch, blokadę, atak, zakładanie miasta, pracę robotnika, handel, eksploatowane pole, inspekcję i ekspansję. |
-| Jednostki i [miasta](../../clients/aonw_flutter/test/game/city_marker_label_test.dart) | Przywrócono wygląd pasków zdrowia jednostek, ikony stanów, oznaczenie artefaktu, skalowanie przy zmianie powiększenia i etykietę z nazwą miasta. Liczbę mieszkańców widzi właściciel. |
+The [map comparison](../../tool/check_reference_maps.py) covers 2,624 hexes and 11 objectives. A [native map test](../../clients/aonw_flutter/test/features/map/infrastructure/native_reference_maps_test.dart) checks the three fields Rust now derives for each hex, `displayTerrain`, `yieldTerrain` and `terrains`.
 
-## Kliknięcie etykiety miasta
+| Map | Hexes | Objectives | Texture comparison |
+|---|---:|---:|---|
+| Starter | 49 | 1 | Generated texture. The archive had no JPEG for this map. |
+| Dravonia | 1,200 | 4 | Six JPEG pages match the archived bytes and placement. |
+| Myranth | 475 | 2 | Six repacked pages correct the lower edge of odd columns. All 475 hexes retain the archived color samples. |
+| Terenos | 300 | 2 | Four JPEG pages match the archived bytes and placement. |
+| Verdantia | 600 | 2 | Six JPEG pages match the archived bytes and placement. |
 
-Gracz może kliknąć nazwę nad miastem, nawet gdy pod napisem znajduje się sąsiedni heks. W zwykłym trybie nazwa wybiera miasto, także przy obecności garnizonu. Podczas wyboru celu rozkazu klient kieruje kliknięcie na pole miasta. Wybór z palety otwartej nad mapą ma pierwszeństwo przed etykietą.
+The graphical map restores the original grid thickness and elevation walls. It draws shared edges once. In tile mode, the outline follows the fog boundary and hit area. The archived surface offset of 7.44 px at 1× zoom caused a mismatch at the edges.
 
-[Geometria etykiety](../../clients/aonw_flutter/test/game/city_marker_label_test.dart) uwzględnia szerokość nazwy, zaokrąglenia, powiększenie, kolejność rysowania i przycięcie widoku. [Test wejścia](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_city_label_input_test.dart) sprawdza zaznaczenie miasta w dwóch trybach kamery, odrzucenie nieaktualnego identyfikatora oraz wybór trasy kupca.
+The [marker tests](../../clients/aonw_flutter/test/game/map_marker_parity_test.dart) cover 43 terrain and resource icon mappings. Ten 160 × 96 RGBA renders matched the archive pixel for pixel on the same Mac with reduced motion enabled. They cover selection, movement, blocked movement, attack, city founding, worker activity, trade, a worked hex, inspection and expansion.
 
-## Zmiana produkcji
+Units again show health bars, status icons and an artifact marker that scale with zoom. [City labels](../../clients/aonw_flutter/test/game/city_marker_label_test.dart) show the city name. Only the owner sees the population.
 
-[Okno potwierdzenia](../../clients/aonw_flutter/lib/features/production/presentation/production_change_dialog.dart) otwiera się przy zmianie zadania, jeśli miasto ma już wkład w produkcję lub rezerwację surowców. [Silnik](../../engine/crates/aonw_engine/src/production/commands.rs) przenosi dotychczasowy wkład na nowy cel. Gracz widzi zwalniane zasoby, nową rezerwację i ilości pozostałe w magazynie. Prezentacja korzysta z wariantów i bilansu gracza przekazanych przez Rust.
+## A1. Active unit orders in the HUD
 
-Archiwum pomijało ponowny wybór tej samej jednostki. Nowy klient pozwala wybrać inny wariant jej zaopatrzenia i potwierdzić zmianę rezerwacji. Identyczny wybór pozostaje bez skutku. Przyspieszanie produkcji oraz ustawienie specjalizacji zachowują własne akcje.
+Flutter now chooses which order to show when several activities coexist. The [Rust query](../../engine/crates/aonw_engine/src/unit_action_options.rs) checks general cancellation, worker job cancellation and worker assignment cancellation independently. Client API 49 and server host API 13 replace the single `activeOrder` field with separate rejection codes for the two worker commands. [ADR 0015](../adr/0015-unit-order-priority.md) explains the contract change. See [active unit orders](active-unit-orders.md) for cancellation and movement details.
 
-- [Test mapy](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_production_change_test.dart) sprawdza zamknięcie przyciskiem, klawiszem Esc i padem. Katalog zostaje otwarty. Dopiero zatwierdzenie wysyła zlecenie.
-- [Test wariantów](../../clients/aonw_flutter/test/features/production/presentation/production_change_preview_test.dart) sprawdza rozliczenie magazynu, ochronę przed powtórnym zatwierdzeniem i unieważnienie wyboru po zmianie danych.
-- [Test okna](../../clients/aonw_flutter/test/features/production/presentation/production_change_dialog_test.dart) obejmuje sześć języków, obie orientacje ekranu i tekst w skali 200%.
+The [Flutter priority rule](../../clients/aonw_flutter/lib/features/unit_actions/read_model/active_unit_orders.dart) combines those results with the selected player's view of the unit at the same revision. The first matching activity supplies the [toolbar button](../../clients/aonw_flutter/lib/features/unit_actions/presentation/active_unit_order_toolbar.dart).
 
-## Jak sprawdzić
+1. A pending action for the selected unit, such as choosing an attack target or a merchant destination.
+2. A city founding draft or an ongoing founding order.
+3. Automatic exploration by a scout or automatic work by a worker.
+4. A worker's current job, then its assignment.
+5. Artifact excavation.
+6. Fortification, shown as healing when the fortified unit is injured.
 
-- `make test-reference-start` porównuje mapy z przypiętą rewizją w sąsiednim katalogu `aonw` i uruchamia testy archiwum w tymczasowej kopii. Inną lokalizację wskazuje `AONW_REFERENCE_REPO`.
-- `make test-start` uruchamia m.in. natywny odczyt map, testy oznaczeń i etykiet miast oraz przejście od menu do pierwszego rozkazu. Nie wymaga archiwum.
-- `make flutter-client-check` sprawdza również obrazy przygotowania wyprawy, sceny Flame i powtórek, analizę statyczną i granice warstw. `make generated-code-check` sprawdza generowane pliki, w tym sześć wersji językowych.
+Imported units can carry work outside their usual role. Those activities retain their own cancellation commands after the standard choices. Queued movement, reversible turn skips and saved trade routes keep their ordinary controls.
 
-## Dalsze prace
+A blocked primary action stays visible and disabled. For example, when a worker has both a job and an assignment, a blocked job cancellation cannot end the assignment or clear all orders. The [priority tests](../../clients/aonw_flutter/test/features/unit_actions/read_model/active_unit_orders_test.dart) cover overlapping activities. The [callback tests](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_active_order_callback_test.dart) check that a double tap sends one command and a stale control sends none after a selection change or reload.
 
-Pozostają punkty A1 i A2 z [planu migracji](plan-migracji.md) oraz weryfikacja zaopatrzenia. Do pokazania stolicy i proporcjonalnego paska zdrowia miasta potrzebne są wiarygodne dane o statusie stolicy i maksymalnym zdrowiu. Osobnego porównania wymaga animacja lupy przy pełnym ruchu.
+### Caption comparison
+
+**72 of 72 captions matched the archive exactly.** The comparison checked 12 generated Flutter strings per language against the corresponding `selectionAction…` entries in the archived `lib/l10n/app_*.arb` files for Dutch, English, French, German, Polish and Spanish.
+
+| Controls | Captions checked per language |
+|---|---:|
+| General cancellation, also used for city founding | 1 |
+| Cancel attack, worker construction, trade route selection, merchant travel or troop merge | 5 |
+| End a worker assignment | 1 |
+| Stop automatic exploration, automatic work or excavation | 3 |
+| Stop healing or fortifying | 2 |
+
+The [caption tests](../../clients/aonw_flutter/test/features/unit_actions/presentation/active_unit_order_caption_cases.dart) measure these labels at 100% and 200% in each language with the packaged Cinzel font. All 144 combinations fit their button. At normal scale the Polish assignment label uses part of the trailing padding, as in the original chip. This restores the full “Zakończ pracę” caption.
+
+### Visual reference
+
+![Five Polish controls rendered by the archived client](../../clients/aonw_flutter/test/features/unit_actions/presentation/goldens/archived_active_orders_pl.png)
+
+The [reference test](../../clients/aonw_flutter/test/features/unit_actions/presentation/active_unit_order_layout_cases.dart) uses a 400 × 480 image from the archived `SelectionCommandChip` at `c6473641`. Its five rows show cancellation, stopping healing, cancelling construction, ending an assignment and disabled construction cancellation. Both clients rendered each control centered in a 400 × 96 row on `#0A0A0F` with the same fonts, Polish locale, 1× pixel ratio and 100% text scaling. All 192,000 pixels matched on macOS ARM64. The reference PNG has SHA-256 `5eb2033f7386c3585ee2001e36d6e6dcfb5892845f0a6366d2023d286d0cb6c5`.
+
+The [toolbar screenshots](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_active_order_toolbar_golden_test.dart) separately check the current client at 200% on phone, landscape and desktop layouts. The comparison above covers the five isolated controls. Full HUD scenes, long-press descriptions and physical device rendering still need independent comparisons.
+
+## Selecting a city by its label
+
+Players can tap the name above a city even when it overlaps a neighboring hex. In normal selection mode the name opens the city, including when a garrison occupies it. While choosing an order target, Flutter directs the tap to the city's hex. An open map palette takes precedence over the label.
+
+The [label geometry tests](../../clients/aonw_flutter/test/game/city_marker_label_test.dart) cover name width, rounded corners, zoom, drawing order and viewport clipping. The [input test](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_city_label_input_test.dart) checks city selection in two camera modes, rejection of a stale identifier and merchant route selection.
+
+<a id="zmiana-produkcji"></a>
+
+## Changing production
+
+The [confirmation dialog](../../clients/aonw_flutter/lib/features/production/presentation/production_change_dialog.dart) opens when the player switches a city's production target after investing production or reserving resources. The [engine](../../engine/crates/aonw_engine/src/production/commands.rs) carries existing progress over to the new target. Flutter uses the options and player balances provided by Rust to show the resources released, the new reservation and the remaining stock.
+
+The archived client ignored a second selection of the same unit. Players can now choose a different supply option for that unit and confirm the revised reservation. Selecting the identical option has no effect. Rushing production and setting a specialization remain separate actions.
+
+- The [map test](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_production_change_test.dart) checks dismissal by button, Escape and gamepad. The catalog stays open. Only confirmation sends the command.
+- The [supply option tests](../../clients/aonw_flutter/test/features/production/presentation/production_change_preview_test.dart) cover stock calculations, duplicate confirmation and invalidating a choice when its underlying data changes.
+- The [dialog test](../../clients/aonw_flutter/test/features/production/presentation/production_change_dialog_test.dart) covers six languages, both screen orientations and 200% text scaling.
+
+## Verification
+
+The 18 December A1 run on macOS ARM64 passed 930 Rust tests, 182 engine SDK tests and 3,287 Flutter tests. The server checks passed 45 native package tests, 118 server tests and 64 integration tests against an isolated PostgreSQL database. The live Serverpod journey also passed. The start suite reached the first founding order from the menu on all five maps. These suites overlap and their counts should be read separately.
+
+The [performance review](../performance-benchmarks.md#unit-order-priority-review-2026-12-18) covers 300 workloads. Both runs agreed on the stable metrics. The workloads exclude the selected-unit action query, so they cannot establish its latency.
+
+- `make test-reference-start` compares the maps with the pinned revision in the adjacent `aonw` directory and runs archive tests in a temporary copy. Set `AONW_REFERENCE_REPO` to use a different location.
+- `make test-start` covers native map loading, markers, city labels and the path from the main menu to the first order. It runs without the archive.
+- `make flutter-client-check` also checks expedition setup screenshots, Flame scenes, replays, static analysis and architectural boundaries.
+- `make generated-code-check` checks generated files, including all six localizations.
+
+## Remaining work
+
+The next items in the [migration plan](plan-migracji.md) include A2 and supply verification. Showing a capital marker and a proportional city health bar requires reliable data about capital status and maximum city health. The magnifier animation still needs a separate comparison with full motion enabled.
