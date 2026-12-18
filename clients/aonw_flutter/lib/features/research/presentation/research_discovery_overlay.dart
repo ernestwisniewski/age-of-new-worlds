@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/assets/sprite_frame_id.dart';
 import '../../../design_system/widgets/aonw_button.dart';
+import '../../../design_system/widgets/aonw_modal_heading.dart';
 import '../../../design_system/widgets/aonw_modal_surface.dart';
 import '../../../design_system/widgets/aonw_sprite_thumbnail.dart';
 import '../../../l10n/l10n.dart';

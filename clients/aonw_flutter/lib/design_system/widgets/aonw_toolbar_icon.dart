@@ -41,6 +41,7 @@ enum AonwToolbarIconData {
   checkCircle(_checkCirclePaths),
   cityFilled(_cityFilledPaths, filled: true),
   economy(_statsPaths),
+  diplomacy(_diplomacyPaths),
   skipTurn(_skipPaths),
   foundCity(_flagPaths, filled: true),
   population(_populationPaths),
@@ -50,7 +51,8 @@ enum AonwToolbarIconData {
   hourglass(_hourglassPaths),
   arrowRight(_arrowRightPaths),
   chevronUp(_chevronUpPaths),
-  chevronDown(_chevronDownPaths);
+  chevronDown(_chevronDownPaths),
+  warning(_warningPaths);
 
   const AonwToolbarIconData(
     this._buildPaths, {

@@ -221,3 +221,31 @@ List<Path> _chevronDownPaths() => [
     ..lineTo(12, 15)
     ..lineTo(18, 9),
 ];
+
+List<Path> _diplomacyPaths() => [
+  Path()
+    ..moveTo(7, 12)
+    ..lineTo(10, 9)
+    ..lineTo(13, 12),
+  Path()
+    ..moveTo(11, 10)
+    ..lineTo(13, 8)
+    ..lineTo(17, 12),
+  Path()
+    ..moveTo(3, 12)
+    ..lineTo(7, 8)
+    ..lineTo(11, 12)
+    ..lineTo(7, 16)
+    ..close(),
+  Path()
+    ..moveTo(21, 12)
+    ..lineTo(17, 8)
+    ..lineTo(13, 12)
+    ..lineTo(17, 16)
+    ..close(),
+  Path()
+    ..moveTo(8, 16)
+    ..lineTo(10, 18)
+    ..cubicTo(11, 19, 13, 19, 14, 18)
+    ..lineTo(16, 16),
+];

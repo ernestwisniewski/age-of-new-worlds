@@ -3154,6 +3154,112 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
+  String get gameOutcomeVictoryTitle => 'Victoria';
+
+  @override
+  String get gameOutcomeDefeatTitle => 'Derrota';
+
+  @override
+  String get gameOutcomeDrawTitle => 'Empate';
+
+  @override
+  String get gameOutcomeCompleteTitle => 'Fin de la partida';
+
+  @override
+  String get gameOutcomeConditionConquest => 'Conquista';
+
+  @override
+  String get gameOutcomeConditionScore => 'Puntuación';
+
+  @override
+  String get gameOutcomeConditionScoreDraw => 'Empate por puntuación';
+
+  @override
+  String get gameOutcomeConditionDomination => 'Dominación';
+
+  @override
+  String get gameOutcomeConditionResignation => 'Rendición';
+
+  @override
+  String get gameOutcomeConquestNoWinner => 'Queda un imperio en el mapa.';
+
+  @override
+  String gameOutcomeConquestWinner(String winner) {
+    return '$winner es el último imperio en el mapa.';
+  }
+
+  @override
+  String get gameOutcomeScoreNoWinner =>
+      'El límite de turnos decidió el resultado.';
+
+  @override
+  String gameOutcomeScoreWinner(String winner) {
+    return '$winner gana tras el límite de turnos.';
+  }
+
+  @override
+  String get gameOutcomeScoreDrawSubtitle =>
+      'Límite de turnos alcanzado. La puntuación más alta está empatada.';
+
+  @override
+  String get gameOutcomeDominationNoWinner => 'Se mantuvo el control del mapa.';
+
+  @override
+  String gameOutcomeDominationWinner(String winner) {
+    return '$winner mantiene la dominación territorial.';
+  }
+
+  @override
+  String get gameOutcomeResignationNoWinner =>
+      'La partida terminó por rendición.';
+
+  @override
+  String gameOutcomeResignationWinner(String winner) {
+    return '$winner gana tras la rendición de los demás imperios.';
+  }
+
+  @override
+  String get gameOutcomeWinnerMetric => 'Ganador';
+
+  @override
+  String get gameOutcomeConditionMetric => 'Condición';
+
+  @override
+  String get gameOutcomeEliminationMetric => 'Eliminación';
+
+  @override
+  String get gameOutcomeMapControlMetric => 'Control del mapa';
+
+  @override
+  String get gameOutcomeHoldMetric => 'Mantenimiento';
+
+  @override
+  String get gameOutcomeThresholdMetric => 'Umbral';
+
+  @override
+  String gameOutcomeTurnsValue(int held, int required) {
+    return '$held/$required turnos';
+  }
+
+  @override
+  String get returnToMenuAction => 'Volver al menú';
+
+  @override
+  String get researchDetails => 'Detalles';
+
+  @override
+  String get gameOutcomeExhibition => 'Gran Exposición del Patrimonio';
+
+  @override
+  String gameOutcomeCulturalWinner(String winner) {
+    return '$winner ha completado la Gran Exposición del Patrimonio.';
+  }
+
+  @override
+  String get gameOutcomeCulturalNoWinner =>
+      'La Gran Exposición del Patrimonio ha concluido.';
+
+  @override
   String outcomePresentationText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
       'victory': 'Victoria',
@@ -4392,4 +4498,29 @@ class AonwLocalizationsEs extends AonwLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get diplomacyIncomingProposalTitle => 'Nueva propuesta';
+
+  @override
+  String get diplomacyIncomingMessageTitle => 'Nuevo despacho';
+
+  @override
+  String diplomacyIncomingFrom(String playerName) {
+    return 'De: $playerName';
+  }
+
+  @override
+  String get diplomacyEncounterEyebrow => 'Civilización encontrada';
+
+  @override
+  String diplomacyEncounterBody(String civilizationName) {
+    return 'La civilización de $civilizationName ha aparecido en el horizonte. Un nuevo vecino, rival o futuro aliado forma ahora parte de tu mundo.';
+  }
+
+  @override
+  String get diplomacyNoticeOk => 'OK';
+
+  @override
+  String get diplomacyHideEncounters => 'Ocultar encuentros en esta partida';
 }

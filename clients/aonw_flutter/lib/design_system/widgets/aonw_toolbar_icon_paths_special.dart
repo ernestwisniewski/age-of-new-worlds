@@ -272,3 +272,18 @@ List<Path> _arrowRightPaths() => [
     ..lineTo(19, 12)
     ..lineTo(12, 19),
 ];
+
+List<Path> _warningPaths() => [
+  Path()
+    ..moveTo(12, 3)
+    ..lineTo(21, 20)
+    ..lineTo(3, 20)
+    ..lineTo(12, 3)
+    ..close(),
+  Path()
+    ..moveTo(12, 9)
+    ..lineTo(12, 14),
+  Path()
+    ..moveTo(12, 17)
+    ..lineTo(12, 17.2),
+];

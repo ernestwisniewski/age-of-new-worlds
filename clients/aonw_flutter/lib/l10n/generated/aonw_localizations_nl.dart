@@ -3147,6 +3147,113 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String get gameOutcomeVictoryTitle => 'Overwinning';
+
+  @override
+  String get gameOutcomeDefeatTitle => 'Verlies';
+
+  @override
+  String get gameOutcomeDrawTitle => 'Tekenen';
+
+  @override
+  String get gameOutcomeCompleteTitle => 'Spel voorbij';
+
+  @override
+  String get gameOutcomeConditionConquest => 'Verovering';
+
+  @override
+  String get gameOutcomeConditionScore => 'Scoren';
+
+  @override
+  String get gameOutcomeConditionScoreDraw => 'Score gelijkspel';
+
+  @override
+  String get gameOutcomeConditionDomination => 'Overheersing';
+
+  @override
+  String get gameOutcomeConditionResignation => 'Opgave';
+
+  @override
+  String get gameOutcomeConquestNoWinner =>
+      'Eén imperium blijft op de kaart staan.';
+
+  @override
+  String gameOutcomeConquestWinner(String winner) {
+    return '$winner is het laatste imperium op de kaart.';
+  }
+
+  @override
+  String get gameOutcomeScoreNoWinner =>
+      'De beurtlimiet bepaalde het resultaat.';
+
+  @override
+  String gameOutcomeScoreWinner(String winner) {
+    return '$winner wint na de beurtlimiet.';
+  }
+
+  @override
+  String get gameOutcomeScoreDrawSubtitle =>
+      'Draailimiet bereikt. De hoogste score is gelijk.';
+
+  @override
+  String get gameOutcomeDominationNoWinner => 'Kaartcontrole werd gehouden.';
+
+  @override
+  String gameOutcomeDominationWinner(String winner) {
+    return '$winner heeft territoriale overheersing.';
+  }
+
+  @override
+  String get gameOutcomeResignationNoWinner =>
+      'De wedstrijd eindigde door opgave.';
+
+  @override
+  String gameOutcomeResignationWinner(String winner) {
+    return '$winner wint nadat de andere rijken zich hebben teruggetrokken.';
+  }
+
+  @override
+  String get gameOutcomeWinnerMetric => 'Winnaar';
+
+  @override
+  String get gameOutcomeConditionMetric => 'Voorwaarde';
+
+  @override
+  String get gameOutcomeEliminationMetric => 'Eliminatie';
+
+  @override
+  String get gameOutcomeMapControlMetric => 'Kaartcontrole';
+
+  @override
+  String get gameOutcomeHoldMetric => 'Uitstel';
+
+  @override
+  String get gameOutcomeThresholdMetric => 'Drempelwaarde';
+
+  @override
+  String gameOutcomeTurnsValue(int held, int required) {
+    return '$held/$required bochten';
+  }
+
+  @override
+  String get returnToMenuAction => 'Terug naar menu';
+
+  @override
+  String get researchDetails => 'Details';
+
+  @override
+  String get gameOutcomeExhibition => 'Grote Erfgoedtentoonstelling';
+
+  @override
+  String gameOutcomeCulturalWinner(String winner) {
+    return '$winner heeft de Grote Erfgoedtentoonstelling voltooid.';
+  }
+
+  @override
+  String get gameOutcomeCulturalNoWinner =>
+      'De Grote Erfgoedtentoonstelling is afgelopen.';
+
+  @override
   String outcomePresentationText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
       'victory': 'Overwinning',
@@ -4380,4 +4487,29 @@ class AonwLocalizationsNl extends AonwLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get diplomacyIncomingProposalTitle => 'Nieuw voorstel';
+
+  @override
+  String get diplomacyIncomingMessageTitle => 'Nieuw bericht';
+
+  @override
+  String diplomacyIncomingFrom(String playerName) {
+    return 'Van: $playerName';
+  }
+
+  @override
+  String get diplomacyEncounterEyebrow => 'Beschaving tegengekomen';
+
+  @override
+  String diplomacyEncounterBody(String civilizationName) {
+    return 'De beschaving van $civilizationName is aan de horizon verschenen. Een nieuwe buur, rivaal of toekomstige bondgenoot maakt nu deel uit van jouw wereld.';
+  }
+
+  @override
+  String get diplomacyNoticeOk => 'OK';
+
+  @override
+  String get diplomacyHideEncounters => 'Ontmoetingen in dit spel verbergen';
 }

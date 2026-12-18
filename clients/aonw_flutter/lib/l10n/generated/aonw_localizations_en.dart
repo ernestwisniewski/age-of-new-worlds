@@ -3069,6 +3069,111 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String get gameOutcomeVictoryTitle => 'Victory';
+
+  @override
+  String get gameOutcomeDefeatTitle => 'Defeat';
+
+  @override
+  String get gameOutcomeDrawTitle => 'Draw';
+
+  @override
+  String get gameOutcomeCompleteTitle => 'Game over';
+
+  @override
+  String get gameOutcomeConditionConquest => 'Conquest';
+
+  @override
+  String get gameOutcomeConditionScore => 'Score';
+
+  @override
+  String get gameOutcomeConditionScoreDraw => 'Score draw';
+
+  @override
+  String get gameOutcomeConditionDomination => 'Domination';
+
+  @override
+  String get gameOutcomeConditionResignation => 'Resignation';
+
+  @override
+  String get gameOutcomeConquestNoWinner => 'One empire remains on the map.';
+
+  @override
+  String gameOutcomeConquestWinner(String winner) {
+    return '$winner is the last empire on the map.';
+  }
+
+  @override
+  String get gameOutcomeScoreNoWinner => 'The turn limit decided the result.';
+
+  @override
+  String gameOutcomeScoreWinner(String winner) {
+    return '$winner wins after the turn limit.';
+  }
+
+  @override
+  String get gameOutcomeScoreDrawSubtitle =>
+      'Turn limit reached. The highest score is tied.';
+
+  @override
+  String get gameOutcomeDominationNoWinner => 'Map control was held.';
+
+  @override
+  String gameOutcomeDominationWinner(String winner) {
+    return '$winner holds territorial domination.';
+  }
+
+  @override
+  String get gameOutcomeResignationNoWinner =>
+      'The match ended by resignation.';
+
+  @override
+  String gameOutcomeResignationWinner(String winner) {
+    return '$winner wins after the other empires resigned.';
+  }
+
+  @override
+  String get gameOutcomeWinnerMetric => 'Winner';
+
+  @override
+  String get gameOutcomeConditionMetric => 'Condition';
+
+  @override
+  String get gameOutcomeEliminationMetric => 'Elimination';
+
+  @override
+  String get gameOutcomeMapControlMetric => 'Map control';
+
+  @override
+  String get gameOutcomeHoldMetric => 'Hold';
+
+  @override
+  String get gameOutcomeThresholdMetric => 'Threshold';
+
+  @override
+  String gameOutcomeTurnsValue(int held, int required) {
+    return '$held/$required turns';
+  }
+
+  @override
+  String get returnToMenuAction => 'Return to menu';
+
+  @override
+  String get researchDetails => 'Details';
+
+  @override
+  String get gameOutcomeExhibition => 'Great Heritage Exhibition';
+
+  @override
+  String gameOutcomeCulturalWinner(String winner) {
+    return '$winner completed the Great Heritage Exhibition.';
+  }
+
+  @override
+  String get gameOutcomeCulturalNoWinner =>
+      'The Great Heritage Exhibition has concluded.';
+
+  @override
   String outcomePresentationText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
       'victory': 'Victory',
@@ -4274,4 +4379,29 @@ class AonwLocalizationsEn extends AonwLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get diplomacyIncomingProposalTitle => 'New proposal';
+
+  @override
+  String get diplomacyIncomingMessageTitle => 'New dispatch';
+
+  @override
+  String diplomacyIncomingFrom(String playerName) {
+    return 'From: $playerName';
+  }
+
+  @override
+  String get diplomacyEncounterEyebrow => 'Civilization encountered';
+
+  @override
+  String diplomacyEncounterBody(String civilizationName) {
+    return 'The civilization of $civilizationName has appeared on the horizon. A new neighbor, rival, or future ally is now part of your world.';
+  }
+
+  @override
+  String get diplomacyNoticeOk => 'OK';
+
+  @override
+  String get diplomacyHideEncounters => 'Hide encounters this game';
 }
