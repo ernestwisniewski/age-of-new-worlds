@@ -127,6 +127,9 @@ final class MapUnitComponent extends PositionComponent
   bool get debugSelected => _visual.selected;
 
   @visibleForTesting
+  double get debugPulse => _pulse.value;
+
+  @visibleForTesting
   bool get debugOnCity => _onCity;
 
   @visibleForTesting

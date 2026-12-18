@@ -54,6 +54,7 @@ final class MapUnitLayerComponent extends Component with HasVisibility {
   }
 
   final _unitsById = <String, MapUnitComponent>{};
+  final selectionPulses = MapSelectionPulses();
   final _retainedUnits = <String, MapUnitComponent>{};
   final _visualOffsetsById = <String, ui.Offset>{};
   final _shadows = MapSpriteShadowCache();
@@ -110,6 +111,7 @@ final class MapUnitLayerComponent extends Component with HasVisibility {
   }
 
   void _applyUnitPatch(FlameScenePatch patch, MapStaticRenderCache cache) {
+    selectionPulses.clear();
     final animatedIds = {for (final value in patch.movements) value.unitId};
     final changedIds = {for (final value in patch.unitUpserts) value.id};
     _removeUnits(patch.removedUnitIds);
@@ -166,7 +168,13 @@ final class MapUnitLayerComponent extends Component with HasVisibility {
           target?.kind == CombatTargetKindView.unit && target?.id == unit.id;
       marker._pulse
         ..active = visual.selected || marker._attackTarget
-        ..reducedMotion = _reducedMotion;
+        ..reducedMotion = _reducedMotion
+        ..update(0);
+      selectionPulses.track(
+        marker,
+        MapUnitComponent._visualBounds,
+        marker._pulse,
+      );
     }
     _updatePresentationVisibility();
   }
@@ -188,6 +196,7 @@ final class MapUnitLayerComponent extends Component with HasVisibility {
   }
 
   void clearLayer() {
+    selectionPulses.clear();
     final components = {..._unitsById.values, ..._retainedUnits.values};
     _unitsById.clear();
     _retainedUnits.clear();

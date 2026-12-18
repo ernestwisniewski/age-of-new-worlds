@@ -28,6 +28,7 @@ final class MapCityLayerComponent extends Component with HasVisibility {
   }
 
   final _citiesById = <String, MapCityComponent>{};
+  final selectionPulses = MapSelectionPulses();
   var _createdCount = 0;
   var _updatedCount = 0;
   var _removedCount = 0;
@@ -88,6 +89,7 @@ final class MapCityLayerComponent extends Component with HasVisibility {
   }
 
   void applyPatch(FlameScenePatch patch, MapStaticRenderCache cache) {
+    selectionPulses.clear();
     for (final cityId in patch.removedCityIds) {
       final component = _citiesById.remove(cityId);
       if (component != null) {
@@ -155,6 +157,11 @@ final class MapCityLayerComponent extends Component with HasVisibility {
         ..active = city.ownerPlayerId == highlightedOwner
         ..reducedMotion = _reducedMotion
         ..update(0);
+      selectionPulses.track(
+        marker,
+        MapCityComponent._visualBounds,
+        marker._pulse,
+      );
       marker._storedArtifact = storage.contains(city.id);
     }
   }
@@ -166,6 +173,7 @@ final class MapCityLayerComponent extends Component with HasVisibility {
   }
 
   void clearLayer() {
+    selectionPulses.clear();
     for (final component in _citiesById.values) {
       component.disposePresentation();
       component.removeFromParent();

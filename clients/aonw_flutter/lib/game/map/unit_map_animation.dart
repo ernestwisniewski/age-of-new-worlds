@@ -32,7 +32,9 @@ extension MapUnitAnimations on MapUnitLayerComponent {
     _frameClock.flush();
     _reducedMotion = enabled;
     for (final unit in _unitsById.values.followedBy(_retainedUnits.values)) {
-      unit._pulse.reducedMotion = enabled;
+      unit._pulse
+        ..reducedMotion = enabled
+        ..update(0);
     }
     _synchronizeAnimations();
   }

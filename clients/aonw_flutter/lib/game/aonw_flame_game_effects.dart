@@ -43,8 +43,12 @@ extension AonwFlameGameEffects on AonwFlameGame {
       return;
     }
     final bounds = mapCamera.visibleWorldBounds;
+    final cities = world.cityLayer.selectionPulses..applyViewport(bounds);
+    final units = world.unitLayer.selectionPulses..applyViewport(bounds);
     if (!world.objectiveLayer.hasVisibleMarkers(bounds) &&
         !world.artifactLayer.hasVisibleMarkers(bounds) &&
+        !cities.visible &&
+        !units.visible &&
         !world.fogLayer.needsAnimation(bounds)) {
       _stopAmbientFrames();
       return;
@@ -58,6 +62,12 @@ extension AonwFlameGameEffects on AonwFlameGame {
       world.objectiveLayer.advancePulse(dt);
       world.artifactLayer.advancePulse(dt);
       world.fogLayer.advanceMist(dt);
+      // Running Flame frames already advance marker pulses in update(dt).
+      // A paused redraw steps by zero and needs the ambient clock instead.
+      if (paused) {
+        cities.advance(dt);
+        units.advance(dt);
+      }
       _requestInputFrame();
     });
   }
@@ -154,6 +164,7 @@ extension AonwFlameGameEffects on AonwFlameGame {
   void _handleEffectActivity(bool active) {
     if (_disposed || _effectsActive == active) return;
     _effectsActive = active;
+    if (!active) _syncAmbientFrames();
     _completeCommandEffectsIfIdle();
     _synchronizeGameLoop();
   }
