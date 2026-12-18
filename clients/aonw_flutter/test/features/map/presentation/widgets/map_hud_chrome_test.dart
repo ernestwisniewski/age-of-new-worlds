@@ -1,6 +1,7 @@
 import 'package:aonw_flutter/features/audio/presentation/game_audio_host.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/flame_map_viewport.dart';
+import 'package:aonw_flutter/features/map/presentation/widgets/map_options_glyph.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view_mode.dart';
 import 'package:aonw_flutter/features/settings/presentation/client_settings_controller.dart';
@@ -74,6 +75,7 @@ void main() {
 
     expect(find.byKey(const ValueKey('turn-hud')), findsOneWidget);
     expect(find.byKey(const ValueKey('open-settings')), findsOneWidget);
+    expect(tester.getSize(find.byType(MapOptionsGlyph)), const Size.square(25));
     expect(find.byKey(const ValueKey('map-view-mode-toggle')), findsOneWidget);
     expect(find.byKey(const ValueKey('save-game')), findsOneWidget);
     expect(find.byKey(const ValueKey('open-research')), findsOneWidget);

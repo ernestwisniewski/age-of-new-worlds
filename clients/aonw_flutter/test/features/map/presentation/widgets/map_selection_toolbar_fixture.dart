@@ -32,6 +32,8 @@ final class SelectionToolbarFixture {
     bool isTurnSkipped = false,
     UnitActionKindView rejectedAction = UnitActionKindView.fortify,
     bool? movementTargetingAvailable,
+    bool hasKnownHealth = true,
+    String? unitName,
   }) {
     unit = VisibleUnitView(
       id: 'toolbar-unit',
@@ -39,7 +41,9 @@ final class SelectionToolbarFixture {
       kind: sample == ToolbarSelectionSample.worker
           ? VisibleUnitKind.worker
           : VisibleUnitKind.warrior,
-      name: sample == ToolbarSelectionSample.worker ? 'Marcus' : 'Legio I',
+      name:
+          unitName ??
+          (sample == ToolbarSelectionSample.worker ? 'Marcus' : 'Legio I'),
       coordinate: (col: 0, row: 0),
       movementUnits: 12,
       posture: switch (activeOrder?.kind) {
@@ -47,8 +51,8 @@ final class SelectionToolbarFixture {
         ActiveUnitOrderKindView.fortification => VisibleUnitPosture.fortified,
         _ => VisibleUnitPosture.active,
       },
-      hitPoints: 8,
-      maximumHitPoints: 10,
+      hitPoints: hasKnownHealth ? 8 : null,
+      maximumHitPoints: hasKnownHealth ? 10 : null,
       workerBuildCharges: 3,
     );
     city = testCityView(

@@ -182,9 +182,13 @@ final class _MapSelectionPanel extends StatelessWidget {
   String _title(AonwLocalizations l10n) {
     if (unit case final value?) {
       final kind = l10n.presentationName(value.kind.name);
-      return value.name.isEmpty || value.name == kind
-          ? kind
-          : '${value.name} · $kind';
+      final name = value.name.trim();
+      final isDefault =
+          name.isEmpty ||
+          name == kind ||
+          name.replaceAll(' ', '').toLowerCase() ==
+              value.kind.name.toLowerCase();
+      return (isDefault ? kind : '$name · $kind').toUpperCase();
     }
     return city?.name ?? l10n.hexLabel(coordinate.col, coordinate.row);
   }
@@ -221,14 +225,23 @@ final class _MapSelectionPanel extends StatelessWidget {
                     14.0,
                   ),
               fit: city != null && unit == null ? BoxFit.cover : BoxFit.contain,
+              cropToContent: unit != null,
+              raised: unit != null,
             ),
           );
   }
 
   String _subtitle(AonwLocalizations l10n) {
     if (unit case final value?) {
-      return '${l10n.unitDetailsMovement}: ${_movementLabel(l10n)}'
-          '${value.hitPoints == null ? '' : ' · ${l10n.cityText('health')}: ${value.hitPoints}/${value.maximumHitPoints ?? value.hitPoints}'}';
+      final movement = _movementLabel(l10n);
+      return switch ((value.hitPoints, value.maximumHitPoints)) {
+        (final hp?, final maxHp?) => l10n.unitSelectionMovementHpSubtitle(
+          movement,
+          hp,
+          maxHp,
+        ),
+        _ => l10n.unitSelectionMovementSubtitle(movement),
+      };
     }
     if (city?.ownedDetails case final details?) {
       return '${l10n.cityText('population')}: ${details.population} · '

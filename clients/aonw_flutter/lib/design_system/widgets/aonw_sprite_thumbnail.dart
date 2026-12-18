@@ -11,6 +11,7 @@ final class AonwSpriteThumbnail extends StatefulWidget {
     this.size = 72,
     this.fit = BoxFit.fill,
     this.raised = false,
+    this.cropToContent = false,
     super.key,
   });
 
@@ -19,6 +20,9 @@ final class AonwSpriteThumbnail extends StatefulWidget {
 
   /// Use the sharp, shadowed sprite treatment of the illustrated dialogs.
   final bool raised;
+
+  /// Fits the visible sprite instead of the full animation cell.
+  final bool cropToContent;
   final BoxFit fit;
 
   @override
@@ -56,7 +60,12 @@ final class _AonwSpriteThumbnailState extends State<AonwSpriteThumbnail> {
       initialData: _scope.cached(widget.frame),
       builder: (context, snapshot) => switch (snapshot.data) {
         final frame? => CustomPaint(
-          painter: _ThumbnailPainter(frame, widget.fit, widget.raised),
+          painter: _ThumbnailPainter(
+            frame,
+            widget.fit,
+            widget.raised,
+            widget.cropToContent,
+          ),
         ),
         null => const SizedBox.shrink(),
       },
@@ -65,20 +74,27 @@ final class _AonwSpriteThumbnailState extends State<AonwSpriteThumbnail> {
 }
 
 final class _ThumbnailPainter extends CustomPainter {
-  const _ThumbnailPainter(this.frame, this.fit, this.raised);
+  const _ThumbnailPainter(
+    this.frame,
+    this.fit,
+    this.raised,
+    this.cropToContent,
+  );
 
   final SpriteFrame frame;
   final bool raised;
+  final bool cropToContent;
   final BoxFit fit;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final fitted = applyBoxFit(fit, frame.originalSize, size);
+    final source = cropToContent
+        ? frame.contentBounds
+        : Offset.zero & frame.originalSize;
+    if (source.isEmpty) return;
+    final fitted = applyBoxFit(fit, source.size, size);
     final geometry = frame.geometryFor(
-      logicalSource: Alignment.center.inscribe(
-        fitted.source,
-        Offset.zero & frame.originalSize,
-      ),
+      logicalSource: Alignment.center.inscribe(fitted.source, source),
       destination: Alignment.center.inscribe(
         fitted.destination,
         Offset.zero & size,
@@ -110,5 +126,6 @@ final class _ThumbnailPainter extends CustomPainter {
   bool shouldRepaint(_ThumbnailPainter oldDelegate) =>
       !identical(frame, oldDelegate.frame) ||
       fit != oldDelegate.fit ||
-      raised != oldDelegate.raised;
+      raised != oldDelegate.raised ||
+      cropToContent != oldDelegate.cropToContent;
 }

@@ -180,8 +180,7 @@ final class _SelectionContextLine extends StatelessWidget {
     key: ValueKey(key),
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
-    style: TextStyle(
-      fontFamily: AonwTypography.bodyFamily,
+    style: AonwTextStyles.chipLabel.copyWith(
       fontSize: size,
       fontWeight: FontWeight.w700,
       color: color,

@@ -252,7 +252,7 @@ final class _ReadyMap extends StatelessWidget {
               key: const ValueKey('open-settings'),
               tooltip: context.aonwL10n.openSettings,
               onPressed: openSettings,
-              icon: const Icon(Icons.settings),
+              icon: const MapOptionsGlyph(),
             ),
           ),
         ),

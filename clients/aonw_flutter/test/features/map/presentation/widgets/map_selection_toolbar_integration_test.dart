@@ -19,8 +19,9 @@ void main() {
         tester
             .widget<Text>(find.byKey(const ValueKey('map-selection-subtitle')))
             .data,
-        contains('Movement: 6/6'),
+        'Move 6/6 • HP 8/10',
       );
+      expect(find.text('LEGIO I · WARRIOR'), findsOneWidget);
       final wasTargeting = fixture.ready.interaction.moveTargeting;
       await _tap(tester, const ValueKey('unit-move-targeting'));
       expect(fixture.ready.interaction.moveTargeting, !wasTargeting);
@@ -33,6 +34,20 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('unit card localizes the default name and omits unknown HP', (
+    tester,
+  ) async {
+    final fixture = SelectionToolbarFixture(
+      ToolbarSelectionSample.soldier,
+      unitName: 'Warrior',
+      hasKnownHealth: false,
+    );
+    await fixture.pump(tester, locale: const Locale('pl'), textScale: 1);
+    expect(find.text('WOJOWNIK'), findsOneWidget);
+    expect(find.text('Ruch 6/6'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('collapsed worker toolbar opens and cancels a real decision', (
     tester,

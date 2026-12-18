@@ -61,6 +61,7 @@ import 'hex_inspection_overlay.dart';
 import 'map_bottom_dock.dart';
 import 'map_gamepad_region.dart';
 import 'map_hud_panels.dart';
+import 'map_options_glyph.dart';
 import 'map_selection_overlay.dart';
 import 'map_status.dart';
 import 'network_game_status_overlay.dart';
