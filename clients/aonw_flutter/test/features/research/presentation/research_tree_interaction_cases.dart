@@ -227,7 +227,7 @@ void _researchTreeEstimateCases() {
     expect(
       find.descendant(
         of: find.byKey(const ValueKey(('research-option', 'mining'))),
-        matching: find.text('Estimated turns: 17'),
+        matching: find.textContaining(' • 17 turns'),
       ),
       findsOneWidget,
     );

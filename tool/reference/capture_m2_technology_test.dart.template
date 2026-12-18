@@ -15,9 +15,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// Match the client fixture's Agriculture, progress, effective cost and ETA.
-// The archive treats granaries as available from the start. Use the original
-// farm and river farm unlocks here, and compare only the shared layout.
+// Match the client fixture's two field improvements, availability, progress,
+// cost, turns remaining and absence of an active discount.
 const _card = TechnologyCardViewModel(
   id: TechnologyId.agriculture,
   state: TechnologyCardState.available,
@@ -140,45 +139,19 @@ void _compare(String lang, Size size, Uint32List archived, Uint32List current) {
     return count;
   }
 
-  // Exclude the backing gradient. Both panels have the same header and
-  // 25% progress, but their different heights affect translucent pixels.
-  List<int> wheat(Uint32List pixels) {
-    final rgba = pixels.buffer.asUint8List(pixels.offsetInBytes);
-    final mask = <int>[];
-    for (var y = top + 16; y < top + 72; y++) {
-      for (var x = left + 18; x < left + 74; x++) {
-        final i = y * width + x;
-        if (rgba[4 * i] >= 128 && rgba[4 * i + 2] < 100) mask.add(i);
-      }
-    }
-    return mask;
-  }
-
-  // The Polish description wraps onto one extra line before the bar.
-  List<int> progress(Uint32List pixels) {
-    final rgba = pixels.buffer.asUint8List(pixels.offsetInBytes);
-    final y = top + (lang == 'pl' ? 203 : 185);
-    return [
-      for (var x = left + 25; x < right - 25; x++)
-        if (rgba[4 * (y * width + x) + 1] > 120) x,
-    ];
-  }
-
-  final emblem = wheat(archived);
-  final fill = progress(archived);
-  final icon = diff(18, 16, 56, 56);
-  final title = diff(86, 19, 154, 28);
-  final descriptionHeight = lang == 'pl' ? 54 : 36;
-  final descriptionWidth = right - left - 36;
-  final body = diff(18, 99, descriptionWidth, descriptionHeight);
+  // The Polish description wraps onto an extra line. Compare the entire
+  // content region from that paragraph through the last improvement row.
+  final wrap = lang == 'pl' ? 18 : 0;
+  final contentWidth = right - left - 36;
+  final contentHeight = 306 + wrap;
+  final differences = diff(18, 99, contentWidth, contentHeight);
+  final flask = diff(28, 158 + wrap, 16, 16);
   debugPrint(
-    'Agriculture $lang: icon $icon/3136, title $title/4312, '
-    'description $body/${descriptionWidth * descriptionHeight} pixels differ. '
-    'Wheat mask ${emblem.length}, progress ${fill.length} pixels.',
+    'Agriculture $lang: $differences/${contentWidth * contentHeight} different '
+    'pixels in description, progress, requirements and unlocks. '
+    'Science icon: $flask/256.',
   );
-  expect(title, 0, reason: 'Agriculture heading and diamond');
-  expect(emblem, isNotEmpty);
-  expect(wheat(current), equals(emblem));
-  expect(fill, isNotEmpty);
-  expect(progress(current), equals(fill));
+  expect(diff(18, 16, 56, 56), 0, reason: 'Wheat artwork and frame');
+  expect(diff(86, 19, 154, 28), 0, reason: 'Agriculture heading and diamond');
+  expect(differences, 0, reason: 'Shared Agriculture details');
 }

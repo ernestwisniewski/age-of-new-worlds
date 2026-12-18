@@ -8,7 +8,8 @@ final class _TechnologyProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final copy = ResearchCopy.of(context);
-    final amount = '${option.progress} / ${option.effectiveCost}';
+    final turns = copy.turnsLabel(option);
+    final amount = '${option.progress}/${option.effectiveCost}';
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AonwColorTokens.background.withAlpha(124),
@@ -21,32 +22,54 @@ final class _TechnologyProgress extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            _progressLabel(copy, amount),
+            _progressLabel(copy, turns == null ? amount : '$amount • $turns'),
             const SizedBox(height: 8),
-            LinearProgressIndicator(
-              value: option.effectiveCost <= 0
-                  ? 0
-                  : (option.progress / option.effectiveCost).clamp(0, 1),
-              backgroundColor: AonwColorTokens.surfaceDeep.withAlpha(170),
-              color: _accent.withAlpha(220),
-              borderRadius: BorderRadius.circular(999),
-              minHeight: 6,
-              semanticsLabel: copy.text(ResearchText.progress),
-            ),
+            _bar(copy),
             const SizedBox(height: 8),
             Wrap(
               spacing: 6,
               runSpacing: 6,
               children: [
-                _pill(copy.availability(option.availability)),
-                _pill(
-                  '${copy.text(ResearchText.cost)} ${option.effectiveCost}',
-                ),
-                if (option.turnsRemaining case final turns?)
-                  _pill(copy.recommendationTurns(turns)),
+                _pill(copy.stateLabel(option)),
+                _pill('${option.effectiveCost}'),
+                if (turns != null ||
+                    option.availability ==
+                        TechnologyAvailabilityView.available ||
+                    option.availability == TechnologyAvailabilityView.active)
+                  _pill(turns ?? copy.noProgress),
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _bar(ResearchCopy copy) {
+    final ratio = option.effectiveCost <= 0
+        ? 0.0
+        : (option.progress / option.effectiveCost).clamp(0.0, 1.0);
+    final corners = BorderRadius.circular(999);
+    return Semantics(
+      label: copy.progress,
+      value: '${(ratio * 100).round()}%',
+      child: ClipRRect(
+        borderRadius: corners,
+        child: ColoredBox(
+          color: AonwColorTokens.surfaceDeep.withAlpha(170),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: FractionallySizedBox(
+              widthFactor: ratio,
+              child: Container(
+                height: 6,
+                decoration: BoxDecoration(
+                  color: _accent.withAlpha(220),
+                  borderRadius: corners,
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -68,7 +91,7 @@ final class _TechnologyProgress extends StatelessWidget {
           const SizedBox(width: 7),
           Flexible(
             child: Text(
-              copy.text(ResearchText.progress).toUpperCase(),
+              copy.progress.toUpperCase(),
               style: AonwTextStyles.sectionHeader.copyWith(color: _accent),
             ),
           ),
@@ -80,6 +103,7 @@ final class _TechnologyProgress extends StatelessWidget {
           color: AonwColorTokens.textBright,
           fontFamily: AonwTypography.headingFamily,
           fontSize: 12,
+          letterSpacing: 0.25,
           fontWeight: FontWeight.w900,
           fontFeatures: AonwTypography.tabularFigures,
         ),

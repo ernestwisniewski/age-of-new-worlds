@@ -25,7 +25,7 @@ void main() {
   setUpAll(() async {
     await frames.preload([
       const SpriteFrameId('technology.agriculture'),
-      const SpriteFrameId('building.granary'),
+      const SpriteFrameId('improvement.riverFarm.0'),
       const SpriteFrameId('improvement.farm.0'),
     ]);
     for (final (name, asset) in const [
@@ -57,16 +57,23 @@ void main() {
         lessThanOrEqualTo(size.width < 620 ? 560 : 640),
       );
       expect(
-        find.descendant(of: _panel, matching: find.text('3 / 12')),
-        findsOneWidget,
-      );
-      expect(
         find.descendant(
           of: _panel,
-          matching: find.textContaining(language == 'pl' ? '12,5%' : '12.5%'),
+          matching: find.text(
+            language == 'pl' ? '3/12 • 3 tury' : '3/12 • 3 turns',
+          ),
         ),
         findsOneWidget,
       );
+      for (final name
+          in language == 'pl'
+              ? ['Farma', 'Farma rzeczna']
+              : ['Farm', 'River Farm']) {
+        expect(
+          find.descendant(of: _panel, matching: find.text(name)),
+          findsOneWidget,
+        );
+      }
       await expectLater(
         find.byKey(const ValueKey('details-scene')),
         matchesGoldenFile('goldens/technology_details_$language.png'),
@@ -76,6 +83,23 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('only the projected discount is shown with localized decimals', (
+    tester,
+  ) async {
+    for (final lang in ['en', 'pl']) {
+      await _open(tester, const Size(390, 844), lang, [], discount: 1250);
+      expect(
+        find.descendant(
+          of: _panel,
+          matching: find.textContaining(lang == 'pl' ? '12,5%' : '12.5%'),
+        ),
+        findsOneWidget,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+    }
+  });
 
   testWidgets('nested details close in order and restore the correct unlock', (
     tester,
@@ -88,8 +112,8 @@ void main() {
         const ValueKey((
           'research-unlock',
           TechnologyIdView.agriculture,
-          TechnologyUnlockKindView.building,
-          'granary',
+          TechnologyUnlockKindView.improvement,
+          'riverFarm',
         )),
       ),
     );
@@ -134,6 +158,7 @@ Future<void> _open(
   String language,
   List<TechnologyIdView> commands, {
   double scale = 1,
+  int discount = 0,
 }) async {
   await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -150,7 +175,10 @@ Future<void> _open(
               textScaler: TextScaler.linear(scale),
             ),
             child: ResearchPanel(
-              state: ResearchState(requestedRevision: 0, options: _options()),
+              state: ResearchState(
+                requestedRevision: 0,
+                options: _options(discount),
+              ),
               onSelect: commands.add,
               onRetry: () {},
             ),
@@ -167,7 +195,7 @@ Future<void> _open(
   expect(_panel, findsOneWidget);
 }
 
-ResearchOptionsView _options() {
+ResearchOptionsView _options(int discount) {
   final base = testResearchOptionsView();
   return ResearchOptionsView(
     stamp: base.stamp,
@@ -182,17 +210,17 @@ ResearchOptionsView _options() {
         effectiveCost: 12,
         progress: 3,
         turnsRemaining: 3,
-        boostDiscountBasisPoints: 1250,
+        boostDiscountBasisPoints: discount,
         prerequisites: [],
         blockedBy: [],
         unlocks: const [
           TechnologyUnlockView(
-            kind: TechnologyUnlockKindView.building,
-            target: 'granary',
+            kind: TechnologyUnlockKindView.improvement,
+            target: 'farm',
           ),
           TechnologyUnlockView(
             kind: TechnologyUnlockKindView.improvement,
-            target: 'farm',
+            target: 'riverFarm',
           ),
         ],
       ),

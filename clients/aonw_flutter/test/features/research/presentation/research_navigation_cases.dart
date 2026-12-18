@@ -59,7 +59,7 @@ void _refreshNavigationCases() {
         ),
         findsOneWidget,
       );
-      expect(find.text('7 / 12'), findsOneWidget);
+      expect(find.text('7/12'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

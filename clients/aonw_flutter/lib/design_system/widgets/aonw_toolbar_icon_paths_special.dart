@@ -11,16 +11,20 @@ List<Path> _sciencePaths() => [
     ..moveTo(10, 9)
     ..lineTo(14, 9)
     ..lineTo(18, 18)
-    ..arcToPoint(
-      const Offset(16.2, 21),
-      radius: const Radius.elliptical(2, 2),
-      clockwise: true,
+    // Radius-two arcs from the original flask path. Using arcTo keeps
+    // both shoulders on the same ellipse as the archived SVG renderer.
+    ..arcTo(
+      const Rect.fromLTWH(14.2686297632, 17.0011778579, 4, 4),
+      -0.5242789458,
+      2.1293968921,
+      false,
     )
     ..lineTo(7.8, 21)
-    ..arcToPoint(
-      const Offset(6, 18),
-      radius: const Radius.elliptical(2, 2),
-      clockwise: true,
+    ..arcTo(
+      const Rect.fromLTWH(5.7313702368, 17.0011778579, 4, 4),
+      1.5364747073,
+      2.1293968921,
+      false,
     )
     ..lineTo(10, 9),
   Path()

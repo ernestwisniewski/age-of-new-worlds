@@ -98,16 +98,13 @@ void researchEtaCases() {
         const ValueKey(('research-option', 'hunting')),
       );
       expect(
-        find.descendant(
-          of: details,
-          matching: find.text('Estimated turns: 43'),
-        ),
+        find.descendant(of: details, matching: find.text('3/90 • 43 turns')),
         findsOneWidget,
       );
       await tester.pumpWidget(app(_etaOptions(revision: 1, huntingTurns: 5)));
       await tester.pumpAndSettle();
       expect(
-        find.descendant(of: details, matching: find.text('Estimated turns: 5')),
+        find.descendant(of: details, matching: find.text('3/90 • 5 turns')),
         findsOneWidget,
       );
       await tester.pumpWidget(
@@ -115,11 +112,12 @@ void researchEtaCases() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.descendant(
-          of: details,
-          matching: find.textContaining('Estimated turns:'),
-        ),
+        find.descendant(of: details, matching: find.textContaining('3/90 •')),
         findsNothing,
+      );
+      expect(
+        find.descendant(of: details, matching: find.text('no progress')),
+        findsOneWidget,
       );
       expect(find.text('Active technology: Fishing'), findsOneWidget);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);

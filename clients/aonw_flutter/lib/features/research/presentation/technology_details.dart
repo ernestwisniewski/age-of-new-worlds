@@ -130,8 +130,6 @@ final class TechnologyDetails extends StatelessWidget {
   }
 
   Widget _body(ResearchCopy copy) {
-    final requirements = option.prerequisites.map(copy.technology).join(', ');
-    final blocked = option.blockedBy.map(copy.technology).join(', ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -145,14 +143,11 @@ final class TechnologyDetails extends StatelessWidget {
         const SizedBox(height: 14),
         _TechnologyProgress(option: option),
         const SizedBox(height: 16),
-        _section(copy.text(ResearchText.prerequisites)),
-        _line(
-          requirements.isEmpty ? copy.text(ResearchText.none) : requirements,
-        ),
-        if (blocked.isNotEmpty)
-          _line('${copy.text(ResearchText.blockedBy)}: $blocked'),
+        _section(copy.requirements),
+        _line(copy.requirementsLabel(option)),
+        if (copy.blockedLabel(option) case final blocked?) _line(blocked),
         const SizedBox(height: 13),
-        _section(copy.text(ResearchText.unlocks)),
+        _section(copy.unlocks),
         _DetailUnlocks(option: option),
         const SizedBox(height: 13),
         _section(copy.text(ResearchText.boost)),
@@ -184,7 +179,7 @@ final class TechnologyDetails extends StatelessWidget {
     final available =
         option.availability == TechnologyAvailabilityView.available;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 13),
       child: Align(
         alignment: AlignmentDirectional.centerEnd,
         child: AonwButton(

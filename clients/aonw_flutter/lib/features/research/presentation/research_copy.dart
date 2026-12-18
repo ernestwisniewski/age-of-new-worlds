@@ -71,16 +71,28 @@ final class ResearchCopy {
   String availability(TechnologyAvailabilityView value) =>
       _l10n.researchAvailability(value.name);
 
-  String unlock(TechnologyUnlockView value) =>
-      _l10n.researchUnlock(unlockCategory(value), unlockName(value));
+  String unlock(TechnologyUnlockView value) => _l10n.researchUnlock(
+    _l10n.presentationName(value.kind.name),
+    unlockName(value),
+  );
 
-  String unlockCategory(TechnologyUnlockView value) =>
-      _l10n.presentationName(value.kind.name);
+  String unlockCategory(TechnologyUnlockView value) => switch (value.kind) {
+    TechnologyUnlockKindView.building => _l10n.productionCategoryBuilding,
+    TechnologyUnlockKindView.unit => _l10n.productionCategoryUnit,
+    TechnologyUnlockKindView.wonder => _l10n.productionCategoryWonder,
+    TechnologyUnlockKindView.improvement =>
+      _l10n.technologyUnlockFieldImprovementCategory,
+    TechnologyUnlockKindView.resourceVisibility => _l10n.presentationName(
+      value.kind.name,
+    ),
+  };
 
   String unlockName(TechnologyUnlockView value) => switch (value.kind) {
     TechnologyUnlockKindView.building ||
     TechnologyUnlockKindView.wonder => _l10n.cityContentName(value.target),
-    TechnologyUnlockKindView.improvement ||
+    TechnologyUnlockKindView.improvement => _l10n.researchImprovementName(
+      value.target,
+    ),
     TechnologyUnlockKindView.resourceVisibility ||
     TechnologyUnlockKindView.unit => _l10n.presentationName(value.target),
   };
@@ -106,4 +118,42 @@ final class ResearchCopy {
     final key = failure.rejectionCode?.name ?? failure.code.name;
     return _l10n.researchFailure(key);
   }
+}
+
+extension ResearchDetailCopy on ResearchCopy {
+  String get progress => _l10n.technologyDetailsProgress;
+  String get requirements => _l10n.technologyDetailsPrerequisites;
+  String get unlocks => _l10n.technologyDetailsUnlocks;
+  String get noUnlocks => _l10n.technologyUnlocksNone;
+  String get noProgress => _l10n.turnEtaNoProgress;
+
+  String requirementsLabel(ResearchOptionView option) =>
+      option.prerequisites.isEmpty
+      ? _l10n.technologyPrerequisitesNone
+      : option.prerequisites.map(technology).join(', ');
+
+  String? blockedLabel(ResearchOptionView option) => option.blockedBy.isEmpty
+      ? null
+      : _l10n.technologyBlockedBy(option.blockedBy.map(technology).join(', '));
+
+  String? turnsLabel(ResearchOptionView option) =>
+      switch (option.turnsRemaining) {
+        null => null,
+        <= 0 => _l10n.commonReady.toLowerCase(),
+        final turns => _l10n.turnCountLabel(turns),
+      };
+
+  String stateLabel(ResearchOptionView option) => switch (option.availability) {
+    TechnologyAvailabilityView.unlocked => _l10n.technologyStateCompleted,
+    TechnologyAvailabilityView.active =>
+      turnsLabel(option) ?? _l10n.technologyStateInProgress,
+    TechnologyAvailabilityView.available =>
+      turnsLabel(option) ?? _l10n.technologyStateAvailable,
+    TechnologyAvailabilityView.lockedByTechnology ||
+    TechnologyAvailabilityView.lockedByPrerequisites =>
+      blockedLabel(option) ??
+          (option.prerequisites.isEmpty
+              ? availability(option.availability)
+              : _l10n.requirementTechnologyName(requirementsLabel(option))),
+  };
 }
