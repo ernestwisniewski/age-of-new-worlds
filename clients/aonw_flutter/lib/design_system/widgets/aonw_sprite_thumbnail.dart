@@ -10,11 +10,15 @@ final class AonwSpriteThumbnail extends StatefulWidget {
     required this.frame,
     this.size = 72,
     this.fit = BoxFit.fill,
+    this.raised = false,
     super.key,
   });
 
   final SpriteFrameId frame;
   final double size;
+
+  /// Use the sharp, shadowed sprite treatment of the illustrated dialogs.
+  final bool raised;
   final BoxFit fit;
 
   @override
@@ -52,7 +56,7 @@ final class _AonwSpriteThumbnailState extends State<AonwSpriteThumbnail> {
       initialData: _scope.cached(widget.frame),
       builder: (context, snapshot) => switch (snapshot.data) {
         final frame? => CustomPaint(
-          painter: _ThumbnailPainter(frame, widget.fit),
+          painter: _ThumbnailPainter(frame, widget.fit, widget.raised),
         ),
         null => const SizedBox.shrink(),
       },
@@ -61,9 +65,10 @@ final class _AonwSpriteThumbnailState extends State<AonwSpriteThumbnail> {
 }
 
 final class _ThumbnailPainter extends CustomPainter {
-  const _ThumbnailPainter(this.frame, this.fit);
+  const _ThumbnailPainter(this.frame, this.fit, this.raised);
 
   final SpriteFrame frame;
+  final bool raised;
   final BoxFit fit;
 
   @override
@@ -79,15 +84,31 @@ final class _ThumbnailPainter extends CustomPainter {
         Offset.zero & size,
       ),
     );
+    if (raised) {
+      canvas.drawImageRect(
+        frame.image,
+        geometry.source,
+        geometry.destination.shift(Offset(0, size.shortestSide * 0.035)),
+        Paint()
+          ..filterQuality = FilterQuality.medium
+          ..colorFilter = ColorFilter.mode(
+            Colors.black.withAlpha(100),
+            BlendMode.srcIn,
+          ),
+      );
+    }
     canvas.drawImageRect(
       frame.image,
       geometry.source,
       geometry.destination,
-      Paint()..filterQuality = FilterQuality.medium,
+      Paint()
+        ..filterQuality = raised ? FilterQuality.high : FilterQuality.medium,
     );
   }
 
   @override
   bool shouldRepaint(_ThumbnailPainter oldDelegate) =>
-      !identical(frame, oldDelegate.frame) || fit != oldDelegate.fit;
+      !identical(frame, oldDelegate.frame) ||
+      fit != oldDelegate.fit ||
+      raised != oldDelegate.raised;
 }

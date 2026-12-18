@@ -2915,7 +2915,7 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
-  String get researchDiscoveryTitle => 'Research completed';
+  String get researchDiscoveryTitle => 'Technology discovered';
 
   @override
   String get showResearchDiscoveries => 'Show research discoveries';
@@ -2930,7 +2930,7 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String get researchDiscoveryRestore => 'Restore discovery';
 
   @override
-  String get researchDiscoveryContinue => 'Continue';
+  String get researchDiscoveryContinue => 'OK';
 
   @override
   String researchRecommendationRank(int rank) {

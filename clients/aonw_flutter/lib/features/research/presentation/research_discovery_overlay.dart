@@ -6,8 +6,6 @@ import 'package:flutter/services.dart';
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/assets/sprite_frame_id.dart';
 import '../../../design_system/widgets/aonw_button.dart';
-import '../../../design_system/widgets/aonw_icon_button.dart';
-import '../../../design_system/widgets/aonw_panel.dart';
 import '../../../design_system/widgets/aonw_sprite_thumbnail.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
@@ -18,6 +16,7 @@ import '../application/research_discovery_inbox.dart';
 import '../read_model/research_view.dart';
 import 'research_copy.dart';
 
+part 'research_discovery_header.dart';
 part 'research_discovery_panel.dart';
 
 final class ResearchDiscoveryOverlay extends StatefulWidget {
@@ -42,22 +41,36 @@ final class ResearchDiscoveryOverlay extends StatefulWidget {
 final class _ResearchDiscoveryOverlayState
     extends State<ResearchDiscoveryOverlay> {
   final _inbox = ResearchDiscoveryInbox();
-  var _suppress = false;
 
   @override
   Widget build(BuildContext context) {
     final settings = ClientSettingsScope.settingsOf(context);
-    final previous = _inbox.current;
     _inbox.observe(
       widget.player,
       session: widget.session,
       enabled: settings.showResearchDiscoveries,
     );
     final current = _inbox.current;
-    if (!identical(previous, current)) _suppress = false;
     if (current == null || widget.blocked) return const SizedBox.shrink();
     if (_inbox.minimized) return _restoreButton(context);
-    return _popup(current.technology);
+    final player = widget.player;
+    return Positioned.fill(
+      child: _DiscoveryDialog(
+        key: ValueKey(current.identity),
+        technology: current.technology,
+        playerName:
+            player.participants
+                .where((p) => p.id == player.actorPlayerId)
+                .firstOrNull
+                ?.name ??
+            player.actorPlayerId,
+        option: _option(current.technology),
+        reducedMotion:
+            settings.reducedMotion || MediaQuery.disableAnimationsOf(context),
+        onDismiss: _dismiss,
+        onMinimize: () => setState(() => _inbox.minimized = true),
+      ),
+    );
   }
 
   Widget _restoreButton(BuildContext context) => Positioned(
@@ -78,49 +91,6 @@ final class _ResearchDiscoveryOverlayState
     ),
   );
 
-  Widget _popup(TechnologyIdView technology) {
-    return Positioned.fill(
-      child: Stack(
-        children: [
-          const ModalBarrier(dismissible: false, color: Color(0x99000000)),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(AonwSpacing.md),
-              child: Center(
-                child: MapGamepadRegion(
-                  section: MapHudSection.globalActions,
-                  priority: MapGamepadPriority.popup,
-                  onCancel: _dismiss,
-                  child: Focus(
-                    autofocus: true,
-                    onKeyEvent: _onKey,
-                    child: _DiscoveryPanel(
-                      technology: technology,
-                      playerName:
-                          widget.player.participants
-                              .where(
-                                (player) =>
-                                    player.id == widget.player.actorPlayerId,
-                              )
-                              .firstOrNull
-                              ?.name ??
-                          widget.player.actorPlayerId,
-                      option: _option(technology),
-                      suppress: _suppress,
-                      onSuppress: (value) => setState(() => _suppress = value),
-                      onDismiss: _dismiss,
-                      onMinimize: () => setState(() => _inbox.minimized = true),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   ResearchOptionView? _option(TechnologyIdView technology) {
     final options = widget.options;
     if (options == null ||
@@ -140,17 +110,8 @@ final class _ResearchDiscoveryOverlayState
         .firstOrNull;
   }
 
-  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (event is KeyDownEvent &&
-        event.logicalKey == LogicalKeyboardKey.escape) {
-      _dismiss();
-      return KeyEventResult.handled;
-    }
-    return KeyEventResult.ignored;
-  }
-
-  void _dismiss() {
-    if (_suppress) {
+  void _dismiss(bool suppress) {
+    if (suppress) {
       final controller = context
           .getInheritedWidgetOfExactType<ClientSettingsScope>()
           ?.notifier;
@@ -162,9 +123,122 @@ final class _ResearchDiscoveryOverlayState
         );
       }
     }
-    setState(() {
-      _inbox.dismiss();
-      _suppress = false;
-    });
+    setState(_inbox.dismiss);
   }
+}
+
+/// Keep the fade inside the active recipient's HUD. A handoff or a blocked
+/// player removes this widget immediately, even during a queued dismissal.
+final class _DiscoveryDialog extends StatefulWidget {
+  const _DiscoveryDialog({
+    required this.technology,
+    required this.playerName,
+    required this.option,
+    required this.reducedMotion,
+    required this.onDismiss,
+    required this.onMinimize,
+    super.key,
+  });
+
+  final TechnologyIdView technology;
+  final String playerName;
+  final ResearchOptionView? option;
+  final bool reducedMotion;
+  final ValueChanged<bool> onDismiss;
+  final VoidCallback onMinimize;
+
+  @override
+  State<_DiscoveryDialog> createState() => _DiscoveryDialogState();
+}
+
+final class _DiscoveryDialogState extends State<_DiscoveryDialog>
+    with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(
+    duration: const Duration(milliseconds: 150),
+    vsync: this,
+  );
+  late final _fade = _controller.drive(CurveTween(curve: Curves.easeOut));
+  var _suppress = false;
+  var _closing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.reducedMotion) {
+      _controller.value = 1;
+    } else {
+      _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _dismiss() => _close(() => widget.onDismiss(_suppress));
+
+  void _close(VoidCallback done) {
+    if (_closing) return;
+    if (widget.reducedMotion) {
+      _closing = true;
+      done();
+      return;
+    }
+    setState(() => _closing = true);
+    // Disposing this dialog cancels the ticker future, so an outgoing player
+    // can never acknowledge the next player's discovery.
+    unawaited(_controller.reverse().then<void>((_) => done()));
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is KeyDownEvent &&
+        event.logicalKey == LogicalKeyboardKey.escape) {
+      _dismiss();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  @override
+  Widget build(BuildContext context) => AbsorbPointer(
+    absorbing: _closing,
+    child: Stack(
+      children: [
+        ModalBarrier(
+          color: Colors.transparent,
+          semanticsLabel: MaterialLocalizations.of(
+            context,
+          ).modalBarrierDismissLabel,
+          onDismiss: () => _close(() => widget.onDismiss(false)),
+        ),
+        SafeArea(
+          child: Center(
+            child: MapGamepadRegion(
+              section: MapHudSection.globalActions,
+              priority: MapGamepadPriority.popup,
+              onCancel: _dismiss,
+              child: Focus(
+                autofocus: true,
+                onKeyEvent: _onKey,
+                child: FadeTransition(
+                  opacity: _fade,
+                  child: _DiscoveryPanel(
+                    technology: widget.technology,
+                    playerName: widget.playerName,
+                    option: widget.option,
+                    suppress: _suppress,
+                    onSuppress: (value) => setState(() => _suppress = value),
+                    onDismiss: _dismiss,
+                    onMinimize: () => _close(widget.onMinimize),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

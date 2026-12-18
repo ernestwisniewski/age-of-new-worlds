@@ -2791,7 +2791,7 @@ abstract class AonwLocalizations {
   /// No description provided for @researchDiscoveryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Research completed'**
+  /// **'Technology discovered'**
   String get researchDiscoveryTitle;
 
   /// No description provided for @showResearchDiscoveries.
@@ -2821,7 +2821,7 @@ abstract class AonwLocalizations {
   /// No description provided for @researchDiscoveryContinue.
   ///
   /// In en, this message translates to:
-  /// **'Continue'**
+  /// **'OK'**
   String get researchDiscoveryContinue;
 
   /// No description provided for @researchRecommendationRank.

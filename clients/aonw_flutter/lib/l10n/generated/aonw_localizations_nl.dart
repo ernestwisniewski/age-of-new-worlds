@@ -2993,22 +2993,22 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
-  String get researchDiscoveryTitle => 'Onderzoek voltooid';
+  String get researchDiscoveryTitle => 'Technologie ontdekt';
 
   @override
   String get showResearchDiscoveries => 'Technologische ontdekkingen tonen';
 
   @override
-  String get researchDiscoverySuppress => 'Niet opnieuw tonen';
+  String get researchDiscoverySuppress => 'Niet meer tonen';
 
   @override
-  String get researchDiscoveryMinimize => 'Minimaliseren';
+  String get researchDiscoveryMinimize => 'Minimaliseer';
 
   @override
   String get researchDiscoveryRestore => 'Ontdekking herstellen';
 
   @override
-  String get researchDiscoveryContinue => 'Doorgaan';
+  String get researchDiscoveryContinue => 'OK';
 
   @override
   String researchRecommendationRank(int rank) {
