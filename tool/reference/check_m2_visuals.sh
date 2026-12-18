@@ -71,6 +71,15 @@ cp tool/reference/capture_m2_outcome_test.dart.template "$scratch/test/m2_outcom
 cp "$goldens/features/objectives/presentation/goldens/"outcome_{phone,tablet,desktop}.png "$scratch/test/goldens/"
 cp tool/reference/capture_m2_diplomacy_test.dart.template "$scratch/test/m2_diplomacy_test.dart"
 cp "$goldens/features/diplomacy/presentation/goldens/"diplomacy_{event_contact,notice_phone,notice_message}.png "$scratch/test/goldens/"
+cp tool/reference/capture_m2_technology_test.dart.template "$scratch/test/m2_technology_test.dart"
+cp "$goldens/features/research/presentation/goldens/"technology_details_{pl,en}.png "$scratch/test/goldens/"
+# Resolve export paths before entering the disposable checkout.
+for output in AONW_DIPLOMACY_OUTPUT AONW_TECHNOLOGY_OUTPUT; do
+  if [[ -n "${!output:-}" ]]; then
+    mkdir -p "${!output}"
+    export "$output=$(cd "${!output}" && pwd -P)"
+  fi
+done
 cd "$scratch"
 "${FLUTTER:-flutter}" pub get --enforce-lockfile "$@"
-"${FLUTTER:-flutter}" test --no-pub --reporter expanded test/m2_visuals_test.dart test/m2_outcome_test.dart test/m2_diplomacy_test.dart
+"${FLUTTER:-flutter}" test --no-pub --reporter expanded test/m2_visuals_test.dart test/m2_outcome_test.dart test/m2_diplomacy_test.dart test/m2_technology_test.dart

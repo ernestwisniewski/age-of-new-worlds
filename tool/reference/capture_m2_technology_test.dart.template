@@ -1,0 +1,184 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:aonw/game/presentation/widgets/bottom_toolbar/view_models.dart';
+import 'package:aonw/game/presentation/widgets/technology/technology_tree_details_layers.dart';
+import 'package:aonw/l10n/generated/app_localizations.dart';
+import 'package:aonw/shared/assets/sprite_frame_id.dart';
+import 'package:aonw/shared/assets/sprite_frames.dart';
+import 'package:aonw/shared/theme/game_ui_theme.dart';
+import 'package:aonw_core/game/domain/city.dart';
+import 'package:aonw_core/game/domain/technology.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+// Match the client fixture's Agriculture, progress, effective cost and ETA.
+// The archive treats granaries as available from the start. Use the original
+// farm and river farm unlocks here, and compare only the shared layout.
+const _card = TechnologyCardViewModel(
+  id: TechnologyId.agriculture,
+  state: TechnologyCardState.available,
+  progress: 3,
+  totalCost: 12,
+  turnsRemaining: 3,
+  boostActive: false,
+  unlocks: [
+    UnlockFieldImprovement(FieldImprovementType.farm),
+    UnlockFieldImprovement(FieldImprovementType.riverFarm),
+  ],
+);
+
+void main() {
+  setUpAll(() async {
+    await SpriteFrames.preload([const SpriteFrameId('technology.agriculture')]);
+    for (final (name, asset) in const [
+      ('Cinzel', 'assets/fonts/Cinzel-VariableFont_wght.ttf'),
+      ('Lato', 'assets/fonts/Lato-Regular.ttf'),
+      ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
+    ]) {
+      await (FontLoader(name)..addFont(rootBundle.load(asset))).load();
+    }
+  });
+
+  for (final (lang, size) in const [
+    ('en', Size(980, 740)),
+    ('pl', Size(390, 844)),
+  ]) {
+    testWidgets('archived Agriculture details $lang', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      await tester.pumpWidget(_app(lang, size.width < 620));
+      await tester.pumpAndSettle();
+      final frame = tester.renderObject<RenderRepaintBoundary>(
+        find.byKey(const ValueKey('app')),
+      );
+      expect(find.textContaining('3/12'), findsOneWidget);
+      await tester.runAsync(() async {
+        final image = await frame.toImage();
+        final currentFile = File('test/goldens/technology_details_$lang.png');
+        final data = await currentFile.readAsBytes();
+        final output = Platform.environment['AONW_TECHNOLOGY_OUTPUT'];
+        if (output != null && output.isNotEmpty) {
+          await Directory(output).create(recursive: true);
+          final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+          await File('$output/technology_${lang}_archive.png').writeAsBytes(
+            png.buffer.asUint8List(png.offsetInBytes, png.lengthInBytes),
+          );
+          await File(
+            '$output/technology_${lang}_current.png',
+          ).writeAsBytes(data);
+        }
+        final codec = await ui.instantiateImageCodec(data);
+        final current = (await codec.getNextFrame()).image;
+        codec.dispose();
+        _compare(
+          lang,
+          size,
+          await _pixels(image, size),
+          await _pixels(current, size),
+        );
+      });
+    });
+  }
+}
+
+Widget _app(String lang, bool compact) => MaterialApp(
+  locale: Locale(lang),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  theme: ThemeData(
+    brightness: Brightness.dark,
+    fontFamily: GameUiTheme.bodyFont,
+    scaffoldBackgroundColor: GameUiTheme.bg,
+    useMaterial3: true,
+  ),
+  home: RepaintBoundary(
+    key: const ValueKey('app'),
+    child: Scaffold(
+      body: Builder(
+        builder: (context) => TechnologyInlineTechnologyDetailsLayer(
+          card: _card,
+          l10n: AppLocalizations.of(context),
+          cityRuleset: CityRulesets.standard,
+          technologyRuleset: TechnologyRulesets.standard,
+          compact: compact,
+          onClose: () {},
+        ),
+      ),
+    ),
+  ),
+);
+
+Future<Uint32List> _pixels(ui.Image image, Size size) async {
+  expect(
+    (image.width, image.height),
+    (size.width.toInt(), size.height.toInt()),
+  );
+  final raw = (await image.toByteData())!;
+  image.dispose();
+  return raw.buffer.asUint32List(raw.offsetInBytes);
+}
+
+void _compare(String lang, Size size, Uint32List archived, Uint32List current) {
+  final width = size.width.toInt();
+  final top = width < 620 ? 8 : 14;
+  final left = width < 620 ? 8 : (width - 560) ~/ 2;
+  final right = width - left;
+  int diff(int x, int y, int w, int h) {
+    var count = 0;
+    for (var row = top + y; row < top + y + h; row++) {
+      for (var col = left + x; col < left + x + w; col++) {
+        final i = row * width + col;
+        if (archived[i] != current[i]) count++;
+      }
+    }
+    return count;
+  }
+
+  // Exclude the backing gradient. Both panels have the same header and
+  // 25% progress, but their different heights affect translucent pixels.
+  List<int> wheat(Uint32List pixels) {
+    final rgba = pixels.buffer.asUint8List(pixels.offsetInBytes);
+    final mask = <int>[];
+    for (var y = top + 16; y < top + 72; y++) {
+      for (var x = left + 18; x < left + 74; x++) {
+        final i = y * width + x;
+        if (rgba[4 * i] >= 128 && rgba[4 * i + 2] < 100) mask.add(i);
+      }
+    }
+    return mask;
+  }
+
+  // The Polish description wraps onto one extra line before the bar.
+  List<int> progress(Uint32List pixels) {
+    final rgba = pixels.buffer.asUint8List(pixels.offsetInBytes);
+    final y = top + (lang == 'pl' ? 203 : 185);
+    return [
+      for (var x = left + 25; x < right - 25; x++)
+        if (rgba[4 * (y * width + x) + 1] > 120) x,
+    ];
+  }
+
+  final emblem = wheat(archived);
+  final fill = progress(archived);
+  final icon = diff(18, 16, 56, 56);
+  final title = diff(86, 19, 154, 28);
+  final descriptionHeight = lang == 'pl' ? 54 : 36;
+  final descriptionWidth = right - left - 36;
+  final body = diff(18, 99, descriptionWidth, descriptionHeight);
+  debugPrint(
+    'Agriculture $lang: icon $icon/3136, title $title/4312, '
+    'description $body/${descriptionWidth * descriptionHeight} pixels differ. '
+    'Wheat mask ${emblem.length}, progress ${fill.length} pixels.',
+  );
+  expect(title, 0, reason: 'Agriculture heading and diamond');
+  expect(emblem, isNotEmpty);
+  expect(wheat(current), equals(emblem));
+  expect(fill, isNotEmpty);
+  expect(progress(current), equals(fill));
+}
