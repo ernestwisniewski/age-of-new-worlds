@@ -10,7 +10,7 @@ Single Player and Hotseat use the expedition background and heading, a two-step 
 |---|---|---|
 | ![Expedition plan](../../clients/aonw_flutter/test/features/local_game/presentation/goldens/setup_singlePlayer_phone.png) | ![Selected warrior](m2/starter_phone.png) | ![Save and exit](m2/exit_phone.png) |
 
-The Starter image comes from the [five opening captures](m2-visuals.md#opening-boards) on Linux x64. The exit dialog comes from the earlier macOS ARM64 run. Both used the native Rust engine and a 390 × 844 viewport. The [archived screenshot](reference-map/phone_map.png) shows a later turn with a city. A full-screen comparison still requires the same turn, camera, visibility and selection.
+The Starter image comes from the [five opening captures](m2-visuals.md#opening-boards) on Linux x64. The exit dialog comes from the earlier macOS ARM64 run. Both used the native Rust engine and a 390 × 844 viewport. The [archived screenshot](reference-map/phone_map.png) shows a later turn with a city. The [paired Starter scenes](m2-visuals.md#matched-starter-scenes) now match turn, camera, visibility and units across both renderers. They cover the board and Mining dialog. Matching the entire HUD is still pending.
 
 - The Menu button sits in the upper left. The resource bar reserves space for it. The side toolbar keeps the original core icons in order and includes the newer actions.
 - The [exit dialog](../../clients/aonw_flutter/test/app/navigation/aonw_router_map_exit.dart) lets local players save and exit, leave without saving or return to the map. A save error keeps the dialog open for another attempt. Online, the dialog reports connection status at the time it opens and hides the local save option.
@@ -28,7 +28,9 @@ The [map comparison](../../tool/check_reference_maps.py) covers 2,624 hexes and 
 | Terenos | 300 | 2 | Four JPEG pages match the archived bytes and placement. |
 | Verdantia | 600 | 2 | Six JPEG pages match the archived bytes and placement. |
 
-The graphical map restores the original grid thickness and elevation walls. It draws shared edges once. In tile mode, the outline follows the fog boundary and hit area. The archived surface offset of 7.44 px at 1× zoom caused a mismatch at the edges.
+The graphical map restores the original grid thickness and elevation walls. It draws shared edges once. In tile mode, the top face, grid, era tint and fog rise by 12 world units before the 0.62 vertical scale, equivalent to 7.44 logical pixels at 1× zoom. The camera inverts this offset for [tile picking](../../clients/aonw_flutter/test/game/static_map_layers_test.dart) after undoing pan, zoom and cinematic projection. Changing modes updates picking even if the cached map stays the same. The graphical view retains its original image placement.
+
+Flutter computes territory contours in unprojected coordinates and projects the resulting paint strokes. This preserves the archived turns of the outline and keeps the bounds used for culling in sync with the path. The [fog comparison](m2-visuals.md#matched-starter-scenes) records the remaining difference at the outer edge.
 
 The [marker tests](../../clients/aonw_flutter/test/game/map_marker_parity_test.dart) cover 43 terrain and resource icon mappings. Ten 160 × 96 RGBA renders matched the archive pixel for pixel on the same Mac with reduced motion enabled. They cover selection, movement, blocked movement, attack, city founding, worker activity, trade, a worked hex, inspection and expansion.
 
@@ -95,6 +97,10 @@ The archived client ignored a second selection of the same unit. Players can now
 - The [supply option tests](../../clients/aonw_flutter/test/features/production/presentation/production_change_preview_test.dart) cover stock calculations, duplicate confirmation and invalidating a choice when its underlying data changes.
 - The [dialog test](../../clients/aonw_flutter/test/features/production/presentation/production_change_dialog_test.dart) covers six languages, both screen orientations and 200% text scaling.
 
+## Resource and combat dialogs
+
+The [popup comparisons](m2-visuals.md#resource-and-combat-popups) cover the gold, science, stability, turn and victory panels, the portrait sheets and the combat preview. Flutter chooses the layout, localized text, status colors and dismissal controls. It keeps the newer inventory, trading and accessibility options. Rust provides current health and forecast ranges and validates the eventual command. Opening or dismissing a forecast leaves the attack uncommitted.
+
 ## Verification
 
 The 18 December A1 run on macOS ARM64 passed 930 Rust tests, 182 engine SDK tests and 3,287 Flutter tests. The server checks passed 45 native package tests, 118 server tests and 64 integration tests against an isolated PostgreSQL database. The live Serverpod journey also passed. The start suite reached the first founding order from the menu on all five maps. These suites overlap and their counts should be read separately.
@@ -108,7 +114,7 @@ The [performance review](../performance-benchmarks.md#unit-order-priority-review
 
 ## Remaining work
 
-The [migration plan](migration-plan.md) tracks supply verification and the remaining map checks. The [city health bar](city-field-map.md#city-health) is restored. The [capital marker](m2-visuals.md#city-markers) uses known founding order in new worlds. The [inspection comparison](m2-visuals.md#reference-frames) now covers four animated frames and reduced motion.
+The [migration plan](migration-plan.md) tracks supply verification and the remaining map checks. Compare complete HUDs on all five maps, then capture diplomacy, technology details and end-of-game dialogs with matching data and locale. The [city health bar](city-field-map.md#city-health) is restored. The [capital marker](m2-visuals.md#city-markers) uses known founding order in new worlds. The [inspection comparison](m2-visuals.md#reference-frames) now covers four animated frames and reduced motion.
 
 ## City founding
 

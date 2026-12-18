@@ -70,14 +70,20 @@ for city objectives.
 
 ## City health
 
-The [recipient mapper](../../clients/aonw_flutter/lib/features/map/infrastructure/city_projection_mapper.dart) combines the disclosed current health with the public base health for the exact session ruleset. The [SDK table](../../packages/aonw_engine_client/lib/src/protocol_city_health.dart) follows the pace preset precedent. A [Rust test](../../engine/crates/aonw_content/tests/city_health.rs) verifies every entry against the authored ruleset hash and combat balance. Update both values together when the ruleset changes. This leaves client API 51, host API 15 and replay receipts intact.
+The [recipient mapper](../../clients/aonw_flutter/lib/features/map/infrastructure/city_projection_mapper.dart) combines the disclosed current health with the public base health for the exact session ruleset. The [SDK table](../../packages/aonw_engine_client/lib/src/protocol_city_health.dart) follows the pace preset precedent. A [Rust test](../../engine/crates/aonw_content/tests/city_health.rs) verifies every entry against the authored ruleset hash and combat balance. Update both values together when the ruleset changes. The health bar itself requires no additional wire fields.
 
 The standard base is 16. The [Flutter marker](../../clients/aonw_flutter/lib/game/map/city_map_layer.dart) treats missing current health as full and clamps the displayed ratio to the range from zero to one. An unknown ruleset leaves the bar absent and the nameplate in its original position. Private artifact bonuses can affect the actual maximum. The renderer never needs those bonuses to draw a rival's bar.
 
+## Capital markers
+
+The engine records the [founding history](../engine-persistence.md#city-founding-history) of surviving cities. Client API 52 and native server host API 16 expose an optional `origin` record. The recipient sees the founding player when known and a zero-based order among disclosed cities. A patch can change these positions when the known set changes. The rank reveals no gaps for undisclosed cities.
+
+The [Flutter mapper](../../clients/aonw_flutter/lib/features/map/infrastructure/city_projection_mapper.dart) groups known cities by founding player and uses current ownership only when that player is missing. The first surviving city in each group receives the star. Capture keeps the founder. Destruction promotes the next known city. Older worlds without the order have no capital markers. The [native smoke test](../../clients/aonw_flutter/test/features/cities/infrastructure/native_city_smoke_test.dart) covers handoff, saves and replay. The [renderer comparison](m2-visuals.md#city-markers) includes the raised bar, selected outline, population and long names.
+
 ## City artwork
 
-In client API 51 and native server host API 15, the [research projection](../../engine/crates/aonw_projection/src/research.rs)
-reports the recipient's `completedTechnologies` in canonical technology ID order.
+Since client API 51 and native server host API 15, the [research projection](../../engine/crates/aonw_projection/src/research.rs)
+has reported the recipient's `completedTechnologies` in canonical technology ID order.
 Each record carries a `technologyId` and the zero-based `catalogColumn` from
 the authored catalog. A research patch replaces the completed list. Active
 research and partial progress never contribute to it.
