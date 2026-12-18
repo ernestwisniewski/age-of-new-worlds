@@ -23,7 +23,7 @@ share a target host rather than requiring separate components.
 | TransportNetworkLayer | `worker_infrastructure_layer.dart` | [Visible or self-built roads](city-field-map.md#improvements-and-roads) and disclosed city nodes. Rust classifies route road edges by movement domain |
 | ArtifactMarkerLayer | `artifact_map_layer.dart`, `artifact_marker_painter.dart` | Visible artifact and unit positions. Flutter animates the badge and moves it away from a unit |
 | MapObjectiveMarkerLayer | `objective_map_layer.dart`, `objective_marker_painter.dart` | Authored location, visibility and [recipient progress](objective-control.md). Flutter selects the badge and pulse |
-| CityMarkerLayer | `city_map_layer.dart` | Disclosed city identity and ownership, own population and completed technologies. Flutter selects [city artwork](city-field-map.md#city-artwork) |
+| CityMarkerLayer | `city_map_layer.dart` | Disclosed identity, owner and [city health](city-field-map.md#city-health), own population and completed technologies. Flutter selects [city artwork](city-field-map.md#city-artwork) and positions the label |
 | CityTerritoryOverlayLayer | `city_territory_layer.dart` | Recipient-safe city territory |
 | EraTintOverlayLayer | `map_era_tint_layer.dart` | Projected era and visible territories |
 | CityManagementOverlayLayer | `city_management_overlay_layer.dart` | Rust inspection/worked-hex/expansion query |

@@ -68,6 +68,12 @@ uses only its disclosed identity and health. Its private counters stay hidden. T
 rejects private details attached to a foreign city. See [objective control](objective-control.md)
 for city objectives.
 
+## City health
+
+The [recipient mapper](../../clients/aonw_flutter/lib/features/map/infrastructure/city_projection_mapper.dart) combines the disclosed current health with the public base health for the exact session ruleset. The [SDK table](../../packages/aonw_engine_client/lib/src/protocol_city_health.dart) follows the pace preset precedent. A [Rust test](../../engine/crates/aonw_content/tests/city_health.rs) verifies every entry against the authored ruleset hash and combat balance. Update both values together when the ruleset changes. This leaves client API 51, host API 15 and replay receipts intact.
+
+The standard base is 16. The [Flutter marker](../../clients/aonw_flutter/lib/game/map/city_map_layer.dart) treats missing current health as full and clamps the displayed ratio to the range from zero to one. An unknown ruleset leaves the bar absent and the nameplate in its original position. Private artifact bonuses can affect the actual maximum. The renderer never needs those bonuses to draw a rival's bar.
+
 ## City artwork
 
 In client API 51 and native server host API 15, the [research projection](../../engine/crates/aonw_projection/src/research.rs)

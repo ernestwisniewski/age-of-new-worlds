@@ -32,7 +32,7 @@ The graphical map restores the original grid thickness and elevation walls. It d
 
 The [marker tests](../../clients/aonw_flutter/test/game/map_marker_parity_test.dart) cover 43 terrain and resource icon mappings. Ten 160 × 96 RGBA renders matched the archive pixel for pixel on the same Mac with reduced motion enabled. They cover selection, movement, blocked movement, attack, city founding, worker activity, trade, a worked hex, inspection and expansion.
 
-Units again show health bars, status icons and an artifact marker that scale with zoom. [City labels](../../clients/aonw_flutter/test/game/city_marker_label_test.dart) show the city name. Only the owner sees the population.
+Units again show health bars, status icons and an artifact marker that scale with zoom. [City labels](../../clients/aonw_flutter/test/game/city_marker_label_test.dart) show the city name. Only the owner sees the population. A 62 × 4 health bar lifts the label and its hit area by 10 pixels when the public base health is known.
 
 The [visual comparison](m2-visuals.md) covers the city draw order, objective and artifact badges, animated fog, inspection, combat feedback and the discovery dialog. Run `make test-reference-m2` to check the reference frames.
 
@@ -87,6 +87,8 @@ The [label geometry tests](../../clients/aonw_flutter/test/game/city_marker_labe
 
 The [confirmation dialog](../../clients/aonw_flutter/lib/features/production/presentation/production_change_dialog.dart) opens when the player switches a city's production target after investing production or reserving resources. The [engine](../../engine/crates/aonw_engine/src/production/commands.rs) carries existing progress over to the new target. Flutter uses the options and player balances provided by Rust to show the resources released, the new reservation and the remaining stock.
 
+The catalog stays visible under the [confirmation transition](m2-visuals.md#production-changes). While the dialog fades out it still blocks catalog input.
+
 The archived client ignored a second selection of the same unit. Players can now choose a different supply option for that unit and confirm the revised reservation. Selecting the identical option has no effect. Rushing production and setting a specialization remain separate actions.
 
 - The [map test](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_production_change_test.dart) checks dismissal by button, Escape and gamepad. The catalog stays open. Only confirmation sends the command.
@@ -106,7 +108,7 @@ The [performance review](../performance-benchmarks.md#unit-order-priority-review
 
 ## Remaining work
 
-The [migration plan](migration-plan.md) tracks supply verification and the remaining map checks. Showing a capital marker and a proportional city health bar requires reliable data about capital status and maximum city health. The [inspection comparison](m2-visuals.md#reference-frames) now covers four animated frames and reduced motion.
+The [migration plan](migration-plan.md) tracks supply verification and the remaining map checks. The [city health bar](city-field-map.md#city-health) is restored. The capital marker still requires reliable founding ownership and order. The [inspection comparison](m2-visuals.md#reference-frames) now covers four animated frames and reduced motion.
 
 ## City founding
 
