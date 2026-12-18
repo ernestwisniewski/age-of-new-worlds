@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_gold_divider.dart';
+import '../../../design_system/widgets/aonw_modal_surface.dart';
 import '../../../l10n/l10n.dart';
 
 part 'production_change_heading.dart';
@@ -34,66 +35,12 @@ final class ProductionChangeDialog extends StatelessWidget {
           maxWidth: screen.width,
           maxHeight: screen.height * 0.86,
         ),
-        child: _frame(context),
-      ),
-    );
-  }
-
-  Widget _frame(BuildContext context) {
-    final contrast = MediaQuery.highContrastOf(context);
-    final colors = Theme.of(context).colorScheme;
-    final inner = BorderRadius.circular(AonwRadii.panel - 2);
-    return Semantics(
-      key: const ValueKey('production-change-dialog'),
-      container: true,
-      scopesRoute: true,
-      explicitChildNodes: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: contrast ? colors.surface : null,
-          borderRadius: BorderRadius.circular(AonwRadii.panel),
-          gradient: contrast
-              ? null
-              : const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [AonwColorTokens.surface, Color(0xFF1A1A1F)],
-                ),
-          border: Border.all(
-            color: contrast
-                ? colors.outline
-                : AonwColorTokens.brand.withAlpha(170),
-            width: contrast ? 2 : 1,
-          ),
-          boxShadow: [
-            const BoxShadow(
-              color: Color(0xB4000000),
-              blurRadius: 32,
-              offset: Offset(0, 16),
-            ),
-            BoxShadow(
-              color: AonwColorTokens.copper.withAlpha(30),
-              blurRadius: 40,
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(2),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: inner,
-              border: Border.all(
-                color: AonwColorTokens.copperDeep.withAlpha(110),
-              ),
-            ),
-            child: ClipRRect(
-              borderRadius: inner,
-              child: Material(
-                type: MaterialType.transparency,
-                child: LayoutBuilder(builder: _layout),
-              ),
-            ),
-          ),
+        child: Semantics(
+          key: const ValueKey('production-change-dialog'),
+          container: true,
+          scopesRoute: true,
+          explicitChildNodes: true,
+          child: AonwModalSurface(child: LayoutBuilder(builder: _layout)),
         ),
       ),
     );

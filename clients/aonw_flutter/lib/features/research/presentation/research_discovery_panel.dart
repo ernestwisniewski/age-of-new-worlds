@@ -21,9 +21,6 @@ final class _DiscoveryPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final contrast = MediaQuery.highContrastOf(context);
-    const radius = AonwRadii.panel;
-    final inner = BorderRadius.circular(radius - 2);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       child: ConstrainedBox(
@@ -36,56 +33,9 @@ final class _DiscoveryPanel extends StatelessWidget {
           container: true,
           liveRegion: true,
           label: context.aonwL10n.researchDiscoveryTitle,
-          child: DecoratedBox(
-            decoration: _frame(context, contrast),
-            child: Padding(
-              padding: const EdgeInsets.all(2),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: inner,
-                  border: Border.all(
-                    color: AonwColorTokens.copperDeep.withAlpha(110),
-                  ),
-                ),
-                child: ClipRRect(
-                  borderRadius: inner,
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: LayoutBuilder(builder: _layout),
-                  ),
-                ),
-              ),
-            ),
-          ),
+          child: AonwModalSurface(child: LayoutBuilder(builder: _layout)),
         ),
       ),
-    );
-  }
-
-  BoxDecoration _frame(BuildContext context, bool contrast) {
-    final colors = Theme.of(context).colorScheme;
-    return BoxDecoration(
-      borderRadius: BorderRadius.circular(AonwRadii.panel),
-      color: contrast ? colors.surface : null,
-      gradient: contrast
-          ? null
-          : const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [AonwColorTokens.surface, Color(0xFF1A1A1F)],
-            ),
-      border: Border.all(
-        color: contrast ? colors.outline : AonwColorTokens.brand.withAlpha(170),
-        width: contrast ? 2 : 1,
-      ),
-      boxShadow: [
-        const BoxShadow(
-          color: Color(0xB4000000),
-          blurRadius: 32,
-          offset: Offset(0, 16),
-        ),
-        BoxShadow(color: AonwColorTokens.copper.withAlpha(30), blurRadius: 40),
-      ],
     );
   }
 
