@@ -1,0 +1,113 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flame/game.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Copied verbatim into the archived client by check_m2_board.sh. Both games
+/// paint an entire GameWidget without the HUD, at one physical pixel per dp.
+abstract final class BoardFixture {
+  static const output = String.fromEnvironment('AONW_BOARD_OUTPUT');
+  static const viewport = Size(720, 540);
+  static const center = (x: 330.0, y: 242.0);
+  static const player = 'player_1';
+  static const color = 0xff3d5fa8;
+  static const city = (col: 2, row: 2);
+  static const controlled = [city, (col: 2, row: 3), (col: 3, row: 2)];
+  static const population = 4;
+  static const cityHp = 9;
+  static const warrior = (col: 4, row: 3);
+  static const turn = 1;
+  static const _key = ValueKey('board');
+
+  static List<({int col, int row})> region(int margin) => [
+    for (var row = margin; row < 7 - margin; row++)
+      for (var col = margin; col < 7 - margin; col++) (col: col, row: row),
+  ];
+
+  static Future<void> fonts() async {
+    for (final (family, path) in const [
+      ('Cinzel', 'assets/fonts/Cinzel-VariableFont_wght.ttf'),
+      ('Lato', 'assets/fonts/Lato-Regular.ttf'),
+      ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
+    ]) {
+      await (FontLoader(family)..addFont(rootBundle.load(path))).load();
+    }
+  }
+
+  static Future<void> mount(WidgetTester tester, FlameGame game) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = viewport;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: RepaintBoundary(
+          key: _key,
+          child: GameWidget(game: game, autofocus: false),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.runAsync(() async {
+      await game.loaded.timeout(const Duration(seconds: 30));
+    });
+    await tester.pump();
+    await tester.pump();
+    game.pauseEngine();
+  }
+
+  // Allow the asynchronous atlas decoders to run, but keep the game clock
+  // frozen and drain component lifecycle changes before reading the frame.
+  static Future<void> settle(WidgetTester tester, FlameGame game) async {
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      game.stepEngine(stepTime: 0);
+      await tester.pump();
+    }
+    await tester.runAsync(
+      () => game.ready().timeout(const Duration(seconds: 5)),
+    );
+  }
+
+  static Future<ui.Image> capture(
+    WidgetTester tester,
+    FlameGame game,
+    String name, {
+    required bool fog,
+  }) async {
+    game.stepEngine(stepTime: 0);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(game.camera.viewfinder.zoom, 1);
+    final midpoint = game.camera.localToGlobal(Vector2(center.x, center.y));
+    expect(midpoint.x, closeTo(viewport.width / 2, 0.001));
+    expect(midpoint.y, closeTo(viewport.height / 2, 0.001));
+    final layer = tester.firstRenderObject<RenderRepaintBoundary>(
+      find.byKey(_key),
+    );
+    expect(layer.size, viewport);
+    final image = await tester.runAsync(() async {
+      final image = await layer.toImage();
+      // Sample the central ocean pixel of (0,0), beyond the fog boundary.
+      // A stalled repaint must not yield two copies of the visible frame.
+      final data = (await image.toByteData())!;
+      final index = 4 * (60 * image.width + 90);
+      final blue = data.getUint8(index + 2);
+      expect(blue, fog ? lessThan(20) : greaterThan(80));
+      if (output.isNotEmpty) {
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        File('$output/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
+      }
+      return image;
+    });
+    addTearDown(image!.dispose);
+    return image;
+  }
+}

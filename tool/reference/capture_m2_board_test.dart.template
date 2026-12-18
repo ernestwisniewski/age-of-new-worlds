@@ -1,0 +1,124 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:aonw/game/domain/game_state.dart';
+import 'package:aonw/game/presentation/engine/game_renderer.dart';
+import 'package:aonw_core/domain.dart';
+import 'package:flame/game.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/m2_board_fixture.dart';
+
+WorldMap _starter() {
+  final doc =
+      jsonDecode(File('starter.json').readAsStringSync())
+          as Map<String, dynamic>;
+  return WorldMap(
+    cols: doc['cols'] as int,
+    rows: doc['rows'] as int,
+    objectives: [
+      for (final item in doc['objectives'] as List)
+        MapObjectiveDefinition.fromJson(item as Map<String, dynamic>),
+    ],
+    tiles: [
+      for (final tile in (doc['tiles'] as List).cast<Map<String, dynamic>>())
+        WorldTile(
+          col: tile['col'] as int,
+          row: tile['row'] as int,
+          height: tile['height'] as int,
+          terrains: (tile['terrainTags'] as List).cast<String>().map(
+            TerrainType.values.byName,
+          ),
+          resources: (tile['resources'] as List).cast<String>().map(
+            ResourceType.values.byName,
+          ),
+        ),
+    ],
+  );
+}
+
+GameClientState _state(bool fog) {
+  const player = BoardFixture.player;
+  Set<HexCoordinate> region(int margin) => {
+    for (final h in BoardFixture.region(margin))
+      HexCoordinate(col: h.col, row: h.row),
+  };
+  return GameClientState(
+    activePlayerId: player,
+    playerColors: const {player: BoardFixture.color},
+    fogOfWar: FogOfWarState(
+      players: {
+        player: PlayerFogOfWar(
+          playerId: player,
+          discoveredHexes: region(fog ? 1 : 0),
+          visibleHexes: region(fog ? 2 : 0),
+        ),
+      },
+    ),
+    cities: [
+      GameCity(
+        id: 'city',
+        name: 'Warsaw',
+        ownerPlayerId: player,
+        center: CityHex(col: BoardFixture.city.col, row: BoardFixture.city.row),
+        controlledHexes: [
+          for (final h in BoardFixture.controlled)
+            CityHex(col: h.col, row: h.row),
+        ],
+        population: BoardFixture.population,
+        hitPoints: BoardFixture.cityHp,
+      ),
+    ],
+    units: [
+      GameUnit(
+        id: 'warrior',
+        ownerPlayerId: player,
+        type: GameUnitType.warrior,
+        name: 'Warrior',
+        col: BoardFixture.warrior.col,
+        row: BoardFixture.warrior.row,
+        movementUnits: 4,
+      ),
+    ],
+  );
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(BoardFixture.fonts);
+  for (final fog in [false, true]) {
+    final name = fog ? 'fog' : 'visible';
+    testWidgets('archived Starter board $name', (tester) async {
+      final game = GameRenderer(
+        mapData: _starter(),
+        onCommand: (_) async {},
+        reduceMotion: true,
+      );
+      await BoardFixture.mount(tester, game);
+      game
+        ..applyStateWithoutCameraFocus(
+          _state(fog),
+          currentTurn: BoardFixture.turn,
+        )
+        ..setZoom(1);
+      const center = BoardFixture.center;
+      game.camera.viewfinder.position = Vector2(
+        center.x - BoardFixture.viewport.width / 2,
+        center.y - BoardFixture.viewport.height / 2,
+      );
+      game.stepEngine(stepTime: 0);
+      await BoardFixture.settle(tester, game);
+      expect(game.unitMarkerPositionForTesting('warrior'), isNotNull);
+      await BoardFixture.capture(
+        tester,
+        game,
+        'board_${name}_archive',
+        fog: fog,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      game.disposeRenderer();
+    });
+  }
+}
