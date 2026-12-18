@@ -1,18 +1,27 @@
 part of 'static_map_layers.dart';
 
 final class MapTerrainRegion {
-  MapTerrainRegion(this.clip, Map<MapTerrain, ui.Path> paths)
-    : paths = Map.unmodifiable(paths),
+  MapTerrainRegion(this.clip, List<(MapTerrain, ui.Path)> tiles)
+    : _tiles = List.unmodifiable(tiles),
       bounds = clip.intersect(
-        paths.values
-            .map((path) => path.getBounds())
+        tiles
+            .map((tile) => tile.$2.getBounds())
             .reduce((left, right) => left.expandToInclude(right))
             .inflate(5),
       );
 
-  final Map<MapTerrain, ui.Path> paths;
+  final List<(MapTerrain, ui.Path)> _tiles;
   final ui.Rect bounds;
   final ui.Rect clip;
+
+  ui.Picture _record(Map<MapTerrain, ui.Paint> paints) {
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder);
+    for (final (terrain, path) in _tiles) {
+      canvas.drawPath(path, paints[terrain]!);
+    }
+    return recorder.endRecording();
+  }
 }
 
 List<MapTerrainRegion> _buildTerrainRegions(
@@ -20,8 +29,14 @@ List<MapTerrainRegion> _buildTerrainRegions(
   Map<MapHexCoordinate, ui.Path> tilePaths,
 ) {
   const span = 512.0;
-  final regions = <(int, int), Map<MapTerrain, ui.Path>>{};
-  for (final tile in map.tiles) {
+  final regions = <(int, int), List<(MapTerrain, ui.Path)>>{};
+  // The archived renderer paints one hex at a time in increasing center Y.
+  // Keep the shared edge antialiased even on uniform terrain and batch
+  // recorded drawing commands instead of merging neighboring polygons.
+  int line(MapTileView tile) =>
+      tile.coordinate.row * 2 + tile.coordinate.col % 2;
+  final tiles = map.tiles.toList()..sort((a, b) => line(a).compareTo(line(b)));
+  for (final tile in tiles) {
     final path = tilePaths[tile.coordinate]!;
     // Retain complete neighboring hexes for antialiasing at the minimum zoom.
     final bounds = path.getBounds().inflate(5);
@@ -35,11 +50,7 @@ List<MapTerrainRegion> _buildTerrainRegions(
         y <= (bounds.bottom / span).floor();
         y++
       ) {
-        final region = regions[(x, y)] ??= {};
-        (region[tile.displayTerrain] ??= ui.Path()).addPath(
-          path,
-          ui.Offset.zero,
-        );
+        (regions[(x, y)] ??= []).add((tile.displayTerrain, path));
       }
     }
   }

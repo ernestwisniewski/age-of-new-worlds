@@ -27,14 +27,10 @@ void main() {
     expect(cache.identity.rows, 30);
     expect(cache.gridPath.computeMetrics(), hasLength(1200));
     expect(cache.tilePaths, hasLength(1200));
-    expect(
-      cache.terrainPaths.values.fold<int>(
-        0,
-        (count, path) => count + path.computeMetrics().length,
-      ),
-      1200,
-    );
-    expect(cache.terrainPaths.length, lessThanOrEqualTo(14));
+    // Boundary padding can add one region at each negative axis.
+    final columns = (cache.size.width / 512).ceil() + 1;
+    final rows = (cache.size.height / 512).ceil() + 1;
+    expect(cache.terrainRegions.length, inInclusiveRange(1, columns * rows));
     expect(
       cache.size.height,
       closeTo(

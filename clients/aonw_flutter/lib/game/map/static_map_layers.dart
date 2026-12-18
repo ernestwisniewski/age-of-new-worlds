@@ -35,7 +35,6 @@ final class MapStaticRenderCache {
     required this.tilePaths,
     required this.elevationWallPaths,
     required this.elevationWallRegions,
-    required this.terrainPaths,
     required this.terrainRegions,
     required MapView map,
     required this.clipPath,
@@ -50,7 +49,6 @@ final class MapStaticRenderCache {
     );
     final bounds = geometry.bounds;
     final projection = MapViewportProjection(geometry);
-    final terrainPaths = <MapTerrain, ui.Path>{};
     final tilePaths = <MapHexCoordinate, ui.Path>{};
     final wallRegions = MapPathRegionBuilder<int>();
     final elevationWallPaths = _buildElevationWallPaths(
@@ -61,9 +59,6 @@ final class MapStaticRenderCache {
     for (final tile in map.tiles) {
       final hex = aonwProjectedHexPath(projection, tile.coordinate);
       tilePaths[tile.coordinate] = hex;
-      terrainPaths
-          .putIfAbsent(tile.displayTerrain, ui.Path.new)
-          .addPath(hex, ui.Offset.zero);
     }
     return MapStaticRenderCache._(
       identity: (
@@ -77,7 +72,6 @@ final class MapStaticRenderCache {
       tilePaths: Map.unmodifiable(tilePaths),
       elevationWallPaths: elevationWallPaths,
       elevationWallRegions: wallRegions.build(),
-      terrainPaths: Map.unmodifiable(terrainPaths),
       terrainRegions: _buildTerrainRegions(map, tilePaths),
       map: map,
       clipPath: aonwProjectedMapClipPath(map, projection),
@@ -94,7 +88,6 @@ final class MapStaticRenderCache {
   final Map<MapHexCoordinate, ui.Path> tilePaths;
   final MapElevationWallPaths elevationWallPaths;
   final MapPathRegions<int> elevationWallRegions;
-  final Map<MapTerrain, ui.Path> terrainPaths;
   final List<MapTerrainRegion> terrainRegions;
   ui.Path get gridPath => clipPath;
   final MapView _map;
@@ -109,6 +102,7 @@ final class MapTerrainLayerComponent extends Component with HasVisibility {
     isVisible = false;
   }
 
+  final _pictures = <MapTerrainRegion, ui.Picture>{};
   final _paints = <MapTerrain, ui.Paint>{
     for (final terrain in MapTerrain.values)
       terrain: ui.Paint()..color = MapPalette.terrain(terrain),
@@ -130,6 +124,9 @@ final class MapTerrainLayerComponent extends Component with HasVisibility {
 
   @visibleForTesting
   int get debugRenderedRegionCount => _renderedRegionCount;
+
+  @visibleForTesting
+  int get debugCachedPictureCount => _pictures.length;
 
   @visibleForTesting
   int get debugCacheUpdateCount => _cacheUpdateCount;
@@ -158,14 +155,29 @@ final class MapTerrainLayerComponent extends Component with HasVisibility {
 
   void applyCache(MapStaticRenderCache cache) {
     if (_cache?.identity == cache.identity) return;
+    _disposePictures();
     _cache = cache;
     _cacheUpdateCount += 1;
     _updateVisibility();
   }
 
   void clearCache() {
+    _disposePictures();
     _cache = null;
     isVisible = false;
+  }
+
+  void _disposePictures() {
+    for (final picture in _pictures.values) {
+      picture.dispose();
+    }
+    _pictures.clear();
+  }
+
+  @override
+  void onRemove() {
+    _disposePictures();
+    super.onRemove();
   }
 
   void _updateVisibility() {
@@ -192,10 +204,7 @@ final class MapTerrainLayerComponent extends Component with HasVisibility {
       if (!region.bounds.overlaps(clip)) continue;
       canvas.save();
       canvas.clipRect(region.clip, doAntiAlias: false);
-      for (final terrain in cache.terrainPaths.keys) {
-        final path = region.paths[terrain];
-        if (path != null) canvas.drawPath(path, _paints[terrain]!);
-      }
+      canvas.drawPicture(_pictures[region] ??= region._record(_paints));
       canvas.restore();
       _renderedRegionCount++;
     }

@@ -47,6 +47,34 @@ void main() {
     await expectMapGolden(image, archivedGolden('archived_fog.png'));
   });
 
+  test(
+    'a fully revealed board keeps its outer fade without an animation clock',
+    () async {
+      final layer = await _layer();
+      final cache = MapStaticRenderCache.build(
+        testMapScene(cols: 4, rows: 3).map,
+      );
+      final tiles = cache.tilePaths.keys.toList();
+      layer.applyFog(
+        cache,
+        MapFogView(enabled: true, discoveredHexes: tiles, visibleHexes: tiles),
+      );
+      const viewport = ui.Rect.fromLTWH(0, 0, 390, 240);
+      expect(layer.isVisible, isTrue);
+      expect(layer.needsAnimation(viewport), isFalse);
+      expect(layer.debugHiddenHexCount, 0);
+      expect(layer.debugDiscoveredHexCount, 0);
+      final pixels = await _pixels(layer, viewport);
+      final center = cache.projection.hexCenter((col: 0, row: 0));
+      int alpha(int y) => pixels[(y * 390 + center.x.round()) * 4 + 3];
+      expect(alpha(0), inExclusiveRange(0, 255));
+      expect(alpha(center.y.round()), 0);
+      layer.applyFog(cache, MapFogView.disabled());
+      expect(layer.isVisible, isFalse);
+      expect(layer.debugMaskSize, isNull);
+    },
+  );
+
   testWidgets('tile relief leaves the archived fog edge in place', (
     tester,
   ) async {

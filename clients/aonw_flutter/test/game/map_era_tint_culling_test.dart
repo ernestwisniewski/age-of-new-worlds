@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:aonw_flutter/features/map/presentation/camera/map_viewport_projection.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/game/map/map_era_tint_layer.dart';
 import 'package:aonw_flutter/game/map/static_map_layers.dart';
+import 'package:flutter/rendering.dart' show Matrix4;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/map_era_test_fixture.dart';
@@ -22,7 +24,7 @@ void main() {
         ..applySnapshot(eraSnapshot(PlayerTechnologyEraView.foundation), cache);
       expect(layer.debugRegionCount, 20);
       expect(layer.debugRegionContourCount, lessThan(cache.tilePaths.length));
-      final center = cache.projection.hexCenter((col: 8, row: 8));
+      final center = cache.projection.hexCenter((col: 8, row: 24));
       final clip = ui.Rect.fromCenter(
         center: ui.Offset(center.x, center.y),
         width: 220,
@@ -30,11 +32,16 @@ void main() {
       );
       final actual = await _render(clip, layer.render);
       expect(layer.debugRenderedRegionCount, inInclusiveRange(1, 4));
-      final bounds = cache.clipPath.getBounds();
+      // Render the full reference grid in board space, then scale the canvas.
+      const perspective = MapViewportProjection.perspectiveY;
+      final bounds = cache.geometry.bounds;
+      final path = cache.gridPath.transform(
+        Matrix4.diagonal3Values(1, 1 / perspective, 1).storage,
+      );
       final paint = ui.Paint()
         ..shader = ui.Gradient.linear(
-          bounds.topLeft,
-          bounds.bottomRight,
+          ui.Offset.zero,
+          ui.Offset(bounds.width, bounds.height),
           const [
             ui.Color(0x0cf6c365),
             ui.Color(0x22f6c365),
@@ -44,7 +51,9 @@ void main() {
         );
       final expected = await _render(
         clip,
-        (canvas) => canvas.drawPath(cache.gridPath, paint),
+        (canvas) => canvas
+          ..scale(1, perspective)
+          ..drawPath(path, paint),
       );
       final actualBytes = (await actual.toByteData())!.buffer.asUint8List();
       final expectedBytes = (await expected.toByteData())!.buffer.asUint8List();

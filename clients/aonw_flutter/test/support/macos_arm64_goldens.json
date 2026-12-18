@@ -37,7 +37,6 @@
   "test/features/main_menu/presentation/goldens/menu_phone.png": "cab26cb08f0a8c6dfda7cd033810fd21a2f954181dab3873c88f5c2bbac004b2",
   "test/features/main_menu/presentation/goldens/menu_tablet.png": "d79946a9f48a28b45e7311a66cfa0600d05b049628f2460875dce53585e16cd1",
   "test/features/map/presentation/widgets/goldens/army_undisclosed_phone_pl_200.png": "8edea76c6cecbd5e71b83849173b52bd4c66846a8a08575682287762d10965e4",
-  "test/features/map/presentation/widgets/goldens/flame_starter_map_reference.png": "48abb523bff8e7eced65164f726555f21690d0c48578fca877417f29f6874f29",
   "test/features/map/presentation/widgets/goldens/hex_inspection_en.png": "33d80af168c2985e8fce0eadb1804ce8b032cc50bc59ae2e5facfda58ca5617a",
   "test/features/map/presentation/widgets/goldens/hex_inspection_pl.png": "49107b6f099001f94015d967b667acf1403209cdec9c48ce6d71530603e2ff13",
   "test/features/map/presentation/widgets/goldens/hex_stack_selection_phone.png": "afa77eb80f60200f5584de3f4ecdce20bc37017245abe045eccfc9b687e284c4",

@@ -1,8 +1,9 @@
 import 'dart:ui' as ui;
 
-import 'package:flame/components.dart';
+import 'package:flame/components.dart' show Component, HasVisibility;
 import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show Matrix4;
 
 import '../../features/map/presentation/camera/map_viewport_projection.dart';
 import '../../features/map/presentation/map_render_snapshot.dart';
@@ -17,6 +18,9 @@ final class MapEraTintLayerComponent extends Component with HasVisibility {
   }
 
   static const _duration = 0.65;
+  static const _scale = MapViewportProjection.perspectiveY;
+  static final _projection = Matrix4.diagonal3Values(1, _scale, 1).storage;
+
   final _paint = ui.Paint();
   MapStaticRenderIdentity? _identity;
   String? _actor;
@@ -33,7 +37,6 @@ final class MapEraTintLayerComponent extends Component with HasVisibility {
   var _shaderBuildCount = 0;
   var _activeUpdateCount = 0;
   var _renderedRegionCount = 0;
-  var _useTileSurface = false;
   void Function(bool active)? onActivityChanged;
 
   @visibleForTesting
@@ -57,7 +60,6 @@ final class MapEraTintLayerComponent extends Component with HasVisibility {
   int get debugRenderedRegionCount => _renderedRegionCount;
 
   void applySnapshot(MapRenderSnapshot snapshot, MapStaticRenderCache cache) {
-    _useTileSurface = snapshot.effectiveViewMode.showsTerrain;
     final identityChanged =
         _identity != cache.identity || _actor != snapshot.player.actorPlayerId;
     final era = snapshot.player.research.dominantEra;
@@ -65,7 +67,16 @@ final class MapEraTintLayerComponent extends Component with HasVisibility {
     if (_identity != cache.identity) _regions = _buildRegions(cache);
     _identity = cache.identity;
     _actor = snapshot.player.actorPlayerId;
-    _bounds = cache.clipPath.getBounds();
+    // The original tint belongs to the base grid in both map modes. Build
+    // the gradient before projection so the vertical scale also applies to
+    // its direction, not just to its endpoints.
+    final base = cache.clipPath.getBounds();
+    _bounds = ui.Rect.fromLTRB(
+      base.left,
+      base.top / _scale,
+      base.right,
+      base.bottom / _scale,
+    );
     _era = era;
     _from = _color;
     _target = colorForEra(era);
@@ -142,6 +153,8 @@ final class MapEraTintLayerComponent extends Component with HasVisibility {
               _color.withAlpha((alpha * 0.55).round()),
             ],
             const [0, 0.55, 1],
+            ui.TileMode.clamp,
+            _projection,
           )
         : null;
     _shaderBuildCount++;
@@ -151,17 +164,12 @@ final class MapEraTintLayerComponent extends Component with HasVisibility {
   void render(ui.Canvas canvas) {
     _renderedRegionCount = 0;
     if (!isVisible) return;
-    canvas.save();
-    if (_useTileSurface) {
-      canvas.translate(0, MapViewportProjection.topFaceOffsetY);
-    }
     final clip = mapCanvasClipBounds(canvas);
     for (final region in _regions) {
       if (!region.bounds.overlaps(clip)) continue;
       canvas.drawPath(region.path, _paint);
       _renderedRegionCount++;
     }
-    canvas.restore();
   }
 
   static ui.Color colorForEra(PlayerTechnologyEraView era) => switch (era) {

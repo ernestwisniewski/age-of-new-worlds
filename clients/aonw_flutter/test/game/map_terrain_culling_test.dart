@@ -12,6 +12,36 @@ import '../support/map_test_fixture.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test(
+    'records terrain on demand and releases pictures when the map changes',
+    () async {
+      final layer = MapTerrainLayerComponent()
+        ..applyCache(
+          MapStaticRenderCache.build(testMapScene(cols: 40, rows: 30).map),
+        )
+        ..setViewMode(MapViewMode.tile);
+      addTearDown(layer.onRemove);
+      const clip = ui.Rect.fromLTWH(90, 90, 240, 180);
+      expect(layer.debugCachedPictureCount, 0);
+      for (final (dx, cached) in [(0.0, 1), (10.0, 1), (530.0, 2), (0.0, 2)]) {
+        final image = await _render(
+          clip.shift(ui.Offset(dx, 0)),
+          1,
+          layer.render,
+        );
+        image.dispose();
+        expect(layer.debugRenderedRegionCount, 1);
+        expect(layer.debugCachedPictureCount, cached);
+      }
+      layer.applyCache(MapStaticRenderCache.build(testMapScene().map));
+      expect(layer.debugCachedPictureCount, 0);
+      (await _render(clip, 1, layer.render)).dispose();
+      expect(layer.debugCachedPictureCount, 1);
+      layer.clearCache();
+      expect(layer.debugCachedPictureCount, 0);
+    },
+  );
+
+  test(
     'terrain culling retains pixels across region boundaries and zoom levels',
     () async {
       final source = testMapScene(cols: 40, rows: 30).map;
@@ -20,6 +50,7 @@ void main() {
         final layer = MapTerrainLayerComponent()
           ..applyCache(cache)
           ..setViewMode(MapViewMode.tile);
+        addTearDown(layer.onRemove);
         const center = (x: 512.0, y: 512.0);
         for (final zoom in [0.2, 0.5, 1.0, 2.75, 5.0]) {
           final clip = ui.Rect.fromCenter(
@@ -31,10 +62,18 @@ void main() {
           expect(layer.debugRenderedRegionCount, inInclusiveRange(1, 16));
           final expected = await _render(clip, zoom, (canvas) {
             canvas.translate(0, -12 * 0.62);
-            for (final entry in cache.terrainPaths.entries) {
+            // Independent, uncropped painter's order from the original client.
+            final tiles = map.tiles.toList()
+              ..sort(
+                (a, b) => cache.projection
+                    .hexCenter(a.coordinate)
+                    .y
+                    .compareTo(cache.projection.hexCenter(b.coordinate).y),
+              );
+            for (final tile in tiles) {
               canvas.drawPath(
-                entry.value,
-                ui.Paint()..color = MapPalette.terrain(entry.key),
+                cache.tilePaths[tile.coordinate]!,
+                ui.Paint()..color = MapPalette.terrain(tile.displayTerrain),
               );
             }
           });

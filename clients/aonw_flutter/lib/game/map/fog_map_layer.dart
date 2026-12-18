@@ -36,6 +36,7 @@ final class MapFogLayerComponent extends Component with HasVisibility {
 
   bool needsAnimation(ui.Rect viewport) =>
       isVisible &&
+      (_hiddenHexCount > 0 || _discoveredHexCount > 0) &&
       _mist.canAnimate &&
       !_exploredBounds.isEmpty &&
       _exploredBounds.overlaps(viewport);
@@ -134,7 +135,9 @@ final class MapFogLayerComponent extends Component with HasVisibility {
     _hiddenHexCount = hiddenHexCount;
     _discoveredHexCount = discoveredHexCount;
     _pathBuildCount += 1;
-    isVisible = hiddenHexCount > 0 || discoveredHexCount > 0;
+    // With fog enabled the mask also darkens the outside of the board.
+    // Keep that static edge even after revealing the very last hex.
+    isVisible = cache.tilePaths.isNotEmpty;
   }
 
   void clearLayer() {
