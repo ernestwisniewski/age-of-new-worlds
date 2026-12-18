@@ -5,15 +5,15 @@
 | Stage | Current evidence | Remaining work |
 |---|---|---|
 | M0 and M1 | [Opening tests and results](start-m0-m1.md) cover the reference build, five playable maps, city founding, worker production, save, replay and online reconnect. | Vary match seeds, check long games and complete an artifact expedition. Verify the installed release on each target platform. |
-| M2 interface | [Setup, map and exit](interfejs-m2.md) records the first interface changes after the opening fixes in `261a122f`. It covers A3, production confirmation, city labels, map markers and the return to the menu. | Compare the same camera, turn, visibility and selection in both games. Check city health, capital status and full-motion inspection. |
+| M2 interface | [Setup, map and exit](m2-interface.md) records the first interface changes after the opening fixes in `261a122f`. It covers A3, production confirmation, city labels, map markers and the return to the menu. | Compare the same camera, turn, visibility and selection in both games. Check city health, capital status and full-motion inspection. |
 | M2 contracts | [ADR 0015](../adr/0015-unit-order-priority.md) establishes the A1 boundary. Client API 49 and server host API 13 expose independent cancellation checks. | Implement A2 and verify the full path from the menu through city founding, research, production and a turn change to a save. |
 
 The initial audit on 17 December 2026 compared the archive `../aonw` at `c6473641` with the target at `c7d2321f`. Findings labelled **baseline** describe those revisions. Links to source files open the current implementation. Earlier test counts, screenshots and protocol versions describe the builds that produced them.
 
 The first objective was a playable game from the menu through first production on every map. At baseline, isolated city founding tests passed while every menu scenario lacked a viable founder. For each feature, start where a player invokes it and follow the result through the visible game, save and replay.
 
-- The [acceptance matrix](scenariusze-migracji.md) covers rules, 40 commands, actions that issue no command, game modes and platforms.
-- The [interface comparison](porownanie-ui.md) uses examples from both projects to document map, dialog and navigation behavior.
+- The [acceptance matrix](migration-scenarios.md) covers rules, 40 commands, actions that issue no command, game modes and platforms.
+- The [interface comparison](ui-comparison.md) uses examples from both projects to document map, dialog and navigation behavior.
 
 ## 1. Reference and scope
 
@@ -120,7 +120,7 @@ Start from the actual menu on every packaged map. Select a founder, preview elig
 | M1 · playable opening | Shared Rust start, roster, pace, artifacts, release configuration and online map selection are in place for the documented cases. Track outstanding variants in section 2. | Each player can found a first city. Humans and AI develop a settlement. Identical seeds and commands reproduce results. |
 | M2 · orders and cities | A1 and A3 are implemented. The [production confirmation](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_production_change_test.dart), [city label input](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_city_label_input_test.dart) and [return to menu](../../clients/aonw_flutter/test/app/navigation/aonw_router_map_exit.dart) have coverage. A2, supply verification and remaining presentation checks are open. | Play from the menu through a city, research, worker, production and a turn change to a save. Navigation sends no commands. Verify the supply rule before changing it. |
 | M3 · turn and HUD | Protect replays before A4–A6. Complete shared dialogs, development goals, units and all HUD controls. | Presentation changes leave state, replay verification and outcomes intact. Check appearance and input for every window. |
-| M4 · complete match | Finish combat, logistics, trade, AI, every victory path, presentation and performance. | Play through to a result and run differential tests against the [acceptance matrix](scenariusze-migracji.md). |
+| M4 · complete match | Finish combat, logistics, trade, AI, every victory path, presentation and performance. | Play through to a result and run differential tests against the [acceptance matrix](migration-scenarios.md). |
 | M5 · continuity and networking | Track slot identity, data migration, passive updates and account issues from M0 onward. Verify them together here. | Test two clients, network loss, Hotseat, import and backup recovery without data loss or privacy leaks. |
 | M6 · tools and distribution | Complete editors, custom maps, platform support and distribution. Assess mobile Rust and web feasibility alongside the M1 work, ahead of release. | Separately demonstrate installation, input, save, restart, gameplay and performance on each platform. |
 

@@ -76,6 +76,6 @@ old callback. A stale completion cannot replace newer options.
 - [Selection tests](../../clients/aonw_flutter/test/features/map/application/map_unit_action_options_test.dart)
   cover overlapping requests. [Cancellation tests](../../clients/aonw_flutter/test/features/map/application/map_active_order_cancellation_test.dart)
   cover duplicate clicks, stale callbacks and blocked worker actions.
-- [HUD comparisons](interfejs-m2.md) describe the visual reference and its limits.
+- [HUD comparisons](m2-interface.md) describe the visual reference and its limits.
   [Golden tests](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_active_order_toolbar_golden_test.dart)
   exercise phone, landscape and desktop layouts at 200% Polish text scaling.

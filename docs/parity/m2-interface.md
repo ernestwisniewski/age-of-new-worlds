@@ -79,7 +79,7 @@ Players can tap the name above a city even when it overlaps a neighboring hex. I
 
 The [label geometry tests](../../clients/aonw_flutter/test/game/city_marker_label_test.dart) cover name width, rounded corners, zoom, drawing order and viewport clipping. The [input test](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_city_label_input_test.dart) checks city selection in two camera modes, rejection of a stale identifier and merchant route selection.
 
-<a id="zmiana-produkcji"></a>
+<a id="changing-production"></a>
 
 ## Changing production
 
@@ -104,4 +104,4 @@ The [performance review](../performance-benchmarks.md#unit-order-priority-review
 
 ## Remaining work
 
-The next items in the [migration plan](plan-migracji.md) include A2 and supply verification. Showing a capital marker and a proportional city health bar requires reliable data about capital status and maximum city health. The magnifier animation still needs a separate comparison with full motion enabled.
+The next items in the [migration plan](migration-plan.md) include A2 and supply verification. Showing a capital marker and a proportional city health bar requires reliable data about capital status and maximum city health. The magnifier animation still needs a separate comparison with full motion enabled.
