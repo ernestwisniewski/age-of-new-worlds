@@ -3,8 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_button.dart';
+import '../../../design_system/widgets/aonw_gold_divider.dart';
 import '../../../design_system/widgets/aonw_icon_button.dart';
-import '../../../design_system/widgets/aonw_panel.dart';
+import '../../../design_system/widgets/aonw_modal_surface.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
@@ -74,70 +75,111 @@ final class CombatPreviewDialog extends StatelessWidget {
   Widget _dialogSurface(BuildContext context) => Dialog(
     backgroundColor: Colors.transparent,
     elevation: 0,
-    insetPadding: const EdgeInsets.all(12),
+    insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
     child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 640),
-      child: AonwPanel(
+      constraints: BoxConstraints(
+        maxWidth: 680,
+        maxHeight: MediaQuery.sizeOf(context).height * .86,
+      ),
+      child: Semantics(
         key: const ValueKey('combat-preview-modal'),
-        ornamented: true,
-        opaque: true,
-        semanticLabel: context.aonwL10n.turnText('combatConfirm'),
+        container: true,
+        explicitChildNodes: true,
+        label: context.aonwL10n.turnText('combatConfirm'),
         liveRegion: true,
-        padding: const EdgeInsets.all(14),
-        child: _dialogContent(context),
+        child: AonwModalSurface(child: _dialogContent(context)),
       ),
     ),
   );
 
-  Widget _dialogContent(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      _header(context),
-      const SizedBox(height: 12),
-      Flexible(child: SingleChildScrollView(child: _body(context))),
-      const SizedBox(height: 12),
-      _actions(context),
-    ],
-  );
+  Widget _dialogContent(BuildContext context) {
+    final preview = state.preview;
+    final card = preview == null
+        ? null
+        : CombatForecastCard(preview: preview, player: player);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _header(context, card?.subtitle(context)),
+        const AonwGoldDivider(),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(14),
+            child: _body(context, card),
+          ),
+        ),
+        const AonwGoldDivider(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+          child: _actions(context),
+        ),
+      ],
+    );
+  }
 
-  Widget _body(BuildContext context) => Column(
+  Widget _body(BuildContext context, CombatForecastCard? card) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 12,
     children: [
       Text(context.aonwL10n.combatPreviewBody, style: AonwTextStyles.bodySmall),
-      if (state.preview case final preview?)
-        CombatForecastCard(preview: preview, player: player),
+      ?card,
       CombatPanel(
         state: state,
         showConfirmation: false,
-        showTargetIdentity: false,
+        inDialog: true,
         onConfirm: onConfirm,
         onCityConquestAction: onCityConquestAction,
       ),
     ],
   );
 
-  Widget _header(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: Text(
-          context.aonwL10n.turnText('combatConfirm'),
-          style: AonwTextStyles.sectionHeader,
+  Widget _header(BuildContext context, String? subtitle) => Container(
+    constraints: const BoxConstraints(minHeight: 52),
+    padding: const EdgeInsets.symmetric(horizontal: 14),
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [AonwColorTokens.surfaceDeep, AonwColorTokens.surface],
+      ),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              Text(
+                context.aonwL10n.turnText('combatConfirm'),
+                style: AonwTextStyles.screenTitle,
+              ),
+              if (subtitle != null)
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AonwTextStyles.bodySmall,
+                ),
+            ],
+          ),
         ),
-      ),
-      AonwIconButton(
-        key: const ValueKey('close-combat-preview'),
-        tooltip: context.aonwL10n.combatCancelAttack,
-        icon: Icons.close,
-        onPressed: canCancel ? onCancel : null,
-      ),
-    ],
+        AonwIconButton(
+          key: const ValueKey('close-combat-preview'),
+          tooltip: context.aonwL10n.combatCancelAttack,
+          icon: Icons.close,
+          onPressed: canCancel ? onCancel : null,
+        ),
+      ],
+    ),
   );
 
   Widget _actions(BuildContext context) => Wrap(
-    alignment: WrapAlignment.end,
+    alignment: WrapAlignment.center,
     spacing: 8,
     runSpacing: 8,
     children: [
@@ -149,6 +191,7 @@ final class CombatPreviewDialog extends StatelessWidget {
       ),
       CombatConfirmation(
         buttonKey: const ValueKey('confirm-combat-preview'),
+        icon: null,
         state: state,
         label: state.preview?.target.kind == CombatTargetKindView.city
             ? context.aonwL10n.turnText(

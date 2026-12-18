@@ -18,6 +18,75 @@ import '../../../support/map_target_feedback_test_fixture.dart';
 import '../../../support/map_test_fixture.dart';
 
 void main() {
+  for (final (width, diameter) in [
+    (390.0, 88.0),
+    (412.0, 98.0),
+    (1440.0, 112.0),
+  ]) {
+    testWidgets(
+      'forecast at $width uses the archive ring layout and visible HP',
+      (tester) async {
+        final fixture = _ModalFixture();
+        await fixture.pump(tester, size: Size(width, 844));
+        final attacker = find.byKey(const ValueKey('combat-attacker-ring'));
+        final defender = find.byKey(const ValueKey('combat-defender-ring'));
+        expect(tester.getSize(attacker), Size.square(diameter));
+        expect(tester.getSize(defender), Size.square(diameter));
+        expect(
+          tester.getCenter(attacker).dx,
+          lessThan(tester.getCenter(find.text('VS')).dx),
+        );
+        expect(
+          tester.getCenter(defender).dx,
+          greaterThan(tester.getCenter(find.text('VS')).dx),
+        );
+        expect(find.text('7/10'), findsOneWidget);
+        expect(find.text('2/4'), findsOneWidget);
+        expect(
+          find.bySemanticsLabel('Zdrowie atakującego: 7/10 HP'),
+          findsOneWidget,
+        );
+        expect(find.text('Zadawane obrażenia: 2–5'), findsOneWidget);
+        expect(find.text('Obrażenia odwetowe: 1–3'), findsOneWidget);
+        expect(find.textContaining('Commander → Commander'), findsOneWidget);
+        final panel = find.byKey(const ValueKey('combat-preview-modal'));
+        expect(tester.getSize(panel).width, width > 712 ? 680 : width - 32);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets(
+    'undisclosed current health stays unknown and no retaliation is localized',
+    (tester) async {
+      final fixture = _ModalFixture(knownHealth: false);
+      final original = fixture.initial.preview!;
+      final ranged = CombatPreviewView(
+        stamp: original.stamp,
+        attackerUnitId: original.attackerUnitId,
+        defenderCoordinate: original.defenderCoordinate,
+        target: original.target,
+        distance: original.distance,
+        attacker: original.attacker,
+        defender: original.defender,
+        outgoingDamageMin: original.outgoingDamageMin,
+        outgoingDamageMax: original.outgoingDamageMax,
+        retaliationDamageMin: null,
+        retaliationDamageMax: null,
+      );
+      fixture.value.value = (
+        state: fixture.initial.copyWith(preview: ranged),
+        player: fixture.player,
+      );
+      await fixture.pump(tester, size: const Size(320, 568), scale: 2);
+      expect(find.text('—/10'), findsOneWidget);
+      expect(find.text('—/4'), findsOneWidget);
+      expect(find.text('Obrażenia odwetowe: Brak'), findsOneWidget);
+      expect(find.textContaining('null'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   for (final size in [
     const Size(390, 844),
     const Size(667, 375),
@@ -234,13 +303,18 @@ void main() {
 }
 
 final class _ModalFixture {
-  _ModalFixture({bool city = false}) {
+  _ModalFixture({bool city = false, bool knownHealth = true}) {
     player = testMapScene(
       units: [
-        testVisibleUnit(),
+        testVisibleUnit(
+          hitPoints: knownHealth ? 7 : null,
+          maximumHitPoints: knownHealth ? 10 : null,
+        ),
         if (!city)
           testVisibleUnit(
             id: 'defender',
+            hitPoints: knownHealth ? 2 : null,
+            maximumHitPoints: knownHealth ? 4 : null,
             ownerPlayerId: 'enemy',
             coordinate: (col: 1, row: 0),
           ),

@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
+import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../application/combat_state.dart';
 import '../read_model/combat_view.dart';
 import 'combat_confirmation.dart';
 import 'combat_failure_messages.dart';
+import 'combat_forecast_card.dart';
 
 final class CombatPanel extends StatelessWidget {
   const CombatPanel({
@@ -14,7 +16,7 @@ final class CombatPanel extends StatelessWidget {
     required this.onConfirm,
     required this.onCityConquestAction,
     this.showConfirmation = true,
-    this.showTargetIdentity = true,
+    this.inDialog = false,
     super.key,
   });
 
@@ -22,21 +24,28 @@ final class CombatPanel extends StatelessWidget {
   final VoidCallback onConfirm;
   final ValueChanged<CityConquestActionView> onCityConquestAction;
   final bool showConfirmation;
-  final bool showTargetIdentity;
+  final bool inDialog;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
     final reducedMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    return Column(
+    final panel = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: AonwSpacing.md),
-        Text(
-          l10n.turnText('combatTitle'),
-          style: Theme.of(context).textTheme.labelLarge,
-        ),
+        if (inDialog)
+          CombatSectionTitle(
+            icon: AonwToolbarIconData.info,
+            title: l10n.turnText('combatTitle'),
+          )
+        else ...[
+          const SizedBox(height: AonwSpacing.md),
+          Text(
+            l10n.turnText('combatTitle'),
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+        ],
         const SizedBox(height: AonwSpacing.sm),
         AnimatedSwitcher(
           duration: reducedMotion
@@ -53,6 +62,16 @@ final class CombatPanel extends StatelessWidget {
           ),
         ],
       ],
+    );
+    if (!inDialog) return panel;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
+      decoration: BoxDecoration(
+        color: AonwColorTokens.background.withAlpha(132),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AonwColorTokens.brand.withAlpha(85)),
+      ),
+      child: DefaultTextStyle(style: AonwTextStyles.bodyStrong, child: panel),
     );
   }
 
@@ -84,7 +103,7 @@ final class CombatPanel extends StatelessWidget {
       onConfirm: onConfirm,
       onCityConquestAction: onCityConquestAction,
       showConfirmation: showConfirmation,
-      showTargetIdentity: showTargetIdentity,
+      inDialog: inDialog,
     );
   }
 }
@@ -96,7 +115,7 @@ final class _CombatPreview extends StatelessWidget {
     required this.onConfirm,
     required this.onCityConquestAction,
     this.showConfirmation = true,
-    this.showTargetIdentity = true,
+    this.inDialog = false,
     super.key,
   });
 
@@ -105,7 +124,7 @@ final class _CombatPreview extends StatelessWidget {
   final VoidCallback onConfirm;
   final ValueChanged<CityConquestActionView> onCityConquestAction;
   final bool showConfirmation;
-  final bool showTargetIdentity;
+  final bool inDialog;
 
   @override
   Widget build(BuildContext context) {
@@ -113,44 +132,29 @@ final class _CombatPreview extends StatelessWidget {
     final retaliation = preview.retaliationDamageMin == null
         ? l10n.turnText('combatNone')
         : '${preview.retaliationDamageMin}–${preview.retaliationDamageMax}';
+    String stats(String role, CombatStatsView side) =>
+        '• $role: ${l10n.eventCombatStatAttack} ${side.attack}, '
+        '${l10n.eventCombatStatDefense} ${side.defense}';
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AonwSpacing.sm,
+      spacing: inDialog ? 4 : AonwSpacing.sm,
       children: [
-        if (showTargetIdentity)
+        if (inDialog) ...[
+          Text(stats(l10n.combatAttackerLabel, preview.attacker)),
+          Text(stats(l10n.combatDefenderLabel, preview.defender)),
+          Text('• ${l10n.turnText('combatDistance')}: ${preview.distance}'),
+        ] else ...[
           Text('${l10n.turnText('combatTarget')}: ${preview.target.id}'),
-        Text('${l10n.turnText('combatDistance')}: ${preview.distance}'),
-        Text(
-          '${l10n.turnText('combatOutgoing')}: '
-          '${preview.outgoingDamageMin}–${preview.outgoingDamageMax}',
-        ),
-        Text('${l10n.turnText('combatRetaliation')}: $retaliation'),
-        if (preview.target.kind == CombatTargetKindView.city)
-          LayoutBuilder(
-            builder: (context, constraints) =>
-                SegmentedButton<CityConquestActionView>(
-                  direction:
-                      constraints.maxWidth < 420 ||
-                          MediaQuery.textScalerOf(context).scale(14) > 20
-                      ? Axis.vertical
-                      : Axis.horizontal,
-                  segments: [
-                    ButtonSegment(
-                      value: CityConquestActionView.capture,
-                      label: Text(l10n.turnText('combatCapture')),
-                    ),
-                    ButtonSegment(
-                      value: CityConquestActionView.destroy,
-                      label: Text(l10n.turnText('combatDestroy')),
-                    ),
-                  ],
-                  selected: {state.cityConquestAction},
-                  onSelectionChanged: state.commandPending
-                      ? null
-                      : (values) => onCityConquestAction(values.single),
-                ),
+          Text('${l10n.turnText('combatDistance')}: ${preview.distance}'),
+          Text(
+            '${l10n.turnText('combatOutgoing')}: '
+            '${preview.outgoingDamageMin}–${preview.outgoingDamageMax}',
           ),
+          Text('${l10n.turnText('combatRetaliation')}: $retaliation'),
+        ],
+        if (preview.target.kind == CombatTargetKindView.city)
+          _cityChoice(context),
         if (showConfirmation)
           CombatConfirmation(state: state, onConfirm: onConfirm),
         if (state.commandPending)
@@ -159,6 +163,34 @@ final class _CombatPreview extends StatelessWidget {
             compact: true,
           ),
       ],
+    );
+  }
+
+  Widget _cityChoice(BuildContext context) {
+    final l10n = context.aonwL10n;
+    return LayoutBuilder(
+      builder: (context, constraints) =>
+          SegmentedButton<CityConquestActionView>(
+            direction:
+                constraints.maxWidth < 420 ||
+                    MediaQuery.textScalerOf(context).scale(14) > 20
+                ? Axis.vertical
+                : Axis.horizontal,
+            segments: [
+              ButtonSegment(
+                value: CityConquestActionView.capture,
+                label: Text(l10n.turnText('combatCapture')),
+              ),
+              ButtonSegment(
+                value: CityConquestActionView.destroy,
+                label: Text(l10n.turnText('combatDestroy')),
+              ),
+            ],
+            selected: {state.cityConquestAction},
+            onSelectionChanged: state.commandPending
+                ? null
+                : (values) => onCityConquestAction(values.single),
+          ),
     );
   }
 }

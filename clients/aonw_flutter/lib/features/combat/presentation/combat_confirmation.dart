@@ -10,6 +10,7 @@ final class CombatConfirmation extends StatelessWidget {
     required this.onConfirm,
     this.enabled = true,
     this.label,
+    this.icon = const Icon(Icons.flash_on_outlined),
     this.buttonKey = const ValueKey('confirm-combat'),
     super.key,
   });
@@ -18,6 +19,7 @@ final class CombatConfirmation extends StatelessWidget {
   final VoidCallback onConfirm;
   final bool enabled;
   final String? label;
+  final Widget? icon;
   final Key buttonKey;
 
   @override
@@ -28,7 +30,7 @@ final class CombatConfirmation extends StatelessWidget {
     return AonwButton(
       key: buttonKey,
       onPressed: enabled && !state.commandPending ? onConfirm : null,
-      icon: const Icon(Icons.flash_on_outlined),
+      icon: icon,
       label: label ?? context.aonwL10n.turnText('combatConfirm'),
     );
   }
