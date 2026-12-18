@@ -72,7 +72,7 @@ selection, navigation and the existing phone, tablet and desktop goldens.
 The [detail panel](../../clients/aonw_flutter/lib/features/research/presentation/technology_details.dart)
 opens from the tree, catalog or a recommendation. It shows the illustration,
 description, progress, effective cost, estimated turns when known, requirements,
-unlocks and boost discount. The panel is at most 560 logical pixels wide on
+unlocks and a boost discount when present. The panel is at most 560 logical pixels wide on
 desktop and leaves an eight-pixel margin on compact screens. Large text scrolls.
 Opening an unlock and returning restores focus to the same entry. Closing the
 panel, switching views and inspecting another choice send no research commands.
@@ -82,6 +82,9 @@ Rust provides the option state and discount. The current projection omits a
 per-option era, passive effect list and boost triggers. Flutter displays availability
 and the supplied discount without reconstructing these rules. The
 [interaction tests](../../clients/aonw_flutter/test/features/research/presentation/technology_details_test.dart)
-exercise nested details, back navigation and 200% text. See the [archived
-Agriculture comparison](m2-visuals.md#technology-details) for the shared regions
-and fixture differences.
+exercise nested details, back navigation, 200% text and a separate 12.5%
+discount. The [archived Agriculture comparison](m2-visuals.md#technology-details)
+uses the same Farm and River Farm improvements, 3 of 12 science, three turns
+remaining and no discount in both panels. It checks the description, progress,
+science glyph, requirements and unlock rows in English and Polish. The status
+line and explicit selection button remain outside the matching regions.

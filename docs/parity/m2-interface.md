@@ -28,7 +28,7 @@ The [map comparison](../../tool/check_reference_maps.py) covers 2,624 hexes and 
 | Terenos | 300 | 2 | Four JPEG pages match the archived bytes and placement. |
 | Verdantia | 600 | 2 | Six JPEG pages match the archived bytes and placement. |
 
-The graphical map restores the original grid thickness and elevation walls. It draws shared edges once. In tile mode, the top face, grid, era tint and fog rise by 12 world units before the 0.62 vertical scale, equivalent to 7.44 logical pixels at 1× zoom. The camera inverts this offset for [tile picking](../../clients/aonw_flutter/test/game/static_map_layers_test.dart) after undoing pan, zoom and cinematic projection. Changing modes updates picking even if the cached map stays the same. The graphical view retains its original image placement.
+The graphical map restores the original grid thickness and elevation walls. It draws shared edges once. In tile mode, the top face, grid and era tint rise by 12 world units before the 0.62 vertical scale, equivalent to 7.44 logical pixels at 1× zoom. The camera inverts this offset for [tile picking](../../clients/aonw_flutter/test/game/static_map_layers_test.dart) after undoing pan, zoom and cinematic projection. Changing modes updates picking even if the cached map stays the same. The graphical view retains its original image placement. The fog mask stays on the base grid in both modes. Its origin is independent of the height used for tile picking.
 
 Flutter computes territory contours in unprojected coordinates and projects the resulting paint strokes. This preserves the archived turns of the outline and keeps the bounds used for culling in sync with the path. The [fog comparison](m2-visuals.md#matched-starter-scenes) records the remaining difference at the outer edge.
 
@@ -112,6 +112,14 @@ The [performance review](../performance-benchmarks.md#unit-order-priority-review
 - `make flutter-client-check` also checks expedition setup screenshots, Flame scenes, replays, static analysis and architectural boundaries.
 - `make generated-code-check` checks generated files, including all six localizations.
 
+## Opening counters and player placement
+
+The [paired HUD captures](m2-visuals.md#matched-hud-on-all-five-maps) use the same camera and recipient view in both clients. On a 390 × 844 phone without insets, the settings button begins at (8, 86), help at (8, 148) and objectives at (8, 196). The active portrait is centered at (358, 108) and the first opponent at (358, 171). The [player rail](../../clients/aonw_flutter/test/features/players/presentation/player_rail_layout_test.dart) respects safe areas, leaves room for touch targets and steps aside while diplomacy is open.
+
+The [help menu](../../clients/aonw_flutter/lib/features/onboarding/presentation/map_hint_menu.dart) counts the dismissed tutorial, the current movement or attack hint and minimized research or diplomacy notices. At the opening, the two entries are the tutorial and movement. The tutorial and automatic turn shortcuts are always available. Their presence alone does not increase the count. Restoring a notice uses its existing local inbox. Only the explicit automation toggle changes the setting.
+
+Flutter selects up to three [active goals](../../clients/aonw_flutter/lib/features/objectives/read_model/active_objectives.dart) from the current recipient view. Urgent strategic goals come first. Score and domination pressure can replace the count with a short label. Authored objectives and their rewards remain separate. The client counts improvements visible on controlled hexes because historical builder IDs are unavailable. It checks actor and snapshot identity before using research options. Without matching options or evidence of research, it suggests choosing a technology only on turn one. These suggestions change neither victory rules nor command availability.
+
 ## Diplomacy, research and match results
 
 - [Diplomacy](diplomacy-field-map.md) distinguishes first contact, requests and passive events. Dismissing an encounter or minimizing a request stays local to the recipient. The explicit reply controls use existing engine commands.
@@ -121,7 +129,7 @@ The [performance review](../performance-benchmarks.md#unit-order-priority-review
 
 ## Remaining work
 
-The [migration plan](migration-plan.md) tracks supply verification and the remaining map checks. Review help and objective counters, roster placement, fog edges and larger viewports against the pinned client. Compare technology unlocks with a shared ruleset fixture and check non-score victory conditions separately. The [city health bar](city-field-map.md#city-health) is restored. The [capital marker](m2-visuals.md#city-markers) uses known founding order in new worlds. The [inspection comparison](m2-visuals.md#reference-frames) now covers four animated frames and reduced motion.
+The [migration plan](migration-plan.md) tracks supply verification and the remaining map checks. Compare larger viewports, late-game counters, long rosters and non-score victory conditions against the pinned client. Check the remaining terrain edges, selected hex and extra controls in the full frames. Technology era, passive effects and boost triggers need explicit engine facts before Flutter can display them. The [city health bar](city-field-map.md#city-health) is restored. The [capital marker](m2-visuals.md#city-markers) uses known founding order in new worlds. The [inspection comparison](m2-visuals.md#reference-frames) now covers four animated frames and reduced motion.
 
 ## City founding
 

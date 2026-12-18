@@ -4,21 +4,33 @@ The reference for these comparisons is the archived `aonw` renderer at `c6473641
 
 ## Matched HUD on all five maps
 
-Each pair starts with a fresh native Single Player game. The [Flutter capture](../../clients/aonw_flutter/test/reference/m2_hud_capture.dart) goes through the menu and records the recipient’s turn-one view, camera, selected warrior and movement mode. The [archive fixture](../../tool/reference/capture_m2_hud_test.dart.template) gives the same visible units, artifacts, roster, terrain, fog and camera to the original `GameRenderer` and `GameHud`. Both sides use English, tile mode, a 390 × 844 viewport at pixel ratio 1 and the packaged fonts. The current client uses reduced motion. The archive dismisses its tutorial before capture.
+Each pair starts with a fresh native Single Player game. The [Flutter capture](../../clients/aonw_flutter/test/reference/m2_hud_capture.dart) goes through the menu and records the recipient’s turn-one view, camera, selected warrior and movement mode. The [archive fixture](../../tool/reference/capture_m2_hud_test.dart.template) gives the same visible units, artifacts, roster, terrain, fog and camera to the original `GameRenderer` and `GameHud`. Both sides use English, tile mode, a 390 × 844 viewport at pixel ratio 1 and the packaged fonts. The current client enables reduced motion before loading the session and checks that every unit is on its first idle frame. Both clients skip the tutorial. The archive waits four seconds for the highlight to finish.
 
-The projection contains no hidden opponents’ units. The archived local conquest detector would interpret their absence as elimination, so only the disposable archive fixture disables that condition. Live victory rules and Rust remain unchanged. The test checks the camera center and zoom, selected unit, movement mode, turn, gold and income, science, stability, strategic resources and victory percentage.
+The projection contains no hidden opponents’ units. The archived local conquest detector would interpret their absence as elimination, so only the disposable archive fixture disables that condition. Live victory rules and Rust remain unchanged. The test checks the camera center and zoom, selected unit, movement mode, turn, gold and income, science, stability, strategic resources, victory percentage, the contents of the minimized hint list and the position and text of both counters. The current capture also checks that all six resource controls stay in view with a minimum touch height of 44 logical pixels.
 
 The table counts a pixel as changed if any channel differs. The last three columns give the mean absolute difference per RGBA channel out of 255. The top 64 and bottom 200 rows include terrain between controls. These measurements describe the differences and do not enforce a tolerance.
 
 | Map | Archived `aonw` | Current Flutter | Changed / 329,160 | Full | Top | Bottom |
 |---|---|---|---:|---:|---:|---:|
-| Starter | ![Archived Starter HUD](m2/hud_starter_archive.png) | ![Current Starter HUD](m2/hud_starter_current.png) | 207,914 | 8.5127 | 7.3705 | 12.4424 |
-| Dravonia | ![Archived Dravonia HUD](m2/hud_dravonia_archive.png) | ![Current Dravonia HUD](m2/hud_dravonia_current.png) | 184,013 | 7.8691 | 7.3775 | 12.3926 |
-| Myranth | ![Archived Myranth HUD](m2/hud_myranth_archive.png) | ![Current Myranth HUD](m2/hud_myranth_current.png) | 196,019 | 8.0560 | 7.3705 | 12.4671 |
-| Terenos | ![Archived Terenos HUD](m2/hud_terenos_archive.png) | ![Current Terenos HUD](m2/hud_terenos_current.png) | 227,094 | 8.0072 | 7.3686 | 12.5861 |
-| Verdantia | ![Archived Verdantia HUD](m2/hud_verdantia_archive.png) | ![Current Verdantia HUD](m2/hud_verdantia_current.png) | 195,001 | 8.1343 | 7.3705 | 12.4348 |
+| Starter | ![Archived Starter HUD](m2/hud_starter_archive.png) | ![Current Starter HUD](m2/hud_starter_current.png) | 79,535 | 4.9677 | 1.2387 | 11.2062 |
+| Dravonia | ![Archived Dravonia HUD](m2/hud_dravonia_archive.png) | ![Current Dravonia HUD](m2/hud_dravonia_current.png) | 51,121 | 4.8517 | 1.2486 | 11.2141 |
+| Myranth | ![Archived Myranth HUD](m2/hud_myranth_archive.png) | ![Current Myranth HUD](m2/hud_myranth_current.png) | 65,040 | 4.8041 | 1.2387 | 11.2507 |
+| Terenos | ![Archived Terenos HUD](m2/hud_terenos_archive.png) | ![Current Terenos HUD](m2/hud_terenos_current.png) | 99,781 | 4.3323 | 1.2387 | 11.2186 |
+| Verdantia | ![Archived Verdantia HUD](m2/hud_verdantia_archive.png) | ![Current Verdantia HUD](m2/hud_verdantia_current.png) | 63,928 | 5.0670 | 1.2387 | 11.2499 |
 
-The settings gears, cropped unit art, uppercase name and localized movement caption follow the archive. The current dock displays health only when the projection provides both values. The opening warrior has no disclosed HP, while the archive displays a default of 10/10. The extra diplomacy, save, map view, information and cancel controls remain available. The archive shows help and task counters. Roster offsets, the selected hex, fog edges and background shading still differ. The [Starter board comparison](#matched-starter-scenes) isolates the map from the HUD.
+The following crops include any visible map behind the controls. Counts use the same per-pixel comparison. Coordinates are measured from the top left.
+
+| Map | Resources, 270 × 40 at (110, 8) | Players, 48 × 107 at (334, 84) | Help, 18 × 18 at (37, 145) | Goals, 18 × 18 at (37, 193) |
+|---|---:|---:|---:|---:|
+| Starter | 0 / 10,800 | 0 / 5,136 | 14 / 324 | 13 / 324 |
+| Dravonia | 93 / 10,800 | 20 / 5,136 | 14 / 324 | 13 / 324 |
+| Myranth | 0 / 10,800 | 60 / 5,136 | 14 / 324 | 14 / 324 |
+| Terenos | 8 / 10,800 | 10 / 5,136 | 14 / 324 | 13 / 324 |
+| Verdantia | 0 / 10,800 | 24 / 5,136 | 14 / 324 | 13 / 324 |
+
+Each opening shows two hints and three active goals. The archive confirms the hints are the dismissed tutorial and movement mode. The automatic turn shortcut stays available without adding to this count. The [interface notes](m2-interface.md#opening-counters-and-player-placement) explain how the current recipient view drives later counts and which facts are unavailable.
+
+The current map keeps the top fade and removes the extra vignette during interactive play. The selected hex, remaining terrain and fog edges, menu and extra diplomacy, save, map view, information and cancel controls still differ. The current dock displays health only when the projection provides both values. The opening warrior has no disclosed HP, while the archive displays a default of 10/10. The [Starter board comparison](#matched-starter-scenes) isolates the map from the HUD.
 
 ## Opening boards
 
@@ -47,13 +59,13 @@ These frames cover the entire Flame viewport. The discovery scene uses each game
 | Region | Pixels differing in any channel | Mean absolute difference per RGBA channel, out of 255 |
 |---|---:|---:|
 | Fully visible | 233,853 / 388,800 | 2.4560 |
-| Fog | 129,845 / 388,800 | 2.2398 |
+| Fog | 79,056 / 388,800 | 0.1139 |
 | Mining with board | 613,567 / 921,600 | 1.3696 |
 | Opaque Mining interior, 500 × 210 at (390, 256) | 0 / 105,000 | 0 |
 
 The [comparison](../../clients/aonw_flutter/test/game/m2_board_test.dart) requires exact dimensions and an exact match for the opaque interior. Full-frame differences are diagnostic. Even a single channel changing by one counts as a changed pixel. Repeating the run reproduced all six PNGs byte for byte.
 
-Matching the raised tile surfaces and tracing the territory before perspective projection reduced the visible-board mean from 4.8887 to 2.4560. The discovery scene went from 4.7432 to 1.3696. Terrain shading and outer edges still differ. The archived fog stays at the original board height. Flutter now aligns fog and picking with the raised surface, increasing the fog mean from 1.2546 to 2.2398. This keeps the painted boundary and the interactive tile together.
+Matching the raised tile surfaces and tracing the territory before perspective projection reduced the visible-board mean from 4.8887 to 2.4560. The discovery scene went from 4.7432 to 1.3696. Terrain shading and outer edges still differ. Keeping fog on the base grid in both map modes reduced its mean difference from 2.2398 to 0.1139. Tile picking still follows the raised surface. Rust supplies visibility as before.
 
 ## Diplomacy and match results
 
@@ -69,14 +81,14 @@ The [outcome comparison](../../tool/reference/capture_m2_outcome_test.dart.templ
 
 ## Technology details
 
-The [archived Agriculture panel](../../tool/reference/capture_m2_technology_test.dart.template) and [current details](../../clients/aonw_flutter/test/features/research/presentation/technology_details_test.dart) share 3 of 12 science and three turns remaining. Each title and diamond matched all 4,312 pixels. Both wheat masks contained the same 240 pixels. A horizontal sample of the progress bar matched at 79 filled pixels on the phone and 126 on desktop.
+The [archived Agriculture panel](../../tool/reference/capture_m2_technology_test.dart.template) and [current details](../../clients/aonw_flutter/test/features/research/presentation/technology_details_test.dart) share Farm and River Farm, 3 of 12 science, three turns remaining and no discount. The whole region from the description through the last improvement row matched exactly, including the science flask, progress, turn estimate and requirements. That covers 109,512 pixels in Polish and 160,344 in English. Each heading and diamond matched all 4,312 pixels. Each wheat illustration and frame matched all 3,136 pixels.
 
 | Screen | Archived `aonw` | Current Flutter | Changed pixels in the artwork area | Changed pixels in the description |
 |---|---|---|---:|---:|
 | Polish, 390 × 844 | ![Archived Polish Agriculture](m2/technology_pl_archive.png) | ![Polish Agriculture](../../clients/aonw_flutter/test/features/research/presentation/goldens/technology_details_pl.png) | 0 / 3,136 | 173 / 18,252 |
 | English, 980 × 740 | ![Archived English Agriculture](m2/technology_en_archive.png) | ![English Agriculture](../../clients/aonw_flutter/test/features/research/presentation/goldens/technology_details_en.png) | 2 / 3,136 | 2,106 / 18,864 |
 
-The two screenshots use different backgrounds and gradients. The archive lists Farm and River Farm. The Flutter test supplies Granary and Farm to exercise two different unlock types, plus a 12.5% discount and an explicit selection button. The comparison excludes these sections. The [research notes](research-recommendations.md#inspecting-a-technology) explain how the current projection limits the information shown.
+The status line, explicit selection button and background are outside the shared regions. A separate client test covers a 12.5% discount. The [research notes](research-recommendations.md#inspecting-a-technology) explain which era, passive effect and boost facts the engine would need to expose for the remaining rows.
 
 ## Reference frames
 
@@ -142,7 +154,7 @@ AONW_TECHNOLOGY_OUTPUT=/tmp/aonw-technology \
 make test-reference-m2 PUB_GET_FLAGS=--offline
 ```
 
-On macOS ARM64, 3,391 Flutter tests passed. The focused run covered 494 of those tests. The archive suite passed 17 visual checks, including the two Agriculture cases added in the last run. Three archived Starter scenes and one current test produced the paired boards. One native client test and five archive tests produced the paired HUDs. Repeating the HUD run reproduced all ten PNGs and five snapshots byte for byte. The original HUD uses a system font for the menu cross. The fixture tries Zapf Dingbats on macOS and DejaVu Sans on Linux.
+On macOS ARM64, 3,418 Flutter tests passed. The focused run covered 557 of those tests. The archive suite passed 17 visual checks, including the two Agriculture cases. Three archived Starter scenes and one current test produced the paired boards. One native client test and five archive tests produced the paired HUDs. Repeated captures reproduced the ten PNGs and five recipient snapshots byte for byte. The original HUD uses a system font for the menu cross. The fixture tries Zapf Dingbats on macOS and DejaVu Sans on Linux.
 
 Flutter analysis, architecture and client dependency checks passed. Regenerating the six localizations produced no changes. The previous native run covered 939 Rust tests, 188 Dart SDK tests and 45 native server host tests. This update changes no Rust code or wire schema. Linux still needs a fresh visual run.
 
