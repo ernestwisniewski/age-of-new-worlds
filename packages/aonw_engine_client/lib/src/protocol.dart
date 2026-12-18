@@ -17,6 +17,7 @@ export 'protocol_activity_timeline.dart';
 export 'protocol_activity_values.dart';
 export 'protocol_ai.dart';
 export 'protocol_artifact.dart';
+export 'protocol_city_health.dart';
 export 'protocol_city_view.dart';
 export 'protocol_coordinate.dart';
 export 'protocol_diplomacy.dart';
