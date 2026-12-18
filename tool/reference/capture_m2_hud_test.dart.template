@@ -1,0 +1,375 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:aonw/game/application/services/game_session.dart';
+import 'package:aonw/game/domain/game_selection.dart';
+import 'package:aonw/game/domain/game_state.dart';
+import 'package:aonw/game/presentation/engine/game_renderer.dart';
+import 'package:aonw/game/presentation/providers.dart';
+import 'package:aonw/game/presentation/widgets/hud/game_hud.dart';
+import 'package:aonw/game/presentation/widgets/resources/top_resource_strip.dart';
+import 'package:aonw/l10n/generated/app_localizations.dart';
+import 'package:aonw/shared/providers/hex_display_provider.dart';
+import 'package:aonw/shared/theme/game_ui_theme.dart';
+import 'package:aonw_core/domain.dart';
+import 'package:flame/game.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/m2_board_fixture.dart';
+
+const _maps = String.fromEnvironment('AONW_HUD_MAPS');
+const _out = String.fromEnvironment('AONW_HUD_OUTPUT');
+const _size = Size(390, 844);
+const _key = ValueKey('m2-hud');
+typedef _Json = Map<String, dynamic>;
+
+_Json _read(String path) => jsonDecode(File(path).readAsStringSync()) as _Json;
+
+WorldMap _map(String name) {
+  final folder = name == 'starter' ? 'aonw2_starter' : name;
+  final doc = _read('$_maps/$folder/map.json');
+  return WorldMap(
+    cols: doc['cols'] as int,
+    rows: doc['rows'] as int,
+    objectives: [
+      for (final item in (doc['objectives'] as List).cast<_Json>())
+        MapObjectiveDefinition.fromJson(item),
+    ],
+    tiles: [
+      for (final tile in (doc['tiles'] as List).cast<_Json>())
+        WorldTile(
+          col: tile['col'] as int,
+          row: tile['row'] as int,
+          height: tile['height'] as int,
+          terrains: (tile['terrainTags'] as List).cast<String>().map(
+            TerrainType.values.byName,
+          ),
+          resources: (tile['resources'] as List).cast<String>().map(
+            ResourceType.values.byName,
+          ),
+        ),
+    ],
+  );
+}
+
+GameSave _save(_Json data) {
+  final players = [
+    for (final p in (data['participants'] as List).cast<_Json>())
+      Player(
+        id: p['id'] as String,
+        name: p['name'] as String,
+        colorValue: p['color'] as int,
+        country: PlayerCountry.values.byName(p['country'] as String),
+        kind: PlayerKind.values.byName(p['kind'] as String),
+      ),
+  ];
+  return GameSave(
+    id: 'save',
+    name: 'Game',
+    // This recipient projection omits every hidden opponent. Avoid the old
+    // local conquest detector treating undisclosed units as eliminated.
+    matchRules: MatchRules(
+      gameLength: MatchRules.standard.gameLength,
+      victory: VictoryRules.standard.copyWith(conquestEnabled: false),
+    ),
+    mapName: data['map'] as String,
+    turn: data['turn'] as int,
+    playerStates: {for (final p in players) p.id: PlayerTurnState.active},
+    savedAt: DateTime.utc(2026, 4, 16),
+    camera: CameraState.zero,
+    players: players,
+  );
+}
+
+// Both the renderer and the archived HUD see this same read-only projection.
+GameClientState _state(_Json data, GameSave save) {
+  final player = data['player'] as String;
+  Set<HexCoordinate> region(String key) => {
+    for (final h in (data[key] as List).cast<_Json>())
+      HexCoordinate(col: h['col'] as int, row: h['row'] as int),
+  };
+  final units = [
+    for (final u in (data['units'] as List).cast<_Json>())
+      GameUnit(
+        id: u['id'] as String,
+        ownerPlayerId: u['owner'] as String,
+        type: GameUnitType.values.byName(u['type'] as String),
+        name: u['name'] as String,
+        col: u['col'] as int,
+        row: u['row'] as int,
+        movementUnits: u['movement'] as int,
+        hitPoints: u['hp'] as int?,
+      ),
+  ];
+  final selected = units.singleWhere((u) => u.id == data['selected']);
+  expect(selected.ownerPlayerId, player);
+  expect(selected.type, GameUnitType.warrior);
+  final domain = DomainState.snapshot(
+    turn: save.turn,
+    matchRules: save.matchRules,
+    participants: save.players,
+    turnStatesByPlayerId: save.playerStates,
+    playerGold: {player: data['gold'] as int},
+    playerStabilityNet: {player: data['stability'] as int},
+    fogOfWar: FogOfWarState(
+      players: {
+        player: PlayerFogOfWar(
+          playerId: player,
+          discoveredHexes: region('explored'),
+          visibleHexes: region('visible'),
+        ),
+      },
+    ),
+    units: units,
+    artifacts: [
+      for (final a in (data['artifacts'] as List).cast<_Json>())
+        WorldArtifact(
+          id: a['id'] as String,
+          type: WorldArtifactType.fromName(a['type'] as String),
+          location: WorldArtifactLocation.map(
+            col: a['col'] as int,
+            row: a['row'] as int,
+          ),
+        ),
+    ],
+  );
+  return GameClientState.fromDomain(
+    domain: domain,
+    activePlayerId: player,
+    interaction: InteractionState(
+      selection: GameSelection.unit(selected),
+      moveCommandActive: data['moveTargeting'] as bool,
+    ),
+  );
+}
+
+Widget _application(
+  Widget board,
+  GameRenderer game,
+  GameSession session,
+  GameSave save,
+  GameClientState state,
+) => ProviderScope(
+  overrides: [
+    activeGameSessionProvider.overrideWithValue(session),
+    activeGameRendererProvider.overrideWithValue(game),
+    gamePlayerControlSaveProvider.overrideWithValue(save),
+    gameStateProvider(save.id).overrideWithBuild((_, _) => state),
+  ],
+  child: MaterialApp(
+    debugShowCheckedModeBanner: false,
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    theme: ThemeData(
+      brightness: Brightness.dark,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: GameUiTheme.gold,
+        brightness: Brightness.dark,
+        surface: GameUiTheme.surface,
+      ),
+      fontFamily: GameUiTheme.bodyFont,
+      fontFamilyFallback: const ['HudSymbols'],
+      scaffoldBackgroundColor: GameUiTheme.bg,
+      useMaterial3: true,
+    ),
+    home: RepaintBoundary(
+      key: _key,
+      child: Scaffold(
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            board,
+            GameHud(
+              session: session,
+              gameSave: save,
+              animatingUnitIdsListenable: game.animatingUnitIdsListenable,
+              allowGraphicMode: true,
+              showEntryHandoff: false,
+              displaySettings: const HexDisplaySettings(),
+              onViewModeChanged: (_) {},
+              onClose: () {},
+              onToggleTerrain: () {},
+              onToggleResources: () {},
+              onToggleHeightBadge: () {},
+              onToggleCitySites: () {},
+              onToggleCityGrowth: () {},
+              onToggleHexBorders: () {},
+              onToggleHeightWalls: () {},
+            ),
+          ],
+        ),
+      ),
+    ),
+  ),
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    await BoardFixture.fonts();
+    // In a widget test there is no platform font fallback for the menu’s ✕.
+    for (final path in [
+      '/System/Library/Fonts/ZapfDingbats.ttf',
+      '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+    ]) {
+      final file = File(path);
+      if (!file.existsSync()) continue;
+      final data = ByteData.sublistView(file.readAsBytesSync());
+      await (FontLoader('HudSymbols')..addFont(Future.value(data))).load();
+      break;
+    }
+  });
+  for (final name in [
+    'starter',
+    'dravonia',
+    'myranth',
+    'terenos',
+    'verdantia',
+  ]) {
+    testWidgets('archived HUD $name', (tester) async {
+      final data = _read('$_out/hud_${name}_state.json');
+      expect(data['map'], name);
+      final save = _save(data);
+      expect(save.turn, 1);
+      final state = _state(data, save);
+      final map = _map(name);
+      final session = GameSession(
+        mapData: map,
+        viewMode: MapViewMode.tile,
+        saveId: save.id,
+      );
+      final game = GameRenderer(
+        mapData: map,
+        onCommand: (_) async {},
+        reduceMotion: true,
+      );
+      await BoardFixture.mount(
+        tester,
+        game,
+        shell: (board) => _application(board, game, session, save, state),
+        size: _size,
+      );
+      final zoom = (data['zoom'] as num).toDouble();
+      final center = Vector2(
+        (data['cameraX'] as num).toDouble(),
+        (data['cameraY'] as num).toDouble(),
+      );
+      game
+        ..applyStateWithoutCameraFocus(state, currentTurn: save.turn)
+        ..setZoom(zoom);
+      game.camera.viewfinder.position =
+          center - Vector2(_size.width, _size.height) / (2 * zoom);
+      game.stepEngine(stepTime: 0);
+      await BoardFixture.settle(tester, game);
+      await tester.pump(const Duration(seconds: 4));
+      // Follow the same path as a player who has dismissed the tutorial.
+      final skip = find.byKey(const Key('firstTurnCoachmarks.skip'));
+      await tester.tap(skip);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(skip, findsNothing);
+      expect(
+        find.byKey(const Key('gameHud.resource.singleRow')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('selectionInfo.action.move')),
+        findsOneWidget,
+      );
+      expect(find.text('MENU'), findsOneWidget);
+      _checkHud(tester, data, save.id);
+      expect(game.camera.viewfinder.zoom, zoom);
+      await tester.pump();
+      expect(
+        game.unitMarkerPositionForTesting(data['selected'] as String),
+        isNotNull,
+      );
+      final midpoint = game.camera.localToGlobal(center);
+      expect(midpoint.x, closeTo(_size.width / 2, 0.001));
+      expect(midpoint.y, closeTo(_size.height / 2, 0.001));
+      expect(tester.takeException(), isNull);
+      final layer = tester.firstRenderObject<RenderRepaintBoundary>(
+        find.byKey(_key),
+      );
+      expect(layer.size, _size);
+      await tester.runAsync(() => _compare(layer, name));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      game.disposeRenderer();
+    });
+  }
+}
+
+void _checkHud(WidgetTester tester, _Json data, String saveId) {
+  final scope = ProviderScope.containerOf(
+    tester.element(find.byType(GameHud)),
+    listen: false,
+  );
+  final state = scope.read(gameStateProvider(saveId)).requireValue;
+  expect(state.selectedUnitId, data['selected']);
+  expect(state.moveCommandActive, data['moveTargeting']);
+  final strip = tester.widget<TopResourceStrip>(find.byType(TopResourceStrip));
+  expect(strip.turnNumber, data['turn']);
+  expect(strip.gold, data['gold']);
+  expect(strip.goldPerTurn, data['goldPerTurn']);
+  expect(strip.sciencePerTurn, data['science']);
+  expect(strip.stabilityNet, data['stability']);
+  expect(strip.strategicAvailableTypes, data['availableResources']);
+  expect(strip.strategicTrackedTypes, data['totalResources']);
+  expect(strip.victoryStatus?.compactLabel, "${data['victoryPercent']}%");
+}
+
+// A one-channel difference counts as a changed pixel. The full viewport and
+// the two fixed-height bands include any terrain visible between controls.
+Future<void> _compare(RenderRepaintBoundary layer, String name) async {
+  final base = '$_out/hud_$name';
+  final codec = await ui.instantiateImageCodec(
+    await File('${base}_current.png').readAsBytes(),
+  );
+  final current = (await codec.getNextFrame()).image;
+  codec.dispose();
+  final archive = await layer.toImage();
+  try {
+    expect(archive.width, current.width);
+    expect(archive.height, current.height);
+    final png = (await archive.toByteData(format: ui.ImageByteFormat.png))!;
+    await File('${base}_archive.png').writeAsBytes(Uint8List.sublistView(png));
+    final a = Uint8List.sublistView((await archive.toByteData())!);
+    final b = Uint8List.sublistView((await current.toByteData())!);
+    for (final (label, start, end) in [
+      ('full', 0, current.height),
+      ('top', 0, 64),
+      ('bottom', 644, current.height),
+    ]) {
+      var total = 0;
+      var changed = 0;
+      final pixels = (end - start) * current.width;
+      for (
+        var index = start * current.width * 4;
+        index < end * current.width * 4;
+        index += 4
+      ) {
+        var difference = 0;
+        for (var i = index; i < index + 4; i++) {
+          difference += (a[i] - b[i]).abs();
+        }
+        total += difference;
+        if (difference > 0) changed++;
+      }
+      final mean = (total / (pixels * 4)).toStringAsFixed(4);
+      debugPrint(
+        'HUD $name $label: $changed/$pixels different pixels, RGBA MAE $mean / 255',
+      );
+    }
+  } finally {
+    current.dispose();
+    archive.dispose();
+  }
+}

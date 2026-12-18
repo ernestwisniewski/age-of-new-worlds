@@ -1,0 +1,169 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
+import 'package:aonw_flutter/features/artifacts/read_model/artifact_view.dart';
+import 'package:aonw_flutter/features/local_game/application/local_game_catalog.dart';
+import 'package:aonw_flutter/features/map/presentation/widgets/flame_map_viewport.dart';
+import 'package:aonw_flutter/features/map/read_model/map_view.dart';
+import 'package:aonw_flutter/features/map/read_model/map_view_mode.dart';
+import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
+import 'package:aonw_flutter/game/aonw_flame_game.dart';
+import 'package:aonw_flutter/game/map/map_sprite_catalog.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../integration_test/support/native_turn_automation_probe.dart';
+import '../../integration_test/support/packaged_opening.dart';
+import '../support/m2_board_fixture.dart';
+
+const _output = String.fromEnvironment('AONW_HUD_OUTPUT');
+const _size = Size(390, 844);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  // Retain the same decoded assets across all five independent sessions.
+  final frames = SpriteFrames.createScope();
+  tearDownAll(frames.dispose);
+  setUpAll(() async {
+    await BoardFixture.fonts();
+    await frames.preload([
+      ...MapSpriteCatalog.idleUnitFrames(VisibleUnitKind.warrior),
+      ...MapSpriteCatalog.idleUnitFrames(VisibleUnitKind.settler),
+      ...MapResource.values.map(MapSpriteCatalog.resourceFrame),
+    ]);
+  });
+  testWidgets('native turn-one HUD on every packaged map', (tester) async {
+    expect(_output, isNotEmpty);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = _size;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    for (final entry in LocalGameCatalog.entries) {
+      final name = entry.mapId == 'aonw2_starter' ? 'starter' : entry.mapId;
+      debugPrint('Capturing $name');
+      final probe = NativeTurnAutomationProbe(tester);
+      try {
+        await openPackagedMap(probe, entry);
+        await probe.settings.update(
+          probe.settings.settings.copyWith(reducedMotion: true),
+        );
+        probe.controller.setMapViewMode(MapViewMode.tile);
+        await probe.idle();
+        final viewport = find.byType(FlameMapViewport);
+        final game = tester.widget<FlameMapViewport>(viewport).game;
+        game.pauseEngine();
+        await BoardFixture.settle(tester, game);
+        for (final unit in probe.ready.recipient.units) {
+          final component = game.world.unitLayer.componentForUnit(unit.id)!;
+          expect(component.debugSpriteFrame, isNotNull, reason: unit.id);
+        }
+        await tester.pump();
+        expect(probe.ready.recipient.turn, 1);
+        expect(probe.ready.interaction.selectedUnitId, 'player-1-warrior');
+        expect(probe.ready.interaction.viewMode, MapViewMode.tile);
+        expect(probe.count('endTurn'), 0);
+        expect(tester.takeException(), isNull);
+        expect(tester.getRect(viewport), Offset.zero & _size);
+        final state = _snapshot(probe, game, name);
+        final layer =
+            tester.binding.renderViews.single.debugLayer! as OffsetLayer;
+        final base = '$_output/hud_$name';
+        await tester.runAsync(() async {
+          final image = await layer.toImage(Offset.zero & _size);
+          try {
+            final png = (await image.toByteData(
+              format: ui.ImageByteFormat.png,
+            ))!;
+            await File(
+              '${base}_current.png',
+            ).writeAsBytes(png.buffer.asUint8List());
+            await File('${base}_state.json').writeAsString(jsonEncode(state));
+          } finally {
+            image.dispose();
+          }
+        });
+        expect(tester.takeException(), isNull);
+      } finally {
+        await probe.close();
+      }
+    }
+  });
+}
+
+Map<String, int> _hex(MapHexCoordinate point) => {
+  'col': point.col,
+  'row': point.row,
+};
+
+Map<String, Object?> _snapshot(
+  NativeTurnAutomationProbe probe,
+  AonwFlameGame game,
+  String map,
+) {
+  final state = probe.ready;
+  final view = state.recipient;
+  final actor = view.participants.singleWhere(
+    (p) => p.id == view.actorPlayerId,
+  );
+  final center = game.mapCamera.worldAtScreen((
+    x: _size.width / 2,
+    y: _size.height / 2,
+  ))!;
+  return {
+    'map': map,
+    'turn': view.turn,
+    'player': actor.id,
+    'playerName': actor.name,
+    'color': actor.colorValue,
+    'gold': view.economy.gold,
+    'goldPerTurn': view.economy.forecast.netPerTurn,
+    'stability': view.economy.forecast.stability.effectiveNet,
+    'availableResources':
+        view.economy.strategicResourceInventory.availableTypeCount,
+    'totalResources': view.economy.strategicResourceInventory.balances.length,
+    'storedArtifacts': view.victory.ownCultural.uniqueStoredArtifacts,
+    'requiredArtifacts': view.victory.culturalRequiredArtifacts,
+    'victoryPercent': view.victory.domination
+        .where((p) => p.playerId == actor.id)
+        .firstOrNull
+        ?.targetProgressPercent,
+    'participants': [
+      for (final p in view.participants)
+        {
+          'id': p.id,
+          'name': p.name,
+          'color': p.colorValue,
+          'country': p.country.name,
+          'kind': p.kind.name,
+        },
+    ],
+    'science': view.research.sciencePerTurn,
+    'selected': state.interaction.selectedUnitId,
+    'moveTargeting': state.interaction.moveTargeting,
+    'zoom': game.mapCamera.zoom,
+    'cameraX': center.x,
+    'cameraY': center.y,
+    'visible': view.fog.visibleHexes.map(_hex).toList(),
+    'explored': view.fog.discoveredHexes.map(_hex).toList(),
+    'units': [
+      for (final unit in view.units)
+        {
+          'id': unit.id,
+          'owner': unit.ownerPlayerId,
+          'type': unit.kind.name,
+          'name': unit.name,
+          ..._hex(unit.coordinate),
+          'movement': unit.movementUnits,
+          'hp': unit.hitPoints,
+          'maxHp': unit.maximumHitPoints,
+        },
+    ],
+    'artifacts': [
+      for (final item in view.artifacts)
+        if (item.location case MapArtifactLocationView(:final coordinate))
+          {'id': item.id, 'type': item.kind.name, ..._hex(coordinate)},
+    ],
+  };
+}

@@ -108,7 +108,13 @@ test-m2-visuals: toolchain-check
 		test/game/city_health_bar_test.dart test/game/city_capital_marker_test.dart \
 		test/features/map/presentation/widgets/flame_static_map_golden_test.dart \
 		test/features/map/presentation/widgets/map_city_label_input_test.dart \
-		test/features/research/presentation/research_discovery_overlay_test.dart \
+		test/features/research/presentation/ \
+		test/features/diplomacy/presentation/ \
+		test/features/objectives/presentation/match_outcome_overlay_test.dart \
+		test/app/navigation/aonw_router_outcome_test.dart \
+		test/features/map/presentation/widgets/map_hud_chrome_test.dart \
+		test/features/map/presentation/widgets/map_hud_gamepad_test.dart \
+		test/features/map/presentation/widgets/map_active_order_toolbar_golden_test.dart \
 		test/features/artifacts/presentation/artifact_glyph_test.dart \
 		test/game/artifact_marker_parity_test.dart test/game/objective_marker_parity_test.dart \
 		test/game/map_marker_parity_test.dart test/game/city_marker_label_test.dart \
@@ -121,6 +127,7 @@ test-reference-m2: test-m2-visuals
 	@python3 -B tool/check_reference_maps.py
 	@FLUTTER="$(FLUTTER)" bash tool/reference/check_m2_visuals.sh $(PUB_GET_FLAGS)
 	@FLUTTER="$(FLUTTER)" bash tool/reference/check_m2_board.sh $(PUB_GET_FLAGS)
+	@FLUTTER="$(FLUTTER)" bash tool/reference/check_m2_hud.sh $(PUB_GET_FLAGS)
 
 test-start-online: toolchain-check dependencies
 	@DART="$(DART)" FLUTTER="$(FLUTTER)" COMPOSE="$(COMPOSE)" tool/run_server_integration.sh public-client
@@ -144,7 +151,7 @@ help:
 	@echo "  make bootstrap-start           Install pinned SDKs (Apple Silicon) and run opening tests"
 	@echo "  make test-start                Test packaged openings with installed SDKs"
 	@echo "  make test-start-online         Test SDK and Flutter against isolated PostgreSQL and Serverpod"
-	@echo "  make test-m2-visuals           Test map markers, animation and discovery dialogs"
+	@echo "  make test-m2-visuals           Test map markers, HUD, animation and dialogs"
 	@echo "  make test-reference-m2         Check M2 visuals against the pinned archive"
 	@echo "  make test-reference-start      Test the pinned archive in a temporary directory"
 	@echo "  make bootstrap                 Install locked dependencies and Serverpod CLI"

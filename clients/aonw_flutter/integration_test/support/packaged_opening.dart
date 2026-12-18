@@ -10,35 +10,7 @@ Future<void> startFoundingFromMenu(
 ) async {
   final probe = NativeTurnAutomationProbe(tester);
   try {
-    await probe.openMenu();
-    await probe.tap(const ValueKey('single-player'));
-    if (entry.id != LocalGameScenarioView.starterDuel) {
-      await probe.tap(
-        const ValueKey(('scenario', LocalGameScenarioView.starterDuel)),
-      );
-      final item = find.byWidgetPredicate(
-        (widget) =>
-            widget is DropdownMenuItem<LocalGameCatalogEntryView> &&
-            widget.value == entry,
-      );
-      await probe.tapTarget(
-        find.descendant(of: item.last, matching: find.byType(Text)),
-      );
-      final selected = find.byKey(ValueKey(('scenario', entry.id)));
-      await probe.until(
-        () => selected.evaluate().isNotEmpty,
-        'selected ${entry.mapId}',
-      );
-    }
-    await probe.tap(const ValueKey('continue-to-summary'));
-    await probe.tap(const ValueKey('start-game'));
-    await probe.until(
-      () =>
-          find.byKey(const ValueKey('map-viewport')).evaluate().isNotEmpty &&
-          probe.startingUnitFocused,
-      'starting unit on ${entry.mapId}',
-    );
-    expect(probe.ready.scene.map.mapId, entry.mapId);
+    await openPackagedMap(probe, entry);
     if (probe.ready.interaction.selectedUnitId == 'player-1-warrior') {
       await probe.skipFirstUnit();
     }
@@ -48,6 +20,41 @@ Future<void> startFoundingFromMenu(
   } finally {
     await probe.close();
   }
+}
+
+Future<void> openPackagedMap(
+  NativeTurnAutomationProbe probe,
+  LocalGameCatalogEntryView entry,
+) async {
+  await probe.openMenu();
+  await probe.tap(const ValueKey('single-player'));
+  if (entry.id != LocalGameScenarioView.starterDuel) {
+    await probe.tap(
+      const ValueKey(('scenario', LocalGameScenarioView.starterDuel)),
+    );
+    final item = find.byWidgetPredicate(
+      (widget) =>
+          widget is DropdownMenuItem<LocalGameCatalogEntryView> &&
+          widget.value == entry,
+    );
+    await probe.tapTarget(
+      find.descendant(of: item.last, matching: find.byType(Text)),
+    );
+    final selected = find.byKey(ValueKey(('scenario', entry.id)));
+    await probe.until(
+      () => selected.evaluate().isNotEmpty,
+      'selected ${entry.mapId}',
+    );
+  }
+  await probe.tap(const ValueKey('continue-to-summary'));
+  await probe.tap(const ValueKey('start-game'));
+  await probe.until(
+    () =>
+        find.byKey(const ValueKey('map-viewport')).evaluate().isNotEmpty &&
+        probe.startingUnitFocused,
+    'starting unit on ${entry.mapId}',
+  );
+  expect(probe.ready.scene.map.mapId, entry.mapId);
 }
 
 Future<void> _startFounding(NativeTurnAutomationProbe probe) async {
