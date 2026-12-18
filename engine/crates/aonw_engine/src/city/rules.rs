@@ -17,8 +17,8 @@ mod scoring;
 
 pub(super) use founding::founding_job_is_valid;
 use founding::{
-    can_complete_founding, selectable_founding_hexes, territory_connected,
-    valid_founding_candidate, validate_controlled_hexes, validate_founder_start,
+    preview_founding_draft, selectable_founding_hexes, validate_controlled_hexes,
+    validate_founder_start,
 };
 use scoring::{expansion_score, worked_score};
 
@@ -53,8 +53,7 @@ pub(crate) fn apply_found_city(
         command.controlled_hexes(),
         state.cities(),
         context.map(),
-        context.ruleset().city().founding_controlled_hexes(),
-        context.ruleset().city().founding_max_radius(),
+        context.ruleset().city(),
     )?;
     let revision = next_revision(state)?;
     let turns = context.ruleset().city().founding_turns();
@@ -142,31 +141,26 @@ pub(crate) fn query_founding(
     validate_revision(state, query.expected_revision())?;
     let founder = validate_founder_start(state, context, query.founder_unit_id())?;
     let balance = context.ruleset().city();
-    let mut selected = state
-        .interaction()
-        .city_founding_draft()
-        .filter(|draft| {
-            draft.unit_id() == founder.id()
-                && draft.owner_player_id() == founder.owner_player_id()
-                && draft.center() == founder.position()
-        })
-        .map_or_else(Vec::new, |draft| draft.controlled_hexes().to_vec());
-    if selected.len() > usize::try_from(balance.founding_controlled_hexes()).unwrap_or(usize::MAX)
-        || selected.iter().copied().collect::<BTreeSet<_>>().len() != selected.len()
-        || !territory_connected(founder.position(), &selected)
-        || selected.iter().any(|coordinate| {
-            !valid_founding_candidate(
-                founder.position(),
-                *coordinate,
-                state.cities(),
-                context.map(),
-                balance.founding_max_radius(),
-            )
-        })
-    {
-        return Err(CommandRejectionCode::CityControlledHexesInvalid.into());
-    }
-    selected.sort_unstable();
+    let (draft, toggle) = query.draft().unwrap_or_else(|| {
+        let saved = state
+            .interaction()
+            .city_founding_draft()
+            .filter(|draft| {
+                draft.unit_id() == founder.id()
+                    && draft.owner_player_id() == founder.owner_player_id()
+                    && draft.center() == founder.position()
+            })
+            .map_or(&[][..], |draft| draft.controlled_hexes());
+        (saved, None)
+    });
+    let selected = preview_founding_draft(
+        founder.position(),
+        draft,
+        toggle,
+        state.cities(),
+        context.map(),
+        balance,
+    )?;
     let available = selectable_founding_hexes(
         founder.position(),
         &selected,
@@ -176,26 +170,23 @@ pub(crate) fn query_founding(
         balance.founding_max_radius(),
     );
     let ranked_available = ranked_founding_hexes(state, &available, context);
-    if selected.is_empty()
-        && !can_complete_founding(
-            founder.position(),
-            &selected,
-            state.cities(),
-            context.map(),
-            balance.founding_controlled_hexes(),
-            balance.founding_max_radius(),
+    let can_confirm = usize::try_from(balance.founding_controlled_hexes()) == Ok(selected.len())
+        && !state.outcome().is_terminal()
+        && crate::application::player_action_lifecycle_rejection(
+            state,
+            context.actor_player_id(),
+            context.can_act(),
         )
-    {
-        return Err(CommandRejectionCode::CityControlledHexesInvalid.into());
-    }
+        .is_none()
+        && next_revision(state).is_ok();
     Ok(CityFoundingOptions::new(
         founder.id().clone(),
         founder.position(),
         selected,
         available,
         ranked_available,
-        balance.founding_controlled_hexes(),
-        balance.founding_max_radius(),
+        balance,
+        can_confirm,
     ))
 }
 

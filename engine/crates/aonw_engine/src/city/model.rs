@@ -1,3 +1,4 @@
+use aonw_content::CityBalance;
 use aonw_domain::{CityId, HexCoord, UnitId};
 
 use crate::YieldValue;
@@ -101,16 +102,35 @@ impl<'command> SelectCityExpansionHexCommand<'command> {
 pub struct CityFoundingOptionsQuery<'query> {
     expected_revision: u64,
     founder_unit_id: &'query UnitId,
+    draft: Option<(&'query [HexCoord], Option<HexCoord>)>,
 }
 
 impl<'query> CityFoundingOptionsQuery<'query> {
-    /// Creates a founding-options query.
+    /// Reads the founder's saved draft, or an empty selection when none matches.
     #[must_use]
     pub const fn new(expected_revision: u64, founder_unit_id: &'query UnitId) -> Self {
         Self {
             expected_revision,
             founder_unit_id,
+            draft: None,
         }
+    }
+    /// Previews an explicit selection and optionally toggles a single hex.
+    ///
+    /// An empty slice overrides any saved draft. The selection must be valid
+    /// before the toggle. Removing a hex also drops disconnected territory.
+    /// Unavailable additions leave the selection unchanged.
+    #[must_use]
+    pub const fn with_draft(
+        mut self,
+        selected: &'query [HexCoord],
+        toggle: Option<HexCoord>,
+    ) -> Self {
+        self.draft = Some((selected, toggle));
+        self
+    }
+    pub(crate) const fn draft(self) -> Option<(&'query [HexCoord], Option<HexCoord>)> {
+        self.draft
     }
     pub(crate) const fn expected_revision(self) -> u64 {
         self.expected_revision
@@ -130,6 +150,7 @@ pub struct CityFoundingOptions {
     ranked_available_controlled_hexes: Box<[HexCoord]>,
     required_controlled_hexes: u32,
     maximum_radius: u32,
+    can_confirm: bool,
 }
 
 impl CityFoundingOptions {
@@ -139,8 +160,8 @@ impl CityFoundingOptions {
         selected_controlled_hexes: Vec<HexCoord>,
         available_controlled_hexes: Vec<HexCoord>,
         ranked_available_controlled_hexes: Vec<HexCoord>,
-        required_controlled_hexes: u32,
-        maximum_radius: u32,
+        balance: CityBalance,
+        can_confirm: bool,
     ) -> Self {
         Self {
             founder_unit_id,
@@ -148,8 +169,9 @@ impl CityFoundingOptions {
             selected_controlled_hexes: selected_controlled_hexes.into_boxed_slice(),
             available_controlled_hexes: available_controlled_hexes.into_boxed_slice(),
             ranked_available_controlled_hexes: ranked_available_controlled_hexes.into_boxed_slice(),
-            required_controlled_hexes,
-            maximum_radius,
+            required_controlled_hexes: balance.founding_controlled_hexes(),
+            maximum_radius: balance.founding_max_radius(),
+            can_confirm,
         }
     }
     /// Returns the founder identity.
@@ -162,7 +184,7 @@ impl CityFoundingOptions {
     pub const fn center(&self) -> HexCoord {
         self.center
     }
-    /// Returns the current canonical draft selection.
+    /// Returns the previewed selection in canonical coordinate order.
     #[must_use]
     pub const fn selected_controlled_hexes(&self) -> &[HexCoord] {
         &self.selected_controlled_hexes
@@ -186,6 +208,11 @@ impl CityFoundingOptions {
     #[must_use]
     pub const fn maximum_radius(&self) -> u32 {
         self.maximum_radius
+    }
+    /// Returns whether the actor can schedule this territory at the queried revision.
+    #[must_use]
+    pub const fn can_confirm(&self) -> bool {
+        self.can_confirm
     }
 }
 
@@ -403,6 +430,7 @@ impl CityExpansionOptions {
 
 #[cfg(test)]
 mod tests {
+    use aonw_content::RulesetDefinition;
     use aonw_domain::{CityId, HexCoord, UnitId};
 
     use super::{CityExpansionOptions, CityFoundingOptions, CityWorkedHexOptions};
@@ -416,8 +444,8 @@ mod tests {
             Vec::new(),
             Vec::new(),
             Vec::new(),
-            0,
-            0,
+            RulesetDefinition::standard().city(),
+            false,
         );
         assert_eq!(founding.founder_unit_id(), &founder_id);
 

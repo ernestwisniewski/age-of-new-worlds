@@ -13,6 +13,8 @@ use aonw_engine::{
 
 #[path = "city/environment.rs"]
 mod environment;
+#[path = "city/founding_preview.rs"]
+mod founding_preview;
 #[path = "city/manifest.rs"]
 mod manifest;
 #[path = "city/support.rs"]

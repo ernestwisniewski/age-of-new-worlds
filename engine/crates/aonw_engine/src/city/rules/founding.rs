@@ -62,14 +62,31 @@ pub(super) fn validate_controlled_hexes(
     selected: &[HexCoord],
     cities: &[City],
     map: &MapDefinition,
-    required: u32,
-    maximum_radius: u32,
+    balance: CityBalance,
 ) -> Result<(), CityRuleError> {
-    if selected.len() != usize::try_from(required).unwrap_or(usize::MAX)
-        || selected.iter().copied().collect::<BTreeSet<_>>().len() != selected.len()
+    if usize::try_from(balance.founding_controlled_hexes()) != Ok(selected.len()) {
+        return Err(CommandRejectionCode::CityControlledHexesInvalid.into());
+    }
+    validate_founding_draft(center, selected, cities, map, balance)
+}
+
+fn validate_founding_draft(
+    center: HexCoord,
+    selected: &[HexCoord],
+    cities: &[City],
+    map: &MapDefinition,
+    balance: CityBalance,
+) -> Result<(), CityRuleError> {
+    if selected.len() > usize::try_from(balance.founding_controlled_hexes()).unwrap_or(usize::MAX)
         || !territory_connected(center, selected)
         || selected.iter().any(|coordinate| {
-            !valid_founding_candidate(center, *coordinate, cities, map, maximum_radius)
+            !valid_founding_candidate(
+                center,
+                *coordinate,
+                cities,
+                map,
+                balance.founding_max_radius(),
+            )
         })
     {
         return Err(CommandRejectionCode::CityControlledHexesInvalid.into());
@@ -77,7 +94,39 @@ pub(super) fn validate_controlled_hexes(
     Ok(())
 }
 
-pub(super) fn valid_founding_candidate(
+pub(super) fn preview_founding_draft(
+    center: HexCoord,
+    selected: &[HexCoord],
+    toggle: Option<HexCoord>,
+    cities: &[City],
+    map: &MapDefinition,
+    balance: CityBalance,
+) -> Result<Vec<HexCoord>, CityRuleError> {
+    validate_founding_draft(center, selected, cities, map, balance)?;
+    let required = balance.founding_controlled_hexes();
+    let radius = balance.founding_max_radius();
+    if selected.is_empty()
+        && !can_complete_founding(center, selected, cities, map, required, radius)
+    {
+        return Err(CommandRejectionCode::CityControlledHexesInvalid.into());
+    }
+    let mut preview = selected.to_vec();
+    if let Some(target) = toggle {
+        if let Some(index) = preview.iter().position(|hex| *hex == target) {
+            preview.remove(index);
+            let connected = connected_territory(center, &preview);
+            preview.retain(|hex| connected.contains(hex));
+        } else if selectable_founding_hexes(center, selected, cities, map, required, radius)
+            .contains(&target)
+        {
+            preview.push(target);
+        }
+    }
+    preview.sort_unstable();
+    Ok(preview)
+}
+
+fn valid_founding_candidate(
     center: HexCoord,
     target: HexCoord,
     cities: &[City],
@@ -90,7 +139,12 @@ pub(super) fn valid_founding_candidate(
         && !cities.iter().any(|city| city.controls(target))
 }
 
-pub(super) fn territory_connected(center: HexCoord, selected: &[HexCoord]) -> bool {
+fn territory_connected(center: HexCoord, selected: &[HexCoord]) -> bool {
+    // The center and each selected hex must contribute a distinct reachable tile.
+    connected_territory(center, selected).len() == selected.len() + 1
+}
+
+fn connected_territory(center: HexCoord, selected: &[HexCoord]) -> BTreeSet<HexCoord> {
     let territory = std::iter::once(center)
         .chain(selected.iter().copied())
         .collect::<BTreeSet<_>>();
@@ -103,7 +157,7 @@ pub(super) fn territory_connected(center: HexCoord, selected: &[HexCoord]) -> bo
             }
         }
     }
-    visited.len() == territory.len()
+    visited
 }
 
 pub(super) fn selectable_founding_hexes(
@@ -133,7 +187,7 @@ pub(super) fn selectable_founding_hexes(
     candidates.into_iter().collect()
 }
 
-pub(super) fn can_complete_founding(
+fn can_complete_founding(
     center: HexCoord,
     selected: &[HexCoord],
     cities: &[City],
@@ -183,13 +237,5 @@ pub(crate) fn founding_job_is_valid(
     {
         return false;
     }
-    validate_controlled_hexes(
-        job.center(),
-        job.controlled_hexes(),
-        cities,
-        map,
-        balance.founding_controlled_hexes(),
-        balance.founding_max_radius(),
-    )
-    .is_ok()
+    validate_controlled_hexes(job.center(), job.controlled_hexes(), cities, map, balance).is_ok()
 }
