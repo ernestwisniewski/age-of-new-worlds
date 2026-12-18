@@ -9,7 +9,8 @@ and `city_yield_breakdown_view_model.dart` with its rows/text parts.
 | --- | --- | --- |
 | Name, owner identity/color, location, disclosed HP | City and participant projection | Disclosed participant name and color shown; unavailable identity uses a localized fallback |
 | Own population, food storage, specialization, completed buildings/wonders, queue | Own city details and production queries | Summary and completed-item inspection connected; completion is supplied by Rust |
-| City illustration and player accent | Existing city art catalog, own population and disclosed technology visuals | Map, selection and empire thumbnails share the engine-supplied own research profile and disclosed owner accent |
+| City illustration and player accent | Own population, completed technologies and disclosed participant color | Flutter selects the [city artwork](#city-artwork) for the map, selection summary and empire thumbnails |
+| Improvements and roads | Visible or owned improvements, visible or self-built roads, the recipient's research era | Rust filters [infrastructure](#improvements-and-roads) for each recipient. Flutter chooses the improvement frame |
 | Territory count and effective capacity | Own territory plus Rust `city::territory_capacity` | Panel displays effective Rust capacity, including persistent technology effects |
 | Founding center, required count, available and recommended fields | `CityFoundingOptions` | Commands and animated map selection connected |
 | Manual/automatic/idle worked fields, allowed selection limit | `CityWorkedHexOptions` | Commands and map overlay connected |
@@ -54,35 +55,79 @@ river/technology capacity, disconnected or captured cities, foreign recipients,
 local/server equality and save/replay, followed by the three screen sizes and six
 locales at 200% text.
 
-Core semantics and validation: `city-economy-inspection.md`.
+See [city economy inspection](city-economy-inspection.md) for calculation and validation rules.
 
 ## Illustrated selection summary
 
-The summary consumes `CityView`, its recipient-filtered `OwnedCityDetailsView`,
-the matching disclosed participant and the current city economy inspection.
-Effective capacity and growth threshold are omitted while inspection is absent;
-the client does not substitute base capacity or recalculate growth rules. Foreign
-cities show only their disclosed identity and health, with no private counters.
+The summary combines `CityView`, its recipient-filtered `OwnedCityDetailsView`,
+the disclosed participant and the current city economy inspection. Flutter
+omits effective capacity and the growth threshold until inspection returns.
+A foreign city can remain known after its center leaves vision. The summary
+uses only its disclosed identity and health. Its private counters stay hidden. The
+[city mapper](../../clients/aonw_flutter/lib/features/map/infrastructure/city_projection_mapper.dart)
+rejects private details attached to a foreign city. See [objective control](objective-control.md)
+for city objectives.
 
-The map, summary and empire select city art through `MapSpriteCatalog.city`.
-The owned research projection supplies `cityArchitecture` in Client API 37. Rust
-weights completed technologies by one plus their authored catalog column and
-chooses growth/civic, trade/knowledge/maritime, military/fortified or
-industry/modern. Ties retain that order. The catalog position is shared with
-research recommendation ranking, without duplicating technology tables in Dart.
-Active research and partial progress do not contribute.
+## City artwork
 
-Foreign cities retain the neutral growth/civic illustration: their private research
-is never inspected or inferred, including when their city is currently visible.
-Population still selects the purely visual growth row of the existing atlas. Keyed thumbnail scopes release the previous atlas when the visual level
-changes and the final atlas when selection closes. Tests verify both releases.
-Three reviewed goldens and all six locales at 200% cover the summary.
-A research-only profile change updates existing city components, with no scene
-rebuild or added idle loop. Projection tests cover independent recipients and
-patches; client regressions cover strict parsing, frame replacement, unchanged
-population and foreign-city fallback. The city mapper also rejects private
-details attached to a foreign city before any presentation model is created. City objective inspection
-is documented in `objective-control.md`.
+In client API 51 and native server host API 15, the [research projection](../../engine/crates/aonw_projection/src/research.rs)
+reports the recipient's `completedTechnologies` in canonical technology ID order.
+Each record carries a `technologyId` and the zero-based `catalogColumn` from
+the authored catalog. A research patch replaces the completed list. Active
+research and partial progress never contribute to it.
+
+Flutter's [appearance rules](../../clients/aonw_flutter/lib/features/map/read_model/research_map_appearance.dart)
+follow the archived `city_marker_layer.dart`. Each completed technology adds
+`1 + catalogColumn` to its style. The highest score wins. Ties favor growth/civic,
+then trade/knowledge/maritime, military/fortified and industry/modern, in that
+order. An empty list selects growth/civic.
+
+The map, summary and empire use [MapSpriteCatalog.city](../../clients/aonw_flutter/lib/game/map/map_sprite_catalog.dart).
+The owner's city starts at level 0 and advances at populations 4, 6, 8, 10 and 14.
+Foreign cities keep the neutral growth/civic level 0 illustration even while
+visible. Changing the style or level replaces the frame on the existing city
+component. A thumbnail releases its previous atlas when the frame changes and
+its last atlas when selection closes.
+
+## Improvements and roads
+
+The [Rust projection](../../engine/crates/aonw_projection/src/infrastructure.rs)
+reports an improvement while its tile is visible or the improvement belongs
+to the recipient. The [ownership rule](../../engine/crates/aonw_domain/src/game_state/mod.rs)
+uses the current owner of the city that built it. If the builder is unknown,
+it uses the city controlling the tile. The recipient receives `ownedByRecipient`
+and the improvement type. [Hex inspection](../../engine/crates/aonw_engine/src/hex_inspection/improvements.rs)
+uses the same visibility and ownership checks before reporting `AlreadyImproved`.
+
+Flutter uses the recipient's `dominantEra` for owned improvements. Foundation
+and settlement use column 0, expansion and specialization use 1, industry uses
+2 and strategy uses 3. Foreign and unclaimed improvements always use column 0.
+A research-only patch can therefore change both city and field artwork without
+resending individual cities or improvements.
+
+Roads remain available while visible or when the recipient built them. When
+a foreign tile leaves vision, the patch removes the foreign improvements and
+roads that no longer qualify. Previously discovering the tile gives no updates
+about construction, damage or repairs until visibility returns.
+
+### Verification and historical records
+
+- [Appearance tests](../../clients/aonw_flutter/test/features/map/read_model/research_map_appearance_test.dart)
+  cover all 54 technologies, style ties and era columns. [Cache tests](../../clients/aonw_flutter/test/features/map/infrastructure/recipient_projection_cache_research.dart)
+  compare a research-only patch with a full snapshot and check a second recipient's view.
+- [Projection tests](../../engine/crates/aonw_projection/src/infrastructure/tests.rs)
+  cover losing and regaining vision and retaining owned infrastructure.
+  [Inspection tests](../../engine/crates/aonw_engine/tests/hex_inspection.rs)
+  compare a hidden foreign improvement with an empty tile.
+- [Historical replay verification](../../engine/crates/aonw_local_runtime/src/persistence/legacy/mod.rs)
+  reconstructs the original `cityArchitecture` and `eraColumn` bytes and historical
+  infrastructure changes solely to verify old command hashes. Playback displays
+  the current recipient projection. The [fog regression](../../engine/crates/aonw_local_runtime/src/persistence/legacy/improvements/tests.rs)
+  checks both representations of the same changes.
+- The [server adapter](../../server/lib/src/game/service/stored_recipient_projection.dart)
+  handles older stored snapshots and duplicate command responses. A live resync
+  can use a fresh projection for the same recipient and state. A duplicate keeps
+  its original revision. Missing research or ownership facts fall back to neutral art.
 
 ## Completed structures
 
@@ -121,19 +166,29 @@ disappears from the available contacts, sending is disabled until a new target i
 chosen explicitly. The entered amount remains intact. Engine commands retain
 exact artifact and participant IDs.
 
-## Architecture profile verification and budget
+## Historical verification for client API 37
 
-Client API 37 adds one required enum to the recipient research projection, once
-per snapshot rather than per city. Canonical state, save/replay fingerprints and
-behavior version 4 are unchanged. Validation passes 9 Rust research/projection
-cases, 45 contract/local/server cases, all-target Clippy, 122 SDK tests and the
-full 1735-test Flutter suite. The architecture budgets remain unchanged.
+At that milestone Rust selected the city style and supplied one required
+`cityArchitecture` enum per research snapshot. Active research and partial
+progress were excluded. The profile used the catalog columns shared with
+research recommendation ranking. Canonical state, save and replay fingerprints,
+behavior version 4 and architecture budgets stayed unchanged.
 
-Two reports agree on all 273 structural workloads. The prior 270 retain every
-numeric ceiling and minimum sample count; 82 JSON signatures reflect API 37.
-The default profile adds 33 bytes to a serialized research object. Three new
-full-snapshot JSON cases cover 1 / 64 / 512 units and verify the response tag,
-unit census and profile outside the measured interval. Their payloads are
-4,781 / 38,018 / 275,016 bytes, with 11,401 / 102,504 / 801,796 allocated bytes.
-The existing object-only snapshot benchmark remains separate. These exact new
-ceilings describe this corpus, not all possible research/city compositions.
+The checks passed 9 Rust research and projection cases, 45 contract, local and
+server cases, all-target Clippy, 122 SDK tests and 1,735 Flutter tests. The
+summary review covered three goldens and all six locales at 200% text. Tests
+covered atlas release, recipient isolation, patches, strict decoding, frame
+replacement without population changes and the foreign-city fallback.
+
+Two reports agreed on all 273 structural workloads. The previous 270 kept
+their numeric ceilings and minimum sample counts. The API change affected
+82 JSON signatures. The default profile added 33 bytes to the research object.
+Three new full-snapshot JSON cases checked the response tag, unit count and
+profile outside the measured interval. The object-only snapshot benchmark
+remained separate. These measurements describe the API 37 corpus.
+
+| Units | Serialized bytes | Allocated bytes |
+| ---: | ---: | ---: |
+| 1 | 4,781 | 11,401 |
+| 64 | 38,018 | 102,504 |
+| 512 | 275,016 | 801,796 |

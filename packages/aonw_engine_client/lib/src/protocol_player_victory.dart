@@ -1,12 +1,12 @@
-import 'package:aonw_engine_client/src/protocol_hud_status.dart';
 import 'package:aonw_engine_client/src/protocol_json.dart';
-import 'package:aonw_engine_client/src/protocol_victory_guidance.dart';
 
 final class AonwDominationVictoryProgress {
   const AonwDominationVictoryProgress({
     required this.playerId,
     required this.controlledPassableHexes,
     required this.totalPassableHexes,
+    required this.missingControlHexes,
+    required this.targetProgressPercent,
     required this.holdTurns,
   });
 
@@ -16,9 +16,11 @@ final class AonwDominationVictoryProgress {
       'playerId',
       'controlledPassableHexes',
       'totalPassableHexes',
+      'missingControlHexes',
+      'targetProgressPercent',
       'holdTurns',
     }, 'domination victory progress');
-    return AonwDominationVictoryProgress(
+    final progress = AonwDominationVictoryProgress(
       playerId: readString(value['playerId'], 'domination player id'),
       controlledPassableHexes: readUnsigned(
         value['controlledPassableHexes'],
@@ -28,13 +30,34 @@ final class AonwDominationVictoryProgress {
         value['totalPassableHexes'],
         'total passable hexes',
       ),
+      missingControlHexes: readUnsigned(
+        value['missingControlHexes'],
+        'missing control hexes',
+      ),
+      targetProgressPercent: readUnsigned(
+        value['targetProgressPercent'],
+        'domination target progress',
+      ),
       holdTurns: readUnsigned(value['holdTurns'], 'domination hold turns'),
     );
+    final total = progress.totalPassableHexes;
+    final controlled = progress.controlledPassableHexes;
+    final missing = progress.missingControlHexes;
+    final percent = progress.targetProgressPercent;
+    if (missing > total - controlled ||
+        percent > 100 ||
+        (controlled == 0 && percent != 0) ||
+        (total > 0 && (missing == 0) != (percent == 100))) {
+      throw const FormatException('Inconsistent domination progress.');
+    }
+    return progress;
   }
 
   final String playerId;
   final int controlledPassableHexes;
   final int totalPassableHexes;
+  final int missingControlHexes;
+  final int targetProgressPercent;
   final int holdTurns;
 }
 
@@ -114,8 +137,6 @@ final class AonwMapObjectiveProgress {
 
 final class AonwPlayerVictoryView {
   const AonwPlayerVictoryView({
-    required this.guidance,
-    required this.status,
     required this.conquestEnabled,
     required this.dominationEnabled,
     required this.dominationRequiredControlPercent,
@@ -133,8 +154,6 @@ final class AonwPlayerVictoryView {
   });
 
   factory AonwPlayerVictoryView.empty() => const AonwPlayerVictoryView(
-    guidance: AonwVictoryGuidance.empty,
-    status: AonwVictoryStatus.empty,
     conquestEnabled: false,
     dominationEnabled: false,
     dominationRequiredControlPercent: 60,
@@ -157,8 +176,6 @@ final class AonwPlayerVictoryView {
   factory AonwPlayerVictoryView.fromJson(Object? source) =>
       _playerVictoryView(source);
 
-  final AonwVictoryGuidance guidance;
-  final AonwVictoryStatus status;
   final bool conquestEnabled;
   final bool dominationEnabled;
   final double dominationRequiredControlPercent;
@@ -181,8 +198,6 @@ AonwPlayerVictoryView _playerVictoryView(Object? source) {
   final rules = _victoryRules(value);
   final progress = _victoryProgress(value);
   return AonwPlayerVictoryView(
-    guidance: AonwVictoryGuidance.fromJson(value['guidance']),
-    status: AonwVictoryStatus.fromJson(value['status']),
     conquestEnabled: rules.conquest,
     dominationEnabled: rules.domination,
     dominationRequiredControlPercent: rules.dominationPercent,
@@ -270,8 +285,6 @@ typedef _VictoryProgress = ({
 });
 
 const _playerVictoryKeys = {
-  'guidance',
-  'status',
   'conquestEnabled',
   'dominationEnabled',
   'dominationRequiredControlPercent',

@@ -21,7 +21,7 @@ histories use a separate version 1 envelope. Hosts restore them only after
 verifying canonical content and identity; these records are not cryptographic
 proofs of past events.
 
-Native server host API 14 applies the same behavior identity to live persisted
+Native server host API 15 applies the same behavior identity to live persisted
 checkpoints. Serverpod forwards `GameMatch.replayBehaviorFingerprint`, including
 historical null, through player/system commands, timeout preparation, queries
 and projection. Rust rejects incompatible or absent identity before restoration
@@ -41,6 +41,12 @@ With client API 50, a founding preview, pending-work navigation and research
 card sorting leave the journal untouched. [ADR 0016](adr/0016-recipient-queries-and-ui-policy.md)
 explains how the reader verifies earlier lifecycle patches for imported
 pending actions.
+
+The [current verification path](../engine/crates/aonw_local_runtime/src/persistence/verification.rs)
+identifies new receipts by the `projection-2:` prefix. Existing untagged
+SHA-256 receipts retain their historical encoding during verification.
+Older binaries cannot verify the new replay hashes. Save compatibility is
+independent of this change. See [ADR 0017](adr/0017-recipient-facts-and-replay-receipts.md).
 
 ## Native write and restore contract
 

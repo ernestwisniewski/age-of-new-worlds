@@ -441,6 +441,16 @@ impl GameState {
     pub const fn field_improvements(&self) -> &[FieldImprovement] {
         self.infrastructure.field_improvements()
     }
+    /// Returns the owner of the city that built an improvement, falling back to
+    /// the city controlling the tile when the builder is unknown.
+    #[must_use]
+    pub fn field_improvement_owner(&self, improvement: &FieldImprovement) -> Option<&PlayerId> {
+        improvement
+            .built_by_city_id()
+            .and_then(|id| self.city(id))
+            .or_else(|| self.city_controlling(improvement.coordinate()))
+            .map(City::owner_player_id)
+    }
     /// Finds a unit through the deterministic secondary index.
     #[must_use]
     pub fn unit(&self, unit_id: &UnitId) -> Option<&Unit> {

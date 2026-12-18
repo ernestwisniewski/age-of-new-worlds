@@ -137,7 +137,6 @@ final class PlayerStabilityBreakdownView {
 final class PlayerEconomyForecastView {
   PlayerEconomyForecastView({
     required this.treasury,
-    required this.treasuryWarning,
     required this.cityIncome,
     required this.projectIncome,
     required this.grossIncome,
@@ -151,7 +150,6 @@ final class PlayerEconomyForecastView {
 
   factory PlayerEconomyForecastView.empty() => PlayerEconomyForecastView(
     treasury: 0,
-    treasuryWarning: TreasuryWarningView.none,
     cityIncome: 0,
     projectIncome: 0,
     grossIncome: 0,
@@ -188,7 +186,6 @@ final class PlayerEconomyForecastView {
   );
 
   final int treasury;
-  final TreasuryWarningView treasuryWarning;
   final int cityIncome;
   final int projectIncome;
   final int grossIncome;
@@ -197,6 +194,14 @@ final class PlayerEconomyForecastView {
   final List<PlayerGoldIncomeSourceView> projectSources;
   final PlayerUnitUpkeepView upkeep;
   final PlayerStabilityBreakdownView stability;
+
+  TreasuryWarningView get treasuryWarning {
+    if (treasury < 0) return TreasuryWarningView.negativeBalance;
+    // Equivalent to treasury + 3 * netPerTurn < 0, without overflowing i64.
+    return netPerTurn < -(treasury ~/ 3)
+        ? TreasuryWarningView.deficitWithinThreeTurns
+        : TreasuryWarningView.none;
+  }
 }
 
 final class PlayerEconomyView {

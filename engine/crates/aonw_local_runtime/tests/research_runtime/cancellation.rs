@@ -71,6 +71,17 @@ fn pending_research_cancellation_survives_save_and_verified_replay() {
     assert_eq!(reopened.snapshot().expect("restored snapshot"), expected);
     let replay = runtime.export_replay_json().expect("cancellation replay");
     assert!(replay.contains("cancelResearchSelection"));
+    super::historical_receipts::check(
+        &map,
+        &ruleset,
+        &replay,
+        &expected,
+        &[
+            "fcfc7d385b9df68884491b78031fe4f633843f18ff0a2769b54a73d83b4271d4",
+            "317d7685c6c012e65809631116840d16840029b18137232a2381d6240b5a92bb",
+            "9b1e99a3613f07d99b8a6c25a741cae973ec0746197ff035c732c9703bf24b93",
+        ],
+    );
     verify_imported_selection_receipt(&map, &ruleset, &replay);
     let verified =
         LocalRuntime::verify_replay_json(map, ruleset, &replay).expect("verified replay");

@@ -11,29 +11,7 @@ pub struct ProductionBuildingRanks {
     pub buildings: Box<[ProductionBuildingRank]>,
 }
 
-/// Reference catalog sorting policies, separate from production command legality.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum ProductionBuildingSort {
-    /// Strategic output combined with return and time to completion.
-    Recommended,
-    /// Fewest estimated turns to complete.
-    FastestImpact,
-    /// Strategic output per turn spent producing.
-    BestReturn,
-    /// Food, territory and food-deposit improvements.
-    Growth,
-    /// Production improvements.
-    Industry,
-    /// Science improvements.
-    Science,
-    /// Defense and supporting production.
-    DefenseMilitary,
-    /// Gold and supporting production/science.
-    Economy,
-}
-
-/// Authoritative priorities; larger scores precede smaller scores.
-/// Equal priorities use fewer turns, then the client's localized display name.
+/// Independent strategic scores for a single building.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct ProductionBuildingRank {
     /// Stable content identity.
@@ -54,21 +32,4 @@ pub struct ProductionBuildingRank {
     pub defense_military: i64,
     /// Economy-focused priority.
     pub economy: i64,
-}
-
-impl ProductionBuildingRank {
-    /// Returns the selected policy's priority. Higher values come first.
-    #[must_use]
-    pub const fn priority(self, mode: ProductionBuildingSort) -> i64 {
-        match mode {
-            ProductionBuildingSort::Recommended => self.recommended,
-            ProductionBuildingSort::FastestImpact => -self.turns_for_score,
-            ProductionBuildingSort::BestReturn => self.best_return,
-            ProductionBuildingSort::Growth => self.growth,
-            ProductionBuildingSort::Industry => self.industry,
-            ProductionBuildingSort::Science => self.science,
-            ProductionBuildingSort::DefenseMilitary => self.defense_military,
-            ProductionBuildingSort::Economy => self.economy,
-        }
-    }
 }

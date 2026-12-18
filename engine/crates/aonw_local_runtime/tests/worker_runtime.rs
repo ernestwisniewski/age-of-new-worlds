@@ -3,6 +3,9 @@
 #[path = "worker_runtime/completion.rs"]
 mod completion;
 
+#[path = "support/historical_receipts.rs"]
+mod historical_receipts;
+
 use std::collections::BTreeMap;
 
 use aonw_content::{GridLayout, MapDefinition, RulesetDefinition, TerrainType, TileDefinition};
@@ -245,6 +248,17 @@ fn assert_final_roundtrip_replay_and_disclosure(
         final_snapshot
     );
     let replay_json = runtime.export_replay_json().expect("replay");
+    historical_receipts::check(
+        map,
+        rules,
+        &replay_json,
+        &final_snapshot,
+        &[
+            "c83f66904445466aa250eaac8578c5d0ed1b8cd7250f52e25c815dc56c2730a7",
+            "ad0cff22b366eae9503db0bcd8cd59ead1f49e1493e45bff247ba1de0a119927",
+            "e1c3eee46bf8ef8da3b70e62678f17fa93e5e6ec860b5f725244eed004426009",
+        ],
+    );
     let verification = LocalRuntime::verify_replay_json(map.clone(), rules.clone(), &replay_json)
         .expect("verify replay");
     assert_eq!(verification.entry_count, 3);

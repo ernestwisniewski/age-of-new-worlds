@@ -101,6 +101,7 @@ dependencies = [
  "aonw_domain",
  "aonw_engine",
  "aonw_projection",
+ "serde",
  "serde_json",
  "sha2",
  "stats_alloc",

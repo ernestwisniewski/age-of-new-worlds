@@ -125,16 +125,14 @@ fn hidden_foreign_infrastructure_does_not_change_the_public_inspection() {
         TransportNetwork::default(),
     )
     .expect("infrastructure");
-    let hidden = with_fog(
-        &fixture(
-            &map,
-            vec![foreign_city],
-            infrastructure,
-            ResearchState::default(),
-            InitialResourceDistribution::default(),
-        ),
-        false,
+    let visible = fixture(
+        &map,
+        vec![foreign_city],
+        infrastructure,
+        ResearchState::default(),
+        InitialResourceDistribution::default(),
     );
+    let hidden = with_fog(&visible, false);
     let absent = with_fog(
         &fixture(
             &map,
@@ -148,7 +146,11 @@ fn hidden_foreign_infrastructure_does_not_change_the_public_inspection() {
     assert_eq!(inspect(&hidden, &map), inspect(&absent, &map));
     let discovered = with_fog(&hidden, true);
     assert_eq!(
-        inspect(&discovered, &map).improvement_access,
+        inspect(&discovered, &map),
+        inspect(&with_fog(&absent, true), &map)
+    );
+    assert_eq!(
+        inspect(&visible, &map).improvement_access,
         HexImprovementAccess::AlreadyImproved
     );
 }

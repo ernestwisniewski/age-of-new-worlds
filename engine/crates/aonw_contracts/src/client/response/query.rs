@@ -143,7 +143,7 @@ pub enum ClientQueryResultDto {
         statistics: super::EmpireStatisticsDto,
         /// Actor-owned unit work summaries in canonical order.
         units: Vec<super::EmpireUnitSummaryDto>,
-        /// Actor-owned city comparison in engine-owned display order.
+        /// Actor-owned city summaries in canonical state order.
         cities: Vec<super::EmpireCitySummaryDto>,
     },
     /// Discovered city-site and growth markings.

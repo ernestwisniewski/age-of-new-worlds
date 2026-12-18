@@ -1,4 +1,3 @@
-import 'package:aonw_engine_client/src/protocol_hud_status.dart';
 import 'package:aonw_engine_client/src/protocol_json.dart';
 import 'package:aonw_engine_client/src/protocol_values.dart';
 
@@ -223,7 +222,6 @@ final class AonwStabilityBreakdown {
 final class AonwEconomyForecast {
   AonwEconomyForecast({
     required this.treasury,
-    required this.treasuryWarning,
     required this.cityIncome,
     required this.projectIncome,
     required this.grossIncome,
@@ -238,7 +236,6 @@ final class AonwEconomyForecast {
   factory AonwEconomyForecast.empty({int treasury = 0, int warWeariness = 0}) =>
       AonwEconomyForecast(
         treasury: treasury,
-        treasuryWarning: AonwTreasuryWarning.none,
         cityIncome: 0,
         projectIncome: 0,
         grossIncome: 0,
@@ -271,7 +268,6 @@ final class AonwEconomyForecast {
     final value = readObject(source, 'economy forecast');
     requireKeys(value, const {
       'treasury',
-      'treasuryWarning',
       'cityIncome',
       'projectIncome',
       'grossIncome',
@@ -283,7 +279,6 @@ final class AonwEconomyForecast {
     }, 'economy forecast');
     return AonwEconomyForecast(
       treasury: readInt(value['treasury'], 'forecast treasury'),
-      treasuryWarning: AonwTreasuryWarning.fromJson(value['treasuryWarning']),
       cityIncome: readInt(value['cityIncome'], 'forecast city income'),
       projectIncome: readInt(value['projectIncome'], 'forecast project income'),
       grossIncome: readInt(value['grossIncome'], 'forecast gross income'),
@@ -304,7 +299,6 @@ final class AonwEconomyForecast {
   }
 
   final int treasury;
-  final AonwTreasuryWarning treasuryWarning;
   final int cityIncome;
   final int projectIncome;
   final int grossIncome;

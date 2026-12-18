@@ -22,6 +22,7 @@ use crate::{
 };
 
 mod evidence;
+mod legacy;
 mod player_decode;
 mod verification;
 

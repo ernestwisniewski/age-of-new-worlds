@@ -60,12 +60,12 @@ fn research_era_patches_are_private_to_the_recipient() {
     assert_eq!(first_view.dominant_era(), TechnologyEra::Settlement);
     assert_eq!(second_view.dominant_era(), TechnologyEra::Strategy);
     assert_eq!(
-        first_view.city_architecture(),
-        super::CityArchitectureProfile::IndustryModern
+        first_view.completed_technologies(),
+        [TechnologyId::Craftsmanship]
     );
     assert_eq!(
-        second_view.city_architecture(),
-        super::CityArchitectureProfile::MilitaryFortified
+        second_view.completed_technologies(),
+        [TechnologyId::Strategy]
     );
     let projected = |state: &GameState, actor: &PlayerId| {
         ProjectedView::try_for_recipient(state, Arc::new(actor.clone()), &map, &ruleset)
@@ -82,8 +82,8 @@ fn research_era_patches_are_private_to_the_recipient() {
             .research
             .as_ref()
             .expect("changed research")
-            .city_architecture(),
-        super::CityArchitectureProfile::TradeKnowledgeMaritime
+            .completed_technologies(),
+        [TechnologyId::Craftsmanship, TechnologyId::AdvancedTrade]
     );
     assert_eq!(
         own_patch.research.expect("changed era").dominant_era(),
@@ -152,7 +152,7 @@ fn fixture(revision: u64, advanced: bool) -> (GameState, MapDefinition, RulesetD
             first,
             PlayerResearchState::try_new(
                 if advanced {
-                    vec![TechnologyId::Craftsmanship, TechnologyId::AdvancedTrade]
+                    vec![TechnologyId::AdvancedTrade, TechnologyId::Craftsmanship]
                 } else {
                     vec![TechnologyId::Craftsmanship]
                 },

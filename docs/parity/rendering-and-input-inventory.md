@@ -18,11 +18,11 @@ share a target host rather than requiring separate components.
 | Base hex map, reference image, grid | `static_map_layers.dart`, `map_tile_details_layer.dart` | Immutable authored map, viewport and display preferences |
 | UnitMarkerLayer | `unit_map_layer.dart` | Visible unit projection; own details only for recipient |
 | UnitMovePreviewLayer | `map_route_layer.dart` | Rust turn boundaries for previews and owner-only stored routes; traversed merchant prefix dimmed |
-| FieldImprovementMarkerLayer | `worker_infrastructure_layer.dart` | Visible improvement type, state and work progress |
-| TransportNetworkLayer | `worker_infrastructure_layer.dart` | Visible road/city nodes; Rust classifies route road edges by movement domain |
+| FieldImprovementMarkerLayer | `worker_infrastructure_layer.dart` | [Visible or owned improvements](city-field-map.md#improvements-and-roads), recipient ownership and own research era. Flutter chooses the frame |
+| TransportNetworkLayer | `worker_infrastructure_layer.dart` | [Visible or self-built roads](city-field-map.md#improvements-and-roads) and disclosed city nodes. Rust classifies route road edges by movement domain |
 | ArtifactMarkerLayer | `artifact_map_layer.dart` | Visible artifact projection |
 | MapObjectiveMarkerLayer | `objective_map_layer.dart` | Authored objective location and projected progress |
-| CityMarkerLayer | `city_map_layer.dart` | Visible city identity, ownership, population and presentation status |
+| CityMarkerLayer | `city_map_layer.dart` | Disclosed city identity and ownership, own population and completed technologies. Flutter selects [city artwork](city-field-map.md#city-artwork) |
 | CityTerritoryOverlayLayer | `city_territory_layer.dart` | Recipient-safe city territory |
 | EraTintOverlayLayer | `map_era_tint_layer.dart` | Projected era and visible territories |
 | CityManagementOverlayLayer | `city_management_overlay_layer.dart` | Rust inspection/worked-hex/expansion query |
@@ -55,19 +55,19 @@ The mounting sources are `widgets/hud/game_hud.dart`,
 
 | Surface or family | Reference subtree | Target status / source of truth |
 | --- | --- | --- |
-| Gold, science, stability, strategic resources, turn, victory details | `widgets/resources` | Shared strip/popovers, API 28 warnings/priority and API 29 full strategic panel with city/trade navigation; native full-screen comparison remains open |
+| Gold, science, stability, strategic resources, turn, victory details | `widgets/resources` | Flutter derives [warnings and priority](hud-status-policy.md) from recipient data. The strategic panel links to cities and trade. Full-screen comparison remains open. |
 | Avatar details and Online status rail | `widgets/multiplayer` | Shared recipient-safe participants/known relations; own submission and aggregate total |
-| Selection/action deck, previous/next, End/Submit | `widgets/hud/action_deck`, `widgets/selection` | Shared typed actions and Rust pending queue; input/idle/End versus Submit audit in `final-renderer-input-audit.md` |
+| Selection/action deck, previous/next, End/Submit | `widgets/hud/action_deck`, `widgets/selection` | Rust returns all pending work. Flutter chooses [navigation order and turn controls](../adr/0016-recipient-queries-and-ui-policy.md). See the [input audit](final-renderer-input-audit.md). |
 | Movement, combat and worker confirmation | `widgets/selection` | Rust preview/options plus local confirmation state |
 | City management, production, building/unit/project/wonder details | `widgets/city` | Full city economy/structures/artifacts/objectives and production modal/details/ranking from Rust; `city-field-map.md`, `production-field-map.md` |
-| Research recommendations, tree, technology details | `widgets/technology` | Responsive catalog/tree/details and Rust API 25 recommendation ranking implemented |
+| Research recommendations, tree, technology details | `widgets/technology` | Rust scores available technologies. Flutter ranks the [three cards](research-recommendations.md) and lays out the tree and catalog. |
 | Technology discovery, minimize/restore, suppress future popups | `widgets/technology/technology_discovery_popup_*` | Own filtered completion journal, 54 atlas thumbnails and six-language discovery prose implemented; full-screen comparison remains open |
 | Civilization met, diplomatic messages/events/proposals | `widgets/diplomacy` | Rust bilateral history, incoming requests, passive notices and trade offers; `diplomacy-field-map.md`, `resource-trade-offers.md` |
-| Objectives and guidance | `widgets/options`, `widgets/hud/overlay` | Rust objective-control and victory-guidance policies; `objective-control.md`, `victory-guidance.md` |
-| Empire overview, readiness, army composition, city comparisons | `widgets/empire` | Rust empire query with shared work classification/city balances; `empire-field-map.md` |
+| Objectives and guidance | `widgets/options`, `widgets/hud/overlay` | Rust resolves [objective control](objective-control.md) and victory. Flutter selects the [goal and threat](victory-guidance.md). |
+| Empire overview, readiness, army composition, city comparisons | `widgets/empire` | Rust supplies work classifications and city balances. Flutter sorts [city comparisons](empire-field-map.md). |
 | Activity log, category tabs, notification focus | `widgets/activity_log`, `widgets/hud/notifications` | Rust durable activity history/timeline, filters, pages and disclosed focus targets; `activity-history.md` |
 | Feedback toast, turn-start banner, mode banner | `widgets/hud/feedback`, `widgets/hud/overlay`, `widgets/hud/mode_banner` | Command/turn presentation exists; reference comparison open |
-| First-turn coachmarks and next-action guidance | `widgets/hud/overlay/hud_first_turn_coachmarks_slot.dart` | Rust pending queue and eight anchored coachmarks, input/privacy barriers and durable acknowledgement; `first-turn-guide.md` |
+| First-turn coachmarks and next-action guidance | `widgets/hud/overlay/hud_first_turn_coachmarks_slot.dart` | Flutter orders pending work and manages the [eight guide steps](first-turn-guide.md), input, privacy and acknowledgement. |
 | Private Hotseat handoff | `widgets/multiplayer/hot_seat_handoff_overlay.dart` | Canonical identity/turn, opaque privacy barrier and isolated pointer, keyboard and gamepad input; `hotseat-handoff.md` |
 | Outcome and finished-match overlay | `widgets/hud` | Authoritative winner/metrics, four outcome tones and menu exit; four reviewed goldens, recipient privacy and input regression coverage in `match-outcome.md` |
 | Options/help, minimized popup restore, resign confirmation | `widgets/options` | Client settings/help, bounded notification restoration and authoritative resign; routing in `final-renderer-input-audit.md` |

@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 
 /// Public territorial victory pressure for one active participant.
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
@@ -14,6 +14,21 @@ pub struct DominationVictoryProgressDto {
     pub total_passable_hexes: u32,
     /// Consecutive turns above the threshold.
     pub hold_turns: u32,
+    /// Additional controlled tiles needed to satisfy the exact percentage.
+    pub missing_control_hexes: u32,
+    /// Whole percentage points of the exact territorial target reached, capped at 100.
+    #[serde(deserialize_with = "target_percentage")]
+    pub target_progress_percent: u8,
+}
+
+fn target_percentage<'de, D: Deserializer<'de>>(deserializer: D) -> Result<u8, D::Error> {
+    let percent = u8::deserialize(deserializer)?;
+    if percent > 100 {
+        return Err(serde::de::Error::custom(
+            "targetProgressPercent exceeds 100",
+        ));
+    }
+    Ok(percent)
 }
 
 /// Recipient-owned cultural victory pressure.
@@ -61,10 +76,6 @@ pub struct MapObjectiveProgressDto {
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PlayerVictoryViewDto {
-    /// Detailed authoritative objective and public territorial threat.
-    pub guidance: super::VictoryGuidanceDto,
-    /// Authoritative compact HUD condition and warning.
-    pub status: super::VictoryStatusDto,
     /// Whether conquest victory is enabled.
     pub conquest_enabled: bool,
     /// Whether domination victory is enabled.

@@ -9,12 +9,16 @@ final class DominationVictoryProgressView {
     required this.playerId,
     required this.controlledPassableHexes,
     required this.totalPassableHexes,
+    required this.missingControlHexes,
+    required this.targetProgressPercent,
     required this.holdTurns,
   });
 
   final String playerId;
   final int controlledPassableHexes;
   final int totalPassableHexes;
+  final int missingControlHexes;
+  final int targetProgressPercent;
   final int holdTurns;
 }
 

@@ -275,8 +275,8 @@ fn benchmark_snapshot(base: &LocalRuntime, unit_count: usize) {
         unit_count
     );
     assert_eq!(
-        response["snapshot"]["research"]["cityArchitecture"],
-        "growthCivic"
+        response["snapshot"]["research"]["completedTechnologies"],
+        serde_json::json!([])
     );
     report_with_setup(
         "client_json_snapshot",

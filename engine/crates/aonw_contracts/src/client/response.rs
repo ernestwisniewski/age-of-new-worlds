@@ -25,8 +25,6 @@ mod empire;
 pub use empire::{
     EmpireCitySummaryDto, EmpireStatisticsDto, EmpireUnitSummaryDto, UnitWorkStateDto,
 };
-mod hud_status;
-pub use hud_status::{TreasuryWarningDto, VictoryStatusDto, VictoryStatusKindDto};
 mod event;
 mod pending_action;
 pub use pending_action::PendingActionViewDto;
@@ -61,10 +59,6 @@ pub use unit_attack::{UnitAttackOptionsDto, UnitAttackTargetDto};
 mod unit_orders;
 pub use unit_orders::QueuedUnitMoveDto;
 mod victory;
-mod victory_guidance;
-pub use victory_guidance::{
-    DominationThreatDto, DominationThreatLevelDto, VictoryGoalDto, VictoryGuidanceDto,
-};
 mod worker;
 pub use artifact::{PlayerArtifactLocationViewDto, PlayerArtifactViewDto};
 pub use city::{
@@ -92,10 +86,9 @@ pub use production::{
 pub use query::{ClientEvidenceDto, ClientQueryResultDto, ReachableTileViewDto};
 pub use rejection::ClientCommandRejectionCodeDto;
 pub use research::{
-    CityArchitectureProfileDto, PlayerResearchViewDto, ResearchOptionDto,
-    ResearchRecommendationDto, ResearchRecommendationReasonDto, ScienceYieldBreakdownDto,
-    ScienceYieldSourceDto, ScienceYieldSourceKindDto, TechnologyAvailabilityDto, TechnologyEraDto,
-    TechnologyUnlockDto,
+    CompletedTechnologyDto, PlayerResearchViewDto, ResearchOptionDto, ResearchRecommendationDto,
+    ResearchRecommendationReasonDto, ScienceYieldBreakdownDto, ScienceYieldSourceDto,
+    ScienceYieldSourceKindDto, TechnologyAvailabilityDto, TechnologyEraDto, TechnologyUnlockDto,
 };
 pub use session::{ClientErrorDto, ClientReplayVerificationDto};
 pub use unit::{

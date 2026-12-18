@@ -491,7 +491,7 @@
   },
   "turnResponses": [
     {
-      "apiVersion": 50,
+      "apiVersion": 51,
       "outcome": {
         "response": {
           "result": {
@@ -571,7 +571,6 @@
                     "wonderSources": 0
                   },
                   "treasury": 0,
-                  "treasuryWarning": "none",
                   "upkeep": {
                     "freeUnitCount": 2,
                     "nextWorkerUpkeep": 0,
@@ -756,7 +755,7 @@
       }
     },
     {
-      "apiVersion": 50,
+      "apiVersion": 51,
       "outcome": {
         "response": {
           "result": {

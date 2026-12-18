@@ -72,41 +72,49 @@ AonwPlayerViewSnapshot _snapshot(
 );
 
 AonwPlayerVictoryView _victory({
-  AonwVictoryGuidance guidance = AonwVictoryGuidance.empty,
-  AonwVictoryStatus status = AonwVictoryStatus.empty,
   Map<String, int> scoreByPlayerId = const {'player-1': 37, 'player-2': 21},
   List<AonwMapObjectiveProgress> mapObjectives = const [],
-}) => AonwPlayerVictoryView(
-  guidance: guidance,
-  status: status,
-  conquestEnabled: true,
-  dominationEnabled: true,
-  dominationRequiredControlPercent: 60,
-  dominationRequiredHoldTurns: 5,
-  culturalEnabled: true,
-  culturalRequiredArtifacts: 6,
-  culturalRequiredHoldTurns: 5,
-  scoreFallbackEnabled: true,
-  turnLimit: 20,
-  remainingTurns: 13,
-  scoreByPlayerId: scoreByPlayerId,
-  domination: const [
+  bool conquest = true,
+  bool territory = true,
+  bool culture = true,
+  int? remainingTurns = 13,
+  int territoryHold = 5,
+  int stored = 2,
+  int held = 1,
+  List<AonwDominationVictoryProgress> domination = const [
     AonwDominationVictoryProgress(
       playerId: 'player-1',
       controlledPassableHexes: 3,
       totalPassableHexes: 6,
+      missingControlHexes: 1,
+      targetProgressPercent: 83,
       holdTurns: 0,
     ),
     AonwDominationVictoryProgress(
       playerId: 'player-2',
       controlledPassableHexes: 2,
       totalPassableHexes: 6,
+      missingControlHexes: 2,
+      targetProgressPercent: 55,
       holdTurns: 0,
     ),
   ],
-  ownCultural: const AonwCulturalVictoryProgress(
-    uniqueStoredArtifacts: 2,
-    holdTurns: 1,
+}) => AonwPlayerVictoryView(
+  conquestEnabled: conquest,
+  dominationEnabled: territory,
+  dominationRequiredControlPercent: 60,
+  dominationRequiredHoldTurns: territoryHold,
+  culturalEnabled: culture,
+  culturalRequiredArtifacts: 6,
+  culturalRequiredHoldTurns: 5,
+  scoreFallbackEnabled: remainingTurns != null,
+  turnLimit: remainingTurns == null ? null : 7 + remainingTurns,
+  remainingTurns: remainingTurns,
+  scoreByPlayerId: scoreByPlayerId,
+  domination: domination,
+  ownCultural: AonwCulturalVictoryProgress(
+    uniqueStoredArtifacts: stored,
+    holdTurns: held,
   ),
   mapObjectives: mapObjectives,
 );
@@ -235,7 +243,6 @@ AonwEconomyForecast _forecast({
   List<AonwGoldIncomeSource> citySources = const [],
   List<AonwGoldIncomeSource> projectSources = const [],
 }) => AonwEconomyForecast(
-  treasuryWarning: AonwTreasuryWarning.none,
   treasury: treasury,
   cityIncome: cityIncome,
   projectIncome: projectIncome,
@@ -272,7 +279,12 @@ AonwPlayerResearchView _research({
   String sourceCityId = 'city-a',
 }) => AonwPlayerResearchView(
   dominantEra: AonwTechnologyEra.specialization,
-  cityArchitecture: AonwCityArchitectureProfile.industryModern,
+  completedTechnologies: const [
+    AonwCompletedTechnology(
+      technology: AonwTechnologyId.mining,
+      catalogColumn: 0,
+    ),
+  ],
   activeTechnology: activeTechnology,
   activeProgress: activeProgress,
   activeEffectiveCost: activeEffectiveCost,

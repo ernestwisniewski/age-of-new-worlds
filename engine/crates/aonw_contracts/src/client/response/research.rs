@@ -95,15 +95,14 @@ pub struct ScienceYieldBreakdownDto {
     pub sources: Vec<ScienceYieldSourceDto>,
 }
 
-/// Recipient-owned architectural tradition for shared city presentation.
-#[allow(missing_docs)]
+/// One completed technology and its authored catalog position.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub enum CityArchitectureProfileDto {
-    GrowthCivic,
-    TradeKnowledgeMaritime,
-    MilitaryFortified,
-    IndustryModern,
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CompletedTechnologyDto {
+    /// Completed technology identity.
+    pub technology_id: TechnologyIdDto,
+    /// Zero-based column in the content catalog.
+    pub catalog_column: u8,
 }
 
 /// Recipient-owned active research progress and current science forecast.
@@ -112,8 +111,8 @@ pub enum CityArchitectureProfileDto {
 pub struct PlayerResearchViewDto {
     /// Highest era among completed technologies, or foundation before research.
     pub dominant_era: TechnologyEraDto,
-    /// Profile derived only from this recipient’s completed technologies.
-    pub city_architecture: CityArchitectureProfileDto,
+    /// Completed technologies belonging only to this recipient, in canonical identity order.
+    pub completed_technologies: Vec<CompletedTechnologyDto>,
     /// Selected technology, when research is active.
     pub active_technology_id: Option<TechnologyIdDto>,
     /// Persisted progress for the active technology.

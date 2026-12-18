@@ -5,26 +5,21 @@ use aonw_domain::{FogVisibility, GameState, HexCoord};
 
 pub(super) fn access(state: &GameState, context: EngineContext<'_>, hex: HexCoord) -> Access {
     let actor = context.actor_player_id();
-    let known = context.visibility_at(hex) != FogVisibility::Hidden;
+    let visibility = context.visibility_at(hex);
     if state
         .infrastructure()
         .field_improvement_at(hex)
         .is_some_and(|improvement| {
-            known
-                || improvement.built_by_city_id().is_some_and(|id| {
-                    state
-                        .city(id)
-                        .is_some_and(|city| city.owner_player_id() == actor)
-                })
+            visibility == FogVisibility::Visible
+                || state.field_improvement_owner(improvement) == Some(actor)
         })
     {
         return Access::AlreadyImproved;
     }
-    if state
-        .cities()
-        .iter()
-        .any(|city| city.center() == hex && (known || city.owner_player_id() == actor))
-    {
+    if state.cities().iter().any(|city| {
+        city.center() == hex
+            && (visibility != FogVisibility::Hidden || city.owner_player_id() == actor)
+    }) {
         return Access::CityCenter;
     }
     state

@@ -7,7 +7,8 @@ import 'package:aonw_flutter/features/map/read_model/player_victory_view.dart';
 import '../../../support/map_test_fixture.dart';
 
 PlayerMapView resourcePlayerFixture({
-  TreasuryWarningView warning = TreasuryWarningView.none,
+  int treasury = 123,
+  int netPerTurn = 0,
   List<MapResource> shortages = const [],
   PlayerVictoryView? victory,
   PlayerStrategicResourceInventoryView? inventory,
@@ -31,19 +32,18 @@ PlayerMapView resourcePlayerFixture({
       strategicResourceInventory:
           inventory ?? PlayerStrategicResourceInventoryView.empty(),
       strategicResourceShortages: shortages,
-      gold: 123,
+      gold: treasury,
       warWeariness: 0,
       stabilityNet: 0,
       strategicResourceStockpile: const [],
       strategicResourceOutput: const [],
       strategicResourceSources: const [],
       forecast: PlayerEconomyForecastView(
-        treasuryWarning: warning,
-        treasury: 123,
+        treasury: treasury,
         cityIncome: 3,
         projectIncome: 4,
         grossIncome: 999,
-        netPerTurn: -77,
+        netPerTurn: netPerTurn,
         citySources: const [
           PlayerGoldIncomeSourceView(cityId: 'city', amount: 3),
         ],
@@ -102,6 +102,8 @@ PlayerVictoryView resourceVictoryFixture(
       playerId: 'player-1',
       controlledPassableHexes: 54,
       totalPassableHexes: 100,
+      missingControlHexes: 6,
+      targetProgressPercent: 90,
       holdTurns: 0,
     ),
   ],

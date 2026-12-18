@@ -1,6 +1,3 @@
-mod city_architecture;
-pub use city_architecture::CityArchitectureProfile;
-
 use std::collections::BTreeMap;
 
 use aonw_content::{MapDefinition, RulesetDefinition, TechnologyEra};
@@ -42,7 +39,7 @@ impl PlayerScienceYieldSourceView {
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct PlayerResearchView {
     dominant_era: TechnologyEra,
-    city_architecture: CityArchitectureProfile,
+    completed_technologies: Box<[TechnologyId]>,
     active_technology_id: Option<TechnologyId>,
     active_progress: Option<i64>,
     active_effective_cost: Option<u32>,
@@ -77,18 +74,14 @@ impl PlayerResearchView {
         });
         debug_assert_eq!(active.is_some(), options.active_technology().is_some());
         let science = options.science_yield();
+        let completed = state.research().players().get(actor);
         Ok(Self {
-            city_architecture: state.research().players().get(actor).map_or_else(
-                CityArchitectureProfile::default,
-                CityArchitectureProfile::for_research,
-            ),
-            dominant_era: state
-                .research()
-                .players()
-                .get(actor)
-                .map_or(TechnologyEra::Foundation, |research| {
-                    dominant_era_for_research(research, ruleset)
-                }),
+            completed_technologies: completed
+                .map(|research| research.unlocked_technology_ids().iter().copied().collect())
+                .unwrap_or_default(),
+            dominant_era: completed.map_or(TechnologyEra::Foundation, |research| {
+                dominant_era_for_research(research, ruleset)
+            }),
             active_technology_id: active.map(|(technology, _, _)| technology),
             active_progress: active.map(|(_, progress, _)| progress),
             active_effective_cost: active.map(|(_, _, cost)| cost),
@@ -120,10 +113,10 @@ impl PlayerResearchView {
         self.dominant_era
     }
 
-    /// Returns the recipient-owned architectural profile for city illustrations.
+    /// Returns this recipient's completed technologies in canonical identity order.
     #[must_use]
-    pub const fn city_architecture(&self) -> CityArchitectureProfile {
-        self.city_architecture
+    pub fn completed_technologies(&self) -> &[TechnologyId] {
+        &self.completed_technologies
     }
 
     /// Returns the selected technology, when research is active.

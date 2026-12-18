@@ -12,6 +12,37 @@ import '../../../support/resource_hud_test_host.dart';
 import 'resource_test_fixture.dart';
 
 void main() {
+  test('treasury warnings use exact signed 64-bit boundaries', () {
+    const maximum = 0x7fffffffffffffff;
+    const minimum = -maximum - 1;
+    const none = TreasuryWarningView.none;
+    const negative = TreasuryWarningView.negativeBalance;
+    const deficit = TreasuryWarningView.deficitWithinThreeTurns;
+    for (final (treasury, income, expected) in [
+      (-1, 20, negative),
+      (0, 0, none),
+      (0, 1, none),
+      (0, -1, deficit),
+      (30, -10, none),
+      (29, -10, deficit),
+      (minimum, maximum, negative),
+      (maximum, minimum, deficit),
+      (maximum, maximum, none),
+      (maximum, -3074457345618258602, none),
+      (maximum, -3074457345618258603, deficit),
+    ]) {
+      final player = resourcePlayerFixture(
+        treasury: treasury,
+        netPerTurn: income,
+      );
+      expect(
+        player.economy.forecast.treasuryWarning,
+        expected,
+        reason: 'treasury=$treasury, net=$income',
+      );
+    }
+  });
+
   testWidgets('opening details preserves the scrolled warning pill', (
     tester,
   ) async {
@@ -24,7 +55,7 @@ void main() {
         home: Scaffold(
           body: ResourceHudTestHost(
             player: resourcePlayerFixture(
-              warning: TreasuryWarningView.deficitWithinThreeTurns,
+              netPerTurn: -77,
               shortages: const [MapResource.oil],
               victory: resourceVictoryFixture(
                 const VictoryStatusView(
@@ -49,43 +80,47 @@ void main() {
     expect(tester.getRect(gold).left, greaterThanOrEqualTo(8));
   });
 
-  testWidgets('warnings follow Rust metadata without predicting treasury', (
-    tester,
-  ) async {
-    Future<void> show(TreasuryWarningView warning) => tester.pumpWidget(
-      LocalizedTestApp(
-        home: Scaffold(
-          body: ResourceStrip(
-            player: resourcePlayerFixture(warning: warning),
-            open: null,
-            onOpen: (_) {},
+  testWidgets(
+    'the resource pill follows the current treasury and three-turn forecast',
+    (tester) async {
+      Future<void> show(int treasury, int netPerTurn) => tester.pumpWidget(
+        LocalizedTestApp(
+          home: Scaffold(
+            body: ResourceStrip(
+              player: resourcePlayerFixture(
+                treasury: treasury,
+                netPerTurn: netPerTurn,
+              ),
+              open: null,
+              onOpen: (_) {},
+            ),
           ),
         ),
-      ),
-    );
-    await show(TreasuryWarningView.none);
-    expect(
-      tester
-          .widget<ResourcePill>(find.byKey(const ValueKey('resource-gold')))
-          .warning,
-      isNull,
-    );
-    await show(TreasuryWarningView.deficitWithinThreeTurns);
-    final pill = tester.widget<ResourcePill>(
-      find.byKey(const ValueKey('resource-gold')),
-    );
-    expect(pill.warning, contains('three turns'));
-    expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
-    await show(TreasuryWarningView.negativeBalance);
-    expect(
-      tester
-          .widget<ResourcePill>(find.byKey(const ValueKey('resource-gold')))
-          .warning,
-      contains('negative'),
-    );
-    await show(TreasuryWarningView.none);
-    expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
-  });
+      );
+      await show(30, -10);
+      expect(
+        tester
+            .widget<ResourcePill>(find.byKey(const ValueKey('resource-gold')))
+            .warning,
+        isNull,
+      );
+      await show(29, -10);
+      final pill = tester.widget<ResourcePill>(
+        find.byKey(const ValueKey('resource-gold')),
+      );
+      expect(pill.warning, contains('three turns'));
+      expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+      await show(-1, 20);
+      expect(
+        tester
+            .widget<ResourcePill>(find.byKey(const ValueKey('resource-gold')))
+            .warning,
+        contains('negative'),
+      );
+      await show(30, -10);
+      expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
+    },
+  );
 
   test(
     'breakdowns retain scarcity and every authoritative victory priority',
@@ -98,7 +133,7 @@ void main() {
           leaderPlayerId: 'player-1',
         );
         final player = resourcePlayerFixture(
-          warning: TreasuryWarningView.deficitWithinThreeTurns,
+          netPerTurn: -77,
           shortages: const [MapResource.oil, MapResource.aluminium],
           victory: resourceVictoryFixture(status),
         );
@@ -141,9 +176,7 @@ void main() {
                 ),
                 child: Scaffold(
                   body: ResourceStrip(
-                    player: resourcePlayerFixture(
-                      warning: TreasuryWarningView.deficitWithinThreeTurns,
-                    ),
+                    player: resourcePlayerFixture(netPerTurn: -77),
                     open: null,
                     onOpen: (_) {},
                   ),

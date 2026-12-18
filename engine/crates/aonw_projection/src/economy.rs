@@ -189,11 +189,10 @@ pub struct PlayerStabilityBreakdownView {
     pub band: StabilityBand,
 }
 
-/// Complete recipient-owned gold and stability forecast required by the legacy HUD.
+/// Complete recipient-owned gold and stability forecast.
 #[allow(missing_docs)]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PlayerEconomyForecastView {
-    pub treasury_warning: aonw_engine::TreasuryWarning,
     pub treasury: i64,
     pub city_income: i64,
     pub project_income: i64,
@@ -214,7 +213,6 @@ impl PlayerEconomyForecastView {
         let upkeep = value.upkeep();
         let stability = value.stability();
         Self {
-            treasury_warning: value.treasury_warning(),
             treasury: value.treasury(),
             city_income: value.city_income(),
             project_income: value.project_income(),
@@ -271,7 +269,6 @@ impl PlayerEconomyForecastView {
     #[cfg(test)]
     fn empty() -> Self {
         Self {
-            treasury_warning: aonw_engine::TreasuryWarning::None,
             treasury: 0,
             city_income: 0,
             project_income: 0,
@@ -310,7 +307,7 @@ impl PlayerEconomyForecastView {
     }
 }
 
-/// Complete recipient-owned economy state required by the map HUD.
+/// Complete recipient-owned economy state.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PlayerEconomyView {
     strategic_resource_inventory: Box<PlayerStrategicResourceInventoryView>,

@@ -54,6 +54,15 @@ fn runtime_and_protocol_return_the_same_city_yield() {
         panic!("snapshot response")
     };
     assert_snapshot_economy(&snapshot.economy);
+    assert_eq!(
+        snapshot.research.completed_technologies,
+        [aonw_contracts::client::CompletedTechnologyDto {
+            technology_id: aonw_contracts::TechnologyIdDto::Combustion,
+            catalog_column: 7,
+        }]
+    );
+    assert_eq!(snapshot.field_improvements.len(), 1);
+    assert!(snapshot.field_improvements[0].owned_by_recipient);
     assert_city_query_cache(&mut runtime, &city_id);
 
     let request = ClientRequestDto {

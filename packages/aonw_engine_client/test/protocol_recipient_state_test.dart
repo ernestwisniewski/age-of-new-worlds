@@ -58,23 +58,32 @@ void main() {
     );
   });
 
-  test('field improvement parser requires its coarse visual era band', () {
-    final improvement = AonwFieldImprovementView.fromJson({
+  test('field improvement parser requires recipient ownership', () {
+    const base = {
       'coordinate': {'col': 1, 'row': 2},
       'improvement': 'mine',
-      'eraColumn': 2,
-    });
-
-    expect(improvement.coordinate.col, 1);
-    expect(improvement.improvement, AonwFieldImprovementKind.mine);
-    expect(improvement.eraColumn, 2);
-    expect(
-      () => AonwFieldImprovementView.fromJson({
-        'coordinate': {'col': 1, 'row': 2},
-        'improvement': 'mine',
-      }),
-      throwsFormatException,
-    );
+    };
+    for (final owned in [true, false]) {
+      final improvement = AonwFieldImprovementView.fromJson({
+        ...base,
+        'ownedByRecipient': owned,
+      });
+      expect(improvement.coordinate.col, 1);
+      expect(improvement.improvement, AonwFieldImprovementKind.mine);
+      expect(improvement.ownedByRecipient, owned);
+    }
+    for (final malformed in [
+      base,
+      {...base, 'eraColumn': 2},
+      {...base, 'eraColumn': 2, 'ownedByRecipient': true},
+      for (final invalid in [0, 'true', null])
+        {...base, 'ownedByRecipient': invalid},
+    ]) {
+      expect(
+        () => AonwFieldImprovementView.fromJson(malformed),
+        throwsFormatException,
+      );
+    }
   });
 
   test(

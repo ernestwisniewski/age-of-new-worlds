@@ -42,7 +42,7 @@ fn objective_events_are_recipient_safe_saved_and_exactly_replayed() {
     )));
     let visible_snapshot = visible.snapshot().expect("visible snapshot");
     let visible_victory = visible_snapshot.victory();
-    assert_own_guidance(&visible, &result);
+    assert_territorial_progress(&visible, &result);
     assert_eq!(
         visible_victory.map_objectives()[0]
             .controller_player_id()
@@ -94,7 +94,7 @@ fn objective_events_are_recipient_safe_saved_and_exactly_replayed() {
     )));
     let foreign_snapshot = foreign.snapshot().expect("foreign snapshot");
     let foreign_victory = foreign_snapshot.victory();
-    assert_foreign_guidance(&foreign, &result);
+    assert_territorial_progress(&foreign, &result);
     assert_eq!(
         foreign_victory.map_objectives()[0].controller_player_id(),
         None
@@ -298,52 +298,26 @@ fn objective_map() -> MapDefinition {
     .expect("map")
 }
 
-fn assert_own_guidance(runtime: &LocalRuntime, result: &ClientCommandResultDto) {
+fn assert_territorial_progress(runtime: &LocalRuntime, result: &ClientCommandResultDto) {
     let snapshot = runtime.snapshot().unwrap();
-    let visible_victory = snapshot.victory();
+    let victory = snapshot.victory();
+    let patch = result.view_patch.victory.as_ref().unwrap();
     assert_eq!(
-        visible_victory.guidance().goal(),
-        aonw_engine::VictoryGoal::HoldTerritory
+        patch,
+        &aonw_contract_mapping::encode_player_victory(victory)
     );
-    assert_eq!(visible_victory.guidance().remaining(), 4);
-    assert_eq!(visible_victory.guidance().threat(), None);
+    assert_eq!(victory.domination_required_hold_turns(), 5);
     assert_eq!(
-        result.view_patch.victory.as_ref().unwrap().guidance.goal,
-        aonw_contracts::client::VictoryGoalDto::HoldTerritory
+        victory
+            .domination()
+            .iter()
+            .map(|entry| (
+                entry.player_id().as_str(),
+                entry.missing_control_hexes(),
+                entry.target_progress_percent(),
+                entry.hold_turns(),
+            ))
+            .collect::<Vec<_>>(),
+        [("player-1", 3, 0, 0), ("player-2", 0, 100, 1)]
     );
-    assert_eq!(
-        result
-            .view_patch
-            .victory
-            .as_ref()
-            .unwrap()
-            .guidance
-            .remaining,
-        4
-    );
-}
-
-fn assert_foreign_guidance(runtime: &LocalRuntime, result: &ClientCommandResultDto) {
-    let snapshot = runtime.snapshot().unwrap();
-    let foreign_victory = snapshot.victory();
-    assert_eq!(
-        foreign_victory.guidance().goal(),
-        aonw_engine::VictoryGoal::ExpandTerritory
-    );
-    assert_eq!(foreign_victory.guidance().remaining(), 3);
-    let threat = foreign_victory
-        .guidance()
-        .threat()
-        .expect("public territorial threat");
-    assert_eq!(threat.player_id().as_str(), "player-2");
-    assert_eq!(threat.level(), aonw_engine::DominationThreatLevel::Holding);
-    assert_eq!(threat.missing_control_hexes(), 0);
-    assert_eq!(threat.remaining_hold_turns(), 4);
-    let wire = &result.view_patch.victory.as_ref().unwrap().guidance;
-    assert_eq!(
-        wire.goal,
-        aonw_contracts::client::VictoryGoalDto::ExpandTerritory
-    );
-    assert_eq!(wire.remaining, 3);
-    assert_eq!(wire.threat.as_ref().unwrap().remaining_hold_turns, 4);
 }

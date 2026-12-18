@@ -2,7 +2,6 @@ mod artifact;
 mod diplomacy;
 mod evidence;
 pub(crate) use evidence::encode_combat_stats;
-mod hud_status;
 mod presentation;
 mod resource_inventory;
 mod route;
@@ -31,12 +30,14 @@ pub use evidence::{
     encode_client_event, encode_client_evidence, encode_combat_preview, encode_recipient_evidence,
 };
 pub use presentation::{encode_pending_action, encode_turn_lifecycle};
-pub use snapshot::{encode_client_stamp, encode_player_view_snapshot};
+pub use snapshot::{
+    encode_client_stamp, encode_player_research, encode_player_victory, encode_player_view_snapshot,
+};
 pub use worker::encode_worker_automation_option;
 
 use artifact::artifact;
 use diplomacy::diplomacy;
-use snapshot::{economy, fog, research, victory};
+use snapshot::{economy, fog};
 
 /// Maps one recipient-safe projection delta to the strict current client DTO.
 #[must_use]
@@ -48,8 +49,8 @@ pub fn encode_player_view_patch(value: &PlayerViewPatch) -> PlayerViewPatchDto {
         turn_mode: crate::game_state_mapping::encode_turn_mode(value.turn_mode),
         fog: value.fog.as_ref().map(fog),
         economy: value.economy.as_ref().map(economy),
-        research: value.research.as_ref().map(research),
-        victory: value.victory.as_ref().map(victory),
+        research: value.research.as_ref().map(encode_player_research),
+        victory: value.victory.as_ref().map(encode_player_victory),
         turn_lifecycle: value.turn_lifecycle.map(encode_turn_lifecycle),
         outcome: value.outcome.as_ref().map(crate::encode_game_outcome),
         upserted_units: value.upserted_units.iter().map(unit).collect(),
@@ -233,7 +234,7 @@ fn field_improvement(value: PlayerFieldImprovementView) -> FieldImprovementViewD
     FieldImprovementViewDto {
         coordinate: coordinate(value.coordinate()),
         improvement: encode_improvement(value.improvement()),
-        era_column: value.era_column(),
+        owned_by_recipient: value.owned_by_recipient(),
     }
 }
 

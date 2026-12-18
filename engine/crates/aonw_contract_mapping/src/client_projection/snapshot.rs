@@ -35,8 +35,8 @@ pub fn encode_player_view_snapshot(value: &PlayerViewSnapshot) -> PlayerViewSnap
         participants: value.participants().iter().map(participant).collect(),
         fog: fog(value.fog()),
         economy: economy(value.economy()),
-        research: research(value.research()),
-        victory: victory(value.victory()),
+        research: encode_player_research(value.research()),
+        victory: encode_player_victory(value.victory()),
         outcome: crate::encode_game_outcome(value.outcome()),
         turn_lifecycle: encode_turn_lifecycle(*value.turn_lifecycle()),
         pending_action: value.pending_action().map(encode_pending_action),
@@ -55,10 +55,13 @@ pub fn encode_player_view_snapshot(value: &PlayerViewSnapshot) -> PlayerViewSnap
     }
 }
 
-pub(super) fn victory(value: &aonw_projection::PlayerVictoryView) -> PlayerVictoryViewDto {
+/// Encodes recipient-safe victory rules and measurements.
+///
+/// # Panics
+/// Panics if the projection contains a domination percentage that is not a JSON number.
+#[must_use]
+pub fn encode_player_victory(value: &aonw_projection::PlayerVictoryView) -> PlayerVictoryViewDto {
     PlayerVictoryViewDto {
-        guidance: super::hud_status::victory_guidance(value.guidance()),
-        status: super::hud_status::victory_status(value),
         conquest_enabled: value.conquest_enabled(),
         domination_enabled: value.domination_enabled(),
         domination_required_control_percent: value
@@ -107,16 +110,29 @@ fn domination(
             controlled_passable_hexes: progress.controlled_passable_hexes(),
             total_passable_hexes: progress.total_passable_hexes(),
             hold_turns: progress.hold_turns(),
+            missing_control_hexes: progress.missing_control_hexes(),
+            target_progress_percent: progress.target_progress_percent(),
         })
         .collect();
     entries.sort_unstable_by(|left, right| left.player_id.cmp(&right.player_id));
     entries
 }
 
-pub(super) fn research(value: &aonw_projection::PlayerResearchView) -> PlayerResearchViewDto {
+/// Maps one recipient's completed technologies, research progress and science forecast.
+#[must_use]
+pub fn encode_player_research(
+    value: &aonw_projection::PlayerResearchView,
+) -> PlayerResearchViewDto {
     PlayerResearchViewDto {
         dominant_era: technology_era(value.dominant_era()),
-        city_architecture: city_architecture(value.city_architecture()),
+        completed_technologies: value
+            .completed_technologies()
+            .iter()
+            .map(|&id| aonw_contracts::client::CompletedTechnologyDto {
+                technology_id: crate::encode_technology(id),
+                catalog_column: aonw_content::technology_catalog_position(id).0,
+            })
+            .collect(),
         active_technology_id: value.active_technology_id().map(crate::encode_technology),
         active_progress: value.active_progress(),
         active_effective_cost: value.active_effective_cost(),
@@ -203,7 +219,6 @@ fn economy_forecast(value: &aonw_projection::PlayerEconomyForecastView) -> Econo
         amount: source.amount(),
     };
     EconomyForecastDto {
-        treasury_warning: super::hud_status::treasury_warning(value.treasury_warning),
         treasury: value.treasury,
         city_income: value.city_income,
         project_income: value.project_income,
@@ -334,18 +349,5 @@ fn objective_status(
         Status::Contested => Dto::Contested,
         Status::Holding => Dto::Holding,
         Status::Completed => Dto::Completed,
-    }
-}
-
-fn city_architecture(
-    value: aonw_projection::CityArchitectureProfile,
-) -> aonw_contracts::client::CityArchitectureProfileDto {
-    use aonw_contracts::client::CityArchitectureProfileDto as Target;
-    use aonw_projection::CityArchitectureProfile as Source;
-    match value {
-        Source::GrowthCivic => Target::GrowthCivic,
-        Source::TradeKnowledgeMaritime => Target::TradeKnowledgeMaritime,
-        Source::MilitaryFortified => Target::MilitaryFortified,
-        Source::IndustryModern => Target::IndustryModern,
     }
 }

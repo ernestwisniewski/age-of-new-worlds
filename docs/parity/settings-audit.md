@@ -21,7 +21,7 @@ Paths in the table are relative to
 | Focus/follow own and foreign movement | `settings_movement_camera.dart` | Camera consumes disclosed movement effects only |
 | Zoom sensitivity, smooth and cinematic camera | `settings_screen.dart` | Camera presentation controller |
 | Idle, movement, planned-route and combat animations | `settings_animations.dart` | Flame animation/effect settings; reduced motion remains independently available |
-| Advance to action and finish turn automatically | `settings_automation.dart` | Shared action flow follows the Rust pending-action queue and submits normal commands |
+| Advance to action and finish turn automatically | `settings_automation.dart` | Flutter orders the work reported by Rust and checks all pending actions before submitting a normal end-turn command. |
 | Research discovery notifications | `settings_automation.dart` | Recipient event inbox and persistent popup suppression |
 | Sound, music and nature; independent enable/volume | `settings_audio.dart` | Audio ports and lifecycle routing |
 | AI battery saving | `settings_ai.dart` | Explicit Rust runtime planning profile; Flutter does not plan moves |

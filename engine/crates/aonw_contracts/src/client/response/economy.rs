@@ -114,12 +114,11 @@ pub struct StabilityBreakdownDto {
     pub band: StabilityBandDto,
 }
 
-/// Complete gold and stability forecast required by the top resource HUD.
+/// Complete gold and stability forecast.
 #[allow(missing_docs)]
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EconomyForecastDto {
-    pub treasury_warning: super::TreasuryWarningDto,
     pub treasury: i64,
     pub city_income: i64,
     pub project_income: i64,
@@ -131,7 +130,7 @@ pub struct EconomyForecastDto {
     pub stability: StabilityBreakdownDto,
 }
 
-/// Complete recipient-owned economy state required by the map HUD.
+/// Complete recipient-owned economy state.
 #[allow(missing_docs)]
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

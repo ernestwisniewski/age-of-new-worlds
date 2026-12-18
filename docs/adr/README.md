@@ -18,6 +18,7 @@ ADRs explain why a long-lived boundary exists and what new code must preserve. R
 | [0014](0014-shared-gameplay-read-models.md) | Shared Gameplay Decisions And Local Turn Continuation | Accepted, superseded for toolbar priority by [0015](0015-unit-order-priority.md) and end-turn presentation by [0016](0016-recipient-queries-and-ui-policy.md) | Implemented |
 | [0015](0015-unit-order-priority.md) | Unit Order Priority In The HUD | Accepted | Implemented |
 | [0016](0016-recipient-queries-and-ui-policy.md) | Recipient queries and client decisions | Accepted | Implemented |
+| [0017](0017-recipient-facts-and-replay-receipts.md) | Recipient facts and versioned replay receipts | Accepted | Implemented |
 
 ## Status
 

@@ -343,15 +343,15 @@ fn dispatch_open_replay(
 }
 
 pub(crate) fn recipient_result_hash(result: &crate::CommandResult) -> String {
-    encoded_result_hash(&encode_command_result(result))
+    // Distinguish current receipts from untagged pre-migration projections.
+    encoded_result_hash(&encode_command_result(result), "projection-2:")
 }
 
-pub(crate) fn encoded_result_hash(
-    result: &aonw_contracts::client::ClientCommandResultDto,
-) -> String {
+pub(crate) fn encoded_result_hash(result: &impl serde::Serialize, prefix: &str) -> String {
     let encoded = serde_json::to_vec(result).unwrap_or_default();
     let digest = Sha256::digest(encoded);
-    let mut output = String::with_capacity(digest.len() * 2);
+    let mut output = String::with_capacity(prefix.len() + digest.len() * 2);
+    output.push_str(prefix);
     for byte in digest {
         let _ = write!(output, "{byte:02x}");
     }

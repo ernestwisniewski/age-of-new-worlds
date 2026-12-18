@@ -69,7 +69,6 @@ pub(super) fn economy() -> PlayerEconomyViewDto {
             amount_per_turn: 1,
         }],
         forecast: EconomyForecastDto {
-            treasury_warning: aonw_contracts::client::TreasuryWarningDto::None,
             treasury: 125,
             city_income: 7,
             project_income: 2,
@@ -120,7 +119,7 @@ pub(super) fn economy() -> PlayerEconomyViewDto {
 
 pub(super) fn research() -> PlayerResearchViewDto {
     PlayerResearchViewDto {
-        city_architecture: aonw_contracts::client::CityArchitectureProfileDto::GrowthCivic,
+        completed_technologies: Vec::new(),
         dominant_era: aonw_contracts::client::TechnologyEraDto::Foundation,
         active_technology_id: Some(TechnologyIdDto::Agriculture),
         active_progress: Some(9),
@@ -140,12 +139,6 @@ pub(super) fn research() -> PlayerResearchViewDto {
 
 pub(super) fn victory() -> PlayerVictoryViewDto {
     PlayerVictoryViewDto {
-        guidance: aonw_contracts::client::VictoryGuidanceDto::default(),
-        status: aonw_contracts::client::VictoryStatusDto {
-            kind: aonw_contracts::client::VictoryStatusKindDto::Culture,
-            critical: false,
-            leader_player_id: Some("player-1".into()),
-        },
         conquest_enabled: true,
         domination_enabled: true,
         domination_required_control_percent: 60.into(),
@@ -162,6 +155,8 @@ pub(super) fn victory() -> PlayerVictoryViewDto {
             controlled_passable_hexes: 3,
             total_passable_hexes: 10,
             hold_turns: 0,
+            missing_control_hexes: 3,
+            target_progress_percent: 50,
         }],
         own_cultural: CulturalVictoryProgressDto {
             unique_stored_artifacts: 2,

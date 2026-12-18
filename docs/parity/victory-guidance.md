@@ -1,48 +1,70 @@
-# Authoritative victory guidance
+# Victory progress and Flutter guidance
 
-The reference HUD derives its next goal, remaining control and rival pressure
-from client-owned world state. AoNW instead extends `VictoryProgress` in Rust.
-`guidance(actor)` uses the existing compact condition priority, domination leader,
-exact threshold comparison and critical-warning policy. It does not change
-victory resolution or persist presentation state.
+## Recipient data
 
-The recipient receives a goal and remaining count: controlled passable hexes,
-distinct stored artifact types, consecutive hold turns, or public score turns.
-Conquest has no invented opponent estimate. Ready means that the selected
-threshold and hold requirement are satisfied, not a predicted winner. Rival
-territorial pressure is independent of the recipient's current goal and uses
-approaching, holding and imminent categories. Foreign cultural collections and
-private economic state are absent from the input policy.
+The [Rust victory calculation](../../engine/crates/aonw_engine/src/outcome/victory_progress.rs)
+provides the rules, score countdown, public scores and territorial progress
+for active participants. [Recipient isolation tests](../../engine/crates/aonw_engine/tests/outcome/victory_progress.rs)
+check that cultural progress includes only the recipient's own collection and hold. An unseen map objective can remain unknown while
+its controller's aggregate territorial progress is public. Flutter never
+infers control of an individual site from those totals.
 
-Missing control uses a bounded integer lower-bound search with the same exact
-`RuleNumber` comparison as settlement. A decimal threshold just above 60% cannot
-be rounded down to 60%. Stale hold counters below threshold do not reduce the
-required consecutive duration; overheld counters saturate at zero remaining.
-No mutation, floating-point comparison or allocation is needed for guidance.
+In client API 51 each entry in `victory.domination` includes the controlled
+and total passable hex counts, consecutive hold turns and two exact facts.
 
-Core validation: ten guidance/status unit tests, including fractional boundaries,
-three-cell and maximum-u32 maps, disabled conditions, missing active progress,
-score deadline priority, independent own culture/rival territory, deterministic
-ties, and exact agreement with compact warning categories. Engine all-target
-Clippy and architecture checks pass.
+| Field | Meaning |
+| --- | --- |
+| `missingControlHexes` | Additional passable hexes needed to meet the configured percentage, with a minimum of zero. |
+| `targetProgressPercent` | Whole percentage points of the configured target already reached, rounded down and capped at 100. |
 
-Client API 40 requires `victory.guidance` in snapshots and non-null victory
-patches. The shared projection and DTO mapper carry the engine goal, remaining
-count and optional public domination threat through local, server, AI and replay
-observations. Save/replay behavior 4 and the canonical fingerprint are unchanged.
-The strict SDK rejects missing/unknown fields, unsupported goals and contradictory
-counts. The Flutter adapter verifies participant disclosure and recipient scope;
-it copies all counts without deriving them again from HUD totals.
+Rust uses the same decimal comparison as settlement. With 54 of 100 hexes and
+a target of 60%, progress is 90% and six hexes are missing. At a target of
+60.00000000000000001%, progress is 89% and seven are missing. On a map with
+no passable hexes both fields are zero and Flutter skips territorial guidance.
 
-One `VictoryGuidanceCard` formats the same read model in strategic objectives and
-the victory resource popup. Both panels retain their existing input handling.
-All eight goals and three threat categories are localized in six languages and
-checked at 200% text. Unknown display names use a localized fallback, never a raw
-private identifier. Three reviewed phone/tablet/desktop images cover both panels.
-The review also replaced a missing conquest checkmark glyph with localized text.
+## Choosing the objective
 
-Runtime coverage verifies the recipient's hold goal, a rival's public territorial
-threat while its objective remains hidden, matching patches, and unchanged
-save/replay. The local/server command parity suite compares the whole projection.
-See [the performance review](victory-guidance-performance.md) for the separately
-reviewed byte cost of the new projection fields.
+The [Flutter mapper](../../clients/aonw_flutter/lib/features/map/infrastructure/player_victory_view_mapper.dart)
+passes enabled conditions and the current recipient to [victorySummary](../../clients/aonw_flutter/lib/features/map/application/victory_summary.dart).
+The resource strip, objectives panel and victory popup share this selection.
+
+1. With five or fewer score turns left, show the countdown. A tied high score has no single leader.
+2. Prefer the recipient's cultural progress once they have stored an artifact. If a territorial leader has reached the threshold, culture takes priority only for a complete collection with a strictly shorter remaining hold.
+3. Otherwise show domination when eligible. Order leaders by controlled passable hexes, then hold turns, both descending, then player ID ascending. The goal uses the recipient's own shortfall or remaining hold. A recipient without an active entry has no territorial goal.
+4. Fall back to the score deadline, then conquest when enabled, then no goal. Conquest has no estimated opponent count.
+
+An active cultural hold triggers a warning. Remaining holds stop at zero.
+The ready label means the displayed requirement has been met. Rust still
+determines the winner.
+
+## Rival territorial warnings
+
+Flutter considers the highest-ranked eligible rival independently of the
+selected goal. Below the threshold the full hold duration still applies.
+
+| Situation | Warning |
+| --- | --- |
+| Below target, hold requirement of one or two turns, progress at least 90% | Approaching |
+| Below target, hold requirement of three turns, progress at least 95% | Approaching |
+| At target with at most one turn left | Imminent |
+| At target with more than one turn left and a hold requirement of at most three turns | Holding |
+| All other cases | None |
+
+These categories follow the [archived Flutter reference](reference-catalog.md).
+The [shared guidance card](../../clients/aonw_flutter/lib/features/objectives/presentation/victory_guidance_card.dart)
+localizes counts and uses a fallback for unknown player names.
+
+## Verification and compatibility
+
+- [Exact threshold tests](../../engine/crates/aonw_engine/src/outcome/victory_progress/tests.rs) check fractional targets, empty maps and maximum-size counters. [Runtime tests](../../engine/crates/aonw_local_runtime/tests/turn_kernel_runtime/objective.rs) cover disclosure, patches, save and replay.
+- [SDK tests](../../packages/aonw_engine_client/test/protocol_victory_guidance_test.dart) reject malformed progress. [Flutter policy tests](../../clients/aonw_flutter/test/features/map/infrastructure/victory_guidance_mapper_cases.dart) exercise priority, ties, warning boundaries and disabled conditions.
+- [Widget tests](../../clients/aonw_flutter/test/features/objectives/presentation/victory_guidance_test.dart) cover both panels, six languages and 200% text. [Golden tests](../../clients/aonw_flutter/test/features/objectives/presentation/victory_guidance_golden_tests.dart) cover phone, tablet and desktop layouts.
+
+Client API 40 supplied `victory.guidance` alongside `victory.status`. The
+[API 40 performance review](victory-guidance-performance.md) documents that
+earlier representation. Current snapshots and patches omit both fields.
+[Historical receipt verification](../../engine/crates/aonw_local_runtime/src/persistence/legacy/mod.rs)
+reconstructs the earlier fields and ordering for untagged behavior-5 hashes.
+[Legacy victory tests](../../engine/crates/aonw_local_runtime/src/persistence/legacy/victory/tests.rs)
+protect that encoding. The [stored-response adapter](../../server/lib/src/game/service/stored_recipient_victory.dart)
+validates and removes obsolete fields when upgrading supported server records.

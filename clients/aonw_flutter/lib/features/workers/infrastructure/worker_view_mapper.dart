@@ -3,6 +3,7 @@ import 'package:aonw_engine_client/aonw_engine_client.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/pending_action_view.dart';
 import '../../map/read_model/player_map_view.dart';
+import '../../map/read_model/research_map_appearance.dart';
 import '../read_model/worker_view.dart';
 
 final class WorkerViewMapper {
@@ -63,17 +64,16 @@ final class WorkerViewMapper {
 
   FieldImprovementView fieldImprovement(
     AonwFieldImprovementView wire,
-    MapView map,
-  ) {
-    if (wire.eraColumn >= 4) {
-      throw const FormatException('Field improvement era is invalid.');
-    }
-    return FieldImprovementView(
-      coordinate: _coordinate(wire.coordinate, map),
-      improvement: _improvement(wire.improvement),
-      eraColumn: wire.eraColumn,
-    );
-  }
+    MapView map, {
+    required PlayerTechnologyEraView era,
+  }) => FieldImprovementView(
+    coordinate: _coordinate(wire.coordinate, map),
+    improvement: _improvement(wire.improvement),
+    eraColumn: fieldImprovementColumnFor(
+      era,
+      ownedByRecipient: wire.ownedByRecipient,
+    ),
+  );
 
   RoadView road(AonwRoadView wire, MapView map) => RoadView(
     coordinate: _coordinate(wire.coordinate, map),

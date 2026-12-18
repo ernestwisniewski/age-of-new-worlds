@@ -1,6 +1,10 @@
 part of 'game_match_service.dart';
 
-Future<GameResync> _joinMatch(Session session, GameJoinMatchRequest request) {
+Future<GameResync> _joinMatch(
+  GameMatchService service,
+  Session session,
+  GameJoinMatchRequest request,
+) {
   final claim = _ParticipantClaim(
     userIdentifier: _requireUser(session),
     matchId: _identifier(request.matchId, 'matchId'),
@@ -8,15 +12,17 @@ Future<GameResync> _joinMatch(Session session, GameJoinMatchRequest request) {
     inviteCode: request.inviteCode,
   );
   return session.db.transaction(
-    (transaction) => _joinTransaction(session, transaction, claim),
+    (transaction) =>
+        _joinTransaction(session, transaction, claim, service: service),
   );
 }
 
 Future<GameResync> _joinTransaction(
   Session session,
   Transaction transaction,
-  _ParticipantClaim claim,
-) async {
+  _ParticipantClaim claim, {
+  GameMatchService? service,
+}) async {
   final match = await _matchByPublicId(
     session,
     claim.matchId,
@@ -67,7 +73,7 @@ Future<GameResync> _joinTransaction(
     claim,
     existingPlayer,
   );
-  return _resyncView(match.publicId, claim.playerId, snapshot);
+  return _resyncView(service, match, claim.playerId, snapshot);
 }
 
 void _assertUserCanClaim(GameParticipant? existing, String playerId) {
@@ -153,7 +159,11 @@ Future<List<GameMatchView>> _listMatches(Session session) async {
   return matches;
 }
 
-Future<GameResync> _resync(Session session, String rawMatchId) async {
+Future<GameResync> _resync(
+  GameMatchService service,
+  Session session,
+  String rawMatchId,
+) async {
   final userIdentifier = _requireUser(session);
   final match = await _matchByPublicId(
     session,
@@ -161,18 +171,27 @@ Future<GameResync> _resync(Session session, String rawMatchId) async {
   );
   final participant = await _participant(session, match.id!, userIdentifier);
   final snapshot = await _snapshot(session, match.id!, participant.playerId);
-  return _resyncView(match.publicId, participant.playerId, snapshot);
+  return _resyncView(service, match, participant.playerId, snapshot);
 }
 
 GameResync _resyncView(
-  String matchId,
+  GameMatchService? service,
+  GameMatch match,
   String playerId,
   GameRecipientSnapshot snapshot,
 ) => GameResync(
-  matchId: matchId,
+  matchId: match.publicId,
   playerId: playerId,
   eventOffset: snapshot.eventOffset,
-  snapshotJson: snapshot.snapshotJson,
+  snapshotJson: _translateNative(
+    () => storedSnapshotForClient(
+      snapshot.snapshotJson,
+      projectRecipient: () =>
+          service == null || match.eventOffset != snapshot.eventOffset
+          ? null
+          : _reprojectStoredRecipient(service, match, playerId),
+    ),
+  ),
 );
 
 final class _ParticipantClaim {

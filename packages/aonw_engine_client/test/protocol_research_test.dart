@@ -4,10 +4,12 @@ import 'package:aonw_engine_client/aonw_engine_client.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('research era is a required closed recipient value', () {
+  test('research contains ordered, immutable completed technology facts', () {
+    const mining = {'technologyId': 'mining', 'catalogColumn': 0};
+    const radio = {'technologyId': 'radio', 'catalogColumn': 9};
     final source = <String, Object?>{
       'dominantEra': 'strategy',
-      'cityArchitecture': 'industryModern',
+      'completedTechnologies': [mining, radio],
       'activeTechnologyId': 'agriculture',
       'activeProgress': 0,
       'activeEffectiveCost': 12,
@@ -18,35 +20,58 @@ void main() {
         'sources': <Object?>[],
       },
     };
+    final research = AonwPlayerResearchView.fromJson(source);
+    expect(research.dominantEra, AonwTechnologyEra.strategy);
     expect(
-      AonwPlayerResearchView.fromJson(source).dominantEra,
-      AonwTechnologyEra.strategy,
+      research.completedTechnologies.map(
+        (e) => (e.technology, e.catalogColumn),
+      ),
+      [(AonwTechnologyId.mining, 0), (AonwTechnologyId.radio, 9)],
     );
-    expect(
-      AonwPlayerResearchView.fromJson(source).cityArchitecture,
-      AonwCityArchitectureProfile.industryModern,
-    );
-    source['cityArchitecture'] = 'unknownProfile';
-    expect(
-      () => AonwPlayerResearchView.fromJson(source),
-      throwsFormatException,
-    );
-    source.remove('cityArchitecture');
-    expect(
-      () => AonwPlayerResearchView.fromJson(source),
-      throwsFormatException,
-    );
-    source['cityArchitecture'] = 'growthCivic';
-    source['dominantEra'] = 'futureEra';
-    expect(
-      () => AonwPlayerResearchView.fromJson(source),
-      throwsFormatException,
-    );
-    source.remove('dominantEra');
-    expect(
-      () => AonwPlayerResearchView.fromJson(source),
-      throwsFormatException,
-    );
+    expect(research.completedTechnologies.clear, throwsUnsupportedError);
+    expect(AonwPlayerResearchView.empty().completedTechnologies, isEmpty);
+    for (final malformed in [
+      null,
+      'industryModern',
+      [mining, mining],
+      [radio, mining],
+      [
+        {'technologyId': 'unknown', 'catalogColumn': 0},
+      ],
+      [
+        {'technologyId': 'mining'},
+      ],
+      [
+        {'catalogColumn': 1},
+      ],
+      [
+        {...mining, 'catalogRow': 1},
+      ],
+      for (final invalid in [-1, 256, 1.5, '2', null])
+        [
+          {...mining, 'catalogColumn': invalid},
+        ],
+      List.filled(AonwTechnologyId.values.length + 1, mining),
+    ]) {
+      expect(
+        () => AonwPlayerResearchView.fromJson({
+          ...source,
+          'completedTechnologies': malformed,
+        }),
+        throwsFormatException,
+      );
+    }
+    for (final malformed in [
+      {...source, 'dominantEra': 'futureEra'},
+      {...source}..remove('dominantEra'),
+      {...source}..remove('completedTechnologies'),
+      {...source, 'cityArchitecture': 'industryModern'},
+    ]) {
+      expect(
+        () => AonwPlayerResearchView.fromJson(malformed),
+        throwsFormatException,
+      );
+    }
   });
 
   test('serializes current research query and command exactly', () {

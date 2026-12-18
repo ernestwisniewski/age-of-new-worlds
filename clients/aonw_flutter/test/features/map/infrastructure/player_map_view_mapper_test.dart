@@ -5,7 +5,7 @@ import 'package:aonw_flutter/features/map/infrastructure/player_map_view_mapper.
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
-import 'package:aonw_flutter/features/map/read_model/victory_guidance_view.dart';
+import 'package:aonw_flutter/features/map/read_model/player_victory_view.dart';
 import 'package:aonw_flutter/features/turns/read_model/recipient_turn_view.dart';
 import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -320,7 +320,7 @@ void main() {
           AonwFieldImprovementView(
             coordinate: AonwCoordinate(col: 1, row: 0),
             improvement: AonwFieldImprovementKind.mine,
-            eraColumn: 2,
+            ownedByRecipient: true,
           ),
         ],
         roads: const [
@@ -343,7 +343,7 @@ void main() {
       player.fieldImprovementAt((col: 1, row: 0))?.improvement,
       FieldImprovementKind.mine,
     );
-    expect(player.fieldImprovementAt((col: 1, row: 0))?.eraColumn, 2);
+    expect(player.fieldImprovementAt((col: 1, row: 0))?.eraColumn, 0);
     expect(
       player.roadAt((col: 2, row: 1))?.condition,
       TransportConditionView.pillaged,

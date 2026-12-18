@@ -23,8 +23,6 @@ mod research;
 mod resource_inventory;
 mod unit;
 mod victory;
-mod victory_guidance;
-pub use victory_guidance::{PlayerDominationThreatView, PlayerVictoryGuidanceView};
 mod view_diff;
 
 pub(crate) use artifact::visible_artifacts;
@@ -45,7 +43,7 @@ pub use economy::{
 pub(crate) use infrastructure::visible_infrastructure;
 pub use infrastructure::{PlayerFieldImprovementView, PlayerRoadView};
 pub use participant::PlayerParticipantView;
-pub use research::{CityArchitectureProfile, PlayerResearchView, PlayerScienceYieldSourceView};
+pub use research::{PlayerResearchView, PlayerScienceYieldSourceView};
 pub use resource_inventory::PlayerStrategicResourceInventoryView;
 pub(crate) use unit::visible_units;
 pub use unit::{OwnedRouteView, OwnedUnitDetailsView, PlayerUnitView};

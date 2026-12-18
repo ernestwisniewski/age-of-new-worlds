@@ -208,10 +208,10 @@ fn previous_host_api_is_rejected_on_all_six_boundaries() {
     let fixture = fixture([]);
     for boundary in BOUNDARIES {
         let mut document = boundary.document(&fixture);
-        document["apiVersion"] = json!(13);
+        document["apiVersion"] = json!(14);
         assert_eq!(
             boundary.execute(&fixture, &document),
-            Err(ServerBoundaryError::UnsupportedApiVersion { actual: 13 })
+            Err(ServerBoundaryError::UnsupportedApiVersion { actual: 14 })
         );
     }
 }

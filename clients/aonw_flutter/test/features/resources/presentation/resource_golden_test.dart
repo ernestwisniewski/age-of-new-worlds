@@ -44,7 +44,7 @@ void main() {
             child: Scaffold(
               body: ResourceHudTestHost(
                 player: resourcePlayerFixture(
-                  warning: TreasuryWarningView.deficitWithinThreeTurns,
+                  netPerTurn: -77,
                   shortages: const [MapResource.oil],
                   victory: resourceVictoryFixture(
                     const VictoryStatusView(

@@ -73,26 +73,12 @@ pub(super) fn overview(
             *count = checked_sum(*count, 1)?;
         }
     }
-    let mut cities = state
+    let cities = state
         .cities()
         .iter()
         .filter(|city| city.owner_player_id() == actor)
-        .map(|city| {
-            city_summary(state, context, city, *stored.get(city.id()).unwrap_or(&0))
-                .map(|summary| (city.name(), summary))
-        })
-        .collect::<Result<Vec<_>, _>>()?;
-    cities.sort_by(|(a_name, a), (b_name, b)| {
-        b.population
-            .cmp(&a.population)
-            .then_with(|| b.production.cmp(&a.production))
-            .then_with(|| a_name.cmp(b_name))
-            .then_with(|| a.city_id.cmp(&b.city_id))
-    });
-    let cities = cities
-        .into_iter()
-        .map(|(_, summary)| summary)
-        .collect::<Box<[_]>>();
+        .map(|city| city_summary(state, context, city, *stored.get(city.id()).unwrap_or(&0)))
+        .collect::<Result<Box<[_]>, _>>()?;
     let statistics = statistics(&units, &cities)?;
     Ok(EmpireOverview {
         revision: state.revision().get(),

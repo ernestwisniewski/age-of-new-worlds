@@ -11,7 +11,7 @@ to grouped owned units/cities. Its Dart calculations are not portable game rules
 | Per-unit readiness | Shared Rust `unit_work_state`, also used by pending-turn navigation | Labels and selection of the projected unit |
 | Unit composition/groups | Typed kinds and owned unit IDs in the query | Group rows for display, use disclosed map names/art |
 | Cities, population, buildings, territory, producing cities, stored artifacts | Checked own-entity aggregation in Rust | Format counts and population-per-city ratio |
-| City comparison food, production, gold, defense, science | Existing `city_economy_details` settlement calculations | Plot supplied values, keep authoritative row order |
+| City comparison food, production, gold, defense, science | Existing `city_economy_details` settlement calculations | Plot supplied values and sort rows in Flutter |
 | City and unit names, locations and illustrations | Matching recipient snapshot | Navigate through existing selection/camera ports |
 | Empty empire and replay | The same read-only query | Empty states, no mutation capability |
 
@@ -25,7 +25,7 @@ remains separate from these statistics.
 City food is the actual storage deposit, gold includes an active wealth project,
 and science includes artifacts, wonders and a research project. Base production
 does not silently include bonuses for a specific target; the production panel
-already supplies target-specific forecasts. City ordering is descending population
+already supplies target-specific forecasts. The Flutter client orders cities by descending population
 and production, then canonical name and ID. Foreign entities never enter the
 response, regardless of fog. Own entities remain inspectable when outside current
 visibility. An unknown recipient or stale revision is rejected before collection.
@@ -45,7 +45,7 @@ late responses after revision, recipient, map, close or handoff changes are
 ignored. The on-demand workflow performs no idle polling. It preserves required
 research selection and pauses automatic turn navigation while inspected.
 
-The panel presents totals, readiness and composition charts, engine-ordered city
+The panel presents totals, readiness and composition charts, locally ordered city
 comparisons, expandable unit groups and illustrated city navigation. Charts only
 normalize supplied values for drawing; no game yield or readiness is inferred.
 It supports six languages, 200% text and keyboard/gamepad dismissal. The shared

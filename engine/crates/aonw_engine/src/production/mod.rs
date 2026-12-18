@@ -13,7 +13,7 @@ mod model;
 mod options;
 mod ranking;
 mod ranking_model;
-pub use ranking_model::{ProductionBuildingRank, ProductionBuildingRanks, ProductionBuildingSort};
+pub use ranking_model::{ProductionBuildingRank, ProductionBuildingRanks};
 mod rules;
 mod rush;
 mod rush_quote;

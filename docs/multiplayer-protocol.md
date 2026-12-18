@@ -6,8 +6,8 @@ events, command outcomes, and monotonic offsets. Rust is the only gameplay
 authority; Dart validates the authenticated request, executes the database
 transaction, and persists the Rust result.
 
-The recipient client contract is version 50. The native server host contract
-is version 14. Both native boundaries reject older and newer wire versions.
+The recipient client contract is version 51. The native server host contract
+is version 15. Both native boundaries reject older and newer wire versions.
 Serverpod transports a player query and its outcome as JSON without
 negotiating the client API version. Deploy the Flutter client with its matching
 SDK and native library, and the server with its matching native host.
@@ -50,6 +50,21 @@ the real Rust and packaged Dart FFI adapters. Server integration tests use an
 isolated PostgreSQL database and compare persisted rows after rejected commands,
 queries, timeout processing, lobby activation and quickplay retries. They also
 verify legacy queue isolation and preserved stored resync/idempotency responses.
+
+## Player snapshots and patches
+
+Client API 51 replaces the old research profile with `completedTechnologies`
+entries containing `technologyId` and `catalogColumn`. An improvement carries
+`ownedByRecipient` in place of its sprite column. The economy forecast supplies
+balances and rates. The victory payload includes `missingControlHexes` and
+`targetProgressPercent` for each disclosed domination entry. The percentage is
+relative to the configured objective and capped at 100. New payloads omit
+`victory.status`, `victory.guidance` and `economy.forecast.treasuryWarning`.
+
+The [stored response adapter](../server/lib/src/game/service/stored_recipient_projection.dart)
+handles previous snapshots at resync and reads old duplicate command responses
+without executing a command. [ADR 0017](adr/0017-recipient-facts-and-replay-receipts.md)
+covers migration limits, including client rollback.
 
 ## Read-only previews and planning
 

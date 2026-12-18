@@ -118,3 +118,25 @@ fn object_paths(value: &serde_json::Value, path: &str, paths: &mut Vec<String>) 
         _ => {}
     }
 }
+
+#[test]
+fn forecast_preserves_signed_values_and_stability_without_a_treasury_warning() {
+    use aonw_contracts::client::EconomyForecastDto;
+
+    for (treasury, net) in [(i64::MAX, i64::MIN), (i64::MIN, i64::MAX), (30, -10)] {
+        let mut forecast = super::economy().forecast;
+        forecast.treasury = treasury;
+        forecast.net_per_turn = net;
+        let mut value = serde_json::to_value(&forecast).unwrap();
+        assert_eq!(value["treasury"], treasury);
+        assert_eq!(value["netPerTurn"], net);
+        assert!(value["stability"]["band"].is_string());
+        assert!(value.get("treasuryWarning").is_none());
+        assert_eq!(
+            serde_json::from_value::<EconomyForecastDto>(value.clone()).unwrap(),
+            forecast
+        );
+        value["treasuryWarning"] = serde_json::json!("none");
+        assert!(serde_json::from_value::<EconomyForecastDto>(value).is_err());
+    }
+}

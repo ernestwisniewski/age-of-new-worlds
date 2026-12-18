@@ -220,7 +220,14 @@ GameCommandOutcome _ledgerOutcome(
   initialEventOffset: ledger.initialEventOffset,
   finalEventOffset: ledger.finalEventOffset,
   duplicate: duplicate,
-  outcomeJson: ledger.recipientOutcomeJson,
+  outcomeJson: duplicate
+      ? _translateNative(
+          () => storedOutcomeForClient(
+            ledger.recipientOutcomeJson,
+            ledger.playerId,
+          ),
+        )
+      : ledger.recipientOutcomeJson,
 );
 
 GameMatchView _view(GameMatch match) => GameMatchView(

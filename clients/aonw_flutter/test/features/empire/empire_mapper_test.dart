@@ -22,6 +22,46 @@ void main() {
         expectedRevision: 0,
       );
 
+  test('compares by population, output, name and stable ID in Flutter', () {
+    final source = _value();
+    final city = (source['cities'] as List).single as Map;
+    const cases = [
+      ('a', 'York', 1, 9),
+      ('e', 'York', 2, 7),
+      ('d', 'York', 2, 7),
+      ('c', 'Acre', 2, 7),
+      ('b', 'York', 2, 8),
+    ];
+    final view = testMapScene(
+      units: scene.player.units,
+      cities: [
+        for (final (id, name, population, _) in cases)
+          testCityView(id: id, name: name, population: population),
+      ],
+    );
+    (source['statistics'] as Map)['cities'] = cases.length;
+    for (final rows in [cases, cases.reversed]) {
+      source['cities'] = [
+        for (final (id, _, population, production) in rows)
+          {
+            ...city.cast<String, dynamic>(),
+            'cityId': id,
+            'population': population,
+            'production': production,
+          },
+      ];
+      final wire = AonwEmpireOverviewResult.fromJson(source);
+      final result = const EmpireOverviewViewMapper().fromWire(
+        wire,
+        map: view.map,
+        player: view.player,
+        expectedRevision: 0,
+      );
+      expect(result.cities.map((c) => c.cityId), ['b', 'c', 'd', 'e', 'a']);
+      expect(wire.cities.map((c) => c.cityId), rows.map((r) => r.$1));
+    }
+  });
+
   test(
     'keeps supplied economy and work without deriving them from the snapshot',
     () {

@@ -25,7 +25,6 @@ export 'protocol_event.dart';
 export 'protocol_evidence.dart';
 export 'protocol_execution.dart';
 export 'protocol_hex_values.dart';
-export 'protocol_hud_status.dart';
 export 'protocol_map.dart';
 export 'protocol_match.dart';
 export 'protocol_outcome.dart';
@@ -39,7 +38,6 @@ export 'protocol_research_values.dart';
 export 'protocol_resource_inventory.dart';
 export 'protocol_response.dart';
 export 'protocol_values.dart';
-export 'protocol_victory_guidance.dart';
 
 part 'protocol_city_request.dart';
 part 'protocol_activity_request.dart';

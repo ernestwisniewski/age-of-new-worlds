@@ -11,7 +11,7 @@ void main() {
     'breakdowns preserve authoritative totals without deriving gameplay',
     () async {
       final l10n = await AonwLocalizations.delegate.load(const Locale('en'));
-      final player = resourcePlayerFixture();
+      final player = resourcePlayerFixture(netPerTurn: -77);
       final gold = resourceDetails(player, ResourcePopup.gold, l10n);
       expect(gold, contains((warning: false, label: 'Treasury', value: '123')));
       expect(gold, contains((warning: false, label: 'Income', value: '999')));

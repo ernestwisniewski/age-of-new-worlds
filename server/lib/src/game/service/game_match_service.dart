@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:aonw_server/src/game/native/game_native_runtime.dart';
 import 'package:aonw_server/src/game/service/game_turn_timeout_policy.dart';
 import 'package:aonw_server/src/game/service/replay_checkpoint_cache.dart';
+import 'package:aonw_server/src/game/service/stored_recipient_projection.dart';
 import 'package:aonw_server/src/generated/protocol.dart';
 import 'package:aonw_server_native/aonw_server_native.dart';
 import 'package:crypto/crypto.dart';
@@ -54,7 +55,7 @@ final class GameMatchService {
   ) => _createMatch(this, session, request);
 
   Future<GameResync> joinMatch(Session session, GameJoinMatchRequest request) =>
-      _joinMatch(session, request);
+      _joinMatch(this, session, request);
 
   Future<List<GameMatchView>> listMatches(Session session) =>
       _listMatches(session);
@@ -176,5 +177,5 @@ final class GameMatchService {
   ) => _query(this, session, request);
 
   Future<GameResync> resync(Session session, String matchId) =>
-      _resync(session, matchId);
+      _resync(this, session, matchId);
 }

@@ -14,7 +14,6 @@ use aonw_local_runtime::{
     PersistenceError, ReachableRequest, ReplayVerification, RoutePlanRequest, RuntimeError,
     RuntimeQuery, RuntimeQueryResult, UnitActionRequest,
 };
-use sha2::{Digest, Sha256};
 
 fn map(id: &str, cols: u16, rows: u16) -> MapDefinition {
     let tiles = (0..rows)
@@ -442,54 +441,8 @@ fn replay_verifies_accepted_and_rejected_commands_and_detects_drift() {
     ));
 }
 
-#[test]
-fn deterministic_replay_signature_is_stable() {
-    let mut runtime = LocalRuntime::default();
-    runtime.open(request()).expect("open");
-    let unit_id = UnitId::new("unit-1").expect("unit id");
-    runtime
-        .dispatch(&MoveUnitRequest {
-            expected_revision: 0,
-            unit_id: unit_id.clone(),
-            target: HexCoord::new(1, 0),
-        })
-        .expect("move");
-    runtime
-        .dispatch(&MoveUnitRequest {
-            expected_revision: 0,
-            unit_id: unit_id.clone(),
-            target: HexCoord::new(2, 0),
-        })
-        .expect("typed stale rejection");
-    runtime
-        .fortify_unit(&UnitActionRequest {
-            expected_revision: 1,
-            unit_id,
-        })
-        .expect("fortify");
-
-    let replay_json = runtime.export_replay_json().expect("replay");
-    assert!(!replay_json.contains("rngState"));
-    assert!(!replay_json.contains("initialRngState"));
-    // These commands perform no turn reset. Replacing only the behavior-5 header
-    // must recover the reviewed behavior-4 bytes, including every result hash.
-    let current_header = "\"behaviorFingerprint\":\"aonw-engine/0.1.0/behavior-5\"";
-    assert_eq!(replay_json.matches(current_header).count(), 1);
-    let previous = replay_json.replacen(
-        current_header,
-        "\"behaviorFingerprint\":\"aonw-engine/0.1.0/behavior-4\"",
-        1,
-    );
-    assert_eq!(
-        format!("{:x}", Sha256::digest(previous.as_bytes())),
-        "6d3b49bced756abd9dc9fb64cfeb6150e9afd2859f14c99811801d7e0745bd64"
-    );
-    // Covers the current schema 3 and behavior 5 canonical archive separately.
-    assert_eq!(
-        format!("{:x}", Sha256::digest(replay_json.as_bytes())),
-        "b2c8ebc10de9446ed5379fadd330dfbecfed88cbea236aa5b842fb3813b11a52"
-    );
-}
+#[path = "local_session/replay_signature.rs"]
+mod replay_signature;
 
 #[path = "local_session/unit_action_options.rs"]
 mod unit_action_options;

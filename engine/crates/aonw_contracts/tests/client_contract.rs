@@ -11,8 +11,8 @@ mod discovered_resources;
 mod resource_trade_offers;
 #[path = "client_contract/unit_action_options.rs"]
 mod unit_action_options;
-#[path = "client_contract/victory_guidance.rs"]
-mod victory_guidance;
+#[path = "client_contract/victory_progress.rs"]
+mod victory_progress;
 
 use std::collections::BTreeMap;
 
@@ -103,7 +103,7 @@ fn player_snapshot() -> PlayerViewSnapshotDto {
         field_improvements: vec![FieldImprovementViewDto {
             coordinate: coordinate(2, 4),
             improvement: FieldImprovementKindDto::Mine,
-            era_column: 2,
+            owned_by_recipient: true,
         }],
         roads: Vec::new(),
     }

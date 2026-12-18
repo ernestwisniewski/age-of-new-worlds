@@ -3,7 +3,7 @@
   "commands": [],
   "queries": ["cityYield", "strategicResourceProjection"],
   "turnProcessors": [],
-  "clientApiVersion": 50,
+  "clientApiVersion": 51,
   "cases": [],
   "unexpectedField": true
 }

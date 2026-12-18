@@ -16,6 +16,7 @@ aonw_contracts = { path = "../aonw_contracts" }
 aonw_domain = { path = "../aonw_domain" }
 aonw_engine = { path = "../aonw_engine" }
 aonw_projection = { path = "../aonw_projection" }
+serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 

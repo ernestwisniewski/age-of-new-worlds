@@ -63,7 +63,7 @@ A blocked primary action stays visible and disabled. For example, when a worker 
 | Stop automatic exploration, automatic work or excavation | 3 |
 | Stop healing or fortifying | 2 |
 
-The [caption tests](../../clients/aonw_flutter/test/features/unit_actions/presentation/active_unit_order_caption_cases.dart) measure these labels at 100% and 200% in each language with the packaged Cinzel font. All 144 combinations fit their button. At normal scale the Polish assignment label uses part of the trailing padding, as in the original chip. This restores the full “Zakończ pracę” caption.
+The [caption tests](../../clients/aonw_flutter/test/features/unit_actions/presentation/active_unit_order_caption_cases.dart) measure these labels at 100% and 200% in each language with the packaged Cinzel font. All 144 combinations fit their button. At normal scale the full Polish translation of “End work” extends into the trailing padding, as it does in the archived chip.
 
 ### Visual reference
 

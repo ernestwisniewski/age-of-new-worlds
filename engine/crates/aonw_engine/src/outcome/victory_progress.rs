@@ -1,8 +1,3 @@
-mod guidance;
-pub use guidance::{DominationThreat, DominationThreatLevel, VictoryGoal, VictoryGuidance};
-mod status;
-pub use status::{VictoryStatus, VictoryStatusKind};
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use aonw_domain::{GameState, PlayerId, RuleNumber, UnitMovementDomain, WorldArtifactLocation};
@@ -17,6 +12,8 @@ use super::{OutcomeResolutionError, calculate_empire_scores};
 pub struct DominationVictoryProgress {
     player_id: PlayerId,
     controlled_passable_hexes: u32,
+    missing_control_hexes: u32,
+    target_progress_percent: u8,
     total_passable_hexes: u32,
     hold_turns: u32,
 }
@@ -32,6 +29,18 @@ impl DominationVictoryProgress {
     #[must_use]
     pub const fn controlled_passable_hexes(&self) -> u32 {
         self.controlled_passable_hexes
+    }
+
+    /// Returns additional controlled tiles needed to satisfy the exact percentage.
+    #[must_use]
+    pub const fn missing_control_hexes(&self) -> u32 {
+        self.missing_control_hexes
+    }
+
+    /// Returns whole percentage points of the configured target already reached, capped at 100.
+    #[must_use]
+    pub const fn target_progress_percent(&self) -> u8 {
+        self.target_progress_percent
     }
 
     /// Returns the exact passable-map denominator.
@@ -197,9 +206,20 @@ pub fn calculate_victory_progress(
     let victory = identity.match_rules().victory();
     let active_players = active_players(state);
     let total_passable_hexes = passable_hex_count(context)?;
+    let threshold = victory.domination_control_percent();
+    let required = required_control_hexes(threshold, total_passable_hexes);
     let domination = active_players
         .iter()
-        .map(|player| domination_progress(state, context, player, total_passable_hexes))
+        .map(|player| {
+            domination_progress(
+                state,
+                context,
+                player,
+                total_passable_hexes,
+                threshold,
+                required,
+            )
+        })
         .collect::<Result<Vec<_>, _>>()?
         .into_boxed_slice();
     Ok(VictoryProgress {
@@ -258,11 +278,41 @@ fn passable_hex_count(context: EngineContext<'_>) -> Result<u32, OutcomeResoluti
     .map_err(|_| OutcomeResolutionError::new("victory passable tile count exceeds u32"))
 }
 
+// Use the settlement comparison throughout so fractional rule values cannot
+// cross a threshold through decimal rounding in a client.
+fn required_control_hexes(threshold: &RuleNumber, total: u32) -> u32 {
+    let (mut low, mut high) = (0, total);
+    while low < high {
+        let mid = low + (high - low) / 2;
+        if threshold.percent_requirement_met(mid, total) {
+            high = mid;
+        } else {
+            low = mid + 1;
+        }
+    }
+    low
+}
+
+fn target_progress_percent(threshold: &RuleNumber, controlled: u32, total: u32) -> u8 {
+    let (mut low, mut high) = (0_u8, 100_u8);
+    while low < high {
+        let mid = low + (high - low).div_ceil(2);
+        if threshold.percent_requirement_fraction_met(controlled, total, mid) {
+            low = mid;
+        } else {
+            high = mid - 1;
+        }
+    }
+    low
+}
+
 fn domination_progress(
     state: &GameState,
     context: EngineContext<'_>,
     player: &PlayerId,
     total_passable_hexes: u32,
+    threshold: &RuleNumber,
+    required: u32,
 ) -> Result<DominationVictoryProgress, OutcomeResolutionError> {
     let controlled = state
         .cities()
@@ -280,11 +330,13 @@ fn domination_progress(
             })
         })
         .collect::<BTreeSet<_>>();
+    let count = u32::try_from(controlled.len())
+        .map_err(|_| OutcomeResolutionError::new("controlled victory tile count exceeds u32"))?;
     Ok(DominationVictoryProgress {
         player_id: player.clone(),
-        controlled_passable_hexes: u32::try_from(controlled.len()).map_err(|_| {
-            OutcomeResolutionError::new("controlled victory tile count exceeds u32")
-        })?,
+        controlled_passable_hexes: count,
+        missing_control_hexes: required.saturating_sub(count),
+        target_progress_percent: target_progress_percent(threshold, count, total_passable_hexes),
         total_passable_hexes,
         hold_turns: state
             .objectives()
@@ -325,4 +377,4 @@ fn cultural_progress(
 }
 
 #[cfg(test)]
-mod test_support;
+mod tests;

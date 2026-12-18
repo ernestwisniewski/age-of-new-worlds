@@ -3,6 +3,9 @@
 #[path = "research_runtime/cancellation.rs"]
 mod cancellation;
 
+#[path = "support/historical_receipts.rs"]
+mod historical_receipts;
+
 use std::collections::BTreeMap;
 
 use aonw_content::{GridLayout, MapDefinition, RulesetDefinition, TerrainType, TileDefinition};
@@ -54,6 +57,16 @@ fn research_protocol_is_complete_and_replayable() {
 
     let replay = runtime.export_replay_json().expect("research replay");
     assert!(replay.contains("researchPointsGained"));
+    historical_receipts::check(
+        &map,
+        &ruleset,
+        &replay,
+        &expected,
+        &[
+            "61da87bafe816658dad8d3ca1f431578dd32fc9761b031cf017c1f8b6b306276",
+            "5f12ff8d9b62a3c977b68529f3d57bc4ae38f398a946c65b45733051fe8946d2",
+        ],
+    );
     let verification =
         LocalRuntime::verify_replay_json(map, ruleset, &replay).expect("verify research replay");
     assert_eq!(verification.entry_count, 2);
@@ -140,6 +153,7 @@ fn advance_research_turn(runtime: &mut LocalRuntime) -> i64 {
     ));
     let progressed_research = result.view_patch.research.expect("research progress patch");
     assert_eq!(progressed_research.active_progress, Some(2));
+    assert!(progressed_research.completed_technologies.is_empty());
     assert_eq!(progressed_research.science_yield.total, 2);
     assert_active_forecast(runtime, 2)
 }

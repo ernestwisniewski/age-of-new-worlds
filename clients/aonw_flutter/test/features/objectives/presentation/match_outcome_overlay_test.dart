@@ -164,6 +164,8 @@ final _progress = PlayerVictoryView(
       playerId: 'player-2',
       controlledPassableHexes: 57,
       totalPassableHexes: 100,
+      missingControlHexes: 3,
+      targetProgressPercent: 95,
       holdTurns: 3,
     ),
   ],

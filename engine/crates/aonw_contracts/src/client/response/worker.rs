@@ -10,8 +10,8 @@ pub struct FieldImprovementViewDto {
     pub coordinate: CoordinateDto,
     /// Improvement identity.
     pub improvement: FieldImprovementKindDto,
-    /// Coarse public visual era band used by the four-column sprite atlas.
-    pub era_column: u8,
+    /// Whether this improvement belongs to the current recipient.
+    pub owned_by_recipient: bool,
 }
 
 /// Recipient-safe dynamic road segment.

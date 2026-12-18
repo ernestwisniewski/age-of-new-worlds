@@ -260,11 +260,7 @@ void main() {
     expect(snapshot.research.dominantEra, AonwTechnologyEra.industry);
     expect(snapshot.research.scienceOverflow, 1);
     expect(snapshot.research.scienceYield.total, 0);
-    expect(snapshot.victory.dominationRequiredControlPercent, 60);
-    expect(snapshot.victory.remainingTurns, 19);
-    expect(snapshot.victory.scoreByPlayerId, {'player-1': 37});
-    expect(snapshot.victory.domination.single.controlledPassableHexes, 3);
-    expect(snapshot.victory.ownCultural.uniqueStoredArtifacts, 2);
+    _expectVictoryFacts(snapshot.victory);
 
     final leakedParticipant = <String, Object?>{
       ...(_snapshot['participants']! as List).single as Map<String, Object?>,
@@ -278,21 +274,17 @@ void main() {
       throwsFormatException,
     );
 
-    expect(
-      () => AonwPlayerViewSnapshot.fromJson({
-        ..._snapshot,
-        'economy': {
-          ..._snapshot['economy']! as Map<String, Object?>,
-          'forecast': {
-            'treasuryWarning': 'none',
-            ...(_snapshot['economy']! as Map<String, Object?>)['forecast']!
-                as Map<String, Object?>,
-            'clientCalculatedNet': 5,
-          },
-        },
-      }),
-      throwsFormatException,
-    );
+    final economy = _snapshot['economy']! as Map<String, Object?>;
+    final forecast = economy['forecast']! as Map<String, Object?>;
+    for (final extra in [
+      {'treasuryWarning': 'none'},
+      {'clientCalculatedNet': 5},
+    ]) {
+      expect(
+        () => AonwEconomyForecast.fromJson({...forecast, ...extra}),
+        throwsFormatException,
+      );
+    }
 
     expect(
       () => AonwPlayerViewSnapshot.fromJson({

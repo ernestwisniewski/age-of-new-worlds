@@ -85,6 +85,8 @@ fn live_victory_progress_is_exact_and_recipient_safe() {
     assert_eq!(p1_progress.domination()[0].controlled_passable_hexes(), 2);
     assert_eq!(p1_progress.domination()[0].total_passable_hexes(), 4);
     assert_eq!(p1_progress.domination()[0].hold_turns(), 2);
+    assert_eq!(p1_progress.domination()[0].missing_control_hexes(), 1);
+    assert_eq!(p1_progress.domination()[0].target_progress_percent(), 83);
     assert_eq!(p1_progress.own_cultural().unique_stored_artifacts(), 1);
     assert_eq!(p1_progress.own_cultural().hold_turns(), 3);
     assert_eq!(p1_progress.map_objectives()[0].controller_player_id(), None);

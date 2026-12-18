@@ -9,6 +9,8 @@ use aonw_engine::{CanonicalQueryError, EngineContext, calculate_victory_progress
 pub struct PlayerDominationVictoryProgressView {
     player_id: PlayerId,
     controlled_passable_hexes: u32,
+    missing_control_hexes: u32,
+    target_progress_percent: u8,
     total_passable_hexes: u32,
     hold_turns: u32,
 }
@@ -24,6 +26,18 @@ impl PlayerDominationVictoryProgressView {
     pub const fn controlled_passable_hexes(&self) -> u32 {
         self.controlled_passable_hexes
     }
+    /// Returns additional controlled tiles needed to satisfy the exact percentage.
+    #[must_use]
+    pub const fn missing_control_hexes(&self) -> u32 {
+        self.missing_control_hexes
+    }
+
+    /// Returns whole percentage points of the configured target already reached, capped at 100.
+    #[must_use]
+    pub const fn target_progress_percent(&self) -> u8 {
+        self.target_progress_percent
+    }
+
     /// Returns the exact passable-map denominator.
     #[must_use]
     pub const fn total_passable_hexes(&self) -> u32 {
@@ -93,10 +107,6 @@ impl PlayerMapObjectiveProgressView {
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PlayerVictoryView {
-    guidance: crate::PlayerVictoryGuidanceView,
-    status_kind: aonw_engine::VictoryStatusKind,
-    status_critical: bool,
-    status_leader_index: Option<usize>,
     conquest_enabled: bool,
     domination_enabled: bool,
     domination_required_control_percent: Box<str>,
@@ -116,10 +126,6 @@ pub struct PlayerVictoryView {
 impl Default for PlayerVictoryView {
     fn default() -> Self {
         Self {
-            guidance: crate::PlayerVictoryGuidanceView::default(),
-            status_kind: aonw_engine::VictoryStatusKind::None,
-            status_critical: false,
-            status_leader_index: None,
             conquest_enabled: false,
             domination_enabled: false,
             domination_required_control_percent: "60".into(),
@@ -139,29 +145,6 @@ impl Default for PlayerVictoryView {
 }
 
 impl PlayerVictoryView {
-    /// Returns authoritative goal counts and public territorial threats.
-    #[must_use]
-    pub const fn guidance(&self) -> &crate::PlayerVictoryGuidanceView {
-        &self.guidance
-    }
-
-    /// Returns the condition emphasized by the authoritative HUD policy.
-    #[must_use]
-    pub const fn status_kind(&self) -> aonw_engine::VictoryStatusKind {
-        self.status_kind
-    }
-    /// Returns whether the emphasized condition needs a warning.
-    #[must_use]
-    pub const fn status_critical(&self) -> bool {
-        self.status_critical
-    }
-    /// Returns the disclosed leader without a second owned copy of its ID.
-    #[must_use]
-    pub fn status_leader_player_id(&self) -> Option<&PlayerId> {
-        self.status_leader_index
-            .and_then(|index| self.score_by_player_id.keys().nth(index))
-    }
-
     pub(crate) fn try_for_recipient(
         state: &GameState,
         actor: &PlayerId,
@@ -171,17 +154,7 @@ impl PlayerVictoryView {
         let progress =
             calculate_victory_progress(state, EngineContext::canonical(actor, map, ruleset))
                 .map_err(CanonicalQueryError::Outcome)?;
-        let status = progress.status(actor);
         Ok(Self {
-            guidance: progress.guidance(actor).into(),
-            status_kind: status.kind(),
-            status_critical: status.critical(),
-            status_leader_index: status.leader_player_id().and_then(|leader| {
-                progress
-                    .score_by_player_id()
-                    .keys()
-                    .position(|player| player == leader)
-            }),
             conquest_enabled: progress.conquest_enabled(),
             domination_enabled: progress.domination_enabled(),
             domination_required_control_percent: progress
@@ -201,6 +174,8 @@ impl PlayerVictoryView {
                 .map(|value| PlayerDominationVictoryProgressView {
                     player_id: value.player_id().clone(),
                     controlled_passable_hexes: value.controlled_passable_hexes(),
+                    missing_control_hexes: value.missing_control_hexes(),
+                    target_progress_percent: value.target_progress_percent(),
                     total_passable_hexes: value.total_passable_hexes(),
                     hold_turns: value.hold_turns(),
                 })

@@ -31,8 +31,9 @@ pub use player_query::{
 
 pub use client_projection::{
     encode_client_event, encode_client_evidence, encode_client_stamp, encode_combat_preview,
-    encode_pending_action, encode_player_view_patch, encode_player_view_snapshot,
-    encode_recipient_evidence, encode_turn_lifecycle, encode_worker_automation_option,
+    encode_pending_action, encode_player_research, encode_player_victory, encode_player_view_patch,
+    encode_player_view_snapshot, encode_recipient_evidence, encode_turn_lifecycle,
+    encode_worker_automation_option,
 };
 pub use client_rejection::encode_command_rejection;
 pub use player_command::{PlayerCommandMappingError, decode_client_player_command};

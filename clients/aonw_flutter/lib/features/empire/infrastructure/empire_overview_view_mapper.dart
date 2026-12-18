@@ -36,7 +36,7 @@ final class EmpireOverviewViewMapper {
           ),
       ],
       cities: [
-        for (final city in wire.cities)
+        for (final city in _comparisonRows(wire, player))
           EmpireCitySummaryView(
             cityId: city.cityId,
             population: city.population,
@@ -53,6 +53,23 @@ final class EmpireOverviewViewMapper {
       ],
     );
   }
+}
+
+// The archive compares population, then production, then the displayed name.
+// Resolve exact ties by identity so incoming row order cannot affect focus.
+List<AonwEmpireCitySummary> _comparisonRows(
+  AonwEmpireOverviewResult wire,
+  PlayerMapView player,
+) {
+  final names = {for (final city in player.cities) city.id: city.name};
+  return [...wire.cities]..sort((a, b) {
+    final population = b.population.compareTo(a.population);
+    if (population != 0) return population;
+    final production = b.production.compareTo(a.production);
+    if (production != 0) return production;
+    final name = names[a.cityId]!.compareTo(names[b.cityId]!);
+    return name != 0 ? name : a.cityId.compareTo(b.cityId);
+  });
 }
 
 void _validate(

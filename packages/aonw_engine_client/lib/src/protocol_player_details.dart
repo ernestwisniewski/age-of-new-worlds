@@ -71,7 +71,7 @@ final class AonwFieldImprovementView {
   const AonwFieldImprovementView({
     required this.coordinate,
     required this.improvement,
-    required this.eraColumn,
+    required this.ownedByRecipient,
   });
 
   factory AonwFieldImprovementView.fromJson(Object? source) {
@@ -79,21 +79,21 @@ final class AonwFieldImprovementView {
     requireKeys(value, const {
       'coordinate',
       'improvement',
-      'eraColumn',
+      'ownedByRecipient',
     }, 'field improvement view');
     return AonwFieldImprovementView(
       coordinate: AonwCoordinate.fromJson(value['coordinate']),
       improvement: AonwFieldImprovementKind.fromJson(value['improvement']),
-      eraColumn: readUnsigned(
-        value['eraColumn'],
-        'field improvement era column',
+      ownedByRecipient: readBool(
+        value['ownedByRecipient'],
+        'field improvement ownership',
       ),
     );
   }
 
   final AonwCoordinate coordinate;
   final AonwFieldImprovementKind improvement;
-  final int eraColumn;
+  final bool ownedByRecipient;
 }
 
 final class AonwRoadView {

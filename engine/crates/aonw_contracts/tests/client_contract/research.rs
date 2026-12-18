@@ -169,3 +169,34 @@ fn research_options_require_explicit_nullable_current_rate_forecasts() {
         assert!(serde_json::from_value::<ResearchOptionDto>(json).is_err());
     }
 }
+
+#[test]
+fn projections_require_completed_technologies_and_improvement_ownership() {
+    use aonw_contracts::client::{FieldImprovementViewDto, PlayerResearchViewDto};
+    use serde_json::{Value, from_value, json, to_value};
+
+    let mut research = to_value(super::research()).expect("research");
+    research["completedTechnologies"] = json!([{"technologyId":"radio","catalogColumn":9}]);
+    let parsed: PlayerResearchViewDto = from_value(research.clone()).expect("completed research");
+    assert_eq!(
+        parsed.completed_technologies[0].technology_id,
+        TechnologyIdDto::Radio
+    );
+    assert_eq!(parsed.completed_technologies[0].catalog_column, 9);
+    for invalid in [
+        Value::Null,
+        json!([{"technologyId":"radio"}]),
+        json!([{"technologyId":"radio","catalogColumn":256}]),
+    ] {
+        let mut bad = research.clone();
+        bad["completedTechnologies"] = invalid;
+        assert!(from_value::<PlayerResearchViewDto>(bad).is_err());
+    }
+    research["cityArchitecture"] = json!("growthCivic");
+    assert!(from_value::<PlayerResearchViewDto>(research).is_err());
+
+    let mut field = to_value(super::player_snapshot().field_improvements[0]).expect("field");
+    assert_eq!(field["ownedByRecipient"], true);
+    field["eraColumn"] = json!(0);
+    assert!(from_value::<FieldImprovementViewDto>(field).is_err());
+}

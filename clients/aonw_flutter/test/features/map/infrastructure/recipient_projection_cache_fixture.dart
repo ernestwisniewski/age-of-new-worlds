@@ -27,6 +27,8 @@ AonwPlayerViewSnapshot _snapshot({
   AonwPlayerResearchView? research,
   AonwPlayerVictoryView? victory,
   List<AonwPlayerUnitView>? units,
+  List<AonwPlayerCityView> cities = const [],
+  List<AonwFieldImprovementView> fieldImprovements = const [],
 }) => AonwPlayerViewSnapshot(
   stamp: _stamp(
     revision: revision,
@@ -56,9 +58,9 @@ AonwPlayerViewSnapshot _snapshot({
   cityFoundingDraft: cityFoundingDraft,
   diplomacy: _diplomacy(),
   units: units ?? [_unit()],
-  cities: const [],
+  cities: cities,
   artifacts: const [],
-  fieldImprovements: const [],
+  fieldImprovements: fieldImprovements,
   roads: const [],
 );
 
@@ -102,7 +104,12 @@ AonwPlayerDiplomacyView _diplomacy() => const AonwPlayerDiplomacyView(
 
 AonwPlayerResearchView _research({int progress = 4}) => AonwPlayerResearchView(
   dominantEra: AonwTechnologyEra.specialization,
-  cityArchitecture: AonwCityArchitectureProfile.industryModern,
+  completedTechnologies: const [
+    AonwCompletedTechnology(
+      technology: AonwTechnologyId.mining,
+      catalogColumn: 0,
+    ),
+  ],
   activeTechnology: AonwTechnologyId.agriculture,
   activeProgress: progress,
   activeEffectiveCost: 20,
@@ -116,8 +123,6 @@ AonwPlayerResearchView _research({int progress = 4}) => AonwPlayerResearchView(
 
 AonwPlayerVictoryView _victory({required int turn, required int score}) =>
     AonwPlayerVictoryView(
-      guidance: AonwVictoryGuidance.empty,
-      status: AonwVictoryStatus.empty,
       conquestEnabled: true,
       dominationEnabled: true,
       dominationRequiredControlPercent: 60,
@@ -134,6 +139,8 @@ AonwPlayerVictoryView _victory({required int turn, required int score}) =>
           playerId: 'player-1',
           controlledPassableHexes: 2,
           totalPassableHexes: 6,
+          missingControlHexes: 2,
+          targetProgressPercent: 55,
           holdTurns: 0,
         ),
       ],

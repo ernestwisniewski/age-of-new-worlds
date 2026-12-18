@@ -1,54 +1,55 @@
-# Authoritative HUD status
+# HUD warnings and victory priority
 
-The engine owns treasury warnings, unlocked-unit stockpile shortages and the
-compact victory priority. These read-only policies do not mutate economy,
-production, turn processing or victory resolution.
+Client API 51 and server host API 15 carry economic and victory facts in
+snapshots and replacement patches. Flutter chooses warnings, labels, icons,
+tooltips and the compact victory objective. These choices send no game command.
 
-Treasury status distinguishes an already negative balance from a negative
-three-turn forecast. Reaching exactly zero is not a warning. The comparison uses
-wide integer arithmetic, including at the signed 64-bit limits.
+| Concern | Rust responsibility | Flutter responsibility |
+| --- | --- | --- |
+| Treasury | Report the recipient's current treasury and net income per turn. | Choose a warning from the three-turn forecast and share it between the resource strip and its popup. |
+| Strategic resources | Check the recipient's stockpile against the costs of unlocked units and return the missing resource kinds in canonical order. | Validate that kinds are ordered and unique, then display the shortages and inventory details. |
+| Victory | Report rules, public scores, territorial progress, remaining turns, disclosed objectives and the recipient's own cultural progress. Resolve the match. | Select the goal, leader and warnings for the compact HUD and detailed panels using [one victory summary](victory-guidance.md). |
 
-A stockpile warning considers only recipient-unlocked unit production. Any
-covered authored resource alternative suppresses that unit's warning. Otherwise
-the first authored option supplies the missing kinds, matching the reference
-`UnitStrategicResourceAvailability` policy. Existing city reservations are not
-refunded in this empire-level view. Locked units and opponents' research do not
-contribute warnings.
+## Treasury
 
-A score deadline within five turns has first priority. Otherwise the recipient's
-cultural collection takes precedence over domination below its threshold. When
-domination is being held, a complete own collection takes priority only if its
-remaining hold is shorter. Territorial leaders are ordered by controlled tiles,
-held turns, then player ID. Warnings follow the reference hold-duration policy:
-90% of the required threshold for at most two hold turns, 95% for three, holding
-for at most three required turns, or at most one remaining hold turn. Decimal
-percentage comparisons are exact. Score ties disclose no single leader.
+The [Flutter economy view](../../clients/aonw_flutter/lib/features/map/read_model/player_economy_view.dart)
+shows a negative balance immediately, even when income is positive. For a
+nonnegative balance it warns only if three more turns at the current rate would
+leave the treasury below zero. The test `netPerTurn < -(treasury ~/ 3)` avoids
+overflow at the signed 64-bit limits. A treasury of 30 losing 10 per turn
+reaches zero without a warning. A treasury of 29 at the same rate triggers one.
 
-The reference HUD reads every player's cultural collection. This engine's
-recipient contract deliberately keeps rival collections private. The priority
-policy accepts only recipient-safe `VictoryProgress`, so neither the status nor
-its warning can disclose rival artifacts. Public domination and public total
-scores remain available. Disabled conditions and a map without passable tiles
-have explicit fallbacks.
+The [resource strip](../../clients/aonw_flutter/lib/features/resources/presentation/resource_strip.dart)
+and [economy details](../../clients/aonw_flutter/lib/features/resources/presentation/resource_economy_details.dart)
+read the same result. [Resource status tests](../../clients/aonw_flutter/test/features/resources/presentation/resource_status_test.dart)
+cover numeric boundaries, scrolling and localized warnings.
+[Resource goldens](../../clients/aonw_flutter/test/features/resources/presentation/resource_golden_test.dart)
+cover the layout.
 
-Reference sources are `top_resource_strip.dart`,
-`hud_strategic_resource_summary.dart`, `unit_strategic_resource_availability.dart`,
-`hud_victory_status_summary.dart`, `hud_victory_status_cultural.dart` and
-`domination_progress.dart` at the revision pinned in `reference-catalog.md`.
+## Strategic resources
 
+The [shortage calculation](../../engine/crates/aonw_engine/src/economy/shortage.rs)
+uses the recipient's research and stockpile. If any authored cost option is
+affordable, that unit adds no shortages. Otherwise the first option supplies
+the missing kinds. Existing city reservations stay committed. A production
+change requires a separate city quote. Locked units and rival research cannot
+contribute to this list.
 
-Client API 28 requires `economy.forecast.treasuryWarning`, the ordered
-`economy.strategicResourceShortages` list, and `victory.status` with a typed kind,
-critical flag and explicit nullable leader. Snapshots and replacement patches
-share the same encoder. Canonical state, save and replay formats do not change.
-Dart rejects missing or unknown values, invalid shortage kinds/order, leaders
-outside the roster and cultural summaries naming a different recipient. The UI
-copies this metadata into immutable read models; it does not recalculate warning
-thresholds or victory priority.
+[Engine tests](../../engine/crates/aonw_engine/tests/economy/warnings.rs)
+exercise the rule. [Flutter validation tests](../../clients/aonw_flutter/test/features/map/infrastructure/hud_status_validation_test.dart)
+check ordering and duplicates. [Panel tests](../../clients/aonw_flutter/test/features/resources/presentation/strategic_resource_panel_test.dart)
+cover the detailed inventory.
 
-The resource strip and details expose warnings through icons, text, tooltips and
-semantics in all six languages. Popup warnings use the full available width.
-Golden coverage includes the three size classes; widget checks cover portrait and
-landscape phones at 200% text and verify no scheduled frames after settling.
-The full strategic-resource inventory and detailed victory guidance remain
-separate parity work beyond this compact status contract.
+## Compatibility and prior evidence
+
+Client API 28 introduced `economy.forecast.treasuryWarning` and `victory.status`.
+The [API 28 performance review](hud-status-performance.md) records that earlier
+payload. Its byte counts and allocation limits apply to that version.
+The [reference catalog](reference-catalog.md) pins the archived Flutter sources
+and screen captures used for visual comparisons.
+
+Current responses omit both fields. The [historical receipt encoder](../../engine/crates/aonw_local_runtime/src/persistence/legacy/economy.rs)
+reconstructs the old treasury label only when checking earlier replay hashes.
+The [server adapter](../../server/lib/src/game/service/stored_recipient_projection.dart)
+converts supported stored responses before delivery. [Compatibility tests](../../server/test/game/stored_recipient_projection_test.dart)
+cover both current and historical documents.

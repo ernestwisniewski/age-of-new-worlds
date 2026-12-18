@@ -53,9 +53,6 @@ PlayerEconomyForecastView _mapForecast(
   AonwEconomyForecast forecast,
 ) => PlayerEconomyForecastView(
   treasury: forecast.treasury,
-  treasuryWarning: TreasuryWarningView.values.byName(
-    forecast.treasuryWarning.name,
-  ),
   cityIncome: forecast.cityIncome,
   projectIncome: forecast.projectIncome,
   grossIncome: forecast.grossIncome,

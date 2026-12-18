@@ -1,5 +1,5 @@
 use super::*;
-use aonw_engine::{ProductionBuildingRank, ProductionBuildingSort};
+use aonw_engine::ProductionBuildingRank;
 
 #[test]
 fn priorities_use_owned_territory_and_all_buildings_in_content_order() {
@@ -41,18 +41,9 @@ fn priorities_use_owned_territory_and_all_buildings_in_content_order() {
     assert_eq!(river_mill.industry, 10);
     let workshop = rank(&ranks.buildings, CityBuildingType::Workshop);
     let granary = rank(&ranks.buildings, CityBuildingType::Granary);
-    assert!(
-        workshop.priority(ProductionBuildingSort::Industry)
-            > granary.priority(ProductionBuildingSort::Industry)
-    );
-    assert!(
-        granary.priority(ProductionBuildingSort::Growth)
-            > workshop.priority(ProductionBuildingSort::Growth)
-    );
-    assert_eq!(
-        workshop.priority(ProductionBuildingSort::FastestImpact),
-        -workshop.turns_for_score
-    );
+    assert!(workshop.industry > granary.industry);
+    assert!(granary.growth > workshop.growth);
+    assert!(workshop.turns_for_score > 0);
     assert_eq!(
         GameEngine::production_building_ranks(&plain_state, context, query).expect("repeat"),
         ranks

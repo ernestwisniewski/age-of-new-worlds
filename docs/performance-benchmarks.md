@@ -19,6 +19,23 @@ The reviewed baseline is `engine/quality/performance_baseline.json`. Generate a
 candidate with `make engine-performance-snapshot`; never install it without
 reviewing why each changed signature or ceiling differs.
 
+### Recipient facts and replay receipts, 2026-12-18
+
+Client API 51 moves artwork selection and HUD policy to Flutter. Against API
+50, only the 97 versioned client responses and six activity responses changed
+signatures. All 300 workloads retained their sample counts and domain work
+counters.
+
+- Three snapshots each lost 123 payload bytes. The two combat responses that
+  include the affected fields each lost 40 bytes.
+- Each replay verification sample carries two [tagged receipts](adr/0017-recipient-facts-and-replay-receipts.md).
+  Two `projection-2:` prefixes add 26 payload bytes. The encoder reserves
+  space for the prefix and digest together.
+- No workload required more allocations. Allocated bytes decreased in 131
+  workloads and increased in 18. Three workloads required more reallocations.
+  The largest increases occurred in `runtime_turn_kick_participant` with
+  one unit, at 2,053 bytes and two reallocations.
+
 ### Recipient queries, 2026-12-18
 
 Client API 50 changes the version in 97 client responses and six activity

@@ -2,8 +2,8 @@
 
 The reference is the archived `aonw` revision
 `c6473641e57eb4337218234669c361db01c45d6e`. The original audit covered
-client API 44 and behavior 4. The current queries use client API 50,
-server host API 14 and behavior 5. See [ADR 0016](../adr/0016-recipient-queries-and-ui-policy.md). The linked audits describe individual panels
+client API 44 and behavior 4. The current queries use client API 51,
+server host API 15 and behavior 5. See [ADR 0017](../adr/0017-recipient-facts-and-replay-receipts.md). The linked audits describe individual panels
 and their verification scope.
 
 Gameplay data below comes from shared local/online adapters or recipient-safe
@@ -27,19 +27,19 @@ capabilities or issue selected-unit action-options queries.
 | Worker improvement options/build turns, assignment/road availability and automatic target/action/cost | Rust `workerOptions`; own job details | Select, preview, confirm/cancel; never choose an automatic worker target |
 | Explore target/cost, merchant travel/route destinations, detachment kind/destination | Rust `unitLogisticsOptions` | Present choices and send the selected typed command |
 | Founder center, selected/available/ranked territory and required count/radius | Rust `cityFoundingOptions` | Render each returned selection, submit a toggle for preview and send the approved fields on explicit confirmation |
-| City name/owner/color, population, architecture, growth/capacity, structures, artifacts and objective control | Own inspection plus disclosed identity | [City field map](city-field-map.md), [objective control](objective-control.md) |
+| City name/owner/color, population, completed technologies, growth/capacity, structures, artifacts and objective control | Own inspection plus disclosed identity | Choose city architecture and sprite levels. [City field map](city-field-map.md), [objective control](objective-control.md) |
 | Worked/manual/effective hexes, limit, expansion candidates, tile yields and full economy sources/totals | Rust city queries, shared economy/science/turn policies | [City economy](city-economy-inspection.md); no local settlement or yield calculation |
 | Production target/investment/overflow/cost/rate/ETA, spawn blockage, rush quote, availability and reservations | Rust production queries using command policies | [Production fields](production-field-map.md), [production composition](city-production.md) |
 | Building/wonder effects/requirements/current-versus-completed output; unit effective stats/supply/upkeep; eight sort priorities | Rust production details and rankings | [Production details](production-details.md); localized tie-breaking only after equal engine ranks |
-| Treasury, income/cost breakdown, stability sources/costs, war weariness, deficit warning | Own economy projection and HUD status policy | Numeric formatting and popovers; [status policy](hud-status-policy.md) |
+| Treasury, income/cost breakdown, stability sources/costs, war weariness | Own economy projection | Deficit warning, numeric formatting and popovers. [status policy](hud-status-policy.md) |
 | Strategic stock/output/reservations/deposits/trades/known partners and shortages | Recipient resource inventory | [Strategic inventory](strategic-resource-inventory.md); navigation uses supplied city/contact IDs |
 | Science yield/sources, active research/progress/cost/overflow, availability, prerequisites/exclusions/unlocks, scores/reasons/ETA and authored catalog positions | Rust research query and projection | [Research](research-recommendations.md); card priority and count, graph layout, atlas art and localized prose |
 | Own discovery, event identity and completion payload | Accepted recipient events and observed AI/replay frames | Bounded popup acknowledgement, minimize/restore/suppress; no research completion in Dart |
 | Player name/country/color, own submission and aggregate submitted/required counts | Recipient roster and turn projection | Avatar rail and participant popup; other players' individual submission flags remain private |
 | Contact/status/score/expiry, bilateral history, proposals/messages/answers/promises and awaiting-response flag | Rust diplomacy projection/query and shared response predicate | [Diplomacy](diplomacy-field-map.md); conversation filter and popup acknowledgement |
 | Resource offer/exchange options, payment/duration/availability | Rust trade-offer query and command validation | Collect player intent; [trade offers](resource-trade-offers.md) |
-| Victory configuration/progress, objective controller/hold state, score/outcome and prioritized guidance | Rust victory/objective policies and projection | [Guidance](victory-guidance.md), [outcome](match-outcome.md) |
-| Empire city comparisons, balances, unit readiness/composition and current statistics | Rust `empireOverview`, shared unit-work and city-output rules | [Empire](empire-field-map.md); tables and supplied focus targets |
+| Victory configuration/progress, objective controller/hold state, scores, outcome and shortfalls | Rust victory rules and recipient projection | Goal priority and warning levels. [Guidance](victory-guidance.md), [outcome](match-outcome.md) |
+| Empire city comparisons, balances, unit readiness/composition and current statistics | Rust `empireOverview`, shared unit-work and city-output rules | [Empire](empire-field-map.md); city row order, tables and supplied focus targets |
 | Activity categories/facts/turns/subjects, cursor, truncation and timeline bins | Rust recipient activity history/timeline | [Activity](activity-history.md); filter/page/plot/focus, no synthetic domain history |
 | Manual work, attack and contact facts, activation flag, lifecycle eligibility, turn mode/number/actor/phase | Rust `pendingTurnActions` and turn projection | Navigation priority, end-turn control, keyboard and gamepad. Automation checks all manual work |
 | First-turn guide steps and anchors | Authored client help text and visible controls | Local acknowledgement per session/recipient; [guide](first-turn-guide.md) |

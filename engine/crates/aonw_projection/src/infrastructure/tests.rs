@@ -1,0 +1,106 @@
+use aonw_domain::{
+    City, CityId, FieldImprovement, FieldImprovementKind, FogOfWarState, GameOutcome, GameState,
+    HexCoord, HexGridBounds, InfrastructureState, PlayerFogState, PlayerId, StateRevision,
+    TransportCondition, TransportNetwork, TransportSegment, UnitOccupancyPolicy,
+};
+
+use super::visible_infrastructure;
+use crate::{PlayerDiplomacyView, PlayerTurnLifecycleView, ProjectedView, diff_view};
+
+const SITE: HexCoord = HexCoord::new(1, 0);
+
+fn player(name: &str) -> PlayerId {
+    PlayerId::new(name).expect("player")
+}
+
+fn world(visible: bool, changed: bool) -> GameState {
+    let owner = player("owner");
+    let city_id = CityId::new("city").expect("city");
+    let city = City::builder(city_id.clone(), owner.clone(), "City", HexCoord::new(0, 0))
+        .with_controlled_hexes([SITE])
+        .build()
+        .expect("city");
+    let (kind, condition) = if changed {
+        (FieldImprovementKind::Mine, TransportCondition::Pillaged)
+    } else {
+        (FieldImprovementKind::Farm, TransportCondition::Operational)
+    };
+    let road = TransportSegment::road(SITE, condition, owner.clone(), None);
+    let infrastructure = InfrastructureState::try_new(
+        [FieldImprovement::new(
+            SITE,
+            kind,
+            (!changed).then_some(city_id),
+        )],
+        TransportNetwork::try_new([road]).expect("road"),
+    )
+    .expect("infrastructure");
+    let fog = FogOfWarState::try_new([
+        PlayerFogState::new(player("visitor"), [SITE], visible.then_some(SITE)),
+        PlayerFogState::new(owner, [], []),
+    ])
+    .expect("fog");
+    GameState::builder(
+        StateRevision::INITIAL,
+        0,
+        HexGridBounds::new(2, 1).expect("bounds"),
+        UnitOccupancyPolicy::Exclusive,
+        [],
+    )
+    .with_cities([city])
+    .with_infrastructure(infrastructure)
+    .with_fog_of_war(fog)
+    .try_build()
+    .expect("state")
+}
+
+#[test]
+fn the_recipient_keeps_owned_fields_and_roads_outside_vision() {
+    // Includes both a recorded builder and an improvement known through city control alone.
+    for state in [world(false, false), world(false, true)] {
+        let (fields, roads) = visible_infrastructure(&state, &player("owner"));
+        assert_eq!(fields.len(), 1);
+        assert!(fields[0].owned_by_recipient());
+        assert_eq!(roads.len(), 1);
+        assert_eq!(roads[0].coordinate(), SITE);
+    }
+}
+
+#[test]
+fn discovering_terrain_does_not_subscribe_a_visitor_to_construction_or_damage() {
+    let view = |visible, changed| {
+        let infrastructure = visible_infrastructure(&world(visible, changed), &player("visitor"));
+        ProjectedView::new(
+            PlayerTurnLifecycleView::default(),
+            GameOutcome::ongoing(),
+            PlayerDiplomacyView::default(),
+            Vec::new(),
+            Vec::new(),
+            Vec::new(),
+            infrastructure,
+        )
+    };
+    let visible = view(true, false);
+    let discovered = view(false, false);
+    let hidden_change = view(false, true);
+
+    let lost = diff_view(1, 2, &visible, &discovered);
+    assert_eq!(&*lost.removed_field_improvement_coordinates, &[SITE]);
+    assert_eq!(&*lost.removed_road_coordinates, &[SITE]);
+    let hidden = diff_view(2, 3, &discovered, &hidden_change);
+    assert!(hidden.upserted_field_improvements.is_empty());
+    assert!(hidden.removed_field_improvement_coordinates.is_empty());
+    assert!(hidden.upserted_roads.is_empty());
+    assert!(hidden.removed_road_coordinates.is_empty());
+
+    let regained = diff_view(3, 4, &hidden_change, &view(true, true));
+    assert_eq!(regained.upserted_field_improvements.len(), 1);
+    let field = regained.upserted_field_improvements[0];
+    assert_eq!(field.improvement(), FieldImprovementKind::Mine);
+    assert!(!field.owned_by_recipient());
+    assert_eq!(regained.upserted_roads.len(), 1);
+    assert_eq!(
+        regained.upserted_roads[0].condition(),
+        TransportCondition::Pillaged
+    );
+}

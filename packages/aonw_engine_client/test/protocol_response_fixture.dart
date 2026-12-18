@@ -8,8 +8,6 @@ const _stamp = {
 };
 
 const _victory = {
-  'status': {'kind': 'conquest', 'critical': false, 'leaderPlayerId': null},
-  'guidance': {'goal': 'none', 'remaining': 0, 'threat': null},
   'conquestEnabled': true,
   'dominationEnabled': true,
   'dominationRequiredControlPercent': 60,
@@ -26,6 +24,8 @@ const _victory = {
       'playerId': 'player-1',
       'controlledPassableHexes': 3,
       'totalPassableHexes': 10,
+      'missingControlHexes': 3,
+      'targetProgressPercent': 50,
       'holdTurns': 0,
     },
   ],
@@ -200,7 +200,6 @@ const _snapshot = {
       },
     ],
     'forecast': {
-      'treasuryWarning': 'none',
       'treasury': 73,
       'cityIncome': 7,
       'projectIncome': 2,
@@ -245,7 +244,9 @@ const _snapshot = {
   },
   'research': {
     'dominantEra': 'industry',
-    'cityArchitecture': 'industryModern',
+    'completedTechnologies': [
+      {'technologyId': 'mining', 'catalogColumn': 0},
+    ],
     'activeTechnologyId': 'agriculture',
     'activeProgress': 4,
     'activeEffectiveCost': 20,
@@ -320,3 +321,19 @@ Map<String, Object?> _commandResult(Map<String, Object?> outcome) => {
     'diplomacy': null,
   },
 };
+
+void _expectVictoryFacts(AonwPlayerVictoryView victory) {
+  expect(victory.dominationRequiredControlPercent, 60);
+  expect(victory.remainingTurns, 19);
+  expect(victory.scoreByPlayerId, {'player-1': 37});
+  expect(victory.domination.single.controlledPassableHexes, 3);
+  expect(victory.domination.single.missingControlHexes, 3);
+  expect(victory.domination.single.targetProgressPercent, 50);
+  for (final obsolete in ['status', 'guidance']) {
+    expect(
+      () => AonwPlayerVictoryView.fromJson({..._victory, obsolete: null}),
+      throwsFormatException,
+    );
+  }
+  expect(victory.ownCultural.uniqueStoredArtifacts, 2);
+}

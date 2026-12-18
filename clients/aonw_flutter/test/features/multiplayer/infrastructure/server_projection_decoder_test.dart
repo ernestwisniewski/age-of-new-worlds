@@ -279,7 +279,7 @@ Map<String, Object?> _snapshot(int revision, {bool submitted = false}) => {
   'economy': _economy(),
   'research': {
     'dominantEra': 'foundation',
-    'cityArchitecture': 'growthCivic',
+    'completedTechnologies': <Object?>[],
     'activeTechnologyId': null,
     'activeProgress': null,
     'activeEffectiveCost': null,
@@ -356,7 +356,6 @@ Map<String, Object?> _economy() => {
   'strategicResourceOutput': <Object?>[],
   'strategicResourceSources': <Object?>[],
   'forecast': {
-    'treasuryWarning': 'none',
     'treasury': 100,
     'cityIncome': 0,
     'projectIncome': 0,
@@ -395,12 +394,6 @@ Map<String, Object?> _economy() => {
 };
 
 Map<String, Object?> _victory() => {
-  'status': {
-    'kind': 'domination',
-    'critical': false,
-    'leaderPlayerId': 'player-1',
-  },
-  'guidance': {'goal': 'none', 'remaining': 0, 'threat': null},
   'conquestEnabled': true,
   'dominationEnabled': true,
   'dominationRequiredControlPercent': 60,
@@ -417,12 +410,16 @@ Map<String, Object?> _victory() => {
       'playerId': 'player-1',
       'controlledPassableHexes': 0,
       'totalPassableHexes': 6,
+      'missingControlHexes': 4,
+      'targetProgressPercent': 0,
       'holdTurns': 0,
     },
     {
       'playerId': 'player-2',
       'controlledPassableHexes': 0,
       'totalPassableHexes': 6,
+      'missingControlHexes': 4,
+      'targetProgressPercent': 0,
       'holdTurns': 0,
     },
   ],

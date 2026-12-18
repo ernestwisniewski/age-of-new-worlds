@@ -79,6 +79,19 @@ fn completed_farm_preserves_its_yield_after_the_worker_is_consumed() {
         document["yieldDelta"],
         serde_json::json!({"food": 1, "production": 0, "gold": 0, "defense": 0})
     );
+    let (map, rules, ..) = super::fixture();
+    super::historical_receipts::check(
+        &map,
+        &rules,
+        &runtime.export_replay_json().unwrap(),
+        &runtime.snapshot().unwrap(),
+        &[
+            "60fe66a5ad821763503c9c65fe2b769867161329b587e96871fdf54e3bed4995",
+            "c4f4cf9d07d904905d89993041ca159efe86f176fa424570f66cb6ee5f5011df",
+            "0e159d3a1eb1c97815aa959362312e0b99f02bbaff22db05b60e84a20eaf1ce2",
+            "fd07198b560d60bea4b0b58855a065c903eee88a8e0a7bfc6f2f4e284b990dc8",
+        ],
+    );
     let history = runtime
         .activity_history(completed.stamp.revision)
         .expect("history");

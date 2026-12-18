@@ -96,9 +96,8 @@ pub use economy::{
     EconomyForecast, EconomyForecastQuery, EconomyQueryError, StabilityBreakdown,
     StrategicResourceAllocation, StrategicResourceBalance, StrategicResourceDeposit,
     StrategicResourceInventory, StrategicResourceProjection, StrategicResourceProjectionQuery,
-    StrategicResourceSource, TreasuryWarning, UnitUpkeepBreakdown, UnitUpkeepSource,
-    WealthProjectGoldIncomeSource, YieldValue, strategic_resource_inventory,
-    strategic_resource_shortages,
+    StrategicResourceSource, UnitUpkeepBreakdown, UnitUpkeepSource, WealthProjectGoldIncomeSource,
+    YieldValue, strategic_resource_inventory, strategic_resource_shortages,
 };
 pub use empire::{
     EmpireCitySummary, EmpireOverview, EmpireOverviewQuery, EmpireQueryError, EmpireStatistics,
@@ -120,23 +119,21 @@ pub use movement::{
     maximum_movement_units, route_road_step_indices, stored_route_step_turns, terrain_entry_cost,
 };
 pub use outcome::{
-    CulturalVictoryProgress, DominationThreat, DominationThreatLevel, DominationVictoryProgress,
-    MapObjectiveProgress, MapObjectiveStatus, OutcomeResolutionError, VictoryGoal, VictoryGuidance,
-    VictoryProgress, VictoryStatus, VictoryStatusKind, calculate_empire_scores,
-    calculate_victory_progress, resolve_game_outcome,
+    CulturalVictoryProgress, DominationVictoryProgress, MapObjectiveProgress, MapObjectiveStatus,
+    OutcomeResolutionError, VictoryProgress, calculate_empire_scores, calculate_victory_progress,
+    resolve_game_outcome,
 };
 pub use pending_turn_actions::{
     PendingTurnAction, PendingTurnActions, PendingTurnActionsError, PendingTurnActionsQuery,
 };
 pub use production::{
     BuildingProductionDetails, CitySpecializationOption, ProductionAvailability,
-    ProductionBuildingRank, ProductionBuildingRanks, ProductionBuildingSort, ProductionCityOutput,
-    ProductionDetails, ProductionDetailsQuery, ProductionError, ProductionForecast,
-    ProductionOption, ProductionOptions, ProductionOptionsQuery, ProductionRequirementStatus,
-    ProductionRushQuote, ProductionTargetEffects, RushProductionCommand,
-    SetCitySpecializationCommand, StartBuildingCommand, StartCityProjectCommand,
-    StartUnitProductionCommand, StartWonderCommand, UnitProductionDetails, UnitProductionOption,
-    WonderProductionDetails,
+    ProductionBuildingRank, ProductionBuildingRanks, ProductionCityOutput, ProductionDetails,
+    ProductionDetailsQuery, ProductionError, ProductionForecast, ProductionOption,
+    ProductionOptions, ProductionOptionsQuery, ProductionRequirementStatus, ProductionRushQuote,
+    ProductionTargetEffects, RushProductionCommand, SetCitySpecializationCommand,
+    StartBuildingCommand, StartCityProjectCommand, StartUnitProductionCommand, StartWonderCommand,
+    UnitProductionDetails, UnitProductionOption, WonderProductionDetails,
 };
 pub use research::{
     CancelResearchSelectionCommand, ResearchError, ResearchOption, ResearchOptions,

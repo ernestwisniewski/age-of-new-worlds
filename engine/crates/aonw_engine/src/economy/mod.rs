@@ -21,9 +21,6 @@ pub use shortage::strategic_resource_shortages;
 pub(crate) mod rules;
 pub(crate) mod tile_output;
 mod turn;
-mod warning;
-
-pub use warning::TreasuryWarning;
 
 pub use forecast::{
     CityGoldIncomeSource, EconomyForecast, EconomyForecastQuery, StabilityBreakdown,

@@ -7,6 +7,7 @@ import '../../diplomacy/read_model/diplomacy_event_view.dart';
 import '../../research/read_model/research_discovery_view.dart';
 import '../../turns/read_model/recipient_turn_view.dart';
 import '../../workers/infrastructure/worker_view_mapper.dart';
+import '../../workers/read_model/worker_view.dart';
 import '../read_model/map_feedback_view.dart';
 import '../read_model/map_view.dart';
 import '../read_model/pending_action_view.dart';
@@ -15,7 +16,6 @@ import 'city_projection_mapper.dart';
 import 'pending_action_view_mapper.dart';
 import 'player_economy_view_mapper.dart';
 import 'player_victory_view_mapper.dart';
-import 'recipient_hud_status_validator.dart';
 import 'recipient_projection_validator.dart';
 import 'stored_unit_route_mapper.dart';
 
@@ -43,9 +43,8 @@ final class PlayerMapViewMapper {
   }) {
     RecipientProjectionValidator(map).validateSnapshot(wire);
     _validateActor(wire.participants, actorPlayerId);
-    validateVictoryStatusRecipient(wire.victory.status, actorPlayerId);
-    validateVictoryGuidanceRecipient(wire.victory.guidance, actorPlayerId);
     final units = _mapUnits(wire.units, map, actorPlayerId);
+    final research = _mapResearch(wire.research);
     final cities = mapCityProjections(wire, actorPlayerId: actorPlayerId);
     final artifacts = [
       for (final artifact in wire.artifacts) _mapArtifact(artifact),
@@ -72,8 +71,8 @@ final class PlayerMapViewMapper {
       participants: _mapParticipants(wire.participants),
       fog: _mapFog(wire.fog),
       economy: mapPlayerEconomyView(wire.economy),
-      research: _mapResearch(wire.research),
-      victory: mapPlayerVictoryView(wire.victory),
+      research: research,
+      victory: mapPlayerVictoryView(wire.victory, actorPlayerId: actorPlayerId),
       turnView: _mapTurnView(wire, pendingAction),
       diplomacy: _diplomacyMapper.fromWire(
         wire.diplomacy,
@@ -82,16 +81,22 @@ final class PlayerMapViewMapper {
       units: units,
       cities: cities,
       artifacts: artifacts,
-      fieldImprovements: [
-        for (final improvement in wire.fieldImprovements)
-          _workerMapper.fieldImprovement(improvement, map),
-      ],
+      fieldImprovements: _improvements(wire, map, research.dominantEra),
       roads: [for (final road in wire.roads) _workerMapper.road(road, map)],
       cityFoundingDraft: wire.cityFoundingDraft == null
           ? null
           : _mapCityFoundingDraft(wire.cityFoundingDraft!),
     );
   }
+
+  List<FieldImprovementView> _improvements(
+    AonwPlayerViewSnapshot wire,
+    MapView map,
+    PlayerTechnologyEraView era,
+  ) => [
+    for (final improvement in wire.fieldImprovements)
+      _workerMapper.fieldImprovement(improvement, map, era: era),
+  ];
 
   List<VisibleUnitView> _mapUnits(
     List<AonwPlayerUnitView> source,

@@ -44,7 +44,12 @@ fn overview_counts_only_owned_entities_and_reuses_city_settlement() {
             .iter()
             .map(|c| c.city_id.as_str())
             .collect::<Vec<_>>(),
-        ["capital", "outpost"]
+        world
+            .cities()
+            .iter()
+            .filter(|c| c.owner_player_id() == &actor)
+            .map(|c| c.id().as_str())
+            .collect::<Vec<_>>()
     );
     for city in &result.cities {
         let economy = GameEngine::city_economy_details(
@@ -163,8 +168,8 @@ fn world(map: &aonw_content::MapDefinition) -> GameState {
     let actor = player("p1");
     let rival = player("p2");
     let cities = [
-        ("outpost", &actor, 1, 0),
-        ("capital", &actor, 2, 4),
+        ("outpost", &actor, 2, 0),
+        ("capital", &actor, 1, 4),
         ("rival", &rival, 5, 8),
     ]
     .into_iter()

@@ -1,16 +1,11 @@
 part of 'player_map_view_mapper_test.dart';
 
 void registerPlayerVictoryViewMapperCases(PlayerMapViewMapper mapper) {
-  test('maps immutable HUD metadata and rejects a foreign cultural leader', () {
-    const status = AonwVictoryStatus(
-      kind: AonwVictoryStatusKind.culture,
-      critical: true,
-      leaderPlayerId: 'player-1',
-    );
+  test('uses the recipient identity for private cultural progress', () {
     final player = mapper.fromWire(
       _snapshot(
         const [],
-        victory: _victory(status: status),
+        victory: _victory(),
         economy: _economy(shortages: [AonwResourceType.aluminium]),
       ),
       map: testMapScene().map,
@@ -24,23 +19,12 @@ void registerPlayerVictoryViewMapperCases(PlayerMapViewMapper mapper) {
       () => player.economy.strategicResourceShortages.clear(),
       throwsUnsupportedError,
     );
-    expect(
-      () => mapper.fromWire(
-        _snapshot(
-          const [],
-          victory: _victory(
-            status: const AonwVictoryStatus(
-              kind: AonwVictoryStatusKind.culture,
-              critical: true,
-              leaderPlayerId: 'player-2',
-            ),
-          ),
-        ),
-        map: testMapScene().map,
-        actorPlayerId: 'player-1',
-      ),
-      throwsFormatException,
+    final other = mapper.fromWire(
+      _snapshot(const [], victory: _victory()),
+      map: testMapScene().map,
+      actorPlayerId: 'player-2',
     );
+    expect(other.victory.status.leaderPlayerId, 'player-2');
   });
 
   test(

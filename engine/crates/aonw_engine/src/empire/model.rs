@@ -25,7 +25,7 @@ pub struct EmpireOverview {
     pub statistics: EmpireStatistics,
     /// Owned units in canonical state order.
     pub units: Box<[EmpireUnitSummary]>,
-    /// Owned cities ordered by population, production, name and ID.
+    /// Owned cities in canonical state order.
     pub cities: Box<[EmpireCitySummary]>,
 }
 

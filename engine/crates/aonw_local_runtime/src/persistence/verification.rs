@@ -1,15 +1,14 @@
 use aonw_content::{MapDefinition, RulesetDefinition};
 use aonw_contract_mapping::decode_game_state;
-use aonw_contracts::client::PlayerTurnLifecycleViewDto;
 use aonw_contracts::{ReplayLogDto, ReplayRecordDto};
-use aonw_domain::{PendingInteraction, PlayerId};
+use aonw_domain::PlayerId;
 use aonw_engine::GameEngine;
 
+use super::legacy::HistoricalView;
 use super::{
     PersistenceError, ReplayRuntimeCommand, ReplayVerification, decode_record, replay_context,
     replay_result,
 };
-use crate::session::Session;
 use crate::{LocalRuntime, OpenSession};
 
 pub(crate) fn verify_replay(
@@ -149,17 +148,13 @@ pub(crate) fn verify_entry(
             entry: entry_index,
         });
     }
-    let legacy_before = legacy_pending_lifecycle(session);
+    let archive = HistoricalView::for_receipt(session, &entry.result.recipient_result_hash);
     let result = dispatch_replay(runtime, decode_record(&entry.record)?)?;
     let session = runtime.session_ref().map_err(PersistenceError::Runtime)?;
     let mut actual = replay_result(&result, session);
-    if entry.result.recipient_result_hash != actual.recipient_result_hash
-        && let Some(before) = legacy_before
-    {
-        let after = legacy_pending_lifecycle(session).unwrap_or_else(|| lifecycle_dto(session));
-        let mut receipt = crate::client_protocol::encode_command_result(&result);
-        receipt.view_patch.turn_lifecycle = (before != after).then_some(after);
-        actual.recipient_result_hash = crate::client_protocol::encoded_result_hash(&receipt);
+    if let Some(before) = archive {
+        actual.recipient_result_hash =
+            before.receipt_hash(session, &result, &entry.result.recipient_result_hash);
     }
     if entry.result != actual {
         return Err(PersistenceError::ReplayResultMismatch {
@@ -168,26 +163,6 @@ pub(crate) fn verify_entry(
         });
     }
     Ok(())
-}
-
-// Older behavior-5 receipts folded an imported selection into canEndTurn.
-// Only verification reconstructs those exact bytes. Live commands can clear an
-// imported selection or replace it with a skip, but never create one.
-fn legacy_pending_lifecycle(session: &Session) -> Option<PlayerTurnLifecycleViewDto> {
-    let pending = session.state().interaction().pending()?;
-    if pending.owner_player_id() != session.actor()
-        || matches!(pending, PendingInteraction::UnitTurnSkip { .. })
-    {
-        return None;
-    }
-    let mut turn = lifecycle_dto(session);
-    turn.can_end_turn = false;
-    Some(turn)
-}
-
-fn lifecycle_dto(session: &Session) -> PlayerTurnLifecycleViewDto {
-    let snapshot = session.projection().snapshot(session.stamp());
-    aonw_contract_mapping::encode_turn_lifecycle(*snapshot.turn_lifecycle())
 }
 
 fn dispatch_replay(
