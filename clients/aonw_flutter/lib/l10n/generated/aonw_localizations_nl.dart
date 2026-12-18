@@ -4584,4 +4584,299 @@ class AonwLocalizationsNl extends AonwLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String turnCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count beurten',
+      one: '1 beurt',
+      zero: '0 beurten',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commonReady => 'Klaar';
+
+  @override
+  String get turnEtaNoProgress => 'geen vooruitgang';
+
+  @override
+  String get technologyPrerequisitesNone => 'Geen';
+
+  @override
+  String get technologyStateCompleted => 'Voltooid';
+
+  @override
+  String get technologyStateInProgress => 'In uitvoering';
+
+  @override
+  String get technologyStateAvailable => 'Beschikbaar';
+
+  @override
+  String get technologyDetailsUnlocks => 'Ontgrendelt';
+
+  @override
+  String get technologyUnlockFieldImprovementCategory => 'Veldverbetering';
+
+  @override
+  String technologyBlockedBy(String technology) {
+    return 'Geblokkeerd door: $technology';
+  }
+
+  @override
+  String requirementTechnologyName(String technology) {
+    return 'Vereist: $technology';
+  }
+
+  @override
+  String get productionCategoryBuilding => 'Gebouw';
+
+  @override
+  String get productionCategoryUnit => 'Eenheid';
+
+  @override
+  String get productionCategoryWonder => 'Wonder';
+
+  @override
+  String get technologyUnlocksNone => 'Geen directe ontgrendelingen';
+
+  @override
+  String get objectivesMenuClosePrefix => 'Doelstellingen sluiten';
+
+  @override
+  String get objectivesMenuOpenPrefix => 'Doelstellingen';
+
+  @override
+  String objectivesMenuTooltip(
+    String prefix,
+    String descriptor,
+    String title,
+    String progress,
+    String count,
+  ) {
+    return '$prefix: $descriptor $title ($progress, $count)';
+  }
+
+  @override
+  String objectivesMenuCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count doelen',
+      one: '1 doel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get objectivesMenuBadgeScore => 'PTS';
+
+  @override
+  String get objectivesMenuBadgeDomination => 'DOM';
+
+  @override
+  String get objectivesMenuDescriptorDomination => 'overheersing';
+
+  @override
+  String get objectivesMenuDescriptorDominationThreat =>
+      'overheersingsdreiging';
+
+  @override
+  String get objectivesMenuDescriptorScoreLead => 'verdediging leiden';
+
+  @override
+  String get objectivesMenuDescriptorScorePressure => 'druk scoren';
+
+  @override
+  String get objectivesMenuDescriptorActiveObjective => 'actieve doelstelling';
+
+  @override
+  String get objectiveChooseResearchTitle => 'Kies voor onderzoek';
+
+  @override
+  String get objectiveChooseResearchHint =>
+      'Bepaal uw ontwikkelingsrichting voordat de eerste beurt eindigt.';
+
+  @override
+  String get objectiveFoundCapitalTitle => 'Je eerste stad gevonden';
+
+  @override
+  String get objectiveFoundCapitalHint =>
+      'Je kolonist moet goed terrein snel in een hoofdstad veranderen.';
+
+  @override
+  String get objectiveExploreNearbyTitle => 'Verken nabijgelegen land';
+
+  @override
+  String get objectiveExploreNearbyHint =>
+      'Je krijger moet nabijgelegen hulpbronnen en stadslocaties onthullen.';
+
+  @override
+  String get objectiveQueueWorkerTitle => 'Zet een medewerker in de wachtrij';
+
+  @override
+  String get objectiveQueueWorkerHint =>
+      'Een arbeider verandert voedsel en productie op de kaart in een echt voordeel.';
+
+  @override
+  String get objectiveImproveFirstHexTitle => 'Verbeter je eerste tegel';
+
+  @override
+  String get objectiveImproveFirstHexHint =>
+      'De eerste verbetering zou voedsel, productie of goud moeten ondersteunen.';
+
+  @override
+  String get objectiveFoundSecondCityTitle => 'Ik heb een tweede stad gevonden';
+
+  @override
+  String get objectiveFoundSecondCityHint =>
+      'Een tweede nederzetting opent uitbreiding zonder de kaart te overspoelen met eenheden.';
+
+  @override
+  String get objectiveBuildFirstBuildingTitle => 'Bouw je eerste gebouw';
+
+  @override
+  String get objectiveBuildFirstBuildingHint =>
+      'Het eerste gebouw moet voedsel, productie of goud versterken.';
+
+  @override
+  String get objectiveImproveThreeHexesTitle => 'Verbeter drie tegels';
+
+  @override
+  String get objectiveImproveThreeHexesHint =>
+      'Verschillende verbeteringen maken van een startkamp een economie.';
+
+  @override
+  String get objectiveFoundThirdCityTitle => 'Ik heb een derde stad gevonden';
+
+  @override
+  String get objectiveFoundThirdCityHint =>
+      'Een derde nederzetting creëert een echt imperium en een tweede uitbreidingsrichting.';
+
+  @override
+  String get objectiveExploreRegionTitle => 'Verken de regio';
+
+  @override
+  String get objectiveExploreRegionHint =>
+      'Een bredere kaart onthult hulpbronnen, rivalen en plaatsen die de moeite waard zijn om te verdedigen.';
+
+  @override
+  String get objectiveBuildCombatForceTitle => 'Bouw een verdedigingsmacht';
+
+  @override
+  String get objectiveBuildCombatForceHint =>
+      'Met verschillende troepen kun je expansie- en drukrivalen beschermen.';
+
+  @override
+  String get objectiveRaiseStabilityTitle => 'Herstel de stabiliteit';
+
+  @override
+  String get objectiveRaiseStabilityHint =>
+      'Je rijk staat onder druk. Bouw ordegebouwen, ontsluit luxegoederen of consolideer voordat er onrust uitbreekt.';
+
+  @override
+  String get objectiveHoldDominationTitle => 'Houd de dominantie vast';
+
+  @override
+  String get objectiveHoldDominationHint =>
+      'U bevindt zich boven de kaartdrempel. Houd de controle totdat het aftellen eindigt.';
+
+  @override
+  String get objectiveBreakDominationHoldTitle =>
+      'Doorbreek de dominantie van een rivaal';
+
+  @override
+  String get objectiveBreakDominationHoldHint =>
+      'Een rivaal bevindt zich boven de kaartdrempel. Verover territorium voordat ze het doel in handen hebben.';
+
+  @override
+  String get objectiveHoldScoreLeadTitle => 'Houd de leiding vast';
+
+  @override
+  String get objectiveHoldScoreLeadHint =>
+      'De beurtlimiet is dichtbij. Bescherm je score en voorkom dat je je voorsprong verliest in de laatste beurten.';
+
+  @override
+  String get objectiveOvertakeScoreLeaderTitle => 'Vang de scoreleider';
+
+  @override
+  String get objectiveOvertakeScoreLeaderHint =>
+      'De beurtlimiet is dichtbij. Je hebt een snelle scoregroei of een zwakkere leider nodig.';
+
+  @override
+  String get objectiveSecureMapObjectiveTitle => 'Stel het kaartdoel veilig';
+
+  @override
+  String get objectiveSecureMapObjectiveHint =>
+      'Houd een eenheid of stadsinvloed op het doel totdat de hold voltooid is.';
+
+  @override
+  String get objectiveBreakMapObjectiveHoldTitle =>
+      'Breek het doel van de rivaal';
+
+  @override
+  String get objectiveBreakMapObjectiveHoldHint =>
+      'Een rivaal houdt een kaartdoel vast. Betwist de driehoekige marker voordat de hold voltooid is.';
+
+  @override
+  String get helpPopupsTitle => 'Hints';
+
+  @override
+  String get autoTurnHintTitle => 'Beurten automatisch beëindigen';
+
+  @override
+  String get autoTurnHintBody =>
+      'Automatisch beurten beëindigen verstuurt de beurt wanneer er geen belangrijke acties meer over zijn. Automatisch acties afronden kun je apart regelen in de kaartopties.';
+
+  @override
+  String get autoTurnHintEnableAction => 'Inschakelen';
+
+  @override
+  String get autoTurnHintDisableAction => 'Uitzetten';
+
+  @override
+  String get autoTurnHintStatusOn => 'Ingeschakeld';
+
+  @override
+  String get autoTurnHintStatusOff => 'Gehandicapt';
+
+  @override
+  String get autoTurnHintMinimizedSubtitle =>
+      'Snelle schakelaar voor automatische draaistroom.';
+
+  @override
+  String get firstTurnTutorialPopupTitle => 'Handleiding';
+
+  @override
+  String get firstTurnTutorialPopupSubtitle => 'Gids voor de eerste beurt';
+
+  @override
+  String researchImprovementName(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'farm': 'Boerderij',
+      'riverFarm': 'Rivier boerderij',
+      'mine': 'De mijne',
+      'lumberMill': 'Houtzagerij',
+      'pasture': 'Weiland',
+      'camp': 'Kamp',
+      'quarry': 'Groeve',
+      'fishingBoats': 'Vissersboten',
+      'orchard': 'Boomgaard',
+      'plantation': 'Plantage',
+      'vineyard': 'Wijngaard',
+      'tradingPost': 'Handelspost',
+      'prospectorCamp': 'Goudzoeker kamp',
+      'horseRanch': 'Paardenranch',
+      'pearlDivers': 'Parel duikers',
+      'coalShaft': 'Kolenschacht',
+      'oilWell': 'Oliebron',
+      'bauxiteMine': 'Bauxietmijn',
+      'uraniumMine': 'Uraniummijn',
+      'other': '$value',
+    });
+    return '$_temp0';
+  }
 }

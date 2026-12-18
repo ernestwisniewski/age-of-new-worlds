@@ -4472,4 +4472,296 @@ class AonwLocalizationsEn extends AonwLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String turnCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count turns',
+      one: '1 turn',
+      zero: '0 turns',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commonReady => 'Ready';
+
+  @override
+  String get turnEtaNoProgress => 'no progress';
+
+  @override
+  String get technologyPrerequisitesNone => 'None';
+
+  @override
+  String get technologyStateCompleted => 'Completed';
+
+  @override
+  String get technologyStateInProgress => 'In progress';
+
+  @override
+  String get technologyStateAvailable => 'Available';
+
+  @override
+  String get technologyDetailsUnlocks => 'Unlocks';
+
+  @override
+  String get technologyUnlockFieldImprovementCategory => 'Field improvement';
+
+  @override
+  String technologyBlockedBy(String technology) {
+    return 'Blocked by: $technology';
+  }
+
+  @override
+  String requirementTechnologyName(String technology) {
+    return 'Requires: $technology';
+  }
+
+  @override
+  String get productionCategoryBuilding => 'Building';
+
+  @override
+  String get productionCategoryUnit => 'Unit';
+
+  @override
+  String get productionCategoryWonder => 'Wonder';
+
+  @override
+  String get technologyUnlocksNone => 'No direct unlocks';
+
+  @override
+  String get objectivesMenuClosePrefix => 'Close objectives';
+
+  @override
+  String get objectivesMenuOpenPrefix => 'Objectives';
+
+  @override
+  String objectivesMenuTooltip(
+    String prefix,
+    String descriptor,
+    String title,
+    String progress,
+    String count,
+  ) {
+    return '$prefix: $descriptor - $title ($progress, $count)';
+  }
+
+  @override
+  String objectivesMenuCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count objectives',
+      one: '1 objective',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get objectivesMenuBadgeScore => 'PTS';
+
+  @override
+  String get objectivesMenuBadgeDomination => 'DOM';
+
+  @override
+  String get objectivesMenuDescriptorDomination => 'domination';
+
+  @override
+  String get objectivesMenuDescriptorDominationThreat => 'domination threat';
+
+  @override
+  String get objectivesMenuDescriptorScoreLead => 'lead defense';
+
+  @override
+  String get objectivesMenuDescriptorScorePressure => 'score pressure';
+
+  @override
+  String get objectivesMenuDescriptorActiveObjective => 'active objective';
+
+  @override
+  String get objectiveChooseResearchTitle => 'Choose research';
+
+  @override
+  String get objectiveChooseResearchHint =>
+      'Set your development direction before the first turn ends.';
+
+  @override
+  String get objectiveFoundCapitalTitle => 'Found your first city';
+
+  @override
+  String get objectiveFoundCapitalHint =>
+      'Your settler should quickly turn good terrain into a capital.';
+
+  @override
+  String get objectiveExploreNearbyTitle => 'Explore nearby land';
+
+  @override
+  String get objectiveExploreNearbyHint =>
+      'Your warrior should reveal nearby resources and city sites.';
+
+  @override
+  String get objectiveQueueWorkerTitle => 'Queue a worker';
+
+  @override
+  String get objectiveQueueWorkerHint =>
+      'A worker turns food and production on the map into a real advantage.';
+
+  @override
+  String get objectiveImproveFirstHexTitle => 'Improve your first tile';
+
+  @override
+  String get objectiveImproveFirstHexHint =>
+      'The first improvement should support food, production, or gold.';
+
+  @override
+  String get objectiveFoundSecondCityTitle => 'Found a second city';
+
+  @override
+  String get objectiveFoundSecondCityHint =>
+      'A second settlement opens expansion without flooding the map with units.';
+
+  @override
+  String get objectiveBuildFirstBuildingTitle => 'Build your first building';
+
+  @override
+  String get objectiveBuildFirstBuildingHint =>
+      'The first building should strengthen food, production, or gold.';
+
+  @override
+  String get objectiveImproveThreeHexesTitle => 'Improve three tiles';
+
+  @override
+  String get objectiveImproveThreeHexesHint =>
+      'Several improvements turn a starting camp into an economy.';
+
+  @override
+  String get objectiveFoundThirdCityTitle => 'Found a third city';
+
+  @override
+  String get objectiveFoundThirdCityHint =>
+      'A third settlement creates a true empire and a second expansion direction.';
+
+  @override
+  String get objectiveExploreRegionTitle => 'Explore the region';
+
+  @override
+  String get objectiveExploreRegionHint =>
+      'A wider map reveals resources, rivals, and places worth defending.';
+
+  @override
+  String get objectiveBuildCombatForceTitle => 'Build a defensive force';
+
+  @override
+  String get objectiveBuildCombatForceHint =>
+      'Several troops let you protect expansion and pressure rivals.';
+
+  @override
+  String get objectiveRaiseStabilityTitle => 'Restore stability';
+
+  @override
+  String get objectiveRaiseStabilityHint =>
+      'Your empire is strained. Add order buildings, connect luxuries, or consolidate before it slips into unrest.';
+
+  @override
+  String get objectiveHoldDominationTitle => 'Hold domination';
+
+  @override
+  String get objectiveHoldDominationHint =>
+      'You are above the map threshold. Keep control until the countdown ends.';
+
+  @override
+  String get objectiveBreakDominationHoldTitle => 'Break a rival\'s domination';
+
+  @override
+  String get objectiveBreakDominationHoldHint =>
+      'A rival is above the map threshold. Take territory before they hold the objective.';
+
+  @override
+  String get objectiveHoldScoreLeadTitle => 'Hold the lead';
+
+  @override
+  String get objectiveHoldScoreLeadHint =>
+      'The turn limit is close. Protect your score and avoid losing your edge in the final turns.';
+
+  @override
+  String get objectiveOvertakeScoreLeaderTitle => 'Catch the score leader';
+
+  @override
+  String get objectiveOvertakeScoreLeaderHint =>
+      'The turn limit is close. You need fast score growth or a weaker leader.';
+
+  @override
+  String get objectiveSecureMapObjectiveTitle => 'Secure the map objective';
+
+  @override
+  String get objectiveSecureMapObjectiveHint =>
+      'Keep a unit or city influence on the objective until the hold completes.';
+
+  @override
+  String get objectiveBreakMapObjectiveHoldTitle => 'Break the rival objective';
+
+  @override
+  String get objectiveBreakMapObjectiveHoldHint =>
+      'A rival is holding a map objective. Contest the triangle marker before the hold completes.';
+
+  @override
+  String get helpPopupsTitle => 'Hints';
+
+  @override
+  String get autoTurnHintTitle => 'Auto turn completion';
+
+  @override
+  String get autoTurnHintBody =>
+      'Auto turn completion submits the turn when no important actions remain. Auto action completion can be controlled separately in map options.';
+
+  @override
+  String get autoTurnHintEnableAction => 'Enable';
+
+  @override
+  String get autoTurnHintDisableAction => 'Disable';
+
+  @override
+  String get autoTurnHintStatusOn => 'Enabled';
+
+  @override
+  String get autoTurnHintStatusOff => 'Disabled';
+
+  @override
+  String get autoTurnHintMinimizedSubtitle =>
+      'Quick toggle for automatic turn flow.';
+
+  @override
+  String get firstTurnTutorialPopupTitle => 'Tutorial';
+
+  @override
+  String get firstTurnTutorialPopupSubtitle => 'First-turn guide';
+
+  @override
+  String researchImprovementName(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'farm': 'Farm',
+      'riverFarm': 'River Farm',
+      'mine': 'Mine',
+      'lumberMill': 'Lumber Mill',
+      'pasture': 'Pasture',
+      'camp': 'Camp',
+      'quarry': 'Quarry',
+      'fishingBoats': 'Fishing Boats',
+      'orchard': 'Orchard',
+      'plantation': 'Plantation',
+      'vineyard': 'Vineyard',
+      'tradingPost': 'Trading Post',
+      'prospectorCamp': 'Prospector Camp',
+      'horseRanch': 'Horse Ranch',
+      'pearlDivers': 'Pearl Divers',
+      'coalShaft': 'Coal Shaft',
+      'oilWell': 'Oil Well',
+      'bauxiteMine': 'Bauxite Mine',
+      'uraniumMine': 'Uranium Mine',
+      'other': '$value',
+    });
+    return '$_temp0';
+  }
 }

@@ -4495,4 +4495,299 @@ class AonwLocalizationsPl extends AonwLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String turnCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tur',
+      few: '$count tury',
+      one: '1 tura',
+      zero: '0 tur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commonReady => 'Gotowe';
+
+  @override
+  String get turnEtaNoProgress => 'brak postępu';
+
+  @override
+  String get technologyPrerequisitesNone => 'Brak';
+
+  @override
+  String get technologyStateCompleted => 'Ukończone';
+
+  @override
+  String get technologyStateInProgress => 'W toku';
+
+  @override
+  String get technologyStateAvailable => 'Dostępne';
+
+  @override
+  String get technologyDetailsUnlocks => 'Odblokowuje';
+
+  @override
+  String get technologyUnlockFieldImprovementCategory => 'Ulepszenie pola';
+
+  @override
+  String technologyBlockedBy(String technology) {
+    return 'Blokowane przez: $technology';
+  }
+
+  @override
+  String requirementTechnologyName(String technology) {
+    return 'Wymaga: $technology';
+  }
+
+  @override
+  String get productionCategoryBuilding => 'Budynek';
+
+  @override
+  String get productionCategoryUnit => 'Jednostka';
+
+  @override
+  String get productionCategoryWonder => 'Cud';
+
+  @override
+  String get technologyUnlocksNone => 'Brak bezpośrednich odblokowań';
+
+  @override
+  String get objectivesMenuClosePrefix => 'Zamknij cele';
+
+  @override
+  String get objectivesMenuOpenPrefix => 'Cele';
+
+  @override
+  String objectivesMenuTooltip(
+    String prefix,
+    String descriptor,
+    String title,
+    String progress,
+    String count,
+  ) {
+    return '$prefix: $descriptor - $title ($progress, $count)';
+  }
+
+  @override
+  String objectivesMenuCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count celów',
+      few: '$count cele',
+      one: '1 cel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get objectivesMenuBadgeScore => 'PKT';
+
+  @override
+  String get objectivesMenuBadgeDomination => 'DOM';
+
+  @override
+  String get objectivesMenuDescriptorDomination => 'dominacja';
+
+  @override
+  String get objectivesMenuDescriptorDominationThreat => 'zagrożenie dominacją';
+
+  @override
+  String get objectivesMenuDescriptorScoreLead => 'obrona prowadzenia';
+
+  @override
+  String get objectivesMenuDescriptorScorePressure => 'presja punktów';
+
+  @override
+  String get objectivesMenuDescriptorActiveObjective => 'aktywny cel';
+
+  @override
+  String get objectiveChooseResearchTitle => 'Wybierz badania';
+
+  @override
+  String get objectiveChooseResearchHint =>
+      'Nadaj kierunek rozwoju, zanim minie pierwsza tura.';
+
+  @override
+  String get objectiveFoundCapitalTitle => 'Załóż pierwsze miasto';
+
+  @override
+  String get objectiveFoundCapitalHint =>
+      'Osadnik powinien szybko zamienić dobry teren w stolicę.';
+
+  @override
+  String get objectiveExploreNearbyTitle => 'Odkryj okolicę';
+
+  @override
+  String get objectiveExploreNearbyHint =>
+      'Wojownik powinien odsłonić pobliskie zasoby i miejsca pod miasta.';
+
+  @override
+  String get objectiveQueueWorkerTitle => 'Zleć robotnika';
+
+  @override
+  String get objectiveQueueWorkerHint =>
+      'Robotnik zamienia żywność i produkcję z mapy w realną przewagę.';
+
+  @override
+  String get objectiveImproveFirstHexTitle => 'Ulepsz pierwsze pole';
+
+  @override
+  String get objectiveImproveFirstHexHint =>
+      'Pierwsze ulepszenie powinno wesprzeć żywność, produkcję albo złoto.';
+
+  @override
+  String get objectiveFoundSecondCityTitle => 'Załóż drugie miasto';
+
+  @override
+  String get objectiveFoundSecondCityHint =>
+      'Druga osada otwiera ekspansję bez zalewania mapy jednostkami.';
+
+  @override
+  String get objectiveBuildFirstBuildingTitle => 'Zbuduj pierwszy budynek';
+
+  @override
+  String get objectiveBuildFirstBuildingHint =>
+      'Pierwszy budynek powinien wzmacniać jedzenie, produkcję albo złoto.';
+
+  @override
+  String get objectiveImproveThreeHexesTitle => 'Ulepsz trzy pola';
+
+  @override
+  String get objectiveImproveThreeHexesHint =>
+      'Kilka ulepszeń zmienia miasto z obozu startowego w gospodarkę.';
+
+  @override
+  String get objectiveFoundThirdCityTitle => 'Załóż trzecie miasto';
+
+  @override
+  String get objectiveFoundThirdCityHint =>
+      'Trzecia osada tworzy prawdziwe imperium i drugi kierunek ekspansji.';
+
+  @override
+  String get objectiveExploreRegionTitle => 'Odkryj region';
+
+  @override
+  String get objectiveExploreRegionHint =>
+      'Szeroka mapa ujawnia zasoby, rywali i miejsca warte obrony.';
+
+  @override
+  String get objectiveBuildCombatForceTitle => 'Zbuduj siłę obronną';
+
+  @override
+  String get objectiveBuildCombatForceHint =>
+      'Kilka oddziałów pozwala chronić ekspansję i naciskać rywali.';
+
+  @override
+  String get objectiveRaiseStabilityTitle => 'Przywróć stabilność';
+
+  @override
+  String get objectiveRaiseStabilityHint =>
+      'Twoje imperium jest przeciążone. Dodaj budynki porządku, podłącz luksusy lub skonsoliduj się, zanim wpadnie w niepokoje.';
+
+  @override
+  String get objectiveHoldDominationTitle => 'Utrzymaj dominację';
+
+  @override
+  String get objectiveHoldDominationHint =>
+      'Jesteś nad progiem mapy. Utrzymaj kontrolę, aż odliczanie dobiegnie końca.';
+
+  @override
+  String get objectiveBreakDominationHoldTitle => 'Przerwij dominację rywala';
+
+  @override
+  String get objectiveBreakDominationHoldHint =>
+      'Rywal jest nad progiem mapy. Odbierz mu terytorium, zanim utrzyma cel.';
+
+  @override
+  String get objectiveHoldScoreLeadTitle => 'Utrzymaj prowadzenie';
+
+  @override
+  String get objectiveHoldScoreLeadHint =>
+      'Limit tur jest blisko. Pilnuj wyniku i nie oddawaj przewagi w ostatnich turach.';
+
+  @override
+  String get objectiveOvertakeScoreLeaderTitle => 'Dogoń lidera punktów';
+
+  @override
+  String get objectiveOvertakeScoreLeaderHint =>
+      'Limit tur jest blisko. Potrzebujesz szybkiego przyrostu score albo osłabienia lidera.';
+
+  @override
+  String get objectiveSecureMapObjectiveTitle => 'Zabezpiecz cel mapowy';
+
+  @override
+  String get objectiveSecureMapObjectiveHint =>
+      'Utrzymaj jednostkę albo wpływ miasta na celu, aż hold dobiegnie końca.';
+
+  @override
+  String get objectiveBreakMapObjectiveHoldTitle => 'Przerwij cel rywala';
+
+  @override
+  String get objectiveBreakMapObjectiveHoldHint =>
+      'Rywal utrzymuje cel mapowy. Wejdź na trójkątny znacznik, zanim domknie hold.';
+
+  @override
+  String get helpPopupsTitle => 'Podpowiedzi';
+
+  @override
+  String get autoTurnHintTitle => 'Automatyczne kończenie tur';
+
+  @override
+  String get autoTurnHintBody =>
+      'Automatyczne kończenie tur wysyła turę, gdy nie ma już ważnych akcji. Automatyczne kończenie akcji możesz kontrolować osobno w opcjach mapy.';
+
+  @override
+  String get autoTurnHintEnableAction => 'Włącz';
+
+  @override
+  String get autoTurnHintDisableAction => 'Wyłącz';
+
+  @override
+  String get autoTurnHintStatusOn => 'Włączone';
+
+  @override
+  String get autoTurnHintStatusOff => 'Wyłączone';
+
+  @override
+  String get autoTurnHintMinimizedSubtitle =>
+      'Szybki przełącznik automatycznego prowadzenia tury.';
+
+  @override
+  String get firstTurnTutorialPopupTitle => 'Samouczek';
+
+  @override
+  String get firstTurnTutorialPopupSubtitle =>
+      'Przewodnik po pierwszych turach';
+
+  @override
+  String researchImprovementName(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'farm': 'Farma',
+      'riverFarm': 'Farma rzeczna',
+      'mine': 'Kopalnia',
+      'lumberMill': 'Tartak',
+      'pasture': 'Pastwisko',
+      'camp': 'Obóz',
+      'quarry': 'Kamieniołom',
+      'fishingBoats': 'Łodzie rybackie',
+      'orchard': 'Sad',
+      'plantation': 'Plantacja',
+      'vineyard': 'Winnica',
+      'tradingPost': 'Faktoria',
+      'prospectorCamp': 'Obóz poszukiwaczy',
+      'horseRanch': 'Stadnina',
+      'pearlDivers': 'Poławiacze pereł',
+      'coalShaft': 'Szyb węglowy',
+      'oilWell': 'Szyb naftowy',
+      'bauxiteMine': 'Kopalnia boksytu',
+      'uraniumMine': 'Kopalnia uranu',
+      'other': '$value',
+    });
+    return '$_temp0';
+  }
 }

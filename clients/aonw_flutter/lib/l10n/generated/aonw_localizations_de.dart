@@ -4602,4 +4602,298 @@ class AonwLocalizationsDe extends AonwLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String turnCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Züge',
+      one: '1 Zug',
+      zero: '0 Züge',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commonReady => 'Bereit';
+
+  @override
+  String get turnEtaNoProgress => 'kein Fortschritt';
+
+  @override
+  String get technologyPrerequisitesNone => 'Keine';
+
+  @override
+  String get technologyStateCompleted => 'Abgeschlossen';
+
+  @override
+  String get technologyStateInProgress => 'In Arbeit';
+
+  @override
+  String get technologyStateAvailable => 'Verfügbar';
+
+  @override
+  String get technologyDetailsUnlocks => 'Schaltet frei';
+
+  @override
+  String get technologyUnlockFieldImprovementCategory => 'Feldverbesserung';
+
+  @override
+  String technologyBlockedBy(String technology) {
+    return 'Blockiert durch: $technology';
+  }
+
+  @override
+  String requirementTechnologyName(String technology) {
+    return 'Benötigt: $technology';
+  }
+
+  @override
+  String get productionCategoryBuilding => 'Gebäude';
+
+  @override
+  String get productionCategoryUnit => 'Einheit';
+
+  @override
+  String get productionCategoryWonder => 'Wunder';
+
+  @override
+  String get technologyUnlocksNone => 'Keine direkten Freischaltungen';
+
+  @override
+  String get objectivesMenuClosePrefix => 'Ziele schließen';
+
+  @override
+  String get objectivesMenuOpenPrefix => 'Ziele';
+
+  @override
+  String objectivesMenuTooltip(
+    String prefix,
+    String descriptor,
+    String title,
+    String progress,
+    String count,
+  ) {
+    return '$prefix: $descriptor - $title ($progress, $count)';
+  }
+
+  @override
+  String objectivesMenuCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Ziele',
+      one: '1 Ziel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get objectivesMenuBadgeScore => 'PTS';
+
+  @override
+  String get objectivesMenuBadgeDomination => 'DOM';
+
+  @override
+  String get objectivesMenuDescriptorDomination => 'Dominanz';
+
+  @override
+  String get objectivesMenuDescriptorDominationThreat => 'Dominanzbedrohung';
+
+  @override
+  String get objectivesMenuDescriptorScoreLead => 'Führung verteidigen';
+
+  @override
+  String get objectivesMenuDescriptorScorePressure => 'Punktedruck';
+
+  @override
+  String get objectivesMenuDescriptorActiveObjective => 'aktives Ziel';
+
+  @override
+  String get objectiveChooseResearchTitle => 'Forschung wählen';
+
+  @override
+  String get objectiveChooseResearchHint =>
+      'Lege deine Entwicklungsrichtung fest, bevor der erste Zug endet.';
+
+  @override
+  String get objectiveFoundCapitalTitle => 'Gründe deine erste Stadt';
+
+  @override
+  String get objectiveFoundCapitalHint =>
+      'Dein Siedler sollte gutes Gelände schnell in eine Hauptstadt verwandeln.';
+
+  @override
+  String get objectiveExploreNearbyTitle => 'Nahegelegenes Land erkunden';
+
+  @override
+  String get objectiveExploreNearbyHint =>
+      'Dein Krieger sollte nahe Ressourcen und Stadtstandorte aufdecken.';
+
+  @override
+  String get objectiveQueueWorkerTitle => 'Arbeiter einreihen';
+
+  @override
+  String get objectiveQueueWorkerHint =>
+      'Ein Arbeiter verwandelt Nahrung und Produktion auf der Karte in einen echten Vorteil.';
+
+  @override
+  String get objectiveImproveFirstHexTitle => 'Verbessere dein erstes Feld';
+
+  @override
+  String get objectiveImproveFirstHexHint =>
+      'Die erste Verbesserung sollte Nahrung, Produktion oder Gold unterstützen.';
+
+  @override
+  String get objectiveFoundSecondCityTitle => 'Gründe eine zweite Stadt';
+
+  @override
+  String get objectiveFoundSecondCityHint =>
+      'Eine zweite Siedlung eröffnet Expansion, ohne die Karte mit Einheiten zu überfluten.';
+
+  @override
+  String get objectiveBuildFirstBuildingTitle => 'Baue dein erstes Gebäude';
+
+  @override
+  String get objectiveBuildFirstBuildingHint =>
+      'Das erste Gebäude sollte Nahrung, Produktion oder Gold stärken.';
+
+  @override
+  String get objectiveImproveThreeHexesTitle => 'Verbessere drei Felder';
+
+  @override
+  String get objectiveImproveThreeHexesHint =>
+      'Mehrere Verbesserungen verwandeln ein Startlager in eine Wirtschaft.';
+
+  @override
+  String get objectiveFoundThirdCityTitle => 'Gründe eine dritte Stadt';
+
+  @override
+  String get objectiveFoundThirdCityHint =>
+      'Eine dritte Siedlung schafft ein echtes Imperium und eine zweite Expansionsrichtung.';
+
+  @override
+  String get objectiveExploreRegionTitle => 'Region erkunden';
+
+  @override
+  String get objectiveExploreRegionHint =>
+      'Eine weitere Karte enthüllt Ressourcen, Rivalen und verteidigungswerte Orte.';
+
+  @override
+  String get objectiveBuildCombatForceTitle => 'Defensive Streitmacht aufbauen';
+
+  @override
+  String get objectiveBuildCombatForceHint =>
+      'Mehrere Truppen lassen dich Expansion schützen und Rivalen unter Druck setzen.';
+
+  @override
+  String get objectiveRaiseStabilityTitle => 'Stabilität wiederherstellen';
+
+  @override
+  String get objectiveRaiseStabilityHint =>
+      'Dein Reich ist überlastet. Errichte Ordnungsgebäude, erschließe Luxusgüter oder konsolidiere dich, bevor Unruhen ausbrechen.';
+
+  @override
+  String get objectiveHoldDominationTitle => 'Dominanz halten';
+
+  @override
+  String get objectiveHoldDominationHint =>
+      'Du liegst über der Kartenschwelle. Behalte die Kontrolle, bis der Countdown endet.';
+
+  @override
+  String get objectiveBreakDominationHoldTitle =>
+      'Dominanz eines Rivalen brechen';
+
+  @override
+  String get objectiveBreakDominationHoldHint =>
+      'Ein Rivale liegt über der Kartenschwelle. Nimm Gebiet ein, bevor er das Ziel hält.';
+
+  @override
+  String get objectiveHoldScoreLeadTitle => 'Führung halten';
+
+  @override
+  String get objectiveHoldScoreLeadHint =>
+      'Das Zuglimit ist nahe. Schütze deine Punktzahl und verliere deinen Vorsprung in den letzten Zügen nicht.';
+
+  @override
+  String get objectiveOvertakeScoreLeaderTitle => 'Punkteführer einholen';
+
+  @override
+  String get objectiveOvertakeScoreLeaderHint =>
+      'Das Zuglimit ist nahe. Du brauchst schnelles Punktewachstum oder einen schwächeren Führenden.';
+
+  @override
+  String get objectiveSecureMapObjectiveTitle => 'Kartenziel sichern';
+
+  @override
+  String get objectiveSecureMapObjectiveHint =>
+      'Halte eine Einheit oder Stadteinfluss auf dem Ziel, bis das Halten abgeschlossen ist.';
+
+  @override
+  String get objectiveBreakMapObjectiveHoldTitle =>
+      'Kartenziel des Rivalen brechen';
+
+  @override
+  String get objectiveBreakMapObjectiveHoldHint =>
+      'Ein Rivale hält ein Kartenziel. Bestreite den Dreiecksmarker, bevor das Halten abgeschlossen ist.';
+
+  @override
+  String get helpPopupsTitle => 'Hinweise';
+
+  @override
+  String get autoTurnHintTitle => 'Züge automatisch beenden';
+
+  @override
+  String get autoTurnHintBody =>
+      'Das automatische Beenden von Zügen schickt den Zug ab, wenn keine wichtigen Aktionen mehr übrig sind. Das automatische Abschließen von Aktionen kannst du separat in den Kartenoptionen steuern.';
+
+  @override
+  String get autoTurnHintEnableAction => 'Aktivieren';
+
+  @override
+  String get autoTurnHintDisableAction => 'Deaktivieren';
+
+  @override
+  String get autoTurnHintStatusOn => 'Aktiviert';
+
+  @override
+  String get autoTurnHintStatusOff => 'Deaktiviert';
+
+  @override
+  String get autoTurnHintMinimizedSubtitle =>
+      'Schneller Schalter für automatischen Zugablauf.';
+
+  @override
+  String get firstTurnTutorialPopupTitle => 'Tutorial';
+
+  @override
+  String get firstTurnTutorialPopupSubtitle => 'Anleitung für den ersten Zug';
+
+  @override
+  String researchImprovementName(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'farm': 'Bauernhof',
+      'riverFarm': 'Flussbauernhof',
+      'mine': 'Mine',
+      'lumberMill': 'Sägewerk',
+      'pasture': 'Weide',
+      'camp': 'Lager',
+      'quarry': 'Steinbruch',
+      'fishingBoats': 'Fischerboote',
+      'orchard': 'Obstgarten',
+      'plantation': 'Plantage',
+      'vineyard': 'Weinberg',
+      'tradingPost': 'Handelsposten',
+      'prospectorCamp': 'Prospektorenlager',
+      'horseRanch': 'Pferderanch',
+      'pearlDivers': 'Perlentaucher',
+      'coalShaft': 'Kohleschacht',
+      'oilWell': 'Ölquelle',
+      'bauxiteMine': 'Bauxitmine',
+      'uraniumMine': 'Uranmine',
+      'other': '$value',
+    });
+    return '$_temp0';
+  }
 }

@@ -4169,6 +4169,450 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'{value, select, troopsNearCities{Too many troops are positioned near my cities.} citiesTooClose{You are founding cities too close to my borders.} blockedRoutes{Your units are blocking my routes.} withdrawScouts{Please withdraw your scouts from my territory.} avoidEscalation{Our civilizations should avoid further escalation.} commonEnemy{A common enemy threatens us both.} expansionProvocation{Your expansion is seen as a provocation.} peacefulPraise{We value the peaceful relations between our peoples.} other{}}'**
   String diplomacyDispatchBody(String value);
+
+  /// No description provided for @turnCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 turns} =1{1 turn} other{{count} turns}}'**
+  String turnCountLabel(int count);
+
+  /// No description provided for @commonReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get commonReady;
+
+  /// No description provided for @turnEtaNoProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'no progress'**
+  String get turnEtaNoProgress;
+
+  /// No description provided for @technologyPrerequisitesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get technologyPrerequisitesNone;
+
+  /// No description provided for @technologyStateCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get technologyStateCompleted;
+
+  /// No description provided for @technologyStateInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get technologyStateInProgress;
+
+  /// No description provided for @technologyStateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get technologyStateAvailable;
+
+  /// No description provided for @technologyDetailsUnlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocks'**
+  String get technologyDetailsUnlocks;
+
+  /// No description provided for @technologyUnlockFieldImprovementCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Field improvement'**
+  String get technologyUnlockFieldImprovementCategory;
+
+  /// No description provided for @technologyBlockedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked by: {technology}'**
+  String technologyBlockedBy(String technology);
+
+  /// No description provided for @requirementTechnologyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Requires: {technology}'**
+  String requirementTechnologyName(String technology);
+
+  /// No description provided for @productionCategoryBuilding.
+  ///
+  /// In en, this message translates to:
+  /// **'Building'**
+  String get productionCategoryBuilding;
+
+  /// No description provided for @productionCategoryUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get productionCategoryUnit;
+
+  /// No description provided for @productionCategoryWonder.
+  ///
+  /// In en, this message translates to:
+  /// **'Wonder'**
+  String get productionCategoryWonder;
+
+  /// No description provided for @technologyUnlocksNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No direct unlocks'**
+  String get technologyUnlocksNone;
+
+  /// No description provided for @objectivesMenuClosePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Close objectives'**
+  String get objectivesMenuClosePrefix;
+
+  /// No description provided for @objectivesMenuOpenPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Objectives'**
+  String get objectivesMenuOpenPrefix;
+
+  /// No description provided for @objectivesMenuTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'{prefix}: {descriptor} - {title} ({progress}, {count})'**
+  String objectivesMenuTooltip(
+    String prefix,
+    String descriptor,
+    String title,
+    String progress,
+    String count,
+  );
+
+  /// No description provided for @objectivesMenuCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 objective} other{{count} objectives}}'**
+  String objectivesMenuCount(int count);
+
+  /// No description provided for @objectivesMenuBadgeScore.
+  ///
+  /// In en, this message translates to:
+  /// **'PTS'**
+  String get objectivesMenuBadgeScore;
+
+  /// No description provided for @objectivesMenuBadgeDomination.
+  ///
+  /// In en, this message translates to:
+  /// **'DOM'**
+  String get objectivesMenuBadgeDomination;
+
+  /// No description provided for @objectivesMenuDescriptorDomination.
+  ///
+  /// In en, this message translates to:
+  /// **'domination'**
+  String get objectivesMenuDescriptorDomination;
+
+  /// No description provided for @objectivesMenuDescriptorDominationThreat.
+  ///
+  /// In en, this message translates to:
+  /// **'domination threat'**
+  String get objectivesMenuDescriptorDominationThreat;
+
+  /// No description provided for @objectivesMenuDescriptorScoreLead.
+  ///
+  /// In en, this message translates to:
+  /// **'lead defense'**
+  String get objectivesMenuDescriptorScoreLead;
+
+  /// No description provided for @objectivesMenuDescriptorScorePressure.
+  ///
+  /// In en, this message translates to:
+  /// **'score pressure'**
+  String get objectivesMenuDescriptorScorePressure;
+
+  /// No description provided for @objectivesMenuDescriptorActiveObjective.
+  ///
+  /// In en, this message translates to:
+  /// **'active objective'**
+  String get objectivesMenuDescriptorActiveObjective;
+
+  /// No description provided for @objectiveChooseResearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose research'**
+  String get objectiveChooseResearchTitle;
+
+  /// No description provided for @objectiveChooseResearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your development direction before the first turn ends.'**
+  String get objectiveChooseResearchHint;
+
+  /// No description provided for @objectiveFoundCapitalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Found your first city'**
+  String get objectiveFoundCapitalTitle;
+
+  /// No description provided for @objectiveFoundCapitalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your settler should quickly turn good terrain into a capital.'**
+  String get objectiveFoundCapitalHint;
+
+  /// No description provided for @objectiveExploreNearbyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore nearby land'**
+  String get objectiveExploreNearbyTitle;
+
+  /// No description provided for @objectiveExploreNearbyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your warrior should reveal nearby resources and city sites.'**
+  String get objectiveExploreNearbyHint;
+
+  /// No description provided for @objectiveQueueWorkerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue a worker'**
+  String get objectiveQueueWorkerTitle;
+
+  /// No description provided for @objectiveQueueWorkerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A worker turns food and production on the map into a real advantage.'**
+  String get objectiveQueueWorkerHint;
+
+  /// No description provided for @objectiveImproveFirstHexTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Improve your first tile'**
+  String get objectiveImproveFirstHexTitle;
+
+  /// No description provided for @objectiveImproveFirstHexHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The first improvement should support food, production, or gold.'**
+  String get objectiveImproveFirstHexHint;
+
+  /// No description provided for @objectiveFoundSecondCityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Found a second city'**
+  String get objectiveFoundSecondCityTitle;
+
+  /// No description provided for @objectiveFoundSecondCityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A second settlement opens expansion without flooding the map with units.'**
+  String get objectiveFoundSecondCityHint;
+
+  /// No description provided for @objectiveBuildFirstBuildingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Build your first building'**
+  String get objectiveBuildFirstBuildingTitle;
+
+  /// No description provided for @objectiveBuildFirstBuildingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The first building should strengthen food, production, or gold.'**
+  String get objectiveBuildFirstBuildingHint;
+
+  /// No description provided for @objectiveImproveThreeHexesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Improve three tiles'**
+  String get objectiveImproveThreeHexesTitle;
+
+  /// No description provided for @objectiveImproveThreeHexesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Several improvements turn a starting camp into an economy.'**
+  String get objectiveImproveThreeHexesHint;
+
+  /// No description provided for @objectiveFoundThirdCityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Found a third city'**
+  String get objectiveFoundThirdCityTitle;
+
+  /// No description provided for @objectiveFoundThirdCityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A third settlement creates a true empire and a second expansion direction.'**
+  String get objectiveFoundThirdCityHint;
+
+  /// No description provided for @objectiveExploreRegionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore the region'**
+  String get objectiveExploreRegionTitle;
+
+  /// No description provided for @objectiveExploreRegionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A wider map reveals resources, rivals, and places worth defending.'**
+  String get objectiveExploreRegionHint;
+
+  /// No description provided for @objectiveBuildCombatForceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Build a defensive force'**
+  String get objectiveBuildCombatForceTitle;
+
+  /// No description provided for @objectiveBuildCombatForceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Several troops let you protect expansion and pressure rivals.'**
+  String get objectiveBuildCombatForceHint;
+
+  /// No description provided for @objectiveRaiseStabilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore stability'**
+  String get objectiveRaiseStabilityTitle;
+
+  /// No description provided for @objectiveRaiseStabilityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your empire is strained. Add order buildings, connect luxuries, or consolidate before it slips into unrest.'**
+  String get objectiveRaiseStabilityHint;
+
+  /// No description provided for @objectiveHoldDominationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold domination'**
+  String get objectiveHoldDominationTitle;
+
+  /// No description provided for @objectiveHoldDominationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You are above the map threshold. Keep control until the countdown ends.'**
+  String get objectiveHoldDominationHint;
+
+  /// No description provided for @objectiveBreakDominationHoldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Break a rival\'s domination'**
+  String get objectiveBreakDominationHoldTitle;
+
+  /// No description provided for @objectiveBreakDominationHoldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A rival is above the map threshold. Take territory before they hold the objective.'**
+  String get objectiveBreakDominationHoldHint;
+
+  /// No description provided for @objectiveHoldScoreLeadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the lead'**
+  String get objectiveHoldScoreLeadTitle;
+
+  /// No description provided for @objectiveHoldScoreLeadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The turn limit is close. Protect your score and avoid losing your edge in the final turns.'**
+  String get objectiveHoldScoreLeadHint;
+
+  /// No description provided for @objectiveOvertakeScoreLeaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Catch the score leader'**
+  String get objectiveOvertakeScoreLeaderTitle;
+
+  /// No description provided for @objectiveOvertakeScoreLeaderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The turn limit is close. You need fast score growth or a weaker leader.'**
+  String get objectiveOvertakeScoreLeaderHint;
+
+  /// No description provided for @objectiveSecureMapObjectiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure the map objective'**
+  String get objectiveSecureMapObjectiveTitle;
+
+  /// No description provided for @objectiveSecureMapObjectiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a unit or city influence on the objective until the hold completes.'**
+  String get objectiveSecureMapObjectiveHint;
+
+  /// No description provided for @objectiveBreakMapObjectiveHoldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Break the rival objective'**
+  String get objectiveBreakMapObjectiveHoldTitle;
+
+  /// No description provided for @objectiveBreakMapObjectiveHoldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A rival is holding a map objective. Contest the triangle marker before the hold completes.'**
+  String get objectiveBreakMapObjectiveHoldHint;
+
+  /// No description provided for @helpPopupsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hints'**
+  String get helpPopupsTitle;
+
+  /// No description provided for @autoTurnHintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto turn completion'**
+  String get autoTurnHintTitle;
+
+  /// No description provided for @autoTurnHintBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto turn completion submits the turn when no important actions remain. Auto action completion can be controlled separately in map options.'**
+  String get autoTurnHintBody;
+
+  /// No description provided for @autoTurnHintEnableAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable'**
+  String get autoTurnHintEnableAction;
+
+  /// No description provided for @autoTurnHintDisableAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable'**
+  String get autoTurnHintDisableAction;
+
+  /// No description provided for @autoTurnHintStatusOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get autoTurnHintStatusOn;
+
+  /// No description provided for @autoTurnHintStatusOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get autoTurnHintStatusOff;
+
+  /// No description provided for @autoTurnHintMinimizedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick toggle for automatic turn flow.'**
+  String get autoTurnHintMinimizedSubtitle;
+
+  /// No description provided for @firstTurnTutorialPopupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutorial'**
+  String get firstTurnTutorialPopupTitle;
+
+  /// No description provided for @firstTurnTutorialPopupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'First-turn guide'**
+  String get firstTurnTutorialPopupSubtitle;
+
+  /// No description provided for @researchImprovementName.
+  ///
+  /// In en, this message translates to:
+  /// **'{value, select, farm{Farm} riverFarm{River Farm} mine{Mine} lumberMill{Lumber Mill} pasture{Pasture} camp{Camp} quarry{Quarry} fishingBoats{Fishing Boats} orchard{Orchard} plantation{Plantation} vineyard{Vineyard} tradingPost{Trading Post} prospectorCamp{Prospector Camp} horseRanch{Horse Ranch} pearlDivers{Pearl Divers} coalShaft{Coal Shaft} oilWell{Oil Well} bauxiteMine{Bauxite Mine} uraniumMine{Uranium Mine} other{{value}}}'**
+  String researchImprovementName(String value);
 }
 
 class _AonwLocalizationsDelegate

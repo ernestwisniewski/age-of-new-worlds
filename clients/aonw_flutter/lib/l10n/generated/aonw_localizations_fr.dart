@@ -4606,4 +4606,300 @@ class AonwLocalizationsFr extends AonwLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String turnCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tours',
+      one: '1 tour',
+      zero: '0 tour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commonReady => 'Prêt';
+
+  @override
+  String get turnEtaNoProgress => 'Pas de progrès';
+
+  @override
+  String get technologyPrerequisitesNone => 'Aucune';
+
+  @override
+  String get technologyStateCompleted => 'Achevé';
+
+  @override
+  String get technologyStateInProgress => 'En cours';
+
+  @override
+  String get technologyStateAvailable => 'Disponible';
+
+  @override
+  String get technologyDetailsUnlocks => 'Déverrouillage';
+
+  @override
+  String get technologyUnlockFieldImprovementCategory =>
+      'Amélioration sur le terrain';
+
+  @override
+  String technologyBlockedBy(String technology) {
+    return 'Bloqué par: $technology';
+  }
+
+  @override
+  String requirementTechnologyName(String technology) {
+    return 'Nécessite: $technology';
+  }
+
+  @override
+  String get productionCategoryBuilding => 'Bâtiment';
+
+  @override
+  String get productionCategoryUnit => 'Unité';
+
+  @override
+  String get productionCategoryWonder => 'Merveille';
+
+  @override
+  String get technologyUnlocksNone => 'Aucun déverrouillage direct';
+
+  @override
+  String get objectivesMenuClosePrefix => 'Objectifs étroits';
+
+  @override
+  String get objectivesMenuOpenPrefix => 'Objectifs';
+
+  @override
+  String objectivesMenuTooltip(
+    String prefix,
+    String descriptor,
+    String title,
+    String progress,
+    String count,
+  ) {
+    return '$prefix: $descriptor - $title ($progress, $count)';
+  }
+
+  @override
+  String objectivesMenuCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count objectifs',
+      one: '1 objectif',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get objectivesMenuBadgeScore => 'PTS';
+
+  @override
+  String get objectivesMenuBadgeDomination => 'DOM';
+
+  @override
+  String get objectivesMenuDescriptorDomination => 'domination';
+
+  @override
+  String get objectivesMenuDescriptorDominationThreat => 'menace de domination';
+
+  @override
+  String get objectivesMenuDescriptorScoreLead => 'défense principale';
+
+  @override
+  String get objectivesMenuDescriptorScorePressure => 'pression nominale';
+
+  @override
+  String get objectivesMenuDescriptorActiveObjective => 'objectif actif';
+
+  @override
+  String get objectiveChooseResearchTitle => 'Choisir la recherche';
+
+  @override
+  String get objectiveChooseResearchHint =>
+      'Réglez votre direction de développement avant la fin du premier tour.';
+
+  @override
+  String get objectiveFoundCapitalTitle => 'Trouvé ta première ville';
+
+  @override
+  String get objectiveFoundCapitalHint =>
+      'Votre colon devrait rapidement transformer un bon terrain en capitale.';
+
+  @override
+  String get objectiveExploreNearbyTitle => 'Explorez les terres voisines';
+
+  @override
+  String get objectiveExploreNearbyHint =>
+      'Votre guerrier devrait révéler les ressources et les sites de la ville.';
+
+  @override
+  String get objectiveQueueWorkerTitle => 'Demander un travailleur';
+
+  @override
+  String get objectiveQueueWorkerHint =>
+      'Un travailleur transforme la nourriture et la production sur la carte en un véritable avantage.';
+
+  @override
+  String get objectiveImproveFirstHexTitle => 'Améliorez votre première tuile';
+
+  @override
+  String get objectiveImproveFirstHexHint =>
+      'La première amélioration devrait soutenir la nourriture, la production ou l\'or.';
+
+  @override
+  String get objectiveFoundSecondCityTitle => 'Trouvé une deuxième ville';
+
+  @override
+  String get objectiveFoundSecondCityHint =>
+      'Une seconde colonie ouvre l\'expansion sans inonder la carte avec des unités.';
+
+  @override
+  String get objectiveBuildFirstBuildingTitle =>
+      'Construisez votre premier bâtiment';
+
+  @override
+  String get objectiveBuildFirstBuildingHint =>
+      'Le premier bâtiment devrait renforcer la nourriture, la production ou l\'or.';
+
+  @override
+  String get objectiveImproveThreeHexesTitle => 'Améliorer trois tuiles';
+
+  @override
+  String get objectiveImproveThreeHexesHint =>
+      'Plusieurs améliorations transforment un camp de départ en économie.';
+
+  @override
+  String get objectiveFoundThirdCityTitle => 'Trouvé une troisième ville';
+
+  @override
+  String get objectiveFoundThirdCityHint =>
+      'Une troisième colonie crée un véritable empire et une deuxième direction d\'expansion.';
+
+  @override
+  String get objectiveExploreRegionTitle => 'Explorer la région';
+
+  @override
+  String get objectiveExploreRegionHint =>
+      'Une carte plus large révèle les ressources, les rivaux et les lieux à défendre.';
+
+  @override
+  String get objectiveBuildCombatForceTitle => 'Construire une force défensive';
+
+  @override
+  String get objectiveBuildCombatForceHint =>
+      'Plusieurs soldats vous permettent de protéger les rivaux d\'expansion et de pression.';
+
+  @override
+  String get objectiveRaiseStabilityTitle => 'Rétablir la stabilité';
+
+  @override
+  String get objectiveRaiseStabilityHint =>
+      'Votre empire est sous tension. Ajoutez des bâtiments d\'ordre, reliez des ressources de luxe ou consolidez-vous avant de sombrer dans les troubles.';
+
+  @override
+  String get objectiveHoldDominationTitle => 'Maintenez la domination';
+
+  @override
+  String get objectiveHoldDominationHint =>
+      'Vous êtes au-dessus du seuil de la carte. Gardez le contrôle jusqu\'à la fin du compte à rebours.';
+
+  @override
+  String get objectiveBreakDominationHoldTitle =>
+      'Briser la domination d\'un rival';
+
+  @override
+  String get objectiveBreakDominationHoldHint =>
+      'Un rival est au-dessus du seuil de la carte. Prenez le territoire avant qu\'ils ne tiennent l\'objectif.';
+
+  @override
+  String get objectiveHoldScoreLeadTitle => 'Tenez la tête';
+
+  @override
+  String get objectiveHoldScoreLeadHint =>
+      'La limite de tour est proche. Protégez votre score et évitez de perdre votre avantage lors des derniers tours.';
+
+  @override
+  String get objectiveOvertakeScoreLeaderTitle => 'Attrapez le leader du score';
+
+  @override
+  String get objectiveOvertakeScoreLeaderHint =>
+      'La limite de tour est proche. Il faut une croissance rapide des scores ou un leader plus faible.';
+
+  @override
+  String get objectiveSecureMapObjectiveTitle =>
+      'Sécuriser l\'objectif de la carte';
+
+  @override
+  String get objectiveSecureMapObjectiveHint =>
+      'Garder une unité ou une ville d\'influence sur l\'objectif jusqu\'à ce que la cale soit terminée.';
+
+  @override
+  String get objectiveBreakMapObjectiveHoldTitle => 'Briser l\'objectif rival';
+
+  @override
+  String get objectiveBreakMapObjectiveHoldHint =>
+      'Un rival tient un objectif de carte. Concourser le marqueur triangle avant la tenue complète.';
+
+  @override
+  String get helpPopupsTitle => 'Conseils';
+
+  @override
+  String get autoTurnHintTitle => 'Exécution automatique';
+
+  @override
+  String get autoTurnHintBody =>
+      'L\'achèvement automatique du tour soumet le tour quand il ne reste pas d\'actions importantes. L\'achèvement de l\'action automatique peut être contrôlé séparément dans les options de carte.';
+
+  @override
+  String get autoTurnHintEnableAction => 'Activer';
+
+  @override
+  String get autoTurnHintDisableAction => 'Désactiver';
+
+  @override
+  String get autoTurnHintStatusOn => 'Activé';
+
+  @override
+  String get autoTurnHintStatusOff => 'Handicapé';
+
+  @override
+  String get autoTurnHintMinimizedSubtitle =>
+      'Toggle rapide pour le flux de tour automatique.';
+
+  @override
+  String get firstTurnTutorialPopupTitle => 'Tutoriel';
+
+  @override
+  String get firstTurnTutorialPopupSubtitle => 'Guide du premier tour';
+
+  @override
+  String researchImprovementName(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'farm': 'Exploitation agricole',
+      'riverFarm': 'Ferme fluviale',
+      'mine': 'La mienne',
+      'lumberMill': 'Usine de bois',
+      'pasture': 'Pâturages',
+      'camp': 'Camp',
+      'quarry': 'Carrière',
+      'fishingBoats': 'Bateaux de pêche',
+      'orchard': 'verger',
+      'plantation': 'Plantation',
+      'vineyard': 'Vignoble',
+      'tradingPost': 'Poste de négociation',
+      'prospectorCamp': 'Camp de prospecteurs',
+      'horseRanch': 'Ranche de chevaux',
+      'pearlDivers': 'Perles plongeuses',
+      'coalShaft': 'Arbres de charbon',
+      'oilWell': 'Biens pétroliers',
+      'bauxiteMine': 'Mine de bauxite',
+      'uraniumMine': 'Mine d\'uranium',
+      'other': '$value',
+    });
+    return '$_temp0';
+  }
 }
