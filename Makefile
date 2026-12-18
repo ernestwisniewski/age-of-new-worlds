@@ -93,6 +93,11 @@ test-m2-visuals: toolchain-check
 	@cd $(FLUTTER_CLIENT) && $(FLUTTER) pub get --enforce-lockfile $(PUB_GET_FLAGS)
 	@cd $(FLUTTER_CLIENT) && $(FLUTTER) test --no-pub \
 		test/features/map/infrastructure/native_reference_maps_test.dart \
+		test/features/map/infrastructure/player_map_view_mapper_test.dart \
+		test/features/production/presentation/production_change_dialog_test.dart \
+		test/features/map/presentation/widgets/map_production_change_test.dart \
+		test/features/cities/presentation/city_artifacts_panel_test.dart \
+		test/game/city_health_bar_test.dart \
 		test/features/map/presentation/widgets/flame_static_map_golden_test.dart \
 		test/features/map/presentation/widgets/map_city_label_input_test.dart \
 		test/features/research/presentation/research_discovery_overlay_test.dart \

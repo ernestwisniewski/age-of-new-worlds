@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:aonw/game/presentation/engine/rendering_layers/artifacts/artifact_marker.dart';
+import 'package:aonw/game/presentation/engine/rendering_layers/city/city_marker.dart';
 import 'package:aonw/game/presentation/engine/rendering_layers/map/hover_intent_marker.dart';
 import 'package:aonw/game/presentation/engine/rendering_layers/overlays/fog_of_war_overlay.dart';
 import 'package:aonw/game/presentation/widgets/technology/technology_discovery_popup_overlay.dart';
@@ -49,6 +50,33 @@ Future<void> expectFrame(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('archived city health bars', () async {
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder);
+    // Compare the bar strip alone. Nameplate text is platform specific.
+    for (final (index, fraction) in <double>[1, .75, .5, .25, 0, 1].indexed) {
+      final marker = CityMarker(
+        position: Vector2.zero(),
+        colorValue: 0xff0080ff,
+        name: 'Gdańsk',
+        population: 7,
+        healthFraction: fraction,
+        selected: false,
+        reduceMotion: true,
+      );
+      addTearDown(marker.onRemove);
+      canvas.save();
+      canvas.translate(120.0 * (index % 3), 12.0 + 8 * (index ~/ 3));
+      canvas.clipRect(
+        const ui.Rect.fromLTWH(0, -12, 120, 8),
+        doAntiAlias: false,
+      );
+      marker.render(canvas);
+      canvas.restore();
+    }
+    await expectFrame(recorder, 360, 16, 'archived_city_health.png');
+  });
 
   test('archived objective sprites', () async {
     final recorder = ui.PictureRecorder();
