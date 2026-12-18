@@ -7,6 +7,7 @@ import 'package:aonw/game/domain/game_selection.dart';
 import 'package:aonw/game/domain/game_state.dart';
 import 'package:aonw/game/presentation/engine/game_renderer.dart';
 import 'package:aonw/game/presentation/providers.dart';
+import 'package:aonw/game/presentation/providers/hud/hud_minimized_popups_provider.dart';
 import 'package:aonw/game/presentation/widgets/hud/game_hud.dart';
 import 'package:aonw/game/presentation/widgets/resources/top_resource_strip.dart';
 import 'package:aonw/l10n/generated/app_localizations.dart';
@@ -272,7 +273,8 @@ void main() {
       final skip = find.byKey(const Key('firstTurnCoachmarks.skip'));
       await tester.tap(skip);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      // Wait for the three-second highlight after minimizing the tutorial.
+      await tester.pump(const Duration(seconds: 4));
       expect(skip, findsNothing);
       expect(
         find.byKey(const Key('gameHud.resource.singleRow')),
@@ -313,6 +315,27 @@ void _checkHud(WidgetTester tester, _Json data, String saveId) {
     listen: false,
   );
   final state = scope.read(gameStateProvider(saveId)).requireValue;
+  final minimized = scope
+      .read(hudMinimizedPopupsProvider)
+      .entriesForSave(saveId);
+  expect(
+    minimized.map((entry) => entry.id),
+    unorderedEquals([
+      'game.save.firstTurnTutorial',
+      'game.save.modeBanner.moveTargeting',
+    ]),
+  );
+  for (final (key, label, y) in [
+    ('gameOptions.helpPopupsButton', data['open-map-hints'], 148.0),
+    ('globalHud.action.objectives', data['open-objectives'], 196.0),
+  ]) {
+    final button = find.byKey(Key(key));
+    expect(tester.getTopLeft(button), Offset(8, y));
+    expect(
+      find.descendant(of: button, matching: find.text(label as String)),
+      findsOneWidget,
+    );
+  }
   expect(state.selectedUnitId, data['selected']);
   expect(state.moveCommandActive, data['moveTargeting']);
   final strip = tester.widget<TopResourceStrip>(find.byType(TopResourceStrip));
@@ -343,25 +366,28 @@ Future<void> _compare(RenderRepaintBoundary layer, String name) async {
     await File('${base}_archive.png').writeAsBytes(Uint8List.sublistView(png));
     final a = Uint8List.sublistView((await archive.toByteData())!);
     final b = Uint8List.sublistView((await current.toByteData())!);
-    for (final (label, start, end) in [
-      ('full', 0, current.height),
-      ('top', 0, 64),
-      ('bottom', 644, current.height),
+    for (final (label, left, start, right, end) in [
+      ('full', 0, 0, current.width, current.height),
+      ('top', 0, 0, current.width, 64),
+      ('bottom', 0, 644, current.width, current.height),
+      ('resources', 110, 8, 380, 48),
+      ('players', 334, 84, 382, 191),
+      ('hints', 37, 145, 55, 163),
+      ('objectives', 37, 193, 55, 211),
     ]) {
       var total = 0;
       var changed = 0;
-      final pixels = (end - start) * current.width;
-      for (
-        var index = start * current.width * 4;
-        index < end * current.width * 4;
-        index += 4
-      ) {
-        var difference = 0;
-        for (var i = index; i < index + 4; i++) {
-          difference += (a[i] - b[i]).abs();
+      final pixels = (end - start) * (right - left);
+      for (var y = start; y < end; y++) {
+        for (var x = left; x < right; x++) {
+          final index = (y * current.width + x) * 4;
+          var difference = 0;
+          for (var i = index; i < index + 4; i++) {
+            difference += (a[i] - b[i]).abs();
+          }
+          total += difference;
+          if (difference > 0) changed++;
         }
-        total += difference;
-        if (difference > 0) changed++;
       }
       final mean = (total / (pixels * 4)).toStringAsFixed(4);
       debugPrint(

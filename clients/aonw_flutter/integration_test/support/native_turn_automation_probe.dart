@@ -9,6 +9,7 @@ import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/infrastructure/engine_game_session_gateway.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/flame_map_viewport.dart';
+import 'package:aonw_flutter/features/onboarding/application/first_turn_guide_progress.dart';
 import 'package:aonw_flutter/features/research/read_model/research_view.dart';
 import 'package:aonw_flutter/features/settings/application/client_settings.dart';
 import 'package:aonw_flutter/features/settings/application/client_settings_store.dart';
@@ -19,7 +20,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:window_manager/window_manager.dart';
 
 final class NativeTurnAutomationProbe {
-  NativeTurnAutomationProbe(this.tester) {
+  NativeTurnAutomationProbe(this.tester, {FirstTurnGuideStore? guideStore}) {
     gateway = EngineGameSessionGateway(
       assets: rootBundle,
       sessionFactory: () async {
@@ -28,7 +29,10 @@ final class NativeTurnAutomationProbe {
         return _RecordedSession(native!, requests);
       },
     );
-    controller = MapPresentationController(capabilities: gateway.capabilities);
+    controller = MapPresentationController(
+      capabilities: gateway.capabilities,
+      guideStore: guideStore,
+    );
   }
 
   final WidgetTester tester;

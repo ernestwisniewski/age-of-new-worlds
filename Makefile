@@ -101,6 +101,10 @@ test-m2-visuals: toolchain-check
 		test/features/map/presentation/widgets/map_attack_toolbar_test.dart \
 		test/features/map/presentation/widgets/map_attack_toolbar_golden_test.dart \
 		test/features/resources/presentation/ \
+		test/features/objectives/presentation/active_objectives_test.dart \
+		test/features/players/presentation/ \
+		test/features/onboarding/presentation/map_hint_menu_test.dart \
+		test/features/map/presentation/widgets/map_hud_landscape_test.dart \
 		test/features/objectives/presentation/victory_guidance_test.dart \
 		test/game/static_map_layers_test.dart test/game/map_terrain_culling_test.dart \
 		test/game/map_path_regions_test.dart test/game/map_territory_culling_test.dart \

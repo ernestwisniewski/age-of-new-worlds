@@ -3,14 +3,17 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
+import 'package:aonw_flutter/design_system/widgets/aonw_hud_surface.dart';
 import 'package:aonw_flutter/features/artifacts/read_model/artifact_view.dart';
 import 'package:aonw_flutter/features/local_game/application/local_game_catalog.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/flame_map_viewport.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view_mode.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
+import 'package:aonw_flutter/features/onboarding/application/first_turn_guide_progress.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
 import 'package:aonw_flutter/game/map/map_sprite_catalog.dart';
+import 'package:flutter/foundation.dart' show ValueKey;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -43,9 +46,13 @@ void main() {
     for (final entry in LocalGameCatalog.entries) {
       final name = entry.mapId == 'aonw2_starter' ? 'starter' : entry.mapId;
       debugPrint('Capturing $name');
-      final probe = NativeTurnAutomationProbe(tester);
+      final probe = NativeTurnAutomationProbe(
+        tester,
+        guideStore: _GuideStore(),
+      );
       try {
         await openPackagedMap(probe, entry);
+        await probe.tap(const ValueKey('skip-first-turn-guide'));
         await probe.settings.update(
           probe.settings.settings.copyWith(reducedMotion: true),
         );
@@ -67,6 +74,31 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(tester.getRect(viewport), Offset.zero & _size);
         final state = _snapshot(probe, game, name);
+        for (final kind in [
+          'gold',
+          'science',
+          'stability',
+          'resources',
+          'turn',
+          'victory',
+        ]) {
+          final pill = find.byKey(ValueKey('resource-$kind'));
+          final rect = tester.getRect(pill);
+          expect(rect.center.dy, 27, reason: '$name $kind');
+          expect(rect.height, greaterThanOrEqualTo(44));
+          expect(rect.left, greaterThanOrEqualTo(84));
+          expect(rect.right, lessThanOrEqualTo(376));
+        }
+        for (final (key, badge, y) in [
+          ('open-map-hints', '2', 148.0),
+          ('open-objectives', '3', 196.0),
+        ]) {
+          final finder = find.byKey(ValueKey(key));
+          final button = tester.widget<AonwHudIconButton>(finder);
+          expect(button.badgeLabel, badge, reason: '$name $key');
+          expect(tester.getTopLeft(finder), Offset(8, y));
+          state[key] = button.badgeLabel;
+        }
         final layer =
             tester.binding.renderViews.single.debugLayer! as OffsetLayer;
         final base = '$_output/hud_$name';
@@ -166,4 +198,17 @@ Map<String, Object?> _snapshot(
           {'id': item.id, 'type': item.kind.name, ..._hex(coordinate)},
     ],
   };
+}
+
+// Start a new tutorial for each capture without writing user preferences.
+final class _GuideStore implements FirstTurnGuideStore {
+  @override
+  Future<Map<String, FirstTurnGuideProgress>> load(String sessionKey) async =>
+      const {};
+
+  @override
+  Future<void> save(
+    String sessionKey,
+    Map<String, FirstTurnGuideProgress> progress,
+  ) async {}
 }
