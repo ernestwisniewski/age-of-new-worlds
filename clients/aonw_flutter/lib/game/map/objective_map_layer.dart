@@ -4,16 +4,19 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../design_system/aonw_tokens.dart';
 import '../../features/map/presentation/map_palette.dart';
 import '../../features/map/read_model/map_view.dart';
+import '../../features/map/read_model/player_map_view.dart';
+import '../../features/map/read_model/player_victory_view.dart';
 import 'map_canvas_clip.dart';
+import 'map_marker_density.dart';
 import 'static_map_layers.dart';
 
-/// Static authored objective markers for the current map.
-///
-/// This layer deliberately knows nothing about ownership, hold progress or victory
-/// counters. Those are authoritative engine concerns and are not part of the map
-/// contract consumed here.
+part 'objective_marker_painter.dart';
+
+/// Authored sites become visible on discovery. Only the recipient projection
+/// can supply a controller, contest or hold progress.
 final class MapObjectiveLayerComponent extends Component with HasVisibility {
   MapObjectiveLayerComponent() : super(priority: 43) {
     isVisible = false;
@@ -23,149 +26,141 @@ final class MapObjectiveLayerComponent extends Component with HasVisibility {
   ({String mapId, String contentHash})? _mapIdentity;
   var _createdCount = 0;
   var _removedCount = 0;
+  double _scale = 1;
+  double _elapsed = 0;
+  bool _reducedMotion = false;
 
   @visibleForTesting
   int get debugObjectiveCount => _objectivesById.length;
-
   @visibleForTesting
   int get debugCreatedCount => _createdCount;
-
   @visibleForTesting
   int get debugRemovedCount => _removedCount;
-
   @visibleForTesting
-  int get debugSharedPaintCount => MapObjectiveComponent.sharedPaintCount;
-
+  int get debugSharedPaintCount => _ObjectivePainter.sharedPaintCount;
   @visibleForTesting
   MapObjectiveComponent? debugComponentForObjective(String objectiveId) =>
       _objectivesById[objectiveId];
 
-  void applyMap(MapView map, MapStaticRenderCache cache) {
-    final identity = (mapId: map.mapId, contentHash: map.contentHash);
-    if (_mapIdentity == identity) return;
-    clearLayer();
-    _mapIdentity = identity;
-    for (final objective in map.objectives) {
-      final center = cache.projection.hexTopFaceCenter(objective.coordinate);
-      final component = MapObjectiveComponent(
-        objective: objective,
-        center: ui.Offset(center.x, center.y - 31),
+  void setMarkerZoom(double zoom) {
+    final scale = MapMarkerDensity(zoom).badgeScale;
+    if (scale == _scale) return;
+    _scale = scale;
+    for (final marker in _objectivesById.values) {
+      marker.scale.setAll(scale);
+    }
+  }
+
+  void setReducedMotion(bool enabled) {
+    _reducedMotion = enabled;
+    if (enabled) {
+      _elapsed = 0;
+      for (final marker in _objectivesById.values) {
+        marker._pulse = 0.5;
+      }
+    }
+  }
+
+  bool hasVisibleMarkers(ui.Rect bounds) =>
+      isVisible &&
+      _objectivesById.values.any(
+        (marker) => bounds.overlaps(marker._worldBounds),
       );
-      _objectivesById[objective.id] = component;
-      add(component);
-      _createdCount += 1;
+
+  void advancePulse(double dt) {
+    if (_reducedMotion || !dt.isFinite || dt <= 0) return;
+    _elapsed = (_elapsed + dt) % 1.4;
+    final value = 0.5 + 0.5 * math.sin(_elapsed / 1.4 * math.pi * 2);
+    for (final marker in _objectivesById.values) {
+      marker._pulse = value;
+    }
+  }
+
+  void applyMap(MapView map, MapStaticRenderCache cache, PlayerMapView player) {
+    final identity = (mapId: map.mapId, contentHash: map.contentHash);
+    if (_mapIdentity != identity) {
+      clearLayer();
+      _mapIdentity = identity;
+    }
+    for (final objective in map.objectives) {
+      final hex = objective.coordinate;
+      final visibility = player.fog.visibilityAt(hex);
+      if (visibility == MapFogVisibilityView.hidden) {
+        _remove(objective.id);
+        continue;
+      }
+      final visible = visibility == MapFogVisibilityView.visible;
+      final center = cache.projection.hexTopFaceCenter(hex);
+      final occupied = visible && player.unitsAt(hex).isNotEmpty;
+      final marker = _objectivesById.putIfAbsent(objective.id, () {
+        final created = MapObjectiveComponent._(objective);
+        add(created);
+        _createdCount++;
+        return created;
+      });
+      marker.position.setValues(
+        center.x + (occupied ? 22 : 0),
+        center.y - (occupied ? 49 : 31),
+      );
+      marker.scale.setAll(_scale);
+      final progress = visible
+          ? player.victory.mapObjectives
+                .where((entry) => entry.objectiveId == objective.id)
+                .firstOrNull
+          : null;
+      marker._painter.update(progress, player.participants);
     }
     isVisible = _objectivesById.isNotEmpty;
   }
 
+  void _remove(String id) {
+    final marker = _objectivesById.remove(id);
+    if (marker == null) return;
+    marker.isVisible = false;
+    marker.removeFromParent();
+    _removedCount++;
+  }
+
   void clearLayer() {
-    for (final component in _objectivesById.values) {
-      component.removeFromParent();
-      _removedCount += 1;
+    for (final id in _objectivesById.keys.toList()) {
+      _remove(id);
     }
-    _objectivesById.clear();
     _mapIdentity = null;
+    _elapsed = 0;
     isVisible = false;
   }
 }
 
-final class MapObjectiveComponent extends PositionComponent {
-  MapObjectiveComponent({
-    required MapObjectiveView objective,
-    required ui.Offset center,
-  }) : _objective = objective,
-       super(
-         position: Vector2(center.dx, center.dy),
-         size: Vector2.all(_diameter),
-         anchor: Anchor.center,
-       );
+final class MapObjectiveComponent extends PositionComponent with HasVisibility {
+  MapObjectiveComponent._(this._objective)
+    : _painter = _ObjectivePainter(_objective),
+      super(size: Vector2(38, 36), anchor: Anchor.center);
 
-  static const _diameter = 34.0;
-  static final ui.Paint _ruinsPaint = ui.Paint()
-    ..color = MapPalette.objectiveRuins;
-  static final ui.Paint _strategicPassPaint = ui.Paint()
-    ..color = MapPalette.objectiveStrategicPass;
-  static final ui.Paint _holySitePaint = ui.Paint()
-    ..color = MapPalette.objectiveHolySite;
-  static final ui.Paint _legendaryResourcePaint = ui.Paint()
-    ..color = MapPalette.objectiveLegendaryResource;
-  static final ui.Paint _outlinePaint = ui.Paint()
-    ..color = MapPalette.objectiveOutline
-    ..style = ui.PaintingStyle.stroke
-    ..strokeWidth = 2;
-  static const sharedPaintCount = 5;
-  static const _visualBounds = ui.Rect.fromLTWH(0, 0, _diameter, _diameter);
-  static final _paths = {
-    for (final type in MapObjectiveType.values) type: _buildPath(type),
-  };
-
+  // The widest glow is 47 units across with a 9-unit blur.
+  static const _visualBounds = ui.Rect.fromLTRB(-33, -17, 71, 69);
   final MapObjectiveView _objective;
+  final _ObjectivePainter _painter;
   var _paintCount = 0;
+  double _pulse = 0.5;
+
+  ui.Rect get _worldBounds => ui.Rect.fromLTRB(
+    position.x - 52 * scale.x,
+    position.y - 35 * scale.y,
+    position.x + 52 * scale.x,
+    position.y + 51 * scale.y,
+  );
 
   @visibleForTesting
   int get debugPaintCount => _paintCount;
-
   @visibleForTesting
   MapObjectiveView get debugObjective => _objective;
+  @visibleForTesting
+  double get debugPulse => _pulse;
 
   @override
   void render(ui.Canvas canvas) {
     if (!mapCanvasClipBounds(canvas).overlaps(_visualBounds)) return;
     _paintCount++;
-    final path = _paths[_objective.type]!;
-    final paint = switch (_objective.type) {
-      MapObjectiveType.ruins => _ruinsPaint,
-      MapObjectiveType.strategicPass => _strategicPassPaint,
-      MapObjectiveType.holySite => _holySitePaint,
-      MapObjectiveType.legendaryResource => _legendaryResourcePaint,
-    };
-    canvas.drawPath(path, paint);
-    canvas.drawPath(path, _outlinePaint);
-  }
-
-  static ui.Path _buildPath(MapObjectiveType type) {
-    const center = ui.Offset(_diameter / 2, _diameter / 2);
-    return switch (type) {
-      MapObjectiveType.ruins => _diamond(center),
-      MapObjectiveType.strategicPass => _triangle(center),
-      MapObjectiveType.holySite => _circle(center),
-      MapObjectiveType.legendaryResource => _star(center),
-    };
-  }
-
-  static ui.Path _diamond(ui.Offset center) => ui.Path()
-    ..moveTo(center.dx, 3)
-    ..lineTo(_diameter - 3, center.dy)
-    ..lineTo(center.dx, _diameter - 3)
-    ..lineTo(3, center.dy)
-    ..close();
-
-  static ui.Path _triangle(ui.Offset center) => ui.Path()
-    ..moveTo(center.dx, 3)
-    ..lineTo(_diameter - 3, _diameter - 4)
-    ..lineTo(3, _diameter - 4)
-    ..close();
-
-  static ui.Path _circle(ui.Offset center) =>
-      ui.Path()..addOval(ui.Rect.fromCircle(center: center, radius: 13));
-
-  static ui.Path _star(ui.Offset center) {
-    const outer = 14.0;
-    const inner = 6.0;
-    final path = ui.Path();
-    for (var point = 0; point < 10; point++) {
-      final angle = -math.pi / 2 + point * math.pi / 5;
-      final radius = point.isEven ? outer : inner;
-      final offset = ui.Offset(
-        center.dx + radius * math.cos(angle),
-        center.dy + radius * math.sin(angle),
-      );
-      if (point == 0) {
-        path.moveTo(offset.dx, offset.dy);
-      } else {
-        path.lineTo(offset.dx, offset.dy);
-      }
-    }
-    return path..close();
+    _painter.paint(canvas, _pulse);
   }
 }

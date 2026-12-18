@@ -12,6 +12,59 @@ extension AonwFlameGameEffects on AonwFlameGame {
     return (_commandEffectsCompletion ??= Completer<void>()).future;
   }
 
+  void _synchronizeGameLoop() {
+    final keyboardActive = _keyboardPanX != 0 || _keyboardPanY != 0;
+    if (_viewportActive &&
+        (_continuousRendering ||
+            _effectsActive ||
+            _hasAmbientAnimation ||
+            _eraTintActive ||
+            _eventFeedbackActive ||
+            _cameraActive ||
+            _foundingPreviewActive ||
+            keyboardActive)) {
+      resumeEngine();
+    } else {
+      pauseEngine();
+    }
+  }
+
+  void _setFoundingPreviewActive(bool active) {
+    if (_disposed || _foundingPreviewActive == active) return;
+    _foundingPreviewActive = active;
+    _synchronizeGameLoop();
+  }
+
+  // Share one low-frequency redraw across visible badges. Keeping these
+  // separate from command effects lets the Flame loop sleep between frames.
+  void _syncAmbientFrames() {
+    if (_disposed || !_viewportActive || !isAttached || _reducedMotion) {
+      _stopAmbientFrames();
+      return;
+    }
+    final bounds = mapCamera.visibleWorldBounds;
+    if (!world.objectiveLayer.hasVisibleMarkers(bounds) &&
+        !world.artifactLayer.hasVisibleMarkers(bounds)) {
+      _stopAmbientFrames();
+      return;
+    }
+    if (_ambientTimer != null) return;
+    var lastTick = 0;
+    const interval = Duration(milliseconds: 50);
+    _ambientTimer = Timer.periodic(interval, (timer) {
+      final dt = (timer.tick - lastTick) * interval.inMilliseconds / 1000;
+      lastTick = timer.tick;
+      world.objectiveLayer.advancePulse(dt);
+      world.artifactLayer.advancePulse(dt);
+      _requestInputFrame();
+    });
+  }
+
+  void _stopAmbientFrames() {
+    _ambientTimer?.cancel();
+    _ambientTimer = null;
+  }
+
   bool get _hasAmbientAnimation =>
       _cloudsActive || _productionActive || _routeActive;
 
@@ -34,6 +87,9 @@ extension AonwFlameGameEffects on AonwFlameGame {
     world.effectHost.setReducedMotion(enabled);
     world.unitLayer.setReducedMotion(enabled);
     world.cityLayer.setReducedMotion(enabled);
+    world.objectiveLayer.setReducedMotion(enabled);
+    world.artifactLayer.setReducedMotion(enabled);
+    _syncAmbientFrames();
     world.routeLayer.setReducedMotion(enabled);
     world.cloudLayer.setReducedMotion(enabled);
     world.eraTintLayer.setReducedMotion(enabled);

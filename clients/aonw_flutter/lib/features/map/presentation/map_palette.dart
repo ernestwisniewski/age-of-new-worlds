@@ -50,9 +50,6 @@ abstract final class MapPalette {
   static const controlledCity = Color(0xFFF4C95D);
   static const foreignCity = Color(0xFFCE6A85);
   static const cityOutline = Color(0xFF402A23);
-  static const artifact = Color(0xFFB388FF);
-  static const artifactExcavation = Color(0xFFFFD166);
-  static const artifactOutline = Color(0xFF291B3A);
   static const fogHidden = Color(0xFF000000);
   static const fogDiscovered = Color(0x80000000);
   static const elevationWallBottom = Color(0xFF111820);
@@ -78,11 +75,7 @@ abstract final class MapPalette {
     elevationWallHighlight,
     0.20,
   )!;
-  static const objectiveRuins = Color(0xFFB8A58A);
-  static const objectiveStrategicPass = Color(0xFFE76F51);
-  static const objectiveHolySite = Color(0xFFE8D272);
-  static const objectiveLegendaryResource = Color(0xFF7FDBB6);
-  static const objectiveOutline = Color(0xFF17242D);
+  static const objectiveComplete = Color(0xFFC9F4B9);
 
   static const _terrain = {
     MapTerrain.ocean: Color(0xFF1A6691),

@@ -10,6 +10,8 @@ extension AonwFlameGameCamera on AonwFlameGame {
   void _handleMapCameraTransform(MapCameraTransform transform) {
     world.cityProductionLayer.applyCamera(transform);
     world.cityLayer.setMarkerZoom(transform.zoom);
+    world.objectiveLayer.setMarkerZoom(transform.zoom);
+    world.artifactLayer.setMarkerZoom(transform.zoom);
     world.unitLayer.setMarkerZoom(
       transform.zoom,
       compactPortrait:
@@ -26,6 +28,7 @@ extension AonwFlameGameCamera on AonwFlameGame {
       zoom: mapCamera.zoom,
     );
     world.routeLayer.applyViewport(bounds);
+    _syncAmbientFrames();
   }
 
   void setCinematicCamera(bool enabled) {

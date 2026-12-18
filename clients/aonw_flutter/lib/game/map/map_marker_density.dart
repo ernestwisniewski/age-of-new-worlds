@@ -13,6 +13,9 @@ final class MapMarkerDensity {
 
   double get worldScale =>
       zoom >= 0.55 ? 1 : (0.55 / zoom).clamp(1.0, 2.75).toDouble();
+  // The archived artifact and objective badges capped the shared density scale.
+  double get badgeScale =>
+      zoom.isFinite && zoom > 0 ? worldScale.clamp(1.0, 2.4) : 1;
   double get spriteScale => 1 - 0.32 * ((1 - zoom) / 0.2).clamp(0.0, 1.0);
   bool get showState => zoom >= (compactPortrait ? 0.75 : 0.65);
   double get _emphasis => ((1 - zoom) / 0.65).clamp(0.0, 1.0).toDouble();

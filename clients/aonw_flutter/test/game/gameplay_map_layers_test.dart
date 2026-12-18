@@ -302,7 +302,7 @@ void main() {
       expect(stable!.debugObjective, same(ruins));
       expect(layer.debugCreatedCount, 2);
       expect(layer.debugRemovedCount, 0);
-      expect(layer.debugSharedPaintCount, 5);
+      expect(layer.debugSharedPaintCount, 6);
 
       game.clearScene();
       game.update(0);
@@ -399,7 +399,7 @@ void main() {
       );
       expect(game.world.artifactLayer.debugCreatedCount, 1);
       expect(game.world.artifactLayer.debugUpdatedCount, 1);
-      expect(game.world.artifactLayer.debugSharedPaintCount, 4);
+      expect(game.world.artifactLayer.debugSharedPaintCount, 7);
 
       const carried = WorldArtifactView(
         id: artifactId,

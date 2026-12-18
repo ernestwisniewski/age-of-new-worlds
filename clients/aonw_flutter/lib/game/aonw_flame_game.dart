@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:flame/components.dart';
+import 'package:flame/components.dart' hide Timer;
 import 'package:flame/game.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
@@ -118,6 +118,7 @@ base class AonwFlameGame extends FlameGame<AonwWorld>
   var _removeCount = 0;
   var _disposed = false;
   var _viewportActive = false;
+  Timer? _ambientTimer;
   var _continuousRendering = false;
   var _effectsActive = false;
   var _cloudsActive = false;
@@ -166,6 +167,7 @@ base class AonwFlameGame extends FlameGame<AonwWorld>
     world.replaceScene(snapshot);
     _setFoundingPreviewActive(world.cityFoundingPreviewLayer.isVisible);
     _synchronizeMapCamera(previous, snapshot);
+    _syncAmbientFrames();
     _requestInputFrame();
   }
 
@@ -177,6 +179,7 @@ base class AonwFlameGame extends FlameGame<AonwWorld>
 
   @override
   void clearScene() {
+    _stopAmbientFrames();
     world.clearScene();
     _zoom.value = null;
     _setFoundingPreviewActive(false);
@@ -195,6 +198,7 @@ base class AonwFlameGame extends FlameGame<AonwWorld>
     world.cloudLayer.setViewportActive(active);
     world.cityProductionLayer.setViewportActive(active);
     world.unitLayer.setViewportActive(active);
+    _syncAmbientFrames();
     world.routeLayer.setViewportActive(active);
     inputSurface.setEnabled(active);
     if (!active) {
@@ -285,29 +289,6 @@ base class AonwFlameGame extends FlameGame<AonwWorld>
     required double deltaY,
   }) => inputSurface.handleScroll(focalPoint: focalPoint, deltaY: deltaY);
 
-  void _synchronizeGameLoop() {
-    final keyboardActive = _keyboardPanX != 0 || _keyboardPanY != 0;
-    if (_viewportActive &&
-        (_continuousRendering ||
-            _effectsActive ||
-            _hasAmbientAnimation ||
-            _eraTintActive ||
-            _eventFeedbackActive ||
-            _cameraActive ||
-            _foundingPreviewActive ||
-            keyboardActive)) {
-      resumeEngine();
-    } else {
-      pauseEngine();
-    }
-  }
-
-  void _setFoundingPreviewActive(bool active) {
-    if (_disposed || _foundingPreviewActive == active) return;
-    _foundingPreviewActive = active;
-    _synchronizeGameLoop();
-  }
-
   @override
   Future<void> onLoad() async {
     await super.onLoad();
@@ -359,8 +340,15 @@ base class AonwFlameGame extends FlameGame<AonwWorld>
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (_disposed || !isAttached) return;
       if (paused) update(0);
+      _syncAmbientFrames();
       _synchronizeGameLoop();
     });
+  }
+
+  @override
+  void onDetach() {
+    _stopAmbientFrames();
+    super.onDetach();
   }
 
   @override

@@ -199,7 +199,7 @@ final class AonwWorld extends World implements FlameSceneSink {
       snapshot.interaction,
       snapshot.player,
     );
-    objectiveLayer.applyMap(snapshot.map, cache);
+    objectiveLayer.applyMap(snapshot.map, cache, snapshot.player);
     cityLayer.applyPatch(patch, cache);
     artifactLayer.applyPatch(patch, cache);
     unitLayer.applyPatch(patch, cache);
