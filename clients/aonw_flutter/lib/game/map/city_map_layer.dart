@@ -46,7 +46,9 @@ final class MapCityLayerComponent extends Component with HasVisibility {
   void setReducedMotion(bool enabled) {
     _reducedMotion = enabled;
     for (final city in _citiesById.values) {
-      city._pulse.reducedMotion = enabled;
+      city._pulse
+        ..reducedMotion = enabled
+        ..update(0);
     }
   }
 
@@ -96,22 +98,27 @@ final class MapCityLayerComponent extends Component with HasVisibility {
     }
     for (final city in patch.cityUpserts) {
       final center = _center(cache, city);
+      // Archived per-tile order. A lower row or a later column paints over
+      // its neighbour regardless of which city entered sight first.
+      final priority = city.center.row * cache.identity.cols + city.center.col;
       final existing = _citiesById[city.id];
       if (existing == null) {
         final component = MapCityComponent(
           city: city,
           actorPlayerId: patch.snapshot.player.actorPlayerId,
           center: center,
-        );
+        )..priority = priority;
         _citiesById[city.id] = component;
         add(component);
         _createdCount += 1;
       } else {
-        existing.applyCity(
-          city,
-          actorPlayerId: patch.snapshot.player.actorPlayerId,
-          center: center,
-        );
+        existing
+          ..priority = priority
+          ..applyCity(
+            city,
+            actorPlayerId: patch.snapshot.player.actorPlayerId,
+            center: center,
+          );
         _updatedCount += 1;
       }
     }
@@ -133,6 +140,7 @@ final class MapCityLayerComponent extends Component with HasVisibility {
           cityId,
     };
     final selection = patch.snapshot.interaction.city?.cityId;
+    final highlightedOwner = _citiesById[selection]?._city.ownerPlayerId;
     for (final marker in _citiesById.values) {
       final city = marker._city;
       marker.scale.setAll(_worldScale);
@@ -141,9 +149,12 @@ final class MapCityLayerComponent extends Component with HasVisibility {
           (marker._controlled
               ? MapPalette.controlledCity
               : MapPalette.foreignCity);
+      // Like the territory borders, every disclosed city in the selected
+      // empire shares the highlight. Reset hidden pulses even when paused.
       marker._pulse
-        ..active = city.id == selection
-        ..reducedMotion = _reducedMotion;
+        ..active = city.ownerPlayerId == highlightedOwner
+        ..reducedMotion = _reducedMotion
+        ..update(0);
       marker._storedArtifact = storage.contains(city.id);
     }
   }
@@ -280,7 +291,12 @@ final class MapCityComponent extends PositionComponent
     _sprite.setVisible(clip.overlaps(_visualBounds.inflate(128)));
     if (!clip.overlaps(_visualBounds)) return;
     _paintCount++;
-    canvas.drawPath(_path, _surface);
+    // Clip the backing and sprite together so their lower edges share the
+    // same coverage at the fractional projected hex height.
+    canvas
+      ..save()
+      ..clipPath(_path)
+      ..drawRect(_bounds, _surface);
     final frame = _sprite.frame;
     if (frame == null) {
       AonwToolbarIconData.cityFilled.paint(
@@ -290,8 +306,9 @@ final class MapCityComponent extends PositionComponent
         topLeft: _bounds.center.translate(-17, -17),
       );
     } else {
-      MapSpritePainter.paint(canvas, frame, destination: _bounds, clip: _path);
+      MapSpritePainter.paint(canvas, frame, destination: _bounds);
     }
+    canvas.restore();
     if (_pulse.active) {
       canvas
         ..drawPath(_path, _glow)

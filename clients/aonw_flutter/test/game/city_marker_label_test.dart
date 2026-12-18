@@ -15,6 +15,70 @@ import '../support/map_test_fixture.dart';
 
 void main() {
   testWithGame<AonwFlameGame>(
+    'the selected empire shares the rim and label pulse until ownership changes',
+    AonwFlameGame.new,
+    (game) async {
+      final selected = testCityView(id: 'city');
+      final sibling = testCityView(id: 'second', center: (col: 2, row: 1));
+      final foreign = testCityView(
+        id: 'foreign',
+        center: (col: 0, row: 0),
+        ownerPlayerId: 'other',
+        owned: false,
+      );
+      final scene = testMapScene(cities: [selected, sibling, foreign]);
+      game.replaceScene(_snapshot(scene));
+      await game.ready();
+      final layer = game.world.cityLayer;
+      final first = layer.debugComponentForCity('city')!;
+      final second = layer.debugComponentForCity('second')!;
+      final other = layer.debugComponentForCity('foreign')!;
+      final normal = await _render(second);
+      game.replaceScene(_snapshot(scene, select: true));
+      expect(layer.debugUpdatedCount, 0);
+      expect(first.debugSelected, isTrue);
+      expect(second.debugSelected, isTrue);
+      expect(other.debugSelected, isFalse);
+      expect(await _render(second), isNot(orderedEquals(normal)));
+      const quarterPeriod = 1.15 / 4;
+      first.update(quarterPeriod);
+      second.update(quarterPeriod);
+      expect(first.debugPulse, closeTo(1, 1e-8));
+      expect(second.debugPulse, first.debugPulse);
+      game.replaceScene(_snapshot(scene, select: true));
+      expect(second.debugPulse, closeTo(1, 1e-8));
+      game.setReducedMotion(true);
+      expect(second.debugSelected, isTrue);
+      expect(second.debugPulse, 0);
+      game.setReducedMotion(false);
+      expect(second.debugPulse, 0.5);
+
+      final captured = testCityView(
+        id: selected.id,
+        ownerPlayerId: 'other',
+        owned: false,
+      );
+      game.replaceScene(
+        _snapshot(
+          testMapScene(cities: [captured, sibling, foreign]),
+          select: true,
+        ),
+      );
+      expect(first.debugPopulation, isNull);
+      expect(first.debugSelected, isTrue);
+      expect(other.debugSelected, isTrue);
+      expect(second.debugSelected, isFalse);
+      expect(await _render(second), orderedEquals(normal));
+
+      game.replaceScene(
+        _snapshot(testMapScene(cities: [sibling, foreign]), select: true),
+      );
+      expect(second.debugSelected, isFalse);
+      expect(other.debugSelected, isFalse);
+    },
+  );
+
+  testWithGame<AonwFlameGame>(
     'updates the visible label and transaction-independent artifact and selection',
     AonwFlameGame.new,
     (game) async {
@@ -169,24 +233,26 @@ void main() {
   );
 
   testWithGame<AonwFlameGame>(
-    'overlapping cities resolve in reverse paint order, including sprite occlusion',
+    'overlapping cities paint by row then column even in reverse discovery order',
     AonwFlameGame.new,
     (game) async {
-      final back = testCityView(id: 'back');
-      final front = testCityView(id: 'front', center: (col: 0, row: 1));
-      game.replaceScene(_snapshot(testMapScene(cities: [back, front])));
+      final far = testCityView(id: 'far', center: (col: 2, row: 0));
+      final back = testCityView(id: 'back', center: (col: 0, row: 1));
+      final front = testCityView(id: 'front', center: (col: 1, row: 1));
+      game.replaceScene(_snapshot(testMapScene(cities: [front, back, far])));
       await game.ready();
       final layer = game.world.cityLayer;
       final lower = layer.debugComponentForCity('back')!;
       final upper = layer.debugComponentForCity('front')!;
       final center = _labelCenter(lower);
+      layer.debugComponentForCity('far')!.position.setFrom(lower.position);
       upper.position.setFrom(lower.position);
       _paintLayer(layer);
       expect(layer.cityIdAtLabel(center), 'front');
       upper.position.setValues(center.dx, center.dy);
       _paintLayer(layer);
       expect(layer.cityIdAtLabel(center), isNull);
-      game.replaceScene(_snapshot(testMapScene(cities: [back])));
+      game.replaceScene(_snapshot(testMapScene(cities: [far, back])));
       expect(layer.cityIdAtLabel(center), 'back');
     },
   );
