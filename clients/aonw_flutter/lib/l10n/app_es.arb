@@ -1496,6 +1496,8 @@
       }
     }
   },
+  "unitSelectionMovementSubtitle": "Mover {movement}",
+  "unitSelectionMovementHpSubtitle": "Mover {movement} • PV {hp}/{maxHp}",
   "unitDetailsMovement": "Movimiento",
   "unitDetailsCombat": "Combate",
   "unitDetailsPace": "Ritmo",

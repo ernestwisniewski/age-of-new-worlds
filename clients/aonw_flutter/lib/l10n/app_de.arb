@@ -1496,6 +1496,8 @@
       }
     }
   },
+  "unitSelectionMovementSubtitle": "Bewegung {movement}",
+  "unitSelectionMovementHpSubtitle": "Bewegung {movement} • LP {hp}/{maxHp}",
   "unitDetailsMovement": "Bewegung",
   "unitDetailsCombat": "Kampf",
   "unitDetailsPace": "Tempo",

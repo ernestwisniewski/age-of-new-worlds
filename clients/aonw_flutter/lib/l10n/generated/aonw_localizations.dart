@@ -3463,6 +3463,18 @@ abstract class AonwLocalizations {
   /// **'+{amount} gold'**
   String wonderDetailsGrantGold(int amount);
 
+  /// No description provided for @unitSelectionMovementSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {movement}'**
+  String unitSelectionMovementSubtitle(String movement);
+
+  /// No description provided for @unitSelectionMovementHpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {movement} • HP {hp}/{maxHp}'**
+  String unitSelectionMovementHpSubtitle(String movement, int hp, int maxHp);
+
   /// No description provided for @unitDetailsMovement.
   ///
   /// In en, this message translates to:

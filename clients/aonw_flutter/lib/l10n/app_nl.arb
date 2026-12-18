@@ -1496,6 +1496,8 @@
       }
     }
   },
+  "unitSelectionMovementSubtitle": "Verplaats {movement}",
+  "unitSelectionMovementHpSubtitle": "{movement} verplaatsen • HP {hp}/{maxHp}",
   "unitDetailsMovement": "Beweging",
   "unitDetailsCombat": "Gevecht",
   "unitDetailsPace": "Tempo",

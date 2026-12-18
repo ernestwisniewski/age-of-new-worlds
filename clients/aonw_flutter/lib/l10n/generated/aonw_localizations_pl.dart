@@ -3708,6 +3708,16 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String unitSelectionMovementSubtitle(String movement) {
+    return 'Ruch $movement';
+  }
+
+  @override
+  String unitSelectionMovementHpSubtitle(String movement, int hp, int maxHp) {
+    return 'Ruch $movement • HP $hp/$maxHp';
+  }
+
+  @override
   String get unitDetailsMovement => 'Ruch';
 
   @override

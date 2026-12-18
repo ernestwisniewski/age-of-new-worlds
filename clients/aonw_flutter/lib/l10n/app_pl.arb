@@ -882,6 +882,8 @@
       }
     }
   },
+  "unitSelectionMovementSubtitle": "Ruch {movement}",
+  "unitSelectionMovementHpSubtitle": "Ruch {movement} • HP {hp}/{maxHp}",
   "unitDetailsMovement": "Ruch",
   "unitDetailsCombat": "Walka",
   "unitDetailsPace": "Tempo",

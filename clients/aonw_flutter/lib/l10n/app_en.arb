@@ -1102,6 +1102,10 @@
       }
     }
   },
+  "unitSelectionMovementSubtitle": "Move {movement}",
+  "@unitSelectionMovementSubtitle": {"placeholders": {"movement": {"type": "String"}}},
+  "unitSelectionMovementHpSubtitle": "Move {movement} • HP {hp}/{maxHp}",
+  "@unitSelectionMovementHpSubtitle": {"placeholders": {"movement": {"type": "String"}, "hp": {"type": "int"}, "maxHp": {"type": "int"}}},
   "unitDetailsMovement": "Movement",
   "unitDetailsCombat": "Combat",
   "unitDetailsPace": "Pace",

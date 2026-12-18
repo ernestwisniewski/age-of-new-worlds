@@ -1496,6 +1496,8 @@
       }
     }
   },
+  "unitSelectionMovementSubtitle": "Déplacer {movement}",
+  "unitSelectionMovementHpSubtitle": "Déplacer {movement} • HP {hp}/{maxHp}",
   "unitDetailsMovement": "Mouvement",
   "unitDetailsCombat": "Lutte",
   "unitDetailsPace": "Pace",
