@@ -160,7 +160,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Commander'), findsOneWidget);
+    expect(find.text('COMMANDER'), findsOneWidget);
     expect(find.text('Unit preview-commander'), findsNothing);
     expect(flameGame.world.selectionLayer.isVisible, isTrue);
     expect(flameGame.world.unitLayer.debugUnitCount, 1);
