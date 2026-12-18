@@ -327,7 +327,7 @@ fn participant(value: &aonw_projection::PlayerParticipantView) -> PlayerParticip
     }
 }
 
-const fn technology_era(value: aonw_content::TechnologyEra) -> TechnologyEraDto {
+pub(crate) const fn technology_era(value: aonw_content::TechnologyEra) -> TechnologyEraDto {
     match value {
         aonw_content::TechnologyEra::Foundation => TechnologyEraDto::Foundation,
         aonw_content::TechnologyEra::Settlement => TechnologyEraDto::Settlement,

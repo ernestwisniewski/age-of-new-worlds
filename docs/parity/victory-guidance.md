@@ -9,7 +9,7 @@ check that cultural progress includes only the recipient's own collection and ho
 its controller's aggregate territorial progress is public. Flutter never
 infers control of an individual site from those totals.
 
-In client API 52 each entry in `victory.domination` includes the controlled
+In client API 53 each entry in `victory.domination` includes the controlled
 and total passable hex counts, consecutive hold turns and two exact facts.
 
 | Field | Meaning |

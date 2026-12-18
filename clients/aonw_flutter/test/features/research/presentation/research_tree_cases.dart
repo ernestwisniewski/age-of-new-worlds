@@ -284,6 +284,7 @@ ResearchOptionView _treeOption(
   TechnologyIdView id,
   List<TechnologyIdView> parents,
 ) => ResearchOptionView(
+  era: PlayerTechnologyEraView.foundation,
   technology: id,
   availability: id == TechnologyIdView.agriculture
       ? TechnologyAvailabilityView.available

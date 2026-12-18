@@ -1,6 +1,6 @@
 use std::num::NonZeroU32;
 
-use aonw_content::{RulesetDefinition, technology_catalog_position};
+use aonw_content::technology_catalog_position;
 use aonw_domain::TechnologyId;
 
 use super::ResearchOption;
@@ -62,23 +62,15 @@ impl ResearchRecommendation {
     }
 }
 
-pub(super) fn recommend(
-    options: &[ResearchOption],
-    ruleset: &RulesetDefinition,
-) -> Box<[ResearchRecommendation]> {
+pub(super) fn recommend(options: &[ResearchOption]) -> Box<[ResearchRecommendation]> {
     options
         .iter()
         .filter(|option| option.availability() == TechnologyAvailability::Available)
-        .map(|option| {
-            let effects = ruleset
-                .technology(option.technology())
-                .map_or(0, |definition| definition.effects().len());
-            score(option, effects)
-        })
+        .map(|option| score(option, option.unlocks().len(), option.effects().len()))
         .collect()
 }
 
-fn score(option: &ResearchOption, effects: usize) -> ResearchRecommendation {
+fn score(option: &ResearchOption, unlocks: usize, effects: usize) -> ResearchRecommendation {
     use ResearchRecommendationReason as Reason;
     let mut score = 0_i64;
     let mut reasons = 0;
@@ -100,7 +92,7 @@ fn score(option: &ResearchOption, effects: usize) -> ResearchRecommendation {
                 0
             },
         ),
-        (Reason::Unlocks, weighted_count(option.unlocks().len(), 16)),
+        (Reason::Unlocks, weighted_count(unlocks, 16)),
         (Reason::Effects, weighted_count(effects, 20)),
         (
             Reason::NearCompletion,

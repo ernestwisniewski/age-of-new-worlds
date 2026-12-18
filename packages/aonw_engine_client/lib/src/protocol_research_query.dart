@@ -110,6 +110,9 @@ final class AonwResearchOption {
   AonwResearchOption({
     required this.technology,
     required this.availability,
+    required this.era,
+    required List<AonwTechnologyEffect> effects,
+    required List<AonwTechnologyBoost> boosts,
     required this.effectiveCost,
     required this.progress,
     required this.boostDiscountBasisPoints,
@@ -117,7 +120,9 @@ final class AonwResearchOption {
     required List<AonwTechnologyId> blockedBy,
     required List<AonwTechnologyUnlock> unlocks,
     this.turnsRemaining,
-  }) : prerequisites = List.unmodifiable(prerequisites),
+  }) : effects = List.unmodifiable(effects),
+       boosts = List.unmodifiable(boosts),
+       prerequisites = List.unmodifiable(prerequisites),
        blockedBy = List.unmodifiable(blockedBy),
        unlocks = List.unmodifiable(unlocks);
 
@@ -126,6 +131,9 @@ final class AonwResearchOption {
     requireKeys(value, const {
       'technologyId',
       'availability',
+      'era',
+      'effects',
+      'boosts',
       'effectiveCost',
       'progress',
       'boostDiscountBasisPoints',
@@ -136,6 +144,17 @@ final class AonwResearchOption {
     }, 'research option');
     return AonwResearchOption(
       technology: AonwTechnologyId.fromJson(value['technologyId']),
+      era: AonwTechnologyEra.fromJson(value['era']),
+      effects: readList(
+        value['effects'],
+        'technology effects',
+        (item, _) => AonwTechnologyEffect.fromJson(item),
+      ),
+      boosts: readList(
+        value['boosts'],
+        'technology boosts',
+        (item, _) => AonwTechnologyBoost.fromJson(item),
+      ),
       availability: AonwTechnologyAvailability.fromJson(value['availability']),
       effectiveCost: readUnsigned(
         value['effectiveCost'],
@@ -143,9 +162,8 @@ final class AonwResearchOption {
       ),
       progress: readInt(value['progress'], 'research progress'),
       turnsRemaining: _researchOptionTurns(value['turnsRemaining']),
-      boostDiscountBasisPoints: readUnsigned(
+      boostDiscountBasisPoints: _researchDiscount(
         value['boostDiscountBasisPoints'],
-        'research boost discount',
       ),
       prerequisites: readList(
         value['prerequisites'],
@@ -167,6 +185,9 @@ final class AonwResearchOption {
 
   final AonwTechnologyId technology;
   final AonwTechnologyAvailability availability;
+  final AonwTechnologyEra era;
+  final List<AonwTechnologyEffect> effects;
+  final List<AonwTechnologyBoost> boosts;
   final int effectiveCost;
   final int progress;
   final int? turnsRemaining;

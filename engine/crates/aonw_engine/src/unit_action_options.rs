@@ -64,6 +64,10 @@ pub struct UnitActionOptions {
     pub can_cancel: bool,
     /// Current explicit health is below its authoritative persistent maximum.
     pub can_heal: bool,
+    /// Effective health, including full health when no wound is stored.
+    pub hit_points: Option<u32>,
+    /// Persistent maximum for this unit, including its army and research.
+    pub maximum_hit_points: Option<u32>,
     /// Independent saved movement order, including native future-turn timing.
     pub queued_move: Option<QueuedUnitMove>,
     /// Canonical fortification blocker, when unavailable.
@@ -135,6 +139,10 @@ fn options(state: &GameState, context: EngineContext<'_>, unit: &Unit) -> UnitAc
     let worker_rejection = |kind| {
         blocked.or_else(|| crate::worker::validate_cancellation(state, context, unit, kind).err())
     };
+    let maximum_hit_points = crate::unit_max_hit_points(state, context.ruleset(), unit);
+    // Combat treats an absent wound as full health and caps imported values.
+    // Keep this derived pair out of canonical state and recipient patches.
+    let hit_points = maximum_hit_points.map(|max| unit.hit_points().unwrap_or(max).min(max));
     UnitActionOptions {
         unit_id: unit.id().clone(),
         attack: crate::combat::unit_attack_options(state, context, unit, blocked),
@@ -142,6 +150,8 @@ fn options(state: &GameState, context: EngineContext<'_>, unit: &Unit) -> UnitAc
         can_skip: skip_rejection_code.is_none(),
         can_cancel: cancel_rejection_code.is_none(),
         can_heal: crate::unit_can_heal(state, context.ruleset(), unit),
+        hit_points,
+        maximum_hit_points,
         queued_move: orders::queued_move(unit, context),
         fortify_rejection_code,
         skip_rejection_code,

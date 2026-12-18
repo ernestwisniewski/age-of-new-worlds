@@ -1,5 +1,5 @@
 {
-  "apiVersion": 52,
+  "apiVersion": 53,
   "outcome": {
     "status": "success",
     "response": {
@@ -17,6 +17,8 @@
         "canSkip": true,
         "canCancel": true,
         "canHeal": false,
+        "hitPoints": 10,
+        "maximumHitPoints": 10,
         "queuedMove": null,
         "fortifyRejectionCode": null,
         "skipRejectionCode": null,

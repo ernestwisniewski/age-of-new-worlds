@@ -1,10 +1,12 @@
 import 'package:aonw_engine_client/aonw_engine_client.dart';
 
 import '../../map/read_model/map_view.dart';
+import '../../map/read_model/pending_action_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/research_view.dart';
 
 part 'research_recommendation_mapper.dart';
+part 'technology_rules_mapper.dart';
 
 final class ResearchViewMapper {
   const ResearchViewMapper();
@@ -102,17 +104,11 @@ final class ResearchViewMapper {
 }
 
 ResearchOptionView _option(AonwResearchOption value) {
-  _validateOptionTurns(value);
-  if (value.effectiveCost < 1 ||
-      value.progress < 0 ||
-      value.boostDiscountBasisPoints > 10000 ||
-      value.prerequisites.toSet().length != value.prerequisites.length ||
-      value.blockedBy.toSet().length != value.blockedBy.length ||
-      value.prerequisites.contains(value.technology) ||
-      value.blockedBy.contains(value.technology)) {
-    throw const FormatException('Research option is malformed.');
-  }
+  _validateOption(value);
   return ResearchOptionView(
+    era: PlayerTechnologyEraView.values.byName(value.era.name),
+    effects: [for (final effect in value.effects) _effect(effect)],
+    boosts: [for (final boost in value.boosts) _boost(boost)],
     technology: TechnologyIdView.values.byName(value.technology.name),
     availability: TechnologyAvailabilityView.values.byName(
       value.availability.name,
@@ -131,6 +127,19 @@ ResearchOptionView _option(AonwResearchOption value) {
     ],
     unlocks: [for (final item in value.unlocks) _unlock(item)],
   );
+}
+
+void _validateOption(AonwResearchOption value) {
+  _validateOptionTurns(value);
+  if (value.effectiveCost < 1 ||
+      value.progress < 0 ||
+      value.boostDiscountBasisPoints > 10000 ||
+      value.prerequisites.toSet().length != value.prerequisites.length ||
+      value.blockedBy.toSet().length != value.blockedBy.length ||
+      value.prerequisites.contains(value.technology) ||
+      value.blockedBy.contains(value.technology)) {
+    throw const FormatException('Research option is malformed.');
+  }
 }
 
 void _validateOptionTurns(AonwResearchOption value) {

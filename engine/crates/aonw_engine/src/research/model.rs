@@ -1,6 +1,8 @@
 use std::num::NonZeroU32;
 
-use aonw_content::TechnologyUnlock;
+use aonw_content::{
+    TechnologyBoost, TechnologyDefinition, TechnologyEffect, TechnologyEra, TechnologyUnlock,
+};
 use aonw_domain::{PlayerId, TechnologyId};
 
 use super::ResearchRecommendation;
@@ -71,7 +73,7 @@ impl ResearchOptionsQuery {
 /// One technology's complete current selection view.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ResearchOption {
-    technology: TechnologyId,
+    definition: &'static TechnologyDefinition,
     availability: TechnologyAvailability,
     effective_cost: u32,
     progress: i64,
@@ -79,39 +81,60 @@ pub struct ResearchOption {
     boost_discount_basis_points: u32,
     prerequisites: Box<[TechnologyId]>,
     blocked_by: Box<[TechnologyId]>,
-    unlocks: Box<[TechnologyUnlock]>,
 }
 
 impl ResearchOption {
-    #[allow(clippy::too_many_arguments)]
-    pub(crate) fn new(
-        technology: TechnologyId,
+    pub(super) fn new(
+        definition: &'static TechnologyDefinition,
         availability: TechnologyAvailability,
         effective_cost: u32,
         progress: i64,
         boost_discount_basis_points: u32,
-        prerequisites: impl Into<Box<[TechnologyId]>>,
-        blocked_by: impl Into<Box<[TechnologyId]>>,
-        unlocks: impl Into<Box<[TechnologyUnlock]>>,
     ) -> Self {
         Self {
-            technology,
+            definition,
             availability,
             effective_cost,
             progress,
             turns_remaining: None,
             boost_discount_basis_points,
-            prerequisites: prerequisites.into(),
-            blocked_by: blocked_by.into(),
-            unlocks: unlocks.into(),
+            prerequisites: definition
+                .prerequisites()
+                .iter()
+                .map(|key| key.domain())
+                .collect(),
+            blocked_by: definition
+                .blocked_by()
+                .iter()
+                .map(|key| key.domain())
+                .collect(),
         }
     }
 
     /// Returns the canonical technology identity.
     #[must_use]
     pub const fn technology(&self) -> TechnologyId {
-        self.technology
+        self.definition.id()
     }
+
+    /// Returns the era of the technology in this ruleset.
+    #[must_use]
+    pub const fn era(&self) -> TechnologyEra {
+        self.definition.era()
+    }
+
+    /// Returns the passive effects this technology grants on completion.
+    #[must_use]
+    pub const fn effects(&self) -> &[TechnologyEffect] {
+        self.definition.effects()
+    }
+
+    /// Returns every authored boost, including conditions the actor has not met.
+    #[must_use]
+    pub const fn boosts(&self) -> &[TechnologyBoost] {
+        self.definition.boosts()
+    }
+
     /// Returns exact current availability.
     #[must_use]
     pub const fn availability(&self) -> TechnologyAvailability {
@@ -158,7 +181,7 @@ impl ResearchOption {
     /// Returns the ruleset-owned capability breakdown.
     #[must_use]
     pub const fn unlocks(&self) -> &[TechnologyUnlock] {
-        &self.unlocks
+        self.definition.unlocks()
     }
 }
 

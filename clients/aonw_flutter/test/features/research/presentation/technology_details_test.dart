@@ -1,6 +1,7 @@
 import 'package:aonw_flutter/design_system/aonw_theme.dart';
 import 'package:aonw_flutter/design_system/assets/sprite_frame_id.dart';
 import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
+import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/research/application/research_state.dart';
 import 'package:aonw_flutter/features/research/presentation/research_overlay.dart';
 import 'package:aonw_flutter/features/research/presentation/research_unlock_details.dart';
@@ -205,6 +206,7 @@ ResearchOptionsView _options(int discount) {
     scienceYield: base.scienceYield,
     options: [
       ResearchOptionView(
+        era: PlayerTechnologyEraView.foundation,
         technology: TechnologyIdView.agriculture,
         availability: TechnologyAvailabilityView.available,
         effectiveCost: 12,

@@ -87,6 +87,7 @@ ResearchOptionView _pathOption(
   List<TechnologyIdView> prerequisites, {
   List<TechnologyIdView> blockedBy = const [],
 }) => ResearchOptionView(
+  era: PlayerTechnologyEraView.foundation,
   technology: id,
   availability: availability,
   effectiveCost: 12,

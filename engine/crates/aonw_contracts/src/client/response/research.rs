@@ -8,7 +8,7 @@ use crate::{
     WonderTypeDto,
 };
 
-/// Highest completed research era belonging to the authenticated recipient.
+/// Research era of a technology or the highest era completed by the recipient.
 #[allow(missing_docs)]
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -125,12 +125,82 @@ pub struct PlayerResearchViewDto {
     pub science_yield: ScienceYieldBreakdownDto,
 }
 
+/// Passive modifier granted by a completed technology.
+#[allow(missing_docs)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    deny_unknown_fields
+)]
+pub enum TechnologyEffectDto {
+    StrategicResourceProduction {
+        resource: ResourceTypeDto,
+        amount: i32,
+    },
+    GlobalGoldMultiplier {
+        basis_points: u32,
+    },
+    CityDefenseBonus {
+        amount: i32,
+    },
+    ArmyProductionMultiplier {
+        basis_points: u32,
+    },
+    ArmyStrengthMultiplier {
+        basis_points: u32,
+    },
+    ArmyCombatStatsBonus {
+        attack: i32,
+        defense: i32,
+        hit_points: i32,
+    },
+    MaxControlledHexesBonus {
+        amount: i32,
+    },
+    CityScienceBonus {
+        amount: i32,
+    },
+}
+
+/// Authored condition for a research discount, independent of current progress.
+#[allow(missing_docs)]
+#[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    deny_unknown_fields
+)]
+pub enum TechnologyBoostConditionDto {
+    ImprovementCount {
+        improvement: FieldImprovementKindDto,
+        count: u32,
+    },
+    ControlsAnyResource {
+        resources: Vec<ResourceTypeDto>,
+    },
+}
+
+/// A discount opportunity from the active ruleset.
+#[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct TechnologyBoostDto {
+    /// Condition evaluated by the engine.
+    pub condition: TechnologyBoostConditionDto,
+    /// Potential reduction in basis points when this condition is met.
+    pub discount_basis_points: u32,
+}
+
 /// Complete selection view of one technology.
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ResearchOptionDto {
     /// Stable technology identity.
     pub technology_id: TechnologyIdDto,
+    /// Era assigned by the active research catalog.
+    pub era: TechnologyEraDto,
     /// Current engine-owned availability.
     pub availability: TechnologyAvailabilityDto,
     /// Exact pace-, city-, and boost-adjusted cost.
@@ -151,6 +221,10 @@ pub struct ResearchOptionDto {
     pub blocked_by: Vec<TechnologyIdDto>,
     /// Capabilities granted on completion.
     pub unlocks: Vec<TechnologyUnlockDto>,
+    /// Passive modifiers in definition order.
+    pub effects: Vec<TechnologyEffectDto>,
+    /// Authored discount opportunities, including unmet conditions.
+    pub boosts: Vec<TechnologyBoostDto>,
 }
 
 /// Positive contribution to an authoritative research recommendation.

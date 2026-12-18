@@ -21,7 +21,7 @@ histories use a separate version 1 envelope. Hosts restore them only after
 verifying canonical content and identity; these records are not cryptographic
 proofs of past events.
 
-Native server host API 16 applies the same behavior identity to live persisted
+Native server host API 17 applies the same behavior identity to live persisted
 checkpoints. Serverpod forwards `GameMatch.replayBehaviorFingerprint`, including
 historical null, through player/system commands, timeout preparation, queries
 and projection. Rust rejects incompatible or absent identity before restoration

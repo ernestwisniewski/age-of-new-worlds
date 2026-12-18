@@ -73,7 +73,6 @@
         "clients/aonw_flutter/lib/features/research/application/research_workflow.dart::class:ResearchWorkflow/method:_load": 18,
         "clients/aonw_flutter/lib/features/research/application/research_workflow.dart::function:_interactionCommandPending": 12,
         "clients/aonw_flutter/lib/features/research/infrastructure/research_view_mapper.dart::class:ResearchViewMapper/method:options": 12,
-        "clients/aonw_flutter/lib/features/research/infrastructure/research_view_mapper.dart::function:_option": 11,
         "clients/aonw_flutter/lib/features/turns/application/turn_workflow.dart::class:TurnWorkflow/method:_execute": 14,
         "clients/aonw_flutter/lib/features/workers/application/worker_workflow_commands.dart::extension:WorkerWorkflowCommands/method:_execute": 11,
         "clients/aonw_flutter/lib/features/workers/infrastructure/worker_view_mapper.dart::class:WorkerViewMapper/method:command": 11,

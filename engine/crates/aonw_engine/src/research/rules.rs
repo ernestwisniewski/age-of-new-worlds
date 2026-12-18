@@ -35,7 +35,7 @@ pub(crate) fn query_options(
         let discount = best_boost_discount(state, context, actor, *definition);
         options.push(
             ResearchOption::new(
-                technology,
+                definition,
                 unlocks.availability(technology)?,
                 unlocks.effective_cost_with_discount(technology, city_count, discount, pace)?,
                 research
@@ -44,22 +44,11 @@ pub(crate) fn query_options(
                     .copied()
                     .unwrap_or(0),
                 discount,
-                definition
-                    .prerequisites()
-                    .iter()
-                    .map(|required| required.domain())
-                    .collect::<Vec<_>>(),
-                definition
-                    .blocked_by()
-                    .iter()
-                    .map(|blocked| blocked.domain())
-                    .collect::<Vec<_>>(),
-                definition.unlocks().to_vec(),
             )
             .with_science_forecast(science_yield.total(), research.science_overflow()),
         );
     }
-    let recommendations = super::recommendation::recommend(&options, context.ruleset());
+    let recommendations = super::recommendation::recommend(&options);
     Ok(ResearchOptions::new(
         actor.clone(),
         research.active_technology_id(),

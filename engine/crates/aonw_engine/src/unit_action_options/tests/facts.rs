@@ -95,11 +95,11 @@ fn draft_and_pending_selection_are_scoped_to_the_queried_unit_and_recipient() {
 
 #[test]
 fn healing_uses_native_health_independently_of_fortification() {
-    for (health, can_heal) in [
-        (None, false),
-        (Some(7), true),
-        (Some(10), false),
-        (Some(11), false),
+    for (health, effective, can_heal) in [
+        (None, 10, false),
+        (Some(7), 7, true),
+        (Some(10), 10, false),
+        (Some(11), 10, false),
     ] {
         for posture in [UnitPosture::Active, UnitPosture::Fortified] {
             let unit = unit(
@@ -111,6 +111,8 @@ fn healing_uses_native_health_independently_of_fortification() {
             );
             let state = state(&unit, InteractionState::default(), 7);
             let options = inspect(&state, true);
+            assert_eq!(options.hit_points, Some(effective));
+            assert_eq!(options.maximum_hit_points, Some(10));
             assert_eq!(options.can_heal, can_heal);
             assert!(options.can_fortify);
             assert_eq!(
@@ -118,5 +120,30 @@ fn healing_uses_native_health_independently_of_fortification() {
                 posture == UnitPosture::Fortified
             );
         }
+    }
+}
+
+#[test]
+fn health_uses_the_actual_army_or_withholds_both_values_when_undefined() {
+    use aonw_domain::{ArmyTroop, TroopKind};
+
+    for (troops, expected) in [(2, Some(14)), (u32::MAX, None)] {
+        let commander = Unit::builder(
+            UnitId::new("commander").unwrap(),
+            player(),
+            UnitKind::Commander,
+            "Commander",
+            origin(),
+            MovementUnits::ZERO,
+        )
+        .with_army([ArmyTroop::new(TroopKind::Warrior, troops)])
+        .build()
+        .unwrap();
+        let state = state(&commander, InteractionState::default(), 7);
+        let options = inspect(&state, false);
+        assert_eq!(options.maximum_hit_points, expected);
+        assert_eq!(options.hit_points, expected);
+        assert!(!options.can_heal);
+        assert_eq!(state.units()[0].hit_points(), None);
     }
 }

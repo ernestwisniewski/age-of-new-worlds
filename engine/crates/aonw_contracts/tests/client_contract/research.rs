@@ -4,7 +4,7 @@ use aonw_contracts::TechnologyIdDto;
 use aonw_contracts::client::{
     ClientCommandDto, ClientQueryDto, ClientQueryResultDto, ClientRequestBodyDto,
     ClientResponseBodyDto, ResearchOptionDto, ScienceYieldBreakdownDto, ScienceYieldSourceDto,
-    ScienceYieldSourceKindDto, TechnologyAvailabilityDto,
+    ScienceYieldSourceKindDto, TechnologyAvailabilityDto, TechnologyEraDto,
 };
 
 use super::stamp;
@@ -81,6 +81,7 @@ pub(super) fn response() -> ClientResponseBodyDto {
             recommendations: Vec::new(),
             options: vec![ResearchOptionDto {
                 technology_id: TechnologyIdDto::Agriculture,
+                era: TechnologyEraDto::Foundation,
                 availability: TechnologyAvailabilityDto::Available,
                 effective_cost: 10,
                 progress: 2,
@@ -89,6 +90,8 @@ pub(super) fn response() -> ClientResponseBodyDto {
                 prerequisites: Vec::new(),
                 blocked_by: Vec::new(),
                 unlocks: Vec::new(),
+                effects: Vec::new(),
+                boosts: Vec::new(),
             }],
         },
     }
@@ -136,7 +139,8 @@ fn recommendations_require_explicit_nullable_estimates_and_closed_fields() {
 #[test]
 fn research_options_require_explicit_nullable_current_rate_forecasts() {
     let source = serde_json::json!({
-        "technologyId": "agriculture", "availability": "available",
+        "technologyId": "agriculture", "era": "foundation", "availability": "available",
+        "effects": [], "boosts": [],
         "effectiveCost": 10, "progress": 2, "turnsRemaining": 3,
         "boostDiscountBasisPoints": 0, "prerequisites": [], "blockedBy": [], "unlocks": [],
     });
@@ -167,6 +171,54 @@ fn research_options_require_explicit_nullable_current_rate_forecasts() {
         let mut json = source.clone();
         json["turnsRemaining"] = invalid;
         assert!(serde_json::from_value::<ResearchOptionDto>(json).is_err());
+    }
+}
+
+#[test]
+fn research_options_require_typed_effects_and_boost_conditions() {
+    use serde_json::{from_value, json, to_value};
+    let source = json!({
+        "technologyId": "logistics", "era": "specialization", "availability": "lockedByPrerequisites",
+        "effectiveCost": 19, "progress": 0, "turnsRemaining": null,
+        "boostDiscountBasisPoints": 0, "prerequisites": ["militaryOrganization"], "blockedBy": [], "unlocks": [],
+        "effects": [{"kind": "armyProductionMultiplier", "basisPoints": 1500}],
+        "boosts": [{"condition": {"kind": "improvementCount", "improvement": "farm", "count": 2}, "discountBasisPoints": 2500}],
+    });
+    let option: ResearchOptionDto = from_value(source.clone()).expect("option");
+    assert_eq!(to_value(option).expect("wire"), source);
+    for field in ["era", "effects", "boosts"] {
+        let mut missing = source.clone();
+        missing.as_object_mut().expect("object").remove(field);
+        assert!(
+            from_value::<ResearchOptionDto>(missing).is_err(),
+            "missing {field}"
+        );
+    }
+    for (path, replacement) in [
+        ("/era", json!("future")),
+        ("/effects/0/kind", json!("unknown")),
+        ("/effects/0/basisPoints", json!(-1)),
+        (
+            "/effects/0",
+            json!({"kind": "cityScienceBonus", "amount": 1, "extra": 0}),
+        ),
+        ("/boosts/0/discountBasisPoints", json!(1.5)),
+        (
+            "/boosts/0/condition",
+            json!({"kind": "controlsAnyResource", "resources": ["unknown"]}),
+        ),
+        (
+            "/boosts/0/condition",
+            json!({"kind": "improvementCount", "improvement": "farm"}),
+        ),
+        (
+            "/boosts/0/condition",
+            json!({"kind": "controlsAnyResource", "resources": ["wheat"], "extra": 0}),
+        ),
+    ] {
+        let mut invalid = source.clone();
+        *invalid.pointer_mut(path).expect("field") = replacement;
+        assert!(from_value::<ResearchOptionDto>(invalid).is_err(), "{path}");
     }
 }
 

@@ -1,4 +1,8 @@
+import '../../map/read_model/map_view.dart';
+import '../../map/read_model/pending_action_view.dart';
 import '../../map/read_model/player_map_view.dart';
+
+part 'technology_rules_view.dart';
 
 enum TechnologyIdView {
   agriculture,
@@ -116,6 +120,9 @@ final class ResearchOptionView {
   ResearchOptionView({
     required this.technology,
     required this.availability,
+    required this.era,
+    List<TechnologyEffectView> effects = const [],
+    List<TechnologyBoostView> boosts = const [],
     required this.effectiveCost,
     required this.progress,
     required this.boostDiscountBasisPoints,
@@ -123,12 +130,17 @@ final class ResearchOptionView {
     required List<TechnologyIdView> blockedBy,
     required List<TechnologyUnlockView> unlocks,
     this.turnsRemaining,
-  }) : prerequisites = List.unmodifiable(prerequisites),
+  }) : effects = List.unmodifiable(effects),
+       boosts = List.unmodifiable(boosts),
+       prerequisites = List.unmodifiable(prerequisites),
        blockedBy = List.unmodifiable(blockedBy),
        unlocks = List.unmodifiable(unlocks);
 
   final TechnologyIdView technology;
   final TechnologyAvailabilityView availability;
+  final PlayerTechnologyEraView era;
+  final List<TechnologyEffectView> effects;
+  final List<TechnologyBoostView> boosts;
   final int effectiveCost;
   final int progress;
 

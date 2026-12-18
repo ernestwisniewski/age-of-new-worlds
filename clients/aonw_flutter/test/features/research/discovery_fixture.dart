@@ -64,6 +64,7 @@ ResearchOptionsView discoveryOptions(PlayerMapView player) =>
       ),
       options: [
         ResearchOptionView(
+          era: PlayerTechnologyEraView.foundation,
           technology: TechnologyIdView.mining,
           availability: TechnologyAvailabilityView.unlocked,
           effectiveCost: 10,

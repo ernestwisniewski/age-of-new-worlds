@@ -26,6 +26,8 @@ final class UnitActionOptionsView {
     required this.canHeal,
     required this.movementUnitsPerPoint,
     List<ActiveUnitOrderView> activeOrders = const [],
+    this.hitPoints,
+    this.maximumHitPoints,
     this.queuedMove,
     this.fortifyRejectionCode,
     this.skipRejectionCode,
@@ -43,6 +45,8 @@ final class UnitActionOptionsView {
   final bool canSkip;
   final bool canCancel;
   final bool canHeal;
+  final int? hitPoints;
+  final int? maximumHitPoints;
   final List<ActiveUnitOrderView> activeOrders;
   ActiveUnitOrderView? get activeOrder => activeOrders.firstOrNull;
   final QueuedUnitMoveView? queuedMove;

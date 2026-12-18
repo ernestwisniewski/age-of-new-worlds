@@ -35,6 +35,8 @@ void main() {
       expect(result.canSkip, isTrue);
       expect(result.canCancel, isTrue);
       expect(result.canHeal, isFalse);
+      expect(result.hitPoints, 8);
+      expect(result.maximumHitPoints, 8);
       expect(result.activeOrder, isNull);
       expect(result.queuedMove, isNull);
       expect(result.isTurnSkipped, isTrue);
@@ -92,6 +94,20 @@ void main() {
         throwsFormatException,
       );
     }
+  });
+
+  test('rejects a health query that conflicts with disclosed wounds', () {
+    final unit = testVisibleUnit(hitPoints: 3, maximumHitPoints: 8);
+    final scene = testMapScene(units: [unit]);
+    expect(
+      () => mapper.options(
+        _wire(),
+        unitId: unit.id,
+        expectedPlayer: scene.player,
+        map: scene.map,
+      ),
+      throwsFormatException,
+    );
   });
 
   test('rejects zero movement scale instead of calculating display units', () {
@@ -160,6 +176,8 @@ AonwUnitActionOptionsResult _wire({
   canSkip: true,
   canCancel: canCancel,
   canHeal: canHeal,
+  hitPoints: canHeal ? 4 : 8,
+  maximumHitPoints: 8,
   workerJobCancelRejectionCode: jobBlocker,
   workerAssignmentCancelRejectionCode: assignmentBlocker,
   queuedMove: queuedMove,

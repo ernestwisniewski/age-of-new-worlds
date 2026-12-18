@@ -71,6 +71,22 @@ void main() {
     expect(agriculture.effectiveCost, 12);
     expect(agriculture.progress, 6);
     expect(agriculture.boostDiscountBasisPoints, 2500);
+    expect(agriculture.era.name, 'settlement');
+    expect((agriculture.effects[0] as TechnologyBonusView).amount, 2);
+    expect(
+      (agriculture.effects[1] as ResourceProductionEffectView).resource.name,
+      'iron',
+    );
+    expect(
+      (agriculture.effects[2] as TechnologyMultiplierView).basisPoints,
+      1250,
+    );
+    expect((agriculture.effects[3] as ArmyCombatStatsBonusView).defense, -1);
+    expect((agriculture.boosts.first as ImprovementCountBoostView).count, 2);
+    final opportunity = agriculture.boosts.last as ResourceControlBoostView;
+    expect(opportunity.resources.map((item) => item.name), ['wheat', 'rice']);
+    expect(opportunity.discountBasisPoints, 1250);
+    expect(opportunity.resources.clear, throwsUnsupportedError);
     expect(agriculture.blockedBy, [TechnologyIdView.hunting]);
     expect(agriculture.unlocks.single.kind, TechnologyUnlockKindView.building);
     expect(agriculture.unlocks.single.target, 'granary');
@@ -305,6 +321,32 @@ List<AonwResearchOption> _options({
 }) => [
   for (final technology in AonwTechnologyId.values)
     AonwResearchOption(
+      era: AonwTechnologyEra.settlement,
+      effects: const [
+        AonwTechnologyBonus(AonwTechnologyBonusKind.cityScienceBonus, 2),
+        AonwResourceProductionEffect(AonwResourceType.iron, 1),
+        AonwTechnologyMultiplier(
+          AonwTechnologyMultiplierKind.armyStrengthMultiplier,
+          1250,
+        ),
+        AonwArmyCombatStatsBonus(attack: 2, defense: -1, hitPoints: 3),
+      ],
+      boosts: [
+        const AonwTechnologyBoost(
+          condition: AonwImprovementCountCondition(
+            AonwFieldImprovementKind.mine,
+            2,
+          ),
+          discountBasisPoints: 2500,
+        ),
+        AonwTechnologyBoost(
+          condition: AonwResourceControlCondition([
+            AonwResourceType.wheat,
+            AonwResourceType.rice,
+          ]),
+          discountBasisPoints: 1250,
+        ),
+      ],
       technology: technology,
       availability:
           availability[technology] ??

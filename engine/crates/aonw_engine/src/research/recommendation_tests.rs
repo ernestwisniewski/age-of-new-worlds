@@ -1,15 +1,22 @@
+use aonw_content::{RulesetDefinition, TechnologyDefinition};
+
 use super::*;
+
+fn definition(id: TechnologyId) -> &'static TechnologyDefinition {
+    RulesetDefinition::standard()
+        .technologies()
+        .iter()
+        .find(|def| def.id() == id)
+        .expect("catalog technology")
+}
 
 fn option(technology: TechnologyId, discount: u32, cost: u32, progress: i64) -> ResearchOption {
     ResearchOption::new(
-        technology,
+        definition(technology),
         TechnologyAvailability::Available,
         cost,
         progress,
         discount,
-        Vec::new(),
-        Vec::new(),
-        Vec::new(),
     )
 }
 
@@ -19,15 +26,16 @@ fn weights_worker_boost_and_completion_without_mutating_option_order() {
         option(TechnologyId::Mining, 0, 9, 0).with_science_forecast(3, 0),
         option(TechnologyId::Agriculture, 2500, 9, 0).with_science_forecast(3, 0),
     ];
-    let result = recommend(&options, RulesetDefinition::standard());
+    let result = recommend(&options);
     assert_eq!(result[1].technology(), TechnologyId::Agriculture);
-    assert_eq!(result[1].score(), 143); // boost 80 + worker 48 + three-turn bonus 15
+    assert_eq!(result[1].score(), 191); // boost 80 + worker 48 + unlocks 48 + three-turn bonus 15
     assert_eq!(result[1].turns_remaining(), Some(3));
     assert_eq!(
         result[1].reasons().collect::<Vec<_>>(),
         &[
             ResearchRecommendationReason::Boost,
             ResearchRecommendationReason::WorkerYields,
+            ResearchRecommendationReason::Unlocks,
             ResearchRecommendationReason::NearCompletion
         ]
     );
@@ -44,7 +52,7 @@ fn includes_every_available_choice_in_input_order() {
         TechnologyId::Woodworking,
     ];
     let options = technologies.map(|id| option(id, 0, 10, 0));
-    let result = recommend(&options, RulesetDefinition::standard());
+    let result = recommend(&options);
     assert!(
         result
             .iter()
@@ -58,18 +66,9 @@ fn includes_every_available_choice_in_input_order() {
         TechnologyAvailability::LockedByTechnology,
     ]
     .map(|availability| {
-        ResearchOption::new(
-            TechnologyId::Mining,
-            availability,
-            1,
-            0,
-            2500,
-            Vec::new(),
-            Vec::new(),
-            Vec::new(),
-        )
+        ResearchOption::new(definition(TechnologyId::Mining), availability, 1, 0, 2500)
     });
-    assert!(recommend(&excluded, RulesetDefinition::standard()).is_empty());
+    assert!(recommend(&excluded).is_empty());
 }
 
 #[test]
@@ -111,9 +110,8 @@ fn matches_independent_reference_rankings_and_catalog_priorities() {
                 let effects = usize::try_from(reference["effects"].as_u64().expect("effects"))
                     .expect("count");
                 // Scoring consumes cardinality; payload kinds do not affect this policy.
-                let unlocks = vec![ruleset.technologies()[0].unlocks()[0]; count];
                 let option = ResearchOption::new(
-                    definition.id(),
+                    definition,
                     TechnologyAvailability::Available,
                     u32::try_from(reference["cost"].as_u64().expect("cost")).expect("cost range"),
                     0,
@@ -122,12 +120,9 @@ fn matches_independent_reference_rankings_and_catalog_priorities() {
                     } else {
                         0
                     },
-                    Vec::new(),
-                    Vec::new(),
-                    unlocks,
                 )
                 .with_science_forecast(case["science"].as_i64().expect("science"), 0);
-                score(&option, effects)
+                score(&option, count, effects)
             })
             .collect::<Vec<_>>();
         // Replay the archived client in this test to check that the scores still

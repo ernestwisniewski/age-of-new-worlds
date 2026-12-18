@@ -44,6 +44,8 @@ pub fn encode_unit_action_options(
         can_skip: value.can_skip,
         can_cancel: value.can_cancel,
         can_heal: value.can_heal,
+        hit_points: value.hit_points,
+        maximum_hit_points: value.maximum_hit_points,
         queued_move: value
             .queued_move
             .as_ref()

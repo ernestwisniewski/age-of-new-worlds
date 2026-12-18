@@ -18,6 +18,28 @@ void main() {
         expectedRevision: scene.player.stamp.revision,
       );
       expect(options.playerId, scene.player.actorPlayerId);
+      final agriculture = options.options.singleWhere(
+        (option) => option.technology == TechnologyIdView.agriculture,
+      );
+      expect(agriculture.era.name, 'foundation');
+      expect(agriculture.unlocks.map((unlock) => unlock.target), [
+        'farm',
+        'riverFarm',
+        'orchard',
+      ]);
+      final resources = agriculture.boosts.single as ResourceControlBoostView;
+      expect(resources.resources.map((item) => item.name), ['wheat', 'rice']);
+      expect(resources.discountBasisPoints, 2500);
+      final storage = options.options.singleWhere(
+        (option) => option.technology == TechnologyIdView.storage,
+      );
+      final fields = storage.boosts.single as ImprovementCountBoostView;
+      expect((fields.improvement.name, fields.count), ('farm', 2));
+      final army = options.options.singleWhere(
+        (option) => option.technology == TechnologyIdView.militaryOrganization,
+      );
+      expect(army.era.name, 'expansion');
+      expect((army.effects.single as ArmyCombatStatsBonusView).hitPoints, 1);
       final choices = options.options.where(
         (option) => option.availability == TechnologyAvailabilityView.available,
       );

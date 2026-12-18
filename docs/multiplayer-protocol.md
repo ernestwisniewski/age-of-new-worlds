@@ -6,12 +6,17 @@ events, command outcomes, and monotonic offsets. Rust is the only gameplay
 authority; Dart validates the authenticated request, executes the database
 transaction, and persists the Rust result.
 
-The recipient client contract is version 51. The native server host contract
-is version 15. Both native boundaries reject older and newer wire versions.
+The recipient client contract is version 53. The native server host contract
+is version 17. Both native boundaries reject older and newer wire versions.
 Serverpod transports a player query and its outcome as JSON without
 negotiating the client API version. Deploy the Flutter client with its matching
 SDK and native library, and the server with its matching native host.
 Coordinate both updates before allowing clients to use the new query shape.
+
+Client API 53 and host API 17 extend the read-only `researchOptions` and
+[`unitActionOptions`](#unit-action-options) results. Their new keys are
+required. They carry no presentation instructions. These transient fields
+leave snapshots, persisted command outcomes and replay receipts unchanged.
 
 Snapshots and fog patches can contain `fog.discoveredResources`. Each item
 contains `col`, `row` and `resource` in column-major order. These are additional
@@ -53,7 +58,7 @@ verify legacy queue isolation and preserved stored resync/idempotency responses.
 
 ## Player snapshots and patches
 
-Deploy client API 52 and native server host API 16 together. In worlds with
+Client API 52 and host API 16 introduced city origins. In worlds with
 [founding history](engine-persistence.md#city-founding-history) each city in a
 snapshot or patch carries an `origin` record. Its `foundingOwnerPlayerId` is
 nullable. The zero-based `knownOrder` counts only cities disclosed to that
@@ -91,12 +96,27 @@ decides when to show the action. The research query returns scores and
 catalog coordinates for every available option. Wire order carries no HUD
 priority.
 
+## Research options
+
+Each `researchOptions` entry includes the technology's `era`, ordered
+`effects` and `boosts`. Each effect identifies its kind and numeric
+parameters. Each boost describes an improvement count or control of one of
+the listed resources and its potential `discountBasisPoints`. Empty arrays
+mean the definition contains no effects or boosts. The separate
+`boostDiscountBasisPoints` reports the actual discount used by Rust.
+Flutter formats the [technology details](parity/research-recommendations.md#inspecting-a-technology)
+without recalculating cost or eligibility.
+
 ## Unit action options
 
 `unitActionOptions` is a read-only query for an owned unit at a specific
 revision. Serverpod authenticates the recipient and returns the native
 result directly. The server stores no toolbar choice or query result in the
 command ledger.
+
+The result includes `hitPoints` and `maximumHitPoints` for the queried unit.
+Both keys are required. If the definition is unavailable, both values are
+null. Flutter uses these facts for the selected unit at the matching revision.
 
 Client API 49 removes `activeOrder`. The result includes three required
 nullable fields. A null value means that the corresponding cancellation

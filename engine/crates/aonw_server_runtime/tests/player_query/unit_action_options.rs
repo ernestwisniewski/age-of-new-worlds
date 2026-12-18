@@ -47,6 +47,8 @@ fn routine_unit_actions_match_local_server_lifecycle_and_recipient_privacy() {
                         can_skip,
                         can_cancel,
                         fortify_rejection_code,
+                        hit_points,
+                        maximum_hit_points,
                         movement_units_per_point,
                         ..
                     } = *result
@@ -59,6 +61,7 @@ fn routine_unit_actions_match_local_server_lifecycle_and_recipient_privacy() {
                         fortify_rejection_code,
                         (!ready).then_some(ClientCommandRejectionCodeDto::TurnPlayerNotActive)
                     );
+                    assert_eq!((hit_points, maximum_hit_points), (Some(8), Some(8)));
                     assert_eq!(movement_units_per_point, 2);
                 } else {
                     let ServerPlayerQueryOutcomeDto::Failure { error } = actual else {

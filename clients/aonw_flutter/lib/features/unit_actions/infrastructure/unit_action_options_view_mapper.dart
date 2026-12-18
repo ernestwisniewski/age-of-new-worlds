@@ -15,30 +15,22 @@ final class UnitActionOptionsViewMapper {
     required PlayerMapView expectedPlayer,
     required MapView map,
   }) {
-    _validateIdentity(wire, unitId, expectedPlayer.stamp);
-    final unit = expectedPlayer.controlledUnitById(unitId);
-    if (unit == null || map.contentHash != expectedPlayer.stamp.mapHash) {
-      throw const FormatException('Unit action options recipient is stale.');
-    }
+    final unit = _validateRecipient(wire, unitId, expectedPlayer, map);
     _validateMovement(wire);
     final orders = const ActiveUnitOrderViewMapper().facts(
       wire,
       unit,
       expectedPlayer,
     );
-    final stamp = wire.stamp;
     return UnitActionOptionsView(
-      stamp: SessionStampView(
-        revision: stamp.revision,
-        stateDigest: stamp.stateDigest,
-        mapHash: stamp.mapHash,
-        rulesetHash: stamp.rulesetHash,
-      ),
+      stamp: expectedPlayer.stamp,
       unitId: unitId,
       canFortify: wire.canFortify,
       canSkip: wire.canSkip,
       canCancel: wire.canCancel,
       canHeal: wire.canHeal,
+      hitPoints: wire.hitPoints,
+      maximumHitPoints: wire.maximumHitPoints,
       activeOrders: orders.activeOrders,
       queuedMove: orders.queuedMove,
       fortifyRejectionCode: _blocker(
@@ -63,6 +55,27 @@ final class UnitActionOptionsViewMapper {
         player: expectedPlayer,
       ),
     );
+  }
+
+  static VisibleUnitView _validateRecipient(
+    AonwUnitActionOptionsResult wire,
+    String unitId,
+    PlayerMapView expectedPlayer,
+    MapView map,
+  ) {
+    _validateIdentity(wire, unitId, expectedPlayer.stamp);
+    final unit = expectedPlayer.controlledUnitById(unitId);
+    if (unit == null || map.contentHash != expectedPlayer.stamp.mapHash) {
+      throw const FormatException('Unit action options recipient is stale.');
+    }
+    if (unit.hitPoints != null &&
+        (unit.hitPoints != wire.hitPoints ||
+            unit.maximumHitPoints != wire.maximumHitPoints)) {
+      throw const FormatException(
+        'Unit action health conflicts with the recipient.',
+      );
+    }
+    return unit;
   }
 
   static void _validateIdentity(

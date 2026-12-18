@@ -305,6 +305,7 @@ ResearchOptionsView _unlockOptions({
   ),
   optionList: [
     ResearchOptionView(
+      era: PlayerTechnologyEraView.foundation,
       technology: TechnologyIdView.agriculture,
       availability: TechnologyAvailabilityView.available,
       effectiveCost: 12,

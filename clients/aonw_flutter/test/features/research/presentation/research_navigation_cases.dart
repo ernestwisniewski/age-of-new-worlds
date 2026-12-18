@@ -254,6 +254,7 @@ ResearchOptionsView _navigationOptions({
     for (final id in TechnologyIdView.values.take(14))
       id == TechnologyIdView.agriculture
           ? ResearchOptionView(
+              era: PlayerTechnologyEraView.foundation,
               technology: id,
               availability: TechnologyAvailabilityView.available,
               effectiveCost: 12,

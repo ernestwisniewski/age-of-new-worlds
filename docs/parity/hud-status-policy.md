@@ -1,6 +1,6 @@
 # HUD warnings and victory priority
 
-Client API 52 and server host API 16 carry economic and victory facts in
+Client API 53 and server host API 17 carry economic and victory facts in
 snapshots and replacement patches. Flutter chooses warnings, labels, icons,
 tooltips and the compact victory objective. These choices send no game command.
 

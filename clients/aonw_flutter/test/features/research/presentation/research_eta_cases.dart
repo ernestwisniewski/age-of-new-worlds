@@ -168,6 +168,7 @@ ResearchOptionsView _etaOptions({
     options: [
       for (final entry in turns.entries)
         ResearchOptionView(
+          era: PlayerTechnologyEraView.foundation,
           technology: entry.key,
           availability: entry.key == TechnologyIdView.fishing
               ? TechnologyAvailabilityView.active

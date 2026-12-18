@@ -76,7 +76,7 @@ The standard base is 16. The [Flutter marker](../../clients/aonw_flutter/lib/gam
 
 ## Capital markers
 
-The engine records the [founding history](../engine-persistence.md#city-founding-history) of surviving cities. Client API 52 and native server host API 16 expose an optional `origin` record. The recipient sees the founding player when known and a zero-based order among disclosed cities. A patch can change these positions when the known set changes. The rank reveals no gaps for undisclosed cities.
+The engine records the [founding history](../engine-persistence.md#city-founding-history) of surviving cities. Client API 52 and native server host API 16 introduced an optional `origin` record. The recipient sees the founding player when known and a zero-based order among disclosed cities. A patch can change these positions when the known set changes. The rank reveals no gaps for undisclosed cities.
 
 The [Flutter mapper](../../clients/aonw_flutter/lib/features/map/infrastructure/city_projection_mapper.dart) groups known cities by founding player and uses current ownership only when that player is missing. The first surviving city in each group receives the star. Capture keeps the founder. Destruction promotes the next known city. Older worlds without the order have no capital markers. The [native smoke test](../../clients/aonw_flutter/test/features/cities/infrastructure/native_city_smoke_test.dart) covers handoff, saves and replay. The [renderer comparison](m2-visuals.md#city-markers) includes the raised bar, selected outline, population and long names.
 

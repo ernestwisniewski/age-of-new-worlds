@@ -1,7 +1,8 @@
-use aonw_content::TechnologyUnlock;
+use aonw_content::{TechnologyBoost, TechnologyBoostCondition, TechnologyEffect, TechnologyUnlock};
 use aonw_contracts::client::{
     ClientQueryResultDto, ResearchOptionDto, ScienceYieldBreakdownDto, ScienceYieldSourceDto,
-    ScienceYieldSourceKindDto, TechnologyAvailabilityDto, TechnologyUnlockDto,
+    ScienceYieldSourceKindDto, TechnologyAvailabilityDto, TechnologyBoostConditionDto,
+    TechnologyBoostDto, TechnologyEffectDto, TechnologyUnlockDto,
 };
 use aonw_engine::{ResearchOptions, ScienceYieldSourceKind, TechnologyAvailability};
 use aonw_projection::SessionStamp;
@@ -47,6 +48,7 @@ pub fn encode_research_options(
             .iter()
             .map(|option| ResearchOptionDto {
                 technology_id: encode_technology(option.technology()),
+                era: crate::client_projection::technology_era(option.era()),
                 availability: availability(option.availability()),
                 effective_cost: option.effective_cost(),
                 progress: option.progress(),
@@ -65,6 +67,8 @@ pub fn encode_research_options(
                     .map(encode_technology)
                     .collect(),
                 unlocks: option.unlocks().iter().copied().map(unlock).collect(),
+                effects: option.effects().iter().copied().map(effect).collect(),
+                boosts: option.boosts().iter().copied().map(boost).collect(),
             })
             .collect(),
     }
@@ -110,6 +114,61 @@ const fn unlock(value: TechnologyUnlock) -> TechnologyUnlockDto {
         TechnologyUnlock::Wonder(wonder) => TechnologyUnlockDto::Wonder {
             wonder_type: encode_city_wonder(wonder.domain()),
         },
+    }
+}
+
+const fn effect(value: TechnologyEffect) -> TechnologyEffectDto {
+    use TechnologyEffect as Source;
+    use TechnologyEffectDto as Wire;
+    match value {
+        Source::StrategicResourceProduction { resource, amount } => {
+            Wire::StrategicResourceProduction {
+                resource: encode_resource(resource.domain()),
+                amount,
+            }
+        }
+        Source::GlobalGoldMultiplier { basis_points } => {
+            Wire::GlobalGoldMultiplier { basis_points }
+        }
+        Source::CityDefenseBonus { amount } => Wire::CityDefenseBonus { amount },
+        Source::ArmyProductionMultiplier { basis_points } => {
+            Wire::ArmyProductionMultiplier { basis_points }
+        }
+        Source::ArmyStrengthMultiplier { basis_points } => {
+            Wire::ArmyStrengthMultiplier { basis_points }
+        }
+        Source::ArmyCombatStatsBonus {
+            attack,
+            defense,
+            hit_points,
+        } => Wire::ArmyCombatStatsBonus {
+            attack,
+            defense,
+            hit_points,
+        },
+        Source::MaxControlledHexesBonus { amount } => Wire::MaxControlledHexesBonus { amount },
+        Source::CityScienceBonus { amount } => Wire::CityScienceBonus { amount },
+    }
+}
+
+fn boost(value: TechnologyBoost) -> TechnologyBoostDto {
+    use TechnologyBoostCondition as Source;
+    use TechnologyBoostConditionDto as Wire;
+    let condition = match value.condition() {
+        Source::ImprovementCount { improvement, count } => Wire::ImprovementCount {
+            improvement: encode_improvement(improvement.domain()),
+            count,
+        },
+        Source::ControlsAnyResource { resources } => Wire::ControlsAnyResource {
+            resources: resources
+                .iter()
+                .map(|resource| encode_resource(resource.domain()))
+                .collect(),
+        },
+    };
+    TechnologyBoostDto {
+        condition,
+        discount_basis_points: value.discount_basis_points(),
     }
 }
 

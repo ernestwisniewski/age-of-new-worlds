@@ -18,7 +18,7 @@
   "turnProcessors": [
     "outcome"
   ],
-  "clientApiVersion": 52,
+  "clientApiVersion": 53,
   "cases": [
     "bounded-full-game-reopen-every-turn",
     "bounded-terminal-soak",

@@ -1,6 +1,6 @@
 part of 'protocol_query.dart';
 
-/// Authoritative commands and movement scale for the currently selected unit.
+/// Authoritative actions, effective health and movement for a controlled unit.
 final class AonwUnitActionOptionsResult extends AonwQueryResult {
   const AonwUnitActionOptionsResult({
     required this.stamp,
@@ -9,6 +9,8 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
     required this.canSkip,
     required this.canCancel,
     required this.canHeal,
+    required this.hitPoints,
+    required this.maximumHitPoints,
     required this.queuedMove,
     required this.fortifyRejectionCode,
     required this.skipRejectionCode,
@@ -32,6 +34,7 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
     if (scale == 0) {
       throw const FormatException('AoNW movement scale must be positive.');
     }
+    final (current, maximum) = _selectedUnitHealth(value);
     final result = AonwUnitActionOptionsResult(
       stamp: AonwSessionStamp.fromJson(value['stamp']),
       unitId: readString(value['unitId'], 'unit action options unit id'),
@@ -39,6 +42,8 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
       canSkip: readBool(value['canSkip'], 'skip availability'),
       canCancel: readBool(value['canCancel'], 'cancellation availability'),
       canHeal: readBool(value['canHeal'], 'unit healing capability'),
+      hitPoints: current,
+      maximumHitPoints: maximum,
       queuedMove: value['queuedMove'] == null
           ? null
           : AonwQueuedUnitMove.fromJson(value['queuedMove']),
@@ -78,6 +83,8 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
   final bool canSkip;
   final bool canCancel;
   final bool canHeal;
+  final int? hitPoints;
+  final int? maximumHitPoints;
   final AonwQueuedUnitMove? queuedMove;
   final AonwCommandRejectionCode? fortifyRejectionCode;
   final AonwCommandRejectionCode? skipRejectionCode;
@@ -92,6 +99,18 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
   final int? maximumMovementUnits;
   final int movementUnitsPerPoint;
   final AonwUnitAttackOptions attack;
+}
+
+(int?, int?) _selectedUnitHealth(Map<String, Object?> value) {
+  final current = value['hitPoints'];
+  final maximum = value['maximumHitPoints'];
+  if (current == null && maximum == null) return (null, null);
+  final hp = readUnsigned(current, 'unit hit points');
+  final limit = readUnsigned(maximum, 'unit maximum hit points');
+  if (hp == 0 || hp > limit || limit > 0xffffffff) {
+    throw const FormatException('Invalid AoNW selected unit health.');
+  }
+  return (hp, limit);
 }
 
 AonwCommandRejectionCode? _routineActionRejection(
@@ -124,6 +143,8 @@ const _unitActionOptionFields = {
   'canSkip',
   'canCancel',
   'canHeal',
+  'hitPoints',
+  'maximumHitPoints',
   'queuedMove',
   'fortifyRejectionCode',
   'skipRejectionCode',

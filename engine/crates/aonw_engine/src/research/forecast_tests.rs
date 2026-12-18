@@ -4,14 +4,15 @@ use super::*;
 
 fn option(availability: TechnologyAvailability, cost: u32, progress: i64) -> ResearchOption {
     ResearchOption::new(
-        TechnologyId::Mining,
+        aonw_content::RulesetDefinition::standard()
+            .technologies()
+            .iter()
+            .find(|def| def.id() == TechnologyId::Mining)
+            .expect("mining"),
         availability,
         cost,
         progress,
         0,
-        Vec::new(),
-        Vec::new(),
-        Vec::new(),
     )
 }
 

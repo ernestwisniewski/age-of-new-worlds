@@ -17,6 +17,7 @@ ResearchOptionsView testResearchOptionsView({
   options: [
     for (final technology in TechnologyIdView.values)
       ResearchOptionView(
+        era: PlayerTechnologyEraView.foundation,
         technology: technology,
         availability: technology == activeTechnology
             ? TechnologyAvailabilityView.active

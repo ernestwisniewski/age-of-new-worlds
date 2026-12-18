@@ -41,6 +41,8 @@ void main() {
     expect(ready.canSkip, isTrue);
     expect(ready.canCancel, isTrue);
     expect(ready.canHeal, isFalse);
+    expect(ready.hitPoints, 10);
+    expect(ready.maximumHitPoints, 10);
     expect(
       ready.workerJobCancelRejectionCode,
       AonwCommandRejectionCode.workerJobNotActive,
@@ -72,6 +74,30 @@ void main() {
     expect(busy.canCancel, isTrue);
     expect(busy.hasCancelableOrder, isTrue);
     expect(busy.isTurnSkipped, isTrue);
+  });
+
+  test('selected health is a complete positive u32 pair or unavailable', () {
+    AonwUnitActionOptionsResult parse(Object? current, Object? maximum) =>
+        _parse({
+          ..._options(),
+          'hitPoints': current,
+          'maximumHitPoints': maximum,
+        });
+    final missing = parse(null, null);
+    expect(missing.hitPoints, isNull);
+    expect(missing.maximumHitPoints, isNull);
+    for (final (current, maximum) in [
+      (null, 8),
+      (8, null),
+      (0, 10),
+      (-1, 10),
+      (9, 8),
+      (1, 0x100000000),
+      (2.5, 3),
+      (1, '10'),
+    ]) {
+      expect(() => parse(current, maximum), throwsFormatException);
+    }
   });
 
   test('every query field is required and unknown fields are rejected', () {
@@ -211,6 +237,8 @@ Map<String, Object?> _options() => {
   'canSkip': true,
   'canCancel': true,
   'canHeal': false,
+  'hitPoints': 10,
+  'maximumHitPoints': 10,
   ..._facts(),
   'queuedMove': null,
   'fortifyRejectionCode': null,

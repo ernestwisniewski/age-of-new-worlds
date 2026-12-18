@@ -2,8 +2,8 @@
 
 The reference is the archived `aonw` revision
 `c6473641e57eb4337218234669c361db01c45d6e`. The original audit covered
-client API 44 and behavior 4. The current queries use client API 52,
-server host API 16 and behavior 5. See [ADR 0017](../adr/0017-recipient-facts-and-replay-receipts.md). The linked audits describe individual panels
+client API 44 and behavior 4. The current queries use client API 53,
+server host API 17 and behavior 5. See [ADR 0017](../adr/0017-recipient-facts-and-replay-receipts.md). The linked audits describe individual panels
 and their verification scope.
 
 Gameplay data below comes from shared local/online adapters or recipient-safe

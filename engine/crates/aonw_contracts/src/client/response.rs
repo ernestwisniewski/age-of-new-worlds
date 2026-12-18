@@ -89,7 +89,8 @@ pub use rejection::ClientCommandRejectionCodeDto;
 pub use research::{
     CompletedTechnologyDto, PlayerResearchViewDto, ResearchOptionDto, ResearchRecommendationDto,
     ResearchRecommendationReasonDto, ScienceYieldBreakdownDto, ScienceYieldSourceDto,
-    ScienceYieldSourceKindDto, TechnologyAvailabilityDto, TechnologyEraDto, TechnologyUnlockDto,
+    ScienceYieldSourceKindDto, TechnologyAvailabilityDto, TechnologyBoostConditionDto,
+    TechnologyBoostDto, TechnologyEffectDto, TechnologyEraDto, TechnologyUnlockDto,
 };
 pub use session::{ClientErrorDto, ClientReplayVerificationDto};
 pub use unit::{

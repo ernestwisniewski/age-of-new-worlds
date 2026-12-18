@@ -257,6 +257,7 @@ fn assert_research_choices(
     recommendations: &[aonw_contracts::client::ResearchRecommendationDto],
 ) {
     assert_eq!(options.len(), 54);
+    assert_research_catalog(options);
     assert!(
         recommendations
             .iter()
@@ -322,4 +323,92 @@ fn assert_active_forecast(runtime: &mut LocalRuntime, revision: u64) -> i64 {
             .all(|option| option.turns_remaining.is_none())
     );
     forecast
+}
+
+fn assert_research_catalog(options: &[aonw_contracts::client::ResearchOptionDto]) {
+    use aonw_contracts::client::{
+        TechnologyBoostConditionDto as Condition, TechnologyBoostDto,
+        TechnologyEffectDto as Effect, TechnologyEraDto as Era,
+    };
+    use aonw_contracts::{FieldImprovementKindDto, ResourceTypeDto, TechnologyIdDto as Id};
+
+    let find = |id| {
+        options
+            .iter()
+            .find(|row| row.technology_id == id)
+            .expect("option")
+    };
+    let agriculture = find(Id::Agriculture);
+    assert_eq!(agriculture.era, Era::Foundation);
+    assert_eq!(agriculture.boost_discount_basis_points, 0);
+    assert_eq!(
+        agriculture.boosts,
+        [TechnologyBoostDto {
+            condition: Condition::ControlsAnyResource {
+                resources: vec![ResourceTypeDto::Wheat, ResourceTypeDto::Rice]
+            },
+            discount_basis_points: 2500,
+        }]
+    );
+    assert!(agriculture.effects.is_empty());
+
+    let storage = find(Id::Storage);
+    assert_eq!(storage.era, Era::Expansion);
+    assert_eq!(
+        storage.availability,
+        TechnologyAvailabilityDto::LockedByPrerequisites
+    );
+    assert_eq!(
+        storage.boosts,
+        [TechnologyBoostDto {
+            condition: Condition::ImprovementCount {
+                improvement: FieldImprovementKindDto::Farm,
+                count: 2
+            },
+            discount_basis_points: 2500,
+        }]
+    );
+
+    assert_eq!(
+        find(Id::IronWorking).effects,
+        [Effect::StrategicResourceProduction {
+            resource: ResourceTypeDto::Iron,
+            amount: 1
+        }]
+    );
+    assert_eq!(
+        find(Id::Logistics).effects,
+        [Effect::ArmyProductionMultiplier { basis_points: 1500 }]
+    );
+    assert_eq!(
+        find(Id::Economy).effects,
+        [Effect::GlobalGoldMultiplier { basis_points: 1000 }]
+    );
+    assert_eq!(
+        find(Id::Fortifications).effects,
+        [Effect::CityDefenseBonus { amount: 2 }]
+    );
+    assert_eq!(
+        find(Id::Urbanization).effects,
+        [Effect::MaxControlledHexesBonus { amount: 1 }]
+    );
+    assert_eq!(
+        find(Id::Specialization).effects,
+        [Effect::CityScienceBonus { amount: 1 }]
+    );
+
+    let strategy = find(Id::Strategy);
+    assert_eq!(strategy.era, Era::Strategy);
+    assert!(strategy.boosts.is_empty());
+    assert_eq!(
+        strategy.effects,
+        [
+            Effect::ArmyStrengthMultiplier { basis_points: 1000 },
+            Effect::ArmyCombatStatsBonus {
+                attack: 0,
+                defense: 1,
+                hit_points: 2
+            },
+        ]
+    );
 }

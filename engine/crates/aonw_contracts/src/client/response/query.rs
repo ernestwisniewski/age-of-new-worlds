@@ -401,6 +401,12 @@ pub enum ClientQueryResultDto {
         can_cancel: bool,
         /// Explicit injury fact, independent of fortification legality.
         can_heal: bool,
+        /// Effective health for this controlled unit, null without a resolved maximum.
+        #[serde(deserialize_with = "Option::deserialize")]
+        hit_points: Option<u32>,
+        /// Persistent maximum health including army and technology modifiers.
+        #[serde(deserialize_with = "Option::deserialize")]
+        maximum_hit_points: Option<u32>,
         /// Required nullable independent saved movement timing.
         #[serde(deserialize_with = "Option::deserialize")]
         queued_move: Option<super::QueuedUnitMoveDto>,

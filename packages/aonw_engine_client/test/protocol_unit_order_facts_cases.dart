@@ -56,11 +56,14 @@ void _orderShapeCases() {
       'isTurnSkipped': true,
       'queuedMove': {'futureTurns': 3},
       'canHeal': true,
+      'hitPoints': 4,
     });
     expect(result.workerJobCancelRejectionCode, isNull);
     expect(result.isTurnSkipped, isTrue);
     expect(result.queuedMove!.futureTurns, 3);
     expect(result.canHeal, isTrue);
+    expect(result.hitPoints, 4);
+    expect(result.maximumHitPoints, 10);
   });
 }
 

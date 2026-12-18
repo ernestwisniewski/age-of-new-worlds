@@ -31,6 +31,7 @@ part 'protocol_production_details_unit.dart';
 part 'protocol_production_ranking.dart';
 part 'protocol_production_forecast.dart';
 part 'protocol_research_query.dart';
+part 'protocol_research_definition.dart';
 part 'protocol_research_recommendation.dart';
 part 'protocol_worker_query.dart';
 part 'protocol_unit_action_query.dart';

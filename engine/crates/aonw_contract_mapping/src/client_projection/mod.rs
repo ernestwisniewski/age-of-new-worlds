@@ -30,6 +30,7 @@ pub use evidence::{
     encode_client_event, encode_client_evidence, encode_combat_preview, encode_recipient_evidence,
 };
 pub use presentation::{encode_pending_action, encode_turn_lifecycle};
+pub(crate) use snapshot::technology_era;
 pub use snapshot::{
     encode_client_stamp, encode_player_research, encode_player_victory, encode_player_view_snapshot,
 };

@@ -1,4 +1,4 @@
-use aonw_contracts::client::{ClientRequestDto, ClientResponseDto};
+use aonw_contracts::client::{CLIENT_API_VERSION, ClientRequestDto, ClientResponseDto};
 use serde_json::{Value, json};
 
 const REQUEST: &str =
@@ -27,6 +27,8 @@ fn routine_action_result_requires_every_fact_and_exact_wire_types() {
         ("canSkip", json!(1)),
         ("canCancel", json!(1)),
         ("canHeal", json!(1)),
+        ("hitPoints", json!(-1)),
+        ("maximumHitPoints", json!(true)),
         ("queuedMove", json!(1)),
         ("fortifyRejectionCode", json!(1)),
         ("skipRejectionCode", json!(1)),
@@ -175,16 +177,17 @@ fn queued_move_requires_explicit_nullable_positive_future_turns() {
 
 #[test]
 fn previous_client_api_is_rejected_for_action_options() {
+    const PREVIOUS: u16 = CLIENT_API_VERSION - 1;
     for document in [REQUEST, RESPONSE] {
         let mut value: Value = serde_json::from_str(document).unwrap();
-        value["apiVersion"] = json!(51);
+        value["apiVersion"] = json!(PREVIOUS);
         if document == REQUEST {
             assert!(matches!(
                 ClientRequestDto::from_json(&value.to_string()),
                 Err(
                     aonw_contracts::client::ClientCodecError::UnsupportedVersion {
-                        found: 51,
-                        supported: 52
+                        found: PREVIOUS,
+                        supported: CLIENT_API_VERSION
                     }
                 )
             ));
@@ -193,8 +196,8 @@ fn previous_client_api_is_rejected_for_action_options() {
                 ClientResponseDto::from_json(&value.to_string()),
                 Err(
                     aonw_contracts::client::ClientCodecError::UnsupportedVersion {
-                        found: 51,
-                        supported: 52
+                        found: PREVIOUS,
+                        supported: CLIENT_API_VERSION
                     }
                 )
             ));

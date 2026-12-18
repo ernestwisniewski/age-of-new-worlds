@@ -1,6 +1,6 @@
 # M2 visual comparisons
 
-The reference for these comparisons is the archived `aonw` renderer at `c6473641`. Both projects ran Flutter 3.44.2. The latest paired board captures are from macOS ARM64 on 18 December 2026. Rust determines visibility, ownership, founding history, accepted movement and combat results. Flutter decides how to present these facts and handle input. The [city history update](../multiplayer-protocol.md) requires client API 52 and native server host API 16 together.
+The reference for these comparisons is the archived `aonw` renderer at `c6473641`. Both projects ran Flutter 3.44.2. The latest paired board captures are from macOS ARM64 on 18 December 2026. Rust determines visibility, ownership, founding history, accepted movement and combat results. Flutter decides how to present these facts and handle input. The [recipient queries](../multiplayer-protocol.md#research-options) require client API 53 and native server host API 17 together.
 
 ## Matched HUD on all five maps
 
