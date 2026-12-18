@@ -46,6 +46,7 @@ final class MapEffectHostComponent extends Component {
     (_) => _ActiveCombatIntent(),
   );
   MapEffectActivitySink? onActivityChanged;
+  ValueChanged<double>? onCombatCameraOffset;
   MapMovementPresentation? Function(
     FlameUnitMovementTransition movement,
     MapUnitComponent unit,
@@ -161,10 +162,7 @@ final class MapEffectHostComponent extends Component {
   void setReducedMotion(bool enabled) {
     if (_reducedMotion == enabled) return;
     _reducedMotion = enabled;
-    if (enabled) _releasePreparedCombats();
-    for (final combat in _combatPool) {
-      combat.setReducedMotion(_staticCombat);
-    }
+    _synchronizeCombatMotion();
     if (enabled) {
       _finishMovements();
       _startNextObservedEffect();
@@ -185,7 +183,14 @@ final class MapEffectHostComponent extends Component {
   void setCombatAnimations(bool enabled) {
     if (_combatAnimationsEnabled == enabled) return;
     _combatAnimationsEnabled = enabled;
-    if (!enabled) _releasePreparedCombats();
+    _synchronizeCombatMotion();
+  }
+
+  void _synchronizeCombatMotion() {
+    if (_staticCombat) {
+      _releasePreparedCombats();
+      onCombatCameraOffset?.call(0);
+    }
     for (final combat in _combatPool) {
       combat.setReducedMotion(_staticCombat);
     }
@@ -216,6 +221,7 @@ final class MapEffectHostComponent extends Component {
   }
 
   void _clearCombatEffects({bool dispose = false}) {
+    onCombatCameraOffset?.call(0);
     for (final combat in _combatPool) {
       combat.complete();
       if (dispose) combat.feedback.dispose();
@@ -225,7 +231,7 @@ final class MapEffectHostComponent extends Component {
   @override
   void update(double dt) {
     super.update(dt);
-    if (!_hasActiveEffects) return;
+    if (!_hasActiveEffects || !dt.isFinite || dt < 0) return;
     _activeUpdateCount += 1;
     final movementCompleted = _updateMovements(dt);
     final combatCompleted = _updateCombats(dt);
@@ -237,15 +243,18 @@ final class MapEffectHostComponent extends Component {
 
   bool _updateCombats(double dt) {
     var completed = false;
+    var offset = 0.0;
     for (final combat in _combatPool) {
       if (!combat.active) continue;
       combat.elapsed += dt * _playbackSpeed;
       combat.markers?.advance(dt * _playbackSpeed);
+      offset += combat.cameraOffset;
       if (combat.elapsed >= _combatDurationSeconds) {
         combat.complete();
         completed = true;
       }
     }
+    onCombatCameraOffset?.call(offset);
     return completed;
   }
 

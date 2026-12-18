@@ -87,6 +87,7 @@ base class AonwFlameGame extends FlameGame<AonwWorld>
     );
     this.camera.viewport.add(inputSurface);
     this.world.effectHost.onActivityChanged = _handleEffectActivity;
+    this.world.effectHost.onCombatCameraOffset = mapCamera.setCombatOffset;
     this.world.effectHost.onMovementStart = _startMovementCamera;
     this.world.unitLayer.onAnimationFrame = _requestInputFrame;
     this.world.routeLayer.onActivityChanged = _handleRouteActivity;

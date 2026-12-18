@@ -43,6 +43,7 @@ final class FlameMapCameraController {
   final void Function(bool)? _onActivityChanged;
   final _cinematicProjection = MapCinematicProjection();
   bool _cinematicEnabled = false;
+  double _combatOffset = 0;
   _MapCameraMotion? _motion;
   AonwPoint? Function()? _trackedPoint;
   int _motionGeneration = 0;
@@ -74,6 +75,7 @@ final class FlameMapCameraController {
   }) {
     if (_cache?.identity == cache.identity) return false;
     cancelMotion();
+    setCombatOffset(0);
     _cache = cache;
     _authoredZoom = authoredZoom;
     _transform = null;
@@ -85,6 +87,7 @@ final class FlameMapCameraController {
 
   void clear() {
     cancelMotion();
+    setCombatOffset(0);
     _cache = null;
     _transform = null;
     _pendingWorldCenter = null;
@@ -105,16 +108,15 @@ final class FlameMapCameraController {
   }
 
   MapHexCoordinate? hexAtScreen(AonwPoint screenPoint) {
-    final cache = _cache;
-    final transform = _transform;
-    if (cache == null || transform == null) return null;
-    return cache.projection.hexAt(
-      transform.screenToWorld(_unprojectScreenPoint(screenPoint)),
-    );
+    final world = worldAtScreen(screenPoint);
+    return world == null ? null : _cache?.projection.hexAt(world);
   }
 
-  AonwPoint? worldAtScreen(AonwPoint screenPoint) =>
-      _transform?.screenToWorld(_unprojectScreenPoint(screenPoint));
+  AonwPoint? worldAtScreen(AonwPoint screenPoint) {
+    final point = _transform?.screenToWorld(_unprojectScreenPoint(screenPoint));
+    if (point == null || _combatOffset == 0) return point;
+    return (x: point.x + _combatOffset, y: point.y);
+  }
 
   AonwPoint? screenForHex(MapHexCoordinate coordinate) {
     final cache = _cache;
@@ -206,7 +208,7 @@ final class FlameMapCameraController {
     _onZoomChanged?.call(transform.zoom);
     _camera.viewfinder
       ..anchor = Anchor.center
-      ..position = Vector2(transform.worldCenter.x, transform.worldCenter.y)
+      ..position = _visualCenter(transform)
       ..zoom = transform.zoom;
     _onTransformChanged?.call(transform);
   }

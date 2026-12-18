@@ -10,6 +10,7 @@ import '../support/movement_camera_test_fixture.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  _testSkippedTurns();
   testWithGame<AonwFlameGame>(
     'marches linearly between hex centers and settles in the city stack',
     AonwFlameGame.new,
@@ -107,6 +108,8 @@ void main() {
       final unit = game.world.unitLayer.componentForUnit('moving')!;
       game.replaceScene(movementCameraSnapshot(revision: 1, path: path));
       final host = game.world.effectHost;
+      expect(unit.debugSpriteAction, MapUnitSpriteAction.walk);
+      expect(unit.debugSpriteMirrored, isTrue);
       host.update(0.3);
       expect(unit.debugSpriteMirrored, isTrue);
       host.update(0.3);
@@ -118,6 +121,46 @@ void main() {
       expect(unit.debugSpriteMirrored, isFalse);
     },
   );
+}
+
+void _testSkippedTurns() {
+  for (final elapsed in [1.35, 1.8]) {
+    testWithGame<AonwFlameGame>(
+      'a single replay frame preserves the turn before a vertical step at ${elapsed}s',
+      AonwFlameGame.new,
+      (game) async {
+        const path = [
+          (col: 6, row: 3),
+          (col: 7, row: 3),
+          (col: 6, row: 4),
+          (col: 6, row: 5),
+        ];
+        game.replaceScene(movementCameraSnapshot(path: path));
+        await game.ready();
+        final layer = game.world.unitLayer;
+        final unit = layer.componentForUnit('moving')!;
+        game.setEffectPlaybackSpeed(3);
+        game.replaceScene(movementCameraSnapshot(revision: 1, path: path));
+        expect(unit.debugSpriteMirrored, isFalse);
+        game.world.effectHost.update(elapsed / 3);
+        expect(unit.debugSpriteMirrored, isTrue);
+        final cache = game.world.debugStaticRenderCache!;
+        final end = layer.centerFor(cache, path.last);
+        final finished = elapsed == 1.8;
+        _expectCenter(
+          unit.visualCenter,
+          finished
+              ? end
+              : ui.Offset.lerp(layer.centerFor(cache, path[2]), end, 0.25)!,
+        );
+        expect(
+          unit.debugSpriteAction,
+          finished ? MapUnitSpriteAction.idle : MapUnitSpriteAction.walk,
+        );
+        game.skipEffects();
+      },
+    );
+  }
 }
 
 void _expectCenter(ui.Offset actual, ui.Offset expected) =>

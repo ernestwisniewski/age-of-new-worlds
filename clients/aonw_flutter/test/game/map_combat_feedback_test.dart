@@ -1,8 +1,11 @@
 import 'dart:ui' as ui;
 
 import 'package:aonw_flutter/game/map/map_combat_feedback.dart';
+import 'package:aonw_flutter/game/map/map_floating_text.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'map_image_golden.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -10,6 +13,30 @@ void main() {
     final loader = FontLoader('Lato')
       ..addFont(rootBundle.load('assets/fonts/Lato-Bold.ttf'));
     await loader.load();
+  });
+
+  test('damage text follows the archived rise and fade', () {
+    // Recorded from FloatingTextLayer in the archived client at c6473641.
+    for (final (elapsed, expectedRise, expectedOpacity) in const [
+      (0.1, -8.93759, 1.0),
+      (0.23, -18.50175, 1.0),
+      (0.45, -27.93686, 1.0),
+      (0.525, -29.75396, 0.863636),
+      (0.8, -33.27121, 0.363636),
+      (1.0, -33.97446, 0.0),
+      (1.05, -34.0, 0.0),
+    ]) {
+      final (rise, opacity) = MapFloatingText.motionAt(
+        elapsed,
+        reducedMotion: false,
+      );
+      expect(rise, closeTo(expectedRise, 0.001));
+      expect(opacity, closeTo(expectedOpacity, 0.00001));
+      expect(MapFloatingText.motionAt(elapsed, reducedMotion: true), (
+        0.0,
+        1.0,
+      ));
+    }
   });
 
   test(
@@ -21,10 +48,7 @@ void main() {
       expect(feedback.labelCount, 2);
       expect(feedback.particleCount, 34);
       final image = await _render(feedback, 0.23);
-      await expectLater(
-        image,
-        matchesGoldenFile('goldens/map_combat_feedback.png'),
-      );
+      await expectMapGolden(image, 'goldens/map_combat_feedback.png');
       image.dispose();
     },
   );

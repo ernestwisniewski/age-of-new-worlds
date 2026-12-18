@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/painting.dart';
 
 import '../../design_system/aonw_tokens.dart';
+import 'map_floating_text.dart';
 
 /// Transient presentation of accepted damage and destruction evidence.
 final class MapCombatFeedback {
@@ -152,15 +153,14 @@ final class _DamageLabel {
   void render(ui.Canvas canvas, double elapsed, {required bool reducedMotion}) {
     final image = _image;
     if (!_active || image == null) return;
-    final progress = (elapsed / 1.05).clamp(0.0, 1.0);
-    final rise = reducedMotion ? 0.0 : -34 * (1 - math.pow(1 - progress, 3));
+    final (rise, opacity) = MapFloatingText.motionAt(
+      elapsed,
+      reducedMotion: reducedMotion,
+    );
     final origin = _position.translate(
       -_textSize.width / 2 - _padding,
       -_textSize.height / 2 - _padding + rise,
     );
-    final opacity = reducedMotion
-        ? 1.0
-        : (1 - (elapsed - 0.45) / 0.55).clamp(0.0, 1.0);
     _opacityPaint.color = const ui.Color(0xffffffff).withValues(alpha: opacity);
     canvas
       ..save()

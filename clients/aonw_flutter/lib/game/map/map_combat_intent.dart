@@ -10,6 +10,7 @@ final class _ActiveCombatIntent {
   var attackerPath = ui.Path();
   var defenderPath = ui.Path();
   var reducedMotion = false;
+  var _shakeEnabled = false;
   var elapsed = 0.0;
   final _curve = ui.Path();
   final _dash = ui.Path();
@@ -64,6 +65,7 @@ final class _ActiveCombatIntent {
       seed: combat.revision,
       reducedMotion: reducedMotion,
     );
+    _shakeEnabled = !reducedMotion;
     setReducedMotion(reducedMotion);
     elapsed = 0;
     markers?.start(cache);
@@ -73,6 +75,7 @@ final class _ActiveCombatIntent {
   void setReducedMotion(bool enabled) {
     reducedMotion = enabled;
     if (enabled) {
+      _shakeEnabled = false;
       feedback.clearParticles();
       markers?.complete();
       markers = null;
@@ -91,6 +94,20 @@ final class _ActiveCombatIntent {
     if (reducedMotion) return 0.55;
     final radians = (elapsed / 0.92) * math.pi * 2;
     return (0.5 + math.sin(radians) * 0.5).clamp(0.0, 1.0);
+  }
+
+  // The archived camera applies four relative horizontal moves in 280 ms.
+  // Sample the absolute offset to avoid accumulating drift when interrupted.
+  double get cameraOffset {
+    if (!_shakeEnabled || elapsed >= 0.28) return 0;
+    const positions = [0.0, 8.0, -8.0, 4.0, 0.0];
+    final phase = elapsed / 0.07;
+    final segment = phase.floor();
+    return ui.lerpDouble(
+      positions[segment],
+      positions[segment + 1],
+      phase - segment,
+    )!;
   }
 
   void render(ui.Canvas canvas) {

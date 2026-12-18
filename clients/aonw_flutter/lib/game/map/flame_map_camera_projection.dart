@@ -8,7 +8,7 @@ extension FlameMapCameraProjection on FlameMapCameraController {
     final width = transform.viewport.width / transform.zoom;
     final height = transform.viewport.height / transform.zoom;
     return Rect.fromLTWH(
-      transform.worldCenter.x - width / 2,
+      transform.worldCenter.x + _combatOffset - width / 2,
       transform.worldCenter.y - height / 2,
       width,
       height,
@@ -28,8 +28,26 @@ extension FlameMapCameraProjection on FlameMapCameraController {
     return true;
   }
 
-  AonwPoint projectScreenPoint(AonwPoint point) =>
-      _cinematicEnabled ? _cinematicProjection.project(point) : point;
+  /// Apply a transient displacement in world units. The base transform still
+  /// owns pan, follow and zoom, so cancelling a shake preserves user input.
+  void setCombatOffset(double offset) {
+    if (_combatOffset == offset) return;
+    _combatOffset = offset;
+    final transform = _transform;
+    if (transform != null) {
+      _camera.viewfinder.position = _visualCenter(transform);
+    }
+  }
+
+  Vector2 _visualCenter(MapCameraTransform transform) =>
+      Vector2(transform.worldCenter.x + _combatOffset, transform.worldCenter.y);
+
+  AonwPoint projectScreenPoint(AonwPoint point) {
+    final shifted = _combatOffset == 0
+        ? point
+        : (x: point.x - _combatOffset * zoom, y: point.y);
+    return _cinematicEnabled ? _cinematicProjection.project(shifted) : shifted;
+  }
 
   AonwPoint _unprojectScreenPoint(AonwPoint point) =>
       _cinematicEnabled ? _cinematicProjection.unproject(point) : point;

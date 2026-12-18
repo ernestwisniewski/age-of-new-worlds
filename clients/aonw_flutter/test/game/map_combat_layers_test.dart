@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/map_test_fixture.dart';
+import 'map_image_golden.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -105,10 +106,7 @@ void main() {
       effects.render(canvas);
       final picture = recorder.endRecording();
       final image = await picture.toImage(340, 210);
-      await expectLater(
-        image,
-        matchesGoldenFile('goldens/map_combat_overlays.png'),
-      );
+      await expectMapGolden(image, 'goldens/map_combat_overlays.png');
       image.dispose();
       picture.dispose();
       effects.update(1.05);

@@ -57,7 +57,11 @@ final class MapFloatingText {
     if (!ready || value == null || image == null || position == null) {
       return false;
     }
-    final (rise, opacity) = _motion(value.style, reducedMotion);
+    final (rise, opacity) = motionAt(
+      _elapsed,
+      bubble: value.style == MapFloatingTextStyleView.bubble,
+      reducedMotion: reducedMotion,
+    );
     final origin = position.translate(
       -_raster.size.width / 2 - MapFloatingTextImage.padding,
       -_raster.size.height / 2 - MapFloatingTextImage.padding + rise,
@@ -81,14 +85,20 @@ final class MapFloatingText {
     return true;
   }
 
-  (double, double) _motion(MapFloatingTextStyleView style, bool reducedMotion) {
+  /// Damage and event labels share the same rise and fade in the archive.
+  static (double, double) motionAt(
+    double elapsed, {
+    required bool reducedMotion,
+    bool bubble = false,
+  }) {
     if (reducedMotion) return (0, 1);
-    final bubble = style == MapFloatingTextStyleView.bubble;
-    final progress = (_elapsed / (bubble ? 3.05 : 1.05)).clamp(0.0, 1.0);
+    final progress = (elapsed / (bubble ? 3.05 : 1.05)).clamp(0.0, 1.0);
     final rise = (bubble ? -24 : -34) * Curves.easeOutCubic.transform(progress);
     final opacity =
-        (1 - (_elapsed - (bubble ? 2.05 : 0.45)) / (bubble ? 1.45 : 0.55))
-            .clamp(0.0, 1.0);
+        (1 - (elapsed - (bubble ? 2.05 : 0.45)) / (bubble ? 1.45 : 0.55)).clamp(
+          0.0,
+          1.0,
+        );
     return (rise, opacity);
   }
 }

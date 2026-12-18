@@ -45,6 +45,11 @@ extension _UnitMovementIntents on MapEffectHostComponent {
       _completedMovementCount += 1;
       lease?.release();
     } else {
+      if (_movementAnimationsEnabled &&
+          points.length > 1 &&
+          presentation == null) {
+        unit.advanceWalk(points.first, points[1], 0);
+      }
       _movements[movement.unitId] = _ActiveUnitMovement(
         unit: unit,
         lease: lease,
@@ -92,22 +97,8 @@ extension _UnitMovementIntents on MapEffectHostComponent {
 
   bool _advanceMovement(_ActiveUnitMovement movement, double dt) {
     if (!(movement.presentation?.ready ?? true)) return false;
-    if (!movement.animate) return true;
-    movement.elapsed += dt * _playbackSpeed;
-    final duration =
-        MapEffectHostComponent._movementDurationSeconds *
-        (movement.points.length - 1);
-    if (movement.elapsed + 1e-9 >= duration) return true;
-    final segmentTime =
-        movement.elapsed / MapEffectHostComponent._movementDurationSeconds;
-    final segment = segmentTime.floor();
-    final from = movement.points[segment];
-    final to = movement.points[segment + 1];
-    movement.unit.advanceWalk(from, to, dt * _playbackSpeed);
-    movement.unit.setVisualCenter(
-      ui.Offset.lerp(from, to, segmentTime - segment)!,
-    );
-    return false;
+    if (!movement.animate || movement.points.length < 2) return true;
+    return movement.advance(dt * _playbackSpeed);
   }
 }
 
@@ -129,5 +120,25 @@ final class _ActiveUnitMovement {
   final MapMovementPresentation? presentation;
   final ui.Offset target;
   final MapHexCoordinate destination;
-  var elapsed = 0.0;
+  var _elapsed = 0.0;
+  var _segment = 0;
+
+  bool advance(double dt) {
+    const step = MapEffectHostComponent._movementDurationSeconds;
+    _elapsed += dt;
+    final finished = _elapsed + 1e-9 >= step * (points.length - 1);
+    final next = finished ? points.length - 2 : (_elapsed / step).floor();
+    // A vertical step keeps the previous facing. Apply every crossed turn
+    // even when one replay frame spans several steps or the final arrival.
+    while (_segment < next) {
+      unit.advanceWalk(points[_segment], points[_segment + 1], 0);
+      _segment++;
+    }
+    final from = points[_segment];
+    final to = points[_segment + 1];
+    unit.advanceWalk(from, to, finished ? 0 : dt);
+    if (finished) return true;
+    unit.setVisualCenter(ui.Offset.lerp(from, to, _elapsed / step - _segment)!);
+    return false;
+  }
 }
