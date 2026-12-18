@@ -22,6 +22,7 @@ final class MapFogLayerComponent extends Component with HasVisibility {
   }
 
   final _mist = _FogShader();
+  bool useTileSurface = false;
   MapStaticRenderCache? _map;
 
   @override
@@ -38,7 +39,11 @@ final class MapFogLayerComponent extends Component with HasVisibility {
       isVisible &&
       _mist.canAnimate &&
       !_exploredBounds.isEmpty &&
-      _exploredBounds.overlaps(viewport);
+      _exploredBounds.overlaps(
+        useTileSurface
+            ? viewport.translate(0, -MapViewportProjection.topFaceOffsetY)
+            : viewport,
+      );
 
   void advanceMist(double dt) => _mist.advance(dt);
 
@@ -165,11 +170,14 @@ final class MapFogLayerComponent extends Component with HasVisibility {
   @override
   void render(ui.Canvas canvas) {
     final cache = _map;
-    if (cache != null && _mist.render(canvas, cache, _fog!)) {
-      _renderedRegionCount = 0;
-      return;
+    canvas.save();
+    if (useTileSurface) {
+      canvas.translate(0, MapViewportProjection.topFaceOffsetY);
     }
-    _renderedRegionCount = renderMapPathRegions(canvas, _regions, _passes);
+    _renderedRegionCount = cache != null && _mist.render(canvas, cache, _fog!)
+        ? 0
+        : renderMapPathRegions(canvas, _regions, _passes);
+    canvas.restore();
   }
 }
 

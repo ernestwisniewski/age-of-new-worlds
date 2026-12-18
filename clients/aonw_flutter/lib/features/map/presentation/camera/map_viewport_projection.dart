@@ -5,7 +5,8 @@ final class MapViewportProjection {
   const MapViewportProjection(this.geometry);
 
   static const perspectiveY = 0.62;
-  static const _topFaceAnchorOffsetY = -12.0;
+  // Half the archived tile's 16 px wall and 8 px base, after projection.
+  static const topFaceOffsetY = -12.0 * perspectiveY;
 
   final AonwOddQFlatTopGeometry geometry;
 
@@ -31,7 +32,7 @@ final class MapViewportProjection {
 
   AonwPoint hexTopFaceCenter(MapHexCoordinate coordinate) {
     final center = hexCenter(coordinate);
-    return (x: center.x, y: center.y + _topFaceAnchorOffsetY * perspectiveY);
+    return (x: center.x, y: center.y + topFaceOffsetY);
   }
 
   AonwPoint hexCorner(MapHexCoordinate coordinate, int corner) {

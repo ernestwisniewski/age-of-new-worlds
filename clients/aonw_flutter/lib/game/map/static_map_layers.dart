@@ -178,6 +178,8 @@ final class MapTerrainLayerComponent extends Component with HasVisibility {
     _renderedWallRegionCount = 0;
     final cache = _cache;
     if (cache == null) return;
+    canvas.save();
+    canvas.translate(0, MapViewportProjection.topFaceOffsetY);
     if (_elevationWallsVisible) {
       _renderedWallRegionCount = renderMapPathRegions(
         canvas,
@@ -197,6 +199,7 @@ final class MapTerrainLayerComponent extends Component with HasVisibility {
       canvas.restore();
       _renderedRegionCount++;
     }
+    canvas.restore();
   }
 }
 

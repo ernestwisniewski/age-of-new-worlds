@@ -56,6 +56,7 @@ extension AonwFlameGameCamera on AonwFlameGame {
     final mapChanged = mapCamera.replaceMap(
       cache: cache,
       authoredZoom: snapshot.map.defaultZoom,
+      useTileSurface: snapshot.effectiveViewMode.showsTerrain,
     );
     final recipientChanged =
         previous?.player.actorPlayerId != snapshot.player.actorPlayerId;

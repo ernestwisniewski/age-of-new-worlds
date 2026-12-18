@@ -1,8 +1,11 @@
 import 'dart:ui' as ui;
 
+import '../../features/map/presentation/camera/map_viewport_projection.dart';
 import '../../features/map/read_model/map_view.dart';
 import 'static_map_layers.dart';
 
+/// Builds the contour before perspective. Projecting first changes the edge
+/// lengths, subdivision counts and noise samples on the same recorded map.
 ui.Path buildMapCityTerritoryBoundaryPath(
   MapStaticRenderCache cache,
   Iterable<MapHexCoordinate> coordinates,
@@ -56,7 +59,10 @@ ui.Path buildMapCityTerritoryCenterPath(
   double scale = 0.56,
 }) {
   final center = cache.projection.hexTopFaceCenter(coordinate);
-  final centerOffset = ui.Offset(center.x, center.y);
+  final centerOffset = ui.Offset(
+    center.x,
+    center.y / MapViewportProjection.perspectiveY,
+  );
   final corners = [
     for (var corner = 0; corner < 6; corner += 1)
       switch (_topFaceCorner(cache, coordinate, corner)) {
@@ -116,7 +122,10 @@ ui.Offset _topFaceCorner(
   final point = cache.projection.hexCorner(coordinate, corner);
   final center = cache.projection.hexCenter(coordinate);
   final topFace = cache.projection.hexTopFaceCenter(coordinate);
-  return ui.Offset(point.x, point.y + topFace.y - center.y);
+  return ui.Offset(
+    point.x,
+    (point.y + topFace.y - center.y) / MapViewportProjection.perspectiveY,
+  );
 }
 
 _BoundarySegment? _takeNextSegment(

@@ -30,6 +30,7 @@ void main() {
           final actual = await _render(clip, zoom, layer.render);
           expect(layer.debugRenderedRegionCount, inInclusiveRange(1, 16));
           final expected = await _render(clip, zoom, (canvas) {
+            canvas.translate(0, -12 * 0.62);
             for (final entry in cache.terrainPaths.entries) {
               canvas.drawPath(
                 entry.value,

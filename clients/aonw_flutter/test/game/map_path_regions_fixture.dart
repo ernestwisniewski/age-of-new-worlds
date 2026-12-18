@@ -89,6 +89,8 @@ List<RegionComparison> regionalPathComparisons() {
       actual: terrain.render,
       expected: (canvas) {
         canvas
+          ..save()
+          ..translate(0, -12 * 0.62)
           ..drawPath(
             cache.elevationWallPaths.right,
             ui.Paint()..color = MapPalette.elevationWallRight,
@@ -100,7 +102,8 @@ List<RegionComparison> regionalPathComparisons() {
           ..drawPath(
             cache.elevationWallPaths.left,
             ui.Paint()..color = MapPalette.elevationWallLeft,
-          );
+          )
+          ..restore();
         // The existing terrain batching is covered separately. Isolate walls.
         referenceTerrain.render(canvas);
       },

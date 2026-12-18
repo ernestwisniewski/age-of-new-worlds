@@ -63,6 +63,7 @@ final class MapGridLayerComponent extends Component with HasVisibility {
     ),
   ];
   var _graphicWalls = false;
+  bool useTileSurface = false;
   MapStaticRenderCache? _cache;
   var _cacheUpdateCount = 0;
   var _gridVisible = false;
@@ -127,11 +128,14 @@ final class MapGridLayerComponent extends Component with HasVisibility {
     _renderedRegionCount = 0;
     final cache = _cache;
     if (cache == null || !isVisible) return;
+    canvas.save();
+    if (useTileSurface) {
+      canvas.translate(0, MapViewportProjection.topFaceOffsetY);
+    }
     if (_graphicWalls) {
       renderMapPathRegions(canvas, cache.elevationWallRegions, _wallFills);
     }
     // The original HexGrid scaled the whole canvas, including stroke widths.
-    canvas.save();
     canvas.scale(1, MapViewportProjection.perspectiveY);
     _renderedRegionCount = renderMapPathRegions(
       canvas,

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../design_system/aonw_tokens.dart';
 import '../../features/cities/read_model/city_view.dart';
+import '../../features/map/presentation/camera/map_viewport_projection.dart';
 import '../../features/map/presentation/map_render_snapshot.dart';
 import '../../features/map/read_model/map_view.dart';
 import '../../features/map/read_model/map_view_mode.dart';
@@ -169,6 +170,15 @@ final class MapCityTerritoryLayerComponent extends Component
   void render(ui.Canvas canvas) {
     _renderedTerritoryCount = 0;
     if (_territories.isEmpty) return;
+    // The archive builds and strokes territory contours in board space.
+    // Project the whole layer once, including glows and dash intervals.
+    canvas.save();
+    canvas.scale(1, MapViewportProjection.perspectiveY);
+    _renderTerritories(canvas);
+    canvas.restore();
+  }
+
+  void _renderTerritories(ui.Canvas canvas) {
     final clip = mapCanvasClipBounds(canvas);
     final visible = [
       for (final territory in _territories)

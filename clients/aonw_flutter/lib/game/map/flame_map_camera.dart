@@ -5,6 +5,7 @@ import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../features/map/presentation/camera/map_camera_transform.dart';
+import '../../features/map/presentation/camera/map_viewport_projection.dart';
 import '../../features/map/presentation/geometry/odd_q_flat_top_geometry.dart';
 import '../../features/map/presentation/input/map_viewport_intent.dart';
 import '../../features/map/presentation/map_render_snapshot.dart';
@@ -53,6 +54,7 @@ final class FlameMapCameraController {
   Vector2 _viewport = Vector2.zero();
   AonwPoint? _pendingWorldCenter;
   double _authoredZoom = 1;
+  bool _useTileSurface = false;
   var _transformUpdateCount = 0;
 
   @visibleForTesting
@@ -72,7 +74,9 @@ final class FlameMapCameraController {
   bool replaceMap({
     required MapStaticRenderCache cache,
     required double authoredZoom,
+    bool useTileSurface = false,
   }) {
+    _useTileSurface = useTileSurface;
     if (_cache?.identity == cache.identity) return false;
     cancelMotion();
     setCombatOffset(0);
@@ -109,7 +113,12 @@ final class FlameMapCameraController {
 
   MapHexCoordinate? hexAtScreen(AonwPoint screenPoint) {
     final world = worldAtScreen(screenPoint);
-    return world == null ? null : _cache?.projection.hexAt(world);
+    if (world == null) return null;
+    // Invert the paint offset in world space, after pan, zoom and cinematic tilt.
+    final point = _useTileSurface
+        ? (x: world.x, y: world.y - MapViewportProjection.topFaceOffsetY)
+        : world;
+    return _cache?.projection.hexAt(point);
   }
 
   AonwPoint? worldAtScreen(AonwPoint screenPoint) {

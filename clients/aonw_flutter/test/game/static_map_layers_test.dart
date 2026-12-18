@@ -94,39 +94,41 @@ void main() {
     },
   );
 
-  testWidgets('height walls follow mode switches without enabling grid lines', (
-    tester,
-  ) async {
-    final starter = await loadStarterMapGoldenFixture(tester);
-    final scene = MapScene(
-      map: starter.map,
-      reference: starter.reference,
-      player: testMapScene(
-        cols: 7,
-        rows: 7,
-        contentHash: starter.map.contentHash,
-      ).player,
-    );
-    final world = AonwWorld();
-    world.applyMapDisplayOptions(
-      const MapDisplayOptions(showElevationWalls: true),
-    );
-    for (final mode in [
-      MapViewMode.graphic,
-      MapViewMode.tile,
-      MapViewMode.graphic,
-    ]) {
-      world.replaceScene(
-        _snapshot(scene, interaction: MapInteractionState(viewMode: mode)),
+  testWidgets(
+    'height walls and picking follow mode switches on the same board',
+    (tester) async {
+      final starter = await loadStarterMapGoldenFixture(tester);
+      final scene = MapScene(
+        map: starter.map,
+        reference: starter.reference,
+        player: testMapScene(
+          cols: 7,
+          rows: 7,
+          contentHash: starter.map.contentHash,
+        ).player,
       );
-      expect(world.gridLayer.debugGridVisible, isFalse);
-      expect(world.gridLayer.isVisible, mode.showsReference);
-      expect(world.terrainLayer.isVisible, mode.showsTerrain);
-    }
-    world.applyMapDisplayOptions(const MapDisplayOptions());
-    expect(world.gridLayer.isVisible, isFalse);
-    expect(world.gridLayer.debugCacheUpdateCount, 1);
-  });
+      final world = AonwWorld();
+      world.applyMapDisplayOptions(
+        const MapDisplayOptions(showElevationWalls: true),
+      );
+      for (final mode in [
+        MapViewMode.graphic,
+        MapViewMode.tile,
+        MapViewMode.graphic,
+      ]) {
+        world.replaceScene(
+          _snapshot(scene, interaction: MapInteractionState(viewMode: mode)),
+        );
+        expect(world.gridLayer.debugGridVisible, isFalse);
+        expect(world.gridLayer.isVisible, mode.showsReference);
+        expect(world.terrainLayer.isVisible, mode.showsTerrain);
+      }
+      world.applyMapDisplayOptions(const MapDisplayOptions());
+      expect(world.gridLayer.isVisible, isFalse);
+      expect(world.gridLayer.debugCacheUpdateCount, 1);
+      _checkSurfacePicking(scene);
+    },
+  );
 
   test('terrain surface follows explicit graphic and tile modes', () {
     final layer = MapTerrainLayerComponent();
@@ -345,3 +347,32 @@ MapView _withHeight(
   ],
   objectives: source.objectives,
 );
+
+void _checkSurfacePicking(MapScene scene) {
+  final game = AonwFlameGame();
+  game.onGameResize(Vector2(640, 480));
+  for (final mode in [
+    MapViewMode.graphic,
+    MapViewMode.tile,
+    MapViewMode.graphic,
+  ]) {
+    game.replaceScene(
+      _snapshot(scene, interaction: MapInteractionState(viewMode: mode)),
+    );
+    final camera = game.mapCamera;
+    const hex = (col: 2, row: 2);
+    final center = camera.screenForHex(hex)!;
+    // The boundary moves from 32.22 to 24.78 below the reference center.
+    expect(
+      camera.hexAtScreen((x: center.x, y: center.y + 23 * camera.zoom)),
+      hex,
+    );
+    expect(
+      camera.hexAtScreen((x: center.x, y: center.y + 29 * camera.zoom)),
+      mode.showsTerrain ? (col: 2, row: 3) : hex,
+    );
+    expect(game.world.gridLayer.useTileSurface, mode.showsTerrain);
+    expect(game.world.fogLayer.useTileSurface, mode.showsTerrain);
+  }
+  game.onRemove();
+}

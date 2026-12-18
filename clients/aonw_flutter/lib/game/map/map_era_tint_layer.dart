@@ -4,6 +4,7 @@ import 'package:flame/components.dart';
 import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../features/map/presentation/camera/map_viewport_projection.dart';
 import '../../features/map/presentation/map_render_snapshot.dart';
 import '../../features/map/read_model/player_map_view.dart';
 import 'map_canvas_clip.dart';
@@ -32,6 +33,7 @@ final class MapEraTintLayerComponent extends Component with HasVisibility {
   var _shaderBuildCount = 0;
   var _activeUpdateCount = 0;
   var _renderedRegionCount = 0;
+  var _useTileSurface = false;
   void Function(bool active)? onActivityChanged;
 
   @visibleForTesting
@@ -55,6 +57,7 @@ final class MapEraTintLayerComponent extends Component with HasVisibility {
   int get debugRenderedRegionCount => _renderedRegionCount;
 
   void applySnapshot(MapRenderSnapshot snapshot, MapStaticRenderCache cache) {
+    _useTileSurface = snapshot.effectiveViewMode.showsTerrain;
     final identityChanged =
         _identity != cache.identity || _actor != snapshot.player.actorPlayerId;
     final era = snapshot.player.research.dominantEra;
@@ -148,12 +151,17 @@ final class MapEraTintLayerComponent extends Component with HasVisibility {
   void render(ui.Canvas canvas) {
     _renderedRegionCount = 0;
     if (!isVisible) return;
+    canvas.save();
+    if (_useTileSurface) {
+      canvas.translate(0, MapViewportProjection.topFaceOffsetY);
+    }
     final clip = mapCanvasClipBounds(canvas);
     for (final region in _regions) {
       if (!region.bounds.overlaps(clip)) continue;
       canvas.drawPath(region.path, _paint);
       _renderedRegionCount++;
     }
+    canvas.restore();
   }
 
   static ui.Color colorForEra(PlayerTechnologyEraView era) => switch (era) {
