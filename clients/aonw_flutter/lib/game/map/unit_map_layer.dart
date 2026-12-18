@@ -141,6 +141,10 @@ final class MapUnitLayerComponent extends Component with HasVisibility {
       );
       _visualOffsetsById[unit.id] =
           visual.center - _center(cache, unit.coordinate);
+      // A lower tile's badges overlap the sprite above it, regardless of
+      // selection or reveal order. Use the accepted tile even during playback.
+      final priority =
+          unit.coordinate.row * cache.identity.cols + unit.coordinate.col;
       final existing = _unitsById[unit.id] ?? _retainedUnits.remove(unit.id);
       if (existing == null) {
         final component = MapUnitComponent._(
@@ -149,12 +153,13 @@ final class MapUnitLayerComponent extends Component with HasVisibility {
           shadows: _shadows,
           onAnimationChanged: _synchronizeAnimations,
           idlePauseDuration: idlePauseDuration,
-        );
+        )..priority = priority;
         _unitsById[unit.id] = component;
         add(component);
         _createdCount += 1;
       } else {
         _unitsById[unit.id] = existing;
+        existing.priority = priority;
         existing._applyUnit(
           unit,
           visual: visual,

@@ -71,6 +71,49 @@ void main() {
   );
 
   testWithGame<AonwFlameGame>(
+    'draws a lower settler badge over the selected warrior in Terenos',
+    AonwFlameGame.new,
+    (game) async {
+      final warrior = testVisibleUnit(
+        id: 'warrior',
+        kind: VisibleUnitKind.warrior,
+        coordinate: (col: 5, row: 8),
+      );
+      void showSettler(int col, int row) {
+        final settler = testVisibleUnit(
+          id: 'settler',
+          kind: VisibleUnitKind.settler,
+          coordinate: (col: col, row: row),
+        );
+        game.replaceScene(
+          _snapshot(
+            testMapScene(cols: 7, rows: 11, units: [settler, warrior]),
+            interaction: MapInteractionState(
+              selected: warrior.coordinate,
+              selectedUnitId: warrior.id,
+            ),
+          ),
+        );
+      }
+
+      showSettler(5, 9);
+      await game.ready();
+      final layer = game.world.unitLayer;
+      final settlerMarker = layer.debugComponentForUnit('settler')!;
+      final warriorMarker = layer.debugComponentForUnit('warrior')!;
+      expect(warriorMarker.debugSelected, isTrue);
+      expect(layer.children, orderedEquals([warriorMarker, settlerMarker]));
+
+      showSettler(4, 8);
+      await game.ready();
+      expect(layer.children, orderedEquals([settlerMarker, warriorMarker]));
+      showSettler(6, 8);
+      await game.ready();
+      expect(layer.children, orderedEquals([warriorMarker, settlerMarker]));
+    },
+  );
+
+  testWithGame<AonwFlameGame>(
     'places a city garrison and merchant on opposite sides',
     AonwFlameGame.new,
     (game) async {
@@ -92,6 +135,11 @@ void main() {
       final companion = game.world.unitLayer.debugComponentForUnit('merchant')!;
       expect(primary.debugOnCity, isTrue);
       expect(companion.debugOnCity, isTrue);
+      expect(primary.priority, companion.priority);
+      expect(
+        game.world.unitLayer.children,
+        orderedEquals([primary, companion]),
+      );
       expect(primary.debugVisualCenter.dx - companion.debugVisualCenter.dx, 52);
       expect(primary.debugVisualCenter.dy, companion.debugVisualCenter.dy);
     },
