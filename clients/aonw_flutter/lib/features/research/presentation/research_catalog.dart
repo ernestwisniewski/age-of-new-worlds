@@ -5,12 +5,14 @@ final class _ResearchCatalog extends StatelessWidget {
     required this.options,
     required this.enabled,
     required this.onSelect,
+    required this.onInspect,
     super.key,
   });
 
   final List<ResearchOptionView> options;
   final bool enabled;
   final ValueChanged<TechnologyIdView> onSelect;
+  final ValueChanged<TechnologyIdView> onInspect;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -42,6 +44,7 @@ final class _ResearchCatalog extends StatelessWidget {
       : _TechnologyOptionCard(
           option: options[index],
           enabled: enabled,
+          onInspect: onInspect,
           onSelect: onSelect,
         );
 }

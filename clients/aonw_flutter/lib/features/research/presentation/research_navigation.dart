@@ -6,6 +6,7 @@ typedef ResearchUnlockLocation = ({
   TechnologyIdView technology,
   TechnologyUnlockKindView kind,
   String target,
+  bool fromDetails,
 });
 
 /// Presentation state retained while a query reloads. No recipient data or

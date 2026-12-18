@@ -126,20 +126,17 @@ final class _ResearchPanelState extends State<ResearchPanel> {
           onSelect: widget.onSelect,
           recommendations: options.recommendations.isEmpty
               ? null
-              : _ResearchRecommendations(
+              : (inspect) => _ResearchRecommendations(
+                  onInspect: inspect,
                   key: const PageStorageKey('research-recommendations-scroll'),
                   options: options,
                   enabled: !widget.readOnly && !widget.state.commandPending,
                   onSelect: widget.onSelect,
                 ),
-          catalog: _ResearchCatalog(
+          catalog: (inspect) => _ResearchCatalog(
+            onInspect: inspect,
             key: const PageStorageKey('research-catalog-scroll'),
             options: options.options,
-            enabled: !widget.readOnly && !widget.state.commandPending,
-            onSelect: widget.onSelect,
-          ),
-          details: (option) => _TechnologyOptionCard(
-            option: option,
             enabled: !widget.readOnly && !widget.state.commandPending,
             onSelect: widget.onSelect,
           ),

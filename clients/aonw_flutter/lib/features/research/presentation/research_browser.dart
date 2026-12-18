@@ -8,9 +8,13 @@ import '../read_model/research_view.dart';
 import 'research_copy.dart';
 import 'research_navigation.dart';
 import 'research_tree.dart';
+import 'technology_details.dart';
 
-/// Navigation inside a recipient's research projection. Selecting a graph node
-/// only opens details; explicit action buttons own the command callback.
+typedef ResearchCatalogBuilder =
+    Widget Function(ValueChanged<TechnologyIdView>);
+
+/// Selecting a graph node or a catalog card opens details. Only explicit
+/// research actions send a command for the current recipient.
 final class ResearchBrowser extends StatefulWidget {
   const ResearchBrowser({
     required this.options,
@@ -19,7 +23,6 @@ final class ResearchBrowser extends StatefulWidget {
     required this.onSelect,
     required this.navigation,
     required this.catalog,
-    required this.details,
     this.recommendations,
     this.header,
     super.key,
@@ -30,10 +33,9 @@ final class ResearchBrowser extends StatefulWidget {
   final bool enabled;
   final ValueChanged<TechnologyIdView> onSelect;
   final ResearchNavigation navigation;
-  final Widget catalog;
-  final Widget? recommendations;
+  final ResearchCatalogBuilder catalog;
+  final ResearchCatalogBuilder? recommendations;
   final Widget? header;
-  final Widget Function(ResearchOptionView) details;
 
   @override
   State<ResearchBrowser> createState() => _ResearchBrowserState();
@@ -48,6 +50,11 @@ final class _ResearchBrowserState extends State<ResearchBrowser> {
   });
 
   ResearchNavigation get _navigation => widget.navigation;
+
+  void _inspect(TechnologyIdView id) => setState(() {
+    _navigation.selected = id;
+    if (_navigation.tree) _navigation.pathTarget = id;
+  });
 
   void _back() => setState(() {
     if (_navigation.selected != null) {
@@ -64,28 +71,46 @@ final class _ResearchBrowserState extends State<ResearchBrowser> {
         .where((option) => option.technology == _navigation.selected)
         .firstOrNull;
     final content = LayoutBuilder(
-      builder: (context, constraints) =>
-          _layout(context, constraints, copy, selected),
+      builder: (context, constraints) => _layout(context, constraints, copy),
     );
-    if (!_navigation.tree) return content;
-    return MapGamepadRegion(
-      section: MapHudSection.globalActions,
-      priority: MapGamepadPriority.popup,
-      onCancel: _back,
-      child: CallbackShortcuts(
-        bindings: {const SingleActivator(LogicalKeyboardKey.escape): _back},
-        child: Focus(autofocus: true, skipTraversal: true, child: content),
-      ),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ExcludeFocus(
+          excluding: selected != null,
+          child: ExcludeSemantics(
+            excluding: selected != null,
+            child: _navigation.tree ? _treeRegion(content) : content,
+          ),
+        ),
+        if (selected != null)
+          TechnologyDetails(
+            option: selected,
+            enabled: widget.enabled,
+            onSelect: widget.onSelect,
+            onClose: _back,
+            fromTree: _navigation.tree,
+          ),
+      ],
     );
   }
+
+  Widget _treeRegion(Widget content) => MapGamepadRegion(
+    section: MapHudSection.globalActions,
+    priority: MapGamepadPriority.popup,
+    onCancel: _back,
+    child: CallbackShortcuts(
+      bindings: {const SingleActivator(LogicalKeyboardKey.escape): _back},
+      child: Focus(autofocus: true, skipTraversal: true, child: content),
+    ),
+  );
 
   Widget _layout(
     BuildContext context,
     BoxConstraints constraints,
     ResearchCopy copy,
-    ResearchOptionView? selected,
   ) {
-    final toolbar = _toolbar(copy, selected);
+    final toolbar = _toolbar(copy);
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
     if (constraints.maxHeight >= 300 * scale) {
       return Column(
@@ -93,7 +118,7 @@ final class _ResearchBrowserState extends State<ResearchBrowser> {
         children: [
           ?widget.header,
           toolbar,
-          Expanded(child: _body(copy, selected)),
+          Expanded(child: _body(copy)),
         ],
       );
     }
@@ -102,11 +127,11 @@ final class _ResearchBrowserState extends State<ResearchBrowser> {
         if (widget.header case final header?) SliverToBoxAdapter(child: header),
         SliverToBoxAdapter(child: toolbar),
       ],
-      body: _body(copy, selected),
+      body: _body(copy),
     );
   }
 
-  Widget _toolbar(ResearchCopy copy, ResearchOptionView? selected) => Align(
+  Widget _toolbar(ResearchCopy copy) => Align(
     alignment: AlignmentDirectional.centerEnd,
     child: Wrap(
       alignment: WrapAlignment.end,
@@ -123,7 +148,7 @@ final class _ResearchBrowserState extends State<ResearchBrowser> {
                   : ResearchText.catalog,
             ),
           ),
-        if (_navigation.tree && selected == null) ...[
+        if (_navigation.tree) ...[
           if (widget.activeTechnology case final active?)
             AonwButton(
               key: const ValueKey('research-locate-active'),
@@ -150,14 +175,13 @@ final class _ResearchBrowserState extends State<ResearchBrowser> {
           icon: Icon(
             _navigation.tree ? Icons.arrow_back : Icons.account_tree_outlined,
           ),
-          label: copy.text(_modeLabel(selected)),
+          label: copy.text(_modeLabel()),
         ),
       ],
     ),
   );
 
-  ResearchText _modeLabel(ResearchOptionView? selected) {
-    if (selected != null) return ResearchText.backToTree;
+  ResearchText _modeLabel() {
     return _navigation.tree
         ? (!_navigation.catalog && widget.recommendations != null
               ? ResearchText.recommendations
@@ -165,13 +189,13 @@ final class _ResearchBrowserState extends State<ResearchBrowser> {
         : ResearchText.tree;
   }
 
-  Widget _body(ResearchCopy copy, ResearchOptionView? selected) {
+  Widget _body(ResearchCopy copy) {
     if (!_navigation.tree) {
       return !_navigation.catalog
-          ? widget.recommendations ?? widget.catalog
-          : widget.catalog;
+          ? widget.recommendations?.call(_inspect) ?? widget.catalog(_inspect)
+          : widget.catalog(_inspect);
     }
-    final tree = ResearchTree(
+    return ResearchTree(
       options: widget.options,
       pathTarget: _navigation.pathTarget,
       enabled: widget.enabled,
@@ -180,24 +204,10 @@ final class _ResearchBrowserState extends State<ResearchBrowser> {
       fallback: Column(
         children: [
           Text(copy.text(ResearchText.treeUnavailable)),
-          Expanded(child: widget.catalog),
+          Expanded(child: widget.catalog(_inspect)),
         ],
       ),
-      onInspect: (technology) => setState(() {
-        _navigation.selected = technology;
-        _navigation.pathTarget = technology;
-      }),
-    );
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Visibility(visible: selected == null, maintainState: true, child: tree),
-        if (selected != null)
-          SingleChildScrollView(
-            key: PageStorageKey(('research-tree-details', selected.technology)),
-            child: widget.details(selected),
-          ),
-      ],
+      onInspect: _inspect,
     );
   }
 }

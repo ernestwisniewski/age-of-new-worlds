@@ -74,6 +74,32 @@ void researchRecommendationCases() {
     });
   }
 
+  testWidgets(
+    'recommendation inspection cannot select during a pending command',
+    (tester) async {
+      final commands = <TechnologyIdView>[];
+      await tester.pumpWidget(
+        _treeApp(_recommendedOptions(), commands.add, pending: true),
+      );
+      await tester.pump();
+      final card = find.byKey(const ValueKey(('inspect-technology', 'mining')));
+      await tester.ensureVisible(card);
+      await tester.pump();
+      await tester.tap(card);
+      await tester.pump();
+      final action = find.byKey(const ValueKey(('select-detail', 'mining')));
+      expect(tester.widget<AonwButton>(action).onPressed, isNull);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(action, findsNothing);
+      expect(
+        find.byKey(const ValueKey('research-recommendations')),
+        findsOneWidget,
+      );
+      expect(commands, isEmpty);
+    },
+  );
+
   for (final language in ['pl', 'en', 'de', 'fr', 'es', 'nl']) {
     testWidgets('recommendations at 200 percent in $language', (tester) async {
       const size = Size(740, 360);

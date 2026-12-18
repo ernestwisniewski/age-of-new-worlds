@@ -160,7 +160,7 @@ void researchTreeCases() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.byKey(const ValueKey('research-view-mode')));
+      await tester.tap(find.byKey(const ValueKey('close-technology-details')));
       await tester.pumpAndSettle();
       expect(tester.getRect(target).right, lessThanOrEqualTo(size.width - 60));
       await tester.tap(target);

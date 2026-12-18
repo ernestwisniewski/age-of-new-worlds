@@ -78,7 +78,7 @@ void _unlockTreeCases() {
     final button = _unlockButton(_unlockSamples.last);
     await tester.ensureVisible(button);
     await tester.pumpAndSettle();
-    final focus = tester.widget<AonwButton>(button).focusNode!;
+    final focus = tester.widget<InkWell>(button).focusNode!;
     final scroll = tester
         .state<ScrollableState>(
           find

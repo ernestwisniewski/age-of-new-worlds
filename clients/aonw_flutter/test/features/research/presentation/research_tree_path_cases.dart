@@ -26,7 +26,7 @@ void researchTreePathCases() {
     await tester.pumpAndSettle();
     await tester.tap(target);
     await tester.pumpAndSettle();
-    expect(find.text('Blocked by: Woodworking'), findsOneWidget);
+    expect(find.text('• Blocked by: Woodworking'), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(find.text('Researched'), findsNWidgets(2));

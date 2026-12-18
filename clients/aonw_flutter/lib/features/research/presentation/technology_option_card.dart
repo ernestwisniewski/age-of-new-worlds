@@ -5,11 +5,13 @@ final class _TechnologyOptionCard extends StatelessWidget {
     required this.option,
     required this.enabled,
     required this.onSelect,
+    required this.onInspect,
   });
 
   final ResearchOptionView option;
   final bool enabled;
   final ValueChanged<TechnologyIdView> onSelect;
+  final ValueChanged<TechnologyIdView> onInspect;
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +21,6 @@ final class _TechnologyOptionCard extends StatelessWidget {
     String technologies(List<TechnologyIdView> values) => values.isEmpty
         ? copy.text(ResearchText.none)
         : values.map(copy.technology).join(', ');
-    final percent = option.boostDiscountBasisPoints / 100;
     return Card.outlined(
       key: ValueKey(('research-option', option.technology.name)),
       child: Padding(
@@ -27,12 +28,25 @@ final class _TechnologyOptionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TechnologyCardContent(option: option, showUnlocks: false),
+            Tooltip(
+              message: copy.details,
+              child: InkWell(
+                // Keep the existing gamepad and Tab path to the command.
+                // Keyboard and gamepad inspection is also available in the tree.
+                canRequestFocus: false,
+                key: ValueKey(('inspect-technology', option.technology.name)),
+                onTap: () => onInspect(option.technology),
+                child: TechnologyCardContent(
+                  option: option,
+                  showUnlocks: false,
+                ),
+              ),
+            ),
             ResearchUnlockList(option: option),
             const SizedBox(height: AonwSpacing.sm),
             Text(
               '${copy.text(ResearchText.boost)}: '
-              '${percent.toStringAsFixed(percent.truncateToDouble() == percent ? 0 : 2)}%',
+              '${copy.discount(option.boostDiscountBasisPoints)}',
             ),
             Text(
               '${copy.text(ResearchText.prerequisites)}: '

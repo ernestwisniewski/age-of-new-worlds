@@ -40,6 +40,7 @@ final class ResearchUnlockList extends StatelessWidget {
       technology: option.technology,
       kind: unlock.kind,
       target: unlock.target,
+      fromDetails: false,
     );
     return AonwButton(
       key: ValueKey((

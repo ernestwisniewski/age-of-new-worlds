@@ -224,7 +224,13 @@ void _researchTreeEstimateCases() {
     await tester.pumpAndSettle();
     await tester.tap(node);
     await tester.pumpAndSettle();
-    expect(find.text('Estimated turns: 17'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey(('research-option', 'mining'))),
+        matching: find.text('Estimated turns: 17'),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 }

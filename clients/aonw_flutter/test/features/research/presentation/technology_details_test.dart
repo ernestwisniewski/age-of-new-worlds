@@ -1,0 +1,201 @@
+import 'package:aonw_flutter/design_system/aonw_theme.dart';
+import 'package:aonw_flutter/design_system/assets/sprite_frame_id.dart';
+import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
+import 'package:aonw_flutter/features/research/application/research_state.dart';
+import 'package:aonw_flutter/features/research/presentation/research_overlay.dart';
+import 'package:aonw_flutter/features/research/presentation/research_unlock_details.dart';
+import 'package:aonw_flutter/features/research/presentation/technology_details.dart';
+import 'package:aonw_flutter/features/research/read_model/research_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/localized_test_app.dart';
+import '../../../support/map_test_fixture.dart';
+
+final _inspect = find.byKey(
+  const ValueKey(('inspect-technology', 'agriculture')),
+);
+final _select = find.byKey(const ValueKey(('select-detail', 'agriculture')));
+final _panel = find.byType(TechnologyDetails);
+
+void main() {
+  final frames = SpriteFrames.createScope();
+  tearDownAll(frames.dispose);
+  setUpAll(() async {
+    await frames.preload([
+      const SpriteFrameId('technology.agriculture'),
+      const SpriteFrameId('building.granary'),
+      const SpriteFrameId('improvement.farm.0'),
+    ]);
+    for (final (name, asset) in const [
+      ('Cinzel', 'assets/fonts/Cinzel-VariableFont_wght.ttf'),
+      ('Lato', 'assets/fonts/Lato-Regular.ttf'),
+      ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
+    ]) {
+      await (FontLoader(name)..addFont(rootBundle.load(asset))).load();
+    }
+  });
+
+  for (final (language, size) in const [
+    ('en', Size(980, 740)),
+    ('pl', Size(390, 844)),
+  ]) {
+    testWidgets('catalog technology details in $language', (tester) async {
+      final commands = <TechnologyIdView>[];
+      await _open(tester, size, language, commands);
+      expect(commands, isEmpty);
+      final frame = find.byKey(
+        const ValueKey(('research-detail', 'agriculture')),
+      );
+      expect(
+        tester.getSize(frame).width,
+        size.width < 620 ? size.width - 16 : 560,
+      );
+      expect(
+        tester.getSize(frame).height,
+        lessThanOrEqualTo(size.width < 620 ? 560 : 640),
+      );
+      expect(
+        find.descendant(of: _panel, matching: find.text('3 / 12')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: _panel,
+          matching: find.textContaining(language == 'pl' ? '12,5%' : '12.5%'),
+        ),
+        findsOneWidget,
+      );
+      await expectLater(
+        find.byKey(const ValueKey('details-scene')),
+        matchesGoldenFile('goldens/technology_details_$language.png'),
+      );
+      await tester.tap(_select);
+      expect(commands, [TechnologyIdView.agriculture]);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('nested details close in order and restore the correct unlock', (
+    tester,
+  ) async {
+    final commands = <TechnologyIdView>[];
+    await _open(tester, const Size(800, 640), 'en', commands);
+    final unlock = find.descendant(
+      of: _panel,
+      matching: find.byKey(
+        const ValueKey((
+          'research-unlock',
+          TechnologyIdView.agriculture,
+          TechnologyUnlockKindView.building,
+          'granary',
+        )),
+      ),
+    );
+    await tester.ensureVisible(unlock);
+    await tester.pumpAndSettle();
+    final focus = tester.widget<InkWell>(unlock).focusNode!;
+    await tester.tap(unlock);
+    await tester.pumpAndSettle();
+    expect(find.byType(ResearchUnlockDetails), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(_panel, findsOneWidget);
+    expect(focus.hasFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(_panel, findsNothing);
+    expect(_inspect.hitTestable(), findsOneWidget);
+    expect(commands, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'doubled text scrolls in landscape and outside tap consumes input',
+    (tester) async {
+      final commands = <TechnologyIdView>[];
+      await _open(tester, const Size(844, 390), 'de', commands, scale: 2);
+      await tester.ensureVisible(_select);
+      await tester.pumpAndSettle();
+      expect(_select.hitTestable(), findsOneWidget);
+      await tester.tapAt(const Offset(6, 40));
+      await tester.pumpAndSettle();
+      expect(_panel, findsNothing);
+      expect(commands, isEmpty);
+      expect(tester.takeException(), isNull);
+    },
+  );
+}
+
+Future<void> _open(
+  WidgetTester tester,
+  Size size,
+  String language,
+  List<TechnologyIdView> commands, {
+  double scale = 1,
+}) async {
+  await tester.binding.setSurfaceSize(size);
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await tester.pumpWidget(
+    LocalizedTestApp(
+      locale: Locale(language),
+      theme: AonwTheme.dark,
+      home: RepaintBoundary(
+        key: const ValueKey('details-scene'),
+        child: Scaffold(
+          body: MediaQuery(
+            data: MediaQueryData(
+              size: size,
+              textScaler: TextScaler.linear(scale),
+            ),
+            child: ResearchPanel(
+              state: ResearchState(requestedRevision: 0, options: _options()),
+              onSelect: commands.add,
+              onRetry: () {},
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(_inspect);
+  await tester.pumpAndSettle();
+  await tester.tap(_inspect);
+  await tester.pumpAndSettle();
+  expect(_panel, findsOneWidget);
+}
+
+ResearchOptionsView _options() {
+  final base = testResearchOptionsView();
+  return ResearchOptionsView(
+    stamp: base.stamp,
+    playerId: base.playerId,
+    activeTechnology: null,
+    scienceOverflow: 0,
+    scienceYield: base.scienceYield,
+    options: [
+      ResearchOptionView(
+        technology: TechnologyIdView.agriculture,
+        availability: TechnologyAvailabilityView.available,
+        effectiveCost: 12,
+        progress: 3,
+        turnsRemaining: 3,
+        boostDiscountBasisPoints: 1250,
+        prerequisites: [],
+        blockedBy: [],
+        unlocks: const [
+          TechnologyUnlockView(
+            kind: TechnologyUnlockKindView.building,
+            target: 'granary',
+          ),
+          TechnologyUnlockView(
+            kind: TechnologyUnlockKindView.improvement,
+            target: 'farm',
+          ),
+        ],
+      ),
+    ],
+  );
+}

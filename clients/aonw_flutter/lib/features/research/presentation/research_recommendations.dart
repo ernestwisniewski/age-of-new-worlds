@@ -6,6 +6,7 @@ final class _ResearchRecommendations extends StatelessWidget {
     required this.options,
     required this.enabled,
     required this.onSelect,
+    required this.onInspect,
     super.key,
   }) : _cards = researchRecommendationCards(options.recommendations);
 
@@ -13,6 +14,7 @@ final class _ResearchRecommendations extends StatelessWidget {
   final List<ResearchRecommendationView> _cards;
   final bool enabled;
   final ValueChanged<TechnologyIdView> onSelect;
+  final ValueChanged<TechnologyIdView> onInspect;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -63,6 +65,7 @@ final class _ResearchRecommendations extends StatelessWidget {
         _TechnologyOptionCard(
           option: option,
           enabled: enabled,
+          onInspect: onInspect,
           onSelect: onSelect,
         ),
       ],
