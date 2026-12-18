@@ -20,7 +20,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:window_manager/window_manager.dart';
 
 final class NativeTurnAutomationProbe {
-  NativeTurnAutomationProbe(this.tester, {FirstTurnGuideStore? guideStore}) {
+  NativeTurnAutomationProbe(
+    this.tester, {
+    FirstTurnGuideStore? guideStore,
+    ClientSettings? initialSettings,
+  }) : settings = ClientSettingsController(
+         store: _SettingsStore(initialSettings),
+       ) {
     gateway = EngineGameSessionGateway(
       assets: rootBundle,
       sessionFactory: () async {
@@ -37,7 +43,7 @@ final class NativeTurnAutomationProbe {
 
   final WidgetTester tester;
   final requests = <Map<String, Object?>>[];
-  final settings = ClientSettingsController(store: _SettingsStore());
+  final ClientSettingsController settings;
   late final EngineGameSessionGateway gateway;
   late final MapPresentationController controller;
   Size? _windowSize;
@@ -380,9 +386,12 @@ final class _RecordedSession implements AonwEngineSession {
 }
 
 final class _SettingsStore implements ClientSettingsStore {
-  ClientSettings value = ClientSettings.defaults.copyWith(
-    gamepad: const ClientGamepadSettings(enabled: false),
-  );
+  _SettingsStore(ClientSettings? initialSettings)
+    : value = (initialSettings ?? ClientSettings.defaults).copyWith(
+        gamepad: const ClientGamepadSettings(enabled: false),
+      );
+
+  ClientSettings value;
   @override
   Future<ClientSettings> load() async => value;
   @override

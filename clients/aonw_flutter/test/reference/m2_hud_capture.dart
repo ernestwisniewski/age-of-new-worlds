@@ -11,6 +11,7 @@ import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view_mode.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/onboarding/application/first_turn_guide_progress.dart';
+import 'package:aonw_flutter/features/settings/application/client_settings.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
 import 'package:aonw_flutter/game/map/map_sprite_catalog.dart';
 import 'package:flutter/foundation.dart' show ValueKey;
@@ -49,13 +50,12 @@ void main() {
       final probe = NativeTurnAutomationProbe(
         tester,
         guideStore: _GuideStore(),
+        // Freeze the first idle frame before the native session loads.
+        initialSettings: ClientSettings.defaults.copyWith(reducedMotion: true),
       );
       try {
         await openPackagedMap(probe, entry);
         await probe.tap(const ValueKey('skip-first-turn-guide'));
-        await probe.settings.update(
-          probe.settings.settings.copyWith(reducedMotion: true),
-        );
         probe.controller.setMapViewMode(MapViewMode.tile);
         await probe.idle();
         final viewport = find.byType(FlameMapViewport);
@@ -64,7 +64,11 @@ void main() {
         await BoardFixture.settle(tester, game);
         for (final unit in probe.ready.recipient.units) {
           final component = game.world.unitLayer.componentForUnit(unit.id)!;
-          expect(component.debugSpriteFrame, isNotNull, reason: unit.id);
+          expect(
+            component.debugSpriteFrame?.id.value,
+            endsWith('.idle.0'),
+            reason: unit.id,
+          );
         }
         await tester.pump();
         expect(probe.ready.recipient.turn, 1);
