@@ -162,7 +162,13 @@ void main() {
 
     expect(find.text('COMMANDER'), findsOneWidget);
     expect(find.text('Unit preview-commander'), findsNothing);
-    expect(flameGame.world.selectionLayer.isVisible, isTrue);
+    expect(flameGame.world.selectionLayer.debugSelectionBounds, isNull);
+    expect(
+      flameGame.world.unitLayer
+          .debugComponentForUnit('preview-commander')!
+          .debugSelected,
+      isTrue,
+    );
     expect(flameGame.world.unitLayer.debugUnitCount, 1);
 
     controller.select((col: 1, row: 0));

@@ -131,7 +131,7 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
     _interaction = interaction;
     _player = player;
     _cache = cache;
-    final selected = _disclosedSelection(interaction.selected, map, player);
+    final selected = _selectedTile(interaction, map, player);
     _actorColor = null;
     for (final participant in player.participants) {
       if (participant.id == player.actorPlayerId) {
@@ -280,11 +280,17 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
   }
 }
 
-MapHexCoordinate? _disclosedSelection(
-  MapHexCoordinate? coordinate,
+MapHexCoordinate? _selectedTile(
+  MapInteractionState interaction,
   MapView map,
   PlayerMapView player,
 ) {
+  // The archived grid outlines tile selections only. A unit or city owns
+  // its marker even when the same coordinate also anchors a command preview.
+  if (interaction.selectedUnitId != null || interaction.city?.cityId != null) {
+    return null;
+  }
+  final coordinate = interaction.selected;
   if (coordinate == null || !map.contains(coordinate)) return null;
   return player.fog.visibilityAt(coordinate) == MapFogVisibilityView.hidden
       ? null

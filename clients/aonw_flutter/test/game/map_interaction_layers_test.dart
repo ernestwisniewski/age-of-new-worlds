@@ -1,3 +1,4 @@
+import 'package:aonw_flutter/features/cities/application/city_state.dart';
 import 'package:aonw_flutter/features/map/application/map_interaction_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_render_snapshot.dart';
 import 'package:aonw_flutter/features/map/read_model/map_scene.dart';
@@ -14,7 +15,57 @@ import '../support/map_test_fixture.dart';
 
 void main() {
   testWithGame<AonwFlameGame>(
-    'uses selected top face and intent-specific hover markers',
+    'only a terrain selection outlines the raised face, even under a marker',
+    AonwFlameGame.new,
+    (game) async {
+      const tile = (col: 1, row: 1);
+      final scene = testMapScene(
+        cities: [testCityView(id: 'capital', center: tile)],
+        units: [testVisibleUnit(coordinate: tile)],
+      );
+      const terrain = MapInteractionState(selected: tile);
+      const city = MapInteractionState(
+        selected: tile,
+        city: CityState.loadingCity('capital'),
+      );
+      const unit = MapInteractionState(
+        selected: tile,
+        selectedUnitId: 'preview-commander',
+      );
+      game.replaceScene(_snapshot(scene, terrain));
+      await game.ready();
+      final world = game.world;
+      final layer = world.selectionLayer;
+      final topFace = world.debugStaticRenderCache!.projection.hexTopFaceCenter(
+        tile,
+      );
+      final selected = layer.debugSelectionBounds!;
+      expect(selected.center.dx, closeTo(topFace.x, 0.00001));
+      expect(selected.center.dy, closeTo(topFace.y, 0.00001));
+      for (final reduced in [false, true]) {
+        game.setReducedMotion(reduced);
+        game.replaceScene(_snapshot(scene, city));
+        expect(layer.debugSelectionBounds, isNull);
+        expect(
+          world.cityLayer.debugComponentForCity('capital')!.debugSelected,
+          isTrue,
+        );
+        game.replaceScene(_snapshot(scene, unit));
+        expect(layer.debugSelectionBounds, isNull);
+        expect(
+          world.unitLayer
+              .debugComponentForUnit('preview-commander')!
+              .debugSelected,
+          isTrue,
+        );
+        game.replaceScene(_snapshot(scene, terrain));
+        expect(layer.debugSelectionBounds, selected);
+      }
+    },
+  );
+
+  testWithGame<AonwFlameGame>(
+    'keeps unit selection distinct from intent-specific hover markers',
     AonwFlameGame.new,
     (game) async {
       final scene = testMapScene(
@@ -45,12 +96,8 @@ void main() {
       game.replaceScene(_snapshot(scene, interaction));
       await game.ready();
 
-      final cache = game.world.debugStaticRenderCache!;
-      final selectedCenter =
-          game.world.selectionLayer.debugSelectionBounds!.center;
-      final topFace = cache.projection.hexTopFaceCenter((col: 0, row: 0));
-      expect(selectedCenter.dx, closeTo(topFace.x, 0.00001));
-      expect(selectedCenter.dy, closeTo(topFace.y, 0.00001));
+      expect(game.world.selectionLayer.debugSelectionBounds, isNull);
+      expect(game.world.selectionLayer.isVisible, isFalse);
 
       game.replaceCursor((col: 1, row: 0));
       expect(
@@ -99,8 +146,7 @@ void main() {
       expect(
         game.world.selectionLayer.isVisible,
         isTrue,
-        reason:
-            'the selected top face remains visible for an unverified target',
+        reason: 'an unverified target retains the hover marker',
       );
     },
   );
@@ -120,6 +166,8 @@ void main() {
       game.replaceScene(_snapshot(scene, interaction));
       await game.ready();
       game.replaceCursor(null);
+      expect(game.world.selectionLayer.debugSelectionBounds, isNull);
+      expect(game.world.selectionLayer.isVisible, isTrue);
       expect(
         game.world.selectionLayer.debugHoverIntent,
         MapTargetFeedbackKind.move,
@@ -177,17 +225,22 @@ void main() {
           visibleHexes: const [(col: 0, row: 0)],
         ),
       );
-      game.replaceScene(
-        MapRenderSnapshot(
-          map: scene.map,
-          interaction: interaction,
-          reference: scene.reference,
-          player: player,
-        ),
-      );
-      expect(game.world.selectionLayer.debugTargetFeedback, isNull);
-      expect(game.world.selectionLayer.debugSelectionBounds, isNull);
-      expect(game.world.selectionLayer.isVisible, isFalse);
+      for (final state in [
+        interaction,
+        MapInteractionState(selected: interaction.selected),
+      ]) {
+        game.replaceScene(
+          MapRenderSnapshot(
+            map: scene.map,
+            interaction: state,
+            reference: scene.reference,
+            player: player,
+          ),
+        );
+        expect(game.world.selectionLayer.debugTargetFeedback, isNull);
+        expect(game.world.selectionLayer.debugSelectionBounds, isNull);
+        expect(game.world.selectionLayer.isVisible, isFalse);
+      }
     },
   );
 
