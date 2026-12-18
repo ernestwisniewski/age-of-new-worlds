@@ -129,7 +129,7 @@ void main() {
         if (lang == 'en') {
           for (final text in [
             'STRATEGY',
-            '• +3 production for each controlled resource: Iron',
+            '• +3 production for each controlled resource: iron',
             '• +12.5% gold in city economy',
             '• +2 city defense',
             '• +8% unit production in cities',
@@ -138,7 +138,7 @@ void main() {
             '• +4 max city territory',
             '• +1 science per city',
             '• Have 2x Farm (-25% cost)',
-            '• Control: Rice or Wheat (-12.5% cost)',
+            '• Control: rice or wheat (-12.5% cost)',
           ]) {
             expect(
               find.descendant(of: _panel, matching: find.text(text)),

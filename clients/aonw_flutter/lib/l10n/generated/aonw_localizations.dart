@@ -4707,6 +4707,24 @@ abstract class AonwLocalizations {
   /// **'+{amount} science per city'**
   String technologyEffectCityScienceBonus(int amount);
 
+  /// No description provided for @technologyBoostConditionHasImprovement.
+  ///
+  /// In en, this message translates to:
+  /// **'Have {improvement}'**
+  String technologyBoostConditionHasImprovement(String improvement);
+
+  /// No description provided for @technologyBoostConditionControlsResource.
+  ///
+  /// In en, this message translates to:
+  /// **'Control {resource}'**
+  String technologyBoostConditionControlsResource(String resource);
+
+  /// No description provided for @technologyResourceName.
+  ///
+  /// In en, this message translates to:
+  /// **'{value, select, wheat{wheat} fish{fish} deer{deer} sheep{sheep} rice{rice} cow{cattle} apple{apples} banana{bananas} citrus{citrus} gold{gold} silver{silver} gems{gems} silk{silk} spices{spices} cotton{cotton} grapes{grapes} ivory{ivory} pearls{pearls} coffee{coffee} cocoa{cocoa} tobacco{tobacco} sugar{sugar} iron{iron} coal{coal} oil{oil} aluminium{aluminum} uranium{uranium} horses{horses} marble{marble} other{{value}}}'**
+  String technologyResourceName(String value);
+
   /// No description provided for @technologyBoostConditionImprovementCount.
   ///
   /// In en, this message translates to:

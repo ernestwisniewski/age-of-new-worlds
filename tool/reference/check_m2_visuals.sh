@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run only the archived Flutter painters. All test inputs are read-only copies.
+# Compare archived Flutter widgets and labels in a disposable checkout.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 archive="${AONW_REFERENCE_REPO:-../aonw}"
@@ -73,6 +73,14 @@ cp tool/reference/capture_m2_diplomacy_test.dart.template "$scratch/test/m2_dipl
 cp "$goldens/features/diplomacy/presentation/goldens/"diplomacy_{event_contact,notice_phone,notice_message}.png "$scratch/test/goldens/"
 cp tool/reference/capture_m2_technology_test.dart.template "$scratch/test/m2_technology_test.dart"
 cp "$goldens/features/research/presentation/goldens/"technology_details_{pl,en}.png "$scratch/test/goldens/"
+# Generate the labels from a native session before entering the archive.
+(
+  cd clients/aonw_flutter
+  "${FLUTTER:-flutter}" test --no-pub --reporter expanded \
+    --dart-define="AONW_TECHNOLOGY_LABELS=$scratch/test/technology_labels.json" \
+    test/reference/m2_technology_capture.dart
+)
+
 # Resolve export paths before entering the disposable checkout.
 for output in AONW_DIPLOMACY_OUTPUT AONW_TECHNOLOGY_OUTPUT; do
   if [[ -n "${!output:-}" ]]; then

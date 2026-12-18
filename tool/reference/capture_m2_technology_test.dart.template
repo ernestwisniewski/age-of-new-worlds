@@ -1,7 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:aonw/game/presentation/formatters/game_display_names.dart';
+import 'package:aonw/game/presentation/formatters/technology_tree_labels.dart';
 import 'package:aonw/game/presentation/widgets/bottom_toolbar/view_models.dart';
 import 'package:aonw/game/presentation/widgets/technology/technology_tree_details_layers.dart';
 import 'package:aonw/l10n/generated/app_localizations.dart';
@@ -40,6 +43,58 @@ void main() {
     ]) {
       await (FontLoader(name)..addFont(rootBundle.load(asset))).load();
     }
+  });
+
+  test('native catalog labels match the archived technology rules', () async {
+    final labels =
+        jsonDecode(await File('test/technology_labels.json').readAsString())
+            as Map<String, dynamic>;
+    final definitions = TechnologyRulesets.standard.technologies;
+    expect(labels.keys, unorderedEquals(['en', 'pl', 'de', 'fr', 'es', 'nl']));
+    var renamed = 0;
+    for (final entry in labels.entries) {
+      final l10n = await AppLocalizations.delegate.load(Locale(entry.key));
+      final cards = entry.value as Map<String, dynamic>;
+      expect(
+        cards.keys,
+        unorderedEquals(definitions.keys.map((id) => id.name)),
+      );
+      for (final tech in definitions.values) {
+        final current = cards[tech.id.name] as Map<String, dynamic>;
+        final card = TechnologyCardViewModel(
+          id: tech.id,
+          era: tech.era,
+          state: TechnologyCardState.available,
+          progress: 0,
+          totalCost: tech.baseCost,
+          turnsRemaining: null,
+          boostActive: current['boostActive'] as bool,
+          effects: tech.effects,
+          boosts: tech.boosts,
+        );
+        // The current glossary corrects several old translations. Count
+        // differences in titles separately from rule and description text.
+        if (current['name'] != GameDisplayNames.technology(l10n, tech.id)) {
+          renamed++;
+        }
+        final expected = <String, Object>{
+          'description': GameDisplayNames.technologyDescription(l10n, tech.id),
+          'era': GameDisplayNames.technologyEra(l10n, tech.era),
+          'effects': TechnologyTreeLabels.effectLines(l10n, card),
+          'boosts': TechnologyTreeLabels.boostLines(l10n, card),
+        };
+        for (final field in expected.entries) {
+          expect(
+            current[field.key],
+            field.value,
+            reason: '${entry.key} ${tech.id.name} ${field.key}',
+          );
+        }
+      }
+    }
+    debugPrint(
+      'Compared ${definitions.length} technologies in ${labels.length} languages. Title differences: $renamed.',
+    );
   });
 
   for (final (lang, size) in const [

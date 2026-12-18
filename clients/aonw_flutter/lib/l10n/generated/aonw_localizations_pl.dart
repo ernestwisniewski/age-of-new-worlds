@@ -4854,6 +4854,53 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String technologyBoostConditionHasImprovement(String improvement) {
+    return 'Miej $improvement';
+  }
+
+  @override
+  String technologyBoostConditionControlsResource(String resource) {
+    return 'Kontroluj $resource';
+  }
+
+  @override
+  String technologyResourceName(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'wheat': 'pszenicę',
+      'fish': 'ryby',
+      'deer': 'zwierzynę',
+      'sheep': 'owce',
+      'rice': 'ryż',
+      'cow': 'bydło',
+      'apple': 'jabłka',
+      'banana': 'banany',
+      'citrus': 'cytrusy',
+      'gold': 'złoto',
+      'silver': 'srebro',
+      'gems': 'klejnoty',
+      'silk': 'jedwab',
+      'spices': 'przyprawy',
+      'cotton': 'bawełnę',
+      'grapes': 'winogrona',
+      'ivory': 'kość słoniową',
+      'pearls': 'perły',
+      'coffee': 'kawę',
+      'cocoa': 'kakao',
+      'tobacco': 'tytoń',
+      'sugar': 'cukier',
+      'iron': 'żelazo',
+      'coal': 'węgiel',
+      'oil': 'ropę',
+      'aluminium': 'aluminium',
+      'uranium': 'uran',
+      'horses': 'konie',
+      'marble': 'marmur',
+      'other': '$value',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String technologyBoostConditionImprovementCount(
     int count,
     String improvement,

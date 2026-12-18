@@ -36,10 +36,18 @@ extension TechnologyRulesCopy on ResearchCopy {
   }
 
   String _conditionLabel(TechnologyBoostView boost) => switch (boost) {
+    ImprovementCountBoostView(count: 1, :final improvement) =>
+      _l10n.technologyBoostConditionHasImprovement(
+        _l10n.researchImprovementName(improvement.name),
+      ),
     ImprovementCountBoostView(:final count, :final improvement) =>
       _l10n.technologyBoostConditionImprovementCount(
         count,
         _l10n.researchImprovementName(improvement.name),
+      ),
+    ResourceControlBoostView(resources: [final resource]) =>
+      _l10n.technologyBoostConditionControlsResource(
+        _l10n.technologyResourceName(resource.name),
       ),
     ResourceControlBoostView(:final resources) =>
       _l10n.technologyBoostConditionControlsAnyResource(_resources(resources)),
@@ -47,7 +55,7 @@ extension TechnologyRulesCopy on ResearchCopy {
 
   String _resources(List<MapResource> resources) {
     final names = [
-      for (final item in resources) _l10n.presentationName(item.name),
+      for (final item in resources) _l10n.technologyResourceName(item.name),
     ]..sort();
     if (names.length < 2) return names.join();
     return _l10n.commonListOr(
@@ -60,7 +68,7 @@ extension TechnologyRulesCopy on ResearchCopy {
     ResourceProductionEffectView(:final amount, :final resource) =>
       _l10n.technologyEffectStrategicResourceProductionBonus(
         amount,
-        _l10n.presentationName(resource.name),
+        _l10n.technologyResourceName(resource.name),
       ),
     TechnologyBonusView(:final kind, :final amount) => _bonus(kind, amount),
     TechnologyMultiplierView(:final kind, :final basisPoints) => _multiplier(
