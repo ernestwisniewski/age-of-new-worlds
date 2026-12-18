@@ -12,6 +12,30 @@ import '../support/map_test_fixture.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('refreshes authored icons independently of disclosed deposits', () {
+    final map = _withTileDetails(testMapScene().map);
+    final cache = MapStaticRenderCache.build(map);
+    final layer = MapTileDetailsLayerComponent();
+    addTearDown(layer.clearLayer);
+    final deposits = {map.tiles.last.coordinate: MapResource.gold};
+
+    void update(Set<MapResource> hidden, int count) {
+      layer.applyMap(
+        map,
+        cache,
+        hiddenMapResources: hidden,
+        discoveredResources: deposits,
+      );
+      expect(layer.debugResourceIconCount, count);
+      expect(layer.debugCacheUpdateCount, 1);
+    }
+
+    update({}, 3);
+    update({MapResource.gold}, 2);
+    update({MapResource.wheat, MapResource.gold}, 1);
+    update({}, 3);
+  });
+
   test(
     'refreshes discovered deposits on handoff without rebuilding terrain',
     () {

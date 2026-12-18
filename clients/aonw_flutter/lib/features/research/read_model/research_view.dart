@@ -171,6 +171,16 @@ final class ResearchOptionsView {
   final ScienceYieldBreakdownView scienceYield;
   final List<ResearchOptionView> options;
   final List<ResearchRecommendationView> recommendations;
+
+  // Keep the lookup with this immutable catalog, including across camera
+  // updates. The engine provides both the grants and their current status.
+  late final Set<MapResource> unrevealedResources = Set.unmodifiable({
+    for (final option in options)
+      if (option.availability != TechnologyAvailabilityView.unlocked)
+        for (final unlock in option.unlocks)
+          if (unlock.kind == TechnologyUnlockKindView.resourceVisibility)
+            MapResource.values.byName(unlock.target),
+  });
 }
 
 final class SelectTechnologyActionView {

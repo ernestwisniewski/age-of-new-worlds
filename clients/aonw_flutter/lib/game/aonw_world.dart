@@ -180,6 +180,7 @@ final class AonwWorld extends World implements FlameSceneSink {
       snapshot.map,
       cache,
       discoveredResources: snapshot.player.fog.discoveredResources,
+      hiddenMapResources: snapshot.hiddenMapResources,
     );
     eraTintLayer.applySnapshot(snapshot, cache);
     workerInfrastructureLayer.applyPatch(patch, cache);

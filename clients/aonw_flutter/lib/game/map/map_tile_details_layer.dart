@@ -183,6 +183,7 @@ final class MapTileDetailsLayerComponent extends Component
   List<MapTileIconPlacement> _terrainIcons = const [];
   List<MapTileIconPlacement> _resourceIcons = const [];
   Map<MapHexCoordinate, MapResource> _discovered = const {};
+  Set<MapResource> _hiddenMapResources = const {};
   List<MapHeightBadgePlacement> _heightBadges = const [];
   var _framesScope = SpriteFrames.createScope();
   var _loadGeneration = 0;
@@ -231,8 +232,10 @@ final class MapTileDetailsLayerComponent extends Component
     MapView map,
     MapStaticRenderCache cache, {
     Map<MapHexCoordinate, MapResource> discoveredResources = const {},
+    Set<MapResource> hiddenMapResources = const {},
   }) {
     if (_identity == cache.identity &&
+        setEquals(_hiddenMapResources, hiddenMapResources) &&
         mapEquals(_discovered, discoveredResources)) {
       return;
     }
@@ -240,12 +243,26 @@ final class MapTileDetailsLayerComponent extends Component
       _buildTerrain(map, cache);
     }
     _discovered = Map.unmodifiable(discoveredResources);
+    _hiddenMapResources = Set.unmodifiable(hiddenMapResources);
+    _resourceIcons = _buildResourceIcons(map, cache);
+    _updateVisibility();
+    if (isLoaded) unawaited(_preloadVisibleFrames());
+  }
+
+  List<MapTileIconPlacement> _buildResourceIcons(
+    MapView map,
+    MapStaticRenderCache cache,
+  ) {
     final icons = <MapTileIconPlacement>[];
     for (final tile in map.tiles) {
       final deposit = _discovered[tile.coordinate];
       if (tile.resources.isEmpty && deposit == null) continue;
-      final resources = {...tile.resources, ?deposit}.toList()
-        ..sort((left, right) => left.name.compareTo(right.name));
+      final resources = {
+        for (final resource in tile.resources)
+          if (!_hiddenMapResources.contains(resource)) resource,
+        ?deposit,
+      }.toList()..sort((left, right) => left.name.compareTo(right.name));
+      if (resources.isEmpty) continue;
       final center = cache.projection.hexTopFaceCenter(tile.coordinate);
       final rects = MapTileDetailLayout.resourceIcons(
         topCenter: ui.Offset(center.x, center.y),
@@ -258,9 +275,7 @@ final class MapTileDetailsLayerComponent extends Component
         ));
       }
     }
-    _resourceIcons = List.unmodifiable(icons);
-    _updateVisibility();
-    if (isLoaded) unawaited(_preloadVisibleFrames());
+    return List.unmodifiable(icons);
   }
 
   void _buildTerrain(MapView map, MapStaticRenderCache cache) {
@@ -312,6 +327,7 @@ final class MapTileDetailsLayerComponent extends Component
     _framesScope = SpriteFrames.createScope();
     _identity = null;
     _discovered = const {};
+    _hiddenMapResources = const {};
     _terrainIcons = const [];
     _resourceIcons = const [];
     _heightBadges = const [];

@@ -9,6 +9,7 @@ extension _MapScreenScene on _MapScreenState {
         :final scene,
         :final interaction,
         :final commandFrame,
+        :final research,
       ):
         _flameGame.sceneSink.replaceScene(
           MapRenderSnapshot(
@@ -16,6 +17,10 @@ extension _MapScreenScene on _MapScreenState {
             interaction: interaction,
             reference: scene.reference,
             player: scene.player,
+            hiddenMapResources: hiddenMapResourcesFor(
+              scene.player,
+              research.options,
+            ),
             commandFrame: commandFrame,
             effectEpoch: _sceneEpoch,
             feedbackLabels: switch (_localizations) {
