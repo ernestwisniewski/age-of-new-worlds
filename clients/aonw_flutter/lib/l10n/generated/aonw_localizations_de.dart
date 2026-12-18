@@ -4902,4 +4902,106 @@ class AonwLocalizationsDe extends AonwLocalizations {
 
   @override
   String get modeBannerAttackTargetingTitle => 'Angriff';
+
+  @override
+  String get technologyEraFoundation => 'Fundament';
+
+  @override
+  String get technologyEraSettlement => 'Siedlung';
+
+  @override
+  String get technologyEraExpansion => 'Expansion';
+
+  @override
+  String get technologyEraSpecialization => 'Spezialisierung';
+
+  @override
+  String get technologyEraIndustry => 'Industrie';
+
+  @override
+  String get technologyEraStrategy => 'Strategie';
+
+  @override
+  String technologyEffectStrategicResourceProductionBonus(
+    int production,
+    String resource,
+  ) {
+    return '+$production Produktion für jede kontrollierte Ressource: $resource';
+  }
+
+  @override
+  String technologyEffectGlobalGoldMultiplier(String percent) {
+    return '+$percent Gold in der Stadtwirtschaft';
+  }
+
+  @override
+  String technologyEffectCityDefenseBonus(int amount) {
+    return '+$amount Stadtverteidigung';
+  }
+
+  @override
+  String technologyEffectArmyProductionMultiplier(String percent) {
+    return '+$percent Einheitsproduktion in Städten';
+  }
+
+  @override
+  String technologyEffectArmyStrengthMultiplier(String percent) {
+    return '+$percent Armeestärke';
+  }
+
+  @override
+  String technologyEffectMaxControlledHexesBonus(int amount) {
+    return '+$amount max. Stadtgebiet';
+  }
+
+  @override
+  String technologyEffectCityScienceBonus(int amount) {
+    return '+$amount Wissenschaft pro Stadt';
+  }
+
+  @override
+  String technologyBoostConditionImprovementCount(
+    int count,
+    String improvement,
+  ) {
+    return 'Habe ${count}x $improvement';
+  }
+
+  @override
+  String technologyBoostConditionControlsAnyResource(String resources) {
+    return 'Kontrolliere: $resources';
+  }
+
+  @override
+  String technologyEffectAttackBonus(String value) {
+    return '$value Angriff';
+  }
+
+  @override
+  String technologyEffectDefenseBonus(String value) {
+    return '$value Verteidigung';
+  }
+
+  @override
+  String get technologyEffectNoArmyStatsBonus => 'Kein Armeewert-Bonus';
+
+  @override
+  String technologyEffectArmyStatsBonus(String parts) {
+    return '$parts für Armeen';
+  }
+
+  @override
+  String get technologyDetailsBoosts => 'Boosts';
+
+  @override
+  String get technologyDetailsNoBoosts => 'Keine Boosts';
+
+  @override
+  String get technologyBoostActiveBest =>
+      'Der beste verfügbare Boost ist aktiv.';
+
+  @override
+  String technologyBoostLine(String condition, String discount) {
+    return '$condition (-$discount Kosten)';
+  }
 }

@@ -1,6 +1,8 @@
 import 'package:aonw_flutter/design_system/aonw_theme.dart';
 import 'package:aonw_flutter/design_system/assets/sprite_frame_id.dart';
 import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
+import 'package:aonw_flutter/features/map/read_model/map_view.dart';
+import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/research/application/research_state.dart';
 import 'package:aonw_flutter/features/research/presentation/research_overlay.dart';
@@ -55,7 +57,7 @@ void main() {
       );
       expect(
         tester.getSize(frame).height,
-        lessThanOrEqualTo(size.width < 620 ? 560 : 640),
+        lessThanOrEqualTo(size.width < 620 ? 625 : 640),
       );
       expect(
         find.descendant(
@@ -72,6 +74,15 @@ void main() {
               : ['Farm', 'River Farm']) {
         expect(
           find.descendant(of: _panel, matching: find.text(name)),
+          findsOneWidget,
+        );
+      }
+      for (final line
+          in language == 'pl'
+              ? ['PODSTAWY', '• Brak efektów pasywnych', '• Brak boostów']
+              : ['FOUNDATION', '• No passive effects', '• No boosts']) {
+        expect(
+          find.descendant(of: _panel, matching: find.text(line)),
           findsOneWidget,
         );
       }
@@ -101,6 +112,62 @@ void main() {
       await tester.pumpAndSettle();
     }
   });
+
+  testWidgets(
+    'passive effects and possible boosts stay distinct from the applied discount',
+    (tester) async {
+      final commands = <TechnologyIdView>[];
+      for (final lang in ['en', 'pl', 'de', 'fr', 'es', 'nl']) {
+        await _open(
+          tester,
+          const Size(390, 844),
+          lang,
+          commands,
+          withRules: true,
+          scale: lang == 'en' ? 1 : 2,
+        );
+        if (lang == 'en') {
+          for (final text in [
+            'STRATEGY',
+            '• +3 production for each controlled resource: Iron',
+            '• +12.5% gold in city economy',
+            '• +2 city defense',
+            '• +8% unit production in cities',
+            '• +6% army strength',
+            '• +2 attack, -1 defense, +3 HP for armies',
+            '• +4 max city territory',
+            '• +1 science per city',
+            '• Have 2x Farm (-25% cost)',
+            '• Control: Rice or Wheat (-12.5% cost)',
+          ]) {
+            expect(
+              find.descendant(of: _panel, matching: find.text(text)),
+              findsOneWidget,
+              reason: text,
+            );
+          }
+          expect(find.textContaining('best available boost'), findsNothing);
+        }
+        expect(tester.takeException(), isNull);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+      }
+      await _open(
+        tester,
+        const Size(390, 844),
+        'en',
+        commands,
+        withRules: true,
+        discount: 2500,
+      );
+      expect(
+        find.text('• The best available boost is active.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Have 2x Farm'), findsOneWidget);
+      expect(commands, isEmpty);
+    },
+  );
 
   testWidgets('nested details close in order and restore the correct unlock', (
     tester,
@@ -160,6 +227,7 @@ Future<void> _open(
   List<TechnologyIdView> commands, {
   double scale = 1,
   int discount = 0,
+  bool withRules = false,
 }) async {
   await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -178,7 +246,7 @@ Future<void> _open(
             child: ResearchPanel(
               state: ResearchState(
                 requestedRevision: 0,
-                options: _options(discount),
+                options: _options(discount, withRules),
               ),
               onSelect: commands.add,
               onRetry: () {},
@@ -196,7 +264,7 @@ Future<void> _open(
   expect(_panel, findsOneWidget);
 }
 
-ResearchOptionsView _options(int discount) {
+ResearchOptionsView _options(int discount, bool withRules) {
   final base = testResearchOptionsView();
   return ResearchOptionsView(
     stamp: base.stamp,
@@ -206,7 +274,46 @@ ResearchOptionsView _options(int discount) {
     scienceYield: base.scienceYield,
     options: [
       ResearchOptionView(
-        era: PlayerTechnologyEraView.foundation,
+        era: withRules
+            ? PlayerTechnologyEraView.strategy
+            : PlayerTechnologyEraView.foundation,
+        effects: withRules
+            ? const [
+                ResourceProductionEffectView(MapResource.iron, 3),
+                TechnologyMultiplierView(
+                  TechnologyMultiplierKind.globalGoldMultiplier,
+                  1250,
+                ),
+                TechnologyBonusView(TechnologyBonusKind.cityDefenseBonus, 2),
+                TechnologyMultiplierView(
+                  TechnologyMultiplierKind.armyProductionMultiplier,
+                  800,
+                ),
+                TechnologyMultiplierView(
+                  TechnologyMultiplierKind.armyStrengthMultiplier,
+                  600,
+                ),
+                ArmyCombatStatsBonusView(attack: 2, defense: -1, hitPoints: 3),
+                TechnologyBonusView(
+                  TechnologyBonusKind.maxControlledHexesBonus,
+                  4,
+                ),
+                TechnologyBonusView(TechnologyBonusKind.cityScienceBonus, 1),
+              ]
+            : const [],
+        boosts: withRules
+            ? [
+                const ImprovementCountBoostView(
+                  2500,
+                  FieldImprovementKind.farm,
+                  2,
+                ),
+                ResourceControlBoostView(1250, [
+                  MapResource.wheat,
+                  MapResource.rice,
+                ]),
+              ]
+            : const [],
         technology: TechnologyIdView.agriculture,
         availability: TechnologyAvailabilityView.available,
         effectiveCost: 12,

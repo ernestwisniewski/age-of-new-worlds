@@ -87,7 +87,7 @@ final class _DetailsHeader extends StatelessWidget {
       ),
       const SizedBox(height: 2),
       Text(
-        copy.availability(option.availability).toUpperCase(),
+        copy.era(option.era).toUpperCase(),
         style: AonwTextStyles.toolbarLabel.copyWith(
           color: AonwColorTokens.textMuted,
         ),

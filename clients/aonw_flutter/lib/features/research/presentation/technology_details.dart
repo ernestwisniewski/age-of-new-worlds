@@ -20,6 +20,8 @@ part 'technology_details_progress.dart';
 part 'technology_details_unlocks.dart';
 
 const _accent = AonwColorTokens.scienceAccent;
+const _actionInsets = EdgeInsets.fromLTRB(16, 4, 16, 13);
+final _actionHeight = AonwSizes.minimumInteractive + _actionInsets.vertical;
 
 /// The original inline inspection layer. Keep the underlying browser mounted
 /// so closing a detail never resets the graph, its path, or list positions.
@@ -47,7 +49,6 @@ final class TechnologyDetails extends StatelessWidget {
       section: MapHudSection.globalActions,
       priority: MapGamepadPriority.popup,
       onCancel: onClose,
-      scrollBeforeFocus: true,
       child: CallbackShortcuts(
         bindings: {const SingleActivator(LogicalKeyboardKey.escape): onClose},
         child: Stack(
@@ -64,9 +65,11 @@ final class TechnologyDetails extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     maxWidth: compact ? double.infinity : 560,
-                    maxHeight: compact ? 560 : 640,
+                    // Leave room for the selection action below the original body.
+                    maxHeight: compact ? 560 + _actionHeight : 640,
                   ),
                   child: AonwModalSurface(
+                    footerHeight: _actionHeight,
                     key: ValueKey((
                       fromTree ? 'research-option' : 'research-detail',
                       option.technology.name,
@@ -150,8 +153,12 @@ final class TechnologyDetails extends StatelessWidget {
         _section(copy.unlocks),
         _DetailUnlocks(option: option),
         const SizedBox(height: 13),
-        _section(copy.text(ResearchText.boost)),
-        _line(copy.discount(option.boostDiscountBasisPoints)),
+        _section(copy.effects),
+        for (final line in copy.effectLines(option)) _line(line),
+        const SizedBox(height: 13),
+        _section(copy.boosts),
+        for (final line in copy.boostLines(option)) _line(line),
+        const SizedBox(height: 13),
       ],
     );
   }
@@ -179,7 +186,7 @@ final class TechnologyDetails extends StatelessWidget {
     final available =
         option.availability == TechnologyAvailabilityView.available;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 13),
+      padding: _actionInsets,
       child: Align(
         alignment: AlignmentDirectional.centerEnd,
         child: AonwButton(

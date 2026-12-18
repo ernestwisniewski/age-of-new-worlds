@@ -4625,6 +4625,150 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'Attack'**
   String get modeBannerAttackTargetingTitle;
+
+  /// No description provided for @technologyEraFoundation.
+  ///
+  /// In en, this message translates to:
+  /// **'Foundation'**
+  String get technologyEraFoundation;
+
+  /// No description provided for @technologyEraSettlement.
+  ///
+  /// In en, this message translates to:
+  /// **'Settlement'**
+  String get technologyEraSettlement;
+
+  /// No description provided for @technologyEraExpansion.
+  ///
+  /// In en, this message translates to:
+  /// **'Expansion'**
+  String get technologyEraExpansion;
+
+  /// No description provided for @technologyEraSpecialization.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialization'**
+  String get technologyEraSpecialization;
+
+  /// No description provided for @technologyEraIndustry.
+  ///
+  /// In en, this message translates to:
+  /// **'Industry'**
+  String get technologyEraIndustry;
+
+  /// No description provided for @technologyEraStrategy.
+  ///
+  /// In en, this message translates to:
+  /// **'Strategy'**
+  String get technologyEraStrategy;
+
+  /// No description provided for @technologyEffectStrategicResourceProductionBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'+{production} production for each controlled resource: {resource}'**
+  String technologyEffectStrategicResourceProductionBonus(
+    int production,
+    String resource,
+  );
+
+  /// No description provided for @technologyEffectGlobalGoldMultiplier.
+  ///
+  /// In en, this message translates to:
+  /// **'+{percent} gold in city economy'**
+  String technologyEffectGlobalGoldMultiplier(String percent);
+
+  /// No description provided for @technologyEffectCityDefenseBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount} city defense'**
+  String technologyEffectCityDefenseBonus(int amount);
+
+  /// No description provided for @technologyEffectArmyProductionMultiplier.
+  ///
+  /// In en, this message translates to:
+  /// **'+{percent} unit production in cities'**
+  String technologyEffectArmyProductionMultiplier(String percent);
+
+  /// No description provided for @technologyEffectArmyStrengthMultiplier.
+  ///
+  /// In en, this message translates to:
+  /// **'+{percent} army strength'**
+  String technologyEffectArmyStrengthMultiplier(String percent);
+
+  /// No description provided for @technologyEffectMaxControlledHexesBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount} max city territory'**
+  String technologyEffectMaxControlledHexesBonus(int amount);
+
+  /// No description provided for @technologyEffectCityScienceBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount} science per city'**
+  String technologyEffectCityScienceBonus(int amount);
+
+  /// No description provided for @technologyBoostConditionImprovementCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Have {count}x {improvement}'**
+  String technologyBoostConditionImprovementCount(
+    int count,
+    String improvement,
+  );
+
+  /// No description provided for @technologyBoostConditionControlsAnyResource.
+  ///
+  /// In en, this message translates to:
+  /// **'Control: {resources}'**
+  String technologyBoostConditionControlsAnyResource(String resources);
+
+  /// No description provided for @technologyEffectAttackBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} attack'**
+  String technologyEffectAttackBonus(String value);
+
+  /// No description provided for @technologyEffectDefenseBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} defense'**
+  String technologyEffectDefenseBonus(String value);
+
+  /// No description provided for @technologyEffectNoArmyStatsBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'No army stat bonus'**
+  String get technologyEffectNoArmyStatsBonus;
+
+  /// No description provided for @technologyEffectArmyStatsBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'{parts} for armies'**
+  String technologyEffectArmyStatsBonus(String parts);
+
+  /// No description provided for @technologyDetailsBoosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Boosts'**
+  String get technologyDetailsBoosts;
+
+  /// No description provided for @technologyDetailsNoBoosts.
+  ///
+  /// In en, this message translates to:
+  /// **'No boosts'**
+  String get technologyDetailsNoBoosts;
+
+  /// No description provided for @technologyBoostActiveBest.
+  ///
+  /// In en, this message translates to:
+  /// **'The best available boost is active.'**
+  String get technologyBoostActiveBest;
+
+  /// No description provided for @technologyBoostLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{condition} (-{discount} cost)'**
+  String technologyBoostLine(String condition, String discount);
 }
 
 class _AonwLocalizationsDelegate

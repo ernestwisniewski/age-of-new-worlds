@@ -2,8 +2,12 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../map/read_model/map_view.dart';
+import '../../map/read_model/player_map_view.dart';
 import '../application/research_state.dart';
 import '../read_model/research_view.dart';
+
+part 'technology_rules_copy.dart';
 
 enum ResearchText {
   title,

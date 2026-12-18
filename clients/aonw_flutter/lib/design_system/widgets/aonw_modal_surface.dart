@@ -4,7 +4,14 @@ import '../aonw_tokens.dart';
 
 /// Double frame shared by the game's dialogs and HUD popovers.
 final class AonwModalSurface extends StatelessWidget {
-  const AonwModalSurface({required this.child, super.key});
+  const AonwModalSurface({
+    required this.child,
+    this.footerHeight = 0,
+    super.key,
+  }) : assert(footerHeight >= 0);
+
+  /// A pinned action extends the last surface color below the content.
+  final double footerHeight;
 
   final Widget child;
 
@@ -17,13 +24,7 @@ final class AonwModalSurface extends StatelessWidget {
       decoration: BoxDecoration(
         color: contrast ? colors.surface : null,
         borderRadius: BorderRadius.circular(AonwRadii.panel),
-        gradient: contrast
-            ? null
-            : const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [AonwColorTokens.surface, Color(0xFF1A1A1F)],
-              ),
+        gradient: contrast ? null : _BodyGradient(footerHeight),
         border: Border.all(
           color: contrast
               ? colors.outline
@@ -59,4 +60,35 @@ final class AonwModalSurface extends StatelessWidget {
       ),
     );
   }
+}
+
+final class _BodyGradient extends LinearGradient {
+  const _BodyGradient(this.footerHeight)
+    : super(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: const [AonwColorTokens.surface, Color(0xFF1A1A1F)],
+      );
+
+  final double footerHeight;
+
+  @override
+  Shader createShader(Rect rect, {TextDirection? textDirection}) {
+    final body = rect.height > footerHeight
+        ? Rect.fromLTWH(
+            rect.left,
+            rect.top,
+            rect.width,
+            rect.height - footerHeight,
+          )
+        : rect;
+    return super.createShader(body, textDirection: textDirection);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is _BodyGradient && other.footerHeight == footerHeight;
+
+  @override
+  int get hashCode => Object.hash(_BodyGradient, footerHeight);
 }

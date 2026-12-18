@@ -140,18 +140,21 @@ void _compare(String lang, Size size, Uint32List archived, Uint32List current) {
   }
 
   // The Polish description wraps onto an extra line. Compare the entire
-  // content region from that paragraph through the last improvement row.
+  // content region from that paragraph through the boost conditions.
   final wrap = lang == 'pl' ? 18 : 0;
   final contentWidth = right - left - 36;
-  final contentHeight = 306 + wrap;
+  final contentHeight = 410 + wrap;
   final differences = diff(18, 99, contentWidth, contentHeight);
+  final era = diff(86, 50, 154, 19);
   final flask = diff(28, 158 + wrap, 16, 16);
   debugPrint(
     'Agriculture $lang: $differences/${contentWidth * contentHeight} different '
-    'pixels in description, progress, requirements and unlocks. '
+    'pixels in description, progress, requirements, unlocks, effects and boosts. '
+    'Era: $era/2926. '
     'Science icon: $flask/256.',
   );
   expect(diff(18, 16, 56, 56), 0, reason: 'Wheat artwork and frame');
   expect(diff(86, 19, 154, 28), 0, reason: 'Agriculture heading and diamond');
+  expect(era, 0, reason: 'Agriculture era');
   expect(differences, 0, reason: 'Shared Agriculture details');
 }
