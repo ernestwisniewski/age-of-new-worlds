@@ -372,7 +372,6 @@ void _checkSurfacePicking(MapScene scene) {
       mode.showsTerrain ? (col: 2, row: 3) : hex,
     );
     expect(game.world.gridLayer.useTileSurface, mode.showsTerrain);
-    expect(game.world.fogLayer.useTileSurface, mode.showsTerrain);
   }
   game.onRemove();
 }

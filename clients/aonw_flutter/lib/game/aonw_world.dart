@@ -173,7 +173,6 @@ final class AonwWorld extends World implements FlameSceneSink {
       visible: snapshot.effectiveViewMode.showsReference,
     );
     gridLayer.useTileSurface = snapshot.effectiveViewMode.showsTerrain;
-    fogLayer.useTileSurface = snapshot.effectiveViewMode.showsTerrain;
     gridLayer.applyCache(cache);
     _syncGraphicWalls();
     cityTerritoryLayer.applySnapshot(snapshot, cache);

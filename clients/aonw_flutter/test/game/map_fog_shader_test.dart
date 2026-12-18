@@ -1,11 +1,17 @@
 import 'dart:ui' as ui;
 
+import 'package:aonw_flutter/features/map/application/map_interaction_state.dart';
+import 'package:aonw_flutter/features/map/presentation/map_render_snapshot.dart';
+import 'package:aonw_flutter/features/map/read_model/map_view_mode.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
+import 'package:aonw_flutter/game/aonw_flame_game.dart';
 import 'package:aonw_flutter/game/map/fog_map_layer.dart';
 import 'package:aonw_flutter/game/map/static_map_layers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../features/map/presentation/widgets/starter_map_golden_support.dart';
 import '../support/archived_golden.dart';
+import '../support/map_target_feedback_test_fixture.dart';
 import '../support/map_test_fixture.dart';
 import 'map_image_golden.dart';
 
@@ -39,6 +45,46 @@ void main() {
     expect(layer.debugMaskBuilds, 1);
     // FogOfWarOverlay at c6473641, with the original 0.62 grid projection.
     await expectMapGolden(image, archivedGolden('archived_fog.png'));
+  });
+
+  testWidgets('tile relief leaves the archived fog edge in place', (
+    tester,
+  ) async {
+    final map = await loadStarterMapGoldenFixture(tester);
+    final cache = MapStaticRenderCache.build(map.map);
+    final fog = _fog(cache);
+    final player = targetFeedbackPlayer(
+      testMapScene(cols: 7, rows: 7, contentHash: map.map.contentHash).player,
+      fog: fog,
+    );
+    final world = AonwWorld();
+    final layer = world.fogLayer;
+    addTearDown(layer.onRemove);
+    const clip = ui.Rect.fromLTWH(0, 0, 390, 320);
+    await tester.runAsync(() async {
+      await layer.onLoad();
+      final reference = await _layer();
+      reference.applyFog(cache, fog);
+      final expected = await _pixels(reference, clip);
+      for (final mode in [
+        MapViewMode.graphic,
+        MapViewMode.tile,
+        MapViewMode.graphic,
+      ]) {
+        world.replaceScene(
+          MapRenderSnapshot(
+            map: map.map,
+            reference: map.reference,
+            interaction: MapInteractionState(viewMode: mode),
+            player: player,
+          ),
+        );
+        expect(world.terrainLayer.isVisible, mode.showsTerrain);
+        expect(await _pixels(layer, clip), orderedEquals(expected));
+        expect(layer.debugMaskBuilds, 1);
+      }
+    });
+    expect(tester.takeException(), isNull);
   });
 
   test(
