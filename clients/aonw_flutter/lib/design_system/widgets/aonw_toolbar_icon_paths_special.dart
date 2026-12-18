@@ -122,18 +122,8 @@ List<Path> _splitPaths() => [
 List<Path> _checkCirclePaths() => [
   Path()
     ..moveTo(21, 12)
-    ..arcToPoint(
-      const Offset(3, 12),
-      radius: const Radius.elliptical(9, 9),
-      largeArc: true,
-      clockwise: true,
-    )
-    ..arcToPoint(
-      const Offset(21, 12),
-      radius: const Radius.elliptical(9, 9),
-      largeArc: true,
-      clockwise: true,
-    )
+    ..arcTo(const Rect.fromLTWH(3, 3, 18, 18), 0, math.pi, false)
+    ..arcTo(const Rect.fromLTWH(3, 3, 18, 18), math.pi, math.pi, false)
     ..close(),
   Path()
     ..moveTo(8, 12)

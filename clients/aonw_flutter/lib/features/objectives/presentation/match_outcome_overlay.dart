@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_modal_heading.dart';
+import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../../audio/presentation/game_audio_actions.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
@@ -8,6 +10,7 @@ import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../../map/read_model/player_victory_view.dart';
 import '../../turns/read_model/recipient_turn_view.dart';
 
+part 'match_outcome_copy.dart';
 part 'match_outcome_metrics.dart';
 
 final class MatchOutcomeOverlay extends StatelessWidget {
@@ -26,10 +29,11 @@ final class MatchOutcomeOverlay extends StatelessWidget {
   final PlayerVictoryView? progress;
   final VoidCallback? onReturnToMenu;
 
+  String _name(String id) => playerNames[id] ?? id;
+
   @override
   Widget build(BuildContext context) {
     if (!outcome.isTerminal) return const SizedBox.shrink();
-    final tone = _outcomeTone(outcome.winnerPlayerId, actorPlayerId);
     final returnToMenu = context.withGameSound(
       onReturnToMenu,
       cue: GameSoundCue.menuBack,
@@ -38,23 +42,22 @@ final class MatchOutcomeOverlay extends StatelessWidget {
       child: Stack(
         key: const ValueKey('terminal-outcome'),
         children: [
-          const ModalBarrier(dismissible: false, color: Color(0xB3000000)),
+          const ModalBarrier(dismissible: false),
           MapGamepadRegion(
             section: MapHudSection.globalActions,
             priority: MapGamepadPriority.modal,
             scrollBeforeFocus: true,
             onCancel: returnToMenu,
-            child: SafeArea(
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(AonwSpacing.lg),
-                  child: _OutcomeSurface(
-                    outcome: outcome,
-                    playerNames: playerNames,
-                    actorPlayerId: actorPlayerId,
-                    progress: progress,
-                    tone: tone,
-                    onReturnToMenu: returnToMenu,
+            child: Material(
+              type: MaterialType.transparency,
+              child: SafeArea(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(AonwSpacing.lg),
+                    child: _OutcomeSurface(
+                      match: this,
+                      onReturnToMenu: returnToMenu,
+                    ),
                   ),
                 ),
               ),
@@ -66,145 +69,145 @@ final class MatchOutcomeOverlay extends StatelessWidget {
   }
 }
 
-typedef _OutcomeTone = ({String key, Color color, IconData icon});
-
-_OutcomeTone _outcomeTone(String? winner, String? actor) {
-  if (winner == null) {
-    return (key: 'draw', color: AonwColorTokens.warning, icon: Icons.balance);
-  }
-  if (actor == null) {
-    return (key: 'complete', color: AonwColorTokens.brand, icon: Icons.flag);
-  }
-  return winner == actor
-      ? (
-          key: 'victory',
-          color: AonwColorTokens.success,
-          icon: Icons.emoji_events,
-        )
-      : (
-          key: 'defeat',
-          color: AonwColorTokens.danger,
-          icon: Icons.flag_outlined,
-        );
-}
-
 final class _OutcomeSurface extends StatelessWidget {
-  const _OutcomeSurface({
-    required this.outcome,
-    required this.playerNames,
-    required this.actorPlayerId,
-    required this.progress,
-    required this.tone,
-    required this.onReturnToMenu,
-  });
+  const _OutcomeSurface({required this.match, required this.onReturnToMenu});
 
-  final GameOutcomeView outcome;
-  final Map<String, String> playerNames;
-  final String? actorPlayerId;
-  final PlayerVictoryView? progress;
-  final _OutcomeTone tone;
+  final MatchOutcomeOverlay match;
   final VoidCallback? onReturnToMenu;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
-    final winner = outcome.winnerPlayerId;
+    final tone = _outcomeTone(l10n, match);
+    final copy = _outcomeCopy(l10n, match);
+    final metrics = _outcomeMetrics(l10n, match, tone.color);
     return Semantics(
       container: true,
       liveRegion: true,
       label: l10n.matchFinishedTitle,
-      child: Container(
+      child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460),
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: AonwColorTokens.surface.withAlpha(246),
-          border: Border.all(color: tone.color.withAlpha(190)),
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 28)],
-        ),
-        child: Semantics(
-          container: true,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _OutcomeHeader(outcome: outcome, tone: tone),
-              const SizedBox(height: AonwSpacing.lg),
-              Text(
-                winner == null
-                    ? l10n.outcomeNoWinner
-                    : l10n.outcomeWinner(playerNames[winner] ?? winner),
-                key: const ValueKey('outcome-winner'),
+        child: DecoratedBox(
+          decoration: _decoration(tone.color),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+            child: Semantics(
+              container: true,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _OutcomeHeader(condition: copy.condition, tone: tone),
+                  const SizedBox(height: 14),
+                  Text(
+                    copy.subtitle,
+                    key: const ValueKey('outcome-winner'),
+                    style: AonwTextStyles.body.copyWith(
+                      color: AonwColorTokens.textPrimary,
+                      height: 1.25,
+                    ),
+                  ),
+                  if (metrics.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    ...metrics,
+                  ],
+                  const SizedBox(height: 18),
+                  _action(l10n, tone.color),
+                ],
               ),
-              ..._outcomeMetrics(context, this),
-              const SizedBox(height: AonwSpacing.lg),
-              _action(context),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _action(BuildContext context) => FilledButton.icon(
-    key: const ValueKey('outcome-return-menu'),
-    autofocus: true,
-    onPressed: onReturnToMenu,
-    style: FilledButton.styleFrom(
-      backgroundColor: tone.color,
-      foregroundColor:
-          ThemeData.estimateBrightnessForColor(tone.color) == Brightness.dark
-          ? Colors.white
-          : Colors.black,
+  BoxDecoration _decoration(Color accent) => BoxDecoration(
+    color: AonwColorTokens.surface.withAlpha(246),
+    border: Border.all(color: accent.withAlpha(190)),
+    borderRadius: BorderRadius.circular(8),
+    boxShadow: const [
+      BoxShadow(
+        color: Color(0x96000000),
+        blurRadius: 28,
+        offset: Offset(0, 14),
+      ),
+    ],
+  );
+
+  Widget _action(AonwLocalizations l10n, Color accent) => Align(
+    alignment: Alignment.centerRight,
+    child: ElevatedButton(
+      key: const ValueKey('outcome-return-menu'),
+      autofocus: true,
+      onPressed: onReturnToMenu,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: accent,
+        foregroundColor: AonwColorTokens.background,
+        disabledBackgroundColor: accent.withAlpha(80),
+        elevation: 0,
+        shadowColor: Colors.transparent,
+        textStyle: AonwTextStyles.menuButton,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const AonwToolbarIcon(
+            AonwToolbarIconData.back,
+            size: 17,
+            color: AonwColorTokens.background,
+          ),
+          const SizedBox(width: 8),
+          Flexible(child: Text(l10n.returnToMenuAction.toUpperCase())),
+        ],
+      ),
     ),
-    icon: const Icon(Icons.arrow_back, size: 18),
-    label: Text(context.aonwL10n.backToMenu, textAlign: TextAlign.center),
   );
 }
 
 final class _OutcomeHeader extends StatelessWidget {
-  const _OutcomeHeader({required this.outcome, required this.tone});
+  const _OutcomeHeader({required this.condition, required this.tone});
 
-  final GameOutcomeView outcome;
+  final String condition;
   final _OutcomeTone tone;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.aonwL10n;
-    final condition = outcome.condition.name;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      DecoratedBox(
+        decoration: BoxDecoration(
+          color: tone.color.withAlpha(34),
+          border: Border.all(color: tone.color.withAlpha(160)),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Padding(
           padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: tone.color.withAlpha(34),
-            border: Border.all(color: tone.color.withAlpha(160)),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(tone.icon, color: tone.color, size: 28),
+          child: AonwToolbarIcon(tone.icon, color: tone.color),
         ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.outcomePresentationText(tone.key),
-                key: const ValueKey('outcome-title'),
-                style: Theme.of(context).textTheme.headlineSmall,
+      ),
+      const SizedBox(width: 14),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AonwModalHeading(
+              label: tone.title.toUpperCase(),
+              accent: tone.color,
+              textKey: const ValueKey('outcome-title'),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              condition.toUpperCase(),
+              key: const ValueKey('outcome-condition'),
+              style: AonwTextStyles.bodyStrong.copyWith(
+                color: AonwColorTokens.textSecondary,
               ),
-              const SizedBox(height: AonwSpacing.xs),
-              Text(
-                l10n.turnText(
-                  'outcome${condition[0].toUpperCase()}${condition.substring(1)}',
-                ),
-                key: const ValueKey('outcome-condition'),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ],
-    );
-  }
+      ),
+    ],
+  );
 }

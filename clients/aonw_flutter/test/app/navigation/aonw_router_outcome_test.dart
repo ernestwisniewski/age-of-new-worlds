@@ -40,7 +40,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Victory'), findsOneWidget);
+      expect(find.text('VICTORY'), findsOneWidget);
       final camera = game.mapCamera.debugTransform!;
       input.addContinuous(const MapGamepadInput(cameraX: 1, zoomIn: 1));
       await tester.pump();

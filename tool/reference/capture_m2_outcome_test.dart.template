@@ -1,0 +1,99 @@
+import 'package:aonw/game/presentation/widgets/hud/outcome/hud_game_outcome_overlay.dart';
+import 'package:aonw/game/presentation/widgets/hud/outcome/hud_game_outcome_summary.dart';
+import 'package:aonw/l10n/generated/app_localizations.dart';
+import 'package:aonw_core/game/domain/outcome.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+// The three 100% score fixtures in match_outcome_golden_tests.dart. The
+// archived presentation receives a resolved result, just like the new UI.
+void main() {
+  setUpAll(() async {
+    for (final (family, path) in [
+      ('Cinzel', 'assets/fonts/Cinzel-VariableFont_wght.ttf'),
+      ('Lato', 'assets/fonts/Lato-Regular.ttf'),
+      ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
+    ]) {
+      await (FontLoader(family)..addFont(rootBundle.load(path))).load();
+    }
+  });
+
+  for (final (name, language, size, tone) in [
+    ('phone', 'pl', const Size(390, 844), HudGameOutcomeTone.victory),
+    ('tablet', 'de', const Size(1024, 768), HudGameOutcomeTone.defeat),
+    ('desktop', 'en', const Size(1440, 900), HudGameOutcomeTone.draw),
+  ]) {
+    testWidgets('archived match outcome on $name', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: Locale(language),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: ThemeData.dark(useMaterial3: true),
+          home: MediaQuery(
+            data: MediaQueryData(size: size),
+            child: Scaffold(
+              body: RepaintBoundary(
+                key: const ValueKey('outcome-golden'),
+                child: Builder(
+                  builder: (context) => HudGameOutcomeOverlay(
+                    summary: _summary(AppLocalizations.of(context)!, tone),
+                    onReturnToMenu: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byKey(const ValueKey('outcome-golden')),
+        matchesGoldenFile('goldens/outcome_$name.png'),
+      );
+    });
+  }
+}
+
+HudGameOutcomeSummary _summary(AppLocalizations text, HudGameOutcomeTone tone) {
+  final victory = tone == HudGameOutcomeTone.victory;
+  final draw = tone == HudGameOutcomeTone.draw;
+  final winner = victory ? 'Aleksandra' : 'Tomasz';
+  final scores = {
+    'Aleksandra': victory || draw ? 420 : 120,
+    'Tomasz': victory ? 120 : 420,
+  };
+  final order = victory || draw
+      ? ['Aleksandra', 'Tomasz']
+      : ['Tomasz', 'Aleksandra'];
+  final title = switch (tone) {
+    HudGameOutcomeTone.victory => text.gameOutcomeVictoryTitle,
+    HudGameOutcomeTone.defeat => text.gameOutcomeDefeatTitle,
+    HudGameOutcomeTone.draw => text.gameOutcomeDrawTitle,
+    HudGameOutcomeTone.complete => text.gameOutcomeCompleteTitle,
+  };
+  final condition = draw
+      ? text.gameOutcomeConditionScoreDraw
+      : text.gameOutcomeConditionScore;
+  return HudGameOutcomeSummary(
+    outcome: draw
+        ? GameOutcome.draw(scoreByPlayerId: scores)
+        : GameOutcome.score(winnerPlayerId: winner, scoreByPlayerId: scores),
+    tone: tone,
+    title: title.toUpperCase(),
+    conditionLabel: condition.toUpperCase(),
+    subtitle: draw
+        ? text.gameOutcomeScoreDrawSubtitle
+        : text.gameOutcomeScoreWinner(winner),
+    winnerLabel: draw ? null : winner,
+    metrics: [
+      for (final label in order)
+        HudGameOutcomeMetric(label: label, value: scores[label].toString()),
+    ],
+  );
+}

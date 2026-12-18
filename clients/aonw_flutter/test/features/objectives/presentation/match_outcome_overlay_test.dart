@@ -12,6 +12,85 @@ part 'match_outcome_golden_tests.dart';
 
 void main() {
   outcomeGoldenTests();
+  testWidgets('ongoing play has no result or input barrier', (tester) async {
+    await tester.pumpWidget(
+      _app(_overlay(condition: GameOutcomeConditionView.ongoing, winner: null)),
+    );
+    expect(find.byKey(const ValueKey('terminal-outcome')), findsNothing);
+    expect(find.byKey(const ValueKey('outcome-return-menu')), findsNothing);
+  });
+
+  testWidgets('conquest shows the winner and elimination, without score bars', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(_overlay(condition: GameOutcomeConditionView.conquest)),
+    );
+    expect(find.text('CONQUEST'), findsOneWidget);
+    expect(find.text('Tomasz is the last empire on the map.'), findsOneWidget);
+    expect(find.text('Winner'), findsOneWidget);
+    expect(find.text('Tomasz'), findsOneWidget);
+    expect(find.text('Condition'), findsOneWidget);
+    expect(find.text('Elimination'), findsOneWidget);
+    expect(find.text('420'), findsNothing);
+  });
+
+  testWidgets('the resignation reason stays localized for an observer', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        _overlay(condition: GameOutcomeConditionView.resignation, actor: ''),
+        language: 'pl',
+      ),
+    );
+    expect(find.text('KONIEC GRY'), findsOneWidget);
+    expect(find.text('REZYGNACJA'), findsOneWidget);
+    expect(
+      find.text('Tomasz wygrywa po rezygnacji pozostałych imperiów.'),
+      findsOneWidget,
+    );
+    expect(find.text('Rezygnacja'), findsOneWidget);
+    expect(find.text('WRÓĆ DO MENU'), findsOneWidget);
+  });
+
+  testWidgets(
+    'ties retain all players, stable order and no zero-denominator bars',
+    (tester) async {
+      await tester.pumpWidget(
+        _app(
+          _overlay(
+            winner: null,
+            condition: GameOutcomeConditionView.draw,
+            scores: const {
+              'player-3': 0,
+              'player-2': 0,
+              'player-1': 0,
+              'player-5': 0,
+              'player-4': 0,
+            },
+          ),
+        ),
+      );
+      expect(find.text('SCORE DRAW'), findsOneWidget);
+      expect(
+        find.text('Turn limit reached. The highest score is tied.'),
+        findsOneWidget,
+      );
+      expect(find.text('0'), findsNWidgets(5));
+      expect(find.byType(FractionallySizedBox), findsNothing);
+      final rows = [
+        for (var index = 1; index <= 5; index++)
+          tester
+              .getTopLeft(
+                find.byKey(ValueKey(('outcome-score', 'player-$index'))),
+              )
+              .dy,
+      ];
+      expect(rows, orderedEquals([...rows]..sort()));
+    },
+  );
+
   for (final language in ['pl', 'en', 'fr', 'de', 'es', 'nl']) {
     for (final size in [const Size(390, 844), const Size(844, 390)]) {
       testWidgets('$language outcome fits $size at 200%', (tester) async {
@@ -41,7 +120,7 @@ void main() {
     ('player-1', 'player-1', 'Victory'),
     ('player-2', 'player-1', 'Defeat'),
     (null, 'player-1', 'Draw'),
-    ('player-2', null, 'Match finished'),
+    ('player-2', null, 'Game over'),
   ]) {
     testWidgets('presents $title from authoritative winner', (tester) async {
       var exits = 0;
@@ -49,7 +128,7 @@ void main() {
         _app(_overlay(winner: winner, actor: actor, onExit: () => exits++)),
       );
       await tester.pumpAndSettle();
-      expect(find.text(title), findsOneWidget);
+      expect(find.text(title.toUpperCase()), findsOneWidget);
       expect(find.textContaining('player-'), findsNothing);
       expect(find.text('Aleksandra'), findsOneWidget);
       expect(find.text('Tomasz'), findsOneWidget);
@@ -79,8 +158,13 @@ void main() {
     await tester.pumpWidget(
       _app(_overlay(condition: GameOutcomeConditionView.cultural)),
     );
+    expect(find.text('Great Heritage Exhibition'), findsOneWidget);
+    expect(
+      find.text('Tomasz completed the Great Heritage Exhibition.'),
+      findsOneWidget,
+    );
     expect(find.text('5/6'), findsNothing);
-    expect(find.text('4/5'), findsNothing);
+    expect(find.text('4/5 turns'), findsNothing);
     await tester.pumpWidget(
       _app(
         _overlay(
@@ -90,7 +174,7 @@ void main() {
       ),
     );
     expect(find.text('5/6'), findsOneWidget);
-    expect(find.text('4/5'), findsOneWidget);
+    expect(find.text('4/5 turns'), findsOneWidget);
   });
 
   testWidgets('shows public domination counts without evaluating victory', (
@@ -99,10 +183,21 @@ void main() {
     await tester.pumpWidget(
       _app(_overlay(condition: GameOutcomeConditionView.domination)),
     );
-    expect(find.text('Defeat'), findsOneWidget);
+    expect(find.text('DEFEAT'), findsOneWidget);
     expect(find.text('57/100'), findsOneWidget);
-    expect(find.text('3/5'), findsOneWidget);
+    expect(find.text('3/5 turns'), findsOneWidget);
     expect(find.text('60.0%'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<FractionallySizedBox>(
+            find.descendant(
+              of: find.byKey(const ValueKey('terminal-outcome')),
+              matching: find.byType(FractionallySizedBox),
+            ),
+          )
+          .map((bar) => bar.widthFactor),
+      orderedEquals([0.57, 0.6, 0.6]),
+    );
   });
 }
 
