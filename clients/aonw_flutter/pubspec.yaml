@@ -47,6 +47,8 @@ dependency_overrides:
 flutter:
   generate: true
   uses-material-design: true
+  shaders:
+    - shaders/fog_of_war.frag
   assets:
     - assets/audio/
     - assets/audio/music/

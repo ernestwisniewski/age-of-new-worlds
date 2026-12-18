@@ -1,13 +1,18 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../features/map/presentation/camera/map_viewport_projection.dart';
 import '../../features/map/presentation/map_palette.dart';
 import '../../features/map/read_model/map_view.dart';
 import '../../features/map/read_model/player_map_view.dart';
+import 'map_canvas_clip.dart';
 import 'map_path_regions.dart';
 import 'static_map_layers.dart';
+
+part 'fog_shader.dart';
 
 /// Recipient-safe fog rendered between map infrastructure and interaction
 /// overlays, following the Flame layer order.
@@ -15,6 +20,34 @@ final class MapFogLayerComponent extends Component with HasVisibility {
   MapFogLayerComponent() : super(priority: 27) {
     isVisible = false;
   }
+
+  final _mist = _FogShader();
+  MapStaticRenderCache? _map;
+
+  @override
+  Future<void> onLoad() async {
+    await super.onLoad();
+    await _mist.load();
+  }
+
+  // Fully hidden areas are opaque. Only mist and the transition to a
+  // revealed tile need another frame. Include the shader's blur footprint.
+  ui.Rect _exploredBounds = ui.Rect.zero;
+
+  bool needsAnimation(ui.Rect viewport) =>
+      isVisible &&
+      _mist.canAnimate &&
+      !_exploredBounds.isEmpty &&
+      _exploredBounds.overlaps(viewport);
+
+  void advanceMist(double dt) => _mist.advance(dt);
+
+  void setReducedMotion(bool enabled) => _mist.setReducedMotion(enabled);
+
+  @visibleForTesting
+  int get debugMaskBuilds => _mist.builds;
+  @visibleForTesting
+  ui.Size? get debugMaskSize => _mist.maskSize;
 
   final _hiddenPaint = ui.Paint()
     ..color = MapPalette.fogHidden
@@ -58,6 +91,7 @@ final class MapFogLayerComponent extends Component with HasVisibility {
 
   void applyFog(MapStaticRenderCache cache, MapFogView fog) {
     if (_cacheIdentity == cache.identity && _fogViewsEqual(_fog, fog)) return;
+    _mist.invalidate(resetTime: _cacheIdentity != cache.identity);
     _cacheIdentity = cache.identity;
     _fog = fog;
     if (!fog.enabled) {
@@ -65,14 +99,22 @@ final class MapFogLayerComponent extends Component with HasVisibility {
       return;
     }
 
+    _map = cache;
+    _mist.configure(cache);
     // Include the complete blur kernel on both sides of a regional clip.
     final regions = MapPathRegionBuilder<int>(padding: 20);
     final hiddenPath = ui.Path();
     final discoveredPath = ui.Path();
+    ui.Rect? explored;
     var hiddenHexCount = 0;
     var discoveredHexCount = 0;
     for (final entry in cache.tilePaths.entries) {
-      switch (fog.visibilityAt(entry.key)) {
+      final visibility = fog.visibilityAt(entry.key);
+      if (visibility != MapFogVisibilityView.hidden) {
+        final bounds = entry.value.getBounds();
+        explored = explored?.expandToInclude(bounds) ?? bounds;
+      }
+      switch (visibility) {
         case MapFogVisibilityView.hidden:
           hiddenPath.addPath(entry.value, ui.Offset.zero);
           regions.add(0, entry.value);
@@ -85,6 +127,7 @@ final class MapFogLayerComponent extends Component with HasVisibility {
           break;
       }
     }
+    _exploredBounds = explored?.inflate(_FogShader._kernel) ?? ui.Rect.zero;
     _regions = regions.build();
     _hiddenPath = hiddenPath;
     _discoveredPath = discoveredPath;
@@ -107,6 +150,9 @@ final class MapFogLayerComponent extends Component with HasVisibility {
   }
 
   void _clearPaths() {
+    _map = null;
+    _exploredBounds = ui.Rect.zero;
+    _mist.invalidate(resetTime: true);
     _regions = MapPathRegions<int>.empty();
     _renderedRegionCount = 0;
     _hiddenPath = null;
@@ -118,6 +164,11 @@ final class MapFogLayerComponent extends Component with HasVisibility {
 
   @override
   void render(ui.Canvas canvas) {
+    final cache = _map;
+    if (cache != null && _mist.render(canvas, cache, _fog!)) {
+      _renderedRegionCount = 0;
+      return;
+    }
     _renderedRegionCount = renderMapPathRegions(canvas, _regions, _passes);
   }
 }

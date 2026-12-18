@@ -1,0 +1,125 @@
+import 'dart:ui' as ui;
+
+import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
+import 'package:aonw_flutter/game/map/fog_map_layer.dart';
+import 'package:aonw_flutter/game/map/static_map_layers.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/map_test_fixture.dart';
+import 'map_image_golden.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('matches the archived fog edges and mist after 1.25 seconds', () async {
+    final layer = await _layer();
+    final cache = MapStaticRenderCache.build(
+      testMapScene(cols: 4, rows: 3).map,
+    );
+    layer.applyFog(cache, _fog(cache));
+    expect(layer.needsAnimation(ui.Rect.largest), isTrue);
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder);
+    for (final x in [0.0, 440.0]) {
+      if (x > 0) layer.advanceMist(1.25);
+      canvas.save();
+      canvas.translate(x + 25, 20);
+      canvas.clipRect(
+        const ui.Rect.fromLTWH(-25, -20, 440, 280),
+        doAntiAlias: false,
+      );
+      layer.render(canvas);
+      canvas.restore();
+    }
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(880, 280);
+    addTearDown(picture.dispose);
+    addTearDown(image.dispose);
+    expect(layer.debugMaskBuilds, 1);
+    // FogOfWarOverlay at c6473641, with the original 0.62 grid projection.
+    await expectMapGolden(image, 'goldens/archived_fog.png');
+  });
+
+  test(
+    'reuses the mask across frames and small pans, but never across fog changes',
+    () async {
+      final layer = await _layer();
+      final cache = MapStaticRenderCache.build(
+        testMapScene(cols: 40, rows: 30).map,
+      );
+      final fog = _fog(cache);
+      layer.applyFog(cache, fog);
+      const viewport = ui.Rect.fromLTWH(0, 0, 480, 300);
+      final initial = await _pixels(layer, viewport);
+      layer.advanceMist(1.25);
+      expect(await _pixels(layer, viewport), isNot(orderedEquals(initial)));
+      expect(
+        layer.needsAnimation(viewport.shift(const ui.Offset(-1500, 0))),
+        isFalse,
+      );
+      layer.setReducedMotion(true);
+      expect(layer.needsAnimation(viewport), isFalse);
+      layer.advanceMist(2);
+      expect(await _pixels(layer, viewport), orderedEquals(initial));
+      layer.applyFog(cache, _fog(cache));
+      await _pixels(layer, viewport.shift(const ui.Offset(20, 40)));
+      expect(layer.debugMaskBuilds, 1);
+      await _pixels(layer, viewport.shift(const ui.Offset(2000, 1100)));
+      expect(layer.debugMaskBuilds, 2);
+      expect(layer.debugMaskSize!.width, lessThan(1024));
+      expect(await _pixels(layer, viewport), orderedEquals(initial));
+      expect(layer.debugMaskBuilds, 3);
+      final recorder = ui.PictureRecorder();
+      layer.render(ui.Canvas(recorder));
+      recorder.endRecording().dispose();
+      expect(layer.debugMaskSize!.width, lessThanOrEqualTo(2048));
+      expect(layer.debugMaskSize!.height, lessThanOrEqualTo(2048));
+      layer.applyFog(
+        cache,
+        MapFogView(
+          enabled: true,
+          discoveredHexes: const [],
+          visibleHexes: const [],
+        ),
+      );
+      expect(layer.debugMaskSize, isNull);
+      layer.setReducedMotion(false);
+      expect(layer.needsAnimation(viewport), isFalse);
+      final hidden = await _pixels(layer, viewport);
+      final center = cache.projection.hexCenter((col: 2, row: 1));
+      final index = (center.y.floor() * 480 + center.x.floor()) * 4;
+      expect(initial[index + 3], 0);
+      expect(hidden[index + 3], 255);
+      layer.applyFog(cache, MapFogView.disabled());
+      expect(layer.debugMaskSize, isNull);
+      expect(layer.needsAnimation(viewport), isFalse);
+    },
+  );
+}
+
+Future<MapFogLayerComponent> _layer() async {
+  final layer = MapFogLayerComponent();
+  await layer.onLoad();
+  addTearDown(layer.onRemove);
+  return layer;
+}
+
+MapFogView _fog(MapStaticRenderCache cache) => MapFogView(
+  enabled: true,
+  discoveredHexes: cache.tilePaths.keys.where((hex) => hex.col > 0).toList(),
+  visibleHexes: cache.tilePaths.keys.where((hex) => hex.col > 1).toList(),
+);
+
+Future<List<int>> _pixels(MapFogLayerComponent layer, ui.Rect clip) async {
+  final recorder = ui.PictureRecorder();
+  final canvas = ui.Canvas(recorder)
+    ..translate(-clip.left, -clip.top)
+    ..clipRect(clip);
+  layer.render(canvas);
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(clip.width.round(), clip.height.round());
+  final data = await image.toByteData();
+  image.dispose();
+  picture.dispose();
+  return data!.buffer.asUint8List();
+}

@@ -35,7 +35,7 @@ extension AonwFlameGameEffects on AonwFlameGame {
     _synchronizeGameLoop();
   }
 
-  // Share one low-frequency redraw across visible badges. Keeping these
+  // Share one low-frequency redraw across visible badges and fog. Keeping these
   // separate from command effects lets the Flame loop sleep between frames.
   void _syncAmbientFrames() {
     if (_disposed || !_viewportActive || !isAttached || _reducedMotion) {
@@ -44,7 +44,8 @@ extension AonwFlameGameEffects on AonwFlameGame {
     }
     final bounds = mapCamera.visibleWorldBounds;
     if (!world.objectiveLayer.hasVisibleMarkers(bounds) &&
-        !world.artifactLayer.hasVisibleMarkers(bounds)) {
+        !world.artifactLayer.hasVisibleMarkers(bounds) &&
+        !world.fogLayer.needsAnimation(bounds)) {
       _stopAmbientFrames();
       return;
     }
@@ -56,6 +57,7 @@ extension AonwFlameGameEffects on AonwFlameGame {
       lastTick = timer.tick;
       world.objectiveLayer.advancePulse(dt);
       world.artifactLayer.advancePulse(dt);
+      world.fogLayer.advanceMist(dt);
       _requestInputFrame();
     });
   }
@@ -89,6 +91,7 @@ extension AonwFlameGameEffects on AonwFlameGame {
     world.cityLayer.setReducedMotion(enabled);
     world.objectiveLayer.setReducedMotion(enabled);
     world.artifactLayer.setReducedMotion(enabled);
+    world.fogLayer.setReducedMotion(enabled);
     _syncAmbientFrames();
     world.routeLayer.setReducedMotion(enabled);
     world.cloudLayer.setReducedMotion(enabled);
