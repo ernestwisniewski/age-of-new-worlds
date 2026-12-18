@@ -1083,6 +1083,12 @@ class AonwLocalizationsDe extends AonwLocalizations {
       'cancelAutoExplore': 'Erkundung abbrechen',
       'cancelAutoWork': 'Auto-Arbeit abbrechen',
       'cancelExcavation': 'Artefaktausgrabung abbrechen',
+      'cancelAttack': 'Angriff abbrechen',
+      'cancelWorkerBuild': 'Verbesserung abbrechen',
+      'endWorkerAssignment': 'Arbeit beenden',
+      'cancelTradeRouteSelection': 'Handelsroutenauswahl abbrechen',
+      'cancelMerchantMoveToCity': 'Weg zur Stadt abbrechen',
+      'cancelCommanderMerge': 'Truppenzusammenführung abbrechen',
       'cancelMove': 'Bewegung abbrechen',
       'other': 'Einheitenaktion',
     });

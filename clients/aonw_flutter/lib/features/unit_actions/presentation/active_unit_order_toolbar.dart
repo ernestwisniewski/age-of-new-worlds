@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../design_system/widgets/aonw_toolbar_button.dart';
 import '../../../l10n/l10n.dart';
+import '../../map/read_model/pending_action_view.dart';
 import '../read_model/unit_action_options_view.dart';
 import '../read_model/unit_action_view.dart';
 
-/// Presents native order descriptions without inspecting gameplay activity slots.
+/// An active order replaces the routine skip and fortify controls.
 List<Widget> routineUnitToolbarButtons(
   AonwLocalizations l10n,
   UnitActionOptionsView? options,
@@ -27,24 +28,27 @@ Widget _activeOrderButton(
   ActiveUnitOrderView order,
   bool enabled,
   VoidCallback? onCancel,
-) => AonwToolbarButton(
-  key: const ValueKey(('unit-action', 'cancel')),
-  label: activeUnitOrderLabel(l10n, order.kind),
-  tooltip: _withBlocker(
+) {
+  final label = activeUnitOrderLabel(
     l10n,
-    activeUnitOrderLabel(l10n, order.kind),
-    order.cancellationRejectionCode?.name,
-  ),
-  icon: switch (order.kind) {
-    ActiveUnitOrderKindView.healing => AonwToolbarIconData.heartPlus,
-    ActiveUnitOrderKindView.fortification => AonwToolbarIconData.defense,
-    _ => AonwToolbarIconData.close,
-  },
-  selected: true,
-  danger: true,
-  showLabel: true,
-  onPressed: enabled && order.canCancel ? onCancel : null,
-);
+    order.kind,
+    pendingSelection: order.pendingSelection,
+  );
+  return AonwToolbarButton(
+    key: const ValueKey(('unit-action', 'cancel')),
+    label: label,
+    tooltip: _withBlocker(l10n, label, order.cancellationRejectionCode?.name),
+    icon: switch (order.kind) {
+      ActiveUnitOrderKindView.healing => AonwToolbarIconData.heartPlus,
+      ActiveUnitOrderKindView.fortification => AonwToolbarIconData.defense,
+      _ => AonwToolbarIconData.close,
+    },
+    selected: true,
+    danger: true,
+    showLabel: true,
+    onPressed: enabled && order.canCancel ? onCancel : null,
+  );
+}
 
 Widget _skipButton(
   AonwLocalizations l10n,
@@ -94,8 +98,9 @@ Widget _fortifyButton(
 
 String activeUnitOrderLabel(
   AonwLocalizations l10n,
-  ActiveUnitOrderKindView kind,
-) => switch (kind) {
+  ActiveUnitOrderKindView kind, {
+  PendingActionView? pendingSelection,
+}) => switch (kind) {
   ActiveUnitOrderKindView.healing => l10n.unitActionLabel('stopHealing'),
   ActiveUnitOrderKindView.fortification => l10n.unitActionLabel(
     'stopFortifying',
@@ -107,12 +112,34 @@ String activeUnitOrderLabel(
   ActiveUnitOrderKindView.excavation => l10n.unitActionLabel(
     'cancelExcavation',
   ),
-  ActiveUnitOrderKindView.workerJob => l10n.workerText('cancelJob'),
-  ActiveUnitOrderKindView.workerAssignment => l10n.workerText(
-    'cancelAssignment',
+  ActiveUnitOrderKindView.workerJob => l10n.unitActionLabel(
+    'cancelWorkerBuild',
   ),
-  ActiveUnitOrderKindView.founding ||
-  ActiveUnitOrderKindView.other => l10n.unitActionLabel('cancel'),
+  ActiveUnitOrderKindView.workerAssignment => l10n.unitActionLabel(
+    'endWorkerAssignment',
+  ),
+  ActiveUnitOrderKindView.founding => l10n.cancelDialog,
+  ActiveUnitOrderKindView.other => _selectionLabel(l10n, pendingSelection),
+};
+
+String _selectionLabel(
+  AonwLocalizations l10n,
+  PendingActionView? pendingSelection,
+) => switch (pendingSelection) {
+  PendingAttackTargetingView() => l10n.unitActionLabel('cancelAttack'),
+  PendingWorkerActionSelectionView() => l10n.unitActionLabel(
+    'cancelWorkerBuild',
+  ),
+  PendingMerchantTradeRouteSelectionView() => l10n.unitActionLabel(
+    'cancelTradeRouteSelection',
+  ),
+  PendingMerchantMoveToCitySelectionView() => l10n.unitActionLabel(
+    'cancelMerchantMoveToCity',
+  ),
+  PendingCommanderMergeSelectionView() => l10n.unitActionLabel(
+    'cancelCommanderMerge',
+  ),
+  _ => l10n.cancelDialog,
 };
 
 String _withBlocker(AonwLocalizations l10n, String label, String? rejection) {

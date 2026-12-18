@@ -1071,6 +1071,12 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'cancelAutoExplore': 'Przerwij eksplorację',
       'cancelAutoWork': 'Anuluj automatyczną pracę',
       'cancelExcavation': 'Przerwij wykopywanie artefaktu',
+      'cancelAttack': 'Przerwij atak',
+      'cancelWorkerBuild': 'Przerwij budowę ulepszenia',
+      'endWorkerAssignment': 'Zakończ pracę',
+      'cancelTradeRouteSelection': 'Przerwij wybór trasy handlowej',
+      'cancelMerchantMoveToCity': 'Przerwij przejście do miasta',
+      'cancelCommanderMerge': 'Przerwij dołączanie oddziałów',
       'cancelMove': 'Anuluj ruch',
       'other': 'Akcja jednostki',
     });

@@ -1,28 +1,50 @@
 import 'package:aonw_flutter/design_system/widgets/aonw_toolbar_button.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_selection_action_strip.dart';
+import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
+import 'package:aonw_flutter/features/map/read_model/visible_unit_view.dart';
 import 'package:aonw_flutter/features/unit_actions/application/action_deck_state.dart';
+import 'package:aonw_flutter/features/unit_actions/presentation/active_unit_order_toolbar.dart';
 import 'package:aonw_flutter/features/unit_actions/presentation/unit_action_deck.dart';
+import 'package:aonw_flutter/features/unit_actions/read_model/active_unit_orders.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_view.dart';
+import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
+import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/localized_test_app.dart';
 import '../../../support/map_test_fixture.dart';
 
+part 'active_unit_order_caption_cases.dart';
+part 'active_unit_order_layout_cases.dart';
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    for (final (family, asset) in [
+      ('Cinzel', 'assets/fonts/Cinzel-VariableFont_wght.ttf'),
+      ('Lato', 'assets/fonts/Lato-Regular.ttf'),
+    ]) {
+      await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
+    }
+  });
+  _layoutCases();
+  _localizedCaptionCases();
   for (final sample in [
-    (ActiveUnitOrderKindView.founding, 'Cancel action'),
+    (ActiveUnitOrderKindView.founding, 'Cancel'),
     (ActiveUnitOrderKindView.autoExplore, 'Cancel exploration'),
     (ActiveUnitOrderKindView.autoWork, 'Cancel auto work'),
-    (ActiveUnitOrderKindView.workerJob, 'Cancel construction'),
-    (ActiveUnitOrderKindView.workerAssignment, 'Cancel assignment'),
+    (ActiveUnitOrderKindView.workerJob, 'Cancel improvement build'),
+    (ActiveUnitOrderKindView.workerAssignment, 'End work'),
     (ActiveUnitOrderKindView.excavation, 'Cancel artifact excavation'),
     (ActiveUnitOrderKindView.healing, 'Stop healing'),
     (ActiveUnitOrderKindView.fortification, 'Stop fortifying'),
-    (ActiveUnitOrderKindView.other, 'Cancel action'),
+    (ActiveUnitOrderKindView.other, 'Cancel'),
   ]) {
-    testWidgets('native ${sample.$1.name} supplies its cancellation control', (
+    testWidgets('the HUD shows the ${sample.$1.name} cancellation control', (
       tester,
     ) async {
       var cancellations = 0;
@@ -86,11 +108,8 @@ void main() {
       find.byKey(const ValueKey(('unit-action', 'cancel'))),
     );
     expect(button.onPressed, isNull);
-    expect(
-      button.tooltip,
-      'Cancel assignment · The match has already finished.',
-    );
-    expect(button.label, 'Cancel assignment');
+    expect(button.tooltip, 'End work · The match has already finished.');
+    expect(button.label, 'End work');
   });
 
   testWidgets('healing starts the existing fortification command', (
@@ -147,6 +166,9 @@ ActiveUnitOrderView _order(
 UnitActionOptionsView _options({
   ActiveUnitOrderView? order,
   bool genericCancelAvailable = true,
+  List<ActiveUnitOrderView>? orders,
+  QueuedUnitMoveView? move,
+  bool skipped = false,
 }) => UnitActionOptionsView(
   stamp: testSessionStamp(),
   unitId: 'native-unit',
@@ -154,8 +176,11 @@ UnitActionOptionsView _options({
   canSkip: true,
   canCancel: genericCancelAvailable,
   canHeal: order?.kind != ActiveUnitOrderKindView.fortification,
-  activeOrders: [?order],
-  hasCancelableOrder: order != null,
+  activeOrders: orders ?? [?order],
+  queuedMove: move,
+  isTurnSkipped: skipped,
+  hasCancelableOrder:
+      order != null || orders?.isNotEmpty == true || skipped || move != null,
   cancelRejectionCode: genericCancelAvailable
       ? null
       : UnitRoutineActionRejectionCodeView.unitDefinitionMissing,
@@ -167,12 +192,14 @@ Future<void> _pump(
   required UnitActionOptionsView options,
   VoidCallback? onCancel,
   ValueChanged<UnitActionKindView>? onRoutine,
+  Locale locale = const Locale('en'),
   bool enabled = true,
   bool pending = false,
   bool loading = false,
 }) async {
   await tester.pumpWidget(
     LocalizedTestApp(
+      locale: locale,
       home: Scaffold(
         body: Builder(
           builder: (context) => MapSelectionActionStrip(

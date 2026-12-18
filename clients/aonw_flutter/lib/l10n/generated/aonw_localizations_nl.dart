@@ -1075,6 +1075,12 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'cancelAutoExplore': 'Verkenning annuleren',
       'cancelAutoWork': 'Automatisch werk annuleren',
       'cancelExcavation': 'Artefactopgraving annuleren',
+      'cancelAttack': 'Aanval annuleren',
+      'cancelWorkerBuild': 'Verbetering annuleren',
+      'endWorkerAssignment': 'Werk beëindigen',
+      'cancelTradeRouteSelection': 'Handelsrouteselectie annuleren',
+      'cancelMerchantMoveToCity': 'Stadsreis annuleren',
+      'cancelCommanderMerge': 'Troepen samenvoegen annuleren',
       'cancelMove': 'Zet annuleren',
       'other': 'Eenheidsactie',
     });

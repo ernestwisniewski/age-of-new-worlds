@@ -177,7 +177,7 @@ void main() {
     expect(_button(tester, cancel).onPressed, isNull);
     expect(
       _button(tester, cancel).tooltip,
-      'Cancel action · The match has already finished.',
+      'Cancel · The match has already finished.',
     );
     await tester.tap(cancel);
     expect(commands, 0);

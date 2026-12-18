@@ -1080,6 +1080,12 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'cancelAutoExplore': 'Cancelar exploración',
       'cancelAutoWork': 'Cancelar trabajo automático',
       'cancelExcavation': 'Cancelar excavación de artefacto',
+      'cancelAttack': 'Cancelar ataque',
+      'cancelWorkerBuild': 'Cancelar mejora',
+      'endWorkerAssignment': 'Terminar trabajo',
+      'cancelTradeRouteSelection': 'Cancelar selección de ruta comercial',
+      'cancelMerchantMoveToCity': 'Cancelar viaje a la ciudad',
+      'cancelCommanderMerge': 'Cancelar fusión de tropas',
       'cancelMove': 'Cancelar movimiento',
       'other': 'Acción de unidad',
     });

@@ -40,6 +40,11 @@ final class AonwToolbarButton extends StatefulWidget {
   final String? label;
   final double? disabledOpacity;
 
+  // Only an explicit cancellation caption uses the archived chip layout.
+  // Local targeting controls display their tooltip at the standard width.
+  bool get _hasCancellationCaption =>
+      danger && selected && showLabel && label != null;
+
   @override
   State<AonwToolbarButton> createState() => _ToolbarButtonState();
 }
@@ -106,14 +111,16 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
         : 136.0;
     final scaler = MediaQuery.textScalerOf(context);
     final fontSize = AonwTextStyles.actionLabel.fontSize!;
-    if (scaler.scale(fontSize) <= fontSize) return sourceWidth;
+    final normalScale = scaler.scale(fontSize) <= fontSize;
+    if (normalScale && !widget._hasCancellationCaption) return sourceWidth;
     final label = TextPainter(
       text: TextSpan(text: caption, style: AonwTextStyles.actionLabel),
       textDirection: Directionality.of(context),
       textScaler: scaler,
     )..layout();
-    // Preserve source geometry at normal scale and the full enlarged label.
-    final readableWidth = label.width.ceilToDouble() + 56;
+    // At 1x the original cancellation label can use the trailing 12 px of
+    // padding. At larger scales leave space on both sides of the caption.
+    final readableWidth = label.width.ceilToDouble() + (normalScale ? 44 : 56);
     label.dispose();
     return readableWidth > sourceWidth ? readableWidth : sourceWidth;
   }
@@ -153,7 +160,10 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
             child: Text(
               widget.label ?? widget.tooltip,
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              softWrap: !widget._hasCancellationCaption,
+              overflow: widget._hasCancellationCaption
+                  ? TextOverflow.visible
+                  : TextOverflow.ellipsis,
               style: AonwTextStyles.actionLabel.copyWith(
                 color: style.foreground,
               ),
@@ -204,11 +214,12 @@ final class _ToolbarButtonStyle {
 
   Color get borderColor {
     if (button.danger) {
-      return Color.lerp(
+      final border = Color.lerp(
         const Color(0xFF5A2425),
         AonwColorTokens.copperDeep,
         0.22,
       )!;
+      return button._hasCancellationCaption ? border.withAlpha(255) : border;
     }
     return accent.withAlpha(_highlighted ? 220 : 160);
   }
