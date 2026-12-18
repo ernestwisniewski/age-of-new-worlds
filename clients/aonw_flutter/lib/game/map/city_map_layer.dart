@@ -293,6 +293,7 @@ final class MapCityComponent extends PositionComponent
     final frameChanged = _frameId != MapSpriteCatalog.city(city);
     final controlled = city.ownerPlayerId == actorPlayerId;
     if (_city.name != city.name ||
+        _city.isCapital != city.isCapital ||
         _controlled != controlled ||
         _hasHealthBar != ((city.baseHitPoints ?? 0) > 0) ||
         _population != (controlled ? city.ownedDetails?.population : null)) {
@@ -362,6 +363,7 @@ final class MapCityComponent extends PositionComponent
       _population,
       _bounds.center.dx,
       hasHealthBar: _hasHealthBar,
+      isCapital: _city.isCapital,
     );
     label.paint(canvas, _ownerColor, _pulse);
   }

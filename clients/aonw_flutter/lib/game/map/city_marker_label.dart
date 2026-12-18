@@ -1,13 +1,14 @@
 part of 'city_map_layer.dart';
 
-/// Cached historical 116 × 18 city label. Only the recipient's population is
-/// available. Never infer a capital from order or a health ratio from raw HP.
+/// Cached historical 116 × 18 city label. The star shares the visible
+/// nameplate's hit area, including when population is private.
 final class _CityMarkerLabel {
   _CityMarkerLabel(
     String name,
     int? population,
     double centerX, {
     required bool hasHealthBar,
+    required bool isCapital,
   }) {
     if (population != null) {
       _population = _layout(
@@ -23,7 +24,8 @@ final class _CityMarkerLabel {
       );
       _badgeWidth = math.max(18, _population!.width + 8);
     }
-    final reserved = _badgeWidth > 0 ? 5 + _badgeWidth : 0.0;
+    final badgeSpace = _badgeWidth > 0 ? 5 + _badgeWidth : 0.0;
+    final starSpace = isCapital ? 2 * _starRadius + 4 : 0.0;
     _name = _layout(
       name.trim().isEmpty ? 'City' : name.trim(),
       const TextStyle(
@@ -33,22 +35,49 @@ final class _CityMarkerLabel {
         fontWeight: ui.FontWeight.w700,
         height: 1,
       ),
-      maxWidth: math.max(0, 116 - 12 - reserved),
+      maxWidth: math.max(0, 116 - 12 - starSpace - badgeSpace),
     );
-    final width = math.min(116.0, 12 + _name.width + reserved);
+    final width = math.min(116.0, 12 + starSpace + _name.width + badgeSpace);
     final lift = hasHealthBar ? MapMarkerHealthBar.verticalFootprint : 0.0;
     _shape = ui.RRect.fromRectAndRadius(
       ui.Rect.fromLTWH(centerX - width / 2, -22 - lift, width, 18),
       const ui.Radius.circular(9),
     );
+    final rect = _shape.outerRect;
+    if (isCapital) {
+      _star = _starPath(ui.Offset(rect.left + 6 + _starRadius, rect.center.dy));
+    }
+    _nameOffset = ui.Offset(
+      rect.left + 6 + starSpace,
+      rect.center.dy - _name.height / 2,
+    );
   }
 
+  static const _starRadius = 4.2;
+  ui.Path? _star;
+  late final ui.Offset _nameOffset;
   late final TextPainter _name;
   TextPainter? _population;
   double _badgeWidth = 0;
   late final ui.RRect _shape;
 
   bool contains(ui.Offset point) => _shape.contains(point);
+
+  static ui.Path _starPath(ui.Offset center) {
+    final path = ui.Path();
+    for (var index = 0; index < 10; index++) {
+      final radius = index.isEven ? _starRadius : _starRadius * 0.47;
+      final angle = -math.pi / 2 + index * math.pi / 5;
+      final x = center.dx + math.cos(angle) * radius;
+      final y = center.dy + math.sin(angle) * radius;
+      if (index == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
+    }
+    return path..close();
+  }
 
   static TextPainter _layout(
     String text,
@@ -95,10 +124,17 @@ final class _CityMarkerLabel {
             : owner.withAlpha(220)
         ..strokeWidth = pulse.active ? 1.05 + t * 0.35 : 1,
     );
-    _name.paint(
-      canvas,
-      ui.Offset(rect.left + 6, rect.center.dy - _name.height / 2),
-    );
+    if (_star case final star?) {
+      canvas
+        ..drawPath(star, fill..color = MapPalette.unitGoldLight)
+        ..drawPath(
+          star,
+          stroke
+            ..color = const ui.Color(0x82000000)
+            ..strokeWidth = 0.55,
+        );
+    }
+    _name.paint(canvas, _nameOffset);
     if (_population case final value?) {
       final badge = ui.Rect.fromLTWH(
         rect.right - 6 - _badgeWidth,

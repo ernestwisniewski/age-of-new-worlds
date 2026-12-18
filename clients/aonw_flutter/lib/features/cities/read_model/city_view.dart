@@ -14,6 +14,7 @@ final class CityView {
     required List<MapHexCoordinate> visibleControlledHexes,
     required this.hitPoints,
     this.baseHitPoints,
+    this.isCapital = false,
     required this.ownedDetails,
   }) : visibleControlledHexes = List.unmodifiable(visibleControlledHexes);
 
@@ -27,6 +28,9 @@ final class CityView {
   /// Public ruleset value before city-specific bonuses. Unknown for
   /// unrecognized rulesets and views without a session stamp.
   final int? baseHitPoints;
+
+  /// Client designation for the first known city of a founding player.
+  final bool isCapital;
   final OwnedCityDetailsView? ownedDetails;
 }
 

@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/map_test_fixture.dart';
 
 part 'player_map_view_mapper_fixture.dart';
+part 'city_projection_mapper_cases.dart';
 part 'player_economy_view_mapper_cases.dart';
 part 'resource_inventory_mapper_cases.dart';
 part 'player_victory_view_mapper_cases.dart';
@@ -21,6 +22,7 @@ part 'stored_unit_route_mapper_cases.dart';
 
 void main() {
   const mapper = PlayerMapViewMapper();
+  registerCityProjectionCases(mapper);
   registerPlayerEconomyViewMapperCases(mapper);
   registerResourceInventoryMapperCases(mapper);
   registerPlayerVictoryViewMapperCases(mapper);
@@ -348,28 +350,6 @@ void main() {
       player.roadAt((col: 2, row: 1))?.condition,
       TransportConditionView.pillaged,
     );
-  });
-
-  test('city base health follows the session ruleset for either owner', () {
-    final foreign = AonwPlayerCityView(
-      id: 'foreign',
-      ownerPlayerId: 'player-2',
-      name: 'Port',
-      center: const AonwCoordinate(col: 1, row: 0),
-      visibleControlledHexes: const [AonwCoordinate(col: 1, row: 0)],
-      hitPoints: 12,
-      ownedDetails: null,
-    );
-    for (final (hash, base) in [(_standardRulesetHash, 16), ('d' * 64, null)]) {
-      final player = mapper.fromWire(
-        _snapshot(const [], rulesetHash: hash, cities: [_city(), foreign]),
-        map: testMapScene().map,
-        actorPlayerId: 'player-1',
-      );
-      expect(player.cities.map((city) => city.baseHitPoints), [base, base]);
-      expect(player.cities.map((city) => city.hitPoints), [10, 12]);
-      expect(player.cities.last.ownedDetails, isNull);
-    }
   });
 
   test('rejects private city details belonging to another recipient', () {

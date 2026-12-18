@@ -18,21 +18,40 @@ List<CityView> mapCityProjections(
     ),
   );
   final baseHitPoints = cityBaseHitPointsForRuleset(snapshot.stamp.rulesetHash);
+  final capitals = _capitalIds(snapshot.cities);
   return [
     for (final city in snapshot.cities)
       _mapCity(
         city,
         actorPlayerId: actorPlayerId,
+        isCapital: capitals.contains(city.id),
         architecture: architecture,
         baseHitPoints: baseHitPoints,
       ),
   ];
 }
 
+// Keep entity order stable for patches. The archive marks the earliest known
+// surviving city per founder even when it has changed hands.
+Set<String> _capitalIds(List<AonwPlayerCityView> cities) {
+  final earliest = <String, ({String id, int order})>{};
+  for (final city in cities) {
+    final origin = city.origin;
+    if (origin == null) continue;
+    final founder = origin.foundingOwnerPlayerId ?? city.ownerPlayerId;
+    final first = earliest[founder];
+    if (first == null || origin.knownOrder < first.order) {
+      earliest[founder] = (id: city.id, order: origin.knownOrder);
+    }
+  }
+  return {for (final city in earliest.values) city.id};
+}
+
 CityView _mapCity(
   AonwPlayerCityView city, {
   required String actorPlayerId,
   required CityArchitectureView architecture,
+  required bool isCapital,
   required int? baseHitPoints,
 }) {
   if (city.ownerPlayerId != actorPlayerId && city.ownedDetails != null) {
@@ -40,6 +59,7 @@ CityView _mapCity(
   }
   return CityView(
     id: city.id,
+    isCapital: isCapital,
     ownerPlayerId: city.ownerPlayerId,
     name: city.name,
     center: _cityCoordinate(city.center),

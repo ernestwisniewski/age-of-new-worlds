@@ -97,7 +97,7 @@ test-m2-visuals: toolchain-check
 		test/features/production/presentation/production_change_dialog_test.dart \
 		test/features/map/presentation/widgets/map_production_change_test.dart \
 		test/features/cities/presentation/city_artifacts_panel_test.dart \
-		test/game/city_health_bar_test.dart \
+		test/game/city_health_bar_test.dart test/game/city_capital_marker_test.dart \
 		test/features/map/presentation/widgets/flame_static_map_golden_test.dart \
 		test/features/map/presentation/widgets/map_city_label_input_test.dart \
 		test/features/research/presentation/research_discovery_overlay_test.dart \

@@ -137,11 +137,33 @@ final class RecipientProjectionValidator {
     List<AonwPlayerCityView> cities,
     Set<String> participantIds,
   ) {
+    _validateOrigins(cities, participantIds);
     for (final city in cities) {
       if (!participantIds.contains(city.ownerPlayerId)) {
         throw const FormatException('Recipient city owner is unknown.');
       }
       _validateCity(city);
+    }
+  }
+
+  void _validateOrigins(
+    List<AonwPlayerCityView> cities,
+    Set<String> participantIds,
+  ) {
+    final positions = <int>{};
+    for (final city in cities) {
+      if (city.origin case final origin?) {
+        final founder = origin.foundingOwnerPlayerId;
+        if ((founder != null && !participantIds.contains(founder)) ||
+            origin.knownOrder < 0 ||
+            origin.knownOrder >= cities.length ||
+            !positions.add(origin.knownOrder)) {
+          throw const FormatException('Invalid recipient city origin.');
+        }
+      }
+    }
+    if (positions.isNotEmpty && positions.length != cities.length) {
+      throw const FormatException('Incomplete recipient city chronology.');
     }
   }
 

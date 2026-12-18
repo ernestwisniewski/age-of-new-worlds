@@ -78,6 +78,38 @@ void main() {
     await expectFrame(recorder, 360, 16, 'archived_city_health.png');
   });
 
+  test('archived capital nameplates', () async {
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder);
+    for (final (index, (name, population, hp, selected, reduced)) in [
+      ('Io', 7, 16, false, false),
+      ('Io', 7, 8, true, false),
+      ('Constantinople', 123, 4, true, true),
+      ('Constantinople', 123, 0, false, false),
+    ].indexed) {
+      final marker = CityMarker(
+        position: Vector2.zero(),
+        colorValue: 0xff0080ff,
+        name: name,
+        population: population,
+        isCapital: true,
+        healthFraction: hp / 16,
+        selected: selected,
+        reduceMotion: reduced,
+      );
+      addTearDown(marker.onRemove);
+      canvas.save();
+      canvas.translate(4 + 128.0 * (index % 2), 36 + 34.0 * (index ~/ 2));
+      canvas.clipRect(
+        const ui.Rect.fromLTWH(-4, -36, 128, 34),
+        doAntiAlias: false,
+      );
+      marker.render(canvas);
+      canvas.restore();
+    }
+    await expectFrame(recorder, 256, 68, 'archived_city_capitals.png');
+  });
+
   test('archived objective sprites', () async {
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder);

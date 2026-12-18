@@ -108,7 +108,7 @@ The [performance review](../performance-benchmarks.md#unit-order-priority-review
 
 ## Remaining work
 
-The [migration plan](migration-plan.md) tracks supply verification and the remaining map checks. The [city health bar](city-field-map.md#city-health) is restored. The capital marker still requires reliable founding ownership and order. The [inspection comparison](m2-visuals.md#reference-frames) now covers four animated frames and reduced motion.
+The [migration plan](migration-plan.md) tracks supply verification and the remaining map checks. The [city health bar](city-field-map.md#city-health) is restored. The [capital marker](m2-visuals.md#city-markers) uses known founding order in new worlds. The [inspection comparison](m2-visuals.md#reference-frames) now covers four animated frames and reduced motion.
 
 ## City founding
 

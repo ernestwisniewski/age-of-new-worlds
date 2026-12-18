@@ -22,7 +22,7 @@ Widget testDiscoveryReference() => const _TechnologyDiscoveryDialog(
 DART
 
 goldens=clients/aonw_flutter/test
-cp "$goldens"/game/goldens/archived_{objective_markers,inspection,city_health}.png "$scratch/test/"
+cp "$goldens"/game/goldens/archived_{objective_markers,inspection,city_health,city_capitals}.png "$scratch/test/"
 cp "$goldens/support/archived_golden.dart" "$scratch/test/"
 for dir in goldens goldens/macos_arm64; do
   mkdir -p "$scratch/test/$dir"

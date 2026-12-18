@@ -50,7 +50,11 @@ The original Linux comparison omitted health bars and excluded the nameplate fro
 
 ![Six city labels with full, partial, depleted and capped health](m2/city_health.png)
 
-Capital stars remain open. The archived renderer groups cities by founding owner and chooses the first known city in each group. The current projection orders cities by ID and supplies their current owner. Neither fact identifies the founding order after a capture.
+The [Flutter mapper](../../clients/aonw_flutter/lib/features/map/infrastructure/city_projection_mapper.dart) marks the first known surviving city for each founder. It uses the current owner only if the historical founder is absent. A captured capital retains its star under its new owner's colors. A city with an earlier founding position can displace the current marker on discovery. Entity IDs and the private cohesion rules have no role in this decision. [Older saves](../engine-persistence.md#city-founding-history) lack the order and show no stars.
+
+The [capital comparison](../../clients/aonw_flutter/test/game/city_capital_marker_test.dart) checks the star, ellipsis, population badge, selection and raised health bar together. The automated fixture uses the test font. A separate Cinzel and Lato comparison of the same four labels on macOS ARM64 matched all 17,408 pixels.
+
+![Capital labels for Gdańsk and Constantinople at four health levels](m2/city_capitals.png)
 
 ## Reproduction
 
