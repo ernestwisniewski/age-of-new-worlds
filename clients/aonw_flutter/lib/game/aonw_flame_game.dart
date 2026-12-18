@@ -174,6 +174,7 @@ base class AonwFlameGame extends FlameGame<AonwWorld>
   @override
   void replaceCursor(MapHexCoordinate? coordinate) {
     world.replaceCursor(coordinate);
+    _syncAmbientFrames();
     _requestInputFrame();
   }
 

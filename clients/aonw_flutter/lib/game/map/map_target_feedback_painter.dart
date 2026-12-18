@@ -46,6 +46,7 @@ void paintMapTargetFeedback(
   ui.Offset center,
   MapTargetFeedbackView feedback, {
   ui.Color? actorColor,
+  double inspectionPulse = 0,
 }) {
   final kind = feedback.kind;
   final status = feedback.status;
@@ -63,7 +64,13 @@ void paintMapTargetFeedback(
 
   final color = _feedbackColor(feedback, actorColor);
   _paintHoverHex(canvas, hex, feedback, color);
-  _paintIntentBadge(canvas, center, kind, color);
+  _paintIntentBadge(
+    canvas,
+    center,
+    kind,
+    color,
+    size: kind == MapTargetFeedbackKind.inspect ? 24 + 2 * inspectionPulse : 24,
+  );
   if (kind != MapTargetFeedbackKind.inspect) {
     _paintStatus(canvas, center.translate(10, 10), status);
   }

@@ -57,13 +57,19 @@ extension AonwFlameGameViewportInput on AonwFlameGame {
     _requestInputFrame();
   }
 
+  void _inspectHex(MapHexCoordinate? coordinate) {
+    world.selectionLayer.applyInspection(coordinate);
+    _syncAmbientFrames();
+    _requestInputFrame();
+  }
+
   void handleViewportLongPressStart(Vector2 position) {
     if (_disposed || !_viewportActive || inputSurface.isDragging) return;
     inputSurface.suppressNextSelect();
     final screenPosition = (x: position.x, y: position.y);
     final coordinate = mapCamera.hexAtScreen(screenPosition);
     _longPressedHex = coordinate;
-    world.selectionLayer.applyInspection(coordinate);
+    _inspectHex(coordinate);
     _emitHover(coordinate);
     _hexIntentSink?.call(
       MapHexLongPressIntent(coordinate, screenPosition: screenPosition),
@@ -79,20 +85,20 @@ extension AonwFlameGameViewportInput on AonwFlameGame {
       return;
     }
     _longPressedHex = null;
-    world.selectionLayer.applyInspection(null);
+    _inspectHex(null);
     clearHexSelectionPalette();
     _emitHover(null);
   }
 
   void handleViewportLongPressEnd() {
     _longPressedHex = null;
-    world.selectionLayer.applyInspection(null);
+    _inspectHex(null);
     _emitHover(null);
   }
 
   void handleViewportLongPressCancel() {
     _longPressedHex = null;
-    world.selectionLayer.applyInspection(null);
+    _inspectHex(null);
     clearHexSelectionPalette();
     _emitHover(null);
   }

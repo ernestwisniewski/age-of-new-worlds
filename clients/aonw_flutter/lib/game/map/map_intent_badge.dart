@@ -1,24 +1,24 @@
 part of 'map_target_feedback_painter.dart';
 
-// MapIntentMarker from the original client draws a 24 px touch badge
+// MapIntentMarker from the original client draws a 24–26 px touch badge
 // around an 18 px glyph coordinate system.
 void _paintIntentBadge(
   ui.Canvas canvas,
   ui.Offset center,
   MapTargetFeedbackKind kind,
-  ui.Color color,
-) {
-  const size = 24.0;
+  ui.Color color, {
+  double size = 24,
+}) {
   final rect = ui.RRect.fromRectAndRadius(
     ui.Rect.fromCenter(center: center, width: size, height: size),
-    const ui.Radius.circular(size * .38),
+    ui.Radius.circular(size * .38),
   );
   final glow = ui.Color.lerp(color, MapPalette.unitGoldLight, .68)!;
   canvas
     ..drawRRect(
       ui.RRect.fromRectAndRadius(
         rect.outerRect.inflate(3),
-        const ui.Radius.circular(size * .5),
+        ui.Radius.circular(size * .5),
       ),
       ui.Paint()
         ..color = glow.withAlpha(30)

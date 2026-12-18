@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
@@ -54,6 +55,38 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
   ui.Color? _actorColor;
   var _updateCount = 0;
   var _cursorUpdateCount = 0;
+  bool _reducedMotion = false;
+  double _inspectionTime = 0;
+
+  void setReducedMotion(bool enabled) {
+    if (_reducedMotion == enabled) return;
+    _reducedMotion = enabled;
+    _inspectionTime = 0;
+  }
+
+  bool get _hasMagnifier =>
+      !_reducedMotion &&
+      _hoverCenter != null &&
+      _feedback?.kind == MapTargetFeedbackKind.inspect;
+
+  bool hasVisibleMagnifier(ui.Rect viewport) {
+    if (!_hasMagnifier) return false;
+    final center = _hoverCenter!;
+    // Include the outer glow around the 26 px badge.
+    return viewport
+        .inflate(28)
+        .contains(ui.Offset(center.dx, center.dy * _perspective));
+  }
+
+  void advanceInspection(double dt) {
+    if (_hasMagnifier && dt.isFinite && dt > 0) _inspectionTime += dt;
+  }
+
+  double get _inspectionPulse =>
+      _hasMagnifier ? (math.sin(_inspectionTime * 4.2) + 1) / 2 : 0;
+
+  @visibleForTesting
+  double get debugInspectionPulse => _inspectionPulse;
 
   @visibleForTesting
   int get debugUpdateCount => _updateCount;
@@ -165,6 +198,9 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
       _clearHover();
       return;
     }
+    if (!_hasMagnifier || _feedback?.coordinate != feedback.coordinate) {
+      _inspectionTime = 0;
+    }
     _feedback = feedback;
     // Keep passive selection clear. Pointer hover and explicit inspection
     // show the magnifier without obscuring a newly focused unit at rest.
@@ -221,6 +257,7 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
         center,
         feedback,
         actorColor: _actorColor,
+        inspectionPulse: _inspectionPulse,
       );
     }
     canvas.restore();

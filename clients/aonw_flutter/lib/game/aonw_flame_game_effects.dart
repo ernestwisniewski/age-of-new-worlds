@@ -49,6 +49,7 @@ extension AonwFlameGameEffects on AonwFlameGame {
         !world.artifactLayer.hasVisibleMarkers(bounds) &&
         !cities.visible &&
         !units.visible &&
+        !world.selectionLayer.hasVisibleMagnifier(bounds) &&
         !world.fogLayer.needsAnimation(bounds)) {
       _stopAmbientFrames();
       return;
@@ -62,6 +63,7 @@ extension AonwFlameGameEffects on AonwFlameGame {
       world.objectiveLayer.advancePulse(dt);
       world.artifactLayer.advancePulse(dt);
       world.fogLayer.advanceMist(dt);
+      world.selectionLayer.advanceInspection(dt);
       // Running Flame frames already advance marker pulses in update(dt).
       // A paused redraw steps by zero and needs the ambient clock instead.
       if (paused) {
@@ -102,6 +104,7 @@ extension AonwFlameGameEffects on AonwFlameGame {
     world.objectiveLayer.setReducedMotion(enabled);
     world.artifactLayer.setReducedMotion(enabled);
     world.fogLayer.setReducedMotion(enabled);
+    world.selectionLayer.setReducedMotion(enabled);
     _syncAmbientFrames();
     world.routeLayer.setReducedMotion(enabled);
     world.cloudLayer.setReducedMotion(enabled);
