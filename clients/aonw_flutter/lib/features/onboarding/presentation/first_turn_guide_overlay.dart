@@ -8,8 +8,10 @@ import '../../map/application/game_session_state.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/map_presentation_controller.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
+import '../../settings/presentation/client_settings_scope.dart';
 import '../application/first_turn_guide_progress.dart';
 import 'first_turn_guide_callout.dart';
+import 'map_hint_menu.dart';
 
 /// Explains controls using the current recipient's presentation state only.
 final class FirstTurnGuideOverlay extends StatelessWidget {
@@ -41,6 +43,45 @@ final class FirstTurnGuideOverlay extends StatelessWidget {
         child: FirstTurnGuideCallout(progress: progress, onChanged: update),
       );
     }
+    return _hints(
+      context,
+      state,
+      guide.hasProgress(actor),
+      () => update(progress.restore()),
+    );
+  }
+
+  MapHintMode? _mode(GameSessionReady state) {
+    final interaction = state.interaction;
+    if (interaction.attackTargeting != null) {
+      return interaction.combat?.preview == null
+          ? MapHintMode.attack
+          : MapHintMode.forecast;
+    }
+    return interaction.moveTargeting ? MapHintMode.movement : null;
+  }
+
+  Widget _hints(
+    BuildContext context,
+    GameSessionReady state,
+    bool minimized,
+    VoidCallback restore,
+  ) {
+    final actor = state.recipient.actorPlayerId;
+    final settings = context
+        .dependOnInheritedWidgetOfExactType<ClientSettingsScope>()
+        ?.notifier;
+    if (settings != null &&
+        settings.isLoaded &&
+        AonwHudFrame.reservesMenu(context)) {
+      return MapHintMenu(
+        key: ValueKey((controller.clientSessionIdentity?.instance, actor)),
+        settings: settings,
+        mode: _mode(state),
+        tutorialMinimized: minimized,
+        onTutorial: restore,
+      );
+    }
     final button = MapGamepadRegion(
       section: MapHudSection.globalActions,
       child: AonwHudIconButton(
@@ -48,7 +89,7 @@ final class FirstTurnGuideOverlay extends StatelessWidget {
         tooltip: context.aonwL10n.firstTurnGuideText('restore'),
         icon: const Icon(Icons.help_outline),
         mapIcon: AonwToolbarIconData.help,
-        onPressed: () => update(progress.restore()),
+        onPressed: restore,
       ),
     );
     if (AonwHudFrame.verticalRail(context)) {

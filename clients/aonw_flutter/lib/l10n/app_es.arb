@@ -1835,5 +1835,7 @@
   "autoTurnHintMinimizedSubtitle": "Conmutador rápido para el flujo de turnos automático.",
   "firstTurnTutorialPopupTitle": "Tutorial",
   "firstTurnTutorialPopupSubtitle": "Guía del primer turno",
-  "researchImprovementName": "{value, select, farm{Granja} riverFarm{Granja fluvial} mine{Mina} lumberMill{Aserradero} pasture{Pasto} camp{Campamento} quarry{Cantera} fishingBoats{Barcos pesqueros} orchard{Huerto} plantation{Plantación} vineyard{Viñedo} tradingPost{Puesto comercial} prospectorCamp{Campamento de prospección} horseRanch{Rancho de caballos} pearlDivers{Buzos de perlas} coalShaft{Pozo de carbón} oilWell{Pozo petrolífero} bauxiteMine{Mina de bauxita} uraniumMine{Mina de uranio} other{{value}}}"
+  "researchImprovementName": "{value, select, farm{Granja} riverFarm{Granja fluvial} mine{Mina} lumberMill{Aserradero} pasture{Pasto} camp{Campamento} quarry{Cantera} fishingBoats{Barcos pesqueros} orchard{Huerto} plantation{Plantación} vineyard{Viñedo} tradingPost{Puesto comercial} prospectorCamp{Campamento de prospección} horseRanch{Rancho de caballos} pearlDivers{Buzos de perlas} coalShaft{Pozo de carbón} oilWell{Pozo petrolífero} bauxiteMine{Mina de bauxita} uraniumMine{Mina de uranio} other{{value}}}",
+  "modeBannerMoveTargetingTitle": "Modo de movimiento",
+  "modeBannerAttackTargetingTitle": "Ataque"
 }

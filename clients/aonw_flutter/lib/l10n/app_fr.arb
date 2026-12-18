@@ -1835,5 +1835,7 @@
   "autoTurnHintMinimizedSubtitle": "Toggle rapide pour le flux de tour automatique.",
   "firstTurnTutorialPopupTitle": "Tutoriel",
   "firstTurnTutorialPopupSubtitle": "Guide du premier tour",
-  "researchImprovementName": "{value, select, farm{Exploitation agricole} riverFarm{Ferme fluviale} mine{La mienne} lumberMill{Usine de bois} pasture{Pâturages} camp{Camp} quarry{Carrière} fishingBoats{Bateaux de pêche} orchard{verger} plantation{Plantation} vineyard{Vignoble} tradingPost{Poste de négociation} prospectorCamp{Camp de prospecteurs} horseRanch{Ranche de chevaux} pearlDivers{Perles plongeuses} coalShaft{Arbres de charbon} oilWell{Biens pétroliers} bauxiteMine{Mine de bauxite} uraniumMine{Mine d'uranium} other{{value}}}"
+  "researchImprovementName": "{value, select, farm{Exploitation agricole} riverFarm{Ferme fluviale} mine{La mienne} lumberMill{Usine de bois} pasture{Pâturages} camp{Camp} quarry{Carrière} fishingBoats{Bateaux de pêche} orchard{verger} plantation{Plantation} vineyard{Vignoble} tradingPost{Poste de négociation} prospectorCamp{Camp de prospecteurs} horseRanch{Ranche de chevaux} pearlDivers{Perles plongeuses} coalShaft{Arbres de charbon} oilWell{Biens pétroliers} bauxiteMine{Mine de bauxite} uraniumMine{Mine d'uranium} other{{value}}}",
+  "modeBannerMoveTargetingTitle": "Mode mouvement",
+  "modeBannerAttackTargetingTitle": "Attaque"
 }

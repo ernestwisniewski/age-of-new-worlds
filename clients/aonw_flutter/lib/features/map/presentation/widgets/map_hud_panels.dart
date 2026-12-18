@@ -218,9 +218,10 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
         ),
         _diplomacy(effectivePanel, locked),
         _objectives(effectivePanel, locked),
-        if (!ResourcePopup.values.any(
-          (kind) => kind.name == effectivePanel?.name,
-        ))
+        if (effectivePanel != _MapHudPanel.diplomacy &&
+            !ResourcePopup.values.any(
+              (kind) => kind.name == effectivePanel?.name,
+            ))
           PlayerOverlay(
             online:
                 widget.controller.networkConnection.phase !=
@@ -236,15 +237,16 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
         _resources(effectivePanel, locked),
         _empire(effectivePanel, locked),
         _activity(effectivePanel, locked),
-        FirstTurnGuideOverlay(
-          controller: widget.controller,
-          blocked:
-              locked ||
-              effectivePanel != null ||
-              _workerActionsOpen ||
-              _productionOpen,
+        _discoveries(
+          FirstTurnGuideOverlay(
+            controller: widget.controller,
+            blocked:
+                locked ||
+                effectivePanel != null ||
+                _workerActionsOpen ||
+                _productionOpen,
+          ),
         ),
-        _discoveries(),
       ],
     );
   }

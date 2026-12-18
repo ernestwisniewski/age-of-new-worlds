@@ -4790,4 +4790,10 @@ class AonwLocalizationsPl extends AonwLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get modeBannerMoveTargetingTitle => 'Tryb ruchu';
+
+  @override
+  String get modeBannerAttackTargetingTitle => 'Atak';
 }

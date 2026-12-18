@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../design_system/widgets/aonw_hud_hints.dart';
+import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
@@ -50,7 +52,25 @@ final class _DiplomacyNoticeHostState extends State<DiplomacyNoticeHost> {
           excluding: popup,
           child: ExcludeSemantics(
             excluding: popup,
-            child: TooltipVisibility(visible: !popup, child: widget.child),
+            child: TooltipVisibility(
+              visible: !popup,
+              child: AonwHudHints(
+                entries: notice != null && _inbox.minimized
+                    ? [
+                        (
+                          id: 'diplomacy',
+                          title: context.aonwL10n.diplomacyNoticeCount(
+                            _inbox.count,
+                          ),
+                          subtitle: '',
+                          icon: AonwToolbarIconData.diplomacy,
+                          restore: _restore,
+                        ),
+                      ]
+                    : const [],
+                child: widget.child,
+              ),
+            ),
           ),
         ),
         if (notice != null)
@@ -59,6 +79,8 @@ final class _DiplomacyNoticeHostState extends State<DiplomacyNoticeHost> {
     );
   }
 
+  void _restore() => setState(() => _inbox.minimized = false);
+
   Widget _restoreButton(BuildContext context) => Positioned(
     right: 16,
     bottom: 156,
@@ -66,7 +88,7 @@ final class _DiplomacyNoticeHostState extends State<DiplomacyNoticeHost> {
       section: MapHudSection.globalActions,
       child: FilledButton.icon(
         key: const ValueKey('restore-diplomacy-notice'),
-        onPressed: () => setState(() => _inbox.minimized = false),
+        onPressed: _restore,
         icon: const Icon(Icons.mark_email_unread_outlined),
         label: Text(context.aonwL10n.diplomacyNoticeCount(_inbox.count)),
       ),

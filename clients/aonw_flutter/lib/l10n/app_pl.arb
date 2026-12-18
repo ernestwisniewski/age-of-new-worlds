@@ -1221,5 +1221,7 @@
   "autoTurnHintMinimizedSubtitle": "Szybki przełącznik automatycznego prowadzenia tury.",
   "firstTurnTutorialPopupTitle": "Samouczek",
   "firstTurnTutorialPopupSubtitle": "Przewodnik po pierwszych turach",
-  "researchImprovementName": "{value, select, farm{Farma} riverFarm{Farma rzeczna} mine{Kopalnia} lumberMill{Tartak} pasture{Pastwisko} camp{Obóz} quarry{Kamieniołom} fishingBoats{Łodzie rybackie} orchard{Sad} plantation{Plantacja} vineyard{Winnica} tradingPost{Faktoria} prospectorCamp{Obóz poszukiwaczy} horseRanch{Stadnina} pearlDivers{Poławiacze pereł} coalShaft{Szyb węglowy} oilWell{Szyb naftowy} bauxiteMine{Kopalnia boksytu} uraniumMine{Kopalnia uranu} other{{value}}}"
+  "researchImprovementName": "{value, select, farm{Farma} riverFarm{Farma rzeczna} mine{Kopalnia} lumberMill{Tartak} pasture{Pastwisko} camp{Obóz} quarry{Kamieniołom} fishingBoats{Łodzie rybackie} orchard{Sad} plantation{Plantacja} vineyard{Winnica} tradingPost{Faktoria} prospectorCamp{Obóz poszukiwaczy} horseRanch{Stadnina} pearlDivers{Poławiacze pereł} coalShaft{Szyb węglowy} oilWell{Szyb naftowy} bauxiteMine{Kopalnia boksytu} uraniumMine{Kopalnia uranu} other{{value}}}",
+  "modeBannerMoveTargetingTitle": "Tryb ruchu",
+  "modeBannerAttackTargetingTitle": "Atak"
 }

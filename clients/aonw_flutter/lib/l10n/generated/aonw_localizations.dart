@@ -4613,6 +4613,18 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'{value, select, farm{Farm} riverFarm{River Farm} mine{Mine} lumberMill{Lumber Mill} pasture{Pasture} camp{Camp} quarry{Quarry} fishingBoats{Fishing Boats} orchard{Orchard} plantation{Plantation} vineyard{Vineyard} tradingPost{Trading Post} prospectorCamp{Prospector Camp} horseRanch{Horse Ranch} pearlDivers{Pearl Divers} coalShaft{Coal Shaft} oilWell{Oil Well} bauxiteMine{Bauxite Mine} uraniumMine{Uranium Mine} other{{value}}}'**
   String researchImprovementName(String value);
+
+  /// No description provided for @modeBannerMoveTargetingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement mode'**
+  String get modeBannerMoveTargetingTitle;
+
+  /// No description provided for @modeBannerAttackTargetingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attack'**
+  String get modeBannerAttackTargetingTitle;
 }
 
 class _AonwLocalizationsDelegate

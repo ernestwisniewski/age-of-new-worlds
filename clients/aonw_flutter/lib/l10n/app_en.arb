@@ -1563,5 +1563,7 @@
   "firstTurnTutorialPopupTitle": "Tutorial",
   "firstTurnTutorialPopupSubtitle": "First-turn guide",
   "researchImprovementName": "{value, select, farm{Farm} riverFarm{River Farm} mine{Mine} lumberMill{Lumber Mill} pasture{Pasture} camp{Camp} quarry{Quarry} fishingBoats{Fishing Boats} orchard{Orchard} plantation{Plantation} vineyard{Vineyard} tradingPost{Trading Post} prospectorCamp{Prospector Camp} horseRanch{Horse Ranch} pearlDivers{Pearl Divers} coalShaft{Coal Shaft} oilWell{Oil Well} bauxiteMine{Bauxite Mine} uraniumMine{Uranium Mine} other{{value}}}",
-  "@researchImprovementName": {"placeholders": {"value": {"type": "String"}}}
+  "@researchImprovementName": {"placeholders": {"value": {"type": "String"}}},
+  "modeBannerMoveTargetingTitle": "Movement mode",
+  "modeBannerAttackTargetingTitle": "Attack"
 }

@@ -6,9 +6,11 @@ import 'package:flutter/services.dart';
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/assets/sprite_frame_id.dart';
 import '../../../design_system/widgets/aonw_button.dart';
+import '../../../design_system/widgets/aonw_hud_hints.dart';
 import '../../../design_system/widgets/aonw_modal_heading.dart';
 import '../../../design_system/widgets/aonw_modal_surface.dart';
 import '../../../design_system/widgets/aonw_sprite_thumbnail.dart';
+import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
@@ -26,6 +28,7 @@ final class ResearchDiscoveryOverlay extends StatefulWidget {
     required this.player,
     required this.session,
     this.options,
+    this.guide,
     this.blocked = false,
     super.key,
   });
@@ -34,6 +37,7 @@ final class ResearchDiscoveryOverlay extends StatefulWidget {
   final Object session;
   final ResearchOptionsView? options;
   final bool blocked;
+  final Widget? guide;
 
   @override
   State<ResearchDiscoveryOverlay> createState() =>
@@ -52,6 +56,39 @@ final class _ResearchDiscoveryOverlayState
       session: widget.session,
       enabled: settings.showResearchDiscoveries,
     );
+    final guide = widget.guide;
+    final dialog = _dialog(context, settings.reducedMotion);
+    if (guide == null) return dialog;
+    final hints = AonwHudHints.of(context);
+    final minimized =
+        !widget.blocked && _inbox.minimized && _inbox.current != null;
+    return Positioned.fill(
+      child: Stack(
+        children: [
+          AonwHudHints(
+            entries: minimized
+                ? [
+                    ...hints,
+                    (
+                      id: 'discovery',
+                      title: context.aonwL10n.researchDiscoveryRestore,
+                      subtitle: '',
+                      icon: AonwToolbarIconData.science,
+                      restore: _restore,
+                    ),
+                  ]
+                : hints,
+            child: guide,
+          ),
+          dialog,
+        ],
+      ),
+    );
+  }
+
+  void _restore() => setState(() => _inbox.minimized = false);
+
+  Widget _dialog(BuildContext context, bool reducedMotion) {
     final current = _inbox.current;
     if (current == null || widget.blocked) return const SizedBox.shrink();
     if (_inbox.minimized) return _restoreButton(context);
@@ -67,8 +104,7 @@ final class _ResearchDiscoveryOverlayState
                 ?.name ??
             player.actorPlayerId,
         option: _option(current.technology),
-        reducedMotion:
-            settings.reducedMotion || MediaQuery.disableAnimationsOf(context),
+        reducedMotion: reducedMotion || MediaQuery.disableAnimationsOf(context),
         onDismiss: _dismiss,
         onMinimize: () => setState(() => _inbox.minimized = true),
       ),
@@ -85,7 +121,7 @@ final class _ResearchDiscoveryOverlayState
         section: MapHudSection.globalActions,
         child: AonwButton(
           key: const ValueKey('restore-research-discovery'),
-          onPressed: () => setState(() => _inbox.minimized = false),
+          onPressed: _restore,
           icon: const Icon(Icons.science_outlined),
           label: context.aonwL10n.researchDiscoveryRestore,
         ),

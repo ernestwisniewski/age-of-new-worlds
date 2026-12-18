@@ -38,7 +38,8 @@ extension _MapHudContent on _MapHudPanelsState {
         initialTrade: _diplomacyTrade,
       );
 
-  Widget _discoveries() => ResearchDiscoveryOverlay(
+  Widget _discoveries(Widget guide) => ResearchDiscoveryOverlay(
+    guide: guide,
     player: widget.scene.player,
     session: widget.controller,
     options: widget.research.options,

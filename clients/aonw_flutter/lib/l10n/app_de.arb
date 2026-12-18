@@ -1835,5 +1835,7 @@
   "autoTurnHintMinimizedSubtitle": "Schneller Schalter für automatischen Zugablauf.",
   "firstTurnTutorialPopupTitle": "Tutorial",
   "firstTurnTutorialPopupSubtitle": "Anleitung für den ersten Zug",
-  "researchImprovementName": "{value, select, farm{Bauernhof} riverFarm{Flussbauernhof} mine{Mine} lumberMill{Sägewerk} pasture{Weide} camp{Lager} quarry{Steinbruch} fishingBoats{Fischerboote} orchard{Obstgarten} plantation{Plantage} vineyard{Weinberg} tradingPost{Handelsposten} prospectorCamp{Prospektorenlager} horseRanch{Pferderanch} pearlDivers{Perlentaucher} coalShaft{Kohleschacht} oilWell{Ölquelle} bauxiteMine{Bauxitmine} uraniumMine{Uranmine} other{{value}}}"
+  "researchImprovementName": "{value, select, farm{Bauernhof} riverFarm{Flussbauernhof} mine{Mine} lumberMill{Sägewerk} pasture{Weide} camp{Lager} quarry{Steinbruch} fishingBoats{Fischerboote} orchard{Obstgarten} plantation{Plantage} vineyard{Weinberg} tradingPost{Handelsposten} prospectorCamp{Prospektorenlager} horseRanch{Pferderanch} pearlDivers{Perlentaucher} coalShaft{Kohleschacht} oilWell{Ölquelle} bauxiteMine{Bauxitmine} uraniumMine{Uranmine} other{{value}}}",
+  "modeBannerMoveTargetingTitle": "Bewegungsmodus",
+  "modeBannerAttackTargetingTitle": "Angriff"
 }

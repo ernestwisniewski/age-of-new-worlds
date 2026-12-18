@@ -4891,4 +4891,10 @@ class AonwLocalizationsEs extends AonwLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get modeBannerMoveTargetingTitle => 'Modo de movimiento';
+
+  @override
+  String get modeBannerAttackTargetingTitle => 'Ataque';
 }

@@ -1835,5 +1835,7 @@
   "autoTurnHintMinimizedSubtitle": "Snelle schakelaar voor automatische draaistroom.",
   "firstTurnTutorialPopupTitle": "Handleiding",
   "firstTurnTutorialPopupSubtitle": "Gids voor de eerste beurt",
-  "researchImprovementName": "{value, select, farm{Boerderij} riverFarm{Rivier boerderij} mine{De mijne} lumberMill{Houtzagerij} pasture{Weiland} camp{Kamp} quarry{Groeve} fishingBoats{Vissersboten} orchard{Boomgaard} plantation{Plantage} vineyard{Wijngaard} tradingPost{Handelspost} prospectorCamp{Goudzoeker kamp} horseRanch{Paardenranch} pearlDivers{Parel duikers} coalShaft{Kolenschacht} oilWell{Oliebron} bauxiteMine{Bauxietmijn} uraniumMine{Uraniummijn} other{{value}}}"
+  "researchImprovementName": "{value, select, farm{Boerderij} riverFarm{Rivier boerderij} mine{De mijne} lumberMill{Houtzagerij} pasture{Weiland} camp{Kamp} quarry{Groeve} fishingBoats{Vissersboten} orchard{Boomgaard} plantation{Plantage} vineyard{Wijngaard} tradingPost{Handelspost} prospectorCamp{Goudzoeker kamp} horseRanch{Paardenranch} pearlDivers{Parel duikers} coalShaft{Kolenschacht} oilWell{Oliebron} bauxiteMine{Bauxietmijn} uraniumMine{Uraniummijn} other{{value}}}",
+  "modeBannerMoveTargetingTitle": "Bewegingsmodus",
+  "modeBannerAttackTargetingTitle": "Aanval"
 }
