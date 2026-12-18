@@ -77,7 +77,30 @@ void main() {
         expect(probe.count('endTurn'), 0);
         expect(tester.takeException(), isNull);
         expect(tester.getRect(viewport), Offset.zero & _size);
+        expect(game.world.debugScene!.hiddenMapResources, {
+          MapResource.horses,
+          MapResource.coal,
+          MapResource.oil,
+          MapResource.aluminium,
+          MapResource.uranium,
+        });
         final state = _snapshot(probe, game, name);
+        final options = probe.ready.interaction.actionDeck!.options!;
+        expect(options.unitId, state['selected']);
+        expect((options.hitPoints, options.maximumHitPoints), (10, 10));
+        expect(find.text('Move 3/3 • HP 10/10'), findsOneWidget);
+        for (final (key, left) in const [
+          (ValueKey('unit-move-targeting'), 81.0),
+          (ValueKey('unit-attack-targeting'), 143.0),
+          (ValueKey(('unit-action', 'skip')), 205.0),
+          (ValueKey(('unit-action', 'fortify')), 261.0),
+        ]) {
+          expect(
+            tester.getRect(find.byKey(key)),
+            Rect.fromLTWH(left, 664, 48, 48),
+            reason: '$name $key',
+          );
+        }
         for (final kind in [
           'gold',
           'science',
@@ -140,6 +163,7 @@ Map<String, Object?> _snapshot(
 ) {
   final state = probe.ready;
   final view = state.recipient;
+  final options = state.interaction.actionDeck!.options!;
   final actor = view.participants.singleWhere(
     (p) => p.id == view.actorPlayerId,
   );
@@ -183,6 +207,10 @@ Map<String, Object?> _snapshot(
     'cameraY': center.y,
     'visible': view.fog.visibleHexes.map(_hex).toList(),
     'explored': view.fog.discoveredHexes.map(_hex).toList(),
+    'deposits': [
+      for (final entry in view.fog.discoveredResources.entries)
+        {..._hex(entry.key), 'resource': entry.value.name},
+    ],
     'units': [
       for (final unit in view.units)
         {
@@ -192,8 +220,10 @@ Map<String, Object?> _snapshot(
           'name': unit.name,
           ..._hex(unit.coordinate),
           'movement': unit.movementUnits,
-          'hp': unit.hitPoints,
-          'maxHp': unit.maximumHitPoints,
+          'hp': unit.id == options.unitId ? options.hitPoints : unit.hitPoints,
+          'maxHp': unit.id == options.unitId
+              ? options.maximumHitPoints
+              : unit.maximumHitPoints,
         },
     ],
     'artifacts': [

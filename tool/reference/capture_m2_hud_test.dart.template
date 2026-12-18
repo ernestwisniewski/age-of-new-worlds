@@ -31,7 +31,11 @@ typedef _Json = Map<String, dynamic>;
 
 _Json _read(String path) => jsonDecode(File(path).readAsStringSync()) as _Json;
 
-WorldMap _map(String name) {
+WorldMap _map(String name, _Json data) {
+  final deposits = {
+    for (final entry in (data['deposits'] as List).cast<_Json>())
+      (entry['col'] as int, entry['row'] as int): entry['resource'] as String,
+  };
   final folder = name == 'starter' ? 'aonw2_starter' : name;
   final doc = _read('$_maps/$folder/map.json');
   return WorldMap(
@@ -50,9 +54,10 @@ WorldMap _map(String name) {
           terrains: (tile['terrainTags'] as List).cast<String>().map(
             TerrainType.values.byName,
           ),
-          resources: (tile['resources'] as List).cast<String>().map(
-            ResourceType.values.byName,
-          ),
+          resources: {
+            ...(tile['resources'] as List).cast<String>(),
+            ?deposits[(tile['col'] as int, tile['row'] as int)],
+          }.map(ResourceType.values.byName),
         ),
     ],
   );
@@ -239,7 +244,7 @@ void main() {
       final save = _save(data);
       expect(save.turn, 1);
       final state = _state(data, save);
-      final map = _map(name);
+      final map = _map(name, data);
       final session = GameSession(
         mapData: map,
         viewMode: MapViewMode.tile,
@@ -374,6 +379,10 @@ Future<void> _compare(RenderRepaintBoundary layer, String name) async {
       ('players', 334, 84, 382, 191),
       ('hints', 37, 145, 55, 163),
       ('objectives', 37, 193, 55, 211),
+      ('selection', 130, 370, 260, 457),
+      ('commands', 81, 664, 309, 712),
+      ('card', 37, 720, 353, 778),
+      ('turn', 102, 786, 288, 834),
     ]) {
       var total = 0;
       var changed = 0;
