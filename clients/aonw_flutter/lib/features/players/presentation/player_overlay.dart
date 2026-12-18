@@ -30,10 +30,9 @@ final class PlayerOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final railWidth = playerRailWidth(
-      MediaQuery.sizeOf(context),
-      online: online,
-    );
+    final rail = PlayerRailLayout.resolve(context, player, online: online);
+    final padding = MediaQuery.paddingOf(context);
+    final detailsRight = rail.right + rail.width + 8;
     final selected = player.participants
         .where((p) => p.id == selectedId)
         .firstOrNull;
@@ -48,15 +47,21 @@ final class PlayerOverlay extends StatelessWidget {
               onTap: onClose,
             ),
           ),
-        _rail(context, railWidth),
+        _rail(context, rail),
         if (selected != null)
           Positioned(
-            top: MediaQuery.paddingOf(context).top + 70,
-            right: railWidth + 16,
+            top: rail.panelTop,
+            right: detailsRight,
             bottom: MediaQuery.paddingOf(context).bottom + 12,
             width: math.max(
               0,
-              math.min(380, MediaQuery.sizeOf(context).width - railWidth - 28),
+              math.min(
+                380,
+                MediaQuery.sizeOf(context).width -
+                    detailsRight -
+                    padding.left -
+                    12,
+              ),
             ),
             child: Align(
               alignment: Alignment.topRight,
@@ -78,14 +83,14 @@ final class PlayerOverlay extends StatelessWidget {
     );
   }
 
-  Widget _rail(BuildContext context, double railWidth) => Positioned(
-    top: MediaQuery.paddingOf(context).top + 70,
-    right: 8,
+  Widget _rail(BuildContext context, PlayerRailLayout rail) => Positioned(
+    top: rail.top,
+    right: rail.right,
     bottom: MediaQuery.paddingOf(context).bottom + 112,
     child: Align(
       alignment: Alignment.topRight,
       child: SizedBox(
-        width: railWidth,
+        width: rail.width,
         child: PlayerRail(
           player: player,
           online: online,

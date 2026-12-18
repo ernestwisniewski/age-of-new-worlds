@@ -8,6 +8,8 @@ import 'aonw_toolbar_icon.dart';
 
 enum AonwHudElevation { flat, raised, floating, modal }
 
+enum AonwHudBadgeTone { count, score, domination }
+
 enum AonwHudSideAction {
   objectives,
   research,
@@ -31,8 +33,11 @@ abstract final class AonwHudSideMenuLayout {
 
   static double top(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final compactPortrait = size.width < 620 && size.height >= size.width;
-    return MediaQuery.paddingOf(context).top + (compactPortrait ? 86 : 70);
+    final padding = MediaQuery.paddingOf(context);
+    final width = size.width - padding.horizontal;
+    final compactPortrait =
+        width < 620 && size.height - padding.vertical >= width;
+    return padding.top + (compactPortrait ? 86 : 70);
   }
 
   static bool _shortViewport(BuildContext context) {
@@ -190,6 +195,7 @@ final class AonwHudIconButton extends StatelessWidget {
     this.active = false,
     this.onLongPress,
     this.badgeLabel,
+    this.badgeTone = AonwHudBadgeTone.count,
     this.mapIcon,
     super.key,
   });
@@ -200,6 +206,7 @@ final class AonwHudIconButton extends StatelessWidget {
   final bool active;
   final VoidCallback? onLongPress;
   final String? badgeLabel;
+  final AonwHudBadgeTone badgeTone;
   final AonwToolbarIconData? mapIcon;
 
   @override
@@ -231,7 +238,9 @@ final class AonwHudIconButton extends StatelessWidget {
           Positioned(
             right: -3,
             top: -3,
-            child: IgnorePointer(child: _HudBadge(label: label)),
+            child: IgnorePointer(
+              child: _HudBadge(label: label, tone: badgeTone),
+            ),
           ),
       ],
     );
@@ -327,35 +336,55 @@ final class AonwHudMapVignette extends StatelessWidget {
 }
 
 final class _HudBadge extends StatelessWidget {
-  const _HudBadge({required this.label});
+  const _HudBadge({required this.label, required this.tone});
 
   final String label;
+  final AonwHudBadgeTone tone;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: AonwColorTokens.brand,
-      borderRadius: BorderRadius.circular(AonwRadii.pill),
-      border: Border.all(color: AonwColorTokens.background, width: 1.2),
-    ),
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Center(
-          child: Text(
-            label,
-            style: const TextStyle(
-              color: AonwColorTokens.background,
-              fontFamily: AonwTypography.headingFamily,
-              fontSize: 9,
-              fontWeight: FontWeight.w700,
+  Widget build(BuildContext context) {
+    const dark = AonwColorTokens.background;
+    final (fill, stroke, ink, width) = switch (tone) {
+      AonwHudBadgeTone.count => (AonwColorTokens.brand, dark, dark, 1.2),
+      AonwHudBadgeTone.score => (
+        AonwColorTokens.scienceAccent,
+        dark,
+        dark,
+        1.3,
+      ),
+      AonwHudBadgeTone.domination => (
+        AonwColorTokens.dangerSubtle,
+        AonwColorTokens.danger,
+        AonwColorTokens.brandLight,
+        1.4,
+      ),
+    };
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(AonwRadii.pill),
+        border: Border.all(color: stroke, width: width),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Center(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: ink,
+                fontFamily: AonwTypography.headingFamily,
+                fontSize: 9,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.5,
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 final class _HudSurfaceSpec {

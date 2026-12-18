@@ -1,17 +1,27 @@
 part of 'player_rail.dart';
 
 final class _AvatarBadge extends StatelessWidget {
-  const _AvatarBadge({required this.color});
+  const _AvatarBadge({required this.color, this.active = false});
+  final bool active;
   final Color color;
 
   @override
   Widget build(BuildContext context) => Container(
-    width: 12,
-    height: 12,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
+    width: active ? 13 : 12,
+    height: active ? 13 : 12,
+    decoration: ShapeDecoration(
+      shape: const CircleBorder(
+        side: BorderSide(color: AonwColorTokens.surfaceDeep, width: 2),
+      ),
       color: color,
-      border: Border.all(color: AonwColorTokens.surfaceDeep, width: 2),
+      shadows: active
+          ? [
+              BoxShadow(
+                color: AonwColorTokens.copper.withAlpha(90),
+                blurRadius: 6,
+              ),
+            ]
+          : null,
     ),
   );
 }

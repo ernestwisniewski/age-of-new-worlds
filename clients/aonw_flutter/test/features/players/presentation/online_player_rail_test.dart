@@ -41,14 +41,18 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(
-        tester.getSize(find.byKey(const ValueKey('online-player-tile-one'))),
-        sample.tile,
+      final tile = tester.getRect(
+        find.byKey(const ValueKey('online-player-tile-one')),
       );
-      expect(
-        tester.getSize(find.byKey(const ValueKey('player-avatar-one'))).height,
-        48,
+      final compact = sample.tile.width == 40;
+      expect(tile.size, sample.tile);
+      expect(tile.top, compact ? 86 : 70);
+      expect(sample.viewport.width - tile.right, compact ? 8 : 12);
+      final target = tester.getRect(
+        find.byKey(const ValueKey('player-avatar-one')),
       );
+      expect(target.center, tile.center);
+      expect(target.height, 48);
       expect(find.byIcon(Icons.lock_outline), findsNWidgets(2));
       expect(find.byIcon(Icons.check_circle), findsOneWidget);
       final details = tester.getRect(

@@ -1,12 +1,5 @@
 part of 'player_rail.dart';
 
-double playerRailWidth(Size size, {required bool online}) =>
-    online &&
-        size.width >= 620 &&
-        !(size.height < 520 && size.width > size.height)
-    ? 140
-    : 48;
-
 final class _OnlinePlayerTile extends StatelessWidget {
   const _OnlinePlayerTile({
     required this.player,

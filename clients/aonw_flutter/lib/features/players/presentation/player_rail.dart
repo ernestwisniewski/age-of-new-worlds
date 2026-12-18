@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_hud_surface.dart';
+import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../../diplomacy/read_model/diplomacy_view.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../../map/read_model/player_map_view.dart';
+import '../../turns/read_model/recipient_turn_view.dart';
 import 'player_status.dart';
 
 part 'player_avatar_badges.dart';
+part 'player_rail_layout.dart';
 part 'online_player_tile.dart';
 
 final class PlayerRail extends StatelessWidget {
@@ -28,40 +32,49 @@ final class PlayerRail extends StatelessWidget {
   Widget build(BuildContext context) => MapGamepadRegion(
     section: MapHudSection.rightPlayers,
     child: SingleChildScrollView(
+      primary: false,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final participant in player.participants)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: online
-                  ? _OnlinePlayerTile(
-                      player: player,
-                      participant: participant,
-                      selected: selectedId == participant.id,
-                      compact:
-                          playerRailWidth(
-                            MediaQuery.sizeOf(context),
-                            online: true,
-                          ) ==
-                          48,
-                      onTap: onSelect == null
-                          ? null
-                          : () => onSelect!(participant.id),
-                    )
-                  : _Avatar(
-                      player: player,
-                      participant: participant,
-                      selected: selectedId == participant.id,
-                      onTap: onSelect == null
-                          ? null
-                          : () => onSelect!(participant.id),
-                    ),
-            ),
+          for (final (index, participant) in player.participants.indexed) ...[
+            if (!online && index == 1) _divider(),
+            _tile(context, participant),
+          ],
         ],
       ),
     ),
   );
+
+  // The original column places the divider 8 px from both painted circles.
+  // Subsequent rows retain separate, non-overlapping 48 px touch targets.
+  Widget _divider() => Padding(
+    padding: EdgeInsets.only(
+      top: 8 - _avatarInset(player, 0),
+      bottom: 8 - _avatarInset(player, 1),
+    ),
+    child: Container(width: 1, height: 8, color: const Color(0xFF2A2A40)),
+  );
+
+  Widget _tile(BuildContext context, MatchParticipantView participant) {
+    final selected = selectedId == participant.id;
+    final tap = onSelect == null ? null : () => onSelect!(participant.id);
+    return online
+        ? _OnlinePlayerTile(
+            player: player,
+            participant: participant,
+            selected: selected,
+            compact:
+                playerRailWidth(MediaQuery.sizeOf(context), online: true) ==
+                _target,
+            onTap: tap,
+          )
+        : _Avatar(
+            player: player,
+            participant: participant,
+            selected: selected,
+            onTap: tap,
+          );
+  }
 }
 
 final class _Avatar extends StatelessWidget {
@@ -95,8 +108,8 @@ final class _Avatar extends StatelessWidget {
             customBorder: const CircleBorder(),
             onTap: onTap,
             child: SizedBox(
-              width: 48,
-              height: 48,
+              width: _target,
+              height: _target,
               child: Center(child: _visual(own)),
             ),
           ),
@@ -106,39 +119,49 @@ final class _Avatar extends StatelessWidget {
   }
 
   Widget _visual(bool own) {
-    final size = own ? 44.0 : 34.0;
+    final size = own ? _active : _other;
     final name = participant.name.trim();
-    final submitted = own && player.turnView.ownSubmitted;
+    final finished =
+        own &&
+        (player.turnView.ownSubmitted ||
+            player.turnView.ownState == RecipientTurnStateView.finished);
+    final avatar = Container(
+      key: ValueKey('player-circle-${participant.id}'),
+      width: size,
+      height: size,
+      decoration: _decoration(own, finished),
+      alignment: Alignment.center,
+      child: finished
+          ? const AonwToolbarIcon(
+              AonwToolbarIconData.checkCircle,
+              color: Colors.white,
+              size: 20,
+            )
+          : Text(
+              name.isEmpty ? '?' : name.characters.first.toUpperCase(),
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: own ? 18 : 14,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+    );
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        Container(
-          width: size,
-          height: size,
-          decoration: _decoration(own),
-          alignment: Alignment.center,
-          child: submitted
-              ? const Icon(Icons.check_circle, color: Colors.white, size: 20)
-              : Text(
-                  name.isEmpty ? '?' : name.characters.first.toUpperCase(),
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: own ? 18 : 14,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-        ),
-        ..._badges(own, submitted),
+        if (own) avatar else Opacity(opacity: 0.72, child: avatar),
+        ..._badges(own, finished),
       ],
     );
   }
 
-  List<Widget> _badges(bool own, bool submitted) => [
-    if (own && !submitted && !player.turnView.outcome.isTerminal)
+  List<Widget> _badges(bool own, bool finished) => [
+    if (own && !finished && !player.turnView.outcome.isTerminal)
       Positioned(
         bottom: 0,
         right: 0,
         child: _AvatarBadge(
+          active: true,
           color: Color.lerp(Color(participant.colorValue), Colors.white, 0.45)!,
         ),
       ),
@@ -151,19 +174,20 @@ final class _Avatar extends StatelessWidget {
         ),
   ];
 
-  BoxDecoration _decoration(bool own) => BoxDecoration(
-    shape: BoxShape.circle,
-    color: Color(participant.colorValue).withValues(alpha: own ? 1 : 0.72),
-    border: Border.all(
-      color: selected || own
-          ? AonwColorTokens.brand
-          : AonwColorTokens.brand.withAlpha(70),
-      width: selected || own ? 2.5 : 1.5,
+  ShapeDecoration _decoration(bool own, bool finished) => ShapeDecoration(
+    color: Color(participant.colorValue),
+    shape: CircleBorder(
+      side: BorderSide(
+        color: selected
+            ? AonwColorTokens.brand
+            : AonwColorTokens.brand.withAlpha(own ? 150 : 70),
+        width: selected || own ? 2.5 : 1.5,
+      ),
     ),
-    boxShadow: own
-        ? const [
+    shadows: own && !finished
+        ? [
             BoxShadow(
-              color: Color(0x5AB47A4E),
+              color: AonwColorTokens.copper.withAlpha(90),
               blurRadius: 16,
               spreadRadius: 2,
             ),
