@@ -4542,4 +4542,64 @@ class AonwLocalizationsDe extends AonwLocalizations {
   @override
   String get diplomacyHideEncounters =>
       'Begegnungen in diesem Spiel ausblenden';
+
+  @override
+  String diplomacyEncounterLeader(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'poland': 'Kasimir III. der Große',
+      'ukraine': 'Jaroslaw der Weise',
+      'germany': 'Otto von Bismarck',
+      'france': 'Napoleon Bonaparte',
+      'unitedKingdom': 'Königin Victoria',
+      'italy': 'Julius Cäsar',
+      'spain': 'Isabella I.',
+      'netherlands': 'Wilhelm von Oranien',
+      'sweden': 'Gustav II. Adolf',
+      'russia': 'Katharina die Große',
+      'unitedStates': 'Abraham Lincoln',
+      'canada': 'Wilfrid Laurier',
+      'china': 'Qin Shi Huang',
+      'korea': 'Sejong der Große',
+      'japan': 'Tokugawa Ieyasu',
+      'portugal': 'Heinrich der Seefahrer',
+      'india': 'Ashoka',
+      'brazil': 'Pedro II.',
+      'indonesia': 'Gajah Mada',
+      'mexico': 'Benito Juarez',
+      'turkey': 'Suleiman der Prächtige',
+      'saudiArabia': 'Ibn Saud',
+      'egypt': 'Hatschepsut',
+      'greece': 'Perikles',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyProposalOffer(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'truce': 'Waffenstillstandsvorschlag',
+      'friendship': 'Freundschaftsvorschlag',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyDispatchBody(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'troopsNearCities': 'Zu viele Truppen stehen nahe bei meinen Städten.',
+      'citiesTooClose': 'Du gründest Städte zu nahe an meinen Grenzen.',
+      'blockedRoutes': 'Deine Einheiten blockieren meine Routen.',
+      'withdrawScouts': 'Bitte ziehe deine Späher aus meinem Gebiet zurück.',
+      'avoidEscalation':
+          'Unsere Zivilisationen sollten eine weitere Eskalation vermeiden.',
+      'commonEnemy': 'Ein gemeinsamer Feind bedroht uns beide.',
+      'expansionProvocation': 'Deine Expansion wird als Provokation gesehen.',
+      'peacefulPraise':
+          'Wir schätzen die friedlichen Beziehungen zwischen unseren Völkern.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
 }

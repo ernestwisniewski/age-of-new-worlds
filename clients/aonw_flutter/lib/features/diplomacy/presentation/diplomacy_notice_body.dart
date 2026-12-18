@@ -16,12 +16,12 @@ final class _NoticeBody extends StatelessWidget {
         l10n.diplomacyObservedTurn(event.identity.observedTurn),
       ],
       DiplomaticProposalNoticeView(:final proposal) => [
-        copy.name(proposal.kind),
+        l10n.diplomacyProposalOffer(proposal.kind.name),
         copy.period(proposal.createdTurn, proposal.expiresOnTurn),
         copy.payment(proposal.goldPayment),
       ],
       DiplomaticMessageNoticeView(:final message) => [
-        copy.name(message.topic),
+        l10n.diplomacyDispatchBody(message.topic.name),
         copy.name(message.category),
         copy.period(message.createdTurn, message.expiresOnTurn),
         copy.awaitingResponse,

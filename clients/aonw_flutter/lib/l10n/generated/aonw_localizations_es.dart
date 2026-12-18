@@ -4533,4 +4533,67 @@ class AonwLocalizationsEs extends AonwLocalizations {
 
   @override
   String get diplomacyHideEncounters => 'Ocultar encuentros en esta partida';
+
+  @override
+  String diplomacyEncounterLeader(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'poland': 'Casimiro III el Grande',
+      'ukraine': 'Yaroslav el Sabio',
+      'germany': 'Otto von Bismarck',
+      'france': 'Napoleón Bonaparte',
+      'unitedKingdom': 'Reina Victoria',
+      'italy': 'Julio César',
+      'spain': 'Isabel I',
+      'netherlands': 'Guillermo de Orange',
+      'sweden': 'Gustavo Adolfo',
+      'russia': 'Catalina la Grande',
+      'unitedStates': 'Abraham Lincoln',
+      'canada': 'Wilfrid Laurier',
+      'china': 'Qin Shi Huang',
+      'korea': 'Sejong el Grande',
+      'japan': 'Tokugawa Ieyasu',
+      'portugal': 'Enrique el Navegante',
+      'india': 'Ashoka',
+      'brazil': 'Pedro II',
+      'indonesia': 'Gajah Mada',
+      'mexico': 'Benito Juárez',
+      'turkey': 'Solimán el Magnífico',
+      'saudiArabia': 'Ibn Saud',
+      'egypt': 'Hatshepsut',
+      'greece': 'Pericles',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyProposalOffer(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'truce': 'Propuesta de tregua',
+      'friendship': 'Propuesta de amistad',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyDispatchBody(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'troopsNearCities':
+          'Hay demasiadas tropas posicionadas cerca de mis ciudades.',
+      'citiesTooClose':
+          'Estás fundando ciudades demasiado cerca de mis fronteras.',
+      'blockedRoutes': 'Tus unidades están bloqueando mis rutas.',
+      'withdrawScouts':
+          'Retira a tus exploradores de mi territorio, por favor.',
+      'avoidEscalation':
+          'Nuestras civilizaciones deberían evitar una mayor escalada.',
+      'commonEnemy': 'Un enemigo común nos amenaza a ambos.',
+      'expansionProvocation': 'Tu expansión se considera una provocación.',
+      'peacefulPraise':
+          'Valoramos las relaciones pacíficas entre nuestros pueblos.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
 }

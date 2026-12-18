@@ -21,6 +21,43 @@ Widget testDiscoveryReference() => const _TechnologyDiscoveryDialog(
 );
 DART
 
+diplomacy="$scratch/lib/game/presentation/widgets/diplomacy"
+cat >> "$diplomacy/civilization_met_popup_overlay.dart" <<'DART'
+
+Widget testContactReference() => Builder(builder: (context) {
+  final l10n = AppLocalizations.of(context);
+  return _CivilizationMetDialog(
+    model: _CivilizationMetPopupModel(
+      civilizationName: l10n.countryGermany,
+      playerName: 'Aleksandra',
+      leaderName: l10n.countryLeaderGermany,
+      color: const Color(0xff3366aa),
+    ),
+    gamepadRouter: null,
+  );
+});
+DART
+cat >> "$diplomacy/diplomatic_message_popup_overlay.dart" <<'DART'
+
+Widget testProposalReference() => Builder(
+  builder: (context) => _DiplomaticProposalDialog(
+    fromPlayerName: 'Aleksandra',
+    fromPlayerColor: const Color(0xff3366aa),
+    proposalLabel: AppLocalizations.of(context).diplomacyProposalTruce,
+    gamepadRouter: null,
+  ),
+);
+
+Widget testMessageReference() => Builder(
+  builder: (context) => _DiplomaticMessageDialog(
+    fromPlayerName: 'Aleksandra',
+    fromPlayerColor: const Color(0xff3366aa),
+    topicLabel: AppLocalizations.of(context).diplomacyMessageAvoidEscalation,
+    gamepadRouter: null,
+  ),
+);
+DART
+
 goldens=clients/aonw_flutter/test
 cp "$goldens"/game/goldens/archived_{objective_markers,inspection,city_health,city_capitals}.png "$scratch/test/"
 cp "$goldens/support/archived_golden.dart" "$scratch/test/"
@@ -32,6 +69,8 @@ done
 cp tool/reference/check_m2_visuals_test.dart.template "$scratch/test/m2_visuals_test.dart"
 cp tool/reference/capture_m2_outcome_test.dart.template "$scratch/test/m2_outcome_test.dart"
 cp "$goldens/features/objectives/presentation/goldens/"outcome_{phone,tablet,desktop}.png "$scratch/test/goldens/"
+cp tool/reference/capture_m2_diplomacy_test.dart.template "$scratch/test/m2_diplomacy_test.dart"
+cp "$goldens/features/diplomacy/presentation/goldens/"diplomacy_{event_contact,notice_phone,notice_message}.png "$scratch/test/goldens/"
 cd "$scratch"
 "${FLUTTER:-flutter}" pub get --enforce-lockfile "$@"
-"${FLUTTER:-flutter}" test --no-pub --reporter expanded test/m2_visuals_test.dart test/m2_outcome_test.dart
+"${FLUTTER:-flutter}" test --no-pub --reporter expanded test/m2_visuals_test.dart test/m2_outcome_test.dart test/m2_diplomacy_test.dart

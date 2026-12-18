@@ -1,6 +1,24 @@
 part of 'diplomacy_notice_test.dart';
 
 void diplomacyNoticeInteractionTests() {
+  test(
+    'each localized country, proposal and dispatch has archival copy',
+    () async {
+      for (final locale in AonwLocalizations.supportedLocales) {
+        final text = await AonwLocalizations.delegate.load(locale);
+        for (final country in MatchParticipantCountryView.values) {
+          expect(text.diplomacyEncounterLeader(country.name), isNotEmpty);
+        }
+        for (final kind in DiplomaticProposalKindView.values) {
+          expect(text.diplomacyProposalOffer(kind.name), isNotEmpty);
+        }
+        for (final topic in DiplomaticMessageTopicView.values) {
+          expect(text.diplomacyDispatchBody(topic.name), isNotEmpty);
+        }
+      }
+    },
+  );
+
   const close = ValueKey('dismiss-diplomacy-notice');
   const hide = ValueKey('hide-diplomatic-encounters');
 
@@ -25,6 +43,7 @@ void diplomacyNoticeInteractionTests() {
     await tester.pumpWidget(contact(session, 'player-1'));
     await tester.pumpAndSettle();
     expect(find.text('Germany'), findsOneWidget);
+    expect(find.text('Otto von Bismarck - Aleksandra'), findsOneWidget);
     await tester.tap(find.byKey(hide));
     await tester.pump();
     await tester.tap(find.byKey(close));

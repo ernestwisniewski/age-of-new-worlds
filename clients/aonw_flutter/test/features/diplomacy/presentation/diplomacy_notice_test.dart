@@ -7,6 +7,7 @@ import 'package:aonw_flutter/features/map/presentation/input/map_gamepad_input.d
 import 'package:aonw_flutter/features/map/presentation/input/map_gamepad_navigation.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_gamepad_region.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
+import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,7 +52,10 @@ void main() {
         find.byKey(const ValueKey(('accept-proposal', 'proposal-1'))),
         findsNothing,
       );
-      expect(find.textContaining('Avoid escalation'), findsOneWidget);
+      expect(
+        find.text('Our civilizations should avoid further escalation.'),
+        findsOneWidget,
+      );
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
       expect(
@@ -97,7 +101,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(navigation.hasOpenPanel, isTrue);
-    expect(find.textContaining('Avoid escalation'), findsOneWidget);
+    expect(
+      find.text('Our civilizations should avoid further escalation.'),
+      findsOneWidget,
+    );
     expect(
       navigation.handleFrame(const MapGamepadFrame(cancelPressed: true)),
       isTrue,

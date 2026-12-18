@@ -15,7 +15,7 @@ void diplomacyEventPopupTests() {
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
       for (final _ in _facts) {
-        expect(find.text('Aleksandra'), findsOneWidget);
+        expect(find.textContaining('Aleksandra'), findsOneWidget);
         await tester.tap(
           find.byKey(const ValueKey('dismiss-diplomacy-notice')),
         );

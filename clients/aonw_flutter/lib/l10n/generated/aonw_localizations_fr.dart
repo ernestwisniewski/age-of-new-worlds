@@ -4544,4 +4544,66 @@ class AonwLocalizationsFr extends AonwLocalizations {
   @override
   String get diplomacyHideEncounters =>
       'Masquer les rencontres pour cette partie';
+
+  @override
+  String diplomacyEncounterLeader(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'poland': 'Casimir III le Grand',
+      'ukraine': 'Yaroslav le Sage',
+      'germany': 'Otto von Bismarck',
+      'france': 'Napoléon Bonaparte',
+      'unitedKingdom': 'Reine Victoria',
+      'italy': 'Jules César',
+      'spain': 'Isabella I',
+      'netherlands': 'Guillaume d\'Orange',
+      'sweden': 'Gustavus Adolphe',
+      'russia': 'Catherine la Grande',
+      'unitedStates': 'Abraham Lincoln',
+      'canada': 'Wilfrid Laurier',
+      'china': 'Qin Shi Huang',
+      'korea': 'Sejong le Grand',
+      'japan': 'Tokugawa Ieyasu',
+      'portugal': 'Henry le navigateur',
+      'india': 'Ashoka',
+      'brazil': 'Pierre II',
+      'indonesia': 'Gajah Mada',
+      'mexico': 'Benito Juárez',
+      'turkey': 'Soliman le Magnifique',
+      'saudiArabia': 'Ibn Saoud',
+      'egypt': 'Hatchepsout',
+      'greece': 'Périclès',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyProposalOffer(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'truce': 'Proposition de trêve',
+      'friendship': 'Proposition d\'amitié',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyDispatchBody(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'troopsNearCities': 'Trop de troupes sont placées près de mes villes.',
+      'citiesTooClose':
+          'Vous êtes des villes fondatrices trop proches de mes frontières.',
+      'blockedRoutes': 'Vos unités bloquent mes routes.',
+      'withdrawScouts': 'Retirez vos éclaireurs de mon territoire.',
+      'avoidEscalation':
+          'Nos civilisations devraient éviter une nouvelle escalade.',
+      'commonEnemy': 'Un ennemi commun nous menace tous les deux.',
+      'expansionProvocation':
+          'Votre expansion est perçue comme une provocation.',
+      'peacefulPraise':
+          'Nous apprécions les relations pacifiques entre nos peuples.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
 }

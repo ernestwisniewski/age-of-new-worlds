@@ -4414,4 +4414,62 @@ class AonwLocalizationsEn extends AonwLocalizations {
 
   @override
   String get diplomacyHideEncounters => 'Hide encounters this game';
+
+  @override
+  String diplomacyEncounterLeader(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'poland': 'Casimir III the Great',
+      'ukraine': 'Yaroslav the Wise',
+      'germany': 'Otto von Bismarck',
+      'france': 'Napoleon Bonaparte',
+      'unitedKingdom': 'Queen Victoria',
+      'italy': 'Julius Caesar',
+      'spain': 'Isabella I',
+      'netherlands': 'William of Orange',
+      'sweden': 'Gustavus Adolphus',
+      'russia': 'Catherine the Great',
+      'unitedStates': 'Abraham Lincoln',
+      'canada': 'Wilfrid Laurier',
+      'china': 'Qin Shi Huang',
+      'korea': 'Sejong the Great',
+      'japan': 'Tokugawa Ieyasu',
+      'portugal': 'Henry the Navigator',
+      'india': 'Ashoka',
+      'brazil': 'Pedro II',
+      'indonesia': 'Gajah Mada',
+      'mexico': 'Benito Juarez',
+      'turkey': 'Suleiman the Magnificent',
+      'saudiArabia': 'Ibn Saud',
+      'egypt': 'Hatshepsut',
+      'greece': 'Pericles',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyProposalOffer(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'truce': 'Truce proposal',
+      'friendship': 'Friendship proposal',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyDispatchBody(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'troopsNearCities': 'Too many troops are positioned near my cities.',
+      'citiesTooClose': 'You are founding cities too close to my borders.',
+      'blockedRoutes': 'Your units are blocking my routes.',
+      'withdrawScouts': 'Please withdraw your scouts from my territory.',
+      'avoidEscalation': 'Our civilizations should avoid further escalation.',
+      'commonEnemy': 'A common enemy threatens us both.',
+      'expansionProvocation': 'Your expansion is seen as a provocation.',
+      'peacefulPraise': 'We value the peaceful relations between our peoples.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
 }

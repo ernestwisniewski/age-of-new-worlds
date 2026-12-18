@@ -4522,4 +4522,66 @@ class AonwLocalizationsNl extends AonwLocalizations {
 
   @override
   String get diplomacyHideEncounters => 'Ontmoetingen in dit spel verbergen';
+
+  @override
+  String diplomacyEncounterLeader(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'poland': 'Casimir III de Grote',
+      'ukraine': 'Jaroslav de Wijze',
+      'germany': 'Otto von Bismarck',
+      'france': 'Napoleon Bonaparte',
+      'unitedKingdom': 'Koningin Victoria',
+      'italy': 'Julius Caesar',
+      'spain': 'Isabella I',
+      'netherlands': 'Willem van Oranje',
+      'sweden': 'Gustaaf Adolf',
+      'russia': 'Catharina de Grote',
+      'unitedStates': 'Abraham Lincoln',
+      'canada': 'Wilfrid Laurier',
+      'china': 'Qin Shi Huang',
+      'korea': 'Sejong de Grote',
+      'japan': 'Tokugawa Ieyasu',
+      'portugal': 'Hendrik de Zeevaarder',
+      'india': 'Ashoka',
+      'brazil': 'Pedro II',
+      'indonesia': 'Gajah Mada',
+      'mexico': 'Benito Juárez',
+      'turkey': 'Suleiman de Grote',
+      'saudiArabia': 'Ibn Saud',
+      'egypt': 'Hatshepsut',
+      'greece': 'Perikles',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyProposalOffer(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'truce': 'Wapenstilstandsvoorstel',
+      'friendship': 'Vriendschapsvoorstel',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyDispatchBody(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'troopsNearCities':
+          'Er zijn te veel troepen in de buurt van mijn steden geplaatst.',
+      'citiesTooClose': 'Jullie stichten steden te dicht bij mijn grenzen.',
+      'blockedRoutes': 'Jouw eenheden blokkeren mijn routes.',
+      'withdrawScouts':
+          'Trek alstublieft uw verkenners terug uit mijn territorium.',
+      'avoidEscalation':
+          'Onze beschavingen moeten verdere escalatie vermijden.',
+      'commonEnemy': 'Een gemeenschappelijke vijand bedreigt ons allebei.',
+      'expansionProvocation': 'Uw expansie wordt gezien als een provocatie.',
+      'peacefulPraise':
+          'Wij waarderen de vreedzame betrekkingen tussen onze volkeren.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
 }

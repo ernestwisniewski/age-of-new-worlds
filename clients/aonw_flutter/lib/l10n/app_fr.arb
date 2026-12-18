@@ -1759,5 +1759,8 @@
   "diplomacyEncounterEyebrow": "Civilisation rencontrée",
   "diplomacyEncounterBody": "La civilisation de {civilizationName} est apparue à l'horizon. Un nouveau voisin, rival ou futur allié fait maintenant partie de votre monde.",
   "diplomacyNoticeOk": "Très bien.",
-  "diplomacyHideEncounters": "Masquer les rencontres pour cette partie"
+  "diplomacyHideEncounters": "Masquer les rencontres pour cette partie",
+  "diplomacyEncounterLeader": "{value, select, poland{Casimir III le Grand} ukraine{Yaroslav le Sage} germany{Otto von Bismarck} france{Napoléon Bonaparte} unitedKingdom{Reine Victoria} italy{Jules César} spain{Isabella I} netherlands{Guillaume d'Orange} sweden{Gustavus Adolphe} russia{Catherine la Grande} unitedStates{Abraham Lincoln} canada{Wilfrid Laurier} china{Qin Shi Huang} korea{Sejong le Grand} japan{Tokugawa Ieyasu} portugal{Henry le navigateur} india{Ashoka} brazil{Pierre II} indonesia{Gajah Mada} mexico{Benito Juárez} turkey{Soliman le Magnifique} saudiArabia{Ibn Saoud} egypt{Hatchepsout} greece{Périclès} other{}}",
+  "diplomacyProposalOffer": "{value, select, truce{Proposition de trêve} friendship{Proposition d'amitié} other{}}",
+  "diplomacyDispatchBody": "{value, select, troopsNearCities{Trop de troupes sont placées près de mes villes.} citiesTooClose{Vous êtes des villes fondatrices trop proches de mes frontières.} blockedRoutes{Vos unités bloquent mes routes.} withdrawScouts{Retirez vos éclaireurs de mon territoire.} avoidEscalation{Nos civilisations devraient éviter une nouvelle escalade.} commonEnemy{Un ennemi commun nous menace tous les deux.} expansionProvocation{Votre expansion est perçue comme une provocation.} peacefulPraise{Nous apprécions les relations pacifiques entre nos peuples.} other{}}"
 }

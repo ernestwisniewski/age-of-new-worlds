@@ -4151,6 +4151,24 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'Hide encounters this game'**
   String get diplomacyHideEncounters;
+
+  /// No description provided for @diplomacyEncounterLeader.
+  ///
+  /// In en, this message translates to:
+  /// **'{value, select, poland{Casimir III the Great} ukraine{Yaroslav the Wise} germany{Otto von Bismarck} france{Napoleon Bonaparte} unitedKingdom{Queen Victoria} italy{Julius Caesar} spain{Isabella I} netherlands{William of Orange} sweden{Gustavus Adolphus} russia{Catherine the Great} unitedStates{Abraham Lincoln} canada{Wilfrid Laurier} china{Qin Shi Huang} korea{Sejong the Great} japan{Tokugawa Ieyasu} portugal{Henry the Navigator} india{Ashoka} brazil{Pedro II} indonesia{Gajah Mada} mexico{Benito Juarez} turkey{Suleiman the Magnificent} saudiArabia{Ibn Saud} egypt{Hatshepsut} greece{Pericles} other{}}'**
+  String diplomacyEncounterLeader(String value);
+
+  /// No description provided for @diplomacyProposalOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'{value, select, truce{Truce proposal} friendship{Friendship proposal} other{}}'**
+  String diplomacyProposalOffer(String value);
+
+  /// No description provided for @diplomacyDispatchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{value, select, troopsNearCities{Too many troops are positioned near my cities.} citiesTooClose{You are founding cities too close to my borders.} blockedRoutes{Your units are blocking my routes.} withdrawScouts{Please withdraw your scouts from my territory.} avoidEscalation{Our civilizations should avoid further escalation.} commonEnemy{A common enemy threatens us both.} expansionProvocation{Your expansion is seen as a provocation.} peacefulPraise{We value the peaceful relations between our peoples.} other{}}'**
+  String diplomacyDispatchBody(String value);
 }
 
 class _AonwLocalizationsDelegate

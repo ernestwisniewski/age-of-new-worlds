@@ -4436,4 +4436,63 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String get diplomacyHideEncounters => 'Ukryj spotkania w tej grze';
+
+  @override
+  String diplomacyEncounterLeader(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'poland': 'Kazimierz Wielki',
+      'ukraine': 'Jarosław Mądry',
+      'germany': 'Otto von Bismarck',
+      'france': 'Napoleon Bonaparte',
+      'unitedKingdom': 'Królowa Wiktoria',
+      'italy': 'Juliusz Cezar',
+      'spain': 'Izabela I',
+      'netherlands': 'Wilhelm Orański',
+      'sweden': 'Gustaw Adolf',
+      'russia': 'Katarzyna Wielka',
+      'unitedStates': 'Abraham Lincoln',
+      'canada': 'Wilfrid Laurier',
+      'china': 'Qin Shi Huang',
+      'korea': 'Sejong Wielki',
+      'japan': 'Tokugawa Ieyasu',
+      'portugal': 'Henryk Żeglarz',
+      'india': 'Aśoka',
+      'brazil': 'Pedro II',
+      'indonesia': 'Gajah Mada',
+      'mexico': 'Benito Juárez',
+      'turkey': 'Sulejman Wspaniały',
+      'saudiArabia': 'Ibn Saud',
+      'egypt': 'Hatszepsut',
+      'greece': 'Perykles',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyProposalOffer(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'truce': 'Propozycja rozejmu',
+      'friendship': 'Propozycja przyjaźni',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyDispatchBody(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'troopsNearCities':
+          'Za dużo wojsk rozmieszczonych jest pod moimi miastami.',
+      'citiesTooClose': 'Zakładasz miasta zbyt blisko moich granic.',
+      'blockedRoutes': 'Twoje oddziały blokują moje szlaki.',
+      'withdrawScouts': 'Proszę o wycofanie zwiadowców z mojego terytorium.',
+      'avoidEscalation': 'Nasze cywilizacje powinny unikać dalszej eskalacji.',
+      'commonEnemy': 'Wspólny wróg zagraża nam obu.',
+      'expansionProvocation': 'Twoja ekspansja jest odbierana jako prowokacja.',
+      'peacefulPraise': 'Doceniamy pokojowe relacje między naszymi ludami.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
 }

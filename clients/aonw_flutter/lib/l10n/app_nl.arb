@@ -1759,5 +1759,8 @@
   "diplomacyEncounterEyebrow": "Beschaving tegengekomen",
   "diplomacyEncounterBody": "De beschaving van {civilizationName} is aan de horizon verschenen. Een nieuwe buur, rivaal of toekomstige bondgenoot maakt nu deel uit van jouw wereld.",
   "diplomacyNoticeOk": "OK",
-  "diplomacyHideEncounters": "Ontmoetingen in dit spel verbergen"
+  "diplomacyHideEncounters": "Ontmoetingen in dit spel verbergen",
+  "diplomacyEncounterLeader": "{value, select, poland{Casimir III de Grote} ukraine{Jaroslav de Wijze} germany{Otto von Bismarck} france{Napoleon Bonaparte} unitedKingdom{Koningin Victoria} italy{Julius Caesar} spain{Isabella I} netherlands{Willem van Oranje} sweden{Gustaaf Adolf} russia{Catharina de Grote} unitedStates{Abraham Lincoln} canada{Wilfrid Laurier} china{Qin Shi Huang} korea{Sejong de Grote} japan{Tokugawa Ieyasu} portugal{Hendrik de Zeevaarder} india{Ashoka} brazil{Pedro II} indonesia{Gajah Mada} mexico{Benito Juárez} turkey{Suleiman de Grote} saudiArabia{Ibn Saud} egypt{Hatshepsut} greece{Perikles} other{}}",
+  "diplomacyProposalOffer": "{value, select, truce{Wapenstilstandsvoorstel} friendship{Vriendschapsvoorstel} other{}}",
+  "diplomacyDispatchBody": "{value, select, troopsNearCities{Er zijn te veel troepen in de buurt van mijn steden geplaatst.} citiesTooClose{Jullie stichten steden te dicht bij mijn grenzen.} blockedRoutes{Jouw eenheden blokkeren mijn routes.} withdrawScouts{Trek alstublieft uw verkenners terug uit mijn territorium.} avoidEscalation{Onze beschavingen moeten verdere escalatie vermijden.} commonEnemy{Een gemeenschappelijke vijand bedreigt ons allebei.} expansionProvocation{Uw expansie wordt gezien als een provocatie.} peacefulPraise{Wij waarderen de vreedzame betrekkingen tussen onze volkeren.} other{}}"
 }

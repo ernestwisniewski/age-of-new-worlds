@@ -60,6 +60,14 @@ final class DiplomacyNoticePanel extends StatelessWidget {
     },
   );
 
+  String _caption(BuildContext context, MatchParticipantView? player) {
+    final l10n = context.aonwL10n;
+    if (player == null) return l10n.undisclosedParticipant;
+    if (!notice.isEncounter) return player.name;
+    final leader = l10n.diplomacyEncounterLeader(player.country.name);
+    return leader.isEmpty ? player.name : '$leader - ${player.name}';
+  }
+
   Widget _content(BuildContext context) {
     final copy = DiplomacyCopy.of(context);
     final participant = counterpart;
@@ -72,7 +80,7 @@ final class DiplomacyNoticePanel extends StatelessWidget {
       children: [
         _NoticeHeader(
           notice: notice,
-          name: participant?.name ?? context.aonwL10n.undisclosedParticipant,
+          name: _caption(context, participant),
           country: country,
           accent: participant == null
               ? AonwColorTokens.brand

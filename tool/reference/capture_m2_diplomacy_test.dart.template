@@ -1,0 +1,149 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:aonw/game/presentation/widgets/diplomacy/civilization_met_popup_overlay.dart';
+import 'package:aonw/game/presentation/widgets/diplomacy/diplomatic_message_popup_overlay.dart';
+import 'package:aonw/l10n/generated/app_localizations.dart';
+import 'package:aonw/shared/theme/game_ui_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  setUpAll(() async {
+    for (final font in [
+      ('Cinzel', 'assets/fonts/Cinzel-VariableFont_wght.ttf'),
+      ('Lato', 'assets/fonts/Lato-Regular.ttf'),
+      ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
+    ]) {
+      await (FontLoader(font.$1)..addFont(rootBundle.load(font.$2))).load();
+    }
+  });
+  for (final (name, lang, popup) in [
+    ('contact', 'pl', testContactReference),
+    ('proposal', 'pl', testProposalReference),
+    ('message', 'en', testMessageReference),
+  ]) {
+    testWidgets('archived diplomacy $name', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: Locale(lang),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: ThemeData(
+            brightness: Brightness.dark,
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: GameUiTheme.gold,
+              brightness: Brightness.dark,
+              surface: GameUiTheme.surface,
+            ),
+            fontFamily: GameUiTheme.bodyFont,
+            scaffoldBackgroundColor: GameUiTheme.bg,
+            useMaterial3: true,
+          ),
+          home: RepaintBoundary(
+            key: const ValueKey('app'),
+            child: Scaffold(
+              body: SafeArea(child: Center(child: popup())),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final frame = tester.renderObject<RenderRepaintBoundary>(
+        find.byKey(const ValueKey('app')),
+      );
+      await tester.runAsync(() async {
+        final image = await frame.toImage();
+        final output = Platform.environment['AONW_DIPLOMACY_OUTPUT'];
+        if (output != null && output.isNotEmpty) {
+          final directory = await Directory(output).create(recursive: true);
+          final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+          await File(
+            '${directory.path}/diplomacy_${name}_archive.png',
+          ).writeAsBytes(
+            png.buffer.asUint8List(png.offsetInBytes, png.lengthInBytes),
+          );
+        }
+        final archive = await _pixels(image);
+        final currentFile = switch (name) {
+          'contact' => 'event_contact',
+          'proposal' => 'notice_phone',
+          _ => 'notice_message',
+        };
+        final raw = await File(
+          'test/goldens/diplomacy_$currentFile.png',
+        ).readAsBytes();
+        final codec = await ui.instantiateImageCodec(raw);
+        final current = await _pixels((await codec.getNextFrame()).image);
+        codec.dispose();
+        _compare(name, archive, current);
+      });
+    });
+  }
+}
+
+Future<Uint32List> _pixels(ui.Image image) async {
+  expect((image.width, image.height), (390, 844));
+  final raw = (await image.toByteData())!;
+  image.dispose();
+  return raw.buffer.asUint32List(raw.offsetInBytes);
+}
+
+// The client keeps the received turn, expiry and payment chips. Align the
+// title to the top border and actions to the bottom border independently.
+void _compare(String name, Uint32List archived, Uint32List current) {
+  int top(Uint32List pixels) =>
+      pixels.indexWhere((v) => v != pixels.first) ~/ 390;
+  final topA = top(archived);
+  final topB = top(current);
+  expect(topA, greaterThan(0));
+  expect(topB, greaterThan(0));
+  // Compare the exact opaque emblem mask. Anti-aliased edges include the
+  // backing gradient, which depends on the height of the notice.
+  final accent = Uint8List.fromList([
+    0x33,
+    0x66,
+    0xaa,
+    0xff,
+  ]).buffer.asUint32List().single;
+  List<int> emblem(Uint32List pixels, int y) => [
+    for (var row = 0; row < 86; row++)
+      for (var column = 0; column < 86; column++)
+        if (pixels[(y + 18 + row) * 390 + 36 + column] == accent)
+          row * 86 + column,
+  ];
+  final expected = emblem(archived, topA);
+  expect(expected, isNotEmpty);
+  expect(emblem(current, topB), equals(expected));
+  // Each rectangle is (left, distance from bottom to top, width). The
+  // 28-pixel strips exclude the rounded corners and include each full label.
+  final controls = switch (name) {
+    'contact' => [(300, 51, 54)],
+    'proposal' => [(162, 52, 83), (265, 52, 89)],
+    _ => [(129, 107, 118), (267, 107, 87), (145, 51, 87), (252, 51, 102)],
+  };
+  var total = 0;
+  for (final (x, fromBottom, width) in controls) {
+    final a = (844 - topA - fromBottom) * 390 + x;
+    final b = (844 - topB - fromBottom) * 390 + x;
+    for (var row = 0; row < 28; row++) {
+      final startA = a + row * 390;
+      final startB = b + row * 390;
+      expect(
+        current.sublist(startB, startB + width),
+        equals(archived.sublist(startA, startA + width)),
+      );
+      total += width;
+    }
+  }
+  debugPrint(
+    '$name: ${expected.length} emblem pixels and $total button pixels match',
+  );
+}
