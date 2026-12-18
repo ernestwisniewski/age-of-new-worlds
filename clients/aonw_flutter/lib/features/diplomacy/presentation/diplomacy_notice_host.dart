@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../../map/read_model/player_map_view.dart';
+import '../../settings/presentation/client_settings_scope.dart';
 import '../application/diplomacy_notice_inbox.dart';
 import '../application/diplomacy_state.dart';
 import '../read_model/diplomacy_notice_view.dart';
 import '../read_model/diplomacy_view.dart';
-import 'diplomacy_notice_panel.dart';
+import 'diplomacy_notice_dialog.dart';
 
 final class DiplomacyNoticeHost extends StatefulWidget {
   const DiplomacyNoticeHost({
@@ -74,50 +74,24 @@ final class _DiplomacyNoticeHostState extends State<DiplomacyNoticeHost> {
   );
 
   Widget _popup(DiplomacyNoticeView notice) => Positioned.fill(
-    child: Stack(
-      children: [
-        const ModalBarrier(dismissible: false, color: Color(0x99000000)),
-        SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Center(
-              child: MapGamepadRegion(
-                section: MapHudSection.globalActions,
-                priority: MapGamepadPriority.popup,
-                onCancel: _dismiss,
-                child: Focus(
-                  autofocus: true,
-                  onKeyEvent: (_, event) {
-                    if (event is KeyDownEvent &&
-                        event.logicalKey == LogicalKeyboardKey.escape) {
-                      _dismiss();
-                      return KeyEventResult.handled;
-                    }
-                    return KeyEventResult.ignored;
-                  },
-                  child: DiplomacyNoticePanel(
-                    key: ValueKey(notice.key),
-                    notice: notice,
-                    actorPlayerId: widget.player.actorPlayerId,
-                    names: {
-                      for (final participant in widget.player.participants)
-                        participant.id: participant.name,
-                    },
-                    state: widget.state,
-                    onAction: widget.onAction,
-                    onDismiss: _dismiss,
-                    onMinimize: () => setState(() => _inbox.minimized = true),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
+    child: DiplomacyNoticeDialog(
+      key: ValueKey((
+        ObjectKey(widget.session),
+        widget.player.actorPlayerId,
+        notice.key,
+      )),
+      notice: notice,
+      counterpart: widget.player.participants
+          .where((participant) => participant.id == notice.counterpartPlayerId)
+          .firstOrNull,
+      state: widget.state,
+      onAction: widget.onAction,
+      reducedMotion:
+          ClientSettingsScope.settingsOf(context).reducedMotion ||
+          MediaQuery.disableAnimationsOf(context),
+      onDismiss: (hideEncounters) =>
+          setState(() => _inbox.dismiss(hideEncounters: hideEncounters)),
+      onMinimize: () => setState(() => _inbox.minimized = true),
     ),
   );
-
-  void _dismiss() {
-    if (!widget.state.commandPending) setState(_inbox.dismiss);
-  }
 }

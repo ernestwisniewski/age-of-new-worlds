@@ -1,106 +1,105 @@
 import 'package:flutter/material.dart';
-import '../../../design_system/widgets/aonw_panel.dart';
+
+import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_modal_heading.dart';
+import '../../../design_system/widgets/aonw_modal_surface.dart';
+import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
+import '../../map/read_model/player_map_view.dart';
 import '../application/diplomacy_state.dart';
+import '../read_model/diplomacy_event_view.dart';
 import '../read_model/diplomacy_notice_view.dart';
 import '../read_model/diplomacy_view.dart';
 import 'diplomacy_copy.dart';
-import 'diplomacy_event_card.dart';
-import 'diplomacy_overlay.dart';
+
+part 'diplomacy_notice_body.dart';
+part 'diplomacy_notice_footer.dart';
+part 'diplomacy_notice_header.dart';
 
 final class DiplomacyNoticePanel extends StatelessWidget {
   const DiplomacyNoticePanel({
     required this.notice,
-    required this.actorPlayerId,
-    required this.names,
+    required this.counterpart,
     required this.state,
     required this.onAction,
     required this.onDismiss,
     required this.onMinimize,
+    required this.hideEncounters,
+    required this.onHideEncounters,
     super.key,
   });
+
   final DiplomacyNoticeView notice;
-  final String actorPlayerId;
-  final Map<String, String> names;
+  final MatchParticipantView? counterpart;
   final DiplomacyState state;
   final ValueChanged<DiplomacyActionView> onAction;
   final VoidCallback onDismiss;
   final VoidCallback onMinimize;
+  final bool hideEncounters;
+  final ValueChanged<bool> onHideEncounters;
 
   @override
-  Widget build(BuildContext context) {
-    final copy = DiplomacyCopy.of(context);
-    final l10n = context.aonwL10n;
-    return AonwPanel(
-      maxWidth: 560,
-      semanticLabel: _title(l10n),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _title(l10n),
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                IconButton(
-                  key: const ValueKey('minimize-diplomacy-notice'),
-                  tooltip: l10n.diplomacyNoticeText('minimize'),
-                  onPressed: state.commandPending ? null : onMinimize,
-                  icon: const Icon(Icons.minimize),
-                ),
-              ],
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, bounds) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: notice.isEncounter ? 524 : 544,
+            maxHeight: bounds.maxHeight * 0.86,
+          ),
+          child: Semantics(
+            container: true,
+            liveRegion: true,
+            child: AonwModalSurface(
+              child: SingleChildScrollView(child: _content(context)),
             ),
-            if (state.commandPending)
-              LinearProgressIndicator(semanticsLabel: copy.pending),
-            if (state.failure case final failure?)
-              Text(
-                copy.failure(failure),
-                key: const ValueKey('diplomacy-notice-error'),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            _requestCard(),
-            TextButton(
-              key: const ValueKey('dismiss-diplomacy-notice'),
-              onPressed: state.commandPending ? null : onDismiss,
-              child: Text(
-                notice is DiplomaticEventNoticeView
-                    ? l10n.diplomacyEventText('close')
-                    : l10n.diplomacyNoticeText('later'),
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
+      );
+    },
+  );
+
+  Widget _content(BuildContext context) {
+    final copy = DiplomacyCopy.of(context);
+    final participant = counterpart;
+    final country = participant == null
+        ? null
+        : context.aonwL10n.countryName(participant.country.name);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _NoticeHeader(
+          notice: notice,
+          name: participant?.name ?? context.aonwL10n.undisclosedParticipant,
+          country: country,
+          accent: participant == null
+              ? AonwColorTokens.brand
+              : Color(participant.colorValue),
+          onMinimize: state.commandPending ? null : onMinimize,
+        ),
+        if (state.commandPending)
+          LinearProgressIndicator(semanticsLabel: copy.pending),
+        if (state.failure case final failure?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
+            child: Text(
+              copy.failure(failure),
+              key: const ValueKey('diplomacy-notice-error'),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ),
+        _NoticeBody(notice: notice, country: country),
+        _NoticeFooter(
+          notice: notice,
+          enabled: !state.commandPending,
+          onAction: onAction,
+          onDismiss: onDismiss,
+          hideEncounters: hideEncounters,
+          onHideEncounters: onHideEncounters,
+        ),
+      ],
     );
   }
-
-  String _title(AonwLocalizations l10n) => notice is DiplomaticEventNoticeView
-      ? l10n.diplomacyEventText('title')
-      : l10n.diplomacyNoticeText('title');
-
-  Widget _requestCard() => switch (notice) {
-    DiplomaticEventNoticeView(:final event) => DiplomacyEventCard(
-      event: event,
-      names: names,
-    ),
-    DiplomaticProposalNoticeView(:final proposal) => DiplomacyProposalCard(
-      actorPlayerId: actorPlayerId,
-      playerNames: names,
-      proposal: proposal,
-      enabled: !state.commandPending,
-      onAction: onAction,
-    ),
-    DiplomaticMessageNoticeView(:final message) => DiplomacyMessageCard(
-      actorPlayerId: actorPlayerId,
-      playerNames: names,
-      message: message,
-      enabled: !state.commandPending,
-      onAction: onAction,
-    ),
-  };
 }

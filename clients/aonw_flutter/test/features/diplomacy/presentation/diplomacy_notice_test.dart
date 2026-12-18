@@ -16,9 +16,11 @@ import '../../../support/map_test_fixture.dart';
 import 'diplomacy_fixture.dart';
 
 part 'diplomacy_event_popup_tests.dart';
+part 'diplomacy_notice_interaction_tests.dart';
 
 void main() {
   diplomacyEventPopupTests();
+  diplomacyNoticeInteractionTests();
   setUpAll(() async {
     for (final font in [
       ('Cinzel', 'assets/fonts/Cinzel-VariableFont_wght.ttf'),
@@ -246,6 +248,7 @@ Widget _app({
   String actor = 'player-1',
   String locale = 'en',
   double scale = 1,
+  bool reducedMotion = false,
   List<DiplomacyEventView> events = const [],
   DiplomacyView? diplomacy,
 }) => LocalizedTestApp(
@@ -255,7 +258,10 @@ Widget _app({
     key: const ValueKey('notice-golden'),
     child: Scaffold(
       body: MediaQuery(
-        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+        data: MediaQueryData(
+          textScaler: TextScaler.linear(scale),
+          disableAnimations: reducedMotion,
+        ),
         child: DiplomacyNoticeHost(
           session: session,
           state: state,

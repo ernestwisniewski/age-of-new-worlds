@@ -8,12 +8,14 @@ final class AonwModalHeading extends StatelessWidget {
     required this.label,
     required this.accent,
     this.textKey,
+    this.wrap = false,
     super.key,
   });
 
   final String label;
   final Color accent;
   final Key? textKey;
+  final bool wrap;
 
   @override
   Widget build(BuildContext context) {
@@ -31,8 +33,8 @@ final class AonwModalHeading extends StatelessWidget {
                 child: Text(
                   label,
                   key: textKey,
-                  maxLines: largeText ? null : 1,
-                  overflow: largeText ? null : TextOverflow.ellipsis,
+                  maxLines: largeText || wrap ? null : 1,
+                  overflow: largeText || wrap ? null : TextOverflow.ellipsis,
                   style: TextStyle(
                     color: Color.lerp(accent, AonwColorTokens.brandLight, 0.35),
                     fontFamily: AonwTypography.headingFamily,

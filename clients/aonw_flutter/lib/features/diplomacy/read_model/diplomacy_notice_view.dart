@@ -5,6 +5,10 @@ sealed class DiplomacyNoticeView {
   const DiplomacyNoticeView();
   (String, String) get key;
   String get counterpartPlayerId;
+  bool get isEncounter => switch (this) {
+    DiplomaticEventNoticeView(event: DiplomaticContactMetView()) => true,
+    _ => false,
+  };
 }
 
 final class DiplomaticProposalNoticeView extends DiplomacyNoticeView {
