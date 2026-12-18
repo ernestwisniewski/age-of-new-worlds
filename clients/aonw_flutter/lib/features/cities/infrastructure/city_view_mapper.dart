@@ -14,9 +14,15 @@ final class CityViewMapper {
     AonwCityFoundingOptionsResult wire, {
     required MapView map,
     required VisibleUnitView founder,
+    required SessionStampView expectedStamp,
     required int expectedRevision,
   }) {
-    _validateStamp(wire.stamp, map: map, revision: expectedRevision);
+    _validateStamp(
+      wire.stamp,
+      map: map,
+      revision: expectedRevision,
+      expectedStamp: expectedStamp,
+    );
     final center = _coordinate(wire.center, map);
     if (wire.founderUnitId != founder.id || center != founder.coordinate) {
       throw const FormatException('City founding options mismatch request.');
@@ -36,14 +42,10 @@ final class CityViewMapper {
       map,
       'ranked available city founding hex',
     );
-    if (wire.requiredControlledHexes == 0 ||
-        selected.length > wire.requiredControlledHexes ||
-        wire.maximumRadius == 0 ||
-        selected.any(available.contains) ||
-        ranked.length != available.length ||
-        ranked.any((coordinate) => !available.contains(coordinate))) {
-      throw const FormatException('City founding options are inconsistent.');
+    if (wire.canConfirm && selected.length != wire.requiredControlledHexes) {
+      throw const FormatException('Incomplete territory marked as valid.');
     }
+    _validateTerritory(wire, center, selected, available, ranked);
     return CityFoundingOptionsView(
       stamp: _stamp(wire.stamp),
       founderUnitId: wire.founderUnitId,
@@ -53,6 +55,7 @@ final class CityViewMapper {
       rankedAvailableControlledHexes: ranked,
       requiredControlledHexes: wire.requiredControlledHexes,
       maximumRadius: wire.maximumRadius,
+      canConfirm: wire.canConfirm,
     );
   }
 
@@ -67,23 +70,12 @@ final class CityViewMapper {
     required int expectedRevision,
   }) {
     for (final stamp in [worked.stamp, expansion.stamp, economy.stamp]) {
-      _validateStamp(stamp, map: map, revision: expectedRevision);
-      if ((
-            stamp.revision,
-            stamp.stateDigest,
-            stamp.mapHash,
-            stamp.rulesetHash,
-          ) !=
-          (
-            expectedStamp.revision,
-            expectedStamp.stateDigest,
-            expectedStamp.mapHash,
-            expectedStamp.rulesetHash,
-          )) {
-        throw const FormatException(
-          'City inspection does not match the recipient state.',
-        );
-      }
+      _validateStamp(
+        stamp,
+        map: map,
+        revision: expectedRevision,
+        expectedStamp: expectedStamp,
+      );
     }
     if (worked.cityId != city.id ||
         expansion.cityId != city.id ||
@@ -278,6 +270,7 @@ void _validateStamp(
   AonwSessionStamp value, {
   required MapView map,
   required int revision,
+  SessionStampView? expectedStamp,
 }) {
   final digest = RegExp(r'^[0-9a-f]{64}$');
   if (value.revision != revision ||
@@ -286,6 +279,18 @@ void _validateStamp(
       !digest.hasMatch(value.mapHash) ||
       !digest.hasMatch(value.rulesetHash)) {
     throw const FormatException('City session identity is stale.');
+  }
+  if (expectedStamp != null &&
+      (value.revision, value.stateDigest, value.mapHash, value.rulesetHash) !=
+          (
+            expectedStamp.revision,
+            expectedStamp.stateDigest,
+            expectedStamp.mapHash,
+            expectedStamp.rulesetHash,
+          )) {
+    throw const FormatException(
+      'City query does not match the recipient state.',
+    );
   }
 }
 
@@ -324,3 +329,22 @@ const _rejections = <AonwCommandRejectionCode, CityRejectionCodeView>{
   AonwCommandRejectionCode.stateRevisionOverflow:
       CityRejectionCodeView.stateRevisionOverflow,
 };
+
+void _validateTerritory(
+  AonwCityFoundingOptionsResult wire,
+  MapHexCoordinate center,
+  List<MapHexCoordinate> selected,
+  List<MapHexCoordinate> available,
+  List<MapHexCoordinate> ranked,
+) {
+  if (wire.requiredControlledHexes == 0 ||
+      selected.length > wire.requiredControlledHexes ||
+      wire.maximumRadius == 0 ||
+      selected.contains(center) ||
+      available.contains(center) ||
+      selected.any(available.contains) ||
+      ranked.length != available.length ||
+      ranked.any((coordinate) => !available.contains(coordinate))) {
+    throw const FormatException('City founding options are inconsistent.');
+  }
+}

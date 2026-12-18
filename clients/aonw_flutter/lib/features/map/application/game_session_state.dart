@@ -173,14 +173,13 @@ final class GameSessionReady extends GameSessionState {
   ) => identityChanged
       ? interaction.copyWith(
           clearCity:
+              interaction.city?.founderUnitId != null ||
               recipient.actorPlayerId != value.actorPlayerId ||
               (interaction.city?.cityId != null &&
                   value.controlledCityById(interaction.city!.cityId!) == null),
           city: interaction.city?.copyWith(
             clearInspection: true,
-            loading: interaction.city?.cityId == null
-                ? interaction.city?.loading
-                : false,
+            loading: false,
           ),
           production: interaction.production?.invalidateInspection(
             clear:

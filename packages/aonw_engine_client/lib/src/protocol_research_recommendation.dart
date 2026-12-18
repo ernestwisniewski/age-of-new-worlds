@@ -21,6 +21,8 @@ enum AonwResearchRecommendationReason {
 final class AonwResearchRecommendation {
   AonwResearchRecommendation({
     required this.technology,
+    required this.catalogColumn,
+    required this.catalogRow,
     required this.score,
     required this.turnsRemaining,
     required List<AonwResearchRecommendationReason> reasons,
@@ -30,13 +32,17 @@ final class AonwResearchRecommendation {
     final value = readObject(source, 'research recommendation');
     requireKeys(value, const {
       'technologyId',
+      'catalogColumn',
+      'catalogRow',
       'score',
       'turnsRemaining',
       'reasons',
     }, 'research recommendation');
-    final turns = value['turnsRemaining'] == null
-        ? null
-        : readInt(value['turnsRemaining'], 'research turn estimate');
+    final column = readUnsigned(
+      value['catalogColumn'],
+      'research catalog column',
+    );
+    final row = readUnsigned(value['catalogRow'], 'research catalog row');
     final rawReasons = value['reasons'];
     if (rawReasons is List &&
         rawReasons.length > AonwResearchRecommendationReason.values.length) {
@@ -47,27 +53,32 @@ final class AonwResearchRecommendation {
       'recommendation reasons',
       (item, _) => AonwResearchRecommendationReason.fromJson(item),
     );
-    if (turns != null && (turns <= 0 || turns > 0xffffffff) ||
+    if (column > 0xff ||
+        row > 0xff ||
         reasons.length > AonwResearchRecommendationReason.values.length ||
         reasons.toSet().length != reasons.length) {
       throw const FormatException('Invalid research recommendation details.');
     }
     return AonwResearchRecommendation(
       technology: AonwTechnologyId.fromJson(value['technologyId']),
+      catalogColumn: column,
+      catalogRow: row,
       score: readInt(value['score'], 'recommendation score'),
-      turnsRemaining: turns,
+      turnsRemaining: _researchOptionTurns(value['turnsRemaining']),
       reasons: reasons,
     );
   }
 
   final AonwTechnologyId technology;
+  final int catalogColumn;
+  final int catalogRow;
   final int score;
   final int? turnsRemaining;
   final List<AonwResearchRecommendationReason> reasons;
 }
 
 List<AonwResearchRecommendation> _researchRecommendations(Object? source) {
-  if (source is List && source.length > 3) {
+  if (source is List && source.length > AonwTechnologyId.values.length) {
     throw const FormatException('Too many research recommendations.');
   }
   final entries = readList(
@@ -75,15 +86,9 @@ List<AonwResearchRecommendation> _researchRecommendations(Object? source) {
     'research recommendations',
     (item, _) => AonwResearchRecommendation.fromJson(item),
   );
-  if (entries.length > 3 ||
-      entries.map((entry) => entry.technology).toSet().length !=
-          entries.length) {
+  if (entries.map((entry) => entry.technology).toSet().length !=
+      entries.length) {
     throw const FormatException('Invalid research recommendation list.');
-  }
-  for (var index = 1; index < entries.length; index++) {
-    if (entries[index].score > entries[index - 1].score) {
-      throw const FormatException('Research recommendations are not ordered.');
-    }
   }
   return entries;
 }

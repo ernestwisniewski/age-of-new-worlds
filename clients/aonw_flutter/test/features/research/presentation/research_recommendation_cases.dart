@@ -1,7 +1,7 @@
 part of 'research_overlay_test.dart';
 
 void researchRecommendationCases() {
-  testWidgets('recommendations preserve supplied order, ETA and selection', (
+  testWidgets('panel ranks three cards and preserves ETA and selection', (
     tester,
   ) async {
     final selected = <TechnologyIdView>[];
@@ -116,19 +116,33 @@ ResearchOptionsView _recommendedOptions() {
     options: base.options,
     recommendations: [
       ResearchRecommendationView(
+        technology: TechnologyIdView.woodworking,
+        catalogColumn: 1,
+        catalogRow: 4,
+        score: 40,
+        turnsRemaining: null,
+        reasons: [ResearchRecommendationReasonView.workerYields],
+      ),
+      ResearchRecommendationView(
         technology: TechnologyIdView.mining,
+        catalogColumn: 0,
+        catalogRow: 4,
         score: 90,
         turnsRemaining: 17,
         reasons: [ResearchRecommendationReasonView.workerYields],
       ),
       ResearchRecommendationView(
         technology: TechnologyIdView.fishing,
+        catalogColumn: 1,
+        catalogRow: 9,
         score: 80,
         turnsRemaining: null,
         reasons: [ResearchRecommendationReasonView.unlocks],
       ),
       ResearchRecommendationView(
         technology: TechnologyIdView.agriculture,
+        catalogColumn: 0,
+        catalogRow: 0,
         score: 70,
         turnsRemaining: 2,
         reasons: [ResearchRecommendationReasonView.nearCompletion],

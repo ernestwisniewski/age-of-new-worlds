@@ -4,7 +4,6 @@ use aonw_content::TechnologyUnlock;
 use aonw_domain::{PlayerId, TechnologyId};
 
 use super::ResearchRecommendation;
-use super::recommendation::ResearchRecommendations;
 use crate::{ScienceYieldBreakdown, TechnologyAvailability};
 
 /// Revision-bound selection of one active research target.
@@ -171,7 +170,7 @@ pub struct ResearchOptions {
     science_overflow: i64,
     science_yield: ScienceYieldBreakdown,
     options: Box<[ResearchOption]>,
-    recommendations: ResearchRecommendations,
+    recommendations: Box<[ResearchRecommendation]>,
 }
 
 impl ResearchOptions {
@@ -181,7 +180,7 @@ impl ResearchOptions {
         science_overflow: i64,
         science_yield: ScienceYieldBreakdown,
         options: impl Into<Box<[ResearchOption]>>,
-        recommendations: ResearchRecommendations,
+        recommendations: Box<[ResearchRecommendation]>,
     ) -> Self {
         Self {
             player_id,
@@ -218,9 +217,9 @@ impl ResearchOptions {
     pub const fn options(&self) -> &[ResearchOption] {
         &self.options
     }
-    /// Returns at most three available technologies in authoritative priority order.
+    /// Returns scores for every available technology in catalog order.
     #[must_use]
-    pub fn recommendations(&self) -> &[ResearchRecommendation] {
+    pub const fn recommendations(&self) -> &[ResearchRecommendation] {
         &self.recommendations
     }
 }

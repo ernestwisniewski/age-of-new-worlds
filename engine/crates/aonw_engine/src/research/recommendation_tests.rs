@@ -20,11 +20,11 @@ fn weights_worker_boost_and_completion_without_mutating_option_order() {
         option(TechnologyId::Agriculture, 2500, 9, 0).with_science_forecast(3, 0),
     ];
     let result = recommend(&options, RulesetDefinition::standard());
-    assert_eq!(result[0].technology(), TechnologyId::Agriculture);
-    assert_eq!(result[0].score(), 143); // boost 80 + worker 48 + three-turn bonus 15
-    assert_eq!(result[0].turns_remaining(), Some(3));
+    assert_eq!(result[1].technology(), TechnologyId::Agriculture);
+    assert_eq!(result[1].score(), 143); // boost 80 + worker 48 + three-turn bonus 15
+    assert_eq!(result[1].turns_remaining(), Some(3));
     assert_eq!(
-        result[0].reasons().collect::<Vec<_>>(),
+        result[1].reasons().collect::<Vec<_>>(),
         &[
             ResearchRecommendationReason::Boost,
             ResearchRecommendationReason::WorkerYields,
@@ -35,30 +35,22 @@ fn weights_worker_boost_and_completion_without_mutating_option_order() {
 }
 
 #[test]
-fn filters_unavailable_and_uses_authored_priority_for_ties() {
-    let mut options = [
+fn includes_every_available_choice_in_input_order() {
+    let technologies = [
         TechnologyId::Hunting,
         TechnologyId::Mining,
         TechnologyId::Agriculture,
         TechnologyId::Fishing,
         TechnologyId::Woodworking,
-    ]
-    .map(|id| option(id, 0, 10, 0))
-    .to_vec();
+    ];
+    let options = technologies.map(|id| option(id, 0, 10, 0));
     let result = recommend(&options, RulesetDefinition::standard());
-    assert_eq!(
+    assert!(
         result
             .iter()
             .map(ResearchRecommendation::technology)
-            .collect::<Vec<_>>(),
-        [
-            TechnologyId::Agriculture,
-            TechnologyId::Mining,
-            TechnologyId::Hunting
-        ]
+            .eq(technologies)
     );
-    options.reverse();
-    assert_eq!(recommend(&options, RulesetDefinition::standard()), result);
     let excluded = [
         TechnologyAvailability::Unlocked,
         TechnologyAvailability::Active,
@@ -93,12 +85,12 @@ fn matches_independent_reference_rankings_and_catalog_priorities() {
             .iter()
             .find(|definition| definition.label() == node["id"].as_str().expect("id"))
             .expect("catalog technology");
-        let (column, row) = priority::catalog_priority(definition.id());
+        let (column, row) = technology_catalog_position(definition.id());
         assert_eq!(u64::from(column), node["column"].as_u64().expect("column"));
         assert_eq!(u64::from(row), node["row"].as_u64().expect("row"));
     }
     for case in fixture["cases"].as_array().expect("cases") {
-        let candidates = case["candidates"]
+        let mut candidates = case["candidates"]
             .as_array()
             .expect("candidates")
             .iter()
@@ -138,9 +130,19 @@ fn matches_independent_reference_rankings_and_catalog_priorities() {
                 score(&option, effects)
             })
             .collect::<Vec<_>>();
-        let result = rank(candidates);
-        let ids = result
+        // Replay the archived client in this test to check that the scores still
+        // reproduce its choices. The query itself returns every candidate.
+        candidates.sort_by_key(|entry| {
+            (
+                std::cmp::Reverse(entry.score()),
+                entry.turns_remaining().unwrap_or(999),
+                entry.catalog_position(),
+                entry.technology(),
+            )
+        });
+        let ids = candidates
             .iter()
+            .take(3)
             .map(|entry| {
                 ruleset
                     .technology(entry.technology())

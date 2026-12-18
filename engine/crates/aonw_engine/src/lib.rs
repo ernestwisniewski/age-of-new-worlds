@@ -193,7 +193,7 @@ impl GameEngine {
 mod tests;
 
 mod turn_availability;
-pub use turn_availability::can_offer_end_turn;
+pub use turn_availability::end_turn_eligible;
 
 mod unit_availability;
 pub use unit_availability::{UnitActionAvailability, unit_action_availability};

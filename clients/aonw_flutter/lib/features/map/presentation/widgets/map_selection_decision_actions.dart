@@ -2,7 +2,7 @@ part of 'map_selection_overlay.dart';
 
 enum _SelectionDecision { founding, worker, combat, attack, movement }
 
-({Widget? confirmation, Widget cancel})? _selectionActions(
+({Widget? confirmation, Widget? cancel})? _selectionActions(
   MapInteractionState interaction,
   MapPresentationController controller,
 ) {
@@ -13,10 +13,12 @@ enum _SelectionDecision { founding, worker, combat, attack, movement }
   if (decision == null) return null;
   return (
     confirmation: _selectionConfirmation(decision, interaction, controller),
-    cancel: Builder(
-      builder: (context) =>
-          _selectionCancel(context, decision, interaction, controller),
-    ),
+    cancel: decision == _SelectionDecision.founding
+        ? null
+        : Builder(
+            builder: (context) =>
+                _selectionCancel(context, interaction, controller),
+          ),
   );
 }
 
@@ -36,14 +38,11 @@ _SelectionDecision? _selectionDecision(MapInteractionState interaction) =>
 
 Widget _selectionCancel(
   BuildContext context,
-  _SelectionDecision decision,
   MapInteractionState interaction,
   MapPresentationController controller,
 ) => AonwToolbarButton(
   key: interaction.attackTargeting != null
       ? const ValueKey('cancel-attack-targeting')
-      : decision == _SelectionDecision.founding
-      ? const ValueKey('cancel-city-founding')
       : const ValueKey('cancel-map-decision'),
   tooltip: interaction.attackTargeting != null
       ? context.aonwL10n.combatCancelAttack
@@ -106,8 +105,8 @@ final class _SelectionDecisionActions extends StatelessWidget {
       _SelectionDecision.founding => CityFoundingConfirmation(
         state: interaction.city!,
         enabled: enabled,
-        compact: true,
-        onConfirm: controller.confirmCityFounding,
+        onConfirm: () => controller.confirmCityFounding(interaction.city!),
+        onCancel: () => controller.cancelCityFounding(interaction.city!),
       ),
       _SelectionDecision.worker => WorkerImprovementConfirmation(
         state: interaction.worker!,

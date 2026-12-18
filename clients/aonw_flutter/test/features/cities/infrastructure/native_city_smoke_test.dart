@@ -68,21 +68,40 @@ Future<AonwCommandResult> _foundCity(
   AonwEngineSession session,
   int revision,
 ) async {
-  final options =
-      (await session.send(
-            AonwCityRequest.foundingOptions(
-              expectedRevision: revision,
-              founderUnitId: 'settler',
-            ),
-          )).require<AonwQueryResponse>().result
-          as AonwCityFoundingOptionsResult;
-  final controlled = [...options.selectedControlledHexes];
-  controlled.addAll(
-    options.availableControlledHexes.take(
-      options.requiredControlledHexes - controlled.length,
+  Future<AonwCityFoundingOptionsResult> preview([
+    List<AonwCoordinate>? selected,
+    AonwCoordinate? toggle,
+  ]) => _query<AonwCityFoundingOptionsResult>(
+    session,
+    AonwCityRequest.foundingOptions(
+      expectedRevision: revision,
+      founderUnitId: 'settler',
+      draft: selected == null
+          ? null
+          : (selectedControlledHexes: selected, toggle: toggle),
     ),
   );
-  expect(controlled, hasLength(options.requiredControlledHexes));
+
+  const bridge = AonwCoordinate(col: 3, row: 2);
+  const outer = AonwCoordinate(col: 3, row: 1);
+  final initial = await preview();
+  expect(initial.selectedControlledHexes, isEmpty);
+  expect(initial.canConfirm, isFalse);
+  final first = await preview(initial.selectedControlledHexes, bridge);
+  expect(first.canConfirm, isFalse);
+  final complete = await preview(first.selectedControlledHexes, outer);
+  expect(complete.canConfirm, isTrue);
+  final controlled = complete.selectedControlledHexes;
+  expect(controlled, hasLength(complete.requiredControlledHexes));
+  final pruned = await preview(controlled, bridge);
+  expect(pruned.selectedControlledHexes, isEmpty);
+  expect(pruned.canConfirm, isFalse);
+  expect((await preview(controlled)).canConfirm, isTrue);
+  final restored = await preview();
+  expect(restored.selectedControlledHexes, isEmpty);
+  expect(restored.stamp.stateDigest, initial.stamp.stateDigest);
+  expect(restored.stamp.revision, revision);
+
   final command = (await session.send(
     AonwCityRequest.found(
       expectedRevision: revision,

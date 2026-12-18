@@ -2,15 +2,26 @@ part of 'protocol.dart';
 
 /// City-specific request constructors for the strict client protocol.
 abstract final class AonwCityRequest {
+  /// Omitting [draft] restores the saved selection. An empty list clears it
+  /// for this query without changing the saved state.
   static AonwClientRequest foundingOptions({
     required int expectedRevision,
     required String founderUnitId,
+    ({List<AonwCoordinate> selectedControlledHexes, AonwCoordinate? toggle})?
+    draft,
   }) => AonwClientRequest._({
     'type': 'query',
     'query': {
       'type': 'cityFoundingOptions',
       'expectedRevision': expectedRevision,
       'founderUnitId': founderUnitId,
+      if (draft != null)
+        'draft': {
+          'selectedControlledHexes': draft.selectedControlledHexes
+              .map(_cityHex)
+              .toList(),
+          'toggle': draft.toggle == null ? null : _cityHex(draft.toggle!),
+        },
     },
   });
 
@@ -72,10 +83,7 @@ abstract final class AonwCityRequest {
       'type': 'foundCity',
       'expectedRevision': expectedRevision,
       'founderUnitId': founderUnitId,
-      'controlledHexes': [
-        for (final coordinate in controlledHexes)
-          {'col': coordinate.col, 'row': coordinate.row},
-      ],
+      'controlledHexes': controlledHexes.map(_cityHex).toList(),
     },
   });
 
@@ -109,3 +117,8 @@ abstract final class AonwCityRequest {
     },
   });
 }
+
+Map<String, int> _cityHex(AonwCoordinate coordinate) => {
+  'col': coordinate.col,
+  'row': coordinate.row,
+};

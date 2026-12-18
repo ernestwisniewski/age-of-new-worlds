@@ -104,4 +104,18 @@ The [performance review](../performance-benchmarks.md#unit-order-priority-review
 
 ## Remaining work
 
-The next items in the [migration plan](migration-plan.md) include A2 and supply verification. Showing a capital marker and a proportional city health bar requires reliable data about capital status and maximum city health. The magnifier animation still needs a separate comparison with full motion enabled.
+The [migration plan](migration-plan.md) tracks supply verification and the remaining map checks. Showing a capital marker and a proportional city health bar requires reliable data about capital status and maximum city health. The magnifier animation still needs a separate comparison with full motion enabled.
+
+## City founding
+
+The confirmation row uses the archived flag and cancel controls. There is
+no second confirmation dialog. At the standard text size the pair occupies
+216 and 136 logical pixels with an eight-pixel gap. Narrow layouts and larger
+text keep the count and icons visible and expose full labels through tooltips.
+
+The [desktop dock](../../clients/aonw_flutter/test/features/map/presentation/widgets/goldens/decision_dock_founding_desktop.png)
+is a single-field widget fixture. Packaged maps require two fields. A separate
+comparison of the paired controls used Polish labels, Cinzel and Lato at
+400 × 96 pixels. The empty, partial, ready and locked states matched the archive
+pixel for pixel. This comparison covers only the controls. The Flutter detail
+panel also exposes coordinate chips for choosing fields.

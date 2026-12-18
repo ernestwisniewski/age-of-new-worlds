@@ -27,7 +27,6 @@ final class CityState {
     this.correlationId = 0,
     this.inspection,
     this.foundingOptions,
-    this.foundingSelection = const [],
     this.managementMode,
     this.inFlightAction,
     this.failure,
@@ -47,7 +46,8 @@ final class CityState {
   final int correlationId;
   final CityInspectionView? inspection;
   final CityFoundingOptionsView? foundingOptions;
-  final List<({int col, int row})> foundingSelection;
+  List<({int col, int row})> get foundingSelection =>
+      foundingOptions?.selectedControlledHexes ?? const [];
   final CityManagementMode? managementMode;
   final CityActionView? inFlightAction;
   final CityFailureView? failure;
@@ -61,7 +61,6 @@ final class CityState {
     bool clearInspection = false,
     CityFoundingOptionsView? foundingOptions,
     bool clearFoundingOptions = false,
-    List<({int col, int row})>? foundingSelection,
     CityManagementMode? managementMode,
     bool clearManagementMode = false,
     CityActionView? inFlightAction,
@@ -77,7 +76,6 @@ final class CityState {
     foundingOptions: clearFoundingOptions
         ? null
         : foundingOptions ?? this.foundingOptions,
-    foundingSelection: foundingSelection ?? this.foundingSelection,
     managementMode: clearManagementMode
         ? null
         : managementMode ?? this.managementMode,

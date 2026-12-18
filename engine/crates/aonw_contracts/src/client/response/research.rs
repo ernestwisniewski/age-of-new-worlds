@@ -166,18 +166,22 @@ pub enum ResearchRecommendationReasonDto {
     NearCompletion,
 }
 
-/// One of at most three available research choices, ordered by the engine.
+/// Strategic facts for an available research choice.
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ResearchRecommendationDto {
     /// Available technology identity.
     pub technology_id: TechnologyIdDto,
+    /// Column in the authored technology catalog.
+    pub catalog_column: u8,
+    /// Row in the authored technology catalog.
+    pub catalog_row: u8,
     /// Deterministic recommendation score.
     pub score: i64,
     /// Same current-rate estimate as the corresponding available research option.
     #[serde(deserialize_with = "deserialize_turns_remaining")]
     pub turns_remaining: Option<i64>,
-    /// Positive contributions in stable presentation order.
+    /// Positive contributions in stable reason-code order.
     pub reasons: Vec<ResearchRecommendationReasonDto>,
 }
 

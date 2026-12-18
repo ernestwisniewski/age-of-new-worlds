@@ -9,14 +9,21 @@ final class _EngineGameCitySession implements CitySessionPort {
   Future<CityFoundingOptionsView> cityFoundingOptions({
     required int expectedRevision,
     required String founderUnitId,
-  }) => _owner._serialize(
-    () => _owner._cityGateway.foundingOptions(
-      readContext: _owner._context,
-      expectedRevision: expectedRevision,
-      founderUnitId: founderUnitId,
-      send: _owner._send,
-    ),
-  );
+    List<MapHexCoordinate>? selectedControlledHexes,
+    MapHexCoordinate? toggle,
+  }) {
+    final selected = selectedControlledHexes?.toList(growable: false);
+    return _owner._serialize(
+      () => _owner._cityGateway.foundingOptions(
+        readContext: _owner._context,
+        expectedRevision: expectedRevision,
+        founderUnitId: founderUnitId,
+        selectedControlledHexes: selected,
+        toggle: toggle,
+        send: _owner._send,
+      ),
+    );
+  }
 
   @override
   Future<CityInspectionView> inspectCity({

@@ -24,7 +24,18 @@ fn recommendations_use_only_the_recipients_research_and_do_not_mutate_state() {
     };
     let expected = query(&state);
     assert_eq!(state, before);
-    assert_eq!(expected.recommendations().len(), 3);
+    let available = expected
+        .options()
+        .iter()
+        .filter(|option| option.availability() == TechnologyAvailability::Available)
+        .map(aonw_engine::ResearchOption::technology);
+    assert!(
+        expected
+            .recommendations()
+            .iter()
+            .map(aonw_engine::ResearchRecommendation::technology)
+            .eq(available)
+    );
     for recommendation in expected.recommendations() {
         let option = super::option(&expected, recommendation.technology());
         assert_eq!(option.availability(), TechnologyAvailability::Available);

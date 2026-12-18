@@ -48,47 +48,6 @@ extension MapCoordinatorActions on MapCoordinator {
     }
   }
 
-  void openCityFounding() {
-    if (!_gameplayActive()) return;
-    final state = _state;
-    if (state is! GameSessionReady ||
-        state.recipient.turnView.outcome.isTerminal ||
-        state.localHandoff.blocksGameplay) {
-      return;
-    }
-    final unitId = state.interaction.selectedUnitId;
-    if (unitId == null) return;
-    _cities.openFounding(
-      founderUnitId: unitId,
-      readState: () => _state,
-      publish: _setState,
-      isDisposed: () => _disposed,
-    );
-  }
-
-  void toggleCityFoundingHex(MapHexCoordinate coordinate) {
-    if (!_gameplayActive()) return;
-    _cities.toggleFoundingHex(
-      coordinate: coordinate,
-      readState: () => _state,
-      publish: _setState,
-    );
-  }
-
-  void cancelCityFounding() {
-    if (!_gameplayActive()) return;
-    _cities.cancelFounding(readState: () => _state, publish: _setState);
-  }
-
-  void confirmCityFounding() {
-    if (!_gameplayActive()) return;
-    _cities.confirmFounding(
-      readState: () => _state,
-      publish: _setState,
-      isDisposed: () => _disposed,
-    );
-  }
-
   void startCityManagement(CityManagementMode mode) {
     if (!_gameplayActive()) return;
     _cities.startManagement(
@@ -378,3 +337,58 @@ SelectCityExpansionActionView? _expansionAction(
         target: coordinate,
       )
     : null;
+
+extension MapCoordinatorFounding on MapCoordinator {
+  void openCityFounding() {
+    if (!_gameplayActive()) return;
+    final state = _state;
+    if (state is! GameSessionReady ||
+        state.recipient.turnView.outcome.isTerminal ||
+        state.localHandoff.blocksGameplay) {
+      return;
+    }
+    final unitId = state.interaction.selectedUnitId;
+    if (unitId == null) return;
+    _cities.openFounding(
+      founderUnitId: unitId,
+      readState: () => _state,
+      publish: _setState,
+      isDisposed: () => _disposed,
+    );
+  }
+
+  bool _activeFounding(CityState? expected) {
+    final state = _state;
+    return _gameplayActive() &&
+        state is GameSessionReady &&
+        !state.localHandoff.blocksGameplay &&
+        (expected == null || identical(state.interaction.city, expected));
+  }
+
+  void toggleCityFoundingHex(
+    MapHexCoordinate coordinate, [
+    CityState? expected,
+  ]) {
+    if (!_activeFounding(expected)) return;
+    _cities.toggleFoundingHex(
+      coordinate: coordinate,
+      readState: () => _state,
+      publish: _setState,
+      isDisposed: () => _disposed,
+    );
+  }
+
+  void cancelCityFounding([CityState? expected]) {
+    if (!_activeFounding(expected)) return;
+    _cities.cancelFounding(readState: () => _state, publish: _setState);
+  }
+
+  void confirmCityFounding([CityState? expected]) {
+    if (!_activeFounding(expected)) return;
+    _cities.confirmFounding(
+      readState: () => _state,
+      publish: _setState,
+      isDisposed: () => _disposed,
+    );
+  }
+}

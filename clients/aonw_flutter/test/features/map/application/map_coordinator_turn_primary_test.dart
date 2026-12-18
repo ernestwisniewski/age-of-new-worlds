@@ -68,6 +68,7 @@ void main() {
     h.controller.openCityFounding();
     await _settle();
     h.controller.toggleCityFoundingHex((col: 1, row: 0));
+    await _settle();
     final city = h.ready.interaction.city;
     expect(city?.foundingSelection, [(col: 1, row: 0)]);
     expect(h.controller.hasPrimaryManualDecision, isTrue);

@@ -187,7 +187,9 @@ ResearchOptionsView _etaOptions({
       for (final technology in turns.keys.take(3))
         ResearchRecommendationView(
           technology: technology,
-          score: 100,
+          catalogColumn: technology == TechnologyIdView.woodworking ? 1 : 0,
+          catalogRow: technology == TechnologyIdView.agriculture ? 0 : 4,
+          score: 100 - technology.index,
           turnsRemaining: technology == TechnologyIdView.agriculture
               ? 17
               : turns[technology],

@@ -7,60 +7,48 @@ import '../../../support/map_test_fixture.dart';
 
 void main() {
   const mapper = ResearchViewMapper();
-  test(
-    'recommendations retain engine order and reject unavailable choices',
-    () {
-      final scene = testMapScene(cities: [testCityView()]);
-      AonwResearchRecommendation entry(AonwTechnologyId technology) =>
-          AonwResearchRecommendation(
-            technology: technology,
-            score: 100,
-            turnsRemaining: 2,
-            reasons: [
-              AonwResearchRecommendationReason.boost,
-              AonwResearchRecommendationReason.nearCompletion,
-            ],
-          );
-      ResearchOptionsView map(List<AonwResearchRecommendation> entries) =>
-          mapper.options(
-            _projection(recommendations: entries),
-            map: scene.map,
-            player: scene.player,
-            expectedRevision: 0,
-          );
-      final result = map([entry(AonwTechnologyId.agriculture)]);
-      expect(
-        result.recommendations.single.technology,
-        TechnologyIdView.agriculture,
-      );
-      expect(result.recommendations.single.score, 100);
-      expect(result.recommendations.single.turnsRemaining, 2);
-      expect(result.recommendations.single.reasons, [
-        ResearchRecommendationReasonView.boost,
-        ResearchRecommendationReasonView.nearCompletion,
-      ]);
-      expect(() => result.recommendations.clear(), throwsUnsupportedError);
-      expect(
-        () => result.recommendations.single.reasons.clear(),
-        throwsUnsupportedError,
-      );
-      expect(
-        () => map([entry(AonwTechnologyId.mining)]),
-        throwsFormatException,
-      );
-      expect(
-        () => map([
-          entry(AonwTechnologyId.agriculture),
-          entry(AonwTechnologyId.agriculture),
-        ]),
-        throwsFormatException,
-      );
-      expect(
-        () => map(List.filled(4, entry(AonwTechnologyId.agriculture))),
-        throwsFormatException,
-      );
-    },
-  );
+  test('scores cover every available choice with a matching estimate', () {
+    final scene = testMapScene(cities: [testCityView()]);
+    ResearchOptionsView map(List<AonwResearchRecommendation> entries) =>
+        mapper.options(
+          _projection(
+            options: _options(turns: {AonwTechnologyId.agriculture: 2}),
+            recommendations: entries,
+          ),
+          map: scene.map,
+          player: scene.player,
+          expectedRevision: 0,
+        );
+    final agriculture = _score(AonwTechnologyId.agriculture, 2);
+    final result = map([agriculture]);
+    expect(
+      result.recommendations.single.technology,
+      TechnologyIdView.agriculture,
+    );
+    expect(result.recommendations.single.score, 100);
+    expect(result.recommendations.single.catalogColumn, 3);
+    expect(result.recommendations.single.catalogRow, 8);
+    expect(result.recommendations.single.turnsRemaining, 2);
+    expect(result.recommendations.single.reasons, [
+      ResearchRecommendationReasonView.boost,
+      ResearchRecommendationReasonView.nearCompletion,
+    ]);
+    expect(() => result.recommendations.clear(), throwsUnsupportedError);
+    expect(
+      () => result.recommendations.single.reasons.clear(),
+      throwsUnsupportedError,
+    );
+    expect(() => map([]), throwsFormatException);
+    expect(
+      () => map([_score(AonwTechnologyId.mining, 2)]),
+      throwsFormatException,
+    );
+    expect(
+      () => map([_score(AonwTechnologyId.agriculture, null)]),
+      throwsFormatException,
+    );
+    expect(() => map([agriculture, agriculture]), throwsFormatException);
+  });
 
   test('maps the complete ordered research projection exactly', () {
     final scene = testMapScene(cities: [testCityView()]);
@@ -126,7 +114,7 @@ void main() {
     );
   });
 
-  test('maps active and non-recommended ETA without local calculation', () {
+  test('maps active and available ETA without local calculation', () {
     final scene = testMapScene(cities: [testCityView()]);
     final result = mapper.options(
       _projection(
@@ -143,7 +131,7 @@ void main() {
       player: scene.player,
       expectedRevision: 0,
     );
-    expect(result.recommendations, isEmpty);
+    expect(result.recommendations.single.technology, TechnologyIdView.mining);
     expect(result.options.first.turnsRemaining, 19);
     expect(
       result.options
@@ -264,11 +252,24 @@ void main() {
   });
 }
 
+AonwResearchRecommendation _score(AonwTechnologyId technology, int? turns) =>
+    AonwResearchRecommendation(
+      technology: technology,
+      catalogColumn: 3,
+      catalogRow: 8,
+      score: 100,
+      turnsRemaining: turns,
+      reasons: [
+        AonwResearchRecommendationReason.boost,
+        AonwResearchRecommendationReason.nearCompletion,
+      ],
+    );
+
 AonwResearchOptionsResult _projection({
   List<AonwResearchOption>? options,
   AonwTechnologyId? active,
   AonwScienceYieldBreakdown? scienceYield,
-  List<AonwResearchRecommendation> recommendations = const [],
+  List<AonwResearchRecommendation>? recommendations,
 }) => AonwResearchOptionsResult(
   stamp: _stamp(),
   playerId: 'preview-player',
@@ -288,7 +289,13 @@ AonwResearchOptionsResult _projection({
         ],
       ),
   options: options ?? _options(),
-  recommendations: recommendations,
+  recommendations:
+      recommendations ??
+      [
+        for (final option in options ?? _options())
+          if (option.availability == AonwTechnologyAvailability.available)
+            _score(option.technology, option.turnsRemaining),
+      ],
 );
 
 List<AonwResearchOption> _options({

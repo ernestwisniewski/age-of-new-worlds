@@ -208,6 +208,10 @@ final class AonwResearchOptionsResult extends AonwQueryResult {
       'options',
       'recommendations',
     }, 'research options');
+    final catalog = value['options'];
+    if (catalog is List && catalog.length > AonwTechnologyId.values.length) {
+      throw const FormatException('Too many research options.');
+    }
     return AonwResearchOptionsResult(
       recommendations: _researchRecommendations(value['recommendations']),
       stamp: AonwSessionStamp.fromJson(value['stamp']),
@@ -218,7 +222,7 @@ final class AonwResearchOptionsResult extends AonwQueryResult {
       scienceOverflow: readInt(value['scienceOverflow'], 'science overflow'),
       scienceYield: AonwScienceYieldBreakdown.fromJson(value['scienceYield']),
       options: readList(
-        value['options'],
+        catalog,
         'research options',
         (item, _) => AonwResearchOption.fromJson(item),
       ),

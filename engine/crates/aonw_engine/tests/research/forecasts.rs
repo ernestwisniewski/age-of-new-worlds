@@ -60,7 +60,7 @@ fn selection_preserves_the_forecast_and_does_not_double_apply_overflow() {
 }
 
 #[test]
-fn forecasts_cover_available_choices_beyond_recommendations_and_match_their_estimates() {
+fn forecasts_match_scores_for_all_available_choices() {
     let (map, state, actor) = fixture(true, 10, false, 1);
     let before = state.clone();
     let options = query(&map, &state, &actor);
@@ -69,7 +69,8 @@ fn forecasts_cover_available_choices_beyond_recommendations_and_match_their_esti
         .iter()
         .filter(|value| value.availability() == TechnologyAvailability::Available)
         .collect::<Vec<_>>();
-    assert!(available.len() > options.recommendations().len());
+    assert!(available.len() > 3);
+    assert_eq!(available.len(), options.recommendations().len());
     assert!(
         available
             .iter()

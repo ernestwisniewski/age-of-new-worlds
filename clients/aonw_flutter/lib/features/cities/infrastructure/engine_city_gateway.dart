@@ -2,6 +2,7 @@ import 'package:aonw_engine_client/aonw_engine_client.dart';
 
 import '../../map/infrastructure/engine_game_session_context.dart';
 import '../../map/infrastructure/engine_game_session_operations.dart';
+import '../../map/read_model/map_view.dart';
 import '../application/city_session_port.dart';
 import '../read_model/city_view.dart';
 import 'city_view_mapper.dart';
@@ -16,6 +17,8 @@ final class EngineCityGateway {
     required EngineGameSessionContextReader readContext,
     required int expectedRevision,
     required String founderUnitId,
+    List<MapHexCoordinate>? selectedControlledHexes,
+    MapHexCoordinate? toggle,
     required EngineRequestSender send,
   }) async {
     try {
@@ -24,11 +27,22 @@ final class EngineCityGateway {
       if (founder == null) {
         throw const FormatException('City founder is not controlled.');
       }
+      if (toggle != null && selectedControlledHexes == null) {
+        throw const FormatException('A founding toggle requires a draft.');
+      }
       final response = await send(
         context,
         AonwCityRequest.foundingOptions(
           expectedRevision: expectedRevision,
           founderUnitId: founderUnitId,
+          draft: selectedControlledHexes == null
+              ? null
+              : (
+                  selectedControlledHexes: selectedControlledHexes
+                      .map(_hex)
+                      .toList(),
+                  toggle: toggle == null ? null : _hex(toggle),
+                ),
         ),
       );
       final result = response.require<AonwQueryResponse>().result;
@@ -39,6 +53,7 @@ final class EngineCityGateway {
         result,
         map: context.map,
         founder: founder,
+        expectedStamp: context.player.stamp,
         expectedRevision: expectedRevision,
       );
     } on CitySessionException {
@@ -150,16 +165,16 @@ Future<T> _query<T extends AonwQueryResult>(
   return result;
 }
 
+AonwCoordinate _hex(MapHexCoordinate value) =>
+    AonwCoordinate(col: value.col, row: value.row);
+
 AonwClientRequest _request(CityActionView action, int expectedRevision) =>
     switch (action) {
       FoundCityActionView(:final founderUnitId, :final controlledHexes) =>
         AonwCityRequest.found(
           expectedRevision: expectedRevision,
           founderUnitId: founderUnitId,
-          controlledHexes: [
-            for (final coordinate in controlledHexes)
-              AonwCoordinate(col: coordinate.col, row: coordinate.row),
-          ],
+          controlledHexes: controlledHexes.map(_hex).toList(),
         ),
       ToggleWorkedHexActionView(:final cityId, :final target) =>
         AonwCityRequest.toggleWorkedHex(

@@ -52,3 +52,40 @@ CombatExecutionView testCombatExecutionView({int revision = 1}) =>
         CombatEventKindView.unitKilled,
       ],
     );
+
+mixin FakeCombatSessionFixture implements CombatSessionPort {
+  CombatPreviewView? get combatPreviewResult;
+  CombatCommandResultView? get combatResult;
+  CombatSessionException? get combatFailure;
+
+  var combatPreviewCalls = 0;
+  var combatAttackCalls = 0;
+  MapHexCoordinate? lastCombatDefender;
+  CombatAttackView? lastCombatAttack;
+
+  @override
+  Future<CombatPreviewView> combatPreview({
+    required int expectedRevision,
+    required String attackerUnitId,
+    required MapHexCoordinate defender,
+  }) async {
+    combatPreviewCalls += 1;
+    lastCombatDefender = defender;
+    final error = combatFailure;
+    if (error != null) throw error;
+    return combatPreviewResult ??
+        (throw StateError('No combat preview fixture.'));
+  }
+
+  @override
+  Future<CombatCommandResultView> attack({
+    required int expectedRevision,
+    required CombatAttackView attack,
+  }) async {
+    combatAttackCalls += 1;
+    lastCombatAttack = attack;
+    final error = combatFailure;
+    if (error != null) throw error;
+    return combatResult ?? (throw StateError('No combat result fixture.'));
+  }
+}

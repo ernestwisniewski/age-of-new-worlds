@@ -16,13 +16,17 @@ impl PendingTurnActionsQuery {
     }
 }
 
-/// A focus target; selecting it does not execute its gameplay command.
+/// One unresolved task owned by the actor.
 #[allow(missing_docs)]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum PendingTurnAction {
     Unit {
         unit_id: UnitId,
         coordinate: HexCoord,
+        /// Whether the unit has a positive base attack, including its army.
+        has_base_attack: bool,
+        /// Whether this unit sees a foreign unit already disclosed to the actor.
+        sees_foreign_unit: bool,
     },
     CityProduction {
         city_id: CityId,
@@ -31,15 +35,14 @@ pub enum PendingTurnAction {
     Research,
 }
 
-/// Authoritative manual work in navigation order, scoped to one recipient.
+/// Authoritative manual work scoped to one recipient.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PendingTurnActions {
     /// Whether the current actor may activate a target or the normal turn action.
     /// An empty list does not bypass end/submit-turn command validation.
     pub can_activate: bool,
-    /// Combat units first, then workers/settlers, other units, idle cities, research.
-    /// Within a unit category, units seeing disclosed foreign units come first;
-    /// ties retain canonical unit order. City ties retain canonical city order.
+    /// Units and cities retain canonical state order within each kind of work.
+    /// Clients choose focus order using the disclosed facts.
     pub actions: Vec<PendingTurnAction>,
 }
 

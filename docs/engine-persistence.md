@@ -21,7 +21,7 @@ histories use a separate version 1 envelope. Hosts restore them only after
 verifying canonical content and identity; these records are not cryptographic
 proofs of past events.
 
-Native server host API 13 applies the same behavior identity to live persisted
+Native server host API 14 applies the same behavior identity to live persisted
 checkpoints. Serverpod forwards `GameMatch.replayBehaviorFingerprint`, including
 historical null, through player/system commands, timeout preparation, queries
 and projection. Rust rejects incompatible or absent identity before restoration
@@ -36,6 +36,11 @@ Flutter uses that view and fresh cancellation checks to choose the primary
 control under [ADR 0015](adr/0015-unit-order-priority.md). Toolbar priority
 is never written to saves, replay checkpoints or the command journal. This
 change preserves schema 3, behavior 5 and canonical state digests.
+
+With client API 50, a founding preview, pending-work navigation and research
+card sorting leave the journal untouched. [ADR 0016](adr/0016-recipient-queries-and-ui-policy.md)
+explains how the reader verifies earlier lifecycle patches for imported
+pending actions.
 
 ## Native write and restore contract
 

@@ -45,6 +45,7 @@ final class AonwPlayerTurnLifecycle {
     );
   }
 
+  /// Lifecycle eligibility independent of the recipient's pending selection.
   final bool canEndTurn;
   final AonwPlayerTurnState? ownState;
   final bool ownSubmitted;

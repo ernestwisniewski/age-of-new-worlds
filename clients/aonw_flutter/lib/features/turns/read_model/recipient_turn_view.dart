@@ -28,7 +28,7 @@ final class GameOutcomeView {
 
 final class RecipientTurnView {
   const RecipientTurnView({
-    required this.canEndTurn,
+    required bool canEndTurn,
     required this.number,
     required this.ownState,
     required this.ownSubmitted,
@@ -36,7 +36,7 @@ final class RecipientTurnView {
     required this.submittedCount,
     required this.pendingAction,
     required this.outcome,
-  });
+  }) : _endTurnEligible = canEndTurn;
 
   final int number;
   final RecipientTurnStateView? ownState;
@@ -46,5 +46,10 @@ final class RecipientTurnView {
   final PendingActionView? pendingAction;
   final GameOutcomeView outcome;
 
-  final bool canEndTurn;
+  final bool _endTurnEligible;
+
+  /// Keep an unfinished selection open. An undoable skip needs no decision.
+  bool get canEndTurn =>
+      _endTurnEligible &&
+      (pendingAction == null || pendingAction is PendingUnitTurnSkipView);
 }

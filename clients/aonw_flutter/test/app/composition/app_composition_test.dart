@@ -347,6 +347,8 @@ final class _LifecycleGameSession
   Future<CityFoundingOptionsView> cityFoundingOptions({
     required int expectedRevision,
     required String founderUnitId,
+    List<MapHexCoordinate>? selectedControlledHexes,
+    MapHexCoordinate? toggle,
   }) => throw UnimplementedError();
 
   @override

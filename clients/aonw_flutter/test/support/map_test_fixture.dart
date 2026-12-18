@@ -74,6 +74,8 @@ typedef ProductionOverviewFixture = ({
 final class FakeGameSession
     with
         FakeLocalGameSessionFixture,
+        FakeCitySessionFixture,
+        FakeCombatSessionFixture,
         FakeDiplomacyHistorySession,
         FakePendingTurnActionsSession,
         FakeProductionSessionFixture,
@@ -216,12 +218,19 @@ final class FakeGameSession
   final ResearchSessionException? researchFailure;
   final DiplomacyCommandResultView? diplomacyResult;
   final DiplomacySessionException? diplomacyFailure;
+  @override
   final CombatPreviewView? combatPreviewResult;
+  @override
   final CombatCommandResultView? combatResult;
+  @override
   final CombatSessionException? combatFailure;
+  @override
   final CityFoundingOptionsView? cityFoundingOptionsResult;
+  @override
   final CityInspectionView? cityInspection;
+  @override
   final CityCommandResultView? cityResult;
+  @override
   final CitySessionException? cityFailure;
   @override
   final List<LocalAiTurnExecutionView> aiTurnResults;
@@ -245,14 +254,6 @@ final class FakeGameSession
   var diplomacyCommandCalls = 0;
   int? lastDiplomacyExpectedRevision;
   DiplomacyActionView? lastDiplomacyAction;
-  var combatPreviewCalls = 0;
-  var combatAttackCalls = 0;
-  MapHexCoordinate? lastCombatDefender;
-  CombatAttackView? lastCombatAttack;
-  var cityFoundingOptionCalls = 0;
-  var cityInspectionCalls = 0;
-  var cityCommandCalls = 0;
-  CityActionView? lastCityAction;
   @override
   var localStartCalls = 0;
   @override
@@ -297,67 +298,6 @@ final class FakeGameSession
     final error = moveFailure;
     if (error != null) throw error;
     return moveResult ?? (throw StateError('No move fixture.'));
-  }
-
-  @override
-  Future<CombatPreviewView> combatPreview({
-    required int expectedRevision,
-    required String attackerUnitId,
-    required MapHexCoordinate defender,
-  }) async {
-    combatPreviewCalls += 1;
-    lastCombatDefender = defender;
-    final error = combatFailure;
-    if (error != null) throw error;
-    return combatPreviewResult ??
-        (throw StateError('No combat preview fixture.'));
-  }
-
-  @override
-  Future<CombatCommandResultView> attack({
-    required int expectedRevision,
-    required CombatAttackView attack,
-  }) async {
-    combatAttackCalls += 1;
-    lastCombatAttack = attack;
-    final error = combatFailure;
-    if (error != null) throw error;
-    return combatResult ?? (throw StateError('No combat result fixture.'));
-  }
-
-  @override
-  Future<CityFoundingOptionsView> cityFoundingOptions({
-    required int expectedRevision,
-    required String founderUnitId,
-  }) async {
-    cityFoundingOptionCalls += 1;
-    final error = cityFailure;
-    if (error != null) throw error;
-    return cityFoundingOptionsResult ??
-        (throw StateError('No city founding fixture.'));
-  }
-
-  @override
-  Future<CityInspectionView> inspectCity({
-    required int expectedRevision,
-    required String cityId,
-  }) async {
-    cityInspectionCalls += 1;
-    final error = cityFailure;
-    if (error != null) throw error;
-    return cityInspection ?? (throw StateError('No city inspection fixture.'));
-  }
-
-  @override
-  Future<CityCommandResultView> executeCityAction({
-    required int expectedRevision,
-    required CityActionView action,
-  }) async {
-    cityCommandCalls += 1;
-    lastCityAction = action;
-    final error = cityFailure;
-    if (error != null) throw error;
-    return cityResult ?? (throw StateError('No city command fixture.'));
   }
 
   @override

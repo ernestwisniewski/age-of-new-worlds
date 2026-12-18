@@ -1,5 +1,5 @@
 {
-  "apiVersion": 49,
+  "apiVersion": 50,
   "outcome": {
     "response": {
       "result": {
@@ -9,6 +9,8 @@
               "col": 0,
               "row": 0
             },
+            "hasBaseAttack": true,
+            "seesForeignUnit": false,
             "type": "unit",
             "unitId": "unit-0"
           },

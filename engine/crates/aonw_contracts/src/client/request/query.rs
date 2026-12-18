@@ -1,6 +1,17 @@
 use crate::CoordinateDto;
 use serde::{Deserialize, Serialize};
 
+/// Explicit, read-only territory selection for a founding preview.
+#[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CityFoundingPreviewDto {
+    /// An empty selection explicitly overrides the saved draft.
+    pub selected_controlled_hexes: Vec<CoordinateDto>,
+    /// One proposed change, or null to validate the selection as supplied.
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub toggle: Option<CoordinateDto>,
+}
+
 /// Read-only queries available to local clients.
 #[allow(missing_docs)]
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
@@ -52,6 +63,9 @@ pub enum ClientQueryDto {
         expected_revision: u64,
         /// Controlled settler or commander carrying settlers.
         founder_unit_id: String,
+        /// Omit or set to null to restore the founder's saved selection.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        draft: Option<CityFoundingPreviewDto>,
     },
     /// Returns controlled, manual, and effective worked coordinates.
     CityWorkedHexOptions {

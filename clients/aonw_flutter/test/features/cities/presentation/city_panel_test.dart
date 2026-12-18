@@ -1,3 +1,4 @@
+import 'package:aonw_flutter/design_system/widgets/aonw_toolbar_button.dart';
 import 'package:aonw_flutter/features/cities/application/city_state.dart';
 import 'package:aonw_flutter/features/cities/presentation/city_panel.dart';
 import 'package:flutter/material.dart';
@@ -11,7 +12,10 @@ void main() {
     tester,
   ) async {
     var actions = 0;
-    final options = testCityFoundingOptionsView();
+    final options = testCityFoundingOptionsView(
+      selectedControlledHexes: const [(col: 1, row: 0)],
+      canConfirm: true,
+    );
     await tester.pumpWidget(
       LocalizedTestApp(
         home: Scaffold(
@@ -20,7 +24,6 @@ void main() {
             state: CityState(
               founderUnitId: options.founderUnitId,
               foundingOptions: options,
-              foundingSelection: const [(col: 1, row: 0)],
             ),
             city: null,
             onToggleFoundingHex: (_) => actions++,
@@ -37,7 +40,7 @@ void main() {
     }
     for (final key in ['confirm-city-founding', 'cancel-city-founding']) {
       final button = find.byKey(ValueKey(key));
-      expect(tester.widget<ButtonStyleButton>(button).onPressed, isNull);
+      expect(tester.widget<AonwToolbarButton>(button).onPressed, isNull);
       await tester.tap(button);
     }
     expect(actions, 0);
@@ -81,7 +84,10 @@ void main() {
   testWidgets('keeps founding choices accessible and exact', (tester) async {
     var confirms = 0;
     var cancels = 0;
-    final options = testCityFoundingOptionsView();
+    final options = testCityFoundingOptionsView(
+      selectedControlledHexes: const [(col: 1, row: 0)],
+      canConfirm: true,
+    );
     await tester.pumpWidget(
       LocalizedTestApp(
         home: Scaffold(
@@ -89,7 +95,6 @@ void main() {
             state: CityState(
               founderUnitId: options.founderUnitId,
               foundingOptions: options,
-              foundingSelection: const [(col: 1, row: 0)],
             ),
             city: null,
             onToggleFoundingHex: (_) {},

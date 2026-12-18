@@ -4,46 +4,44 @@ List<ResearchRecommendationView> _recommendations(
   AonwResearchOptionsResult wire,
 ) {
   final entries = wire.recommendations;
-  final available = wire.options
-      .where(
-        (option) => option.availability == AonwTechnologyAvailability.available,
-      )
-      .map((option) => option.technology)
-      .toSet();
-  final seen = <AonwTechnologyId>{};
-  int? previousScore;
-  if (entries.length > 3) {
-    throw const FormatException('Too many research recommendations.');
-  }
-  for (final entry in entries) {
-    _validateRecommendationDetails(entry);
-    if (!available.contains(entry.technology) ||
-        !seen.add(entry.technology) ||
-        previousScore != null && entry.score > previousScore) {
-      throw const FormatException(
-        'Invalid research recommendation projection.',
-      );
-    }
-    previousScore = entry.score;
+  final available = {
+    for (final option in wire.options)
+      if (option.availability == AonwTechnologyAvailability.available)
+        option.technology: option,
+  };
+  if (entries.length != available.length) {
+    throw const FormatException(
+      'Research scores do not cover available choices.',
+    );
   }
   return [
     for (final entry in entries)
-      ResearchRecommendationView(
-        technology: TechnologyIdView.values.byName(entry.technology.name),
-        score: entry.score,
-        turnsRemaining: entry.turnsRemaining,
-        reasons: [
-          for (final reason in entry.reasons)
-            ResearchRecommendationReasonView.values.byName(reason.name),
-        ],
-      ),
+      _recommendation(entry, available.remove(entry.technology)),
   ];
 }
 
-void _validateRecommendationDetails(AonwResearchRecommendation entry) {
-  final turns = entry.turnsRemaining;
-  if (turns != null && (turns <= 0 || turns > 0xffffffff) ||
+ResearchRecommendationView _recommendation(
+  AonwResearchRecommendation entry,
+  AonwResearchOption? option,
+) {
+  if (option == null ||
+      entry.turnsRemaining != option.turnsRemaining ||
+      !_validCatalogIndex(entry.catalogColumn) ||
+      !_validCatalogIndex(entry.catalogRow) ||
       entry.reasons.toSet().length != entry.reasons.length) {
-    throw const FormatException('Invalid research recommendation details.');
+    throw const FormatException('Invalid research recommendation projection.');
   }
+  return ResearchRecommendationView(
+    technology: TechnologyIdView.values.byName(entry.technology.name),
+    catalogColumn: entry.catalogColumn,
+    catalogRow: entry.catalogRow,
+    score: entry.score,
+    turnsRemaining: entry.turnsRemaining,
+    reasons: [
+      for (final reason in entry.reasons)
+        ResearchRecommendationReasonView.values.byName(reason.name),
+    ],
+  );
 }
+
+bool _validCatalogIndex(int index) => index >= 0 && index <= 0xff;

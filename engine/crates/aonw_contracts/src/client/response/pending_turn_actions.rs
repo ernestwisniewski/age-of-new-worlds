@@ -1,7 +1,7 @@
 use crate::CoordinateDto;
 use serde::{Deserialize, Serialize};
 
-/// An engine-selected focus target in the actor's turn work list.
+/// One unresolved task and the facts disclosed to its owner.
 #[allow(missing_docs)]
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(
@@ -14,6 +14,8 @@ pub enum PendingTurnActionDto {
     Unit {
         unit_id: String,
         coordinate: CoordinateDto,
+        has_base_attack: bool,
+        sees_foreign_unit: bool,
     },
     CityProduction {
         city_id: String,

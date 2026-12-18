@@ -10,6 +10,8 @@ mod active_unit_orders;
 mod activity;
 #[path = "player_query/city_economy.rs"]
 mod city_economy;
+#[path = "player_query/city_founding.rs"]
+mod city_founding;
 #[path = "player_query/diplomacy_history.rs"]
 mod diplomacy_history;
 #[path = "player_query/resource_trade_offers.rs"]
@@ -67,6 +69,7 @@ fn strict_server_queries_match_the_local_client_protocol() {
         ClientQueryDto::CityFoundingOptions {
             expected_revision: 7,
             founder_unit_id: "unit-1".to_owned(),
+            draft: None,
         },
         ClientQueryDto::CityWorkedHexOptions {
             expected_revision: 7,

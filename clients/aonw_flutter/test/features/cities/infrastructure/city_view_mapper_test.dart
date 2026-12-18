@@ -10,26 +10,47 @@ void main() {
   const mapper = CityViewMapper();
   final map = testMapScene(cols: 4, rows: 4).map;
 
-  test('maps engine-owned founding options without deriving territory', () {
-    final result = mapper.founding(
-      AonwCityFoundingOptionsResult(
-        stamp: _stamp(),
-        founderUnitId: 'preview-commander',
-        center: const AonwCoordinate(col: 0, row: 0),
-        selectedControlledHexes: const [],
-        availableControlledHexes: const [AonwCoordinate(col: 1, row: 0)],
-        rankedAvailableControlledHexes: const [AonwCoordinate(col: 1, row: 0)],
-        requiredControlledHexes: 1,
-        maximumRadius: 2,
-      ),
-      map: map,
-      founder: testVisibleUnit(),
-      expectedRevision: 0,
-    );
+  CityFoundingOptionsView founding({
+    bool canConfirm = false,
+    bool complete = false,
+    String? stateDigest,
+  }) => mapper.founding(
+    AonwCityFoundingOptionsResult(
+      stamp: _stamp(),
+      founderUnitId: 'preview-commander',
+      center: const AonwCoordinate(col: 0, row: 0),
+      selectedControlledHexes: complete
+          ? const [AonwCoordinate(col: 0, row: 1)]
+          : const [],
+      availableControlledHexes: complete
+          ? const []
+          : const [AonwCoordinate(col: 1, row: 0)],
+      rankedAvailableControlledHexes: complete
+          ? const []
+          : const [AonwCoordinate(col: 1, row: 0)],
+      requiredControlledHexes: 1,
+      maximumRadius: 2,
+      canConfirm: canConfirm,
+    ),
+    map: map,
+    founder: testVisibleUnit(),
+    expectedStamp: testSessionStamp(stateDigest: stateDigest),
+    expectedRevision: 0,
+  );
 
+  test('maps engine-owned founding options without deriving territory', () {
+    final result = founding();
     expect(result.availableControlledHexes, const [(col: 1, row: 0)]);
     expect(result.rankedAvailableControlledHexes, const [(col: 1, row: 0)]);
     expect(result.requiredControlledHexes, 1);
+    expect(result.canConfirm, isFalse);
+    expect(founding(complete: true).canConfirm, isFalse);
+    expect(founding(complete: true, canConfirm: true).canConfirm, isTrue);
+  });
+
+  test('rejects inconsistent or stale founding options', () {
+    expect(() => founding(canConfirm: true), throwsFormatException);
+    expect(() => founding(stateDigest: 'd' * 64), throwsFormatException);
   });
 
   test('maps exact worked expansion and yield projections', () {

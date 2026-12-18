@@ -1,107 +1,118 @@
+import 'package:aonw_flutter/design_system/aonw_tokens.dart';
+import 'package:aonw_flutter/design_system/widgets/aonw_toolbar_button.dart';
 import 'package:aonw_flutter/features/cities/application/city_state.dart';
 import 'package:aonw_flutter/features/cities/presentation/city_founding_confirmation.dart';
 import 'package:aonw_flutter/features/cities/presentation/city_panel.dart';
 import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
+import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/localized_test_app.dart';
 import '../../../support/map_test_fixture.dart';
 
-const _confirm = ValueKey('confirm-city-founding');
+final _confirm = find.byKey(const ValueKey('confirm-city-founding'));
+final _cancel = find.byKey(const ValueKey('cancel-city-founding'));
 
 void main() {
-  testWidgets(
-    'external founding confirmation leaves territory choices and removes inline actions',
-    (tester) async {
-      final state = _state();
-      var commands = 0;
-      await tester.pumpWidget(
-        _app(
-          Column(
+  setUpAll(() async {
+    await (FontLoader('Cinzel')..addFont(
+          rootBundle.load('assets/fonts/Cinzel-VariableFont_wght.ttf'),
+        ))
+        .load();
+  });
+
+  testWidgets('the fixed flag and cancel replace the inline actions', (
+    tester,
+  ) async {
+    final state = _state();
+    var commands = 0;
+    await tester.pumpWidget(
+      LocalizedTestApp(
+        locale: const Locale('pl'),
+        home: Scaffold(
+          body: Column(
             children: [
               CityPanel(
                 state: state,
                 city: null,
                 showFoundingActions: false,
                 onToggleFoundingHex: (_) {},
-                onConfirmFounding: () =>
-                    fail('Inline confirmation must be absent.'),
-                onCancelFounding: () =>
-                    fail('Inline cancellation must be absent.'),
+                onConfirmFounding: () => fail('Unexpected inline flag'),
+                onCancelFounding: () => fail('Unexpected inline cancellation'),
                 onStartManagement: (_) {},
                 onCancelManagement: () {},
               ),
-              CityFoundingConfirmation(
-                state: state,
-                compact: true,
-                onConfirm: () => commands++,
+              SizedBox(
+                width: 360,
+                child: CityFoundingConfirmation(
+                  state: state,
+                  onConfirm: () => commands++,
+                  onCancel: () {},
+                ),
               ),
             ],
           ),
         ),
-      );
-      expect(find.byKey(_confirm), findsOneWidget);
-      expect(find.byKey(const ValueKey('cancel-city-founding')), findsNothing);
-      expect(find.byType(FilterChip), findsNWidgets(2));
-      expect(find.byTooltip('Confirm city founding'), findsOneWidget);
-      await tester.tap(find.byKey(_confirm));
-      expect(commands, 1);
-    },
-  );
+      ),
+    );
+    expect(find.byType(FilterChip), findsNWidgets(2));
+    expect(find.text('Załóż miasto (1/1)'), findsOneWidget);
+    expect(find.text('Anuluj'), findsOneWidget);
+    final flag = tester.widget<AonwToolbarButton>(_confirm);
+    expect(flag.icon, AonwToolbarIconData.flag);
+    expect(flag.selected, isTrue);
+    expect(flag.prominent, isTrue);
+    expect(flag.color, AonwColorTokens.success);
+    final cancel = tester.widget<AonwToolbarButton>(_cancel);
+    expect(cancel.icon, AonwToolbarIconData.close);
+    expect(cancel.selected, isTrue);
+    expect(cancel.danger, isTrue);
+    expect(tester.getSize(_confirm), const Size(216, 48));
+    expect(tester.getSize(_cancel), const Size(136, 48));
+    expect(
+      tester.getTopLeft(_cancel) - tester.getTopRight(_confirm),
+      const Offset(8, 0),
+    );
+    await tester.tap(_confirm);
+    expect(commands, 1);
+    expect(find.byType(Dialog), findsNothing);
+  });
+
+  testWidgets('a complete count cannot override a rejected preview', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(_state(canConfirm: false)));
+    final button = tester.widget<AonwToolbarButton>(_confirm);
+    expect(button.onPressed, isNull);
+    expect(button.prominent, isFalse);
+    expect(button.label, 'Found city (1/1)');
+    expect(button.tooltip, 'Found city (1/1): Choose valid city tiles first.');
+    expect(tester.widget<AonwToolbarButton>(_cancel).onPressed, isNotNull);
+    await tester.tap(_confirm);
+  });
+
+  testWidgets('no flag is shown without a preview for the current founder', (
+    tester,
+  ) async {
+    for (final state in [
+      _state().copyWith(
+        foundingOptions: testCityFoundingOptionsView(founderUnitId: 'other'),
+      ),
+      const CityState.loadingFounding('preview-commander'),
+    ]) {
+      var cancelled = false;
+      await tester.pumpWidget(_app(state, onCancel: () => cancelled = true));
+      expect(_confirm, findsNothing);
+      await tester.tap(_cancel);
+      expect(cancelled, isTrue);
+    }
+  });
 
   testWidgets(
-    'founding confirmation requires exact territory count and current founder',
+    'a preview refresh can be cancelled but a submitted command cannot',
     (tester) async {
-      var commands = 0;
-      final state = _state();
-      for (final selected in [
-        <({int col, int row})>[],
-        [(col: 1, row: 0), (col: 0, row: 1)],
-      ]) {
-        await tester.pumpWidget(
-          _app(
-            CityFoundingConfirmation(
-              state: state.copyWith(foundingSelection: selected),
-              onConfirm: () => commands++,
-            ),
-          ),
-        );
-        expect(
-          tester.widget<FilledButton>(find.byKey(_confirm)).onPressed,
-          isNull,
-        );
-      }
-      await tester.pumpWidget(
-        _app(
-          CityFoundingConfirmation(
-            state: state.copyWith(
-              foundingOptions: testCityFoundingOptionsView(
-                founderUnitId: 'another-founder',
-              ),
-            ),
-            onConfirm: () => commands++,
-          ),
-        ),
-      );
-      expect(find.byKey(_confirm), findsNothing);
-      await tester.pumpWidget(
-        _app(
-          CityFoundingConfirmation(
-            state: const CityState.loadingFounding('preview-commander'),
-            onConfirm: () => commands++,
-          ),
-        ),
-      );
-      expect(find.byKey(_confirm), findsNothing);
-      expect(commands, 0);
-    },
-  );
-
-  testWidgets(
-    'loading and pending founding cannot dispatch from the fixed control',
-    (tester) async {
-      var commands = 0;
       final state = _state();
       for (final value in [
         state.copyWith(loading: true),
@@ -112,24 +123,64 @@ void main() {
           ),
         ),
       ]) {
-        await tester.pumpWidget(
-          _app(
-            CityFoundingConfirmation(state: value, onConfirm: () => commands++),
-          ),
+        await tester.pumpWidget(_app(value));
+        final flag = tester.widget<AonwToolbarButton>(_confirm);
+        expect(flag.onPressed, isNull);
+        expect(flag.tooltip, 'Found city (1/1): You cannot issue orders now.');
+        expect(
+          tester.widget<AonwToolbarButton>(_cancel).onPressed != null,
+          value.loading,
         );
-        final button = find.byKey(_confirm);
-        expect(tester.widget<FilledButton>(button).onPressed, isNull);
-        await tester.tap(button);
+        await tester.tap(_confirm);
       }
-      expect(commands, 0);
     },
   );
+
+  for (final locale in AonwLocalizations.supportedLocales) {
+    testWidgets('$locale retains the count and both actions at 200%', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(_state(canConfirm: false), locale: locale, scale: 2, width: 280),
+      );
+      final flag = tester.widget<AonwToolbarButton>(_confirm);
+      expect(flag.tooltip, contains('(1/1)'));
+      expect(find.textContaining('1/1'), findsOneWidget);
+      expect(_confirm.hitTestable(), findsOneWidget);
+      expect(_cancel.hitTestable(), findsOneWidget);
+      expect(tester.getSize(_cancel), const Size(48, 48));
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
 
-CityState _state() => CityState(
+CityState _state({bool canConfirm = true}) => CityState(
   founderUnitId: 'preview-commander',
-  foundingOptions: testCityFoundingOptionsView(),
-  foundingSelection: const [(col: 1, row: 0)],
+  foundingOptions: testCityFoundingOptionsView(
+    selectedControlledHexes: const [(col: 1, row: 0)],
+    canConfirm: canConfirm,
+  ),
 );
 
-Widget _app(Widget child) => LocalizedTestApp(home: Scaffold(body: child));
+Widget _app(
+  CityState state, {
+  VoidCallback? onCancel,
+  Locale locale = const Locale('en'),
+  double scale = 1,
+  double width = 360,
+}) => LocalizedTestApp(
+  locale: locale,
+  home: Scaffold(
+    body: MediaQuery(
+      data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+      child: SizedBox(
+        width: width,
+        child: CityFoundingConfirmation(
+          state: state,
+          onConfirm: () => fail('Unexpected confirmation'),
+          onCancel: onCancel ?? () {},
+        ),
+      ),
+    ),
+  ),
+);

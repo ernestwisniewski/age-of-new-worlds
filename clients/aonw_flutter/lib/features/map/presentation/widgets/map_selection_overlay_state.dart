@@ -125,25 +125,25 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
               : null,
           child: FirstTurnGuideTarget(
             anchor: FirstTurnGuideAnchor.selection,
-            child: _panel(context, selected),
+            child: _panel(context, selected, interaction.city),
           ),
         ),
       ),
     );
   }
 
-  Widget _panel(BuildContext context, MapHexCoordinate selected) =>
+  Widget _panel(BuildContext context, MapHexCoordinate hex, CityState? draft) =>
       _MapSelectionPanel(
         selectionIdentity: _selectionIdentity,
         readOnly: controller.readOnly,
-        coordinate: selected,
+        coordinate: hex,
         interaction: interaction,
         unit: _selectedUnit,
-        city: _selectedCity(selected),
+        city: _selectedCity(hex),
         player: scene.player,
         objectives: scene.map.objectives,
-        tile: scene.map.tileAt(selected),
-        onInspect: () => controller.inspectMapCoordinate(selected),
+        tile: scene.map.tileAt(hex),
+        onInspect: () => controller.inspectMapCoordinate(hex),
         cityPanelController: _cityPanelController,
         detailRequest: _detailRevision == 0 ? null : _detailRevision,
         onOpenCityDetail: _openCityDetail,
@@ -183,9 +183,10 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
         onConfirmCombat: controller.confirmCombat,
         onCityConquestAction: controller.setCityConquestAction,
         onOpenCityFounding: controller.openCityFounding,
-        onToggleCityFoundingHex: controller.toggleCityFoundingHex,
-        onConfirmCityFounding: controller.confirmCityFounding,
-        onCancelCityFounding: controller.cancelCityFounding,
+        onToggleCityFoundingHex: (target) =>
+            controller.toggleCityFoundingHex(target, draft),
+        onConfirmCityFounding: () => controller.confirmCityFounding(draft),
+        onCancelCityFounding: () => controller.cancelCityFounding(draft),
         onStartCityManagement: controller.startCityManagement,
         onCancelCityManagement: controller.cancelCityManagement,
         onOpenProduction: () => _openProduction(context),

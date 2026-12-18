@@ -10,15 +10,17 @@ extension CityWorkflowCommands on CityWorkflow {
   }) async {
     final current = _executable(readState(), action);
     if (current == null) return;
-    final correlationId = ++_correlationId;
-    publish(_pending(current, action, correlationId));
+    final request = _pending(current, action, ++_correlationId);
+    publish(request);
+    GameSessionReady? liveRequest() =>
+        isDisposed() ? null : _currentRequest(readState(), request);
+    if (liveRequest() == null) return;
     try {
       final result = await _session.executeCityAction(
         expectedRevision: current.recipient.stamp.revision,
         action: action,
       );
-      if (isDisposed()) return;
-      final ready = _correlated(readState(), correlationId);
+      final ready = liveRequest();
       if (ready == null) return;
       if (!result.accepted) {
         publish(_rejected(ready, result.rejectionCode!));
@@ -41,7 +43,7 @@ extension CityWorkflowCommands on CityWorkflow {
       _commandFailure(
         error,
         stackTrace,
-        correlationId: correlationId,
+        request: request,
         readState: readState,
         publish: publish,
         isDisposed: isDisposed,
@@ -50,7 +52,7 @@ extension CityWorkflowCommands on CityWorkflow {
       _unexpectedCommandFailure(
         error,
         stackTrace,
-        correlationId: correlationId,
+        request: request,
         readState: readState,
         publish: publish,
         isDisposed: isDisposed,
@@ -61,14 +63,14 @@ extension CityWorkflowCommands on CityWorkflow {
   void _commandFailure(
     CitySessionException error,
     StackTrace stackTrace, {
-    required int correlationId,
+    required GameSessionReady request,
     required CityStateReader readState,
     required CityStatePublisher publish,
     required CityDisposed isDisposed,
   }) {
     if (isDisposed()) return;
     _report(error, stackTrace);
-    final ready = _correlated(readState(), correlationId);
+    final ready = _currentRequest(readState(), request);
     if (ready == null) return;
     final synchronized = error.resyncedPlayer == null
         ? ready
@@ -92,14 +94,14 @@ extension CityWorkflowCommands on CityWorkflow {
   void _unexpectedCommandFailure(
     Object error,
     StackTrace stackTrace, {
-    required int correlationId,
+    required GameSessionReady request,
     required CityStateReader readState,
     required CityStatePublisher publish,
     required CityDisposed isDisposed,
   }) {
     if (isDisposed()) return;
     _diagnosticReporter('unexpected_city_failure', error, stackTrace);
-    final ready = _correlated(readState(), correlationId);
+    final ready = _currentRequest(readState(), request);
     if (ready == null) return;
     publish(
       ready.withInteraction(

@@ -205,6 +205,15 @@ void main() {
     expect(response.participants[2].kind, AonwPlayerKind.ai);
   });
 
+  test('the SDK keeps lifecycle eligibility separate from pending work', () {
+    final snapshot = AonwPlayerViewSnapshot.fromJson({
+      ..._snapshot,
+      'pendingAction': {'type': 'researchSelection'},
+    });
+    expect(snapshot.pendingAction, isA<AonwPendingResearchSelection>());
+    expect(snapshot.turnLifecycle.canEndTurn, isTrue);
+  });
+
   test('recipient snapshot exposes only the public participant roster', () {
     final snapshot = AonwPlayerViewSnapshot.fromJson(_snapshot);
     final participant = snapshot.participants.single;

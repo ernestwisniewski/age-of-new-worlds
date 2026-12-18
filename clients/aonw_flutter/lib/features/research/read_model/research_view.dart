@@ -185,11 +185,15 @@ enum ResearchRecommendationReasonView {
 final class ResearchRecommendationView {
   ResearchRecommendationView({
     required this.technology,
+    required this.catalogColumn,
+    required this.catalogRow,
     required this.score,
     required this.turnsRemaining,
     required List<ResearchRecommendationReasonView> reasons,
   }) : reasons = List.unmodifiable(reasons);
   final TechnologyIdView technology;
+  final int catalogColumn;
+  final int catalogRow;
   final int score;
   final int? turnsRemaining;
   final List<ResearchRecommendationReasonView> reasons;

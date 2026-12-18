@@ -5,64 +5,45 @@ GameSessionReady? _selectedCity(GameSessionState state, String cityId) =>
     ? state
     : null;
 
-GameSessionReady? _selectedCityForRequest(
+bool _sameStamp(SessionStampView a, SessionStampView b) =>
+    a.revision == b.revision &&
+    a.stateDigest == b.stateDigest &&
+    a.mapHash == b.mapHash &&
+    a.rulesetHash == b.rulesetHash;
+
+GameSessionReady? _currentRequest(
   GameSessionState state,
   GameSessionReady requested,
 ) {
-  final ready = _selectedCity(state, requested.interaction.city!.cityId!);
-  if (ready == null ||
-      ready.interaction.city!.correlationId !=
-          requested.interaction.city!.correlationId) {
+  final draft = requested.interaction.city!;
+  if (state is! GameSessionReady ||
+      !identical(state.interaction.city, draft) ||
+      !identical(state.scene.map, requested.scene.map) ||
+      state.recipient.actorPlayerId != requested.recipient.actorPlayerId ||
+      !_sameStamp(state.recipient.stamp, requested.recipient.stamp) ||
+      (draft.founderUnitId != null &&
+          _selectedUnit(state, draft.founderUnitId!) == null)) {
     return null;
   }
-  final before = requested.recipient;
-  final after = ready.recipient;
-  return (
-            before.actorPlayerId,
-            before.stamp.revision,
-            before.stamp.stateDigest,
-            before.stamp.mapHash,
-            before.stamp.rulesetHash,
-          ) ==
-          (
-            after.actorPlayerId,
-            after.stamp.revision,
-            after.stamp.stateDigest,
-            after.stamp.mapHash,
-            after.stamp.rulesetHash,
-          )
-      ? ready
-      : null;
+  return state;
 }
 
 GameSessionReady? _selectedUnit(GameSessionState state, String unitId) =>
-    state is GameSessionReady && state.interaction.selectedUnitId == unitId
+    state is GameSessionReady &&
+        state.interaction.selectedUnitId == unitId &&
+        state.recipient.controlledUnitById(unitId) != null
     ? state
     : null;
 
-GameSessionReady? _selectedCityAtRevision(
-  GameSessionState state,
-  String cityId,
-  int revision,
-) {
-  final ready = _selectedCity(state, cityId);
-  return ready?.recipient.stamp.revision == revision ? ready : null;
-}
-
-GameSessionReady? _selectedUnitAtRevision(
-  GameSessionState state,
-  String unitId,
-  int revision,
-  int correlationId,
-) {
-  final ready = _selectedUnit(state, unitId);
-  final city = ready?.interaction.city;
-  return ready?.recipient.stamp.revision == revision &&
-          city?.founderUnitId == unitId &&
-          city?.correlationId == correlationId
-      ? ready
-      : null;
-}
+bool _currentFounding(
+  GameSessionReady state,
+  CityFoundingOptionsView options,
+) =>
+    state.interaction.city?.founderUnitId == options.founderUnitId &&
+    state.interaction.selectedUnitId == options.founderUnitId &&
+    state.recipient.controlledUnitById(options.founderUnitId)?.coordinate ==
+        options.center &&
+    _sameStamp(state.recipient.stamp, options.stamp);
 
 GameSessionReady? _executable(GameSessionState state, CityActionView action) {
   if (state is! GameSessionReady) return null;
@@ -77,18 +58,28 @@ GameSessionReady? _executable(GameSessionState state, CityActionView action) {
     return null;
   }
   final allowed = switch (action) {
-    final FoundCityActionView value => _matchesFounding(city, value),
+    final FoundCityActionView value => _matchesFounding(state, value),
     final ToggleWorkedHexActionView value => _matchesWorkedHex(city, value),
     final SelectCityExpansionActionView value => _matchesExpansion(city, value),
   };
   return allowed ? state : null;
 }
 
-bool _matchesFounding(CityState city, FoundCityActionView action) =>
-    city.founderUnitId == action.founderUnitId &&
-    city.foundingOptions?.requiredControlledHexes ==
-        action.controlledHexes.length &&
-    action.controlledHexes.every(city.foundingSelection.contains);
+bool _matchesFounding(GameSessionReady state, FoundCityActionView action) {
+  final options = state.interaction.city?.foundingOptions;
+  if (options == null ||
+      !options.canConfirm ||
+      options.founderUnitId != action.founderUnitId ||
+      !_currentFounding(state, options)) {
+    return false;
+  }
+  final selected = options.selectedControlledHexes;
+  if (selected.length != action.controlledHexes.length) return false;
+  for (var i = 0; i < selected.length; i++) {
+    if (selected[i] != action.controlledHexes[i]) return false;
+  }
+  return true;
+}
 
 bool _matchesWorkedHex(CityState city, ToggleWorkedHexActionView action) =>
     city.cityId == action.cityId &&
@@ -101,12 +92,6 @@ bool _matchesExpansion(CityState city, SelectCityExpansionActionView action) =>
           (candidate) => candidate.coordinate == action.target,
         ) ??
         false);
-
-GameSessionReady? _correlated(GameSessionState state, int correlationId) =>
-    state is GameSessionReady &&
-        state.interaction.city?.correlationId == correlationId
-    ? state
-    : null;
 
 GameSessionReady _pending(
   GameSessionReady current,
@@ -180,18 +165,3 @@ CityFailureCode _failureCode(String code) => switch (code) {
   'session_not_open' => CityFailureCode.sessionUnavailable,
   _ => CityFailureCode.requestFailed,
 };
-
-GameSessionReady? _selectedLoadSubject(
-  GameSessionState state,
-  String subjectId,
-  int expectedRevision,
-  bool founding,
-  int? correlationId,
-) => founding
-    ? _selectedUnitAtRevision(
-        state,
-        subjectId,
-        expectedRevision,
-        correlationId ?? -1,
-      )
-    : _selectedCityAtRevision(state, subjectId, expectedRevision);

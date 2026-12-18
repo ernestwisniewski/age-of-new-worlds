@@ -414,7 +414,7 @@ pub enum ClientCommandDto {
 }
 
 mod query;
-pub use query::ClientQueryDto;
+pub use query::{CityFoundingPreviewDto, ClientQueryDto};
 
 /// Deterministic planning effort for a local AI turn.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]

@@ -18,6 +18,7 @@ use sha2::{Digest, Sha256};
 
 use ai_turn::dispatch_ai_turn;
 use decode::DecodedCommand;
+pub(crate) use encode::command_result as encode_command_result;
 
 /// Framework-neutral dispatcher for the shared Godot and Flutter client protocol.
 pub struct ClientProtocol;
@@ -342,7 +343,13 @@ fn dispatch_open_replay(
 }
 
 pub(crate) fn recipient_result_hash(result: &crate::CommandResult) -> String {
-    let encoded = serde_json::to_vec(&encode::command_result(result)).unwrap_or_default();
+    encoded_result_hash(&encode_command_result(result))
+}
+
+pub(crate) fn encoded_result_hash(
+    result: &aonw_contracts::client::ClientCommandResultDto,
+) -> String {
+    let encoded = serde_json::to_vec(result).unwrap_or_default();
     let digest = Sha256::digest(encoded);
     let mut output = String::with_capacity(digest.len() * 2);
     for byte in digest {

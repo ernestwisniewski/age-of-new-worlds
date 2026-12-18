@@ -2,6 +2,7 @@ import 'package:aonw_flutter/features/cities/application/city_session_port.dart'
 import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
+import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/workers/application/worker_session_port.dart';
@@ -104,9 +105,13 @@ final class _CityCommandProbe implements CitySessionPort {
   Future<CityFoundingOptionsView> cityFoundingOptions({
     required int expectedRevision,
     required String founderUnitId,
+    List<MapHexCoordinate>? selectedControlledHexes,
+    MapHexCoordinate? toggle,
   }) => delegate.cityFoundingOptions(
     expectedRevision: expectedRevision,
     founderUnitId: founderUnitId,
+    selectedControlledHexes: selectedControlledHexes,
+    toggle: toggle,
   );
 
   @override

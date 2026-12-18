@@ -1,3 +1,4 @@
+use crate::CityFoundingOptionsRequest;
 use aonw_domain::{CityId, HexCoord, MovementUnits, TroopKind, UnitId};
 use aonw_engine::{
     CityExpansionOptions, CityFoundingOptions, CityWorkedHexOptions, CityYieldBreakdown,
@@ -43,15 +44,6 @@ use read_models::{
     dispatch_strategic_resource_query,
 };
 use worker::dispatch_worker_query;
-
-/// Current city-founding-options request.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct CityFoundingOptionsRequest {
-    /// Expected canonical revision.
-    pub expected_revision: u64,
-    /// Controlled founder.
-    pub founder_unit_id: UnitId,
-}
 
 /// Current city-worked-hex-options request.
 #[derive(Clone, Debug, Eq, PartialEq)]

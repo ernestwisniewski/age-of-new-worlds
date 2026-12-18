@@ -1,15 +1,16 @@
 part of 'research_overlay.dart';
 
-/// Order and estimates come directly from the current recipient query.
+/// Rank the full set of scores without reordering the research catalog.
 final class _ResearchRecommendations extends StatelessWidget {
-  const _ResearchRecommendations({
+  _ResearchRecommendations({
     required this.options,
     required this.enabled,
     required this.onSelect,
     super.key,
-  });
+  }) : _cards = researchRecommendationCards(options.recommendations);
 
   final ResearchOptionsView options;
+  final List<ResearchRecommendationView> _cards;
   final bool enabled;
   final ValueChanged<TechnologyIdView> onSelect;
 
@@ -23,7 +24,7 @@ final class _ResearchRecommendations extends StatelessWidget {
       );
       return ListView.builder(
         key: const ValueKey('research-recommendations'),
-        itemCount: (options.recommendations.length / columns).ceil(),
+        itemCount: (_cards.length / columns).ceil(),
         itemBuilder: (context, row) => Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -36,8 +37,8 @@ final class _ResearchRecommendations extends StatelessWidget {
   );
 
   Widget _card(BuildContext context, int index) {
-    if (index >= options.recommendations.length) return const SizedBox.shrink();
-    final recommendation = options.recommendations[index];
+    if (index >= _cards.length) return const SizedBox.shrink();
+    final recommendation = _cards[index];
     final option = options.options.firstWhere(
       (option) => option.technology == recommendation.technology,
     );

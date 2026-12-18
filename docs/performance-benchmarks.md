@@ -19,6 +19,24 @@ The reviewed baseline is `engine/quality/performance_baseline.json`. Generate a
 candidate with `make engine-performance-snapshot`; never install it without
 reviewing why each changed signature or ceiling differs.
 
+### Recipient queries, 2026-12-18
+
+Client API 50 changes the version in 97 client responses and six activity
+responses. Across 300 workloads those were the only signature changes. Sample
+counts, payload sizes and domain work counters held steady. Checking 124
+allocation changes against an API 49 run showed three sources of movement.
+
+- A cache key now distinguishes the selected coordinates and proposed toggle
+  for a founding preview. Cache storage changes even for other query kinds.
+- Research scores cover every available technology. Repeated player projections
+  in AI simulations accumulate the cost of the new list. The largest measured
+  increase was 10,304 bytes in a 64-unit search and execution workload.
+- Founding validation reuses the connected component for duplicate detection.
+  The seven direct founding workloads each saved two allocations and 120 bytes.
+
+The review updates measured counters where they changed. Unrelated limits
+remain in place.
+
 ### Unit order priority review, 2026-12-18
 
 Client API 49 replaces the exclusive toolbar mode with independent worker

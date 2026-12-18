@@ -1,4 +1,4 @@
-//! Manual turn-work ordering and recipient disclosure from the reference turn reducer.
+//! Manual turn work retains canonical state order and recipient-safe unit facts.
 use aonw_content::RulesetDefinition;
 use aonw_domain::{
     City, CityProductionQueue, CityProductionTarget, FogOfWarState, GameState, HexCoord,
@@ -16,7 +16,7 @@ mod support;
 use support::{city_id, map, player, state, unit};
 
 #[test]
-fn orders_combat_then_workers_then_other_units_cities_and_research() {
+fn exposes_combat_and_sight_facts_without_prioritizing_units() {
     let map = map(20, 4);
     let actor = player("player-1");
     let world = state(
@@ -42,19 +42,28 @@ fn orders_combat_then_workers_then_other_units_cities_and_research() {
     assert_eq!(
         targets(&result),
         [
-            "unit:near",
             "unit:far",
-            "unit:worker",
             "unit:merchant",
+            "unit:near",
+            "unit:worker",
             "city:idle",
             "research"
+        ]
+    );
+    assert_eq!(
+        unit_facts(&result),
+        [
+            ("far", true, false),
+            ("merchant", false, false),
+            ("near", true, true),
+            ("worker", false, false),
         ]
     );
     assert_eq!(world, before);
 }
 
 #[test]
-fn hidden_foreign_units_cannot_reorder_manual_work() {
+fn only_disclosed_foreign_units_affect_sight_facts_and_never_canonical_order() {
     let map = map(20, 3);
     let actor = player("player-1");
     let world = state(
@@ -85,9 +94,14 @@ fn hidden_foreign_units_cannot_reorder_manual_work() {
         .expect("fog"),
         ResearchState::default(),
     );
+    let hidden_work = inspect(&hidden, &map);
     assert_eq!(
-        targets(&inspect(&hidden, &map)),
+        targets(&hidden_work),
         ["unit:first", "unit:second", "research"]
+    );
+    assert_eq!(
+        unit_facts(&hidden_work),
+        [("first", true, false), ("second", true, false)]
     );
     let visible = rebuild(
         &world,
@@ -98,9 +112,11 @@ fn hidden_foreign_units_cannot_reorder_manual_work() {
         .expect("fog"),
         ResearchState::default(),
     );
+    let visible_work = inspect(&visible, &map);
+    assert_eq!(targets(&visible_work), targets(&hidden_work));
     assert_eq!(
-        targets(&inspect(&visible, &map)),
-        ["unit:second", "unit:first", "research"]
+        unit_facts(&visible_work),
+        [("first", true, false), ("second", true, true)]
     );
     let other = GameEngine::pending_turn_actions(
         &world,
@@ -267,7 +283,7 @@ fn inactive_submitted_removed_and_terminal_players_cannot_activate_work() {
             .expect("inactive state");
         let result = inspect(&changed, &map);
         assert!(!result.can_activate);
-        assert!(!aonw_engine::can_offer_end_turn(&changed, &actor));
+        assert!(!aonw_engine::end_turn_eligible(&changed, &actor));
         assert!(!result.actions.is_empty());
     }
     let outcome = GameOutcome::try_new(
@@ -282,6 +298,7 @@ fn inactive_submitted_removed_and_terminal_players_cannot_activate_work() {
         .try_build()
         .expect("finished state");
     assert!(!inspect(&finished, &map).can_activate);
+    assert!(!aonw_engine::end_turn_eligible(&finished, &actor));
 }
 
 fn inspect(world: &GameState, map: &aonw_content::MapDefinition) -> PendingTurnActions {
@@ -292,6 +309,22 @@ fn inspect(world: &GameState, map: &aonw_content::MapDefinition) -> PendingTurnA
     )
     .expect("pending work")
 }
+fn unit_facts(result: &PendingTurnActions) -> Vec<(&str, bool, bool)> {
+    result
+        .actions
+        .iter()
+        .filter_map(|value| match value {
+            PendingTurnAction::Unit {
+                unit_id,
+                has_base_attack,
+                sees_foreign_unit,
+                ..
+            } => Some((unit_id.as_str(), *has_base_attack, *sees_foreign_unit)),
+            _ => None,
+        })
+        .collect()
+}
+
 fn targets(result: &PendingTurnActions) -> Vec<String> {
     result
         .actions
@@ -342,36 +375,29 @@ fn builder(world: &GameState) -> aonw_domain::GameStateBuilder {
 }
 
 #[test]
-fn end_turn_affordance_allows_undoable_skip_but_not_an_open_workflow() {
+fn end_turn_eligibility_is_independent_of_pending_interactions() {
     use aonw_domain::PendingInteraction;
     let map = map(3, 3);
     let actor = player("player-1");
     let unit = unit("unit", &actor, UnitKind::Warrior, HexCoord::new(0, 0)).after_skip_turn();
-    let choices = [
-        (None, true),
-        (
-            Some(PendingInteraction::ResearchSelection {
-                owner_player_id: actor.clone(),
-            }),
-            false,
-        ),
-        (
-            Some(PendingInteraction::UnitTurnSkip {
-                owner_player_id: actor.clone(),
-                unit_id: unit.id().clone(),
-                restore_movement: MovementUnits::new(10),
-            }),
-            true,
-        ),
-    ];
-    for (pending, expected) in choices {
+    for pending in [
+        None,
+        Some(PendingInteraction::ResearchSelection {
+            owner_player_id: actor.clone(),
+        }),
+        Some(PendingInteraction::UnitTurnSkip {
+            owner_player_id: actor.clone(),
+            unit_id: unit.id().clone(),
+            restore_movement: MovementUnits::new(10),
+        }),
+    ] {
         let world = state(
             &map,
             vec![unit.clone()],
             vec![],
             InteractionState::new(None, pending),
         );
-        assert_eq!(aonw_engine::can_offer_end_turn(&world, &actor), expected);
-        assert!(!aonw_engine::can_offer_end_turn(&world, &player("absent")));
+        assert!(aonw_engine::end_turn_eligible(&world, &actor));
+        assert!(!aonw_engine::end_turn_eligible(&world, &player("absent")));
     }
 }

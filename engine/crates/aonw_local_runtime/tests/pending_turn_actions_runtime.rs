@@ -28,7 +28,8 @@ fn pending_work_is_read_only_cached_and_scoped_to_the_hot_seat_actor() {
     assert_eq!(
         value["response"]["result"]["actions"],
         json!([
-            {"type":"unit", "unitId":"unit-0", "coordinate":{"col":0,"row":0}},
+            {"type":"unit", "unitId":"unit-0", "coordinate":{"col":0,"row":0},
+             "hasBaseAttack":true, "seesForeignUnit":false},
             {"type":"cityProduction", "cityId":"capital", "coordinate":{"col":0,"row":1}},
             {"type":"research"},
         ])
@@ -47,7 +48,8 @@ fn pending_work_is_read_only_cached_and_scoped_to_the_hot_seat_actor() {
     assert_eq!(
         value["response"]["result"]["actions"],
         json!([
-            {"type":"unit", "unitId":"unit-3", "coordinate":{"col":3,"row":0}},
+            {"type":"unit", "unitId":"unit-3", "coordinate":{"col":3,"row":0},
+             "hasBaseAttack":true, "seesForeignUnit":false},
             {"type":"research"},
         ])
     );

@@ -1,10 +1,14 @@
+import 'dart:async';
 import 'dart:io';
 
-import 'package:aonw_flutter/features/cities/application/city_session_port.dart';
+import 'package:aonw_flutter/features/cities/application/city_workflow.dart';
 import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
 import 'package:aonw_flutter/features/local_game/application/local_game_catalog.dart';
 import 'package:aonw_flutter/features/local_game/application/local_game_session_port.dart';
+import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/infrastructure/engine_game_session_gateway.dart';
+import 'package:aonw_flutter/features/map/read_model/map_scene.dart';
+import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/production/application/production_session_port.dart';
 import 'package:aonw_flutter/features/production/read_model/production_view.dart';
@@ -53,10 +57,8 @@ void main() {
           ]),
         );
       }
-      final founding = await _startFounding(
-        gateway.capabilities.cities,
-        scene.player,
-      );
+      final founding = await _startFounding(gateway, scene);
+      await _roundTripFounding(gateway, entry, founding);
       final next = await _playRound(gateway, founding);
       final queued = await _produceWorker(
         gateway.capabilities.production,
@@ -120,31 +122,134 @@ Future<void> _restoreHotseat(LocalGameCatalogEntryView entry) async {
 }
 
 Future<PlayerMapView> _startFounding(
-  CitySessionPort cities,
-  PlayerMapView player,
+  EngineGameSessionGateway gateway,
+  MapScene scene,
 ) async {
-  final id = '${player.actorPlayerId}-settler';
-  final settler = player.controlledUnitById(id)!;
+  final id = '${scene.player.actorPlayerId}-settler';
+  final settler = scene.player.controlledUnitById(id)!;
   expect(settler.canOfferCityFounding, isTrue);
-  final options = await cities.cityFoundingOptions(
-    expectedRevision: player.stamp.revision,
-    founderUnitId: id,
+  final workflow = CityWorkflow(
+    session: gateway.capabilities.cities,
+    diagnosticReporter: (code, error, stack) => fail('$code $error\n$stack'),
   );
-  expect(options.center, settler.coordinate);
-  final controlled = [
-    ...options.selectedControlledHexes,
-    ...options.availableControlledHexes.take(
-      options.requiredControlledHexes - options.selectedControlledHexes.length,
+  final ready = GameSessionReady.initial(scene);
+  var state = ready.withInteraction(
+    ready.interaction.copyWith(
+      selected: settler.coordinate,
+      selectedUnitId: id,
     ),
-  ];
-  expect(controlled, hasLength(options.requiredControlledHexes));
-  final result = await cities.executeCityAction(
-    expectedRevision: player.stamp.revision,
-    action: FoundCityActionView(founderUnitId: id, controlledHexes: controlled),
   );
-  expect(result.accepted, isTrue, reason: result.rejectionCode?.name);
-  expect(result.player!.controlledUnitById(id)?.cityFoundingRemainingTurns, 1);
-  return result.player!;
+
+  Future<void> run(void Function(CityStatePublisher publish) dispatch) async {
+    final done = Completer<void>();
+    dispatch((next) {
+      state = next;
+      final city = next.interaction.city;
+      if (city == null || (!city.loading && !city.commandPending)) {
+        done.complete();
+      }
+    });
+    await done.future.timeout(const Duration(seconds: 5));
+    expect(state.interaction.city?.failure, isNull);
+  }
+
+  Future<CityFoundingOptionsView> preview([MapHexCoordinate? toggle]) async {
+    await run((publish) {
+      if (toggle == null) {
+        workflow.openFounding(
+          founderUnitId: id,
+          readState: () => state,
+          publish: publish,
+          isDisposed: () => false,
+        );
+      } else {
+        workflow.toggleFoundingHex(
+          coordinate: toggle,
+          readState: () => state,
+          publish: publish,
+          isDisposed: () => false,
+        );
+      }
+    });
+    final options = state.interaction.city!.foundingOptions!;
+    expect(options.stamp.stateDigest, scene.player.stamp.stateDigest);
+    expect(options.stamp.revision, scene.player.stamp.revision);
+    return options;
+  }
+
+  final before = await gateway.saveSession.exportSaveDocument();
+  final initial = await preview();
+  expect(initial.center, settler.coordinate);
+  expect(initial.selectedControlledHexes, isEmpty);
+  expect(initial.canConfirm, isFalse);
+  final bridge = initial.availableControlledHexes.first;
+  final first = await preview(bridge);
+  expect(first.selectedControlledHexes, [bridge]);
+  expect(first.canConfirm, isFalse);
+  final outer = first.availableControlledHexes.firstWhere(
+    (hex) => !initial.availableControlledHexes.contains(hex),
+  );
+  final complete = await preview(outer);
+  expect(complete.selectedControlledHexes, unorderedEquals([bridge, outer]));
+  expect(complete.canConfirm, isTrue);
+  final pruned = await preview(bridge);
+  expect(pruned.selectedControlledHexes, isEmpty);
+  expect(pruned.canConfirm, isFalse);
+
+  await preview(bridge);
+  workflow.cancelFounding(
+    readState: () => state,
+    publish: (next) => state = next,
+  );
+  expect(state.interaction.city, isNull);
+  expect(state.interaction.selectedUnitId, id);
+  expect((await preview()).selectedControlledHexes, isEmpty);
+  expect(await gateway.saveSession.exportSaveDocument(), before);
+
+  await preview(bridge);
+  expect((await preview(outer)).canConfirm, isTrue);
+  await run(
+    (publish) => workflow.confirmFounding(
+      readState: () => state,
+      publish: publish,
+      isDisposed: () => false,
+    ),
+  );
+  expect(state.interaction.city, isNull);
+  expect(state.recipient.controlledUnitById(id)?.cityFoundingRemainingTurns, 1);
+  return state.recipient;
+}
+
+Future<void> _roundTripFounding(
+  EngineGameSessionGateway gateway,
+  LocalGameCatalogEntryView entry,
+  PlayerMapView founding,
+) async {
+  final reopened = EngineGameSessionGateway(assets: _FileAssetBundle());
+  try {
+    final save = await gateway.saveSession.exportSaveDocument();
+    final restored = await reopened.saveSession.openSaveDocument(
+      assets: entry.assets,
+      document: save,
+    );
+    expect(restored.player.stamp.stateDigest, founding.stamp.stateDigest);
+    expect(await reopened.saveSession.exportSaveDocument(), save);
+
+    final replay = await reopened.replaySession.openReplayDocument(
+      assets: entry.assets,
+      document: await gateway.replaySession.exportReplayDocument(),
+    );
+    expect(replay.entryCount, 1);
+    final finalFrame = await reopened.replaySession.seekReplay(
+      replay.entryCount,
+    );
+    expect(
+      finalFrame.scene.player.stamp.stateDigest,
+      founding.stamp.stateDigest,
+    );
+  } finally {
+    await reopened.close();
+  }
 }
 
 Future<PlayerMapView> _playRound(

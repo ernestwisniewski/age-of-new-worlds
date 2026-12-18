@@ -243,7 +243,15 @@ fn assert_research_choices(
     recommendations: &[aonw_contracts::client::ResearchRecommendationDto],
 ) {
     assert_eq!(options.len(), 54);
-    assert_eq!(recommendations.len(), 3);
+    assert!(
+        recommendations
+            .iter()
+            .map(|entry| entry.technology_id)
+            .eq(options
+                .iter()
+                .filter(|option| option.availability == TechnologyAvailabilityDto::Available)
+                .map(|option| option.technology_id))
+    );
     for recommendation in recommendations {
         assert!(options.iter().any(
             |option| option.technology_id == recommendation.technology_id

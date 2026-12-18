@@ -34,8 +34,9 @@ void main() {
     () {
       final city = CityState(
         founderUnitId: 'preview-commander',
-        foundingOptions: testCityFoundingOptionsView(),
-        foundingSelection: const [(col: 0, row: 1)],
+        foundingOptions: testCityFoundingOptionsView(
+          selectedControlledHexes: const [(col: 0, row: 1)],
+        ),
       );
       final available = project(city, (col: 1, row: 0))!;
       expect(available.kind, MapTargetFeedbackKind.founding);
@@ -119,8 +120,9 @@ void main() {
     );
     final founding = CityState(
       founderUnitId: 'preview-commander',
-      foundingOptions: testCityFoundingOptionsView(),
-      foundingSelection: const [(col: 0, row: 1)],
+      foundingOptions: testCityFoundingOptionsView(
+        selectedControlledHexes: const [(col: 0, row: 1)],
+      ),
     );
     expect(project(founding, (col: 0, row: 1), player: player), isNull);
     final expansion = CityState(

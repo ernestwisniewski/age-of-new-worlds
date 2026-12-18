@@ -12,8 +12,8 @@ pub use map::{
     MapViewDto,
 };
 pub use request::{
-    ClientAiRuntimeProfileDto, ClientCommandDto, ClientFogModeDto, ClientQueryDto,
-    ClientRequestBodyDto, ClientRequestDto,
+    CityFoundingPreviewDto, ClientAiRuntimeProfileDto, ClientCommandDto, ClientFogModeDto,
+    ClientQueryDto, ClientRequestBodyDto, ClientRequestDto,
 };
 pub use response::{
     ActivityTimelinePointDto, AutoExploreOptionDto, BuildingProductionDetailsDto,
@@ -59,7 +59,7 @@ pub use response::{
 };
 
 /// The only client protocol version accepted by this build.
-pub const CLIENT_API_VERSION: u16 = 49;
+pub const CLIENT_API_VERSION: u16 = 50;
 pub use response::ResourceExchangeOfferDto;
 
 /// Largest command series carried by one observed AI response.

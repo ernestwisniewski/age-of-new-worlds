@@ -113,10 +113,12 @@ fn city_query(query: ClientQueryDto) -> Result<RuntimeQuery, ClientDecodeError> 
         ClientQueryDto::CityFoundingOptions {
             expected_revision,
             founder_unit_id,
+            draft,
         } => Ok(RuntimeQuery::CityFoundingOptions(
             CityFoundingOptionsRequest {
                 expected_revision,
                 founder_unit_id: decode_unit_id(founder_unit_id)?,
+                draft: draft.map(Into::into),
             },
         )),
         ClientQueryDto::CityWorkedHexOptions {

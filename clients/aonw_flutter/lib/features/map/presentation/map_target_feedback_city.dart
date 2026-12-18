@@ -21,7 +21,7 @@ extension _CityTargetFeedback on _TargetFeedbackContext {
         city.founderUnitId != options.founderUnitId) {
       return feedback(kind);
     }
-    if (city.commandPending) {
+    if (city.loading || city.commandPending) {
       return feedback(kind, status: MapTargetFeedbackStatus.pending);
     }
     if (coordinate == options.center ||

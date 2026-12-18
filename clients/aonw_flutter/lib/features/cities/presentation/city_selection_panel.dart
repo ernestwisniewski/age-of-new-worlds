@@ -203,7 +203,7 @@ final class _FoundingEditor extends StatelessWidget {
   Widget build(BuildContext context) {
     final copy = CityCopy.of(context);
     final choices = <MapHexCoordinate>{
-      ...options.selectedControlledHexes,
+      ...state.foundingSelection,
       ...options.availableControlledHexes,
     }.toList(growable: false);
     return Column(
@@ -222,27 +222,18 @@ final class _FoundingEditor extends StatelessWidget {
               FilterChip(
                 label: Text('${coordinate.col}, ${coordinate.row}'),
                 selected: state.foundingSelection.contains(coordinate),
-                onSelected: enabled ? (_) => onToggle(coordinate) : null,
+                onSelected: enabled && !state.loading
+                    ? (_) => onToggle(coordinate)
+                    : null,
               ),
           ],
         ),
         if (showActions)
-          Wrap(
-            spacing: AonwSpacing.xs,
-            runSpacing: AonwSpacing.xs,
-            children: [
-              CityFoundingConfirmation(
-                state: state,
-                enabled: enabled,
-                onConfirm: onConfirm,
-              ),
-              OutlinedButton.icon(
-                key: const ValueKey('cancel-city-founding'),
-                onPressed: enabled ? onCancel : null,
-                icon: const Icon(Icons.close),
-                label: Text(copy.text(CityText.foundingCancel)),
-              ),
-            ],
+          CityFoundingConfirmation(
+            state: state,
+            enabled: enabled,
+            onConfirm: onConfirm,
+            onCancel: onCancel,
           ),
       ],
     );

@@ -1,4 +1,5 @@
 import 'package:aonw_flutter/design_system/aonw_theme.dart';
+import 'package:aonw_flutter/design_system/widgets/aonw_toolbar_button.dart';
 import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
@@ -21,6 +22,41 @@ void main() {
       await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
     }
   });
+  testWidgets(
+    'a reopened founding preview ignores old toggle, flag and cancel callbacks',
+    (tester) async {
+      final fixture = ConstructionDecisionFixture(founding: true);
+      addTearDown(fixture.controller.dispose);
+      await _pumpScreen(tester, fixture, const Size(390, 844));
+      await fixture.open(tester);
+      final submit = tester
+          .widget<AonwToolbarButton>(_key(fixture.confirmKey))
+          .onPressed!;
+      final cancel = tester
+          .widget<AonwToolbarButton>(_key(fixture.cancelKey))
+          .onPressed!;
+      final toggle = tester
+          .widget<FilterChip>(find.widgetWithText(FilterChip, '1, 0'))
+          .onSelected!;
+      cancel();
+      await tester.pumpAndSettle();
+      await fixture.open(tester);
+      final reopened =
+          (fixture.controller.state as GameSessionReady).interaction.city!;
+      final queries = fixture.session.cityFoundingOptionCalls;
+      toggle(false);
+      submit();
+      cancel();
+      await tester.pump();
+      expect(fixture.session.cityFoundingOptionCalls, queries);
+      expect(
+        (fixture.controller.state as GameSessionReady).interaction.city,
+        same(reopened),
+      );
+      expect(fixture.session.cityCommandCalls, 0);
+    },
+  );
+
   for (final size in [
     const Size(320, 568),
     const Size(390, 844),
@@ -52,7 +88,9 @@ void main() {
           await fixture.open(tester);
           await _collapse(tester);
           expect(confirm.hitTestable(), findsOneWidget);
-          final submit = tester.widget<ButtonStyleButton>(confirm).onPressed!;
+          final submit = founding
+              ? tester.widget<AonwToolbarButton>(confirm).onPressed!
+              : tester.widget<ButtonStyleButton>(confirm).onPressed!;
           // Two activations in one event turn must share the coordinator's guard.
           submit();
           submit();

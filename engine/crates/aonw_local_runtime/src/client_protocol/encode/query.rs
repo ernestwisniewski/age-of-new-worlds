@@ -12,8 +12,8 @@ use aonw_contracts::client::{
     WorkerImprovementOptionDto, YieldValueDto,
 };
 use aonw_engine::{
-    CityExpansionOptions, CityFoundingOptions, CityWorkedHexOptions, CityYieldBreakdown,
-    CityYieldContributionKind, StrategicResourceProjection, YieldValue,
+    CityExpansionOptions, CityWorkedHexOptions, CityYieldBreakdown, CityYieldContributionKind,
+    StrategicResourceProjection, YieldValue,
 };
 
 use crate::{RuntimeQueryResult, SessionStamp};
@@ -45,10 +45,9 @@ pub(crate) fn query_result(value: &RuntimeQueryResult) -> ClientQueryResultDto {
             stamp: value_stamp,
             options,
         } => encode_research_options(*value_stamp, options),
-        RuntimeQueryResult::CityFoundingOptions {
-            stamp: value_stamp,
-            options,
-        } => city_founding_options(*value_stamp, options),
+        RuntimeQueryResult::CityFoundingOptions { stamp, options } => {
+            aonw_contract_mapping::encode_city_founding_options(*stamp, options)
+        }
         RuntimeQueryResult::CityWorkedHexOptions {
             stamp: value_stamp,
             options,
@@ -241,37 +240,6 @@ fn worker_options(
         can_assign: options.can_assign(),
         can_build_road: options.can_build_road(),
         automation: options.automation().map(encode_worker_automation_option),
-    }
-}
-
-fn city_founding_options(
-    value_stamp: SessionStamp,
-    options: &CityFoundingOptions,
-) -> ClientQueryResultDto {
-    ClientQueryResultDto::CityFoundingOptions {
-        stamp: encode_client_stamp(value_stamp),
-        founder_unit_id: options.founder_unit_id().as_str().to_owned(),
-        center: coordinate(options.center()),
-        selected_controlled_hexes: options
-            .selected_controlled_hexes()
-            .iter()
-            .copied()
-            .map(coordinate)
-            .collect(),
-        available_controlled_hexes: options
-            .available_controlled_hexes()
-            .iter()
-            .copied()
-            .map(coordinate)
-            .collect(),
-        ranked_available_controlled_hexes: options
-            .ranked_available_controlled_hexes()
-            .iter()
-            .copied()
-            .map(coordinate)
-            .collect(),
-        required_controlled_hexes: options.required_controlled_hexes(),
-        maximum_radius: options.maximum_radius(),
     }
 }
 

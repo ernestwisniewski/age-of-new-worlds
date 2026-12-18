@@ -50,23 +50,10 @@ final class CityWorkflow {
   }) {
     final ready = _selectedUnit(readState(), founderUnitId);
     if (ready == null || ready.interaction.city?.commandPending == true) return;
-    publish(
-      ready.withInteraction(
-        ready.interaction.copyWith(
-          moveTargeting: false,
-          city: CityState(
-            founderUnitId: founderUnitId,
-            loading: true,
-            correlationId: ++_correlationId,
-          ),
-          clearRoute: true,
-          clearCombat: true,
-        ),
-      ),
-    );
     unawaited(
       _founding(
-        founderUnitId: founderUnitId,
+        ready: ready,
+        draft: CityState(founderUnitId: founderUnitId),
         readState: readState,
         publish: publish,
         isDisposed: isDisposed,
@@ -78,6 +65,7 @@ final class CityWorkflow {
     required MapHexCoordinate coordinate,
     required CityStateReader readState,
     required CityStatePublisher publish,
+    required CityDisposed isDisposed,
   }) {
     final state = readState();
     if (state is! GameSessionReady) return;
@@ -86,24 +74,20 @@ final class CityWorkflow {
     if (city == null ||
         options == null ||
         city.loading ||
-        city.commandPending) {
+        city.commandPending ||
+        !_currentFounding(state, options) ||
+        !(options.selectedControlledHexes.contains(coordinate) ||
+            options.availableControlledHexes.contains(coordinate))) {
       return;
     }
-    final allowed = <MapHexCoordinate>{
-      ...options.selectedControlledHexes,
-      ...options.availableControlledHexes,
-    };
-    if (!allowed.contains(coordinate)) return;
-    final selection = [...city.foundingSelection];
-    selection.contains(coordinate)
-        ? selection.remove(coordinate)
-        : selection.add(coordinate);
-    if (selection.length > options.requiredControlledHexes) return;
-    publish(
-      state.withInteraction(
-        state.interaction.copyWith(
-          city: city.copyWith(foundingSelection: selection, clearFailure: true),
-        ),
+    unawaited(
+      _founding(
+        ready: state,
+        draft: city,
+        toggle: coordinate,
+        readState: readState,
+        publish: publish,
+        isDisposed: isDisposed,
       ),
     );
   }
@@ -133,7 +117,8 @@ final class CityWorkflow {
     if (city == null ||
         options == null ||
         city.commandPending ||
-        city.foundingSelection.length != options.requiredControlledHexes) {
+        city.loading ||
+        !options.canConfirm) {
       return;
     }
     execute(

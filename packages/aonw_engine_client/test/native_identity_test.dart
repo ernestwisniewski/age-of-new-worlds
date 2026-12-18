@@ -35,13 +35,13 @@ void main() {
     expect(identity.isCompatible, isFalse);
   });
 
-  test('rejects the preceding API48 contract', () {
+  test('rejects the preceding API49 contract', () {
     final identity = AonwNativeIdentity.evaluate(
       runtimeAvailable: true,
-      clientApiVersion: 48,
+      clientApiVersion: 49,
       buildIdentity: aonwExpectedNativeBuildIdentity,
     );
-    expect(aonwClientApiVersion, 49);
+    expect(aonwClientApiVersion, 50);
     expect(identity.status, AonwNativeIdentityStatus.contractMismatch);
   });
 

@@ -26,7 +26,8 @@ void main() {
         stamp: scene.player.stamp,
         founderUnitId: founder.id,
         center: founder.coordinate,
-        selectedControlledHexes: const [],
+        selectedControlledHexes: const [(col: 1, row: 0)],
+        canConfirm: false,
         availableControlledHexes: const [
           (col: 1, row: 0),
           (col: 0, row: 1),
@@ -43,7 +44,6 @@ void main() {
       final city = CityState(
         founderUnitId: founder.id,
         foundingOptions: options,
-        foundingSelection: const [(col: 1, row: 0)],
       );
 
       game.replaceScene(_snapshot(scene, city));
@@ -70,7 +70,20 @@ void main() {
         _snapshot(
           scene,
           city.copyWith(
-            foundingSelection: const [(col: 1, row: 0), (col: 0, row: 1)],
+            foundingOptions: CityFoundingOptionsView(
+              stamp: options.stamp,
+              founderUnitId: options.founderUnitId,
+              center: options.center,
+              selectedControlledHexes: const [
+                (col: 1, row: 0),
+                (col: 0, row: 1),
+              ],
+              availableControlledHexes: const [],
+              rankedAvailableControlledHexes: const [],
+              maximumRadius: 2,
+              requiredControlledHexes: 2,
+              canConfirm: true,
+            ),
           ),
         ),
       );

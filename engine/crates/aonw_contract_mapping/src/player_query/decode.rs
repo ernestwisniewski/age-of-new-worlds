@@ -1,10 +1,9 @@
 use aonw_contracts::client::ClientQueryDto;
 use aonw_domain::HexCoord;
 use aonw_engine::{
-    CityExpansionOptionsQuery, CityFoundingOptionsQuery, CityWorkedHexOptionsQuery, CityYieldQuery,
-    CombatPreviewQuery, GameQuery, ProductionOptionsQuery, ReachableMovementQuery,
-    StrategicResourceProjectionQuery, TerrainMovementQuery, UnitLogisticsOptionsQuery,
-    WorkerOptionsQuery,
+    CityExpansionOptionsQuery, CityWorkedHexOptionsQuery, CityYieldQuery, CombatPreviewQuery,
+    GameQuery, ProductionOptionsQuery, ReachableMovementQuery, StrategicResourceProjectionQuery,
+    TerrainMovementQuery, UnitLogisticsOptionsQuery, WorkerOptionsQuery,
 };
 
 use super::{PlayerQueryMappingError, city_id, unit_id};
@@ -17,11 +16,14 @@ pub(super) fn city<R>(
         ClientQueryDto::CityFoundingOptions {
             expected_revision,
             founder_unit_id,
+            draft,
         } => {
-            let unit = unit_id(founder_unit_id)?;
-            Ok(execute(GameQuery::CityFoundingOptions(
-                CityFoundingOptionsQuery::new(expected_revision, &unit),
-            )))
+            let request = super::CityFoundingOptionsRequest {
+                expected_revision,
+                founder_unit_id: unit_id(founder_unit_id)?,
+                draft: draft.map(Into::into),
+            };
+            Ok(execute(GameQuery::CityFoundingOptions(request.as_query())))
         }
         ClientQueryDto::CityWorkedHexOptions {
             expected_revision,

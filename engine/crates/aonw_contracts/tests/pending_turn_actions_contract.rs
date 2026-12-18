@@ -65,6 +65,11 @@ fn turn_action_types_scalars_and_versions_fail_closed() {
             json!("futureAction"),
         ),
         ("/outcome/response/result/actions/0/unitId", json!(3)),
+        ("/outcome/response/result/actions/0/hasBaseAttack", json!(1)),
+        (
+            "/outcome/response/result/actions/0/seesForeignUnit",
+            Value::Null,
+        ),
         ("/outcome/response/result/actions/1/cityId", Value::Null),
         ("/outcome/response/result/canActivate", json!(1)),
         ("/outcome/response/result/actions", Value::Null),

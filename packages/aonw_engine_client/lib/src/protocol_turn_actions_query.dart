@@ -42,10 +42,17 @@ sealed class AonwPendingTurnAction {
           'type',
           'unitId',
           'coordinate',
+          'hasBaseAttack',
+          'seesForeignUnit',
         }, 'unit turn action');
         return AonwPendingUnitTurnAction(
           unitId: readString(value['unitId'], 'turn action unit id'),
           coordinate: AonwCoordinate.fromJson(value['coordinate']),
+          hasBaseAttack: readBool(value['hasBaseAttack'], 'unit base attack'),
+          seesForeignUnit: readBool(
+            value['seesForeignUnit'],
+            'foreign unit sight',
+          ),
         );
       case 'cityProduction':
         requireKeys(value, const {
@@ -70,9 +77,13 @@ final class AonwPendingUnitTurnAction extends AonwPendingTurnAction {
   const AonwPendingUnitTurnAction({
     required this.unitId,
     required this.coordinate,
+    required this.hasBaseAttack,
+    required this.seesForeignUnit,
   });
   final String unitId;
   final AonwCoordinate coordinate;
+  final bool hasBaseAttack;
+  final bool seesForeignUnit;
 }
 
 final class AonwPendingCityProductionTurnAction extends AonwPendingTurnAction {

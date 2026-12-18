@@ -5,6 +5,7 @@ import 'package:aonw_flutter/features/cities/application/city_session_port.dart'
 import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
+import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/map_test_fixture.dart';
@@ -74,6 +75,8 @@ final class _DelayedFoundingSession implements CitySessionPort {
   Future<CityFoundingOptionsView> cityFoundingOptions({
     required int expectedRevision,
     required String founderUnitId,
+    List<MapHexCoordinate>? selectedControlledHexes,
+    MapHexCoordinate? toggle,
   }) {
     final request = Completer<CityFoundingOptionsView>();
     requests.add(request);

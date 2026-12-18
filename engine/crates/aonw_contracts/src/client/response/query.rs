@@ -155,13 +155,13 @@ pub enum ClientQueryResultDto {
         /// Discovered tiles outside known city territory.
         growth_tiles: Vec<CoordinateDto>,
     },
-    /// Manual turn work in engine-owned navigation order.
+    /// Manual turn work and recipient-visible unit facts.
     PendingTurnActions {
         /// Identity of the queried state.
         stamp: ClientSessionStampDto,
         /// Whether the actor may activate work or the normal turn action.
         can_activate: bool,
-        /// Ordered focus targets; an empty list does not bypass command validation.
+        /// Pending tasks in canonical order. Turn commands are validated separately.
         actions: Vec<super::PendingTurnActionDto>,
     },
     /// Actor-filtered profile of one map hex.
@@ -185,7 +185,7 @@ pub enum ClientQueryResultDto {
         science_yield: ScienceYieldBreakdownDto,
         /// Complete technology catalog in canonical order.
         options: Vec<ResearchOptionDto>,
-        /// At most three available choices in authoritative priority order.
+        /// Scores for every available choice, independent of display order.
         recommendations: Vec<super::ResearchRecommendationDto>,
     },
     /// Legal initial territory choices for one founder.
@@ -206,6 +206,8 @@ pub enum ClientQueryResultDto {
         required_controlled_hexes: u32,
         /// Maximum founding radius.
         maximum_radius: u32,
+        /// Whether the returned territory satisfies the founding rules.
+        can_confirm: bool,
     },
     /// Controlled, manual, and effective worked-city coordinates.
     CityWorkedHexOptions {

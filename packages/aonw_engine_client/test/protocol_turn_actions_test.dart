@@ -21,6 +21,8 @@ void main() {
       expect(result.actions, hasLength(3));
       final unit = result.actions[0] as AonwPendingUnitTurnAction;
       expect(unit.unitId, 'unit-0');
+      expect(unit.hasBaseAttack, isTrue);
+      expect(unit.seesForeignUnit, isFalse);
       expect((unit.coordinate.col, unit.coordinate.row), (0, 0));
       final city = result.actions[1] as AonwPendingCityProductionTurnAction;
       expect(city.cityId, 'capital');
@@ -69,6 +71,8 @@ void main() {
       ('outcome/response/result', 'actions', null),
       ('outcome/response/result/actions/0', 'type', 'futureAction'),
       ('outcome/response/result/actions/0', 'unitId', 3),
+      ('outcome/response/result/actions/0', 'hasBaseAttack', 1),
+      ('outcome/response/result/actions/0', 'seesForeignUnit', null),
       ('outcome/response/result/actions/1', 'cityId', null),
       ('outcome/response/result/actions/0/coordinate', 'col', 0.5),
     ]) {

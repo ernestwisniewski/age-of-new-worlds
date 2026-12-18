@@ -2,7 +2,7 @@ import '../../map/application/game_session_state.dart';
 import '../../map/read_model/pending_action_view.dart';
 import '../read_model/pending_turn_actions_view.dart';
 
-/// Locates the current UI focus in the engine's authoritative navigation order.
+/// Locates the current focus in the client's pending work list.
 int pendingTurnActionIndex(
   List<PendingTurnActionView> actions,
   GameSessionReady state,
@@ -22,7 +22,7 @@ int pendingTurnActionIndex(
   );
 }
 
-/// Advances the UI cursor through the order returned by the engine.
+/// Advances the cursor through the client's navigation order.
 PendingTurnActionView pendingTurnActionAfter(
   List<PendingTurnActionView> actions,
   GameSessionReady state,

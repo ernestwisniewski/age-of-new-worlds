@@ -98,11 +98,19 @@ pub(super) fn response() -> ClientResponseBodyDto {
 fn recommendations_require_explicit_nullable_estimates_and_closed_fields() {
     use aonw_contracts::client::ResearchRecommendationDto;
     let source = serde_json::json!({"technologyId": "agriculture", "score": 100,
+        "catalogColumn": 0, "catalogRow": 0,
         "turnsRemaining": null, "reasons": ["boost", "workerYields"]});
     let value: ResearchRecommendationDto =
         serde_json::from_value(source.clone()).expect("recommendation");
     assert_eq!(serde_json::to_value(value).expect("wire"), source);
-    for field in ["technologyId", "score", "turnsRemaining", "reasons"] {
+    for field in [
+        "technologyId",
+        "catalogColumn",
+        "catalogRow",
+        "score",
+        "turnsRemaining",
+        "reasons",
+    ] {
         let mut missing = source.clone();
         missing.as_object_mut().expect("object").remove(field);
         assert!(
@@ -113,6 +121,8 @@ fn recommendations_require_explicit_nullable_estimates_and_closed_fields() {
     for (field, invalid) in [
         ("extra", serde_json::json!(true)),
         ("reasons", serde_json::json!(["future"])),
+        ("catalogColumn", serde_json::json!(-1)),
+        ("catalogRow", serde_json::json!(256)),
         ("turnsRemaining", serde_json::json!(0)),
         ("turnsRemaining", serde_json::json!(-1)),
         ("turnsRemaining", serde_json::json!(u64::from(u32::MAX) + 1)),

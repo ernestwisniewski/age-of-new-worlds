@@ -17,6 +17,8 @@ enum CityText {
   foundingSelection,
   foundingConfirm,
   foundingCancel,
+  foundingLocked,
+  foundingIncomplete,
   executing,
   cityYield,
   food,

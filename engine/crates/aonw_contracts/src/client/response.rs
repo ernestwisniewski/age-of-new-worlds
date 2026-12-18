@@ -352,7 +352,7 @@ pub struct PlayerViewSnapshotDto {
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PlayerTurnLifecycleViewDto {
-    /// Whether end turn can be offered without abandoning an open workflow.
+    /// Whether the recipient has an active, unsubmitted turn in an ongoing match.
     pub can_end_turn: bool,
     /// Current lifecycle status of the recipient.
     pub own_state: Option<PlayerTurnStateDto>,

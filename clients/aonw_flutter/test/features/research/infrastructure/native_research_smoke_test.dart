@@ -18,7 +18,13 @@ void main() {
         expectedRevision: scene.player.stamp.revision,
       );
       expect(options.playerId, scene.player.actorPlayerId);
-      expect(options.recommendations, hasLength(3));
+      final choices = options.options.where(
+        (option) => option.availability == TechnologyAvailabilityView.available,
+      );
+      expect(
+        options.recommendations.map((entry) => entry.technology),
+        unorderedEquals(choices.map((option) => option.technology)),
+      );
       for (final recommendation in options.recommendations) {
         final option = options.options.singleWhere(
           (option) => option.technology == recommendation.technology,

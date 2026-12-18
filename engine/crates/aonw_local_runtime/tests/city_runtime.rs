@@ -12,9 +12,53 @@ use aonw_domain::{
 };
 use aonw_engine::{DomainEvent, ExecutionEvidence, TurnProcessor};
 use aonw_local_runtime::{
-    CityFoundingOptionsRequest, FoundCityRequest, LocalRuntime, OpenSession, RuntimeQuery,
-    RuntimeQueryResult, TurnCommandRequest,
+    CityFoundingOptionsRequest, CityFoundingPreview, FoundCityRequest, LocalRuntime, OpenSession,
+    RuntimeQuery, RuntimeQueryResult, TurnCommandRequest,
 };
+
+#[test]
+fn founding_cache_distinguishes_restored_selections_explicit_drafts_and_toggles() {
+    let (map, rules, state, actor, _) = fixture();
+    let mut runtime = LocalRuntime::default();
+    runtime
+        .open(OpenSession::from_state(map, rules, state, actor))
+        .expect("open");
+    let saved = runtime.export_save_json().expect("save");
+    let north = HexCoord::new(3, 2);
+    let west = HexCoord::new(2, 3);
+    let preview = |selected: &[HexCoord], toggle| {
+        Some(CityFoundingPreview {
+            selected_controlled_hexes: selected.into(),
+            toggle,
+        })
+    };
+    for (draft, expected, can_confirm) in [
+        (None, vec![north], false),
+        (preview(&[], None), vec![], false),
+        (preview(&[north], None), vec![north], false),
+        (preview(&[west], None), vec![west], false),
+        (preview(&[west], Some(north)), vec![west, north], true),
+        (preview(&[west], Some(west)), vec![], false),
+        (preview(&[west], Some(north)), vec![west, north], true),
+        (None, vec![north], false),
+    ] {
+        let request = RuntimeQuery::CityFoundingOptions(CityFoundingOptionsRequest {
+            expected_revision: 9,
+            founder_unit_id: unit_id("settler-1"),
+            draft,
+        });
+        let RuntimeQueryResult::CityFoundingOptions { options, .. } =
+            runtime.query(&request).expect("preview")
+        else {
+            panic!("expected founding options")
+        };
+        assert_eq!(options.selected_controlled_hexes(), expected);
+        assert_eq!(options.can_confirm(), can_confirm);
+    }
+    assert_eq!(runtime.query_cache_stats().hits, 2);
+    assert_eq!(runtime.query_cache_stats().misses, 6);
+    assert_eq!(runtime.export_save_json().expect("unchanged save"), saved);
+}
 
 #[test]
 fn founding_draft_save_reopen_completion_and_replay_are_exact() {
@@ -40,6 +84,7 @@ fn founding_draft_save_reopen_completion_and_replay_are_exact() {
             CityFoundingOptionsRequest {
                 expected_revision: 9,
                 founder_unit_id: founder_id.clone(),
+                draft: None,
             },
         ))
         .expect("draft options")

@@ -93,6 +93,7 @@ final class CityFoundingOptionsView {
     required List<MapHexCoordinate> rankedAvailableControlledHexes,
     required this.requiredControlledHexes,
     required this.maximumRadius,
+    required this.canConfirm,
   }) : selectedControlledHexes = List.unmodifiable(selectedControlledHexes),
        availableControlledHexes = List.unmodifiable(availableControlledHexes),
        rankedAvailableControlledHexes = List.unmodifiable(
@@ -107,6 +108,7 @@ final class CityFoundingOptionsView {
   final List<MapHexCoordinate> rankedAvailableControlledHexes;
   final int requiredControlledHexes;
   final int maximumRadius;
+  final bool canConfirm;
 }
 
 final class CityWorkedHexOptionsView {

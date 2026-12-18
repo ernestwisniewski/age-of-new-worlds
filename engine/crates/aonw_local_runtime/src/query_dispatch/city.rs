@@ -4,8 +4,8 @@ use crate::{
     RuntimeError, RuntimeQueryResult,
 };
 use aonw_engine::{
-    CityExpansionOptionsQuery, CityFoundingOptionsQuery, CityWorkedHexOptionsQuery, GameEngine,
-    GameQuery, MovementSearchWorkspace, QueryResult,
+    CityExpansionOptionsQuery, CityWorkedHexOptionsQuery, GameEngine, GameQuery,
+    MovementSearchWorkspace, QueryResult,
 };
 
 pub(super) fn dispatch_city_founding_query(
@@ -16,10 +16,7 @@ pub(super) fn dispatch_city_founding_query(
     let result = GameEngine::query_with_workspace(
         session.state(),
         session.context(),
-        GameQuery::CityFoundingOptions(CityFoundingOptionsQuery::new(
-            request.expected_revision,
-            &request.founder_unit_id,
-        )),
+        GameQuery::CityFoundingOptions(request.as_query()),
         workspace,
     )
     .map_err(RuntimeError::Query)?;

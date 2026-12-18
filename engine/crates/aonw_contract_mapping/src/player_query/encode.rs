@@ -36,7 +36,7 @@ pub(super) fn query_result(stamp: SessionStamp, value: &QueryResult) -> ClientQu
         }
         QueryResult::HexInspection(inspection) => super::encode_hex_inspection(stamp, inspection),
         QueryResult::ResearchOptions(options) => encode_research_options(stamp, options),
-        QueryResult::CityFoundingOptions(options) => city_founding_options(stamp, options),
+        QueryResult::CityFoundingOptions(options) => encode_city_founding_options(stamp, options),
         QueryResult::CityWorkedHexOptions(options) => city_worked_hex_options(stamp, options),
         QueryResult::CityExpansionOptions(options) => city_expansion_options(stamp, options),
         QueryResult::CityYield(breakdown) => city_yield(stamp, breakdown),
@@ -224,7 +224,9 @@ fn worker_options(stamp: SessionStamp, options: &WorkerOptions) -> ClientQueryRe
     }
 }
 
-fn city_founding_options(
+/// Encodes the same validated founding preview for local and online clients.
+#[must_use]
+pub fn encode_city_founding_options(
     stamp: SessionStamp,
     options: &CityFoundingOptions,
 ) -> ClientQueryResultDto {
@@ -252,6 +254,7 @@ fn city_founding_options(
             .collect(),
         required_controlled_hexes: options.required_controlled_hexes(),
         maximum_radius: options.maximum_radius(),
+        can_confirm: options.can_confirm(),
     }
 }
 

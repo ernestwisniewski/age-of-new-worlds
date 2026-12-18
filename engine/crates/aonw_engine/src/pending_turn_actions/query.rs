@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use aonw_domain::{FogVisibility, GameState, HexCoord, PlayerResearchState, Unit, UnitKind};
+use aonw_domain::{FogVisibility, GameState, HexCoord, PlayerResearchState, Unit};
 
 use super::{PendingTurnAction, PendingTurnActions, PendingTurnActionsQuery};
 use crate::{EngineContext, TechnologyAvailability, TechnologyUnlockQuery};
@@ -54,26 +54,20 @@ pub(super) fn pending(
         })
         .map(Unit::position)
         .collect::<BTreeSet<_>>();
-    let mut candidates = Vec::new();
-    for (index, unit) in state.units().iter().enumerate() {
+    let mut actions = Vec::new();
+    for unit in state.units() {
         if unit.owner_player_id() != actor || !needs_manual_order(unit) {
             continue;
         }
-        candidates.push((
-            category(context, unit)?,
-            !sees_foreign_unit(context, unit, &disclosed_foreign),
-            index,
-            unit,
-        ));
-    }
-    candidates.sort_by_key(|(category, no_enemy, index, _)| (*category, *no_enemy, *index));
-    let mut actions = candidates
-        .into_iter()
-        .map(|(_, _, _, unit)| PendingTurnAction::Unit {
+        let attack = crate::combat::unit_base_attack(context.ruleset(), unit)
+            .ok_or(PendingTurnActionsError::InvalidUnitStatistics)?;
+        actions.push(PendingTurnAction::Unit {
             unit_id: unit.id().clone(),
             coordinate: unit.position(),
-        })
-        .collect::<Vec<_>>();
+            has_base_attack: attack > 0,
+            sees_foreign_unit: sees_foreign_unit(context, unit, &disclosed_foreign),
+        });
+    }
     actions.extend(
         state
             .cities()
@@ -101,18 +95,6 @@ pub(super) fn pending(
 
 fn needs_manual_order(unit: &Unit) -> bool {
     crate::unit_work_state(unit) == crate::UnitWorkState::Ready
-}
-
-fn category(context: EngineContext<'_>, unit: &Unit) -> Result<u8, PendingTurnActionsError> {
-    let attack = crate::combat::unit_base_attack(context.ruleset(), unit)
-        .ok_or(PendingTurnActionsError::InvalidUnitStatistics)?;
-    Ok(if attack > 0 {
-        0
-    } else if matches!(unit.kind(), UnitKind::Worker | UnitKind::Settler) {
-        1
-    } else {
-        2
-    })
 }
 
 fn sees_foreign_unit(

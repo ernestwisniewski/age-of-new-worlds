@@ -53,7 +53,7 @@ final class _MapSelectionPanel extends StatelessWidget {
 
   final Object selectionIdentity;
   final MapHexCoordinate coordinate;
-  final ({Widget? confirmation, Widget cancel})? actions;
+  final ({Widget? confirmation, Widget? cancel})? actions;
   final bool readOnly;
   final MapInteractionState interaction;
   final VisibleUnitView? unit;

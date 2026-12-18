@@ -14,6 +14,7 @@ mod query_dispatch;
 mod session;
 mod turn_dispatch;
 
+pub use aonw_contract_mapping::{CityFoundingOptionsRequest, CityFoundingPreview};
 pub use aonw_projection::{
     CityFoundingDraftView, OwnedCityDetailsView, OwnedUnitDetailsView, PendingActionView,
     PlayerArtifactLocationView, PlayerArtifactView, PlayerCityView, PlayerDiplomacyView,
@@ -33,10 +34,10 @@ pub use persistence::{PersistenceError, ReplayVerification};
 pub use persistence_file::{PersistenceFileError, PersistenceFileStore, PersistenceRestoreSource};
 pub use query_cache::QueryCacheStats;
 pub use query_dispatch::{
-    AutoExploreOptionView, CityExpansionOptionsRequest, CityFoundingOptionsRequest,
-    CityPlanningRequest, CityWorkedHexOptionsRequest, CityYieldRequest, CombatPreviewRequest,
-    DetachmentOptionView, DiplomacyHistoryRequest, EmpireOverviewRequest, HexInspectionRequest,
-    MerchantDestinationView, MovementStepView, PendingTurnActionsRequest, ProductionDetailsRequest,
+    AutoExploreOptionView, CityExpansionOptionsRequest, CityPlanningRequest,
+    CityWorkedHexOptionsRequest, CityYieldRequest, CombatPreviewRequest, DetachmentOptionView,
+    DiplomacyHistoryRequest, EmpireOverviewRequest, HexInspectionRequest, MerchantDestinationView,
+    MovementStepView, PendingTurnActionsRequest, ProductionDetailsRequest,
     ProductionOptionsRequest, ReachableRequest, ReachableResult, ReachableTileView,
     ResearchOptionsRequest, ResourceTradeOffersRequest, RoutePlanRequest, RoutePlanResult,
     RuntimeQuery, RuntimeQueryResult, StrategicResourceProjectionRequest, UnitActionOptionsRequest,

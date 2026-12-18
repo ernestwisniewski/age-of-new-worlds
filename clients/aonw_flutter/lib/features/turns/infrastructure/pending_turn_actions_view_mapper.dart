@@ -24,21 +24,6 @@ final class PendingTurnActionsViewMapper {
         'Pending turn actions state identity is stale.',
       );
     }
-    final identities = <String>{};
-    final actions = <PendingTurnActionView>[];
-    for (final action in wire.actions) {
-      final identity = switch (action) {
-        AonwPendingUnitTurnAction(:final unitId) => 'unit:$unitId',
-        AonwPendingCityProductionTurnAction(:final cityId) => 'city:$cityId',
-        AonwPendingResearchTurnAction() => 'research',
-      };
-      if (!identities.add(identity)) {
-        throw const FormatException(
-          'Pending turn actions contain duplicate targets.',
-        );
-      }
-      actions.add(_action(action, map, player));
-    }
     return PendingTurnActionsView(
       stamp: SessionStampView(
         revision: stamp.revision,
@@ -48,25 +33,70 @@ final class PendingTurnActionsViewMapper {
       ),
       actorPlayerId: player.actorPlayerId,
       canActivate: wire.canActivate,
-      actions: actions,
+      actions: _navigationOrder(wire.actions, map, player),
     );
   }
 }
 
-PendingTurnActionView _action(
-  AonwPendingTurnAction value,
+List<PendingTurnActionView> _navigationOrder(
+  List<AonwPendingTurnAction> actions,
   MapView map,
   PlayerMapView player,
-) => switch (value) {
-  AonwPendingUnitTurnAction() => _unit(value, map, player),
-  AonwPendingCityProductionTurnAction() => _city(value, map, player),
-  AonwPendingResearchTurnAction() => const PendingResearchTurnActionView(),
+) {
+  final identities = <String>{};
+  final units = <_UnitCandidate>[];
+  final cities = <PendingCityProductionTurnActionView>[];
+  PendingResearchTurnActionView? research;
+  for (final action in actions) {
+    if (!identities.add(_identity(action))) {
+      throw const FormatException(
+        'Pending turn actions contain duplicate targets.',
+      );
+    }
+    switch (action) {
+      case AonwPendingUnitTurnAction():
+        units.add(_unit(action, map, player, units.length));
+      case AonwPendingCityProductionTurnAction():
+        cities.add(_city(action, map, player));
+      case AonwPendingResearchTurnAction():
+        research = const PendingResearchTurnActionView();
+    }
+  }
+  units.sort(_compareUnits);
+  return [for (final unit in units) unit.view, ...cities, ?research];
+}
+
+String _identity(AonwPendingTurnAction action) => switch (action) {
+  AonwPendingUnitTurnAction(:final unitId) => 'unit:$unitId',
+  AonwPendingCityProductionTurnAction(:final cityId) => 'city:$cityId',
+  AonwPendingResearchTurnAction() => 'research',
 };
 
-PendingUnitTurnActionView _unit(
+// The original turn reducer groups units by role, then favors contact with
+// a visible foreign unit. Preserve the canonical order for all other ties.
+enum _UnitCategory { combat, worker, other }
+
+typedef _UnitCandidate = ({
+  PendingUnitTurnActionView view,
+  _UnitCategory category,
+  bool seesForeignUnit,
+  int originalIndex,
+});
+
+int _compareUnits(_UnitCandidate left, _UnitCandidate right) {
+  final category = left.category.index.compareTo(right.category.index);
+  if (category != 0) return category;
+  if (left.seesForeignUnit != right.seesForeignUnit) {
+    return left.seesForeignUnit ? -1 : 1;
+  }
+  return left.originalIndex.compareTo(right.originalIndex);
+}
+
+_UnitCandidate _unit(
   AonwPendingUnitTurnAction value,
   MapView map,
   PlayerMapView player,
+  int originalIndex,
 ) {
   final position = (col: value.coordinate.col, row: value.coordinate.row);
   final unit = player.controlledUnitById(value.unitId);
@@ -77,7 +107,19 @@ PendingUnitTurnActionView _unit(
       'Pending turn action references an absent or foreign unit.',
     );
   }
-  return PendingUnitTurnActionView(unitId: value.unitId, coordinate: position);
+  final category = value.hasBaseAttack
+      ? _UnitCategory.combat
+      : switch (unit.kind) {
+          VisibleUnitKind.worker ||
+          VisibleUnitKind.settler => _UnitCategory.worker,
+          _ => _UnitCategory.other,
+        };
+  return (
+    view: PendingUnitTurnActionView(unitId: value.unitId, coordinate: position),
+    category: category,
+    seesForeignUnit: value.seesForeignUnit,
+    originalIndex: originalIndex,
+  );
 }
 
 PendingCityProductionTurnActionView _city(

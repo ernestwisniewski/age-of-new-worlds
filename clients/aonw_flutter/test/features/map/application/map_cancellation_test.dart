@@ -125,6 +125,7 @@ void main() {
     controller.openCityFounding();
     await pumpEventQueue();
     controller.toggleCityFoundingHex((col: 1, row: 0));
+    await pumpEventQueue();
     controller.confirmCityFounding();
     final pending = controller.state;
     expect(_ready(controller).interaction.city?.commandPending, isTrue);

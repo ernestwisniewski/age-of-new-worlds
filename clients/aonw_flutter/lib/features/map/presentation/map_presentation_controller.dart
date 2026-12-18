@@ -306,12 +306,16 @@ final class MapPresentationController extends ChangeNotifier {
     _coordinator.openCityFounding,
   );
 
-  void toggleCityFoundingHex(MapHexCoordinate coordinate) =>
-      _coordinator.toggleCityFoundingHex(coordinate);
+  void toggleCityFoundingHex(
+    MapHexCoordinate coordinate, [
+    CityState? expected,
+  ]) => _coordinator.toggleCityFoundingHex(coordinate, expected);
 
-  void cancelCityFounding() => _coordinator.cancelCityFounding();
+  void cancelCityFounding([CityState? expected]) =>
+      _coordinator.cancelCityFounding(expected);
 
-  void confirmCityFounding() => _coordinator.confirmCityFounding();
+  void confirmCityFounding([CityState? expected]) =>
+      _coordinator.confirmCityFounding(expected);
 
   void startCityManagement(CityManagementMode mode) =>
       _interactionAudio.perform(

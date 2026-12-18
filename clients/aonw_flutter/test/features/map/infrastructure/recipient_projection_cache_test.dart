@@ -1,4 +1,5 @@
 import 'package:aonw_engine_client/aonw_engine_client.dart';
+import 'package:aonw_flutter/features/map/infrastructure/player_map_view_mapper.dart';
 import 'package:aonw_flutter/features/map/infrastructure/recipient_projection_cache.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -8,6 +9,32 @@ part 'recipient_projection_cache_fixture.dart';
 part 'recipient_projection_cache_fog.dart';
 
 void main() {
+  test('clearing a selection restores end turn without a lifecycle patch', () {
+    final initial = _snapshot(
+      pendingAction: const AonwPendingResearchSelection(),
+      units: const [],
+    );
+    final cache = _cache(initial);
+    bool canEndTurn() => const PlayerMapViewMapper()
+        .fromWire(
+          cache.snapshot,
+          map: testMapScene().map,
+          actorPlayerId: 'player-1',
+        )
+        .turnView
+        .canEndTurn;
+
+    expect(canEndTurn(), isFalse);
+    cache.apply(
+      _command(
+        stamp: _stamp(revision: 1, stateDigest: 'd' * 64),
+        patch: _patch(fromRevision: 0, toRevision: 1, turn: 1),
+      ),
+    );
+    expect(cache.snapshot.turnLifecycle, same(initial.turnLifecycle));
+    expect(canEndTurn(), isTrue);
+  });
+
   test('applies current values, replacements and clears atomically', () {
     final initial = _snapshot(
       pendingAction: const AonwPendingResearchSelection(),

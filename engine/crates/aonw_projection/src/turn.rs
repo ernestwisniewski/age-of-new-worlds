@@ -33,13 +33,13 @@ impl PlayerTurnLifecycleView {
         Self {
             own_state: turn.turn_states_by_player_id().get(actor).copied(),
             own_submitted: turn.submitted_player_ids().contains(actor),
-            can_end_turn: aonw_engine::can_offer_end_turn(state, actor),
+            can_end_turn: aonw_engine::end_turn_eligible(state, actor),
             required_submission_count: u32::try_from(required_submission_count).unwrap_or(u32::MAX),
             submitted_count: u32::try_from(submitted_count).unwrap_or(u32::MAX),
         }
     }
 
-    /// Returns the engine-owned end-turn presentation policy.
+    /// Returns the recipient's lifecycle eligibility to end the current turn.
     #[must_use]
     pub const fn can_end_turn(self) -> bool {
         self.can_end_turn

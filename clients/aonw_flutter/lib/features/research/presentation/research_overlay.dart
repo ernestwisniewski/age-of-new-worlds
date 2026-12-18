@@ -13,6 +13,7 @@ import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../../onboarding/presentation/first_turn_guide_targets.dart';
 import '../application/research_state.dart';
+import '../read_model/research_recommendation_cards.dart';
 import '../read_model/research_view.dart';
 import 'research_browser.dart';
 import 'research_copy.dart';

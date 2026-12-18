@@ -6,8 +6,8 @@ events, command outcomes, and monotonic offsets. Rust is the only gameplay
 authority; Dart validates the authenticated request, executes the database
 transaction, and persists the Rust result.
 
-The recipient client contract is version 49. The native server host contract
-is version 13. Both native boundaries reject older and newer wire versions.
+The recipient client contract is version 50. The native server host contract
+is version 14. Both native boundaries reject older and newer wire versions.
 Serverpod transports a player query and its outcome as JSON without
 negotiating the client API version. Deploy the Flutter client with its matching
 SDK and native library, and the server with its matching native host.
@@ -50,6 +50,21 @@ the real Rust and packaged Dart FFI adapters. Server integration tests use an
 isolated PostgreSQL database and compare persisted rows after rejected commands,
 queries, timeout processing, lobby activation and quickplay retries. They also
 verify legacy queue isolation and preserved stored resync/idempotency responses.
+
+## Read-only previews and planning
+
+Client API 50 and native host API 14 introduce [recipient query changes](adr/0016-recipient-queries-and-ui-policy.md).
+The optional `draft` in `cityFoundingOptions` contains both
+`selectedControlledHexes` and a nullable `toggle`. Omit the draft to read
+the saved selection. The result includes a required boolean `canConfirm`.
+A valid selection may still be ineligible for submission. A preview never
+advances the revision or enters the command ledger.
+
+Each pending unit now includes `hasBaseAttack` and `seesForeignUnit`.
+The turn lifecycle field `canEndTurn` expresses eligibility. The client
+decides when to show the action. The research query returns scores and
+catalog coordinates for every available option. Wire order carries no HUD
+priority.
 
 ## Unit action options
 

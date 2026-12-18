@@ -101,6 +101,8 @@ void main() {
               'recommendations': [
                 {
                   'technologyId': 'agriculture',
+                  'catalogColumn': 0,
+                  'catalogRow': 0,
                   'score': 180,
                   'turnsRemaining': 2,
                   'reasons': [

@@ -298,6 +298,7 @@ fn founding_command(
             &RuntimeQuery::CityFoundingOptions(CityFoundingOptionsRequest {
                 expected_revision: revision,
                 founder_unit_id: unit.id().clone(),
+                draft: None,
             }),
         ));
         let result = some_or_continue!(result);

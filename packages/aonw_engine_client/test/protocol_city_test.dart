@@ -75,27 +75,54 @@ void main() {
     );
   });
 
+  test(
+    'serializes an explicit empty founding draft and an optional toggle',
+    () {
+      expect(
+        _request(
+          AonwCityRequest.foundingOptions(
+            expectedRevision: 7,
+            founderUnitId: 'founder',
+            draft: const (
+              selectedControlledHexes: <AonwCoordinate>[],
+              toggle: null,
+            ),
+          ),
+        ),
+        _query('cityFoundingOptions', 7, {
+          'founderUnitId': 'founder',
+          'draft': {'selectedControlledHexes': <Object?>[], 'toggle': null},
+        }),
+      );
+      expect(
+        _request(
+          AonwCityRequest.foundingOptions(
+            expectedRevision: 7,
+            founderUnitId: 'founder',
+            draft: const (
+              selectedControlledHexes: [AonwCoordinate(col: 1, row: 2)],
+              toggle: AonwCoordinate(col: 2, row: 1),
+            ),
+          ),
+        ),
+        _query('cityFoundingOptions', 7, {
+          'founderUnitId': 'founder',
+          'draft': {
+            'selectedControlledHexes': [
+              {'col': 1, 'row': 2},
+            ],
+            'toggle': {'col': 2, 'row': 1},
+          },
+        }),
+      );
+    },
+  );
+
   test('parses complete engine-owned city query projections', () {
     final founding =
-        AonwQueryResult.fromJson({
-              'type': 'cityFoundingOptions',
-              'stamp': _stamp,
-              'founderUnitId': 'founder',
-              'center': {'col': 1, 'row': 1},
-              'selectedControlledHexes': [
-                {'col': 1, 'row': 2},
-              ],
-              'availableControlledHexes': [
-                {'col': 2, 'row': 1},
-              ],
-              'rankedAvailableControlledHexes': [
-                {'col': 2, 'row': 1},
-              ],
-              'requiredControlledHexes': 2,
-              'maximumRadius': 3,
-            })
-            as AonwCityFoundingOptionsResult;
+        AonwQueryResult.fromJson(_founding) as AonwCityFoundingOptionsResult;
     expect(founding.requiredControlledHexes, 2);
+    expect(founding.canConfirm, isFalse);
     expect(founding.availableControlledHexes.single.col, 2);
     expect(founding.rankedAvailableControlledHexes.single.col, 2);
 
@@ -167,6 +194,14 @@ void main() {
 
   test('city query projections reject unknown or incomplete values', () {
     expect(
+      () => AonwQueryResult.fromJson({..._founding}..remove('canConfirm')),
+      throwsFormatException,
+    );
+    expect(
+      () => AonwQueryResult.fromJson({..._founding, 'canConfirm': 1}),
+      throwsFormatException,
+    );
+    expect(
       () => AonwCityExpansionCandidate.fromJson({
         'coordinate': {'col': 1, 'row': 1},
         'score': 2,
@@ -204,6 +239,25 @@ Map<String, Object?> _command(
 ) => {
   'type': 'dispatch',
   'command': {'type': type, 'expectedRevision': expectedRevision, ...fields},
+};
+
+const _founding = <String, Object?>{
+  'type': 'cityFoundingOptions',
+  'stamp': _stamp,
+  'founderUnitId': 'founder',
+  'center': {'col': 1, 'row': 1},
+  'selectedControlledHexes': [
+    {'col': 1, 'row': 2},
+  ],
+  'availableControlledHexes': [
+    {'col': 2, 'row': 1},
+  ],
+  'rankedAvailableControlledHexes': [
+    {'col': 2, 'row': 1},
+  ],
+  'requiredControlledHexes': 2,
+  'maximumRadius': 3,
+  'canConfirm': false,
 };
 
 const _stamp = <String, Object?>{

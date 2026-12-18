@@ -321,6 +321,7 @@ fn found_city(runtime: &mut LocalRuntime, view: &PlayerViewSnapshot) {
             CityFoundingOptionsRequest {
                 expected_revision,
                 founder_unit_id: founder_unit_id.clone(),
+                draft: None,
             },
         ))
         .expect("founding on the starting hex")

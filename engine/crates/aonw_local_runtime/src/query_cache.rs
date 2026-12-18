@@ -16,7 +16,7 @@ enum QueryKind {
     PendingTurnActions,
     HexInspection(HexCoord),
     ResearchOptions,
-    CityFoundingOptions,
+    CityFoundingOptions(Option<crate::CityFoundingPreview>),
     CityWorkedHexOptions,
     CityExpansionOptions,
     CityYield,
@@ -100,7 +100,7 @@ fn query_identity(request: &RuntimeQuery) -> (u64, QuerySubject, QueryKind) {
         RuntimeQuery::CityFoundingOptions(request) => (
             request.expected_revision,
             QuerySubject::Unit(request.founder_unit_id.clone()),
-            QueryKind::CityFoundingOptions,
+            QueryKind::CityFoundingOptions(request.draft.clone()),
         ),
         RuntimeQuery::CityWorkedHexOptions(request) => (
             request.expected_revision,

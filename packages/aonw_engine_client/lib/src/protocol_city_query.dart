@@ -10,6 +10,7 @@ final class AonwCityFoundingOptionsResult extends AonwQueryResult {
     required List<AonwCoordinate> rankedAvailableControlledHexes,
     required this.requiredControlledHexes,
     required this.maximumRadius,
+    required this.canConfirm,
   }) : selectedControlledHexes = List.unmodifiable(selectedControlledHexes),
        availableControlledHexes = List.unmodifiable(availableControlledHexes),
        rankedAvailableControlledHexes = List.unmodifiable(
@@ -27,6 +28,7 @@ final class AonwCityFoundingOptionsResult extends AonwQueryResult {
       'rankedAvailableControlledHexes',
       'requiredControlledHexes',
       'maximumRadius',
+      'canConfirm',
     }, 'city founding options');
     return AonwCityFoundingOptionsResult(
       stamp: AonwSessionStamp.fromJson(value['stamp']),
@@ -52,6 +54,7 @@ final class AonwCityFoundingOptionsResult extends AonwQueryResult {
         value['maximumRadius'],
         'maximum city founding radius',
       ),
+      canConfirm: readBool(value['canConfirm'], 'city founding eligibility'),
     );
   }
 
@@ -63,6 +66,7 @@ final class AonwCityFoundingOptionsResult extends AonwQueryResult {
   final List<AonwCoordinate> rankedAvailableControlledHexes;
   final int requiredControlledHexes;
   final int maximumRadius;
+  final bool canConfirm;
 }
 
 final class AonwCityWorkedHexOptionsResult extends AonwQueryResult {

@@ -32,6 +32,12 @@ fn pending_research_cancellation_survives_save_and_verified_replay() {
         .expect("open pending selection");
     let initial = runtime.snapshot().expect("initial snapshot");
     assert!(initial.pending_action().is_some());
+    assert!(initial.turn_lifecycle().can_end_turn());
+    let pending_save = runtime.export_save_json().unwrap();
+    runtime
+        .open_save_json(map.clone(), ruleset.clone(), &pending_save)
+        .unwrap();
+    assert_eq!(runtime.snapshot().unwrap(), initial);
 
     let cancelled = cancel(&mut runtime, 0);
     assert_eq!(cancelled.outcome, ClientCommandOutcomeDto::Accepted);
@@ -39,6 +45,7 @@ fn pending_research_cancellation_survives_save_and_verified_replay() {
     assert!(cancelled.events.is_empty());
     assert!(cancelled.evidence.is_none());
     assert!(cancelled.view_patch.pending_action.is_none());
+    assert!(cancelled.view_patch.turn_lifecycle.is_none());
     assert!(cancelled.view_patch.research.is_none());
     let expected = runtime.snapshot().expect("cancelled snapshot");
     assert!(expected.pending_action().is_none());
@@ -64,6 +71,7 @@ fn pending_research_cancellation_survives_save_and_verified_replay() {
     assert_eq!(reopened.snapshot().expect("restored snapshot"), expected);
     let replay = runtime.export_replay_json().expect("cancellation replay");
     assert!(replay.contains("cancelResearchSelection"));
+    verify_imported_selection_receipt(&map, &ruleset, &replay);
     let verified =
         LocalRuntime::verify_replay_json(map, ruleset, &replay).expect("verified replay");
     assert_eq!(verified.entry_count, 3);
@@ -72,6 +80,44 @@ fn pending_research_cancellation_survives_save_and_verified_replay() {
         verified.final_stamp.state_digest.to_string(),
         cancelled.stamp.state_digest
     );
+}
+
+fn verify_imported_selection_receipt(
+    map: &aonw_content::MapDefinition,
+    ruleset: &aonw_content::RulesetDefinition,
+    replay: &str,
+) {
+    // Captured before lifecycle eligibility was separated from pending choices.
+    let old_hash = "d67bea64f17a902ffae80c68b7fd16fe804a57679ff4249be7af11b4ef041b71";
+    let mut archive = aonw_contracts::ReplayLogDto::from_json(replay).unwrap();
+    let result = &mut archive.segments[0].entries[0].result;
+    assert_ne!(result.recipient_result_hash, old_hash);
+    old_hash.clone_into(&mut result.recipient_result_hash);
+    let verify = |log: &aonw_contracts::ReplayLogDto| {
+        LocalRuntime::verify_replay_json(map.clone(), ruleset.clone(), &log.to_json().unwrap())
+    };
+    assert_eq!(
+        verify(&archive)
+            .expect("exact archived receipt")
+            .entry_count,
+        3
+    );
+
+    archive.segments[0].entries[0]
+        .result
+        .recipient_result_hash
+        .replace_range(0..1, "e");
+    assert!(matches!(
+        verify(&archive),
+        Err(aonw_local_runtime::PersistenceError::ReplayResultMismatch { entry: 0, .. })
+    ));
+    let result = &mut archive.segments[0].entries[0].result;
+    old_hash.clone_into(&mut result.recipient_result_hash);
+    result.accepted = false;
+    assert!(matches!(
+        verify(&archive),
+        Err(aonw_local_runtime::PersistenceError::ReplayResultMismatch { entry: 0, .. })
+    ));
 }
 
 fn cancel(

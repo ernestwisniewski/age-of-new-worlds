@@ -121,6 +121,8 @@ fn encode_recommendations(
         .iter()
         .map(|entry| aonw_contracts::client::ResearchRecommendationDto {
             technology_id: encode_technology(entry.technology()),
+            catalog_column: entry.catalog_position().0,
+            catalog_row: entry.catalog_position().1,
             score: entry.score(),
             turns_remaining: entry.turns_remaining(),
             reasons: entry.reasons().map(recommendation_reason).collect(),
