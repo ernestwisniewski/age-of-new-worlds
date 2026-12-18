@@ -10,7 +10,7 @@ import '../../../l10n/l10n.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../../map/read_model/player_map_view.dart';
-import '../../objectives/presentation/victory_guidance_card.dart';
+import 'resource_breakdown.dart';
 import 'resource_details.dart';
 import 'resource_strip.dart';
 import 'strategic_resource_panel.dart';
@@ -54,39 +54,53 @@ final class ResourceOverlay extends StatelessWidget {
           child: ResourceStrip(player: player, open: open, onOpen: onOpen),
         ),
       ),
-      if (open case final kind?)
-        Positioned(
-          top: MediaQuery.paddingOf(context).top + 62,
-          right: 12,
-          bottom: MediaQuery.paddingOf(context).bottom + 12,
-          width: math.min(
-            kind == ResourcePopup.resources ? 920 : 480,
-            MediaQuery.sizeOf(context).width - 24,
-          ),
-          child: Align(
-            alignment: Alignment.topRight,
-            child: MapGamepadRegion(
-              section: MapHudSection.topResources,
-              priority: MapGamepadPriority.popup,
-              onCancel: onClose,
-              scrollBeforeFocus: true,
-              child: kind == ResourcePopup.resources
-                  ? StrategicResourcePanel(
-                      player: player,
-                      onClose: onClose,
-                      onCity: onCity,
-                      onTradePartner: onTradePartner,
-                    )
-                  : _ResourcePanel(
-                      player: player,
-                      kind: kind,
-                      onClose: onClose,
-                    ),
-            ),
-          ),
-        ),
+      if (open case final kind?) _popup(context, kind),
     ],
   );
+
+  Widget _popup(BuildContext context, ResourcePopup kind) {
+    final panel = MapGamepadRegion(
+      section: MapHudSection.topResources,
+      priority: MapGamepadPriority.popup,
+      onCancel: onClose,
+      scrollBeforeFocus: true,
+      child: switch (kind) {
+        ResourcePopup.resources => StrategicResourcePanel(
+          player: player,
+          onClose: onClose,
+          onCity: onCity,
+          onTradePartner: onTradePartner,
+        ),
+        ResourcePopup.gold || ResourcePopup.turn => _ResourcePanel(
+          player: player,
+          kind: kind,
+          onClose: onClose,
+        ),
+        _ => ResourceBreakdown(
+          key: ValueKey(kind),
+          player: player,
+          kind: kind,
+          onClose: onClose,
+          onCity: onCity,
+        ),
+      },
+    );
+    if (kind == ResourcePopup.gold ||
+        kind == ResourcePopup.turn ||
+        kind == ResourcePopup.resources) {
+      return Positioned(
+        top: MediaQuery.paddingOf(context).top + 62,
+        right: 12,
+        bottom: MediaQuery.paddingOf(context).bottom + 12,
+        width: math.min(
+          kind == ResourcePopup.resources ? 920 : 480,
+          MediaQuery.sizeOf(context).width - 24,
+        ),
+        child: Align(alignment: Alignment.topRight, child: panel),
+      );
+    }
+    return Positioned.fill(child: panel);
+  }
 }
 
 final class _ResourcePanel extends StatelessWidget {
@@ -135,16 +149,6 @@ final class _ResourcePanel extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: AonwSpacing.xs),
                 child: Column(
                   children: [
-                    if (kind == ResourcePopup.victory) ...[
-                      VictoryGuidanceCard(
-                        guidance: player.victory.guidance,
-                        playerNames: {
-                          for (final value in player.participants)
-                            value.id: value.name,
-                        },
-                      ),
-                      const SizedBox(height: AonwSpacing.md),
-                    ],
                     if (details.isEmpty) Text(l10n.resourceText('empty')),
                     for (final detail in details) _detailRow(context, detail),
                   ],

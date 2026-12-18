@@ -44,32 +44,45 @@ List<ResourceDetail> _goldDetails(
   ];
 }
 
-List<ResourceDetail> _stabilityDetails(
+List<ResourceSection> _stabilitySections(
   PlayerMapView player,
   AonwLocalizations l10n,
 ) {
   final value = player.economy.forecast.stability;
   return [
-    _detail(l10n, 'stability', signedResourceAmount(value.effectiveNet)),
-    _detail(l10n, 'stability', l10n.resourceText(value.band.name)),
-    _detail(l10n, 'baseOrder', value.baseOrder),
-    _detail(l10n, 'buildings', value.buildingSources),
-    _detail(l10n, 'luxuries', value.luxurySources),
-    _detail(l10n, 'technologies', value.technologySources),
-    _detail(l10n, 'artifacts', value.artifactSources),
-    _detail(l10n, 'wonders', value.wonderSources),
-    _detail(l10n, 'totalSources', value.sourceTotal),
-    _detail(l10n, 'cities', -value.cityCost),
-    _detail(l10n, 'population', -value.populationCost),
-    _detail(l10n, 'cohesion', -value.cohesionCost),
-    _detail(l10n, 'conqueredCities', -value.conqueredCityCost),
-    _detail(l10n, 'warWeariness', -value.warWearinessCost),
-    _detail(l10n, 'hegemony', -value.hegemonyTax),
-    _detail(l10n, 'totalCosts', -value.costTotal),
-    _detail(
-      l10n,
-      'relativeStanding',
-      signedResourceAmount(value.relativeStandingAdjustment),
+    (
+      title: l10n.technologyDetailsStatus,
+      lines: [
+        ResourceLine(
+          _detail(l10n, 'stability', l10n.resourceText(value.band.name)),
+        ),
+        _amount(l10n, 'totalSources', value.sourceTotal),
+        _amount(l10n, 'totalCosts', -value.costTotal),
+        _amount(l10n, 'relativeStanding', value.relativeStandingAdjustment),
+        _amount(l10n, 'stability', value.effectiveNet),
+      ],
+    ),
+    (
+      title: l10n.resourceText('sources'),
+      lines: [
+        _amount(l10n, 'baseOrder', value.baseOrder),
+        _amount(l10n, 'buildings', value.buildingSources),
+        _amount(l10n, 'luxuries', value.luxurySources),
+        _amount(l10n, 'technologies', value.technologySources),
+        _amount(l10n, 'artifacts', value.artifactSources),
+        _amount(l10n, 'wonders', value.wonderSources),
+      ],
+    ),
+    (
+      title: l10n.resourceText('totalCosts'),
+      lines: [
+        _amount(l10n, 'cities', -value.cityCost),
+        _amount(l10n, 'population', -value.populationCost),
+        _amount(l10n, 'cohesion', -value.cohesionCost),
+        _amount(l10n, 'conqueredCities', -value.conqueredCityCost),
+        _amount(l10n, 'warWeariness', -value.warWearinessCost),
+        _amount(l10n, 'hegemony', -value.hegemonyTax),
+      ],
     ),
   ];
 }

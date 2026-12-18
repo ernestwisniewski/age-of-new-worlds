@@ -1,28 +1,49 @@
 part of 'resource_details.dart';
 
-List<ResourceDetail> _scienceDetails(
+List<ResourceSection> _scienceSections(
   PlayerMapView player,
   AonwLocalizations l10n,
 ) {
   final research = player.research;
+  final ownedCities = {
+    for (final city in player.cities)
+      if (city.ownerPlayerId == player.actorPlayerId) city.id,
+  };
   return [
-    _detail(l10n, 'science', signedResourceAmount(research.sciencePerTurn)),
-    _detail(l10n, 'overflow', research.scienceOverflow),
-    if (research.activeTechnologyId case final technology?) ...[
-      _detail(l10n, 'activeResearch', l10n.technologyName(technology)),
-      (
-        label: l10n.researchText('progress'),
-        warning: false,
-        value: '${research.activeProgress} / ${research.activeEffectiveCost}',
-      ),
-    ],
-    for (final source in research.scienceSources)
-      (
-        label:
-            '${_cityName(player, source.cityId, l10n)} · ${l10n.resourceText(_scienceSource(source.kind))}',
-        warning: false,
-        value: signedResourceAmount(source.amount),
-      ),
+    (
+      title: l10n.technologyDetailsStatus,
+      lines: [
+        _amount(l10n, 'science', research.sciencePerTurn),
+        ResourceLine(_detail(l10n, 'overflow', research.scienceOverflow)),
+        if (research.activeTechnologyId case final technology?) ...[
+          ResourceLine(
+            _detail(l10n, 'activeResearch', l10n.technologyName(technology)),
+          ),
+          ResourceLine((
+            label: l10n.researchText('progress'),
+            warning: false,
+            value:
+                '${research.activeProgress} / ${research.activeEffectiveCost}',
+          )),
+        ],
+      ],
+    ),
+    (
+      title: l10n.resourceText('cities'),
+      lines: [
+        for (final source in research.scienceSources)
+          ResourceLine(
+            (
+              label:
+                  '${_cityName(player, source.cityId, l10n)} · ${l10n.resourceText(_scienceSource(source.kind))}',
+              warning: false,
+              value: signedResourceAmount(source.amount),
+            ),
+            amount: source.amount,
+            cityId: ownedCities.contains(source.cityId) ? source.cityId : null,
+          ),
+      ],
+    ),
   ];
 }
 

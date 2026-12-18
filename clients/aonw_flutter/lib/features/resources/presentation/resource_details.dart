@@ -8,18 +8,47 @@ part 'resource_progress_details.dart';
 
 typedef ResourceDetail = ({String label, String value, bool warning});
 
-List<ResourceDetail> resourceDetails(
+final class ResourceLine {
+  const ResourceLine(this.detail, {this.amount, this.cityId});
+
+  final ResourceDetail detail;
+  final int? amount;
+  final String? cityId;
+}
+
+typedef ResourceSection = ({String title, List<ResourceLine> lines});
+
+List<ResourceSection> resourceSections(
   PlayerMapView player,
   ResourcePopup kind,
   AonwLocalizations l10n,
 ) => switch (kind) {
-  ResourcePopup.gold => _goldDetails(player, l10n),
-  ResourcePopup.science => _scienceDetails(player, l10n),
-  ResourcePopup.stability => _stabilityDetails(player, l10n),
-  ResourcePopup.resources => _strategicDetails(player, l10n),
-  ResourcePopup.turn => _turnDetails(player, l10n),
-  ResourcePopup.victory => _victoryDetails(player, l10n),
+  ResourcePopup.science => _scienceSections(player, l10n),
+  ResourcePopup.stability => _stabilitySections(player, l10n),
+  ResourcePopup.gold => _singleSection(_goldDetails(player, l10n)),
+  ResourcePopup.resources => _singleSection(_strategicDetails(player, l10n)),
+  ResourcePopup.turn => _singleSection(_turnDetails(player, l10n)),
+  ResourcePopup.victory => _singleSection(_victoryDetails(player, l10n)),
 };
+
+List<ResourceSection> _singleSection(List<ResourceDetail> rows) => [
+  (title: '', lines: rows.map(ResourceLine.new).toList()),
+];
+
+List<ResourceDetail> resourceDetails(
+  PlayerMapView player,
+  ResourcePopup kind,
+  AonwLocalizations l10n,
+) => [
+  for (final section in resourceSections(player, kind, l10n))
+    for (final line in section.lines) line.detail,
+];
+
+ResourceLine _amount(AonwLocalizations l10n, String key, int value) =>
+    ResourceLine(
+      _detail(l10n, key, signedResourceAmount(value)),
+      amount: value,
+    );
 
 ResourceDetail _detail(AonwLocalizations l10n, String key, Object value) =>
     (label: l10n.resourceText(key), value: '$value', warning: key == 'warning');
