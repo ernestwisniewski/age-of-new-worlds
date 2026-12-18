@@ -68,10 +68,7 @@ void main() {
         (await early.toByteData())!.buffer.asUint8List(),
         (await late.toByteData())!.buffer.asUint8List(),
       );
-      await expectLater(
-        early,
-        matchesGoldenFile('goldens/map_combat_feedback_reduced.png'),
-      );
+      await expectMapGolden(early, 'goldens/map_combat_feedback_reduced.png');
       early.dispose();
       late.dispose();
     },
