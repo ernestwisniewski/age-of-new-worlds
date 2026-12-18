@@ -151,7 +151,10 @@ Future<({String cityId, AonwSessionStamp stamp})> _completeFounding(
   final evidence = completed.evidence as AonwTurnKernelEvidence;
   expect(evidence.foundedCityIds, isEmpty);
   expect(completed.viewPatch.upsertedCities, hasLength(1));
-  expect(completed.viewPatch.upsertedCities.single.ownedDetails, isNull);
+  final disclosed = completed.viewPatch.upsertedCities.single;
+  expect(disclosed.ownedDetails, isNull);
+  expect(disclosed.origin?.foundingOwnerPlayerId, 'player-1');
+  expect(disclosed.origin?.knownOrder, 0);
 
   await session.send(AonwClientRequest.handoffActor(actorPlayerId: 'player-1'));
   final snapshot = (await session.send(
@@ -159,6 +162,8 @@ Future<({String cityId, AonwSessionStamp stamp})> _completeFounding(
   )).require<AonwSnapshotResponse>().snapshot;
   expect(snapshot.units.where((unit) => unit.id == 'settler'), isEmpty);
   expect(snapshot.cities, hasLength(1));
+  expect(snapshot.cities.single.origin?.knownOrder, 0);
+  expect(snapshot.cities.single.origin?.foundingOwnerPlayerId, 'player-1');
   final cityId = snapshot.cities.single.id;
   expect(
     snapshot.cities.singleWhere((city) => city.id == cityId).ownedDetails,
@@ -332,6 +337,8 @@ Future<void> _assertPersistence(
   final snapshot = (await session.send(
     AonwClientRequest.snapshot(),
   )).require<AonwSnapshotResponse>().snapshot;
+  expect(snapshot.cities.single.origin?.knownOrder, 0);
+  expect(snapshot.cities.single.origin?.foundingOwnerPlayerId, 'player-1');
   await _inspectCityEconomy(
     session,
     snapshot.cities.single.id,
