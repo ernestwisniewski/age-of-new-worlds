@@ -1,36 +1,50 @@
 # M2 visual comparisons
 
-The reference for these comparisons is the archived `aonw` renderer at `c6473641`. Both projects ran Flutter 3.44.2. The latest paired board captures are from macOS ARM64 on 18 December 2026. Rust determines visibility, ownership, founding history, accepted movement and combat results. Flutter decides how to present these facts and handle input. The [recipient queries](../multiplayer-protocol.md#research-options) require client API 53 and native server host API 17 together.
+The reference for these comparisons is the archived `aonw` renderer at `c6473641`. Both projects ran Flutter 3.44.2. The latest paired board captures are from macOS ARM64 on 19 December 2026. Rust determines visibility, ownership, founding history, accepted movement and combat results. Flutter decides how to present these facts and handle input. The [recipient queries](../multiplayer-protocol.md#research-options) require client API 53 and native server host API 17 together.
 
 ## Matched HUD on all five maps
 
 Each pair starts with a fresh native Single Player game. The [Flutter capture](../../clients/aonw_flutter/test/reference/m2_hud_capture.dart) goes through the menu and records the recipient’s turn-one view, camera, selected warrior and movement mode. The [archive fixture](../../tool/reference/capture_m2_hud_test.dart.template) gives the same visible units, artifacts, roster, terrain, fog and camera to the original `GameRenderer` and `GameHud`. Both sides use English, tile mode, a 390 × 844 viewport at pixel ratio 1 and the packaged fonts. The current client enables reduced motion before loading the session and checks that every unit is on its first idle frame. Both clients skip the tutorial. The archive waits four seconds for the highlight to finish.
 
-The projection contains no hidden opponents’ units. The archived local conquest detector would interpret their absence as elimination, so only the disposable archive fixture disables that condition. Live victory rules and Rust remain unchanged. The test checks the camera center and zoom, selected unit, movement mode, turn, gold and income, science, stability, strategic resources, victory percentage, the contents of the minimized hint list and the position and text of both counters. The current capture also checks that all six resource controls stay in view with a minimum touch height of 44 logical pixels.
+Both sides use the warrior's health from the recipient query. The archive map now includes generated deposits reported by the fog projection. This adds sheep to Starter and deer to Terenos. The original HUD comparison omitted those deposits. The updated images use the same known resources on both sides. The packaged maps and archive checkout are unchanged.
+
+The projection contains no hidden opponents’ units. The archived local conquest detector would interpret their absence as elimination, so only the disposable archive fixture disables that condition. Live victory rules and Rust remain unchanged. The test checks the camera center and zoom, selected unit, movement mode, turn, gold and income, science, stability, strategic resources, victory percentage, the contents of the minimized hint list and the position and text of both counters. The current capture checks the six resource controls, a minimum touch height of 44 logical pixels, the hidden resource types and the warrior card showing 3/3 movement and 10/10 HP. Each 48 × 48 command begins at y = 664. Move, Attack, Skip and Fortify begin at x = 81, 143, 205 and 261 respectively.
 
 The table counts a pixel as changed if any channel differs. The last three columns give the mean absolute difference per RGBA channel out of 255. The top 64 and bottom 200 rows include terrain between controls. These measurements describe the differences and do not enforce a tolerance.
 
 | Map | Archived `aonw` | Current Flutter | Changed / 329,160 | Full | Top | Bottom |
 |---|---|---|---:|---:|---:|---:|
-| Starter | ![Archived Starter HUD](m2/hud_starter_archive.png) | ![Current Starter HUD](m2/hud_starter_current.png) | 79,535 | 4.9677 | 1.2387 | 11.2062 |
-| Dravonia | ![Archived Dravonia HUD](m2/hud_dravonia_archive.png) | ![Current Dravonia HUD](m2/hud_dravonia_current.png) | 51,121 | 4.8517 | 1.2486 | 11.2141 |
-| Myranth | ![Archived Myranth HUD](m2/hud_myranth_archive.png) | ![Current Myranth HUD](m2/hud_myranth_current.png) | 65,040 | 4.8041 | 1.2387 | 11.2507 |
-| Terenos | ![Archived Terenos HUD](m2/hud_terenos_archive.png) | ![Current Terenos HUD](m2/hud_terenos_current.png) | 99,781 | 4.3323 | 1.2387 | 11.2186 |
-| Verdantia | ![Archived Verdantia HUD](m2/hud_verdantia_archive.png) | ![Current Verdantia HUD](m2/hud_verdantia_current.png) | 63,928 | 5.0670 | 1.2387 | 11.2499 |
+| Starter | ![Archived Starter HUD](m2/hud_starter_archive.png) | ![Current Starter HUD](m2/hud_starter_current.png) | 12,677 | 1.8664 | 1.2387 | 0.0000 |
+| Dravonia | ![Archived Dravonia HUD](m2/hud_dravonia_archive.png) | ![Current Dravonia HUD](m2/hud_dravonia_current.png) | 19,764 | 1.8777 | 1.2484 | 0.0242 |
+| Myranth | ![Archived Myranth HUD](m2/hud_myranth_archive.png) | ![Current Myranth HUD](m2/hud_myranth_current.png) | 20,839 | 1.8286 | 1.2387 | 0.0596 |
+| Terenos | ![Archived Terenos HUD](m2/hud_terenos_archive.png) | ![Current Terenos HUD](m2/hud_terenos_current.png) | 14,122 | 1.1178 | 1.2385 | 0.0013 |
+| Verdantia | ![Archived Verdantia HUD](m2/hud_verdantia_archive.png) | ![Current Verdantia HUD](m2/hud_verdantia_current.png) | 21,760 | 2.0580 | 1.2387 | 0.0619 |
 
 The following crops include any visible map behind the controls. Counts use the same per-pixel comparison. Coordinates are measured from the top left.
 
 | Map | Resources, 270 × 40 at (110, 8) | Players, 48 × 107 at (334, 84) | Help, 18 × 18 at (37, 145) | Goals, 18 × 18 at (37, 193) |
 |---|---:|---:|---:|---:|
 | Starter | 0 / 10,800 | 0 / 5,136 | 14 / 324 | 13 / 324 |
-| Dravonia | 93 / 10,800 | 20 / 5,136 | 14 / 324 | 13 / 324 |
-| Myranth | 0 / 10,800 | 60 / 5,136 | 14 / 324 | 14 / 324 |
-| Terenos | 8 / 10,800 | 10 / 5,136 | 14 / 324 | 13 / 324 |
-| Verdantia | 0 / 10,800 | 24 / 5,136 | 14 / 324 | 13 / 324 |
+| Dravonia | 92 / 10,800 | 18 / 5,136 | 14 / 324 | 13 / 324 |
+| Myranth | 0 / 10,800 | 19 / 5,136 | 14 / 324 | 14 / 324 |
+| Terenos | 3 / 10,800 | 5 / 5,136 | 14 / 324 | 13 / 324 |
+| Verdantia | 0 / 10,800 | 6 / 5,136 | 14 / 324 | 13 / 324 |
 
 Each opening shows two hints and three active goals. The archive confirms the hints are the dismissed tutorial and movement mode. The automatic turn shortcut stays available without adding to this count. The [interface notes](m2-interface.md#opening-counters-and-player-placement) explain how the current recipient view drives later counts and which facts are unavailable.
 
-The current map keeps the top fade and removes the extra vignette during interactive play. The selected hex, remaining terrain and fog edges, menu and extra diplomacy, save, map view, information and cancel controls still differ. The current dock displays health only when the projection provides both values. The opening warrior has no disclosed HP, while the archive displays a default of 10/10. The [Starter board comparison](#matched-starter-scenes) isolates the map from the HUD.
+The next table lists the number of differing pixels and the mean channel difference in parentheses. The selection crop includes the warrior, nearby terrain and any overlapping markers. The command crop includes the gaps between buttons.
+
+| Map | Selection, 130 × 87 at (130, 370) | Commands, 228 × 48 at (81, 664) | Unit card, 316 × 58 at (37, 720) | Turn action, 186 × 48 at (102, 786) |
+|---|---:|---:|---:|---:|
+| Starter | 593 (0.0145) | 0 (0.0000) | 2 (0.0000) | 5 (0.0003) |
+| Dravonia | 955 (0.1031) | 136 (0.0141) | 239 (0.0063) | 63 (0.0028) |
+| Myranth | 1,061 (0.0837) | 338 (0.0556) | 488 (0.0159) | 111 (0.0047) |
+| Terenos | 557 (0.0404) | 14 (0.0021) | 2 (0.0000) | 5 (0.0003) |
+| Verdantia | 907 (0.0605) | 336 (0.0391) | 462 (0.0174) | 116 (0.0045) |
+
+On Starter all 10,944 pixels in the command strip matched. Only seven of the bottom 78,000 pixels differed, each by one channel level. The mean rounds to 0.0000. On Terenos the lower settler's status now appears above the warrior sprite. The [map and toolbar notes](m2-interface.md#selecting-a-hex-and-reading-unit-orders) explain the selection, resource and targeting rules.
+
+Full frames still differ around the menu, extra diplomacy and save controls, the map view switch and some terrain edges. The [Starter board comparison](#matched-starter-scenes) isolates the map from the HUD.
 
 ## Opening boards
 
@@ -58,14 +72,14 @@ These frames cover the entire Flame viewport. The discovery scene uses each game
 
 | Region | Pixels differing in any channel | Mean absolute difference per RGBA channel, out of 255 |
 |---|---:|---:|
-| Fully visible | 233,853 / 388,800 | 2.4560 |
-| Fog | 79,056 / 388,800 | 0.1139 |
-| Mining with board | 613,567 / 921,600 | 1.3696 |
+| Fully visible | 4,943 / 388,800 | 0.0087 |
+| Fog | 4,338 / 388,800 | 0.0075 |
+| Mining with board | 9,825 / 921,600 | 0.0052 |
 | Opaque Mining interior, 500 × 210 at (390, 256) | 0 / 105,000 | 0 |
 
 The [comparison](../../clients/aonw_flutter/test/game/m2_board_test.dart) requires exact dimensions and an exact match for the opaque interior. Full-frame differences are diagnostic. Even a single channel changing by one counts as a changed pixel. Repeating the run reproduced all six PNGs byte for byte.
 
-Matching the raised tile surfaces and tracing the territory before perspective projection reduced the visible-board mean from 4.8887 to 2.4560. The discovery scene went from 4.7432 to 1.3696. Terrain shading and outer edges still differ. Keeping fog on the base grid in both map modes reduced its mean difference from 2.2398 to 0.1139. Tile picking still follows the raised surface. Rust supplies visibility as before.
+The visible board mean fell from 2.4560 to 0.0087. The fog scene fell from 0.1139 to 0.0075 and the discovery scene from 1.3696 to 0.0052. The renderer preserves shading at shared edges, applies the era gradient on the base grid and keeps the fog perimeter when the whole map is revealed. Tile picking still follows the raised surface.
 
 ## Diplomacy and match results
 
@@ -81,14 +95,14 @@ The [outcome comparison](../../tool/reference/capture_m2_outcome_test.dart.templ
 
 ## Technology details
 
-The [archived Agriculture panel](../../tool/reference/capture_m2_technology_test.dart.template) and [current details](../../clients/aonw_flutter/test/features/research/presentation/technology_details_test.dart) share Farm and River Farm, 3 of 12 science, three turns remaining and no discount. The whole region from the description through the last improvement row matched exactly, including the science flask, progress, turn estimate and requirements. That covers 109,512 pixels in Polish and 160,344 in English. Each heading and diamond matched all 4,312 pixels. Each wheat illustration and frame matched all 3,136 pixels.
+The [archived Agriculture panel](../../tool/reference/capture_m2_technology_test.dart.template) and [current details](../../clients/aonw_flutter/test/features/research/presentation/technology_details_test.dart) share a controlled layout fixture with Farm and River Farm, 3 of 12 science, three turns remaining, no passive effects and no boost. Each heading and diamond matched all 4,312 pixels. Each era caption matched all 2,926 pixels. The body covers the description, progress, science icon, requirements, unlocks and empty effect and boost rows.
 
-| Screen | Archived `aonw` | Current Flutter | Changed pixels in the artwork area | Changed pixels in the description |
+| Screen | Archived `aonw` | Current Flutter | Changed pixels in the artwork area | Changed pixels in the body |
 |---|---|---|---:|---:|
-| Polish, 390 × 844 | ![Archived Polish Agriculture](m2/technology_pl_archive.png) | ![Polish Agriculture](../../clients/aonw_flutter/test/features/research/presentation/goldens/technology_details_pl.png) | 0 / 3,136 | 173 / 18,252 |
-| English, 980 × 740 | ![Archived English Agriculture](m2/technology_en_archive.png) | ![English Agriculture](../../clients/aonw_flutter/test/features/research/presentation/goldens/technology_details_en.png) | 2 / 3,136 | 2,106 / 18,864 |
+| Polish, 390 × 844 | ![Archived Polish Agriculture](m2/technology_pl_archive.png) | ![Polish Agriculture](../../clients/aonw_flutter/test/features/research/presentation/goldens/technology_details_pl.png) | 0 / 3,136 | 0 / 144,664 |
+| English, 980 × 740 | ![Archived English Agriculture](m2/technology_en_archive.png) | ![English Agriculture](../../clients/aonw_flutter/test/features/research/presentation/goldens/technology_details_en.png) | 0 / 3,136 | 0 / 214,840 |
 
-The status line, explicit selection button and background are outside the shared regions. A separate client test covers a 12.5% discount. The [research notes](research-recommendations.md#inspecting-a-technology) explain which era, passive effect and boost facts the engine would need to expose for the remaining rows.
+The explicit selection button and background remain outside the shared regions. A separate [native catalog test](research-recommendations.md#inspecting-a-technology) compares real descriptions, eras, effect lines and boost conditions in all six languages. Each group matched for all 54 technologies. The fixture shares the active boost flag with the archive. Of 324 localized titles, 69 differ in casing or wording. The current client keeps its revised glossary. These text checks do not compare the layout of all 324 panels.
 
 ## Reference frames
 
@@ -154,8 +168,8 @@ AONW_TECHNOLOGY_OUTPUT=/tmp/aonw-technology \
 make test-reference-m2 PUB_GET_FLAGS=--offline
 ```
 
-On macOS ARM64, 3,418 Flutter tests passed. The focused run covered 557 of those tests. The archive suite passed 17 visual checks, including the two Agriculture cases. Three archived Starter scenes and one current test produced the paired boards. One native client test and five archive tests produced the paired HUDs. Repeated captures reproduced the ten PNGs and five recipient snapshots byte for byte. The original HUD uses a system font for the menu cross. The fixture tries Zapf Dingbats on macOS and DejaVu Sans on Linux.
+On macOS ARM64, 3,433 Flutter tests passed. The focused run covered 594 of those tests. The archive suite passed 17 visual checks, including two Agriculture cases, and one catalog comparison against the native client. Three archived Starter scenes and one current test produced the paired boards. One native client test and five archive tests produced the paired HUDs. Repeated captures reproduced the ten PNGs and five recipient snapshots byte for byte. The original HUD uses a system font for the menu cross. The fixture tries Zapf Dingbats on macOS and DejaVu Sans on Linux.
 
-Flutter analysis, architecture and client dependency checks passed. Regenerating the six localizations produced no changes. The previous native run covered 939 Rust tests, 188 Dart SDK tests and 45 native server host tests. This update changes no Rust code or wire schema. Linux still needs a fresh visual run.
+Flutter analysis, architecture and client dependency checks passed. Regenerating the six localizations produced no changes. The native run passed 941 Rust tests, 192 Dart SDK tests and 45 native server host tests. The server passed 124 non-integration tests and the generated client passed its protocol round trip. The PostgreSQL integration suite and live online journey were not repeated for this run. Deploy the client and host API changes together. Linux still needs a fresh visual run.
 
 The archived fog shader and three discovery frames produced different pixels across platforms, but each current render matched its archive on the same host. The [platform selector](../../clients/aonw_flutter/test/support/archived_golden.dart) uses separate reference images for these four cases. For the other reviewed client renders the [Apple Silicon comparator](../../clients/aonw_flutter/test/flutter_test_config.dart) binds each exact PNG pair by SHA-256. A changed image invalidates its pair. The Starter scene checks on Apple Silicon now use this exact comparison instead of the earlier one-pixel allowance.

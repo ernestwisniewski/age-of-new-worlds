@@ -70,21 +70,36 @@ selection, navigation and the existing phone, tablet and desktop goldens.
 ## Inspecting a technology
 
 The [detail panel](../../clients/aonw_flutter/lib/features/research/presentation/technology_details.dart)
-opens from the tree, catalog or a recommendation. It shows the illustration,
+opens from the tree, catalog or a recommendation. It shows the era, illustration,
 description, progress, effective cost, estimated turns when known, requirements,
-unlocks and a boost discount when present. The panel is at most 560 logical pixels wide on
+unlocks, passive effects and possible boosts. The panel is at most 560 logical pixels wide on
 desktop and leaves an eight-pixel margin on compact screens. Large text scrolls.
 Opening an unlock and returning restores focus to the same entry. Closing the
 panel, switching views and inspecting another choice send no research commands.
 The explicit selection button requires an available technology and enabled input.
 
-Rust provides the option state and discount. The current projection omits a
-per-option era, passive effect list and boost triggers. Flutter displays availability
-and the supplied discount without reconstructing these rules. The
-[interaction tests](../../clients/aonw_flutter/test/features/research/presentation/technology_details_test.dart)
-exercise nested details, back navigation, 200% text and a separate 12.5%
-discount. The [archived Agriculture comparison](m2-visuals.md#technology-details)
-uses the same Farm and River Farm improvements, 3 of 12 science, three turns
-remaining and no discount in both panels. It checks the description, progress,
-science glyph, requirements and unlock rows in English and Polish. The status
-line and explicit selection button remain outside the matching regions.
+The [research query](../multiplayer-protocol.md#research-options) supplies the
+era, typed effects and boost conditions for each option. Rust determines the
+effective cost and applied discount. Flutter formats the numbers and translates
+the conditions. A possible discount does not mean the player has earned it.
+Only a positive applied discount adds the active boost message.
+
+The [native session test](../../clients/aonw_flutter/test/features/research/infrastructure/native_research_smoke_test.dart)
+checks three examples. Agriculture unlocks Farm, River Farm and Orchard and
+offers 25% off for controlling wheat or rice. Storage requires two farms for
+its boost. Military Organization grants one extra hit point to armies.
+
+The [catalog comparison](../../clients/aonw_flutter/test/reference/m2_technology_capture.dart)
+reads the Starter session and renders the labels in all six languages. The
+[archive harness](../../tool/reference/capture_m2_technology_test.dart.template)
+compares those labels with the archived catalog and formatters. It uses the
+same active boost flag on both sides. The check covers text, not eligibility
+or the layout of every technology. It counts differences in localized titles
+separately because the current glossary includes translation corrections.
+
+The [interaction tests](../../clients/aonw_flutter/test/features/research/presentation/technology_details_test.dart)
+exercise nested details, back navigation, 200% text, all eight effect types,
+both boost conditions and a separate 12.5% discount. The
+[paired Agriculture images](m2-visuals.md#technology-details) use two shared
+improvements and empty effect and boost rows to isolate the panel geometry.
+The explicit selection button remains outside the matching regions.

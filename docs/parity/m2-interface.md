@@ -1,6 +1,6 @@
 # M2. Expedition setup, map controls, dialogs and unit orders
 
-This 18 December 2026 report covers work since [playable starts on all five maps](start-m0-m1.md) in `261a122f`. The reference is the archived `aonw` project at `c6473641`. The setup, map and dialog changes are local to Flutter. The A1 work also changes the unit action query shared by the client and server. The save format and gameplay rules remain unchanged.
+This 19 December 2026 report covers work since [playable starts on all five maps](start-m0-m1.md) in `261a122f`. The reference is the archived `aonw` project at `c6473641`. Flutter controls the setup, map, input and dialogs. Rust supplies technology rules, current orders and effective unit health through the recipient queries shared by the client and server. The save format and gameplay rules remain unchanged.
 
 ## From the main menu to the map
 
@@ -8,9 +8,9 @@ Single Player and Hotseat use the expedition background and heading, a two-step 
 
 | Expedition setup | First turn on Starter | Return to the menu |
 |---|---|---|
-| ![Expedition plan](../../clients/aonw_flutter/test/features/local_game/presentation/goldens/setup_singlePlayer_phone.png) | ![Selected warrior](m2/starter_phone.png) | ![Save and exit](m2/exit_phone.png) |
+| ![Expedition plan](../../clients/aonw_flutter/test/features/local_game/presentation/goldens/setup_singlePlayer_phone.png) | ![Selected warrior](m2/hud_starter_current.png) | ![Save and exit](m2/exit_phone.png) |
 
-The Starter image comes from the [five opening captures](m2-visuals.md#opening-boards) on Linux x64. The exit dialog comes from the earlier macOS ARM64 run. Both used the native Rust engine and a 390 × 844 viewport. The [archived screenshot](reference-map/phone_map.png) shows a later turn with a city. The [paired Starter scenes](m2-visuals.md#matched-starter-scenes) now match turn, camera, visibility and units across both renderers. They cover the board and Mining dialog. The [five paired HUDs](m2-visuals.md#matched-hud-on-all-five-maps) compare the same opening state and camera in both renderers on macOS ARM64.
+The Starter image comes from the latest [paired captures](m2-visuals.md#matched-hud-on-all-five-maps) on macOS ARM64. The exit dialog comes from the earlier macOS ARM64 run. Both used the native Rust engine and a 390 × 844 viewport. The [archived screenshot](reference-map/phone_map.png) shows a later turn with a city. The [paired Starter scenes](m2-visuals.md#matched-starter-scenes) now match turn, camera, visibility and units across both renderers. They cover the board and Mining dialog. The [five paired HUDs](m2-visuals.md#matched-hud-on-all-five-maps) compare the same opening state and camera in both renderers on macOS ARM64.
 
 - The Menu button sits in the upper left. The resource bar reserves space for it. The side toolbar keeps the original core icons in order and includes the newer actions.
 - The [exit dialog](../../clients/aonw_flutter/test/app/navigation/aonw_router_map_exit.dart) lets local players save and exit, leave without saving or return to the map. A save error keeps the dialog open for another attempt. Online, the dialog reports connection status at the time it opens and hides the local save option.
@@ -28,7 +28,7 @@ The [map comparison](../../tool/check_reference_maps.py) covers 2,624 hexes and 
 | Terenos | 300 | 2 | Four JPEG pages match the archived bytes and placement. |
 | Verdantia | 600 | 2 | Six JPEG pages match the archived bytes and placement. |
 
-The graphical map restores the original grid thickness and elevation walls. It draws shared edges once. In tile mode, the top face, grid and era tint rise by 12 world units before the 0.62 vertical scale, equivalent to 7.44 logical pixels at 1× zoom. The camera inverts this offset for [tile picking](../../clients/aonw_flutter/test/game/static_map_layers_test.dart) after undoing pan, zoom and cinematic projection. Changing modes updates picking even if the cached map stays the same. The graphical view retains its original image placement. The fog mask stays on the base grid in both modes. Its origin is independent of the height used for tile picking.
+The graphical map restores the original grid thickness and elevation walls. It draws shared edges once. In tile mode, the top face and grid rise by 12 world units before the 0.62 vertical scale, equivalent to 7.44 logical pixels at 1× zoom. The camera inverts this offset for [tile picking](../../clients/aonw_flutter/test/game/static_map_layers_test.dart) after undoing pan, zoom and cinematic projection. Changing modes updates picking even if the cached map stays the same. The graphical view retains its original image placement. The era tint and fog mask stay on the base grid in both modes. Flutter applies the tint before projection and keeps its 650 ms transition. It draws adjacent terrain regions separately in board order so their shared edges retain the original shading. The mask still covers the outer perimeter when every hex is visible and fog is enabled.
 
 Flutter computes territory contours in unprojected coordinates and projects the resulting paint strokes. This preserves the archived turns of the outline and keeps the bounds used for culling in sync with the path. The [fog comparison](m2-visuals.md#matched-starter-scenes) records the remaining difference at the outer edge.
 
@@ -37,6 +37,16 @@ The [marker tests](../../clients/aonw_flutter/test/game/map_marker_parity_test.d
 Units again show health bars, status icons and an artifact marker that scale with zoom. [City labels](../../clients/aonw_flutter/test/game/city_marker_label_test.dart) show the city name. Only the owner sees the population. A 62 × 4 health bar lifts the label and its hit area by 10 pixels when the public base health is known.
 
 The [visual comparison](m2-visuals.md) covers the city draw order, objective and artifact badges, animated fog, inspection, combat feedback and the discovery dialog. Run `make test-reference-m2` to check the reference frames.
+
+### Selecting a hex and reading unit orders
+
+A bare terrain selection gets the gold outline. A selected unit or city uses its own marker. Inspection, target previews and movement paths remain separate. [Unit markers](../../clients/aonw_flutter/test/game/unit_map_layer_test.dart) follow board row and column order so the lower unit's health bar and status stay visible when two ranks overlap.
+
+The [opening toolbar](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_selection_gameplay_test.dart) contains Move, Attack, Skip and Fortify. Attack stays disabled without a target. Tapping Move again exits targeting before a destination is chosen. A plotted route keeps explicit confirmation and cancellation. The context card opens Description and Terrain. Compact layouts and standalone controls retain access to inspection.
+
+The warrior card reads movement and effective health from [unit action options](../multiplayer-protocol.md#unit-action-options) for the selected owner, unit and session stamp. If that query is unavailable, the card can use health disclosed by the visible unit. Flutter never guesses full health.
+
+The map uses the engine's resource visibility unlocks for authored deposits and the recipient's fog projection for generated deposits. A handoff or stale catalog hides authored strategic icons until the matching research data arrives. This can temporarily hide otherwise visible strategic deposits if the query is unavailable. The resource display preference still controls the entire icon layer.
 
 ## A1. Active unit orders in the HUD
 
@@ -129,7 +139,7 @@ Flutter selects up to three [active goals](../../clients/aonw_flutter/lib/featur
 
 ## Remaining work
 
-The [migration plan](migration-plan.md) tracks supply verification and the remaining map checks. Compare larger viewports, late-game counters, long rosters and non-score victory conditions against the pinned client. Check the remaining terrain edges, selected hex and extra controls in the full frames. Technology era, passive effects and boost triggers need explicit engine facts before Flutter can display them. The [city health bar](city-field-map.md#city-health) is restored. The [capital marker](m2-visuals.md#city-markers) uses known founding order in new worlds. The [inspection comparison](m2-visuals.md#reference-frames) now covers four animated frames and reduced motion.
+The [migration plan](migration-plan.md) tracks supply verification and the remaining map checks. Compare larger viewports, late-game counters, long rosters and non-score victory conditions against the pinned client. Check the remaining edge shading, menu, additional controls and long technology panels on physical devices. Compare the new localized titles with the original glossary before changing any translations. The [city health bar](city-field-map.md#city-health) is restored. The [capital marker](m2-visuals.md#city-markers) uses known founding order in new worlds. The [inspection comparison](m2-visuals.md#reference-frames) now covers four animated frames and reduced motion.
 
 ## City founding
 
