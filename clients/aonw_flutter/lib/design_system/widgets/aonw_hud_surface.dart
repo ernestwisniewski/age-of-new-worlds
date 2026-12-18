@@ -363,7 +363,12 @@ final class _HudBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: fill,
         borderRadius: BorderRadius.circular(AonwRadii.pill),
-        border: Border.all(color: stroke, width: width),
+        border: Border.all(
+          color: AonwHudFrame.verticalRail(context)
+              ? stroke.withAlpha(220)
+              : stroke,
+          width: width,
+        ),
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 18, minHeight: 18),

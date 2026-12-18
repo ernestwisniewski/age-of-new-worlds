@@ -41,9 +41,15 @@ final class ResourceOverlay extends StatelessWidget {
         ),
       Positioned(
         key: const ValueKey('resource-strip-position'),
-        top: MediaQuery.paddingOf(context).top + 6,
-        left: AonwHudFrame.reservesMenu(context) ? 84 : 8,
-        right: 8,
+        top:
+            MediaQuery.paddingOf(context).top +
+            (AonwHudFrame.reservesMenu(context) ? 5 : 6),
+        left:
+            MediaQuery.paddingOf(context).left +
+            (AonwHudFrame.reservesMenu(context) ? 84 : 8),
+        right:
+            MediaQuery.paddingOf(context).right +
+            (AonwHudFrame.reservesMenu(context) ? 11 : 8),
         child: Align(
           alignment: Alignment.topRight,
           child: ResourceStrip(player: player, open: open, onOpen: onOpen),

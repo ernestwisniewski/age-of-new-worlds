@@ -188,7 +188,8 @@ final class _ReadyMap extends StatelessWidget {
           onRetry: onRetryFlame,
         ),
       ),
-      const Positioned.fill(child: AonwHudMapVignette()),
+      if (!AonwHudFrame.reservesMenu(context))
+        const Positioned.fill(child: AonwHudMapVignette()),
       const Positioned.fill(child: AonwHudTopFade()),
       if (!controller.readOnly)
         TurnBanner(
