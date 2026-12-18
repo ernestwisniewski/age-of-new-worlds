@@ -20,8 +20,12 @@ and canonical save schema remain unchanged.
 
 The typed DTO and Dart parser require a status and reject contradictory disclosure.
 The Flutter transport boundary also checks completion against the authored
-threshold. Presentation only localizes the supplied status and numbers. The global
-objective panel and city inspection share one card. The city associates authored
+threshold. Flutter localizes the supplied status and numbers. The
+[map layer](../../clients/aonw_flutter/lib/game/map/objective_map_layer.dart)
+omits hidden sites and draws only the site type for a remembered location.
+It uses current progress and offsets the badge for an occupying unit only
+while the site is visible. Flutter chooses the artwork, colors and pulse.
+The global objective panel and city inspection share one card. The city associates authored
 coordinates with its own disclosed center and territory; foreign city inspection
 does not infer private territory or a controller from surrounding units.
 

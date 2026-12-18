@@ -4,7 +4,8 @@ Audited against `flame_4x` revision
 `c6473641e57eb4337218234669c361db01c45d6e` on 2026-09-12.
 Reference paths below start at `lib/game/presentation`; target map layers start
 at `clients/aonw_flutter/lib/game/map`. This is a source inventory, not evidence
-that each target has passed a full-screen visual comparison.
+that each target has passed a full-screen visual comparison. The
+[M2 reference frames](m2-visuals.md) document measured results separately.
 
 ## Renderer
 
@@ -20,18 +21,18 @@ share a target host rather than requiring separate components.
 | UnitMovePreviewLayer | `map_route_layer.dart` | Rust turn boundaries for previews and owner-only stored routes; traversed merchant prefix dimmed |
 | FieldImprovementMarkerLayer | `worker_infrastructure_layer.dart` | [Visible or owned improvements](city-field-map.md#improvements-and-roads), recipient ownership and own research era. Flutter chooses the frame |
 | TransportNetworkLayer | `worker_infrastructure_layer.dart` | [Visible or self-built roads](city-field-map.md#improvements-and-roads) and disclosed city nodes. Rust classifies route road edges by movement domain |
-| ArtifactMarkerLayer | `artifact_map_layer.dart` | Visible artifact projection |
-| MapObjectiveMarkerLayer | `objective_map_layer.dart` | Authored objective location and projected progress |
+| ArtifactMarkerLayer | `artifact_map_layer.dart`, `artifact_marker_painter.dart` | Visible artifact and unit positions. Flutter animates the badge and moves it away from a unit |
+| MapObjectiveMarkerLayer | `objective_map_layer.dart`, `objective_marker_painter.dart` | Authored location, visibility and [recipient progress](objective-control.md). Flutter selects the badge and pulse |
 | CityMarkerLayer | `city_map_layer.dart` | Disclosed city identity and ownership, own population and completed technologies. Flutter selects [city artwork](city-field-map.md#city-artwork) |
 | CityTerritoryOverlayLayer | `city_territory_layer.dart` | Recipient-safe city territory |
 | EraTintOverlayLayer | `map_era_tint_layer.dart` | Projected era and visible territories |
 | CityManagementOverlayLayer | `city_management_overlay_layer.dart` | Rust inspection/worked-hex/expansion query |
 | CityFoundingPreviewLayer | `city_founding_preview_layer.dart` | Rust founding options, selected draft |
-| FogOfWarOverlayLayer | `fog_map_layer.dart` | Recipient visible/discovered coordinates |
+| FogOfWarOverlayLayer | `fog_map_layer.dart`, `fog_shader.dart` | Recipient visible and discovered coordinates. Flutter renders a cached mask or falls back to blurred paths |
 | ParticleEffectsLayer | Effect host and `map_event_feedback_layer.dart` | Accepted filtered command events and execution evidence |
 | CityProductionParticleLayer | `map_city_production_layer.dart` | Own active production; display visibility preferences |
 | CloudDriftLayer | `map_cloud_layer.dart` | Discovered fog region, camera and reduced motion |
-| FloatingTextLayer | `map_event_feedback_layer.dart` | Filtered event values, localized labels |
+| FloatingTextLayer | `map_event_feedback_layer.dart`, `map_floating_text.dart` | Filtered event values. Flutter localizes and animates the labels |
 | CombatHexAlertLayer | Effect host | Observed combat participants and ordered execution |
 | CombatAttackTrajectoryLayer | Effect host | Observed attacker/defender anchors and counterattack evidence |
 | ActionTargetHexFocusLayer | `map_selection_layer.dart` and effect host | Current target/accepted execution; no hidden actor lookup |

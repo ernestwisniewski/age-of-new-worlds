@@ -1,4 +1,4 @@
-# M2. Expedition setup, map controls and unit orders
+# M2. Expedition setup, map controls, dialogs and unit orders
 
 This 18 December 2026 report covers work since [playable starts on all five maps](start-m0-m1.md) in `261a122f`. The reference is the archived `aonw` project at `c6473641`. The setup, map and dialog changes are local to Flutter. The A1 work also changes the unit action query shared by the client and server. The save format and gameplay rules remain unchanged.
 
@@ -10,7 +10,7 @@ Single Player and Hotseat use the expedition background and heading, a two-step 
 |---|---|---|
 | ![Expedition plan](../../clients/aonw_flutter/test/features/local_game/presentation/goldens/setup_singlePlayer_phone.png) | ![Selected warrior](m2/starter_phone.png) | ![Save and exit](m2/exit_phone.png) |
 
-The last two images come from a Flutter test on macOS ARM64 with the native Rust engine and a 390 × 844 viewport. The [archived screenshot](reference-map/phone_map.png) shows a later turn with a city. A full-screen comparison still requires the same turn, camera, visibility and selection.
+The Starter image comes from the [five opening captures](m2-visuals.md#opening-boards) on Linux x64. The exit dialog comes from the earlier macOS ARM64 run. Both used the native Rust engine and a 390 × 844 viewport. The [archived screenshot](reference-map/phone_map.png) shows a later turn with a city. A full-screen comparison still requires the same turn, camera, visibility and selection.
 
 - The Menu button sits in the upper left. The resource bar reserves space for it. The side toolbar keeps the original core icons in order and includes the newer actions.
 - The [exit dialog](../../clients/aonw_flutter/test/app/navigation/aonw_router_map_exit.dart) lets local players save and exit, leave without saving or return to the map. A save error keeps the dialog open for another attempt. Online, the dialog reports connection status at the time it opens and hides the local save option.
@@ -33,6 +33,8 @@ The graphical map restores the original grid thickness and elevation walls. It d
 The [marker tests](../../clients/aonw_flutter/test/game/map_marker_parity_test.dart) cover 43 terrain and resource icon mappings. Ten 160 × 96 RGBA renders matched the archive pixel for pixel on the same Mac with reduced motion enabled. They cover selection, movement, blocked movement, attack, city founding, worker activity, trade, a worked hex, inspection and expansion.
 
 Units again show health bars, status icons and an artifact marker that scale with zoom. [City labels](../../clients/aonw_flutter/test/game/city_marker_label_test.dart) show the city name. Only the owner sees the population.
+
+The [visual comparison](m2-visuals.md) covers the city draw order, objective and artifact badges, animated fog, inspection, combat feedback and the discovery dialog. Run `make test-reference-m2` to check the reference frames.
 
 ## A1. Active unit orders in the HUD
 
@@ -104,7 +106,7 @@ The [performance review](../performance-benchmarks.md#unit-order-priority-review
 
 ## Remaining work
 
-The [migration plan](migration-plan.md) tracks supply verification and the remaining map checks. Showing a capital marker and a proportional city health bar requires reliable data about capital status and maximum city health. The magnifier animation still needs a separate comparison with full motion enabled.
+The [migration plan](migration-plan.md) tracks supply verification and the remaining map checks. Showing a capital marker and a proportional city health bar requires reliable data about capital status and maximum city health. The [inspection comparison](m2-visuals.md#reference-frames) now covers four animated frames and reduced motion.
 
 ## City founding
 
