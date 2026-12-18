@@ -10,9 +10,13 @@ import '../../../l10n/l10n.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../../map/read_model/map_view.dart';
+import '../../map/read_model/player_map_view.dart';
 import '../../map/read_model/player_victory_view.dart';
+import '../../research/read_model/research_view.dart';
 import '../../turns/read_model/recipient_turn_view.dart';
 
+import '../read_model/active_objectives.dart';
+import 'active_objective_row.dart';
 import 'match_outcome_overlay.dart';
 import 'objective_card.dart';
 import 'victory_guidance_card.dart';
@@ -27,9 +31,33 @@ final class ObjectiveOverlay extends StatelessWidget {
     required this.open,
     required this.onOpenChanged,
     this.showOutcome = true,
+    this.active = const [],
     super.key,
   });
 
+  factory ObjectiveOverlay.forPlayer({
+    required PlayerMapView player,
+    required List<MapObjectiveView> objectives,
+    required ResearchOptionsView? research,
+    required bool open,
+    required ValueChanged<bool>? onOpenChanged,
+  }) => ObjectiveOverlay(
+    showOutcome: false,
+    active: activeObjectives(
+      player: player,
+      sites: objectives,
+      research: research,
+    ),
+    objectives: objectives,
+    progress: player.victory.mapObjectives,
+    guidance: player.victory.guidance,
+    playerNames: {for (final p in player.participants) p.id: p.name},
+    outcome: player.turnView.outcome,
+    open: open,
+    onOpenChanged: onOpenChanged,
+  );
+
+  final List<ActiveObjective> active;
   final List<MapObjectiveView> objectives;
   final List<MapObjectiveProgressView> progress;
   final VictoryGuidanceView guidance;
@@ -66,6 +94,7 @@ final class ObjectiveOverlay extends StatelessWidget {
               onCancel: () => onOpenChanged?.call(false),
               child: SafeArea(
                 child: _ObjectivePanel(
+                  active: active,
                   objectives: objectives,
                   progress: progress,
                   guidance: guidance,
@@ -86,25 +115,34 @@ final class ObjectiveOverlay extends StatelessWidget {
     );
   }
 
-  Widget _trigger(BuildContext context) => Positioned(
-    top: AonwHudSideMenuLayout.actionTop(context, AonwHudSideAction.objectives),
-    left: AonwHudSideMenuLayout.actionLeft(
-      context,
-      AonwHudSideAction.objectives,
-    ),
-    child: AonwHudIconButton(
-      key: const ValueKey('open-objectives'),
-      tooltip: context.aonwL10n.openObjectives,
-      onPressed: onOpenChanged == null ? null : () => onOpenChanged!(!open),
-      active: open,
-      icon: const Icon(Icons.flag),
-      mapIcon: AonwToolbarIconData.checkCircle,
-    ),
-  );
+  Widget _trigger(BuildContext context) {
+    final signal = objectiveSignal(context.aonwL10n, active, open: open);
+    return Positioned(
+      top: AonwHudSideMenuLayout.actionTop(
+        context,
+        AonwHudSideAction.objectives,
+      ),
+      left: AonwHudSideMenuLayout.actionLeft(
+        context,
+        AonwHudSideAction.objectives,
+      ),
+      child: AonwHudIconButton(
+        key: const ValueKey('open-objectives'),
+        tooltip: signal.tooltip,
+        badgeTone: signal.tone,
+        badgeLabel: signal.label,
+        onPressed: onOpenChanged == null ? null : () => onOpenChanged!(!open),
+        active: open,
+        icon: const Icon(Icons.flag),
+        mapIcon: AonwToolbarIconData.checkCircle,
+      ),
+    );
+  }
 }
 
 final class _ObjectivePanel extends StatelessWidget {
   const _ObjectivePanel({
+    required this.active,
     required this.objectives,
     required this.progress,
     required this.guidance,
@@ -112,6 +150,7 @@ final class _ObjectivePanel extends StatelessWidget {
     required this.onClose,
   });
 
+  final List<ActiveObjective> active;
   final List<MapObjectiveView> objectives;
   final List<MapObjectiveProgressView> progress;
   final VictoryGuidanceView guidance;
@@ -149,6 +188,11 @@ final class _ObjectivePanel extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AonwSpacing.md),
+                for (final item in active)
+                  ActiveObjectiveRow(
+                    key: ValueKey(('active-objective', item.task)),
+                    objective: item,
+                  ),
                 VictoryGuidanceCard(
                   guidance: guidance,
                   playerNames: playerNames,

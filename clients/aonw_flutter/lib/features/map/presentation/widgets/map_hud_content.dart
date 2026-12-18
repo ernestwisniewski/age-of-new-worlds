@@ -2,16 +2,10 @@ part of 'map_hud_panels.dart';
 
 extension _MapHudContent on _MapHudPanelsState {
   Widget _objectives(_MapHudPanel? effectivePanel, bool locked) =>
-      ObjectiveOverlay(
-        showOutcome: false,
+      ObjectiveOverlay.forPlayer(
+        player: widget.scene.player,
         objectives: widget.scene.map.objectives,
-        progress: widget.scene.player.victory.mapObjectives,
-        guidance: widget.scene.player.victory.guidance,
-        playerNames: {
-          for (final player in widget.scene.player.participants)
-            player.id: player.name,
-        },
-        outcome: widget.scene.player.turnView.outcome,
+        research: widget.research.options,
         open: effectivePanel == _MapHudPanel.objectives,
         onOpenChanged: locked
             ? null
