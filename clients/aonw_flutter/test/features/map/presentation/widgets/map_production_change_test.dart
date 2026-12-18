@@ -19,7 +19,58 @@ const _catalog = ValueKey('production-modal');
 
 enum _Cancel { escape, gamepad, button }
 
+const _fade = ValueKey('production-change-fade');
+
 void main() {
+  testWidgets(
+    'a transparent barrier blocks the catalog through the 150 ms fade',
+    (tester) async {
+      final (session, _) = await _openChange(tester, settle: false);
+      double opacity() =>
+          tester.widget<FadeTransition>(find.byKey(_fade)).opacity.value;
+      expect(opacity(), 0);
+      expect(_produceButton().hitTestable(), findsNothing);
+      final barrier = tester
+          .widgetList<ModalBarrier>(find.byType(ModalBarrier))
+          .last;
+      expect(barrier.color, Colors.transparent);
+      expect(barrier.dismissible, isTrue);
+      await tester.pump(const Duration(milliseconds: 75));
+      expect(opacity(), closeTo(Curves.easeOut.transform(.5), .001));
+      await tester.pump(const Duration(milliseconds: 75));
+      expect(opacity(), 1);
+      final confirm = tester.widget<TextButton>(
+        find.byKey(const ValueKey('production-change-confirm')),
+      );
+      await tester.tapAt(const Offset(20, 40));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 75));
+      expect(opacity(), closeTo(Curves.easeOut.transform(.5), .001));
+      expect(_produceButton().hitTestable(), findsNothing);
+      confirm.onPressed!();
+      await tester.pumpAndSettle();
+      expect(session.productionCommandCalls, 0);
+      expect(find.byKey(_dialog), findsNothing);
+      expect(_produceButton().hitTestable(), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'reduced motion shows and dismisses the confirmation in one frame',
+    (tester) async {
+      final (session, _) = await _openChange(
+        tester,
+        settle: false,
+        reducedMotion: true,
+      );
+      expect(tester.widget<FadeTransition>(find.byKey(_fade)).opacity.value, 1);
+      await tester.tap(find.byKey(const ValueKey('production-change-cancel')));
+      await tester.pump();
+      expect(find.byKey(_dialog), findsNothing);
+      expect(session.productionCommandCalls, 0);
+      await tester.pumpAndSettle();
+    },
+  );
   for (final cancel in _Cancel.values) {
     testWidgets('${cancel.name} cancels only the production change', (
       tester,
@@ -69,8 +120,10 @@ Finder _produceButton() => find.descendant(
 );
 
 Future<(FakeGameSession, TestMapInputSource)> _openChange(
-  WidgetTester tester,
-) async {
+  WidgetTester tester, {
+  bool settle = true,
+  bool reducedMotion = false,
+}) async {
   final session = _session();
   final controller = MapPresentationController(
     capabilities: testGameSessionCapabilities(session),
@@ -82,7 +135,14 @@ Future<(FakeGameSession, TestMapInputSource)> _openChange(
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
     LocalizedTestApp(
-      home: MapScreen(controller: controller, inputSource: input),
+      home: Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(disableAnimations: reducedMotion),
+          child: MapScreen(controller: controller, inputSource: input),
+        ),
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -96,7 +156,8 @@ Future<(FakeGameSession, TestMapInputSource)> _openChange(
   await tester.ensureVisible(produce);
   await tester.pumpAndSettle();
   await tester.tap(produce);
-  await tester.pumpAndSettle();
+  await tester.pump();
+  if (settle) await tester.pumpAndSettle();
   expect(find.byKey(_dialog), findsOneWidget);
   expect(session.productionCommandCalls, 0);
   return (session, input);

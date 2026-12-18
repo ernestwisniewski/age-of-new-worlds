@@ -2,11 +2,56 @@ import 'package:aonw_flutter/design_system/aonw_theme.dart';
 import 'package:aonw_flutter/features/production/presentation/production_change_dialog.dart';
 import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/localized_test_app.dart';
 
 void main() {
+  testWidgets(
+    'keeps the archived compact frame, heading and centered actions',
+    (tester) async {
+      // Measured from the stockpile confirmation on c6473641. The updated
+      // warning can wrap differently, so compare offsets from each edge.
+      await tester.runAsync(() async {
+        await (FontLoader('Cinzel')..addFont(
+              rootBundle.load('assets/fonts/Cinzel-VariableFont_wght.ttf'),
+            ))
+            .load();
+        await (FontLoader(
+          'Lato',
+        )..addFont(rootBundle.load('assets/fonts/Lato-Regular.ttf'))).load();
+      });
+      for (final (size, language, titleX) in [
+        (const Size(390, 844), 'pl', 32.0),
+        (const Size(1024, 768), 'de', 46.0),
+        (const Size(1440, 900), 'en', 46.0),
+      ]) {
+        await _show(tester, size, language, [], scale: 1);
+        final panel = find.byKey(const ValueKey('production-change-dialog'));
+        final frame = tester.getRect(panel);
+        final l10n = tester.element(panel).aonwL10n;
+        final title = tester.getRect(find.text(l10n.cityProductionChangeTitle));
+        expect(frame.left, 16);
+        expect(frame.width, size.width - 32);
+        expect(title.left, titleX);
+        expect(title.center.dy - frame.top, 28);
+        final cancel = tester.getRect(
+          find.byKey(const ValueKey('production-change-cancel')),
+        );
+        final confirm = tester.getRect(
+          find.byKey(const ValueKey('production-change-confirm')),
+        );
+        expect(
+          (cancel.left + confirm.right) / 2,
+          closeTo(frame.center.dx, .01),
+        );
+        expect(confirm.left - cancel.right, closeTo(8, .01));
+        expect(frame.bottom - confirm.bottom, 16);
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
   for (final language in ['en', 'pl', 'de', 'fr', 'es', 'nl']) {
     for (final size in [const Size(320, 568), const Size(568, 320)]) {
       testWidgets('production change at 200% in $language on $size', (
@@ -69,6 +114,7 @@ Future<void> _show(
   String language,
   List<String> actions, {
   bool empty = false,
+  double scale = 2,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -79,10 +125,7 @@ Future<void> _show(
       locale: Locale(language),
       theme: AonwTheme.dark,
       home: MediaQuery(
-        data: MediaQueryData(
-          size: size,
-          textScaler: const TextScaler.linear(2),
-        ),
+        data: MediaQueryData(size: size, textScaler: TextScaler.linear(scale)),
         child: Center(
           child: ProductionChangeDialog(
             released: empty ? '' : _release,

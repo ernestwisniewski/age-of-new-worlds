@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
-import '../../../design_system/widgets/aonw_button.dart';
 import '../../../design_system/widgets/aonw_gold_divider.dart';
-import '../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../l10n/l10n.dart';
+
+part 'production_change_heading.dart';
 
 /// Displays an already formatted resource change. The caller owns the modal
 /// route and dispatches a production command only after confirmation.
@@ -34,13 +34,66 @@ final class ProductionChangeDialog extends StatelessWidget {
           maxWidth: screen.width,
           maxHeight: screen.height * 0.86,
         ),
-        child: AonwHudSurface(
-          key: const ValueKey('production-change-dialog'),
-          elevation: AonwHudElevation.modal,
-          background: AonwColorTokens.surface,
-          opaque: true,
+        child: _frame(context),
+      ),
+    );
+  }
+
+  Widget _frame(BuildContext context) {
+    final contrast = MediaQuery.highContrastOf(context);
+    final colors = Theme.of(context).colorScheme;
+    final inner = BorderRadius.circular(AonwRadii.panel - 2);
+    return Semantics(
+      key: const ValueKey('production-change-dialog'),
+      container: true,
+      scopesRoute: true,
+      explicitChildNodes: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: contrast ? colors.surface : null,
+          borderRadius: BorderRadius.circular(AonwRadii.panel),
+          gradient: contrast
+              ? null
+              : const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [AonwColorTokens.surface, Color(0xFF1A1A1F)],
+                ),
+          border: Border.all(
+            color: contrast
+                ? colors.outline
+                : AonwColorTokens.brand.withAlpha(170),
+            width: contrast ? 2 : 1,
+          ),
+          boxShadow: [
+            const BoxShadow(
+              color: Color(0xB4000000),
+              blurRadius: 32,
+              offset: Offset(0, 16),
+            ),
+            BoxShadow(
+              color: AonwColorTokens.copper.withAlpha(30),
+              blurRadius: 40,
+            ),
+          ],
+        ),
+        child: Padding(
           padding: const EdgeInsets.all(2),
-          child: LayoutBuilder(builder: _layout),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: inner,
+              border: Border.all(
+                color: AonwColorTokens.copperDeep.withAlpha(110),
+              ),
+            ),
+            child: ClipRRect(
+              borderRadius: inner,
+              child: Material(
+                type: MaterialType.transparency,
+                child: LayoutBuilder(builder: _layout),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -48,7 +101,7 @@ final class ProductionChangeDialog extends StatelessWidget {
 
   Widget _layout(BuildContext context, BoxConstraints bounds) {
     final l10n = context.aonwL10n;
-    final header = _header(context, bounds.maxWidth >= 360);
+    final header = _header(context, bounds.maxWidth + 4 >= 360);
     final body = _details(context, l10n);
     final actions = _actions(l10n);
     // Keep the footer fixed when possible. A short landscape window or large
@@ -57,7 +110,6 @@ final class ProductionChangeDialog extends StatelessWidget {
         bounds.maxHeight < MediaQuery.textScalerOf(context).scale(280);
     final content = Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         header,
         const AonwGoldDivider(),
@@ -88,18 +140,18 @@ final class ProductionChangeDialog extends StatelessWidget {
       children: [
         if (diamonds) ...[_diamond(), const SizedBox(width: 10)],
         Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(
-              context.aonwL10n.cityProductionChangeTitle,
-              style: AonwTextStyles.screenTitle,
-            ),
+          child: _ProductionChangeHeading(
+            context.aonwL10n.cityProductionChangeTitle,
           ),
         ),
-        IconButton(
-          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          icon: const Icon(Icons.close, color: AonwColorTokens.brandLight),
-          onPressed: onCancel,
+        IconButtonTheme(
+          data: const IconButtonThemeData(),
+          child: IconButton(
+            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+            icon: const Icon(Icons.close, color: AonwColorTokens.brandLight),
+            hoverColor: AonwColorTokens.copper.withAlpha(60),
+            onPressed: onCancel,
+          ),
         ),
         if (diamonds) ...[const SizedBox(width: 6), _diamond()],
       ],
@@ -110,15 +162,21 @@ final class ProductionChangeDialog extends StatelessWidget {
     angle: 0.785398,
     child: const ColoredBox(
       color: AonwColorTokens.brand,
-      child: SizedBox.square(dimension: 5),
+      child: SizedBox.square(dimension: 4),
     ),
   );
 
   Widget _details(BuildContext context, AonwLocalizations l10n) => Padding(
     padding: const EdgeInsets.all(16),
     child: DefaultTextStyle(
-      style: Theme.of(context).textTheme.bodyMedium!,
+      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+        fontSize: 14,
+        height: 20 / 14,
+        letterSpacing: .25,
+        color: Theme.of(context).colorScheme.onSurface,
+      ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l10n.cityProductionChangeWarning),
@@ -146,18 +204,49 @@ final class ProductionChangeDialog extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: [
-        AonwButton(
-          key: const ValueKey('production-change-cancel'),
-          label: l10n.cancelDialog,
-          variant: AonwButtonVariant.quiet,
-          onPressed: onCancel,
-        ),
-        AonwButton(
-          key: const ValueKey('production-change-confirm'),
-          label: l10n.cityProductionChangeAction,
-          onPressed: onConfirm,
-        ),
+        _action(l10n.cancelDialog.toUpperCase(), onCancel, primary: false),
+        _action(l10n.cityProductionChangeAction, onConfirm, primary: true),
       ],
     ),
   );
+
+  Widget _action(
+    String label,
+    VoidCallback onPressed, {
+    required bool primary,
+  }) {
+    final style = TextButton.styleFrom(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+      minimumSize: Size.zero,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      foregroundColor: primary
+          ? AonwColorTokens.background
+          : AonwColorTokens.textSecondary,
+      textStyle: AonwTextStyles.menuButton.copyWith(height: 17 / 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    );
+    final child = TextButtonTheme(
+      data: const TextButtonThemeData(),
+      child: TextButton(
+        key: ValueKey(
+          primary ? 'production-change-confirm' : 'production-change-cancel',
+        ),
+        style: style,
+        onPressed: onPressed,
+        child: Text(label, textAlign: TextAlign.center),
+      ),
+    );
+    if (!primary) return child;
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [AonwColorTokens.brand, Color(0xFFB68838)],
+        ),
+      ),
+      child: child,
+    );
+  }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
@@ -7,6 +9,7 @@ import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
+import '../../settings/presentation/client_settings_scope.dart';
 import '../application/production_state.dart';
 import '../read_model/production_view.dart';
 import 'production_change_dialog.dart';
@@ -43,19 +46,56 @@ final class ProductionOverlay extends StatefulWidget {
   State<ProductionOverlay> createState() => _ProductionOverlayState();
 }
 
-final class _ProductionOverlayState extends State<ProductionOverlay> {
+final class _ProductionOverlayState extends State<ProductionOverlay>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _animation;
+  late final Animation<double> _opacity;
   ProductionChangePreview? _change;
+  bool _closing = false;
+  bool _reducedMotion = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _animation = AnimationController(
+      duration: const Duration(milliseconds: 150),
+      vsync: this,
+    );
+    _opacity = _animation.drive(CurveTween(curve: Curves.easeOut));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reducedMotion =
+        ClientSettingsScope.settingsOf(context).reducedMotion ||
+        MediaQuery.disableAnimationsOf(context);
+    if (_reducedMotion && _change != null) {
+      if (_closing) {
+        _clearChange();
+      } else {
+        _animation.value = 1;
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _animation.dispose();
+    super.dispose();
+  }
 
   @override
   void didUpdateWidget(ProductionOverlay oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (_change == null) return;
     // Options and their variant indices belong to a single recipient snapshot.
     if (!identical(oldWidget.state.options, widget.state.options) ||
         !identical(oldWidget.inventory, widget.inventory) ||
         !widget.state.catalogOpen ||
         widget.state.inspection != null ||
         !_canRequest) {
-      _change = null;
+      _clearChange();
     }
   }
 
@@ -76,13 +116,39 @@ final class _ProductionOverlayState extends State<ProductionOverlay> {
       return;
     }
     setState(() => _change = preview);
+    if (_reducedMotion) {
+      _animation.value = 1;
+    } else {
+      unawaited(_animation.forward(from: 0));
+    }
   }
 
-  void _closeChange() => setState(() => _change = null);
+  void _clearChange() {
+    _animation.stop();
+    _change = null;
+    _closing = false;
+  }
+
+  void _closeChange(ProductionChangePreview preview) {
+    if (!mounted || _closing || !identical(_change, preview)) return;
+    if (_reducedMotion) {
+      setState(_clearChange);
+      return;
+    }
+    setState(() => _closing = true);
+    // Invalidation or disposal cancels this ticker before the next recipient.
+    unawaited(
+      _animation.reverse().then<void>((_) {
+        if (mounted && identical(_change, preview)) setState(_clearChange);
+      }),
+    );
+  }
 
   void _confirm(ProductionChangePreview preview) {
-    if (!mounted || !_canRequest || !identical(_change, preview)) return;
-    _closeChange();
+    if (!mounted || _closing || !_canRequest || !identical(_change, preview)) {
+      return;
+    }
+    _closeChange(preview);
     widget.onAction(preview.action);
   }
 
@@ -92,22 +158,36 @@ final class _ProductionOverlayState extends State<ProductionOverlay> {
         .entries
         .map((entry) => '${entry.value} ${copy.resource(entry.key)}')
         .join(separator);
+    void cancel() => _closeChange(change);
     return MapGamepadRegion(
       section: MapHudSection.selectionActions,
       priority: MapGamepadPriority.modal,
-      onCancel: _closeChange,
+      onCancel: cancel,
       scrollBeforeFocus: true,
       child: Stack(
         children: [
-          ModalBarrier(color: Colors.black54, onDismiss: _closeChange),
+          ModalBarrier(
+            color: Colors.transparent,
+            semanticsLabel: MaterialLocalizations.of(
+              context,
+            ).modalBarrierDismissLabel,
+            onDismiss: cancel,
+          ),
           SafeArea(
             child: Center(
-              child: ProductionChangeDialog(
-                released: label(change.released, ' + '),
-                allocated: label(change.allocated, ' + '),
-                freeAfter: label(change.freeAfter, ' · '),
-                onConfirm: () => _confirm(change),
-                onCancel: _closeChange,
+              child: AbsorbPointer(
+                absorbing: _closing,
+                child: FadeTransition(
+                  key: const ValueKey('production-change-fade'),
+                  opacity: _opacity,
+                  child: ProductionChangeDialog(
+                    released: label(change.released, ' + '),
+                    allocated: label(change.allocated, ' + '),
+                    freeAfter: label(change.freeAfter, ' · '),
+                    onConfirm: () => _confirm(change),
+                    onCancel: cancel,
+                  ),
+                ),
               ),
             ),
           ),
