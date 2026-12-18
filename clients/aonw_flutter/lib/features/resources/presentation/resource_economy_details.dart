@@ -1,47 +1,81 @@
 part of 'resource_details.dart';
 
-List<ResourceDetail> _goldDetails(
+List<ResourceSection> _goldSections(
   PlayerMapView player,
   AonwLocalizations l10n,
 ) {
   final forecast = player.economy.forecast;
   final upkeep = forecast.upkeep;
+  final owned = {
+    for (final city in player.cities)
+      if (city.ownerPlayerId == player.actorPlayerId) city.id,
+  };
+  ResourceLine source(PlayerGoldIncomeSourceView item) => ResourceLine(
+    (
+      label: _cityName(player, item.cityId, l10n),
+      warning: false,
+      value: signedResourceAmount(item.amount),
+    ),
+    amount: item.amount,
+    cityId: owned.contains(item.cityId) ? item.cityId : null,
+  );
   return [
-    if (forecast.treasuryWarning != TreasuryWarningView.none)
-      _detail(
-        l10n,
-        'warning',
-        l10n.resourceText(forecast.treasuryWarning.name),
-      ),
-    _detail(l10n, 'treasury', forecast.treasury),
-    _detail(l10n, 'income', forecast.grossIncome),
-    _detail(l10n, 'cityIncome', forecast.cityIncome),
-    for (final source in forecast.citySources)
-      (
-        label: _cityName(player, source.cityId, l10n),
-        warning: false,
-        value: signedResourceAmount(source.amount),
-      ),
-    _detail(l10n, 'projectIncome', forecast.projectIncome),
-    for (final source in forecast.projectSources)
-      (
-        label: _cityName(player, source.cityId, l10n),
-        warning: false,
-        value: signedResourceAmount(source.amount),
-      ),
-    _detail(l10n, 'upkeep', signedResourceAmount(-upkeep.total)),
-    for (final source in upkeep.sources)
-      (
-        label:
-            '${l10n.presentationName(source.kind.name)} ×${source.paidUnitCount}',
-        warning: false,
-        value: signedResourceAmount(-source.amount),
-      ),
-    _detail(l10n, 'freeUnits', upkeep.freeUnitCount),
-    _detail(l10n, 'paidUnits', upkeep.paidUnitCount),
-    _detail(l10n, 'nextWorker', upkeep.nextWorkerUpkeep),
-    _detail(l10n, 'netPerTurn', signedResourceAmount(forecast.netPerTurn)),
+    (
+      title: l10n.technologyDetailsStatus,
+      lines: [
+        if (forecast.treasuryWarning != TreasuryWarningView.none)
+          ResourceLine(
+            _detail(
+              l10n,
+              'warning',
+              l10n.resourceText(forecast.treasuryWarning.name),
+            ),
+          ),
+        ResourceLine(_detail(l10n, 'treasury', forecast.treasury)),
+        ResourceLine(
+          _detail(l10n, 'income', forecast.grossIncome),
+          amount: forecast.grossIncome,
+        ),
+        _amount(l10n, 'upkeep', -upkeep.total),
+        _amount(l10n, 'netPerTurn', forecast.netPerTurn),
+      ],
+    ),
+    (
+      title: l10n.resourceText('sources'),
+      lines: [
+        ResourceLine(
+          _detail(l10n, 'cityIncome', forecast.cityIncome),
+          amount: forecast.cityIncome,
+        ),
+        ...forecast.citySources.map(source),
+        ResourceLine(
+          _detail(l10n, 'projectIncome', forecast.projectIncome),
+          amount: forecast.projectIncome,
+        ),
+        ...forecast.projectSources.map(source),
+      ],
+    ),
+    _upkeepSection(player, l10n),
   ];
+}
+
+ResourceSection _upkeepSection(PlayerMapView player, AonwLocalizations l10n) {
+  final upkeep = player.economy.forecast.upkeep;
+  return (
+    title: l10n.resourceText('upkeep'),
+    lines: [
+      for (final item in upkeep.sources)
+        ResourceLine((
+          label:
+              '${l10n.presentationName(item.kind.name)} ×${item.paidUnitCount}',
+          warning: false,
+          value: signedResourceAmount(-item.amount),
+        ), amount: -item.amount),
+      ResourceLine(_detail(l10n, 'freeUnits', upkeep.freeUnitCount)),
+      ResourceLine(_detail(l10n, 'paidUnits', upkeep.paidUnitCount)),
+      ResourceLine(_detail(l10n, 'nextWorker', upkeep.nextWorkerUpkeep)),
+    ],
+  );
 }
 
 List<ResourceSection> _stabilitySections(

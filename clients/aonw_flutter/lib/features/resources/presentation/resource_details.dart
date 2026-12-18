@@ -25,7 +25,7 @@ List<ResourceSection> resourceSections(
 ) => switch (kind) {
   ResourcePopup.science => _scienceSections(player, l10n),
   ResourcePopup.stability => _stabilitySections(player, l10n),
-  ResourcePopup.gold => _singleSection(_goldDetails(player, l10n)),
+  ResourcePopup.gold => _goldSections(player, l10n),
   ResourcePopup.resources => _singleSection(_strategicDetails(player, l10n)),
   ResourcePopup.turn => _singleSection(_turnDetails(player, l10n)),
   ResourcePopup.victory => _singleSection(_victoryDetails(player, l10n)),

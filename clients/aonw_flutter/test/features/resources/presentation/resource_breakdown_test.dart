@@ -11,6 +11,49 @@ import '../../../support/resource_hud_test_host.dart';
 import 'resource_test_fixture.dart';
 
 void main() {
+  testWidgets(
+    'gold and turn details share the same frame and keep raw totals',
+    (tester) async {
+      String? selectedCity;
+      final player = resourcePlayerFixture(
+        netPerTurn: -77,
+        cities: [testCityView(id: 'city', name: 'Warsaw')],
+      );
+      for (final kind in [ResourcePopup.gold, ResourcePopup.turn]) {
+        await tester.pumpWidget(
+          LocalizedTestApp(
+            home: Scaffold(
+              body: ResourceOverlay(
+                player: player,
+                open: kind,
+                onClose: () {},
+                onOpen: null,
+                onCity: (value) => selectedCity = value,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final panel = find.byKey(ValueKey('resource-details-${kind.name}'));
+        expect(tester.getRect(panel).width, 330);
+        expect(tester.getRect(panel).topRight, const Offset(788, 50));
+        if (kind == ResourcePopup.gold) {
+          expect(
+            find.descendant(of: panel, matching: find.text('-77')),
+            findsOneWidget,
+          );
+          expect(find.text('999'), findsOneWidget);
+          expect(find.byType(ResourceBreakdownCard), findsNWidgets(3));
+          final source = find.text('+4');
+          await tester.ensureVisible(source);
+          await tester.pumpAndSettle();
+          await tester.tap(source);
+          expect(selectedCity, 'city');
+        }
+      }
+    },
+  );
+
   testWidgets('the science popup keeps its archived anchor and source links', (
     tester,
   ) async {
