@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Run only the archived Flutter painters. All test inputs are read-only copies.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+archive="${AONW_REFERENCE_REPO:-../aonw}"
+revision=c6473641e57eb4337218234669c361db01c45d6e
+scratch="$(mktemp -d "${TMPDIR:-/tmp}/aonw-m2.XXXXXXXX")"
+trap 'rm -rf "$scratch"' EXIT
+git -C "$archive" archive --format=tar "$revision" | tar -xf - -C "$scratch"
+
+# The reference widgets never open a game session. Omit the archived FFI
+# build hook in this temporary tree so the comparison needs no C toolchain.
+mv "$scratch/packages/aonw_rust_client/hook/build.dart" "$scratch/unused_build.dart"
+overlay=lib/game/presentation/widgets/technology/technology_discovery_popup_overlay.dart
+cat >> "$scratch/$overlay" <<'DART'
+
+Widget testDiscoveryReference() => const _TechnologyDiscoveryDialog(
+  technologyId: TechnologyId.mining,
+  playerName: 'player',
+  gamepadRouter: null,
+);
+DART
+
+goldens=clients/aonw_flutter/test
+cp "$goldens"/game/goldens/archived_{objective_markers,fog,inspection}.png "$scratch/test/"
+cp "$goldens"/features/research/presentation/goldens/archived_research_discovery_{pl,de,en}.png "$scratch/test/"
+cp tool/reference/check_m2_visuals_test.dart.template "$scratch/test/m2_visuals_test.dart"
+cd "$scratch"
+"${FLUTTER:-flutter}" pub get --enforce-lockfile "$@"
+"${FLUTTER:-flutter}" test --no-pub --reporter expanded test/m2_visuals_test.dart

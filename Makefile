@@ -9,7 +9,7 @@ endif
 ifneq ($(wildcard $(CURDIR)/.toolchains/flutter/bin/flutter),)
 export PATH := $(CURDIR)/.toolchains/flutter/bin:$(PATH)
 export PUB_CACHE ?= $(CURDIR)/.toolchains/pub-cache
-test-start test-reference-start test-start-online flutter-client-check server-integration-test: export HOME := $(CURDIR)/.toolchains/home
+test-start test-reference-start test-m2-visuals test-reference-m2 test-start-online flutter-client-check server-integration-test: export HOME := $(CURDIR)/.toolchains/home
 # Resolve Docker's selected context before changing HOME for the Dart hooks.
 LOCAL_DOCKER_CONFIG := $(if $(DOCKER_CONFIG),$(DOCKER_CONFIG),$(HOME)/.docker)
 server-integration-test test-start-online: export DOCKER_CONFIG := $(LOCAL_DOCKER_CONFIG)
@@ -49,7 +49,7 @@ COMPOSE_PROFILE = $(COMPOSE) $(COMPOSE_PROFILE_FILES) --profile "$(PROFILE)"
 
 .PHONY: \
 	help toolchain-check bootstrap dependencies \
-	bootstrap-start test-start test-start-online test-reference-start start-assets-test flutter-release-config-check \
+	bootstrap-start test-start test-start-online test-reference-start test-m2-visuals test-reference-m2 start-assets-test flutter-release-config-check \
 	flutter-client-dependencies flutter-client-format-check \
 	flutter-client-analyze flutter-client-test flutter-client-map-contract-test \
 	flutter-client-check flutter-client-coverage-report \
@@ -89,6 +89,25 @@ test-reference-start: toolchain-check
 	@python3 -B tool/check_reference_maps.py
 	@tool/test_reference_start.sh
 
+test-m2-visuals: toolchain-check
+	@cd $(FLUTTER_CLIENT) && $(FLUTTER) pub get --enforce-lockfile $(PUB_GET_FLAGS)
+	@cd $(FLUTTER_CLIENT) && $(FLUTTER) test --no-pub \
+		test/features/map/infrastructure/native_reference_maps_test.dart \
+		test/features/map/presentation/widgets/flame_static_map_golden_test.dart \
+		test/features/map/presentation/widgets/map_city_label_input_test.dart \
+		test/features/research/presentation/research_discovery_overlay_test.dart \
+		test/features/artifacts/presentation/artifact_glyph_test.dart \
+		test/game/artifact_marker_parity_test.dart test/game/objective_marker_parity_test.dart \
+		test/game/map_marker_parity_test.dart test/game/city_marker_label_test.dart \
+		test/game/map_badge_animation_test.dart test/game/map_selection_pulse_test.dart \
+		test/game/map_fog_shader_test.dart test/game/map_inspection_animation_test.dart \
+		test/game/map_combat_camera_test.dart test/game/map_combat_feedback_test.dart \
+		test/game/map_combat_layers_test.dart test/game/map_unit_march_test.dart
+
+test-reference-m2: test-m2-visuals
+	@python3 -B tool/check_reference_maps.py
+	@FLUTTER="$(FLUTTER)" bash tool/reference/check_m2_visuals.sh $(PUB_GET_FLAGS)
+
 test-start-online: toolchain-check dependencies
 	@DART="$(DART)" FLUTTER="$(FLUTTER)" COMPOSE="$(COMPOSE)" tool/run_server_integration.sh public-client
 
@@ -111,6 +130,8 @@ help:
 	@echo "  make bootstrap-start           Install pinned SDKs (Apple Silicon) and run opening tests"
 	@echo "  make test-start                Test packaged openings with installed SDKs"
 	@echo "  make test-start-online         Test SDK and Flutter against isolated PostgreSQL and Serverpod"
+	@echo "  make test-m2-visuals           Test map markers, animation and discovery dialogs"
+	@echo "  make test-reference-m2         Check M2 visuals against the pinned archive"
 	@echo "  make test-reference-start      Test the pinned archive in a temporary directory"
 	@echo "  make bootstrap                 Install locked dependencies and Serverpod CLI"
 	@echo "  make engine-quality-check      Run the engine quality gate"
