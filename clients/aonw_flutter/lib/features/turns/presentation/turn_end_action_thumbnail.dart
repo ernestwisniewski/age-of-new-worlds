@@ -70,6 +70,12 @@ final class _TurnActionThumbnail extends StatelessWidget {
   Widget build(BuildContext context) {
     final city = target is PendingCityProductionTurnActionView;
     final size = _imageSize;
+    if (target case PendingUnitTurnActionView(
+      :final unitId,
+    ) when AonwHudFrame.reservesMenu(context)) {
+      final unit = recipient?.controlledUnitById(unitId);
+      if (unit != null) return _portrait(unit, size);
+    }
     return Positioned.fill(
       child: IgnorePointer(
         child: ExcludeSemantics(
@@ -102,6 +108,45 @@ final class _TurnActionThumbnail extends StatelessWidget {
       ),
     );
   }
+
+  // Translate the masked portrait as one layer. The menu clips its contents
+  // to the segment before applying the gradient over the visible width.
+  Widget _portrait(VisibleUnitView unit, double size) => Positioned.fill(
+    child: IgnorePointer(
+      child: ExcludeSemantics(
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: Transform.translate(
+            offset: Offset(compact ? 8 : 10, menu ? (compact ? -5 : -7) : 0),
+            child: SizedBox(
+              width: menu ? double.infinity : (compact ? 82 : 94),
+              height: double.infinity,
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (bounds) => LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  stops: menu ? _maskStops : _defaultStops,
+                  colors: menu ? _maskColors : _defaultColors,
+                ).createShader(bounds),
+                child: Align(
+                  alignment: menu ? Alignment.topRight : Alignment.centerRight,
+                  child: AonwUnitPortrait(
+                    key: ValueKey((
+                      'turn-action-thumbnail',
+                      target.runtimeType,
+                    )),
+                    sequence: MapSpriteCatalog.idleUnitSequence(unit.kind),
+                    size: size,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 
   double get _imageSize {
     if (target is PendingCityProductionTurnActionView && menu) return 49.92;
@@ -139,7 +184,7 @@ final class _TurnActionThumbnail extends StatelessWidget {
       0.9,
       1.0,
     ],
-    PendingResearchTurnActionView() => const [0.0, 0.05, 0.14, 0.28, 0.48, 1.0],
+    PendingResearchTurnActionView() => _defaultStops,
   };
 
   List<Color> get _maskColors => switch (target) {
@@ -159,15 +204,18 @@ final class _TurnActionThumbnail extends StatelessWidget {
       Color(0xC8FFFFFF),
       Color(0xD9FFFFFF),
     ],
-    PendingResearchTurnActionView() => const [
-      Colors.transparent,
-      Color(0x30FFFFFF),
-      Color(0x90FFFFFF),
-      Color(0xC8FFFFFF),
-      Color(0xD9FFFFFF),
-      Color(0xD9FFFFFF),
-    ],
+    PendingResearchTurnActionView() => _defaultColors,
   };
+
+  static const _defaultStops = [0.0, 0.05, 0.14, 0.28, 0.48, 1.0];
+  static const _defaultColors = [
+    Colors.transparent,
+    Color(0x30FFFFFF),
+    Color(0x90FFFFFF),
+    Color(0xC8FFFFFF),
+    Color(0xD9FFFFFF),
+    Color(0xD9FFFFFF),
+  ];
 
   Widget _image(BuildContext context, double size) {
     final frame = _TurnActionCopy.frame(target, recipient);

@@ -102,6 +102,10 @@ final class _SelectionContextLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context).scale(1);
     final extent = 42 + ((scale - 1) * 18).clamp(0.0, 14.0);
+    // The full-size HUD uses the original Material body line spacing.
+    // Keep tighter lines for large text and the inline landscape command.
+    final fullHud =
+        AonwHudFrame.reservesMenu(context) && !compact && scale <= 1.5;
     return Tooltip(
       message: [title, if (subtitle.isNotEmpty) subtitle].join('\n'),
       child: Material(
@@ -117,7 +121,7 @@ final class _SelectionContextLine extends StatelessWidget {
               padding: EdgeInsets.symmetric(vertical: compact ? 3 : 8),
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: extent),
-                child: _content(extent),
+                child: _content(extent, fullHud),
               ),
             ),
           ),
@@ -126,7 +130,7 @@ final class _SelectionContextLine extends StatelessWidget {
     );
   }
 
-  Widget _content(double extent) => Row(
+  Widget _content(double extent, bool fullHud) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
       if (leading case final sprite?) ...[
@@ -148,6 +152,7 @@ final class _SelectionContextLine extends StatelessWidget {
                 'map-selection-summary',
                 12.5,
                 AonwColorTokens.textPrimary,
+                fullHud,
               ),
               if (subtitle.isNotEmpty)
                 _label(
@@ -155,6 +160,7 @@ final class _SelectionContextLine extends StatelessWidget {
                   'map-selection-subtitle',
                   10.5,
                   AonwColorTokens.textSecondary,
+                  fullHud,
                 ),
             ],
           ),
@@ -168,6 +174,7 @@ final class _SelectionContextLine extends StatelessWidget {
             child: MapSelectionContextTokens(
               labels: contextLabels,
               onTap: onInspectContext!,
+              fullHud: fullHud,
             ),
           ),
         ),
@@ -175,7 +182,13 @@ final class _SelectionContextLine extends StatelessWidget {
     ],
   );
 
-  Widget _label(String value, String key, double size, Color color) => Text(
+  Widget _label(
+    String value,
+    String key,
+    double size,
+    Color color,
+    bool fullHud,
+  ) => Text(
     value,
     key: ValueKey(key),
     maxLines: 1,
@@ -184,7 +197,7 @@ final class _SelectionContextLine extends StatelessWidget {
       fontSize: size,
       fontWeight: FontWeight.w700,
       color: color,
-      height: 1.15,
+      height: fullHud ? 20 / 14 : 1.15,
     ),
   );
 }

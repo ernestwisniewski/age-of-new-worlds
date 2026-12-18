@@ -210,7 +210,9 @@ final class _EndTurnActionState extends State<_EndTurnAction>
       opacity: mode == _EndTurnMode.waiting ? 0.62 : 1,
       child: _EndTurnBorder(
         visual: visual,
-        waiting: mode == _EndTurnMode.waiting,
+        paintShadow:
+            mode != _EndTurnMode.waiting &&
+            !(showMenu && AonwHudFrame.reservesMenu(context)),
         focused: _focused,
         pulse: _pulse,
         child: content,

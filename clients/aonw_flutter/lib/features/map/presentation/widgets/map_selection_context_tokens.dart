@@ -7,11 +7,13 @@ final class MapSelectionContextTokens extends StatelessWidget {
   const MapSelectionContextTokens({
     required this.labels,
     required this.onTap,
+    required this.fullHud,
     super.key,
   });
 
   final List<String> labels;
   final VoidCallback onTap;
+  final bool fullHud;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +34,7 @@ final class MapSelectionContextTokens extends StatelessWidget {
               key: ValueKey(('map-selection-context-token', index)),
               label: labels[index],
               height: height,
+              fullHud: fullHud,
               onTap: onTap,
             ),
           ],
@@ -46,12 +49,14 @@ final class _ContextToken extends StatelessWidget {
     required this.label,
     required this.height,
     required this.onTap,
+    required this.fullHud,
     super.key,
   });
 
   final String label;
   final double height;
   final VoidCallback onTap;
+  final bool fullHud;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -64,14 +69,17 @@ final class _ContextToken extends StatelessWidget {
       message: label,
       excludeFromSemantics: true,
       child: Material(
-        color: AonwColorTokens.surface.withAlpha(96),
-        shape: _shape,
+        color: fullHud
+            ? Colors.transparent
+            : AonwColorTokens.surface.withAlpha(96),
+        shape: fullHud ? null : _shape,
         child: InkWell(
           onTap: onTap,
           excludeFromSemantics: true,
           customBorder: _shape,
           child: Container(
             height: height,
+            decoration: fullHud ? _decoration : null,
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Text(label, maxLines: 1, style: _style),
@@ -84,6 +92,12 @@ final class _ContextToken extends StatelessWidget {
   static final _shape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(AonwRadii.pill),
     side: BorderSide(color: AonwColorTokens.textSecondary.withAlpha(110)),
+  );
+
+  static final _decoration = BoxDecoration(
+    color: AonwColorTokens.surface.withAlpha(96),
+    borderRadius: _shape.borderRadius,
+    border: Border.fromBorderSide(_shape.side),
   );
 
   static const _style = TextStyle(

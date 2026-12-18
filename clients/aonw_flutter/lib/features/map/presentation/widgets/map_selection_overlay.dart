@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../design_system/aonw_tokens.dart';
 import '../../../../design_system/widgets/aonw_button.dart';
+import '../../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../../../design_system/widgets/aonw_sprite_thumbnail.dart';

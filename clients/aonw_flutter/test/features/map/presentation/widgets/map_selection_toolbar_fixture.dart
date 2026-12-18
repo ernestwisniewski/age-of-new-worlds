@@ -1,5 +1,6 @@
 import 'package:aonw_flutter/design_system/aonw_theme.dart';
 import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
+import 'package:aonw_flutter/design_system/widgets/aonw_hud_frame.dart';
 import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
@@ -33,6 +34,8 @@ final class SelectionToolbarFixture {
     UnitActionKindView rejectedAction = UnitActionKindView.fortify,
     bool? movementTargetingAvailable,
     bool hasKnownHealth = true,
+    (int, int)? selectedHealth,
+    UnitAttackOptionsView attack = const UnitAttackOptionsView.unavailable(),
     String? unitName,
   }) {
     unit = VisibleUnitView(
@@ -76,35 +79,7 @@ final class SelectionToolbarFixture {
       ),
       routeResult: testRoutePlanView(unitId: unit.id),
       cityInspection: testCityInspectionView(),
-      workerOptionsResult: WorkerOptionsView(
-        stamp: testSessionStamp(),
-        unitId: unit.id,
-        coordinate: unit.coordinate,
-        improvements: const [
-          WorkerImprovementOptionView(
-            improvement: FieldImprovementKind.farm,
-            buildTurns: 3,
-          ),
-          WorkerImprovementOptionView(
-            improvement: FieldImprovementKind.mine,
-            buildTurns: 4,
-          ),
-        ],
-        canAssign: true,
-        canBuildRoad: true,
-        automation: const WorkerAutomationOptionView(
-          target: (col: 1, row: 0),
-          action: ImproveWorkerAutomationActionView(
-            improvement: FieldImprovementKind.farm,
-          ),
-          movementCostUnits: 4,
-          metrics: WorkerAutomationMetricsView(
-            tilesExamined: 2,
-            legalityEvaluations: 2,
-            routesPlanned: 1,
-          ),
-        ),
-      ),
+      workerOptionsResult: _workerOptions(),
       unitActionResult: UnitActionResultView.rejected(
         action: rejectedAction,
         unitId: unit.id,
@@ -117,6 +92,9 @@ final class SelectionToolbarFixture {
         canSkip: true,
         canCancel: true,
         canHeal: canHeal,
+        hitPoints: selectedHealth?.$1,
+        maximumHitPoints: selectedHealth?.$2,
+        attack: attack,
         activeOrders: [?activeOrder],
         queuedMove: queuedMove,
         fortifyRejectionCode: null,
@@ -149,6 +127,36 @@ final class SelectionToolbarFixture {
   late final FakeHexInspectionSession inspection;
   late final MapPresentationController controller;
 
+  WorkerOptionsView _workerOptions() => WorkerOptionsView(
+    stamp: testSessionStamp(),
+    unitId: unit.id,
+    coordinate: unit.coordinate,
+    improvements: const [
+      WorkerImprovementOptionView(
+        improvement: FieldImprovementKind.farm,
+        buildTurns: 3,
+      ),
+      WorkerImprovementOptionView(
+        improvement: FieldImprovementKind.mine,
+        buildTurns: 4,
+      ),
+    ],
+    canAssign: true,
+    canBuildRoad: true,
+    automation: const WorkerAutomationOptionView(
+      target: (col: 1, row: 0),
+      action: ImproveWorkerAutomationActionView(
+        improvement: FieldImprovementKind.farm,
+      ),
+      movementCostUnits: 4,
+      metrics: WorkerAutomationMetricsView(
+        tilesExamined: 2,
+        legalityEvaluations: 2,
+        routesPlanned: 1,
+      ),
+    ),
+  );
+
   bool get _isUnit =>
       sample == ToolbarSelectionSample.soldier ||
       sample == ToolbarSelectionSample.worker;
@@ -159,6 +167,7 @@ final class SelectionToolbarFixture {
     Size size = const Size(390, 844),
     Locale locale = const Locale('en'),
     double textScale = 2,
+    bool hasMenu = false,
   }) async {
     addTearDown(controller.dispose);
     tester.view.physicalSize = size;
@@ -192,7 +201,13 @@ final class SelectionToolbarFixture {
             ),
             child: RepaintBoundary(
               key: const ValueKey('selection-toolbar-golden'),
-              child: Scaffold(body: _SelectionDock(fixture: this)),
+              child: Scaffold(
+                body: AonwHudFrame(
+                  hasMenu: hasMenu,
+                  hasGuide: false,
+                  child: _SelectionDock(fixture: this),
+                ),
+              ),
             ),
           ),
         ),

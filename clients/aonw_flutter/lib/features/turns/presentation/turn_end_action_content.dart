@@ -26,6 +26,11 @@ final class _EndTurnMainSurface extends StatelessWidget {
     width: (compact ? 96 : 136) * scale,
     constraints: const BoxConstraints(minHeight: 48),
     decoration: BoxDecoration(
+      // In the game HUD only the main segment casts a shadow. The menu
+      // uses a translucent gradient over the map.
+      boxShadow: joined && AonwHudFrame.reservesMenu(context)
+          ? visual.shadows
+          : null,
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,

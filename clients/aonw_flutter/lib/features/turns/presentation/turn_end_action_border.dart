@@ -3,14 +3,14 @@ part of 'turn_hud.dart';
 final class _EndTurnBorder extends StatelessWidget {
   const _EndTurnBorder({
     required this.visual,
-    required this.waiting,
+    required this.paintShadow,
     required this.focused,
     required this.pulse,
     required this.child,
   });
 
   final _EndTurnVisual visual;
-  final bool waiting;
+  final bool paintShadow;
   final bool focused;
   final AnimationController pulse;
   final Widget child;
@@ -20,16 +20,7 @@ final class _EndTurnBorder extends StatelessWidget {
     final surface = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AonwRadii.button),
-        boxShadow: waiting
-            ? null
-            : [
-                const BoxShadow(
-                  color: Color(0x73000000),
-                  blurRadius: 20,
-                  offset: Offset(0, 6),
-                ),
-                BoxShadow(color: visual.glow.withAlpha(96), blurRadius: 20),
-              ],
+        boxShadow: paintShadow ? visual.shadows : null,
       ),
       child: child,
     );

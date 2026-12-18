@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/assets/sprite_frame_id.dart';
+import '../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../design_system/widgets/aonw_sprite_thumbnail.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';

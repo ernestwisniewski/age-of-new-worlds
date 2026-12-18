@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/aonw_tokens.dart';
+import '../../../../design_system/widgets/aonw_hud_frame.dart';
 
 final class MapSelectionActionStrip extends StatelessWidget {
   const MapSelectionActionStrip({
@@ -100,8 +101,13 @@ final class _ActionGroupSeparator extends StatelessWidget {
       key: const ValueKey('map-selection-action-separator'),
       width: 14,
       child: Center(
-        child: ColoredBox(
-          color: Colors.white.withAlpha(36),
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: Colors.white.withAlpha(36),
+            shape: AonwHudFrame.reservesMenu(context)
+                ? const StadiumBorder()
+                : const RoundedRectangleBorder(),
+          ),
           child: const SizedBox(width: 1, height: 28),
         ),
       ),

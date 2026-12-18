@@ -206,6 +206,17 @@ final class _MapSelectionPanel extends StatelessWidget {
         ];
 
   Widget? _thumbnail(BuildContext context) {
+    final size =
+        42 +
+        ((MediaQuery.textScalerOf(context).scale(1) - 1) * 18).clamp(0.0, 14.0);
+    if (unit case final selected? when AonwHudFrame.reservesMenu(context)) {
+      return ExcludeSemantics(
+        child: AonwUnitPortrait(
+          sequence: MapSpriteCatalog.idleUnitSequence(selected.kind),
+          size: size,
+        ),
+      );
+    }
     final frame = unit != null
         ? MapSpriteCatalog.idleUnitSequence(unit!.kind).frame(0)
         : city != null
@@ -218,12 +229,7 @@ final class _MapSelectionPanel extends StatelessWidget {
         : ExcludeSemantics(
             child: AonwSpriteThumbnail(
               frame: frame,
-              size:
-                  42 +
-                  ((MediaQuery.textScalerOf(context).scale(1) - 1) * 18).clamp(
-                    0.0,
-                    14.0,
-                  ),
+              size: size,
               fit: city != null && unit == null ? BoxFit.cover : BoxFit.contain,
               cropToContent: unit != null,
               raised: unit != null,
@@ -233,8 +239,13 @@ final class _MapSelectionPanel extends StatelessWidget {
 
   String _subtitle(AonwLocalizations l10n) {
     if (unit case final value?) {
-      final movement = _movementLabel(l10n);
-      return switch ((value.hitPoints, value.maximumHitPoints)) {
+      final options = _unitOptions(value);
+      final movement = _movementLabel(l10n, options);
+      final health = switch ((options?.hitPoints, options?.maximumHitPoints)) {
+        (final current?, final maximum?) => (current, maximum),
+        _ => (value.hitPoints, value.maximumHitPoints),
+      };
+      return switch (health) {
         (final hp?, final maxHp?) => l10n.unitSelectionMovementHpSubtitle(
           movement,
           hp,
@@ -252,9 +263,30 @@ final class _MapSelectionPanel extends StatelessWidget {
         : l10n.hexInspectionTerrain(tile!.displayTerrain.name);
   }
 
-  String _movementLabel(AonwLocalizations l10n) {
-    final state = interaction.actionDeck;
-    final options = state?.loading == true ? null : state?.options;
+  UnitActionOptionsView? _unitOptions(VisibleUnitView value) {
+    final deck = interaction.actionDeck;
+    final options = deck?.options;
+    if (deck == null || deck.loading || options == null) return null;
+    if (deck.unitId != value.id ||
+        options.unitId != value.id ||
+        value.ownerPlayerId != player.actorPlayerId) {
+      return null;
+    }
+    return _matchesPlayer(options.stamp) ? options : null;
+  }
+
+  bool _matchesPlayer(SessionStampView stamp) {
+    final current = player.stamp;
+    return stamp.revision == current.revision &&
+        stamp.stateDigest == current.stateDigest &&
+        stamp.mapHash == current.mapHash &&
+        stamp.rulesetHash == current.rulesetHash;
+  }
+
+  String _movementLabel(
+    AonwLocalizations l10n,
+    UnitActionOptionsView? options,
+  ) {
     if (options == null) return '—';
     final format = NumberFormat('0.#', l10n.localeName);
     String points(int units) =>

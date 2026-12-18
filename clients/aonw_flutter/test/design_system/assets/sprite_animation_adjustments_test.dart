@@ -65,5 +65,18 @@ void main() {
     );
     expect(result.source, const ui.Rect.fromLTWH(20, 20, 50, 70));
     expect(result.destination, const ui.Rect.fromLTWH(95, 203.5, 50, 35));
+
+    const portrait = SpriteFrameAdjustment(
+      offset: ui.Offset(-2, 2),
+      crop: (left: 10, top: 2, right: 4, bottom: 8),
+    );
+    final icon = portrait.geometryFor(
+      frame,
+      logicalSource: frame.contentBounds,
+      baseSize: frame.contentBounds.size,
+      destination: const ui.Rect.fromLTWH(0, 0, 30, 35),
+    );
+    expect(icon.source, const ui.Rect.fromLTWH(20, 22, 46, 60));
+    expect(icon.destination, const ui.Rect.fromLTWH(4, 2, 23, 30));
   });
 }

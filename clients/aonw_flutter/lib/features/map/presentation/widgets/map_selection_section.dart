@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/aonw_tokens.dart';
+import '../../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../../design_system/widgets/aonw_toolbar_icon.dart';
 import 'map_bottom_dock.dart';

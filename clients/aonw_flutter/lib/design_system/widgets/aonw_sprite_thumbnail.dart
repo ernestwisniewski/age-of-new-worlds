@@ -1,8 +1,36 @@
 import 'package:flutter/material.dart';
 
+import '../assets/sprite_animation_adjustments.dart';
+import '../assets/sprite_frame_adjustment.dart';
 import '../assets/sprite_frame_id.dart';
 import '../assets/sprite_frame_repository.dart';
 import '../assets/sprite_frames.dart';
+
+/// The first idle frame, with the same authored crop and offset as the map.
+final class AonwUnitPortrait extends StatelessWidget {
+  const AonwUnitPortrait({
+    required this.sequence,
+    required this.size,
+    super.key,
+  });
+
+  final SpriteSequenceId sequence;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      FutureBuilder<SpriteAnimationAdjustments>(
+        future: SpriteAnimationAdjustments.load(),
+        builder: (context, snapshot) => AonwSpriteThumbnail(
+          frame: sequence.frame(0),
+          size: size,
+          cropToContent: true,
+          raised: true,
+          fit: BoxFit.contain,
+          adjustment: snapshot.data?.forFrame(sequence, 0),
+        ),
+      );
+}
 
 /// A static HUD image sharing the same scoped atlas pages as the map.
 final class AonwSpriteThumbnail extends StatefulWidget {
@@ -12,10 +40,12 @@ final class AonwSpriteThumbnail extends StatefulWidget {
     this.fit = BoxFit.fill,
     this.raised = false,
     this.cropToContent = false,
+    this.adjustment,
     super.key,
   });
 
   final SpriteFrameId frame;
+  final SpriteFrameAdjustment? adjustment;
   final double size;
 
   /// Use the sharp, shadowed sprite treatment of the illustrated dialogs.
@@ -65,6 +95,7 @@ final class _AonwSpriteThumbnailState extends State<AonwSpriteThumbnail> {
             widget.fit,
             widget.raised,
             widget.cropToContent,
+            widget.adjustment,
           ),
         ),
         null => const SizedBox.shrink(),
@@ -79,9 +110,11 @@ final class _ThumbnailPainter extends CustomPainter {
     this.fit,
     this.raised,
     this.cropToContent,
+    this.adjustment,
   );
 
   final SpriteFrame frame;
+  final SpriteFrameAdjustment? adjustment;
   final bool raised;
   final bool cropToContent;
   final BoxFit fit;
@@ -93,13 +126,20 @@ final class _ThumbnailPainter extends CustomPainter {
         : Offset.zero & frame.originalSize;
     if (source.isEmpty) return;
     final fitted = applyBoxFit(fit, source.size, size);
-    final geometry = frame.geometryFor(
-      logicalSource: Alignment.center.inscribe(fitted.source, source),
-      destination: Alignment.center.inscribe(
-        fitted.destination,
-        Offset.zero & size,
-      ),
+    final logical = Alignment.center.inscribe(fitted.source, source);
+    final target = Alignment.center.inscribe(
+      fitted.destination,
+      Offset.zero & size,
     );
+    final geometry =
+        adjustment?.geometryFor(
+          frame,
+          baseSize: logical.size,
+          destination: target,
+          logicalSource: logical,
+        ) ??
+        frame.geometryFor(logicalSource: logical, destination: target);
+    if (geometry.source.isEmpty || geometry.destination.isEmpty) return;
     if (raised) {
       canvas.drawImageRect(
         frame.image,
@@ -127,5 +167,6 @@ final class _ThumbnailPainter extends CustomPainter {
       !identical(frame, oldDelegate.frame) ||
       fit != oldDelegate.fit ||
       raised != oldDelegate.raised ||
+      adjustment != oldDelegate.adjustment ||
       cropToContent != oldDelegate.cropToContent;
 }

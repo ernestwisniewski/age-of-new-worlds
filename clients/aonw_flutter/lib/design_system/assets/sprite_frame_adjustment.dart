@@ -39,8 +39,12 @@ final class SpriteFrameAdjustment {
     SpriteFrame frame, {
     required ui.Size baseSize,
     required ui.Rect destination,
+    ui.Rect? logicalSource,
   }) {
-    final original = frame.originalSize;
+    // Portraits use the visible content as their origin. Map animation
+    // frames retain the full untrimmed cell as their common origin.
+    final source = logicalSource ?? ui.Offset.zero & frame.originalSize;
+    final original = source.size;
     final left = math.min(crop.left, math.max(0.0, original.width - 1));
     final top = math.min(crop.top, math.max(0.0, original.height - 1));
     final right = math.min(
@@ -52,10 +56,10 @@ final class SpriteFrameAdjustment {
       math.max(0.0, original.height - 1) - top,
     );
     final logical = ui.Rect.fromLTRB(
-      left,
-      top,
-      original.width - right,
-      original.height - bottom,
+      source.left + left,
+      source.top + top,
+      source.right - right,
+      source.bottom - bottom,
     );
     final sx = destination.width / math.max(1, original.width);
     final sy = destination.height / math.max(1, original.height);

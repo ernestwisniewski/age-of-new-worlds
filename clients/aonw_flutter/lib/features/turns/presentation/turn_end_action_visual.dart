@@ -19,6 +19,15 @@ final class _EndTurnVisual {
   final String tooltip;
   final AonwToolbarIconData icon;
 
+  List<BoxShadow> get shadows => [
+    const BoxShadow(
+      color: Color(0x73000000),
+      blurRadius: 20,
+      offset: Offset(0, 6),
+    ),
+    BoxShadow(color: glow.withAlpha(96), blurRadius: 20),
+  ];
+
   factory _EndTurnVisual.resolve(
     BuildContext context,
     _EndTurnAction action,

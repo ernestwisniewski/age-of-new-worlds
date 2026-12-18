@@ -17,11 +17,23 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
         identity: selectionIdentity,
         groups: [
           ...unit == null ? _hexGroups(context) : _unitGroups(context),
-          if (actions?.cancel case final cancel? when !_hasExclusiveOrder)
+          if (actions?.cancel case final cancel? when _needsCancel(context))
             [cancel],
         ],
       ),
     );
+  }
+
+  // Tapping the active Move button exits targeting before a destination
+  // is chosen. A plotted route keeps its own pinned confirmation and cancel.
+  bool _needsCancel(BuildContext context) {
+    if (_hasExclusiveOrder) return false;
+    final canExitWithMove =
+        unit != null &&
+        !_merchantSupported &&
+        interaction.moveTargeting &&
+        onToggleMoveTargeting != null;
+    return !AonwHudFrame.reservesMenu(context) || !canExitWithMove;
   }
 
   bool get _decisionOwnsToolbar =>
@@ -50,7 +62,12 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
   );
 
   List<Widget> _unitInspectionActions(BuildContext context) => [
-    _inspectAction(context),
+    // During normal play the context chips already open inspection. Keep a
+    // standalone control when the card is hidden or shares a compact row.
+    if (!AonwHudFrame.reservesMenu(context) ||
+        MapBottomDockLayout.isShortLandscape(context) ||
+        _hasExclusiveOrder)
+      _inspectAction(context),
     if (ArmyDetailPanel.supportsInspection(unit))
       AonwToolbarButton(
         key: const ValueKey('open-army'),
