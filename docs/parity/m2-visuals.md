@@ -2,6 +2,24 @@
 
 The reference for these comparisons is the archived `aonw` renderer at `c6473641`. Both projects ran Flutter 3.44.2. The latest paired board captures are from macOS ARM64 on 18 December 2026. Rust determines visibility, ownership, founding history, accepted movement and combat results. Flutter decides how to present these facts and handle input. The [city history update](../multiplayer-protocol.md) requires client API 52 and native server host API 16 together.
 
+## Matched HUD on all five maps
+
+Each pair starts with a fresh native Single Player game. The [Flutter capture](../../clients/aonw_flutter/test/reference/m2_hud_capture.dart) goes through the menu and records the recipient’s turn-one view, camera, selected warrior and movement mode. The [archive fixture](../../tool/reference/capture_m2_hud_test.dart.template) gives the same visible units, artifacts, roster, terrain, fog and camera to the original `GameRenderer` and `GameHud`. Both sides use English, tile mode, a 390 × 844 viewport at pixel ratio 1 and the packaged fonts. The current client uses reduced motion. The archive dismisses its tutorial before capture.
+
+The projection contains no hidden opponents’ units. The archived local conquest detector would interpret their absence as elimination, so only the disposable archive fixture disables that condition. Live victory rules and Rust remain unchanged. The test checks the camera center and zoom, selected unit, movement mode, turn, gold and income, science, stability, strategic resources and victory percentage.
+
+The table counts a pixel as changed if any channel differs. The last three columns give the mean absolute difference per RGBA channel out of 255. The top 64 and bottom 200 rows include terrain between controls. These measurements describe the differences and do not enforce a tolerance.
+
+| Map | Archived `aonw` | Current Flutter | Changed / 329,160 | Full | Top | Bottom |
+|---|---|---|---:|---:|---:|---:|
+| Starter | ![Archived Starter HUD](m2/hud_starter_archive.png) | ![Current Starter HUD](m2/hud_starter_current.png) | 207,914 | 8.5127 | 7.3705 | 12.4424 |
+| Dravonia | ![Archived Dravonia HUD](m2/hud_dravonia_archive.png) | ![Current Dravonia HUD](m2/hud_dravonia_current.png) | 184,013 | 7.8691 | 7.3775 | 12.3926 |
+| Myranth | ![Archived Myranth HUD](m2/hud_myranth_archive.png) | ![Current Myranth HUD](m2/hud_myranth_current.png) | 196,019 | 8.0560 | 7.3705 | 12.4671 |
+| Terenos | ![Archived Terenos HUD](m2/hud_terenos_archive.png) | ![Current Terenos HUD](m2/hud_terenos_current.png) | 227,094 | 8.0072 | 7.3686 | 12.5861 |
+| Verdantia | ![Archived Verdantia HUD](m2/hud_verdantia_archive.png) | ![Current Verdantia HUD](m2/hud_verdantia_current.png) | 195,001 | 8.1343 | 7.3705 | 12.4348 |
+
+The settings gears, cropped unit art, uppercase name and localized movement caption follow the archive. The current dock displays health only when the projection provides both values. The opening warrior has no disclosed HP, while the archive displays a default of 10/10. The extra diplomacy, save, map view, information and cancel controls remain available. The archive shows help and task counters. Roster offsets, the selected hex, fog edges and background shading still differ. The [Starter board comparison](#matched-starter-scenes) isolates the map from the HUD.
+
 ## Opening boards
 
 All five maps opened through Single Player with a native Rust session. These are first-turn widget captures at 390 × 844 logical pixels, pixel ratio 1, with English defaults and the warrior selected. The capture loaded Cinzel, Lato, Material Icons and the unit and resource atlases before taking each frame. Open a screenshot for the full-size view.
@@ -24,7 +42,7 @@ The [shared fixture](../../clients/aonw_flutter/test/support/m2_board_fixture.da
 | Nine visible tiles inside 25 explored tiles, 720 × 540 at 1× | ![Archived fog](m2/board_fog_archive.png) | ![Current fog](m2/board_fog_current.png) |
 | English Mining discovery, 1280 × 720 at 2× | ![Archived discovery over Starter](m2/board_discovery_archive.png) | ![Current discovery over Starter](m2/board_discovery_current.png) |
 
-These frames cover the entire Flame viewport. The discovery scene uses each game's real modal. The surrounding HUD, menus and other four maps still need paired captures. Both clients consume the same authored map and a controlled view of the game. A separate native test exercises city founding, handoff, saves and replay.
+These frames cover the entire Flame viewport. The discovery scene uses each game's real modal. The [five opening pairs](#matched-hud-on-all-five-maps) include the HUD. The setup menus still need a separate comparison. Both clients consume the same authored map and a controlled view of the game. A separate native test exercises city founding, handoff, saves and replay.
 
 | Region | Pixels differing in any channel | Mean absolute difference per RGBA channel, out of 255 |
 |---|---:|---:|
@@ -36,6 +54,29 @@ These frames cover the entire Flame viewport. The discovery scene uses each game
 The [comparison](../../clients/aonw_flutter/test/game/m2_board_test.dart) requires exact dimensions and an exact match for the opaque interior. Full-frame differences are diagnostic. Even a single channel changing by one counts as a changed pixel. Repeating the run reproduced all six PNGs byte for byte.
 
 Matching the raised tile surfaces and tracing the territory before perspective projection reduced the visible-board mean from 4.8887 to 2.4560. The discovery scene went from 4.7432 to 1.3696. Terrain shading and outer edges still differ. The archived fog stays at the original board height. Flutter now aligns fog and picking with the raised surface, increasing the fog mean from 1.2546 to 2.2398. This keeps the painted boundary and the interactive tile together.
+
+## Diplomacy and match results
+
+The [diplomacy comparison](../../tool/reference/capture_m2_diplomacy_test.dart.template) renders the original widgets for the same player, accent color and incoming action. At 390 × 844 all 1,071 opaque player-color pixels in the emblem masks and 17,360 button interior pixels matched. The test covers these regions only. The new dialogs retain the turn and the additional request details, which increase their height.
+
+| Scenario | Archived `aonw` | Current Flutter | Additional height |
+|---|---|---|---:|
+| First contact with Germany, Polish | ![Archived contact](m2/diplomacy_contact_archive.png) | ![Contact](../../clients/aonw_flutter/test/features/diplomacy/presentation/goldens/diplomacy_event_contact.png) | 40 px |
+| Truce proposal, Polish | ![Archived proposal](m2/diplomacy_proposal_archive.png) | ![Proposal](../../clients/aonw_flutter/test/features/diplomacy/presentation/goldens/diplomacy_notice_phone.png) | 40 px |
+| Request to avoid escalation, English | ![Archived dispatch](m2/diplomacy_message_archive.png) | ![Dispatch](../../clients/aonw_flutter/test/features/diplomacy/presentation/goldens/diplomacy_notice_message.png) | 70 px |
+
+The [outcome comparison](../../tool/reference/capture_m2_outcome_test.dart.template) renders three complete score results at normal text scale. All 2,411,592 pixels matched across the [Polish victory](../../clients/aonw_flutter/test/features/objectives/presentation/goldens/outcome_phone.png) at 390 × 844, [German defeat](../../clients/aonw_flutter/test/features/objectives/presentation/goldens/outcome_tablet.png) at 1024 × 768 and [English draw](../../clients/aonw_flutter/test/features/objectives/presentation/goldens/outcome_desktop.png) at 1440 × 900. The [large text fixture](../../clients/aonw_flutter/test/features/objectives/presentation/goldens/outcome_large_text.png) checks the current client separately.
+
+## Technology details
+
+The [archived Agriculture panel](../../tool/reference/capture_m2_technology_test.dart.template) and [current details](../../clients/aonw_flutter/test/features/research/presentation/technology_details_test.dart) share 3 of 12 science and three turns remaining. Each title and diamond matched all 4,312 pixels. Both wheat masks contained the same 240 pixels. A horizontal sample of the progress bar matched at 79 filled pixels on the phone and 126 on desktop.
+
+| Screen | Archived `aonw` | Current Flutter | Changed pixels in the artwork area | Changed pixels in the description |
+|---|---|---|---:|---:|
+| Polish, 390 × 844 | ![Archived Polish Agriculture](m2/technology_pl_archive.png) | ![Polish Agriculture](../../clients/aonw_flutter/test/features/research/presentation/goldens/technology_details_pl.png) | 0 / 3,136 | 173 / 18,252 |
+| English, 980 × 740 | ![Archived English Agriculture](m2/technology_en_archive.png) | ![English Agriculture](../../clients/aonw_flutter/test/features/research/presentation/goldens/technology_details_en.png) | 2 / 3,136 | 2,106 / 18,864 |
+
+The two screenshots use different backgrounds and gradients. The archive lists Farm and River Farm. The Flutter test supplies Granary and Farm to exercise two different unlock types, plus a 12.5% discount and an explicit selection button. The comparison excludes these sections. The [research notes](research-recommendations.md#inspecting-a-technology) explain how the current projection limits the information shown.
 
 ## Reference frames
 
@@ -91,8 +132,18 @@ The [capital comparison](../../clients/aonw_flutter/test/game/city_capital_marke
 
 Run `make test-m2-visuals` for the focused client checks. With the archive in `../aonw`, run `make test-reference-m2` to include map data and the [archived renderers](../../tool/reference/check_m2_visuals_test.dart.template). Set `AONW_REFERENCE_REPO` for a different archive location. Add `PUB_GET_FLAGS=--offline` when the locked packages are already cached.
 
-The reference command extracts the pinned commit into a temporary directory, exposes the original private discovery widget there and omits the unused native build hook. It checks the reference images, then runs the [board capture](../../tool/reference/check_m2_board.sh). By default the six board PNGs go into a fresh temporary directory. To keep them in a specific directory, run `AONW_BOARD_OUTPUT=/tmp/aonw-boards make test-reference-m2`. The command prints the path and the measured differences. Neither checkout needs changes to the archive.
+The reference command extracts the pinned commit into a temporary directory, exposes private discovery and diplomacy widgets there and omits the unused native build hook. The [board capture](../../tool/reference/check_m2_board.sh) and [HUD capture](../../tool/reference/check_m2_hud.sh) print their output paths. The original checkout stays untouched. To keep all comparison images and the five JSON snapshots, run the following command from the project root.
 
-On macOS ARM64 the reference run passed 279 focused client tests and nine archive checks. Three archive scene tests and one current client test produced the paired viewports. All 3,375 Flutter tests passed, including menu-to-founding journeys on every packaged map. The native workspace passed 939 Rust tests. Separate runs passed 188 Dart SDK tests and 45 native server host tests. The refreshed map, replay and popup snapshots were verified on macOS ARM64. Linux still needs a fresh run.
+```sh
+AONW_HUD_OUTPUT=/tmp/aonw-hud \
+AONW_BOARD_OUTPUT=/tmp/aonw-boards \
+AONW_DIPLOMACY_OUTPUT=/tmp/aonw-diplomacy \
+AONW_TECHNOLOGY_OUTPUT=/tmp/aonw-technology \
+make test-reference-m2 PUB_GET_FLAGS=--offline
+```
+
+On macOS ARM64, 3,391 Flutter tests passed. The focused run covered 494 of those tests. The archive suite passed 17 visual checks, including the two Agriculture cases added in the last run. Three archived Starter scenes and one current test produced the paired boards. One native client test and five archive tests produced the paired HUDs. Repeating the HUD run reproduced all ten PNGs and five snapshots byte for byte. The original HUD uses a system font for the menu cross. The fixture tries Zapf Dingbats on macOS and DejaVu Sans on Linux.
+
+Flutter analysis, architecture and client dependency checks passed. Regenerating the six localizations produced no changes. The previous native run covered 939 Rust tests, 188 Dart SDK tests and 45 native server host tests. This update changes no Rust code or wire schema. Linux still needs a fresh visual run.
 
 The archived fog shader and three discovery frames produced different pixels across platforms, but each current render matched its archive on the same host. The [platform selector](../../clients/aonw_flutter/test/support/archived_golden.dart) uses separate reference images for these four cases. For the other reviewed client renders the [Apple Silicon comparator](../../clients/aonw_flutter/test/flutter_test_config.dart) binds each exact PNG pair by SHA-256. A changed image invalidates its pair. The Starter scene checks on Apple Silicon now use this exact comparison instead of the earlier one-pixel allowance.

@@ -10,7 +10,7 @@ Single Player and Hotseat use the expedition background and heading, a two-step 
 |---|---|---|
 | ![Expedition plan](../../clients/aonw_flutter/test/features/local_game/presentation/goldens/setup_singlePlayer_phone.png) | ![Selected warrior](m2/starter_phone.png) | ![Save and exit](m2/exit_phone.png) |
 
-The Starter image comes from the [five opening captures](m2-visuals.md#opening-boards) on Linux x64. The exit dialog comes from the earlier macOS ARM64 run. Both used the native Rust engine and a 390 × 844 viewport. The [archived screenshot](reference-map/phone_map.png) shows a later turn with a city. The [paired Starter scenes](m2-visuals.md#matched-starter-scenes) now match turn, camera, visibility and units across both renderers. They cover the board and Mining dialog. Matching the entire HUD is still pending.
+The Starter image comes from the [five opening captures](m2-visuals.md#opening-boards) on Linux x64. The exit dialog comes from the earlier macOS ARM64 run. Both used the native Rust engine and a 390 × 844 viewport. The [archived screenshot](reference-map/phone_map.png) shows a later turn with a city. The [paired Starter scenes](m2-visuals.md#matched-starter-scenes) now match turn, camera, visibility and units across both renderers. They cover the board and Mining dialog. The [five paired HUDs](m2-visuals.md#matched-hud-on-all-five-maps) compare the same opening state and camera in both renderers on macOS ARM64.
 
 - The Menu button sits in the upper left. The resource bar reserves space for it. The side toolbar keeps the original core icons in order and includes the newer actions.
 - The [exit dialog](../../clients/aonw_flutter/test/app/navigation/aonw_router_map_exit.dart) lets local players save and exit, leave without saving or return to the map. A save error keeps the dialog open for another attempt. Online, the dialog reports connection status at the time it opens and hides the local save option.
@@ -75,7 +75,7 @@ The [caption tests](../../clients/aonw_flutter/test/features/unit_actions/presen
 
 The [reference test](../../clients/aonw_flutter/test/features/unit_actions/presentation/active_unit_order_layout_cases.dart) uses a 400 × 480 image from the archived `SelectionCommandChip` at `c6473641`. Its five rows show cancellation, stopping healing, cancelling construction, ending an assignment and disabled construction cancellation. Both clients rendered each control centered in a 400 × 96 row on `#0A0A0F` with the same fonts, Polish locale, 1× pixel ratio and 100% text scaling. All 192,000 pixels matched on macOS ARM64. The reference PNG has SHA-256 `5eb2033f7386c3585ee2001e36d6e6dcfb5892845f0a6366d2023d286d0cb6c5`.
 
-The [toolbar screenshots](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_active_order_toolbar_golden_test.dart) separately check the current client at 200% on phone, landscape and desktop layouts. The comparison above covers the five isolated controls. Full HUD scenes, long-press descriptions and physical device rendering still need independent comparisons.
+The [toolbar screenshots](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_active_order_toolbar_golden_test.dart) separately check the current client at 200% on phone, landscape and desktop layouts. The comparison above covers the five isolated controls. The [full HUD captures](m2-visuals.md#matched-hud-on-all-five-maps) include a selected warrior in movement mode. Long-press descriptions and physical device rendering still need independent comparisons.
 
 ## Selecting a city by its label
 
@@ -112,9 +112,16 @@ The [performance review](../performance-benchmarks.md#unit-order-priority-review
 - `make flutter-client-check` also checks expedition setup screenshots, Flame scenes, replays, static analysis and architectural boundaries.
 - `make generated-code-check` checks generated files, including all six localizations.
 
+## Diplomacy, research and match results
+
+- [Diplomacy](diplomacy-field-map.md) distinguishes first contact, requests and passive events. Dismissing an encounter or minimizing a request stays local to the recipient. The explicit reply controls use existing engine commands.
+- [Technology details](research-recommendations.md#inspecting-a-technology) open from recommendations, the catalog and the tree. Closing a nested unlock restores focus to its entry. Only the research action can start work.
+- [Match results](match-outcome.md) display the winner, condition and standings from the terminal projection. The same menu action handles touch, keyboard and gamepad.
+- [Visual comparisons](m2-visuals.md#diplomacy-and-match-results) distinguish exact full frames from checks of selected regions. Run `make test-reference-m2` to include the archived client.
+
 ## Remaining work
 
-The [migration plan](migration-plan.md) tracks supply verification and the remaining map checks. Compare complete HUDs on all five maps, then capture diplomacy, technology details and end-of-game dialogs with matching data and locale. The [city health bar](city-field-map.md#city-health) is restored. The [capital marker](m2-visuals.md#city-markers) uses known founding order in new worlds. The [inspection comparison](m2-visuals.md#reference-frames) now covers four animated frames and reduced motion.
+The [migration plan](migration-plan.md) tracks supply verification and the remaining map checks. Review help and objective counters, roster placement, fog edges and larger viewports against the pinned client. Compare technology unlocks with a shared ruleset fixture and check non-score victory conditions separately. The [city health bar](city-field-map.md#city-health) is restored. The [capital marker](m2-visuals.md#city-markers) uses known founding order in new worlds. The [inspection comparison](m2-visuals.md#reference-frames) now covers four animated frames and reduced motion.
 
 ## City founding
 

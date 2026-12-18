@@ -73,9 +73,21 @@ not recalculate that rule. The canonical document, behavior version and replay
 fingerprint are unchanged. Missing flags and answered/awaiting contradictions
 are rejected by the strict adapters.
 
-Incoming proposal/message notices share the contact panel's command cards.
-Their bounded-by-projection queue supports minimize, restore and presentation
-acknowledgement without answering a request. Failed commands keep the request
+Incoming proposals and messages use the same typed replies as the contact
+panel. A separate footer groups these actions with the option to answer later.
+The [notice dialog](../../clients/aonw_flutter/lib/features/diplomacy/presentation/diplomacy_notice_dialog.dart)
+shows a player-colored emblem, heading and request details. First contact uses
+the localized country and leader names for 24 countries. The six locales also
+include the archived captions for ten message topics.
+
+The first-contact checkbox hides later encounters for that recipient, map
+and ruleset within the current session. A hotseat handoff keeps the choice
+private to each player. A new session or rewind clears it. Requests and
+other events remain visible. The [archive checks](m2-visuals.md#diplomacy-and-match-results)
+cover first contact, a truce proposal and a request to avoid escalation.
+
+Players can minimize, restore or acknowledge a notice locally without answering
+a request. Only notices in the current projection stay in the queue. Failed commands keep the request
 available; pending commands disable dismissal. Recipient/session changes and
 rewinds reset acknowledgements. Handoff, terminal outcome, production, disabled
 interaction and disconnected states cover the inbox; replay never opens it.
@@ -89,7 +101,7 @@ on all 279 structural workloads. Only 91 JSON result signatures change; all
 numeric ceilings and minimum samples remain unchanged. Eight negative gate
 controls pass. The 60 focused Flutter tests include Escape/B, command rejection,
 recipient/handoff boundaries and six languages at 200%; three new popup goldens
-were inspected. Passive event notifications remain a subsequent stage.
+were inspected. The next section covers passive notifications.
 
 Full Flutter regression: 1758 tests pass; analyzer reports no issues.
 

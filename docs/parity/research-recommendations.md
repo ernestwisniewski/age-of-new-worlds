@@ -66,3 +66,22 @@ cover shuffled input, ties, unknown estimates and missing choices. The [panel
 tests](../../clients/aonw_flutter/test/features/research/presentation/research_recommendation_cases.dart)
 supply four scores with the weakest first. They check the three visible cards,
 selection, navigation and the existing phone, tablet and desktop goldens.
+
+## Inspecting a technology
+
+The [detail panel](../../clients/aonw_flutter/lib/features/research/presentation/technology_details.dart)
+opens from the tree, catalog or a recommendation. It shows the illustration,
+description, progress, effective cost, estimated turns when known, requirements,
+unlocks and boost discount. The panel is at most 560 logical pixels wide on
+desktop and leaves an eight-pixel margin on compact screens. Large text scrolls.
+Opening an unlock and returning restores focus to the same entry. Closing the
+panel, switching views and inspecting another choice send no research commands.
+The explicit selection button requires an available technology and enabled input.
+
+Rust provides the option state and discount. The current projection omits a
+per-option era, passive effect list and boost triggers. Flutter displays availability
+and the supplied discount without reconstructing these rules. The
+[interaction tests](../../clients/aonw_flutter/test/features/research/presentation/technology_details_test.dart)
+exercise nested details, back navigation and 200% text. See the [archived
+Agriculture comparison](m2-visuals.md#technology-details) for the shared regions
+and fixture differences.
