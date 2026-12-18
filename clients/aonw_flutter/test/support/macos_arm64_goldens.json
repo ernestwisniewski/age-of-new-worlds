@@ -121,7 +121,6 @@
   "test/features/settings/presentation/goldens/settings_tablet_accessibility.png": "3f72948a3be2ca15dbb6ce7533d32f36b9b767cc8dcbb0cca179f47d8ec8e0fe",
   "test/features/settings/presentation/goldens/settings_tablet_camera.png": "d0af06ab5be3f6db5f88e3de85b980de45778af8056083a9dee21db36682f1e0",
   "test/features/settings/presentation/goldens/settings_tablet_gamepad.png": "37ffb6667e30d65671645c9cedeb421cf0bbffe7007c4734ae6a4319aed1a217",
-  "test/features/turns/presentation/goldens/turn_action_menu_pl_200.png": "87ac310330680164348dd028d0f83cdb0de6fc2369a06faa9e5951d0c0ad5c9d",
   "test/features/turns/presentation/goldens/turn_action_normal_pl_100.png": "e2150b979051c1438e54a50739afc799bf4b63ba96a02119fb8dd5cc4a87406b",
   "test/game/goldens/map_combat_feedback.png": "b1d022bab819ba16be9262ec41db568667d5b136aa07358be51b90e39bc55bd1",
   "test/game/goldens/map_combat_feedback_reduced.png": "d28965f8aa2d7da8f8200c5a74165f178f3dd27b5a764267cfe98417dda2714d",
