@@ -15,8 +15,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   await testMain();
 }
 
-/// Flutter 3.44.2 on macOS 26.7.3 renders a few edge pixels differently.
-/// Each digest binds the checked-in PNG to its exact rendering on c7d2321f.
+/// Flutter 3.44.2 on macOS 26.7.3 has platform-specific text and edge pixels.
+/// Each digest binds the checked-in PNG to one reviewed Apple Silicon render.
+/// M2 archive comparisons use independent reference images on each platform.
 /// Editing either image invalidates the pair. All other comparisons still use
 /// Flutter's standard pixel comparison and failure report.
 final class _MacComparator extends LocalFileComparator {

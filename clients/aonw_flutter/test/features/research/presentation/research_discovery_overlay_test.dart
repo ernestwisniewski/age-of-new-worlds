@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/archived_golden.dart';
 import '../discovery_fixture.dart';
 
 final _minimize = find.byKey(const ValueKey('minimize-research-discovery'));
@@ -180,7 +181,9 @@ void _archiveGolden(String language, Size size) {
     await tester.pumpAndSettle();
     await expectLater(
       find.byKey(const ValueKey('discovery-golden')),
-      matchesGoldenFile('goldens/archived_research_discovery_$language.png'),
+      matchesGoldenFile(
+        archivedGolden('archived_research_discovery_$language.png'),
+      ),
     );
   });
 }

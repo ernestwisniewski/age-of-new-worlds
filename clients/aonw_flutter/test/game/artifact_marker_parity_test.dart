@@ -127,7 +127,7 @@ void main() {
   test(
     'all eight artifact markers match the archive throughout the pulse',
     () async {
-      // aonw c6473641, Flutter 3.44.2, Linux x64. The reference renders
+      // aonw c6473641, Flutter 3.44.2, Linux x64 and macOS ARM64. The reference renders
       // ArtifactMarker at (80, 72) on 160 x 144 transparent raw RGBA frames,
       // in enum order, unselected then selected, sampling each quarter period.
       final frames = BytesBuilder(copy: false);
@@ -152,7 +152,7 @@ void main() {
         'c42f0814d997441e1a875f3bb0cf9fe43fd006cb74baa556fb76898699c3a23f',
       );
     },
-    skip: Abi.current() != Abi.linuxX64,
+    skip: !{Abi.linuxX64, Abi.macosArm64}.contains(Abi.current()),
   );
 }
 

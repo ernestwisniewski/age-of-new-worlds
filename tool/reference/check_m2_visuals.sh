@@ -22,8 +22,13 @@ Widget testDiscoveryReference() => const _TechnologyDiscoveryDialog(
 DART
 
 goldens=clients/aonw_flutter/test
-cp "$goldens"/game/goldens/archived_{objective_markers,fog,inspection}.png "$scratch/test/"
-cp "$goldens"/features/research/presentation/goldens/archived_research_discovery_{pl,de,en}.png "$scratch/test/"
+cp "$goldens"/game/goldens/archived_{objective_markers,inspection}.png "$scratch/test/"
+cp "$goldens/support/archived_golden.dart" "$scratch/test/"
+for dir in goldens goldens/macos_arm64; do
+  mkdir -p "$scratch/test/$dir"
+  cp "$goldens/game/$dir/archived_fog.png" "$scratch/test/$dir/"
+  cp "$goldens/features/research/presentation/$dir"/archived_research_discovery_{pl,de,en}.png "$scratch/test/$dir/"
+done
 cp tool/reference/check_m2_visuals_test.dart.template "$scratch/test/m2_visuals_test.dart"
 cd "$scratch"
 "${FLUTTER:-flutter}" pub get --enforce-lockfile "$@"

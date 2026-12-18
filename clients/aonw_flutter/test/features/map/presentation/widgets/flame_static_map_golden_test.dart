@@ -1,3 +1,4 @@
+import 'dart:ffi' show Abi;
 import 'dart:typed_data';
 
 import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
@@ -30,7 +31,9 @@ void main() {
     }
   });
   final defaultComparator = goldenFileComparator;
-  if (defaultComparator is LocalFileComparator) {
+  // Preserve the strict Apple Silicon render pairs from flutter_test_config.
+  if (Abi.current() != Abi.macosArm64 &&
+      defaultComparator is LocalFileComparator) {
     goldenFileComparator = _OnePixelGoldenFileComparator(
       defaultComparator.basedir.resolve('flame_static_map_golden_test.dart'),
     );

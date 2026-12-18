@@ -5,6 +5,7 @@ import 'package:aonw_flutter/game/map/fog_map_layer.dart';
 import 'package:aonw_flutter/game/map/static_map_layers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/archived_golden.dart';
 import '../support/map_test_fixture.dart';
 import 'map_image_golden.dart';
 
@@ -37,7 +38,7 @@ void main() {
     addTearDown(image.dispose);
     expect(layer.debugMaskBuilds, 1);
     // FogOfWarOverlay at c6473641, with the original 0.62 grid projection.
-    await expectMapGolden(image, 'goldens/archived_fog.png');
+    await expectMapGolden(image, archivedGolden('archived_fog.png'));
   });
 
   test(
