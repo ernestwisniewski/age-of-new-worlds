@@ -69,19 +69,11 @@ extension MapCoordinatorSelection on MapCoordinator {
       return;
     }
 
-    final selectedUnitId = current.interaction.selectedUnitId;
-    if (selectedUnitId != null && current.interaction.moveTargeting) {
-      if (current.recipient.hasVisibleForeignTargetAt(next)) {
-        _combat.preview(
-          attackerUnitId: selectedUnitId,
-          defender: next,
-          readState: () => _state,
-          publish: _setState,
-          isDisposed: () => _disposed,
-        );
-        return;
-      }
-      await _previewRoute(current, next, selectedUnitId, generation);
+    if (current.interaction case MapInteractionState(
+      moveTargeting: true,
+      selectedUnitId: final selectedUnitId?,
+    )) {
+      await _selectMoveTarget(current, next, selectedUnitId, generation);
       return;
     }
 
@@ -94,26 +86,39 @@ extension MapCoordinatorSelection on MapCoordinator {
     _selectPlainHex(current, next);
   }
 
+  Future<void> _selectMoveTarget(
+    GameSessionReady current,
+    MapHexCoordinate target,
+    String unitId,
+    int generation,
+  ) async {
+    if (current.recipient.hasVisibleForeignTargetAt(target)) {
+      _combat.preview(
+        attackerUnitId: unitId,
+        defender: target,
+        readState: () => _state,
+        publish: _setState,
+        isDisposed: () => _disposed,
+      );
+      return;
+    }
+    await _previewRoute(current, target, unitId, generation);
+  }
+
   bool _consumeUnitTap(GameSessionReady current, MapHexCoordinate next) {
     final interaction = current.interaction;
     final unitId = interaction.selectedUnitId;
     if (unitId == null || _otherTargetingMode(current)) return false;
 
-    // A queued order is not a preview. Recompute rejected or stale previews.
-    final route = interaction.route;
-    if (interaction.moveTargeting &&
-        route != null &&
-        route.unitId == unitId &&
-        route.target == next &&
-        interaction.movementError == null &&
-        _sameMovementStamp(route.stamp, current.recipient.stamp)) {
+    if (_matchesMovePreview(current, unitId, next)) {
       confirmMove();
       return true;
     }
     if (current.recipient.controlledUnitById(unitId)?.coordinate != next) {
       return false;
     }
-    if (route != null || interaction.movementError != null) {
+    if (_hasCancelableUnitPreview(interaction) ||
+        interaction.movementError != null) {
       _cancelUnitPreview(current);
     } else {
       _selectPlainHex(current, next);
@@ -324,6 +329,22 @@ extension MapCoordinatorSelection on MapCoordinator {
           : _movementFailureState(ready, completion),
     );
   }
+}
+
+// A queued order is not a preview. Recompute rejected or stale previews.
+bool _matchesMovePreview(
+  GameSessionReady current,
+  String unitId,
+  MapHexCoordinate target,
+) {
+  final interaction = current.interaction;
+  final route = interaction.route;
+  return interaction.moveTargeting &&
+      route != null &&
+      route.unitId == unitId &&
+      route.target == target &&
+      interaction.movementError == null &&
+      _sameMovementStamp(route.stamp, current.recipient.stamp);
 }
 
 MapHexCoordinate? _selectableCoordinate(

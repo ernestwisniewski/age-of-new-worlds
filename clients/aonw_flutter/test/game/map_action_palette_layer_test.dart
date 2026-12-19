@@ -51,6 +51,19 @@ void main() {
         final bounds = game.world.actionPaletteLayer.debugBounds!;
         expect(bounds.width, inInclusiveRange(58, 172));
         expect(bounds.height, 42);
+        // The confirmation pill must leave taps on the board to the map.
+        final terrain = game.mapCamera.debugTransform!.worldToScreen((
+          x: bounds.center.dx,
+          y: bounds.bottom + 8,
+        ));
+        final target = game.mapCamera.projectScreenPoint(terrain);
+        game.handleViewportTap(Vector2(target.x, target.y));
+        expect(movePaletteIntents, isEmpty);
+        expect(moveHexIntents.single, isA<MapHexSelectIntent>());
+        expect(moveHexIntents.single.coordinate, (col: 1, row: 0));
+        expect(game.world.actionPaletteLayer.debugBounds, bounds);
+        moveHexIntents.clear();
+
         final flatScreen = game.mapCamera.debugTransform!.worldToScreen((
           x: bounds.center.dx,
           y: bounds.center.dy,

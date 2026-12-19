@@ -62,6 +62,32 @@ void main() {
     expect(retry.movementError, isNull);
   });
 
+  test(
+    'tapping the active unit leaves movement before selecting terrain',
+    () async {
+      final map = await _selectedUnit();
+      expect((map.state as GameSessionReady).interaction.moveTargeting, isTrue);
+      map.select(_origin);
+      await pumpEventQueue();
+      final selected = (map.state as GameSessionReady).interaction;
+      expect(selected.selectedUnitId, 'preview-commander');
+      expect(selected.moveTargeting, isFalse);
+      expect(selected.reachable, isNotNull);
+
+      map.select(_origin);
+      await pumpEventQueue();
+      final terrain = (map.state as GameSessionReady).interaction;
+      expect(terrain.selectedUnitId, isNull);
+      expect(terrain.selected, _origin);
+
+      map.select(_origin);
+      await pumpEventQueue();
+      final active = (map.state as GameSessionReady).interaction;
+      expect(active.selectedUnitId, 'preview-commander');
+      expect(active.moveTargeting, isTrue);
+    },
+  );
+
   test('the origin cancels a preview before cycling to terrain', () async {
     final map = await _selectedUnit();
     map.select(_target);

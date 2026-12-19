@@ -89,7 +89,7 @@ extension _UnitTargetFeedback on _TargetFeedbackContext {
 
   MapTargetFeedbackView _attack(CombatState? combat) {
     const kind = MapTargetFeedbackKind.attack;
-    if (!_hasVisibleForeignTarget) {
+    if (!player.hasVisibleForeignTargetAt(coordinate)) {
       return feedback(MapTargetFeedbackKind.inspect);
     }
     if (combat == null) return feedback(kind);

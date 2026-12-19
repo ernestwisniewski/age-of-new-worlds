@@ -91,12 +91,14 @@ final class MapActionPaletteLayerComponent extends Component
     final point = ui.Offset(worldPoint.x, worldPoint.y);
     final view = _view!;
     if (!(_bounds?.contains(point) ?? false)) {
+      // A tap outside the move pill can retarget or confirm the route.
+      if (view is! MapWorkerActionPaletteView) {
+        return const MapActionPaletteTapResult.ignored();
+      }
       _dismissedKey = _viewKey;
       _clearGeometry();
       return MapActionPaletteTapResult.consumed(
-        view is MapWorkerActionPaletteView
-            ? CancelWorkerSelectionPaletteIntent(unitId: view.unitId)
-            : null,
+        CancelWorkerSelectionPaletteIntent(unitId: view.unitId),
       );
     }
     if (!view.enabled) return const MapActionPaletteTapResult.consumed();

@@ -188,19 +188,7 @@ final class AonwWorld extends World implements FlameSceneSink {
       snapshot.player.fog,
       actorPlayerId: snapshot.player.actorPlayerId,
     );
-    final route = snapshot.interaction.route;
-    if (snapshot.interaction.attackTargeting != null ||
-        (route != null &&
-            snapshot.player.controlledUnitById(route.unitId) == null)) {
-      routeLayer.clearLayer();
-    } else {
-      routeLayer.applyRoute(
-        cache,
-        route,
-        snapshot.player,
-        selectedUnitId: snapshot.interaction.selectedUnitId,
-      );
-    }
+    _syncRoute(cache, snapshot);
     threatOverlayLayer.applyThreats(
       cache,
       snapshot.interaction,
@@ -236,6 +224,22 @@ final class AonwWorld extends World implements FlameSceneSink {
     );
     cityProductionLayer.applySnapshot(snapshot, cache);
     effectHost.applyPatch(patch, cache);
+  }
+
+  void _syncRoute(MapStaticRenderCache cache, MapRenderSnapshot snapshot) {
+    final route = snapshot.interaction.route;
+    if (snapshot.interaction.attackTargeting != null ||
+        (route != null &&
+            snapshot.player.controlledUnitById(route.unitId) == null)) {
+      routeLayer.clearLayer();
+    } else {
+      routeLayer.applyRoute(
+        cache,
+        route,
+        snapshot.player,
+        selectedUnitId: snapshot.interaction.selectedUnitId,
+      );
+    }
   }
 
   void _resetEffectsFor(MapRenderSnapshot snapshot) {
