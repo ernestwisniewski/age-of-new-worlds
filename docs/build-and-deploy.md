@@ -186,7 +186,7 @@ terminal. To repeat a run with the same build, use
 `python3 -B tool/test_web.py build/web-test --manual --timeout 240`.
 The timeout is in seconds.
 
-To test the production loader in Safari or Firefox on macOS, run one command
+To test the production loader in Safari, Firefox or Chrome, run one command
 at a time. Open the printed URL in the named browser on the same machine
 and keep the test tab in the foreground until the terminal reports success.
 
@@ -195,12 +195,41 @@ make test-web WEB_TEST_FLAGS="--browser safari"
 python3 -B tool/test_web.py build/web-test --browser firefox
 ```
 
-The second command reuses the first build. Either browser can build first
+The second command reuses the first build. Any browser can build first
 by changing the flag. The runner checks the browser's user agent to catch
 an accidentally opened URL in another browser. It reports the Flutter target
 chosen by the unmodified bootstrap. On the pinned Flutter SDK, Safari and
 Firefox normally select JavaScript and still run the Rust engine in Wasm.
 The default Chrome run continues to require both Flutter targets.
+
+For mobile Safari, start an iPhone simulator in Xcode and run
+`make test-web WEB_TEST_FLAGS="--browser ios-safari --profile-map"`.
+To reuse the test build, run
+`python3 -B tool/test_web.py build/web-test --browser ios-safari --profile-map`.
+Open the full printed URL in the simulator's Safari with the mobile site
+enabled. The server listens only on `127.0.0.1`, which the simulator shares
+with the Mac. A physical iPhone has its own loopback address. Record the
+simulated device and iOS version with the results.
+
+Use `--profile-map` with any named browser or with `--manual`. For the latter,
+run the two URLs one at a time in the foreground. Increase `--timeout` if
+needed. Each profiled run must report map profile completion.
+
+The profile resumes Dravonia with reduced motion enabled, hides the results
+overlay and drives the viewport input surface with a one-finger pan and a
+two-finger pinch. Each gesture gets 12 warm-up updates, then two cycles over
+120 frame intervals. Keep the viewport, pixel ratio and foreground tab fixed.
+The test checks that the camera moves and returns, that Flame reuses all
+reference images and that leaving the game clears those cache entries.
+
+Paint FPS counts distinct Flutter frame timestamps observed during Flame
+painting. The report includes the 95th percentile frame interval and the
+number of gaps longer than 33.33 ms. The display can present fewer frames.
+Memory figures separate encoded page bytes, RGBA8-equivalent image sizes and
+cumulative image creation during the measured intervals. When available, the
+browser also supplies approximate JS heap samples. These measurements do not
+establish peak process or GPU memory. Compare repeated runs on the same
+device, browser, viewport and build mode. Timings are diagnostic only.
 
 For a quick check without Flutter or Rust, run `make web-runner-test` and
 `node --test tests/web/*.test.mjs`. These exercise the runner and worker

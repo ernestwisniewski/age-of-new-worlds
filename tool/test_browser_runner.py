@@ -72,10 +72,14 @@ class BrowserRunnerTest(unittest.TestCase):
     def test_named_browser_keeps_production_loader_and_rejects_other_browsers(self):
         agents = {
             "safari": "Mozilla/5.0 AppleWebKit/605.1.15 Version/26.6.2 Safari/605.1.15",
+            "ios-safari": "Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Version/27.0 Mobile/15E148 Safari/604.1",
             "firefox": "Mozilla/5.0 Gecko/20100101 Firefox/162.0",
             "chrome": "Mozilla/5.0 AppleWebKit/537.36 Chrome/159.0.0.0 Safari/537.36",
+            "ios-chrome": "Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 CriOS/159.0 Mobile/15E148 Safari/604.1",
+            "ios-firefox": "Mozilla/5.0 (iPhone) FxiOS/162.0 Version/27.0 Mobile/15E148 Safari/605.1.15",
+            "edge": "Mozilla/5.0 Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
         }
-        for browser in ("safari", "firefox"):
+        for browser in test_web.BROWSERS:
             with self.subTest(browser=browser), patch("builtins.print"):
                 with test_web.serve(self.directory, browser) as (origin, ready, reports):
                     self.assertEqual(self.request(origin, "/flutter_bootstrap.js"),
@@ -93,6 +97,35 @@ class BrowserRunnerTest(unittest.TestCase):
                     self.assertTrue(ready.wait(2))
                     self.assertEqual(reports, [report])
                     test_web.validate(browser, reports[0])
+
+    def test_map_profile_requires_completion_in_each_requested_target(self):
+        with patch("builtins.print"):
+            for target in ("ios-safari", "wasm", "js"):
+                mode = "js" if target == "ios-safari" else target
+                report = f"passed:{mode}\nPassed 13 of 13"
+                for suffix in ("", "\nMap profile complete?"):
+                    with self.subTest(target=target, suffix=suffix), self.assertRaisesRegex(
+                            RuntimeError, "Missing map profile"):
+                        test_web.validate(target, report + suffix, profile_map=True)
+                test_web.validate(target, report + "\nMap profile complete", profile_map=True)
+
+    def test_profile_urls_keep_reporting_and_enable_foreground_workload(self):
+        for browser, count in (("ios-safari", 1), (None, 2)):
+            with self.subTest(browser=browser), patch("builtins.print") as output:
+                with self.assertRaises(TimeoutError):
+                    test_web.run_manual(self.directory, 0, browser, profile_map=True)
+                urls = [call.args[0] for call in output.call_args_list if call.args[0].startswith("Open ")]
+                self.assertEqual(len(urls), count)
+                for url in urls:
+                    self.assertTrue(url.endswith("/?report=1&profile=1"))
+
+    def test_map_profile_requires_an_interactive_browser(self):
+        result = subprocess.run(
+            [sys.executable, "-B", test_web.__file__, str(self.directory), "--profile-map"],
+            capture_output=True, text=True, timeout=5,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--profile-map requires --browser or --manual", result.stderr)
 
     def test_production_loader_must_report_a_known_passing_target(self):
         with patch("builtins.print"):

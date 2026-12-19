@@ -18,8 +18,10 @@ from urllib.parse import urlsplit
 
 TARGETS = ("wasm", "js")
 BROWSERS = {
-    "safari": re.compile(r"Version/([0-9.]+).* Safari/"),
+    "safari": re.compile(r"Version/([0-9.]+) Safari/"),
+    "ios-safari": re.compile(r"^(?!.*(?:CriOS|FxiOS|EdgiOS)/).*Version/([0-9.]+) Mobile/\S+ Safari/"),
     "firefox": re.compile(r"Firefox/([0-9.]+)"),
+    "chrome": re.compile(r" Chrome/([0-9.]+) Safari/[0-9.]+$"),
 }
 
 
@@ -139,7 +141,7 @@ def serve(directory, target):
             thread.join()
 
 
-def validate(target, report):
+def validate(target, report, profile_map=False):
     status, _, details = report.partition("\n")
     if target in BROWSERS:
         # Keep the loader intact and allow only a known Flutter target.
@@ -150,6 +152,8 @@ def validate(target, report):
     print(f"Flutter {target}\n{details}", flush=True)
     if status != f"passed:{target}" or not details.strip():
         raise RuntimeError(f"Expected passed:{target}, received {status!r}")
+    if profile_map and "Map profile complete" not in details.splitlines():
+        raise RuntimeError("Missing map profile. Rebuild the test bundle and open the full URL.")
 
 
 def run(directory, chrome, target, timeout):
@@ -158,19 +162,20 @@ def run(directory, chrome, target, timeout):
         validate(target, reports[0])
 
 
-def run_manual(directory, timeout, browser=None):
+def run_manual(directory, timeout, browser=None, profile_map=False):
     # Separate loopback origins let both targets run at once in the same browser.
+    query = "report=1&profile=1" if profile_map else "report=1"
     with ExitStack() as servers:
         pending = []
         targets = (browser,) if browser else TARGETS
         for target in targets:
             origin, ready, reports = servers.enter_context(serve(directory, target))
             pending.append((target, ready, reports, time.monotonic() + timeout))
-            print(f"Open {target}: {origin}/?report=1", flush=True)
+            print(f"Open {target}: {origin}/?{query}", flush=True)
         for target, ready, reports, deadline in pending:
             if not ready.wait(max(0, deadline - time.monotonic())):
                 raise TimeoutError(f"No {target} report after {timeout} seconds. Check the printed URLs.")
-            validate(target, reports[0])
+            validate(target, reports[0], profile_map)
 
 
 if __name__ == "__main__":
@@ -181,13 +186,17 @@ if __name__ == "__main__":
                         help="print one URL for the named browser using the production loader")
     manual.add_argument("--manual", action="store_true",
                         help="print both local test URLs and wait for browser reports")
+    parser.add_argument("--profile-map", action="store_true",
+                        help="profile map gestures in a foreground tab with --browser or --manual")
     parser.add_argument("--timeout", type=int, default=120, help="seconds per target")
     options = parser.parse_args()
+    if options.profile_map and not (options.manual or options.browser):
+        parser.error("--profile-map requires --browser or --manual")
     try:
         if not (options.directory / "index.html").is_file():
             raise ValueError("Expected a web test bundle containing index.html")
         if options.manual or options.browser:
-            run_manual(options.directory, options.timeout, options.browser)
+            run_manual(options.directory, options.timeout, options.browser, options.profile_map)
         else:
             executable = find_chrome()
             for mode in TARGETS:
