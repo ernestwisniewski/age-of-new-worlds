@@ -32,6 +32,7 @@ GODOT_PINNED_VERSION := $(strip $(shell cat .godot-version 2>/dev/null))
 GODOT_BIN ?= $(if $(wildcard /Applications/Godot.app/Contents/MacOS/Godot),/Applications/Godot.app/Contents/MacOS/Godot,godot)
 FLUTTER_CLIENT_DEVICE ?= macos
 WEB_PORT ?= 7357
+WEB_TEST_FLAGS ?=
 WEB_CARGO_DIR := $(CURDIR)/build/web-cargo
 WEB_ENGINE := $(WEB_CARGO_DIR)/wasm32-unknown-unknown/release/aonw_flutter.wasm
 LOCAL_API_BASE_URL ?= http://127.0.0.1:8080
@@ -53,7 +54,7 @@ COMPOSE_PROFILE = $(COMPOSE) $(COMPOSE_PROFILE_FILES) --profile "$(PROFILE)"
 .PHONY: \
 	help toolchain-check bootstrap dependencies \
 	bootstrap-start test-start test-start-online test-reference-start test-m2-visuals test-reference-m2 start-assets-test flutter-release-config-check \
-	web-setup engine-web-build build-web run-web test-web \
+	web-setup engine-web-build build-web run-web test-web web-runner-test \
 	flutter-client-dependencies flutter-client-format-check \
 	flutter-client-analyze flutter-client-test flutter-client-map-contract-test \
 	flutter-client-check flutter-client-coverage-report \
@@ -193,6 +194,8 @@ help:
 	@echo "  make build-web                 Build the Flutter client and Rust worker into build/web"
 	@echo "  make run-web                   Serve local play on http://127.0.0.1:$(WEB_PORT)"
 	@echo "  make test-web                  Check the Rust worker and both Flutter targets in Chrome"
+	@echo "  make test-web WEB_TEST_FLAGS=--manual   Open both printed test URLs in your browser"
+	@echo "  make web-runner-test           Check the browser runner without Chrome or Flutter"
 	@echo "  make flutter-client-check      Format, analyze, and test the Flutter client"
 	@echo "  make architecture-check        Verify Dart, client, and engine architecture budgets"
 	@echo "  make server-test               Analyze and test the Serverpod host"
@@ -310,10 +313,13 @@ BUILD_FLUTTER_WEB = python3 -B tool/build_web.py --flutter "$(FLUTTER)" \
 build-web: engine-web-build flutter-client-dependencies
 	@$(BUILD_FLUTTER_WEB)
 
-test-web: engine-web-build flutter-client-dependencies
+web-runner-test:
+	@python3 -B tool/test_browser_runner.py
+
+test-web: web-runner-test engine-web-build flutter-client-dependencies
 	@$(BUILD_FLUTTER_WEB) --test
 	@AONW_WEB_DIR=build/web-test node --test tests/web/*.test.mjs
-	@python3 -B tool/test_web.py build/web-test
+	@python3 -B tool/test_web.py build/web-test $(WEB_TEST_FLAGS)
 
 run-web: build-web
 	@python3 -m http.server $(WEB_PORT) --bind 127.0.0.1 --directory build/web
@@ -440,7 +446,7 @@ analyze: rust-clippy flutter-client-analyze server-client-analyze server-native-
 
 check: rust-test flutter-client-test server-client-test server-native-test server-test
 
-ci: start-assets-test deploy-test format-check engine-quality-check generated-code-check flutter-client-check server-client-test server-native-test server-test compose-check
+ci: start-assets-test deploy-test web-runner-test format-check engine-quality-check generated-code-check flutter-client-check server-client-test server-native-test server-test compose-check
 
 release-check: ci rust-test-release engine-runtime-performance-check flutter-client-release-check serverpod-ops-check
 

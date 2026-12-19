@@ -162,13 +162,22 @@ No music or effect files should be requested until the first input.
 Run `make test-web` with Node.js 22+ and Chrome or Chromium available.
 Set `CHROME_EXECUTABLE` if the browser is outside the standard paths.
 Tests build a separate bundle in `build/web-test` and load the compiled
-Rust module. Each browser pass uses a fresh profile. One runs Flutter Wasm,
+Rust module. Each headless pass uses a fresh profile. One runs Flutter Wasm,
 the other forces the JavaScript build. Both use the same Rust worker.
 Checks cover the production menu, engine handshake, movement and stale
 revisions, AI, all five maps in hotseat, save and replay restoration, and
-storage rollback. For a quick check without
-Flutter or Rust, run `node --test tests/web/*.test.mjs`. This skips the
-compiled-module test.
+storage rollback.
+
+If Chrome cannot launch headlessly, run
+`make test-web WEB_TEST_FLAGS=--manual` and open both printed loopback URLs
+in a browser with Wasm support. Both pages must report success to the
+terminal. To repeat a run with the same build, use
+`python3 -B tool/test_web.py build/web-test --manual --timeout 240`.
+The timeout is in seconds.
+
+For a quick check without Flutter or Rust, run `make web-runner-test` and
+`node --test tests/web/*.test.mjs`. These exercise the runner and worker
+without the compiled module. The runner tests also run in `make ci`.
 
 For a manual release check, open Dravonia, select a unit, preview and confirm
 a move, open Options and Diplomacy separately, save, reload and resume.

@@ -2,6 +2,7 @@
 """Run the browser checks against both Flutter targets in a staged test build."""
 
 import argparse
+from contextlib import ExitStack, contextmanager
 import os
 import shutil
 import subprocess
@@ -12,6 +13,9 @@ import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
+
+
+TARGETS = ("wasm", "js")
 
 
 def find_chrome():
@@ -25,7 +29,7 @@ def find_chrome():
         path = shutil.which(candidate)
         if path:
             return path
-    raise ValueError("Install Chrome or set CHROME_EXECUTABLE to its executable")
+    raise ValueError("Install Chrome, set CHROME_EXECUTABLE or use --manual")
 
 
 def js_bootstrap(directory):
@@ -50,7 +54,10 @@ def run_browser(chrome, origin, ready, timeout):
                 deadline = time.monotonic() + timeout
                 while not ready.wait(0.25):
                     if process.poll() is not None:
-                        raise RuntimeError(f"Chrome exited before reporting ({process.returncode})")
+                        raise RuntimeError(
+                            f"Chrome exited before reporting ({process.returncode}). "
+                            "Try --manual to open both test pages yourself."
+                        )
                     if time.monotonic() >= deadline:
                         raise TimeoutError(f"No browser results after {timeout} seconds")
             finally:
@@ -61,7 +68,8 @@ def run_browser(chrome, origin, ready, timeout):
                     process.kill()
 
 
-def run(directory, chrome, target, timeout):
+@contextmanager
+def serve(directory, target):
     print(f"Testing Flutter {target} with the Rust worker", flush=True)
     bootstrap = js_bootstrap(directory) if target == "js" else None
     ready = threading.Event()
@@ -107,29 +115,57 @@ def run(directory, chrome, target, timeout):
 
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
         origin = f"http://127.0.0.1:{server.server_port}"
-        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread = threading.Thread(target=server.serve_forever, args=(0.1,), daemon=True)
         thread.start()
         try:
-            run_browser(chrome, origin, ready, timeout)
+            yield origin, ready, reports
         finally:
             server.shutdown()
             thread.join()
-    status, _, details = reports[0].partition("\n")
-    print(details, flush=True)
-    if status != f"passed:{target}" or not details:
+
+
+def validate(target, report):
+    status, _, details = report.partition("\n")
+    print(f"Flutter {target}\n{details}", flush=True)
+    if status != f"passed:{target}" or not details.strip():
         raise RuntimeError(f"Expected passed:{target}, received {status!r}")
+
+
+def run(directory, chrome, target, timeout):
+    with serve(directory, target) as (origin, ready, reports):
+        run_browser(chrome, origin, ready, timeout)
+        validate(target, reports[0])
+
+
+def run_manual(directory, timeout):
+    # Separate loopback origins let both targets run at once in the same browser.
+    with ExitStack() as servers:
+        pending = []
+        for target in TARGETS:
+            origin, ready, reports = servers.enter_context(serve(directory, target))
+            pending.append((target, ready, reports, time.monotonic() + timeout))
+            print(f"Open {target}: {origin}/?report=1", flush=True)
+        for target, ready, reports, deadline in pending:
+            if not ready.wait(max(0, deadline - time.monotonic())):
+                raise TimeoutError(f"No {target} report after {timeout} seconds. Open both URLs.")
+            validate(target, reports[0])
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--manual", action="store_true",
+                        help="print both local test URLs and wait for browser reports")
     parser.add_argument("--timeout", type=int, default=120, help="seconds per target")
     options = parser.parse_args()
     try:
         if not (options.directory / "index.html").is_file():
             raise ValueError("Expected a web test bundle containing index.html")
-        executable = find_chrome()
-        for mode in ("wasm", "js"):
-            run(options.directory, executable, mode, options.timeout)
+        if options.manual:
+            run_manual(options.directory, options.timeout)
+        else:
+            executable = find_chrome()
+            for mode in TARGETS:
+                run(options.directory, executable, mode, options.timeout)
     except (OSError, ValueError, RuntimeError) as error:
         sys.exit(f"Browser check failed: {error}")
