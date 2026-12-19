@@ -100,6 +100,7 @@ void main() {
   ) async {
     final loaded = await loadStarterMapGoldenFixture(tester);
     final game = AonwFlameGame()..setReducedMotion(true);
+    game.setMapPixelRatio(BoardFixture.pixelRatio);
     final event = ValueNotifier(false);
     addTearDown(event.dispose);
     Widget application(Widget board) => MaterialApp(
@@ -162,7 +163,8 @@ void main() {
         );
       }
       if (discovery) {
-        tester.view.physicalSize = BoardFixture.desktop;
+        tester.view.physicalSize =
+            BoardFixture.desktop * BoardFixture.pixelRatio;
         await tester.pump();
       }
       if (game.mapCamera.zoom != zoom) {
@@ -184,17 +186,17 @@ void main() {
         isNotNull,
       );
       if (discovery) event.value = true;
-      final image = await BoardFixture.capture(
+      await BoardFixture.capture(
         tester,
         game,
         'board_${name}_current',
         fog: fog,
         zoom: zoom,
         discovery: discovery,
+        compare: BoardFixture.output.isEmpty
+            ? null
+            : (image) => _compare(image, name),
       );
-      if (BoardFixture.output.isNotEmpty) {
-        await tester.runAsync(() => _compare(image, name));
-      }
     }
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -229,7 +231,8 @@ Future<void> _compare(ui.Image current, String name) async {
       // surrounding terrain to the full-frame comparison below.
       final panelChanges = _changedPanelPixels(a, b, current.width);
       expect(panelChanges, 0, reason: 'Archived opaque Mining panel');
-      debugPrint('Mining panel: $panelChanges/105000 different pixels');
+      const pixels = 105000 * BoardFixture.dpr * BoardFixture.dpr;
+      debugPrint('Mining panel: $panelChanges/$pixels different pixels');
     }
     final pixels = current.width * current.height;
     debugPrint(
@@ -245,8 +248,9 @@ int _changedPanelPixels(Uint8List a, Uint8List b, int width) {
   final pixelsA = a.buffer.asUint32List(a.offsetInBytes);
   final pixelsB = b.buffer.asUint32List(b.offsetInBytes);
   var changed = 0;
-  for (var y = 256; y < 466; y++) {
-    for (var x = 390; x < 890; x++) {
+  const dpr = BoardFixture.dpr;
+  for (var y = 256 * dpr; y < 466 * dpr; y++) {
+    for (var x = 390 * dpr; x < 890 * dpr; x++) {
       final index = y * width + x;
       if (pixelsA[index] != pixelsB[index]) changed++;
     }

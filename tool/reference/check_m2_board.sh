@@ -7,6 +7,11 @@ cd "$(dirname "$0")/../.."
 archive="${AONW_REFERENCE_REPO:-../aonw}"
 revision=c6473641e57eb4337218234669c361db01c45d6e
 output="${AONW_BOARD_OUTPUT:-$(mktemp -d "${TMPDIR:-/tmp}/aonw-board.XXXXXXXX")}"
+ratio="${AONW_BOARD_DPR:-1}"
+case "$ratio" in
+  1|2|3) ;;
+  *) echo 'AONW_BOARD_DPR must be 1, 2 or 3' >&2; exit 2 ;;
+esac
 mkdir -p "$output"
 output="$(cd "$output" && pwd -P)"
 scratch="$(mktemp -d "${TMPDIR:-/tmp}/aonw-board-source.XXXXXXXX")"
@@ -36,6 +41,7 @@ cp "$client/assets/maps/aonw2_starter/map.json" "$scratch/starter.json"
 cp tool/reference/capture_m2_board_test.dart.template "$scratch/test/m2_board_test.dart"
 capture() {
   "${FLUTTER:-flutter}" test --no-pub --reporter expanded \
+    --dart-define="AONW_BOARD_DPR=$ratio" \
     --dart-define="AONW_BOARD_OUTPUT=$output" "$1"
 }
 (

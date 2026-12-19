@@ -251,17 +251,19 @@ final class _DiscoveryDialogState extends State<_DiscoveryDialog>
           ).modalBarrierDismissLabel,
           onDismiss: () => _close(() => widget.onDismiss(false)),
         ),
-        SafeArea(
-          child: Center(
-            child: MapGamepadRegion(
-              section: MapHudSection.globalActions,
-              priority: MapGamepadPriority.popup,
-              onCancel: _dismiss,
-              child: Focus(
-                autofocus: true,
-                onKeyEvent: _onKey,
-                child: FadeTransition(
-                  opacity: _fade,
+        // Match the archived route transition. Keeping the fade at viewport
+        // origin avoids rounding the heading gradient in panel-local space.
+        FadeTransition(
+          opacity: _fade,
+          child: SafeArea(
+            child: Center(
+              child: MapGamepadRegion(
+                section: MapHudSection.globalActions,
+                priority: MapGamepadPriority.popup,
+                onCancel: _dismiss,
+                child: Focus(
+                  autofocus: true,
+                  onKeyEvent: _onKey,
                   child: _DiscoveryPanel(
                     technology: widget.technology,
                     playerName: widget.playerName,
