@@ -304,7 +304,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 350));
         final panel = find.byKey(const Key('gameOptions.panelViewport'));
         expect(tester.getTopLeft(panel), const Offset(60, 86));
-        expect(tester.getSize(panel).width, 286);
+        expect(tester.getSize(panel), const Size(286, 560));
         await tester.runAsync(() async {
           final image = await layer.toImage();
           try {

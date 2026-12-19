@@ -18,6 +18,7 @@ import 'package:flutter/foundation.dart' show ValueKey;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../integration_test/support/native_ai_settings_probe.dart';
 import '../../integration_test/support/native_turn_automation_probe.dart';
 import '../../integration_test/support/packaged_opening.dart';
 import '../support/m2_board_fixture.dart';
@@ -133,27 +134,47 @@ void main() {
         await tester.runAsync(
           () => File('${base}_state.json').writeAsString(jsonEncode(state)),
         );
-        if (name == 'starter') {
-          await probe.tap(const ValueKey('open-settings'));
-          await tester.pumpAndSettle();
-          final panel = find.byKey(const ValueKey('map-options-panel'));
-          expect(tester.getTopLeft(panel), const Offset(60, 86));
-          expect(tester.getSize(panel), const Size(286, 560));
-          await _capture(tester, '$_output/options_current.png');
-        } else if (name == 'dravonia') {
-          await probe.tap(const ValueKey('open-settings'));
-          await tester.tap(find.text('Graphic'));
-          await probe.idle();
-          expect(probe.ready.interaction.viewMode, MapViewMode.graphic);
-          expect(probe.ready.interaction.selectedUnitId, state['selected']);
-          expect(probe.count('endTurn'), 0);
-        }
+        await _checkQuickOptions(tester, probe, name);
         expect(tester.takeException(), isNull);
       } finally {
         await probe.close();
       }
     }
   });
+}
+
+Future<void> _checkQuickOptions(
+  WidgetTester tester,
+  NativeTurnAutomationProbe probe,
+  String name,
+) async {
+  final before = probe.ready;
+  final preferred = probe.settings.settings.preferredMapViewMode;
+  if (name == 'starter') {
+    await probe.tap(const ValueKey('open-settings'));
+    await tester.pumpAndSettle();
+    final panel = find.byKey(const ValueKey('map-options-panel'));
+    expect(tester.getRect(panel), const Rect.fromLTWH(60, 86, 286, 560));
+    await _capture(tester, '$_output/options_current.png');
+  } else if (name == 'dravonia') {
+    await probe.tap(const ValueKey('open-settings'));
+    await tester.tap(find.text('Graphic'));
+    await probe.idle();
+    expect(probe.ready.interaction.viewMode, MapViewMode.graphic);
+    await tester.tap(find.text('Tiles'));
+    await probe.idle();
+    expect(probe.ready.interaction.viewMode, MapViewMode.tile);
+  } else if (name == 'myranth') {
+    await probe.toggleAiBatterySaver(true);
+    await probe.toggleAiBatterySaver(false);
+  }
+  expect(probe.ready.recipient.stamp.revision, before.recipient.stamp.revision);
+  expect(
+    probe.ready.interaction.selectedUnitId,
+    before.interaction.selectedUnitId,
+  );
+  expect(probe.settings.settings.preferredMapViewMode, preferred);
+  expect(probe.count('endTurn'), 0);
 }
 
 void _checkLiveControls(
@@ -173,6 +194,11 @@ void _checkLiveControls(
   }
 }
 
+Map<String, int> _hex(MapHexCoordinate point) => {
+  'col': point.col,
+  'row': point.row,
+};
+
 Future<void> _capture(WidgetTester tester, String path) async {
   final layer = tester.binding.renderViews.single.debugLayer! as OffsetLayer;
   await tester.runAsync(() async {
@@ -187,11 +213,6 @@ Future<void> _capture(WidgetTester tester, String path) async {
     }
   });
 }
-
-Map<String, int> _hex(MapHexCoordinate point) => {
-  'col': point.col,
-  'row': point.row,
-};
 
 Map<String, Object?> _snapshot(
   NativeTurnAutomationProbe probe,
