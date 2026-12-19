@@ -16,6 +16,7 @@ void main() {
     expect(layer.debugCurrentTurnSegmentCount, 1);
     expect(layer.debugFutureTurnSegmentCount, 4);
     expect(layer.debugBoundaryCount, 2);
+    expect(layer.debugEmphasizedBoundaryCount, 1);
   });
 
   testWidgets('a spent current turn leaves every travel segment for later', (
@@ -24,6 +25,7 @@ void main() {
     final layer = await _mount(tester, [1, 2, 3, 3, 4, 4], available: 0);
     expect(layer.debugCurrentTurnSegmentCount, 0);
     expect(layer.debugFutureTurnSegmentCount, 5);
+    expect(layer.debugEmphasizedBoundaryCount, 0);
     expect(layer.debugBoundaryCount, 2);
   });
 

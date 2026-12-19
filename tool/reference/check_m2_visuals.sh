@@ -66,6 +66,8 @@ for dir in goldens goldens/macos_arm64; do
   cp "$goldens/game/$dir/archived_fog.png" "$scratch/test/$dir/"
   cp "$goldens/features/research/presentation/$dir"/archived_research_discovery_{pl,de,en}.png "$scratch/test/$dir/"
 done
+cp "$goldens"/game/goldens/map_{route_turns,stored_route,route_animation}.png "$scratch/test/goldens/"
+cp tool/reference/check_m2_routes_test.dart.template "$scratch/test/m2_routes_test.dart"
 cp tool/reference/check_m2_visuals_test.dart.template "$scratch/test/m2_visuals_test.dart"
 cp tool/reference/capture_m2_outcome_test.dart.template "$scratch/test/m2_outcome_test.dart"
 cp "$goldens/features/objectives/presentation/goldens/"outcome_{phone,tablet,desktop}.png "$scratch/test/goldens/"
@@ -90,4 +92,6 @@ for output in AONW_DIPLOMACY_OUTPUT AONW_TECHNOLOGY_OUTPUT; do
 done
 cd "$scratch"
 "${FLUTTER:-flutter}" pub get --enforce-lockfile "$@"
-"${FLUTTER:-flutter}" test --no-pub --reporter expanded test/m2_visuals_test.dart test/m2_outcome_test.dart test/m2_diplomacy_test.dart test/m2_technology_test.dart
+"${FLUTTER:-flutter}" test --no-pub --reporter expanded \
+  test/m2_visuals_test.dart test/m2_routes_test.dart test/m2_outcome_test.dart \
+  test/m2_diplomacy_test.dart test/m2_technology_test.dart

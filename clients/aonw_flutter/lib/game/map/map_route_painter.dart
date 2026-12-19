@@ -9,10 +9,11 @@ abstract final class _MapRoutePaints {
     ..strokeJoin = ui.StrokeJoin.round
     ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 4.2);
   static final _traversedLinePaint = ui.Paint()
-    ..color = MapPalette.route.withAlpha(80)
+    ..color = MapPalette.route.withAlpha(130)
     ..style = ui.PaintingStyle.stroke
-    ..strokeWidth = 1.6
-    ..strokeCap = ui.StrokeCap.round;
+    ..strokeWidth = 2
+    ..strokeCap = ui.StrokeCap.round
+    ..strokeJoin = ui.StrokeJoin.round;
   static final _currentLinePaint = ui.Paint()
     ..color = MapPalette.route
     ..style = ui.PaintingStyle.stroke
@@ -80,8 +81,8 @@ extension _MapRoutePainter on MapRouteLayerComponent {
             : _MapRoutePaints._currentLinePaint,
       );
     }
-    for (final boundary in _boundaries) {
-      _paintBoundary(canvas, boundary);
+    for (final (:center, :emphasized) in _boundaries) {
+      _paintBoundary(canvas, center, emphasized: emphasized);
     }
     _paintGhost(canvas, clip);
     _paintDestination(canvas);
@@ -114,7 +115,7 @@ extension _MapRoutePainter on MapRouteLayerComponent {
     final destination = _destination;
     if (destination == null) return;
     if (_destinationReachable) {
-      _paintBoundary(canvas, destination);
+      _paintBoundary(canvas, destination, emphasized: true);
     } else {
       canvas
         ..drawCircle(destination, 7, _MapRoutePaints._destinationGlowPaint)
@@ -129,9 +130,20 @@ void _paintDashes(ui.Canvas canvas, List<ui.Path> dashes, ui.Paint paint) {
   }
 }
 
-void _paintBoundary(ui.Canvas canvas, ui.Offset center) {
+void _paintBoundary(
+  ui.Canvas canvas,
+  ui.Offset center, {
+  required bool emphasized,
+}) {
+  final radius = emphasized ? 4.4 : 2.8;
   canvas
-    ..drawCircle(center, 7.4, _MapRoutePaints._boundaryHaloPaint)
-    ..drawCircle(center, 4.4, _MapRoutePaints._boundaryDotPaint)
-    ..drawCircle(center, 4.4, _MapRoutePaints._boundaryBorderPaint);
+    ..drawCircle(
+      center,
+      emphasized ? 7.4 : 5.2,
+      _MapRoutePaints._boundaryHaloPaint,
+    )
+    ..drawCircle(center, radius, _MapRoutePaints._boundaryDotPaint);
+  if (emphasized) {
+    canvas.drawCircle(center, radius, _MapRoutePaints._boundaryBorderPaint);
+  }
 }

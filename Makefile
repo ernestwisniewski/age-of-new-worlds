@@ -123,6 +123,12 @@ test-m2-visuals: toolchain-check
 		test/game/map_tile_details_layer_test.dart test/game/unit_map_layer_test.dart \
 		test/features/objectives/presentation/victory_guidance_test.dart \
 		test/game/static_map_layers_test.dart test/game/map_terrain_culling_test.dart \
+		test/features/map/application/map_unit_tap_test.dart \
+		test/features/map/presentation/widgets/map_screen_move_tap_test.dart \
+		test/game/map_action_palette_layer_test.dart \
+		test/features/map/application/map_move_targeting_test.dart \
+		test/game/map_route_timing_test.dart test/game/map_stored_route_test.dart \
+		test/game/map_route_animation_test.dart test/game/map_route_animation_golden_test.dart \
 		test/game/map_path_regions_test.dart test/game/map_territory_culling_test.dart \
 		test/features/cities/presentation/city_artifacts_panel_test.dart \
 		test/game/city_health_bar_test.dart test/game/city_capital_marker_test.dart \

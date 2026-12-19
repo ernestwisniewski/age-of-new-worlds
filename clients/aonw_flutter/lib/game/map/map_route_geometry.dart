@@ -123,11 +123,15 @@ double _routePointNoise(ui.Offset point, int index) {
   return (value & 0x7fffffff) / 0x7fffffff;
 }
 
-List<ui.Offset> _routeBoundaries(
+List<_RouteBoundary> _routeBoundaries(
   List<ui.Offset> points,
   List<int> turns, {
   int originIndex = 0,
 }) => [
+  if (originIndex > 0) (center: points.first, emphasized: false),
+  if (originIndex > 0 && originIndex < points.length - 1)
+    (center: points[originIndex], emphasized: false),
   for (var index = originIndex + 1; index < points.length - 1; index++)
-    if (turns[index] != turns[index + 1]) points[index],
+    if (turns[index] != turns[index + 1])
+      (center: points[index], emphasized: turns[index] == 1),
 ];

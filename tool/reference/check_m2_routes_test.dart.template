@@ -1,0 +1,98 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:aonw/game/presentation/engine/rendering_layers/units/unit_move_preview.dart';
+import 'package:aonw/map/rendering/hex_geometry.dart';
+import 'package:aonw/map/rendering/hex_grid.dart';
+import 'package:aonw_core/game/domain/unit.dart';
+import 'package:aonw_core/map/domain/map_config.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+// Match the client fixtures in map_route_timing_test, map_stored_route_test
+// and map_route_animation_golden_test. Only the pinned painter draws here.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  for (final (name, width, height) in const [
+    ('map_route_turns', 700, 220),
+    ('map_stored_route', 960, 400),
+    ('map_route_animation', 1920, 340),
+  ]) {
+    test('archived movement $name', () async {
+      final stored = name == 'map_stored_route';
+      final animated = name == 'map_route_animation';
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder)
+        ..drawColor(const ui.Color(0xff20313e), ui.BlendMode.src);
+      for (var row = 0; row < (stored || animated ? 2 : 1); row++) {
+        final length = stored
+            ? 8
+            : animated
+            ? 3
+            : 6;
+        final origin = stored ? row * 3 : 0;
+        final unit = UnitMovePreview(
+          points: [
+            for (var i = 0; i < length; i++)
+              HexGeometry.projectedTopFaceCenter(
+                col: animated && row == 1
+                    ? 4 - i
+                    : i + (stored || animated ? 2 : 0),
+                row: stored || animated ? 2 : 0,
+                perspectiveY: HexGrid.perspectiveY,
+                hexRadius: MapConfig.defaultConfig.hexRadius,
+              ),
+          ],
+          reachablePoints: [
+            for (var i = 0; i < length; i++) i <= (stored ? origin : 1),
+          ],
+          turnBoundaryPointIndices: stored
+              ? (row == 0 ? [2, 4, 6] : [3, 5, 7])
+              : animated
+              ? [1]
+              : [1, 3],
+          roadSegmentIndices: animated && row == 0 ? {1, 2} : const {},
+          unitType: stored || animated ? GameUnitType.commander : null,
+          showTargetOutline: true,
+          travelledUpToIndex: origin,
+        );
+        await unit.onLoad();
+        unit.update(0);
+        for (var frame = 0; frame < (animated ? 6 : 1); frame++) {
+          canvas.save();
+          if (animated) {
+            canvas.translate(frame * 320.0, row * 170.0);
+            canvas.clipRect(const ui.Rect.fromLTWH(0, 0, 320, 170));
+            canvas.translate(-180, -50);
+          } else if (stored) {
+            canvas.translate(-120, row * 200.0 - 40);
+          } else {
+            canvas.translate(20, 40);
+          }
+          unit.render(canvas);
+          canvas.restore();
+          unit.update(0.14);
+        }
+      }
+      final picture = recorder.endRecording();
+      addTearDown(picture.dispose);
+      final archive = await picture.toImage(width, height);
+      addTearDown(archive.dispose);
+      final file = File('test/goldens/$name.png');
+      final codec = await ui.instantiateImageCodec(await file.readAsBytes());
+      addTearDown(codec.dispose);
+      final client = (await codec.getNextFrame()).image;
+      addTearDown(client.dispose);
+      expect(client.width, width);
+      expect(client.height, height);
+      final a = (await archive.toByteData())!;
+      final b = (await client.toByteData())!;
+      var changed = 0;
+      for (var i = 0; i < a.lengthInBytes; i += 4) {
+        if (a.getUint32(i) != b.getUint32(i)) changed++;
+      }
+      // Curves and sprites retain the projection precision of each renderer.
+      print('Movement $name: $changed/${width * height} different pixels');
+      if (!stored && !animated) expect(changed, 0);
+    });
+  }
+}

@@ -22,6 +22,8 @@ part 'map_route_painter.dart';
 part 'map_route_stroke.dart';
 part 'map_stored_route.dart';
 
+typedef _RouteBoundary = ({ui.Offset center, bool emphasized});
+
 typedef _MapRouteSegment = ({
   _MapRouteStroke stroke,
   bool reachable,
@@ -40,7 +42,7 @@ final class MapRouteLayerComponent extends Component with HasVisibility {
   MapStaticRenderIdentity? _identity;
   String? _actor;
   List<_MapRouteSegment> _segments = const [];
-  List<ui.Offset> _boundaries = const [];
+  List<_RouteBoundary> _boundaries = const [];
   _MapRouteStroke? _target;
   ui.Offset? _destination;
   bool _destinationReachable = false;
@@ -75,6 +77,9 @@ final class MapRouteLayerComponent extends Component with HasVisibility {
       .length;
   @visibleForTesting
   int get debugBoundaryCount => _boundaries.length;
+  @visibleForTesting
+  int get debugEmphasizedBoundaryCount =>
+      _boundaries.where((marker) => marker.emphasized).length;
   @visibleForTesting
   int get debugTraversedSegmentCount =>
       _segments.where((segment) => segment.traversed).length;

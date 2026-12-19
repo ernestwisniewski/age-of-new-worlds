@@ -121,6 +121,8 @@ void main() {
       await layer.debugLoadGhost();
     });
     expect(layer.debugTraversedSegmentCount, 5);
+    expect(layer.debugBoundaryCount, 2);
+    expect(layer.debugEmphasizedBoundaryCount, 0);
     expect(
       layer
           .debugSegmentBounds(5)
@@ -149,6 +151,8 @@ void main() {
       selectedUnitId: 'preview-commander',
     );
     expect(layer.debugTraversedSegmentCount, 7);
+    expect(layer.debugBoundaryCount, 1);
+    expect(layer.debugEmphasizedBoundaryCount, 0);
     expect(layer.debugGhostPosition, isNull);
     expect(layer.debugGhostFrameId, isNull);
   });
