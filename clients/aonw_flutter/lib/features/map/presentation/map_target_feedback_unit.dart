@@ -24,7 +24,9 @@ extension _UnitTargetFeedback on _TargetFeedbackContext {
   MapTargetFeedbackView? _movement(String unitId) {
     if (interaction.moveTargeting &&
         player.controlledUnitAt(coordinate) == null) {
-      return _hasVisibleForeignTarget ? _attack(null) : _move(unitId);
+      return player.hasVisibleForeignTargetAt(coordinate)
+          ? _attack(null)
+          : _move(unitId);
     }
     final route = interaction.route;
     if (route?.target == coordinate && route?.unitId == unitId) {
@@ -122,19 +124,6 @@ extension _UnitTargetFeedback on _TargetFeedbackContext {
                 unit.ownerPlayerId != player.actorPlayerId,
           ),
   };
-
-  bool get _hasVisibleForeignTarget {
-    if (player.fog.visibilityAt(coordinate) != MapFogVisibilityView.visible) {
-      return false;
-    }
-    if (player
-        .unitsAt(coordinate)
-        .any((unit) => unit.ownerPlayerId != player.actorPlayerId)) {
-      return true;
-    }
-    final city = player.cityAt(coordinate);
-    return city != null && city.ownerPlayerId != player.actorPlayerId;
-  }
 
   MapTargetFeedbackView? _worker(VisibleUnitView unit) {
     final worker = interaction.worker;

@@ -41,7 +41,10 @@ extension MapCoordinatorSelection on MapCoordinator {
     return current;
   }
 
-  Future<void> _select(MapHexCoordinate? coordinate) async {
+  Future<void> _select(
+    MapHexCoordinate? coordinate, {
+    bool refresh = false,
+  }) async {
     if (_routeLocalUnitSelection(coordinate)) return;
     final current = _availableSelectionState();
     if (current == null) return;
@@ -53,6 +56,7 @@ extension MapCoordinatorSelection on MapCoordinator {
       return;
     }
 
+    if (!refresh && _consumeUnitTap(current, next)) return;
     final unit = current.recipient.controlledUnitAt(next);
     if (unit != null) {
       await _selectControlledUnit(
@@ -67,7 +71,7 @@ extension MapCoordinatorSelection on MapCoordinator {
 
     final selectedUnitId = current.interaction.selectedUnitId;
     if (selectedUnitId != null && current.interaction.moveTargeting) {
-      if (_hasVisibleForeignTarget(current.recipient, next)) {
+      if (current.recipient.hasVisibleForeignTargetAt(next)) {
         _combat.preview(
           attackerUnitId: selectedUnitId,
           defender: next,
@@ -88,6 +92,33 @@ extension MapCoordinatorSelection on MapCoordinator {
     }
 
     _selectPlainHex(current, next);
+  }
+
+  bool _consumeUnitTap(GameSessionReady current, MapHexCoordinate next) {
+    final interaction = current.interaction;
+    final unitId = interaction.selectedUnitId;
+    if (unitId == null || _otherTargetingMode(current)) return false;
+
+    // A queued order is not a preview. Recompute rejected or stale previews.
+    final route = interaction.route;
+    if (interaction.moveTargeting &&
+        route != null &&
+        route.unitId == unitId &&
+        route.target == next &&
+        interaction.movementError == null &&
+        _sameMovementStamp(route.stamp, current.recipient.stamp)) {
+      confirmMove();
+      return true;
+    }
+    if (current.recipient.controlledUnitById(unitId)?.coordinate != next) {
+      return false;
+    }
+    if (route != null || interaction.movementError != null) {
+      _cancelUnitPreview(current);
+    } else {
+      _selectPlainHex(current, next);
+    }
+    return true;
   }
 
   bool _routeCityMapSelection(CityState? city, MapHexCoordinate? coordinate) {
@@ -301,16 +332,3 @@ MapHexCoordinate? _selectableCoordinate(
 ) => coordinate != null && current.scene.map.contains(coordinate)
     ? coordinate
     : null;
-
-bool _hasVisibleForeignTarget(
-  PlayerMapView player,
-  MapHexCoordinate coordinate,
-) {
-  if (player
-      .unitsAt(coordinate)
-      .any((unit) => unit.ownerPlayerId != player.actorPlayerId)) {
-    return true;
-  }
-  final city = player.cityAt(coordinate);
-  return city != null && city.ownerPlayerId != player.actorPlayerId;
-}

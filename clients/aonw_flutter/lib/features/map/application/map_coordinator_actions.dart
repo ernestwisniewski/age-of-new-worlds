@@ -143,7 +143,7 @@ extension MapCoordinatorActions on MapCoordinator {
       refreshSelection: () {
         final state = _state;
         if (state is GameSessionReady && state.interaction.selected != null) {
-          unawaited(_select(state.interaction.selected));
+          unawaited(_select(state.interaction.selected, refresh: true));
         }
       },
     );

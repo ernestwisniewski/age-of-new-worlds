@@ -347,6 +347,17 @@ final class PlayerMapView {
   Iterable<VisibleUnitView> unitsAt(MapHexCoordinate coordinate) =>
       _unitsByCoordinate[coordinate] ?? const <VisibleUnitView>[];
 
+  bool hasVisibleForeignTargetAt(MapHexCoordinate coordinate) {
+    if (fog.visibilityAt(coordinate) != MapFogVisibilityView.visible) {
+      return false;
+    }
+    for (final unit in unitsAt(coordinate)) {
+      if (unit.ownerPlayerId != actorPlayerId) return true;
+    }
+    final city = cityAt(coordinate);
+    return city != null && city.ownerPlayerId != actorPlayerId;
+  }
+
   VisibleUnitView? controlledUnitAt(MapHexCoordinate coordinate) {
     for (final unit in unitsAt(coordinate)) {
       if (unit.ownerPlayerId == actorPlayerId) return unit;
