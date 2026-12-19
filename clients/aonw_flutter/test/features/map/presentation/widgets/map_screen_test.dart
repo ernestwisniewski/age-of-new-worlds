@@ -177,7 +177,7 @@ void main() {
     expect(flameGame.paused, isFalse);
 
     expect(find.byKey(const ValueKey('confirm-move')), findsOneWidget);
-    expect(find.textContaining('Route: 4 movement units'), findsOneWidget);
+    expect(find.text('Route cost 2 · 4 left'), findsOneWidget);
     final paletteBounds = flameGame.world.actionPaletteLayer.debugBounds!;
     final paletteScreen = flameGame.mapCamera.debugTransform!.worldToScreen((
       x: paletteBounds.center.dx,

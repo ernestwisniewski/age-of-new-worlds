@@ -571,14 +571,14 @@
       }
     }
   },
-  "routeSummary": "Route: {totalCost} bewegingspunten · {remaining} resterend",
+  "routeSummary": "Routekosten {totalCost} · {remaining} over",
   "@routeSummary": {
     "placeholders": {
       "totalCost": {
-        "type": "int"
+        "type": "String"
       },
       "remaining": {
-        "type": "int"
+        "type": "String"
       }
     }
   },

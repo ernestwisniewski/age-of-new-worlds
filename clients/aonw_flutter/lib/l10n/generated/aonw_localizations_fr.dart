@@ -1029,8 +1029,8 @@ class AonwLocalizationsFr extends AonwLocalizations {
   }
 
   @override
-  String routeSummary(int totalCost, int remaining) {
-    return 'Itinéraire : $totalCost points de déplacement · $remaining restants';
+  String routeSummary(String totalCost, String remaining) {
+    return 'Coût du trajet $totalCost · reste $remaining';
   }
 
   @override

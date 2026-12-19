@@ -288,15 +288,26 @@ final class _MapSelectionPanel extends StatelessWidget {
     UnitActionOptionsView? options,
   ) {
     if (options == null) return '—';
-    final format = NumberFormat('0.#', l10n.localeName);
-    String points(int units) =>
-        format.format(units / options.movementUnitsPerPoint);
+    final points = _movementFormatter(l10n, options);
     final current = points(options.movementUnits);
     final maximum = options.maximumMovementUnits;
     return maximum == null ? current : '$current/${points(maximum)}';
   }
 
+  UnitActionOptionsView? get _routeOptions {
+    final route = interaction.route;
+    final selected = unit;
+    if (route == null ||
+        selected == null ||
+        route.unitId != selected.id ||
+        !_matchesPlayer(route.stamp)) {
+      return null;
+    }
+    return _unitOptions(selected);
+  }
+
   Widget _unitControls() => _SelectedUnitControls(
+    routeOptions: _routeOptions,
     readOnly: readOnly,
     interaction: interaction,
     unit: unit,

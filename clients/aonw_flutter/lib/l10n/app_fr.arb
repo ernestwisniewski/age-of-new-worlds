@@ -571,14 +571,14 @@
       }
     }
   },
-  "routeSummary": "Itinéraire : {totalCost} points de déplacement · {remaining} restants",
+  "routeSummary": "Coût du trajet {totalCost} · reste {remaining}",
   "@routeSummary": {
     "placeholders": {
       "totalCost": {
-        "type": "int"
+        "type": "String"
       },
       "remaining": {
-        "type": "int"
+        "type": "String"
       }
     }
   },

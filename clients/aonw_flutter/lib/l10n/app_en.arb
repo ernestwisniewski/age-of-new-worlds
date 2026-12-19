@@ -310,11 +310,11 @@
       "unitId": {"type": "String"}
     }
   },
-  "routeSummary": "Route: {totalCost} movement units · {remaining} remaining",
+  "routeSummary": "Route cost {totalCost} · {remaining} left",
   "@routeSummary": {
     "placeholders": {
-      "totalCost": {"type": "int"},
-      "remaining": {"type": "int"}
+      "totalCost": {"type": "String"},
+      "remaining": {"type": "String"}
     }
   },
   "confirmMove": "Confirm move",

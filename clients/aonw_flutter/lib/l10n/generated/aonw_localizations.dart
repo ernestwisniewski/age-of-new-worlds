@@ -1531,8 +1531,8 @@ abstract class AonwLocalizations {
   /// No description provided for @routeSummary.
   ///
   /// In en, this message translates to:
-  /// **'Route: {totalCost} movement units · {remaining} remaining'**
-  String routeSummary(int totalCost, int remaining);
+  /// **'Route cost {totalCost} · {remaining} left'**
+  String routeSummary(String totalCost, String remaining);
 
   /// No description provided for @confirmMove.
   ///

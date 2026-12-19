@@ -245,7 +245,7 @@
   "hexLabel": "Heks {col}, {row}",
   "selectionTerrain": "Teren",
   "unitLabel": "Jednostka {unitId}",
-  "routeSummary": "Trasa: {totalCost} punktów ruchu · pozostało {remaining}",
+  "routeSummary": "Koszt trasy {totalCost} · pozostało {remaining}",
   "confirmMove": "Potwierdź ruch",
   "moveTurnCost": "{turns, plural, one{1 tura} few{{turns} tury} many{{turns} tur} other{{turns} tury}}",
   "@moveTurnCost": {
