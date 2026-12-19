@@ -1,7 +1,6 @@
 import 'package:aonw_flutter/design_system/widgets/aonw_hud_frame.dart';
 import 'package:aonw_flutter/design_system/widgets/aonw_toolbar_icon.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
-import 'package:aonw_flutter/features/map/read_model/player_victory_view.dart';
 import 'package:aonw_flutter/features/resources/presentation/resource_pill.dart';
 import 'package:aonw_flutter/features/resources/presentation/resource_strip.dart';
 import 'package:flutter/material.dart';

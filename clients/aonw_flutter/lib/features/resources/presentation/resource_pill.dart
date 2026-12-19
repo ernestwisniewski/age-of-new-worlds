@@ -81,13 +81,7 @@ final class ResourcePill extends StatelessWidget {
     return Container(
       constraints: BoxConstraints(
         minHeight: 34,
-        maxWidth: !victory
-            ? double.infinity
-            : portrait
-            ? 54
-            : compact
-            ? 132
-            : 190,
+        maxWidth: _maxWidth(victory, portrait, compact),
       ),
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 7 : 9,
@@ -104,29 +98,9 @@ final class ResourcePill extends StatelessWidget {
             ],
             if (_showIcon(besideMenu, portrait)) ...[
               _icon(besideMenu, compact ? 12 : 16, foreground),
-              SizedBox(
-                width: besideMenu && compact
-                    ? 4
-                    : victory
-                    ? 6
-                    : 5,
-              ),
+              SizedBox(width: _iconGap(compact, besideMenu, victory)),
             ],
-            if (victory)
-              Flexible(
-                child: Text(
-                  value,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: _numberStyle(foreground, compact, besideMenu),
-                ),
-              )
-            else
-              Text(
-                _displayValue(besideMenu),
-                style: _numberStyle(foreground, compact, besideMenu),
-              ),
+            _valueWidget(foreground, compact, besideMenu, victory),
             if (_displayDelta(besideMenu) case final change?) ...[
               SizedBox(width: besideMenu ? 4 : 5),
               _income(change, foreground, besideMenu),
@@ -135,6 +109,36 @@ final class ResourcePill extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  double _iconGap(bool compact, bool besideMenu, bool victory) {
+    if (besideMenu && compact) return 4;
+    return victory ? 6 : 5;
+  }
+
+  Widget _valueWidget(
+    Color foreground,
+    bool compact,
+    bool besideMenu,
+    bool victory,
+  ) {
+    final style = _numberStyle(foreground, compact, besideMenu);
+    if (!victory) return Text(_displayValue(besideMenu), style: style);
+    return Flexible(
+      child: Text(
+        value,
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.ellipsis,
+        style: style,
+      ),
+    );
+  }
+
+  double _maxWidth(bool victory, bool portrait, bool compact) {
+    if (!victory) return double.infinity;
+    if (portrait) return 54;
+    return compact ? 132 : 190;
   }
 
   Widget _icon(bool besideMenu, double size, Color foreground) {
@@ -186,11 +190,10 @@ final class ResourcePill extends StatelessWidget {
       positive ? '▲ $amount' : '▼ $amount',
       maxLines: 1,
       softWrap: false,
-      style: _numberStyle(
-        foreground,
-        true,
-        true,
-      ).copyWith(color: active ? foreground : color),
+      style: _numberStyle(foreground, true, true).copyWith(
+        fontFamilyFallback: const ['Zapf Dingbats', 'DejaVu Sans'],
+        color: active ? foreground : color,
+      ),
     );
   }
 
