@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
 
+import 'gameplay.dart';
 import 'storage.dart';
 
 // Run with the production worker and assets. Use explicit checks because
@@ -40,14 +41,16 @@ Future<void> main() async {
       'Hotseat on ${entry.mapId}': () => _hotseat(entry),
     'Browser storage': checkBrowserStorage,
     'Production menu': _menu,
+    'Dravonia gameplay': checkWebGameplay,
   };
   final log = StringBuffer();
   var passed = 0;
   for (final check in checks.entries) {
     output.textContent = '${log}Running ${check.key}';
     try {
+      final elapsed = Stopwatch()..start();
       await check.value().timeout(const Duration(seconds: 60));
-      log.writeln('PASS ${check.key}');
+      log.writeln('PASS ${check.key} (${elapsed.elapsedMilliseconds} ms)');
       passed++;
     } on Object catch (error, stack) {
       log.writeln('FAIL ${check.key}\n$error\n$stack');

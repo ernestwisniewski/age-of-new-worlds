@@ -19,7 +19,7 @@ void _check(bool condition, String reason) {
 Future<({String save, String replay})> roundTripStorage(
   String save,
   String replay,
-) => _isolated((db) async {
+) => withIsolatedStorage((db) async {
   const scenario = LocalGameScenarioView.starterDuel;
   await BrowserSaveStore(
     db,
@@ -38,7 +38,7 @@ Future<({String save, String replay})> roundTripStorage(
   return (save: restored, replay: recording);
 });
 
-Future<void> checkBrowserStorage() => _isolated((db) async {
+Future<void> checkBrowserStorage() => withIsolatedStorage((db) async {
   await _namedSlots(db);
   await _autosaves(db);
   await _replays(db);
@@ -51,7 +51,9 @@ Future<void> checkBrowserStorage() => _isolated((db) async {
   }
 });
 
-Future<T> _isolated<T>(Future<T> Function(IndexedDbDocuments) run) async {
+Future<T> withIsolatedStorage<T>(
+  Future<T> Function(IndexedDbDocuments) run,
+) async {
   final name = 'aonw-storage-test-${newSaveSuffix()}';
   try {
     return await run(IndexedDbDocuments(databaseName: name));

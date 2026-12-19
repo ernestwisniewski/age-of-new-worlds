@@ -166,7 +166,11 @@ Rust module. Each headless pass uses a fresh profile. One runs Flutter Wasm,
 the other forces the JavaScript build. Both use the same Rust worker.
 Checks cover the production menu, engine handshake, movement and stale
 revisions, AI, all five maps in hotseat, save and replay restoration, and
-storage rollback.
+storage rollback. The Dravonia check uses Flutter pointer events to select a
+different unit, preview a route and confirm one move. It opens Options and
+Diplomacy, saves to an isolated IndexedDB database and starts a fresh client
+and worker. Loading the slot must recover the same state digest and unit
+position. Each check prints its elapsed time for diagnostics.
 
 If Chrome cannot launch headlessly, run
 `make test-web WEB_TEST_FLAGS=--manual` and open both printed loopback URLs
@@ -179,8 +183,8 @@ For a quick check without Flutter or Rust, run `make web-runner-test` and
 `node --test tests/web/*.test.mjs`. These exercise the runner and worker
 without the compiled module. The runner tests also run in `make ci`.
 
-For a manual release check, open Dravonia, select a unit, preview and confirm
-a move, open Options and Diplomacy separately, save, reload and resume.
+For a manual release check, repeat the Dravonia scenario with a mouse and
+use a full browser reload between saving and resuming.
 Serve the complete `build/web` directory at the origin root over HTTPS or
 loopback HTTP. Serve `.wasm` as `application/wasm` and `.mjs` as JavaScript.
 Keep the worker, engine, Flutter files and assets from the same build.
