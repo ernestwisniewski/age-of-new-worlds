@@ -172,6 +172,13 @@ Diplomacy, saves to an isolated IndexedDB database and starts a fresh client
 and worker. Loading the slot must recover the same state digest and unit
 position. Each check prints its elapsed time for diagnostics.
 
+After resuming Dravonia the test samples the reference layer at several
+interior positions and the clipped top-left corner. It reports the median of
+seven samples after a warm-up, separately for preparing graphic-mode geometry
+and for drawing a 512 × 320 crop including pixel readback. Compare like-for-like
+release builds on the same machine and browser. The timings are diagnostic.
+A blank crop or incorrect corner mask fails the run.
+
 If Chrome cannot launch headlessly, run
 `make test-web WEB_TEST_FLAGS=--manual` and open both printed loopback URLs
 in a browser with Wasm support. Both pages must report success to the

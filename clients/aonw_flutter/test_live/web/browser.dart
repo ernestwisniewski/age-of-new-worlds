@@ -31,6 +31,7 @@ Future<void> main() async {
     );
   web.document.body!.appendChild(output);
 
+  final log = StringBuffer();
   final checks = <String, Future<void> Function()>{
     'Worker handshake and queued requests': _worker,
     'AI seed precision': _seeds,
@@ -41,9 +42,8 @@ Future<void> main() async {
       'Hotseat on ${entry.mapId}': () => _hotseat(entry),
     'Browser storage': checkBrowserStorage,
     'Production menu': _menu,
-    'Dravonia gameplay': checkWebGameplay,
+    'Dravonia gameplay': () => checkWebGameplay(log),
   };
-  final log = StringBuffer();
   var passed = 0;
   for (final check in checks.entries) {
     output.textContent = '${log}Running ${check.key}';
