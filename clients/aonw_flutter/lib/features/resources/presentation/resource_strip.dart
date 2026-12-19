@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
@@ -40,7 +41,7 @@ final class ResourceStrip extends StatelessWidget {
                 child: ResourcePill(
                   key: ValueKey('resource-${kind.name}'),
                   label: context.aonwL10n.resourceText(kind.name),
-                  value: _value(kind, context.aonwL10n),
+                  value: _value(kind, context),
                   warning: _warning(kind, context.aonwL10n),
                   delta: kind == ResourcePopup.gold
                       ? signedResourceAmount(player.economy.forecast.netPerTurn)
@@ -57,7 +58,7 @@ final class ResourceStrip extends StatelessWidget {
     ),
   );
 
-  String _value(ResourcePopup kind, AonwLocalizations l10n) => switch (kind) {
+  String _value(ResourcePopup kind, BuildContext context) => switch (kind) {
     ResourcePopup.gold => '${player.economy.gold}',
     ResourcePopup.science => signedResourceAmount(
       player.research.sciencePerTurn,
@@ -68,11 +69,13 @@ final class ResourceStrip extends StatelessWidget {
     ResourcePopup.resources =>
       '${player.economy.strategicResourceInventory.availableTypeCount}/${player.economy.strategicResourceInventory.balances.length}',
     ResourcePopup.turn => '${player.turnView.number}',
-    ResourcePopup.victory => victoryStatusLabel(
-      player.victory.status,
-      player.victory,
-      l10n,
-      compact: true,
+    ResourcePopup.victory => victoryPillLabel(
+      player,
+      context.aonwL10n,
+      landscape:
+          AonwHudFrame.reservesMenu(context) &&
+          MediaQuery.orientationOf(context) == Orientation.landscape,
+      compact: MediaQuery.sizeOf(context).width < 520,
     ),
   };
 

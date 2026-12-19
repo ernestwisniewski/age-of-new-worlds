@@ -30,7 +30,8 @@ final class ResourcePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < 520;
+    final size = MediaQuery.sizeOf(context);
+    final compact = size.width < 520;
     final besideMenu = AonwHudFrame.reservesMenu(context);
     final accent = besideMenu && warning == null
         ? switch (icon) {
@@ -60,7 +61,12 @@ final class ResourcePill extends StatelessWidget {
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
-                child: _surface(compact, accent, besideMenu),
+                child: _surface(
+                  compact,
+                  accent,
+                  besideMenu,
+                  size.height >= size.width,
+                ),
               ),
             ),
           ),
@@ -69,10 +75,20 @@ final class ResourcePill extends StatelessWidget {
     );
   }
 
-  Widget _surface(bool compact, Color accent, bool besideMenu) {
+  Widget _surface(bool compact, Color accent, bool besideMenu, bool portrait) {
+    final victory = besideMenu && icon == ResourcePopup.victory;
     final foreground = active ? AonwColorTokens.background : accent;
     return Container(
-      constraints: const BoxConstraints(minHeight: 34),
+      constraints: BoxConstraints(
+        minHeight: 34,
+        maxWidth: !victory
+            ? double.infinity
+            : portrait
+            ? 54
+            : compact
+            ? 132
+            : 190,
+      ),
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 7 : 9,
         vertical: besideMenu ? 0 : 7,
@@ -86,14 +102,31 @@ final class ResourcePill extends StatelessWidget {
               Icon(Icons.warning_amber_rounded, size: 16, color: foreground),
               const SizedBox(width: 4),
             ],
-            if (_showIcon(besideMenu, compact)) ...[
+            if (_showIcon(besideMenu, portrait)) ...[
               _icon(besideMenu, compact ? 12 : 16, foreground),
-              SizedBox(width: besideMenu && compact ? 4 : 5),
+              SizedBox(
+                width: besideMenu && compact
+                    ? 4
+                    : victory
+                    ? 6
+                    : 5,
+              ),
             ],
-            Text(
-              _displayValue(besideMenu),
-              style: _numberStyle(foreground, compact, besideMenu),
-            ),
+            if (victory)
+              Flexible(
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  style: _numberStyle(foreground, compact, besideMenu),
+                ),
+              )
+            else
+              Text(
+                _displayValue(besideMenu),
+                style: _numberStyle(foreground, compact, besideMenu),
+              ),
             if (_displayDelta(besideMenu) case final change?) ...[
               const SizedBox(width: 5),
               Text(change, style: TextStyle(color: foreground, fontSize: 11)),
@@ -106,6 +139,7 @@ final class ResourcePill extends StatelessWidget {
 
   Widget _icon(bool besideMenu, double size, Color foreground) {
     final path = switch (icon) {
+      ResourcePopup.victory => AonwToolbarIconData.stats,
       ResourcePopup.stability => AonwToolbarIconData.defense,
       ResourcePopup.resources => AonwToolbarIconData.resources,
       ResourcePopup.science => AonwToolbarIconData.science,
@@ -141,10 +175,10 @@ final class ResourcePill extends StatelessWidget {
   String? _displayDelta(bool besideMenu) =>
       besideMenu && delta == '0' ? null : delta;
 
-  bool _showIcon(bool besideMenu, bool compact) =>
+  bool _showIcon(bool besideMenu, bool portrait) =>
       !besideMenu ||
       (icon != ResourcePopup.turn &&
-          (!compact || icon != ResourcePopup.victory));
+          (!portrait || icon != ResourcePopup.victory));
 
   BoxDecoration _decoration(bool besideMenu, Color accent) => BoxDecoration(
     boxShadow: besideMenu
