@@ -4,34 +4,47 @@ import 'package:aonw_flutter/features/turns/read_model/recipient_turn_view.dart'
 
 import '../../../support/map_test_fixture.dart';
 
-PlayerMapView playersFixture({String actor = 'one', bool submitted = false}) {
+PlayerMapView playersFixture({
+  String actor = 'one',
+  bool submitted = false,
+  int count = 3,
+}) {
   final source = testMapScene().player;
   return PlayerMapView(
     actorPlayerId: actor,
     stamp: source.stamp,
     turnMode: MatchTurnModeView.simultaneous,
-    participants: const [
-      MatchParticipantView(
+    participants: [
+      const MatchParticipantView(
         id: 'one',
         name: 'Aleksandra',
         colorValue: 0xff9b3838,
         country: MatchParticipantCountryView.poland,
         kind: MatchParticipantKindView.human,
       ),
-      MatchParticipantView(
+      const MatchParticipantView(
         id: 'two',
         name: 'Éléonore',
         colorValue: 0xff34639b,
         country: MatchParticipantCountryView.france,
         kind: MatchParticipantKindView.ai,
       ),
-      MatchParticipantView(
-        id: 'three',
-        name: 'Alexandria the Great',
-        colorValue: 0xff578348,
-        country: MatchParticipantCountryView.greece,
-        kind: MatchParticipantKindView.human,
-      ),
+      if (count > 2)
+        const MatchParticipantView(
+          id: 'three',
+          name: 'Alexandria the Great',
+          colorValue: 0xff578348,
+          country: MatchParticipantCountryView.greece,
+          kind: MatchParticipantKindView.human,
+        ),
+      for (var i = 4; i <= count; i++)
+        MatchParticipantView(
+          id: 'player-$i',
+          name: 'Rival $i',
+          colorValue: 0xff478248,
+          country: MatchParticipantCountryView.japan,
+          kind: MatchParticipantKindView.ai,
+        ),
     ],
     fog: source.fog,
     economy: source.economy,
@@ -43,7 +56,7 @@ PlayerMapView playersFixture({String actor = 'one', bool submitted = false}) {
       number: 8,
       ownState: RecipientTurnStateView.active,
       ownSubmitted: submitted,
-      requiredSubmissionCount: 3,
+      requiredSubmissionCount: count,
       submittedCount: 2,
       pendingAction: null,
       outcome: source.turnView.outcome,

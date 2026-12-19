@@ -8,6 +8,7 @@ double playerRailWidth(Size size, {required bool online}) =>
     : 48;
 
 const _target = AonwSizes.minimumInteractive;
+const _gap = 8.0;
 const _active = 44.0;
 const _other = 34.0;
 

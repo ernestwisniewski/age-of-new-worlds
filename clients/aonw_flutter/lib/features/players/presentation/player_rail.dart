@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
@@ -29,33 +30,45 @@ final class PlayerRail extends StatelessWidget {
   final bool online;
 
   @override
-  Widget build(BuildContext context) => MapGamepadRegion(
-    section: MapHudSection.rightPlayers,
-    child: SingleChildScrollView(
-      primary: false,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (index, participant) in player.participants.indexed) ...[
-            if (!online && index == 1) _divider(),
-            _tile(context, participant),
+  Widget build(BuildContext context) {
+    final grouped =
+        !online &&
+        player.participants.length > 2 &&
+        AonwHudFrame.reservesMenu(context) &&
+        !MediaQuery.accessibleNavigationOf(context) &&
+        MediaQuery.textScalerOf(context).scale(14) <= 14;
+    return MapGamepadRegion(
+      section: MapHudSection.rightPlayers,
+      child: SingleChildScrollView(
+        primary: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (index, participant) in player.participants.indexed) ...[
+              if (!online && index == 1) _divider(grouped),
+              _tile(context, participant, grouped: grouped && index > 0),
+            ],
           ],
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
-  // The original column places the divider 8 px from both painted circles.
-  // Subsequent rows retain separate, non-overlapping 48 px touch targets.
-  Widget _divider() => Padding(
+  // Below the divider, share the archived 8 px gap equally between adjacent
+  // targets. Otherwise the extra padding pushes every rival 6 px lower.
+  Widget _divider(bool grouped) => Padding(
     padding: EdgeInsets.only(
-      top: 8 - _avatarInset(player, 0),
-      bottom: 8 - _avatarInset(player, 1),
+      top: _gap - _avatarInset(player, 0),
+      bottom: grouped ? _gap / 2 : _gap - _avatarInset(player, 1),
     ),
-    child: Container(width: 1, height: 8, color: const Color(0xFF2A2A40)),
+    child: Container(width: 1, height: _gap, color: const Color(0xFF2A2A40)),
   );
 
-  Widget _tile(BuildContext context, MatchParticipantView participant) {
+  Widget _tile(
+    BuildContext context,
+    MatchParticipantView participant, {
+    required bool grouped,
+  }) {
     final selected = selectedId == participant.id;
     final tap = onSelect == null ? null : () => onSelect!(participant.id);
     return online
@@ -69,6 +82,7 @@ final class PlayerRail extends StatelessWidget {
             onTap: tap,
           )
         : _Avatar(
+            grouped: grouped,
             player: player,
             participant: participant,
             selected: selected,
@@ -79,6 +93,7 @@ final class PlayerRail extends StatelessWidget {
 
 final class _Avatar extends StatelessWidget {
   const _Avatar({
+    required this.grouped,
     required this.player,
     required this.participant,
     required this.selected,
@@ -87,6 +102,7 @@ final class _Avatar extends StatelessWidget {
   final PlayerMapView player;
   final MatchParticipantView participant;
   final bool selected;
+  final bool grouped;
   final VoidCallback? onTap;
 
   @override
@@ -109,7 +125,7 @@ final class _Avatar extends StatelessWidget {
             onTap: onTap,
             child: SizedBox(
               width: _target,
-              height: _target,
+              height: grouped ? (own ? _active : _other) + _gap : _target,
               child: Center(child: _visual(own)),
             ),
           ),
