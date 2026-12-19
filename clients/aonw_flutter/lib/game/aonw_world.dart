@@ -188,12 +188,19 @@ final class AonwWorld extends World implements FlameSceneSink {
       snapshot.player.fog,
       actorPlayerId: snapshot.player.actorPlayerId,
     );
-    routeLayer.applyRoute(
-      cache,
-      snapshot.interaction.route,
-      snapshot.player,
-      selectedUnitId: snapshot.interaction.selectedUnitId,
-    );
+    final route = snapshot.interaction.route;
+    if (snapshot.interaction.attackTargeting != null ||
+        (route != null &&
+            snapshot.player.controlledUnitById(route.unitId) == null)) {
+      routeLayer.clearLayer();
+    } else {
+      routeLayer.applyRoute(
+        cache,
+        route,
+        snapshot.player,
+        selectedUnitId: snapshot.interaction.selectedUnitId,
+      );
+    }
     threatOverlayLayer.applyThreats(
       cache,
       snapshot.interaction,

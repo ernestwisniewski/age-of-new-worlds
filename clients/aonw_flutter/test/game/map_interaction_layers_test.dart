@@ -1,4 +1,5 @@
 import 'package:aonw_flutter/features/cities/application/city_state.dart';
+import 'package:aonw_flutter/features/map/application/attack_selection_intent.dart';
 import 'package:aonw_flutter/features/map/application/map_interaction_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_render_snapshot.dart';
 import 'package:aonw_flutter/features/map/read_model/map_scene.dart';
@@ -12,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/map_target_feedback_test_fixture.dart';
 import '../support/map_test_fixture.dart';
+import '../support/stored_route_test_fixture.dart';
 
 void main() {
   testWithGame<AonwFlameGame>(
@@ -245,11 +247,46 @@ void main() {
   );
 
   testWithGame<AonwFlameGame>(
+    'attack targeting hides stored routes and foreign previews stay hidden',
+    AonwFlameGame.new,
+    (game) async {
+      final scene = storedRouteScene();
+      const id = 'preview-commander';
+      const selected = MapInteractionState(selectedUnitId: id);
+      game.replaceScene(_snapshot(scene, selected));
+      await game.ready();
+      final layer = game.world.routeLayer;
+      expect(layer.isVisible, isTrue);
+      game.replaceScene(
+        _snapshot(
+          scene,
+          selected.copyWith(
+            attackTargeting: AttackSelectionIntent(
+              unitId: id,
+              stamp: scene.player.stamp,
+            ),
+          ),
+        ),
+      );
+      expect(layer.isVisible, isFalse);
+      expect(layer.debugGhostPosition, isNull);
+      game.replaceScene(_snapshot(scene, selected));
+      expect(layer.isVisible, isTrue);
+
+      final preview = selected.copyWith(route: testRoutePlanView(unitId: id));
+      game.replaceScene(_snapshot(storedRouteScene(owner: 'foreign'), preview));
+      expect(layer.isVisible, isFalse);
+      expect(layer.debugSegmentCount, 0);
+    },
+  );
+
+  testWithGame<AonwFlameGame>(
     'separates current and future route segments and follows public roads',
     AonwFlameGame.new,
     (game) async {
       final scene = testMapScene(
         cols: 4,
+        units: [testVisibleUnit()],
         roads: const [
           RoadView(
             coordinate: (col: 0, row: 0),
