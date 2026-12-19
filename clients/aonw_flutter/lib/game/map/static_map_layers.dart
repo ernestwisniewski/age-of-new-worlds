@@ -282,7 +282,7 @@ final class MapReferenceLayerComponent extends Component
   void render(ui.Canvas canvas) {
     final cache = _cache;
     if (cache == null || _pages.isEmpty) return;
-    final clip = mapCanvasClipBounds(canvas);
+    final clip = mapWorldClipBounds(canvas);
     final needsClip = cache.needsReferenceClip(clip);
     if (needsClip) {
       canvas.save();

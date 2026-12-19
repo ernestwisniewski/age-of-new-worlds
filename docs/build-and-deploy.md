@@ -178,6 +178,9 @@ seven samples after a warm-up, separately for preparing graphic-mode geometry
 and for drawing a 512 × 320 crop including pixel readback. Compare like-for-like
 release builds on the same machine and browser. The timings are diagnostic.
 A blank crop or incorrect corner mask fails the run.
+The test also renders a fully hidden area at 0.75× zoom in 402 × 714 and
+714 × 402 viewports. It checks the corners, edge midpoints and center for
+missing fog, even when CanvasKit rounds down the reported clip bounds.
 
 If Chrome cannot launch headlessly, run
 `make test-web WEB_TEST_FLAGS=--manual` and open both printed loopback URLs

@@ -1,6 +1,14 @@
 import 'dart:ui' as ui;
 
+import 'package:flame/components.dart' show CameraComponent;
 import 'package:flutter/rendering.dart' show Matrix4, MatrixUtils;
+
+/// CanvasKit can report a 384x704 clip for a 402x714 viewport. Use the
+/// camera for layers in world coordinates, before any layer-local transforms.
+/// Standalone draws still use the canvas clip.
+ui.Rect mapWorldClipBounds(ui.Canvas canvas) =>
+    CameraComponent.currentCamera?.visibleWorldRect ??
+    mapCanvasClipBounds(canvas);
 
 /// Retains conservative layer culling when Canvas cannot invert perspective.
 ui.Rect mapCanvasClipBounds(ui.Canvas canvas) {

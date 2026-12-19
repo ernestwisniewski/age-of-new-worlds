@@ -164,7 +164,7 @@ final class MapEraTintLayerComponent extends Component with HasVisibility {
   void render(ui.Canvas canvas) {
     _renderedRegionCount = 0;
     if (!isVisible) return;
-    final clip = mapCanvasClipBounds(canvas);
+    final clip = mapWorldClipBounds(canvas);
     for (final region in _regions) {
       if (!region.bounds.overlaps(clip)) continue;
       canvas.drawPath(region.path, _paint);

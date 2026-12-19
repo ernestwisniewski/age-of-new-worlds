@@ -70,7 +70,7 @@ final class _FogShader {
 
   bool render(ui.Canvas canvas, MapStaticRenderCache cache, MapFogView fog) {
     if (_program == null) return false;
-    final visible = _board.intersect(_unproject(mapCanvasClipBounds(canvas)));
+    final visible = _board.intersect(_unproject(mapWorldClipBounds(canvas)));
     if (visible.isEmpty) return true;
     final required = visible.inflate(_kernel).intersect(_board);
     if (_mask == null || _window.intersect(required) != required) {

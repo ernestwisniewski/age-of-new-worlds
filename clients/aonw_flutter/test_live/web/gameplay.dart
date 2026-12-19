@@ -11,6 +11,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'map_fog.dart';
 import 'map_profile.dart';
 import 'map_rendering.dart';
 import 'storage.dart';
@@ -52,6 +53,7 @@ Future<void> checkWebGameplay(StringBuffer log, {required bool profile}) =>
           await _until(() => !game.mapCamera.hasMotion, 'settle camera');
           checkRelease = await profileMap(game, state.scene.reference, log);
         }
+        await checkFogEdges(game, state.scene.map);
       });
       checkRelease?.call();
     });
