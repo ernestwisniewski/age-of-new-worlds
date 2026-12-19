@@ -162,7 +162,8 @@ abstract final class MapTileDetailLayout {
 
 final class MapTileDetailsLayerComponent extends Component
     with HasGameReference<FlameGame>, HasVisibility {
-  MapTileDetailsLayerComponent() : super(priority: 23) {
+  // The archived tile painter includes resources before the territory wash.
+  MapTileDetailsLayerComponent() : super(priority: 21) {
     isVisible = false;
   }
 

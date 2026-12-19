@@ -167,8 +167,8 @@ void main() {
       expect(layers[0], same(game.world.terrainLayer));
       expect(layers[1], same(game.world.referenceLayer));
       expect(layers[2], same(game.world.gridLayer));
-      expect(layers[3], same(game.world.cityTerritoryLayer));
-      expect(layers[4], same(game.world.tileDetailsLayer));
+      expect(layers[3], same(game.world.tileDetailsLayer));
+      expect(layers[4], same(game.world.cityTerritoryLayer));
       expect(layers[5], same(game.world.eraTintLayer));
       expect(layers[6], same(game.world.workerInfrastructureLayer));
       expect(layers[7], same(game.world.fogLayer));
@@ -192,8 +192,8 @@ void main() {
         0,
         10,
         20,
+        21,
         22,
-        23,
         24,
         25,
         27,

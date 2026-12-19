@@ -95,11 +95,13 @@ final class _FogShader {
         padded.bottom.ceilToDouble(),
       ),
     );
-    final width = math.min(_textureLimit, _window.width.ceil());
-    final height = math.min(_textureLimit, _window.height.ceil());
+    final windowWidth = _window.width.ceil();
+    final windowHeight = _window.height.ceil();
+    final width = math.min(_textureLimit, windowWidth);
+    final height = math.min(_textureLimit, windowHeight);
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder)
-      ..scale(width / _window.width.ceil(), height / _window.height.ceil())
+      ..scale(width / windowWidth, height / windowHeight)
       ..translate(-_window.left, -_window.top);
     _paintMask(canvas, cache, fog);
     final picture = recorder.endRecording();
@@ -108,13 +110,18 @@ final class _FogShader {
     } finally {
       picture.dispose();
     }
+    // The full-board mask allocates whole texels, even when the last hex
+    // ends on a fractional row. Normalize the crop in that same texture
+    // space so panning across cache windows cannot move the edge.
+    final fullWidth = _board.width.ceil();
+    final fullHeight = _board.height.ceil();
     _shader = _program!.fragmentShader()
       ..setFloat(0, _board.width)
       ..setFloat(1, _board.height)
-      ..setFloat(3, (_window.left - _board.left) / _board.width)
-      ..setFloat(4, (_window.top - _board.top) / _board.height)
-      ..setFloat(5, _board.width / _window.width)
-      ..setFloat(6, _board.height / _window.height)
+      ..setFloat(3, (_window.left - _board.left) / fullWidth)
+      ..setFloat(4, (_window.top - _board.top) / fullHeight)
+      ..setFloat(5, fullWidth / windowWidth)
+      ..setFloat(6, fullHeight / windowHeight)
       ..setImageSampler(0, _mask!);
     builds++;
   }

@@ -115,6 +115,34 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  test('a cropped mask samples the same edge as the full board', () async {
+    final cache = MapStaticRenderCache.build(
+      testMapScene(cols: 9, rows: 9).map,
+    );
+    final fog = _fog(cache);
+    final full = await _layer()
+      ..applyFog(cache, fog);
+    final cropped = await _layer()
+      ..applyFog(cache, fog);
+    // Warm up the entire mask, including its 3-hex padding. The hex height
+    // is irrational, so its physical texture is taller than its logical size.
+    await _pixels(full, const ui.Rect.fromLTWH(-200, -150, 1320, 1000));
+    const clip = ui.Rect.fromLTWH(0, 460, 410, 189);
+    final reference = await _pixels(full, clip);
+    final actual = await _pixels(cropped, clip);
+    expect(full.debugMaskBuilds, 1);
+    expect(cropped.debugMaskSize!.height, lessThan(full.debugMaskSize!.height));
+    var total = 0;
+    var maximum = 0;
+    for (var i = 0; i < reference.length; i++) {
+      final difference = (reference[i] - actual[i]).abs();
+      total += difference;
+      if (difference > maximum) maximum = difference;
+    }
+    expect(total / reference.length, lessThan(0.001), reason: 'max $maximum');
+    expect(maximum, lessThanOrEqualTo(1));
+  });
+
   test(
     'reuses the mask across frames and small pans, but never across fog changes',
     () async {

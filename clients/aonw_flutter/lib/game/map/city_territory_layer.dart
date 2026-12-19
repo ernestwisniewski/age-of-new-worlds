@@ -141,8 +141,9 @@ final class MapCityTerritoryLayerComponent extends Component
   }
 
   bool setZoom(double zoom) {
+    final densityChanged = _glows.setZoom(zoom);
     final emphasis = _zoomEmphasisFor(zoom);
-    if (_zoomEmphasis == emphasis) return false;
+    if (_zoomEmphasis == emphasis) return densityChanged;
     _zoomEmphasis = emphasis;
     return true;
   }

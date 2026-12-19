@@ -129,6 +129,9 @@ void main() {
   test('matches territory zoom emphasis thresholds', () {
     final layer = AonwWorld().cityTerritoryLayer;
 
+    expect(layer.setZoom(2), isTrue);
+    expect(layer.setZoom(1.5), isFalse);
+    expect(layer.setZoom(1), isTrue);
     expect(layer.setZoom(0.95), isFalse);
     expect(layer.debugZoomEmphasis, 0);
     expect(layer.setZoom(0.65), isTrue);

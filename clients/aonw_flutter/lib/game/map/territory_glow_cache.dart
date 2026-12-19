@@ -2,17 +2,26 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 
+import '../../features/map/presentation/camera/map_viewport_projection.dart';
 import 'city_territory_style.dart';
 
 /// Retains the fixed, diffuse strategic borders while sharp strokes stay vector.
 final class MapTerritoryGlowCache {
   static const _pixelBudget = 2 * 1024 * 1024;
-  static const _density = 1;
   static const _padding = 12.0;
   final _images = <(ui.Path, int), ({ui.Image image, ui.Rect bounds})>{};
   final _paint = ui.Paint()..filterQuality = ui.FilterQuality.low;
   var _pixelCount = 0;
   var _buildCount = 0;
+  var _density = 1;
+
+  // Use two reusable density levels instead of rerasterizing on every pinch.
+  bool setZoom(double value) {
+    final density = value >= 1.5 ? 2 : 1;
+    if (_density == density) return false;
+    _density = density;
+    return true;
+  }
 
   @visibleForTesting
   int get debugBuildCount => _buildCount;
@@ -24,12 +33,18 @@ final class MapTerritoryGlowCache {
   int get debugImageCount => _images.length;
 
   void draw(ui.Canvas canvas, ui.Path path, ui.Color color) {
-    final key = (path, color.toARGB32());
+    final key = (path, _density);
     var entry = _images.remove(key);
     if (entry == null) {
+      // Project the contour before applying blur, as in the direct painter.
+      // Align both axes with texel boundaries to avoid a second soft edge.
+      final sx = _density.toDouble();
+      final sy = sx * MapViewportProjection.perspectiveY;
       final bounds = path.getBounds().inflate(_padding);
-      final width = (bounds.width * _density).ceil();
-      final height = (bounds.height * _density).ceil();
+      final left = (bounds.left * sx).floorToDouble();
+      final top = (bounds.top * sy).floorToDouble();
+      final width = (bounds.right * sx - left).ceil();
+      final height = (bounds.bottom * sy - top).ceil();
       final pixels = width * height;
       final glow = territoryStroke(
         color,
@@ -44,18 +59,15 @@ final class MapTerritoryGlowCache {
       _buildCount++;
       final recorder = ui.PictureRecorder();
       final local = ui.Canvas(recorder)
-        ..scale(_density.toDouble())
-        ..translate(-bounds.left, -bounds.top);
-      local.drawPath(path, glow);
+        ..translate(-left, -top)
+        ..scale(sx, sy);
+      // Cache coverage only. Premultiplying the player's color into the
+      // image would round the glow twice at partially covered pixels.
+      local.drawPath(path, glow..color = const ui.Color(0xffffffff));
       final picture = recorder.endRecording();
       entry = (
         image: picture.toImageSync(width, height),
-        bounds: ui.Rect.fromLTWH(
-          bounds.left,
-          bounds.top,
-          width / _density,
-          height / _density,
-        ),
+        bounds: ui.Rect.fromLTWH(left / sx, top / sy, width / sx, height / sy),
       );
       picture.dispose();
       _pixelCount += pixels;
@@ -70,7 +82,7 @@ final class MapTerritoryGlowCache {
         entry.image.height.toDouble(),
       ),
       entry.bounds,
-      _paint,
+      _paint..colorFilter = ui.ColorFilter.mode(color, ui.BlendMode.srcIn),
     );
   }
 

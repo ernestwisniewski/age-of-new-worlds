@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:aonw_flutter/features/map/presentation/camera/map_viewport_projection.dart';
 import 'package:aonw_flutter/game/map/city_territory_style.dart';
 import 'package:aonw_flutter/game/map/map_cinematic_projection.dart';
 import 'package:aonw_flutter/game/map/territory_glow_cache.dart';
@@ -30,6 +31,7 @@ void main() {
         style.strategicCenterGlowPaint,
       ]) {
         for (final zoom in [0.2, 0.5, 1.0, 2.0, 5.0]) {
+          cache.setZoom(zoom);
           final actual = await render(
             zoom,
             (canvas) => cache.draw(canvas, path, paint.color),
@@ -72,6 +74,50 @@ void main() {
     });
   }
 
+  test(
+    'projected masks keep the direct border at both native densities',
+    () async {
+      final cache = MapTerritoryGlowCache();
+      addTearDown(cache.clear);
+      final path = ui.Path()..addOval(const ui.Rect.fromLTWH(20, 10, 78, 70));
+      for (final zoom in [1.0, 2.0]) {
+        cache.setZoom(zoom);
+        for (final color in const [
+          ui.Color(0xff009bff),
+          ui.Color(0xffffc820),
+        ]) {
+          final paint = MapCityTerritoryStyle(
+            color,
+            strategicView: true,
+          ).borderGlowPaint;
+          final actual = await _render(
+            zoom,
+            (canvas) => cache.draw(canvas, path, paint.color),
+            cinematic: false,
+            pan: ui.Offset.zero,
+          );
+          final expected = await _render(
+            zoom,
+            (canvas) => canvas.drawPath(path, paint),
+            cinematic: false,
+            pan: ui.Offset.zero,
+          );
+          final a = (await actual.toByteData())!.buffer.asUint8List();
+          final b = (await expected.toByteData())!.buffer.asUint8List();
+          actual.dispose();
+          expected.dispose();
+          var maximum = 0;
+          for (var i = 0; i < a.length; i++) {
+            maximum = math.max(maximum, (a[i] - b[i]).abs());
+          }
+          expect(maximum, lessThanOrEqualTo(1), reason: 'zoom $zoom');
+        }
+      }
+      // Color changes reuse the same coverage mask at each density.
+      expect(cache.debugBuildCount, 2);
+    },
+  );
+
   test('bounds pixel memory and releases textures on clear', () {
     final cache = MapTerritoryGlowCache();
     final recorder = ui.PictureRecorder();
@@ -104,6 +150,7 @@ Future<ui.Image> _render(
   double zoom,
   void Function(ui.Canvas) paint, {
   required bool cinematic,
+  ui.Offset pan = const ui.Offset(0.3, 0.7),
 }) async {
   final projection = MapCinematicProjection()..resize(120 * zoom, 100 * zoom);
   final recorder = ui.PictureRecorder();
@@ -113,7 +160,8 @@ Future<ui.Image> _render(
       cinematic ? projection.matrix : (MapCinematicProjection().matrix),
     )
     ..scale(zoom)
-    ..translate(0.3, 0.7);
+    ..translate(pan.dx, pan.dy)
+    ..scale(1, MapViewportProjection.perspectiveY);
   paint(canvas);
   final picture = recorder.endRecording();
   final image = await picture.toImage(
