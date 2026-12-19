@@ -12,6 +12,7 @@ import 'package:aonw/game/presentation/providers.dart';
 import 'package:aonw/game/presentation/widgets/hud/game_hud.dart';
 import 'package:aonw/game/presentation/widgets/resources/top_resource_strip.dart';
 import 'package:aonw/l10n/generated/app_localizations.dart';
+import 'package:aonw/map/rendering/map_objective_marker_layer.dart';
 import 'package:aonw/shared/providers/hex_display_provider.dart';
 import 'package:aonw/shared/theme/game_ui_theme.dart';
 import 'package:aonw_core/domain.dart';
@@ -355,14 +356,28 @@ void main() {
             find.byKey(_key),
           );
           expect(layer.size, size);
-          await tester.runAsync(
-            () => _compare(
-              layer,
-              id,
-              screen,
-              (data['participants'] as List).length,
-            ),
-          );
+          final markerCrops = _markerCrops(game, boardState, size);
+          Future<void> capture({bool matched = false}) async {
+            await tester.runAsync(
+              () => _compare(
+                layer,
+                id,
+                screen,
+                (data['participants'] as List).length,
+                markerCrops,
+                matchedObjectives: matched,
+              ),
+            );
+          }
+
+          await capture();
+          // Preserve the unmodified archive comparison above. A visible site can
+          // have a disclosed controller even when its city is behind fog.
+          if (_matchObjectiveInputs(game, map, boardState, cities)) {
+            game.stepEngine(stepTime: 0);
+            await tester.pump();
+            await capture(matched: true);
+          }
           if (id == 'starter') {
             await tester.tap(
               find.byKey(const Key('gameOptions.optionsButton')),
@@ -452,7 +467,9 @@ Future<void> _compare(
   String name,
   HudViewport screen,
   int players,
-) async {
+  List<_MarkerCrop> markerCrops, {
+  required bool matchedObjectives,
+}) async {
   final base = '$_out/hud_$name';
   final codec = await ui.instantiateImageCodec(
     await File('${base}_current.png').readAsBytes(),
@@ -464,7 +481,8 @@ Future<void> _compare(
     expect(archive.width, current.width);
     expect(archive.height, current.height);
     final png = (await archive.toByteData(format: ui.ImageByteFormat.png))!;
-    await File('${base}_archive.png').writeAsBytes(Uint8List.sublistView(png));
+    final suffix = matchedObjectives ? 'archive_objectives' : 'archive';
+    await File('${base}_$suffix.png').writeAsBytes(Uint8List.sublistView(png));
     final a = Uint8List.sublistView((await archive.toByteData())!);
     final b = Uint8List.sublistView((await current.toByteData())!);
     final width = current.width;
@@ -476,27 +494,32 @@ Future<void> _compare(
     final resourcesLeft = screen == HudViewport.phone ? 110 : width - 520;
     for (final (label, left, start, right, end) in [
       ('full', 0, 0, width, height),
-      ('top', 0, 0, width, 64),
-      ('menu', 10, 10, 81, 45),
-      ('bottom', 0, height - 200, width, height),
-      ('resources', resourcesLeft, 8, width - 10, 48),
-      ('players', rightEdge - 48, y, rightEdge, y + 107),
-      ('roster', rightEdge - 48, y, rightEdge, y + 108 + (players - 2) * 42),
-      ('rail', x, y + 2, x + 48, y + 314),
-      ('exposed', x, y + 318, x + 140, y + 450),
-      ('hints', x + 29, y + 61, x + 47, y + 79),
-      ('objectives', x + 29, y + 109, x + 47, y + 127),
-      (
-        'selection',
-        center - 65,
-        height ~/ 2 - 52,
-        center + 65,
-        height ~/ 2 + 35,
-      ),
-      ('commands', center - 114, height - 180, center + 114, height - 132),
-      ('card', center - 158, height - 124, center + 158, height - 66),
-      ('turn', center - 93, height - 58, center + 93, height - 10),
+      ...markerCrops,
+      if (!matchedObjectives) ...[
+        ('top', 0, 0, width, 64),
+        ('menu', 10, 10, 81, 45),
+        ('bottom', 0, height - 200, width, height),
+        ('resources', resourcesLeft, 8, width - 10, 48),
+        ('players', rightEdge - 48, y, rightEdge, y + 107),
+        ('roster', rightEdge - 48, y, rightEdge, y + 108 + (players - 2) * 42),
+        ('rail', x, y + 2, x + 48, y + 314),
+        ('exposed', x, y + 318, x + 140, y + 450),
+        ('hints', x + 29, y + 61, x + 47, y + 79),
+        ('objectives', x + 29, y + 109, x + 47, y + 127),
+        (
+          'selection',
+          center - 65,
+          height ~/ 2 - 52,
+          center + 65,
+          height ~/ 2 + 35,
+        ),
+        ('commands', center - 114, height - 180, center + 114, height - 132),
+        ('attack', center - 61, height - 192, center + 9, height - 131),
+        ('card', center - 158, height - 124, center + 158, height - 66),
+        ('turn', center - 93, height - 58, center + 93, height - 10),
+      ],
     ]) {
+      var peak = 0;
       var total = 0;
       var changed = 0;
       final pixels = (end - start) * (right - left);
@@ -505,15 +528,18 @@ Future<void> _compare(
           final index = (y * current.width + x) * 4;
           var difference = 0;
           for (var i = index; i < index + 4; i++) {
-            difference += (a[i] - b[i]).abs();
+            final delta = (a[i] - b[i]).abs();
+            difference += delta;
+            if (delta > peak) peak = delta;
           }
           total += difference;
           if (difference > 0) changed++;
         }
       }
       final mean = (total / (pixels * 4)).toStringAsFixed(4);
+      final prefix = matchedObjectives ? 'HUD-OBJECTIVES' : 'HUD';
       debugPrint(
-        'HUD $name $label: $changed/$pixels different pixels, RGBA MAE $mean / 255',
+        '$prefix $name $label: $changed/$pixels different pixels, RGBA MAE $mean / 255, peak $peak',
       );
     }
   } finally {

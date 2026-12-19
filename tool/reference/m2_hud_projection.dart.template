@@ -81,3 +81,105 @@ void _checkTerritory(
     },
   );
 }
+
+// The archived renderer infers control from known city centers. Recompute
+// only sites with disclosed controllers using the original objective rules.
+// Never add a hidden city or its territory to the board.
+bool _matchObjectiveInputs(
+  GameRenderer game,
+  WorldMap map,
+  GameClientState board,
+  List<GameCity> cities,
+) {
+  final holds = board.mapObjectiveHoldStatesByObjectiveId;
+  if (holds.isEmpty) return false;
+  final visibility = board.activePlayerVisibility;
+  final units = board.unitsVisibleToActivePlayer;
+  final layer = game.descendants().whereType<MapObjectiveMarkerLayer>().single;
+  final known = MapObjectiveRules.snapshot(
+    objectives: map.objectives.where(
+      (site) => visibility.canRememberStaticAt(site.hex.col, site.hex.row),
+    ),
+    cities: board.citiesKnownToActivePlayer,
+    units: units,
+    holdStatesByObjectiveId: holds,
+  );
+  expect(known.entries.length, layer.markerCountForTesting);
+  final disclosed = MapObjectiveRules.snapshot(
+    objectives: map.objectives.where(
+      (site) =>
+          holds.containsKey(site.id) &&
+          visibility.canSeeDynamicAt(site.hex.col, site.hex.row),
+    ),
+    cities: cities,
+    units: units,
+    holdStatesByObjectiveId: holds,
+  );
+  expect(disclosed.entries.length, holds.length);
+  var changed = false;
+  for (final entry in disclosed.entries) {
+    final id = entry.definition.id;
+    final hold = holds[id]!;
+    expect(entry.controllingPlayerId, hold.playerId);
+    expect(entry.holdTurns, hold.holdTurns);
+    if (layer.markerControllingPlayerForTesting(id) != hold.playerId) {
+      changed = true;
+    }
+  }
+  if (!changed) return false;
+  layer.sync(
+    parent: layer.attachedOwner,
+    objectives: [
+      for (final entry in known.entries)
+        disclosed.entryFor(entry.definition.id) ?? entry,
+    ],
+    occupiedHexes: {
+      for (final unit in units) CityHex(col: unit.col, row: unit.row),
+    },
+  );
+  for (final entry in disclosed.entries) {
+    final id = entry.definition.id;
+    expect(
+      layer.markerControllingPlayerForTesting(id),
+      entry.controllingPlayerId,
+    );
+    expect(layer.markerHoldTurnsForTesting(id), entry.holdTurns);
+    expect(layer.markerCompletedForTesting(id), entry.completed);
+  }
+  return true;
+}
+
+typedef _MarkerCrop = (String, int, int, int, int);
+
+// Crop the original 38 × 36 objective body at its actual projected position.
+List<_MarkerCrop> _markerCrops(
+  GameRenderer game,
+  GameClientState board,
+  Size size,
+) {
+  final holds = board.mapObjectiveHoldStatesByObjectiveId;
+  if (holds.isEmpty) return const [];
+  final layer = game.descendants().whereType<MapObjectiveMarkerLayer>().single;
+  final scale = layer.markerWorldScale * game.camera.viewfinder.zoom;
+  final crops = <_MarkerCrop>[];
+  for (final id in holds.keys) {
+    final point = game.camera.localToGlobal(
+      layer.markerPositionForTesting(id)!,
+    );
+    final rect = Rect.fromCenter(
+      center: Offset(point.x, point.y),
+      width: 38 * scale,
+      height: 36 * scale,
+    ).intersect(Offset.zero & size);
+    if (!rect.isEmpty) {
+      crops.add((
+        'marker_$id',
+        rect.left.round(),
+        rect.top.round(),
+        rect.right.round(),
+        rect.bottom.round(),
+      ));
+    }
+  }
+  return crops;
+}

@@ -106,6 +106,40 @@ void main() {
   );
 
   test(
+    'visible ruins retain a disclosed hold without a visible city center',
+    () async {
+      final layer = MapObjectiveLayerComponent();
+      final ruins = _sites.singleWhere(
+        (site) => site.type == MapObjectiveType.ruins,
+      );
+      final fog = MapFogView(
+        enabled: true,
+        discoveredHexes: [ruins.coordinate],
+        visibleHexes: [ruins.coordinate],
+      );
+      layer.applyMap(_map, _cache, _player(fog: fog));
+      final marker = layer.debugComponentForObjective(ruins.id)!;
+      final neutral = await _render(marker);
+      Future<List<int>> completed(int turns) async {
+        final player = _player(fog: fog, ruinsHold: turns);
+        expect(player.cities, isEmpty);
+        expect(player.units, isEmpty);
+        layer.applyMap(_map, _cache, player);
+        expect(layer.debugComponentForObjective(ruins.id), same(marker));
+        return _render(marker);
+      }
+
+      // Starter has six settled turns at turn 5 and 26 at turn 15. Both
+      // must draw the same full rim even though the rival city is hidden.
+      final full = await completed(6);
+      expect(full, isNot(orderedEquals(neutral)));
+      expect(await completed(26), orderedEquals(full));
+      layer.applyMap(_map, _cache, _player(fog: fog));
+      expect(await _render(marker), orderedEquals(neutral));
+    },
+  );
+
+  test(
     'strategic zoom is capped and reduced motion restores the initial glow',
     () {
       final layer = MapObjectiveLayerComponent()
@@ -141,7 +175,11 @@ Future<List<int>> _render(MapObjectiveComponent marker) async {
   return data!.buffer.asUint8List();
 }
 
-PlayerMapView _player({bool occupied = false, MapFogView? fog}) {
+PlayerMapView _player({
+  bool occupied = false,
+  MapFogView? fog,
+  int? ruinsHold,
+}) {
   final source = _scene.player;
   final victory = source.victory;
   const states = [
@@ -154,7 +192,17 @@ PlayerMapView _player({bool occupied = false, MapFogView? fog}) {
     actorPlayerId: source.actorPlayerId,
     stamp: source.stamp,
     turnMode: source.turnMode,
-    participants: source.participants,
+    participants: [
+      ...source.participants,
+      if (ruinsHold != null)
+        const MatchParticipantView(
+          id: 'rival',
+          name: 'Rival',
+          colorValue: 0xffee6c4d,
+          country: MatchParticipantCountryView.japan,
+          kind: MatchParticipantKindView.ai,
+        ),
+    ],
     fog: fog ?? source.fog,
     economy: source.economy,
     research: source.research,
@@ -179,12 +227,20 @@ PlayerMapView _player({bool occupied = false, MapFogView? fog}) {
       ownCultural: victory.ownCultural,
       mapObjectives: [
         for (final (index, site) in _sites.indexed)
-          MapObjectiveProgressView(
-            objectiveId: site.id,
-            status: states[index],
-            controllerPlayerId: index >= 2 ? source.actorPlayerId : null,
-            holdTurns: const [0, 0, 1, 3][index],
-          ),
+          if (site.type == MapObjectiveType.ruins && ruinsHold != null)
+            MapObjectiveProgressView(
+              objectiveId: site.id,
+              status: MapObjectiveStatusView.completed,
+              controllerPlayerId: 'rival',
+              holdTurns: ruinsHold,
+            )
+          else
+            MapObjectiveProgressView(
+              objectiveId: site.id,
+              status: states[index],
+              controllerPlayerId: index >= 2 ? source.actorPlayerId : null,
+              holdTurns: const [0, 0, 1, 3][index],
+            ),
       ],
     ),
   );
