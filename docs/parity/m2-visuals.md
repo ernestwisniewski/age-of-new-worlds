@@ -10,6 +10,30 @@ Both sides use the warrior's health from the recipient query. The archive map no
 
 The projection contains no hidden opponents’ units. The archived local conquest detector would interpret their absence as elimination, so only the disposable archive fixture disables that condition. Live victory rules and Rust remain unchanged. The test checks the camera center and zoom, selected unit, movement mode, turn, gold and income, science, stability, strategic resources, victory percentage, the contents of the minimized hint list and the position and text of both counters. The current capture checks the six resource controls, a minimum touch height of 44 logical pixels, the hidden resource types and the warrior card showing 3/3 movement and 10/10 HP. Each 48 × 48 command begins at y = 664. Move, Attack, Skip and Fortify begin at x = 81, 143, 205 and 261 respectively.
 
+### Menu and terrain results
+
+On 19 December 2026 the full-frame comparison found 5,904 changed pixels across five frames, down from 89,162 at `c39a8582`. This is a 93.4% reduction. Each frame has 329,160 pixels. A change to a single channel counts as a difference. The menu crop covers 71 × 35 pixels at (10, 10).
+
+| Map | Previous full frame | Updated full frame | Mean channel difference out of 255 | Menu pixels changed |
+|---|---:|---:|---:|---:|
+| Starter | 12,677 | 888 | 0.0008 | 0 |
+| Dravonia | 19,764 | 1,398 | 0.0027 | 0 |
+| Myranth | 20,839 | 1,266 | 0.0020 | 0 |
+| Terenos | 14,122 | 1,110 | 0.0019 | 0 |
+| Verdantia | 21,760 | 1,242 | 0.0019 | 0 |
+
+The side menu check included the help symbol, separators and both counters. In the 47 × 312 crop at (8, 86), only Dravonia and Terenos differed, by nine and two pixels respectively. The reference script also reports the adjacent column, the full roster and the map area freed by moving the extra controls into the gear panel.
+
+### Quick options
+
+The gear opens a scrollable panel at (60, 86) on Starter. The 286 × 560 panel leaves the action deck visible. The client keeps its translated labels, separate animation settings and close button. The [widget tests](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_quick_options_test.dart) cover all six locales with 200% text in portrait and landscape. The Dravonia session checks switching to graphic mode without losing the warrior or ending the turn.
+
+Run the paired HUD capture to generate `options_archive.png` and `options_current.png` in `AONW_HUD_OUTPUT` alongside the five HUD pairs. Compare the position and size separately from the wording.
+
+### Previous HUD images and measurements
+
+The embedded HUD screenshots and crop tables below record the baseline at `c39a8582`. See [menu and terrain results](#menu-and-terrain-results) for the updated measurements.
+
 The table counts a pixel as changed if any channel differs. The last three columns give the mean absolute difference per RGBA channel out of 255. The top 64 and bottom 200 rows include terrain between controls. These measurements describe the differences and do not enforce a tolerance.
 
 | Map | Archived `aonw` | Current Flutter | Changed / 329,160 | Full | Top | Bottom |
@@ -44,7 +68,7 @@ The next table lists the number of differing pixels and the mean channel differe
 
 On Starter all 10,944 pixels in the command strip matched. Only seven of the bottom 78,000 pixels differed, each by one channel level. The mean rounds to 0.0000. On Terenos the lower settler's status now appears above the warrior sprite. The [map and toolbar notes](m2-interface.md#selecting-a-hex-and-reading-unit-orders) explain the selection, resource and targeting rules.
 
-Full frames still differ around the menu, extra diplomacy and save controls, the map view switch and some terrain edges. The [Starter board comparison](#matched-starter-scenes) isolates the map from the HUD.
+The baseline shows the standalone diplomacy, save and map view controls. The live client now groups these actions under the gear. The [Starter board comparison](#matched-starter-scenes) isolates the map from the HUD.
 
 ## Opening boards
 
@@ -60,6 +84,8 @@ These five opening captures predate the latest tile alignment changes. The [Star
 
 ## Matched Starter scenes
 
+The updated renderer samples fractional fog texture bounds, projects the territory mask before softening its edges and paints the city tint above resource art. The embedded screenshots in this section show the previous baseline. The table compares both runs.
+
 The [shared fixture](../../clients/aonw_flutter/test/support/m2_board_fixture.dart) gives both renderers the same turn-one situation on the 7 × 7 Starter map. Warsaw occupies (2, 2), has population 4 and 9 of 16 HP, and controls three tiles. The warrior stands at (4, 3). The camera centers on (330, 242) at one physical pixel per logical pixel. Both clients load Cinzel, Lato and Material Icons.
 
 | Scene | Archived `aonw` | Current Flutter client |
@@ -70,16 +96,16 @@ The [shared fixture](../../clients/aonw_flutter/test/support/m2_board_fixture.da
 
 These frames cover the entire Flame viewport. The discovery scene uses each game's real modal. The [five opening pairs](#matched-hud-on-all-five-maps) include the HUD. The setup menus still need a separate comparison. Both clients consume the same authored map and a controlled view of the game. A separate native test exercises city founding, handoff, saves and replay.
 
-| Region | Pixels differing in any channel | Mean absolute difference per RGBA channel, out of 255 |
-|---|---:|---:|
-| Fully visible | 4,943 / 388,800 | 0.0087 |
-| Fog | 4,338 / 388,800 | 0.0075 |
-| Mining with board | 9,825 / 921,600 | 0.0052 |
-| Opaque Mining interior, 500 × 210 at (390, 256) | 0 / 105,000 | 0 |
+| Region | Previous changes | Updated changes | Updated mean per channel out of 255 |
+|---|---:|---:|---:|
+| Fully visible | 4,943 | 436 / 388,800 | 0.0003 |
+| Fog | 4,338 | 385 / 388,800 | 0.0003 |
+| Mining with board | 9,825 | 116 / 921,600 | 0.0000 |
+| Opaque Mining interior, 500 × 210 at (390, 256) | 0 | 0 / 105,000 | 0 |
 
-The [comparison](../../clients/aonw_flutter/test/game/m2_board_test.dart) requires exact dimensions and an exact match for the opaque interior. Full-frame differences are diagnostic. Even a single channel changing by one counts as a changed pixel. Repeating the run reproduced all six PNGs byte for byte.
+The [comparison](../../clients/aonw_flutter/test/game/m2_board_test.dart) requires exact dimensions and an exact match for the opaque interior. Full-frame differences are diagnostic. Even a single channel changing by one counts as a changed pixel. The discovery mean rounds to 0.0000 even though 116 pixels differ.
 
-The visible board mean fell from 2.4560 to 0.0087. The fog scene fell from 0.1139 to 0.0075 and the discovery scene from 1.3696 to 0.0052. The renderer preserves shading at shared edges, applies the era gradient on the base grid and keeps the fog perimeter when the whole map is revealed. Tile picking still follows the raised surface.
+The renderer preserves shading at shared edges, applies the era gradient on the base grid and keeps the fog perimeter when the whole map is revealed. Tile picking still follows the raised surface.
 
 ## Diplomacy and match results
 
@@ -167,6 +193,10 @@ AONW_DIPLOMACY_OUTPUT=/tmp/aonw-diplomacy \
 AONW_TECHNOLOGY_OUTPUT=/tmp/aonw-technology \
 make test-reference-m2 PUB_GET_FLAGS=--offline
 ```
+
+The menu and terrain pass on macOS ARM64 passed 628 focused Flutter tests, the native catalog comparison, 18 archive checks and the Starter board comparison. Flutter analysis, formatting and architecture checks passed. The six localization catalogs, engine and protocol are unchanged. The full Flutter run has no confirmed final count for this pass.
+
+### Previous validation at `c39a8582`
 
 On macOS ARM64, 3,433 Flutter tests passed. The focused run covered 594 of those tests. The archive suite passed 17 visual checks, including two Agriculture cases, and one catalog comparison against the native client. Three archived Starter scenes and one current test produced the paired boards. One native client test and five archive tests produced the paired HUDs. Repeated captures reproduced the ten PNGs and five recipient snapshots byte for byte. The original HUD uses a system font for the menu cross. The fixture tries Zapf Dingbats on macOS and DejaVu Sans on Linux.
 
