@@ -60,6 +60,7 @@ final class MapHudPanels extends StatefulWidget {
     required this.controller,
     required this.onFocus,
     this.optionsBuilder,
+    this.menu,
     this.blocked = false,
     this.turnCommand,
     super.key,
@@ -71,6 +72,7 @@ final class MapHudPanels extends StatefulWidget {
   final MapPresentationController controller;
   final ValueChanged<MapHexCoordinate> onFocus;
   final MapOptionsBuilder? optionsBuilder;
+  final Widget? menu;
   final bool blocked;
   final Widget? turnCommand;
 
@@ -206,6 +208,9 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     final options = _options(optionsOpen, locked);
     return Stack(
       children: [
+        // Keep dialogs above the return button. On the board the menu
+        // covers the leading edge of the scrolling treasury pill.
+        if (effectivePanel != null) ?widget.menu,
         if (!optionsOpen) ?options,
         _notifications(effectivePanel, locked),
         _researchPanel(context, effectivePanel, locked),
@@ -213,6 +218,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
         _objectives(effectivePanel, locked),
         ?_players(effectivePanel, locked),
         _resources(effectivePanel, locked),
+        if (effectivePanel == null) ?widget.menu,
         _empire(effectivePanel, locked),
         _activity(effectivePanel, locked),
         if (optionsOpen) ?options,
@@ -334,6 +340,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
         .where((kind) => kind.name == effectivePanel?.name)
         .firstOrNull;
     return ResourceOverlay(
+      key: const ValueKey('map-resources'),
       player: widget.scene.player,
       open: open,
       onOpen: locked

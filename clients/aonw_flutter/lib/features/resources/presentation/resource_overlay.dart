@@ -46,7 +46,7 @@ final class ResourceOverlay extends StatelessWidget {
             (AonwHudFrame.reservesMenu(context) ? 5 : 6),
         left:
             MediaQuery.paddingOf(context).left +
-            (AonwHudFrame.reservesMenu(context) ? 84 : 8),
+            (AonwHudFrame.reservesMenu(context) ? 64 : 8),
         right:
             MediaQuery.paddingOf(context).right +
             (AonwHudFrame.reservesMenu(context) ? 11 : 8),

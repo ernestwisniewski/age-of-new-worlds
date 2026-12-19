@@ -30,30 +30,40 @@ final class ResourceStrip extends StatelessWidget {
     section: MapHudSection.topResources,
     child: FirstTurnGuideTarget(
       anchor: FirstTurnGuideAnchor.resources,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        reverse: true,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final kind in ResourcePopup.values)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 3),
-                child: ResourcePill(
-                  key: ValueKey('resource-${kind.name}'),
-                  label: context.aonwL10n.resourceText(kind.name),
-                  value: _value(kind, context),
-                  warning: _warning(kind, context.aonwL10n),
-                  delta: kind == ResourcePopup.gold
-                      ? player.economy.forecast.netPerTurn
-                      : null,
-                  icon: kind,
-                  color: _color(kind),
-                  active: open == kind,
-                  onPressed: onOpen == null ? null : () => onOpen!(kind),
-                ),
-              ),
-          ],
+      // Preserve the full touch inset at x = 84 while letting the rounded
+      // border paint back to the archived inset at x = 64 under the menu.
+      child: ClipRect(
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: AonwHudFrame.reservesMenu(context) ? 20 : 0,
+          ),
+          child: SingleChildScrollView(
+            clipBehavior: Clip.none,
+            scrollDirection: Axis.horizontal,
+            reverse: true,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final kind in ResourcePopup.values)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: ResourcePill(
+                      key: ValueKey('resource-${kind.name}'),
+                      label: context.aonwL10n.resourceText(kind.name),
+                      value: _value(kind, context),
+                      warning: _warning(kind, context.aonwL10n),
+                      delta: kind == ResourcePopup.gold
+                          ? player.economy.forecast.netPerTurn
+                          : null,
+                      icon: kind,
+                      color: _color(kind),
+                      active: open == kind,
+                      onPressed: onOpen == null ? null : () => onOpen!(kind),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     ),

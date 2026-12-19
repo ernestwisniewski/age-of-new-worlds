@@ -197,14 +197,12 @@ final class _ReadyMap extends StatelessWidget {
           onFinished: controller.completeTurnPresentation,
         ),
       ..._mapActions(context),
-      if (onReturnToMenu case final leave? when !controller.readOnly)
-        _menu(context, leave),
       if (!_turnProductionOpen && !_turnResearchOpen)
         Positioned.fill(
           key: const ValueKey('map-bottom-dock-layer'),
           child: _bottomDock(),
         ),
-      ..._featureOverlays(),
+      ..._featureOverlays(context),
       if (inspection case final value? when interactionEnabled)
         HexInspectionOverlay(
           state: value,
@@ -222,6 +220,7 @@ final class _ReadyMap extends StatelessWidget {
   );
 
   Widget _menu(BuildContext context, VoidCallback leave) => Positioned(
+    key: const ValueKey('map-menu-layer'),
     top: MediaQuery.paddingOf(context).top + 5,
     left: MediaQuery.paddingOf(context).left + 10,
     child: MapGamepadRegion(
@@ -240,12 +239,16 @@ final class _ReadyMap extends StatelessWidget {
     ),
   );
 
-  List<Widget> _featureOverlays() => [
+  List<Widget> _featureOverlays(BuildContext context) => [
     Positioned.fill(
       key: const ValueKey('map-hud-panels-layer'),
       child: MapGamepadRegion(
         section: MapHudSection.globalActions,
         child: MapHudPanels(
+          menu: switch (onReturnToMenu) {
+            final leave? when !controller.readOnly => _menu(context, leave),
+            _ => null,
+          },
           optionsBuilder: _hasOptionsMenu ? _options : null,
           onFocus: flameGame.mapCamera.centerOnHex,
           blocked: !interactionEnabled,

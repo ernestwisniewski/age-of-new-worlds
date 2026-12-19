@@ -229,8 +229,35 @@ Future<void> _frame(
   await tester.runAsync(
     () => File('${base}_state.json').writeAsString(jsonEncode(state)),
   );
+  if (screen == HudViewport.phone && turn == 15) {
+    await _checkPhoneMenu(tester);
+  }
   expect(probe.ready.recipient.stamp.revision, before.revision);
   expect(tester.takeException(), isNull);
+}
+
+Future<void> _checkPhoneMenu(WidgetTester tester) async {
+  final menu = tester.getRect(find.byKey(const ValueKey('map-menu')));
+  final gold = find.byKey(const ValueKey('resource-gold'));
+  final initial = tester.getRect(gold);
+  await tester.tapAt(menu.centerRight - const Offset(3, 0));
+  await tester.pumpAndSettle();
+  final cancel = find.byKey(const ValueKey('map-exit-cancel'));
+  expect(cancel, findsOneWidget);
+  await tester.tap(cancel);
+  await tester.pumpAndSettle();
+  expect(cancel, findsNothing);
+
+  // The treasury scrim must intercept the same tap while the panel is open.
+  await tester.tap(gold);
+  await tester.pumpAndSettle();
+  final dismiss = find.byKey(const ValueKey('resource-dismiss'));
+  expect(dismiss, findsOneWidget);
+  await tester.tapAt(menu.centerRight - const Offset(3, 0));
+  await tester.pumpAndSettle();
+  expect(dismiss, findsNothing);
+  expect(cancel, findsNothing);
+  expect(tester.getRect(gold), initial);
 }
 
 Future<void> _checkQuickOptions(
@@ -277,6 +304,13 @@ void _checkLiveControls(
   String name,
   HudViewport screen,
 ) {
+  expect(
+    find
+        .byKey(const ValueKey('map-menu'))
+        .hitTestable(at: const Alignment(0.9, 0)),
+    findsOneWidget,
+    reason: '$name menu edge',
+  );
   for (final (index, player) in probe.ready.recipient.participants.indexed) {
     expect(
       tester.getCenter(find.byKey(ValueKey('player-circle-${player.id}'))),
