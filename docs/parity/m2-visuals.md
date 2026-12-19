@@ -4,13 +4,13 @@ The reference for these comparisons is the archived `aonw` renderer at `c6473641
 
 ## Matched HUD on all five maps
 
-Each pair starts with a fresh native Single Player game. The [Flutter capture](../../clients/aonw_flutter/test/reference/m2_hud_capture.dart) goes through the menu and records the recipient’s turn-one view, camera, selected warrior and movement mode. The [archive fixture](../../tool/reference/capture_m2_hud_test.dart.template) gives the same visible units, artifacts, roster, terrain, fog and camera to the original `GameRenderer` and `GameHud`. Both sides use English, tile mode, a 390 × 844 viewport at pixel ratio 1 and the packaged fonts. The current client enables reduced motion before loading the session and checks that every unit is on its first idle frame. Both clients skip the tutorial. The archive waits four seconds for the highlight to finish.
+Each opening pair starts with a fresh native Single Player game. The [Flutter capture](../../clients/aonw_flutter/test/reference/m2_hud_capture.dart) goes through the menu and records the recipient’s turn-one view, camera, selected warrior and movement mode. The [archive fixture](../../tool/reference/capture_m2_hud_test.dart.template) gives the same visible units, artifacts, roster, terrain, fog and camera to the original `GameRenderer` and `GameHud`. Both sides use English, tile mode, the packaged fonts and a pixel ratio of 1. The phone measures 390 × 844, the tablet 1024 × 768 and the desktop 1440 × 900. These are software-rendered viewports without safe-area insets. The current client enables reduced motion before loading the session and checks that every unit is on its first idle frame. Both clients skip the tutorial. The archive waits four seconds for the highlight to finish.
 
 Both sides use the warrior's health from the recipient query. The archive map now includes generated deposits reported by the fog projection. This adds sheep to Starter and deer to Terenos. The original HUD comparison omitted those deposits. The updated images use the same known resources on both sides. The packaged maps and archive checkout are unchanged.
 
-The projection contains no hidden opponents’ units. The archived local conquest detector would interpret their absence as elimination, so only the disposable archive fixture disables that condition. Live victory rules and Rust remain unchanged. The test checks the camera center and zoom, selected unit, movement mode, turn, gold and income, science, stability, strategic resources, victory percentage, the contents of the minimized hint list and the position and text of both counters. The current capture checks the six resource controls, a minimum touch height of 44 logical pixels, the hidden resource types and the warrior card showing 3/3 movement and 10/10 HP. Each 48 × 48 command begins at y = 664. Move, Attack, Skip and Fortify begin at x = 81, 143, 205 and 261 respectively.
+The projection contains no hidden opponents’ units. The archived local conquest detector would interpret their absence as elimination, so only the disposable archive fixture disables that condition. Live victory rules and Rust remain unchanged. The test checks the camera center and zoom, selected unit, movement mode, turn, gold and income, science, stability, strategic resources, victory percentage, the contents of the minimized hint list and the position and text of both counters. The opening capture checks the six resource controls, a minimum touch height of 44 logical pixels, the hidden resource types and the warrior card showing 3/3 movement and 10/10 HP. On the phone, each 48 × 48 command begins at y = 664. Move, Attack, Skip and Fortify begin at x = 81, 143, 205 and 261 respectively.
 
-### Menu and terrain results
+### Phone menu and terrain results
 
 On 19 December 2026 the full-frame comparison found 1,050 changed pixels across five frames, down from 5,904 at `9a0177df` (82.2% fewer). Each frame contains 329,160 pixels. A change to a single channel counts as a difference. All five menu crops at (10, 10) matched across 71 × 35 pixels.
 
@@ -36,7 +36,9 @@ Compare panel bounds and control placement separately from the wording. The curr
 
 ### HUD images and measurements
 
-Two independent runs produced byte-identical HUD captures, options screenshots and recipient snapshots. The five archived HUDs also match the previously checked-in archive images byte for byte.
+The tables in this section describe the five phone openings.
+
+The five phone openings match the previously checked-in PNGs in both clients. Two independent runs produced byte-identical current HUD images across all 27 cases. Opening AI seeds come from the menu and can change the state digest without changing the visible scene. Later turns use fixed seeds.
 
 The table counts a pixel as changed if any channel differs. The last three columns give the mean absolute difference per RGBA channel out of 255. The top 64 and bottom 200 rows include terrain between controls. These measurements describe the differences and do not enforce a tolerance.
 
@@ -73,6 +75,49 @@ The next table lists the number of differing pixels and the mean channel differe
 The command strip matched all 10,944 pixels on four maps. Two pixels differed on Verdantia. On Starter seven of the bottom 78,000 pixels differed. The [map and toolbar notes](m2-interface.md#selecting-a-hex-and-reading-unit-orders) explain the selection, resource and targeting rules.
 
 The [Starter board comparison](#matched-starter-scenes) isolates the map from the HUD.
+
+### Larger screens and later turns
+
+Both clients use the normal 90-minute pace with a 180-turn limit, 47% control and a 12-turn hold. The previous archive setup used the default 60% threshold. For the comparison below the same corrected archive image is used on both sides of each arrow. The earlier Flutter captures share the new ones' camera, fog, units, roster and visible economy. Each number counts different pixels across the full viewport.
+
+| Opening | Tablet before → after, 786,432 pixels | Desktop before → after, 1,296,000 pixels |
+|---|---:|---:|
+| Starter | 9,472 → 45 | 9,469 → 42 |
+| Dravonia | 9,861 → 432 | 9,900 → 474 |
+| Myranth | 9,748 → 321 | 9,764 → 337 |
+| Terenos | 9,733 → 304 | 9,770 → 344 |
+| Verdantia | 9,733 → 306 | 9,761 → 334 |
+
+Across the ten landscape openings, 97,211 differences fell to 2,939 out of 10,412,160 pixels. The wide victory control now shows the leading share, player name and threshold, with the original truncation for long labels. Each 510 × 40 resource crop differs at 17 pixels with a mean channel difference of 0.0005 out of 255. Every menu, hints and objectives crop matches. The full roster differs by at most one pixel.
+
+The [turn driver](../../clients/aonw_flutter/test/reference/m2_native_turns.dart) starts single-player matches with fog, the menu roster and fixed AI seeds 42 through 44 as needed. It founds Warszawa, chooses available research and production, resolves turns through the native controller and focuses the warrior in movement mode. The test dismisses activity notices and suppresses discovery dialogs. It resizes a paused scene without advancing the simulation. The same four local saves were reproduced in a second run.
+
+The [archive adapter](../../tool/reference/m2_hud_projection.dart.template) checks the digest, revision, turn and actor of each local test save. The archived HUD needs every city's territory to calculate domination. Its board receives only disclosed cities. For example, on Starter at turn 5 the player's two controlled passable hexes out of 36 give 6%. The leader holds three, so the HUD must show 8%. The test compares the actual tile counts for every player before checking the rounded label. The fixture restores the dismissed tutorial in the archive tray and finishes only the 650 ms era tint transition, leaving idle sprites at their initial frame.
+
+| Map and turn | Gold and income | Science | Stability | Resources | Leader | Warrior HP | Research |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Starter 5 | 0 (0) | +2 | +10 | 0/7 | 8% | 5/10 | Mining |
+| Starter 15 | 7 (+1) | +2 | +10 | 1/7 | 14% | 5/10 | Hunting |
+| Dravonia 5 | 2 (+2) | +2 | +9 | 0/7 | 0% | 10/10 | Mining |
+| Dravonia 15 | 29 (+3) | +2 | +9 | 0/7 | 1% | 10/10 | Hunting |
+
+Each cell below gives **different pixels in the full frame / different pixels in the resource crop**. The phone crop starts at (110, 8) and can exclude part of the gold pill. The tablet and desktop crops start 520 pixels from the right edge. All three end 10 pixels from the right edge at y = 48.
+
+| Map and turn | Phone | Tablet | Desktop |
+|---|---:|---:|---:|
+| Starter 5 | 4,461 / 0 | 4,581 / 15 | 4,553 / 15 |
+| Starter 15 | 6,225 / 3 | 6,002 / 18 | 6,000 / 18 |
+| Dravonia 5 | 1,265 / 4 | 1,314 / 17 | 1,361 / 17 |
+| Dravonia 15 | 2,033 / 6 | 1,903 / 22 | 1,943 / 22 |
+
+Across the 12 later frames the roster, hints, objectives counter and turn action crops match exactly. The largest mean resource difference is 0.0007 out of 255. The newer strip clips its scrollable content beside the menu. At turn 15 the archive draws part of the gold pill underneath the phone menu, leaving 192 different menu pixels on Starter and 108 on Dravonia. The new client keeps the menu unobstructed. Starter still differs around the central ruins and the attack count badge. The command crop differs at 98 pixels on Starter and matches on Dravonia. These measurements cover the two seeded games through turn 15. Endgame and long-roster parity remain open.
+
+| Scene | Archived `aonw` | Current Flutter |
+|---|---|---|
+| Starter, desktop, turn 1 | ![Starter, desktop, turn 1 (archive)](m2/hud_starter_desktop_archive.png) | ![Starter, desktop, turn 1 (current)](m2/hud_starter_desktop_current.png) |
+| Starter, phone, turn 5 | ![Starter, phone, turn 5 (archive)](m2/hud_starter_t5_archive.png) | ![Starter, phone, turn 5 (current)](m2/hud_starter_t5_current.png) |
+| Dravonia, tablet, turn 15 | ![Dravonia, tablet, turn 15 (archive)](m2/hud_dravonia_tablet_t15_archive.png) | ![Dravonia, tablet, turn 15 (current)](m2/hud_dravonia_tablet_t15_current.png) |
+| Starter, desktop, turn 15 | ![Starter, desktop, turn 15 (archive)](m2/hud_starter_desktop_t15_archive.png) | ![Starter, desktop, turn 15 (current)](m2/hud_starter_desktop_t15_current.png) |
 
 ## Opening boards
 
@@ -117,13 +162,13 @@ The renderer preserves shading at shared edges, applies the era gradient on the 
 
 Both clients rendered nine camera settings with all tiles visible and with fog, plus the Mining dialog at 200%. Each density run compared 19 full frames, for 57 pairs in total. The camera, game state and logical viewport stayed fixed across display densities. The Flutter test renderer uses software rasterization.
 
-Each cell gives **different pixels on the visible board / different pixels with fog**. Each board contains 388,800 pixels at 1× density, 1,555,200 at 2× and 3,499,200 at 3×. The first column of measurements uses the same scenes before the renderer changes, at `fd25dd72`. At 1× the total across 18 boards fell from 81,681 to 954 (98.8% fewer). The peak channel difference at 20% zoom fell from 173 to 3 on the fully visible board at 1× density.
+Each cell gives **different pixels on the visible board / different pixels with fog**. Each board contains 388,800 pixels at 1× density, 1,555,200 at 2× and 3,499,200 at 3×. The first column of measurements uses the same scenes before the renderer changes, at `fd25dd72`. At 1× the total across 18 boards fell from 81,681 to 887 (98.9% fewer). The peak channel difference at 20% zoom fell from 173 to 3 on the fully visible board at 1× density.
 
 | Camera zoom | Previous 1× | Current 1× | Current 2× | Current 3× |
 |---|---:|---:|---:|---:|
 | 20% | 2,049 / 2,020 | 50 / 31 | 31 / 9 | 176 / 131 |
-| 50% | 2,847 / 2,728 | 74 / 38 | 66 / 24 | 129 / 39 |
-| 75% | 4,834 / 4,511 | 150 / 59 | 127 / 48 | 477 / 92 |
+| 50% | 2,847 / 2,728 | 74 / 38 | 66 / 24 | 128 / 39 |
+| 75% | 4,834 / 4,511 | 86 / 56 | 126 / 48 | 176 / 66 |
 | 100% | 436 / 385 | 58 / 7 | 171 / 72 | 331 / 197 |
 | 125% | 7,527 / 6,778 | 20 / 14 | 132 / 118 | 489 / 441 |
 | 150% | 5,581 / 5,156 | 31 / 24 | 135 / 119 | 536 / 502 |
@@ -131,7 +176,9 @@ Each cell gives **different pixels on the visible board / different pixels with 
 | 300% | 10,223 / 9,927 | 65 / 64 | 361 / 363 | 956 / 954 |
 | 500% | 6,571 / 6,571 | 48 / 48 | 240 / 240 | 435 / 435 |
 
-The largest remaining channel difference across the 54 boards is 23 out of 255. It occurs near the left edge of the fully visible 3× board at 75% zoom, at physical pixel (357, 1067). With fog the peak at the same zoom and density is 4. Across all three densities, 11,781 out of 97,977,600 board pixels differed (0.012%). Keep the same host, renderer and fonts when comparing runs.
+The [terrain renderer](../../clients/aonw_flutter/lib/game/map/map_terrain_regions.dart) keeps the antialiasing margin inside the first region so an edge that lands on a half pixel stays intact. Compared with `6e197b9c`, the peak channel difference on the fully visible board at 75% zoom fell from 12 to 2 at 1× density and from 23 to 4 at 3×. The left edge at physical pixel (357, 1067) now matches the archive at 3×.
+
+Across all 54 boards, 11,385 of 97,977,600 pixels differed (0.0116%). The peak channel difference was 7 out of 255. Two fully visible boards reached it (200% zoom at 1× density and 100% zoom at 2×). Keep the same host, renderer and fonts when comparing runs.
 
 | Display density | Mining frame | Different pixels in frame | Different pixels inside panel |
 |---|---:|---:|---:|
@@ -220,7 +267,7 @@ The [capital comparison](../../clients/aonw_flutter/test/game/city_capital_marke
 
 Run `make test-m2-visuals` for the focused client checks. With the archive in `../aonw`, run `make test-reference-m2` to include map data and the [archived renderers](../../tool/reference/check_m2_visuals_test.dart.template). Set `AONW_REFERENCE_REPO` for a different archive location. Add `PUB_GET_FLAGS=--offline` when the locked packages are already cached.
 
-The reference command extracts the pinned commit into a temporary directory, exposes private discovery and diplomacy widgets there and omits the unused native build hook. The [board capture](../../tool/reference/check_m2_board.sh) and [HUD capture](../../tool/reference/check_m2_hud.sh) print their output paths. The original checkout stays untouched. To keep all comparison images and the five JSON snapshots, run the following command from the project root.
+The reference command extracts the pinned commit into a temporary directory, exposes private discovery and diplomacy widgets there and omits the unused native build hook. The [board capture](../../tool/reference/check_m2_board.sh) and [HUD capture](../../tool/reference/check_m2_hud.sh) print their output paths. The original checkout stays untouched. To keep all comparison images and the 27 recipient snapshots and four local test saves, run the following command from the project root.
 
 ```sh
 AONW_HUD_OUTPUT=/tmp/aonw-hud \
@@ -230,7 +277,12 @@ AONW_TECHNOLOGY_OUTPUT=/tmp/aonw-technology \
 make test-reference-m2 PUB_GET_FLAGS=--offline
 ```
 
-Set `AONW_BOARD_DPR` to 1, 2 or 3 for paired board renders at one density. Keep the output directories separate. The default is 1. The HUD retains its own 390 × 844 fixture.
+Set `AONW_BOARD_DPR` to 1, 2 or 3 for paired board renders at one density. Keep the output directories separate. The default is 1. HUD captures use a pixel ratio of 1. By default the script runs all 27 cases. Filter with `AONW_HUD_VIEWPORT` (`phone`, `tablet` or `desktop`), `AONW_HUD_MAP` (a lowercase map name) and `AONW_HUD_TURNS` (`opening`, `later` or `all`). Only Starter and Dravonia have later scenarios.
+
+```sh
+AONW_HUD_VIEWPORT=desktop AONW_HUD_MAP=starter AONW_HUD_TURNS=later \
+  bash tool/reference/check_m2_hud.sh --offline
+```
 
 ```sh
 for ratio in 1 2 3; do
@@ -256,7 +308,7 @@ Repeat on a standard and a Retina display. Check border thickness while moving t
 
 ### Validation on 19 December 2026
 
-The full Flutter suite passed 3,471 tests on macOS ARM64. The focused run passed 640 checks, followed by the native catalog comparison, 18 archived UI checks, 19 archive board renders, the client comparison and all five paired HUDs. Analysis, formatting, architecture and client dependency checks passed. The six localization catalogs, engine and protocol are unchanged.
+The full Flutter suite passed 3,474 tests on macOS ARM64. The focused run passed 643 checks, followed by the native catalog comparison, 18 archived UI checks, 19 archive board renders, the client comparison and 27 paired HUDs. Analysis, formatting, architecture and client dependency checks passed. The six localization catalogs, engine and protocol are unchanged.
 
 ### Previous validation at `c39a8582`
 
