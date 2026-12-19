@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 
 import '../composition/app_composition.dart';
@@ -12,7 +13,11 @@ void runAonwApp({
   AppErrorBoundary.install(
     reporter: AppErrorTelemetryReporter(
       telemetry: telemetry,
-      diagnostics: errorReporter ?? LocalAppErrorReporter.production(),
+      diagnostics:
+          errorReporter ??
+          (kIsWeb
+              ? const DebugAppErrorReporter()
+              : LocalAppErrorReporter.production()),
     ),
   );
   runApp(AppComposition.production(telemetry: telemetry).root);

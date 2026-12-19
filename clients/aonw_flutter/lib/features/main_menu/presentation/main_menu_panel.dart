@@ -62,14 +62,15 @@ final class _MenuPanel extends StatelessWidget {
         onPressed: onOpenSinglePlayer,
         primary: true,
       ),
-      _MenuItem(
-        key: const ValueKey('multiplayer'),
-        icon: Icons.public,
-        label: l10n.multiplayerTitle,
-        sublabel: l10n.multiplayerSublabel,
-        onPressed: onOpenMultiplayer,
-        disabledMessage: l10n.multiplayerUnavailable,
-      ),
+      if (!kIsWeb)
+        _MenuItem(
+          key: const ValueKey('multiplayer'),
+          icon: Icons.public,
+          label: l10n.multiplayerTitle,
+          sublabel: l10n.multiplayerSublabel,
+          onPressed: onOpenMultiplayer,
+          disabledMessage: l10n.multiplayerUnavailable,
+        ),
       _MenuItem(
         key: const ValueKey('hotseat'),
         icon: Icons.groups_outlined,
@@ -91,12 +92,13 @@ final class _MenuPanel extends StatelessWidget {
         label: l10n.settingsTitle,
         onPressed: onOpenSettings,
       ),
-      _MenuItem(
-        key: const ValueKey('exit-game'),
-        icon: Icons.logout,
-        label: l10n.exitGame,
-        onPressed: onExit == null ? null : () => unawaited(onExit!()),
-      ),
+      if (!kIsWeb)
+        _MenuItem(
+          key: const ValueKey('exit-game'),
+          icon: Icons.logout,
+          label: l10n.exitGame,
+          onPressed: onExit == null ? null : () => unawaited(onExit!()),
+        ),
     ];
   }
 }

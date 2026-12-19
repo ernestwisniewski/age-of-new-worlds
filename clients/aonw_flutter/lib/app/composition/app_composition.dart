@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -21,11 +22,9 @@ import '../../features/multiplayer/presentation/multiplayer_access_controller.da
 import '../../features/multiplayer/presentation/multiplayer_controller.dart';
 import '../../features/onboarding/application/first_turn_guide_progress.dart';
 import '../../features/onboarding/infrastructure/shared_preferences_first_turn_guide_store.dart';
-import '../../features/replay/infrastructure/atomic_local_replay_store.dart';
 import '../../features/replay/presentation/replay_presentation_controller.dart';
 import '../../features/save_game/application/local_save_store.dart';
 import '../../features/save_game/application/local_save_transfer.dart';
-import '../../features/save_game/infrastructure/atomic_local_save_store.dart';
 import '../../features/save_game/infrastructure/platform_local_save_transfer.dart';
 import '../../features/settings/application/client_settings_store.dart';
 import '../../features/settings/application/window_settings_coordinator.dart';
@@ -35,6 +34,7 @@ import '../../features/settings/infrastructure/shared_preferences_window_setting
 import '../../features/settings/presentation/client_settings_controller.dart';
 import '../../features/settings/presentation/window_settings_controller.dart';
 import '../../game/aonw_flame_game.dart';
+import '../../infrastructure/storage/platform_game_stores.dart';
 import '../navigation/aonw_app.dart';
 import '../navigation/aonw_router.dart';
 import '../platform/app_platform_actions.dart';
@@ -87,37 +87,18 @@ final class AppComposition {
     ClientTelemetry telemetry = const DebugClientTelemetry(),
   }) {
     final gateway = EngineGameSessionGateway(assets: rootBundle);
-    final serverConfig = ServerConnectionConfig.production();
-    final multiplayerSession = ServerpodMultiplayerSession(
-      config: serverConfig,
-      tokenStore: const SecureAuthTokenStore(),
-    );
+    final online = kIsWeb ? null : _onlineServices(gateway);
     final replayController = ReplayPresentationController(
       session: gateway.replaySession,
       viewerCapabilities: gateway.capabilities,
-      networkSession: ServerpodReplaySessionGateway(
-        gameplay: gateway,
-        multiplayer: multiplayerSession,
-      ),
-      store: AtomicLocalReplayStore.production(),
-    );
-    final multiplayerAccessController = MultiplayerAccessController(
-      access: ServerpodMultiplayerAccess(config: serverConfig),
-      timeout: serverConfig.requestTimeout,
-    );
-    final multiplayerController = MultiplayerController(
-      MultiplayerCoordinator(
-        session: multiplayerSession,
-        documents: AssetMultiplayerMatchDocumentSource(assets: rootBundle),
-      ),
-    );
-    final networkGame = ServerpodGameSessionGateway(
-      gameplay: gateway,
-      multiplayer: multiplayerSession,
+      networkSession: online?.replay,
+      store: createLocalReplayStore(),
     );
     return AppComposition(
-      capabilities: gateway.capabilities.withNetworkGame(networkGame),
-      saveStore: AtomicLocalSaveStore.production(),
+      capabilities: online == null
+          ? gateway.capabilities
+          : gateway.capabilities.withNetworkGame(online.game),
+      saveStore: createLocalSaveStore(),
       saveTransfer: const PlatformLocalSaveTransfer(),
       replayController: replayController,
       mapInputSource: GamepadMapInputSource(),
@@ -130,15 +111,46 @@ final class AppComposition {
         ),
       ),
       audio: GameAudioRuntime(device: AudioplayersDevice()),
-      multiplayerAccessController: multiplayerAccessController,
-      multiplayerController: multiplayerController,
-      onExit: SystemNavigator.pop,
+      multiplayerAccessController: online?.access,
+      multiplayerController: online?.controller,
+      onExit: kIsWeb ? null : SystemNavigator.pop,
       openExternalUri: _openExternalUri,
       telemetry: telemetry,
     );
   }
 
   final AonwApp root;
+}
+
+({
+  ServerpodGameSessionGateway game,
+  ServerpodReplaySessionGateway replay,
+  MultiplayerAccessController access,
+  MultiplayerController controller,
+})
+_onlineServices(EngineGameSessionGateway gateway) {
+  final config = ServerConnectionConfig.production();
+  final session = ServerpodMultiplayerSession(
+    config: config,
+    tokenStore: const SecureAuthTokenStore(),
+  );
+  return (
+    game: ServerpodGameSessionGateway(gameplay: gateway, multiplayer: session),
+    replay: ServerpodReplaySessionGateway(
+      gameplay: gateway,
+      multiplayer: session,
+    ),
+    access: MultiplayerAccessController(
+      access: ServerpodMultiplayerAccess(config: config),
+      timeout: config.requestTimeout,
+    ),
+    controller: MultiplayerController(
+      MultiplayerCoordinator(
+        session: session,
+        documents: AssetMultiplayerMatchDocumentSource(assets: rootBundle),
+      ),
+    ),
+  );
 }
 
 Future<bool> _openExternalUri(Uri uri) =>

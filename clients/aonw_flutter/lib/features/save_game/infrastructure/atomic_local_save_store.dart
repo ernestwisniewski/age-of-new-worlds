@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:path_provider/path_provider.dart';
 
@@ -9,6 +8,7 @@ import '../../local_game/application/local_game_catalog.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../application/local_autosave_store.dart';
 import '../application/local_save_store.dart';
+import 'local_save_slots.dart';
 
 part 'atomic_local_autosave_store.dart';
 
@@ -17,7 +17,6 @@ typedef LocalSaveClock = DateTime Function();
 typedef LocalSaveIdGenerator = String Function();
 
 const _storageFormatVersion = 1;
-const _slotPrefix = 'save-';
 const _legacyPrefix = 'legacy-';
 const _storedDocumentMaximumBytes = maxLocalSaveDocumentBytes * 2 + 64 * 1024;
 
@@ -25,7 +24,7 @@ final class AtomicLocalSaveStore implements LocalSaveStore, LocalAutosaveStore {
   AtomicLocalSaveStore({
     required LocalSaveDirectoryProvider rootDirectory,
     LocalSaveClock clock = _utcNow,
-    LocalSaveIdGenerator idGenerator = _secureId,
+    LocalSaveIdGenerator idGenerator = newSaveSuffix,
   }) : _rootDirectory = rootDirectory,
        _clock = clock,
        _idGenerator = idGenerator,
@@ -55,7 +54,7 @@ final class AtomicLocalSaveStore implements LocalSaveStore, LocalAutosaveStore {
       if (documentName == null || !indexedDocumentNames.add(documentName)) {
         continue;
       }
-      final inferred = _slotFromDocumentName(documentName);
+      final inferred = saveSlotFromId(documentName);
       if (inferred == null) continue;
       slots.add(await _metadataOrFallback(inferred, entity));
     }
@@ -96,11 +95,11 @@ final class AtomicLocalSaveStore implements LocalSaveStore, LocalAutosaveStore {
     required String? name,
     required String document,
   }) => _translate(() async {
-    _validateSaveDocument(document);
+    validateSaveDocument(document);
     late String id;
     for (var attempt = 0; attempt < 8; attempt += 1) {
-      id = '$_slotPrefix${scenario.name}-${_idGenerator()}';
-      if (_slotFromDocumentName(id) != null && !await _documents.contains(id)) {
+      id = manualSaveId(scenario, _idGenerator());
+      if (saveSlotFromId(id) != null && !await _documents.contains(id)) {
         break;
       }
       if (attempt == 7) {
@@ -110,7 +109,7 @@ final class AtomicLocalSaveStore implements LocalSaveStore, LocalAutosaveStore {
     final slot = LocalSaveSlotView(
       id: id,
       scenario: scenario,
-      name: _normalizedName(name),
+      name: normalizeSaveName(name),
       savedAt: _clock().toUtc(),
     );
     await _documents.write(id, _encodeEnvelope(slot, document));
@@ -120,7 +119,7 @@ final class AtomicLocalSaveStore implements LocalSaveStore, LocalAutosaveStore {
   @override
   Future<LocalSaveSlotView> write(LocalSaveSlotView slot, String document) =>
       _translate(() async {
-        _validateSaveDocument(document);
+        validateSaveDocument(document);
         final updated = LocalSaveSlotView(
           id: slot.id,
           scenario: slot.scenario,
@@ -132,7 +131,7 @@ final class AtomicLocalSaveStore implements LocalSaveStore, LocalAutosaveStore {
           await _documents.write(_documentName(slot), document);
           return updated;
         }
-        _validateSlot(slot);
+        validateSaveSlot(slot);
         await _documents.write(slot.id, _encodeEnvelope(updated, document));
         return updated;
       });
@@ -176,21 +175,12 @@ final class AtomicLocalSaveStore implements LocalSaveStore, LocalAutosaveStore {
 
   String _documentName(LocalSaveSlotView slot) {
     if (_isLegacy(slot)) return slot.scenario.name;
-    _validateSlot(slot);
+    validateSaveSlot(slot);
     return slot.id;
   }
 
   static bool _isLegacy(LocalSaveSlotView slot) =>
       slot.id == '$_legacyPrefix${slot.scenario.name}';
-
-  static void _validateSlot(LocalSaveSlotView slot) {
-    final inferred = _slotFromDocumentName(slot.id);
-    if (inferred == null ||
-        inferred.scenario != slot.scenario ||
-        inferred.automatic != slot.automatic) {
-      throw ArgumentError.value(slot.id, 'slot.id', 'invalid local save slot');
-    }
-  }
 
   static String _encodeEnvelope(LocalSaveSlotView slot, String document) =>
       jsonEncode({
@@ -220,13 +210,13 @@ final class AtomicLocalSaveStore implements LocalSaveStore, LocalAutosaveStore {
     }
     final savedAt = DateTime.parse(decoded['savedAtUtc']! as String).toUtc();
     final document = decoded['saveDocument']! as String;
-    _validateSaveDocument(document);
+    validateSaveDocument(document);
     return (
       slot: LocalSaveSlotView(
         id: expected.id,
         scenario: expected.scenario,
         automatic: expected.automatic,
-        name: _normalizedName(decoded['name'] as String?),
+        name: normalizeSaveName(decoded['name'] as String?),
         savedAt: savedAt,
       ),
       document: document,
@@ -265,23 +255,6 @@ const _envelopeKeys = {
   'saveDocument',
 };
 
-LocalSaveSlotView? _slotFromDocumentName(String name) {
-  if (!name.startsWith(_slotPrefix)) return _automaticSlot(name);
-  for (final scenario in LocalGameScenarioView.values) {
-    final prefix = '$_slotPrefix${scenario.name}-';
-    if (!name.startsWith(prefix)) continue;
-    final suffix = name.substring(prefix.length);
-    if (RegExp(r'^[a-f0-9]{16,64}$').hasMatch(suffix)) {
-      return LocalSaveSlotView(
-        id: name,
-        scenario: scenario,
-        savedAt: DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-      );
-    }
-  }
-  return null;
-}
-
 String? _saveDocumentName(Uri uri) {
   final segments = uri.pathSegments.where((segment) => segment.isNotEmpty);
   if (segments.isEmpty) return null;
@@ -298,30 +271,4 @@ LocalDocumentCopy _documentCopy(LocalSaveCopyView copy) => switch (copy) {
   LocalSaveCopyView.backup => LocalDocumentCopy.backup,
 };
 
-String? _normalizedName(String? value) {
-  final normalized = value?.trim();
-  if (normalized == null || normalized.isEmpty) return null;
-  return normalized.length <= 80 ? normalized : normalized.substring(0, 80);
-}
-
-void _validateSaveDocument(String document) {
-  final length = utf8.encode(document).length;
-  if (length <= 0 || length > maxLocalSaveDocumentBytes) {
-    throw LocalSaveStoreException(
-      code: 'save_size_invalid',
-      message: 'The save document has an invalid byte length.',
-      diagnosticCause: StateError('Save document byte length: $length'),
-      diagnosticStackTrace: StackTrace.current,
-    );
-  }
-}
-
 DateTime _utcNow() => DateTime.now().toUtc();
-
-String _secureId() {
-  final random = Random.secure();
-  return [
-    for (var index = 0; index < 16; index += 1)
-      random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-  ].join();
-}

@@ -29,12 +29,13 @@ part 'map_hud_activity.dart';
 part 'map_hud_content.dart';
 part 'map_hud_empire.dart';
 
+// Keep the callback positional across dart2js and optimized dart2wasm.
 typedef MapOptionsBuilder =
-    Widget Function({
-      required bool open,
-      required VoidCallback? onToggle,
-      required VoidCallback onDiplomacy,
-    });
+    Widget Function(
+      bool open,
+      VoidCallback? onToggle,
+      VoidCallback onDiplomacy,
+    );
 
 enum _MapHudPanel {
   options,
@@ -237,11 +238,9 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
   }
 
   Widget? _options(bool open, bool locked) => widget.optionsBuilder?.call(
-    open: open,
-    onToggle: locked && !open
-        ? null
-        : () => _setOpen(_MapHudPanel.options, !open),
-    onDiplomacy: () => _setGeneralDiplomacy(true),
+    open,
+    locked && !open ? null : () => _setOpen(_MapHudPanel.options, !open),
+    () => _setGeneralDiplomacy(true),
   );
 
   Widget _researchPanel(
