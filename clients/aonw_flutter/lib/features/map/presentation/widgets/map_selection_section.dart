@@ -56,7 +56,9 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
       _compactCollapsed = false;
     }
     if (widget.decisionOpen && !oldWidget.decisionOpen) {
-      _expanded = true;
+      // A pending command only needs the details until it resolves. Retain
+      // an explicit expansion, but let a new decision reveal a closed panel.
+      if (_expanded == false) _expanded = null;
       _compactCollapsed = false;
     }
     if (widget.detailRequest != null &&

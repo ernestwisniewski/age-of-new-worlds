@@ -186,6 +186,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(details, findsOneWidget);
       _expectGeometry(tester, const Size(667, 375));
+      await tester.pumpWidget(_screen());
+      await tester.pumpAndSettle();
+      expect(details, findsNothing);
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(_screen(decisionOpen: true));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(_screen());
+      await tester.pumpAndSettle();
+      expect(details, findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
