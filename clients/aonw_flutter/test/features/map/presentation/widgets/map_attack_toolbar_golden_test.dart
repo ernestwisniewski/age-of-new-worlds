@@ -15,6 +15,28 @@ void main() {
       await (FontLoader(font.$1)..addFont(rootBundle.load(font.$2))).load();
     }
   });
+  testWidgets('available attacks use the archived command badge geometry', (
+    tester,
+  ) async {
+    final fixture = AttackToolbarFixture();
+    await fixture.pump(tester);
+    final attack = find.byKey(const ValueKey('unit-attack-targeting'));
+    final count = find.descendant(of: attack, matching: find.text('1'));
+    final button = tester.getRect(attack);
+    // A single tabular Lato digit and the original padding extend beyond
+    // the 48 px action. Measure the complete badge, including the overhang.
+    final badge = find
+        .ancestor(of: count, matching: find.byType(DecoratedBox))
+        .first;
+    expect(
+      tester.getRect(badge).shift(-button.topLeft),
+      rectMoreOrLessEquals(
+        const Rect.fromLTWH(35.25, -3.3, 16.05, 18),
+        epsilon: 0.01,
+      ),
+    );
+  });
+
   for (final sample in [
     (
       name: 'targeting_phone_pl_200',

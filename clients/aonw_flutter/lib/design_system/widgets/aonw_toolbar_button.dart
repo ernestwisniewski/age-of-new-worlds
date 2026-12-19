@@ -300,6 +300,8 @@ final class _ToolbarButtonBadge extends StatelessWidget {
           color: AonwColorTokens.background,
           fontSize: 10,
           fontWeight: FontWeight.w900,
+          // The original command badge inherited Material bodyMedium tracking.
+          letterSpacing: 0.25,
           fontFeatures: AonwTypography.tabularFigures,
         ),
       ),
