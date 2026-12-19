@@ -9,7 +9,7 @@ endif
 ifneq ($(wildcard $(CURDIR)/.toolchains/flutter/bin/flutter),)
 export PATH := $(CURDIR)/.toolchains/flutter/bin:$(PATH)
 export PUB_CACHE ?= $(CURDIR)/.toolchains/pub-cache
-test-start test-reference-start test-m2-visuals test-reference-m2 test-start-online flutter-client-check server-integration-test: export HOME := $(CURDIR)/.toolchains/home
+build-web run-web test-web test-start test-reference-start test-m2-visuals test-reference-m2 test-start-online flutter-client-check server-integration-test: export HOME := $(CURDIR)/.toolchains/home
 # Resolve Docker's selected context before changing HOME for the Dart hooks.
 LOCAL_DOCKER_CONFIG := $(if $(DOCKER_CONFIG),$(DOCKER_CONFIG),$(HOME)/.docker)
 server-integration-test test-start-online: export DOCKER_CONFIG := $(LOCAL_DOCKER_CONFIG)
@@ -31,6 +31,9 @@ GODOT_PROJECT ?= clients/aonw_godot
 GODOT_PINNED_VERSION := $(strip $(shell cat .godot-version 2>/dev/null))
 GODOT_BIN ?= $(if $(wildcard /Applications/Godot.app/Contents/MacOS/Godot),/Applications/Godot.app/Contents/MacOS/Godot,godot)
 FLUTTER_CLIENT_DEVICE ?= macos
+WEB_PORT ?= 7357
+WEB_CARGO_DIR := $(CURDIR)/build/web-cargo
+WEB_ENGINE := $(WEB_CARGO_DIR)/wasm32-unknown-unknown/release/aonw_flutter.wasm
 LOCAL_API_BASE_URL ?= http://127.0.0.1:8080
 FLUTTER_CLIENT_API_BASE_URL ?= https://api.aonw.net
 FLUTTER_CLIENT_BUILD_NUMBER ?= 1
@@ -50,6 +53,7 @@ COMPOSE_PROFILE = $(COMPOSE) $(COMPOSE_PROFILE_FILES) --profile "$(PROFILE)"
 .PHONY: \
 	help toolchain-check bootstrap dependencies \
 	bootstrap-start test-start test-start-online test-reference-start test-m2-visuals test-reference-m2 start-assets-test flutter-release-config-check \
+	web-setup engine-web-build build-web run-web test-web \
 	flutter-client-dependencies flutter-client-format-check \
 	flutter-client-analyze flutter-client-test flutter-client-map-contract-test \
 	flutter-client-check flutter-client-coverage-report \
@@ -185,6 +189,10 @@ help:
 	@echo "  make engine-quality-check      Run the engine quality gate"
 	@echo "  make engine-performance-check  Verify portable engine work budgets"
 	@echo "  make engine-runtime-performance-check Verify pinned runtime budgets"
+	@echo "  make web-setup                 Install the Wasm target for the pinned Rust toolchain"
+	@echo "  make build-web                 Build the Flutter client and Rust worker into build/web"
+	@echo "  make run-web                   Serve local play on http://127.0.0.1:$(WEB_PORT)"
+	@echo "  make test-web                  Check the Rust worker and both Flutter targets in Chrome"
 	@echo "  make flutter-client-check      Format, analyze, and test the Flutter client"
 	@echo "  make architecture-check        Verify Dart, client, and engine architecture budgets"
 	@echo "  make server-test               Analyze and test the Serverpod host"
@@ -287,6 +295,27 @@ flutter-client-full-hud-performance-check: flutter-client-dependencies
 
 flutter-client-run: flutter-client-dependencies
 	@cd $(FLUTTER_CLIENT) && $(FLUTTER) run --no-pub -d $(FLUTTER_CLIENT_DEVICE) --dart-define=AONW_API_BASE_URL=$(LOCAL_API_BASE_URL)
+
+web-setup:
+	@cd $(RUST_WORKSPACE) && rustup target add wasm32-unknown-unknown
+
+engine-web-build:
+	@cd $(RUST_WORKSPACE) && $(CARGO) build --locked --release --lib -p aonw_flutter \
+		--target wasm32-unknown-unknown --target-dir "$(WEB_CARGO_DIR)"
+
+BUILD_FLUTTER_WEB = python3 -B tool/build_web.py --flutter "$(FLUTTER)" \
+	--client "$(FLUTTER_CLIENT)" --engine "$(WEB_ENGINE)"
+
+build-web: engine-web-build flutter-client-dependencies
+	@$(BUILD_FLUTTER_WEB)
+
+test-web: engine-web-build flutter-client-dependencies
+	@$(BUILD_FLUTTER_WEB) --test
+	@AONW_WEB_DIR=build/web-test node --test tests/web/*.test.mjs
+	@python3 -B tool/test_web.py build/web-test
+
+run-web: build-web
+	@python3 -m http.server $(WEB_PORT) --bind 127.0.0.1 --directory build/web
 
 flutter-release-config-check:
 	@python3 tool/check_flutter_release.py "$(FLUTTER_CLIENT_API_BASE_URL)" "$(FLUTTER_CLIENT_BUILD_NUMBER)"

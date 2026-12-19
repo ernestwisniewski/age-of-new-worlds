@@ -2,8 +2,8 @@
 
 This is the Flutter and Flame presentation client for the authoritative engine. It
 consumes the strict client protocol through
-`package:aonw_engine_client` and builds the native engine backend for the host
-target. The current backend implementation is built with Cargo from Rust.
+`package:aonw_engine_client`. Cargo builds the same Rust engine for a native
+host or for a dedicated Web Worker in the browser.
 
 ## Modules
 
@@ -43,6 +43,11 @@ make bootstrap
 make flutter-client-check
 make flutter-client-run
 ```
+
+For browser play, run `make web-setup` once, then `make run-web`. Run
+`make test-web` for the worker and both browser builds. See the
+[web guide](../../docs/build-and-deploy.md#browser-client) for prerequisites,
+storage and deployment details.
 
 Useful focused gates:
 

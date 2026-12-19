@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Run the browser checks against both Flutter targets in a staged test build."""
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+
+def find_chrome():
+    override = os.getenv("CHROME_EXECUTABLE")
+    candidates = [override] if override else [
+        "google-chrome", "google-chrome-stable", "chromium", "chromium-browser",
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    ]
+    for candidate in candidates:
+        path = shutil.which(candidate)
+        if path:
+            return path
+    raise ValueError("Install Chrome or set CHROME_EXECUTABLE to its executable")
+
+
+def js_bootstrap(directory):
+    source = (directory / "flutter_bootstrap.js").read_bytes()
+    marker = b"_flutter.loader.load();"
+    if source.count(marker) != 1:
+        raise ValueError("Expected one Flutter loader call in flutter_bootstrap.js")
+    return source.replace(marker, (
+        b"_flutter.buildConfig.builds = _flutter.buildConfig.builds.filter("
+        b"b=>b.compileTarget==='dart2js');\n" + marker
+    ))
+
+
+def run_browser(chrome, origin, ready, timeout):
+    with tempfile.TemporaryDirectory(prefix="aonw-chrome-") as profile:
+        command = [
+            chrome, "--headless", "--no-first-run", "--no-default-browser-check",
+            f"--user-data-dir={profile}", f"{origin}/?report=1",
+        ]
+        with subprocess.Popen(command) as process:
+            try:
+                deadline = time.monotonic() + timeout
+                while not ready.wait(0.25):
+                    if process.poll() is not None:
+                        raise RuntimeError(f"Chrome exited before reporting ({process.returncode})")
+                    if time.monotonic() >= deadline:
+                        raise TimeoutError(f"No browser results after {timeout} seconds")
+            finally:
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+
+
+def run(directory, chrome, target, timeout):
+    print(f"Testing Flutter {target} with the Rust worker", flush=True)
+    bootstrap = js_bootstrap(directory) if target == "js" else None
+    ready = threading.Event()
+    reports = []
+
+    class Handler(SimpleHTTPRequestHandler):
+        extensions_map = {
+            **SimpleHTTPRequestHandler.extensions_map,
+            ".wasm": "application/wasm",
+            ".mjs": "text/javascript",
+        }
+
+        def __init__(self, *args):
+            super().__init__(*args, directory=directory)
+
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            if bootstrap is None or urlsplit(self.path).path != "/flutter_bootstrap.js":
+                return super().do_GET()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/javascript")
+            self.send_header("Content-Length", str(len(bootstrap)))
+            self.end_headers()
+            self.wfile.write(bootstrap)
+
+        def do_POST(self):
+            if self.path != "/__results" or self.headers.get("Origin", origin) != origin:
+                return self.send_error(403)
+            try:
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 0 < size <= 128 * 1024:
+                    return self.send_error(413)
+                self.connection.settimeout(10)
+                report = self.rfile.read(size).decode("utf-8")
+            except (ValueError, TimeoutError):
+                return self.send_error(400)
+            reports.append(report)
+            self.send_response(204)
+            self.end_headers()
+            ready.set()
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        origin = f"http://127.0.0.1:{server.server_port}"
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            run_browser(chrome, origin, ready, timeout)
+        finally:
+            server.shutdown()
+            thread.join()
+    status, _, details = reports[0].partition("\n")
+    print(details, flush=True)
+    if status != f"passed:{target}" or not details:
+        raise RuntimeError(f"Expected passed:{target}, received {status!r}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("--timeout", type=int, default=120, help="seconds per target")
+    options = parser.parse_args()
+    try:
+        if not (options.directory / "index.html").is_file():
+            raise ValueError("Expected a web test bundle containing index.html")
+        executable = find_chrome()
+        for mode in ("wasm", "js"):
+            run(options.directory, executable, mode, options.timeout)
+    except (OSError, ValueError, RuntimeError) as error:
+        sys.exit(f"Browser check failed: {error}")

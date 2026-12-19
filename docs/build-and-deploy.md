@@ -133,9 +133,45 @@ containers alone. Monitor disk space and retain backups as needed.
 After a static update run `make health-sites`. The individual probes are
 `health-homepage`, `health-architecture`, `health-stats` and `health-engine-docs`.
 
-The current native Flutter client has no web target. The optional demo upload
-only accepts a prepared bundle. Test the archived demo against a compatible
-backend before moving its DNS. Static updates never publish to stores.
+## Browser client
+
+Single-player with AI and local hotseat run entirely in the browser. The
+Flutter client starts a Rust WebAssembly worker for each local session.
+Online multiplayer is disabled for this target. No Serverpod stack is needed.
+
+Use the pinned Flutter and Rust toolchains and Python 3.10 or later. Run
+these commands from the repository root.
+
+```sh
+make web-setup     # once per pinned toolchain, via rustup
+make build-web     # release bundle in build/web
+make run-web       # build and serve http://127.0.0.1:7357
+```
+
+Open the HTTP address printed by the server. Override the port with
+`WEB_PORT=8000`. Keep the same host, port and browser profile between sessions.
+Saves, automatic saves, backups and replays use IndexedDB for that origin.
+Clearing site data removes them. Reloading a live map or replay returns to
+the menu. Use Load Game to resume a saved turn.
+
+Run `make test-web` with Node.js 22+ and Chrome or Chromium available.
+Set `CHROME_EXECUTABLE` if the browser is outside the standard paths.
+Tests build a separate bundle in `build/web-test` and load the compiled
+Rust module. Each browser pass uses a fresh profile. One runs Flutter Wasm,
+the other forces the JavaScript build. Both use the same Rust worker.
+Checks cover the production menu, engine handshake, movement and stale
+revisions, AI, all five maps in hotseat, save and replay restoration, and
+storage rollback. For a quick check without
+Flutter or Rust, run `node --test tests/web/*.test.mjs`. This skips the
+compiled-module test.
+
+For a manual release check, open Dravonia, select a unit, preview and confirm
+a move, open Options and Diplomacy separately, save, reload and resume.
+Serve the complete `build/web` directory at the origin root over HTTPS or
+loopback HTTP. Serve `.wasm` as `application/wasm` and `.mjs` as JavaScript.
+Keep the worker, engine, Flutter files and assets from the same build.
+Building and testing are local. Only the separate `make deploy-web-files`
+command uploads the bundle.
 
 ## Release verification
 
