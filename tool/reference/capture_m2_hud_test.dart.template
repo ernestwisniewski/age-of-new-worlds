@@ -22,10 +22,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/m2_board_fixture.dart';
+import 'support/m2_hud_fixture.dart';
 
 const _maps = String.fromEnvironment('AONW_HUD_MAPS');
 const _out = String.fromEnvironment('AONW_HUD_OUTPUT');
-const _size = Size(390, 844);
 const _key = ValueKey('m2-hud');
 typedef _Json = Map<String, dynamic>;
 
@@ -74,14 +74,21 @@ GameSave _save(_Json data) {
         kind: PlayerKind.values.byName(p['kind'] as String),
       ),
   ];
+  // The new-game wizard uses Normal 90. The archive's unlimited default
+  // would display 60% instead of 47% in landscape.
+  const length = GameLengthConfig.normal90;
+  final victory = VictoryRules.forGameLength(length);
+  expect(length.turnLimit, data['turnLimit']);
+  expect(victory.dominationControlPercent, data['controlThreshold']);
+  expect(victory.dominationHoldTurns, data['holdTurns']);
   return GameSave(
     id: 'save',
     name: 'Game',
     // This recipient projection omits every hidden opponent. Avoid the old
     // local conquest detector treating undisclosed units as eliminated.
     matchRules: MatchRules(
-      gameLength: MatchRules.standard.gameLength,
-      victory: VictoryRules.standard.copyWith(conquestEnabled: false),
+      gameLength: length,
+      victory: victory.copyWith(conquestEnabled: false),
     ),
     mapName: data['map'] as String,
     turn: data['turn'] as int,
@@ -221,113 +228,127 @@ void main() {
     await BoardFixture.fonts();
     await BoardFixture.hudSymbols();
   });
-  for (final name in [
-    'starter',
-    'dravonia',
-    'myranth',
-    'terenos',
-    'verdantia',
-  ]) {
-    testWidgets('archived HUD $name', (tester) async {
-      final data = _read('$_out/hud_${name}_state.json');
-      expect(data['map'], name);
-      final save = _save(data);
-      expect(save.turn, 1);
-      final state = _state(data, save);
-      final map = _map(name, data);
-      final session = GameSession(
-        mapData: map,
-        viewMode: MapViewMode.tile,
-        saveId: save.id,
-      );
-      final game = GameRenderer(
-        mapData: map,
-        onCommand: (_) async {},
-        reduceMotion: true,
-      );
-      await BoardFixture.mount(
-        tester,
-        game,
-        shell: (board) => _application(board, game, session, save, state),
-        size: _size,
-      );
-      final zoom = (data['zoom'] as num).toDouble();
-      final center = Vector2(
-        (data['cameraX'] as num).toDouble(),
-        (data['cameraY'] as num).toDouble(),
-      );
-      game
-        ..applyStateWithoutCameraFocus(state, currentTurn: save.turn)
-        ..setZoom(zoom);
-      game.camera.viewfinder.position =
-          center - Vector2(_size.width, _size.height) / (2 * zoom);
-      game.stepEngine(stepTime: 0);
-      await BoardFixture.settle(tester, game);
-      await tester.pump(const Duration(seconds: 4));
-      // Follow the same path as a player who has dismissed the tutorial.
-      final skip = find.byKey(const Key('firstTurnCoachmarks.skip'));
-      await tester.tap(skip);
-      await tester.pump();
-      // Wait for the three-second highlight after minimizing the tutorial.
-      await tester.pump(const Duration(seconds: 4));
-      expect(skip, findsNothing);
-      expect(
-        find.byKey(const Key('gameHud.resource.singleRow')),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const Key('selectionInfo.action.move')),
-        findsOneWidget,
-      );
-      expect(find.text('MENU'), findsOneWidget);
-      _checkHud(tester, data, save.id);
-      expect(game.camera.viewfinder.zoom, zoom);
-      await tester.pump();
-      expect(
-        game.unitMarkerPositionForTesting(data['selected'] as String),
-        isNotNull,
-      );
-      final midpoint = game.camera.localToGlobal(center);
-      expect(midpoint.x, closeTo(_size.width / 2, 0.001));
-      expect(midpoint.y, closeTo(_size.height / 2, 0.001));
-      expect(tester.takeException(), isNull);
-      final layer = tester.firstRenderObject<RenderRepaintBoundary>(
-        find.byKey(_key),
-      );
-      expect(layer.size, _size);
-      await tester.runAsync(
-        () => _compare(layer, name, (data['participants'] as List).length),
-      );
-      if (name == 'starter') {
-        await tester.tap(find.byKey(const Key('gameOptions.optionsButton')));
+  for (final screen in HudViewport.requested) {
+    final size = screen.size;
+    for (final name in hudMaps) {
+      final id = screen.id(name);
+      testWidgets('archived HUD $id', (tester) async {
+        final data = _read('$_out/hud_${id}_state.json');
+        expect(data['width'], size.width);
+        expect(data['height'], size.height);
+        expect(data['map'], name);
+        final save = _save(data);
+        expect(save.turn, 1);
+        final state = _state(data, save);
+        final map = _map(name, data);
+        final session = GameSession(
+          mapData: map,
+          viewMode: MapViewMode.tile,
+          saveId: save.id,
+        );
+        final game = GameRenderer(
+          mapData: map,
+          onCommand: (_) async {},
+          reduceMotion: true,
+        );
+        await BoardFixture.mount(
+          tester,
+          game,
+          shell: (board) => _application(board, game, session, save, state),
+          size: size,
+        );
+        final zoom = (data['zoom'] as num).toDouble();
+        final center = Vector2(
+          (data['cameraX'] as num).toDouble(),
+          (data['cameraY'] as num).toDouble(),
+        );
+        game
+          ..applyStateWithoutCameraFocus(state, currentTurn: save.turn)
+          ..setZoom(zoom);
+        game.camera.viewfinder.position =
+            center - Vector2(size.width, size.height) / (2 * zoom);
+        game.stepEngine(stepTime: 0);
+        await BoardFixture.settle(tester, game);
+        await tester.pump(const Duration(seconds: 4));
+        // Follow the same path as a player who has dismissed the tutorial.
+        final skip = find.byKey(const Key('firstTurnCoachmarks.skip'));
+        await tester.tap(skip);
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 350));
-        final panel = find.byKey(const Key('gameOptions.panelViewport'));
-        expect(tester.getTopLeft(panel), const Offset(60, 86));
-        expect(tester.getSize(panel), const Size(286, 560));
-        await tester.runAsync(() async {
-          final image = await layer.toImage();
-          try {
-            final png = (await image.toByteData(
-              format: ui.ImageByteFormat.png,
-            ))!;
-            await File(
-              '$_out/options_archive.png',
-            ).writeAsBytes(Uint8List.sublistView(png));
-          } finally {
-            image.dispose();
-          }
-        });
-      }
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump();
-      game.disposeRenderer();
-    });
+        // Wait for the three-second highlight after minimizing the tutorial.
+        await tester.pump(const Duration(seconds: 4));
+        expect(skip, findsNothing);
+        expect(
+          find.byKey(const Key('gameHud.resource.singleRow')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('selectionInfo.action.move')),
+          findsOneWidget,
+        );
+        expect(find.text('MENU'), findsOneWidget);
+        expect(
+          tester.getRect(find.byKey(const Key('selectionInfo.action.move'))),
+          Rect.fromLTWH(size.width / 2 - 114, size.height - 180, 48, 48),
+        );
+        _checkHud(tester, data, save.id, screen);
+        expect(game.camera.viewfinder.zoom, zoom);
+        await tester.pump();
+        expect(
+          game.unitMarkerPositionForTesting(data['selected'] as String),
+          isNotNull,
+        );
+        final midpoint = game.camera.localToGlobal(center);
+        expect(midpoint.x, closeTo(size.width / 2, 0.001));
+        expect(midpoint.y, closeTo(size.height / 2, 0.001));
+        expect(tester.takeException(), isNull);
+        final layer = tester.firstRenderObject<RenderRepaintBoundary>(
+          find.byKey(_key),
+        );
+        expect(layer.size, size);
+        await tester.runAsync(
+          () => _compare(
+            layer,
+            id,
+            screen,
+            (data['participants'] as List).length,
+          ),
+        );
+        if (id == 'starter') {
+          await tester.tap(find.byKey(const Key('gameOptions.optionsButton')));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 350));
+          final panel = find.byKey(const Key('gameOptions.panelViewport'));
+          expect(tester.getTopLeft(panel), const Offset(60, 86));
+          expect(tester.getSize(panel), const Size(286, 560));
+          await tester.runAsync(() async {
+            final image = await layer.toImage();
+            try {
+              final png = (await image.toByteData(
+                format: ui.ImageByteFormat.png,
+              ))!;
+              await File(
+                '$_out/options_archive.png',
+              ).writeAsBytes(Uint8List.sublistView(png));
+            } finally {
+              image.dispose();
+            }
+          });
+        }
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        game.disposeRenderer();
+      });
+    }
   }
 }
 
-void _checkHud(WidgetTester tester, _Json data, String saveId) {
+void _checkHud(
+  WidgetTester tester,
+  _Json data,
+  String saveId,
+  HudViewport screen,
+) {
   final scope = ProviderScope.containerOf(
     tester.element(find.byType(GameHud)),
     listen: false,
@@ -344,11 +365,15 @@ void _checkHud(WidgetTester tester, _Json data, String saveId) {
     ]),
   );
   for (final (key, label, y) in [
-    ('gameOptions.helpPopupsButton', data['open-map-hints'], 148.0),
-    ('globalHud.action.objectives', data['open-objectives'], 196.0),
+    ('gameOptions.helpPopupsButton', data['open-map-hints'], screen.hintsTop),
+    (
+      'globalHud.action.objectives',
+      data['open-objectives'],
+      screen.hintsTop + 48,
+    ),
   ]) {
     final button = find.byKey(Key(key));
-    expect(tester.getTopLeft(button), Offset(8, y));
+    expect(tester.getTopLeft(button), Offset(screen.railLeft, y));
     expect(
       find.descendant(of: button, matching: find.text(label as String)),
       findsOneWidget,
@@ -364,7 +389,7 @@ void _checkHud(WidgetTester tester, _Json data, String saveId) {
   expect(strip.stabilityNet, data['stability']);
   expect(strip.strategicAvailableTypes, data['availableResources']);
   expect(strip.strategicTrackedTypes, data['totalResources']);
-  expect(strip.victoryStatus?.compactLabel, "${data['victoryPercent']}%");
+  expect(strip.victoryStatus?.compactLabel, data['victoryLabel']);
 }
 
 // A one-channel difference counts as a changed pixel. The full viewport and
@@ -372,6 +397,7 @@ void _checkHud(WidgetTester tester, _Json data, String saveId) {
 Future<void> _compare(
   RenderRepaintBoundary layer,
   String name,
+  HudViewport screen,
   int players,
 ) async {
   final base = '$_out/hud_$name';
@@ -388,22 +414,35 @@ Future<void> _compare(
     await File('${base}_archive.png').writeAsBytes(Uint8List.sublistView(png));
     final a = Uint8List.sublistView((await archive.toByteData())!);
     final b = Uint8List.sublistView((await current.toByteData())!);
+    final width = current.width;
+    final height = current.height;
+    final center = width ~/ 2;
+    final x = screen.railLeft.toInt();
+    final y = screen.railTop.toInt();
+    final rightEdge = width - x;
+    final resourcesLeft = screen == HudViewport.phone ? 110 : width - 520;
     for (final (label, left, start, right, end) in [
-      ('full', 0, 0, current.width, current.height),
-      ('top', 0, 0, current.width, 64),
+      ('full', 0, 0, width, height),
+      ('top', 0, 0, width, 64),
       ('menu', 10, 10, 81, 45),
-      ('bottom', 0, 644, current.width, current.height),
-      ('resources', 110, 8, 380, 48),
-      ('players', 334, 84, 382, 191),
-      ('roster', 334, 84, 382, 192 + (players - 2) * 42),
-      ('rail', 8, 86, 56, 398),
-      ('exposed', 8, 402, 148, 534),
-      ('hints', 37, 145, 55, 163),
-      ('objectives', 37, 193, 55, 211),
-      ('selection', 130, 370, 260, 457),
-      ('commands', 81, 664, 309, 712),
-      ('card', 37, 720, 353, 778),
-      ('turn', 102, 786, 288, 834),
+      ('bottom', 0, height - 200, width, height),
+      ('resources', resourcesLeft, 8, width - 10, 48),
+      ('players', rightEdge - 48, y, rightEdge, y + 107),
+      ('roster', rightEdge - 48, y, rightEdge, y + 108 + (players - 2) * 42),
+      ('rail', x, y + 2, x + 48, y + 314),
+      ('exposed', x, y + 318, x + 140, y + 450),
+      ('hints', x + 29, y + 61, x + 47, y + 79),
+      ('objectives', x + 29, y + 109, x + 47, y + 127),
+      (
+        'selection',
+        center - 65,
+        height ~/ 2 - 52,
+        center + 65,
+        height ~/ 2 + 35,
+      ),
+      ('commands', center - 114, height - 180, center + 114, height - 132),
+      ('card', center - 158, height - 124, center + 158, height - 66),
+      ('turn', center - 93, height - 58, center + 93, height - 10),
     ]) {
       var total = 0;
       var changed = 0;

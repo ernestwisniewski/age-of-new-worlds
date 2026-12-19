@@ -15,7 +15,7 @@ git -C "$archive" archive --format=tar "$revision" | tar -xf - -C "$scratch"
 # The archived renderer only needs the exported view, never a native session.
 mv "$scratch/packages/aonw_rust_client/hook/build.dart" "$scratch/unused_build.dart"
 mkdir -p "$scratch/test/support"
-cp "$client/test/support/m2_board_fixture.dart" "$scratch/test/support/"
+cp "$client/test/support/"m2_{board,hud}_fixture.dart "$scratch/test/support/"
 cp tool/reference/capture_m2_hud_test.dart.template "$scratch/test/m2_hud_test.dart"
 
 capture() (
@@ -24,6 +24,8 @@ capture() (
   shift 2
   "${FLUTTER:-flutter}" pub get --enforce-lockfile "$@"
   "${FLUTTER:-flutter}" test --no-pub --reporter expanded \
+    --dart-define="AONW_HUD_VIEWPORT=${AONW_HUD_VIEWPORT:-}" \
+    --dart-define="AONW_HUD_MAP=${AONW_HUD_MAP:-}" \
     --dart-define="AONW_HUD_OUTPUT=$output" \
     --dart-define="AONW_HUD_MAPS=$client/assets/maps" "$target"
 )
