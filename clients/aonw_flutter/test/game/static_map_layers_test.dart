@@ -11,6 +11,7 @@ import 'package:aonw_flutter/game/aonw_flame_game.dart';
 import 'package:aonw_flutter/game/map/fog_map_layer.dart';
 import 'package:aonw_flutter/game/map/map_display_options.dart';
 import 'package:aonw_flutter/game/map/static_map_layers.dart';
+import 'package:aonw_flutter/game/map/tile_marker_stack.dart';
 import 'package:flame/components.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -163,31 +164,37 @@ void main() {
       await game.ready();
 
       final layers = game.world.children.toList();
-      expect(layers, hasLength(24));
-      expect(layers[0], same(game.world.terrainLayer));
-      expect(layers[1], same(game.world.referenceLayer));
-      expect(layers[2], same(game.world.gridLayer));
-      expect(layers[3], same(game.world.tileDetailsLayer));
-      expect(layers[4], same(game.world.cityTerritoryLayer));
-      expect(layers[5], same(game.world.eraTintLayer));
-      expect(layers[6], same(game.world.workerInfrastructureLayer));
-      expect(layers[7], same(game.world.fogLayer));
-      expect(layers[8], same(game.world.threatOverlayLayer));
-      expect(layers[9], same(game.world.routeLayer));
-      expect(layers[10], same(game.world.objectiveLayer));
-      expect(layers[11], same(game.world.cityLayer));
-      expect(layers[12], same(game.world.artifactLayer));
-      expect(layers[13], same(game.world.unitLayer));
-      expect(layers[14], same(game.world.cityPlanningLayer));
-      expect(layers[15], same(game.world.cityFoundingPreviewLayer));
-      expect(layers[16], same(game.world.cityManagementOverlayLayer));
-      expect(layers[17], same(game.world.cloudLayer));
-      expect(layers[18], same(game.world.selectionLayer));
-      expect(layers[19], same(game.world.eventFeedbackLayer));
-      expect(layers[20], same(game.world.effectHost));
-      expect(layers[21], same(game.world.cityProductionLayer));
-      expect(layers[22], same(game.world.actionPaletteLayer));
-      expect(layers[23], same(game.world.hexSelectionPaletteLayer));
+      expect(layers, [
+        same(game.world.terrainLayer),
+        same(game.world.referenceLayer),
+        same(game.world.gridLayer),
+        same(game.world.tileDetailsLayer),
+        same(game.world.cityTerritoryLayer),
+        same(game.world.eraTintLayer),
+        same(game.world.workerInfrastructureLayer),
+        same(game.world.fogLayer),
+        same(game.world.threatOverlayLayer),
+        same(game.world.routeLayer),
+        isA<TileMarkerStack>(),
+        same(game.world.unitLayer),
+        same(game.world.cityPlanningLayer),
+        same(game.world.cityFoundingPreviewLayer),
+        same(game.world.cityManagementOverlayLayer),
+        same(game.world.cloudLayer),
+        same(game.world.selectionLayer),
+        same(game.world.eventFeedbackLayer),
+        same(game.world.effectHost),
+        same(game.world.cityProductionLayer),
+        same(game.world.actionPaletteLayer),
+        same(game.world.hexSelectionPaletteLayer),
+      ]);
+      final stack = layers.whereType<TileMarkerStack>().single;
+      expect(stack.children, [
+        same(game.world.objectiveLayer),
+        same(game.world.artifactLayer),
+        same(game.world.cityLayer),
+      ]);
+      expect(stack.children.map((layer) => layer.priority), [15, 17, 18]);
       expect(layers.map((component) => component.priority), [
         0,
         10,
@@ -199,9 +206,7 @@ void main() {
         27,
         35,
         40,
-        43,
         45,
-        47,
         50,
         54,
         55,
@@ -214,14 +219,13 @@ void main() {
         80,
         100,
       ]);
-      expect(
-        layers,
-        everyElement(
-          predicate<Component>((layer) {
-            return layer.children.isEmpty;
-          }),
-        ),
-      );
+      for (final layer in layers) {
+        if (layer == stack) continue;
+        expect(layer.children, isEmpty);
+      }
+      for (final layer in stack.children) {
+        expect(layer.children, isEmpty);
+      }
       expect(game.world.terrainLayer.debugCacheUpdateCount, 1);
       expect(game.world.terrainLayer.debugViewMode, MapViewMode.tile);
       expect(game.world.referenceLayer.debugCacheUpdateCount, 1);
