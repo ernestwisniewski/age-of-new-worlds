@@ -1,0 +1,83 @@
+part of 'm2_hud_test.dart';
+
+// The old domination calculator needs the territory of every player. Read
+// the matching local test save here only. Keep the Flame world restricted
+// to cities that the recipient can see.
+List<GameCity> _cities(_Json data) {
+  if (data['turn'] == 1) {
+    expect(data['cities'], isEmpty);
+    return const [];
+  }
+  final file = '$_out/hud_${data['map']}_t${data['turn']}_save.json';
+  final save = _read(file);
+  expect(save['stateDigest'], data['digest']);
+  expect(save['actorPlayerId'], data['player']);
+  final state = save['state'] as _Json;
+  expect(state['turn'], data['turn']);
+  expect(state['revision'], data['revision']);
+  final cities = (state['cities'] as List).cast<_Json>();
+  return cities.map(GameCity.fromJson).toList();
+}
+
+ResearchState _research(_Json data) => ResearchState(
+  players: {
+    data['player'] as String: PlayerResearchState.fromJson({
+      'unlockedTechnologyIds': data['unlocked'],
+      'activeTechnologyId': data['activeTech'],
+      'progressByTechnologyId': data['progress'],
+      'scienceOverflow': data['scienceOverflow'],
+    }),
+  },
+);
+
+DiplomacyState _diplomacy(_Json data) {
+  final player = data['player'] as String;
+  final relations = <String, DiplomaticRelation>{};
+  for (final entry in (data['relations'] as List).cast<_Json>()) {
+    final other = entry['other'] as String;
+    relations[DiplomacyState.relationKey(
+      player,
+      other,
+    )] = DiplomaticRelation.between(
+      playerAId: player,
+      playerBId: other,
+      status: DiplomaticRelationStatus.values.byName(entry['status'] as String),
+      relationScore: entry['score'] as int,
+      statusExpiresOnTurn: entry['expires'] as int?,
+    );
+  }
+  return DiplomacyState(
+    contactKeys: relations.keys.toSet(),
+    relations: relations,
+  );
+}
+
+StrategicResourceAccounts _stockpile(_Json data) =>
+    StrategicResourceAccounts.fromJson({
+      data['player'] as String: data['stockpile'],
+    });
+
+// A rounded percentage can hide both a different tile count and a tie.
+void _checkTerritory(
+  _Json data,
+  GameSave save,
+  List<GameCity> cities,
+  WorldMap map,
+) {
+  final progress = const DominationProgressCalculator().snapshotForCities(
+    playerIds: save.players.map((p) => p.id),
+    cities: cities,
+    mapData: map,
+    victoryRules: save.matchRules.victory,
+  );
+  expect(
+    {
+      for (final e in progress.entries)
+        e.playerId: (e.controlledTileCount, e.validTileCount),
+    },
+    {
+      for (final e in (data['domination'] as List).cast<_Json>())
+        e['player']: (e['controlled'], e['total']),
+    },
+  );
+}

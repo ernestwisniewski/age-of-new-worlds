@@ -6,11 +6,13 @@ import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
 import 'package:aonw_flutter/design_system/widgets/aonw_hud_surface.dart';
 import 'package:aonw_flutter/features/artifacts/read_model/artifact_view.dart';
 import 'package:aonw_flutter/features/local_game/application/local_game_catalog.dart';
+import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/flame_map_viewport.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view_mode.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/onboarding/application/first_turn_guide_progress.dart';
+import 'package:aonw_flutter/features/research/read_model/research_view.dart';
 import 'package:aonw_flutter/features/resources/presentation/victory_status_copy.dart';
 import 'package:aonw_flutter/features/settings/application/client_settings.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
@@ -25,6 +27,9 @@ import '../../integration_test/support/native_turn_automation_probe.dart';
 import '../../integration_test/support/packaged_opening.dart';
 import '../support/m2_board_fixture.dart';
 import '../support/m2_hud_fixture.dart';
+import 'm2_native_turns.dart';
+
+part 'm2_hud_state.dart';
 
 const _output = String.fromEnvironment('AONW_HUD_OUTPUT');
 
@@ -42,116 +47,190 @@ void main() {
       ...MapResource.values.map(MapSpriteCatalog.resourceFrame),
     ]);
   });
-  testWidgets('native turn-one HUD on packaged maps', (tester) async {
+  testWidgets('native HUD on packaged maps', (tester) async {
     expect(_output, isNotEmpty);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
-    for (final screen in HudViewport.requested) {
-      final size = screen.size;
-      tester.view.physicalSize = size;
-      for (final entry in LocalGameCatalog.entries) {
-        final name = entry.mapId == 'aonw2_starter' ? 'starter' : entry.mapId;
-        if (!hudMaps.contains(name)) continue;
-        final id = screen.id(name);
-        debugPrint('Capturing $id');
-        final probe = NativeTurnAutomationProbe(
-          tester,
-          guideStore: _GuideStore(),
-          // Freeze the first idle frame before the native session loads.
-          initialSettings: ClientSettings.defaults.copyWith(
-            reducedMotion: true,
-          ),
-        );
-        try {
-          await openPackagedMap(probe, entry);
-          await probe.tap(const ValueKey('skip-first-turn-guide'));
-          probe.controller.setMapViewMode(MapViewMode.tile);
-          await probe.idle();
-          final viewport = find.byType(FlameMapViewport);
-          final game = tester.widget<FlameMapViewport>(viewport).game;
-          game.pauseEngine();
-          await BoardFixture.settle(tester, game);
-          for (final unit in probe.ready.recipient.units) {
-            final component = game.world.unitLayer.componentForUnit(unit.id)!;
-            expect(
-              component.debugSpriteFrame?.id.value,
-              endsWith('.idle.0'),
-              reason: unit.id,
-            );
-          }
-          await tester.pump();
-          expect(probe.ready.recipient.turn, 1);
-          expect(probe.ready.interaction.selectedUnitId, 'player-1-warrior');
-          expect(probe.ready.interaction.viewMode, MapViewMode.tile);
-          expect(probe.count('endTurn'), 0);
-          expect(tester.takeException(), isNull);
-          expect(tester.getRect(viewport), Offset.zero & size);
-          expect(game.world.debugScene!.hiddenMapResources, {
-            MapResource.horses,
-            MapResource.coal,
-            MapResource.oil,
-            MapResource.aluminium,
-            MapResource.uranium,
-          });
-          final state = _snapshot(probe, game, name, size);
-          final options = probe.ready.interaction.actionDeck!.options!;
-          expect(options.unitId, state['selected']);
-          expect((options.hitPoints, options.maximumHitPoints), (10, 10));
-          expect(find.text('Move 3/3 • HP 10/10'), findsOneWidget);
-          for (final (key, left) in const [
-            (ValueKey('unit-move-targeting'), -114.0),
-            (ValueKey('unit-attack-targeting'), -52.0),
-            (ValueKey(('unit-action', 'skip')), 10.0),
-            (ValueKey(('unit-action', 'fortify')), 66.0),
-          ]) {
-            expect(
-              tester.getRect(find.byKey(key)),
-              Rect.fromLTWH(left + size.width / 2, size.height - 180, 48, 48),
-              reason: '$name $key',
-            );
-          }
-          for (final kind in [
-            'gold',
-            'science',
-            'stability',
-            'resources',
-            'turn',
-            'victory',
-          ]) {
-            final pill = find.byKey(ValueKey('resource-$kind'));
-            final rect = tester.getRect(pill);
-            expect(rect.center.dy, 27, reason: '$name $kind');
-            expect(rect.height, greaterThanOrEqualTo(44));
-            expect(rect.left, greaterThanOrEqualTo(84));
-            expect(rect.right, lessThanOrEqualTo(size.width - 14));
-          }
-          for (final (key, badge, y) in [
-            ('open-map-hints', '2', screen.hintsTop),
-            ('open-objectives', '3', screen.hintsTop + 48),
-          ]) {
-            final finder = find.byKey(ValueKey(key));
-            final button = tester.widget<AonwHudIconButton>(finder);
-            expect(button.badgeLabel, badge, reason: '$name $key');
-            expect(tester.getTopLeft(finder), Offset(screen.railLeft, y));
-            state[key] = button.badgeLabel;
-          }
-          _checkLiveControls(tester, probe, name, screen);
-          final base = '$_output/hud_$id';
-          await _capture(tester, '${base}_current.png', size);
-          await tester.runAsync(
-            () => File('${base}_state.json').writeAsString(jsonEncode(state)),
-          );
-          if (screen == HudViewport.phone) {
-            await _checkQuickOptions(tester, probe, name);
-          }
-          expect(tester.takeException(), isNull);
-        } finally {
-          await probe.close();
+    for (final entry in LocalGameCatalog.entries) {
+      final name = entry.mapId == 'aonw2_starter' ? 'starter' : entry.mapId;
+      if (!hudMaps.contains(name)) continue;
+      final turns = hudTurns(name).toList();
+      if (turns.contains(1)) {
+        for (final screen in HudViewport.requested) {
+          await _session(tester, entry, name, [screen], const [1]);
         }
+      }
+      if (turns.contains(laterTurns.first)) {
+        // Resize one paused scene across all viewports before advancing.
+        await _session(
+          tester,
+          entry,
+          name,
+          HudViewport.requested.toList(),
+          laterTurns,
+        );
       }
     }
   });
+}
+
+Future<void> _session(
+  WidgetTester tester,
+  LocalGameCatalogEntryView entry,
+  String name,
+  List<HudViewport> screens,
+  List<int> turns,
+) async {
+  tester.view.physicalSize = screens.first.size;
+  final later = turns.first > 1;
+  final probe = NativeTurnAutomationProbe(
+    tester,
+    guideStore: _GuideStore(),
+    initialSettings: ClientSettings.defaults.copyWith(
+      reducedMotion: true,
+      showResearchDiscoveries: later
+          ? false
+          : ClientSettings.defaults.showResearchDiscoveries,
+    ),
+  );
+  try {
+    if (later) {
+      await openHudMatch(probe, entry);
+    } else {
+      await openPackagedMap(probe, entry);
+    }
+    await probe.tap(const ValueKey('skip-first-turn-guide'));
+    probe.controller.setMapViewMode(MapViewMode.tile);
+    await probe.idle();
+    for (final turn in turns) {
+      if (later) await advanceToHudTurn(probe, turn);
+      final digest = probe.ready.recipient.stamp.stateDigest;
+      if (later) {
+        await tester.runAsync(() async {
+          final save = await probe.gateway.saveSession.exportSaveDocument();
+          await File(
+            '$_output/hud_${name}_t${turn}_save.json',
+          ).writeAsString(save);
+        });
+      }
+      for (final screen in screens) {
+        await _frame(tester, probe, name, turn, screen);
+        expect(probe.ready.recipient.stamp.stateDigest, digest);
+      }
+      if (later) {
+        tester
+            .widget<FlameMapViewport>(find.byType(FlameMapViewport))
+            .game
+            .resumeEngine();
+      } else if (screens.single == HudViewport.phone) {
+        await _checkQuickOptions(tester, probe, name);
+      }
+      expect(tester.takeException(), isNull);
+    }
+  } finally {
+    await probe.close();
+  }
+}
+
+Future<void> _frame(
+  WidgetTester tester,
+  NativeTurnAutomationProbe probe,
+  String name,
+  int turn,
+  HudViewport screen,
+) async {
+  final size = screen.size;
+  final id = screen.id(name, turn);
+  debugPrint('Capturing $id');
+  final viewport = find.byType(FlameMapViewport);
+  final game = tester.widget<FlameMapViewport>(viewport).game;
+  game.pauseEngine();
+  if (tester.view.physicalSize != size) {
+    tester.view.physicalSize = size;
+    await tester.pump();
+    game.stepEngine(stepTime: 0);
+  }
+  final before = probe.ready.recipient.stamp;
+
+  await BoardFixture.settle(tester, game);
+  for (final unit in probe.ready.recipient.units) {
+    final component = game.world.unitLayer.componentForUnit(unit.id)!;
+    expect(
+      component.debugSpriteFrame?.id.value,
+      endsWith('.idle.0'),
+      reason: unit.id,
+    );
+  }
+  await tester.pump();
+  expect(probe.ready.recipient.turn, turn);
+  expect(probe.ready.interaction.selectedUnitId, 'player-1-warrior');
+  expect(probe.ready.interaction.viewMode, MapViewMode.tile);
+  expect(probe.count('endTurn'), turn - 1);
+  expect(tester.takeException(), isNull);
+  expect(tester.getRect(viewport), Offset.zero & size);
+  if (turn == 1) {
+    expect(game.world.debugScene!.hiddenMapResources, {
+      MapResource.horses,
+      MapResource.coal,
+      MapResource.oil,
+      MapResource.aluminium,
+      MapResource.uranium,
+    });
+  }
+  final state = _snapshot(probe, game, name, size);
+  final options = probe.ready.interaction.actionDeck!.options!;
+  expect(options.unitId, state['selected']);
+  expect(options.maximumHitPoints, 10);
+  expect(options.hitPoints, turn == 1 ? equals(10) : inInclusiveRange(1, 10));
+  expect(find.text('Move 3/3 • HP ${options.hitPoints}/10'), findsOneWidget);
+  expect(find.byKey(const ValueKey('map-selection-scroll')), findsNothing);
+  for (final (key, left) in const [
+    (ValueKey('unit-move-targeting'), -114.0),
+    (ValueKey('unit-attack-targeting'), -52.0),
+    (ValueKey(('unit-action', 'skip')), 10.0),
+    (ValueKey(('unit-action', 'fortify')), 66.0),
+  ]) {
+    expect(
+      tester.getRect(find.byKey(key)),
+      Rect.fromLTWH(left + size.width / 2, size.height - 180, 48, 48),
+      reason: '$name $key',
+    );
+  }
+  for (final kind in [
+    'gold',
+    'science',
+    'stability',
+    'resources',
+    'turn',
+    'victory',
+  ]) {
+    final pill = find.byKey(ValueKey('resource-$kind'));
+    final rect = tester.getRect(pill);
+    expect(rect.center.dy, 27, reason: '$name $kind');
+    expect(rect.height, greaterThanOrEqualTo(44));
+    if (turn == 1) expect(rect.left, greaterThanOrEqualTo(84));
+    expect(pill.hitTestable(), findsOneWidget, reason: '$name $kind');
+    expect(rect.right, lessThanOrEqualTo(size.width - 14));
+  }
+  for (final (key, badge, y) in [
+    ('open-map-hints', '2', screen.hintsTop),
+    ('open-objectives', '3', screen.hintsTop + 48),
+  ]) {
+    final finder = find.byKey(ValueKey(key));
+    final button = tester.widget<AonwHudIconButton>(finder);
+    expect(button.badgeLabel, badge, reason: '$name $key');
+    expect(tester.getTopLeft(finder), Offset(screen.railLeft, y));
+    state[key] = button.badgeLabel;
+  }
+  _checkLiveControls(tester, probe, name, screen);
+  final base = '$_output/hud_$id';
+  await _capture(tester, '${base}_current.png', size);
+  await tester.runAsync(
+    () => File('${base}_state.json').writeAsString(jsonEncode(state)),
+  );
+  expect(probe.ready.recipient.stamp.revision, before.revision);
+  expect(tester.takeException(), isNull);
 }
 
 Future<void> _checkQuickOptions(
@@ -213,11 +292,6 @@ void _checkLiveControls(
   }
 }
 
-Map<String, int> _hex(MapHexCoordinate point) => {
-  'col': point.col,
-  'row': point.row,
-};
-
 Future<void> _capture(WidgetTester tester, String path, Size size) async {
   final layer = tester.binding.renderViews.single.debugLayer! as OffsetLayer;
   await tester.runAsync(() async {
@@ -231,92 +305,6 @@ Future<void> _capture(WidgetTester tester, String path, Size size) async {
       image.dispose();
     }
   });
-}
-
-Map<String, Object?> _snapshot(
-  NativeTurnAutomationProbe probe,
-  AonwFlameGame game,
-  String map,
-  Size size,
-) {
-  final state = probe.ready;
-  final view = state.recipient;
-  final options = state.interaction.actionDeck!.options!;
-  final actor = view.participants.singleWhere(
-    (p) => p.id == view.actorPlayerId,
-  );
-  final center = game.mapCamera.worldAtScreen((
-    x: size.width / 2,
-    y: size.height / 2,
-  ))!;
-  return {
-    'map': map,
-    'width': size.width.toInt(),
-    'height': size.height.toInt(),
-    'turn': view.turn,
-    'player': actor.id,
-    'playerName': actor.name,
-    'color': actor.colorValue,
-    'gold': view.economy.gold,
-    'goldPerTurn': view.economy.forecast.netPerTurn,
-    'stability': view.economy.forecast.stability.effectiveNet,
-    'availableResources':
-        view.economy.strategicResourceInventory.availableTypeCount,
-    'totalResources': view.economy.strategicResourceInventory.balances.length,
-    'storedArtifacts': view.victory.ownCultural.uniqueStoredArtifacts,
-    'requiredArtifacts': view.victory.culturalRequiredArtifacts,
-    'controlThreshold': view.victory.dominationRequiredControlPercent,
-    'holdTurns': view.victory.dominationRequiredHoldTurns,
-    'turnLimit': view.victory.turnLimit,
-    'victoryLabel': victoryStatusLabel(
-      view.victory.status,
-      view.victory,
-      probe.tester.element(find.byType(FlameMapViewport)).aonwL10n,
-      compact: true,
-    ),
-    'participants': [
-      for (final p in view.participants)
-        {
-          'id': p.id,
-          'name': p.name,
-          'color': p.colorValue,
-          'country': p.country.name,
-          'kind': p.kind.name,
-        },
-    ],
-    'science': view.research.sciencePerTurn,
-    'selected': state.interaction.selectedUnitId,
-    'moveTargeting': state.interaction.moveTargeting,
-    'zoom': game.mapCamera.zoom,
-    'cameraX': center.x,
-    'cameraY': center.y,
-    'visible': view.fog.visibleHexes.map(_hex).toList(),
-    'explored': view.fog.discoveredHexes.map(_hex).toList(),
-    'deposits': [
-      for (final entry in view.fog.discoveredResources.entries)
-        {..._hex(entry.key), 'resource': entry.value.name},
-    ],
-    'units': [
-      for (final unit in view.units)
-        {
-          'id': unit.id,
-          'owner': unit.ownerPlayerId,
-          'type': unit.kind.name,
-          'name': unit.name,
-          ..._hex(unit.coordinate),
-          'movement': unit.movementUnits,
-          'hp': unit.id == options.unitId ? options.hitPoints : unit.hitPoints,
-          'maxHp': unit.id == options.unitId
-              ? options.maximumHitPoints
-              : unit.maximumHitPoints,
-        },
-    ],
-    'artifacts': [
-      for (final item in view.artifacts)
-        if (item.location case MapArtifactLocationView(:final coordinate))
-          {'id': item.id, 'type': item.kind.name, ..._hex(coordinate)},
-    ],
-  };
 }
 
 // Start a new tutorial for each capture without writing user preferences.

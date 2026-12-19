@@ -19,7 +19,10 @@ enum HudViewport {
   double get railTop => this == phone ? 84 : 68;
   double get hintsTop => railTop + 64;
 
-  String id(String map) => this == phone ? map : '${map}_$name';
+  String id(String map, int turn) {
+    final base = this == phone ? map : '${map}_$name';
+    return turn == 1 ? base : '${base}_t$turn';
+  }
 }
 
 const _maps = ['starter', 'dravonia', 'myranth', 'terenos', 'verdantia'];
@@ -27,8 +30,28 @@ const _maps = ['starter', 'dravonia', 'myranth', 'terenos', 'verdantia'];
 List<String> get hudMaps {
   const filter = String.fromEnvironment('AONW_HUD_MAP');
   if (filter.isEmpty) return _maps;
-  if (!_maps.contains(filter)) {
+  if (!_maps.contains(filter) ||
+      (HudPhase.requested == HudPhase.later && !laterMaps.contains(filter))) {
     throw ArgumentError.value(filter, 'AONW_HUD_MAP');
   }
   return [filter];
+}
+
+enum HudPhase {
+  all,
+  opening,
+  later;
+
+  static HudPhase get requested => values.byName(
+    const String.fromEnvironment('AONW_HUD_TURNS', defaultValue: 'all'),
+  );
+}
+
+const laterMaps = ['starter', 'dravonia'];
+const laterTurns = [5, 15];
+
+Iterable<int> hudTurns(String map) sync* {
+  final phase = HudPhase.requested;
+  if (phase != HudPhase.later) yield 1;
+  if (phase != HudPhase.opening && laterMaps.contains(map)) yield* laterTurns;
 }

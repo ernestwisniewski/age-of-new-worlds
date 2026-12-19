@@ -7,8 +7,8 @@ import 'package:aonw/game/application/services/game_session.dart';
 import 'package:aonw/game/domain/game_selection.dart';
 import 'package:aonw/game/domain/game_state.dart';
 import 'package:aonw/game/presentation/engine/game_renderer.dart';
+import 'package:aonw/game/presentation/engine/rendering_layers/effects/era_tint_overlay_layer.dart';
 import 'package:aonw/game/presentation/providers.dart';
-import 'package:aonw/game/presentation/providers/hud/hud_minimized_popups_provider.dart';
 import 'package:aonw/game/presentation/widgets/hud/game_hud.dart';
 import 'package:aonw/game/presentation/widgets/resources/top_resource_strip.dart';
 import 'package:aonw/l10n/generated/app_localizations.dart';
@@ -23,6 +23,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/m2_board_fixture.dart';
 import 'support/m2_hud_fixture.dart';
+
+part 'hud_projection.dart';
 
 const _maps = String.fromEnvironment('AONW_HUD_MAPS');
 const _out = String.fromEnvironment('AONW_HUD_OUTPUT');
@@ -100,7 +102,7 @@ GameSave _save(_Json data) {
 }
 
 // Both the renderer and the archived HUD see this same read-only projection.
-GameClientState _state(_Json data, GameSave save) {
+GameClientState _state(_Json data, GameSave save, List<GameCity> cities) {
   final player = data['player'] as String;
   Set<HexCoordinate> region(String key) => {
     for (final h in (data[key] as List).cast<_Json>())
@@ -117,6 +119,10 @@ GameClientState _state(_Json data, GameSave save) {
         row: u['row'] as int,
         movementUnits: u['movement'] as int,
         hitPoints: u['hp'] as int?,
+        posture: UnitPosture.values.byName(u['posture'] as String),
+        workerBuildCharges: u['charges'] as int,
+        carriedArtifactId: u['carried'] as String?,
+        excavatingArtifactId: u['excavating'] as String?,
       ),
   ];
   final selected = units.singleWhere((u) => u.id == data['selected']);
@@ -128,6 +134,15 @@ GameClientState _state(_Json data, GameSave save) {
     participants: save.players,
     turnStatesByPlayerId: save.playerStates,
     playerGold: {player: data['gold'] as int},
+    cities: cities,
+    mapObjectiveHoldStatesByObjectiveId: {
+      for (final site in (data['objectives'] as List).cast<_Json>())
+        site['objectiveId'] as String: MapObjectiveHoldState.fromJson(site),
+    },
+    diplomacy: _diplomacy(data),
+    research: _research(data),
+    strategicResources: _stockpile(data),
+    playerWarWeariness: {player: data['warWeariness'] as int},
     playerStabilityNet: {player: data['stability'] as int},
     fogOfWar: FogOfWarState(
       players: {
@@ -231,114 +246,152 @@ void main() {
   for (final screen in HudViewport.requested) {
     final size = screen.size;
     for (final name in hudMaps) {
-      final id = screen.id(name);
-      testWidgets('archived HUD $id', (tester) async {
-        final data = _read('$_out/hud_${id}_state.json');
-        expect(data['width'], size.width);
-        expect(data['height'], size.height);
-        expect(data['map'], name);
-        final save = _save(data);
-        expect(save.turn, 1);
-        final state = _state(data, save);
-        final map = _map(name, data);
-        final session = GameSession(
-          mapData: map,
-          viewMode: MapViewMode.tile,
-          saveId: save.id,
-        );
-        final game = GameRenderer(
-          mapData: map,
-          onCommand: (_) async {},
-          reduceMotion: true,
-        );
-        await BoardFixture.mount(
-          tester,
-          game,
-          shell: (board) => _application(board, game, session, save, state),
-          size: size,
-        );
-        final zoom = (data['zoom'] as num).toDouble();
-        final center = Vector2(
-          (data['cameraX'] as num).toDouble(),
-          (data['cameraY'] as num).toDouble(),
-        );
-        game
-          ..applyStateWithoutCameraFocus(state, currentTurn: save.turn)
-          ..setZoom(zoom);
-        game.camera.viewfinder.position =
-            center - Vector2(size.width, size.height) / (2 * zoom);
-        game.stepEngine(stepTime: 0);
-        await BoardFixture.settle(tester, game);
-        await tester.pump(const Duration(seconds: 4));
-        // Follow the same path as a player who has dismissed the tutorial.
-        final skip = find.byKey(const Key('firstTurnCoachmarks.skip'));
-        await tester.tap(skip);
-        await tester.pump();
-        // Wait for the three-second highlight after minimizing the tutorial.
-        await tester.pump(const Duration(seconds: 4));
-        expect(skip, findsNothing);
-        expect(
-          find.byKey(const Key('gameHud.resource.singleRow')),
-          findsOneWidget,
-        );
-        expect(
-          find.byKey(const Key('selectionInfo.action.move')),
-          findsOneWidget,
-        );
-        expect(find.text('MENU'), findsOneWidget);
-        expect(
-          tester.getRect(find.byKey(const Key('selectionInfo.action.move'))),
-          Rect.fromLTWH(size.width / 2 - 114, size.height - 180, 48, 48),
-        );
-        _checkHud(tester, data, save.id, screen);
-        expect(game.camera.viewfinder.zoom, zoom);
-        await tester.pump();
-        expect(
-          game.unitMarkerPositionForTesting(data['selected'] as String),
-          isNotNull,
-        );
-        final midpoint = game.camera.localToGlobal(center);
-        expect(midpoint.x, closeTo(size.width / 2, 0.001));
-        expect(midpoint.y, closeTo(size.height / 2, 0.001));
-        expect(tester.takeException(), isNull);
-        final layer = tester.firstRenderObject<RenderRepaintBoundary>(
-          find.byKey(_key),
-        );
-        expect(layer.size, size);
-        await tester.runAsync(
-          () => _compare(
-            layer,
-            id,
-            screen,
-            (data['participants'] as List).length,
-          ),
-        );
-        if (id == 'starter') {
-          await tester.tap(find.byKey(const Key('gameOptions.optionsButton')));
+      for (final turn in hudTurns(name)) {
+        final id = screen.id(name, turn);
+        testWidgets('archived HUD $id', (tester) async {
+          final data = _read('$_out/hud_${id}_state.json');
+          expect(data['width'], size.width);
+          expect(data['height'], size.height);
+          expect(data['map'], name);
+          final save = _save(data);
+          expect(save.turn, turn);
+          final cities = _cities(data);
+          final state = _state(data, save, cities);
+          final visible = (data['cities'] as List)
+              .cast<_Json>()
+              .map((c) => c['id'])
+              .toSet();
+          final local = cities.where((c) => visible.contains(c.id)).toList();
+          expect(local.map((c) => c.id), unorderedEquals(visible));
+          final boardState = _state(data, save, local);
+          final map = _map(name, data);
+          _checkTerritory(data, save, cities, map);
+          final session = GameSession(
+            mapData: map,
+            viewMode: MapViewMode.tile,
+            saveId: save.id,
+          );
+          final game = GameRenderer(
+            mapData: map,
+            onCommand: (_) async {},
+            reduceMotion: true,
+          );
+          await BoardFixture.mount(
+            tester,
+            game,
+            shell: (board) => _application(board, game, session, save, state),
+            size: size,
+          );
+          final zoom = (data['zoom'] as num).toDouble();
+          final center = Vector2(
+            (data['cameraX'] as num).toDouble(),
+            (data['cameraY'] as num).toDouble(),
+          );
+          game
+            ..applyStateWithoutCameraFocus(boardState, currentTurn: save.turn)
+            ..setZoom(zoom);
+          game.camera.viewfinder.position =
+              center - Vector2(size.width, size.height) / (2 * zoom);
+          game.stepEngine(stepTime: 0);
+          await BoardFixture.settle(tester, game);
+          // The archive starts a 650 ms era transition even in reduced motion
+          // when research is restored after mounting the initial grid. Settle
+          // only that effect so idle sprites and selection stay at frame zero.
+          for (final tint in game.descendants().whereType<EraTintOverlay>()) {
+            tint.updateTree(0.7);
+          }
+          game.stepEngine(stepTime: 0);
+          await tester.pump(const Duration(seconds: 4));
+          // Follow the same path as a player who has dismissed the tutorial.
+          final skip = find.byKey(const Key('firstTurnCoachmarks.skip'));
+          if (turn == 1) {
+            await tester.tap(skip);
+          } else {
+            // A fresh archived session has no memory of the guide dismissed on
+            // turn one. Restore its tray entry before measuring the hint count.
+            expect(skip, findsNothing);
+            final context = tester.element(find.byType(GameHud));
+            final l10n = AppLocalizations.of(context);
+            ProviderScope.containerOf(context, listen: false)
+                .read(hudMinimizedPopupsProvider.notifier)
+                .minimize(
+                  HudMinimizedPopupEntry(
+                    id: HudMinimizedPopupIds.firstTurnTutorial(save.id),
+                    kind: HudMinimizedPopupKind.firstTurnCoachmarks,
+                    title: l10n.firstTurnTutorialPopupTitle,
+                    subtitle: l10n.firstTurnTutorialPopupSubtitle,
+                  ),
+                );
+          }
           await tester.pump();
-          await tester.pump(const Duration(milliseconds: 350));
-          final panel = find.byKey(const Key('gameOptions.panelViewport'));
-          expect(tester.getTopLeft(panel), const Offset(60, 86));
-          expect(tester.getSize(panel), const Size(286, 560));
-          await tester.runAsync(() async {
-            final image = await layer.toImage();
-            try {
-              final png = (await image.toByteData(
-                format: ui.ImageByteFormat.png,
-              ))!;
-              await File(
-                '$_out/options_archive.png',
-              ).writeAsBytes(Uint8List.sublistView(png));
-            } finally {
-              image.dispose();
-            }
-          });
-        }
-        expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump();
-        game.disposeRenderer();
-      });
+          // Wait for the three-second highlight after minimizing the tutorial.
+          await tester.pump(const Duration(seconds: 4));
+          expect(skip, findsNothing);
+          expect(
+            find.byKey(const Key('gameHud.resource.singleRow')),
+            findsOneWidget,
+          );
+          expect(
+            find.byKey(const Key('selectionInfo.action.move')),
+            findsOneWidget,
+          );
+          expect(find.text('MENU'), findsOneWidget);
+          expect(
+            tester.getRect(find.byKey(const Key('selectionInfo.action.move'))),
+            Rect.fromLTWH(size.width / 2 - 114, size.height - 180, 48, 48),
+          );
+          _checkHud(tester, data, save.id, screen);
+          expect(game.camera.viewfinder.zoom, zoom);
+          await tester.pump();
+          expect(
+            game.unitMarkerPositionForTesting(data['selected'] as String),
+            isNotNull,
+          );
+          final midpoint = game.camera.localToGlobal(center);
+          expect(midpoint.x, closeTo(size.width / 2, 0.001));
+          expect(midpoint.y, closeTo(size.height / 2, 0.001));
+          expect(tester.takeException(), isNull);
+          final layer = tester.firstRenderObject<RenderRepaintBoundary>(
+            find.byKey(_key),
+          );
+          expect(layer.size, size);
+          await tester.runAsync(
+            () => _compare(
+              layer,
+              id,
+              screen,
+              (data['participants'] as List).length,
+            ),
+          );
+          if (id == 'starter') {
+            await tester.tap(
+              find.byKey(const Key('gameOptions.optionsButton')),
+            );
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 350));
+            final panel = find.byKey(const Key('gameOptions.panelViewport'));
+            expect(tester.getTopLeft(panel), const Offset(60, 86));
+            expect(tester.getSize(panel), const Size(286, 560));
+            await tester.runAsync(() async {
+              final image = await layer.toImage();
+              try {
+                final png = (await image.toByteData(
+                  format: ui.ImageByteFormat.png,
+                ))!;
+                await File(
+                  '$_out/options_archive.png',
+                ).writeAsBytes(Uint8List.sublistView(png));
+              } finally {
+                image.dispose();
+              }
+            });
+          }
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump();
+          game.disposeRenderer();
+        });
+      }
     }
   }
 }
