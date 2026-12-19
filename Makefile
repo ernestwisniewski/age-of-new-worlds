@@ -110,6 +110,7 @@ test-m2-visuals: toolchain-check
 		test/features/map/presentation/widgets/map_quick_options_test.dart \
 		test/game/city_territory_layer_test.dart \
 		test/game/tile_marker_stack_test.dart \
+		test/game/city_sprite_mip_cache_test.dart \
 		test/game/map_sprite_shadow_cache_test.dart \
 		test/game/unit_marker_position_test.dart \
 		test/game/map_territory_glow_cache_test.dart \

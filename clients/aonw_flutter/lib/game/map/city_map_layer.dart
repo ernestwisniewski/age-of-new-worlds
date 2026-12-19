@@ -13,6 +13,7 @@ import '../../features/artifacts/read_model/artifact_view.dart';
 import '../../features/cities/read_model/city_view.dart';
 import '../../features/map/presentation/map_palette.dart';
 import '../presentation/flame_scene_patch.dart';
+import 'city_sprite_mip_cache.dart';
 import 'map_canvas_clip.dart';
 import 'map_marker_density.dart';
 import 'map_sprite_catalog.dart';
@@ -33,9 +34,13 @@ final class MapCityLayerComponent extends TileMarkerLayer {
   var _updatedCount = 0;
   var _removedCount = 0;
   bool _reducedMotion = false;
+  final _mips = CitySpriteMipCache();
+  double devicePixelRatio = 1;
+  double _zoom = 1;
   double _worldScale = 1;
 
   void setMarkerZoom(double zoom) {
+    _zoom = zoom;
     final scale = MapMarkerDensity(zoom).worldScale;
     if (_worldScale == scale) return;
     _worldScale = scale;
@@ -93,6 +98,7 @@ final class MapCityLayerComponent extends TileMarkerLayer {
   }
 
   void applyPatch(FlameScenePatch patch, MapStaticRenderCache cache) {
+    _mips.clear();
     selectionPulses.clear();
     for (final cityId in patch.removedCityIds) {
       final component = _citiesById.remove(cityId);
@@ -174,6 +180,7 @@ final class MapCityLayerComponent extends TileMarkerLayer {
   }
 
   void clearLayer() {
+    _mips.clear();
     selectionPulses.clear();
     for (final component in _citiesById.values) {
       component.disposePresentation();
@@ -324,7 +331,18 @@ final class MapCityComponent extends PositionComponent
         topLeft: _bounds.center.translate(-17, -17),
       );
     } else {
-      MapSpritePainter.paint(canvas, frame, destination: _bounds);
+      final layer = parent;
+      if (layer is! MapCityLayerComponent ||
+          !layer._mips.paint(
+            canvas,
+            frame,
+            _city,
+            destination: _bounds,
+            physicalScale:
+                layer._zoom * layer._worldScale * layer.devicePixelRatio,
+          )) {
+        MapSpritePainter.paint(canvas, frame, destination: _bounds);
+      }
     }
     canvas.restore();
     if (_pulse.active) {
