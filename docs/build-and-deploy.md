@@ -154,6 +154,11 @@ Saves, automatic saves, backups and replays use IndexedDB for that origin.
 Clearing site data removes them. Reloading a live map or replay returns to
 the menu. Use Load Game to resume a saved turn.
 
+Audio starts after the first click, tap or key press. The browser requests
+music directly from the asset URL and loads effects as needed. To check a
+cold start, disable the browser cache and reload the menu without interacting.
+No music or effect files should be requested until the first input.
+
 Run `make test-web` with Node.js 22+ and Chrome or Chromium available.
 Set `CHROME_EXECUTABLE` if the browser is outside the standard paths.
 Tests build a separate bundle in `build/web-test` and load the compiled

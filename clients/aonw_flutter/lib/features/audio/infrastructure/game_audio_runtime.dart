@@ -17,6 +17,7 @@ typedef GameAudioErrorReporter =
 final class GameAudioRuntime implements GameAudioPort {
   GameAudioRuntime({
     required AudioPlaybackDevice device,
+    bool preloadEffects = !kIsWeb,
     Random? random,
     GameAudioErrorReporter? reportError,
   }) : _device = device,
@@ -33,7 +34,7 @@ final class GameAudioRuntime implements GameAudioPort {
       assets: AudioAssetCatalog.nature,
       volume: () => _natureVolume,
     );
-    _effects = _AudioEffects(this);
+    _effects = _AudioEffects(this, preload: preloadEffects);
   }
 
   final AudioPlaybackDevice _device;

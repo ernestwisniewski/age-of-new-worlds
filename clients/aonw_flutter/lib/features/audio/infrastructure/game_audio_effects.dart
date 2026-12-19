@@ -1,11 +1,12 @@
 part of 'game_audio_runtime.dart';
 
 final class _AudioEffects {
-  _AudioEffects(this.owner);
+  _AudioEffects(this.owner, {required this.preload});
 
   static const _preloadedPerAsset = 2;
   static const _maximumPerAsset = 6;
   final GameAudioRuntime owner;
+  final bool preload;
   final _pools = <String, List<_EffectVoice>>{};
 
   int get activeCount =>
@@ -20,6 +21,7 @@ final class _AudioEffects {
         );
       }
     }
+    if (!preload) return;
     for (final asset in AudioAssetCatalog.effects.values.toSet()) {
       await owner._perform('prepare effect $asset', () async {
         final pool = _pools.putIfAbsent(asset, () => []);
