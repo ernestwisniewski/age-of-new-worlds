@@ -207,6 +207,8 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     final effectivePanel = _effectivePanel;
     final optionsOpen = effectivePanel == _MapHudPanel.options;
     final options = _options(optionsOpen, locked);
+    final playersOpen = effectivePanel == _MapHudPanel.players;
+    final players = _players(effectivePanel, locked);
     return Stack(
       children: [
         // Keep dialogs above the return button. On the board the menu
@@ -217,22 +219,15 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
         _researchPanel(context, effectivePanel, locked),
         _diplomacy(effectivePanel, locked),
         _objectives(effectivePanel, locked),
-        ?_players(effectivePanel, locked),
+        if (!playersOpen) ?players,
         _resources(effectivePanel, locked),
         if (effectivePanel == null) ?widget.menu,
         _empire(effectivePanel, locked),
         _activity(effectivePanel, locked),
+        // On short screens the action row can cross the player heading.
+        if (playersOpen) ?players,
         if (optionsOpen) ?options,
-        _discoveries(
-          FirstTurnGuideOverlay(
-            controller: widget.controller,
-            blocked:
-                locked ||
-                effectivePanel != null ||
-                _workerActionsOpen ||
-                _productionOpen,
-          ),
-        ),
+        _discoveries(effectivePanel, locked),
       ],
     );
   }

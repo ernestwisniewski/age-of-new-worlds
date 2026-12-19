@@ -18,6 +18,7 @@ extension _MapHudContent on _MapHudPanelsState {
       return null;
     }
     return PlayerOverlay(
+      key: const ValueKey('map-players'),
       online:
           widget.controller.networkConnection.phase !=
           NetworkGameConnectionPhase.inactive,
@@ -29,9 +30,11 @@ extension _MapHudContent on _MapHudPanelsState {
     );
   }
 
+  bool get _standaloneDiplomacy => widget.optionsBuilder == null;
+
   Widget _diplomacy(_MapHudPanel? effectivePanel, bool locked) =>
       DiplomacyOverlay(
-        showTrigger: widget.optionsBuilder == null,
+        showTrigger: _standaloneDiplomacy,
         inspectionScope: (
           widget.scene.player.actorPlayerId,
           widget.scene.player.stamp.revision,
@@ -56,12 +59,18 @@ extension _MapHudContent on _MapHudPanelsState {
         initialTrade: _diplomacyTrade,
       );
 
-  Widget _discoveries(Widget guide) => ResearchDiscoveryOverlay(
-    guide: guide,
-    player: widget.scene.player,
-    session: widget.controller,
-    options: widget.research.options,
-    blocked:
-        _panelsLocked || widget.controller.networkConnection.blocksGameplay,
-  );
+  Widget _discoveries(_MapHudPanel? panel, bool locked) =>
+      ResearchDiscoveryOverlay(
+        guide: FirstTurnGuideOverlay(
+          controller: widget.controller,
+          // Quick options already contain diplomacy, leaving its slot free.
+          hintSlot: _standaloneDiplomacy ? null : AonwHudSideAction.diplomacy,
+          blocked:
+              locked || panel != null || _workerActionsOpen || _productionOpen,
+        ),
+        player: widget.scene.player,
+        session: widget.controller,
+        options: widget.research.options,
+        blocked: locked || widget.controller.networkConnection.blocksGameplay,
+      );
 }

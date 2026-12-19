@@ -18,11 +18,13 @@ final class FirstTurnGuideOverlay extends StatelessWidget {
   const FirstTurnGuideOverlay({
     required this.controller,
     this.blocked = false,
+    this.hintSlot,
     super.key,
   });
 
   final MapPresentationController controller;
   final bool blocked;
+  final AonwHudSideAction? hintSlot;
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +79,7 @@ final class FirstTurnGuideOverlay extends StatelessWidget {
       return MapHintMenu(
         key: ValueKey((controller.clientSessionIdentity?.instance, actor)),
         settings: settings,
+        buttonSlot: hintSlot,
         mode: _mode(state),
         tutorialMinimized: minimized,
         onTutorial: restore,
@@ -92,21 +95,7 @@ final class FirstTurnGuideOverlay extends StatelessWidget {
         onPressed: restore,
       ),
     );
-    if (AonwHudFrame.verticalRail(context)) {
-      return Positioned(
-        top: AonwHudSideMenuLayout.top(context) + 62,
-        left: AonwHudSideMenuLayout.left(context),
-        child: button,
-      );
-    }
-    return Positioned.fill(
-      child: SafeArea(
-        child: Align(
-          alignment: Alignment.centerRight,
-          child: Padding(padding: const EdgeInsets.all(12), child: button),
-        ),
-      ),
-    );
+    return positionMapHintButton(context, button, hintSlot);
   }
 
   bool _unavailable(GameSessionReady state) =>

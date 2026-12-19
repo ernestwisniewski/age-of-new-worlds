@@ -7,6 +7,8 @@ import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/onboarding/application/first_turn_guide_progress.dart';
 import 'package:aonw_flutter/features/onboarding/presentation/first_turn_guide_overlay.dart';
+import 'package:aonw_flutter/features/settings/presentation/client_settings_controller.dart';
+import 'package:aonw_flutter/features/settings/presentation/client_settings_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,8 +16,68 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/localized_test_app.dart';
 import '../../../support/map_test_fixture.dart';
 import '../../map/presentation/widgets/map_handoff_gamepad_fixture.dart';
+import '../../players/presentation/player_test_fixture.dart';
 
 void main() {
+  testWidgets('hints and player avatars stay tappable after rotation', (
+    tester,
+  ) async {
+    final scene = testMapScene().withPlayer(playersFixture(count: 4));
+    final controller = MapPresentationController(
+      capabilities: testGameSessionCapabilities(FakeGameSession.success(scene)),
+      guideStore: _Store(),
+    );
+    final settings = ClientSettingsController.ephemeral();
+    addTearDown(settings.dispose);
+    addTearDown(controller.dispose);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    await settings.load();
+    tester.view.physicalSize = const Size(402, 714);
+    await tester.pumpWidget(
+      LocalizedTestApp(
+        home: ClientSettingsScope(
+          controller: settings,
+          child: MapScreen(
+            controller: controller,
+            onReturnToMenu: () {},
+            onOpenSettings: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final hints = find.byKey(const ValueKey('open-map-hints'));
+    final rival = find.byKey(const ValueKey('player-avatar-two'));
+    expect(hints.hitTestable(), findsOneWidget);
+    tester.view.physicalSize = const Size(750, 338);
+    await tester.pumpAndSettle();
+    final rect = tester.getRect(hints);
+    for (final other in [
+      rival,
+      for (final action in ['research', 'empire'])
+        find.byKey(ValueKey('open-$action')),
+    ]) {
+      expect(rect.overlaps(tester.getRect(other)), isFalse, reason: '$other');
+    }
+    await tester.tap(hints);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('map-hint-panel')), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await tester.tap(rival);
+    await tester.pumpAndSettle();
+    final details = find.byKey(const ValueKey('player-details-two'));
+    expect(details, findsOneWidget);
+    // The activity shortcut sits behind the leading edge of the title.
+    await tester.tapAt(tester.getTopLeft(details) + const Offset(14, 24));
+    await tester.pumpAndSettle();
+    expect(details, findsOneWidget);
+    expect(find.byKey(const ValueKey('close-activity')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'private handoff hides guide and restores only the next recipient',
     (tester) async {
