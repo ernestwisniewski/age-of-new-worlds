@@ -13,50 +13,81 @@ final class _MapMenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(10);
-    final color = enabled
-        ? AonwColorTokens.brand
-        : AonwColorTokens.textTertiary;
-    return Tooltip(
-      message: context.aonwL10n.backToMenu,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          key: const ValueKey('map-menu'),
-          onTap: enabled ? () => _open(context) : null,
-          borderRadius: radius,
-          child: SizedBox(
-            width: 67,
-            height: 44,
-            child: Center(
-              child: Container(
-                height: 35,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                decoration: BoxDecoration(
-                  color: AonwColorTokens.surface.withAlpha(205),
-                  borderRadius: radius,
-                  border: Border.all(color: color.withAlpha(116)),
-                ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.close, size: 13, color: color),
-                      const SizedBox(width: 5),
-                      const Text(
-                        'MENU',
-                        style: TextStyle(
-                          fontFamily: AonwTypography.headingFamily,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: AonwColorTokens.brandLight,
-                        ),
-                      ),
-                    ],
+    final radius = BorderRadius.circular(AonwRadii.panel);
+    // Keep the 44 px hit target while the visible button starts at the
+    // top resource strip's 10 px inset. Leave room for enlarged text.
+    return MergeSemantics(
+      child: Tooltip(
+        message: context.aonwL10n.backToMenu,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: 72,
+            minHeight: 44,
+            maxHeight: 44,
+          ),
+          child: Stack(
+            children: [
+              _face(radius),
+              Positioned.fill(
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    key: const ValueKey('map-menu'),
+                    onTap: enabled ? () => _open(context) : null,
+                    borderRadius: radius,
                   ),
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _face(BorderRadius radius) {
+    final color = enabled
+        ? AonwColorTokens.brand
+        : AonwColorTokens.textTertiary;
+    return Padding(
+      padding: const EdgeInsets.only(top: 5, bottom: 3),
+      child: Material(
+        color: AonwColorTokens.background.withAlpha(205),
+        borderRadius: radius,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: BoxDecoration(
+            color: AonwColorTokens.surface.withAlpha(210),
+            borderRadius: radius,
+            border: Border.all(color: color.withAlpha(110)),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ExcludeSemantics(
+                  child: Text(
+                    '✕',
+                    style: AonwTextStyles.actionLabel.copyWith(
+                      fontFamilyFallback: const [
+                        'Zapf Dingbats',
+                        'DejaVu Sans',
+                      ],
+                      fontSize: 13,
+                      color: color,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  'MENU',
+                  style: AonwTextStyles.actionLabel.copyWith(
+                    fontSize: 10,
+                    color: AonwColorTokens.brandLight,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

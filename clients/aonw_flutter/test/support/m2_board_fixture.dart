@@ -40,6 +40,21 @@ abstract final class BoardFixture {
     }
   }
 
+  // Widget tests lack the platform fallback for the menu’s ✕. Register the
+  // same installed family in both clients without bundling a system font.
+  static Future<void> hudSymbols() async {
+    for (final (family, path) in const [
+      ('Zapf Dingbats', '/System/Library/Fonts/ZapfDingbats.ttf'),
+      ('DejaVu Sans', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'),
+    ]) {
+      final file = File(path);
+      if (!file.existsSync()) continue;
+      final data = ByteData.sublistView(file.readAsBytesSync());
+      await (FontLoader(family)..addFont(Future.value(data))).load();
+      break;
+    }
+  }
+
   static Future<void> mount(
     WidgetTester tester,
     FlameGame game, {

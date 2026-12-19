@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:aonw/game/application/services/game_session.dart';
@@ -17,7 +18,6 @@ import 'package:aonw_core/domain.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -180,7 +180,7 @@ Widget _application(
         surface: GameUiTheme.surface,
       ),
       fontFamily: GameUiTheme.bodyFont,
-      fontFamilyFallback: const ['HudSymbols'],
+      fontFamilyFallback: const ['Zapf Dingbats', 'DejaVu Sans'],
       scaffoldBackgroundColor: GameUiTheme.bg,
       useMaterial3: true,
     ),
@@ -219,17 +219,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
     await BoardFixture.fonts();
-    // In a widget test there is no platform font fallback for the menu’s ✕.
-    for (final path in [
-      '/System/Library/Fonts/ZapfDingbats.ttf',
-      '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
-    ]) {
-      final file = File(path);
-      if (!file.existsSync()) continue;
-      final data = ByteData.sublistView(file.readAsBytesSync());
-      await (FontLoader('HudSymbols')..addFont(Future.value(data))).load();
-      break;
-    }
+    await BoardFixture.hudSymbols();
   });
   for (final name in [
     'starter',
@@ -374,6 +364,7 @@ Future<void> _compare(RenderRepaintBoundary layer, String name) async {
     for (final (label, left, start, right, end) in [
       ('full', 0, 0, current.width, current.height),
       ('top', 0, 0, current.width, 64),
+      ('menu', 10, 10, 81, 45),
       ('bottom', 0, 644, current.width, current.height),
       ('resources', 110, 8, 380, 48),
       ('players', 334, 84, 382, 191),

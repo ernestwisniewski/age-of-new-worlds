@@ -32,6 +32,7 @@ void main() {
   tearDownAll(frames.dispose);
   setUpAll(() async {
     await BoardFixture.fonts();
+    await BoardFixture.hudSymbols();
     await frames.preload([
       ...MapSpriteCatalog.idleUnitFrames(VisibleUnitKind.warrior),
       ...MapSpriteCatalog.idleUnitFrames(VisibleUnitKind.settler),
