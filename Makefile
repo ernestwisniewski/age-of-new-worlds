@@ -185,6 +185,15 @@ help:
 	@echo "  make local-start               Build and start the local Serverpod stack"
 	@echo "  make local                     Start the stack and run the Flutter client"
 	@echo "  make local-down                Stop the local stack"
+	@echo "  make server-init PROFILE=prod DOMAIN=aonw.net   Initialize a fresh VPS"
+	@echo "  make deploy-preflight PROFILE=prod              Check VPS configuration"
+	@echo "  make deploy PROFILE=prod       Pull, build and verify on the VPS (MIGRATE=1 for schema changes)"
+	@echo "  make deploy-server PROFILE=prod Run the VPS deploy over SSH"
+	@echo "  make build-sites               Stage the homepage and engine docs locally"
+	@echo "  make deploy-sites              Build and upload both sites (DRY_RUN=1 previews SSH)"
+	@echo "  make deploy-homepage           Build and upload only the homepage"
+	@echo "  make health-sites              Verify the public sites and statistics API"
+	@echo "  make deploy-test               Run offline deployment tests"
 
 toolchain-check:
 	@command -v git >/dev/null || { echo "git is required."; exit 1; }
@@ -394,7 +403,7 @@ analyze: rust-clippy flutter-client-analyze server-client-analyze server-native-
 
 check: rust-test flutter-client-test server-client-test server-native-test server-test
 
-ci: start-assets-test format-check engine-quality-check generated-code-check flutter-client-check server-client-test server-native-test server-test compose-check
+ci: start-assets-test deploy-test format-check engine-quality-check generated-code-check flutter-client-check server-client-test server-native-test server-test compose-check
 
 release-check: ci rust-test-release engine-runtime-performance-check flutter-client-release-check serverpod-ops-check
 
@@ -470,7 +479,63 @@ up: profile-check
 	@$(COMPOSE_PROFILE) up -d --build --remove-orphans
 
 health: profile-check
-	@curl -fsS --max-time 5 $(HEALTH_URL)
+	@code=$$(curl -fsS --max-time 5 --retry 5 --retry-connrefused --retry-delay 2 \
+		-o /dev/null -w '%{http_code}' "$(HEALTH_URL)") && test "$$code" = 200 || \
+		{ echo "Readiness check failed (HTTP $$code)"; exit 1; }
+
+.PHONY: server-init deploy-preflight deploy deploy-clean deploy-current status logs \
+	deploy-server build-sites build-homepage build-engine-docs \
+	deploy-sites deploy-homepage deploy-engine-docs deploy-sites-files \
+	deploy-homepage-files deploy-engine-docs-files deploy-web-files deploy-download-files \
+	health-sites health-homepage health-architecture health-stats health-engine-docs health-web deploy-test
+
+# These commands run inside the server checkout. Read the updated Makefile
+# and deployment scripts after the fast-forward, even with parallel make.
+server-init:
+	@python3 -B tool/deploy_server.py init
+
+deploy-preflight:
+	@python3 -B tool/deploy_server.py check
+
+deploy deploy-clean: deploy-preflight
+	@python3 -B tool/deploy_server.py pull
+	@$(MAKE) --no-print-directory deploy-current CLEAN_BUILD=$(if $(filter deploy-clean,$@),1,0)
+
+deploy-current:
+	@python3 -B tool/deploy_server.py $(if $(filter 1,$(CLEAN_BUILD)),clean,release)
+
+status: profile-check
+	@$(COMPOSE_PROFILE) ps
+
+logs: profile-check
+	@$(COMPOSE_PROFILE) logs -f --tail=120 server
+
+# Workstation commands. A -files target always uses the existing artifacts.
+build-sites:
+	@python3 -B tool/build_sites.py
+
+build-homepage build-engine-docs:
+	@python3 -B tool/build_sites.py --site $(@:build-%=%)
+
+deploy-sites: build-sites
+deploy-homepage: build-homepage
+deploy-engine-docs: build-engine-docs
+deploy-sites deploy-homepage deploy-engine-docs deploy-server:
+	@python3 -B tool/deploy_remote.py $(@:deploy-%=%)
+
+deploy-sites-files deploy-homepage-files deploy-engine-docs-files deploy-web-files:
+	@python3 -B tool/deploy_remote.py $(@:deploy-%-files=%)
+
+deploy-download-files:
+	@python3 -B tool/deploy_remote.py downloads
+
+health-sites health-homepage health-architecture health-stats health-engine-docs health-web:
+	@python3 -B tool/check_sites.py $(@:health-%=%)
+
+deploy-test:
+	@python3 -B tool/test_build_sites.py
+	@python3 -B tool/test_check_sites.py
+	@python3 -B tool/test_deploy.py
 
 local-health:
 	@attempt=1; \
