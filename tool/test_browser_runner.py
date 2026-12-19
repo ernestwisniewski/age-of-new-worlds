@@ -24,13 +24,15 @@ class BrowserRunnerTest(unittest.TestCase):
         self.loader = self.directory / "flutter_bootstrap.js"
         self.loader.write_bytes(b"_flutter.loader.load();")
 
-    def request(self, origin, path, body=None, sender=None):
+    def request(self, origin, path, body=None, sender=None, user_agent=None):
         endpoint = urlsplit(origin)
         self.assertEqual(endpoint.hostname, "127.0.0.1")
         client = HTTPConnection(endpoint.hostname, endpoint.port, timeout=3)
         try:
-            client.request("GET" if body is None else "POST", path,
-                           body=body, headers={"Origin": sender or origin})
+            headers = {"Origin": sender or origin}
+            if user_agent:
+                headers["User-Agent"] = user_agent
+            client.request("GET" if body is None else "POST", path, body=body, headers=headers)
             response = client.getresponse()
             return response.status, response.read()
         finally:
@@ -66,6 +68,39 @@ class BrowserRunnerTest(unittest.TestCase):
             finally:
                 if process.poll() is None:
                     process.kill()
+
+    def test_named_browser_keeps_production_loader_and_rejects_other_browsers(self):
+        agents = {
+            "safari": "Mozilla/5.0 AppleWebKit/605.1.15 Version/26.6.2 Safari/605.1.15",
+            "firefox": "Mozilla/5.0 Gecko/20100101 Firefox/162.0",
+            "chrome": "Mozilla/5.0 AppleWebKit/537.36 Chrome/159.0.0.0 Safari/537.36",
+        }
+        for browser in ("safari", "firefox"):
+            with self.subTest(browser=browser), patch("builtins.print"):
+                with test_web.serve(self.directory, browser) as (origin, ready, reports):
+                    self.assertEqual(self.request(origin, "/flutter_bootstrap.js"),
+                                     (200, self.loader.read_bytes()))
+                    report = "passed:js\nPassed 13 of 13"
+                    for name, agent in agents.items():
+                        if name != browser:
+                            status, _ = self.request(origin, "/__results", report,
+                                                     user_agent=agent)
+                            self.assertEqual(status, 403)
+                            self.assertFalse(ready.is_set())
+                    status, _ = self.request(origin, "/__results", report,
+                                             user_agent=agents[browser])
+                    self.assertEqual(status, 204)
+                    self.assertTrue(ready.wait(2))
+                    self.assertEqual(reports, [report])
+                    test_web.validate(browser, reports[0])
+
+    def test_production_loader_must_report_a_known_passing_target(self):
+        with patch("builtins.print"):
+            for target in ("wasm", "js"):
+                test_web.validate("safari", f"passed:{target}\nPassed 13 of 13")
+            for invalid in ("failed:js", "passed:unknown", "passed", "failed:wasm"):
+                with self.subTest(status=invalid), self.assertRaises(RuntimeError):
+                    test_web.validate("firefox", invalid + "\nReport")
 
     def test_manual_reports_missing_target(self):
         with patch("builtins.print"), self.assertRaisesRegex(TimeoutError, "wasm"):

@@ -186,6 +186,22 @@ terminal. To repeat a run with the same build, use
 `python3 -B tool/test_web.py build/web-test --manual --timeout 240`.
 The timeout is in seconds.
 
+To test the production loader in Safari or Firefox on macOS, run one command
+at a time. Open the printed URL in the named browser on the same machine
+and keep the test tab in the foreground until the terminal reports success.
+
+```sh
+make test-web WEB_TEST_FLAGS="--browser safari"
+python3 -B tool/test_web.py build/web-test --browser firefox
+```
+
+The second command reuses the first build. Either browser can build first
+by changing the flag. The runner checks the browser's user agent to catch
+an accidentally opened URL in another browser. It reports the Flutter target
+chosen by the unmodified bootstrap. On the pinned Flutter SDK, Safari and
+Firefox normally select JavaScript and still run the Rust engine in Wasm.
+The default Chrome run continues to require both Flutter targets.
+
 For a quick check without Flutter or Rust, run `make web-runner-test` and
 `node --test tests/web/*.test.mjs`. These exercise the runner and worker
 without the compiled module. The runner tests also run in `make ci`.

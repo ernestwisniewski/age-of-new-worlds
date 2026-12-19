@@ -4,6 +4,7 @@
 import argparse
 from contextlib import ExitStack, contextmanager
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -16,6 +17,10 @@ from urllib.parse import urlsplit
 
 
 TARGETS = ("wasm", "js")
+BROWSERS = {
+    "safari": re.compile(r"Version/([0-9.]+).* Safari/"),
+    "firefox": re.compile(r"Firefox/([0-9.]+)"),
+}
 
 
 def find_chrome():
@@ -70,7 +75,10 @@ def run_browser(chrome, origin, ready, timeout):
 
 @contextmanager
 def serve(directory, target):
-    print(f"Testing Flutter {target} with the Rust worker", flush=True)
+    if target in BROWSERS:
+        print(f"Testing the production loader in {target}", flush=True)
+    else:
+        print(f"Testing Flutter {target} with the Rust worker", flush=True)
     bootstrap = js_bootstrap(directory) if target == "js" else None
     ready = threading.Event()
     reports = []
@@ -108,6 +116,13 @@ def serve(directory, target):
                 report = self.rfile.read(size).decode("utf-8")
             except (ValueError, TimeoutError):
                 return self.send_error(400)
+            if target in BROWSERS:
+                match = BROWSERS[target].search(self.headers.get("User-Agent", ""))
+                if not match:
+                    print(f"Ignored a report from another browser. Open the URL in {target}.",
+                          flush=True)
+                    return self.send_error(403)
+                print(f"Browser: {target} {match[1]}", flush=True)
             reports.append(report)
             self.send_response(204)
             self.end_headers()
@@ -126,6 +141,12 @@ def serve(directory, target):
 
 def validate(target, report):
     status, _, details = report.partition("\n")
+    if target in BROWSERS:
+        # Keep the loader intact and allow only a known Flutter target.
+        selected = status.partition(":")[2]
+        if selected not in TARGETS:
+            raise RuntimeError(f"Unknown Flutter target in {status!r}")
+        target = selected
     print(f"Flutter {target}\n{details}", flush=True)
     if status != f"passed:{target}" or not details.strip():
         raise RuntimeError(f"Expected passed:{target}, received {status!r}")
@@ -137,32 +158,36 @@ def run(directory, chrome, target, timeout):
         validate(target, reports[0])
 
 
-def run_manual(directory, timeout):
+def run_manual(directory, timeout, browser=None):
     # Separate loopback origins let both targets run at once in the same browser.
     with ExitStack() as servers:
         pending = []
-        for target in TARGETS:
+        targets = (browser,) if browser else TARGETS
+        for target in targets:
             origin, ready, reports = servers.enter_context(serve(directory, target))
             pending.append((target, ready, reports, time.monotonic() + timeout))
             print(f"Open {target}: {origin}/?report=1", flush=True)
         for target, ready, reports, deadline in pending:
             if not ready.wait(max(0, deadline - time.monotonic())):
-                raise TimeoutError(f"No {target} report after {timeout} seconds. Open both URLs.")
+                raise TimeoutError(f"No {target} report after {timeout} seconds. Check the printed URLs.")
             validate(target, reports[0])
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--manual", action="store_true",
+    manual = parser.add_mutually_exclusive_group()
+    manual.add_argument("--browser", choices=BROWSERS,
+                        help="print one URL for the named browser using the production loader")
+    manual.add_argument("--manual", action="store_true",
                         help="print both local test URLs and wait for browser reports")
     parser.add_argument("--timeout", type=int, default=120, help="seconds per target")
     options = parser.parse_args()
     try:
         if not (options.directory / "index.html").is_file():
             raise ValueError("Expected a web test bundle containing index.html")
-        if options.manual:
-            run_manual(options.directory, options.timeout)
+        if options.manual or options.browser:
+            run_manual(options.directory, options.timeout, options.browser)
         else:
             executable = find_chrome()
             for mode in TARGETS:

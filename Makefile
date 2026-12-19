@@ -195,6 +195,7 @@ help:
 	@echo "  make run-web                   Serve local play on http://127.0.0.1:$(WEB_PORT)"
 	@echo "  make test-web                  Check the Rust worker and both Flutter targets in Chrome"
 	@echo "  make test-web WEB_TEST_FLAGS=--manual   Open both printed test URLs in your browser"
+	@echo "  make test-web WEB_TEST_FLAGS='--browser safari'   Test the default loader in Safari or Firefox"
 	@echo "  make web-runner-test           Check the browser runner without Chrome or Flutter"
 	@echo "  make flutter-client-check      Format, analyze, and test the Flutter client"
 	@echo "  make architecture-check        Verify Dart, client, and engine architecture budgets"
