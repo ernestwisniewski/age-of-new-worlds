@@ -97,7 +97,7 @@ extension LocalSaveTransferWorkflow on LocalSaveWorkflow {
           assets: entry.assets,
           document: document,
         );
-        if (inspected.scene.map.mapId == entry.mapId) return entry.id;
+        if (inspected.mapId == entry.mapId) return entry.id;
       } on Object catch (error, stackTrace) {
         lastError = error;
         lastStackTrace = stackTrace;
@@ -134,7 +134,7 @@ extension LocalSaveTransferWorkflow on LocalSaveWorkflow {
           assets: entry.assets,
           document: document,
         );
-        if (inspected.scene.map.mapId == entry.mapId) {
+        if (inspected.mapId == entry.mapId) {
           return (document: document, failure: null);
         }
       } on Object catch (error, stackTrace) {
