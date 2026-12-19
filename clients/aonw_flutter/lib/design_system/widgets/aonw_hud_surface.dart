@@ -22,6 +22,7 @@ enum AonwHudSideAction {
 
 abstract final class AonwHudSideMenuLayout {
   static const extent = AonwSizes.minimumInteractive;
+  static const railExtent = 44.0;
   static const itemGap = 4.0;
   static const separatorHeight = 10.0;
 
@@ -211,7 +212,11 @@ final class AonwHudIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
+    final rail = AonwHudFrame.verticalRail(context);
+    final color = rail && active
+        ? AonwColorTokens.brandLight
+        : AonwColorTokens.brand;
+    final contents = Stack(
       clipBehavior: Clip.none,
       children: [
         IconButton(
@@ -221,17 +226,15 @@ final class AonwHudIconButton extends StatelessWidget {
               AonwToolbarIcon(
                 glyph,
                 size: 18,
-                color: onPressed == null
-                    ? AonwColorTokens.textTertiary
-                    : AonwColorTokens.brand,
+                color: onPressed == null ? AonwColorTokens.textTertiary : color,
               ),
             _ => icon,
           },
           onPressed: onPressed,
           onLongPress: onLongPress,
           isSelected: active,
-          style: AonwHudFrame.verticalRail(context)
-              ? _railButtonStyle(context)
+          style: rail
+              ? _railButtonStyle(color)
               : AonwButtonStyles.icon(Theme.of(context).colorScheme),
         ),
         if (badgeLabel case final label?)
@@ -244,31 +247,46 @@ final class AonwHudIconButton extends StatelessWidget {
           ),
       ],
     );
+    return rail ? _railSurface(context, contents) : contents;
+  }
+
+  Widget _railSurface(BuildContext context, Widget contents) {
+    // IconButton paints its own border behind the badge. The live rail uses
+    // a shared Material so the rim is drawn over both the icon and the badge.
+    final contrast = MediaQuery.highContrastOf(context);
+    const gold = AonwColorTokens.brand;
+    return Material(
+      color: AonwColorTokens.background.withAlpha(contrast ? 255 : 205),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AonwRadii.panel),
+        side: BorderSide(
+          color: active ? gold : gold.withAlpha(contrast ? 240 : 92),
+          width: active && contrast ? 2 : 1,
+        ),
+      ),
+      child: contents,
+    );
   }
 }
 
-ButtonStyle _railButtonStyle(BuildContext context) {
-  final contrast = MediaQuery.highContrastOf(context);
-  const gold = AonwColorTokens.brand;
+ButtonStyle _railButtonStyle(Color color) {
+  const size = Size.square(AonwHudSideMenuLayout.railExtent);
   return IconButton.styleFrom(
-    backgroundColor: AonwColorTokens.background.withAlpha(contrast ? 255 : 205),
-    foregroundColor: gold,
+    backgroundColor: Colors.transparent,
+    foregroundColor: color,
     iconSize: 18,
-    fixedSize: const Size.square(44),
-    minimumSize: const Size.square(44),
+    fixedSize: size,
+    minimumSize: size,
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AonwRadii.panel),
+    ),
   ).copyWith(
-    side: WidgetStateProperty.resolveWith((states) {
-      final focus = states.contains(WidgetState.focused);
-      final active = states.contains(WidgetState.selected);
-      return BorderSide(
-        color: focus
-            ? AonwColorTokens.textBright
-            : gold.withAlpha(active || contrast ? 240 : 100),
-        width: focus || active ? 2 : 1,
-      );
-    }),
+    side: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.focused)
+          ? const BorderSide(color: AonwColorTokens.textBright, width: 2)
+          : BorderSide.none,
+    ),
   );
 }
 
@@ -277,7 +295,9 @@ final class AonwHudSideMenuSeparator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: AonwHudSideMenuLayout.extent,
+    width: AonwHudFrame.verticalRail(context)
+        ? AonwHudSideMenuLayout.railExtent
+        : AonwHudSideMenuLayout.extent,
     height: AonwHudSideMenuLayout.separatorHeight,
     child: Center(
       child: ColoredBox(

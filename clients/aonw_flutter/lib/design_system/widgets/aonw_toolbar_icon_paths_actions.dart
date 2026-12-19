@@ -253,7 +253,14 @@ List<Path> _helpPaths() => [
   Path()..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 9)),
   Path()
     ..moveTo(9.5, 9)
-    ..arcToPoint(const Offset(14.5, 10.7), radius: const Radius.circular(2.8))
+    // The archived question mark uses a radius-2.8 arc from (9.5, 9)
+    // to (14.5, 10.7), resolved to its bounding circle before painting.
+    ..arcTo(
+      const Rect.fromLTWH(8.9001808242, 7.9318211053, 5.6, 5.6),
+      -2.4747507149,
+      2.4633857898,
+      false,
+    )
     ..cubicTo(14.5, 12.7, 12, 12.9, 12, 14.7),
   Path()
     ..moveTo(12, 18)
