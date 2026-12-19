@@ -130,6 +130,8 @@ The [paired HUD captures](m2-visuals.md#matched-hud-on-all-five-maps) use the sa
 
 The [landscape and later-turn comparisons](m2-visuals.md#larger-screens-and-later-turns) cover turns 5 and 15 on Starter and Dravonia. Flutter presents the leading player's control percentage and the match threshold on landscape screens. Income uses the archived green and red arrows. A pending action can expand the selection details temporarily. Once the action resolves, the panel returns to its default state unless the player expanded it explicitly.
 
+When the strip overflows, Flutter paints its leading edge 64 logical pixels from the safe area and accepts touches from 84 pixels onward. The menu sits above the strip until a panel opens. The [later captures](m2-visuals.md#larger-screens-and-later-turns) include the complete attack badge. The [ruins comparison](m2-visuals.md#visible-ruins-and-hidden-city-centers) separates a difference in disclosed control from marker rendering.
+
 On live local maps with several opponents, consecutive rival portraits sit 42 logical pixels apart. Single rivals, enlarged text and accessible navigation retain larger touch targets. The menu cross, help symbol, badge borders and separators are drawn by Flutter.
 
 The [gear panel](m2-visuals.md#quick-options) groups the view selector, grid, elevation walls, map details, camera, animations and automation. View changes affect the current session. The other switches share the full settings screen's preference store. Scroll down for full settings, diplomacy and local saves. Selecting a rival still opens diplomacy directly. Online games and replays never offer a local save. Embedded maps without the full menu keep their standalone controls.
@@ -149,7 +151,7 @@ Flutter selects up to three [active goals](../../clients/aonw_flutter/lib/featur
 
 ## Remaining work
 
-The [migration plan](migration-plan.md) tracks supply verification and the remaining map checks. Compare long rosters, turns beyond 15 and non-score victory conditions against the pinned client. Check the remaining visual differences around the central ruins, attack badge and phone menu in the [later frames](m2-visuals.md#larger-screens-and-later-turns). Run the [device checks](m2-visuals.md#device-checks) for edge shading at fractional zoom, scrolled options and long technology descriptions. Keep the current localized titles. The [city health bar](city-field-map.md#city-health) is restored. The [capital marker](m2-visuals.md#city-markers) uses known founding order in new worlds. The [inspection comparison](m2-visuals.md#reference-frames) now covers four animated frames and reduced motion.
+The [migration plan](migration-plan.md) tracks supply verification and the remaining map checks. Compare long rosters, turns beyond 15 and non-score victory conditions against the pinned client. Run the [device checks](m2-visuals.md#device-checks) for edge shading at fractional zoom, scrolled options and long technology descriptions. Keep the current localized titles. The [city health bar](city-field-map.md#city-health) is restored. The [capital marker](m2-visuals.md#city-markers) uses known founding order in new worlds. The [inspection comparison](m2-visuals.md#reference-frames) now covers four animated frames and reduced motion.
 
 ## City founding
 

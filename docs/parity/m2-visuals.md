@@ -105,12 +105,16 @@ Each cell below gives **different pixels in the full frame / different pixels in
 
 | Map and turn | Phone | Tablet | Desktop |
 |---|---:|---:|---:|
-| Starter 5 | 4,461 / 0 | 4,581 / 15 | 4,553 / 15 |
-| Starter 15 | 6,225 / 3 | 6,002 / 18 | 6,000 / 18 |
-| Dravonia 5 | 1,265 / 4 | 1,314 / 17 | 1,361 / 17 |
-| Dravonia 15 | 2,033 / 6 | 1,903 / 22 | 1,943 / 22 |
+| Starter 5 | 4,337 / 0 | 4,457 / 15 | 4,429 / 15 |
+| Starter 15 | 5,774 / 0 | 5,878 / 18 | 5,876 / 18 |
+| Dravonia 5 | 1,239 / 0 | 1,314 / 17 | 1,361 / 17 |
+| Dravonia 15 | 1,784 / 0 | 1,903 / 22 | 1,943 / 22 |
 
-Across the 12 later frames the roster, hints, objectives counter and turn action crops match exactly. The largest mean resource difference is 0.0007 out of 255. The newer strip clips its scrollable content beside the menu. At turn 15 the archive draws part of the gold pill underneath the phone menu, leaving 192 different menu pixels on Starter and 108 on Dravonia. The new client keeps the menu unobstructed. Starter still differs around the central ruins and the attack count badge. The command crop differs at 98 pixels on Starter and matches on Dravonia. These measurements cover the two seeded games through turn 15. Endgame and long-roster parity remain open.
+The menu, command strip, attack button, roster, hints, objectives counter and turn action match exactly in all 12 later frames. The largest mean resource difference is 0.0007 out of 255. Long rosters, later turns and endgame layouts still need comparison.
+
+The attack badge extends above the command strip. The 70 × 61 attack crop includes the entire badge. Restoring the archived 0.25 logical pixel letter spacing removed all 124 differences in each of the six later Starter crops. A [toolbar regression test](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_attack_toolbar_golden_test.dart) checks the shared badge geometry.
+
+The menu matches in all 27 crops across the three viewport sizes. At turn 15 the phone crops previously differed at 192 pixels on Starter and 108 on Dravonia. The whole top 64 rows now match on both phones. At turn 5 one channel differs by one at (74, 47) on Dravonia. The [phone input test](../../clients/aonw_flutter/test/features/resources/presentation/phone_resource_strip_test.dart) checks a scrolled treasury with a left inset. The [native HUD capture](../../clients/aonw_flutter/test/reference/m2_hud_capture.dart) taps three pixels inside the menu edge, cancels the exit dialog, opens the treasury and taps the same point to dismiss it. The strip stays in place and the game revision stays unchanged.
 
 | Scene | Archived `aonw` | Current Flutter |
 |---|---|---|
@@ -118,6 +122,25 @@ Across the 12 later frames the roster, hints, objectives counter and turn action
 | Starter, phone, turn 5 | ![Starter, phone, turn 5 (archive)](m2/hud_starter_t5_archive.png) | ![Starter, phone, turn 5 (current)](m2/hud_starter_t5_current.png) |
 | Dravonia, tablet, turn 15 | ![Dravonia, tablet, turn 15 (archive)](m2/hud_dravonia_tablet_t15_archive.png) | ![Dravonia, tablet, turn 15 (current)](m2/hud_dravonia_tablet_t15_current.png) |
 | Starter, desktop, turn 15 | ![Starter, desktop, turn 15 (archive)](m2/hud_starter_desktop_t15_archive.png) | ![Starter, desktop, turn 15 (current)](m2/hud_starter_desktop_t15_current.png) |
+
+### Visible ruins and hidden city centers
+
+At (3, 3) on Starter, the player can see the central ruins. The rival city at (4, 4) is behind fog. The archived renderer infers control from known city centers and draws neutral ruins. Rust reports the visible site's controller and completed hold, with 6 settled turns at turn 5 and 26 at turn 15. Flutter draws that [public state](objective-control.md) without disclosing the city. A [regression test](../../clients/aonw_flutter/test/game/objective_marker_parity_test.dart) covers a recipient with no visible cities or units.
+
+The table above keeps the original archive output. A second pass runs the archived objective rules on the matching local save and verifies the disclosed controller and hold count. It updates only the visible objective markers in the test fixture. It leaves hidden cities off the board. The script prints `HUD` for the original comparison and `HUD-OBJECTIVES` for this additional pass. The latter writes separate `*_archive_objectives.png` files.
+
+| Central ruins, 38 × 36 pixels | Phone | Tablet | Desktop | Largest channel difference out of 255 |
+|---|---:|---:|---:|---:|
+| Turn 5, original archive | 1,127 | 1,125 | 1,124 | 183 |
+| Turn 5, same control | 29 | 34 | 35 | 1 |
+| Turn 15, original archive | 1,145 | 1,144 | 1,144 | 183 |
+| Turn 15, same control | 0 | 0 | 0 | 0 |
+
+| Starter, turn 15, original archive | Archive with the same control | Current Flutter |
+|---|---|---|
+| ![Neutral ruins inferred from known cities](m2/hud_starter_t15_archive.png) | ![Archived renderer with the disclosed controller](m2/hud_starter_t15_archive_objectives.png) | ![Visible completed ruins and the attack counter](m2/hud_starter_t15_current.png) |
+
+At turn 15 the only remaining differences of five or more channel levels in each matched Starter frame are 50 pixels on the rival warrior's health bar. The archive uses the base maximum of 10 HP. The current projection supplies 6 of 11 HP. Flutter uses the supplied maximum.
 
 ## Opening boards
 
@@ -297,7 +320,9 @@ The [native zoom scenario](../../clients/aonw_flutter/integration_test/support/n
 
 An additional headless run used the macOS Flutter tester with a 720 × 540 logical viewport at 3×. It recorded ten distinct 2160 × 1620 images with and without fog across those five zooms. All 64 sampled frames reported nonzero raster time. This is a software check. It provides no Metal or physical input measurements.
 
-Physical validation is open. The available host had command-line tools only. The macOS runner could not resolve its build dependencies without `xcodebuild`. No attached phone, screen or GPU was accessible. On a Mac with a display and Xcode, run the following command after resolving client dependencies.
+Physical validation is open. An Apple M1 Max with Xcode 27.3 built the ARM64 integration target in a disposable CocoaPods build with a macOS 12.0 deployment override. The project settings are unchanged. AppKit aborted during application registration before Flutter started in the restricted session. This run yielded no measurements from the display or Metal. USB and Xcode reported no connected mobile device. Wireless discovery was unavailable. The project currently has a native runner for macOS only.
+
+To run the integration test in a graphical Mac session, resolve the client dependencies and run the following command.
 
 ```sh
 cd clients/aonw_flutter
@@ -308,7 +333,7 @@ Repeat on a standard and a Retina display. Check border thickness while moving t
 
 ### Validation on 19 December 2026
 
-The full Flutter suite passed 3,474 tests on macOS ARM64. The focused run passed 643 checks, followed by the native catalog comparison, 18 archived UI checks, 19 archive board renders, the client comparison and 27 paired HUDs. Analysis, formatting, architecture and client dependency checks passed. The six localization catalogs, engine and protocol are unchanged.
+The full Flutter suite passed 3,477 tests on macOS ARM64. The focused run passed 646 checks, followed by the native catalog comparison, 18 archived UI checks, 19 archive board renders, the client comparison and 27 paired HUDs. Analysis, formatting, architecture and client dependency checks passed. The six localization catalogs, engine and protocol are unchanged.
 
 ### Previous validation at `c39a8582`
 
