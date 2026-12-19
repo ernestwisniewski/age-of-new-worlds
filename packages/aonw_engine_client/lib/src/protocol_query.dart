@@ -107,8 +107,7 @@ final class AonwReachableResult extends AonwQueryResult {
     required this.stamp,
     required this.unitId,
     required this.availableMovementUnits,
-    required this.canStartTargeting,
-    required this.canRetainTargeting,
+    required this.hasQueuedPath,
     required this.tiles,
   });
 
@@ -118,8 +117,7 @@ final class AonwReachableResult extends AonwQueryResult {
       'stamp',
       'unitId',
       'availableMovementUnits',
-      'canStartTargeting',
-      'canRetainTargeting',
+      'hasQueuedPath',
       'tiles',
     }, 'reachable result');
     return AonwReachableResult(
@@ -129,14 +127,7 @@ final class AonwReachableResult extends AonwQueryResult {
         value['availableMovementUnits'],
         'available movement',
       ),
-      canStartTargeting: readBool(
-        value['canStartTargeting'],
-        'can start targeting',
-      ),
-      canRetainTargeting: readBool(
-        value['canRetainTargeting'],
-        'can retain targeting',
-      ),
+      hasQueuedPath: readBool(value['hasQueuedPath'], 'queued path'),
       tiles: readList(
         value['tiles'],
         'reachable tiles',
@@ -148,8 +139,7 @@ final class AonwReachableResult extends AonwQueryResult {
   final AonwSessionStamp stamp;
   final String unitId;
   final int availableMovementUnits;
-  final bool canStartTargeting;
-  final bool canRetainTargeting;
+  final bool hasQueuedPath;
   final List<AonwReachableTile> tiles;
 }
 

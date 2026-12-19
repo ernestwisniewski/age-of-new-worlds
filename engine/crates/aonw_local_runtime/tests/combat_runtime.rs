@@ -46,7 +46,7 @@ fn combat_preview_dispatch_save_and_replay_use_one_exact_execution() {
     else {
         panic!("unit options")
     };
-    assert!(options.attack.supports_attack && options.attack.can_start_targeting);
+    assert!(options.attack.supports_attack && options.attack.rejection_code.is_none());
     assert_eq!(options.attack.targets.len(), 1);
     assert_eq!(
         options.attack.targets[0].target,

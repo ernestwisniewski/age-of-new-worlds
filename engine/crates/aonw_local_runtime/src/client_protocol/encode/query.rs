@@ -333,8 +333,7 @@ fn reachable(value: &crate::ReachableResult) -> ClientQueryResultDto {
         stamp: encode_client_stamp(value.stamp),
         unit_id: value.unit_id.as_str().to_owned(),
         available_movement_units: value.available_movement.get(),
-        can_start_targeting: value.can_start_targeting,
-        can_retain_targeting: value.can_retain_targeting,
+        has_queued_path: value.has_queued_path,
         tiles: value
             .tiles
             .iter()

@@ -1,5 +1,5 @@
 {
-  "apiVersion": 53,
+  "apiVersion": 54,
   "outcome": {
     "status": "success",
     "response": {
@@ -32,7 +32,6 @@
         "movementUnitsPerPoint": 2,
         "attack": {
           "supportsAttack": true,
-          "canStartTargeting": true,
           "rejectionCode": null,
           "targets": [
             {

@@ -47,7 +47,6 @@ fn attack_options_match_preview_and_command_for_units_and_cities_without_mutatio
     let digest = GameEngine::state_digest(&world);
     let options = attack_options(&world, &actor);
     assert!(options.supports_attack);
-    assert!(options.can_start_targeting);
     assert_eq!(options.rejection_code, None);
     assert_eq!(options.targets.len(), 2);
     assert!(
@@ -123,7 +122,7 @@ fn hidden_and_discovered_targets_do_not_affect_affordance_or_targets() {
     );
     let expected = attack_options(&empty, &actor);
     assert_eq!(attack_options(&hidden, &actor), expected);
-    assert!(expected.can_start_targeting && expected.targets.is_empty());
+    assert!(expected.rejection_code.is_none() && expected.targets.is_empty());
 }
 
 #[test]
@@ -242,7 +241,7 @@ fn friendly_protected_and_out_of_range_hexes_are_not_legal_options() {
     ));
     let world = state(units, Vec::new(), FogOfWarState::default(), diplomacy);
     let options = attack_options(&world, &actor);
-    assert!(options.can_start_targeting && options.targets.is_empty());
+    assert!(options.rejection_code.is_none() && options.targets.is_empty());
 }
 
 #[test]
@@ -297,7 +296,6 @@ fn attacker_blockers_do_not_enumerate_enemy_targets() {
         );
         let options = attack_options(&world, &actor);
         assert_eq!(options.supports_attack, kind == UnitKind::Warrior);
-        assert!(!options.can_start_targeting);
         assert_eq!(options.rejection_code, Some(expected));
         assert!(options.targets.is_empty());
     }
@@ -323,7 +321,7 @@ fn posture_does_not_override_canonical_attack_validation() {
         FogOfWarState::default(),
         DiplomacyState::default(),
     );
-    assert!(attack_options(&world, &actor).can_start_targeting);
+    assert!(attack_options(&world, &actor).rejection_code.is_none());
 }
 
 #[test]
@@ -403,7 +401,7 @@ fn inactive_submitted_removed_terminal_and_overflow_states_block_targeting() {
             options.rejection_code,
             Some(CommandRejectionCode::TurnPlayerNotActive)
         );
-        assert!(options.targets.is_empty() && !options.can_start_targeting);
+        assert!(options.targets.is_empty());
     }
     let outcome = GameOutcome::try_new(
         initial.match_lifecycle().identity(),

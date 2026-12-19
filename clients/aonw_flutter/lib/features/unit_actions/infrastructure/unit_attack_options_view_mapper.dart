@@ -15,10 +15,9 @@ final class UnitAttackOptionsViewMapper {
     required PlayerMapView player,
   }) {
     final rejection = wire.rejectionCode;
-    if (wire.canStartTargeting != (rejection == null) ||
-        (wire.canStartTargeting && !wire.supportsAttack) ||
+    if ((rejection == null && !wire.supportsAttack) ||
         !_attackBlockers.contains(rejection) ||
-        (!wire.canStartTargeting && wire.targets.isNotEmpty)) {
+        (rejection != null && wire.targets.isNotEmpty)) {
       throw const FormatException('Inconsistent unit attack availability.');
     }
     final targets = <UnitAttackTargetView>[];
@@ -45,7 +44,6 @@ final class UnitAttackOptionsViewMapper {
     }
     return UnitAttackOptionsView(
       supportsAttack: wire.supportsAttack,
-      canStartTargeting: wire.canStartTargeting,
       rejectionCode: rejection == null
           ? null
           : CombatRejectionCodeView.values.byName(rejection.name),

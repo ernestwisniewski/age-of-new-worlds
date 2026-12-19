@@ -57,7 +57,7 @@ void main() {
     expect(ready.movementUnits, 12);
     expect(ready.maximumMovementUnits, 16);
     expect(ready.movementUnitsPerPoint, 2);
-    expect(ready.attack.canStartTargeting, isTrue);
+    expect(ready.attack.rejectionCode, isNull);
     expect(ready.attack.supportsAttack, isTrue);
     expect(ready.attack.targets.single.coordinate.col, 2);
     expect(ready.attack.targets.single.target, isA<AonwUnitCombatTarget>());
@@ -251,7 +251,6 @@ Map<String, Object?> _options() => {
   'movementUnitsPerPoint': 2,
   'attack': {
     'supportsAttack': true,
-    'canStartTargeting': true,
     'rejectionCode': null,
     'targets': [
       {

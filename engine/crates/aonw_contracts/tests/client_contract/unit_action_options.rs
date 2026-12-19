@@ -70,7 +70,6 @@ fn routine_action_result_requires_every_fact_and_exact_wire_types() {
 fn attack_options_require_closed_nested_capability_and_target_documents() {
     for (field, invalid) in [
         ("supportsAttack", json!(1)),
-        ("canStartTargeting", json!(1)),
         ("rejectionCode", json!("private_future_blocker")),
         ("targets", json!(null)),
     ] {
@@ -90,6 +89,9 @@ fn attack_options_require_closed_nested_capability_and_target_documents() {
             "invalid attack {field}"
         );
     }
+    let mut legacy: Value = serde_json::from_str(RESPONSE).unwrap();
+    legacy["outcome"]["response"]["result"]["attack"]["canStartTargeting"] = json!(true);
+    assert!(ClientResponseDto::from_json(&legacy.to_string()).is_err());
     for target in [
         json!({"coordinate": {"col": 1, "row": 0}}),
         json!({"target": {"type": "unit", "unitId": "enemy-1"}}),

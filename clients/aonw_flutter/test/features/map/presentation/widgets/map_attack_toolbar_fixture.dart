@@ -23,7 +23,6 @@ final class AttackToolbarFixture {
   AttackToolbarFixture({
     bool city = false,
     bool supportsAttack = true,
-    bool canStart = true,
     VisibleUnitKind unitKind = VisibleUnitKind.commander,
     CombatRejectionCodeView? rejection,
     bool empty = false,
@@ -65,11 +64,10 @@ final class AttackToolbarFixture {
       reachableResult: testReachableView(),
       unitActionOptionsResult: attackTestOptions(
         supportsAttack: supportsAttack,
-        canStart: canStart,
         rejection: rejection,
         hasCancelableOrder: hasCancelableOrder,
         activeOrder: activeOrder,
-        targets: empty || !canStart
+        targets: empty || rejection != null
             ? []
             : [attackTestTarget(kind: kind, id: targetId)],
       ),

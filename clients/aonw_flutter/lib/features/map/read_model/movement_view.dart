@@ -18,8 +18,7 @@ final class ReachableView {
     required this.stamp,
     required this.unitId,
     required this.availableMovementUnits,
-    required this.canStartTargeting,
-    required this.canRetainTargeting,
+    required this.hasQueuedPath,
     required List<ReachableTileView> tiles,
   }) : tiles = List.unmodifiable(tiles),
        _tilesByCoordinate = Map.unmodifiable({
@@ -29,10 +28,20 @@ final class ReachableView {
   final SessionStampView stamp;
   final String unitId;
   final int availableMovementUnits;
-  final bool canStartTargeting;
-  final bool canRetainTargeting;
+  final bool hasQueuedPath;
   final List<ReachableTileView> tiles;
   final Map<MapHexCoordinate, ReachableTileView> _tilesByCoordinate;
+
+  bool canStartTargeting(PlayerMapView player) =>
+      availableMovementUnits > 0 && canRetainTargeting(player);
+
+  bool canRetainTargeting(PlayerMapView player) {
+    final unit = player.controlledUnitById(unitId);
+    return unit != null &&
+        !hasQueuedPath &&
+        unit.posture != VisibleUnitPosture.autoExploring &&
+        unit.posture != VisibleUnitPosture.autoWorking;
+  }
 
   ReachableTileView? tileAt(MapHexCoordinate coordinate) =>
       _tilesByCoordinate[coordinate];

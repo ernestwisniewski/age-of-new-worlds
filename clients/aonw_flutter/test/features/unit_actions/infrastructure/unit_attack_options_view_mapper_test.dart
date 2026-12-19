@@ -33,6 +33,16 @@ void main() {
     },
   );
 
+  test('the client allows attack selection with no visible targets', () {
+    final result = mapper.options(
+      _wire(targets: const []),
+      map: testMapScene().map,
+      player: _player(),
+    );
+    expect(result.canStartTargeting, isTrue);
+    expect(result.targets, isEmpty);
+  });
+
   test('maps lifecycle and attacker blockers without local legal rules', () {
     for (final code in [
       AonwCommandRejectionCode.matchFinished,
@@ -44,7 +54,6 @@ void main() {
       final result = mapper.options(
         AonwUnitAttackOptions(
           supportsAttack: true,
-          canStartTargeting: false,
           rejectionCode: code,
           targets: const [],
         ),
@@ -61,7 +70,6 @@ void main() {
       final result = mapper.options(
         AonwUnitAttackOptions(
           supportsAttack: supported,
-          canStartTargeting: false,
           rejectionCode: AonwCommandRejectionCode.attackerExhausted,
           targets: const [],
         ),
@@ -131,31 +139,16 @@ void main() {
       for (final wire in [
         AonwUnitAttackOptions(
           supportsAttack: false,
-          canStartTargeting: true,
           rejectionCode: null,
           targets: const [],
         ),
         AonwUnitAttackOptions(
           supportsAttack: true,
-          canStartTargeting: false,
-          rejectionCode: null,
-          targets: const [],
-        ),
-        AonwUnitAttackOptions(
-          supportsAttack: true,
-          canStartTargeting: true,
-          rejectionCode: AonwCommandRejectionCode.attackerExhausted,
-          targets: const [],
-        ),
-        AonwUnitAttackOptions(
-          supportsAttack: true,
-          canStartTargeting: false,
           rejectionCode: AonwCommandRejectionCode.movePathNotFound,
           targets: const [],
         ),
         AonwUnitAttackOptions(
           supportsAttack: true,
-          canStartTargeting: false,
           rejectionCode: AonwCommandRejectionCode.attackerExhausted,
           targets: _wire().targets,
         ),
@@ -174,7 +167,6 @@ void main() {
 AonwUnitAttackOptions _wire({List<AonwUnitAttackTarget>? targets}) =>
     AonwUnitAttackOptions(
       supportsAttack: true,
-      canStartTargeting: true,
       rejectionCode: null,
       targets:
           targets ??

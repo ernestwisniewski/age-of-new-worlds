@@ -115,8 +115,7 @@ final class MerchantToolbarFixture {
       scene,
       reachableResult: testReachableView(
         unitId: unit.id,
-        canStartTargeting: false,
-        canRetainTargeting: false,
+        hasQueuedPath: false,
         availableMovementUnits: 0,
         tiles: const [],
       ),

@@ -4,8 +4,7 @@ ReachableView testReachableView({
   String unitId = 'preview-commander',
   int revision = 0,
   String? stateDigest,
-  bool canStartTargeting = true,
-  bool canRetainTargeting = true,
+  bool hasQueuedPath = false,
   int availableMovementUnits = 12,
   List<ReachableTileView> tiles = const [
     ReachableTileView(
@@ -15,8 +14,7 @@ ReachableView testReachableView({
     ),
   ],
 }) => ReachableView(
-  canStartTargeting: canStartTargeting,
-  canRetainTargeting: canRetainTargeting,
+  hasQueuedPath: hasQueuedPath,
   stamp: testSessionStamp(revision: revision, stateDigest: stateDigest),
   unitId: unitId,
   availableMovementUnits: availableMovementUnits,

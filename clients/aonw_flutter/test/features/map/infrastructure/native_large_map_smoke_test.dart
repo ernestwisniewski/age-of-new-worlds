@@ -82,8 +82,9 @@ void main() {
       ),
     ]);
     final reachable = reachableResponses.first;
-    expect(reachable.canStartTargeting, isTrue);
-    expect(reachable.canRetainTargeting, isTrue);
+    expect(reachable.hasQueuedPath, isFalse);
+    expect(reachable.canStartTargeting(scene.player), isTrue);
+    expect(reachable.canRetainTargeting(scene.player), isTrue);
     expect(reachable, isNotNull);
     expect(reachable.tiles, isNotEmpty);
     expect(backend.maximumInFlightRequests, 1);

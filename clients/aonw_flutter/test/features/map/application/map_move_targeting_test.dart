@@ -13,10 +13,36 @@ import '../../../support/delayed_movement_session.dart';
 import '../../../support/map_test_fixture.dart';
 
 void main() {
+  test('only an existing cursor can stay open after spending movement', () {
+    final player = testMapScene(units: [testVisibleUnit()]).player;
+    final exhausted = testReachableView(availableMovementUnits: 0);
+    expect(exhausted.canStartTargeting(player), isFalse);
+    expect(exhausted.canRetainTargeting(player), isTrue);
+    expect(exhausted.canRetainTargeting(testMapScene().player), isFalse);
+  });
+
+  test('the client leaves automatic orders alone and can wake a guard', () {
+    final reachable = testReachableView();
+    for (final posture in VisibleUnitPosture.values) {
+      final player = testMapScene(
+        units: [testVisibleUnit(posture: posture, movementUnits: 0)],
+      ).player;
+      final manual =
+          posture == VisibleUnitPosture.active ||
+          posture == VisibleUnitPosture.fortified;
+      expect(reachable.canStartTargeting(player), manual, reason: posture.name);
+      expect(
+        reachable.canRetainTargeting(player),
+        manual,
+        reason: posture.name,
+      );
+    }
+  });
+
   for (final canStart in [true, false]) {
-    test('selection and toggling use engine availability: $canStart', () async {
+    test('selection and toggling respect queued movement: $canStart', () async {
       final session = _session()
-        ..reachableResult = testReachableView(canStartTargeting: canStart);
+        ..reachableResult = testReachableView(hasQueuedPath: !canStart);
       final controller = await _select(session);
       expect(_interaction(controller).moveTargeting, canStart);
       expect(controller.canToggleMoveTargeting, canStart);
@@ -95,37 +121,30 @@ void main() {
   );
 
   for (final canRetain in [true, false]) {
-    test(
-      'accepted movement uses fresh retain availability: $canRetain',
-      () async {
-        final movement = _Movement();
-        final controller = await _select(_session(), movement: movement);
-        await _move(controller);
-        expect(movement.revisions, [0, 1]);
-        expect(_interaction(controller).selectedUnitId, 'preview-commander');
-        expect(_interaction(controller).selected, (col: 1, row: 0));
-        expect(_interaction(controller).moveTargeting, isFalse);
-        movement.refresh.complete(
-          testReachableView(
-            revision: 1,
-            canStartTargeting: false,
-            canRetainTargeting: canRetain,
-            availableMovementUnits: 0,
-          ),
-        );
-        await pumpEventQueue();
-        expect(_interaction(controller).moveTargeting, canRetain);
-        expect(
-          _interaction(controller).actionDeck?.unitId,
-          'preview-commander',
-        );
-        expect(_interaction(controller).unitLogistics?.options, isNotNull);
-        if (canRetain) controller.toggleMoveTargeting();
-        expect(controller.canToggleMoveTargeting, isFalse);
-        controller.toggleMoveTargeting();
-        expect(_interaction(controller).moveTargeting, isFalse);
-      },
-    );
+    test('accepted movement checks the refreshed queue: $canRetain', () async {
+      final movement = _Movement();
+      final controller = await _select(_session(), movement: movement);
+      await _move(controller);
+      expect(movement.revisions, [0, 1]);
+      expect(_interaction(controller).selectedUnitId, 'preview-commander');
+      expect(_interaction(controller).selected, (col: 1, row: 0));
+      expect(_interaction(controller).moveTargeting, isFalse);
+      movement.refresh.complete(
+        testReachableView(
+          revision: 1,
+          hasQueuedPath: !canRetain,
+          availableMovementUnits: 0,
+        ),
+      );
+      await pumpEventQueue();
+      expect(_interaction(controller).moveTargeting, canRetain);
+      expect(_interaction(controller).actionDeck?.unitId, 'preview-commander');
+      expect(_interaction(controller).unitLogistics?.options, isNotNull);
+      if (canRetain) controller.toggleMoveTargeting();
+      expect(controller.canToggleMoveTargeting, isFalse);
+      controller.toggleMoveTargeting();
+      expect(_interaction(controller).moveTargeting, isFalse);
+    });
   }
 
   test('a submitted movement command cannot be toggled or cancelled', () async {

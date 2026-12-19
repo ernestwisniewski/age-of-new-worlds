@@ -1,4 +1,5 @@
 import 'package:aonw_flutter/design_system/widgets/aonw_toolbar_button.dart';
+import 'package:aonw_flutter/features/combat/read_model/combat_view.dart';
 import 'package:aonw_flutter/features/map/application/hex_inspection_state.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
 import 'package:flutter/material.dart';
@@ -13,8 +14,7 @@ SelectionToolbarFixture _warrior() => SelectionToolbarFixture(
   unitName: 'Warrior',
   attack: UnitAttackOptionsView(
     supportsAttack: true,
-    canStartTargeting: false,
-    rejectionCode: null,
+    rejectionCode: CombatRejectionCodeView.attackerExhausted,
     targets: const [],
   ),
 );

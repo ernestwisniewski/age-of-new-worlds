@@ -32,13 +32,11 @@ pub struct UnitAttackTarget {
     pub target: crate::CombatTarget,
 }
 
-/// Authoritative attack targeting capabilities for one controlled unit.
+/// Attack eligibility and disclosed targets for one controlled unit.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct UnitAttackOptions {
     /// Current offensive capability, independent of turn or movement availability.
     pub supports_attack: bool,
-    /// The attacker may start choosing a target, even when none are visible.
-    pub can_start_targeting: bool,
     /// Canonical attacker or lifecycle blocker, when unavailable.
     pub rejection_code: Option<CommandRejectionCode>,
     /// Unique disclosed legal target hexes in canonical coordinate order.

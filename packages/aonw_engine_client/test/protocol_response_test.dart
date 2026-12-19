@@ -295,30 +295,33 @@ void main() {
     );
   });
 
-  test('requires explicit booleans for manual targeting availability', () {
+  test('requires the queued path fact and rejects legacy targeting flags', () {
     final base = <String, Object?>{
       'type': 'reachable',
       'stamp': _stamp,
       'unitId': 'unit-1',
       'availableMovementUnits': 0,
       'tiles': <Object?>[],
-      'canStartTargeting': false,
-      'canRetainTargeting': true,
+      'hasQueuedPath': true,
     };
     final exhausted = AonwReachableResult.fromJson(base);
-    expect(exhausted.canStartTargeting, isFalse);
-    expect(exhausted.canRetainTargeting, isTrue);
-    for (final field in ['canStartTargeting', 'canRetainTargeting']) {
+    expect(exhausted.hasQueuedPath, isTrue);
+    expect(exhausted.availableMovementUnits, 0);
+    expect(
+      () => AonwReachableResult.fromJson({...base}..remove('hasQueuedPath')),
+      throwsFormatException,
+    );
+    for (final invalid in [null, 0, 'true']) {
       expect(
-        () => AonwReachableResult.fromJson({...base}..remove(field)),
+        () => AonwReachableResult.fromJson({...base, 'hasQueuedPath': invalid}),
         throwsFormatException,
       );
-      for (final invalid in [null, 0, 'true']) {
-        expect(
-          () => AonwReachableResult.fromJson({...base, field: invalid}),
-          throwsFormatException,
-        );
-      }
+    }
+    for (final field in ['canStartTargeting', 'canRetainTargeting']) {
+      expect(
+        () => AonwReachableResult.fromJson({...base, field: true}),
+        throwsFormatException,
+      );
     }
   });
 
@@ -328,8 +331,7 @@ void main() {
         'type': 'query',
         'result': {
           'type': 'reachable',
-          'canStartTargeting': true,
-          'canRetainTargeting': true,
+          'hasQueuedPath': false,
           'stamp': _stamp,
           'unitId': 'unit-1',
           'availableMovementUnits': 4,

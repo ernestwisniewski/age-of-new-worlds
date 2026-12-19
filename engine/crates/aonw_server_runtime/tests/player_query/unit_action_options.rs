@@ -150,7 +150,7 @@ fn disclosed_attack_targets_match_local_server_and_submitted_privacy() {
             panic!("unit options")
         };
         assert!(attack.supports_attack);
-        assert_eq!(attack.can_start_targeting, !submitted);
+        assert_eq!(attack.rejection_code.is_none(), !submitted);
         assert_eq!(attack.targets.len(), usize::from(visible && !submitted));
         if let Some(target) = attack.targets.first() {
             assert_eq!(target.coordinate, CoordinateDto { col: 1, row: 0 });

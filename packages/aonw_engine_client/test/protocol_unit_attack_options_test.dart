@@ -4,7 +4,6 @@ import 'package:test/test.dart';
 void main() {
   test('preserves engine target order and unit/city identities', () {
     final result = AonwUnitAttackOptions.fromJson(_options());
-    expect(result.canStartTargeting, isTrue);
     expect(result.supportsAttack, isTrue);
     expect(result.rejectionCode, isNull);
     expect(result.targets.map((value) => value.coordinate.col), [2, 1]);
@@ -18,7 +17,7 @@ void main() {
       ..._options(),
       'targets': <Object?>[],
     });
-    expect(result.canStartTargeting, isTrue);
+    expect(result.rejectionCode, isNull);
     expect(result.targets, isEmpty);
   });
 
@@ -32,12 +31,10 @@ void main() {
         ]) {
           final result = AonwUnitAttackOptions.fromJson({
             'supportsAttack': supported,
-            'canStartTargeting': false,
             'rejectionCode': blocker,
             'targets': <Object?>[],
           });
           expect(result.supportsAttack, supported);
-          expect(result.canStartTargeting, isFalse);
           expect(result.rejectionCode!.wireCode, blocker);
         }
       }
@@ -58,11 +55,9 @@ void main() {
     ]) {
       final result = AonwUnitAttackOptions.fromJson({
         'supportsAttack': true,
-        'canStartTargeting': false,
         'rejectionCode': code,
         'targets': <Object?>[],
       });
-      expect(result.canStartTargeting, isFalse);
       expect(result.rejectionCode!.wireCode, code);
     }
   });
@@ -94,27 +89,17 @@ void main() {
 
   test('rejects bad scalar types and inconsistent attack eligibility', () {
     for (final values in [
+      {'canStartTargeting': true},
       {'supportsAttack': 'true'},
       {'supportsAttack': null},
       {'supportsAttack': false},
-      {'canStartTargeting': 'true'},
-      {'canStartTargeting': false},
       {'rejectionCode': 'attacker_exhausted'},
       {'rejectionCode': 1},
       {'rejectionCode': 'future_blocker'},
       {'targets': null},
       {'targets': <String, Object?>{}},
-      {'canStartTargeting': false, 'rejectionCode': 'attacker_exhausted'},
-      {
-        'canStartTargeting': false,
-        'rejectionCode': 'move_path_not_found',
-        'targets': <Object?>[],
-      },
-      {
-        'canStartTargeting': false,
-        'rejectionCode': 'attacker_not_found',
-        'targets': <Object?>[],
-      },
+      {'rejectionCode': 'move_path_not_found', 'targets': <Object?>[]},
+      {'rejectionCode': 'attacker_not_found', 'targets': <Object?>[]},
     ]) {
       expect(
         () => AonwUnitAttackOptions.fromJson({..._options(), ...values}),
@@ -163,7 +148,6 @@ void main() {
 
 Map<String, Object?> _options() => {
   'supportsAttack': true,
-  'canStartTargeting': true,
   'rejectionCode': null,
   'targets': [
     _target(),

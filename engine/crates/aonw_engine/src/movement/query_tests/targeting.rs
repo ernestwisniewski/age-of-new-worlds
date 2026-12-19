@@ -2,15 +2,15 @@ use super::*;
 use aonw_domain::QueuedMovePath;
 
 #[test]
-fn targeting_distinguishes_exhaustion_from_suspended_manual_control() {
+fn reachability_reports_movement_independently_of_manual_control() {
     let actor = PlayerId::new("player-1").expect("actor");
     let map = map(2, 1, &[], &[]);
-    for (posture, movement, can_start, can_retain) in [
-        (UnitPosture::Active, 6, true, true),
-        (UnitPosture::Active, 0, false, true),
-        (UnitPosture::Fortified, 0, true, true),
-        (UnitPosture::AutoExploring, 6, false, false),
-        (UnitPosture::AutoWorking, 6, false, false),
+    for (posture, movement, available) in [
+        (UnitPosture::Active, 6, 6),
+        (UnitPosture::Active, 0, 0),
+        (UnitPosture::AutoExploring, 6, 6),
+        (UnitPosture::AutoWorking, 6, 6),
+        (UnitPosture::Fortified, 0, 6),
     ] {
         let unit = unit_builder(
             "unit-1",
@@ -30,13 +30,17 @@ fn targeting_distinguishes_exhaustion_from_suspended_manual_control() {
             ReachableMovementQuery::new(3, &unit_id),
         )
         .expect("reachable");
-        assert_eq!(reachable.can_start_targeting(), can_start, "{posture:?}");
-        assert_eq!(reachable.can_retain_targeting(), can_retain, "{posture:?}");
+        assert_eq!(
+            reachable.available_movement().get(),
+            available,
+            "{posture:?}"
+        );
+        assert!(!reachable.has_queued_path());
     }
 }
 
 #[test]
-fn queued_route_prevents_new_and_retained_targeting() {
+fn reachability_reports_the_existing_order_even_with_movement_left() {
     let actor = PlayerId::new("player-1").expect("actor");
     let map = map(3, 1, &[], &[]);
     let unit_id = UnitId::new("unit-1").expect("id");
@@ -59,12 +63,12 @@ fn queued_route_prevents_new_and_retained_targeting() {
         ReachableMovementQuery::new(3, &unit_id),
     )
     .expect("reachable");
-    assert!(!reachable.can_start_targeting());
-    assert!(!reachable.can_retain_targeting());
+    assert!(reachable.has_queued_path());
+    assert_eq!(reachable.available_movement().get(), 6);
 }
 
 #[test]
-fn targeting_query_does_not_expose_foreign_or_trade_route_unit_options() {
+fn reachability_does_not_expose_foreign_or_trade_route_unit_options() {
     let actor = PlayerId::new("player-1").expect("actor");
     let other = PlayerId::new("player-2").expect("other");
     let map = map(2, 1, &[], &[]);

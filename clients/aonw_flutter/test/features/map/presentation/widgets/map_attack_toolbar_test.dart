@@ -101,7 +101,6 @@ void main() {
     tester,
   ) async {
     final fixture = AttackToolbarFixture(
-      canStart: false,
       rejection: CombatRejectionCodeView.attackerExhausted,
     );
     await fixture.pump(tester);
@@ -120,7 +119,6 @@ void main() {
   ) async {
     final fixture = AttackToolbarFixture(
       supportsAttack: false,
-      canStart: false,
       unitKind: VisibleUnitKind.worker,
       rejection: CombatRejectionCodeView.attackerExhausted,
     );

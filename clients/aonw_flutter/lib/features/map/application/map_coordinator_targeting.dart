@@ -59,7 +59,7 @@ extension MapCoordinatorTargeting on MapCoordinator {
           reachable: reachable,
           moveTargeting:
               retainTargeting &&
-              reachable.canRetainTargeting &&
+              reachable.canRetainTargeting(ready.recipient) &&
               !_otherTargetingMode(ready),
         ),
       ),
@@ -117,13 +117,10 @@ bool _canStartMoveTargeting(GameSessionReady current) {
   final interaction = current.interaction;
   final reachable = interaction.reachable;
   final unitId = interaction.selectedUnitId;
-  if (reachable == null || unitId == null || !reachable.canStartTargeting) {
-    return false;
-  }
-  final stamp = current.recipient.stamp;
-  return reachable.unitId == unitId &&
-      current.recipient.controlledUnitById(unitId) != null &&
-      _sameMovementStamp(reachable.stamp, stamp);
+  return reachable != null &&
+      reachable.unitId == unitId &&
+      _sameMovementStamp(reachable.stamp, current.recipient.stamp) &&
+      reachable.canStartTargeting(current.recipient);
 }
 
 bool _sameMovementStamp(SessionStampView left, SessionStampView right) =>

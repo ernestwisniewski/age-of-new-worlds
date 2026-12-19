@@ -9,7 +9,6 @@ UnitActionOptionsView attackTestOptions({
   String unitId = 'preview-commander',
   SessionStampView? stamp,
   bool supportsAttack = true,
-  bool canStart = true,
   CombatRejectionCodeView? rejection,
   bool hasCancelableOrder = false,
   ActiveUnitOrderView? activeOrder,
@@ -28,7 +27,6 @@ UnitActionOptionsView attackTestOptions({
   hasCancelableOrder: hasCancelableOrder,
   attack: UnitAttackOptionsView(
     supportsAttack: supportsAttack,
-    canStartTargeting: canStart,
     rejectionCode: rejection,
     targets: targets ?? [attackTestTarget()],
   ),

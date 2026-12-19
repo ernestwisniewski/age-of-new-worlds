@@ -188,8 +188,7 @@ final class UnitActionIntentMovement implements MovementSessionPort {
     stamp: readStamp(),
     unitId: unitId,
     availableMovementUnits: 12,
-    canStartTargeting: true,
-    canRetainTargeting: true,
+    hasQueuedPath: false,
     tiles: const [
       ReachableTileView(
         coordinate: (col: 2, row: 0),

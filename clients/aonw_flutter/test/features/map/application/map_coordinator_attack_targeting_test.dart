@@ -211,7 +211,6 @@ final class _Harness {
         stamp: optionsStamp,
         attack: UnitAttackOptionsView(
           supportsAttack: true,
-          canStartTargeting: enabled,
           rejectionCode: enabled
               ? null
               : CombatRejectionCodeView.attackerExhausted,

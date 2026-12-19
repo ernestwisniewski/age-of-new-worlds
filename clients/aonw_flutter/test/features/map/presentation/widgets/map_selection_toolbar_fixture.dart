@@ -74,8 +74,8 @@ final class SelectionToolbarFixture {
       scene,
       reachableResult: testReachableView(
         unitId: unit.id,
-        canStartTargeting: movementTargetingAvailable ?? queuedMove == null,
-        canRetainTargeting: movementTargetingAvailable ?? queuedMove == null,
+        hasQueuedPath: queuedMove != null,
+        availableMovementUnits: movementTargetingAvailable == false ? 0 : 12,
       ),
       routeResult: testRoutePlanView(unitId: unit.id),
       cityInspection: testCityInspectionView(),

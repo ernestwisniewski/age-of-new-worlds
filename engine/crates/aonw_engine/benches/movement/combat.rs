@@ -184,7 +184,7 @@ fn report_attack_options(
             )
             .expect("owned combat unit");
             options.attack.targets.iter().fold(
-                u64::from(options.attack.can_start_targeting),
+                u64::from(options.attack.rejection_code.is_none()),
                 |signature, target| {
                     mix(
                         signature,

@@ -18,7 +18,6 @@ pub fn encode_unit_action_options(
         unit_id: value.unit_id.as_str().to_owned(),
         attack: UnitAttackOptionsDto {
             supports_attack: value.attack.supports_attack,
-            can_start_targeting: value.attack.can_start_targeting,
             rejection_code: value.attack.rejection_code.map(encode_command_rejection),
             targets: value
                 .attack

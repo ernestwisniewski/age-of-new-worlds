@@ -22,10 +22,8 @@ pub struct ReachableResult {
     pub unit_id: UnitId,
     /// Movement available at query time.
     pub available_movement: MovementUnits,
-    /// Whether a new manual targeting session may start.
-    pub can_start_targeting: bool,
-    /// Whether an existing manual targeting session may continue.
-    pub can_retain_targeting: bool,
+    /// Whether the queried unit has a queued movement path.
+    pub has_queued_path: bool,
     /// Stable row-major reachable tiles.
     pub tiles: Box<[ReachableTileView]>,
 }
@@ -139,8 +137,7 @@ pub(super) fn dispatch_reachable(
         stamp: session.stamp(),
         unit_id: result.unit_id().clone(),
         available_movement: result.available_movement(),
-        can_start_targeting: result.can_start_targeting(),
-        can_retain_targeting: result.can_retain_targeting(),
+        has_queued_path: result.has_queued_path(),
         tiles: result
             .tiles()
             .iter()

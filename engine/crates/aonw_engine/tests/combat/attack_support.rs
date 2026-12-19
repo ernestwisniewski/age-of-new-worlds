@@ -36,7 +36,6 @@ fn offensive_capability_survives_exhaustion_and_inactive_lifecycle() {
             .expect("owned options")
             .attack;
             assert_eq!(options.supports_attack, supported);
-            assert!(!options.can_start_targeting);
             assert!(options.targets.is_empty());
             assert_eq!(
                 options.rejection_code,

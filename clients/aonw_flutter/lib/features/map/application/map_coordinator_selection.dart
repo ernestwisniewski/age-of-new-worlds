@@ -291,7 +291,8 @@ extension MapCoordinatorSelection on MapCoordinator {
               ready.interaction.copyWith(
                 reachable: completion.result!,
                 moveTargeting:
-                    startTargeting && completion.result!.canStartTargeting,
+                    startTargeting &&
+                    completion.result!.canStartTargeting(ready.recipient),
                 movementPending: false,
               ),
             )

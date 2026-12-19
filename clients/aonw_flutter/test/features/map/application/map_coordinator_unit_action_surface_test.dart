@@ -105,7 +105,6 @@ UnitActionIntentFixture _fixture(String decision) {
       hasCancelableOrder: false,
       attack: UnitAttackOptionsView(
         supportsAttack: true,
-        canStartTargeting: true,
         rejectionCode: null,
         targets: [],
       ),

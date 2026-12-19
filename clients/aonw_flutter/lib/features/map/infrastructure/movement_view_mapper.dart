@@ -44,8 +44,7 @@ final class MovementViewMapper {
       stamp: _stamp(wire.stamp),
       unitId: wire.unitId,
       availableMovementUnits: wire.availableMovementUnits,
-      canStartTargeting: wire.canStartTargeting,
-      canRetainTargeting: wire.canRetainTargeting,
+      hasQueuedPath: wire.hasQueuedPath,
       tiles: tiles,
     );
   }

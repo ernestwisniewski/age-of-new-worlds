@@ -70,7 +70,9 @@ extension _UnitTargetFeedback on _TargetFeedbackContext {
   ReachableView? _currentReachable(String unitId) {
     final reachable = interaction.reachable;
     if (reachable == null || reachable.unitId != unitId) return null;
-    if (!current(reachable.stamp) || !reachable.canRetainTargeting) return null;
+    if (!current(reachable.stamp) || !reachable.canRetainTargeting(player)) {
+      return null;
+    }
     return reachable;
   }
 

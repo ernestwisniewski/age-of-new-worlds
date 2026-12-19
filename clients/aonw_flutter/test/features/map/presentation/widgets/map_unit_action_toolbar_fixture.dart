@@ -46,7 +46,6 @@ final class UnitActionToolbarFixture {
         attack: attackAvailable
             ? UnitAttackOptionsView(
                 supportsAttack: true,
-                canStartTargeting: true,
                 rejectionCode: null,
                 targets: [],
               )

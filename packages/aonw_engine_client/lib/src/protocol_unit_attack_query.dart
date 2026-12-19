@@ -4,7 +4,6 @@ part of 'protocol_query.dart';
 final class AonwUnitAttackOptions {
   const AonwUnitAttackOptions({
     required this.supportsAttack,
-    required this.canStartTargeting,
     required this.rejectionCode,
     required this.targets,
   });
@@ -13,15 +12,10 @@ final class AonwUnitAttackOptions {
     final value = readObject(source, 'unit attack options');
     requireKeys(value, const {
       'supportsAttack',
-      'canStartTargeting',
       'rejectionCode',
       'targets',
     }, 'unit attack options');
     final supported = readBool(value['supportsAttack'], 'attack capability');
-    final available = readBool(
-      value['canStartTargeting'],
-      'attack eligibility',
-    );
     final raw = value['rejectionCode'];
     final rejection = raw == null
         ? null
@@ -31,10 +25,9 @@ final class AonwUnitAttackOptions {
       'attack targets',
       (item, _) => AonwUnitAttackTarget.fromJson(item),
     );
-    if (available != (rejection == null) ||
-        (available && !supported) ||
+    if ((rejection == null && !supported) ||
         !_unitAttackBlockers.contains(rejection) ||
-        (!available && targets.isNotEmpty)) {
+        (rejection != null && targets.isNotEmpty)) {
       throw const FormatException('Inconsistent AoNW attack eligibility.');
     }
     final coordinates = <(int, int)>{};
@@ -45,14 +38,12 @@ final class AonwUnitAttackOptions {
     }
     return AonwUnitAttackOptions(
       supportsAttack: supported,
-      canStartTargeting: available,
       rejectionCode: rejection,
       targets: targets,
     );
   }
 
   final bool supportsAttack;
-  final bool canStartTargeting;
   final AonwCommandRejectionCode? rejectionCode;
   final List<AonwUnitAttackTarget> targets;
 }

@@ -191,7 +191,6 @@ AonwUnitActionOptionsResult _wire({
   movementUnitsPerPoint: scale,
   attack: const AonwUnitAttackOptions(
     supportsAttack: false,
-    canStartTargeting: false,
     rejectionCode: AonwCommandRejectionCode.attackerCannotAttack,
     targets: [],
   ),

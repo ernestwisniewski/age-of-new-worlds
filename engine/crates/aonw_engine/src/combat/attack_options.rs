@@ -35,7 +35,6 @@ pub(crate) fn unit_attack_options(
     if rejection_code.is_some() {
         return UnitAttackOptions {
             supports_attack,
-            can_start_targeting: false,
             rejection_code,
             targets: Vec::new(),
         };
@@ -72,7 +71,6 @@ pub(crate) fn unit_attack_options(
         .collect();
     UnitAttackOptions {
         supports_attack,
-        can_start_targeting: true,
         rejection_code: None,
         targets,
     }
