@@ -25,6 +25,23 @@ abstract final class BoardFixture {
   static const turn = 1;
   static const _key = ValueKey('board');
 
+  // Keep the 1x and discovery file names stable for the visual report.
+  static Iterable<({String name, double zoom, bool fog, bool discovery})>
+  get scenes sync* {
+    for (final zoom in [1.0, 0.2, 0.5, 0.75, 1.25, 1.5, 2.0, 3.0, 5.0]) {
+      final suffix = zoom == 1 ? '' : '_${(zoom * 100).round()}pct';
+      for (final fog in [false, true]) {
+        yield (
+          name: '${fog ? 'fog' : 'visible'}$suffix',
+          zoom: zoom,
+          fog: fog,
+          discovery: false,
+        );
+      }
+    }
+    yield (name: 'discovery', zoom: desktopZoom, fog: false, discovery: true);
+  }
+
   static List<({int col, int row})> region(int margin) => [
     for (var row = margin; row < 7 - margin; row++)
       for (var col = margin; col < 7 - margin; col++) (col: col, row: row),
@@ -101,7 +118,8 @@ abstract final class BoardFixture {
     FlameGame game,
     String name, {
     required bool fog,
-    bool discovery = false,
+    required double zoom,
+    required bool discovery,
   }) async {
     if (discovery) {
       // Both real overlay transitions have finished at this instant.
@@ -114,7 +132,7 @@ abstract final class BoardFixture {
     await tester.pump();
     expect(tester.takeException(), isNull);
     final size = discovery ? desktop : viewport;
-    expect(game.camera.viewfinder.zoom, discovery ? desktopZoom : 1);
+    expect(game.camera.viewfinder.zoom, closeTo(zoom, 0.000001));
     final midpoint = game.camera.localToGlobal(Vector2(center.x, center.y));
     expect(midpoint.x, closeTo(size.width / 2, 0.001));
     expect(midpoint.y, closeTo(size.height / 2, 0.001));
@@ -124,7 +142,7 @@ abstract final class BoardFixture {
     expect(layer.size, size);
     final image = await tester.runAsync(() async {
       final image = await layer.toImage();
-      if (!discovery) {
+      if (zoom == 1 && !discovery) {
         // Sample the central ocean pixel of (0,0), beyond the fog boundary.
         // A stalled repaint must not yield two copies of the visible frame.
         final data = (await image.toByteData())!;

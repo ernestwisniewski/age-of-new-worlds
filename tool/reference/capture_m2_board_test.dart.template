@@ -112,11 +112,8 @@ Widget _application(Widget board) => MaterialApp(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(BoardFixture.fonts);
-  for (final name in ['visible', 'fog', 'discovery']) {
-    final fog = name == 'fog';
-    final discovery = name == 'discovery';
+  for (final (:name, :fog, :discovery, :zoom) in BoardFixture.scenes) {
     final size = discovery ? BoardFixture.desktop : BoardFixture.viewport;
-    final zoom = discovery ? BoardFixture.desktopZoom : 1.0;
     testWidgets('archived Starter board $name', (tester) async {
       final game = GameRenderer(
         mapData: _starter(),
@@ -162,6 +159,7 @@ void main() {
         game,
         'board_${name}_archive',
         fog: fog,
+        zoom: zoom,
         discovery: discovery,
       );
       await tester.pumpWidget(const SizedBox.shrink());

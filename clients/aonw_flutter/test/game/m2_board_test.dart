@@ -128,9 +128,7 @@ void main() {
         ),
       ),
     );
-    for (final name in ['visible', 'fog', 'discovery']) {
-      final fog = name == 'fog';
-      final discovery = name == 'discovery';
+    for (final (:name, :fog, :discovery, :zoom) in BoardFixture.scenes) {
       final player = _player(loaded.map.contentHash, fog);
       game.replaceScene(
         MapRenderSnapshot(
@@ -166,10 +164,12 @@ void main() {
       if (discovery) {
         tester.view.physicalSize = BoardFixture.desktop;
         await tester.pump();
+      }
+      if (game.mapCamera.zoom != zoom) {
         game.mapCamera.applyIntent(
           MapZoomIntent(
             focalPoint: game.mapCamera.viewportCenter!,
-            factor: BoardFixture.desktopZoom / game.mapCamera.zoom,
+            factor: zoom / game.mapCamera.zoom,
           ),
         );
       }
@@ -189,6 +189,7 @@ void main() {
         game,
         'board_${name}_current',
         fog: fog,
+        zoom: zoom,
         discovery: discovery,
       );
       if (BoardFixture.output.isNotEmpty) {
@@ -212,10 +213,13 @@ Future<void> _compare(ui.Image current, String name) async {
     final b = (await current.toByteData())!.buffer.asUint8List();
     var changed = 0;
     var total = 0;
+    var peak = 0;
     for (var i = 0; i < a.length; i += 4) {
       var delta = 0;
       for (var c = i; c < i + 4; c++) {
-        delta += (a[c] - b[c]).abs();
+        final difference = (a[c] - b[c]).abs();
+        if (difference > peak) peak = difference;
+        delta += difference;
       }
       if (delta > 0) changed++;
       total += delta;
@@ -230,7 +234,7 @@ Future<void> _compare(ui.Image current, String name) async {
     final pixels = current.width * current.height;
     debugPrint(
       'Starter $name: $changed/$pixels different pixels, '
-      'RGBA MAE ${(total / a.length).toStringAsFixed(4)} / 255',
+      'RGBA MAE ${(total / a.length).toStringAsFixed(4)} / 255, peak $peak',
     );
   } finally {
     archived.dispose();
