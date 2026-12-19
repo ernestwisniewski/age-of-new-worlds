@@ -30,19 +30,19 @@ void main() {
         style.borderGlowPaint,
         style.strategicCenterGlowPaint,
       ]) {
-        for (final zoom in [0.2, 0.5, 1.0, 2.0, 5.0]) {
+        for (final zoom in [0.2, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0, 5.0]) {
           cache.setZoom(zoom);
           final actual = await render(
             zoom,
-            (canvas) => cache.draw(canvas, path, paint.color),
+            (canvas) => cache.draw(canvas, path, paint),
           );
           // Recording the cached texture before projection preserves its pixels.
           final recorder = ui.PictureRecorder();
-          cache.draw(ui.Canvas(recorder), path, paint.color);
+          cache.draw(ui.Canvas(recorder), path, paint);
           final recorded = recorder.endRecording();
           final expected = await render(
             zoom,
-            (canvas) => cinematic
+            (canvas) => cinematic && (zoom == 1 || zoom == 2)
                 ? canvas.drawPicture(recorded)
                 : canvas.drawPath(path, paint),
           );
@@ -56,7 +56,7 @@ void main() {
             total += delta;
             maximum = math.max(maximum, delta);
           }
-          if (cinematic) expect(a, b);
+          if (cinematic || (zoom != 1 && zoom != 2)) expect(a, b);
           // Resampling only affects diffuse gradients: mean channel error < 0.3%.
           expect(
             total / (a.length * 255),
@@ -92,7 +92,7 @@ void main() {
           ).borderGlowPaint;
           final actual = await _render(
             zoom,
-            (canvas) => cache.draw(canvas, path, paint.color),
+            (canvas) => cache.draw(canvas, path, paint),
             cinematic: false,
             pan: ui.Offset.zero,
           );
@@ -118,16 +118,32 @@ void main() {
     },
   );
 
+  test('strategic inner borders strengthen when zooming out', () {
+    final style = MapCityTerritoryStyle(
+      const ui.Color(0xff009bff),
+      strategicView: true,
+    );
+    for (final (emphasis, alpha) in [(0.0, 130), (0.5, 155), (1.0, 180)]) {
+      expect(
+        (style.innerBorderHighlightPaint(emphasis).color.a * 255).round(),
+        alpha,
+      );
+    }
+  });
+
   test('bounds pixel memory and releases textures on clear', () {
     final cache = MapTerritoryGlowCache();
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder);
-    const color = ui.Color(0x82009bff);
+    final glow = MapCityTerritoryStyle(
+      const ui.Color(0xff009bff),
+      strategicView: true,
+    ).borderGlowPaint;
     for (var i = 0; i < 20; i++) {
       cache.draw(
         canvas,
         ui.Path()..addRect(const ui.Rect.fromLTWH(0, 0, 500, 500)),
-        color,
+        glow,
       );
     }
     expect(cache.debugPixelCount, lessThanOrEqualTo(2 * 1024 * 1024));
@@ -136,7 +152,7 @@ void main() {
     cache.draw(
       canvas,
       ui.Path()..addRect(const ui.Rect.fromLTWH(0, 0, 5000, 5000)),
-      color,
+      glow,
     );
     expect(cache.debugPixelCount, retainedPixels);
     recorder.endRecording().dispose();

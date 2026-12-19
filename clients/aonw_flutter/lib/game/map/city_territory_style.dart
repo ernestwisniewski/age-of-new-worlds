@@ -120,7 +120,7 @@ final class MapCityTerritoryStyle {
   ui.Paint innerBorderHighlightPaint(double zoomEmphasis) => territoryStroke(
     _innerBorderHighlightColor,
     alpha: strategicView
-        ? 130
+        ? territoryEmphasizedAlpha(130, 180, zoomEmphasis)
         : territoryEmphasizedAlpha(118, 150, zoomEmphasis),
     width: strategicView ? 1.2 : 1.1,
   );

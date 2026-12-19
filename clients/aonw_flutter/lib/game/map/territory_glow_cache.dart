@@ -10,14 +10,20 @@ final class MapTerritoryGlowCache {
   static const _pixelBudget = 2 * 1024 * 1024;
   static const _padding = 12.0;
   final _images = <(ui.Path, int), ({ui.Image image, ui.Rect bounds})>{};
+  final _coverage = territoryStroke(
+    const ui.Color(0xffffffff),
+    alpha: 255,
+    width: 5,
+  )..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 3);
   final _paint = ui.Paint()..filterQuality = ui.FilterQuality.low;
   var _pixelCount = 0;
   var _buildCount = 0;
   var _density = 1;
 
-  // Use two reusable density levels instead of rerasterizing on every pinch.
+  // Resizing a pre-blurred mask changes the thickness of the glow. Retain
+  // only the two native sizes and stroke the projected path at other scales.
   bool setZoom(double value) {
-    final density = value >= 1.5 ? 2 : 1;
+    final density = value == 1 || value == 2 ? value.toInt() : 0;
     if (_density == density) return false;
     _density = density;
     return true;
@@ -32,7 +38,11 @@ final class MapTerritoryGlowCache {
   @visibleForTesting
   int get debugImageCount => _images.length;
 
-  void draw(ui.Canvas canvas, ui.Path path, ui.Color color) {
+  void draw(ui.Canvas canvas, ui.Path path, ui.Paint glow) {
+    if (_density == 0) {
+      canvas.drawPath(path, glow);
+      return;
+    }
     final key = (path, _density);
     var entry = _images.remove(key);
     if (entry == null) {
@@ -46,11 +56,6 @@ final class MapTerritoryGlowCache {
       final width = (bounds.right * sx - left).ceil();
       final height = (bounds.bottom * sy - top).ceil();
       final pixels = width * height;
-      final glow = territoryStroke(
-        color,
-        alpha: (color.a * 255).round(),
-        width: 5,
-      )..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 3);
       if (pixels > _pixelBudget) {
         canvas.drawPath(path, glow);
         return;
@@ -63,7 +68,7 @@ final class MapTerritoryGlowCache {
         ..scale(sx, sy);
       // Cache coverage only. Premultiplying the player's color into the
       // image would round the glow twice at partially covered pixels.
-      local.drawPath(path, glow..color = const ui.Color(0xffffffff));
+      local.drawPath(path, _coverage);
       final picture = recorder.endRecording();
       entry = (
         image: picture.toImageSync(width, height),
@@ -82,7 +87,7 @@ final class MapTerritoryGlowCache {
         entry.image.height.toDouble(),
       ),
       entry.bounds,
-      _paint..colorFilter = ui.ColorFilter.mode(color, ui.BlendMode.srcIn),
+      _paint..colorFilter = ui.ColorFilter.mode(glow.color, ui.BlendMode.srcIn),
     );
   }
 

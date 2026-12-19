@@ -130,9 +130,10 @@ void main() {
     final layer = AonwWorld().cityTerritoryLayer;
 
     expect(layer.setZoom(2), isTrue);
-    expect(layer.setZoom(1.5), isFalse);
+    expect(layer.setZoom(1.5), isTrue);
+    expect(layer.setZoom(1.25), isFalse);
     expect(layer.setZoom(1), isTrue);
-    expect(layer.setZoom(0.95), isFalse);
+    expect(layer.setZoom(0.95), isTrue);
     expect(layer.debugZoomEmphasis, 0);
     expect(layer.setZoom(0.65), isTrue);
     expect(layer.debugZoomEmphasis, closeTo(0.5, 1e-9));

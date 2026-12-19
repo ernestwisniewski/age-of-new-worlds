@@ -44,7 +44,7 @@ extension _CityTerritoryRendering on MapCityTerritoryLayerComponent {
           ),
         );
     } else {
-      _glows.draw(canvas, territory.boundary, style.borderGlowPaint.color);
+      _glows.draw(canvas, territory.boundary, style.borderGlowPaint);
     }
     canvas
       ..drawPath(territory.boundary, style.outerBorderPaint)
@@ -59,11 +59,7 @@ extension _CityTerritoryRendering on MapCityTerritoryLayerComponent {
   void _drawStrategicCenter(ui.Canvas canvas, _MapCityTerritory territory) {
     final style = _styleFor(territory.playerColor);
     final center = territory.centerPath.getBounds().center;
-    _glows.draw(
-      canvas,
-      territory.centerPath,
-      style.strategicCenterGlowPaint.color,
-    );
+    _glows.draw(canvas, territory.centerPath, style.strategicCenterGlowPaint);
     canvas
       ..drawPath(territory.centerPath, mapCityTerritoryCenterFillPaint)
       ..drawPath(territory.centerPath, mapCityTerritoryCenterBorderPaint)
