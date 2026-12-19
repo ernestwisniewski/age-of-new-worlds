@@ -43,6 +43,7 @@ import 'map/map_threat_overlay_layer.dart';
 import 'map/map_tile_details_layer.dart';
 import 'map/objective_map_layer.dart';
 import 'map/static_map_layers.dart';
+import 'map/tile_marker_stack.dart';
 import 'map/worker_infrastructure_layer.dart';
 import 'presentation/flame_scene_patch.dart';
 import 'presentation/flame_scene_sink.dart';

@@ -12,15 +12,14 @@ import '../../features/map/read_model/player_victory_view.dart';
 import 'map_canvas_clip.dart';
 import 'map_marker_density.dart';
 import 'static_map_layers.dart';
+import 'tile_marker_stack.dart';
 
 part 'objective_marker_painter.dart';
 
 /// Authored sites become visible on discovery. Only the recipient projection
 /// can supply a controller, contest or hold progress.
-final class MapObjectiveLayerComponent extends Component with HasVisibility {
-  MapObjectiveLayerComponent() : super(priority: 43) {
-    isVisible = false;
-  }
+final class MapObjectiveLayerComponent extends TileMarkerLayer {
+  MapObjectiveLayerComponent() : super(depth: 15);
 
   final _objectivesById = <String, MapObjectiveComponent>{};
   ({String mapId, String contentHash})? _mapIdentity;
@@ -94,6 +93,7 @@ final class MapObjectiveLayerComponent extends Component with HasVisibility {
       final occupied = visible && player.unitsAt(hex).isNotEmpty;
       final marker = _objectivesById.putIfAbsent(objective.id, () {
         final created = MapObjectiveComponent._(objective);
+        placeOnTile(created, hex);
         add(created);
         _createdCount++;
         return created;

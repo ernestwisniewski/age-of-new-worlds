@@ -20,13 +20,12 @@ import 'map_sprite_frame_binding.dart';
 import 'map_sprite_painter.dart';
 import 'marker_health_bar.dart';
 import 'static_map_layers.dart';
+import 'tile_marker_stack.dart';
 
 part 'city_marker_label.dart';
 
-final class MapCityLayerComponent extends Component with HasVisibility {
-  MapCityLayerComponent() : super(priority: 45) {
-    isVisible = false;
-  }
+final class MapCityLayerComponent extends TileMarkerLayer {
+  MapCityLayerComponent() : super(depth: 18);
 
   final _citiesById = <String, MapCityComponent>{};
   final selectionPulses = MapSelectionPulses();
@@ -105,27 +104,24 @@ final class MapCityLayerComponent extends Component with HasVisibility {
     }
     for (final city in patch.cityUpserts) {
       final center = _center(cache, city);
-      // Archived per-tile order. A lower row or a later column paints over
-      // its neighbour regardless of which city entered sight first.
-      final priority = city.center.row * cache.identity.cols + city.center.col;
       final existing = _citiesById[city.id];
       if (existing == null) {
         final component = MapCityComponent(
           city: city,
           actorPlayerId: patch.snapshot.player.actorPlayerId,
           center: center,
-        )..priority = priority;
+        );
+        placeOnTile(component, city.center);
         _citiesById[city.id] = component;
         add(component);
         _createdCount += 1;
       } else {
-        existing
-          ..priority = priority
-          ..applyCity(
-            city,
-            actorPlayerId: patch.snapshot.player.actorPlayerId,
-            center: center,
-          );
+        placeOnTile(existing, city.center);
+        existing.applyCity(
+          city,
+          actorPlayerId: patch.snapshot.player.actorPlayerId,
+          center: center,
+        );
         _updatedCount += 1;
       }
     }

@@ -13,13 +13,12 @@ import '../presentation/flame_scene_patch.dart';
 import 'map_canvas_clip.dart';
 import 'map_marker_density.dart';
 import 'static_map_layers.dart';
+import 'tile_marker_stack.dart';
 
 part 'artifact_marker_painter.dart';
 
-final class MapArtifactLayerComponent extends Component with HasVisibility {
-  MapArtifactLayerComponent() : super(priority: 47) {
-    isVisible = false;
-  }
+final class MapArtifactLayerComponent extends TileMarkerLayer {
+  MapArtifactLayerComponent() : super(depth: 17);
 
   final _artifactsById = <String, MapArtifactComponent>{};
   double _worldScale = 1;
@@ -111,9 +110,8 @@ final class MapArtifactLayerComponent extends Component with HasVisibility {
         component.applyArtifact(artifact, center: center);
         if (changed.contains(artifact)) _updatedCount += 1;
       }
-      component
-        ..priority = coordinate.row * cache.identity.cols + coordinate.col
-        .._selected = selected == coordinate;
+      placeOnTile(component, coordinate);
+      component._selected = selected == coordinate;
     }
     isVisible = _artifactsById.isNotEmpty;
   }

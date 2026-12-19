@@ -260,7 +260,7 @@ void main() {
       expect(game.world.unitLayer.children, hasLength(120));
       expect(game.world.unitLayer.debugCreatedCount, 120);
       expect(game.world.unitLayer.debugSharedPaintCount, 8);
-      expect(game.world.children, hasLength(24));
+      expect(game.world.children, hasLength(22));
     },
   );
 
