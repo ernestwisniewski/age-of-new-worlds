@@ -1,6 +1,18 @@
 # M2 visual comparisons
 
-The reference for these comparisons is the archived `aonw` renderer at `c6473641`. Both projects ran Flutter 3.44.2. The latest paired board captures are from macOS ARM64 on 19 December 2026. Rust determines visibility, ownership, founding history, accepted movement and combat results. Flutter decides how to present these facts and handle input. The [recipient queries](../multiplayer-protocol.md#research-options) require client API 53 and native server host API 17 together.
+The reference for these comparisons is the archived `aonw` renderer at `c6473641`. Both projects ran Flutter 3.44.2. The latest paired board captures are from macOS ARM64 on 19 December 2026. Rust determines visibility, ownership, founding history, accepted movement and combat results. Flutter decides how to present these facts and handle input. The [recipient queries](../multiplayer-protocol.md#movement-and-attack-queries) require client API 54 and native server host API 18 together.
+
+## Movement overlays
+
+The [archive test](../../tool/reference/check_m2_routes_test.dart.template) runs the original `UnitMovePreview` with the same coordinates, road segments, turn boundaries and frame times as the Flutter goldens. Run `make test-reference-m2` with `AONW_REFERENCE_REPO` pointing to the pinned checkout. These counts compare the overlay on a solid background. They exclude terrain and HUD pixels.
+
+| Fixture | Pixels | Different before | Different after |
+| --- | ---: | ---: | ---: |
+| Current and future turn markers | 154,000 | 444 | 0 |
+| Queued route and partially traversed merchant route | 384,000 | 2,990 | 93 |
+| Straight road and curved route, six frames each at 140 ms intervals | 652,800 | 291 | 291 |
+
+The current turn boundary has a larger dot and halo. The traversed prefix ends at the unit’s position and uses a dim, round-ended stroke. Small differences remain around curves and the commander sprite. The client keeps its projection precision and packed atlas. It shows the selected route and hides it during attack targeting. The archive also dimmed other units’ routes. See [route presentation](route-presentation.md) for the engine inputs.
 
 ## Matched HUD on all five maps
 
@@ -331,7 +343,15 @@ flutter test --no-dds --no-pub -d macos integration_test/map_zoom_native_test.da
 
 Repeat on a standard and a Retina display. Check border thickness while moving the window, pan across the fog boundary at 125% and 150%, and inspect overlapping objectives at 20%. Check the scrolled options and long translated technology descriptions with real input. Record the device, renderer, display scale and screenshots alongside the results. Phone testing still needs a mobile runner and native packaging.
 
-### Validation on 19 December 2026
+### Movement validation on 19 December 2026
+
+The [native movement tests](../../clients/aonw_flutter/test/features/map/infrastructure/native_map_move_test.dart) open each of the five maps from the menu with mouse and touch input in a 1280 × 900 Flutter test viewport. The first tap requests one route without changing the revision. The test compares line segments with the Rust steps. The second tap issues one move, advances one revision, reaches the target and removes the line without ending the turn. Separate tests check the [march at 60 and 120 Hz](../../clients/aonw_flutter/test/game/map_unit_march_test.dart).
+
+The full Flutter suite passed 3,500 tests on macOS ARM64, including 696 focused M2 tests. Rust passed 944 tests, the Dart SDK 192, the native server adapter 45, the server 124 non-integration tests and the generated client one protocol round trip. The reference run checked the native catalog, 21 archive overlay and UI cases, 19 archive board renders, the client board comparison and 27 paired HUDs. Attack counters matched exactly in 25 pairs. Verdantia phone and Myranth tablet each differed by one intensity level at a single pixel.
+
+The [performance review](../performance-benchmarks.md#movement-and-attack-queries-2026-12-19) covers 300 workloads. Xcode could not resolve Swift packages in the test sandbox. These runs cover simulated input against the native library. Desktop window, physical phone and live PostgreSQL checks remain open for this revision.
+
+### Previous validation at `f2732a2c`
 
 The full Flutter suite passed 3,477 tests on macOS ARM64. The focused run passed 646 checks, followed by the native catalog comparison, 18 archived UI checks, 19 archive board renders, the client comparison and 27 paired HUDs. Analysis, formatting, architecture and client dependency checks passed. The six localization catalogs, engine and protocol are unchanged.
 

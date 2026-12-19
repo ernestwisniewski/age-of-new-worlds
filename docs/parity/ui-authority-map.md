@@ -2,8 +2,8 @@
 
 The reference is the archived `aonw` revision
 `c6473641e57eb4337218234669c361db01c45d6e`. The original audit covered
-client API 44 and behavior 4. The current queries use client API 53,
-server host API 17 and behavior 5. See [ADR 0017](../adr/0017-recipient-facts-and-replay-receipts.md). The linked audits describe individual panels
+client API 44 and behavior 4. The current queries use client API 54,
+server host API 18 and behavior 5. See [ADR 0017](../adr/0017-recipient-facts-and-replay-receipts.md). The linked audits describe individual panels
 and their verification scope.
 
 Gameplay data below comes from shared local/online adapters or recipient-safe
@@ -14,13 +14,13 @@ capabilities or issue selected-unit action-options queries.
 
 | Surface and required fields | Authoritative source | Flutter responsibility / detailed audit |
 | --- | --- | --- |
-| Map identity, dimensions, terrain, height, river, authored objectives and reference pages | Rust map inspection; immutable content | Hex geometry, textures, camera and labels |
+| Map identity, dimensions, terrain, height, river, authored zoom, objectives and reference pages | Rust reads immutable map content | Hex geometry, textures, camera limits, zoom gestures and labels |
 | Visible/discovered coordinates, visible units/cities/artifacts/improvements/roads | Recipient projection in `aonw_projection` | Draw disclosed objects; never discover a hidden object locally |
 | Unit ID, owner, kind, name, position, health, posture and public presentation | Visible unit projection | Marker, stack, health bar and animation clip |
 | Own movement allowance, orders, work/founding/excavation progress, carried units/artifacts | Owner-only unit details | Status label and supplied action availability; omit private details for foreign units |
 | Fortify, skip, general cancel, worker job and assignment cancellation, injury, queued movement timing and movement scale | Rust `unitActionOptions` and the owned unit projection | Flutter chooses [order priority](active-unit-orders.md), captions, badges and icons. [Routine actions](unit-action-affordances.md) retain their query context. |
-| Current reachable cells/costs, route steps, future turn boundaries, road edges and targeting flags | Rust reachable/route queries and owned stored routes | Cursor, confirmation, dashed path and ghost; [route mapping](route-presentation.md) |
-| Attack target, effective stats, damage bounds, counters, retreat and actual damage | Combat preview and accepted execution evidence | Confirmation, effects and labels; no combat RNG or damage formula |
+| Movement allowance, queued order, reachable cells and costs, route steps, turn boundaries and road edges | Rust reachability, route queries and owned stored routes | [Targeting and cursor lifetime](../multiplayer-protocol.md#movement-and-attack-queries), confirmation, [path and ghost](route-presentation.md) |
+| Attack capability, rejection, legal targets, effective stats, damage bounds, counters, retreat and actual damage | Rust attack options, combat preview and accepted execution evidence | Attack mode, target count, confirmation, effects and labels |
 | Selection, hover and target palette | Local input over disclosed projection, with Rust action options | Transient UI intent; choosing an icon does not validate a command |
 | Hex classification, scores, recommendations, yields/defense, resource visibility, improvements/technology/build turns | Rust `hexInspection` | Inspect cursor without changing selection; no terrain yield table in Dart |
 | City-site and growth markers | Rust `cityPlanning` | Display preferences and overlays |

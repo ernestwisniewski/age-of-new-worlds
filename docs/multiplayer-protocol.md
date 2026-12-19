@@ -6,14 +6,14 @@ events, command outcomes, and monotonic offsets. Rust is the only gameplay
 authority; Dart validates the authenticated request, executes the database
 transaction, and persists the Rust result.
 
-The recipient client contract is version 53. The native server host contract
-is version 17. Both native boundaries reject older and newer wire versions.
+The recipient client contract is version 54. The native server host contract
+is version 18. Both native boundaries reject older and newer wire versions.
 Serverpod transports a player query and its outcome as JSON without
 negotiating the client API version. Deploy the Flutter client with its matching
 SDK and native library, and the server with its matching native host.
 Coordinate both updates before allowing clients to use the new query shape.
 
-Client API 53 and host API 17 extend the read-only `researchOptions` and
+Client API 53 and host API 17 extended the read-only `researchOptions` and
 [`unitActionOptions`](#unit-action-options) results. Their new keys are
 required. They carry no presentation instructions. These transient fields
 leave snapshots, persisted command outcomes and replay receipts unchanged.
@@ -95,6 +95,28 @@ The turn lifecycle field `canEndTurn` expresses eligibility. The client
 decides when to show the action. The research query returns scores and
 catalog coordinates for every available option. Wire order carries no HUD
 priority.
+
+## Movement and attack queries
+
+Client API 54 and native host API 18 remove `canStartTargeting` and
+`canRetainTargeting` from reachability and `canStartTargeting` from attack
+options. Both query shapes are read-only. Behavior 5, save schema 3, replay
+receipts and stored command outcomes are unchanged.
+
+Rust validates the recipient and revision. Reachability includes the effective
+`availableMovementUnits`, reachable tiles and a required `hasQueuedPath` flag.
+A queued order still exists when its geometry cannot be projected. Rust
+accounts for leaving fortification and supplies the costs, `stepTurns` and
+`roadStepIndices` for [route presentation](parity/route-presentation.md).
+
+Flutter starts movement targeting for a controlled unit with movement left,
+no queued path and neither automatic exploration nor automatic work active.
+An existing cursor can stay active with zero movement. Flutter enables attack
+targeting when `supportsAttack` is true and `rejectionCode` is null, even if
+the current list of legal targets is empty. Rust validates the actual command
+against the current state. Serverpod authenticates the player, forwards
+queries to the native host and persists command outcomes. Selection, previews
+and animation timing remain local to the client.
 
 ## Research options
 
