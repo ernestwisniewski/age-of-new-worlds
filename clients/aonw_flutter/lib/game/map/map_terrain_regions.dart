@@ -1,5 +1,8 @@
 part of 'static_map_layers.dart';
 
+// One logical pixel in map coordinates at the minimum 0.2× zoom.
+const _terrainBleed = 5.0;
+
 final class MapTerrainRegion {
   MapTerrainRegion(this.clip, List<(MapTerrain, ui.Path)> tiles)
     : _tiles = List.unmodifiable(tiles),
@@ -7,7 +10,7 @@ final class MapTerrainRegion {
         tiles
             .map((tile) => tile.$2.getBounds())
             .reduce((left, right) => left.expandToInclude(right))
-            .inflate(5),
+            .inflate(_terrainBleed),
       );
 
   final List<(MapTerrain, ui.Path)> _tiles;
@@ -29,6 +32,10 @@ List<MapTerrainRegion> _buildTerrainRegions(
   Map<MapHexCoordinate, ui.Path> tilePaths,
 ) {
   const span = 512.0;
+  // Only the antialias margin extends past the map origin. Keep it in the
+  // first region so a clip snapped to a half pixel cannot cut the coast.
+  double start(int index) => index == 0 ? -_terrainBleed : index * span;
+
   final regions = <(int, int), List<(MapTerrain, ui.Path)>>{};
   // The archived renderer paints one hex at a time in increasing center Y.
   // Keep the shared edge antialiased even on uniform terrain and batch
@@ -38,18 +45,10 @@ List<MapTerrainRegion> _buildTerrainRegions(
   final tiles = map.tiles.toList()..sort((a, b) => line(a).compareTo(line(b)));
   for (final tile in tiles) {
     final path = tilePaths[tile.coordinate]!;
-    // Retain complete neighboring hexes for antialiasing at the minimum zoom.
-    final bounds = path.getBounds().inflate(5);
-    for (
-      var x = (bounds.left / span).floor();
-      x <= (bounds.right / span).floor();
-      x++
-    ) {
-      for (
-        var y = (bounds.top / span).floor();
-        y <= (bounds.bottom / span).floor();
-        y++
-      ) {
+    // Truncation includes the small negative margin in region zero.
+    final bounds = path.getBounds().inflate(_terrainBleed);
+    for (var x = bounds.left ~/ span; x <= bounds.right ~/ span; x++) {
+      for (var y = bounds.top ~/ span; y <= bounds.bottom ~/ span; y++) {
         (regions[(x, y)] ??= []).add((tile.displayTerrain, path));
       }
     }
@@ -57,7 +56,12 @@ List<MapTerrainRegion> _buildTerrainRegions(
   return List.unmodifiable([
     for (final entry in regions.entries)
       MapTerrainRegion(
-        ui.Rect.fromLTWH(entry.key.$1 * span, entry.key.$2 * span, span, span),
+        ui.Rect.fromLTRB(
+          start(entry.key.$1),
+          start(entry.key.$2),
+          (entry.key.$1 + 1) * span,
+          (entry.key.$2 + 1) * span,
+        ),
         entry.value,
       ),
   ]);

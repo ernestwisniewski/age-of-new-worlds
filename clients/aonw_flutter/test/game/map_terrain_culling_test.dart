@@ -11,6 +11,39 @@ import '../support/map_test_fixture.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('outer tiles retain full edge coverage at half pixels', () async {
+    final map = testMapScene(cols: 1, rows: 7).map;
+    final cache = MapStaticRenderCache.build(map);
+    final layer = MapTerrainLayerComponent()
+      ..applyCache(cache)
+      ..setViewMode(MapViewMode.tile);
+    addTearDown(layer.onRemove);
+    // At 75% zoom both 1× and 3× displays put the left tip of the first
+    // tile at a half-pixel position within this viewport.
+    for (final scale in [0.75, 2.25]) {
+      final clip = ui.Rect.fromLTWH(-30, -6, 240 / scale, 180 / scale);
+      final actual = await _render(clip, scale, layer.render);
+      final expected = await _render(clip, scale, (canvas) {
+        canvas.translate(0, -12 * 0.62);
+        for (final tile in map.tiles) {
+          canvas.drawPath(
+            cache.tilePaths[tile.coordinate]!,
+            ui.Paint()..color = MapPalette.terrain(tile.displayTerrain),
+          );
+        }
+      });
+      final a = (await actual.toByteData())!.buffer.asUint8List();
+      final b = (await expected.toByteData())!.buffer.asUint8List();
+      actual.dispose();
+      expected.dispose();
+      var maxDelta = 0;
+      for (var i = 0; i < a.length; i++) {
+        maxDelta = math.max(maxDelta, (a[i] - b[i]).abs());
+      }
+      expect(maxDelta, lessThanOrEqualTo(1), reason: 'scale $scale');
+    }
+  });
+
   test(
     'records terrain on demand and releases pictures when the map changes',
     () async {
