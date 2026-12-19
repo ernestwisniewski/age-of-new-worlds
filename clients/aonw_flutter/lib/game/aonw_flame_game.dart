@@ -105,6 +105,7 @@ base class AonwFlameGame extends FlameGame<AonwWorld>
   }
   late final FlameMapCameraController mapCamera;
   final _zoom = ValueNotifier<double?>(null);
+  double _mapPixelRatio = 1;
   ValueListenable<double?> get zoom => _zoom;
   late final FlameMapInputSurface inputSurface;
   MapHexIntentSink? _hexIntentSink;

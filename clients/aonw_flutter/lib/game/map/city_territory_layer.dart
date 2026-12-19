@@ -140,8 +140,9 @@ final class MapCityTerritoryLayerComponent extends Component
     isVisible = territories.isNotEmpty;
   }
 
-  bool setZoom(double zoom) {
-    final densityChanged = _glows.setZoom(zoom);
+  bool setZoom(double zoom, {double devicePixelRatio = 1}) {
+    // Match blur to physical pixels. Emphasis follows camera distance only.
+    final densityChanged = _glows.setZoom(zoom * devicePixelRatio);
     final emphasis = _zoomEmphasisFor(zoom);
     if (_zoomEmphasis == emphasis) return densityChanged;
     _zoomEmphasis = emphasis;

@@ -35,13 +35,12 @@ final class MapCityLayerComponent extends TileMarkerLayer {
   var _removedCount = 0;
   bool _reducedMotion = false;
   final _mips = CitySpriteMipCache();
-  double devicePixelRatio = 1;
-  double _zoom = 1;
+  double _physicalScale = 1;
   double _worldScale = 1;
 
-  void setMarkerZoom(double zoom) {
-    _zoom = zoom;
+  void setMarkerZoom(double zoom, {double devicePixelRatio = 1}) {
     final scale = MapMarkerDensity(zoom).worldScale;
+    _physicalScale = zoom * scale * devicePixelRatio;
     if (_worldScale == scale) return;
     _worldScale = scale;
     for (final city in _citiesById.values) {
@@ -338,8 +337,7 @@ final class MapCityComponent extends PositionComponent
             frame,
             _city,
             destination: _bounds,
-            physicalScale:
-                layer._zoom * layer._worldScale * layer.devicePixelRatio,
+            physicalScale: layer._physicalScale,
           )) {
         MapSpritePainter.paint(canvas, frame, destination: _bounds);
       }

@@ -126,6 +126,18 @@ void main() {
     },
   );
 
+  test('density changes affect glow sampling without changing emphasis', () {
+    final layer = AonwWorld().cityTerritoryLayer;
+    expect(layer.setZoom(1, devicePixelRatio: 2), isTrue);
+    expect(layer.setZoom(2), isFalse);
+    expect(layer.setZoom(2, devicePixelRatio: 2), isTrue);
+    expect(layer.setZoom(1, devicePixelRatio: 3), isFalse);
+    expect(layer.debugZoomEmphasis, 0);
+    expect(layer.setZoom(0.65, devicePixelRatio: 3), isTrue);
+    expect(layer.debugZoomEmphasis, closeTo(0.5, 1e-9));
+    expect(layer.setZoom(0.65), isFalse);
+  });
+
   test('matches territory zoom emphasis thresholds', () {
     final layer = AonwWorld().cityTerritoryLayer;
 

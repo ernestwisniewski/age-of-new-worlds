@@ -1,15 +1,28 @@
 part of 'aonw_flame_game.dart';
 
 extension AonwFlameGameCamera on AonwFlameGame {
+  /// A window can move between displays without changing the map camera.
+  void setMapPixelRatio(double ratio) {
+    if (_disposed || _mapPixelRatio == ratio) return;
+    _mapPixelRatio = ratio;
+    final zoom = mapCamera.zoom;
+    world.cityLayer.setMarkerZoom(zoom, devicePixelRatio: ratio);
+    world.cityTerritoryLayer.setZoom(zoom, devicePixelRatio: ratio);
+    _requestInputFrame();
+  }
+
   void _handleZoomChanged(double zoom) {
     if (_disposed) return;
-    world.cityTerritoryLayer.setZoom(zoom);
+    world.cityTerritoryLayer.setZoom(zoom, devicePixelRatio: _mapPixelRatio);
     _zoom.value = zoom;
   }
 
   void _handleMapCameraTransform(MapCameraTransform transform) {
     world.cityProductionLayer.applyCamera(transform);
-    world.cityLayer.setMarkerZoom(transform.zoom);
+    world.cityLayer.setMarkerZoom(
+      transform.zoom,
+      devicePixelRatio: _mapPixelRatio,
+    );
     world.objectiveLayer.setMarkerZoom(transform.zoom);
     world.artifactLayer.setMarkerZoom(transform.zoom);
     world.unitLayer.setMarkerZoom(

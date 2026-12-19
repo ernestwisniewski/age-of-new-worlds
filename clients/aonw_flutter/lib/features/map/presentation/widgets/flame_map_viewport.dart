@@ -72,8 +72,7 @@ final class _FlameMapViewportState extends State<FlameMapViewport> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
-    widget.game.world.cityLayer.devicePixelRatio =
-        MediaQuery.devicePixelRatioOf(context);
+    widget.game.setMapPixelRatio(MediaQuery.devicePixelRatioOf(context));
     final selection = widget.interaction.selected;
     return MapZoomReporter(
       zoom: widget.game.zoom,
