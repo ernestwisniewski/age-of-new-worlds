@@ -12,6 +12,34 @@ const _origin = (col: 0, row: 0);
 const _target = (col: 1, row: 0);
 
 void main() {
+  test('unexplored terrain can be targeted but never inspected', () async {
+    final scene = testMapScene(units: [testVisibleUnit()]);
+    final player = targetFeedbackPlayer(
+      scene.player,
+      fog: MapFogView(
+        enabled: true,
+        discoveredHexes: const [_origin],
+        visibleHexes: const [_origin],
+      ),
+    );
+    final map = await _selectedUnit(scene.withPlayer(player));
+    map.select(_target);
+    await pumpEventQueue();
+    expect((map.state as GameSessionReady).interaction.route?.target, _target);
+
+    map.cancelInteraction();
+    map.select(_target);
+    await pumpEventQueue();
+    final selected = (map.state as GameSessionReady).interaction;
+    expect(selected.selected, isNull);
+    expect(selected.selectedUnitId, isNull);
+    expect(selected.route, isNull);
+
+    map.moveMapCursor(_target);
+    expect(map.hovered, _target);
+    expect((map.state as GameSessionReady).interaction.selected, isNull);
+  });
+
   test('a remembered city does not turn a move into an attack', () async {
     final scene = testMapScene(
       units: [testVisibleUnit()],

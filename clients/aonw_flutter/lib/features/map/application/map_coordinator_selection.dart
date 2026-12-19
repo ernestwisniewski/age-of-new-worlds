@@ -163,6 +163,11 @@ extension MapCoordinatorSelection on MapCoordinator {
   }
 
   void _selectPlainHex(GameSessionReady current, MapHexCoordinate coordinate) {
+    // Movement planning can target fog, but a terrain card needs disclosure.
+    if (_inspectableHex(coordinate) == null) {
+      _clearSelection(current);
+      return;
+    }
     _setState(
       current.withInteraction(
         current.interaction.copyWith(
