@@ -95,6 +95,13 @@ Stop the stack without removing its data:
 make local-down
 ```
 
+## Host the game and website
+
+Follow the [VPS setup and deployment runbook](docs/build-and-deploy.md) for a
+fresh server, schema checks and DNS cutover. Use `make build-sites` to stage the
+homepage and engine documentation locally. Run `make deploy-test` to check the
+deployment helpers offline.
+
 ## Rust and Godot
 
 ```sh

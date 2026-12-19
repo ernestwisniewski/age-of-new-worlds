@@ -4,19 +4,138 @@ Run commands from the repository root. The Makefile is the executable contract
 for local development, verification, and the supported Compose deployments.
 Credentials, signing material, and populated `.env` files do not belong in Git.
 
-## Static homepage and engine website
+## First deployment on a new VPS
 
-Run `python3 tool/build_sites.py` to stage `build/homepage` and
-`build/engine-docs`. This regenerates the workspace Rust API documentation with
-the pinned toolchain and includes the shared `assets/main_menu/background2.jpg`
-artwork, fonts, and site icons. API generation does not deploy the game backend.
+The default layout places Caddy, Serverpod with its Rust runtime, PostgreSQL
+16 with pgvector, and Redis on one host. Use Ubuntu Server 26.04 LTS amd64 or
+Debian 13. Build on the target architecture. The Dockerfile provides Dart
+and Rust.
 
-Upload only these two directories to their corresponding Caddy bind mounts.
-Preserve `homepage/download/`, keep a backup of replaced files, and transfer
-without `--delete` so cached Rustdoc pages retain their older hashed assets.
-No application image rebuild, database migration, or container restart is
-needed. Verify both public sites, their background assets, `/architecture`, and
-the engine `/aonw_engine/` API reference after uploading.
+**Keep the archived database separate.** The two projects share no migration
+versions. This procedure starts an empty database. Preserving players and
+matches requires a separately tested conversion on a restored copy. Verify
+the client protocol and account flows before moving the API.
+
+### On the VPS
+
+Install Docker Engine with Buildx and the current Compose plugin using
+Docker's [Ubuntu](https://docs.docker.com/engine/install/ubuntu/) or
+[Debian](https://docs.docker.com/engine/install/debian/) instructions. The
+overlays use [`!override`](https://docs.docker.com/reference/compose-file/merge/).
+Use a trusted SSH deployment account with Docker access and read access to
+the repository. [Docker group access grants root privileges](https://docs.docker.com/engine/install/linux-postinstall/).
+Allow inbound HTTP and HTTPS on TCP 80 and 443, restrict SSH to trusted
+administrators and keep all other service ports on loopback.
+
+Once the deployment code is on the selected branch, run the following as
+the deployment account.
+
+```sh
+sudo apt update
+sudo apt install git make python3 rsync curl ca-certificates postgresql-client
+docker info >/dev/null
+docker compose version
+sudo install -d -o "$(id -un)" -g "$(id -gn)" /srv/age-of-new-worlds
+git clone --branch main https://github.com/ernestwisniewski/age-of-new-worlds.git /srv/age-of-new-worlds
+cd /srv/age-of-new-worlds
+make server-init PROFILE=prod DOMAIN=aonw.net
+make deploy-preflight PROFILE=prod
+```
+
+`server-init` creates a private `.env` once (0600), generates credentials,
+selects the isolated Compose project `age-of-new-worlds-prod` and prepares
+the Caddy directories. Store an encrypted copy of the credentials away from
+the VPS. Configure any required Google and Apple settings from `.env.example`
+separately. The local example has development credentials and localhost URLs.
+Avoid exporting unrelated Compose variables in the VPS shell.
+
+For staging use a separate checkout and host with `PROFILE=staging` and a test
+domain. `DOMAIN` configures Caddy and Serverpod. The static pages keep their
+canonical links to `aonw.net`, including the architecture redirect and demo.
+
+### On the workstation
+
+Use Python 3.9+, rsync, OpenSSH and the Rust toolchain from
+`engine/rust-toolchain.toml`. Configure an SSH alias such as `aonw-vps` for the
+**new IP**, verify the server's host key and confirm SSH login first. The
+helpers require a known host and use non-interactive authentication.
+
+```sh
+export WEB_DEPLOY_HOST=aonw-vps
+export REMOTE_DEPLOY_PATH=/srv/age-of-new-worlds
+make deploy-test
+make deploy-sites DRY_RUN=1
+make deploy-server PROFILE=prod MIGRATE=1 DRY_RUN=1
+```
+
+The preview stages files locally and prints the remote commands without
+connecting. The SSH alias can supply the user and key. Alternatively set
+`WEB_DEPLOY_USER` and `WEB_DEPLOY_SSH_KEY`. The backend accepts separate
+`REMOTE_DEPLOY_HOST`, `REMOTE_DEPLOY_USER` and `REMOTE_DEPLOY_SSH_KEY` overrides.
+
+For the first live deployment, upload the reviewed files and initialize the
+empty database. Keep DNS on the old host until the new origin is ready.
+
+```sh
+make deploy-sites-files
+make deploy-server PROFILE=prod MIGRATE=1
+```
+
+The server checks the migration registry, `/readyz` and `/api/stats` on the
+new machine before starting Caddy. Switch the A and applicable AAAA records
+for the homepage, `engine` and `api` when ready. Caddy needs the relevant DNS
+records for public certificate issuance. Keep `demo` on its working host
+until verified separately. Check the public URLs after DNS and TLS are working.
+
+```sh
+make health PROFILE=prod
+make health-sites
+```
+
+Override `HEALTH_URL` (full readiness URL), `HOMEPAGE_HEALTH_URL`,
+`ENGINE_DOCS_HEALTH_URL` and `WEB_HEALTH_URL` (site roots) for other domains.
+Keep the previous host available for rollback. Reconcile any new writes
+before switching a live API back.
+
+## Subsequent deployments
+
+On the VPS run `make deploy PROFILE=prod`, or run `make deploy-server PROFILE=prod`
+from the workstation. The VPS checks the clean branch (`BRANCH=main` by default),
+pulls from origin with `--ff-only`, validates Caddy, builds the server and
+recreates Caddy after the backend checks pass. Use `make deploy-current PROFILE=prod`
+to deploy the checked-out revision without pulling, or `make deploy-clean PROFILE=prod`
+for a pull and uncached build. Neither prunes shared Docker caches. Inspect
+the VPS with `make status PROFILE=prod` and `make logs PROFILE=prod`.
+
+Before any schema change, [back up PostgreSQL and test restoration](postgres-backup.md).
+Set `MIGRATE=1` for that deployment only. If a known older schema is found,
+the deployment stops the game service, runs a maintenance container and
+verifies the resulting version. Schedule downtime. A failed migration can
+leave the service stopped. Investigate and recover before retrying. Unknown
+versions are rejected even with `MIGRATE=1`.
+
+### Static updates from the workstation
+
+| Target | Effect |
+| --- | --- |
+| `make build-homepage` | Stage `build/homepage` without Cargo. |
+| `make build-engine-docs` | Generate Rustdoc and stage `build/engine-docs`. |
+| `make build-sites` | Stage both sites, equivalent to `python3 tool/build_sites.py`. |
+| `make deploy-homepage`, `make deploy-engine-docs`, `make deploy-sites` | Build and upload only the selected sites. Append `-files` to reuse staged files. |
+| `make deploy-download-files` | Upload prepared public ZIP and APK files from `build/downloads/` to `build/homepage/download/`. |
+| `make deploy-web-files` | Upload an existing Flutter bundle from `build/web/` to `build/demo/`. Check with `make health-web`. |
+| `make health-sites` | Verify both sites, artwork, architecture pages, Rust API docs, privacy policy and multiplayer statistics. |
+
+Build locally. Never stage directly into the live Caddy mounts. Uploads
+preserve `download/` and older hashed assets, back up overwritten files under
+`build/site-backups/<UTC timestamp>/` on the VPS and leave the running
+containers alone. Monitor disk space and retain backups as needed.
+After a static update run `make health-sites`. The individual probes are
+`health-homepage`, `health-architecture`, `health-stats` and `health-engine-docs`.
+
+The current native Flutter client has no web target. The optional demo upload
+only accepts a prepared bundle. Test the archived demo against a compatible
+backend before moving its DNS. Static updates never publish to stores.
 
 ## Release verification
 
@@ -68,11 +187,12 @@ make local-down
 Removing the database volume is a deliberate data reset and is not part of the
 normal shutdown procedure.
 
-## Server image and deployment profiles
+## Low-level Compose profiles
 
-Build the server image locally with `make docker-build`. Staging and production
-must use their matching Compose overlays; the server rejects an absent or mixed
-overlay:
+Build the server image locally with `make docker-build`. Direct Compose commands
+bypass the deployment preflight, migration guard and readiness checks. For
+troubleshooting, each command pair below shows equivalent ways to select the
+matching overlay.
 
 ```sh
 # staging
@@ -108,9 +228,9 @@ broadening the context.
 ## Database changes and recovery
 
 Create schema changes with the pinned Serverpod CLI and keep generated code,
-the migration registry, and migration SQL in the same reviewed commit. Apply
-migrations deliberately with `SERVERPOD_APPLY_MIGRATIONS=true` for the selected
-deployment operation.
+the migration registry, and migration SQL in the same reviewed commit. Keep
+`SERVERPOD_APPLY_MIGRATIONS=false` in the VPS environment. Use `MIGRATE=1` for
+the selected deployment operation.
 
 Back up PostgreSQL before a schema or application release that changes durable
 data. The procedures and verification commands are documented in
