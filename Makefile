@@ -93,6 +93,7 @@ test-m2-visuals: toolchain-check
 	@cd $(FLUTTER_CLIENT) && $(FLUTTER) pub get --enforce-lockfile $(PUB_GET_FLAGS)
 	@cd $(FLUTTER_CLIENT) && $(FLUTTER) test --no-pub \
 		test/features/map/infrastructure/native_reference_maps_test.dart \
+		test/features/map/infrastructure/native_map_zoom_test.dart \
 		test/features/map/infrastructure/player_map_view_mapper_test.dart \
 		test/features/production/presentation/production_change_dialog_test.dart \
 		test/features/map/presentation/widgets/map_production_change_test.dart \
@@ -108,6 +109,9 @@ test-m2-visuals: toolchain-check
 		test/features/map/presentation/widgets/map_menu_button_test.dart \
 		test/features/map/presentation/widgets/map_quick_options_test.dart \
 		test/game/city_territory_layer_test.dart \
+		test/game/tile_marker_stack_test.dart \
+		test/game/map_sprite_shadow_cache_test.dart \
+		test/game/unit_marker_position_test.dart \
 		test/game/map_territory_glow_cache_test.dart \
 		test/features/map/presentation/widgets/map_hud_landscape_test.dart \
 		test/features/map/presentation/widgets/map_selection_gameplay_test.dart \
@@ -255,6 +259,7 @@ flutter-client-device-test: flutter-client-dependencies
 	@cd $(FLUTTER_CLIENT) && $(FLUTTER) test --no-dds --no-pub integration_test/game_audio_playback_test.dart
 	@cd $(FLUTTER_CLIENT) && $(FLUTTER) test --no-dds --no-pub integration_test/window_mode_native_test.dart
 	@cd $(FLUTTER_CLIENT) && $(FLUTTER) test --no-dds --no-pub integration_test/turn_automation_native_test.dart
+	@cd $(FLUTTER_CLIENT) && $(FLUTTER) test --no-dds --no-pub integration_test/map_zoom_native_test.dart
 	@cd $(FLUTTER_CLIENT) && $(FLUTTER) test --no-dds --no-pub integration_test/replay_hud_native_test.dart
 
 flutter-client-performance-check: flutter-client-dependencies
