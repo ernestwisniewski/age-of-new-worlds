@@ -94,6 +94,7 @@ test-m2-visuals: toolchain-check
 	@cd $(FLUTTER_CLIENT) && $(FLUTTER) test --no-pub \
 		test/features/map/infrastructure/native_reference_maps_test.dart \
 		test/features/map/infrastructure/native_map_zoom_test.dart \
+		test/features/map/infrastructure/native_map_move_test.dart \
 		test/features/map/infrastructure/player_map_view_mapper_test.dart \
 		test/features/production/presentation/production_change_dialog_test.dart \
 		test/features/map/presentation/widgets/map_production_change_test.dart \
