@@ -115,6 +115,34 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final zoom in [1.25, 1.5]) {
+    test('cropping preserves nearest fog texels at zoom $zoom', () async {
+      final cache = MapStaticRenderCache.build(
+        testMapScene(cols: 7, rows: 7).map,
+      );
+      final fog = _fog(cache);
+      final full = await _layer()
+        ..applyFog(cache, fog);
+      final cropped = await _layer()
+        ..applyFog(cache, fog);
+      await _pixels(full, const ui.Rect.fromLTWH(-200, -150, 1100, 900));
+      final clip = ui.Rect.fromCenter(
+        center: const ui.Offset(330, 242),
+        width: 720 / zoom,
+        height: 540 / zoom,
+      );
+      final reference = await _pixels(full, clip, zoom: zoom);
+      final actual = await _pixels(cropped, clip, zoom: zoom);
+      expect(cropped.debugMaskSize!.width, lessThan(full.debugMaskSize!.width));
+      var maximum = 0;
+      for (var i = 0; i < reference.length; i++) {
+        final difference = (reference[i] - actual[i]).abs();
+        if (difference > maximum) maximum = difference;
+      }
+      expect(maximum, lessThanOrEqualTo(1));
+    });
+  }
+
   test('a cropped mask samples the same edge as the full board', () async {
     final cache = MapStaticRenderCache.build(
       testMapScene(cols: 9, rows: 9).map,
@@ -213,14 +241,22 @@ MapFogView _fog(MapStaticRenderCache cache) => MapFogView(
   visibleHexes: cache.tilePaths.keys.where((hex) => hex.col > 1).toList(),
 );
 
-Future<List<int>> _pixels(MapFogLayerComponent layer, ui.Rect clip) async {
+Future<List<int>> _pixels(
+  MapFogLayerComponent layer,
+  ui.Rect clip, {
+  double zoom = 1,
+}) async {
   final recorder = ui.PictureRecorder();
   final canvas = ui.Canvas(recorder)
+    ..scale(zoom)
     ..translate(-clip.left, -clip.top)
     ..clipRect(clip);
   layer.render(canvas);
   final picture = recorder.endRecording();
-  final image = await picture.toImage(clip.width.round(), clip.height.round());
+  final image = await picture.toImage(
+    (clip.width * zoom).round(),
+    (clip.height * zoom).round(),
+  );
   final data = await image.toByteData();
   image.dispose();
   picture.dispose();

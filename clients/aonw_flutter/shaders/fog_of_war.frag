@@ -7,6 +7,7 @@ uniform float u_time;
 // Map the full board into the cached, padded part of the visibility mask.
 // Noise and blur distances stay in board coordinates while the camera moves.
 uniform vec4 u_window;
+uniform vec2 u_extent;
 uniform sampler2D u_mask;
 
 out vec4 fragColor;
@@ -31,7 +32,10 @@ float noise(vec2 p) {
 }
 
 float sampleFog(vec2 uv) {
-  vec2 local = (uv - u_window.xy) * u_window.zw;
+  // Match the full mask's nearest sampling at texel boundaries. Cropping
+  // in normalized UVs first can round a tie to a different row or column.
+  vec2 texel = ceil(uv * u_extent - u_window.xy) - vec2(0.5);
+  vec2 local = texel * u_window.zw;
   return texture(u_mask, clamp(local, 0.0, 1.0)).r;
 }
 
