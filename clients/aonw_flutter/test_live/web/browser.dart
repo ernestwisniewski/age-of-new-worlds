@@ -19,6 +19,7 @@ import 'storage.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final report = Uri.base.queryParameters['report'] == '1';
+  final profile = Uri.base.queryParameters['profile'] == '1';
   const target = bool.fromEnvironment('dart.tool.dart2wasm') ? 'wasm' : 'js';
   final output = web.document.createElement('pre')
     ..id = 'aonw-results'
@@ -42,7 +43,14 @@ Future<void> main() async {
       'Hotseat on ${entry.mapId}': () => _hotseat(entry),
     'Browser storage': checkBrowserStorage,
     'Production menu': _menu,
-    'Dravonia gameplay': () => checkWebGameplay(log),
+    'Dravonia gameplay': () async {
+      if (profile) output.setAttribute('hidden', '');
+      try {
+        await checkWebGameplay(log, profile: profile);
+      } finally {
+        output.removeAttribute('hidden');
+      }
+    },
   };
   var passed = 0;
   for (final check in checks.entries) {

@@ -11,6 +11,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'map_profile.dart';
 import 'map_rendering.dart';
 import 'storage.dart';
 
@@ -18,31 +19,42 @@ typedef _Move = ({String unitId, MapHexCoordinate target, String digest});
 
 /// Rebuild the app and Rust session between saving and loading. Only the
 /// temporary database survives, never a player's local saves or settings.
-Future<void> checkWebGameplay(StringBuffer log) => withIsolatedStorage((
-  db,
-) async {
-  final expected = await _withApp(BrowserSaveStore(db), _playAndSave);
-  final reopened = BrowserSaveStore(db);
-  final slot = (await reopened.list()).singleWhere((slot) => !slot.automatic);
-  await _withApp(reopened, (controller) async {
-    await _tapKey(const ValueKey('load-game'));
-    await _tapKey(ValueKey('continue-game-${slot.id}'));
-    await _waitForMap();
-    final state = controller.state as GameSessionReady;
-    final restored = state.recipient;
-    if (restored.stamp.stateDigest != expected.digest ||
-        restored.controlledUnitById(expected.unitId)?.coordinate !=
-            expected.target) {
-      throw StateError('Resumed Dravonia diverged from the played turn');
-    }
-    final element = _find((widget) => widget is FlameMapViewport)!;
-    final game = (element.widget as FlameMapViewport).game;
-    await _until(() => game.isLoaded, 'restore reference layer');
-    log.writeln(
-      await checkMapRendering(state.scene.map, game.world.referenceLayer),
-    );
-  });
-});
+Future<void> checkWebGameplay(StringBuffer log, {required bool profile}) =>
+    withIsolatedStorage((db) async {
+      final expected = await _withApp(BrowserSaveStore(db), _playAndSave);
+      final reopened = BrowserSaveStore(db);
+      final slot = (await reopened.list()).singleWhere(
+        (slot) => !slot.automatic,
+      );
+      void Function()? checkRelease;
+      await _withApp(reopened, (controller) async {
+        await _tapKey(const ValueKey('load-game'));
+        await _tapKey(ValueKey('continue-game-${slot.id}'));
+        await _waitForMap();
+        final state = controller.state as GameSessionReady;
+        final restored = state.recipient;
+        if (restored.stamp.stateDigest != expected.digest ||
+            restored.controlledUnitById(expected.unitId)?.coordinate !=
+                expected.target) {
+          throw StateError('Resumed Dravonia diverged from the played turn');
+        }
+        final element = _find((widget) => widget is FlameMapViewport)!;
+        final game = (element.widget as FlameMapViewport).game;
+        // The game can finish loading before the last reference image.
+        await _until(
+          () => game.isLoaded && game.world.referenceLayer.hasDecodedPages,
+          'decode the restored map pages',
+        );
+        log.writeln(
+          await checkMapRendering(state.scene.map, game.world.referenceLayer),
+        );
+        if (profile) {
+          await _until(() => !game.mapCamera.hasMotion, 'settle camera');
+          checkRelease = await profileMap(game, state.scene.reference, log);
+        }
+      });
+      checkRelease?.call();
+    });
 
 Future<T> _withApp<T>(
   BrowserSaveStore saves,

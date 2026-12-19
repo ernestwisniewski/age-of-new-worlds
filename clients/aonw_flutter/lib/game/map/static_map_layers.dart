@@ -236,6 +236,8 @@ final class MapReferenceLayerComponent extends Component
   @visibleForTesting
   int get debugVisibilityUpdateCount => _visibilityUpdateCount;
 
+  bool get hasDecodedPages => _pages.isNotEmpty;
+
   @visibleForTesting
   int get debugDecodedPageCount => _pages.length;
 
