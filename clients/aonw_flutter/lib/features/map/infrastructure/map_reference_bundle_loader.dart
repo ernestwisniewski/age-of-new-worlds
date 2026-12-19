@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import '../application/map_session_port.dart';
 import '../read_model/map_reference_bundle.dart';
 import '../read_model/map_view.dart';
+import 'map_page_jpeg.dart';
 
 final class MapReferenceBundleLoader {
   const MapReferenceBundleLoader(this.assets);
@@ -139,8 +140,11 @@ final class MapReferenceBundleLoader {
     }
   }
 
-  // Web renderers do not consistently expose encoded descriptor dimensions.
+  // Web ImageDescriptor does not expose encoded dimensions. Read the
+  // verified page header first, leaving the full decode to the renderer.
   static Future<(int, int)> _webSize(Uint8List bytes) async {
+    final size = mapPageJpegSize(bytes);
+    if (size != null) return size;
     final codec = await ui.instantiateImageCodec(bytes);
     try {
       final image = (await codec.getNextFrame()).image;
