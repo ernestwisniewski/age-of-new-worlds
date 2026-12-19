@@ -21,7 +21,7 @@ final class ResourcePill extends StatelessWidget {
 
   final String label;
   final String value;
-  final String? delta;
+  final int? delta;
   final String? warning;
   final ResourcePopup icon;
   final Color color;
@@ -41,7 +41,7 @@ final class ResourcePill extends StatelessWidget {
           }
         : color;
     final description =
-        '$label: $value${delta == null ? '' : ' ($delta)'}'
+        '$label: $value${delta == null ? '' : ' (${signedResourceAmount(delta!)})'}'
         '${warning == null ? '' : '\n$warning'}';
     return Semantics(
       button: true,
@@ -128,8 +128,8 @@ final class ResourcePill extends StatelessWidget {
                 style: _numberStyle(foreground, compact, besideMenu),
               ),
             if (_displayDelta(besideMenu) case final change?) ...[
-              const SizedBox(width: 5),
-              Text(change, style: TextStyle(color: foreground, fontSize: 11)),
+              SizedBox(width: besideMenu ? 4 : 5),
+              _income(change, foreground, besideMenu),
             ],
           ],
         ),
@@ -172,8 +172,27 @@ final class ResourcePill extends StatelessWidget {
   String _displayValue(bool besideMenu) =>
       besideMenu && icon == ResourcePopup.turn ? 'T$value' : value;
 
-  String? _displayDelta(bool besideMenu) =>
-      besideMenu && delta == '0' ? null : delta;
+  int? _displayDelta(bool besideMenu) =>
+      besideMenu && delta == 0 ? null : delta;
+
+  Widget _income(int change, Color foreground, bool besideMenu) {
+    final amount = signedResourceAmount(change);
+    if (!besideMenu) {
+      return Text(amount, style: TextStyle(color: foreground, fontSize: 11));
+    }
+    final positive = change > 0;
+    final color = positive ? AonwColorTokens.success : AonwColorTokens.danger;
+    return Text(
+      positive ? '▲ $amount' : '▼ $amount',
+      maxLines: 1,
+      softWrap: false,
+      style: _numberStyle(
+        foreground,
+        true,
+        true,
+      ).copyWith(color: active ? foreground : color),
+    );
+  }
 
   bool _showIcon(bool besideMenu, bool portrait) =>
       !besideMenu ||
@@ -204,3 +223,5 @@ final class ResourcePill extends StatelessWidget {
     ),
   );
 }
+
+String signedResourceAmount(int value) => value > 0 ? '+$value' : '$value';

@@ -11,6 +11,7 @@ import 'resource_pill.dart';
 import 'resource_popup.dart';
 import 'victory_status_copy.dart';
 
+export 'resource_pill.dart' show signedResourceAmount;
 export 'resource_popup.dart';
 
 final class ResourceStrip extends StatelessWidget {
@@ -44,7 +45,7 @@ final class ResourceStrip extends StatelessWidget {
                   value: _value(kind, context),
                   warning: _warning(kind, context.aonwL10n),
                   delta: kind == ResourcePopup.gold
-                      ? signedResourceAmount(player.economy.forecast.netPerTurn)
+                      ? player.economy.forecast.netPerTurn
                       : null,
                   icon: kind,
                   color: _color(kind),
@@ -121,5 +122,3 @@ final class ResourceStrip extends StatelessWidget {
     PlayerStabilityBandView.unrest => AonwColorTokens.danger,
   };
 }
-
-String signedResourceAmount(int value) => value > 0 ? '+$value' : '$value';

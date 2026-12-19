@@ -1,3 +1,5 @@
+import 'package:aonw_flutter/design_system/aonw_tokens.dart';
+import 'package:aonw_flutter/design_system/widgets/aonw_hud_frame.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_victory_view.dart';
 import 'package:aonw_flutter/features/resources/presentation/resource_details.dart';
@@ -12,6 +14,39 @@ import '../../../support/resource_hud_test_host.dart';
 import 'resource_test_fixture.dart';
 
 void main() {
+  testWidgets('map income shows direction, color and the signed forecast', (
+    tester,
+  ) async {
+    final gold = find.byKey(const ValueKey('resource-gold'));
+    for (final (income, label, color) in [
+      (1, '▲ +1', AonwColorTokens.success),
+      (-12, '▼ -12', AonwColorTokens.danger),
+      (0, '', null),
+    ]) {
+      await tester.pumpWidget(
+        LocalizedTestApp(
+          home: Scaffold(
+            body: AonwHudFrame(
+              hasMenu: true,
+              hasGuide: false,
+              child: ResourceStrip(
+                player: resourcePlayerFixture(treasury: 60, netPerTurn: income),
+                open: null,
+                onOpen: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      final texts = tester.widgetList<Text>(
+        find.descendant(of: gold, matching: find.byType(Text)),
+      );
+      expect(texts.map((t) => t.data), ['60', if (income != 0) label]);
+      if (income != 0) expect(texts.last.style?.color, color);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   test('treasury warnings use exact signed 64-bit boundaries', () {
     const maximum = 0x7fffffffffffffff;
     const minimum = -maximum - 1;
