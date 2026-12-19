@@ -13,6 +13,7 @@ final class _FogShader {
   ui.Image? _mask;
   ui.Rect _board = ui.Rect.zero;
   ui.Rect _window = ui.Rect.zero;
+  ui.Offset? _previousCenter;
   double _time = 0;
   bool _reduced = false;
   int builds = 0;
@@ -56,6 +57,7 @@ final class _FogShader {
     _mask?.dispose();
     _mask = null;
     _window = ui.Rect.zero;
+    _previousCenter = null;
     if (resetTime) _time = 0;
   }
 
@@ -84,10 +86,11 @@ final class _FogShader {
     return true;
   }
 
-  void _buildMask(ui.Rect visible, MapStaticRenderCache cache, MapFogView fog) {
-    invalidate(resetTime: false);
+  // Keep the trailing strip on short return pans. Never retain a second
+  // image or reduce the texel density to fit the extra coverage.
+  ui.Rect _maskWindow(ui.Rect visible) {
     final padded = visible.inflate(_overscan);
-    _window = _board.intersect(
+    final next = _board.intersect(
       ui.Rect.fromLTRB(
         padded.left.floorToDouble(),
         padded.top.floorToDouble(),
@@ -95,6 +98,28 @@ final class _FogShader {
         padded.bottom.ceilToDouble(),
       ),
     );
+    final previous = _previousCenter;
+    if (previous == null || !_window.overlaps(next)) return next;
+    final lastPan = _window.center - previous;
+    final pan = next.center - _window.center;
+    final recent = _window.intersect(next.inflate(_overscan));
+    final combined = next.expandToInclude(recent);
+    final backX = lastPan.dx * pan.dx < 0 && combined.width <= _textureLimit;
+    final backY = lastPan.dy * pan.dy < 0 && combined.height <= _textureLimit;
+    return ui.Rect.fromLTRB(
+      backX ? combined.left : next.left,
+      backY ? combined.top : next.top,
+      backX ? combined.right : next.right,
+      backY ? combined.bottom : next.bottom,
+    );
+  }
+
+  void _buildMask(ui.Rect visible, MapStaticRenderCache cache, MapFogView fog) {
+    final window = _maskWindow(visible);
+    final previous = _window.isEmpty ? null : _window.center;
+    invalidate(resetTime: false);
+    _previousCenter = previous;
+    _window = window;
     final windowWidth = _window.width.ceil();
     final windowHeight = _window.height.ceil();
     final width = math.min(_textureLimit, windowWidth);
