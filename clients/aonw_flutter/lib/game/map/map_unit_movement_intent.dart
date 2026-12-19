@@ -126,8 +126,11 @@ final class _ActiveUnitMovement {
   bool advance(double dt) {
     const step = MapEffectHostComponent._movementDurationSeconds;
     _elapsed += dt;
-    final finished = _elapsed + 1e-9 >= step * (points.length - 1);
-    final next = finished ? points.length - 2 : (_elapsed / step).floor();
+    // Roundoff between frames can delay a turn by one tick. Use the same
+    // tolerance at each hex boundary as at the final destination.
+    final boundary = ((_elapsed + 1e-9) / step).floor();
+    final finished = boundary >= points.length - 1;
+    final next = finished ? points.length - 2 : boundary;
     // A vertical step keeps the previous facing. Apply every crossed turn
     // even when one replay frame spans several steps or the final arrival.
     while (_segment < next) {
@@ -138,7 +141,8 @@ final class _ActiveUnitMovement {
     final to = points[_segment + 1];
     unit.advanceWalk(from, to, finished ? 0 : dt);
     if (finished) return true;
-    unit.setVisualCenter(ui.Offset.lerp(from, to, _elapsed / step - _segment)!);
+    final progress = (_elapsed / step - _segment).clamp(0.0, 1.0).toDouble();
+    unit.setVisualCenter(ui.Offset.lerp(from, to, progress)!);
     return false;
   }
 }

@@ -11,6 +11,7 @@ import '../support/movement_camera_test_fixture.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   _testSkippedTurns();
+  _testTurnBoundaries();
   testWithGame<AonwFlameGame>(
     'marches linearly between hex centers and settles in the city stack',
     AonwFlameGame.new,
@@ -121,6 +122,41 @@ void main() {
       expect(unit.debugSpriteMirrored, isFalse);
     },
   );
+}
+
+void _testTurnBoundaries() {
+  for (final hz in [60, 120]) {
+    testWithGame<AonwFlameGame>(
+      'turns on the hex boundary without a stale frame at $hz Hz',
+      AonwFlameGame.new,
+      (game) async {
+        const path = [
+          (col: 6, row: 3),
+          (col: 7, row: 3),
+          (col: 7, row: 4),
+          (col: 6, row: 5),
+          (col: 7, row: 5),
+        ];
+        game.replaceScene(movementCameraSnapshot(path: path));
+        await game.ready();
+        final layer = game.world.unitLayer;
+        final unit = layer.componentForUnit('moving')!;
+        final cache = game.world.debugStaticRenderCache!;
+        game.replaceScene(movementCameraSnapshot(revision: 1, path: path));
+        final framesPerHex = (0.6 * hz).round();
+        for (var step = 1; step <= 3; step++) {
+          for (var frame = 1; frame < framesPerHex; frame++) {
+            game.world.effectHost.update(1 / hz);
+          }
+          expect(unit.debugSpriteMirrored, step == 3, reason: 'before $step');
+          game.world.effectHost.update(1 / hz);
+          _expectCenter(unit.visualCenter, layer.centerFor(cache, path[step]));
+          expect(unit.debugSpriteMirrored, step == 2, reason: 'step $step');
+        }
+        game.skipEffects();
+      },
+    );
+  }
 }
 
 void _testSkippedTurns() {
