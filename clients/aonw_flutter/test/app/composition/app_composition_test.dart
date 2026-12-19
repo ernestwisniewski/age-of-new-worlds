@@ -168,6 +168,10 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('open-settings')));
     await tester.pumpAndSettle();
+    final allSettings = find.byKey(const ValueKey('open-all-settings'));
+    await tester.ensureVisible(allSettings);
+    await tester.tap(allSettings);
+    await tester.pumpAndSettle();
     expect(games.single.debugViewportActive, isFalse);
     expect(firstSession.closeCalls, 0);
     expect(firstInput.listenCalls, 1);

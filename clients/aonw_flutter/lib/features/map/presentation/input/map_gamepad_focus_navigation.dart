@@ -107,6 +107,7 @@ extension MapGamepadFocusNavigation on MapGamepadNavigation {
 
   int _sectionStep(MapInputCommand direction) {
     final vertical = const {
+      MapHudSection.menu,
       MapHudSection.globalActions,
       MapHudSection.rightPlayers,
     }.contains(_section);
@@ -117,7 +118,6 @@ extension MapGamepadFocusNavigation on MapGamepadNavigation {
         _ => 0,
       };
     }
-    if (_section == MapHudSection.menu) return 0;
     return switch (direction) {
       MapInputCommand.cursorLeft => -1,
       MapInputCommand.cursorRight => 1,

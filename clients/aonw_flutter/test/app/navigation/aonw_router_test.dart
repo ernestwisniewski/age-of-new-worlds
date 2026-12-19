@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:aonw_flutter/app/navigation/aonw_app.dart';
 import 'package:aonw_flutter/app/navigation/aonw_router.dart';
-import 'package:aonw_flutter/design_system/widgets/aonw_hud_surface.dart';
 import 'package:aonw_flutter/features/local_game/application/local_game_catalog.dart';
 import 'package:aonw_flutter/features/local_game/application/local_game_session_port.dart';
 import 'package:aonw_flutter/features/map/application/map_session_port.dart';
@@ -38,6 +37,10 @@ void main() {
     expect(find.byKey(const ValueKey('map-viewport')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('open-settings')));
+    await tester.pumpAndSettle();
+    final allSettings = find.byKey(const ValueKey('open-all-settings'));
+    await tester.ensureVisible(allSettings);
+    await tester.tap(allSettings);
     await tester.pumpAndSettle();
     expect(find.text('Settings'), findsOneWidget);
     Navigator.of(tester.element(find.text('Settings'))).pop();
@@ -138,7 +141,11 @@ void main() {
       LocalAiDifficultyView.normal,
     );
 
-    final saveButton = tester.widget<AonwHudIconButton>(
+    expect(find.byKey(const ValueKey('save-game')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('open-settings')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('save-game')));
+    final saveButton = tester.widget<OutlinedButton>(
       find.byKey(const ValueKey('save-game')),
     );
     expect(saveButton.onPressed, isNotNull);

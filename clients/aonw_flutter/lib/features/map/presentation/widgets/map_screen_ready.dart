@@ -240,89 +240,13 @@ final class _ReadyMap extends StatelessWidget {
     ),
   );
 
-  List<Widget> _mapActions(BuildContext context) => [
-    if (onOpenSettings case final openSettings?)
-      Positioned(
-        top: AonwHudSideMenuLayout.top(context),
-        left: AonwHudSideMenuLayout.left(context),
-        child: MapGamepadRegion(
-          section: MapHudSection.menu,
-          child: FirstTurnGuideTarget(
-            anchor: FirstTurnGuideAnchor.menu,
-            child: AonwHudIconButton(
-              key: const ValueKey('open-settings'),
-              tooltip: context.aonwL10n.openSettings,
-              onPressed: openSettings,
-              icon: const MapOptionsGlyph(),
-            ),
-          ),
-        ),
-      ),
-    ..._separators(context),
-    if (!controller.readOnly &&
-        controller.networkConnection.phase ==
-            NetworkGameConnectionPhase.inactive)
-      Positioned(
-        top: AonwHudSideMenuLayout.actionTop(context, AonwHudSideAction.save),
-        left: AonwHudSideMenuLayout.actionLeft(context, AonwHudSideAction.save),
-        child: MapGamepadRegion(
-          section: MapHudSection.globalActions,
-          child: _SaveAction(
-            localSave: localSave,
-            localAiTurn: localAiTurn,
-            localHandoff: localHandoff,
-            onSave: controller.saveLocalGame,
-          ),
-        ),
-      ),
-    Positioned(
-      top: AonwHudSideMenuLayout.actionTop(context, AonwHudSideAction.mapMode),
-      left: AonwHudSideMenuLayout.actionLeft(
-        context,
-        AonwHudSideAction.mapMode,
-      ),
-      child: MapGamepadRegion(
-        section: MapHudSection.globalActions,
-        child: MapViewModeToggle(
-          value: interaction.viewMode.effectiveFor(
-            hasReference: scene.reference.pages.isNotEmpty,
-          ),
-          allowGraphicMode: scene.reference.pages.isNotEmpty,
-          onChanged: controller.setMapViewMode,
-        ),
-      ),
-    ),
-  ];
-
-  List<Widget> _separators(BuildContext context) => [
-    Positioned(
-      top:
-          AonwHudSideMenuLayout.top(context) +
-          (AonwHudFrame.verticalRail(context)
-              ? 48
-              : AonwHudSideMenuLayout.extent + AonwHudSideMenuLayout.itemGap),
-      left: AonwHudSideMenuLayout.left(context),
-      child: const AonwHudSideMenuSeparator(),
-    ),
-    if (AonwHudFrame.verticalRail(context))
-      Positioned(
-        top:
-            AonwHudSideMenuLayout.actionTop(
-              context,
-              AonwHudSideAction.objectives,
-            ) +
-            48,
-        left: AonwHudSideMenuLayout.left(context),
-        child: const AonwHudSideMenuSeparator(),
-      ),
-  ];
-
   List<Widget> _featureOverlays() => [
     Positioned.fill(
       key: const ValueKey('map-hud-panels-layer'),
       child: MapGamepadRegion(
         section: MapHudSection.globalActions,
         child: MapHudPanels(
+          optionsBuilder: _hasOptionsMenu ? _options : null,
           onFocus: flameGame.mapCamera.centerOnHex,
           blocked: !interactionEnabled,
           scene: scene,

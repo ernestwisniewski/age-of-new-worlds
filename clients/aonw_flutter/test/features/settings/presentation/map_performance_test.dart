@@ -58,6 +58,10 @@ void main() {
       expect(game.paused, isTrue);
       await tester.tap(find.byKey(const ValueKey('open-settings')));
       await tester.pumpAndSettle();
+      final allSettings = find.byKey(const ValueKey('open-all-settings'));
+      await tester.ensureVisible(allSettings);
+      await tester.tap(allSettings);
+      await tester.pumpAndSettle();
       expect(find.byType(SettingsScreen), findsOneWidget);
       expect(find.byKey(const ValueKey('performance-counter')), findsNothing);
       Navigator.of(tester.element(find.byType(SettingsScreen))).pop();

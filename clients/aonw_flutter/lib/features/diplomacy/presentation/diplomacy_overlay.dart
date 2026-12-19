@@ -27,6 +27,7 @@ final class DiplomacyOverlay extends StatelessWidget {
     required this.open,
     required this.onOpenChanged,
     required this.onAction,
+    this.showTrigger = true,
     this.playerNames = const {},
     this.inspectionScope,
     this.onInspectHistory,
@@ -41,6 +42,7 @@ final class DiplomacyOverlay extends StatelessWidget {
   final Object? inspectionScope;
   final void Function(String counterpart, {bool earlier})? onInspectHistory;
   final bool readOnly;
+  final bool showTrigger;
   final String actorPlayerId;
   final DiplomacyView view;
   final DiplomacyState state;
@@ -56,7 +58,7 @@ final class DiplomacyOverlay extends StatelessWidget {
     final copy = DiplomacyCopy.of(context);
     return Stack(
       children: [
-        _trigger(context, copy),
+        if (showTrigger) _trigger(context, copy),
         if (open)
           Positioned(
             top: AonwHudSideMenuLayout.top(context),

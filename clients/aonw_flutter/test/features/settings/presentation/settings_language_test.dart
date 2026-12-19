@@ -242,6 +242,10 @@ void main() {
         .game;
     await tester.tap(find.byKey(const ValueKey('open-settings')));
     await tester.pumpAndSettle();
+    final allSettings = find.byKey(const ValueKey('open-all-settings'));
+    await tester.ensureVisible(allSettings);
+    await tester.tap(allSettings);
+    await tester.pumpAndSettle();
     await h.choose(tester, 'Polski');
     Navigator.of(tester.element(find.byType(SettingsScreen))).pop();
     await tester.pumpAndSettle();

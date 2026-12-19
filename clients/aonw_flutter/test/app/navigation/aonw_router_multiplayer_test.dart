@@ -140,6 +140,16 @@ void main() {
     _expectLobbySetup(network.setups.single);
     expect(find.byKey(const ValueKey('map-viewport')), findsOneWidget);
 
+    await tester.tap(find.byKey(const ValueKey('open-settings')));
+    await tester.pumpAndSettle();
+    final options = find.byKey(const ValueKey('map-options-panel'));
+    expect(options, findsOneWidget);
+    expect(find.byKey(const ValueKey('save-game')), findsNothing);
+    expect(find.byKey(const ValueKey('map-view-mode-toggle')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('close-map-options')));
+    await tester.pumpAndSettle();
+    expect(options, findsNothing);
+
     await tester.tap(find.byKey(const ValueKey('map-menu')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('map-save-exit')), findsNothing);

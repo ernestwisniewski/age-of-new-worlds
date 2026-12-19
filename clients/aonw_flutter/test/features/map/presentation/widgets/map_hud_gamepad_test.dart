@@ -12,6 +12,7 @@ import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/research/application/research_session_port.dart';
 import 'package:aonw_flutter/features/settings/presentation/client_settings_controller.dart';
+import 'package:aonw_flutter/features/settings/presentation/client_settings_scope.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -23,6 +24,39 @@ import '../../../../support/map_test_fixture.dart';
 import '../../../../support/recording_game_audio.dart';
 
 void main() {
+  testWidgets('gamepad opens live options and B preserves the selected unit', (
+    tester,
+  ) async {
+    final harness = await _Harness.mount(tester, liveMenu: true);
+    harness.controller.selectUnit('preview-commander');
+    await tester.pumpAndSettle();
+    final selected = harness.ready.interaction;
+    final options = find.byKey(const ValueKey('map-options-panel'));
+    expect(options, findsNothing);
+    await harness.press(tester, GamepadButton.leftStick);
+    harness.expectFocus(tester, 'map-menu');
+    await harness.press(tester, GamepadButton.dpadDown);
+    harness.expectFocus(tester, 'open-settings');
+    await harness.press(tester, GamepadButton.a);
+    await tester.pumpAndSettle();
+    expect(options, findsOneWidget);
+    harness.expectFocus(tester, 'close-map-options');
+    await harness.press(tester, GamepadButton.dpadDown);
+    harness.expectFocus(tester, 'map-view-mode-toggle');
+    await harness.press(tester, GamepadButton.dpadDown);
+    harness.expectFocus(tester, 'quick-map-grid');
+    final grid = harness.settings.settings.mapDisplay.showMapGrid;
+    await harness.press(tester, GamepadButton.a);
+    await tester.pumpAndSettle();
+    expect(harness.settings.settings.mapDisplay.showMapGrid, !grid);
+    await harness.press(tester, GamepadButton.b);
+    await tester.pumpAndSettle();
+    expect(options, findsNothing);
+    expect(harness.ready.interaction, same(selected));
+    expect(harness.session.endTurnCalls, 0);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('B closes activity inspection without losing the selected unit', (
     tester,
   ) async {
@@ -347,6 +381,7 @@ final class _Harness {
   static Future<_Harness> mount(
     WidgetTester tester, {
     bool requiredResearch = false,
+    bool liveMenu = false,
   }) async {
     final harness = _Harness(requiredResearch: requiredResearch);
     addTearDown(harness.controller.dispose);
@@ -355,28 +390,33 @@ final class _Harness {
     addTearDown(harness.events.close);
     await tester.binding.setSurfaceSize(const Size(1000, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(
-      GameAudioHost(
-        settings: harness.settings,
-        settingsReady: Future<void>.value(),
-        audio: harness.audio,
-        child: LocalizedTestApp(
-          navigatorObservers: [harness.routeObserver],
-          home: MediaQuery(
-            data: const MediaQueryData(
-              size: Size(1000, 800),
-              disableAnimations: true,
-            ),
-            child: MapScreen(
-              controller: harness.controller,
-              inputSource: harness.input,
-              routeObserver: harness.routeObserver,
-              flameGameFactory: () => harness.game,
-              onOpenSettings: () {},
-            ),
+    if (liveMenu) await harness.settings.load();
+    final app = GameAudioHost(
+      settings: harness.settings,
+      settingsReady: Future<void>.value(),
+      audio: harness.audio,
+      child: LocalizedTestApp(
+        navigatorObservers: [harness.routeObserver],
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(1000, 800),
+            disableAnimations: true,
+          ),
+          child: MapScreen(
+            controller: harness.controller,
+            inputSource: harness.input,
+            routeObserver: harness.routeObserver,
+            flameGameFactory: () => harness.game,
+            onOpenSettings: () {},
+            onReturnToMenu: liveMenu ? () {} : null,
           ),
         ),
       ),
+    );
+    await tester.pumpWidget(
+      liveMenu
+          ? ClientSettingsScope(controller: harness.settings, child: app)
+          : app,
     );
     await tester.pumpAndSettle();
     return harness;

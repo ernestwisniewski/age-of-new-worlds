@@ -6,34 +6,24 @@ final class _SaveAction extends StatelessWidget {
     required this.localAiTurn,
     required this.localHandoff,
     required this.onSave,
+    required this.labeled,
   });
 
   final LocalSaveState localSave;
   final LocalAiTurnState localAiTurn;
   final LocalHandoffState localHandoff;
   final VoidCallback onSave;
+  final bool labeled;
 
   @override
   Widget build(BuildContext context) {
     final failure = localSave.failure;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: labeled
+          ? CrossAxisAlignment.stretch
+          : CrossAxisAlignment.start,
       children: [
-        AonwHudIconButton(
-          key: const ValueKey('save-game'),
-          tooltip: localSave.inFlight
-              ? context.aonwL10n.savingGame
-              : context.aonwL10n.saveGame,
-          onPressed:
-              localSave.inFlight ||
-                  localAiTurn.blocksGameplay ||
-                  localHandoff.blocksGameplay
-              ? null
-              : onSave,
-          icon: Icon(
-            localSave.inFlight ? Icons.hourglass_top : Icons.save_outlined,
-          ),
-        ),
+        _button(context),
         if (localSave.phase == LocalSavePhase.saved)
           _SaveMessage(message: context.aonwL10n.gameSaved),
         if (failure != null)
@@ -42,6 +32,33 @@ final class _SaveAction extends StatelessWidget {
             error: true,
           ),
       ],
+    );
+  }
+
+  Widget _button(BuildContext context) {
+    final label = localSave.inFlight
+        ? context.aonwL10n.savingGame
+        : context.aonwL10n.saveGame;
+    final blocked =
+        localSave.inFlight ||
+        localAiTurn.blocksGameplay ||
+        localHandoff.blocksGameplay;
+    final icon = Icon(
+      localSave.inFlight ? Icons.hourglass_top : Icons.save_outlined,
+    );
+    if (!labeled) {
+      return AonwHudIconButton(
+        key: const ValueKey('save-game'),
+        tooltip: label,
+        onPressed: blocked ? null : onSave,
+        icon: icon,
+      );
+    }
+    return OutlinedButton.icon(
+      key: const ValueKey('save-game'),
+      onPressed: blocked ? null : onSave,
+      icon: icon,
+      label: Text(label),
     );
   }
 }

@@ -8,6 +8,11 @@ extension NativeAiSettingsProbe on NativeTurnAutomationProbe {
     final revision = ready.recipient.stamp.revision;
     final aiCalls = count('advanceAiTurn');
     await tap(const ValueKey('open-settings'));
+    final advanced = find.byKey(const ValueKey('open-all-settings'));
+    await until(() => advanced.evaluate().isNotEmpty, 'map options panel');
+    await tester.ensureVisible(advanced);
+    await pumpFrame();
+    await tap(const ValueKey('open-all-settings'));
     final option = find.byKey(const ValueKey('ai-battery-saver-setting'));
     await until(() => option.evaluate().isNotEmpty, 'AI settings route');
     await Scrollable.ensureVisible(tester.element(option), alignment: 0.5);

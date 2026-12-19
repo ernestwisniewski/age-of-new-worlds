@@ -29,7 +29,15 @@ part 'map_hud_activity.dart';
 part 'map_hud_content.dart';
 part 'map_hud_empire.dart';
 
+typedef MapOptionsBuilder =
+    Widget Function({
+      required bool open,
+      required VoidCallback? onToggle,
+      required VoidCallback onDiplomacy,
+    });
+
 enum _MapHudPanel {
+  options,
   players,
   objectives,
   research,
@@ -51,6 +59,7 @@ final class MapHudPanels extends StatefulWidget {
     required this.diplomacy,
     required this.controller,
     required this.onFocus,
+    this.optionsBuilder,
     this.blocked = false,
     this.turnCommand,
     super.key,
@@ -61,6 +70,7 @@ final class MapHudPanels extends StatefulWidget {
   final DiplomacyState diplomacy;
   final MapPresentationController controller;
   final ValueChanged<MapHexCoordinate> onFocus;
+  final MapOptionsBuilder? optionsBuilder;
   final bool blocked;
   final Widget? turnCommand;
 
@@ -192,51 +202,20 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
   Widget build(BuildContext context) {
     final locked = _panelsLocked;
     final effectivePanel = _effectivePanel;
+    final optionsOpen = effectivePanel == _MapHudPanel.options;
+    final options = _options(optionsOpen, locked);
     return Stack(
       children: [
+        if (!optionsOpen) ?options,
         _notifications(effectivePanel, locked),
-        ResearchOverlay(
-          key: ObjectKey(widget.controller),
-          readOnly: widget.controller.readOnly,
-          state: widget.research,
-          trailingReserve:
-              playerRailWidth(
-                MediaQuery.sizeOf(context),
-                online:
-                    widget.controller.networkConnection.phase !=
-                    NetworkGameConnectionPhase.inactive,
-              ) +
-              12,
-          selectionRequired: _researchSelectionRequired,
-          open: effectivePanel == _MapHudPanel.research,
-          onOpenChanged: locked
-              ? null
-              : (open) => _setOpen(_MapHudPanel.research, open),
-          onSelect: widget.controller.selectTechnology,
-          onRetry: widget.controller.refreshResearch,
-          turnCommand: widget.turnCommand,
-        ),
+        _researchPanel(context, effectivePanel, locked),
         _diplomacy(effectivePanel, locked),
         _objectives(effectivePanel, locked),
-        if (effectivePanel != _MapHudPanel.diplomacy &&
-            !ResourcePopup.values.any(
-              (kind) => kind.name == effectivePanel?.name,
-            ))
-          PlayerOverlay(
-            online:
-                widget.controller.networkConnection.phase !=
-                NetworkGameConnectionPhase.inactive,
-            player: widget.scene.player,
-            selectedId: effectivePanel == _MapHudPanel.players
-                ? _selectedPlayerId
-                : null,
-            onSelect: locked ? null : _setPlayer,
-            onClose: () => _setPlayer(null),
-            onDiplomacy: locked ? null : _openPlayerDiplomacy,
-          ),
+        ?_players(effectivePanel, locked),
         _resources(effectivePanel, locked),
         _empire(effectivePanel, locked),
         _activity(effectivePanel, locked),
+        if (optionsOpen) ?options,
         _discoveries(
           FirstTurnGuideOverlay(
             controller: widget.controller,
@@ -250,6 +229,40 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
       ],
     );
   }
+
+  Widget? _options(bool open, bool locked) => widget.optionsBuilder?.call(
+    open: open,
+    onToggle: locked && !open
+        ? null
+        : () => _setOpen(_MapHudPanel.options, !open),
+    onDiplomacy: () => _setGeneralDiplomacy(true),
+  );
+
+  Widget _researchPanel(
+    BuildContext context,
+    _MapHudPanel? effectivePanel,
+    bool locked,
+  ) => ResearchOverlay(
+    key: ObjectKey(widget.controller),
+    readOnly: widget.controller.readOnly,
+    state: widget.research,
+    trailingReserve:
+        playerRailWidth(
+          MediaQuery.sizeOf(context),
+          online:
+              widget.controller.networkConnection.phase !=
+              NetworkGameConnectionPhase.inactive,
+        ) +
+        12,
+    selectionRequired: _researchSelectionRequired,
+    open: effectivePanel == _MapHudPanel.research,
+    onOpenChanged: locked
+        ? null
+        : (open) => _setOpen(_MapHudPanel.research, open),
+    onSelect: widget.controller.selectTechnology,
+    onRetry: widget.controller.refreshResearch,
+    turnCommand: widget.turnCommand,
+  );
 
   _MapHudPanel? get _effectivePanel {
     if (widget.blocked || _terminal) return null;

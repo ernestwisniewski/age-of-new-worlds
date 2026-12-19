@@ -12,8 +12,26 @@ extension _MapHudContent on _MapHudPanelsState {
             : (open) => _setOpen(_MapHudPanel.objectives, open),
       );
 
+  Widget? _players(_MapHudPanel? panel, bool locked) {
+    if (panel == _MapHudPanel.diplomacy ||
+        ResourcePopup.values.any((kind) => kind.name == panel?.name)) {
+      return null;
+    }
+    return PlayerOverlay(
+      online:
+          widget.controller.networkConnection.phase !=
+          NetworkGameConnectionPhase.inactive,
+      player: widget.scene.player,
+      selectedId: panel == _MapHudPanel.players ? _selectedPlayerId : null,
+      onSelect: locked ? null : _setPlayer,
+      onClose: () => _setPlayer(null),
+      onDiplomacy: locked ? null : _openPlayerDiplomacy,
+    );
+  }
+
   Widget _diplomacy(_MapHudPanel? effectivePanel, bool locked) =>
       DiplomacyOverlay(
+        showTrigger: widget.optionsBuilder == null,
         inspectionScope: (
           widget.scene.player.actorPlayerId,
           widget.scene.player.stamp.revision,

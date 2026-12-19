@@ -11,12 +11,13 @@ final class ClientSettingsScope
     super.key,
   }) : super(notifier: controller);
 
-  static bool isLoadedOf(BuildContext context) =>
+  static ClientSettingsController? maybeControllerOf(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<ClientSettingsScope>()
-          ?.notifier
-          ?.isLoaded ??
-      true;
+          ?.notifier;
+
+  static bool isLoadedOf(BuildContext context) =>
+      maybeControllerOf(context)?.isLoaded ?? true;
 
   static ClientSettings currentSettingsOf(BuildContext context) =>
       context
@@ -26,9 +27,5 @@ final class ClientSettingsScope
       ClientSettings.defaults;
 
   static ClientSettings settingsOf(BuildContext context) =>
-      context
-          .dependOnInheritedWidgetOfExactType<ClientSettingsScope>()
-          ?.notifier
-          ?.settings ??
-      ClientSettings.defaults;
+      maybeControllerOf(context)?.settings ?? ClientSettings.defaults;
 }
