@@ -127,27 +127,63 @@ void main() {
           expect(tester.getTopLeft(finder), Offset(8, y));
           state[key] = button.badgeLabel;
         }
-        final layer =
-            tester.binding.renderViews.single.debugLayer! as OffsetLayer;
+        _checkLiveControls(tester, probe, name);
         final base = '$_output/hud_$name';
-        await tester.runAsync(() async {
-          final image = await layer.toImage(Offset.zero & _size);
-          try {
-            final png = (await image.toByteData(
-              format: ui.ImageByteFormat.png,
-            ))!;
-            await File(
-              '${base}_current.png',
-            ).writeAsBytes(png.buffer.asUint8List());
-            await File('${base}_state.json').writeAsString(jsonEncode(state));
-          } finally {
-            image.dispose();
-          }
-        });
+        await _capture(tester, '${base}_current.png');
+        await tester.runAsync(
+          () => File('${base}_state.json').writeAsString(jsonEncode(state)),
+        );
+        if (name == 'starter') {
+          await probe.tap(const ValueKey('open-settings'));
+          await tester.pumpAndSettle();
+          final panel = find.byKey(const ValueKey('map-options-panel'));
+          expect(tester.getTopLeft(panel), const Offset(60, 86));
+          expect(tester.getSize(panel), const Size(286, 560));
+          await _capture(tester, '$_output/options_current.png');
+        } else if (name == 'dravonia') {
+          await probe.tap(const ValueKey('open-settings'));
+          await tester.tap(find.text('Graphic'));
+          await probe.idle();
+          expect(probe.ready.interaction.viewMode, MapViewMode.graphic);
+          expect(probe.ready.interaction.selectedUnitId, state['selected']);
+          expect(probe.count('endTurn'), 0);
+        }
         expect(tester.takeException(), isNull);
       } finally {
         await probe.close();
       }
+    }
+  });
+}
+
+void _checkLiveControls(
+  WidgetTester tester,
+  NativeTurnAutomationProbe probe,
+  String name,
+) {
+  for (final (index, player) in probe.ready.recipient.participants.indexed) {
+    expect(
+      tester.getCenter(find.byKey(ValueKey('player-circle-${player.id}'))),
+      Offset(358, index == 0 ? 108 : 171.0 + 42 * (index - 1)),
+      reason: '$name portrait ${player.id}',
+    );
+  }
+  for (final key in ['save-game', 'map-view-mode-toggle', 'open-diplomacy']) {
+    expect(find.byKey(ValueKey(key)), findsNothing, reason: name);
+  }
+}
+
+Future<void> _capture(WidgetTester tester, String path) async {
+  final layer = tester.binding.renderViews.single.debugLayer! as OffsetLayer;
+  await tester.runAsync(() async {
+    final image = await layer.toImage(Offset.zero & _size);
+    try {
+      final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+      await File(path).writeAsBytes(
+        png.buffer.asUint8List(png.offsetInBytes, png.lengthInBytes),
+      );
+    } finally {
+      image.dispose();
     }
   });
 }

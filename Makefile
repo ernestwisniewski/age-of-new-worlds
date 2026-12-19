@@ -104,6 +104,11 @@ test-m2-visuals: toolchain-check
 		test/features/objectives/presentation/active_objectives_test.dart \
 		test/features/players/presentation/ \
 		test/features/onboarding/presentation/map_hint_menu_test.dart \
+		test/design_system/widgets/aonw_hud_rail_test.dart \
+		test/features/map/presentation/widgets/map_menu_button_test.dart \
+		test/features/map/presentation/widgets/map_quick_options_test.dart \
+		test/game/city_territory_layer_test.dart \
+		test/game/map_territory_glow_cache_test.dart \
 		test/features/map/presentation/widgets/map_hud_landscape_test.dart \
 		test/features/map/presentation/widgets/map_selection_gameplay_test.dart \
 		test/features/research/infrastructure/native_research_smoke_test.dart \

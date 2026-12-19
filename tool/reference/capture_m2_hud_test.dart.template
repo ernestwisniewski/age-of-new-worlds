@@ -295,7 +295,30 @@ void main() {
         find.byKey(_key),
       );
       expect(layer.size, _size);
-      await tester.runAsync(() => _compare(layer, name));
+      await tester.runAsync(
+        () => _compare(layer, name, (data['participants'] as List).length),
+      );
+      if (name == 'starter') {
+        await tester.tap(find.byKey(const Key('gameOptions.optionsButton')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 350));
+        final panel = find.byKey(const Key('gameOptions.panelViewport'));
+        expect(tester.getTopLeft(panel), const Offset(60, 86));
+        expect(tester.getSize(panel).width, 286);
+        await tester.runAsync(() async {
+          final image = await layer.toImage();
+          try {
+            final png = (await image.toByteData(
+              format: ui.ImageByteFormat.png,
+            ))!;
+            await File(
+              '$_out/options_archive.png',
+            ).writeAsBytes(Uint8List.sublistView(png));
+          } finally {
+            image.dispose();
+          }
+        });
+      }
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
@@ -346,7 +369,11 @@ void _checkHud(WidgetTester tester, _Json data, String saveId) {
 
 // A one-channel difference counts as a changed pixel. The full viewport and
 // the two fixed-height bands include any terrain visible between controls.
-Future<void> _compare(RenderRepaintBoundary layer, String name) async {
+Future<void> _compare(
+  RenderRepaintBoundary layer,
+  String name,
+  int players,
+) async {
   final base = '$_out/hud_$name';
   final codec = await ui.instantiateImageCodec(
     await File('${base}_current.png').readAsBytes(),
@@ -368,6 +395,9 @@ Future<void> _compare(RenderRepaintBoundary layer, String name) async {
       ('bottom', 0, 644, current.width, current.height),
       ('resources', 110, 8, 380, 48),
       ('players', 334, 84, 382, 191),
+      ('roster', 334, 84, 382, 192 + (players - 2) * 42),
+      ('rail', 8, 86, 56, 398),
+      ('exposed', 8, 402, 148, 534),
       ('hints', 37, 145, 55, 163),
       ('objectives', 37, 193, 55, 211),
       ('selection', 130, 370, 260, 457),
