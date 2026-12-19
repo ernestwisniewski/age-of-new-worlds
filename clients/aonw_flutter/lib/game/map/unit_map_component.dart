@@ -236,17 +236,12 @@ final class MapUnitComponent extends PositionComponent
     if (!mapCanvasClipBounds(canvas).overlaps(_visualBounds)) return;
     _paintCount++;
     const center = ui.Offset(_diameter / 2, _diameter / 2);
-    canvas
-      ..save()
-      ..translate(center.dx, center.dy)
-      ..scale(_density.spriteScale)
-      ..translate(-center.dx, -center.dy);
     _shadows.paintUnit(
       canvas,
       center: center,
       compact: _onCity || _visual.workBadgeLabel != null,
+      spriteScale: _density.spriteScale,
     );
-    canvas.restore();
     final size = _spriteSize;
     final destination = ui.Rect.fromCenter(
       center: ui.Offset(

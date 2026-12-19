@@ -113,10 +113,17 @@ final class MapUnitMarkerDetails {
     bool attackTarget = false,
     double pulse = 0,
   }) {
+    // Keep the original marker's local coordinates for rounded corners.
+    // The map component has a larger hit area than the 32 px marker.
+    const badgeOrigin = ui.Offset(16, 16);
+    final dy = center.dy - badgeOrigin.dy;
+    canvas
+      ..save()
+      ..translate(center.dx - badgeOrigin.dx, dy);
     _paintStatusBars(
       canvas,
-      center: center,
-      top: statusTop,
+      center: badgeOrigin,
+      top: statusTop - dy,
       width: statusWidth,
       unit: unit,
       ownerColor: ownerColor,
@@ -124,6 +131,7 @@ final class MapUnitMarkerDetails {
       activeColor: attackTarget ? MapPalette.unitDanger : MapPalette.unitGold,
       pulse: pulse,
     );
+    canvas.restore();
     if (showState || selected || attackTarget) {
       _paintStateBadge(
         canvas,

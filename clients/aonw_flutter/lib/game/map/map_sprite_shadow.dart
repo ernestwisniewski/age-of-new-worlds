@@ -2,57 +2,48 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 
-/// Two map-owned textures retain diffuse shadows; contact stays pixel precise.
+/// Retain the three draw operations together. A flattened texture would
+/// resample the blur and blend its translucent edges twice at fractional zoom.
 final class MapSpriteShadowCache {
-  static const _density = 1;
-  static const _bounds = ui.Rect.fromLTWH(-48, -24, 96, 72);
-  final _images = <bool, ui.Image>{};
-  final _paint = ui.Paint()..filterQuality = ui.FilterQuality.low;
+  final _pictures = <bool, ui.Picture>{};
+  double _spriteScale = 1;
+  ui.Offset _center = ui.Offset.zero;
 
   @visibleForTesting
-  int get debugImageCount => _images.length;
+  int get debugPictureCount => _pictures.length;
 
   void paintUnit(
     ui.Canvas canvas, {
     required ui.Offset center,
     required bool compact,
+    required double spriteScale,
   }) {
-    final image = _images.putIfAbsent(compact, () => _build(compact));
-    canvas.drawImageRect(
-      image,
-      ui.Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
-      _bounds.shift(center),
-      _paint,
-    );
-    MapSpriteShadow._paintContact(
-      canvas,
-      MapSpriteShadow._rect(center, compact),
-    );
+    // Every unit layer paints around a shared local anchor. Keep the anchor in
+    // the recorded geometry so a second translation cannot round its pixels.
+    if (_spriteScale != spriteScale || _center != center) {
+      clear();
+      _spriteScale = spriteScale;
+      _center = center;
+    }
+    canvas.drawPicture(_pictures.putIfAbsent(compact, () => _build(compact)));
   }
 
   void clear() {
-    for (final image in _images.values) {
-      image.dispose();
+    for (final picture in _pictures.values) {
+      picture.dispose();
     }
-    _images.clear();
+    _pictures.clear();
   }
 
-  ui.Image _build(bool compact) {
+  ui.Picture _build(bool compact) {
     final recorder = ui.PictureRecorder();
-    final canvas = ui.Canvas(recorder)
-      ..scale(_density.toDouble())
-      ..translate(-_bounds.left, -_bounds.top);
-    MapSpriteShadow._paintDiffuse(
-      canvas,
-      MapSpriteShadow._rect(ui.Offset.zero, compact),
+    MapSpriteShadow.paintUnit(
+      ui.Canvas(recorder),
+      center: _center,
+      compact: compact,
+      spriteScale: _spriteScale,
     );
-    final picture = recorder.endRecording();
-    final image = picture.toImageSync(
-      (_bounds.width * _density).toInt(),
-      (_bounds.height * _density).toInt(),
-    );
-    picture.dispose();
-    return image;
+    return recorder.endRecording();
   }
 }
 
@@ -66,17 +57,19 @@ abstract final class MapSpriteShadow {
     ui.Canvas canvas, {
     required ui.Offset center,
     required bool compact,
+    required double spriteScale,
   }) {
-    final rect = _rect(center, compact);
+    // Strategic zoom scales the footprint about its own center. Keep the
+    // contact offset and blur radii in world units.
+    final rect = ui.Rect.fromCenter(
+      center: center.translate(0, compact ? 7 : 9),
+      width: (compact ? 18 : 24) * spriteScale,
+      height: (compact ? 6 : 8) * spriteScale,
+    );
     _paintDiffuse(canvas, rect);
     _paintContact(canvas, rect);
   }
 
-  static ui.Rect _rect(ui.Offset center, bool compact) => ui.Rect.fromCenter(
-    center: center.translate(0, compact ? 7 : 9),
-    width: compact ? 18 : 24,
-    height: compact ? 6 : 8,
-  );
   static void _paintDiffuse(ui.Canvas canvas, ui.Rect rect) {
     canvas
       ..drawOval(
