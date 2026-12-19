@@ -300,7 +300,8 @@ web-setup:
 	@cd $(RUST_WORKSPACE) && rustup target add wasm32-unknown-unknown
 
 engine-web-build:
-	@cd $(RUST_WORKSPACE) && $(CARGO) build --locked --release --lib -p aonw_flutter \
+	@cd $(RUST_WORKSPACE) && CARGO_PROFILE_RELEASE_STRIP=symbols $(CARGO) build \
+		--locked --release --lib -p aonw_flutter \
 		--target wasm32-unknown-unknown --target-dir "$(WEB_CARGO_DIR)"
 
 BUILD_FLUTTER_WEB = python3 -B tool/build_web.py --flutter "$(FLUTTER)" \

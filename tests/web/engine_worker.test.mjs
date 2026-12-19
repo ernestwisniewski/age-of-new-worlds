@@ -120,6 +120,9 @@ test('compiled worker opens the starter map and exports a save', {
     { type: 'exportSave' },
   ].map((request) => JSON.stringify({ apiVersion, request }));
   const bytes = readFileSync(join(webDir, 'aonw_engine.wasm'));
+  const module = await WebAssembly.compile(bytes);
+  assert.equal(WebAssembly.Module.customSections(module, 'name').length, 0,
+    'The release engine should omit the Rust symbol table');
   const replies = await exchange(['init', ...requests, 'close'], WebAssembly, async () =>
     new Response(bytes, { headers: { 'Content-Type': 'application/wasm' } }));
   assert.deepEqual(JSON.parse(replies.shift()), { clientApiVersion: apiVersion, buildIdentity });
