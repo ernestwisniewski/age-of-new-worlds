@@ -19,6 +19,27 @@ The reviewed baseline is `engine/quality/performance_baseline.json`. Generate a
 candidate with `make engine-performance-snapshot`; never install it without
 reviewing why each changed signature or ceiling differs.
 
+### Movement and attack queries, 2026-12-19
+
+The comparison used the same Rust 1.97.1 toolchain and 300 workloads at
+three revisions. The API 51 revision `68b8ef24` passed the previous baseline.
+The pre-migration revision for this change, `171aeed1` (API 53), already
+differed in 133 signatures. The new [query contract](multiplayer-protocol.md#movement-and-attack-queries)
+at `31065470` (API 54) changes only the 97 versioned JSON signatures and six
+activity responses relative to API 53. Each reachability response shrinks
+by 29 bytes. Allocations, allocated bytes, sample counts and work counters
+are identical to API 53.
+
+The earlier [city founding history](engine-persistence.md#city-founding-history)
+added a sequence to the state digest of new worlds. This accounts for the
+other 30 signatures shared by API 53 and 54. Twelve runtime scenarios
+include the state stamp and 18 AI scenarios include it in plan fingerprints.
+The three stale-revision dispatch cases already required 24 extra bytes each
+at `171aeed1`, consistent with the new optional vector in the game state.
+They made the same number of allocations at 1, 64 and 512 units as before.
+The revised baseline raises only these three byte limits, lowers the three
+reachability payload limits and keeps every other limit and sample floor.
+
 ### Recipient facts and replay receipts, 2026-12-18
 
 Client API 51 moves artwork selection and HUD policy to Flutter. Against API
