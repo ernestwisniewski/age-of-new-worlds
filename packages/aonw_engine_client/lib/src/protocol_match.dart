@@ -81,7 +81,7 @@ final class AonwAiPlayer {
     required this.difficulty,
     required this.persona,
     required int seed,
-  }) : seed = _requireSigned64(seed, 'seed');
+  }) : seed = _requireSeed(seed);
 
   final AonwAiStrategyId strategyId;
   final AonwAiDifficulty difficulty;
@@ -340,9 +340,13 @@ int _requireColor(int value) {
   return value;
 }
 
-int _requireSigned64(int value, String name) {
-  if (value < -0x8000000000000000 || value > 0x7fffffffffffffff) {
-    throw ArgumentError.value(value, name, 'must fit signed 64-bit');
+// Native Dart ints already fit i64. Keep generated matches portable across
+// both browser builds, including JavaScript's exact integer range.
+int _requireSeed(int value) {
+  const web = bool.fromEnvironment('dart.library.js_interop');
+  const maxSafe = 9007199254740991;
+  if (web && (value < -maxSafe || value > maxSafe)) {
+    throw ArgumentError.value(value, 'seed', 'not an exact web integer');
   }
   return value;
 }

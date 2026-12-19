@@ -1,4 +1,4 @@
-//! Stable C ABI for the Flutter Native Assets adapter.
+//! Shared session ABI for the Flutter native adapter and Wasm worker.
 
 #![deny(unsafe_op_in_unsafe_fn)]
 
@@ -43,6 +43,31 @@ pub extern "C" fn aonw_flutter_build_identity_len() -> usize {
 #[unsafe(no_mangle)]
 pub extern "C" fn aonw_flutter_build_identity_data() -> *const u8 {
     BUILD_IDENTITY.as_ptr()
+}
+
+/// Reserves writable request bytes in this worker's Wasm memory.
+///
+/// The returned range lives until the next reservation or worker shutdown.
+/// The worker copies UTF-8 bytes here before calling the synchronous session
+/// dispatcher. A null result means the requested allocation failed.
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+#[allow(unsafe_code)]
+#[unsafe(no_mangle)]
+pub extern "C" fn aonw_flutter_web_input(len: usize) -> *mut u8 {
+    use std::cell::RefCell;
+
+    thread_local! {
+        static INPUT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
+    }
+
+    INPUT.with_borrow_mut(|bytes| {
+        let additional = len.saturating_sub(bytes.len());
+        if bytes.try_reserve_exact(additional).is_err() {
+            return std::ptr::null_mut();
+        }
+        bytes.resize(len, 0);
+        bytes.as_mut_ptr()
+    })
 }
 
 /// Allocates an independent local session.

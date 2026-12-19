@@ -132,8 +132,8 @@
   },
   "unsafeAllowlist": {
     "engine/crates/aonw_flutter/src/lib.rs": {
-      "occurrences": 29,
-      "normalizedLineSha256": "1f6b5d4ce1f6241dba4cd4e1ce8684e4c2d884ef4d91415b0becf754f13fb63e"
+      "occurrences": 30,
+      "normalizedLineSha256": "1ed131b04031aa5c7470b2ceb27637b9dd28c60f8b26e784b65186d4b9ce09c0"
     },
     "engine/crates/aonw_godot/src/lib.rs": {
       "occurrences": 1,
