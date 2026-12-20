@@ -1,9 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
-import '../../../design_system/widgets/aonw_button.dart';
 import '../../../design_system/widgets/aonw_gold_divider.dart';
+import '../../../design_system/widgets/aonw_modal_action.dart';
 import '../../../design_system/widgets/aonw_modal_heading.dart';
 import '../../../design_system/widgets/aonw_modal_surface.dart';
 import '../../../l10n/l10n.dart';
@@ -176,7 +178,7 @@ final class CombatPreviewDialog extends StatelessWidget {
       );
 
   Widget _diamond() => Transform.rotate(
-    angle: 0.785398,
+    angle: math.pi / 4,
     child: const ColoredBox(
       color: AonwColorTokens.brand,
       child: SizedBox.square(dimension: 4),
@@ -206,27 +208,26 @@ final class CombatPreviewDialog extends StatelessWidget {
   );
 
   Widget _actions(BuildContext context) => Wrap(
-    alignment: WrapAlignment.end,
+    alignment: WrapAlignment.center,
     spacing: 8,
     runSpacing: 8,
     children: [
-      AonwButton(
-        key: const ValueKey('cancel-combat-preview'),
-        variant: AonwButtonVariant.quiet,
-        label: context.aonwL10n.combatCancelAttack,
+      AonwModalAction(
+        buttonKey: const ValueKey('cancel-combat-preview'),
+        label: context.aonwL10n.cancelDialog.toUpperCase(),
         onPressed: canCancel ? onCancel : null,
       ),
       CombatConfirmation(
-        buttonKey: const ValueKey('confirm-combat-preview'),
-        icon: null,
         state: state,
-        label: state.preview?.target.kind == CombatTargetKindView.city
-            ? context.aonwL10n.turnText(
-                state.cityConquestAction == CityConquestActionView.capture
-                    ? 'combatCapture'
-                    : 'combatDestroy',
-              )
-            : context.aonwL10n.turnText('combatConfirm'),
+        dialogLabel: state.preview?.target.kind == CombatTargetKindView.city
+            ? context.aonwL10n
+                  .turnText(
+                    state.cityConquestAction == CityConquestActionView.capture
+                        ? 'combatCapture'
+                        : 'combatDestroy',
+                  )
+                  .toUpperCase()
+            : context.aonwL10n.turnText('combatConfirm').toUpperCase(),
         enabled: enabled,
         onConfirm: onConfirm,
       ),

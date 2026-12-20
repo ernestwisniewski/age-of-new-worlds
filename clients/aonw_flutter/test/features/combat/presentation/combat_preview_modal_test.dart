@@ -1,5 +1,4 @@
 import 'package:aonw_flutter/design_system/aonw_theme.dart';
-import 'package:aonw_flutter/design_system/widgets/aonw_button.dart';
 import 'package:aonw_flutter/features/combat/application/combat_state.dart';
 import 'package:aonw_flutter/features/combat/presentation/combat_preview_dialog.dart';
 import 'package:aonw_flutter/features/combat/presentation/combat_preview_modal_host.dart';
@@ -117,7 +116,7 @@ void main() {
     expect(choice.onSelectionChanged, isNull);
     expect(
       tester
-          .widget<AonwButton>(
+          .widget<TextButton>(
             find.byKey(const ValueKey('confirm-combat-preview')),
           )
           .onPressed,
@@ -173,7 +172,9 @@ void main() {
         await fixture.pump(tester, size: size, scale: scale);
         expect(find.textContaining('defender-city'), findsNothing);
         expect(find.text('Preview City'), findsOneWidget);
-        expect(find.text('Przejmij miasto'), findsNWidgets(2));
+        expect(find.text('Przejmij miasto'), findsOneWidget);
+        expect(find.text('PRZEJMIJ MIASTO'), findsOneWidget);
+        expect(find.text('ANULUJ'), findsOneWidget);
         expect(find.text('Zniszcz miasto'), findsOneWidget);
         final destroy = find.text('Zniszcz miasto');
         await tester.ensureVisible(destroy);
@@ -233,7 +234,7 @@ void main() {
     (tester) async {
       final fixture = _ModalFixture();
       await fixture.pump(tester);
-      final button = tester.widget<AonwButton>(
+      final button = tester.widget<TextButton>(
         find.byKey(const ValueKey('confirm-combat-preview')),
       );
       final stamp = fixture.player.stamp;
@@ -300,7 +301,7 @@ void main() {
         find.byKey(const ValueKey('combat-preview-modal')),
         findsOneWidget,
       );
-      final button = tester.widget<AonwButton>(
+      final button = tester.widget<TextButton>(
         find.byKey(const ValueKey('confirm-combat-preview')),
       );
       button.onPressed!();
@@ -317,7 +318,7 @@ void main() {
     final fixture = _ModalFixture();
     await fixture.pump(tester);
     final oldConfirm = tester
-        .widget<AonwButton>(
+        .widget<TextButton>(
           find.byKey(const ValueKey('confirm-combat-preview')),
         )
         .onPressed!;

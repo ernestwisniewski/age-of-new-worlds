@@ -37,7 +37,7 @@ final class CombatPanel extends StatelessWidget {
         if (inDialog)
           CombatSectionTitle(
             icon: AonwToolbarIconData.info,
-            title: l10n.turnText('combatTitle'),
+            title: l10n.combatPreviewAdvantageTitle,
           )
         else ...[
           const SizedBox(height: AonwSpacing.md),
@@ -145,6 +145,7 @@ final class _CombatPreview extends StatelessWidget {
           _line(stats(l10n.combatAttackerLabel, preview.attacker)),
           _line(stats(l10n.combatDefenderLabel, preview.defender)),
           _line('${l10n.turnText('combatDistance')}: ${preview.distance}'),
+          ..._modifiers(l10n),
         ] else ...[
           Text('${l10n.turnText('combatTarget')}: ${preview.target.id}'),
           Text('${l10n.turnText('combatDistance')}: ${preview.distance}'),
@@ -167,7 +168,39 @@ final class _CombatPreview extends StatelessWidget {
     );
   }
 
-  Widget _line(String text) => Row(
+  List<Widget> _modifiers(AonwLocalizations l10n) => [
+    if (preview.attacker.modifiers.isEmpty &&
+        preview.defender.modifiers.isEmpty)
+      _line(l10n.combatPreviewNoSourcesLine),
+    for (final modifier in preview.attacker.modifiers)
+      _modifier(l10n, l10n.combatAttackerLabel, modifier),
+    for (final modifier in preview.defender.modifiers)
+      _modifier(l10n, l10n.combatDefenderLabel, modifier),
+  ];
+
+  Widget _modifier(
+    AonwLocalizations l10n,
+    String role,
+    CombatModifierView modifier,
+  ) {
+    final stat = switch (modifier.target) {
+      CombatStatTargetView.attack => l10n.eventCombatStatAttack,
+      CombatStatTargetView.defense => l10n.eventCombatStatDefense,
+      CombatStatTargetView.hitPoints => l10n.eventCombatStatHp,
+    };
+    final source = l10n.combatModifierSource(modifier.kind.name);
+    final delta = modifier.delta;
+    return _line(
+      '$role · $source: $stat ${delta > 0 ? '+' : ''}$delta',
+      accent: delta > 0
+          ? AonwColorTokens.success
+          : delta < 0
+          ? AonwColorTokens.danger
+          : null,
+    );
+  }
+
+  Widget _line(String text, {Color? accent}) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Padding(
@@ -184,7 +217,7 @@ final class _CombatPreview extends StatelessWidget {
         child: Text(
           text,
           style: AonwTextStyles.bodySmall.copyWith(
-            color: AonwColorTokens.textPrimary,
+            color: accent ?? AonwColorTokens.textPrimary,
             height: 1.18,
           ),
         ),

@@ -1,4 +1,3 @@
-import 'package:aonw_flutter/design_system/widgets/aonw_button.dart';
 import 'package:aonw_flutter/design_system/widgets/aonw_toolbar_button.dart';
 import 'package:aonw_flutter/features/combat/read_model/combat_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
@@ -190,7 +189,7 @@ void main() {
       final fixture = AttackToolbarFixture();
       await fixture.pump(tester);
       await fixture.preview(tester);
-      final button = tester.widget<AonwButton>(
+      final button = tester.widget<TextButton>(
         find.byKey(const ValueKey('confirm-combat-preview')),
       );
       button.onPressed!();
@@ -209,7 +208,7 @@ void main() {
       await fixture.pump(tester);
       await fixture.preview(tester);
       final oldConfirm = tester
-          .widget<AonwButton>(
+          .widget<TextButton>(
             find.byKey(const ValueKey('confirm-combat-preview')),
           )
           .onPressed!;
@@ -224,7 +223,7 @@ void main() {
       );
       expect(
         tester
-            .widget<AonwButton>(
+            .widget<TextButton>(
               find.byKey(const ValueKey('confirm-combat-preview')),
             )
             .onPressed,
@@ -241,7 +240,7 @@ void main() {
       expect(fixture.controller.canConfirmCombat, isTrue);
       expect(
         tester
-            .widget<AonwButton>(
+            .widget<TextButton>(
               find.byKey(const ValueKey('confirm-combat-preview')),
             )
             .onPressed,
