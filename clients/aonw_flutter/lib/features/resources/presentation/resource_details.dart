@@ -5,6 +5,7 @@ import 'victory_status_copy.dart';
 
 part 'resource_economy_details.dart';
 part 'resource_progress_details.dart';
+part 'strategic_resource_summary.dart';
 
 typedef ResourceDetail = ({String label, String value, bool warning});
 
@@ -26,7 +27,7 @@ List<ResourceSection> resourceSections(
   ResourcePopup.science => _scienceSections(player, l10n),
   ResourcePopup.stability => _stabilitySections(player, l10n),
   ResourcePopup.gold => _goldSections(player, l10n),
-  ResourcePopup.resources => _singleSection(_strategicDetails(player, l10n)),
+  ResourcePopup.resources => _strategicSections(player, l10n),
   ResourcePopup.turn => _singleSection(_turnDetails(player, l10n)),
   ResourcePopup.victory => _singleSection(_victoryDetails(player, l10n)),
 };

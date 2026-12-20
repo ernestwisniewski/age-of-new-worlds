@@ -14,6 +14,62 @@ import 'strategic_resource_fixture.dart';
 part 'strategic_resource_golden_tests.dart';
 
 void main() {
+  testWidgets(
+    'summary keeps the map visible and links projected city deposits',
+    (tester) async {
+      final cities = <String>[];
+      await _pumpInventory(tester, onCity: cities.add, openDetails: false);
+      final panel = find.byKey(const ValueKey('resource-details-resources'));
+      expect(tester.getRect(panel).width, 330);
+      expect(tester.getRect(panel).topRight, const Offset(1012, 50));
+      expect(
+        find.byKey(const ValueKey('strategic-inventory-scroll')),
+        findsNothing,
+      );
+      expect(find.text('Iron'), findsOneWidget);
+      expect(find.text('×2'), findsOneWidget);
+      expect(find.text('Iron · Net / turn'), findsOneWidget);
+      expect(find.text('+5'), findsOneWidget);
+      expect(find.text('Oil · Stored'), findsOneWidget);
+      expect(find.text('Uranium'), findsNothing);
+      expect(find.text('Unmet player'), findsNothing);
+      final source = find.text('Warszawa · Iron');
+      await tester.ensureVisible(source);
+      await tester.pumpAndSettle();
+      await tester.tap(source);
+      expect(cities, ['warsaw']);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('opening the economy replaces the phone summary with a modal', (
+    tester,
+  ) async {
+    final navigation = MapGamepadNavigation(
+      onOwnerChanged: () {},
+      returnToMap: () {},
+    );
+    addTearDown(navigation.dispose);
+    await _pumpInventory(
+      tester,
+      size: const Size(390, 844),
+      openDetails: false,
+      navigation: navigation,
+    );
+    final handle = find.byKey(const ValueKey('resource-sheet-handle'));
+    expect(handle, findsOneWidget);
+    expect(navigation.hasModal, isFalse);
+    await _openInventory(tester);
+    expect(navigation.hasModal, isTrue);
+    expect(handle, findsNothing);
+    expect(find.byKey(const ValueKey('open-strategic-economy')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('strategic-resource-uranium')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('inventory preserves authoritative values and navigation IDs', (
     tester,
   ) async {
@@ -133,6 +189,7 @@ void main() {
 
 Future<void> _pumpInventory(
   WidgetTester tester, {
+  bool openDetails = true,
   String locale = 'en',
   Size size = const Size(1024, 768),
   double scale = 1,
@@ -173,5 +230,14 @@ Future<void> _pumpInventory(
       ),
     ),
   );
+  await tester.pumpAndSettle();
+  if (openDetails) await _openInventory(tester);
+}
+
+Future<void> _openInventory(WidgetTester tester) async {
+  final open = find.byKey(const ValueKey('open-strategic-economy'));
+  await tester.ensureVisible(open);
+  await tester.pumpAndSettle();
+  await tester.tap(open);
   await tester.pumpAndSettle();
 }

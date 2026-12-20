@@ -22,10 +22,19 @@ void _goldens() {
     testWidgets('${sample.name} inventory golden', (tester) async {
       await _pumpInventory(
         tester,
+        openDetails: false,
         size: sample.size,
         locale: sample.locale,
         scale: sample.scale,
       );
+      expect(tester.takeException(), isNull);
+      if (sample.name == 'phone' || sample.name == 'desktop') {
+        await expectLater(
+          find.byKey(const ValueKey('inventory-golden')),
+          matchesGoldenFile('goldens/inventory_summary_${sample.name}.png'),
+        );
+      }
+      await _openInventory(tester);
       expect(tester.takeException(), isNull);
       await expectLater(
         find.byKey(const ValueKey('inventory-golden')),

@@ -120,32 +120,3 @@ List<ResourceSection> _stabilitySections(
     ),
   ];
 }
-
-List<ResourceDetail> _strategicDetails(
-  PlayerMapView player,
-  AonwLocalizations l10n,
-) => [
-  for (final resource in player.economy.strategicResourceShortages)
-    _detail(l10n, 'shortage', l10n.presentationName(resource.name)),
-  for (final stock in player.economy.strategicResourceStockpile)
-    (
-      label:
-          '${l10n.presentationName(stock.resource.name)} · ${l10n.resourceText('stockpile')}',
-      warning: false,
-      value: '${stock.amount}',
-    ),
-  for (final output in player.economy.strategicResourceOutput)
-    (
-      label:
-          '${l10n.presentationName(output.resource.name)} · ${l10n.resourceText('output')}',
-      warning: false,
-      value: signedResourceAmount(output.amount),
-    ),
-  for (final source in player.economy.strategicResourceSources)
-    (
-      label:
-          '${_cityName(player, source.cityId, l10n)} · ${l10n.presentationName(source.improvement.name)} · ${l10n.presentationName(source.resource.name)}',
-      warning: false,
-      value: signedResourceAmount(source.amountPerTurn),
-    ),
-];

@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_hud_surface.dart';
+import '../../../design_system/widgets/aonw_modal_heading.dart';
+import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../../diplomacy/read_model/diplomacy_view.dart';
 import '../../map/read_model/player_map_view.dart';
@@ -38,7 +40,7 @@ final class StrategicResourcePanel extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: AonwHudSurface(
         key: const ValueKey('resource-details-resources'),
-        elevation: AonwHudElevation.raised,
+        elevation: AonwHudElevation.modal,
         opaque: opaque,
         semanticLabel: context.aonwL10n.resourceInventoryText('title'),
         child: Column(
@@ -81,22 +83,24 @@ final class _InventoryHeader extends StatelessWidget {
           child: ResourceIcon(
             kind: ResourcePopup.resources,
             color: AonwColorTokens.brandLight,
-            size: 28,
+            size: 20,
           ),
         ),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l10n.resourceInventoryText('title'),
-                style: Theme.of(context).textTheme.titleLarge,
+              AonwModalHeading(
+                label: l10n.resourceInventoryText('title'),
+                accent: AonwColorTokens.brand,
+                wrap: true,
               ),
               const SizedBox(height: 4),
               Text(
                 attention == 0
                     ? l10n.resourceInventoryText('healthy')
                     : l10n.resourceInventoryAttention(attention),
+                style: AonwTextStyles.bodySmall,
               ),
             ],
           ),
@@ -106,7 +110,11 @@ final class _InventoryHeader extends StatelessWidget {
           autofocus: true,
           tooltip: l10n.resourceText('close'),
           onPressed: onClose,
-          icon: const Icon(Icons.close),
+          icon: const AonwToolbarIcon(
+            AonwToolbarIconData.close,
+            color: AonwColorTokens.brandLight,
+            size: 18,
+          ),
         ),
       ],
     );
@@ -165,9 +173,7 @@ final class _InventorySection extends StatelessWidget {
             header: true,
             child: Text(
               context.aonwL10n.resourceInventoryText(name),
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(color: accent),
+              style: AonwTextStyles.sectionHeader.copyWith(color: accent),
             ),
           ),
           const Divider(),

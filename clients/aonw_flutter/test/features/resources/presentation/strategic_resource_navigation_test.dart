@@ -113,5 +113,9 @@ Future<(MapPresentationController, FakeGameSession)> _mount(
   await tester.ensureVisible(resources);
   await tester.tap(resources);
   await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const ValueKey('open-strategic-economy')));
+  await tester.pumpAndSettle();
+  expect(session.cityCommandCalls, 0);
+  expect(session.diplomacyCommandCalls, 0);
   return (controller, session);
 }
