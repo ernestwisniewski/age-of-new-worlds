@@ -38,7 +38,11 @@ void main() {
       final details = find.byKey(const ValueKey('production-target-details'));
       expect(details, findsOneWidget);
       expect(
-        find.descendant(of: details, matching: find.text('cost: 18')),
+        find.descendant(of: details, matching: find.text('LOCKED')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: details, matching: find.text('18 prod.')),
         findsOneWidget,
       );
       expect(
@@ -72,6 +76,77 @@ void main() {
   );
 
   testWidgets(
+    'active production keeps the current forecast in the four detail chips',
+    (tester) async {
+      await tester.pumpWidget(bannerApp(options: bannerOptions(), modal: true));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Details: Workshop').last);
+      await tester.pumpAndSettle();
+      final panel = find.byKey(const ValueKey('production-target-details'));
+      for (final text in [
+        'In progress',
+        '100 prod.',
+        '37/100 • 11 turns',
+        '7 prod./turn',
+      ]) {
+        expect(
+          find.descendant(of: panel, matching: find.text(text)),
+          findsOneWidget,
+        );
+      }
+      expect(
+        find.descendant(of: panel, matching: find.text('Available')),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets(
+    'unit details show movement before combat and compare combat stats on one scale',
+    (tester) async {
+      const size = Size(1024, 768);
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        bannerApp(
+          options: detailsOptions(
+            const UnitProductionTargetView(VisibleUnitKind.warrior),
+          ),
+          modal: true,
+          size: size,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.help_outline));
+      await tester.pumpAndSettle();
+      final panel = find.byKey(const ValueKey('production-target-details'));
+      Finder value(String text) =>
+          find.descendant(of: panel, matching: find.text(text));
+      final combat = tester.getTopLeft(value('2 → 3 (+1)')).dy;
+      for (final text in [
+        'Available',
+        '18 prod.',
+        '2 tiles/turn',
+        '0/18 • 6 turns',
+        '3 prod./turn',
+      ]) {
+        expect(tester.getBottomLeft(value(text)).dy, lessThan(combat));
+      }
+      expect(value('2 → 3 (+1)'), findsOneWidget);
+      final bars = find.descendant(
+        of: panel,
+        matching: find.byType(FractionallySizedBox),
+      );
+      expect(
+        tester
+            .widgetList<FractionallySizedBox>(bars)
+            .map((bar) => bar.widthFactor),
+        containsAllInOrder([0.3, 0.1, 1.0, 0.1]),
+      );
+    },
+  );
+
+  testWidgets(
     'inspection reads refreshed options and resets for another city',
     (tester) async {
       const target = BuildingProductionTargetView('workshop');
@@ -83,7 +158,7 @@ void main() {
       await tester.pumpAndSettle();
       final details = find.byKey(const ValueKey('production-target-details'));
       expect(
-        find.descendant(of: details, matching: find.text('cost: 18')),
+        find.descendant(of: details, matching: find.text('18 prod.')),
         findsOneWidget,
       );
       await tester.pumpWidget(
@@ -91,10 +166,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.descendant(of: details, matching: find.text('cost: 27')),
+        find.descendant(of: details, matching: find.text('27 prod.')),
         findsOneWidget,
       );
-      expect(find.text('cost: 18'), findsNothing);
+      expect(find.text('18 prod.'), findsNothing);
       await tester.pumpWidget(
         bannerApp(
           options: detailsOptions(target, cityId: 'another-city'),

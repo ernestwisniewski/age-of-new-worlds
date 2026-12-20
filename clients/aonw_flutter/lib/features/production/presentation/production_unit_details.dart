@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../read_model/production_details_view.dart';
 import '../read_model/production_view.dart';
 import 'production_detail_copy.dart';
@@ -71,43 +72,46 @@ final class ProductionUnitDetails extends StatelessWidget {
         copy.l10n.eventCombatStatAttack,
         base.attack,
         effective.attack,
-        AonwColorTokens.brand,
+        AonwColorTokens.danger,
+        AonwToolbarIconData.attack,
       ),
       (
         copy.l10n.eventCombatStatDefense,
         base.defense,
         effective.defense,
         AonwColorTokens.info,
+        AonwToolbarIconData.defense,
       ),
       (
         copy.l10n.eventCombatStatHp,
         base.hitPoints,
         effective.hitPoints,
         AonwColorTokens.success,
+        AonwToolbarIconData.checkCircle,
       ),
       (
         copy.l10n.eventCombatStatRange,
         base.range,
         effective.range,
-        AonwColorTokens.resourcesAccent,
+        AonwColorTokens.scienceAccent,
+        AonwToolbarIconData.visibility,
       ),
     ];
     return ProductionDetailSection(
       title: copy.l10n.unitDetailsCombat,
+      framed: true,
       children: [
-        Text(
-          '${copy.text(ProductionDetailText.base)} → ${copy.text(ProductionDetailText.effective)}',
-          style: AonwTextStyles.bodySmall,
-        ),
-        for (final row in rows)
-          ProductionDetailComparison(
-            label: row.$1,
-            before: row.$2,
-            after: row.$3,
-            color: row.$4,
-            beforeLabel: copy.text(ProductionDetailText.base),
-            afterLabel: copy.text(ProductionDetailText.effective),
+        if (rows.any((row) => row.$2 != row.$3))
+          Text(
+            '${copy.text(ProductionDetailText.base)} → ${copy.text(ProductionDetailText.effective)}',
+            style: AonwTextStyles.bodySmall,
           ),
+        ...productionComparisonRows(
+          rows,
+          compact: true,
+          beforeLabel: copy.text(ProductionDetailText.base),
+          afterLabel: copy.text(ProductionDetailText.effective),
+        ),
       ],
     );
   }
@@ -115,9 +119,6 @@ final class ProductionUnitDetails extends StatelessWidget {
   Widget _logistics(ProductionDetailCopy copy) => ProductionDetailSection(
     title: copy.l10n.technologyDetailsEffects,
     children: [
-      ProductionDetailLine(
-        '${copy.text(ProductionDetailText.movement)}: ${copy.number(effects.maximumMovementUnits / 2)}',
-      ),
       ProductionDetailLine(
         '${copy.text(ProductionDetailText.upkeep)}: ${copy.number(effects.baseUpkeep)}',
       ),

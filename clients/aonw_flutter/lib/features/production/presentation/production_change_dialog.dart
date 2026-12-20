@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_gold_divider.dart';
+import '../../../design_system/widgets/aonw_modal_action.dart';
 import '../../../design_system/widgets/aonw_modal_surface.dart';
 import '../../../l10n/l10n.dart';
 
@@ -151,49 +152,18 @@ final class ProductionChangeDialog extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: [
-        _action(l10n.cancelDialog.toUpperCase(), onCancel, primary: false),
-        _action(l10n.cityProductionChangeAction, onConfirm, primary: true),
+        AonwModalAction(
+          buttonKey: const ValueKey('production-change-cancel'),
+          label: l10n.cancelDialog.toUpperCase(),
+          onPressed: onCancel,
+        ),
+        AonwModalAction(
+          buttonKey: const ValueKey('production-change-confirm'),
+          label: l10n.cityProductionChangeAction,
+          primary: true,
+          onPressed: onConfirm,
+        ),
       ],
     ),
   );
-
-  Widget _action(
-    String label,
-    VoidCallback onPressed, {
-    required bool primary,
-  }) {
-    final style = TextButton.styleFrom(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-      minimumSize: Size.zero,
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      foregroundColor: primary
-          ? AonwColorTokens.background
-          : AonwColorTokens.textSecondary,
-      textStyle: AonwTextStyles.menuButton.copyWith(height: 17 / 12),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    );
-    final child = TextButtonTheme(
-      data: const TextButtonThemeData(),
-      child: TextButton(
-        key: ValueKey(
-          primary ? 'production-change-confirm' : 'production-change-cancel',
-        ),
-        style: style,
-        onPressed: onPressed,
-        child: Text(label, textAlign: TextAlign.center),
-      ),
-    );
-    if (!primary) return child;
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        borderRadius: BorderRadius.all(Radius.circular(12)),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AonwColorTokens.brand, Color(0xFFB68838)],
-        ),
-      ),
-      child: child,
-    );
-  }
 }

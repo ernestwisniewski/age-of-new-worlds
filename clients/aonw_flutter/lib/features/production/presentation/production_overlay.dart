@@ -226,6 +226,7 @@ final class _ProductionOverlayState extends State<ProductionOverlay>
     if (inspection == null) return null;
     return ProductionTargetDetails(
       inspection: inspection,
+      active: state.options?.isCurrent(inspection.target) ?? false,
       inline:
           state.catalogOpen &&
           state.options != null &&

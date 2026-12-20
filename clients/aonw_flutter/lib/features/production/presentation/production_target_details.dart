@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
@@ -12,6 +14,7 @@ import '../read_model/production_details_view.dart';
 import '../read_model/production_view.dart';
 import 'production_building_details.dart';
 import 'production_copy.dart';
+import 'production_detail_facts.dart';
 import 'production_target_artwork.dart';
 import 'production_unit_details.dart';
 import 'production_wonder_details.dart';
@@ -22,6 +25,7 @@ final class ProductionTargetDetails extends StatelessWidget {
     required this.onClose,
     required this.onRetry,
     this.inline = false,
+    this.active = false,
     super.key,
   });
 
@@ -29,10 +33,16 @@ final class ProductionTargetDetails extends StatelessWidget {
   final VoidCallback onClose;
   final VoidCallback onRetry;
   final bool inline;
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
     final copy = ProductionCopy.of(context);
+    final size = MediaQuery.sizeOf(context);
+    final compact = inline && size.width < 480;
+    final maxHeight = inline
+        ? (compact ? 560.0 : 640.0)
+        : math.min(640.0, size.height * .78);
     return MapGamepadRegion(
       section: MapHudSection.selectionActions,
       priority: MapGamepadPriority.modal,
@@ -43,17 +53,19 @@ final class ProductionTargetDetails extends StatelessWidget {
           ModalBarrier(
             color: inline
                 ? AonwColorTokens.background.withAlpha(188)
-                : Colors.black54,
+                : Colors.transparent,
             onDismiss: onClose,
           ),
           SafeArea(
-            minimum: inline ? const EdgeInsets.all(14) : EdgeInsets.zero,
+            minimum: inline
+                ? EdgeInsets.all(compact ? 8 : 14)
+                : EdgeInsets.zero,
             child: Align(
               alignment: inline ? Alignment.topCenter : Alignment.center,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: 560,
-                  maxHeight: MediaQuery.sizeOf(context).height * 0.82,
+                  maxWidth: compact ? double.infinity : 560,
+                  maxHeight: maxHeight,
                 ),
                 child: AonwModalSurface(
                   key: const ValueKey('production-target-details'),
@@ -77,6 +89,7 @@ final class ProductionTargetDetails extends StatelessWidget {
   ) {
     final text = MediaQuery.textScalerOf(context);
     final l10n = context.aonwL10n;
+    final unit = inspection.target is UnitProductionTargetView;
     final header = AonwDetailsHeader(
       title: copy.target(inspection.target),
       subtitle: switch (inspection.target) {
@@ -85,13 +98,17 @@ final class ProductionTargetDetails extends StatelessWidget {
         WonderProductionTargetView() => l10n.productionCategoryWonder,
         ProjectProductionTargetView() => copy.text(ProductionText.details),
       },
-      artwork: ProductionTargetArtwork(target: inspection.target, size: 50),
+      artworkSize: unit ? 34 : 56,
+      artwork: ProductionTargetArtwork(
+        target: inspection.target,
+        size: unit ? 30 : 50,
+      ),
       onClose: onClose,
       closeKey: const ValueKey('close-production-details'),
       stacked: bounds.maxWidth < text.scale(300),
     );
     final body = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       child: _body(context, copy),
     );
     const scrollKey = ValueKey('production-details-scroll');
@@ -113,7 +130,6 @@ final class ProductionTargetDetails extends StatelessWidget {
   }
 
   Widget _body(BuildContext context, ProductionCopy copy) {
-    final currentOption = inspection.details?.option;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -121,10 +137,10 @@ final class ProductionTargetDetails extends StatelessWidget {
           copy.description(inspection.target),
           style: AonwTextStyles.body.copyWith(
             color: AonwColorTokens.textPrimary,
+            height: 1.35,
           ),
         ),
-        const SizedBox(height: AonwSpacing.md),
-        if (currentOption != null) _facts(copy, currentOption),
+        const SizedBox(height: 14),
         if (inspection.loading)
           AonwProgressIndicator(
             semanticLabel: copy.text(ProductionText.loading),
@@ -138,45 +154,13 @@ final class ProductionTargetDetails extends StatelessWidget {
             label: Text(context.aonwL10n.retry),
           ),
         ],
-        if (inspection.details case final details?) _effects(details),
+        if (inspection.details case final details?) ...[
+          ProductionDetailFacts(details: details, active: active),
+          _effects(details),
+        ],
       ],
     );
   }
-
-  Widget _facts(ProductionCopy copy, ProductionOptionView value) {
-    final reason = copy.rejection(value.blocker);
-    return Wrap(
-      spacing: AonwSpacing.sm,
-      runSpacing: AonwSpacing.sm,
-      children: [
-        _fact('${copy.text(ProductionText.cost)}: ${value.cost}'),
-        _fact(copy.progress(value.forecast.investedProduction, value.cost)),
-        _fact(copy.rate(value.forecast.productionPerTurn)),
-        _fact(copy.estimate(value.forecast)),
-        if (value.availability.completedInCity)
-          _fact(copy.text(ProductionText.completed))
-        else if (reason != null)
-          _fact(reason),
-      ],
-    );
-  }
-
-  Widget _fact(String text) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: AonwColorTokens.background.withAlpha(165),
-      border: Border.all(color: AonwColorTokens.brand.withAlpha(110)),
-      borderRadius: BorderRadius.circular(6),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      child: Text(
-        text,
-        style: AonwTextStyles.bodySmall.copyWith(
-          color: AonwColorTokens.textMuted,
-        ),
-      ),
-    ),
-  );
 
   Widget _effects(ProductionDetailsView value) => switch (value.effects) {
     final BuildingProductionDetailsView effects => ProductionBuildingDetails(
