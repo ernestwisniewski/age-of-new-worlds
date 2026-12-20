@@ -54,3 +54,37 @@ Path aonwProjectedMapClipPath(MapView map, MapViewportProjection projection) {
   }
   return path;
 }
+
+/// Trace only the outer edges of a complete odd-q rectangle, clockwise.
+/// The stagger between columns connects each pair of horizontal edges.
+Path aonwProjectedRegionOutline(
+  MapViewportProjection projection, {
+  required int firstCol,
+  required int firstRow,
+  required int lastCol,
+  required int lastRow,
+}) {
+  final points = <Offset>[];
+  void corner(int col, int row, int index) {
+    final point = projection.hexCorner((col: col, row: row), index);
+    points.add(Offset(point.x, point.y));
+  }
+
+  for (var col = firstCol; col <= lastCol; col++) {
+    corner(col, firstRow, 4);
+    corner(col, firstRow, 5);
+  }
+  for (var row = firstRow; row <= lastRow; row++) {
+    corner(lastCol, row, 0);
+    if (row < lastRow) corner(lastCol, row, 1);
+  }
+  for (var col = lastCol; col >= firstCol; col--) {
+    corner(col, lastRow, 1);
+    corner(col, lastRow, 2);
+  }
+  for (var row = lastRow; row >= firstRow; row--) {
+    corner(firstCol, row, 3);
+    if (row > firstRow) corner(firstCol, row, 4);
+  }
+  return Path()..addPolygon(points, true);
+}
