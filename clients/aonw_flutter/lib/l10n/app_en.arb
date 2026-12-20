@@ -683,7 +683,7 @@
   "mapCityGrowthDescription": "Show discovered tiles outside known city territory.",
   "resourceTurnsCompact": "{turns}T",
   "@resourceTurnsCompact": {"placeholders": {"turns": {"type": "int"}}},
-  "resourceText": "{key, select, enabled{Enabled} gold{Gold} science{Science} stability{Stability} resources{Resources} victory{Victory} turn{Turn} close{Close details} treasury{Treasury} income{Income} cityIncome{City income} projectIncome{Project income} upkeep{Unit upkeep} netPerTurn{Per turn} freeUnits{Free units} paidUnits{Paid units} nextWorker{Next worker upkeep} activeResearch{Active research} overflow{Stored science} sources{Sources} baseOrder{Base order} buildings{Buildings} luxuries{Luxuries} technologies{Technologies} artifacts{Artifacts} wonders{Wonders} cities{Cities} population{Population} cohesion{Cohesion} conqueredCities{Conquered cities} warWeariness{War weariness} hegemony{Hegemony tax} relativeStanding{Relative standing} totalSources{Total sources} totalCosts{Total costs} stockpile{Stockpile} output{Output per turn} empty{No sources} score{Score} conquest{Conquest} domination{Domination} culture{Culture} holdTurns{Hold turns} remainingTurns{Remaining turns} turnLimit{Turn limit} submitted{Submitted} required{Required submissions} content{Content} stable{Stable} strained{Strained} unrest{Unrest} warning{Warning} negativeBalance{The treasury is negative.} deficitWithinThreeTurns{At the current income, the treasury will be negative within three turns.} shortage{Insufficient resources for unlocked units} victoryCritical{A victory condition is approaching.} leader{Leader} noVictory{No victory condition} goalCompact{Goal} scoreCapCompact{CAP} other{Resources}}",
+  "resourceText": "{key, select, enabled{Enabled} gold{Gold} science{Science} stability{Stability} resources{Resources} victory{Victory} turn{Turn} close{Close details} treasury{Treasury} income{Income} cityIncome{City income} projectIncome{Project income} upkeep{Unit upkeep} netPerTurn{Per turn} freeUnits{Free units} paidUnits{Paid units} nextWorker{Next worker upkeep} activeResearch{Active research} overflow{Stored science} sources{Sources} baseOrder{Base order} buildings{Buildings} luxuries{Luxuries} technologies{Technologies} artifacts{Artifacts} wonders{Wonders} cities{Cities} population{Population} cohesion{Cohesion} conqueredCities{Conquered cities} warWeariness{War weariness} hegemony{Hegemony tax} relativeStanding{Relative standing} totalSources{Total sources} totalCosts{Total costs} stockpile{Stockpile} output{Output per turn} empty{No sources} score{Score} conquest{Conquest} domination{Domination} culture{Culture} holdTurns{Hold turns} remainingTurns{Remaining turns} turnLimit{Turn limit} submitted{Submitted} required{Required submissions} content{Content} stable{Stable} strained{Strained} unrest{Unrest} warning{Warning} negativeBalance{The treasury is negative.} deficitWithinThreeTurns{At the current income, the treasury will be negative within three turns.} shortage{Insufficient resources for unlocked units} victoryCritical{A victory condition is approaching.} leader{Leader} noVictory{No victory condition} goalCompact{Goal} scoreCapCompact{CAP} summary{Summary} projects{Projects} wealth{Wealth} scienceTitle{Science and research} scienceRate{Science / turn} band{Current state} netStability{Net stability} costs{Costs} empireSize{Empire size} frontier{Frontier cohesion} hegemonyPressure{Hegemony pressure} other{Resources}}",
   "@resourceText": {
     "placeholders": {
       "key": {
@@ -1528,6 +1528,26 @@
   "objectivesMenuDescriptorScoreLead": "lead defense",
   "objectivesMenuDescriptorScorePressure": "score pressure",
   "objectivesMenuDescriptorActiveObjective": "active objective",
+  "objectivesPanelTitle": "OBJECTIVES",
+  "objectiveMicroTooltipLabel": "Why",
+  "objectiveOverviewGuidanceLabel": "ACTIVE OBJECTIVE",
+  "objectiveOverviewStrategicLabel": "URGENT",
+  "objectiveOverviewScoreCatchUpLabel": "SCORE PRESSURE",
+  "objectiveOverviewScoreProtectLabel": "DEFEND LEAD",
+  "objectiveOverviewDominationHoldLabel": "DOMINATION",
+  "objectiveOverviewDominationThreatLabel": "DOMINATION THREAT",
+  "objectiveOverviewTitleLabel": "Top priority: {title}",
+  "@objectiveOverviewTitleLabel": {"placeholders": {"title": {"type": "String"}}},
+  "objectiveOverviewProgressLabel": "Progress {progress}",
+  "@objectiveOverviewProgressLabel": {"placeholders": {"progress": {"type": "String"}}},
+  "objectivePhaseFoundation": "Foundation",
+  "objectivePhaseExpansion": "Expansion",
+  "objectivePhasePressure": "Pressure",
+  "objectivePhaseEndgame": "Endgame",
+  "objectiveBenefit": "{task, select, chooseResearch{+ science tempo} foundCapital{+ production base} exploreNearby{+ better decisions} queueWorker{+ field development} improveFirstHex{+ stronger economy} foundSecondCity{+ empire scale} buildFirstBuilding{+ lasting city advantage} improveThreeHexes{+ stable income} foundThirdCity{+ map scale} exploreRegion{+ strategic plan} buildCombatForce{+ border security} raiseStability{+ steady growth} holdDomination{+ map victory} breakDominationHold{+ countdown stopped} holdScoreLead{+ score-cap win} overtakeScoreLeader{+ score-cap chance} secureMapObjective{+ objective rewards} breakMapObjectiveHold{+ denied objective} other{}}",
+  "@objectiveBenefit": {"placeholders": {"task": {"type": "String"}}},
+  "objectiveExplanation": "{task, select, chooseResearch{Research turns every following turn toward a specific development path.} foundCapital{The capital unlocks production, growth, and territorial reach.} exploreNearby{Early scouting helps choose city sites and avoid blind moves.} queueWorker{A worker turns good tiles into steady resource growth.} improveFirstHex{The first improvement shows which part of the city economy should grow fastest.} foundSecondCity{A second city increases production pace without waiting on one capital.} buildFirstBuilding{Buildings stay in the city and scale across many turns.} improveThreeHexes{Three improvements create a stable base for armies, research, or expansion.} foundThirdCity{A third city gives you a second development front and more decisions every turn.} exploreRegion{A wider map reveals rivals, strategic resources, and safe borders.} buildCombatForce{A steady screen protects settlers, workers, and developed cities.} raiseStability{Strained and unrest empires lose city growth and part of their yields until stability recovers.} holdDomination{Domination ends the game before the score cap if you hold the required map percentage for consecutive turns.} breakDominationHold{If a rival falls below the control threshold, their hold turns reset to zero.} holdScoreLead{The score cap decides the match when the turn limit passes, so the point lead must last to the end.} overtakeScoreLeader{Build cities, population, technologies, units, and improvements; if scores tie, the score cap ends in a draw.} secureMapObjective{Map objectives use triangle markers and grant their victory points or gold only after consecutive control.} breakMapObjectiveHold{Moving onto the objective with your own force contests control and resets the rival's progress.} other{}}",
+  "@objectiveExplanation": {"placeholders": {"task": {"type": "String"}}},
   "objectiveChooseResearchTitle": "Choose research",
   "objectiveChooseResearchHint": "Set your development direction before the first turn ends.",
   "objectiveFoundCapitalTitle": "Found your first city",
@@ -1577,6 +1597,44 @@
   "researchImprovementName": "{value, select, farm{Farm} riverFarm{River Farm} mine{Mine} lumberMill{Lumber Mill} pasture{Pasture} camp{Camp} quarry{Quarry} fishingBoats{Fishing Boats} orchard{Orchard} plantation{Plantation} vineyard{Vineyard} tradingPost{Trading Post} prospectorCamp{Prospector Camp} horseRanch{Horse Ranch} pearlDivers{Pearl Divers} coalShaft{Coal Shaft} oilWell{Oil Well} bauxiteMine{Bauxite Mine} uraniumMine{Uranium Mine} other{{value}}}",
   "@researchImprovementName": {"placeholders": {"value": {"type": "String"}}},
   "modeBannerMoveTargetingTitle": "Movement mode",
+  "cityProductionAvailableLabel": "Available",
+  "cityProductionAvailableUnitLabel": "Available",
+  "cityProductionCostShort": "{production} prod.",
+  "@cityProductionCostShort": {
+    "placeholders": {
+      "production": {
+        "type": "int"
+      }
+    }
+  },
+  "cityProductionPaceShort": "{production} prod./turn",
+  "@cityProductionPaceShort": {
+    "placeholders": {
+      "production": {
+        "type": "int"
+      }
+    }
+  },
+  "productionButtonLocked": "LOCKED",
+  "resourceBreakdownNextWorkerUpkeepValue": "-{upkeep} gold/turn",
+  "@resourceBreakdownNextWorkerUpkeepValue": {
+    "placeholders": {
+      "upkeep": {
+        "type": "int"
+      }
+    }
+  },
+  "combatModifierSource": "{kind, select, terrain{terrain} fortification{fortification} technology{technology} counter{unit matchup} troopComposition{troop composition} veterancy{experience} other{—}}",
+  "combatPreviewAdvantageTitle": "Why this forecast?",
+  "combatPreviewNoSourcesLine": "No modifiers apply: base unit stats and the combat result decide this forecast.",
+  "unitDetailsMovementPerTurn": "{movement} tiles/turn",
+  "@unitDetailsMovementPerTurn": {
+    "placeholders": {
+      "movement": {
+        "type": "String"
+      }
+    }
+  },
   "modeBannerWorkerImproveTileInstruction": "Open the worker panel from the bottom toolbar. Select an improvement for this hex, then confirm construction.",
   "modeBannerAttackTargetingTitle": "Attack",
   "technologyEraFoundation": "Foundation",

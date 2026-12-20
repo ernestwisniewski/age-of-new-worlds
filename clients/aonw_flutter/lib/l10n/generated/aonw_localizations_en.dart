@@ -2855,6 +2855,17 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'noVictory': 'No victory condition',
       'goalCompact': 'Goal',
       'scoreCapCompact': 'CAP',
+      'summary': 'Summary',
+      'projects': 'Projects',
+      'wealth': 'Wealth',
+      'scienceTitle': 'Science and research',
+      'scienceRate': 'Science / turn',
+      'band': 'Current state',
+      'netStability': 'Net stability',
+      'costs': 'Costs',
+      'empireSize': 'Empire size',
+      'frontier': 'Frontier cohesion',
+      'hegemonyPressure': 'Hegemony pressure',
       'other': 'Resources',
     });
     return '$_temp0';
@@ -4617,6 +4628,121 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String get objectivesMenuDescriptorActiveObjective => 'active objective';
 
   @override
+  String get objectivesPanelTitle => 'OBJECTIVES';
+
+  @override
+  String get objectiveMicroTooltipLabel => 'Why';
+
+  @override
+  String get objectiveOverviewGuidanceLabel => 'ACTIVE OBJECTIVE';
+
+  @override
+  String get objectiveOverviewStrategicLabel => 'URGENT';
+
+  @override
+  String get objectiveOverviewScoreCatchUpLabel => 'SCORE PRESSURE';
+
+  @override
+  String get objectiveOverviewScoreProtectLabel => 'DEFEND LEAD';
+
+  @override
+  String get objectiveOverviewDominationHoldLabel => 'DOMINATION';
+
+  @override
+  String get objectiveOverviewDominationThreatLabel => 'DOMINATION THREAT';
+
+  @override
+  String objectiveOverviewTitleLabel(String title) {
+    return 'Top priority: $title';
+  }
+
+  @override
+  String objectiveOverviewProgressLabel(String progress) {
+    return 'Progress $progress';
+  }
+
+  @override
+  String get objectivePhaseFoundation => 'Foundation';
+
+  @override
+  String get objectivePhaseExpansion => 'Expansion';
+
+  @override
+  String get objectivePhasePressure => 'Pressure';
+
+  @override
+  String get objectivePhaseEndgame => 'Endgame';
+
+  @override
+  String objectiveBenefit(String task) {
+    String _temp0 = intl.Intl.selectLogic(task, {
+      'chooseResearch': '+ science tempo',
+      'foundCapital': '+ production base',
+      'exploreNearby': '+ better decisions',
+      'queueWorker': '+ field development',
+      'improveFirstHex': '+ stronger economy',
+      'foundSecondCity': '+ empire scale',
+      'buildFirstBuilding': '+ lasting city advantage',
+      'improveThreeHexes': '+ stable income',
+      'foundThirdCity': '+ map scale',
+      'exploreRegion': '+ strategic plan',
+      'buildCombatForce': '+ border security',
+      'raiseStability': '+ steady growth',
+      'holdDomination': '+ map victory',
+      'breakDominationHold': '+ countdown stopped',
+      'holdScoreLead': '+ score-cap win',
+      'overtakeScoreLeader': '+ score-cap chance',
+      'secureMapObjective': '+ objective rewards',
+      'breakMapObjectiveHold': '+ denied objective',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String objectiveExplanation(String task) {
+    String _temp0 = intl.Intl.selectLogic(task, {
+      'chooseResearch':
+          'Research turns every following turn toward a specific development path.',
+      'foundCapital':
+          'The capital unlocks production, growth, and territorial reach.',
+      'exploreNearby':
+          'Early scouting helps choose city sites and avoid blind moves.',
+      'queueWorker': 'A worker turns good tiles into steady resource growth.',
+      'improveFirstHex':
+          'The first improvement shows which part of the city economy should grow fastest.',
+      'foundSecondCity':
+          'A second city increases production pace without waiting on one capital.',
+      'buildFirstBuilding':
+          'Buildings stay in the city and scale across many turns.',
+      'improveThreeHexes':
+          'Three improvements create a stable base for armies, research, or expansion.',
+      'foundThirdCity':
+          'A third city gives you a second development front and more decisions every turn.',
+      'exploreRegion':
+          'A wider map reveals rivals, strategic resources, and safe borders.',
+      'buildCombatForce':
+          'A steady screen protects settlers, workers, and developed cities.',
+      'raiseStability':
+          'Strained and unrest empires lose city growth and part of their yields until stability recovers.',
+      'holdDomination':
+          'Domination ends the game before the score cap if you hold the required map percentage for consecutive turns.',
+      'breakDominationHold':
+          'If a rival falls below the control threshold, their hold turns reset to zero.',
+      'holdScoreLead':
+          'The score cap decides the match when the turn limit passes, so the point lead must last to the end.',
+      'overtakeScoreLeader':
+          'Build cities, population, technologies, units, and improvements; if scores tie, the score cap ends in a draw.',
+      'secureMapObjective':
+          'Map objectives use triangle markers and grant their victory points or gold only after consecutive control.',
+      'breakMapObjectiveHold':
+          'Moving onto the objective with your own force contests control and resets the rival\'s progress.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get objectiveChooseResearchTitle => 'Choose research';
 
   @override
@@ -4803,6 +4929,56 @@ class AonwLocalizationsEn extends AonwLocalizations {
 
   @override
   String get modeBannerMoveTargetingTitle => 'Movement mode';
+
+  @override
+  String get cityProductionAvailableLabel => 'Available';
+
+  @override
+  String get cityProductionAvailableUnitLabel => 'Available';
+
+  @override
+  String cityProductionCostShort(int production) {
+    return '$production prod.';
+  }
+
+  @override
+  String cityProductionPaceShort(int production) {
+    return '$production prod./turn';
+  }
+
+  @override
+  String get productionButtonLocked => 'LOCKED';
+
+  @override
+  String resourceBreakdownNextWorkerUpkeepValue(int upkeep) {
+    return '-$upkeep gold/turn';
+  }
+
+  @override
+  String combatModifierSource(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'terrain': 'terrain',
+      'fortification': 'fortification',
+      'technology': 'technology',
+      'counter': 'unit matchup',
+      'troopComposition': 'troop composition',
+      'veterancy': 'experience',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get combatPreviewAdvantageTitle => 'Why this forecast?';
+
+  @override
+  String get combatPreviewNoSourcesLine =>
+      'No modifiers apply: base unit stats and the combat result decide this forecast.';
+
+  @override
+  String unitDetailsMovementPerTurn(String movement) {
+    return '$movement tiles/turn';
+  }
 
   @override
   String get modeBannerWorkerImproveTileInstruction =>

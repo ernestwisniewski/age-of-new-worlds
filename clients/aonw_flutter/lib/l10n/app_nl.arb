@@ -1144,7 +1144,7 @@
   "mapCityGrowthDescription": "Toon verkende velden buiten het grondgebied van bekende steden.",
   "resourceTurnsCompact": "{turns}T",
   "@resourceTurnsCompact": {"placeholders": {"turns": {"type": "int"}}},
-  "resourceText": "{key, select, enabled{Ingeschakeld} gold{Goud} science{Wetenschap} stability{Stabiliteit} resources{Grondstoffen} victory{Overwinning} turn{Beurt} close{Details sluiten} treasury{Schatkist} income{Inkomsten} cityIncome{Stadsinkomsten} projectIncome{Projectinkomsten} upkeep{Eenheidsonderhoud} netPerTurn{Per beurt} freeUnits{Gratis eenheden} paidUnits{Betaalde eenheden} nextWorker{Onderhoud volgende werker} activeResearch{Actief onderzoek} overflow{Opgeslagen wetenschap} sources{Bronnen} baseOrder{Basisorde} buildings{Gebouwen} luxuries{Luxegoederen} technologies{Technologieën} artifacts{Artefacten} wonders{Wereldwonderen} cities{Steden} population{Bevolking} cohesion{Samenhang} conqueredCities{Veroverde steden} warWeariness{Oorlogsmoeheid} hegemony{Hegemoniebelasting} relativeStanding{Relatieve positie} totalSources{Totaal bronnen} totalCosts{Totale kosten} stockpile{Voorraad} output{Opbrengst per beurt} empty{Geen bronnen} score{Score} conquest{Verovering} domination{Dominantie} culture{Cultuur} holdTurns{Beurten behouden} remainingTurns{Resterende beurten} turnLimit{Beurtlimiet} submitted{Bevestigd} required{Vereiste bevestigingen} content{Tevreden} stable{Stabiel} strained{Gespannen} unrest{Onrust} warning{Waarschuwing} negativeBalance{De schatkist is negatief.} deficitWithinThreeTurns{Met het huidige inkomen wordt de schatkist binnen drie beurten negatief.} shortage{Onvoldoende grondstoffen voor vrijgespeelde eenheden} victoryCritical{Een overwinningsvoorwaarde nadert.} leader{Leider} noVictory{Geen overwinningsvoorwaarde} goalCompact{Doel} scoreCapCompact{LIMIET} other{Grondstoffen}}",
+  "resourceText": "{key, select, enabled{Ingeschakeld} gold{Goud} science{Wetenschap} stability{Stabiliteit} resources{Grondstoffen} victory{Overwinning} turn{Beurt} close{Details sluiten} treasury{Schatkist} income{Inkomsten} cityIncome{Stadsinkomsten} projectIncome{Projectinkomsten} upkeep{Eenheidsonderhoud} netPerTurn{Per beurt} freeUnits{Gratis eenheden} paidUnits{Betaalde eenheden} nextWorker{Onderhoud volgende werker} activeResearch{Actief onderzoek} overflow{Opgeslagen wetenschap} sources{Bronnen} baseOrder{Basisorde} buildings{Gebouwen} luxuries{Luxegoederen} technologies{Technologieën} artifacts{Artefacten} wonders{Wereldwonderen} cities{Steden} population{Bevolking} cohesion{Samenhang} conqueredCities{Veroverde steden} warWeariness{Oorlogsmoeheid} hegemony{Hegemoniebelasting} relativeStanding{Relatieve positie} totalSources{Totaal bronnen} totalCosts{Totale kosten} stockpile{Voorraad} output{Opbrengst per beurt} empty{Geen bronnen} score{Score} conquest{Verovering} domination{Dominantie} culture{Cultuur} holdTurns{Beurten behouden} remainingTurns{Resterende beurten} turnLimit{Beurtlimiet} submitted{Bevestigd} required{Vereiste bevestigingen} content{Tevreden} stable{Stabiel} strained{Onder druk} unrest{Onrust} warning{Waarschuwing} negativeBalance{De schatkist is negatief.} deficitWithinThreeTurns{Met het huidige inkomen wordt de schatkist binnen drie beurten negatief.} shortage{Onvoldoende grondstoffen voor vrijgespeelde eenheden} victoryCritical{Een overwinningsvoorwaarde nadert.} leader{Leider} noVictory{Geen overwinningsvoorwaarde} goalCompact{Doel} scoreCapCompact{LIMIET} summary{Samenvatting} projects{Projecten} wealth{Rijkdom} scienceTitle{Wetenschap en onderzoek} scienceRate{Wetenschap / beurt} band{Huidige toestand} netStability{Nettostabiliteit} costs{Kosten} empireSize{Omvang van het rijk} frontier{Grenscohesie} hegemonyPressure{Hegemoniale druk} other{Grondstoffen}}",
   "@resourceText": {
     "placeholders": {
       "key": {
@@ -1800,6 +1800,22 @@
   "objectivesMenuDescriptorScoreLead": "verdediging leiden",
   "objectivesMenuDescriptorScorePressure": "druk scoren",
   "objectivesMenuDescriptorActiveObjective": "actieve doelstelling",
+  "objectivesPanelTitle": "DOELSTELLINGEN",
+  "objectiveMicroTooltipLabel": "Waarom",
+  "objectiveOverviewGuidanceLabel": "ACTIEF DOEL",
+  "objectiveOverviewStrategicLabel": "DRINGEND",
+  "objectiveOverviewScoreCatchUpLabel": "SCOREDRUK",
+  "objectiveOverviewScoreProtectLabel": "VERDEDIG LEID",
+  "objectiveOverviewDominationHoldLabel": "OVERHEERSING",
+  "objectiveOverviewDominationThreatLabel": "DOMINATIE BEDREIGING",
+  "objectiveOverviewTitleLabel": "Topprioriteit: {title}",
+  "objectiveOverviewProgressLabel": "Voortgang {progress}",
+  "objectivePhaseFoundation": "Fundering",
+  "objectivePhaseExpansion": "Uitbreiding",
+  "objectivePhasePressure": "Druk",
+  "objectivePhaseEndgame": "Eindspel",
+  "objectiveBenefit": "{task, select, chooseResearch{+ wetenschappelijk tempo} foundCapital{+ productiebasis} exploreNearby{+ betere beslissingen} queueWorker{+ veldontwikkeling} improveFirstHex{+ sterkere economie} foundSecondCity{+ imperiumschaal} buildFirstBuilding{+ blijvend stadsvoordeel} improveThreeHexes{+ stabiel inkomen} foundThirdCity{+ kaartschaal} exploreRegion{+ strategisch plan} buildCombatForce{+ grensbeveiliging} raiseStability{+ gestage groei} holdDomination{+ kaartoverwinning} breakDominationHold{+ aftellen gestopt} holdScoreLead{+ scorelimiet-overwinning} overtakeScoreLeader{+ scorelimietkans} secureMapObjective{+ doelbeloningen} breakMapObjectiveHold{+ doel ontzegd} other{}}",
+  "objectiveExplanation": "{task, select, chooseResearch{Onderzoek leidt elke volgende wending in de richting van een specifiek ontwikkelingspad.} foundCapital{Het kapitaal ontsluit productie, groei en territoriaal bereik.} exploreNearby{Vroegtijdig scouten helpt bij het kiezen van locaties in de stad en het vermijden van blinde bewegingen.} queueWorker{Een arbeider verandert goede tegels in een gestage groei van grondstoffen.} improveFirstHex{De eerste verbetering laat zien welk deel van de stadseconomie het snelst zou moeten groeien.} foundSecondCity{Een tweede stad verhoogt het productietempo zonder op één hoofdstad te wachten.} buildFirstBuilding{Gebouwen blijven in de stad en schalen over vele beurten heen.} improveThreeHexes{Drie verbeteringen creëren een stabiele basis voor legers, onderzoek of uitbreiding.} foundThirdCity{Een derde stad geeft je een tweede ontwikkelingsfront en elke beurt meer beslissingen.} exploreRegion{Een bredere kaart onthult rivalen, strategische hulpbronnen en veilige grenzen.} buildCombatForce{Een stabiel scherm beschermt kolonisten, arbeiders en ontwikkelde steden.} raiseStability{Rijken onder druk of in onrust verliezen stadsgroei en een deel van hun opbrengsten tot de stabiliteit herstelt.} holdDomination{Dominantie beëindigt het spel vóór de scorelimiet als je het vereiste kaartpercentage gedurende opeenvolgende beurten vasthoudt.} breakDominationHold{Als een rivaal onder de controledrempel valt, wordt zijn hold-beurt teruggezet naar nul.} holdScoreLead{De scorelimiet beslist de wedstrijd wanneer de beurtlimiet verstreken is, dus de puntenvoorsprong moet tot het einde duren.} overtakeScoreLeader{Bouw steden, bevolking, technologieën, eenheden en verbeteringen; als de scores gelijk zijn, eindigt de scorelimiet in een gelijkspel.} secureMapObjective{Kaartdoelen gebruiken driehoekige markers en geven overwinningspunten of goud pas na opeenvolgende controle.} breakMapObjectiveHold{Een eigen eenheid op het doel betwist de controle en reset de voortgang van de rivaal.} other{}}",
   "objectiveChooseResearchTitle": "Kies voor onderzoek",
   "objectiveChooseResearchHint": "Bepaal uw ontwikkelingsrichting voordat de eerste beurt eindigt.",
   "objectiveFoundCapitalTitle": "Je eerste stad gevonden",
@@ -1848,6 +1864,44 @@
   "firstTurnTutorialPopupSubtitle": "Gids voor de eerste beurt",
   "researchImprovementName": "{value, select, farm{Boerderij} riverFarm{Rivier boerderij} mine{De mijne} lumberMill{Houtzagerij} pasture{Weiland} camp{Kamp} quarry{Groeve} fishingBoats{Vissersboten} orchard{Boomgaard} plantation{Plantage} vineyard{Wijngaard} tradingPost{Handelspost} prospectorCamp{Goudzoeker kamp} horseRanch{Paardenranch} pearlDivers{Parel duikers} coalShaft{Kolenschacht} oilWell{Oliebron} bauxiteMine{Bauxietmijn} uraniumMine{Uraniummijn} other{{value}}}",
   "modeBannerMoveTargetingTitle": "Bewegingsmodus",
+  "cityProductionAvailableLabel": "Beschikbaar",
+  "cityProductionAvailableUnitLabel": "Beschikbaar",
+  "cityProductionCostShort": "{production}-artikelnr.",
+  "@cityProductionCostShort": {
+    "placeholders": {
+      "production": {
+        "type": "int"
+      }
+    }
+  },
+  "cityProductionPaceShort": "{production} prod./beurt",
+  "@cityProductionPaceShort": {
+    "placeholders": {
+      "production": {
+        "type": "int"
+      }
+    }
+  },
+  "productionButtonLocked": "GESLOTEN",
+  "resourceBreakdownNextWorkerUpkeepValue": "-{upkeep} goud/draai",
+  "@resourceBreakdownNextWorkerUpkeepValue": {
+    "placeholders": {
+      "upkeep": {
+        "type": "int"
+      }
+    }
+  },
+  "combatModifierSource": "{kind, select, terrain{terrein} fortification{versterking} technology{technologie} counter{type tegenstander} troopComposition{troepensamenstelling} veterancy{ervaring} other{—}}",
+  "combatPreviewAdvantageTitle": "Waarom deze voorspelling?",
+  "combatPreviewNoSourcesLine": "Er zijn geen aanpassingen van toepassing: de statistieken van de basiseenheid en het gevechtsresultaat bepalen deze voorspelling.",
+  "unitDetailsMovementPerTurn": "{movement} tegels/beurt",
+  "@unitDetailsMovementPerTurn": {
+    "placeholders": {
+      "movement": {
+        "type": "String"
+      }
+    }
+  },
   "modeBannerWorkerImproveTileInstruction": "Open het werkerspaneel via de onderste werkbalk. Kies een verbetering voor dit veld en bevestig de bouw.",
   "modeBannerAttackTargetingTitle": "Aanval",
   "technologyEraFoundation": "Fundering",

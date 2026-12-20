@@ -2945,7 +2945,7 @@ class AonwLocalizationsDe extends AonwLocalizations {
       'required': 'Erforderliche Bestätigungen',
       'content': 'Zufrieden',
       'stable': 'Stabil',
-      'strained': 'Angespannt',
+      'strained': 'Überlastet',
       'unrest': 'Unruhen',
       'warning': 'Warnung',
       'negativeBalance': 'Die Staatskasse ist im Minus.',
@@ -2957,6 +2957,17 @@ class AonwLocalizationsDe extends AonwLocalizations {
       'noVictory': 'Keine Siegbedingung',
       'goalCompact': 'Ziel',
       'scoreCapCompact': 'LIMIT',
+      'summary': 'Zusammenfassung',
+      'projects': 'Projekte',
+      'wealth': 'Wohlstand',
+      'scienceTitle': 'Wissenschaft und Forschung',
+      'scienceRate': 'Wissenschaft / Zug',
+      'band': 'Aktueller Zustand',
+      'netStability': 'Nettostabilität',
+      'costs': 'Kosten',
+      'empireSize': 'Reichsgröße',
+      'frontier': 'Grenzkohäsion',
+      'hegemonyPressure': 'Hegemonialer Druck',
       'other': 'Ressourcen',
     });
     return '$_temp0';
@@ -4747,6 +4758,122 @@ class AonwLocalizationsDe extends AonwLocalizations {
   String get objectivesMenuDescriptorActiveObjective => 'aktives Ziel';
 
   @override
+  String get objectivesPanelTitle => 'ZIELE';
+
+  @override
+  String get objectiveMicroTooltipLabel => 'Warum';
+
+  @override
+  String get objectiveOverviewGuidanceLabel => 'AKTIVES ZIEL';
+
+  @override
+  String get objectiveOverviewStrategicLabel => 'DRINGEND';
+
+  @override
+  String get objectiveOverviewScoreCatchUpLabel => 'PUNKTEDRUCK';
+
+  @override
+  String get objectiveOverviewScoreProtectLabel => 'FÜHRUNG VERTEIDIGEN';
+
+  @override
+  String get objectiveOverviewDominationHoldLabel => 'DOMINANZ';
+
+  @override
+  String get objectiveOverviewDominationThreatLabel => 'DOMINANZBEDROHUNG';
+
+  @override
+  String objectiveOverviewTitleLabel(String title) {
+    return 'Höchste Priorität: $title';
+  }
+
+  @override
+  String objectiveOverviewProgressLabel(String progress) {
+    return 'Fortschritt $progress';
+  }
+
+  @override
+  String get objectivePhaseFoundation => 'Fundament';
+
+  @override
+  String get objectivePhaseExpansion => 'Expansion';
+
+  @override
+  String get objectivePhasePressure => 'Druck';
+
+  @override
+  String get objectivePhaseEndgame => 'Endspiel';
+
+  @override
+  String objectiveBenefit(String task) {
+    String _temp0 = intl.Intl.selectLogic(task, {
+      'chooseResearch': '+ Wissenschaftstempo',
+      'foundCapital': '+ Produktionsbasis',
+      'exploreNearby': '+ bessere Entscheidungen',
+      'queueWorker': '+ Feldentwicklung',
+      'improveFirstHex': '+ stärkere Wirtschaft',
+      'foundSecondCity': '+ Imperiumsgröße',
+      'buildFirstBuilding': '+ dauerhafter Stadtvorteil',
+      'improveThreeHexes': '+ stabiles Einkommen',
+      'foundThirdCity': '+ Kartenmaßstab',
+      'exploreRegion': '+ strategischer Plan',
+      'buildCombatForce': '+ Grenzsicherheit',
+      'raiseStability': '+ stetiges Wachstum',
+      'holdDomination': '+ Kartensieg',
+      'breakDominationHold': '+ Countdown gestoppt',
+      'holdScoreLead': '+ Punktelimit-Sieg',
+      'overtakeScoreLeader': '+ Chance auf Punktelimit',
+      'secureMapObjective': '+ Zielbelohnungen',
+      'breakMapObjectiveHold': '+ Ziel verweigert',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String objectiveExplanation(String task) {
+    String _temp0 = intl.Intl.selectLogic(task, {
+      'chooseResearch':
+          'Forschung richtet jeden folgenden Zug auf einen bestimmten Entwicklungspfad aus.',
+      'foundCapital':
+          'Die Hauptstadt schaltet Produktion, Wachstum und territoriale Reichweite frei.',
+      'exploreNearby':
+          'Frühe Erkundung hilft bei der Wahl von Stadtstandorten und vermeidet blinde Züge.',
+      'queueWorker':
+          'Ein Arbeiter verwandelt gute Felder in stetiges Ressourcenwachstum.',
+      'improveFirstHex':
+          'Die erste Verbesserung zeigt, welcher Teil der Stadtwirtschaft am schnellsten wachsen sollte.',
+      'foundSecondCity':
+          'Eine zweite Stadt erhöht das Produktionstempo, ohne auf eine einzige Hauptstadt warten zu müssen.',
+      'buildFirstBuilding':
+          'Gebäude bleiben in der Stadt und skalieren über viele Züge.',
+      'improveThreeHexes':
+          'Drei Verbesserungen schaffen eine stabile Basis für Armeen, Forschung oder Expansion.',
+      'foundThirdCity':
+          'Eine dritte Stadt gibt dir eine zweite Entwicklungsfront und mehr Entscheidungen in jedem Zug.',
+      'exploreRegion':
+          'Eine weitere Karte enthüllt Rivalen, strategische Ressourcen und sichere Grenzen.',
+      'buildCombatForce':
+          'Ein stabiler Schutzschirm schützt Siedler, Arbeiter und entwickelte Städte.',
+      'raiseStability':
+          'Überlastete und unruhige Reiche verlieren Stadtwachstum und einen Teil ihrer Erträge, bis sich die Stabilität erholt.',
+      'holdDomination':
+          'Dominanz beendet das Spiel vor dem Punktelimit, wenn du den erforderlichen Kartenanteil über aufeinanderfolgende Züge hältst.',
+      'breakDominationHold':
+          'Wenn ein Rivale unter die Kontrollschwelle fällt, werden seine Haltezüge auf null zurückgesetzt.',
+      'holdScoreLead':
+          'Das Punktelimit entscheidet die Partie, wenn das Zuglimit überschritten wird; daher muss die Punktführung bis zum Ende halten.',
+      'overtakeScoreLeader':
+          'Baue Städte, Bevölkerung, Technologien, Einheiten und Verbesserungen; bei Gleichstand endet das Punktelimit unentschieden.',
+      'secureMapObjective':
+          'Kartenziele nutzen Dreiecksmarker und geben Siegpunkte oder Gold erst nach aufeinanderfolgender Kontrolle.',
+      'breakMapObjectiveHold':
+          'Eine eigene Einheit auf dem Ziel bestreitet die Kontrolle und setzt den Fortschritt des Rivalen zurück.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get objectiveChooseResearchTitle => 'Forschung wählen';
 
   @override
@@ -4935,6 +5062,56 @@ class AonwLocalizationsDe extends AonwLocalizations {
 
   @override
   String get modeBannerMoveTargetingTitle => 'Bewegungsmodus';
+
+  @override
+  String get cityProductionAvailableLabel => 'Verfügbar';
+
+  @override
+  String get cityProductionAvailableUnitLabel => 'Verfügbar';
+
+  @override
+  String cityProductionCostShort(int production) {
+    return '$production Prod.';
+  }
+
+  @override
+  String cityProductionPaceShort(int production) {
+    return '$production Prod./Zug';
+  }
+
+  @override
+  String get productionButtonLocked => 'GESPERRT';
+
+  @override
+  String resourceBreakdownNextWorkerUpkeepValue(int upkeep) {
+    return '-$upkeep Gold/Zug';
+  }
+
+  @override
+  String combatModifierSource(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'terrain': 'Gelände',
+      'fortification': 'Befestigung',
+      'technology': 'Technologie',
+      'counter': 'Gegnertyp',
+      'troopComposition': 'Truppenzusammensetzung',
+      'veterancy': 'Erfahrung',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get combatPreviewAdvantageTitle => 'Warum diese Prognose?';
+
+  @override
+  String get combatPreviewNoSourcesLine =>
+      'Keine Modifikatoren gelten: Basiswerte der Einheit und das Kampfergebnis entscheiden diese Prognose.';
+
+  @override
+  String unitDetailsMovementPerTurn(String movement) {
+    return '$movement Felder/Zug';
+  }
 
   @override
   String get modeBannerWorkerImproveTileInstruction =>

@@ -1144,7 +1144,7 @@
   "mapCityGrowthDescription": "Erkundete Felder außerhalb bekannter Stadtgebiete anzeigen.",
   "resourceTurnsCompact": "{turns}Z",
   "@resourceTurnsCompact": {"placeholders": {"turns": {"type": "int"}}},
-  "resourceText": "{key, select, enabled{Aktiviert} gold{Gold} science{Wissenschaft} stability{Stabilität} resources{Ressourcen} victory{Sieg} turn{Runde} close{Details schließen} treasury{Staatskasse} income{Einkommen} cityIncome{Stadteinkommen} projectIncome{Projekteinkommen} upkeep{Einheitenunterhalt} netPerTurn{Pro Runde} freeUnits{Kostenlose Einheiten} paidUnits{Unterhaltspflichtige Einheiten} nextWorker{Unterhalt des nächsten Arbeiters} activeResearch{Aktive Forschung} overflow{Gespeicherte Wissenschaft} sources{Quellen} baseOrder{Grundordnung} buildings{Gebäude} luxuries{Luxusgüter} technologies{Technologien} artifacts{Artefakte} wonders{Wunder} cities{Städte} population{Bevölkerung} cohesion{Zusammenhalt} conqueredCities{Eroberte Städte} warWeariness{Kriegsmüdigkeit} hegemony{Hegemoniesteuer} relativeStanding{Relative Stellung} totalSources{Quellen gesamt} totalCosts{Kosten gesamt} stockpile{Vorrat} output{Ertrag pro Runde} empty{Keine Quellen} score{Punktzahl} conquest{Eroberung} domination{Vorherrschaft} culture{Kultur} holdTurns{Gehaltene Runden} remainingTurns{Verbleibende Runden} turnLimit{Rundenlimit} submitted{Bestätigt} required{Erforderliche Bestätigungen} content{Zufrieden} stable{Stabil} strained{Angespannt} unrest{Unruhen} warning{Warnung} negativeBalance{Die Staatskasse ist im Minus.} deficitWithinThreeTurns{Bei den aktuellen Einnahmen wird die Staatskasse innerhalb von drei Runden negativ.} shortage{Nicht genug Ressourcen für freigeschaltete Einheiten} victoryCritical{Eine Siegbedingung nähert sich der Erfüllung.} leader{Führender} noVictory{Keine Siegbedingung} goalCompact{Ziel} scoreCapCompact{LIMIT} other{Ressourcen}}",
+  "resourceText": "{key, select, enabled{Aktiviert} gold{Gold} science{Wissenschaft} stability{Stabilität} resources{Ressourcen} victory{Sieg} turn{Runde} close{Details schließen} treasury{Staatskasse} income{Einkommen} cityIncome{Stadteinkommen} projectIncome{Projekteinkommen} upkeep{Einheitenunterhalt} netPerTurn{Pro Runde} freeUnits{Kostenlose Einheiten} paidUnits{Unterhaltspflichtige Einheiten} nextWorker{Unterhalt des nächsten Arbeiters} activeResearch{Aktive Forschung} overflow{Gespeicherte Wissenschaft} sources{Quellen} baseOrder{Grundordnung} buildings{Gebäude} luxuries{Luxusgüter} technologies{Technologien} artifacts{Artefakte} wonders{Wunder} cities{Städte} population{Bevölkerung} cohesion{Zusammenhalt} conqueredCities{Eroberte Städte} warWeariness{Kriegsmüdigkeit} hegemony{Hegemoniesteuer} relativeStanding{Relative Stellung} totalSources{Quellen gesamt} totalCosts{Kosten gesamt} stockpile{Vorrat} output{Ertrag pro Runde} empty{Keine Quellen} score{Punktzahl} conquest{Eroberung} domination{Vorherrschaft} culture{Kultur} holdTurns{Gehaltene Runden} remainingTurns{Verbleibende Runden} turnLimit{Rundenlimit} submitted{Bestätigt} required{Erforderliche Bestätigungen} content{Zufrieden} stable{Stabil} strained{Überlastet} unrest{Unruhen} warning{Warnung} negativeBalance{Die Staatskasse ist im Minus.} deficitWithinThreeTurns{Bei den aktuellen Einnahmen wird die Staatskasse innerhalb von drei Runden negativ.} shortage{Nicht genug Ressourcen für freigeschaltete Einheiten} victoryCritical{Eine Siegbedingung nähert sich der Erfüllung.} leader{Führender} noVictory{Keine Siegbedingung} goalCompact{Ziel} scoreCapCompact{LIMIT} summary{Zusammenfassung} projects{Projekte} wealth{Wohlstand} scienceTitle{Wissenschaft und Forschung} scienceRate{Wissenschaft / Zug} band{Aktueller Zustand} netStability{Nettostabilität} costs{Kosten} empireSize{Reichsgröße} frontier{Grenzkohäsion} hegemonyPressure{Hegemonialer Druck} other{Ressourcen}}",
   "@resourceText": {
     "placeholders": {
       "key": {
@@ -1800,6 +1800,22 @@
   "objectivesMenuDescriptorScoreLead": "Führung verteidigen",
   "objectivesMenuDescriptorScorePressure": "Punktedruck",
   "objectivesMenuDescriptorActiveObjective": "aktives Ziel",
+  "objectivesPanelTitle": "ZIELE",
+  "objectiveMicroTooltipLabel": "Warum",
+  "objectiveOverviewGuidanceLabel": "AKTIVES ZIEL",
+  "objectiveOverviewStrategicLabel": "DRINGEND",
+  "objectiveOverviewScoreCatchUpLabel": "PUNKTEDRUCK",
+  "objectiveOverviewScoreProtectLabel": "FÜHRUNG VERTEIDIGEN",
+  "objectiveOverviewDominationHoldLabel": "DOMINANZ",
+  "objectiveOverviewDominationThreatLabel": "DOMINANZBEDROHUNG",
+  "objectiveOverviewTitleLabel": "Höchste Priorität: {title}",
+  "objectiveOverviewProgressLabel": "Fortschritt {progress}",
+  "objectivePhaseFoundation": "Fundament",
+  "objectivePhaseExpansion": "Expansion",
+  "objectivePhasePressure": "Druck",
+  "objectivePhaseEndgame": "Endspiel",
+  "objectiveBenefit": "{task, select, chooseResearch{+ Wissenschaftstempo} foundCapital{+ Produktionsbasis} exploreNearby{+ bessere Entscheidungen} queueWorker{+ Feldentwicklung} improveFirstHex{+ stärkere Wirtschaft} foundSecondCity{+ Imperiumsgröße} buildFirstBuilding{+ dauerhafter Stadtvorteil} improveThreeHexes{+ stabiles Einkommen} foundThirdCity{+ Kartenmaßstab} exploreRegion{+ strategischer Plan} buildCombatForce{+ Grenzsicherheit} raiseStability{+ stetiges Wachstum} holdDomination{+ Kartensieg} breakDominationHold{+ Countdown gestoppt} holdScoreLead{+ Punktelimit-Sieg} overtakeScoreLeader{+ Chance auf Punktelimit} secureMapObjective{+ Zielbelohnungen} breakMapObjectiveHold{+ Ziel verweigert} other{}}",
+  "objectiveExplanation": "{task, select, chooseResearch{Forschung richtet jeden folgenden Zug auf einen bestimmten Entwicklungspfad aus.} foundCapital{Die Hauptstadt schaltet Produktion, Wachstum und territoriale Reichweite frei.} exploreNearby{Frühe Erkundung hilft bei der Wahl von Stadtstandorten und vermeidet blinde Züge.} queueWorker{Ein Arbeiter verwandelt gute Felder in stetiges Ressourcenwachstum.} improveFirstHex{Die erste Verbesserung zeigt, welcher Teil der Stadtwirtschaft am schnellsten wachsen sollte.} foundSecondCity{Eine zweite Stadt erhöht das Produktionstempo, ohne auf eine einzige Hauptstadt warten zu müssen.} buildFirstBuilding{Gebäude bleiben in der Stadt und skalieren über viele Züge.} improveThreeHexes{Drei Verbesserungen schaffen eine stabile Basis für Armeen, Forschung oder Expansion.} foundThirdCity{Eine dritte Stadt gibt dir eine zweite Entwicklungsfront und mehr Entscheidungen in jedem Zug.} exploreRegion{Eine weitere Karte enthüllt Rivalen, strategische Ressourcen und sichere Grenzen.} buildCombatForce{Ein stabiler Schutzschirm schützt Siedler, Arbeiter und entwickelte Städte.} raiseStability{Überlastete und unruhige Reiche verlieren Stadtwachstum und einen Teil ihrer Erträge, bis sich die Stabilität erholt.} holdDomination{Dominanz beendet das Spiel vor dem Punktelimit, wenn du den erforderlichen Kartenanteil über aufeinanderfolgende Züge hältst.} breakDominationHold{Wenn ein Rivale unter die Kontrollschwelle fällt, werden seine Haltezüge auf null zurückgesetzt.} holdScoreLead{Das Punktelimit entscheidet die Partie, wenn das Zuglimit überschritten wird; daher muss die Punktführung bis zum Ende halten.} overtakeScoreLeader{Baue Städte, Bevölkerung, Technologien, Einheiten und Verbesserungen; bei Gleichstand endet das Punktelimit unentschieden.} secureMapObjective{Kartenziele nutzen Dreiecksmarker und geben Siegpunkte oder Gold erst nach aufeinanderfolgender Kontrolle.} breakMapObjectiveHold{Eine eigene Einheit auf dem Ziel bestreitet die Kontrolle und setzt den Fortschritt des Rivalen zurück.} other{}}",
   "objectiveChooseResearchTitle": "Forschung wählen",
   "objectiveChooseResearchHint": "Lege deine Entwicklungsrichtung fest, bevor der erste Zug endet.",
   "objectiveFoundCapitalTitle": "Gründe deine erste Stadt",
@@ -1848,6 +1864,44 @@
   "firstTurnTutorialPopupSubtitle": "Anleitung für den ersten Zug",
   "researchImprovementName": "{value, select, farm{Bauernhof} riverFarm{Flussbauernhof} mine{Mine} lumberMill{Sägewerk} pasture{Weide} camp{Lager} quarry{Steinbruch} fishingBoats{Fischerboote} orchard{Obstgarten} plantation{Plantage} vineyard{Weinberg} tradingPost{Handelsposten} prospectorCamp{Prospektorenlager} horseRanch{Pferderanch} pearlDivers{Perlentaucher} coalShaft{Kohleschacht} oilWell{Ölquelle} bauxiteMine{Bauxitmine} uraniumMine{Uranmine} other{{value}}}",
   "modeBannerMoveTargetingTitle": "Bewegungsmodus",
+  "cityProductionAvailableLabel": "Verfügbar",
+  "cityProductionAvailableUnitLabel": "Verfügbar",
+  "cityProductionCostShort": "{production} Prod.",
+  "@cityProductionCostShort": {
+    "placeholders": {
+      "production": {
+        "type": "int"
+      }
+    }
+  },
+  "cityProductionPaceShort": "{production} Prod./Zug",
+  "@cityProductionPaceShort": {
+    "placeholders": {
+      "production": {
+        "type": "int"
+      }
+    }
+  },
+  "productionButtonLocked": "GESPERRT",
+  "resourceBreakdownNextWorkerUpkeepValue": "-{upkeep} Gold/Zug",
+  "@resourceBreakdownNextWorkerUpkeepValue": {
+    "placeholders": {
+      "upkeep": {
+        "type": "int"
+      }
+    }
+  },
+  "combatModifierSource": "{kind, select, terrain{Gelände} fortification{Befestigung} technology{Technologie} counter{Gegnertyp} troopComposition{Truppenzusammensetzung} veterancy{Erfahrung} other{—}}",
+  "combatPreviewAdvantageTitle": "Warum diese Prognose?",
+  "combatPreviewNoSourcesLine": "Keine Modifikatoren gelten: Basiswerte der Einheit und das Kampfergebnis entscheiden diese Prognose.",
+  "unitDetailsMovementPerTurn": "{movement} Felder/Zug",
+  "@unitDetailsMovementPerTurn": {
+    "placeholders": {
+      "movement": {
+        "type": "String"
+      }
+    }
+  },
   "modeBannerWorkerImproveTileInstruction": "Öffne das Arbeiterfenster über die untere Leiste. Wähle eine Verbesserung für dieses Feld und bestätige den Bau.",
   "modeBannerAttackTargetingTitle": "Angriff",
   "technologyEraFoundation": "Fundament",

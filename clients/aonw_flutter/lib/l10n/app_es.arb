@@ -1144,7 +1144,7 @@
   "mapCityGrowthDescription": "Mostrar casillas exploradas fuera del territorio de ciudades conocidas.",
   "resourceTurnsCompact": "{turns}T",
   "@resourceTurnsCompact": {"placeholders": {"turns": {"type": "int"}}},
-  "resourceText": "{key, select, enabled{Activada} gold{Oro} science{Ciencia} stability{Estabilidad} resources{Recursos} victory{Victoria} turn{Turno} close{Cerrar detalles} treasury{Tesoro} income{Ingresos} cityIncome{Ingresos de ciudades} projectIncome{Ingresos de proyectos} upkeep{Mantenimiento de unidades} netPerTurn{Por turno} freeUnits{Unidades gratuitas} paidUnits{Unidades de pago} nextWorker{Mantenimiento del próximo trabajador} activeResearch{Investigación activa} overflow{Ciencia acumulada} sources{Fuentes} baseOrder{Orden básico} buildings{Edificios} luxuries{Bienes de lujo} technologies{Tecnologías} artifacts{Artefactos} wonders{Maravillas} cities{Ciudades} population{Población} cohesion{Cohesión} conqueredCities{Ciudades conquistadas} warWeariness{Desgaste de guerra} hegemony{Impuesto de hegemonía} relativeStanding{Posición relativa} totalSources{Fuentes totales} totalCosts{Costes totales} stockpile{Reservas} output{Producción por turno} empty{Sin fuentes} score{Puntuación} conquest{Conquista} domination{Dominación} culture{Cultura} holdTurns{Turnos mantenidos} remainingTurns{Turnos restantes} turnLimit{Límite de turnos} submitted{Confirmados} required{Confirmaciones requeridas} content{Satisfecho} stable{Estable} strained{Tenso} unrest{Disturbios} warning{Advertencia} negativeBalance{El tesoro tiene saldo negativo.} deficitWithinThreeTurns{Con los ingresos actuales, el tesoro será negativo en un plazo de tres turnos.} shortage{Recursos insuficientes para las unidades desbloqueadas} victoryCritical{Se acerca una condición de victoria.} leader{Líder} noVictory{Sin condición de victoria} goalCompact{Objetivo} scoreCapCompact{LÍMITE} other{Recursos}}",
+  "resourceText": "{key, select, enabled{Activada} gold{Oro} science{Ciencia} stability{Estabilidad} resources{Recursos} victory{Victoria} turn{Turno} close{Cerrar detalles} treasury{Tesoro} income{Ingresos} cityIncome{Ingresos de ciudades} projectIncome{Ingresos de proyectos} upkeep{Mantenimiento de unidades} netPerTurn{Por turno} freeUnits{Unidades gratuitas} paidUnits{Unidades de pago} nextWorker{Mantenimiento del próximo trabajador} activeResearch{Investigación activa} overflow{Ciencia acumulada} sources{Fuentes} baseOrder{Orden básico} buildings{Edificios} luxuries{Bienes de lujo} technologies{Tecnologías} artifacts{Artefactos} wonders{Maravillas} cities{Ciudades} population{Población} cohesion{Cohesión} conqueredCities{Ciudades conquistadas} warWeariness{Desgaste de guerra} hegemony{Impuesto de hegemonía} relativeStanding{Posición relativa} totalSources{Fuentes totales} totalCosts{Costes totales} stockpile{Reservas} output{Producción por turno} empty{Sin fuentes} score{Puntuación} conquest{Conquista} domination{Dominación} culture{Cultura} holdTurns{Turnos mantenidos} remainingTurns{Turnos restantes} turnLimit{Límite de turnos} submitted{Confirmados} required{Confirmaciones requeridas} content{Satisfecho} stable{Estable} strained{Tensionado} unrest{Descontento} warning{Advertencia} negativeBalance{El tesoro tiene saldo negativo.} deficitWithinThreeTurns{Con los ingresos actuales, el tesoro será negativo en un plazo de tres turnos.} shortage{Recursos insuficientes para las unidades desbloqueadas} victoryCritical{Se acerca una condición de victoria.} leader{Líder} noVictory{Sin condición de victoria} goalCompact{Objetivo} scoreCapCompact{LÍMITE} summary{Resumen} projects{Proyectos} wealth{Riqueza} scienceTitle{Ciencia e investigación} scienceRate{Ciencia / turno} band{Estado actual} netStability{Estabilidad neta} costs{Costes} empireSize{Tamaño del imperio} frontier{Cohesión fronteriza} hegemonyPressure{Presión hegemónica} other{Recursos}}",
   "@resourceText": {
     "placeholders": {
       "key": {
@@ -1800,6 +1800,22 @@
   "objectivesMenuDescriptorScoreLead": "defensa del liderazgo",
   "objectivesMenuDescriptorScorePressure": "presión de puntuación",
   "objectivesMenuDescriptorActiveObjective": "objetivo activo",
+  "objectivesPanelTitle": "OBJETIVOS",
+  "objectiveMicroTooltipLabel": "Por qué",
+  "objectiveOverviewGuidanceLabel": "OBJETIVO ACTIVO",
+  "objectiveOverviewStrategicLabel": "URGENTE",
+  "objectiveOverviewScoreCatchUpLabel": "PRESIÓN DE PUNTUACIÓN",
+  "objectiveOverviewScoreProtectLabel": "DEFENDER LIDERAZGO",
+  "objectiveOverviewDominationHoldLabel": "DOMINACIÓN",
+  "objectiveOverviewDominationThreatLabel": "AMENAZA DE DOMINACIÓN",
+  "objectiveOverviewTitleLabel": "Prioridad principal: {title}",
+  "objectiveOverviewProgressLabel": "Progreso {progress}",
+  "objectivePhaseFoundation": "Fundación",
+  "objectivePhaseExpansion": "Expansión",
+  "objectivePhasePressure": "Presión",
+  "objectivePhaseEndgame": "Final de partida",
+  "objectiveBenefit": "{task, select, chooseResearch{+ ritmo de ciencia} foundCapital{+ base de producción} exploreNearby{+ mejores decisiones} queueWorker{+ desarrollo del terreno} improveFirstHex{+ economía más fuerte} foundSecondCity{+ escala de imperio} buildFirstBuilding{+ ventaja urbana duradera} improveThreeHexes{+ ingresos estables} foundThirdCity{+ escala de mapa} exploreRegion{+ plan estratégico} buildCombatForce{+ seguridad fronteriza} raiseStability{+ crecimiento constante} holdDomination{+ victoria de mapa} breakDominationHold{+ cuenta atrás detenida} holdScoreLead{+ victoria por límite de puntuación} overtakeScoreLeader{+ opción de victoria por puntuación} secureMapObjective{+ recompensas del objetivo} breakMapObjectiveHold{+ objetivo negado} other{}}",
+  "objectiveExplanation": "{task, select, chooseResearch{La investigación orienta cada turno siguiente hacia una ruta de desarrollo concreta.} foundCapital{La capital desbloquea producción, crecimiento y alcance territorial.} exploreNearby{La exploración temprana ayuda a elegir sitios de ciudad y evitar movimientos a ciegas.} queueWorker{Un trabajador convierte buenas casillas en crecimiento estable de recursos.} improveFirstHex{La primera mejora muestra qué parte de la economía de la ciudad debería crecer más rápido.} foundSecondCity{Una segunda ciudad aumenta el ritmo de producción sin depender de una sola capital.} buildFirstBuilding{Los edificios permanecen en la ciudad y escalan durante muchos turnos.} improveThreeHexes{Tres mejoras crean una base estable para ejércitos, investigación o expansión.} foundThirdCity{Una tercera ciudad te da un segundo frente de desarrollo y más decisiones cada turno.} exploreRegion{Un mapa más amplio revela rivales, recursos estratégicos y fronteras seguras.} buildCombatForce{Una pantalla constante protege colonos, trabajadores y ciudades desarrolladas.} raiseStability{Los imperios tensionados y en descontento pierden crecimiento de las ciudades y parte de sus rendimientos hasta recuperar la estabilidad.} holdDomination{La dominación termina la partida antes del límite de puntuación si mantienes el porcentaje de mapa requerido durante turnos consecutivos.} breakDominationHold{Si un rival cae por debajo del umbral de control, sus turnos de mantenimiento se reinician a cero.} holdScoreLead{El límite de puntuación decide la partida cuando se supera el límite de turnos, así que la ventaja de puntos debe durar hasta el final.} overtakeScoreLeader{Construye ciudades, población, tecnologías, unidades y mejoras; si las puntuaciones empatan, el límite de puntuación acaba en empate.} secureMapObjective{Los objetivos del mapa usan marcadores triangulares y conceden puntos de victoria u oro solo tras control consecutivo.} breakMapObjectiveHold{Mover una fuerza propia al objetivo disputa el control y reinicia el progreso rival.} other{}}",
   "objectiveChooseResearchTitle": "Elegir investigación",
   "objectiveChooseResearchHint": "Define tu dirección de desarrollo antes de que termine el primer turno.",
   "objectiveFoundCapitalTitle": "Funda tu primera ciudad",
@@ -1848,6 +1864,44 @@
   "firstTurnTutorialPopupSubtitle": "Guía del primer turno",
   "researchImprovementName": "{value, select, farm{Granja} riverFarm{Granja fluvial} mine{Mina} lumberMill{Aserradero} pasture{Pasto} camp{Campamento} quarry{Cantera} fishingBoats{Barcos pesqueros} orchard{Huerto} plantation{Plantación} vineyard{Viñedo} tradingPost{Puesto comercial} prospectorCamp{Campamento de prospección} horseRanch{Rancho de caballos} pearlDivers{Buzos de perlas} coalShaft{Pozo de carbón} oilWell{Pozo petrolífero} bauxiteMine{Mina de bauxita} uraniumMine{Mina de uranio} other{{value}}}",
   "modeBannerMoveTargetingTitle": "Modo de movimiento",
+  "cityProductionAvailableLabel": "Disponible",
+  "cityProductionAvailableUnitLabel": "Disponible",
+  "cityProductionCostShort": "{production} prod.",
+  "@cityProductionCostShort": {
+    "placeholders": {
+      "production": {
+        "type": "int"
+      }
+    }
+  },
+  "cityProductionPaceShort": "{production} prod./turno",
+  "@cityProductionPaceShort": {
+    "placeholders": {
+      "production": {
+        "type": "int"
+      }
+    }
+  },
+  "productionButtonLocked": "BLOQUEADA",
+  "resourceBreakdownNextWorkerUpkeepValue": "-{upkeep} oro/turno",
+  "@resourceBreakdownNextWorkerUpkeepValue": {
+    "placeholders": {
+      "upkeep": {
+        "type": "int"
+      }
+    }
+  },
+  "combatModifierSource": "{kind, select, terrain{terreno} fortification{fortificación} technology{tecnología} counter{tipo de rival} troopComposition{composición de las tropas} veterancy{experiencia} other{—}}",
+  "combatPreviewAdvantageTitle": "¿Por qué esta previsión?",
+  "combatPreviewNoSourcesLine": "No se aplican modificadores: las estadísticas base de la unidad y el resultado de combate deciden esta previsión.",
+  "unitDetailsMovementPerTurn": "{movement} casillas/turno",
+  "@unitDetailsMovementPerTurn": {
+    "placeholders": {
+      "movement": {
+        "type": "String"
+      }
+    }
+  },
   "modeBannerWorkerImproveTileInstruction": "Abre el panel del trabajador desde la barra inferior. Elige una mejora para esta casilla y confirma la construcción.",
   "modeBannerAttackTargetingTitle": "Ataque",
   "technologyEraFoundation": "Fundación",
