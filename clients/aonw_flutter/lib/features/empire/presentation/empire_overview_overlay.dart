@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../design_system/widgets/aonw_hud_surface.dart';
@@ -47,21 +46,24 @@ final class EmpireOverviewOverlay extends StatelessWidget {
           mapIcon: AonwToolbarIconData.cityFilled,
         ),
       ),
-      if (open)
-        Positioned(
-          top:
-              MediaQuery.paddingOf(context).top +
-              MediaQuery.sizeOf(context).height * .09,
-          bottom:
-              MediaQuery.paddingOf(context).bottom +
-              MediaQuery.sizeOf(context).height * .09,
-          left: math.max(12, (MediaQuery.sizeOf(context).width - 860) / 2),
-          width: math.min(860, MediaQuery.sizeOf(context).width - 24),
-          child: MapGamepadRegion(
-            section: MapHudSection.globalActions,
-            priority: MapGamepadPriority.panel,
-            onCancel: () => onOpenChanged?.call(false),
-            child: SafeArea(
+      if (open) _panel(context),
+    ],
+  );
+
+  Widget _panel(BuildContext context) => Positioned.fill(
+    child: SafeArea(
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: MediaQuery.sizeOf(context).height * .09,
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 860),
+            child: MapGamepadRegion(
+              section: MapHudSection.globalActions,
+              priority: MapGamepadPriority.panel,
+              onCancel: () => onOpenChanged?.call(false),
               child: EmpireOverviewPanel(
                 state: state,
                 player: player,
@@ -73,6 +75,7 @@ final class EmpireOverviewOverlay extends StatelessWidget {
             ),
           ),
         ),
-    ],
+      ),
+    ),
   );
 }

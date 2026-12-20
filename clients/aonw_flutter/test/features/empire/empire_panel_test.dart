@@ -68,6 +68,7 @@ void main() {
 
   for (final size in [
     const Size(390, 844),
+    const Size(844, 390),
     const Size(1024, 768),
     const Size(1440, 900),
   ]) {
@@ -98,6 +99,10 @@ void main() {
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull);
           }
+          expect(
+            find.byKey(const ValueKey('close-empire')).hitTestable(),
+            findsOneWidget,
+          );
           expect(tester.hasRunningAnimations, isFalse);
         },
       );
@@ -133,6 +138,8 @@ void main() {
     final cities = <String>[];
     await tester.pumpWidget(app(onCity: cities.add, onUnit: units.add));
     await tester.pumpAndSettle();
+    expect(find.text('CITIES 1 · UNITS 1'), findsOneWidget);
+    expect(find.text('CITY COMPARISON'), findsOneWidget);
     final scroll = find.byKey(const ValueKey('empire-overview-scroll'));
     await tester.scrollUntilVisible(
       find.byKey(
@@ -186,7 +193,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Retry'), findsOneWidget);
-    expect(find.text('Empire status'), findsNothing);
+    expect(find.text('EMPIRE STATUS'), findsNothing);
+    expect(find.text('CITIES 1 · UNITS 1'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

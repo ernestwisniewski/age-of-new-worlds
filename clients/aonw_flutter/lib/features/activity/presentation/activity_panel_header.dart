@@ -4,7 +4,6 @@ import '../../../design_system/aonw_tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../application/activity_state.dart';
 import '../read_model/activity_history_view.dart';
-import 'activity_timeline_chart.dart';
 
 final class ActivityFilters extends StatelessWidget {
   const ActivityFilters({
@@ -16,21 +15,56 @@ final class ActivityFilters extends StatelessWidget {
   final ValueChanged<ActivityCategoryView?> onCategory;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: AonwSpacing.sm,
-    runSpacing: AonwSpacing.sm,
-    children: [
-      for (final option in [null, ...ActivityCategoryView.values])
-        ChoiceChip(
-          key: ValueKey('activity-filter-${option?.name ?? 'all'}'),
-          selected: category == option,
-          label: Text(context.aonwL10n.activityText(option?.name ?? 'all')),
-          avatar: option == null
-              ? null
-              : Icon(Icons.circle, size: 10, color: activityColors[option]),
-          onSelected: (_) => onCategory(option),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final scaledLabel = MediaQuery.textScalerOf(context).scale(10);
+      final columns = switch (constraints.maxWidth / scaledLabel) {
+        >= 48 => 6,
+        >= 27 => 3,
+        >= 18 => 2,
+        _ => 1,
+      };
+      const options = [null, ...ActivityCategoryView.values];
+      return Column(
+        children: [
+          for (var start = 0; start < options.length; start += columns)
+            _segments(context, options.skip(start).take(columns)),
+        ],
+      );
+    },
+  );
+
+  Widget _segments(
+    BuildContext context,
+    Iterable<ActivityCategoryView?> options,
+  ) => SegmentedButton<ActivityCategoryView?>(
+    expandedInsets: EdgeInsets.zero,
+    emptySelectionAllowed: true,
+    showSelectedIcon: false,
+    segments: [
+      for (final option in options)
+        ButtonSegment(
+          value: option,
+          label: Text(
+            context.aonwL10n.activityText(option?.name ?? 'all'),
+            key: ValueKey('activity-filter-${option?.name ?? 'all'}'),
+            textAlign: TextAlign.center,
+          ),
         ),
     ],
+    selected: {if (options.contains(category)) category},
+    onSelectionChanged: (selected) {
+      if (selected.isNotEmpty) onCategory(selected.first);
+    },
+    style: SegmentedButton.styleFrom(
+      minimumSize: const Size(0, 32),
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      textStyle: AonwTextStyles.labelSmall,
+      foregroundColor: AonwColorTokens.textSecondary,
+      selectedForegroundColor: AonwColorTokens.background,
+      selectedBackgroundColor: AonwColorTokens.brandLight,
+      side: BorderSide(color: AonwColorTokens.brand.withAlpha(82)),
+    ),
   );
 }
 

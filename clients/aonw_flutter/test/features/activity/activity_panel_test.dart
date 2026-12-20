@@ -1,8 +1,10 @@
 import 'package:aonw_flutter/design_system/aonw_theme.dart';
 import 'package:aonw_flutter/design_system/assets/sprite_frame_id.dart';
 import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
+import 'package:aonw_flutter/design_system/widgets/aonw_modal_surface.dart';
 import 'package:aonw_flutter/features/activity/presentation/activity_entry_card.dart';
 import 'package:aonw_flutter/features/activity/presentation/activity_overlay.dart';
+import 'package:aonw_flutter/features/activity/presentation/activity_panel_header.dart';
 import 'package:aonw_flutter/features/activity/presentation/activity_timeline_chart.dart';
 import 'package:aonw_flutter/features/activity/read_model/activity_history_view.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
@@ -87,6 +89,10 @@ void main() {
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull);
           }
+          expect(
+            find.byKey(const ValueKey('close-activity')).hitTestable(),
+            findsOneWidget,
+          );
           expect(tester.hasRunningAnimations, isFalse);
         },
       );
@@ -178,6 +184,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(AonwModalSurface)).width, 520);
+      expect(find.byTooltip('Combat: 4'), findsOneWidget);
+      expect(find.byTooltip('Cities: 6'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('activity-filter-combat')));
       expect(filters, [ActivityCategoryView.combat]);
       await tester.tap(find.byKey(const ValueKey(('activity-focus', 4))));
@@ -191,6 +200,33 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets('wrapped filters include the last category and return to all', (
+    tester,
+  ) async {
+    final selections = <ActivityCategoryView?>[];
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    Future<void> pump(ActivityCategoryView? category) async {
+      await tester.pumpWidget(
+        LocalizedTestApp(
+          home: Scaffold(
+            body: ActivityFilters(
+              category: category,
+              onCategory: selections.add,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await pump(null);
+    await tester.tap(find.byKey(const ValueKey('activity-filter-other')));
+    await pump(ActivityCategoryView.other);
+    await tester.tap(find.byKey(const ValueKey('activity-filter-all')));
+    expect(selections, [ActivityCategoryView.other, null]);
+    expect(tester.takeException(), isNull);
+  });
   testWidgets(
     'timeline filter exposes only the selected authoritative series',
     (tester) async {
@@ -205,6 +241,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(find.byTooltip('Combat: 4'), findsOneWidget);
+      expect(find.byTooltip('Cities: 6'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('activity-timeline-details')));
       await tester.pumpAndSettle();
       expect(find.text('Combat: 1'), findsOneWidget);

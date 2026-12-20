@@ -146,28 +146,25 @@ final class EmpireCityComparison extends StatelessWidget {
         if (value.abs() > maximum) maxima[label] = value.abs();
       }
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          l10n.empireStatsCityComparisonTitle,
-          style: AonwTextStyles.cardTitle,
-        ),
-        if (view.cities.isEmpty) Text(l10n.empireStatsEmptyCities),
-        for (final city in view.cities.take(6)) ...[
-          const SizedBox(height: AonwSpacing.sm),
-          TextButton(
-            onPressed: () => onCity(city.cityId),
-            child: Text(player.controlledCityById(city.cityId)!.name),
-          ),
-          EmpireChart(
-            title: l10n.empireStatsCityComparisonTitle,
-            empty: l10n.empireStatsEmptyCities,
-            rows: _metrics(context, city),
-            maxima: maxima,
-          ),
+    return EmpireChart(
+      title: l10n.empireStatsCityComparisonTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (view.cities.isEmpty) Text(l10n.empireStatsEmptyCities),
+          for (final city in view.cities.take(6)) ...[
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => onCity(city.cityId),
+                icon: const Icon(Icons.my_location, size: 16),
+                label: Text(player.controlledCityById(city.cityId)!.name),
+              ),
+            ),
+            EmpireBars(rows: _metrics(context, city), maxima: maxima),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
