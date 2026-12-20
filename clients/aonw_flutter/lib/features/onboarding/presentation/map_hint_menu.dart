@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_button.dart';
 import '../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../../design_system/widgets/aonw_hud_hints.dart';
 import '../../../design_system/widgets/aonw_hud_surface.dart';
@@ -19,6 +20,7 @@ import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../../settings/presentation/client_settings_controller.dart';
 import '../../workers/application/worker_workflow.dart';
 
+part 'map_hint_banner.dart';
 part 'map_hint_mode.dart';
 part 'map_hint_panel.dart';
 
@@ -76,8 +78,8 @@ final class _MapHintMenuState extends State<MapHintMenu> {
         (
           id: 'mode',
           title: mode.title,
-          subtitle: '',
-          icon: mode.icon,
+          subtitle: mode.body,
+          icon: AonwToolbarIconData.flag,
           restore: () => setState(() => _page = _Page.mode),
         ),
       ...minimized,
@@ -125,6 +127,15 @@ final class _MapHintMenuState extends State<MapHintMenu> {
     );
   }
 
+  double _preferredWidth(bool banner, bool compact, double height) {
+    if (banner) return compact ? 460 : 380;
+    if (compact) return 286;
+    return height < 520 ? 280 : 292;
+  }
+
+  double _bannerTop(double width, double height) =>
+      width < 900 && height >= width ? 140 : 100;
+
   Widget _panel(
     BuildContext context,
     List<AonwHudHint> entries,
@@ -134,25 +145,26 @@ final class _MapHintMenuState extends State<MapHintMenu> {
     final safe = MediaQuery.paddingOf(context);
     final width = size.width - safe.horizontal;
     final height = size.height - safe.vertical;
-    final portrait = width < 520 && height >= width;
-    final left =
-        AonwHudSideMenuLayout.left(context) + 44 + (width < 700 ? 8 : 10);
-    final preferred = portrait
-        ? 286.0
-        : height < 520
-        ? 280.0
-        : 292.0;
+    final automation = _page == _Page.automation;
+    final instruction = _page == _Page.mode ? mode : null;
+    final banner = automation || instruction != null;
+    final compact = width < 520 && height >= width;
+    final margin = width < 700 ? 8.0 : 10.0;
+    final left = banner
+        ? safe.left + 66
+        : AonwHudSideMenuLayout.left(context) + 44 + margin;
+    final preferred = _preferredWidth(banner, compact, height);
     final top = math.min(
-      AonwHudSideMenuLayout.top(context),
+      banner
+          ? safe.top + _bannerTop(width, height)
+          : AonwHudSideMenuLayout.top(context),
       safe.top + height * 0.25,
     );
+    final right = safe.right + (banner ? 12 : margin);
     return Positioned(
       left: left,
       top: top,
-      width: math.max(
-        0,
-        math.min(preferred, size.width - left - safe.right - 8),
-      ),
+      width: math.max(0, math.min(preferred, size.width - left - right)),
       child: MapGamepadRegion(
         section: MapHudSection.globalActions,
         priority: MapGamepadPriority.popup,
@@ -163,13 +175,15 @@ final class _MapHintMenuState extends State<MapHintMenu> {
             constraints: BoxConstraints(
               maxHeight: math.max(0, size.height - top - safe.bottom - 12),
             ),
-            child: _HintPanel(
-              key: ValueKey(_page),
-              entries: entries,
-              mode: _page == _Page.mode ? mode : null,
-              automation: _page == _Page.automation ? widget.settings : null,
-              close: _close,
-            ),
+            child: banner
+                ? _HintBanner(
+                    key: ValueKey(_page),
+                    mode: instruction,
+                    settings: widget.settings,
+                    compact: compact,
+                    close: _close,
+                  )
+                : _HintPanel(entries: entries, close: _close),
           ),
         ),
       ),
