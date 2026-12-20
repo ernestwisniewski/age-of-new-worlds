@@ -13,11 +13,12 @@ Future<String> checkMapRendering(
   final setup = <int>[];
   final draws = <int>[];
   final timer = Stopwatch();
+  late MapStaticRenderCache cache;
   for (var i = 0; i < 8; i++) {
     timer
       ..reset()
       ..start();
-    final cache = MapStaticRenderCache.build(map);
+    cache = MapStaticRenderCache.build(map);
     timer.stop();
     if (cache.tilePaths.length != map.cols * map.rows) {
       throw StateError('Incomplete map geometry');
@@ -33,6 +34,14 @@ Future<String> checkMapRendering(
     timer.stop();
     if (i > 0) draws.add(timer.elapsedMicroseconds);
   }
+  // Cross page boundaries while keeping the board clip active, then come
+  // back. A stale recording of the first page leaves the far corner blank.
+  final last = cache.projection.hexCenter((
+    col: map.cols - 1,
+    row: map.rows - 1,
+  ));
+  await _checkCrop(layer, ui.Offset.zero, corner: true);
+  await _checkCrop(layer, ui.Offset(last.x - 256, last.y - 160));
   await _checkCrop(layer, ui.Offset.zero, corner: true);
   String median(List<int> times) {
     times.sort();

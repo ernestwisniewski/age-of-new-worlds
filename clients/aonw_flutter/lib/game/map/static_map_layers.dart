@@ -224,6 +224,8 @@ final class MapReferenceLayerComponent extends Component
   MapStaticRenderCache? _cache;
   MapReferenceBundle? _reference;
   List<_DecodedReferencePage> _pages = const [];
+  List<_DecodedReferencePage> _clippedPages = const [];
+  ui.Picture? _clippedPicture;
   final _imageKeys = <String>[];
   var _loadGeneration = 0;
   var _cacheUpdateCount = 0;
@@ -240,6 +242,9 @@ final class MapReferenceLayerComponent extends Component
 
   @visibleForTesting
   int get debugDecodedPageCount => _pages.length;
+
+  @visibleForTesting
+  ui.Picture? get debugClippedPicture => _clippedPicture;
 
   @visibleForTesting
   MapStaticRenderIdentity? get debugIdentity => _cache?.identity;
@@ -283,16 +288,36 @@ final class MapReferenceLayerComponent extends Component
     final cache = _cache;
     if (cache == null || _pages.isEmpty) return;
     final clip = mapWorldClipBounds(canvas);
-    final needsClip = cache.needsReferenceClip(clip);
-    if (needsClip) {
-      canvas.save();
-      canvas.clipPath(cache.clipPath);
+    if (!cache.needsReferenceClip(clip)) {
+      for (final page in _pages) {
+        if (page.destination.inflate(1).overlaps(clip)) _drawPage(canvas, page);
+      }
+      return;
     }
-    for (final page in _pages) {
-      if (!page.destination.inflate(1).overlaps(clip)) continue;
-      canvas.drawImageRect(page.image, page.source, page.destination, _paint);
+
+    // Web paths replay their commands each frame. Record the original clip
+    // and only the visible page draws in world coordinates, without baking
+    // the camera transform or allocating another raster image.
+    final visible = [
+      for (final page in _pages)
+        if (page.destination.inflate(1).overlaps(clip)) page,
+    ];
+    if (visible.isEmpty) return;
+    if (!listEquals(visible, _clippedPages)) {
+      final recorder = ui.PictureRecorder();
+      final recording = ui.Canvas(recorder)..clipPath(cache.clipPath);
+      for (final page in visible) {
+        _drawPage(recording, page);
+      }
+      _clippedPicture?.dispose();
+      _clippedPicture = recorder.endRecording();
+      _clippedPages = visible;
     }
-    if (needsClip) canvas.restore();
+    canvas.drawPicture(_clippedPicture!);
+  }
+
+  void _drawPage(ui.Canvas canvas, _DecodedReferencePage page) {
+    canvas.drawImageRect(page.image, page.source, page.destination, _paint);
   }
 
   @override
@@ -341,6 +366,9 @@ final class MapReferenceLayerComponent extends Component
 
   void _clearDecodedPages() {
     _loadGeneration += 1;
+    _clippedPicture?.dispose();
+    _clippedPicture = null;
+    _clippedPages = const [];
     _pages = const [];
     if (isLoaded) {
       for (final key in _imageKeys) {

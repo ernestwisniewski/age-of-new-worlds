@@ -173,10 +173,12 @@ and worker. Loading the slot must recover the same state digest and unit
 position. Each check prints its elapsed time for diagnostics.
 
 After resuming Dravonia the test samples the reference layer at several
-interior positions and the clipped top-left corner. It reports the median of
-seven samples after a warm-up, separately for preparing graphic-mode geometry
-and for drawing a 512 × 320 crop including pixel readback. Compare like-for-like
-release builds on the same machine and browser. The timings are diagnostic.
+interior positions. It moves from the clipped top-left corner to the opposite
+edge and back to verify that the recorded drawing uses the visible pages.
+It reports separate medians for preparing graphic-mode geometry and for
+drawing a 512 × 320 crop including pixel readback. Each median uses seven
+samples after a warm-up. Compare release builds on the same machine and
+browser. The timings are diagnostic.
 A blank crop or incorrect corner mask fails the run.
 The test also renders a fully hidden area at 0.75× zoom in 402 × 714 and
 714 × 402 viewports. It checks for missing fog at the edges and center,
