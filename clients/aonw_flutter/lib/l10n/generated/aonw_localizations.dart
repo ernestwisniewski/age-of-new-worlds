@@ -4686,6 +4686,12 @@ abstract class AonwLocalizations {
   /// **'Movement mode'**
   String get modeBannerMoveTargetingTitle;
 
+  /// No description provided for @modeBannerWorkerImproveTileInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the worker panel from the bottom toolbar. Select an improvement for this hex, then confirm construction.'**
+  String get modeBannerWorkerImproveTileInstruction;
+
   /// No description provided for @modeBannerAttackTargetingTitle.
   ///
   /// In en, this message translates to:

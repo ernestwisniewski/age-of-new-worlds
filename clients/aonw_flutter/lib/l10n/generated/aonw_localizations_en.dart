@@ -4805,6 +4805,10 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String get modeBannerMoveTargetingTitle => 'Movement mode';
 
   @override
+  String get modeBannerWorkerImproveTileInstruction =>
+      'Open the worker panel from the bottom toolbar. Select an improvement for this hex, then confirm construction.';
+
+  @override
   String get modeBannerAttackTargetingTitle => 'Attack';
 
   @override

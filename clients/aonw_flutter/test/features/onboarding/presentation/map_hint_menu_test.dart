@@ -92,6 +92,11 @@ void main() {
         (MapHintMode.movement, 'confirm the route'),
         (MapHintMode.attack, 'highlighted enemy'),
         (MapHintMode.forecast, 'confirm the attack'),
+        (MapHintMode.workedHexes, 'highlighted controlled hex'),
+        (MapHintMode.expansion, 'highlighted expansion hex'),
+        (MapHintMode.tradeRoute, 'returns to the starting city'),
+        (MapHintMode.travelToCity, 'journey ends at its city center'),
+        (MapHintMode.workerImprovement, 'worker panel'),
       ]) {
         await tester.pumpWidget(app(mode: mode));
         expect(count(), '2');

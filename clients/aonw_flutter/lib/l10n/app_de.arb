@@ -1848,6 +1848,7 @@
   "firstTurnTutorialPopupSubtitle": "Anleitung für den ersten Zug",
   "researchImprovementName": "{value, select, farm{Bauernhof} riverFarm{Flussbauernhof} mine{Mine} lumberMill{Sägewerk} pasture{Weide} camp{Lager} quarry{Steinbruch} fishingBoats{Fischerboote} orchard{Obstgarten} plantation{Plantage} vineyard{Weinberg} tradingPost{Handelsposten} prospectorCamp{Prospektorenlager} horseRanch{Pferderanch} pearlDivers{Perlentaucher} coalShaft{Kohleschacht} oilWell{Ölquelle} bauxiteMine{Bauxitmine} uraniumMine{Uranmine} other{{value}}}",
   "modeBannerMoveTargetingTitle": "Bewegungsmodus",
+  "modeBannerWorkerImproveTileInstruction": "Öffne das Arbeiterfenster über die untere Leiste. Wähle eine Verbesserung für dieses Feld und bestätige den Bau.",
   "modeBannerAttackTargetingTitle": "Angriff",
   "technologyEraFoundation": "Fundament",
   "technologyEraSettlement": "Siedlung",

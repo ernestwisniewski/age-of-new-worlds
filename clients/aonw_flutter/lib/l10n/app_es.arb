@@ -1848,6 +1848,7 @@
   "firstTurnTutorialPopupSubtitle": "Guía del primer turno",
   "researchImprovementName": "{value, select, farm{Granja} riverFarm{Granja fluvial} mine{Mina} lumberMill{Aserradero} pasture{Pasto} camp{Campamento} quarry{Cantera} fishingBoats{Barcos pesqueros} orchard{Huerto} plantation{Plantación} vineyard{Viñedo} tradingPost{Puesto comercial} prospectorCamp{Campamento de prospección} horseRanch{Rancho de caballos} pearlDivers{Buzos de perlas} coalShaft{Pozo de carbón} oilWell{Pozo petrolífero} bauxiteMine{Mina de bauxita} uraniumMine{Mina de uranio} other{{value}}}",
   "modeBannerMoveTargetingTitle": "Modo de movimiento",
+  "modeBannerWorkerImproveTileInstruction": "Abre el panel del trabajador desde la barra inferior. Elige una mejora para esta casilla y confirma la construcción.",
   "modeBannerAttackTargetingTitle": "Ataque",
   "technologyEraFoundation": "Fundación",
   "technologyEraSettlement": "Asentamiento",

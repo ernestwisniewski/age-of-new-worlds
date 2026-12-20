@@ -27,7 +27,7 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
   // Tapping the active Move button exits targeting before a destination
   // is chosen. A plotted route keeps its own pinned confirmation and cancel.
   bool _needsCancel(BuildContext context) {
-    if (_hasExclusiveOrder) return false;
+    if (interaction.hasExclusiveOrder) return false;
     final canExitWithMove =
         unit != null &&
         !_merchantSupported &&
@@ -46,12 +46,7 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
         interaction.worker?.actionsOpen == true,
       ].contains(true);
 
-  bool get _commandsEnabled =>
-      !readOnly && !_commandPending && interaction.actionDeck?.loading != true;
-
-  bool get _hasExclusiveOrder =>
-      interaction.actionDeck?.loading != true &&
-      interaction.actionDeck?.options?.activeOrder != null;
+  bool get _commandsEnabled => !readOnly && interaction.selectionCommandsReady;
 
   Widget _inspectAction(BuildContext context) => AonwToolbarButton(
     key: const ValueKey('inspect-selection'),
@@ -66,7 +61,7 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
     // standalone control when the card is hidden or shares a compact row.
     if (!AonwHudFrame.reservesMenu(context) ||
         MapBottomDockLayout.isShortLandscape(context) ||
-        _hasExclusiveOrder)
+        interaction.hasExclusiveOrder)
       _inspectAction(context),
     if (ArmyDetailPanel.supportsInspection(unit))
       AonwToolbarButton(
@@ -130,7 +125,7 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
   }
 
   List<List<Widget>> _unitGroups(BuildContext context) => [
-    if (!_hasExclusiveOrder) ...[
+    if (!interaction.hasExclusiveOrder) ...[
       if (!_merchantSupported)
         [
           _MoveTargetingToggle(
@@ -200,7 +195,7 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
     final actionDeck = interaction.actionDeck;
     if (actionDeck == null) return const [];
     return [
-      if (!_hasExclusiveOrder) _merchantActions(context),
+      if (!interaction.hasExclusiveOrder) _merchantActions(context),
       ...UnitActionDeck.toolbarGroups(
         context,
         state: actionDeck,

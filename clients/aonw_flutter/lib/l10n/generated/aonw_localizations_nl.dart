@@ -4920,6 +4920,10 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get modeBannerMoveTargetingTitle => 'Bewegingsmodus';
 
   @override
+  String get modeBannerWorkerImproveTileInstruction =>
+      'Open het werkerspaneel via de onderste werkbalk. Kies een verbetering voor dit veld en bevestig de bouw.';
+
+  @override
   String get modeBannerAttackTargetingTitle => 'Aanval';
 
   @override

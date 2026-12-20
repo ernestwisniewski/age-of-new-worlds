@@ -1577,6 +1577,7 @@
   "researchImprovementName": "{value, select, farm{Farm} riverFarm{River Farm} mine{Mine} lumberMill{Lumber Mill} pasture{Pasture} camp{Camp} quarry{Quarry} fishingBoats{Fishing Boats} orchard{Orchard} plantation{Plantation} vineyard{Vineyard} tradingPost{Trading Post} prospectorCamp{Prospector Camp} horseRanch{Horse Ranch} pearlDivers{Pearl Divers} coalShaft{Coal Shaft} oilWell{Oil Well} bauxiteMine{Bauxite Mine} uraniumMine{Uranium Mine} other{{value}}}",
   "@researchImprovementName": {"placeholders": {"value": {"type": "String"}}},
   "modeBannerMoveTargetingTitle": "Movement mode",
+  "modeBannerWorkerImproveTileInstruction": "Open the worker panel from the bottom toolbar. Select an improvement for this hex, then confirm construction.",
   "modeBannerAttackTargetingTitle": "Attack",
   "technologyEraFoundation": "Foundation",
   "technologyEraSettlement": "Settlement",

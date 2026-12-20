@@ -4830,6 +4830,10 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String get modeBannerMoveTargetingTitle => 'Tryb ruchu';
 
   @override
+  String get modeBannerWorkerImproveTileInstruction =>
+      'Na dolnym pasku otwórz panel robotnika. Wybierz ulepszenie tego pola i zatwierdź budowę.';
+
+  @override
   String get modeBannerAttackTargetingTitle => 'Atak';
 
   @override

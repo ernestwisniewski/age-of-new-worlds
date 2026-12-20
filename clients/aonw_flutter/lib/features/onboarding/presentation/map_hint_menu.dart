@@ -10,13 +10,17 @@ import '../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../design_system/widgets/aonw_modal_heading.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
+import '../../cities/application/city_state.dart';
+import '../../combat/application/combat_state.dart';
+import '../../logistics/application/unit_logistics_state.dart';
+import '../../map/application/game_session_state.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../../settings/presentation/client_settings_controller.dart';
+import '../../workers/application/worker_workflow.dart';
 
+part 'map_hint_mode.dart';
 part 'map_hint_panel.dart';
-
-enum MapHintMode { movement, attack, forecast }
 
 enum _Page { hints, automation, mode }
 
@@ -46,25 +50,6 @@ final class _MapHintMenuState extends State<MapHintMenu> {
   _Page? _page;
 
   void _close() => setState(() => _page = null);
-
-  _ModeHint? _modeHint(BuildContext context) {
-    final text = context.aonwL10n;
-    return switch (widget.mode) {
-      MapHintMode.movement => (
-        title: text.modeBannerMoveTargetingTitle,
-        body: text.helpMapBody,
-        icon: AonwToolbarIconData.move,
-      ),
-      MapHintMode.attack || MapHintMode.forecast => (
-        title: text.modeBannerAttackTargetingTitle,
-        body: widget.mode == MapHintMode.attack
-            ? text.combatAttackInstructionEmpty
-            : text.combatAttackInstructionSelected,
-        icon: AonwToolbarIconData.attack,
-      ),
-      null => null,
-    };
-  }
 
   List<AonwHudHint> _items(
     BuildContext context,
@@ -102,9 +87,9 @@ final class _MapHintMenuState extends State<MapHintMenu> {
   @override
   Widget build(BuildContext context) {
     final minimized = AonwHudHints.of(context);
-    final mode = _modeHint(context);
-    // Only minimized entries count. The two permanent shortcuts remain
-    // accessible even if no tutorial or prompt has been dismissed yet.
+    final mode = widget.mode?._hint(context.aonwL10n);
+    // Count the current instruction and minimized prompts. Permanent
+    // shortcuts stay available even when the badge is empty.
     final count =
         minimized.length +
         (widget.tutorialMinimized ? 1 : 0) +

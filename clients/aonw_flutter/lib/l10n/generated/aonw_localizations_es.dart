@@ -4932,6 +4932,10 @@ class AonwLocalizationsEs extends AonwLocalizations {
   String get modeBannerMoveTargetingTitle => 'Modo de movimiento';
 
   @override
+  String get modeBannerWorkerImproveTileInstruction =>
+      'Abre el panel del trabajador desde la barra inferior. Elige una mejora para esta casilla y confirma la construcción.';
+
+  @override
   String get modeBannerAttackTargetingTitle => 'Ataque';
 
   @override

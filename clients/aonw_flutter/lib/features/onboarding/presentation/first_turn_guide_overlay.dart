@@ -48,19 +48,9 @@ final class FirstTurnGuideOverlay extends StatelessWidget {
     return _hints(
       context,
       state,
-      guide.hasProgress(actor),
+      progress.status == FirstTurnGuideStatus.minimized,
       () => update(progress.restore()),
     );
-  }
-
-  MapHintMode? _mode(GameSessionReady state) {
-    final interaction = state.interaction;
-    if (interaction.attackTargeting != null) {
-      return interaction.combat?.preview == null
-          ? MapHintMode.attack
-          : MapHintMode.forecast;
-    }
-    return interaction.moveTargeting ? MapHintMode.movement : null;
   }
 
   Widget _hints(
@@ -80,7 +70,7 @@ final class FirstTurnGuideOverlay extends StatelessWidget {
         key: ValueKey((controller.clientSessionIdentity?.instance, actor)),
         settings: settings,
         buttonSlot: hintSlot,
-        mode: _mode(state),
+        mode: MapHintMode.forSession(state),
         tutorialMinimized: minimized,
         onTutorial: restore,
       );
