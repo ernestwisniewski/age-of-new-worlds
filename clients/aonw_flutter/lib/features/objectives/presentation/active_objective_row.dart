@@ -6,6 +6,8 @@ import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../read_model/active_objectives.dart';
 
+part 'active_objective_overview.dart';
+
 typedef ObjectiveSignal = ({
   String? label,
   AonwHudBadgeTone tone,
@@ -66,48 +68,28 @@ ObjectiveSignal objectiveSignal(
 }
 
 final class ActiveObjectiveRow extends StatelessWidget {
-  const ActiveObjectiveRow({
-    required this.objective,
-    this.highlighted = false,
-    super.key,
-  });
+  const ActiveObjectiveRow({required this.objective, super.key});
 
   final ActiveObjective objective;
-  final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
     final style = _styles[objective.task]!;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 7),
-      decoration: highlighted
-          ? BoxDecoration(
-              border: Border.symmetric(
-                horizontal: BorderSide(color: style.color.withAlpha(88)),
-              ),
-            )
-          : BoxDecoration(
-              color: AonwColorTokens.surface.withAlpha(150),
-              borderRadius: BorderRadius.circular(AonwRadii.panel),
-            ),
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              color: style.color.withAlpha(26),
-              border: Border.all(color: style.color.withAlpha(92)),
-              borderRadius: BorderRadius.circular(AonwRadii.panel),
-            ),
-            alignment: Alignment.center,
-            child: AonwToolbarIcon(style.icon, size: 18, color: style.color),
-          ),
-          const SizedBox(width: 8),
-          Expanded(child: _content(context.aonwL10n, style)),
-        ],
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AonwColorTokens.surface.withAlpha(150),
+        borderRadius: BorderRadius.circular(AonwRadii.panel),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _ObjectiveIcon(style: style),
+            const SizedBox(width: 8),
+            Expanded(child: _content(context.aonwL10n, style)),
+          ],
+        ),
       ),
     );
   }
@@ -119,12 +101,7 @@ final class ActiveObjectiveRow extends StatelessWidget {
         alignment: WrapAlignment.spaceBetween,
         spacing: 8,
         children: [
-          Text(
-            style.title(l10n),
-            style: AonwTextStyles.bodyStrong.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
-          ),
+          Text(style.title(l10n), style: _objectiveTitle),
           Text(
             objective.progress,
             style: AonwTextStyles.toolbarLabel.copyWith(
@@ -147,17 +124,59 @@ final class ActiveObjectiveRow extends StatelessWidget {
         style.hint(l10n),
         style: AonwTextStyles.bodySmall.copyWith(fontSize: 10, height: 1.15),
       ),
+      const SizedBox(height: 4),
+      _footer(l10n, style),
     ],
   );
+
+  Widget _footer(AonwLocalizations l, _Style style) {
+    final color = style.color;
+    final why = l.objectiveExplanation(objective.task.name);
+    return Wrap(
+      spacing: 8,
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          l.objectiveBenefit(objective.task.name),
+          style: AonwTextStyles.toolbarLabel.copyWith(
+            color: color.withAlpha(200),
+            fontSize: 9,
+          ),
+        ),
+        Tooltip(
+          key: ValueKey(('objective-reason', objective.task)),
+          message: why,
+          excludeFromSemantics: true,
+          child: Semantics(
+            label: '${l.objectiveMicroTooltipLabel}: $why',
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AonwToolbarIcon(
+                  AonwToolbarIconData.info,
+                  size: 12,
+                  color: color,
+                ),
+                const SizedBox(width: 3),
+                Flexible(child: Text(style.phase(l), style: _caption)),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 final class _Style {
-  const _Style(this.icon, this.color, this.title, this.hint);
+  const _Style(this.icon, this.color, this.title, this.hint, this.phase);
 
   final AonwToolbarIconData icon;
   final Color color;
   final String Function(AonwLocalizations) title;
   final String Function(AonwLocalizations) hint;
+  final String Function(AonwLocalizations) phase;
 }
 
 const _exploration = Color(0xFFB7D47D);
@@ -168,107 +187,125 @@ final _styles = <ObjectiveTask, _Style>{
     AonwColorTokens.scienceAccent,
     (l) => l.objectiveChooseResearchTitle,
     (l) => l.objectiveChooseResearchHint,
+    (l) => l.objectivePhaseFoundation,
   ),
   ObjectiveTask.foundCapital: _Style(
     AonwToolbarIconData.foundCity,
     AonwColorTokens.brand,
     (l) => l.objectiveFoundCapitalTitle,
     (l) => l.objectiveFoundCapitalHint,
+    (l) => l.objectivePhaseFoundation,
   ),
   ObjectiveTask.exploreNearby: _Style(
     AonwToolbarIconData.visibility,
     _exploration,
     (l) => l.objectiveExploreNearbyTitle,
     (l) => l.objectiveExploreNearbyHint,
+    (l) => l.objectivePhaseFoundation,
   ),
   ObjectiveTask.queueWorker: _Style(
     AonwToolbarIconData.production,
     AonwColorTokens.resourcesAccent,
     (l) => l.objectiveQueueWorkerTitle,
     (l) => l.objectiveQueueWorkerHint,
+    (l) => l.objectivePhaseFoundation,
   ),
   ObjectiveTask.improveFirstHex: _Style(
     AonwToolbarIconData.improvement,
     AonwColorTokens.resourcesAccent,
     (l) => l.objectiveImproveFirstHexTitle,
     (l) => l.objectiveImproveFirstHexHint,
+    (l) => l.objectivePhaseFoundation,
   ),
   ObjectiveTask.foundSecondCity: _Style(
     AonwToolbarIconData.cityFilled,
     AonwColorTokens.brand,
     (l) => l.objectiveFoundSecondCityTitle,
     (l) => l.objectiveFoundSecondCityHint,
+    (l) => l.objectivePhaseFoundation,
   ),
   ObjectiveTask.buildFirstBuilding: _Style(
     AonwToolbarIconData.production,
     AonwColorTokens.resourcesAccent,
     (l) => l.objectiveBuildFirstBuildingTitle,
     (l) => l.objectiveBuildFirstBuildingHint,
+    (l) => l.objectivePhaseExpansion,
   ),
   ObjectiveTask.improveThreeHexes: _Style(
     AonwToolbarIconData.resources,
     AonwColorTokens.resourcesAccent,
     (l) => l.objectiveImproveThreeHexesTitle,
     (l) => l.objectiveImproveThreeHexesHint,
+    (l) => l.objectivePhaseExpansion,
   ),
   ObjectiveTask.foundThirdCity: _Style(
     AonwToolbarIconData.cityFilled,
     AonwColorTokens.brand,
     (l) => l.objectiveFoundThirdCityTitle,
     (l) => l.objectiveFoundThirdCityHint,
+    (l) => l.objectivePhaseExpansion,
   ),
   ObjectiveTask.exploreRegion: _Style(
     AonwToolbarIconData.visibility,
     _exploration,
     (l) => l.objectiveExploreRegionTitle,
     (l) => l.objectiveExploreRegionHint,
+    (l) => l.objectivePhasePressure,
   ),
   ObjectiveTask.buildCombatForce: _Style(
     AonwToolbarIconData.attack,
     AonwColorTokens.brand,
     (l) => l.objectiveBuildCombatForceTitle,
     (l) => l.objectiveBuildCombatForceHint,
+    (l) => l.objectivePhasePressure,
   ),
   ObjectiveTask.raiseStability: _Style(
     AonwToolbarIconData.defense,
     AonwColorTokens.resourcesAccent,
     (l) => l.objectiveRaiseStabilityTitle,
     (l) => l.objectiveRaiseStabilityHint,
+    (l) => l.objectivePhasePressure,
   ),
   ObjectiveTask.holdDomination: _Style(
     AonwToolbarIconData.checkCircle,
     AonwColorTokens.success,
     (l) => l.objectiveHoldDominationTitle,
     (l) => l.objectiveHoldDominationHint,
+    (l) => l.objectivePhaseEndgame,
   ),
   ObjectiveTask.breakDominationHold: _Style(
     AonwToolbarIconData.warning,
     AonwColorTokens.warning,
     (l) => l.objectiveBreakDominationHoldTitle,
     (l) => l.objectiveBreakDominationHoldHint,
+    (l) => l.objectivePhaseEndgame,
   ),
   ObjectiveTask.holdScoreLead: _Style(
     AonwToolbarIconData.checkCircle,
     AonwColorTokens.success,
     (l) => l.objectiveHoldScoreLeadTitle,
     (l) => l.objectiveHoldScoreLeadHint,
+    (l) => l.objectivePhaseEndgame,
   ),
   ObjectiveTask.overtakeScoreLeader: _Style(
     AonwToolbarIconData.stats,
     AonwColorTokens.warning,
     (l) => l.objectiveOvertakeScoreLeaderTitle,
     (l) => l.objectiveOvertakeScoreLeaderHint,
+    (l) => l.objectivePhaseEndgame,
   ),
   ObjectiveTask.secureMapObjective: _Style(
     AonwToolbarIconData.checkCircle,
     AonwColorTokens.success,
     (l) => l.objectiveSecureMapObjectiveTitle,
     (l) => l.objectiveSecureMapObjectiveHint,
+    (l) => l.objectivePhasePressure,
   ),
   ObjectiveTask.breakMapObjectiveHold: _Style(
     AonwToolbarIconData.warning,
     AonwColorTokens.warning,
     (l) => l.objectiveBreakMapObjectiveHoldTitle,
     (l) => l.objectiveBreakMapObjectiveHoldHint,
+    (l) => l.objectivePhasePressure,
   ),
 };

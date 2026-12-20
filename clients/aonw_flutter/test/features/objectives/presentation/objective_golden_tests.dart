@@ -11,6 +11,34 @@ void objectiveGoldenTests() {
         await (FontLoader(font.$1)..addFont(rootBundle.load(font.$2))).load();
       }
     });
+    testWidgets(
+      'opening goals without map sites fit the archived phone panel',
+      (tester) async {
+        await _setViewport(tester, const Size(390, 844));
+        await tester.pumpWidget(
+          LocalizedTestApp(
+            theme: AonwTheme.dark,
+            locale: const Locale('pl'),
+            home: Scaffold(
+              body: _ObjectiveHarness(
+                active: _openingGoals,
+                objectives: const [],
+                outcome: _ongoing(),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.byKey(const ValueKey('open-objectives')));
+        await tester.pumpAndSettle();
+        final panel = find.byKey(const ValueKey('active-objectives-panel'));
+        expect(tester.getRect(panel), const Rect.fromLTWH(60, 86, 286, 406));
+        final strings = tester.element(panel).aonwL10n;
+        expect(find.text(strings.objectivesEmpty), findsNothing);
+        expect(find.text(strings.objectivesAuthoredRules), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     for (final sample in [
       (name: 'phone', size: const Size(390, 844), locale: const Locale('pl')),
       (name: 'tablet', size: const Size(1024, 768), locale: const Locale('de')),
@@ -21,12 +49,7 @@ void objectiveGoldenTests() {
       ),
     ]) {
       testWidgets('objectives golden ${sample.name}', (tester) async {
-        tester.view.devicePixelRatio = 1;
-        tester.view.physicalSize = sample.size;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-        await tester.binding.setSurfaceSize(sample.size);
-        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await _setViewport(tester, sample.size);
         await tester.pumpWidget(
           LocalizedTestApp(
             theme: AonwTheme.dark,
@@ -35,11 +58,7 @@ void objectiveGoldenTests() {
               body: RepaintBoundary(
                 key: const ValueKey('objective-golden'),
                 child: _ObjectiveHarness(
-                  active: const [
-                    ActiveObjective(ObjectiveTask.chooseResearch, 0, 1),
-                    ActiveObjective(ObjectiveTask.foundCapital, 0, 1),
-                    ActiveObjective(ObjectiveTask.exploreNearby, 8, 12),
-                  ],
+                  active: _openingGoals,
                   progress: [
                     for (final kind in MapObjectiveType.values)
                       MapObjectiveProgressView(
@@ -77,11 +96,21 @@ void objectiveGoldenTests() {
         final rows = tester.widgetList<ActiveObjectiveRow>(
           find.byType(ActiveObjectiveRow),
         );
-        expect(rows.map((row) => row.highlighted), [true, false, false]);
-        expect(
-          tester.getRect(find.byType(AonwPanel)).right,
-          lessThanOrEqualTo(sample.size.width),
+        final priority = tester.widget<ActiveObjectiveOverview>(
+          find.byType(ActiveObjectiveOverview),
         );
+        expect(rows, hasLength(3));
+        expect(priority.objective, same(rows.first.objective));
+        final panel = tester.getRect(
+          find.byKey(const ValueKey('active-objectives-panel')),
+        );
+        final phone = sample.name == 'phone';
+        expect(
+          panel.topLeft,
+          phone ? const Offset(60, 86) : const Offset(64, 70),
+        );
+        expect(panel.width, phone ? 286 : 292);
+        expect(panel.right, lessThanOrEqualTo(sample.size.width));
         await expectLater(
           find.byKey(const ValueKey('objective-golden')),
           matchesGoldenFile('goldens/objectives_${sample.name}.png'),
@@ -89,4 +118,19 @@ void objectiveGoldenTests() {
       });
     }
   });
+}
+
+const _openingGoals = [
+  ActiveObjective(ObjectiveTask.chooseResearch, 0, 1),
+  ActiveObjective(ObjectiveTask.foundCapital, 0, 1),
+  ActiveObjective(ObjectiveTask.exploreNearby, 8, 28),
+];
+
+Future<void> _setViewport(WidgetTester tester, Size size) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.binding.setSurfaceSize(size);
+  addTearDown(() => tester.binding.setSurfaceSize(null));
 }

@@ -207,13 +207,49 @@ void _widgetTests() {
       await tester.pumpAndSettle();
       expect(find.byType(ActiveObjectiveRow), findsNWidgets(3));
       expect(find.text('16/28'), findsOneWidget);
+      final text = tester.element(trigger).aonwL10n;
+      expect(find.text(text.objectiveOverviewGuidanceLabel), findsOneWidget);
+      expect(
+        find.text(
+          text.objectiveOverviewTitleLabel(text.objectiveChooseResearchTitle),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(text.objectiveOverviewProgressLabel('0/1')),
+        findsOneWidget,
+      );
+      expect(find.text(text.objectivePhaseFoundation), findsNWidgets(3));
+      final reason = find.byKey(
+        const ValueKey(('objective-reason', ObjectiveTask.chooseResearch)),
+      );
+      final tooltip = tester.widget<Tooltip>(reason);
+      expect(tooltip.message, text.objectiveExplanation('chooseResearch'));
+      expect(
+        find.text(text.objectiveBenefit('chooseResearch')),
+        findsOneWidget,
+      );
+
       expect(button().tooltip, startsWith('Close objectives'));
       await _show(tester, _player(victory: _victory(turns: 2)));
       expect(button().badgeLabel, 'PTS');
       expect(button().badgeTone, AonwHudBadgeTone.score);
+      await tester.tap(trigger);
+      await tester.pumpAndSettle();
+      expect(
+        find.text(text.objectiveOverviewScoreProtectLabel),
+        findsOneWidget,
+      );
+      expect(find.text(text.objectivePhaseEndgame), findsOneWidget);
       await _show(tester, _player(victory: _victory(holds: {_rival: 1})));
       expect(button().badgeLabel, 'DOM');
       expect(button().badgeTone, AonwHudBadgeTone.domination);
+      await tester.tap(trigger);
+      await tester.pumpAndSettle();
+      expect(
+        find.text(text.objectiveOverviewDominationThreatLabel),
+        findsOneWidget,
+      );
       expect(button().tooltip, contains('domination threat'));
     },
   );
@@ -230,6 +266,18 @@ void _widgetTests() {
       await tester.pumpAndSettle();
       final strings = tester.element(find.byKey(_trigger)).aonwL10n;
       expect(find.text(strings.objectiveChooseResearchTitle), findsOneWidget);
+      for (final task in ObjectiveTask.values) {
+        expect(
+          strings.objectiveBenefit(task.name),
+          isNotEmpty,
+          reason: task.name,
+        );
+        expect(
+          strings.objectiveExplanation(task.name),
+          isNotEmpty,
+          reason: task.name,
+        );
+      }
       await tester.scrollUntilVisible(
         find.byType(ObjectiveCard),
         360,

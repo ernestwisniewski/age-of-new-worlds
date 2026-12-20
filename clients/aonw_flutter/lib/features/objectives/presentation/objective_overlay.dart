@@ -74,37 +74,7 @@ final class ObjectiveOverlay extends StatelessWidget {
     return Stack(
       children: [
         if (!blockingOutcome) _trigger(context),
-        if (open && !blockingOutcome)
-          Positioned(
-            top: AonwHudSideMenuLayout.top(context),
-            left: AonwHudSideMenuLayout.panelLeft(context),
-            bottom: AonwSpacing.md,
-            width: math.max(
-              0,
-              math.min(
-                520,
-                MediaQuery.sizeOf(context).width -
-                    MediaQuery.paddingOf(context).right -
-                    AonwHudSideMenuLayout.panelLeft(context) -
-                    AonwSpacing.md,
-              ),
-            ),
-            child: MapGamepadRegion(
-              section: MapHudSection.globalActions,
-              priority: MapGamepadPriority.panel,
-              onCancel: () => onOpenChanged?.call(false),
-              child: SafeArea(
-                child: _ObjectivePanel(
-                  active: active,
-                  objectives: objectives,
-                  progress: progress,
-                  guidance: guidance,
-                  playerNames: playerNames,
-                  onClose: () => onOpenChanged?.call(false),
-                ),
-              ),
-            ),
-          ),
+        if (open && !blockingOutcome) _panel(context),
         if (blockingOutcome)
           Positioned.fill(
             child: MatchOutcomeOverlay(
@@ -113,6 +83,73 @@ final class ObjectiveOverlay extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _panel(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final safe = MediaQuery.paddingOf(context);
+    final panel = MapGamepadRegion(
+      section: MapHudSection.globalActions,
+      priority: MapGamepadPriority.panel,
+      onCancel: () => onOpenChanged?.call(false),
+      child: _ObjectivePanel(
+        active: active,
+        objectives: objectives,
+        progress: progress,
+        guidance: guidance,
+        playerNames: playerNames,
+        onClose: () => onOpenChanged?.call(false),
+      ),
+    );
+    if (active.isNotEmpty) return _suggestions(context, panel);
+    final left = AonwHudSideMenuLayout.panelLeft(context);
+    return Positioned(
+      left: left,
+      top: AonwHudSideMenuLayout.top(context),
+      width: math.max(
+        0,
+        math.min(520, size.width - left - safe.right - AonwSpacing.md),
+      ),
+      bottom: AonwSpacing.md,
+      child: SafeArea(child: panel),
+    );
+  }
+
+  // Keep the side menu beside the rail and leave room for the action deck.
+  Widget _suggestions(BuildContext context, Widget panel) {
+    final size = MediaQuery.sizeOf(context);
+    final safe = MediaQuery.paddingOf(context);
+    final width = size.width - safe.horizontal;
+    final height = size.height - safe.vertical;
+    final landscape = height < 520 && width > height;
+    final portrait = width < 520 && height >= width;
+    final margin = width < 700 || landscape ? 8.0 : 10.0;
+    final left = safe.left + margin * 2 + AonwHudSideMenuLayout.railExtent;
+    final top = AonwHudSideMenuLayout.top(context);
+    final preferred = portrait
+        ? 286.0
+        : landscape
+        ? 280.0
+        : 292.0;
+    final maxWidth = math.max(0.0, size.width - left - safe.right - margin);
+    final cap = portrait ? 560.0 : 720.0;
+    final reserve = landscape ? 92.0 : 188.0;
+    final available = size.height - safe.bottom - top;
+    final maxHeight = math.max(112.0, math.min(cap, available - reserve));
+    return Positioned(
+      left: left,
+      top: top,
+      width: math.min(preferred, maxWidth),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: math.max(
+            0,
+            math.min(maxHeight, available - AonwSpacing.md),
+          ),
+        ),
+        child: panel,
+      ),
     );
   }
 
@@ -161,66 +198,87 @@ final class _ObjectivePanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
-    return AonwPanel(
-      opaque: true,
-      semanticLabel: l10n.objectivesTitle,
-      maxWidth: 520,
-      child: CustomScrollView(
-        key: const ValueKey('objective-list'),
-        slivers: [
-          SliverToBoxAdapter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _header(l10n),
-                const SizedBox(height: 10),
-                for (final (index, item) in active.indexed)
-                  ActiveObjectiveRow(
-                    key: ValueKey(('active-objective', item.task)),
-                    objective: item,
-                    highlighted: index == 0,
-                  ),
-                VictoryGuidanceCard(
-                  guidance: guidance,
-                  playerNames: playerNames,
-                ),
-                const SizedBox(height: AonwSpacing.md),
-                Text(
-                  l10n.objectivesAuthoredRules,
-                  style: AonwTextStyles.bodyStrong.copyWith(
-                    color: AonwColorTokens.textMuted,
-                  ),
-                ),
-                const SizedBox(height: AonwSpacing.sm),
-              ],
+    final list = CustomScrollView(
+      key: const ValueKey('objective-list'),
+      shrinkWrap: active.isNotEmpty,
+      slivers: [
+        SliverToBoxAdapter(child: _summary(l10n)),
+        if (objectives.isNotEmpty)
+          SliverList.builder(
+            itemCount: objectives.length,
+            itemBuilder: (context, index) => ObjectiveCard(
+              objective: objectives[index],
+              progress: progress
+                  .where((value) => value.objectiveId == objectives[index].id)
+                  .firstOrNull,
+              playerNames: playerNames,
             ),
+          )
+        else if (active.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(child: Text(l10n.objectivesEmpty)),
           ),
-          if (objectives.isEmpty)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(child: Text(l10n.objectivesEmpty)),
-            )
-          else
-            SliverList.builder(
-              itemCount: objectives.length,
-              itemBuilder: (context, index) => ObjectiveCard(
-                objective: objectives[index],
-                progress: progress
-                    .where((value) => value.objectiveId == objectives[index].id)
-                    .firstOrNull,
-                playerNames: playerNames,
-              ),
-            ),
-        ],
-      ),
+      ],
+    );
+    if (active.isEmpty) {
+      return AonwPanel(
+        opaque: true,
+        semanticLabel: l10n.objectivesTitle,
+        maxWidth: 520,
+        child: list,
+      );
+    }
+    return AonwHudSurface(
+      key: const ValueKey('active-objectives-panel'),
+      semanticLabel: l10n.objectivesPanelTitle,
+      background: AonwColorTokens.background,
+      padding: const EdgeInsets.fromLTRB(13, 1, 13, 13),
+      child: list,
     );
   }
+
+  Widget _summary(AonwLocalizations l10n) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _header(l10n),
+      if (active.isNotEmpty) ...[
+        ActiveObjectiveOverview(objective: active.first),
+        const SizedBox(height: 10),
+        for (final (index, item) in active.indexed) ...[
+          if (index != 0) const SizedBox(height: 7),
+          ActiveObjectiveRow(
+            key: ValueKey(('active-objective', item.task)),
+            objective: item,
+          ),
+        ],
+      ],
+      if (active.isEmpty ||
+          guidance.goal != VictoryGoalView.none ||
+          guidance.threat != null) ...[
+        const SizedBox(height: 10),
+        VictoryGuidanceCard(guidance: guidance, playerNames: playerNames),
+      ],
+      if (active.isEmpty || objectives.isNotEmpty) ...[
+        const SizedBox(height: AonwSpacing.md),
+        Text(
+          l10n.objectivesAuthoredRules,
+          style: AonwTextStyles.bodyStrong.copyWith(
+            color: AonwColorTokens.textMuted,
+          ),
+        ),
+        const SizedBox(height: AonwSpacing.sm),
+      ],
+    ],
+  );
 
   Widget _header(AonwLocalizations l10n) => Row(
     children: [
       Expanded(
         child: AonwModalHeading(
-          label: l10n.objectivesTitle,
+          label: active.isEmpty
+              ? l10n.objectivesTitle
+              : l10n.objectivesPanelTitle,
           accent: AonwColorTokens.brand,
           compact: true,
           wrap: true,
@@ -231,6 +289,10 @@ final class _ObjectivePanel extends StatelessWidget {
         tooltip: l10n.closeObjectives,
         onPressed: onClose,
         style: IconButton.styleFrom(
+          minimumSize: active.isEmpty ? null : const Size.square(44),
+          tapTargetSize: active.isEmpty
+              ? null
+              : MaterialTapTargetSize.shrinkWrap,
           backgroundColor: Colors.transparent,
           side: BorderSide.none,
         ),
