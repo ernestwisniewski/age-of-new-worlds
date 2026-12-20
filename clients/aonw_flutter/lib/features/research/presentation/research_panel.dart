@@ -54,35 +54,46 @@ final class _ResearchPanelState extends State<ResearchPanel> {
   @override
   Widget build(BuildContext context) {
     final copy = ResearchCopy.of(context);
-    if (widget.state.loading) {
-      return Center(
-        child: AonwProgressIndicator(
-          semanticLabel: copy.text(ResearchText.loading),
-        ),
-      );
-    }
     final options = widget.state.options;
-    if (options == null) {
-      return Center(
+    if (widget.state.loading || options == null) {
+      return SingleChildScrollView(
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (widget.state.failure case final failure?)
-              Text(
-                copy.failure(failure),
-                key: const ValueKey('research-error'),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            AonwButton(
-              key: const ValueKey('retry-research'),
-              onPressed: widget.onRetry,
-              label: copy.text(ResearchText.retry),
+            ?widget.header,
+            Padding(
+              padding: const EdgeInsets.all(AonwSpacing.lg),
+              child: Center(child: _status(context, copy)),
             ),
           ],
         ),
       );
     }
     return _browser(options, _summary(context, copy, options));
+  }
+
+  Widget _status(BuildContext context, ResearchCopy copy) {
+    if (widget.state.loading) {
+      return AonwProgressIndicator(
+        semanticLabel: copy.text(ResearchText.loading),
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.state.failure case final failure?)
+          Text(
+            copy.failure(failure),
+            key: const ValueKey('research-error'),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        AonwButton(
+          key: const ValueKey('retry-research'),
+          onPressed: widget.onRetry,
+          label: copy.text(ResearchText.retry),
+        ),
+      ],
+    );
   }
 
   Widget _summary(
@@ -92,8 +103,9 @@ final class _ResearchPanelState extends State<ResearchPanel> {
   ) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      ?widget.header,
-      _ResearchSummary(options: options),
+      widget.header ?? _ResearchScience(options: options),
+      if (options.activeTechnology case final active?)
+        _ActiveResearch(options: options, active: active),
       if (widget.state.commandPending)
         AonwProgressIndicator(
           semanticLabel: copy.text(ResearchText.selecting),
@@ -105,7 +117,6 @@ final class _ResearchPanelState extends State<ResearchPanel> {
           key: const ValueKey('research-error'),
           style: TextStyle(color: Theme.of(context).colorScheme.error),
         ),
-      const SizedBox(height: AonwSpacing.sm),
     ],
   );
 

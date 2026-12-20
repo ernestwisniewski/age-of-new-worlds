@@ -2839,7 +2839,7 @@ abstract class AonwLocalizations {
   /// No description provided for @researchRecommendationReason.
   ///
   /// In en, this message translates to:
-  /// **'{key, select, boost{Research boost} workerYields{Worker yields} unlocks{New unlocks} effects{Technology effects} nearCompletion{Near completion} other{Recommendations}}'**
+  /// **'{key, select, boost{Active boost lowers the research cost.} workerYields{New tile improvements quickly turn resources into yield.} unlocks{New unlocks} effects{A permanent bonus applies to the whole economy.} nearCompletion{Near completion} other{Recommendations}}'**
   String researchRecommendationReason(String key);
 
   /// Authored technology descriptions from the reference catalog; quantitative unlocks remain supplied by Rust.
@@ -4187,6 +4187,72 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'no progress'**
   String get turnEtaNoProgress;
+
+  /// No description provided for @technologyUnlockEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'Effect'**
+  String get technologyUnlockEffect;
+
+  /// No description provided for @technologyButtonResearched.
+  ///
+  /// In en, this message translates to:
+  /// **'RESEARCHED'**
+  String get technologyButtonResearched;
+
+  /// No description provided for @technologyButtonActive.
+  ///
+  /// In en, this message translates to:
+  /// **'ACTIVE'**
+  String get technologyButtonActive;
+
+  /// No description provided for @technologyButtonResearch.
+  ///
+  /// In en, this message translates to:
+  /// **'RESEARCH'**
+  String get technologyButtonResearch;
+
+  /// No description provided for @technologyButtonLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'LOCKED'**
+  String get technologyButtonLocked;
+
+  /// No description provided for @technologyTreeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'TECHNOLOGY TREE'**
+  String get technologyTreeTitle;
+
+  /// No description provided for @technologyRecommendationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended research'**
+  String get technologyRecommendationsTitle;
+
+  /// No description provided for @technologyShowTreeCountAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Show tree ({count})'**
+  String technologyShowTreeCountAction(int count);
+
+  /// No description provided for @technologyRecommendationReasonSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Why now'**
+  String get technologyRecommendationReasonSection;
+
+  /// No description provided for @technologyFullTreeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Full technology tree'**
+  String get technologyFullTreeTitle;
+
+  /// No description provided for @technologyRecommendationsBackAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendations'**
+  String get technologyRecommendationsBackAction;
 
   /// No description provided for @technologyPrerequisitesNone.
   ///

@@ -29,9 +29,10 @@ void researchTreePathCases() {
     expect(find.text('• Blocked by: Woodworking'), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
-    expect(find.text('Researched'), findsNWidgets(2));
-    expect(find.text('Active'), findsOneWidget);
-    expect(find.text('Blocked by technology'), findsOneWidget);
+    expect(find.text('RESEARCHED'), findsNWidgets(2));
+    expect(find.text('ACTIVE'), findsOneWidget);
+    expect(find.text('Blocked by: Woodworking'), findsOneWidget);
+    expect(find.byTooltip('Blocked by technology'), findsOneWidget);
     expect(
       tester.widget<ResearchTree>(find.byType(ResearchTree)).pathTarget,
       TechnologyIdView.engineering,
@@ -39,7 +40,7 @@ void researchTreePathCases() {
     for (final id in ['agriculture', 'mining', 'engineering']) {
       expect(
         tester
-            .widget<AonwButton>(
+            .widget<TextButton>(
               find.byKey(ValueKey(('research-tree-select', id))),
             )
             .onPressed,

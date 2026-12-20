@@ -29,64 +29,27 @@ extension _ResearchOverlayPanel on ResearchOverlay {
   );
 
   Widget _panelContent(BuildContext context, ResearchCopy copy) => SafeArea(
-    child: AonwPanel(
+    child: Semantics(
       key: const ValueKey('research-panel'),
-      ornamented: true,
-      semanticLabel: copy.text(ResearchText.title),
+      container: true,
+      label: copy.treeTitle,
       liveRegion: selectionRequired,
-      maxWidth: 980,
-      padding: const EdgeInsets.all(AonwSpacing.md),
-      child: SizedBox(
-        width: double.infinity,
-        child: LayoutBuilder(
-          builder: (context, constraints) =>
-              _panelBody(context, constraints, copy),
-        ),
-      ),
+      child: AonwModalSurface(child: _panelBody()),
     ),
   );
 
-  Widget _panelBody(
-    BuildContext context,
-    BoxConstraints constraints,
-    ResearchCopy copy,
-  ) {
-    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-    if (_scrollPanelHeading && constraints.maxHeight < 300 * scale) {
-      return _researchPanel(
-        header: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: _panelHeading(context, copy),
-        ),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ..._panelHeading(context, copy),
-        Expanded(child: _researchPanel()),
-      ],
+  Widget _panelBody() {
+    final header = _ResearchHeader(
+      options: state.loading ? null : state.options,
+      selectionRequired: selectionRequired,
+      onClose: onOpenChanged == null ? null : () => onOpenChanged!(false),
+    );
+    return ResearchPanel(
+      readOnly: readOnly,
+      state: state,
+      onSelect: onSelect,
+      onRetry: onRetry,
+      header: header,
     );
   }
-
-  bool get _scrollPanelHeading =>
-      turnCommand != null && state.options != null && !state.loading;
-
-  List<Widget> _panelHeading(BuildContext context, ResearchCopy copy) => [
-    _header(context, copy),
-    if (selectionRequired)
-      Text(
-        copy.text(ResearchText.selectionRequired),
-        key: const ValueKey('research-selection-required'),
-      ),
-  ];
-
-  Widget _researchPanel({Widget? header}) => ResearchPanel(
-    readOnly: readOnly,
-    state: state,
-    onSelect: onSelect,
-    onRetry: onRetry,
-    header: header,
-  );
 }

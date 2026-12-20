@@ -2945,10 +2945,11 @@ class AonwLocalizationsEn extends AonwLocalizations {
   @override
   String researchRecommendationReason(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
-      'boost': 'Research boost',
-      'workerYields': 'Worker yields',
+      'boost': 'Active boost lowers the research cost.',
+      'workerYields':
+          'New tile improvements quickly turn resources into yield.',
       'unlocks': 'New unlocks',
-      'effects': 'Technology effects',
+      'effects': 'A permanent bonus applies to the whole economy.',
       'nearCompletion': 'Near completion',
       'other': 'Recommendations',
     });
@@ -4490,6 +4491,41 @@ class AonwLocalizationsEn extends AonwLocalizations {
 
   @override
   String get turnEtaNoProgress => 'no progress';
+
+  @override
+  String get technologyUnlockEffect => 'Effect';
+
+  @override
+  String get technologyButtonResearched => 'RESEARCHED';
+
+  @override
+  String get technologyButtonActive => 'ACTIVE';
+
+  @override
+  String get technologyButtonResearch => 'RESEARCH';
+
+  @override
+  String get technologyButtonLocked => 'LOCKED';
+
+  @override
+  String get technologyTreeTitle => 'TECHNOLOGY TREE';
+
+  @override
+  String get technologyRecommendationsTitle => 'Recommended research';
+
+  @override
+  String technologyShowTreeCountAction(int count) {
+    return 'Show tree ($count)';
+  }
+
+  @override
+  String get technologyRecommendationReasonSection => 'Why now';
+
+  @override
+  String get technologyFullTreeTitle => 'Full technology tree';
+
+  @override
+  String get technologyRecommendationsBackAction => 'Recommendations';
 
   @override
   String get technologyPrerequisitesNone => 'None';

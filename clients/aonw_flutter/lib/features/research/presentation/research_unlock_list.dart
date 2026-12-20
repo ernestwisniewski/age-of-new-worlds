@@ -8,15 +8,29 @@ import 'research_navigation.dart';
 import 'research_unlock_inspector.dart';
 
 final class ResearchUnlockList extends StatelessWidget {
-  const ResearchUnlockList({required this.option, super.key});
+  const ResearchUnlockList({
+    required this.option,
+    this.compact = false,
+    super.key,
+  });
 
   final ResearchOptionView option;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     if (option.unlocks.isEmpty) return const SizedBox.shrink();
     final copy = ResearchCopy.of(context);
     final inspection = ResearchUnlockScope.of(context);
+    if (compact) {
+      return Wrap(
+        spacing: 4,
+        children: [
+          for (final unlock in option.unlocks)
+            _button(copy, inspection, unlock),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -42,18 +56,38 @@ final class ResearchUnlockList extends StatelessWidget {
       target: unlock.target,
       fromDetails: false,
     );
+    final key = ValueKey((
+      'research-unlock',
+      option.technology,
+      unlock.kind,
+      unlock.target,
+    ));
+    final node = inspection.focusNodeFor(location);
+    void open() => inspection.onInspect(location);
+    if (compact) {
+      return TextButton(
+        key: key,
+        focusNode: node,
+        onPressed: open,
+        style: TextButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          minimumSize: const Size.square(AonwSizes.minimumInteractive),
+          foregroundColor: AonwColorTokens.scienceAccent,
+          textStyle: AonwTextStyles.bodySmall,
+        ),
+        child: Text(
+          copy.unlockName(unlock),
+          semanticsLabel: copy.unlock(unlock),
+        ),
+      );
+    }
     return AonwButton(
-      key: ValueKey((
-        'research-unlock',
-        option.technology,
-        unlock.kind,
-        unlock.target,
-      )),
+      key: key,
       variant: AonwButtonVariant.secondary,
       label: copy.unlock(unlock),
       icon: const Icon(Icons.info_outline),
-      focusNode: inspection.focusNodeFor(location),
-      onPressed: () => inspection.onInspect(location),
+      focusNode: node,
+      onPressed: open,
     );
   }
 }

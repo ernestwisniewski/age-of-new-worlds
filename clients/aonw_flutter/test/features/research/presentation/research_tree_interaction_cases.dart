@@ -77,6 +77,7 @@ void researchTreeInteractionCases() {
     },
   );
 
+  _researchTreeBoardCases();
   _researchTreeGuardCases();
   _researchTreeLocateCases();
   _researchTreeEstimateCases();
@@ -92,7 +93,7 @@ void _researchTreeGuardCases() {
       await tester.tap(find.byKey(const ValueKey('research-view-mode')));
       await tester.pumpAndSettle();
       for (final technology in ['agriculture', 'woodworking']) {
-        final button = tester.widget<AonwButton>(
+        final button = tester.widget<TextButton>(
           find.byKey(ValueKey(('research-tree-select', technology))),
         );
         expect(button.onPressed != null, technology == 'agriculture');
@@ -115,7 +116,7 @@ void _researchTreeGuardCases() {
       );
       expect(
         tester
-            .widget<AonwButton>(
+            .widget<TextButton>(
               find.byKey(
                 const ValueKey(('research-tree-select', 'agriculture')),
               ),
@@ -152,7 +153,7 @@ void _researchTreeLocateCases() {
       final commands = <TechnologyIdView>[];
       await tester.pumpWidget(
         _treeApp(
-          _treeOptions(active: TechnologyIdView.fishing),
+          testResearchOptionsView(activeTechnology: TechnologyIdView.fishing),
           commands.add,
           size: size,
         ),
@@ -188,37 +189,44 @@ void _researchTreeEstimateCases() {
     await tester.pumpWidget(
       _treeApp(_recommendedOptions(), (_) {}, language: 'en', scale: 1),
     );
-    for (final toggle in [
-      null,
-      'research-recommendations-mode',
-      'research-view-mode',
-    ]) {
+    for (final toggle in [null, 'research-recommendations-mode']) {
       if (toggle != null) {
         await tester.tap(find.byKey(ValueKey(toggle)));
         await tester.pumpAndSettle();
       }
-      final cards = tester.widgetList<TechnologyCardContent>(
-        find.byType(TechnologyCardContent),
+      final mining = find.byKey(const ValueKey(('research-option', 'mining')));
+      final fishing = find.byKey(
+        const ValueKey(('research-option', 'fishing')),
+      );
+      expect(mining, findsOneWidget);
+      expect(fishing, findsOneWidget);
+      if (toggle == null) {
+        expect(
+          find.descendant(of: fishing, matching: find.text('no progress')),
+          findsOneWidget,
+        );
+      }
+      expect(
+        find.descendant(
+          of: mining,
+          matching: find.text(
+            toggle == null ? '17 turns' : 'Estimated turns: 17',
+          ),
+        ),
+        findsOneWidget,
       );
       expect(
-        cards
-            .firstWhere(
-              (card) => card.option.technology == TechnologyIdView.mining,
-            )
-            .option
-            .turnsRemaining,
-        17,
-      );
-      expect(
-        cards
-            .firstWhere(
-              (card) => card.option.technology == TechnologyIdView.fishing,
-            )
-            .option
-            .turnsRemaining,
-        isNull,
+        find.descendant(
+          of: fishing,
+          matching: find.textContaining('Estimated turns:'),
+        ),
+        findsNothing,
       );
     }
+    await tester.tap(find.byKey(const ValueKey('research-view-mode')));
+    await tester.pumpAndSettle();
+    expect(_treeStatus(tester, 'mining'), '17 turns');
+    expect(_treeStatus(tester, 'fishing'), 'Available');
     final node = find.byKey(const ValueKey(('research-tree-node', 'mining')));
     await tester.ensureVisible(node);
     await tester.pumpAndSettle();
@@ -231,6 +239,81 @@ void _researchTreeEstimateCases() {
       ),
       findsOneWidget,
     );
+    expect(tester.takeException(), isNull);
+  });
+}
+
+String? _treeStatus(WidgetTester tester, String technology) => tester
+    .widget<Text>(find.byKey(ValueKey(('research-tree-status', technology))))
+    .data;
+
+void _researchTreeBoardCases() {
+  testWidgets(
+    'compact board shows adjacent lanes and scrolls from the bottom track',
+    (tester) async {
+      const size = Size(390, 844);
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        _treeApp(testResearchOptionsView(), (_) {}, size: size, scale: 1),
+      );
+      await tester.tap(find.byKey(const ValueKey('research-view-mode')));
+      await tester.pumpAndSettle();
+      Rect node(String name) =>
+          tester.getRect(find.byKey(ValueKey(('research-tree-card', name))));
+      final first = node('agriculture');
+      final adjacent = node('animalHusbandry');
+      expect(first.width, 164);
+      expect(adjacent.left - first.right, 34);
+      expect(adjacent.top, first.top);
+      expect(node('trade').top - adjacent.top, 182);
+      final track = find.byKey(const ValueKey('research-tree-track'));
+      final scroll = _treeScroll(tester, Axis.horizontal);
+      expect(scroll.pixels, 0);
+      await tester.tapAt(
+        tester.getRect(track).centerRight - const Offset(2, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(scroll.pixels, scroll.maxScrollExtent);
+      await tester.dragFrom(tester.getCenter(track), const Offset(-160, 0));
+      await tester.pumpAndSettle();
+      expect(scroll.pixels, lessThan(scroll.maxScrollExtent));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('a tree unlock can be inspected without selecting research', (
+    tester,
+  ) async {
+    final commands = <TechnologyIdView>[];
+    await tester.pumpWidget(_treeApp(_unlockOptions(), commands.add, scale: 1));
+    await tester.tap(find.byKey(const ValueKey('research-view-mode')));
+    await tester.pumpAndSettle();
+    final button = find.byKey(
+      const ValueKey((
+        'research-tree-unlock',
+        TechnologyIdView.agriculture,
+        TechnologyUnlockKindView.unit,
+        'warrior',
+      )),
+    );
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<ResearchUnlockDetails>(find.byType(ResearchUnlockDetails))
+          .unlock
+          .target,
+      'warrior',
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(tester.widget<InkResponse>(button).focusNode!.hasFocus, isTrue);
+    expect(
+      tester.widget<ResearchTree>(find.byType(ResearchTree)).pathTarget,
+      isNull,
+    );
+    expect(commands, isEmpty);
     expect(tester.takeException(), isNull);
   });
 }

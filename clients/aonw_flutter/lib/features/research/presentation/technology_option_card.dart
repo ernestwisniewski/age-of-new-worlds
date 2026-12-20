@@ -18,60 +18,71 @@ final class _TechnologyOptionCard extends StatelessWidget {
     final copy = ResearchCopy.of(context);
     final available =
         option.availability == TechnologyAvailabilityView.available;
-    String technologies(List<TechnologyIdView> values) => values.isEmpty
-        ? copy.text(ResearchText.none)
-        : values.map(copy.technology).join(', ');
-    return Card.outlined(
+    final active = option.availability == TechnologyAvailabilityView.active;
+    return Card(
       key: ValueKey(('research-option', option.technology.name)),
+      margin: const EdgeInsets.all(5),
+      elevation: 0,
+      color: available ? const Color(0xF51D2630) : AonwColorTokens.card,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: active ? _science : const Color(0x96788EA7)),
+        borderRadius: BorderRadius.circular(7),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(AonwSpacing.sm),
+        padding: const EdgeInsets.all(AonwSpacing.md),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Tooltip(
-              message: copy.details,
-              child: InkWell(
-                // Keep the existing gamepad and Tab path to the command.
-                // Keyboard and gamepad inspection is also available in the tree.
-                canRequestFocus: false,
-                key: ValueKey(('inspect-technology', option.technology.name)),
-                onTap: () => onInspect(option.technology),
-                child: TechnologyCardContent(
-                  option: option,
-                  showUnlocks: false,
-                ),
-              ),
+            _TechnologyCardHeading(
+              option: option,
+              onInspect: onInspect,
+              // Keep the existing Tab and gamepad path to unlocks and selection.
+              canRequestFocus: false,
             ),
+            const SizedBox(height: 8),
+            _facts(copy),
             ResearchUnlockList(option: option),
-            const SizedBox(height: AonwSpacing.sm),
-            Text(
-              '${copy.text(ResearchText.boost)}: '
-              '${copy.discount(option.boostDiscountBasisPoints)}',
-            ),
-            Text(
-              '${copy.text(ResearchText.prerequisites)}: '
-              '${technologies(option.prerequisites)}',
-            ),
-            Text(
-              '${copy.text(ResearchText.blockedBy)}: '
-              '${technologies(option.blockedBy)}',
-            ),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: AonwButton(
-                key: ValueKey(('select-technology', option.technology.name)),
-                onPressed: enabled && available
-                    ? () => onSelect(option.technology)
-                    : null,
-                label: copy.text(ResearchText.choose),
-                disabledReason: available
-                    ? null
-                    : copy.availability(option.availability),
-              ),
+            const SizedBox(height: 10),
+            _ResearchAction(
+              option: option,
+              enabled: enabled,
+              onSelect: onSelect,
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget _facts(ResearchCopy copy) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 4,
+    children: [
+      Text(
+        copy.availability(option.availability),
+        style: AonwTextStyles.bodyStrong,
+      ),
+      Text('${copy.progress}: ${option.progress} / ${option.effectiveCost}'),
+      LinearProgressIndicator(
+        value: option.effectiveCost <= 0
+            ? 0
+            : (option.progress / option.effectiveCost).clamp(0, 1),
+        minHeight: 4,
+        color: _science,
+        backgroundColor: AonwColorTokens.background.withAlpha(180),
+        semanticsLabel: copy.progress,
+      ),
+      if (option.turnsRemaining case final turns?)
+        Text(copy.recommendationTurns(turns)),
+      if (option.boostDiscountBasisPoints > 0)
+        Text(
+          '${copy.text(ResearchText.boost)}: ${copy.discount(option.boostDiscountBasisPoints)}',
+        ),
+      if (option.prerequisites.isNotEmpty)
+        Text(
+          '${copy.text(ResearchText.prerequisites)}: ${copy.requirementsLabel(option)}',
+        ),
+      if (copy.blockedLabel(option) case final blocked?) Text(blocked),
+    ],
+  );
 }

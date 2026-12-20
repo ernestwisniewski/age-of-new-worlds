@@ -161,3 +161,23 @@ extension ResearchDetailCopy on ResearchCopy {
               : _l10n.requirementTechnologyName(requirementsLabel(option))),
   };
 }
+
+extension ResearchBrowserCopy on ResearchCopy {
+  String get treeTitle => _l10n.technologyTreeTitle;
+  String get fullTree => _l10n.technologyFullTreeTitle;
+  String get recommendedResearch => _l10n.technologyRecommendationsTitle;
+  String get backToRecommendations => _l10n.technologyRecommendationsBackAction;
+  String get reasonHeading => _l10n.technologyRecommendationReasonSection;
+  String get unlockEffect => _l10n.technologyUnlockEffect;
+  String showTree(int count) => _l10n.technologyShowTreeCountAction(count);
+
+  String researchAction(ResearchOptionView option) =>
+      switch (option.availability) {
+        TechnologyAvailabilityView.unlocked => _l10n.technologyButtonResearched,
+        TechnologyAvailabilityView.active => _l10n.technologyButtonActive,
+        TechnologyAvailabilityView.available => _l10n.technologyButtonResearch,
+        TechnologyAvailabilityView.lockedByTechnology ||
+        TechnologyAvailabilityView.lockedByPrerequisites =>
+          _l10n.technologyButtonLocked,
+      };
+}

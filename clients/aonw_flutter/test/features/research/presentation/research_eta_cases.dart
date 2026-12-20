@@ -10,11 +10,12 @@ void researchEtaCases() {
     final card = find.byKey(const ValueKey(('research-option', 'agriculture')));
     expect(card, findsOneWidget);
     expect(
-      find.descendant(
-        of: card,
-        matching: find.textContaining('Estimated turns:'),
-      ),
+      find.descendant(of: card, matching: find.text('17 turns')),
       findsNothing,
+    );
+    expect(
+      find.descendant(of: card, matching: find.text('no progress')),
+      findsOneWidget,
     );
     expect(tester.takeException(), isNull);
   });
@@ -35,7 +36,7 @@ void researchEtaCases() {
         scale: 1,
       ),
     );
-    expect(find.text('Estimated turns: 17'), findsOneWidget);
+    expect(find.text('17 turns'), findsOneWidget);
     expect(
       find.text('Active technology: Fishing · Estimated turns: 29'),
       findsOneWidget,
@@ -87,10 +88,7 @@ void researchEtaCases() {
       );
       await tester.ensureVisible(node);
       await tester.pumpAndSettle();
-      expect(
-        find.descendant(of: node, matching: find.text('Estimated turns: 43')),
-        findsOneWidget,
-      );
+      expect(_treeStatus(tester, 'hunting'), '43 turns');
       expect(tester.takeException(), isNull);
       await tester.tap(node);
       await tester.pumpAndSettle();
@@ -122,13 +120,7 @@ void researchEtaCases() {
       expect(find.text('Active technology: Fishing'), findsOneWidget);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
-      expect(
-        find.descendant(
-          of: node,
-          matching: find.textContaining('Estimated turns:'),
-        ),
-        findsNothing,
-      );
+      expect(_treeStatus(tester, 'hunting'), 'Available');
       expect(selected, isEmpty);
       expect(tester.takeException(), isNull);
     },

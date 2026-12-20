@@ -59,7 +59,13 @@ void _refreshNavigationCases() {
         ),
         findsOneWidget,
       );
-      expect(find.text('7/12'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey(('research-option', 'agriculture'))),
+          matching: find.text('7/12'),
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
   );

@@ -712,7 +712,7 @@
   "researchDiscoveryContinue": "OK",
   "researchRecommendationRank": "Recommendation {rank}",
   "researchRecommendationTurns": "Estimated turns: {turns}",
-  "researchRecommendationReason": "{key, select, boost{Research boost} workerYields{Worker yields} unlocks{New unlocks} effects{Technology effects} nearCompletion{Near completion} other{Recommendations}}",
+  "researchRecommendationReason": "{key, select, boost{Active boost lowers the research cost.} workerYields{New tile improvements quickly turn resources into yield.} unlocks{New unlocks} effects{A permanent bonus applies to the whole economy.} nearCompletion{Near completion} other{Recommendations}}",
   "@researchRecommendationRank": {
     "placeholders": {
       "rank": {
@@ -1489,6 +1489,18 @@
   "@turnCountLabel": {"placeholders": {"count": {"type": "int"}}},
   "commonReady": "Ready",
   "turnEtaNoProgress": "no progress",
+  "technologyUnlockEffect": "Effect",
+  "technologyButtonResearched": "RESEARCHED",
+  "technologyButtonActive": "ACTIVE",
+  "technologyButtonResearch": "RESEARCH",
+  "technologyButtonLocked": "LOCKED",
+  "technologyTreeTitle": "TECHNOLOGY TREE",
+  "technologyRecommendationsTitle": "Recommended research",
+  "technologyShowTreeCountAction": "Show tree ({count})",
+  "technologyRecommendationReasonSection": "Why now",
+  "technologyFullTreeTitle": "Full technology tree",
+  "technologyRecommendationsBackAction": "Recommendations",
+  "@technologyShowTreeCountAction": {"placeholders": {"count": {"type": "int"}}},
   "technologyPrerequisitesNone": "None",
   "technologyStateCompleted": "Completed",
   "technologyStateInProgress": "In progress",

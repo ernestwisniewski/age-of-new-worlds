@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/archived_golden.dart';
 import '../../../support/localized_test_app.dart';
 import '../../../support/map_test_fixture.dart';
 
@@ -88,7 +89,7 @@ void main() {
       }
       await expectLater(
         find.byKey(const ValueKey('details-scene')),
-        matchesGoldenFile('goldens/technology_details_$language.png'),
+        matchesGoldenFile(archivedGolden('technology_details_$language.png')),
       );
       await tester.tap(_select);
       expect(commands, [TechnologyIdView.agriculture]);
@@ -188,9 +189,18 @@ void main() {
     await tester.ensureVisible(unlock);
     await tester.pumpAndSettle();
     final focus = tester.widget<InkWell>(unlock).focusNode!;
+    final technology = find.byKey(
+      const ValueKey(('research-detail', 'agriculture')),
+    );
+    final origin = tester.getTopLeft(technology);
     await tester.tap(unlock);
     await tester.pumpAndSettle();
     expect(find.byType(ResearchUnlockDetails), findsOneWidget);
+    expect(technology, findsNothing);
+    final frame = find.byKey(const ValueKey('research-unlock-details'));
+    expect(tester.getTopLeft(frame), origin);
+    expect(tester.getSize(frame).width, 560);
+    expect(find.text('FIELD IMPROVEMENT'), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(_panel, findsOneWidget);
@@ -200,6 +210,48 @@ void main() {
     expect(_panel, findsNothing);
     expect(_inspect.hitTestable(), findsOneWidget);
     expect(commands, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('short unlock panels scroll from the title to the requirements', (
+    tester,
+  ) async {
+    var closed = false;
+    await tester.pumpWidget(
+      LocalizedTestApp(
+        locale: const Locale('en'),
+        theme: AonwTheme.dark,
+        home: Scaffold(
+          body: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(667, 320),
+              textScaler: TextScaler.linear(2),
+            ),
+            child: SizedBox(
+              width: 560,
+              height: 150,
+              child: ResearchUnlockDetails(
+                source: _options(0, false).options.first,
+                unlock: const TechnologyUnlockView(
+                  kind: TechnologyUnlockKindView.improvement,
+                  target: 'riverFarm',
+                ),
+                onClose: () => closed = true,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final close = find.byKey(const ValueKey('close-research-unlock'));
+    expect(close.hitTestable(), findsOneWidget);
+    final requirement = find.text('Unlocked by: Agriculture');
+    await tester.ensureVisible(requirement);
+    await tester.pumpAndSettle();
+    expect(requirement.hitTestable(), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(closed, isTrue);
     expect(tester.takeException(), isNull);
   });
 

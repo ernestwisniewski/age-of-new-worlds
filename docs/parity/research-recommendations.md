@@ -2,8 +2,8 @@
 
 Rust computes the strategic score of every available technology. Flutter
 chooses the three cards in the research panel. Opening the panel, changing
-views and sorting cards leave the match and its revision unchanged. Only the
-Select button issues a research selection command.
+views and sorting cards leave the match and its revision unchanged. Only an explicit
+research action issues a selection command.
 
 ## Query and transport
 
@@ -12,7 +12,10 @@ returns one score for each option whose current availability is `Available`.
 It preserves catalog order. Each score includes a technology ID, the authored
 catalog column and row, a nullable turn estimate and the positive contributions.
 The catalog coordinates come from the [content definitions](../../engine/crates/aonw_content/src/technology/position.rs).
-The Flutter dependency graph can use a different layout.
+For a complete catalog the [Flutter tree](../../clients/aonw_flutter/lib/features/research/presentation/research_tree_layout.dart)
+uses the archived rows and columns for all 54 cards. The query supplies the
+edges and availability. A partial catalog uses dependency depth to avoid
+empty columns. Duplicate IDs, missing parents and cycles fall back to the list.
 
 Local and server queries use the [same encoder](../../engine/crates/aonw_contract_mapping/src/player_query/research.rs).
 The SDK bounds both lists by the number of technology IDs, currently 54. It
@@ -51,7 +54,17 @@ sorts a copy by descending score, then by ascending turn estimate, catalog
 column and row. An unknown estimate compares as 999. Technology identity
 breaks any remaining tie. The panel takes up to three entries and retains
 the full catalog and dependency tree. Cards adapt from three columns to a
-scrollable single column as width and text scale change.
+scrollable single column as width and text scale change. A card shows the
+estimated turns, progress, reasons and unlocks. Its title opens technology
+details and each unlock opens a separate inspection. The catalog remains
+available alongside the recommendations.
+
+The [full tree](../../clients/aonw_flutter/test/features/research/presentation/goldens/tree_1440.png)
+scrolls in both directions. The horizontal scrollbar stays in reach when the
+player scrolls down. Inspecting a locked technology highlights its prerequisite
+path. The animation plays once and respects reduced motion. The toolbar can
+center the active or last inspected technology. Closing a detail view returns
+to the previous view without starting research.
 
 The [reference fixture](../../engine/crates/aonw_engine/tests/fixtures/research_recommendations_reference.json)
 captures 60 scenarios from the archived Dart view model at revision
@@ -92,10 +105,11 @@ its boost. Military Organization grants one extra hit point to armies.
 The [catalog comparison](../../clients/aonw_flutter/test/reference/m2_technology_capture.dart)
 reads the Starter session and renders the labels in all six languages. The
 [archive harness](../../tool/reference/capture_m2_technology_test.dart.template)
-compares those labels with the archived catalog and formatters. It uses the
-same active boost flag on both sides. The check covers text, not eligibility
-or the layout of every technology. It counts differences in localized titles
-separately because the current glossary includes translation corrections.
+compares those labels and the row and column of every technology with the
+archived catalog. It uses the same active boost flag on both sides. It counts
+differences in localized titles separately because the current glossary
+includes translation corrections. The comparison leaves eligibility to
+the engine and checks pixel placement separately for Agriculture.
 
 The [interaction tests](../../clients/aonw_flutter/test/features/research/presentation/technology_details_test.dart)
 exercise nested details, back navigation, 200% text, all eight effect types,

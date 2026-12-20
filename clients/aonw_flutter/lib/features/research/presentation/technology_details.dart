@@ -1,21 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/assets/sprite_frame_id.dart';
 import '../../../design_system/widgets/aonw_button.dart';
-import '../../../design_system/widgets/aonw_modal_heading.dart';
-import '../../../design_system/widgets/aonw_modal_surface.dart';
+import '../../../design_system/widgets/aonw_details_header.dart';
 import '../../../design_system/widgets/aonw_sprite_thumbnail.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
-import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../read_model/research_view.dart';
 import 'research_copy.dart';
 import 'research_unlock_details.dart';
 import 'research_unlock_inspector.dart';
+import 'technology_details_layer.dart';
 
-part 'technology_details_header.dart';
 part 'technology_details_progress.dart';
 part 'technology_details_unlocks.dart';
 
@@ -43,47 +40,18 @@ final class TechnologyDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < 620;
     final copy = ResearchCopy.of(context);
-    return MapGamepadRegion(
-      section: MapHudSection.globalActions,
-      priority: MapGamepadPriority.popup,
-      onCancel: onClose,
-      child: CallbackShortcuts(
-        bindings: {const SingleActivator(LogicalKeyboardKey.escape): onClose},
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ModalBarrier(
-              color: AonwColorTokens.background.withAlpha(188),
-              onDismiss: onClose,
-            ),
-            Padding(
-              padding: EdgeInsets.all(compact ? 8 : 14),
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: compact ? double.infinity : 560,
-                    // Leave room for the selection action below the original body.
-                    maxHeight: compact ? 560 + _actionHeight : 640,
-                  ),
-                  child: AonwModalSurface(
-                    footerHeight: _actionHeight,
-                    key: ValueKey((
-                      fromTree ? 'research-option' : 'research-detail',
-                      option.technology.name,
-                    )),
-                    child: LayoutBuilder(
-                      builder: (context, bounds) =>
-                          _panel(context, bounds, copy),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+    return Offstage(
+      offstage: ResearchUnlockScope.of(context).inspectingDetails,
+      child: ResearchDetailsLayer(
+        surfaceKey: ValueKey((
+          fromTree ? 'research-option' : 'research-detail',
+          option.technology.name,
+        )),
+        priority: MapGamepadPriority.popup,
+        onClose: onClose,
+        footerHeight: _actionHeight,
+        builder: (context, bounds) => _panel(context, bounds, copy),
       ),
     );
   }
@@ -93,8 +61,18 @@ final class TechnologyDetails extends StatelessWidget {
     BoxConstraints bounds,
     ResearchCopy copy,
   ) {
-    final header = _DetailsHeader(
-      option: option,
+    final header = AonwDetailsHeader(
+      title: copy.technology(option.technology),
+      subtitle: copy.era(option.era),
+      accent: _accent,
+      artworkAlpha: 38,
+      artwork: AonwSpriteThumbnail(
+        frame: SpriteFrameId('technology.${option.technology.name}'),
+        size: 50,
+        fit: BoxFit.contain,
+        raised: true,
+      ),
+      closeKey: const ValueKey('close-technology-details'),
       onClose: onClose,
       stacked:
           bounds.maxWidth < 261 ||

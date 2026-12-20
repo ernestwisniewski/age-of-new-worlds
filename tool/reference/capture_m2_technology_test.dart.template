@@ -18,6 +18,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'archived_golden.dart';
+
 // Match the client fixture's two field improvements, availability, progress,
 // cost, turns remaining and absence of an active discount.
 const _card = TechnologyCardViewModel(
@@ -45,7 +47,7 @@ void main() {
     }
   });
 
-  test('native catalog labels match the archived technology rules', () async {
+  test('native labels and tree layout match the archive', () async {
     final labels =
         jsonDecode(await File('test/technology_labels.json').readAsString())
             as Map<String, dynamic>;
@@ -78,6 +80,8 @@ void main() {
           renamed++;
         }
         final expected = <String, Object>{
+          'column': tech.treePosition.column,
+          'row': tech.treePosition.row,
           'description': GameDisplayNames.technologyDescription(l10n, tech.id),
           'era': GameDisplayNames.technologyEra(l10n, tech.era),
           'effects': TechnologyTreeLabels.effectLines(l10n, card),
@@ -114,7 +118,8 @@ void main() {
       expect(find.textContaining('3/12'), findsOneWidget);
       await tester.runAsync(() async {
         final image = await frame.toImage();
-        final currentFile = File('test/goldens/technology_details_$lang.png');
+        final fixture = archivedGolden('technology_details_$lang.png');
+        final currentFile = File('test/$fixture');
         final data = await currentFile.readAsBytes();
         final output = Platform.environment['AONW_TECHNOLOGY_OUTPUT'];
         if (output != null && output.isNotEmpty) {

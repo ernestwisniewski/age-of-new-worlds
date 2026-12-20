@@ -2,7 +2,6 @@ import 'package:aonw_flutter/design_system/aonw_theme.dart';
 import 'package:aonw_flutter/design_system/assets/sprite_frame_id.dart';
 import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
 import 'package:aonw_flutter/design_system/widgets/aonw_button.dart';
-import 'package:aonw_flutter/design_system/widgets/aonw_icon_button.dart';
 import 'package:aonw_flutter/features/map/presentation/input/map_gamepad_navigation.dart';
 import 'package:aonw_flutter/features/map/presentation/input/map_input.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_gamepad_region.dart';
@@ -13,7 +12,6 @@ import 'package:aonw_flutter/features/research/presentation/research_tree.dart';
 import 'package:aonw_flutter/features/research/presentation/research_tree_layout.dart';
 import 'package:aonw_flutter/features/research/presentation/research_tree_path.dart';
 import 'package:aonw_flutter/features/research/presentation/research_unlock_details.dart';
-import 'package:aonw_flutter/features/research/presentation/technology_card_content.dart';
 import 'package:aonw_flutter/features/research/read_model/research_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -25,6 +23,7 @@ import '../../../support/panel_ornament_images.dart';
 
 part 'research_responsive_cases.dart';
 part 'research_tree_cases.dart';
+part 'research_tree_fixture.dart';
 part 'research_tree_interaction_cases.dart';
 part 'research_tree_path_cases.dart';
 part 'research_navigation_cases.dart';
@@ -109,9 +108,7 @@ void main() {
       );
       expect(
         tester
-            .widget<AonwIconButton>(
-              find.byKey(const ValueKey('close-research')),
-            )
+            .widget<IconButton>(find.byKey(const ValueKey('close-research')))
             .onPressed,
         isNull,
       );

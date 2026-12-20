@@ -3048,10 +3048,11 @@ class AonwLocalizationsDe extends AonwLocalizations {
   @override
   String researchRecommendationReason(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
-      'boost': 'Forschungsbonus',
-      'workerYields': 'Arbeitererträge',
+      'boost': 'Aktiver Boost senkt die Forschungskosten.',
+      'workerYields':
+          'Neue Feldverbesserungen verwandeln Ressourcen schnell in Ertrag.',
       'unlocks': 'Neue Freischaltungen',
-      'effects': 'Technologieeffekte',
+      'effects': 'Ein dauerhafter Bonus gilt für die gesamte Wirtschaft.',
       'nearCompletion': 'Bald abgeschlossen',
       'other': 'Empfehlungen',
     });
@@ -4620,6 +4621,41 @@ class AonwLocalizationsDe extends AonwLocalizations {
 
   @override
   String get turnEtaNoProgress => 'kein Fortschritt';
+
+  @override
+  String get technologyUnlockEffect => 'Effekt';
+
+  @override
+  String get technologyButtonResearched => 'ERFORSCHT';
+
+  @override
+  String get technologyButtonActive => 'AKTIV';
+
+  @override
+  String get technologyButtonResearch => 'ERFORSCHEN';
+
+  @override
+  String get technologyButtonLocked => 'GESPERRT';
+
+  @override
+  String get technologyTreeTitle => 'TECHNOLOGIEBAUM';
+
+  @override
+  String get technologyRecommendationsTitle => 'Empfohlene Forschung';
+
+  @override
+  String technologyShowTreeCountAction(int count) {
+    return 'Baum anzeigen ($count)';
+  }
+
+  @override
+  String get technologyRecommendationReasonSection => 'Warum jetzt';
+
+  @override
+  String get technologyFullTreeTitle => 'Vollständiger Technologiebaum';
+
+  @override
+  String get technologyRecommendationsBackAction => 'Empfehlungen';
 
   @override
   String get technologyPrerequisitesNone => 'Keine';

@@ -1,19 +1,22 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 
-import '../../../design_system/aonw_button_styles.dart';
 import '../../../design_system/aonw_tokens.dart';
-import '../../../design_system/widgets/aonw_button.dart';
+import '../../../design_system/assets/sprite_frame_id.dart';
+import '../../../design_system/widgets/aonw_sprite_thumbnail.dart';
 import '../read_model/research_view.dart';
 import 'research_copy.dart';
+import 'research_info_badge.dart';
 import 'research_tree_layout.dart';
 import 'research_tree_path.dart';
-import 'technology_card_content.dart';
+import 'research_unlock_inspector.dart';
 
 part 'research_tree_edges.dart';
 part 'research_tree_geometry.dart';
 part 'research_tree_node.dart';
+part 'research_tree_scrollbar.dart';
 part 'research_tree_viewport.dart';
 
 final class ResearchTree extends StatefulWidget {
@@ -40,12 +43,23 @@ final class ResearchTree extends StatefulWidget {
   State<ResearchTree> createState() => _ResearchTreeState();
 }
 
-final class _ResearchTreeState extends State<ResearchTree> {
+final class _ResearchTreeState extends State<ResearchTree>
+    with SingleTickerProviderStateMixin {
+  late final _phase = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  );
   final _viewport = _ResearchTreeViewport();
 
   @override
   void didUpdateWidget(ResearchTree oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.pathTarget != oldWidget.pathTarget &&
+        _pathTarget != null &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      // Trace a newly inspected path once, then return to an idle HUD.
+      _phase.forward(from: 0);
+    }
     if (widget.locateRequest != oldWidget.locateRequest) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _viewport.center(context, widget.pathTarget);
@@ -55,96 +69,107 @@ final class _ResearchTreeState extends State<ResearchTree> {
 
   @override
   void dispose() {
+    _phase.dispose();
     _viewport.dispose();
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => _canvas(context, constraints.maxWidth),
-  );
+  TechnologyIdView? get _pathTarget {
+    final target = widget.pathTarget;
+    if (target == null) return null;
+    final state = widget.options
+        .where((o) => o.technology == target)
+        .firstOrNull
+        ?.availability;
+    return switch (state) {
+      TechnologyAvailabilityView.lockedByTechnology ||
+      TechnologyAvailabilityView.lockedByPrerequisites => target,
+      _ => null,
+    };
+  }
 
-  Widget _canvas(BuildContext context, double width) {
+  @override
+  Widget build(BuildContext context) {
     final options = widget.options;
     final layout = ResearchTreeLayout.fromOptions(options);
-    if (layout == null || layout.columns.isEmpty) return widget.fallback;
-    final scale = math.max(
-      1.0,
-      MediaQuery.textScalerOf(context).scale(14) / 14,
+    if (layout == null || layout.positions.isEmpty) return widget.fallback;
+    final geometry = _TreeGeometry(
+      layout,
+      compact: MediaQuery.sizeOf(context).width < 620,
+      scale: math.max(1, MediaQuery.textScalerOf(context).scale(12) / 12),
     );
-    final nodeWidth = math
-        .min(260 * scale, math.max(160, width - 8))
-        .toDouble();
-    final nodeSize = Size(nodeWidth, _nodeHeight(context, options, nodeWidth));
-    final bounds = _nodeBounds(layout, nodeSize);
-    _viewport.bounds = bounds;
-    final path = ResearchTreePath(options, widget.pathTarget);
-    final size = Size(
-      layout.columns.length * (nodeSize.width + 48),
-      layout.columns.map((column) => column.length).reduce(math.max) *
-          (nodeSize.height + 20),
-    );
+    _viewport.bounds = geometry.bounds;
+    final path = ResearchTreePath(options, _pathTarget);
     return _scrollCanvas(
-      size,
-      CustomPaint(
-        painter: _ResearchTreeEdges(
-          options: options,
-          bounds: bounds,
-          colors: Theme.of(context).colorScheme,
-          path: path,
+      geometry,
+      SizedBox.fromSize(
+        size: geometry.size,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: _ResearchTreeEdges(
+                    options: options,
+                    bounds: geometry.bounds,
+                    path: path,
+                    phase: _phase,
+                  ),
+                ),
+              ),
+            ),
+            for (final option in options)
+              Positioned.fromRect(
+                rect: geometry.bounds[option.technology]!,
+                child: _ResearchTreeNode(
+                  option: option,
+                  selected: widget.pathTarget == option.technology,
+                  related: path.contains(option.technology),
+                  onInspect: widget.onInspect,
+                  onSelect: widget.onSelect,
+                  enabled: widget.enabled,
+                ),
+              ),
+          ],
         ),
-        child: _nodes(bounds, path),
       ),
     );
   }
 
-  Widget _nodes(Map<TechnologyIdView, Rect> bounds, ResearchTreePath path) =>
-      Stack(
+  Widget _scrollCanvas(_TreeGeometry geometry, Widget board) {
+    final compact = geometry.compact;
+    return ScrollConfiguration(
+      behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          for (final option in widget.options)
-            Positioned.fromRect(
-              rect: bounds[option.technology]!,
-              child: _ResearchTreeNode(
-                option: option,
-                onInspect: widget.onInspect,
-                onSelect: widget.onSelect,
-                enabled: widget.enabled,
-                path: path,
+          Scrollbar(
+            controller: _viewport.vertical,
+            thumbVisibility: !compact,
+            child: SingleChildScrollView(
+              controller: _viewport.vertical,
+              key: const PageStorageKey('research-tree-vertical'),
+              padding: EdgeInsets.only(bottom: compact ? 24 : 28),
+              child: SingleChildScrollView(
+                controller: _viewport.horizontal,
+                key: const PageStorageKey('research-tree-horizontal'),
+                scrollDirection: Axis.horizontal,
+                child: RepaintBoundary(child: board),
               ),
             ),
-        ],
-      );
-
-  Widget _scrollCanvas(Size size, Widget child) => Scrollbar(
-    controller: _viewport.horizontal,
-    thumbVisibility: true,
-    child: ClipRect(
-      child: SingleChildScrollView(
-        controller: _viewport.horizontal,
-        key: const PageStorageKey('research-tree-horizontal'),
-        scrollDirection: Axis.horizontal,
-        child: SingleChildScrollView(
-          controller: _viewport.vertical,
-          key: const PageStorageKey('research-tree-vertical'),
-          child: RepaintBoundary(
-            child: SizedBox.fromSize(size: size, child: child),
           ),
-        ),
+          Positioned(
+            left: compact ? 14 : 20,
+            right: compact ? 14 : 20,
+            bottom: compact ? 8 : 10,
+            child: _TreeScrollbar(
+              controller: _viewport.horizontal,
+              compact: compact,
+              contentWidth: geometry.size.width,
+            ),
+          ),
+        ],
       ),
-    ),
-  );
+    );
+  }
 }
-
-Map<TechnologyIdView, Rect> _nodeBounds(
-  ResearchTreeLayout layout,
-  Size nodeSize,
-) => {
-  for (var column = 0; column < layout.columns.length; column++)
-    for (var row = 0; row < layout.columns[column].length; row++)
-      layout.columns[column][row].technology: Rect.fromLTWH(
-        column * (nodeSize.width + 48) + 4,
-        row * (nodeSize.height + 20) + 4,
-        nodeSize.width,
-        nodeSize.height,
-      ),
-};
