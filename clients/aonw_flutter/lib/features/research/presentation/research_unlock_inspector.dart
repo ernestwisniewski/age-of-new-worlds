@@ -64,6 +64,7 @@ final class _ResearchUnlockInspectorState
         .where((option) => hasUnlock(option, location))
         .firstOrNull;
     return ResearchUnlockScope(
+      inspectingDetails: source != null && location!.fromDetails,
       focusNodeFor: _focusNode,
       onInspect: _inspect,
       child: Stack(
@@ -94,12 +95,14 @@ final class _ResearchUnlockInspectorState
 
 final class ResearchUnlockScope extends InheritedWidget {
   const ResearchUnlockScope({
+    required this.inspectingDetails,
     required this.focusNodeFor,
     required this.onInspect,
     required super.child,
     super.key,
   });
 
+  final bool inspectingDetails;
   final FocusNode Function(ResearchUnlockLocation) focusNodeFor;
   final ValueChanged<ResearchUnlockLocation> onInspect;
 
@@ -108,6 +111,7 @@ final class ResearchUnlockScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(ResearchUnlockScope oldWidget) =>
+      oldWidget.inspectingDetails != inspectingDetails ||
       oldWidget.focusNodeFor != focusNodeFor ||
       oldWidget.onInspect != onInspect;
 }

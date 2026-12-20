@@ -28,6 +28,7 @@ final class MapHintMenu extends StatefulWidget {
     required this.onTutorial,
     required this.tutorialMinimized,
     required this.mode,
+    this.buttonSlot,
     super.key,
   });
 
@@ -35,6 +36,7 @@ final class MapHintMenu extends StatefulWidget {
   final VoidCallback onTutorial;
   final bool tutorialMinimized;
   final MapHintMode? mode;
+  final AonwHudSideAction? buttonSlot;
 
   @override
   State<MapHintMenu> createState() => _MapHintMenuState();
@@ -122,7 +124,7 @@ final class _MapHintMenuState extends State<MapHintMenu> {
     return Positioned.fill(
       child: Stack(
         children: [
-          _anchor(context, button),
+          positionMapHintButton(context, button, widget.buttonSlot),
           if (_page != null) ...[
             ModalBarrier(
               dismissible: true,
@@ -134,22 +136,6 @@ final class _MapHintMenuState extends State<MapHintMenu> {
             _panel(context, _items(context, mode, minimized), mode),
           ],
         ],
-      ),
-    );
-  }
-
-  Widget _anchor(BuildContext context, Widget button) {
-    if (AonwHudFrame.verticalRail(context)) {
-      return Positioned(
-        top: AonwHudSideMenuLayout.top(context) + 62,
-        left: AonwHudSideMenuLayout.left(context),
-        child: button,
-      );
-    }
-    return SafeArea(
-      child: Align(
-        alignment: Alignment.centerRight,
-        child: Padding(padding: const EdgeInsets.all(12), child: button),
       ),
     );
   }
@@ -204,4 +190,33 @@ final class _MapHintMenuState extends State<MapHintMenu> {
       ),
     );
   }
+}
+
+Widget positionMapHintButton(
+  BuildContext context,
+  Widget button,
+  AonwHudSideAction? slot,
+) {
+  if (AonwHudFrame.verticalRail(context)) {
+    return Positioned(
+      top: AonwHudSideMenuLayout.top(context) + 62,
+      left: AonwHudSideMenuLayout.left(context),
+      child: button,
+    );
+  }
+  if (slot != null) {
+    return Positioned(
+      top: AonwHudSideMenuLayout.actionTop(context, slot),
+      left: AonwHudSideMenuLayout.actionLeft(context, slot),
+      child: button,
+    );
+  }
+  return Positioned.fill(
+    child: SafeArea(
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: Padding(padding: const EdgeInsets.all(12), child: button),
+      ),
+    ),
+  );
 }

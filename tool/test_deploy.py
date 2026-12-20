@@ -7,8 +7,12 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-import deploy_remote
-import deploy_server
+if __package__:
+    from . import build_web, deploy_remote, deploy_server
+else:
+    import build_web
+    import deploy_remote
+    import deploy_server
 
 
 class DeployTest(unittest.TestCase):
@@ -77,8 +81,8 @@ class DeployTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             deploy_server.check_config(config, "prod")
 
-    @patch("deploy_server.subprocess.run")
-    @patch("deploy_server.database_version")
+    @patch.object(deploy_server.subprocess, "run")
+    @patch.object(deploy_server, "database_version")
     def test_migrations_require_explicit_opt_in_and_known_schema(self, version, run):
         deploy_server.REGISTRY.parent.mkdir(parents=True)
         deploy_server.REGISTRY.write_text("# registry\n\nfirst\nlatest\n")
@@ -110,6 +114,64 @@ class DeployTest(unittest.TestCase):
         command, = deploy_remote.commands("server")
         self.assertIn("game@vps.example", command)
         self.assertIn("make deploy PROFILE=prod BRANCH=main MIGRATE=0", command[-1])
+
+    def write_web_bundle(self, source):
+        source.mkdir(parents=True)
+        client = Path(__file__).resolve().parents[1] / "clients/aonw_flutter/web"
+        for name in ("index.html", "flutter_bootstrap.js", "aonw_worker.js"):
+            (source / name).write_bytes((client / name).read_bytes())
+        for name in ("main.dart.js", "main.dart.mjs"):
+            (source / name).write_bytes(b"compiled()")
+        for name in ("main.dart.wasm", "aonw_engine.wasm"):
+            (source / name).write_bytes(b"\0asm\x01\0\0\0wasm")
+        for renderer in ("canvaskit", "chromium/canvaskit", "skwasm", "skwasm_heavy"):
+            stem = source / "canvaskit" / renderer
+            stem.parent.mkdir(parents=True, exist_ok=True)
+            stem.with_suffix(".js").write_bytes(b"init()")
+            stem.with_suffix(".wasm").write_bytes(b"\0asm\x01\0\0\0wasm")
+
+    def test_incomplete_renderer_keeps_the_previous_build(self):
+        client = Path(__file__).resolve().parents[1] / "clients/aonw_flutter"
+        previous = self.root / "build/web"
+        self.write_web_bundle(previous)
+        marker = previous / "index.html"
+        marker.write_bytes(b"previous build")
+
+        def incomplete_build(command, **kwargs):
+            stage = Path(next(arg.split("=", 1)[1] for arg in command if arg.startswith("--output=")))
+            self.write_web_bundle(stage)
+            (stage / "canvaskit/canvaskit.wasm").unlink()
+
+        with patch.object(build_web, "ROOT", self.root), \
+                patch.object(build_web.subprocess, "run", incomplete_build), \
+                self.assertRaisesRegex(ValueError, "canvaskit/canvaskit.wasm"):
+            build_web.build(client, previous / "aonw_engine.wasm", "flutter", False)
+        self.assertEqual(marker.read_bytes(), b"previous build")
+
+    def test_web_preflight_rejects_a_linked_renderer_directory(self):
+        source = self.root / "build/web"
+        self.write_web_bundle(source)
+        target = self.root / "external"
+        (source / "canvaskit").rename(target)
+        (source / "canvaskit").symlink_to(target, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, "regular file"):
+            deploy_remote.commands("web")
+
+    def test_web_preflight_requires_a_complete_bundle_before_upload(self):
+        source = Path("build/web")
+        self.write_web_bundle(source)
+        _, command = deploy_remote.commands("web")
+        self.assertTrue(command[-1].endswith("/build/demo/"))
+        for path in [p for p in source.rglob("*") if p.is_file()]:
+            with self.subTest(name=path.relative_to(source)):
+                original = path.read_bytes()
+                path.unlink()
+                with self.assertRaisesRegex(ValueError, "Missing or empty file"):
+                    deploy_remote.commands("web")
+                path.write_bytes(original)
+        (source / "aonw_engine.wasm").write_bytes(b"<html>not a module</html>")
+        with self.assertRaisesRegex(ValueError, "aonw_engine.wasm"):
+            deploy_remote.commands("web")
 
     def test_upload_checks_both_builds_and_preserves_old_assets(self):
         for name in ("homepage", "engine-docs"):

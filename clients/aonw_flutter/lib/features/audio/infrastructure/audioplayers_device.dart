@@ -9,6 +9,13 @@ final class AudioplayersDevice implements AudioPlaybackDevice {
   AudioContext? _context;
   var _disposed = false;
 
+  // AssetSource prefetches on web, then the HTML audio element fetches again.
+  // Keep the URL relative to the Flutter app's base href for subpath hosting.
+  @visibleForTesting
+  static Source sourceForAsset(String asset, {bool isWeb = kIsWeb}) => isWeb
+      ? UrlSource('assets/$asset')
+      : AssetSource(asset.substring('assets/'.length));
+
   @visibleForTesting
   int get debugVoiceCount => _voices.length;
 
@@ -78,7 +85,7 @@ final class _AudioplayersVoice implements AudioPlaybackVoice {
   @override
   Future<void> prepare(String asset) async {
     await player.stop();
-    await player.setSource(AssetSource(asset.substring('assets/'.length)));
+    await player.setSource(AudioplayersDevice.sourceForAsset(asset));
   }
 
   @override

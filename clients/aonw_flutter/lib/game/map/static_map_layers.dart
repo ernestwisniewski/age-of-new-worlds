@@ -33,9 +33,6 @@ final class MapStaticRenderCache {
     required this.geometry,
     required this.projection,
     required this.tilePaths,
-    required this.elevationWallPaths,
-    required this.elevationWallRegions,
-    required this.terrainRegions,
     required MapView map,
     required this.clipPath,
     required this.size,
@@ -50,15 +47,11 @@ final class MapStaticRenderCache {
     final bounds = geometry.bounds;
     final projection = MapViewportProjection(geometry);
     final tilePaths = <MapHexCoordinate, ui.Path>{};
-    final wallRegions = MapPathRegionBuilder<int>();
-    final elevationWallPaths = _buildElevationWallPaths(
-      map,
-      projection,
-      wallRegions,
-    );
+    final clipPath = ui.Path();
     for (final tile in map.tiles) {
       final hex = aonwProjectedHexPath(projection, tile.coordinate);
       tilePaths[tile.coordinate] = hex;
+      clipPath.addPath(hex, ui.Offset.zero);
     }
     return MapStaticRenderCache._(
       identity: (
@@ -70,11 +63,8 @@ final class MapStaticRenderCache {
       geometry: geometry,
       projection: projection,
       tilePaths: Map.unmodifiable(tilePaths),
-      elevationWallPaths: elevationWallPaths,
-      elevationWallRegions: wallRegions.build(),
-      terrainRegions: _buildTerrainRegions(map, tilePaths),
       map: map,
-      clipPath: aonwProjectedMapClipPath(map, projection),
+      clipPath: clipPath,
       size: ui.Size(
         bounds.width,
         bounds.height * MapViewportProjection.perspectiveY,
@@ -86,15 +76,27 @@ final class MapStaticRenderCache {
   final AonwOddQFlatTopGeometry geometry;
   final MapViewportProjection projection;
   final Map<MapHexCoordinate, ui.Path> tilePaths;
-  final MapElevationWallPaths elevationWallPaths;
-  final MapPathRegions<int> elevationWallRegions;
-  final List<MapTerrainRegion> terrainRegions;
-  ui.Path get gridPath => clipPath;
   final MapView _map;
-  // Do not allocate thousands of edge segments when both options are off.
-  late final gridRegions = _gridRegions(_map, projection);
   final ui.Path clipPath;
+  ui.Path get gridPath => clipPath;
   final ui.Size size;
+
+  // Graphic mode needs only the reference imagery until the player enables
+  // elevation walls, the grid or tile mode. Keep each batch across toggles.
+  late final terrainRegions = _buildTerrainRegions(_map, tilePaths);
+  late final gridRegions = _gridRegions(_map, projection);
+  late final _walls = _buildElevationWallPaths(_map, projection);
+  MapElevationWallPaths get elevationWallPaths => _walls.paths;
+  MapPathRegions<int> get elevationWallRegions => _walls.regions;
+
+  // MapView guarantees a complete odd-q rectangle. Its staggered outer edges
+  // lie within one hex radius of the projected bounds. Interior views need
+  // no map-wide clip, even with a conservative perspective viewport.
+  bool needsReferenceClip(ui.Rect viewport) =>
+      viewport.left < geometry.radius ||
+      viewport.top < geometry.radius ||
+      viewport.right > size.width - geometry.radius ||
+      viewport.bottom > size.height - geometry.radius;
 }
 
 final class MapTerrainLayerComponent extends Component with HasVisibility {
@@ -222,6 +224,8 @@ final class MapReferenceLayerComponent extends Component
   MapStaticRenderCache? _cache;
   MapReferenceBundle? _reference;
   List<_DecodedReferencePage> _pages = const [];
+  List<_DecodedReferencePage> _clippedPages = const [];
+  ui.Picture? _clippedPicture;
   final _imageKeys = <String>[];
   var _loadGeneration = 0;
   var _cacheUpdateCount = 0;
@@ -234,8 +238,13 @@ final class MapReferenceLayerComponent extends Component
   @visibleForTesting
   int get debugVisibilityUpdateCount => _visibilityUpdateCount;
 
+  bool get hasDecodedPages => _pages.isNotEmpty;
+
   @visibleForTesting
   int get debugDecodedPageCount => _pages.length;
+
+  @visibleForTesting
+  ui.Picture? get debugClippedPicture => _clippedPicture;
 
   @visibleForTesting
   MapStaticRenderIdentity? get debugIdentity => _cache?.identity;
@@ -278,14 +287,37 @@ final class MapReferenceLayerComponent extends Component
   void render(ui.Canvas canvas) {
     final cache = _cache;
     if (cache == null || _pages.isEmpty) return;
-    final clip = mapCanvasClipBounds(canvas);
-    canvas.save();
-    canvas.clipPath(cache.clipPath);
-    for (final page in _pages) {
-      if (!page.destination.inflate(1).overlaps(clip)) continue;
-      canvas.drawImageRect(page.image, page.source, page.destination, _paint);
+    final clip = mapWorldClipBounds(canvas);
+    if (!cache.needsReferenceClip(clip)) {
+      for (final page in _pages) {
+        if (page.destination.inflate(1).overlaps(clip)) _drawPage(canvas, page);
+      }
+      return;
     }
-    canvas.restore();
+
+    // Web paths replay their commands each frame. Record the original clip
+    // and only the visible page draws in world coordinates, without baking
+    // the camera transform or allocating another raster image.
+    final visible = [
+      for (final page in _pages)
+        if (page.destination.inflate(1).overlaps(clip)) page,
+    ];
+    if (visible.isEmpty) return;
+    if (!listEquals(visible, _clippedPages)) {
+      final recorder = ui.PictureRecorder();
+      final recording = ui.Canvas(recorder)..clipPath(cache.clipPath);
+      for (final page in visible) {
+        _drawPage(recording, page);
+      }
+      _clippedPicture?.dispose();
+      _clippedPicture = recorder.endRecording();
+      _clippedPages = visible;
+    }
+    canvas.drawPicture(_clippedPicture!);
+  }
+
+  void _drawPage(ui.Canvas canvas, _DecodedReferencePage page) {
+    canvas.drawImageRect(page.image, page.source, page.destination, _paint);
   }
 
   @override
@@ -308,7 +340,7 @@ final class MapReferenceLayerComponent extends Component
       if (!_imageKeys.contains(key)) _imageKeys.add(key);
       final image = await game.images.fetchOrGenerate(
         key,
-        () => _decodeImage(page.bytes),
+        () => _decodeImage(page),
       );
       if (generation != _loadGeneration) return;
       decoded.add((
@@ -334,6 +366,9 @@ final class MapReferenceLayerComponent extends Component
 
   void _clearDecodedPages() {
     _loadGeneration += 1;
+    _clippedPicture?.dispose();
+    _clippedPicture = null;
+    _clippedPages = const [];
     _pages = const [];
     if (isLoaded) {
       for (final key in _imageKeys) {
@@ -356,21 +391,25 @@ typedef _DecodedReferencePage = ({
   ui.Rect destination,
 });
 
-Future<ui.Image> _decodeImage(Uint8List bytes) async {
-  final codec = await ui.instantiateImageCodec(bytes);
+Future<ui.Image> _decodeImage(MapReferencePage page) async {
+  final codec = await ui.instantiateImageCodec(page.bytes);
   try {
-    final frame = await codec.getNextFrame();
-    return frame.image;
+    final image = (await codec.getNextFrame()).image;
+    if (image.width != page.pixelWidth || image.height != page.pixelHeight) {
+      image.dispose();
+      throw FormatException(
+        'Map bundle page size does not match: ${page.file}',
+      );
+    }
+    return image;
   } finally {
     codec.dispose();
   }
 }
 
-MapElevationWallPaths _buildElevationWallPaths(
-  MapView map,
-  MapViewportProjection projection,
-  MapPathRegionBuilder<int> regions,
-) {
+({MapElevationWallPaths paths, MapPathRegions<int> regions})
+_buildElevationWallPaths(MapView map, MapViewportProjection projection) {
+  final regions = MapPathRegionBuilder<int>();
   final paths = (right: ui.Path(), bottom: ui.Path(), left: ui.Path());
   final heights = {for (final tile in map.tiles) tile.coordinate: tile.height};
   for (final tile in map.tiles) {
@@ -411,7 +450,7 @@ MapElevationWallPaths _buildElevationWallPaths(
       heightDelta: tile.height - (heights[bottomLeft] ?? 0),
     );
   }
-  return paths;
+  return (paths: paths, regions: regions.build());
 }
 
 void _addElevationWall(

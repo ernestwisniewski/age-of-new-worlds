@@ -133,9 +133,130 @@ containers alone. Monitor disk space and retain backups as needed.
 After a static update run `make health-sites`. The individual probes are
 `health-homepage`, `health-architecture`, `health-stats` and `health-engine-docs`.
 
-The current native Flutter client has no web target. The optional demo upload
-only accepts a prepared bundle. Test the archived demo against a compatible
-backend before moving its DNS. Static updates never publish to stores.
+## Browser client
+
+Single-player with AI and local hotseat run entirely in the browser. The
+Flutter client starts a Rust WebAssembly worker for each local session.
+Online multiplayer is disabled for this target. No Serverpod stack is needed.
+
+Use the pinned Flutter and Rust toolchains and Python 3.10 or later. Run
+these commands from the repository root.
+
+```sh
+make web-setup     # once per pinned toolchain, via rustup
+make build-web     # release bundle in build/web
+make run-web       # build and serve http://127.0.0.1:7357
+```
+
+Open the HTTP address printed by the server. Override the port with
+`WEB_PORT=8000`. Keep the same host, port and browser profile between sessions.
+Saves, automatic saves, backups and replays use IndexedDB for that origin.
+Clearing site data removes them. Reloading a live map or replay returns to
+the menu. Use Load Game to resume a saved turn.
+
+Audio starts after the first click, tap or key press. The browser requests
+music directly from the asset URL and loads effects as needed. To check a
+cold start, disable the browser cache and reload the menu without interacting.
+No music or effect files should be requested until the first input.
+
+Run `make test-web` with Node.js 22+ and Chrome or Chromium available.
+Set `CHROME_EXECUTABLE` if the browser is outside the standard paths.
+Tests build a separate bundle in `build/web-test` and load the compiled
+Rust module. Each headless pass uses a fresh profile. One runs Flutter Wasm,
+the other forces the JavaScript build. Both use the same Rust worker.
+Checks cover the production menu, engine handshake, movement and stale
+revisions, AI, all five maps in hotseat, save and replay restoration, and
+storage rollback. The Dravonia check uses Flutter pointer events to select a
+different unit, preview a route and confirm one move. It opens Options and
+Diplomacy, saves to an isolated IndexedDB database and starts a fresh client
+and worker. Loading the slot must recover the same state digest and unit
+position. Each check prints its elapsed time for diagnostics.
+
+After resuming Dravonia the test samples the reference layer at several
+interior positions. It moves from the clipped top-left corner to the opposite
+edge and back to verify that the recorded drawing uses the visible pages.
+It reports separate medians for preparing graphic-mode geometry and for
+drawing a 512 × 320 crop including pixel readback. Each median uses seven
+samples after a warm-up. Compare release builds on the same machine and
+browser. The timings are diagnostic.
+A blank crop or incorrect corner mask fails the run.
+The test also renders a fully hidden area at 0.75× zoom in 402 × 714 and
+714 × 402 viewports. It checks for missing fog at the edges and center,
+even when CanvasKit rounds down the reported clip bounds. It then reveals
+one hex at 0.75× and 1.25× zoom and checks for gaps where the fog shader
+meets the opaque background.
+
+If Chrome cannot launch headlessly, run
+`make test-web WEB_TEST_FLAGS=--manual` in the terminal. In a browser with
+Wasm support, open the two printed loopback URLs one at a time, in either
+order. Keep each tab in the foreground until the terminal reports its
+result. Both pages must pass. To repeat a run with the same build, use
+`python3 -B tool/test_web.py build/web-test --manual --timeout 240`.
+The timeout is in seconds per target. The second target gets a fresh
+timeout as soon as the first target passes.
+
+To test the production loader in Safari, Firefox or Chrome, run one command
+at a time. Open the printed URL in the named browser on the same machine
+and keep the test tab in the foreground until the terminal reports success.
+
+```sh
+make test-web WEB_TEST_FLAGS="--browser safari"
+python3 -B tool/test_web.py build/web-test --browser firefox
+```
+
+The second command reuses the first build. Any browser can build first
+by changing the flag. The runner checks the browser's user agent to catch
+an accidentally opened URL in another browser. It reports the Flutter target
+chosen by the unmodified bootstrap. On the pinned Flutter SDK, Safari and
+Firefox normally select JavaScript and still run the Rust engine in Wasm.
+The default Chrome run continues to require both Flutter targets.
+
+For mobile Safari, start an iPhone simulator in Xcode and run
+`make test-web WEB_TEST_FLAGS="--browser ios-safari --profile-map"`.
+To reuse the test build, run
+`python3 -B tool/test_web.py build/web-test --browser ios-safari --profile-map`.
+Open the full printed URL in the simulator's Safari with the mobile site
+enabled. The server listens only on `127.0.0.1`, which the simulator shares
+with the Mac. A physical iPhone has its own loopback address. Record the
+simulated device and iOS version with the results.
+
+Use `--profile-map` with any named browser or with `--manual`. Increase
+`--timeout` if needed. Each profiled run must report map profile completion.
+
+The profile resumes Dravonia with reduced motion enabled, hides the results
+overlay and drives the viewport input surface with a one-finger pan and a
+two-finger pinch. Each gesture gets 12 warm-up updates, then two cycles over
+120 frame intervals. Keep the viewport, pixel ratio and foreground tab fixed.
+The test checks that the camera moves and returns, that Flame reuses all
+reference images and that leaving the game clears those cache entries.
+
+Paint FPS counts distinct Flutter frame timestamps observed during Flame
+painting. The report includes the 95th percentile frame interval and the
+number of gaps longer than 33.33 ms. The display can present fewer frames.
+Memory figures separate encoded page bytes, RGBA8-equivalent image sizes and
+cumulative image creation during the measured intervals. When available, the
+browser also supplies approximate JS heap samples. These measurements do not
+establish peak process or GPU memory. Compare repeated runs on the same
+device, browser, viewport and build mode. Timings are diagnostic only.
+
+For a quick check without Flutter or Rust, run `make web-runner-test` and
+`node --test tests/web/*.test.mjs`. These exercise the runner and worker
+without the compiled module. The runner tests also run in `make ci`.
+
+For a manual release check, repeat the Dravonia scenario with a mouse and
+use a full browser reload between saving and resuming.
+Serve the complete `build/web` directory at the origin root over HTTPS or
+loopback HTTP. Serve `.wasm` as `application/wasm` and `.mjs` as JavaScript.
+Keep the worker, engine, Flutter files and assets from the same build.
+Building and testing are local. Only the separate `make deploy-web-files`
+command uploads the bundle. Both staging and upload check the bootstrap,
+worker, both Flutter targets, Rust engine and local CanvasKit and Skwasm
+variants. Missing modules, HTML fallbacks and invalid Wasm headers fail
+validation. A failed build leaves the previous bundle in place. After
+publishing, run `make health-web` to check the same entry points over HTTP,
+including MIME types. Set `WEB_HEALTH_URL` to check a local server. These
+probes sample only the start of each file. Use the browser tests to verify
+execution and gameplay.
 
 ## Release verification
 

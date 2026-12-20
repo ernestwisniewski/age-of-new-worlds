@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
-import '../../../design_system/widgets/aonw_panel.dart';
+import '../../../design_system/widgets/aonw_modal_heading.dart';
+import '../../../design_system/widgets/aonw_modal_surface.dart';
+import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/read_model/map_view.dart';
 import '../application/activity_state.dart';
@@ -32,35 +34,55 @@ final class ActivityPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
-    return AonwPanel(
-      opaque: true,
-      semanticLabel: l10n.activityText('title'),
-      maxWidth: 860,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+    final compact = MediaQuery.sizeOf(context).width < 480;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: l10n.activityText('title'),
+      child: AonwModalSurface(
+        child: Padding(
+          padding: compact
+              ? const EdgeInsets.fromLTRB(10, 8, 10, 10)
+              : const EdgeInsets.fromLTRB(14, 12, 14, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Text(
-                  l10n.activityText('title'),
-                  style: AonwTextStyles.cardTitle,
-                ),
-              ),
-              IconButton(
-                key: const ValueKey('close-activity'),
-                tooltip: l10n.activityText('close'),
-                onPressed: onClose,
-                icon: const Icon(Icons.close),
-              ),
+              _header(l10n),
+              SizedBox(height: compact ? 6 : 8),
+              Expanded(child: _body(context)),
             ],
           ),
-          const Divider(),
-          Expanded(child: _body(context)),
-        ],
+        ),
       ),
     );
   }
+
+  Widget _header(AonwLocalizations l10n) => Row(
+    children: [
+      Expanded(
+        child: AonwModalHeading(
+          label: l10n.activityText('title').toUpperCase(),
+          wrap: true,
+          accent: AonwColorTokens.brand,
+        ),
+      ),
+      IconButton(
+        key: const ValueKey('close-activity'),
+        tooltip: l10n.activityText('close'),
+        onPressed: onClose,
+        style: IconButton.styleFrom(
+          side: BorderSide.none,
+          backgroundColor: Colors.transparent,
+          minimumSize: const Size.square(44),
+        ),
+        icon: const AonwToolbarIcon(
+          AonwToolbarIconData.close,
+          size: 16,
+          color: AonwColorTokens.brand,
+        ),
+      ),
+    ],
+  );
 
   Widget _body(BuildContext context) {
     final entries = state?.history?.entries ?? const <ActivityEntryView>[];
@@ -70,7 +92,7 @@ final class ActivityPanel extends StatelessWidget {
         SliverToBoxAdapter(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AonwSpacing.md,
+            spacing: AonwSpacing.sm,
             children: [
               ActivityFilters(
                 category: state?.category,

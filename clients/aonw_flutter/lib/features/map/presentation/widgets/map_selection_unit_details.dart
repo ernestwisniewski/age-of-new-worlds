@@ -6,6 +6,7 @@ final class _SelectedUnitControls extends StatelessWidget {
     required this.interaction,
     required this.readOnly,
     required this.unit,
+    required this.routeOptions,
     required this.onUnitAction,
     required this.onUnitLogistics,
     required this.onWorkerAction,
@@ -17,6 +18,7 @@ final class _SelectedUnitControls extends StatelessWidget {
   final bool readOnly;
   final MapInteractionState interaction;
   final VisibleUnitView? unit;
+  final UnitActionOptionsView? routeOptions;
   final ValueChanged<UnitActionKindView> onUnitAction;
   final ValueChanged<UnitLogisticsActionView> onUnitLogistics;
   final ValueChanged<WorkerActionView> onWorkerAction;
@@ -32,6 +34,7 @@ final class _SelectedUnitControls extends StatelessWidget {
       children: [
         const SizedBox(height: AonwSpacing.xs),
         _SelectedUnitMovement(
+          options: routeOptions,
           interaction: interaction,
           foundingActive: foundingActive,
         ),

@@ -3,11 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/assets/sprite_frame_id.dart';
 import '../../../design_system/widgets/aonw_button.dart';
 import '../../../design_system/widgets/aonw_hud_surface.dart';
-import '../../../design_system/widgets/aonw_icon_button.dart';
-import '../../../design_system/widgets/aonw_panel.dart';
+import '../../../design_system/widgets/aonw_modal_heading.dart';
+import '../../../design_system/widgets/aonw_modal_surface.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
+import '../../../design_system/widgets/aonw_sprite_thumbnail.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
@@ -17,15 +19,18 @@ import '../read_model/research_recommendation_cards.dart';
 import '../read_model/research_view.dart';
 import 'research_browser.dart';
 import 'research_copy.dart';
+import 'research_info_badge.dart';
 import 'research_navigation.dart';
 import 'research_unlock_inspector.dart';
 import 'research_unlock_list.dart';
-import 'technology_card_content.dart';
 
 part 'research_catalog.dart';
+part 'research_header.dart';
 part 'research_panel.dart';
 part 'research_overlay_panel.dart';
 part 'research_recommendations.dart';
+part 'research_recommendation_card.dart';
+part 'technology_card_content.dart';
 part 'technology_option_card.dart';
 
 final class ResearchOverlay extends StatelessWidget {
@@ -65,23 +70,6 @@ final class ResearchOverlay extends StatelessWidget {
     },
   );
 
-  Widget _header(BuildContext context, ResearchCopy copy) => Row(
-    children: [
-      Expanded(
-        child: Text(
-          copy.text(ResearchText.title),
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-      ),
-      AonwIconButton(
-        key: const ValueKey('close-research'),
-        tooltip: copy.text(ResearchText.close),
-        onPressed: onOpenChanged == null ? null : () => onOpenChanged!(false),
-        icon: Icons.close,
-      ),
-    ],
-  );
-
   Widget _trigger(
     BuildContext context,
     ResearchCopy copy,
@@ -103,36 +91,6 @@ final class ResearchOverlay extends StatelessWidget {
   );
 }
 
-final class _ResearchSummary extends StatelessWidget {
-  const _ResearchSummary({required this.options});
-
-  final ResearchOptionsView options;
-
-  @override
-  Widget build(BuildContext context) {
-    final copy = ResearchCopy.of(context);
-    final active = options.activeTechnology;
-    final turns = options.options
-        .where((option) => option.technology == active)
-        .firstOrNull
-        ?.turnsRemaining;
-    return Wrap(
-      spacing: AonwSpacing.md,
-      runSpacing: AonwSpacing.xs,
-      children: [
-        Text(
-          '${copy.text(ResearchText.sciencePerTurn)}: '
-          '${options.scienceYield.total}',
-        ),
-        Text('${copy.text(ResearchText.overflow)}: ${options.scienceOverflow}'),
-        Text(
-          '${copy.text(ResearchText.active)}: '
-          '${active == null ? copy.text(ResearchText.none) : copy.technology(active)}'
-          '${turns == null ? '' : ' · ${copy.recommendationTurns(turns)}'}',
-        ),
-      ],
-    );
-  }
-}
+const _science = AonwColorTokens.scienceAccent;
 
 double _panelMargin(double width) => math.max(12, (width - 980) / 2);

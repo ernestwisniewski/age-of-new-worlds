@@ -1,5 +1,5 @@
 name: aonw_flutter
-description: AoNW Flutter client backed by the native engine protocol.
+description: AoNW Flutter client backed by the shared Rust engine protocol.
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -27,6 +27,7 @@ dependencies:
   share_plus: 13.3.0
   shared_preferences: 2.5.5
   url_launcher: 6.3.2
+  web: 1.1.1
   window_manager: 0.5.2
 
 dev_dependencies:

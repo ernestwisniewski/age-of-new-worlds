@@ -14,8 +14,11 @@ void researchRecommendationCases() {
       find.byKey(const ValueKey('research-recommendations')),
       findsOneWidget,
     );
-    expect(find.text('Estimated turns: 17'), findsOneWidget);
-    expect(find.text('Worker yields'), findsOneWidget);
+    expect(find.text('17 turns'), findsOneWidget);
+    expect(
+      find.text('New tile improvements quickly turn resources into yield.'),
+      findsOneWidget,
+    );
     final cards = tester.widgetList<Card>(find.byType(Card)).toList();
     expect(cards.map((card) => card.key), [
       const ValueKey(('research-option', 'mining')),
@@ -45,6 +48,34 @@ void researchRecommendationCases() {
     );
     expect(selected, [TechnologyIdView.mining]);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a recommended unlock returns to its card without selecting it', (
+    tester,
+  ) async {
+    const size = Size(390, 844);
+    await tester.binding.setSurfaceSize(size);
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final commands = <TechnologyIdView>[];
+    await tester.pumpWidget(
+      _treeApp(_recommendedOptions(), commands.add, size: size, language: 'en'),
+    );
+    final entry = _unlockButton(_unlockSamples[3]);
+    await tester.ensureVisible(entry);
+    await tester.pumpAndSettle();
+    final focus = tester.widget<TextButton>(entry).focusNode!;
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    final details = tester.widget<ResearchUnlockDetails>(
+      find.byType(ResearchUnlockDetails),
+    );
+    expect(details.unlock.target, 'farm');
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(ResearchUnlockDetails), findsNothing);
+    expect(focus.hasFocus, isTrue);
+    expect(entry.hitTestable(), findsOneWidget);
+    expect(commands, isEmpty);
   });
 
   for (final sample in [
@@ -127,6 +158,7 @@ void researchRecommendationCases() {
 }
 
 ResearchOptionsView _recommendedOptions() {
+  const improvement = TechnologyUnlockKindView.improvement;
   final base = testResearchOptionsView(
     turnsRemaining: {
       TechnologyIdView.mining: 17,
@@ -138,8 +170,48 @@ ResearchOptionsView _recommendedOptions() {
     playerId: base.playerId,
     activeTechnology: null,
     scienceOverflow: base.scienceOverflow,
-    scienceYield: base.scienceYield,
-    options: base.options,
+    scienceYield: ScienceYieldBreakdownView(
+      total: 2,
+      byCityId: const {'city': 2},
+      sources: const [],
+    ),
+    options: [
+      for (final option in base.options)
+        switch (option.technology) {
+          TechnologyIdView.agriculture => _branchOption(
+            option.technology,
+            option.era,
+            6,
+            [],
+            [
+              (improvement, 'farm'),
+              (improvement, 'riverFarm'),
+              (improvement, 'orchard'),
+            ],
+            availability: option.availability,
+            progress: 2,
+            turns: option.turnsRemaining,
+          ),
+          TechnologyIdView.mining => _branchOption(
+            option.technology,
+            option.era,
+            34,
+            [],
+            [(improvement, 'mine')],
+            availability: option.availability,
+            turns: option.turnsRemaining,
+          ),
+          TechnologyIdView.fishing => _branchOption(
+            option.technology,
+            PlayerTechnologyEraView.settlement,
+            6,
+            [],
+            [(improvement, 'fishingBoats')],
+            availability: option.availability,
+          ),
+          _ => option,
+        },
+    ],
     recommendations: [
       ResearchRecommendationView(
         technology: TechnologyIdView.woodworking,

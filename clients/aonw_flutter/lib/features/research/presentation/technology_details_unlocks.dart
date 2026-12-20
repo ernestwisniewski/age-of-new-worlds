@@ -93,22 +93,37 @@ final class _DetailUnlocks extends StatelessWidget {
         index == option.unlocks.length - 1 ? 8 : 5,
       ),
       child: Row(
+        crossAxisAlignment: compact
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
         children: [
           if (!compact) ...[
-            AonwSpriteThumbnail(
-              frame: researchUnlockArtwork(unlock),
-              size: 38,
-              fit: BoxFit.contain,
-            ),
+            ResearchUnlockPortrait(unlock: unlock, size: 38),
             const SizedBox(width: 10),
           ],
           Expanded(child: _caption(copy, unlock)),
           if (!compact) ...[
             const SizedBox(width: 8),
-            const AonwToolbarIcon(
-              AonwToolbarIconData.info,
-              color: AonwColorTokens.textMuted,
-              size: 18,
+            Tooltip(
+              message: '${copy.details} • ${copy.unlock(unlock)}',
+              child: Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: Colors.white.withAlpha(14),
+                  border: Border.all(
+                    color: AonwColorTokens.brand.withAlpha(110),
+                  ),
+                  shape: BoxShape.circle,
+                ),
+                child: const Center(
+                  child: AonwToolbarIcon(
+                    AonwToolbarIconData.info,
+                    color: AonwColorTokens.textSecondary,
+                    size: 16,
+                  ),
+                ),
+              ),
             ),
           ],
         ],

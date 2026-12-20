@@ -172,6 +172,62 @@ void main() {
   });
 
   test(
+    'a short return pan keeps one mask across both ends of the sweep',
+    () async {
+      final cache = MapStaticRenderCache.build(
+        testMapScene(cols: 40, rows: 30).map,
+      );
+      final fog = _fog(cache);
+      final layer = await _layer()
+        ..applyFog(cache, fog);
+      const middle = ui.Rect.fromLTWH(200, 320, 402, 320);
+      final left = middle.shift(const ui.Offset(-180, 0));
+      final right = middle.shift(const ui.Offset(180, 0));
+      // The automatic unit focus starts out one column off the pan center.
+      await _pixels(layer, middle.shift(const ui.Offset(90, 0)));
+      final before = await _pixels(layer, left);
+      await _pixels(layer, middle);
+      await _pixels(layer, right);
+      final builds = layer.debugMaskBuilds;
+      expect(await _pixels(layer, left), orderedEquals(before));
+      await _pixels(layer, right);
+      expect(layer.debugMaskBuilds, builds);
+      expect(layer.debugMaskSize!.width, lessThan(1024));
+    },
+  );
+
+  test('a continuous pan never widens the mask behind the camera', () async {
+    final cache = MapStaticRenderCache.build(
+      testMapScene(cols: 40, rows: 30).map,
+    );
+    final layer = await _layer()
+      ..applyFog(cache, _fog(cache));
+    const viewport = ui.Rect.fromLTWH(300, 240, 402, 100);
+    await _pixels(layer, viewport);
+    final initial = layer.debugMaskSize!;
+    for (final dx in [200.0, 400.0, 600.0]) {
+      await _pixels(layer, viewport.shift(ui.Offset(dx, 0)));
+      expect(layer.debugMaskSize, initial);
+    }
+    expect(layer.debugMaskBuilds, 4);
+  });
+
+  test('a wide return pan never trades mask resolution for history', () async {
+    final cache = MapStaticRenderCache.build(
+      testMapScene(cols: 40, rows: 30).map,
+    );
+    final layer = await _layer()
+      ..applyFog(cache, _fog(cache));
+    const viewport = ui.Rect.fromLTWH(300, 240, 1600, 100);
+    final before = await _pixels(layer, viewport);
+    final size = layer.debugMaskSize!;
+    expect(size.width, lessThan(2048));
+    await _pixels(layer, viewport.shift(const ui.Offset(250, 0)));
+    expect(layer.debugMaskSize, size);
+    expect(await _pixels(layer, viewport), orderedEquals(before));
+  });
+
+  test(
     'reuses the mask across frames and small pans, but never across fog changes',
     () async {
       final layer = await _layer();

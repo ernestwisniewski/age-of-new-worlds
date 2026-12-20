@@ -73,17 +73,41 @@ final class _ProductionCatalogState extends State<ProductionCatalog> {
   @override
   Widget build(BuildContext context) {
     final copy = ProductionCopy.of(context);
-    return Column(
-      children: [
-        ProductionCatalogSearch(controller: _search, onChanged: _searchChanged),
-        Expanded(
-          child: CustomScrollView(
-            key: const ValueKey('production-catalog-scroll'),
-            controller: _scroll,
-            slivers: _slivers(copy),
-          ),
-        ),
-      ],
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        final compact = bounds.maxWidth < 480;
+        final inset = EdgeInsets.symmetric(horizontal: compact ? 10 : 14);
+        final scrollSearch =
+            bounds.maxHeight < MediaQuery.textScalerOf(context).scale(112);
+        final search = ProductionCatalogSearch(
+          controller: _search,
+          onChanged: _searchChanged,
+        );
+        return Column(
+          children: [
+            if (!scrollSearch) Padding(padding: inset, child: search),
+            Expanded(
+              child: CustomScrollView(
+                key: const ValueKey('production-catalog-scroll'),
+                controller: _scroll,
+                slivers: [
+                  if (widget.header != null)
+                    SliverToBoxAdapter(child: widget.header),
+                  SliverPadding(
+                    padding: inset,
+                    sliver: SliverMainAxisGroup(
+                      slivers: [
+                        if (scrollSearch) SliverToBoxAdapter(child: search),
+                        ..._slivers(copy),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -92,20 +116,9 @@ final class _ProductionCatalogState extends State<ProductionCatalog> {
     final query = widget.preferences.query;
     final results = ProductionCatalogFilter(options, copy, query);
     return [
-      if (widget.header != null) SliverToBoxAdapter(child: widget.header),
-      if (results.isEmpty && query.trim().isNotEmpty) _emptySearch(copy),
+      if (results.isEmpty) _emptySearch(copy),
       _buildings(results),
       _units(copy, results),
-      _section(copy.text(ProductionText.projects), [
-        for (final option in results.projects)
-          (_) => _choice(
-            option,
-            StartCityProjectActionView(
-              cityId: options.cityId,
-              project: (option.target as ProjectProductionTargetView).project,
-            ),
-          ),
-      ]),
       _section(copy.text(ProductionText.wonders), [
         for (final option in results.wonders)
           (_) => _choice(
@@ -120,6 +133,16 @@ final class _ProductionCatalogState extends State<ProductionCatalog> {
         for (final option in results.specializations)
           (_) => _specialization(copy, option),
       ]),
+      _section(copy.text(ProductionText.projects), [
+        for (final option in results.projects)
+          (_) => _choice(
+            option,
+            StartCityProjectActionView(
+              cityId: options.cityId,
+              project: (option.target as ProjectProductionTargetView).project,
+            ),
+          ),
+      ]),
       const SliverToBoxAdapter(child: SizedBox(height: AonwSpacing.md)),
     ];
   }
@@ -130,7 +153,11 @@ final class _ProductionCatalogState extends State<ProductionCatalog> {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AonwSpacing.md),
         child: Text(
-          copy.text(ProductionText.noSearchResults),
+          copy.text(
+            widget.preferences.query.trim().isEmpty
+                ? ProductionText.empty
+                : ProductionText.noSearchResults,
+          ),
           key: const ValueKey('production-no-search-results'),
         ),
       ),
@@ -224,7 +251,7 @@ Widget _section(String title, List<WidgetBuilder> rows) => SliverMainAxisGroup(
             top: AonwSpacing.md,
             bottom: AonwSpacing.sm,
           ),
-          child: Text(title, style: AonwTextStyles.sectionHeader),
+          child: Text(title.toUpperCase(), style: AonwTextStyles.labelSmall),
         ),
       ),
       SliverList.builder(

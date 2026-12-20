@@ -20,55 +20,39 @@ final class _ResearchRecommendations extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-      final columns = (constraints.maxWidth / (280 * scale)).floor().clamp(
-        1,
-        3,
-      );
-      return ListView.builder(
+      final compact = constraints.maxWidth < 620;
+      final horizontal = constraints.maxWidth >= 792 * math.max(1, scale);
+      final inset = compact ? 12.0 : 16.0;
+      return SingleChildScrollView(
         key: const ValueKey('research-recommendations'),
-        itemCount: (_cards.length / columns).ceil(),
-        itemBuilder: (context, row) => Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: EdgeInsets.fromLTRB(inset, inset, inset, inset + 2),
+        child: Flex(
+          direction: horizontal ? Axis.horizontal : Axis.vertical,
+          crossAxisAlignment: horizontal
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 10,
           children: [
-            for (var column = 0; column < columns; column++)
-              Expanded(child: _card(context, row * columns + column)),
+            for (var index = 0; index < _cards.length; index++)
+              if (horizontal) Expanded(child: _card(index)) else _card(index),
           ],
         ),
       );
     },
   );
 
-  Widget _card(BuildContext context, int index) {
-    if (index >= _cards.length) return const SizedBox.shrink();
+  Widget _card(int index) {
     final recommendation = _cards[index];
-    final option = options.options.firstWhere(
-      (option) => option.technology == recommendation.technology,
-    );
-    final copy = ResearchCopy.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(AonwSpacing.sm),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                copy.recommendationRank(index + 1),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              for (final reason in recommendation.reasons)
-                Text(copy.recommendationReason(reason)),
-            ],
-          ),
-        ),
-        _TechnologyOptionCard(
-          option: option,
-          enabled: enabled,
-          onInspect: onInspect,
-          onSelect: onSelect,
-        ),
-      ],
+    return _RecommendationCard(
+      rank: index + 1,
+      reasons: recommendation.reasons,
+      option: options.options.firstWhere(
+        (option) => option.technology == recommendation.technology,
+      ),
+      enabled: enabled,
+      onInspect: onInspect,
+      onSelect: onSelect,
     );
   }
 }

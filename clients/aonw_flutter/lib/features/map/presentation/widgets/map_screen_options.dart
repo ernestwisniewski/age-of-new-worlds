@@ -46,11 +46,11 @@ extension _ReadyMapOptions on _ReadyMap {
     labeled: labeled,
   );
 
-  Widget _options({
-    required bool open,
-    required VoidCallback? onToggle,
-    required VoidCallback onDiplomacy,
-  }) => Builder(
+  Widget _options(
+    bool open,
+    VoidCallback? onToggle,
+    VoidCallback onDiplomacy,
+  ) => Builder(
     builder: (context) => Stack(
       fit: StackFit.expand,
       children: [

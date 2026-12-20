@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart' show Component, HasVisibility;
@@ -6,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart' show Matrix4;
 
 import '../../features/map/presentation/camera/map_viewport_projection.dart';
+import '../../features/map/presentation/layers/map_canvas_paths.dart';
 import '../../features/map/presentation/map_render_snapshot.dart';
 import '../../features/map/read_model/player_map_view.dart';
 import 'map_canvas_clip.dart';
@@ -164,7 +166,7 @@ final class MapEraTintLayerComponent extends Component with HasVisibility {
   void render(ui.Canvas canvas) {
     _renderedRegionCount = 0;
     if (!isVisible) return;
-    final clip = mapCanvasClipBounds(canvas);
+    final clip = mapWorldClipBounds(canvas);
     for (final region in _regions) {
       if (!region.bounds.overlaps(clip)) continue;
       canvas.drawPath(region.path, _paint);
@@ -182,19 +184,23 @@ final class MapEraTintLayerComponent extends Component with HasVisibility {
   };
 }
 
-// Bound tessellation to visible 8 by 8 regions while retaining one map-wide
-// gradient. Merge shared hex edges once so tessellation retains only the
-// region outline, using the same map-wide shader coordinates for every region.
+// Keep one map-wide gradient. A direct outline avoids replaying a union of
+// every hex in each visible region when Flutter Web rebuilds native paths.
 List<_TintRegion> _buildRegions(MapStaticRenderCache cache) {
-  final paths = <(int, int), ui.Path>{};
-  for (final entry in cache.tilePaths.entries) {
-    final coordinate = entry.key;
-    final key = (coordinate.col ~/ 8, coordinate.row ~/ 8);
-    (paths[key] ??= ui.Path()).addPath(entry.value, ui.Offset.zero);
-  }
+  const span = 8;
+  final geometry = cache.geometry;
   return [
-    for (final path in paths.values)
-      _TintRegion(ui.Path.combine(ui.PathOperation.union, path, ui.Path())),
+    for (var col = 0; col < geometry.cols; col += span)
+      for (var row = 0; row < geometry.rows; row += span)
+        _TintRegion(
+          aonwProjectedRegionOutline(
+            cache.projection,
+            firstCol: col,
+            firstRow: row,
+            lastCol: math.min(col + span, geometry.cols) - 1,
+            lastRow: math.min(row + span, geometry.rows) - 1,
+          ),
+        ),
   ];
 }
 

@@ -1,30 +1,31 @@
 part of 'map_selection_overlay.dart';
 
+String Function(int) _movementFormatter(
+  AonwLocalizations l10n,
+  UnitActionOptionsView options,
+) {
+  final format = NumberFormat('0.#', l10n.localeName);
+  return (units) => format.format(units / options.movementUnitsPerPoint);
+}
+
 final class _SelectedUnitMovement extends StatelessWidget {
   const _SelectedUnitMovement({
     required this.interaction,
     required this.foundingActive,
+    required this.options,
   });
 
   final MapInteractionState interaction;
   final bool foundingActive;
-
-  @override
-  Widget build(BuildContext context) =>
-      foundingActive ||
-          interaction.combat != null ||
-          interaction.attackTargeting != null
-      ? const SizedBox.shrink()
-      : _MovementControls(interaction: interaction);
-}
-
-final class _MovementControls extends StatelessWidget {
-  const _MovementControls({required this.interaction});
-
-  final MapInteractionState interaction;
+  final UnitActionOptionsView? options;
 
   @override
   Widget build(BuildContext context) {
+    if (foundingActive ||
+        interaction.combat != null ||
+        interaction.attackTargeting != null) {
+      return const SizedBox.shrink();
+    }
     final l10n = context.aonwL10n;
     final route = interaction.route;
     if (route == null) {
@@ -32,8 +33,14 @@ final class _MovementControls extends StatelessWidget {
           ? Text(l10n.chooseHighlightedDestination)
           : const SizedBox.shrink();
     }
+    final current = options;
+    if (current == null) return const SizedBox.shrink();
+    final points = _movementFormatter(l10n, current);
     return Text(
-      l10n.routeSummary(route.totalCostUnits, route.remainingMovementUnits),
+      l10n.routeSummary(
+        points(route.totalCostUnits),
+        points(route.remainingMovementUnits),
+      ),
     );
   }
 }

@@ -5,6 +5,7 @@ import '../../replay/read_model/replay_frame_view.dart';
 import '../application/map_session_port.dart';
 import '../read_model/map_scene.dart';
 import '../read_model/map_view.dart';
+import '../read_model/player_map_view.dart';
 import 'map_reference_bundle_loader.dart';
 import 'map_view_mapper.dart';
 import 'player_map_view_mapper.dart';
@@ -13,6 +14,14 @@ import 'recipient_projection_cache.dart';
 part 'engine_game_session_loader_remote.dart';
 
 typedef EngineSessionFactory = Future<AonwEngineSession?> Function();
+
+typedef _ValidatedProjection = ({
+  AonwEngineSession session,
+  MapView map,
+  PlayerMapView player,
+  RecipientProjectionCache cache,
+  List<AonwParticipantControl> restoredParticipants,
+});
 
 final class PreparedEngineGameSession {
   const PreparedEngineGameSession({
@@ -153,7 +162,7 @@ final class EngineGameSessionLoader {
     return frame;
   }
 
-  Future<PreparedEngineGameSession> _prepareCandidate(
+  Future<_ValidatedProjection> _loadProjection(
     MapAssetPaths assets, {
     AonwMatchIdentity? matchIdentity,
     bool fogEnabled = false,
@@ -191,7 +200,7 @@ final class EngineGameSessionLoader {
     }
   }
 
-  Future<PreparedEngineGameSession> _prepare(
+  Future<_ValidatedProjection> _prepare(
     AonwEngineSession candidate,
     MapAssetPaths assets, {
     AonwMatchIdentity? matchIdentity,
@@ -231,13 +240,10 @@ final class EngineGameSessionLoader {
       map: map,
       actorPlayerId: actorPlayerId,
     );
-    final reference = await _bundleLoader.load(
-      manifestAsset: assets.bundleManifest,
-      map: map,
-    );
-    return PreparedEngineGameSession(
+    return (
       session: candidate,
-      scene: MapScene(map: map, reference: reference, player: player),
+      map: map,
+      player: player,
       cache: RecipientProjectionCache.open(snapshot: snapshot, map: map),
       restoredParticipants: restored?.participants ?? const [],
     );
@@ -367,6 +373,64 @@ final class EngineGameSessionLoader {
       ),
       diagnosticStackTrace: StackTrace.current,
     );
+  }
+}
+
+extension EngineGameSessionLoaderLocal on EngineGameSessionLoader {
+  Future<
+    ({
+      String mapId,
+      PlayerMapView player,
+      List<AonwParticipantControl> participants,
+    })
+  >
+  inspectSave(MapAssetPaths assets, {required String saveDocument}) async {
+    final projection = await _loadProjection(
+      assets,
+      saveDocument: saveDocument,
+    );
+    try {
+      return (
+        mapId: projection.map.mapId,
+        player: projection.player,
+        participants: projection.restoredParticipants,
+      );
+    } finally {
+      await projection.session.close();
+    }
+  }
+
+  Future<PreparedEngineGameSession> _prepareCandidate(
+    MapAssetPaths assets, {
+    AonwMatchIdentity? matchIdentity,
+    bool fogEnabled = false,
+    String? saveDocument,
+  }) async {
+    final projection = await _loadProjection(
+      assets,
+      matchIdentity: matchIdentity,
+      fogEnabled: fogEnabled,
+      saveDocument: saveDocument,
+    );
+    try {
+      final reference = await _bundleLoader.load(
+        manifestAsset: assets.bundleManifest,
+        map: projection.map,
+      );
+      return PreparedEngineGameSession(
+        session: projection.session,
+        scene: MapScene(
+          map: projection.map,
+          reference: reference,
+          player: projection.player,
+        ),
+        cache: projection.cache,
+        restoredParticipants: projection.restoredParticipants,
+      );
+    } on Object {
+      await projection.session.close();
+      rethrow;
+    }
   }
 }
 

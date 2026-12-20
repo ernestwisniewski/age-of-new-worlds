@@ -3,19 +3,37 @@ import '../../map/application/map_session_port.dart';
 import '../../map/read_model/map_scene.dart';
 import '../../map/read_model/player_map_view.dart';
 
-final class OpenedGameSaveView {
+/// A validated save can be listed or transferred without loading its artwork.
+final class InspectedGameSaveView {
+  const InspectedGameSaveView({
+    required this.mapId,
+    required this.player,
+    required this.controlPlan,
+  });
+
+  final String mapId;
+  final PlayerMapView player;
+  final LocalMatchControlPlanView controlPlan;
+}
+
+final class OpenedGameSaveView implements InspectedGameSaveView {
   const OpenedGameSaveView({required this.scene, required this.controlPlan});
 
   final MapScene scene;
+  @override
   final LocalMatchControlPlanView controlPlan;
 
+  @override
+  String get mapId => scene.map.mapId;
+
+  @override
   PlayerMapView get player => scene.player;
 }
 
 abstract interface class GameSaveSessionPort {
   Future<String> exportSaveDocument();
 
-  Future<OpenedGameSaveView> inspectSaveDocument({
+  Future<InspectedGameSaveView> inspectSaveDocument({
     required MapAssetPaths assets,
     required String document,
   });

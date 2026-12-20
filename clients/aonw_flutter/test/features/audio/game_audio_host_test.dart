@@ -5,10 +5,128 @@ import 'package:aonw_flutter/features/audio/presentation/game_audio_host.dart';
 import 'package:aonw_flutter/features/audio/presentation/game_audio_scope.dart';
 import 'package:aonw_flutter/features/settings/application/client_settings.dart';
 import 'package:aonw_flutter/features/settings/presentation/client_settings_controller.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets(
+    'first tap starts audio with current settings and plays its cue',
+    (tester) async {
+      final settings = ClientSettingsController.ephemeral();
+      addTearDown(settings.dispose);
+      final audio = _Audio();
+      late GameAudioSession session;
+      await tester.pumpWidget(
+        GameAudioHost(
+          audio: audio,
+          settings: settings,
+          settingsReady: Future.value(),
+          waitForInteraction: true,
+          child: Builder(
+            builder: (context) {
+              session = GameAudioScope.maybeOf(context)!;
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => session.play(GameSoundCue.menuClick),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer();
+      await mouse.moveTo(const Offset(100, 100));
+      await mouse.removePointer();
+      final release = session.acquireMap();
+      await settings.update(
+        ClientSettings.defaults.copyWith(
+          audio: const ClientAudioSettings(musicEnabled: false),
+        ),
+      );
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      session.play(GameSoundCue.attack);
+      expect(audio.configurations, isEmpty);
+      expect(audio.cues, isEmpty);
+
+      await tester.tapAt(const Offset(50, 50));
+      expect(audio.configurations.single, (
+        settings.settings.audio,
+        true,
+        true,
+      ));
+      expect(audio.cues, [GameSoundCue.menuClick]);
+      await tester.tapAt(const Offset(50, 50));
+      final releaseOverlay = session.acquireMap();
+      releaseOverlay();
+      expect(audio.configurations, hasLength(1));
+      expect(audio.cues, [GameSoundCue.menuClick, GameSoundCue.menuClick]);
+      release();
+      expect(audio.configurations.last.$3, isFalse);
+    },
+  );
+
+  testWidgets('first key unlocks audio before the focused control handles it', (
+    tester,
+  ) async {
+    final settings = ClientSettingsController.ephemeral();
+    addTearDown(settings.dispose);
+    final audio = _Audio();
+    await tester.pumpWidget(
+      GameAudioHost(
+        audio: audio,
+        settings: settings,
+        settingsReady: Future.value(),
+        waitForInteraction: true,
+        child: MaterialApp(
+          home: Focus(
+            autofocus: true,
+            onKeyEvent: (node, event) {
+              if (event is KeyDownEvent) {
+                GameAudioScope.maybeOf(
+                  node.context!,
+                )!.play(GameSoundCue.menuClick);
+              }
+              return KeyEventResult.handled;
+            },
+            child: const SizedBox.expand(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(audio.configurations, isEmpty);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(audio.configurations.single, (settings.settings.audio, true, false));
+    expect(audio.cues, [GameSoundCue.menuClick]);
+  });
+
+  testWidgets('remembers input while waiting for persisted settings', (
+    tester,
+  ) async {
+    final settings = ClientSettingsController.ephemeral();
+    addTearDown(settings.dispose);
+    final audio = _Audio();
+    final ready = Completer<void>();
+    await tester.pumpWidget(
+      GameAudioHost(
+        audio: audio,
+        settings: settings,
+        settingsReady: ready.future,
+        waitForInteraction: true,
+        child: const SizedBox.expand(),
+      ),
+    );
+    await tester.tapAt(const Offset(50, 50));
+    expect(audio.configurations, isEmpty);
+    ready.complete();
+    await tester.pump();
+    expect(audio.configurations.single, (settings.settings.audio, true, false));
+  });
+
   testWidgets(
     'waits for stored settings and follows map ownership and lifecycle',
     (tester) async {
@@ -28,6 +146,7 @@ void main() {
           audio: audio,
           settings: settings,
           settingsReady: ready.future,
+          waitForInteraction: false,
           child: MaterialApp(
             navigatorKey: navigator,
             home: Builder(
@@ -96,6 +215,7 @@ void main() {
       audio: audio,
       settings: settings,
       settingsReady: ready,
+      waitForInteraction: false,
       child: const GameAudioMap(child: SizedBox.shrink()),
     );
     await tester.pumpWidget(host(first));

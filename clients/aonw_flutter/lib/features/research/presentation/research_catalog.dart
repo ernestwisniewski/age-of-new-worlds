@@ -26,6 +26,7 @@ final class _ResearchCatalog extends StatelessWidget {
         policy: OrderedTraversalPolicy(),
         child: ListView.builder(
           key: const ValueKey('research-options'),
+          padding: const EdgeInsets.all(7),
           itemCount: (options.length / columns).ceil(),
           itemBuilder: (context, row) => Row(
             crossAxisAlignment: CrossAxisAlignment.start,

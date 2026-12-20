@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../application/production_state.dart';
 import '../read_model/production_view.dart';
@@ -8,6 +7,7 @@ import 'production_active_banner.dart';
 import 'production_catalog.dart';
 import 'production_catalog_preferences.dart';
 import 'production_copy.dart';
+import 'production_header.dart';
 
 final class ProductionPanel extends StatefulWidget {
   const ProductionPanel({
@@ -18,6 +18,7 @@ final class ProductionPanel extends StatefulWidget {
     this.treasury,
     this.cityName,
     this.onClose,
+    this.catalogOverlay,
     super.key,
   });
 
@@ -28,6 +29,7 @@ final class ProductionPanel extends StatefulWidget {
   final int? treasury;
   final String? cityName;
   final VoidCallback? onClose;
+  final Widget? catalogOverlay;
 
   @override
   State<ProductionPanel> createState() => _ProductionPanelState();
@@ -58,8 +60,14 @@ final class _ProductionPanelState extends State<ProductionPanel> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _header(context, copy),
-            const SizedBox(height: AonwSpacing.sm),
+            _background(
+              ProductionHeader(
+                state: widget.state,
+                cityName: widget.cityName,
+                treasury: widget.treasury,
+                onClose: widget.onClose,
+              ),
+            ),
             if (widget.state.loading)
               AonwProgressIndicator(
                 semanticLabel: copy.text(ProductionText.loading),
@@ -84,90 +92,66 @@ final class _ProductionPanelState extends State<ProductionPanel> {
     },
   );
 
-  Widget _header(BuildContext context, ProductionCopy copy) => Row(
-    children: [
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              copy.text(ProductionText.title),
-              style: AonwTextStyles.screenTitle,
-            ),
-            if (widget.cityName case final name?)
-              Text(name, style: AonwTextStyles.cardTitle),
-          ],
-        ),
-      ),
-      if (widget.onClose != null)
-        IconButton(
-          key: const ValueKey('close-production'),
-          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          onPressed: widget.state.commandPending ? null : widget.onClose,
-          icon: const Icon(Icons.close),
-        ),
-    ],
+  Widget _background(Widget child) => ProductionBackground(
+    covered: widget.catalogOverlay != null,
+    child: child,
   );
 
   List<Widget> _content(ProductionOptionsView options, bool compact) {
     final acceptsInput = widget.enabled && !widget.state.commandPending;
-    final overview = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ProductionActiveBanner(
-          options: options,
-          enabled: acceptsInput,
-          onAction: widget.onAction,
-          treasury: widget.treasury,
-        ),
-        if (widget.state.resources case final resources?)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AonwSpacing.sm),
-            child: _ResourceSummary(resources: resources),
-          ),
-      ],
-    );
+    final overview = options.currentOption == null
+        ? null
+        : ProductionActiveBanner(
+            options: options,
+            enabled: acceptsInput,
+            onAction: widget.onAction,
+            treasury: widget.treasury,
+          );
     return [
-      if (!compact) overview,
+      if (!compact && overview != null) _background(overview),
       Expanded(
-        child: _catalog(options, compact ? overview : null, acceptsInput),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            _background(
+              ProductionCatalog(
+                key: ValueKey(options.cityId),
+                preferences: _preferences,
+                header: compact ? overview : null,
+                options: options,
+                enabled: acceptsInput,
+                onAction: widget.onAction,
+                onDetails: widget.onInspect,
+              ),
+            ),
+            ?widget.catalogOverlay,
+          ],
+        ),
       ),
     ];
   }
-
-  Widget _catalog(
-    ProductionOptionsView options,
-    Widget? header,
-    bool acceptsInput,
-  ) => ProductionCatalog(
-    key: ValueKey(options.cityId),
-    preferences: _preferences,
-    header: header,
-    options: options,
-    enabled: acceptsInput,
-    onAction: widget.onAction,
-    onDetails: widget.onInspect,
-  );
 }
 
-final class _ResourceSummary extends StatelessWidget {
-  const _ResourceSummary({required this.resources});
+/// Keep the same catalog elements mounted behind inspections and confirmations.
+final class ProductionBackground extends StatelessWidget {
+  const ProductionBackground({
+    required this.covered,
+    required this.child,
+    super.key,
+  });
 
-  final StrategicResourceProjectionView resources;
+  final bool covered;
+  final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final copy = ProductionCopy.of(context);
-    final value = resources.output.isEmpty
-        ? '—'
-        : resources.output
-              .map((item) => '${copy.resource(item.resource)} ${item.amount}')
-              .join(', ');
-    return Semantics(
-      label: copy.text(ProductionText.resources),
-      value: value,
-      child: Text('${copy.text(ProductionText.resources)}: $value'),
-    );
-  }
+  Widget build(BuildContext context) => ExcludeFocus(
+    excluding: covered,
+    child: ExcludeSemantics(
+      excluding: covered,
+      child: TooltipVisibility(
+        visible: !covered,
+        child: IgnorePointer(ignoring: covered, child: child),
+      ),
+    ),
+  );
 }

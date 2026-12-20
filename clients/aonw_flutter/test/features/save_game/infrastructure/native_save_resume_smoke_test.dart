@@ -10,6 +10,54 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test(
+    'inspection validates the save without fetching or decoding map artwork',
+    () async {
+      final first = EngineGameSessionGateway(assets: _FileAssetBundle());
+      addTearDown(first.close);
+      final initial = await first.startLocalMatch(_setup());
+      final save = await first.saveSession.exportSaveDocument();
+
+      final assets = LocalGameCatalog.entries.first.assets;
+      final dataOnly = _FileAssetBundle(allowedKey: assets.document);
+      final gateway = EngineGameSessionGateway(assets: dataOnly);
+      addTearDown(gateway.close);
+      final session = gateway.saveSession;
+      final inspected = await session.inspectSaveDocument(
+        assets: assets,
+        document: save,
+      );
+      expect(inspected.mapId, initial.map.mapId);
+      expect(
+        inspected.player.stamp.stateDigest,
+        initial.player.stamp.stateDigest,
+      );
+      expect(inspected.controlPlan.requiresPrivateHandoff, isFalse);
+      final invalid = jsonDecode(save) as Map<String, dynamic>;
+      invalid['stateDigest'] = 'f' * 64;
+      await expectLater(
+        session.inspectSaveDocument(
+          assets: assets,
+          document: jsonEncode(invalid),
+        ),
+        throwsA(isA<GameSaveSessionException>()),
+      );
+      expect(dataOnly.requests, [assets.document]);
+
+      await expectLater(
+        session.openSaveDocument(assets: assets, document: save),
+        throwsA(
+          isA<GameSaveSessionException>().having(
+            (error) => error.code,
+            'code',
+            'invalid_map_bundle',
+          ),
+        ),
+      );
+      expect(dataOnly.requests, [assets.document, assets.bundleManifest]);
+    },
+  );
+
+  test(
     'rejects invalid native saves without replacing the retained session',
     () async {
       final gateway = EngineGameSessionGateway(assets: _FileAssetBundle());
@@ -127,8 +175,17 @@ LocalMatchSetupView _setup() => LocalMatchSetupView(
 );
 
 final class _FileAssetBundle extends CachingAssetBundle {
+  _FileAssetBundle({this.allowedKey});
+
+  final String? allowedKey;
+  final requests = <String>[];
+
   @override
   Future<ByteData> load(String key) async {
+    requests.add(key);
+    if (allowedKey != null && key != allowedKey) {
+      throw StateError('Unexpected asset request: $key');
+    }
     final bytes = await File(key).readAsBytes();
     return ByteData.sublistView(Uint8List.fromList(bytes));
   }

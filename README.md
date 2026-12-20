@@ -70,6 +70,9 @@ For local play backed by the in-process Rust runtime:
 make flutter-client-run
 ```
 
+For single-player or hotseat in a browser, run `make web-setup` once and
+`make run-web` from the repository root. See the [web build and tests](docs/build-and-deploy.md#browser-client).
+
 For the local multiplayer stack:
 
 ```sh

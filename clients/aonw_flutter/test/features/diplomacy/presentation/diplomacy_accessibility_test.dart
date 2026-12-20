@@ -39,9 +39,48 @@ void main() {
     expect((actions.single as DeclareWarActionView).targetPlayerId, 'player-2');
   });
 
+  testWidgets('wide sections stack on resize without losing the gift draft', (
+    tester,
+  ) async {
+    _size(tester, const Size(1024, 768));
+    final actions = <DiplomacyActionView>[];
+    await tester.pumpWidget(_app(onAction: actions.add));
+    await tester.pumpAndSettle();
+    expect(find.text('Aleksandra · Truce'), findsOneWidget);
+    final relation = find.byKey(
+      const ValueKey(('diplomatic-relation', 'player-2')),
+    );
+    final action = find.byKey(const ValueKey('diplomacy-action'));
+    expect(
+      tester.getRect(action).left,
+      greaterThan(tester.getRect(relation).right),
+    );
+    await tester.tap(action);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Gold gift').last);
+    await tester.pumpAndSettle();
+    final amount = find.byKey(const ValueKey('diplomacy-amount'));
+    await tester.enterText(amount, '7');
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(action).top,
+      greaterThan(tester.getRect(relation).bottom),
+    );
+    final submit = find.byKey(const ValueKey('submit-diplomacy-action'));
+    await tester.ensureVisible(submit);
+    await tester.pumpAndSettle();
+    await tester.tap(submit);
+    final gift = actions.single as SendGoldGiftActionView;
+    expect((gift.targetPlayerId, gift.amount), ('player-2', 7));
+    expect(tester.takeException(), isNull);
+  });
+
   for (final language in ['en', 'pl', 'de', 'fr', 'es', 'nl']) {
     for (final size in [
+      const Size(320, 568),
       const Size(390, 844),
+      const Size(667, 375),
       const Size(1024, 768),
       const Size(1440, 900),
     ]) {
@@ -57,6 +96,8 @@ void main() {
         expect(tester.takeException(), isNull);
         final action = find.byKey(const ValueKey('diplomacy-action'));
         await tester.scrollUntilVisible(action, 160);
+        await tester.pumpAndSettle();
+        expect(action.hitTestable(), findsOneWidget);
         await tester.tap(action);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
@@ -111,19 +152,21 @@ Widget _app({
   home: RepaintBoundary(
     key: const ValueKey('diplomacy-golden'),
     child: Scaffold(
-      body: MediaQuery(
-        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: DiplomacyPanel(
-              actorPlayerId: 'player-1',
-              playerNames: names,
-              view: testDiplomacyView(),
-              state: DiplomacyState(history: testDiplomacyHistory()),
-              onInspectHistory: (_, {bool earlier = false}) {},
-              onAction: onAction ?? (_) {},
-            ),
+      body: Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(scale)),
+          child: DiplomacyOverlay(
+            open: true,
+            showTrigger: false,
+            onOpenChanged: (_) {},
+            actorPlayerId: 'player-1',
+            playerNames: names,
+            view: testDiplomacyView(),
+            state: DiplomacyState(history: testDiplomacyHistory()),
+            onInspectHistory: (_, {bool earlier = false}) {},
+            onAction: onAction ?? (_) {},
           ),
         ),
       ),

@@ -100,6 +100,8 @@ void main() {
       matchesGoldenFile('goldens/flame_starter_map_reference.png'),
     );
 
+    final recording = game.world.referenceLayer.debugClippedPicture;
+    expect(recording, isNotNull);
     game.sceneSink.replaceScene(_gameplaySnapshot(map, reference));
     game.sceneSink.replaceCursor((col: 1, row: 1));
     game.stepEngine(stepTime: 0);
@@ -137,8 +139,11 @@ void main() {
       matchesGoldenFile('goldens/flame_gameplay_map_loaded.png'),
     );
 
+    expect(game.world.referenceLayer.debugClippedPicture, same(recording));
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
+    expect(game.world.referenceLayer.debugClippedPicture, isNull);
+    expect(recording!.debugDisposed, isTrue);
   });
 }
 

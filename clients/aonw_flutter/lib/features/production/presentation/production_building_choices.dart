@@ -73,6 +73,7 @@ final class _ProductionBuildingChoicesState
             'production-future-buildings',
             copy.text(ProductionText.futureBuildings),
             copy.text(ProductionText.futureBuildingsHint),
+            future.length,
             _preferences.futureOpen,
             (open) => setState(() => _preferences.futureOpen = open),
           ),
@@ -83,6 +84,7 @@ final class _ProductionBuildingChoicesState
             'production-completed-buildings',
             copy.text(ProductionText.completedBuildings),
             null,
+            completed.length,
             _preferences.completedOpen,
             (open) => setState(() => _preferences.completedOpen = open),
           ),
@@ -97,24 +99,52 @@ final class _ProductionBuildingChoicesState
     String key,
     String title,
     String? hint,
+    int count,
     bool open,
     ValueChanged<bool> onChanged,
   ) => SliverToBoxAdapter(
     child: widget.searching
         ? Padding(
             padding: const EdgeInsets.symmetric(vertical: AonwSpacing.sm),
-            child: Text(title, style: AonwTextStyles.bodyStrong),
+            child: Text(title, style: AonwTextStyles.labelSmall),
           )
-        : ExpansionTile(
-            key: ValueKey((key, widget.cityId)),
-            tilePadding: EdgeInsets.zero,
-            initiallyExpanded: open,
-            title: Text(title, style: AonwTextStyles.bodyStrong),
-            subtitle: hint == null
-                ? null
-                : Text(hint, style: AonwTextStyles.bodySmall),
-            onExpansionChanged: onChanged,
+        : Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: ExpansionTile(
+              key: ValueKey((key, widget.cityId)),
+              tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+              shape: _border,
+              collapsedShape: _border,
+              iconColor: AonwColorTokens.brand,
+              collapsedIconColor: AonwColorTokens.brand,
+              backgroundColor: AonwColorTokens.background.withAlpha(120),
+              collapsedBackgroundColor: AonwColorTokens.background.withAlpha(
+                120,
+              ),
+              initiallyExpanded: open,
+              title: Wrap(
+                spacing: 4,
+                children: [
+                  Text(title, style: AonwTextStyles.labelSmall),
+                  Text('($count)', style: AonwTextStyles.labelSmall),
+                ],
+              ),
+              subtitle: hint == null
+                  ? null
+                  : Text(
+                      hint,
+                      style: AonwTextStyles.bodySmall.copyWith(
+                        color: AonwColorTokens.textMuted,
+                      ),
+                    ),
+              onExpansionChanged: onChanged,
+            ),
           ),
+  );
+
+  static final _border = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(7),
+    side: BorderSide(color: AonwColorTokens.brand.withAlpha(110)),
   );
 
   Widget _choices(List<ProductionOptionView> values) => SliverList.builder(

@@ -36,17 +36,22 @@ final class _EngineGameSaveSession implements GameSaveSessionPort {
   });
 
   @override
-  Future<OpenedGameSaveView> inspectSaveDocument({
+  Future<InspectedGameSaveView> inspectSaveDocument({
     required MapAssetPaths assets,
     required String document,
   }) async {
     try {
-      final prepared = await _prepare(assets, document);
-      try {
-        return _openedSave(prepared);
-      } finally {
-        await prepared.session.close();
-      }
+      final inspected = await _owner._loader.inspectSave(
+        assets,
+        saveDocument: document,
+      );
+      return InspectedGameSaveView(
+        mapId: inspected.mapId,
+        player: inspected.player,
+        controlPlan: _owner._localMatchMapper.restoredControlPlan(
+          inspected.participants,
+        ),
+      );
     } on Object catch (error, stackTrace) {
       throw _saveOpenFailure(error, stackTrace);
     }

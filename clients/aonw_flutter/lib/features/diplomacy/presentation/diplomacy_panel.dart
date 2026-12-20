@@ -6,6 +6,7 @@ final class DiplomacyPanel extends StatefulWidget {
     required this.view,
     required this.state,
     required this.onAction,
+    this.onClose,
     this.playerNames = const {},
     this.initialTargetPlayerId,
     this.initialTrade = false,
@@ -15,6 +16,7 @@ final class DiplomacyPanel extends StatefulWidget {
     this.onInspectTradeOffers,
     super.key,
   });
+  final VoidCallback? onClose;
   final String actorPlayerId;
   final DiplomacyView view;
   final DiplomacyState state;
@@ -81,52 +83,119 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
     final copy = DiplomacyCopy.of(context);
     final enabled = !widget.readOnly && !widget.state.commandPending;
     final relation = _relation;
-    return ListView(
+    final content = ListView(
       key: const ValueKey('diplomacy-content'),
-      padding: const EdgeInsets.only(bottom: AonwSpacing.sm),
+      padding: const EdgeInsets.all(AonwSpacing.lg),
       children: [
         KeyedSubtree(
           key: const ValueKey('diplomacy-target'),
           child: _contactSelector(copy),
         ),
-        const SizedBox(height: AonwSpacing.md),
-        if (relation == null) Text(copy.noContacts),
-        if (relation != null) ...[
-          _RelationCard(relation: relation, playerNames: widget.playerNames),
-          if (widget.onInspectHistory != null)
-            DiplomacyHistorySection(
-              state: widget.state.history,
-              counterpartPlayerId: relation.counterpartPlayerId,
-              onLoad: ({bool earlier = false}) => widget.onInspectHistory!(
-                relation.counterpartPlayerId,
-                earlier: earlier,
-              ),
-            ),
-        ],
-        if (widget.state.commandPending)
-          AonwProgressIndicator(semanticLabel: copy.pending, compact: true),
-        if (widget.state.failure case final failure?)
-          Text(
-            copy.failure(failure),
-            key: const ValueKey('diplomacy-error'),
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
-        const SizedBox(height: AonwSpacing.md),
-        _DiplomacyComposer(
-          key: ValueKey((_target, widget.initialTrade)),
-          initialTargetPlayerId: _target,
-          playerNames: widget.playerNames,
-          initialTrade: widget.initialTrade,
-          relations: widget.view.relations,
-          enabled: enabled && relation != null,
-          onAction: widget.onAction,
-          tradeOffers: widget.state.tradeOffers,
-          onInspectTradeOffers: widget.onInspectTradeOffers,
+        const SizedBox(height: 14),
+        _overview(copy, relation, enabled),
+        if (relation != null) ..._conversation(copy, enabled),
+      ],
+    );
+    final onClose = widget.onClose;
+    if (onClose == null) return content;
+    return Column(
+      children: [
+        _DiplomacyHeader(
+          onClose: onClose,
+          subtitle: relation == null
+              ? null
+              : '${copy.participant(relation.counterpartPlayerId, widget.playerNames)} · ${copy.name(relation.status)}',
         ),
-        if (relation != null) ..._conversation(context, copy, enabled),
+        const AonwGoldDivider(),
+        Expanded(child: content),
       ],
     );
   }
+
+  Widget _overview(
+    DiplomacyCopy copy,
+    DiplomaticRelationView? relation,
+    bool enabled,
+  ) => LayoutBuilder(
+    builder: (context, bounds) {
+      final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+      final wide = bounds.maxWidth >= 680 * scale.clamp(1, 2);
+      final width = wide ? (bounds.maxWidth - 14) / 2 : bounds.maxWidth;
+      // Keep the draft and contact queries mounted across orientation changes.
+      return Wrap(
+        spacing: 14,
+        runSpacing: 14,
+        children: [
+          SizedBox(
+            width: width,
+            child: relation == null
+                ? Text(copy.noContacts)
+                : _relationship(relation),
+          ),
+          SizedBox(
+            width: width,
+            child: _actions(copy, enabled && relation != null),
+          ),
+        ],
+      );
+    },
+  );
+
+  Widget _relationship(DiplomaticRelationView relation) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 14,
+    children: [
+      _RelationCard(relation: relation),
+      if (widget.onInspectHistory != null)
+        DiplomacyHistorySection(
+          state: widget.state.history,
+          counterpartPlayerId: relation.counterpartPlayerId,
+          onLoad: ({bool earlier = false}) => widget.onInspectHistory!(
+            relation.counterpartPlayerId,
+            earlier: earlier,
+          ),
+        ),
+    ],
+  );
+
+  Widget _actions(DiplomacyCopy copy, bool enabled) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: AonwSpacing.sm,
+    children: [
+      if (widget.state.commandPending)
+        AonwProgressIndicator(semanticLabel: copy.pending, compact: true),
+      if (widget.state.failure case final failure?)
+        Text(
+          copy.failure(failure),
+          key: const ValueKey('diplomacy-error'),
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
+      _DiplomacyComposer(
+        key: ValueKey((_target, widget.initialTrade)),
+        initialTargetPlayerId: _target,
+        playerNames: widget.playerNames,
+        initialTrade: widget.initialTrade,
+        relations: widget.view.relations,
+        enabled: enabled,
+        onAction: widget.onAction,
+        tradeOffers: widget.state.tradeOffers,
+        onInspectTradeOffers: widget.onInspectTradeOffers,
+      ),
+      if (_relation != null) ...[
+        const SizedBox(height: 6),
+        DiplomacySectionHeading(copy.proposals),
+        for (final proposal in widget.view.proposals)
+          if (_between(proposal.fromPlayerId, proposal.toPlayerId))
+            DiplomacyProposalCard(
+              actorPlayerId: widget.actorPlayerId,
+              playerNames: widget.playerNames,
+              proposal: proposal,
+              enabled: enabled,
+              onAction: widget.onAction,
+            ),
+      ],
+    ],
+  );
 
   Widget _contactSelector(DiplomacyCopy copy) =>
       DropdownButtonFormField<String>(
@@ -155,22 +224,13 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
               },
       );
 
-  List<Widget> _conversation(
-    BuildContext context,
-    DiplomacyCopy copy,
-    bool enabled,
-  ) => [
-    _heading(context, copy.proposals),
-    for (final proposal in widget.view.proposals)
-      if (_between(proposal.fromPlayerId, proposal.toPlayerId))
-        DiplomacyProposalCard(
-          actorPlayerId: widget.actorPlayerId,
-          playerNames: widget.playerNames,
-          proposal: proposal,
-          enabled: enabled,
-          onAction: widget.onAction,
-        ),
-    _heading(context, copy.messages),
+  Widget _heading(String label) => Padding(
+    padding: const EdgeInsets.only(top: 14, bottom: 8),
+    child: DiplomacySectionHeading(label),
+  );
+
+  List<Widget> _conversation(DiplomacyCopy copy, bool enabled) => [
+    _heading(copy.messages),
     for (final message in widget.view.messages)
       if (_between(message.fromPlayerId, message.toPlayerId))
         DiplomacyMessageCard(
@@ -180,7 +240,7 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
           enabled: enabled,
           onAction: widget.onAction,
         ),
-    _heading(context, copy.agreements),
+    _heading(copy.agreements),
     for (final agreement in widget.view.resourceTradeAgreements)
       if (_between(agreement.exporterPlayerId, agreement.importerPlayerId))
         _AgreementCard(agreement: agreement, playerNames: widget.playerNames),

@@ -9,6 +9,7 @@ final class AonwModalHeading extends StatelessWidget {
     required this.accent,
     this.textKey,
     this.wrap = false,
+    this.compact = false,
     super.key,
   });
 
@@ -16,6 +17,7 @@ final class AonwModalHeading extends StatelessWidget {
   final Color accent;
   final Key? textKey;
   final bool wrap;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +25,7 @@ final class AonwModalHeading extends StatelessWidget {
     return Semantics(
       header: true,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 30),
+        constraints: BoxConstraints(minHeight: compact ? 22 : 30),
         child: Row(
           children: [
             Flexible(
@@ -38,7 +40,7 @@ final class AonwModalHeading extends StatelessWidget {
                   style: TextStyle(
                     color: Color.lerp(accent, AonwColorTokens.brandLight, 0.35),
                     fontFamily: AonwTypography.headingFamily,
-                    fontSize: 15.5,
+                    fontSize: compact ? 11 : 15.5,
                     fontWeight: FontWeight.w400,
                     letterSpacing: 0,
                     height: 1.05,

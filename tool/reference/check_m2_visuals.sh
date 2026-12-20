@@ -63,6 +63,7 @@ cp "$goldens"/game/goldens/archived_{objective_markers,inspection,city_health,ci
 cp "$goldens/support/archived_golden.dart" "$scratch/test/"
 for dir in goldens goldens/macos_arm64; do
   mkdir -p "$scratch/test/$dir"
+  cp "$goldens/features/research/presentation/$dir"/technology_details_{pl,en}.png "$scratch/test/$dir/"
   cp "$goldens/game/$dir/archived_fog.png" "$scratch/test/$dir/"
   cp "$goldens/features/research/presentation/$dir"/archived_research_discovery_{pl,de,en}.png "$scratch/test/$dir/"
 done
@@ -74,7 +75,6 @@ cp "$goldens/features/objectives/presentation/goldens/"outcome_{phone,tablet,des
 cp tool/reference/capture_m2_diplomacy_test.dart.template "$scratch/test/m2_diplomacy_test.dart"
 cp "$goldens/features/diplomacy/presentation/goldens/"diplomacy_{event_contact,notice_phone,notice_message}.png "$scratch/test/goldens/"
 cp tool/reference/capture_m2_technology_test.dart.template "$scratch/test/m2_technology_test.dart"
-cp "$goldens/features/research/presentation/goldens/"technology_details_{pl,en}.png "$scratch/test/goldens/"
 # Generate the labels from a native session before entering the archive.
 (
   cd clients/aonw_flutter

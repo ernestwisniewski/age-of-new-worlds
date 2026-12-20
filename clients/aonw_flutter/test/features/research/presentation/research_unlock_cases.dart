@@ -46,6 +46,15 @@ void researchUnlockCases() {
         );
         expect(details.unlock.target, unlock.target);
         expect(details.source.technology, TechnologyIdView.agriculture);
+        final portrait = find.descendant(
+          of: find.byType(ResearchUnlockDetails),
+          matching: find.byType(ResearchUnlockPortrait),
+        );
+        expect(
+          tester.getSize(portrait),
+          Size.square(unlock.kind == TechnologyUnlockKindView.unit ? 30 : 50),
+        );
+        expect(find.text('REQUIREMENTS'), findsOneWidget);
         expect(find.text('Unlocked by: Agriculture'), findsOneWidget);
         await tester.tap(find.byKey(const ValueKey('close-research-unlock')));
         await tester.pumpAndSettle();

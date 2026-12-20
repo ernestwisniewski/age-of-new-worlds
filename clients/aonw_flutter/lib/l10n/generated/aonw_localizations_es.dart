@@ -1029,8 +1029,8 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
-  String routeSummary(int totalCost, int remaining) {
-    return 'Ruta: $totalCost puntos de movimiento · $remaining restantes';
+  String routeSummary(String totalCost, String remaining) {
+    return 'Coste de ruta $totalCost · saldo $remaining';
   }
 
   @override
@@ -3028,10 +3028,11 @@ class AonwLocalizationsEs extends AonwLocalizations {
   @override
   String researchRecommendationReason(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
-      'boost': 'Impulso de investigación',
-      'workerYields': 'Rendimientos de trabajadores',
+      'boost': 'Un impulso activo reduce el coste de investigación.',
+      'workerYields':
+          'Nuevas mejoras de casilla convierten recursos en rendimiento rápidamente.',
       'unlocks': 'Nuevos desbloqueos',
-      'effects': 'Efectos tecnológicos',
+      'effects': 'Una bonificación permanente se aplica a toda la economía.',
       'nearCompletion': 'Cerca de completarse',
       'other': 'Recomendaciones',
     });
@@ -4614,6 +4615,41 @@ class AonwLocalizationsEs extends AonwLocalizations {
 
   @override
   String get turnEtaNoProgress => 'sin progreso';
+
+  @override
+  String get technologyUnlockEffect => 'Efecto';
+
+  @override
+  String get technologyButtonResearched => 'INVESTIGADA';
+
+  @override
+  String get technologyButtonActive => 'ACTIVA';
+
+  @override
+  String get technologyButtonResearch => 'INVESTIGAR';
+
+  @override
+  String get technologyButtonLocked => 'BLOQUEADA';
+
+  @override
+  String get technologyTreeTitle => 'ÁRBOL TECNOLÓGICO';
+
+  @override
+  String get technologyRecommendationsTitle => 'Investigación recomendada';
+
+  @override
+  String technologyShowTreeCountAction(int count) {
+    return 'Mostrar árbol ($count)';
+  }
+
+  @override
+  String get technologyRecommendationReasonSection => 'Por qué ahora';
+
+  @override
+  String get technologyFullTreeTitle => 'Árbol tecnológico completo';
+
+  @override
+  String get technologyRecommendationsBackAction => 'Recomendaciones';
 
   @override
   String get technologyPrerequisitesNone => 'Ninguno';

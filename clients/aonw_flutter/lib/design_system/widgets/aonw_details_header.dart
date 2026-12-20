@@ -1,19 +1,38 @@
-part of 'technology_details.dart';
+import 'package:flutter/material.dart';
 
-final class _DetailsHeader extends StatelessWidget {
-  const _DetailsHeader({
-    required this.option,
+import '../aonw_tokens.dart';
+import 'aonw_modal_heading.dart';
+import 'aonw_toolbar_icon.dart';
+
+/// Illustrated header for technology, building, unit and wonder details.
+final class AonwDetailsHeader extends StatelessWidget {
+  const AonwDetailsHeader({
+    required this.title,
+    required this.subtitle,
+    required this.artwork,
     required this.onClose,
+    required this.closeKey,
     required this.stacked,
+    this.accent = AonwColorTokens.brand,
+    this.artworkSize = 56,
+    this.artworkAlpha = 24,
+    this.autofocus = true,
+    super.key,
   });
 
-  final ResearchOptionView option;
+  final String title;
+  final String subtitle;
+  final Widget artwork;
   final VoidCallback onClose;
+  final Key closeKey;
   final bool stacked;
+  final Color accent;
+  final double artworkSize;
+  final int artworkAlpha;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
-    final copy = ResearchCopy.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 10, 12),
       decoration: BoxDecoration(
@@ -22,15 +41,15 @@ final class _DetailsHeader extends StatelessWidget {
           bottom: BorderSide(color: AonwColorTokens.brand.withAlpha(110)),
         ),
       ),
-      child: _layout(context, copy),
+      child: _layout(context),
     );
   }
 
   // Build the close button in reading order, before the research action.
   // A nested LayoutBuilder would register its focus node after the footer.
-  Widget _layout(BuildContext context, ResearchCopy copy) {
+  Widget _layout(BuildContext context) {
     final close = _close(context);
-    final name = _caption(copy);
+    final name = _caption();
     if (stacked) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -62,8 +81,8 @@ final class _DetailsHeader extends StatelessWidget {
   }
 
   Widget _close(BuildContext context) => IconButton(
-    key: const ValueKey('close-technology-details'),
-    autofocus: true,
+    key: closeKey,
+    autofocus: autofocus,
     onPressed: onClose,
     tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
     style: IconButton.styleFrom(
@@ -77,17 +96,14 @@ final class _DetailsHeader extends StatelessWidget {
     ),
   );
 
-  Widget _caption(ResearchCopy copy) => Column(
+  Widget _caption() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      AonwModalHeading(
-        label: copy.technology(option.technology),
-        accent: _accent,
-      ),
+      AonwModalHeading(label: title, accent: accent),
       const SizedBox(height: 2),
       Text(
-        copy.era(option.era).toUpperCase(),
+        subtitle.toUpperCase(),
         style: AonwTextStyles.toolbarLabel.copyWith(
           color: AonwColorTokens.textMuted,
         ),
@@ -96,20 +112,13 @@ final class _DetailsHeader extends StatelessWidget {
   );
 
   Widget _artwork() => Container(
-    width: 56,
-    height: 56,
+    width: artworkSize,
+    height: artworkSize,
     decoration: BoxDecoration(
-      color: _accent.withAlpha(38),
+      color: accent.withAlpha(artworkAlpha),
       borderRadius: BorderRadius.circular(6),
-      border: Border.all(color: _accent.withAlpha(110)),
+      border: Border.all(color: accent.withAlpha(110)),
     ),
-    child: Center(
-      child: AonwSpriteThumbnail(
-        frame: SpriteFrameId('technology.${option.technology.name}'),
-        size: 50,
-        fit: BoxFit.contain,
-        raised: true,
-      ),
-    ),
+    child: Center(child: artwork),
   );
 }

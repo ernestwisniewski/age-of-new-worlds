@@ -29,12 +29,13 @@ part 'map_hud_activity.dart';
 part 'map_hud_content.dart';
 part 'map_hud_empire.dart';
 
+// Keep the callback positional across dart2js and optimized dart2wasm.
 typedef MapOptionsBuilder =
-    Widget Function({
-      required bool open,
-      required VoidCallback? onToggle,
-      required VoidCallback onDiplomacy,
-    });
+    Widget Function(
+      bool open,
+      VoidCallback? onToggle,
+      VoidCallback onDiplomacy,
+    );
 
 enum _MapHudPanel {
   options,
@@ -206,6 +207,8 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     final effectivePanel = _effectivePanel;
     final optionsOpen = effectivePanel == _MapHudPanel.options;
     final options = _options(optionsOpen, locked);
+    final playersOpen = effectivePanel == _MapHudPanel.players;
+    final players = _players(effectivePanel, locked);
     return Stack(
       children: [
         // Keep dialogs above the return button. On the board the menu
@@ -216,32 +219,23 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
         _researchPanel(context, effectivePanel, locked),
         _diplomacy(effectivePanel, locked),
         _objectives(effectivePanel, locked),
-        ?_players(effectivePanel, locked),
+        if (!playersOpen) ?players,
         _resources(effectivePanel, locked),
         if (effectivePanel == null) ?widget.menu,
         _empire(effectivePanel, locked),
         _activity(effectivePanel, locked),
+        // On short screens the action row can cross the player heading.
+        if (playersOpen) ?players,
         if (optionsOpen) ?options,
-        _discoveries(
-          FirstTurnGuideOverlay(
-            controller: widget.controller,
-            blocked:
-                locked ||
-                effectivePanel != null ||
-                _workerActionsOpen ||
-                _productionOpen,
-          ),
-        ),
+        _discoveries(effectivePanel, locked),
       ],
     );
   }
 
   Widget? _options(bool open, bool locked) => widget.optionsBuilder?.call(
-    open: open,
-    onToggle: locked && !open
-        ? null
-        : () => _setOpen(_MapHudPanel.options, !open),
-    onDiplomacy: () => _setGeneralDiplomacy(true),
+    open,
+    locked && !open ? null : () => _setOpen(_MapHudPanel.options, !open),
+    () => _setGeneralDiplomacy(true),
   );
 
   Widget _researchPanel(

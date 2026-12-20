@@ -237,7 +237,20 @@ The [diplomacy comparison](../../tool/reference/capture_m2_diplomacy_test.dart.t
 
 The [outcome comparison](../../tool/reference/capture_m2_outcome_test.dart.template) renders three complete score results at normal text scale. All 2,411,592 pixels matched across the [Polish victory](../../clients/aonw_flutter/test/features/objectives/presentation/goldens/outcome_phone.png) at 390 × 844, [German defeat](../../clients/aonw_flutter/test/features/objectives/presentation/goldens/outcome_tablet.png) at 1024 × 768 and [English draw](../../clients/aonw_flutter/test/features/objectives/presentation/goldens/outcome_desktop.png) at 1440 × 900. The [large text fixture](../../clients/aonw_flutter/test/features/objectives/presentation/goldens/outcome_large_text.png) checks the current client separately.
 
+## Technology selection and city panels
+
+The screenshots below cover the current Flutter views. The [archive test](../../tool/reference/capture_m2_technology_test.dart.template) checks the position of each of the 54 technology cards against the original catalog. The current client keeps a separate research action, a searchable production list and controls for locating the active and inspected technologies.
+
+| View | Phone | Desktop |
+| --- | --- | --- |
+| Recommended research | [Polish](../../clients/aonw_flutter/test/features/research/presentation/goldens/recommendations_pl.png) | [English](../../clients/aonw_flutter/test/features/research/presentation/goldens/recommendations_en.png) |
+| Technology tree | [Opening branch](../../clients/aonw_flutter/test/features/research/presentation/goldens/tree_390.png) | [Opening branch](../../clients/aonw_flutter/test/features/research/presentation/goldens/tree_1440.png) |
+| Founding a city | [Polish at 200%](../../clients/aonw_flutter/test/features/map/presentation/widgets/goldens/decision_dock_founding_phone_pl_200.png) | [English](../../clients/aonw_flutter/test/features/map/presentation/widgets/goldens/decision_dock_founding_desktop.png) |
+| Completed buildings and wonders | [Polish](../../clients/aonw_flutter/test/features/cities/presentation/goldens/city_structures_phone.png) | [English](../../clients/aonw_flutter/test/features/cities/presentation/goldens/city_structures_desktop.png) |
+
 ## Technology details
+
+The comparison loads matching fixtures for Linux and Apple Silicon so both sides use the same platform's text rendering.
 
 The [archived Agriculture panel](../../tool/reference/capture_m2_technology_test.dart.template) and [current details](../../clients/aonw_flutter/test/features/research/presentation/technology_details_test.dart) share a controlled layout fixture with Farm and River Farm, 3 of 12 science, three turns remaining, no passive effects and no boost. Each heading and diamond matched all 4,312 pixels. Each era caption matched all 2,926 pixels. The body covers the description, progress, science icon, requirements, unlocks and empty effect and boost rows.
 
@@ -280,7 +293,7 @@ Current client snapshots cover [phone resources](../../clients/aonw_flutter/test
 ## Animation and input
 
 - [Selection](../../clients/aonw_flutter/test/game/map_selection_pulse_test.dart) highlights cities of the selected empire. Draw order follows the board, and a label tap resolves the topmost painted city. The same 50 ms timer drives visible indicators and fog between orders. Running Flame frames advance unit and city pulses only once. Deactivating the viewport or enabling reduced motion stops the timer.
-- [Fog rendering](../../clients/aonw_flutter/lib/game/map/fog_shader.dart) samples the mask in board coordinates before the vertical projection. The texture covers the viewport with a panning margin and is bounded to 2,048 × 2,048 pixels. Blurred paths remain available when the shader cannot load.
+- [Fog rendering](../../clients/aonw_flutter/lib/game/map/fog_shader.dart) samples the mask in board coordinates before the vertical projection. The texture includes a panning margin and is bounded to 2,048 × 2,048 pixels. On the web, the mask only needs to cover the part of the viewport within the explored bounds and the blur margin. The rest of the fog is solid black. Blurred paths remain available when the shader cannot load.
 - [Combat camera](../../clients/aonw_flutter/test/game/map_combat_camera_test.dart) tests sample the archived horizontal displacement every 35 ms through 280 ms. Picking, pan and zoom use the displaced view. Skipping the effect clears the offset without discarding player input.
 - [Damage labels](../../clients/aonw_flutter/test/game/map_combat_feedback_test.dart) follow the archived rise and fade at seven sample times. [March direction](../../clients/aonw_flutter/test/game/map_unit_march_test.dart) follows the traversed segments even when one frame crosses several steps.
 

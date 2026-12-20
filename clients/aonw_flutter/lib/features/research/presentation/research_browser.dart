@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../design_system/widgets/aonw_button.dart';
+import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../read_model/research_view.dart';
@@ -9,6 +10,8 @@ import 'research_copy.dart';
 import 'research_navigation.dart';
 import 'research_tree.dart';
 import 'technology_details.dart';
+
+part 'research_mode_bar.dart';
 
 typedef ResearchCatalogBuilder =
     Widget Function(ValueChanged<TechnologyIdView>);
@@ -78,10 +81,7 @@ final class _ResearchBrowserState extends State<ResearchBrowser> {
       children: [
         ExcludeFocus(
           excluding: selected != null,
-          child: ExcludeSemantics(
-            excluding: selected != null,
-            child: _navigation.tree ? _treeRegion(content) : content,
-          ),
+          child: ExcludeSemantics(excluding: selected != null, child: content),
         ),
         if (selected != null)
           TechnologyDetails(
@@ -110,84 +110,51 @@ final class _ResearchBrowserState extends State<ResearchBrowser> {
     BoxConstraints constraints,
     ResearchCopy copy,
   ) {
-    final toolbar = _toolbar(copy);
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-    if (constraints.maxHeight >= 300 * scale) {
-      return Column(
+    // Register the toolbar before the board so the first gamepad step
+    // reaches inspection, ahead of the explicit research command.
+    final toolbar = _ResearchModeBar(
+      compact: constraints.maxWidth < 560 * scale,
+      tree: _navigation.tree,
+      catalog: _navigation.catalog || widget.recommendations == null,
+      count: widget.options.length,
+      onToggle: _navigation.tree
+          ? _back
+          : () => setState(() => _navigation.tree = true),
+      onCatalog: widget.recommendations == null
+          ? null
+          : () => setState(() => _navigation.catalog = !_navigation.catalog),
+      onActive: _locateAction(widget.activeTechnology),
+      onSelection: _locateAction(_navigation.pathTarget),
+    );
+    if (constraints.maxHeight >= 320 * scale) {
+      final content = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ?widget.header,
           toolbar,
           Expanded(child: _body(copy)),
         ],
       );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ?widget.header,
+          Expanded(child: _navigation.tree ? _treeRegion(content) : content),
+        ],
+      );
     }
-    return NestedScrollView(
+    final scroll = NestedScrollView(
       headerSliverBuilder: (context, innerBoxIsScrolled) => [
         if (widget.header case final header?) SliverToBoxAdapter(child: header),
         SliverToBoxAdapter(child: toolbar),
       ],
       body: _body(copy),
     );
+    return _navigation.tree ? _treeRegion(scroll) : scroll;
   }
 
-  Widget _toolbar(ResearchCopy copy) => Align(
-    alignment: AlignmentDirectional.centerEnd,
-    child: Wrap(
-      alignment: WrapAlignment.end,
-      children: [
-        if (!_navigation.tree && widget.recommendations != null)
-          AonwButton(
-            variant: AonwButtonVariant.quiet,
-            key: const ValueKey("research-recommendations-mode"),
-            onPressed: () =>
-                setState(() => _navigation.catalog = !_navigation.catalog),
-            label: copy.text(
-              _navigation.catalog
-                  ? ResearchText.recommendations
-                  : ResearchText.catalog,
-            ),
-          ),
-        if (_navigation.tree) ...[
-          if (widget.activeTechnology case final active?)
-            AonwButton(
-              key: const ValueKey('research-locate-active'),
-              variant: AonwButtonVariant.quiet,
-              label: copy.locateActive,
-              icon: const Icon(Icons.my_location),
-              onPressed: () => _locate(active),
-            ),
-          if (_navigation.pathTarget case final target?)
-            AonwButton(
-              key: const ValueKey('research-locate-selection'),
-              variant: AonwButtonVariant.quiet,
-              label: copy.locateSelection,
-              icon: const Icon(Icons.center_focus_strong),
-              onPressed: () => _locate(target),
-            ),
-        ],
-        AonwButton(
-          variant: AonwButtonVariant.quiet,
-          key: const ValueKey('research-view-mode'),
-          onPressed: _navigation.tree
-              ? _back
-              : () => setState(() => _navigation.tree = true),
-          icon: Icon(
-            _navigation.tree ? Icons.arrow_back : Icons.account_tree_outlined,
-          ),
-          label: copy.text(_modeLabel()),
-        ),
-      ],
-    ),
-  );
-
-  ResearchText _modeLabel() {
-    return _navigation.tree
-        ? (!_navigation.catalog && widget.recommendations != null
-              ? ResearchText.recommendations
-              : ResearchText.catalog)
-        : ResearchText.tree;
-  }
+  VoidCallback? _locateAction(TechnologyIdView? id) =>
+      id == null ? null : () => _locate(id);
 
   Widget _body(ResearchCopy copy) {
     if (!_navigation.tree) {

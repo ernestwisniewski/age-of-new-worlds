@@ -35,6 +35,11 @@ void objectiveGoldenTests() {
               body: RepaintBoundary(
                 key: const ValueKey('objective-golden'),
                 child: _ObjectiveHarness(
+                  active: const [
+                    ActiveObjective(ObjectiveTask.chooseResearch, 0, 1),
+                    ActiveObjective(ObjectiveTask.foundCapital, 0, 1),
+                    ActiveObjective(ObjectiveTask.exploreNearby, 8, 12),
+                  ],
                   progress: [
                     for (final kind in MapObjectiveType.values)
                       MapObjectiveProgressView(
@@ -69,6 +74,10 @@ void objectiveGoldenTests() {
         await tester.tap(find.byKey(const ValueKey('open-objectives')));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+        final rows = tester.widgetList<ActiveObjectiveRow>(
+          find.byType(ActiveObjectiveRow),
+        );
+        expect(rows.map((row) => row.highlighted), [true, false, false]);
         expect(
           tester.getRect(find.byType(AonwPanel)).right,
           lessThanOrEqualTo(sample.size.width),

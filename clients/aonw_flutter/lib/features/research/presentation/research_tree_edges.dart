@@ -1,89 +1,104 @@
 part of 'research_tree.dart';
 
 final class _ResearchTreeEdges extends CustomPainter {
-  const _ResearchTreeEdges({
+  _ResearchTreeEdges({
     required this.options,
     required this.bounds,
-    required this.colors,
     required this.path,
-  });
+    required this.phase,
+  }) : super(repaint: phase);
 
   final List<ResearchOptionView> options;
   final Map<TechnologyIdView, Rect> bounds;
-  final ColorScheme colors;
   final ResearchTreePath path;
+  final Animation<double> phase;
 
   @override
   void paint(Canvas canvas, Size size) {
     final byId = {for (final option in options) option.technology: option};
+    final selected = <Path>[];
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
     for (final option in options) {
+      final active = option.availability == TechnologyAvailabilityView.active;
       for (final parent in option.prerequisites) {
-        _drawEdge(canvas, byId[parent]!, option);
+        final complete =
+            byId[parent]!.availability == TechnologyAvailabilityView.unlocked;
+        final line = _connector(bounds[parent]!, bounds[option.technology]!);
+        paint.color = AonwColorTokens.brand.withAlpha(
+          active || complete ? 150 : 58,
+        );
+        canvas.drawPath(line, paint);
+        if (path.connects(parent, option.technology)) selected.add(line);
+      }
+    }
+    if (selected.isNotEmpty) _highlight(canvas, selected);
+  }
+
+  void _highlight(Canvas canvas, List<Path> selected) {
+    final glow = Paint()
+      ..color = AonwColorTokens.scienceAccent.withAlpha(102)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5.2
+      ..strokeCap = StrokeCap.round;
+    final line = Paint()
+      ..color = AonwColorTokens.scienceAccent
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.6
+      ..strokeCap = StrokeCap.round;
+    for (final connector in selected) {
+      final metric = connector.computeMetrics().first;
+      for (
+        var offset = -20.0 * phase.value;
+        offset < metric.length;
+        offset += 20
+      ) {
+        final end = math.min(offset + 12, metric.length);
+        if (end <= 0) continue;
+        final dash = metric.extractPath(math.max(0, offset), end);
+        canvas.drawPath(dash, glow);
+        canvas.drawPath(dash, line);
       }
     }
   }
 
-  void _drawEdge(
-    Canvas canvas,
-    ResearchOptionView parent,
-    ResearchOptionView option,
-  ) {
-    final end = bounds[option.technology]!.centerLeft;
-    final start = bounds[parent.technology]!.centerRight;
-    final middle = (start.dx + end.dx) / 2;
-    final highlighted = path.connects(parent.technology, option.technology);
-    final complete = parent.availability == TechnologyAvailabilityView.unlocked;
-    final blocked =
-        option.availability == TechnologyAvailabilityView.lockedByTechnology;
-    final paint = Paint()
-      ..color = _color(highlighted, complete, blocked)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = highlighted ? 3 : 2;
-    final curve = Path()
-      ..moveTo(start.dx, start.dy)
-      ..cubicTo(middle, start.dy, middle, end.dy, end.dx, end.dy);
-    if (highlighted && !complete) {
-      _drawDashed(canvas, curve, paint);
-    } else {
-      canvas.drawPath(curve, paint);
-    }
-    final arrow = Path()
-      ..moveTo(end.dx - 7, end.dy - 5)
-      ..lineTo(end.dx, end.dy)
-      ..lineTo(end.dx - 7, end.dy + 5);
-    canvas.drawPath(arrow, paint);
-  }
-
-  Color _color(bool highlighted, bool complete, bool blocked) {
-    if (!highlighted) {
-      return colors.outline.withValues(alpha: path.target == null ? 1 : 0.35);
-    }
-    if (blocked) return colors.error;
-    return complete ? colors.tertiary : colors.primary;
-  }
-
   @override
   bool shouldRepaint(_ResearchTreeEdges oldDelegate) =>
-      oldDelegate.colors != colors ||
+      oldDelegate.phase != phase ||
       oldDelegate.path.target != path.target ||
       !identical(oldDelegate.options, options) ||
-      !_sameBounds(oldDelegate.bounds, bounds);
+      !mapEquals(oldDelegate.bounds, bounds);
 }
 
-void _drawDashed(Canvas canvas, Path path, Paint paint) {
-  for (final metric in path.computeMetrics()) {
-    for (var offset = 0.0; offset < metric.length; offset += 12) {
-      canvas.drawPath(
-        metric.extractPath(offset, math.min(offset + 7, metric.length)),
-        paint,
-      );
-    }
+// The horizontal lane for a long connection stays between rows, even when
+// several intermediate columns contain nodes. A same-column dependency
+// (e.g. Storage → Medicine) goes around the outside of its column.
+Path _connector(Rect from, Rect to) {
+  final start = from.centerRight;
+  final end = to.centerLeft;
+  final path = Path()..moveTo(start.dx, start.dy);
+  if (from.left == to.left) {
+    final x = start.dx + 12;
+    return path
+      ..lineTo(x, start.dy)
+      ..lineTo(x, end.dy)
+      ..lineTo(to.right, end.dy);
   }
+  if (end.dx - start.dx > from.width) {
+    final y = start.dy <= end.dy
+        ? from.bottom + _rowGap / 2
+        : from.top - _rowGap / 2;
+    return path
+      ..lineTo(start.dx + 18, start.dy)
+      ..lineTo(start.dx + 18, y)
+      ..lineTo(end.dx - 18, y)
+      ..lineTo(end.dx - 18, end.dy)
+      ..lineTo(end.dx, end.dy);
+  }
+  final x = (start.dx + end.dx) / 2;
+  return path
+    ..lineTo(x, start.dy)
+    ..lineTo(x, end.dy)
+    ..lineTo(end.dx, end.dy);
 }
-
-bool _sameBounds(
-  Map<TechnologyIdView, Rect> left,
-  Map<TechnologyIdView, Rect> right,
-) =>
-    left.length == right.length &&
-    left.entries.every((entry) => right[entry.key] == entry.value);

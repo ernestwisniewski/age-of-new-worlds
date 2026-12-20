@@ -3,11 +3,13 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 
 import '../application/map_session_port.dart';
 import '../read_model/map_reference_bundle.dart';
 import '../read_model/map_view.dart';
+import 'map_page_jpeg.dart';
 
 final class MapReferenceBundleLoader {
   const MapReferenceBundleLoader(this.assets);
@@ -132,13 +134,36 @@ final class MapReferenceBundleLoader {
     required int height,
     required String file,
   }) async {
+    final size = kIsWeb ? await _webSize(bytes) : await _nativeSize(bytes);
+    if (size != (width, height)) {
+      throw FormatException('Map bundle page size does not match: $file');
+    }
+  }
+
+  // Web ImageDescriptor does not expose encoded dimensions. Read the
+  // verified page header first, leaving the full decode to the renderer.
+  static Future<(int, int)> _webSize(Uint8List bytes) async {
+    final size = mapPageJpegSize(bytes);
+    if (size != null) return size;
+    final codec = await ui.instantiateImageCodec(bytes);
+    try {
+      final image = (await codec.getNextFrame()).image;
+      try {
+        return (image.width, image.height);
+      } finally {
+        image.dispose();
+      }
+    } finally {
+      codec.dispose();
+    }
+  }
+
+  static Future<(int, int)> _nativeSize(Uint8List bytes) async {
     final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
     try {
       final descriptor = await ui.ImageDescriptor.encoded(buffer);
       try {
-        if (descriptor.width != width || descriptor.height != height) {
-          throw FormatException('Map bundle page size does not match: $file');
-        }
+        return (descriptor.width, descriptor.height);
       } finally {
         descriptor.dispose();
       }

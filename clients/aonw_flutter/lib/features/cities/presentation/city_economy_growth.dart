@@ -57,20 +57,8 @@ final class CityEconomyScience extends StatelessWidget {
     return CityEconomySection(
       title: copy.text(CityEconomyText.science),
       children: [
-        for (final entry in [
-          (CityEconomyText.base, science.base),
-          (CityEconomyText.buildings, science.buildings),
-          (CityEconomyText.specialization, science.specialization),
-          (CityEconomyText.technology, science.technology),
-          (CityEconomyText.capAdjustment, science.capAdjustment),
-          (CityEconomyText.artifacts, science.artifacts),
-          (CityEconomyText.wonders, science.wonders),
-          (CityEconomyText.project, science.project),
-        ])
-          CityEconomyMetric(
-            label: copy.text(entry.$1),
-            value: copy.signed(entry.$2),
-          ),
+        for (final (label, amount) in copy.scienceSources(science))
+          CityEconomyMetric(label: label, value: copy.signed(amount)),
         const Divider(),
         CityEconomyMetric(
           label: copy.text(CityEconomyText.total),

@@ -1,7 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../settings/application/client_audio_settings.dart';
 import '../../settings/presentation/client_settings_controller.dart';
 import '../application/game_audio_port.dart';
 import 'game_audio_scope.dart';
@@ -12,12 +16,14 @@ final class GameAudioHost extends StatefulWidget {
     required this.settingsReady,
     required this.child,
     this.audio,
+    this.waitForInteraction = kIsWeb,
     super.key,
   });
 
   final ClientSettingsController settings;
   final Future<void> settingsReady;
   final GameAudioPort? audio;
+  final bool waitForInteraction;
   final Widget child;
 
   @override
@@ -27,6 +33,8 @@ final class GameAudioHost extends StatefulWidget {
 final class _GameAudioHostState extends State<GameAudioHost>
     with WidgetsBindingObserver
     implements GameAudioSession {
+  late bool _waitingForInteraction;
+  (ClientAudioSettings, bool, bool)? _lastConfiguration;
   var _ready = false;
   var _active = true;
   var _maps = 0;
@@ -37,6 +45,11 @@ final class _GameAudioHostState extends State<GameAudioHost>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _waitingForInteraction = widget.waitForInteraction;
+    if (_waitingForInteraction) {
+      GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
+      FocusManager.instance.addEarlyKeyEventHandler(_onKey);
+    }
     _active =
         (WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed) ==
         AppLifecycleState.resumed;
@@ -47,7 +60,9 @@ final class _GameAudioHostState extends State<GameAudioHost>
   @override
   void didUpdateWidget(GameAudioHost oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!widget.waitForInteraction) _stopWaitingForInteraction();
     if (oldWidget.audio != widget.audio) {
+      _lastConfiguration = null;
       _handover = Future.wait([_handover, ?oldWidget.audio?.dispose()]);
     }
     if (oldWidget.settings != widget.settings) {
@@ -93,20 +108,43 @@ final class _GameAudioHostState extends State<GameAudioHost>
     _configure();
   }
 
+  void _onPointer(PointerEvent event) {
+    if (event is PointerDownEvent) _unlock();
+  }
+
+  KeyEventResult _onKey(KeyEvent event) {
+    if (event is KeyDownEvent && !event.synthesized) _unlock();
+    return KeyEventResult.ignored;
+  }
+
+  void _unlock() {
+    _stopWaitingForInteraction();
+    _configure();
+  }
+
+  void _stopWaitingForInteraction() {
+    if (!_waitingForInteraction) return;
+    _waitingForInteraction = false;
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
+    FocusManager.instance.removeEarlyKeyEventHandler(_onKey);
+  }
+
   void _configure() {
-    if (!_ready || !mounted) return;
-    unawaited(
-      widget.audio?.configure(
-        widget.settings.settings.audio,
-        active: _active,
-        mapActive: _maps > 0,
-      ),
-    );
+    final audio = widget.audio;
+    if (!_ready || _waitingForInteraction || !mounted || audio == null) return;
+    final settings = widget.settings.settings.audio;
+    final mapActive = _maps > 0;
+    final configuration = (settings, _active, mapActive);
+    if (_lastConfiguration == configuration) return;
+    _lastConfiguration = configuration;
+    unawaited(audio.configure(settings, active: _active, mapActive: mapActive));
   }
 
   @override
   void play(GameSoundCue cue) {
-    if (_ready && _active && mounted) unawaited(widget.audio?.play(cue));
+    if (_ready && !_waitingForInteraction && _active && mounted) {
+      unawaited(widget.audio?.play(cue));
+    }
   }
 
   @override
@@ -125,6 +163,7 @@ final class _GameAudioHostState extends State<GameAudioHost>
   @override
   void dispose() {
     _generation++;
+    _stopWaitingForInteraction();
     _ready = false;
     WidgetsBinding.instance.removeObserver(this);
     widget.settings.removeListener(_configure);

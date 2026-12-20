@@ -52,6 +52,17 @@ final class CityEconomyCopy {
       NumberFormat.decimalPattern(l10n.localeName).format(value);
   String signed(int value) => '${value > 0 ? '+' : ''}${number(value)}';
 
+  List<(String, int)> scienceSources(CityScienceDetailsView science) => [
+    (text(CityEconomyText.base), science.base),
+    (text(CityEconomyText.buildings), science.buildings),
+    (text(CityEconomyText.specialization), science.specialization),
+    (text(CityEconomyText.technology), science.technology),
+    (text(CityEconomyText.capAdjustment), science.capAdjustment),
+    (text(CityEconomyText.artifacts), science.artifacts),
+    (text(CityEconomyText.wonders), science.wonders),
+    (text(CityEconomyText.project), science.project),
+  ];
+
   String growthStatus(CityGrowthDetailsView growth) {
     if (growth.growthHalted) return text(CityEconomyText.growthHalted);
     final turns = growth.estimatedTurns;

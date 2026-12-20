@@ -11,6 +11,30 @@ import '../../support/fake_audio_device.dart';
 
 void main() {
   test(
+    'on-demand effects prepare only played assets and reuse idle voices',
+    () async {
+      final device = FakeAudioDevice();
+      final runtime = GameAudioRuntime(device: device, preloadEffects: false);
+      addTearDown(runtime.dispose);
+      const settings = ClientAudioSettings(musicEnabled: false);
+      await runtime.configure(settings, active: true, mapActive: false);
+      expect(device.voices, isEmpty);
+
+      await runtime.play(GameSoundCue.menuBack);
+      final voice = device.voices.single;
+      expect(voice.asset, AudioAssetCatalog.effects[GameSoundCue.menuBack]);
+      expect(voice.playing, isTrue);
+      voice.complete();
+      await runtime.play(GameSoundCue.uiPanelClose);
+      expect(device.voices.single.starts, 2);
+      await runtime.configure(settings, active: false, mapActive: false);
+      expect(voice.playing, isFalse);
+      await runtime.configure(settings, active: true, mapActive: false);
+      expect(device.voices, hasLength(1));
+    },
+  );
+
+  test(
     'suspension cancels queued cues even after an immediate resume',
     () async {
       final gate = Completer<void>();
@@ -89,7 +113,11 @@ void main() {
 
   test('cycles every music track and keeps nature tied to the map', () async {
     final device = FakeAudioDevice();
-    final runtime = GameAudioRuntime(device: device, random: Random(7));
+    final runtime = GameAudioRuntime(
+      device: device,
+      random: Random(7),
+      preloadEffects: true,
+    );
     addTearDown(runtime.dispose);
     await runtime.configure(
       const ClientAudioSettings(),
@@ -177,7 +205,7 @@ void main() {
 
   test('shares aliased cues and bounds concurrent voices per sound', () async {
     final device = FakeAudioDevice();
-    final runtime = GameAudioRuntime(device: device);
+    final runtime = GameAudioRuntime(device: device, preloadEffects: true);
     addTearDown(runtime.dispose);
     await runtime.configure(
       const ClientAudioSettings(musicEnabled: false),

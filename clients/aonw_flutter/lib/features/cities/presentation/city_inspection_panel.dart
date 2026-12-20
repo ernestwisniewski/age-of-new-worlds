@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_modal_heading.dart';
+import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
 
@@ -45,7 +47,7 @@ final class _CityInspectionPanelState extends State<CityInspectionPanel> {
       child: Column(
         children: [
           _header(context),
-          const SizedBox(height: AonwSpacing.md),
+          const SizedBox(height: 10),
           Expanded(
             child: Scrollbar(
               controller: _scroll,
@@ -71,12 +73,26 @@ final class _CityInspectionPanelState extends State<CityInspectionPanel> {
 
   Widget _header(BuildContext context) => Row(
     children: [
-      Expanded(child: Text(widget.title, style: AonwTextStyles.cardTitle)),
+      Expanded(
+        child: AonwModalHeading(
+          label: widget.title,
+          accent: AonwColorTokens.brand,
+          wrap: true,
+        ),
+      ),
       IconButton(
         key: widget.closeKey,
         onPressed: widget.onClose,
         tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-        icon: const Icon(Icons.close),
+        style: IconButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          side: BorderSide.none,
+        ),
+        icon: const AonwToolbarIcon(
+          AonwToolbarIconData.close,
+          color: AonwColorTokens.textMuted,
+          size: 20,
+        ),
       ),
     ],
   );

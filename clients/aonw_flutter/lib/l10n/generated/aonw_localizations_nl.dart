@@ -1025,8 +1025,8 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
-  String routeSummary(int totalCost, int remaining) {
-    return 'Route: $totalCost bewegingspunten · $remaining resterend';
+  String routeSummary(String totalCost, String remaining) {
+    return 'Routekosten $totalCost · $remaining over';
   }
 
   @override
@@ -3023,10 +3023,11 @@ class AonwLocalizationsNl extends AonwLocalizations {
   @override
   String researchRecommendationReason(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
-      'boost': 'Onderzoeksbonus',
-      'workerYields': 'Opbrengsten van arbeiders',
+      'boost': 'Actieve boost verlaagt de onderzoekskosten.',
+      'workerYields':
+          'Nieuwe tegelverbeteringen zetten grondstoffen snel om in opbrengst.',
       'unlocks': 'Nieuwe vrijgaven',
-      'effects': 'Technologie-effecten',
+      'effects': 'Een permanente bonus geldt voor de hele economie.',
       'nearCompletion': 'Bijna voltooid',
       'other': 'Aanbevelingen',
     });
@@ -4602,6 +4603,41 @@ class AonwLocalizationsNl extends AonwLocalizations {
 
   @override
   String get turnEtaNoProgress => 'geen vooruitgang';
+
+  @override
+  String get technologyUnlockEffect => 'Effect';
+
+  @override
+  String get technologyButtonResearched => 'ONDERZOCHT';
+
+  @override
+  String get technologyButtonActive => 'ACTIEF';
+
+  @override
+  String get technologyButtonResearch => 'ONDERZOEKEN';
+
+  @override
+  String get technologyButtonLocked => 'GESLOTEN';
+
+  @override
+  String get technologyTreeTitle => 'TECHNOLOGIEBOOM';
+
+  @override
+  String get technologyRecommendationsTitle => 'Aanbevolen onderzoek';
+
+  @override
+  String technologyShowTreeCountAction(int count) {
+    return 'Boom weergeven ($count)';
+  }
+
+  @override
+  String get technologyRecommendationReasonSection => 'Waarom nu';
+
+  @override
+  String get technologyFullTreeTitle => 'Volledige technologieboom';
+
+  @override
+  String get technologyRecommendationsBackAction => 'Aanbevelingen';
 
   @override
   String get technologyPrerequisitesNone => 'Geen';

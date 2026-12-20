@@ -101,7 +101,6 @@ final class MapFogLayerComponent extends Component with HasVisibility {
     }
 
     _map = cache;
-    _mist.configure(cache);
     // Include the complete blur kernel on both sides of a regional clip.
     final regions = MapPathRegionBuilder<int>(padding: 20);
     final hiddenPath = ui.Path();
@@ -129,6 +128,7 @@ final class MapFogLayerComponent extends Component with HasVisibility {
       }
     }
     _exploredBounds = explored?.inflate(_FogShader._kernel) ?? ui.Rect.zero;
+    _mist.configure(cache, _exploredBounds);
     _regions = regions.build();
     _hiddenPath = hiddenPath;
     _discoveredPath = discoveredPath;

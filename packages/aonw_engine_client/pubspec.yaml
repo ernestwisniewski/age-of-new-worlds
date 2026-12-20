@@ -1,5 +1,5 @@
 name: aonw_engine_client
-description: Native Assets client for the shared AoNW engine protocol.
+description: Native and browser transports for the shared AoNW engine protocol.
 version: 0.1.0
 publish_to: none
 
@@ -12,6 +12,7 @@ dependencies:
   hooks: ^2.0.2
   logging: ^1.3.0
   native_toolchain_c: ^0.19.2
+  web: ^1.1.1
 
 dev_dependencies:
   test: ^1.28.0

@@ -7,7 +7,10 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-import build_sites
+if __package__:
+    from . import build_sites
+else:
+    import build_sites
 
 
 class SiteBuildTest(unittest.TestCase):

@@ -12,7 +12,16 @@ as the Godot client.
 Raw JSON remains confined to the transport. The native engine, Dart, and
 Godot consume the same committed protocol goldens and rejection-code fixture.
 
-Consumers omit the hook setting to compile a small unavailable stub. A native
+On web, each local session has a dedicated worker and one instance of
+`aonw_engine.wasm`. The loader checks the API version and build identity
+before returning a session. The synchronous availability getter reflects the
+last handshake and starts out false. Call `createAonwEngineSession()` to
+initialize the first worker. Requests and responses cross the worker boundary
+as UTF-8 JSON without parsing them in JavaScript. A worker failure invalidates
+all outstanding requests in that session. See the
+[web build guide](../../docs/build-and-deploy.md#browser-client).
+
+Native consumers omit the hook setting to compile a small unavailable stub. A native
 consumer that requires the native engine declares the cache-aware setting below in its
 `pubspec.yaml`:
 

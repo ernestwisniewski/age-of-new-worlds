@@ -6,7 +6,27 @@ import json
 import os
 import sys
 from http.client import HTTPException
-from urllib.request import HTTPRedirectHandler, build_opener
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+if __package__:
+    from .web_artifacts import WEB_ARTIFACTS, check_web_content
+else:
+    from web_artifacts import WEB_ARTIFACTS, check_web_content
+
+
+def check_web(client):
+    demo = os.getenv("WEB_HEALTH_URL", "https://demo.aonw.net/").rstrip("/")
+    for name, (types, size, _) in WEB_ARTIFACTS.items():
+        url = demo + "/" + ("" if name == "index.html" else name)
+        print(f"Checking {url}", flush=True)
+        request = Request(url, headers={"Range": f"bytes=0-{size - 1}"})
+        with client.open(request, timeout=5) as response:
+            if response.status not in (200, 206):
+                raise ValueError(f"Unexpected response from {url}")
+            mime = response.headers.get_content_type()
+            if mime not in types:
+                raise ValueError(f"Unexpected Content-Type {mime} for {url}")
+            check_web_content(name, response)
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -34,7 +54,6 @@ def valid_stats(body):
 def routes(scope):
     home = os.getenv("HOMEPAGE_HEALTH_URL", "https://aonw.net/").rstrip("/")
     engine = os.getenv("ENGINE_DOCS_HEALTH_URL", "https://engine.aonw.net/").rstrip("/")
-    demo = os.getenv("WEB_HEALTH_URL", "https://demo.aonw.net/").rstrip("/")
     background = "/assets/main_menu/background2.jpg"
     if scope in ("sites", "homepage"):
         yield home + "/", b"<title>Age of New Worlds</title>"
@@ -53,13 +72,12 @@ def routes(scope):
         yield engine + "/", b'data-page="engine-docs-home"'
         yield engine + background, valid_jpeg
         yield engine + "/aonw_engine/", b"<title>aonw_engine - Rust</title>"
-    if scope == "web":
-        yield demo + "/", b'src="flutter_bootstrap.js"'
-        yield demo + "/flutter_bootstrap.js", b"_flutter.loader"
 
 
 def check(scope):
     client = build_opener(NoRedirect)
+    if scope == "web":
+        return check_web(client)
     for url, expected in routes(scope):
         print(f"Checking {url}", flush=True)
         with client.open(url, timeout=5) as response:

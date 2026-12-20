@@ -9,6 +9,11 @@ import re
 import shlex
 import subprocess
 
+if __package__:
+    from .web_artifacts import WEB_ARTIFACTS, check_web_file
+else:
+    from web_artifacts import WEB_ARTIFACTS, check_web_file
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SITES = {
@@ -17,7 +22,7 @@ SITES = {
     "engine-docs": ("build/engine-docs", "ENGINE_DOCS_DEPLOY_DEST", "engine-docs",
                     ("index.html", "architecture/index.html", "aonw_engine/index.html",
                      "assets/main_menu/background2.jpg")),
-    "web": ("build/web", "WEB_DEPLOY_DEST", "demo", ("index.html", "flutter_bootstrap.js")),
+    "web": ("build/web", "WEB_DEPLOY_DEST", "demo", tuple(WEB_ARTIFACTS)),
     "downloads": ("build/downloads", "DOWNLOAD_DEPLOY_DEST", "homepage/download", ()),
 }
 
@@ -55,7 +60,9 @@ def upload(name, repo, ssh, host, stamp):
     if source.is_symlink() or source.parent.is_symlink():
         raise ValueError("Stage uploads inside build/ without directory symlinks")
     for path in required:
-        if not (source / path).is_file() or not (source / path).stat().st_size:
+        if name == "web":
+            check_web_file(source, path)
+        elif not (source / path).is_file() or not (source / path).stat().st_size:
             raise ValueError(f"Missing or empty file: {source / path}")
     if name == "downloads":
         files = list(source.glob("*"))

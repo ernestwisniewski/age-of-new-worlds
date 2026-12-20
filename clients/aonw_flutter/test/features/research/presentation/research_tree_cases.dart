@@ -6,8 +6,14 @@ void researchTreeCases() {
     () {
       final options = _treeOptions().options;
       final layout = ResearchTreeLayout.fromOptions(options)!;
-      expect(layout.columns.map((column) => column.length), [2, 2, 2]);
-      expect(layout.columns[2].last.technology, TechnologyIdView.fishing);
+      expect(layout.positions, {
+        TechnologyIdView.agriculture: (0, 0),
+        TechnologyIdView.woodworking: (0, 1),
+        TechnologyIdView.mining: (1, 0),
+        TechnologyIdView.animalHusbandry: (1, 1),
+        TechnologyIdView.hunting: (2, 0),
+        TechnologyIdView.fishing: (2, 1),
+      });
       expect(
         ResearchTreeLayout.fromOptions([options.first, options.first]),
         isNull,
@@ -22,6 +28,19 @@ void researchTreeCases() {
       );
     },
   );
+
+  test('the complete tree keeps the archive lanes independently of order', () {
+    final options = testResearchOptionsView().options.reversed.toList();
+    final positions = ResearchTreeLayout.fromOptions(options)!.positions;
+    expect(positions.values.toSet(), hasLength(TechnologyIdView.values.length));
+    expect(positions[TechnologyIdView.agriculture], (0, 0));
+    expect(positions[TechnologyIdView.mining], (0, 4));
+    expect(positions[TechnologyIdView.hunting], (0, 8));
+    expect(positions[TechnologyIdView.trade], (1, 1));
+    expect(positions[TechnologyIdView.writing], (1, 2));
+    expect(positions[TechnologyIdView.navalDoctrine], (5, 11));
+    expect(positions[TechnologyIdView.nuclearPhysics], (9, 0));
+  });
 
   testWidgets('tree details preserve authority and Escape returns to tree', (
     tester,
@@ -136,7 +155,15 @@ void researchTreeCases() {
     testWidgets('tree scrolls and stays idle at ${size.width}', (tester) async {
       await tester.binding.setSurfaceSize(size);
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(_treeApp(_treeOptions(), (_) {}, size: size));
+      await tester.pumpWidget(
+        _treeApp(
+          _openingTree(),
+          (_) {},
+          size: size,
+          language: size.width == 1024 ? 'pl' : 'en',
+          scale: 1,
+        ),
+      );
       await tester.tap(find.byKey(const ValueKey('research-view-mode')));
       await tester.pumpAndSettle();
       await preloadPanelOrnaments(tester);
@@ -183,7 +210,10 @@ void researchTreeCases() {
       await tester.tap(find.byKey(const ValueKey('research-view-mode')));
       await tester.pumpAndSettle();
       expect(
-        find.byType(TechnologyCardContent),
+        find.descendant(
+          of: find.byType(ResearchTree),
+          matching: find.byType(LinearProgressIndicator),
+        ),
         findsNWidgets(TechnologyIdView.values.length),
       );
       final last = find.byKey(

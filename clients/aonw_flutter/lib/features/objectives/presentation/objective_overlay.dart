@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_hud_surface.dart';
+import '../../../design_system/widgets/aonw_modal_heading.dart';
 import '../../../design_system/widgets/aonw_panel.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
@@ -171,34 +172,25 @@ final class _ObjectivePanel extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.objectivesTitle,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ),
-                    IconButton(
-                      key: const ValueKey('close-objectives'),
-                      tooltip: l10n.closeObjectives,
-                      onPressed: onClose,
-                      icon: const Icon(Icons.close),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AonwSpacing.md),
-                for (final item in active)
+                _header(l10n),
+                const SizedBox(height: 10),
+                for (final (index, item) in active.indexed)
                   ActiveObjectiveRow(
                     key: ValueKey(('active-objective', item.task)),
                     objective: item,
+                    highlighted: index == 0,
                   ),
                 VictoryGuidanceCard(
                   guidance: guidance,
                   playerNames: playerNames,
                 ),
                 const SizedBox(height: AonwSpacing.md),
-                Text(l10n.objectivesAuthoredRules),
+                Text(
+                  l10n.objectivesAuthoredRules,
+                  style: AonwTextStyles.bodyStrong.copyWith(
+                    color: AonwColorTokens.textMuted,
+                  ),
+                ),
                 const SizedBox(height: AonwSpacing.sm),
               ],
             ),
@@ -223,4 +215,31 @@ final class _ObjectivePanel extends StatelessWidget {
       ),
     );
   }
+
+  Widget _header(AonwLocalizations l10n) => Row(
+    children: [
+      Expanded(
+        child: AonwModalHeading(
+          label: l10n.objectivesTitle,
+          accent: AonwColorTokens.brand,
+          compact: true,
+          wrap: true,
+        ),
+      ),
+      IconButton(
+        key: const ValueKey('close-objectives'),
+        tooltip: l10n.closeObjectives,
+        onPressed: onClose,
+        style: IconButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          side: BorderSide.none,
+        ),
+        icon: const AonwToolbarIcon(
+          AonwToolbarIconData.close,
+          size: 18,
+          color: AonwColorTokens.brand,
+        ),
+      ),
+    ],
+  );
 }

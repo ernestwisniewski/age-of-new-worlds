@@ -2,12 +2,23 @@ import 'dart:convert';
 
 import 'package:aonw_flutter/features/audio/application/game_audio_port.dart';
 import 'package:aonw_flutter/features/audio/infrastructure/audio_asset_catalog.dart';
+import 'package:aonw_flutter/features/audio/infrastructure/audioplayers_device.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('web streams app-relative URLs while native uses the asset cache', () {
+    for (final asset in AudioAssetCatalog.assets) {
+      final web = AudioplayersDevice.sourceForAsset(asset, isWeb: true);
+      expect((web as UrlSource).url, 'assets/$asset');
+      final native = AudioplayersDevice.sourceForAsset(asset, isWeb: false);
+      expect('assets/${(native as AssetSource).path}', asset);
+    }
+  });
 
   test(
     'packages every cue and playlist with the reviewed audio fingerprints',
