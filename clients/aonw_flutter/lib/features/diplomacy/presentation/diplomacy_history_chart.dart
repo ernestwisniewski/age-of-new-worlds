@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../../design_system/aonw_tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../read_model/diplomacy_history_view.dart';
 
@@ -14,16 +15,21 @@ final class DiplomacyHistoryChart extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 8),
         Row(
           children: [
-            const Text('+100'),
-            const Spacer(),
-            Text(l10n.diplomacyHistoryText('score')),
+            const Text('+100', style: AonwTextStyles.chipLabel),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                l10n.diplomacyHistoryText('score'),
+                textAlign: TextAlign.end,
+                style: AonwTextStyles.chipLabel,
+              ),
+            ),
           ],
         ),
         SizedBox(
-          height: 104,
+          height: 84,
           child: ExcludeSemantics(
             child: CustomPaint(
               key: const ValueKey('diplomacy-history-chart'),
@@ -38,14 +44,16 @@ final class DiplomacyHistoryChart extends StatelessWidget {
         ),
         Row(
           children: [
-            const Text('−100'),
-            const Spacer(),
-            Flexible(
+            const Text('−100', style: AonwTextStyles.chipLabel),
+            const SizedBox(width: 8),
+            Expanded(
               child: Text(
                 l10n.diplomacyHistoryTurns(
                   view.points.first.turn,
                   view.currentTurn,
                 ),
+                style: AonwTextStyles.chipLabel,
+                textAlign: TextAlign.end,
               ),
             ),
           ],
@@ -74,24 +82,34 @@ final class _ScorePainter extends CustomPainter {
     final grid = Paint()
       ..color = gridColor
       ..strokeWidth = 1;
-    for (final fraction in [0.0, 0.5, 1.0]) {
-      final y = 2 + height * fraction;
-      canvas.drawLine(Offset(2, y), Offset(2 + width, y), grid);
-    }
+    final zeroY = 2 + height / 2;
+    canvas.drawLine(Offset(2, zeroY), Offset(2 + width, zeroY), grid);
     if (points.isEmpty) return;
     final firstTurn = points.first.turn;
-    final duration = math.max(1, currentTurn - firstTurn);
+    final duration = currentTurn - firstTurn;
+    double turnX(int turn) =>
+        duration == 0 ? 2 + width : 2 + width * (turn - firstTurn) / duration;
+    grid.color = gridColor.withValues(alpha: 0.35);
+    for (final turn in {
+      firstTurn,
+      ((firstTurn + currentTurn) / 2).round(),
+      currentTurn,
+    }) {
+      final x = turnX(turn);
+      canvas.drawLine(Offset(x, 2), Offset(x, height + 2), grid);
+    }
+    final dot = Paint()..color = color;
     final path = Path();
     for (var index = 0; index < points.length; index++) {
       final point = points[index];
-      final x = 2 + width * (point.turn - firstTurn) / duration;
+      final x = turnX(point.turn);
       final y = 2 + height * (100 - point.scoreAfter) / 200;
       if (index == 0) {
         path.moveTo(x, y);
       } else {
         path.lineTo(x, y);
       }
-      canvas.drawCircle(Offset(x, y), 2, Paint()..color = color);
+      canvas.drawCircle(Offset(x, y), 2.6, dot);
     }
     canvas.drawPath(
       path,

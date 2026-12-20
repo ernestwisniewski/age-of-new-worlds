@@ -5,6 +5,7 @@ import '../application/diplomacy_history_state.dart';
 import '../read_model/diplomacy_history_view.dart';
 import 'diplomacy_copy.dart';
 import 'diplomacy_history_chart.dart';
+import 'diplomacy_section_heading.dart';
 
 final class DiplomacyHistorySection extends StatelessWidget {
   const DiplomacyHistorySection({
@@ -24,36 +25,28 @@ final class DiplomacyHistorySection extends StatelessWidget {
         ? state
         : null;
     final view = current?.view;
-    return Card.outlined(
-      child: Padding(
-        padding: const EdgeInsets.all(AonwSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AonwSpacing.sm,
-          children: [
-            Text(
-              l10n.diplomacyHistoryText('title'),
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            if (current == null || current.loading)
-              LinearProgressIndicator(
-                semanticsLabel: l10n.diplomacyHistoryText('loading'),
-              ),
-            if (current?.failure case final failure?) ...[
-              Text(
-                DiplomacyCopy.of(context).failure(failure),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-              TextButton(
-                key: const ValueKey('retry-diplomacy-history'),
-                onPressed: () => onLoad(earlier: view != null),
-                child: Text(l10n.diplomacyHistoryText('retry')),
-              ),
-            ],
-            if (view != null) ..._content(context, view, current!.loading),
-          ],
-        ),
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AonwSpacing.sm,
+      children: [
+        DiplomacySectionHeading(l10n.diplomacyHistoryText('title')),
+        if (current == null || current.loading)
+          LinearProgressIndicator(
+            semanticsLabel: l10n.diplomacyHistoryText('loading'),
+          ),
+        if (current?.failure case final failure?) ...[
+          Text(
+            DiplomacyCopy.of(context).failure(failure),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+          TextButton(
+            key: const ValueKey('retry-diplomacy-history'),
+            onPressed: () => onLoad(earlier: view != null),
+            child: Text(l10n.diplomacyHistoryText('retry')),
+          ),
+        ],
+        if (view != null) ..._content(context, view, current!.loading),
+      ],
     );
   }
 

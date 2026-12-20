@@ -55,47 +55,42 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer> {
   Widget build(BuildContext context) {
     final copy = DiplomacyCopy.of(context);
     final target = _resolvedTarget;
-    return Card.outlined(
-      child: Padding(
-        padding: const EdgeInsets.all(AonwSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: AonwSpacing.md,
-          children: [
-            Text(copy.compose, style: Theme.of(context).textTheme.titleMedium),
-            DropdownButtonFormField<_ComposerAction>(
-              key: const ValueKey('diplomacy-action'),
-              initialValue: _action,
-              isExpanded: true,
-              itemHeight: null,
-              decoration: InputDecoration(labelText: copy.action),
-              items: [
-                for (final value in _ComposerAction.values)
-                  DropdownMenuItem(value: value, child: Text(copy.name(value))),
-              ],
-              onChanged: widget.enabled
-                  ? (value) => setState(() => _action = value!)
-                  : null,
-            ),
-            ..._fields(copy),
-            if (_invalid)
-              Text(
-                copy.invalid,
-                key: const ValueKey('diplomacy-form-error'),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            if (!_isTrade)
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: FilledButton(
-                  key: const ValueKey('submit-diplomacy-action'),
-                  onPressed: widget.enabled && target != null ? _submit : null,
-                  child: Text(copy.send),
-                ),
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AonwSpacing.md,
+      children: [
+        DiplomacySectionHeading(copy.compose),
+        DropdownButtonFormField<_ComposerAction>(
+          key: const ValueKey('diplomacy-action'),
+          initialValue: _action,
+          isExpanded: true,
+          itemHeight: null,
+          decoration: InputDecoration(labelText: copy.action),
+          items: [
+            for (final value in _ComposerAction.values)
+              DropdownMenuItem(value: value, child: Text(copy.name(value))),
           ],
+          onChanged: widget.enabled
+              ? (value) => setState(() => _action = value!)
+              : null,
         ),
-      ),
+        ..._fields(copy),
+        if (_invalid)
+          Text(
+            copy.invalid,
+            key: const ValueKey('diplomacy-form-error'),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        if (!_isTrade)
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: FilledButton(
+              key: const ValueKey('submit-diplomacy-action'),
+              onPressed: widget.enabled && target != null ? _submit : null,
+              child: Text(copy.send),
+            ),
+          ),
+      ],
     );
   }
 

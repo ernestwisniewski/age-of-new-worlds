@@ -1,10 +1,10 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_gold_divider.dart';
 import '../../../design_system/widgets/aonw_hud_surface.dart';
-import '../../../design_system/widgets/aonw_panel.dart';
+import '../../../design_system/widgets/aonw_modal_heading.dart';
+import '../../../design_system/widgets/aonw_modal_surface.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
@@ -13,10 +13,12 @@ import '../application/resource_trade_offers_state.dart';
 import '../read_model/diplomacy_view.dart';
 import 'diplomacy_copy.dart';
 import 'diplomacy_history_section.dart';
+import 'diplomacy_section_heading.dart';
 import 'resource_trade_editor.dart';
 
 part 'diplomacy_cards.dart';
 part 'diplomacy_composer.dart';
+part 'diplomacy_header.dart';
 part 'diplomacy_panel.dart';
 
 final class DiplomacyOverlay extends StatelessWidget {
@@ -64,70 +66,50 @@ final class DiplomacyOverlay extends StatelessWidget {
             top: AonwHudSideMenuLayout.top(context),
             left: AonwHudSideMenuLayout.panelLeft(context),
             bottom: AonwSpacing.md,
-            width: math.max(
-              0,
-              math.min(
-                720,
-                MediaQuery.sizeOf(context).width -
-                    AonwHudSideMenuLayout.panelLeft(context) -
-                    12,
-              ),
-            ),
+            right: AonwSpacing.lg,
             child: MapGamepadRegion(
               section: MapHudSection.globalActions,
               priority: MapGamepadPriority.panel,
               onCancel: () => onOpenChanged?.call(false),
-              child: SafeArea(child: _panel(context, copy)),
+              child: SafeArea(
+                left: false,
+                top: false,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: 896,
+                      maxHeight: MediaQuery.sizeOf(context).height * 0.86,
+                    ),
+                    child: _panel(copy),
+                  ),
+                ),
+              ),
             ),
           ),
       ],
     );
   }
 
-  Widget _panel(BuildContext context, DiplomacyCopy copy) => AonwPanel(
-    semanticLabel: copy.title,
-    maxWidth: 720,
-    padding: const EdgeInsets.all(AonwSpacing.md),
-    child: SizedBox(
-      width: double.infinity,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _header(context, copy),
-          const SizedBox(height: AonwSpacing.md),
-          Expanded(
-            child: DiplomacyPanel(
-              key: ValueKey(actorPlayerId),
-              inspectionScope: inspectionScope,
-              onInspectHistory: onInspectHistory,
-              onInspectTradeOffers: onInspectTradeOffers,
-              readOnly: readOnly,
-              actorPlayerId: actorPlayerId,
-              playerNames: playerNames,
-              view: view,
-              state: state,
-              onAction: onAction,
-              initialTargetPlayerId: initialTargetPlayerId,
-              initialTrade: initialTrade,
-            ),
-          ),
-        ],
+  Widget _panel(DiplomacyCopy copy) => Semantics(
+    container: true,
+    label: copy.title,
+    child: AonwModalSurface(
+      child: DiplomacyPanel(
+        key: ValueKey(actorPlayerId),
+        onClose: () => onOpenChanged?.call(false),
+        inspectionScope: inspectionScope,
+        onInspectHistory: onInspectHistory,
+        onInspectTradeOffers: onInspectTradeOffers,
+        readOnly: readOnly,
+        actorPlayerId: actorPlayerId,
+        playerNames: playerNames,
+        view: view,
+        state: state,
+        onAction: onAction,
+        initialTargetPlayerId: initialTargetPlayerId,
+        initialTrade: initialTrade,
       ),
     ),
-  );
-
-  Widget _header(BuildContext context, DiplomacyCopy copy) => Row(
-    children: [
-      Expanded(
-        child: Text(copy.title, style: Theme.of(context).textTheme.titleLarge),
-      ),
-      IconButton(
-        key: const ValueKey('close-diplomacy'),
-        tooltip: copy.close,
-        onPressed: () => onOpenChanged?.call(false),
-        icon: const Icon(Icons.close),
-      ),
-    ],
   );
 
   Widget _trigger(BuildContext context, DiplomacyCopy copy) => Positioned(
@@ -145,11 +127,3 @@ final class DiplomacyOverlay extends StatelessWidget {
     ),
   );
 }
-
-Widget _heading(BuildContext context, String value) => Padding(
-  padding: const EdgeInsets.only(top: AonwSpacing.lg, bottom: AonwSpacing.sm),
-  child: Semantics(
-    header: true,
-    child: Text(value, style: Theme.of(context).textTheme.titleMedium),
-  ),
-);
