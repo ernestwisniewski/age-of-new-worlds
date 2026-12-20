@@ -22,7 +22,7 @@ final class CombatPanel extends StatelessWidget {
 
   final CombatState state;
   final VoidCallback onConfirm;
-  final ValueChanged<CityConquestActionView> onCityConquestAction;
+  final ValueChanged<CityConquestActionView>? onCityConquestAction;
   final bool showConfirmation;
   final bool inDialog;
 
@@ -37,7 +37,7 @@ final class CombatPanel extends StatelessWidget {
         if (inDialog)
           CombatSectionTitle(
             icon: AonwToolbarIconData.info,
-            title: l10n.turnText('combatTitle'),
+            title: l10n.combatPreviewAdvantageTitle,
           )
         else ...[
           const SizedBox(height: AonwSpacing.md),
@@ -122,7 +122,7 @@ final class _CombatPreview extends StatelessWidget {
   final CombatState state;
   final CombatPreviewView preview;
   final VoidCallback onConfirm;
-  final ValueChanged<CityConquestActionView> onCityConquestAction;
+  final ValueChanged<CityConquestActionView>? onCityConquestAction;
   final bool showConfirmation;
   final bool inDialog;
 
@@ -133,17 +133,19 @@ final class _CombatPreview extends StatelessWidget {
         ? l10n.turnText('combatNone')
         : '${preview.retaliationDamageMin}–${preview.retaliationDamageMax}';
     String stats(String role, CombatStatsView side) =>
-        '• $role: ${l10n.eventCombatStatAttack} ${side.attack}, '
-        '${l10n.eventCombatStatDefense} ${side.defense}';
+        '$role: ${l10n.eventCombatStatAttack} ${side.attack}, '
+        '${l10n.eventCombatStatDefense} ${side.defense}, '
+        '${l10n.eventCombatStatRange} ${side.range}';
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: inDialog ? 4 : AonwSpacing.sm,
       children: [
         if (inDialog) ...[
-          Text(stats(l10n.combatAttackerLabel, preview.attacker)),
-          Text(stats(l10n.combatDefenderLabel, preview.defender)),
-          Text('• ${l10n.turnText('combatDistance')}: ${preview.distance}'),
+          _line(stats(l10n.combatAttackerLabel, preview.attacker)),
+          _line(stats(l10n.combatDefenderLabel, preview.defender)),
+          _line('${l10n.turnText('combatDistance')}: ${preview.distance}'),
+          ..._modifiers(l10n),
         ] else ...[
           Text('${l10n.turnText('combatTarget')}: ${preview.target.id}'),
           Text('${l10n.turnText('combatDistance')}: ${preview.distance}'),
@@ -166,8 +168,66 @@ final class _CombatPreview extends StatelessWidget {
     );
   }
 
+  List<Widget> _modifiers(AonwLocalizations l10n) => [
+    if (preview.attacker.modifiers.isEmpty &&
+        preview.defender.modifiers.isEmpty)
+      _line(l10n.combatPreviewNoSourcesLine),
+    for (final modifier in preview.attacker.modifiers)
+      _modifier(l10n, l10n.combatAttackerLabel, modifier),
+    for (final modifier in preview.defender.modifiers)
+      _modifier(l10n, l10n.combatDefenderLabel, modifier),
+  ];
+
+  Widget _modifier(
+    AonwLocalizations l10n,
+    String role,
+    CombatModifierView modifier,
+  ) {
+    final stat = switch (modifier.target) {
+      CombatStatTargetView.attack => l10n.eventCombatStatAttack,
+      CombatStatTargetView.defense => l10n.eventCombatStatDefense,
+      CombatStatTargetView.hitPoints => l10n.eventCombatStatHp,
+    };
+    final source = l10n.combatModifierSource(modifier.kind.name);
+    final delta = modifier.delta;
+    return _line(
+      '$role · $source: $stat ${delta > 0 ? '+' : ''}$delta',
+      accent: delta > 0
+          ? AonwColorTokens.success
+          : delta < 0
+          ? AonwColorTokens.danger
+          : null,
+    );
+  }
+
+  Widget _line(String text, {Color? accent}) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(top: 7, right: 7),
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: AonwColorTokens.textPrimary.withAlpha(220),
+            shape: const CircleBorder(),
+          ),
+          child: const SizedBox.square(dimension: 4),
+        ),
+      ),
+      Expanded(
+        child: Text(
+          text,
+          style: AonwTextStyles.bodySmall.copyWith(
+            color: accent ?? AonwColorTokens.textPrimary,
+            height: 1.18,
+          ),
+        ),
+      ),
+    ],
+  );
+
   Widget _cityChoice(BuildContext context) {
     final l10n = context.aonwL10n;
+    final choose = onCityConquestAction;
     return LayoutBuilder(
       builder: (context, constraints) =>
           SegmentedButton<CityConquestActionView>(
@@ -187,9 +247,9 @@ final class _CombatPreview extends StatelessWidget {
               ),
             ],
             selected: {state.cityConquestAction},
-            onSelectionChanged: state.commandPending
+            onSelectionChanged: state.commandPending || choose == null
                 ? null
-                : (values) => onCityConquestAction(values.single),
+                : (values) => choose(values.single),
           ),
     );
   }

@@ -115,7 +115,9 @@ The archived client ignored a second selection of the same unit. Players can now
 
 ## Resource and combat dialogs
 
-The [popup comparisons](m2-visuals.md#resource-and-combat-popups) cover the gold, science, stability, turn and victory panels, the portrait sheets and the combat preview. Flutter chooses the layout, localized text, status colors and dismissal controls. It keeps the newer inventory, trading and accessibility options. Rust provides current health and forecast ranges and validates the eventual command. Opening or dismissing a forecast leaves the attack uncommitted.
+The [popup comparisons](m2-visuals.md#resource-and-combat-popups) cover the top resource strip, victory panel and combat preview. Selecting resources shows a compact summary of shortages, balances, sources and production reservations. The economy button opens the full inventory with trade agreements and known partners. A resource requirement in the production catalog still opens the inventory directly.
+
+Flutter chooses the layout, localized text, status colors and dismissal controls. Rust supplies the visible inventory, current health and forecast ranges and validates the eventual command. Inspecting a forecast or changing the city conquest choice leaves the attack uncommitted.
 
 ## Verification
 
@@ -142,7 +144,11 @@ The [gear panel](m2-visuals.md#quick-options) groups the view selector, grid, el
 
 With a gamepad, press the left stick to focus the menu, move down to the gear and press A. B dismisses the panel without clearing the selected unit. Escape, system Back and a tap outside the panel also dismiss it. The [gamepad tests](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_hud_gamepad_test.dart) check that a preference change leaves the turn and selection intact.
 
-The [help menu](../../clients/aonw_flutter/lib/features/onboarding/presentation/map_hint_menu.dart) counts the dismissed tutorial, the current movement or attack hint and minimized research or diplomacy notices. At the opening, the two entries are the tutorial and movement. The tutorial and automatic turn shortcuts are always available. Their presence alone does not increase the count. Restoring a notice uses its existing local inbox. Only the explicit automation toggle changes the setting.
+The [popup captures](m2-popups.md#help-and-objectives) compare the menu, movement and automation cards, and active goals. On short screens the objectives panel opens below the horizontal row of map actions so the close button remains reachable.
+
+The [help menu](../../clients/aonw_flutter/lib/features/onboarding/presentation/map_hint_menu.dart) counts a minimized tutorial, the current map instruction and minimized research or diplomacy notices. At the opening, the two entries are the minimized tutorial and movement. A completed or disabled tutorial no longer contributes to the badge. The tutorial and automatic turn shortcuts are always available. Restoring a notice uses its existing local inbox. Only the explicit automation toggle changes the setting.
+
+The [map instruction](../../clients/aonw_flutter/lib/features/onboarding/presentation/map_hint_mode.dart) follows the active selection. A combat preview takes priority over movement even when the player selected the enemy directly. Worked hexes and expansion have separate instructions, as do trade routes and one-way travel. The worker hint appears only when the toolbar can offer improvements for the selected worker at the current revision.
 
 Flutter selects up to three [active goals](../../clients/aonw_flutter/lib/features/objectives/read_model/active_objectives.dart) from the current recipient view. Urgent strategic goals come first. Score and domination pressure can replace the count with a short label. Authored objectives and their rewards remain separate. The client counts improvements visible on controlled hexes because historical builder IDs are unavailable. It checks actor and snapshot identity before using research options. Without matching options or evidence of research, it suggests choosing a technology only on turn one. These suggestions change neither victory rules nor command availability.
 

@@ -37,18 +37,15 @@ final class CombatForecastCard extends StatelessWidget {
     final city = attacker || preview.target.kind != CombatTargetKindView.city
         ? null
         : player.cityById(preview.target.id);
-    final name = unit == null
-        ? city?.name ?? l10n.turnText('combatTarget')
-        : unit.name.isEmpty
-        ? l10n.presentationName(unit.kind.name)
-        : unit.name;
     final ownerId = unit?.ownerPlayerId ?? city?.ownerPlayerId;
+    final owner = player.participants
+        .where((value) => value.id == ownerId)
+        .firstOrNull;
     return (
-      name: name,
-      owner: player.participants
-          .where((value) => value.id == ownerId)
-          .firstOrNull
-          ?.name,
+      name: unit == null
+          ? city?.name ?? l10n.turnText('combatTarget')
+          : l10n.presentationName(unit.kind.name),
+      owner: owner == null ? null : l10n.countryName(owner.country.name),
       currentHp: unit?.hitPoints ?? city?.hitPoints,
     );
   }

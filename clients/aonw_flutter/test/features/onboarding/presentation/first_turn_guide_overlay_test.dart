@@ -1,4 +1,6 @@
+import 'package:aonw_flutter/design_system/widgets/aonw_hud_surface.dart';
 import 'package:aonw_flutter/features/map/application/game_session_capabilities.dart';
+import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/presentation/input/map_gamepad_navigation.dart';
 import 'package:aonw_flutter/features/map/presentation/input/map_input.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
@@ -51,6 +53,20 @@ void main() {
     final hints = find.byKey(const ValueKey('open-map-hints'));
     final rival = find.byKey(const ValueKey('player-avatar-two'));
     expect(hints.hitTestable(), findsOneWidget);
+    final actor =
+        (controller.state as GameSessionReady).recipient.actorPlayerId;
+    for (final (status, badge) in [
+      (FirstTurnGuideStatus.minimized, '1'),
+      (FirstTurnGuideStatus.completed, null),
+      (FirstTurnGuideStatus.disabled, null),
+    ]) {
+      controller.firstTurnGuide!.update(
+        actor,
+        FirstTurnGuideProgress(status: status),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.widget<AonwHudIconButton>(hints).badgeLabel, badge);
+    }
     tester.view.physicalSize = const Size(750, 338);
     await tester.pumpAndSettle();
     final rect = tester.getRect(hints);

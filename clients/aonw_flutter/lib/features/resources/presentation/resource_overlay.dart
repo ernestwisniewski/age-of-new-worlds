@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../../../design_system/widgets/aonw_hud_frame.dart';
@@ -55,41 +53,85 @@ final class ResourceOverlay extends StatelessWidget {
           child: ResourceStrip(player: player, open: open, onOpen: onOpen),
         ),
       ),
-      if (open case final kind?) _popup(context, kind),
+      if (open case final kind?)
+        Positioned.fill(
+          child: _ResourcePanel(
+            key: ValueKey((player.actorPlayerId, kind)),
+            player: player,
+            kind: kind,
+            onClose: onClose,
+            onCity: onCity,
+            onTradePartner: onTradePartner,
+          ),
+        ),
     ],
   );
+}
 
-  Widget _popup(BuildContext context, ResourcePopup kind) {
-    final panel = MapGamepadRegion(
-      section: MapHudSection.topResources,
-      priority: MapGamepadPriority.popup,
-      onCancel: onClose,
-      scrollBeforeFocus: true,
-      child: switch (kind) {
-        ResourcePopup.resources => StrategicResourcePanel(
-          player: player,
-          onClose: onClose,
-          onCity: onCity,
-          onTradePartner: onTradePartner,
+/// The compact breakdown belongs to the HUD. Only its explicit economy
+/// action replaces it with a modal, closed independently of the map selection.
+final class _ResourcePanel extends StatefulWidget {
+  const _ResourcePanel({
+    required this.player,
+    required this.kind,
+    required this.onClose,
+    required this.onCity,
+    required this.onTradePartner,
+    super.key,
+  });
+
+  final PlayerMapView player;
+  final ResourcePopup kind;
+  final VoidCallback onClose;
+  final ValueChanged<String>? onCity;
+  final ValueChanged<String>? onTradePartner;
+
+  @override
+  State<_ResourcePanel> createState() => _ResourcePanelState();
+}
+
+final class _ResourcePanelState extends State<_ResourcePanel> {
+  bool _economy = false;
+
+  @override
+  Widget build(BuildContext context) => MapGamepadRegion(
+    key: ValueKey(_economy),
+    section: MapHudSection.topResources,
+    priority: _economy ? MapGamepadPriority.modal : MapGamepadPriority.popup,
+    onCancel: widget.onClose,
+    scrollBeforeFocus: true,
+    child: _economy
+        ? _inventory()
+        : ResourceBreakdown(
+            player: widget.player,
+            kind: widget.kind,
+            onClose: widget.onClose,
+            onCity: widget.onCity,
+            onOpenEconomy: widget.kind == ResourcePopup.resources
+                ? () => setState(() => _economy = true)
+                : null,
+          ),
+  );
+
+  Widget _inventory() => Stack(
+    fit: StackFit.expand,
+    children: [
+      ModalBarrier(color: Colors.black54, onDismiss: widget.onClose),
+      SafeArea(
+        minimum: const EdgeInsets.all(12),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 920),
+            child: StrategicResourcePanel(
+              player: widget.player,
+              onClose: widget.onClose,
+              onCity: widget.onCity,
+              onTradePartner: widget.onTradePartner,
+              opaque: true,
+            ),
+          ),
         ),
-        _ => ResourceBreakdown(
-          key: ValueKey(kind),
-          player: player,
-          kind: kind,
-          onClose: onClose,
-          onCity: onCity,
-        ),
-      },
-    );
-    if (kind == ResourcePopup.resources) {
-      return Positioned(
-        top: MediaQuery.paddingOf(context).top + 62,
-        right: 12,
-        bottom: MediaQuery.paddingOf(context).bottom + 12,
-        width: math.min(920, MediaQuery.sizeOf(context).width - 24),
-        child: Align(alignment: Alignment.topRight, child: panel),
-      );
-    }
-    return Positioned.fill(child: panel);
-  }
+      ),
+    ],
+  );
 }

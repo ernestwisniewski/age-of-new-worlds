@@ -9,6 +9,50 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/localized_test_app.dart';
 
 void main() {
+  testWidgets('forecast shows signed modifiers without exposing engine keys', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      LocalizedTestApp(
+        home: Scaffold(
+          body: CombatPanel(
+            inDialog: true,
+            showConfirmation: false,
+            state: CombatState(
+              attackerUnitId: 'attacker',
+              defenderCoordinate: const (col: 1, row: 0),
+              preview: _preview(
+                attackerModifiers: const [
+                  CombatModifierView(
+                    kind: CombatModifierKindView.technology,
+                    label: 'internal.attack',
+                    target: CombatStatTargetView.attack,
+                    delta: 2,
+                  ),
+                ],
+                defenderModifiers: const [
+                  CombatModifierView(
+                    kind: CombatModifierKindView.terrain,
+                    label: 'internal.defense',
+                    target: CombatStatTargetView.defense,
+                    delta: -1,
+                  ),
+                ],
+              ),
+            ),
+            onCityConquestAction: null,
+            onConfirm: () => fail('Unexpected command'),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Why this forecast?'), findsOneWidget);
+    expect(find.text('Attacker · technology: attack +2'), findsOneWidget);
+    expect(find.text('Defender · terrain: defense -1'), findsOneWidget);
+    expect(find.textContaining('internal.'), findsNothing);
+    expect(find.textContaining('No modifiers'), findsNothing);
+  });
+
   for (final language in ['en', 'pl', 'de', 'fr', 'es', 'nl']) {
     testWidgets('city conquest choices fit $language phone at 200 percent', (
       tester,
@@ -147,6 +191,8 @@ void main() {
 }
 
 CombatPreviewView _preview({
+  List<CombatModifierView> attackerModifiers = const [],
+  List<CombatModifierView> defenderModifiers = const [],
   CombatTargetKindView kind = CombatTargetKindView.unit,
 }) => CombatPreviewView(
   stamp: const SessionStampView(
@@ -167,7 +213,7 @@ CombatPreviewView _preview({
     hitPoints: 10,
     range: 1,
     mobility: 4,
-    modifiers: const [],
+    modifiers: attackerModifiers,
   ),
   defender: CombatStatsView(
     attack: 3,
@@ -175,7 +221,7 @@ CombatPreviewView _preview({
     hitPoints: 4,
     range: 1,
     mobility: 4,
-    modifiers: const [],
+    modifiers: defenderModifiers,
   ),
   outgoingDamageMin: 2,
   outgoingDamageMax: 5,

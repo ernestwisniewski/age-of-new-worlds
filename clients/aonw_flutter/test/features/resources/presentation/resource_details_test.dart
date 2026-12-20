@@ -23,7 +23,7 @@ void main() {
       final science = resourceDetails(player, ResourcePopup.science, l10n);
       expect(
         science,
-        contains((warning: false, label: 'Science', value: '+11')),
+        contains((warning: false, label: 'Science / turn', value: '+11')),
       );
       expect(
         science,
@@ -43,6 +43,24 @@ void main() {
       );
     },
   );
+
+  test('stability separates the band and net from absent sources', () async {
+    final text = await AonwLocalizations.delegate.load(const Locale('pl'));
+    final sections = resourceSections(
+      resourcePlayerFixture(),
+      ResourcePopup.stability,
+      text,
+    );
+    expect(sections.map((section) => section.title), [
+      'Podsumowanie',
+      'Źródła',
+      'Koszty',
+    ]);
+    expect(sections.first.lines.first.detail.value, 'Stabilne');
+    expect(sections.first.lines.last.detail.label, 'Stabilność netto');
+    expect(sections[1].lines, hasLength(1));
+    expect(sections.last.lines, hasLength(6));
+  });
 
   test('every breakdown is localized in all supported languages', () async {
     for (final locale in AonwLocalizations.supportedLocales) {

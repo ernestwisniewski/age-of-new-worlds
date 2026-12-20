@@ -52,11 +52,11 @@ Flutter's catalog once again asks players to [confirm a production change](m2-in
 | Archive | Current client |
 |---|---|
 | ![Technology tree with unlock descriptions](reference-map/phone_research_tree.png) | ![Current tree layout](../../clients/aonw_flutter/test/features/research/presentation/goldens/tree_390.png) |
-| ![Development goals and priority](reference-map/phone_objectives.png) | ![Territorial objectives](../../clients/aonw_flutter/test/features/objectives/presentation/goldens/objectives_phone.png) |
+| ![Development goals and priority](reference-map/phone_objectives.png) | ![Active goals and territorial objectives](../../clients/aonw_flutter/test/features/objectives/presentation/goldens/objectives_phone.png) |
 
 Show adjacent tree columns, connectors, icons, stage, unlocks, cost, time and the action on each card again. Restore the blue research accent and [reasons for recommendations](reference-map/phone_research.png). Keep centering, dependency paths, unlock details, gamepad support and scroll position. Check all 54 technologies and the separate discovery event.
 
-The bottom pair shows **two different features**. The archive suggests next steps for development. The new view shows control of map locations. Restore the short list with its active priority and keep location inspection and victory hints. The eight first-turn tutorial steps still explain the controls.
+The [paired phone captures](m2-popups.md#help-and-objectives) show the restored priority and development goals. Scroll below the suggestions to inspect map locations and victory guidance. The eight first-turn tutorial steps still explain the controls.
 
 ## 5. Empire, history and diplomacy
 
@@ -72,7 +72,7 @@ The bottom pair shows **two different features**. The archive suggests next step
 
 ## 6. Shared dialog behavior
 
-The archived `hud_minimized_popups_provider.dart` grouped six dialog families under a question mark icon. The current [tutorial](../../clients/aonw_flutter/lib/features/onboarding/presentation/first_turn_guide_overlay.dart), [discoveries](../../clients/aonw_flutter/lib/features/research/presentation/research_discovery_overlay.dart) and [diplomacy](../../clients/aonw_flutter/lib/features/diplomacy/presentation/diplomacy_notice_host.dart) each have a separate way to reopen a dialog. Add a shared presentation coordinator in Flutter. Keep existing models and event handling.
+The archived `hud_minimized_popups_provider.dart` grouped six dialog families under a question mark icon. The current [help menu](../../clients/aonw_flutter/lib/features/onboarding/presentation/map_hint_menu.dart) brings the tutorial, automation, map instructions, minimized research discoveries and diplomatic notices together. Each feature retains its own state and handles its own restore action. The [menu tests](../../clients/aonw_flutter/test/features/onboarding/presentation/map_hint_menu_test.dart) check dismissal, badge counts and reopening without sending a command.
 
 | Trigger | Behavior and acceptance check |
 |---|---|

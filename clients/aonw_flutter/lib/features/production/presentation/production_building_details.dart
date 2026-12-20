@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../read_model/production_details_view.dart';
 import '../read_model/production_view.dart';
 import 'production_detail_copy.dart';
@@ -43,61 +44,68 @@ final class ProductionBuildingDetails extends StatelessWidget {
   }
 
   Widget _impact(ProductionDetailCopy copy) {
+    final rows = _changedYields(copy);
+    return ProductionDetailSection(
+      title: copy.l10n.buildingDetailsYieldImpact,
+      framed: true,
+      children: [
+        if (rows.isEmpty)
+          ProductionDetailLine(copy.l10n.buildingDetailsNoYieldChange),
+        ...productionComparisonRows(
+          rows,
+          beforeLabel: copy.l10n.visualCurrentLabel,
+          afterLabel: copy.l10n.visualAfterLabel,
+        ),
+      ],
+    );
+  }
+
+  List<ProductionMetric> _changedYields(ProductionDetailCopy copy) {
     final a = effects.current;
     final b = effects.completed;
-    final rows = [
+    return [
       (
         copy.text(ProductionDetailText.storedFood),
         a.foodDeposit,
         b.foodDeposit,
         AonwColorTokens.success,
+        AonwToolbarIconData.growth,
       ),
       (
-        copy.l10n.cityText('production'),
+        copy.l10n.mapYieldShort('production'),
         a.production,
         b.production,
         AonwColorTokens.brand,
+        AonwToolbarIconData.production,
       ),
-      (copy.name('gold'), a.gold, b.gold, AonwColorTokens.resourcesAccent),
+      (
+        copy.name('gold'),
+        a.gold,
+        b.gold,
+        AonwColorTokens.resourcesAccent,
+        AonwToolbarIconData.commerce,
+      ),
       (
         copy.l10n.resourceText('science'),
         a.science,
         b.science,
         AonwColorTokens.scienceAccent,
+        AonwToolbarIconData.science,
       ),
       (
         copy.l10n.cityText('defense'),
         a.grossYield.defense,
         b.grossYield.defense,
         AonwColorTokens.info,
+        AonwToolbarIconData.defense,
       ),
       (
         copy.text(ProductionDetailText.tileLimit),
         a.maxControlledHexes,
         b.maxControlledHexes,
         AonwColorTokens.info,
+        AonwToolbarIconData.workedHexes,
       ),
     ].where((row) => row.$2 != row.$3).toList();
-    return ProductionDetailSection(
-      title: copy.l10n.buildingDetailsYieldImpact,
-      children: [
-        if (rows.isNotEmpty)
-          Text(
-            '${copy.l10n.visualCurrentLabel} → ${copy.l10n.visualAfterLabel}',
-            style: AonwTextStyles.bodySmall,
-          ),
-        if (rows.isEmpty)
-          ProductionDetailLine(copy.l10n.buildingDetailsNoYieldChange),
-        for (final row in rows)
-          ProductionDetailComparison(
-            label: row.$1,
-            before: row.$2,
-            after: row.$3,
-            color: row.$4,
-            beforeLabel: copy.l10n.visualCurrentLabel,
-            afterLabel: copy.l10n.visualAfterLabel,
-          ),
-      ],
-    );
   }
 }

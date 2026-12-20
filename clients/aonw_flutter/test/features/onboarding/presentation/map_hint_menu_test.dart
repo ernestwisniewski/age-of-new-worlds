@@ -92,6 +92,11 @@ void main() {
         (MapHintMode.movement, 'confirm the route'),
         (MapHintMode.attack, 'highlighted enemy'),
         (MapHintMode.forecast, 'confirm the attack'),
+        (MapHintMode.workedHexes, 'highlighted controlled hex'),
+        (MapHintMode.expansion, 'highlighted expansion hex'),
+        (MapHintMode.tradeRoute, 'returns to the starting city'),
+        (MapHintMode.travelToCity, 'journey ends at its city center'),
+        (MapHintMode.workerImprovement, 'worker panel'),
       ]) {
         await tester.pumpWidget(app(mode: mode));
         expect(count(), '2');
@@ -173,6 +178,30 @@ void main() {
     },
   );
 
+  testWidgets(
+    'restored hints use the map slot and minimize without a command',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      settings.update(settings.settings.copyWith(reducedMotion: true));
+      final original = settings.settings;
+      await tester.pumpWidget(app(locale: 'pl'));
+      for (final item in ['mode', 'automation']) {
+        await _tap(tester, _button);
+        await tester.tap(_item(item));
+        await tester.pump();
+        expect(tester.getTopLeft(_panel), const Offset(66, 140));
+        expect(tester.getSize(_panel).width, 312);
+        await _tap(tester, find.byKey(const ValueKey('minimize-map-hint')));
+        expect(_panel, findsNothing);
+        expect(settings.settings, same(original));
+      }
+      expect(tutorials, 0);
+    },
+  );
+
   testWidgets('a minimized research discovery restores without a second copy', (
     tester,
   ) async {
@@ -195,6 +224,7 @@ void main() {
     );
     expect(tester.widget<AonwHudIconButton>(_button).badgeLabel, '3');
     await _tap(tester, _button);
+    expect(find.text('Science'), findsOneWidget);
     await _tap(tester, _item('discovery'));
     expect(
       find.byKey(const ValueKey('research-discovery-panel')),
@@ -234,6 +264,7 @@ void main() {
     await _tap(tester, minimize);
     expect(tester.widget<AonwHudIconButton>(_button).badgeLabel, '3');
     await _tap(tester, _button);
+    expect(find.text('Diplomacy'), findsOneWidget);
     await _tap(tester, _item('diplomacy'));
     expect(minimize, findsOneWidget);
     expect(_panel, findsNothing);

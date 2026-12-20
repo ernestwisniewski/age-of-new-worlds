@@ -42,16 +42,24 @@ void main() {
       name: 'targeting_phone_pl_200',
       size: const Size(390, 844),
       preview: false,
+      scale: 2.0,
     ),
     (
       name: 'preview_landscape_pl_200',
       size: const Size(667, 375),
       preview: true,
+      scale: 2.0,
+    ),
+    (
+      name: 'preview_phone_pl',
+      size: const Size(390, 844),
+      preview: true,
+      scale: 1.0,
     ),
   ]) {
     testWidgets('attack dock and forecast ${sample.name}', (tester) async {
       final fixture = AttackToolbarFixture();
-      await fixture.pump(tester, size: sample.size, scale: 2);
+      await fixture.pump(tester, size: sample.size, scale: sample.scale);
       if (sample.preview) {
         await fixture.preview(tester);
       } else {

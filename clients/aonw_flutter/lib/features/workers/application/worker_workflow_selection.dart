@@ -11,7 +11,7 @@ extension WorkerWorkflowSelection on WorkerWorkflow {
     final worker = current?.interaction.worker;
     if (current == null || worker == null || worker.actionsOpen == open) return;
     if (worker.loading || worker.commandPending) return;
-    if (open && !_canOpenWorkerActions(current)) return;
+    if (open && !canOpenWorkerActions(current)) return;
     publish(
       current.withInteraction(
         current.interaction.copyWith(
@@ -54,7 +54,7 @@ extension WorkerWorkflowSelection on WorkerWorkflow {
   }
 }
 
-bool _canOpenWorkerActions(GameSessionReady current) {
+bool canOpenWorkerActions(GameSessionReady current) {
   if (current.interaction.researchFocused) {
     return false;
   }
@@ -81,7 +81,7 @@ bool _canPreviewImprovement(
       worker.actionsOpen &&
       !worker.loading &&
       !worker.commandPending &&
-      _canOpenWorkerActions(current) &&
+      canOpenWorkerActions(current) &&
       worker.options!.improvements.any((option) => option.improvement == kind);
 }
 

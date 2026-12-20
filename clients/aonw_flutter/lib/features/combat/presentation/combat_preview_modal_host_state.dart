@@ -118,6 +118,7 @@ final class _CombatPreviewModalHostState extends State<CombatPreviewModalHost> {
             ),
             Positioned.fill(
               child: CombatPreviewDialog(
+                key: ValueKey(key),
                 state: state,
                 player: widget.player,
                 enabled: widget.enabled && key != _acceptedKey,

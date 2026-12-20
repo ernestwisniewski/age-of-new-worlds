@@ -2920,7 +2920,7 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'required': 'Vereiste bevestigingen',
       'content': 'Tevreden',
       'stable': 'Stabiel',
-      'strained': 'Gespannen',
+      'strained': 'Onder druk',
       'unrest': 'Onrust',
       'warning': 'Waarschuwing',
       'negativeBalance': 'De schatkist is negatief.',
@@ -2932,6 +2932,17 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'noVictory': 'Geen overwinningsvoorwaarde',
       'goalCompact': 'Doel',
       'scoreCapCompact': 'LIMIET',
+      'summary': 'Samenvatting',
+      'projects': 'Projecten',
+      'wealth': 'Rijkdom',
+      'scienceTitle': 'Wetenschap en onderzoek',
+      'scienceRate': 'Wetenschap / beurt',
+      'band': 'Huidige toestand',
+      'netStability': 'Nettostabiliteit',
+      'costs': 'Kosten',
+      'empireSize': 'Omvang van het rijk',
+      'frontier': 'Grenscohesie',
+      'hegemonyPressure': 'Hegemoniale druk',
       'other': 'Grondstoffen',
     });
     return '$_temp0';
@@ -4730,6 +4741,122 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get objectivesMenuDescriptorActiveObjective => 'actieve doelstelling';
 
   @override
+  String get objectivesPanelTitle => 'DOELSTELLINGEN';
+
+  @override
+  String get objectiveMicroTooltipLabel => 'Waarom';
+
+  @override
+  String get objectiveOverviewGuidanceLabel => 'ACTIEF DOEL';
+
+  @override
+  String get objectiveOverviewStrategicLabel => 'DRINGEND';
+
+  @override
+  String get objectiveOverviewScoreCatchUpLabel => 'SCOREDRUK';
+
+  @override
+  String get objectiveOverviewScoreProtectLabel => 'VERDEDIG LEID';
+
+  @override
+  String get objectiveOverviewDominationHoldLabel => 'OVERHEERSING';
+
+  @override
+  String get objectiveOverviewDominationThreatLabel => 'DOMINATIE BEDREIGING';
+
+  @override
+  String objectiveOverviewTitleLabel(String title) {
+    return 'Topprioriteit: $title';
+  }
+
+  @override
+  String objectiveOverviewProgressLabel(String progress) {
+    return 'Voortgang $progress';
+  }
+
+  @override
+  String get objectivePhaseFoundation => 'Fundering';
+
+  @override
+  String get objectivePhaseExpansion => 'Uitbreiding';
+
+  @override
+  String get objectivePhasePressure => 'Druk';
+
+  @override
+  String get objectivePhaseEndgame => 'Eindspel';
+
+  @override
+  String objectiveBenefit(String task) {
+    String _temp0 = intl.Intl.selectLogic(task, {
+      'chooseResearch': '+ wetenschappelijk tempo',
+      'foundCapital': '+ productiebasis',
+      'exploreNearby': '+ betere beslissingen',
+      'queueWorker': '+ veldontwikkeling',
+      'improveFirstHex': '+ sterkere economie',
+      'foundSecondCity': '+ imperiumschaal',
+      'buildFirstBuilding': '+ blijvend stadsvoordeel',
+      'improveThreeHexes': '+ stabiel inkomen',
+      'foundThirdCity': '+ kaartschaal',
+      'exploreRegion': '+ strategisch plan',
+      'buildCombatForce': '+ grensbeveiliging',
+      'raiseStability': '+ gestage groei',
+      'holdDomination': '+ kaartoverwinning',
+      'breakDominationHold': '+ aftellen gestopt',
+      'holdScoreLead': '+ scorelimiet-overwinning',
+      'overtakeScoreLeader': '+ scorelimietkans',
+      'secureMapObjective': '+ doelbeloningen',
+      'breakMapObjectiveHold': '+ doel ontzegd',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String objectiveExplanation(String task) {
+    String _temp0 = intl.Intl.selectLogic(task, {
+      'chooseResearch':
+          'Onderzoek leidt elke volgende wending in de richting van een specifiek ontwikkelingspad.',
+      'foundCapital':
+          'Het kapitaal ontsluit productie, groei en territoriaal bereik.',
+      'exploreNearby':
+          'Vroegtijdig scouten helpt bij het kiezen van locaties in de stad en het vermijden van blinde bewegingen.',
+      'queueWorker':
+          'Een arbeider verandert goede tegels in een gestage groei van grondstoffen.',
+      'improveFirstHex':
+          'De eerste verbetering laat zien welk deel van de stadseconomie het snelst zou moeten groeien.',
+      'foundSecondCity':
+          'Een tweede stad verhoogt het productietempo zonder op één hoofdstad te wachten.',
+      'buildFirstBuilding':
+          'Gebouwen blijven in de stad en schalen over vele beurten heen.',
+      'improveThreeHexes':
+          'Drie verbeteringen creëren een stabiele basis voor legers, onderzoek of uitbreiding.',
+      'foundThirdCity':
+          'Een derde stad geeft je een tweede ontwikkelingsfront en elke beurt meer beslissingen.',
+      'exploreRegion':
+          'Een bredere kaart onthult rivalen, strategische hulpbronnen en veilige grenzen.',
+      'buildCombatForce':
+          'Een stabiel scherm beschermt kolonisten, arbeiders en ontwikkelde steden.',
+      'raiseStability':
+          'Rijken onder druk of in onrust verliezen stadsgroei en een deel van hun opbrengsten tot de stabiliteit herstelt.',
+      'holdDomination':
+          'Dominantie beëindigt het spel vóór de scorelimiet als je het vereiste kaartpercentage gedurende opeenvolgende beurten vasthoudt.',
+      'breakDominationHold':
+          'Als een rivaal onder de controledrempel valt, wordt zijn hold-beurt teruggezet naar nul.',
+      'holdScoreLead':
+          'De scorelimiet beslist de wedstrijd wanneer de beurtlimiet verstreken is, dus de puntenvoorsprong moet tot het einde duren.',
+      'overtakeScoreLeader':
+          'Bouw steden, bevolking, technologieën, eenheden en verbeteringen; als de scores gelijk zijn, eindigt de scorelimiet in een gelijkspel.',
+      'secureMapObjective':
+          'Kaartdoelen gebruiken driehoekige markers en geven overwinningspunten of goud pas na opeenvolgende controle.',
+      'breakMapObjectiveHold':
+          'Een eigen eenheid op het doel betwist de controle en reset de voortgang van de rivaal.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get objectiveChooseResearchTitle => 'Kies voor onderzoek';
 
   @override
@@ -4918,6 +5045,60 @@ class AonwLocalizationsNl extends AonwLocalizations {
 
   @override
   String get modeBannerMoveTargetingTitle => 'Bewegingsmodus';
+
+  @override
+  String get cityProductionAvailableLabel => 'Beschikbaar';
+
+  @override
+  String get cityProductionAvailableUnitLabel => 'Beschikbaar';
+
+  @override
+  String cityProductionCostShort(int production) {
+    return '$production-artikelnr.';
+  }
+
+  @override
+  String cityProductionPaceShort(int production) {
+    return '$production prod./beurt';
+  }
+
+  @override
+  String get productionButtonLocked => 'GESLOTEN';
+
+  @override
+  String resourceBreakdownNextWorkerUpkeepValue(int upkeep) {
+    return '-$upkeep goud/draai';
+  }
+
+  @override
+  String combatModifierSource(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'terrain': 'terrein',
+      'fortification': 'versterking',
+      'technology': 'technologie',
+      'counter': 'type tegenstander',
+      'troopComposition': 'troepensamenstelling',
+      'veterancy': 'ervaring',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get combatPreviewAdvantageTitle => 'Waarom deze voorspelling?';
+
+  @override
+  String get combatPreviewNoSourcesLine =>
+      'Er zijn geen aanpassingen van toepassing: de statistieken van de basiseenheid en het gevechtsresultaat bepalen deze voorspelling.';
+
+  @override
+  String unitDetailsMovementPerTurn(String movement) {
+    return '$movement tegels/beurt';
+  }
+
+  @override
+  String get modeBannerWorkerImproveTileInstruction =>
+      'Open het werkerspaneel via de onderste werkbalk. Kies een verbetering voor dit veld en bevestig de bouw.';
 
   @override
   String get modeBannerAttackTargetingTitle => 'Aanval';

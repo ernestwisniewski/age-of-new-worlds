@@ -1,5 +1,4 @@
 import 'package:aonw_flutter/design_system/aonw_theme.dart';
-import 'package:aonw_flutter/design_system/widgets/aonw_button.dart';
 import 'package:aonw_flutter/features/combat/application/combat_state.dart';
 import 'package:aonw_flutter/features/combat/presentation/combat_preview_dialog.dart';
 import 'package:aonw_flutter/features/combat/presentation/combat_preview_modal_host.dart';
@@ -48,13 +47,86 @@ void main() {
         );
         expect(find.text('Zadawane obrażenia: 2–5'), findsOneWidget);
         expect(find.text('Obrażenia odwetowe: 1–3'), findsOneWidget);
-        expect(find.textContaining('Commander → Commander'), findsOneWidget);
+        expect(find.text('Polska: Dowódca → Dowódca'), findsOneWidget);
+        expect(find.text('Polska'), findsOneWidget);
+        expect(find.text('Obrońca'), findsOneWidget);
+        expect(find.textContaining('preview-player'), findsNothing);
+        expect(find.textContaining('enemy'), findsNothing);
+        expect(
+          find.text('Atakujący: atak 7, obrona 4, zasięg 1'),
+          findsOneWidget,
+        );
         final panel = find.byKey(const ValueKey('combat-preview-modal'));
         expect(tester.getSize(panel).width, width > 712 ? 680 : width - 32);
         expect(tester.takeException(), isNull);
       },
     );
   }
+
+  testWidgets('a replacement preview starts at the top after scrolling', (
+    tester,
+  ) async {
+    final fixture = _ModalFixture();
+    await fixture.pump(tester, size: const Size(667, 375), scale: 2);
+    final card = find.byKey(const ValueKey('combat-forecast-card'));
+    final top = tester.getTopLeft(card).dy;
+    await tester.ensureVisible(find.text('Dystans: 1'));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(card).dy, lessThan(top));
+    fixture.value.value = (
+      state: fixture.initial.copyWith(correlationId: 2),
+      player: fixture.player,
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(card).dy, top);
+    expect(fixture.confirms, 0);
+    expect(fixture.cancels, 0);
+  });
+
+  testWidgets(
+    'short screens can scroll to both city choices and confirmation',
+    (tester) async {
+      final fixture = _ModalFixture(city: true);
+      await fixture.pump(tester, size: const Size(390, 240), scale: 2);
+      final destroy = find.text('Zniszcz miasto');
+      await tester.ensureVisible(destroy);
+      await tester.pumpAndSettle();
+      await tester.tap(destroy);
+      await tester.pumpAndSettle();
+      expect(fixture.choices, [CityConquestActionView.destroy]);
+      expect(fixture.confirms, 0);
+      final confirm = find.byKey(const ValueKey('confirm-combat-preview'));
+      await tester.ensureVisible(confirm);
+      await tester.pumpAndSettle();
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+      expect(fixture.confirms, 1);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('a disabled forecast also disables the city decision', (
+    tester,
+  ) async {
+    final fixture = _ModalFixture(city: true);
+    await fixture.pump(tester, enabled: false);
+    final choice = tester.widget<SegmentedButton<CityConquestActionView>>(
+      find.byType(SegmentedButton<CityConquestActionView>),
+    );
+    expect(choice.onSelectionChanged, isNull);
+    expect(
+      tester
+          .widget<TextButton>(
+            find.byKey(const ValueKey('confirm-combat-preview')),
+          )
+          .onPressed,
+      isNull,
+    );
+    await tester.tap(find.byKey(const ValueKey('close-combat-preview')));
+    await tester.pumpAndSettle();
+    expect(fixture.cancels, 1);
+    expect(fixture.confirms, 0);
+  });
 
   testWidgets(
     'undisclosed current health stays unknown and no retaliation is localized',
@@ -100,7 +172,9 @@ void main() {
         await fixture.pump(tester, size: size, scale: scale);
         expect(find.textContaining('defender-city'), findsNothing);
         expect(find.text('Preview City'), findsOneWidget);
-        expect(find.text('Przejmij miasto'), findsNWidgets(2));
+        expect(find.text('Przejmij miasto'), findsOneWidget);
+        expect(find.text('PRZEJMIJ MIASTO'), findsOneWidget);
+        expect(find.text('ANULUJ'), findsOneWidget);
         expect(find.text('Zniszcz miasto'), findsOneWidget);
         final destroy = find.text('Zniszcz miasto');
         await tester.ensureVisible(destroy);
@@ -160,7 +234,7 @@ void main() {
     (tester) async {
       final fixture = _ModalFixture();
       await fixture.pump(tester);
-      final button = tester.widget<AonwButton>(
+      final button = tester.widget<TextButton>(
         find.byKey(const ValueKey('confirm-combat-preview')),
       );
       final stamp = fixture.player.stamp;
@@ -227,7 +301,7 @@ void main() {
         find.byKey(const ValueKey('combat-preview-modal')),
         findsOneWidget,
       );
-      final button = tester.widget<AonwButton>(
+      final button = tester.widget<TextButton>(
         find.byKey(const ValueKey('confirm-combat-preview')),
       );
       button.onPressed!();
@@ -244,7 +318,7 @@ void main() {
     final fixture = _ModalFixture();
     await fixture.pump(tester);
     final oldConfirm = tester
-        .widget<AonwButton>(
+        .widget<TextButton>(
           find.byKey(const ValueKey('confirm-combat-preview')),
         )
         .onPressed!;
@@ -356,6 +430,7 @@ final class _ModalFixture {
     WidgetTester tester, {
     Size size = const Size(390, 844),
     double scale = 1,
+    bool enabled = true,
   }) async {
     addTearDown(value.dispose);
     addTearDown(navigation.dispose);
@@ -386,7 +461,7 @@ final class _ModalFixture {
                         key: ValueKey(scope),
                         state: data.state,
                         player: data.player,
-                        enabled: true,
+                        enabled: enabled,
                         canCancel: true,
                         onConfirm: () => confirms++,
                         onCancel: () => cancels++,

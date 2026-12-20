@@ -68,6 +68,22 @@ final class MapInteractionState {
   final ArtifactState? artifact;
   final MapViewMode viewMode;
 
+  bool get selectionCommandPending => [
+    movementPending,
+    actionDeck?.commandPending,
+    unitLogistics?.commandPending,
+    worker?.commandPending,
+    city?.commandPending,
+    production?.commandPending,
+    artifact?.commandPending,
+  ].contains(true);
+
+  bool get selectionCommandsReady =>
+      !selectionCommandPending && actionDeck?.loading != true;
+
+  bool get hasExclusiveOrder =>
+      actionDeck?.loading != true && actionDeck?.options?.activeOrder != null;
+
   MapInteractionState copyWith({
     MapHexCoordinate? selected,
     bool clearSelected = false,

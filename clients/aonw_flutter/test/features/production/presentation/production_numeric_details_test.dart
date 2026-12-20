@@ -44,7 +44,8 @@ void main() {
       await tester.pumpWidget(
         _app(ProductionBuildingDetails(option: base.option, effects: effects)),
       );
-      expect(find.text('3 → 5 (+2)'), findsOneWidget);
+      expect(find.text('3 → 5'), findsOneWidget);
+      expect(find.text('+2'), findsOneWidget);
       expect(find.text('+25.5% food stored after turn'), findsOneWidget);
       expect(
         find.text('+1 production per controlled river tile (max 3)'),
@@ -127,7 +128,7 @@ void main() {
       );
       expect(find.text('Workshop'), findsOneWidget);
       expect(find.byType(ProductionBuildingDetails), findsNothing);
-      expect(find.textContaining('cost:'), findsNothing);
+      expect(find.text('COST'), findsNothing);
       await tester.pumpWidget(
         app(
           const ProductionInspectionState(

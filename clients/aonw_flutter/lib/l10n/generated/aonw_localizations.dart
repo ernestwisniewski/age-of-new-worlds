@@ -2761,7 +2761,7 @@ abstract class AonwLocalizations {
   /// No description provided for @resourceText.
   ///
   /// In en, this message translates to:
-  /// **'{key, select, enabled{Enabled} gold{Gold} science{Science} stability{Stability} resources{Resources} victory{Victory} turn{Turn} close{Close details} treasury{Treasury} income{Income} cityIncome{City income} projectIncome{Project income} upkeep{Unit upkeep} netPerTurn{Per turn} freeUnits{Free units} paidUnits{Paid units} nextWorker{Next worker upkeep} activeResearch{Active research} overflow{Stored science} sources{Sources} baseOrder{Base order} buildings{Buildings} luxuries{Luxuries} technologies{Technologies} artifacts{Artifacts} wonders{Wonders} cities{Cities} population{Population} cohesion{Cohesion} conqueredCities{Conquered cities} warWeariness{War weariness} hegemony{Hegemony tax} relativeStanding{Relative standing} totalSources{Total sources} totalCosts{Total costs} stockpile{Stockpile} output{Output per turn} empty{No sources} score{Score} conquest{Conquest} domination{Domination} culture{Culture} holdTurns{Hold turns} remainingTurns{Remaining turns} turnLimit{Turn limit} submitted{Submitted} required{Required submissions} content{Content} stable{Stable} strained{Strained} unrest{Unrest} warning{Warning} negativeBalance{The treasury is negative.} deficitWithinThreeTurns{At the current income, the treasury will be negative within three turns.} shortage{Insufficient resources for unlocked units} victoryCritical{A victory condition is approaching.} leader{Leader} noVictory{No victory condition} goalCompact{Goal} scoreCapCompact{CAP} other{Resources}}'**
+  /// **'{key, select, enabled{Enabled} gold{Gold} science{Science} stability{Stability} resources{Resources} victory{Victory} turn{Turn} close{Close details} treasury{Treasury} income{Income} cityIncome{City income} projectIncome{Project income} upkeep{Unit upkeep} netPerTurn{Per turn} freeUnits{Free units} paidUnits{Paid units} nextWorker{Next worker upkeep} activeResearch{Active research} overflow{Stored science} sources{Sources} baseOrder{Base order} buildings{Buildings} luxuries{Luxuries} technologies{Technologies} artifacts{Artifacts} wonders{Wonders} cities{Cities} population{Population} cohesion{Cohesion} conqueredCities{Conquered cities} warWeariness{War weariness} hegemony{Hegemony tax} relativeStanding{Relative standing} totalSources{Total sources} totalCosts{Total costs} stockpile{Stockpile} output{Output per turn} empty{No sources} score{Score} conquest{Conquest} domination{Domination} culture{Culture} holdTurns{Hold turns} remainingTurns{Remaining turns} turnLimit{Turn limit} submitted{Submitted} required{Required submissions} content{Content} stable{Stable} strained{Strained} unrest{Unrest} warning{Warning} negativeBalance{The treasury is negative.} deficitWithinThreeTurns{At the current income, the treasury will be negative within three turns.} shortage{Insufficient resources for unlocked units} victoryCritical{A victory condition is approaching.} leader{Leader} noVictory{No victory condition} goalCompact{Goal} scoreCapCompact{CAP} summary{Summary} projects{Projects} wealth{Wealth} scienceTitle{Science and research} scienceRate{Science / turn} band{Current state} netStability{Net stability} costs{Costs} empireSize{Empire size} frontier{Frontier cohesion} hegemonyPressure{Hegemony pressure} other{Resources}}'**
   String resourceText(String key);
 
   /// No description provided for @automaticSave.
@@ -4398,6 +4398,102 @@ abstract class AonwLocalizations {
   /// **'active objective'**
   String get objectivesMenuDescriptorActiveObjective;
 
+  /// No description provided for @objectivesPanelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'OBJECTIVES'**
+  String get objectivesPanelTitle;
+
+  /// No description provided for @objectiveMicroTooltipLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Why'**
+  String get objectiveMicroTooltipLabel;
+
+  /// No description provided for @objectiveOverviewGuidanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ACTIVE OBJECTIVE'**
+  String get objectiveOverviewGuidanceLabel;
+
+  /// No description provided for @objectiveOverviewStrategicLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'URGENT'**
+  String get objectiveOverviewStrategicLabel;
+
+  /// No description provided for @objectiveOverviewScoreCatchUpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'SCORE PRESSURE'**
+  String get objectiveOverviewScoreCatchUpLabel;
+
+  /// No description provided for @objectiveOverviewScoreProtectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'DEFEND LEAD'**
+  String get objectiveOverviewScoreProtectLabel;
+
+  /// No description provided for @objectiveOverviewDominationHoldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'DOMINATION'**
+  String get objectiveOverviewDominationHoldLabel;
+
+  /// No description provided for @objectiveOverviewDominationThreatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'DOMINATION THREAT'**
+  String get objectiveOverviewDominationThreatLabel;
+
+  /// No description provided for @objectiveOverviewTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Top priority: {title}'**
+  String objectiveOverviewTitleLabel(String title);
+
+  /// No description provided for @objectiveOverviewProgressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress {progress}'**
+  String objectiveOverviewProgressLabel(String progress);
+
+  /// No description provided for @objectivePhaseFoundation.
+  ///
+  /// In en, this message translates to:
+  /// **'Foundation'**
+  String get objectivePhaseFoundation;
+
+  /// No description provided for @objectivePhaseExpansion.
+  ///
+  /// In en, this message translates to:
+  /// **'Expansion'**
+  String get objectivePhaseExpansion;
+
+  /// No description provided for @objectivePhasePressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Pressure'**
+  String get objectivePhasePressure;
+
+  /// No description provided for @objectivePhaseEndgame.
+  ///
+  /// In en, this message translates to:
+  /// **'Endgame'**
+  String get objectivePhaseEndgame;
+
+  /// No description provided for @objectiveBenefit.
+  ///
+  /// In en, this message translates to:
+  /// **'{task, select, chooseResearch{+ science tempo} foundCapital{+ production base} exploreNearby{+ better decisions} queueWorker{+ field development} improveFirstHex{+ stronger economy} foundSecondCity{+ empire scale} buildFirstBuilding{+ lasting city advantage} improveThreeHexes{+ stable income} foundThirdCity{+ map scale} exploreRegion{+ strategic plan} buildCombatForce{+ border security} raiseStability{+ steady growth} holdDomination{+ map victory} breakDominationHold{+ countdown stopped} holdScoreLead{+ score-cap win} overtakeScoreLeader{+ score-cap chance} secureMapObjective{+ objective rewards} breakMapObjectiveHold{+ denied objective} other{}}'**
+  String objectiveBenefit(String task);
+
+  /// No description provided for @objectiveExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'{task, select, chooseResearch{Research turns every following turn toward a specific development path.} foundCapital{The capital unlocks production, growth, and territorial reach.} exploreNearby{Early scouting helps choose city sites and avoid blind moves.} queueWorker{A worker turns good tiles into steady resource growth.} improveFirstHex{The first improvement shows which part of the city economy should grow fastest.} foundSecondCity{A second city increases production pace without waiting on one capital.} buildFirstBuilding{Buildings stay in the city and scale across many turns.} improveThreeHexes{Three improvements create a stable base for armies, research, or expansion.} foundThirdCity{A third city gives you a second development front and more decisions every turn.} exploreRegion{A wider map reveals rivals, strategic resources, and safe borders.} buildCombatForce{A steady screen protects settlers, workers, and developed cities.} raiseStability{Strained and unrest empires lose city growth and part of their yields until stability recovers.} holdDomination{Domination ends the game before the score cap if you hold the required map percentage for consecutive turns.} breakDominationHold{If a rival falls below the control threshold, their hold turns reset to zero.} holdScoreLead{The score cap decides the match when the turn limit passes, so the point lead must last to the end.} overtakeScoreLeader{Build cities, population, technologies, units, and improvements; if scores tie, the score cap ends in a draw.} secureMapObjective{Map objectives use triangle markers and grant their victory points or gold only after consecutive control.} breakMapObjectiveHold{Moving onto the objective with your own force contests control and resets the rival\'s progress.} other{}}'**
+  String objectiveExplanation(String task);
+
   /// No description provided for @objectiveChooseResearchTitle.
   ///
   /// In en, this message translates to:
@@ -4685,6 +4781,72 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'Movement mode'**
   String get modeBannerMoveTargetingTitle;
+
+  /// No description provided for @cityProductionAvailableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get cityProductionAvailableLabel;
+
+  /// No description provided for @cityProductionAvailableUnitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get cityProductionAvailableUnitLabel;
+
+  /// No description provided for @cityProductionCostShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{production} prod.'**
+  String cityProductionCostShort(int production);
+
+  /// No description provided for @cityProductionPaceShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{production} prod./turn'**
+  String cityProductionPaceShort(int production);
+
+  /// No description provided for @productionButtonLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'LOCKED'**
+  String get productionButtonLocked;
+
+  /// No description provided for @resourceBreakdownNextWorkerUpkeepValue.
+  ///
+  /// In en, this message translates to:
+  /// **'-{upkeep} gold/turn'**
+  String resourceBreakdownNextWorkerUpkeepValue(int upkeep);
+
+  /// No description provided for @combatModifierSource.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, terrain{terrain} fortification{fortification} technology{technology} counter{unit matchup} troopComposition{troop composition} veterancy{experience} other{—}}'**
+  String combatModifierSource(String kind);
+
+  /// No description provided for @combatPreviewAdvantageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why this forecast?'**
+  String get combatPreviewAdvantageTitle;
+
+  /// No description provided for @combatPreviewNoSourcesLine.
+  ///
+  /// In en, this message translates to:
+  /// **'No modifiers apply: base unit stats and the combat result decide this forecast.'**
+  String get combatPreviewNoSourcesLine;
+
+  /// No description provided for @unitDetailsMovementPerTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'{movement} tiles/turn'**
+  String unitDetailsMovementPerTurn(String movement);
+
+  /// No description provided for @modeBannerWorkerImproveTileInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the worker panel from the bottom toolbar. Select an improvement for this hex, then confirm construction.'**
+  String get modeBannerWorkerImproveTileInstruction;
 
   /// No description provided for @modeBannerAttackTargetingTitle.
   ///

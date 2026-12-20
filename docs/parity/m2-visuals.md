@@ -239,6 +239,8 @@ The [outcome comparison](../../tool/reference/capture_m2_outcome_test.dart.templ
 
 ## Technology selection and city panels
 
+The [popup comparison](m2-popups.md) shows the archived, previous and current views of the help menu, objectives, Workshop, combat preview and stability breakdown.
+
 The screenshots below cover the current Flutter views. The [archive test](../../tool/reference/capture_m2_technology_test.dart.template) checks the position of each of the 54 technology cards against the original catalog. The current client keeps a separate research action, a searchable production list and controls for locating the active and inspected technologies.
 
 | View | Phone | Desktop |
@@ -284,11 +286,13 @@ On macOS ARM64 we compared the compact dialog with the archived production modal
 
 ### Resource and combat popups
 
-[Resource details](../../clients/aonw_flutter/lib/features/resources/presentation/resource_breakdown.dart) share a framed surface across gold, science, stability, turn and victory. Portrait screens narrower than 520 logical pixels use a bottom sheet capped at 72% of the viewport height. Other layouts use a panel up to 330 × 380. The [resource tests](../../clients/aonw_flutter/test/features/resources/presentation/resource_breakdown_test.dart) exercise the details separately from the newer strategic inventory and trading controls.
+[Resource details](../../clients/aonw_flutter/lib/features/resources/presentation/resource_breakdown.dart) share a framed surface across gold, science, stability, resources, turn and victory. Portrait screens narrower than 520 logical pixels use a bottom sheet capped at 72% of the viewport height. On wider screens the strategic resource summary uses up to 430 × 560 logical pixels. The other breakdowns use up to 330 × 380.
 
-The [combat preview](../../clients/aonw_flutter/lib/features/combat/presentation/combat_preview_dialog.dart) restores the framed heading, separators, health rings and stat rows. The dialog grows to 680 logical pixels wide. The rings use disclosed current health. The forecast shows damage ranges supplied by the engine. A precise outcome requires combat resolution. The city capture decision and attack confirmation remain separate.
+The [phone sheet](../../clients/aonw_flutter/test/features/resources/presentation/goldens/inventory_summary_phone.png) and [desktop summary](../../clients/aonw_flutter/test/features/resources/presentation/goldens/inventory_summary_desktop.png) show the strategic resources disclosed to the player. City links use owned sources and allocations. The economy button opens the [full inventory](../../clients/aonw_flutter/test/features/resources/presentation/goldens/inventory_desktop.png) with inactive resources and trade details. The [navigation tests](../../clients/aonw_flutter/test/features/resources/presentation/strategic_resource_navigation_test.dart) cover selecting a city and opening diplomacy with a partner.
 
-Current client snapshots cover [phone resources](../../clients/aonw_flutter/test/features/resources/presentation/goldens/resources_phone.png), [desktop victory](../../clients/aonw_flutter/test/features/objectives/presentation/goldens/victory_guidance_desktop.png) and [Polish combat at 200% text](../../clients/aonw_flutter/test/features/map/presentation/widgets/goldens/attack_preview_landscape_pl_200.png). They guard against regressions within the client. A paired full-screen run with the archive is still needed for these dialogs.
+The [combat preview](../../clients/aonw_flutter/lib/features/combat/presentation/combat_preview_dialog.dart) shows localized unit types and countries, city names, health rings and stat rows. The dialog grows to 680 logical pixels wide. The rings use disclosed current health. The forecast shows damage ranges supplied by the engine. A precise outcome requires combat resolution. The city capture decision and attack confirmation remain separate. On short screens players can scroll the entire dialog to reach both actions. A new preview starts at the top.
+
+Current client snapshots cover [phone resources](../../clients/aonw_flutter/test/features/resources/presentation/goldens/resources_phone.png), [desktop victory](../../clients/aonw_flutter/test/features/objectives/presentation/goldens/victory_guidance_desktop.png) and Polish combat on a [phone](../../clients/aonw_flutter/test/features/map/presentation/widgets/goldens/attack_preview_phone_pl.png) and in [landscape at 200% text](../../clients/aonw_flutter/test/features/map/presentation/widgets/goldens/attack_preview_landscape_pl_200.png). They guard against regressions within the client. The [paired frames](m2-popups.md) isolate individual dialogs. Full-map comparisons with live player state remain separate.
 
 ## Animation and input
 

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_button.dart';
+import '../../../design_system/widgets/aonw_modal_heading.dart';
 import '../../../design_system/widgets/aonw_modal_surface.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
@@ -21,6 +23,7 @@ final class ResourceBreakdown extends StatelessWidget {
     required this.kind,
     required this.onClose,
     required this.onCity,
+    this.onOpenEconomy,
     super.key,
   });
 
@@ -28,15 +31,12 @@ final class ResourceBreakdown extends StatelessWidget {
   final ResourcePopup kind;
   final VoidCallback onClose;
   final ValueChanged<String>? onCity;
+  final VoidCallback? onOpenEconomy;
 
   Color get _accent => switch (kind) {
+    ResourcePopup.resources => AonwColorTokens.resourcesAccent,
     ResourcePopup.science => AonwColorTokens.scienceAccent,
-    ResourcePopup.stability => switch (player.economy.forecast.stability.band) {
-      PlayerStabilityBandView.content => AonwColorTokens.success,
-      PlayerStabilityBandView.stable => AonwColorTokens.brand,
-      PlayerStabilityBandView.strained => AonwColorTokens.warning,
-      PlayerStabilityBandView.unrest => AonwColorTokens.danger,
-    },
+    ResourcePopup.stability => _stabilityAccent,
     ResourcePopup.victory =>
       player.victory.status.critical
           ? AonwColorTokens.warning
@@ -44,12 +44,21 @@ final class ResourceBreakdown extends StatelessWidget {
     _ => AonwColorTokens.brand,
   };
 
+  Color get _stabilityAccent =>
+      switch (player.economy.forecast.stability.band) {
+        PlayerStabilityBandView.content => AonwColorTokens.success,
+        PlayerStabilityBandView.stable => AonwColorTokens.brand,
+        PlayerStabilityBandView.strained => AonwColorTokens.warning,
+        PlayerStabilityBandView.unrest => AonwColorTokens.danger,
+      };
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, bounds) {
       final sheet =
           bounds.maxWidth < 520 && bounds.maxHeight >= bounds.maxWidth;
       final panel = _panel(context, sheet);
+      final strategic = kind == ResourcePopup.resources;
       return SafeArea(
         child: Align(
           alignment: sheet ? Alignment.bottomCenter : Alignment.topRight,
@@ -59,8 +68,12 @@ final class ResourceBreakdown extends StatelessWidget {
                 : const EdgeInsets.fromLTRB(12, 50, 12, 0),
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxWidth: sheet ? bounds.maxWidth - 20 : 330,
-                maxHeight: sheet ? bounds.maxHeight * 0.72 : 380,
+                maxWidth: sheet
+                    ? bounds.maxWidth - 20
+                    : (strategic ? 430 : 330),
+                maxHeight: sheet
+                    ? bounds.maxHeight * 0.72
+                    : (strategic ? 560 : 380),
               ),
               child: sheet
                   ? _BreakdownSheet(onClose: onClose, child: panel)
@@ -74,7 +87,9 @@ final class ResourceBreakdown extends StatelessWidget {
 
   Widget _panel(BuildContext context, bool sheet) {
     final l10n = context.aonwL10n;
-    final title = l10n.resourceText(kind.name);
+    final title = l10n.resourceText(
+      kind == ResourcePopup.science ? 'scienceTitle' : kind.name,
+    );
     final accent = MediaQuery.highContrastOf(context)
         ? Theme.of(context).colorScheme.onSurface
         : _accent;
@@ -127,6 +142,10 @@ final class ResourceBreakdown extends StatelessWidget {
         ],
         _header(context, title, accent),
         const SizedBox(height: 8),
+        if (onOpenEconomy != null) ...[
+          _economyButton(context),
+          const SizedBox(height: 10),
+        ],
         if (kind == ResourcePopup.victory) ...[
           VictoryGuidanceCard(
             guidance: player.victory.guidance,
@@ -152,47 +171,40 @@ final class ResourceBreakdown extends StatelessWidget {
     );
   }
 
+  Widget _economyButton(BuildContext context) => AonwButton(
+    key: const ValueKey('open-strategic-economy'),
+    label: context.aonwL10n.resourceInventoryText('title'),
+    icon: ResourceIcon(
+      kind: ResourcePopup.resources,
+      color: Theme.of(context).colorScheme.onPrimary,
+      size: 16,
+    ),
+    onPressed: onOpenEconomy,
+  );
+
   Widget _header(BuildContext context, String title, Color accent) => Row(
     spacing: 7,
     children: [
       ResourceIcon(kind: kind, color: accent, size: 18),
       Expanded(
-        child: Row(
-          spacing: 7,
-          children: [
-            Flexible(
-              flex: 4,
-              child: Semantics(
-                header: true,
-                child: Text(title, style: _titleStyle(accent)),
-              ),
-            ),
-            Transform.rotate(
-              angle: math.pi / 4,
-              child: Container(
-                width: 4,
-                height: 4,
-                color: AonwColorTokens.brandLight.withAlpha(190),
-              ),
-            ),
-            Expanded(
-              flex: 3,
-              child: Container(
-                height: 1.2,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [accent.withAlpha(150), accent.withAlpha(0)],
-                  ),
-                ),
-              ),
-            ),
-          ],
+        child: AonwModalHeading(
+          label: title,
+          accent: accent,
+          compact: true,
+          wrap: true,
         ),
       ),
       IconButton(
         key: const ValueKey('close-resource-details'),
         tooltip: context.aonwL10n.resourceText('close'),
         autofocus: true,
+        style: IconButton.styleFrom(
+          minimumSize: const Size.square(30),
+          padding: EdgeInsets.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          backgroundColor: Colors.transparent,
+          side: BorderSide.none,
+        ),
         onPressed: onClose,
         icon: Container(
           width: 30,
@@ -209,24 +221,6 @@ final class ResourceBreakdown extends StatelessWidget {
           ),
         ),
       ),
-    ],
-  );
-  TextStyle _titleStyle(Color accent) => TextStyle(
-    color: Color.lerp(accent, AonwColorTokens.brandLight, 0.35),
-    fontFamily: AonwTypography.headingFamily,
-    fontSize: 11,
-    height: 1.05,
-    shadows: [
-      Shadow(
-        color: AonwColorTokens.background.withAlpha(235),
-        offset: const Offset(0, 1),
-      ),
-      Shadow(
-        color: AonwColorTokens.background.withAlpha(210),
-        blurRadius: 8,
-        offset: const Offset(0, 2),
-      ),
-      Shadow(color: accent.withAlpha(120), blurRadius: 12),
     ],
   );
 }

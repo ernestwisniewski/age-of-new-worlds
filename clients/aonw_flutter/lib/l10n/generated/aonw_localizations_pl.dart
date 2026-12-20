@@ -2848,8 +2848,8 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'turnLimit': 'Limit tur',
       'submitted': 'Zatwierdzono',
       'required': 'Wymagane zatwierdzenia',
-      'content': 'Zadowolenie',
-      'stable': 'Stabilność',
+      'content': 'Dobrobyt',
+      'stable': 'Stabilne',
       'strained': 'Napięcie',
       'unrest': 'Niepokoje',
       'warning': 'Ostrzeżenie',
@@ -2862,6 +2862,17 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'noVictory': 'Brak warunku zwycięstwa',
       'goalCompact': 'Cel',
       'scoreCapCompact': 'LIMIT',
+      'summary': 'Podsumowanie',
+      'projects': 'Projekty',
+      'wealth': 'Bogactwo',
+      'scienceTitle': 'Nauka i badania',
+      'scienceRate': 'Nauka / turę',
+      'band': 'Obecny stan',
+      'netStability': 'Stabilność netto',
+      'costs': 'Koszty',
+      'empireSize': 'Rozmiar imperium',
+      'frontier': 'Spójność pogranicza',
+      'hegemonyPressure': 'Presja hegemonii',
       'other': 'Zasoby',
     });
     return '$_temp0';
@@ -4641,6 +4652,121 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String get objectivesMenuDescriptorActiveObjective => 'aktywny cel';
 
   @override
+  String get objectivesPanelTitle => 'CELE';
+
+  @override
+  String get objectiveMicroTooltipLabel => 'Dlaczego';
+
+  @override
+  String get objectiveOverviewGuidanceLabel => 'AKTYWNY CEL';
+
+  @override
+  String get objectiveOverviewStrategicLabel => 'PILNE';
+
+  @override
+  String get objectiveOverviewScoreCatchUpLabel => 'PRESJA PUNKTÓW';
+
+  @override
+  String get objectiveOverviewScoreProtectLabel => 'OBRONA PROWADZENIA';
+
+  @override
+  String get objectiveOverviewDominationHoldLabel => 'DOMINACJA';
+
+  @override
+  String get objectiveOverviewDominationThreatLabel => 'ZAGROŻENIE DOMINACJĄ';
+
+  @override
+  String objectiveOverviewTitleLabel(String title) {
+    return 'Najważniejsze: $title';
+  }
+
+  @override
+  String objectiveOverviewProgressLabel(String progress) {
+    return 'Postęp $progress';
+  }
+
+  @override
+  String get objectivePhaseFoundation => 'Fundament';
+
+  @override
+  String get objectivePhaseExpansion => 'Ekspansja';
+
+  @override
+  String get objectivePhasePressure => 'Presja';
+
+  @override
+  String get objectivePhaseEndgame => 'Finał';
+
+  @override
+  String objectiveBenefit(String task) {
+    String _temp0 = intl.Intl.selectLogic(task, {
+      'chooseResearch': '+ tempo nauki',
+      'foundCapital': '+ baza produkcji',
+      'exploreNearby': '+ lepsze decyzje',
+      'queueWorker': '+ rozwój pól',
+      'improveFirstHex': '+ mocniejsza ekonomia',
+      'foundSecondCity': '+ skala imperium',
+      'buildFirstBuilding': '+ trwała przewaga miasta',
+      'improveThreeHexes': '+ stabilny przychód',
+      'foundThirdCity': '+ skala mapowa',
+      'exploreRegion': '+ plan strategiczny',
+      'buildCombatForce': '+ bezpieczeństwo granic',
+      'raiseStability': '+ stabilny wzrost',
+      'holdDomination': '+ zwycięstwo mapowe',
+      'breakDominationHold': '+ zatrzymane odliczanie',
+      'holdScoreLead': '+ zwycięstwo punktowe',
+      'overtakeScoreLeader': '+ szansa na zwycięstwo',
+      'secureMapObjective': '+ nagrody celu',
+      'breakMapObjectiveHold': '+ zablokowany cel',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String objectiveExplanation(String task) {
+    String _temp0 = intl.Intl.selectLogic(task, {
+      'chooseResearch':
+          'Badania zmieniają każdą kolejną turę w konkretny kierunek rozwoju.',
+      'foundCapital':
+          'Stolica uruchamia produkcję, wzrost i zasięg terytorium.',
+      'exploreNearby':
+          'Wczesne rozpoznanie pomaga wybrać miejsca pod miasta i uniknąć ślepych ruchów.',
+      'queueWorker': 'Robotnik zamienia dobre pola w stały przyrost zasobów.',
+      'improveFirstHex':
+          'Pierwsze ulepszenie pokazuje, która ekonomia miasta ma rosnąć najszybciej.',
+      'foundSecondCity':
+          'Drugie miasto zwiększa tempo produkcji bez czekania na jedną stolicę.',
+      'buildFirstBuilding':
+          'Budynki zostają w mieście i skalują się przez wiele tur.',
+      'improveThreeHexes':
+          'Trzy ulepszenia tworzą stabilną bazę pod wojsko, badania lub ekspansję.',
+      'foundThirdCity':
+          'Trzecie miasto daje drugi front rozwoju i więcej decyzji co turę.',
+      'exploreRegion':
+          'Szersza mapa odsłania rywali, zasoby strategiczne i bezpieczne granice.',
+      'buildCombatForce':
+          'Stała osłona chroni osadników, robotników i rozwinięte miasta.',
+      'raiseStability':
+          'Przeciążone i niespokojne imperia tracą wzrost miast i część dochodów, dopóki stabilność nie wróci.',
+      'holdDomination':
+          'Utrzymaj wymagany udział w mapie przez kolejne tury, aby wygrać przez dominację.',
+      'breakDominationHold':
+          'Gdy kontrola rywala spadnie poniżej progu, odliczanie do dominacji zacznie się od nowa.',
+      'holdScoreLead':
+          'Po upływie limitu tur o zwycięstwie decyduje wynik punktowy. Utrzymaj prowadzenie do końca.',
+      'overtakeScoreLeader':
+          'Rozwijaj miasta, technologie, jednostki i ulepszenia. Remis punktowy w ostatniej turze oznacza remis w grze.',
+      'secureMapObjective':
+          'Cele mapowe mają trójkątne znaczniki i dają punkty zwycięstwa albo złoto dopiero po kolejnych turach kontroli.',
+      'breakMapObjectiveHold':
+          'Własna jednostka na celu kontestuje kontrolę i resetuje postęp rywala.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get objectiveChooseResearchTitle => 'Wybierz badania';
 
   @override
@@ -4828,6 +4954,60 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String get modeBannerMoveTargetingTitle => 'Tryb ruchu';
+
+  @override
+  String get cityProductionAvailableLabel => 'Dostępny';
+
+  @override
+  String get cityProductionAvailableUnitLabel => 'Dostępna';
+
+  @override
+  String cityProductionCostShort(int production) {
+    return '$production prod.';
+  }
+
+  @override
+  String cityProductionPaceShort(int production) {
+    return '$production prod./turę';
+  }
+
+  @override
+  String get productionButtonLocked => 'NIEDOSTĘPNE';
+
+  @override
+  String resourceBreakdownNextWorkerUpkeepValue(int upkeep) {
+    return '-$upkeep złota/turę';
+  }
+
+  @override
+  String combatModifierSource(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'terrain': 'teren',
+      'fortification': 'fortyfikacje',
+      'technology': 'technologia',
+      'counter': 'typ przeciwnika',
+      'troopComposition': 'skład oddziału',
+      'veterancy': 'doświadczenie',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get combatPreviewAdvantageTitle => 'Dlaczego tak?';
+
+  @override
+  String get combatPreviewNoSourcesLine =>
+      'Brak modyfikatorów: decydują bazowe statystyki jednostek i wynik walki.';
+
+  @override
+  String unitDetailsMovementPerTurn(String movement) {
+    return '$movement pola/turę';
+  }
+
+  @override
+  String get modeBannerWorkerImproveTileInstruction =>
+      'Na dolnym pasku otwórz panel robotnika. Wybierz ulepszenie tego pola i zatwierdź budowę.';
 
   @override
   String get modeBannerAttackTargetingTitle => 'Atak';

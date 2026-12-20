@@ -530,7 +530,7 @@
   "mapCityGrowthDescription": "Pokazuj odkryte pola poza terytorium znanych miast.",
   "resourceTurnsCompact": "{turns}T",
   "@resourceTurnsCompact": {"placeholders": {"turns": {"type": "int"}}},
-  "resourceText": "{key, select, enabled{Włączone} gold{Złoto} science{Nauka} stability{Stabilność} resources{Zasoby} victory{Zwycięstwo} turn{Tura} close{Zamknij szczegóły} treasury{Skarbiec} income{Przychód} cityIncome{Przychód miast} projectIncome{Przychód projektów} upkeep{Utrzymanie jednostek} netPerTurn{Na turę} freeUnits{Darmowe jednostki} paidUnits{Płatne jednostki} nextWorker{Utrzymanie następnego robotnika} activeResearch{Aktywne badanie} overflow{Zgromadzona nauka} sources{Źródła} baseOrder{Porządek bazowy} buildings{Budynki} luxuries{Dobra luksusowe} technologies{Technologie} artifacts{Artefakty} wonders{Cuda} cities{Miasta} population{Populacja} cohesion{Spójność} conqueredCities{Podbite miasta} warWeariness{Zmęczenie wojną} hegemony{Podatek hegemonii} relativeStanding{Pozycja względna} totalSources{Suma źródeł} totalCosts{Suma kosztów} stockpile{Zapasy} output{Produkcja na turę} empty{Brak źródeł} score{Wynik} conquest{Podbój} domination{Dominacja} culture{Kultura} holdTurns{Tury utrzymania} remainingTurns{Pozostałe tury} turnLimit{Limit tur} submitted{Zatwierdzono} required{Wymagane zatwierdzenia} content{Zadowolenie} stable{Stabilność} strained{Napięcie} unrest{Niepokoje} warning{Ostrzeżenie} negativeBalance{Skarbiec ma ujemne saldo.} deficitWithinThreeTurns{Przy obecnym dochodzie skarbiec będzie miał ujemne saldo w ciągu trzech tur.} shortage{Brakuje zasobów dla odblokowanych jednostek} victoryCritical{Zbliża się rozstrzygnięcie warunku zwycięstwa.} leader{Lider} noVictory{Brak warunku zwycięstwa} goalCompact{Cel} scoreCapCompact{LIMIT} other{Zasoby}}",
+  "resourceText": "{key, select, enabled{Włączone} gold{Złoto} science{Nauka} stability{Stabilność} resources{Zasoby} victory{Zwycięstwo} turn{Tura} close{Zamknij szczegóły} treasury{Skarbiec} income{Przychód} cityIncome{Przychód miast} projectIncome{Przychód projektów} upkeep{Utrzymanie jednostek} netPerTurn{Na turę} freeUnits{Darmowe jednostki} paidUnits{Płatne jednostki} nextWorker{Utrzymanie następnego robotnika} activeResearch{Aktywne badanie} overflow{Zgromadzona nauka} sources{Źródła} baseOrder{Porządek bazowy} buildings{Budynki} luxuries{Dobra luksusowe} technologies{Technologie} artifacts{Artefakty} wonders{Cuda} cities{Miasta} population{Populacja} cohesion{Spójność} conqueredCities{Podbite miasta} warWeariness{Zmęczenie wojną} hegemony{Podatek hegemonii} relativeStanding{Pozycja względna} totalSources{Suma źródeł} totalCosts{Suma kosztów} stockpile{Zapasy} output{Produkcja na turę} empty{Brak źródeł} score{Wynik} conquest{Podbój} domination{Dominacja} culture{Kultura} holdTurns{Tury utrzymania} remainingTurns{Pozostałe tury} turnLimit{Limit tur} submitted{Zatwierdzono} required{Wymagane zatwierdzenia} content{Dobrobyt} stable{Stabilne} strained{Napięcie} unrest{Niepokoje} warning{Ostrzeżenie} negativeBalance{Skarbiec ma ujemne saldo.} deficitWithinThreeTurns{Przy obecnym dochodzie skarbiec będzie miał ujemne saldo w ciągu trzech tur.} shortage{Brakuje zasobów dla odblokowanych jednostek} victoryCritical{Zbliża się rozstrzygnięcie warunku zwycięstwa.} leader{Lider} noVictory{Brak warunku zwycięstwa} goalCompact{Cel} scoreCapCompact{LIMIT} summary{Podsumowanie} projects{Projekty} wealth{Bogactwo} scienceTitle{Nauka i badania} scienceRate{Nauka / turę} band{Obecny stan} netStability{Stabilność netto} costs{Koszty} empireSize{Rozmiar imperium} frontier{Spójność pogranicza} hegemonyPressure{Presja hegemonii} other{Zasoby}}",
   "@resourceText": {
     "placeholders": {
       "key": {
@@ -1186,6 +1186,22 @@
   "objectivesMenuDescriptorScoreLead": "obrona prowadzenia",
   "objectivesMenuDescriptorScorePressure": "presja punktów",
   "objectivesMenuDescriptorActiveObjective": "aktywny cel",
+  "objectivesPanelTitle": "CELE",
+  "objectiveMicroTooltipLabel": "Dlaczego",
+  "objectiveOverviewGuidanceLabel": "AKTYWNY CEL",
+  "objectiveOverviewStrategicLabel": "PILNE",
+  "objectiveOverviewScoreCatchUpLabel": "PRESJA PUNKTÓW",
+  "objectiveOverviewScoreProtectLabel": "OBRONA PROWADZENIA",
+  "objectiveOverviewDominationHoldLabel": "DOMINACJA",
+  "objectiveOverviewDominationThreatLabel": "ZAGROŻENIE DOMINACJĄ",
+  "objectiveOverviewTitleLabel": "Najważniejsze: {title}",
+  "objectiveOverviewProgressLabel": "Postęp {progress}",
+  "objectivePhaseFoundation": "Fundament",
+  "objectivePhaseExpansion": "Ekspansja",
+  "objectivePhasePressure": "Presja",
+  "objectivePhaseEndgame": "Finał",
+  "objectiveBenefit": "{task, select, chooseResearch{+ tempo nauki} foundCapital{+ baza produkcji} exploreNearby{+ lepsze decyzje} queueWorker{+ rozwój pól} improveFirstHex{+ mocniejsza ekonomia} foundSecondCity{+ skala imperium} buildFirstBuilding{+ trwała przewaga miasta} improveThreeHexes{+ stabilny przychód} foundThirdCity{+ skala mapowa} exploreRegion{+ plan strategiczny} buildCombatForce{+ bezpieczeństwo granic} raiseStability{+ stabilny wzrost} holdDomination{+ zwycięstwo mapowe} breakDominationHold{+ zatrzymane odliczanie} holdScoreLead{+ zwycięstwo punktowe} overtakeScoreLeader{+ szansa na zwycięstwo} secureMapObjective{+ nagrody celu} breakMapObjectiveHold{+ zablokowany cel} other{}}",
+  "objectiveExplanation": "{task, select, chooseResearch{Badania zmieniają każdą kolejną turę w konkretny kierunek rozwoju.} foundCapital{Stolica uruchamia produkcję, wzrost i zasięg terytorium.} exploreNearby{Wczesne rozpoznanie pomaga wybrać miejsca pod miasta i uniknąć ślepych ruchów.} queueWorker{Robotnik zamienia dobre pola w stały przyrost zasobów.} improveFirstHex{Pierwsze ulepszenie pokazuje, która ekonomia miasta ma rosnąć najszybciej.} foundSecondCity{Drugie miasto zwiększa tempo produkcji bez czekania na jedną stolicę.} buildFirstBuilding{Budynki zostają w mieście i skalują się przez wiele tur.} improveThreeHexes{Trzy ulepszenia tworzą stabilną bazę pod wojsko, badania lub ekspansję.} foundThirdCity{Trzecie miasto daje drugi front rozwoju i więcej decyzji co turę.} exploreRegion{Szersza mapa odsłania rywali, zasoby strategiczne i bezpieczne granice.} buildCombatForce{Stała osłona chroni osadników, robotników i rozwinięte miasta.} raiseStability{Przeciążone i niespokojne imperia tracą wzrost miast i część dochodów, dopóki stabilność nie wróci.} holdDomination{Utrzymaj wymagany udział w mapie przez kolejne tury, aby wygrać przez dominację.} breakDominationHold{Gdy kontrola rywala spadnie poniżej progu, odliczanie do dominacji zacznie się od nowa.} holdScoreLead{Po upływie limitu tur o zwycięstwie decyduje wynik punktowy. Utrzymaj prowadzenie do końca.} overtakeScoreLeader{Rozwijaj miasta, technologie, jednostki i ulepszenia. Remis punktowy w ostatniej turze oznacza remis w grze.} secureMapObjective{Cele mapowe mają trójkątne znaczniki i dają punkty zwycięstwa albo złoto dopiero po kolejnych turach kontroli.} breakMapObjectiveHold{Własna jednostka na celu kontestuje kontrolę i resetuje postęp rywala.} other{}}",
   "objectiveChooseResearchTitle": "Wybierz badania",
   "objectiveChooseResearchHint": "Nadaj kierunek rozwoju, zanim minie pierwsza tura.",
   "objectiveFoundCapitalTitle": "Załóż pierwsze miasto",
@@ -1234,6 +1250,45 @@
   "firstTurnTutorialPopupSubtitle": "Przewodnik po pierwszych turach",
   "researchImprovementName": "{value, select, farm{Farma} riverFarm{Farma rzeczna} mine{Kopalnia} lumberMill{Tartak} pasture{Pastwisko} camp{Obóz} quarry{Kamieniołom} fishingBoats{Łodzie rybackie} orchard{Sad} plantation{Plantacja} vineyard{Winnica} tradingPost{Faktoria} prospectorCamp{Obóz poszukiwaczy} horseRanch{Stadnina} pearlDivers{Poławiacze pereł} coalShaft{Szyb węglowy} oilWell{Szyb naftowy} bauxiteMine{Kopalnia boksytu} uraniumMine{Kopalnia uranu} other{{value}}}",
   "modeBannerMoveTargetingTitle": "Tryb ruchu",
+  "cityProductionAvailableLabel": "Dostępny",
+  "cityProductionAvailableUnitLabel": "Dostępna",
+  "cityProductionCostShort": "{production} prod.",
+  "@cityProductionCostShort": {
+    "placeholders": {
+      "production": {
+        "type": "int"
+      }
+    }
+  },
+  "cityProductionPaceShort": "{production} prod./turę",
+  "@cityProductionPaceShort": {
+    "placeholders": {
+      "production": {
+        "type": "int"
+      }
+    }
+  },
+  "productionButtonLocked": "NIEDOSTĘPNE",
+  "resourceBreakdownNextWorkerUpkeepValue": "-{upkeep} złota/turę",
+  "@resourceBreakdownNextWorkerUpkeepValue": {
+    "placeholders": {
+      "upkeep": {
+        "type": "int"
+      }
+    }
+  },
+  "combatModifierSource": "{kind, select, terrain{teren} fortification{fortyfikacje} technology{technologia} counter{typ przeciwnika} troopComposition{skład oddziału} veterancy{doświadczenie} other{—}}",
+  "combatPreviewAdvantageTitle": "Dlaczego tak?",
+  "combatPreviewNoSourcesLine": "Brak modyfikatorów: decydują bazowe statystyki jednostek i wynik walki.",
+  "unitDetailsMovementPerTurn": "{movement} pola/turę",
+  "@unitDetailsMovementPerTurn": {
+    "placeholders": {
+      "movement": {
+        "type": "String"
+      }
+    }
+  },
+  "modeBannerWorkerImproveTileInstruction": "Na dolnym pasku otwórz panel robotnika. Wybierz ulepszenie tego pola i zatwierdź budowę.",
   "modeBannerAttackTargetingTitle": "Atak",
   "technologyEraFoundation": "Podstawy",
   "technologyEraSettlement": "Osadnictwo",
