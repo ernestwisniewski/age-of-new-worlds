@@ -11,10 +11,11 @@ List<ResourceSection> _scienceSections(
   };
   return [
     (
-      title: l10n.technologyDetailsStatus,
+      title: l10n.resourceText('summary'),
       lines: [
-        _amount(l10n, 'science', research.sciencePerTurn),
-        ResourceLine(_detail(l10n, 'overflow', research.scienceOverflow)),
+        _amount(l10n, 'scienceRate', research.sciencePerTurn),
+        if (research.scienceOverflow != 0)
+          ResourceLine(_detail(l10n, 'overflow', research.scienceOverflow)),
         if (research.activeTechnologyId case final technology?) ...[
           ResourceLine(
             _detail(l10n, 'activeResearch', l10n.technologyName(technology)),

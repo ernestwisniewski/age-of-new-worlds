@@ -43,8 +43,10 @@ void main() {
             findsOneWidget,
           );
           expect(find.text('999'), findsOneWidget);
-          expect(find.byType(ResourceBreakdownCard), findsNWidgets(3));
-          final source = find.text('+4');
+          expect(find.byType(ResourceBreakdownCard), findsNWidgets(4));
+          expect(find.text('City income'), findsOneWidget);
+          expect(find.text('Projects'), findsNWidgets(2));
+          final source = find.text('Warsaw: Wealth');
           await tester.ensureVisible(source);
           await tester.pumpAndSettle();
           await tester.tap(source);

@@ -20,7 +20,8 @@ void main() {
       final cities = <String>[];
       await _pumpInventory(tester, onCity: cities.add, openDetails: false);
       final panel = find.byKey(const ValueKey('resource-details-resources'));
-      expect(tester.getRect(panel).width, 330);
+      expect(tester.getRect(panel).width, 430);
+      expect(tester.getRect(panel).height, lessThanOrEqualTo(560));
       expect(tester.getRect(panel).topRight, const Offset(1012, 50));
       expect(
         find.byKey(const ValueKey('strategic-inventory-scroll')),

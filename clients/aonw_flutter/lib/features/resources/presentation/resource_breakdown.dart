@@ -58,6 +58,7 @@ final class ResourceBreakdown extends StatelessWidget {
       final sheet =
           bounds.maxWidth < 520 && bounds.maxHeight >= bounds.maxWidth;
       final panel = _panel(context, sheet);
+      final strategic = kind == ResourcePopup.resources;
       return SafeArea(
         child: Align(
           alignment: sheet ? Alignment.bottomCenter : Alignment.topRight,
@@ -67,8 +68,12 @@ final class ResourceBreakdown extends StatelessWidget {
                 : const EdgeInsets.fromLTRB(12, 50, 12, 0),
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxWidth: sheet ? bounds.maxWidth - 20 : 330,
-                maxHeight: sheet ? bounds.maxHeight * 0.72 : 380,
+                maxWidth: sheet
+                    ? bounds.maxWidth - 20
+                    : (strategic ? 430 : 330),
+                maxHeight: sheet
+                    ? bounds.maxHeight * 0.72
+                    : (strategic ? 560 : 380),
               ),
               child: sheet
                   ? _BreakdownSheet(onClose: onClose, child: panel)
@@ -82,7 +87,9 @@ final class ResourceBreakdown extends StatelessWidget {
 
   Widget _panel(BuildContext context, bool sheet) {
     final l10n = context.aonwL10n;
-    final title = l10n.resourceText(kind.name);
+    final title = l10n.resourceText(
+      kind == ResourcePopup.science ? 'scienceTitle' : kind.name,
+    );
     final accent = MediaQuery.highContrastOf(context)
         ? Theme.of(context).colorScheme.onSurface
         : _accent;
@@ -191,6 +198,13 @@ final class ResourceBreakdown extends StatelessWidget {
         key: const ValueKey('close-resource-details'),
         tooltip: context.aonwL10n.resourceText('close'),
         autofocus: true,
+        style: IconButton.styleFrom(
+          minimumSize: const Size.square(30),
+          padding: EdgeInsets.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          backgroundColor: Colors.transparent,
+          side: BorderSide.none,
+        ),
         onPressed: onClose,
         icon: Container(
           width: 30,
