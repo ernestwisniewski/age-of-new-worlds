@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_modal_heading.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../../design_system/widgets/aonw_toolbar_button.dart';
 import '../../../l10n/l10n.dart';
@@ -10,6 +11,7 @@ import '../application/city_state.dart';
 import '../read_model/city_view.dart';
 import 'city_copy.dart';
 import 'city_economy_copy.dart';
+import 'city_economy_widgets.dart';
 import 'city_founding_confirmation.dart';
 import 'city_summary.dart';
 
@@ -167,9 +169,22 @@ final class CitySelectionPanel extends StatelessWidget {
       owner: owner,
       economy: state.inspection?.economy,
     ),
-    null => Text(
-      CityCopy.of(context).text(CityText.foundingTitle),
-      style: Theme.of(context).textTheme.titleMedium,
+    null => Row(
+      children: [
+        const AonwToolbarIcon(
+          AonwToolbarIconData.flag,
+          size: 20,
+          color: AonwColorTokens.success,
+        ),
+        const SizedBox(width: AonwSpacing.sm),
+        Expanded(
+          child: AonwModalHeading(
+            label: CityCopy.of(context).text(CityText.foundingTitle),
+            accent: AonwColorTokens.brand,
+            wrap: true,
+          ),
+        ),
+      ],
     ),
   };
 
@@ -213,20 +228,12 @@ final class _FoundingEditor extends StatelessWidget {
           '${copy.text(CityText.foundingSelection)}: '
           '${state.foundingSelection.length}/'
           '${options.requiredControlledHexes}',
+          style: AonwTextStyles.bodyStrong,
         ),
         Wrap(
           spacing: AonwSpacing.xs,
           runSpacing: AonwSpacing.xs,
-          children: [
-            for (final coordinate in choices)
-              FilterChip(
-                label: Text('${coordinate.col}, ${coordinate.row}'),
-                selected: state.foundingSelection.contains(coordinate),
-                onSelected: enabled && !state.loading
-                    ? (_) => onToggle(coordinate)
-                    : null,
-              ),
-          ],
+          children: [for (final coordinate in choices) _tile(coordinate)],
         ),
         if (showActions)
           CityFoundingConfirmation(
@@ -236,6 +243,24 @@ final class _FoundingEditor extends StatelessWidget {
             onCancel: onCancel,
           ),
       ],
+    );
+  }
+
+  Widget _tile(MapHexCoordinate coordinate) {
+    final selected = state.foundingSelection.contains(coordinate);
+    final accent = selected ? AonwColorTokens.success : AonwColorTokens.brand;
+    return FilterChip(
+      label: Text('${coordinate.col}, ${coordinate.row}'),
+      labelStyle: AonwTextStyles.bodyStrong,
+      selected: selected,
+      backgroundColor: AonwColorTokens.chipSurface,
+      selectedColor: AonwColorTokens.successSubtle,
+      checkmarkColor: AonwColorTokens.successLight,
+      side: BorderSide(color: accent.withAlpha(selected ? 190 : 95)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+      onSelected: enabled && !state.loading
+          ? (_) => onToggle(coordinate)
+          : null,
     );
   }
 }
@@ -275,16 +300,23 @@ final class _OwnedCityInspection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          '${copy.text(CityText.cityYield)}: '
-          '${copy.text(CityText.food)} ${cityYield.food}, '
-          '${copy.text(CityText.production)} ${cityYield.production}, '
-          '${copy.text(CityText.gold)} ${cityYield.gold}, '
-          '${copy.text(CityText.defense)} ${cityYield.defense}',
+        Wrap(
+          spacing: AonwSpacing.sm,
+          runSpacing: AonwSpacing.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              copy.text(CityText.cityYield),
+              style: AonwTextStyles.sectionHeader,
+            ),
+            CityYieldValues(value: cityYield),
+          ],
         ),
+        const SizedBox(height: AonwSpacing.xs),
         Text(
           '${copy.text(CityText.workedHexes)}: '
           '${worked.selectedHexes.length}/${worked.limit}',
+          style: AonwTextStyles.body,
         ),
         _CityManagementControls(
           mode: state.managementMode,
@@ -402,7 +434,12 @@ final class _CityManagementControls extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(copy.text(hint)),
+          Text(
+            copy.text(hint),
+            style: AonwTextStyles.bodyStrong.copyWith(
+              color: AonwColorTokens.brandLight,
+            ),
+          ),
           if (showActions)
             OutlinedButton.icon(
               key: const ValueKey('cancel-city-management'),

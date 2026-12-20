@@ -237,7 +237,20 @@ The [diplomacy comparison](../../tool/reference/capture_m2_diplomacy_test.dart.t
 
 The [outcome comparison](../../tool/reference/capture_m2_outcome_test.dart.template) renders three complete score results at normal text scale. All 2,411,592 pixels matched across the [Polish victory](../../clients/aonw_flutter/test/features/objectives/presentation/goldens/outcome_phone.png) at 390 × 844, [German defeat](../../clients/aonw_flutter/test/features/objectives/presentation/goldens/outcome_tablet.png) at 1024 × 768 and [English draw](../../clients/aonw_flutter/test/features/objectives/presentation/goldens/outcome_desktop.png) at 1440 × 900. The [large text fixture](../../clients/aonw_flutter/test/features/objectives/presentation/goldens/outcome_large_text.png) checks the current client separately.
 
+## Technology selection and city panels
+
+The screenshots below cover the current Flutter views. The [archive test](../../tool/reference/capture_m2_technology_test.dart.template) checks the position of each of the 54 technology cards against the original catalog. The current client keeps a separate research action, a searchable production list and controls for locating the active and inspected technologies.
+
+| View | Phone | Desktop |
+| --- | --- | --- |
+| Recommended research | [Polish](../../clients/aonw_flutter/test/features/research/presentation/goldens/recommendations_pl.png) | [English](../../clients/aonw_flutter/test/features/research/presentation/goldens/recommendations_en.png) |
+| Technology tree | [Opening branch](../../clients/aonw_flutter/test/features/research/presentation/goldens/tree_390.png) | [Opening branch](../../clients/aonw_flutter/test/features/research/presentation/goldens/tree_1440.png) |
+| Founding a city | [Polish at 200%](../../clients/aonw_flutter/test/features/map/presentation/widgets/goldens/decision_dock_founding_phone_pl_200.png) | [English](../../clients/aonw_flutter/test/features/map/presentation/widgets/goldens/decision_dock_founding_desktop.png) |
+| Completed buildings and wonders | [Polish](../../clients/aonw_flutter/test/features/cities/presentation/goldens/city_structures_phone.png) | [English](../../clients/aonw_flutter/test/features/cities/presentation/goldens/city_structures_desktop.png) |
+
 ## Technology details
+
+The comparison loads matching fixtures for Linux and Apple Silicon so both sides use the same platform's text rendering.
 
 The [archived Agriculture panel](../../tool/reference/capture_m2_technology_test.dart.template) and [current details](../../clients/aonw_flutter/test/features/research/presentation/technology_details_test.dart) share a controlled layout fixture with Farm and River Farm, 3 of 12 science, three turns remaining, no passive effects and no boost. Each heading and diamond matched all 4,312 pixels. Each era caption matched all 2,926 pixels. The body covers the description, progress, science icon, requirements, unlocks and empty effect and boost rows.
 

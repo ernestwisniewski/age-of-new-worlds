@@ -29,6 +29,13 @@ void main() {
       founding: false,
     ),
     (
+      name: 'founding_phone_pl_200',
+      size: const Size(390, 844),
+      locale: const Locale('pl'),
+      scale: 2.0,
+      founding: true,
+    ),
+    (
       name: 'founding_desktop',
       size: const Size(1440, 900),
       locale: const Locale('en'),
