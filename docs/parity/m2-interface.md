@@ -144,6 +144,8 @@ The [gear panel](m2-visuals.md#quick-options) groups the view selector, grid, el
 
 With a gamepad, press the left stick to focus the menu, move down to the gear and press A. B dismisses the panel without clearing the selected unit. Escape, system Back and a tap outside the panel also dismiss it. The [gamepad tests](../../clients/aonw_flutter/test/features/map/presentation/widgets/map_hud_gamepad_test.dart) check that a preference change leaves the turn and selection intact.
 
+The [popup captures](m2-popups.md#help-and-objectives) compare the menu, movement and automation cards, and active goals. On short screens the objectives panel opens below the horizontal row of map actions so the close button remains reachable.
+
 The [help menu](../../clients/aonw_flutter/lib/features/onboarding/presentation/map_hint_menu.dart) counts a minimized tutorial, the current map instruction and minimized research or diplomacy notices. At the opening, the two entries are the minimized tutorial and movement. A completed or disabled tutorial no longer contributes to the badge. The tutorial and automatic turn shortcuts are always available. Restoring a notice uses its existing local inbox. Only the explicit automation toggle changes the setting.
 
 The [map instruction](../../clients/aonw_flutter/lib/features/onboarding/presentation/map_hint_mode.dart) follows the active selection. A combat preview takes priority over movement even when the player selected the enemy directly. Worked hexes and expansion have separate instructions, as do trade routes and one-way travel. The worker hint appears only when the toolbar can offer improvements for the selected worker at the current revision.
