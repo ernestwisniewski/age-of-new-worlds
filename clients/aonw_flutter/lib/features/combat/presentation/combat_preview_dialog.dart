@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_button.dart';
 import '../../../design_system/widgets/aonw_gold_divider.dart';
-import '../../../design_system/widgets/aonw_icon_button.dart';
+import '../../../design_system/widgets/aonw_modal_heading.dart';
 import '../../../design_system/widgets/aonw_modal_surface.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
@@ -87,35 +87,43 @@ final class CombatPreviewDialog extends StatelessWidget {
         explicitChildNodes: true,
         label: context.aonwL10n.turnText('combatConfirm'),
         liveRegion: true,
-        child: AonwModalSurface(child: _dialogContent(context)),
+        child: AonwModalSurface(child: LayoutBuilder(builder: _dialogContent)),
       ),
     ),
   );
 
-  Widget _dialogContent(BuildContext context) {
+  Widget _dialogContent(BuildContext context, BoxConstraints bounds) {
     final preview = state.preview;
     final card = preview == null
         ? null
         : CombatForecastCard(preview: preview, player: player);
-    return Column(
+    // On very short screens the two rows of scaled buttons can occupy the
+    // entire viewport. Keep every control reachable in one scroll view.
+    final short =
+        bounds.maxHeight < 120 + MediaQuery.textScalerOf(context).scale(96);
+    final body = Padding(
+      padding: const EdgeInsets.all(14),
+      child: _body(context, card),
+    );
+    final content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _header(context, card?.subtitle(context)),
+        // The archive uses corner diamonds from 360 px including the frame.
+        _header(context, card?.subtitle(context), bounds.maxWidth >= 356),
         const AonwGoldDivider(),
-        Flexible(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(14),
-            child: _body(context, card),
-          ),
-        ),
+        if (short)
+          body
+        else
+          Flexible(child: SingleChildScrollView(child: body)),
         const AonwGoldDivider(),
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
-          child: _actions(context),
+          child: Center(child: _actions(context)),
         ),
       ],
     );
+    return short ? SingleChildScrollView(child: content) : content;
   }
 
   Widget _body(BuildContext context, CombatForecastCard? card) => Column(
@@ -130,56 +138,75 @@ final class CombatPreviewDialog extends StatelessWidget {
         showConfirmation: false,
         inDialog: true,
         onConfirm: onConfirm,
-        onCityConquestAction: onCityConquestAction,
+        onCityConquestAction: enabled ? onCityConquestAction : null,
       ),
     ],
   );
 
-  Widget _header(BuildContext context, String? subtitle) => Container(
-    constraints: const BoxConstraints(minHeight: 52),
-    padding: const EdgeInsets.symmetric(horizontal: 14),
-    decoration: const BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [AonwColorTokens.surfaceDeep, AonwColorTokens.surface],
-      ),
-      borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
-    ),
-    child: Row(
-      children: [
-        Expanded(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 2,
-            children: [
-              Text(
-                context.aonwL10n.turnText('combatConfirm'),
-                style: AonwTextStyles.screenTitle,
-              ),
-              if (subtitle != null)
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AonwTextStyles.bodySmall,
-                ),
-            ],
+  Widget _header(BuildContext context, String? subtitle, bool diamonds) =>
+      Container(
+        constraints: const BoxConstraints(minHeight: 52),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [AonwColorTokens.surfaceDeep, AonwColorTokens.surface],
           ),
         ),
-        AonwIconButton(
-          key: const ValueKey('close-combat-preview'),
-          tooltip: context.aonwL10n.combatCancelAttack,
-          icon: Icons.close,
-          onPressed: canCancel ? onCancel : null,
+        child: Row(
+          children: [
+            if (diamonds) ...[_diamond(), const SizedBox(width: 10)],
+            Expanded(child: _caption(context, subtitle)),
+            IconButton(
+              key: const ValueKey('close-combat-preview'),
+              tooltip: context.aonwL10n.combatCancelAttack,
+              icon: const Icon(Icons.close),
+              style: IconButton.styleFrom(
+                foregroundColor: AonwColorTokens.brandLight,
+                hoverColor: AonwColorTokens.copper.withAlpha(60),
+                backgroundColor: Colors.transparent,
+                side: BorderSide.none,
+              ),
+              onPressed: canCancel ? onCancel : null,
+            ),
+            if (diamonds) ...[const SizedBox(width: 6), _diamond()],
+          ],
         ),
-      ],
+      );
+
+  Widget _diamond() => Transform.rotate(
+    angle: 0.785398,
+    child: const ColoredBox(
+      color: AonwColorTokens.brand,
+      child: SizedBox.square(dimension: 4),
     ),
   );
 
+  Widget _caption(BuildContext context, String? subtitle) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 2,
+    children: [
+      AonwModalHeading(
+        label: context.aonwL10n.turnText('combatConfirm'),
+        accent: AonwColorTokens.brand,
+      ),
+      if (subtitle != null)
+        Tooltip(
+          message: subtitle,
+          child: Text(
+            subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AonwTextStyles.bodySmall,
+          ),
+        ),
+    ],
+  );
+
   Widget _actions(BuildContext context) => Wrap(
-    alignment: WrapAlignment.center,
+    alignment: WrapAlignment.end,
     spacing: 8,
     runSpacing: 8,
     children: [
