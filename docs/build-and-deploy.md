@@ -249,12 +249,14 @@ Serve the complete `build/web` directory at the origin root over HTTPS or
 loopback HTTP. Serve `.wasm` as `application/wasm` and `.mjs` as JavaScript.
 Keep the worker, engine, Flutter files and assets from the same build.
 Building and testing are local. Only the separate `make deploy-web-files`
-command uploads the bundle. Before upload it checks that the bootstrap,
-worker, both Flutter targets and engine are present and rejects HTML
-fallbacks and invalid Wasm headers. After publishing, run `make health-web`
-to check the same entry points over HTTP, including MIME types. Override
-`WEB_HEALTH_URL` to check a local server. These probes only sample the start
-of each file. Use the browser tests to verify execution and gameplay.
+command uploads the bundle. Both staging and upload check the bootstrap,
+worker, both Flutter targets, Rust engine and local CanvasKit and Skwasm
+variants. Missing modules, HTML fallbacks and invalid Wasm headers fail
+validation. A failed build leaves the previous bundle in place. After
+publishing, run `make health-web` to check the same entry points over HTTP,
+including MIME types. Set `WEB_HEALTH_URL` to check a local server. These
+probes sample only the start of each file. Use the browser tests to verify
+execution and gameplay.
 
 ## Release verification
 

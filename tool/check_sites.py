@@ -9,36 +9,9 @@ from http.client import HTTPException
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 if __package__:
-    from .build_web import WASM_HEADER
+    from .web_artifacts import WEB_ARTIFACTS, check_web_content
 else:
-    from build_web import WASM_HEADER
-
-
-JAVASCRIPT = ("text/javascript", "application/javascript")
-WASM = ("application/wasm",)
-# Probe the first few bytes even when a server ignores Range and returns 200.
-WEB_ARTIFACTS = {
-    "index.html": (("text/html",), 4096, b'src="flutter_bootstrap.js"'),
-    "flutter_bootstrap.js": (JAVASCRIPT, 32768, b"_flutter.loader"),
-    "aonw_worker.js": (JAVASCRIPT, 4096, b"aonw_flutter_session_request"),
-    "main.dart.js": (JAVASCRIPT, 256, b""),
-    "main.dart.mjs": (JAVASCRIPT, 256, b""),
-    "main.dart.wasm": (WASM, 9, WASM_HEADER),
-    "aonw_engine.wasm": (WASM, 9, WASM_HEADER),
-}
-
-
-def check_web_content(name, stream):
-    types, size, marker = WEB_ARTIFACTS[name]
-    body = stream.read(size)
-    if types == WASM:
-        valid = len(body) == size and body.startswith(marker)
-    else:
-        valid = body.strip() and marker in body
-        if types == JAVASCRIPT and body.lstrip().startswith(b"<"):
-            valid = False
-    if not valid:
-        raise ValueError(f"Invalid web artifact: {name}")
+    from web_artifacts import WEB_ARTIFACTS, check_web_content
 
 
 def check_web(client):

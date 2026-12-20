@@ -9,19 +9,18 @@ import subprocess
 import sys
 import tempfile
 
+if __package__:
+    from .web_artifacts import WEB_ARTIFACTS, check_web_content, check_web_file
+else:
+    from web_artifacts import WEB_ARTIFACTS, check_web_content, check_web_file
+
 
 ROOT = Path(__file__).resolve().parents[1]
-WASM_HEADER = b"\0asm\x01\0\0\0"
-
-
-def check_module(path):
-    with path.open("rb") as stream:
-        if stream.read(8) != WASM_HEADER or not stream.read(1):
-            raise ValueError(f"Invalid WebAssembly module: {path}")
 
 
 def build(client, engine, flutter, test):
-    check_module(engine)
+    with engine.open("rb") as stream:
+        check_web_content("aonw_engine.wasm", stream)
     worker = (client / "web/aonw_worker.js").read_bytes()
     version = hashlib.sha256(worker)
     version.update(engine.read_bytes())
@@ -39,13 +38,11 @@ def build(client, engine, flutter, test):
             "--no-web-resources-cdn", f"--output={stage}", f"--target={entry}",
             f"--dart-define=AONW_WEB_ENGINE_VERSION={version.hexdigest()[:20]}",
         ], cwd=client, check=True)
-        for name in ("index.html", "flutter_bootstrap.js", "main.dart.js", "main.dart.mjs"):
-            if not (stage / name).stat().st_size:
-                raise ValueError(f"Empty build artifact: {name}")
-        check_module(stage / "main.dart.wasm")
         if (stage / "aonw_worker.js").read_bytes() != worker:
             raise ValueError("Flutter did not copy the expected worker")
         shutil.copyfile(engine, stage / "aonw_engine.wasm")
+        for name in WEB_ARTIFACTS:
+            check_web_file(stage, name)
         previous = Path(temp) / "previous"
         if output.exists():
             output.rename(previous)

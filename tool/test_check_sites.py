@@ -46,6 +46,10 @@ class CheckSitesTest(unittest.TestCase):
             DEMO + "/main.dart.wasm": b"\0asm\x01\0\0\0wasm",
             DEMO + "/aonw_engine.wasm": b"\0asm\x01\0\0\0wasm",
         }
+        for renderer in ("canvaskit", "chromium/canvaskit", "skwasm", "skwasm_heavy"):
+            base = DEMO + "/canvaskit/" + renderer
+            self.pages[base + ".js"] = b"export default function init() {}"
+            self.pages[base + ".wasm"] = self.pages[DEMO + "/main.dart.wasm"]
         self.types = {
             "/": "text/html",
             ".js": "application/javascript",
@@ -107,6 +111,10 @@ class CheckSitesTest(unittest.TestCase):
             ("web", DEMO + "/main.dart.js", self.pages[DEMO + "/"]),
             ("web", DEMO + "/main.dart.wasm", b"\0asm\x01\0\0\0"),
             ("web", DEMO + "/aonw_engine.wasm", self.pages[DEMO + "/"]),
+            ("web", DEMO + "/canvaskit/canvaskit.js", self.pages[DEMO + "/"]),
+            ("web", DEMO + "/canvaskit/chromium/canvaskit.wasm", b"broken"),
+            ("web", DEMO + "/canvaskit/skwasm.js", b"  <html>fallback</html>"),
+            ("web", DEMO + "/canvaskit/skwasm_heavy.wasm", self.pages[DEMO + "/"]),
         ):
             with self.subTest(url=url), patch.dict(self.pages, {url: bad}):
                 with self.assertRaises(ValueError):

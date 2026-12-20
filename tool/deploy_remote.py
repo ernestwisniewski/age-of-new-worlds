@@ -10,9 +10,9 @@ import shlex
 import subprocess
 
 if __package__:
-    from .check_sites import WEB_ARTIFACTS, check_web_content
+    from .web_artifacts import WEB_ARTIFACTS, check_web_file
 else:
-    from check_sites import WEB_ARTIFACTS, check_web_content
+    from web_artifacts import WEB_ARTIFACTS, check_web_file
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,13 +60,10 @@ def upload(name, repo, ssh, host, stamp):
     if source.is_symlink() or source.parent.is_symlink():
         raise ValueError("Stage uploads inside build/ without directory symlinks")
     for path in required:
-        if not (source / path).is_file() or not (source / path).stat().st_size:
-            raise ValueError(f"Missing or empty file: {source / path}")
         if name == "web":
-            if (source / path).is_symlink():
-                raise ValueError(f"Web artifact must be a regular file: {path}")
-            with (source / path).open("rb") as stream:
-                check_web_content(path, stream)
+            check_web_file(source, path)
+        elif not (source / path).is_file() or not (source / path).stat().st_size:
+            raise ValueError(f"Missing or empty file: {source / path}")
     if name == "downloads":
         files = list(source.glob("*"))
         if not files or any(f.is_symlink() or not f.is_file() or f.suffix.lower() not in (".apk", ".zip")
