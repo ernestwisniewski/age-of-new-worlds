@@ -179,8 +179,10 @@ and for drawing a 512 × 320 crop including pixel readback. Compare like-for-lik
 release builds on the same machine and browser. The timings are diagnostic.
 A blank crop or incorrect corner mask fails the run.
 The test also renders a fully hidden area at 0.75× zoom in 402 × 714 and
-714 × 402 viewports. It checks the corners, edge midpoints and center for
-missing fog, even when CanvasKit rounds down the reported clip bounds.
+714 × 402 viewports. It checks for missing fog at the edges and center,
+even when CanvasKit rounds down the reported clip bounds. It then reveals
+one hex at 0.75× and 1.25× zoom and checks for gaps where the fog shader
+meets the opaque background.
 
 If Chrome cannot launch headlessly, run
 `make test-web WEB_TEST_FLAGS=--manual` in the terminal. In a browser with

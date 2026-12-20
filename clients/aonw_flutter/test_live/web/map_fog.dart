@@ -29,8 +29,25 @@ Future<void> checkFogEdges(AonwFlameGame game, MapView map) async {
         visibleHexes: const [],
       ),
     );
+    const tile = (col: 14, row: 15);
+    final center = cache.projection.hexCenter(tile);
+    camera.viewfinder
+      ..position = Vector2(center.x, center.y)
+      ..zoom = 0.75;
     for (final (width, height) in [(402, 714), (714, 402)]) {
-      await _checkHiddenViewport(camera, width, height);
+      await _checkViewport(camera, width, height, revealed: false);
+    }
+    layer.applyFog(
+      cache,
+      MapFogView(
+        enabled: true,
+        discoveredHexes: const [tile],
+        visibleHexes: const [tile],
+      ),
+    );
+    for (final zoom in [0.75, 1.25]) {
+      camera.viewfinder.zoom = zoom;
+      await _checkViewport(camera, 714, 402, revealed: true);
     }
   } finally {
     probe.removeFromParent();
@@ -38,15 +55,13 @@ Future<void> checkFogEdges(AonwFlameGame game, MapView map) async {
   }
 }
 
-Future<void> _checkHiddenViewport(
+Future<void> _checkViewport(
   CameraComponent camera,
   int width,
-  int height,
-) async {
+  int height, {
+  required bool revealed,
+}) async {
   camera.viewport.size = Vector2(width.toDouble(), height.toDouble());
-  camera.viewfinder
-    ..position = Vector2(1300, 1000)
-    ..zoom = 0.75;
   final recorder = ui.PictureRecorder();
   camera.renderTree(ui.Canvas(recorder));
   final picture = recorder.endRecording();
@@ -55,12 +70,29 @@ Future<void> _checkHiddenViewport(
     try {
       final rgba = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
       if (rgba == null) throw StateError('No fog pixels returned');
-      for (final y in [0, height ~/ 2, height - 1]) {
-        for (final x in [0, width ~/ 2, width - 1]) {
-          if (rgba.getUint8((y * width + x) * 4 + 3) == 0) {
-            throw StateError('Missing fog at ($x, $y) in ${width}x$height');
-          }
+      int alpha(int x, int y) => rgba.getUint8((y * width + x) * 4 + 3);
+      void opaque(int x, int y) {
+        if (alpha(x, y) != 255) {
+          throw StateError('Fog gap at ($x, $y) in ${width}x$height');
         }
+      }
+
+      final x = width ~/ 2;
+      final y = height ~/ 2;
+      if (alpha(x, y) != (revealed ? 0 : 255)) {
+        throw StateError('Unexpected center visibility in ${width}x$height');
+      }
+      // The projected hex plus its blur margin spans 136 by 84 world units.
+      final zoom = revealed ? camera.viewfinder.zoom : 0.0;
+      for (var i = 0; i < width; i++) {
+        opaque(i, 0);
+        opaque(i, height - 1);
+        if ((i + 0.5 - x).abs() > 68 * zoom) opaque(i, y);
+      }
+      for (var j = 0; j < height; j++) {
+        opaque(0, j);
+        opaque(width - 1, j);
+        if ((j + 0.5 - y).abs() > 42 * zoom) opaque(x, j);
       }
     } finally {
       image.dispose();
