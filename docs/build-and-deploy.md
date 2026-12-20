@@ -183,11 +183,13 @@ The test also renders a fully hidden area at 0.75× zoom in 402 × 714 and
 missing fog, even when CanvasKit rounds down the reported clip bounds.
 
 If Chrome cannot launch headlessly, run
-`make test-web WEB_TEST_FLAGS=--manual` and open both printed loopback URLs
-in a browser with Wasm support. Both pages must report success to the
-terminal. To repeat a run with the same build, use
+`make test-web WEB_TEST_FLAGS=--manual` in the terminal. In a browser with
+Wasm support, open the two printed loopback URLs one at a time, in either
+order. Keep each tab in the foreground until the terminal reports its
+result. Both pages must pass. To repeat a run with the same build, use
 `python3 -B tool/test_web.py build/web-test --manual --timeout 240`.
-The timeout is in seconds.
+The timeout is in seconds per target. The second target gets a fresh
+timeout as soon as the first target passes.
 
 To test the production loader in Safari, Firefox or Chrome, run one command
 at a time. Open the printed URL in the named browser on the same machine
@@ -214,9 +216,8 @@ enabled. The server listens only on `127.0.0.1`, which the simulator shares
 with the Mac. A physical iPhone has its own loopback address. Record the
 simulated device and iOS version with the results.
 
-Use `--profile-map` with any named browser or with `--manual`. For the latter,
-run the two URLs one at a time in the foreground. Increase `--timeout` if
-needed. Each profiled run must report map profile completion.
+Use `--profile-map` with any named browser or with `--manual`. Increase
+`--timeout` if needed. Each profiled run must report map profile completion.
 
 The profile resumes Dravonia with reduced motion enabled, hides the results
 overlay and drives the viewport input surface with a one-finger pan and a

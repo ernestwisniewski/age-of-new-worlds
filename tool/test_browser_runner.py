@@ -1,10 +1,12 @@
 """Exercise the browser runner against loopback fixtures, without Chrome."""
 
+from contextlib import nullcontext
 from http.client import HTTPConnection
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from threading import Event
 import unittest
 from unittest.mock import patch
 from urllib.parse import urlsplit
@@ -68,6 +70,28 @@ class BrowserRunnerTest(unittest.TestCase):
             finally:
                 if process.poll() is None:
                     process.kill()
+
+    def test_manual_profiles_get_a_full_timeout_in_either_order(self):
+        for order in (("wasm", "js"), ("js", "wasm")):
+            ready = {}
+            waits = []
+
+            def finish_next(timeout):
+                # Simulate one foreground tab finishing per wait, without sleeping.
+                ready[order[len(waits)]].set()
+                waits.append(timeout)
+
+            def serve(directory, target, completed):
+                completed.wait = finish_next
+                ready[target] = Event()
+                report = f"passed:{target}\nMap profile complete"
+                return nullcontext((f"http://{target}", ready[target], [report]))
+
+            with self.subTest(order=order), patch.object(test_web, "serve", serve), \
+                    patch("builtins.print") as output:
+                test_web.run_manual(self.directory, 120, profile_map=True)
+                self.assertEqual(waits, [120, 120])
+                output.assert_any_call(f"Continue with the {order[1]} URL.", flush=True)
 
     def test_named_browser_keeps_production_loader_and_rejects_other_browsers(self):
         agents = {

@@ -76,7 +76,7 @@ def run_browser(chrome, origin, ready, timeout):
 
 
 @contextmanager
-def serve(directory, target):
+def serve(directory, target, completed=None):
     if target in BROWSERS:
         print(f"Testing the production loader in {target}", flush=True)
     else:
@@ -129,6 +129,9 @@ def serve(directory, target):
             self.send_response(204)
             self.end_headers()
             ready.set()
+            if completed is not None:
+                with completed:
+                    completed.notify()
 
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
         origin = f"http://127.0.0.1:{server.server_port}"
@@ -163,19 +166,36 @@ def run(directory, chrome, target, timeout):
 
 
 def run_manual(directory, timeout, browser=None, profile_map=False):
-    # Separate loopback origins let both targets run at once in the same browser.
     query = "report=1&profile=1" if profile_map else "report=1"
+    completed = threading.Condition()
+    pending = {}
+
+    def next_report():
+        for target, (ready, _) in pending.items():
+            if ready.is_set():
+                return target
+
     with ExitStack() as servers:
-        pending = []
         targets = (browser,) if browser else TARGETS
+        if not browser:
+            print("Run one URL at a time in the foreground, in either order.", flush=True)
         for target in targets:
-            origin, ready, reports = servers.enter_context(serve(directory, target))
-            pending.append((target, ready, reports, time.monotonic() + timeout))
+            origin, ready, reports = servers.enter_context(serve(directory, target, completed))
+            pending[target] = ready, reports
             print(f"Open {target}: {origin}/?{query}", flush=True)
-        for target, ready, reports, deadline in pending:
-            if not ready.wait(max(0, deadline - time.monotonic())):
-                raise TimeoutError(f"No {target} report after {timeout} seconds. Check the printed URLs.")
+        # A hidden tab can suspend animation frames. Give the next foreground
+        # run its full timeout once either target has reported successfully.
+        while pending:
+            with completed:
+                target = completed.wait_for(next_report, timeout)
+            if target is None:
+                missing = " or ".join(pending)
+                raise TimeoutError(f"No {missing} report after {timeout} seconds. Check the printed URLs.")
+            _, reports = pending.pop(target)
             validate(target, reports[0], profile_map)
+            for name, (ready, _) in pending.items():
+                if not ready.is_set():
+                    print(f"Continue with the {name} URL.", flush=True)
 
 
 if __name__ == "__main__":
