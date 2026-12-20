@@ -1,3 +1,5 @@
+import 'package:aonw_flutter/features/production/presentation/production_active_banner.dart';
+import 'package:aonw_flutter/features/production/presentation/production_choice_card.dart';
 import 'package:aonw_flutter/features/production/read_model/production_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,10 +16,20 @@ void main() {
         bannerApp(options: bannerOptions(), onAction: actions.add),
       );
       expect(find.text('37 / 100 production'), findsOneWidget);
-      expect(find.text('About 11 turns'), findsOneWidget);
+      expect(
+        find.widgetWithText(ProductionActiveBanner, 'About 11 turns'),
+        findsOneWidget,
+      );
+      expect(
+        find.widgetWithText(ProductionChoiceCard, 'About 11 turns'),
+        findsOneWidget,
+      );
       expect(find.text('7 production / turn'), findsOneWidget);
       expect(find.text('Rush +3 production · 19 gold'), findsOneWidget);
-      expect(find.text('Available gold: 150'), findsOneWidget);
+      expect(
+        find.widgetWithText(ProductionActiveBanner, 'Available gold: 150'),
+        findsOneWidget,
+      );
       final rush = find.byKey(const ValueKey('production-rush'));
       await tester.tap(rush);
       expect(actions.single, isA<RushProductionActionView>());
@@ -56,7 +68,14 @@ void main() {
     'completed unit reports blocked spawn and full progress without an ETA',
     (tester) async {
       await tester.pumpWidget(bannerApp(options: bannerOptions(blocked: true)));
-      expect(find.text('Waiting for a free tile'), findsOneWidget);
+      expect(
+        find.widgetWithText(ProductionActiveBanner, 'Waiting for a free tile'),
+        findsOneWidget,
+      );
+      expect(
+        find.widgetWithText(ProductionChoiceCard, 'Waiting for a free tile'),
+        findsOneWidget,
+      );
       expect(
         tester
             .widget<LinearProgressIndicator>(

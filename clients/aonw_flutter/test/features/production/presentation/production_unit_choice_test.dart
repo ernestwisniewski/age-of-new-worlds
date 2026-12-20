@@ -18,6 +18,7 @@ void main() {
   setUpAll(() async {
     await frames.preload([const SpriteFrameId('unit.warrior.idle.0')]);
     for (final (family, path) in [
+      ('Cinzel', 'assets/fonts/Cinzel-VariableFont_wght.ttf'),
       ('Lato', 'assets/fonts/Lato-Regular.ttf'),
       ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
     ]) {

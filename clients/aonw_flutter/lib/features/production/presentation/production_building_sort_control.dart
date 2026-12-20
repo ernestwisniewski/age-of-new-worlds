@@ -15,24 +15,31 @@ final class ProductionBuildingSortControl extends StatelessWidget {
   final ValueChanged<ProductionBuildingSort> onChanged;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: AonwSpacing.sm),
-    child: InputDecorator(
-      decoration: InputDecoration(
-        labelText: context.aonwL10n.cityProductionSortLabel,
-        isDense: true,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: AonwSpacing.sm),
-      ),
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: AonwColorTokens.background.withAlpha(51),
+      border: Border.all(color: AonwColorTokens.brandLight.withAlpha(68)),
+      borderRadius: BorderRadius.circular(6),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<ProductionBuildingSort>(
           key: const ValueKey('production-building-sort'),
           value: value,
           isExpanded: true,
           itemHeight: null,
+          borderRadius: BorderRadius.circular(7),
           menuMaxHeight: MediaQuery.sizeOf(context).height * 0.65,
           dropdownColor: AonwColorTokens.surface,
-          style: AonwTextStyles.bodyStrong,
+          iconEnabledColor: AonwColorTokens.brand,
+          style: AonwTextStyles.bodyStrong.copyWith(
+            color: AonwColorTokens.brandLight,
+          ),
+          selectedItemBuilder: (context) => [
+            for (final mode in ProductionBuildingSort.values)
+              _selected(context, mode),
+          ],
           items: [
             for (final mode in ProductionBuildingSort.values)
               DropdownMenuItem(
@@ -53,6 +60,25 @@ final class ProductionBuildingSortControl extends StatelessWidget {
       ),
     ),
   );
+
+  Widget _selected(BuildContext context, ProductionBuildingSort mode) =>
+      Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        alignment: AlignmentDirectional.centerStart,
+        child: Wrap(
+          spacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              context.aonwL10n.cityProductionSortLabel,
+              style: AonwTextStyles.toolbarLabel.copyWith(
+                color: AonwColorTokens.textSecondary,
+              ),
+            ),
+            Text(mode.label(context.aonwL10n)),
+          ],
+        ),
+      );
 }
 
 final class ProductionBuildingHeader extends StatelessWidget {
@@ -71,19 +97,25 @@ final class ProductionBuildingHeader extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: AonwSpacing.sm),
     child: LayoutBuilder(
       builder: (context, constraints) {
-        final titleWidget = Text(title, style: AonwTextStyles.sectionHeader);
+        final titleWidget = Text(
+          title.toUpperCase(),
+          style: AonwTextStyles.labelSmall,
+        );
         final value = sort;
         if (value == null) return titleWidget;
         final control = ProductionBuildingSortControl(
           value: value,
           onChanged: onChanged,
         );
-        if (constraints.maxWidth >= 600 &&
+        if (constraints.maxWidth >= 310 &&
             MediaQuery.textScalerOf(context).scale(14) <= 20) {
           return Row(
             children: [
               Expanded(child: titleWidget),
-              SizedBox(width: 300, child: control),
+              SizedBox(
+                width: constraints.maxWidth < 480 ? 190 : 230,
+                child: control,
+              ),
             ],
           );
         }

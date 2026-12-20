@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
-import '../../../design_system/widgets/aonw_hud_surface.dart';
+import '../../../design_system/widgets/aonw_modal_surface.dart';
 import '../../audio/presentation/game_audio_actions.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
@@ -204,89 +204,83 @@ final class _ProductionOverlayState extends State<ProductionOverlay>
       widget.onClose();
     }
 
-    final inspection = widget.state.inspection;
-    if (!widget.state.catalogOpen && inspection != null) {
-      return ProductionTargetDetails(
-        inspection: inspection,
-        onClose: () => widget.onInspect(null),
-        onRetry: () => widget.onInspect(inspection.target),
-      );
-    }
-    final covered = inspection != null || _change != null;
+    final details = _details(context);
+    if (!widget.state.catalogOpen && details != null) return details;
+    final inline = details?.inline ?? false;
     return Stack(
       fit: StackFit.expand,
       children: [
-        ExcludeFocus(
-          excluding: covered,
-          child: ExcludeSemantics(
-            excluding: covered,
-            child: TooltipVisibility(
-              visible: !covered,
-              child: IgnorePointer(
-                ignoring: covered,
-                child: _catalog(context, close),
-              ),
-            ),
-          ),
+        ProductionBackground(
+          covered: (details != null && !inline) || _change != null,
+          child: _catalog(context, close, inline ? details : null),
         ),
         if (_change case final change?) _confirmation(context, change),
-        if (inspection != null)
-          ProductionTargetDetails(
-            inspection: inspection,
-            onClose: () => widget.onInspect(null),
-            onRetry: () => widget.onInspect(inspection.target),
-          ),
+        if (details != null && !inline) details,
       ],
     );
   }
 
-  Widget _catalog(BuildContext context, VoidCallback close) => MapGamepadRegion(
-    section: MapHudSection.selectionActions,
-    priority: MapGamepadPriority.modal,
-    allowsTurnNavigation: widget.turnCommand != null,
-    onCancel: close,
-    child: Stack(
-      children: [
-        ModalBarrier(
-          color: Colors.black54,
-          dismissible: !widget.state.commandPending,
-          onDismiss: close,
-        ),
-        SafeArea(
-          child: Padding(
-            padding: EdgeInsets.only(
-              bottom: widget.turnCommand == null ? 0 : 64,
+  ProductionTargetDetails? _details(BuildContext context) {
+    final state = widget.state;
+    final inspection = state.inspection;
+    if (inspection == null) return null;
+    return ProductionTargetDetails(
+      inspection: inspection,
+      inline:
+          state.catalogOpen &&
+          state.options != null &&
+          !state.loading &&
+          MediaQuery.orientationOf(context) == Orientation.landscape,
+      onClose: () => widget.onInspect(null),
+      onRetry: () => widget.onInspect(inspection.target),
+    );
+  }
+
+  Widget _catalog(BuildContext context, VoidCallback close, Widget? details) =>
+      MapGamepadRegion(
+        section: MapHudSection.selectionActions,
+        priority: MapGamepadPriority.modal,
+        allowsTurnNavigation: widget.turnCommand != null,
+        onCancel: close,
+        child: Stack(
+          children: [
+            ModalBarrier(
+              color: Colors.black54,
+              dismissible: !widget.state.commandPending,
+              onDismiss: details == null ? close : () => widget.onInspect(null),
             ),
-            child: Center(
+            SafeArea(
               child: Padding(
-                padding: const EdgeInsets.all(AonwSpacing.md),
-                child: SizedBox(
-                  width: 760,
-                  height: MediaQuery.sizeOf(context).height * 0.82,
-                  child: AonwHudSurface(
-                    key: const ValueKey('production-modal'),
-                    ornamented: true,
-                    elevation: AonwHudElevation.modal,
-                    background: AonwColorTokens.background,
+                padding: EdgeInsets.only(
+                  bottom: widget.turnCommand == null ? 0 : 64,
+                ),
+                child: Center(
+                  child: Padding(
                     padding: const EdgeInsets.all(AonwSpacing.md),
-                    child: ProductionPanel(
-                      state: widget.state,
-                      cityName: widget.cityName,
-                      treasury: widget.treasury,
-                      enabled: widget.enabled,
-                      onAction: _request,
-                      onInspect: widget.onInspect,
-                      onClose: close,
+                    child: SizedBox(
+                      width: 760,
+                      height: MediaQuery.sizeOf(context).height * 0.82,
+                      child: AonwModalSurface(
+                        key: const ValueKey('production-modal'),
+                        child: ProductionPanel(
+                          catalogOverlay: details,
+                          state: widget.state,
+                          cityName: widget.cityName,
+                          treasury: widget.treasury,
+                          enabled: widget.enabled,
+                          onAction: _request,
+                          onInspect: widget.onInspect,
+                          onClose: close,
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
+            if (widget.turnCommand case final command? when details == null)
+              Positioned.fill(child: command),
+          ],
         ),
-        if (widget.turnCommand case final command?)
-          Positioned.fill(child: command),
-      ],
-    ),
-  );
+      );
 }
