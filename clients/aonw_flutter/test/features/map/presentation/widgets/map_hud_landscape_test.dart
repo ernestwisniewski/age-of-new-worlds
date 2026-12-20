@@ -83,6 +83,20 @@ void main() {
           await tester.pumpAndSettle();
           final close = find.byKey(ValueKey('close-$panel'));
           expect(close.hitTestable(), findsOneWidget, reason: panel);
+          if (panel == 'objectives') {
+            final bounds = tester.getRect(
+              find.byKey(const ValueKey('active-objectives-panel')),
+            );
+            expect(
+              bounds.top,
+              greaterThanOrEqualTo(
+                tester
+                    .getRect(find.byKey(const ValueKey('open-activity')))
+                    .bottom,
+              ),
+            );
+            expect(bounds.bottom, lessThanOrEqualTo(safe.bottom));
+          }
           expect(tester.takeException(), isNull, reason: panel);
           await tester.sendKeyEvent(LogicalKeyboardKey.escape);
           await tester.pumpAndSettle();

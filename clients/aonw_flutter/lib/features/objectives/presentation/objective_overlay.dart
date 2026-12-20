@@ -126,7 +126,7 @@ final class ObjectiveOverlay extends StatelessWidget {
     final portrait = width < 520 && height >= width;
     final margin = width < 700 || landscape ? 8.0 : 10.0;
     final left = safe.left + margin * 2 + AonwHudSideMenuLayout.railExtent;
-    final top = AonwHudSideMenuLayout.top(context);
+    final top = AonwHudSideMenuLayout.panelTop(context);
     final preferred = portrait
         ? 286.0
         : landscape

@@ -84,6 +84,10 @@ abstract final class AonwHudSideMenuLayout {
         action.index * (extent + itemGap);
   }
 
+  // A short viewport puts the side actions in a row across the map.
+  static double panelTop(BuildContext context) =>
+      top(context) + (_shortViewport(context) ? extent + itemGap : 0);
+
   static double panelLeft(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 700;
     return left(context) + extent + (compact ? 8 : 10);
