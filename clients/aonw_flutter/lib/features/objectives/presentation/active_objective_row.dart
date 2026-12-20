@@ -66,19 +66,30 @@ ObjectiveSignal objectiveSignal(
 }
 
 final class ActiveObjectiveRow extends StatelessWidget {
-  const ActiveObjectiveRow({required this.objective, super.key});
+  const ActiveObjectiveRow({
+    required this.objective,
+    this.highlighted = false,
+    super.key,
+  });
 
   final ActiveObjective objective;
+  final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
     final style = _styles[objective.task]!;
     return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      decoration: BoxDecoration(
-        color: AonwColorTokens.surface.withAlpha(150),
-        borderRadius: BorderRadius.circular(AonwRadii.panel),
-      ),
+      margin: const EdgeInsets.only(bottom: 7),
+      decoration: highlighted
+          ? BoxDecoration(
+              border: Border.symmetric(
+                horizontal: BorderSide(color: style.color.withAlpha(88)),
+              ),
+            )
+          : BoxDecoration(
+              color: AonwColorTokens.surface.withAlpha(150),
+              borderRadius: BorderRadius.circular(AonwRadii.panel),
+            ),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

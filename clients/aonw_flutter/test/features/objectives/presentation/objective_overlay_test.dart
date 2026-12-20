@@ -2,7 +2,9 @@ import 'package:aonw_flutter/design_system/aonw_theme.dart';
 import 'package:aonw_flutter/design_system/widgets/aonw_panel.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_victory_view.dart';
+import 'package:aonw_flutter/features/objectives/presentation/active_objective_row.dart';
 import 'package:aonw_flutter/features/objectives/presentation/objective_overlay.dart';
+import 'package:aonw_flutter/features/objectives/read_model/active_objectives.dart';
 import 'package:aonw_flutter/features/turns/read_model/recipient_turn_view.dart';
 import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -173,10 +175,12 @@ final class _ObjectiveHarness extends StatefulWidget {
   const _ObjectiveHarness({
     required this.objectives,
     required this.outcome,
+    this.active = const [],
     this.progress = const [],
     this.playerNames = const {},
   });
 
+  final List<ActiveObjective> active;
   final List<MapObjectiveView> objectives;
   final List<MapObjectiveProgressView> progress;
   final Map<String, String> playerNames;
@@ -192,6 +196,7 @@ final class _ObjectiveHarnessState extends State<_ObjectiveHarness> {
   @override
   Widget build(BuildContext context) => ObjectiveOverlay(
     guidance: VictoryGuidanceView.empty,
+    active: widget.active,
     objectives: widget.objectives,
     progress: widget.progress,
     playerNames: widget.playerNames,
