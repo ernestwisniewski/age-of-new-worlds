@@ -204,7 +204,7 @@ final class _ProductionDetailComparison extends StatelessWidget {
       ),
       if (compact)
         Text(
-          before == after ? b : '$a → $b (${delta})',
+          before == after ? b : '$a → $b ($delta)',
           style: AonwTextStyles.bodySmall.copyWith(color: resultColor),
         )
       else
