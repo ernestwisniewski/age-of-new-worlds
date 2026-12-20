@@ -72,7 +72,7 @@ The bottom pair shows **two different features**. The archive suggests next step
 
 ## 6. Shared dialog behavior
 
-The archived `hud_minimized_popups_provider.dart` grouped six dialog families under a question mark icon. The current [tutorial](../../clients/aonw_flutter/lib/features/onboarding/presentation/first_turn_guide_overlay.dart), [discoveries](../../clients/aonw_flutter/lib/features/research/presentation/research_discovery_overlay.dart) and [diplomacy](../../clients/aonw_flutter/lib/features/diplomacy/presentation/diplomacy_notice_host.dart) each have a separate way to reopen a dialog. Add a shared presentation coordinator in Flutter. Keep existing models and event handling.
+The archived `hud_minimized_popups_provider.dart` grouped six dialog families under a question mark icon. The current [help menu](../../clients/aonw_flutter/lib/features/onboarding/presentation/map_hint_menu.dart) brings the tutorial, automation, map instructions, minimized research discoveries and diplomatic notices together. Each feature retains its own state and handles its own restore action. The [menu tests](../../clients/aonw_flutter/test/features/onboarding/presentation/map_hint_menu_test.dart) check dismissal, badge counts and reopening without sending a command.
 
 | Trigger | Behavior and acceptance check |
 |---|---|
