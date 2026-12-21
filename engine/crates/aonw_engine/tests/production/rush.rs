@@ -13,6 +13,8 @@ use aonw_engine::{
 
 use super::{map, player, state_with};
 
+#[path = "artifact_experience.rs"]
+mod artifact_experience;
 #[path = "rush_quote.rs"]
 mod quote;
 

@@ -384,13 +384,8 @@ fn advance_finite(
                 )));
         }
         FiniteProductionTarget::Unit(kind) => {
-            if let Some(unit) = produced_unit(
-                context,
-                &advanced_city,
-                kind,
-                &advance.units,
-                state.occupancy_policy(),
-            )? {
+            if let Some(unit) = produced_unit(state, context, &advanced_city, kind, &advance.units)?
+            {
                 let unit_id = unit.id().clone();
                 let owner = unit.owner_player_id().clone();
                 advance.units.push(unit);

@@ -1,23 +1,31 @@
 use aonw_content::TerrainType;
-use aonw_domain::{City, Unit, UnitId, UnitKind, UnitMovementDomain, UnitOccupancyPolicy};
+use aonw_domain::{
+    City, GameState, Unit, UnitId, UnitKind, UnitMovementDomain, UnitOccupancyPolicy,
+    WorldArtifactLocation, WorldArtifactType,
+};
 
 use super::ProductionError;
 use super::support::{invalid, spawn_candidates};
 use crate::{EngineContext, MovementCost, maximum_movement_units, terrain_entry_cost};
 
 pub(super) fn produced_unit(
+    state: &GameState,
     context: EngineContext<'_>,
     city: &City,
     kind: UnitKind,
     current_units: &[Unit],
-    occupancy_policy: UnitOccupancyPolicy,
 ) -> Result<Option<Unit>, ProductionError> {
-    let Some(position) = spawn_position(context, city, kind, current_units, occupancy_policy)?
+    let Some(position) =
+        spawn_position(context, city, kind, current_units, state.occupancy_policy())?
     else {
         return Ok(None);
     };
     let id = next_unit_id(current_units, city, kind)?;
     let worker_charges = u32::from(kind == UnitKind::Worker);
+    let has_hero_sword = state.artifacts().iter().any(|artifact| {
+        artifact.artifact_type() == WorldArtifactType::HeroSword
+            && matches!(artifact.location(), WorldArtifactLocation::Stored(id) if id == city.id())
+    });
     Unit::builder(
         id,
         city.owner_player_id().clone(),
@@ -27,6 +35,7 @@ pub(super) fn produced_unit(
         maximum_movement_units(context.ruleset(), kind, false),
     )
     .with_worker_build_charges(worker_charges)
+    .with_experience_points(if has_hero_sword { 2 } else { 0 })
     .build()
     .map(Some)
     .map_err(|error| invalid(error.to_string()))
