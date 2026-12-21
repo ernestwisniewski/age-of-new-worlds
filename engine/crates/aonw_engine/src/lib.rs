@@ -7,9 +7,9 @@
 
 /// Durable behavior identity shared by local archives and server replay.
 ///
-/// Behavior 5 adds reviewed fortified health recovery at the owner's turn reset.
+/// Behavior 6 bases unit supply on city food after population upkeep.
 pub const ENGINE_BEHAVIOR_FINGERPRINT: &str =
-    concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-5");
+    concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-6");
 
 mod application;
 mod artifact;

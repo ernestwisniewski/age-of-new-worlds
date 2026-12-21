@@ -1,6 +1,6 @@
 use super::*;
 use aonw_contracts::CityProductionTargetDto;
-use aonw_contracts::client::ProductionTargetEffectsDto;
+use aonw_contracts::client::{ClientCommandRejectionCodeDto, ProductionTargetEffectsDto};
 
 #[test]
 fn selected_details_cache_keeps_targets_separate_and_queries_do_not_mutate_save() {
@@ -116,6 +116,65 @@ fn details_and_ranks_invalidate_after_completion_and_keep_replay_exact() {
             .entry_count,
         1
     );
+}
+
+#[test]
+fn supply_rejection_preserves_the_saved_queue_and_replays_at_the_same_revision() {
+    // Center and granary yield four food. All four points are in use.
+    let (map, rules, state, actor) = fixture_with_warriors(4);
+    let mut runtime = LocalRuntime::default();
+    runtime
+        .open(OpenSession::from_state(
+            map.clone(),
+            rules.clone(),
+            state,
+            actor,
+        ))
+        .expect("open");
+    let save = runtime.export_save_json().expect("save");
+    let before = runtime
+        .open_save_json(map.clone(), rules.clone(), &save)
+        .expect("restore");
+    let target = CityProductionTargetDto::Unit {
+        unit_type: UnitKindDto::Warrior,
+    };
+    let ClientResponseBodyDto::Query {
+        result:
+            ClientQueryResultDto::ProductionDetails {
+                option,
+                effects: ProductionTargetEffectsDto::Unit(unit),
+                ..
+            },
+    } = details(&mut runtime, target, 9)
+    else {
+        panic!("warrior details")
+    };
+    let code = ClientCommandRejectionCodeDto::UnitSupplyLimitReached;
+    assert_eq!(unit.supply_capacity, 4);
+    assert_eq!(unit.supply_used_without_city_queue, 4);
+    assert_eq!(option.rejection, Some(code));
+
+    let response = dispatch_client(
+        &mut runtime,
+        ClientRequestBodyDto::Dispatch {
+            command: ClientCommandDto::StartUnitProduction {
+                expected_revision: 9,
+                city_id: "capital".to_owned(),
+                unit: UnitKindDto::Warrior,
+                resource_option_index: None,
+            },
+        },
+    );
+    let ClientResponseBodyDto::Command { result } = response else {
+        panic!("production response")
+    };
+    assert_eq!(result.outcome, ClientCommandOutcomeDto::Rejected { code });
+    assert!(result.events.is_empty());
+    assert_eq!(runtime.export_save_json().expect("after rejection"), save);
+    let replay = runtime.export_replay_json().expect("replay");
+    let verified = LocalRuntime::verify_replay_json(map, rules, &replay).expect("verify rejection");
+    assert_eq!(verified.entry_count, 1);
+    assert_eq!(verified.final_stamp, before);
 }
 
 fn details(

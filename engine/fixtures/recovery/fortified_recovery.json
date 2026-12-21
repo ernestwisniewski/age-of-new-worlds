@@ -1,5 +1,5 @@
 {
-  "behaviorFingerprint": "aonw-engine/0.1.0/behavior-5",
+  "behaviorFingerprint": "aonw-engine/0.1.0/behavior-6",
   "finalSave": {
     "activityHistories": [
       {
@@ -30,7 +30,7 @@
       }
     ],
     "actorPlayerId": "player-2",
-    "behaviorFingerprint": "aonw-engine/0.1.0/behavior-5",
+    "behaviorFingerprint": "aonw-engine/0.1.0/behavior-6",
     "eventOffset": 2,
     "formatVersion": 3,
     "mapHash": "9d7a2386a0a703450411bad6df710ebf14045ab50dd81003317fd8a601ac1731",
@@ -276,7 +276,7 @@
       }
     ],
     "actorPlayerId": "player-1",
-    "behaviorFingerprint": "aonw-engine/0.1.0/behavior-5",
+    "behaviorFingerprint": "aonw-engine/0.1.0/behavior-6",
     "eventOffset": 0,
     "formatVersion": 3,
     "mapHash": "9d7a2386a0a703450411bad6df710ebf14045ab50dd81003317fd8a601ac1731",

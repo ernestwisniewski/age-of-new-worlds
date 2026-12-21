@@ -346,6 +346,10 @@ fn opened_runtime() -> LocalRuntime {
 }
 
 fn fixture() -> (MapDefinition, RulesetDefinition, GameState, PlayerId) {
+    fixture_with_warriors(0)
+}
+
+fn fixture_with_warriors(count: i32) -> (MapDefinition, RulesetDefinition, GameState, PlayerId) {
     let map = map();
     let rules = RulesetDefinition::standard().clone();
     let actor = PlayerId::new("player-1").expect("player");
@@ -426,7 +430,7 @@ fn fixture() -> (MapDefinition, RulesetDefinition, GameState, PlayerId) {
         4,
         map.bounds(),
         rules.occupancy_policy(),
-        [],
+        warriors(&actor, count),
     )
     .with_cities([city])
     .with_economy(economy)
@@ -435,6 +439,22 @@ fn fixture() -> (MapDefinition, RulesetDefinition, GameState, PlayerId) {
     .try_build()
     .expect("state");
     (map, rules, state, actor)
+}
+
+fn warriors(actor: &PlayerId, count: i32) -> impl Iterator<Item = aonw_domain::Unit> {
+    use aonw_domain::{MovementUnits, Unit, UnitId};
+    (0..count).map(move |col| {
+        Unit::builder(
+            UnitId::new(format!("warrior-{col}")).expect("unit id"),
+            actor.clone(),
+            UnitKind::Warrior,
+            format!("Warrior {col}"),
+            HexCoord::new(col, 0),
+            MovementUnits::ZERO,
+        )
+        .build()
+        .expect("warrior")
+    })
 }
 
 fn map() -> MapDefinition {

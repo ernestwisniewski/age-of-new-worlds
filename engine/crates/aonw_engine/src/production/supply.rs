@@ -4,7 +4,7 @@ use aonw_domain::{City, CityProductionTarget, GameState};
 use super::ProductionError;
 use super::support::invalid;
 use crate::EngineContext;
-use crate::economy::rules::query_city_yield;
+use crate::economy::{city_turn_calculation, query_city_yield};
 use crate::movement::{MovementCost, terrain_entry_cost};
 
 pub(super) struct UnitSupplyBudget {
@@ -42,18 +42,7 @@ pub(super) fn unit_supply_budget(
         .iter()
         .filter(|city| city.owner_player_id() == player)
         .try_fold(0_i64, |total, city| {
-            let yield_value = query_city_yield(
-                state,
-                context,
-                crate::CityYieldQuery::new(state.revision().get(), city.id()),
-            )
-            .map_err(|error| invalid(error.to_string()))?
-            .total();
-            let city_supply = city
-                .population()
-                .checked_add(yield_value.food)
-                .ok_or_else(|| invalid("city supply overflow"))?
-                .max(0);
+            let city_supply = city_supply_capacity(state, context, city)?;
             total
                 .checked_add(city_supply)
                 .ok_or_else(|| invalid("player supply overflow"))
@@ -98,6 +87,31 @@ pub(super) fn unit_supply_budget(
         .checked_add(queued_supply)
         .ok_or_else(|| invalid("requested supply overflow"))?;
     Ok(UnitSupplyBudget { capacity, used })
+}
+
+fn city_supply_capacity(
+    state: &GameState,
+    context: EngineContext<'_>,
+    city: &City,
+) -> Result<i64, ProductionError> {
+    let tiles = query_city_yield(
+        state,
+        context,
+        crate::CityYieldQuery::new(state.revision().get(), city.id()),
+    )
+    .map_err(|error| invalid(error.to_string()))?;
+    let economy = city_turn_calculation(state, context, city, tiles.total())
+        .map_err(|error| invalid(error.to_string()))?;
+    // The original supply calculation used an empty wonder registry. Food
+    // storage and stability affect growth only, and deficits never cost supply.
+    let surplus = economy
+        .net_food
+        .checked_sub(economy.wonder.food)
+        .ok_or_else(|| invalid("supply food overflow"))?
+        .max(0);
+    city.population()
+        .checked_add(surplus)
+        .ok_or_else(|| invalid("city supply overflow"))
 }
 
 fn map_supply_capacity(context: EngineContext<'_>) -> Result<i64, ProductionError> {

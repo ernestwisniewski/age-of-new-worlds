@@ -36,6 +36,8 @@ mod forecast;
 mod ranking;
 #[path = "production/rush.rs"]
 mod rush;
+#[path = "production/supply_parity.rs"]
+mod supply_parity;
 
 #[test]
 fn options_and_start_commands_share_costs_gates_and_idempotence() {
