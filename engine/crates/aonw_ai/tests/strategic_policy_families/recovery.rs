@@ -67,6 +67,70 @@ fn a_wounded_defender_holds_its_city_instead_of_fleeing() {
 }
 
 #[test]
+fn an_immobile_soldier_only_guards_a_city_from_its_center() {
+    let world = World::new("ai-policy-replace-guard", 12, 1);
+    for column in [1, 2] {
+        let at = HexCoord::new(column, 0);
+        let guard = unit("guard", &world.actor, UnitKind::Warrior, at);
+        let spent = guard.after_combat(at, None, 0, true);
+        let healing = guard.after_health_recovery(Some(3)).after_fortify();
+        // Advance toward the bait only if the city at column two has cover.
+        for defender in [spent, healing] {
+            let (_, reserve) = guard_and_reserve(&world, defender);
+            assert_eq!(reserve, if column == 2 { 8 } else { 6 });
+        }
+    }
+}
+
+#[test]
+fn a_guard_spending_its_last_step_toward_home_does_not_recall_the_reserve() {
+    let world = World::new("ai-policy-moving-guard", 12, 1);
+    let guard = unit(
+        "guard",
+        &world.actor,
+        UnitKind::Warrior,
+        HexCoord::new(5, 0),
+    )
+    .after_turn_movement_reset(MovementUnits::new(MovementUnits::PER_POINT));
+    assert_eq!(guard_and_reserve(&world, guard), (4, 8));
+}
+
+fn guard_and_reserve(world: &World, guard: Unit) -> (i32, i32) {
+    let reserve = unit(
+        "reserve",
+        &world.actor,
+        UnitKind::Warrior,
+        HexCoord::new(7, 0),
+    )
+    .after_turn_movement_reset(MovementUnits::new(MovementUnits::PER_POINT));
+    let bait = unit(
+        "bait",
+        &world.foreign,
+        UnitKind::Settler,
+        HexCoord::new(11, 0),
+    );
+    let home = producing_city("home", &world.actor, HexCoord::new(2, 0));
+    let state = world
+        .state([guard, reserve, bait], [home])
+        .try_build()
+        .expect("state");
+    let mut runtime = session(world, state);
+    let report = StrategicPlanner
+        .play_turn(&mut runtime, NonZeroU32::new(4).expect("budget"))
+        .expect("guard the city and advance any spare unit");
+    assert!(report.completed_turn());
+    let view = runtime.snapshot().expect("after submission");
+    let column = |id: &str| {
+        view.units()
+            .iter()
+            .find(|u| u.id().as_str() == id)
+            .expect("unit")
+            .col()
+    };
+    (column("guard"), column("reserve"))
+}
+
+#[test]
 fn a_wounded_unit_does_not_flee_into_unseen_terrain() {
     let world = World::new("ai-policy-retreat-fog", 4, 1);
     let enemy = unit(

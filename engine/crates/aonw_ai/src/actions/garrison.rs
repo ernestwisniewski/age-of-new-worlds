@@ -1,13 +1,17 @@
 use std::collections::BTreeMap;
 
-use aonw_domain::{HexCoord, TroopKind, UnitId, UnitKind};
+use aonw_domain::{HexCoord, TroopKind, UnitId, UnitKind, UnitPosture};
 use aonw_local_runtime::{PlayerArtifactLocationView, PlayerUnitView, PlayerViewSnapshot};
 
+use super::{MovedUnits, needs_destination};
 use crate::strategy::is_military;
 
 /// A lone city always needs cover. Larger empires keep a mobile reserve
 /// until an enemy approaches or a victory depends on holding cities.
-pub(crate) fn assignments(snapshot: &PlayerViewSnapshot) -> BTreeMap<&UnitId, HexCoord> {
+pub(crate) fn assignments<'a>(
+    snapshot: &'a PlayerViewSnapshot,
+    moved: &MovedUnits,
+) -> BTreeMap<&'a UnitId, HexCoord> {
     let actor = snapshot.recipient_player_id();
     let mut cities = snapshot
         .cities()
@@ -21,7 +25,7 @@ pub(crate) fn assignments(snapshot: &PlayerViewSnapshot) -> BTreeMap<&UnitId, He
             let job = unit.owned_details()?.activity().city_founding_job()?;
             Some(job.center())
         });
-        return assign_guards(snapshot, sites);
+        return assign_guards(snapshot, moved, sites);
     }
     let only_city = cities.len() == 1;
     let enemies = snapshot
@@ -58,22 +62,32 @@ pub(crate) fn assignments(snapshot: &PlayerViewSnapshot) -> BTreeMap<&UnitId, He
     });
     assign_guards(
         snapshot,
+        moved,
         cities
             .into_iter()
             .map(aonw_local_runtime::PlayerCityView::center),
     )
 }
 
-fn assign_guards(
-    snapshot: &PlayerViewSnapshot,
+fn assign_guards<'a>(
+    snapshot: &'a PlayerViewSnapshot,
+    moved: &MovedUnits,
     centers: impl IntoIterator<Item = HexCoord>,
-) -> BTreeMap<&UnitId, HexCoord> {
+) -> BTreeMap<&'a UnitId, HexCoord> {
     let mut posts = BTreeMap::new();
     for center in centers {
         let guard = snapshot
             .units()
             .iter()
             .filter(|unit| can_guard(unit) && !posts.contains_key(unit.id()))
+            // A stationary defender still covers its own center. Keep an
+            // approaching guard in the pool after its last step this turn
+            // so that replanning does not call in every reserve.
+            .filter(|unit| {
+                position(unit) == center
+                    || (unit.posture() == UnitPosture::Active
+                        && (needs_destination(unit) || moved.contains(unit.id())))
+            })
             .min_by_key(|unit| (position(unit).distance_to(center), unit.id()));
         if let Some(unit) = guard {
             posts.insert(unit.id(), center);

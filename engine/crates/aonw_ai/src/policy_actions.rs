@@ -89,7 +89,7 @@ pub(crate) fn next_policy_command(
     if let Some(command) = research_command(runtime, snapshot, assessment, profile)? {
         return Ok(PolicyDecision::direct(command));
     }
-    if let Some(command) = artifact_command(snapshot) {
+    if let Some(command) = artifact_command(snapshot, moved) {
         return Ok(PolicyDecision::direct(command));
     }
     if let Some(command) = founding_command(runtime, snapshot)? {
@@ -247,7 +247,10 @@ fn diplomacy_response(
         })
 }
 
-fn artifact_command(snapshot: &PlayerViewSnapshot) -> Option<PlannedCommand> {
+fn artifact_command(
+    snapshot: &PlayerViewSnapshot,
+    moved: &crate::actions::MovedUnits,
+) -> Option<PlannedCommand> {
     let revision = snapshot.stamp().revision.get();
     let mut owned = snapshot
         .units()
@@ -272,7 +275,8 @@ fn artifact_command(snapshot: &PlayerViewSnapshot) -> Option<PlannedCommand> {
             && !actions.can_offer_city_founding
             && (unit.kind() == UnitKind::Scout
                 || (crate::strategy::is_military(unit.kind())
-                    && !crate::actions::garrison::assignments(snapshot).contains_key(unit.id())))
+                    && !crate::actions::garrison::assignments(snapshot, moved)
+                        .contains_key(unit.id())))
             && artifacts::available(unit) && snapshot.artifacts().iter().any(|artifact| {
             matches!(artifact.location(), aonw_local_runtime::PlayerArtifactLocationView::Map(at)
                     if *at == HexCoord::new(unit.col(), unit.row()))
