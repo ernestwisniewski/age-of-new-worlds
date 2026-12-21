@@ -281,3 +281,51 @@ fn established_empire<const N: usize>(
     }
     open_state(world, state.try_build().expect("state"))
 }
+
+#[test]
+fn small_empires_keep_a_reserve_but_do_not_outbuild_every_visible_army() {
+    // At two cities the archived planner asks for a third defender under
+    // pressure, then tolerates two additional opposing troops.
+    for (guards, enemies, needs_military) in [
+        (2, 0, false),
+        (2, 1, true),
+        (3, 3, false),
+        (3, 5, false),
+        (3, 6, true),
+        (6, 6, false),
+    ] {
+        let world = World::new("ai-policy-reinforcements", 8, 4);
+        let cities = [
+            city("west", &world.actor, HexCoord::new(0, 0)),
+            city("east", &world.actor, HexCoord::new(7, 0)),
+        ];
+        let defenders = (0..guards).map(|col| {
+            unit(
+                &format!("guard-{col}"),
+                &world.actor,
+                UnitKind::Warrior,
+                HexCoord::new(col, 1),
+            )
+        });
+        let opponents = (0..enemies).map(|col| {
+            unit(
+                &format!("rival-{col}"),
+                &world.foreign,
+                UnitKind::Warrior,
+                HexCoord::new(col, 2),
+            )
+        });
+        let state = world
+            .state(defenders.chain(opponents), cities)
+            .try_build()
+            .expect("state");
+        let runtime = open_state(world, state);
+        let view = runtime.snapshot().expect("view");
+        let empire = StrategicAssessment::from_snapshot(&view, AiProfile::default()).empire();
+        assert_eq!(
+            empire.needs_military(),
+            needs_military,
+            "guards={guards} enemies={enemies}"
+        );
+    }
+}

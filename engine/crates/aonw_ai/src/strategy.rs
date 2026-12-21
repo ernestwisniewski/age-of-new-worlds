@@ -235,9 +235,8 @@ impl StrategicAssessment {
                 )
             }));
         let desired_city_count = desired_city_count(snapshot.turn(), weights);
-        let desired_military_count = city_count
-            .max(1)
-            .saturating_add(visible_enemy_military_count);
+        let desired_military_count =
+            desired_military_count(city_count, visible_enemy_military_count, weights);
         let empire = EmpireAssessment {
             city_count,
             population,
@@ -336,6 +335,21 @@ fn mode_for(goal: StrategicGoal, weights: UtilityWeights) -> StrategicMode {
     }
 }
 
+fn desired_military_count(cities: u32, visible: u32, weights: UtilityWeights) -> u32 {
+    if cities == 0 {
+        return 1;
+    }
+    // A small empire needs a spare defender on contact. After that, cover
+    // a numerical shortfall instead of adding each rival to the garrisons.
+    let reserve = u32::from(cities <= 2 && visible > 0);
+    let garrisons = cities.saturating_add(reserve);
+    let weighted = (u64::from(cities) * u64::from(weights.aggression())).div_ceil(10_000);
+    let pressure = visible.saturating_sub(cities.max(2));
+    garrisons
+        .max(u32::try_from(weighted).unwrap_or(u32::MAX))
+        .max(pressure)
+}
+
 fn desired_city_count(turn: u32, weights: UtilityWeights) -> u32 {
     let persona = u32::from(weights.expansion() >= 12_000);
     2_u32
@@ -350,8 +364,21 @@ fn count<'a, T: 'a>(values: impl Iterator<Item = &'a T>) -> u32 {
 
 #[cfg(test)]
 mod tests {
-    use super::{StrategicGoal, UtilityScore, desired_city_count, mode_for, priority};
+    use super::{
+        StrategicGoal, UtilityScore, desired_city_count, desired_military_count, mode_for, priority,
+    };
     use crate::{AiDifficulty, AiPersona, AiProfile, StrategicMode};
+
+    #[test]
+    fn garrisons_scale_with_territory_and_aggression() {
+        let neutral = AiProfile::default().weights();
+        let aggressive = AiProfile::new(AiDifficulty::VeryHard, AiPersona::Aggressive).weights();
+        assert_eq!(desired_military_count(0, 0, neutral), 1);
+        assert_eq!(desired_military_count(1, 1, neutral), 2);
+        assert_eq!(desired_military_count(4, 4, neutral), 4);
+        assert_eq!(desired_military_count(4, 4, aggressive), 6);
+        assert_eq!(desired_military_count(4, 12, aggressive), 8);
+    }
 
     #[test]
     fn utility_is_bounded_and_goal_modes_are_explicit() {
