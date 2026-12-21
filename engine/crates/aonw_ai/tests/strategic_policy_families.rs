@@ -31,6 +31,8 @@ mod pending;
 mod profiles;
 #[path = "strategic_policy_families/projects.rs"]
 mod projects;
+#[path = "strategic_policy_families/recovery.rs"]
+mod recovery;
 
 #[test]
 fn policy_accepts_an_incoming_diplomatic_proposal_first() {

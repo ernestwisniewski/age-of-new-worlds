@@ -40,6 +40,7 @@ macro_rules! some_or_continue {
 }
 
 mod economy;
+mod recovery;
 mod tactical;
 
 use economy::{production_command, worker_command, worker_selection_command};
@@ -95,6 +96,9 @@ pub(crate) fn next_policy_command(
         return Ok(PolicyDecision::direct(command));
     }
     if let Some(command) = worker_command(runtime, snapshot)? {
+        return Ok(PolicyDecision::direct(command));
+    }
+    if let Some(command) = recovery::recovery_command(runtime, snapshot, moved)? {
         return Ok(PolicyDecision::direct(command));
     }
     if let Some(command) = combat_command(runtime, snapshot, profile)? {
