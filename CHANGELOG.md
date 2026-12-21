@@ -2,10 +2,13 @@
 
 ## 0.1.0 - Unreleased
 
-- Fixed unit supply after food upkeep, automatic selection of improved fields,
-  and wonder bonuses after a city changes hands or is destroyed. These changes
-  require [engine behavior 6](docs/engine-persistence.md#behavior-6). Existing
-  behavior 5 matches, saves and replays require their original engine.
+- Cities retain building bonuses as they grow. The city panel includes
+  automatically worked fields, and residents account for improvements.
+- Unit supply accounts for food upkeep. Imported horses and iron unlock
+  eligible units. A stored Hero Sword grants two starting experience points.
+- Fixed conquest costs and wonder bonuses after a city changes hands or is
+  destroyed. These rules require [engine behavior 6](docs/engine-persistence.md#behavior-6).
+  Behavior 5 matches, saves and replays require their original engine.
 
 - Added the deterministic Rust engine, canonical content, save and replay
   contracts, AI, projections, local runtime, and Serverpod host boundary.

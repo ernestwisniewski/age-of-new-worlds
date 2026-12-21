@@ -18,9 +18,11 @@ A load restores generated deposits and artifacts without rerunning setup.
 
 The fingerprint identifies the rules that produce the next state.
 Behavior 5 introduced [fortified recovery](game-design/combat-preview.md#healing).
-Behavior 6 changes [unit supply, automatic field selection and wonder ownership](game-design/cities-and-production.md).
-A command accepted under behavior 5 may now be rejected. Schema 3 and the
-client and host APIs are unchanged.
+Behavior 6 changes [city growth, field selection, conquest, unit supply and
+starting experience](game-design/cities-and-production.md). Unit orders also
+recognize [active imports](game-design/strategic-resource-economy.md#production-and-trade).
+The same order can produce a different result under behavior 5. Schema 3
+and the client and host APIs are unchanged.
 
 Local saves, replays and live server matches require the matching engine
 behavior. Keep a backup and the behavior 5 binary for existing games. Finish

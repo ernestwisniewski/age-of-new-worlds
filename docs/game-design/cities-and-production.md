@@ -34,6 +34,14 @@ ranks land by the full yield of the improved tile. A farm can therefore move
 plains ahead of grassland. An idle improvement contributes its passive yield
 after the selection. [Field tests](../../engine/crates/aonw_engine/tests/economy/worked_hexes.rs)
 cover the choice with and without a farm and a manual override.
+The city panel counts both manual and automatic assignments. The map
+distinguishes the two so the player can change the manual assignments.
+
+At six and ten residents the base territory limit rises to eight and ten
+hexes respectively. Completed buildings keep their bonuses across both
+thresholds. For example, Housing raises those limits to ten and twelve.
+The [territory query](../../engine/crates/aonw_engine/src/city/capacity.rs)
+adds the current owner's technology bonus separately.
 
 ### City comparisons
 
@@ -55,6 +63,10 @@ Locked items remain inspectable. [Building scores](../../engine/crates/aonw_engi
 let Flutter [sort the catalog](../../clients/aonw_flutter/lib/features/production/presentation/production_building_sort.dart).
 Sorting never authorizes a purchase. On rejection keep the panel open and
 refresh the [resource quote](strategic-resource-economy.md).
+
+When a unit appears, a Hero Sword stored in its city grants two experience
+points. [Normal and rushed orders](../../engine/crates/aonw_engine/tests/production/artifact_experience.rs)
+use the same rule.
 
 ### Unit supply
 
@@ -83,4 +95,6 @@ overflow. The registry records the original builder. The current owner of the
 host city receives its local and empire effects, including science and
 stability. Destroying the city ends these effects permanently. The wonder
 remains unavailable for construction. The [conquest tests](../../engine/crates/aonw_engine/tests/combat/wonder_conquest.rs)
-exercise both decisions through an attack.
+check both outcomes after restoring the city and wonder registry. If a
+scenario omits the founder, the first capture records the original owner
+so conquest costs still apply and reclaiming the city removes them.
