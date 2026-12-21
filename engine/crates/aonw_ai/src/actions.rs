@@ -160,6 +160,13 @@ fn visit_legal_move_candidates(
             {
                 continue;
             }
+            // Settlers with no planned site must not pursue a nearby army.
+            // A visible unit can recover movement at the next round boundary.
+            if crate::strategy::is_founder(unit)
+                && garrison::under_pressure(snapshot, tile.coordinate)
+            {
+                continue;
+            }
             // Combat is reconsidered after a move. Do not spend the last
             // point entering an exposed hex, or send a civilian into one.
             if threatened.contains(&tile.coordinate)

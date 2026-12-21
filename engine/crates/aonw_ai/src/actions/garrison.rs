@@ -102,12 +102,15 @@ fn threatens(enemy: &PlayerUnitView, center: HexCoord) -> bool {
 
 /// Only free a ground unit for artifact duty outside the alert radius.
 pub(crate) fn can_redeploy(snapshot: &PlayerViewSnapshot, guard: &PlayerUnitView) -> bool {
-    can_guard(guard)
-        && !snapshot.units().iter().any(|unit| {
-            unit.owner_player_id() != snapshot.recipient_player_id()
-                && is_military(unit.kind())
-                && threatens(unit, position(guard))
-        })
+    can_guard(guard) && !under_pressure(snapshot, position(guard))
+}
+
+pub(super) fn under_pressure(snapshot: &PlayerViewSnapshot, at: HexCoord) -> bool {
+    snapshot.units().iter().any(|unit| {
+        unit.owner_player_id() != snapshot.recipient_player_id()
+            && is_military(unit.kind())
+            && threatens(unit, at)
+    })
 }
 
 fn can_guard(unit: &PlayerUnitView) -> bool {
