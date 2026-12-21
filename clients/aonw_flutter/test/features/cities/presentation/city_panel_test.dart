@@ -47,7 +47,7 @@ void main() {
     expect(find.text('Initial territory: 1/1'), findsOneWidget);
   });
 
-  testWidgets('shows settled city yield and effective territory capacity', (
+  testWidgets('shows city yield, territory and automatically worked hexes', (
     tester,
   ) async {
     CityManagementMode? managementMode;
@@ -76,6 +76,7 @@ void main() {
     expect(find.text('Preview City'), findsOneWidget);
     expect(find.textContaining('Food 1'), findsOneWidget);
     expect(find.textContaining('/4'), findsOneWidget);
+    expect(find.text('Worked hexes: 1/1'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('start-worked-hex-management')));
     expect(managementMode, CityManagementMode.workedHexes);
     expect(tester.takeException(), isNull);
