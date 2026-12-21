@@ -318,9 +318,21 @@ fn checkpoint(runtime: &mut LocalRuntime, identity: &MatchIdentity) -> Vec<Value
         let routed = merchants
             .clone()
             .filter_map(|unit| unit.owned_details()?.merchant_trade_route());
+        let links = routed
+            .clone()
+            .map(|view| {
+                let route = view.route();
+                let from = route.origin_city_id();
+                let to = route.destination_city_id();
+                (from.min(to), from.max(to))
+            })
+            .collect::<std::collections::BTreeSet<_>>();
         players.push(json!({
             "cities": empire.city_count(), "population": empire.population(),
             "units": own.count(), "merchants": merchants.count(), "routedMerchants": routed.count(),
+            "tradeLinks": links.len(),
+            "resourceAgreements": view.diplomacy().resource_trade_agreements().len(),
+            "uniqueArtifacts": view.victory().own_cultural().unique_stored_artifacts(),
             "military": empire.military_count(), "gold": view.economy().gold(),
             "techs": view.research().completed_technologies().len(),
         }));
