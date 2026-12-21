@@ -40,7 +40,7 @@ final class _ServerNativeFixture {
 String _oldBehaviorFingerprint(String current) {
   final suffix = current.lastIndexOf('/behavior-');
   expect(suffix, greaterThan(0));
-  final old = '${current.substring(0, suffix)}/behavior-5';
+  final old = '${current.substring(0, suffix)}/behavior-6';
   expect(old, isNot(current));
   return old;
 }

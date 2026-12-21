@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use aonw_content::MapDefinition;
 use aonw_domain::{
     EconomyAccountChange, EconomyState, GameState, MapObjectiveHoldState, ObjectiveState, PlayerId,
-    Unit, UnitMovementDomain, WorldArtifactLocation, WorldArtifactType,
+    TurnMode, Unit, UnitMovementDomain, WorldArtifactLocation, WorldArtifactType,
 };
 
 use crate::{
@@ -151,6 +151,20 @@ fn advance_map_objectives(
     Ok((holds, economy, events))
 }
 
+// A sequential handoff resets only the incoming player. Recheck existing
+// streaks for lost territory or artifacts, but advance only players in scope.
+fn players_to_check<'a>(
+    state: &'a GameState,
+    scope: &'a [PlayerId],
+    previous: &'a BTreeMap<PlayerId, u32>,
+) -> impl Iterator<Item = &'a PlayerId> {
+    let lifecycle = state.match_lifecycle();
+    let sequential = lifecycle.identity().turn_mode() == TurnMode::Sequential;
+    scope.iter().chain(previous.keys().filter(move |player| {
+        sequential && !scope.contains(player) && !lifecycle.turn().is_removed(player)
+    }))
+}
+
 fn advance_domination(
     state: &GameState,
     map: &MapDefinition,
@@ -160,7 +174,6 @@ fn advance_domination(
     if !rules.domination_enabled() {
         return Ok((BTreeMap::new(), Vec::new()));
     }
-    let players = scope.iter().cloned().collect::<BTreeSet<_>>();
     let valid = map
         .tiles()
         .iter()
@@ -173,8 +186,8 @@ fn advance_domination(
         .map(aonw_content::TileDefinition::coordinate)
         .collect::<BTreeSet<_>>();
     let valid_count = u32::try_from(valid.len()).map_err(objective_error)?;
-    let mut controlled = players
-        .iter()
+    let previous = state.objectives().domination_hold_turns_by_player_id();
+    let mut controlled = players_to_check(state, scope, previous)
         .cloned()
         .map(|player| (player, BTreeSet::new()))
         .collect::<BTreeMap<_, _>>();
@@ -190,7 +203,6 @@ fn advance_domination(
             }
         }
     }
-    let previous = state.objectives().domination_hold_turns_by_player_id();
     let mut next = BTreeMap::new();
     let mut events = Vec::new();
     for (player, coordinates) in controlled {
@@ -203,7 +215,7 @@ fn advance_domination(
         }
         let previous_hold = previous.get(&player).copied().unwrap_or_default();
         let hold_turns = previous_hold
-            .checked_add(1)
+            .checked_add(u32::from(scope.contains(&player)))
             .ok_or_else(|| objective_error("domination hold overflow"))?;
         next.insert(player.clone(), hold_turns);
         if previous_hold == 0 {
@@ -227,15 +239,13 @@ fn advance_cultural(
     scope: &[PlayerId],
 ) -> Result<BTreeMap<PlayerId, u32>, CanonicalEngineError> {
     let rules = state.match_lifecycle().identity().match_rules().victory();
+    let previous = state
+        .objectives()
+        .cultural_victory_hold_turns_by_player_id();
     if !rules.cultural_enabled() {
-        return Ok(state
-            .objectives()
-            .cultural_victory_hold_turns_by_player_id()
-            .clone());
+        return Ok(previous.clone());
     }
-    let players = scope.iter().cloned().collect::<BTreeSet<_>>();
-    let mut stored_types = players
-        .iter()
+    let mut stored_types = players_to_check(state, scope, previous)
         .cloned()
         .map(|player| (player, BTreeSet::<WorldArtifactType>::new()))
         .collect::<BTreeMap<_, _>>();
@@ -250,9 +260,6 @@ fn advance_cultural(
             types.insert(artifact.artifact_type());
         }
     }
-    let previous = state
-        .objectives()
-        .cultural_victory_hold_turns_by_player_id();
     let mut next = BTreeMap::new();
     for (player, types) in stored_types {
         if u32::try_from(types.len()).map_err(objective_error)?
@@ -264,7 +271,7 @@ fn advance_cultural(
             .get(&player)
             .copied()
             .unwrap_or_default()
-            .checked_add(1)
+            .checked_add(u32::from(scope.contains(&player)))
             .ok_or_else(|| objective_error("cultural hold overflow"))?;
         next.insert(player, hold_turns);
     }

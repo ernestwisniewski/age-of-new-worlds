@@ -14,21 +14,36 @@ Rust writes schema 3. It reads schema 2 with the same supported
 no activity history, so recording starts at its verified checkpoint.
 A load restores generated deposits and artifacts without rerunning setup.
 
-## Behavior 6
+## Behavior 7
 
 The fingerprint identifies the rules that produce the next state.
-Behavior 5 introduced [fortified recovery](game-design/combat-preview.md#healing).
-Behavior 6 changes [city growth, field selection, conquest, unit supply and
-starting experience](game-design/cities-and-production.md). Unit orders also
-recognize [active imports](game-design/strategic-resource-economy.md#production-and-trade).
-The same order can produce a different result under behavior 5. Schema 3
-and the client and host APIs are unchanged.
+In sequential matches, behavior 7 preserves each player's qualifying
+[domination and cultural progress](game-design/scoring-and-outcomes.md)
+when another player starts a turn. A match can now end on a different
+turn even with the same orders. Schema 3 and the client and host APIs
+are unchanged.
 
 Local saves, replays and live server matches require the matching engine
-behavior. Keep a backup and the behavior 5 binary for existing games. Finish
+behavior. Keep a backup and the original binary for existing games. Finish
 or archive active matches on the matching server before upgrading. Changing
 the fingerprint by hand can invalidate a recorded result. There is no
 automatic migration across this boundary.
+
+The [local runtime](../engine/crates/aonw_local_runtime/tests/persistence_hardening.rs)
+rejects behavior 6 saves and replays without replacing the open session.
+The [server](../engine/crates/aonw_server_runtime/tests/behavior_fingerprint.rs)
+rejects incompatible commands and queries without changing the checkpoint.
+
+The [archive checks](parity/replay-compatibility.md) compare older recordings,
+including a queued retreat that changed results between two behavior 6
+builds. Keep the exact recording build for such matches.
+
+## Behavior 6
+
+Behavior 5 introduced [fortified recovery](game-design/combat-preview.md#healing).
+Behavior 6 changed [city growth, field selection, conquest, unit supply and
+starting experience](game-design/cities-and-production.md). Unit orders also
+recognize [active imports](game-design/strategic-resource-economy.md#production-and-trade).
 
 The [Starter test](../engine/crates/aonw_local_runtime/tests/packaged_start.rs)
 checks rejection of the original behavior 5 files, then reissues the founding

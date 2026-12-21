@@ -16,6 +16,9 @@ use aonw_engine::{DomainEvent, EngineContext, GameEngine, PlayerCommand, TurnCom
 
 use super::{participant, player, unit};
 
+#[path = "sequential_victory.rs"]
+mod sequential_victory;
+
 #[test]
 fn map_objective_crossing_is_atomic_ordered_and_paid_only_for_the_scope() {
     let p1 = player("player-1");
@@ -220,27 +223,7 @@ fn cultural_progress_counts_distinct_types_and_disabled_rules_preserve_holds() {
     let cities = (0..6)
         .map(|col| city(&format!("city-{col}"), &p2, col, []))
         .collect::<Vec<_>>();
-    let types = [
-        WorldArtifactType::AncientImperialCrown,
-        WorldArtifactType::AstronomersTablets,
-        WorldArtifactType::ProphetMask,
-        WorldArtifactType::HeroSword,
-        WorldArtifactType::MerchantsSeal,
-        WorldArtifactType::FirstPeoplesChronicle,
-    ];
-    let artifacts = types
-        .into_iter()
-        .enumerate()
-        .map(|(index, artifact_type)| {
-            WorldArtifact::new(
-                ArtifactId::new(format!("artifact-{index}")).expect("artifact id"),
-                artifact_type,
-                WorldArtifactLocation::Stored(
-                    CityId::new(format!("city-{index}")).expect("city id"),
-                ),
-            )
-        })
-        .collect::<Vec<_>>();
+    let artifacts = collection();
     let enabled_state = state(
         &map,
         enabled_identity,
@@ -290,6 +273,26 @@ fn cultural_progress_counts_distinct_types_and_disabled_rules_preserve_holds() {
             .get(&p2),
         Some(&4)
     );
+}
+
+fn collection() -> impl Iterator<Item = WorldArtifact> {
+    [
+        WorldArtifactType::AncientImperialCrown,
+        WorldArtifactType::AstronomersTablets,
+        WorldArtifactType::ProphetMask,
+        WorldArtifactType::HeroSword,
+        WorldArtifactType::MerchantsSeal,
+        WorldArtifactType::FirstPeoplesChronicle,
+    ]
+    .into_iter()
+    .enumerate()
+    .map(|(index, artifact_type)| {
+        WorldArtifact::new(
+            ArtifactId::new(format!("artifact-{index}")).expect("artifact id"),
+            artifact_type,
+            WorldArtifactLocation::Stored(CityId::new(format!("city-{index}")).expect("city id")),
+        )
+    })
 }
 
 fn finalize(
