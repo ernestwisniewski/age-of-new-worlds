@@ -1,3 +1,5 @@
+mod garrison;
+
 use core::cmp::Ordering;
 
 use aonw_domain::{HexCoord, MovementUnits};
@@ -14,6 +16,7 @@ pub(crate) type MovedUnits = std::collections::BTreeSet<aonw_domain::UnitId>;
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) struct MoveCandidate {
     request: MoveUnitRequest,
+    distance_to_post: Option<u64>,
     distance_to_known_opponent: Option<u64>,
     cost: MovementUnits,
 }
@@ -102,6 +105,7 @@ fn visit_legal_move_candidates(
     mut visit: impl FnMut(MoveCandidate),
 ) -> Result<(), RuntimeError> {
     let recipient = snapshot.recipient_player_id();
+    let guards = garrison::assignments(snapshot);
     let threatened = snapshot
         .units()
         .iter()
@@ -128,6 +132,10 @@ fn visit_legal_move_candidates(
             && (!tactical_only || crate::strategy::is_military(unit.kind()))
     }) {
         let origin = HexCoord::new(unit.col(), unit.row());
+        let post = guards.get(unit.id()).copied();
+        if post == Some(origin) {
+            continue;
+        }
         let response = match runtime.query(&RuntimeQuery::Reachable(ReachableRequest {
             expected_revision: revision,
             unit_id: unit.id().clone(),
@@ -144,6 +152,11 @@ fn visit_legal_move_candidates(
             .iter()
             .filter(|tile| tile.coordinate != origin)
         {
+            if post
+                .is_some_and(|city| city.distance_to(tile.coordinate) >= city.distance_to(origin))
+            {
+                continue;
+            }
             // Combat is reconsidered after a move. Do not spend the last
             // point entering an exposed hex, or send a civilian into one.
             if threatened.contains(&tile.coordinate)
@@ -158,6 +171,7 @@ fn visit_legal_move_candidates(
                     unit_id: unit.id().clone(),
                     target: tile.coordinate,
                 },
+                distance_to_post: post.map(|center| center.distance_to(tile.coordinate)),
                 distance_to_known_opponent: known_opponents
                     .iter()
                     .map(|target| tile.coordinate.distance_to(*target))
@@ -181,8 +195,12 @@ fn compare_candidates(left: &MoveCandidate, right: &MoveCandidate) -> Ordering {
 }
 
 fn compare_immediate_utility(left: &MoveCandidate, right: &MoveCandidate) -> Ordering {
-    left.distance_to_known_opponent
-        .unwrap_or(u64::MAX)
-        .cmp(&right.distance_to_known_opponent.unwrap_or(u64::MAX))
-        .then_with(|| left.cost.cmp(&right.cost))
+    let rank = |candidate: &MoveCandidate| {
+        (
+            candidate.distance_to_post.unwrap_or(u64::MAX),
+            candidate.distance_to_known_opponent.unwrap_or(u64::MAX),
+            candidate.cost,
+        )
+    };
+    rank(left).cmp(&rank(right))
 }
