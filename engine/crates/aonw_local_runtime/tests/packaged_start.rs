@@ -13,14 +13,14 @@ use aonw_content::{
     ScenarioUnitDefinition,
 };
 use aonw_contract_mapping::decode_game_state;
-use aonw_contracts::SaveGameDto;
+use aonw_contracts::{ReplayLogDto, SaveGameDto};
 use aonw_domain::{
     GameMode, GameState, HexCoord, MatchIdentity, MatchRules, PaceProfile, Participant,
-    PlayerCountry, PlayerId, PlayerKind, TurnMode, Unit, UnitKind, WorldArtifactLocation,
+    PlayerCountry, PlayerId, PlayerKind, TurnMode, Unit, UnitId, UnitKind, WorldArtifactLocation,
 };
 use aonw_engine::{DomainEvent, MovementCost, terrain_entry_cost};
 use aonw_local_runtime::{
-    CityFoundingOptionsRequest, FoundCityRequest, LocalRuntime, OpenSession,
+    CityFoundingOptionsRequest, FoundCityRequest, LocalRuntime, OpenSession, PersistenceError,
     ProductionCommandRequest, RuntimeQuery, RuntimeQueryResult, TurnCommandRequest,
 };
 use aonw_projection::PlayerViewSnapshot;
@@ -367,12 +367,12 @@ fn train_worker(runtime: &mut LocalRuntime, view: &PlayerViewSnapshot) {
     assert_eq!(result.rejection, None, "train worker for {player}");
 }
 
-// Captured through the release Flutter C ABI (v47), after the first order.
-// Exercise restore independently of the current scenario or generator.
+// The v47 Flutter capture is immutable. A version 5 archive must not run
+// under new supply rules, even if its first order only schedules a city.
 #[test]
-fn archived_founding_replays_and_restores_without_regeneration() {
-    let save = include_str!("../../../fixtures/persistence/starter_founding_save.json");
-    let replay = include_str!("../../../fixtures/persistence/starter_founding_replay.json");
+fn archived_founding_rejects_incompatible_rules_but_the_same_opening_still_round_trips() {
+    let old_save = include_str!("../../../fixtures/persistence/starter_founding_save.json");
+    let old_replay = include_str!("../../../fixtures/persistence/starter_founding_replay.json");
     let document = MapDocument::from_json(include_bytes!(
         "../../../../clients/aonw_flutter/assets/maps/aonw2_starter/map.json"
     ))
@@ -380,14 +380,48 @@ fn archived_founding_replays_and_restores_without_regeneration() {
     let map = document.map();
     let rules = RulesetDefinition::standard();
     let mut runtime = LocalRuntime::default();
+    assert!(matches!(
+        runtime.open_save_json(map.clone(), rules.clone(), old_save),
+        Err(PersistenceError::BehaviorFingerprintMismatch)
+    ));
+    assert!(matches!(
+        LocalRuntime::verify_replay_json(map.clone(), rules.clone(), old_replay),
+        Err(PersistenceError::BehaviorFingerprintMismatch)
+    ));
+
+    // Reissue the original order from the captured world under the new rules.
+    let replay = ReplayLogDto::from_json(old_replay).expect("archived replay");
+    let initial =
+        decode_game_state(replay.segments[0].initial_state.clone()).expect("initial state");
+    runtime
+        .open(OpenSession::from_state(
+            map.clone(),
+            rules.clone(),
+            initial,
+            PlayerId::new("player-1").expect("actor"),
+        ))
+        .expect("start from captured world");
+    let result = runtime
+        .found_city(&FoundCityRequest {
+            expected_revision: 0,
+            founder_unit_id: UnitId::new("player-1-settler").expect("settler"),
+            controlled_hexes: Box::new([HexCoord::new(1, 0), HexCoord::new(2, 2)]),
+        })
+        .expect("found city");
+    assert_eq!(result.rejection, None);
+    let save = runtime.export_save_json().expect("save");
+    let replay = runtime.export_replay_json().expect("replay");
+    let mut runtime = LocalRuntime::default();
     let restored = runtime
-        .open_save_json(map.clone(), rules.clone(), save)
-        .expect("restore captured save");
-    let verification = LocalRuntime::verify_replay_json(map.clone(), rules.clone(), replay)
-        .expect("verify captured replay");
+        .open_save_json(map.clone(), rules.clone(), &save)
+        .expect("restore new save");
+    let verification = LocalRuntime::verify_replay_json(map.clone(), rules.clone(), &replay)
+        .expect("verify new replay");
     assert_eq!(verification.final_stamp, restored);
     let restored_save = runtime.export_save_json().expect("export after restore");
     let dto = SaveGameDto::from_json(&restored_save).expect("restored save");
+    let archived = SaveGameDto::from_json(old_save).expect("archived save");
+    assert_eq!(dto.state_digest, archived.state_digest);
     let state = decode_game_state(dto.state).expect("restored world");
     assert_eq!(state.artifacts().len(), 8);
     let resources = state.economy().initial_resource_distribution();

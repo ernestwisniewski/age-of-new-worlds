@@ -7,7 +7,7 @@ use aonw_domain::{
 
 use super::rules::selection_cost;
 use super::{ResearchError, ScienceYieldBreakdown, ScienceYieldSource, ScienceYieldSourceKind};
-use crate::production::ResearchProjectScience;
+use crate::production::{ResearchProjectScience, active_wonders};
 use crate::{
     DomainEvent, EngineContext, ResearchPointsGainedEvent, TechnologyAvailability,
     TechnologyResearchedEvent, TechnologyUnlockQuery,
@@ -247,20 +247,15 @@ fn wonder_science_per_city(
     context: EngineContext<'_>,
     player: &PlayerId,
 ) -> Result<i64, ResearchError> {
-    state
-        .wonder_registry()
-        .completed_by()
-        .iter()
-        .filter(|(_, owner)| *owner == player)
-        .try_fold(0_i64, |total, (wonder, _)| {
-            let amount = context
-                .ruleset()
-                .production()
-                .wonder(*wonder)
-                .ok_or_else(|| invalid("completed wonder is absent from production content"))?
-                .empire_science_per_city();
-            checked_sum([total, amount])
-        })
+    active_wonders(state, player).try_fold(0_i64, |total, (wonder, _)| {
+        let amount = context
+            .ruleset()
+            .production()
+            .wonder(wonder)
+            .ok_or_else(|| invalid("completed wonder is absent from production content"))?
+            .empire_science_per_city();
+        checked_sum([total, amount])
+    })
 }
 
 fn replace_research(state: GameState, research: ResearchState) -> Result<GameState, ResearchError> {

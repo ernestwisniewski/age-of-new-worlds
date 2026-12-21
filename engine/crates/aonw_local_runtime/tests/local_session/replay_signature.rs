@@ -1,6 +1,6 @@
 use super::{OpenSession, PlayerId, SaveGameDto, content, decode_game_state, request};
 use aonw_domain::{HexCoord, UnitId};
-use aonw_local_runtime::{LocalRuntime, MoveUnitRequest, UnitActionRequest};
+use aonw_local_runtime::{LocalRuntime, MoveUnitRequest, PersistenceError, UnitActionRequest};
 use sha2::{Digest, Sha256};
 
 fn record(session: OpenSession) -> String {
@@ -31,13 +31,39 @@ fn record(session: OpenSession) -> String {
     runtime.export_replay_json().expect("replay")
 }
 
+// Movement and fortification here leave production and turn resets untouched.
+// With each original header, the bytes must still match the archived signature.
+fn assert_historical_replay(replay: &str, behavior: u8, signature: &str) {
+    let current = r#""behaviorFingerprint":"aonw-engine/0.1.0/behavior-6""#;
+    assert_eq!(replay.matches(current).count(), 1);
+    let archived = replay.replacen(
+        current,
+        &format!(r#""behaviorFingerprint":"aonw-engine/0.1.0/behavior-{behavior}""#),
+        1,
+    );
+    assert_eq!(
+        format!("{:x}", Sha256::digest(archived.as_bytes())),
+        signature
+    );
+    let (map, rules) = content();
+    assert!(matches!(
+        LocalRuntime::verify_replay_json(map, rules, &archived),
+        Err(PersistenceError::BehaviorFingerprintMismatch)
+    ));
+}
+
 #[test]
 fn new_world_replay_authenticates_the_founding_sequence() {
     let replay = record(request());
     assert!(replay.contains(r#""cityFoundingOrder":[]"#));
     assert_eq!(
         format!("{:x}", Sha256::digest(replay.as_bytes())),
-        "692c5e791852b3580138a412e72a4dc2ce38be2cf5eb7f7ea9271dcec236d90e"
+        "6ae556881d506de0d0302ff6460273d3f7610a165fb1e1a606de2cd3acb50f89"
+    );
+    assert_historical_replay(
+        &replay,
+        5,
+        "692c5e791852b3580138a412e72a4dc2ce38be2cf5eb7f7ea9271dcec236d90e",
     );
     let (map, rules) = content();
     LocalRuntime::verify_replay_json(map, rules, &replay).expect("new replay");
@@ -68,28 +94,27 @@ fn deterministic_replay_signature_is_stable() {
     // under both projections and perform no turn reset.
     assert_eq!(
         format!("{:x}", Sha256::digest(replay_json.as_bytes())),
-        "9c2a7a050935d5531aac3814b59a631039670a67273117be3ffaf94a2b2c3ba9"
+        "9c76a03b773a775ee19a28ad3bcd75e6fe6f22ded9e5e52418ddefb2e5041d87"
     );
-    let historical = replay_json.replace(
+    assert_historical_replay(
+        &replay_json,
+        5,
+        "9c2a7a050935d5531aac3814b59a631039670a67273117be3ffaf94a2b2c3ba9",
+    );
+    let untagged = replay_json.replace(
         r#""recipientResultHash":"projection-2:"#,
         r#""recipientResultHash":""#,
     );
     let (map, rules) = content();
-    LocalRuntime::verify_replay_json(map, rules, &historical).expect("untagged behavior-5 replay");
-    let current_header = "\"behaviorFingerprint\":\"aonw-engine/0.1.0/behavior-5\"";
-    assert_eq!(replay_json.matches(current_header).count(), 1);
-    let previous = historical.replacen(
-        current_header,
-        "\"behaviorFingerprint\":\"aonw-engine/0.1.0/behavior-4\"",
-        1,
+    LocalRuntime::verify_replay_json(map, rules, &untagged).expect("untagged receipts");
+    assert_historical_replay(
+        &untagged,
+        4,
+        "6d3b49bced756abd9dc9fb64cfeb6150e9afd2859f14c99811801d7e0745bd64",
     );
-    assert_eq!(
-        format!("{:x}", Sha256::digest(previous.as_bytes())),
-        "6d3b49bced756abd9dc9fb64cfeb6150e9afd2859f14c99811801d7e0745bd64"
-    );
-    // The original behavior-5 signature remains a separate golden check.
-    assert_eq!(
-        format!("{:x}", Sha256::digest(historical.as_bytes())),
-        "b2c8ebc10de9446ed5379fadd330dfbecfed88cbea236aa5b842fb3813b11a52"
+    assert_historical_replay(
+        &untagged,
+        5,
+        "b2c8ebc10de9446ed5379fadd330dfbecfed88cbea236aa5b842fb3813b11a52",
     );
 }

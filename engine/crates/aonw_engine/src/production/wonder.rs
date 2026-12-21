@@ -10,6 +10,22 @@ use crate::{
     WonderProductionRefundedEvent,
 };
 
+// Completion is permanent. Only a surviving host grants benefits, to its current owner.
+pub(crate) fn active_wonders<'a>(
+    state: &'a GameState,
+    player: &'a PlayerId,
+) -> impl Iterator<Item = (WonderType, &'a City)> {
+    let hosts = if state.wonder_registry().completed_by().is_empty() {
+        &[]
+    } else {
+        state.cities()
+    };
+    hosts
+        .iter()
+        .filter(move |city| city.owner_player_id() == player)
+        .flat_map(|city| city.wonders().iter().map(move |&wonder| (wonder, city)))
+}
+
 pub(super) struct WonderResolution {
     pub cities: Vec<City>,
     pub economy: EconomyState,

@@ -314,10 +314,13 @@ impl City {
         Ok(updated)
     }
 
-    /// Applies an authoritative city-combat result.
+    /// Applies a city-combat result, preserving the original owner on first capture.
     #[must_use]
     pub fn after_combat(&self, owner_player_id: PlayerId, hit_points: Option<i64>) -> Self {
         let mut updated = self.clone();
+        if self.founding_owner_player_id.is_none() && self.owner_player_id != owner_player_id {
+            updated.founding_owner_player_id = Some(updated.owner_player_id);
+        }
         updated.owner_player_id = owner_player_id;
         updated.hit_points = hit_points;
         updated

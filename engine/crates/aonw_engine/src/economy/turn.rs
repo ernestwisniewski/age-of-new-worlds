@@ -14,8 +14,8 @@ use crate::{CityClaimedHexEvent, DomainEvent, EngineContext};
 use super::{UnitUpkeepBreakdown, UnitUpkeepSource};
 
 pub(crate) use city_output::{
-    CityTurnCalculation, building_yield_for, city_river_hex_count, city_turn_calculation,
-    city_turn_output,
+    CityTurnCalculation, building_yield_for, city_river_hex_count, city_supply_food,
+    city_turn_calculation, city_turn_output,
 };
 pub(crate) use stability::{
     CombatEconomyOwnerIndex, WarWearinessEventCounts, advance_turn_stability,
@@ -212,13 +212,10 @@ fn grow_city(
         stored
     };
     let city_balance = context.ruleset().city();
-    let mut max_hexes = city.max_hexes();
+    let max_hexes = capacity_after_growth(context, city, population)?;
     let mut radius = city.territory_radius();
     if population >= 10 {
-        max_hexes = max_hexes.max(city_balance.late_game_max_hexes());
         radius = radius.max(city_balance.expanded_territory_radius());
-    } else if population >= 6 {
-        max_hexes = max_hexes.max(city_balance.mid_game_max_hexes());
     }
     let progressed = city
         .try_after_growth(population, stored, max_hexes, radius, None)
@@ -233,6 +230,34 @@ fn grow_city(
         .try_after_growth(population, stored, max_hexes, radius, claimed)
         .map_err(EconomyTurnError::new)?;
     Ok((grown, claimed))
+}
+
+fn capacity_after_growth(
+    context: EngineContext<'_>,
+    city: &City,
+    population: i64,
+) -> Result<i64, EconomyTurnError> {
+    let balance = context.ruleset().city();
+    let base = match population {
+        10.. => balance.late_game_max_hexes(),
+        6.. => balance.mid_game_max_hexes(),
+        _ => return Ok(city.max_hexes()),
+    };
+    // The stored limit already includes completed buildings. Apply their bonuses
+    // to the population floor only, keeping any larger scenario limit intact.
+    let minimum = city.buildings().iter().try_fold(base, |limit, building| {
+        let definition = context
+            .ruleset()
+            .production()
+            .building(*building)
+            .ok_or_else(|| {
+                EconomyTurnError::new("completed building is absent from production content")
+            })?;
+        limit
+            .checked_add(definition.max_controlled_hexes_delta())
+            .ok_or_else(|| EconomyTurnError::new("city territory capacity overflow"))
+    })?;
+    Ok(city.max_hexes().max(minimum))
 }
 
 pub(crate) fn unit_upkeep_breakdown(

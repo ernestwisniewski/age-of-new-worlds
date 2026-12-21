@@ -12,14 +12,7 @@ pub(crate) fn effective_city_worked_hexes(
 ) -> Vec<HexCoord> {
     let limit = context.ruleset().city().worked_hex_limit(city.population());
     let manual = crate::city::normalized_manual_hexes(city, limit);
-    crate::city::effective_worked_hexes(
-        state,
-        city,
-        context.map(),
-        &manual,
-        limit,
-        &context.ruleset().economy(),
-    )
+    crate::city::effective_worked_hexes(state, city, context, &manual, limit)
 }
 
 pub(super) fn worker_contribution(
@@ -96,7 +89,7 @@ pub(crate) fn tile_base_yield(
     Ok(value)
 }
 
-pub(super) fn tile_yield(
+pub(crate) fn tile_yield(
     state: &GameState,
     context: EngineContext<'_>,
     coordinate: HexCoord,

@@ -315,7 +315,7 @@ final class _OwnedCityInspection extends StatelessWidget {
         const SizedBox(height: AonwSpacing.xs),
         Text(
           '${copy.text(CityText.workedHexes)}: '
-          '${worked.selectedHexes.length}/${worked.limit}',
+          '${worked.effectiveHexes.length}/${worked.limit}',
           style: AonwTextStyles.body,
         ),
         _CityManagementControls(

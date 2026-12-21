@@ -282,13 +282,9 @@ fn artifact_source(state: &GameState, player: &PlayerId, values: StabilityValues
 }
 
 fn wonder_source(state: &GameState, ruleset: &RulesetDefinition, player: &PlayerId) -> Option<i64> {
-    let mut total = 0_i64;
-    for (wonder, owner) in state.wonder_registry().completed_by() {
-        if owner == player {
-            total = total.checked_add(ruleset.production().wonder(*wonder)?.stability_delta())?;
-        }
-    }
-    Some(total)
+    crate::production::active_wonders(state, player).try_fold(0_i64, |total, (wonder, _)| {
+        total.checked_add(ruleset.production().wonder(wonder)?.stability_delta())
+    })
 }
 
 pub(super) fn territory_shares(

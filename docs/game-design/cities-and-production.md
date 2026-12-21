@@ -28,6 +28,21 @@ breakdown and totals from one city, player and revision.
 - The [empire overview](../../engine/crates/aonw_engine/src/empire/) includes
   owned entities only. Flutter draws chart proportions from the supplied values.
 
+Residents first work the fields the player selected. To fill the remaining
+slots, the [automatic selector](../../engine/crates/aonw_engine/src/city/rules/scoring.rs)
+ranks land by the full yield of the improved tile. A farm can therefore move
+plains ahead of grassland. An idle improvement contributes its passive yield
+after the selection. [Field tests](../../engine/crates/aonw_engine/tests/economy/worked_hexes.rs)
+cover the choice with and without a farm and a manual override.
+The city panel counts both manual and automatic assignments. The map
+distinguishes the two so the player can change the manual assignments.
+
+At six and ten residents the base territory limit rises to eight and ten
+hexes respectively. Completed buildings keep their bonuses across both
+thresholds. For example, Housing raises those limits to ten and twelve.
+The [territory query](../../engine/crates/aonw_engine/src/city/capacity.rs)
+adds the current owner's technology bonus separately.
+
 ### City comparisons
 
 Sort by population and production descending, then name and ID. Show
@@ -49,10 +64,37 @@ let Flutter [sort the catalog](../../clients/aonw_flutter/lib/features/productio
 Sorting never authorizes a purchase. On rejection keep the panel open and
 refresh the [resource quote](strategic-resource-economy.md).
 
+When a unit appears, a Hero Sword stored in its city grants two experience
+points. [Normal and rushed orders](../../engine/crates/aonw_engine/tests/production/artifact_experience.rs)
+use the same rule.
+
+### Unit supply
+
+Each city contributes its population plus the food left after feeding its
+residents. A deficit contributes zero extra supply. Flat food from buildings
+and specialization counts. As in the original game, wonder food, storage
+multipliers and stability adjustments do not change this limit.
+
+For example, three residents working three plains produce five food including
+the city center. Upkeep consumes three, so the city supports five points of
+supply. The catalog offers a fifth one-point warrior and blocks a sixth.
+The engine sums the cities before applying the map cap. Replacing a queue
+releases only that city's reservation for the calculation.
+
+The [production tests](../../engine/crates/aonw_engine/tests/production/supply_parity.rs)
+check the same boundary in catalog entries, details and commands. The
+[runtime tests](../../engine/crates/aonw_local_runtime/tests/production_runtime/details.rs)
+verify that a rejected order leaves the saved queue and revision intact.
+
 ## World wonders
 
-A wonder can finish only once. The [completion resolver](../../engine/crates/aonw_engine/src/production/wonder.rs)
+A [world wonder](../../engine/crates/aonw_content/src/ruleset/production/wonder.rs) can finish only once.
+The [completion resolver](../../engine/crates/aonw_engine/src/production/wonder.rs)
 uses deterministic processing order and returns losing investments to city
-overflow. Capturing the host city transfers active effects. Destroying it
-leaves the wonder completed and inactive. Test races, refunds, capture and
-destruction when changing the [definitions](../../engine/crates/aonw_content/src/ruleset/production/wonder.rs).
+overflow. The registry records the original builder. The current owner of the
+host city receives its local and empire effects, including science and
+stability. Destroying the city ends these effects permanently. The wonder
+remains unavailable for construction. The [conquest tests](../../engine/crates/aonw_engine/tests/combat/wonder_conquest.rs)
+check both outcomes after restoring the city and wonder registry. If a
+scenario omits the founder, the first capture records the original owner
+so conquest costs still apply and reclaiming the city removes them.

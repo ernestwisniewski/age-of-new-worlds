@@ -14,10 +14,27 @@ Rust writes schema 3. It reads schema 2 with the same supported
 no activity history, so recording starts at its verified checkpoint.
 A load restores generated deposits and artifacts without rerunning setup.
 
-The fingerprint identifies the rules that produce the next state. For
-example, behavior 5 includes [fortified recovery](game-design/combat-preview.md#healing).
-The [server](multiplayer-protocol.md#recovery-and-compatibility) checks the
-same identity before restoring a live match.
+## Behavior 6
+
+The fingerprint identifies the rules that produce the next state.
+Behavior 5 introduced [fortified recovery](game-design/combat-preview.md#healing).
+Behavior 6 changes [city growth, field selection, conquest, unit supply and
+starting experience](game-design/cities-and-production.md). Unit orders also
+recognize [active imports](game-design/strategic-resource-economy.md#production-and-trade).
+The same order can produce a different result under behavior 5. Schema 3
+and the client and host APIs are unchanged.
+
+Local saves, replays and live server matches require the matching engine
+behavior. Keep a backup and the behavior 5 binary for existing games. Finish
+or archive active matches on the matching server before upgrading. Changing
+the fingerprint by hand can invalidate a recorded result. There is no
+automatic migration across this boundary.
+
+The [Starter test](../engine/crates/aonw_local_runtime/tests/packaged_start.rs)
+checks rejection of the original behavior 5 files, then reissues the founding
+order in a new session from the captured initial world. Its state digest must
+match the archived result. The [server](multiplayer-protocol.md#recovery-and-compatibility)
+also checks behavior before restoring a live match.
 
 ## City founding history
 

@@ -166,6 +166,7 @@ fn unknown_old_and_empty_behavior_fail_without_an_applied_result_or_checkpoint_m
         for fingerprint in [
             Value::Null,
             json!("aonw-engine/0.1.0/behavior-4"),
+            json!("aonw-engine/0.1.0/behavior-5"),
             json!(""),
         ] {
             let mut document = boundary.document(&fixture);

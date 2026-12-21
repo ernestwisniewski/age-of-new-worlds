@@ -10,6 +10,8 @@ mod manifest;
 mod stability;
 #[path = "economy/warnings.rs"]
 mod warnings;
+#[path = "economy/worked_hexes.rs"]
+mod worked_hexes;
 
 use std::collections::BTreeMap;
 

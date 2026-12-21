@@ -2,6 +2,14 @@
 
 ## 0.1.0 - Unreleased
 
+- Cities retain building bonuses as they grow. The city panel includes
+  automatically worked fields, and residents account for improvements.
+- Unit supply accounts for food upkeep. Imported horses and iron unlock
+  eligible units. A stored Hero Sword grants two starting experience points.
+- Fixed conquest costs and wonder bonuses after a city changes hands or is
+  destroyed. These rules require [engine behavior 6](docs/engine-persistence.md#behavior-6).
+  Behavior 5 matches, saves and replays require their original engine.
+
 - Added the deterministic Rust engine, canonical content, save and replay
   contracts, AI, projections, local runtime, and Serverpod host boundary.
 - Added the Flutter and Flame client with a sprite atlas, map textures, camera controls, gamepad support, local play, and online
