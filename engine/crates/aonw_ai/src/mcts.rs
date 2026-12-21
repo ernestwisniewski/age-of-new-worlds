@@ -113,6 +113,14 @@ impl MctsPlanner {
     /// Returns a public runtime error when snapshots, queries, or simulated
     /// command transitions cannot be evaluated.
     pub fn plan(self, runtime: &mut LocalRuntime) -> Result<MctsPlanningOutcome, RuntimeError> {
+        self.plan_for_turn(runtime, &crate::actions::MovedUnits::new())
+    }
+
+    pub(crate) fn plan_for_turn(
+        self,
+        runtime: &mut LocalRuntime,
+        moved: &crate::actions::MovedUnits,
+    ) -> Result<MctsPlanningOutcome, RuntimeError> {
         let root_snapshot = runtime.snapshot()?;
         let stamp = *root_snapshot.stamp();
         let revision = stamp.revision;
@@ -120,6 +128,7 @@ impl MctsPlanner {
         let root_candidates = bounded_tactical_move_candidates(
             runtime,
             &root_snapshot,
+            moved,
             usize::try_from(self.budget.max_nodes() - 1).unwrap_or(usize::MAX),
         )?;
         let Some(immediate_best) = root_candidates.first() else {

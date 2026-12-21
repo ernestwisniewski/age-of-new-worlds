@@ -13,7 +13,7 @@ use aonw_local_runtime::{
 
 use crate::{
     AiProfile, MctsSearchStats, PlanFingerprint, PlannedCommand, PlannedCommandFamily,
-    PlanningBudget, SearchFingerprint, StrategicAssessment, policy_actions,
+    PlanningBudget, SearchFingerprint, StrategicAssessment, actions::MovedUnits, policy_actions,
     profile::AiTacticalStrategy,
 };
 
@@ -146,6 +146,14 @@ impl StrategicPlanner {
         runtime: &mut LocalRuntime,
         profile: AiProfile,
     ) -> Result<StrategicPlanningOutcome, RuntimeError> {
+        Self::plan_for_turn(runtime, profile, &MovedUnits::new())
+    }
+
+    fn plan_for_turn(
+        runtime: &mut LocalRuntime,
+        profile: AiProfile,
+        moved: &MovedUnits,
+    ) -> Result<StrategicPlanningOutcome, RuntimeError> {
         let snapshot = runtime.snapshot()?;
         let revision = snapshot.stamp().revision;
         if snapshot.outcome().is_terminal() {
@@ -163,7 +171,7 @@ impl StrategicPlanner {
         let recipient = snapshot.recipient_player_id().clone();
         let assessment = StrategicAssessment::from_snapshot(&snapshot, profile);
         let decision =
-            policy_actions::next_policy_command(runtime, &snapshot, &assessment, profile)?;
+            policy_actions::next_policy_command(runtime, &snapshot, &assessment, profile, moved)?;
         Ok(StrategicPlanningOutcome::Planned(Box::new(
             StrategicPlan::new(
                 stamp,
@@ -203,24 +211,20 @@ impl StrategicPlanner {
     ) -> Result<StrategicTurnReport, StrategicPlannerError> {
         let initial_stamp = *runtime.snapshot()?.stamp();
         let mut family_usage = BTreeMap::new();
-        let mut skip_blocked_unit = None;
+        let mut moved = MovedUnits::new();
         for executed_commands in 0..command_budget.get() {
-            let command = if let Some(skip) = skip_blocked_unit.take() {
-                PlannedCommand::SkipUnitTurn(skip)
-            } else {
-                let StrategicPlanningOutcome::Planned(plan) =
-                    self.plan_with_profile(runtime, profile)?
-                else {
-                    return Ok(StrategicTurnReport {
-                        initial_stamp,
-                        final_stamp: *runtime.snapshot()?.stamp(),
-                        executed_commands,
-                        family_usage,
-                        completed_turn: false,
-                    });
-                };
-                plan.command
+            let StrategicPlanningOutcome::Planned(plan) =
+                Self::plan_for_turn(runtime, profile, &moved)?
+            else {
+                return Ok(StrategicTurnReport {
+                    initial_stamp,
+                    final_stamp: *runtime.snapshot()?.stamp(),
+                    executed_commands,
+                    family_usage,
+                    completed_turn: false,
+                });
             };
+            let command = plan.command;
             let family = command.family();
             let result = command.execute(runtime)?;
             ensure_accepted(family, result.rejection)?;
@@ -235,16 +239,10 @@ impl StrategicPlanner {
                 });
             }
 
-            // Fog can hide an obstruction. The accepted move advances the
-            // revision without taking a step. Count the skip against the
-            // same budget and leave the remaining units free to act.
-            if let PlannedCommand::MoveUnit(request) = command
-                && result.evidence.is_none()
-            {
-                skip_blocked_unit = Some(aonw_local_runtime::UnitActionRequest {
-                    expected_revision: result.stamp.revision.get(),
-                    unit_id: request.unit_id,
-                });
+            // One destination per unit, even if a hidden blocker prevented
+            // the first step. Combat and other legal actions remain available.
+            if let PlannedCommand::MoveUnit(request) = command {
+                moved.insert(request.unit_id);
             }
         }
         Err(StrategicPlannerError::CommandBudgetExhausted {

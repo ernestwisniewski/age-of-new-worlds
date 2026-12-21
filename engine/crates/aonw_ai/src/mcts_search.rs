@@ -218,6 +218,7 @@ fn run_iteration(
         let candidates = bounded_tactical_move_candidates(
             simulation,
             &snapshot,
+            &crate::actions::MovedUnits::new(),
             usize::try_from(budget.max_nodes() - 1).unwrap_or(usize::MAX),
         )?;
         let Some(maximum) = NonZeroUsize::new(candidates.len()) else {
@@ -263,6 +264,7 @@ fn cache_actions(
         bounded_tactical_move_candidates(
             simulation,
             &snapshot,
+            &crate::actions::MovedUnits::new(),
             usize::try_from(budget.max_nodes() - 1).unwrap_or(usize::MAX),
         )?
         .into_iter()

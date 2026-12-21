@@ -47,13 +47,21 @@ fn rejected_simulation_moves_are_counted_and_scored_as_illegal() {
     );
 
     assert!(
-        legal_move_candidates(&mut runtime, &original_snapshot)
-            .expect("stale reachable query is skipped")
-            .is_empty()
+        legal_move_candidates(
+            &mut runtime,
+            &original_snapshot,
+            &crate::actions::MovedUnits::new()
+        )
+        .expect("stale reachable query is skipped")
+        .is_empty()
     );
     runtime.close();
     assert_eq!(
-        legal_move_candidates(&mut runtime, &original_snapshot),
+        legal_move_candidates(
+            &mut runtime,
+            &original_snapshot,
+            &crate::actions::MovedUnits::new()
+        ),
         Err(aonw_local_runtime::RuntimeError::SessionNotOpen)
     );
 }

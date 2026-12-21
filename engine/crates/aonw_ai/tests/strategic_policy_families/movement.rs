@@ -47,10 +47,10 @@ fn a_hidden_blocker_does_not_consume_the_turn_of_other_units() {
         .expect("open");
 
     let report = StrategicPlanner
-        .play_turn(&mut runtime, NonZeroU32::new(4).expect("budget"))
-        .expect("attempt blocked move, skip, move other unit and submit");
+        .play_turn(&mut runtime, NonZeroU32::new(3).expect("budget"))
+        .expect("attempt blocked move, move other unit and submit");
     assert!(report.completed_turn());
-    assert_eq!(report.executed_commands(), 4);
+    assert_eq!(report.executed_commands(), 3);
     let view = runtime.snapshot().expect("after submission");
     let position = |id: &str| {
         view.units()
@@ -65,4 +65,32 @@ fn a_hidden_blocker_does_not_consume_the_turn_of_other_units() {
     let verified =
         LocalRuntime::verify_replay_json(world.map, world.rules, &replay).expect("verify replay");
     assert_eq!(verified.final_stamp, *report.final_stamp());
+}
+
+#[test]
+fn a_unit_with_spare_movement_does_not_pace_between_two_hexes() {
+    let world = World::new("ai-policy-single-destination", 2, 1);
+    let warrior = unit(
+        "warrior",
+        &world.actor,
+        UnitKind::Warrior,
+        HexCoord::new(0, 0),
+    );
+    let state = world.state([warrior], []).try_build().expect("state");
+    let mut runtime = LocalRuntime::default();
+    runtime
+        .open(OpenSession::from_state(
+            world.map,
+            world.rules,
+            state,
+            world.actor,
+        ))
+        .expect("open");
+    let report = StrategicPlanner
+        .play_turn(&mut runtime, NonZeroU32::new(2).expect("budget"))
+        .expect("move once and submit");
+    assert!(report.completed_turn());
+    let view = runtime.snapshot().expect("after submission");
+    assert_eq!(view.units()[0].col(), 1);
+    assert!(view.units()[0].movement_units() > 0);
 }

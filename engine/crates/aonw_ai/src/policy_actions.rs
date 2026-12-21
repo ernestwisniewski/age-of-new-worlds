@@ -74,6 +74,7 @@ pub(crate) fn next_policy_command(
     snapshot: &PlayerViewSnapshot,
     assessment: &StrategicAssessment,
     profile: AiProfile,
+    moved: &crate::actions::MovedUnits,
 ) -> Result<PolicyDecision, RuntimeError> {
     if let Some(command) = pending_command(runtime, snapshot, assessment, profile)? {
         return Ok(PolicyDecision::direct(command));
@@ -102,7 +103,7 @@ pub(crate) fn next_policy_command(
     if let Some(command) = logistics_command(runtime, snapshot)? {
         return Ok(PolicyDecision::direct(command));
     }
-    if let Some(decision) = movement_command(runtime, snapshot, assessment, profile)? {
+    if let Some(decision) = movement_command(runtime, snapshot, assessment, profile, moved)? {
         return Ok(decision);
     }
     Ok(PolicyDecision::direct(PlannedCommand::EndTurn(
