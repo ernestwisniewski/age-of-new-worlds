@@ -13,6 +13,11 @@ can also remove fields in the second ring. Keep the latest returned
 selection. Cancel or close the panel without issuing a command. Only
 confirmation schedules construction. See the [preview tests](../../clients/aonw_flutter/test/features/cities/application/city_founding_preview_test.dart).
 
+When a settler completes a city, a carried artifact stays on the center
+hex and can be excavated again. A commander spends a settler troop and
+[keeps the artifact](../../engine/crates/aonw_engine/tests/city/environment.rs).
+Founding a city never puts the artifact directly into storage.
+
 ## Reading city output
 
 [City details](../../engine/crates/aonw_engine/src/economy/city_details.rs)
@@ -67,6 +72,11 @@ refresh the [resource quote](strategic-resource-economy.md).
 When a unit appears, a Hero Sword stored in its city grants two experience
 points. [Normal and rushed orders](../../engine/crates/aonw_engine/tests/production/artifact_experience.rs)
 use the same rule.
+
+An AI city keeps its current building, unit or wonder order. When none
+is available it can run Wealth or Research according to the leader's
+priorities. The [production planner](../../engine/crates/aonw_ai/src/policy_actions/economy.rs)
+checks again for newly available orders without restarting the same project.
 
 ### Unit supply
 
