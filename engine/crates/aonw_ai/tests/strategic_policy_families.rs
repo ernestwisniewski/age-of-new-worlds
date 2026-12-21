@@ -27,6 +27,8 @@ mod movement;
 mod pending;
 #[path = "strategic_policy_families/profiles.rs"]
 mod profiles;
+#[path = "strategic_policy_families/projects.rs"]
+mod projects;
 
 #[test]
 fn policy_accepts_an_incoming_diplomatic_proposal_first() {
