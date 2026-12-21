@@ -5,8 +5,10 @@ use std::time::{Duration, Instant};
 
 use aonw_ai::{AiProfile, StrategicAssessment, StrategicPlanner};
 use aonw_content::{MapDefinition, RulesetDefinition};
-use aonw_domain::{MatchIdentity, MatchRules, PaceProfile, PlayerId, TurnMode};
-use aonw_local_runtime::{AiRuntimeProfile, LocalRuntime, TurnCommandRequest};
+use aonw_domain::{
+    GameOutcome, MatchIdentity, MatchRules, PaceProfile, PlayerId, TurnMode, UnitKind,
+};
+use aonw_local_runtime::{AiRuntimeProfile, LocalRuntime, SessionStamp, TurnCommandRequest};
 use serde_json::{Value, json};
 
 use super::{MAPS, ai_match, open_game};
@@ -24,13 +26,13 @@ fn simultaneous() {
 }
 
 #[test]
-#[ignore = "full matches with alternate starting positions"]
+#[ignore = "full matches with alternate world seeds"]
 fn sequential_alternate() {
     run_maps(TurnMode::Sequential, 100, false);
 }
 
 #[test]
-#[ignore = "full matches with alternate starting positions"]
+#[ignore = "full matches with alternate world seeds"]
 fn simultaneous_alternate() {
     run_maps(TurnMode::Simultaneous, 100, false);
 }
@@ -41,83 +43,147 @@ fn human_observer() {
     run_maps(TurnMode::Sequential, 0, true);
 }
 
+#[derive(Clone, Copy, Debug)]
+pub(super) enum Series {
+    Standard {
+        human_first: bool,
+    },
+    Paired {
+        swap_starts: bool,
+        reverse_order: bool,
+    },
+}
+
+pub(super) struct Finish {
+    pub(super) initial: SessionStamp,
+    pub(super) last_actor: PlayerId,
+    pub(super) seed: u64,
+    pub(super) turn: u32,
+    pub(super) outcome: GameOutcome,
+    pub(super) first_attacker: Option<String>,
+    pub(super) verified_commands: u64,
+}
+
 fn run_maps(mode: TurnMode, seed_offset: u64, human_first: bool) {
-    for (map_id, scenario_id, seats) in MAPS {
-        let rules = MatchRules::for_pace_profile(PaceProfile::Normal90);
-        let limit = rules.victory().turn_limit().expect("score fallback");
-        let identity = ai_match(seats, mode, rules, human_first);
-        let (mut runtime, map, seed) = open_game(map_id, scenario_id, &identity, seed_offset);
-        let label = format!("{map_id} {mode:?} seed={seed} human={human_first}");
-        let mut stats = TurnStats::default();
-        let mut verified_commands = 0;
-        for round in 1..=limit {
-            for participant in identity.participants() {
-                if runtime
-                    .snapshot()
-                    .expect("before actor")
-                    .outcome()
-                    .is_terminal()
-                {
-                    break;
-                }
-                let actor = participant.id();
-                if human_first && actor == identity.participants()[0].id() {
-                    let view = runtime.snapshot().expect("human view");
-                    assert_eq!(view.recipient_player_id(), actor);
-                    let result = runtime
-                        .end_turn(TurnCommandRequest {
-                            expected_revision: view.stamp().revision.get(),
-                        })
-                        .expect("pass");
-                    assert!(result.is_accepted(), "{label} round={round} {result:?}");
-                    stats.commands += 1;
-                } else {
-                    stats.play(&mut runtime, actor, human_first, &label, round);
-                }
-            }
-
-            let view = runtime.snapshot().expect("round end");
-            let terminal = view.outcome().is_terminal();
-            // Reopening starts a new journal. Verify the entire current window
-            // before a save or before the bounded recorder can evict a segment.
-            let pending = stats.commands - verified_commands;
-            if terminal || matches!(round, 15 | 90) || pending >= 2_048 {
-                verify_replay(&runtime, &map, pending, &label);
-                verified_commands = stats.commands;
-                if !terminal {
-                    restore(&mut runtime, &map);
-                }
-            }
-            if terminal || matches!(round, 1 | 15 | 30 | 90) {
-                let players = checkpoint(&mut runtime, &identity);
-                println!(
-                    "{}",
-                    json!({
-                        "map": map_id, "mode": format!("{mode:?}"), "seed": seed, "human": human_first,
-                        "round": round, "turn": view.turn(), "players": players,
-                        "winner": view.outcome().winner_player_id().map(PlayerId::as_str),
-                        "condition": format!("{:?}", view.outcome().condition()),
-                        "aiTurns": stats.turns, "passOnly": stats.pass_only,
-                        "maxCommands": stats.max_commands, "aiMicros": stats.elapsed.as_micros(),
-                        "verifiedCommands": verified_commands,
-                    })
-                );
-            }
-            if terminal {
-                break;
-            }
-        }
-
-        let final_view = runtime.snapshot().expect("end of match");
-        assert!(
-            final_view.outcome().is_terminal(),
-            "{label} exceeded {limit} rounds"
-        );
-        assert_eq!(verified_commands, stats.commands, "{label}");
+    for map in MAPS {
+        play_match(map, mode, seed_offset, Series::Standard { human_first });
     }
 }
 
-fn verify_replay(runtime: &LocalRuntime, map: &MapDefinition, expected: u64, label: &str) {
+pub(super) fn play_match(
+    (map_id, scenario_id, seat_count): (&str, &str, usize),
+    mode: TurnMode,
+    seed_offset: u64,
+    series: Series,
+) -> Finish {
+    let (human_first, swap_starts, reverse_order) = match series {
+        Series::Standard { human_first } => (human_first, false, false),
+        Series::Paired {
+            swap_starts,
+            reverse_order,
+        } => {
+            assert_eq!(mode, TurnMode::Simultaneous);
+            (false, swap_starts, reverse_order)
+        }
+    };
+    let mut first_attacker = None;
+    let rules = MatchRules::for_pace_profile(PaceProfile::Normal90);
+    let limit = rules.victory().turn_limit().expect("score fallback");
+    let identity = ai_match(seat_count, mode, rules, human_first);
+    let (mut runtime, map, seed) =
+        open_game(map_id, scenario_id, &identity, seed_offset, swap_starts);
+    let initial = *runtime.snapshot().expect("initial position").stamp();
+    let mut actors: Vec<_> = identity
+        .participants()
+        .iter()
+        .map(aonw_domain::Participant::id)
+        .collect();
+    if reverse_order {
+        actors.reverse();
+    }
+    let label = format!("{map_id} {mode:?} seed={seed} {series:?}");
+    let mut stats = TurnStats::default();
+    let mut verified_commands = 0;
+    for round in 1..=limit {
+        stats.play_round(&mut runtime, &actors, human_first, &label, round);
+        let view = runtime.snapshot().expect("round end");
+        let terminal = view.outcome().is_terminal();
+        // Reopening starts a new journal. Verify the entire current window
+        // before a save or before the bounded recorder can evict a segment.
+        let pending = stats.commands - verified_commands;
+        if terminal || matches!(round, 15 | 90) || pending >= 2_048 {
+            let replay = verify_replay(&runtime, &map, pending, &label);
+            if first_attacker.is_none() && matches!(series, Series::Paired { .. }) {
+                first_attacker = first_attack(&replay);
+            }
+            verified_commands = stats.commands;
+            if !terminal {
+                restore(&mut runtime, &map);
+            }
+        }
+        if matches!(series, Series::Standard { .. })
+            && (terminal || matches!(round, 1 | 15 | 30 | 90))
+        {
+            let players = checkpoint(&mut runtime, &identity);
+            println!(
+                "{}",
+                json!({
+                    "map": map_id, "mode": format!("{mode:?}"), "seed": seed, "human": human_first,
+                    "round": round, "turn": view.turn(), "players": players,
+                    "winner": view.outcome().winner_player_id().map(PlayerId::as_str),
+                    "condition": format!("{:?}", view.outcome().condition()),
+                    "aiTurns": stats.turns, "passOnly": stats.pass_only,
+                    "maxCommands": stats.max_commands, "aiMicros": stats.elapsed.as_micros(),
+                    "verifiedCommands": verified_commands,
+                })
+            );
+        }
+        if terminal {
+            break;
+        }
+    }
+
+    let final_view = runtime.snapshot().expect("end of match");
+    assert!(
+        final_view.outcome().is_terminal(),
+        "{label} exceeded {limit} rounds"
+    );
+    assert_eq!(verified_commands, stats.commands, "{label}");
+    Finish {
+        initial,
+        last_actor: (*actors.last().expect("participants")).clone(),
+        seed,
+        turn: final_view.turn(),
+        outcome: final_view.outcome().clone(),
+        first_attacker,
+        verified_commands,
+    }
+}
+
+// An attack can precede a save. Inspect each verified replay window in order,
+// using the recorded actor rather than inferring the seat from a unit name.
+fn first_attack(replay: &str) -> Option<String> {
+    let replay: Value = serde_json::from_str(replay).expect("verified replay");
+    let entry = replay["segments"]
+        .as_array()
+        .expect("segments")
+        .iter()
+        .flat_map(|segment| segment["entries"].as_array().expect("entries"))
+        .find(|entry| {
+            entry["record"]["command"]["type"] == "attackHex" && entry["result"]["accepted"] == true
+        })?;
+    let actor = entry["context"]["actorPlayerId"]
+        .as_str()
+        .expect("attacking player");
+    Some(actor.to_owned())
+}
+
+fn verify_replay(
+    runtime: &LocalRuntime,
+    map: &MapDefinition,
+    expected: u64,
+    label: &str,
+) -> String {
     let replay = runtime.export_replay_json().expect("replay window");
     let verified = LocalRuntime::verify_replay_json(
         map.clone(),
@@ -135,6 +201,7 @@ fn verify_replay(runtime: &LocalRuntime, map: &MapDefinition, expected: u64, lab
         *runtime.snapshot().expect("replayed view").stamp(),
         "{label}"
     );
+    replay
 }
 
 #[derive(Default)]
@@ -147,6 +214,39 @@ struct TurnStats {
 }
 
 impl TurnStats {
+    fn play_round(
+        &mut self,
+        runtime: &mut LocalRuntime,
+        actors: &[&PlayerId],
+        human_first: bool,
+        label: &str,
+        round: u32,
+    ) {
+        for &actor in actors {
+            if runtime
+                .snapshot()
+                .expect("before actor")
+                .outcome()
+                .is_terminal()
+            {
+                break;
+            }
+            if human_first && actor == actors[0] {
+                let view = runtime.snapshot().expect("human view");
+                assert_eq!(view.recipient_player_id(), actor);
+                let result = runtime
+                    .end_turn(TurnCommandRequest {
+                        expected_revision: view.stamp().revision.get(),
+                    })
+                    .expect("pass");
+                assert!(result.is_accepted(), "{label} round={round} {result:?}");
+                self.commands += 1;
+            } else {
+                self.play(runtime, actor, human_first, label, round);
+            }
+        }
+    }
+
     fn play(
         &mut self,
         runtime: &mut LocalRuntime,
@@ -210,9 +310,17 @@ fn checkpoint(runtime: &mut LocalRuntime, identity: &MatchIdentity) -> Vec<Value
             .expect("player view");
         let view = runtime.snapshot().expect("own snapshot");
         let empire = StrategicAssessment::from_snapshot(&view, AiProfile::default()).empire();
+        let own = view
+            .units()
+            .iter()
+            .filter(|unit| unit.owner_player_id() == player.id());
+        let merchants = own.clone().filter(|unit| unit.kind() == UnitKind::Merchant);
+        let routed = merchants
+            .clone()
+            .filter_map(|unit| unit.owned_details()?.merchant_trade_route());
         players.push(json!({
             "cities": empire.city_count(), "population": empire.population(),
-            "units": view.units().iter().filter(|u| u.owner_player_id() == player.id()).count(),
+            "units": own.count(), "merchants": merchants.count(), "routedMerchants": routed.count(),
             "military": empire.military_count(), "gold": view.economy().gold(),
             "techs": view.research().completed_technologies().len(),
         }));

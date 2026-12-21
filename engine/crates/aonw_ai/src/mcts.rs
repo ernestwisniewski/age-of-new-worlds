@@ -163,7 +163,7 @@ impl MctsPlanner {
         if let Some(floor) = quality_floor
             && known_opponent_distance(&root_snapshot, &recipient, result.command.target)
                 .unwrap_or(u64::MAX)
-                > floor.distance_to_known_opponent.unwrap_or(u64::MAX)
+                > floor.distance_to_known_opponent
             && let Some(unit) = root_snapshot.units().get(floor.unit_index)
         {
             result.command = aonw_local_runtime::MoveUnitRequest {
@@ -203,7 +203,7 @@ impl MctsPlanner {
 struct QualityFloor {
     unit_index: usize,
     target: aonw_domain::HexCoord,
-    distance_to_known_opponent: Option<u64>,
+    distance_to_known_opponent: u64,
 }
 
 fn known_opponent_distance(

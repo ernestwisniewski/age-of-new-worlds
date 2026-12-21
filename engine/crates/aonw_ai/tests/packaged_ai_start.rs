@@ -14,9 +14,13 @@ use aonw_local_runtime::{LocalRuntime, OpenSession};
 
 #[path = "packaged_ai_start/full_matches.rs"]
 mod full_matches;
+#[path = "packaged_ai_start/starter_order.rs"]
+mod starter_order;
+
+const STARTER: (&str, &str, usize) = ("aonw2_starter", "aonw2_local_duel", 2);
 
 const MAPS: [(&str, &str, usize); 5] = [
-    ("aonw2_starter", "aonw2_local_duel", 2),
+    STARTER,
     ("dravonia", "dravonia_local", 4),
     ("myranth", "myranth_local", 3),
     ("terenos", "terenos_local", 3),
@@ -37,6 +41,7 @@ fn open_game(
     scenario_id: &str,
     identity: &MatchIdentity,
     seed_offset: u64,
+    swap_starts: bool,
 ) -> (LocalRuntime, MapDefinition, u64) {
     let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../clients/aonw_flutter/assets");
     let map_bytes = fs::read(assets.join(format!("maps/{map_id}/map.json"))).expect("map");
@@ -46,6 +51,10 @@ fn open_game(
         serde_json::from_slice(&scenario_bytes).expect("scenario JSON");
     let seed = document["startSeed"].as_u64().expect("map seed") + seed_offset;
     document["startSeed"] = seed.into();
+    if swap_starts {
+        assert_eq!(map_id, STARTER.0);
+        swap_starter_positions(&mut document);
+    }
     let scenario_bytes = serde_json::to_vec(&document).expect("seeded scenario");
     let map = MapDocument::from_json(&map_bytes).expect("decode map");
     let rules = RulesetDefinition::standard();
@@ -65,9 +74,28 @@ fn open_game(
     (runtime, map.map().clone(), seed)
 }
 
+// Exchange only the authored coordinates, keeping ownership, IDs and roster order.
+fn swap_starter_positions(document: &mut serde_json::Value) {
+    let units = document["initialUnits"].as_array_mut().expect("duel units");
+    assert_eq!(units.len(), 4);
+    for kind in ["warrior", "settler"] {
+        let seat = |id: &str| {
+            units
+                .iter()
+                .position(|unit| unit["ownerPlayerId"] == id && unit["kind"] == kind)
+                .expect("one unit per role and seat")
+        };
+        let indices = [seat("player-1"), seat("player-2")];
+        let [first, second] = units.get_disjoint_mut(indices).expect("distinct seats");
+        for axis in ["col", "row"] {
+            std::mem::swap(&mut first[axis], &mut second[axis]);
+        }
+    }
+}
+
 fn play_opening(map_id: &str, scenario_id: &str, seats: usize, mode: TurnMode) {
     let identity = ai_match(seats, mode, MatchRules::default(), false);
-    let (mut runtime, _, _) = open_game(map_id, scenario_id, &identity, 0);
+    let (mut runtime, _, _) = open_game(map_id, scenario_id, &identity, 0, false);
     let budget = NonZeroU32::new(128).expect("positive command budget");
 
     // Founding takes one round. The planner must then see its new city and

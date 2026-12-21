@@ -19,6 +19,8 @@ use aonw_local_runtime::{LocalRuntime, OpenSession};
 
 #[path = "strategic_policy_families/artifacts.rs"]
 mod artifacts;
+#[path = "strategic_policy_families/attacks.rs"]
+mod attacks;
 #[path = "strategic_policy_families/battery_saver.rs"]
 mod battery_saver;
 #[path = "strategic_policy_families/lifecycle.rs"]
@@ -31,6 +33,8 @@ mod pending;
 mod profiles;
 #[path = "strategic_policy_families/projects.rs"]
 mod projects;
+#[path = "strategic_policy_families/recovery.rs"]
+mod recovery;
 
 #[test]
 fn policy_accepts_an_incoming_diplomatic_proposal_first() {
