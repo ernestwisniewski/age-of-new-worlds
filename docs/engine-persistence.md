@@ -34,6 +34,10 @@ rejects behavior 6 saves and replays without replacing the open session.
 The [server](../engine/crates/aonw_server_runtime/tests/behavior_fingerprint.rs)
 rejects incompatible commands and queries without changing the checkpoint.
 
+The [archive checks](parity/replay-compatibility.md) compare older recordings,
+including a queued retreat that changed results between two behavior 6
+builds. Keep the exact recording build for such matches.
+
 ## Behavior 6
 
 Behavior 5 introduced [fortified recovery](game-design/combat-preview.md#healing).

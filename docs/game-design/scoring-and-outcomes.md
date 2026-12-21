@@ -20,6 +20,16 @@ uses the winner and current player to show victory, defeat or draw.
 Keep a rival's artifact collection private. The result blocks gameplay
 and returns to the menu on dismissal. Replay keeps the final map inspectable.
 
+## Consecutive turns
+
+In a sequential match, starting a player's turn advances only that player's
+domination and cultural streaks. Other players keep their progress while
+they still meet the threshold. Losing enough land or a stored artifact
+breaks the streak at the next check, even during another player's turn.
+In simultaneous mode all eligible players advance once per settled round.
+The [handoff tests](../../engine/crates/aonw_engine/tests/turn_kernel/sequential_victory.rs)
+cover both conditions and a loss of control.
+
 ## Map objectives
 
 [Control](../../engine/crates/aonw_engine/src/outcome/map_objective.rs) counts

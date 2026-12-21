@@ -2,6 +2,9 @@
 
 ## 0.1.0 - Unreleased
 
+- Sequential matches now retain domination and cultural victory progress
+  across player turns. [Engine behavior 7](docs/engine-persistence.md#behavior-7)
+  requires a new match. Finish or replay behavior 6 games on their original build.
 - AI players reserve defenders, coordinate attacks and let wounded units
   recover. Scouts retrieve artifacts and bring them to available city storage.
 - Cities account for units already in production. Merchants prefer new links,
@@ -13,7 +16,7 @@
 - Unit supply accounts for food upkeep. Imported horses and iron unlock
   eligible units. A stored Hero Sword grants two starting experience points.
 - Fixed conquest costs and wonder bonuses after a city changes hands or is
-  destroyed. These rules require [engine behavior 6](docs/engine-persistence.md#behavior-6).
+  destroyed. See [engine behavior 6](docs/engine-persistence.md#behavior-6).
   Behavior 5 matches, saves and replays require their original engine.
 
 - Added the deterministic Rust engine, canonical content, save and replay
