@@ -20,8 +20,10 @@ from the returned events. Never infer the actual damage from a preview.
 Reduced motion can shorten effects. A reconnect must leave the same
 positions and health without duplicating effects.
 
-A retreat interrupts excavation and leaves the artifact on the original
-hex. A retreating carrier keeps an artifact it already collected.
+A retreat clears the queued movement path because it starts on the old
+hex. Combat without displacement preserves the path. A retreat also
+interrupts excavation and leaves the artifact on the original hex.
+A retreating carrier keeps an artifact it already collected.
 [Combat tests](../../engine/crates/aonw_engine/tests/combat/mechanics.rs)
 also check that losing a unit or city clears its pending orders while
 preserving unrelated selections.

@@ -73,10 +73,22 @@ When a unit appears, a Hero Sword stored in its city grants two experience
 points. [Normal and rushed orders](../../engine/crates/aonw_engine/tests/production/artifact_experience.rs)
 use the same rule.
 
-An AI city keeps its current building, unit or wonder order. When none
-is available it can run Wealth or Research according to the leader's
-priorities. The [production planner](../../engine/crates/aonw_ai/src/policy_actions/economy.rs)
-checks again for newly available orders without restarting the same project.
+An AI city keeps its current building, unit or wonder order. The
+[empire assessment](../../engine/crates/aonw_ai/src/strategy.rs) counts queued
+recruits toward demand without adding them to deployed strength. Commanders
+carrying settlers count as founders. The empire budgets one merchant for
+each city after the first and one scout when fog of war is enabled.
+
+A city needs at least one defender. Leaders with higher aggression can
+target larger armies. An empire with one or two cities also asks for a
+reserve defender when it sees foreign troops. A visible army larger than
+the planned defense by more than the city count (at least two) raises
+the target by the excess.
+
+When no building, wonder or needed recruit is available, the
+[production planner](../../engine/crates/aonw_ai/src/policy_actions/economy.rs)
+runs Wealth or Research according to the leader's priorities. It checks for
+new orders without restarting the project.
 
 ### Unit supply
 

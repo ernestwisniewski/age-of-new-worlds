@@ -1,4 +1,4 @@
-use aonw_domain::{DiplomaticRelationStatus, UnitKind};
+use aonw_domain::{CityProductionTarget, DiplomaticRelationStatus, TroopKind, UnitKind};
 use aonw_local_runtime::PlayerViewSnapshot;
 
 use crate::{AiProfile, UtilityWeights};
@@ -74,19 +74,40 @@ impl GoalPriority {
     }
 }
 
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+struct UnitCounts {
+    workers: u32,
+    founders: u32,
+    military: u32,
+    merchants: u32,
+    scouts: u32,
+}
+
+impl UnitCounts {
+    fn include(&mut self, kind: UnitKind) {
+        match kind {
+            UnitKind::Worker => self.workers += 1,
+            UnitKind::Settler => self.founders += 1,
+            UnitKind::Merchant => self.merchants += 1,
+            UnitKind::Scout => self.scouts += 1,
+            _ => self.military += 1,
+        }
+    }
+}
+
 /// Compact recipient-safe facts used by every policy family.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct EmpireAssessment {
     city_count: u32,
     population: i64,
-    worker_count: u32,
-    settler_count: u32,
-    military_count: u32,
+    deployed: UnitCounts,
     visible_enemy_military_count: u32,
     hostile_relation_count: u32,
-    desired_city_count: u32,
-    desired_worker_count: u32,
-    desired_military_count: u32,
+    worker_gap: u32,
+    expansion_gap: u32,
+    defense_gap: u32,
+    needs_merchant: bool,
+    needs_scout: bool,
 }
 
 impl EmpireAssessment {
@@ -100,20 +121,20 @@ impl EmpireAssessment {
     pub const fn population(self) -> i64 {
         self.population
     }
-    /// Returns controlled or queued worker demand evidence.
+    /// Returns controlled workers, excluding queued recruits.
     #[must_use]
     pub const fn worker_count(self) -> u32 {
-        self.worker_count
+        self.deployed.workers
     }
-    /// Returns controlled city founders.
+    /// Returns controlled city founders, including commanders with settlers.
     #[must_use]
     pub const fn settler_count(self) -> u32 {
-        self.settler_count
+        self.deployed.founders
     }
     /// Returns controlled military units.
     #[must_use]
     pub const fn military_count(self) -> u32 {
-        self.military_count
+        self.deployed.military
     }
     /// Returns currently visible foreign military units.
     #[must_use]
@@ -128,17 +149,27 @@ impl EmpireAssessment {
     /// Returns whether another founder improves the current expansion target.
     #[must_use]
     pub const fn needs_settler(self) -> bool {
-        self.city_count.saturating_add(self.settler_count) < self.desired_city_count
+        self.expansion_gap > 0
     }
-    /// Returns whether controlled workers are below the city-scaled target.
+    /// Returns whether the city-scaled target still requires more workers.
     #[must_use]
     pub const fn needs_worker(self) -> bool {
-        self.worker_count < self.desired_worker_count
+        self.worker_gap > 0
     }
-    /// Returns whether military strength is below the threat-adjusted target.
+    /// Returns whether more recruits are needed to meet the threat-adjusted target.
     #[must_use]
     pub const fn needs_military(self) -> bool {
-        self.military_count < self.desired_military_count
+        self.defense_gap > 0
+    }
+
+    pub(crate) const fn needs_unit(self, kind: UnitKind) -> bool {
+        match kind {
+            UnitKind::Settler => self.needs_settler(),
+            UnitKind::Worker => self.needs_worker(),
+            UnitKind::Merchant => self.needs_merchant,
+            UnitKind::Scout => self.needs_scout,
+            _ => self.needs_military(),
+        }
     }
 }
 
@@ -156,41 +187,46 @@ impl StrategicAssessment {
     pub fn from_snapshot(snapshot: &PlayerViewSnapshot, profile: AiProfile) -> Self {
         let actor = snapshot.recipient_player_id();
         let weights = profile.weights();
-        let city_count = count(
-            snapshot
-                .cities()
-                .iter()
-                .filter(|city| city.owner_player_id() == actor),
-        );
-        let population = snapshot
+        let mut deployed = UnitCounts::default();
+        let mut visible_enemy_military_count = 0;
+        for unit in snapshot.units() {
+            if unit.owner_player_id() != actor {
+                visible_enemy_military_count += u32::from(is_military(unit.kind()));
+                continue;
+            }
+            deployed.include(unit.kind());
+            if unit.kind() == UnitKind::Commander
+                && unit.owned_details().is_some_and(|details| {
+                    details
+                        .army()
+                        .iter()
+                        .any(|troop| troop.kind() == TroopKind::Settler)
+                })
+            {
+                deployed.founders += 1;
+            }
+        }
+
+        // Other cities replan after each accepted order. A queued unit meets
+        // demand immediately but does not yet contribute to deployed strength.
+        let mut committed = deployed;
+        let mut city_count = 0_u32;
+        let mut population = 0;
+        for city in snapshot
             .cities()
             .iter()
             .filter(|city| city.owner_player_id() == actor)
-            .filter_map(aonw_local_runtime::PlayerCityView::owned_details)
-            .map(aonw_local_runtime::OwnedCityDetailsView::population)
-            .sum();
-        let worker_count = count(
-            snapshot
-                .units()
-                .iter()
-                .filter(|unit| unit.owner_player_id() == actor && unit.kind() == UnitKind::Worker),
-        );
-        let settler_count =
-            count(snapshot.units().iter().filter(|unit| {
-                unit.owner_player_id() == actor && unit.kind() == UnitKind::Settler
-            }));
-        let military_count = count(
-            snapshot
-                .units()
-                .iter()
-                .filter(|unit| unit.owner_player_id() == actor && is_military(unit.kind())),
-        );
-        let visible_enemy_military_count = count(
-            snapshot
-                .units()
-                .iter()
-                .filter(|unit| unit.owner_player_id() != actor && is_military(unit.kind())),
-        );
+        {
+            city_count += 1;
+            if let Some(details) = city.owned_details() {
+                population += details.population();
+                if let Some(queue) = details.production_queue()
+                    && let CityProductionTarget::Unit(kind) = queue.target()
+                {
+                    committed.include(kind);
+                }
+            }
+        }
         let hostile_relation_count =
             count(snapshot.diplomacy().relations().iter().filter(|relation| {
                 matches!(
@@ -199,21 +235,22 @@ impl StrategicAssessment {
                 )
             }));
         let desired_city_count = desired_city_count(snapshot.turn(), weights);
-        let desired_worker_count = city_count;
-        let desired_military_count = city_count
-            .max(1)
-            .saturating_add(visible_enemy_military_count);
+        let desired_military_count =
+            desired_military_count(city_count, visible_enemy_military_count, weights);
         let empire = EmpireAssessment {
             city_count,
             population,
-            worker_count,
-            settler_count,
-            military_count,
+            deployed,
             visible_enemy_military_count,
             hostile_relation_count,
-            desired_city_count,
-            desired_worker_count,
-            desired_military_count,
+            worker_gap: city_count.saturating_sub(committed.workers),
+            expansion_gap: desired_city_count
+                .saturating_sub(city_count.saturating_add(committed.founders)),
+            defense_gap: desired_military_count.saturating_sub(committed.military),
+            // A cyclic route needs two owned cities. Budget one link per
+            // additional city and share a single explorer across the empire.
+            needs_merchant: committed.merchants < city_count.saturating_sub(1),
+            needs_scout: snapshot.fog().enabled() && committed.scouts == 0,
         };
         let mut goals = score_goals(empire, weights);
         goals.sort_unstable_by(|left, right| {
@@ -260,23 +297,24 @@ pub(crate) const fn is_military(kind: UnitKind) -> bool {
 }
 
 fn score_goals(empire: EmpireAssessment, weights: UtilityWeights) -> [GoalPriority; 4] {
-    let defense_gap = empire
-        .desired_military_count
-        .saturating_sub(empire.military_count);
-    let expansion_gap = empire
-        .desired_city_count
-        .saturating_sub(empire.city_count.saturating_add(empire.settler_count));
-    let worker_gap = empire
-        .desired_worker_count
-        .saturating_sub(empire.worker_count);
     [
         priority(
             StrategicGoal::Defend,
             weights.aggression(),
-            defense_gap.saturating_add(empire.hostile_relation_count),
+            empire
+                .defense_gap
+                .saturating_add(empire.hostile_relation_count),
         ),
-        priority(StrategicGoal::Expand, weights.expansion(), expansion_gap),
-        priority(StrategicGoal::DevelopEconomy, weights.economy(), worker_gap),
+        priority(
+            StrategicGoal::Expand,
+            weights.expansion(),
+            empire.expansion_gap,
+        ),
+        priority(
+            StrategicGoal::DevelopEconomy,
+            weights.economy(),
+            empire.worker_gap,
+        ),
         priority(StrategicGoal::AdvanceScience, weights.science(), 0),
     ]
 }
@@ -297,6 +335,21 @@ fn mode_for(goal: StrategicGoal, weights: UtilityWeights) -> StrategicMode {
     }
 }
 
+fn desired_military_count(cities: u32, visible: u32, weights: UtilityWeights) -> u32 {
+    if cities == 0 {
+        return 1;
+    }
+    // A small empire needs a spare defender on contact. After that, cover
+    // a numerical shortfall instead of adding each rival to the garrisons.
+    let reserve = u32::from(cities <= 2 && visible > 0);
+    let garrisons = cities.saturating_add(reserve);
+    let weighted = (u64::from(cities) * u64::from(weights.aggression())).div_ceil(10_000);
+    let pressure = visible.saturating_sub(cities.max(2));
+    garrisons
+        .max(u32::try_from(weighted).unwrap_or(u32::MAX))
+        .max(pressure)
+}
+
 fn desired_city_count(turn: u32, weights: UtilityWeights) -> u32 {
     let persona = u32::from(weights.expansion() >= 12_000);
     2_u32
@@ -311,8 +364,21 @@ fn count<'a, T: 'a>(values: impl Iterator<Item = &'a T>) -> u32 {
 
 #[cfg(test)]
 mod tests {
-    use super::{StrategicGoal, UtilityScore, desired_city_count, mode_for, priority};
+    use super::{
+        StrategicGoal, UtilityScore, desired_city_count, desired_military_count, mode_for, priority,
+    };
     use crate::{AiDifficulty, AiPersona, AiProfile, StrategicMode};
+
+    #[test]
+    fn garrisons_scale_with_territory_and_aggression() {
+        let neutral = AiProfile::default().weights();
+        let aggressive = AiProfile::new(AiDifficulty::VeryHard, AiPersona::Aggressive).weights();
+        assert_eq!(desired_military_count(0, 0, neutral), 1);
+        assert_eq!(desired_military_count(1, 1, neutral), 2);
+        assert_eq!(desired_military_count(4, 4, neutral), 4);
+        assert_eq!(desired_military_count(4, 4, aggressive), 6);
+        assert_eq!(desired_military_count(4, 12, aggressive), 8);
+    }
 
     #[test]
     fn utility_is_bounded_and_goal_modes_are_explicit() {

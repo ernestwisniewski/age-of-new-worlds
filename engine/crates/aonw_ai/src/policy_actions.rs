@@ -146,10 +146,10 @@ fn pending_command(
             improvement: None,
         } => worker_selection_command(runtime, revision, unit_id),
         PendingActionView::MerchantTradeRouteSelection { unit_id } => {
-            merchant_pending_command(runtime, revision, unit_id, true)
+            merchant_pending_command(runtime, snapshot, unit_id, true)
         }
         PendingActionView::MerchantMoveToCitySelection { unit_id } => {
-            merchant_pending_command(runtime, revision, unit_id, false)
+            merchant_pending_command(runtime, snapshot, unit_id, false)
         }
         PendingActionView::AttackTargeting { unit_id, .. }
         | PendingActionView::CommanderMergeSelection { unit_id } => {

@@ -54,7 +54,12 @@ pub(super) fn production_command(
                 options
                     .units()
                     .iter()
-                    .map(aonw_engine::UnitProductionOption::option),
+                    .map(aonw_engine::UnitProductionOption::option)
+                    .filter(|option| {
+                        matches!(option.target(),
+                            CityProductionTarget::Unit(kind) if assessment.empire().needs_unit(kind)
+                        )
+                    }),
             )
             .chain(options.wonders().iter().copied())
             .filter(|option| option.is_available())

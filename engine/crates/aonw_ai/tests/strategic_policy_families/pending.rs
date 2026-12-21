@@ -308,3 +308,45 @@ fn multiplayer_policy_submits_then_waits_without_replanning() {
     assert!(report.family_usage().is_empty());
     assert_eq!(report.initial_stamp(), report.final_stamp());
 }
+
+#[test]
+fn merchants_prefer_an_unserved_link_over_reversing_an_existing_route() {
+    let world = World::new("ai-policy-trade-links", 7, 1);
+    let at = |col| HexCoord::new(col, 0);
+    let state = world
+        .state(
+            [
+                unit("first", &world.actor, UnitKind::Merchant, at(0)),
+                unit("second", &world.actor, UnitKind::Merchant, at(2)),
+            ],
+            [
+                producing_city("a", &world.actor, at(0)),
+                producing_city("b", &world.actor, at(2)),
+                producing_city("c", &world.actor, at(6)),
+            ],
+        )
+        .try_build()
+        .expect("state");
+    let mut runtime = LocalRuntime::default();
+    runtime
+        .open(OpenSession::from_state(
+            world.map,
+            world.rules,
+            state,
+            world.actor,
+        ))
+        .expect("open");
+    for (merchant, destination) in [("first", "b"), ("second", "c")] {
+        let StrategicPlanningOutcome::Planned(plan) =
+            StrategicPlanner.plan(&mut runtime).expect("plan")
+        else {
+            panic!("expected a route");
+        };
+        let aonw_ai::PlannedCommand::AssignMerchantTradeRoute(request) = plan.command() else {
+            panic!("expected a trade route");
+        };
+        assert_eq!(request.unit_id.as_str(), merchant);
+        assert_eq!(request.destination_city_id.as_str(), destination);
+        assert!(plan.execute(&mut runtime).expect("assign").is_accepted());
+    }
+}

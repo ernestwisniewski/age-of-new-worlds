@@ -6,6 +6,8 @@ mod diplomacy_phase;
 mod economy_phase;
 #[path = "turn_kernel/economy_requirement.rs"]
 mod economy_requirement;
+#[path = "turn_kernel/merchant_arrival.rs"]
+mod merchant_arrival;
 #[path = "turn_kernel/objective_phase.rs"]
 mod objective_phase;
 #[path = "turn_kernel/production_phase.rs"]

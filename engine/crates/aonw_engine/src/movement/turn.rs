@@ -264,6 +264,20 @@ fn reset_and_advance_orders(
         } else {
             (original, None, false)
         };
+        // Trade paths may enter owned cities. Combat can leave a foreign
+        // defender there before orders settle. Wait without consuming either
+        // kind of merchant order or reporting a move that did not happen.
+        if updated.kind() == UnitKind::Merchant
+            && execution.is_some()
+            && units.iter().any(|occupant| {
+                occupant.position() == updated.position()
+                    && !state
+                        .occupancy_policy()
+                        .permits(updated.owner_player_id(), occupant.owner_player_id())
+            })
+        {
+            continue;
+        }
         if invalidated {
             invalidated_order_unit_ids.push(updated.id().clone());
         }
