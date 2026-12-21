@@ -7,6 +7,8 @@
   requires a new match. Finish or replay behavior 6 games on their original build.
 - AI players reserve defenders, coordinate attacks and let wounded units
   recover. They protect territory and stored artifacts during victory holds.
+- The AI guards its first city during founding and can extend narrow
+  founding sites to connected tiles in the second ring.
 - Settlers seek known sites with room to grow. Scouts and spare soldiers
   collect missing artifact types and bring them to available city storage.
 - Cities account for units already in production. Merchants prefer new links,
