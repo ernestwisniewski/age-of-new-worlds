@@ -98,11 +98,19 @@ impl RandomPlanner {
     /// Returns a public runtime error when the session is closed or a query
     /// cannot be evaluated.
     pub fn plan(self, runtime: &mut LocalRuntime) -> Result<RandomPlanningOutcome, RuntimeError> {
+        self.plan_for_turn(runtime, &crate::actions::MovedUnits::new())
+    }
+
+    pub(crate) fn plan_for_turn(
+        self,
+        runtime: &mut LocalRuntime,
+        moved: &crate::actions::MovedUnits,
+    ) -> Result<RandomPlanningOutcome, RuntimeError> {
         let snapshot = runtime.snapshot()?;
         let stamp = *snapshot.stamp();
         let revision = stamp.revision;
         let recipient = snapshot.recipient_player_id();
-        let candidates = legal_move_candidates(runtime, &snapshot)?;
+        let candidates = legal_move_candidates(runtime, &snapshot, moved)?;
         let Some(maximum) = NonZeroUsize::new(candidates.len()) else {
             return Ok(RandomPlanningOutcome::NoLegalCommand { revision });
         };

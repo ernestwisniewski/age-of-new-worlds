@@ -21,6 +21,13 @@ pub(super) fn production_command(
         .iter()
         .filter(|city| city.owner_player_id() == actor)
     {
+        if let Some(queue) = city
+            .owned_details()
+            .and_then(|details| details.production_queue())
+            && !matches!(queue.target(), CityProductionTarget::Project(_))
+        {
+            continue;
+        }
         let result = runtime_result!(runtime.query(&RuntimeQuery::ProductionOptions(
             ProductionOptionsRequest {
                 expected_revision: revision,
@@ -32,36 +39,38 @@ pub(super) fn production_command(
             RuntimeQueryResult::ProductionOptions { options, .. } => options,
             "production query returns production options"
         );
-        if options.current_target().is_some() {
-            continue;
-        }
+        let rank = |option: &aonw_engine::ProductionOption| {
+            (
+                production_utility(*option, assessment, profile),
+                core::cmp::Reverse(option.cost()),
+                core::cmp::Reverse(crate::policy_scoring::production_order(option.target())),
+            )
+        };
         let finite = options
             .buildings()
             .iter()
             .copied()
-            .filter(|option| option.is_available())
             .chain(
                 options
                     .units()
                     .iter()
-                    .map(aonw_engine::UnitProductionOption::option)
-                    .filter(|option| option.is_available()),
+                    .map(aonw_engine::UnitProductionOption::option),
             )
-            .chain(
+            .chain(options.wonders().iter().copied())
+            .filter(|option| option.is_available())
+            .max_by_key(rank);
+        let target = match finite {
+            Some(option) => option,
+            None if options.current_target().is_some() => continue,
+            None => some_or_continue!(
                 options
-                    .wonders()
+                    .projects()
                     .iter()
                     .copied()
-                    .filter(|option| option.is_available()),
-            )
-            .max_by_key(|option| {
-                (
-                    production_utility(*option, assessment, profile),
-                    core::cmp::Reverse(option.cost()),
-                    core::cmp::Reverse(crate::policy_scoring::production_order(option.target())),
-                )
-            });
-        let target = some_or_continue!(finite.or_else(|| options.projects().first().copied()));
+                    .filter(|option| option.is_available())
+                    .max_by_key(rank)
+            ),
+        };
         let resource_option_index = unit_resource_option_index(target.target(), &options);
         let request = production_request(
             revision,

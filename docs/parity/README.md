@@ -4,6 +4,11 @@ The archived `aonw` client at `c6473641e57eb4337218234669c361db01c45d6e`
 provided the comparison cases for the Rust engine and Flutter UI. The
 [developer guide](../README.md) describes the current project.
 
+The [full-match comparison](full-matches.md) covers both turn modes on
+the five packaged maps, AI turn limits and replay verification. Run
+`make test-full-matches` for Rust and `make test-reference-matches`
+for the archived Dart engine.
+
 ## What the comparisons covered
 
 - Opening a match from the menu on five maps, founding a city, producing a

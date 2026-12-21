@@ -1,6 +1,6 @@
 use crate::{
     City, DiplomacyState, FogOfWarState, GameState, GameStateBuildError, InteractionState,
-    StateRevision, Unit,
+    StateRevision, Unit, UnitKind,
 };
 
 /// Complete replacements for sections affected by a city command.
@@ -20,7 +20,7 @@ pub struct CityStateUpdate {
 
 /// Complete replacements produced by the city-founding turn phase.
 ///
-/// Revision and interaction are preserved for the enclosing turn kernel.
+/// The enclosing turn kernel owns the revision.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct CityFoundingStateUpdate {
     /// Complete unit collection after progressing or completing founding jobs.
@@ -58,6 +58,25 @@ impl GameState {
         update: CityFoundingStateUpdate,
     ) -> Result<Self, GameStateBuildError> {
         let mut builder = self.into_builder();
+        // A standalone founder disappears. A commander spends a troop and keeps its cargo.
+        if update.units.len() < builder.units.len() {
+            for settler in builder.units.iter().filter(|unit| {
+                unit.kind() == UnitKind::Settler
+                    && unit.activity().city_founding_job().is_some()
+                    && !update
+                        .units
+                        .iter()
+                        .any(|remaining| remaining.id() == unit.id())
+            }) {
+                builder.interaction = builder.interaction.without_unit(settler.id());
+                if let Some(id) = settler.carried_artifact_id()
+                    && let Some(artifact) =
+                        builder.artifacts.iter_mut().find(|item| item.id() == id)
+                {
+                    artifact.release_from_carrier(settler.id(), settler.position());
+                }
+            }
+        }
         builder.units = update.units;
         // Preserve the order of completed jobs before the registry is sorted by ID.
         if let Some(order) = &mut builder.city_founding_order {

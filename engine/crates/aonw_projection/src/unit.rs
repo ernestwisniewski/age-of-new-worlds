@@ -13,6 +13,7 @@ use aonw_domain::{
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct OwnedUnitDetailsView {
     actions: aonw_engine::UnitActionAvailability,
+    work: aonw_engine::UnitWorkState,
     army: Box<[ArmyTroop]>,
     queued_path: Option<Box<OwnedRouteView<QueuedMovePath>>>,
     merchant_trade_route: Option<Box<OwnedRouteView<MerchantTradeRoute>>>,
@@ -22,6 +23,12 @@ pub struct OwnedUnitDetailsView {
 }
 
 impl OwnedUnitDetailsView {
+    /// Returns the same work classification used by pending turn actions.
+    #[must_use]
+    pub const fn work(&self) -> aonw_engine::UnitWorkState {
+        self.work
+    }
+
     /// Returns authoritative action affordances for this recipient.
     #[must_use]
     pub const fn actions(&self) -> aonw_engine::UnitActionAvailability {
@@ -103,6 +110,7 @@ impl PlayerUnitView {
             threatened_hexes: Box::default(),
             owned_details: disclose_worker.then(|| OwnedUnitDetailsView {
                 actions: aonw_engine::UnitActionAvailability::default(),
+                work: aonw_engine::unit_work_state(unit),
                 army: unit.army().to_vec().into_boxed_slice(),
                 queued_path: unit.queued_path().and_then(|route| {
                     OwnedRouteView::new(state, ruleset, unit, route.clone(), route.steps())

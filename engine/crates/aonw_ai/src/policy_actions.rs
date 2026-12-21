@@ -2,9 +2,9 @@ use aonw_domain::{HexCoord, UnitKind, UnitPosture};
 use aonw_engine::TechnologyAvailability;
 use aonw_local_runtime::{
     ArtifactCommandRequest, CityFoundingOptionsRequest, DiplomacyRequest, FoundCityRequest,
-    LocalRuntime, PendingActionView, PlayerArtifactLocationView, PlayerViewSnapshot,
-    ResearchOptionsRequest, RuntimeError, RuntimeQuery, RuntimeQueryResult,
-    SelectTechnologyRequest, TurnCommandRequest, UnitActionRequest, WorkerImprovementRequest,
+    LocalRuntime, PendingActionView, PlayerViewSnapshot, ResearchOptionsRequest, RuntimeError,
+    RuntimeQuery, RuntimeQueryResult, SelectTechnologyRequest, TurnCommandRequest,
+    UnitActionRequest, WorkerImprovementRequest,
 };
 
 use crate::{
@@ -74,6 +74,7 @@ pub(crate) fn next_policy_command(
     snapshot: &PlayerViewSnapshot,
     assessment: &StrategicAssessment,
     profile: AiProfile,
+    moved: &crate::actions::MovedUnits,
 ) -> Result<PolicyDecision, RuntimeError> {
     if let Some(command) = pending_command(runtime, snapshot, assessment, profile)? {
         return Ok(PolicyDecision::direct(command));
@@ -102,7 +103,7 @@ pub(crate) fn next_policy_command(
     if let Some(command) = logistics_command(runtime, snapshot)? {
         return Ok(PolicyDecision::direct(command));
     }
-    if let Some(decision) = movement_command(runtime, snapshot, assessment, profile)? {
+    if let Some(decision) = movement_command(runtime, snapshot, assessment, profile, moved)? {
         return Ok(decision);
     }
     Ok(PolicyDecision::direct(PlannedCommand::EndTurn(
@@ -146,15 +147,17 @@ fn pending_command(
         PendingActionView::MerchantMoveToCitySelection { unit_id } => {
             merchant_pending_command(runtime, revision, unit_id, false)
         }
-        PendingActionView::UnitTurnSkip { unit_id, .. }
-        | PendingActionView::AttackTargeting { unit_id, .. }
+        PendingActionView::AttackTargeting { unit_id, .. }
         | PendingActionView::CommanderMergeSelection { unit_id } => {
             Ok(Some(PlannedCommand::CancelUnitAction(UnitActionRequest {
                 expected_revision: revision,
                 unit_id: unit_id.clone(),
             })))
         }
-        PendingActionView::CityWorkedHexSelection { .. }
+        // A skip records the option to undo. Cancelling it would restore
+        // movement and make the planner retry the same blocked route.
+        PendingActionView::UnitTurnSkip { .. }
+        | PendingActionView::CityWorkedHexSelection { .. }
         | PendingActionView::CityExpansionSelection { .. } => Ok(None),
     }
 }
@@ -232,54 +235,38 @@ fn diplomacy_response(
 }
 
 fn artifact_command(snapshot: &PlayerViewSnapshot) -> Option<PlannedCommand> {
-    let actor = snapshot.recipient_player_id();
     let revision = snapshot.stamp().revision.get();
-    let owned_units = snapshot
+    let mut owned = snapshot
         .units()
         .iter()
-        .filter(|unit| unit.owner_player_id() == actor)
-        .collect::<Vec<_>>();
-    let owned_cities = snapshot
-        .cities()
-        .iter()
-        .filter(|city| city.owner_player_id() == actor)
-        .collect::<Vec<_>>();
-    for artifact in snapshot.artifacts() {
-        if let PlayerArtifactLocationView::Carried(unit_id) = artifact.location()
-            && let Some(unit) = owned_units.iter().find(|unit| unit.id() == unit_id)
-            && let Some(city) = owned_cities.iter().find(|city| {
-                city.center() == HexCoord::new(unit.col(), unit.row())
-                    && !snapshot.artifacts().iter().any(|artifact| {
-                        matches!(artifact.location(), PlayerArtifactLocationView::Stored(city_id) if city_id == city.id())
-                    })
-            })
-        {
-            let request = ArtifactCommandRequest::StoreInCity {
-                expected_revision: revision,
-                unit_id: unit_id.clone(),
-                city_id: Some(city.id().clone()),
-            };
-            return Some(PlannedCommand::Artifact(request));
-        }
-    }
-    for artifact in snapshot.artifacts() {
-        if let PlayerArtifactLocationView::Map(coordinate) = artifact.location()
-            && let Some(unit) = owned_units.iter().find(|unit| {
-                HexCoord::new(unit.col(), unit.row()) == *coordinate
-                    && unit.posture() == UnitPosture::Active
-                    && !snapshot.artifacts().iter().any(|artifact| {
-                        matches!(artifact.location(), PlayerArtifactLocationView::Carried(carrier) if carrier == unit.id())
-                    })
-            })
-        {
-            let request = ArtifactCommandRequest::StartExcavation {
+        .filter_map(|unit| Some((unit, unit.owned_details()?.actions())));
+    if let Some((unit, _)) = owned
+        .clone()
+        .find(|(_, actions)| actions.can_store_artifact)
+    {
+        return Some(PlannedCommand::Artifact(
+            ArtifactCommandRequest::StoreInCity {
                 expected_revision: revision,
                 unit_id: unit.id().clone(),
-            };
-            return Some(PlannedCommand::Artifact(request));
-        }
+                city_id: None,
+            },
+        ));
     }
-    None
+    // Leave workers and founders on their economic tasks. A commander
+    // carrying a settler troop is also a founder.
+    let (unit, _) = owned.find(|(unit, actions)| {
+        actions.can_excavate_artifact
+            && !actions.can_offer_city_founding
+            && (unit.kind() == UnitKind::Scout || crate::strategy::is_military(unit.kind()))
+            && unit.posture() == UnitPosture::Active
+            && crate::actions::needs_destination(unit)
+    })?;
+    Some(PlannedCommand::Artifact(
+        ArtifactCommandRequest::StartExcavation {
+            expected_revision: revision,
+            unit_id: unit.id().clone(),
+        },
+    ))
 }
 
 fn founding_command(

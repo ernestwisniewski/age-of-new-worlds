@@ -3,6 +3,120 @@ use aonw_domain::{ArtifactId, WorldArtifact, WorldArtifactLocation, WorldArtifac
 use super::*;
 
 #[test]
+fn combat_only_forgets_a_turn_skip_when_its_unit_dies() {
+    let actor = player("player_1");
+    let owner = player("player_2");
+    let target = HexCoord::new(1, 0);
+    let map = map();
+    for skipped in ["defender", "bystander"] {
+        let units = vec![
+            unit(
+                "attacker",
+                &actor,
+                UnitKind::Warrior,
+                HexCoord::new(0, 0),
+                None,
+            ),
+            unit("defender", &owner, UnitKind::Settler, target, None),
+            unit(
+                "bystander",
+                &owner,
+                UnitKind::Warrior,
+                HexCoord::new(3, 0),
+                None,
+            ),
+        ];
+        let base = state(
+            units,
+            vec![],
+            FogOfWarState::default(),
+            DiplomacyState::default(),
+        );
+        let skip = GameEngine::apply_player_owned(
+            base,
+            EngineContext::canonical(&owner, &map, RulesetDefinition::standard()),
+            PlayerCommand::SkipUnitTurn(aonw_engine::UnitActionCommand::new(11, &unit_id(skipped))),
+        )
+        .expect("skip");
+        assert!(skip.is_accepted());
+        let attack = GameEngine::apply_player_owned(
+            skip.into_parts().state,
+            EngineContext::canonical(&actor, &map, RulesetDefinition::standard()),
+            PlayerCommand::AttackHex(AttackHexCommand::new(12, &unit_id("attacker"), target)),
+        )
+        .expect("attack");
+        let state = attack.state();
+        assert!(state.unit(&unit_id("defender")).is_none());
+        assert_eq!(
+            state.interaction().turn_skip_restore(&unit_id(skipped)),
+            (skipped == "bystander").then_some(MovementUnits::new(100))
+        );
+    }
+}
+
+#[test]
+fn combat_batch_discards_lost_city_selections_and_killed_founders() {
+    use aonw_domain::{
+        CityFoundingDraft, CombatBatchStepUpdate, CombatCityStateChange, CombatUnitStateChange,
+        InteractionState, PendingInteraction,
+    };
+
+    let owner = player("player_2");
+    let site = HexCoord::new(0, 0);
+    let founder = unit("founder", &owner, UnitKind::Settler, site, None);
+    let town = city("town", &owner, HexCoord::new(3, 0), None);
+    let draft = CityFoundingDraft::new(founder.id().clone(), owner.clone(), site, []);
+    let pending = PendingInteraction::CityExpansionSelection {
+        owner_player_id: owner,
+        city_id: town.id().clone(),
+    };
+    let base = GameState::builder(
+        StateRevision::INITIAL,
+        1,
+        map().bounds(),
+        UnitOccupancyPolicy::Exclusive,
+        [founder],
+    )
+    .with_cities([town.clone()])
+    .with_interaction(InteractionState::new(Some(draft), Some(pending)))
+    .try_build()
+    .expect("before combat");
+
+    for change in [
+        CombatCityStateChange::Remove(town.id().clone()),
+        CombatCityStateChange::Replace(Box::new(town.after_combat(player("player_1"), Some(8)))),
+    ] {
+        let batch = base
+            .clone()
+            .into_combat_resolution_batch()
+            .into_after_step(CombatBatchStepUpdate {
+                unit_changes: vec![CombatUnitStateChange::Remove(unit_id("founder"))],
+                city_changes: vec![],
+                artifact_changes: vec![],
+                diplomacy: DiplomacyState::default(),
+            })
+            .expect("kill founder");
+        assert!(batch.state().interaction().city_founding_draft().is_none());
+        assert_eq!(
+            batch.state().interaction().pending(),
+            base.interaction().pending()
+        );
+        let batch = batch
+            .into_after_step(CombatBatchStepUpdate {
+                unit_changes: vec![],
+                city_changes: vec![change],
+                artifact_changes: vec![],
+                diplomacy: DiplomacyState::default(),
+            })
+            .expect("capture or destroy city");
+        assert_eq!(batch.state().interaction(), &InteractionState::default());
+        batch
+            .finish(FogOfWarState::default(), DiplomacyState::default())
+            .expect("validated combat");
+    }
+}
+
+#[test]
 fn surviving_units_gain_separate_typed_experience_events() {
     let actor = player("player_1");
     let defender_owner = player("player_2");
@@ -120,6 +234,65 @@ fn retreat_consumes_defender_movement_without_a_retaliation_roll() {
         transition.events().get(2),
         Some(DomainEvent::UnitRetreated(_))
     ));
+}
+
+#[test]
+fn retreat_interrupts_excavation_but_keeps_an_already_carried_artifact() {
+    let actor = player("player_1");
+    let defender_owner = player("player_2");
+    let site = HexCoord::new(1, 0);
+    let map = map();
+    let id = ArtifactId::new("sword").expect("artifact id");
+    let digger = unit(
+        "defender",
+        &defender_owner,
+        UnitKind::Warrior,
+        site,
+        Some(2),
+    )
+    .after_artifact_excavation_started(id.clone());
+    let carrier = digger
+        .after_artifact_excavation_completed(&id)
+        .expect("carry");
+    for (defender, location, expected) in [
+        (
+            digger,
+            WorldArtifactLocation::Excavation {
+                unit_id: unit_id("defender"),
+                coordinate: site,
+                remaining_turns: 1,
+            },
+            WorldArtifactLocation::Map(site),
+        ),
+        (
+            carrier,
+            WorldArtifactLocation::Carried(unit_id("defender")),
+            WorldArtifactLocation::Carried(unit_id("defender")),
+        ),
+    ] {
+        let archer = unit(
+            "archer",
+            &actor,
+            UnitKind::Archer,
+            HexCoord::new(0, 0),
+            None,
+        );
+        let artifact = WorldArtifact::new(id.clone(), WorldArtifactType::HeroSword, location);
+        let state = state_with_artifacts(vec![archer, defender], vec![], vec![artifact]);
+        let archer_id = unit_id("archer");
+        let attack = AttackHexCommand::new(11, &archer_id, site);
+        let transition = GameEngine::apply_player_owned(
+            state,
+            EngineContext::canonical(&actor, &map, RulesetDefinition::standard()),
+            PlayerCommand::AttackHex(attack),
+        )
+        .expect("attack");
+        let state = transition.state();
+        let survivor = state.unit(&unit_id("defender")).expect("defender");
+        assert_ne!(survivor.position(), site);
+        assert!(survivor.activity().excavating_artifact_id().is_none());
+        assert_eq!(state.artifact(&id).expect("artifact").location(), &expected);
+    }
 }
 
 #[test]

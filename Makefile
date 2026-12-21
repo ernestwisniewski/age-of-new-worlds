@@ -9,7 +9,7 @@ endif
 ifneq ($(wildcard $(CURDIR)/.toolchains/flutter/bin/flutter),)
 export PATH := $(CURDIR)/.toolchains/flutter/bin:$(PATH)
 export PUB_CACHE ?= $(CURDIR)/.toolchains/pub-cache
-build-web run-web test-web test-start test-reference-start test-m2-visuals test-reference-m2 test-start-online flutter-client-check server-integration-test: export HOME := $(CURDIR)/.toolchains/home
+build-web run-web test-web test-start test-reference-start test-reference-matches test-m2-visuals test-reference-m2 test-start-online flutter-client-check server-integration-test: export HOME := $(CURDIR)/.toolchains/home
 # Resolve Docker's selected context before changing HOME for the Dart hooks.
 LOCAL_DOCKER_CONFIG := $(if $(DOCKER_CONFIG),$(DOCKER_CONFIG),$(HOME)/.docker)
 server-integration-test test-start-online: export DOCKER_CONFIG := $(LOCAL_DOCKER_CONFIG)
@@ -53,7 +53,7 @@ COMPOSE_PROFILE = $(COMPOSE) $(COMPOSE_PROFILE_FILES) --profile "$(PROFILE)"
 
 .PHONY: \
 	help toolchain-check bootstrap dependencies \
-	bootstrap-start test-start test-start-online test-reference-start test-m2-visuals test-reference-m2 start-assets-test flutter-release-config-check \
+	bootstrap-start test-start test-start-online test-reference-start test-reference-matches test-full-matches test-m2-visuals test-reference-m2 start-assets-test flutter-release-config-check \
 	web-setup engine-web-build build-web run-web test-web web-runner-test \
 	flutter-client-dependencies flutter-client-format-check \
 	flutter-client-analyze flutter-client-test flutter-client-map-contract-test \
@@ -93,6 +93,13 @@ start-assets-test:
 test-reference-start: toolchain-check
 	@python3 -B tool/check_reference_maps.py
 	@tool/test_reference_start.sh
+
+test-full-matches:
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start full_matches -- --ignored --nocapture --test-threads=4
+
+REFERENCE_SEEDS ?= 1001 1002 1003 1004 1005
+test-reference-matches:
+	@tool/test_reference_start.sh --full-matches $(REFERENCE_SEEDS)
 
 test-m2-visuals: toolchain-check
 	@cd $(FLUTTER_CLIENT) && $(FLUTTER) pub get --enforce-lockfile $(PUB_GET_FLAGS)
@@ -186,6 +193,8 @@ help:
 	@echo "  make test-m2-visuals           Test map markers, HUD, animation and dialogs"
 	@echo "  make test-reference-m2         Check M2 visuals against the pinned archive"
 	@echo "  make test-reference-start      Test the pinned archive in a temporary directory"
+	@echo "  make test-full-matches         Run 25 Rust matches with save and replay verification"
+	@echo "  make test-reference-matches    Simulate both turn modes in the pinned Dart archive"
 	@echo "  make bootstrap                 Install locked dependencies and Serverpod CLI"
 	@echo "  make engine-quality-check      Run the engine quality gate"
 	@echo "  make engine-performance-check  Verify portable engine work budgets"

@@ -110,7 +110,7 @@ impl BaselinePlanner {
             return Ok(BaselinePlanningOutcome::AlreadyPlanned { revision });
         }
 
-        let command = best_move_command(runtime, &snapshot)?;
+        let command = best_move_command(runtime, &snapshot, &crate::actions::MovedUnits::new())?;
         let outcome = command.map_or(
             BaselinePlanningOutcome::NoLegalCommand { revision },
             |command| {

@@ -2,11 +2,14 @@ use core::cmp::Ordering;
 
 use aonw_domain::{HexCoord, MovementUnits};
 use aonw_local_runtime::{
-    LocalRuntime, MoveUnitRequest, PlayerViewSnapshot, ReachableRequest, RuntimeError,
-    RuntimeQuery, RuntimeQueryResult,
+    LocalRuntime, MoveUnitRequest, PlayerUnitView, PlayerViewSnapshot, ReachableRequest,
+    RuntimeError, RuntimeQuery, RuntimeQueryResult,
 };
 
 use crate::PlannedCommand;
+
+/// Units that already received a movement destination during this actor turn.
+pub(crate) type MovedUnits = std::collections::BTreeSet<aonw_domain::UnitId>;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) struct MoveCandidate {
@@ -36,9 +39,10 @@ impl MoveCandidate {
 pub(crate) fn legal_move_candidates(
     runtime: &mut LocalRuntime,
     snapshot: &PlayerViewSnapshot,
+    moved: &MovedUnits,
 ) -> Result<Vec<MoveCandidate>, RuntimeError> {
     let mut candidates = Vec::new();
-    visit_legal_move_candidates(runtime, snapshot, false, |candidate| {
+    visit_legal_move_candidates(runtime, snapshot, moved, false, |candidate| {
         candidates.push(candidate);
     })?;
     candidates.sort_by(compare_candidates);
@@ -48,10 +52,11 @@ pub(crate) fn legal_move_candidates(
 pub(crate) fn bounded_tactical_move_candidates(
     runtime: &mut LocalRuntime,
     snapshot: &PlayerViewSnapshot,
+    moved: &MovedUnits,
     limit: usize,
 ) -> Result<Vec<MoveCandidate>, RuntimeError> {
     let mut candidates = Vec::with_capacity(limit);
-    visit_legal_move_candidates(runtime, snapshot, true, |candidate| {
+    visit_legal_move_candidates(runtime, snapshot, moved, true, |candidate| {
         let index = candidates
             .binary_search_by(|current| compare_candidates(current, &candidate))
             .unwrap_or_else(core::convert::identity);
@@ -68,9 +73,10 @@ pub(crate) fn bounded_tactical_move_candidates(
 pub(crate) fn best_move_command(
     runtime: &mut LocalRuntime,
     snapshot: &PlayerViewSnapshot,
+    moved: &MovedUnits,
 ) -> Result<Option<PlannedCommand>, RuntimeError> {
     let mut selected: Option<MoveCandidate> = None;
-    visit_legal_move_candidates(runtime, snapshot, false, |candidate| {
+    visit_legal_move_candidates(runtime, snapshot, moved, false, |candidate| {
         if selected
             .as_ref()
             .is_none_or(|current| compare_candidates(&candidate, current).is_lt())
@@ -81,9 +87,17 @@ pub(crate) fn best_move_command(
     Ok(selected.map(MoveCandidate::into_command))
 }
 
+// A manual route change may be legal even when the unit already has orders.
+// The planner only chooses new destinations for units that still need one.
+pub(crate) fn needs_destination(unit: &PlayerUnitView) -> bool {
+    unit.owned_details()
+        .is_some_and(|details| details.work() == aonw_engine::UnitWorkState::Ready)
+}
+
 fn visit_legal_move_candidates(
     runtime: &mut LocalRuntime,
     snapshot: &PlayerViewSnapshot,
+    moved: &MovedUnits,
     tactical_only: bool,
     mut visit: impl FnMut(MoveCandidate),
 ) -> Result<(), RuntimeError> {
@@ -103,8 +117,8 @@ fn visit_legal_move_candidates(
         .collect::<Vec<_>>();
     let revision = snapshot.stamp().revision.get();
     for unit in snapshot.units().iter().filter(|unit| {
-        unit.owner_player_id() == recipient
-            && unit.movement_units() > 0
+        needs_destination(unit)
+            && !moved.contains(unit.id())
             && (!tactical_only || crate::strategy::is_military(unit.kind()))
     }) {
         let origin = HexCoord::new(unit.col(), unit.row());

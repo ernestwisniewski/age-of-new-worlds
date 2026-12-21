@@ -98,6 +98,7 @@ impl CombatResolutionBatch {
         let mut artifacts = core::mem::take(&mut state.artifacts).into_vec();
         apply_unit_changes(&mut units, update.unit_changes)?;
         apply_city_changes(&mut cities, update.city_changes)?;
+        state.interaction.retain_after_combat(&units, &cities);
         retain_surviving_cities(&mut state.city_founding_order, &cities);
         apply_artifact_changes(&mut artifacts, update.artifact_changes)?;
 
@@ -313,6 +314,9 @@ impl GameState {
         let mut builder = self.into_builder();
         builder.revision = update.revision;
         builder.units = update.units;
+        builder
+            .interaction
+            .retain_after_combat(&builder.units, &update.cities);
         retain_surviving_cities(&mut builder.city_founding_order, &update.cities);
         builder.cities = update.cities;
         builder.artifacts = update.artifacts;

@@ -68,6 +68,7 @@ pub(super) fn movement_command(
     snapshot: &PlayerViewSnapshot,
     assessment: &StrategicAssessment,
     profile: AiProfile,
+    moved: &crate::actions::MovedUnits,
 ) -> Result<Option<PolicyDecision>, RuntimeError> {
     let tactical_pressure = assessment.empire().hostile_relation_count() > 0
         && assessment.empire().visible_enemy_military_count() > 0;
@@ -76,7 +77,7 @@ pub(super) fn movement_command(
             AiTacticalStrategy::Direct => {}
             AiTacticalStrategy::Random => {
                 return match RandomPlanner::new(profile.search_seed(snapshot.turn()))
-                    .plan(runtime)?
+                    .plan_for_turn(runtime, moved)?
                 {
                     RandomPlanningOutcome::Planned(plan) => {
                         Ok(Some(PolicyDecision::direct(plan.command())))
@@ -87,7 +88,7 @@ pub(super) fn movement_command(
             AiTacticalStrategy::Mcts => {
                 if let Some(budget) = profile.tactical_budget() {
                     return match MctsPlanner::new(profile.search_seed(snapshot.turn()), budget)
-                        .plan(runtime)?
+                        .plan_for_turn(runtime, Some(moved))?
                     {
                         MctsPlanningOutcome::Planned(plan) => {
                             let evidence = crate::TacticalSearchEvidence::new(
@@ -103,18 +104,16 @@ pub(super) fn movement_command(
             }
         }
     }
-    Ok(best_move_command(runtime, snapshot)?.map(PolicyDecision::direct))
+    Ok(best_move_command(runtime, snapshot, moved)?.map(PolicyDecision::direct))
 }
 
 pub(super) fn logistics_command(
     runtime: &mut LocalRuntime,
     snapshot: &PlayerViewSnapshot,
 ) -> Result<Option<PlannedCommand>, RuntimeError> {
-    let actor = snapshot.recipient_player_id();
     let revision = snapshot.stamp().revision.get();
     for unit in snapshot.units().iter().filter(|unit| {
-        unit.owner_player_id() == actor
-            && unit.movement_units() > 0
+        crate::actions::needs_destination(unit)
             && unit.posture() == UnitPosture::Active
             && matches!(unit.kind(), UnitKind::Scout | UnitKind::Merchant)
     }) {

@@ -17,6 +17,21 @@ player can end the turn. Flutter keeps unfinished selections open but
 allows an undoable skip. [Automatic turns](../../clients/aonw_flutter/lib/features/turns/application/automatic_turn_policy.dart)
 check the full work list before submitting.
 
+## AI turns
+
+The [planner](../../engine/crates/aonw_ai/src/policy.rs) uses the engine's
+work classification to leave active routes and automation alone. During
+one bounded turn request it chooses at most one movement destination
+per unit. Even if fog hides an obstruction and no step occurs, the planner
+can still order other units or attack. A player can redirect a merchant
+manually.
+
+The set of issued destinations lasts for one request. A caller that
+receives an incomplete turn must handle that result. Repeating very
+small requests starts a fresh plan each time. The
+[full matches](../parity/full-matches.md) use the Flutter limit of 256
+commands in a single request.
+
 ## Orders on the selected unit
 
 A unit can have several orders. The [toolbar](../../clients/aonw_flutter/lib/features/unit_actions/read_model/active_unit_orders.dart)

@@ -18,6 +18,7 @@ use aonw_local_runtime::{LocalRuntime, OpenSession, SessionStamp};
 
 #[derive(Debug, Eq, PartialEq)]
 struct FullGameEvidence {
+    condition: GameOutcomeCondition,
     final_stamp: SessionStamp,
     final_save: String,
     checkpoint_stamps: Vec<SessionStamp>,
@@ -27,10 +28,11 @@ struct FullGameEvidence {
 
 #[test]
 fn profiled_ai_actors_finish_an_exact_game_across_save_and_replay() {
-    let first = run_full_game(AiRuntimeProfile::Standard);
-    let second = run_full_game(AiRuntimeProfile::Standard);
+    let first = run_full_game(AiRuntimeProfile::Standard, 2);
+    let second = run_full_game(AiRuntimeProfile::Standard, 2);
 
     assert_eq!(first, second);
+    assert_eq!(first.condition, GameOutcomeCondition::Draw);
     assert!(first.checkpoint_stamps.len() >= 4);
     assert!(first.executed_commands >= 12);
     for family in [
@@ -49,19 +51,26 @@ fn profiled_ai_actors_finish_an_exact_game_across_save_and_replay() {
 
 #[test]
 fn battery_saver_actors_complete_reproducible_games_across_save_and_replay() {
-    let first = run_full_game(AiRuntimeProfile::BatterySaver);
-    let second = run_full_game(AiRuntimeProfile::BatterySaver);
+    let first = run_full_game(AiRuntimeProfile::BatterySaver, 2);
+    let second = run_full_game(AiRuntimeProfile::BatterySaver, 2);
     assert_eq!(first, second);
+    assert_eq!(first.condition, GameOutcomeCondition::Draw);
     assert!(first.checkpoint_stamps.len() >= 4);
     assert!(first.executed_commands >= 12);
 }
 
-fn run_full_game(runtime_profile: AiRuntimeProfile) -> FullGameEvidence {
+#[test]
+fn an_initial_population_advantage_breaks_the_four_turn_tie() {
+    let game = run_full_game(AiRuntimeProfile::Standard, 4);
+    assert_eq!(game.condition, GameOutcomeCondition::Score);
+}
+
+fn run_full_game(runtime_profile: AiRuntimeProfile, first_population: i64) -> FullGameEvidence {
     let map = map();
     let rules = RulesetDefinition::standard().clone();
     let players = [player("player-1"), player("player-2")];
     let profiles = game_profiles(runtime_profile);
-    let state = state(&map, &rules, &players);
+    let state = state(&map, &rules, &players, first_population);
     let mut runtime = LocalRuntime::default();
     runtime
         .open(OpenSession::from_state(
@@ -141,7 +150,7 @@ fn run_full_game(runtime_profile: AiRuntimeProfile) -> FullGameEvidence {
         "game reached terminal state before save/reopen checkpoint"
     );
     let terminal = runtime.snapshot().expect("terminal snapshot");
-    assert_eq!(terminal.outcome().condition(), GameOutcomeCondition::Score);
+    assert!(terminal.outcome().is_terminal());
     let final_stamp = *terminal.stamp();
     let final_replay = runtime.export_replay_json().expect("final replay");
     assert_eq!(
@@ -151,6 +160,7 @@ fn run_full_game(runtime_profile: AiRuntimeProfile) -> FullGameEvidence {
         final_stamp
     );
     FullGameEvidence {
+        condition: terminal.outcome().condition(),
         final_stamp,
         final_save: runtime.export_save_json().expect("final save"),
         checkpoint_stamps,
@@ -168,7 +178,12 @@ fn game_profiles(runtime_profile: AiRuntimeProfile) -> [AiProfile; 2] {
     ]
 }
 
-fn state(map: &MapDefinition, rules: &RulesetDefinition, players: &[PlayerId; 2]) -> GameState {
+fn state(
+    map: &MapDefinition,
+    rules: &RulesetDefinition,
+    players: &[PlayerId; 2],
+    first_population: i64,
+) -> GameState {
     let identity = MatchIdentity::try_new(
         match_rules(),
         [
@@ -224,8 +239,22 @@ fn state(map: &MapDefinition, rules: &RulesetDefinition, players: &[PlayerId; 2]
         ],
     )
     .with_cities([
-        city("city-1", &players[0], "Warsaw", 0, 1, 1, 0),
-        city("city-2", &players[1], "Berlin", 7, 1, 6, 2),
+        city(
+            "city-1",
+            &players[0],
+            "Warsaw",
+            HexCoord::new(0, 1),
+            HexCoord::new(1, 0),
+            first_population,
+        ),
+        city(
+            "city-2",
+            &players[1],
+            "Berlin",
+            HexCoord::new(7, 1),
+            HexCoord::new(6, 2),
+            2,
+        ),
     ])
     .with_fog_of_war(fog)
     .with_knowledge(KnowledgeState::new(research, WonderRegistry::default()))
@@ -285,19 +314,18 @@ fn city(
     id: &str,
     owner: &PlayerId,
     name: &str,
-    col: i32,
-    row: i32,
-    controlled_col: i32,
-    controlled_row: i32,
+    center: HexCoord,
+    field: HexCoord,
+    population: i64,
 ) -> City {
     City::builder(
         CityId::new(id).expect("city id"),
         owner.clone(),
         name,
-        HexCoord::new(col, row),
+        center,
     )
-    .with_progression(2, 0, 6, 3)
-    .with_controlled_hexes([HexCoord::new(controlled_col, controlled_row)])
+    .with_progression(population, 0, 6, 3)
+    .with_controlled_hexes([field])
     .build()
     .expect("AI city")
 }

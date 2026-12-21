@@ -221,6 +221,28 @@ impl InteractionState {
         self
     }
 
+    /// Discards orders whose unit died or whose city was lost in combat.
+    pub(crate) fn retain_after_combat(&mut self, units: &[Unit], cities: &[crate::City]) {
+        let survives = |id: &UnitId| units.iter().any(|unit| unit.id() == id);
+        self.city_founding_draft = self
+            .city_founding_draft
+            .take()
+            .filter(|draft| survives(draft.unit_id()));
+        self.pending = self.pending.take().filter(|pending| match pending {
+            PendingInteraction::CityWorkedHexSelection {
+                city_id,
+                owner_player_id,
+            }
+            | PendingInteraction::CityExpansionSelection {
+                city_id,
+                owner_player_id,
+            } => cities
+                .iter()
+                .any(|city| city.id() == city_id && city.owner_player_id() == owner_player_id),
+            _ => pending.unit_id().is_none_or(survives),
+        });
+    }
+
     /// Replaces the canonical city-founding draft.
     #[must_use]
     pub fn with_city_founding_draft(mut self, draft: Option<CityFoundingDraft>) -> Self {

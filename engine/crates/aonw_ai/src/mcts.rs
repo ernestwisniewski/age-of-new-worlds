@@ -4,9 +4,9 @@ use aonw_local_runtime::{CommandResult, LocalRuntime, RuntimeError, SessionStamp
 
 use crate::{
     AiRng, AiRngTrace, PlanFingerprint, PlannedCommand, PlanningBudget, SearchFingerprint,
-    actions::bounded_tactical_move_candidates,
+    actions::{MovedUnits, bounded_tactical_move_candidates},
     fingerprint::SearchFingerprintInput,
-    mcts_search::{MctsSearchStats, owned_movement, search},
+    mcts_search::{MctsSearchStats, search},
 };
 
 /// One command selected by bounded deterministic MCTS.
@@ -113,6 +113,14 @@ impl MctsPlanner {
     /// Returns a public runtime error when snapshots, queries, or simulated
     /// command transitions cannot be evaluated.
     pub fn plan(self, runtime: &mut LocalRuntime) -> Result<MctsPlanningOutcome, RuntimeError> {
+        self.plan_for_turn(runtime, None)
+    }
+
+    pub(crate) fn plan_for_turn(
+        self,
+        runtime: &mut LocalRuntime,
+        moved: Option<&MovedUnits>,
+    ) -> Result<MctsPlanningOutcome, RuntimeError> {
         let root_snapshot = runtime.snapshot()?;
         let stamp = *root_snapshot.stamp();
         let revision = stamp.revision;
@@ -120,6 +128,7 @@ impl MctsPlanner {
         let root_candidates = bounded_tactical_move_candidates(
             runtime,
             &root_snapshot,
+            moved.unwrap_or(&MovedUnits::new()),
             usize::try_from(self.budget.max_nodes() - 1).unwrap_or(usize::MAX),
         )?;
         let Some(immediate_best) = root_candidates.first() else {
@@ -142,11 +151,10 @@ impl MctsPlanner {
         let initial_rng = AiRng::from_turn(root_snapshot.turn(), &recipient, self.base_seed);
         let mut rng = initial_rng;
         let mut draws = Vec::new();
-        let initial_movement = owned_movement(&root_snapshot, &recipient);
         let mut result = search(
             runtime,
-            &recipient,
-            initial_movement,
+            &root_snapshot,
+            moved,
             self.budget,
             root_actions,
             &mut rng,

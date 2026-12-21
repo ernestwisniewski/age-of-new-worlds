@@ -13,7 +13,7 @@ use aonw_local_runtime::{
 
 use crate::{
     AiProfile, MctsSearchStats, PlanFingerprint, PlannedCommand, PlannedCommandFamily,
-    PlanningBudget, SearchFingerprint, StrategicAssessment, policy_actions,
+    PlanningBudget, SearchFingerprint, StrategicAssessment, actions::MovedUnits, policy_actions,
     profile::AiTacticalStrategy,
 };
 
@@ -146,6 +146,14 @@ impl StrategicPlanner {
         runtime: &mut LocalRuntime,
         profile: AiProfile,
     ) -> Result<StrategicPlanningOutcome, RuntimeError> {
+        Self::plan_for_turn(runtime, profile, &MovedUnits::new())
+    }
+
+    fn plan_for_turn(
+        runtime: &mut LocalRuntime,
+        profile: AiProfile,
+        moved: &MovedUnits,
+    ) -> Result<StrategicPlanningOutcome, RuntimeError> {
         let snapshot = runtime.snapshot()?;
         let revision = snapshot.stamp().revision;
         if snapshot.outcome().is_terminal() {
@@ -163,7 +171,7 @@ impl StrategicPlanner {
         let recipient = snapshot.recipient_player_id().clone();
         let assessment = StrategicAssessment::from_snapshot(&snapshot, profile);
         let decision =
-            policy_actions::next_policy_command(runtime, &snapshot, &assessment, profile)?;
+            policy_actions::next_policy_command(runtime, &snapshot, &assessment, profile, moved)?;
         Ok(StrategicPlanningOutcome::Planned(Box::new(
             StrategicPlan::new(
                 stamp,
@@ -203,34 +211,38 @@ impl StrategicPlanner {
     ) -> Result<StrategicTurnReport, StrategicPlannerError> {
         let initial_stamp = *runtime.snapshot()?.stamp();
         let mut family_usage = BTreeMap::new();
+        let mut moved = MovedUnits::new();
         for executed_commands in 0..command_budget.get() {
-            match self.plan_with_profile(runtime, profile)? {
-                StrategicPlanningOutcome::Planned(plan) => {
-                    let family = plan.command().family();
-                    let result = plan.execute(runtime)?;
-                    ensure_accepted(family, result.rejection)?;
-                    *family_usage.entry(family).or_insert(0) += 1;
-                    if family == PlannedCommandFamily::Turn {
-                        return Ok(StrategicTurnReport {
-                            initial_stamp,
-                            final_stamp: result.stamp,
-                            executed_commands: executed_commands + 1,
-                            family_usage,
-                            completed_turn: true,
-                        });
-                    }
-                }
-                StrategicPlanningOutcome::AwaitingTurn { .. }
-                | StrategicPlanningOutcome::MatchFinished { .. } => {
-                    let final_stamp = *runtime.snapshot()?.stamp();
-                    return Ok(StrategicTurnReport {
-                        initial_stamp,
-                        final_stamp,
-                        executed_commands,
-                        family_usage,
-                        completed_turn: false,
-                    });
-                }
+            let StrategicPlanningOutcome::Planned(plan) =
+                Self::plan_for_turn(runtime, profile, &moved)?
+            else {
+                return Ok(StrategicTurnReport {
+                    initial_stamp,
+                    final_stamp: *runtime.snapshot()?.stamp(),
+                    executed_commands,
+                    family_usage,
+                    completed_turn: false,
+                });
+            };
+            let command = plan.command;
+            let family = command.family();
+            let result = command.execute(runtime)?;
+            ensure_accepted(family, result.rejection)?;
+            *family_usage.entry(family).or_insert(0) += 1;
+            if family == PlannedCommandFamily::Turn {
+                return Ok(StrategicTurnReport {
+                    initial_stamp,
+                    final_stamp: result.stamp,
+                    executed_commands: executed_commands + 1,
+                    family_usage,
+                    completed_turn: true,
+                });
+            }
+
+            // One destination per unit, even if a hidden blocker prevented
+            // the first step. Combat and other legal actions remain available.
+            if let PlannedCommand::MoveUnit(request) = command {
+                moved.insert(request.unit_id);
             }
         }
         Err(StrategicPlannerError::CommandBudgetExhausted {

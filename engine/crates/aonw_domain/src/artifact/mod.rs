@@ -261,6 +261,12 @@ impl WorldArtifact {
         updated
     }
 
+    pub(crate) fn release_from_carrier(&mut self, unit_id: &UnitId, position: HexCoord) {
+        if matches!(&self.location, WorldArtifactLocation::Carried(id) if id == unit_id) {
+            self.location = WorldArtifactLocation::Map(position);
+        }
+    }
+
     pub(crate) fn restore_excavation(&mut self, unit_id: &UnitId) {
         let WorldArtifactLocation::Excavation {
             unit_id: excavator,
