@@ -14,6 +14,9 @@ pub(super) fn assignments(snapshot: &PlayerViewSnapshot) -> BTreeMap<&UnitId, He
         .iter()
         .filter(|city| city.owner_player_id() == actor)
         .collect::<Vec<_>>();
+    if cities.is_empty() {
+        return BTreeMap::new();
+    }
     let only_city = cities.len() == 1;
     let enemies = snapshot
         .units()

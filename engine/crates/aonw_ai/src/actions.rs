@@ -16,8 +16,10 @@ pub(crate) type MovedUnits = std::collections::BTreeSet<aonw_domain::UnitId>;
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) struct MoveCandidate {
     request: MoveUnitRequest,
-    distance_to_post: Option<u64>,
-    distance_to_known_opponent: Option<u64>,
+    // Rank missing targets last. Distances between i32 coordinates cannot
+    // reach u64::MAX, so both ranks fit in two words per reachable hex.
+    distance_to_post: u64,
+    distance_to_known_opponent: u64,
     cost: MovementUnits,
 }
 
@@ -34,7 +36,7 @@ impl MoveCandidate {
         PlannedCommand::MoveUnit(self.request)
     }
 
-    pub(crate) const fn distance_to_known_opponent(&self) -> Option<u64> {
+    pub(crate) const fn distance_to_known_opponent(&self) -> u64 {
         self.distance_to_known_opponent
     }
 }
@@ -171,11 +173,13 @@ fn visit_legal_move_candidates(
                     unit_id: unit.id().clone(),
                     target: tile.coordinate,
                 },
-                distance_to_post: post.map(|center| center.distance_to(tile.coordinate)),
+                distance_to_post: post
+                    .map_or(u64::MAX, |center| center.distance_to(tile.coordinate)),
                 distance_to_known_opponent: known_opponents
                     .iter()
                     .map(|target| tile.coordinate.distance_to(*target))
-                    .min(),
+                    .min()
+                    .unwrap_or(u64::MAX),
                 cost: tile.cost,
             });
         }
@@ -197,8 +201,8 @@ fn compare_candidates(left: &MoveCandidate, right: &MoveCandidate) -> Ordering {
 fn compare_immediate_utility(left: &MoveCandidate, right: &MoveCandidate) -> Ordering {
     let rank = |candidate: &MoveCandidate| {
         (
-            candidate.distance_to_post.unwrap_or(u64::MAX),
-            candidate.distance_to_known_opponent.unwrap_or(u64::MAX),
+            candidate.distance_to_post,
+            candidate.distance_to_known_opponent,
             candidate.cost,
         )
     };
