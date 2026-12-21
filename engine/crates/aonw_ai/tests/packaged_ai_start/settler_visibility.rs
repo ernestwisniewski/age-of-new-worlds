@@ -24,8 +24,11 @@ use super::{
 };
 
 // Chart terrain once. Fog, current sight, diplomacy and normal exploration stay enabled.
-pub(super) fn chart(state: &GameState, map: &MapDefinition) -> GameState {
-    let players = state.fog_of_war().players().iter().map(|fog| {
+pub(super) fn chart(state: &GameState, map: &MapDefinition, players: &[&str]) -> GameState {
+    let views = state.fog_of_war().players().iter().map(|fog| {
+        if !players.contains(&fog.player_id().as_str()) {
+            return fog.clone();
+        }
         PlayerFogState::new(
             fog.player_id().clone(),
             map.tiles()
@@ -34,7 +37,7 @@ pub(super) fn chart(state: &GameState, map: &MapDefinition) -> GameState {
             fog.visible_hexes().iter().copied(),
         )
     });
-    let fog = FogOfWarState::try_new(players).expect("one entry per seat");
+    let fog = FogOfWarState::try_new(views).expect("one entry per seat");
     let charted = state
         .clone()
         .into_started_match(
@@ -131,10 +134,11 @@ fn options(
     };
     let origin = HexCoord::new(settler.col(), settler.row());
     let mut sites = Vec::new();
-    let mut safe_moves = Vec::new();
-    let mut safe_sites = Vec::new();
+    let mut unthreatened_moves = Vec::new();
+    let mut unthreatened_sites = Vec::new();
     let mut full_ring = Vec::new();
-    // Disclosed candidates need not be visible now or legal for founding.
+    // Measure the current attack overlay separately from the policy's
+    // extra caution around patrols. Neither guarantees legal founding.
     for tile in &reachable.tiles {
         let hex = tile.coordinate;
         if hex == origin {
@@ -151,9 +155,9 @@ fn options(
                     || unit.threatened_hexes().contains(&hex)
             })
         {
-            safe_moves.push(coordinate);
+            unthreatened_moves.push(coordinate);
             if site {
-                safe_sites.push(coordinate);
+                unthreatened_sites.push(coordinate);
                 // The settlement policy wants all six neighbors known and unclaimed.
                 if hex
                     .neighbors()
@@ -169,14 +173,25 @@ fn options(
         "origin": [origin.col(), origin.row()],
         "discovered": view.fog().discovered_hexes().len(),
         "citySites": planning.city_sites.len(),
-        "reachableSites": sites, "safeMoves": safe_moves, "safeSites": safe_sites,
-        "safeFullRingSites": full_ring,
+        "reachableSites": sites, "unthreatenedMoves": unthreatened_moves,
+        "unthreatenedSites": unthreatened_sites,
+        "unthreatenedFullRingSites": full_ring,
     })
 }
 
-fn run_batch(opening: Opening, reverse_order: bool) -> Vec<(SessionStamp, Value)> {
+const CHARTS: [&[&str]; 4] = [&[], &["player-1"], &["player-2"], &["player-1", "player-2"]];
+
+fn opening(players: &'static [&'static str]) -> Opening {
+    if players.is_empty() {
+        Opening::Authored
+    } else {
+        Opening::Charted(players)
+    }
+}
+
+fn run_batch(players: &'static [&'static str], reverse_order: bool) -> Vec<(SessionStamp, Value)> {
     let series = Series::Paired {
-        opening,
+        opening: opening(players),
         swap_countries: false,
         reverse_order,
     };
@@ -187,7 +202,7 @@ fn run_batch(opening: Opening, reverse_order: bool) -> Vec<(SessionStamp, Value)
                 play_with_driver(STARTER, TurnMode::Simultaneous, offset, series, &mut survey);
             assert_eq!(survey.by_seat.len(), 2);
             let row = json!({
-                "seed": game.seed, "charted": opening == Opening::Charted,
+                "seed": game.seed, "chartedPlayers": players,
                 "secondPlanner": game.last_actor.as_str(), "settlers": survey.by_seat,
                 "firstAttackTurn": game.events.first_attack_turn,
                 "firstAttackKilledSettler": game.events.first_attack_killed_settler,
@@ -203,26 +218,32 @@ fn run_batch(opening: Opening, reverse_order: bool) -> Vec<(SessionStamp, Value)
 }
 
 #[test]
-#[ignore = "40 Starter duels with fixed starts and paired initial discovery"]
+#[ignore = "80 Starter duels with initial discovery varied independently for each seat"]
 fn compare_discovery() {
-    let batches = [Opening::Authored, Opening::Charted].map(|opening| {
-        [false, true].map(|reverse| std::thread::spawn(move || run_batch(opening, reverse)))
+    // Limit parallelism to four simulations and emit each quartet together.
+    let batches = CHARTS.map(|players| {
+        std::thread::spawn(move || {
+            let [forward, reverse] = [false, true].map(|order| run_batch(players, order));
+            forward
+                .into_iter()
+                .zip(reverse)
+                .flat_map(|((start_a, a), (start_b, b))| {
+                    assert_eq!(start_a, start_b);
+                    assert_eq!(a["seed"], b["seed"]);
+                    assert_ne!(a["secondPlanner"], b["secondPlanner"]);
+                    [a, b]
+                })
+                .collect::<Vec<_>>()
+        })
     });
-    let [ordinary, charted] = batches.map(|orders| {
-        let [forward, reverse] = orders.map(|games| games.join().expect("visibility duels"));
-        forward
-            .into_iter()
-            .zip(reverse)
-            .flat_map(|((start_a, a), (start_b, b))| {
-                assert_eq!(start_a, start_b);
-                assert_eq!(a["seed"], b["seed"]);
-                [a, b]
-            })
-    });
-    for (a, b) in ordinary.zip(charted) {
-        assert_eq!(a["seed"], b["seed"]);
-        assert_eq!(a["secondPlanner"], b["secondPlanner"]);
-        println!("{a}\n{b}");
+    let results = batches.map(|games| games.join().expect("visibility duels"));
+    for (index, original) in results[0].iter().enumerate() {
+        for batch in &results {
+            let row = &batch[index];
+            assert_eq!(original["seed"], row["seed"]);
+            assert_eq!(original["secondPlanner"], row["secondPlanner"]);
+            println!("{row}");
+        }
     }
 }
 
@@ -241,22 +262,28 @@ fn charting_changes_discovery_but_keeps_live_sight() {
     let identity = duel();
     let open = |opening| open_game(STARTER.0, STARTER.1, &identity, 0, opening);
     let (mut original, map, seed) = open(Opening::Authored);
-    let (mut charted, _, other_seed) = open(Opening::Charted);
-    assert_eq!(seed, other_seed);
-    for seat in identity.participants() {
-        original
-            .handoff_hot_seat_actor(seat.id().clone())
-            .expect("original view");
-        charted
-            .handoff_hot_seat_actor(seat.id().clone())
-            .expect("charted view");
-        let a = original.snapshot().expect("original");
-        let b = charted.snapshot().expect("charted");
-        assert!(a.fog().enabled() && b.fog().enabled());
-        assert_eq!(a.fog().visible_hexes(), b.fog().visible_hexes());
-        assert_eq!(a.units(), b.units());
-        assert!(a.fog().discovered_hexes().len() < map.tiles().len());
-        assert_eq!(b.fog().discovered_hexes().len(), map.tiles().len());
+    for players in &CHARTS[1..] {
+        let (mut charted, _, other_seed) = open(opening(players));
+        assert_eq!(seed, other_seed);
+        for seat in identity.participants() {
+            original
+                .handoff_hot_seat_actor(seat.id().clone())
+                .expect("original view");
+            charted
+                .handoff_hot_seat_actor(seat.id().clone())
+                .expect("charted view");
+            let a = original.snapshot().expect("original");
+            let b = charted.snapshot().expect("charted");
+            assert!(a.fog().enabled() && b.fog().enabled());
+            assert_eq!(a.fog().visible_hexes(), b.fog().visible_hexes());
+            assert_eq!(a.units(), b.units());
+            assert!(a.fog().discovered_hexes().len() < map.tiles().len());
+            if players.contains(&seat.id().as_str()) {
+                assert_eq!(b.fog().discovered_hexes().len(), map.tiles().len());
+            } else {
+                assert_eq!(a.fog(), b.fog());
+            }
+        }
     }
 }
 
@@ -283,6 +310,6 @@ fn survey_skips_the_initial_settler_and_records_the_first_ready_turn_once() {
         .as_ref()
         .expect("additional settler");
     assert_eq!(sample["turn"], 17);
-    assert_eq!(sample["safeSites"], json!([[5, 1], [6, 2]]));
-    assert_eq!(sample["safeFullRingSites"], json!([]));
+    assert_eq!(sample["unthreatenedSites"], json!([[5, 1], [6, 2]]));
+    assert_eq!(sample["unthreatenedFullRingSites"], json!([]));
 }

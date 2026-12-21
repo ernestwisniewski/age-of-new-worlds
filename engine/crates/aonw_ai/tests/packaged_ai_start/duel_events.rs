@@ -68,11 +68,15 @@ impl DuelEvents {
                             let actor = entry["context"]["actorPlayerId"].as_str().expect("actor");
                             let unit = event["unitId"].as_str().expect("mover");
                             // An accepted route may not actually move until a later turn.
-                            // Count the first step of a manual order after founding.
+                            // Capture the first executed move after founding, including
+                            // its actual endpoint when it spans multiple hexes.
                             if settlers.contains(unit) && self.founders.contains(actor) {
-                                self.departures.entry(actor.to_owned()).or_insert_with(|| serde_json::json!({
-                                    "turn": turn, "unit": unit, "from": event["from"], "to": event["to"],
-                                }));
+                                self.departures.entry(actor.to_owned()).or_insert_with(|| {
+                                    serde_json::json!({
+                                        "turn": turn, "unit": unit,
+                                        "from": event["from"], "to": event["to"],
+                                    })
+                                });
                             }
                         }
                         Some("unitKilled") => {
