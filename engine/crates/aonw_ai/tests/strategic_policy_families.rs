@@ -23,6 +23,8 @@ mod artifacts;
 mod attacks;
 #[path = "strategic_policy_families/battery_saver.rs"]
 mod battery_saver;
+#[path = "strategic_policy_families/demand.rs"]
+mod demand;
 #[path = "strategic_policy_families/lifecycle.rs"]
 mod lifecycle;
 #[path = "strategic_policy_families/movement.rs"]
