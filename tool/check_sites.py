@@ -76,6 +76,8 @@ def routes(scope):
 
 def check(scope):
     client = build_opener(NoRedirect)
+    # Cloudflare rejects the default Python-urllib identity on the public hosts.
+    client.addheaders = [("User-Agent", "AgeOfNewWorlds-HealthCheck/1.0 (+https://aonw.net/)")]
     if scope == "web":
         return check_web(client)
     for url, expected in routes(scope):

@@ -84,6 +84,14 @@ class CheckSitesTest(unittest.TestCase):
         response.headers["Content-Type"] = self.types[ext]
         return response
 
+    def test_probes_identify_themselves_to_the_proxy(self):
+        for scope in ("sites", "web"):
+            with self.subTest(scope=scope):
+                self.client.addheaders = []
+                check(scope)
+                agent = dict(self.client.addheaders).get("User-Agent", "")
+                self.assertTrue(agent.startswith("AgeOfNewWorlds-HealthCheck/"))
+
     def test_sites_and_demo_are_independent(self):
         check("sites")
         urls = [call.args[0] for call in self.client.open.call_args_list]
