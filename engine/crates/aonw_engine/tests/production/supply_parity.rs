@@ -11,6 +11,60 @@ fn three_residents_working_three_plains_support_five_warriors() {
 }
 
 #[test]
+fn one_remaining_supply_point_allows_a_warrior_but_not_another_catapult() {
+    let map = map();
+    let actor = player();
+    let id = CityId::new("capital").expect("city");
+    let city = City::new(id.clone(), actor.clone(), HexCoord::new(2, 2), []);
+    let catapult = Unit::builder(
+        UnitId::new("siege").expect("unit"),
+        actor.clone(),
+        UnitKind::Catapult,
+        "Catapult",
+        HexCoord::new(0, 0),
+        MovementUnits::ZERO,
+    )
+    .build()
+    .expect("catapult");
+    let state = state_with(
+        &map,
+        &actor,
+        vec![city],
+        vec![catapult],
+        [TechnologyId::Siegecraft],
+        BTreeMap::new(),
+    );
+    let context = EngineContext::canonical(&actor, &map, RulesetDefinition::standard());
+    let blocked = Some(CommandRejectionCode::UnitSupplyLimitReached);
+    for (kind, cost, rejection) in [
+        (UnitKind::Warrior, 1, None),
+        (UnitKind::Catapult, 2, blocked),
+    ] {
+        let target = CityProductionTarget::Unit(kind);
+        let details = GameEngine::production_details(
+            &state,
+            context,
+            ProductionDetailsQuery::new(9, &id, target),
+        )
+        .expect("details");
+        let ProductionTargetEffects::Unit(unit) = details.effects else {
+            panic!("unit")
+        };
+        assert_eq!(unit.supply_capacity, 3);
+        assert_eq!(unit.supply_used_without_city_queue, 2);
+        assert_eq!(unit.supply_cost, cost);
+        assert_eq!(details.option.rejection(), rejection);
+        let result = GameEngine::apply_player_owned(
+            state.clone(),
+            context,
+            PlayerCommand::StartUnitProduction(StartUnitProductionCommand::new(9, &id, kind, None)),
+        )
+        .expect("start production");
+        assert_eq!(result.rejection().map(DomainRejection::code), rejection);
+    }
+}
+
+#[test]
 fn flat_food_bonuses_increase_supply_but_storage_and_defense_do_not() {
     let granary = capital_with_plains()
         .with_buildings([CityBuildingType::Granary])
