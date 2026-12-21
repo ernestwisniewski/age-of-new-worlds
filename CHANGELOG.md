@@ -2,6 +2,11 @@
 
 ## 0.1.0 - Unreleased
 
+- Fixed unit supply after food upkeep, automatic selection of improved fields,
+  and wonder bonuses after a city changes hands or is destroyed. These changes
+  require [engine behavior 6](docs/engine-persistence.md#behavior-6). Existing
+  behavior 5 matches, saves and replays require their original engine.
+
 - Added the deterministic Rust engine, canonical content, save and replay
   contracts, AI, projections, local runtime, and Serverpod host boundary.
 - Added the Flutter and Flame client with a sprite atlas, map textures, camera controls, gamepad support, local play, and online
