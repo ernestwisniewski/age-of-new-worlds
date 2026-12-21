@@ -241,8 +241,14 @@ impl StrategicPlanner {
 
             // One destination per unit, even if a hidden blocker prevented
             // the first step. Combat and other legal actions remain available.
-            if let PlannedCommand::MoveUnit(request) = command {
-                moved.insert(request.unit_id);
+            match command {
+                PlannedCommand::MoveUnit(request) => {
+                    moved.insert(request.unit_id);
+                }
+                PlannedCommand::AutoExploreUnit(request) => {
+                    moved.insert(request.unit_id);
+                }
+                _ => {}
             }
         }
         Err(StrategicPlannerError::CommandBudgetExhausted {

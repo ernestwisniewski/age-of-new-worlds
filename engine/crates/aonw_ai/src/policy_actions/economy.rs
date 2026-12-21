@@ -138,6 +138,7 @@ pub(super) fn worker_command(
     let revision = snapshot.stamp().revision.get();
     for unit in snapshot.units().iter().filter(|unit| {
         unit.owner_player_id() == actor
+            && unit.carried_artifact_id().is_none()
             && unit.kind() == UnitKind::Worker
             && unit.posture() == UnitPosture::Active
             && unit

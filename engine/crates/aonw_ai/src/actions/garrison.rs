@@ -7,7 +7,7 @@ use crate::strategy::is_military;
 
 /// A lone city always needs cover. Larger empires keep a mobile reserve
 /// until a visible force approaches a city or can already fire on it.
-pub(super) fn assignments(snapshot: &PlayerViewSnapshot) -> BTreeMap<&UnitId, HexCoord> {
+pub(crate) fn assignments(snapshot: &PlayerViewSnapshot) -> BTreeMap<&UnitId, HexCoord> {
     let actor = snapshot.recipient_player_id();
     let mut cities = snapshot
         .cities()
@@ -26,13 +26,7 @@ pub(super) fn assignments(snapshot: &PlayerViewSnapshot) -> BTreeMap<&UnitId, He
     if enemies.is_empty() && !only_city {
         return BTreeMap::new();
     }
-    cities.retain(|city| {
-        only_city
-            || enemies.iter().any(|enemy| {
-                position(enemy).distance_to(city.center()) <= 2
-                    || enemy.threatened_hexes().contains(&city.center())
-            })
-    });
+    cities.retain(|city| only_city || enemies.iter().any(|enemy| threatens(enemy, city.center())));
     // Preserve founding order for equal threats, including the first city.
     cities.sort_by_key(|city| {
         (
@@ -58,8 +52,23 @@ pub(super) fn assignments(snapshot: &PlayerViewSnapshot) -> BTreeMap<&UnitId, He
     posts
 }
 
+fn threatens(enemy: &PlayerUnitView, center: HexCoord) -> bool {
+    position(enemy).distance_to(center) <= 2 || enemy.threatened_hexes().contains(&center)
+}
+
+/// A guard may step aside for a delivery only outside the city's alert radius.
+pub(crate) fn can_make_room(snapshot: &PlayerViewSnapshot, guard: &PlayerUnitView) -> bool {
+    can_guard(guard)
+        && !snapshot.units().iter().any(|unit| {
+            unit.owner_player_id() != snapshot.recipient_player_id()
+                && is_military(unit.kind())
+                && threatens(unit, position(guard))
+        })
+}
+
 fn can_guard(unit: &PlayerUnitView) -> bool {
     is_military(unit.kind())
+        && unit.carried_artifact_id().is_none()
         && !matches!(
             unit.kind(),
             UnitKind::ScoutShip | UnitKind::Warship | UnitKind::ReconPlane

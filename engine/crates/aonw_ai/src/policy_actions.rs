@@ -39,6 +39,7 @@ macro_rules! some_or_continue {
     }};
 }
 
+mod artifacts;
 mod economy;
 mod recovery;
 mod tactical;
@@ -101,10 +102,13 @@ pub(crate) fn next_policy_command(
     if let Some(command) = recovery::recovery_command(runtime, snapshot, moved)? {
         return Ok(PolicyDecision::direct(command));
     }
+    if let Some(command) = artifacts::movement(runtime, snapshot, moved)? {
+        return Ok(PolicyDecision::direct(command));
+    }
     if let Some(command) = combat_command(runtime, snapshot, profile)? {
         return Ok(PolicyDecision::direct(command));
     }
-    if let Some(command) = logistics_command(runtime, snapshot)? {
+    if let Some(command) = logistics_command(runtime, snapshot, moved)? {
         return Ok(PolicyDecision::direct(command));
     }
     if let Some(decision) = movement_command(runtime, snapshot, assessment, profile, moved)? {
@@ -261,9 +265,10 @@ fn artifact_command(snapshot: &PlayerViewSnapshot) -> Option<PlannedCommand> {
     let (unit, _) = owned.find(|(unit, actions)| {
         actions.can_excavate_artifact
             && !actions.can_offer_city_founding
-            && (unit.kind() == UnitKind::Scout || crate::strategy::is_military(unit.kind()))
-            && unit.posture() == UnitPosture::Active
-            && crate::actions::needs_destination(unit)
+            && (unit.kind() == UnitKind::Scout
+                || (crate::strategy::is_military(unit.kind())
+                    && !crate::actions::garrison::assignments(snapshot).contains_key(unit.id())))
+            && artifacts::available(unit)
     })?;
     Some(PlannedCommand::Artifact(
         ArtifactCommandRequest::StartExcavation {
