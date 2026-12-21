@@ -16,6 +16,23 @@ fn city() -> CityBuilder {
 }
 
 #[test]
+fn combat_records_an_implicit_founder_only_on_the_first_change_of_owner() {
+    let original = city().build().expect("city");
+    let founder = original.owner_player_id();
+    let damaged = original.after_combat(founder.clone(), Some(1));
+    assert_eq!(damaged.founding_owner_player_id(), None);
+
+    let victor = PlayerId::new("victor").expect("victor");
+    let captured = damaged.after_combat(victor.clone(), Some(3));
+    assert_eq!(captured.owner_player_id(), &victor);
+    assert_eq!(captured.founding_owner_player_id(), Some(founder));
+
+    let reclaimed = captured.after_combat(founder.clone(), Some(3));
+    assert_eq!(reclaimed.owner_player_id(), founder);
+    assert_eq!(reclaimed.founding_owner_player_id(), Some(founder));
+}
+
+#[test]
 fn complete_city_rejects_duplicate_and_uncontrolled_coordinates() {
     assert_eq!(
         city().with_controlled_hexes([HexCoord::new(1, 1)]).build(),

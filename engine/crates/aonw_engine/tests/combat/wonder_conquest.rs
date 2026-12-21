@@ -1,4 +1,5 @@
 use super::*;
+use aonw_contract_mapping::{decode_game_state, encode_game_state};
 use aonw_domain::{
     KnowledgeState, PlayerResearchState, ProductionStateUpdate, ResearchState, TechnologyId,
     WonderRegistry, WonderType,
@@ -24,6 +25,22 @@ fn capture_moves_host_and_empire_effects_to_the_conqueror() {
     assert_effects(&state, "player_2", "old-capital", INACTIVE);
     assert_effects(&state, "player_1", "capital", EMPIRE);
     assert_effects(&state, "player_1", "host", HOST);
+}
+
+#[test]
+fn captured_city_without_an_explicit_founder_still_costs_stability_after_restore() {
+    let state = conquer(CityConquestAction::Capture);
+    let actor = player("player_1");
+    let map = map();
+    let QueryResult::EconomyForecast(forecast) = GameEngine::query(
+        &state,
+        EngineContext::canonical(&actor, &map, RulesetDefinition::standard()),
+        GameQuery::EconomyForecast(EconomyForecastQuery::new(state.revision().get())),
+    )
+    .expect("conqueror forecast") else {
+        panic!("economy forecast")
+    };
+    assert_eq!(forecast.stability().conquered_city_cost(), 3);
 }
 
 #[test]
@@ -108,7 +125,9 @@ fn conquer(action: CityConquestAction) -> GameState {
     .expect("attack");
     assert!(result.is_accepted());
     assert_eq!(result.state().wonder_registry(), &completed);
-    result.into_parts().state
+    let restored = decode_game_state(encode_game_state(result.state())).expect("restore conquest");
+    assert_eq!(&restored, result.state());
+    restored
 }
 
 fn assert_effects(state: &GameState, owner: &str, city: &str, expected: (YieldValue, i64, i64)) {
