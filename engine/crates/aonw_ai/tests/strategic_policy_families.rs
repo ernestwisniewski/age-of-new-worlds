@@ -19,6 +19,8 @@ use aonw_local_runtime::{LocalRuntime, OpenSession};
 
 #[path = "strategic_policy_families/artifacts.rs"]
 mod artifacts;
+#[path = "strategic_policy_families/attacks.rs"]
+mod attacks;
 #[path = "strategic_policy_families/battery_saver.rs"]
 mod battery_saver;
 #[path = "strategic_policy_families/lifecycle.rs"]

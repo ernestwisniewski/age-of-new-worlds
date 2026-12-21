@@ -1,8 +1,11 @@
-use aonw_domain::{CityConquestAction, HexCoord, UnitKind, UnitPosture};
+use std::{cmp::Reverse, collections::BTreeMap};
+
+use aonw_domain::{CityConquestAction, UnitId, UnitKind, UnitPosture};
+use aonw_engine::{CombatPreview, CombatTarget};
 use aonw_local_runtime::{
     AttackHexRequest, AutoExploreUnitRequest, CombatPreviewRequest, LocalRuntime,
-    MerchantCityRequest, PlayerViewSnapshot, RuntimeError, RuntimeQuery, RuntimeQueryResult,
-    UnitActionRequest, UnitLogisticsOptionsRequest,
+    MerchantCityRequest, PlayerUnitView, PlayerViewSnapshot, RuntimeError, RuntimeQuery,
+    RuntimeQueryResult, UnitActionOptionsRequest, UnitActionRequest, UnitLogisticsOptionsRequest,
 };
 
 use super::{PolicyDecision, optional_query};
@@ -12,55 +15,173 @@ use crate::{
     policy_scoring::combat_is_acceptable, profile::AiTacticalStrategy,
 };
 
+#[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd)]
+enum Objective {
+    Civilian,
+    Combatant,
+    City,
+    DefendCity,
+}
+
+// Choose a safe opening strike, then reassess the board after it resolves.
+// Stable unit IDs break ties independently of the order of the candidates.
+#[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd)]
+struct Strike<'a> {
+    finishes: bool,
+    margin: i64,
+    maximum_damage: u32,
+    attacker: Reverse<&'a UnitId>,
+}
+
+struct Focus<'a> {
+    objective: Objective,
+    remaining: u32,
+    first: Strike<'a>,
+}
+
+impl Focus<'_> {
+    // A direct threat to an owned city comes first. Otherwise, prefer a
+    // target the available force can finish, with captures ahead of raids.
+    fn priority(&self) -> impl Ord + '_ {
+        (
+            self.objective == Objective::DefendCity,
+            self.remaining == 0,
+            self.objective,
+            self.first.finishes,
+            Reverse(self.remaining),
+            self.first,
+        )
+    }
+}
+
+fn defender(snapshot: &PlayerViewSnapshot, preview: &CombatPreview) -> Option<(Objective, u32)> {
+    let (objective, current) = match &preview.target {
+        CombatTarget::City(id) => {
+            let city = snapshot.cities().iter().find(|city| city.id() == id)?;
+            (
+                Objective::City,
+                city.hit_points().and_then(|hp| u32::try_from(hp).ok()),
+            )
+        }
+        CombatTarget::Unit(id) => {
+            let unit = snapshot.units().iter().find(|unit| unit.id() == id)?;
+            let objective = if snapshot.cities().iter().any(|city| {
+                city.owner_player_id() == snapshot.recipient_player_id()
+                    && unit.threatened_hexes().contains(&city.center())
+            }) {
+                Objective::DefendCity
+            } else if preview.defender.attack > 0 {
+                Objective::Combatant
+            } else {
+                Objective::Civilian
+            };
+            (objective, unit.hit_points())
+        }
+    };
+    let maximum = preview.defender.hit_points;
+    Some((objective, current.unwrap_or(maximum).min(maximum)))
+}
+
+fn strike<'a>(
+    attacker: &'a PlayerUnitView,
+    preview: &CombatPreview,
+    health: u32,
+    profile: AiProfile,
+) -> Option<Strike<'a>> {
+    let (minimum, maximum) = preview.outgoing_damage;
+    let finishes = minimum >= health;
+    // Resolution suppresses retaliation on defeat. A possible retreat or
+    // a favorable roll alone is insufficient to risk losing the attacker.
+    let retaliation = if finishes {
+        0
+    } else {
+        preview.retaliation_damage.map_or(0, |(_, high)| high)
+    };
+    let full = preview.attacker.hit_points;
+    if retaliation >= attacker.hit_points().unwrap_or(full).min(full)
+        || !combat_is_acceptable(maximum, retaliation, profile)
+    {
+        return None;
+    }
+    Some(Strike {
+        finishes,
+        margin: i64::from(minimum.min(health)) - i64::from(retaliation),
+        maximum_damage: maximum.min(health),
+        attacker: Reverse(attacker.id()),
+    })
+}
+
 pub(super) fn combat_command(
     runtime: &mut LocalRuntime,
     snapshot: &PlayerViewSnapshot,
     profile: AiProfile,
 ) -> Result<Option<PlannedCommand>, RuntimeError> {
     let actor = snapshot.recipient_player_id();
-    let revision = snapshot.stamp().revision.get();
-    let targets = snapshot
+    if snapshot
         .units()
         .iter()
-        .filter(|unit| unit.owner_player_id() != actor)
-        .map(|unit| HexCoord::new(unit.col(), unit.row()))
-        .chain(
-            snapshot
-                .cities()
-                .iter()
-                .filter(|city| city.owner_player_id() != actor)
-                .map(aonw_local_runtime::PlayerCityView::center),
-        )
-        .collect::<std::collections::BTreeSet<_>>();
+        .all(|u| u.owner_player_id() == actor)
+        && snapshot
+            .cities()
+            .iter()
+            .all(|c| c.owner_player_id() == actor)
+    {
+        return Ok(None);
+    }
+    let revision = snapshot.stamp().revision.get();
+    let mut targets = BTreeMap::new();
     for unit in snapshot.units().iter().filter(|unit| {
         unit.owner_player_id() == actor
             && unit.movement_units() > 0
             && unit.posture() == UnitPosture::Active
     }) {
-        for target in &targets {
+        let query = RuntimeQuery::UnitActionOptions(UnitActionOptionsRequest {
+            expected_revision: revision,
+            unit_id: unit.id().clone(),
+        });
+        let Some(RuntimeQueryResult::UnitActionOptions { options, .. }) =
+            optional_query(runtime, &query)?
+        else {
+            continue;
+        };
+        for target in options.attack.targets {
             let query = RuntimeQuery::CombatPreview(CombatPreviewRequest {
                 expected_revision: revision,
                 attacker_unit_id: unit.id().clone(),
-                defender: *target,
+                defender: target.coordinate,
             });
             let Some(RuntimeQueryResult::CombatPreview { preview, .. }) =
                 optional_query(runtime, &query)?
             else {
                 continue;
             };
-            let retaliation = preview.retaliation_damage.map_or(0, |(_, maximum)| maximum);
-            if combat_is_acceptable(preview.outgoing_damage.1, retaliation, profile) {
-                let request = AttackHexRequest {
-                    expected_revision: revision,
-                    attacker_unit_id: unit.id().clone(),
-                    defender: *target,
-                    city_conquest_action: CityConquestAction::Capture,
-                };
-                return Ok(Some(PlannedCommand::AttackHex(request)));
-            }
+            let Some((objective, health)) = defender(snapshot, &preview) else {
+                continue;
+            };
+            let Some(candidate) = strike(unit, &preview, health, profile) else {
+                continue;
+            };
+            let focus = targets.entry(target.coordinate).or_insert(Focus {
+                objective,
+                remaining: health,
+                first: candidate,
+            });
+            // Count support only from allies with a legal strike right now.
+            focus.remaining = focus.remaining.saturating_sub(preview.outgoing_damage.0);
+            focus.first = focus.first.max(candidate);
         }
     }
-    Ok(None)
+    Ok(targets
+        .iter()
+        .max_by_key(|(hex, focus)| (focus.priority(), Reverse(**hex)))
+        .map(|(hex, focus)| {
+            PlannedCommand::AttackHex(AttackHexRequest {
+                expected_revision: revision,
+                attacker_unit_id: focus.first.attacker.0.clone(),
+                defender: *hex,
+                city_conquest_action: CityConquestAction::Capture,
+            })
+        }))
 }
 
 pub(super) fn movement_command(
