@@ -40,6 +40,21 @@ Extraction precedes settlement. The engine checks route, quantity, stock
 and payment. A blocked trade cannot charge for an undelivered shipment.
 Both legs of a reciprocal exchange settle together.
 
+## AI purchases
+
+When a city plans to train a warrior, the [AI planner](../../engine/crates/aonw_ai/src/policy_actions/trade.rs)
+checks whether it can train heavy infantry or cavalry instead. It uses
+available resources first. If iron or horses are missing, the planner
+checks a known contact's offer and tries both the agreement and the
+recruitment order in an isolated simulation. A failed order leaves the
+original choice intact.
+
+The planner prefers an eight-turn exchange that leaves at least one
+uncommitted domestic deposit. It keeps stockpiled resources. A purchase
+costs two gold per turn for eight turns. It must fit the current treasury
+after allowing for outstanding payments, current operating losses without
+Wealth and a reserve of six gold plus two per city.
+
 ## Contact history
 
 The [history query](../../engine/crates/aonw_engine/src/diplomacy/history/)

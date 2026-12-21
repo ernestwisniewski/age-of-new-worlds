@@ -43,6 +43,7 @@ mod artifacts;
 mod economy;
 mod recovery;
 mod tactical;
+mod trade;
 
 use economy::{production_command, worker_command, worker_selection_command};
 use tactical::{combat_command, logistics_command, merchant_pending_command, movement_command};
