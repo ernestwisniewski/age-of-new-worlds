@@ -2,6 +2,7 @@
 # Test a clean copy of the archived game, including its locked dependencies.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+root="$PWD"
 archive="${AONW_REFERENCE_REPO:-../aonw}"
 revision=c6473641e57eb4337218234669c361db01c45d6e
 git -C "$archive" cat-file -e "$revision^{commit}"
@@ -9,6 +10,13 @@ scratch="$(mktemp -d "${TMPDIR:-/tmp}/aonw-reference.XXXXXXXX")"
 trap 'rm -rf "$scratch"' EXIT
 git -C "$archive" archive --format=tar "$revision" | tar -xf - -C "$scratch"
 cd "$scratch"
+if [[ "${1:-}" == --full-matches ]]; then
+  shift
+  flutter pub get --enforce-lockfile >&2
+  dart --packages=.dart_tool/package_config.json \
+    "$root/tool/fixtures/archived_matches.dart" "$scratch" "$@"
+  exit 0
+fi
 (
   cd packages/aonw_core
   dart pub get --enforce-lockfile
