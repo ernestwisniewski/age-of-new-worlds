@@ -123,6 +123,65 @@ fn retreat_consumes_defender_movement_without_a_retaliation_roll() {
 }
 
 #[test]
+fn retreat_interrupts_excavation_but_keeps_an_already_carried_artifact() {
+    let actor = player("player_1");
+    let defender_owner = player("player_2");
+    let site = HexCoord::new(1, 0);
+    let map = map();
+    let id = ArtifactId::new("sword").expect("artifact id");
+    let digger = unit(
+        "defender",
+        &defender_owner,
+        UnitKind::Warrior,
+        site,
+        Some(2),
+    )
+    .after_artifact_excavation_started(id.clone());
+    let carrier = digger
+        .after_artifact_excavation_completed(&id)
+        .expect("carry");
+    for (defender, location, expected) in [
+        (
+            digger,
+            WorldArtifactLocation::Excavation {
+                unit_id: unit_id("defender"),
+                coordinate: site,
+                remaining_turns: 1,
+            },
+            WorldArtifactLocation::Map(site),
+        ),
+        (
+            carrier,
+            WorldArtifactLocation::Carried(unit_id("defender")),
+            WorldArtifactLocation::Carried(unit_id("defender")),
+        ),
+    ] {
+        let archer = unit(
+            "archer",
+            &actor,
+            UnitKind::Archer,
+            HexCoord::new(0, 0),
+            None,
+        );
+        let artifact = WorldArtifact::new(id.clone(), WorldArtifactType::HeroSword, location);
+        let state = state_with_artifacts(vec![archer, defender], vec![], vec![artifact]);
+        let archer_id = unit_id("archer");
+        let attack = AttackHexCommand::new(11, &archer_id, site);
+        let transition = GameEngine::apply_player_owned(
+            state,
+            EngineContext::canonical(&actor, &map, RulesetDefinition::standard()),
+            PlayerCommand::AttackHex(attack),
+        )
+        .expect("attack");
+        let state = transition.state();
+        let survivor = state.unit(&unit_id("defender")).expect("defender");
+        assert_ne!(survivor.position(), site);
+        assert!(survivor.activity().excavating_artifact_id().is_none());
+        assert_eq!(state.artifact(&id).expect("artifact").location(), &expected);
+    }
+}
+
+#[test]
 fn stored_city_artifacts_modify_defense_and_drop_only_on_destruction() {
     let actor = player("player_1");
     let defender_owner = player("player_2");

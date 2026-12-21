@@ -335,7 +335,7 @@ fn combat_unit_changes(
         unit_changes.push(if outcome.defender_killed {
             CombatUnitStateChange::Remove(defender.id().clone())
         } else {
-            CombatUnitStateChange::Replace(Box::new(defender.after_combat(
+            let mut survivor = defender.after_combat(
                 outcome.defender_retreat.unwrap_or(defender.position()),
                 canonical_hp(
                     outcome.defender_hit_points,
@@ -343,7 +343,15 @@ fn combat_unit_changes(
                 ),
                 defender.experience_points().saturating_add(defender_gains),
                 outcome.defender_retreat.is_some(),
-            )))
+            );
+            if outcome.defender_retreat.is_some()
+                && let Some(id) = defender.activity().excavating_artifact_id()
+            {
+                survivor = survivor
+                    .after_artifact_excavation_cancelled(id)
+                    .expect("active excavation");
+            }
+            CombatUnitStateChange::Replace(Box::new(survivor))
         });
     }
     (unit_changes, attacker_gains, defender_gains)
@@ -387,34 +395,33 @@ fn combat_artifact_changes(
     attacker: &Unit,
     destroyed_city: Option<&aonw_domain::CityId>,
 ) -> Vec<aonw_domain::WorldArtifact> {
-    let defeated_unit = match prepared.target {
-        PreparedTarget::Unit(index) if outcome.defender_killed => Some(state.units()[index].id()),
-        _ => None,
+    let (defender, site) = match prepared.target {
+        PreparedTarget::Unit(index) => {
+            let unit = &state.units()[index];
+            (Some(unit.id()), unit.position())
+        }
+        PreparedTarget::City(index) => (None, state.cities()[index].center()),
     };
     let attacker_loss = outcome.attacker_killed.then_some(attacker.id());
-    let target_coordinate = match prepared.target {
-        PreparedTarget::Unit(index) => state.units()[index].position(),
-        PreparedTarget::City(index) => state.cities()[index].center(),
-    };
+    let defender_loss = defender.filter(|_| outcome.defender_killed);
+    let lost = |id| attacker_loss == Some(id) || defender_loss == Some(id);
     state
         .artifacts()
         .iter()
         .filter_map(|artifact| {
-            let affected = match artifact.location() {
-                WorldArtifactLocation::Carried(unit_id)
-                | WorldArtifactLocation::Excavation { unit_id, .. } => {
-                    defeated_unit == Some(unit_id) || attacker_loss == Some(unit_id)
+            let dropped = match artifact.location() {
+                WorldArtifactLocation::Carried(id) => lost(id),
+                WorldArtifactLocation::Excavation { unit_id: id, .. } => {
+                    lost(id) || (defender == Some(id) && outcome.defender_retreat.is_some())
                 }
-                WorldArtifactLocation::Stored(city_id) => destroyed_city == Some(city_id),
+                WorldArtifactLocation::Stored(id) => destroyed_city == Some(id),
                 WorldArtifactLocation::Map(_) => false,
             };
-            if !affected {
-                return None;
-            }
-            let dropped =
-                artifact.after_combat_loss(defeated_unit, destroyed_city, target_coordinate);
-            let updated = dropped.after_combat_loss(attacker_loss, None, attacker.position());
-            (updated != *artifact).then_some(updated)
+            dropped.then(|| {
+                artifact
+                    .after_combat_loss(defender, destroyed_city, site)
+                    .after_combat_loss(attacker_loss, None, attacker.position())
+            })
         })
         .collect()
 }
