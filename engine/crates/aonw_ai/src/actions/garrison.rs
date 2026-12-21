@@ -105,7 +105,7 @@ pub(crate) fn can_redeploy(snapshot: &PlayerViewSnapshot, guard: &PlayerUnitView
     can_guard(guard) && !under_pressure(snapshot, position(guard))
 }
 
-pub(super) fn under_pressure(snapshot: &PlayerViewSnapshot, at: HexCoord) -> bool {
+pub(crate) fn under_pressure(snapshot: &PlayerViewSnapshot, at: HexCoord) -> bool {
     snapshot.units().iter().any(|unit| {
         unit.owner_player_id() != snapshot.recipient_player_id()
             && is_military(unit.kind())

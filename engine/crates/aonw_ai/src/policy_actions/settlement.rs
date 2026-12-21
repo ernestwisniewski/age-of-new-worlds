@@ -7,7 +7,7 @@ use aonw_local_runtime::{
 use super::optional_query;
 use crate::{
     PlannedCommand,
-    actions::{MovedUnits, needs_destination},
+    actions::{MovedUnits, garrison, needs_destination},
     strategy::is_founder,
 };
 
@@ -40,14 +40,16 @@ pub(super) fn movement(
     let RuntimeQueryResult::CityPlanning { planning, .. } = runtime.query(&query)? else {
         unreachable!("city planning query returns city planning")
     };
-    let threatened = |hex| {
-        snapshot
-            .units()
-            .iter()
-            .any(|unit| unit.threatened_hexes().contains(&hex))
+    // Spent patrols can recover movement before the founder acts again.
+    let exposed = |hex| {
+        garrison::under_pressure(snapshot, hex)
+            || snapshot
+                .units()
+                .iter()
+                .any(|unit| unit.threatened_hexes().contains(&hex))
     };
     let usable = |hex| {
-        !threatened(hex)
+        !exposed(hex)
             && !snapshot
                 .units()
                 .iter()
@@ -62,15 +64,15 @@ pub(super) fn movement(
     let fog = snapshot.fog();
     for unit in founders {
         let origin = HexCoord::new(unit.col(), unit.row());
-        let Some(site) = planning
+        let mut sites = planning
             .city_sites
             .iter()
             .copied()
             .filter(|&hex| room_to_grow(hex) && usable(hex))
-            .min_by_key(|&hex| (origin.distance_to(hex), hex))
-        else {
+            .peekable();
+        if sites.peek().is_none() {
             continue;
-        };
+        }
         let request = RuntimeQuery::Reachable(ReachableRequest {
             expected_revision: revision,
             unit_id: unit.id().clone(),
@@ -79,21 +81,33 @@ pub(super) fn movement(
         else {
             continue;
         };
-        let next = reachable
+        let steps = reachable
             .tiles
             .iter()
             .filter(|tile| {
                 !fog.enabled() || fog.visible_hexes().binary_search(&tile.coordinate).is_ok()
             })
-            .filter(|tile| !threatened(tile.coordinate))
-            .filter(|tile| tile.coordinate.distance_to(site) < origin.distance_to(site))
-            .min_by_key(|tile| {
-                (
-                    tile.coordinate.distance_to(site),
-                    tile.cost,
-                    tile.coordinate,
-                )
-            });
+            .filter(|tile| !exposed(tile.coordinate))
+            .collect::<Vec<_>>();
+        // A disclosed site may have no safe approach this turn. Consider
+        // other sites before handing the founder to generic movement.
+        let Some(site) = sites
+            .filter(|&site| {
+                steps
+                    .iter()
+                    .any(|tile| tile.coordinate.distance_to(site) < origin.distance_to(site))
+            })
+            .min_by_key(|&hex| (origin.distance_to(hex), hex))
+        else {
+            continue;
+        };
+        let next = steps.into_iter().min_by_key(|tile| {
+            (
+                tile.coordinate.distance_to(site),
+                tile.cost,
+                tile.coordinate,
+            )
+        });
         if let Some(tile) = next {
             return Ok(Some(PlannedCommand::MoveUnit(MoveUnitRequest {
                 expected_revision: revision,

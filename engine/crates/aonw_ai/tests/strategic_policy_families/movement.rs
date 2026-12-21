@@ -387,3 +387,76 @@ fn a_founder_without_a_site_keeps_clear_of_a_visible_patrol() {
         assert!(plan.execute(&mut runtime).expect("execute").is_accepted());
     }
 }
+
+#[test]
+fn a_settler_avoids_an_open_site_in_a_spent_patrols_reach() {
+    // The nearest site (2, 1) is two steps from a warrior that already acted.
+    // The fallback could still safely move left, but the other site is east.
+    let target = alternate_settler_step(4, true);
+    assert_eq!(target.col(), 5);
+}
+
+#[test]
+fn a_settler_uses_an_alternative_when_no_visible_step_reaches_the_nearest_site() {
+    // Both open sites are disclosed. Only the eastern approach is visible.
+    let target = alternate_settler_step(5, false);
+    assert_eq!(target.col(), 6);
+}
+
+fn alternate_settler_step(origin: i32, patrol: bool) -> HexCoord {
+    let world = World::new("ai-policy-alternate-site", 11, 3);
+    let at = |col| HexCoord::new(col, 1);
+    let home = producing_city("home", &world.actor, at(5));
+    let founder = unit("settler", &world.actor, UnitKind::Settler, at(origin))
+        .after_turn_movement_reset(MovementUnits::new(MovementUnits::PER_POINT));
+    let mut units = vec![founder];
+    if patrol {
+        units.push(
+            unit("enemy", &world.foreign, UnitKind::Warrior, at(0)).after_combat(
+                at(0),
+                None,
+                0,
+                true,
+            ),
+        );
+    }
+    let discovered = (0..11).flat_map(|col| (0..3).map(move |row| HexCoord::new(col, row)));
+    let visible = discovered.clone().filter(|hex| patrol || hex.col() != 4);
+    let state = world
+        .state(units, [home])
+        .with_fog_of_war(actor_fog(&world, discovered, visible))
+        .try_build()
+        .expect("state");
+    let mut runtime = LocalRuntime::default();
+    runtime
+        .open(OpenSession::from_state(
+            world.map,
+            world.rules,
+            state,
+            world.actor,
+        ))
+        .expect("open");
+    let plan = super::profiles::profiled_plan(&mut runtime, aonw_ai::AiProfile::default());
+    let aonw_ai::PlannedCommand::MoveUnit(request) = plan.command() else {
+        panic!("expected an alternative approach, got {:?}", plan.command())
+    };
+    assert!(plan.execute(&mut runtime).expect("execute").is_accepted());
+    request.target
+}
+
+#[test]
+fn a_safe_site_does_not_justify_a_step_inside_a_patrol_radius() {
+    // The site at (1, 1) is safe, but every first step is exposed.
+    let world = World::new("ai-policy-blocked-approach", 6, 3);
+    let at = |col| HexCoord::new(col, 1);
+    let home = producing_city("home", &world.actor, at(5));
+    let founder = unit("settler", &world.actor, UnitKind::Settler, at(3))
+        .after_turn_movement_reset(MovementUnits::new(MovementUnits::PER_POINT));
+    let enemy =
+        unit("enemy", &world.foreign, UnitKind::Warrior, at(4)).after_combat(at(4), None, 0, true);
+    let state = world
+        .state([founder, enemy], [home])
+        .try_build()
+        .expect("state");
+    assert_family_executes(world, state, PlannedCommandFamily::Turn);
+}
