@@ -1,4 +1,8 @@
-use aonw_engine::{EconomyQueryError, StrategicResourceInventory, strategic_resource_inventory};
+use aonw_engine::{
+    CommandRejectionCode, DomainRejection, EconomyQueryError, PlayerCommand,
+    ProductionDetailsQuery, ProductionOptionsQuery, ProductionTargetEffects,
+    StartUnitProductionCommand, StrategicResourceInventory, strategic_resource_inventory,
+};
 
 use super::*;
 
@@ -145,6 +149,102 @@ fn inventory_distinguishes_free_stock_reservations_and_agreed_trade_flows() {
         .unwrap();
     assert_eq!(deposit.improvement, Some(FieldImprovementKind::OilWell));
     assert_eq!(deposit.amount_per_turn, Some(1));
+}
+
+#[test]
+fn unit_orders_accept_imported_horses_and_iron_but_require_delivered_oil() {
+    let map = support::map(3, 1);
+    let actor = player("player-1");
+    let city = city_id("city-1");
+    let context = EngineContext::canonical(&actor, &map, RulesetDefinition::standard());
+    let research = ResearchState::try_new([(
+        actor.clone(),
+        PlayerResearchState::try_new(
+            [
+                TechnologyId::HorsebackRiding,
+                TechnologyId::Steel,
+                TechnologyId::MassProduction,
+            ],
+            None,
+            [],
+            0,
+        )
+        .unwrap(),
+    )])
+    .unwrap();
+    for inbound in [false, true] {
+        let state = inventory_state(
+            research.clone(),
+            0,
+            0,
+            false,
+            vec![
+                trade("horses", ResourceType::Horses, inbound, 1),
+                trade("iron", ResourceType::Iron, inbound, 1),
+                trade("oil", ResourceType::Oil, true, 2),
+            ],
+        );
+        let inventory = strategic_resource_inventory(&state, context).unwrap();
+        let QueryResult::ProductionOptions(catalog) = GameEngine::query(
+            &state,
+            context,
+            GameQuery::ProductionOptions(ProductionOptionsQuery::new(9, &city)),
+        )
+        .unwrap() else {
+            panic!("production options")
+        };
+        let missing = (!inbound).then_some(CommandRejectionCode::UnitProductionRequiresResource);
+        for (kind, resource, expected) in [
+            (UnitKind::Cavalry, ResourceType::Horses, missing),
+            (UnitKind::HeavyInfantry, ResourceType::Iron, missing),
+            (
+                UnitKind::Tank,
+                ResourceType::Oil,
+                Some(CommandRejectionCode::UnitProductionMissingStrategicResource),
+            ),
+        ] {
+            let balance = inventory
+                .balances
+                .iter()
+                .find(|row| row.resource == resource)
+                .unwrap();
+            assert_eq!(balance.available > 0, expected.is_none());
+            let target = CityProductionTarget::Unit(kind);
+            let option = catalog
+                .units()
+                .iter()
+                .find(|row| row.option().target() == target)
+                .unwrap();
+            assert_eq!(
+                option.option().rejection(),
+                expected,
+                "{kind:?}, inbound={inbound}"
+            );
+            let details = GameEngine::production_details(
+                &state,
+                context,
+                ProductionDetailsQuery::new(9, &city, target),
+            )
+            .unwrap();
+            assert_eq!(details.option, option.option());
+            let ProductionTargetEffects::Unit(unit) = details.effects else {
+                panic!("unit")
+            };
+            assert_eq!(
+                unit.presence_resources_met,
+                resource.is_stockpiled() || inbound
+            );
+            let order = GameEngine::apply_player_owned(
+                state.clone(),
+                context,
+                PlayerCommand::StartUnitProduction(StartUnitProductionCommand::new(
+                    9, &city, kind, None,
+                )),
+            )
+            .unwrap();
+            assert_eq!(order.rejection().map(DomainRejection::code), expected);
+        }
+    }
 }
 
 #[test]

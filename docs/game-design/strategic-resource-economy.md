@@ -20,6 +20,11 @@ a production order will succeed. Ask Rust for the city's actual quote.
 
 ## Production and trade
 
+An active import of horses permits cavalry production. Imported iron
+likewise meets the iron requirement for heavy infantry and field cannons.
+Buildings that require a local deposit still need one. An oil or aluminium
+shipment becomes available to spend only after delivery.
+
 Changing a queue refunds its reservation, validates the replacement and
 reserves the selected bundle atomically. Rejection leaves the queue intact.
 A completed unit waiting for a spawn tile keeps its reservation. Completion

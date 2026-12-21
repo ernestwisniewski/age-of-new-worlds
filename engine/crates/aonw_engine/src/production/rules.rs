@@ -215,7 +215,21 @@ pub(super) fn presence_resource_available(
     player: &aonw_domain::PlayerId,
     definition: UnitProductionDefinition,
 ) -> bool {
-    if definition.presence_resources().is_empty() {
+    let required = definition.presence_resources();
+    if required.is_empty() {
+        return true;
+    }
+    let matches = |resource| {
+        required
+            .iter()
+            .any(|kind| domain_resource(*kind) == resource)
+    };
+    if state
+        .diplomacy()
+        .resource_trade_agreements()
+        .iter()
+        .any(|trade| trade.importer_player_id() == player && matches(trade.resource()))
+    {
         return true;
     }
     let empty = PlayerResearchState::default();
@@ -229,13 +243,7 @@ pub(super) fn presence_resource_available(
         .any(|coordinate| {
             resources_at(state, context, coordinate)
                 .iter()
-                .any(|resource| {
-                    technology.is_resource_revealed(*resource)
-                        && definition
-                            .presence_resources()
-                            .iter()
-                            .any(|required| domain_resource(*required) == *resource)
-                })
+                .any(|resource| technology.is_resource_revealed(*resource) && matches(*resource))
         })
 }
 
