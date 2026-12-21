@@ -8,7 +8,9 @@ use aonw_content::{MapDefinition, RulesetDefinition};
 use aonw_domain::{
     GameOutcome, MatchIdentity, MatchRules, PaceProfile, PlayerId, TurnMode, UnitKind,
 };
-use aonw_local_runtime::{AiRuntimeProfile, LocalRuntime, SessionStamp, TurnCommandRequest};
+use aonw_local_runtime::{
+    AiRuntimeProfile, AiTurnDriver, LocalRuntime, SessionStamp, TurnCommandRequest,
+};
 use serde_json::{Value, json};
 
 use super::{MAPS, Opening, ai_match, duel_events::DuelEvents, open_game};
@@ -72,10 +74,20 @@ fn run_maps(mode: TurnMode, seed_offset: u64, human_first: bool) {
 }
 
 pub(super) fn play_match(
+    map: (&str, &str, usize),
+    mode: TurnMode,
+    seed_offset: u64,
+    series: Series,
+) -> Finish {
+    play_with_driver(map, mode, seed_offset, series, &mut StrategicPlanner)
+}
+
+pub(super) fn play_with_driver(
     (map_id, scenario_id, seat_count): (&str, &str, usize),
     mode: TurnMode,
     seed_offset: u64,
     series: Series,
+    driver: &mut dyn AiTurnDriver,
 ) -> Finish {
     let (human_first, opening, swap_countries, reverse_order) = match series {
         Series::Standard { human_first } => (human_first, Opening::Authored, false, false),
@@ -106,7 +118,7 @@ pub(super) fn play_match(
     let mut stats = TurnStats::default();
     let mut verified_commands = 0;
     for round in 1..=limit {
-        stats.play_round(&mut runtime, &actors, human_first, &label, round);
+        stats.play_round(&mut runtime, &actors, human_first, &label, round, driver);
         let view = runtime.snapshot().expect("round end");
         let terminal = view.outcome().is_terminal();
         // Reopening starts a new journal. Verify the entire current window
@@ -204,6 +216,7 @@ impl TurnStats {
         human_first: bool,
         label: &str,
         round: u32,
+        driver: &mut dyn AiTurnDriver,
     ) {
         for &actor in actors {
             if runtime
@@ -225,7 +238,7 @@ impl TurnStats {
                 assert!(result.is_accepted(), "{label} round={round} {result:?}");
                 self.commands += 1;
             } else {
-                self.play(runtime, actor, human_first, label, round);
+                self.play(runtime, actor, human_first, label, round, driver);
             }
         }
     }
@@ -237,16 +250,17 @@ impl TurnStats {
         observed: bool,
         label: &str,
         round: u32,
+        driver: &mut dyn AiTurnDriver,
     ) {
         let budget = NonZeroU32::new(256).expect("Flutter command budget");
         let profile = AiRuntimeProfile::Standard;
         let start = Instant::now();
         let report = if observed {
             runtime
-                .advance_ai_turn_observed(actor.clone(), budget, profile, &mut StrategicPlanner)
+                .advance_ai_turn_observed(actor.clone(), budget, profile, driver)
                 .map(|turn| turn.execution)
         } else {
-            runtime.advance_ai_turn(actor.clone(), budget, profile, &mut StrategicPlanner)
+            runtime.advance_ai_turn(actor.clone(), budget, profile, driver)
         }
         .unwrap_or_else(|error| panic!("{label} round={round} {actor}: {error:?}"));
         self.elapsed += start.elapsed();

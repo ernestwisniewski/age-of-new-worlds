@@ -53,7 +53,7 @@ COMPOSE_PROFILE = $(COMPOSE) $(COMPOSE_PROFILE_FILES) --profile "$(PROFILE)"
 
 .PHONY: \
 	help toolchain-check bootstrap dependencies \
-	bootstrap-start test-start test-start-online test-reference-start test-reference-matches test-full-matches test-starter-order test-start-rotation test-start-validation test-starter-openings test-m2-visuals test-reference-m2 start-assets-test flutter-release-config-check \
+	bootstrap-start test-start test-start-online test-reference-start test-reference-matches test-full-matches test-starter-order test-start-rotation test-start-validation test-starter-openings test-settler-visibility test-m2-visuals test-reference-m2 start-assets-test flutter-release-config-check \
 	web-setup engine-web-build build-web run-web test-web web-runner-test \
 	flutter-client-dependencies flutter-client-format-check \
 	flutter-client-analyze flutter-client-test flutter-client-map-contract-test \
@@ -108,6 +108,9 @@ test-start-validation:
 
 test-starter-openings:
 	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start starter_order::starter_openings -- --exact --ignored --nocapture
+
+test-settler-visibility:
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start settler_visibility::compare_discovery -- --exact --ignored --nocapture
 
 REFERENCE_SEEDS ?= 1001 1002 1003 1004 1005
 test-reference-matches:
@@ -209,6 +212,7 @@ help:
 	@echo "  make test-starter-order        Compare both AI planning orders in 40 Starter pairs"
 	@echo "  make test-start-rotation       Rotate countries, starts and AI order on Starter and Dravonia"
 	@echo "  make test-starter-openings     Compare combat and city founding in 160 Starter pairs"
+	@echo "  make test-settler-visibility   Compare settler options with normal and charted terrain in 20 Starter pairs"
 	@echo "  make test-start-validation     Check both positions and AI orders on ten fresh seeds per map"
 	@echo "  make test-reference-matches    Simulate both turn modes in the pinned Dart archive"
 	@echo "  make bootstrap                 Install locked dependencies and Serverpod CLI"
