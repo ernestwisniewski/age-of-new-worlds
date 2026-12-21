@@ -1,5 +1,7 @@
 # AI planning order and economy
 
+For behavior 7, see the [victory and starting position trials](victory-and-starts.md).
+
 On 21 December 2026 the planner at `d229140e` finished 25 full matches
 and 80 Starter trials. The two suites verified 151,942 commands by replay.
 The suites share some openings. These controlled trials cannot establish

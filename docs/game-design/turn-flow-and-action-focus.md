@@ -32,6 +32,16 @@ small requests starts a fresh plan each time. The
 [full matches](../parity/full-matches.md) use the Flutter limit of 256
 commands in a single request.
 
+### Founding another city
+
+When no current site works, [settlers and commanders carrying settlers](../../engine/crates/aonw_ai/src/policy_actions/settlement.rs)
+can head for a known site with six disclosed, unclaimed neighbors.
+The engine supplies the city planning candidates and reachable tiles.
+The planner chooses a closer visible step outside known attack range
+and respects existing movement orders. The engine checks founding
+again at the new location. An incomplete ring never blocks a legal
+founding at the unit's current position.
+
 ### Defense and recovery
 
 The [garrison planner](../../engine/crates/aonw_ai/src/actions/garrison.rs)
