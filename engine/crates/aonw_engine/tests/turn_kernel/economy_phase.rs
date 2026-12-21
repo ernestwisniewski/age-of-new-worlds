@@ -23,6 +23,46 @@ use aonw_engine::{
 use super::{participant, player};
 
 #[test]
+fn growth_keeps_housing_capacity_and_counts_urbanization_only_in_the_effective_limit() {
+    let rules = RulesetDefinition::standard();
+    let map = super::map();
+    let first = player("player-1");
+    let owner = player("player-2");
+    let id = CityId::new("capital").unwrap();
+    for (population, capacity, expected) in [(5, 8, 10), (6, 10, 10), (9, 10, 12), (9, 15, 15)] {
+        let city = City::builder(id.clone(), owner.clone(), "Capital", HexCoord::new(1, 0))
+            .with_progression(population, 1000, capacity, 2)
+            .with_buildings([CityBuildingType::Housing])
+            .build()
+            .unwrap();
+        let state = super::production_phase::production_state_with_research(
+            GameMode::HotSeat,
+            [],
+            [city],
+            rules.occupancy_policy(),
+            &owner,
+            PlayerResearchState::try_new([TechnologyId::Urbanization], None, [], 0).unwrap(),
+        );
+        let turn = GameEngine::apply_player_owned(
+            state,
+            EngineContext::canonical(&first, &map, rules),
+            PlayerCommand::EndTurn(TurnCommand::new(7, &first)),
+        )
+        .unwrap();
+        let grown = turn.state().city(&id).unwrap();
+        assert_eq!(grown.population(), population + 1);
+        assert_eq!(grown.max_hexes(), expected, "population {population}");
+        let details = GameEngine::city_economy_details(
+            turn.state(),
+            EngineContext::canonical(&owner, &map, rules),
+            aonw_engine::CityYieldQuery::new(turn.revision().get(), &id),
+        )
+        .unwrap();
+        assert_eq!(details.max_controlled_hexes, expected + 1);
+    }
+}
+
+#[test]
 fn economy_growth_uses_pre_growth_output_and_settles_claim_resources_gold_and_upkeep() {
     let EconomyGrowthFixture {
         map,
