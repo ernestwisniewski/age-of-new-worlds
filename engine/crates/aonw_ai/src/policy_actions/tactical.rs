@@ -1,11 +1,12 @@
 use std::{cmp::Reverse, collections::BTreeMap};
 
-use aonw_domain::{CityConquestAction, UnitId, UnitKind, UnitPosture};
+use aonw_domain::{CityConquestAction, HexCoord, UnitId, UnitKind, UnitPosture};
 use aonw_engine::{CombatPreview, CombatTarget};
 use aonw_local_runtime::{
     AttackHexRequest, AutoExploreUnitRequest, CombatPreviewRequest, LocalRuntime,
-    MerchantCityRequest, PlayerUnitView, PlayerViewSnapshot, RuntimeError, RuntimeQuery,
-    RuntimeQueryResult, UnitActionOptionsRequest, UnitActionRequest, UnitLogisticsOptionsRequest,
+    MerchantCityRequest, MerchantDestinationView, PlayerUnitView, PlayerViewSnapshot, RuntimeError,
+    RuntimeQuery, RuntimeQueryResult, UnitActionOptionsRequest, UnitActionRequest,
+    UnitLogisticsOptionsRequest,
 };
 
 use super::{PolicyDecision, optional_query};
@@ -252,7 +253,9 @@ pub(super) fn logistics_command(
             "logistics query returns logistics options"
         );
         if unit.kind() == UnitKind::Merchant {
-            if let Some(destination) = options.merchant_route_destinations.first() {
+            if let Some(destination) =
+                trade_route(snapshot, unit.id(), &options.merchant_route_destinations)
+            {
                 return Ok(Some(PlannedCommand::AssignMerchantTradeRoute(
                     merchant_request(revision, unit.id(), &destination.city_id),
                 )));
@@ -276,12 +279,56 @@ pub(super) fn logistics_command(
     Ok(None)
 }
 
+// Routes are cyclic. A merchant already returning from B to A also
+// covers the outward A to B leg. Keep its orders and spread new traffic.
+fn trade_route<'a>(
+    snapshot: &PlayerViewSnapshot,
+    unit_id: &UnitId,
+    destinations: &'a [MerchantDestinationView],
+) -> Option<&'a MerchantDestinationView> {
+    if destinations.len() < 2 {
+        return destinations.first();
+    }
+    let unit = snapshot.units().iter().find(|unit| unit.id() == unit_id)?;
+    let position = HexCoord::new(unit.col(), unit.row());
+    let origin = snapshot
+        .cities()
+        .iter()
+        .find(|city| city.center() == position)?
+        .id();
+    let mut traffic = BTreeMap::new();
+    for route in snapshot
+        .units()
+        .iter()
+        .filter(|other| other.id() != unit_id)
+        .filter_map(|other| Some(other.owned_details()?.merchant_trade_route()?.route()))
+    {
+        let other = if route.origin_city_id() == origin {
+            route.destination_city_id()
+        } else if route.destination_city_id() == origin {
+            route.origin_city_id()
+        } else {
+            continue;
+        };
+        *traffic.entry(other).or_insert(0_u32) += 1;
+    }
+    destinations.iter().min_by_key(|city| {
+        (
+            traffic.get(&city.city_id).copied().unwrap_or_default(),
+            city.estimated_turns,
+            city.total_cost,
+            &city.city_id,
+        )
+    })
+}
+
 pub(super) fn merchant_pending_command(
     runtime: &mut LocalRuntime,
-    revision: u64,
+    snapshot: &PlayerViewSnapshot,
     unit_id: &aonw_domain::UnitId,
     route: bool,
 ) -> Result<Option<PlannedCommand>, RuntimeError> {
+    let revision = snapshot.stamp().revision.get();
     let result = runtime_result!(runtime.query(&RuntimeQuery::UnitLogisticsOptions(
         UnitLogisticsOptionsRequest {
             expected_revision: revision,
@@ -294,7 +341,7 @@ pub(super) fn merchant_pending_command(
         "logistics query returns logistics options"
     );
     let destination = if route {
-        options.merchant_route_destinations.first()
+        trade_route(snapshot, unit_id, &options.merchant_route_destinations)
     } else {
         options.merchant_travel_destinations.first()
     };
