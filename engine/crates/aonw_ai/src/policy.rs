@@ -203,34 +203,48 @@ impl StrategicPlanner {
     ) -> Result<StrategicTurnReport, StrategicPlannerError> {
         let initial_stamp = *runtime.snapshot()?.stamp();
         let mut family_usage = BTreeMap::new();
+        let mut skip_blocked_unit = None;
         for executed_commands in 0..command_budget.get() {
-            match self.plan_with_profile(runtime, profile)? {
-                StrategicPlanningOutcome::Planned(plan) => {
-                    let family = plan.command().family();
-                    let result = plan.execute(runtime)?;
-                    ensure_accepted(family, result.rejection)?;
-                    *family_usage.entry(family).or_insert(0) += 1;
-                    if family == PlannedCommandFamily::Turn {
-                        return Ok(StrategicTurnReport {
-                            initial_stamp,
-                            final_stamp: result.stamp,
-                            executed_commands: executed_commands + 1,
-                            family_usage,
-                            completed_turn: true,
-                        });
-                    }
-                }
-                StrategicPlanningOutcome::AwaitingTurn { .. }
-                | StrategicPlanningOutcome::MatchFinished { .. } => {
-                    let final_stamp = *runtime.snapshot()?.stamp();
+            let command = if let Some(skip) = skip_blocked_unit.take() {
+                PlannedCommand::SkipUnitTurn(skip)
+            } else {
+                let StrategicPlanningOutcome::Planned(plan) =
+                    self.plan_with_profile(runtime, profile)?
+                else {
                     return Ok(StrategicTurnReport {
                         initial_stamp,
-                        final_stamp,
+                        final_stamp: *runtime.snapshot()?.stamp(),
                         executed_commands,
                         family_usage,
                         completed_turn: false,
                     });
-                }
+                };
+                plan.command
+            };
+            let family = command.family();
+            let result = command.execute(runtime)?;
+            ensure_accepted(family, result.rejection)?;
+            *family_usage.entry(family).or_insert(0) += 1;
+            if family == PlannedCommandFamily::Turn {
+                return Ok(StrategicTurnReport {
+                    initial_stamp,
+                    final_stamp: result.stamp,
+                    executed_commands: executed_commands + 1,
+                    family_usage,
+                    completed_turn: true,
+                });
+            }
+
+            // Fog can hide an obstruction. The accepted move advances the
+            // revision without taking a step. Count the skip against the
+            // same budget and leave the remaining units free to act.
+            if let PlannedCommand::MoveUnit(request) = command
+                && result.evidence.is_none()
+            {
+                skip_blocked_unit = Some(aonw_local_runtime::UnitActionRequest {
+                    expected_revision: result.stamp.revision.get(),
+                    unit_id: request.unit_id,
+                });
             }
         }
         Err(StrategicPlannerError::CommandBudgetExhausted {

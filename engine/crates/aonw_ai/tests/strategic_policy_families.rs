@@ -21,6 +21,8 @@ use aonw_local_runtime::{LocalRuntime, OpenSession};
 mod battery_saver;
 #[path = "strategic_policy_families/lifecycle.rs"]
 mod lifecycle;
+#[path = "strategic_policy_families/movement.rs"]
+mod movement;
 #[path = "strategic_policy_families/pending.rs"]
 mod pending;
 #[path = "strategic_policy_families/profiles.rs"]

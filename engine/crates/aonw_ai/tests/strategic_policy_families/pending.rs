@@ -58,29 +58,20 @@ fn policy_confirms_and_selects_pending_worker_improvements() {
 
 #[test]
 fn policy_cancels_a_pending_unit_targeting_context() {
-    for kind in 0..3 {
+    for attack in [true, false] {
         let world = World::new("ai-policy-unit-pending", 3, 1);
         let scout = unit("scout", &world.actor, UnitKind::Scout, HexCoord::new(1, 0));
-        let scout = if kind == 0 {
-            scout.after_skip_turn()
-        } else {
-            scout
-        };
-        let pending = match kind {
-            0 => PendingInteraction::UnitTurnSkip {
-                owner_player_id: world.actor.clone(),
-                unit_id: scout.id().clone(),
-                restore_movement: MovementUnits::new(10),
-            },
-            1 => PendingInteraction::AttackTargeting {
+        let pending = if attack {
+            PendingInteraction::AttackTargeting {
                 owner_player_id: world.actor.clone(),
                 unit_id: scout.id().clone(),
                 defender: None,
-            },
-            _ => PendingInteraction::CommanderMergeSelection {
+            }
+        } else {
+            PendingInteraction::CommanderMergeSelection {
                 owner_player_id: world.actor.clone(),
                 unit_id: scout.id().clone(),
-            },
+            }
         };
         let state = world
             .state([scout], [])

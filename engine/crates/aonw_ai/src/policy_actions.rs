@@ -146,15 +146,17 @@ fn pending_command(
         PendingActionView::MerchantMoveToCitySelection { unit_id } => {
             merchant_pending_command(runtime, revision, unit_id, false)
         }
-        PendingActionView::UnitTurnSkip { unit_id, .. }
-        | PendingActionView::AttackTargeting { unit_id, .. }
+        PendingActionView::AttackTargeting { unit_id, .. }
         | PendingActionView::CommanderMergeSelection { unit_id } => {
             Ok(Some(PlannedCommand::CancelUnitAction(UnitActionRequest {
                 expected_revision: revision,
                 unit_id: unit_id.clone(),
             })))
         }
-        PendingActionView::CityWorkedHexSelection { .. }
+        // A skip records the option to undo. Cancelling it would restore
+        // movement and make the planner retry the same blocked route.
+        PendingActionView::UnitTurnSkip { .. }
+        | PendingActionView::CityWorkedHexSelection { .. }
         | PendingActionView::CityExpansionSelection { .. } => Ok(None),
     }
 }
