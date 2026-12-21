@@ -14,6 +14,8 @@ mod mechanics;
 mod rejections;
 #[path = "combat/support.rs"]
 mod support;
+#[path = "combat/wonder_conquest.rs"]
+mod wonder_conquest;
 
 use std::collections::BTreeMap;
 

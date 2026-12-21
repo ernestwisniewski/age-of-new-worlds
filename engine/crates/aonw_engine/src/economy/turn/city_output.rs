@@ -170,26 +170,17 @@ fn wonder_yield(
     context: EngineContext<'_>,
     city: &City,
 ) -> Result<(YieldValue, u32, u32), EconomyTurnError> {
-    let registry = state.wonder_registry().completed_by();
     let mut value = YieldValue::default();
     let mut gold = 0_u32;
     let mut production = 0_u32;
-    for (wonder, owner) in registry {
-        if owner != city.owner_player_id() {
-            continue;
-        }
+    for (wonder, host) in crate::production::active_wonders(state, city.owner_player_id()) {
         let definition = context
             .ruleset()
             .production()
-            .wonder(*wonder)
+            .wonder(wonder)
             .ok_or_else(|| error("completed wonder is absent from production content"))?;
         value = checked_add(value, from_content(definition.empire_yield_per_city()))?;
-        if state
-            .cities()
-            .iter()
-            .find(|candidate| candidate.wonders().contains(wonder))
-            .is_some_and(|host| host.id() == city.id())
-        {
+        if host.id() == city.id() {
             value = checked_add(value, from_content(definition.host_yield()))?;
         }
         gold = gold
