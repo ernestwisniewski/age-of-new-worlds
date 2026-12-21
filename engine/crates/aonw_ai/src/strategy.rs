@@ -79,6 +79,8 @@ struct UnitCounts {
     workers: u32,
     founders: u32,
     military: u32,
+    merchants: u32,
+    scouts: u32,
 }
 
 impl UnitCounts {
@@ -86,8 +88,9 @@ impl UnitCounts {
         match kind {
             UnitKind::Worker => self.workers += 1,
             UnitKind::Settler => self.founders += 1,
-            kind if is_military(kind) => self.military += 1,
-            _ => {}
+            UnitKind::Merchant => self.merchants += 1,
+            UnitKind::Scout => self.scouts += 1,
+            _ => self.military += 1,
         }
     }
 }
@@ -103,6 +106,8 @@ pub struct EmpireAssessment {
     worker_gap: u32,
     expansion_gap: u32,
     defense_gap: u32,
+    needs_merchant: bool,
+    needs_scout: bool,
 }
 
 impl EmpireAssessment {
@@ -155,6 +160,16 @@ impl EmpireAssessment {
     #[must_use]
     pub const fn needs_military(self) -> bool {
         self.defense_gap > 0
+    }
+
+    pub(crate) const fn needs_unit(self, kind: UnitKind) -> bool {
+        match kind {
+            UnitKind::Settler => self.needs_settler(),
+            UnitKind::Worker => self.needs_worker(),
+            UnitKind::Merchant => self.needs_merchant,
+            UnitKind::Scout => self.needs_scout,
+            _ => self.needs_military(),
+        }
     }
 }
 
@@ -233,6 +248,10 @@ impl StrategicAssessment {
             expansion_gap: desired_city_count
                 .saturating_sub(city_count.saturating_add(committed.founders)),
             defense_gap: desired_military_count.saturating_sub(committed.military),
+            // A cyclic route needs two owned cities. Budget one link per
+            // additional city and share a single explorer across the empire.
+            needs_merchant: committed.merchants < city_count.saturating_sub(1),
+            needs_scout: snapshot.fog().enabled() && committed.scouts == 0,
         };
         let mut goals = score_goals(empire, weights);
         goals.sort_unstable_by(|left, right| {

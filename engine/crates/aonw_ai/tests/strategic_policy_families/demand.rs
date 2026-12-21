@@ -5,7 +5,7 @@ use aonw_domain::{
 };
 use aonw_local_runtime::{LocalRuntime, OpenSession, ProductionCommandRequest};
 
-use super::{World, city, profiles::profiled_plan, unit};
+use super::{World, actor_fog, city, profiles::profiled_plan, unit};
 
 #[test]
 fn a_worker_order_fills_the_last_vacancy_for_both_cities() {
@@ -119,12 +119,16 @@ fn recruiting_city(id: &str, owner: &PlayerId, col: i32, kind: UnitKind) -> City
     .expect("city")
 }
 
-fn open<const U: usize, const C: usize>(
+fn open(
     world: World,
-    units: [Unit; U],
-    cities: [City; C],
+    units: impl IntoIterator<Item = Unit>,
+    cities: impl IntoIterator<Item = City>,
 ) -> LocalRuntime {
     let state = world.state(units, cities).try_build().expect("state");
+    open_state(world, state)
+}
+
+fn open_state(world: World, state: aonw_domain::GameState) -> LocalRuntime {
     let mut runtime = LocalRuntime::default();
     runtime
         .open(OpenSession::from_state(
@@ -135,4 +139,145 @@ fn open<const U: usize, const C: usize>(
         ))
         .expect("open");
     runtime
+}
+
+#[test]
+fn one_merchant_for_two_cities_leaves_the_other_city_free_to_run_a_project() {
+    let mut runtime = established_empire(true, false, []);
+    recruit(&mut runtime, UnitKind::Merchant);
+    assert_starts_project(&mut runtime);
+    assert_no_new_production(&mut runtime);
+}
+
+#[test]
+fn an_existing_merchant_covers_the_trade_link_even_with_spare_supply() {
+    let mut runtime = established_empire(true, false, [UnitKind::Merchant]);
+    assert_starts_project(&mut runtime);
+    assert_starts_project(&mut runtime);
+    assert_no_new_production(&mut runtime);
+}
+
+#[test]
+fn one_scout_can_explore_for_both_cities() {
+    let mut runtime = established_empire(false, true, []);
+    recruit(&mut runtime, UnitKind::Scout);
+    assert_starts_project(&mut runtime);
+    assert_no_new_production(&mut runtime);
+}
+
+#[test]
+fn cities_without_fog_or_trade_do_not_fill_spare_supply_with_idle_units() {
+    let mut runtime = established_empire(false, false, []);
+    assert_starts_project(&mut runtime);
+    assert_starts_project(&mut runtime);
+    assert_no_new_production(&mut runtime);
+}
+
+fn recruit(runtime: &mut LocalRuntime, expected: UnitKind) {
+    let plan = profiled_plan(runtime, AiProfile::default());
+    assert!(
+        matches!(
+            plan.command(),
+            PlannedCommand::Production(ProductionCommandRequest::StartUnitProduction { unit, .. })
+                if *unit == expected
+        ),
+        "{:?}",
+        plan.command()
+    );
+    assert!(plan.execute(runtime).expect("recruit unit").is_accepted());
+}
+
+fn assert_starts_project(runtime: &mut LocalRuntime) {
+    let plan = profiled_plan(runtime, AiProfile::default());
+    assert!(
+        matches!(
+            plan.command(),
+            PlannedCommand::Production(ProductionCommandRequest::StartCityProject { .. })
+        ),
+        "{:?}",
+        plan.command()
+    );
+    assert!(plan.execute(runtime).expect("start project").is_accepted());
+}
+
+fn assert_no_new_production(runtime: &mut LocalRuntime) {
+    let next = profiled_plan(runtime, AiProfile::default());
+    assert!(!matches!(next.command(), PlannedCommand::Production(_)));
+}
+
+fn established_empire<const N: usize>(
+    trade: bool,
+    fog: bool,
+    extra: [UnitKind; N],
+) -> LocalRuntime {
+    use aonw_domain::{
+        CityBuildingType, KnowledgeState, PlayerResearchState, ResearchState, TechnologyId,
+        WonderRegistry,
+    };
+
+    let mut world = World::new("ai-policy-supply", 8, 4);
+    if trade {
+        world.knowledge = KnowledgeState::new(
+            ResearchState::try_new([
+                (
+                    world.actor.clone(),
+                    PlayerResearchState::try_new(
+                        [TechnologyId::Agriculture, TechnologyId::Trade],
+                        Some(TechnologyId::Mining),
+                        [],
+                        0,
+                    )
+                    .expect("trade"),
+                ),
+                (world.foreign.clone(), PlayerResearchState::default()),
+            ])
+            .expect("research"),
+            WonderRegistry::default(),
+        );
+    }
+    let cities = [("west", 0), ("east", 7)].map(|(id, col)| {
+        City::builder(
+            CityId::new(id).expect("city id"),
+            world.actor.clone(),
+            id,
+            HexCoord::new(col, 0),
+        )
+        .with_buildings(
+            [CityBuildingType::Granary]
+                .into_iter()
+                .chain(trade.then_some(CityBuildingType::MerchantHall)),
+        )
+        .build()
+        .expect("city")
+    });
+    let units = [
+        UnitKind::Warrior,
+        UnitKind::Worker,
+        UnitKind::Warrior,
+        UnitKind::Worker,
+    ]
+    .into_iter()
+    .chain(extra)
+    .enumerate()
+    .map(|(i, kind)| {
+        Unit::builder(
+            UnitId::new(format!("unit-{i}")).expect("id"),
+            world.actor.clone(),
+            kind,
+            "Unit",
+            HexCoord::new(i32::try_from(i).expect("col"), 1),
+            MovementUnits::ZERO,
+        )
+        .build()
+        .expect("unit")
+    });
+    let mut state = world.state(units, cities);
+    if fog {
+        state = state.with_fog_of_war(actor_fog(
+            &world,
+            [],
+            [HexCoord::new(0, 0), HexCoord::new(7, 0)],
+        ));
+    }
+    open_state(world, state.try_build().expect("state"))
 }

@@ -329,10 +329,10 @@ impl World {
         }
     }
 
-    fn state<const U: usize, const C: usize>(
+    fn state(
         &self,
-        units: [Unit; U],
-        cities: [City; C],
+        units: impl IntoIterator<Item = Unit>,
+        cities: impl IntoIterator<Item = City>,
     ) -> aonw_domain::GameStateBuilder {
         GameState::builder(
             StateRevision::new(9),
