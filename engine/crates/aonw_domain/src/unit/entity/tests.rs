@@ -102,3 +102,30 @@ fn unit_actions_preserve_reversible_skip_and_clear_owned_orders() {
         MovementUnits::new(10)
     );
 }
+
+#[test]
+fn combat_only_invalidates_the_queued_path_when_the_unit_is_displaced() {
+    use crate::{MovementStep, QueuedMovePath};
+
+    let origin = HexCoord::new(1, 2);
+    let next = HexCoord::new(2, 2);
+    let cost = MovementUnits::new(MovementUnits::PER_POINT);
+    let path = QueuedMovePath::try_new(
+        next,
+        [
+            MovementStep::new(origin, MovementUnits::ZERO, MovementUnits::ZERO),
+            MovementStep::new(next, cost, cost),
+        ],
+    )
+    .expect("queued path");
+    let unit = builder()
+        .with_queued_path(Some(path.clone()))
+        .build()
+        .expect("unit with orders");
+
+    let stayed = unit.after_combat(origin, Some(2), 1, true);
+    assert_eq!(stayed.queued_path(), Some(&path));
+    let retreated = unit.after_combat(HexCoord::new(1, 1), Some(2), 1, true);
+    assert!(retreated.queued_path().is_none());
+    assert_eq!(retreated.movement_units(), MovementUnits::ZERO);
+}

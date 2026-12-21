@@ -263,7 +263,7 @@ impl Unit {
         updated
     }
 
-    /// Applies one authoritative combat result while preserving non-combat state.
+    /// Applies combat results and drops a queued path rooted at the pre-retreat position.
     #[must_use]
     pub fn after_combat(
         &self,
@@ -273,6 +273,7 @@ impl Unit {
         consume_movement: bool,
     ) -> Self {
         let mut updated = self.clone();
+        updated.queued_path = updated.queued_path.filter(|_| position == self.position);
         updated.position = position;
         updated.hit_points = hit_points;
         updated.experience_points = experience_points;
