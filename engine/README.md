@@ -1,77 +1,31 @@
-# AoNW Engine
+# Rust engine
 
-This workspace is the authoritative gameplay implementation for Age of New
-Worlds. It owns canonical state, rules, deterministic transitions, recipient
-projection, AI, save/replay, and the native boundaries used by Flutter, Godot,
-and Serverpod.
+The same rules drive local play, multiplayer, AI turns and replay.
+Run `make engine-check` from the repository root for Rust formatting, Clippy,
+tests, documentation, release compilation and architecture checks.
+`make engine-quality-check` adds the Dart client and portable benchmarks.
 
-## Workspace
+## Follow a command
 
-| Area | Purpose |
+1. [Contracts](crates/aonw_contracts/src/) describe requests and responses.
+   [Contract mapping](crates/aonw_contract_mapping/src/) converts them into domain types.
+2. [Game rules](crates/aonw_engine/src/) validate the command against the
+   [state](crates/aonw_domain/src/) and [content](crates/aonw_content/src/).
+   A rejected command leaves state, revision and replay unchanged.
+3. [Projection](crates/aonw_projection/src/) constructs each player's view.
+   The [local runtime](crates/aonw_local_runtime/src/) manages the session.
+   The [server runtime](crates/aonw_server_runtime/src/) handles one transaction
+   at a time with state supplied by Serverpod.
+
+## Other entry points
+
+| Task | Crates |
 | --- | --- |
-| `aonw_domain` | Canonical state, entities, identifiers, topology, and fixed-point values. |
-| `aonw_content` | Strict maps, scenarios, rulesets, catalogs, and content hashes. |
-| `aonw_contracts` | Client API plus canonical state, save, replay, and server DTOs. |
-| `aonw_contract_mapping` | Validated contract/domain conversion. |
-| `aonw_engine` | Commands, queries, deterministic transitions, evidence, and turn processing. |
-| `aonw_projection` | Recipient-safe projections and diffs. |
-| `aonw_local_runtime` | Transactional local sessions, caches, snapshots, save, and replay. |
-| `aonw_ai` | Deterministic strategic planning through public runtime transitions. |
-| `aonw_flutter` | Panic-contained C ABI for Flutter Native Assets. |
-| `aonw_godot` | GDExtension over the shared client protocol. |
-| `aonw_server_native` | Stateless native host for Serverpod transactions. |
-| `aonw_map_*` | Logical map validation, editing, generation, and compilation. |
+| Change AI planning | [`aonw_ai`](crates/aonw_ai/) |
+| Debug a client binding | [Flutter](crates/aonw_flutter/) · [Godot](crates/aonw_godot/) · [Serverpod](crates/aonw_server_native/) |
+| Edit or compile maps | [Authoring](crates/aonw_map_authoring/) · [Workbench](crates/aonw_map_workbench/) · [Compiler](crates/aonw_map_compiler/) |
+| Add a test case | [Test helpers](crates/aonw_testkit/) · [Fixtures](fixtures/) |
 
-Pure engine crates do not depend on Flutter, Godot, Serverpod, filesystem,
-network, wall-clock time, system randomness, or presentation code. Adapters
-translate current contracts and do not implement rules.
-
-## Checks
-
-Run from the repository root:
-
-```sh
-make rust-check
-make engine-architecture-check
-make engine-performance-check
-make engine-runtime-performance-check
-make engine-client-test
-make godot-check
-```
-
-`make engine-quality-check` is the normal aggregate engine gate. It runs
-the Rust compiler/test/documentation checks, architecture policy, Dart engine
-client contract, and portable performance budget. `make release-check` adds
-release-mode and pinned-device qualification.
-
-Architecture policy is in `quality/architecture_policy.json`. Portable
-structural performance is in `quality/performance_baseline.json`; accepted
-runtime latency on the reviewed MacBookPro18,2 host is governed by
-`quality/runtime_performance_policy.json`.
-
-Exploratory benchmarks remain available through:
-
-```sh
-make engine-benchmark
-make engine-performance-report
-make engine-runtime-performance-report
-```
-
-## Contracts
-
-One local session retains one native transport and one build/content/contract
-identity. A mismatch fails closed. Rejected commands do not mutate canonical
-state, revisions, replay, caches, or projections.
-
-The engine and in-repository clients update the current local contract
-atomically. Versions remain where independently deployed network consumers or
-durable supported documents require them. A second reader is introduced only
-for a real supported format, never speculatively.
-
-## Documentation
-
-- [Engine quality](../docs/engine-quality.md)
-- [Save and replay contract](../docs/engine-persistence.md)
-- [Performance benchmarks](../docs/performance-benchmarks.md)
-- [Architecture decisions](../docs/adr/README.md)
-- [Clients](../clients/README.md)
+See [engine checks](../docs/engine-quality.md), [persistence](../docs/engine-persistence.md),
+[performance](../docs/performance-benchmarks.md) and
+[architecture decisions](../docs/adr/README.md).

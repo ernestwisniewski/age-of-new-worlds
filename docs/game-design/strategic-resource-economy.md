@@ -1,65 +1,56 @@
-# Strategic resource economy
+# Resources and diplomacy
 
-The domain owns resource production, stock, queue allocation, and trade settlement. UI and AI consume the same quotes and flows.
+## Inventory
 
-## Economy modes
+The [resource definitions](../../engine/crates/aonw_domain/src/economy/resource.rs)
+distinguish stockpiles from resources that require access to a deposit.
+[Inventory](../../engine/crates/aonw_engine/src/economy/inventory.rs) includes
+only the current player's deposits, production, reservations and agreements.
 
-`ResourceCatalog` declares the mode explicitly:
+| Display | Interpretation |
+| --- | --- |
+| Available oil and aluminium | Free stock after subtracting city reservations |
+| Other strategic resources | Revealed controlled deposits plus active import agreements |
+| Stored | Free stock plus amounts allocated to production |
+| Net flow | Domestic output plus agreed imports minus exports per turn |
+| Shortage | Missing resources for an unlocked unit with no affordable cost option |
 
-- local tile/city yield;
-- empire presence gate;
-- quantitative stockpile.
+Presence counts agreements while flow counts quantities. Neither guarantees
+a production order will succeed. Ask Rust for the city's actual quote.
 
-Oil and aluminium currently use stockpiles. Iron, horses, coal, uranium, and marble remain presence-gated until a separate balance change migrates them.
+## Production and trade
 
-## Turn flow
+Changing a queue refunds its reservation, validates the replacement and
+reserves the selected bundle atomically. Rejection leaves the queue intact.
+A completed unit waiting for a spawn tile keeps its reservation. Completion
+and rush never charge it twice. See [the stockpile decision](../adr/0007-strategic-resource-stockpiles.md).
 
-```mermaid
-flowchart LR
-  Sources["Controlled, revealed, improved sources"] --> Extraction["Deterministic extraction step"]
-  Extraction --> Stock[(Empire stockpile)]
-  Imports["Atomic trade deliveries"] --> Stock
-  Stock --> Quote["Authoritative production availability quote"]
-  Old["Existing city allocation"] --> Refund["Atomic refund"]
-  Refund --> Quote
-  Quote --> Debit["Debit selected resource bundle"]
-  Debit --> Queue["Persist allocation on city queue"]
-  Queue --> Complete{"Unit completed and spawn legal?"}
-  Complete -- yes --> Spawn["Spawn unit; allocation consumed"]
-  Complete -- no --> Hold["Keep completed queue and allocation"]
-```
+The [trade query](../../engine/crates/aonw_engine/src/diplomacy/trade_offers/query.rs)
+requires a known contact. It returns purchase and exchange options without
+exposing foreign stock, sources or research. Export capacity accounts for
+committed output. War blocks offers. The current treasury limits the bid,
+but does not guarantee future payments.
 
-A valid source is a controlled, revealed resource with the required improvement. Extraction is credited before trade settlement. A newly completed improvement contributes from the next eligible extraction step.
+Extraction precedes settlement. The engine checks route, quantity, stock
+and payment. A blocked trade cannot charge for an undelivered shipment.
+Both legs of a reciprocal exchange settle together.
 
-Production costs are allocated when a unit enters a city queue:
+## Contact history
 
-- replacing a target refunds its stored allocation before validating the new quote;
-- the selected bundle is debited and persisted atomically;
-- reselecting the same target and bundle is a no-op;
-- completion and rush do not charge the resource again;
-- a spawn-blocked completed unit keeps its committed allocation.
+The [history query](../../engine/crates/aonw_engine/src/diplomacy/history/)
+returns up to 128 points per page for one pair. Preserve order within a
+turn. An empty history can still have a current score. Discard responses
+after a contact, player or revision change. Recheck a proposal's availability
+when restoring a minimized dialog.
 
-Exact source output and unit costs live in `GameRuleset.resources` and unit-production definitions.
+## HUD warnings
 
-## Trade
+[Flutter](../../clients/aonw_flutter/lib/features/map/read_model/player_economy_view.dart)
+warns immediately for a negative treasury. Otherwise it warns if three more
+turns at the current rate would leave less than zero. At −10 per turn,
+a balance of 30 is safe and 29 triggers a warning. Use the same result for
+the strip and detail panel.
 
-```mermaid
-flowchart TD
-  Trade["Proposed stockpiled trade leg or barter group"] --> Legal{"Route, stock, payment, and quantity legal?"}
-  Legal -- no --> NoCharge["No delivery and no silent charge"]
-  Legal -- yes --> Settle["Settle payment and delivery atomically"]
-  Settle --> Exporter["Debit exporter / credit payment"]
-  Settle --> Importer["Credit importer / debit payment"]
-```
-
-A stockpiled trade leg settles only when route, exporter stock, importer payment, and quantity are all legal. Payment and delivery are atomic. Reciprocal barter legs in one exchange group settle together or not at all.
-
-War or another route blocker prevents delivery without silently charging the importer. Missing payment terminates the exchange according to the trade rules.
-
-## Read models
-
-The empire resource view reports stored, allocated, free, production, imports, exports, sources, and city allocations. City production rows use `UnitProductionAvailability`, show every blocker and alternative bundle, and keep the panel open when an asynchronous command is rejected.
-
-AI and MCTS use the same availability and settlement semantics. They may add heuristic value, but not another inventory model.
-
-Continuous fuel upkeep, shortage combat/movement penalties, and luxury stability effects are separate future decisions.
+For [strategic shortages](../../engine/crates/aonw_engine/src/economy/shortage.rs),
+any affordable bundle is enough. If none is affordable, Rust reports missing
+kinds from the first option. Existing reservations remain committed.

@@ -1,4 +1,6 @@
-# Shared Logical Content
+# Maps and scenarios
+
+## Map files
 
 This directory contains versioned logical content consumed by Rust and client
 presentation adapters. It is the source of truth for map topology, terrain,
@@ -23,6 +25,8 @@ the server, and Godot. Final client-owned artwork is generated separately under
 runtime inputs. All shared maps must use the schema in
 `schemas/map-v1.schema.json`.
 
+## Editing terrain
+
 Every map directory also owns a required `terrain_authoring.json`. Its
 `maxTerrainHeightMeters` maps logical height `5` to a map-specific metric
 ceiling without changing gameplay rules or the logical map content hash.
@@ -40,8 +44,30 @@ height, and concrete tree, rock, water, and detail placements. Godot batches
 those placements under `GeneratedWorld`, independently of `ManualWorld` and
 the manually sculpted Terrain3D final.
 
-`content/scenarios/` contains strict starting placements bound to one map ID
-and one immutable ruleset ID. Rust validates both content identities before it
-bootstraps revision-zero `GameState`. Scenario v1 uses
-`schemas/scenario-v1.schema.json`; `aonw2_starter` supplies the first Godot
-local session.
+## Starting a match
+
+[Scenario v1](schemas/scenario-v1.schema.json) supplies an explicit roster.
+The [Starter scenario](scenarios/aonw2_starter/) is used by Godot.
+
+The [Flutter catalog](../clients/aonw_flutter/lib/features/local_game/application/local_game_catalog.dart)
+selects [packaged scenarios](../clients/aonw_flutter/assets/scenarios/) for
+Starter, Dravonia, Myranth, Terenos and Verdantia. In version 2 each occupied
+seat starts with a warrior and a settler. Rust [checks the roster](../engine/crates/aonw_content/src/scenario/roster.rs),
+omits empty seats and [places resources and artifacts](../engine/crates/aonw_content/src/scenario/standard.rs)
+using the scenario seed. The underlying map keeps its hash. Loading a save
+restores the generated world without running generation again.
+
+[Match rules](../engine/crates/aonw_domain/src/match_lifecycle/rules.rs) define
+the pace presets. `standard60`, `normal90` and `long120` are target durations
+in minutes, not wall-clock deadlines. Single player defaults to `normal90`.
+Hotseat defaults to `unlimited`, with no score deadline.
+[Preset tests](../engine/crates/aonw_domain/tests/pace_presets.rs) keep the
+Dart values in sync.
+
+## Check a map
+
+From the repository root, run `make start-assets-test` to check the packaged
+maps and opening positions. Run `make test-start` for the
+[menu journey](../clients/aonw_flutter/test/features/local_game/presentation/packaged_opening_test.dart)
+and [Rust opening scenarios](../engine/crates/aonw_local_runtime/tests/packaged_start.rs).
+Verify that each player can found a city and produce a worker.

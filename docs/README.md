@@ -1,124 +1,83 @@
-# Developer documentation
+# Developer guide
 
-This directory documents contracts that are easy to misuse or expensive to rediscover. It is not a second copy of the codebase: catalogs, generated schemas, command lists, and current benchmark output belong in code and tests.
+## Run the game
 
-## Start here
+Run commands from the repository root. For local play on macOS, install
+Git, Make, Python 3, Xcode and CocoaPods. Choose one way to set up the SDKs.
 
-| Task | Read first |
-| --- | --- |
-| Set up the project | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) |
-| Understand the repository | This page |
-| Change gameplay rules | [`adr/README.md`](adr/README.md) and [`game-design/README.md`](game-design/README.md) |
-| Change multiplayer | [`multiplayer-protocol.md`](multiplayer-protocol.md) |
-| Work on the engine or a client | [`../engine/README.md`](../engine/README.md), [`../clients/README.md`](../clients/README.md), [`engine-quality.md`](engine-quality.md), and [`engine-persistence.md`](engine-persistence.md) |
-| Complete the migration from the archived Flutter game | [M0 and M1 results](parity/start-m0-m1.md), [M2 interface progress](parity/m2-interface.md), [migration plan](parity/migration-plan.md), [acceptance scenarios](parity/migration-scenarios.md), and [UI comparison](parity/ui-comparison.md) |
-| Change tests or quality gates | [`static-analysis.md`](static-analysis.md), [`architecture-budgets.md`](architecture-budgets.md), [`performance-benchmarks.md`](performance-benchmarks.md), [`critical-e2e.md`](critical-e2e.md), and [`multiplayer-protocol.md`](multiplayer-protocol.md) |
-| Release or operate the backend | [`build-and-deploy.md`](build-and-deploy.md) |
+- **Apple Silicon** — `make bootstrap-start` installs the pinned SDKs under
+  `.toolchains/` and runs the opening tests. Make finds them automatically.
+- **Existing SDKs** — Match [Flutter](../.fvmrc) and [Rust](../engine/rust-toolchain.toml).
+  Flutter includes Dart. Make uses `.fvm/flutter_sdk` if present.
+  Check `flutter doctor` and `rustc --version` from the repository root.
 
-## Current architecture
+Fetch the locked dependencies and launch the macOS app.
 
-Rust owns all gameplay rules and authoritative state. Local clients and the
-Serverpod host consume the same current contracts through dedicated native
-boundaries.
-
-Boundaries are:
-
-```mermaid
-flowchart LR
-  Flutter["Flutter / Flame"] -->|local play| LocalBoundary["Dart native binding"]
-  Godot["Godot"] -->|local play| GodotBoundary["GDExtension"]
-  LocalBoundary --> Rust["Rust engine and local runtime"]
-  GodotBoundary --> Rust
-  Flutter -->|online play| Serverpod["Serverpod auth and game host"]
-  Godot -->|online play| Serverpod
-  Serverpod --> ServerBoundary["Server native binding"]
-  ServerBoundary --> Rust
-  Serverpod --> PostgreSQL[(PostgreSQL)]
+```sh
+make bootstrap
+make flutter-client-run
 ```
 
-Flutter and Godot own presentation, input, accessibility, camera, and local
-animation. Serverpod owns authentication, authorization, transactions,
-persistence, delivery, reconnect, and operational concerns. None of those
-layers may reimplement game rules or canonical state transitions.
+Choose **Single player** or **Hotseat** from the menu. Open **Starter**,
+select the settler and preview a city site. Both modes work without
+a server. The native build requires the target OS and architecture to match
+the host.
 
-## Where code belongs
+## Other options
 
-| Path | Responsibility |
+- **Browser** — With Flutter, Rust and Python 3.10+, run `make web-setup`
+  once, then `make run-web`. Open <http://127.0.0.1:7357>.
+  See [browser setup and tests](web.md).
+- **Map editor** — See [Godot and Terrain3D](../clients/aonw_godot/README.md)
+  for editor setup and the current native gameplay limitation.
+- **Rust only** — Run `make engine-check` with Rust and Python 3.
+  This check skips Flutter and Serverpod setup.
+
+## Local multiplayer
+
+After `make bootstrap`, start Docker with Compose. If you have no `.env` yet, copy
+[`.env.example`](../.env.example) to `.env`. Replace all `replace-with-` values.
+Use the same password for `POSTGRES_PASSWORD` and `SERVERPOD_DATABASE_PASSWORD`.
+
+```sh
+make local
+```
+
+This starts the API at <http://127.0.0.1:8080>, creates four test accounts
+and launches Flutter. Sign in as `test1@example.test` through `test4@example.test`
+using `AONW_SEED_PASSWORD` from `.env`. The domain comes from `AONW_SEED_EMAIL_DOMAIN`.
+
+Use `make local-start` for the server and accounts alone. Run
+`make local-multiplayer-smoke` to test the API. Stop the stack with
+`make local-down` to keep the database volume.
+
+## Find a guide
+
+| I want to… | Start here |
 | --- | --- |
-| `engine/crates/` | Rust domain, content, contracts, engine, local/server runtimes, projections, AI, and native adapters. |
-| `clients/aonw_flutter/lib/` | Flutter application, infrastructure, presentation, Flame viewport, auth, and multiplayer flow. |
-| `clients/aonw_godot/game/` | Godot application, infrastructure, and presentation. |
-| `clients/aonw_godot/editor/` | Map Workbench application and editor integration. |
-| `packages/aonw_engine_client/` | Dart API for the local Rust runtime. |
-| `packages/aonw_server_native/` | Dart API for the Serverpod Rust host boundary. |
-| `packages/aonw_server_client/` | Generated current auth and game protocol client. |
-| `server/lib/src/` | Authentication, game transactions, recipient persistence and delivery, maintenance, and observability. |
-| `content/` | Versioned logical maps and scenarios. |
+| Make my first change | [Checks, generated code and pull requests](../CONTRIBUTING.md) |
+| Change a rule or AI behavior | [Rust workspace](../engine/README.md) · [Gameplay and UI](game-design/README.md) · [Engine checks](engine-quality.md) |
+| Work on a screen, controls or translations | [Flutter and Flame](../clients/aonw_flutter/README.md) · [Client boundaries](../clients/README.md) |
+| Edit maps or starting positions | [Maps and scenarios](../content/README.md) · [Map Workbench](../clients/aonw_godot/README.md) |
+| Debug an online match | [Lobbies and multiplayer](multiplayer-protocol.md) · [Match history](match-history.md) · [Sign-in providers](serverpod-social-auth-setup.md) |
+| Change saves or replay | [Persistence](engine-persistence.md) · [Replay receipts](adr/0017-recipient-facts-and-replay-receipts.md) |
+| Investigate a test failure | [End-to-end tests](critical-e2e.md) · [Performance](performance-benchmarks.md) · [Static analysis](static-analysis.md) · [Architecture limits](architecture-budgets.md) |
+| Understand a design decision | [Architecture decisions](adr/README.md) |
 
-A presentation widget may calculate layout and animation. It must not decide whether a command is legal, recalculate authoritative movement, or invent a different economy value.
+## How a move works
 
-## Common commands
+1. Flutter asks which tiles a unit can reach. Rust returns the tiles and
+   costs for the current player and revision. Flame draws the preview.
+2. On confirmation, Rust checks the command against the current game state.
+   Local play uses the [Dart binding](../packages/aonw_engine_client/README.md).
+   Online, Serverpod authenticates the player and calls the
+   [Rust host](../packages/aonw_server_native/README.md) inside a transaction.
+3. Rust builds a separate view for each player. This **projection** hides
+   private orders and unseen units. The client applies the returned changes
+   and animates the move.
 
-| Purpose | Command |
-| --- | --- |
-| Install the pinned workspace | `make bootstrap` |
-| Engine quality gate | `make engine-quality-check` |
-| Flutter client gate | `make flutter-client-check` |
-| Architecture budgets and boundaries | `make architecture-check` |
-| Godot client and native adapter gate | `make godot-check` |
-| Server gate | `make server-test` |
-| Start local API and seed accounts | `make local-start` |
-| Start API plus the Flutter client | `make local` |
-| Local multiplayer smoke | `make local-multiplayer-smoke` |
-| PostgreSQL-backed server smoke | `make server-integration-test` |
-| Complete release qualification | `make release-check` |
+## Release and operations
 
-## Architecture decisions
-
-ADRs record constraints that should survive refactors. Read the index before
-changing state ownership, command boundaries, multiplayer protocol, roads,
-strategic resources, or a native trust boundary.
-
-- [`adr/0003-command-boundaries.md`](adr/0003-command-boundaries.md): UI intent, player commands, trusted system commands, and events are different types.
-- [`adr/0004-versioned-multiplayer-protocol.md`](adr/0004-versioned-multiplayer-protocol.md): functional compatibility, transient wire schemas, and durable schemas are versioned separately.
-- [`adr/0006-transport-infrastructure.md`](adr/0006-transport-infrastructure.md): transport and traversal ownership for the online stack.
-- [`adr/0007-strategic-resource-stockpiles.md`](adr/0007-strategic-resource-stockpiles.md): strategic resources are production-gated and tracked for compatibility.
-- [`../engine/README.md`](../engine/README.md): current engine ownership, workspace boundaries, and release qualification.
-
-## Runbooks and policies
-
-### Development quality
-
-- [`static-analysis.md`](static-analysis.md): shared analyzer configuration and generated-code boundaries.
-- [`architecture-budgets.md`](architecture-budgets.md): source census and complexity ratchets.
-- [`engine-quality.md`](engine-quality.md): Rust ownership and current engine gates.
-- [`performance-benchmarks.md`](performance-benchmarks.md): deterministic workload gates and device-only frame checks.
-- [`critical-e2e.md`](critical-e2e.md): local persistence and public multiplayer journeys.
-
-### Multiplayer and operations
-
-- [`multiplayer-protocol.md`](multiplayer-protocol.md): current online contract and rollout checklist.
-- [`engine-persistence.md`](engine-persistence.md): save, replay, atomic write, backup, and restore contract.
-- [`multiplayer-scale-out.md`](multiplayer-scale-out.md): scale-out, locking, and rolling deployment contract.
-- [`multiplayer-chaos-alerts.md`](multiplayer-chaos-alerts.md): release smoke and manual failure drills.
-- [`multiplayer-testflight.md`](multiplayer-testflight.md): staging and two-device acceptance.
-- [`build-and-deploy.md`](build-and-deploy.md): release and deployment commands.
-- [`postgres-backup.md`](postgres-backup.md): backup and restore procedure.
-- [`data-retention.md`](data-retention.md): automatic retention currently implemented.
-- [`serverpod-social-auth-setup.md`](serverpod-social-auth-setup.md): Google, Apple, and Steam provider setup.
-
-### Product and content
-
-- [`game-design/README.md`](game-design/README.md): index of gameplay and UX contracts.
-- [`marketing/README.md`](marketing/README.md): publishing-only artwork.
-
-## Documentation rules
-
-Keep a document when at least one of these is true:
-
-- it explains a boundary that the type system cannot express;
-- it records an operational procedure;
-- it defines compatibility or rollout rules;
-- it documents player-facing behavior shared by several implementations.
-
-Do not paste generated catalogs, current simulation output, or a full class inventory into Markdown. Link to the source and state the invariant instead. Update the relevant document in the same change that alters its contract.
+- [macOS release](../clients/aonw_flutter/docs/release.md) · [Browser build](web.md) · [Privacy](../clients/aonw_flutter/docs/privacy.md) · [Store artwork](marketing/README.md)
+- [Server and website deployment](build-and-deploy.md) · [Staging checks](multiplayer-testflight.md) · [Scaling](multiplayer-scale-out.md)
+- [Failure drills](multiplayer-chaos-alerts.md) · [Backups and restore](postgres-backup.md) · [Data retention](data-retention.md)

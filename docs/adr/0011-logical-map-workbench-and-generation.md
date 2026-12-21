@@ -58,7 +58,7 @@ is legal. `InspectMapTile`, `SetTileTerrain`, `SetTileResources` and
 
 Every edit reconstructs the validated Rust aggregate, produces a new
 `contentHash`, and rebuilds the metric authoring profile against that exact map
-revision. An open Terrain3D authoring session may migrate to the new identity
+revision. An open Terrain3D authoring session can adopt the new identity
 only when its raster geometry is unchanged. Its manual final data is then
 saved unchanged under the new identity; publication still validates it against
 the new constraints.

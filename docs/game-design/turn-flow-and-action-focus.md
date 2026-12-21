@@ -1,61 +1,52 @@
-# Turn flow and action focus
+# Turns and orders
 
-Turn start and the manual **Action** button use the same pending-decision list for different purposes.
+## Finding the next action
 
-```mermaid
-flowchart TD
-  State["Current recipient state"] --> Pending["Build ranked pending-decision list"]
-  Pending --> Any{"Any pending decision?"}
-  Any -- yes --> Button["Primary button = Action"]
-  Button --> Focus["Focus first or next ranked decision"]
-  Focus --> State
-  Any -- no --> Turn["Primary button = End turn / Submit turn"]
-  Turn --> Next["Advance local turn or submit multiplayer readiness"]
-```
+Rust reports [pending work](../../engine/crates/aonw_engine/src/pending_turn_actions/)
+for the current player. Flutter checks the revision and
+[orders the list](../../clients/aonw_flutter/lib/features/turns/infrastructure/pending_turn_actions_view_mapper.dart).
 
-| Flow | Behavior |
-| --- | --- |
-| `FocusTurnStartActionCommand` | Selects the highest-ranked first decision; it does not cycle from stale selection. |
-| `FocusNextPendingActionCommand` | Cycles through remaining decisions from the current position. |
+1. Combat units, then workers and settlers, then other units. Within each
+   group, prioritize visible contact and preserve ties.
+2. Cities that need production.
+3. Research that needs a selection.
 
-## Ranking
+**Action** moves focus. It never issues the suggested order. Closing the
+research panel leaves the decision available. Rust reports whether the
+player can end the turn. Flutter keeps unfinished selections open but
+allows an undoable skip. [Automatic turns](../../clients/aonw_flutter/lib/features/turns/application/automatic_turn_policy.dart)
+check the full work list before submitting.
 
-1. ready combat units, with visible contact first;
-2. ready workers and settlers;
-3. other units requiring a decision;
-4. cities without production;
-5. missing research selection.
+## Orders on the selected unit
 
-Queued, working, fortified, or automated units are skipped when their posture means they do not need a manual decision.
+A unit can have several orders. The [toolbar](../../clients/aonw_flutter/lib/features/unit_actions/read_model/active_unit_orders.dart)
+shows the first applicable action, even when disabled. Pending selections
+come first, followed by founding, automation, worker jobs, worker assignments,
+excavation and fortification. A queued move and a reversible skip can coexist.
 
-Selecting a map target moves the camera and shows a short full-hex focus cue. The cue is renderer state only; reduced-motion mode keeps it static for the same duration.
+Use the [cancellation check](../multiplayer-protocol.md#unit-action-options)
+for the exact command. A blocked job cancellation must never clear unrelated
+orders. Recheck the session, player, unit, selection and revision on activation.
+Switching away and back invalidates a previous callback.
 
-## Action versus end turn
+[Scout exploration](../../engine/crates/aonw_engine/src/movement/auto_explore.rs)
+and [worker automation](../../engine/crates/aonw_engine/src/worker/automation.rs)
+use the normal movement and work rules. The scout looks for new terrain.
+A worker prefers a reachable build site, then an open assignment on an
+existing improvement. Reproduce automation bugs across a turn boundary
+and a save/load cycle.
 
-The primary bottom button shows **Action** while a pending decision exists. It focuses the next item instead of ending the turn. When no decision remains it becomes **End turn** or the multiplayer submit action.
+## Turn processing and Hotseat
 
-Its thumbnail and counter come from the same pending list. Asset geometry follows [asset-icon-rendering.md](asset-icon-rendering.md). A score objective may bias the first matching focus target, but the command still does not execute the decision.
+Rust defines the [phase order](../../engine/crates/aonw_engine/src/turn_kernel/processor_order.rs).
+Sequential turns advance to the next participant. In simultaneous play,
+submitting one player's orders need not settle the turn.
 
-## Movement evidence
+For local play, `nextLocalParticipant` reads the roster without switching the
+view. After an AI turn, the runtime restores the observing player. During a
+human handoff, cover the map before changing player and clear private panels.
+Only a fresh confirmation reveals the next view. Block held buttons, camera
+movement, tooltips and accessibility focus behind the cover. On failure,
+keep the cover in place and offer retry.
 
-```mermaid
-flowchart LR
-  Transition["Accepted movement-producing transition"] --> Evidence["Explicit ordered movementExecutions"]
-  Evidence --> NonEmpty{"Evidence shape"}
-  NonEmpty -- non-empty --> Animate["Validate and animate supplied route"]
-  NonEmpty -- empty list --> NoMove["No visible movement"]
-  NonEmpty -- missing or malformed --> Invalid["Reject strict envelope / recover"]
-  Snapshot["Recovery snapshot or offset gap"] --> StateOnly["Apply state without inferred animation"]
-```
-
-Every accepted movement-producing transition carries explicit ordered `movementExecutions`.
-
-- non-empty evidence is validated and animated in the supplied global order;
-- `[]` means no movement visible to that recipient;
-- missing or malformed evidence invalidates the strict envelope;
-- recovery snapshots, stale events, and offset gaps apply state without inferred animation;
-- `UnitMovedEvent` remains notification/history data and does not create a duplicate renderer move.
-
-Recipient projection omits an entire route when revealing any segment would leak hidden movement. The owner may receive the complete chain.
-
-Reconnect starts from the latest projected snapshot and does not replay movement already represented by that state. The protocol guarantees route and order, not identical wall-clock animation timing across devices.
+Exercise both directions with fog enabled in the [native tests](../critical-e2e.md).

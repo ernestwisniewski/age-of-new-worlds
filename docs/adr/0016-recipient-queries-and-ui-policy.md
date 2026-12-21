@@ -19,10 +19,10 @@ Rust implementation answers local and online requests.
 
 | Query or field | Rust | Flutter |
 | --- | --- | --- |
-| City founding | Validate the proposed territory, apply one optional change, prune disconnected fields and report whether the actor can schedule construction. | Keep one immutable preview. Show the archive's count, flag and cancel controls. Only confirmation submits a command. |
+| City founding | Validate the proposed territory, apply one optional change, prune disconnected fields and report whether the actor can schedule construction. | Keep one immutable preview. Show the count, flag and cancel controls. Only confirmation submits a command. |
 | Pending turn actions | Return the full work set, a positive base attack flag and contact with a foreign unit within visible sight. | Group combat units first, then workers and settlers, then other units. Prefer visible contact within a group, preserve ties, then visit cities and research. |
 | Turn lifecycle | Report whether the actor has an active turn and can act. Validate each submitted command independently. | Keep an unfinished selection open. An undoable skip allows the end-turn control. Automatic play checks the complete work set. |
-| Research | Score every available technology and return its contributions, estimate and authored position. | Select and sort the three cards using [the archived tie rules](../parity/research-recommendations.md). |
+| Research | Score every available technology and return its contributions, estimate and authored position. | Select up to three cards using the [ranking rules](../game-design/research.md). |
 
 ## Compatibility
 

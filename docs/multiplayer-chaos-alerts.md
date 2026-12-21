@@ -10,10 +10,9 @@ make server-integration-test
 ```
 
 The command creates an isolated PostgreSQL Compose project on a random loopback
-port, creates a fresh test database, applies the initial schema, runs the
+port, creates a fresh test database, applies the schema, runs the
 server smoke tests serially, and removes its container and volume. Run the
-public HTTP journey from [critical-e2e.md](critical-e2e.md) against the local
-Compose stack.
+[online client tests](critical-e2e.md#online-play) with `make test-start-online`.
 
 ## Manual two-account checks
 

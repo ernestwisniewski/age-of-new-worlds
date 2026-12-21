@@ -13,11 +13,11 @@ client can change its artwork, ordering or warnings without sending a command.
 
 | Data from Rust | Decision in Flutter |
 | --- | --- |
-| The current recipient's completed technology IDs, their authored catalog columns and the dominant era | Weight city styles and break ties using the [archived groups](../../clients/aonw_flutter/lib/features/map/read_model/research_map_appearance.dart). Choose city art and improvement sprites locally. |
+| The current recipient's completed technology IDs, their authored catalog columns and the dominant era | Weight city styles and break ties using the [city style groups](../../clients/aonw_flutter/lib/features/map/read_model/research_map_appearance.dart). Choose city art and improvement sprites locally. |
 | Visible or owned improvements, ownership relative to the recipient, visible or self-built roads | Use a neutral sprite for foreign improvements. Re-evaluate owned sprites after a research-only update. |
-| Treasury, net income, stability, resource availability | Choose a negative-balance or three-turn warning in the [resource strip](../parity/hud-status-policy.md). |
+| Treasury, net income, stability, resource availability | Choose a negative-balance or three-turn warning in the [resource strip](../game-design/strategic-resource-economy.md#hud-warnings). |
 | Victory thresholds, hold times, public scores, recipient-only cultural progress, exact missing territory and progress toward each threshold | Choose the [goal, leader and threat](../../clients/aonw_flutter/lib/features/map/application/victory_summary.dart). |
-| City outputs and building scores | Sort [city comparisons](../parity/empire-field-map.md), choose the [building sort mode](../../clients/aonw_flutter/lib/features/production/presentation/production_building_sort.dart) and apply localized tie breaks. |
+| City outputs and building scores | Sort [city comparisons](../game-design/cities-and-production.md#city-comparisons), choose the [building sort mode](../../clients/aonw_flutter/lib/features/production/presentation/production_building_sort.dart) and apply localized tie breaks. |
 
 Previously discovering a tile does not entitle a player to updates about
 foreign construction after losing sight. Both the player projection and hex

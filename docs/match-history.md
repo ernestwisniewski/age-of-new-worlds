@@ -1,109 +1,58 @@
-# Completed match history
+# Online match history and replay
 
-`game.matchHistory` reads completed matches for the authenticated account using
-durable participant membership. Resigned and kicked participants retain access
-to these summaries. Active gameplay, lobby, resync and command authorization
-remain independent; history does not restore participation.
+[GameEndpoint](../server/lib/src/game/game_endpoint.dart) checks the authenticated
+account on every read. History and replay use durable membership. A resigned
+or removed participant can still view their own history. This does not restore
+permission to play or reconnect to the live game.
 
-Each page contains at most 50 entries, ordered by descending participant id
-(membership order). `nextBeforeParticipantId` requests older memberships; a
-null cursor ends pagination. Both the account predicate and completed-match
-predicate apply before the database limit, so active matches cannot hide older
-history. A cursor never selects another account's records.
+| Operation | Purpose |
+| --- | --- |
+| `matchHistory` | List completed games, newest membership first, up to 50 at a time. Pass `nextBeforeParticipantId` for the next page. |
+| `matchArchive` | Check access and replay availability for one match. A lobby has no replay until play begins. |
+| `exportMatchReference` and `inspectMatchReference` | Export or validate an online reference for the current player. |
+| `replayFrame` and `replayQuery` | Read a position or inspect it in a running or completed game. |
 
-Entries expose the existing match identity, own player id, final turn and result,
-completion time, and own resignation/kick time. Canonical state, map documents,
-other account identities, kick reasons, command ledgers and recipient snapshots
-are not part of the response. The models are transport-only and add no database
-schema migration.
+## Online references
 
-The integration test seeds 52 completed own matches, 100 active own matches and
-one foreign match. It verifies complete pagination, account isolation, metadata
-serialization and unchanged rejection of gameplay resync after resignation.
+An [online reference](../server/lib/src/game/service/game_match_service_reference.dart)
+identifies a match, participant, content and engine behavior. It contains no
+credentials, canonical state or private orders. Import uses the configured
+server origin and checks all fields against the account's membership.
+A reference cannot grant access. Changing accounts clears imported cards
+and invalidates outstanding requests.
 
-History includes `replayAvailable` when the completed match retains all required
-checkpoint fields. Older matches without those fields remain visible in history.
+## Recording a match
 
-New matches retain their initial canonical state, its digest and revision, and
-the Rust engine behavior fingerprint in server-only fields. The native host
-protocol is version 3; its match creation response provides the same fingerprint
-used by local Rust saves and replay archives. The fingerprint value is unchanged.
+The server keeps an initial checkpoint with the canonical state, digest,
+revision and behavior fingerprint. Games without a checkpoint may appear in
+history with replay unavailable. Never reconstruct their start from the final state.
 
-Each accepted command that advances canonical revision adds a server-only
-`GameReplayEntry` in the same transaction as state, events and snapshots. It
-records the actual player or trusted system command, authenticated player when
-applicable, resulting state digest, revision and event offsets. Timeouts retain
-their exact participant scope and next-turn timestamp. Rejected/no-op commands
-and duplicate delivery do not add steps. A failed replay insert rolls back the
-gameplay transaction; the initial checkpoint remains unchanged.
+Each command that advances the revision adds a [journal entry](../server/lib/src/game/service/game_match_service_replay_journal.dart)
+in the same transaction as the state, snapshots and events. It records
+the actor or trusted system command, digest, revision and event offsets.
+Timeouts preserve participant scope and timestamp. Retries, rejections and
+no-ops add no steps. A failed journal write rolls back the transaction.
 
-The additive `online-replay` migration follows the existing migration chain.
-Earlier matches retain null checkpoint fields; no initial state is fabricated
-from a final state. The replay journal is separate from the client idempotency
-ledger, so recording timeouts does not alter command retry or statistics logic.
+## Reading a replay
 
-Load Game loads this history when its section is expanded. The Flutter client
-retains one page, supports backward/forward navigation and refresh, and preserves
-the previous page after a failed request. Each request captures authentication;
-account changes discard outstanding responses and remove the previous account's
-history. The history view does not offer gameplay resume for completed matches.
+1. The first request fixes `throughRevision`. Keep this boundary on every seek
+   and query so later moves in a live game cannot change the viewer's timeline.
+2. The [reader](../server/lib/src/game/service/game_match_service_replay_reader.dart)
+   verifies the journal through that boundary in a repeatable-read transaction.
+   Rust checks identity, revision continuity, digests and offsets. At the live
+   head the result must also match the stored state and recipient snapshot.
+3. Return only the authenticated player's snapshot, filtered events and
+   command evidence. Canonical continuations stay on the server.
+   [Playback controls](engine-persistence.md#shared-replay-presentation) work
+   the same way for online and local games.
 
-The host replay operation evaluates at most 256 journal transitions per request.
-It verifies the behavior fingerprint, immutable content, checkpoint digest,
-recipient membership, contiguous revisions, resulting digests, and both event
-offsets. Player and trusted system entries use the same command paths as live
-execution. A rejection, no-op, missing transition or evidence mismatch fails the
-whole batch. A previously verified result can serve as the next checkpoint.
+A cold read verifies the whole requested range before sharing checkpoints.
+The [cache](../server/lib/src/game/service/replay_checkpoint_cache.dart) keeps
+verified positions every 128 commands and at viewed positions, up to 128
+entries and 32 MiB of counted storage. Each request still checks authorization
+and the [journal proof](../server/lib/src/game/service/game_match_service_replay_proof.dart).
+A changed journal invalidates cached results. Warm reads save command execution
+but still scan the journal in PostgreSQL.
 
-Replay host output contains a canonical continuation for trusted server use and
-one recipient-safe snapshot with the last command's filtered events, evidence and
-patch. It must never be forwarded wholesale to a client. An empty batch returns
-the checkpoint projection with no command. Host API 4 also carries server-only
-recipient activity journals across batch continuations and rejects older native
-libraries before the new replay symbol is used; the client protocol is now version 25. The C ABI
-uses the existing bounded buffers, immutable world borrow and owned response
-lifetime, with null-world and Dart artifact round-trip coverage. No new file is
-allowed to contain unsafe code.
-
-`game.replayFrame(matchId, position)` and `game.replayQuery(request, position)`
-authorize durable account membership on each read, including resigned and kicked
-participants. Lobby/running matches, missing checkpoints, departed lobby seats,
-and positions outside the journal fail closed. The caller cannot choose another
-recipient. These endpoints do not restore command or gameplay-resync access.
-
-Before returning any position, the reader traverses the complete journal in
-bounded SQL/native batches. It validates the total row count, final revision,
-event offset, persisted recipient digest, and final canonical state against
-Rust. An invalid later command therefore also blocks opening position zero.
-Only the selected frame's snapshot and filtered command enter `frameJson`;
-canonical continuations and other recipients stay server-side. Queries use the
-same verified historical state through the existing Rust query dispatcher.
-
-The reader currently performs full verification on every frame/query request
-and retains no canonical cache. Memory is bounded by checkpoint/selected/current
-states and one journal page; latency grows with archive length. The integration
-suite covers 261 accepted transitions and seeks on both sides of the 256-step
-boundary, private reads for both participants, historical city planning,
-corrupted evidence, unavailable older matches, and account isolation. Long-archive
-performance review remains open.
-
-
-Load Game offers replay for available history entries. Opening pins the account,
-match, recipient and content hashes, then initializes the same engine gateway,
-map renderer, queries and playback controller used by local replay. The transport
-accepts only snapshot, seek and historical queries. A single forward step retains
-command feedback; repeated positions and jumps clear it. Snapshot reads reuse
-the validated current frame without another network request.
-
-Account changes clear the replay presentation and invalidate both cached reads
-and in-flight responses. Network authentication is captured per replay transport;
-a later token rotation invalidates that transport. Old callbacks cannot navigate
-the new account into a replay. Failures remain visible through the shared replay
-error state. Online replay does not expose a canonical export.
-
-Coverage includes transport identity/bounds/continuity, historical queries,
-account changes during opening and navigation, shared playback, and a native Rust
-replay round-trip with identical final digest. The native Flutter test uses Rust
-behind a transport fixture; the separate PostgreSQL suite covers the real server
-reader. Three reviewed history goldens cover phone, tablet and desktop. The full
-Flutter gate passes 1140 tests, analysis and existing architecture budgets.
+Run `make server-integration-test` for membership, corruption and checkpoint
+cases and `make test-start-online` for the [client journey](critical-e2e.md).

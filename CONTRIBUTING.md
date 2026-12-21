@@ -1,113 +1,52 @@
 # Contributing
 
-Thanks for contributing to Age of New Worlds. Follow the project
-[Code of Conduct](CODE_OF_CONDUCT.md) in issues, discussions, and reviews.
+Start with the [local setup](docs/README.md#run-the-game). Follow the
+[Code of Conduct](CODE_OF_CONDUCT.md) in issues and reviews.
 
-## Setup
+## Choose a check
 
-Use the Flutter SDK selected by `.fvmrc`; FVM is optional. Make automatically
-uses `.fvm/flutter_sdk` when it exists.
+Run the smallest check that covers your change from the repository root.
+Use `make help` to see more commands. `make bootstrap` installs the locked
+dependencies and the matching Serverpod CLI.
 
-```sh
-make bootstrap
-```
+| Change | Command |
+| --- | --- |
+| Rust rules and contracts | `make engine-check` |
+| Engine, Dart binding and portable performance | `make engine-quality-check` |
+| Flutter screens and input | `make flutter-client-check` |
+| Map files and starting units | `make start-assets-test` and `make test-start` |
+| Godot client or workbench | `make godot-check` |
+| Serverpod | `make server-test` |
+| PostgreSQL transactions | `make server-integration-test` |
+| Browser client | `make test-web` |
+| Dependencies and module boundaries | `make architecture-check` |
 
-Bootstrap verifies the toolchain, installs locked Dart dependencies, and
-ensures the Serverpod CLI version from `server/pubspec.yaml`. For server work,
-copy `.env.example` to `.env` and replace every placeholder secret. OrbStack or
-Docker Desktop can provide the Docker Compose runtime.
+Run `make ci` before opening a pull request. It needs Docker Compose and
+the SDKs for [local development](docs/README.md). Godot, browser
+gameplay, PostgreSQL integration and [device tests](docs/critical-e2e.md)
+run separately. See [release verification](docs/build-and-deploy.md#release-verification)
+for release requirements.
 
-## Checks
+## Generated files
 
-Run the repository gate before opening a pull request:
+Edit the sources, regenerate the affected output and review the diff.
 
-```sh
-make ci
-```
+| Source | Run from the repository root |
+| --- | --- |
+| [Flutter translations](clients/aonw_flutter/lib/l10n/) | `(cd clients/aonw_flutter && flutter gen-l10n)` |
+| Serverpod endpoints or models | `(cd server && dart pub global run serverpod_cli:serverpod_cli generate)` |
+| Database schema, after generation | `(cd server && dart pub global run serverpod_cli:serverpod_cli create-migration)` |
 
-Useful focused gates are:
+Run `make generated-code-check`. Commit source and generated files together.
+For schema changes include the SQL and [migration registry](server/migrations/migration_registry.txt).
 
-```sh
-make engine-quality-check
-make flutter-client-check
-make godot-check
-make server-test
-make architecture-check
-make generated-code-check
-make compose-check
-```
+## Pull request checklist
 
-`make release-check` adds release-mode Rust tests, pinned-device engine runtime
-measurements, Flutter device/performance/build checks, and the
-Serverpod deployment checks.
-
-PostgreSQL integration tests are deliberately separate:
-
-```sh
-make server-integration-test
-```
-
-The local online journey uses the real Compose stack:
-
-```sh
-make local-start
-make local-multiplayer-smoke
-make local-down
-```
-
-## Generated code
-
-The drift gate verifies generated artifacts without rewriting the checkout.
-When generator sources change, regenerate deliberately:
-
-```sh
-(cd clients/aonw_flutter && flutter gen-l10n)
-(cd server && dart pub global run serverpod_cli:serverpod_cli generate)
-(cd server && dart pub global run serverpod_cli:serverpod_cli create-migration)
-```
-
-Review every generated diff and rerun `make generated-code-check`. The server
-keeps one initial schema migration until a deployed schema requires a real
-follow-up migration.
-
-## Engine development
-
-Read [Engine quality](docs/engine-quality.md) and
-[ADR 0008](docs/adr/0008-engine-ownership.md) before changing the engine or a
-native boundary.
-
-- Keep canonical state, legality, costs, pathfinding, combat, fog, AI, turns,
-  save, replay, and recipient projection in `engine/`.
-- Keep pure engine crates independent of frameworks, I/O, networking, clocks,
-  system randomness, and localization.
-- Do not put gameplay rules in Dart adapters, GDScript, scenes, widgets, Flame
-  components, or Serverpod endpoints.
-- Keep fixture expectations independently reviewable; production code must not
-  calculate and approve its own expected output in CI.
-- Change durable schemas and public protocols through their explicit version
-  and compatibility policies.
-- Run `make engine-quality-check` and every affected client/server gate.
-
-## Client development
-
-Flutter application code lives under `clients/aonw_flutter`; its English and
-Polish localization sources are under `clients/aonw_flutter/lib/l10n`. Godot
-runtime and editor code live under `clients/aonw_godot`.
-
-Presentation may calculate layout, picking, interpolation, and animation. It
-must consume engine-provided legality and results instead of rebuilding rules.
-The Flutter gamepad plugin belongs to the Flutter client and must not become a
-root package.
-
-## Guidelines
-
-- Keep changes focused and add an appropriate test.
-- Update documentation when a public contract, workflow, or operational
-  procedure changes.
-- Preserve unrelated worktree changes.
-- Do not commit `.env`, signing keys, `.codex/`, IDE state, build outputs,
-  traces, or unreviewed benchmark output.
-- Keep generated files synchronized with their sources.
-- Follow accepted [architecture decisions](docs/adr/README.md). A binding
-  decision change needs a superseding ADR and matching guards.
-- Use comments for intent and invariants, not narration of obvious code.
+- Explain the behavior change and list the checks you ran.
+- Add a test that would catch the regression. Keep expected results independent
+  of the implementation under test.
+- Keep gameplay rules in [Rust](docs/engine-quality.md). Update affected
+  clients, server contracts and documentation together.
+- If a change replaces an accepted [architecture decision](docs/adr/README.md),
+  add a superseding decision and update the corresponding checks.
+- Keep credentials, signing keys, build output and unrelated changes out of the diff.

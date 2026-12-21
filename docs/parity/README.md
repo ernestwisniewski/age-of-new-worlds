@@ -1,0 +1,60 @@
+# Migration history and reference files
+
+The archived `aonw` client at `c6473641e57eb4337218234669c361db01c45d6e`
+provided the comparison cases for the Rust engine and Flutter UI. The
+[developer guide](../README.md) describes the current project.
+
+## What the comparisons covered
+
+- Opening a match from the menu on five maps, founding a city, producing a
+  worker, saving, replaying and reconnecting online.
+- Comparing the map, fog, unit orders, city labels, research tree and dialogs
+  at phone, tablet and desktop sizes. The [popup captures](m2/popups/) include
+  before and after images. They use Polish at 390 × 844 and normal text size.
+- Separating rule checks and player visibility in Rust from focus, sorting,
+  artwork and wording in Flutter. Translation corrections were intentional.
+
+The reports at [revision 34448a99](https://github.com/ernestwisniewski/age-of-new-worlds/tree/34448a992eee80e122fcccd5ef32fc91c9c4c0be/docs/parity)
+include the plan, acceptance matrix, field maps, benchmarks and visual comparisons.
+To read a report offline, use the same revision in Git.
+
+```sh
+git show 34448a99:docs/parity/migration-plan.md
+git show 34448a99:docs/parity/migration-scenarios.md
+git show 34448a99:docs/parity/m2-visuals.md
+git show 34448a99:docs/parity/m2-popups.md
+```
+
+The same revision contains the [projection measurements](https://github.com/ernestwisniewski/age-of-new-worlds/blob/34448a992eee80e122fcccd5ef32fc91c9c4c0be/docs/recipient-projection-performance-review.md)
+and [device benchmark notes](https://github.com/ernestwisniewski/age-of-new-worlds/blob/34448a992eee80e122fcccd5ef32fc91c9c4c0be/docs/performance-benchmarks.md).
+Those results apply to the recorded builds. Open checks included supply costs,
+long games and victory paths, two-client recovery, upgrade and rollback,
+physical controllers, device rendering and movement-camera memory use.
+
+## Reproduce a comparison
+
+`make start-assets-test` checks the packaged scenarios and the image manifests
+in `reference-*/`. Flutter pixel tests read `static-sprite-pixels.json` and
+`unit-sprite-pixels.json` directly. Keep these files in place.
+
+For comparisons with the archived game, keep its Git repository at `../aonw`
+or set `AONW_REFERENCE_REPO` to its absolute path. Run `make test-reference-start`
+for opening scenarios or `make test-reference-m2` for the board and HUD.
+The [capture scripts](../../tool/reference/) use the pinned revision.
+
+Match the map, seed, turn, player, language, viewport, pixel ratio, text size,
+camera and animation time before comparing images. Record the two revisions
+and explain differences. Verify input and animation separately on hardware.
+
+## Hex inspection vectors
+
+The [fixture generator](../../tool/fixtures/generate_hex_inspection_reference.dart)
+uses the archived Dart rules at the pinned revision above. With dependencies
+resolved in that checkout, run this from the current repository root.
+
+```sh
+dart --packages=../aonw/.dart_tool/package_config.json tool/fixtures/generate_hex_inspection_reference.dart
+```
+
+Compare the output with the [committed vectors](../../engine/fixtures/hex_inspection/reference_assessments.json).
+The Rust tests and CI read the committed file directly.

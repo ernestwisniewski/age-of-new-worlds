@@ -1,34 +1,24 @@
-# Gameplay and UX contracts
+# Gameplay and UI
 
-These notes describe behavior shared by several layers or easy to break during refactors. Current values live in rulesets and catalogs; generated reports live under `build/`.
+Start with the behavior you want to change. Each guide links to the Rust
+rules or Flutter code that implements it.
 
-## Core rules
+| Topic | What to look for |
+| --- | --- |
+| [Maps and starting a game](../../content/README.md) | Terrain, scenarios, starting units, seeds and pace |
+| [Turns and orders](turn-flow-and-action-focus.md) | Pending actions, cancellations, automation and Hotseat |
+| [Movement](movement-and-route-preview.md) | Costs, paths, roads, merchants and animation |
+| [Combat](combat-preview.md) | Targets, damage estimates, results and healing |
+| [Cities and production](cities-and-production.md) | Founding, yields, supply, projects and wonders |
+| [Resources and diplomacy](strategic-resource-economy.md) | Inventory, shortages, trade and contact history |
+| [Research](research.md) | Scoring, recommendations, costs and unlocks |
+| [Objectives and victory](scoring-and-outcomes.md) | Map control, warnings, scores and results |
+| [Activity and notifications](event-notifications-and-popups.md) | Event visibility, history, popups and first-turn hints |
+| [Controls and display](gamepad-controls.md) | Input routing, shortcuts and settings |
+| [Sprites and icons](asset-icon-rendering.md) | Frame selection, packing and visual tests |
 
-- [Pace profiles](pace-profiles.md)
-- [Scoring and outcomes](scoring-and-outcomes.md)
-- [Strategic resource economy](strategic-resource-economy.md)
-- [World wonders](world-wonders.md)
-- [Yield unification](yield-unification.md)
-- [Map validation](map-validation.md)
-
-## Player guidance
-
-- [Objective chain](objective-chain.md)
-- [Turn flow and action focus](turn-flow-and-action-focus.md)
-- [Per-system ETA](per-system-eta.md)
-- [Balance telemetry](balance-telemetry.md)
-- [Resource value cards](resource-value-cards.md)
-
-## Input and presentation
-
-- [Movement and route preview](movement-and-route-preview.md)
-- [Combat preview](combat-preview.md)
-- [Combat feedback](combat-feedback.md)
-- [Mobile automation](mobile-qol-automation.md)
-- [Gamepad controls](gamepad-controls.md)
-- [Event notifications and popups](event-notifications-and-popups.md)
-- [Desktop display mode](desktop-display-mode.md)
-- [Map display preferences](map-display-preferences.md)
-- [Asset icon rendering](asset-icon-rendering.md)
-
-When a document and the implementation disagree, treat the code and tests as the immediate source of truth and fix the documentation in the same change. Do not add a second balance table here to repair drift.
+A preview can show the player what would happen. Only a command accepted
+by Rust changes the game. Keep costs and balance values in the
+[ruleset](../../engine/crates/aonw_content/src/ruleset/) and check
+[client responsibilities](../adr/0016-recipient-queries-and-ui-policy.md)
+when adding a new field.

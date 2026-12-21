@@ -1,6 +1,6 @@
 # ADR 0014: Shared gameplay decisions and local turn continuation
 
-- Status: Accepted, superseded by [ADR 0015](0015-unit-order-priority.md) only for the priority of orders in the selected unit's toolbar
+- Status: Accepted, superseded by [ADR 0015](0015-unit-order-priority.md) for toolbar priority and [ADR 0016](0016-recipient-queries-and-ui-policy.md) for end-turn presentation
 - Date: 2026-09-26
 - Implementation: Implemented
 
@@ -55,7 +55,7 @@ Engine behavior 3 identifies the corrected worker scoring and the new recipient
 projection hashes recorded in replays. Existing behavior-2 archives are rejected
 by the existing persistence identity check. The save/replay JSON schema and
 canonical command shapes are unchanged. Native Flutter artifacts
-must be rebuilt with the matching SDK. Godot has not been migrated to API 34.
+must be rebuilt with the matching SDK.
 
 ## Scope
 

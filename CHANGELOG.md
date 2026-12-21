@@ -4,8 +4,7 @@
 
 - Added the deterministic Rust engine, canonical content, save and replay
   contracts, AI, projections, local runtime, and Serverpod host boundary.
-- Added the Flutter and Flame client with the original AoNW visual composition,
-  atlas, map textures, camera controls, gamepad support, local play, and online
+- Added the Flutter and Flame client with a sprite atlas, map textures, camera controls, gamepad support, local play, and online
   multiplayer flows.
 - Added the Godot client and Terrain3D map workbench with canonical map loading,
   reference textures, editor tooling, and the shared engine extension.
