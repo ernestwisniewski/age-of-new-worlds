@@ -14,6 +14,14 @@ use super::{
 
 const ROTATION: Range<u64> = 0..5;
 const VALIDATION: Range<u64> = 20..30;
+const EXTRA_WORLDS: Range<u64> = 30..70;
+
+#[test]
+#[ignore = "160 Starter duels with fixed countries and independent position and turn order"]
+fn starter_openings() {
+    check_rotations(STARTER, EXTRA_WORLDS);
+    compare_orders(STARTER, Opening::SwapSeats, EXTRA_WORLDS, &[false]);
+}
 
 #[test]
 #[ignore = "80 simultaneous Starter matches with mirrored starting positions"]
@@ -24,8 +32,8 @@ fn paired_turn_order() {
 #[test]
 #[ignore = "80 simultaneous duels with independent seat, country and planning order changes"]
 fn rotated_duels() {
-    check_rotations();
     for map in [STARTER, DRAVONIA] {
+        check_rotations(map, ROTATION);
         compare_orders(map, Opening::SwapSeats, ROTATION, &[false, true]);
     }
 }
@@ -33,8 +41,8 @@ fn rotated_duels() {
 #[test]
 #[ignore = "80 simultaneous duels on fresh worlds with fixed countries"]
 fn validation_duels() {
-    check_rotations();
     for map in [STARTER, DRAVONIA] {
+        check_rotations(map, VALIDATION);
         compare_orders(map, Opening::SwapSeats, VALIDATION, &[false]);
     }
 }
@@ -126,7 +134,7 @@ impl Totals {
     ) -> serde_json::Value {
         let second = game.last_actor.as_str();
         let winner = game.outcome.winner_player_id().map(PlayerId::as_str);
-        let attacker = game.first_attacker.as_deref();
+        let attacker = game.events.first_attacker.as_deref();
         let first_start = if swap_starts { "player-2" } else { "player-1" };
         let poland = if swap_countries {
             "player-2"
@@ -145,6 +153,10 @@ impl Totals {
         json!({
             "seed": game.seed, "swappedStarts": swap_starts, "secondPlanner": second,
             "firstAttacker": attacker, "winner": winner, "turn": game.turn,
+            "firstAttackTurn": game.events.first_attack_turn,
+            "firstFortifyTurn": game.events.first_fortify_turn,
+            "firstSettlerLossTurn": game.events.first_settler_loss_turn,
+            "secondCityTurn": game.events.second_city_turn,
             "condition": format!("{:?}", game.outcome.condition()),
             "verifiedCommands": game.verified_commands,
         })
@@ -153,10 +165,15 @@ impl Totals {
 
 #[test]
 fn rotations_preserve_ai_seeds_and_world_generation() {
-    check_rotations();
+    for map in [STARTER, DRAVONIA] {
+        check_rotations(map, ROTATION.chain(VALIDATION));
+    }
 }
 
-fn check_rotations() {
+fn check_rotations(
+    (map_id, scenario_id, _): (&str, &str, usize),
+    offsets: impl Iterator<Item = u64>,
+) {
     let identity = |swap| {
         ai_match(
             2,
@@ -176,34 +193,31 @@ fn check_rotations() {
         assert_eq!(seat.country(), countries[index]);
         assert_eq!(other.country(), countries[1 - index]);
     }
-    for (map_id, scenario_id, _) in [STARTER, DRAVONIA] {
-        for offset in ROTATION.chain(VALIDATION) {
-            let world = |opening, identity| {
-                let (map, scenario, _) = load_scenario(map_id, scenario_id, offset, opening);
-                scenario
-                    .bootstrap_for_match(&map, RulesetDefinition::standard(), identity)
-                    .expect("generated duel")
-            };
-            let authored = world(Opening::Authored, &original);
-            let rotated = world(Opening::SwapSeats, &original);
-            assert_eq!(authored, world(Opening::Authored, &reversed));
-            assert_eq!(rotated, world(Opening::SwapSeats, &reversed));
-            assert_eq!(authored.economy(), rotated.economy());
-            assert_eq!(authored.artifacts(), rotated.artifacts());
-            assert_eq!(authored.units().len(), 4);
-            for unit in authored.units() {
-                let moved = rotated.unit(unit.id()).expect("same unit");
-                assert_eq!(moved.owner_player_id(), unit.owner_player_id());
-                let counterpart = authored
-                    .units()
-                    .iter()
-                    .find(|other| {
-                        other.kind() == unit.kind()
-                            && other.owner_player_id() != unit.owner_player_id()
-                    })
-                    .expect("matching unit on other seat");
-                assert_eq!(moved.position(), counterpart.position());
-            }
+    for offset in offsets {
+        let world = |opening, identity| {
+            let (map, scenario, _) = load_scenario(map_id, scenario_id, offset, opening);
+            scenario
+                .bootstrap_for_match(&map, RulesetDefinition::standard(), identity)
+                .expect("generated duel")
+        };
+        let authored = world(Opening::Authored, &original);
+        let rotated = world(Opening::SwapSeats, &original);
+        assert_eq!(authored, world(Opening::Authored, &reversed));
+        assert_eq!(rotated, world(Opening::SwapSeats, &reversed));
+        assert_eq!(authored.economy(), rotated.economy());
+        assert_eq!(authored.artifacts(), rotated.artifacts());
+        assert_eq!(authored.units().len(), 4);
+        for unit in authored.units() {
+            let moved = rotated.unit(unit.id()).expect("same unit");
+            assert_eq!(moved.owner_player_id(), unit.owner_player_id());
+            let counterpart = authored
+                .units()
+                .iter()
+                .find(|other| {
+                    other.kind() == unit.kind() && other.owner_player_id() != unit.owner_player_id()
+                })
+                .expect("matching unit on other seat");
+            assert_eq!(moved.position(), counterpart.position());
         }
     }
 }

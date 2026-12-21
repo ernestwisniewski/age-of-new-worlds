@@ -12,6 +12,8 @@ use aonw_domain::{
 };
 use aonw_local_runtime::{LocalRuntime, OpenSession};
 
+#[path = "packaged_ai_start/duel_events.rs"]
+mod duel_events;
 #[path = "packaged_ai_start/full_matches.rs"]
 mod full_matches;
 #[path = "packaged_ai_start/starter_order.rs"]
