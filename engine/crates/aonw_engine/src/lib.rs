@@ -7,9 +7,9 @@
 
 /// Durable behavior identity shared by local archives and server replay.
 ///
-/// Behavior 6 bases unit supply on city food after population upkeep.
+/// Behavior 7 preserves qualifying victory streaks across sequential turn handoffs.
 pub const ENGINE_BEHAVIOR_FINGERPRINT: &str =
-    concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-6");
+    concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-7");
 
 mod application;
 mod artifact;

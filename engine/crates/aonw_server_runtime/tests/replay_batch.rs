@@ -277,7 +277,7 @@ fn replay_rejects_previous_behavior_before_decoding_the_checkpoint() {
         replay_server_batch_dto(&fixture.world, input.clone()),
         Err(ServerBoundaryError::InvalidCanonicalState(_))
     ));
-    input.behavior_fingerprint = "aonw-engine/0.1.0/behavior-5".to_owned();
+    input.behavior_fingerprint = "aonw-engine/0.1.0/behavior-6".to_owned();
     assert_eq!(
         replay_server_batch_dto(&fixture.world, input),
         Err(ServerBoundaryError::ReplayMismatch)
