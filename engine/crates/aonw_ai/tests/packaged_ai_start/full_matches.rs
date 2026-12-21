@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 
 use aonw_ai::{AiProfile, StrategicAssessment, StrategicPlanner};
 use aonw_content::{MapDefinition, RulesetDefinition};
-use aonw_domain::{MatchIdentity, MatchRules, PaceProfile, PlayerId, TurnMode};
+use aonw_domain::{MatchIdentity, MatchRules, PaceProfile, PlayerId, TurnMode, UnitKind};
 use aonw_local_runtime::{AiRuntimeProfile, LocalRuntime, TurnCommandRequest};
 use serde_json::{Value, json};
 
@@ -210,9 +210,17 @@ fn checkpoint(runtime: &mut LocalRuntime, identity: &MatchIdentity) -> Vec<Value
             .expect("player view");
         let view = runtime.snapshot().expect("own snapshot");
         let empire = StrategicAssessment::from_snapshot(&view, AiProfile::default()).empire();
+        let own = view
+            .units()
+            .iter()
+            .filter(|unit| unit.owner_player_id() == player.id());
+        let merchants = own.clone().filter(|unit| unit.kind() == UnitKind::Merchant);
+        let routed = merchants
+            .clone()
+            .filter_map(|unit| unit.owned_details()?.merchant_trade_route());
         players.push(json!({
             "cities": empire.city_count(), "population": empire.population(),
-            "units": view.units().iter().filter(|u| u.owner_player_id() == player.id()).count(),
+            "units": own.count(), "merchants": merchants.count(), "routedMerchants": routed.count(),
             "military": empire.military_count(), "gold": view.economy().gold(),
             "techs": view.research().completed_technologies().len(),
         }));
