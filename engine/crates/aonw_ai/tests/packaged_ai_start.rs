@@ -19,9 +19,10 @@ mod starter_order;
 
 const STARTER: (&str, &str, usize) = ("aonw2_starter", "aonw2_local_duel", 2);
 
+const DRAVONIA: (&str, &str, usize) = ("dravonia", "dravonia_local", 4);
 const MAPS: [(&str, &str, usize); 5] = [
     STARTER,
-    ("dravonia", "dravonia_local", 4),
+    DRAVONIA,
     ("myranth", "myranth_local", 3),
     ("terenos", "terenos_local", 3),
     ("verdantia", "verdantia_local", 4),
@@ -36,13 +37,19 @@ fn each_ai_seat_founds_a_city_and_starts_production() {
     }
 }
 
-fn open_game(
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Opening {
+    Authored,
+    SwapCoordinates,
+    SwapSeats,
+}
+
+fn load_scenario(
     map_id: &str,
     scenario_id: &str,
-    identity: &MatchIdentity,
     seed_offset: u64,
-    swap_starts: bool,
-) -> (LocalRuntime, MapDefinition, u64) {
+    opening: Opening,
+) -> (MapDefinition, ScenarioDefinition, u64) {
     let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../clients/aonw_flutter/assets");
     let map_bytes = fs::read(assets.join(format!("maps/{map_id}/map.json"))).expect("map");
     let scenario_bytes =
@@ -51,18 +58,33 @@ fn open_game(
         serde_json::from_slice(&scenario_bytes).expect("scenario JSON");
     let seed = document["startSeed"].as_u64().expect("map seed") + seed_offset;
     document["startSeed"] = seed.into();
-    if swap_starts {
-        assert_eq!(map_id, STARTER.0);
-        swap_starter_positions(&mut document);
+    match opening {
+        Opening::Authored => {}
+        // Preserve the original benchmark, including its settler generation order.
+        Opening::SwapCoordinates => swap_fields(&mut document, ["col", "row"]),
+        // Resources are generated in settler array order. Keep coordinates in
+        // place and change who owns each start without changing the map.
+        Opening::SwapSeats => swap_fields(&mut document, ["id", "ownerPlayerId"]),
     }
     let scenario_bytes = serde_json::to_vec(&document).expect("seeded scenario");
     let map = MapDocument::from_json(&map_bytes).expect("decode map");
     let rules = RulesetDefinition::standard();
     let scenario = ScenarioDefinition::from_json(&scenario_bytes, map.map(), rules)
         .expect("decode starting units");
+    (map.map().clone(), scenario, seed)
+}
+
+fn open_game(
+    map_id: &str,
+    scenario_id: &str,
+    identity: &MatchIdentity,
+    seed_offset: u64,
+    opening: Opening,
+) -> (LocalRuntime, MapDefinition, u64) {
+    let (map, scenario, seed) = load_scenario(map_id, scenario_id, seed_offset, opening);
     let request = OpenSession::from_scenario_with_match(
-        map.map().clone(),
-        rules.clone(),
+        map.clone(),
+        RulesetDefinition::standard().clone(),
         &scenario,
         identity.participants()[0].id().clone(),
         identity.clone(),
@@ -71,13 +93,11 @@ fn open_game(
     .expect("prepare AI match with fog");
     let mut runtime = LocalRuntime::default();
     runtime.open(request).expect("start match");
-    (runtime, map.map().clone(), seed)
+    (runtime, map, seed)
 }
 
-// Exchange only the authored coordinates, keeping ownership, IDs and roster order.
-fn swap_starter_positions(document: &mut serde_json::Value) {
+fn swap_fields(document: &mut serde_json::Value, fields: [&str; 2]) {
     let units = document["initialUnits"].as_array_mut().expect("duel units");
-    assert_eq!(units.len(), 4);
     for kind in ["warrior", "settler"] {
         let seat = |id: &str| {
             units
@@ -87,15 +107,15 @@ fn swap_starter_positions(document: &mut serde_json::Value) {
         };
         let indices = [seat("player-1"), seat("player-2")];
         let [first, second] = units.get_disjoint_mut(indices).expect("distinct seats");
-        for axis in ["col", "row"] {
-            std::mem::swap(&mut first[axis], &mut second[axis]);
+        for field in fields {
+            std::mem::swap(&mut first[field], &mut second[field]);
         }
     }
 }
 
 fn play_opening(map_id: &str, scenario_id: &str, seats: usize, mode: TurnMode) {
-    let identity = ai_match(seats, mode, MatchRules::default(), false);
-    let (mut runtime, _, _) = open_game(map_id, scenario_id, &identity, 0, false);
+    let identity = ai_match(seats, mode, MatchRules::default(), false, false);
+    let (mut runtime, _, _) = open_game(map_id, scenario_id, &identity, 0, Opening::Authored);
     let budget = NonZeroU32::new(128).expect("positive command budget");
 
     // Founding takes one round. The planner must then see its new city and
@@ -128,8 +148,14 @@ fn play_opening(map_id: &str, scenario_id: &str, seats: usize, mode: TurnMode) {
     }
 }
 
-fn ai_match(seats: usize, mode: TurnMode, rules: MatchRules, human_first: bool) -> MatchIdentity {
-    let countries = if human_first {
+fn ai_match(
+    seats: usize,
+    mode: TurnMode,
+    rules: MatchRules,
+    human_first: bool,
+    swap_countries: bool,
+) -> MatchIdentity {
+    let mut countries = if human_first {
         [
             PlayerCountry::Poland,
             PlayerCountry::Japan,
@@ -144,6 +170,9 @@ fn ai_match(seats: usize, mode: TurnMode, rules: MatchRules, human_first: bool) 
             PlayerCountry::France,
         ]
     };
+    if swap_countries {
+        countries.swap(0, 1);
+    }
     let players = countries
         .into_iter()
         .take(seats)

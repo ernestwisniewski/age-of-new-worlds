@@ -53,7 +53,7 @@ COMPOSE_PROFILE = $(COMPOSE) $(COMPOSE_PROFILE_FILES) --profile "$(PROFILE)"
 
 .PHONY: \
 	help toolchain-check bootstrap dependencies \
-	bootstrap-start test-start test-start-online test-reference-start test-reference-matches test-full-matches test-starter-order test-m2-visuals test-reference-m2 start-assets-test flutter-release-config-check \
+	bootstrap-start test-start test-start-online test-reference-start test-reference-matches test-full-matches test-starter-order test-start-rotation test-m2-visuals test-reference-m2 start-assets-test flutter-release-config-check \
 	web-setup engine-web-build build-web run-web test-web web-runner-test \
 	flutter-client-dependencies flutter-client-format-check \
 	flutter-client-analyze flutter-client-test flutter-client-map-contract-test \
@@ -99,6 +99,9 @@ test-full-matches:
 
 test-starter-order:
 	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start starter_order::paired_turn_order -- --exact --ignored --nocapture
+
+test-start-rotation:
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start starter_order::rotated_duels -- --exact --ignored --nocapture
 
 REFERENCE_SEEDS ?= 1001 1002 1003 1004 1005
 test-reference-matches:
@@ -198,6 +201,7 @@ help:
 	@echo "  make test-reference-start      Test the pinned archive in a temporary directory"
 	@echo "  make test-full-matches         Run 25 Rust matches with save and replay verification"
 	@echo "  make test-starter-order        Compare both AI planning orders in 40 Starter pairs"
+	@echo "  make test-start-rotation       Rotate countries, starts and AI order on Starter and Dravonia"
 	@echo "  make test-reference-matches    Simulate both turn modes in the pinned Dart archive"
 	@echo "  make bootstrap                 Install locked dependencies and Serverpod CLI"
 	@echo "  make engine-quality-check      Run the engine quality gate"
