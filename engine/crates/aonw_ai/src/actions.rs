@@ -1,4 +1,4 @@
-mod garrison;
+pub(crate) mod garrison;
 
 use core::cmp::Ordering;
 
@@ -130,6 +130,7 @@ fn visit_legal_move_candidates(
     let revision = snapshot.stamp().revision.get();
     for unit in snapshot.units().iter().filter(|unit| {
         needs_destination(unit)
+            && unit.carried_artifact_id().is_none()
             && !moved.contains(unit.id())
             && (!tactical_only || crate::strategy::is_military(unit.kind()))
     }) {

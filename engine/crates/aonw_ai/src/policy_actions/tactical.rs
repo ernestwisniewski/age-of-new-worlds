@@ -133,6 +133,7 @@ pub(super) fn combat_command(
     let mut targets = BTreeMap::new();
     for unit in snapshot.units().iter().filter(|unit| {
         unit.owner_player_id() == actor
+            && unit.carried_artifact_id().is_none()
             && unit.movement_units() > 0
             && unit.posture() == UnitPosture::Active
     }) {
@@ -232,10 +233,13 @@ pub(super) fn movement_command(
 pub(super) fn logistics_command(
     runtime: &mut LocalRuntime,
     snapshot: &PlayerViewSnapshot,
+    moved: &crate::actions::MovedUnits,
 ) -> Result<Option<PlannedCommand>, RuntimeError> {
     let revision = snapshot.stamp().revision.get();
     for unit in snapshot.units().iter().filter(|unit| {
         crate::actions::needs_destination(unit)
+            && unit.carried_artifact_id().is_none()
+            && !moved.contains(unit.id())
             && unit.posture() == UnitPosture::Active
             && matches!(unit.kind(), UnitKind::Scout | UnitKind::Merchant)
     }) {
