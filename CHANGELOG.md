@@ -2,6 +2,12 @@
 
 ## 0.1.0 - Unreleased
 
+- AI players reserve defenders, coordinate attacks and let wounded units
+  recover. Scouts retrieve artifacts and bring them to available city storage.
+- Cities account for units already in production. Merchants prefer new links,
+  and AI players can exchange or buy iron and horses to equip reinforcements.
+- Combat retreats clear displaced movement paths. Merchants keep their orders
+  when an enemy blocks their arrival during turn settlement.
 - Cities retain building bonuses as they grow. The city panel includes
   automatically worked fields, and residents account for improvements.
 - Unit supply accounts for food upkeep. Imported horses and iron unlock

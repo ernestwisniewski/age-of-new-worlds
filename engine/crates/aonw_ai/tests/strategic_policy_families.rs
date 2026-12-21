@@ -37,6 +37,8 @@ mod profiles;
 mod projects;
 #[path = "strategic_policy_families/recovery.rs"]
 mod recovery;
+#[path = "strategic_policy_families/trade.rs"]
+mod trade;
 
 #[test]
 fn policy_accepts_an_incoming_diplomatic_proposal_first() {

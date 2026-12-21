@@ -20,17 +20,50 @@ check the full work list before submitting.
 ## AI turns
 
 The [planner](../../engine/crates/aonw_ai/src/policy.rs) uses the engine's
-work classification to leave active routes and automation alone. During
-one bounded turn request it chooses at most one movement destination
-per unit. Even if fog hides an obstruction and no step occurs, the planner
-can still order other units or attack. A player can redirect a merchant
-manually.
+work classification to preserve active routes. During one bounded turn
+request it chooses at most one movement destination per unit, including
+the start of auto-exploration. Even if fog hides an obstruction and no step
+occurs, the planner can still order other units or attack. A player can
+redirect a merchant manually.
 
 The set of issued destinations lasts for one request. A caller that
 receives an incomplete turn must handle that result. Repeating very
 small requests starts a fresh plan each time. The
 [full matches](../parity/full-matches.md) use the Flutter limit of 256
 commands in a single request.
+
+### Defense and recovery
+
+The [garrison planner](../../engine/crates/aonw_ai/src/actions/garrison.rs)
+keeps one ground defender near a lone city. Larger empires recall a guard
+when a visible military unit comes within two hexes or threatens the city
+directly. The closest eligible unit covers the city. Other units can advance.
+A military unit entering visible attack range needs movement left to act.
+
+[Combat decisions](../../engine/crates/aonw_ai/src/policy_actions/tactical.rs)
+use legal attack previews. The planner considers direct threats to cities,
+the combined minimum damage allies can deal and the risk of losing an
+attacker to retaliation. It issues one attack and checks the new position
+before choosing the next one.
+
+At half health or less, a [wounded unit](../../engine/crates/aonw_ai/src/policy_actions/recovery.rs)
+can withdraw to a visible safe hex, favoring a route toward home. A defender
+inside its city stays. The planner uses [fortification](combat-preview.md#healing)
+to recover and releases the unit at full health.
+
+### Artifacts and trade routes
+
+Between exploration legs a scout can approach a visible artifact. The
+[artifact planner](../../engine/crates/aonw_ai/src/policy_actions/artifacts.rs)
+checks the path again each turn and returns the carrier to a city with free
+storage. A guard may step aside for an adjacent carrier when the city is
+safe. The carrier waits if all stores are full.
+
+Merchants favor links with fewer active routes. The two directions of a
+cyclic route count as one link. Estimated travel time and cost break ties.
+If another player blocks arrival during settlement, the merchant keeps its
+order and retries on a later turn. [Resource agreements](strategic-resource-economy.md)
+are independent of merchant movement.
 
 ## Orders on the selected unit
 

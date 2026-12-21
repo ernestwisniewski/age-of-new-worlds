@@ -76,6 +76,12 @@ pub(super) fn production_command(
                     .max_by_key(rank)
             ),
         };
+        if target.target() == CityProductionTarget::Unit(UnitKind::Warrior)
+            && let Some(command) =
+                super::trade::reinforcement(runtime, snapshot, city.id(), &options)?
+        {
+            return Ok(Some(command));
+        }
         let resource_option_index = unit_resource_option_index(target.target(), &options);
         let request = production_request(
             revision,
