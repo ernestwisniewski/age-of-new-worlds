@@ -94,3 +94,36 @@ fn a_unit_with_spare_movement_does_not_pace_between_two_hexes() {
     assert_eq!(view.units()[0].col(), 1);
     assert!(view.units()[0].movement_units() > 0);
 }
+
+#[test]
+fn closing_on_a_ready_enemy_requires_movement_left_to_attack() {
+    // At range two the only step puts the warrior in melee range. Spending
+    // the last movement point would give the opponent the first strike.
+    for (points, expected) in [
+        (1, PlannedCommandFamily::Turn),
+        (2, PlannedCommandFamily::Movement),
+    ] {
+        let world = World::new("ai-policy-first-strike", 3, 1);
+        let warrior = Unit::builder(
+            UnitId::new("warrior").expect("unit id"),
+            world.actor.clone(),
+            UnitKind::Warrior,
+            "warrior",
+            HexCoord::new(0, 0),
+            MovementUnits::checked_from_whole_points(points).expect("movement"),
+        )
+        .build()
+        .expect("warrior");
+        let opponent = unit(
+            "opponent",
+            &world.foreign,
+            UnitKind::Warrior,
+            HexCoord::new(2, 0),
+        );
+        let state = world
+            .state([warrior, opponent], [])
+            .try_build()
+            .expect("state");
+        assert_family_executes(world, state, expected);
+    }
+}

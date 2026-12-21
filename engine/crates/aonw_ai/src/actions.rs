@@ -102,6 +102,12 @@ fn visit_legal_move_candidates(
     mut visit: impl FnMut(MoveCandidate),
 ) -> Result<(), RuntimeError> {
     let recipient = snapshot.recipient_player_id();
+    let threatened = snapshot
+        .units()
+        .iter()
+        .flat_map(PlayerUnitView::threatened_hexes)
+        .copied()
+        .collect::<std::collections::BTreeSet<_>>();
     let known_opponents = snapshot
         .units()
         .iter()
@@ -138,6 +144,14 @@ fn visit_legal_move_candidates(
             .iter()
             .filter(|tile| tile.coordinate != origin)
         {
+            // Combat is reconsidered after a move. Do not spend the last
+            // point entering an exposed hex, or send a civilian into one.
+            if threatened.contains(&tile.coordinate)
+                && (tile.cost >= reachable.available_movement
+                    || !crate::strategy::is_military(unit.kind()))
+            {
+                continue;
+            }
             visit(MoveCandidate {
                 request: MoveUnitRequest {
                     expected_revision: revision,
