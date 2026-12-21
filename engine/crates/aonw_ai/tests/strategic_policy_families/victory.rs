@@ -238,3 +238,80 @@ fn an_adjacent_site_does_not_draw_the_last_guard_out_of_the_city() {
         .expect("state");
     assert_family_executes(world, state, PlannedCommandFamily::Turn);
 }
+
+#[test]
+fn the_guard_protects_the_completed_collection_until_the_hold_finishes() {
+    let world = game(1);
+    let at = HexCoord::new(4, 0);
+    let museum = producing_city("archive", &world.actor, at);
+    let outer = producing_city("other", &world.actor, HexCoord::new(0, 0));
+    let stored = relic(
+        "mask",
+        WorldArtifactType::ProphetMask,
+        WorldArtifactLocation::Stored(museum.id().clone()),
+    );
+    let guard = unit("guard", &world.actor, UnitKind::Warrior, at);
+    let lure = unit(
+        "lure",
+        &world.foreign,
+        UnitKind::Settler,
+        HexCoord::new(10, 0),
+    );
+    let state = world
+        .state([guard, lure], [museum, outer])
+        .with_artifacts([stored])
+        .try_build()
+        .expect("state");
+    assert_family_executes(world, state, PlannedCommandFamily::Turn);
+}
+
+#[test]
+fn reaching_the_land_threshold_recalls_defenders_before_the_first_hold() {
+    let mut world = World::new("ai-dominates", 16, 1);
+    let rules = VictoryRules::try_new(
+        false,
+        true,
+        aonw_domain::RuleNumber::new("12.5").expect("threshold"),
+        5,
+        true,
+        Some(40),
+        None,
+        false,
+        1,
+        1,
+    )
+    .expect("victory");
+    world.identity = MatchIdentity::try_new(
+        MatchRules::new(GameLengthConfig::default(), rules, BTreeMap::new()),
+        world.identity.participants().iter().cloned(),
+        GameMode::HotSeat,
+    )
+    .expect("identity");
+    let at = HexCoord::new(4, 0);
+    let capital = producing_city("capital", &world.actor, at);
+    let outpost = producing_city("outpost", &world.actor, HexCoord::new(7, 0));
+    let guard = unit("guard", &world.actor, UnitKind::Warrior, at);
+    let reserve = unit(
+        "reserve",
+        &world.actor,
+        UnitKind::Warrior,
+        HexCoord::new(8, 0),
+    );
+    let lure = unit(
+        "lure",
+        &world.foreign,
+        UnitKind::Settler,
+        HexCoord::new(14, 0),
+    );
+    let state = world
+        .state([guard, reserve, lure], [capital, outpost])
+        .try_build()
+        .expect("state");
+    let mut runtime = start(&world, state);
+    let plan = profiled_plan(&mut runtime, AiProfile::default());
+    let PlannedCommand::MoveUnit(request) = plan.command() else {
+        panic!("recall the reserve")
+    };
+    assert_eq!(request.unit_id.as_str(), "reserve");
+    assert_eq!(request.target, HexCoord::new(7, 0));
+}
