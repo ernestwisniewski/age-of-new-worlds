@@ -15,7 +15,7 @@
     },
     "normal": {
       "normalizedScoreBasisPoints": 10000,
-      "qualityGuardedSelections": 5,
+      "qualityGuardedSelections": 4,
       "searchIterations": 48,
       "tacticalSearches": 6,
       "vsRandom": {"wins": 39, "draws": 9, "losses": 0},
@@ -24,7 +24,7 @@
     },
     "hard": {
       "normalizedScoreBasisPoints": 10000,
-      "qualityGuardedSelections": 5,
+      "qualityGuardedSelections": 4,
       "searchIterations": 96,
       "tacticalSearches": 6,
       "vsRandom": {"wins": 39, "draws": 9, "losses": 0},
@@ -33,7 +33,7 @@
     },
     "veryHard": {
       "normalizedScoreBasisPoints": 10000,
-      "qualityGuardedSelections": 5,
+      "qualityGuardedSelections": 4,
       "searchIterations": 192,
       "tacticalSearches": 6,
       "vsRandom": {"wins": 39, "draws": 9, "losses": 0},

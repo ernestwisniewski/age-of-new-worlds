@@ -88,7 +88,7 @@ pub(super) fn movement_command(
             AiTacticalStrategy::Mcts => {
                 if let Some(budget) = profile.tactical_budget() {
                     return match MctsPlanner::new(profile.search_seed(snapshot.turn()), budget)
-                        .plan_for_turn(runtime, moved)?
+                        .plan_for_turn(runtime, Some(moved))?
                     {
                         MctsPlanningOutcome::Planned(plan) => {
                             let evidence = crate::TacticalSearchEvidence::new(

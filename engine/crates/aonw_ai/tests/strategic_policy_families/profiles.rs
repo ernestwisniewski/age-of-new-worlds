@@ -72,6 +72,9 @@ fn hard_profile_uses_bounded_search_only_under_visible_hostile_pressure() {
     let evidence = hard_plan.tactical_search().expect("hard tactical search");
     assert_eq!(evidence.budget().iterations(), 16);
     assert_eq!(evidence.stats().iterations(), 16);
+    // The only friendly unit cannot move again deeper in the same branch.
+    assert_eq!(evidence.stats().max_depth_reached(), 1);
+    assert_eq!(evidence.stats().rollout_commands(), 0);
     assert_ne!(evidence.fingerprint().as_bytes(), &[0; 32]);
 }
 

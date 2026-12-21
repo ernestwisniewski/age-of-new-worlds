@@ -5,7 +5,7 @@ use aonw_local_runtime::{LocalRuntime, MoveUnitRequest, PlayerViewSnapshot, Runt
 
 use crate::{
     AiRng, PlanningBudget,
-    actions::{bounded_tactical_move_candidates, compare_move_requests},
+    actions::{MovedUnits, bounded_tactical_move_candidates, compare_move_requests},
     rng::draw_index,
 };
 
@@ -83,13 +83,15 @@ pub(crate) struct SearchResult {
 
 pub(crate) fn search(
     runtime: &LocalRuntime,
-    recipient: &PlayerId,
-    initial_movement: u64,
+    root: &PlayerViewSnapshot,
+    moved: Option<&MovedUnits>,
     budget: PlanningBudget,
     root_actions: Vec<MoveUnitRequest>,
     rng: &mut AiRng,
     draws: &mut Vec<u32>,
 ) -> Result<SearchResult, RuntimeError> {
+    let recipient = root.recipient_player_id();
+    let initial_movement = owned_movement(root, recipient);
     let mut nodes = vec![SearchNode::root(root_actions)];
     let mut stats = MctsSearchStats::default();
     let simulation_template = runtime.simulation_clone();
@@ -97,6 +99,7 @@ pub(crate) fn search(
         let mut simulation = simulation_template.clone();
         let iteration = run_iteration(
             &mut simulation,
+            moved,
             recipient,
             initial_movement,
             budget,
@@ -163,6 +166,7 @@ struct IterationResult {
 #[allow(clippy::too_many_arguments)]
 fn run_iteration(
     simulation: &mut LocalRuntime,
+    already_moved: Option<&MovedUnits>,
     recipient: &PlayerId,
     initial_movement: u64,
     budget: PlanningBudget,
@@ -171,12 +175,15 @@ fn run_iteration(
     draws: &mut Vec<u32>,
     stats: &mut MctsSearchStats,
 ) -> Result<IterationResult, RuntimeError> {
+    // Standalone search permits multi-step plans. Inside a strategic turn
+    // every simulated branch must respect the same one-destination rule.
+    let mut moved = already_moved.cloned().unwrap_or_default();
     let mut node = 0;
     let mut depth = 0;
     let mut rejected = false;
 
     while depth < budget.max_depth() {
-        cache_actions(simulation, node, nodes, budget)?;
+        cache_actions(simulation, node, nodes, budget, &moved)?;
         let can_expand = nodes.len() < usize::try_from(budget.max_nodes()).unwrap_or(usize::MAX);
         if can_expand
             && nodes[node]
@@ -188,6 +195,9 @@ fn run_iteration(
             if !execute_move(simulation, &command, stats)? {
                 rejected = true;
                 break;
+            }
+            if already_moved.is_some() {
+                moved.insert(command.unit_id.clone());
             }
             let child = nodes.len();
             nodes.push(SearchNode::child(node, command));
@@ -209,6 +219,9 @@ fn run_iteration(
             rejected = true;
             break;
         }
+        if already_moved.is_some() {
+            moved.insert(command.unit_id);
+        }
         node = child;
         depth += 1;
     }
@@ -218,7 +231,7 @@ fn run_iteration(
         let candidates = bounded_tactical_move_candidates(
             simulation,
             &snapshot,
-            &crate::actions::MovedUnits::new(),
+            &moved,
             usize::try_from(budget.max_nodes() - 1).unwrap_or(usize::MAX),
         )?;
         let Some(maximum) = NonZeroUsize::new(candidates.len()) else {
@@ -228,6 +241,9 @@ fn run_iteration(
         if !execute_move(simulation, candidates[selected].request(), stats)? {
             rejected = true;
             break;
+        }
+        if already_moved.is_some() {
+            moved.insert(candidates[selected].request().unit_id.clone());
         }
         stats.rollout_commands += 1;
         depth += 1;
@@ -255,6 +271,7 @@ fn cache_actions(
     node: usize,
     nodes: &mut [SearchNode],
     budget: PlanningBudget,
+    moved: &MovedUnits,
 ) -> Result<(), RuntimeError> {
     if nodes[node].untried.is_some() {
         return Ok(());
@@ -264,7 +281,7 @@ fn cache_actions(
         bounded_tactical_move_candidates(
             simulation,
             &snapshot,
-            &crate::actions::MovedUnits::new(),
+            moved,
             usize::try_from(budget.max_nodes() - 1).unwrap_or(usize::MAX),
         )?
         .into_iter()
@@ -331,7 +348,7 @@ fn evaluate(
     Ok(to_i64(spent) * 1_000 + proximity)
 }
 
-pub(crate) fn owned_movement(snapshot: &PlayerViewSnapshot, recipient: &PlayerId) -> u64 {
+fn owned_movement(snapshot: &PlayerViewSnapshot, recipient: &PlayerId) -> u64 {
     snapshot
         .units()
         .iter()
