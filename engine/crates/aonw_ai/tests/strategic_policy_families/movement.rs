@@ -248,3 +248,61 @@ fn an_exposed_city_recalls_a_guard_even_when_another_city_is_safe() {
     assert!(request.target.distance_to(home) <= 1);
     assert!(plan.execute(&mut runtime).expect("execute").is_accepted());
 }
+
+#[test]
+fn a_settler_approaches_an_open_site_from_either_side() {
+    for (capital, origin) in [(0, 1), (6, 5)] {
+        let target = settler_step(capital, origin, None);
+        assert_eq!(target.distance_to(HexCoord::new(3, 1)), 1);
+    }
+}
+
+#[test]
+fn an_unknown_ring_does_not_reveal_a_foreign_city_or_attract_a_settler() {
+    let empty = settler_step(0, 1, Some(false));
+    let occupied = settler_step(0, 1, Some(true));
+    assert_eq!(empty, occupied);
+    assert_ne!(empty, settler_step(0, 1, None));
+}
+
+fn settler_step(capital: i32, origin: i32, hidden_city: Option<bool>) -> HexCoord {
+    use super::profiles::profiled_plan;
+    use aonw_ai::{AiProfile, PlannedCommand};
+
+    let world = World::new("ai-policy-settler", 7, 3);
+    let home = producing_city("home", &world.actor, HexCoord::new(capital, 1));
+    let mut cities = vec![home];
+    if hidden_city == Some(true) {
+        cities.push(city("foreign", &world.foreign, HexCoord::new(3, 0)));
+    }
+    let founder = unit(
+        "settler",
+        &world.actor,
+        UnitKind::Settler,
+        HexCoord::new(origin, 1),
+    )
+    .after_turn_movement_reset(MovementUnits::new(MovementUnits::PER_POINT));
+    let visible = (0..=6)
+        .flat_map(|col| (0..3).map(move |row| HexCoord::new(col, row)))
+        .filter(|at| hidden_city.is_none() || (at.col() <= 4 && *at != HexCoord::new(3, 0)));
+    let state = world
+        .state([founder], cities)
+        .with_fog_of_war(actor_fog(&world, visible.clone(), visible))
+        .try_build()
+        .expect("state");
+    let mut runtime = LocalRuntime::default();
+    runtime
+        .open(OpenSession::from_state(
+            world.map,
+            world.rules,
+            state,
+            world.actor,
+        ))
+        .expect("open");
+    let plan = profiled_plan(&mut runtime, AiProfile::default());
+    let PlannedCommand::MoveUnit(request) = plan.command() else {
+        panic!("move to site")
+    };
+    assert!(plan.execute(&mut runtime).expect("move").is_accepted());
+    request.target
+}

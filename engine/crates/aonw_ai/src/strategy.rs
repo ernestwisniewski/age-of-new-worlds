@@ -1,5 +1,5 @@
 use aonw_domain::{CityProductionTarget, DiplomaticRelationStatus, TroopKind, UnitKind};
-use aonw_local_runtime::PlayerViewSnapshot;
+use aonw_local_runtime::{PlayerUnitView, PlayerViewSnapshot};
 
 use crate::{AiProfile, UtilityWeights};
 
@@ -197,14 +197,7 @@ impl StrategicAssessment {
                 continue;
             }
             deployed.include(unit.kind());
-            if unit.kind() == UnitKind::Commander
-                && unit.owned_details().is_some_and(|details| {
-                    details
-                        .army()
-                        .iter()
-                        .any(|troop| troop.kind() == TroopKind::Settler)
-                })
-            {
+            if unit.kind() == UnitKind::Commander && is_founder(unit) {
                 deployed.founders += 1;
             }
         }
@@ -292,6 +285,17 @@ impl StrategicAssessment {
     pub const fn primary_goal(&self) -> GoalPriority {
         self.goals[0]
     }
+}
+
+pub(crate) fn is_founder(unit: &PlayerUnitView) -> bool {
+    unit.kind() == UnitKind::Settler
+        || (unit.kind() == UnitKind::Commander
+            && unit.owned_details().is_some_and(|details| {
+                details
+                    .army()
+                    .iter()
+                    .any(|troop| troop.kind() == TroopKind::Settler)
+            }))
 }
 
 pub(crate) const fn is_military(kind: UnitKind) -> bool {

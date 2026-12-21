@@ -42,6 +42,7 @@ macro_rules! some_or_continue {
 mod artifacts;
 mod economy;
 mod recovery;
+mod settlement;
 mod tactical;
 mod trade;
 
@@ -110,6 +111,9 @@ pub(crate) fn next_policy_command(
         return Ok(PolicyDecision::direct(command));
     }
     if let Some(command) = logistics_command(runtime, snapshot, moved)? {
+        return Ok(PolicyDecision::direct(command));
+    }
+    if let Some(command) = settlement::movement(runtime, snapshot, moved)? {
         return Ok(PolicyDecision::direct(command));
     }
     if let Some(decision) = movement_command(runtime, snapshot, assessment, profile, moved)? {
@@ -291,7 +295,7 @@ fn founding_command(
     let revision = snapshot.stamp().revision.get();
     for unit in snapshot.units().iter().filter(|unit| {
         unit.owner_player_id() == actor
-            && matches!(unit.kind(), UnitKind::Settler | UnitKind::Commander)
+            && crate::strategy::is_founder(unit)
             && unit.posture() == UnitPosture::Active
     }) {
         let result = runtime_result!(optional_query(
