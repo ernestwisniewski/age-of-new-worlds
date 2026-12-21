@@ -1,5 +1,7 @@
 # Victory progress and starting positions
 
+See the [subsequent Starter trials](starter-openings.md) for a larger sample.
+
 On 21 December 2026 the planner at `e152eba3` completed all 265 runs in
 four local suites. Replay verification covered 431,463 commands. The
 suites share openings, so the counts describe these test cases only.

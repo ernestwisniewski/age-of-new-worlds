@@ -42,15 +42,27 @@ and respects existing movement orders. The engine checks founding
 again at the new location. An incomplete ring never blocks a legal
 founding at the unit's current position.
 
+A narrow site can have only one free neighbor. When the initial options
+fall short, the AI extends the draft through the engine's founding preview.
+The preview can disclose a connected second ring. The planner submits
+only a complete selection. When a founder falls back to ordinary movement,
+the AI rejects destinations within two hexes of a visible military unit,
+even after that unit has spent its movement. It also avoids the unit's
+currently reported attack range.
+
 ### Defense and recovery
 
 The [garrison planner](../../engine/crates/aonw_ai/src/actions/garrison.rs)
-keeps one ground defender near a lone city. Larger empires recall a guard
+assigns a ground defender to the first city while the settler is still
+founding it. A lone city keeps its guard. Larger empires recall a guard
 when a visible military unit comes within two hexes or threatens the city
 directly. When an empire reaches the domination threshold it covers its
 cities throughout the hold. A complete cultural collection calls guards
 to the cities storing artifacts. Threatened cities get priority. The closest
-eligible unit covers each post. Other units can advance.
+eligible unit covers each post. A stationary guard can hold its own center.
+Away from it, a fortified or spent unit cannot take the job from a ready
+reserve. An active unit already moved by the planner remains eligible
+for the rest of that request, so one approach need not recall every reserve.
 A military unit entering visible attack range needs movement left to act.
 
 [Combat decisions](../../engine/crates/aonw_ai/src/policy_actions/tactical.rs)

@@ -11,7 +11,7 @@ use aonw_domain::{
 use aonw_local_runtime::{AiRuntimeProfile, LocalRuntime, SessionStamp, TurnCommandRequest};
 use serde_json::{Value, json};
 
-use super::{MAPS, Opening, ai_match, open_game};
+use super::{MAPS, Opening, ai_match, duel_events::DuelEvents, open_game};
 
 #[test]
 #[ignore = "full matches on all five maps"]
@@ -61,7 +61,7 @@ pub(super) struct Finish {
     pub(super) seed: u64,
     pub(super) turn: u32,
     pub(super) outcome: GameOutcome,
-    pub(super) first_attacker: Option<String>,
+    pub(super) events: DuelEvents,
     pub(super) verified_commands: u64,
 }
 
@@ -88,7 +88,7 @@ pub(super) fn play_match(
             (false, opening, swap_countries, reverse_order)
         }
     };
-    let mut first_attacker = None;
+    let mut events = DuelEvents::default();
     let rules = MatchRules::for_pace_profile(PaceProfile::Normal90);
     let limit = rules.victory().turn_limit().expect("score fallback");
     let identity = ai_match(seat_count, mode, rules, human_first, swap_countries);
@@ -114,8 +114,8 @@ pub(super) fn play_match(
         let pending = stats.commands - verified_commands;
         if terminal || matches!(round, 15 | 90) || pending >= 2_048 {
             let replay = verify_replay(&runtime, &map, pending, &label);
-            if first_attacker.is_none() && matches!(series, Series::Paired { .. }) {
-                first_attacker = first_attack(&replay);
+            if matches!(series, Series::Paired { .. }) {
+                events.record(&replay);
             }
             verified_commands = stats.commands;
             if !terminal {
@@ -156,27 +156,9 @@ pub(super) fn play_match(
         seed,
         turn: final_view.turn(),
         outcome: final_view.outcome().clone(),
-        first_attacker,
+        events,
         verified_commands,
     }
-}
-
-// An attack can precede a save. Inspect each verified replay window in order,
-// using the recorded actor rather than inferring the seat from a unit name.
-fn first_attack(replay: &str) -> Option<String> {
-    let replay: Value = serde_json::from_str(replay).expect("verified replay");
-    let entry = replay["segments"]
-        .as_array()
-        .expect("segments")
-        .iter()
-        .flat_map(|segment| segment["entries"].as_array().expect("entries"))
-        .find(|entry| {
-            entry["record"]["command"]["type"] == "attackHex" && entry["result"]["accepted"] == true
-        })?;
-    let actor = entry["context"]["actorPlayerId"]
-        .as_str()
-        .expect("attacking player");
-    Some(actor.to_owned())
 }
 
 fn verify_replay(

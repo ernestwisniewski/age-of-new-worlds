@@ -1,13 +1,17 @@
 use std::collections::BTreeMap;
 
-use aonw_domain::{HexCoord, TroopKind, UnitId, UnitKind};
+use aonw_domain::{HexCoord, TroopKind, UnitId, UnitKind, UnitPosture};
 use aonw_local_runtime::{PlayerArtifactLocationView, PlayerUnitView, PlayerViewSnapshot};
 
+use super::{MovedUnits, needs_destination};
 use crate::strategy::is_military;
 
 /// A lone city always needs cover. Larger empires keep a mobile reserve
 /// until an enemy approaches or a victory depends on holding cities.
-pub(crate) fn assignments(snapshot: &PlayerViewSnapshot) -> BTreeMap<&UnitId, HexCoord> {
+pub(crate) fn assignments<'a>(
+    snapshot: &'a PlayerViewSnapshot,
+    moved: &MovedUnits,
+) -> BTreeMap<&'a UnitId, HexCoord> {
     let actor = snapshot.recipient_player_id();
     let mut cities = snapshot
         .cities()
@@ -15,7 +19,13 @@ pub(crate) fn assignments(snapshot: &PlayerViewSnapshot) -> BTreeMap<&UnitId, He
         .filter(|city| city.owner_player_id() == actor)
         .collect::<Vec<_>>();
     if cities.is_empty() {
-        return BTreeMap::new();
+        // Founding completes at settlement. Cover the occupied site for the
+        // rest of the opening round, before it appears in the city list.
+        let sites = snapshot.units().iter().filter_map(|unit| {
+            let job = unit.owned_details()?.activity().city_founding_job()?;
+            Some(job.center())
+        });
+        return assign_guards(snapshot, moved, sites);
     }
     let only_city = cities.len() == 1;
     let enemies = snapshot
@@ -50,13 +60,34 @@ pub(crate) fn assignments(snapshot: &PlayerViewSnapshot) -> BTreeMap<&UnitId, He
             city.id(),
         )
     });
+    assign_guards(
+        snapshot,
+        moved,
+        cities
+            .into_iter()
+            .map(aonw_local_runtime::PlayerCityView::center),
+    )
+}
+
+fn assign_guards<'a>(
+    snapshot: &'a PlayerViewSnapshot,
+    moved: &MovedUnits,
+    centers: impl IntoIterator<Item = HexCoord>,
+) -> BTreeMap<&'a UnitId, HexCoord> {
     let mut posts = BTreeMap::new();
-    for city in cities {
-        let center = city.center();
+    for center in centers {
         let guard = snapshot
             .units()
             .iter()
             .filter(|unit| can_guard(unit) && !posts.contains_key(unit.id()))
+            // A stationary defender still covers its own center. Keep an
+            // approaching guard in the pool after its last step this turn
+            // so that replanning does not call in every reserve.
+            .filter(|unit| {
+                position(unit) == center
+                    || (unit.posture() == UnitPosture::Active
+                        && (needs_destination(unit) || moved.contains(unit.id())))
+            })
             .min_by_key(|unit| (position(unit).distance_to(center), unit.id()));
         if let Some(unit) = guard {
             posts.insert(unit.id(), center);
@@ -71,12 +102,15 @@ fn threatens(enemy: &PlayerUnitView, center: HexCoord) -> bool {
 
 /// Only free a ground unit for artifact duty outside the alert radius.
 pub(crate) fn can_redeploy(snapshot: &PlayerViewSnapshot, guard: &PlayerUnitView) -> bool {
-    can_guard(guard)
-        && !snapshot.units().iter().any(|unit| {
-            unit.owner_player_id() != snapshot.recipient_player_id()
-                && is_military(unit.kind())
-                && threatens(unit, position(guard))
-        })
+    can_guard(guard) && !under_pressure(snapshot, position(guard))
+}
+
+pub(super) fn under_pressure(snapshot: &PlayerViewSnapshot, at: HexCoord) -> bool {
+    snapshot.units().iter().any(|unit| {
+        unit.owner_player_id() != snapshot.recipient_player_id()
+            && is_military(unit.kind())
+            && threatens(unit, at)
+    })
 }
 
 fn can_guard(unit: &PlayerUnitView) -> bool {

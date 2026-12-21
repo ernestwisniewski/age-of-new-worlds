@@ -129,6 +129,49 @@ fn closing_on_a_ready_enemy_requires_movement_left_to_attack() {
 }
 
 #[test]
+fn the_nearest_warrior_covers_the_first_founder_until_the_city_exists() {
+    for direction in [1, -1] {
+        let world = World::new("ai-policy-guard-founder", 11, 5);
+        let at = |step| HexCoord::new(5 + step * direction, 2);
+        let founder = unit("founder", &world.actor, UnitKind::Settler, at(-3));
+        let guard = unit("guard", &world.actor, UnitKind::Warrior, at(-2));
+        let reserve = unit("reserve", &world.actor, UnitKind::Warrior, at(0));
+        let bait = unit("bait", &world.foreign, UnitKind::Settler, at(5));
+        let state = world
+            .state([founder, guard, reserve, bait], [])
+            .try_build()
+            .expect("state");
+        let mut runtime = LocalRuntime::default();
+        runtime
+            .open(OpenSession::from_state(
+                world.map,
+                world.rules,
+                state,
+                world.actor,
+            ))
+            .expect("open");
+
+        let report = StrategicPlanner
+            .play_turn(&mut runtime, NonZeroU32::new(8).expect("budget"))
+            .expect("start founding, advance the reserve and submit");
+        assert!(report.completed_turn());
+        assert_eq!(report.family_usage()[&PlannedCommandFamily::City], 1);
+        let view = runtime.snapshot().expect("before settlement");
+        assert!(view.cities().is_empty());
+        let position = |id: &str| {
+            let unit = view
+                .units()
+                .iter()
+                .find(|u| u.id().as_str() == id)
+                .expect("unit");
+            HexCoord::new(unit.col(), unit.row())
+        };
+        assert_eq!(position("guard"), at(-2));
+        assert!(position("reserve").distance_to(at(5)) < at(0).distance_to(at(5)));
+    }
+}
+
+#[test]
 fn the_only_guard_stays_near_the_capital_instead_of_chasing_a_distant_target() {
     let world = World::new("ai-policy-hold-capital", 6, 1);
     let home = HexCoord::new(0, 0);
@@ -305,4 +348,42 @@ fn settler_step(capital: i32, origin: i32, hidden_city: Option<bool>) -> HexCoor
     };
     assert!(plan.execute(&mut runtime).expect("move").is_accepted());
     request.target
+}
+
+#[test]
+fn a_founder_without_a_site_keeps_clear_of_a_visible_patrol() {
+    let world = World::new("ai-policy-founder-patrol", 6, 1);
+    let at = |col| HexCoord::new(col, 0);
+    for exposed in [false, true] {
+        let home = producing_city("home", &world.actor, at(5));
+        let founder = unit("settler", &world.actor, UnitKind::Settler, at(4))
+            .after_turn_movement_reset(MovementUnits::new(MovementUnits::PER_POINT));
+        let enemy = unit("enemy", &world.foreign, UnitKind::Warrior, at(1)).after_combat(
+            at(1),
+            None,
+            0,
+            true,
+        );
+        let visible = ((if exposed { 1 } else { 3 })..=5).map(at);
+        let state = world
+            .state([founder, enemy], [home])
+            .with_fog_of_war(actor_fog(&world, visible.clone(), visible))
+            .try_build()
+            .expect("state");
+        let mut runtime = LocalRuntime::default();
+        runtime
+            .open(OpenSession::from_state(
+                world.map.clone(),
+                world.rules.clone(),
+                state,
+                world.actor.clone(),
+            ))
+            .expect("open");
+        let plan = super::profiles::profiled_plan(&mut runtime, aonw_ai::AiProfile::default());
+        let aonw_ai::PlannedCommand::MoveUnit(request) = plan.command() else {
+            panic!("expected the settler to move, got {:?}", plan.command())
+        };
+        assert_eq!(request.target, at(if exposed { 5 } else { 3 }));
+        assert!(plan.execute(&mut runtime).expect("execute").is_accepted());
+    }
 }

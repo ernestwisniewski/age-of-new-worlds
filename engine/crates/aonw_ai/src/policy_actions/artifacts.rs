@@ -118,7 +118,7 @@ pub(super) fn movement(
     if sites.is_empty() || !culture::seeking(snapshot) {
         return Ok(None);
     }
-    nearby_soldier(runtime, snapshot, &sites, ready)
+    nearby_soldier(runtime, snapshot, &sites, moved, ready)
 }
 
 // A nearby soldier can secure a missing type even without an explorer.
@@ -127,9 +127,10 @@ fn nearby_soldier(
     runtime: &mut LocalRuntime,
     snapshot: &PlayerViewSnapshot,
     sites: &[HexCoord],
+    moved: &MovedUnits,
     ready: impl Fn(&PlayerUnitView) -> bool,
 ) -> Result<Option<PlannedCommand>, RuntimeError> {
-    let guards = garrison::assignments(snapshot);
+    let guards = garrison::assignments(snapshot, moved);
     for unit in snapshot.units().iter().filter(|unit| {
         ready(unit) && !guards.contains_key(unit.id()) && garrison::can_redeploy(snapshot, unit)
     }) {

@@ -107,7 +107,7 @@ fn visit_legal_move_candidates(
     mut visit: impl FnMut(MoveCandidate),
 ) -> Result<(), RuntimeError> {
     let recipient = snapshot.recipient_player_id();
-    let guards = garrison::assignments(snapshot);
+    let guards = garrison::assignments(snapshot, moved);
     let threatened = snapshot
         .units()
         .iter()
@@ -157,6 +157,13 @@ fn visit_legal_move_candidates(
         {
             if post
                 .is_some_and(|city| city.distance_to(tile.coordinate) >= city.distance_to(origin))
+            {
+                continue;
+            }
+            // Settlers with no planned site must not pursue a nearby army.
+            // A visible unit can recover movement at the next round boundary.
+            if crate::strategy::is_founder(unit)
+                && garrison::under_pressure(snapshot, tile.coordinate)
             {
                 continue;
             }
