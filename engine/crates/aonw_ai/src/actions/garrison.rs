@@ -15,7 +15,13 @@ pub(crate) fn assignments(snapshot: &PlayerViewSnapshot) -> BTreeMap<&UnitId, He
         .filter(|city| city.owner_player_id() == actor)
         .collect::<Vec<_>>();
     if cities.is_empty() {
-        return BTreeMap::new();
+        // Founding completes at settlement. Cover the occupied site for the
+        // rest of the opening round, before it appears in the city list.
+        let sites = snapshot.units().iter().filter_map(|unit| {
+            let job = unit.owned_details()?.activity().city_founding_job()?;
+            Some(job.center())
+        });
+        return assign_guards(snapshot, sites);
     }
     let only_city = cities.len() == 1;
     let enemies = snapshot
@@ -50,9 +56,20 @@ pub(crate) fn assignments(snapshot: &PlayerViewSnapshot) -> BTreeMap<&UnitId, He
             city.id(),
         )
     });
+    assign_guards(
+        snapshot,
+        cities
+            .into_iter()
+            .map(aonw_local_runtime::PlayerCityView::center),
+    )
+}
+
+fn assign_guards(
+    snapshot: &PlayerViewSnapshot,
+    centers: impl IntoIterator<Item = HexCoord>,
+) -> BTreeMap<&UnitId, HexCoord> {
     let mut posts = BTreeMap::new();
-    for city in cities {
-        let center = city.center();
+    for center in centers {
         let guard = snapshot
             .units()
             .iter()

@@ -129,6 +129,49 @@ fn closing_on_a_ready_enemy_requires_movement_left_to_attack() {
 }
 
 #[test]
+fn the_nearest_warrior_covers_the_first_founder_until_the_city_exists() {
+    for direction in [1, -1] {
+        let world = World::new("ai-policy-guard-founder", 11, 5);
+        let at = |step| HexCoord::new(5 + step * direction, 2);
+        let founder = unit("founder", &world.actor, UnitKind::Settler, at(-3));
+        let guard = unit("guard", &world.actor, UnitKind::Warrior, at(-2));
+        let reserve = unit("reserve", &world.actor, UnitKind::Warrior, at(0));
+        let bait = unit("bait", &world.foreign, UnitKind::Settler, at(5));
+        let state = world
+            .state([founder, guard, reserve, bait], [])
+            .try_build()
+            .expect("state");
+        let mut runtime = LocalRuntime::default();
+        runtime
+            .open(OpenSession::from_state(
+                world.map,
+                world.rules,
+                state,
+                world.actor,
+            ))
+            .expect("open");
+
+        let report = StrategicPlanner
+            .play_turn(&mut runtime, NonZeroU32::new(8).expect("budget"))
+            .expect("start founding, advance the reserve and submit");
+        assert!(report.completed_turn());
+        assert_eq!(report.family_usage()[&PlannedCommandFamily::City], 1);
+        let view = runtime.snapshot().expect("before settlement");
+        assert!(view.cities().is_empty());
+        let position = |id: &str| {
+            let unit = view
+                .units()
+                .iter()
+                .find(|u| u.id().as_str() == id)
+                .expect("unit");
+            HexCoord::new(unit.col(), unit.row())
+        };
+        assert_eq!(position("guard"), at(-2));
+        assert!(position("reserve").distance_to(at(5)) < at(0).distance_to(at(5)));
+    }
+}
+
+#[test]
 fn the_only_guard_stays_near_the_capital_instead_of_chasing_a_distant_target() {
     let world = World::new("ai-policy-hold-capital", 6, 1);
     let home = HexCoord::new(0, 0);
