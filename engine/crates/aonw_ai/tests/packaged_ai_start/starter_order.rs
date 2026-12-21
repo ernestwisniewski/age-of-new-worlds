@@ -1,5 +1,7 @@
 //! Compare orders on identical openings without imposing a win-rate target.
 
+use core::ops::Range;
+
 use aonw_content::RulesetDefinition;
 use aonw_domain::{MatchRules, PaceProfile, PlayerCountry, PlayerId, TurnMode};
 use serde_json::json;
@@ -10,12 +12,13 @@ use super::{
     load_scenario,
 };
 
-const ROTATION_SEEDS: u64 = 5;
+const ROTATION: Range<u64> = 0..5;
+const VALIDATION: Range<u64> = 20..30;
 
 #[test]
 #[ignore = "80 simultaneous Starter matches with mirrored starting positions"]
 fn paired_turn_order() {
-    compare_orders(STARTER, Opening::SwapCoordinates, 20, &[false]);
+    compare_orders(STARTER, Opening::SwapCoordinates, 0..20, &[false]);
 }
 
 #[test]
@@ -23,14 +26,23 @@ fn paired_turn_order() {
 fn rotated_duels() {
     check_rotations();
     for map in [STARTER, DRAVONIA] {
-        compare_orders(map, Opening::SwapSeats, ROTATION_SEEDS, &[false, true]);
+        compare_orders(map, Opening::SwapSeats, ROTATION, &[false, true]);
+    }
+}
+
+#[test]
+#[ignore = "80 simultaneous duels on fresh worlds with fixed countries"]
+fn validation_duels() {
+    check_rotations();
+    for map in [STARTER, DRAVONIA] {
+        compare_orders(map, Opening::SwapSeats, VALIDATION, &[false]);
     }
 }
 
 fn compare_orders(
     (map_id, scenario_id, _): (&'static str, &'static str, usize),
     swapped: Opening,
-    seeds: u64,
+    seeds: Range<u64>,
     country_swaps: &[bool],
 ) {
     // Limit the roster to the first two seats even on four-seat maps.
@@ -41,13 +53,14 @@ fn compare_orders(
         // Four independent batches keep the simulation bounded and the output ordered.
         let batches = [Opening::Authored, swapped].map(|opening| {
             [false, true].map(|reverse_order| {
+                let offsets = seeds.clone();
                 std::thread::spawn(move || {
                     let series = Series::Paired {
                         opening,
                         swap_countries,
                         reverse_order,
                     };
-                    (0..seeds)
+                    offsets
                         .map(|offset| play_match(duel, TurnMode::Simultaneous, offset, series))
                         .collect::<Vec<_>>()
                 })
@@ -164,7 +177,7 @@ fn check_rotations() {
         assert_eq!(other.country(), countries[1 - index]);
     }
     for (map_id, scenario_id, _) in [STARTER, DRAVONIA] {
-        for offset in 0..ROTATION_SEEDS {
+        for offset in ROTATION.chain(VALIDATION) {
             let world = |opening, identity| {
                 let (map, scenario, _) = load_scenario(map_id, scenario_id, offset, opening);
                 scenario
