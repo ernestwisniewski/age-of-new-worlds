@@ -8,6 +8,7 @@ use super::optional_query;
 use crate::{
     PlannedCommand,
     actions::{MovedUnits, garrison, needs_destination},
+    strategy::culture,
 };
 
 // Between automatic exploration legs a scout can take a specific order
@@ -99,7 +100,11 @@ pub(super) fn movement(
         .artifacts()
         .iter()
         .filter_map(|artifact| match artifact.location() {
-            PlayerArtifactLocationView::Map(at) => Some(*at),
+            PlayerArtifactLocationView::Map(at)
+                if culture::useful(snapshot, artifact.artifact_type()) =>
+            {
+                Some(*at)
+            }
             _ => None,
         })
         .collect::<Vec<_>>();

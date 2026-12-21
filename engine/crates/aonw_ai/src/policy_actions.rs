@@ -269,7 +269,11 @@ fn artifact_command(snapshot: &PlayerViewSnapshot) -> Option<PlannedCommand> {
             && (unit.kind() == UnitKind::Scout
                 || (crate::strategy::is_military(unit.kind())
                     && !crate::actions::garrison::assignments(snapshot).contains_key(unit.id())))
-            && artifacts::available(unit)
+            && artifacts::available(unit) && snapshot.artifacts().iter().any(|artifact| {
+            matches!(artifact.location(), aonw_local_runtime::PlayerArtifactLocationView::Map(at)
+                    if *at == HexCoord::new(unit.col(), unit.row()))
+                && crate::strategy::culture::useful(snapshot, artifact.artifact_type())
+        })
     })?;
     Some(PlannedCommand::Artifact(
         ArtifactCommandRequest::StartExcavation {
