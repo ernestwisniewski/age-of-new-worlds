@@ -1,5 +1,5 @@
 {
-  "provenance": {"allocator": {"name": "stats_alloc", "source": "https://crates.io/crates/stats_alloc/0.1.10", "version": "0.1.10"}, "cargo": "cargo 1.97.1 (c980f4866 2026-06-30)", "measurement": {"setup": "outside", "threads": 1, "timings": "diagnostic-only", "warmupIterations": 3}, "reviewedDate": "2026-12-19", "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)"},
+  "provenance": {"allocator": {"name": "stats_alloc", "source": "https://crates.io/crates/stats_alloc/0.1.10", "version": "0.1.10"}, "cargo": "cargo 1.97.1 (c980f4866 2026-06-30)", "measurement": {"setup": "outside", "threads": 1, "timings": "diagnostic-only", "warmupIterations": 3}, "reviewedDate": "2026-12-21", "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)"},
   "stage": "engine",
   "columns": ["signature", "minimumIterations", "maxAllocations", "maxReallocations", "maxAllocatedBytes", "maxPayloadBytes", "maxFrontierPops", "maxExpandedTiles", "maxExaminedEdges", "maxHeapPushes", "maxRouteRecords"],
   "ceilings": {
@@ -226,9 +226,9 @@
     "runtime/client_json_production_details_ranks_cached/1200/1": ["3d586c0e87e196ac", 20, 15, 16, 27116, 9576, 0, 0, 0, 0, 0],
     "runtime/client_json_production_details_ranks_cached/1200/512": ["9ddd3e782b5d1207", 20, 15, 16, 27116, 9576, 0, 0, 0, 0, 0],
     "runtime/client_json_production_details_ranks_cached/1200/64": ["e128dc398df0bbd8", 20, 15, 16, 27116, 9576, 0, 0, 0, 0, 0],
-    "runtime/client_json_production_details_unit/1200/1": ["9944a5e88a79c1cd", 20, 27, 15, 8064, 1146, 0, 0, 0, 0, 0],
-    "runtime/client_json_production_details_unit/1200/512": ["09d2bd4d6b85bacd", 20, 27, 15, 8064, 1171, 0, 0, 0, 0, 0],
-    "runtime/client_json_production_details_unit/1200/64": ["09265e0e1238cfa2", 20, 27, 15, 8064, 1170, 0, 0, 0, 0, 0],
+    "runtime/client_json_production_details_unit/1200/1": ["fbee679c1672cc36", 20, 27, 15, 8064, 1146, 0, 0, 0, 0, 0],
+    "runtime/client_json_production_details_unit/1200/512": ["79636a30b2c1a9da", 20, 27, 15, 8064, 1171, 0, 0, 0, 0, 0],
+    "runtime/client_json_production_details_unit/1200/64": ["cfecda366093e31f", 20, 27, 15, 8064, 1170, 0, 0, 0, 0, 0],
     "runtime/client_json_production_details_wonder/1200/1": ["ceda606a04049978", 20, 23, 14, 7496, 1062, 0, 0, 0, 0, 0],
     "runtime/client_json_production_details_wonder/1200/512": ["8bc5bb4982a1d92f", 20, 23, 14, 7496, 1062, 0, 0, 0, 0, 0],
     "runtime/client_json_production_details_wonder/1200/64": ["fd8c851d4124d65c", 20, 23, 14, 7496, 1062, 0, 0, 0, 0, 0],
