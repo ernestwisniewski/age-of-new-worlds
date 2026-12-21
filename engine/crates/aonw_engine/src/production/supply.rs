@@ -4,7 +4,7 @@ use aonw_domain::{City, CityProductionTarget, GameState};
 use super::ProductionError;
 use super::support::invalid;
 use crate::EngineContext;
-use crate::economy::{city_turn_calculation, query_city_yield};
+use crate::economy::city_supply_food;
 use crate::movement::{MovementCost, terrain_entry_cost};
 
 pub(super) struct UnitSupplyBudget {
@@ -94,21 +94,8 @@ fn city_supply_capacity(
     context: EngineContext<'_>,
     city: &City,
 ) -> Result<i64, ProductionError> {
-    let tiles = query_city_yield(
-        state,
-        context,
-        crate::CityYieldQuery::new(state.revision().get(), city.id()),
-    )
-    .map_err(|error| invalid(error.to_string()))?;
-    let economy = city_turn_calculation(state, context, city, tiles.total())
-        .map_err(|error| invalid(error.to_string()))?;
-    // The original supply calculation used an empty wonder registry. Food
-    // storage and stability affect growth only, and deficits never cost supply.
-    let surplus = economy
-        .net_food
-        .checked_sub(economy.wonder.food)
-        .ok_or_else(|| invalid("supply food overflow"))?
-        .max(0);
+    let surplus =
+        city_supply_food(state, context, city).map_err(|error| invalid(error.to_string()))?;
     city.population()
         .checked_add(surplus)
         .ok_or_else(|| invalid("city supply overflow"))

@@ -14,8 +14,8 @@ use crate::{CityClaimedHexEvent, DomainEvent, EngineContext};
 use super::{UnitUpkeepBreakdown, UnitUpkeepSource};
 
 pub(crate) use city_output::{
-    CityTurnCalculation, building_yield_for, city_river_hex_count, city_turn_calculation,
-    city_turn_output,
+    CityTurnCalculation, building_yield_for, city_river_hex_count, city_supply_food,
+    city_turn_calculation, city_turn_output,
 };
 pub(crate) use stability::{
     CombatEconomyOwnerIndex, WarWearinessEventCounts, advance_turn_stability,

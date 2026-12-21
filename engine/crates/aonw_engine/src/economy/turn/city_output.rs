@@ -37,14 +37,56 @@ pub(crate) fn city_turn_output(
     context: EngineContext<'_>,
     city: &City,
 ) -> Result<CityTurnOutput, EconomyTurnError> {
-    let tile = crate::economy::query_city_yield(
+    let tile = city_tile_yield(state, context, city)?;
+    Ok(city_turn_calculation(state, context, city, tile)?.output)
+}
+
+// Supply counts the surplus before storage and stability modifiers. The
+// original rules use an empty wonder registry for this calculation.
+pub(crate) fn city_supply_food(
+    state: &GameState,
+    context: EngineContext<'_>,
+    city: &City,
+) -> Result<i64, EconomyTurnError> {
+    let gross = checked_sum([
+        city_tile_yield(state, context, city)?,
+        building_yield(context, city)?,
+        specialization_yield(city.specialization()),
+    ])?;
+    let (_, surplus) = food_after_upkeep(context, city, gross.food)?;
+    Ok(surplus)
+}
+
+fn city_tile_yield(
+    state: &GameState,
+    context: EngineContext<'_>,
+    city: &City,
+) -> Result<YieldValue, EconomyTurnError> {
+    let tiles = crate::economy::query_city_yield(
         state,
         context,
         CityYieldQuery::new(state.revision().get(), city.id()),
     )
-    .map_err(error)?
-    .total();
-    Ok(city_turn_calculation(state, context, city, tile)?.output)
+    .map_err(error)?;
+    Ok(tiles.total())
+}
+
+fn food_after_upkeep(
+    context: EngineContext<'_>,
+    city: &City,
+    gross_food: i64,
+) -> Result<(i64, i64), EconomyTurnError> {
+    let population_food = context
+        .ruleset()
+        .economy()
+        .food_upkeep_per_population()
+        .checked_mul(city.population())
+        .ok_or_else(|| error("population food upkeep overflow"))?;
+    let net_food = gross_food
+        .checked_sub(population_food)
+        .ok_or_else(|| error("city food calculation overflow"))?
+        .max(0);
+    Ok((population_food, net_food))
 }
 
 pub(crate) fn city_turn_calculation(
@@ -73,17 +115,7 @@ pub(crate) fn city_turn_calculation(
         i64::from(modifier.production_basis_points()),
     )?;
     let production = add_scaled(production_after_stability, wonder_production)?;
-    let population_food = context
-        .ruleset()
-        .economy()
-        .food_upkeep_per_population()
-        .checked_mul(city.population())
-        .ok_or_else(|| error("population food upkeep overflow"))?;
-    let net_food = gross
-        .food
-        .checked_sub(population_food)
-        .ok_or_else(|| error("city food calculation overflow"))?
-        .max(0);
+    let (population_food, net_food) = food_after_upkeep(context, city, gross.food)?;
     let growth_halted = modifier.halts_growth();
     let (food_after_buildings, stability_food_bonus, food_deposit) = if growth_halted {
         (0, 0, 0)

@@ -15,17 +15,15 @@ pub(crate) fn active_wonders<'a>(
     state: &'a GameState,
     player: &'a PlayerId,
 ) -> impl Iterator<Item = (WonderType, &'a City)> {
-    state
-        .wonder_registry()
-        .completed_by()
-        .keys()
-        .filter_map(move |wonder| {
-            state
-                .cities()
-                .iter()
-                .find(|city| city.owner_player_id() == player && city.wonders().contains(wonder))
-                .map(|host| (*wonder, host))
-        })
+    let hosts = if state.wonder_registry().completed_by().is_empty() {
+        &[]
+    } else {
+        state.cities()
+    };
+    hosts
+        .iter()
+        .filter(move |city| city.owner_player_id() == player)
+        .flat_map(|city| city.wonders().iter().map(move |&wonder| (wonder, city)))
 }
 
 pub(super) struct WonderResolution {

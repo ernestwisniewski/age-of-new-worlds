@@ -359,7 +359,20 @@ fn invalid_supply_arithmetic_fails_closed_as_an_engine_error() {
     .with_progression(i64::MAX, 0, 6, 2)
     .build()
     .expect("large city");
-    let state = state(&map, &actor, city, [], BTreeMap::new());
+    let second = City::new(
+        CityId::new("second").expect("city id"),
+        actor.clone(),
+        HexCoord::new(4, 4),
+        [],
+    );
+    let state = state_with(
+        &map,
+        &actor,
+        vec![city, second],
+        Vec::new(),
+        [],
+        BTreeMap::new(),
+    );
     let context = EngineContext::canonical(&actor, &map, RulesetDefinition::standard());
 
     let error = GameEngine::apply_player_owned(
@@ -375,6 +388,7 @@ fn invalid_supply_arithmetic_fails_closed_as_an_engine_error() {
     .expect_err("overflow must fail closed");
     assert!(matches!(
         error,
-        CanonicalEngineError::Production(ProductionError::InvalidState(_))
+        CanonicalEngineError::Production(ProductionError::InvalidState(reason))
+            if reason.as_ref() == "player supply overflow"
     ));
 }
