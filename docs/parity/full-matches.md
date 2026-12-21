@@ -1,5 +1,8 @@
 # Full matches on the five packaged maps
 
+The [planning order and economy trials](ai-planning.md) measure the current
+planner. The results below describe the earlier migration baseline.
+
 On 21 December 2026 the Rust planner finished **25 of 25 matches** under
 the existing limit of 256 commands per AI turn. The busiest turn used 112.
 The same scenarios at `fddb2ef0` finished only four matches. In the other
