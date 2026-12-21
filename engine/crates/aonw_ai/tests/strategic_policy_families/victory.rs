@@ -134,3 +134,107 @@ fn a_new_visible_type_can_justify_one_more_storage_city() {
         assert_eq!(assessment.empire().needs_settler(), expected);
     }
 }
+
+#[test]
+fn an_idle_soldier_secures_the_sixth_type_and_the_ai_wins_after_five_holds() {
+    use aonw_local_runtime::TurnCommandRequest;
+    use core::num::NonZeroU32;
+
+    let world = game(6);
+    let cities = (0..6)
+        .map(|col| producing_city(&format!("home-{col}"), &world.actor, HexCoord::new(col, 0)))
+        .collect::<Vec<_>>();
+    let mut artifacts = [
+        WorldArtifactType::AncientImperialCrown,
+        WorldArtifactType::HeroSword,
+        WorldArtifactType::MerchantsSeal,
+        WorldArtifactType::AstronomersTablets,
+        WorldArtifactType::QueensMirror,
+    ]
+    .into_iter()
+    .zip(&cities)
+    .map(|(kind, city)| {
+        relic(
+            city.id().as_str(),
+            kind,
+            WorldArtifactLocation::Stored(city.id().clone()),
+        )
+    })
+    .collect::<Vec<_>>();
+    let site = HexCoord::new(7, 0);
+    artifacts.push(relic(
+        "mask",
+        WorldArtifactType::ProphetMask,
+        WorldArtifactLocation::Map(site),
+    ));
+    let soldier = unit(
+        "escort",
+        &world.actor,
+        UnitKind::Warrior,
+        HexCoord::new(6, 0),
+    );
+    let state = world
+        .state([soldier], cities)
+        .with_artifacts(artifacts)
+        .try_build()
+        .expect("state");
+    let mut runtime = start(&world, state);
+    let plan = profiled_plan(&mut runtime, AiProfile::default());
+    assert!(matches!(plan.command(), PlannedCommand::MoveUnit(request) if request.target == site));
+
+    let mut holds = 0;
+    for _ in 0..15 {
+        let turn = StrategicPlanner
+            .play_turn(&mut runtime, NonZeroU32::new(64).expect("budget"))
+            .expect("AI turn");
+        assert!(turn.completed_turn());
+        let stamp = runtime
+            .handoff_hot_seat_actor(world.foreign.clone())
+            .expect("rival");
+        let pass = runtime
+            .end_turn(TurnCommandRequest {
+                expected_revision: stamp.revision.get(),
+            })
+            .expect("pass");
+        assert!(pass.is_accepted());
+        runtime
+            .handoff_hot_seat_actor(world.actor.clone())
+            .expect("AI");
+        let view = runtime.snapshot().expect("view");
+        let progress = view.victory().own_cultural();
+        if progress.unique_stored_artifacts() == 6 {
+            holds += 1;
+        }
+        assert_eq!(progress.hold_turns(), holds);
+        if view.outcome().is_terminal() {
+            assert_eq!(holds, 5);
+            assert_eq!(view.outcome().condition(), GameOutcomeCondition::Cultural);
+            assert_eq!(view.outcome().winner_player_id(), Some(&world.actor));
+            let log = runtime.export_replay_json().expect("export replay");
+            let replay =
+                LocalRuntime::verify_replay_json(world.map, world.rules, &log).expect("replay");
+            assert_eq!(replay.final_stamp, *view.stamp());
+            return;
+        }
+    }
+    panic!("failed to secure the last artifact");
+}
+
+#[test]
+fn an_adjacent_site_does_not_draw_the_last_guard_out_of_the_city() {
+    let world = game(1);
+    let at = HexCoord::new(1, 0);
+    let guard = unit("guard", &world.actor, UnitKind::Warrior, at);
+    let home = producing_city("capital", &world.actor, at);
+    let artifact = relic(
+        "mask",
+        WorldArtifactType::ProphetMask,
+        WorldArtifactLocation::Map(HexCoord::new(2, 0)),
+    );
+    let state = world
+        .state([guard], [home])
+        .with_artifacts([artifact])
+        .try_build()
+        .expect("state");
+    assert_family_executes(world, state, PlannedCommandFamily::Turn);
+}

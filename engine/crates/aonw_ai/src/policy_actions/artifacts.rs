@@ -33,7 +33,9 @@ pub(super) fn movement(
     let collectors = snapshot.units().iter().filter(|unit| {
         (unit.kind() == UnitKind::Scout || unit.carried_artifact_id().is_some()) && ready(unit)
     });
-    if snapshot.artifacts().is_empty() || collectors.clone().next().is_none() {
+    if snapshot.artifacts().is_empty()
+        || (!culture::seeking(snapshot) && collectors.clone().next().is_none())
+    {
         return Ok(None);
     }
     let mut stores = snapshot
@@ -67,7 +69,7 @@ pub(super) fn movement(
             else {
                 continue;
             };
-            if !ready(guard) || !garrison::can_make_room(snapshot, guard) {
+            if !ready(guard) || !garrison::can_redeploy(snapshot, guard) {
                 continue;
             }
             let unit = if position(carrier).distance_to(center) == 1 {
@@ -111,6 +113,34 @@ pub(super) fn movement(
     for scout in collectors.filter(|unit| unit.carried_artifact_id().is_none()) {
         if let Some(command) = route(runtime, snapshot, scout, &mut sites)? {
             return Ok(Some(command));
+        }
+    }
+    if sites.is_empty() || !culture::seeking(snapshot) {
+        return Ok(None);
+    }
+    nearby_soldier(runtime, snapshot, &sites, ready)
+}
+
+// A nearby soldier can secure a missing type even without an explorer.
+// Keep guards on duty and never start a long military detour.
+fn nearby_soldier(
+    runtime: &mut LocalRuntime,
+    snapshot: &PlayerViewSnapshot,
+    sites: &[HexCoord],
+    ready: impl Fn(&PlayerUnitView) -> bool,
+) -> Result<Option<PlannedCommand>, RuntimeError> {
+    let guards = garrison::assignments(snapshot);
+    for unit in snapshot.units().iter().filter(|unit| {
+        ready(unit) && !guards.contains_key(unit.id()) && garrison::can_redeploy(snapshot, unit)
+    }) {
+        for &site in sites {
+            if position(unit).distance_to(site) == 1
+                && let Some(PlannedCommand::MoveUnit(request)) =
+                    route(runtime, snapshot, unit, &mut [site])?
+                && request.target == site
+            {
+                return Ok(Some(PlannedCommand::MoveUnit(request)));
+            }
         }
     }
     Ok(None)

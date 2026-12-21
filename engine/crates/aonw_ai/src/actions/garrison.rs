@@ -56,8 +56,8 @@ fn threatens(enemy: &PlayerUnitView, center: HexCoord) -> bool {
     position(enemy).distance_to(center) <= 2 || enemy.threatened_hexes().contains(&center)
 }
 
-/// A guard may step aside for a delivery only outside the city's alert radius.
-pub(crate) fn can_make_room(snapshot: &PlayerViewSnapshot, guard: &PlayerUnitView) -> bool {
+/// Only free a ground unit for artifact duty outside the alert radius.
+pub(crate) fn can_redeploy(snapshot: &PlayerViewSnapshot, guard: &PlayerUnitView) -> bool {
     can_guard(guard)
         && !snapshot.units().iter().any(|unit| {
             unit.owner_player_id() != snapshot.recipient_player_id()
