@@ -14,13 +14,15 @@ use super::{
 
 const ROTATION: Range<u64> = 0..5;
 const VALIDATION: Range<u64> = 20..30;
-const EXTRA_WORLDS: Range<u64> = 30..70;
+const EXTRA_WORLDS: [Range<u64>; 2] = [30..70, 200..240];
 
 #[test]
-#[ignore = "160 Starter duels with fixed countries and independent position and turn order"]
+#[ignore = "320 Starter duels with fixed countries and independent position and turn order"]
 fn starter_openings() {
-    check_rotations(STARTER, EXTRA_WORLDS);
-    compare_orders(STARTER, Opening::SwapSeats, EXTRA_WORLDS, &[false]);
+    for worlds in EXTRA_WORLDS {
+        check_rotations(STARTER, worlds.clone());
+        compare_orders(STARTER, Opening::SwapSeats, worlds, &[false]);
+    }
 }
 
 #[test]

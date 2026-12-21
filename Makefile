@@ -208,7 +208,7 @@ help:
 	@echo "  make test-full-matches         Run 25 Rust matches with save and replay verification"
 	@echo "  make test-starter-order        Compare both AI planning orders in 40 Starter pairs"
 	@echo "  make test-start-rotation       Rotate countries, starts and AI order on Starter and Dravonia"
-	@echo "  make test-starter-openings     Compare combat and city founding in 80 Starter pairs"
+	@echo "  make test-starter-openings     Compare combat and city founding in 160 Starter pairs"
 	@echo "  make test-start-validation     Check both positions and AI orders on ten fresh seeds per map"
 	@echo "  make test-reference-matches    Simulate both turn modes in the pinned Dart archive"
 	@echo "  make bootstrap                 Install locked dependencies and Serverpod CLI"
