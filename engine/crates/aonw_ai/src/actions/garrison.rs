@@ -1,12 +1,12 @@
 use std::collections::BTreeMap;
 
 use aonw_domain::{HexCoord, TroopKind, UnitId, UnitKind};
-use aonw_local_runtime::{PlayerUnitView, PlayerViewSnapshot};
+use aonw_local_runtime::{PlayerArtifactLocationView, PlayerUnitView, PlayerViewSnapshot};
 
 use crate::strategy::is_military;
 
 /// A lone city always needs cover. Larger empires keep a mobile reserve
-/// until a visible force approaches a city or can already fire on it.
+/// until an enemy approaches or a victory depends on holding cities.
 pub(crate) fn assignments(snapshot: &PlayerViewSnapshot) -> BTreeMap<&UnitId, HexCoord> {
     let actor = snapshot.recipient_player_id();
     let mut cities = snapshot
@@ -23,16 +23,29 @@ pub(crate) fn assignments(snapshot: &PlayerViewSnapshot) -> BTreeMap<&UnitId, He
         .iter()
         .filter(|unit| unit.owner_player_id() != actor && is_military(unit.kind()))
         .collect::<Vec<_>>();
-    if enemies.is_empty() && !only_city {
-        return BTreeMap::new();
-    }
-    cities.retain(|city| only_city || enemies.iter().any(|enemy| threatens(enemy, city.center())));
+    let victory = snapshot.victory();
+    let hold_land = victory.domination_enabled()
+        && victory.domination().iter().any(|progress| {
+            progress.player_id() == actor
+                && progress.total_passable_hexes() > 0
+                && progress.missing_control_hexes() == 0
+        });
+    let hold_collection = victory.cultural_enabled()
+        && victory.own_cultural().unique_stored_artifacts()
+            >= victory.cultural_required_artifacts();
+    cities.retain(|city| {
+        only_city || hold_land || enemies.iter().any(|enemy| threatens(enemy, city.center()))
+            || (hold_collection && snapshot.artifacts().iter().any(|artifact| {
+                matches!(artifact.location(), PlayerArtifactLocationView::Stored(id) if id == city.id())
+            }))
+    });
     // Preserve founding order for equal threats, including the first city.
     cities.sort_by_key(|city| {
         (
             !enemies
                 .iter()
                 .any(|enemy| enemy.threatened_hexes().contains(&city.center())),
+            !enemies.iter().any(|enemy| threatens(enemy, city.center())),
             city.origin().map(|(_, index)| index),
             city.id(),
         )
@@ -56,8 +69,8 @@ fn threatens(enemy: &PlayerUnitView, center: HexCoord) -> bool {
     position(enemy).distance_to(center) <= 2 || enemy.threatened_hexes().contains(&center)
 }
 
-/// A guard may step aside for a delivery only outside the city's alert radius.
-pub(crate) fn can_make_room(snapshot: &PlayerViewSnapshot, guard: &PlayerUnitView) -> bool {
+/// Only free a ground unit for artifact duty outside the alert radius.
+pub(crate) fn can_redeploy(snapshot: &PlayerViewSnapshot, guard: &PlayerUnitView) -> bool {
     can_guard(guard)
         && !snapshot.units().iter().any(|unit| {
             unit.owner_player_id() != snapshot.recipient_player_id()

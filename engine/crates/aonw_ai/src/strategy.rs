@@ -3,6 +3,8 @@ use aonw_local_runtime::PlayerViewSnapshot;
 
 use crate::{AiProfile, UtilityWeights};
 
+pub(crate) mod culture;
+
 const MAX_UTILITY: i64 = 1_000_000;
 
 /// Bounded fixed-point utility used for deterministic comparisons.
@@ -234,7 +236,10 @@ impl StrategicAssessment {
                     DiplomaticRelationStatus::Hostile | DiplomaticRelationStatus::War
                 )
             }));
-        let desired_city_count = desired_city_count(snapshot.turn(), weights);
+        let mut desired_city_count = desired_city_count(snapshot.turn(), weights);
+        if city_count >= desired_city_count && culture::needs_store(snapshot, city_count) {
+            desired_city_count = city_count.saturating_add(1);
+        }
         let desired_military_count =
             desired_military_count(city_count, visible_enemy_military_count, weights);
         let empire = EmpireAssessment {

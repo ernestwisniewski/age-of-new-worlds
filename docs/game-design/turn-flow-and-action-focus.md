@@ -37,7 +37,10 @@ commands in a single request.
 The [garrison planner](../../engine/crates/aonw_ai/src/actions/garrison.rs)
 keeps one ground defender near a lone city. Larger empires recall a guard
 when a visible military unit comes within two hexes or threatens the city
-directly. The closest eligible unit covers the city. Other units can advance.
+directly. When an empire reaches the domination threshold it covers its
+cities throughout the hold. A complete cultural collection calls guards
+to the cities storing artifacts. Threatened cities get priority. The closest
+eligible unit covers each post. Other units can advance.
 A military unit entering visible attack range needs movement left to act.
 
 [Combat decisions](../../engine/crates/aonw_ai/src/policy_actions/tactical.rs)
@@ -58,6 +61,15 @@ Between exploration legs a scout can approach a visible artifact. The
 checks the path again each turn and returns the carrier to a city with free
 storage. A guard may step aside for an adjacent carrier when the city is
 safe. The carrier waits if all stores are full.
+
+With cultural victory enabled, the planner prioritizes missing types over
+duplicates already stored, carried or under excavation. A free ground unit
+outside combat can secure an adjacent site when a scout cannot reach it.
+The planner can request one extra founder when all stores are spoken for
+and a missing type is visible or a delivery lacks space. The
+[cultural victory test](../../engine/crates/aonw_ai/tests/strategic_policy_families/victory.rs)
+follows an army from the sixth site through delivery, five turns of control
+and replay verification.
 
 Merchants favor links with fewer active routes. The two directions of a
 cyclic route count as one link. Estimated travel time and cost break ties.
