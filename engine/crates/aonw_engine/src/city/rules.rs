@@ -226,14 +226,7 @@ pub(crate) fn query_worked_hexes(
     let city = validate_city_control(state, context, query.city_id())?;
     let limit = context.ruleset().city().worked_hex_limit(city.population());
     let selected = normalized_manual_hexes(city, limit);
-    let effective = effective_worked_hexes(
-        state,
-        city,
-        context.map(),
-        &selected,
-        limit,
-        &context.ruleset().economy(),
-    );
+    let effective = effective_worked_hexes(state, city, context, &selected, limit);
     let mut controlled = city.controlled_hexes().to_vec();
     controlled.sort_unstable();
     Ok(CityWorkedHexOptions::new(
@@ -302,10 +295,9 @@ pub(crate) fn normalized_manual_hexes(city: &City, limit: u32) -> Vec<HexCoord> 
 pub(crate) fn effective_worked_hexes(
     state: &GameState,
     city: &City,
-    map: &MapDefinition,
+    context: EngineContext<'_>,
     selected: &[HexCoord],
     limit: u32,
-    economy: &aonw_content::EconomyBalance,
 ) -> Vec<HexCoord> {
     let limit = usize::try_from(limit).unwrap_or(usize::MAX);
     let mut effective = selected.to_vec();
@@ -318,13 +310,7 @@ pub(crate) fn effective_worked_hexes(
         .iter()
         .copied()
         .filter(|coordinate| !selected.contains(coordinate))
-        .map(|coordinate| {
-            (
-                coordinate,
-                map.tile_at(coordinate)
-                    .map_or(i32::MIN, |tile| worked_score(state, tile, economy)),
-            )
-        })
+        .map(|coordinate| (coordinate, worked_score(state, context, coordinate)))
         .collect::<Vec<_>>();
     candidates
         .sort_unstable_by(|left, right| right.1.cmp(&left.1).then_with(|| left.0.cmp(&right.0)));

@@ -1,13 +1,15 @@
-use crate::{EngineContext, TechnologyUnlockQuery};
-use aonw_content::{EconomyBalance, TileDefinition};
-use aonw_domain::{GameState, PlayerId, PlayerResearchState};
+use crate::economy::tile_output::{tile_base_yield, tile_yield};
+use crate::{EngineContext, TechnologyUnlockQuery, YieldValue};
+use aonw_content::TileDefinition;
+use aonw_domain::{GameState, HexCoord, PlayerId, PlayerResearchState};
 
 pub(super) fn worked_score(
     state: &GameState,
-    tile: &TileDefinition,
-    balance: &EconomyBalance,
+    context: EngineContext<'_>,
+    coordinate: HexCoord,
 ) -> i32 {
-    clamp_score(base_score(state, tile, balance))
+    // Residents work the full improved tile. Idle improvement bonuses only apply after selection.
+    tile_yield(state, context, coordinate).map_or(i32::MIN, |value| clamp_score(yield_score(value)))
 }
 
 pub(super) fn expansion_score(
@@ -24,7 +26,10 @@ pub(super) fn expansion_score(
             let research = state.research().players().get(player).unwrap_or(&empty);
             TechnologyUnlockQuery::new(context.ruleset(), research).is_resource_revealed(resource)
         });
-    let score = base_score(state, tile, &context.ruleset().economy())
+    let Ok(value) = tile_base_yield(state, tile, &context.ruleset().economy()) else {
+        return i32::MIN;
+    };
+    let score = yield_score(value)
         .saturating_add(
             if tile
                 .terrain_tags()
@@ -39,10 +44,7 @@ pub(super) fn expansion_score(
     clamp_score(score)
 }
 
-fn base_score(state: &GameState, tile: &TileDefinition, balance: &EconomyBalance) -> i64 {
-    let Ok(value) = crate::economy::rules::tile_base_yield(state, tile, balance) else {
-        return i64::MIN;
-    };
+fn yield_score(value: YieldValue) -> i64 {
     value
         .food
         .saturating_mul(100)
