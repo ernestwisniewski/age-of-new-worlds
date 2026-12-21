@@ -1,35 +1,33 @@
-# Event notifications and popups
+# Activity, notifications and popups
 
-Notifications provide one event-to-message model for toasts, activity history, focus actions, and selected popups. A popup may have its own layout and local mute preference without changing the domain event.
+## From event to history
 
-```mermaid
-flowchart LR
-  Event["Accepted domain event"] --> Projection["Notification projection"]
-  Previous["Previous recipient state"] --> Projection
-  Current["Current recipient state"] --> Projection
-  Projection --> Model["GameEventNotification"]
-  Model --> Toast["Toast"]
-  Model --> Activity["Activity history"]
-  Model --> Focus["Map focus action"]
-  Model --> Popup["Selected popup layout"]
-  Preference["Local mute preference"] -. presentation only .-> Popup
-```
+[Rust](../../engine/crates/aonw_projection/src/activity.rs) records only
+milestones disclosed to the player. Use the names and positions visible
+when the event occurred. For a destroyed unit, the last visible position
+can be the only available context. Looking up the unit on today's map
+can lose that information or reveal something the player did not know.
 
-## First contact
+Each [history](../../engine/crates/aonw_projection/src/activity/history.rs)
+retains up to 2,048 milestones per player. Read up to 64 per page with the
+exclusive cursor. The timeline counts the full retained range. Show when
+earlier entries are missing. A filter change or player handoff invalidates
+outstanding reads.
 
-`CivilizationMetEvent` is projected by comparing the previous and current recipient state. Contact occurs when the active player first sees a rival unit or remembers a rival city through fog of war.
+History travels with [saves and replay checkpoints](../engine-persistence.md).
+The [notification inbox](../../clients/aonw_flutter/lib/features/activity/application/activity_notification_inbox.dart)
+manages temporary cards. Closing a card leaves the recorded event intact.
+A move can have an animation without appearing in history.
 
-The game does not persist a second "known civilizations" aggregate for this UI. The popup mute preference is local and keyed by save and player in `SharedPreferences`; it is not multiplayer state.
+## Dialogs and hints
 
-The contact notification:
-
-- names the nation, leader, and player;
-- appears in the toast and activity feed;
-- can focus the first known city or unit;
-- is delivered through the same projection path for local play, AI turns, and live multiplayer updates.
-
-## Wonders
-
-Wonder completion uses normal city-event notifications. `CityBuiltWonderEvent` reports the winner; `WonderProductionRefundedEvent` reports losing queues after invested production returns to overflow.
-
-Technology completion keeps its dedicated popup and local "do not show again" preference. Do not add UI preference fields to save or protocol state.
+- Keep input in the active dialog. Block map taps, camera movement and
+  shortcuts behind it. Restore focus when it closes.
+- A discovery or contact can point to disclosed information. Opening a
+  help card or dismissing it sends no gameplay command.
+- [First-turn hints](../../clients/aonw_flutter/lib/features/onboarding/application/first_turn_guide_workflow.dart)
+  keep progress separately for each player and session. Minimizing keeps the
+  current step. Restoring a saved game should restore that player's progress.
+- Check keyboard, touch and [controller input](gamepad-controls.md). Try a
+  short landscape viewport with large text. Keep confirmation and close
+  actions reachable when details scroll.

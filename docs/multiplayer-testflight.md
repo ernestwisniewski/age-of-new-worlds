@@ -1,20 +1,15 @@
-# Multiplayer staging and TestFlight checklist
+# Multiplayer staging and device checks
 
-A store build must use a shared HTTPS API. Local platform defaults point to the
-development server and are not suitable for TestFlight.
-
-From `clients/aonw_flutter/`:
-
-```sh
-flutter build ipa --release \
-  --dart-define=AONW_API_BASE_URL=https://api.aonw.net
-```
+Use a shared HTTPS API for device testing. The Flutter project includes
+a [macOS runner](../clients/aonw_flutter/docs/release.md). TestFlight
+requires an iOS runner, native Rust packaging for iOS and signing setup.
+The [browser client](web.md) supports local play only.
 
 ## Required services
 
 - Serverpod API reachable over HTTPS;
 - PostgreSQL and Redis reachable from Serverpod;
-- the initial schema applied before the application starts;
+- the database schema matching the server build,
 - strong service, JWT, refresh-token, email-hash, database, and Redis secrets;
 - reverse proxy forwarding the Serverpod HTTP API;
 - the same engine, protocol, map, and ruleset artifacts on every API instance.
@@ -25,19 +20,14 @@ authentication rate limiting.
 
 ## Local rehearsal
 
-```sh
-cp .env.example .env
-make server-integration-test
-make local-start
-```
-
-The local web origin is `http://localhost:7357`; the API is
-`http://localhost:8080`.
+Follow [local multiplayer setup](README.md#local-multiplayer) and run
+`make server-integration-test` and `make test-start-online` for isolated
+database and client tests. The local API is `http://127.0.0.1:8080`.
 
 ## Staging
 
-Use the staging overlay; it fixes the Serverpod run mode and must not be
-replaced by a value in `.env`.
+The staging overlay sets the Serverpod run mode. Leave `SERVERPOD_RUN_MODE`
+out of `.env`.
 
 ```env
 SERVERPOD_SERVER_ID=staging
@@ -68,7 +58,7 @@ docker compose -f compose.yml -f compose.prod.yml --profile prod up -d --build
 
 ## Two-device acceptance
 
-Run from two fresh installs or two independent accounts:
+Use two independent accounts on separate devices.
 
 1. Authenticate both accounts and verify refresh-token rotation.
 2. Create a match on one device, join it on the other, and confirm both private

@@ -1,50 +1,57 @@
-# Scoring and outcomes
+# Objectives and victory
 
-`GameOutcomeDetector` owns match completion. UI summaries, objectives, AI diagnostics, and telemetry read the same result and score breakdown.
+## Who wins?
 
-## Resolution order
+[Rust resolves the match](../../engine/crates/aonw_engine/src/outcome/mod.rs)
+in this order, skipping disabled conditions. Resigned and kicked participants
+are excluded. With at most one remaining participant, this resolver returns
+an ongoing match.
 
-```mermaid
-flowchart TD
-  Evaluate["Evaluate current canonical state"] --> Conquest{"Exactly one roster player owns a city or unit?"}
-  Conquest -- yes --> WinConquest["Conquest victory"]
-  Conquest -- no --> Domination{"Domination hold complete?"}
-  Domination -- yes --> WinDomination["Domination victory"]
-  Domination -- no --> Cultural{"Cultural exhibition hold complete?"}
-  Cultural -- yes --> WinCultural["Cultural victory"]
-  Cultural -- no --> Cap{"Turn limit reached?"}
-  Cap -- no --> Continue["Match continues"]
-  Cap -- yes --> Tie{"Highest score tied?"}
-  Tie -- yes --> Draw["Draw"]
-  Tie -- no --> WinScore["Score victory"]
-```
+1. **Conquest** — Only one active player still has a city or unit.
+2. **Domination** — A player holds the required share of passable land for
+   the configured number of turns. Dropping below the threshold resets the streak.
+3. **Culture** — A player holds the required collection of artifacts for
+   the configured duration.
+4. **Score** — At the turn limit, the highest [score](../../engine/crates/aonw_engine/src/outcome/scoring.rs)
+   wins. A tie for first is a draw. Unlimited games have no score deadline.
 
-1. **Conquest** — exactly one roster player still owns any city or unit.
-2. **Domination** — a player has held the required share of valid map tiles for the configured number of full turns.
-3. **Cultural** — a player has stored the required artifacts and held the exhibition state for the configured turns.
-4. **Score** — a capped game reaches its turn limit and one player has the highest score.
-5. **Draw** — the score cap is reached with a tie for highest score.
+The [result overlay](../../clients/aonw_flutter/lib/features/objectives/presentation/match_outcome_overlay.dart)
+uses the winner and current player to show victory, defeat or draw.
+Keep a rival's artifact collection private. The result blocks gameplay
+and returns to the menu on dismissal. Replay keeps the final map inspectable.
 
-Unlimited games have no score fallback. There is no hidden score tie-breaker.
+## Map objectives
 
-## Domination
+[Control](../../engine/crates/aonw_engine/src/outcome/map_objective.rs) counts
+distinct players with a unit on the site or a city controlling it.
 
-The denominator contains passable map tiles; ocean, lake, and mountain do not count. The numerator is the unique valid territory controlled by a player's cities.
+| Visible state | What the player sees |
+| --- | --- |
+| No controller | Neutral |
+| Several players | Contested |
+| One controller | Holding, with the controller's matching hold count, initially zero |
+| Required hold reached | Completed |
 
-The streak advances only after a complete turn at or above the threshold and resets immediately below it. Pace profiles own the required percentage and hold duration.
+A hidden site has unknown status, no controller and zero disclosed turns.
+A remembered marker may show its type. Never infer ownership from a public
+territory total.
 
-The HUD warns about a rival only when their hold is imminent according to the configured remaining-turn policy. Objectives translate the same state into **hold domination** or **break rival domination**.
+## What the HUD highlights
 
-## Score
+[Suggestions](../../clients/aonw_flutter/lib/features/objectives/read_model/active_objectives.dart)
+show up to three tasks. An urgent goal takes the first slot, followed by
+development tasks such as choosing research or founding a city. The [victory summary](../../clients/aonw_flutter/lib/features/map/application/victory_summary.dart)
+selects the compact goal for the resource strip and panels. The last five
+score turns take priority. Otherwise, cultural progress can lead until a
+territorial rival reaches the target. Then a complete collection needs a
+strictly shorter remaining hold to take priority.
 
-`EmpireScoreCalculator` returns the total and component breakdown for cities, population, territory, buildings, technologies, improvements, gold, map objectives, and units. Exact weights live in the calculator/rules; do not copy them into presentation code.
+Rust reports the exact missing hex count and progress toward the configured
+threshold. Holding 54 of 100 hexes against a 60% goal means six more hexes
+and 90% progress. With no passable tiles, omit territorial guidance.
 
-In the final score window, the objective panel may show the largest gap to the leader or the margin that protects a lead. Advice changes guidance only; it does not change weights or outcome rules.
-
-## Feedback
-
-A completed game shows a blocking outcome overlay from the active player's perspective. It names victory, defeat, draw, or game over; identifies the condition; and shows the relevant score, domination, or cultural values.
-
-While the overlay is active, hot-seat handoff and AI autopilot stop. The current exit action returns to the menu through the normal close/save path.
-
-`DominationThresholdReachedEvent` is emitted when a player starts a hold streak. It drives the critical notification and activity entry; it does not decide the outcome by itself.
+Flutter evaluates the strongest rival separately. A short hold of one or
+two turns triggers an approach warning at 90% progress. A three-turn hold
+triggers it at 95%. Once the threshold is met, one remaining turn or less is imminent.
+Check [priority and warning boundaries](../../clients/aonw_flutter/test/features/map/infrastructure/victory_guidance_mapper_cases.dart)
+when changing guidance.

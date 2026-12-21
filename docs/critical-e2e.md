@@ -1,63 +1,44 @@
-# Critical end-to-end journeys
+# End-to-end tests
 
-Unit tests are complemented by native, database and real HTTP journeys.
+Run from the repository root after [setup](README.md#run-the-game).
+Use an unlocked macOS desktop for native window tests and Docker for the
+database and network tests.
 
-| Journey | Boundary | Command |
-| --- | --- | --- |
-| Native local client | Flutter integration runner, packaged Native Assets engine, production composition, and secure storage | `make flutter-client-device-test` |
-| Database host | PostgreSQL transactions, lobby policies, journal integrity and replay | `make server-integration-test` |
-| Public multiplayer | Authentication, invitations, live presence, ready/start, gameplay commands, reconnect and resync | `make test-start-online` |
+| Check | What it exercises |
+| --- | --- |
+| `make test-start` | Packaged maps, starting rosters, city founding, worker production, AI, save and replay |
+| `make flutter-client-device-test` | Native Flutter app, Rust binding, map, audio, window lifecycle, turn automation, zoom and replay |
+| `make test-web` | [Browser builds](web.md#test-in-chrome), worker, map interaction and IndexedDB |
+| `make server-integration-test` | PostgreSQL transactions, permissions, lobbies, command retries, journal and replay |
+| `make test-start-online` | Authenticated SDK and Flutter sessions against an isolated Serverpod instance |
+| `make local-multiplayer-smoke` | HTTP flow against the [local development stack](README.md#local-multiplayer) |
 
-The local integration test is
-`clients/aonw_flutter/integration_test/inspect_map_native_test.dart`. It loads
-the packaged native artifact rather than a fake Dart gateway.
+## Native gameplay
 
-`make test-start-online` resolves dependencies and runs
-`bash tool/run_server_integration.sh public-client`. The runner creates a fresh PostgreSQL volume and random loopback
-ports, starts the hardened public Serverpod host, runs the generated SDK journey
-and the Flutter transport journey, then removes only its own server/database.
-Set `DART` and `FLUTTER` if they are outside PATH. Docker must be available.
-No existing development services or accounts are changed.
+[Device tests](../clients/aonw_flutter/integration_test/) use the packaged
+Rust library. In sequential and simultaneous games, check AI turn completion,
+skip, research dismissal and selection. Verify that changing battery saver
+affects the next AI profile and that an idle map sends no repeated commands.
 
-Both clients join a private invitation and hold presence subscriptions before
-ready/start. The SDK also round-trips an authorized online reference and reads an
-active replay. Flutter queries Rust for research, reachable destinations, combat
-preview and founding territory, then dispatches selection, movement, attack and
-founding through `ServerpodGameTransport`. Both players submit, tokens rotate,
-and resync reveals the city completed by the turn kernel. A subsequent worked-hex
-command verifies continued gameplay after reconnection. The fixture authors only
-starting terrain and positions. The engine executes all gameplay rules.
+Minimize the app during AI animation. Rendering and commands should pause
+until the app regains focus, then resume once. During a Hotseat handoff,
+check that each player sees an opaque screen until they confirm. Test
+controller disconnect and reconnect separately on real hardware.
 
-The Flutter journey then creates a two-human lobby on each of the five
-packaged maps. Only the list of participants is narrowed to the two accounts.
-Each game uses the unmodified map and scenario documents. After the guest
-disconnects, the host orders a city. A fresh client restores the guest account
-with its saved refresh token, opens the same lobby through the gameplay
-gateway and verifies the revision, state digest, content identity and private
-unit details.
+## Online play
 
-Server integration tests run serially with the integration profile and exercise
-the database-backed host. For a running local product journey, OrbStack or
-Docker Desktop must be available:
+The [integration runner](../tool/run_server_integration.sh) creates an isolated
+Compose project with a fresh PostgreSQL volume and random loopback ports.
+It removes its own services and volume when finished.
 
-```sh
-make local-start
-make local-multiplayer-smoke
-make local-down
-```
+The [Flutter journey](../clients/aonw_flutter/test_live/multiplayer_gameplay_journey.dart)
+joins a private invitation, holds presence, starts a game and exercises
+research, movement, combat and founding. Both players submit and reconnect.
+The [packaged scenarios](../clients/aonw_flutter/test_live/multiplayer_packaged_starts.dart)
+also check recovery after disconnection on all five maps.
 
-`local-multiplayer-smoke` invokes
-`packages/aonw_server_client/tool/critical_e2e.dart` against the public local
-API. The actor comes from the authenticated session; retries preserve command
-idempotency and recipient projections remain private.
-
-## Failure ownership
-
-- native local failure: artifact loading, session creation, projection, secure
-  storage, or command dispatch;
-- auth or HTTP failure: Serverpod session boundary;
-- command outcome/history mismatch: transaction or idempotency layer;
-- reconnect/resync mismatch: recipient projection, catch-up, or token rotation.
-
-Keep focused unit tests for narrow behavior, but retain these journeys at the
-real native, persistence, and transport boundaries.
+For a failure, first identify the boundary. Check authentication for HTTP
+errors, transactions and command IDs for duplicate actions, and player,
+revision, content hashes and event offset for a stale view. See the
+[two-device checklist](multiplayer-testflight.md#two-device-acceptance) and
+[failure drills](multiplayer-chaos-alerts.md) for staging.

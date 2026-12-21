@@ -1,41 +1,35 @@
-# Combat preview
+# Combat and recovery
 
-Combat preview is an informational projection of the real instant-combat resolver. It spends no movement, changes no state, and emits no events.
+## Before an attack
 
-```mermaid
-flowchart LR
-  State["Current state + explicit context"] --> Shared["Shared modifier collectors + CombatResolver"]
-  Shared --> Preview["Read-only combat preview"]
-  Shared --> Command["Accepted attack transition"]
-  Preview -. parity test .-> Command
-  Preview --> UI["HP, stats, retaliation, and outcome"]
-  Command --> Events["State change + combat events"]
-```
+The [attack query](../../engine/crates/aonw_engine/src/combat/attack_options.rs)
+checks the acting unit and filters targets by visibility. An eligible unit
+can enter targeting mode even when its target list is empty.
 
-## Visibility
+A [preview](../../clients/aonw_flutter/lib/features/combat/read_model/combat_view.dart)
+belongs to one attacker, target coordinate and state revision. It shows the
+defender, distance, modifiers and damage ranges, including retaliation
+when available. Discard a late result if the player changes targets.
+Inspection spends no movement and issues no command.
 
-A prediction is shown only when:
+## After confirmation
 
-- attack targeting is active;
-- the attacker is controlled, ready, and able to attack;
-- a visible enemy is in range;
-- the ruleset uses instant combat.
+[Rust](../../engine/crates/aonw_engine/src/combat/) validates the attack again
+and resolves the result. Draw damage, retreats, losses and city capture
+from the returned events. Never infer the actual damage from a preview.
+Reduced motion can shorten effects. A reconnect must leave the same
+positions and health without duplicating effects.
 
-When several targets are available, the informational default is deterministic: lowest distance, then column, row, and unit id. It is not an automatic target selection for the command.
+## Healing
 
-## Calculation
+**Heal** starts fortification. A wounded fortified unit recovers one hit
+point at its owner's movement reset and keeps zero movement. Cancelling
+fortification stops recovery. In simultaneous play, recovery happens at
+settlement. Full health can be represented by an absent explicit value.
 
-Preview uses the same sources as attack resolution:
-
-- derived unit stats and current HP;
-- attacker and defender modifier collectors;
-- terrain, city, technology, and veterancy modifiers;
-- deterministic combat RNG;
-- retreat destination rules;
-- `CombatResolver`.
-
-The UI shows defender and attacker HP before/after, effective attack/defense, retaliation, and the expected result: survive, retreat, or defeat.
-
-Retreat is possible only for a surviving mobile combat unit below the configured threshold with a legal adjacent destination. A lethal hit never becomes a retreat. Occupying escape hexes therefore prevents withdrawal.
-
-There is no preview-specific balance. Change combat rules and preview together by keeping both on the shared resolver. Regression tests should compare preview output with the accepted transition for the same state and context.
+The [recovery rules](../../engine/crates/aonw_engine/src/unit_recovery.rs)
+use the effective maximum, including army composition and modifiers.
+Flutter uses `canHeal` and posture to label the control. Check the
+[turn tests](../../engine/crates/aonw_engine/tests/turn_kernel/unit_recovery.rs)
+and [save/replay fixture](../../engine/fixtures/recovery/fortified_recovery.json)
+when changing this rule.

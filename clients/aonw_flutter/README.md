@@ -1,90 +1,41 @@
-# AoNW Flutter Client
+# Flutter and Flame
 
-This is the Flutter and Flame presentation client for the authoritative engine. It
-consumes the strict client protocol through
-`package:aonw_engine_client`. Cargo builds the same Rust engine for a native
-host or for a dedicated Web Worker in the browser.
+Follow [local setup](../../docs/README.md#run-the-game) first. Use
+`make flutter-client-run` for native play, `make run-web` for
+[browser play](../../docs/web.md) or `make local` for
+[local multiplayer](../../docs/README.md#local-multiplayer).
 
-## Modules
+## Where to make a change
 
-| Area | Responsibility |
+[AppComposition.production()](lib/app/composition/app_composition.dart)
+connects screens to services. Start in [`lib/features/`](lib/features/) for
+a specific feature. For example, a research panel uses the
+[research feature](lib/features/research/) for the list and the
+[map feature](lib/features/map/) for the current player and session.
+
+| Location | Responsibility |
 | --- | --- |
-| `lib/app/` | Bootstrap, composition, routing, lifecycle, and process error handling. |
-| `lib/design_system/` | Shared visual tokens and accessible widgets. |
-| `lib/features/map/` | Local engine session orchestration, interaction state, and map presentation. |
-| `lib/features/multiplayer/` | Serverpod auth, lobby, recipient projections, reconnect, and resync. |
-| `lib/features/settings/` | Client-only preferences and persistence. |
-| `lib/features/turns/` | Presentation queue for authoritative turn updates. |
-| `lib/game/` | Flame viewport, camera, rendering, and presentation-only effects. |
-| `lib/l10n/` | ARB catalogs and generated localization APIs. |
+| [`lib/app/`](lib/app/) | Startup, navigation, lifecycle and error handling |
+| [`lib/design_system/`](lib/design_system/) | Shared widgets, colors and spacing |
+| [`lib/features/map/`](lib/features/map/) | Session, selection, map screen and HUD |
+| [`lib/features/multiplayer/`](lib/features/multiplayer/) | Sign-in, lobby, online play and reconnect |
+| [`lib/features/turns/`](lib/features/turns/) | Action focus, automation and turn playback |
+| [`lib/game/`](lib/game/) | Flame viewport, camera, inputs, layers and animation |
+| [`lib/l10n/`](lib/l10n/) | Translations and generated accessors |
 
-`AppComposition.production()` is the production composition root. Widgets do
-not construct FFI sessions or repositories, and presentation code receives
-immutable read models rather than wire DTOs.
+Keep one [engine session](../../packages/aonw_engine_client/README.md) per
+local game. Online play uses the [Serverpod protocol](../../docs/multiplayer-protocol.md).
+Map responses to immutable view models before passing them to widgets.
 
-## Boundary
+## Change a translation
 
-- The authoritative engine owns movement, combat, economy, turns, AI, saves, and replays.
-- Flutter owns presentation, input, accessibility, camera, and local animation.
-- One gateway retains one engine session for its complete local-game lifecycle.
-- Each multiplayer flow uses one Serverpod session and recipient-only state.
-- Accepted commands are followed by an authoritative snapshot or patch; Dart
-  never reduces gameplay state locally.
-- The client depends only on its current engine and Serverpod boundaries and has
-  no alternate game engine or per-command fallback.
-- Incompatible API versions and unknown closed-enum values fail closed.
+Edit [`app_en.arb`](lib/l10n/app_en.arb) and the corresponding locale files.
+Preserve placeholders and [regenerate localization code](../../CONTRIBUTING.md#generated-files).
+Check long labels at 200% text size and in landscape.
 
-## Quick start
+## Test a change
 
-Run from the repository root:
-
-```sh
-make bootstrap
-make flutter-client-check
-make flutter-client-run
-```
-
-For browser play, run `make web-setup` once, then `make run-web`. Run
-`make test-web` for the worker and both browser builds. See the
-[web guide](../../docs/build-and-deploy.md#browser-client) for prerequisites,
-storage and deployment details.
-
-Useful focused gates:
-
-```sh
-make flutter-client-coverage-report
-make flutter-client-device-test
-make flutter-client-performance-check
-make flutter-client-release-check
-make flutter-client-map-contract-test
-```
-
-Map assets are generated from `content/maps/` for both presentation clients.
-The contract gate verifies every packaged map without rewriting Flutter visual
-goldens.
-
-The device gate exercises turn automation through the native Rust session and
-the production map screen. Its Single scenarios cover sequential and
-simultaneous turns with an AI opponent, unit skipping, research dismissal and
-selection, and automatic return to the human player. The request trace also
-checks that an idle map sends no repeated queries or commands. The Hotseat
-scenario covers both directions of a private handoff with fog enabled: an
-opaque, non-dismissible curtain blocks the map and automation until the next
-human confirms, then automatic action focus resumes for that participant.
-Native automation tests restore their window when it loses foreground activity.
-Window pause probes require an unlocked desktop that allows the app to gain focus;
-they report the actual window and lifecycle state when this prerequisite fails.
-Dedicated sequential and simultaneous cases minimize the window during an AI
-animation, verify that the renderer and commands stay paused, then restore it
-and verify that the human turn resumes without duplicate commands.
-The AI settings cases enable battery saver through Settings before one AI turn,
-then disable it before the next turn. Both turn modes must send the selected
-Client API profile while retaining the complete-turn command budget.
-
-## Documentation
-
-Release qualification and privacy behavior are defined in
-[`docs/release.md`](docs/release.md) and [`docs/privacy.md`](docs/privacy.md).
-Client and engine ownership is defined in the
-[engine guide](../../engine/README.md) and the
-[multiplayer protocol](../../docs/multiplayer-protocol.md).
+- Run `make flutter-client-check` for formatting, analysis, tests and module boundaries.
+- Run `make flutter-client-map-contract-test` for packaged maps. It leaves visual expectations unchanged.
+- See [device tests](../../docs/critical-e2e.md), [performance](../../docs/performance-benchmarks.md),
+  [macOS release](docs/release.md) and [privacy](docs/privacy.md) for platform checks.

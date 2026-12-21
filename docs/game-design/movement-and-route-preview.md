@@ -1,52 +1,41 @@
 # Movement and route preview
 
-Movement plans and costs come from the engine. Flutter/Flame renders a
-`UnitMovementPlan`; it does not recalculate reachability.
+[Pathfinding](../../engine/crates/aonw_engine/src/movement/) uses the destination
+tile, movement domain, terrain and applicable roads. Use the same Rust costs
+for a preview, a direct move, a queued path and a merchant journey.
 
-```mermaid
-flowchart LR
-  State["Authoritative state + map + ruleset"] --> Engine["Pathfinding and UnitTraversalCostResolver"]
-  Engine --> Plan["UnitMovementPlan"]
-  Plan --> Command["Movement command resolution"]
-  Plan --> Preview["Flutter / Flame route preview"]
-  Command --> Evidence["Ordered movementExecutions"]
-  Evidence --> Animation["Authoritative movement animation"]
-  Preview -. renders only .-> Animation
-```
+A unit with positive movement left can spend its remainder on a more
+expensive legal step. It stops at zero. For example, a unit with one point
+left can cross a legal two-point tile this turn. Its next step belongs to
+the following turn.
 
-## Cost model
+## Drawing a route
 
-Entry cost is based on the destination tile. There is no exit cost.
+The [query](../multiplayer-protocol.md#movement-and-attack-queries) returns
+a coordinate list, `stepTurns` and `roadStepIndices`. Keep them together.
+Changing timing or roads invalidates cached geometry even when the path
+itself stays the same.
 
-| Terrain | Land movement |
+| Turn value | Meaning |
 | --- | --- |
-| Grassland, plains, coast | 1 |
-| Desert, tundra | 2 |
-| Snow | 3 |
-| Forest, jungle, wetlands, hills | rough-feature increment according to the normalized profile |
-| Mountain, ocean, lake | blocked |
+| 0 | Already travelled part of a stored itinerary |
+| 1 | Current position and steps reachable this turn |
+| 2 or later | Future steps, including the first step when movement is exhausted |
 
-Naval units use the water-domain rules. Roads and other infrastructure are applied through the shared traversal resolver.
+Check one turn per coordinate and mark each turn boundary. Draw roads only
+at the supplied destination indices. Rust filters hidden, broken and
+ineligible connections under the [road rules](../adr/0006-transport-infrastructure.md).
+A queued order may still exist when its geometry is unavailable.
+Use `hasQueuedPath` to decide whether to start a new move.
 
-## Exhausting step
+[Merchant travel](../multiplayer-protocol.md#merchant-logistics-query) can
+start outside a city. A cyclic route needs an owned origin city. Both use
+the engine's calendar estimate, including a partially spent first turn.
 
-A unit may enter one legal step whose cost exceeds its remaining balance when it still has movement, then ends at zero. It may not continue beyond that boundary step. The step must still be traversable within the unit's per-turn capacity rules.
+## Animation
 
-Direct moves, queued routes, bounded reachability, ETA, and merchant movement use the same rule.
-
-## Presentation
-
-`UnitMovementPlan.canReachStepThisTurn` is the only source for route coloring:
-
-| State | Rendering |
-| --- | --- |
-| Reachable this turn | primary route/marker |
-| Future turn | warning route/marker |
-| Travelled queued prefix | muted history |
-| Merchant route | trade palette |
-
-A queued unit at zero movement keeps the current tile as plan origin and renders every remaining step as future. Destination markers inherit the semantic route color; they do not add a fixed "reachable" accent.
-
-## Ownership
-
-Movement cost, pathfinding, feasibility, and command resolution live in the engine. Preview layers only map the returned plan to geometry and pixels. Adapter parity tests cover local, server, and engine paths.
+Animate only the [movement evidence](../../clients/aonw_flutter/lib/features/map/infrastructure/map_movement_evidence_index.dart)
+disclosed to this player. Keep execution order. Hidden segments can suppress
+an entire route. Empty evidence gives no animation. A recovery snapshot
+updates positions without replaying the journey. Reduced motion changes
+the animation while preserving the resulting positions.

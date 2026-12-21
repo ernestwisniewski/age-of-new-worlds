@@ -1,24 +1,15 @@
-# Gamepad controls
+# Controls and display
 
-Gamepad input is normalized before it reaches the game screen. Platform-specific button codes do not enter gameplay, save, or wire state.
+[Input settings](../../clients/aonw_flutter/lib/features/settings/application/)
+apply remapping, dead zones and sensitivity before input reaches the map.
+[Keyboard shortcuts](../../clients/aonw_flutter/lib/features/map/presentation/input/map_keyboard_shortcuts.dart)
+and [gamepad input](../../clients/aonw_flutter/lib/features/map/presentation/input/map_gamepad_input.dart)
+use the same application actions as the on-screen controls.
 
-```mermaid
-flowchart LR
-  Raw["Platform gamepad events"] --> Settings["Remap, deadzone, sensitivity, inversion"]
-  Settings --> Snapshot["Normalized input snapshot"]
-  Snapshot --> Router["GamepadInputRouterScope"]
-  Router --> Modal["Modal / tutorial"]
-  Router --> Panel["Panel"]
-  Router --> HUD["HUD focus"]
-  Router --> Map["Map route"]
-  HUD --> Commands["Existing application callbacks and command paths"]
-  Panel --> Commands
-  Map --> Commands
-  Snapshot --> Continuous["Continuous camera / zoom deltas"]
-  Continuous --> Flame["Flame renderer"]
-```
+## Default gamepad mapping
 
-## Default mapping
+See [the bindings](../../clients/aonw_flutter/lib/features/settings/application/gamepad_bindings.dart)
+for the full list. Keep the in-game help in sync with changes.
 
 | Input | Action |
 | --- | --- |
@@ -27,25 +18,30 @@ flowchart LR
 | LT / RT | Zoom out / in. |
 | A | Confirm the focused control or tap the selected hex. |
 | B / Back | Close the topmost popup/panel or cancel the current interaction mode. |
-| X | Toggle movement mode; in research, switch recommendation/tree view. |
+| X | Toggle movement mode. In research, switch views. |
 | Y | Inspect the selected hex or open focused details. |
-| R3 | Enter bottom-toolbar focus; while HUD focus is active, move one HUD section right. |
+| R3 | Enter bottom-toolbar focus. When active, move one HUD section right. |
 | L3 | Move one HUD section left. |
 | LB / RB | Previous / next pending action, or panel/HUD navigation where captured. |
 | Start | Primary turn action, matching Space. |
 
-The D-pad/left stick moves the tactical cursor without recentering the camera. Camera movement remains on the right stick, zoom triggers, and explicit focus commands.
+## Focus and settings
 
-## Routing
+An open dialog takes input before the map. Moving a selection in a panel
+must leave the camera still. Require a fresh press after a [Hotseat
+handoff](turn-flow-and-action-focus.md#turn-processing-and-hotseat).
+Test with a physical controller as well as simulated input.
 
-`GamepadInputRouterScope` dispatches discrete actions to the highest-priority eligible route. Modal popups, tutorial cards, panels, HUD focus, and the map therefore do not all react to one button press.
+[Map preferences](../../clients/aonw_flutter/lib/features/settings/application/client_map_display_settings.dart)
+control map style, grid, elevation walls, labels, icons and city planning.
+Keep them separate from logical map files and saves. The engine still
+determines which tiles and resources the player may see.
 
-The Flame renderer consumes only continuous camera/zoom deltas. Selection, confirmation, cancellation, production, research, and unit actions call the existing application callbacks and command paths.
+[Window settings](../../clients/aonw_flutter/lib/features/settings/application/window_settings_coordinator.dart)
+coordinate fullscreen and windowed mode on supported platforms. Wait for
+the native transition before persisting a change. Check resize, minimize
+and restore with an unlocked desktop.
 
-HUD focus is local presentation state. Open popups capture controller input so navigation does not move the map behind them.
-
-## Settings
-
-Options can disable controller input, change deadzone and camera sensitivity, invert camera Y, remap buttons/axes, or reset defaults. Mapping is applied before the normalized input snapshot is created, so every route sees the same configured contract.
-
-Keep the in-game manual synchronized with changes to confirm/cancel, cursor, camera, and turn-flow shortcuts.
+On a short screen, verify that side actions, confirmation buttons and
+scrolling details remain reachable inside safe areas. Test both phone
+orientations with large text, high contrast and reduced motion.

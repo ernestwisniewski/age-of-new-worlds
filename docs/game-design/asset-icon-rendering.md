@@ -1,33 +1,36 @@
-# Asset icon rendering
+# Sprites and icons
 
-UI widgets use shared asset catalogs and `SpriteAtlasIcon`; they do not calculate private crops, offsets, or atlas coordinates.
+Use [shared sprite assets](../../clients/aonw_flutter/lib/design_system/assets/)
+and [AonwSpriteThumbnail](../../clients/aonw_flutter/lib/design_system/widgets/aonw_sprite_thumbnail.dart)
+in widgets. The [map catalog](../../clients/aonw_flutter/lib/game/map/map_sprite_catalog.dart)
+selects frames for Flame. Both use the logical frame size, trim offsets
+and authored adjustments. Avoid hard-coded crops in individual widgets.
 
-```mermaid
-flowchart LR
-  Atlas["Sprite atlas"] --> Catalog["Shared asset catalog"]
-  Adjustments["AnimationFrameAdjustment data"] --> Icon["SpriteAtlasIcon / UnitSpriteComponent"]
-  Catalog --> Icon
-  Icon --> Widgets["HUD, lists, and detail widgets"]
-  Icon --> Map["Animated map rendering"]
+City pages are grouped by style and level. Improvement pages are grouped
+by era. A research change alone can change a sprite. Re-evaluate the
+[appearance](../../clients/aonw_flutter/lib/features/map/read_model/research_map_appearance.dart)
+from information disclosed to the player and release unused pages.
+Use neutral artwork for foreign improvements.
+
+## Repacking
+
+Run the appropriate [asset tool](../../tool/assets/compile/) with Flutter
+dependencies available, `cwebp` and `dwebp` 1.6.0. Use a fresh output directory
+outside the source. The static tool expects the five source atlases.
+
+```sh
+dart --packages=clients/aonw_flutter/.dart_tool/package_config.json \
+  tool/assets/compile/partition_static_sprites.dart SOURCE_DIRECTORY OUTPUT_DIRECTORY
+dart --packages=clients/aonw_flutter/.dart_tool/package_config.json \
+  tool/assets/compile/trim_unit_sprites.dart SOURCE_DIRECTORY OUTPUT_DIRECTORY
 ```
 
-| Asset | Entry point |
-| --- | --- |
-| Units | `UnitSpriteIcon` |
-| Cities | `CitySpriteIconCatalog` / `CitySpriteIcon` |
-| Buildings | `BuildingSpriteCatalog` |
-| Technologies | `TechnologySpriteCatalog` |
-| Field improvements | `FieldImprovementSpriteIconCatalog` |
+Preserve lossless pixels, transparent margins used for sampling and the
+two-pixel extrusion. Align unit crops and positions to 32 pixels for mipmap
+sampling. Keep the Flutter copy, runtime manifest and asset declarations in sync.
 
-The catalog returns the source frame and adjustment id. `SpriteAtlasIcon` applies editor-saved crop, offset, and scale data. Animated map units use the same `AnimationFrameAdjustment` values through `UnitSpriteComponent`; rendering layers position or mirror the component but do not add another crop.
-
-Default icon geometry is centered with `BoxFit.contain`. A background treatment may use another fit/alignment, but it still receives its frame from the catalog.
-
-The right `Action` segment intentionally uses larger, masked thumbnails. That is a presentation variant, not a reason to bypass catalog geometry.
-
-Keep these tests green when changing asset code:
-
-- `sprite_atlas_catalog_test.dart`
-- `sprite_asset_geometry_test.dart`
-- `game_hud_test.dart`
-- `hud_action_deck_test.dart`
+Run the [pixel and lifetime tests](../../clients/aonw_flutter/test/design_system/assets/)
+and check rendered images at several zoom levels. Exact source pixels alone
+cannot detect scaled edge artifacts. Review any visual difference before
+updating expectations. See [performance checks](../performance-benchmarks.md)
+for atlas memory during camera movement.

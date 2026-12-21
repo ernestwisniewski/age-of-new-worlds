@@ -19,7 +19,6 @@ Serverpod output is excluded from strict analysis because the pinned generator d
 ## Commands
 
 ```sh
-flutter pub get --enforce-lockfile
 make analyze
 ```
 
