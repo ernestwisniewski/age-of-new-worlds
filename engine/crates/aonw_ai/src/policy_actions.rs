@@ -1,9 +1,9 @@
 use aonw_domain::{HexCoord, UnitKind, UnitPosture};
 use aonw_engine::TechnologyAvailability;
 use aonw_local_runtime::{
-    ArtifactCommandRequest, CityFoundingOptionsRequest, DiplomacyRequest, FoundCityRequest,
-    LocalRuntime, PendingActionView, PlayerViewSnapshot, ResearchOptionsRequest, RuntimeError,
-    RuntimeQuery, RuntimeQueryResult, SelectTechnologyRequest, TurnCommandRequest,
+    ArtifactCommandRequest, CityFoundingOptionsRequest, CityFoundingPreview, DiplomacyRequest,
+    FoundCityRequest, LocalRuntime, PendingActionView, PlayerViewSnapshot, ResearchOptionsRequest,
+    RuntimeError, RuntimeQuery, RuntimeQueryResult, SelectTechnologyRequest, TurnCommandRequest,
     UnitActionRequest, WorkerImprovementRequest,
 };
 
@@ -302,25 +302,14 @@ fn founding_command(
             && crate::strategy::is_founder(unit)
             && unit.posture() == UnitPosture::Active
     }) {
-        let result = runtime_result!(optional_query(
-            runtime,
-            &RuntimeQuery::CityFoundingOptions(CityFoundingOptionsRequest {
-                expected_revision: revision,
-                founder_unit_id: unit.id().clone(),
-                draft: None,
-            }),
-        ));
-        let result = some_or_continue!(result);
-        let options = query_variant!(
-            result,
-            RuntimeQueryResult::CityFoundingOptions { options, .. } => options,
-            "city-founding query returns city-founding options"
-        );
-        let controlled_hexes = some_or_continue!(complete_controlled_hexes(
-            options.required_controlled_hexes(),
-            options.selected_controlled_hexes(),
-            options.available_controlled_hexes(),
-        ));
+        let query = CityFoundingOptionsRequest {
+            expected_revision: revision,
+            founder_unit_id: unit.id().clone(),
+            draft: None,
+        };
+        let Some(controlled_hexes) = founding_territory(runtime, query)? else {
+            continue;
+        };
         let request = FoundCityRequest {
             expected_revision: revision,
             founder_unit_id: unit.id().clone(),
@@ -329,6 +318,37 @@ fn founding_command(
         return Ok(Some(PlannedCommand::FoundCity(request)));
     }
     Ok(None)
+}
+
+// A narrow site can have fewer immediate neighbors than the city needs.
+// Extend only incomplete drafts. Each preview adds at least one legal hex
+// and lets the engine disclose the next connected choices.
+fn founding_territory(
+    runtime: &mut LocalRuntime,
+    mut request: CityFoundingOptionsRequest,
+) -> Result<Option<Box<[HexCoord]>>, RuntimeError> {
+    loop {
+        let query = RuntimeQuery::CityFoundingOptions(request.clone());
+        let Some(RuntimeQueryResult::CityFoundingOptions { options, .. }) =
+            optional_query(runtime, &query)?
+        else {
+            return Ok(None);
+        };
+        let selected = options.selected_controlled_hexes();
+        let available = options.available_controlled_hexes();
+        if let Some(territory) =
+            complete_controlled_hexes(options.required_controlled_hexes(), selected, available)
+        {
+            return Ok(Some(territory));
+        }
+        if available.is_empty() {
+            return Ok(None);
+        }
+        request.draft = Some(CityFoundingPreview {
+            selected_controlled_hexes: [selected, available].concat().into_boxed_slice(),
+            toggle: None,
+        });
+    }
 }
 
 fn complete_controlled_hexes(

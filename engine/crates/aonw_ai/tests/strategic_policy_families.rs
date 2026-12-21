@@ -110,6 +110,44 @@ fn policy_schedules_a_legal_city_foundation() {
 }
 
 #[test]
+fn policy_extends_founding_territory_through_the_only_adjacent_hex() {
+    let world = World::new("ai-policy-founding-corridor", 3, 1);
+    let settler = unit(
+        "settler",
+        &world.actor,
+        UnitKind::Settler,
+        HexCoord::new(0, 0),
+    );
+    let state = world.state([settler], []).try_build().expect("state");
+    let mut runtime = LocalRuntime::default();
+    runtime
+        .open(OpenSession::from_state(
+            world.map,
+            world.rules,
+            state,
+            world.actor,
+        ))
+        .expect("open");
+
+    let plan = profiles::profiled_plan(&mut runtime, aonw_ai::AiProfile::default());
+    let aonw_ai::PlannedCommand::FoundCity(request) = plan.command() else {
+        panic!(
+            "expected founding at the end of the corridor, got {:?}",
+            plan.command()
+        );
+    };
+    assert_eq!(
+        request.controlled_hexes.as_ref(),
+        [HexCoord::new(1, 0), HexCoord::new(2, 0)]
+    );
+    assert!(
+        plan.execute(&mut runtime)
+            .expect("found city")
+            .is_accepted()
+    );
+}
+
+#[test]
 fn policy_skips_a_founding_site_without_required_territory() {
     let world = World::new("ai-policy-founding-small", 1, 1);
     let settler = unit(
