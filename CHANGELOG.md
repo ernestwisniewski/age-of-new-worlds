@@ -6,7 +6,9 @@
   across player turns. [Engine behavior 7](docs/engine-persistence.md#behavior-7)
   requires a new match. Finish or replay behavior 6 games on their original build.
 - AI players reserve defenders, coordinate attacks and let wounded units
-  recover. Scouts retrieve artifacts and bring them to available city storage.
+  recover. They protect territory and stored artifacts during victory holds.
+- Settlers seek known sites with room to grow. Scouts and spare soldiers
+  collect missing artifact types and bring them to available city storage.
 - Cities account for units already in production. Merchants prefer new links,
   and AI players can exchange or buy iron and horses to equip reinforcements.
 - Combat retreats clear displaced movement paths. Merchants keep their orders

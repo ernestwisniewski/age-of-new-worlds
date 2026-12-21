@@ -11,7 +11,7 @@ use aonw_domain::{
 use aonw_local_runtime::{AiRuntimeProfile, LocalRuntime, SessionStamp, TurnCommandRequest};
 use serde_json::{Value, json};
 
-use super::{MAPS, ai_match, open_game};
+use super::{MAPS, Opening, ai_match, open_game};
 
 #[test]
 #[ignore = "full matches on all five maps"]
@@ -49,7 +49,8 @@ pub(super) enum Series {
         human_first: bool,
     },
     Paired {
-        swap_starts: bool,
+        opening: Opening,
+        swap_countries: bool,
         reverse_order: bool,
     },
 }
@@ -76,22 +77,22 @@ pub(super) fn play_match(
     seed_offset: u64,
     series: Series,
 ) -> Finish {
-    let (human_first, swap_starts, reverse_order) = match series {
-        Series::Standard { human_first } => (human_first, false, false),
+    let (human_first, opening, swap_countries, reverse_order) = match series {
+        Series::Standard { human_first } => (human_first, Opening::Authored, false, false),
         Series::Paired {
-            swap_starts,
+            opening,
+            swap_countries,
             reverse_order,
         } => {
             assert_eq!(mode, TurnMode::Simultaneous);
-            (false, swap_starts, reverse_order)
+            (false, opening, swap_countries, reverse_order)
         }
     };
     let mut first_attacker = None;
     let rules = MatchRules::for_pace_profile(PaceProfile::Normal90);
     let limit = rules.victory().turn_limit().expect("score fallback");
-    let identity = ai_match(seat_count, mode, rules, human_first);
-    let (mut runtime, map, seed) =
-        open_game(map_id, scenario_id, &identity, seed_offset, swap_starts);
+    let identity = ai_match(seat_count, mode, rules, human_first, swap_countries);
+    let (mut runtime, map, seed) = open_game(map_id, scenario_id, &identity, seed_offset, opening);
     let initial = *runtime.snapshot().expect("initial position").stamp();
     let mut actors: Vec<_> = identity
         .participants()
