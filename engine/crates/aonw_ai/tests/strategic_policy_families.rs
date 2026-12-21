@@ -17,6 +17,8 @@ use aonw_domain::{
 };
 use aonw_local_runtime::{LocalRuntime, OpenSession};
 
+#[path = "strategic_policy_families/artifacts.rs"]
+mod artifacts;
 #[path = "strategic_policy_families/battery_saver.rs"]
 mod battery_saver;
 #[path = "strategic_policy_families/lifecycle.rs"]
@@ -82,71 +84,6 @@ fn policy_answers_an_unresolved_diplomatic_message() {
         .try_build()
         .expect("state");
     assert_family_executes(world, state, PlannedCommandFamily::Diplomacy);
-}
-
-#[test]
-fn policy_starts_visible_artifact_excavation() {
-    let world = World::new("ai-policy-artifact", 4, 1);
-    let coordinate = HexCoord::new(0, 0);
-    let unit = unit("excavator", &world.actor, UnitKind::Scout, coordinate);
-    let artifact = WorldArtifact::new(
-        ArtifactId::new("artifact-1").expect("artifact id"),
-        WorldArtifactType::HeroSword,
-        WorldArtifactLocation::Map(coordinate),
-    );
-    let fog = actor_fog(&world, [], [coordinate]);
-    let state = world
-        .state([unit], [])
-        .with_artifacts([artifact])
-        .with_fog_of_war(fog)
-        .try_build()
-        .expect("state");
-    assert_family_executes(world, state, PlannedCommandFamily::Artifact);
-}
-
-#[test]
-fn policy_stores_a_carried_artifact_in_the_city_under_the_unit() {
-    let world = World::new("ai-policy-artifact-store", 3, 1);
-    let coordinate = HexCoord::new(0, 0);
-    let artifact_id = ArtifactId::new("artifact-1").expect("artifact id");
-    let carrier = Unit::builder(
-        UnitId::new("carrier").expect("unit id"),
-        world.actor.clone(),
-        UnitKind::Scout,
-        "carrier",
-        coordinate,
-        MovementUnits::new(10),
-    )
-    .with_carried_artifact(Some(artifact_id.clone()))
-    .build()
-    .expect("carrier");
-    let artifact = WorldArtifact::new(
-        artifact_id,
-        WorldArtifactType::HeroSword,
-        WorldArtifactLocation::Carried(carrier.id().clone()),
-    );
-    let state = world
-        .state([carrier], [city("capital", &world.actor, coordinate)])
-        .with_artifacts([artifact])
-        .try_build()
-        .expect("state");
-    assert_family_executes(world, state, PlannedCommandFamily::Artifact);
-}
-
-#[test]
-fn policy_ignores_an_artifact_without_an_eligible_unit() {
-    let world = World::new("ai-policy-artifact-unreachable", 2, 1);
-    let artifact = WorldArtifact::new(
-        ArtifactId::new("artifact-1").expect("artifact id"),
-        WorldArtifactType::HeroSword,
-        WorldArtifactLocation::Map(HexCoord::new(1, 0)),
-    );
-    let state = world
-        .state([], [])
-        .with_artifacts([artifact])
-        .try_build()
-        .expect("state");
-    assert_family_executes(world, state, PlannedCommandFamily::Turn);
 }
 
 #[test]
