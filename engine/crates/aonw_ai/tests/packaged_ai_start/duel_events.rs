@@ -8,6 +8,8 @@ use serde_json::Value;
 pub(super) struct DuelEvents {
     pub(super) first_attacker: Option<String>,
     pub(super) first_attack_turn: Option<u64>,
+    pub(super) first_attack_killed_settler: bool,
+    pub(super) departures: BTreeMap<String, Value>,
     pub(super) first_fortify_turn: Option<u64>,
     pub(super) second_city_turn: BTreeMap<String, u64>,
     pub(super) first_settler_loss_turn: Option<u64>,
@@ -31,8 +33,10 @@ impl DuelEvents {
                 if entry["result"]["accepted"] != true {
                     continue;
                 }
-                match entry["record"]["command"]["type"].as_str() {
-                    Some("attackHex") if self.first_attacker.is_none() => {
+                let command = &entry["record"]["command"];
+                let first_attack = self.first_attacker.is_none() && command["type"] == "attackHex";
+                match command["type"].as_str() {
+                    Some("attackHex") if first_attack => {
                         let actor = entry["context"]["actorPlayerId"].as_str().expect("actor");
                         self.first_attacker = Some(actor.to_owned());
                         self.first_attack_turn = Some(turn);
@@ -57,10 +61,25 @@ impl DuelEvents {
                         Some("cityProducedUnit") if event["unitType"] == "settler" => {
                             settlers.insert(event["producedUnitId"].as_str().expect("recruit"));
                         }
+                        Some("unitMoved")
+                            if command["type"] == "moveUnit"
+                                && command["unitId"] == event["unitId"] =>
+                        {
+                            let actor = entry["context"]["actorPlayerId"].as_str().expect("actor");
+                            let unit = event["unitId"].as_str().expect("mover");
+                            // An accepted route may not actually move until a later turn.
+                            // Count the first step of a manual order after founding.
+                            if settlers.contains(unit) && self.founders.contains(actor) {
+                                self.departures.entry(actor.to_owned()).or_insert_with(|| serde_json::json!({
+                                    "turn": turn, "unit": unit, "from": event["from"], "to": event["to"],
+                                }));
+                            }
+                        }
                         Some("unitKilled") => {
                             let victim = event["subjectUnitId"].as_str().expect("casualty");
                             if settlers.remove(victim) {
                                 self.first_settler_loss_turn.get_or_insert(turn);
+                                self.first_attack_killed_settler |= first_attack;
                             }
                         }
                         _ => {}
@@ -109,7 +128,49 @@ fn settlement_uses_event_owners_and_counts_a_round_once_across_replay_windows() 
     ])));
     assert_eq!(opening.first_attacker.as_deref(), Some("b"));
     assert_eq!(opening.first_attack_turn, Some(17));
+    assert!(opening.first_attack_killed_settler);
     assert_eq!(opening.first_settler_loss_turn, Some(17));
     assert_eq!(opening.second_city_turn["a"], 17);
     assert_eq!(opening.first_fortify_turn, None);
+}
+
+#[test]
+fn the_first_attack_and_a_later_settler_loss_can_share_a_turn() {
+    use serde_json::json;
+
+    let mut opening = DuelEvents::default();
+    let step = |at| {
+        json!({
+            "context": {"actorPlayerId": "a"},
+            "record": {"command": {"type": "moveUnit", "unitId": "s"}},
+            "result": {"accepted": true, "events": [{
+                "type": "unitMoved", "unitId": "s", "from": {"col": at, "row": 0},
+                "to": {"col": at + 1, "row": 0}
+            }]}
+        })
+    };
+    let attack = |target| {
+        json!({
+            "context": {"actorPlayerId": "b"},
+            "record": {"command": {"type": "attackHex"}},
+            "result": {"accepted": true, "events": [{"type":"unitKilled", "subjectUnitId": target}]}
+        })
+    };
+    opening.record(
+        &json!({"segments": [{
+            "initialState": {"turn": 1, "units": [{"kind":"settler", "id":"s"}]},
+            "entries": [step(0), {"result": {"accepted": true, "events": [
+                {"type": "cityFounded", "ownerPlayerId": "a"}
+            ]}}]
+        }, {
+            "initialState": {"turn": 12, "units": [{"kind":"settler", "id":"s"}]},
+            "entries": [step(2), step(3), attack("warrior"), attack("s")]
+        }]})
+        .to_string(),
+    );
+    let departure = &opening.departures["a"];
+    assert_eq!(departure["turn"], 12);
+    assert_eq!(departure["to"]["col"], 3);
+    assert_eq!(opening.first_attack_turn, opening.first_settler_loss_turn);
+    assert!(!opening.first_attack_killed_settler);
 }

@@ -156,6 +156,8 @@ impl Totals {
             "seed": game.seed, "swappedStarts": swap_starts, "secondPlanner": second,
             "firstAttacker": attacker, "winner": winner, "turn": game.turn,
             "firstAttackTurn": game.events.first_attack_turn,
+            "firstAttackKilledSettler": game.events.first_attack_killed_settler,
+            "settlerDepartures": game.events.departures,
             "firstFortifyTurn": game.events.first_fortify_turn,
             "firstSettlerLossTurn": game.events.first_settler_loss_turn,
             "secondCityTurn": game.events.second_city_turn,
