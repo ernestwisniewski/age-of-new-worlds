@@ -168,6 +168,62 @@ fn policy_uses_non_pending_merchant_routes_and_cancels_an_empty_pending_choice()
 }
 
 #[test]
+fn policy_assigns_a_trade_route_once_then_moves_an_idle_warrior() {
+    let world = World::new("ai-policy-merchant-turn", 5, 2);
+    let west = HexCoord::new(0, 0);
+    let merchant = unit("merchant", &world.actor, UnitKind::Merchant, west);
+    let warrior = Unit::builder(
+        UnitId::new("warrior").expect("warrior id"),
+        world.actor.clone(),
+        UnitKind::Warrior,
+        "warrior",
+        HexCoord::new(2, 1),
+        MovementUnits::new(MovementUnits::PER_POINT),
+    )
+    .build()
+    .expect("warrior");
+    let state = world
+        .state(
+            [merchant, warrior],
+            [
+                producing_city("west", &world.actor, west),
+                producing_city("east", &world.actor, HexCoord::new(4, 0)),
+            ],
+        )
+        .try_build()
+        .expect("state");
+    let mut runtime = LocalRuntime::default();
+    runtime
+        .open(OpenSession::from_state(
+            world.map,
+            world.rules,
+            state,
+            world.actor,
+        ))
+        .expect("open");
+
+    let report = StrategicPlanner
+        .play_turn(&mut runtime, core::num::NonZeroU32::new(3).expect("budget"))
+        .expect("assign route, move warrior and submit turn");
+    assert!(report.completed_turn());
+    let snapshot = runtime.snapshot().expect("submitted turn");
+    assert!(snapshot.units().iter().any(|unit| {
+        unit.kind() == UnitKind::Merchant
+            && unit
+                .owned_details()
+                .expect("own merchant")
+                .merchant_trade_route()
+                .is_some()
+    }));
+    assert!(
+        snapshot
+            .units()
+            .iter()
+            .any(|unit| unit.kind() == UnitKind::Warrior && unit.movement_units() == 0)
+    );
+}
+
+#[test]
 fn policy_resolves_a_pending_research_choice() {
     let world = World::new("ai-policy-research-pending", 2, 1);
     let research = ResearchState::try_new([

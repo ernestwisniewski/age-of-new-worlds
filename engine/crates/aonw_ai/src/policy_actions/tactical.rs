@@ -110,11 +110,9 @@ pub(super) fn logistics_command(
     runtime: &mut LocalRuntime,
     snapshot: &PlayerViewSnapshot,
 ) -> Result<Option<PlannedCommand>, RuntimeError> {
-    let actor = snapshot.recipient_player_id();
     let revision = snapshot.stamp().revision.get();
     for unit in snapshot.units().iter().filter(|unit| {
-        unit.owner_player_id() == actor
-            && unit.movement_units() > 0
+        crate::actions::needs_destination(unit)
             && unit.posture() == UnitPosture::Active
             && matches!(unit.kind(), UnitKind::Scout | UnitKind::Merchant)
     }) {

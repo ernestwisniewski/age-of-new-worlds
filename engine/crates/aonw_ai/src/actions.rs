@@ -2,8 +2,8 @@ use core::cmp::Ordering;
 
 use aonw_domain::{HexCoord, MovementUnits};
 use aonw_local_runtime::{
-    LocalRuntime, MoveUnitRequest, PlayerViewSnapshot, ReachableRequest, RuntimeError,
-    RuntimeQuery, RuntimeQueryResult,
+    LocalRuntime, MoveUnitRequest, PlayerUnitView, PlayerViewSnapshot, ReachableRequest,
+    RuntimeError, RuntimeQuery, RuntimeQueryResult,
 };
 
 use crate::PlannedCommand;
@@ -81,6 +81,13 @@ pub(crate) fn best_move_command(
     Ok(selected.map(MoveCandidate::into_command))
 }
 
+// A manual route change may be legal even when the unit already has orders.
+// The planner only chooses new destinations for units that still need one.
+pub(crate) fn needs_destination(unit: &PlayerUnitView) -> bool {
+    unit.owned_details()
+        .is_some_and(|details| details.work() == aonw_engine::UnitWorkState::Ready)
+}
+
 fn visit_legal_move_candidates(
     runtime: &mut LocalRuntime,
     snapshot: &PlayerViewSnapshot,
@@ -103,9 +110,7 @@ fn visit_legal_move_candidates(
         .collect::<Vec<_>>();
     let revision = snapshot.stamp().revision.get();
     for unit in snapshot.units().iter().filter(|unit| {
-        unit.owner_player_id() == recipient
-            && unit.movement_units() > 0
-            && (!tactical_only || crate::strategy::is_military(unit.kind()))
+        needs_destination(unit) && (!tactical_only || crate::strategy::is_military(unit.kind()))
     }) {
         let origin = HexCoord::new(unit.col(), unit.row());
         let response = match runtime.query(&RuntimeQuery::Reachable(ReachableRequest {
