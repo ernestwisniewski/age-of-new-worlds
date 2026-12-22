@@ -196,7 +196,9 @@ fn ranked_founding_hexes(
     context: EngineContext<'_>,
 ) -> Vec<aonw_domain::HexCoord> {
     let mut ranked = available.to_vec();
-    ranked.sort_by_cached_key(|&coordinate| {
+    // Coordinates break every tie, so sorting in place preserves the order
+    // without allocating a separate key buffer for each founding preview.
+    ranked.sort_unstable_by_key(|&coordinate| {
         let tile = context
             .map()
             .tile_at(coordinate)
