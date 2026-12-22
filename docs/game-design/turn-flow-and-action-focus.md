@@ -42,7 +42,12 @@ better tile in the second ring. The [founding ranking](../../engine/crates/aonw_
 counts resource bonuses only after the player can see the resource.
 
 If no available tile has been discovered, the planner uses the engine's
-legal coordinate order. It also uses that order for later cities.
+legal coordinate order. Later cities follow coordinate order with
+one exception. For the second city, the AI uses the engine's initial
+ranking when it has discovered every available tile and knows a rival
+city, but none within three hexes of the site. It takes both picks
+from that first list if possible. Any additional preview uses the
+usual coordinate order.
 
 ### Founding another city
 
@@ -61,10 +66,21 @@ prefers the nearest site it can approach via a visible destination. It
 minimizes the remaining distance, then movement cost, then coordinates.
 Existing movement orders take precedence.
 
-If no such approach works, the planner also considers a visible site
-with five known, unclaimed neighbors. It must be able to reach the site
-this turn. A single missing neighbor can be off the map, claimed or
-unexplored. An unexplored neighbor contributes no growth space.
+If no such approach works, the planner considers sites it can reach
+this turn. A founder with fewer than two cities needs five known,
+unclaimed neighbors. With two or more cities it can accept three,
+leaving room for two initial claims and one more tile to grow. Larger
+rings still come first. Unexplored neighbors add no growth space.
+
+The first expansion has one exception. If the chosen site is reachable
+now and at least three neighbors are themselves known city sites, the
+AI checks the outer edge of that cluster. A farther site needs at least
+five free neighbors, fewer adjacent city sites and a safe move that
+ends on it or one hex away. The planner favors the least crowded
+alternative, then growth space, distance and coordinates. It checks
+founding again after moving, so the actual city can be on the way to
+that site. The [access trials](../parity/expansion-access.md) measure
+where that leaves the next settler.
 
 The AI screens both the site and this turn's destination for reported
 attack range and for visible military units within two hexes. A patrol

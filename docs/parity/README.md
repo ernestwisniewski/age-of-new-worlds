@@ -4,6 +4,10 @@ The archived `aonw` client at `c6473641e57eb4337218234669c361db01c45d6e`
 provided the comparison cases for the Rust engine and Flutter UI. The
 [developer guide](../README.md) describes the current project.
 
+Run `make test-expansion-access` for the [expansion access trials](expansion-access.md).
+They record land connections when the next settler is ready, new
+border claims and completed third cities on Starter and Dravonia.
+
 Run `make test-expansion-geography` for the [Starter border trials](expansion-geography.md).
 They compare access from each starting position before and after the
 second cities, with ordinary fog and paired full-map discovery.
