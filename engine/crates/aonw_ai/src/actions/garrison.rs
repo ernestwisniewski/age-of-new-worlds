@@ -2,8 +2,9 @@ use std::collections::BTreeMap;
 
 use aonw_domain::{CityProductionTarget, HexCoord, TroopKind, UnitId, UnitKind, UnitPosture};
 use aonw_local_runtime::{
-    HexInspectionRequest, LocalRuntime, PlayerArtifactLocationView, PlayerUnitView,
-    PlayerViewSnapshot, ProductionOptionsRequest, RuntimeError, RuntimeQuery, RuntimeQueryResult,
+    HexInspectionRequest, LocalRuntime, MoveUnitRequest, PlayerArtifactLocationView,
+    PlayerUnitView, PlayerViewSnapshot, ProductionOptionsRequest, ReachableRequest, RuntimeError,
+    RuntimeQuery, RuntimeQueryResult,
 };
 
 use super::{MovedUnits, needs_destination};
@@ -70,6 +71,72 @@ pub(crate) fn assignments<'a>(
             .into_iter()
             .map(aonw_local_runtime::PlayerCityView::center),
     )
+}
+
+// A fortified defender can be pushed out of a city without losing its
+// posture. The normal guard assignment waits for healing to finish.
+// Reinforce a breached center before the next attack if no ready guard
+// on the ring can take the post.
+pub(crate) fn relief(
+    runtime: &mut LocalRuntime,
+    snapshot: &PlayerViewSnapshot,
+    moved: &MovedUnits,
+) -> Result<Option<MoveUnitRequest>, RuntimeError> {
+    let actor = snapshot.recipient_player_id();
+    let cities = snapshot
+        .cities()
+        .iter()
+        .filter(|city| city.owner_player_id() == actor);
+    if !snapshot.fog().enabled() || cities.clone().count() < 3 {
+        return Ok(None);
+    }
+    for city in cities.clone().filter(|city| city.hit_points().is_some()) {
+        let center = city.center();
+        let adjacent = |unit: &PlayerUnitView| position(unit).distance_to(center) == 1;
+        if snapshot.units().iter().any(|unit| position(unit) == center)
+            || !snapshot.units().iter().any(|unit| {
+                unit.owner_player_id() != actor && is_military(unit.kind()) && adjacent(unit)
+            })
+        {
+            continue;
+        }
+        let guards = snapshot.units().iter().filter(|unit| {
+            unit.owner_player_id() == actor
+                && adjacent(unit)
+                && can_guard(unit)
+                && !moved.contains(unit.id())
+        });
+        if guards.clone().any(needs_destination) {
+            continue;
+        }
+        for unit in guards.filter(|unit| {
+            unit.posture() == UnitPosture::Fortified
+                && unit.hit_points().is_some()
+                && !cities.clone().any(|other| other.center() == position(unit))
+        }) {
+            // Reachable includes restored movement for fortified units.
+            // One direct move wakes the guard without a separate cancel.
+            let expected_revision = snapshot.stamp().revision.get();
+            let query = RuntimeQuery::Reachable(ReachableRequest {
+                expected_revision,
+                unit_id: unit.id().clone(),
+            });
+            let reachable = match runtime.query(&query) {
+                Ok(RuntimeQueryResult::Reachable(result)) => result,
+                Ok(_) => unreachable!("guard reachability"),
+                Err(RuntimeError::Query(_)) => continue,
+                Err(error) => return Err(error),
+            };
+            if reachable.tiles.iter().any(|tile| tile.coordinate == center) {
+                return Ok(Some(MoveUnitRequest {
+                    expected_revision,
+                    unit_id: unit.id().clone(),
+                    target: center,
+                }));
+            }
+        }
+    }
+    Ok(None)
 }
 
 // While a third settlement has no buildings, avoid abandoning an older

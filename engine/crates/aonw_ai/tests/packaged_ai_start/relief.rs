@@ -201,4 +201,6 @@ fn the_retreated_guard_can_reach_the_damaged_center_before_submission() {
     assert_eq!(guard["fortified"], true);
     assert_eq!(guard["ready"], false);
     assert_eq!(guard["reachable"], true);
+    assert_eq!(sample["guardAfter"], guard["id"]);
+    assert!(city["firstOtherLoss"].is_null());
 }

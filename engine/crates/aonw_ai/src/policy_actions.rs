@@ -101,6 +101,9 @@ pub(crate) fn next_policy_command(
     if let Some(command) = worker_command(runtime, snapshot)? {
         return Ok(PolicyDecision::direct(command));
     }
+    if let Some(request) = crate::actions::garrison::relief(runtime, snapshot, moved)? {
+        return Ok(PolicyDecision::direct(PlannedCommand::MoveUnit(request)));
+    }
     if let Some(command) = recovery::recovery_command(runtime, snapshot, moved)? {
         return Ok(PolicyDecision::direct(command));
     }
