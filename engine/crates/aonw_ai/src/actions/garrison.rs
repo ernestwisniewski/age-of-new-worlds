@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use aonw_domain::{CityProductionTarget, HexCoord, TroopKind, UnitId, UnitKind, UnitPosture};
 use aonw_local_runtime::{
     HexInspectionRequest, LocalRuntime, MoveUnitRequest, PlayerArtifactLocationView,
-    PlayerUnitView, PlayerViewSnapshot, ProductionOptionsRequest, ReachableRequest, RuntimeError,
+    PlayerCityView, PlayerUnitView, PlayerViewSnapshot, ProductionOptionsRequest, RuntimeError,
     RuntimeQuery, RuntimeQueryResult,
 };
 
@@ -117,15 +117,8 @@ pub(crate) fn relief(
             // Reachable includes restored movement for fortified units.
             // One direct move wakes the guard without a separate cancel.
             let expected_revision = snapshot.stamp().revision.get();
-            let query = RuntimeQuery::Reachable(ReachableRequest {
-                expected_revision,
-                unit_id: unit.id().clone(),
-            });
-            let reachable = match runtime.query(&query) {
-                Ok(RuntimeQueryResult::Reachable(result)) => result,
-                Ok(_) => unreachable!("guard reachability"),
-                Err(RuntimeError::Query(_)) => continue,
-                Err(error) => return Err(error),
+            let Some(reachable) = super::reachable_tiles(runtime, expected_revision, unit)? else {
+                continue;
             };
             if reachable.tiles.iter().any(|tile| tile.coordinate == center) {
                 return Ok(Some(MoveUnitRequest {
@@ -139,6 +132,70 @@ pub(crate) fn relief(
     Ok(None)
 }
 
+fn developing_third_city(snapshot: &PlayerViewSnapshot) -> Option<&PlayerCityView> {
+    let actor = snapshot.recipient_player_id();
+    let cities = snapshot
+        .cities()
+        .iter()
+        .filter(|c| c.owner_player_id() == actor);
+    if !snapshot.fog().enabled()
+        || cities.clone().count() != 3
+        || cities
+            .clone()
+            .any(|city| !matches!(city.origin(), Some((Some(owner), _)) if owner == actor))
+    {
+        return None;
+    }
+    cities
+        .max_by_key(|city| city.origin().map(|(_, index)| index))
+        .filter(|city| {
+            city.owned_details()
+                .is_some_and(|details| details.buildings().is_empty())
+        })
+}
+
+// An attacker that spent its movement can alert two garrisons. When the
+// older city only sees the same patrol at a distance, let its approaching
+// reserve cover the exposed settlement if it can get there this turn.
+pub(super) fn reinforcement(
+    snapshot: &PlayerViewSnapshot,
+    unit: &PlayerUnitView,
+    post: HexCoord,
+) -> Option<HexCoord> {
+    let newest = developing_third_city(snapshot)?;
+    let center = newest.center();
+    if center == post || newest.hit_points().is_none() {
+        return None;
+    }
+    let actor = snapshot.recipient_player_id();
+    if snapshot.cities().iter().any(|c| {
+        c.owner_player_id() == actor
+            && (c.center() == position(unit) || (c.center() == post && c.hit_points().is_some()))
+    }) || snapshot.units().iter().any(|u| {
+        position(u) == center
+            || (u.owner_player_id() == actor
+                && is_military(u.kind())
+                && position(u).distance_to(center) == 1)
+    }) {
+        return None;
+    }
+    let mut shared = false;
+    for enemy in snapshot
+        .units()
+        .iter()
+        .filter(|u| u.owner_player_id() != actor && is_military(u.kind()) && threatens(u, post))
+    {
+        if position(enemy).distance_to(post) != 2
+            || position(enemy).distance_to(center) != 1
+            || enemy.threatened_hexes().contains(&post)
+        {
+            return None;
+        }
+        shared = true;
+    }
+    shared.then_some(center)
+}
+
 // While a third settlement has no buildings, avoid abandoning an older
 // city between alerts. Keep one local defender in place without recalling
 // troops or taking a guard away from a higher priority assignment.
@@ -147,33 +204,13 @@ pub(super) fn cover_established_cities<'a>(
     moved: &MovedUnits,
     posts: &mut BTreeMap<&'a UnitId, HexCoord>,
 ) {
-    if !snapshot.fog().enabled() {
+    let Some(newest) = developing_third_city(snapshot) else {
         return;
-    }
-    let actor = snapshot.recipient_player_id();
+    };
     let cities = snapshot
         .cities()
         .iter()
-        .filter(|city| city.owner_player_id() == actor);
-    if cities.clone().count() != 3
-        || cities
-            .clone()
-            .any(|city| !matches!(city.origin(), Some((Some(owner), _)) if owner == actor))
-    {
-        return;
-    }
-    let Some(newest) = cities
-        .clone()
-        .max_by_key(|city| city.origin().map(|(_, index)| index))
-    else {
-        return;
-    };
-    if !newest
-        .owned_details()
-        .is_some_and(|details| details.buildings().is_empty())
-    {
-        return;
-    }
+        .filter(|c| c.owner_player_id() == snapshot.recipient_player_id());
     for city in cities.filter(|city| city.id() != newest.id()) {
         let center = city.center();
         if !patrols_on_approach(snapshot, center) {

@@ -165,4 +165,7 @@ fn a_reserve_can_reach_the_new_city_before_the_second_hit() {
     assert_eq!(reserve["distance"], 3);
     assert_eq!(reserve["turns"], 1);
     assert!(reserve["stationed"].is_null());
+    assert_eq!(sample["guardAfter"], reserve["id"]);
+    assert!(city["firstCapture"].is_null());
+    assert!(city["firstOtherLoss"].is_null());
 }

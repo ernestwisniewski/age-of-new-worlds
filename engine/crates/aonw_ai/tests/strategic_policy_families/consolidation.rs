@@ -123,3 +123,115 @@ fn settlement(id: &str, world: &World, founder: &PlayerId, at: HexCoord, develop
         .build()
         .expect("city")
 }
+
+#[derive(Debug)]
+enum Alert {
+    Shared,
+    SeparatePatrol,
+    OlderDamaged,
+    NewestIntact,
+    Occupied,
+    Covered,
+    OutOfReach,
+    NoFog,
+    Developed,
+    MissingOrder,
+}
+
+#[test]
+fn reserve_covers_the_breached_city_when_one_patrol_alerts_two_centers() {
+    let mut runtime = shared_patrol(&Alert::Shared);
+    let plan = profiles::profiled_plan(&mut runtime, AiProfile::default());
+    let PlannedCommand::MoveUnit(request) = plan.command() else {
+        panic!("expected a reinforcement")
+    };
+    assert_eq!(request.unit_id.as_str(), "reserve");
+    assert_eq!(request.target, HexCoord::new(0, 1));
+    assert!(plan.execute(&mut runtime).expect("reinforce").is_accepted());
+}
+
+#[test]
+fn reserve_keeps_the_older_post_when_a_diversion_is_unnecessary_or_unsafe() {
+    for alert in [
+        Alert::SeparatePatrol,
+        Alert::OlderDamaged,
+        Alert::NewestIntact,
+        Alert::Occupied,
+        Alert::Covered,
+        Alert::OutOfReach,
+        Alert::NoFog,
+        Alert::Developed,
+        Alert::MissingOrder,
+    ] {
+        let mut runtime = shared_patrol(&alert);
+        let plan = profiles::profiled_plan(&mut runtime, AiProfile::default());
+        let PlannedCommand::MoveUnit(request) = plan.command() else {
+            panic!("{alert:?} {:?}", plan.command())
+        };
+        assert_eq!(request.unit_id.as_str(), "reserve", "{alert:?}");
+        assert_eq!(request.target, HexCoord::new(1, 3), "{alert:?}");
+        assert!(plan.execute(&mut runtime).expect("cover").is_accepted());
+    }
+}
+
+fn shared_patrol(alert: &Alert) -> LocalRuntime {
+    let at = HexCoord::new;
+    let world = World::new("ai-policy-reinforcements", 10, 6);
+    let actor = &world.actor;
+    let mut reserve = unit("reserve", actor, UnitKind::Warrior, at(2, 3));
+    if matches!(alert, Alert::OutOfReach) {
+        reserve = reserve.after_turn_movement_reset(MovementUnits::new(MovementUnits::PER_POINT));
+    }
+    // A patrol that has just attacked no longer projects an immediate
+    // threat. The same unit still triggers the alert radius of both cities.
+    let mut units = vec![
+        reserve,
+        unit("patrol", &world.foreign, UnitKind::Warrior, at(1, 1))
+            .after_turn_movement_reset(MovementUnits::ZERO),
+    ];
+    let extra = match alert {
+        Alert::SeparatePatrol => Some(unit("second", &world.foreign, UnitKind::Warrior, at(1, 5))),
+        Alert::Occupied => Some(unit("worker", actor, UnitKind::Worker, at(0, 1))),
+        Alert::Covered => Some(unit("guard", actor, UnitKind::Warrior, at(0, 2))),
+        _ => None,
+    };
+    if let Some(extra) = extra {
+        units.push(extra.after_turn_movement_reset(MovementUnits::ZERO));
+    }
+    let cities = [
+        settlement("home", &world, actor, at(8, 3), true),
+        settlement("older", &world, actor, at(1, 3), false).after_combat(
+            actor.clone(),
+            matches!(alert, Alert::OlderDamaged).then_some(5),
+        ),
+        settlement(
+            "outpost",
+            &world,
+            actor,
+            at(0, 1),
+            matches!(alert, Alert::Developed),
+        )
+        .after_combat(
+            actor.clone(),
+            (!matches!(alert, Alert::NewestIntact)).then_some(5),
+        ),
+    ];
+    let order = cities.iter().map(|c| c.id().clone()).collect();
+    let mut state = world
+        .state(units, cities)
+        .with_city_founding_order((!matches!(alert, Alert::MissingOrder)).then_some(order));
+    if !matches!(alert, Alert::NoFog) {
+        let hexes = (0..10).flat_map(|x| (0..6).map(move |y| at(x, y)));
+        state = state.with_fog_of_war(actor_fog(&world, hexes.clone(), hexes));
+    }
+    let mut runtime = LocalRuntime::default();
+    runtime
+        .open(OpenSession::from_state(
+            world.map,
+            world.rules,
+            state.try_build().expect("state"),
+            world.actor,
+        ))
+        .expect("open");
+    runtime
+}

@@ -5,7 +5,7 @@ use core::cmp::Ordering;
 use aonw_domain::{HexCoord, MovementUnits};
 use aonw_local_runtime::{
     LocalRuntime, MoveUnitRequest, PlayerUnitView, PlayerViewSnapshot, ReachableRequest,
-    RuntimeError, RuntimeQuery, RuntimeQueryResult,
+    ReachableResult, RuntimeError, RuntimeQuery, RuntimeQueryResult,
 };
 
 use crate::PlannedCommand;
@@ -99,6 +99,23 @@ pub(crate) fn needs_destination(unit: &PlayerUnitView) -> bool {
         .is_some_and(|details| details.work() == aonw_engine::UnitWorkState::Ready)
 }
 
+fn reachable_tiles(
+    runtime: &mut LocalRuntime,
+    revision: u64,
+    unit: &PlayerUnitView,
+) -> Result<Option<ReachableResult>, RuntimeError> {
+    let query = RuntimeQuery::Reachable(ReachableRequest {
+        expected_revision: revision,
+        unit_id: unit.id().clone(),
+    });
+    match runtime.query(&query) {
+        Ok(RuntimeQueryResult::Reachable(result)) => Ok(Some(result)),
+        Ok(_) => unreachable!("reachable query returns reachable response"),
+        Err(RuntimeError::Query(_)) => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
 fn visit_legal_move_candidates(
     runtime: &mut LocalRuntime,
     snapshot: &PlayerViewSnapshot,
@@ -142,17 +159,23 @@ fn visit_legal_move_candidates(
         if post == Some(origin) {
             continue;
         }
-        let response = match runtime.query(&RuntimeQuery::Reachable(ReachableRequest {
-            expected_revision: revision,
-            unit_id: unit.id().clone(),
-        })) {
-            Ok(response) => response,
-            Err(RuntimeError::Query(_)) => continue,
-            Err(error) => return Err(error),
+        let Some(reachable) = reachable_tiles(runtime, revision, unit)? else {
+            continue;
         };
-        let RuntimeQueryResult::Reachable(reachable) = response else {
-            unreachable!("reachable query returns reachable response")
+        let safe_destination = |tile: &aonw_local_runtime::ReachableTileView| {
+            !threatened.contains(&tile.coordinate)
+                || (tile.cost < reachable.available_movement
+                    && crate::strategy::is_military(unit.kind()))
         };
+        let post = post
+            .and_then(|center| garrison::reinforcement(snapshot, unit, center))
+            .filter(|&center| {
+                reachable
+                    .tiles
+                    .iter()
+                    .any(|t| t.coordinate == center && safe_destination(t))
+            })
+            .or(post);
         let founder = crate::strategy::is_founder(unit);
         for tile in reachable
             .tiles
@@ -180,10 +203,7 @@ fn visit_legal_move_candidates(
             }
             // Combat is reconsidered after a move. Do not spend the last
             // point entering an exposed hex, or send a civilian into one.
-            if threatened.contains(&tile.coordinate)
-                && (tile.cost >= reachable.available_movement
-                    || !crate::strategy::is_military(unit.kind()))
-            {
+            if !safe_destination(tile) {
                 continue;
             }
             visit(MoveCandidate {
