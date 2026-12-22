@@ -55,6 +55,8 @@ mod settler_timing;
 mod trade;
 #[path = "strategic_policy_families/victory.rs"]
 mod victory;
+#[path = "strategic_policy_families/workers.rs"]
+mod workers;
 
 #[test]
 fn policy_accepts_an_incoming_diplomatic_proposal_first() {

@@ -55,6 +55,12 @@ pub(super) fn production_command(
                 other.owner_player_id() == actor
                     && !garrison::under_pressure(snapshot, other.center())
             });
+        let defer_worker = assessment.empire().needs_worker()
+            && assessment.empire().city_count() >= 3
+            && snapshot.fog().enabled()
+            && super::occupied(snapshot, city.center())
+            && garrison::under_pressure(snapshot, city.center())
+            && safer_worker_underway(runtime, snapshot)?;
         let finite = options
             .buildings()
             .iter()
@@ -68,6 +74,7 @@ pub(super) fn production_command(
                         matches!(option.target(),
                             CityProductionTarget::Unit(kind) if assessment.empire().needs_unit(kind)
                                 && !(kind == UnitKind::Settler && defer_settler)
+                                && !(kind == UnitKind::Worker && defer_worker)
                         )
                     }),
             )
@@ -102,6 +109,28 @@ pub(super) fn production_command(
         return Ok(Some(PlannedCommand::Production(request)));
     }
     Ok(None)
+}
+
+// A busy center can push a new worker onto an exposed neighbor. After
+// expansion, leave that job to a safer queue if it can still make progress.
+fn safer_worker_underway(
+    runtime: &mut LocalRuntime,
+    snapshot: &PlayerViewSnapshot,
+) -> Result<bool, RuntimeError> {
+    let revision = snapshot.stamp().revision.get();
+    for city in snapshot.cities() {
+        if city.owner_player_id() == snapshot.recipient_player_id()
+            && let Some(queue) = city.owned_details().and_then(|d| d.production_queue())
+            && queue.target() == CityProductionTarget::Unit(UnitKind::Worker)
+            && !garrison::under_pressure(snapshot, city.center())
+            && garrison::center_recruit_forecast(runtime, revision, city)?
+                .and_then(aonw_engine::ProductionForecast::estimated_turns)
+                .is_some()
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 fn production_request(

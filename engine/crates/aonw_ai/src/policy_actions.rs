@@ -49,6 +49,13 @@ mod trade;
 use economy::{production_command, worker_command, worker_selection_command};
 use tactical::{combat_command, logistics_command, merchant_pending_command, movement_command};
 
+fn occupied(snapshot: &PlayerViewSnapshot, hex: HexCoord) -> bool {
+    snapshot
+        .units()
+        .iter()
+        .any(|unit| HexCoord::new(unit.col(), unit.row()) == hex)
+}
+
 pub(crate) struct PolicyDecision {
     pub(crate) command: PlannedCommand,
     pub(crate) tactical_search: Option<crate::TacticalSearchEvidence>,

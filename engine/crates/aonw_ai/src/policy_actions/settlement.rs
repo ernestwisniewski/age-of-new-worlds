@@ -7,7 +7,7 @@ use aonw_local_runtime::{
     RuntimeQueryResult,
 };
 
-use super::optional_query;
+use super::{occupied, optional_query};
 use crate::{
     PlannedCommand,
     actions::{MovedUnits, garrison, needs_destination},
@@ -215,13 +215,6 @@ fn exposed(snapshot: &PlayerViewSnapshot, hex: HexCoord) -> bool {
             .units()
             .iter()
             .any(|unit| unit.threatened_hexes().contains(&hex))
-}
-
-fn occupied(snapshot: &PlayerViewSnapshot, hex: HexCoord) -> bool {
-    snapshot
-        .units()
-        .iter()
-        .any(|unit| HexCoord::new(unit.col(), unit.row()) == hex)
 }
 
 fn approach<'a>(

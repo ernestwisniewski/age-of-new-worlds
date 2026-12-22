@@ -138,14 +138,17 @@ fn the_foundation_and_ten_following_rounds_share_the_owner_view() {
         assert_eq!(round["other"].as_array().unwrap().len(), 2);
         assert_eq!(round["territory"], 16);
     }
-    let outpost = rounds[10]["other"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|city| city["at"] == json!([4, 4]))
-        .expect("older city");
-    assert_eq!(outpost["patrols"].as_array().unwrap().len(), 2);
-    assert_eq!(outpost["centerGuard"], true);
+    // The guard stays in place as a third patrol enters view in the final round.
+    for (index, patrols) in [(9, 2), (10, 3)] {
+        let outpost = rounds[index]["other"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|city| city["at"] == json!([4, 4]))
+            .expect("older city");
+        assert_eq!(outpost["patrols"].as_array().unwrap().len(), patrols);
+        assert_eq!(outpost["centerGuard"], true);
+    }
 }
 
 #[derive(Default)]

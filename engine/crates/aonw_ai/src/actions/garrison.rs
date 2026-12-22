@@ -206,7 +206,7 @@ fn patrols_on_approach(snapshot: &PlayerViewSnapshot, center: HexCoord) -> bool 
     patrols >= 2
 }
 
-fn center_recruit_forecast(
+pub(crate) fn center_recruit_forecast(
     runtime: &mut LocalRuntime,
     expected_revision: u64,
     city: &PlayerCityView,
