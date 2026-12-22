@@ -283,6 +283,7 @@ fn backtracking_requires_the_same_settler_on_consecutive_turns_without_discovery
 
 #[derive(Default)]
 struct Expansion {
+    outcomes: routing::Outcomes,
     orders: u32,
     cities: u32,
     losses: u32,
@@ -293,6 +294,7 @@ struct Expansion {
 impl Expansion {
     fn record(&mut self, game: &Finish, player: &str) {
         let early = |turn: Option<&u64>| u32::from(turn.is_some_and(|&n| n <= 30));
+        self.outcomes.record(game, player);
         self.orders += early(game.events.second_founding_order.get(player));
         let city = game.events.second_city_turn.get(player);
         let loss = game.events.settler_loss_turns.get(player);
@@ -305,6 +307,7 @@ impl Expansion {
 
     fn report(&self) -> serde_json::Value {
         json!({
+            "outcomes": self.outcomes.report(),
             "secondOrderByTurn30": self.orders,
             "secondCityByTurn30": self.cities,
             "settlerLossByTurn30": self.losses,

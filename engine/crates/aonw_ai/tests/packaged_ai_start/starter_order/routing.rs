@@ -1,9 +1,10 @@
 //! Count turn-start returns even when the planner knows a site.
 use std::collections::BTreeMap;
 
+use aonw_domain::GameOutcomeCondition;
 use serde_json::{Value, json};
 
-use super::{Opening, STARTER, check_rotations, compare_orders};
+use super::{Finish, Opening, STARTER, check_rotations, compare_orders};
 
 #[test]
 #[ignore = "trace third city routing in two sets of mirrored Starter duels"]
@@ -11,6 +12,51 @@ fn compare_routing() {
     for worlds in [1700..1740, 1800..1840] {
         check_rotations(STARTER, worlds.clone());
         compare_orders(STARTER, Opening::SwapSeats, worlds, &[false], true);
+    }
+}
+
+// Separate whole-game outcomes from the early losses of the first start.
+#[derive(Default)]
+pub(super) struct Outcomes {
+    games: u32,
+    wins: u32,
+    first_third: u32,
+    second_third: u32,
+    loss_45: u32,
+    loss_60: u32,
+    score: u32,
+}
+
+impl Outcomes {
+    pub(super) fn record(&mut self, game: &Finish, first: &str) {
+        self.games += 1;
+        self.wins += u32::from(
+            game.outcome
+                .winner_player_id()
+                .is_some_and(|id| id.as_str() == first),
+        );
+        self.score += u32::from(game.outcome.condition() == GameOutcomeCondition::Score);
+        for (seat, &turn) in &game.events.third_city_turn {
+            if turn <= 45 {
+                if seat == first {
+                    self.first_third += 1;
+                } else {
+                    self.second_third += 1;
+                }
+            }
+        }
+        if let Some(turn) = game.events.first_settler_loss_turn {
+            self.loss_45 += u32::from(turn <= 45);
+            self.loss_60 += u32::from(turn <= 60);
+        }
+    }
+
+    pub(super) fn report(&self) -> Value {
+        json!({
+            "games":self.games, "firstStartWins":self.wins, "scoreFinishes":self.score,
+            "thirdCityByTurn45":{"first":self.first_third,"second":self.second_third},
+            "anySettlerLossByTurn45":self.loss_45, "anySettlerLossByTurn60":self.loss_60,
+        })
     }
 }
 
@@ -117,13 +163,18 @@ fn returns_follow_one_settler_and_require_an_unchanged_small_site() {
 }
 
 #[test]
-fn the_southern_settler_finishes_the_third_city_instead_of_doubling_back() {
+fn the_southern_settler_finishes_the_third_city_in_both_planning_orders() {
+    check_southern_route(510, false);
+    check_southern_route(916, true);
+}
+
+fn check_southern_route(offset: u64, reverse_order: bool) {
     let series = super::Series::Paired {
         opening: Opening::Authored,
         swap_countries: false,
-        reverse_order: false,
+        reverse_order,
     };
-    let (game, survey) = super::survey_duel(STARTER, 510, series, true);
+    let (game, survey) = super::survey_duel(STARTER, offset, series, true);
     let south = "player-2";
     let completion = game.events.third_city_turn[south];
     assert!(completion <= 45);
