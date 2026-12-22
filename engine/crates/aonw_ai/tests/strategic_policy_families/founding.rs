@@ -261,3 +261,88 @@ fn fallback_keeps_a_settler_clear_of_an_unseen_garrison() {
         assert!(plan.execute(&mut runtime).expect("move").is_accepted());
     }
 }
+
+#[test]
+fn later_settlers_wait_on_safe_friendly_ground_until_a_site_is_known() {
+    #[derive(Debug)]
+    enum Case {
+        Safe,
+        Threat,
+        Frontier,
+        OneCity,
+        OpenGround,
+    }
+    let at = |col| HexCoord::new(col, 1);
+    // The enemy is two steps west of the outpost. The first complete
+    // ring to the east becomes available when the frontier is disclosed.
+    for (origin, case) in [
+        (at(3), Case::Safe),
+        (at(4), Case::Safe),
+        (at(3), Case::Threat),
+        (at(4), Case::Frontier),
+        (at(3), Case::OneCity),
+        (HexCoord::new(3, 2), Case::OpenGround),
+    ] {
+        let world = World::new("ai-policy-later-settler", 8, 3);
+        let home_owner = if matches!(case, Case::OneCity) {
+            &world.foreign
+        } else {
+            &world.actor
+        };
+        let home = producing_city("home", home_owner, at(0));
+        let outpost = City::builder(
+            CityId::new("outpost").expect("id"),
+            world.actor.clone(),
+            "outpost",
+            at(3),
+        )
+        .with_controlled_hexes([at(4)])
+        .with_production(home.production_queue().cloned(), 0)
+        .build()
+        .expect("outpost");
+        let settler = unit("settler", &world.actor, UnitKind::Settler, origin)
+            .after_turn_movement_reset(MovementUnits::new(2 * MovementUnits::PER_POINT));
+        let warrior = unit("warrior", &world.foreign, UnitKind::Warrior, at(1));
+        let known = world
+            .map
+            .tiles()
+            .iter()
+            .map(TileDefinition::coordinate)
+            .filter(|hex| matches!(case, Case::Frontier) || hex.col() <= 4);
+        let visible = known
+            .clone()
+            .filter(|&hex| matches!(case, Case::Threat) || hex != at(1));
+        let state = world
+            .state([settler, warrior], [home, outpost])
+            .with_fog_of_war(actor_fog(&world, known, visible))
+            .try_build()
+            .expect("state");
+        let mut runtime = LocalRuntime::default();
+        runtime
+            .open(OpenSession::from_state(
+                world.map,
+                world.rules,
+                state,
+                world.actor,
+            ))
+            .expect("open");
+        let plan = profiles::profiled_plan(&mut runtime, AiProfile::default());
+        match (&case, plan.command()) {
+            (Case::Safe, PlannedCommand::EndTurn(_))
+            | (Case::OneCity | Case::OpenGround, PlannedCommand::MoveUnit(_)) => {}
+            (Case::Threat, PlannedCommand::MoveUnit(request)) => {
+                assert!(request.target.distance_to(at(1)) > 2);
+            }
+            (Case::Frontier, PlannedCommand::MoveUnit(request)) => {
+                assert_eq!(request.target, at(6));
+            }
+            (_, other) => panic!("origin={origin:?}, case={case:?}, got {other:?}"),
+        }
+        assert!(plan.execute(&mut runtime).expect("execute").is_accepted());
+        if matches!(case, Case::Frontier) {
+            let next = profiles::profiled_plan(&mut runtime, AiProfile::default());
+            assert!(matches!(next.command(), PlannedCommand::FoundCity(_)));
+            assert!(next.execute(&mut runtime).expect("found").is_accepted());
+        }
+    }
+}

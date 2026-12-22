@@ -1,4 +1,4 @@
-use aonw_domain::{HexCoord, MovementUnits, UnitPosture};
+use aonw_domain::{HexCoord, MovementUnits, UnitId, UnitKind, UnitPosture};
 use aonw_local_runtime::{
     CityPlanningRequest, HexInspectionRequest, LocalRuntime, MoveUnitRequest, PlayerViewSnapshot,
     ReachableRequest, ReachableTileView, RuntimeError, RuntimeQuery, RuntimeQueryResult,
@@ -49,6 +49,7 @@ pub(super) fn movement(
     runtime: &mut LocalRuntime,
     snapshot: &PlayerViewSnapshot,
     moved: &MovedUnits,
+    mut hold: impl FnMut(&UnitId),
 ) -> Result<Option<PlannedCommand>, RuntimeError> {
     let mut founders = snapshot
         .units()
@@ -90,6 +91,12 @@ pub(super) fn movement(
     // Aim for a full first ring on longer trips. A settler that could
     // arrive now can accept one missing neighbor instead of wandering.
     let fog = snapshot.fog();
+    let no_site = planning.city_sites.is_empty();
+    let city_count = snapshot
+        .cities()
+        .iter()
+        .filter(|city| city.owner_player_id() == snapshot.recipient_player_id())
+        .count();
     for unit in founders {
         let origin = HexCoord::new(unit.col(), unit.row());
         let mut sites = planning
@@ -99,14 +106,18 @@ pub(super) fn movement(
             .map(|hex| (hex, growth_space(hex, &planning.growth_tiles)))
             .filter(|&(hex, space)| space >= 5 && usable(hex))
             .peekable();
-        let no_site = planning.city_sites.is_empty();
         let in_danger = no_site && exposed(origin);
-        let retreat = in_danger
-            && fog.enabled()
-            && snapshot
-                .cities()
-                .iter()
-                .any(|city| city.owner_player_id() == snapshot.recipient_player_id());
+        // The first expansion can depend on the settler discovering a site.
+        // Later recruits need not leave safe territory to chase opponents.
+        if no_site
+            && !in_danger
+            && unit.kind() == UnitKind::Settler
+            && city_count > 1
+            && friendly_ground(snapshot, origin)
+        {
+            hold(unit.id());
+        }
+        let retreat = in_danger && fog.enabled() && city_count > 0;
         let contested = no_site && !in_danger && adjacent_settler(snapshot, origin);
         if !retreat && !contested && sites.peek().is_none() {
             continue;
@@ -184,16 +195,21 @@ fn regroup<'a>(
     steps
         .filter(|tile| {
             let at = tile.coordinate;
-            snapshot.cities().iter().any(|city| {
-                city.owner_player_id() == actor
-                    && (at == city.center() || city.visible_controlled_hexes().contains(&at))
-            }) && !snapshot.units().iter().any(|other| {
-                other.owner_player_id() != actor
-                    && at.distance_to(HexCoord::new(other.col(), other.row())) <= 1
-            })
+            friendly_ground(snapshot, at)
+                && !snapshot.units().iter().any(|other| {
+                    other.owner_player_id() != actor
+                        && at.distance_to(HexCoord::new(other.col(), other.row())) <= 1
+                })
         })
         .min_by_key(|tile| (tile.cost, tile.coordinate))
         .map(|tile| tile.coordinate)
+}
+
+fn friendly_ground(snapshot: &PlayerViewSnapshot, at: HexCoord) -> bool {
+    snapshot.cities().iter().any(|city| {
+        city.owner_player_id() == snapshot.recipient_player_id()
+            && (at == city.center() || city.visible_controlled_hexes().contains(&at))
+    })
 }
 
 fn adjacent_settler(snapshot: &PlayerViewSnapshot, origin: HexCoord) -> bool {

@@ -113,10 +113,16 @@ pub(crate) fn next_policy_command(
     if let Some(command) = logistics_command(runtime, snapshot, moved)? {
         return Ok(PolicyDecision::direct(command));
     }
-    if let Some(command) = settlement::movement(runtime, snapshot, moved)? {
+    // A hold only excludes a unit from this decision's generic movement.
+    // Other units can still scout and reveal a destination in the same turn.
+    let mut unavailable = std::borrow::Cow::Borrowed(moved);
+    if let Some(command) = settlement::movement(runtime, snapshot, moved, |id| {
+        unavailable.to_mut().insert(id.clone());
+    })? {
         return Ok(PolicyDecision::direct(command));
     }
-    if let Some(decision) = movement_command(runtime, snapshot, assessment, profile, moved)? {
+    if let Some(decision) = movement_command(runtime, snapshot, assessment, profile, &unavailable)?
+    {
         return Ok(decision);
     }
     Ok(PolicyDecision::direct(PlannedCommand::EndTurn(
