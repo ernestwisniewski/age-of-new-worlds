@@ -14,6 +14,8 @@ use super::{
     settler_visibility::survey_duel,
 };
 
+#[path = "starter_order/departure.rs"]
+mod departure;
 #[path = "starter_order/routing.rs"]
 mod routing;
 
@@ -159,15 +161,18 @@ fn compare_orders(
                 totals.winner_changes +=
                     u32::from(a.outcome.winner_player_id() != b.outcome.winner_player_id());
                 for (game, settlers) in [(a, sites_a), (b, sites_b)] {
-                    if trace_stops {
-                        for (index, player) in ["player-1", "player-2"].into_iter().enumerate() {
-                            let position = if swap_starts { 1 - index } else { index };
-                            later[position].record(game, player, &settlers[player]["thirdStops"]);
-                        }
-                    }
                     let mut row = totals.record(game, swap_starts, swap_countries);
                     if trace_stops {
                         row["newSettlers"] = game.events.departures_after_second_city(settlers);
+                        for (index, player) in ["player-1", "player-2"].into_iter().enumerate() {
+                            let position = if swap_starts { 1 - index } else { index };
+                            later[position].record(
+                                game,
+                                player,
+                                &settlers[player]["thirdStops"],
+                                &row["newSettlers"][player],
+                            );
+                        }
                     }
                     row["settlers"] = settlers.clone();
                     if rotation {
@@ -219,12 +224,21 @@ struct ThirdCity {
     reachable: u32,
     returns: u32,
     routing: routing::Returns,
+    departures: [departure::Departures; 2],
     founded: u32,
     lost: u32,
 }
 
 impl ThirdCity {
-    fn record(&mut self, game: &Finish, player: &str, stops: &serde_json::Value) {
+    fn record(
+        &mut self,
+        game: &Finish,
+        player: &str,
+        stops: &serde_json::Value,
+        recruit: &serde_json::Value,
+    ) {
+        let order = usize::from(game.last_actor.as_str() == player);
+        self.departures[order].record(recruit, stops);
         let by_turn_45 = |turn: Option<&u64>| u32::from(turn.is_some_and(|&n| n <= 45));
         self.founded += by_turn_45(game.events.third_city_turn.get(player));
         self.lost += by_turn_45(game.events.settler_loss_turns.get(player));
@@ -252,6 +266,9 @@ impl ThirdCity {
             "safeReachableSiteByTurn45": self.reachable,
             "backtrackedByTurn45": self.returns,
             "returnsByTurn45": self.routing.report(),
+            "newSettlersByPlanningOrder": {
+                "first": self.departures[0].report(), "second":self.departures[1].report(),
+            },
             "thirdCityByTurn45": self.founded,
             "settlerLossByTurn45": self.lost,
         })
