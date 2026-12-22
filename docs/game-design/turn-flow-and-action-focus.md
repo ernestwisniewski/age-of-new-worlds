@@ -93,6 +93,13 @@ a planned site avoids moving closer to a remembered city if the step
 would leave it within two hexes of the unseen center. A visible city
 or an unknown city does not trigger this check.
 
+With at least two cities and no known site, a settler on a friendly
+city center or controlled tile skips ordinary movement while clear of
+patrols and attacks. It can still regroup near a rival settler. The AI
+reconsiders the decision after other units move. The [third city
+trials](../parity/expansion-balance.md) measure the effect on repeated
+trips, settler losses and the timing of expansion.
+
 The [Starter discovery trials](../parity/settler-visibility.md)
 compare how much ground the first additional settler can see.
 

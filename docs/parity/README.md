@@ -4,6 +4,10 @@ The archived `aonw` client at `c6473641e57eb4337218234669c361db01c45d6e`
 provided the comparison cases for the Rust engine and Flutter UI. The
 [developer guide](../README.md) describes the current project.
 
+Run `make test-expansion-balance` for the [third city trials](expansion-balance.md).
+They compare known sites, settler movement and completed foundings
+by starting position on 40 additional Starter worlds.
+
 Run `make test-settler-defense` for the [settler defense trials](settler-defense.md).
 They trace recruitment, movement before a loss and the timing of the
 third city in 320 games on two sets of 40 Starter worlds.
