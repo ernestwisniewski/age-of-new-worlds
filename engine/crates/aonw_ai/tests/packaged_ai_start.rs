@@ -18,6 +18,8 @@ mod duel_events;
 mod expansion;
 #[path = "packaged_ai_start/full_matches.rs"]
 mod full_matches;
+#[path = "packaged_ai_start/geography.rs"]
+mod geography;
 #[path = "packaged_ai_start/settler_visibility.rs"]
 mod settler_visibility;
 #[path = "packaged_ai_start/starter_order.rs"]

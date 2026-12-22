@@ -9,6 +9,8 @@
   "crateDependencies": {
     "aonw_ai": [
       "dev:aonw_content",
+      "dev:aonw_contract_mapping",
+      "dev:aonw_contracts",
       "normal:aonw_domain",
       "normal:aonw_engine",
       "normal:aonw_local_runtime"

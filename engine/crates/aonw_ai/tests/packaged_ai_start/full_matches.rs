@@ -54,6 +54,7 @@ pub(super) enum Series {
         opening: Opening,
         swap_countries: bool,
         reverse_order: bool,
+        chart_after: Option<u32>,
     },
 }
 
@@ -95,6 +96,7 @@ pub(super) fn play_with_driver(
             opening,
             swap_countries,
             reverse_order,
+            ..
         } => {
             assert_eq!(mode, TurnMode::Simultaneous);
             (false, opening, swap_countries, reverse_order)
@@ -124,13 +126,18 @@ pub(super) fn play_with_driver(
         // Reopening starts a new journal. Verify the entire current window
         // before a save or before the bounded recorder can evict a segment.
         let pending = stats.commands - verified_commands;
-        if terminal || matches!(round, 15 | 90) || pending >= 2_048 {
+        let chart = matches!(series, Series::Paired { chart_after: Some(at), .. } if at == round);
+        if chart || terminal || matches!(round, 15 | 90) || pending >= 2_048 {
             let replay = verify_replay(&runtime, &map, pending, &label);
             if matches!(series, Series::Paired { .. }) {
                 events.record(&replay);
             }
             verified_commands = stats.commands;
-            if !terminal {
+            if chart {
+                assert!(!terminal, "{label}");
+                assert_eq!(super::geography::second_round(&events), Some(round));
+                super::geography::discover_map(&mut runtime, &map);
+            } else if !terminal {
                 restore(&mut runtime, &map);
             }
         }
