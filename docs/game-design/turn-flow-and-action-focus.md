@@ -37,18 +37,25 @@ commands in a single request.
 When no current site works, [settlers and commanders carrying settlers](../../engine/crates/aonw_ai/src/policy_actions/settlement.rs)
 can head for a known site with six disclosed, unclaimed neighbors.
 The engine supplies the city planning candidates and reachable tiles.
-The planner chooses a closer visible step outside known attack range
-and respects existing movement orders. The engine checks founding
-again at the new location. An incomplete ring never blocks a legal
-founding at the unit's current position.
+The planner picks the nearest unoccupied site it can approach this turn.
+If no visible destination gets the founder closer, it checks other sites.
+For a given site it minimizes the distance left, then movement cost,
+then coordinates. Existing movement orders take precedence.
 
-A narrow site can have only one free neighbor. When the initial options
-fall short, the AI extends the draft through the engine's founding preview.
-The preview can disclose a connected second ring. The planner submits
-only a complete selection. When a founder falls back to ordinary movement,
-the AI rejects destinations within two hexes of a visible military unit,
-even after that unit has spent its movement. It also avoids the unit's
-currently reported attack range.
+The AI screens both the site and this turn's destination for reported
+attack range and for visible military units within two hexes. A patrol
+that has spent its movement can recover before the founder acts again.
+An intermediate tile on a multi-hex move can still be exposed.
+Ordinary fallback movement also avoids those threats but can lead into
+unexplored terrain. The [Starter discovery trials](../parity/settler-visibility.md)
+show how this affects the first additional settler.
+
+The engine checks founding again at the new location. An incomplete
+ring never blocks a legal founding at the current position. If the
+initial options fall short, the AI extends the draft through the
+engine's founding preview. That can disclose a connected second ring
+even through a single free neighbor. The planner submits only a complete
+selection.
 
 ### Defense and recovery
 
