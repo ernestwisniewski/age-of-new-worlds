@@ -4,7 +4,7 @@ use core::num::NonZeroU32;
 use std::collections::BTreeMap;
 
 use aonw_ai::StrategicPlanner;
-use aonw_domain::{AiPlayer, HexCoord, TurnMode, UnitKind, UnitPosture};
+use aonw_domain::{AiPlayer, CityProductionTarget, HexCoord, TurnMode, UnitKind, UnitPosture};
 use aonw_engine::{ExecutionEvidence, UnitWorkState};
 use aonw_local_runtime::{
     AiRuntimeProfile, AiTurnDriver, AiTurnExecution, CommandResult, LocalRuntime,
@@ -99,6 +99,16 @@ impl AiTurnDriver for Survey {
             );
         };
         let mut sample = expansion::observe(runtime, &view, founder);
+        sample["trainingWorker"] = json!(
+            view.cities()
+                .iter()
+                .filter_map(|city| city.owned_details()?.production_queue())
+                .any(|queue| queue.target() == CityProductionTarget::Unit(UnitKind::Worker))
+        );
+        sample["hasWorker"] =
+            json!(view.units().iter().any(|unit| {
+                unit.owner_player_id() == actor && unit.kind() == UnitKind::Worker
+            }));
         let rivals = view
             .units()
             .iter()
@@ -162,7 +172,12 @@ fn report(offset: u64, opening: Opening, reverse: bool) -> Value {
 #[test]
 #[ignore = "mirrored games with a record of what each first expansion settler could see"]
 fn compare_scouting() {
-    let worlds = 1300..1340;
+    for worlds in [1300..1340, 1400..1440] {
+        compare_worlds(&worlds);
+    }
+}
+
+fn compare_worlds(worlds: &std::ops::Range<u64>) {
     check_rotations(STARTER, worlds.clone());
     let mut batches = Vec::new();
     for opening in [Opening::Authored, Opening::SwapSeats] {
@@ -211,4 +226,48 @@ fn observing_expansion_preserves_command_count_and_outcome() {
             })
         }));
     }
+}
+
+#[test]
+fn the_southern_worker_scouts_before_founding_in_both_planning_orders() {
+    // In this opening the settler used to pursue a rival when planning
+    // second. The worker then chose an already discovered field.
+    let mut sites = Vec::new();
+    for reverse in [false, true] {
+        let game = report(1300, Opening::Authored, reverse);
+        let turns = game["decisions"]["player-2"].as_array().expect("opening");
+        let (index, movement) = turns
+            .iter()
+            .enumerate()
+            .find_map(|(i, turn)| {
+                turn["moves"]
+                    .as_array()?
+                    .iter()
+                    .find(|m| !m["workerTarget"].is_null())
+                    .map(|m| (i, m))
+            })
+            .expect("worker movement");
+        assert!(index > 0);
+        let previous = &turns[index - 1];
+        assert_eq!(previous["trainingWorker"], true);
+        assert_eq!(previous["hasWorker"], false);
+        assert_eq!(turns[index]["hasWorker"], true);
+        assert!(
+            !movement["revealed"]
+                .as_array()
+                .expect("new terrain")
+                .is_empty()
+        );
+        assert!(
+            turns[index]["turn"].as_u64().expect("worker turn")
+                < game["second"]["player-2"].as_u64().expect("founding turn")
+        );
+        sites.push(
+            game["expansion"]["player-2"]["secondCity"]
+                .as_str()
+                .expect("second city")
+                .to_owned(),
+        );
+    }
+    assert_eq!(sites[0], sites[1]);
 }

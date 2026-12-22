@@ -243,7 +243,7 @@ help:
 	@echo "  make test-settler-defense      Compare planning order and recruit losses in 320 Starter duels"
 	@echo "  make test-expansion-balance    Trace the approach to a third city in 160 Starter duels"
 	@echo "  make test-expansion-geography  Compare discovery after both second cities on 40 Starter worlds"
-	@echo "  make test-expansion-scouting   Trace first expansion discoveries in 160 Starter duels"
+	@echo "  make test-expansion-scouting   Trace first expansion discoveries in 320 Starter duels"
 	@echo "  make test-expansion-access     Check border access in 360 Starter and Dravonia duels"
 	@echo "  make test-settler-visibility   Compare local and full-map discovery in 140 Starter duels"
 	@echo "  make test-start-validation     Check both positions and AI orders on ten fresh seeds per map"
