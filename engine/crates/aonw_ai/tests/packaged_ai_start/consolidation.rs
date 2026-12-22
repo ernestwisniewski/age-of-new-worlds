@@ -133,3 +133,114 @@ fn the_foundation_and_ten_following_rounds_share_the_owner_view() {
         assert_eq!(round["territory"], 16);
     }
 }
+
+#[derive(Default)]
+pub(super) struct Totals {
+    founded: u32,
+    complete: u32,
+    attacks: u32,
+    captures: u32,
+    destroyed: u32,
+    other_attacks: u32,
+    other_losses: u32,
+    claims: u64,
+    gains: u32,
+    losses: u32,
+    third: Cover,
+    other: Cover,
+}
+
+#[derive(Default)]
+struct Cover {
+    patrol: u32,
+    exposed: u32,
+}
+
+impl Cover {
+    fn record(&mut self, city: &Value) {
+        if city["patrols"].as_array().is_some_and(|p| !p.is_empty()) {
+            self.patrol += 1;
+            self.exposed += u32::from(city["guards"].as_array().expect("guards").is_empty());
+        }
+    }
+
+    fn report(&self) -> Value {
+        json!({"withPatrol":self.patrol, "withoutCover":self.exposed})
+    }
+}
+
+impl Totals {
+    pub(super) fn record(&mut self, city: &Value) {
+        let Some(rounds) = city["rounds"].as_array() else {
+            return;
+        };
+        self.founded += 1;
+        self.attacks += u32::from(!city["firstAttack"].is_null());
+        self.captures += u32::from(!city["firstCapture"].is_null());
+        self.destroyed += u32::from(!city["destroyed"].is_null());
+        self.other_attacks += u32::from(!city["firstOtherAttack"].is_null());
+        self.other_losses += u32::from(!city["firstOtherLoss"].is_null());
+        self.claims += city["claims"].as_u64().expect("claims");
+        // Compare equal observation periods. Keep partial event counts
+        // above, but never treat an unfinished game as ten turns held.
+        if rounds.len() != 11 || rounds[10]["settled"] != true {
+            return;
+        }
+        self.complete += 1;
+        let territory = |round: &Value| round["territory"].as_u64().expect("territory");
+        let start = territory(&rounds[0]);
+        let end = territory(&rounds[10]);
+        self.gains += u32::from(end > start);
+        self.losses += u32::from(end < start);
+        for round in &rounds[1..] {
+            self.third.record(&round["third"]);
+            for other in round["other"].as_array().expect("other cities") {
+                self.other.record(other);
+            }
+        }
+    }
+
+    pub(super) fn report(&self) -> Value {
+        json!({
+            "founded":self.founded, "attacked":self.attacks, "captured":self.captures,
+            "destroyed":self.destroyed, "claims":self.claims,
+            "otherAttacked":self.other_attacks, "otherLost":self.other_losses,
+            "tenTurns": {
+                "complete":self.complete, "moreTerritory":self.gains, "lessTerritory":self.losses,
+                "thirdCityRounds":self.third.report(), "otherCityRounds":self.other.report(),
+            }
+        })
+    }
+}
+
+#[test]
+fn count_each_complete_window_once_and_skip_the_founding_round_for_cover() {
+    let mut totals = Totals::default();
+    let mut city = json!({"claims":1, "firstAttack":44, "rounds":[]});
+    totals.record(&Value::Null);
+    totals.record(&city);
+    let at_risk = json!({"guards":[], "patrols":[[2,3]]});
+    let mut rounds = vec![
+        json!({"territory":16, "settled":true, "third":at_risk,
+        "other":[at_risk,{"guards":[[3,4]],"patrols":[[5,3]]}]});
+        11
+    ];
+    rounds[10]["territory"] = json!(17);
+    rounds[10]["third"] = Value::Null;
+    rounds[10]["settled"] = json!(false);
+    city["rounds"] = json!(rounds);
+    totals.record(&city);
+    city["rounds"][10]["settled"] = json!(true);
+    totals.record(&city);
+    let result = totals.report();
+    assert_eq!(result["founded"], 3);
+    assert_eq!(result["attacked"], 3);
+    assert_eq!(
+        result["tenTurns"],
+        json!({
+            "complete":1,"moreTerritory":1,"lessTerritory":0,
+            "thirdCityRounds":{"withPatrol":9,"withoutCover":9},
+            "otherCityRounds":{"withPatrol":20,"withoutCover":10},
+        })
+    );
+}

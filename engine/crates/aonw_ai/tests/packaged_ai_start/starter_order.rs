@@ -225,6 +225,7 @@ struct ThirdCity {
     returns: u32,
     routing: routing::Returns,
     departures: [departure::Departures; 2],
+    consolidation: [super::consolidation::Totals; 2],
     founded: u32,
     lost: u32,
 }
@@ -239,6 +240,7 @@ impl ThirdCity {
     ) {
         let order = usize::from(game.last_actor.as_str() == player);
         self.departures[order].record(recruit, stops);
+        self.consolidation[order].record(&game.consolidation[player]);
         let by_turn_45 = |turn: Option<&u64>| u32::from(turn.is_some_and(|&n| n <= 45));
         self.founded += by_turn_45(game.events.third_city_turn.get(player));
         self.lost += by_turn_45(game.events.settler_loss_turns.get(player));
@@ -268,6 +270,9 @@ impl ThirdCity {
             "returnsByTurn45": self.routing.report(),
             "newSettlersByPlanningOrder": {
                 "first": self.departures[0].report(), "second":self.departures[1].report(),
+            },
+            "consolidationByPlanningOrder": {
+                "first": self.consolidation[0].report(), "second":self.consolidation[1].report(),
             },
             "thirdCityByTurn45": self.founded,
             "settlerLossByTurn45": self.lost,
