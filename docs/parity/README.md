@@ -4,6 +4,10 @@ The archived `aonw` client at `c6473641e57eb4337218234669c361db01c45d6e`
 provided the comparison cases for the Rust engine and Flutter UI. The
 [developer guide](../README.md) describes the current project.
 
+Run `make test-expansion-departure` for the [settler departure trials](expansion-departure.md).
+They follow the first settler trained after the second city through
+two turns on 80 additional Starter worlds.
+
 Run `make test-expansion-routing` for the [third city routing trials](expansion-routing.md).
 They track return trips, losses and score finishes in both planning
 orders on 80 additional Starter worlds.

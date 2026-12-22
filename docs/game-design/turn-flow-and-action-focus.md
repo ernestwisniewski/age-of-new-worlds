@@ -134,11 +134,14 @@ reconsiders the decision after other units move. The [third city
 trials](../parity/expansion-balance.md) measure the effect on repeated
 trips, settler losses and the timing of expansion.
 
-With exactly two cities under fog, the sheltered settler can instead
-survey a visible, unoccupied, unclaimed tile. It needs at least three
-known unclaimed neighbors. The destination must pass the same safety
-checks as regrouping. It must also have more undiscovered neighbors
-inside the bounds of current discoveries than the settler's position.
+With exactly two cities under fog, the settler also stays on safe
+friendly ground when every known site is occupied or threatened.
+It checks again after other units act. If there are no known sites,
+the sheltered settler can survey a visible, unoccupied, unclaimed tile.
+It needs at least three known unclaimed neighbors. The destination
+must pass the same safety checks as regrouping. It must also have
+more undiscovered neighbors inside the bounds of current discoveries
+than the settler's position.
 The AI prefers more such neighbors, then lower cost and coordinates.
 The [timing trials](../parity/expansion-timing.md) measure how often
 a settler waits when a site exists beyond its knowledge.
@@ -180,6 +183,14 @@ Away from it, a fortified or spent unit cannot take the job from a ready
 reserve. An active unit already moved by the planner remains eligible
 for the rest of that request, so one approach need not recall every reserve.
 A military unit entering visible attack range needs movement left to act.
+
+With two cities under fog, the [departure policy](../parity/expansion-departure.md)
+keeps nearby reserves in place during ordinary movement while a city
+trains a settler. It applies to eligible ground defenders adjacent to
+the city when an enemy military unit is visible within three hexes
+of the center. City guard assignments take priority. If the production
+forecast says the completed settler has no space to deploy, the
+reserves are free to move again.
 
 [Combat decisions](../../engine/crates/aonw_ai/src/policy_actions/tactical.rs)
 use legal attack previews. The planner considers direct threats to cities,

@@ -171,9 +171,10 @@ zero candidates throughout. In `firstStartByPlanningOrder`,
 planned first. Each `outcomes` block reports both positions, score
 finishes and games with losses by turn 45 or 60.
 
-## Next comparison
+## Follow-up
 
-Look at the first two turns after a settler leaves production.
+The [departure trials](expansion-departure.md) track the first two
+turns after a settler leaves production.
 In the 1,760 opening games the north lost a settler by turn 45 in
 186 games when planning first and 47 when planning second. The
 first group includes 54 losses on turn 30 and 72 on turn 32.
