@@ -80,41 +80,54 @@ fn play(map: (&str, &str, usize), offset: u64, opening: Opening, reverse_order: 
 #[test]
 #[ignore = "ordinary expansion with mirrored seats and planning order on two maps"]
 fn compare_openings() {
-    for (map, offsets) in [(STARTER, 1100..1140), (DRAVONIA, 1100..1110)] {
-        check_rotations(map, offsets.clone());
-        let mut batches = Vec::new();
-        for opening in [Opening::Authored, Opening::SwapSeats] {
-            for reverse in [false, true] {
-                let worlds = offsets.clone();
-                batches.push(std::thread::spawn(move || {
-                    worlds
-                        .map(|offset| play(map, offset, opening, reverse))
-                        .collect::<Vec<_>>()
-                }));
-            }
+    compare(STARTER, 1100..1140);
+    compare(DRAVONIA, 1100..1110);
+}
+
+#[test]
+#[ignore = "confirm the selected expansion policy on forty additional Starter worlds"]
+fn confirm_starter_access() {
+    compare(STARTER, 1200..1240);
+}
+
+fn compare(map: (&'static str, &'static str, usize), offsets: std::ops::Range<u64>) {
+    check_rotations(map, offsets.clone());
+    let mut batches = Vec::new();
+    for opening in [Opening::Authored, Opening::SwapSeats] {
+        for reverse in [false, true] {
+            let worlds = offsets.clone();
+            batches.push(std::thread::spawn(move || {
+                worlds
+                    .map(|offset| play(map, offset, opening, reverse))
+                    .collect::<Vec<_>>()
+            }));
         }
-        let mut counts = [[0_u32; 4]; 2];
-        for batch in batches {
-            for row in batch.join().expect("batch") {
-                for (side, count) in ["first", "second"].into_iter().zip(&mut counts) {
-                    let sample = &row[side];
-                    let [ready, blocked, closed, third] = count;
-                    *ready += u32::from(sample["ready"].is_number());
-                    *blocked += u32::from(sample["blockedAtReady"] == true);
-                    *closed += u32::from(sample["barrier"].is_object());
-                    *third += u32::from(sample["third"].as_u64().is_some_and(|t| t <= 45));
-                }
-                println!("{row}");
-            }
-        }
-        let [first, second] = counts.map(|[ready, blocked, closed, third]| {
-            json!({
-                "readyByTurn45":ready,"blockedAtReady":blocked,
-                "lostAccess":closed,"thirdByTurn45":third
-            })
-        });
-        println!("{}", json!({"map":map.0,"first":first,"second":second}));
     }
+    let mut counts = [[0_u32; 5]; 2];
+    for batch in batches {
+        for row in batch.join().expect("batch") {
+            for (side, count) in ["first", "second"].into_iter().zip(&mut counts) {
+                let sample = &row[side];
+                let [ready, connected, blocked, closed, third] = count;
+                *ready += u32::from(sample["ready"].is_number());
+                *connected += u32::from(sample["accessAtReady"].as_u64().is_some_and(|n| n > 0));
+                *blocked += u32::from(sample["blockedAtReady"] == true);
+                *closed += u32::from(sample["barrier"].is_object());
+                *third += u32::from(sample["third"].as_u64().is_some_and(|t| t <= 45));
+            }
+            println!("{row}");
+        }
+    }
+    let [first, second] = counts.map(|[ready, connected, blocked, closed, third]| {
+        json!({
+            "readyByTurn45":ready,"connectedAtReady":connected,"blockedAtReady":blocked,
+            "lostAccess":closed,"thirdByTurn45":third
+        })
+    });
+    println!(
+        "{}",
+        json!({"map":map.0,"offset":offsets.start,"first":first,"second":second})
+    );
 }
 
 #[test]

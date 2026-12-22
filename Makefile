@@ -129,6 +129,7 @@ test-expansion-geography:
 
 test-expansion-access:
 	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start geography::access::compare_openings -- --exact --ignored --nocapture
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start geography::access::confirm_starter_access -- --exact --ignored --nocapture
 
 test-settler-visibility:
 	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start settler_visibility::compare_discovery -- --exact --ignored --nocapture
@@ -239,7 +240,7 @@ help:
 	@echo "  make test-settler-defense      Compare planning order and recruit losses in 320 Starter duels"
 	@echo "  make test-expansion-balance    Trace the approach to a third city in 160 Starter duels"
 	@echo "  make test-expansion-geography  Compare discovery after both second cities on 40 Starter worlds"
-	@echo "  make test-expansion-access     Check border access in 200 Starter and Dravonia duels"
+	@echo "  make test-expansion-access     Check border access in 360 Starter and Dravonia duels"
 	@echo "  make test-settler-visibility   Compare local and full-map discovery in 140 Starter duels"
 	@echo "  make test-start-validation     Check both positions and AI orders on ten fresh seeds per map"
 	@echo "  make test-reference-matches    Simulate both turn modes in the pinned Dart archive"
