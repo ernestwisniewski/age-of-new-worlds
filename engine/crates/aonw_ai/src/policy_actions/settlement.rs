@@ -2,8 +2,9 @@ mod scouting;
 
 use aonw_domain::{HexCoord, MovementUnits, UnitId, UnitKind, UnitPosture};
 use aonw_local_runtime::{
-    CityPlanningRequest, HexInspectionRequest, LocalRuntime, MoveUnitRequest, PlayerViewSnapshot,
-    ReachableRequest, ReachableTileView, RuntimeError, RuntimeQuery, RuntimeQueryResult,
+    CityPlanningRequest, HexInspectionRequest, LocalRuntime, MoveUnitRequest, PlayerUnitView,
+    PlayerViewSnapshot, ReachableRequest, ReachableTileView, RuntimeError, RuntimeQuery,
+    RuntimeQueryResult,
 };
 
 use super::optional_query;
@@ -76,18 +77,7 @@ pub(super) fn movement(
     moved: &MovedUnits,
     mut hold: impl FnMut(&UnitId),
 ) -> Result<Option<PlannedCommand>, RuntimeError> {
-    let mut founders = snapshot
-        .units()
-        .iter()
-        .filter(|unit| {
-            is_founder(unit)
-                && needs_destination(unit)
-                && unit.posture() == UnitPosture::Active
-                && unit.movement_units() > 0
-                && unit.carried_artifact_id().is_none()
-                && !moved.contains(unit.id())
-        })
-        .peekable();
+    let mut founders = ready_founders(snapshot, moved).peekable();
     if founders.peek().is_none() {
         return Ok(None);
     }
@@ -98,21 +88,7 @@ pub(super) fn movement(
     let RuntimeQueryResult::CityPlanning { planning, .. } = runtime.query(&query)? else {
         unreachable!("city planning query returns city planning")
     };
-    // Spent patrols can recover movement before the founder acts again.
-    let exposed = |hex| {
-        garrison::under_pressure(snapshot, hex)
-            || snapshot
-                .units()
-                .iter()
-                .any(|unit| unit.threatened_hexes().contains(&hex))
-    };
-    let occupied = |hex| {
-        snapshot
-            .units()
-            .iter()
-            .any(|unit| HexCoord::new(unit.col(), unit.row()) == hex)
-    };
-    let usable = |hex| !exposed(hex) && !occupied(hex);
+    let usable = |hex| !exposed(snapshot, hex) && !occupied(snapshot, hex);
     let fog = snapshot.fog();
     let no_site = planning.city_sites.is_empty();
     let city_count = snapshot
@@ -132,7 +108,7 @@ pub(super) fn movement(
             .map(|hex| (hex, neighbor_count(hex, &planning.growth_tiles)))
             .filter(|&(hex, space)| space >= minimum_space && usable(hex))
             .peekable();
-        let in_danger = no_site && exposed(origin);
+        let in_danger = no_site && exposed(snapshot, origin);
         // The first expansion can depend on the settler discovering a site.
         // Later recruits need not leave safe territory to chase opponents.
         if no_site
@@ -151,7 +127,7 @@ pub(super) fn movement(
                 || city_count != 1
                 || !fog.enabled()
                 || unit.kind() != UnitKind::Settler
-                || exposed(origin)
+                || exposed(snapshot, origin)
             {
                 continue;
             }
@@ -174,7 +150,7 @@ pub(super) fn movement(
             .filter(|tile| {
                 !fog.enabled() || fog.visible_hexes().binary_search(&tile.coordinate).is_ok()
             })
-            .filter(|tile| !exposed(tile.coordinate));
+            .filter(|tile| !exposed(snapshot, tile.coordinate));
         let target = if retreat {
             escape_destination(steps, &planning.growth_tiles)
         } else if contested {
@@ -182,7 +158,7 @@ pub(super) fn movement(
         } else if !alternatives.is_empty() {
             regroup(
                 snapshot,
-                steps.filter(|tile| !occupied(tile.coordinate)),
+                steps.filter(|tile| !occupied(snapshot, tile.coordinate)),
                 origin,
                 &alternatives,
             )
@@ -199,6 +175,36 @@ pub(super) fn movement(
         }
     }
     Ok(None)
+}
+
+fn ready_founders<'a>(
+    snapshot: &'a PlayerViewSnapshot,
+    moved: &'a MovedUnits,
+) -> impl Iterator<Item = &'a PlayerUnitView> {
+    snapshot.units().iter().filter(move |unit| {
+        is_founder(unit)
+            && needs_destination(unit)
+            && unit.posture() == UnitPosture::Active
+            && unit.movement_units() > 0
+            && unit.carried_artifact_id().is_none()
+            && !moved.contains(unit.id())
+    })
+}
+
+// Spent patrols can recover movement before the founder acts again.
+fn exposed(snapshot: &PlayerViewSnapshot, hex: HexCoord) -> bool {
+    garrison::under_pressure(snapshot, hex)
+        || snapshot
+            .units()
+            .iter()
+            .any(|unit| unit.threatened_hexes().contains(&hex))
+}
+
+fn occupied(snapshot: &PlayerViewSnapshot, hex: HexCoord) -> bool {
+    snapshot
+        .units()
+        .iter()
+        .any(|unit| HexCoord::new(unit.col(), unit.row()) == hex)
 }
 
 fn approach<'a>(

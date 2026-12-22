@@ -24,22 +24,23 @@ pub(super) fn alternatives(
         .units()
         .iter()
         .filter(|unit| unit.owner_player_id() != snapshot.recipient_player_id() && is_founder(unit))
-        .map(|unit| HexCoord::new(unit.col(), unit.row()));
+        .map(|unit| HexCoord::new(unit.col(), unit.row()))
+        .collect::<Vec<_>>();
     let candidates = planning
         .city_sites
         .iter()
         .copied()
         .filter(|&hex| neighbor_count(hex, &planning.growth_tiles) >= 3 && usable(hex));
-    unclaimed_sites(origin, rivals, candidates)
+    unclaimed_sites(origin, &rivals, candidates)
 }
 
 // These distances describe local options, not paths through unexplored land.
 fn unclaimed_sites(
     origin: HexCoord,
-    rivals: impl Iterator<Item = HexCoord> + Clone,
+    rivals: &[HexCoord],
     candidates: impl Iterator<Item = HexCoord>,
 ) -> Vec<HexCoord> {
-    let nearest = |hex: HexCoord| rivals.clone().map(|other| hex.distance_to(other)).min();
+    let nearest = |hex: HexCoord| rivals.iter().map(|&other| hex.distance_to(other)).min();
     if nearest(origin) != Some(2) {
         return Vec::new();
     }
@@ -74,7 +75,7 @@ mod tests {
         let outside = HexCoord::new(6, 1);
         let rival = HexCoord::new(1, 1);
         let options = |others: &[HexCoord], candidates: &[HexCoord]| {
-            unclaimed_sites(origin, others.iter().copied(), candidates.iter().copied())
+            unclaimed_sites(origin, others, candidates.iter().copied())
         };
         let both = [shared, outside];
         assert_eq!(options(&[rival], &both), [outside]);
