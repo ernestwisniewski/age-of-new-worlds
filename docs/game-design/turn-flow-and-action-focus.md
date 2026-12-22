@@ -244,6 +244,12 @@ the combined minimum damage allies can deal and the risk of losing an
 attacker to retaliation. It issues one attack and checks the new position
 before choosing the next one.
 
+Under fog, the attacker can [return to an empty city](../parity/expansion-priorities.md)
+instead of attacking a civilian. The adjacent city must have at most
+three hit points and a visible enemy military unit next to it. The guard
+leaves room for an incoming recruit unless the enemy can strike before
+the recruit appears.
+
 At half health or less, a [wounded unit](../../engine/crates/aonw_ai/src/policy_actions/recovery.rs)
 can withdraw to a visible safe hex, favoring a route toward home. A defender
 inside its city stays. The planner uses [fortification](combat-preview.md#healing)

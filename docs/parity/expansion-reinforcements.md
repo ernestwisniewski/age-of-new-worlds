@@ -304,3 +304,6 @@ Compare the risk of losing a city with the value of the available
 attack. Keep a separate count of attacks that remove an immediate
 threat to the city, and follow both civilian casualties and later
 captures before changing combat priorities.
+
+The [combat priority trials](expansion-priorities.md) follow these
+decisions from the first available attack through the end of the game.
