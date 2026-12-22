@@ -65,6 +65,55 @@ fn founding_tiles(discovered: bool, river: bool) -> Box<[HexCoord]> {
 }
 
 #[test]
+fn second_city_ranks_a_known_ring_away_from_foreign_cities() {
+    let at = |col, row| HexCoord::new(col, row);
+    let rich = at(5, 1);
+    let found = |rival: bool, hidden: bool| {
+        let id = "ai-second-city-territory";
+        let mut world = World::new(id, 8, 3);
+        let coords = (0..8).flat_map(|x| (0..3).map(move |y| at(x, y)));
+        let tiles = coords.clone().map(|hex| {
+            let mut tags = vec![TerrainType::Grassland];
+            if hex == rich {
+                tags.push(TerrainType::River);
+            }
+            TileDefinition::try_new_for_simulation(hex, tags, vec![], 0).expect("tile")
+        });
+        world.map =
+            MapDefinition::try_new(id, GridLayout::OddQFlatTop, 8, 3, tiles.collect(), vec![])
+                .expect("map");
+        let known = coords.filter(|&hex| !hidden || hex != rich);
+        let capital = producing_city("home", &world.actor, at(0, 1));
+        let cities =
+            std::iter::once(capital).chain(rival.then(|| city("rival", &world.foreign, at(7, 1))));
+        let founder = unit("settler", &world.actor, UnitKind::Settler, at(4, 1));
+        let state = world
+            .state([founder], cities)
+            .with_fog_of_war(actor_fog(&world, known.clone(), known))
+            .try_build()
+            .expect("state");
+        let mut runtime = LocalRuntime::default();
+        runtime
+            .open(OpenSession::from_state(
+                world.map,
+                world.rules,
+                state,
+                world.actor,
+            ))
+            .expect("open");
+        let plan = profiles::profiled_plan(&mut runtime, AiProfile::default());
+        let PlannedCommand::FoundCity(request) = plan.command() else {
+            panic!("expected founding")
+        };
+        assert!(plan.execute(&mut runtime).expect("found").is_accepted());
+        request.controlled_hexes.clone()
+    };
+    assert!(found(false, false).contains(&rich));
+    assert!(!found(true, false).contains(&rich));
+    assert!(!found(false, true).contains(&rich));
+}
+
+#[test]
 fn the_settler_can_finish_a_five_neighbor_site_in_one_turn() {
     let site = HexCoord::new(3, 1);
     let hidden = HexCoord::new(3, 0);

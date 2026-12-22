@@ -334,10 +334,11 @@ fn founding_territory(
     snapshot: &PlayerViewSnapshot,
     mut request: CityFoundingOptionsRequest,
 ) -> Result<Option<Box<[HexCoord]>>, RuntimeError> {
-    let capital = !snapshot
+    let city_count = snapshot
         .cities()
         .iter()
-        .any(|city| city.owner_player_id() == snapshot.recipient_player_id());
+        .filter(|city| city.owner_player_id() == snapshot.recipient_player_id())
+        .count();
     loop {
         let query = RuntimeQuery::CityFoundingOptions(request.clone());
         let Some(RuntimeQueryResult::CityFoundingOptions { options, .. }) =
@@ -346,13 +347,16 @@ fn founding_territory(
             return Ok(None);
         };
         let selected = options.selected_controlled_hexes();
-        let pick = if capital {
+        let pick = if city_count == 0 {
             settlement::capital_tile(runtime, snapshot, &options)?
         } else {
             None
         };
         let available = match &pick {
             Some(tile) => std::slice::from_ref(tile),
+            None if city_count == 1 && settlement::open_ring(snapshot, &options) => {
+                options.ranked_available_controlled_hexes()
+            }
             None => options.available_controlled_hexes(),
         };
         if let Some(territory) =
