@@ -136,6 +136,20 @@ fn founding_rejection(
     }
 }
 
+fn visible_patrols(view: &PlayerViewSnapshot) -> Vec<HexCoord> {
+    view.units()
+        .iter()
+        .filter(|other| {
+            other.owner_player_id() != view.recipient_player_id()
+                && !matches!(
+                    other.kind(),
+                    UnitKind::Settler | UnitKind::Merchant | UnitKind::Worker | UnitKind::Scout
+                )
+        })
+        .map(|other| HexCoord::new(other.col(), other.row()))
+        .collect()
+}
+
 pub(super) fn observe(
     runtime: &mut LocalRuntime,
     view: &PlayerViewSnapshot,
@@ -158,18 +172,7 @@ pub(super) fn observe(
     else {
         unreachable!("reachable response")
     };
-    let patrols = view
-        .units()
-        .iter()
-        .filter(|other| {
-            other.owner_player_id() != view.recipient_player_id()
-                && !matches!(
-                    other.kind(),
-                    UnitKind::Settler | UnitKind::Merchant | UnitKind::Worker | UnitKind::Scout
-                )
-        })
-        .map(|other| HexCoord::new(other.col(), other.row()))
-        .collect::<Vec<_>>();
+    let patrols = visible_patrols(view);
     let nearest = |hex: HexCoord| patrols.iter().map(|pos| pos.distance_to(hex)).min();
     let exposed = |hex| {
         view.units()
@@ -217,26 +220,31 @@ pub(super) fn observe(
             })
         })
         .collect::<Vec<_>>();
+    let mut safe_exits = Vec::new();
     let mut sites = 0;
     let mut blocked = 0;
     for tile in &reachable.tiles {
         let hex = tile.coordinate;
         if hex == origin
-            || planning.city_sites.binary_search(&hex).is_err()
             || (view.fog().enabled() && view.fog().visible_hexes().binary_search(&hex).is_err())
             || occupied(hex)
         {
             continue;
         }
-        sites += 1;
-        if danger(hex) {
-            blocked += 1;
+        let threatened = danger(hex);
+        if !threatened {
+            safe_exits.push([hex.col(), hex.row()]);
+        }
+        if planning.city_sites.binary_search(&hex).is_ok() {
+            sites += 1;
+            blocked += u32::from(threatened);
         }
     }
     json!({
         "turn":view.turn(), "unit":unit.id().as_str(), "at":[unit.col(),unit.row()],
         "canFound":rejection.is_none(), "rejection":rejection, "candidates":candidates,
         "discovered":view.fog().discovered_hexes().len(), "underAttack":exposed(origin), "nearestPatrol":nearest(origin),
+        "safeExits":safe_exits,"patrols":patrols.iter().map(|hex|[hex.col(),hex.row()]).collect::<Vec<_>>(),
         "visibleSites":sites, "blockedSites":blocked,
     })
 }

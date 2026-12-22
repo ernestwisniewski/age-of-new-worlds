@@ -44,6 +44,10 @@ impl DuelEvents {
                     .start
                     .get_or_insert_with(|| json!({"turn":turn,"city":city}));
             } else if data["unitType"] == "settler" {
+                if milestones.finish.is_none() && turn <= 43 {
+                    self.recruits
+                        .insert(owner.to_owned(), super::departure::Recruit::new(data, turn));
+                }
                 milestones.finish.get_or_insert_with(|| {
                     json!({
                         "turn":turn,"city":city,"unit":data["producedUnitId"]

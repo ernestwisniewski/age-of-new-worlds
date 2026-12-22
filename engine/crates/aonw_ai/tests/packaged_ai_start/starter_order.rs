@@ -24,6 +24,15 @@ const VALIDATION: Range<u64> = 20..30;
 const EXTRA_WORLDS: [Range<u64>; 2] = [30..70, 200..240];
 
 #[test]
+#[ignore = "track the first two turns of new settlers on eighty mirrored Starter worlds"]
+fn expansion_departure() {
+    for worlds in [1900..1940, 2000..2040] {
+        check_rotations(STARTER, worlds.clone());
+        compare_orders(STARTER, Opening::SwapSeats, worlds, &[false], true);
+    }
+}
+
+#[test]
 #[ignore = "trace production and third city approaches on forty additional Starter worlds"]
 fn expansion_balance() {
     let worlds = 900..940;
@@ -157,6 +166,9 @@ fn compare_orders(
                         }
                     }
                     let mut row = totals.record(game, swap_starts, swap_countries);
+                    if trace_stops {
+                        row["newSettlers"] = game.events.departures_after_second_city(settlers);
+                    }
                     row["settlers"] = settlers.clone();
                     if rotation {
                         row["map"] = map_id.into();
