@@ -141,10 +141,21 @@ the sheltered settler can survey a visible, unoccupied, unclaimed tile.
 It needs at least three known unclaimed neighbors. The destination
 must pass the same safety checks as regrouping. It must also have
 more undiscovered neighbors inside the bounds of current discoveries
-than the settler's position.
-The AI prefers more such neighbors, then lower cost and coordinates.
+than the settler's position. The AI prefers more such neighbors,
+then lower cost and coordinates.
 The [timing trials](../parity/expansion-timing.md) measure how often
 a settler waits when a site exists beyond its knowledge.
+
+With two cities under fog, if there are no known sites and no
+survey move, the sheltered settler can move farther from a visible
+patrol three hexes away. This applies only when there is no closer
+patrol. The destination must be on friendly ground, visible,
+reachable, free, outside attack range, clear of adjacent rivals and
+outside city centers. Prefer the greatest distance to the nearest
+patrol, then lower cost and coordinates. Recheck after each command
+so a reserve can open an [exit](../parity/expansion-exits.md) in
+the same turn. This fallback leaves centers free for defenders and
+production.
 
 A settler with two cities under fog may also scout toward a single
 known site with just two known free neighbors. The site must be

@@ -257,7 +257,7 @@ The departure run records individual recruits in 1,600 games.
 Recounting those records independently reproduced all 40 summary
 blocks by starting position and planning order.
 
-## Next comparison
+## Follow-up
 
 When the north planned first, all 68 northern recruits lost within
 two turns of completion had no move before the first attack.
@@ -265,8 +265,7 @@ Their first observed positions were (6, 2) in 50 games, (5, 1)
 in 14 and (5, 2) in four. In the same planning order, 37 of the
 38 southern losses had no ready observation on the next turn.
 
-Compare the exits at turn start with the exits after nearby guards
-act and before the planner submits its orders. Start with seeds
-2704 and 2914. Separate recruits that never get a decision from
-those that wait despite a safe exit. Keep production fixed and
-check both planning orders for losses, win rates and game length.
+The [exit trials](expansion-exits.md) compare the turn-start view
+with the last view before a move, founding order or submission.
+They revisit seeds 2704 and 2914 and separate units without a ready
+view from those that waited with a safe exit.
