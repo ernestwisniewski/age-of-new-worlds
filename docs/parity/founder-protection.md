@@ -138,19 +138,16 @@ times on score and once on domination. On Dravonia the first position
 won 26 of 40 rotation games and 31 of 40 validation games. Neither
 Dravonia set recorded a settler death by turn 30.
 
-## Next comparison
+## Follow-up on worlds 1527 and 1509
 
-Start with two distinct losses on Starter. Replay each in both orders
-while keeping the capital defended.
+The [settler defense trials](settler-defense.md) replay both losses in
+both planning orders while keeping the capital defended.
 
 - On world 1527 the first position previously founded its second city
   on turn 16. After regrouping it returns from (3, 1) to (3, 2) and
-  dies to the original enemy warrior on that turn. Check the return
-  step against the last visible patrol position.
+  dies to the original enemy warrior on that turn.
 - On world 1509 the new city at (5, 1) finishes a settler on turn 28.
-  A warrior kills it at (6, 2) on turn 29. Record the recruit's first
-  sight and available exits before changing production or guard duty.
+  A warrior kills it at (6, 2) on turn 29.
 
-Track casualties before and after the second city separately. Compare
-wins by planning order, paired reversals and match length on unchanged
-worlds and a fresh sample before adopting a further change.
+The follow-up separates losses before and after the second city and
+checks the time to the third city as well as planning order.

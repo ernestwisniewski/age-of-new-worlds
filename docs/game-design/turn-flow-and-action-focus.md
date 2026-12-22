@@ -46,6 +46,14 @@ legal coordinate order. It also uses that order for later cities.
 
 ### Founding another city
 
+With two or more cities, the AI defers a new settler order in a city
+under pressure if it owns another city outside that pressure. A visible
+foreign military unit within two hexes or with the center in its attack
+range triggers the check. The other city can finish its current queue
+first. If every city is threatened, normal production priorities apply.
+The [settler defense trials](../parity/settler-defense.md) compare
+recruitment, early losses and the time to the third city.
+
 When the current tile does not work, [settlers and commanders carrying settlers](../../engine/crates/aonw_ai/src/policy_actions/settlement.rs)
 look for an unoccupied site with six discovered, unclaimed neighbors.
 The engine supplies the candidates and reachable tiles. The planner
@@ -80,8 +88,13 @@ Both choices respect the same patrol and attack checks. The
 [founder protection trials](../parity/founder-protection.md) compare
 the effects on early expansion and planning order. Ordinary fallback
 movement also avoids those threats but can lead into unexplored
-terrain. The [Starter discovery trials](../parity/settler-visibility.md)
-show how this affects the first additional settler.
+terrain. When the only known opponents are cities, a founder without
+a planned site avoids moving closer to a remembered city if the step
+would leave it within two hexes of the unseen center. A visible city
+or an unknown city does not trigger this check.
+
+The [Starter discovery trials](../parity/settler-visibility.md)
+compare how much ground the first additional settler can see.
 
 The engine checks founding again at the new location. An incomplete
 ring never blocks a legal founding at the current position. If the
