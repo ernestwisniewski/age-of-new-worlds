@@ -116,10 +116,15 @@ impl Roster {
         }
     }
 
-    pub(super) fn owns_settler(&self, player: &str, unit: &str) -> bool {
+    pub(super) fn settler_owner(&self, unit: &str) -> Option<&str> {
         self.units
             .get(unit)
-            .is_some_and(|u| u.owner == player && u.settler.is_some())
+            .filter(|u| u.settler.is_some())
+            .map(|u| u.owner.as_str())
+    }
+
+    pub(super) fn city_owner(&self, city: &str) -> Option<&str> {
+        self.cities.get(city).map(String::as_str)
     }
 
     pub(super) fn killed_settler(

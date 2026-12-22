@@ -21,6 +21,14 @@ const VALIDATION: Range<u64> = 20..30;
 const EXTRA_WORLDS: [Range<u64>; 2] = [30..70, 200..240];
 
 #[test]
+#[ignore = "trace production and third city approaches on forty additional Starter worlds"]
+fn expansion_balance() {
+    let worlds = 900..940;
+    check_rotations(STARTER, worlds.clone());
+    compare_orders(STARTER, Opening::SwapSeats, worlds, &[false], true);
+}
+
+#[test]
 #[ignore = "compare initiative and settler casualties on two sets of forty Starter worlds"]
 fn settler_defense() {
     // Keep the worlds used to compare policies separate from the confirmation set.
@@ -282,6 +290,7 @@ impl Totals {
             "founderAttackers": game.events.founder_attackers,
             "secondCityTurn": game.events.second_city_turn,
             "thirdCityTurn": game.events.third_city_turn,
+            "thirdExpansion": game.events.third_expansion(),
             "condition": format!("{:?}", game.outcome.condition()),
             "verifiedCommands": game.verified_commands,
         })

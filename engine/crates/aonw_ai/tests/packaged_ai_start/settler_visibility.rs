@@ -11,9 +11,7 @@ use aonw_domain::{
 };
 use aonw_engine::UnitWorkState;
 use aonw_local_runtime::{
-    AiRuntimeProfile, AiTurnDriver, AiTurnExecution, CityPlanningRequest, LocalRuntime,
-    PlayerUnitView, PlayerViewSnapshot, ReachableRequest, RuntimeQuery, RuntimeQueryResult,
-    SessionStamp,
+    AiRuntimeProfile, AiTurnDriver, AiTurnExecution, LocalRuntime, SessionStamp,
 };
 use serde_json::{Value, json};
 
@@ -131,7 +129,7 @@ impl Survey {
             return;
         }
         let view = runtime.snapshot().expect("planner's view");
-        self.trace_stops &= view.turn() <= 30;
+        self.trace_stops &= view.turn() <= 45;
         let actor = view.recipient_player_id();
         let settlers = view
             .units()
@@ -156,7 +154,8 @@ impl Survey {
                     .owned_details()
                     .is_some_and(|details| details.work() == UnitWorkState::Ready)
         }) {
-            let first = sample.get_or_insert_with(|| options(runtime, &view, unit));
+            let first =
+                sample.get_or_insert_with(|| super::expansion::options(runtime, &view, unit));
             if !self.trace_stops {
                 break;
             }
@@ -167,74 +166,6 @@ impl Survey {
             first["stops"].as_array_mut().expect("stop list").push(stop);
         }
     }
-}
-
-fn options(
-    runtime: &mut LocalRuntime,
-    view: &PlayerViewSnapshot,
-    settler: &PlayerUnitView,
-) -> Value {
-    let expected_revision = view.stamp().revision.get();
-    let planning = RuntimeQuery::CityPlanning(CityPlanningRequest { expected_revision });
-    let RuntimeQueryResult::CityPlanning { planning, .. } =
-        runtime.query(&planning).expect("planning")
-    else {
-        unreachable!("city planning response")
-    };
-    let movement = RuntimeQuery::Reachable(ReachableRequest {
-        expected_revision,
-        unit_id: settler.id().clone(),
-    });
-    let RuntimeQueryResult::Reachable(reachable) =
-        runtime.query(&movement).expect("settler movement")
-    else {
-        unreachable!("reachable response")
-    };
-    let origin = HexCoord::new(settler.col(), settler.row());
-    let mut sites = Vec::new();
-    let mut unthreatened_moves = Vec::new();
-    let mut unthreatened_sites = Vec::new();
-    let mut full_ring = Vec::new();
-    // Measure the current attack overlay separately from the policy's
-    // extra caution around patrols. Neither guarantees legal founding.
-    for tile in &reachable.tiles {
-        let hex = tile.coordinate;
-        if hex == origin {
-            continue;
-        }
-        let coordinate = [hex.col(), hex.row()];
-        let site = planning.city_sites.binary_search(&hex).is_ok();
-        if site {
-            sites.push(coordinate);
-        }
-        if view.fog().visible_hexes().binary_search(&hex).is_ok()
-            && !view.units().iter().any(|unit| {
-                HexCoord::new(unit.col(), unit.row()) == hex
-                    || unit.threatened_hexes().contains(&hex)
-            })
-        {
-            unthreatened_moves.push(coordinate);
-            if site {
-                unthreatened_sites.push(coordinate);
-                // The settlement policy wants all six neighbors known and unclaimed.
-                if hex
-                    .neighbors()
-                    .all(|adjacent| planning.growth_tiles.binary_search(&adjacent).is_ok())
-                {
-                    full_ring.push(coordinate);
-                }
-            }
-        }
-    }
-    json!({
-        "turn": view.turn(), "unit": settler.id().as_str(),
-        "origin": [origin.col(), origin.row()],
-        "discovered": view.fog().discovered_hexes().len(),
-        "citySites": planning.city_sites.len(),
-        "reachableSites": sites, "unthreatenedMoves": unthreatened_moves,
-        "unthreatenedSites": unthreatened_sites,
-        "unthreatenedFullRingSites": full_ring,
-    })
 }
 
 type Trial = (&'static [&'static str], Area);
@@ -272,11 +203,13 @@ pub(super) fn survey_duel(
     let game = play_with_driver(map, TurnMode::Simultaneous, offset, series, &mut survey);
     assert_eq!(survey.by_seat.len(), 2);
     if trace_stops {
-        for (seat, turn) in &game.events.second_city_turn {
-            if let Some(Some(sample)) = survey.by_seat.get_mut(seat)
-                && let Some(stops) = sample["stops"].as_array_mut()
-            {
-                stops.retain(|stop| stop["turn"].as_u64().expect("stop turn") <= *turn);
+        for (seat, sample) in &mut survey.by_seat {
+            if let Some(sample) = sample {
+                super::expansion::split_stops(
+                    sample,
+                    game.events.second_city_turn.get(seat).copied(),
+                    game.events.third_city_turn.get(seat).copied(),
+                );
             }
         }
     }
@@ -450,7 +383,7 @@ fn tracing_expansion_preserves_the_commands_and_readiness_sample() {
             trace_stops,
             ..Survey::default()
         };
-        for _ in 0..20 {
+        for _ in 0..45 {
             for seat in identity.participants() {
                 runtime
                     .advance_ai_turn(
