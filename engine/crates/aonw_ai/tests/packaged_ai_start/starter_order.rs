@@ -21,6 +21,14 @@ const VALIDATION: Range<u64> = 20..30;
 const EXTRA_WORLDS: [Range<u64>; 2] = [30..70, 200..240];
 
 #[test]
+#[ignore = "trace pending founding orders on forty fresh Starter worlds"]
+fn founder_protection() {
+    let worlds = 600..640;
+    check_rotations(STARTER, worlds.clone());
+    compare_orders(STARTER, Opening::SwapSeats, worlds, &[false], true);
+}
+
+#[test]
 #[ignore = "trace expansion under ordinary fog on eighty additional Starter worlds"]
 fn expansion_safety() {
     for worlds in EXPANSION_WORLDS {
@@ -238,6 +246,7 @@ impl Totals {
             "settlerLossTurns": game.events.settler_loss_turns,
             "secondFoundingOrder": game.events.second_founding_order,
             "interruptedFounders": game.events.interrupted_founders,
+            "founderAttackers": game.events.founder_attackers,
             "secondCityTurn": game.events.second_city_turn,
             "condition": format!("{:?}", game.outcome.condition()),
             "verifiedCommands": game.verified_commands,

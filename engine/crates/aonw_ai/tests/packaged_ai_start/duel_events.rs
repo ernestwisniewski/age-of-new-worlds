@@ -29,6 +29,7 @@ pub(super) struct DuelEvents {
     pub(super) first_fortify_turn: Option<u64>,
     pub(super) second_founding_order: BTreeMap<String, u64>,
     pub(super) interrupted_founders: BTreeMap<String, u64>,
+    pub(super) founder_attackers: BTreeMap<String, String>,
     pub(super) second_city_turn: BTreeMap<String, u64>,
     pub(super) first_settler_loss_turn: Option<u64>,
     pub(super) first_settler_loss_owner: Option<String>,
@@ -175,6 +176,10 @@ impl DuelEvents {
                                         == Some(victim)
                                 {
                                     self.interrupted_founders.insert(owner.to_owned(), turn);
+                                    if let Some(attacker) = event["attackerUnitId"].as_str() {
+                                        self.founder_attackers
+                                            .insert(owner.to_owned(), attacker.to_owned());
+                                    }
                                 }
                                 self.first_settler_loss_turn.get_or_insert(turn);
                                 self.first_settler_loss_owner
@@ -463,11 +468,15 @@ fn only_the_ordered_founders_death_in_the_same_round_interrupts_founding() {
                 "initialState":{"turn":turn,"cities":[],"units":[
                     {"kind":"settler","id":victim,"ownerPlayerId":"a"}
                 ]},
-                "entries":[settle(&json!([{"type":"unitKilled","subjectUnitId":victim}]))]
+                "entries":[settle(&json!([{"type":"unitKilled","subjectUnitId":victim,"attackerUnitId":"warrior"}]))]
             }]})
             .to_string(),
         );
         assert_eq!(opening.interrupted_founders.contains_key("a"), interrupted);
+        assert_eq!(
+            opening.founder_attackers.get("a").map(String::as_str),
+            interrupted.then_some("warrior")
+        );
         assert_eq!(opening.settler_loss_turns["a"], turn);
     }
 }
