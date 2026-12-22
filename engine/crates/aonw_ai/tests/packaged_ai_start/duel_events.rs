@@ -28,6 +28,7 @@ struct Capital {
 
 #[derive(Default)]
 pub(super) struct DuelEvents {
+    pub(super) workers: super::workers::Workers,
     pub(super) outcomes: super::priorities::Outcomes,
     pub(super) priorities: Value,
     pub(super) artifact_deliveries: BTreeMap<String, Vec<u64>>,
@@ -137,11 +138,14 @@ impl DuelEvents {
     // A replacement may reuse a lost unit's ID. Keep the first order and
     // first actual completion per capital, even across save boundaries.
     fn production(&mut self, data: &Value, turn: u64) {
-        if data["unitType"] == "worker" {
+        if data["unit"] == "worker" || data["unitType"] == "worker" {
             let city = data["cityId"].as_str().expect("producing city");
             let owner = self.roster.city_owner(city).expect("worker owner");
-            let id = data["producedUnitId"].as_str().expect("worker");
-            self.outcomes.worker_produced(id, city, owner, turn);
+            self.workers.production(data, owner, city, turn);
+            if data["unitType"] == "worker" {
+                let id = data["producedUnitId"].as_str().expect("worker");
+                self.outcomes.worker_produced(id, city, owner, turn);
+            }
         }
         self.third_production(data, turn);
         let Some(capital) = self.capital_mut(&data["cityId"]) else {
@@ -299,6 +303,11 @@ impl DuelEvents {
                             }
                         }
                         Some("cityProducedUnit") => self.production(event, turn),
+                        Some("workerCompletedJob") => {
+                            let id = event["unitId"].as_str().expect("worker");
+                            let owner = self.roster.unit_owner(id).expect("worker owner");
+                            self.workers.completion(event, owner, turn);
+                        }
                         Some("unitMoved") => self.movement(entry, event, turn),
                         Some("unitKilled") => self.casualty(event, turn, first_attack),
                         _ => {}

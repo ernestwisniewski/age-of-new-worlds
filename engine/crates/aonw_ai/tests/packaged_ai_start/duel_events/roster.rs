@@ -120,6 +120,10 @@ impl Roster {
         }
     }
 
+    pub(super) fn unit_owner(&self, unit: &str) -> Option<&str> {
+        self.units.get(unit).map(|u| u.owner.as_str())
+    }
+
     pub(super) fn kind(&self, unit: &str) -> Option<&str> {
         self.units.get(unit).map(|u| u.kind.as_str())
     }

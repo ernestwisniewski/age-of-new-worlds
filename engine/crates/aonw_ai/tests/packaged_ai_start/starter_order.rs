@@ -430,6 +430,7 @@ impl Totals {
             "consolidation":game.consolidation,
             "artifactDeliveries":game.events.artifact_deliveries,
             "priorities":game.events.priorities,
+            "workers":game.events.workers.report(),
             "condition": format!("{:?}", game.outcome.condition()),
             "verifiedCommands": game.verified_commands,
         })

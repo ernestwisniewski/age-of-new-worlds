@@ -38,6 +38,8 @@ mod scouting;
 mod settler_visibility;
 #[path = "packaged_ai_start/starter_order.rs"]
 mod starter_order;
+#[path = "packaged_ai_start/workers.rs"]
+mod workers;
 
 const STARTER: (&str, &str, usize) = ("aonw2_starter", "aonw2_local_duel", 2);
 

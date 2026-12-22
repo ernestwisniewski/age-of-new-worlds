@@ -53,7 +53,7 @@ COMPOSE_PROFILE = $(COMPOSE) $(COMPOSE_PROFILE_FILES) --profile "$(PROFILE)"
 
 .PHONY: \
 	help toolchain-check bootstrap dependencies \
-	bootstrap-start test-start test-start-online test-reference-start test-reference-matches test-full-matches test-starter-order test-start-rotation test-start-validation test-starter-openings test-capital-openings test-expansion-safety test-founder-protection test-settler-defense test-expansion-balance test-expansion-geography test-expansion-access test-expansion-scouting test-expansion-timing test-expansion-priorities test-expansion-reinforcements test-expansion-relief test-expansion-consolidation test-expansion-initiative test-expansion-exits test-expansion-departure test-expansion-routing test-settler-visibility test-m2-visuals test-reference-m2 start-assets-test flutter-release-config-check \
+	bootstrap-start test-start test-start-online test-reference-start test-reference-matches test-full-matches test-starter-order test-start-rotation test-start-validation test-starter-openings test-capital-openings test-expansion-safety test-founder-protection test-settler-defense test-expansion-balance test-expansion-geography test-expansion-access test-expansion-scouting test-expansion-timing test-expansion-workers test-expansion-priorities test-expansion-reinforcements test-expansion-relief test-expansion-consolidation test-expansion-initiative test-expansion-exits test-expansion-departure test-expansion-routing test-settler-visibility test-m2-visuals test-reference-m2 start-assets-test flutter-release-config-check \
 	web-setup engine-web-build build-web run-web test-web web-runner-test \
 	flutter-client-dependencies flutter-client-format-check \
 	flutter-client-analyze flutter-client-test flutter-client-map-contract-test \
@@ -126,6 +126,9 @@ test-expansion-balance:
 
 test-expansion-geography:
 	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start geography::compare_discovery -- --exact --ignored --nocapture
+
+test-expansion-workers:
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start workers::compare_workers -- --exact --ignored --nocapture
 
 test-expansion-priorities:
 	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start priorities::compare_priorities -- --exact --ignored --nocapture
@@ -270,6 +273,7 @@ help:
 	@echo "  make test-settler-defense      Compare planning order and recruit losses in 320 Starter duels"
 	@echo "  make test-expansion-balance    Trace the approach to a third city in 160 Starter duels"
 	@echo "  make test-expansion-geography  Compare discovery after both second cities on 40 Starter worlds"
+	@echo "  make test-expansion-workers Compare worker production and improvements in 320 Starter duels"
 	@echo "  make test-expansion-priorities Compare city defense and civilian losses in 320 Starter duels"
 	@echo "  make test-expansion-reinforcements Compare reserve routes in 320 Starter duels"
 	@echo "  make test-expansion-relief     Compare damaged city defenses in 320 Starter duels"
