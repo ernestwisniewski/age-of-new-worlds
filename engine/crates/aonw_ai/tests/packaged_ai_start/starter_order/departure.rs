@@ -12,6 +12,63 @@ pub(super) struct Departures {
     attacks: u32,
     losses: u32,
     stationary_losses: u32,
+    exits: ExitTurns,
+}
+
+// These counters describe ready turns. A recruit without a ready view
+// can still count as a loss in the per-unit totals.
+#[derive(Default)]
+struct ExitTurns {
+    ready: u32,
+    blocked: u32,
+    opened: u32,
+    used_opening: u32,
+    closed: u32,
+    waited_with_exit: u32,
+    followed_military: u32,
+}
+
+impl ExitTurns {
+    fn record(&mut self, stop: &Value, recruit: &Value) {
+        let decision = &stop["decision"];
+        let Some(exits) = decision["safeExits"].as_array() else {
+            return;
+        };
+        let blocked = stop["safeExits"]
+            .as_array()
+            .expect("start exits")
+            .is_empty();
+        let opened = blocked && !exits.is_empty();
+        self.ready += 1;
+        self.blocked += u32::from(blocked);
+        self.opened += u32::from(opened);
+        self.used_opening += u32::from(opened && decision["action"] == "move");
+        self.closed += u32::from(!blocked && exits.is_empty());
+        self.waited_with_exit += u32::from(!exits.is_empty() && decision["action"] == "wait");
+        if let Some(step) = recruit["movesBeforeAttack"]
+            .as_array()
+            .expect("moves")
+            .iter()
+            .find(|m| m["turn"] == stop["turn"])
+        {
+            let at = json!([step["to"]["col"], step["to"]["row"]]);
+            let vacated = decision["militaryMoves"]
+                .as_array()
+                .expect("military moves")
+                .iter()
+                .any(|m| m["from"] == at);
+            self.followed_military += u32::from(vacated && exits.contains(&at));
+        }
+    }
+
+    fn report(&self) -> Value {
+        json!({
+            "observed":self.ready, "blockedAtStart":self.blocked,
+            "opened":self.opened, "movedAfterOpening":self.used_opening,
+            "closed":self.closed, "waitedWithExit":self.waited_with_exit,
+            "usedMilitaryExitBeforeAttack":self.followed_military,
+        })
+    }
 }
 
 impl Departures {
@@ -34,6 +91,12 @@ impl Departures {
                     .is_empty(),
             );
         }
+        let ready = recruit["readyTurns"].as_array().expect("observed turns");
+        for stop in stops.as_array().into_iter().flatten() {
+            if stop["unit"] == recruit["unit"] && ready.contains(&stop["turn"]) {
+                self.exits.record(stop, recruit);
+            }
+        }
         self.attacks += u32::from(recruit["firstAttack"].is_number());
         if recruit["loss"].is_number() {
             self.losses += 1;
@@ -52,6 +115,7 @@ impl Departures {
             "underAttackNextTurn":self.threatened, "noSafeExitNextTurn":self.trapped,
             "attackedInTwoTurns":self.attacks, "lostInTwoTurns":self.losses,
             "lostWithoutMoveBeforeAttack":self.stationary_losses,
+            "exitTurns": self.exits.report(),
         })
     }
 }
@@ -78,6 +142,11 @@ fn the_first_recruit_survives_the_patrol_and_founds_without_a_replacement() {
             let mut stats = Departures::default();
             stats.record(recruit, &survey[north]["thirdStops"]);
             assert_eq!(stats.trapped, 1);
+            assert_eq!(stats.exits.ready, 2);
+            assert_eq!(stats.exits.blocked, 2);
+            assert_eq!(stats.exits.opened, 1);
+            assert_eq!(stats.exits.used_opening, 1);
+            assert_eq!(stats.exits.followed_military, 1);
             let mut turns = survey[north]["thirdStops"]
                 .as_array()
                 .unwrap()
