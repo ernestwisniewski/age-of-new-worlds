@@ -1,7 +1,10 @@
 use std::collections::BTreeMap;
 
 use aonw_domain::{CityProductionTarget, HexCoord, TroopKind, UnitId, UnitKind, UnitPosture};
-use aonw_local_runtime::{PlayerArtifactLocationView, PlayerUnitView, PlayerViewSnapshot};
+use aonw_local_runtime::{
+    LocalRuntime, PlayerArtifactLocationView, PlayerUnitView, PlayerViewSnapshot,
+    ProductionOptionsRequest, RuntimeError, RuntimeQuery, RuntimeQueryResult,
+};
 
 use super::{MovedUnits, needs_destination};
 use crate::strategy::is_military;
@@ -28,7 +31,6 @@ pub(crate) fn assignments<'a>(
         return assign_guards(snapshot, moved, sites);
     }
     let only_city = cities.len() == 1;
-    let third_city = cities.len() == 2 && snapshot.fog().enabled();
     let enemies = snapshot
         .units()
         .iter()
@@ -61,28 +63,32 @@ pub(crate) fn assignments<'a>(
             city.id(),
         )
     });
-    let mut posts = assign_guards(
+    assign_guards(
         snapshot,
         moved,
         cities
             .into_iter()
             .map(aonw_local_runtime::PlayerCityView::center),
-    );
-    if third_city {
-        cover_recruits(snapshot, &enemies, &mut posts);
-    }
-    posts
+    )
 }
 
 // A busy center can push a new settler onto the first ring. Keep nearby
-// reserves in place while a patrol could threaten that ring. Existing
-// city assignments and attacks still take precedence.
-fn cover_recruits<'a>(
+// reserves out of ordinary movement while a patrol can threaten that ring.
+// Preserve city assignments and release reserves if they block production.
+pub(super) fn cover_recruits<'a>(
+    runtime: &mut LocalRuntime,
     snapshot: &'a PlayerViewSnapshot,
-    enemies: &[&PlayerUnitView],
     posts: &mut BTreeMap<&'a UnitId, HexCoord>,
-) {
-    for city in snapshot.cities() {
+) -> Result<(), RuntimeError> {
+    let actor = snapshot.recipient_player_id();
+    let cities = snapshot
+        .cities()
+        .iter()
+        .filter(|city| city.owner_player_id() == actor);
+    if !snapshot.fog().enabled() || cities.clone().count() != 2 {
+        return Ok(());
+    }
+    for city in cities {
         let Some(queue) = city
             .owned_details()
             .and_then(|details| details.production_queue())
@@ -90,19 +96,42 @@ fn cover_recruits<'a>(
             continue;
         };
         if queue.target() != CityProductionTarget::Unit(UnitKind::Settler)
-            || !enemies
-                .iter()
-                .any(|enemy| position(enemy).distance_to(city.center()) <= 3)
+            || !snapshot.units().iter().any(|enemy| {
+                enemy.owner_player_id() != actor
+                    && is_military(enemy.kind())
+                    && position(enemy).distance_to(city.center()) <= 3
+            })
         {
             continue;
         }
-        for unit in snapshot.units().iter().filter(|unit| can_guard(unit)) {
-            let at = position(unit);
-            if at.distance_to(city.center()) == 1 {
-                posts.entry(unit.id()).or_insert(at);
+        let mut reserves = snapshot
+            .units()
+            .iter()
+            .filter(|unit| position(unit).distance_to(city.center()) == 1 && can_guard(unit))
+            .peekable();
+        if reserves.peek().is_none() {
+            continue;
+        }
+        if queue.invested_production() > 0 {
+            let query = RuntimeQuery::ProductionOptions(ProductionOptionsRequest {
+                expected_revision: snapshot.stamp().revision.get(),
+                city_id: city.id().clone(),
+            });
+            let RuntimeQueryResult::ProductionOptions { options, .. } = runtime.query(&query)?
+            else {
+                unreachable!("production options")
+            };
+            if options.units().iter().any(|unit| {
+                unit.option().target() == queue.target() && unit.option().forecast().spawn_blocked()
+            }) {
+                continue;
             }
         }
+        for unit in reserves {
+            posts.entry(unit.id()).or_insert_with(|| position(unit));
+        }
     }
+    Ok(())
 }
 
 fn assign_guards<'a>(
