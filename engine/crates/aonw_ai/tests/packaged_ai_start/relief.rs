@@ -21,10 +21,13 @@ fn compare_relief() {
 pub(super) struct Survey(Vec<(String, Value)>);
 
 impl Survey {
-    pub(super) fn observe(&mut self, runtime: &mut LocalRuntime) {
-        let view = runtime.snapshot().expect("owner planning");
+    pub(super) fn observe(
+        &mut self,
+        runtime: &mut LocalRuntime,
+        view: &aonw_local_runtime::PlayerViewSnapshot,
+    ) {
         let actor = view.recipient_player_id();
-        if let Some(sample) = super::reinforcements::observe(runtime, &view) {
+        if let Some(sample) = super::reinforcements::observe(runtime, view) {
             self.0.push((actor.as_str().to_owned(), sample));
         }
         let at = |unit: &PlayerUnitView| HexCoord::new(unit.col(), unit.row());

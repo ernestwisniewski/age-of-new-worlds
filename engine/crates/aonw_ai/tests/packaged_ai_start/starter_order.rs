@@ -429,6 +429,7 @@ impl Totals {
             "thirdExpansion": game.events.third_expansion(),
             "consolidation":game.consolidation,
             "artifactDeliveries":game.events.artifact_deliveries,
+            "priorities":game.events.priorities,
             "condition": format!("{:?}", game.outcome.condition()),
             "verifiedCommands": game.verified_commands,
         })

@@ -89,6 +89,7 @@ pub(super) fn chart(
 
 #[derive(Default)]
 struct Survey {
+    threats: super::priorities::Threats,
     relief: Option<super::relief::Survey>,
     deployments: super::initiative::Deployments,
     starting_settlers: BTreeSet<UnitId>,
@@ -104,9 +105,6 @@ impl AiTurnDriver for Survey {
         command_budget: NonZeroU32,
         runtime_profile: AiRuntimeProfile,
     ) -> Result<AiTurnExecution, Box<str>> {
-        if let Some(relief) = &mut self.relief {
-            relief.observe(runtime);
-        }
         let result = if let Some(stops) = self.observe(runtime) {
             super::exits::play(
                 runtime,
@@ -136,13 +134,17 @@ impl AiTurnDriver for Survey {
 
 impl Survey {
     fn observe(&mut self, runtime: &mut LocalRuntime) -> Option<&mut [Value]> {
+        let view = runtime.snapshot().expect("planner's view");
+        self.threats.observe(&view);
+        if let Some(relief) = &mut self.relief {
+            relief.observe(runtime, &view);
+        }
         if self.trace_through.is_none()
             && self.by_seat.len() == 2
             && self.by_seat.values().all(Option::is_some)
         {
             return None;
         }
-        let view = runtime.snapshot().expect("planner's view");
         self.trace_through = self.trace_through.filter(|&limit| view.turn() <= limit);
         if self.trace_through.is_some_and(|limit| limit >= 45) {
             self.deployments.observe(runtime, &view);
@@ -238,6 +240,7 @@ pub(super) fn survey_duel(
     };
     let mut game = play_with_driver(map, TurnMode::Simultaneous, offset, series, &mut survey);
     game.events.deployments = survey.deployments;
+    game.events.priorities = game.events.outcomes.report(&survey.threats);
     if let Some(relief) = survey.relief {
         relief.attach(&mut game.consolidation);
     }

@@ -28,6 +28,8 @@ struct Capital {
 
 #[derive(Default)]
 pub(super) struct DuelEvents {
+    pub(super) outcomes: super::priorities::Outcomes,
+    pub(super) priorities: Value,
     pub(super) artifact_deliveries: BTreeMap<String, Vec<u64>>,
     pub(super) deployments: super::initiative::Deployments,
     // A movement and a founding order can share the same turn.
@@ -169,6 +171,9 @@ impl DuelEvents {
 
     fn casualty(&mut self, event: &Value, turn: u64, first_attack: bool) {
         let victim = event["subjectUnitId"].as_str().expect("casualty");
+        if let Some(kind) = self.roster.kind(victim) {
+            self.outcomes.casualty(kind, turn);
+        }
         let Some(owner) = self.roster.killed_settler(victim, event, turn) else {
             return;
         };
@@ -237,10 +242,13 @@ impl DuelEvents {
                 let command = &entry["record"]["command"];
                 let first_attack = self.first_attacker.is_none() && command["type"] == "attackHex";
                 match command["type"].as_str() {
-                    Some("attackHex") if first_attack => {
-                        let actor = entry["context"]["actorPlayerId"].as_str().expect("actor");
-                        self.first_attacker = Some(actor.to_owned());
-                        self.first_attack_turn = Some(turn);
+                    Some("attackHex") => {
+                        self.outcomes.attack(entry, turn);
+                        if first_attack {
+                            let actor = entry["context"]["actorPlayerId"].as_str().expect("actor");
+                            self.first_attacker = Some(actor.to_owned());
+                            self.first_attack_turn = Some(turn);
+                        }
                     }
                     Some("foundCity") => self.founding_order(entry, turn),
                     Some("startUnitProduction") => self.production(command, turn),
@@ -271,6 +279,12 @@ impl DuelEvents {
                             }));
                         }
                         Some("cityCaptured" | "cityDestroyed") => {
+                            if event["type"] == "cityCaptured" {
+                                self.outcomes.capture(
+                                    event["target"]["cityId"].as_str().expect("city"),
+                                    turn,
+                                );
+                            }
                             if let Some(capital) = self.capital_mut(&event["target"]["cityId"]) {
                                 capital.city = None;
                             }
