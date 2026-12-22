@@ -23,17 +23,52 @@ use super::{
     open_game,
 };
 
+// These coordinates belong only to the fixed, authored Starter opening.
+const SITE: HexCoord = HexCoord::new(5, 1);
+const CAPITAL: HexCoord = HexCoord::new(2, 1);
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum Area {
+    WholeMap,
+    SiteRing,
+    EnemyCapital,
+    RingAndCapital,
+}
+
 // Chart terrain once. Fog, current sight, diplomacy and normal exploration stay enabled.
-pub(super) fn chart(state: &GameState, map: &MapDefinition, players: &[&str]) -> GameState {
+pub(super) fn chart(
+    state: &GameState,
+    map: &MapDefinition,
+    players: &[&str],
+    area: Area,
+) -> GameState {
     let views = state.fog_of_war().players().iter().map(|fog| {
         if !players.contains(&fog.player_id().as_str()) {
             return fog.clone();
         }
+        let mut known = fog
+            .discovered_hexes()
+            .iter()
+            .copied()
+            .collect::<BTreeSet<_>>();
+        match area {
+            Area::WholeMap => known.extend(
+                map.tiles()
+                    .iter()
+                    .map(aonw_content::TileDefinition::coordinate),
+            ),
+            Area::SiteRing => known.extend(SITE.neighbors()),
+            Area::EnemyCapital => {
+                known.insert(CAPITAL);
+            }
+            Area::RingAndCapital => {
+                known.extend(SITE.neighbors());
+                known.insert(CAPITAL);
+            }
+        }
         PlayerFogState::new(
             fog.player_id().clone(),
-            map.tiles()
-                .iter()
-                .map(aonw_content::TileDefinition::coordinate),
+            known,
             fog.visible_hexes().iter().copied(),
         )
     });
@@ -179,19 +214,29 @@ fn options(
     })
 }
 
-const CHARTS: [&[&str]; 4] = [&[], &["player-1"], &["player-2"], &["player-1", "player-2"]];
+type Trial = (&'static [&'static str], Area);
 
-fn opening(players: &'static [&'static str]) -> Opening {
+const TRIALS: [Trial; 7] = [
+    (&[], Area::WholeMap),
+    (&["player-1"], Area::WholeMap),
+    (&["player-2"], Area::WholeMap),
+    (&["player-1", "player-2"], Area::WholeMap),
+    (&["player-2"], Area::SiteRing),
+    (&["player-2"], Area::EnemyCapital),
+    (&["player-2"], Area::RingAndCapital),
+];
+
+fn opening((players, area): Trial) -> Opening {
     if players.is_empty() {
         Opening::Authored
     } else {
-        Opening::Charted(players)
+        Opening::Charted(players, area)
     }
 }
 
-fn run_batch(players: &'static [&'static str], reverse_order: bool) -> Vec<(SessionStamp, Value)> {
+fn run_batch(trial: Trial, reverse_order: bool) -> Vec<(SessionStamp, Value)> {
     let series = Series::Paired {
-        opening: opening(players),
+        opening: opening(trial),
         swap_countries: false,
         reverse_order,
     };
@@ -202,7 +247,7 @@ fn run_batch(players: &'static [&'static str], reverse_order: bool) -> Vec<(Sess
                 play_with_driver(STARTER, TurnMode::Simultaneous, offset, series, &mut survey);
             assert_eq!(survey.by_seat.len(), 2);
             let row = json!({
-                "seed": game.seed, "chartedPlayers": players,
+                "seed": game.seed, "chartedPlayers": trial.0, "chartArea": format!("{:?}", trial.1),
                 "secondPlanner": game.last_actor.as_str(), "settlers": survey.by_seat,
                 "firstAttackTurn": game.events.first_attack_turn,
                 "firstAttackKilledSettler": game.events.first_attack_killed_settler,
@@ -217,26 +262,36 @@ fn run_batch(players: &'static [&'static str], reverse_order: bool) -> Vec<(Sess
         .collect()
 }
 
-#[test]
-#[ignore = "80 Starter duels with initial discovery varied independently for each seat"]
-fn compare_discovery() {
-    // Limit parallelism to four simulations and emit each quartet together.
-    let batches = CHARTS.map(|players| {
-        std::thread::spawn(move || {
-            let [forward, reverse] = [false, true].map(|order| run_batch(players, order));
-            forward
-                .into_iter()
-                .zip(reverse)
-                .flat_map(|((start_a, a), (start_b, b))| {
-                    assert_eq!(start_a, start_b);
-                    assert_eq!(a["seed"], b["seed"]);
-                    assert_ne!(a["secondPlanner"], b["secondPlanner"]);
-                    [a, b]
-                })
-                .collect::<Vec<_>>()
+fn compare_orders(trial: Trial) -> Vec<Value> {
+    let [forward, reverse] = [false, true].map(|order| run_batch(trial, order));
+    forward
+        .into_iter()
+        .zip(reverse)
+        .flat_map(|((start_a, a), (start_b, b))| {
+            assert_eq!(start_a, start_b);
+            assert_eq!(a["seed"], b["seed"]);
+            assert_ne!(a["secondPlanner"], b["secondPlanner"]);
+            [a, b]
         })
-    });
-    let results = batches.map(|games| games.join().expect("visibility duels"));
+        .collect()
+}
+
+#[test]
+#[ignore = "140 Starter duels with whole-map and local discovery varied independently"]
+fn compare_discovery() {
+    // At most four parallel games. Print all seven settings together per seed and order.
+    let mut results = Vec::new();
+    for group in TRIALS.chunks(4) {
+        let batches = group
+            .iter()
+            .map(|&trial| std::thread::spawn(move || compare_orders(trial)))
+            .collect::<Vec<_>>();
+        results.extend(
+            batches
+                .into_iter()
+                .map(|games| games.join().expect("visibility duels")),
+        );
+    }
     for (index, original) in results[0].iter().enumerate() {
         for batch in &results {
             let row = &batch[index];
@@ -262,8 +317,8 @@ fn charting_changes_discovery_but_keeps_live_sight() {
     let identity = duel();
     let open = |opening| open_game(STARTER.0, STARTER.1, &identity, 0, opening);
     let (mut original, map, seed) = open(Opening::Authored);
-    for players in &CHARTS[1..] {
-        let (mut charted, _, other_seed) = open(opening(players));
+    for &(players, area) in &TRIALS[1..] {
+        let (mut charted, _, other_seed) = open(opening((players, area)));
         assert_eq!(seed, other_seed);
         for seat in identity.participants() {
             original
@@ -278,11 +333,23 @@ fn charting_changes_discovery_but_keeps_live_sight() {
             assert_eq!(a.fog().visible_hexes(), b.fog().visible_hexes());
             assert_eq!(a.units(), b.units());
             assert!(a.fog().discovered_hexes().len() < map.tiles().len());
-            if players.contains(&seat.id().as_str()) {
-                assert_eq!(b.fog().discovered_hexes().len(), map.tiles().len());
-            } else {
+            if !players.contains(&seat.id().as_str()) {
                 assert_eq!(a.fog(), b.fog());
+                continue;
             }
+            let known = b.fog().discovered_hexes();
+            let extra = match area {
+                Area::WholeMap => map.tiles().len() - a.fog().discovered_hexes().len(),
+                Area::SiteRing => 4,
+                Area::EnemyCapital => 1,
+                Area::RingAndCapital => 5,
+            };
+            assert_eq!(known.len(), a.fog().discovered_hexes().len() + extra);
+            assert_eq!(known.contains(&CAPITAL), area != Area::SiteRing);
+            assert_eq!(
+                SITE.neighbors().all(|hex| known.contains(&hex)),
+                area != Area::EnemyCapital
+            );
         }
     }
 }
