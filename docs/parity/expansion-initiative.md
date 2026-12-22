@@ -270,7 +270,10 @@ to the selected starting position. Count each recruit once. Check
 `lostBeforeOwner` separately from `lostInTwoTurns`. The latter
 includes losses after the owner has acted.
 
-## Next comparison
+## Follow-up
+
+The [city defense trials](expansion-consolidation.md) cover the
+comparison below, including all twelve opening variants.
 
 Track the ten turns after founding the third city. Compare garrisons,
 first attacks, captures and territory with production unchanged.

@@ -215,6 +215,14 @@ to the exposed tile. Skip units already moved or standing on the
 only two-step path from a visible patrol to that tile. This leaves
 city assignments and ordinary attack and movement checks intact.
 
+With fog enabled and three cities known to have been founded by
+the player, [keep local cover](../parity/expansion-consolidation.md)
+while the newest city has no buildings. If at least two visible
+enemy military units are three hexes from an older center and none
+is closer, hold one available defender at the center or on a neighboring
+tile. Prefer the center. Keep existing guard assignments and let normal
+garrison decisions handle closer threats.
+
 [Combat decisions](../../engine/crates/aonw_ai/src/policy_actions/tactical.rs)
 use legal attack previews. The planner considers direct threats to cities,
 the combined minimum damage allies can deal and the risk of losing an
