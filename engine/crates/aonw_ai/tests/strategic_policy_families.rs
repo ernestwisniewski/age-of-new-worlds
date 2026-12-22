@@ -25,6 +25,8 @@ mod attacks;
 mod battery_saver;
 #[path = "strategic_policy_families/demand.rs"]
 mod demand;
+#[path = "strategic_policy_families/founding.rs"]
+mod founding;
 #[path = "strategic_policy_families/lifecycle.rs"]
 mod lifecycle;
 #[path = "strategic_policy_families/movement.rs"]

@@ -1,7 +1,7 @@
 use aonw_domain::{HexCoord, UnitPosture};
 use aonw_local_runtime::{
-    CityPlanningRequest, LocalRuntime, MoveUnitRequest, PlayerViewSnapshot, ReachableRequest,
-    RuntimeError, RuntimeQuery, RuntimeQueryResult,
+    CityPlanningRequest, HexInspectionRequest, LocalRuntime, MoveUnitRequest, PlayerViewSnapshot,
+    ReachableRequest, RuntimeError, RuntimeQuery, RuntimeQueryResult,
 };
 
 use super::optional_query;
@@ -10,6 +10,38 @@ use crate::{
     actions::{MovedUnits, garrison, needs_destination},
     strategy::is_founder,
 };
+
+// Keep the engine's city ranking, but secure some production for the
+// capital's first recruits. Only inspect terrain the player has discovered.
+pub(super) fn capital_tile(
+    runtime: &mut LocalRuntime,
+    snapshot: &PlayerViewSnapshot,
+    options: &aonw_engine::CityFoundingOptions,
+) -> Result<Option<HexCoord>, RuntimeError> {
+    let fog = snapshot.fog();
+    let mut known = options
+        .ranked_available_controlled_hexes()
+        .iter()
+        .copied()
+        .filter(|hex| !fog.enabled() || fog.discovered_hexes().binary_search(hex).is_ok())
+        .peekable();
+    let preferred = known.peek().copied();
+    if options.selected_controlled_hexes().is_empty() {
+        for coordinate in known {
+            let query = RuntimeQuery::HexInspection(HexInspectionRequest {
+                expected_revision: snapshot.stamp().revision.get(),
+                coordinate,
+            });
+            if let Some(RuntimeQueryResult::HexInspection { inspection, .. }) =
+                optional_query(runtime, &query)?
+                && inspection.yield_value.production > 0
+            {
+                return Ok(Some(coordinate));
+            }
+        }
+    }
+    Ok(preferred)
+}
 
 // Founding at the current position has already been considered. Ask the same
 // recipient-safe planning query as the map, then move for this turn only.

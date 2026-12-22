@@ -207,3 +207,40 @@ fn even_complete_previews_cannot_confirm_after_match_end_or_revision_overflow() 
         assert!(!preview(&world, context, &[BRIDGE, OUTER], None).can_confirm());
     }
 }
+
+#[test]
+fn founding_ranks_only_resources_revealed_to_the_founder() {
+    use aonw_content::{GridLayout, MapDefinition, ResourceType, TerrainType, TileDefinition};
+
+    let actor = player("player-1");
+    let at = |col| HexCoord::new(col, 0);
+    let ranked = |resource| {
+        let tiles = (0..3).map(|col| {
+            let resources = if col == 2 { vec![resource] } else { Vec::new() };
+            TileDefinition::try_new_for_simulation(at(col), vec![TerrainType::Plains], resources, 0)
+                .expect("tile")
+        });
+        let map = MapDefinition::try_new(
+            "city-test",
+            GridLayout::OddQFlatTop,
+            3,
+            1,
+            tiles.collect(),
+            Vec::new(),
+        )
+        .expect("map");
+        let context = EngineContext::canonical(&actor, &map, RulesetDefinition::standard());
+        let state = state(
+            &map,
+            vec![unit("settler-1", &actor, UnitKind::Settler, at(1))],
+            Vec::new(),
+            InteractionState::default(),
+        );
+        let options = preview(&state, context, &[], None);
+        assert_eq!(options.available_controlled_hexes(), [at(0), at(2)]);
+        options.ranked_available_controlled_hexes().to_vec()
+    };
+
+    assert_eq!(ranked(ResourceType::Horses), [at(0), at(2)]);
+    assert_eq!(ranked(ResourceType::Wheat), [at(2), at(0)]);
+}

@@ -19,7 +19,7 @@ use serde_json::{Value, json};
 
 use super::{
     Opening, STARTER, ai_match,
-    full_matches::{Series, play_with_driver},
+    full_matches::{Finish, Series, play_with_driver},
     open_game,
 };
 
@@ -116,6 +116,9 @@ impl AiTurnDriver for Survey {
 
 impl Survey {
     fn observe(&mut self, runtime: &mut LocalRuntime) {
+        if self.by_seat.len() == 2 && self.by_seat.values().all(Option::is_some) {
+            return;
+        }
         let view = runtime.snapshot().expect("planner's view");
         let actor = view.recipient_player_id();
         let mut settlers = view
@@ -234,6 +237,19 @@ fn opening((players, area): Trial) -> Opening {
     }
 }
 
+// Keep the readiness sample separate from actual moves and production events.
+// A new unit may be lost before its owner's next turn.
+pub(super) fn survey_duel(
+    map: (&str, &str, usize),
+    offset: u64,
+    series: Series,
+) -> (Finish, Value) {
+    let mut survey = Survey::default();
+    let game = play_with_driver(map, TurnMode::Simultaneous, offset, series, &mut survey);
+    assert_eq!(survey.by_seat.len(), 2);
+    (game, json!(survey.by_seat))
+}
+
 fn run_batch(trial: Trial, reverse_order: bool) -> Vec<(SessionStamp, Value)> {
     let series = Series::Paired {
         opening: opening(trial),
@@ -242,13 +258,11 @@ fn run_batch(trial: Trial, reverse_order: bool) -> Vec<(SessionStamp, Value)> {
     };
     (0..10)
         .map(|offset| {
-            let mut survey = Survey::default();
-            let game =
-                play_with_driver(STARTER, TurnMode::Simultaneous, offset, series, &mut survey);
-            assert_eq!(survey.by_seat.len(), 2);
+            let (game, settlers) = survey_duel(STARTER, offset, series);
             let row = json!({
                 "seed": game.seed, "chartedPlayers": trial.0, "chartArea": format!("{:?}", trial.1),
-                "secondPlanner": game.last_actor.as_str(), "settlers": survey.by_seat,
+                "secondPlanner": game.last_actor.as_str(), "settlers": settlers,
+                "capitalProduction": game.events.capital_production(),
                 "firstAttackTurn": game.events.first_attack_turn,
                 "firstAttackKilledSettler": game.events.first_attack_killed_settler,
                 "settlerDepartures": game.events.departures,
@@ -360,7 +374,7 @@ fn survey_skips_the_initial_settler_and_records_the_first_ready_turn_once() {
     let (mut runtime, _, _) = open_game(STARTER.0, STARTER.1, &identity, 0, Opening::Authored);
     let mut survey = Survey::default();
     let budget = NonZeroU32::new(256).expect("Flutter command budget");
-    for _ in 0..18 {
+    for turn in 1..=18 {
         for seat in identity.participants() {
             runtime
                 .advance_ai_turn(
@@ -371,12 +385,20 @@ fn survey_skips_the_initial_settler_and_records_the_first_ready_turn_once() {
                 )
                 .expect("complete opening turn");
         }
+        if turn == 12 {
+            assert_eq!(survey.by_seat.len(), 2);
+            assert!(survey.by_seat.values().all(Option::is_none));
+        }
     }
-    assert!(survey.by_seat["player-1"].is_none());
+    let first = survey.by_seat["player-1"]
+        .as_ref()
+        .expect("additional settler");
+    assert_eq!(first["turn"], 13);
+    assert_eq!(first["reachableSites"], json!([]));
     let sample = survey.by_seat["player-2"]
         .as_ref()
         .expect("additional settler");
-    assert_eq!(sample["turn"], 17);
+    assert_eq!(sample["turn"], 14);
     assert_eq!(sample["unthreatenedSites"], json!([[5, 1], [6, 2]]));
     assert_eq!(sample["unthreatenedFullRingSites"], json!([]));
 }

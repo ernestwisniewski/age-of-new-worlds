@@ -4,6 +4,10 @@ The archived `aonw` client at `c6473641e57eb4337218234669c361db01c45d6e`
 provided the comparison cases for the Rust engine and Flutter UI. The
 [developer guide](../README.md) describes the current project.
 
+Run `make test-capital-openings` for the [capital production trials](capital-openings.md).
+They compare first worker and settler timing, early casualties and the
+effect of reversing the planning order on 40 Starter worlds.
+
 Run `make test-settler-visibility` for the [Starter discovery trials](settler-visibility.md).
 These compare reachable sites for each side's first additional settler
 with ordinary fog, full maps and partial knowledge of two locations.

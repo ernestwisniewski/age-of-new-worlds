@@ -20,7 +20,7 @@ use founding::{
     preview_founding_draft, selectable_founding_hexes, validate_controlled_hexes,
     validate_founder_start,
 };
-use scoring::{expansion_score, worked_score};
+use scoring::{expansion_score, founding_score, worked_score};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) enum CityRuleError {
@@ -196,23 +196,17 @@ fn ranked_founding_hexes(
     context: EngineContext<'_>,
 ) -> Vec<aonw_domain::HexCoord> {
     let mut ranked = available.to_vec();
-    ranked.sort_unstable_by(|left, right| {
-        let left_tile = context
+    // Coordinates break every tie, so sorting in place preserves the order
+    // without allocating a separate key buffer for each founding preview.
+    ranked.sort_unstable_by_key(|&coordinate| {
+        let tile = context
             .map()
-            .tile_at(*left)
+            .tile_at(coordinate)
             .expect("legal founding candidate has map tile");
-        let right_tile = context
-            .map()
-            .tile_at(*right)
-            .expect("legal founding candidate has map tile");
-        expansion_score(state, context, context.actor_player_id(), right_tile)
-            .cmp(&expansion_score(
-                state,
-                context,
-                context.actor_player_id(),
-                left_tile,
-            ))
-            .then_with(|| left.cmp(right))
+        (
+            std::cmp::Reverse(founding_score(state, context, tile)),
+            coordinate,
+        )
     });
     ranked
 }

@@ -307,7 +307,7 @@ fn founding_command(
             founder_unit_id: unit.id().clone(),
             draft: None,
         };
-        let Some(controlled_hexes) = founding_territory(runtime, query)? else {
+        let Some(controlled_hexes) = founding_territory(runtime, snapshot, query)? else {
             continue;
         };
         let request = FoundCityRequest {
@@ -320,13 +320,18 @@ fn founding_command(
     Ok(None)
 }
 
-// A narrow site can have fewer immediate neighbors than the city needs.
-// Extend only incomplete drafts. Each preview adds at least one legal hex
-// and lets the engine disclose the next connected choices.
+// Every preview adds at least one legal tile. For the first city, check
+// the newly connected choices after each pick. Other cities only need
+// another preview when the current ring cannot complete the draft.
 fn founding_territory(
     runtime: &mut LocalRuntime,
+    snapshot: &PlayerViewSnapshot,
     mut request: CityFoundingOptionsRequest,
 ) -> Result<Option<Box<[HexCoord]>>, RuntimeError> {
+    let capital = !snapshot
+        .cities()
+        .iter()
+        .any(|city| city.owner_player_id() == snapshot.recipient_player_id());
     loop {
         let query = RuntimeQuery::CityFoundingOptions(request.clone());
         let Some(RuntimeQueryResult::CityFoundingOptions { options, .. }) =
@@ -335,7 +340,15 @@ fn founding_territory(
             return Ok(None);
         };
         let selected = options.selected_controlled_hexes();
-        let available = options.available_controlled_hexes();
+        let pick = if capital {
+            settlement::capital_tile(runtime, snapshot, &options)?
+        } else {
+            None
+        };
+        let available = match &pick {
+            Some(tile) => std::slice::from_ref(tile),
+            None => options.available_controlled_hexes(),
+        };
         if let Some(territory) =
             complete_controlled_hexes(options.required_controlled_hexes(), selected, available)
         {

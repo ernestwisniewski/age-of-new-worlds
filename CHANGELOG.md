@@ -9,6 +9,8 @@
   recover. They protect territory and stored artifacts during victory holds.
 - The AI guards its first city during founding and can extend narrow
   founding sites to connected tiles in the second ring.
+- AI capitals favor productive land to train workers and settlers sooner.
+  Founding suggestions ignore resources hidden by research requirements.
 - Settlers avoid visible patrols when approaching a new city site. If they
   cannot safely advance toward the nearest site, they consider alternatives.
 - Settlers seek known sites with room to grow. Scouts and spare soldiers
