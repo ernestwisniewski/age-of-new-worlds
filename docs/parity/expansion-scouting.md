@@ -181,6 +181,8 @@ covering both turn modes and human observer games.
 
 ## Next comparison
 
+The [timing trials](expansion-timing.md) follow up on this question.
+
 Trace the interval between a settler becoming ready and the first
 legal founding opportunity for the third city. Compare access, travel
 time, threat exposure and turns waiting for a route in both orders.

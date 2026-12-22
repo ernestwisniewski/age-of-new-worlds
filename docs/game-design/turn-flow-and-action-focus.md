@@ -105,8 +105,8 @@ These distances estimate options. The engine still checks movement
 and founding. The [scouting trials](../parity/expansion-scouting.md)
 show how this step can change what a worker discovers next.
 
-When the planning query returns no city sites, the AI checks two
-situations before falling back to ordinary movement.
+When the planning query returns no city sites, the AI first checks
+for rivals and immediate danger.
 
 - Outside the danger area, a visible adjacent rival settler with
   movement left prompts the founder to regroup on a visible friendly
@@ -133,6 +133,15 @@ patrols and attacks. It can still regroup near a rival settler. The AI
 reconsiders the decision after other units move. The [third city
 trials](../parity/expansion-balance.md) measure the effect on repeated
 trips, settler losses and the timing of expansion.
+
+With exactly two cities under fog, the sheltered settler can instead
+survey a visible, unoccupied, unclaimed tile. It needs at least three
+known unclaimed neighbors. The destination must pass the same safety
+checks as regrouping. It must also have more undiscovered neighbors
+inside the bounds of current discoveries than the settler's position.
+The AI prefers more such neighbors, then lower cost and coordinates.
+The [timing trials](../parity/expansion-timing.md) measure how often
+a settler waits when a site exists beyond its knowledge.
 
 The [Starter discovery trials](../parity/settler-visibility.md)
 compare how much ground the first additional settler can see.
