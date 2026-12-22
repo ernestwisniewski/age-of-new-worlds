@@ -105,6 +105,7 @@ fn compare_orders(
     // Limit the roster to the first two seats even on four-seat maps.
     let duel = (map_id, scenario_id, 2);
     let mut totals = Totals::default();
+    let mut later = [ThirdCity::default(), ThirdCity::default()];
     let rotation = swapped == Opening::SwapSeats;
     for &swap_countries in country_swaps {
         // Four independent batches keep the simulation bounded and the output ordered.
@@ -146,6 +147,12 @@ fn compare_orders(
                 totals.winner_changes +=
                     u32::from(a.outcome.winner_player_id() != b.outcome.winner_player_id());
                 for (game, settlers) in [(a, sites_a), (b, sites_b)] {
+                    if trace_stops {
+                        for (index, player) in ["player-1", "player-2"].into_iter().enumerate() {
+                            let position = if swap_starts { 1 - index } else { index };
+                            later[position].record(game, player, &settlers[player]["thirdStops"]);
+                        }
+                    }
                     let mut row = totals.record(game, swap_starts, swap_countries);
                     row["settlers"] = settlers.clone();
                     if rotation {
@@ -168,6 +175,12 @@ fn compare_orders(
         "secondAttacksFirst": totals.second_attacks_first, "secondWins": totals.second_wins,
         "noAttacks": totals.no_attacks, "draws": totals.draws, "verifiedCommands": totals.commands,
     });
+    if trace_stops {
+        summary["thirdCityByStart"] = json!({
+            "first": later[0].report(),
+            "second": later[1].report(),
+        });
+    }
     if rotation {
         summary["map"] = map_id.into();
         summary["firstStartByPlanningOrder"] = json!({
@@ -180,6 +193,86 @@ fn compare_orders(
         summary["polandAttacksFirst"] = totals.poland_attacks_first.into();
     }
     println!("{summary}");
+}
+
+// Count games per starting position. A replacement settler and repeated
+// visits to a site should not multiply the number of openings.
+#[derive(Default)]
+struct ThirdCity {
+    ready: u32,
+    known: u32,
+    reachable: u32,
+    returns: u32,
+    founded: u32,
+    lost: u32,
+}
+
+impl ThirdCity {
+    fn record(&mut self, game: &Finish, player: &str, stops: &serde_json::Value) {
+        let by_turn_45 = |turn: Option<&u64>| u32::from(turn.is_some_and(|&n| n <= 45));
+        self.founded += by_turn_45(game.events.third_city_turn.get(player));
+        self.lost += by_turn_45(game.events.settler_loss_turns.get(player));
+        let Some(stops) = stops.as_array() else {
+            return;
+        };
+        self.ready += u32::from(!stops.is_empty());
+        self.known += u32::from(stops.iter().any(|stop| {
+            stop["candidates"]
+                .as_array()
+                .is_some_and(|sites| !sites.is_empty())
+        }));
+        self.reachable += u32::from(stops.iter().any(|stop| {
+            stop["visibleSites"].as_u64().expect("visible sites")
+                > stop["blockedSites"].as_u64().expect("blocked sites")
+        }));
+        self.returns += u32::from(stops.windows(3).any(backtrack));
+    }
+
+    fn report(&self) -> serde_json::Value {
+        json!({
+            "readyByTurn45": self.ready,
+            "knownSiteByTurn45": self.known,
+            "safeReachableSiteByTurn45": self.reachable,
+            "backtrackedByTurn45": self.returns,
+            "thirdCityByTurn45": self.founded,
+            "settlerLossByTurn45": self.lost,
+        })
+    }
+}
+
+fn backtrack(stops: &[serde_json::Value]) -> bool {
+    let first = &stops[0];
+    let start = first["turn"].as_u64().expect("turn");
+    first["at"] == stops[2]["at"]
+        && first["at"] != stops[1]["at"]
+        && stops.iter().zip(start..).all(|(stop, turn)| {
+            stop["unit"] == first["unit"]
+                && stop["turn"] == turn
+                && stop["discovered"] == first["discovered"]
+                && stop["candidates"].as_array().is_some_and(Vec::is_empty)
+        })
+}
+
+#[test]
+fn backtracking_requires_the_same_settler_on_consecutive_turns_without_discovery() {
+    let stop = |turn, col| {
+        json!({
+            "unit":"s","turn":turn,"at":[col,1],"discovered":18,"candidates":[],
+        })
+    };
+    let stops = [stop(30, 2), stop(31, 3), stop(32, 2)];
+    assert!(backtrack(&stops));
+    for (field, value) in [
+        ("unit", json!("replacement")),
+        ("turn", json!(33)),
+        ("discovered", json!(19)),
+        ("candidates", json!([{"at":[5,1]}])),
+        ("at", json!([3, 1])),
+    ] {
+        let mut changed = stops.clone();
+        changed[2][field] = value;
+        assert!(!backtrack(&changed), "{field}");
+    }
 }
 
 #[derive(Default)]
