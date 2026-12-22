@@ -1,4 +1,4 @@
-//! Capital territory uses the same disclosed choices as the human planner.
+//! Founding and movement use the same disclosed choices as the human planner.
 
 use super::*;
 use aonw_ai::{AiProfile, PlannedCommand};
@@ -62,4 +62,77 @@ fn founding_tiles(discovered: bool, river: bool) -> Box<[HexCoord]> {
     };
     assert!(plan.execute(&mut runtime).expect("found").is_accepted());
     request.controlled_hexes.clone()
+}
+
+#[test]
+fn the_settler_can_finish_a_five_neighbor_site_in_one_turn() {
+    let site = HexCoord::new(3, 1);
+    let hidden = HexCoord::new(3, 0);
+    let (destination, mut runtime) = step(5, &[hidden], None, 1);
+    assert_eq!(destination, site);
+    let next = profiles::profiled_plan(&mut runtime, AiProfile::default());
+    assert!(matches!(next.command(), PlannedCommand::FoundCity(_)));
+    assert!(next.execute(&mut runtime).expect("found").is_accepted());
+
+    // A hidden city cannot influence the move. The engine can still
+    // reject founding once the settler has arrived.
+    let (destination, mut runtime) = step(5, &[hidden], Some(hidden), 1);
+    assert_eq!(destination, site);
+    let next = profiles::profiled_plan(&mut runtime, AiProfile::default());
+    assert!(!matches!(next.command(), PlannedCommand::FoundCity(_)));
+}
+
+#[test]
+fn the_shorter_route_still_needs_a_visible_site_and_five_free_neighbors() {
+    let site = HexCoord::new(3, 1);
+    let hidden = HexCoord::new(3, 0);
+    assert_ne!(step(5, &[hidden, HexCoord::new(3, 2)], None, 1).0, site);
+    assert_ne!(step(5, &[hidden, site], None, 1).0, site);
+}
+
+#[test]
+fn a_complete_ring_takes_priority_over_a_closer_incomplete_site() {
+    let hidden = HexCoord::new(2, 2);
+    assert_eq!(step(6, &[hidden], None, 2).0, HexCoord::new(4, 1));
+}
+
+fn step(
+    width: u16,
+    hidden: &[HexCoord],
+    foreign: Option<HexCoord>,
+    movement: u32,
+) -> (HexCoord, LocalRuntime) {
+    let world = World::new("ai-policy-reachable-ring", width, 3);
+    let home = producing_city("home", &world.actor, HexCoord::new(0, 1));
+    let founder = unit(
+        "settler",
+        &world.actor,
+        UnitKind::Settler,
+        HexCoord::new(2, 1),
+    )
+    .after_turn_movement_reset(MovementUnits::new(movement * MovementUnits::PER_POINT));
+    let visible = (0..i32::from(width))
+        .flat_map(|col| (0..3).map(move |row| HexCoord::new(col, row)))
+        .filter(|hex| !hidden.contains(hex));
+    let cities = std::iter::once(home).chain(foreign.map(|at| city("foreign", &world.foreign, at)));
+    let state = world
+        .state([founder], cities)
+        .with_fog_of_war(actor_fog(&world, visible.clone(), visible))
+        .try_build()
+        .expect("state");
+    let mut runtime = LocalRuntime::default();
+    runtime
+        .open(OpenSession::from_state(
+            world.map,
+            world.rules,
+            state,
+            world.actor,
+        ))
+        .expect("open");
+    let plan = profiles::profiled_plan(&mut runtime, AiProfile::default());
+    let PlannedCommand::MoveUnit(request) = plan.command() else {
+        panic!("expected settler movement, got {:?}", plan.command())
+    };
+    assert!(plan.execute(&mut runtime).expect("move").is_accepted());
+    (request.target, runtime)
 }
