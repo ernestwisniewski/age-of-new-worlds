@@ -21,11 +21,13 @@ const VALIDATION: Range<u64> = 20..30;
 const EXTRA_WORLDS: [Range<u64>; 2] = [30..70, 200..240];
 
 #[test]
-#[ignore = "compare initiative and settler casualties on forty fresh Starter worlds"]
+#[ignore = "compare initiative and settler casualties on two sets of forty Starter worlds"]
 fn settler_defense() {
-    let worlds = 700..740;
-    check_rotations(STARTER, worlds.clone());
-    compare_orders(STARTER, Opening::SwapSeats, worlds, &[false], true);
+    // Keep the worlds used to compare policies separate from the confirmation set.
+    for worlds in [700..740, 800..840] {
+        check_rotations(STARTER, worlds.clone());
+        compare_orders(STARTER, Opening::SwapSeats, worlds, &[false], true);
+    }
 }
 
 #[test]
