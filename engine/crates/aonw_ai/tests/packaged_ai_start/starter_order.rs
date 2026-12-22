@@ -158,14 +158,21 @@ struct Expansion {
     orders: u32,
     cities: u32,
     losses: u32,
+    losses_by_second_city: u32,
+    interrupted: u32,
 }
 
 impl Expansion {
     fn record(&mut self, game: &Finish, player: &str) {
         let early = |turn: Option<&u64>| u32::from(turn.is_some_and(|&n| n <= 30));
         self.orders += early(game.events.second_founding_order.get(player));
-        self.cities += early(game.events.second_city_turn.get(player));
-        self.losses += early(game.events.settler_loss_turns.get(player));
+        let city = game.events.second_city_turn.get(player);
+        let loss = game.events.settler_loss_turns.get(player);
+        self.cities += early(city);
+        self.losses += early(loss);
+        self.losses_by_second_city +=
+            early(loss.filter(|turn| city.is_none_or(|end| *turn <= end)));
+        self.interrupted += early(game.events.interrupted_founders.get(player));
     }
 
     fn report(&self) -> serde_json::Value {
@@ -173,6 +180,8 @@ impl Expansion {
             "secondOrderByTurn30": self.orders,
             "secondCityByTurn30": self.cities,
             "settlerLossByTurn30": self.losses,
+            "settlerLossByTurn30BeforeOrOnSecondCity": self.losses_by_second_city,
+            "foundingInterruptedByTurn30": self.interrupted,
         })
     }
 }
