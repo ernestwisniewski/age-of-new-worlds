@@ -18,6 +18,8 @@ use super::{
 mod access;
 #[path = "geography/layout.rs"]
 mod layout;
+#[path = "geography/timing.rs"]
+mod timing;
 
 const PLAYERS: [&str; 2] = ["player-1", "player-2"];
 
@@ -150,6 +152,7 @@ fn comparison(opening: Opening, reverse_order: bool, offset: u64) -> Value {
         opening,
         reverse_order,
         chart_after,
+        through: 45,
     };
     let (base, stops) = survey_duel(STARTER, offset, series(None), true);
     let seats = positions(opening);

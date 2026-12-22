@@ -1,6 +1,6 @@
 //! Milestones from verified simultaneous duel receipts, including across saves.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{Value, json};
 
@@ -24,6 +24,9 @@ struct Capital {
 
 #[derive(Default)]
 pub(super) struct DuelEvents {
+    // A movement and a founding order can share the same turn.
+    pub(super) settler_moves: BTreeMap<String, BTreeSet<u64>>,
+    pub(super) founding_orders: BTreeMap<String, BTreeSet<u64>>,
     pub(super) claims: BTreeMap<u64, Vec<Value>>,
     pub(super) first_attacker: Option<String>,
     pub(super) first_attack_turn: Option<u64>,
@@ -137,6 +140,10 @@ impl DuelEvents {
             capital.expansion_founder = Some(founder.to_owned());
             self.second_founding_order.insert(actor.to_owned(), turn);
         }
+        self.founding_orders
+            .entry(founder.to_owned())
+            .or_default()
+            .insert(turn);
         self.third_order(actor, founder, turn);
     }
 
@@ -168,6 +175,10 @@ impl DuelEvents {
         let Some(owner) = self.roster.settler_owner(unit) else {
             return;
         };
+        self.settler_moves
+            .entry(unit.to_owned())
+            .or_default()
+            .insert(turn);
         let departure = || {
             json!({
                 "turn": turn, "unit": unit, "from": event["from"], "to": event["to"],

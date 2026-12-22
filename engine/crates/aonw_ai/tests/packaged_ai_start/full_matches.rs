@@ -59,7 +59,17 @@ pub(super) enum Series {
         opening: Opening,
         reverse_order: bool,
         chart_after: Option<u32>,
+        through: u32,
     },
+}
+
+impl Series {
+    pub(super) const fn survey_through(self) -> u32 {
+        match self {
+            Self::Geography { through, .. } => through,
+            _ => 45,
+        }
+    }
 }
 
 pub(super) struct Finish {
@@ -137,7 +147,7 @@ pub(super) fn play_with_driver(
         // before a save or before the bounded recorder can evict a segment.
         let pending = stats.commands - verified_commands;
         let chart = if let Series::Geography { chart_after, .. } = series {
-            if round <= 45 {
+            if round <= series.survey_through() {
                 super::geography::record_access(&mut access, &runtime, &map, opening, round);
             }
             chart_after == Some(round)

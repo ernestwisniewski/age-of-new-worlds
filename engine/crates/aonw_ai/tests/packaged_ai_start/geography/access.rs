@@ -12,7 +12,7 @@ fn blocked(area: &Value) -> bool {
 
 // Access is recorded after settlement, while readiness is recorded before
 // planning. A claim during the ready turn cannot block that turn's start.
-fn before<'a>(changes: &'a [Value], side: &str, turn: u64) -> Option<&'a Value> {
+pub(super) fn before<'a>(changes: &'a [Value], side: &str, turn: u64) -> Option<&'a Value> {
     changes
         .iter()
         .rev()
@@ -54,6 +54,7 @@ fn play(map: (&str, &str, usize), offset: u64, opening: Opening, reverse_order: 
         opening,
         reverse_order,
         chart_after: None,
+        through: 45,
     };
     let (game, stops) = survey_duel((map.0, map.1, 2), offset, series, true);
     let mut row = json!({

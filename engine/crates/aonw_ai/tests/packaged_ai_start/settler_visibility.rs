@@ -91,7 +91,7 @@ pub(super) fn chart(
 struct Survey {
     starting_settlers: BTreeSet<UnitId>,
     by_seat: BTreeMap<String, Option<Value>>,
-    trace_stops: bool,
+    trace_through: Option<u32>,
 }
 
 impl AiTurnDriver for Survey {
@@ -110,7 +110,7 @@ impl AiTurnDriver for Survey {
             command_budget,
             runtime_profile,
         )?;
-        if self.trace_stops {
+        if self.trace_through.is_some() {
             let view = runtime.snapshot().expect("after submission");
             if let Some(Some(sample)) = self.by_seat.get_mut(view.recipient_player_id().as_str()) {
                 super::expansion::observe_pending(&view, sample);
@@ -122,14 +122,14 @@ impl AiTurnDriver for Survey {
 
 impl Survey {
     fn observe(&mut self, runtime: &mut LocalRuntime) {
-        if !self.trace_stops
+        if self.trace_through.is_none()
             && self.by_seat.len() == 2
             && self.by_seat.values().all(Option::is_some)
         {
             return;
         }
         let view = runtime.snapshot().expect("planner's view");
-        self.trace_stops &= view.turn() <= 45;
+        self.trace_through = self.trace_through.filter(|&limit| view.turn() <= limit);
         let actor = view.recipient_player_id();
         let settlers = view
             .units()
@@ -142,7 +142,7 @@ impl Survey {
             self.by_seat.insert(actor.as_str().to_owned(), None);
             return;
         };
-        if sample.is_some() && !self.trace_stops {
+        if sample.is_some() && self.trace_through.is_none() {
             return;
         }
         for unit in settlers.filter(|unit| {
@@ -156,7 +156,7 @@ impl Survey {
         }) {
             let first =
                 sample.get_or_insert_with(|| super::expansion::options(runtime, &view, unit));
-            if !self.trace_stops {
+            if self.trace_through.is_none() {
                 break;
             }
             if first["stops"].is_null() {
@@ -197,7 +197,7 @@ pub(super) fn survey_duel(
     trace_stops: bool,
 ) -> (Finish, Value) {
     let mut survey = Survey {
-        trace_stops,
+        trace_through: trace_stops.then_some(series.survey_through()),
         ..Survey::default()
     };
     let game = play_with_driver(map, TurnMode::Simultaneous, offset, series, &mut survey);
@@ -376,11 +376,11 @@ fn survey_skips_the_initial_settler_and_records_the_first_ready_turn_once() {
 #[test]
 fn tracing_expansion_preserves_the_commands_and_readiness_sample() {
     let identity = duel();
-    let run = |trace_stops| {
+    let run = |trace_stops: bool| {
         let (mut runtime, _, _) =
             open_game(STARTER.0, STARTER.1, &identity, 502, Opening::Authored);
         let mut survey = Survey {
-            trace_stops,
+            trace_through: trace_stops.then_some(45),
             ..Survey::default()
         };
         for _ in 0..45 {
