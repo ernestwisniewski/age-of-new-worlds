@@ -143,6 +143,17 @@ The AI prefers more such neighbors, then lower cost and coordinates.
 The [timing trials](../parity/expansion-timing.md) measure how often
 a settler waits when a site exists beyond its knowledge.
 
+A settler with two cities under fog may also scout toward a single
+known site with just two known free neighbors. The site must be
+unoccupied and safe. The settler picks an adjacent, visible, reachable
+tile closer to the site, stopping short of it. The tile must be
+unoccupied, clear of attacks and patrol pressure, and away from
+adjacent rivals. The move cannot reduce the distance to any visible
+enemy military unit. Cost and coordinates break ties. If no such
+destination exists, ordinary movement remains available. The
+[routing trials](../parity/expansion-routing.md) compare return trips,
+losses and game length in both planning orders.
+
 The [Starter discovery trials](../parity/settler-visibility.md)
 compare how much ground the first additional settler can see.
 

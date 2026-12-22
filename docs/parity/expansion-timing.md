@@ -192,10 +192,11 @@ includes the 1,920 earlier matches, 320 scouting matches and 320
 timing matches. Keep the 160 runs with additional map discovery,
 40 Dravonia matches and `make test-full-matches` separate.
 
-## Next comparison
+## Follow-up
 
-Investigate fallback movement after a survey reveals only an
-undersized site. In the 1,440 opening games, all 30 newly observed
+The [routing trials](expansion-routing.md) investigate fallback
+movement after a survey reveals only an undersized site. In the
+1,440 opening games in the timing study, all 30 newly observed
 losses by turn 45 affected the south. In the 20 games with a recorded
 ready turn for that settler before the loss, the last observation
 showed a single candidate with two known free neighbors. On seed
@@ -203,8 +204,6 @@ showed a single candidate with two known free neighbors. On seed
 settler moved out on turn 35, later alternated between (5, 2) and
 (6, 4), and died on turn 43. A replacement founded on turn 65.
 
-Compare safe steps that improve the route to a known candidate
-without approaching a patrol. Record return trips, losses through
-turns 45 and 60, and how often the game reaches the score limit.
-Keep both orders separate and check the northern win share before
-relaxing any site requirements.
+The follow-up compares safe steps toward a known candidate without
+approaching a patrol. It measures return trips, losses through turns
+45 and 60, score finishes and northern wins in both planning orders.
