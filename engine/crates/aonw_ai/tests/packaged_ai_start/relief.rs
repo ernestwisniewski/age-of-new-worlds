@@ -95,6 +95,16 @@ impl Survey {
             if !(start + 1..=start + 10).contains(&turn) {
                 continue;
             }
+            // The loss turn can still contain the original owner's orders.
+            // A later recapture or reuse of the ID belongs to another window.
+            if sample["city"] == city["city"]
+                && city["firstCapture"]
+                    .as_u64()
+                    .or_else(|| city["destroyed"].as_u64())
+                    .is_some_and(|lost| lost < turn)
+            {
+                continue;
+            }
             let round = &city["rounds"][usize::try_from(turn - start).expect("round")];
             if round["settled"] != true {
                 continue;
@@ -173,6 +183,29 @@ fn count_only_matching_defenders_in_settled_rounds_after_founding() {
             "exposed":3,"nearby":3,"reachableFortified":3,"fortifiedAtCenter":1
         })
     );
+}
+
+#[test]
+fn keep_the_loss_turn_without_reopening_a_recaptured_or_rebuilt_city() {
+    for loss in ["firstCapture", "destroyed"] {
+        let mut report = json!({"actor":{"city":"new","founded":42,
+            "rounds":[null, {"settled":true,"third":null,"other":[]},
+                {"settled":true,"third":null,"other":[]}]}});
+        report["actor"][loss] = json!(43);
+        let mut survey = Survey::default();
+        for (turn, city) in [(43, "new"), (44, "new"), (44, "older")] {
+            survey
+                .0
+                .push(("actor".into(), json!({"turn":turn,"city":city,"guards":[]})));
+        }
+        survey.attach(&mut report);
+        let samples = report["actor"]["relief"]
+            .as_array()
+            .expect("owner decisions");
+        assert_eq!(samples.len(), 2);
+        assert_eq!(samples[0]["turn"], 43);
+        assert_eq!(samples[1]["city"], "older");
+    }
 }
 
 #[test]
