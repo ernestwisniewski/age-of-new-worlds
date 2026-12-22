@@ -296,6 +296,7 @@ fn run_batch(trial: Trial, reverse_order: bool) -> Vec<(SessionStamp, Value)> {
                 "firstSettlerLossOwner": game.events.first_settler_loss_owner,
                 "settlerLossTurns": game.events.settler_loss_turns,
                 "secondFoundingOrder": game.events.second_founding_order,
+                "interruptedFounders": game.events.interrupted_founders,
                 "secondCityTurn": game.events.second_city_turn,
                 "winner": game.outcome.winner_player_id().map(PlayerId::as_str),
                 "verifiedCommands": game.verified_commands,

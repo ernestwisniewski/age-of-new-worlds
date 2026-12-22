@@ -4,6 +4,11 @@ use std::collections::BTreeMap;
 
 use serde_json::{Value, json};
 
+#[path = "duel_events/roster.rs"]
+mod roster;
+
+use roster::Roster;
+
 #[derive(Default)]
 struct Capital {
     // Drop the link on capture or destruction, but keep the founder's timings.
@@ -12,6 +17,7 @@ struct Capital {
     worker_finish: Option<u64>,
     settler_start: Option<u64>,
     settler_finish: Option<u64>,
+    expansion_founder: Option<String>,
 }
 
 #[derive(Default)]
@@ -22,79 +28,12 @@ pub(super) struct DuelEvents {
     pub(super) departures: BTreeMap<String, Value>,
     pub(super) first_fortify_turn: Option<u64>,
     pub(super) second_founding_order: BTreeMap<String, u64>,
+    pub(super) interrupted_founders: BTreeMap<String, u64>,
     pub(super) second_city_turn: BTreeMap<String, u64>,
     pub(super) first_settler_loss_turn: Option<u64>,
     pub(super) first_settler_loss_owner: Option<String>,
     pub(super) settler_loss_turns: BTreeMap<String, u64>,
     capitals: BTreeMap<String, Capital>,
-}
-
-// Every replay segment starts with a complete roster. A simultaneous turn
-// can resolve another player's capture or recruitment on the last submission.
-struct Roster<'a> {
-    cities: BTreeMap<&'a str, &'a str>,
-    units: BTreeMap<&'a str, (&'a str, bool)>,
-}
-
-impl<'a> Roster<'a> {
-    fn new(initial: &'a Value) -> Self {
-        let cities = initial["cities"]
-            .as_array()
-            .expect("cities")
-            .iter()
-            .map(|city| {
-                (
-                    city["id"].as_str().expect("city"),
-                    city["ownerPlayerId"].as_str().expect("owner"),
-                )
-            })
-            .collect();
-        let units = initial["units"]
-            .as_array()
-            .expect("units")
-            .iter()
-            .map(|unit| {
-                let owner = unit["ownerPlayerId"].as_str().expect("owner");
-                (
-                    unit["id"].as_str().expect("unit"),
-                    (owner, unit["kind"] == "settler"),
-                )
-            })
-            .collect();
-        Self { cities, units }
-    }
-
-    fn update(&mut self, event: &'a Value) {
-        match event["type"].as_str() {
-            Some("cityFounded") => {
-                let city = event["cityId"].as_str().expect("city");
-                let owner = event["ownerPlayerId"].as_str().expect("owner");
-                self.cities.insert(city, owner);
-            }
-            Some("cityCaptured") => {
-                let city = event["target"]["cityId"].as_str().expect("city");
-                let attacker = event["attackerUnitId"].as_str().expect("attacker");
-                self.cities.insert(city, self.units[attacker].0);
-            }
-            Some("cityDestroyed") => {
-                self.cities
-                    .remove(event["target"]["cityId"].as_str().expect("city"));
-            }
-            Some("cityProducedUnit") => {
-                let city = event["cityId"].as_str().expect("city");
-                let id = event["producedUnitId"].as_str().expect("recruit");
-                self.units
-                    .insert(id, (self.cities[city], event["unitType"] == "settler"));
-            }
-            Some("troopDetached") => {
-                let source = event["sourceUnitId"].as_str().expect("source");
-                let id = event["detachedUnitId"].as_str().expect("detachment");
-                self.units
-                    .insert(id, (self.units[source].0, event["troopKind"] == "settler"));
-            }
-            _ => {}
-        }
-    }
 }
 
 impl DuelEvents {
@@ -183,10 +122,12 @@ impl DuelEvents {
                     }
                     Some("foundCity") => {
                         let actor = entry["context"]["actorPlayerId"].as_str().expect("actor");
-                        if self.capitals.contains_key(actor) {
-                            self.second_founding_order
-                                .entry(actor.to_owned())
-                                .or_insert(turn);
+                        if let Some(capital) = self.capitals.get_mut(actor)
+                            && capital.expansion_founder.is_none()
+                        {
+                            let founder = command["founderUnitId"].as_str().expect("founder");
+                            capital.expansion_founder = Some(founder.to_owned());
+                            self.second_founding_order.insert(actor.to_owned(), turn);
                         }
                     }
                     Some("startUnitProduction") => self.production(command, turn),
@@ -215,8 +156,7 @@ impl DuelEvents {
                             // An accepted route may not actually move until a later turn.
                             // Capture the first executed move after founding, including
                             // its actual endpoint when it spans multiple hexes.
-                            if roster.units.get(unit) == Some(&(actor, true))
-                                && self.capitals.contains_key(actor)
+                            if roster.owns_settler(actor, unit) && self.capitals.contains_key(actor)
                             {
                                 self.departures.entry(actor.to_owned()).or_insert_with(|| {
                                     serde_json::json!({
@@ -228,7 +168,14 @@ impl DuelEvents {
                         }
                         Some("unitKilled") => {
                             let victim = event["subjectUnitId"].as_str().expect("casualty");
-                            if let Some((owner, true)) = roster.units.remove(victim) {
+                            if let Some(owner) = roster.killed_settler(victim) {
+                                // A replacement may reuse an earlier founder's ID.
+                                if self.second_founding_order.get(owner) == Some(&turn)
+                                    && self.capitals[owner].expansion_founder.as_deref()
+                                        == Some(victim)
+                                {
+                                    self.interrupted_founders.insert(owner.to_owned(), turn);
+                                }
                                 self.first_settler_loss_turn.get_or_insert(turn);
                                 self.first_settler_loss_owner
                                     .get_or_insert_with(|| owner.to_owned());
@@ -464,7 +411,7 @@ fn a_new_segment_resets_unit_ownership_and_preserves_earlier_losses() {
 fn second_founding_order_tracks_the_first_accepted_attempt_even_if_it_fails() {
     let order = |actor, accepted| {
         json!({
-            "context": {"actorPlayerId": actor}, "record":{"command":{"type":"foundCity"}},
+            "context": {"actorPlayerId": actor}, "record":{"command":{"type":"foundCity","founderUnitId":"s"}},
             "result":{"accepted":accepted, "events":[]}
         })
     };
@@ -490,4 +437,37 @@ fn second_founding_order_tracks_the_first_accepted_attempt_even_if_it_fails() {
     assert_eq!(opening.second_founding_order["a"], 3);
     assert!(!opening.second_city_turn.contains_key("b"));
     assert_eq!(opening.second_city_turn["a"], 4);
+}
+
+#[test]
+fn only_the_ordered_founders_death_in_the_same_round_interrupts_founding() {
+    for (victim, later, interrupted) in [
+        ("s", false, true),
+        ("other", false, false),
+        ("s", true, false),
+    ] {
+        let mut opening = DuelEvents::default();
+        opening.record(&window(
+            1,
+            &[],
+            &json!([first_round(), {
+                "context": {"actorPlayerId":"a"},
+                "record":{"command":{"type":"foundCity","founderUnitId":"s"}},
+                "result":{"accepted":true, "events":[]}
+            }]),
+        ));
+        // A save boundary can fall between accepting the order and resolving combat.
+        let turn = if later { 3 } else { 2 };
+        opening.record(
+            &json!({"segments":[{
+                "initialState":{"turn":turn,"cities":[],"units":[
+                    {"kind":"settler","id":victim,"ownerPlayerId":"a"}
+                ]},
+                "entries":[settle(&json!([{"type":"unitKilled","subjectUnitId":victim}]))]
+            }]})
+            .to_string(),
+        );
+        assert_eq!(opening.interrupted_founders.contains_key("a"), interrupted);
+        assert_eq!(opening.settler_loss_turns["a"], turn);
+    }
 }

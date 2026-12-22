@@ -219,7 +219,7 @@ help:
 	@echo "  make test-start-rotation       Rotate countries, starts and AI order on Starter and Dravonia"
 	@echo "  make test-starter-openings     Compare combat and city founding in 160 Starter pairs"
 	@echo "  make test-capital-openings     Compare worker and settler timing in 160 Starter duels"
-	@echo "  make test-expansion-safety     Trace settler stops and founding orders in 160 Starter duels"
+	@echo "  make test-expansion-safety     Trace settler stops and founding orders in 320 Starter duels"
 	@echo "  make test-settler-visibility   Compare local and full-map discovery in 140 Starter duels"
 	@echo "  make test-start-validation     Check both positions and AI orders on ten fresh seeds per map"
 	@echo "  make test-reference-matches    Simulate both turn modes in the pinned Dart archive"

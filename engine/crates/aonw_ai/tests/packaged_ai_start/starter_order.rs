@@ -14,23 +14,19 @@ use super::{
     settler_visibility::survey_duel,
 };
 
-const EXPANSION_WORLDS: Range<u64> = 500..540;
+const EXPANSION_WORLDS: [Range<u64>; 2] = [500..540, 540..580];
 const CAPITAL_WORLDS: Range<u64> = 400..440;
 const ROTATION: Range<u64> = 0..5;
 const VALIDATION: Range<u64> = 20..30;
 const EXTRA_WORLDS: [Range<u64>; 2] = [30..70, 200..240];
 
 #[test]
-#[ignore = "trace expansion under ordinary fog on forty additional Starter worlds"]
+#[ignore = "trace expansion under ordinary fog on eighty additional Starter worlds"]
 fn expansion_safety() {
-    check_rotations(STARTER, EXPANSION_WORLDS);
-    compare_orders(
-        STARTER,
-        Opening::SwapSeats,
-        EXPANSION_WORLDS,
-        &[false],
-        true,
-    );
+    for worlds in EXPANSION_WORLDS {
+        check_rotations(STARTER, worlds.clone());
+        compare_orders(STARTER, Opening::SwapSeats, worlds, &[false], true);
+    }
 }
 
 #[test]
@@ -241,6 +237,7 @@ impl Totals {
             "firstSettlerLossOwner": game.events.first_settler_loss_owner,
             "settlerLossTurns": game.events.settler_loss_turns,
             "secondFoundingOrder": game.events.second_founding_order,
+            "interruptedFounders": game.events.interrupted_founders,
             "secondCityTurn": game.events.second_city_turn,
             "condition": format!("{:?}", game.outcome.condition()),
             "verifiedCommands": game.verified_commands,
