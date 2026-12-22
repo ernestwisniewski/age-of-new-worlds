@@ -78,6 +78,28 @@ fn the_first_recruit_survives_the_patrol_and_founds_without_a_replacement() {
             let mut stats = Departures::default();
             stats.record(recruit, &survey[north]["thirdStops"]);
             assert_eq!(stats.trapped, 1);
+            let mut turns = survey[north]["thirdStops"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|s| s["unit"] == id);
+            let wait = turns.next().expect("first ready turn");
+            assert_eq!(wait["decision"]["action"], "wait");
+            assert_eq!(wait["decision"]["safeExits"], json!([]));
+            let leave = turns.next().expect("second ready turn");
+            assert_eq!(leave["safeExits"], json!([]));
+            let decision = &leave["decision"];
+            assert_eq!(decision["action"], "move");
+            let to = &recruit["movesBeforeAttack"][0]["to"];
+            let exit = json!([to["col"], to["row"]]);
+            assert!(decision["safeExits"].as_array().unwrap().contains(&exit));
+            assert!(
+                decision["militaryMoves"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|m| m["from"] == exit)
+            );
             assert_eq!(
                 recruit["movesBeforeAttack"][0]["turn"],
                 recruit["finish"].as_u64().unwrap() + 2

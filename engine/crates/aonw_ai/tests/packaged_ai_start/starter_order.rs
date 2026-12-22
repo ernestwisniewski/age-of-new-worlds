@@ -109,7 +109,7 @@ fn validation_duels() {
     }
 }
 
-fn compare_orders(
+pub(super) fn compare_orders(
     (map_id, scenario_id, _): (&'static str, &'static str, usize),
     swapped: Opening,
     seeds: Range<u64>,

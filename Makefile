@@ -53,7 +53,7 @@ COMPOSE_PROFILE = $(COMPOSE) $(COMPOSE_PROFILE_FILES) --profile "$(PROFILE)"
 
 .PHONY: \
 	help toolchain-check bootstrap dependencies \
-	bootstrap-start test-start test-start-online test-reference-start test-reference-matches test-full-matches test-starter-order test-start-rotation test-start-validation test-starter-openings test-capital-openings test-expansion-safety test-founder-protection test-settler-defense test-expansion-balance test-expansion-geography test-expansion-access test-expansion-scouting test-expansion-timing test-expansion-departure test-expansion-routing test-settler-visibility test-m2-visuals test-reference-m2 start-assets-test flutter-release-config-check \
+	bootstrap-start test-start test-start-online test-reference-start test-reference-matches test-full-matches test-starter-order test-start-rotation test-start-validation test-starter-openings test-capital-openings test-expansion-safety test-founder-protection test-settler-defense test-expansion-balance test-expansion-geography test-expansion-access test-expansion-scouting test-expansion-timing test-expansion-exits test-expansion-departure test-expansion-routing test-settler-visibility test-m2-visuals test-reference-m2 start-assets-test flutter-release-config-check \
 	web-setup engine-web-build build-web run-web test-web web-runner-test \
 	flutter-client-dependencies flutter-client-format-check \
 	flutter-client-analyze flutter-client-test flutter-client-map-contract-test \
@@ -126,6 +126,9 @@ test-expansion-balance:
 
 test-expansion-geography:
 	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start geography::compare_discovery -- --exact --ignored --nocapture
+
+test-expansion-exits:
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start exits::compare_exits -- --exact --ignored --nocapture
 
 test-expansion-departure:
 	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start starter_order::expansion_departure -- --exact --ignored --nocapture
@@ -252,6 +255,7 @@ help:
 	@echo "  make test-settler-defense      Compare planning order and recruit losses in 320 Starter duels"
 	@echo "  make test-expansion-balance    Trace the approach to a third city in 160 Starter duels"
 	@echo "  make test-expansion-geography  Compare discovery after both second cities on 40 Starter worlds"
+	@echo "  make test-expansion-exits      Compare settler exits before and after allied moves in 320 Starter duels"
 	@echo "  make test-expansion-departure  Track the first two turns of new settlers in 320 Starter duels"
 	@echo "  make test-expansion-routing    Trace settler returns and third city routes in 320 Starter duels"
 	@echo "  make test-expansion-timing     Measure third city travel and waits in 320 Starter duels"

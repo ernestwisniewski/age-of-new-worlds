@@ -136,15 +136,18 @@ fn founding_rejection(
     }
 }
 
+pub(super) fn military(kind: UnitKind) -> bool {
+    !matches!(
+        kind,
+        UnitKind::Settler | UnitKind::Merchant | UnitKind::Worker | UnitKind::Scout
+    )
+}
+
 fn visible_patrols(view: &PlayerViewSnapshot) -> Vec<HexCoord> {
     view.units()
         .iter()
         .filter(|other| {
-            other.owner_player_id() != view.recipient_player_id()
-                && !matches!(
-                    other.kind(),
-                    UnitKind::Settler | UnitKind::Merchant | UnitKind::Worker | UnitKind::Scout
-                )
+            other.owner_player_id() != view.recipient_player_id() && military(other.kind())
         })
         .map(|other| HexCoord::new(other.col(), other.row()))
         .collect()

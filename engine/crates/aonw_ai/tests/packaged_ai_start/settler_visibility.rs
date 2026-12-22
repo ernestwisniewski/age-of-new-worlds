@@ -1,7 +1,7 @@
 //! Paired Starter duels with the same live sight and different initial discoveries.
 
 use core::num::NonZeroU32;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, btree_map::Entry};
 
 use aonw_ai::StrategicPlanner;
 use aonw_content::MapDefinition;
@@ -102,14 +102,23 @@ impl AiTurnDriver for Survey {
         command_budget: NonZeroU32,
         runtime_profile: AiRuntimeProfile,
     ) -> Result<AiTurnExecution, Box<str>> {
-        self.observe(runtime);
-        let result = AiTurnDriver::play_turn(
-            &mut StrategicPlanner,
-            runtime,
-            configuration,
-            command_budget,
-            runtime_profile,
-        )?;
+        let result = if let Some(stops) = self.observe(runtime) {
+            super::exits::play(
+                runtime,
+                configuration,
+                command_budget,
+                runtime_profile,
+                stops,
+            )
+        } else {
+            AiTurnDriver::play_turn(
+                &mut StrategicPlanner,
+                runtime,
+                configuration,
+                command_budget,
+                runtime_profile,
+            )?
+        };
         if self.trace_through.is_some() {
             let view = runtime.snapshot().expect("after submission");
             if let Some(Some(sample)) = self.by_seat.get_mut(view.recipient_player_id().as_str()) {
@@ -121,12 +130,12 @@ impl AiTurnDriver for Survey {
 }
 
 impl Survey {
-    fn observe(&mut self, runtime: &mut LocalRuntime) {
+    fn observe(&mut self, runtime: &mut LocalRuntime) -> Option<&mut [Value]> {
         if self.trace_through.is_none()
             && self.by_seat.len() == 2
             && self.by_seat.values().all(Option::is_some)
         {
-            return;
+            return None;
         }
         let view = runtime.snapshot().expect("planner's view");
         self.trace_through = self.trace_through.filter(|&limit| view.turn() <= limit);
@@ -135,16 +144,20 @@ impl Survey {
             .units()
             .iter()
             .filter(|unit| unit.owner_player_id() == actor && unit.kind() == UnitKind::Settler);
-        let Some(sample) = self.by_seat.get_mut(actor.as_str()) else {
-            // Remember the scenario units even if a capital is founded late.
-            self.starting_settlers
-                .extend(settlers.map(|unit| unit.id().clone()));
-            self.by_seat.insert(actor.as_str().to_owned(), None);
-            return;
+        let sample = match self.by_seat.entry(actor.as_str().to_owned()) {
+            Entry::Occupied(entry) => entry.into_mut(),
+            Entry::Vacant(entry) => {
+                // Remember the scenario units even if a capital is founded late.
+                self.starting_settlers
+                    .extend(settlers.map(|unit| unit.id().clone()));
+                entry.insert(None);
+                return None;
+            }
         };
         if sample.is_some() && self.trace_through.is_none() {
-            return;
+            return None;
         }
+        let mut count = 0;
         for unit in settlers.filter(|unit| {
             !self.starting_settlers.contains(unit.id())
                 && unit.posture() == UnitPosture::Active
@@ -164,7 +177,21 @@ impl Survey {
             }
             let stop = super::expansion::observe(runtime, &view, unit);
             first["stops"].as_array_mut().expect("stop list").push(stop);
+            count += 1;
         }
+        if count == 0
+            || view
+                .cities()
+                .iter()
+                .filter(|c| c.owner_player_id() == actor)
+                .count()
+                != 2
+        {
+            return None;
+        }
+        let stops = sample.as_mut()?["stops"].as_array_mut()?;
+        let start = stops.len() - count;
+        Some(&mut stops[start..])
     }
 }
 

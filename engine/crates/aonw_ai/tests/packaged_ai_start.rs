@@ -14,6 +14,8 @@ use aonw_local_runtime::{LocalRuntime, OpenSession};
 
 #[path = "packaged_ai_start/duel_events.rs"]
 mod duel_events;
+#[path = "packaged_ai_start/exits.rs"]
+mod exits;
 #[path = "packaged_ai_start/expansion.rs"]
 mod expansion;
 #[path = "packaged_ai_start/full_matches.rs"]
