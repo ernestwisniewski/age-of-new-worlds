@@ -157,6 +157,7 @@ impl Totals {
             "firstAttacker": attacker, "winner": winner, "turn": game.turn,
             "firstAttackTurn": game.events.first_attack_turn,
             "firstAttackKilledSettler": game.events.first_attack_killed_settler,
+            "capitalProduction": game.events.capital_production(),
             "settlerDepartures": game.events.departures,
             "firstFortifyTurn": game.events.first_fortify_turn,
             "firstSettlerLossTurn": game.events.first_settler_loss_turn,

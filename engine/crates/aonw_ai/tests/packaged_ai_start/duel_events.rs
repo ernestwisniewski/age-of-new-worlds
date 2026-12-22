@@ -2,7 +2,17 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use serde_json::Value;
+use serde_json::{Value, json};
+
+#[derive(Default)]
+struct Capital {
+    // Drop the link on capture or destruction, but keep the founder's timings.
+    city: Option<String>,
+    worker_start: Option<u64>,
+    worker_finish: Option<u64>,
+    settler_start: Option<u64>,
+    settler_finish: Option<u64>,
+}
 
 #[derive(Default)]
 pub(super) struct DuelEvents {
@@ -13,10 +23,61 @@ pub(super) struct DuelEvents {
     pub(super) first_fortify_turn: Option<u64>,
     pub(super) second_city_turn: BTreeMap<String, u64>,
     pub(super) first_settler_loss_turn: Option<u64>,
-    founders: BTreeSet<String>,
+    capitals: BTreeMap<String, Capital>,
 }
 
 impl DuelEvents {
+    pub(super) fn capital_production(&self) -> Value {
+        self.capitals.iter().map(|(owner, capital)| {
+            (owner, json!({
+                "workerStart": capital.worker_start, "workerFinish": capital.worker_finish,
+                "settlerStart": capital.settler_start, "settlerFinish": capital.settler_finish,
+            }))
+        }).collect()
+    }
+
+    fn capital_mut(&mut self, city: &Value) -> Option<&mut Capital> {
+        let id = city.as_str().expect("city id");
+        self.capitals
+            .values_mut()
+            .find(|capital| capital.city.as_deref() == Some(id))
+    }
+
+    fn founding(&mut self, event: &Value, turn: u64) {
+        // One submission can settle cities for both players.
+        let owner = event["ownerPlayerId"].as_str().expect("city owner");
+        if self.capitals.contains_key(owner) {
+            self.second_city_turn
+                .entry(owner.to_owned())
+                .or_insert(turn);
+        } else {
+            let city = event["cityId"].as_str().expect("capital");
+            self.capitals.insert(
+                owner.to_owned(),
+                Capital {
+                    city: Some(city.to_owned()),
+                    ..Capital::default()
+                },
+            );
+        }
+    }
+
+    // A replacement may reuse a lost unit's ID. Keep the first order and
+    // first actual completion per capital, even across save boundaries.
+    fn production(&mut self, data: &Value, turn: u64) {
+        let Some(capital) = self.capital_mut(&data["cityId"]) else {
+            return;
+        };
+        let time = match (data["unit"].as_str(), data["unitType"].as_str()) {
+            (Some("worker"), None) => &mut capital.worker_start,
+            (Some("settler"), None) => &mut capital.settler_start,
+            (None, Some("worker")) => &mut capital.worker_finish,
+            (None, Some("settler")) => &mut capital.settler_finish,
+            _ => return,
+        };
+        time.get_or_insert(turn);
+    }
+
     pub(super) fn record(&mut self, replay: &str) {
         let replay: Value = serde_json::from_str(replay).expect("verified replay");
         for segment in replay["segments"].as_array().expect("segments") {
@@ -41,6 +102,7 @@ impl DuelEvents {
                         self.first_attacker = Some(actor.to_owned());
                         self.first_attack_turn = Some(turn);
                     }
+                    Some("startUnitProduction") => self.production(command, turn),
                     Some("fortifyUnit") => {
                         self.first_fortify_turn.get_or_insert(turn);
                     }
@@ -49,17 +111,17 @@ impl DuelEvents {
                 let events = entry["result"]["events"].as_array().expect("events");
                 for event in events {
                     match event["type"].as_str() {
-                        Some("cityFounded") => {
-                            // One submission can settle cities for both players.
-                            let owner = event["ownerPlayerId"].as_str().expect("city owner");
-                            if !self.founders.insert(owner.to_owned()) {
-                                self.second_city_turn
-                                    .entry(owner.to_owned())
-                                    .or_insert(turn);
+                        Some("cityFounded") => self.founding(event, turn),
+                        Some("cityCaptured" | "cityDestroyed") => {
+                            if let Some(capital) = self.capital_mut(&event["target"]["cityId"]) {
+                                capital.city = None;
                             }
                         }
-                        Some("cityProducedUnit") if event["unitType"] == "settler" => {
-                            settlers.insert(event["producedUnitId"].as_str().expect("recruit"));
+                        Some("cityProducedUnit") => {
+                            self.production(event, turn);
+                            if event["unitType"] == "settler" {
+                                settlers.insert(event["producedUnitId"].as_str().expect("recruit"));
+                            }
                         }
                         Some("unitMoved")
                             if command["type"] == "moveUnit"
@@ -70,7 +132,7 @@ impl DuelEvents {
                             // An accepted route may not actually move until a later turn.
                             // Capture the first executed move after founding, including
                             // its actual endpoint when it spans multiple hexes.
-                            if settlers.contains(unit) && self.founders.contains(actor) {
+                            if settlers.contains(unit) && self.capitals.contains_key(actor) {
                                 self.departures.entry(actor.to_owned()).or_insert_with(|| {
                                     serde_json::json!({
                                         "turn": turn, "unit": unit,
@@ -89,7 +151,8 @@ impl DuelEvents {
                         _ => {}
                     }
                 }
-                // One turnEnded per seat, but a single round boundary.
+                // Completions belong to the turn being settled. A fresh unit
+                // usually becomes ready on the next turn. Advance only once.
                 if events
                     .iter()
                     .any(|event| event["type"] == "allPlayersSubmitted")
@@ -101,29 +164,25 @@ impl DuelEvents {
     }
 }
 
+fn window(turn: u64, entries: &Value) -> String {
+    json!({"segments":[{"initialState":{"turn":turn,"units":[]}, "entries":entries}]}).to_string()
+}
+
 #[test]
 fn settlement_uses_event_owners_and_counts_a_round_once_across_replay_windows() {
-    use serde_json::json;
-
     let mut opening = DuelEvents::default();
-    let window = |turn, entries: Value| {
-        json!({"segments": [{
-            "initialState": {"turn": turn, "units": []}, "entries": entries,
-        }]})
-        .to_string()
-    };
-    let founding = json!({"type": "cityFounded", "ownerPlayerId": "a"});
+    let founding = json!({"type": "cityFounded", "cityId": "capital", "ownerPlayerId": "a"});
     opening.record(&window(
         1,
-        json!([{
+        &json!([{
             "context": {"actorPlayerId":"b"},
             "result": {"accepted":true, "events":[founding, {"type":"allPlayersSubmitted"}]}
         }]),
     ));
-    opening.record(&window(16, json!([
+    opening.record(&window(16, &json!([
         {"record":{"command":{"type":"attackHex"}}, "result":{"accepted":false}},
         {"result":{"accepted":true, "events":[
-            {"type":"allPlayersSubmitted"}, {"type":"cityProducedUnit","unitType":"settler","producedUnitId":"s"},
+            {"type":"allPlayersSubmitted"}, {"type":"cityProducedUnit","cityId":"capital","unitType":"settler","producedUnitId":"s"},
             {"type":"turnEnded"}, {"type":"turnEnded"}
         ]}},
         {"context":{"actorPlayerId":"b"}, "record":{"command":{"type":"attackHex"}},
@@ -140,8 +199,6 @@ fn settlement_uses_event_owners_and_counts_a_round_once_across_replay_windows() 
 
 #[test]
 fn the_first_attack_and_a_later_settler_loss_can_share_a_turn() {
-    use serde_json::json;
-
     let mut opening = DuelEvents::default();
     let step = |at| {
         json!({
@@ -164,7 +221,7 @@ fn the_first_attack_and_a_later_settler_loss_can_share_a_turn() {
         &json!({"segments": [{
             "initialState": {"turn": 1, "units": [{"kind":"settler", "id":"s"}]},
             "entries": [step(0), {"result": {"accepted": true, "events": [
-                {"type": "cityFounded", "ownerPlayerId": "a"}
+                {"type": "cityFounded", "cityId": "capital", "ownerPlayerId": "a"}
             ]}}]
         }, {
             "initialState": {"turn": 12, "units": [{"kind":"settler", "id":"s"}]},
@@ -177,4 +234,76 @@ fn the_first_attack_and_a_later_settler_loss_can_share_a_turn() {
     assert_eq!(departure["to"]["col"], 3);
     assert_eq!(opening.first_attack_turn, opening.first_settler_loss_turn);
     assert!(!opening.first_attack_killed_settler);
+}
+
+fn start(city: &str, kind: &str, accepted: bool) -> Value {
+    json!({
+        "record": {"command": {"type":"startUnitProduction", "cityId":city, "unit":kind}},
+        "result": {"accepted":accepted, "events":[]}
+    })
+}
+
+fn produce(city: &str, kind: &str) -> Value {
+    json!({"type":"cityProducedUnit", "cityId":city, "unitType":kind, "producedUnitId":kind})
+}
+
+fn settle(events: &Value) -> Value {
+    json!({"context": {"actorPlayerId":"b"}, "result": {"accepted":true, "events":events}})
+}
+
+fn first_round() -> Value {
+    settle(&json!([
+        {"type":"cityFounded", "cityId":"a1", "ownerPlayerId":"a"},
+        {"type":"cityFounded", "cityId":"b1", "ownerPlayerId":"b"},
+        {"type":"allPlayersSubmitted"}
+    ]))
+}
+
+#[test]
+fn capital_timing_uses_the_producing_city_and_counts_each_milestone_once() {
+    let mut opening = DuelEvents::default();
+    let end = json!({"type":"allPlayersSubmitted"});
+    opening.record(&window(1, &json!([
+        first_round(),
+        start("a1", "worker", true), start("a1", "settler", false),
+        settle(&json!([
+            end, produce("a1", "worker"), {"type":"cityFounded","cityId":"a2","ownerPlayerId":"a"}
+        ])),
+        start("a2", "settler", true), start("b1", "settler", true),
+        settle(&json!([end, produce("a2", "settler"), produce("b1", "settler")])),
+        start("a1", "settler", true)
+    ])));
+    opening.record(&window(
+        7,
+        &json!([
+            settle(&json!([end, produce("a1", "settler")])),
+            start("a1", "settler", true),
+            settle(&json!([end, produce("a1", "settler")]))
+        ]),
+    ));
+    assert_eq!(
+        opening.capital_production(),
+        json!({
+            "a":{"workerStart":2, "workerFinish":2, "settlerStart":4, "settlerFinish":7},
+            "b":{"workerStart":null, "workerFinish":null, "settlerStart":3, "settlerFinish":3}
+        })
+    );
+}
+
+#[test]
+fn lost_capitals_do_not_credit_later_production_to_either_player() {
+    for loss in ["cityCaptured", "cityDestroyed"] {
+        let mut opening = DuelEvents::default();
+        opening.record(&window(1, &json!([
+            first_round(), start("a1", "worker", true),
+            settle(&json!([{"type":loss,"target":{"type":"city","cityId":"a1"}}, {"type":"allPlayersSubmitted"}])),
+            start("a1", "settler", true), settle(&json!([produce("a1", "worker")]))
+        ])));
+        let times = opening.capital_production();
+        assert_eq!(times["a"]["workerStart"], 2);
+        for player in ["a", "b"] {
+            assert!(times[player]["settlerStart"].is_null());
+            assert!(times[player]["workerFinish"].is_null());
+        }
+    }
 }
