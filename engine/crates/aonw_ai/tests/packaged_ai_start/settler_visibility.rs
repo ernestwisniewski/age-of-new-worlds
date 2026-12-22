@@ -374,7 +374,7 @@ fn survey_skips_the_initial_settler_and_records_the_first_ready_turn_once() {
     let (mut runtime, _, _) = open_game(STARTER.0, STARTER.1, &identity, 0, Opening::Authored);
     let mut survey = Survey::default();
     let budget = NonZeroU32::new(256).expect("Flutter command budget");
-    for _ in 0..18 {
+    for turn in 1..=18 {
         for seat in identity.participants() {
             runtime
                 .advance_ai_turn(
@@ -385,12 +385,20 @@ fn survey_skips_the_initial_settler_and_records_the_first_ready_turn_once() {
                 )
                 .expect("complete opening turn");
         }
+        if turn == 12 {
+            assert_eq!(survey.by_seat.len(), 2);
+            assert!(survey.by_seat.values().all(Option::is_none));
+        }
     }
-    assert!(survey.by_seat["player-1"].is_none());
+    let first = survey.by_seat["player-1"]
+        .as_ref()
+        .expect("additional settler");
+    assert_eq!(first["turn"], 13);
+    assert_eq!(first["reachableSites"], json!([]));
     let sample = survey.by_seat["player-2"]
         .as_ref()
         .expect("additional settler");
-    assert_eq!(sample["turn"], 17);
+    assert_eq!(sample["turn"], 14);
     assert_eq!(sample["unthreatenedSites"], json!([[5, 1], [6, 2]]));
     assert_eq!(sample["unthreatenedFullRingSites"], json!([]));
 }

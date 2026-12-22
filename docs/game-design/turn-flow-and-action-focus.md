@@ -32,6 +32,18 @@ small requests starts a fresh plan each time. The
 [full matches](../parity/full-matches.md) use the Flutter limit of 256
 commands in a single request.
 
+### Choosing capital territory
+
+When the AI has no city, it gives the first pick to the highest-ranked
+discovered tile with positive production. If no such tile is available,
+it takes the highest-ranked discovered tile. After each pick the engine
+updates the connected options. The next pick can therefore reach a
+better tile in the second ring. The [founding ranking](../../engine/crates/aonw_engine/src/city/rules/scoring.rs)
+counts resource bonuses only after the player can see the resource.
+
+If no available tile has been discovered, the planner uses the engine's
+legal coordinate order. It also uses that order for later cities.
+
 ### Founding another city
 
 When no current site works, [settlers and commanders carrying settlers](../../engine/crates/aonw_ai/src/policy_actions/settlement.rs)
