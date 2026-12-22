@@ -1,4 +1,4 @@
-use aonw_ai::{AiProfile, PlannedCommand, StrategicAssessment};
+use aonw_ai::{AiDifficulty, AiPersona, AiProfile, PlannedCommand, StrategicAssessment};
 use aonw_domain::{
     ArmyTroop, City, CityId, CityProductionQueue, CityProductionTarget, HexCoord, MovementUnits,
     PlayerId, StrategicResourceStockpile, TroopKind, Unit, UnitId, UnitKind,
@@ -57,6 +57,68 @@ fn a_worker_order_fills_the_last_vacancy_for_both_cities() {
         next.command(),
         PlannedCommand::Production(ProductionCommandRequest::StartBuilding { .. })
     ));
+}
+
+#[test]
+fn pressure_redirects_new_settler_orders_but_preserves_existing_ones() {
+    // The expansive profile already wants a third city in the opening.
+    let profile = AiProfile::new(AiDifficulty::Normal, AiPersona::Expansive);
+    for (rival_col, queued, expected) in [
+        (0, false, Some("east")),
+        (7, false, Some("west")),
+        (0, true, Some("west")),
+        (0, false, None), // Both cities under pressure. Either may recruit.
+    ] {
+        let world = World::new("ai-policy-settler-orders", 8, 4);
+        let west = if queued {
+            recruiting_city("west", &world.actor, 0, UnitKind::Settler)
+        } else {
+            city("west", &world.actor, HexCoord::new(0, 0))
+        };
+        let east = city("east", &world.actor, HexCoord::new(7, 0));
+        let units = [
+            ("guard", &world.actor, 0, 0),
+            ("reserve", &world.actor, 7, 0),
+            ("rival", &world.foreign, rival_col, 2),
+        ]
+        .map(|(id, owner, col, row)| unit(id, owner, UnitKind::Warrior, HexCoord::new(col, row)));
+        let second_rival = expected.is_none().then(|| {
+            unit(
+                "raider",
+                &world.foreign,
+                UnitKind::Warrior,
+                HexCoord::new(7, 2),
+            )
+        });
+        let mut runtime = open(world, units.into_iter().chain(second_rival), [west, east]);
+        let idle_cities = if queued { 1 } else { 2 };
+        for _ in 0..idle_cities {
+            let plan = profiled_plan(&mut runtime, profile);
+            assert!(
+                plan.execute(&mut runtime)
+                    .expect("production")
+                    .is_accepted()
+            );
+        }
+        let view = runtime.snapshot().expect("view");
+        let mut recruiting = view.cities().iter().filter(|city| {
+            city.owned_details()
+                .expect("own city")
+                .production_queue()
+                .expect("production")
+                .target()
+                == CityProductionTarget::Unit(UnitKind::Settler)
+        });
+        let chosen = recruiting.next().expect("one settler order");
+        if let Some(id) = expected {
+            assert_eq!(
+                chosen.id().as_str(),
+                id,
+                "rival_col={rival_col} queued={queued}"
+            );
+        }
+        assert!(recruiting.next().is_none());
+    }
 }
 
 #[test]

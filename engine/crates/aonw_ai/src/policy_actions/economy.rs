@@ -5,8 +5,8 @@ use aonw_local_runtime::{
     WorkerOptionsRequest, WorkerUnitRequest,
 };
 
-use crate::PlannedCommand;
 use crate::{AiProfile, StrategicAssessment, policy_scoring::production_utility};
+use crate::{PlannedCommand, actions::garrison};
 
 pub(super) fn production_command(
     runtime: &mut LocalRuntime,
@@ -46,6 +46,15 @@ pub(super) fn production_command(
                 core::cmp::Reverse(crate::policy_scoring::production_order(option.target())),
             )
         };
+        // Preserve the first expansion. Later settlers can come from a safer
+        // city without cancelling a queue or blocking a besieged empire.
+        let defer_settler = assessment.empire().needs_settler()
+            && assessment.empire().city_count() > 1
+            && garrison::under_pressure(snapshot, city.center())
+            && snapshot.cities().iter().any(|other| {
+                other.owner_player_id() == actor
+                    && !garrison::under_pressure(snapshot, other.center())
+            });
         let finite = options
             .buildings()
             .iter()
@@ -58,6 +67,7 @@ pub(super) fn production_command(
                     .filter(|option| {
                         matches!(option.target(),
                             CityProductionTarget::Unit(kind) if assessment.empire().needs_unit(kind)
+                                && !(kind == UnitKind::Settler && defer_settler)
                         )
                     }),
             )
