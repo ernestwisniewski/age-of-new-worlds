@@ -223,6 +223,14 @@ is closer, hold one available defender at the center or on a neighboring
 tile. Prefer the center. Keep existing guard assignments and let normal
 garrison decisions handle closer threats.
 
+A single patrol can alert two garrisons. During this same stage of
+expansion, an approaching [reserve](../parity/expansion-reinforcements.md)
+can switch posts if it can reach the damaged new city this turn.
+The center must be empty and no friendly military unit may be
+adjacent. Keep the older post if its city is damaged, holds part
+of a winning collection or faces a separate or immediate threat.
+Leave stationed defenders in place.
+
 Before recovery, an AI with fog enabled and at least three cities
 can [recall a wounded defender](../parity/expansion-relief.md).
 The city must be damaged, its center empty and a visible enemy

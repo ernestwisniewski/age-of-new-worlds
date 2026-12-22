@@ -259,7 +259,10 @@ events by city ID for captures. Match a `unitMoved` from the center
 to `artifactExcavationStarted` by unit and turn, then match the
 artifact ID and `sourceUnitId` in `artifactStored`.
 
-## Next comparison
+## Follow-up
+
+The [reserve trials](expansion-reinforcements.md) trace the actual
+routes and compare the two garrison assignments below.
 
 Start with the eight southern third cities at (0, 3) on worlds 1560,
 1609, 1813, 3516, 3520, 3713, 3721 and 3727. With seats swapped and
