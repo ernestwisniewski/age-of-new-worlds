@@ -29,6 +29,8 @@ mod demand;
 mod exits;
 #[path = "strategic_policy_families/founding.rs"]
 mod founding;
+#[path = "strategic_policy_families/initiative.rs"]
+mod initiative;
 #[path = "strategic_policy_families/lifecycle.rs"]
 mod lifecycle;
 #[path = "strategic_policy_families/movement.rs"]

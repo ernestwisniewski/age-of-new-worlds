@@ -2,8 +2,8 @@ use std::collections::BTreeMap;
 
 use aonw_domain::{CityProductionTarget, HexCoord, TroopKind, UnitId, UnitKind, UnitPosture};
 use aonw_local_runtime::{
-    LocalRuntime, PlayerArtifactLocationView, PlayerUnitView, PlayerViewSnapshot,
-    ProductionOptionsRequest, RuntimeError, RuntimeQuery, RuntimeQueryResult,
+    HexInspectionRequest, LocalRuntime, PlayerArtifactLocationView, PlayerUnitView,
+    PlayerViewSnapshot, ProductionOptionsRequest, RuntimeError, RuntimeQuery, RuntimeQueryResult,
 };
 
 use super::{MovedUnits, needs_destination};
@@ -78,6 +78,7 @@ pub(crate) fn assignments<'a>(
 pub(super) fn cover_recruits<'a>(
     runtime: &mut LocalRuntime,
     snapshot: &'a PlayerViewSnapshot,
+    moved: &MovedUnits,
     posts: &mut BTreeMap<&'a UnitId, HexCoord>,
 ) -> Result<(), RuntimeError> {
     let actor = snapshot.recipient_player_id();
@@ -104,14 +105,6 @@ pub(super) fn cover_recruits<'a>(
         {
             continue;
         }
-        let mut reserves = snapshot
-            .units()
-            .iter()
-            .filter(|unit| position(unit).distance_to(city.center()) == 1 && can_guard(unit))
-            .peekable();
-        if reserves.peek().is_none() {
-            continue;
-        }
         if queue.invested_production() > 0 {
             let query = RuntimeQuery::ProductionOptions(ProductionOptionsRequest {
                 expected_revision: snapshot.stamp().revision.get(),
@@ -121,15 +114,118 @@ pub(super) fn cover_recruits<'a>(
             else {
                 unreachable!("production options")
             };
-            if options.units().iter().any(|unit| {
-                unit.option().target() == queue.target() && unit.option().forecast().spawn_blocked()
-            }) {
-                continue;
+            if let Some(unit) = options
+                .units()
+                .iter()
+                .find(|u| u.option().target() == queue.target())
+            {
+                let forecast = unit.option().forecast();
+                if forecast.spawn_blocked() {
+                    continue;
+                }
+                if forecast.estimated_turns() == Some(1) {
+                    cover_deployment(runtime, snapshot, city.center(), moved, posts)?;
+                }
             }
         }
+        let reserves = snapshot
+            .units()
+            .iter()
+            .filter(|unit| position(unit).distance_to(city.center()) == 1 && can_guard(unit));
         for unit in reserves {
             posts.entry(unit.id()).or_insert_with(|| position(unit));
         }
+    }
+    Ok(())
+}
+
+// Keep a defender that already blocks the only two-step line from a
+// patrol to the opening. It can still attack or take a regular city post.
+fn blocks_approach(snapshot: &PlayerViewSnapshot, at: HexCoord, target: HexCoord) -> bool {
+    snapshot.units().iter().any(|enemy| {
+        let from = position(enemy);
+        enemy.owner_player_id() != snapshot.recipient_player_id()
+            && is_military(enemy.kind())
+            && from.distance_to(at) == 1
+            && from.distance_to(target) == 2
+            && !target
+                .neighbors()
+                .any(|n| n != at && n.distance_to(from) == 1)
+    })
+}
+
+// A busy center sends production to its first available neighbor. Check
+// the next visible land opening too, since an empty lake is no fallback.
+fn exposed_opening(
+    runtime: &mut LocalRuntime,
+    snapshot: &PlayerViewSnapshot,
+    center: HexCoord,
+) -> Result<Option<HexCoord>, RuntimeError> {
+    let mut first = None;
+    for coordinate in center.neighbors() {
+        if snapshot
+            .fog()
+            .visible_hexes()
+            .binary_search(&coordinate)
+            .is_err()
+            || snapshot.units().iter().any(|u| position(u) == coordinate)
+        {
+            continue;
+        }
+        let query = RuntimeQuery::HexInspection(HexInspectionRequest {
+            expected_revision: snapshot.stamp().revision.get(),
+            coordinate,
+        });
+        let RuntimeQueryResult::HexInspection { inspection, .. } = runtime.query(&query)? else {
+            unreachable!("terrain inspection")
+        };
+        if !inspection.can_found_city_on_terrain {
+            continue;
+        }
+        if !under_pressure(snapshot, coordinate) {
+            return Ok(first);
+        }
+        if first.is_some() {
+            break;
+        }
+        first = Some(coordinate);
+    }
+    Ok(None)
+}
+
+fn cover_deployment<'a>(
+    runtime: &mut LocalRuntime,
+    snapshot: &'a PlayerViewSnapshot,
+    center: HexCoord,
+    moved: &MovedUnits,
+    posts: &mut BTreeMap<&'a UnitId, HexCoord>,
+) -> Result<(), RuntimeError> {
+    if !snapshot.units().iter().any(|u| position(u) == center)
+        && !posts.values().any(|&post| post == center)
+    {
+        return Ok(());
+    }
+    let Some(target) = exposed_opening(runtime, snapshot, center)? else {
+        return Ok(());
+    };
+    // A reserve outside the ring cannot uncover an earlier deployment
+    // tile. Normal movement checks reachability and last-step exposure.
+    let reserve = snapshot
+        .units()
+        .iter()
+        .filter(|unit| {
+            let at = position(unit);
+            at.distance_to(center) == 2
+                && at.distance_to(target) == 1
+                && needs_destination(unit)
+                && !moved.contains(unit.id())
+                && can_guard(unit)
+                && !posts.contains_key(unit.id())
+                && !blocks_approach(snapshot, at, target)
+        })
+        .min_by_key(|unit| unit.id());
+    if let Some(unit) = reserve {
+        posts.insert(unit.id(), target);
     }
     Ok(())
 }

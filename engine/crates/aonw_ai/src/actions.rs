@@ -108,7 +108,7 @@ fn visit_legal_move_candidates(
 ) -> Result<(), RuntimeError> {
     let recipient = snapshot.recipient_player_id();
     let mut guards = garrison::assignments(snapshot, moved);
-    garrison::cover_recruits(runtime, snapshot, &mut guards)?;
+    garrison::cover_recruits(runtime, snapshot, moved, &mut guards)?;
     let threatened = snapshot
         .units()
         .iter()

@@ -119,12 +119,11 @@ impl Deployments {
     }
 }
 
-#[test]
-fn the_owner_can_act_but_has_no_exit_after_deployment() {
+fn recruit(offset: u64, player: &str) -> (Value, Value) {
     use super::{full_matches::Series, settler_visibility::survey_duel};
     let (game, survey) = survey_duel(
         STARTER,
-        1913,
+        offset,
         Series::Paired {
             opening: Opening::Authored,
             swap_countries: false,
@@ -132,7 +131,15 @@ fn the_owner_can_act_but_has_no_exit_after_deployment() {
         },
         true,
     );
-    let recruit = &game.events.departures_after_second_city(&survey)["player-1"];
+    (
+        game.events.departures_after_second_city(&survey)[player].take(),
+        survey,
+    )
+}
+
+#[test]
+fn the_owner_can_act_but_has_no_exit_after_deployment() {
+    let (recruit, survey) = recruit(1913, "player-1");
     assert_eq!(recruit["deployment"]["at"], json!([6, 2]));
     assert_eq!(recruit["deployment"]["at"], recruit["spawn"]);
     assert_eq!(recruit["initiative"]["ownerActed"], true);
@@ -151,24 +158,13 @@ fn the_owner_can_act_but_has_no_exit_after_deployment() {
 
 #[test]
 fn the_opponent_can_attack_a_recruit_before_its_first_ready_view() {
-    use super::{full_matches::Series, settler_visibility::survey_duel};
-    let (game, survey) = survey_duel(
-        STARTER,
-        1925,
-        Series::Paired {
-            opening: Opening::Authored,
-            swap_countries: false,
-            reverse_order: false,
-        },
-        true,
-    );
-    let recruit = &game.events.departures_after_second_city(&survey)["player-2"];
-    assert_eq!(recruit["finish"], 32);
+    let (recruit, _) = recruit(2309, "player-2");
+    assert_eq!(recruit["finish"], 35);
     assert_eq!(recruit["deployment"]["center"], json!([4, 4]));
     assert_eq!(recruit["deployment"]["at"], json!([5, 3]));
     assert_eq!(recruit["deployment"]["underAttack"], false);
-    assert_eq!(recruit["deployment"]["adjacentGuards"], 3);
-    assert_eq!(recruit["loss"], 33);
+    assert_eq!(recruit["deployment"]["adjacentGuards"], 1);
+    assert_eq!(recruit["loss"], 36);
     assert!(recruit["spawn"].is_null());
     assert_eq!(recruit["readyTurns"], json!([]));
     let orders = &recruit["initiative"]["opposingOrders"];
@@ -176,4 +172,29 @@ fn the_opponent_can_attack_a_recruit_before_its_first_ready_view() {
     assert_eq!(recruit["initiative"]["attackBeforeOwner"], true);
     assert_eq!(recruit["initiative"]["lossBeforeOwner"], true);
     assert_eq!(recruit["initiative"]["ownerActed"], false);
+}
+
+#[test]
+fn the_reserve_takes_the_exposed_tile_before_the_settler_appears() {
+    let (recruit, _) = recruit(1925, "player-2");
+    assert_eq!(recruit["finish"], 32);
+    let at = json!([5, 3]);
+    let deployment = &recruit["deployment"];
+    assert_eq!(deployment["at"], json!([5, 4]));
+    assert!(
+        !deployment["before"]["guards"]
+            .as_array()
+            .unwrap()
+            .contains(&at)
+    );
+    assert!(
+        deployment["after"]["guards"]
+            .as_array()
+            .unwrap()
+            .contains(&at)
+    );
+    assert_eq!(recruit["initiative"]["ownerActed"], true);
+    assert_eq!(recruit["initiative"]["attackBeforeOwner"], false);
+    assert_eq!(recruit["movesBeforeAttack"][0]["turn"], 33);
+    assert!(recruit["loss"].is_null());
 }
