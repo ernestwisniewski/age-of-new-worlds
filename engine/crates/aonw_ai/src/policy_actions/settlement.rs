@@ -1,3 +1,5 @@
+mod scouting;
+
 use aonw_domain::{HexCoord, MovementUnits, UnitId, UnitKind, UnitPosture};
 use aonw_local_runtime::{
     CityPlanningRequest, HexInspectionRequest, LocalRuntime, MoveUnitRequest, PlayerViewSnapshot,
@@ -104,13 +106,13 @@ pub(super) fn movement(
                 .iter()
                 .any(|unit| unit.threatened_hexes().contains(&hex))
     };
-    let usable = |hex| {
-        !exposed(hex)
-            && !snapshot
-                .units()
-                .iter()
-                .any(|unit| HexCoord::new(unit.col(), unit.row()) == hex)
+    let occupied = |hex| {
+        snapshot
+            .units()
+            .iter()
+            .any(|unit| HexCoord::new(unit.col(), unit.row()) == hex)
     };
+    let usable = |hex| !exposed(hex) && !occupied(hex);
     let fog = snapshot.fog();
     let no_site = planning.city_sites.is_empty();
     let city_count = snapshot
@@ -143,8 +145,20 @@ pub(super) fn movement(
         }
         let retreat = in_danger && fog.enabled() && city_count > 0;
         let contested = no_site && !in_danger && adjacent_settler(snapshot, origin);
+        let mut alternatives = Vec::new();
         if !retreat && !contested && sites.peek().is_none() {
-            continue;
+            if no_site
+                || city_count != 1
+                || !fog.enabled()
+                || unit.kind() != UnitKind::Settler
+                || exposed(origin)
+            {
+                continue;
+            }
+            alternatives = scouting::alternatives(snapshot, origin, &planning, usable);
+            if alternatives.is_empty() {
+                continue;
+            }
         }
         let request = RuntimeQuery::Reachable(ReachableRequest {
             expected_revision: revision,
@@ -164,7 +178,14 @@ pub(super) fn movement(
         let target = if retreat {
             escape_destination(steps, &planning.growth_tiles)
         } else if contested {
-            regroup(snapshot, steps)
+            regroup(snapshot, steps, origin, &[])
+        } else if !alternatives.is_empty() {
+            regroup(
+                snapshot,
+                steps.filter(|tile| !occupied(tile.coordinate)),
+                origin,
+                &alternatives,
+            )
         } else {
             let expansion = (city_count == 1).then_some(planning.city_sites.as_slice());
             approach(origin, sites, steps, expansion)
@@ -189,7 +210,7 @@ fn approach<'a>(
     let steps = steps.collect::<Vec<_>>();
     // A disclosed site may have no safe approach this turn. Consider
     // other sites before handing the founder to generic movement.
-    let (site, _) = sites
+    let (site, space) = sites
         .clone()
         .filter(|&(site, space)| {
             if space < 6 {
@@ -201,7 +222,7 @@ fn approach<'a>(
         })
         .min_by_key(|&(hex, space)| (std::cmp::Reverse(space), origin.distance_to(hex), hex))?;
     let site = expansion
-        .and_then(|known| cluster_edge(origin, site, known, sites, &steps))
+        .and_then(|known| cluster_edge(origin, (site, space), known, sites, &steps))
         .unwrap_or(site);
     steps
         .into_iter()
@@ -216,12 +237,11 @@ fn approach<'a>(
 }
 
 // If at least half the ring could itself host cities, look for a
-// less crowded site farther out. Keep the usual preference for a full
-// ring over a closer site. A safe move must reach the edge or stop
-// within one hex of it.
+// less crowded site farther out. Break a distance tie only if both
+// sites have the same room for growth and can be reached this turn.
 fn cluster_edge(
     origin: HexCoord,
-    site: HexCoord,
+    (site, space): (HexCoord, usize),
     known: &[HexCoord],
     sites: impl Iterator<Item = (HexCoord, usize)>,
     steps: &[&ReachableTileView],
@@ -231,12 +251,17 @@ fn cluster_edge(
         return None;
     }
     sites
-        .filter(|&(hex, _)| {
-            origin.distance_to(hex) > origin.distance_to(site)
-                && steps
+        .filter(
+            |&(hex, room)| match origin.distance_to(hex).cmp(&origin.distance_to(site)) {
+                std::cmp::Ordering::Less => false,
+                std::cmp::Ordering::Equal => {
+                    room == space && steps.iter().any(|tile| tile.coordinate == hex)
+                }
+                std::cmp::Ordering::Greater => steps
                     .iter()
-                    .any(|tile| tile.coordinate.distance_to(hex) <= 1)
-        })
+                    .any(|tile| tile.coordinate.distance_to(hex) <= 1),
+            },
+        )
         .map(|(hex, space)| {
             (
                 neighbor_count(hex, known),
@@ -250,13 +275,16 @@ fn cluster_edge(
         .map(|(_, _, _, hex)| hex)
 }
 
-// With no known site, give a neighboring settler with movement left
-// some distance on friendly ground. The capital guard keeps its post.
+// Keep distance on friendly ground. With other sites in view, only
+// divert if the new position puts more of them within two hexes.
 fn regroup<'a>(
     snapshot: &PlayerViewSnapshot,
     steps: impl Iterator<Item = &'a ReachableTileView>,
+    origin: HexCoord,
+    alternatives: &[HexCoord],
 ) -> Option<HexCoord> {
     let actor = snapshot.recipient_player_id();
+    let current = scouting::coverage(origin, alternatives);
     steps
         .filter(|tile| {
             let at = tile.coordinate;
@@ -266,8 +294,10 @@ fn regroup<'a>(
                         && at.distance_to(HexCoord::new(other.col(), other.row())) <= 1
                 })
         })
-        .min_by_key(|tile| (tile.cost, tile.coordinate))
-        .map(|tile| tile.coordinate)
+        .map(|tile| (scouting::coverage(tile.coordinate, alternatives), tile))
+        .filter(|&(count, _)| alternatives.is_empty() || count > current)
+        .min_by_key(|&(count, tile)| (std::cmp::Reverse(count), tile.cost, tile.coordinate))
+        .map(|(_, tile)| tile.coordinate)
 }
 
 fn friendly_ground(snapshot: &PlayerViewSnapshot, at: HexCoord) -> bool {
@@ -355,6 +385,28 @@ mod tests {
         assert_eq!(choose(Some(&known), &moves[..1]), Some(moves[0].coordinate));
         // The edge is still nearby, but the original site is no longer crowded.
         assert_eq!(choose(Some(&known[1..]), &moves), Some(moves[0].coordinate));
+    }
+
+    #[test]
+    fn equally_distant_edges_require_arrival_and_the_same_room_to_grow() {
+        let origin = HexCoord::new(2, 1);
+        let middle = step(1, 1);
+        let edge = ReachableTileView {
+            coordinate: HexCoord::new(2, 2),
+            ..step(0, 1)
+        };
+        let mut known = middle.coordinate.neighbors().collect::<Vec<_>>();
+        known.retain(|&hex| hex != origin);
+        known.push(middle.coordinate);
+        known.sort_unstable();
+        let moves = [middle, edge];
+        let choose = |room, steps: &[ReachableTileView]| {
+            let sites = [(moves[0].coordinate, 6), (moves[1].coordinate, room)];
+            approach(origin, sites.into_iter(), steps.iter(), Some(&known))
+        };
+        assert_eq!(choose(6, &moves), Some(moves[1].coordinate));
+        assert_eq!(choose(5, &moves), Some(moves[0].coordinate));
+        assert_eq!(choose(6, &moves[..1]), Some(moves[0].coordinate));
     }
 
     #[test]
