@@ -397,7 +397,7 @@ fn rotations_preserve_ai_seeds_and_world_generation() {
     }
 }
 
-fn check_rotations(
+pub(super) fn check_rotations(
     (map_id, scenario_id, _): (&str, &str, usize),
     offsets: impl Iterator<Item = u64>,
 ) {

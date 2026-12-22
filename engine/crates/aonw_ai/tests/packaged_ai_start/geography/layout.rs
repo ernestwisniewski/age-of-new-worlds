@@ -126,7 +126,7 @@ fn connected_sites(
     let mut reachable = 0;
     while let Some(at) = frontier.pop() {
         if land.remove(&at) {
-            reachable += usize::from(sites.contains(&at));
+            reachable += usize::from(sites.binary_search(&at).is_ok());
             frontier.extend(at.neighbors().filter(|n| land.contains(n)));
         }
     }

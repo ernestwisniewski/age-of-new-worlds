@@ -24,6 +24,7 @@ struct Capital {
 
 #[derive(Default)]
 pub(super) struct DuelEvents {
+    pub(super) claims: BTreeMap<u64, Vec<Value>>,
     pub(super) first_attacker: Option<String>,
     pub(super) first_attack_turn: Option<u64>,
     pub(super) first_attack_killed_settler: bool,
@@ -219,6 +220,11 @@ impl DuelEvents {
                     self.roster.update(event, turn);
                     match event["type"].as_str() {
                         Some("cityFounded") => self.founding(event, turn),
+                        Some("cityClaimedHex") if turn <= 45 => {
+                            self.claims.entry(turn).or_default().push(json!({
+                                "city":event["cityId"],"at":[event["col"],event["row"]]
+                            }));
+                        }
                         Some("cityCaptured" | "cityDestroyed") => {
                             if let Some(capital) = self.capital_mut(&event["target"]["cityId"]) {
                                 capital.city = None;

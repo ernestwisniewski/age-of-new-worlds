@@ -14,6 +14,8 @@ use super::{
     settler_visibility::{Area, chart, survey_duel},
 };
 
+#[path = "geography/access.rs"]
+mod access;
 #[path = "geography/layout.rs"]
 mod layout;
 
