@@ -13,6 +13,43 @@ pub(super) struct Departures {
     losses: u32,
     stationary_losses: u32,
     exits: ExitTurns,
+    initiative: Initiative,
+}
+
+// The owner can lose a settler before the first ready view. Count the
+// order of accepted commands independently of the deployment observation.
+#[derive(Default)]
+struct Initiative {
+    observed: u32,
+    threatened: u32,
+    guarded: u32,
+    attacks: u32,
+    losses: u32,
+    losses_outside_range: u32,
+}
+
+impl Initiative {
+    fn record(&mut self, recruit: &Value) {
+        let orders = &recruit["initiative"];
+        let lost = orders["lossBeforeOwner"] == true;
+        self.attacks += u32::from(orders["attackBeforeOwner"] == true);
+        self.losses += u32::from(lost);
+        let deployment = &recruit["deployment"];
+        if let Some(threat) = deployment["underAttack"].as_bool() {
+            self.observed += 1;
+            self.threatened += u32::from(threat);
+            self.guarded += u32::from(deployment["adjacentGuards"].as_u64().expect("count") > 0);
+            self.losses_outside_range += u32::from(lost && !threat);
+        }
+    }
+
+    fn report(&self) -> Value {
+        json!({
+            "observedDeployments":self.observed, "underAttackAtDeployment":self.threatened,
+            "guardedAtDeployment":self.guarded, "attackedBeforeOwner":self.attacks,
+            "lostBeforeOwner":self.losses, "lostFromOutsideAttackRangeBeforeOwner":self.losses_outside_range
+        })
+    }
 }
 
 // These counters describe ready turns. A recruit without a ready view
@@ -77,6 +114,7 @@ impl Departures {
             return;
         };
         self.recruits += 1;
+        self.initiative.record(recruit);
         if let Some(first) = stops.as_array().and_then(|turns| {
             turns
                 .iter()
@@ -116,6 +154,7 @@ impl Departures {
             "attackedInTwoTurns":self.attacks, "lostInTwoTurns":self.losses,
             "lostWithoutMoveBeforeAttack":self.stationary_losses,
             "exitTurns": self.exits.report(),
+            "initiative":self.initiative.report(),
         })
     }
 }
@@ -175,4 +214,27 @@ fn the_first_recruit_survives_the_patrol_and_founds_without_a_replacement() {
             );
         }
     }
+}
+
+#[test]
+fn a_missing_view_is_neither_a_safe_deployment_nor_a_chance_to_move() {
+    let mut totals = Departures::default();
+    let mut recruit = json!({
+        "unit":"s","finish":31,"loss":32,"firstAttack":32,
+        "initiative":{"attackBeforeOwner":true,"lossBeforeOwner":true},
+        "readyTurns":[],"movesBeforeAttack":[]
+    });
+    totals.record(&recruit, &json!([]));
+    recruit["deployment"] = json!({"underAttack":false,"adjacentGuards":1});
+    totals.record(&recruit, &json!([]));
+    let report = totals.report();
+    assert_eq!(report["observedNextTurn"], 0);
+    assert_eq!(
+        report["initiative"],
+        json!({
+            "observedDeployments":1, "underAttackAtDeployment":0,
+            "guardedAtDeployment":1,"attackedBeforeOwner":2,
+            "lostBeforeOwner":2,"lostFromOutsideAttackRangeBeforeOwner":1
+        })
+    );
 }
