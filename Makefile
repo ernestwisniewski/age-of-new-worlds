@@ -53,7 +53,7 @@ COMPOSE_PROFILE = $(COMPOSE) $(COMPOSE_PROFILE_FILES) --profile "$(PROFILE)"
 
 .PHONY: \
 	help toolchain-check bootstrap dependencies \
-	bootstrap-start test-start test-start-online test-reference-start test-reference-matches test-full-matches test-starter-order test-start-rotation test-start-validation test-starter-openings test-capital-openings test-expansion-safety test-founder-protection test-settler-visibility test-m2-visuals test-reference-m2 start-assets-test flutter-release-config-check \
+	bootstrap-start test-start test-start-online test-reference-start test-reference-matches test-full-matches test-starter-order test-start-rotation test-start-validation test-starter-openings test-capital-openings test-expansion-safety test-founder-protection test-settler-defense test-settler-visibility test-m2-visuals test-reference-m2 start-assets-test flutter-release-config-check \
 	web-setup engine-web-build build-web run-web test-web web-runner-test \
 	flutter-client-dependencies flutter-client-format-check \
 	flutter-client-analyze flutter-client-test flutter-client-map-contract-test \
@@ -117,6 +117,9 @@ test-expansion-safety:
 
 test-founder-protection:
 	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start starter_order::founder_protection -- --exact --ignored --nocapture
+
+test-settler-defense:
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start starter_order::settler_defense -- --exact --ignored --nocapture
 
 test-settler-visibility:
 	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start settler_visibility::compare_discovery -- --exact --ignored --nocapture
@@ -224,6 +227,7 @@ help:
 	@echo "  make test-capital-openings     Compare worker and settler timing in 160 Starter duels"
 	@echo "  make test-expansion-safety     Trace settler stops and founding orders in 320 Starter duels"
 	@echo "  make test-founder-protection   Check pending founding orders in 160 fresh Starter duels"
+	@echo "  make test-settler-defense      Compare planning order and recruit losses in 160 Starter duels"
 	@echo "  make test-settler-visibility   Compare local and full-map discovery in 140 Starter duels"
 	@echo "  make test-start-validation     Check both positions and AI orders on ten fresh seeds per map"
 	@echo "  make test-reference-matches    Simulate both turn modes in the pinned Dart archive"
