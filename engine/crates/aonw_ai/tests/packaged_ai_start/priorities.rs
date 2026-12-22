@@ -61,8 +61,16 @@ impl Threats {
     }
 }
 
+struct Worker {
+    city: String,
+    owner: String,
+    finish: u64,
+}
+
 #[derive(Default)]
 pub(super) struct Outcomes {
+    waiting: BTreeMap<String, Worker>,
+    lost_before_order: Vec<Value>,
     strikes: Vec<(Target, bool)>,
     civilians: BTreeMap<String, Vec<u64>>,
     captures: BTreeMap<String, Vec<u64>>,
@@ -87,7 +95,31 @@ impl Outcomes {
             .push(((turn, actor.to_owned(), target.to_owned()), killed));
     }
 
-    pub(super) fn casualty(&mut self, kind: &str, turn: u64) {
+    pub(super) fn worker_produced(&mut self, id: &str, city: &str, owner: &str, finish: u64) {
+        self.waiting.insert(
+            id.to_owned(),
+            Worker {
+                city: city.to_owned(),
+                owner: owner.to_owned(),
+                finish,
+            },
+        );
+    }
+
+    // Clear the actor's window before processing the receipt. The submission
+    // itself may complete another worker for either player at settlement.
+    pub(super) fn accepted_order(&mut self, actor: &str) {
+        self.waiting.retain(|_, worker| worker.owner != actor);
+    }
+
+    pub(super) fn casualty(&mut self, victim: &str, kind: &str, turn: u64) {
+        if let Some(worker) = self.waiting.remove(victim)
+            && kind == "worker"
+        {
+            self.lost_before_order.push(json!({
+                "owner":worker.owner, "city":worker.city, "finish":worker.finish, "turn":turn,
+            }));
+        }
         if matches!(kind, "worker" | "settler" | "merchant") {
             self.civilians
                 .entry(kind.to_owned())
@@ -116,6 +148,7 @@ impl Outcomes {
             }
         }
         json!({"immediate":immediate, "adjacent":adjacent,
+               "workersLostBeforeOrder":self.lost_before_order,
                "civilianLosses":self.civilians, "captures":self.captures})
     }
 }
@@ -213,4 +246,42 @@ fn the_guard_strikes_the_patrol_then_holds_the_older_city_at_settlement() {
         .expect("older city");
     assert_eq!(older["centerGuardId"], "player-1-warrior");
     assert!(city["firstOtherLoss"].is_null());
+}
+
+#[test]
+fn the_first_accepted_owner_order_ends_the_workers_exposure_across_saves() {
+    let end = json!({"context":{"actorPlayerId":"owner"},"result":{"accepted":true,"events":[
+        {"type":"allPlayersSubmitted"},
+        {"type":"cityProducedUnit","cityId":"home","unitType":"worker","producedUnitId":"w"}
+    ]}});
+    let attack = json!({"context":{"actorPlayerId":"enemy"},"result":{"accepted":true,
+        "events":[{"type":"unitKilled","subjectUnitId":"w","attackerUnitId":"patrol"}]}});
+    let cities = json!([{"id":"home","ownerPlayerId":"owner"}]);
+    for accepted in [false, true] {
+        let mut game = super::duel_events::DuelEvents::default();
+        game.record(
+            &json!({"segments":[{
+                "initialState":{"turn":43,"cities":cities,"units":[]},
+                "entries":[end]
+            }]})
+            .to_string(),
+        );
+        game.record(&json!({"segments":[{
+            "initialState":{"turn":44,"cities":cities,"units":[
+                {"id":"w","ownerPlayerId":"owner","kind":"worker"}
+            ]},
+            "entries":[
+                {"context":{"actorPlayerId":"owner"},"result":{"accepted":accepted,"events":[]}},
+                attack
+            ]
+        }]}).to_string());
+        let report = game.outcomes.report(&Threats::default());
+        assert_eq!(report["civilianLosses"]["worker"], json!([44]));
+        let expected = if accepted {
+            json!([])
+        } else {
+            json!([{"owner":"owner","city":"home","finish":43,"turn":44}])
+        };
+        assert_eq!(report["workersLostBeforeOrder"], expected);
+    }
 }

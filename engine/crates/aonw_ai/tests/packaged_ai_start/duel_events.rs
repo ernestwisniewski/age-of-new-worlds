@@ -137,6 +137,12 @@ impl DuelEvents {
     // A replacement may reuse a lost unit's ID. Keep the first order and
     // first actual completion per capital, even across save boundaries.
     fn production(&mut self, data: &Value, turn: u64) {
+        if data["unitType"] == "worker" {
+            let city = data["cityId"].as_str().expect("producing city");
+            let owner = self.roster.city_owner(city).expect("worker owner");
+            let id = data["producedUnitId"].as_str().expect("worker");
+            self.outcomes.worker_produced(id, city, owner, turn);
+        }
         self.third_production(data, turn);
         let Some(capital) = self.capital_mut(&data["cityId"]) else {
             return;
@@ -172,7 +178,7 @@ impl DuelEvents {
     fn casualty(&mut self, event: &Value, turn: u64, first_attack: bool) {
         let victim = event["subjectUnitId"].as_str().expect("casualty");
         if let Some(kind) = self.roster.kind(victim) {
-            self.outcomes.casualty(kind, turn);
+            self.outcomes.casualty(victim, kind, turn);
         }
         let Some(owner) = self.roster.killed_settler(victim, event, turn) else {
             return;
@@ -235,6 +241,9 @@ impl DuelEvents {
             for entry in segment["entries"].as_array().expect("entries") {
                 if entry["result"]["accepted"] != true {
                     continue;
+                }
+                if let Some(actor) = entry["context"]["actorPlayerId"].as_str() {
+                    self.outcomes.accepted_order(actor);
                 }
                 for (owner, recruit) in &mut self.recruits {
                     recruit.accepted_order(owner, entry, turn);
