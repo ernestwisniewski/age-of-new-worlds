@@ -28,6 +28,7 @@ struct Capital {
 
 #[derive(Default)]
 pub(super) struct DuelEvents {
+    pub(super) artifact_deliveries: BTreeMap<String, Vec<u64>>,
     pub(super) deployments: super::initiative::Deployments,
     // A movement and a founding order can share the same turn.
     pub(super) settler_moves: BTreeMap<String, BTreeSet<u64>>,
@@ -256,6 +257,13 @@ impl DuelEvents {
                     self.observe_city(event, turn);
                     self.roster.update(event, turn);
                     match event["type"].as_str() {
+                        Some("artifactStored") if event["sourceUnitId"].is_string() => {
+                            let owner = event["ownerPlayerId"].as_str().expect("artifact owner");
+                            self.artifact_deliveries
+                                .entry(owner.to_owned())
+                                .or_default()
+                                .push(turn);
+                        }
                         Some("cityFounded") => self.founding(event, turn),
                         Some("cityClaimedHex") if turn <= 45 => {
                             self.claims.entry(turn).or_default().push(json!({
@@ -491,4 +499,19 @@ fn only_the_ordered_founders_death_in_the_same_round_interrupts_founding() {
         );
         assert_eq!(opening.settler_loss_turns["a"], turn);
     }
+}
+
+#[test]
+fn deliveries_count_units_by_owner_across_saves_and_skip_storage_transfers() {
+    let mut events = DuelEvents::default();
+    let delivery = json!({"type":"artifactStored","ownerPlayerId":"b","sourceUnitId":"guard"});
+    let transfer = json!({"type":"artifactStored","ownerPlayerId":"a","sourceUnitId":null});
+    events.record(&window(
+        54,
+        &[],
+        &json!([settle(&json!([delivery, transfer]))]),
+    ));
+    events.record(&window(61, &[], &json!([settle(&json!([delivery]))])));
+    assert_eq!(events.artifact_deliveries["b"], [54, 61]);
+    assert!(!events.artifact_deliveries.contains_key("a"));
 }

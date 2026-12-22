@@ -26,6 +26,8 @@ mod full_matches;
 mod geography;
 #[path = "packaged_ai_start/initiative.rs"]
 mod initiative;
+#[path = "packaged_ai_start/reinforcements.rs"]
+mod reinforcements;
 #[path = "packaged_ai_start/relief.rs"]
 mod relief;
 #[path = "packaged_ai_start/scouting.rs"]

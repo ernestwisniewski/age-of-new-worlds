@@ -24,6 +24,9 @@ impl Survey {
     pub(super) fn observe(&mut self, runtime: &mut LocalRuntime) {
         let view = runtime.snapshot().expect("owner planning");
         let actor = view.recipient_player_id();
+        if let Some(sample) = super::reinforcements::observe(runtime, &view) {
+            self.0.push((actor.as_str().to_owned(), sample));
+        }
         let at = |unit: &PlayerUnitView| HexCoord::new(unit.col(), unit.row());
         for city in view
             .cities()
@@ -95,6 +98,14 @@ impl Survey {
             if !(start + 1..=start + 10).contains(&turn) {
                 continue;
             }
+            let field = if sample.get("reserves").is_some() {
+                if sample["city"] != city["city"] {
+                    continue;
+                }
+                "reinforcements"
+            } else {
+                "relief"
+            };
             // The loss turn can still contain the original owner's orders.
             // A later recapture or reuse of the ID belongs to another window.
             if sample["city"] == city["city"]
@@ -113,10 +124,10 @@ impl Survey {
                 .chain(round["other"].as_array().expect("cities"))
                 .find(|c| c["city"] == sample["city"]);
             sample["guardAfter"] = end.map_or(Value::Null, |c| c["centerGuardId"].clone());
-            if city["relief"].is_null() {
-                city["relief"] = json!([]);
+            if city[field].is_null() {
+                city[field] = json!([]);
             }
-            city["relief"].as_array_mut().expect("samples").push(sample);
+            city[field].as_array_mut().expect("samples").push(sample);
         }
     }
 }

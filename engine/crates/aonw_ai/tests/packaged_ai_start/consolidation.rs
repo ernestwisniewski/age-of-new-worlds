@@ -161,6 +161,7 @@ pub(super) struct Totals {
     gains: u32,
     losses: u32,
     relief: super::relief::Totals,
+    reinforcements: super::reinforcements::Totals,
     third: Cover,
     other: Cover,
 }
@@ -191,6 +192,7 @@ impl Totals {
         };
         self.founded += 1;
         self.relief.record(city);
+        self.reinforcements.record(city);
         self.attacks += u32::from(!city["firstAttack"].is_null());
         self.captures += u32::from(!city["firstCapture"].is_null());
         self.destroyed += u32::from(!city["destroyed"].is_null());
@@ -222,6 +224,7 @@ impl Totals {
             "destroyed":self.destroyed, "claims":self.claims,
             "otherAttacked":self.other_attacks, "otherLost":self.other_losses,
             "relief":self.relief.report(),
+            "reinforcements":self.reinforcements.report(),
             "tenTurns": {
                 "complete":self.complete, "moreTerritory":self.gains, "lessTerritory":self.losses,
                 "thirdCityRounds":self.third.report(), "otherCityRounds":self.other.report(),
