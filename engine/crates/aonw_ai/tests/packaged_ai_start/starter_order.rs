@@ -14,16 +14,30 @@ use super::{
     settler_visibility::survey_duel,
 };
 
+const EXPANSION_WORLDS: Range<u64> = 500..540;
 const CAPITAL_WORLDS: Range<u64> = 400..440;
 const ROTATION: Range<u64> = 0..5;
 const VALIDATION: Range<u64> = 20..30;
 const EXTRA_WORLDS: [Range<u64>; 2] = [30..70, 200..240];
 
 #[test]
+#[ignore = "trace expansion under ordinary fog on forty additional Starter worlds"]
+fn expansion_safety() {
+    check_rotations(STARTER, EXPANSION_WORLDS);
+    compare_orders(
+        STARTER,
+        Opening::SwapSeats,
+        EXPANSION_WORLDS,
+        &[false],
+        true,
+    );
+}
+
+#[test]
 #[ignore = "160 Starter duels on fresh worlds with city production and settler readiness"]
 fn capital_openings() {
     check_rotations(STARTER, CAPITAL_WORLDS);
-    compare_orders(STARTER, Opening::SwapSeats, CAPITAL_WORLDS, &[false]);
+    compare_orders(STARTER, Opening::SwapSeats, CAPITAL_WORLDS, &[false], false);
 }
 
 #[test]
@@ -31,14 +45,14 @@ fn capital_openings() {
 fn starter_openings() {
     for worlds in EXTRA_WORLDS {
         check_rotations(STARTER, worlds.clone());
-        compare_orders(STARTER, Opening::SwapSeats, worlds, &[false]);
+        compare_orders(STARTER, Opening::SwapSeats, worlds, &[false], false);
     }
 }
 
 #[test]
 #[ignore = "80 simultaneous Starter matches with mirrored starting positions"]
 fn paired_turn_order() {
-    compare_orders(STARTER, Opening::SwapCoordinates, 0..20, &[false]);
+    compare_orders(STARTER, Opening::SwapCoordinates, 0..20, &[false], false);
 }
 
 #[test]
@@ -46,7 +60,7 @@ fn paired_turn_order() {
 fn rotated_duels() {
     for map in [STARTER, DRAVONIA] {
         check_rotations(map, ROTATION);
-        compare_orders(map, Opening::SwapSeats, ROTATION, &[false, true]);
+        compare_orders(map, Opening::SwapSeats, ROTATION, &[false, true], false);
     }
 }
 
@@ -55,7 +69,7 @@ fn rotated_duels() {
 fn validation_duels() {
     for map in [STARTER, DRAVONIA] {
         check_rotations(map, VALIDATION);
-        compare_orders(map, Opening::SwapSeats, VALIDATION, &[false]);
+        compare_orders(map, Opening::SwapSeats, VALIDATION, &[false], false);
     }
 }
 
@@ -64,6 +78,7 @@ fn compare_orders(
     swapped: Opening,
     seeds: Range<u64>,
     country_swaps: &[bool],
+    trace_stops: bool,
 ) {
     // Limit the roster to the first two seats even on four-seat maps.
     let duel = (map_id, scenario_id, 2);
@@ -81,7 +96,7 @@ fn compare_orders(
                         reverse_order,
                     };
                     offsets
-                        .map(|offset| survey_duel(duel, offset, series))
+                        .map(|offset| survey_duel(duel, offset, series, trace_stops))
                         .collect::<Vec<_>>()
                 })
             })
@@ -122,6 +137,10 @@ fn compare_orders(
     });
     if rotation {
         summary["map"] = map_id.into();
+        summary["firstStartByPlanningOrder"] = json!({
+            "first": totals.first_start[0].report(),
+            "second": totals.first_start[1].report(),
+        });
         summary["firstStartWins"] = totals.first_start_wins.into();
         summary["firstStartAttacksFirst"] = totals.first_start_attacks_first.into();
         summary["polandWins"] = totals.poland_wins.into();
@@ -131,7 +150,32 @@ fn compare_orders(
 }
 
 #[derive(Default)]
+struct Expansion {
+    orders: u32,
+    cities: u32,
+    losses: u32,
+}
+
+impl Expansion {
+    fn record(&mut self, game: &Finish, player: &str) {
+        let early = |turn: Option<&u64>| u32::from(turn.is_some_and(|&n| n <= 30));
+        self.orders += early(game.events.second_founding_order.get(player));
+        self.cities += early(game.events.second_city_turn.get(player));
+        self.losses += early(game.events.settler_loss_turns.get(player));
+    }
+
+    fn report(&self) -> serde_json::Value {
+        json!({
+            "secondOrderByTurn30": self.orders,
+            "secondCityByTurn30": self.cities,
+            "settlerLossByTurn30": self.losses,
+        })
+    }
+}
+
+#[derive(Default)]
 struct Totals {
+    first_start: [Expansion; 2],
     pairs: u32,
     winner_changes: u32,
     departure_changes: u32,
@@ -166,6 +210,7 @@ impl Totals {
         } else {
             "player-1"
         };
+        self.first_start[usize::from(first_start == second)].record(game, first_start);
         let (worker, settler) = game.events.completion_gaps();
         if let Some(gap) = worker {
             *self.worker_gaps.entry(gap).or_default() += 1;
@@ -193,6 +238,9 @@ impl Totals {
             "settlerDepartures": game.events.departures,
             "firstFortifyTurn": game.events.first_fortify_turn,
             "firstSettlerLossTurn": game.events.first_settler_loss_turn,
+            "firstSettlerLossOwner": game.events.first_settler_loss_owner,
+            "settlerLossTurns": game.events.settler_loss_turns,
+            "secondFoundingOrder": game.events.second_founding_order,
             "secondCityTurn": game.events.second_city_turn,
             "condition": format!("{:?}", game.outcome.condition()),
             "verifiedCommands": game.verified_commands,
