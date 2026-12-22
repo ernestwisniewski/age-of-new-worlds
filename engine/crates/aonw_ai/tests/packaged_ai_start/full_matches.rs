@@ -64,6 +64,22 @@ pub(super) enum Series {
 }
 
 impl Series {
+    fn setup(self) -> (bool, Opening, bool, bool) {
+        match self {
+            Self::Standard { human_first } => (human_first, Opening::Authored, false, false),
+            Self::Paired {
+                opening,
+                swap_countries,
+                reverse_order,
+            } => (false, opening, swap_countries, reverse_order),
+            Self::Geography {
+                opening,
+                reverse_order,
+                ..
+            } => (false, opening, false, reverse_order),
+        }
+    }
+
     pub(super) const fn survey_through(self) -> u32 {
         match self {
             Self::Geography { through, .. } => through,
@@ -106,19 +122,7 @@ pub(super) fn play_with_driver(
     series: Series,
     driver: &mut dyn AiTurnDriver,
 ) -> Finish {
-    let (human_first, opening, swap_countries, reverse_order) = match series {
-        Series::Standard { human_first } => (human_first, Opening::Authored, false, false),
-        Series::Paired {
-            opening,
-            swap_countries,
-            reverse_order,
-        } => (false, opening, swap_countries, reverse_order),
-        Series::Geography {
-            opening,
-            reverse_order,
-            ..
-        } => (false, opening, false, reverse_order),
-    };
+    let (human_first, opening, swap_countries, reverse_order) = series.setup();
     if !matches!(series, Series::Standard { .. }) {
         assert_eq!(mode, TurnMode::Simultaneous);
     }

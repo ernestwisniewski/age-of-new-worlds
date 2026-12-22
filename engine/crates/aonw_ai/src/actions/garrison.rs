@@ -72,6 +72,78 @@ pub(crate) fn assignments<'a>(
     )
 }
 
+// While a third settlement has no buildings, avoid abandoning an older
+// city between alerts. Keep one local defender in place without recalling
+// troops or taking a guard away from a higher priority assignment.
+pub(super) fn cover_established_cities<'a>(
+    snapshot: &'a PlayerViewSnapshot,
+    moved: &MovedUnits,
+    posts: &mut BTreeMap<&'a UnitId, HexCoord>,
+) {
+    if !snapshot.fog().enabled() {
+        return;
+    }
+    let actor = snapshot.recipient_player_id();
+    let cities = snapshot
+        .cities()
+        .iter()
+        .filter(|city| city.owner_player_id() == actor);
+    if cities.clone().count() != 3
+        || cities
+            .clone()
+            .any(|city| !matches!(city.origin(), Some((Some(owner), _)) if owner == actor))
+    {
+        return;
+    }
+    let Some(newest) = cities
+        .clone()
+        .max_by_key(|city| city.origin().map(|(_, index)| index))
+    else {
+        return;
+    };
+    if !newest
+        .owned_details()
+        .is_some_and(|details| details.buildings().is_empty())
+    {
+        return;
+    }
+    for city in cities.filter(|city| city.id() != newest.id()) {
+        let center = city.center();
+        if !patrols_on_approach(snapshot, center) {
+            continue;
+        }
+        let guard = snapshot
+            .units()
+            .iter()
+            .filter(|unit| {
+                position(unit).distance_to(center) <= 1
+                    && can_guard(unit)
+                    && needs_destination(unit)
+                    && !moved.contains(unit.id())
+                    && !posts.contains_key(unit.id())
+            })
+            .min_by_key(|unit| (position(unit).distance_to(center), unit.id()));
+        if let Some(unit) = guard {
+            posts.insert(unit.id(), position(unit));
+        }
+    }
+}
+
+fn patrols_on_approach(snapshot: &PlayerViewSnapshot, center: HexCoord) -> bool {
+    let mut patrols = 0;
+    for enemy in snapshot.units().iter().filter(|unit| {
+        unit.owner_player_id() != snapshot.recipient_player_id() && is_military(unit.kind())
+    }) {
+        match position(enemy).distance_to(center) {
+            // At close range ordinary garrison assignments take over.
+            0..=2 => return false,
+            3 => patrols += 1,
+            _ => {}
+        }
+    }
+    patrols >= 2
+}
+
 // A busy center can push a new settler onto the first ring. Keep nearby
 // reserves out of ordinary movement while a patrol can threaten that ring.
 // Preserve city assignments and release reserves if they block production.
