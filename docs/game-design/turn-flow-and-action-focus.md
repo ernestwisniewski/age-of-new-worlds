@@ -76,16 +76,34 @@ The first expansion has one exception. If the chosen site is reachable
 now and at least three neighbors are themselves known city sites, the
 AI checks the outer edge of that cluster. A farther site needs at least
 five free neighbors, fewer adjacent city sites and a safe move that
-ends on it or one hex away. The planner favors the least crowded
-alternative, then growth space, distance and coordinates. It checks
-founding again after moving, so the actual city can be on the way to
-that site. The [access trials](../parity/expansion-access.md) measure
+ends on it or one hex away. An equally distant site with fewer
+adjacent candidates must offer the same growth space and be reachable
+this turn. The planner favors the least crowded alternative, then
+growth space, distance and coordinates. It checks founding again
+after moving, so the actual city can be on the way to that site.
+The [access trials](../parity/expansion-access.md) measure
 where that leaves the next settler.
 
 The AI screens both the site and this turn's destination for reported
 attack range and for visible military units within two hexes. A patrol
 that has spent its movement can recover before the founder acts again.
 An intermediate tile on a multi-hex move can still be exposed.
+
+In fog, a settler looking for a second city can know of sites without
+finding any safe, unoccupied one with five free neighbors. While the
+capital trains a worker, a settler outside danger can regroup if the
+nearest visible rival founder is two hexes away. Both must be within
+two hexes of a candidate and the rival at least as close. Only safe,
+unoccupied sites with at least three known free neighbors count here.
+
+The settler looks for a vacant, visible friendly tile away from foreign
+units and their immediate neighbors. Moving there must put more
+candidate sites within two hexes than staying put. Only alternatives
+more than two hexes from every visible rival founder count. The planner
+maximizes this count, then minimizes movement cost and coordinates.
+These distances estimate options. The engine still checks movement
+and founding. The [scouting trials](../parity/expansion-scouting.md)
+show how this step can change what a worker discovers next.
 
 When the planning query returns no city sites, the AI checks two
 situations before falling back to ordinary movement.

@@ -169,6 +169,8 @@ observer games.
 
 ## Next comparison
 
+The [scouting trials](expansion-scouting.md) follow up on this question.
+
 Trace what the second position can see just before it moves the
 first additional settler. Pair the same world and seat assignment in
 opposite planning orders. Record newly visible city sites, units
