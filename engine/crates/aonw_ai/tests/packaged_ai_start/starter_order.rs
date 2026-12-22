@@ -1,6 +1,7 @@
 //! Compare orders on identical openings without imposing a win-rate target.
 
 use core::ops::Range;
+use std::collections::BTreeMap;
 
 use aonw_content::RulesetDefinition;
 use aonw_domain::{MatchRules, PaceProfile, PlayerCountry, PlayerId, TurnMode};
@@ -93,6 +94,9 @@ fn compare_orders(
                 assert_eq!(a.last_actor.as_str(), "player-2");
                 assert_eq!(b.last_actor.as_str(), "player-1");
                 totals.pairs += 1;
+                totals.departure_changes += u32::from(a.events.departures != b.events.departures);
+                totals.second_city_changes +=
+                    u32::from(a.events.second_city_turn != b.events.second_city_turn);
                 totals.winner_changes +=
                     u32::from(a.outcome.winner_player_id() != b.outcome.winner_player_id());
                 for (game, settlers) in [(a, sites_a), (b, sites_b)] {
@@ -109,6 +113,10 @@ fn compare_orders(
     }
     let mut summary = json!({
         "pairs": totals.pairs, "winnerChanges": totals.winner_changes,
+        "settlerDepartureChanges": totals.departure_changes,
+        "secondCityTurnChanges": totals.second_city_changes,
+        "workerFinishGaps": totals.worker_gaps, "settlerFinishGaps": totals.settler_gaps,
+        "settlerLossByTurn30": totals.early_losses,
         "secondAttacksFirst": totals.second_attacks_first, "secondWins": totals.second_wins,
         "noAttacks": totals.no_attacks, "draws": totals.draws, "verifiedCommands": totals.commands,
     });
@@ -126,6 +134,11 @@ fn compare_orders(
 struct Totals {
     pairs: u32,
     winner_changes: u32,
+    departure_changes: u32,
+    second_city_changes: u32,
+    worker_gaps: BTreeMap<u64, u32>,
+    settler_gaps: BTreeMap<u64, u32>,
+    early_losses: u32,
     second_attacks_first: u32,
     second_wins: u32,
     no_attacks: u32,
@@ -153,6 +166,15 @@ impl Totals {
         } else {
             "player-1"
         };
+        let (worker, settler) = game.events.completion_gaps();
+        if let Some(gap) = worker {
+            *self.worker_gaps.entry(gap).or_default() += 1;
+        }
+        if let Some(gap) = settler {
+            *self.settler_gaps.entry(gap).or_default() += 1;
+        }
+        self.early_losses +=
+            u32::from(game.events.first_settler_loss_turn.is_some_and(|t| t <= 30));
         self.commands += game.verified_commands;
         self.second_attacks_first += u32::from(attacker == Some(second));
         self.second_wins += u32::from(winner == Some(second));

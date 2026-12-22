@@ -36,6 +36,20 @@ impl DuelEvents {
         }).collect()
     }
 
+    // Exclude missing finishes independently. A lost capital may have
+    // trained a worker without ever completing its first settler.
+    pub(super) fn completion_gaps(&self) -> (Option<u64>, Option<u64>) {
+        let mut capitals = self.capitals.values();
+        let (Some(a), Some(b)) = (capitals.next(), capitals.next()) else {
+            return (None, None);
+        };
+        let gap = |a: Option<u64>, b: Option<u64>| Some(a?.abs_diff(b?));
+        (
+            gap(a.worker_finish, b.worker_finish),
+            gap(a.settler_finish, b.settler_finish),
+        )
+    }
+
     fn capital_mut(&mut self, city: &Value) -> Option<&mut Capital> {
         let id = city.as_str().expect("city id");
         self.capitals
@@ -281,6 +295,7 @@ fn capital_timing_uses_the_producing_city_and_counts_each_milestone_once() {
             settle(&json!([end, produce("a1", "settler")]))
         ]),
     ));
+    assert_eq!(opening.completion_gaps(), (None, Some(4)));
     assert_eq!(
         opening.capital_production(),
         json!({
@@ -299,6 +314,7 @@ fn lost_capitals_do_not_credit_later_production_to_either_player() {
             settle(&json!([{"type":loss,"target":{"type":"city","cityId":"a1"}}, {"type":"allPlayersSubmitted"}])),
             start("a1", "settler", true), settle(&json!([produce("a1", "worker")]))
         ])));
+        assert_eq!(opening.completion_gaps(), (None, None));
         let times = opening.capital_production();
         assert_eq!(times["a"]["workerStart"], 2);
         for player in ["a", "b"] {
