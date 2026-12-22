@@ -12,14 +12,15 @@ fn the_settler_rechecks_the_exit_after_the_reserve_moves() {
         LostAfterMove,
     }
     let at = |col| HexCoord::new(col, 0);
-    // The settler can only reach the outpost's western tile. A reserve
-    // starting there must act first, and a spent reserve blocks the exit.
-    for (guard, mobile, patrol, expected) in [
-        (1, false, Patrol::Visible, 2),
-        (2, false, Patrol::Visible, 3),
-        (2, true, Patrol::Visible, 2),
-        (2, true, Patrol::LostAfterMove, 3),
-        (1, false, Patrol::Hidden, 3),
+    // A settler at 3 can take one step west, after any reserve there
+    // moves. In the last case that step would occupy the city center.
+    for (guard, mobile, patrol, center, expected) in [
+        (1, false, Patrol::Visible, 3, 2),
+        (2, false, Patrol::Visible, 3, 3),
+        (2, true, Patrol::Visible, 3, 2),
+        (2, true, Patrol::LostAfterMove, 3, 3),
+        (1, false, Patrol::Hidden, 3, 3),
+        (1, false, Patrol::Visible, 2, 3),
     ] {
         let world = World::new("ai-policy-guarded-exit", 7, 1);
         let home = producing_city("home", &world.actor, at(0));
@@ -27,9 +28,9 @@ fn the_settler_rechecks_the_exit_after_the_reserve_moves() {
             CityId::new("outpost").expect("city id"),
             world.actor.clone(),
             "outpost",
-            at(3),
+            at(center),
         )
-        .with_controlled_hexes([at(2)])
+        .with_controlled_hexes([at(if center == 3 { 2 } else { 3 })])
         .with_production(home.production_queue().cloned(), 0)
         .build()
         .expect("outpost");
@@ -85,7 +86,7 @@ fn the_settler_rechecks_the_exit_after_the_reserve_moves() {
         assert_eq!(
             position("settler"),
             at(expected),
-            "guard={guard} mobile={mobile} patrol={patrol:?}"
+            "guard={guard} mobile={mobile} patrol={patrol:?} center={center}"
         );
     }
 }

@@ -89,7 +89,8 @@ pub(super) fn safer_ground<'a>(
     steps
         .filter(|tile| {
             let at = tile.coordinate;
-            friendly_ground(snapshot, at)
+            !snapshot.cities().iter().any(|city| city.center() == at)
+                && friendly_ground(snapshot, at)
                 && !occupied(snapshot, at)
                 && clear_of_rivals(snapshot, at)
         })
