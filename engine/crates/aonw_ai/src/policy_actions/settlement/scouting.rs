@@ -105,6 +105,58 @@ pub(super) fn frontier<'a>(
         .map(|(_, tile)| tile.coordinate)
 }
 
+// A lone site with room only for the initial claims can guide discovery
+// without qualifying as a destination for the third city.
+pub(super) fn small_site(
+    planning: &CityPlanning,
+    city_count: usize,
+    kind: UnitKind,
+    fog: bool,
+) -> Option<HexCoord> {
+    let [site] = planning.city_sites.as_slice() else {
+        return None;
+    };
+    (city_count == 2
+        && kind == UnitKind::Settler
+        && fog
+        && neighbor_count(*site, &planning.growth_tiles) == 2)
+        .then_some(*site)
+}
+
+pub(super) fn toward_site<'a>(
+    snapshot: &PlayerViewSnapshot,
+    origin: HexCoord,
+    site: HexCoord,
+    steps: impl Iterator<Item = &'a ReachableTileView>,
+) -> Option<HexCoord> {
+    let distance = origin.distance_to(site);
+    if distance <= 1 {
+        return None;
+    }
+    let patrols = snapshot
+        .units()
+        .iter()
+        .filter(|unit| {
+            unit.owner_player_id() != snapshot.recipient_player_id()
+                && crate::strategy::is_military(unit.kind())
+        })
+        .map(|unit| HexCoord::new(unit.col(), unit.row()));
+    // Inspect just one visible step, then reconsider with the new discoveries.
+    steps
+        .filter(|tile| {
+            let at = tile.coordinate;
+            origin.distance_to(at) == 1
+                && at.distance_to(site) < distance
+                && !occupied(snapshot, at)
+                && clear_of_rivals(snapshot, at)
+                && patrols
+                    .clone()
+                    .all(|enemy| at.distance_to(enemy) >= origin.distance_to(enemy))
+        })
+        .min_by_key(|tile| (tile.cost, tile.coordinate))
+        .map(|tile| tile.coordinate)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

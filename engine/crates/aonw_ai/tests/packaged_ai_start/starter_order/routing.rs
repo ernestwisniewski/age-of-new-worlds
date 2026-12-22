@@ -115,3 +115,33 @@ fn returns_follow_one_settler_and_require_an_unchanged_small_site() {
     result.record(&changed);
     assert_eq!((result.games, result.small), (2, 1));
 }
+
+#[test]
+fn the_southern_settler_finishes_the_third_city_instead_of_doubling_back() {
+    let series = super::Series::Paired {
+        opening: Opening::Authored,
+        swap_countries: false,
+        reverse_order: false,
+    };
+    let (game, survey) = super::survey_duel(STARTER, 510, series, true);
+    let south = "player-2";
+    let completion = game.events.third_city_turn[south];
+    assert!(completion <= 45);
+    let expansion = &game.events.third_expansion()[south];
+    let founder = expansion["order"]["unit"].as_str().expect("founder");
+    assert_eq!(expansion["finish"]["unit"], founder);
+    assert_eq!(expansion["move"]["unit"], founder);
+    assert!(
+        game.events
+            .settler_loss_turns
+            .get(south)
+            .is_none_or(|&turn| turn > completion)
+    );
+    let mut returns = Returns::default();
+    returns.record(
+        survey[south]["thirdStops"]
+            .as_array()
+            .expect("third city stops"),
+    );
+    assert_eq!(returns.small, 0);
+}

@@ -120,8 +120,10 @@ pub(super) fn movement(
         let survey = sheltered && city_count == 2 && fog.enabled();
         let retreat = in_danger && fog.enabled() && city_count > 0;
         let contested = no_site && !in_danger && adjacent_settler(snapshot, origin);
+        let small_site = scouting::small_site(&planning, city_count, unit.kind(), fog.enabled())
+            .filter(|&site| usable(site));
         let mut alternatives = Vec::new();
-        if !retreat && !contested && !survey && sites.peek().is_none() {
+        if small_site.is_none() && !retreat && !contested && !survey && sites.peek().is_none() {
             if no_site
                 || city_count != 1
                 || !fog.enabled()
@@ -143,19 +145,15 @@ pub(super) fn movement(
         else {
             continue;
         };
-        let steps = reachable
-            .tiles
-            .iter()
-            .filter(|tile| {
-                !fog.enabled() || fog.visible_hexes().binary_search(&tile.coordinate).is_ok()
-            })
-            .filter(|tile| !exposed(snapshot, tile.coordinate));
+        let steps = safe_steps(snapshot, &reachable.tiles);
         let target = if retreat {
             escape_destination(steps, &planning.growth_tiles)
         } else if contested {
             regroup(snapshot, steps, origin, &[])
         } else if survey {
             scouting::frontier(snapshot, origin, &planning.growth_tiles, steps)
+        } else if let Some(site) = small_site {
+            scouting::toward_site(snapshot, origin, site, steps)
         } else if !alternatives.is_empty() {
             regroup(
                 snapshot,
@@ -190,6 +188,19 @@ fn ready_founders<'a>(
             && unit.carried_artifact_id().is_none()
             && !moved.contains(unit.id())
     })
+}
+
+fn safe_steps<'a>(
+    snapshot: &'a PlayerViewSnapshot,
+    tiles: &'a [ReachableTileView],
+) -> impl Iterator<Item = &'a ReachableTileView> {
+    let fog = snapshot.fog();
+    tiles
+        .iter()
+        .filter(move |tile| {
+            !fog.enabled() || fog.visible_hexes().binary_search(&tile.coordinate).is_ok()
+        })
+        .filter(move |tile| !exposed(snapshot, tile.coordinate))
 }
 
 // Spent patrols can recover movement before the founder acts again.

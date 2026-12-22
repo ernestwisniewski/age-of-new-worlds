@@ -67,3 +67,67 @@ fn a_sheltered_settler_can_reveal_a_gap_from_a_clear_visible_tile() {
     // No internal gap. The undiscovered eastern edge alone cannot draw it out.
     assert_eq!(frontier_step(false, true, false), None);
 }
+
+fn small_site_step(second_patrol: bool) -> HexCoord {
+    let world = World::new("ai-policy-third-route", 7, 5);
+    let at = |col| HexCoord::new(col, 4);
+    let settler = unit("settler", &world.actor, UnitKind::Settler, at(4))
+        .after_turn_movement_reset(MovementUnits::new(2 * MovementUnits::PER_POINT));
+    let home = HexCoord::new(4, 1);
+    let near = HexCoord::new(3, 1);
+    let far = HexCoord::new(5, 0);
+    let mut units = vec![
+        settler,
+        unit("near", &world.foreign, UnitKind::Warrior, near),
+    ];
+    if second_patrol {
+        units.push(unit("far", &world.foreign, UnitKind::Warrior, far));
+    }
+    // Only (6, 4) is far enough from both cities. Its third neighbor is hidden.
+    let hidden = HexCoord::new(6, 3);
+    let known = world
+        .map
+        .tiles()
+        .iter()
+        .map(TileDefinition::coordinate)
+        .filter(|&hex| {
+            [near, far, home].contains(&hex) || (hex.row() >= 3 && hex.col() >= 2 && hex != hidden)
+        });
+    let state = world
+        .state(
+            units,
+            [
+                producing_city("home", &world.actor, home),
+                producing_city("outpost", &world.actor, at(3)),
+            ],
+        )
+        .with_fog_of_war(actor_fog(&world, known.clone(), known))
+        .try_build()
+        .expect("state");
+    let mut runtime = LocalRuntime::default();
+    runtime
+        .open(OpenSession::from_state(
+            world.map,
+            world.rules,
+            state,
+            world.actor,
+        ))
+        .expect("open");
+    let plan = profiles::profiled_plan(&mut runtime, AiProfile::default());
+    let PlannedCommand::MoveUnit(request) = plan.command() else {
+        panic!("expected a survey step, got {:?}", plan.command());
+    };
+    let target = request.target;
+    assert!(plan.execute(&mut runtime).expect("move").is_accepted());
+    let view = runtime.snapshot().expect("after surveying");
+    assert!(view.fog().discovered_hexes().contains(&hidden));
+    target
+}
+
+#[test]
+fn a_small_site_guides_discovery_without_approaching_either_patrol() {
+    // Both choices stay at least three hexes from the nearest patrol.
+    // The usual tie-break would bring the other patrol from four to three.
+    assert_eq!(small_site_step(false), HexCoord::new(5, 3));
+    assert_eq!(small_site_step(true), HexCoord::new(5, 4));
+}
