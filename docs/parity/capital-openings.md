@@ -108,11 +108,8 @@ of 256 commands. Of the 20 AI-only games, 17 ended on score and three
 on domination. The five observer games ended four times on score and
 once on conquest.
 
-## Next comparison
+## Follow-up
 
-Trace the interval between the first settler move and the second
-founding. Compare the first turn when a player can legally found, the
-threats visible at each stop and the first time a patrol blocks the
-route. Track which player lost the settler. The current counts alone
-cannot identify whose expansion was interrupted or why the results
-diverged.
+The [expansion safety trials](expansion-safety.md) now follow the
+settlers through turn 30 and distinguish accepted founding orders,
+settler deaths and completed cities.

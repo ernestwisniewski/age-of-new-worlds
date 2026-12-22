@@ -13,8 +13,10 @@
   Founding suggestions ignore resources hidden by research requirements.
 - Settlers avoid visible patrols when approaching a new city site. If they
   cannot safely advance toward the nearest site, they consider alternatives.
-- Settlers seek known sites with room to grow. Scouts and spare soldiers
-  collect missing artifact types and bring them to available city storage.
+- Settlers prefer sites with six free neighbors. If none are approachable,
+  they can choose a site with five free neighbors and arrive this turn.
+- Scouts and spare soldiers collect missing artifact types and bring them to
+  available city storage.
 - Cities account for units already in production. Merchants prefer new links,
   and AI players can exchange or buy iron and horses to equip reinforcements.
 - Combat retreats clear displaced movement paths. Merchants keep their orders

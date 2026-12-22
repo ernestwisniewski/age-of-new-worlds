@@ -93,6 +93,7 @@ pub(super) fn chart(
 struct Survey {
     starting_settlers: BTreeSet<UnitId>,
     by_seat: BTreeMap<String, Option<Value>>,
+    trace_stops: bool,
 }
 
 impl AiTurnDriver for Survey {
@@ -116,12 +117,16 @@ impl AiTurnDriver for Survey {
 
 impl Survey {
     fn observe(&mut self, runtime: &mut LocalRuntime) {
-        if self.by_seat.len() == 2 && self.by_seat.values().all(Option::is_some) {
+        if !self.trace_stops
+            && self.by_seat.len() == 2
+            && self.by_seat.values().all(Option::is_some)
+        {
             return;
         }
         let view = runtime.snapshot().expect("planner's view");
+        self.trace_stops &= view.turn() <= 30;
         let actor = view.recipient_player_id();
-        let mut settlers = view
+        let settlers = view
             .units()
             .iter()
             .filter(|unit| unit.owner_player_id() == actor && unit.kind() == UnitKind::Settler);
@@ -132,10 +137,10 @@ impl Survey {
             self.by_seat.insert(actor.as_str().to_owned(), None);
             return;
         };
-        if sample.is_some() {
+        if sample.is_some() && !self.trace_stops {
             return;
         }
-        if let Some(unit) = settlers.find(|unit| {
+        for unit in settlers.filter(|unit| {
             !self.starting_settlers.contains(unit.id())
                 && unit.posture() == UnitPosture::Active
                 && unit.movement_units() > 0
@@ -144,7 +149,15 @@ impl Survey {
                     .owned_details()
                     .is_some_and(|details| details.work() == UnitWorkState::Ready)
         }) {
-            *sample = Some(options(runtime, &view, unit));
+            let first = sample.get_or_insert_with(|| options(runtime, &view, unit));
+            if !self.trace_stops {
+                break;
+            }
+            if first["stops"].is_null() {
+                first["stops"] = json!([]);
+            }
+            let stop = super::expansion::observe(runtime, &view, unit);
+            first["stops"].as_array_mut().expect("stop list").push(stop);
         }
     }
 }
@@ -243,10 +256,23 @@ pub(super) fn survey_duel(
     map: (&str, &str, usize),
     offset: u64,
     series: Series,
+    trace_stops: bool,
 ) -> (Finish, Value) {
-    let mut survey = Survey::default();
+    let mut survey = Survey {
+        trace_stops,
+        ..Survey::default()
+    };
     let game = play_with_driver(map, TurnMode::Simultaneous, offset, series, &mut survey);
     assert_eq!(survey.by_seat.len(), 2);
+    if trace_stops {
+        for (seat, turn) in &game.events.second_city_turn {
+            if let Some(Some(sample)) = survey.by_seat.get_mut(seat)
+                && let Some(stops) = sample["stops"].as_array_mut()
+            {
+                stops.retain(|stop| stop["turn"].as_u64().expect("stop turn") <= *turn);
+            }
+        }
+    }
     (game, json!(survey.by_seat))
 }
 
@@ -258,7 +284,7 @@ fn run_batch(trial: Trial, reverse_order: bool) -> Vec<(SessionStamp, Value)> {
     };
     (0..10)
         .map(|offset| {
-            let (game, settlers) = survey_duel(STARTER, offset, series);
+            let (game, settlers) = survey_duel(STARTER, offset, series, false);
             let row = json!({
                 "seed": game.seed, "chartedPlayers": trial.0, "chartArea": format!("{:?}", trial.1),
                 "secondPlanner": game.last_actor.as_str(), "settlers": settlers,
@@ -267,6 +293,10 @@ fn run_batch(trial: Trial, reverse_order: bool) -> Vec<(SessionStamp, Value)> {
                 "firstAttackKilledSettler": game.events.first_attack_killed_settler,
                 "settlerDepartures": game.events.departures,
                 "firstSettlerLossTurn": game.events.first_settler_loss_turn,
+                "firstSettlerLossOwner": game.events.first_settler_loss_owner,
+                "settlerLossTurns": game.events.settler_loss_turns,
+                "secondFoundingOrder": game.events.second_founding_order,
+                "interruptedFounders": game.events.interrupted_founders,
                 "secondCityTurn": game.events.second_city_turn,
                 "winner": game.outcome.winner_player_id().map(PlayerId::as_str),
                 "verifiedCommands": game.verified_commands,
@@ -401,4 +431,49 @@ fn survey_skips_the_initial_settler_and_records_the_first_ready_turn_once() {
     assert_eq!(sample["turn"], 14);
     assert_eq!(sample["unthreatenedSites"], json!([[5, 1], [6, 2]]));
     assert_eq!(sample["unthreatenedFullRingSites"], json!([]));
+}
+
+#[test]
+fn tracing_expansion_preserves_the_commands_and_readiness_sample() {
+    let identity = duel();
+    let run = |trace_stops| {
+        let (mut runtime, _, _) = open_game(STARTER.0, STARTER.1, &identity, 0, Opening::Authored);
+        let mut survey = Survey {
+            trace_stops,
+            ..Survey::default()
+        };
+        for _ in 0..15 {
+            for seat in identity.participants() {
+                runtime
+                    .advance_ai_turn(
+                        seat.id().clone(),
+                        NonZeroU32::new(256).expect("Flutter command budget"),
+                        AiRuntimeProfile::Standard,
+                        &mut survey,
+                    )
+                    .expect("complete opening turn");
+            }
+        }
+        let sample = survey
+            .by_seat
+            .remove("player-2")
+            .flatten()
+            .expect("ready settler");
+        (runtime.export_replay_json().expect("replay"), sample)
+    };
+    let (baseline, first) = run(false);
+    let (traced, mut sample) = run(true);
+    assert_eq!(baseline, traced);
+    let stops = sample
+        .as_object_mut()
+        .expect("sample")
+        .remove("stops")
+        .expect("trace");
+    assert_eq!(first, sample);
+    assert_eq!(stops[0]["turn"], 14);
+    assert_eq!(stops[0]["at"], sample["origin"]);
+    assert_eq!(stops[0]["canFound"], false);
+    assert_eq!(stops[0]["visibleSites"], 2);
+    assert_eq!(stops[0]["blockedSites"], 0);
+    assert_eq!(stops[1]["turn"], 15);
 }

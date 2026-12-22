@@ -87,11 +87,12 @@ pub(super) fn movement(
                 .iter()
                 .any(|unit| HexCoord::new(unit.col(), unit.row()) == hex)
     };
-    // Only divert a founder for a known, unclaimed first ring. Crowded
-    // borders still use local movement and the regular founding query.
-    let room_to_grow = |hex: HexCoord| {
+    // Aim for a full first ring on longer trips. A settler that could
+    // arrive now can accept one missing neighbor instead of wandering.
+    let growth_space = |hex: HexCoord| {
         hex.neighbors()
-            .all(|neighbor| planning.growth_tiles.binary_search(&neighbor).is_ok())
+            .filter(|neighbor| planning.growth_tiles.binary_search(neighbor).is_ok())
+            .count()
     };
     let fog = snapshot.fog();
     for unit in founders {
@@ -100,7 +101,8 @@ pub(super) fn movement(
             .city_sites
             .iter()
             .copied()
-            .filter(|&hex| room_to_grow(hex) && usable(hex))
+            .map(|hex| (hex, growth_space(hex)))
+            .filter(|&(hex, space)| space >= 5 && usable(hex))
             .peekable();
         if sites.peek().is_none() {
             continue;
@@ -123,13 +125,16 @@ pub(super) fn movement(
             .collect::<Vec<_>>();
         // A disclosed site may have no safe approach this turn. Consider
         // other sites before handing the founder to generic movement.
-        let Some(site) = sites
-            .filter(|&site| {
+        let Some((site, _)) = sites
+            .filter(|&(site, space)| {
+                if space == 5 {
+                    return steps.iter().any(|tile| tile.coordinate == site);
+                }
                 steps
                     .iter()
                     .any(|tile| tile.coordinate.distance_to(site) < origin.distance_to(site))
             })
-            .min_by_key(|&hex| (origin.distance_to(hex), hex))
+            .min_by_key(|&(hex, space)| (std::cmp::Reverse(space), origin.distance_to(hex), hex))
         else {
             continue;
         };
