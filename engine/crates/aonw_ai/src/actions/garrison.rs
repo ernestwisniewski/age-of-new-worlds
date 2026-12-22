@@ -2,10 +2,12 @@ use std::collections::BTreeMap;
 
 use aonw_domain::{CityProductionTarget, HexCoord, TroopKind, UnitId, UnitKind, UnitPosture};
 use aonw_local_runtime::{
-    HexInspectionRequest, LocalRuntime, MoveUnitRequest, PlayerArtifactLocationView,
-    PlayerCityView, PlayerUnitView, PlayerViewSnapshot, ProductionOptionsRequest, RuntimeError,
-    RuntimeQuery, RuntimeQueryResult,
+    HexInspectionRequest, LocalRuntime, PlayerArtifactLocationView, PlayerCityView, PlayerUnitView,
+    PlayerViewSnapshot, ProductionOptionsRequest, RuntimeError, RuntimeQuery, RuntimeQueryResult,
 };
+
+mod priorities;
+pub(crate) use priorities::{cover_instead_of_raid, relief};
 
 use super::{MovedUnits, needs_destination};
 use crate::strategy::is_military;
@@ -78,65 +80,6 @@ fn protects_collection(snapshot: &PlayerViewSnapshot, city: &PlayerCityView) -> 
         && snapshot.artifacts().iter().any(|artifact| {
             matches!(artifact.location(), PlayerArtifactLocationView::Stored(id) if id == city.id())
         })
-}
-
-// A fortified defender can be pushed out of a city without losing its
-// posture. The normal guard assignment waits for healing to finish.
-// Reinforce a breached center before the next attack if no ready guard
-// on the ring can take the post.
-pub(crate) fn relief(
-    runtime: &mut LocalRuntime,
-    snapshot: &PlayerViewSnapshot,
-    moved: &MovedUnits,
-) -> Result<Option<MoveUnitRequest>, RuntimeError> {
-    let actor = snapshot.recipient_player_id();
-    let cities = snapshot
-        .cities()
-        .iter()
-        .filter(|city| city.owner_player_id() == actor);
-    if !snapshot.fog().enabled() || cities.clone().count() < 3 {
-        return Ok(None);
-    }
-    for city in cities.clone().filter(|city| city.hit_points().is_some()) {
-        let center = city.center();
-        let adjacent = |unit: &PlayerUnitView| position(unit).distance_to(center) == 1;
-        if snapshot.units().iter().any(|unit| position(unit) == center)
-            || !snapshot.units().iter().any(|unit| {
-                unit.owner_player_id() != actor && is_military(unit.kind()) && adjacent(unit)
-            })
-        {
-            continue;
-        }
-        let guards = snapshot.units().iter().filter(|unit| {
-            unit.owner_player_id() == actor
-                && adjacent(unit)
-                && can_guard(unit)
-                && !moved.contains(unit.id())
-        });
-        if guards.clone().any(needs_destination) {
-            continue;
-        }
-        for unit in guards.filter(|unit| {
-            unit.posture() == UnitPosture::Fortified
-                && unit.hit_points().is_some()
-                && !cities.clone().any(|other| other.center() == position(unit))
-        }) {
-            // Reachable includes restored movement for fortified units.
-            // One direct move wakes the guard without a separate cancel.
-            let expected_revision = snapshot.stamp().revision.get();
-            let Some(reachable) = super::reachable_tiles(runtime, expected_revision, unit)? else {
-                continue;
-            };
-            if reachable.tiles.iter().any(|tile| tile.coordinate == center) {
-                return Ok(Some(MoveUnitRequest {
-                    expected_revision,
-                    unit_id: unit.id().clone(),
-                    target: center,
-                }));
-            }
-        }
-    }
-    Ok(None)
 }
 
 fn developing_third_city(snapshot: &PlayerViewSnapshot) -> Option<&PlayerCityView> {
@@ -263,6 +206,38 @@ fn patrols_on_approach(snapshot: &PlayerViewSnapshot, center: HexCoord) -> bool 
     patrols >= 2
 }
 
+fn center_recruit_forecast(
+    runtime: &mut LocalRuntime,
+    expected_revision: u64,
+    city: &PlayerCityView,
+) -> Result<Option<aonw_engine::ProductionForecast>, RuntimeError> {
+    let Some(queue) = city
+        .owned_details()
+        .and_then(|details| details.production_queue())
+    else {
+        return Ok(None);
+    };
+    let CityProductionTarget::Unit(kind) = queue.target() else {
+        return Ok(None);
+    };
+    // A ship launches at the coast and cannot occupy a land center.
+    if matches!(kind, UnitKind::ScoutShip | UnitKind::Warship) {
+        return Ok(None);
+    }
+    let query = RuntimeQuery::ProductionOptions(ProductionOptionsRequest {
+        expected_revision,
+        city_id: city.id().clone(),
+    });
+    let RuntimeQueryResult::ProductionOptions { options, .. } = runtime.query(&query)? else {
+        unreachable!("production options")
+    };
+    Ok(options
+        .units()
+        .iter()
+        .find(|u| u.option().target() == queue.target())
+        .map(|unit| unit.option().forecast()))
+}
+
 // A busy center can push a new settler onto the first ring. Keep nearby
 // reserves out of ordinary movement while a patrol can threaten that ring.
 // Preserve city assignments and release reserves if they block production.
@@ -296,27 +271,15 @@ pub(super) fn cover_recruits<'a>(
         {
             continue;
         }
-        if queue.invested_production() > 0 {
-            let query = RuntimeQuery::ProductionOptions(ProductionOptionsRequest {
-                expected_revision: snapshot.stamp().revision.get(),
-                city_id: city.id().clone(),
-            });
-            let RuntimeQueryResult::ProductionOptions { options, .. } = runtime.query(&query)?
-            else {
-                unreachable!("production options")
-            };
-            if let Some(unit) = options
-                .units()
-                .iter()
-                .find(|u| u.option().target() == queue.target())
-            {
-                let forecast = unit.option().forecast();
-                if forecast.spawn_blocked() {
-                    continue;
-                }
-                if forecast.estimated_turns() == Some(1) {
-                    cover_deployment(runtime, snapshot, city.center(), moved, posts)?;
-                }
+        if queue.invested_production() > 0
+            && let Some(forecast) =
+                center_recruit_forecast(runtime, snapshot.stamp().revision.get(), city)?
+        {
+            if forecast.spawn_blocked() {
+                continue;
+            }
+            if forecast.estimated_turns() == Some(1) {
+                cover_deployment(runtime, snapshot, city.center(), moved, posts)?;
             }
         }
         let reserves = snapshot

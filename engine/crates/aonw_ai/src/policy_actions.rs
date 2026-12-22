@@ -110,7 +110,7 @@ pub(crate) fn next_policy_command(
     if let Some(command) = artifacts::movement(runtime, snapshot, moved)? {
         return Ok(PolicyDecision::direct(command));
     }
-    if let Some(command) = combat_command(runtime, snapshot, profile)? {
+    if let Some(command) = combat_command(runtime, snapshot, profile, moved)? {
         return Ok(PolicyDecision::direct(command));
     }
     if let Some(command) = logistics_command(runtime, snapshot, moved)? {

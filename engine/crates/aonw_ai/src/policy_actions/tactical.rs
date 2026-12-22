@@ -116,6 +116,7 @@ pub(super) fn combat_command(
     runtime: &mut LocalRuntime,
     snapshot: &PlayerViewSnapshot,
     profile: AiProfile,
+    moved: &crate::actions::MovedUnits,
 ) -> Result<Option<PlannedCommand>, RuntimeError> {
     let actor = snapshot.recipient_player_id();
     if snapshot
@@ -173,17 +174,27 @@ pub(super) fn combat_command(
             focus.first = focus.first.max(candidate);
         }
     }
-    Ok(targets
+    let Some((hex, focus)) = targets
         .iter()
         .max_by_key(|(hex, focus)| (focus.priority(), Reverse(**hex)))
-        .map(|(hex, focus)| {
-            PlannedCommand::AttackHex(AttackHexRequest {
-                expected_revision: revision,
-                attacker_unit_id: focus.first.attacker.0.clone(),
-                defender: *hex,
-                city_conquest_action: CityConquestAction::Capture,
-            })
-        }))
+    else {
+        return Ok(None);
+    };
+    // Only the chosen attacker can give up its raid. Keep strikes on
+    // direct threats, other combatants and cities in their usual order.
+    let attacker = focus.first.attacker.0;
+    if focus.objective == Objective::Civilian
+        && let Some(request) =
+            crate::actions::garrison::cover_instead_of_raid(runtime, snapshot, attacker, moved)?
+    {
+        return Ok(Some(PlannedCommand::MoveUnit(request)));
+    }
+    Ok(Some(PlannedCommand::AttackHex(AttackHexRequest {
+        expected_revision: revision,
+        attacker_unit_id: attacker.clone(),
+        defender: *hex,
+        city_conquest_action: CityConquestAction::Capture,
+    })))
 }
 
 pub(super) fn movement_command(

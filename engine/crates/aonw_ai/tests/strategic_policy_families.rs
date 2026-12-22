@@ -39,6 +39,8 @@ mod lifecycle;
 mod movement;
 #[path = "strategic_policy_families/pending.rs"]
 mod pending;
+#[path = "strategic_policy_families/priorities.rs"]
+mod priorities;
 #[path = "strategic_policy_families/profiles.rs"]
 mod profiles;
 #[path = "strategic_policy_families/projects.rs"]

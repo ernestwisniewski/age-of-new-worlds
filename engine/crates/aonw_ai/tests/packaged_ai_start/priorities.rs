@@ -175,3 +175,42 @@ fn a_replacement_worker_and_a_recapture_are_distinct_events() {
     assert_eq!(report["civilianLosses"]["worker"], json!([42, 45]));
     assert_eq!(report["captures"]["city"], json!([42, 45]));
 }
+
+#[test]
+fn the_guard_strikes_the_patrol_then_holds_the_older_city_at_settlement() {
+    let (game, _) = super::settler_visibility::survey_duel(
+        STARTER,
+        627,
+        super::full_matches::Series::Paired {
+            opening: Opening::SwapSeats,
+            swap_countries: false,
+            reverse_order: true,
+        },
+        true,
+    );
+    let strikes = game.events.priorities["adjacent"]
+        .as_array()
+        .expect("strikes");
+    assert!(
+        strikes
+            .iter()
+            .any(|strike| strike["turn"] == 41 && strike["actor"] == "player-1")
+    );
+    let workers = game.events.priorities["civilianLosses"]["worker"]
+        .as_array()
+        .expect("casualties");
+    // On turn 44 only the worker on the city center is killed.
+    for turn in 42..=44 {
+        assert_eq!(workers.iter().filter(|t| **t == turn).count(), 1);
+    }
+    let city = &game.consolidation["player-1"];
+    assert_eq!(city["founded"], 44);
+    let older = city["rounds"][0]["other"]
+        .as_array()
+        .expect("other cities")
+        .iter()
+        .find(|c| c["at"] == json!([1, 3]))
+        .expect("older city");
+    assert_eq!(older["centerGuardId"], "player-1-warrior");
+    assert!(city["firstOtherLoss"].is_null());
+}
