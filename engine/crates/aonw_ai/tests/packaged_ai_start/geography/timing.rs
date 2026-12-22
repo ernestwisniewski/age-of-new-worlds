@@ -103,9 +103,44 @@ fn play(offset: u64, opening: Opening, reverse_order: bool) -> Value {
     row
 }
 
+// Keep games without an observed opportunity out of the median and
+// report the denominator. The interval belongs to the player, since a
+// replacement can issue the first order after another settler is lost.
+fn summary(games: &[Value], side: &str) -> Value {
+    let mut delays = games
+        .iter()
+        .filter_map(|row| row[side]["delay"].as_f64())
+        .collect::<Vec<_>>();
+    delays.sort_unstable_by(f64::total_cmp);
+    let median = (!delays.is_empty()).then(|| {
+        let n = delays.len();
+        delays[(n - 1) / 2].midpoint(delays[n / 2])
+    });
+    let count = |field: &str| {
+        games
+            .iter()
+            .map(|g| g[side]["activity"][field].as_u64().expect("count"))
+            .sum::<u64>()
+    };
+    let by = |limit| {
+        games
+            .iter()
+            .filter(|g| g[side]["third"].as_u64().is_some_and(|t| t <= limit))
+            .count()
+    };
+    json!({
+        "observedDelays":delays.len(), "medianDelay":median,
+        "thirdBy45":by(45), "thirdBy60":by(60),
+        "waiting":count("waiting"), "threatened":count("threatened"),
+        "waitingWithoutLandRoute":count("waitingWithoutLandRoute"),
+        "waitingWithRouteButNoKnownSite":count("waitingWithRouteButNoKnownSite"),
+    })
+}
+
 #[test]
 #[ignore = "measure third city timing in two sets of mirrored Starter duels"]
 fn compare_timing() {
+    let mut games = Vec::new();
     for worlds in [1500..1540, 1600..1640] {
         check_rotations(STARTER, worlds.clone());
         let batches = [Opening::Authored, Opening::SwapSeats].map(|opening| {
@@ -126,9 +161,16 @@ fn compare_timing() {
                 assert_ne!(left["secondPlanner"], right["secondPlanner"]);
                 println!("{left}");
                 println!("{right}");
+                games.extend([left, right]);
             }
         }
     }
+    println!(
+        "{}",
+        json!({
+            "games":games.len(), "first":summary(&games,"first"), "second":summary(&games,"second"),
+        })
+    );
 }
 
 #[test]
@@ -162,4 +204,14 @@ fn an_order_or_move_only_accounts_for_the_settler_that_acted() {
     assert_eq!(activity.waiting, 2);
     assert_eq!(activity.uncharted, 1);
     assert_eq!(activity.disconnected, 1);
+}
+
+#[test]
+fn delays_exclude_missing_opportunities_and_keep_immediate_orders() {
+    let row = |delay: Option<u32>| json!({"first":{"delay":delay,"activity":Activity::default().report()}});
+    let games = [row(None), row(Some(3)), row(Some(0))];
+    assert!(summary(&games[..1], "first")["medianDelay"].is_null());
+    let totals = summary(&games, "first");
+    assert_eq!(totals["observedDelays"], 2);
+    assert_eq!(totals["medianDelay"], 1.5);
 }
