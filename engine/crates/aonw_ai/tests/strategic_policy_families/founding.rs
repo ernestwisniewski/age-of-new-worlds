@@ -351,10 +351,11 @@ fn fallback_keeps_a_settler_clear_of_an_unseen_garrison() {
 }
 
 #[test]
-fn later_settlers_wait_on_safe_friendly_ground_until_a_site_is_known() {
+fn later_settlers_wait_on_safe_friendly_ground_until_a_clear_site_is_known() {
     #[derive(Debug)]
     enum Case {
         Safe,
+        Blocked,
         Threat,
         Frontier,
         OneCity,
@@ -368,6 +369,7 @@ fn later_settlers_wait_on_safe_friendly_ground_until_a_site_is_known() {
         (at(4), Case::Safe),
         (at(3), Case::Threat),
         (at(4), Case::Frontier),
+        (at(4), Case::Blocked),
         (at(3), Case::OneCity),
         (HexCoord::new(3, 2), Case::OpenGround),
     ] {
@@ -390,13 +392,18 @@ fn later_settlers_wait_on_safe_friendly_ground_until_a_site_is_known() {
         .expect("outpost");
         let settler = unit("settler", &world.actor, UnitKind::Settler, origin)
             .after_turn_movement_reset(MovementUnits::new(2 * MovementUnits::PER_POINT));
-        let warrior = unit("warrior", &world.foreign, UnitKind::Warrior, at(1));
+        let patrol = if matches!(case, Case::Blocked) {
+            at(7)
+        } else {
+            at(1)
+        };
+        let warrior = unit("warrior", &world.foreign, UnitKind::Warrior, patrol);
         let known = world
             .map
             .tiles()
             .iter()
             .map(TileDefinition::coordinate)
-            .filter(|hex| matches!(case, Case::Frontier) || hex.col() <= 4);
+            .filter(|hex| matches!(case, Case::Frontier | Case::Blocked) || hex.col() <= 4);
         let visible = known
             .clone()
             .filter(|&hex| matches!(case, Case::Threat) || hex != at(1));
@@ -416,7 +423,7 @@ fn later_settlers_wait_on_safe_friendly_ground_until_a_site_is_known() {
             .expect("open");
         let plan = profiles::profiled_plan(&mut runtime, AiProfile::default());
         match (&case, plan.command()) {
-            (Case::Safe, PlannedCommand::EndTurn(_))
+            (Case::Safe | Case::Blocked, PlannedCommand::EndTurn(_))
             | (Case::OneCity | Case::OpenGround, PlannedCommand::MoveUnit(_)) => {}
             (Case::Threat, PlannedCommand::MoveUnit(request)) => {
                 assert!(request.target.distance_to(at(1)) > 2);

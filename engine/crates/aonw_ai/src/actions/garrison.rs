@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use aonw_domain::{HexCoord, TroopKind, UnitId, UnitKind, UnitPosture};
+use aonw_domain::{CityProductionTarget, HexCoord, TroopKind, UnitId, UnitKind, UnitPosture};
 use aonw_local_runtime::{PlayerArtifactLocationView, PlayerUnitView, PlayerViewSnapshot};
 
 use super::{MovedUnits, needs_destination};
@@ -28,6 +28,7 @@ pub(crate) fn assignments<'a>(
         return assign_guards(snapshot, moved, sites);
     }
     let only_city = cities.len() == 1;
+    let third_city = cities.len() == 2 && snapshot.fog().enabled();
     let enemies = snapshot
         .units()
         .iter()
@@ -60,13 +61,48 @@ pub(crate) fn assignments<'a>(
             city.id(),
         )
     });
-    assign_guards(
+    let mut posts = assign_guards(
         snapshot,
         moved,
         cities
             .into_iter()
             .map(aonw_local_runtime::PlayerCityView::center),
-    )
+    );
+    if third_city {
+        cover_recruits(snapshot, &enemies, &mut posts);
+    }
+    posts
+}
+
+// A busy center can push a new settler onto the first ring. Keep nearby
+// reserves in place while a patrol could threaten that ring. Existing
+// city assignments and attacks still take precedence.
+fn cover_recruits<'a>(
+    snapshot: &'a PlayerViewSnapshot,
+    enemies: &[&PlayerUnitView],
+    posts: &mut BTreeMap<&'a UnitId, HexCoord>,
+) {
+    for city in snapshot.cities() {
+        let Some(queue) = city
+            .owned_details()
+            .and_then(|details| details.production_queue())
+        else {
+            continue;
+        };
+        if queue.target() != CityProductionTarget::Unit(UnitKind::Settler)
+            || !enemies
+                .iter()
+                .any(|enemy| position(enemy).distance_to(city.center()) <= 3)
+        {
+            continue;
+        }
+        for unit in snapshot.units().iter().filter(|unit| can_guard(unit)) {
+            let at = position(unit);
+            if at.distance_to(city.center()) == 1 {
+                posts.entry(unit.id()).or_insert(at);
+            }
+        }
+    }
 }
 
 fn assign_guards<'a>(

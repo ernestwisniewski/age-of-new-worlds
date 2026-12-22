@@ -99,6 +99,9 @@ pub(super) fn movement(
     // Later settlers can use a small site with room for the first two
     // claims and one more tile to grow. Only accept it on arrival this turn.
     let minimum_space = if city_count >= 2 { 3 } else { 5 };
+    let survey_third = city_count == 2 && fog.enabled();
+    let no_safe_site =
+        no_site || (survey_third && !planning.city_sites.iter().copied().any(usable));
     for unit in founders {
         let origin = HexCoord::new(unit.col(), unit.row());
         let mut sites = planning
@@ -108,8 +111,8 @@ pub(super) fn movement(
             .map(|hex| (hex, neighbor_count(hex, &planning.growth_tiles)))
             .filter(|&(hex, space)| space >= minimum_space && usable(hex))
             .peekable();
-        let in_danger = no_site && exposed(snapshot, origin);
-        let sheltered = no_site
+        let in_danger = no_safe_site && exposed(snapshot, origin);
+        let sheltered = no_safe_site
             && !in_danger
             && unit.kind() == UnitKind::Settler
             && city_count > 1
@@ -117,8 +120,8 @@ pub(super) fn movement(
         if sheltered {
             hold(unit.id());
         }
-        let survey = sheltered && city_count == 2 && fog.enabled();
-        let retreat = in_danger && fog.enabled() && city_count > 0;
+        let survey = sheltered && no_site && survey_third;
+        let retreat = no_site && in_danger && fog.enabled() && city_count > 0;
         let contested = no_site && !in_danger && adjacent_settler(snapshot, origin);
         let small_site = scouting::small_site(&planning, city_count, unit.kind(), fog.enabled())
             .filter(|&site| usable(site));
