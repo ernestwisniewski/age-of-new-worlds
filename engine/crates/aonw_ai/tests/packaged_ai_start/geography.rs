@@ -67,6 +67,22 @@ fn position(game: &Finish, sample: &Value, player: &str) -> Value {
     let known = stops
         .iter()
         .find(|stop| !stop["candidates"].as_array().expect("sites").is_empty());
+    let first_route = |require_safety: bool| {
+        stops
+            .iter()
+            .find(|stop| {
+                stop["candidates"]
+                    .as_array()
+                    .expect("sites")
+                    .iter()
+                    .any(|site| {
+                        site["routeTurns"].is_number()
+                            && (!require_safety
+                                || (site["safeStep"] == true && site["exposed"] == false))
+                    })
+            })
+            .map(|s| &s["turn"])
+    };
     let reachable = stops.iter().find(|stop| {
         stop["visibleSites"].as_u64().expect("visible")
             > stop["blockedSites"].as_u64().expect("blocked")
@@ -76,6 +92,7 @@ fn position(game: &Finish, sample: &Value, player: &str) -> Value {
         "secondCity":data["secondCity"],"thirdCity":data["thirdCity"],
         "ready":stops.first().map(|s|&s["turn"]),
         "firstSites":known.map(|s|&s["candidates"]), "known":known.map(|s|&s["turn"]),
+        "route":first_route(false),"progress":first_route(true),
         "safeReachable":reachable.map(|s|&s["turn"]), "preview":preview.map(|s|&s["turn"]),
         "moved":data["move"]["turn"],"order":data["order"]["turn"],
         "third":game.events.third_city_turn.get(player),

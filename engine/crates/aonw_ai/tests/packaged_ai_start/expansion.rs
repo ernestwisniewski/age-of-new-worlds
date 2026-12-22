@@ -2,11 +2,13 @@
 //! submission. The replay determines whether an order succeeded.
 
 use aonw_domain::{HexCoord, UnitKind};
-use aonw_engine::{CanonicalQueryError, CommandRejectionCode as Rejection};
+use aonw_engine::{
+    CanonicalQueryError, CommandRejectionCode as Rejection, TerrainMovementQueryError as Movement,
+};
 use aonw_local_runtime::{
     CityFoundingOptionsRequest, CityFoundingPreview, CityPlanningRequest, LocalRuntime,
-    PlayerUnitView, PlayerViewSnapshot, ReachableRequest, RuntimeError, RuntimeQuery,
-    RuntimeQueryResult,
+    PlayerUnitView, PlayerViewSnapshot, ReachableRequest, RoutePlanRequest, RuntimeError,
+    RuntimeQuery, RuntimeQueryResult,
 };
 use serde_json::{Value, json};
 
@@ -78,13 +80,40 @@ pub(super) fn options(
     })
 }
 
-pub(super) fn observe(
+// Count only exact destinations. Report whether any step on this turn's
+// part of the route offers a safe visible stopping point.
+fn route_to(
     runtime: &mut LocalRuntime,
-    view: &PlayerViewSnapshot,
+    request: RoutePlanRequest,
+    safe: impl Fn(HexCoord) -> bool,
+) -> (Option<u32>, bool) {
+    let target = request.target;
+    match runtime.query(&RuntimeQuery::RoutePlan(request)) {
+        Ok(RuntimeQueryResult::RoutePlan(plan)) if plan.destination == target => {
+            let progress = plan
+                .steps
+                .iter()
+                .zip(plan.step_turns.iter())
+                .skip(1)
+                .take_while(|(_, turn)| **turn == 1)
+                .any(|(step, _)| safe(step.coordinate));
+            (Some(plan.estimated_turns), progress)
+        }
+        Ok(RuntimeQueryResult::RoutePlan(_))
+        | Err(RuntimeError::Query(CanonicalQueryError::Rejected(
+            Movement::TargetOccupied
+            | Movement::MovementCapacityInsufficient
+            | Movement::PathNotFound,
+        ))) => (None, false),
+        _ => panic!("unexpected route result"),
+    }
+}
+
+fn founding_rejection(
+    runtime: &mut LocalRuntime,
+    expected_revision: u64,
     unit: &PlayerUnitView,
-) -> Value {
-    let origin = HexCoord::new(unit.col(), unit.row());
-    let expected_revision = view.stamp().revision.get();
+) -> Option<String> {
     // An empty preview is rejected if the engine cannot complete a connected draft.
     let preview = RuntimeQuery::CityFoundingOptions(CityFoundingOptionsRequest {
         expected_revision,
@@ -94,7 +123,7 @@ pub(super) fn observe(
             toggle: None,
         }),
     });
-    let rejection = match runtime.query(&preview) {
+    match runtime.query(&preview) {
         Ok(RuntimeQueryResult::CityFoundingOptions { .. }) => None,
         Err(RuntimeError::Query(CanonicalQueryError::City(
             code @ (Rejection::CitySiteInvalid
@@ -104,7 +133,17 @@ pub(super) fn observe(
             | Rejection::CityControlledHexesInvalid),
         ))) => Some(format!("{code:?}")),
         _ => panic!("unexpected founding preview result"),
-    };
+    }
+}
+
+pub(super) fn observe(
+    runtime: &mut LocalRuntime,
+    view: &PlayerViewSnapshot,
+    unit: &PlayerUnitView,
+) -> Value {
+    let origin = HexCoord::new(unit.col(), unit.row());
+    let expected_revision = view.stamp().revision.get();
+    let rejection = founding_rejection(runtime, expected_revision, unit);
     let planning = RuntimeQuery::CityPlanning(CityPlanningRequest { expected_revision });
     let RuntimeQueryResult::CityPlanning { planning, .. } =
         runtime.query(&planning).expect("planning")
@@ -153,7 +192,25 @@ pub(super) fn observe(
                 .neighbors()
                 .filter(|neighbor| planning.growth_tiles.binary_search(neighbor).is_ok())
                 .count();
+            let (turns, progress) = if occupied(hex) {
+                (None, false)
+            } else {
+                route_to(
+                    runtime,
+                    RoutePlanRequest {
+                        expected_revision,
+                        unit_id: unit.id().clone(),
+                        target: hex,
+                    },
+                    |step| {
+                        (!view.fog().enabled()
+                            || view.fog().visible_hexes().binary_search(&step).is_ok())
+                            && !danger(step)
+                    },
+                )
+            };
             json!({
+                "routeTurns":turns, "safeStep":progress,
                 "at": [hex.col(), hex.row()], "growth": space,
                 "distance": origin.distance_to(hex), "occupied": occupied(hex),
                 "exposed": danger(hex),
