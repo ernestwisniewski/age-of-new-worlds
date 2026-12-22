@@ -21,6 +21,16 @@ const VALIDATION: Range<u64> = 20..30;
 const EXTRA_WORLDS: [Range<u64>; 2] = [30..70, 200..240];
 
 #[test]
+#[ignore = "compare initiative and settler casualties on two sets of forty Starter worlds"]
+fn settler_defense() {
+    // Keep the worlds used to compare policies separate from the confirmation set.
+    for worlds in [700..740, 800..840] {
+        check_rotations(STARTER, worlds.clone());
+        compare_orders(STARTER, Opening::SwapSeats, worlds, &[false], true);
+    }
+}
+
+#[test]
 #[ignore = "trace pending founding orders on forty fresh Starter worlds"]
 fn founder_protection() {
     let worlds = 600..640;
@@ -113,6 +123,15 @@ fn compare_orders(
                 assert_eq!(a.last_actor.as_str(), "player-2");
                 assert_eq!(b.last_actor.as_str(), "player-1");
                 totals.pairs += 1;
+                // Draws can change a result without either planning slot winning twice.
+                if let (Some(first), Some(reverse)) =
+                    (a.outcome.winner_player_id(), b.outcome.winner_player_id())
+                {
+                    totals.first_wins_both +=
+                        u32::from(first != &a.last_actor && reverse != &b.last_actor);
+                    totals.last_wins_both +=
+                        u32::from(first == &a.last_actor && reverse == &b.last_actor);
+                }
                 totals.departure_changes += u32::from(a.events.departures != b.events.departures);
                 totals.second_city_changes +=
                     u32::from(a.events.second_city_turn != b.events.second_city_turn);
@@ -132,6 +151,8 @@ fn compare_orders(
     }
     let mut summary = json!({
         "pairs": totals.pairs, "winnerChanges": totals.winner_changes,
+        "firstPlannerWinsBoth": totals.first_wins_both, "lastPlannerWinsBoth": totals.last_wins_both,
+        "firstWins": totals.pairs * 2 - totals.second_wins - totals.draws,
         "settlerDepartureChanges": totals.departure_changes,
         "secondCityTurnChanges": totals.second_city_changes,
         "workerFinishGaps": totals.worker_gaps, "settlerFinishGaps": totals.settler_gaps,
@@ -191,6 +212,8 @@ struct Totals {
     first_start: [Expansion; 2],
     pairs: u32,
     winner_changes: u32,
+    first_wins_both: u32,
+    last_wins_both: u32,
     departure_changes: u32,
     second_city_changes: u32,
     worker_gaps: BTreeMap<u64, u32>,
@@ -253,10 +276,12 @@ impl Totals {
             "firstSettlerLossTurn": game.events.first_settler_loss_turn,
             "firstSettlerLossOwner": game.events.first_settler_loss_owner,
             "settlerLossTurns": game.events.settler_loss_turns,
+            "earlySettlerLosses": game.events.early_settler_losses(),
             "secondFoundingOrder": game.events.second_founding_order,
             "interruptedFounders": game.events.interrupted_founders,
             "founderAttackers": game.events.founder_attackers,
             "secondCityTurn": game.events.second_city_turn,
+            "thirdCityTurn": game.events.third_city_turn,
             "condition": format!("{:?}", game.outcome.condition()),
             "verifiedCommands": game.verified_commands,
         })

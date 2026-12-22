@@ -114,19 +114,20 @@ fn visit_legal_move_candidates(
         .flat_map(PlayerUnitView::threatened_hexes)
         .copied()
         .collect::<std::collections::BTreeSet<_>>();
-    let known_opponents = snapshot
+    let mut known_opponents = snapshot
         .units()
         .iter()
         .filter(|unit| unit.owner_player_id() != recipient)
         .map(|unit| HexCoord::new(unit.col(), unit.row()))
-        .chain(
-            snapshot
-                .cities()
-                .iter()
-                .filter(|city| city.owner_player_id() != recipient)
-                .map(aonw_local_runtime::PlayerCityView::center),
-        )
         .collect::<Vec<_>>();
+    let cities_only = known_opponents.is_empty();
+    known_opponents.extend(
+        snapshot
+            .cities()
+            .iter()
+            .filter(|city| city.owner_player_id() != recipient)
+            .map(aonw_local_runtime::PlayerCityView::center),
+    );
     let revision = snapshot.stamp().revision.get();
     for unit in snapshot.units().iter().filter(|unit| {
         needs_destination(unit)
@@ -150,6 +151,7 @@ fn visit_legal_move_candidates(
         let RuntimeQueryResult::Reachable(reachable) = response else {
             unreachable!("reachable query returns reachable response")
         };
+        let founder = crate::strategy::is_founder(unit);
         for tile in reachable
             .tiles
             .iter()
@@ -160,10 +162,17 @@ fn visit_legal_move_candidates(
             {
                 continue;
             }
-            // Settlers with no planned site must not pursue a nearby army.
-            // A visible unit can recover movement at the next round boundary.
-            if crate::strategy::is_founder(unit)
-                && garrison::under_pressure(snapshot, tile.coordinate)
+            // Without a planned site the generic score approaches opponents.
+            // A remembered city alone gives no assurance its garrison has left.
+            if founder
+                && (garrison::under_pressure(snapshot, tile.coordinate)
+                    || (cities_only
+                        && approaches_hidden_city(
+                            snapshot,
+                            &known_opponents,
+                            origin,
+                            tile.coordinate,
+                        )))
             {
                 continue;
             }
@@ -193,6 +202,22 @@ fn visit_legal_move_candidates(
         }
     }
     Ok(())
+}
+
+fn approaches_hidden_city(
+    snapshot: &PlayerViewSnapshot,
+    cities: &[HexCoord],
+    origin: HexCoord,
+    target: HexCoord,
+) -> bool {
+    let fog = snapshot.fog();
+    fog.enabled()
+        && cities.iter().any(|city| {
+            let distance = city.distance_to(target);
+            distance <= 2
+                && distance < city.distance_to(origin)
+                && fog.visible_hexes().binary_search(city).is_err()
+        })
 }
 
 pub(crate) fn compare_move_requests(left: &MoveUnitRequest, right: &MoveUnitRequest) -> Ordering {

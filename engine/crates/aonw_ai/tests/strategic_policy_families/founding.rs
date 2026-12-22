@@ -209,3 +209,55 @@ fn contested_step(mobile: bool, visible: bool) -> HexCoord {
     assert!(plan.execute(&mut runtime).expect("move").is_accepted());
     request.target
 }
+
+#[test]
+fn fallback_keeps_a_settler_clear_of_an_unseen_garrison() {
+    use aonw_domain::FogVisibility::{Discovered, Hidden, Visible};
+
+    // The enemy city is at 0, a worker at 1 and our city at 5. Neither
+    // direction offers room for a new city. The last approach ends three hexes away.
+    let at = |col| HexCoord::new(col, 0);
+    for (origin, sight, see_worker, expected) in [
+        (3, Discovered, false, 4),
+        (3, Visible, false, 2),
+        (3, Hidden, false, 2),
+        (3, Discovered, true, 2),
+        (4, Discovered, false, 3),
+    ] {
+        let world = World::new("ai-policy-remembered-city", 6, 1);
+        let founder = unit("settler", &world.actor, UnitKind::Settler, at(origin))
+            .after_turn_movement_reset(MovementUnits::new(MovementUnits::PER_POINT));
+        let worker = unit("worker", &world.foreign, UnitKind::Worker, at(1));
+        let home = producing_city("home", &world.actor, at(5));
+        let rival = city("rival", &world.foreign, at(0));
+        let visible = (2..=5)
+            .map(at)
+            .chain((sight == Visible).then_some(at(0)))
+            .chain(see_worker.then_some(at(1)));
+        let known = (sight != Hidden).then_some(at(0));
+        let state = world
+            .state([founder, worker], [home, rival])
+            .with_fog_of_war(actor_fog(&world, known, visible))
+            .try_build()
+            .expect("state");
+        let mut runtime = LocalRuntime::default();
+        runtime
+            .open(OpenSession::from_state(
+                world.map,
+                world.rules,
+                state,
+                world.actor,
+            ))
+            .expect("open");
+        let plan = profiles::profiled_plan(&mut runtime, AiProfile::default());
+        let PlannedCommand::MoveUnit(request) = plan.command() else {
+            panic!("expected settler movement, got {:?}", plan.command())
+        };
+        assert_eq!(
+            request.target,
+            at(expected),
+            "origin={origin}, city={sight:?}, worker={see_worker}"
+        );
+        assert!(plan.execute(&mut runtime).expect("move").is_accepted());
+    }
+}
