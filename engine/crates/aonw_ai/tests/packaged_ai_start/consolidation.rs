@@ -87,14 +87,20 @@ fn observe(view: &PlayerViewSnapshot, turn: usize, id: &str, held: bool) -> Valu
         let size = city.visible_controlled_hexes().len() + 1;
         territory += size;
         let cover = initiative::cover(view, at);
-        let stationed = cover["guards"]
-            .as_array()
-            .expect("guards")
-            .contains(&json!([at.col(), at.row()]));
+        let guard = view
+            .units()
+            .iter()
+            .find(|unit| {
+                unit.owner_player_id() == actor
+                    && super::expansion::military(unit.kind())
+                    && unit.col() == at.col()
+                    && unit.row() == at.row()
+            })
+            .map(|unit| unit.id().as_str());
         let details = city.owned_details().expect("owner");
         cities.push(json!({
             "city":city.id().as_str(),"at":[at.col(),at.row()],
-            "centerGuard":stationed,"guards":cover["guards"],"patrols":cover["patrols"],
+            "centerGuard":guard.is_some(),"centerGuardId":guard,"guards":cover["guards"],"patrols":cover["patrols"],
             "tiles":size,"population":details.population(),
             "buildings":details.buildings().len(),"hp":city.hit_points(),
         }));
@@ -154,6 +160,7 @@ pub(super) struct Totals {
     claims: u64,
     gains: u32,
     losses: u32,
+    relief: super::relief::Totals,
     third: Cover,
     other: Cover,
 }
@@ -183,6 +190,7 @@ impl Totals {
             return;
         };
         self.founded += 1;
+        self.relief.record(city);
         self.attacks += u32::from(!city["firstAttack"].is_null());
         self.captures += u32::from(!city["firstCapture"].is_null());
         self.destroyed += u32::from(!city["destroyed"].is_null());
@@ -213,6 +221,7 @@ impl Totals {
             "founded":self.founded, "attacked":self.attacks, "captured":self.captures,
             "destroyed":self.destroyed, "claims":self.claims,
             "otherAttacked":self.other_attacks, "otherLost":self.other_losses,
+            "relief":self.relief.report(),
             "tenTurns": {
                 "complete":self.complete, "moreTerritory":self.gains, "lessTerritory":self.losses,
                 "thirdCityRounds":self.third.report(), "otherCityRounds":self.other.report(),

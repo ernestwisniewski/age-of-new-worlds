@@ -89,6 +89,7 @@ pub(super) fn chart(
 
 #[derive(Default)]
 struct Survey {
+    relief: Option<super::relief::Survey>,
     deployments: super::initiative::Deployments,
     starting_settlers: BTreeSet<UnitId>,
     by_seat: BTreeMap<String, Option<Value>>,
@@ -103,6 +104,9 @@ impl AiTurnDriver for Survey {
         command_budget: NonZeroU32,
         runtime_profile: AiRuntimeProfile,
     ) -> Result<AiTurnExecution, Box<str>> {
+        if let Some(relief) = &mut self.relief {
+            relief.observe(runtime);
+        }
         let result = if let Some(stops) = self.observe(runtime) {
             super::exits::play(
                 runtime,
@@ -228,11 +232,15 @@ pub(super) fn survey_duel(
     trace_stops: bool,
 ) -> (Finish, Value) {
     let mut survey = Survey {
+        relief: trace_stops.then(super::relief::Survey::default),
         trace_through: trace_stops.then_some(series.survey_through()),
         ..Survey::default()
     };
     let mut game = play_with_driver(map, TurnMode::Simultaneous, offset, series, &mut survey);
     game.events.deployments = survey.deployments;
+    if let Some(relief) = survey.relief {
+        relief.attach(&mut game.consolidation);
+    }
     assert_eq!(survey.by_seat.len(), 2);
     if trace_stops {
         for (seat, sample) in &mut survey.by_seat {
