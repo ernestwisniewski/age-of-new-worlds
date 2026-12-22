@@ -80,6 +80,7 @@ pub(super) struct Finish {
     pub(super) turn: u32,
     pub(super) outcome: GameOutcome,
     pub(super) events: DuelEvents,
+    pub(super) consolidation: Value,
     pub(super) verified_commands: u64,
 }
 
@@ -122,6 +123,7 @@ pub(super) fn play_with_driver(
         assert_eq!(mode, TurnMode::Simultaneous);
     }
     let mut access = Vec::new();
+    let mut history = super::consolidation::History::default();
     let mut events = DuelEvents::default();
     let rules = MatchRules::for_pace_profile(PaceProfile::Normal90);
     let limit = rules.victory().turn_limit().expect("score fallback");
@@ -142,6 +144,9 @@ pub(super) fn play_with_driver(
     for round in 1..=limit {
         stats.play_round(&mut runtime, &actors, human_first, &label, round, driver);
         let view = runtime.snapshot().expect("round end");
+        if matches!(series, Series::Paired { .. }) {
+            history.record(&runtime, &actors, &events);
+        }
         let terminal = view.outcome().is_terminal();
         // Reopening starts a new journal. Verify the entire current window
         // before a save or before the bounded recorder can evict a segment.
@@ -203,6 +208,7 @@ pub(super) fn play_with_driver(
         seed,
         turn: final_view.turn(),
         outcome: final_view.outcome().clone(),
+        consolidation: history.report(&events),
         events,
         verified_commands,
     }

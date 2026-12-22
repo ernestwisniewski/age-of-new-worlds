@@ -12,6 +12,8 @@ use aonw_domain::{
 };
 use aonw_local_runtime::{LocalRuntime, OpenSession};
 
+#[path = "packaged_ai_start/consolidation.rs"]
+mod consolidation;
 #[path = "packaged_ai_start/duel_events.rs"]
 mod duel_events;
 #[path = "packaged_ai_start/exits.rs"]

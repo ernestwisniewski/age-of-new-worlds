@@ -4,6 +4,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{Value, json};
 
+#[path = "duel_events/consolidation.rs"]
+mod consolidation;
 #[path = "duel_events/departure.rs"]
 mod departure;
 #[path = "duel_events/roster.rs"]
@@ -44,6 +46,7 @@ pub(super) struct DuelEvents {
     pub(super) first_settler_loss_turn: Option<u64>,
     pub(super) first_settler_loss_owner: Option<String>,
     pub(super) settler_loss_turns: BTreeMap<String, u64>,
+    consolidation: BTreeMap<String, consolidation::City>,
     capitals: BTreeMap<String, Capital>,
     roster: Roster,
     recruits: BTreeMap<String, departure::Recruit>,
@@ -110,6 +113,7 @@ impl DuelEvents {
         if let Some(expansion) = self.third.get_mut(owner) {
             expansion.third_city.get_or_insert_with(|| city.to_owned());
             self.third_city_turn.entry(owner.to_owned()).or_insert(turn);
+            self.track_third_city(owner, city, turn);
         } else if self.capitals.contains_key(owner) {
             self.third
                 .insert(owner.to_owned(), third_expansion::Milestones::new(city));
@@ -249,6 +253,7 @@ impl DuelEvents {
                     for recruit in self.recruits.values_mut() {
                         recruit.observe(event, turn);
                     }
+                    self.observe_city(event, turn);
                     self.roster.update(event, turn);
                     match event["type"].as_str() {
                         Some("cityFounded") => self.founding(event, turn),

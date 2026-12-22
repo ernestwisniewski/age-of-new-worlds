@@ -422,6 +422,7 @@ impl Totals {
             "secondCityTurn": game.events.second_city_turn,
             "thirdCityTurn": game.events.third_city_turn,
             "thirdExpansion": game.events.third_expansion(),
+            "consolidation":game.consolidation,
             "condition": format!("{:?}", game.outcome.condition()),
             "verifiedCommands": game.verified_commands,
         })

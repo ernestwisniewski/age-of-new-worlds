@@ -30,7 +30,7 @@ pub(super) struct Deployments {
     samples: Vec<(Queue, String, Value)>,
 }
 
-fn cover(view: &PlayerViewSnapshot, center: HexCoord) -> Value {
+pub(super) fn cover(view: &PlayerViewSnapshot, center: HexCoord) -> Value {
     let owner = view.recipient_player_id();
     let mut guards = Vec::new();
     let mut patrols = Vec::new();
