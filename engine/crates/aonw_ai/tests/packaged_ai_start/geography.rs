@@ -21,7 +21,7 @@ mod layout;
 
 const PLAYERS: [&str; 2] = ["player-1", "player-2"];
 
-fn positions(opening: Opening) -> [&'static str; 2] {
+pub(super) fn positions(opening: Opening) -> [&'static str; 2] {
     let mut seats = PLAYERS;
     if opening == Opening::SwapSeats {
         seats.reverse();

@@ -14,6 +14,7 @@ use serde_json::{Value, json};
 use super::{
     Opening, STARTER, expansion,
     full_matches::{Finish, Series, play_with_driver},
+    geography::positions,
     starter_order::check_rotations,
 };
 
@@ -177,24 +178,76 @@ fn compare_scouting() {
     }
 }
 
+#[derive(Default)]
+struct OrderTotals {
+    games: usize,
+    north_third: usize,
+    south_third: usize,
+    losses: usize,
+}
+
+impl OrderTotals {
+    fn record(&mut self, game: &Value, north: &str, south: &str) {
+        let by = |turn: &Value, limit| turn.as_u64().is_some_and(|t| t <= limit);
+        self.games += 1;
+        self.north_third += usize::from(by(&game["third"][north], 45));
+        self.south_third += usize::from(by(&game["third"][south], 45));
+        self.losses += usize::from(by(&game["loss"], 60));
+    }
+
+    fn summary(&self) -> Value {
+        json!({
+            "games":self.games, "northThirdBy45":self.north_third,
+            "southThirdBy45":self.south_third, "lossBy60":self.losses,
+        })
+    }
+}
+
 fn compare_worlds(worlds: &std::ops::Range<u64>) {
     check_rotations(STARTER, worlds.clone());
-    let mut batches = Vec::new();
-    for opening in [Opening::Authored, Opening::SwapSeats] {
-        for reverse in [false, true] {
+    let batches = [Opening::Authored, Opening::SwapSeats].map(|opening| {
+        let orders = [false, true].map(|reverse| {
             let offsets = worlds.clone();
-            batches.push(std::thread::spawn(move || {
+            std::thread::spawn(move || {
                 offsets
                     .map(|offset| report(offset, opening, reverse))
                     .collect::<Vec<_>>()
-            }));
+            })
+        });
+        (positions(opening), orders)
+    });
+    let mut pairs = 0;
+    let mut changed = 0;
+    let mut north_first = OrderTotals::default();
+    let mut south_first = OrderTotals::default();
+    for ([north, south], handles) in batches {
+        let [a, b] = handles.map(|handle| handle.join().expect("games"));
+        assert_eq!(a.len(), b.len());
+        for (left, right) in a.into_iter().zip(b) {
+            assert_eq!(left["seed"], right["seed"]);
+            assert_ne!(left["secondPlanner"], right["secondPlanner"]);
+            pairs += 1;
+            if left["expansion"][south]["secondCity"] != right["expansion"][south]["secondCity"] {
+                changed += 1;
+            }
+            for game in [left, right] {
+                println!("{game}");
+                if game["secondPlanner"] == north {
+                    south_first.record(&game, north, south);
+                } else {
+                    assert_eq!(game["secondPlanner"], south);
+                    north_first.record(&game, north, south);
+                }
+            }
         }
     }
-    for batch in batches {
-        for row in batch.join().expect("games") {
-            println!("{row}");
-        }
-    }
+    println!(
+        "{}",
+        json!({
+            "pairs":pairs, "southSecondCityChanges":changed,
+            "northFirst":north_first.summary(), "southFirst":south_first.summary(),
+        })
+    );
 }
 
 #[test]
