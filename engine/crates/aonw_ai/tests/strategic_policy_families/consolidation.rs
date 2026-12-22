@@ -129,6 +129,7 @@ enum Alert {
     Shared,
     SeparatePatrol,
     OlderDamaged,
+    Collection,
     NewestIntact,
     Occupied,
     Covered,
@@ -155,6 +156,7 @@ fn reserve_keeps_the_older_post_when_a_diversion_is_unnecessary_or_unsafe() {
     for alert in [
         Alert::SeparatePatrol,
         Alert::OlderDamaged,
+        Alert::Collection,
         Alert::NewestIntact,
         Alert::Occupied,
         Alert::Covered,
@@ -176,7 +178,10 @@ fn reserve_keeps_the_older_post_when_a_diversion_is_unnecessary_or_unsafe() {
 
 fn shared_patrol(alert: &Alert) -> LocalRuntime {
     let at = HexCoord::new;
-    let world = World::new("ai-policy-reinforcements", 10, 6);
+    let mut world = World::new("ai-policy-reinforcements", 10, 6);
+    if matches!(alert, Alert::Collection) {
+        super::victory::enable_cultural_victory(&mut world, 1);
+    }
     let actor = &world.actor;
     let mut reserve = unit("reserve", actor, UnitKind::Warrior, at(2, 3));
     if matches!(alert, Alert::OutOfReach) {
@@ -220,6 +225,13 @@ fn shared_patrol(alert: &Alert) -> LocalRuntime {
     let mut state = world
         .state(units, cities)
         .with_city_founding_order((!matches!(alert, Alert::MissingOrder)).then_some(order));
+    if matches!(alert, Alert::Collection) {
+        state = state.with_artifacts([WorldArtifact::new(
+            ArtifactId::new("mask").expect("artifact"),
+            WorldArtifactType::ProphetMask,
+            WorldArtifactLocation::Stored(CityId::new("older").expect("city")),
+        )]);
+    }
     if !matches!(alert, Alert::NoFog) {
         let hexes = (0..10).flat_map(|x| (0..6).map(move |y| at(x, y)));
         state = state.with_fog_of_war(actor_fog(&world, hexes.clone(), hexes));

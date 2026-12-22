@@ -44,14 +44,11 @@ pub(crate) fn assignments<'a>(
                 && progress.total_passable_hexes() > 0
                 && progress.missing_control_hexes() == 0
         });
-    let hold_collection = victory.cultural_enabled()
-        && victory.own_cultural().unique_stored_artifacts()
-            >= victory.cultural_required_artifacts();
     cities.retain(|city| {
-        only_city || hold_land || enemies.iter().any(|enemy| threatens(enemy, city.center()))
-            || (hold_collection && snapshot.artifacts().iter().any(|artifact| {
-                matches!(artifact.location(), PlayerArtifactLocationView::Stored(id) if id == city.id())
-            }))
+        only_city
+            || hold_land
+            || enemies.iter().any(|enemy| threatens(enemy, city.center()))
+            || protects_collection(snapshot, city)
     });
     // Preserve founding order for equal threats, including the first city.
     cities.sort_by_key(|city| {
@@ -71,6 +68,16 @@ pub(crate) fn assignments<'a>(
             .into_iter()
             .map(aonw_local_runtime::PlayerCityView::center),
     )
+}
+
+fn protects_collection(snapshot: &PlayerViewSnapshot, city: &PlayerCityView) -> bool {
+    let victory = snapshot.victory();
+    victory.cultural_enabled()
+        && victory.own_cultural().unique_stored_artifacts()
+            >= victory.cultural_required_artifacts()
+        && snapshot.artifacts().iter().any(|artifact| {
+            matches!(artifact.location(), PlayerArtifactLocationView::Stored(id) if id == city.id())
+        })
 }
 
 // A fortified defender can be pushed out of a city without losing its
@@ -168,10 +175,18 @@ pub(super) fn reinforcement(
         return None;
     }
     let actor = snapshot.recipient_player_id();
-    if snapshot.cities().iter().any(|c| {
-        c.owner_player_id() == actor
-            && (c.center() == position(unit) || (c.center() == post && c.hit_points().is_some()))
-    }) || snapshot.units().iter().any(|u| {
+    let mut cities = snapshot
+        .cities()
+        .iter()
+        .filter(|city| city.owner_player_id() == actor);
+    let older = cities.clone().find(|city| city.center() == post)?;
+    if older.hit_points().is_some()
+        || protects_collection(snapshot, older)
+        || cities.any(|city| city.center() == position(unit))
+    {
+        return None;
+    }
+    if snapshot.units().iter().any(|u| {
         position(u) == center
             || (u.owner_player_id() == actor
                 && is_military(u.kind())
