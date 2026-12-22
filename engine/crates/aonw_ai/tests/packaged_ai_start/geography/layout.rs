@@ -1,5 +1,9 @@
-use aonw_content::RulesetDefinition;
-use aonw_domain::{HexCoord, UnitKind};
+use std::collections::BTreeSet;
+
+use aonw_content::{MapDefinition, MovementCost, RulesetDefinition, terrain_entry_cost};
+use aonw_domain::{GameState, HexCoord, PlayerId, UnitKind, UnitMovementDomain};
+use aonw_engine::{CityPlanningQuery, DiplomacyPolicyQuery, EngineContext, GameEngine};
+use serde_json::{Value, json};
 
 use super::super::{Opening, STARTER, load_scenario};
 
@@ -67,4 +71,75 @@ fn the_two_starter_capitals_leave_room_for_at_most_three_other_centers() {
     let distances = |site| [first, east, second, west].map(|center| center.distance_to(site));
     assert_eq!(distances(remaining[0]), [5, 6, 3, 3]);
     assert_eq!(distances(remaining[1]), [6, 6, 3, 4]);
+}
+
+// A static upper bound on land access from either friendly city. Ignore
+// units, movement points and threats. Never enter a foreign center, even
+// in the comparison that permits crossing the surrounding territory.
+pub(super) fn access(state: &GameState, map: &MapDefinition, player: &PlayerId) -> Value {
+    let context = EngineContext::canonical(player, map, RulesetDefinition::standard());
+    let sites = GameEngine::city_planning(
+        state,
+        context,
+        CityPlanningQuery::new(state.revision().get()),
+    )
+    .expect("charted sites")
+    .city_sites;
+    let mut terrain = map
+        .tiles()
+        .iter()
+        .filter(|tile| terrain_entry_cost(tile, UnitMovementDomain::Land) != MovementCost::Blocked)
+        .map(aonw_content::TileDefinition::coordinate)
+        .collect::<BTreeSet<_>>();
+    let mut origins = Vec::new();
+    let mut closed = BTreeSet::new();
+    for city in state.cities() {
+        if city.owner_player_id() == player {
+            origins.push(city.center());
+            continue;
+        }
+        terrain.remove(&city.center());
+        let access = DiplomacyPolicyQuery::between(state, player, city.owner_player_id())
+            .expect("participants");
+        if !access.can_enter_territory() {
+            closed.extend(city.controlled_hexes().iter().copied());
+        }
+    }
+    let allowed = terrain.difference(&closed).copied().collect();
+    let blocked = closed
+        .intersection(&terrain)
+        .map(|h| [h.col(), h.row()])
+        .collect::<Vec<_>>();
+    json!({
+        "sites": sites.len(), "closed": blocked,
+        "throughTerritory": connected_sites(terrain, &origins, &sites),
+        "currentBorders": connected_sites(allowed, &origins, &sites),
+    })
+}
+
+fn connected_sites(
+    mut land: BTreeSet<HexCoord>,
+    origins: &[HexCoord],
+    sites: &[HexCoord],
+) -> usize {
+    let mut frontier = origins.to_vec();
+    let mut reachable = 0;
+    while let Some(at) = frontier.pop() {
+        if land.remove(&at) {
+            reachable += usize::from(sites.contains(&at));
+            frontier.extend(at.neighbors().filter(|n| land.contains(n)));
+        }
+    }
+    reachable
+}
+
+#[test]
+fn the_last_crossing_connects_both_settlement_sites_to_either_city() {
+    let at = |row| HexCoord::new(1, row);
+    let mut land = (0..=7).map(at).collect::<BTreeSet<_>>();
+    let origins = [at(0), at(1)];
+    let sites = [at(6), at(7)];
+    assert_eq!(connected_sites(land.clone(), &origins, &sites), 2);
+    land.remove(&at(4));
+    assert_eq!(connected_sites(land, &origins, &sites), 0);
 }

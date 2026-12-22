@@ -54,12 +54,17 @@ pub(super) enum Series {
         opening: Opening,
         swap_countries: bool,
         reverse_order: bool,
+    },
+    Geography {
+        opening: Opening,
+        reverse_order: bool,
         chart_after: Option<u32>,
     },
 }
 
 pub(super) struct Finish {
     pub(super) initial: SessionStamp,
+    pub(super) access: Vec<Value>,
     pub(super) last_actor: PlayerId,
     pub(super) seed: u64,
     pub(super) turn: u32,
@@ -96,12 +101,17 @@ pub(super) fn play_with_driver(
             opening,
             swap_countries,
             reverse_order,
+        } => (false, opening, swap_countries, reverse_order),
+        Series::Geography {
+            opening,
+            reverse_order,
             ..
-        } => {
-            assert_eq!(mode, TurnMode::Simultaneous);
-            (false, opening, swap_countries, reverse_order)
-        }
+        } => (false, opening, false, reverse_order),
     };
+    if !matches!(series, Series::Standard { .. }) {
+        assert_eq!(mode, TurnMode::Simultaneous);
+    }
+    let mut access = Vec::new();
     let mut events = DuelEvents::default();
     let rules = MatchRules::for_pace_profile(PaceProfile::Normal90);
     let limit = rules.victory().turn_limit().expect("score fallback");
@@ -126,10 +136,17 @@ pub(super) fn play_with_driver(
         // Reopening starts a new journal. Verify the entire current window
         // before a save or before the bounded recorder can evict a segment.
         let pending = stats.commands - verified_commands;
-        let chart = matches!(series, Series::Paired { chart_after: Some(at), .. } if at == round);
+        let chart = if let Series::Geography { chart_after, .. } = series {
+            if round <= 45 {
+                super::geography::record_access(&mut access, &runtime, &map, opening, round);
+            }
+            chart_after == Some(round)
+        } else {
+            false
+        };
         if chart || terminal || matches!(round, 15 | 90) || pending >= 2_048 {
             let replay = verify_replay(&runtime, &map, pending, &label);
-            if matches!(series, Series::Paired { .. }) {
+            if !matches!(series, Series::Standard { .. }) {
                 events.record(&replay);
             }
             verified_commands = stats.commands;
@@ -171,6 +188,7 @@ pub(super) fn play_with_driver(
     assert_eq!(verified_commands, stats.commands, "{label}");
     Finish {
         initial,
+        access,
         last_actor: (*actors.last().expect("participants")).clone(),
         seed,
         turn: final_view.turn(),

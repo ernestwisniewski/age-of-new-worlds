@@ -221,7 +221,6 @@ fn run_batch(trial: Trial, reverse_order: bool) -> Vec<(SessionStamp, Value)> {
         opening: opening(trial),
         swap_countries: false,
         reverse_order,
-        chart_after: None,
     };
     (0..10)
         .map(|offset| {

@@ -117,7 +117,6 @@ fn compare_orders(
                         opening,
                         swap_countries,
                         reverse_order,
-                        chart_after: None,
                     };
                     offsets
                         .map(|offset| survey_duel(duel, offset, series, trace_stops))

@@ -19,6 +19,14 @@ mod layout;
 
 const PLAYERS: [&str; 2] = ["player-1", "player-2"];
 
+fn positions(opening: Opening) -> [&'static str; 2] {
+    let mut seats = PLAYERS;
+    if opening == Opening::SwapSeats {
+        seats.reverse();
+    }
+    seats
+}
+
 pub(super) fn second_round(events: &DuelEvents) -> Option<u32> {
     let second = &events.second_city_turn;
     let round = second.get(PLAYERS[0])?.max(second.get(PLAYERS[1])?);
@@ -54,6 +62,32 @@ pub(super) fn discover_map(runtime: &mut LocalRuntime, map: &MapDefinition) {
     )
     .with_event_offset(save.event_offset);
     runtime.open(request).expect("open charted state");
+}
+
+// Observe the same physical frontier in both arms. Chart a private copy for
+// this calculation only. Never pass the result to the production planner.
+pub(super) fn record_access(
+    changes: &mut Vec<Value>,
+    runtime: &LocalRuntime,
+    map: &MapDefinition,
+    opening: Opening,
+    round: u32,
+) {
+    let input = runtime.export_save_json().expect("map checkpoint");
+    let save = SaveGameDto::from_json(&input).expect("canonical save");
+    let state = decode_game_state(save.state).expect("state");
+    let full = chart(&state, map, &PLAYERS, Area::WholeMap);
+    let seats = positions(opening);
+    let [first, second] = seats.map(|id| {
+        let actor = PlayerId::new(id.to_owned()).expect("player");
+        layout::access(&full, map, &actor)
+    });
+    if changes
+        .last()
+        .is_none_or(|last| last["first"] != first || last["second"] != second)
+    {
+        changes.push(json!({"round":round, "first":first,"second":second}));
+    }
 }
 
 // Stops are observations before planning. An accepted order also catches
@@ -102,6 +136,7 @@ fn position(game: &Finish, sample: &Value, player: &str) -> Value {
 
 fn result(game: &Finish, sample: &Value, seats: [&str; 2]) -> Value {
     json!({
+        "access":game.access,
         "first":position(game,sample,seats[0]),"second":position(game,sample,seats[1]),
         "verifiedCommands":game.verified_commands, "turn":game.turn,
         "winner":game.outcome.winner_player_id().map(aonw_domain::PlayerId::as_str)
@@ -109,17 +144,13 @@ fn result(game: &Finish, sample: &Value, seats: [&str; 2]) -> Value {
 }
 
 fn comparison(opening: Opening, reverse_order: bool, offset: u64) -> Value {
-    let series = |chart_after| Series::Paired {
+    let series = |chart_after| Series::Geography {
         opening,
-        swap_countries: false,
         reverse_order,
         chart_after,
     };
     let (base, stops) = survey_duel(STARTER, offset, series(None), true);
-    let mut seats = PLAYERS;
-    if opening == Opening::SwapSeats {
-        seats.reverse();
-    }
+    let seats = positions(opening);
     let mut pair = json!({
         "seed":base.seed,"swappedStarts":opening==Opening::SwapSeats,"secondPlanner":base.last_actor.as_str(),
         "secondCityTurn":base.events.second_city_turn,
@@ -142,6 +173,15 @@ fn comparison(opening: Opening, reverse_order: bool, offset: u64) -> Value {
     assert_eq!(
         base.events.second_city_turn,
         charted.events.second_city_turn
+    );
+    // Discovery takes place after the access sample for this round.
+    let prefix = |g: &Finish| {
+        g.access
+            .partition_point(|entry| entry["round"].as_u64().expect("round") <= u64::from(round))
+    };
+    assert_eq!(
+        base.access[..prefix(&base)],
+        charted.access[..prefix(&charted)]
     );
     let charted = result(&charted, &observed, seats);
     for position in ["first", "second"] {
@@ -171,14 +211,19 @@ fn compare_discovery() {
         })
         .collect::<Vec<_>>();
     let mut pairs = 0;
+    let mut skipped = 0;
     for batch in batches {
         for row in batch.join().expect("paired games") {
-            pairs += u32::from(!row["charted"].is_null());
+            if row["charted"].is_null() {
+                skipped += 1;
+            } else {
+                pairs += 1;
+            }
             println!("{row}");
         }
     }
     assert!(pairs > 0);
-    println!("{}", json!({"paired":pairs,"skipped":160-pairs}));
+    println!("{}", json!({"paired":pairs,"skipped":skipped}));
 }
 
 #[test]
