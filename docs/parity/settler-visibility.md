@@ -146,9 +146,8 @@ The five-map suite covered 13,172 AI turns. Its busiest turn used 23 of
 domination. The five observer games ended four times on score and once
 on domination.
 
-## Next comparison
+## Follow-up
 
-On fresh seeds, record when each capital starts and completes its first
-worker and settler, then compare the city sites still available to the
-slower side. A useful policy should reduce early settler casualties
-without leaving the later starter unable to expand.
+The [capital production trials](capital-openings.md) paired production
+timing with the first additional settler's options on 40 fresh worlds.
+They also repeated these discovery trials after the capital policy changed.
