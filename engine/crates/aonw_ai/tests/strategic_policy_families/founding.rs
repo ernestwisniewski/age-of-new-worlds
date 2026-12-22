@@ -68,10 +68,10 @@ fn founding_tiles(discovered: bool, river: bool) -> Box<[HexCoord]> {
 fn second_city_ranks_a_known_ring_away_from_foreign_cities() {
     let at = |col, row| HexCoord::new(col, row);
     let rich = at(5, 1);
-    let found = |rival: bool, hidden: bool| {
+    let found = |rival: Option<i32>, hidden: bool| {
         let id = "ai-second-city-territory";
-        let mut world = World::new(id, 8, 3);
-        let coords = (0..8).flat_map(|x| (0..3).map(move |y| at(x, y)));
+        let mut world = World::new(id, 9, 3);
+        let coords = (0..9).flat_map(|x| (0..3).map(move |y| at(x, y)));
         let tiles = coords.clone().map(|hex| {
             let mut tags = vec![TerrainType::Grassland];
             if hex == rich {
@@ -80,12 +80,12 @@ fn second_city_ranks_a_known_ring_away_from_foreign_cities() {
             TileDefinition::try_new_for_simulation(hex, tags, vec![], 0).expect("tile")
         });
         world.map =
-            MapDefinition::try_new(id, GridLayout::OddQFlatTop, 8, 3, tiles.collect(), vec![])
+            MapDefinition::try_new(id, GridLayout::OddQFlatTop, 9, 3, tiles.collect(), vec![])
                 .expect("map");
         let known = coords.filter(|&hex| !hidden || hex != rich);
         let capital = producing_city("home", &world.actor, at(0, 1));
-        let cities =
-            std::iter::once(capital).chain(rival.then(|| city("rival", &world.foreign, at(7, 1))));
+        let cities = std::iter::once(capital)
+            .chain(rival.map(|col| city("rival", &world.foreign, at(col, 1))));
         let founder = unit("settler", &world.actor, UnitKind::Settler, at(4, 1));
         let state = world
             .state([founder], cities)
@@ -108,9 +108,48 @@ fn second_city_ranks_a_known_ring_away_from_foreign_cities() {
         assert!(plan.execute(&mut runtime).expect("found").is_accepted());
         request.controlled_hexes.clone()
     };
-    assert!(found(false, false).contains(&rich));
-    assert!(!found(true, false).contains(&rich));
-    assert!(!found(false, true).contains(&rich));
+    assert!(found(Some(8), false).contains(&rich));
+    assert!(!found(None, false).contains(&rich));
+    assert!(!found(Some(7), false).contains(&rich));
+    assert!(!found(Some(8), true).contains(&rich));
+}
+
+#[test]
+fn the_third_city_can_use_a_reachable_site_with_three_free_neighbors() {
+    let world = World::new("ai-policy-last-pocket", 7, 2);
+    let at = |col| HexCoord::new(col, 1);
+    let capital = producing_city("home", &world.actor, at(0));
+    let outpost = producing_city("outpost", &world.actor, at(3));
+    let settler = unit("settler", &world.actor, UnitKind::Settler, at(4))
+        .after_turn_movement_reset(MovementUnits::new(2 * MovementUnits::PER_POINT));
+    let state = world
+        .state([settler], [capital, outpost])
+        .try_build()
+        .expect("state");
+    let mut runtime = LocalRuntime::default();
+    runtime
+        .open(OpenSession::from_state(
+            world.map,
+            world.rules,
+            state,
+            world.actor,
+        ))
+        .expect("open");
+    let plan = profiles::profiled_plan(&mut runtime, AiProfile::default());
+    let PlannedCommand::MoveUnit(request) = plan.command() else {
+        panic!("expected a move to the remaining site")
+    };
+    assert_eq!(request.target, at(6));
+    assert!(plan.execute(&mut runtime).expect("move").is_accepted());
+    let found = profiles::profiled_plan(&mut runtime, AiProfile::default());
+    let PlannedCommand::FoundCity(request) = found.command() else {
+        panic!("expected founding")
+    };
+    assert_eq!(
+        request.controlled_hexes.as_ref(),
+        [HexCoord::new(5, 0), at(5)]
+    );
+    assert!(found.execute(&mut runtime).expect("found").is_accepted());
 }
 
 #[test]

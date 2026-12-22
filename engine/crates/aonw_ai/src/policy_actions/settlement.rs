@@ -43,18 +43,22 @@ pub(super) fn capital_tile(
     Ok(preferred)
 }
 
-// A second city away from rival settlements can work the best tiles
-// of its initial ring immediately. Do not rank any undiscovered yields.
+// Rank the first ring of the second city only when we can see a
+// rival settlement and the nearest one is more than three hexes away.
+// An unexplored frontier keeps the usual coordinate order.
 pub(super) fn open_ring(
     snapshot: &PlayerViewSnapshot,
     options: &aonw_engine::CityFoundingOptions,
 ) -> bool {
     let fog = snapshot.fog();
+    let nearest = snapshot
+        .cities()
+        .iter()
+        .filter(|city| city.owner_player_id() != snapshot.recipient_player_id())
+        .map(|city| city.center().distance_to(options.center()))
+        .min();
     options.selected_controlled_hexes().is_empty()
-        && !snapshot.cities().iter().any(|city| {
-            city.owner_player_id() != snapshot.recipient_player_id()
-                && city.center().distance_to(options.center()) <= 3
-        })
+        && nearest.is_some_and(|distance| distance > 3)
         && (!fog.enabled()
             || options
                 .available_controlled_hexes()
@@ -107,8 +111,6 @@ pub(super) fn movement(
                 .iter()
                 .any(|unit| HexCoord::new(unit.col(), unit.row()) == hex)
     };
-    // The usual approach requires a full ring on longer trips.
-    // Nearby sites can be missing one neighbor.
     let fog = snapshot.fog();
     let no_site = planning.city_sites.is_empty();
     let city_count = snapshot
@@ -116,6 +118,9 @@ pub(super) fn movement(
         .iter()
         .filter(|city| city.owner_player_id() == snapshot.recipient_player_id())
         .count();
+    // Later settlers can use a small site with room for the first two
+    // claims and one more tile to grow. Only accept it on arrival this turn.
+    let minimum_space = if city_count >= 2 { 3 } else { 5 };
     for unit in founders {
         let origin = HexCoord::new(unit.col(), unit.row());
         let mut sites = planning
@@ -123,7 +128,7 @@ pub(super) fn movement(
             .iter()
             .copied()
             .map(|hex| (hex, neighbor_count(hex, &planning.growth_tiles)))
-            .filter(|&(hex, space)| space >= 5 && usable(hex))
+            .filter(|&(hex, space)| space >= minimum_space && usable(hex))
             .peekable();
         let in_danger = no_site && exposed(origin);
         // The first expansion can depend on the settler discovering a site.
@@ -187,7 +192,7 @@ fn approach<'a>(
     let (site, _) = sites
         .clone()
         .filter(|&(site, space)| {
-            if space == 5 {
+            if space < 6 {
                 return steps.iter().any(|tile| tile.coordinate == site);
             }
             steps
@@ -350,6 +355,27 @@ mod tests {
         assert_eq!(choose(Some(&known), &moves[..1]), Some(moves[0].coordinate));
         // The edge is still nearby, but the original site is no longer crowded.
         assert_eq!(choose(Some(&known[1..]), &moves), Some(moves[0].coordinate));
+    }
+
+    #[test]
+    fn small_sites_require_arrival_this_turn_and_yield_to_more_space() {
+        let origin = HexCoord::new(0, 1);
+        let moves = [step(1, 1), step(2, 2)];
+        let small = (moves[0].coordinate, 3);
+        let large = (HexCoord::new(3, 1), 6);
+        assert_eq!(
+            approach(origin, [small, large].into_iter(), moves.iter(), None),
+            Some(moves[1].coordinate)
+        );
+        let distant = (large.0, 4);
+        assert_eq!(
+            approach(origin, [distant].into_iter(), moves.iter(), None),
+            None
+        );
+        assert_eq!(
+            approach(origin, [distant, small].into_iter(), moves.iter(), None),
+            Some(moves[0].coordinate)
+        );
     }
 
     #[test]
