@@ -2,7 +2,8 @@ use aonw_domain::{CityProductionTarget, HexCoord, UnitKind};
 use aonw_engine::CityPlanning;
 use aonw_local_runtime::{PlayerViewSnapshot, ReachableTileView};
 
-use super::{clear_of_rivals, is_founder, neighbor_count, occupied};
+use super::{clear_of_rivals, friendly_ground, is_founder, neighbor_count, occupied};
+use crate::strategy::is_military;
 
 // While the capital trains a worker, the next few moves can reveal more of
 // the frontier. Avoid racing a rival to an incompletely surveyed site.
@@ -62,6 +63,42 @@ pub(super) fn coverage(at: HexCoord, alternatives: &[HexCoord]) -> usize {
         .iter()
         .filter(|&&site| at.distance_to(site) <= 2)
         .count()
+}
+
+// A patrol just outside the exclusion radius can still close in before
+// the next turn. With no frontier to survey, take a free friendly exit
+// only if it increases the distance to the nearest visible patrol.
+pub(super) fn safer_ground<'a>(
+    snapshot: &PlayerViewSnapshot,
+    origin: HexCoord,
+    steps: impl Iterator<Item = &'a ReachableTileView>,
+) -> Option<HexCoord> {
+    let actor = snapshot.recipient_player_id();
+    let distance = |at: HexCoord| {
+        snapshot
+            .units()
+            .iter()
+            .filter(|u| u.owner_player_id() != actor && is_military(u.kind()))
+            .map(|u| at.distance_to(HexCoord::new(u.col(), u.row())))
+            .min()
+    };
+    let current = distance(origin)?;
+    if current != 3 {
+        return None;
+    }
+    steps
+        .filter(|tile| {
+            let at = tile.coordinate;
+            friendly_ground(snapshot, at)
+                && !occupied(snapshot, at)
+                && clear_of_rivals(snapshot, at)
+        })
+        .filter_map(|tile| {
+            let next = distance(tile.coordinate)?;
+            (next > current).then_some((std::cmp::Reverse(next), tile.cost, tile.coordinate))
+        })
+        .min()
+        .map(|(_, _, at)| at)
 }
 
 // Leave shelter only for a safe, visible opening on unclaimed land.

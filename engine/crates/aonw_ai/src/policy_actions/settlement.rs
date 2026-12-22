@@ -154,7 +154,9 @@ pub(super) fn movement(
         } else if contested {
             regroup(snapshot, steps, origin, &[])
         } else if survey {
-            scouting::frontier(snapshot, origin, &planning.growth_tiles, steps)
+            scouting::frontier(snapshot, origin, &planning.growth_tiles, steps).or_else(|| {
+                scouting::safer_ground(snapshot, origin, safe_steps(snapshot, &reachable.tiles))
+            })
         } else if let Some(site) = small_site {
             scouting::toward_site(snapshot, origin, site, steps)
         } else if !alternatives.is_empty() {
