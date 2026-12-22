@@ -22,6 +22,8 @@ mod expansion;
 mod full_matches;
 #[path = "packaged_ai_start/geography.rs"]
 mod geography;
+#[path = "packaged_ai_start/initiative.rs"]
+mod initiative;
 #[path = "packaged_ai_start/scouting.rs"]
 mod scouting;
 #[path = "packaged_ai_start/settler_visibility.rs"]

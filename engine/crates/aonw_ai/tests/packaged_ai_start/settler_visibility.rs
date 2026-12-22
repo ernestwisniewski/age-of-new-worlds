@@ -89,6 +89,7 @@ pub(super) fn chart(
 
 #[derive(Default)]
 struct Survey {
+    deployments: super::initiative::Deployments,
     starting_settlers: BTreeSet<UnitId>,
     by_seat: BTreeMap<String, Option<Value>>,
     trace_through: Option<u32>,
@@ -139,6 +140,9 @@ impl Survey {
         }
         let view = runtime.snapshot().expect("planner's view");
         self.trace_through = self.trace_through.filter(|&limit| view.turn() <= limit);
+        if self.trace_through.is_some_and(|limit| limit >= 45) {
+            self.deployments.observe(runtime, &view);
+        }
         let actor = view.recipient_player_id();
         let settlers = view
             .units()
@@ -227,7 +231,8 @@ pub(super) fn survey_duel(
         trace_through: trace_stops.then_some(series.survey_through()),
         ..Survey::default()
     };
-    let game = play_with_driver(map, TurnMode::Simultaneous, offset, series, &mut survey);
+    let mut game = play_with_driver(map, TurnMode::Simultaneous, offset, series, &mut survey);
+    game.events.deployments = survey.deployments;
     assert_eq!(survey.by_seat.len(), 2);
     if trace_stops {
         for (seat, sample) in &mut survey.by_seat {

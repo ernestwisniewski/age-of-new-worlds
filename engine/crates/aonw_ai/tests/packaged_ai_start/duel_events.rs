@@ -26,6 +26,7 @@ struct Capital {
 
 #[derive(Default)]
 pub(super) struct DuelEvents {
+    pub(super) deployments: super::initiative::Deployments,
     // A movement and a founding order can share the same turn.
     pub(super) settler_moves: BTreeMap<String, BTreeSet<u64>>,
     pub(super) founding_orders: BTreeMap<String, BTreeSet<u64>>,
@@ -60,7 +61,11 @@ impl DuelEvents {
     pub(super) fn departures_after_second_city(&self, settlers: &Value) -> Value {
         self.recruits
             .iter()
-            .map(|(owner, recruit)| (owner, recruit.report(&settlers[owner]["thirdStops"])))
+            .map(|(owner, recruit)| {
+                let mut report = recruit.report(&settlers[owner]["thirdStops"]);
+                self.deployments.attach(owner, &mut report);
+                (owner, report)
+            })
             .collect()
     }
 
@@ -220,6 +225,9 @@ impl DuelEvents {
             for entry in segment["entries"].as_array().expect("entries") {
                 if entry["result"]["accepted"] != true {
                     continue;
+                }
+                for (owner, recruit) in &mut self.recruits {
+                    recruit.accepted_order(owner, entry, turn);
                 }
                 let command = &entry["record"]["command"];
                 let first_attack = self.first_attacker.is_none() && command["type"] == "attackHex";
