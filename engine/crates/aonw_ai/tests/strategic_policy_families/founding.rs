@@ -136,3 +136,76 @@ fn step(
     assert!(plan.execute(&mut runtime).expect("move").is_accepted());
     (request.target, runtime)
 }
+
+#[test]
+fn an_adjacent_mobile_settler_prompts_a_step_back_on_visible_friendly_ground() {
+    let field = HexCoord::new(1, 2);
+    assert_eq!(contested_step(true, true), field);
+    assert_ne!(contested_step(false, true), field);
+    assert_ne!(contested_step(true, false), field);
+}
+
+fn contested_step(mobile: bool, visible: bool) -> HexCoord {
+    let world = World::new("ai-policy-contested-ground", 4, 3);
+    let center = HexCoord::new(1, 1);
+    let field = HexCoord::new(1, 2);
+    let city = City::builder(
+        CityId::new("home").expect("id"),
+        world.actor.clone(),
+        "home",
+        center,
+    )
+    .with_controlled_hexes([field])
+    .with_production(
+        Some(
+            CityProductionQueue::try_new(
+                CityProductionTarget::Building(CityBuildingType::Granary),
+                0,
+                StrategicResourceStockpile::default(),
+            )
+            .expect("queue"),
+        ),
+        0,
+    )
+    .build()
+    .expect("home");
+    let guard = unit("guard", &world.actor, UnitKind::Warrior, center);
+    let settler = unit(
+        "settler",
+        &world.actor,
+        UnitKind::Settler,
+        HexCoord::new(2, 1),
+    );
+    let rival = unit(
+        "rival",
+        &world.foreign,
+        UnitKind::Settler,
+        HexCoord::new(3, 1),
+    )
+    .after_turn_movement_reset(MovementUnits::new(
+        u32::from(mobile) * MovementUnits::PER_POINT,
+    ));
+    let known = world.map.tiles().iter().map(TileDefinition::coordinate);
+    let sight = known.clone().filter(|&hex| visible || hex != field);
+    let state = world
+        .state([guard, settler, rival], [city])
+        .with_fog_of_war(actor_fog(&world, known, sight))
+        .try_build()
+        .expect("state");
+    let mut runtime = LocalRuntime::default();
+    runtime
+        .open(OpenSession::from_state(
+            world.map,
+            world.rules,
+            state,
+            world.actor,
+        ))
+        .expect("open");
+    let plan = profiles::profiled_plan(&mut runtime, AiProfile::default());
+    let PlannedCommand::MoveUnit(request) = plan.command() else {
+        panic!("expected settler movement, got {:?}", plan.command())
+    };
+    assert_eq!(request.unit_id.as_str(), "settler");
+    assert!(plan.execute(&mut runtime).expect("move").is_accepted());
+    request.target
+}

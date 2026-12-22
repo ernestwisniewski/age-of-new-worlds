@@ -478,6 +478,7 @@ fn tracing_expansion_preserves_the_commands_and_readiness_sample() {
     let (baseline, first, absent) = run(false);
     let (traced, mut sample, pending) = run(true);
     assert!(absent.is_null());
+    assert_eq!(pending["turn"], 18);
     assert_eq!(pending["at"], json!([5, 1]));
     assert!(pending["visibleEnemies"].is_array());
     assert!(sample["pending"].is_null());
