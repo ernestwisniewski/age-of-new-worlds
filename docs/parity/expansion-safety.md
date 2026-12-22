@@ -108,7 +108,10 @@ rotation games and 31 of 40 validation games. Neither sample had a
 settler loss by turn 30. The Starter results do not establish balance
 on other maps.
 
-## Next comparison
+## Follow-up
+
+The [founder protection trials](founder-protection.md) repeat the
+comparison below and test both routes on 40 more worlds.
 
 Start with Starter seed 1503 in both orders. Record what the settler
 can see immediately after moving and which enemy can still act before

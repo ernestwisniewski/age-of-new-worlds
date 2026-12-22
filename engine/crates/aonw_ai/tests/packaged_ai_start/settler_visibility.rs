@@ -105,13 +105,20 @@ impl AiTurnDriver for Survey {
         runtime_profile: AiRuntimeProfile,
     ) -> Result<AiTurnExecution, Box<str>> {
         self.observe(runtime);
-        AiTurnDriver::play_turn(
+        let result = AiTurnDriver::play_turn(
             &mut StrategicPlanner,
             runtime,
             configuration,
             command_budget,
             runtime_profile,
-        )
+        )?;
+        if self.trace_stops {
+            let view = runtime.snapshot().expect("after submission");
+            if let Some(Some(sample)) = self.by_seat.get_mut(view.recipient_player_id().as_str()) {
+                super::expansion::observe_pending(&view, sample);
+            }
+        }
+        Ok(result)
     }
 }
 
@@ -437,12 +444,13 @@ fn survey_skips_the_initial_settler_and_records_the_first_ready_turn_once() {
 fn tracing_expansion_preserves_the_commands_and_readiness_sample() {
     let identity = duel();
     let run = |trace_stops| {
-        let (mut runtime, _, _) = open_game(STARTER.0, STARTER.1, &identity, 0, Opening::Authored);
+        let (mut runtime, _, _) =
+            open_game(STARTER.0, STARTER.1, &identity, 502, Opening::Authored);
         let mut survey = Survey {
             trace_stops,
             ..Survey::default()
         };
-        for _ in 0..15 {
+        for _ in 0..20 {
             for seat in identity.participants() {
                 runtime
                     .advance_ai_turn(
@@ -459,10 +467,21 @@ fn tracing_expansion_preserves_the_commands_and_readiness_sample() {
             .remove("player-2")
             .flatten()
             .expect("ready settler");
-        (runtime.export_replay_json().expect("replay"), sample)
+        let pending =
+            survey.by_seat["player-1"].as_ref().expect("first planner")["pending"].clone();
+        (
+            runtime.export_replay_json().expect("replay"),
+            sample,
+            pending,
+        )
     };
-    let (baseline, first) = run(false);
-    let (traced, mut sample) = run(true);
+    let (baseline, first, absent) = run(false);
+    let (traced, mut sample, pending) = run(true);
+    assert!(absent.is_null());
+    assert_eq!(pending["turn"], 18);
+    assert_eq!(pending["at"], json!([5, 1]));
+    assert!(pending["visibleEnemies"].is_array());
+    assert!(sample["pending"].is_null());
     assert_eq!(baseline, traced);
     let stops = sample
         .as_object_mut()

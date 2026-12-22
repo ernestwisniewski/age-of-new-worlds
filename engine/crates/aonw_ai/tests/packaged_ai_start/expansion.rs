@@ -1,5 +1,5 @@
-//! Start-of-planning stops for additional settlers. A move can be followed by
-//! a founding order in the same turn, which is tracked by the replay instead.
+//! Observe additional settlers before planning and pending city sites after
+//! submission. The replay determines whether an order succeeded.
 
 use aonw_domain::{HexCoord, UnitKind};
 use aonw_engine::{CanonicalQueryError, CommandRejectionCode as Rejection};
@@ -93,4 +93,40 @@ pub(super) fn observe(
         "canFound":can_found, "underAttack":exposed(origin), "nearestPatrol":nearest(origin),
         "visibleSites":sites, "blockedSites":blocked,
     })
+}
+
+// The first planner can still see a pending order after submitting.
+// The last planner settles the round immediately, leaving no such window.
+pub(super) fn observe_pending(view: &PlayerViewSnapshot, sample: &mut Value) {
+    let actor = view.recipient_player_id();
+    if !sample["pending"].is_null()
+        || !view
+            .cities()
+            .iter()
+            .any(|city| city.owner_player_id() == actor)
+    {
+        return;
+    }
+    let Some((founder, center)) = view.units().iter().find_map(|unit| {
+        let job = unit.owned_details()?.activity().city_founding_job()?;
+        Some((unit.id(), job.center()))
+    }) else {
+        return;
+    };
+    let enemies = view
+        .units()
+        .iter()
+        .filter(|unit| unit.owner_player_id() != actor)
+        .map(|unit| {
+            json!({
+                "unit":unit.id().as_str(), "at":[unit.col(),unit.row()],
+                "movement":unit.movement_units(),
+                "threatensCenter":unit.threatened_hexes().contains(&center),
+            })
+        })
+        .collect::<Vec<_>>();
+    sample["pending"] = json!({
+        "turn":view.turn(), "unit":founder.as_str(), "at":[center.col(),center.row()],
+        "visibleEnemies":enemies,
+    });
 }

@@ -62,8 +62,25 @@ The AI screens both the site and this turn's destination for reported
 attack range and for visible military units within two hexes. A patrol
 that has spent its movement can recover before the founder acts again.
 An intermediate tile on a multi-hex move can still be exposed.
-Ordinary fallback movement also avoids those threats but can lead into
-unexplored terrain. The [Starter discovery trials](../parity/settler-visibility.md)
+
+When the planning query returns no city sites, the AI checks two
+situations before falling back to ordinary movement.
+
+- Outside the danger area, a visible adjacent rival settler with
+  movement left prompts the founder to regroup on a visible friendly
+  city or controlled tile. The destination must be clear of all visible
+  foreign units and their immediate neighbors.
+- Under pressure in fog, an empire with a city looks for open ground.
+  If a safe visible exit costs one movement point or less, ordinary
+  movement handles the decision. Otherwise the founder prefers an
+  unclaimed visible tile with the most known unclaimed neighbors.
+  Cost and coordinates break ties. The tile need not be a city site.
+
+Both choices respect the same patrol and attack checks. The
+[founder protection trials](../parity/founder-protection.md) compare
+the effects on early expansion and planning order. Ordinary fallback
+movement also avoids those threats but can lead into unexplored
+terrain. The [Starter discovery trials](../parity/settler-visibility.md)
 show how this affects the first additional settler.
 
 The engine checks founding again at the new location. An incomplete
