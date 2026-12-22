@@ -4,6 +4,10 @@ The archived `aonw` client at `c6473641e57eb4337218234669c361db01c45d6e`
 provided the comparison cases for the Rust engine and Flutter UI. The
 [developer guide](../README.md) describes the current project.
 
+Run `make test-expansion-initiative` for the [deployment trials](expansion-initiative.md).
+They track the first opposing orders and show where settlers appeared
+even when the owner never had a turn to move them.
+
 Run `make test-expansion-exits` for the [settler exit trials](expansion-exits.md).
 They compare the available exits at turn start and after allied moves on
 80 additional Starter worlds, in both planning orders.

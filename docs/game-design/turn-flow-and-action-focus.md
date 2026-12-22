@@ -203,6 +203,18 @@ of the center. City guard assignments take priority. If the production
 forecast says the completed settler has no space to deploy, the
 reserves are free to move again.
 
+On the last forecast turn of that queue, a defender can also
+[cover the first deployment tile](../parity/expansion-initiative.md).
+When a unit occupies the center or a guard has a post there, check
+the first two visible, empty neighbors suitable for settlement in
+deployment order. Cover the first only if a visible patrol threatens
+it or is within two hexes, and the next tile is clear of both risks.
+
+Use an unassigned ground reserve two hexes from the city, adjacent
+to the exposed tile. Skip units already moved or standing on the
+only two-step path from a visible patrol to that tile. This leaves
+city assignments and ordinary attack and movement checks intact.
+
 [Combat decisions](../../engine/crates/aonw_ai/src/policy_actions/tactical.rs)
 use legal attack previews. The planner considers direct threats to cities,
 the combined minimum damage allies can deal and the risk of losing an

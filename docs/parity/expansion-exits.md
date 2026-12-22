@@ -282,16 +282,9 @@ former tile can also occur when other exits were open from the start.
 Use `movesBeforeAttack` to check the destination against the vacated
 tile and the safe exits at decision time.
 
-## Next comparison
+## Follow-up
 
-Start with seed 2926. Trace the time between settler deployment
-and the owner's first chance to act. Record the cover available
-before production completes, the first opposing orders and the
-first attack. Compare with seed 2914, where the owner had a
-decision but no safe exit.
-
-Test whether a guard can protect the deployment tile one turn
-earlier without blocking the next departure. Keep recruitment and
-combat rules fixed. Check losses through turns 45 and 60, reversals
-and game length in both planning orders on fresh worlds before
-adopting a broader change.
+The [deployment trials](expansion-initiative.md) check the order of
+attacks and owner commands on seeds 2926 and 2914. They test when
+a reserve can cover an exposed deployment tile without delaying
+the next departure.
