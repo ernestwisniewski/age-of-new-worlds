@@ -279,6 +279,7 @@ impl Totals {
             "interruptedFounders": game.events.interrupted_founders,
             "founderAttackers": game.events.founder_attackers,
             "secondCityTurn": game.events.second_city_turn,
+            "thirdCityTurn": game.events.third_city_turn,
             "condition": format!("{:?}", game.outcome.condition()),
             "verifiedCommands": game.verified_commands,
         })

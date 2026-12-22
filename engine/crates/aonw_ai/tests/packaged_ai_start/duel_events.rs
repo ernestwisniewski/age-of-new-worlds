@@ -31,6 +31,7 @@ pub(super) struct DuelEvents {
     pub(super) interrupted_founders: BTreeMap<String, u64>,
     pub(super) founder_attackers: BTreeMap<String, String>,
     pub(super) second_city_turn: BTreeMap<String, u64>,
+    pub(super) third_city_turn: BTreeMap<String, u64>,
     pub(super) first_settler_loss_turn: Option<u64>,
     pub(super) first_settler_loss_owner: Option<String>,
     pub(super) settler_loss_turns: BTreeMap<String, u64>,
@@ -76,7 +77,9 @@ impl DuelEvents {
     fn founding(&mut self, event: &Value, turn: u64) {
         // One submission can settle cities for both players.
         let owner = event["ownerPlayerId"].as_str().expect("city owner");
-        if self.capitals.contains_key(owner) {
+        if self.second_city_turn.contains_key(owner) {
+            self.third_city_turn.entry(owner.to_owned()).or_insert(turn);
+        } else if self.capitals.contains_key(owner) {
             self.second_city_turn
                 .entry(owner.to_owned())
                 .or_insert(turn);
@@ -250,6 +253,12 @@ fn settlement_uses_event_owners_and_counts_a_round_once_across_replay_windows() 
     assert_eq!(opening.settler_loss_turns["a"], 17);
     assert_eq!(opening.second_city_turn["a"], 17);
     assert_eq!(opening.first_fortify_turn, None);
+    assert!(opening.third_city_turn.is_empty());
+    for turn in [32, 45] {
+        opening.record(&window(turn, &[], &json!([settle(&json!([founding]))])));
+    }
+    assert_eq!(opening.second_city_turn["a"], 17);
+    assert_eq!(opening.third_city_turn["a"], 32);
 }
 
 #[test]
