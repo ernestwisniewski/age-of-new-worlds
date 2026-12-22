@@ -39,6 +39,8 @@ mod profiles;
 mod projects;
 #[path = "strategic_policy_families/recovery.rs"]
 mod recovery;
+#[path = "strategic_policy_families/settler_timing.rs"]
+mod settler_timing;
 #[path = "strategic_policy_families/trade.rs"]
 mod trade;
 #[path = "strategic_policy_families/victory.rs"]

@@ -109,20 +109,19 @@ pub(super) fn movement(
             .filter(|&(hex, space)| space >= minimum_space && usable(hex))
             .peekable();
         let in_danger = no_site && exposed(snapshot, origin);
-        // The first expansion can depend on the settler discovering a site.
-        // Later recruits need not leave safe territory to chase opponents.
-        if no_site
+        let sheltered = no_site
             && !in_danger
             && unit.kind() == UnitKind::Settler
             && city_count > 1
-            && friendly_ground(snapshot, origin)
-        {
+            && friendly_ground(snapshot, origin);
+        if sheltered {
             hold(unit.id());
         }
+        let survey = sheltered && city_count == 2 && fog.enabled();
         let retreat = in_danger && fog.enabled() && city_count > 0;
         let contested = no_site && !in_danger && adjacent_settler(snapshot, origin);
         let mut alternatives = Vec::new();
-        if !retreat && !contested && sites.peek().is_none() {
+        if !retreat && !contested && !survey && sites.peek().is_none() {
             if no_site
                 || city_count != 1
                 || !fog.enabled()
@@ -155,6 +154,8 @@ pub(super) fn movement(
             escape_destination(steps, &planning.growth_tiles)
         } else if contested {
             regroup(snapshot, steps, origin, &[])
+        } else if survey {
+            scouting::frontier(snapshot, origin, &planning.growth_tiles, steps)
         } else if !alternatives.is_empty() {
             regroup(
                 snapshot,
@@ -289,21 +290,22 @@ fn regroup<'a>(
     origin: HexCoord,
     alternatives: &[HexCoord],
 ) -> Option<HexCoord> {
-    let actor = snapshot.recipient_player_id();
     let current = scouting::coverage(origin, alternatives);
     steps
         .filter(|tile| {
-            let at = tile.coordinate;
-            friendly_ground(snapshot, at)
-                && !snapshot.units().iter().any(|other| {
-                    other.owner_player_id() != actor
-                        && at.distance_to(HexCoord::new(other.col(), other.row())) <= 1
-                })
+            friendly_ground(snapshot, tile.coordinate) && clear_of_rivals(snapshot, tile.coordinate)
         })
         .map(|tile| (scouting::coverage(tile.coordinate, alternatives), tile))
         .filter(|&(count, _)| alternatives.is_empty() || count > current)
         .min_by_key(|&(count, tile)| (std::cmp::Reverse(count), tile.cost, tile.coordinate))
         .map(|(_, tile)| tile.coordinate)
+}
+
+fn clear_of_rivals(snapshot: &PlayerViewSnapshot, at: HexCoord) -> bool {
+    !snapshot.units().iter().any(|other| {
+        other.owner_player_id() != snapshot.recipient_player_id()
+            && at.distance_to(HexCoord::new(other.col(), other.row())) <= 1
+    })
 }
 
 fn friendly_ground(snapshot: &PlayerViewSnapshot, at: HexCoord) -> bool {

@@ -1,8 +1,8 @@
 use aonw_domain::{CityProductionTarget, HexCoord, UnitKind};
 use aonw_engine::CityPlanning;
-use aonw_local_runtime::PlayerViewSnapshot;
+use aonw_local_runtime::{PlayerViewSnapshot, ReachableTileView};
 
-use super::{is_founder, neighbor_count};
+use super::{clear_of_rivals, is_founder, neighbor_count, occupied};
 
 // While the capital trains a worker, the next few moves can reveal more of
 // the frontier. Avoid racing a rival to an incompletely surveyed site.
@@ -62,6 +62,47 @@ pub(super) fn coverage(at: HexCoord, alternatives: &[HexCoord]) -> usize {
         .iter()
         .filter(|&&site| at.distance_to(site) <= 2)
         .count()
+}
+
+// Leave shelter only for a safe, visible opening on unclaimed land.
+// Restrict the unknown neighbors to the extent of the player's discoveries
+// so a map edge cannot look like unexplored territory.
+pub(super) fn frontier<'a>(
+    snapshot: &PlayerViewSnapshot,
+    origin: HexCoord,
+    growth: &[HexCoord],
+    steps: impl Iterator<Item = &'a ReachableTileView>,
+) -> Option<HexCoord> {
+    let known = snapshot.fog().discovered_hexes();
+    let first = known.first()?;
+    let last = known.last()?;
+    let (min_row, max_row) = known
+        .iter()
+        .fold((first.row(), first.row()), |(lo, hi), h| {
+            (lo.min(h.row()), hi.max(h.row()))
+        });
+    let unknown = |at: HexCoord| {
+        at.neighbors()
+            .filter(|h| {
+                (first.col()..=last.col()).contains(&h.col())
+                    && (min_row..=max_row).contains(&h.row())
+                    && known.binary_search(h).is_err()
+            })
+            .count()
+    };
+    let current = unknown(origin);
+    steps
+        .filter(|tile| {
+            let at = tile.coordinate;
+            growth.binary_search(&at).is_ok()
+                && neighbor_count(at, growth) >= 3
+                && !occupied(snapshot, at)
+                && clear_of_rivals(snapshot, at)
+        })
+        .map(|tile| (unknown(tile.coordinate), tile))
+        .filter(|&(count, _)| count > current)
+        .min_by_key(|&(count, tile)| (std::cmp::Reverse(count), tile.cost, tile.coordinate))
+        .map(|(_, tile)| tile.coordinate)
 }
 
 #[cfg(test)]
