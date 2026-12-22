@@ -211,7 +211,10 @@ inspect `consolidation` by owner and compare `rounds[0]` with
 `rounds[10]`. To see who was defending before an attack, inspect
 the preceding round.
 
-## Next comparison
+## Follow-up
+
+The [city relief trials](expansion-relief.md) revisit the following
+cases and measure when returning to the center is still possible.
 
 Look at the handoff between a center guard and adjacent reserves.
 Across all 2,560 games with detailed observations under the new

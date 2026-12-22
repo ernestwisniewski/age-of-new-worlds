@@ -4,6 +4,10 @@ The archived `aonw` client at `c6473641e57eb4337218234669c361db01c45d6e`
 provided the comparison cases for the Rust engine and Flutter UI. The
 [developer guide](../README.md) describes the current project.
 
+Run `make test-expansion-relief` for the [city relief trials](expansion-relief.md).
+They check whether an adjacent defender can return when the owner
+gets to plan, then identify the guard at the end of the round.
+
 Run `make test-expansion-consolidation` for the [city defense trials](expansion-consolidation.md).
 They compare cover, attacks and territory over the first ten turns
 after each player's third foundation.

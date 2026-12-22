@@ -223,6 +223,13 @@ is closer, hold one available defender at the center or on a neighboring
 tile. Prefer the center. Keep existing guard assignments and let normal
 garrison decisions handle closer threats.
 
+Before recovery, an AI with fog enabled and at least three cities
+can [recall a wounded defender](../parity/expansion-relief.md).
+The city must be damaged, its center empty and a visible enemy
+military unit adjacent. If no ready guard is available next to it,
+a fortified ground unit on the ring can return in one legal move.
+Leave other city centers, units with orders and carriers alone.
+
 [Combat decisions](../../engine/crates/aonw_ai/src/policy_actions/tactical.rs)
 use legal attack previews. The planner considers direct threats to cities,
 the combined minimum damage allies can deal and the risk of losing an
