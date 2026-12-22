@@ -16,6 +16,8 @@ use aonw_local_runtime::{LocalRuntime, OpenSession};
 mod duel_events;
 #[path = "packaged_ai_start/full_matches.rs"]
 mod full_matches;
+#[path = "packaged_ai_start/settler_visibility.rs"]
+mod settler_visibility;
 #[path = "packaged_ai_start/starter_order.rs"]
 mod starter_order;
 
@@ -42,6 +44,7 @@ fn each_ai_seat_founds_a_city_and_starts_production() {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Opening {
     Authored,
+    Charted(&'static [&'static str], settler_visibility::Area),
     SwapCoordinates,
     SwapSeats,
 }
@@ -61,7 +64,7 @@ fn load_scenario(
     let seed = document["startSeed"].as_u64().expect("map seed") + seed_offset;
     document["startSeed"] = seed.into();
     match opening {
-        Opening::Authored => {}
+        Opening::Authored | Opening::Charted(..) => {}
         // Preserve the original benchmark, including its settler generation order.
         Opening::SwapCoordinates => swap_fields(&mut document, ["col", "row"]),
         // Resources are generated in settler array order. Keep coordinates in
@@ -84,15 +87,31 @@ fn open_game(
     opening: Opening,
 ) -> (LocalRuntime, MapDefinition, u64) {
     let (map, scenario, seed) = load_scenario(map_id, scenario_id, seed_offset, opening);
-    let request = OpenSession::from_scenario_with_match(
-        map.clone(),
-        RulesetDefinition::standard().clone(),
-        &scenario,
-        identity.participants()[0].id().clone(),
-        identity.clone(),
-        true,
-    )
-    .expect("prepare AI match with fog");
+    let rules = RulesetDefinition::standard();
+    let actor = identity.participants()[0].id().clone();
+    let request = if let Opening::Charted(players, area) = opening {
+        let world = scenario
+            .bootstrap_for_match(&map, rules, identity)
+            .expect("generated duel");
+        let state =
+            aonw_engine::start_match(world, &map, identity.clone(), true).expect("initial fog");
+        OpenSession::from_state(
+            map.clone(),
+            rules.clone(),
+            settler_visibility::chart(&state, &map, players, area),
+            actor,
+        )
+    } else {
+        OpenSession::from_scenario_with_match(
+            map.clone(),
+            rules.clone(),
+            &scenario,
+            actor,
+            identity.clone(),
+            true,
+        )
+        .expect("prepare AI match with fog")
+    };
     let mut runtime = LocalRuntime::default();
     runtime.open(request).expect("start match");
     (runtime, map, seed)

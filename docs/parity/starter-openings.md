@@ -110,9 +110,8 @@ Across the five packaged maps, the 20 AI-only matches finished on score
 four times and domination once. No game ended in a cultural victory.
 The most active turn used 18 of 256 commands.
 
-## Next comparison
+## Follow-up
 
-A useful next comparison would hold the generated world fixed, vary the
-initial sight lines and record which safe sites each settler can reach
-on the turn it leaves the capital. The current trials cannot separate
-information gained through exploration from the effect of nearby deposits.
+The [discovery trials](settler-visibility.md) vary each player's initial
+knowledge of the same worlds. They record reachable sites and executed
+settler moves, and check whether the first attack itself killed a settler.

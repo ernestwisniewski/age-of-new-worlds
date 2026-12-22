@@ -4,6 +4,10 @@ The archived `aonw` client at `c6473641e57eb4337218234669c361db01c45d6e`
 provided the comparison cases for the Rust engine and Flutter UI. The
 [developer guide](../README.md) describes the current project.
 
+Run `make test-settler-visibility` for the [Starter discovery trials](settler-visibility.md).
+These compare reachable sites for each side's first additional settler
+with ordinary fog, full maps and partial knowledge of two locations.
+
 Run `make test-starter-openings` for the [Starter expansion trials](starter-openings.md).
 They track the first attack, settler loss, fortification and the turn each
 side founded its second city across 160 paired openings.
