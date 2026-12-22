@@ -46,13 +46,17 @@ legal coordinate order. It also uses that order for later cities.
 
 ### Founding another city
 
-When no current site works, [settlers and commanders carrying settlers](../../engine/crates/aonw_ai/src/policy_actions/settlement.rs)
-can head for a known site with six disclosed, unclaimed neighbors.
-The engine supplies the city planning candidates and reachable tiles.
-The planner picks the nearest unoccupied site it can approach this turn.
-If no visible destination gets the founder closer, it checks other sites.
-For a given site it minimizes the distance left, then movement cost,
-then coordinates. Existing movement orders take precedence.
+When the current tile does not work, [settlers and commanders carrying settlers](../../engine/crates/aonw_ai/src/policy_actions/settlement.rs)
+look for an unoccupied site with six discovered, unclaimed neighbors.
+The engine supplies the candidates and reachable tiles. The planner
+prefers the nearest site it can approach via a visible destination. It
+minimizes the remaining distance, then movement cost, then coordinates.
+Existing movement orders take precedence.
+
+If no such approach works, the planner also considers a visible site
+with five known, unclaimed neighbors. It must be able to reach the site
+this turn. A single missing neighbor can be off the map, claimed or
+unexplored. An unexplored neighbor contributes no growth space.
 
 The AI screens both the site and this turn's destination for reported
 attack range and for visible military units within two hexes. A patrol
@@ -67,7 +71,9 @@ ring never blocks a legal founding at the current position. If the
 initial options fall short, the AI extends the draft through the
 engine's founding preview. That can disclose a connected second ring
 even through a single free neighbor. The planner submits only a complete
-selection.
+selection. In simultaneous turns the city only appears at settlement.
+A [founder can be killed](../parity/expansion-safety.md) between an
+accepted order and the end of the round.
 
 ### Defense and recovery
 
