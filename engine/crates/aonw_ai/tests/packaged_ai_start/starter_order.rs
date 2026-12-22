@@ -14,6 +14,9 @@ use super::{
     settler_visibility::survey_duel,
 };
 
+#[path = "starter_order/routing.rs"]
+mod routing;
+
 const EXPANSION_WORLDS: [Range<u64>; 2] = [500..540, 540..580];
 const CAPITAL_WORLDS: Range<u64> = 400..440;
 const ROTATION: Range<u64> = 0..5;
@@ -203,6 +206,7 @@ struct ThirdCity {
     known: u32,
     reachable: u32,
     returns: u32,
+    routing: routing::Returns,
     founded: u32,
     lost: u32,
 }
@@ -226,6 +230,7 @@ impl ThirdCity {
                 > stop["blockedSites"].as_u64().expect("blocked sites")
         }));
         self.returns += u32::from(stops.windows(3).any(backtrack));
+        self.routing.record(stops);
     }
 
     fn report(&self) -> serde_json::Value {
@@ -234,6 +239,7 @@ impl ThirdCity {
             "knownSiteByTurn45": self.known,
             "safeReachableSiteByTurn45": self.reachable,
             "backtrackedByTurn45": self.returns,
+            "returnsByTurn45": self.routing.report(),
             "thirdCityByTurn45": self.founded,
             "settlerLossByTurn45": self.lost,
         })
