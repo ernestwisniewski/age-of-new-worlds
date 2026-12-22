@@ -1,4 +1,6 @@
-use crate::economy::tile_output::{tile_base_yield, tile_yield};
+use crate::economy::deposits::tile_resources;
+use crate::economy::rules::domain_resource;
+use crate::economy::tile_output::{tile_base_yield, tile_yield, yield_with_resources};
 use crate::{EngineContext, TechnologyUnlockQuery, YieldValue};
 use aonw_content::TileDefinition;
 use aonw_domain::{GameState, HexCoord, PlayerId, PlayerResearchState};
@@ -12,14 +14,37 @@ pub(super) fn worked_score(
     tile_yield(state, context, coordinate).map_or(i32::MIN, |value| clamp_score(yield_score(value)))
 }
 
+// Founding previews must disclose neither yields nor tie breakers from
+// resources the acting player cannot see, regardless of their source.
+pub(super) fn founding_score(
+    state: &GameState,
+    context: EngineContext<'_>,
+    tile: &TileDefinition,
+) -> i32 {
+    let empty = PlayerResearchState::default();
+    let research = state
+        .research()
+        .players()
+        .get(context.actor_player_id())
+        .unwrap_or(&empty);
+    let technology = TechnologyUnlockQuery::new(context.ruleset(), research);
+    let mut resources = tile_resources(state, tile)
+        .filter(|&resource| technology.is_resource_revealed(domain_resource(resource)))
+        .peekable();
+    let has_deposit = resources.peek().is_some();
+    let Ok(value) = yield_with_resources(tile, &context.ruleset().economy(), resources) else {
+        return i32::MIN;
+    };
+    territory_score(tile, value, has_deposit)
+}
+
 pub(super) fn expansion_score(
     state: &GameState,
     context: EngineContext<'_>,
     player: &PlayerId,
     tile: &TileDefinition,
 ) -> i32 {
-    // Preserve authored scores. A hidden initial deposit must not influence
-    // the founding suggestions until its owner has researched it.
+    // Automatic expansion is part of replay settlement. Preserve its authored scores.
     let has_deposit = !tile.resources().is_empty()
         || crate::economy::deposits::placement(state, tile.coordinate()).is_some_and(|resource| {
             let empty = PlayerResearchState::default();
@@ -29,6 +54,10 @@ pub(super) fn expansion_score(
     let Ok(value) = tile_base_yield(state, tile, &context.ruleset().economy()) else {
         return i32::MIN;
     };
+    territory_score(tile, value, has_deposit)
+}
+
+fn territory_score(tile: &TileDefinition, value: YieldValue, has_deposit: bool) -> i32 {
     let score = yield_score(value)
         .saturating_add(
             if tile

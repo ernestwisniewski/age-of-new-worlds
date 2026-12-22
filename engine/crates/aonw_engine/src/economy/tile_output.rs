@@ -76,6 +76,14 @@ pub(crate) fn tile_base_yield(
     tile: &TileDefinition,
     balance: &aonw_content::EconomyBalance,
 ) -> Result<YieldValue, EconomyQueryError> {
+    yield_with_resources(tile, balance, super::deposits::tile_resources(state, tile))
+}
+
+pub(crate) fn yield_with_resources(
+    tile: &TileDefinition,
+    balance: &aonw_content::EconomyBalance,
+    resources: impl Iterator<Item = aonw_content::ResourceType>,
+) -> Result<YieldValue, EconomyQueryError> {
     let mut value = from_content(balance.terrain_yield(tile.yield_terrain()));
     if tile
         .terrain_tags()
@@ -83,7 +91,7 @@ pub(crate) fn tile_base_yield(
     {
         value = checked_add(value, from_content(balance.river_yield()))?;
     }
-    for resource in super::deposits::tile_resources(state, tile) {
+    for resource in resources {
         value = checked_add(value, from_content(balance.resource_yield(resource)))?;
     }
     Ok(value)
