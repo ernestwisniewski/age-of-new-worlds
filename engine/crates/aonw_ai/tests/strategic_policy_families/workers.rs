@@ -14,6 +14,7 @@ enum Case {
     TwoCities,
     NoRecruit,
     BlockedRecruit,
+    SlowerRecruit,
     HiddenPatrol,
     EmptyCenter,
     NoFog,
@@ -32,6 +33,7 @@ fn keep_worker_production_outside_an_exposed_expansion_with_safe_backup() {
         Case::TwoCities,
         Case::NoRecruit,
         Case::BlockedRecruit,
+        Case::SlowerRecruit,
         Case::HiddenPatrol,
         Case::EmptyCenter,
         Case::NoFog,
@@ -137,13 +139,21 @@ fn production_sites(
     let mut cities = vec![
         if matches!(case, Case::AlreadyOrdered) {
             training(world, "front", front, 1)
+        } else if matches!(case, Case::SlowerRecruit) {
+            city("front", &world.actor, front)
+                .try_with_production(None, worker_cost(world) / 2)
+                .expect("overflow")
         } else {
             city("front", &world.actor, front)
         },
         if matches!(case, Case::NoRecruit) {
             producing_city("rear", &world.actor, rear)
         } else {
-            let remaining = i64::from(!matches!(case, Case::BlockedRecruit));
+            let remaining = match case {
+                Case::SlowerRecruit => worker_cost(world),
+                Case::BlockedRecruit => 0,
+                _ => 1,
+            };
             training(world, "rear", rear, remaining)
         },
     ];
@@ -157,14 +167,18 @@ fn production_sites(
     cities
 }
 
-fn training(world: &World, id: &str, center: HexCoord, remaining: i64) -> City {
+fn worker_cost(world: &World) -> i64 {
     let production = world.rules.production();
     let base = production
         .unit(UnitKind::Worker)
         .expect("worker")
         .base_cost();
     let pace = world.identity.match_rules().game_length().pace_profile();
-    let cost = production.unit_cost(base, pace).expect("cost");
+    production.unit_cost(base, pace).expect("cost")
+}
+
+fn training(world: &World, id: &str, center: HexCoord, remaining: i64) -> City {
+    let cost = worker_cost(world);
     let queue = CityProductionQueue::try_new(
         WORKER,
         cost - remaining,

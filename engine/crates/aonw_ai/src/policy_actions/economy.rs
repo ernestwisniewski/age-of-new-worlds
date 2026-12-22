@@ -60,7 +60,7 @@ pub(super) fn production_command(
             && snapshot.fog().enabled()
             && super::occupied(snapshot, city.center())
             && garrison::under_pressure(snapshot, city.center())
-            && safer_worker_underway(runtime, snapshot)?;
+            && safer_worker_underway(runtime, snapshot, &options)?;
         let finite = options
             .buildings()
             .iter()
@@ -112,20 +112,31 @@ pub(super) fn production_command(
 }
 
 // A busy center can push a new worker onto an exposed neighbor. After
-// expansion, leave that job to a safer queue if it can still make progress.
+// expansion, rely on a safer queue only if it can finish at least as soon.
 fn safer_worker_underway(
     runtime: &mut LocalRuntime,
     snapshot: &PlayerViewSnapshot,
+    options: &aonw_engine::ProductionOptions,
 ) -> Result<bool, RuntimeError> {
+    let worker = CityProductionTarget::Unit(UnitKind::Worker);
+    let Some(local_turns) = options
+        .units()
+        .iter()
+        .map(aonw_engine::UnitProductionOption::option)
+        .find(|option| option.target() == worker && option.is_available())
+        .and_then(|option| option.forecast().estimated_turns())
+    else {
+        return Ok(false);
+    };
     let revision = snapshot.stamp().revision.get();
     for city in snapshot.cities() {
         if city.owner_player_id() == snapshot.recipient_player_id()
             && let Some(queue) = city.owned_details().and_then(|d| d.production_queue())
-            && queue.target() == CityProductionTarget::Unit(UnitKind::Worker)
+            && queue.target() == worker
             && !garrison::under_pressure(snapshot, city.center())
             && garrison::center_recruit_forecast(runtime, revision, city)?
                 .and_then(aonw_engine::ProductionForecast::estimated_turns)
-                .is_some()
+                .is_some_and(|turns| turns <= local_turns)
         {
             return Ok(true);
         }
