@@ -23,7 +23,12 @@ The [runtime policy](../engine/quality/runtime_performance_policy.json) specifie
 the device, OS, toolchain, warm-up, sample size and p95 latency limits. It
 measures movement, selection queries, combat and timeout settlement, including
 JSON transport where applicable. `make engine-runtime-performance-report`
-writes `/tmp/aonw-engine-runtime-performance.json` by default.
+writes `/tmp/aonw-engine-runtime-performance.json` by default. It runs on
+other development hosts too. The report marks the results as diagnostic,
+lists every policy difference and records unavailable hardware fields as
+`null` with the probe errors in `environmentErrors`. Benchmark failures
+still stop the command. Only `make engine-runtime-performance-check` on
+the specified host can qualify a release.
 
 When a signature changes, compare outputs first. A protocol version can change
 JSON without affecting gameplay. A state change can affect replay or AI
