@@ -1647,7 +1647,27 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'buildRoad': 'Construir camino',
       'automate': 'Automatizar',
       'plannedWork': 'Trabajo previsto',
+      'recommended': 'Recomendado',
+      'selected': 'Seleccionado',
+      'blocked': 'No disponible',
+      'noChange': 'Sin cambios en el rendimiento',
       'other': 'Trabajador',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String workerImprovementBlock(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'unavailable': 'No disponible aquí',
+      'notControlled': 'Fuera del territorio de la ciudad',
+      'cityCenter': 'Centro urbano',
+      'alreadyImproved': 'Casilla ya mejorada',
+      'requiresResearch': 'Requiere investigación',
+      'requiresTerrain': 'Terreno inadecuado',
+      'requiresRiver': 'Requiere un río',
+      'requiresResource': 'Falta el recurso necesario',
+      'other': 'No disponible aquí',
     });
     return '$_temp0';
   }
@@ -1775,14 +1795,21 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'executing': 'Aplicando acción de artefacto',
       'startExcavation': 'Iniciar excavación',
       'storeInCity': 'Almacenar en ciudad',
-      'trade': 'Comerciar con artefacto',
       'targetPlayer': 'Jugador destinatario',
-      'offeredGold': 'Oro ofrecido',
       'onMap': 'En el mapa en',
       'carried': 'Transportado por',
       'stored': 'Almacenado en',
       'excavation': 'Excavación en',
       'turnsRemaining': 'turnos restantes',
+      'excavateStep': 'Excavar',
+      'carryStep': 'Transportar',
+      'storeStep': 'Guardar',
+      'bonus': 'Bonificación en la ciudad',
+      'distinct': 'Artefactos distintos',
+      'unknownUnit': 'Unidad desconocida',
+      'unknownCity': 'Ciudad desconocida',
+      'trade': 'Transferir artefacto',
+      'offeredGold': 'Oro que se incluye',
       'other': 'Artefacto',
     });
     return '$_temp0';
@@ -1802,6 +1829,51 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'other': 'Artefacto del mundo',
     });
     return '$_temp0';
+  }
+
+  @override
+  String artifactDescription(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'ancientImperialCrown': 'Símbolo del poder de una dinastía perdida.',
+      'astronomersTablets': 'Antiguos mapas del cielo grabados en piedra.',
+      'prophetMask': 'Máscara ceremonial de los antiguos oráculos.',
+      'heroSword': 'El arma de un comandante legendario.',
+      'merchantsSeal': 'Emblema de los primeros gremios de mercaderes.',
+      'firstPeoplesChronicle':
+          'Crónica de los asentamientos y las fronteras más antiguos.',
+      'templeReliquary': 'Recipiente sagrado de un templo desaparecido.',
+      'queensMirror':
+          'Tesoro transmitido durante generaciones en la corte real.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String artifactStorageBonus(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'ancientImperialCrown': '+1 de defensa',
+      'astronomersTablets': '+1 de ciencia',
+      'prophetMask': '+1 de oro',
+      'heroSword': '+2 XP para las unidades entrenadas aquí',
+      'merchantsSeal': '+2 de oro',
+      'firstPeoplesChronicle': '+1 de alimento',
+      'templeReliquary': '+1 de alimento y +1 de defensa',
+      'queensMirror': '+1 de oro',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String artifactTransferSummary(String recipient, String artifact, int gold) {
+    String _temp0 = intl.Intl.pluralLogic(
+      gold,
+      locale: localeName,
+      other: ' y $gold de oro',
+      zero: '',
+    );
+    return '$recipient recibe de inmediato «$artifact»$_temp0.';
   }
 
   @override
@@ -4026,6 +4098,16 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'defense': 'Defensa',
       'producing': 'Produciendo',
       'idle': 'Inactiva',
+      'readyUnits': 'Unidades listas',
+      'idleCities': 'Ciudades sin producción',
+      'fortified': 'Fortificación',
+      'autoExploring': 'Exploración automática',
+      'autoWorking': 'Trabajo automático',
+      'building': 'Construcción',
+      'working': 'Trabajo en la casilla',
+      'enRoute': 'En camino',
+      'founding': 'Fundación de ciudad',
+      'excavating': 'Excavación',
       'other': 'Imperio',
     });
     return '$_temp0';
@@ -4478,6 +4560,9 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'empty': 'No hay ciudades de destino accesibles.',
       'cancelRouteOrder': 'Cancelar ruta comercial',
       'cancelTravelOrder': 'Cancelar viaje actual',
+      'sortName': 'Nombre de la ciudad',
+      'sortTime': 'Tiempo de viaje',
+      'sortCost': 'Coste de movimiento',
       'other': 'Mercader',
     });
     return '$_temp0';

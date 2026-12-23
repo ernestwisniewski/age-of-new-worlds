@@ -1,15 +1,17 @@
 import 'package:aonw_flutter/design_system/aonw_theme.dart';
 import 'package:aonw_flutter/features/production/presentation/production_change_dialog.dart';
+import 'package:aonw_flutter/features/production/read_model/production_view.dart';
 import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/localized_test_app.dart';
+import 'production_banner_fixture.dart';
 
 void main() {
   testWidgets(
-    'keeps the archived compact frame, heading and centered actions',
+    'bounds the comparison while retaining the archived heading and actions',
     (tester) async {
       // Measured from the stockpile confirmation on c6473641. The updated
       // warning can wrap differently, so compare offsets from each edge.
@@ -22,20 +24,31 @@ void main() {
           'Lato',
         )..addFont(rootBundle.load('assets/fonts/Lato-Regular.ttf'))).load();
       });
-      for (final (size, language, titleX) in [
-        (const Size(390, 844), 'pl', 32.0),
-        (const Size(1024, 768), 'de', 46.0),
-        (const Size(1440, 900), 'en', 46.0),
+      for (final (size, language, titleInset) in [
+        (const Size(390, 844), 'pl', 16.0),
+        (const Size(1024, 768), 'de', 30.0),
+        (const Size(1440, 900), 'en', 30.0),
       ]) {
         await _show(tester, size, language, [], scale: 1);
         final panel = find.byKey(const ValueKey('production-change-dialog'));
         final frame = tester.getRect(panel);
         final l10n = tester.element(panel).aonwL10n;
         final title = tester.getRect(find.text(l10n.cityProductionChangeTitle));
-        expect(frame.left, 16);
-        expect(frame.width, size.width - 32);
-        expect(title.left, titleX);
+        expect(frame.center.dx, size.width / 2);
+        expect(frame.width, size.width < 592 ? size.width - 32 : 560);
+        expect(title.left - frame.left, titleInset);
         expect(title.center.dy - frame.top, 28);
+        final current = tester.getRect(
+          find.text(l10n.cityContentName('workshop')),
+        );
+        final selected = tester.getRect(
+          find.text(l10n.cityContentName('granary')),
+        );
+        if (size.width < 592) {
+          expect(selected.top, greaterThan(current.bottom));
+        } else {
+          expect(selected.left, greaterThan(current.right));
+        }
         final cancel = tester.getRect(
           find.byKey(const ValueKey('production-change-cancel')),
         );
@@ -64,6 +77,10 @@ void main() {
             .aonwL10n;
         for (final message in [
           l10n.cityProductionChangeTitle,
+          'Kraków',
+          l10n.cityContentName('workshop'),
+          l10n.productionTurns(11),
+          l10n.cityContentName('granary'),
           l10n.cityProductionChangeWarning,
           l10n.cityProductionChangeRelease(_release),
           l10n.cityProductionChangeAllocate(_allocate),
@@ -89,7 +106,7 @@ void main() {
     }
   }
 
-  testWidgets('empty resource sections leave only the warning and actions', (
+  testWidgets('empty resource sections leave the comparison and warning', (
     tester,
   ) async {
     final actions = <String>[];
@@ -128,6 +145,9 @@ Future<void> _show(
         data: MediaQueryData(size: size, textScaler: TextScaler.linear(scale)),
         child: Center(
           child: ProductionChangeDialog(
+            cityName: 'Kraków',
+            options: bannerOptions(),
+            target: const BuildingProductionTargetView('granary'),
             released: empty ? '' : _release,
             allocated: empty ? '' : _allocate,
             freeAfter: empty ? '' : _free,

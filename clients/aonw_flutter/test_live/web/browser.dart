@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:js_interop';
 
 import 'package:aonw_engine_client/aonw_engine_client.dart';
@@ -35,6 +36,7 @@ Future<void> main() async {
   final log = StringBuffer();
   final checks = <String, Future<void> Function()>{
     'Worker handshake and queued requests': _worker,
+    'Empire and worker forecasts': _forecasts,
     'AI seed precision': _seeds,
     'Movement and stale revision': _movement,
     'AI turn, save and replay': _aiRoundTrip,
@@ -91,6 +93,62 @@ Future<void> _worker() async {
     ]);
     replies.first.require<AonwCapabilitiesResponse>();
     replies.last.require<AonwMapInspectedResponse>();
+  } finally {
+    await session.close();
+  }
+}
+
+Future<void> _forecasts() async {
+  final session = await createAonwEngineSession();
+  if (session == null) throw StateError('Engine worker did not start');
+  try {
+    final opened = (await session.send(
+      AonwClientRequest.openSession(
+        mapDocument: await rootBundle.loadString(
+          MapAssetPaths.starter.document,
+        ),
+        scenarioDocument: jsonEncode(const {
+          'schemaVersion': 1,
+          'scenarioId': 'web-worker',
+          'mapId': 'aonw2_starter',
+          'rulesetId': 'aonw-standard',
+          'initialUnits': [
+            {
+              'id': 'builder',
+              'ownerPlayerId': 'preview-player',
+              'kind': 'worker',
+              'name': 'Worker',
+              'col': 1,
+              'row': 1,
+            },
+          ],
+        }),
+        actorPlayerId: 'preview-player',
+      ),
+    )).require<AonwSessionOpenedResponse>();
+    final revision = opened.stamp.revision;
+    final empire =
+        (await session.send(
+              AonwEmpireRequest.overview(expectedRevision: revision),
+            )).require<AonwQueryResponse>().result
+            as AonwEmpireOverviewResult;
+    final worker =
+        (await session.send(
+              AonwWorkerRequest.options(
+                expectedRevision: revision,
+                unitId: 'builder',
+              ),
+            )).require<AonwQueryResponse>().result
+            as AonwWorkerOptionsResult;
+    if (empire.movementUnitsPerPoint <= 0 ||
+        empire.units.single.unitId != worker.unitId ||
+        worker.blockedImprovements.isEmpty ||
+        !worker.canBuildRoad ||
+        worker.roadBuildTurns == null ||
+        worker.roadRejectionCode != null ||
+        worker.stamp.stateDigest != opened.stamp.stateDigest) {
+      throw StateError('Inconsistent empire or worker forecast');
+    }
   } finally {
     await session.close();
   }

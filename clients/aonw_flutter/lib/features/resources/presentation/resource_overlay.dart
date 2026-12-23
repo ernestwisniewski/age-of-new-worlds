@@ -16,6 +16,7 @@ final class ResourceOverlay extends StatelessWidget {
     required this.onClose,
     this.onCity,
     this.onTradePartner,
+    this.turnTimeline,
     super.key,
   });
   final PlayerMapView player;
@@ -24,6 +25,7 @@ final class ResourceOverlay extends StatelessWidget {
   final VoidCallback onClose;
   final ValueChanged<String>? onCity;
   final ValueChanged<String>? onTradePartner;
+  final Widget? turnTimeline;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -62,6 +64,7 @@ final class ResourceOverlay extends StatelessWidget {
             onClose: onClose,
             onCity: onCity,
             onTradePartner: onTradePartner,
+            turnTimeline: turnTimeline,
           ),
         ),
     ],
@@ -77,6 +80,7 @@ final class _ResourcePanel extends StatefulWidget {
     required this.onClose,
     required this.onCity,
     required this.onTradePartner,
+    required this.turnTimeline,
     super.key,
   });
 
@@ -85,6 +89,7 @@ final class _ResourcePanel extends StatefulWidget {
   final VoidCallback onClose;
   final ValueChanged<String>? onCity;
   final ValueChanged<String>? onTradePartner;
+  final Widget? turnTimeline;
 
   @override
   State<_ResourcePanel> createState() => _ResourcePanelState();
@@ -105,6 +110,7 @@ final class _ResourcePanelState extends State<_ResourcePanel> {
         : ResourceBreakdown(
             player: widget.player,
             kind: widget.kind,
+            turnTimeline: widget.turnTimeline,
             onClose: widget.onClose,
             onCity: widget.onCity,
             onOpenEconomy: widget.kind == ResourcePopup.resources

@@ -183,6 +183,24 @@ results with the matching recipient view. That view already carries the
 unit's activities, `pendingAction` and `cityFoundingDraft`. The client chooses
 which order to emphasize under [ADR 0015](adr/0015-unit-order-priority.md).
 
+## Empire and worker queries
+
+Client API 55 and server host API 19 extend two read-only queries. The
+save and replay formats stay the same.
+
+- `empireOverview` includes `movementUnitsPerPoint` so clients can express
+  each unit's remaining movement in the same units as the action panel.
+- `workerOptions` returns the build time, `yieldDelta` and `recommended`
+  flag for each legal improvement on the current tile. Rust ranks these
+  choices using the automation priority. Automation may target another
+  tile. Its movement cost applies to that target.
+- `blockedImprovements` groups improvement names by a shared `reason`.
+  A missing resource and an undiscovered deposit give the same feedback.
+  Only entries in the top-level `improvements` list can be selected.
+- `roadBuildTurns` is present and positive when `canBuildRoad` is true.
+  Otherwise it is null. A visible blocked road can carry a
+  `roadRejectionCode`. A null reason alone never authorizes construction.
+
 ## Merchant logistics query
 
 `unitLogisticsOptions` includes `movementUnitsPerPoint`, separate typed

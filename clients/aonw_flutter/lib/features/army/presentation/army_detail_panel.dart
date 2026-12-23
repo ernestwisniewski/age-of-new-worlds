@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
@@ -39,51 +40,75 @@ final class ArmyDetailPanel extends StatelessWidget {
       (unit.kind == VisibleUnitKind.commander || unit.army.isNotEmpty);
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: AlignmentDirectional.centerStart,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 640),
-      child: Column(
-        key: const ValueKey('army-detail'),
-        mainAxisSize: MainAxisSize.min,
+  Widget build(BuildContext context) {
+    final current = player.controlledUnitById(unit.id);
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 640),
+        child: Column(
+          key: const ValueKey('army-detail'),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (showHeader) ...[
+              _header(context, current?.army ?? const []),
+              const SizedBox(height: AonwSpacing.xs),
+            ],
+            if (current != null &&
+                onDetach != null &&
+                logistics?.unitId == current.id)
+              _feedback(context),
+            _composition(context, current),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _header(BuildContext context, List<VisibleArmyTroopView> troops) =>
+      Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (showHeader) ...[
-            _header(context),
-            const SizedBox(height: AonwSpacing.xs),
-          ],
-          _composition(context),
-          if (onDetach != null) _feedback(context),
-        ],
-      ),
-    ),
-  );
-
-  Widget _header(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Expanded(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AonwSpacing.sm),
-          child: Text(
-            context.aonwL10n.armyTitle,
-            style: AonwTextStyles.cardTitle,
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AonwSpacing.sm),
+              child: Wrap(
+                spacing: AonwSpacing.md,
+                runSpacing: AonwSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    context.aonwL10n.armyTitle,
+                    style: AonwTextStyles.cardTitle,
+                  ),
+                  if (troops.isNotEmpty) _total(context.aonwL10n, troops),
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
-      if (onClose != null)
-        IconButton(
-          key: const ValueKey('close-army-detail'),
-          tooltip: context.aonwL10n.armyClose,
-          constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-          onPressed: onClose,
-          icon: const Icon(Icons.close, color: AonwColorTokens.textMuted),
-        ),
-    ],
-  );
+          if (onClose != null)
+            IconButton(
+              key: const ValueKey('close-army-detail'),
+              tooltip: context.aonwL10n.armyClose,
+              constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+              onPressed: onClose,
+              icon: const Icon(Icons.close, color: AonwColorTokens.textMuted),
+            ),
+        ],
+      );
 
-  Widget _composition(BuildContext context) {
-    final currentUnit = player.controlledUnitById(unit.id);
+  Widget _total(AonwLocalizations l10n, List<VisibleArmyTroopView> troops) {
+    final total = troops.fold<int>(0, (sum, troop) => sum + troop.count);
+    final count = NumberFormat.decimalPattern(l10n.localeName).format(total);
+    return Text(
+      l10n.armyTroopCount(l10n.productionText('units'), count),
+      key: const ValueKey('army-total'),
+      style: AonwTextStyles.bodySmall,
+    );
+  }
+
+  Widget _composition(BuildContext context, VisibleUnitView? currentUnit) {
     if (currentUnit == null) {
       return Text(
         context.aonwL10n.armyUndisclosed,
@@ -145,20 +170,35 @@ final class ArmyDetailPanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (state?.loading == true || state?.commandPending == true)
-          AonwProgressIndicator(
-            key: const ValueKey('army-logistics-pending'),
-            semanticLabel: l10n.unitActionLabel(
+          _pending(
+            l10n.unitActionLabel(
               state!.commandPending ? 'executing' : 'logisticsLoading',
             ),
-            compact: true,
           ),
         if (state?.failure case final failure?)
-          Text(
-            unitLogisticsFailureMessage(l10n, failure),
-            key: const ValueKey('army-logistics-error'),
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              unitLogisticsFailureMessage(l10n, failure),
+              key: const ValueKey('army-logistics-error'),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
           ),
       ],
     );
   }
+
+  Widget _pending(String label) => Row(
+    children: [
+      AonwProgressIndicator(
+        key: const ValueKey('army-logistics-pending'),
+        semanticLabel: label,
+        compact: true,
+      ),
+      const SizedBox(width: AonwSpacing.sm),
+      Expanded(
+        child: ExcludeSemantics(child: Text(label, style: AonwTextStyles.body)),
+      ),
+    ],
+  );
 }

@@ -1,1 +1,1 @@
-{"apiVersion":54,"request":{"type":"query","query":{"type":"resourceTradeOffers","expectedRevision":11,"counterpartPlayerId":"player-2"}}}
+{"apiVersion":55,"request":{"type":"query","query":{"type":"resourceTradeOffers","expectedRevision":11,"counterpartPlayerId":"player-2"}}}

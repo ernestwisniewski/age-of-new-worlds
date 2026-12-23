@@ -161,11 +161,20 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
     ];
   }
 
+  int? get _workerMovementScale {
+    final selected = unit;
+    if (selected == null || selected.kind != VisibleUnitKind.worker) {
+      return null;
+    }
+    return _unitOptions(selected, player, interaction)?.movementUnitsPerPoint;
+  }
+
   List<Widget> _workerActions(BuildContext context) {
     final worker = interaction.worker;
     if (worker == null) return const [];
     return WorkerPanel.toolbarActions(
       context,
+      movementUnitsPerPoint: _workerMovementScale,
       state: worker,
       unit: unit!,
       onOpenChanged: onWorkerOpenChanged,

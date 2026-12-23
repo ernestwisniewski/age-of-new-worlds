@@ -61,14 +61,14 @@ final class _CombatPreviewModalHostState extends State<CombatPreviewModalHost> {
     });
   }
 
-  void _confirm(Object expectedKey) {
-    if (!mounted) {
+  // The dialog keeps its scroll position as the city choice changes. A
+  // confirmation must still refer to the action that its button advertised.
+  void _confirm(Object expectedKey, CityConquestActionView choice) {
+    if (!mounted || widget.state?.cityConquestAction != choice) {
       return;
     }
     final key = _requestKey;
-    if (key != expectedKey || key == _acceptedKey || !widget.enabled) {
-      return;
-    }
+    if (key != expectedKey || key == _acceptedKey || !widget.enabled) return;
     _acceptedKey = key;
     _portal.hide();
     widget.onConfirm();
@@ -121,9 +121,10 @@ final class _CombatPreviewModalHostState extends State<CombatPreviewModalHost> {
                 key: ValueKey(key),
                 state: state,
                 player: widget.player,
+                map: widget.map,
                 enabled: widget.enabled && key != _acceptedKey,
                 canCancel: widget.canCancel && key != _acceptedKey,
-                onConfirm: () => _confirm(key),
+                onConfirm: () => _confirm(key, state.cityConquestAction),
                 onCancel: () => _cancel(key),
                 onCityConquestAction: (action) => _cityConquest(key, action),
               ),

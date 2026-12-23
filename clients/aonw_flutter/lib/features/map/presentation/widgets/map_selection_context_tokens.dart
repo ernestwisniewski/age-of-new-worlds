@@ -2,22 +2,22 @@ import 'package:flutter/material.dart';
 
 import '../../../../design_system/aonw_tokens.dart';
 
+typedef MapSelectionContextAction = ({String label, VoidCallback onTap});
+
 /// Compact inspection shortcuts beside the selected unit or hex summary.
 final class MapSelectionContextTokens extends StatelessWidget {
   const MapSelectionContextTokens({
-    required this.labels,
-    required this.onTap,
+    required this.actions,
     required this.fullHud,
     super.key,
   });
 
-  final List<String> labels;
-  final VoidCallback onTap;
+  final List<MapSelectionContextAction> actions;
   final bool fullHud;
 
   @override
   Widget build(BuildContext context) {
-    if (labels.isEmpty) return const SizedBox.shrink();
+    if (actions.isEmpty) return const SizedBox.shrink();
     final textScale = MediaQuery.textScalerOf(context).scale(10.5) / 10.5;
     final height = 24.0 * textScale.clamp(1.0, 2.0);
     return SingleChildScrollView(
@@ -28,14 +28,14 @@ final class MapSelectionContextTokens extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (var index = 0; index < labels.length; index++) ...[
+          for (final (index, action) in actions.indexed) ...[
             if (index > 0) const SizedBox(width: 6),
             _ContextToken(
               key: ValueKey(('map-selection-context-token', index)),
-              label: labels[index],
+              label: action.label,
               height: height,
               fullHud: fullHud,
-              onTap: onTap,
+              onTap: action.onTap,
             ),
           ],
         ],
@@ -60,6 +60,7 @@ final class _ContextToken extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     button: true,
     enabled: true,
     label: label,

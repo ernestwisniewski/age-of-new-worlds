@@ -166,12 +166,15 @@ final class _ProductionOverlayState extends State<ProductionOverlay>
       scrollBeforeFocus: true,
       child: Stack(
         children: [
-          ModalBarrier(
-            color: Colors.transparent,
-            semanticsLabel: MaterialLocalizations.of(
-              context,
-            ).modalBarrierDismissLabel,
-            onDismiss: cancel,
+          FadeTransition(
+            opacity: _opacity,
+            child: ModalBarrier(
+              color: Colors.black54,
+              semanticsLabel: MaterialLocalizations.of(
+                context,
+              ).modalBarrierDismissLabel,
+              onDismiss: cancel,
+            ),
           ),
           SafeArea(
             child: Center(
@@ -181,6 +184,9 @@ final class _ProductionOverlayState extends State<ProductionOverlay>
                   key: const ValueKey('production-change-fade'),
                   opacity: _opacity,
                   child: ProductionChangeDialog(
+                    cityName: widget.cityName,
+                    options: widget.state.options!,
+                    target: change.target!,
                     released: label(change.released, ' + '),
                     allocated: label(change.allocated, ' + '),
                     freeAfter: label(change.freeAfter, ' · '),

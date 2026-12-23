@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_button.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
@@ -9,6 +10,9 @@ import '../read_model/combat_view.dart';
 import 'combat_confirmation.dart';
 import 'combat_failure_messages.dart';
 import 'combat_forecast_card.dart';
+import 'combat_health_ring.dart';
+
+part 'combat_result.dart';
 
 final class CombatPanel extends StatelessWidget {
   const CombatPanel({
@@ -53,13 +57,9 @@ final class CombatPanel extends StatelessWidget {
               : const Duration(milliseconds: 160),
           child: _content(context),
         ),
-        if (state.failure case final failure?) ...[
+        if (state.failure case final failure? when !inDialog) ...[
           const SizedBox(height: AonwSpacing.sm),
-          Text(
-            combatFailureMessage(l10n, failure),
-            key: const ValueKey('combat-error'),
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
+          CombatFailureNotice(failure: failure),
         ],
       ],
     );
@@ -129,6 +129,7 @@ final class _CombatPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
+    final target = preview.defenderCoordinate;
     final retaliation = preview.retaliationDamageMin == null
         ? l10n.turnText('combatNone')
         : '${preview.retaliationDamageMin}–${preview.retaliationDamageMax}';
@@ -147,7 +148,9 @@ final class _CombatPreview extends StatelessWidget {
           _line('${l10n.turnText('combatDistance')}: ${preview.distance}'),
           ..._modifiers(l10n),
         ] else ...[
-          Text('${l10n.turnText('combatTarget')}: ${preview.target.id}'),
+          Text(
+            '${l10n.turnText('combatTarget')}: ${l10n.hexLabel(target.col, target.row)}',
+          ),
           Text('${l10n.turnText('combatDistance')}: ${preview.distance}'),
           Text(
             '${l10n.turnText('combatOutgoing')}: '
@@ -228,74 +231,63 @@ final class _CombatPreview extends StatelessWidget {
   Widget _cityChoice(BuildContext context) {
     final l10n = context.aonwL10n;
     final choose = onCityConquestAction;
-    return LayoutBuilder(
-      builder: (context, constraints) =>
-          SegmentedButton<CityConquestActionView>(
-            direction:
-                constraints.maxWidth < 420 ||
-                    MediaQuery.textScalerOf(context).scale(14) > 20
-                ? Axis.vertical
-                : Axis.horizontal,
-            segments: [
-              ButtonSegment(
-                value: CityConquestActionView.capture,
-                label: Text(l10n.turnText('combatCapture')),
-              ),
-              ButtonSegment(
-                value: CityConquestActionView.destroy,
-                label: Text(l10n.turnText('combatDestroy')),
-              ),
-            ],
-            selected: {state.cityConquestAction},
-            onSelectionChanged: state.commandPending || choose == null
+    Widget option(CityConquestActionView value) {
+      final selected = state.cityConquestAction == value;
+      final destroy = value == CityConquestActionView.destroy;
+      return Semantics(
+        selected: selected,
+        inMutuallyExclusiveGroup: true,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AonwRadii.button),
+            color: !selected
                 ? null
-                : (values) => choose(values.single),
+                : destroy
+                ? AonwColorTokens.dangerSubtle
+                : AonwColorTokens.brandDark.withAlpha(100),
           ),
-    );
-  }
-}
-
-final class _CombatResult extends StatelessWidget {
-  const _CombatResult({required this.value, super.key});
-
-  final CombatExecutionView value;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.aonwL10n;
-    final outcome = value.outcome;
-    return Semantics(
-      key: const ValueKey('combat-result-semantics'),
-      liveRegion: true,
-      label: l10n.turnText('combatResolved'),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: AonwSpacing.sm,
-        children: [
-          Text(l10n.turnText('combatResolved')),
-          Text(
-            '${l10n.turnText('combatOutgoing')}: '
-            '${outcome.outgoingDamage}; '
-            '${l10n.turnText('combatRetaliation')}: '
-            '${outcome.retaliationDamage}',
-          ),
-          Text(
-            '${l10n.turnText('combatAttackerHp')}: '
-            '${outcome.attackerHitPoints}; '
-            '${l10n.turnText('combatDefenderHp')}: '
-            '${outcome.defenderHitPoints}',
-          ),
-          for (final event in value.events)
-            Text(
-              l10n.turnText('combatEvent${_upperFirst(event.name)}'),
-              key: ValueKey(('combat-event', value.revision, event.index)),
+          child: AonwButton(
+            label: l10n.turnText(destroy ? 'combatDestroy' : 'combatCapture'),
+            icon: Icon(
+              selected
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_unchecked,
+              size: 18,
             ),
-        ],
+            variant: AonwButtonVariant.secondary,
+            onPressed: state.commandPending || choose == null
+                ? null
+                : () {
+                    if (!selected) choose(value);
+                  },
+          ),
+        ),
+      );
+    }
+
+    // Let each choice grow to fit a wrapped translation at large text sizes.
+    final capture = option(CityConquestActionView.capture);
+    final destroy = option(CityConquestActionView.destroy);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: LayoutBuilder(
+        builder: (context, bounds) {
+          if (bounds.maxWidth < MediaQuery.textScalerOf(context).scale(360)) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [capture, destroy],
+            );
+          }
+          return Row(
+            spacing: 8,
+            children: [
+              Expanded(child: capture),
+              Expanded(child: destroy),
+            ],
+          );
+        },
       ),
     );
   }
 }
-
-String _upperFirst(String value) =>
-    '${value.substring(0, 1).toUpperCase()}${value.substring(1)}';

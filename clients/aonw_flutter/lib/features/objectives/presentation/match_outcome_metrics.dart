@@ -9,14 +9,14 @@ List<Widget> _outcomeMetrics(
   final condition = match.outcome.condition;
   if (condition == GameOutcomeConditionView.score ||
       condition == GameOutcomeConditionView.draw) {
-    return _scoreMetrics(match, accent);
+    return _scoreMetrics(l10n, match);
   }
   return [
     if (id != null)
       _OutcomeMetric(
         accent: accent,
         label: l10n.gameOutcomeWinnerMetric,
-        value: match._name(id),
+        value: match._name(l10n, id),
       ),
     if (condition == GameOutcomeConditionView.domination)
       ..._dominationMetrics(l10n, match, accent)
@@ -67,12 +67,16 @@ List<Widget> _dominationMetrics(
       .firstOrNull;
   if (entry == null) return const [];
   final control = progress.dominationRequiredControlPercent;
+  final share = _ratio(entry.controlledPassableHexes, entry.totalPassableHexes);
+  final hexes = '${entry.controlledPassableHexes}/${entry.totalPassableHexes}';
+  final percent = NumberFormat.percentPattern(l10n.localeName)
+    ..maximumFractionDigits = 1;
   return [
     _OutcomeMetric(
       accent: accent,
       label: l10n.gameOutcomeMapControlMetric,
-      value: '${entry.controlledPassableHexes}/${entry.totalPassableHexes}',
-      fraction: _ratio(entry.controlledPassableHexes, entry.totalPassableHexes),
+      value: share == null ? hexes : '$hexes · ${percent.format(share)}',
+      fraction: share,
     ),
     _OutcomeMetric(
       accent: accent,
@@ -86,7 +90,7 @@ List<Widget> _dominationMetrics(
     _OutcomeMetric(
       accent: accent,
       label: l10n.gameOutcomeThresholdMetric,
-      value: '$control%',
+      value: percent.format(control / 100),
       fraction: control / 100,
     ),
   ];
@@ -120,33 +124,12 @@ List<Widget> _culturalMetrics(
 
 double? _ratio(int value, int target) => target > 0 ? value / target : null;
 
-List<Widget> _scoreMetrics(MatchOutcomeOverlay match, Color accent) {
-  final scores = match.outcome.scoreByPlayerId.entries.toList()
-    ..sort((left, right) {
-      final order = right.value.compareTo(left.value);
-      return order == 0 ? left.key.compareTo(right.key) : order;
-    });
-  if (scores.isEmpty) return const [];
-  final maximum = scores.first.value;
-  return [
-    for (final score in scores)
-      _OutcomeMetric(
-        accent: accent,
-        key: ValueKey(('outcome-score', score.key)),
-        label: match._name(score.key),
-        value: score.value.toString(),
-        fraction: score.value >= 0 ? _ratio(score.value, maximum) : null,
-      ),
-  ];
-}
-
 final class _OutcomeMetric extends StatelessWidget {
   const _OutcomeMetric({
     required this.label,
     required this.value,
     required this.accent,
     this.fraction,
-    super.key,
   });
 
   final Color accent;
@@ -182,13 +165,21 @@ final class _OutcomeMetric extends StatelessWidget {
         ),
         if (fraction case final amount?) ...[
           const SizedBox(height: 5),
-          _bar(amount),
+          _OutcomeBar(amount: amount, accent: accent),
         ],
       ],
     ),
   );
+}
 
-  Widget _bar(double amount) => SizedBox(
+final class _OutcomeBar extends StatelessWidget {
+  const _OutcomeBar({required this.amount, required this.accent});
+
+  final double amount;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
     height: 5,
     child: ClipRRect(
       borderRadius: BorderRadius.circular(999),

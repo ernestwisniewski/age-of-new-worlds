@@ -60,12 +60,8 @@ final class FirstTurnGuideOverlay extends StatelessWidget {
     VoidCallback restore,
   ) {
     final actor = state.recipient.actorPlayerId;
-    final settings = context
-        .dependOnInheritedWidgetOfExactType<ClientSettingsScope>()
-        ?.notifier;
-    if (settings != null &&
-        settings.isLoaded &&
-        AonwHudFrame.reservesMenu(context)) {
+    final settings = ClientSettingsScope.maybeControllerOf(context);
+    if (settings != null && AonwHudFrame.of(context)?.hasHintMenu == true) {
       return MapHintMenu(
         key: ValueKey((controller.clientSessionIdentity?.instance, actor)),
         settings: settings,

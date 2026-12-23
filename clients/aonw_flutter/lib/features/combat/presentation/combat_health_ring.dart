@@ -5,14 +5,15 @@ import 'package:flutter/material.dart';
 import '../../../design_system/aonw_tokens.dart';
 import '../../../l10n/l10n.dart';
 
-/// CombatStatsDto.hitPoints is the effective maximum. Current HP comes from
-/// the visible entity, and the engine does not disclose post-attack HP.
+/// The ring shows disclosed current HP before an attack or resolved HP
+/// afterwards. The preview supplies only the effective maximum.
 final class CombatHealthRing extends StatelessWidget {
   const CombatHealthRing({
     required this.hitPoints,
     required this.maximum,
     required this.attacker,
     required this.size,
+    this.accent,
     super.key,
   });
 
@@ -20,6 +21,7 @@ final class CombatHealthRing extends StatelessWidget {
   final int maximum;
   final bool attacker;
   final double size;
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
@@ -34,9 +36,9 @@ final class CombatHealthRing extends StatelessWidget {
         : fraction == null
         ? '$current'
         : '$current/$maximum';
-    final accent = attacker
-        ? AonwColorTokens.brandLight
-        : AonwColorTokens.success;
+    final color =
+        accent ??
+        (attacker ? AonwColorTokens.brandLight : AonwColorTokens.success);
     final role = l10n.turnText(
       attacker ? 'combatAttackerHp' : 'combatDefenderHp',
     );
@@ -46,8 +48,8 @@ final class CombatHealthRing extends StatelessWidget {
       child: SizedBox.square(
         dimension: size,
         child: CustomPaint(
-          painter: _HealthPainter(fraction, accent),
-          child: _label(value, l10n.eventCombatStatHp, accent),
+          painter: _HealthPainter(fraction, color),
+          child: _label(value, l10n.eventCombatStatHp, color),
         ),
       ),
     );

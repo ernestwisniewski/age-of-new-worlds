@@ -2,6 +2,7 @@ import 'package:aonw_flutter/design_system/widgets/aonw_toolbar_button.dart';
 import 'package:aonw_flutter/features/combat/read_model/combat_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
+import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -161,6 +162,12 @@ void main() {
       expect(
         find.byKey(const ValueKey('combat-forecast-card')),
         findsOneWidget,
+      );
+      final location = find.byKey(const ValueKey('combat-defender-location'));
+      final l10n = tester.element(location).aonwL10n;
+      expect(
+        tester.widget<Text>(location).data,
+        '${l10n.hexLabel(1, 0)} · ${l10n.hexInspectionTerrain('coast')}',
       );
       expect(fixture.session.combatPreviewCalls, 1);
       final modeCancel = find.byKey(const ValueKey('cancel-attack-targeting'));

@@ -71,6 +71,11 @@ extension _ActivityNotificationLifecycle on _ActivityNotificationHostState {
   }
 
   void _syncTimers() {
+    if (widget.deferDisplay) {
+      _cancelTimers();
+      _held.clear();
+      return;
+    }
     final ids = {for (final item in _inbox.items) item.entry.sequence};
     for (final id in _timers.keys.toList()) {
       if (!ids.contains(id)) _timers.remove(id)?.cancel();

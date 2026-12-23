@@ -1640,7 +1640,27 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'buildRoad': 'Weg aanleggen',
       'automate': 'Automatiseren',
       'plannedWork': 'Gepland werk',
+      'recommended': 'Aanbevolen',
+      'selected': 'Geselecteerd',
+      'blocked': 'Niet beschikbaar',
+      'noChange': 'Geen wijziging in opbrengst',
       'other': 'Werker',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String workerImprovementBlock(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'unavailable': 'Hier niet beschikbaar',
+      'notControlled': 'Buiten het stadsgebied',
+      'cityCenter': 'Stadscentrum',
+      'alreadyImproved': 'Al verbeterd',
+      'requiresResearch': 'Onderzoek vereist',
+      'requiresTerrain': 'Ongeschikt terrein',
+      'requiresRiver': 'Rivier vereist',
+      'requiresResource': 'Benodigde grondstof ontbreekt',
+      'other': 'Hier niet beschikbaar',
     });
     return '$_temp0';
   }
@@ -1768,14 +1788,21 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'executing': 'Artefactactie wordt toegepast',
       'startExcavation': 'Opgraving starten',
       'storeInCity': 'In stad opslaan',
-      'trade': 'Artefact verhandelen',
       'targetPlayer': 'Ontvangende speler',
-      'offeredGold': 'Aangeboden goud',
       'onMap': 'Op de kaart bij',
       'carried': 'Gedragen door',
       'stored': 'Opgeslagen in',
       'excavation': 'Opgraving bij',
       'turnsRemaining': 'beurten resterend',
+      'excavateStep': 'Opgraven',
+      'carryStep': 'Dragen',
+      'storeStep': 'Opslaan',
+      'bonus': 'Bonus in de stad',
+      'distinct': 'Unieke artefacten',
+      'unknownUnit': 'Onbekende eenheid',
+      'unknownCity': 'Onbekende stad',
+      'trade': 'Artefact overdragen',
+      'offeredGold': 'Goud meegeven',
       'other': 'Artefact',
     });
     return '$_temp0';
@@ -1795,6 +1822,50 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'other': 'Wereldartefact',
     });
     return '$_temp0';
+  }
+
+  @override
+  String artifactDescription(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'ancientImperialCrown': 'Het symbool van een verdwenen dynastie.',
+      'astronomersTablets': 'Oude sterrenkaarten die in steen zijn gegraveerd.',
+      'prophetMask': 'Een ceremonieel masker van de vroegere orakels.',
+      'heroSword': 'Het wapen van een legendarische bevelhebber.',
+      'merchantsSeal': 'Het teken van de eerste koopmansgilden.',
+      'firstPeoplesChronicle':
+          'Een kroniek van de oudste nederzettingen en grenzen.',
+      'templeReliquary': 'Een heilig vat uit een verdwenen tempel.',
+      'queensMirror': 'Een erfstuk van het koninklijk hof.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String artifactStorageBonus(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'ancientImperialCrown': '+1 verdediging',
+      'astronomersTablets': '+1 wetenschap',
+      'prophetMask': '+1 goud',
+      'heroSword': '+2 XP voor hier opgeleide eenheden',
+      'merchantsSeal': '+2 goud',
+      'firstPeoplesChronicle': '+1 voedsel',
+      'templeReliquary': '+1 voedsel en +1 verdediging',
+      'queensMirror': '+1 goud',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String artifactTransferSummary(String recipient, String artifact, int gold) {
+    String _temp0 = intl.Intl.pluralLogic(
+      gold,
+      locale: localeName,
+      other: ' en $gold goud',
+      zero: '',
+    );
+    return '$recipient ontvangt meteen ‘$artifact’$_temp0.';
   }
 
   @override
@@ -3162,10 +3233,10 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get gameOutcomeVictoryTitle => 'Overwinning';
 
   @override
-  String get gameOutcomeDefeatTitle => 'Verlies';
+  String get gameOutcomeDefeatTitle => 'Nederlaag';
 
   @override
-  String get gameOutcomeDrawTitle => 'Tekenen';
+  String get gameOutcomeDrawTitle => 'Gelijkspel';
 
   @override
   String get gameOutcomeCompleteTitle => 'Spel voorbij';
@@ -3174,10 +3245,10 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get gameOutcomeConditionConquest => 'Verovering';
 
   @override
-  String get gameOutcomeConditionScore => 'Scoren';
+  String get gameOutcomeConditionScore => 'Punten';
 
   @override
-  String get gameOutcomeConditionScoreDraw => 'Score gelijkspel';
+  String get gameOutcomeConditionScoreDraw => 'Gelijke eindscore';
 
   @override
   String get gameOutcomeConditionDomination => 'Overheersing';
@@ -3200,19 +3271,20 @@ class AonwLocalizationsNl extends AonwLocalizations {
 
   @override
   String gameOutcomeScoreWinner(String winner) {
-    return '$winner wint na de beurtlimiet.';
+    return '$winner wint op punten na de laatste beurt.';
   }
 
   @override
   String get gameOutcomeScoreDrawSubtitle =>
-      'Draailimiet bereikt. De hoogste score is gelijk.';
+      'De beurtlimiet is bereikt. Meerdere spelers delen de hoogste score.';
 
   @override
-  String get gameOutcomeDominationNoWinner => 'Kaartcontrole werd gehouden.';
+  String get gameOutcomeDominationNoWinner =>
+      'De controle over de kaart is behouden.';
 
   @override
   String gameOutcomeDominationWinner(String winner) {
-    return '$winner heeft territoriale overheersing.';
+    return '$winner heeft het vereiste deel van de kaart lang genoeg in handen gehouden.';
   }
 
   @override
@@ -3237,14 +3309,14 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get gameOutcomeMapControlMetric => 'Kaartcontrole';
 
   @override
-  String get gameOutcomeHoldMetric => 'Uitstel';
+  String get gameOutcomeHoldMetric => 'Vastgehouden';
 
   @override
   String get gameOutcomeThresholdMetric => 'Drempelwaarde';
 
   @override
   String gameOutcomeTurnsValue(int held, int required) {
-    return '$held/$required bochten';
+    return '$held/$required beurten';
   }
 
   @override
@@ -3618,7 +3690,7 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
-  String get cityProductionSortLabel => 'Soort';
+  String get cityProductionSortLabel => 'Sorteren';
 
   @override
   String get cityBuildingSortRecommended => 'Aanbevolen';
@@ -4015,6 +4087,16 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'defense': 'Verdediging',
       'producing': 'In productie',
       'idle': 'Inactief',
+      'readyUnits': 'Beschikbare eenheden',
+      'idleCities': 'Steden zonder productie',
+      'fortified': 'Verschanst',
+      'autoExploring': 'Automatisch verkennen',
+      'autoWorking': 'Automatisch werken',
+      'building': 'Bouw',
+      'working': 'Veldwerk',
+      'enRoute': 'Onderweg',
+      'founding': 'Stad stichten',
+      'excavating': 'Opgraving',
       'other': 'Empire',
     });
     return '$_temp0';
@@ -4467,6 +4549,9 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'empty': 'Geen bereikbare doelsteden.',
       'cancelRouteOrder': 'Handelsroute annuleren',
       'cancelTravelOrder': 'Huidige reis annuleren',
+      'sortName': 'Stadsnaam',
+      'sortTime': 'Reistijd',
+      'sortCost': 'Bewegingskosten',
       'other': 'Handelaar',
     });
     return '$_temp0';

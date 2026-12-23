@@ -8,8 +8,7 @@ import '../../../l10n/l10n.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../application/empire_overview_state.dart';
 import '../read_model/empire_overview_view.dart';
-import 'empire_entity_groups.dart';
-import 'empire_statistics.dart';
+import 'empire_browser.dart';
 
 final class EmpireOverviewPanel extends StatelessWidget {
   const EmpireOverviewPanel({
@@ -138,7 +137,18 @@ final class EmpireOverviewPanel extends StatelessWidget {
     final horizontal = MediaQuery.sizeOf(context).width < 620 ? 10.0 : 14.0;
     final padding = EdgeInsets.symmetric(horizontal: horizontal, vertical: 14);
     return switch (state) {
-      EmpireOverviewReady(:final view) => _content(view, padding),
+      EmpireOverviewReady(:final view) => EmpireBrowser(
+        key: ValueKey((
+          player.actorPlayerId,
+          view.stamp.revision,
+          view.stamp.stateDigest,
+        )),
+        padding: padding,
+        view: view,
+        player: player,
+        onUnit: onUnit,
+        onCity: onCity,
+      ),
       EmpireOverviewFailure() => SingleChildScrollView(
         padding: padding,
         child: Column(
@@ -157,21 +167,4 @@ final class EmpireOverviewPanel extends StatelessWidget {
       ),
     };
   }
-
-  Widget _content(EmpireOverviewView view, EdgeInsets padding) => ListView(
-    key: const ValueKey('empire-overview-scroll'),
-    padding: padding,
-    children: [
-      EmpireStatistics(view: view),
-      const SizedBox(height: AonwSpacing.lg),
-      EmpireCityComparison(view: view, player: player, onCity: onCity),
-      const SizedBox(height: AonwSpacing.lg),
-      EmpireEntityGroups(
-        view: view,
-        player: player,
-        onUnit: onUnit,
-        onCity: onCity,
-      ),
-    ],
-  );
 }

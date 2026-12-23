@@ -27,7 +27,11 @@ _OutcomeTone _outcomeTone(AonwLocalizations l10n, MatchOutcomeOverlay match) {
         )
       : (
           title: l10n.gameOutcomeDefeatTitle,
-          color: AonwColorTokens.danger,
+          color: Color.lerp(
+            AonwColorTokens.danger,
+            AonwColorTokens.textBright,
+            .42,
+          )!,
           icon: AonwToolbarIconData.warning,
         );
 }
@@ -37,7 +41,7 @@ _OutcomeTone _outcomeTone(AonwLocalizations l10n, MatchOutcomeOverlay match) {
   MatchOutcomeOverlay match,
 ) {
   final id = match.outcome.winnerPlayerId;
-  final winner = id == null ? null : match._name(id);
+  final winner = id == null ? null : match._name(l10n, id);
   String subtitle(String noWinner, String Function(String) result) =>
       winner == null ? noWinner : result(winner);
 

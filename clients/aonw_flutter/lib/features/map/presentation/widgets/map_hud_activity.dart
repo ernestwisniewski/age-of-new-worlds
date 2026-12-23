@@ -2,6 +2,8 @@ part of 'map_hud_panels.dart';
 
 extension _MapHudActivity on _MapHudPanelsState {
   Widget _notifications(_MapHudPanel? panel, bool locked) => LayoutBuilder(
+    // The menu moves behind open panels. Keep the inbox when the stack shifts.
+    key: const ValueKey('map-activity-notifications'),
     builder: (context, constraints) {
       final size = constraints.biggest;
       final short = size.height < 520 && size.width > size.height;
@@ -35,6 +37,11 @@ extension _MapHudActivity on _MapHudPanelsState {
                 player: widget.scene.player,
                 enabled: !widget.controller.readOnly,
                 blocked: locked || panel != null || _notificationBlocked(short),
+                deferDisplay: switch (widget.controller.state) {
+                  GameSessionReady(:final turnPresentations) =>
+                    turnPresentations.active != null,
+                  _ => false,
+                },
                 readLatest: widget.controller.latestActivityForNotifications,
                 onHistory: () {
                   _activityCategory = null;
@@ -65,12 +72,23 @@ extension _MapHudActivity on _MapHudPanelsState {
       state.turnAction.inFlight ||
       widget.controller.networkConnection.blocksGameplay;
 
+  bool get _showsActivity =>
+      _openPanel == _MapHudPanel.activity || _openPanel == _MapHudPanel.turn;
+
+  ActivityState? get _activityState => switch (widget.controller.state) {
+    GameSessionReady(:final activity) => activity,
+    _ => null,
+  };
+
+  Widget _turnTimeline() => TurnTimelinePreview(
+    state: _activityState,
+    onRetry: widget.controller.inspectActivity,
+    onHistory: () => _setActivityOpen(true),
+  );
+
   Widget _activity(_MapHudPanel? panel, bool locked) => ActivityOverlay(
     open: panel == _MapHudPanel.activity,
-    state: switch (widget.controller.state) {
-      GameSessionReady(:final activity) => activity,
-      _ => null,
-    },
+    state: _activityState,
     playerNames: {
       for (final player in widget.scene.player.participants)
         player.id: player.name,
@@ -101,10 +119,12 @@ extension _MapHudActivity on _MapHudPanelsState {
     if (_panelsLocked) return;
     _leaveEmpire();
     _leaveDiplomacyInspections();
+    final fromTimeline =
+        _openPanel == _MapHudPanel.turn && _activityState != null;
     _changeOpenPanel(open ? _MapHudPanel.activity : null);
-    if (open) {
+    if (open && !fromTimeline) {
       widget.controller.inspectActivity(category: _activityCategory);
-    } else {
+    } else if (!open) {
       widget.controller.closeActivity();
     }
     context.playGameSound(
@@ -113,16 +133,16 @@ extension _MapHudActivity on _MapHudPanelsState {
   }
 
   void _leaveActivity() {
-    if (_openPanel == _MapHudPanel.activity) widget.controller.closeActivity();
+    if (_showsActivity) widget.controller.closeActivity();
   }
 
   void _clearHiddenActivity() {
-    if (_openPanel != _MapHudPanel.activity) return;
+    if (!_showsActivity) return;
     final controller = widget.controller;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted &&
           identical(controller, widget.controller) &&
-          _openPanel != _MapHudPanel.activity) {
+          !_showsActivity) {
         controller.closeActivity();
       }
     });
@@ -130,16 +150,22 @@ extension _MapHudActivity on _MapHudPanelsState {
 
   void _refreshActivityAfter(MapHudPanels oldWidget, bool sceneChanged) {
     if (sceneChanged) _activityCategory = null;
-    if (_openPanel == _MapHudPanel.activity &&
-        !sceneChanged &&
-        !widget.blocked &&
+    if (!_showsActivity || sceneChanged || widget.blocked) return;
+    final changed =
         _stamp(oldWidget.scene.player.stamp) !=
-            _stamp(widget.scene.player.stamp)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _effectivePanel == _MapHudPanel.activity) {
-          widget.controller.inspectActivity(category: _activityCategory);
-        }
-      });
-    }
+        _stamp(widget.scene.player.stamp);
+    // A save or an AI turn can temporarily block the initial inspection.
+    if (!changed && _activityState != null) return;
+    final controller = widget.controller;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          !_showsActivity ||
+          !identical(controller, widget.controller)) {
+        return;
+      }
+      if (changed || _activityState == null) {
+        controller.inspectActivity(category: _activityCategory);
+      }
+    });
   }
 }

@@ -148,11 +148,11 @@ pub use technology_unlock::{
 pub use unit_action::{UnitActionCommand, UnitActionError};
 pub use unit_work::{UnitWorkState, unit_work_state};
 pub use worker::{
-    AssignWorkerToHexCommand, AutomateWorkerCommand, BuildRoadCommand,
+    AssignWorkerToHexCommand, AutomateWorkerCommand, BlockedWorkerImprovement, BuildRoadCommand,
     CancelWorkerAssignmentCommand, CancelWorkerJobCommand, ConfirmWorkerImprovementCommand,
     SelectWorkerImprovementCommand, WorkerAutomationAction, WorkerAutomationExecution,
-    WorkerAutomationMetrics, WorkerAutomationOption, WorkerImprovementOption, WorkerOptions,
-    WorkerOptionsQuery,
+    WorkerAutomationMetrics, WorkerAutomationOption, WorkerImprovementBlocker,
+    WorkerImprovementOption, WorkerOptions, WorkerOptionsQuery,
 };
 
 /// Stateless deterministic engine facade.

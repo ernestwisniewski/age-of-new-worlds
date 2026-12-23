@@ -35,18 +35,38 @@ void main() {
     await tester.pumpWidget(panel(['first', 'second']));
     await tester.pumpAndSettle();
     expect(find.text('first'), findsNothing);
+    final trade = find.byKey(const ValueKey(('trade-artifact', 'stored')));
+    final previousOffer = tester.widget<OutlinedButton>(trade).onPressed!;
     await tester.enterText(
       find.byKey(const ValueKey(('artifact-trade-gold', 'stored'))),
       '9',
     );
-    await tester.pumpWidget(panel(['second']));
-    await tester.pumpAndSettle();
-    final trade = find.byKey(const ValueKey(('trade-artifact', 'stored')));
-    expect(tester.widget<OutlinedButton>(trade).onPressed, isNull);
+    await tester.pump();
+    previousOffer();
     expect(actions, isEmpty);
+    expect(find.textContaining('and 9 gold immediately.'), findsOneWidget);
+    final previousTarget = tester.widget<OutlinedButton>(trade).onPressed!;
     final target = find.byKey(
       const ValueKey(('artifact-trade-target', 'stored')),
     );
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+    expect(Navigator.canPop(tester.element(target)), isTrue);
+    await tester.pumpWidget(panel(['second']));
+    await tester.pumpAndSettle();
+    expect(Navigator.canPop(tester.element(target)), isFalse);
+    previousTarget();
+    expect(actions, isEmpty);
+    expect(tester.widget<OutlinedButton>(trade).onPressed, isNull);
+    expect(find.textContaining('and 9 gold immediately.'), findsNothing);
+    await tester.pumpWidget(panel(['first', 'second']));
+    await tester.pumpAndSettle();
+    expect(tester.widget<OutlinedButton>(trade).onPressed, isNull);
+    await tester.pumpWidget(panel(['second']));
+    await tester.pumpAndSettle();
+    expect(actions, isEmpty);
     await tester.ensureVisible(target);
     await tester.pumpAndSettle();
     await tester.tap(target);
@@ -60,6 +80,62 @@ void main() {
     expect(sent.targetPlayerId, 'second');
     expect(sent.offeredGold, 9);
     expect(sent.offeredArtifactId, 'stored');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a gift requires a valid amount and an actionable city', (
+    tester,
+  ) async {
+    final city = testCityView(center: (col: 0, row: 0));
+    final player = testMapScene(
+      cities: [city],
+      artifacts: const [
+        WorldArtifactView(
+          id: 'stored',
+          kind: WorldArtifactKindView.templeReliquary,
+          location: StoredArtifactLocationView('preview-city'),
+        ),
+      ],
+      diplomaticCounterpartPlayerIds: const ['hidden-id'],
+    ).player;
+    final actions = <ArtifactActionView>[];
+    Widget panel({required bool editable}) => _app(
+      ArtifactPanel(
+        state: const ArtifactState(),
+        player: player,
+        coordinate: city.center,
+        unit: null,
+        city: city,
+        showTradeActions: editable,
+        onAction: actions.add,
+      ),
+    );
+    final gold = find.byKey(const ValueKey(('artifact-trade-gold', 'stored')));
+    final trade = find.byKey(const ValueKey(('trade-artifact', 'stored')));
+    final summary = find.byKey(
+      const ValueKey(('artifact-transfer-summary', 'stored')),
+    );
+    await tester.pumpWidget(panel(editable: true));
+    for (final amount in ['', '9999999999999999999999999999999999']) {
+      await tester.enterText(gold, amount);
+      await tester.pumpAndSettle();
+      expect(tester.widget<OutlinedButton>(trade).onPressed, isNull);
+      expect(summary, findsNothing);
+    }
+    await tester.enterText(gold, '0');
+    await tester.pumpAndSettle();
+    expect(summary, findsOneWidget);
+    expect(find.textContaining('0 gold'), findsNothing);
+    expect(find.textContaining('hidden-id'), findsNothing);
+    final offer = tester.widget<OutlinedButton>(trade).onPressed!;
+    offer();
+    expect((actions.single as TradeArtifactActionView).offeredGold, 0);
+    await tester.pumpWidget(panel(editable: false));
+    await tester.pumpAndSettle();
+    expect(trade, findsNothing);
+    expect(gold, findsNothing);
+    offer();
+    expect(actions, hasLength(1));
     expect(tester.takeException(), isNull);
   });
 

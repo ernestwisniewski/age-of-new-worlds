@@ -130,7 +130,8 @@ void main() {
       );
 
       expect(find.text('Combat'), findsOneWidget);
-      expect(find.text('Target: defender'), findsOneWidget);
+      expect(find.text('Target: Hex 1, 0'), findsOneWidget);
+      expect(find.textContaining('defender'), findsNothing);
       expect(find.text('Outgoing damage: 2–5'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('confirm-combat')));
       expect(confirms, 1);
@@ -179,7 +180,19 @@ void main() {
     );
 
     expect(find.text('Unit attacked'), findsOneWidget);
-    expect(find.text('Combat resolved'), findsNWidgets(2));
+    expect(find.text('Combat resolved'), findsOneWidget);
+    expect(find.text('9/10'), findsOneWidget);
+    expect(find.text('0/4'), findsOneWidget);
+    expect(find.text('Outgoing damage: 4'), findsOneWidget);
+    expect(find.text('Retaliation damage: 1'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Unit attacked')).dy,
+      lessThan(tester.getTopLeft(find.text('Combat resolved')).dy),
+    );
+    expect(
+      tester.getTopLeft(find.text('Combat resolved')).dy,
+      lessThan(tester.getTopLeft(find.text('Unit defeated')).dy),
+    );
     expect(find.text('Unit defeated'), findsOneWidget);
     expect(
       tester

@@ -1,11 +1,14 @@
 import 'package:aonw_flutter/design_system/widgets/aonw_toolbar_button.dart';
 import 'package:aonw_flutter/features/combat/read_model/combat_view.dart';
 import 'package:aonw_flutter/features/map/application/hex_inspection_state.dart';
+import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
+import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/map_test_fixture.dart';
 import 'map_selection_toolbar_fixture.dart';
 
 SelectionToolbarFixture _warrior() => SelectionToolbarFixture(
@@ -116,12 +119,97 @@ void main() {
       await tester.pumpAndSettle();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
-      expect(fixture.ready.inspection, isA<HexInspectionReady>());
+      expect(fixture.ready.inspection, isA<UnitInspectionReady>());
       expect(fixture.ready.interaction.moveTargeting, isTrue);
       expect(fixture.session.unitActionCalls, 0);
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('only Description opens the unit chooser on a stacked hex', (
+    tester,
+  ) async {
+    const hex = (col: 2, row: 0);
+    final fixture = SelectionToolbarFixture(
+      ToolbarSelectionSample.hex,
+      additionalUnits: [
+        for (final id in ['first', 'second'])
+          testVisibleUnit(id: id, ownerPlayerId: 'other', coordinate: hex),
+      ],
+    );
+    await fixture.pump(tester, hasMenu: true, textScale: 1);
+    final before = fixture.ready.interaction;
+    const labels = ['Description', 'Terrain', 'Resources', 'Improvements'];
+    for (final (index, label) in labels.indexed) {
+      final token = find.byKey(
+        ValueKey(('map-selection-context-token', index)),
+      );
+      await tester.ensureVisible(token);
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(token).label, label);
+      await tester.tap(token);
+      await tester.pumpAndSettle();
+      if (index == 0) {
+        expect(fixture.ready.inspection, isA<HexStackInspectionReady>());
+      } else {
+        expect(fixture.ready.inspection, isA<HexInspectionReady>());
+        expect(fixture.inspection.requests.last.coordinate, hex);
+      }
+      expect(fixture.inspection.requests, hasLength(index));
+      expect(fixture.ready.interaction, same(before));
+      fixture.controller.closeHexInspection();
+      await tester.pumpAndSettle();
+    }
+    expect(fixture.session.unitActionCalls, 0);
+  });
+
+  for (final discovered in [false, true]) {
+    testWidgets('route terrain shortcut follows discovery ($discovered)', (
+      tester,
+    ) async {
+      const target = (col: 1, row: 0);
+      final fixture = SelectionToolbarFixture(
+        ToolbarSelectionSample.soldier,
+        fog: MapFogView(
+          enabled: true,
+          visibleHexes: const [(col: 0, row: 0)],
+          discoveredHexes: [(col: 0, row: 0), if (discovered) target],
+        ),
+      );
+      await fixture.pump(tester, hasMenu: true, textScale: 1);
+      if (!fixture.ready.interaction.moveTargeting) {
+        fixture.controller.toggleMoveTargeting();
+        await tester.pumpAndSettle();
+      }
+      fixture.controller.select(target);
+      await tester.pumpAndSettle();
+      final before = fixture.ready.interaction;
+      expect(before.route?.target, target);
+      final terrain = find.byKey(
+        const ValueKey(('map-selection-context-token', 1)),
+      );
+      if (discovered) {
+        await tester.ensureVisible(terrain);
+        await tester.pumpAndSettle();
+        await tester.tap(terrain);
+        await tester.pumpAndSettle();
+        expect(fixture.inspection.requests, [
+          (revision: 0, coordinate: target),
+        ]);
+      } else {
+        expect(terrain, findsNothing);
+        final description = find.byKey(
+          const ValueKey(('map-selection-context-token', 0)),
+        );
+        await tester.tap(description);
+        await tester.pumpAndSettle();
+        expect(fixture.ready.inspection, isA<UnitInspectionReady>());
+        expect(fixture.inspection.requests, isEmpty);
+      }
+      expect(fixture.ready.interaction, same(before));
+      expect(fixture.session.unitActionCalls, 0);
+    });
+  }
 
   for (final index in [0, 1]) {
     testWidgets(
@@ -138,11 +226,17 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(token);
         await tester.pumpAndSettle();
-        expect(fixture.ready.inspection, isA<HexInspectionReady>());
         expect(fixture.ready.interaction, same(interaction));
-        expect(fixture.inspection.requests, [
-          (revision: 0, coordinate: fixture.unit.coordinate),
-        ]);
+        if (index == 0) {
+          final details = fixture.ready.inspection as UnitInspectionReady;
+          expect(details.unit, same(fixture.unit));
+          expect(fixture.inspection.requests, isEmpty);
+        } else {
+          expect(fixture.ready.inspection, isA<HexInspectionReady>());
+          expect(fixture.inspection.requests, [
+            (revision: 0, coordinate: fixture.unit.coordinate),
+          ]);
+        }
         expect(fixture.session.unitActionCalls, 0);
         expect(tester.takeException(), isNull);
       },

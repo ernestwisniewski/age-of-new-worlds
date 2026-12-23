@@ -63,10 +63,28 @@ void main() {
               'unitId': 'w1',
               'coordinate': {'col': 1, 'row': 2},
               'improvements': [
-                {'improvement': 'farm', 'buildTurns': 3},
+                {
+                  'improvement': 'farm',
+                  'buildTurns': 3,
+                  'yieldDelta': {
+                    'food': 2,
+                    'production': -1,
+                    'gold': 0,
+                    'defense': 0,
+                  },
+                  'recommended': true,
+                },
+              ],
+              'blockedImprovements': [
+                {
+                  'improvements': ['riverFarm'],
+                  'reason': 'requiresRiver',
+                },
               ],
               'canAssign': false,
               'canBuildRoad': true,
+              'roadBuildTurns': 2,
+              'roadRejectionCode': null,
               'automation': {
                 'target': {'col': 1, 'row': 2},
                 'action': {'type': 'improve', 'improvement': 'farm'},
@@ -87,11 +105,93 @@ void main() {
       AonwFieldImprovementKind.farm,
     );
     expect(result.improvements.single.buildTurns, 3);
+    expect(result.improvements.single.recommended, isTrue);
+    expect(result.improvements.single.yieldDelta.production, -1);
+    expect(
+      result.blockedImprovements.single.reason,
+      AonwWorkerImprovementBlock.requiresRiver,
+    );
+    expect(() => result.blockedImprovements.clear(), throwsUnsupportedError);
     expect(result.canBuildRoad, isTrue);
+    expect(result.roadBuildTurns, 2);
+    expect(result.roadRejectionCode, isNull);
     expect(result.automation!.metrics.legalityEvaluations, 57);
   });
 
+  test(
+    'road forecasts allow undisclosed reasons but reject contradictions',
+    () {
+      final blocked = <String, Object?>{
+        'type': 'workerOptions',
+        'stamp': _stamp,
+        'unitId': 'w1',
+        'coordinate': {'col': 1, 'row': 2},
+        'improvements': const <Object?>[],
+        'blockedImprovements': const <Object?>[],
+        'canAssign': false,
+        'canBuildRoad': false,
+        'roadBuildTurns': null,
+        'roadRejectionCode': 'road_construction_city',
+        'automation': null,
+      };
+      AonwWorkerOptionsResult read(Map<String, Object?> overrides) =>
+          AonwWorkerOptionsResult.fromJson({...blocked, ...overrides});
+      expect(
+        read({}).roadRejectionCode,
+        AonwCommandRejectionCode.roadConstructionCity,
+      );
+      expect(read({'roadRejectionCode': null}).roadRejectionCode, isNull);
+      expect(
+        () => read({'roadRejectionCode': 'stale_revision'}),
+        throwsFormatException,
+      );
+      expect(() => read({'roadBuildTurns': 1}), throwsFormatException);
+      expect(
+        () => read({'canBuildRoad': true, 'roadBuildTurns': 1}),
+        throwsFormatException,
+      );
+      for (final turns in [null, 0, -1, 0x100000000]) {
+        expect(
+          () => read({
+            'canBuildRoad': true,
+            'roadBuildTurns': turns,
+            'roadRejectionCode': null,
+          }),
+          throwsFormatException,
+        );
+      }
+    },
+  );
+
   test('worker options reject incomplete and unknown values', () {
+    for (final reason in [null, 1, 'unrecognized']) {
+      expect(
+        () => AonwWorkerBlockedImprovement.fromGroup({
+          'improvements': ['farm'],
+          'reason': reason,
+        }),
+        throwsFormatException,
+      );
+    }
+    expect(
+      () => AonwWorkerBlockedImprovement.fromGroup({
+        'improvements': <String>[],
+        'reason': 'notControlled',
+      }),
+      throwsFormatException,
+    );
+    final group = AonwWorkerBlockedImprovement.fromGroup({
+      'improvements': ['mine', 'farm'],
+      'reason': 'notControlled',
+    });
+    expect(group.map((item) => item.improvement), [
+      AonwFieldImprovementKind.mine,
+      AonwFieldImprovementKind.farm,
+    ]);
+    expect(
+      group.map((item) => item.reason),
+      everyElement(AonwWorkerImprovementBlock.notControlled),
+    );
     expect(
       () => AonwWorkerImprovementOption.fromJson({'improvement': 'farm'}),
       throwsFormatException,
@@ -103,8 +203,11 @@ void main() {
         'unitId': 'w1',
         'coordinate': {'col': 1, 'row': 2},
         'improvements': const <Object?>[],
+        'blockedImprovements': const <Object?>[],
         'canAssign': false,
         'canBuildRoad': false,
+        'roadBuildTurns': null,
+        'roadRejectionCode': null,
         'automation': null,
         'clientFallback': true,
       }),

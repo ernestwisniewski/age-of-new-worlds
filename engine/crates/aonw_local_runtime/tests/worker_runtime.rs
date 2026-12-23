@@ -70,23 +70,26 @@ fn road_job_save_reopen_replay_projection_and_query_cache_are_exact() {
     assert_final_roundtrip_replay_and_disclosure(&runtime, &map, &rules, &foreign, road_coordinate);
 }
 
+fn worker_query() -> ClientRequestBodyDto {
+    ClientRequestBodyDto::Query {
+        query: ClientQueryDto::WorkerOptions {
+            expected_revision: 9,
+            unit_id: "worker-1".to_owned(),
+        },
+    }
+}
+
 #[test]
 fn strict_json_protocol_exercises_the_complete_worker_surface() {
-    let mut query_runtime = opened_runtime();
-    let query = dispatch_client(
-        &mut query_runtime,
-        ClientRequestBodyDto::Query {
-            query: ClientQueryDto::WorkerOptions {
-                expected_revision: 9,
-                unit_id: "worker-1".to_owned(),
-            },
-        },
-    );
+    let query = dispatch_client(&mut opened_runtime(), worker_query());
     let ClientResponseBodyDto::Query {
         result:
             ClientQueryResultDto::WorkerOptions {
                 improvements,
+                blocked_improvements,
                 can_build_road,
+                road_build_turns,
+                road_rejection_code,
                 automation,
                 ..
             },
@@ -94,8 +97,29 @@ fn strict_json_protocol_exercises_the_complete_worker_surface() {
     else {
         panic!("worker options response")
     };
-    assert!(!improvements.is_empty());
+    assert_eq!(improvements.len(), 1);
+    assert_eq!(improvements[0].improvement, FieldImprovementKindDto::Farm);
+    assert_eq!(improvements[0].yield_delta.food, 1);
+    assert!(improvements[0].recommended);
+    assert_eq!(
+        blocked_improvements[0].reason,
+        aonw_contracts::client::WorkerImprovementBlockerDto::RequiresRiver
+    );
+    assert_eq!(
+        blocked_improvements[0].improvements,
+        [FieldImprovementKindDto::RiverFarm]
+    );
+    assert_eq!(
+        blocked_improvements[1].improvements,
+        [
+            FieldImprovementKindDto::Mine,
+            FieldImprovementKindDto::LumberMill
+        ]
+    );
     assert!(can_build_road);
+    // The fixture uses unlimited pace, which adds a turn to road construction.
+    assert_eq!(road_build_turns, Some(2));
+    assert_eq!(road_rejection_code, None);
     assert!(automation.is_some());
 
     for command in worker_commands() {
@@ -105,6 +129,34 @@ fn strict_json_protocol_exercises_the_complete_worker_surface() {
         );
         assert!(matches!(response, ClientResponseBodyDto::Command { .. }));
     }
+}
+
+#[test]
+fn worker_without_a_city_fits_the_client_response_budget() {
+    let (map, rules, state, actor, _) = worker_fixture(false);
+    let mut runtime = LocalRuntime::default();
+    runtime
+        .open(OpenSession::from_state(map, rules, state, actor))
+        .expect("open worker session");
+    let request = ClientRequestDto {
+        api_version: CLIENT_API_VERSION,
+        request: worker_query(),
+    }
+    .to_json()
+    .expect("query");
+    let response = ClientProtocol::dispatch_json(&mut runtime, &request);
+    assert!(response.len() <= 1024, "{} bytes", response.len());
+    let document: serde_json::Value = serde_json::from_str(&response).expect("worker response");
+    let groups = &document["outcome"]["response"]["result"]["blockedImprovements"];
+    assert_eq!(groups.as_array().expect("groups").len(), 1);
+    assert_eq!(groups[0]["reason"], "notControlled");
+    let kinds = groups[0]["improvements"].as_array().expect("improvements");
+    assert_eq!(
+        kinds.len(),
+        RulesetDefinition::standard().worker().improvements().len()
+    );
+    assert_eq!(kinds[0], "farm");
+    assert_eq!(kinds[1], "riverFarm");
 }
 
 fn worker_commands() -> [ClientCommandDto; 7] {
@@ -205,6 +257,11 @@ fn assert_query_cache_job_and_mid_save(
         panic!("worker options")
     };
     assert!(!options.can_build_road());
+    assert_eq!(options.road_build_turns(), None);
+    assert_eq!(
+        options.road_rejection_code(),
+        Some(aonw_engine::CommandRejectionCode::WorkerRoadUnavailable)
+    );
     assert_eq!(runtime.query_cache_stats().misses, 2);
     let mid_snapshot = runtime.snapshot().expect("mid-job snapshot");
     assert!(
@@ -294,13 +351,19 @@ fn assert_final_roundtrip_replay_and_disclosure(
     );
 }
 
-fn fixture() -> (
+type WorkerFixture = (
     MapDefinition,
     RulesetDefinition,
     GameState,
     PlayerId,
     PlayerId,
-) {
+);
+
+fn fixture() -> WorkerFixture {
+    worker_fixture(true)
+}
+
+fn worker_fixture(include_city: bool) -> WorkerFixture {
     let map = map();
     let rules = RulesetDefinition::standard().clone();
     let actor = player("player-1");
@@ -380,7 +443,7 @@ fn fixture() -> (
         rules.occupancy_policy(),
         [worker, observer],
     )
-    .with_cities([city])
+    .with_cities(include_city.then_some(city))
     .with_interaction(InteractionState::default())
     .with_fog_of_war(fog)
     .with_knowledge(KnowledgeState::new(research, WonderRegistry::default()))

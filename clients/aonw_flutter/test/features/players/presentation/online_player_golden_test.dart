@@ -45,6 +45,7 @@ void main() {
                 online: true,
                 selectedId: 'two',
                 onSelect: (_) {},
+                onDiplomacy: (_) {},
                 onClose: () {},
               ),
             ),

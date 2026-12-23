@@ -26,10 +26,11 @@ final class _AvatarBadge extends StatelessWidget {
   );
 }
 
-Color _relationColor(DiplomaticRelationStatusView status) => switch (status) {
-  DiplomaticRelationStatusView.friendly => AonwColorTokens.success,
-  DiplomaticRelationStatusView.hostile => AonwColorTokens.warning,
-  DiplomaticRelationStatusView.truce => AonwColorTokens.info,
-  DiplomaticRelationStatusView.war => AonwColorTokens.danger,
-  DiplomaticRelationStatusView.neutral => AonwColorTokens.textTertiary,
-};
+Color playerRelationColor(DiplomaticRelationStatusView status) =>
+    switch (status) {
+      DiplomaticRelationStatusView.friendly => AonwColorTokens.success,
+      DiplomaticRelationStatusView.hostile => AonwColorTokens.warning,
+      DiplomaticRelationStatusView.truce => AonwColorTokens.info,
+      DiplomaticRelationStatusView.war => AonwColorTokens.danger,
+      DiplomaticRelationStatusView.neutral => AonwColorTokens.textTertiary,
+    };

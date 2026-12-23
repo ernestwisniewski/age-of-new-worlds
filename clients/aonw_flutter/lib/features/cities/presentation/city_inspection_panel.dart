@@ -44,34 +44,52 @@ final class _CityInspectionPanelState extends State<CityInspectionPanel> {
     onCancel: widget.onClose,
     child: SizedBox(
       height: (MediaQuery.sizeOf(context).height * .4).clamp(0, 420),
-      child: Column(
-        children: [
-          _header(context),
-          const SizedBox(height: 10),
-          Expanded(
-            child: Scrollbar(
-              controller: _scroll,
-              thumbVisibility: true,
-              child: CustomScrollView(
-                controller: _scroll,
-                slivers: [
-                  SliverPadding(
-                    padding: const EdgeInsets.only(
-                      right: AonwSpacing.md,
-                      bottom: AonwSpacing.md,
-                    ),
-                    sliver: SliverMainAxisGroup(slivers: widget.slivers),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+      child: LayoutBuilder(builder: _layout),
     ),
   );
 
-  Widget _header(BuildContext context) => Row(
+  Widget _layout(BuildContext context, BoxConstraints bounds) {
+    // Let long city names scroll with the figures when there is too little
+    // room for a pinned title and at least one readable row.
+    final scaler = MediaQuery.textScalerOf(context);
+    final scrollTitle =
+        bounds.maxHeight < scaler.scale(140) ||
+        bounds.maxWidth < scaler.scale(160) ||
+        widget.title.length > 48;
+    final header = Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: _header(context, scrollTitle),
+    );
+    return Column(
+      children: [
+        if (!scrollTitle) header,
+        Expanded(
+          child: Scrollbar(
+            controller: _scroll,
+            thumbVisibility: true,
+            child: CustomScrollView(
+              controller: _scroll,
+              slivers: [
+                if (scrollTitle) SliverToBoxAdapter(child: header),
+                SliverPadding(
+                  padding: const EdgeInsets.only(
+                    right: AonwSpacing.md,
+                    bottom: AonwSpacing.md,
+                  ),
+                  sliver: SliverMainAxisGroup(slivers: widget.slivers),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _header(BuildContext context, bool scrolls) => Row(
+    crossAxisAlignment: scrolls
+        ? CrossAxisAlignment.start
+        : CrossAxisAlignment.center,
     children: [
       Expanded(
         child: AonwModalHeading(

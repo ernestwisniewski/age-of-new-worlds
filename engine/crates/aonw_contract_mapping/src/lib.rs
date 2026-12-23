@@ -27,6 +27,7 @@ pub use player_query::{
     encode_empire_overview, encode_hex_inspection, encode_pending_turn_actions,
     encode_production_building_ranks, encode_production_details, encode_production_options,
     encode_research_options, encode_resource_trade_offers, encode_unit_action_options,
+    encode_worker_options,
 };
 
 pub use client_projection::{

@@ -9,6 +9,7 @@ import '../read_model/production_view.dart';
 final class ProductionChangePreview {
   const ProductionChangePreview._(
     this.action,
+    this.target,
     this.released,
     this.allocated,
     this.freeAfter,
@@ -16,6 +17,7 @@ final class ProductionChangePreview {
   );
 
   final ProductionActionView action;
+  final ProductionTargetView? target;
   final Map<MapResource, int> released;
   final Map<MapResource, int> allocated;
   final Map<MapResource, int> freeAfter;
@@ -31,6 +33,7 @@ final class ProductionChangePreview {
     if (target == null) {
       return ProductionChangePreview._(
         action,
+        null,
         const {},
         const {},
         const {},
@@ -48,6 +51,7 @@ final class ProductionChangePreview {
     }
     return ProductionChangePreview._(
       action,
+      target,
       released,
       allocated,
       _remainingStock(inventory, released, allocated),

@@ -3,6 +3,7 @@ part of 'protocol_query.dart';
 final class AonwEmpireOverviewResult extends AonwQueryResult {
   AonwEmpireOverviewResult({
     required this.stamp,
+    required this.movementUnitsPerPoint,
     required this.statistics,
     required List<AonwEmpireUnitSummary> units,
     required List<AonwEmpireCitySummary> cities,
@@ -13,10 +14,17 @@ final class AonwEmpireOverviewResult extends AonwQueryResult {
     requireKeys(value, const {
       'type',
       'stamp',
+      'movementUnitsPerPoint',
       'statistics',
       'units',
       'cities',
     }, 'empire overview');
+    final scale = readUnsigned(
+      value['movementUnitsPerPoint'],
+      'empire movement scale',
+    );
+    if (scale == 0)
+      throw const FormatException('Invalid empire movement scale.');
     final statistics = AonwEmpireStatistics.fromJson(value['statistics']);
     final units = readList(
       value['units'],
@@ -40,6 +48,7 @@ final class AonwEmpireOverviewResult extends AonwQueryResult {
     }
     return AonwEmpireOverviewResult(
       stamp: AonwSessionStamp.fromJson(value['stamp']),
+      movementUnitsPerPoint: scale,
       statistics: statistics,
       units: units,
       cities: cities,
@@ -47,6 +56,7 @@ final class AonwEmpireOverviewResult extends AonwQueryResult {
   }
 
   final AonwSessionStamp stamp;
+  final int movementUnitsPerPoint;
   final AonwEmpireStatistics statistics;
   final List<AonwEmpireUnitSummary> units;
   final List<AonwEmpireCitySummary> cities;

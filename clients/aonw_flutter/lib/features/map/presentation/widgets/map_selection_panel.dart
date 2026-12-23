@@ -13,6 +13,7 @@ final class _MapSelectionPanel extends StatelessWidget {
     required this.objectives,
     required this.tile,
     required this.onInspect,
+    required this.onInspectTerrain,
     required this.cityPanelController,
     required this.detailRequest,
     required this.onOpenCityDetail,
@@ -62,6 +63,7 @@ final class _MapSelectionPanel extends StatelessWidget {
   final List<MapObjectiveView> objectives;
   final MapTileView? tile;
   final VoidCallback onInspect;
+  final VoidCallback onInspectTerrain;
   final CityPanelController cityPanelController;
   final Object? detailRequest;
   final ValueChanged<CityPanelView> onOpenCityDetail;
@@ -111,8 +113,7 @@ final class _MapSelectionPanel extends StatelessWidget {
       title: _title(context.aonwL10n),
       leading: _thumbnail(context),
       subtitle: _subtitle(context.aonwL10n),
-      contextLabels: _contextLabels(context.aonwL10n),
-      onInspectContext: onInspect,
+      contextActions: _contextActions(context.aonwL10n),
       toolbar: _toolbar(context),
       detailRequest: detailRequest,
       actions: actions?.confirmation,
@@ -182,26 +183,25 @@ final class _MapSelectionPanel extends StatelessWidget {
   String _title(AonwLocalizations l10n) {
     if (unit case final value?) {
       final kind = l10n.presentationName(value.kind.name);
-      final name = value.name.trim();
-      final isDefault =
-          name.isEmpty ||
-          name == kind ||
-          name.replaceAll(' ', '').toLowerCase() ==
-              value.kind.name.toLowerCase();
-      return (isDefault ? kind : '$name · $kind').toUpperCase();
+      final name = _customUnitName(value, kind);
+      return (name == null ? kind : '$name · $kind').toUpperCase();
     }
     return city?.name ?? l10n.hexLabel(coordinate.col, coordinate.row);
   }
 
-  List<String> _contextLabels(AonwLocalizations l10n) =>
+  List<MapSelectionContextAction> _contextActions(AonwLocalizations l10n) =>
       city != null && unit == null
       ? const []
       : [
-          l10n.hexInspectionText('description'),
-          if (tile != null) l10n.hexInspectionText('terrain'),
+          (label: l10n.hexInspectionText('description'), onTap: onInspect),
+          if (tile != null)
+            (label: l10n.hexInspectionText('terrain'), onTap: onInspectTerrain),
           if (unit == null && tile != null) ...[
-            l10n.hexInspectionText('resources'),
-            l10n.selectionContextImprovements,
+            (
+              label: l10n.hexInspectionText('resources'),
+              onTap: onInspectTerrain,
+            ),
+            (label: l10n.selectionContextImprovements, onTap: onInspectTerrain),
           ],
         ];
 
@@ -239,12 +239,9 @@ final class _MapSelectionPanel extends StatelessWidget {
 
   String _subtitle(AonwLocalizations l10n) {
     if (unit case final value?) {
-      final options = _unitOptions(value);
+      final options = _unitOptions(value, player, interaction);
       final movement = _movementLabel(l10n, options);
-      final health = switch ((options?.hitPoints, options?.maximumHitPoints)) {
-        (final current?, final maximum?) => (current, maximum),
-        _ => (value.hitPoints, value.maximumHitPoints),
-      };
+      final health = _unitHealth(value, options);
       return switch (health) {
         (final hp?, final maxHp?) => l10n.unitSelectionMovementHpSubtitle(
           movement,
@@ -263,51 +260,21 @@ final class _MapSelectionPanel extends StatelessWidget {
         : l10n.hexInspectionTerrain(tile!.displayTerrain.name);
   }
 
-  UnitActionOptionsView? _unitOptions(VisibleUnitView value) {
-    final deck = interaction.actionDeck;
-    final options = deck?.options;
-    if (deck == null || deck.loading || options == null) return null;
-    if (deck.unitId != value.id ||
-        options.unitId != value.id ||
-        value.ownerPlayerId != player.actorPlayerId) {
-      return null;
-    }
-    return _matchesPlayer(options.stamp) ? options : null;
-  }
-
-  bool _matchesPlayer(SessionStampView stamp) {
-    final current = player.stamp;
-    return stamp.revision == current.revision &&
-        stamp.stateDigest == current.stateDigest &&
-        stamp.mapHash == current.mapHash &&
-        stamp.rulesetHash == current.rulesetHash;
-  }
-
-  String _movementLabel(
-    AonwLocalizations l10n,
-    UnitActionOptionsView? options,
-  ) {
-    if (options == null) return '—';
-    final points = _movementFormatter(l10n, options);
-    final current = points(options.movementUnits);
-    final maximum = options.maximumMovementUnits;
-    return maximum == null ? current : '$current/${points(maximum)}';
-  }
-
   UnitActionOptionsView? get _routeOptions {
     final route = interaction.route;
     final selected = unit;
     if (route == null ||
         selected == null ||
         route.unitId != selected.id ||
-        !_matchesPlayer(route.stamp)) {
+        !_matchesPlayer(route.stamp, player)) {
       return null;
     }
-    return _unitOptions(selected);
+    return _unitOptions(selected, player, interaction);
   }
 
   Widget _unitControls() => _SelectedUnitControls(
     routeOptions: _routeOptions,
+    movementUnitsPerPoint: _workerMovementScale,
     readOnly: readOnly,
     interaction: interaction,
     unit: unit,

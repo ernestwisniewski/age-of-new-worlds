@@ -19,8 +19,50 @@ The [notification inbox](../../clients/aonw_flutter/lib/features/activity/applic
 manages temporary cards. Closing a card leaves the recorded event intact.
 A move can have an animation without appearing in history.
 
+While the turn number is visible, the inbox can collect events. Cards appear
+and their timers start when the number clears. The turn counter and the log
+share a single history and timeline read for the same player and revision.
+Switching to a different resource closes the history and discards late replies.
+Opening the timeline preserves pending notifications. Closing it with a map
+tap consumes the tap so the selection stays in place.
+
 ## Dialogs and hints
 
+- Keep the title and close button in view when scrolling resource or player
+  details. The player panel shows diplomatic status after contact and keeps
+  individual submission details private.
+- Show the city and both production orders before a switch. When only the
+  resource allocation changes, show the current order once and the allocation
+  changes that the engine reports.
+- Show growth and production for the selected owned city. The output charts
+  draw positive contributions and list deductions alongside the net totals.
+  Drop the previous city's figures when the selection or ownership changes.
+- On the unit toolbar, **Description** opens the selected unit and **Terrain**
+  opens its discovered hex, even when several units share it. Both preserve
+  the plotted route.
+- Show visible terrain and damage ranges before an attack. After combat,
+  use the engine's remaining hit points, retaliation and ordered events,
+  including events for units that have left the map.
+- Show a detachment's destination only while the commander's current
+  logistics options allow that troop to leave the army.
+- Let players compare merchant destinations by name, travel time and
+  movement cost. Show coordinates for cities with the same name. Sorting
+  leaves the merchant's orders unchanged.
+- Artifact details show the storage bonus and, in cultural games, the
+  player's collection and hold progress. Preview the recipient and any
+  gold before a transfer. If contact is lost, require a new selection.
+- Show treaty expiry relative to the current turn. Keep a draft with its
+  intended recipient when the diplomacy panel changes size.
+- In the empire overview, filter ready units or cities without production.
+  Sorting cities updates the comparison and list together. Selecting a row
+  returns to its unit or city on the map.
+- Compare worker improvements by their effects and time to build. A star
+  identifies the recommended improvement for the current tile. A separate
+  marker shows the automation target until the player previews another
+  action. Neither recommendation issues an order.
+- Show the final turn and the engine's victory condition in the result.
+  Equal scores share a place in the table. Use the reported winner even
+  when someone else leads on points.
 - Keep input in the active dialog. Block map taps, camera movement and
   shortcuts behind it. Restore focus when it closes.
 - A discovery or contact can point to disclosed information. Opening a
@@ -28,6 +70,8 @@ A move can have an animation without appearing in history.
 - [First-turn hints](../../clients/aonw_flutter/lib/features/onboarding/application/first_turn_guide_workflow.dart)
   keep progress separately for each player and session. Minimizing keeps the
   current step. Restoring a saved game should restore that player's progress.
+- Restore minimized discoveries and diplomatic notices from the hints menu.
+  Keep individual restore buttons available when that menu is unavailable.
 - Check keyboard, touch and [controller input](gamepad-controls.md). Try a
   short landscape viewport with large text. Keep confirmation and close
   actions reachable when details scroll.

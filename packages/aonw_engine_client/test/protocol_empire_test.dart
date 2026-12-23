@@ -25,6 +25,7 @@ void main() {
     final result =
         AonwQueryResult.fromJson(_value()) as AonwEmpireOverviewResult;
     expect(result.statistics.population, 4);
+    expect(result.movementUnitsPerPoint, 2);
     expect(result.units.single.work, AonwUnitWorkState.ordered);
     expect(result.cities.single.gold, 37);
     expect(result.cities.single.food, 5);
@@ -60,6 +61,7 @@ void main() {
     'rejects inconsistent census, negative counts and unknown work states',
     () {
       for (final mutate in <void Function(Map<String, Object?>)>[
+        (v) => v['movementUnitsPerPoint'] = 0,
         (v) => (v['statistics'] as Map<String, Object?>)['units'] = 2,
         (v) => (v['statistics'] as Map<String, Object?>)['cities'] = -1,
         (v) => (v['statistics'] as Map<String, Object?>)['readyUnits'] = 1,

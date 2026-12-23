@@ -20,6 +20,7 @@ final class CitySelectionPanel extends StatelessWidget {
     required this.state,
     required this.city,
     required this.owner,
+    this.development,
     required this.onToggleFoundingHex,
     required this.onConfirmFounding,
     required this.onCancelFounding,
@@ -39,6 +40,7 @@ final class CitySelectionPanel extends StatelessWidget {
   final CityState state;
   final CityView? city;
   final MatchParticipantView? owner;
+  final Widget? development;
   final ValueChanged<MapHexCoordinate> onToggleFoundingHex;
   final VoidCallback onConfirmFounding;
   final VoidCallback onCancelFounding;
@@ -120,6 +122,7 @@ final class CitySelectionPanel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: AonwSpacing.sm),
+              ?_activeManagement(),
               _header(context),
               if (state.loading)
                 AonwProgressIndicator(
@@ -150,6 +153,7 @@ final class CitySelectionPanel extends StatelessWidget {
                   showManagementActions: showManagementActions,
                   showInspectionActions: showInspectionActions,
                 ),
+              if (showManagementActions) ?development,
               if (state.commandPending)
                 AonwProgressIndicator(
                   semanticLabel: copy.text(CityText.executing),
@@ -163,11 +167,25 @@ final class CitySelectionPanel extends StatelessWidget {
     );
   }
 
+  Widget? _activeManagement() {
+    if (state.managementMode == null || state.inspection == null) return null;
+    return _CityManagementControls(
+      mode: state.managementMode,
+      expansionAvailable: false,
+      enabled: enabled && !state.commandPending,
+      onStart: onStartManagement,
+      onCancel: onCancelManagement,
+      showActions: showManagementActions,
+    );
+  }
+
   Widget _header(BuildContext context) => switch (city) {
     final city? => CitySummary(
       city: city,
       owner: owner,
       economy: state.inspection?.economy,
+      // Keep local actions above the fold if no separate HUD toolbar exists.
+      development: showManagementActions ? null : development,
     ),
     null => Row(
       children: [
@@ -318,14 +336,15 @@ final class _OwnedCityInspection extends StatelessWidget {
           '${worked.effectiveHexes.length}/${worked.limit}',
           style: AonwTextStyles.body,
         ),
-        _CityManagementControls(
-          mode: state.managementMode,
-          expansionAvailable: inspection.expansion.candidates.isNotEmpty,
-          enabled: enabled,
-          onStart: onStartManagement,
-          onCancel: onCancelManagement,
-          showActions: showManagementActions,
-        ),
+        if (state.managementMode == null)
+          _CityManagementControls(
+            mode: state.managementMode,
+            expansionAvailable: inspection.expansion.candidates.isNotEmpty,
+            enabled: enabled,
+            onStart: onStartManagement,
+            onCancel: onCancelManagement,
+            showActions: showManagementActions,
+          ),
         if (showInspectionActions) _inspectionActions(context),
       ],
     );
@@ -417,7 +436,7 @@ final class _CityManagementControls extends StatelessWidget {
       AonwToolbarButton(
         key: const ValueKey('start-expansion-management'),
         tooltip: copy.text(CityText.expansionSelect),
-        icon: AonwToolbarIconData.workedHexes,
+        icon: AonwToolbarIconData.growth,
         onPressed: _startExpansion,
       ),
     ];

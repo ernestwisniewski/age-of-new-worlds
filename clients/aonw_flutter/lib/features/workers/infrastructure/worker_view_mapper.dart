@@ -1,5 +1,6 @@
 import 'package:aonw_engine_client/aonw_engine_client.dart';
 
+import '../../cities/read_model/city_view.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/pending_action_view.dart';
 import '../../map/read_model/player_map_view.dart';
@@ -20,27 +21,23 @@ final class WorkerViewMapper {
     if (wire.unitId != worker.id || coordinate != worker.coordinate) {
       throw const FormatException('Worker options mismatch request.');
     }
-    final improvements = <WorkerImprovementOptionView>[];
-    final seen = <FieldImprovementKind>{};
-    for (final option in wire.improvements) {
-      final improvement = _improvement(option.improvement);
-      if (!seen.add(improvement) || option.buildTurns == 0) {
-        throw const FormatException('Worker improvement options are invalid.');
-      }
-      improvements.add(
-        WorkerImprovementOptionView(
-          improvement: improvement,
-          buildTurns: option.buildTurns,
-        ),
-      );
-    }
+    _validateChoices(wire);
     return WorkerOptionsView(
       stamp: _stamp(wire.stamp),
       unitId: wire.unitId,
       coordinate: coordinate,
-      improvements: improvements,
+      improvements: [for (final option in wire.improvements) _choice(option)],
+      blockedImprovements: [
+        for (final item in wire.blockedImprovements)
+          WorkerBlockedImprovementView(
+            improvement: _improvement(item.improvement),
+            reason: WorkerImprovementBlockView.values.byName(item.reason.name),
+          ),
+      ],
       canAssign: wire.canAssign,
       canBuildRoad: wire.canBuildRoad,
+      roadBuildTurns: wire.roadBuildTurns,
+      roadRejectionCode: _rejections[wire.roadRejectionCode],
       automation: wire.automation == null
           ? null
           : _automationOption(wire.automation!, map),
@@ -150,6 +147,39 @@ _rejected(AonwCommandResult wire) {
     throw const FormatException('Unrelated worker rejection code.');
   }
   return (rejection: rejection, automation: null);
+}
+
+void _validateChoices(AonwWorkerOptionsResult wire) {
+  final kinds = <AonwFieldImprovementKind>{};
+  var recommended = false;
+  for (final option in wire.improvements) {
+    if (!kinds.add(option.improvement) ||
+        option.buildTurns <= 0 ||
+        (option.recommended && recommended)) {
+      throw const FormatException('Worker improvement options are invalid.');
+    }
+    recommended |= option.recommended;
+  }
+  for (final blocked in wire.blockedImprovements) {
+    if (!kinds.add(blocked.improvement)) {
+      throw const FormatException('Conflicting worker improvement options.');
+    }
+  }
+}
+
+WorkerImprovementOptionView _choice(AonwWorkerImprovementOption option) {
+  final delta = option.yieldDelta;
+  return WorkerImprovementOptionView(
+    improvement: _improvement(option.improvement),
+    buildTurns: option.buildTurns,
+    recommended: option.recommended,
+    yieldDelta: YieldValueView(
+      food: delta.food,
+      production: delta.production,
+      gold: delta.gold,
+      defense: delta.defense,
+    ),
+  );
 }
 
 int _remainingTurns(AonwWorkerJobView wire) {

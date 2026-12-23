@@ -125,6 +125,17 @@ void main() {
         );
         if (ready.inspection case ArtifactInspectionReady(:final artifact)) {
           expect(artifact.id, 'stack-artifact');
+          expect(
+            find.byKey(ValueKey(('artifact-details', artifact.id))),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: find.byKey(const ValueKey('hex-inspection-popover')),
+              matching: find.byKey(const ValueKey('start-artifact-excavation')),
+            ),
+            findsNothing,
+          );
         }
         if (ready.inspection case ObjectiveInspectionReady(:final objective)) {
           expect(objective.id, 'stack-objective');

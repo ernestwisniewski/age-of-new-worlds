@@ -8,6 +8,7 @@ import '../../production/read_model/production_view.dart';
 import '../application/city_state.dart';
 import '../read_model/city_view.dart';
 import 'city_artifacts_panel.dart';
+import 'city_development.dart';
 import 'city_economy_panel.dart';
 import 'city_objectives_panel.dart';
 import 'city_panel_controller.dart';
@@ -97,6 +98,31 @@ final class _CityPanelState extends State<CityPanel> {
 
   CityPanelView get _selectedView => widget.controller?.value ?? _view;
 
+  // A response for the last selection can outlive a change of city or owner.
+  CityState get _selection {
+    final state = widget.state;
+    final city = widget.city;
+    final inspection = state.inspection;
+    if (inspection == null) return state;
+    if (city == null ||
+        city.ownedDetails == null ||
+        city.id != state.cityId ||
+        city.id != inspection.economy.cityId) {
+      return state.copyWith(clearInspection: true);
+    }
+    return state;
+  }
+
+  ProductionOptionsView? get _options {
+    final city = widget.city;
+    final options = widget.productionOptions;
+    return city != null &&
+            city.ownedDetails != null &&
+            options?.cityId == city.id
+        ? options
+        : null;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -120,17 +146,16 @@ final class _CityPanelState extends State<CityPanel> {
     }
     if (widget.controller == null &&
         (widget.state.cityId != oldWidget.state.cityId ||
-            widget.state.inspection == null ||
+            _selection.inspection == null ||
             (_view == CityPanelView.artifacts && _storedArtifacts.isEmpty) ||
-            (_view == CityPanelView.structures &&
-                widget.productionOptions == null))) {
+            (_view == CityPanelView.structures && _options == null))) {
       _view = CityPanelView.summary;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final inspection = widget.state.inspection;
+    final inspection = _selection.inspection;
     final view = _selectedView;
     if (view == CityPanelView.artifacts) {
       return _artifactInspection() ?? _summary();
@@ -152,7 +177,7 @@ final class _CityPanelState extends State<CityPanel> {
         onClose: _close,
       );
     }
-    final options = widget.productionOptions;
+    final options = _options;
     final onInspect = widget.onInspectStructure;
     if (view == CityPanelView.structures &&
         options != null &&
@@ -168,7 +193,7 @@ final class _CityPanelState extends State<CityPanel> {
   }
 
   Widget? _artifactInspection() {
-    final inspection = widget.state.inspection;
+    final inspection = _selection.inspection;
     final city = widget.city;
     final artifacts = _storedArtifacts;
     if (inspection == null || city?.ownedDetails == null || artifacts.isEmpty) {
@@ -201,29 +226,42 @@ final class _CityPanelState extends State<CityPanel> {
   List<MapObjectiveView> get _cityObjectives =>
       CityPanel.objectivesFor(city: widget.city, objectives: widget.objectives);
 
-  Widget _summary() => CitySelectionPanel(
-    state: widget.state,
-    city: widget.city,
-    owner: widget.owner,
-    onToggleFoundingHex: widget.onToggleFoundingHex,
-    onConfirmFounding: widget.onConfirmFounding,
-    onCancelFounding: widget.onCancelFounding,
-    onStartManagement: widget.onStartManagement,
-    onCancelManagement: widget.onCancelManagement,
-    enabled: widget.enabled,
-    showFoundingActions: widget.showFoundingActions,
-    showManagementActions: widget.showManagementActions,
-    showInspectionActions: widget.showInspectionActions,
-    onOpenEconomy: () => _open(CityPanelView.economy),
-    onOpenArtifacts: _storedArtifacts.isEmpty
-        ? null
-        : () => _open(CityPanelView.artifacts),
-    onOpenObjectives: _cityObjectives.isEmpty
-        ? null
-        : () => _open(CityPanelView.objectives),
-    onOpenStructures:
-        widget.productionOptions == null || widget.onInspectStructure == null
-        ? null
-        : () => _open(CityPanelView.structures),
-  );
+  Widget? _development(CityState selection) {
+    final economy = selection.inspection?.economy;
+    if (economy == null || selection.managementMode != null) return null;
+    return CityDevelopment(
+      key: ValueKey(economy.cityId),
+      economy: economy,
+      options: _options,
+    );
+  }
+
+  Widget _summary() {
+    final selection = _selection;
+    return CitySelectionPanel(
+      state: selection,
+      city: widget.city,
+      owner: widget.owner,
+      development: _development(selection),
+      onToggleFoundingHex: widget.onToggleFoundingHex,
+      onConfirmFounding: widget.onConfirmFounding,
+      onCancelFounding: widget.onCancelFounding,
+      onStartManagement: widget.onStartManagement,
+      onCancelManagement: widget.onCancelManagement,
+      enabled: widget.enabled,
+      showFoundingActions: widget.showFoundingActions,
+      showManagementActions: widget.showManagementActions,
+      showInspectionActions: widget.showInspectionActions,
+      onOpenEconomy: () => _open(CityPanelView.economy),
+      onOpenArtifacts: _storedArtifacts.isEmpty
+          ? null
+          : () => _open(CityPanelView.artifacts),
+      onOpenObjectives: _cityObjectives.isEmpty
+          ? null
+          : () => _open(CityPanelView.objectives),
+      onOpenStructures: _options == null || widget.onInspectStructure == null
+          ? null
+          : () => _open(CityPanelView.structures),
+    );
+  }
 }

@@ -63,6 +63,35 @@ pub struct WorkerImprovementOptionDto {
     pub improvement: FieldImprovementKindDto,
     /// Paced construction duration.
     pub build_turns: u32,
+    /// Full bonus to the tile before city labor and passive scaling.
+    pub yield_delta: super::YieldValueDto,
+    /// Preferred legal choice on this tile, independent of automatic travel.
+    pub recommended: bool,
+}
+
+/// Closed list of recipient-safe impediments to field work.
+#[allow(missing_docs)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum WorkerImprovementBlockerDto {
+    Unavailable,
+    NotControlled,
+    CityCenter,
+    AlreadyImproved,
+    RequiresResearch,
+    RequiresTerrain,
+    RequiresRiver,
+    RequiresResource,
+}
+
+/// Disabled choices with the same disclosed blocker, in ruleset order.
+#[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct BlockedWorkerImprovementDto {
+    /// First unsatisfied requirement that can be shown to this player.
+    pub reason: WorkerImprovementBlockerDto,
+    /// Improvements that share this requirement.
+    pub improvements: Vec<FieldImprovementKindDto>,
 }
 
 /// Worker action selected by automation.

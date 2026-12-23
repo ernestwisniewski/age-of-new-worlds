@@ -64,6 +64,10 @@ MapTargetFeedbackView? projectMapTargetFeedback({
   MapHexCoordinate? cursor,
   MapHexCoordinate? inspectionCoordinate,
 }) {
+  if (cursor == null && inspectionCoordinate == null) {
+    final suggestion = _workerSuggestion(map, player, interaction);
+    if (suggestion != null) return suggestion;
+  }
   final coordinate =
       inspectionCoordinate ?? cursor ?? _previewCoordinate(interaction);
   if (coordinate == null || !map.contains(coordinate)) return null;

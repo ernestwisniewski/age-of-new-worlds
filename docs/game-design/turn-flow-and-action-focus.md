@@ -1,5 +1,17 @@
 # Turns and orders
 
+## Reading the map
+
+At the start of a turn, the [turn number](../../clients/aonw_flutter/lib/features/turns/presentation/turn_banner.dart)
+appears over the map for 2.2 seconds. Orders and map gestures remain available.
+Reduced motion keeps the number still. If play advances again, only the latest
+turn needs an announcement. Replays use the counter without the announcement.
+
+Select the turn counter to see the turn mode, any remaining turn limit and
+the [activity timeline](event-notifications-and-popups.md). Simultaneous games
+also show how many submissions the engine has received. Open the activity log
+from this panel to read individual events without losing the map selection.
+
 ## Finding the next action
 
 Rust reports [pending work](../../engine/crates/aonw_engine/src/pending_turn_actions/)

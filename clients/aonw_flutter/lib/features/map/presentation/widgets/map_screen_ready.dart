@@ -98,6 +98,11 @@ final class _ReadyMap extends StatelessWidget {
         Positioned.fill(
           child: MatchOutcomeOverlay(
             outcome: scene.player.turnView.outcome,
+            turnNumber: scene.player.turnView.number,
+            playerColors: {
+              for (final player in scene.player.participants)
+                player.id: player.colorValue,
+            },
             actorPlayerId: scene.player.actorPlayerId,
             playerNames: {
               for (final player in scene.player.participants)
@@ -191,9 +196,13 @@ final class _ReadyMap extends StatelessWidget {
       if (!AonwHudFrame.reservesMenu(context))
         const Positioned.fill(child: AonwHudMapVignette()),
       const Positioned.fill(child: AonwHudTopFade()),
-      if (!controller.readOnly)
+      if (!controller.readOnly && !_blocksGameplay && !localAiTurn.inFlight)
         TurnBanner(
+          key: ObjectKey(
+            controller.clientSessionIdentity?.instance ?? controller,
+          ),
           presentation: turnPresentations.active,
+          superseded: turnPresentations.pending.isNotEmpty,
           onFinished: controller.completeTurnPresentation,
         ),
       ..._mapActions(context),
@@ -204,20 +213,35 @@ final class _ReadyMap extends StatelessWidget {
         ),
       ..._featureOverlays(context),
       if (inspection case final value? when interactionEnabled)
-        HexInspectionOverlay(
-          state: value,
-          scene: scene,
-          anchor: flameGame.mapCamera.screenForHex(value.coordinate),
-          onClose: controller.closeHexInspection,
-          onRetry: () => controller.inspectHex(value.coordinate),
-          onSelectTarget: onSelectHexPaletteIntent,
-        ),
+        _inspection(value),
       NetworkGameStatusOverlay(
         connection: controller.networkConnection,
         onReconnect: controller.reconnectNetworkMatch,
       ),
     ],
   );
+
+  Widget _inspection(HexInspectionState value) {
+    if (value case UnitInspectionReady(:final unit)
+        when interaction.selectedUnitId == unit.id &&
+            scene.player.controlledUnitById(unit.id) != null) {
+      return MapUnitDetails(
+        key: ObjectKey(unit),
+        scene: scene,
+        interaction: interaction,
+        unit: unit,
+        onClose: controller.closeHexInspection,
+      );
+    }
+    return HexInspectionOverlay(
+      state: value,
+      scene: scene,
+      anchor: flameGame.mapCamera.screenForHex(value.coordinate),
+      onClose: controller.closeHexInspection,
+      onRetry: () => controller.inspectHex(value.coordinate),
+      onSelectTarget: onSelectHexPaletteIntent,
+    );
+  }
 
   Widget _menu(BuildContext context, VoidCallback leave) => Positioned(
     key: const ValueKey('map-menu-layer'),

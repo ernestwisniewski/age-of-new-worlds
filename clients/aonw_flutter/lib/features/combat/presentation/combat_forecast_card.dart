@@ -3,22 +3,30 @@ import 'package:flutter/material.dart';
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
+import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/combat_view.dart';
 import 'combat_health_ring.dart';
 
-typedef _Participant = ({String name, String? owner, int? currentHp});
+typedef _Participant = ({
+  String name,
+  String? owner,
+  int? currentHp,
+  MapHexCoordinate? position,
+});
 
 /// Displays the current health and the disclosed ranges, without resolving a roll.
 final class CombatForecastCard extends StatelessWidget {
   const CombatForecastCard({
     required this.preview,
     required this.player,
+    this.map,
     super.key,
   });
 
   final CombatPreviewView preview;
   final PlayerMapView player;
+  final MapView? map;
 
   String subtitle(BuildContext context) {
     String label(_Participant side) =>
@@ -47,6 +55,33 @@ final class CombatForecastCard extends StatelessWidget {
           : l10n.presentationName(unit.kind.name),
       owner: owner == null ? null : l10n.countryName(owner.country.name),
       currentHp: unit?.hitPoints ?? city?.hitPoints,
+      position: unit?.coordinate ?? city?.center,
+    );
+  }
+
+  Widget? _location(
+    AonwLocalizations l10n,
+    MapHexCoordinate? hex,
+    bool attacker,
+    TextAlign align,
+  ) {
+    if (hex == null ||
+        player.fog.visibilityAt(hex) != MapFogVisibilityView.visible) {
+      return null;
+    }
+    final label = l10n.hexLabel(hex.col, hex.row);
+    final tile = map?.contentHash == preview.stamp.mapHash
+        ? map?.tileAt(hex)
+        : null;
+    return Text(
+      tile == null
+          ? label
+          : '$label · ${l10n.hexInspectionTerrain(tile.displayTerrain.name)}',
+      key: ValueKey(
+        attacker ? 'combat-attacker-location' : 'combat-defender-location',
+      ),
+      textAlign: align,
+      style: AonwTextStyles.bodySmall,
     );
   }
 
@@ -54,6 +89,8 @@ final class CombatForecastCard extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final compact = constraints.maxWidth < 360;
+      final stacked =
+          constraints.maxWidth < MediaQuery.textScalerOf(context).scale(240);
       final size = constraints.maxWidth - 22 < 310
           ? 88.0
           : compact
@@ -77,17 +114,22 @@ final class CombatForecastCard extends StatelessWidget {
               title: context.aonwL10n.combatForecastTitle,
             ),
             _banner(context, compact),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: _side(context, true, size)),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: compact ? 7 : 10),
-                  child: _divider(size),
-                ),
-                Expanded(child: _side(context, false, size)),
-              ],
-            ),
+            if (stacked) ...[
+              _side(context, true, size, stacked: true),
+              const Divider(height: 1, color: AonwColorTokens.chipSurfaceDim),
+              _side(context, false, size, stacked: true),
+            ] else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: _side(context, true, size)),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: compact ? 7 : 10),
+                    child: _divider(size),
+                  ),
+                  Expanded(child: _side(context, false, size)),
+                ],
+              ),
           ],
         ),
       );
@@ -152,60 +194,89 @@ final class CombatForecastCard extends StatelessWidget {
     return min == null || max == null ? null : '$min–$max';
   }
 
-  Widget _side(BuildContext context, bool attacker, double size) {
+  Widget _side(
+    BuildContext context,
+    bool attacker,
+    double size, {
+    bool stacked = false,
+  }) {
     final l10n = context.aonwL10n;
     final side = _participant(context, attacker);
     final damage = attacker ? _retaliation : _outgoing;
-    return Column(
+    final align = stacked ? TextAlign.start : TextAlign.center;
+    final ring = _healthRing(attacker, size, side.currentHp);
+    final details = Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: stacked
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
       children: [
         Text(
-          side.owner ??
-              (attacker ? l10n.combatAttackerLabel : l10n.combatDefenderLabel),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          _role(l10n, side, attacker, stacked),
+          textAlign: TextAlign.start,
           style: AonwTextStyles.labelSmall.copyWith(
             color: AonwColorTokens.brandLight.withAlpha(230),
           ),
         ),
-        const SizedBox(height: 5),
-        CombatHealthRing(
-          key: ValueKey(
-            attacker ? 'combat-attacker-ring' : 'combat-defender-ring',
-          ),
-          attacker: attacker,
-          size: size,
-          hitPoints: side.currentHp,
-          maximum: (attacker ? preview.attacker : preview.defender).hitPoints,
-        ),
-        const SizedBox(height: 7),
+        if (!stacked) ...[const SizedBox(height: 5), ring],
+        SizedBox(height: stacked ? 2 : 7),
         Text(
           side.name,
-          textAlign: TextAlign.center,
+          textAlign: align,
           style: AonwTextStyles.bodyStrong.copyWith(
             color: AonwColorTokens.textBright,
           ),
         ),
-        const SizedBox(height: 2),
+        ?_location(l10n, side.position, attacker, align),
+        const SizedBox(height: 3),
         Text(
           damage == null
               ? l10n.turnText('combatNone')
               : '−($damage) ${l10n.eventCombatStatHp}',
-          textAlign: TextAlign.center,
-          style: AonwTextStyles.chipLabel.copyWith(
-            color: damage == null
-                ? AonwColorTokens.textSecondary
-                : Color.lerp(
-                    AonwColorTokens.danger,
-                    AonwColorTokens.textBright,
-                    .35,
-                  ),
-            fontWeight: FontWeight.w700,
-          ),
+          textAlign: align,
+          style: _damageStyle(damage),
         ),
       ],
     );
+    if (!stacked) return details;
+    return Row(
+      spacing: 10,
+      children: [
+        ring,
+        Expanded(child: details),
+      ],
+    );
   }
+
+  String _role(
+    AonwLocalizations l10n,
+    _Participant side,
+    bool attacker,
+    bool stacked,
+  ) {
+    final role = attacker ? l10n.combatAttackerLabel : l10n.combatDefenderLabel;
+    final owner = side.owner;
+    if (owner == null) return role;
+    return stacked ? '$role · $owner' : owner;
+  }
+
+  Widget _healthRing(bool attacker, double size, int? current) =>
+      CombatHealthRing(
+        key: ValueKey(
+          attacker ? 'combat-attacker-ring' : 'combat-defender-ring',
+        ),
+        attacker: attacker,
+        size: size,
+        hitPoints: current,
+        maximum: (attacker ? preview.attacker : preview.defender).hitPoints,
+      );
+
+  TextStyle _damageStyle(String? damage) => AonwTextStyles.chipLabel.copyWith(
+    color: damage == null
+        ? AonwColorTokens.textSecondary
+        : Color.lerp(AonwColorTokens.danger, AonwColorTokens.textBright, .35),
+    fontWeight: FontWeight.w700,
+  );
 
   Widget _divider(double size) => Column(
     mainAxisSize: MainAxisSize.min,

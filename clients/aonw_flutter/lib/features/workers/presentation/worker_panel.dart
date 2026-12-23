@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
+import '../../../design_system/widgets/aonw_sprite_thumbnail.dart';
 import '../../../design_system/widgets/aonw_toolbar_button.dart';
+import '../../../game/map/map_sprite_catalog.dart';
 import '../../map/read_model/pending_action_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../application/worker_state.dart';
@@ -11,6 +13,8 @@ import '../read_model/worker_view.dart';
 import 'worker_copy.dart';
 import 'worker_improvement_confirmation.dart';
 
+part 'worker_commands.dart';
+part 'worker_improvement_card.dart';
 part 'worker_improvement_selection.dart';
 
 final class WorkerPanel extends StatelessWidget {
@@ -24,6 +28,7 @@ final class WorkerPanel extends StatelessWidget {
     this.enabled = true,
     this.showCommands = true,
     this.showDecisionActions = true,
+    this.movementUnitsPerPoint,
     super.key,
   });
 
@@ -36,6 +41,7 @@ final class WorkerPanel extends StatelessWidget {
   final bool enabled;
   final bool showCommands;
   final bool showDecisionActions;
+  final int? movementUnitsPerPoint;
 
   /// Compact controls for the map's shared selection toolbar.
   static List<Widget> toolbarActions(
@@ -47,6 +53,7 @@ final class WorkerPanel extends StatelessWidget {
     required ValueChanged<WorkerActionView> onAction,
     bool readOnly = false,
     bool enabled = true,
+    int? movementUnitsPerPoint,
   }) {
     final options = state.options;
     if (state.actionsOpen || options == null) return const [];
@@ -61,6 +68,7 @@ final class WorkerPanel extends StatelessWidget {
       enabled: enabled && !state.loading && !state.commandPending,
       showCommands: true,
       showDecisionActions: false,
+      movementUnitsPerPoint: movementUnitsPerPoint,
     ).toolbarActions(context);
   }
 
@@ -117,6 +125,7 @@ final class WorkerPanel extends StatelessWidget {
       enabled: enabled && !state.commandPending,
       showCommands: showCommands,
       showDecisionActions: showDecisionActions,
+      movementUnitsPerPoint: movementUnitsPerPoint,
       onAction: onAction,
     );
   }
@@ -128,7 +137,10 @@ final class WorkerPanel extends StatelessWidget {
         compact: true,
       ),
     if (state.lastAutomation case final execution?)
-      _AutomationPlan(execution: execution),
+      _AutomationPlan(
+        execution: execution,
+        movementUnitsPerPoint: movementUnitsPerPoint,
+      ),
     if (state.failure case final failure?)
       Text(
         copy.failure(failure),
@@ -170,6 +182,7 @@ final class _WorkerActions extends StatelessWidget {
     required this.onAction,
     required this.showDecisionActions,
     required this.showCommands,
+    required this.movementUnitsPerPoint,
   });
 
   final WorkerOptionsView options;
@@ -182,26 +195,37 @@ final class _WorkerActions extends StatelessWidget {
   final ValueChanged<WorkerActionView> onAction;
   final bool showDecisionActions;
   final bool showCommands;
+  final int? movementUnitsPerPoint;
 
   bool get _commandsEnabled => enabled && !readOnly;
 
   List<Widget> toolbarActions(BuildContext context) {
     final copy = WorkerCopy.of(context);
     var order = 20.0;
+    final available = options.improvements.isNotEmpty;
     return [
-      if (unit.workerJob == null && options.improvements.isNotEmpty)
+      if (unit.workerJob == null && options.hasImprovementChoices)
         FocusTraversalOrder(
           order: NumericFocusOrder(order++),
           child: AonwToolbarButton(
             key: const ValueKey('worker-actions-toggle'),
-            tooltip: copy.text(WorkerText.openActions),
+            tooltip: available
+                ? copy.text(WorkerText.openActions)
+                : '${copy.text(WorkerText.openActions)} · ${copy.text(WorkerText.blocked)}',
             icon: AonwToolbarIconData.production,
-            color: AonwColorTokens.success,
-            prominent: enabled,
+            color: available
+                ? AonwColorTokens.success
+                : AonwColorTokens.textSecondary,
+            prominent: enabled && available,
             onPressed: enabled ? () => onOpenChanged(true) : null,
           ),
         ),
-      for (final command in _workerCommands(copy, options, unit))
+      for (final command in _workerCommands(
+        copy,
+        options,
+        unit,
+        movementUnitsPerPoint,
+      ))
         FocusTraversalOrder(
           order: NumericFocusOrder(order++),
           child: AonwToolbarButton(
@@ -224,12 +248,17 @@ final class _WorkerActions extends StatelessWidget {
     final buttons = <Widget>[];
     var order = 20.0;
     if (unit.workerJob == null &&
-        options.improvements.isNotEmpty &&
+        options.hasImprovementChoices &&
         (showCommands || state.actionsOpen)) {
       buttons.add(_improvementSelection());
     }
     if (showCommands) {
-      for (final command in _workerCommands(copy, options, unit)) {
+      for (final command in _workerCommands(
+        copy,
+        options,
+        unit,
+        movementUnitsPerPoint,
+      )) {
         buttons.add(
           FocusTraversalOrder(
             order: NumericFocusOrder(order++),
@@ -267,88 +296,4 @@ final class _WorkerActions extends StatelessWidget {
     showDecisionActions: showDecisionActions,
     showCommands: showCommands,
   );
-}
-
-final class _WorkerCommand {
-  const _WorkerCommand(this.action, this.label, this.icon);
-
-  final WorkerActionView action;
-  final String label;
-  final IconData icon;
-
-  Key get key => ValueKey(('worker-action', action.runtimeType, label));
-
-  bool get canceling =>
-      action is CancelWorkerJobActionView ||
-      action is CancelWorkerAssignmentActionView;
-
-  AonwToolbarIconData get toolbarIcon => switch (action) {
-    BuildRoadActionView() => AonwToolbarIconData.road,
-    AutomateWorkerActionView() => AonwToolbarIconData.autoWork,
-    AssignWorkerToHexActionView() => AonwToolbarIconData.workedHexes,
-    _ => AonwToolbarIconData.close,
-  };
-
-  Color get toolbarColor => switch (action) {
-    AutomateWorkerActionView() => AonwColorTokens.info,
-    BuildRoadActionView() => AonwColorTokens.brand,
-    _ => AonwColorTokens.success,
-  };
-}
-
-List<_WorkerCommand> _workerCommands(
-  WorkerCopy copy,
-  WorkerOptionsView options,
-  VisibleUnitView unit,
-) => [
-  if (unit.workerJob != null)
-    _WorkerCommand(
-      CancelWorkerJobActionView(unitId: options.unitId),
-      copy.text(WorkerText.cancelJob),
-      Icons.cancel_outlined,
-    ),
-  if (options.canAssign)
-    _WorkerCommand(
-      AssignWorkerToHexActionView(unitId: options.unitId),
-      copy.text(WorkerText.assign),
-      Icons.person_pin_circle_outlined,
-    ),
-  if (unit.workerAssignment != null)
-    _WorkerCommand(
-      CancelWorkerAssignmentActionView(unitId: options.unitId),
-      copy.text(WorkerText.cancelAssignment),
-      Icons.person_off_outlined,
-    ),
-  if (options.canBuildRoad)
-    _WorkerCommand(
-      BuildRoadActionView(unitId: options.unitId),
-      copy.text(WorkerText.buildRoad),
-      Icons.add_road,
-    ),
-  if (options.automation case final automation?)
-    _WorkerCommand(
-      AutomateWorkerActionView(unitId: options.unitId, option: automation),
-      '${copy.text(WorkerText.automate)} · '
-      '${automation.target.col}, ${automation.target.row} · '
-      '${copy.automationAction(automation.action)}',
-      Icons.auto_fix_high_outlined,
-    ),
-];
-
-final class _AutomationPlan extends StatelessWidget {
-  const _AutomationPlan({required this.execution});
-
-  final WorkerAutomationExecutionView execution;
-
-  @override
-  Widget build(BuildContext context) {
-    final copy = WorkerCopy.of(context);
-    final option = execution.option;
-    return Text(
-      '${copy.text(WorkerText.plannedWork)}: '
-      '${copy.automationAction(option.action)} · '
-      '${option.target.col}, ${option.target.row}',
-      key: const ValueKey('worker-automation-plan'),
-    );
-  }
 }

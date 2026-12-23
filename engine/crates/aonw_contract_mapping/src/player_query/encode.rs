@@ -2,11 +2,12 @@ use super::encode_production_options;
 use crate::encode_merchant_availability;
 use aonw_contracts::CoordinateDto;
 use aonw_contracts::client::{
-    AutoExploreOptionDto, CityExpansionCandidateDto, CityYieldContributionDto,
-    CityYieldContributionKindDto, ClientQueryResultDto, DetachmentOptionDto,
-    MerchantDestinationOptionDto, MovementSearchMetricsDto, MovementStepViewDto,
-    ReachableTileViewDto, StrategicResourceAmountDto, StrategicResourceSourceDto,
-    WorkerImprovementOptionDto, YieldValueDto,
+    AutoExploreOptionDto, BlockedWorkerImprovementDto, CityExpansionCandidateDto,
+    CityYieldContributionDto, CityYieldContributionKindDto, ClientQueryResultDto,
+    DetachmentOptionDto, MerchantDestinationOptionDto, MovementSearchMetricsDto,
+    MovementStepViewDto, ReachableTileViewDto, StrategicResourceAmountDto,
+    StrategicResourceSourceDto, WorkerImprovementBlockerDto, WorkerImprovementOptionDto,
+    YieldValueDto,
 };
 use aonw_domain::HexCoord;
 use aonw_engine::{
@@ -93,7 +94,7 @@ pub(super) fn query_result(stamp: SessionStamp, value: &QueryResult) -> ClientQu
         QueryResult::UnitActionOptions(options) => {
             super::encode_unit_action_options(stamp, options)
         }
-        QueryResult::WorkerOptions(options) => worker_options(stamp, options),
+        QueryResult::WorkerOptions(options) => encode_worker_options(stamp, options),
         QueryResult::EconomyForecast(_) => {
             unreachable!("economy forecast has no public client query variant")
         }
@@ -204,7 +205,30 @@ pub(super) const fn yield_value(value: YieldValue) -> YieldValueDto {
     }
 }
 
-fn worker_options(stamp: SessionStamp, options: &WorkerOptions) -> ClientQueryResultDto {
+/// Encodes the same worker choices for local and server sessions.
+#[must_use]
+pub fn encode_worker_options(stamp: SessionStamp, options: &WorkerOptions) -> ClientQueryResultDto {
+    // Keep the first occurrence of each reason and ruleset order within each group.
+    let mut blocked_improvements: Vec<BlockedWorkerImprovementDto> = Vec::new();
+    let blocked = options.blocked_improvements();
+    for (index, option) in blocked.iter().enumerate() {
+        let reason = worker_blocker(option.reason);
+        let kind = encode_improvement(option.kind);
+        if let Some(group) = blocked_improvements
+            .iter_mut()
+            .find(|group| group.reason == reason)
+        {
+            group.improvements.push(kind);
+        } else {
+            // A single blocker often covers every remaining improvement.
+            let mut improvements = Vec::with_capacity(blocked.len() - index);
+            improvements.push(kind);
+            blocked_improvements.push(BlockedWorkerImprovementDto {
+                reason,
+                improvements,
+            });
+        }
+    }
     ClientQueryResultDto::WorkerOptions {
         stamp: encode_client_stamp(stamp),
         unit_id: options.unit_id().as_str().to_owned(),
@@ -215,11 +239,34 @@ fn worker_options(stamp: SessionStamp, options: &WorkerOptions) -> ClientQueryRe
             .map(|option| WorkerImprovementOptionDto {
                 improvement: encode_improvement(option.kind()),
                 build_turns: option.build_turns(),
+                yield_delta: yield_value(option.yield_delta()),
+                recommended: option.recommended(),
             })
             .collect(),
+        blocked_improvements,
         can_assign: options.can_assign(),
         can_build_road: options.can_build_road(),
+        road_build_turns: options.road_build_turns(),
+        road_rejection_code: options
+            .road_rejection_code()
+            .map(crate::encode_command_rejection),
         automation: options.automation().map(encode_worker_automation_option),
+    }
+}
+
+const fn worker_blocker(
+    reason: aonw_engine::WorkerImprovementBlocker,
+) -> WorkerImprovementBlockerDto {
+    use aonw_engine::WorkerImprovementBlocker as Blocker;
+    match reason {
+        Blocker::Unavailable => WorkerImprovementBlockerDto::Unavailable,
+        Blocker::NotControlled => WorkerImprovementBlockerDto::NotControlled,
+        Blocker::CityCenter => WorkerImprovementBlockerDto::CityCenter,
+        Blocker::AlreadyImproved => WorkerImprovementBlockerDto::AlreadyImproved,
+        Blocker::RequiresResearch => WorkerImprovementBlockerDto::RequiresResearch,
+        Blocker::RequiresTerrain => WorkerImprovementBlockerDto::RequiresTerrain,
+        Blocker::RequiresRiver => WorkerImprovementBlockerDto::RequiresRiver,
+        Blocker::RequiresResource => WorkerImprovementBlockerDto::RequiresResource,
     }
 }
 

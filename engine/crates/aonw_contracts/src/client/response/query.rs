@@ -139,6 +139,8 @@ pub enum ClientQueryResultDto {
     EmpireOverview {
         /// Identity of the queried state.
         stamp: ClientSessionStampDto,
+        /// Raw movement units per displayed movement point.
+        movement_units_per_point: u32,
         /// Checked empire totals.
         statistics: super::EmpireStatisticsDto,
         /// Actor-owned unit work summaries in canonical order.
@@ -445,10 +447,18 @@ pub enum ClientQueryResultDto {
         coordinate: CoordinateDto,
         /// Currently legal improvements.
         improvements: Vec<WorkerImprovementOptionDto>,
+        /// Disclosed blockers for the worker's current tile.
+        blocked_improvements: Vec<super::BlockedWorkerImprovementDto>,
         /// Whether the current improvement can be assigned.
         can_assign: bool,
         /// Whether road construction can start here.
         can_build_road: bool,
+        /// Pace-adjusted duration when road construction can start.
+        #[serde(deserialize_with = "Option::deserialize")]
+        road_build_turns: Option<u32>,
+        /// Disclosed reason when road construction cannot start.
+        #[serde(deserialize_with = "Option::deserialize")]
+        road_rejection_code: Option<super::ClientCommandRejectionCodeDto>,
         /// Deterministic automation action, when one exists.
         automation: Option<WorkerAutomationOptionDto>,
     },

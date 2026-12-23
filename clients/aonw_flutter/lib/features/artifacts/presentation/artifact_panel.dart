@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../../design_system/widgets/aonw_toolbar_button.dart';
+import '../../../l10n/l10n.dart';
 import '../../cities/read_model/city_view.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
@@ -24,6 +25,7 @@ final class ArtifactPanel extends StatelessWidget {
     required this.onAction,
     this.enabled = true,
     this.showMapActions = true,
+    this.showTradeActions = true,
     super.key,
   });
 
@@ -35,6 +37,7 @@ final class ArtifactPanel extends StatelessWidget {
   final ValueChanged<ArtifactActionView> onAction;
   final bool enabled;
   final bool showMapActions;
+  final bool showTradeActions;
 
   static List<Widget> toolbarActions(
     BuildContext context, {
@@ -64,9 +67,6 @@ final class ArtifactPanel extends StatelessWidget {
     final copy = ArtifactCopy.of(context);
     final artifacts = player.artifactsAt(coordinate).toList(growable: false);
     final acceptsInput = enabled && !state.commandPending;
-    final storedArtifacts = artifacts
-        .where((artifact) => artifact.location is StoredArtifactLocationView)
-        .toList(growable: false);
     if (artifacts.isEmpty && state.failure == null) {
       return const SizedBox.shrink();
     }
@@ -84,17 +84,18 @@ final class ArtifactPanel extends StatelessWidget {
               copy.text(ArtifactText.title),
               style: Theme.of(context).textTheme.labelLarge,
             ),
-            ..._artifactRows(context, copy, artifacts),
+            ..._artifactRows(copy, artifacts),
             if (showMapActions) ..._mapActions(copy, acceptsInput),
-            for (final artifact in storedArtifacts)
-              _ArtifactTradeEditor(
-                key: ValueKey(('artifact-trade', artifact.id)),
-                artifact: artifact,
-                counterpartPlayerIds: player.diplomaticCounterpartPlayerIds,
-                playerNames: _playerNames,
-                enabled: acceptsInput && city?.ownedDetails != null,
-                onAction: onAction,
-              ),
+            if (showTradeActions)
+              for (final artifact in artifacts.where(_canOffer))
+                _ArtifactTradeEditor(
+                  key: ValueKey(('artifact-trade', artifact.id)),
+                  artifact: artifact,
+                  counterpartPlayerIds: player.diplomaticCounterpartPlayerIds,
+                  playerNames: _playerNames,
+                  enabled: acceptsInput,
+                  onAction: onAction,
+                ),
             if (state.commandPending)
               AonwProgressIndicator(
                 semanticLabel: copy.text(ArtifactText.executing),
@@ -117,9 +118,23 @@ final class ArtifactPanel extends StatelessWidget {
       participant.id: participant.name,
   };
 
+  bool _canOffer(WorldArtifactView artifact) {
+    final location = artifact.location;
+    return location is StoredArtifactLocationView &&
+        location.cityId == city?.id &&
+        city?.ownedDetails != null &&
+        player.controlledCityById(location.cityId)?.center == coordinate;
+  }
+
   bool get _hasCarriedArtifact {
-    final id = unit?.carriedArtifactId;
-    return id != null && player.artifactById(id) != null;
+    final carrier = unit;
+    final id = carrier?.carriedArtifactId;
+    if (carrier == null || id == null) return false;
+    final location = player.artifactById(id)?.location;
+    return location is CarriedArtifactLocationView &&
+        location.unitId == carrier.id &&
+        carrier.coordinate == coordinate &&
+        city?.center == coordinate;
   }
 
   List<Widget> _mapActions(
@@ -128,6 +143,7 @@ final class ArtifactPanel extends StatelessWidget {
     bool compact = false,
   }) => [
     if (unit != null &&
+        unit!.coordinate == coordinate &&
         player
             .artifactsAt(coordinate)
             .any((artifact) => artifact.location is MapArtifactLocationView))
@@ -137,7 +153,6 @@ final class ArtifactPanel extends StatelessWidget {
   ];
 
   Iterable<Widget> _artifactRows(
-    BuildContext context,
     ArtifactCopy copy,
     List<WorldArtifactView> artifacts,
   ) => [

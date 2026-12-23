@@ -25,6 +25,7 @@ abstract final class MerchantToolbarActions {
     required VoidCallback onCancelOrder,
     required FocusNode routeFocusNode,
     required FocusNode travelFocusNode,
+    String? routeDestination,
     String? travelEta,
   }) => [
     _button(
@@ -33,6 +34,7 @@ abstract final class MerchantToolbarActions {
       availability: options.merchantRouteAvailability,
       enabled: enabled,
       active: routeActive,
+      routeDestination: routeDestination,
       canCancelOrder: canCancelOrder,
       canStart: canStartRoute,
       focusNode: routeFocusNode,
@@ -68,13 +70,17 @@ abstract final class MerchantToolbarActions {
     required FocusNode focusNode,
     required ValueChanged<MerchantSelectionMode> onStart,
     required VoidCallback onCancelOrder,
+    String? routeDestination,
     String? badge,
   }) {
     final l10n = context.aonwL10n;
     final label = _label(l10n, mode, active);
+    final tooltip = active && routeDestination != null
+        ? '$label · $routeDestination'
+        : _tooltip(l10n, label, availability, active);
     return AonwToolbarButton(
       key: ValueKey(('merchant-mode', mode.name)),
-      tooltip: _tooltip(l10n, label, availability, active),
+      tooltip: tooltip,
       icon: mode == MerchantSelectionMode.tradeRoute
           ? AonwToolbarIconData.commerce
           : AonwToolbarIconData.city,

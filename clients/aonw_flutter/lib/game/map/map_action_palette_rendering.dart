@@ -118,16 +118,42 @@ extension _MapActionPaletteRendering on MapActionPaletteLayerComponent {
     } else {
       MapSpritePainter.paint(canvas, frame, destination: rect.deflate(5));
     }
+    if (option.recommended) {
+      _paintRecommendation(canvas, rect.topRight.translate(-5, 5));
+    }
+  }
+
+  static final _star = ui.Path()
+    ..moveTo(0, -6)
+    ..lineTo(1.7, -2.3)
+    ..lineTo(5.7, -1.9)
+    ..lineTo(2.7, 0.9)
+    ..lineTo(3.5, 4.9)
+    ..lineTo(0, 2.8)
+    ..lineTo(-3.5, 4.9)
+    ..lineTo(-2.7, 0.9)
+    ..lineTo(-5.7, -1.9)
+    ..lineTo(-1.7, -2.3)
+    ..close();
+
+  void _paintRecommendation(ui.Canvas canvas, ui.Offset center) {
+    canvas
+      ..save()
+      ..translate(center.dx, center.dy)
+      ..drawCircle(
+        ui.Offset.zero,
+        8,
+        ui.Paint()..color = AonwColorTokens.successSubtle,
+      )
+      ..drawPath(_star, ui.Paint()..color = AonwColorTokens.successLight)
+      ..restore();
   }
 
   void _paintWorkerPreview(ui.Canvas canvas, MapWorkerActionPaletteView view) {
-    final previewed = view.previewedImprovement;
+    final option = view.previewedOption;
     final panel = _previewPanelRect;
-    if (previewed == null || panel == null) return;
+    if (option == null || panel == null) return;
     _paintSurface(canvas, panel, radius: 8, alpha: 210);
-    final option = view.options.firstWhere(
-      (candidate) => candidate.improvement == previewed,
-    );
     _paintText(
       canvas,
       option.label,
@@ -144,14 +170,32 @@ extension _MapActionPaletteRendering on MapActionPaletteLayerComponent {
         fontWeight: FontWeight.w700,
       ),
     );
+    if (option.benefitLabel case final benefits?) {
+      _paintText(
+        canvas,
+        benefits,
+        ui.Rect.fromLTRB(
+          panel.left + 8,
+          panel.top + 25,
+          panel.right - 8,
+          panel.bottom - 36,
+        ),
+        AonwTextStyles.bodySmall.copyWith(
+          color: AonwColorTokens.textPrimary,
+          fontSize: 11,
+          height: 1.2,
+        ),
+        maxLines: 2,
+      );
+    }
     _paintText(
       canvas,
       option.turnLabel,
       ui.Rect.fromLTRB(
         panel.left + 8,
-        panel.bottom - 31,
-        panel.center.dx,
-        panel.bottom - 7,
+        panel.bottom - 34,
+        (_ctaRect?.left ?? panel.center.dx) - 4,
+        panel.bottom - 10,
       ),
       AonwTextStyles.chipLabel.copyWith(color: AonwColorTokens.textMuted),
       centerVertically: true,
@@ -210,10 +254,11 @@ extension _MapActionPaletteRendering on MapActionPaletteLayerComponent {
     TextStyle style, {
     bool center = false,
     bool centerVertically = false,
+    int maxLines = 1,
   }) {
     final painter = TextPainter(
       text: TextSpan(text: text, style: style),
-      maxLines: 1,
+      maxLines: maxLines,
       ellipsis: '…',
       textDirection: ui.TextDirection.ltr,
     )..layout(maxWidth: bounds.width);
@@ -224,6 +269,7 @@ extension _MapActionPaletteRendering on MapActionPaletteLayerComponent {
         centerVertically ? bounds.center.dy - painter.height / 2 : bounds.top,
       ),
     );
+    painter.dispose();
   }
 
   void _paintMoveGlyph(ui.Canvas canvas, ui.Offset center, ui.Color color) {

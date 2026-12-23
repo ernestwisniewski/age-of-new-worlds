@@ -1648,7 +1648,27 @@ class AonwLocalizationsFr extends AonwLocalizations {
       'buildRoad': 'Construire une route',
       'automate': 'Automatiser',
       'plannedWork': 'Travail prévu',
+      'recommended': 'Recommandé',
+      'selected': 'Sélectionné',
+      'blocked': 'Indisponible',
+      'noChange': 'Rendements inchangés',
       'other': 'Ouvrier',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String workerImprovementBlock(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'unavailable': 'Indisponible ici',
+      'notControlled': 'Hors du territoire de la ville',
+      'cityCenter': 'Centre-ville',
+      'alreadyImproved': 'Case déjà améliorée',
+      'requiresResearch': 'Recherche requise',
+      'requiresTerrain': 'Terrain inadapté',
+      'requiresRiver': 'Rivière requise',
+      'requiresResource': 'Ressource requise absente',
+      'other': 'Indisponible ici',
     });
     return '$_temp0';
   }
@@ -1775,14 +1795,21 @@ class AonwLocalizationsFr extends AonwLocalizations {
       'executing': 'Application de l’action d’artefact',
       'startExcavation': 'Commencer les fouilles',
       'storeInCity': 'Déposer dans une ville',
-      'trade': 'Échanger l’artefact',
       'targetPlayer': 'Joueur destinataire',
-      'offeredGold': 'Or proposé',
       'onMap': 'Sur la carte en',
       'carried': 'Transporté par',
       'stored': 'Déposé dans',
       'excavation': 'Fouilles en',
       'turnsRemaining': 'tours restants',
+      'excavateStep': 'Exhumer',
+      'carryStep': 'Transporter',
+      'storeStep': 'Déposer',
+      'bonus': 'Bonus en ville',
+      'distinct': 'Artefacts distincts',
+      'unknownUnit': 'Unité inconnue',
+      'unknownCity': 'Ville inconnue',
+      'trade': 'Transférer l’artefact',
+      'offeredGold': 'Or à joindre',
       'other': 'Artefact',
     });
     return '$_temp0';
@@ -1802,6 +1829,52 @@ class AonwLocalizationsFr extends AonwLocalizations {
       'other': 'Artefact du monde',
     });
     return '$_temp0';
+  }
+
+  @override
+  String artifactDescription(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'ancientImperialCrown': 'Un symbole du pouvoir d’une dynastie disparue.',
+      'astronomersTablets':
+          'Des cartes célestes antiques gravées dans la pierre.',
+      'prophetMask': 'Un masque de cérémonie porté par les oracles.',
+      'heroSword': 'La lame d’un commandant légendaire.',
+      'merchantsSeal': 'L’emblème des premières guildes marchandes.',
+      'firstPeoplesChronicle':
+          'Un récit des premières colonies et de leurs frontières.',
+      'templeReliquary': 'Un vase sacré issu d’un temple disparu.',
+      'queensMirror':
+          'Un trésor transmis de génération en génération à la cour.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String artifactStorageBonus(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'ancientImperialCrown': '+1 en défense',
+      'astronomersTablets': '+1 en science',
+      'prophetMask': '+1 en or',
+      'heroSword': '+2 XP pour les unités formées ici',
+      'merchantsSeal': '+2 en or',
+      'firstPeoplesChronicle': '+1 en nourriture',
+      'templeReliquary': '+1 en nourriture et +1 en défense',
+      'queensMirror': '+1 en or',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String artifactTransferSummary(String recipient, String artifact, int gold) {
+    String _temp0 = intl.Intl.pluralLogic(
+      gold,
+      locale: localeName,
+      other: ' et $gold en or',
+      zero: '',
+    );
+    return '$recipient reçoit immédiatement « $artifact »$_temp0.';
   }
 
   @override
@@ -3174,13 +3247,13 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String get gameOutcomeVictoryTitle => 'Victoire';
 
   @override
-  String get gameOutcomeDefeatTitle => 'Défaut';
+  String get gameOutcomeDefeatTitle => 'Défaite';
 
   @override
-  String get gameOutcomeDrawTitle => 'Dessiner';
+  String get gameOutcomeDrawTitle => 'Match nul';
 
   @override
-  String get gameOutcomeCompleteTitle => 'Jeu terminé';
+  String get gameOutcomeCompleteTitle => 'Fin de partie';
 
   @override
   String get gameOutcomeConditionConquest => 'Conquête';
@@ -3189,7 +3262,7 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String get gameOutcomeConditionScore => 'Score';
 
   @override
-  String get gameOutcomeConditionScoreDraw => 'Tirage des points';
+  String get gameOutcomeConditionScoreDraw => 'Égalité aux points';
 
   @override
   String get gameOutcomeConditionDomination => 'Domination';
@@ -3207,20 +3280,20 @@ class AonwLocalizationsFr extends AonwLocalizations {
 
   @override
   String get gameOutcomeScoreNoWinner =>
-      'La limite de tour a décidé le résultat.';
+      'Le résultat se joue aux points à la limite de tours.';
 
   @override
   String gameOutcomeScoreWinner(String winner) {
-    return '$winner gagne après la limite de tour.';
+    return '$winner remporte la partie aux points à la fin du dernier tour.';
   }
 
   @override
   String get gameOutcomeScoreDrawSubtitle =>
-      'Limite de tour atteinte. Le score le plus élevé est égal.';
+      'Limite de tours atteinte. Plusieurs joueurs partagent le meilleur score.';
 
   @override
   String get gameOutcomeDominationNoWinner =>
-      'Le contrôle des cartes a été maintenu.';
+      'Le contrôle de la carte a été maintenu.';
 
   @override
   String gameOutcomeDominationWinner(String winner) {
@@ -3240,23 +3313,23 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String get gameOutcomeWinnerMetric => 'Gagnant';
 
   @override
-  String get gameOutcomeConditionMetric => 'État';
+  String get gameOutcomeConditionMetric => 'Condition';
 
   @override
   String get gameOutcomeEliminationMetric => 'Élimination';
 
   @override
-  String get gameOutcomeMapControlMetric => 'Contrôle des cartes';
+  String get gameOutcomeMapControlMetric => 'Contrôle de la carte';
 
   @override
-  String get gameOutcomeHoldMetric => 'Attendez';
+  String get gameOutcomeHoldMetric => 'Maintien';
 
   @override
   String get gameOutcomeThresholdMetric => 'Seuil';
 
   @override
   String gameOutcomeTurnsValue(int held, int required) {
-    return 'Tours $held/$required';
+    return '$held/$required tours';
   }
 
   @override
@@ -4038,6 +4111,16 @@ class AonwLocalizationsFr extends AonwLocalizations {
       'defense': 'Défense',
       'producing': 'En production',
       'idle': 'Inactive',
+      'readyUnits': 'Unités prêtes',
+      'idleCities': 'Villes sans production',
+      'fortified': 'Retranchement',
+      'autoExploring': 'Exploration automatique',
+      'autoWorking': 'Travail automatique',
+      'building': 'Construction',
+      'working': 'Travail sur la case',
+      'enRoute': 'En route',
+      'founding': 'Fondation d’une ville',
+      'excavating': 'Fouilles',
       'other': 'Empire',
     });
     return '$_temp0';
@@ -4489,6 +4572,9 @@ class AonwLocalizationsFr extends AonwLocalizations {
       'empty': 'Aucune ville de destination accessible.',
       'cancelRouteOrder': 'Annuler la route commerciale',
       'cancelTravelOrder': 'Annuler le voyage en cours',
+      'sortName': 'Nom de la ville',
+      'sortTime': 'Durée du trajet',
+      'sortCost': 'Coût en points de mouvement',
       'other': 'Marchand',
     });
     return '$_temp0';

@@ -16,7 +16,10 @@ import '../../../support/localized_test_app.dart';
 import '../../../support/map_target_feedback_test_fixture.dart';
 import '../../../support/map_test_fixture.dart';
 
+part 'combat_preview_modal_fixture.dart';
+
 void main() {
+  _combatContextTests();
   for (final (width, diameter) in [
     (390.0, 88.0),
     (412.0, 98.0),
@@ -110,10 +113,11 @@ void main() {
   ) async {
     final fixture = _ModalFixture(city: true);
     await fixture.pump(tester, enabled: false);
-    final choice = tester.widget<SegmentedButton<CityConquestActionView>>(
-      find.byType(SegmentedButton<CityConquestActionView>),
-    );
-    expect(choice.onSelectionChanged, isNull);
+    final destroy = find.text('Zniszcz miasto');
+    await tester.ensureVisible(destroy);
+    await tester.pumpAndSettle();
+    await tester.tap(destroy);
+    expect(fixture.choices, isEmpty);
     expect(
       tester
           .widget<TextButton>(
@@ -153,6 +157,13 @@ void main() {
       await fixture.pump(tester, size: const Size(320, 568), scale: 2);
       expect(find.text('—/10'), findsOneWidget);
       expect(find.text('—/4'), findsOneWidget);
+      final attacker = find.byKey(const ValueKey('combat-attacker-ring'));
+      final defender = find.byKey(const ValueKey('combat-defender-ring'));
+      expect(
+        tester.getTopLeft(defender).dy,
+        greaterThan(tester.getBottomLeft(attacker).dy),
+      );
+      expect(tester.getSize(attacker), const Size.square(88));
       expect(find.text('Obrażenia odwetowe: Brak'), findsOneWidget);
       expect(find.textContaining('null'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -160,6 +171,7 @@ void main() {
   );
 
   for (final size in [
+    const Size(320, 568),
     const Size(390, 844),
     const Size(667, 375),
     const Size(1440, 900),
@@ -182,6 +194,9 @@ void main() {
         await tester.tap(destroy);
         expect(fixture.choices, [CityConquestActionView.destroy]);
         expect(fixture.confirms, 0);
+        await tester.pumpAndSettle();
+        expect(find.text('ZNISZCZ MIASTO'), findsOneWidget);
+        expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
         final confirm = find.byKey(const ValueKey('confirm-combat-preview'));
         await tester.ensureVisible(confirm);
         await tester.pumpAndSettle();
@@ -376,113 +391,90 @@ void main() {
   }
 }
 
-final class _ModalFixture {
-  _ModalFixture({bool city = false, bool knownHealth = true}) {
-    player = testMapScene(
-      units: [
-        testVisibleUnit(
-          hitPoints: knownHealth ? 7 : null,
-          maximumHitPoints: knownHealth ? 10 : null,
-        ),
-        if (!city)
-          testVisibleUnit(
-            id: 'defender',
-            hitPoints: knownHealth ? 2 : null,
-            maximumHitPoints: knownHealth ? 4 : null,
-            ownerPlayerId: 'enemy',
-            coordinate: (col: 1, row: 0),
-          ),
-      ],
-      cities: [
-        if (city)
-          testCityView(
-            id: 'defender-city',
-            ownerPlayerId: 'enemy',
-            center: (col: 1, row: 0),
-            owned: false,
-          ),
-      ],
-    ).player;
-    initial = CombatState(
-      attackerUnitId: 'preview-commander',
-      defenderCoordinate: (col: 1, row: 0),
-      correlationId: 1,
-      preview: attackTestPreview(
-        kind: city ? CombatTargetKindView.city : CombatTargetKindView.unit,
-        targetId: city ? 'defender-city' : 'defender',
-      ),
-    );
-    value = ValueNotifier((state: initial, player: player));
-    navigation = MapGamepadNavigation(onOwnerChanged: () {}, returnToMap: () {})
-      ..setAvailable(true);
-  }
+void _combatContextTests() {
+  testWidgets('a stale capture button cannot destroy a city', (tester) async {
+    final fixture = _ModalFixture(city: true);
+    await fixture.pump(tester);
+    final confirm = find.byKey(const ValueKey('confirm-combat-preview'));
+    final capture = tester.widget<TextButton>(confirm).onPressed!;
+    final destroy = find.text('Zniszcz miasto');
+    await tester.ensureVisible(destroy);
+    await tester.pumpAndSettle();
+    await tester.tap(destroy);
+    await tester.pumpAndSettle();
+    expect(fixture.choices, [CityConquestActionView.destroy]);
+    capture();
+    await tester.pumpAndSettle();
+    expect(fixture.confirms, 0);
+    expect(find.text('ZNISZCZ MIASTO'), findsOneWidget);
+    await tester.ensureVisible(confirm);
+    await tester.pumpAndSettle();
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    expect(fixture.confirms, 1);
+  });
 
-  late final PlayerMapView player;
-  late final CombatState initial;
-  late final ValueNotifier<({CombatState state, PlayerMapView player})> value;
-  late final MapGamepadNavigation navigation;
-  var confirms = 0;
-  var cancels = 0;
-  final choices = <CityConquestActionView>[];
-  Object scope = Object();
-
-  Future<void> pump(
-    WidgetTester tester, {
-    Size size = const Size(390, 844),
-    double scale = 1,
-    bool enabled = true,
-  }) async {
-    addTearDown(value.dispose);
-    addTearDown(navigation.dispose);
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(
-      LocalizedTestApp(
-        locale: const Locale('pl'),
-        theme: AonwTheme.dark,
-        debugShowCheckedModeBanner: false,
-        home: Builder(
-          builder: (context) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(scale),
-              disableAnimations: true,
-            ),
-            child: MapGamepadNavigationScope(
-              navigation: navigation,
-              child: Scaffold(
-                body:
-                    ValueListenableBuilder<
-                      ({CombatState state, PlayerMapView player})
-                    >(
-                      valueListenable: value,
-                      builder: (context, data, _) => CombatPreviewModalHost(
-                        key: ValueKey(scope),
-                        state: data.state,
-                        player: data.player,
-                        enabled: enabled,
-                        canCancel: true,
-                        onConfirm: () => confirms++,
-                        onCancel: () => cancels++,
-                        onCityConquestAction: (choice) {
-                          choices.add(choice);
-                          value.value = (
-                            state: data.state.copyWith(
-                              cityConquestAction: choice,
-                            ),
-                            player: data.player,
-                          );
-                        },
-                        child: const SizedBox.expand(),
-                      ),
-                    ),
-              ),
-            ),
-          ),
+  testWidgets('shows only terrain from a visible hex in the matching map', (
+    tester,
+  ) async {
+    final fixture = _ModalFixture();
+    await fixture.pump(tester);
+    expect(find.text('Heks 0, 0 · Ocean'), findsOneWidget);
+    expect(find.text('Heks 1, 0 · Wybrzeże'), findsOneWidget);
+    fixture.value.value = (
+      state: fixture.initial,
+      player: targetFeedbackPlayer(
+        fixture.player,
+        fog: MapFogView(
+          enabled: true,
+          visibleHexes: const [(col: 0, row: 0)],
+          discoveredHexes: const [(col: 0, row: 0), (col: 1, row: 0)],
         ),
       ),
     );
     await tester.pumpAndSettle();
-  }
+    expect(find.byKey(const ValueKey('combat-preview-modal')), findsNothing);
+    expect(fixture.confirms, 0);
+  });
+
+  testWidgets('a different map cannot supply a forecast terrain', (
+    tester,
+  ) async {
+    final fixture = _ModalFixture(city: true);
+    await fixture.pump(tester, mapHash: 'b' * 64);
+    expect(find.text('Heks 1, 0'), findsOneWidget);
+    expect(find.textContaining('Wybrzeże'), findsNothing);
+    expect(find.textContaining('defender-city'), findsNothing);
+  });
+
+  testWidgets('rejected attack shows its failure above the forecast', (
+    tester,
+  ) async {
+    final fixture = _ModalFixture();
+    fixture.value.value = (
+      state: fixture.initial.copyWith(
+        failure: const CombatFailureView.rejected(
+          CombatRejectionCodeView.attackTargetOutOfRange,
+        ),
+      ),
+      player: fixture.player,
+    );
+    await fixture.pump(
+      tester,
+      size: const Size(320, 568),
+      scale: 2,
+      enabled: false,
+    );
+    final notice = find.byKey(const ValueKey('combat-error'));
+    expect(notice.hitTestable(), findsOneWidget);
+    expect(
+      tester.getBottomLeft(notice).dy,
+      lessThan(
+        tester
+            .getTopLeft(find.byKey(const ValueKey('combat-forecast-card')))
+            .dy,
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
 }

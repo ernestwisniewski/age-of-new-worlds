@@ -7,7 +7,7 @@ mod city_economy;
 pub use city_economy::encode_city_economy_details;
 mod city_founding;
 pub use city_founding::{CityFoundingOptionsRequest, CityFoundingPreview};
-pub use encode::encode_city_founding_options;
+pub use encode::{encode_city_founding_options, encode_worker_options};
 mod city_planning;
 pub use city_planning::encode_city_planning;
 mod decode;

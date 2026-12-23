@@ -254,6 +254,7 @@ fn empire_census_only_lists_the_authenticated_players_property() {
             panic!("empire census")
         };
         let aonw_contracts::client::ClientQueryResultDto::EmpireOverview {
+            movement_units_per_point,
             cities,
             units,
             statistics,
@@ -262,6 +263,10 @@ fn empire_census_only_lists_the_authenticated_players_property() {
         else {
             panic!("empire census")
         };
+        assert_eq!(
+            movement_units_per_point,
+            aonw_domain::MovementUnits::PER_POINT
+        );
         let owned_cities = fixture
             .state
             .cities()

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/assets/sprite_frame_id.dart';
 import '../../../design_system/widgets/aonw_button.dart';
+import '../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../../design_system/widgets/aonw_hud_hints.dart';
 import '../../../design_system/widgets/aonw_modal_heading.dart';
 import '../../../design_system/widgets/aonw_modal_surface.dart';
@@ -91,7 +92,13 @@ final class _ResearchDiscoveryOverlayState
   Widget _dialog(BuildContext context, bool reducedMotion) {
     final current = _inbox.current;
     if (current == null || widget.blocked) return const SizedBox.shrink();
-    if (_inbox.minimized) return _restoreButton(context);
+    if (_inbox.minimized) {
+      if (widget.guide != null &&
+          AonwHudFrame.of(context)?.hasHintMenu == true) {
+        return const SizedBox.shrink();
+      }
+      return _restoreButton(context);
+    }
     final player = widget.player;
     return Positioned.fill(
       child: _DiscoveryDialog(

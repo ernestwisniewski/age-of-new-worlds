@@ -8,12 +8,14 @@ PlayerMapView playersFixture({
   String actor = 'one',
   bool submitted = false,
   int count = 3,
+  int? statusExpiresOnTurn,
+  MatchTurnModeView turnMode = MatchTurnModeView.simultaneous,
 }) {
   final source = testMapScene().player;
   return PlayerMapView(
     actorPlayerId: actor,
     stamp: source.stamp,
-    turnMode: MatchTurnModeView.simultaneous,
+    turnMode: turnMode,
     participants: [
       const MatchParticipantView(
         id: 'one',
@@ -62,12 +64,12 @@ PlayerMapView playersFixture({
       outcome: source.turnView.outcome,
     ),
     diplomacy: DiplomacyView(
-      relations: const [
+      relations: [
         DiplomaticRelationView(
           counterpartPlayerId: 'two',
           status: DiplomaticRelationStatusView.friendly,
           relationScore: 10,
-          statusExpiresOnTurn: null,
+          statusExpiresOnTurn: statusExpiresOnTurn,
           lastChangedTurn: null,
           lastChangeReason: null,
         ),

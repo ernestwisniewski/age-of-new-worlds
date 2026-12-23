@@ -40,7 +40,12 @@ final class DiplomacyCopy {
       names[id] ?? _l10n.undisclosedParticipant;
   String score(int value) => _l10n.diplomacyRelationScore(value);
   String scoreChange(int value) => _l10n.diplomacyScoreChange(value);
-  String expires(int turn) => _l10n.diplomacyExpires(turn);
+  String expires(int turn, {int? currentTurn}) {
+    final label = _l10n.diplomacyExpires(turn);
+    if (currentTurn == null || currentTurn >= turn) return label;
+    return '$label (${_l10n.turnCountLabel(turn - currentTurn)})';
+  }
+
   String period(int created, int expires) =>
       _l10n.diplomacyPeriod(created, expires);
   String payment(int gold) => _l10n.diplomacyPayment(gold);

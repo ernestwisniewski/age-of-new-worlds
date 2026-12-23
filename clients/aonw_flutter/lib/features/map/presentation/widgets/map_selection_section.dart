@@ -7,6 +7,8 @@ import '../../../../design_system/widgets/aonw_toolbar_icon.dart';
 import 'map_bottom_dock.dart';
 import 'map_selection_context_tokens.dart';
 
+export 'map_selection_context_tokens.dart' show MapSelectionContextAction;
+
 part 'map_selection_context.dart';
 part 'map_selection_compact_toggle.dart';
 
@@ -22,8 +24,7 @@ final class MapSelectionSection extends StatefulWidget {
     this.leading,
     this.subtitle = '',
     this.detailRequest,
-    this.contextLabels = const [],
-    this.onInspectContext,
+    this.contextActions = const [],
     super.key,
   });
 
@@ -37,8 +38,7 @@ final class MapSelectionSection extends StatefulWidget {
   final Widget? leading;
   final String subtitle;
   final Object? detailRequest;
-  final List<String> contextLabels;
-  final VoidCallback? onInspectContext;
+  final List<MapSelectionContextAction> contextActions;
 
   @override
   State<MapSelectionSection> createState() => _MapSelectionSectionState();
@@ -162,8 +162,7 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
       leading: widget.leading,
       expanded: expanded,
       compact: command != null,
-      contextLabels: widget.contextLabels,
-      onInspectContext: widget.onInspectContext,
+      contextActions: widget.contextActions,
       onToggle: () => setState(() => _expanded = !expanded),
     ),
   );

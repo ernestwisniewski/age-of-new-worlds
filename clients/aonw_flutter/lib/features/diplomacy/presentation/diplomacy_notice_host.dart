@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../../design_system/widgets/aonw_hud_hints.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
@@ -73,8 +74,11 @@ final class _DiplomacyNoticeHostState extends State<DiplomacyNoticeHost> {
             ),
           ),
         ),
-        if (notice != null)
-          if (_inbox.minimized) _restoreButton(context) else _popup(notice),
+        if (popup)
+          _popup(notice)
+        else if (notice != null &&
+            AonwHudFrame.of(context)?.hasHintMenu != true)
+          _restoreButton(context),
       ],
     );
   }

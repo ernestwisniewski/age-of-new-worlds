@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import '../test/support/world_layer_expectations.dart';
 import 'support/active_frame_timings.dart';
 import 'support/combat_performance_probe.dart';
 import 'support/full_hud_hover_probe.dart';
@@ -40,7 +41,7 @@ void main() {
       expect(host.scene.player.fog.enabled, isTrue);
       expect(host.game.world.unitLayer.debugUnitCount, 120);
       expect(host.game.world.cityLayer.debugCityCount, 40);
-      expect(host.game.world.children, hasLength(24));
+      expectGameplayLayers(host.game.world);
       await tester.runAsync(
         () => waitForPerformanceSprites(host.game, host.snapshot),
       );

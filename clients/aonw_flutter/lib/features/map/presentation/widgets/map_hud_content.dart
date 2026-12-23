@@ -50,6 +50,7 @@ extension _MapHudContent on _MapHudPanelsState {
         },
         readOnly: widget.controller.readOnly,
         actorPlayerId: widget.scene.player.actorPlayerId,
+        currentTurn: widget.scene.player.turn,
         view: widget.scene.player.diplomacy,
         state: widget.diplomacy,
         open: effectivePanel == _MapHudPanel.diplomacy,

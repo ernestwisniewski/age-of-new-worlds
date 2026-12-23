@@ -36,31 +36,76 @@ final class ArmyTroopRow extends StatelessWidget {
     final count = NumberFormat.decimalPattern(
       l10n.localeName,
     ).format(troop.count);
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: compact ? 0 : AonwSpacing.xs),
+    final target = detachment?.destination;
+    final destination = target == null
+        ? null
+        : l10n.hexLabel(target.col, target.row);
+    return Container(
+      margin: EdgeInsets.symmetric(vertical: compact ? 0 : AonwSpacing.xs),
+      padding: const EdgeInsets.symmetric(horizontal: AonwSpacing.xs),
+      decoration: BoxDecoration(
+        color: destination == null
+            ? AonwColorTokens.card
+            : AonwColorTokens.cardAccent,
+        borderRadius: BorderRadius.circular(AonwRadii.panel),
+      ),
       child: Row(
         children: [
           _artwork(kind),
           const SizedBox(width: AonwSpacing.sm),
-          Expanded(child: Text(name, style: AonwTextStyles.bodyStrong)),
+          Expanded(child: _details(l10n, name, count, destination)),
           const SizedBox(width: AonwSpacing.sm),
-          Semantics(
-            label: l10n.armyTroopCount(name, count),
-            child: ExcludeSemantics(
-              child: Text(
-                count,
-                key: ValueKey(('army-troop-count', troop.kind)),
-                style: AonwTextStyles.bodySmall,
-                textAlign: TextAlign.end,
-              ),
-            ),
-          ),
-          const SizedBox(width: AonwSpacing.sm),
-          _detachButton(l10n, name),
+          _detachButton(l10n, name, destination),
         ],
       ),
     );
   }
+
+  // The split button announces the destination. Read the troop and count once.
+  Widget _details(
+    AonwLocalizations l10n,
+    String name,
+    String count,
+    String? destination,
+  ) => Semantics(
+    container: true,
+    label: l10n.armyTroopCount(name, count),
+    excludeSemantics: true,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AonwSpacing.sm,
+          children: [
+            Text(name, style: AonwTextStyles.bodyStrong),
+            if (detachment?.destination case final target? when compact)
+              _targetLabel('→ ${target.col}, ${target.row}'),
+            Text(
+              count,
+              key: ValueKey(('army-troop-count', troop.kind)),
+              style: AonwTextStyles.bodyStrong.copyWith(
+                color: AonwColorTokens.brandLight,
+                fontSize: 15,
+              ),
+            ),
+          ],
+        ),
+        if (!compact && destination != null)
+          _targetLabel('${l10n.unitActionLabel('detachTroop')} → $destination'),
+      ],
+    ),
+  );
+
+  Widget _targetLabel(String text) => Text(
+    text,
+    key: ValueKey(('army-detachment-target', troop.kind)),
+    style: AonwTextStyles.cardMeta.copyWith(
+      color: AonwColorTokens.scienceAccent,
+    ),
+  );
 
   Widget _artwork(VisibleUnitKind? kind) => ExcludeSemantics(
     child: SizedBox.square(
@@ -77,12 +122,13 @@ final class ArmyTroopRow extends StatelessWidget {
     ),
   );
 
-  Widget _detachButton(AonwLocalizations l10n, String name) {
-    final destination = detachment?.destination;
+  Widget _detachButton(
+    AonwLocalizations l10n,
+    String name,
+    String? destination,
+  ) {
     final label = l10n.armyDetachTroop(name);
-    final tooltip = destination == null
-        ? label
-        : '$label · ${l10n.hexLabel(destination.col, destination.row)}';
+    final tooltip = destination == null ? label : '$label · $destination';
     final troopKind = LogisticsTroopKindView.values
         .where((kind) => kind.name == troop.kind)
         .firstOrNull;

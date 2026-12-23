@@ -21,10 +21,25 @@ void main() {
           AonwWorkerImprovementOption(
             improvement: AonwFieldImprovementKind.farm,
             buildTurns: 3,
+            yieldDelta: AonwYieldValue(
+              food: 2,
+              production: -1,
+              gold: 0,
+              defense: 0,
+            ),
+            recommended: true,
+          ),
+        ],
+        blockedImprovements: const [
+          AonwWorkerBlockedImprovement(
+            improvement: AonwFieldImprovementKind.riverFarm,
+            reason: AonwWorkerImprovementBlock.requiresRiver,
           ),
         ],
         canAssign: false,
         canBuildRoad: true,
+        roadBuildTurns: 2,
+        roadRejectionCode: null,
         automation: _wireAutomation,
       ),
       map: testMapScene().map,
@@ -33,7 +48,16 @@ void main() {
     );
 
     expect(options.improvements.single.improvement, FieldImprovementKind.farm);
+    expect(options.improvements.single.recommended, isTrue);
+    expect(options.improvements.single.yieldDelta!.food, 2);
+    expect(options.improvements.single.yieldDelta!.production, -1);
+    expect(
+      options.blockedImprovements.single.reason,
+      WorkerImprovementBlockView.requiresRiver,
+    );
     expect(options.canBuildRoad, isTrue);
+    expect(options.roadBuildTurns, 2);
+    expect(options.roadRejectionCode, isNull);
     expect(options.automation?.target, (col: 1, row: 0));
     expect(options.automation?.metrics.tilesExamined, 3);
     expect(options.automation?.metrics.legalityEvaluations, 57);
@@ -85,8 +109,11 @@ void main() {
           unitId: worker.id,
           coordinate: const AonwCoordinate(col: 0, row: 0),
           improvements: const [],
+          blockedImprovements: const [],
           canAssign: false,
           canBuildRoad: false,
+          roadBuildTurns: null,
+          roadRejectionCode: AonwCommandRejectionCode.roadConstructionCity,
           automation: null,
         ),
         map: testMapScene().map,

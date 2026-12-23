@@ -85,8 +85,7 @@ final class _SelectionContextLine extends StatelessWidget {
     required this.expanded,
     required this.compact,
     required this.onToggle,
-    required this.contextLabels,
-    required this.onInspectContext,
+    required this.contextActions,
   });
 
   final String title;
@@ -95,8 +94,7 @@ final class _SelectionContextLine extends StatelessWidget {
   final bool expanded;
   final bool compact;
   final VoidCallback onToggle;
-  final List<String> contextLabels;
-  final VoidCallback? onInspectContext;
+  final List<MapSelectionContextAction> contextActions;
 
   @override
   Widget build(BuildContext context) {
@@ -166,14 +164,13 @@ final class _SelectionContextLine extends StatelessWidget {
           ),
         ),
       ),
-      if (contextLabels.isNotEmpty && onInspectContext != null) ...[
+      if (contextActions.isNotEmpty) ...[
         const SizedBox(width: 16),
         Flexible(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 260),
             child: MapSelectionContextTokens(
-              labels: contextLabels,
-              onTap: onInspectContext!,
+              actions: contextActions,
               fullHud: fullHud,
             ),
           ),

@@ -1,6 +1,7 @@
 import 'package:aonw_flutter/design_system/aonw_theme.dart';
 import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
 import 'package:aonw_flutter/design_system/widgets/aonw_hud_frame.dart';
+import 'package:aonw_flutter/features/artifacts/read_model/artifact_view.dart';
 import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
@@ -19,6 +20,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/hex_inspection_test_fixture.dart';
 import '../../../../support/localized_test_app.dart';
+import '../../../../support/map_target_feedback_test_fixture.dart';
 import '../../../../support/map_test_fixture.dart';
 
 enum ToolbarSelectionSample { soldier, worker, city, hex }
@@ -37,6 +39,11 @@ final class SelectionToolbarFixture {
     (int, int)? selectedHealth,
     UnitAttackOptionsView attack = const UnitAttackOptionsView.unavailable(),
     String? unitName,
+    WorkerJobView? workerJob,
+    String? carriedArtifactId,
+    List<WorldArtifactView> artifacts = const [],
+    List<VisibleUnitView> additionalUnits = const [],
+    MapFogView? fog,
   }) {
     unit = VisibleUnitView(
       id: 'toolbar-unit',
@@ -57,18 +64,24 @@ final class SelectionToolbarFixture {
       hitPoints: hasKnownHealth ? 8 : null,
       maximumHitPoints: hasKnownHealth ? 10 : null,
       workerBuildCharges: 3,
+      workerJob: workerJob,
+      carriedArtifactId: carriedArtifactId,
     );
     city = testCityView(
       name: 'Kraków',
       population: 6,
       visibleControlledHexes: const [(col: 1, row: 1), (col: 1, row: 0)],
     );
-    scene = testMapScene(
+    final base = testMapScene(
       cols: 4,
       rows: 4,
-      units: _isUnit ? [unit] : [],
+      artifacts: artifacts,
+      units: [if (_isUnit) unit, ...additionalUnits],
       cities: sample == ToolbarSelectionSample.city ? [city] : [],
     );
+    scene = fog == null
+        ? base
+        : base.withPlayer(targetFeedbackPlayer(base.player, fog: fog));
     inspection = FakeHexInspectionSession(scene: scene);
     session = FakeGameSession.success(
       scene,

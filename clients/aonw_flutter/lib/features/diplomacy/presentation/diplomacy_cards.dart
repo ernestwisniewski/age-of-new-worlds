@@ -1,9 +1,10 @@
 part of 'diplomacy_overlay.dart';
 
 final class _RelationCard extends StatelessWidget {
-  const _RelationCard({required this.relation});
+  const _RelationCard({required this.relation, required this.currentTurn});
 
   final DiplomaticRelationView relation;
+  final int? currentTurn;
 
   @override
   Widget build(BuildContext context) {
@@ -25,9 +26,21 @@ final class _RelationCard extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                copy.name(relation.status),
-                style: AonwTextStyles.bodyStrong,
+              child: Wrap(
+                spacing: AonwSpacing.sm,
+                runSpacing: AonwSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    copy.name(relation.status),
+                    style: AonwTextStyles.bodyStrong,
+                  ),
+                  if (relation.statusExpiresOnTurn case final expiry?)
+                    Text(
+                      copy.expires(expiry, currentTurn: currentTurn),
+                      style: AonwTextStyles.bodySmall,
+                    ),
+                ],
               ),
             ),
             const SizedBox(width: 8),
@@ -38,8 +51,6 @@ final class _RelationCard extends StatelessWidget {
             ),
           ],
         ),
-        if (relation.statusExpiresOnTurn case final expiry?)
-          Text(copy.expires(expiry), style: AonwTextStyles.bodySmall),
       ],
     );
   }
@@ -80,49 +91,72 @@ final class DiplomacyProposalCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AonwSpacing.sm,
         children: [
-          Text(copy.name(proposal.kind), style: AonwTextStyles.bodyStrong),
-          Text(
-            '${copy.participant(proposal.fromPlayerId, playerNames)} → ${copy.participant(proposal.toPlayerId, playerNames)}',
+          _dispatchHeader(
+            copy.name(proposal.kind),
+            copy.participant(proposal.fromPlayerId, playerNames),
+            copy.participant(proposal.toPlayerId, playerNames),
           ),
           Text(
-            '${copy.period(proposal.createdTurn, proposal.expiresOnTurn)}\n${copy.payment(proposal.goldPayment)}',
+            copy.period(proposal.createdTurn, proposal.expiresOnTurn),
+            style: AonwTextStyles.bodySmall,
           ),
-          if (incoming)
-            Wrap(
-              spacing: AonwSpacing.sm,
-              runSpacing: AonwSpacing.sm,
-              children: [
-                FilledButton(
-                  key: ValueKey(('accept-proposal', proposal.id)),
-                  onPressed: enabled
-                      ? () => onAction(
-                          RespondDiplomaticProposalActionView(
-                            proposalId: proposal.id,
-                            accepted: true,
-                          ),
-                        )
-                      : null,
-                  child: Text(copy.accept),
-                ),
-                OutlinedButton(
-                  key: ValueKey(('reject-proposal', proposal.id)),
-                  onPressed: enabled
-                      ? () => onAction(
-                          RespondDiplomaticProposalActionView(
-                            proposalId: proposal.id,
-                            accepted: false,
-                          ),
-                        )
-                      : null,
-                  child: Text(copy.reject),
-                ),
-              ],
+          Text(
+            copy.payment(proposal.goldPayment),
+            style: AonwTextStyles.bodyStrong.copyWith(
+              color: AonwColorTokens.brandLight,
             ),
+          ),
+          if (incoming) _responses(copy),
         ],
       ),
     );
   }
+
+  Widget _responses(DiplomacyCopy copy) => Wrap(
+    spacing: AonwSpacing.sm,
+    runSpacing: AonwSpacing.sm,
+    children: [
+      FilledButton(
+        key: ValueKey(('accept-proposal', proposal.id)),
+        onPressed: enabled
+            ? () => onAction(
+                RespondDiplomaticProposalActionView(
+                  proposalId: proposal.id,
+                  accepted: true,
+                ),
+              )
+            : null,
+        child: Text(copy.accept),
+      ),
+      OutlinedButton(
+        key: ValueKey(('reject-proposal', proposal.id)),
+        onPressed: enabled
+            ? () => onAction(
+                RespondDiplomaticProposalActionView(
+                  proposalId: proposal.id,
+                  accepted: false,
+                ),
+              )
+            : null,
+        child: Text(copy.reject),
+      ),
+    ],
+  );
 }
+
+Widget _dispatchHeader(String title, String from, String to) => SizedBox(
+  width: double.infinity,
+  child: Wrap(
+    alignment: WrapAlignment.spaceBetween,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: AonwSpacing.sm,
+    runSpacing: AonwSpacing.xs,
+    children: [
+      Text(title, style: AonwTextStyles.bodyStrong),
+      Text('$from → $to', style: AonwTextStyles.bodySmall),
+    ],
+  ),
+);
 
 final class DiplomacyMessageCard extends StatelessWidget {
   const DiplomacyMessageCard({
@@ -152,17 +186,22 @@ final class DiplomacyMessageCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AonwSpacing.sm,
         children: [
-          Text(
+          _dispatchHeader(
             '${copy.name(message.topic)} · ${copy.name(message.category)}',
-            style: AonwTextStyles.bodyStrong,
+            copy.participant(message.fromPlayerId, playerNames),
+            copy.participant(message.toPlayerId, playerNames),
           ),
           Text(
-            '${copy.participant(message.fromPlayerId, playerNames)} → ${copy.participant(message.toPlayerId, playerNames)}',
+            copy.period(message.createdTurn, message.expiresOnTurn),
+            style: AonwTextStyles.bodySmall,
           ),
           Text(
-            '${copy.period(message.createdTurn, message.expiresOnTurn)}\n'
-            '${message.response == null ? (message.awaitingResponse ? copy.awaitingResponse : copy.responseExpired) : copy.name(message.response!)} · '
-            '${copy.scoreChange(message.relationScoreDelta)}',
+            _status(copy),
+            style: incoming
+                ? AonwTextStyles.bodyStrong.copyWith(
+                    color: AonwColorTokens.brandLight,
+                  )
+                : AonwTextStyles.body,
           ),
           if (incoming)
             Wrap(
@@ -191,6 +230,16 @@ final class DiplomacyMessageCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  String _status(DiplomacyCopy copy) {
+    final response = message.response;
+    if (response == null) {
+      return message.awaitingResponse
+          ? copy.awaitingResponse
+          : copy.responseExpired;
+    }
+    return '${copy.name(response)} · ${copy.scoreChange(message.relationScoreDelta)}';
   }
 }
 

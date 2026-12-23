@@ -39,7 +39,10 @@ bool _containsWorkerAction(
   WorkerOptionsView? options,
   WorkerActionView action,
 ) {
-  if (options == null || options.unitId != action.unitId) return false;
+  if (options == null ||
+      !options.isCurrentFor(current.recipient, action.unitId)) {
+    return false;
+  }
   final unit = current.recipient.controlledUnitById(action.unitId);
   if (unit == null) return false;
   return switch (action) {

@@ -773,7 +773,8 @@
       }
     }
   },
-  "workerText": "{key, select, title{Ouvrier} loading{Chargement des options de l’ouvrier} empty{Aucune action d’ouvrier n’est disponible actuellement.} executing{Application de l’action de l’ouvrier} buildCharges{Charges de construction} progress{Progression} assigned{Hexagone assigné} openActions{Aménager l’hexagone} closeActions{Annuler la sélection} selectImprovement{Sélectionner} confirmImprovement{Confirmer l’aménagement} cancelJob{Annuler la construction} assign{Assigner à l’hexagone} cancelAssignment{Annuler l’affectation} buildRoad{Construire une route} automate{Automatiser} plannedWork{Travail prévu} other{Ouvrier}}",
+  "workerText": "{key, select, title{Ouvrier} loading{Chargement des options de l’ouvrier} empty{Aucune action d’ouvrier n’est disponible actuellement.} executing{Application de l’action de l’ouvrier} buildCharges{Charges de construction} progress{Progression} assigned{Hexagone assigné} openActions{Aménager l’hexagone} closeActions{Annuler la sélection} selectImprovement{Sélectionner} confirmImprovement{Confirmer l’aménagement} cancelJob{Annuler la construction} assign{Assigner à l’hexagone} cancelAssignment{Annuler l’affectation} buildRoad{Construire une route} automate{Automatiser} plannedWork{Travail prévu} recommended{Recommandé} selected{Sélectionné} blocked{Indisponible} noChange{Rendements inchangés} other{Ouvrier}}",
+  "workerImprovementBlock": "{reason, select, unavailable{Indisponible ici} notControlled{Hors du territoire de la ville} cityCenter{Centre-ville} alreadyImproved{Case déjà améliorée} requiresResearch{Recherche requise} requiresTerrain{Terrain inadapté} requiresRiver{Rivière requise} requiresResource{Ressource requise absente} other{Indisponible ici}}",
   "@workerText": {
     "placeholders": {
       "key": {
@@ -805,7 +806,7 @@
       }
     }
   },
-  "artifactText": "{key, select, title{Artefacts du monde} executing{Application de l’action d’artefact} startExcavation{Commencer les fouilles} storeInCity{Déposer dans une ville} trade{Échanger l’artefact} targetPlayer{Joueur destinataire} offeredGold{Or proposé} onMap{Sur la carte en} carried{Transporté par} stored{Déposé dans} excavation{Fouilles en} turnsRemaining{tours restants} other{Artefact}}",
+  "artifactText": "{key, select, title{Artefacts du monde} executing{Application de l’action d’artefact} startExcavation{Commencer les fouilles} storeInCity{Déposer dans une ville} targetPlayer{Joueur destinataire} onMap{Sur la carte en} carried{Transporté par} stored{Déposé dans} excavation{Fouilles en} turnsRemaining{tours restants} excavateStep{Exhumer} carryStep{Transporter} storeStep{Déposer} bonus{Bonus en ville} distinct{Artefacts distincts} unknownUnit{Unité inconnue} unknownCity{Ville inconnue} trade{Transférer l’artefact} offeredGold{Or à joindre} other{Artefact}}",
   "@artifactText": {
     "placeholders": {
       "key": {
@@ -821,6 +822,9 @@
       }
     }
   },
+  "artifactDescription": "{kind, select, ancientImperialCrown{Un symbole du pouvoir d’une dynastie disparue.} astronomersTablets{Des cartes célestes antiques gravées dans la pierre.} prophetMask{Un masque de cérémonie porté par les oracles.} heroSword{La lame d’un commandant légendaire.} merchantsSeal{L’emblème des premières guildes marchandes.} firstPeoplesChronicle{Un récit des premières colonies et de leurs frontières.} templeReliquary{Un vase sacré issu d’un temple disparu.} queensMirror{Un trésor transmis de génération en génération à la cour.} other{}}",
+  "artifactStorageBonus": "{kind, select, ancientImperialCrown{+1 en défense} astronomersTablets{+1 en science} prophetMask{+1 en or} heroSword{+2 XP pour les unités formées ici} merchantsSeal{+2 en or} firstPeoplesChronicle{+1 en nourriture} templeReliquary{+1 en nourriture et +1 en défense} queensMirror{+1 en or} other{}}",
+  "artifactTransferSummary": "{recipient} reçoit immédiatement « {artifact} »{gold, plural, =0{} other{ et {gold} en or}}.",
   "artifactOnMap": "Sur la carte en {col}, {row}",
   "@artifactOnMap": {
     "placeholders": {
@@ -1168,30 +1172,30 @@
   "researchRecommendationReason": "{key, select, boost{Une stimulation active réduit le coût de la recherche.} workerYields{De nouvelles améliorations de tuiles transforment rapidement les ressources en rendement.} unlocks{Nouveaux déblocages} effects{Une prime permanente s'applique à l'ensemble de l'économie.} nearCompletion{Presque terminé} other{Recommandations}}",
   "technologyDescription": "{technology, select, agriculture{Ouvre la voie de croissance de base. Les fermes et les fermes fluviales permettent à la population de croître plus rapidement et de stabiliser la première ville.} woodworking{Développe le côté production de l'exploitation minière. Les moulins à bois transforment les forêts en production sans aller profondément dans la métallurgie.} mining{Ouvre la voie de l'industrie et de l'infrastructure. Les mines constituent le premier saut majeur dans la production urbaine.} animalHusbandry{Renforce la croissance grâce aux ressources animales. Les pâturages construisent une économie alimentaire et préparent le chemin à l'équitation.} hunting{Ouvre la branche militaire et d'exploration. Fournit des camps et la première unité de production urbaine.} fishing{Développe des villes près de l'eau. Les bateaux de pêche aident les villes côtières à croître plus rapidement et à se préparer au port.} craftsmanship{Première amélioration de la production urbaine. L'atelier empêche les bâtiments et les unités de bloquer la file d'attente trop longtemps.} trade{La première étape de l'économie de l'or. La salle des marchands donne à une ville un avantage financier simple après avoir choisi une branche de croissance.} storage{Stabilise la croissance de la ville. Le stockage aide à maintenir le rythme des aliments et réduit le risque de décrochage.} waterEngineering{Élargit le chemin de croissance de l'eau. Le moulin à eau récompense les villes qui contrôlent les rivières.} stoneworking{Combine production et défense. Les carrières et le maçon de pierre renforcent les villes de la branche infrastructure.} militaryOrganization{Construit le premier noyau militaire d'une ville. Les casernes renforcent la production et la défense avant que des bonus militaires plus tard apparaissent.} advancedTrade{Développe l'économie après le commerce. Le marché est un bâtiment aurifère plus fort et prépare la voie à la banque.} construction{Élargit le territoire et la maturité de la ville. Le logement augmente le contrôle des tuiles et conduit à l'administration et à l'ingénierie.} navigation{Ouvre une ville pour la côte. Le port a besoin d'un accès côtier/océanique et récompense les villes riveraines avec de la nourriture et de l'or.} irrigation{Spécialise la croissance à base d'eau. L'aqueduc accorde une forte prime alimentaire et un contrôle territorial supplémentaire.} banking{Spécialisé dans le commerce. La banque transforme les marchés antérieurs en revenus urbains solides et libère l'économie plus large.} engineering{Spécialisation de la construction. La guilde des constructeurs accélère la production et augmente la limite des tuiles contrôlées.} metallurgy{Une forte rentabilité industrielle après la pierre. La forge augmente la production et prépare le chemin vers le fer et le charbon.} horsebackRiding{Une technologie qui relie croissance et guerre. L'écurie soutient les villes qui ont investi plus tôt dans les animaux et la chasse.} ironWorking{Un effet ressources industrielles. Chaque ressource de fer contrôlée augmente la production de la ville.} coalMining{Un effet sur les ressources industrielles. Le charbon contrôlé augmente la production urbaine et soutient le chemin de l'usine.} machinery{Une récupération tardive de l'infrastructure. L'usine donne une forte augmentation de la production aux villes qui sont entrées dans l'ingénierie.} administration{Liens entre l'infrastructure et l'économie. Les mairies et les monuments renforcent les villes matures et mènent à l'urbanisation.} logistics{Vitesse de production unitaire. C'est la principale technologie pour les joueurs qui veulent faire campagne les armées des villes plus souvent.} shipbuilding{Développe la sous-branche côtière/exploration. Le phare nécessite un accès à la côte et renforce les villes riveraines.} tactics{Spécialisation des villes militaires. Les terrains d'entraînement ajoutent la défense et la production pour les centres militaires.} economy{Une compensation systémique pour la banque. Augmente l'or généré par les économies urbaines.} urbanization{La dernière orientation pour la croissance des grandes villes. Augmente la limite de population une fois que le système de population commence à utiliser des plafonds durs.} fortifications{Renforce la défense de la ville. Accorde un bonus défensif à l'économie de la ville, avec son plein sens croissant après le combat et l'expansion du siège.} strategy{La dernière direction militaire. Renforce l'efficacité de l'armée en tant que compensation tardive après la logistique.} specialization{La dernière compensation civique/économie. Débloque les spécialisations de la ville, ajoute les sciences de la ville, et aide à terminer les technologies tardives dans des parties plus longs.} writing{Le premier pas vers la science, le droit et l'administration. Les archives donnent à une ville une base de recherche permanente.} mathematics{Relier la science à l'aménagement du territoire. Le bureau d'arpentage aide les villes à mieux contrôler les frontières.} medicine{Développer la santé et la croissance à long terme dans les grandes villes grâce aux apothicaires, aux bains et aux hôpitaux.} civilService{Améliore la gestion d'un grand empire et débloque les tribunaux qui stabilisent les villes.} siegecraft{Ouvre la guerre de siège. Catapultes et ateliers de siège brisent les villes forteresses.} cartography{Développer l'exploration, les cartes et la côte. Accorde la salle des cartes et les premiers vaisseaux éclaireurs.} guilds{Donne aux villes de production une étape entre l'atelier et l'industrie.} law{Introduit l'ordre, les politiques et la gouvernance civile par les tribunaux.} education{Construire la voie scientifique complète pour les villes à travers les académies et les universités.} urbanPlanning{Développer les grandes villes et le contrôle territorial par l'aménagement du territoire.} navalDoctrine{Transforme les ports en centres de flottes, de chantiers navals et de projection de force en mer.} steel{Introduit l'industrie lourde et l'infanterie lourde pour le front ultérieur.} bureaucracy{Fournit un objectif civique majeur après l'administration: bureaux, ministères, musées et parlement.} nationalism{Combine la défense frontalière, la mobilisation et l'identité de l'empire.} scientificMethod{Préparer des projets scientifiques, des laboratoires, des observatoires et des technologies.} steamPower{Ouvre le rail, la logistique plus lourde et l'industrie de la vapeur.} electricity{Introduit la puissance, l'infrastructure et la portée de l'information.} combustion{Donne de l'importance à l'huile et déverrouille les unités de première ligne modernes.} flight{Introduit l'aviation, la reconnaissance et la projection de force sur le front.} massProduction{Développer la production industrielle finale, les réservoirs et les usines de montage.} radio{Renforce la communication, la visibilité et l'influence de l'empire à travers les tours de diffusion.} nuclearPhysics{Ouvre le réacteur, l'uranium et les projets de fin de jeu.} other{}}",
   "gameOutcomeVictoryTitle": "Victoire",
-  "gameOutcomeDefeatTitle": "Défaut",
-  "gameOutcomeDrawTitle": "Dessiner",
-  "gameOutcomeCompleteTitle": "Jeu terminé",
+  "gameOutcomeDefeatTitle": "Défaite",
+  "gameOutcomeDrawTitle": "Match nul",
+  "gameOutcomeCompleteTitle": "Fin de partie",
   "gameOutcomeConditionConquest": "Conquête",
   "gameOutcomeConditionScore": "Score",
-  "gameOutcomeConditionScoreDraw": "Tirage des points",
+  "gameOutcomeConditionScoreDraw": "Égalité aux points",
   "gameOutcomeConditionDomination": "Domination",
   "gameOutcomeConditionResignation": "Abandon",
   "gameOutcomeConquestNoWinner": "Un empire reste sur la carte.",
   "gameOutcomeConquestWinner": "{winner} est le dernier empire sur la carte.",
-  "gameOutcomeScoreNoWinner": "La limite de tour a décidé le résultat.",
-  "gameOutcomeScoreWinner": "{winner} gagne après la limite de tour.",
-  "gameOutcomeScoreDrawSubtitle": "Limite de tour atteinte. Le score le plus élevé est égal.",
-  "gameOutcomeDominationNoWinner": "Le contrôle des cartes a été maintenu.",
+  "gameOutcomeScoreNoWinner": "Le résultat se joue aux points à la limite de tours.",
+  "gameOutcomeScoreWinner": "{winner} remporte la partie aux points à la fin du dernier tour.",
+  "gameOutcomeScoreDrawSubtitle": "Limite de tours atteinte. Plusieurs joueurs partagent le meilleur score.",
+  "gameOutcomeDominationNoWinner": "Le contrôle de la carte a été maintenu.",
   "gameOutcomeDominationWinner": "{winner} détient la domination territoriale.",
   "gameOutcomeResignationNoWinner": "La partie s'est terminée par abandon.",
   "gameOutcomeResignationWinner": "{winner} gagne après l'abandon des autres empires.",
   "gameOutcomeWinnerMetric": "Gagnant",
-  "gameOutcomeConditionMetric": "État",
+  "gameOutcomeConditionMetric": "Condition",
   "gameOutcomeEliminationMetric": "Élimination",
-  "gameOutcomeMapControlMetric": "Contrôle des cartes",
-  "gameOutcomeHoldMetric": "Attendez",
+  "gameOutcomeMapControlMetric": "Contrôle de la carte",
+  "gameOutcomeHoldMetric": "Maintien",
   "gameOutcomeThresholdMetric": "Seuil",
-  "gameOutcomeTurnsValue": "Tours {held}/{required}",
+  "gameOutcomeTurnsValue": "{held}/{required} tours",
   "returnToMenuAction": "Retour au menu",
   "researchDetails": "Détails",
   "gameOutcomeExhibition": "Grande Exposition du patrimoine",
@@ -1548,7 +1552,7 @@
   "empireCitiesEmptyBody": "Trouvé votre première ville avec un colon pour débloquer la production, la science, et les frontières de l'empire.",
   "empireShowUnitTooltip": "Afficher l'unité sur la carte",
   "empireShowCityTooltip": "Montrer la ville sur la carte",
-  "empireText": "{key, select, loading{Chargement de la vue de l’empire} failed{Impossible de charger la vue de l’empire.} ready{Prêtes} population{Population} science{Science} defense{Défense} producing{En production} idle{Inactive} other{Empire}}",
+  "empireText": "{key, select, loading{Chargement de la vue de l’empire} failed{Impossible de charger la vue de l’empire.} ready{Prêtes} population{Population} science{Science} defense{Défense} producing{En production} idle{Inactive} readyUnits{Unités prêtes} idleCities{Villes sans production} fortified{Retranchement} autoExploring{Exploration automatique} autoWorking{Travail automatique} building{Construction} working{Travail sur la case} enRoute{En route} founding{Fondation d’une ville} excavating{Fouilles} other{Empire}}",
   "@empireText": {
     "placeholders": {
       "key": {
@@ -1748,7 +1752,7 @@
   "armyClose": "Revenir à l’unité",
   "armyDetachTroop": "Détacher : {troop}",
   "armyTroopCount": "{troop} : {count}",
-  "merchantText": "{key, select, routeTitle{Route commerciale} travelTitle{Voyage vers une ville} routeInstruction{Choisissez la ville de destination sur la carte ou ci-dessous. Le marchand retourne automatiquement à la ville de départ après son arrivée.} travelInstruction{Choisissez la ville de destination sur la carte ou ci-dessous. Ce voyage se termine dans son centre.} cancelRoute{Annuler le choix de route} cancelTravel{Annuler le choix de voyage} empty{Aucune ville de destination accessible.} cancelRouteOrder{Annuler la route commerciale} cancelTravelOrder{Annuler le voyage en cours} other{Marchand}}",
+  "merchantText": "{key, select, routeTitle{Route commerciale} travelTitle{Voyage vers une ville} routeInstruction{Choisissez la ville de destination sur la carte ou ci-dessous. Le marchand retourne automatiquement à la ville de départ après son arrivée.} travelInstruction{Choisissez la ville de destination sur la carte ou ci-dessous. Ce voyage se termine dans son centre.} cancelRoute{Annuler le choix de route} cancelTravel{Annuler le choix de voyage} empty{Aucune ville de destination accessible.} cancelRouteOrder{Annuler la route commerciale} cancelTravelOrder{Annuler le voyage en cours} sortName{Nom de la ville} sortTime{Durée du trajet} sortCost{Coût en points de mouvement} other{Marchand}}",
   "merchantAvailabilityReason": "{reason, select, working{Cette unité travaille.} fortified{Annulez d’abord la fortification.} routeConflict{Annulez d’abord la route commerciale actuelle.} merchantNotInCity{Commencez la route au centre d’une de vos villes.} noDestination{Aucune autre ville de destination.} noPath{Aucun chemin vers une ville de destination.} matchFinished{La partie est terminée.} turnPlayerNotActive{Attendez votre tour.} stateRevisionOverflow{Cette action est indisponible.} other{Cette action est indisponible.}}",
   "merchantDestinationCost": "{points} points de mouvement",
   "merchantDestinationCostCompact": "{points} PM",

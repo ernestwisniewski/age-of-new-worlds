@@ -1618,7 +1618,27 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'buildRoad': 'Zbuduj drogę',
       'automate': 'Automatyzuj',
       'plannedWork': 'Zaplanowana praca',
+      'recommended': 'Polecane',
+      'selected': 'Wybrano',
+      'blocked': 'Niedostępne',
+      'noChange': 'Bez zmian w premiach pola',
       'other': 'Robotnik',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String workerImprovementBlock(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'unavailable': 'Niedostępne na tym polu',
+      'notControlled': 'Poza terytorium twoich miast',
+      'cityCenter': 'Centrum miasta',
+      'alreadyImproved': 'Pole już ulepszone',
+      'requiresResearch': 'Wymagana technologia',
+      'requiresTerrain': 'Nieodpowiedni teren',
+      'requiresRiver': 'Wymagana rzeka',
+      'requiresResource': 'Brak wymaganego surowca',
+      'other': 'Niedostępne na tym polu',
     });
     return '$_temp0';
   }
@@ -1736,14 +1756,21 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'executing': 'Wykonywanie akcji artefaktu',
       'startExcavation': 'Rozpocznij wykopaliska',
       'storeInCity': 'Umieść w mieście',
-      'trade': 'Wymień artefakt',
       'targetPlayer': 'Gracz docelowy',
-      'offeredGold': 'Oferowane złoto',
       'onMap': 'Na mapie',
       'carried': 'Niesiony przez',
       'stored': 'Przechowywany w',
       'excavation': 'Wykopaliska',
       'turnsRemaining': 'pozostało tur',
+      'excavateStep': 'Wykop',
+      'carryStep': 'Przenieś',
+      'storeStep': 'Złóż',
+      'bonus': 'Premia w mieście',
+      'distinct': 'Różne artefakty',
+      'unknownUnit': 'Nieznana jednostka',
+      'unknownCity': 'Nieznane miasto',
+      'trade': 'Przekaż artefakt',
+      'offeredGold': 'Dołącz złoto',
       'other': 'Artefakt',
     });
     return '$_temp0';
@@ -1766,6 +1793,50 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String artifactDescription(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'ancientImperialCrown': 'Symbol władzy dawnej dynastii.',
+      'astronomersTablets': 'Starożytne mapy nieba wyryte w kamieniu.',
+      'prophetMask': 'Obrzędowa maska dawnych wyroczni.',
+      'heroSword': 'Oręż legendarnego dowódcy.',
+      'merchantsSeal': 'Znak pierwszych gildii kupieckich.',
+      'firstPeoplesChronicle': 'Kronika najstarszych osad i granic.',
+      'templeReliquary': 'Święte naczynie z zaginionej świątyni.',
+      'queensMirror':
+          'Skarb przekazywany przez pokolenia na królewskim dworze.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String artifactStorageBonus(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'ancientImperialCrown': '+1 do obrony',
+      'astronomersTablets': '+1 do nauki',
+      'prophetMask': '+1 do złota',
+      'heroSword': '+2 PD dla szkolonych tu jednostek',
+      'merchantsSeal': '+2 do złota',
+      'firstPeoplesChronicle': '+1 do żywności',
+      'templeReliquary': '+1 do żywności i +1 do obrony',
+      'queensMirror': '+1 do złota',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String artifactTransferSummary(String recipient, String artifact, int gold) {
+    String _temp0 = intl.Intl.pluralLogic(
+      gold,
+      locale: localeName,
+      other: ' i $gold szt. złota',
+      zero: '',
+    );
+    return '$recipient od razu otrzyma „$artifact”$_temp0.';
+  }
+
+  @override
   String artifactOnMap(int col, int row) {
     return 'Na mapie: $col, $row';
   }
@@ -1782,7 +1853,14 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String artifactExcavationAt(int col, int row, int remainingTurns) {
-    return 'Wykopaliska: $col, $row · pozostało tur: $remainingTurns';
+    String _temp0 = intl.Intl.pluralLogic(
+      remainingTurns,
+      locale: localeName,
+      other: 'pozostało $remainingTurns tur',
+      few: 'pozostały $remainingTurns tury',
+      one: 'pozostała 1 tura',
+    );
+    return 'Wykopaliska na polu $col, $row · $_temp0';
   }
 
   @override
@@ -3123,12 +3201,12 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String gameOutcomeScoreWinner(String winner) {
-    return '$winner wygrywa po limicie tur.';
+    return '$winner wygrywa na punkty.';
   }
 
   @override
   String get gameOutcomeScoreDrawSubtitle =>
-      'Limit tur osiągnięty. Najwyższy wynik punktowy jest remisowy.';
+      'Po ostatniej turze kilku graczy dzieli pierwsze miejsce.';
 
   @override
   String get gameOutcomeDominationNoWinner =>
@@ -3928,6 +4006,16 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'defense': 'Obrona',
       'producing': 'Produkuje',
       'idle': 'Bezczynne',
+      'readyUnits': 'Gotowe jednostki',
+      'idleCities': 'Miasta bez produkcji',
+      'fortified': 'Umocnienie',
+      'autoExploring': 'Automatyczna eksploracja',
+      'autoWorking': 'Automatyczna praca',
+      'building': 'Budowa',
+      'working': 'Praca na polu',
+      'enRoute': 'W drodze',
+      'founding': 'Zakładanie miasta',
+      'excavating': 'Wykopaliska',
       'other': 'Imperium',
     });
     return '$_temp0';
@@ -4378,6 +4466,9 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'empty': 'Brak dostępnych miast docelowych.',
       'cancelRouteOrder': 'Anuluj szlak handlowy',
       'cancelTravelOrder': 'Anuluj obecną podróż',
+      'sortName': 'Nazwa miasta',
+      'sortTime': 'Czas podróży',
+      'sortCost': 'Koszt ruchu',
       'other': 'Kupiec',
     });
     return '$_temp0';

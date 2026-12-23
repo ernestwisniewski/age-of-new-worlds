@@ -131,8 +131,12 @@ void main() {
       expect(rect.height, closeTo(844 * 0.72, 0.01));
       expect(rect.bottom, 800);
       expect(find.byType(ResourceBreakdownCard), findsNWidgets(3));
+      final close = find.byKey(const ValueKey('close-resource-details'));
+      final headerPosition = tester.getRect(close);
       await tester.drag(popup, const Offset(0, -300));
       await tester.pumpAndSettle();
+      expect(tester.getRect(close), headerPosition);
+      expect(close.hitTestable(), findsOneWidget);
       await tester.drag(popup, const Offset(0, 100));
       await tester.pumpAndSettle();
       expect(popup, findsOneWidget);

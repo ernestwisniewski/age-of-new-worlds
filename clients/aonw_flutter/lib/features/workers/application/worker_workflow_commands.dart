@@ -35,12 +35,6 @@ extension WorkerWorkflowCommands on WorkerWorkflow {
           result.automation,
         ),
       );
-      load(
-        unitId: action.unitId,
-        readState: readState,
-        publish: publish,
-        isDisposed: isDisposed,
-      );
     } on WorkerSessionException catch (error, stackTrace) {
       if (isDisposed()) return;
       _report(error, stackTrace);

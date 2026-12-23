@@ -1,5 +1,56 @@
 part of 'map_target_feedback.dart';
 
+// This marker only previews the engine's automation target. An explicit
+// selection or a pointer over a tile always takes precedence.
+MapTargetFeedbackView? _workerSuggestion(
+  MapView map,
+  PlayerMapView player,
+  MapInteractionState interaction,
+) {
+  final automation = _currentAutomation(player, interaction);
+  if (automation == null ||
+      !_canSuggestWorkerTarget(interaction) ||
+      !map.contains(automation.target) ||
+      player.fog.visibilityAt(automation.target) !=
+          MapFogVisibilityView.visible) {
+    return null;
+  }
+  return MapTargetFeedbackView(
+    coordinate: automation.target,
+    kind: MapTargetFeedbackKind.worker,
+    status: MapTargetFeedbackStatus.informational,
+    costUnits: automation.movementCostUnits,
+  );
+}
+
+WorkerAutomationOptionView? _currentAutomation(
+  PlayerMapView player,
+  MapInteractionState interaction,
+) {
+  final worker = interaction.worker;
+  final options = worker?.options;
+  if (worker == null ||
+      options == null ||
+      worker.loading ||
+      worker.actionsOpen ||
+      worker.failure != null ||
+      worker.unitId != interaction.selectedUnitId ||
+      !options.isCurrentFor(player, worker.unitId)) {
+    return null;
+  }
+  return options.automation;
+}
+
+bool _canSuggestWorkerTarget(MapInteractionState interaction) =>
+    interaction.selectionCommandsReady &&
+    !interaction.hasExclusiveOrder &&
+    interaction.route == null &&
+    interaction.attackTargeting == null &&
+    interaction.combat == null &&
+    interaction.city?.founderUnitId == null &&
+    interaction.city?.managementMode == null &&
+    !interaction.researchFocused;
+
 extension _UnitTargetFeedback on _TargetFeedbackContext {
   MapTargetFeedbackView? unitFeedback() {
     final unitId = interaction.selectedUnitId;
@@ -164,6 +215,9 @@ extension _UnitTargetFeedback on _TargetFeedbackContext {
         options.improvements.isNotEmpty ||
         options.canAssign ||
         options.canBuildRoad;
+    if (!offered && options.blockedImprovements.isNotEmpty) {
+      return feedback(kind, status: MapTargetFeedbackStatus.blocked);
+    }
     return feedback(
       kind,
       status: offered

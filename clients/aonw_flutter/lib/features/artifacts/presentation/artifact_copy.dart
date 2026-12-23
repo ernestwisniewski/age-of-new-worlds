@@ -18,6 +18,13 @@ enum ArtifactText {
   stored,
   excavation,
   turnsRemaining,
+  excavateStep,
+  carryStep,
+  storeStep,
+  bonus,
+  distinct,
+  unknownUnit,
+  unknownCity,
 }
 
 final class ArtifactCopy {
@@ -31,37 +38,41 @@ final class ArtifactCopy {
   String text(ArtifactText key) => _l10n.artifactText(key.name);
 
   String participant(String id, Map<String, String> names) =>
-      names[id] ?? _l10n.undisclosedParticipant;
+      _nameOr(names[id], _l10n.undisclosedParticipant);
+
+  String _nameOr(String? name, String fallback) =>
+      name == null || name.trim().isEmpty ? fallback : name;
 
   String artifactName(WorldArtifactKindView kind) =>
       _l10n.artifactName(kind.name);
 
-  String location(ArtifactLocationView location, PlayerMapView player) =>
-      switch (location) {
-        MapArtifactLocationView(:final coordinate) => _l10n.artifactOnMap(
-          coordinate.col,
-          coordinate.row,
-        ),
-        CarriedArtifactLocationView(:final unitId) => _l10n.artifactCarriedBy(
-          _unitName(player, unitId),
-        ),
-        StoredArtifactLocationView(:final cityId) => _l10n.artifactStoredIn(
-          player.cityById(cityId)?.name ?? cityId,
-        ),
-        ExcavationArtifactLocationView(
-          :final coordinate,
-          :final remainingTurns,
-        ) =>
-          _l10n.artifactExcavationAt(
-            coordinate.col,
-            coordinate.row,
-            remainingTurns,
-          ),
-      };
+  String location(
+    ArtifactLocationView location,
+    PlayerMapView player,
+  ) => switch (location) {
+    MapArtifactLocationView(:final coordinate) => _l10n.artifactOnMap(
+      coordinate.col,
+      coordinate.row,
+    ),
+    CarriedArtifactLocationView(:final unitId) => _l10n.artifactCarriedBy(
+      _unitName(player, unitId),
+    ),
+    StoredArtifactLocationView(:final cityId) => _l10n.artifactStoredIn(
+      _nameOr(player.cityById(cityId)?.name, text(ArtifactText.unknownCity)),
+    ),
+    ExcavationArtifactLocationView(:final coordinate, :final remainingTurns) =>
+      _l10n.artifactExcavationAt(
+        coordinate.col,
+        coordinate.row,
+        remainingTurns,
+      ),
+  };
 
   String _unitName(PlayerMapView player, String unitId) {
-    final unit = player.controlledUnitById(unitId);
-    return unit == null ? unitId : _l10n.presentationName(unit.kind.name);
+    final unit = player.visibleUnitById(unitId);
+    return unit == null
+        ? text(ArtifactText.unknownUnit)
+        : _l10n.presentationName(unit.kind.name);
   }
 
   String failure(ArtifactFailureView failure) {

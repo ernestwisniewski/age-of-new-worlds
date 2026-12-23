@@ -114,6 +114,7 @@ final class _SelectionFeatureControls extends StatelessWidget {
     }
     return ArtifactPanel(
       showMapActions: false,
+      showTradeActions: !readOnly,
       state: artifact,
       player: player,
       coordinate: coordinate,

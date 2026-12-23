@@ -1,5 +1,6 @@
 import '../../../l10n/generated/aonw_localizations.dart';
 import '../../workers/application/worker_state.dart';
+import '../../workers/presentation/worker_copy.dart';
 import '../../workers/read_model/worker_view.dart';
 import '../application/map_interaction_state.dart';
 import '../read_model/map_view.dart';
@@ -30,11 +31,15 @@ final class MapWorkerImprovementOptionView {
     required this.improvement,
     required this.label,
     required this.turnLabel,
+    this.benefitLabel,
+    this.recommended = false,
   });
 
   final FieldImprovementKind improvement;
   final String label;
   final String turnLabel;
+  final String? benefitLabel;
+  final bool recommended;
 }
 
 final class MapWorkerActionPaletteView extends MapActionPaletteView {
@@ -43,13 +48,18 @@ final class MapWorkerActionPaletteView extends MapActionPaletteView {
     required super.enabled,
     required this.unitId,
     required List<MapWorkerImprovementOptionView> options,
-    required this.previewedImprovement,
+    required FieldImprovementKind? previewedImprovement,
     required this.confirmLabel,
-  }) : options = List.unmodifiable(options);
+  }) : options = List.unmodifiable(options),
+       previewedOption = options
+           .where((option) => option.improvement == previewedImprovement)
+           .firstOrNull;
 
   final String unitId;
   final List<MapWorkerImprovementOptionView> options;
-  final FieldImprovementKind? previewedImprovement;
+  final MapWorkerImprovementOptionView? previewedOption;
+  FieldImprovementKind? get previewedImprovement =>
+      previewedOption?.improvement;
   final String confirmLabel;
 }
 
@@ -62,8 +72,10 @@ MapActionPaletteView? buildMapActionPaletteView({
       interaction.city?.managementMode != null) {
     return null;
   }
-  final worker = _buildWorkerPalette(interaction, player, l10n);
-  return worker ?? _buildMovePalette(interaction, l10n);
+  if (interaction.worker?.actionsOpen ?? false) {
+    return _buildWorkerPalette(interaction, player, l10n);
+  }
+  return _buildMovePalette(interaction, l10n);
 }
 
 MapWorkerActionPaletteView? _buildWorkerPalette(
@@ -76,17 +88,20 @@ MapWorkerActionPaletteView? _buildWorkerPalette(
   if (worker != null &&
       workerOptions != null &&
       _workerPaletteAvailable(worker, workerOptions, interaction, player)) {
-    final previewed = worker.previewedImprovement;
-    final previewedLabel = previewed == null
-        ? null
-        : l10n.presentationName(previewed.name);
+    final options = _localizedWorkerOptions(
+      workerOptions.improvements,
+      WorkerCopy.fromLocalizations(l10n),
+    );
+    final preview = options
+        .where((option) => option.improvement == worker.previewedImprovement)
+        .firstOrNull;
     return MapWorkerActionPaletteView(
       coordinate: workerOptions.coordinate,
       enabled: !worker.loading && !_hasPendingCommand(interaction),
       unitId: workerOptions.unitId,
-      options: _localizedWorkerOptions(workerOptions.improvements, l10n),
-      previewedImprovement: previewed,
-      confirmLabel: _workerConfirmLabel(previewedLabel, l10n),
+      options: options,
+      previewedImprovement: preview?.improvement,
+      confirmLabel: _workerConfirmLabel(preview?.label, l10n),
     );
   }
 
@@ -102,21 +117,24 @@ bool _workerPaletteAvailable(
   final unit = player.controlledUnitById(worker.unitId);
   return worker.actionsOpen &&
       worker.unitId == interaction.selectedUnitId &&
-      options.unitId == worker.unitId &&
+      options.isCurrentFor(player, worker.unitId) &&
       options.improvements.isNotEmpty &&
-      unit != null &&
-      unit.workerJob == null;
+      unit?.workerJob == null;
 }
 
 List<MapWorkerImprovementOptionView> _localizedWorkerOptions(
   Iterable<WorkerImprovementOptionView> options,
-  AonwLocalizations l10n,
+  WorkerCopy copy,
 ) => [
   for (final option in options)
     MapWorkerImprovementOptionView(
       improvement: option.improvement,
-      label: l10n.presentationName(option.improvement.name),
-      turnLabel: l10n.moveTurnCost(option.buildTurns),
+      label: copy.improvement(option.improvement.name),
+      turnLabel: copy.buildTime(option.buildTurns),
+      benefitLabel: option.yieldDelta == null
+          ? null
+          : copy.benefits(option.yieldDelta!).join(' · '),
+      recommended: option.recommended,
     ),
 ];
 

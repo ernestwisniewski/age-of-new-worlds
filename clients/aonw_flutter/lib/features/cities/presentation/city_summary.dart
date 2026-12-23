@@ -16,12 +16,14 @@ final class CitySummary extends StatelessWidget {
     required this.city,
     required this.owner,
     required this.economy,
+    this.development,
     super.key,
   });
 
   final CityView city;
   final MatchParticipantView? owner;
   final CityEconomyView? economy;
+  final Widget? development;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +34,7 @@ final class CitySummary extends StatelessWidget {
       children: [
         _Identity(city: city, owner: disclosedOwner),
         const SizedBox(height: AonwSpacing.sm),
+        ?development,
         _facts(context),
         const SizedBox(height: AonwSpacing.sm),
       ],
@@ -64,14 +67,15 @@ final class CitySummary extends StatelessWidget {
                 '${numbers.number(city.visibleControlledHexes.length)}'
                 '${economy == null ? '' : '/${numbers.number(economy!.maxControlledHexes)}'}',
           ),
-          _Fact(
-            icon: AonwToolbarIconData.growth,
-            color: AonwColorTokens.success,
-            label: numbers.text(CityEconomyText.storedFood),
-            value:
-                '${numbers.number(details.storedFood)}'
-                '${economy == null ? '' : '/${numbers.number(economy!.growth.growthCost)}'}',
-          ),
+          if (development == null)
+            _Fact(
+              icon: AonwToolbarIconData.growth,
+              color: AonwColorTokens.success,
+              label: numbers.text(CityEconomyText.storedFood),
+              value:
+                  '${numbers.number(details.storedFood)}'
+                  '${economy == null ? '' : '/${numbers.number(economy!.growth.growthCost)}'}',
+            ),
           _Fact(
             icon: AonwToolbarIconData.city,
             color: AonwColorTokens.info,

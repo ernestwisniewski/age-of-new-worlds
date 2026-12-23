@@ -91,6 +91,69 @@ void main() {
     },
   );
 
+  testWidgets('a draw shows shared places, local identity and the final turn', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        _overlay(
+          winner: null,
+          condition: GameOutcomeConditionView.draw,
+          scores: const {'player-2': 200, 'player-3': 90, 'player-1': 200},
+        ),
+        language: 'pl',
+      ),
+    );
+    expect(find.text('TURA 100'), findsOneWidget);
+    expect(find.text('1.'), findsNWidgets(2));
+    expect(find.text('2.'), findsNothing);
+    expect(find.text('3.'), findsOneWidget);
+    expect(find.text('Nieznany uczestnik'), findsOneWidget);
+    expect(find.textContaining('player-'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey(('outcome-score', 'player-1'))),
+        matching: find.text('Ty'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Ty'), findsOneWidget);
+  });
+
+  testWidgets('return stays visible while scrolling a long ranking', (
+    tester,
+  ) async {
+    const size = Size(667, 320);
+    _size(tester, size);
+    var exits = 0;
+    await tester.pumpWidget(
+      _app(
+        _overlay(
+          winner: 'player-1',
+          onExit: () => exits++,
+          scores: {
+            for (var index = 1; index <= 8; index++)
+              'player-$index': 1000 - index,
+          },
+        ),
+        language: 'pl',
+        size: size,
+        scale: 2,
+      ),
+    );
+    await tester.pumpAndSettle();
+    final action = find.byKey(const ValueKey('outcome-return-menu'));
+    final last = find.byKey(const ValueKey(('outcome-score', 'player-8')));
+    final before = tester.getRect(action);
+    expect(tester.getTopLeft(last).dy, greaterThan(size.height));
+    await tester.ensureVisible(last);
+    await tester.pumpAndSettle();
+    expect(tester.getBottomLeft(last).dy, lessThanOrEqualTo(before.top));
+    expect(tester.getRect(action), before);
+    await tester.tap(action);
+    expect(exits, 1);
+  });
+
   for (final language in ['pl', 'en', 'fr', 'de', 'es', 'nl']) {
     for (final size in [const Size(390, 844), const Size(844, 390)]) {
       testWidgets('$language outcome fits $size at 200%', (tester) async {
@@ -184,9 +247,9 @@ void main() {
       _app(_overlay(condition: GameOutcomeConditionView.domination)),
     );
     expect(find.text('DEFEAT'), findsOneWidget);
-    expect(find.text('57/100'), findsOneWidget);
+    expect(find.text('57/100 · 57%'), findsOneWidget);
     expect(find.text('3/5 turns'), findsOneWidget);
-    expect(find.text('60.0%'), findsOneWidget);
+    expect(find.text('60%'), findsOneWidget);
     expect(
       tester
           .widgetList<FractionallySizedBox>(
@@ -235,6 +298,8 @@ Widget _overlay({
     scoreByPlayerId: scores,
   ),
   actorPlayerId: actor,
+  turnNumber: 100,
+  playerColors: const {'player-1': 0xff3d5a80, 'player-2': 0xffee6c4d},
   playerNames: const {'player-1': 'Aleksandra', 'player-2': 'Tomasz'},
   progress: _progress,
   onReturnToMenu: onExit ?? () {},
