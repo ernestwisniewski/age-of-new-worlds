@@ -71,7 +71,12 @@ final class DiplomacyHistorySection extends StatelessWidget {
       if (view.points.isNotEmpty)
         ExpansionTile(
           key: ValueKey(('diplomacy-history-entries', counterpartPlayerId)),
-          title: Text(l10n.diplomacyHistoryText('changes')),
+          dense: true,
+          tilePadding: EdgeInsets.zero,
+          title: Text(
+            l10n.diplomacyHistoryText('changes'),
+            style: AonwTextStyles.bodyStrong,
+          ),
           children: [
             for (final point in view.points)
               ListTile(

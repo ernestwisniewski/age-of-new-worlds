@@ -162,6 +162,7 @@ Widget _app({
             showTrigger: false,
             onOpenChanged: (_) {},
             actorPlayerId: 'player-1',
+            currentTurn: 7,
             playerNames: names,
             view: testDiplomacyView(),
             state: DiplomacyState(history: testDiplomacyHistory()),

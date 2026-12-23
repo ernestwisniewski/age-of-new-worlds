@@ -3174,13 +3174,13 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String get gameOutcomeVictoryTitle => 'Victoire';
 
   @override
-  String get gameOutcomeDefeatTitle => 'Défaut';
+  String get gameOutcomeDefeatTitle => 'Défaite';
 
   @override
-  String get gameOutcomeDrawTitle => 'Dessiner';
+  String get gameOutcomeDrawTitle => 'Match nul';
 
   @override
-  String get gameOutcomeCompleteTitle => 'Jeu terminé';
+  String get gameOutcomeCompleteTitle => 'Fin de partie';
 
   @override
   String get gameOutcomeConditionConquest => 'Conquête';
@@ -3189,7 +3189,7 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String get gameOutcomeConditionScore => 'Score';
 
   @override
-  String get gameOutcomeConditionScoreDraw => 'Tirage des points';
+  String get gameOutcomeConditionScoreDraw => 'Égalité aux points';
 
   @override
   String get gameOutcomeConditionDomination => 'Domination';
@@ -3207,20 +3207,20 @@ class AonwLocalizationsFr extends AonwLocalizations {
 
   @override
   String get gameOutcomeScoreNoWinner =>
-      'La limite de tour a décidé le résultat.';
+      'Le résultat se joue aux points à la limite de tours.';
 
   @override
   String gameOutcomeScoreWinner(String winner) {
-    return '$winner gagne après la limite de tour.';
+    return '$winner remporte la partie aux points à la fin du dernier tour.';
   }
 
   @override
   String get gameOutcomeScoreDrawSubtitle =>
-      'Limite de tour atteinte. Le score le plus élevé est égal.';
+      'Limite de tours atteinte. Plusieurs joueurs partagent le meilleur score.';
 
   @override
   String get gameOutcomeDominationNoWinner =>
-      'Le contrôle des cartes a été maintenu.';
+      'Le contrôle de la carte a été maintenu.';
 
   @override
   String gameOutcomeDominationWinner(String winner) {
@@ -3240,23 +3240,23 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String get gameOutcomeWinnerMetric => 'Gagnant';
 
   @override
-  String get gameOutcomeConditionMetric => 'État';
+  String get gameOutcomeConditionMetric => 'Condition';
 
   @override
   String get gameOutcomeEliminationMetric => 'Élimination';
 
   @override
-  String get gameOutcomeMapControlMetric => 'Contrôle des cartes';
+  String get gameOutcomeMapControlMetric => 'Contrôle de la carte';
 
   @override
-  String get gameOutcomeHoldMetric => 'Attendez';
+  String get gameOutcomeHoldMetric => 'Maintien';
 
   @override
   String get gameOutcomeThresholdMetric => 'Seuil';
 
   @override
   String gameOutcomeTurnsValue(int held, int required) {
-    return 'Tours $held/$required';
+    return '$held/$required tours';
   }
 
   @override

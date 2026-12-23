@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../../design_system/aonw_button_styles.dart';
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_gold_divider.dart';
 import '../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../design_system/widgets/aonw_modal_heading.dart';
 import '../../../design_system/widgets/aonw_modal_surface.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
+import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../application/diplomacy_state.dart';
@@ -29,6 +32,7 @@ final class DiplomacyOverlay extends StatelessWidget {
     required this.open,
     required this.onOpenChanged,
     required this.onAction,
+    this.currentTurn,
     this.showTrigger = true,
     this.playerNames = const {},
     this.inspectionScope,
@@ -46,6 +50,7 @@ final class DiplomacyOverlay extends StatelessWidget {
   final bool readOnly;
   final bool showTrigger;
   final String actorPlayerId;
+  final int? currentTurn;
   final DiplomacyView view;
   final DiplomacyState state;
   final bool open;
@@ -77,7 +82,7 @@ final class DiplomacyOverlay extends StatelessWidget {
                 child: Center(
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
-                      maxWidth: 896,
+                      maxWidth: view.relations.isEmpty ? 400 : 896,
                       maxHeight: MediaQuery.sizeOf(context).height * 0.86,
                     ),
                     child: _panel(copy),
@@ -102,6 +107,7 @@ final class DiplomacyOverlay extends StatelessWidget {
         onInspectTradeOffers: onInspectTradeOffers,
         readOnly: readOnly,
         actorPlayerId: actorPlayerId,
+        currentTurn: currentTurn,
         playerNames: playerNames,
         view: view,
         state: state,
@@ -127,3 +133,15 @@ final class DiplomacyOverlay extends StatelessWidget {
     ),
   );
 }
+
+InputDecoration _diplomacyField(String label) => InputDecoration(
+  labelText: label,
+  floatingLabelBehavior: FloatingLabelBehavior.always,
+  filled: true,
+  fillColor: AonwColorTokens.chipSurface.withAlpha(120),
+  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+  enabledBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(8),
+    borderSide: BorderSide(color: AonwColorTokens.brand.withAlpha(104)),
+  ),
+);

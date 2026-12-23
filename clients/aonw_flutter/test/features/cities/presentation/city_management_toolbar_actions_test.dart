@@ -18,6 +18,10 @@ void main() {
     await _pumpToolbar(tester, state: _state(), onStart: started.add);
     expect(find.byTooltip('Manage worked hexes'), findsOneWidget);
     expect(find.byTooltip('Choose expansion'), findsOneWidget);
+    final actions = tester.widgetList<AonwToolbarButton>(
+      find.byType(AonwToolbarButton),
+    );
+    expect(actions.map((button) => button.icon).toSet(), hasLength(2));
     expect(_key('cancel-city-management'), findsNothing);
     await tester.tap(_key('start-worked-hex-management'));
     await tester.tap(_key('start-expansion-management'));

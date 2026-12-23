@@ -147,9 +147,9 @@ void main() {
     );
     expect(find.bySemanticsLabel('Rozgrywka zakończona'), findsOneWidget);
     expect(find.text('PUNKTY'), findsOneWidget);
-    expect(find.text('player-2 wygrywa po limicie tur.'), findsOneWidget);
-    expect(find.text('player-1'), findsOneWidget);
-    expect(find.text('player-2'), findsOneWidget);
+    expect(find.text('Nieznany uczestnik wygrywa na punkty.'), findsOneWidget);
+    expect(find.text('Nieznany uczestnik'), findsNWidgets(2));
+    expect(find.textContaining('player-'), findsNothing);
     expect(find.text('9'), findsOneWidget);
     expect(find.text('13'), findsOneWidget);
     expect(find.byKey(const ValueKey('open-objectives')), findsNothing);

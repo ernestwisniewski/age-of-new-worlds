@@ -1,5 +1,54 @@
 part of 'map_selection_overlay.dart';
 
+String? _customUnitName(VisibleUnitView unit, String kind) {
+  final name = unit.name.trim();
+  final isDefault =
+      name.isEmpty ||
+      name == kind ||
+      name.replaceAll(' ', '').toLowerCase() == unit.kind.name.toLowerCase();
+  return isDefault ? null : name;
+}
+
+(int?, int?) _unitHealth(
+  VisibleUnitView unit,
+  UnitActionOptionsView? options,
+) => switch ((options?.hitPoints, options?.maximumHitPoints)) {
+  (final current?, final maximum?) => (current, maximum),
+  _ => (unit.hitPoints, unit.maximumHitPoints),
+};
+
+UnitActionOptionsView? _unitOptions(
+  VisibleUnitView value,
+  PlayerMapView player,
+  MapInteractionState interaction,
+) {
+  final deck = interaction.actionDeck;
+  final options = deck?.options;
+  if (deck == null || deck.loading || options == null) return null;
+  if (deck.unitId != value.id ||
+      options.unitId != value.id ||
+      value.ownerPlayerId != player.actorPlayerId) {
+    return null;
+  }
+  return _matchesPlayer(options.stamp, player) ? options : null;
+}
+
+bool _matchesPlayer(SessionStampView stamp, PlayerMapView player) {
+  final current = player.stamp;
+  return stamp.revision == current.revision &&
+      stamp.stateDigest == current.stateDigest &&
+      stamp.mapHash == current.mapHash &&
+      stamp.rulesetHash == current.rulesetHash;
+}
+
+String _movementLabel(AonwLocalizations l10n, UnitActionOptionsView? options) {
+  if (options == null) return '—';
+  final points = _movementFormatter(l10n, options);
+  final current = points(options.movementUnits);
+  final maximum = options.maximumMovementUnits;
+  return maximum == null ? current : '$current/${points(maximum)}';
+}
+
 final class _SelectedUnitControls extends StatelessWidget {
   const _SelectedUnitControls({
     required this.cityNames,

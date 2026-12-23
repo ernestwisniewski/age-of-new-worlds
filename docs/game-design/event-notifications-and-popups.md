@@ -23,6 +23,8 @@ While the turn number is visible, the inbox can collect events. Cards appear
 and their timers start when the number clears. The turn counter and the log
 share a single history and timeline read for the same player and revision.
 Switching to a different resource closes the history and discards late replies.
+Opening the timeline preserves pending notifications. Closing it with a map
+tap consumes the tap so the selection stays in place.
 
 ## Dialogs and hints
 
@@ -32,6 +34,17 @@ Switching to a different resource closes the history and discards late replies.
 - Show the city and both production orders before a switch. When only the
   resource allocation changes, show the current order once and the allocation
   changes that the engine reports.
+- Show growth and production for the selected owned city. The output charts
+  draw positive contributions and list deductions alongside the net totals.
+  Drop the previous city's figures when the selection or ownership changes.
+- On the unit toolbar, **Description** opens the selected unit and **Terrain**
+  opens its discovered hex, even when several units share it. Both preserve
+  the plotted route.
+- Show treaty expiry relative to the current turn. Keep a draft with its
+  intended recipient when the diplomacy panel changes size.
+- Show the final turn and the engine's victory condition in the result.
+  Equal scores share a place in the table. Use the reported winner even
+  when someone else leads on points.
 - Keep input in the active dialog. Block map taps, camera movement and
   shortcuts behind it. Restore focus when it closes.
 - A discovery or contact can point to disclosed information. Opening a

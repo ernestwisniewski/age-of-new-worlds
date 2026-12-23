@@ -3123,12 +3123,12 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String gameOutcomeScoreWinner(String winner) {
-    return '$winner wygrywa po limicie tur.';
+    return '$winner wygrywa na punkty.';
   }
 
   @override
   String get gameOutcomeScoreDrawSubtitle =>
-      'Limit tur osiągnięty. Najwyższy wynik punktowy jest remisowy.';
+      'Po ostatniej turze kilku graczy dzieli pierwsze miejsce.';
 
   @override
   String get gameOutcomeDominationNoWinner =>

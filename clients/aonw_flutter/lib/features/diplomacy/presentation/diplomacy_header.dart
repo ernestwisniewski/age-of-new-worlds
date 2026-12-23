@@ -42,13 +42,18 @@ final class _DiplomacyHeader extends StatelessWidget {
           IconButton(
             key: const ValueKey('close-diplomacy'),
             tooltip: copy.close,
+            autofocus: true,
             onPressed: onClose,
             style: IconButton.styleFrom(
               backgroundColor: Colors.transparent,
               foregroundColor: AonwColorTokens.brandLight,
               side: BorderSide.none,
             ),
-            icon: const Icon(Icons.close),
+            icon: const AonwToolbarIcon(
+              AonwToolbarIconData.close,
+              size: 20,
+              color: AonwColorTokens.textMuted,
+            ),
           ),
         ],
       ),
@@ -57,8 +62,8 @@ final class _DiplomacyHeader extends StatelessWidget {
 
   Widget _title(DiplomacyCopy copy) => Row(
     children: [
-      const Icon(
-        Icons.handshake_outlined,
+      const AonwToolbarIcon(
+        AonwToolbarIconData.diplomacy,
         size: 18,
         color: AonwColorTokens.brandLight,
       ),

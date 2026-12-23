@@ -6,6 +6,7 @@ final class DiplomacyPanel extends StatefulWidget {
     required this.view,
     required this.state,
     required this.onAction,
+    this.currentTurn,
     this.onClose,
     this.playerNames = const {},
     this.initialTargetPlayerId,
@@ -18,6 +19,7 @@ final class DiplomacyPanel extends StatefulWidget {
   });
   final VoidCallback? onClose;
   final String actorPlayerId;
+  final int? currentTurn;
   final DiplomacyView view;
   final DiplomacyState state;
   final ValueChanged<DiplomacyActionView> onAction;
@@ -48,7 +50,8 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
   @override
   void didUpdateWidget(covariant DiplomacyPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.actorPlayerId != widget.actorPlayerId ||
+    if (_target == null ||
+        oldWidget.actorPlayerId != widget.actorPlayerId ||
         oldWidget.initialTargetPlayerId != widget.initialTargetPlayerId) {
       _target =
           widget.initialTargetPlayerId ??
@@ -83,34 +86,59 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
     final copy = DiplomacyCopy.of(context);
     final enabled = !widget.readOnly && !widget.state.commandPending;
     final relation = _relation;
+    final empty = widget.view.relations.isEmpty;
     final content = ListView(
       key: const ValueKey('diplomacy-content'),
-      padding: const EdgeInsets.all(AonwSpacing.lg),
+      shrinkWrap: empty,
+      padding: const EdgeInsets.all(AonwSpacing.md),
       children: [
-        KeyedSubtree(
-          key: const ValueKey('diplomacy-target'),
-          child: _contactSelector(copy),
-        ),
-        const SizedBox(height: 14),
-        _overview(copy, relation, enabled),
-        if (relation != null) ..._conversation(copy, enabled),
+        if (empty)
+          _empty(copy)
+        else ...[
+          KeyedSubtree(
+            key: const ValueKey('diplomacy-target'),
+            child: _contactSelector(copy),
+          ),
+          const SizedBox(height: 14),
+          _overview(copy, relation, enabled),
+          if (relation != null) ..._conversation(copy, enabled),
+        ],
       ],
     );
     final onClose = widget.onClose;
     if (onClose == null) return content;
-    return Column(
-      children: [
-        _DiplomacyHeader(
-          onClose: onClose,
-          subtitle: relation == null
-              ? null
-              : '${copy.participant(relation.counterpartPlayerId, widget.playerNames)} · ${copy.name(relation.status)}',
-        ),
-        const AonwGoldDivider(),
-        Expanded(child: content),
-      ],
+    return CallbackShortcuts(
+      bindings: {const SingleActivator(LogicalKeyboardKey.escape): onClose},
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _DiplomacyHeader(
+            onClose: onClose,
+            subtitle: relation == null
+                ? null
+                : '${copy.participant(relation.counterpartPlayerId, widget.playerNames)} · ${copy.name(relation.status)}',
+          ),
+          const AonwGoldDivider(),
+          Flexible(child: content),
+        ],
+      ),
     );
   }
+
+  Widget _empty(DiplomacyCopy copy) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: AonwSpacing.lg),
+    child: Column(
+      spacing: AonwSpacing.md,
+      children: [
+        const AonwToolbarIcon(
+          AonwToolbarIconData.diplomacy,
+          color: AonwColorTokens.brand,
+          size: 32,
+        ),
+        Text(copy.noContacts, style: AonwTextStyles.bodyStrong),
+      ],
+    ),
+  );
 
   Widget _overview(
     DiplomacyCopy copy,
@@ -145,7 +173,7 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 14,
     children: [
-      _RelationCard(relation: relation),
+      _RelationCard(relation: relation, currentTurn: widget.currentTurn),
       if (widget.onInspectHistory != null)
         DiplomacyHistorySection(
           state: widget.state.history,
@@ -170,6 +198,7 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
           key: const ValueKey('diplomacy-error'),
           style: TextStyle(color: Theme.of(context).colorScheme.error),
         ),
+      if (!widget.initialTrade) ..._proposals(copy, enabled),
       _DiplomacyComposer(
         key: ValueKey((_target, widget.initialTrade)),
         initialTargetPlayerId: _target,
@@ -181,21 +210,28 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
         tradeOffers: widget.state.tradeOffers,
         onInspectTradeOffers: widget.onInspectTradeOffers,
       ),
-      if (_relation != null) ...[
-        const SizedBox(height: 6),
-        DiplomacySectionHeading(copy.proposals),
-        for (final proposal in widget.view.proposals)
-          if (_between(proposal.fromPlayerId, proposal.toPlayerId))
-            DiplomacyProposalCard(
-              actorPlayerId: widget.actorPlayerId,
-              playerNames: widget.playerNames,
-              proposal: proposal,
-              enabled: enabled,
-              onAction: widget.onAction,
-            ),
-      ],
+      if (widget.initialTrade) ..._proposals(copy, enabled),
     ],
   );
+
+  List<Widget> _proposals(DiplomacyCopy copy, bool enabled) {
+    if (_relation == null) return const [];
+    final proposals = widget.view.proposals.where(
+      (offer) => _between(offer.fromPlayerId, offer.toPlayerId),
+    );
+    if (proposals.isEmpty) return const [];
+    return [
+      DiplomacySectionHeading(copy.proposals),
+      for (final proposal in proposals)
+        DiplomacyProposalCard(
+          actorPlayerId: widget.actorPlayerId,
+          playerNames: widget.playerNames,
+          proposal: proposal,
+          enabled: enabled,
+          onAction: widget.onAction,
+        ),
+    ];
+  }
 
   Widget _contactSelector(DiplomacyCopy copy) =>
       DropdownButtonFormField<String>(
@@ -203,7 +239,7 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
         initialValue: _relation?.counterpartPlayerId,
         isExpanded: true,
         itemHeight: null,
-        decoration: InputDecoration(labelText: copy.target),
+        decoration: _diplomacyField(copy.target),
         items: [
           for (final relation in widget.view.relations)
             DropdownMenuItem(
@@ -229,10 +265,21 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
     child: DiplomacySectionHeading(label),
   );
 
-  List<Widget> _conversation(DiplomacyCopy copy, bool enabled) => [
-    _heading(copy.messages),
-    for (final message in widget.view.messages)
-      if (_between(message.fromPlayerId, message.toPlayerId))
+  List<Widget> _conversation(DiplomacyCopy copy, bool enabled) {
+    final messages = widget.view.messages.where(
+      (message) => _between(message.fromPlayerId, message.toPlayerId),
+    );
+    final agreements = widget.view.resourceTradeAgreements.where(
+      (deal) => _between(deal.exporterPlayerId, deal.importerPlayerId),
+    );
+    bool incoming(DiplomaticMessageView message) =>
+        message.toPlayerId == widget.actorPlayerId && message.awaitingResponse;
+    return [
+      if (messages.isNotEmpty) _heading(copy.messages),
+      for (final message
+          in messages
+              .where(incoming)
+              .followedBy(messages.where((message) => !incoming(message))))
         DiplomacyMessageCard(
           actorPlayerId: widget.actorPlayerId,
           playerNames: widget.playerNames,
@@ -240,11 +287,11 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
           enabled: enabled,
           onAction: widget.onAction,
         ),
-    _heading(copy.agreements),
-    for (final agreement in widget.view.resourceTradeAgreements)
-      if (_between(agreement.exporterPlayerId, agreement.importerPlayerId))
+      if (agreements.isNotEmpty) _heading(copy.agreements),
+      for (final agreement in agreements)
         _AgreementCard(agreement: agreement, playerNames: widget.playerNames),
-  ];
+    ];
+  }
 
   bool _between(String first, String second) =>
       first == widget.actorPlayerId && second == _target ||

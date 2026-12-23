@@ -36,7 +36,12 @@ final class _DiplomacyComposer extends StatefulWidget {
   State<_DiplomacyComposer> createState() => _DiplomacyComposerState();
 }
 
-final class _DiplomacyComposerState extends State<_DiplomacyComposer> {
+final class _DiplomacyComposerState extends State<_DiplomacyComposer>
+    with AutomaticKeepAliveClientMixin {
+  // Conversation history can scroll the entire form out of the list.
+  @override
+  bool get wantKeepAlive => true;
+
   final _amount = TextEditingController(text: '1');
   late var _action = widget.initialTrade
       ? _ComposerAction.resourceTrade
@@ -53,6 +58,7 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final copy = DiplomacyCopy.of(context);
     final target = _resolvedTarget;
     return Column(
@@ -65,13 +71,16 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer> {
           initialValue: _action,
           isExpanded: true,
           itemHeight: null,
-          decoration: InputDecoration(labelText: copy.action),
+          decoration: _diplomacyField(copy.action),
           items: [
             for (final value in _ComposerAction.values)
               DropdownMenuItem(value: value, child: Text(copy.name(value))),
           ],
           onChanged: widget.enabled
-              ? (value) => setState(() => _action = value!)
+              ? (value) => setState(() {
+                  _action = value!;
+                  _invalid = false;
+                })
               : null,
         ),
         ..._fields(copy),
@@ -81,16 +90,38 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer> {
             key: const ValueKey('diplomacy-form-error'),
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
-        if (!_isTrade)
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: FilledButton(
-              key: const ValueKey('submit-diplomacy-action'),
-              onPressed: widget.enabled && target != null ? _submit : null,
-              child: Text(copy.send),
-            ),
-          ),
+        if (!_isTrade) _submitButton(copy, target),
       ],
+    );
+  }
+
+  Widget _submitButton(DiplomacyCopy copy, String? target) {
+    final war = _action == _ComposerAction.declareWar;
+    final colors = Theme.of(context).colorScheme;
+    final label = war ? copy.name(_action) : copy.send;
+    return Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: FilledButton(
+        key: const ValueKey('submit-diplomacy-action'),
+        onPressed: widget.enabled && target != null ? _submit : null,
+        style: AonwButtonStyles.action(colors, destructive: war),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AonwSpacing.sm,
+          children: [
+            if (war) const Icon(Icons.gavel_outlined, size: 16),
+            Flexible(
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                semanticsLabel: target == null
+                    ? label
+                    : '$label · ${copy.participant(target, widget.playerNames)}',
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -106,7 +137,7 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer> {
         initialValue: _topic,
         isExpanded: true,
         itemHeight: null,
-        decoration: InputDecoration(labelText: copy.topic),
+        decoration: _diplomacyField(copy.topic),
         items: [
           for (final value in DiplomaticMessageTopicView.values)
             DropdownMenuItem(value: value, child: Text(copy.name(value))),
@@ -136,7 +167,11 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer> {
   ) => TextField(
     key: ValueKey(key),
     controller: controller,
-    decoration: InputDecoration(labelText: label),
+    enabled: widget.enabled,
+    onChanged: (_) {
+      if (_invalid) setState(() => _invalid = false);
+    },
+    decoration: _diplomacyField(label),
     keyboardType: TextInputType.number,
   );
 

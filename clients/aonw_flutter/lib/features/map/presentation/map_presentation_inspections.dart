@@ -6,6 +6,17 @@ extension MapPresentationInspections on MapPresentationController {
   void inspectUnitStack(MapHexCoordinate coordinate) =>
       _coordinator.inspectUnitStack(coordinate);
 
+  void inspectSelectedUnit(String unitId) {
+    final ready = state;
+    if (ready is! GameSessionReady ||
+        ready.interaction.selectedUnitId != unitId) {
+      return;
+    }
+    // While plotting a move the selected hex is the destination.
+    final unit = ready.recipient.controlledUnitById(unitId);
+    if (unit != null) _coordinator.inspectUnit(unit.coordinate, unit.id);
+  }
+
   void inspectMapCoordinate(MapHexCoordinate coordinate) =>
       _coordinator.inspectMapCoordinate(coordinate);
 

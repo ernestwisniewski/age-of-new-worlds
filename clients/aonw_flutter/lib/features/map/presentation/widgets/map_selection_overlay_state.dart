@@ -142,8 +142,12 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
         city: _selectedCity(hex),
         player: scene.player,
         objectives: scene.map.objectives,
-        tile: scene.map.tileAt(hex),
-        onInspect: () => controller.inspectMapCoordinate(hex),
+        // A route may end in unexplored fog. Only the unit is inspectable then.
+        tile: scene.player.fog.visibilityAt(hex) == MapFogVisibilityView.hidden
+            ? null
+            : scene.map.tileAt(hex),
+        onInspect: _inspectSelection(hex),
+        onInspectTerrain: _inspectSelection(hex, terrain: true),
         cityPanelController: _cityPanelController,
         detailRequest: _detailRevision == 0 ? null : _detailRevision,
         onOpenCityDetail: _openCityDetail,
@@ -193,6 +197,21 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
         onInspectCityStructure: controller.inspectProduction,
         onArtifactAction: controller.executeArtifactAction,
       );
+
+  VoidCallback _inspectSelection(MapHexCoordinate hex, {bool terrain = false}) {
+    final unit = _selectedUnit;
+    final selection = _selectionIdentity;
+    return () {
+      if (!mounted || selection != _selectionIdentity) return;
+      if (terrain) {
+        controller.inspectHex(hex);
+      } else if (unit == null) {
+        controller.inspectMapCoordinate(hex);
+      } else {
+        controller.inspectSelectedUnit(unit.id);
+      }
+    };
+  }
 
   ValueChanged<UnitActionKindView> _capturedUnitActionCallback() {
     final options = interaction.actionDeck?.options;

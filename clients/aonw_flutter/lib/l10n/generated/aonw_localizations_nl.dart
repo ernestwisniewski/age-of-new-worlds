@@ -3162,10 +3162,10 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get gameOutcomeVictoryTitle => 'Overwinning';
 
   @override
-  String get gameOutcomeDefeatTitle => 'Verlies';
+  String get gameOutcomeDefeatTitle => 'Nederlaag';
 
   @override
-  String get gameOutcomeDrawTitle => 'Tekenen';
+  String get gameOutcomeDrawTitle => 'Gelijkspel';
 
   @override
   String get gameOutcomeCompleteTitle => 'Spel voorbij';
@@ -3174,10 +3174,10 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get gameOutcomeConditionConquest => 'Verovering';
 
   @override
-  String get gameOutcomeConditionScore => 'Scoren';
+  String get gameOutcomeConditionScore => 'Punten';
 
   @override
-  String get gameOutcomeConditionScoreDraw => 'Score gelijkspel';
+  String get gameOutcomeConditionScoreDraw => 'Gelijke eindscore';
 
   @override
   String get gameOutcomeConditionDomination => 'Overheersing';
@@ -3200,19 +3200,20 @@ class AonwLocalizationsNl extends AonwLocalizations {
 
   @override
   String gameOutcomeScoreWinner(String winner) {
-    return '$winner wint na de beurtlimiet.';
+    return '$winner wint op punten na de laatste beurt.';
   }
 
   @override
   String get gameOutcomeScoreDrawSubtitle =>
-      'Draailimiet bereikt. De hoogste score is gelijk.';
+      'De beurtlimiet is bereikt. Meerdere spelers delen de hoogste score.';
 
   @override
-  String get gameOutcomeDominationNoWinner => 'Kaartcontrole werd gehouden.';
+  String get gameOutcomeDominationNoWinner =>
+      'De controle over de kaart is behouden.';
 
   @override
   String gameOutcomeDominationWinner(String winner) {
-    return '$winner heeft territoriale overheersing.';
+    return '$winner heeft het vereiste deel van de kaart lang genoeg in handen gehouden.';
   }
 
   @override
@@ -3237,14 +3238,14 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get gameOutcomeMapControlMetric => 'Kaartcontrole';
 
   @override
-  String get gameOutcomeHoldMetric => 'Uitstel';
+  String get gameOutcomeHoldMetric => 'Vastgehouden';
 
   @override
   String get gameOutcomeThresholdMetric => 'Drempelwaarde';
 
   @override
   String gameOutcomeTurnsValue(int held, int required) {
-    return '$held/$required bochten';
+    return '$held/$required beurten';
   }
 
   @override

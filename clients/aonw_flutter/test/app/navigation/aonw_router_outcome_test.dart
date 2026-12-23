@@ -41,6 +41,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('VICTORY'), findsOneWidget);
+      expect(find.text('TURN 1'), findsOneWidget);
       final camera = game.mapCamera.debugTransform!;
       input.addContinuous(const MapGamepadInput(cameraX: 1, zoomIn: 1));
       await tester.pump();
