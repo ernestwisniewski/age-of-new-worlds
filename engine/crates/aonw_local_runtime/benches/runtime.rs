@@ -18,7 +18,7 @@ use aonw_local_runtime::{
     MoveUnitRequest, OpenSession, TurnCommandRequest,
 };
 use serde_json::json;
-use stats_alloc::{INSTRUMENTED_SYSTEM, Region, Stats, StatsAlloc};
+use stats_alloc::{INSTRUMENTED_SYSTEM, Region, StatsAlloc};
 
 #[global_allocator]
 static GLOBAL: &StatsAlloc<System> = &INSTRUMENTED_SYSTEM;
@@ -314,9 +314,7 @@ fn report_with_setup<T>(
         black_box(operation(setup()));
     }
     let mut samples = Vec::with_capacity(ITERATIONS);
-    let mut signature = 0;
-    let mut payload_bytes = 0;
-    let mut allocation_stats: Option<Stats> = None;
+    let mut reference = None;
     for _ in 0..ITERATIONS {
         let input = setup();
         let region = Region::new(GLOBAL);
@@ -324,18 +322,17 @@ fn report_with_setup<T>(
         let output = black_box(operation(input));
         samples.push(started.elapsed().as_nanos());
         let observed = region.change();
-        if let Some(expected) = allocation_stats {
+        if let Some((allocations, result)) = reference {
             assert_eq!(
-                observed, expected,
+                observed, allocations,
                 "allocation sample drifted for {workload}"
             );
+            assert_eq!(output, result, "result sample drifted for {workload}");
         } else {
-            allocation_stats = Some(observed);
+            reference = Some((observed, output));
         }
-        signature = output.0;
-        payload_bytes = output.1;
     }
-    let allocations = allocation_stats.expect("at least one allocation sample");
+    let (allocations, (signature, payload_bytes)) = reference.expect("at least one sample");
     samples.sort_unstable();
     let median = samples[samples.len() / 2];
     let p95 = samples[(samples.len() * 95 / 100).min(samples.len() - 1)];
