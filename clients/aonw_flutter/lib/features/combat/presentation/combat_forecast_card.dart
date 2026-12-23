@@ -3,22 +3,30 @@ import 'package:flutter/material.dart';
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
+import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/combat_view.dart';
 import 'combat_health_ring.dart';
 
-typedef _Participant = ({String name, String? owner, int? currentHp});
+typedef _Participant = ({
+  String name,
+  String? owner,
+  int? currentHp,
+  MapHexCoordinate? position,
+});
 
 /// Displays the current health and the disclosed ranges, without resolving a roll.
 final class CombatForecastCard extends StatelessWidget {
   const CombatForecastCard({
     required this.preview,
     required this.player,
+    this.map,
     super.key,
   });
 
   final CombatPreviewView preview;
   final PlayerMapView player;
+  final MapView? map;
 
   String subtitle(BuildContext context) {
     String label(_Participant side) =>
@@ -47,6 +55,33 @@ final class CombatForecastCard extends StatelessWidget {
           : l10n.presentationName(unit.kind.name),
       owner: owner == null ? null : l10n.countryName(owner.country.name),
       currentHp: unit?.hitPoints ?? city?.hitPoints,
+      position: unit?.coordinate ?? city?.center,
+    );
+  }
+
+  Widget? _location(
+    AonwLocalizations l10n,
+    MapHexCoordinate? hex,
+    bool attacker,
+    TextAlign align,
+  ) {
+    if (hex == null ||
+        player.fog.visibilityAt(hex) != MapFogVisibilityView.visible) {
+      return null;
+    }
+    final label = l10n.hexLabel(hex.col, hex.row);
+    final tile = map?.contentHash == preview.stamp.mapHash
+        ? map?.tileAt(hex)
+        : null;
+    return Text(
+      tile == null
+          ? label
+          : '$label · ${l10n.hexInspectionTerrain(tile.displayTerrain.name)}',
+      key: ValueKey(
+        attacker ? 'combat-attacker-location' : 'combat-defender-location',
+      ),
+      textAlign: align,
+      style: AonwTextStyles.bodySmall,
     );
   }
 
@@ -192,7 +227,8 @@ final class CombatForecastCard extends StatelessWidget {
             color: AonwColorTokens.textBright,
           ),
         ),
-        const SizedBox(height: 2),
+        ?_location(l10n, side.position, attacker, align),
+        const SizedBox(height: 3),
         Text(
           damage == null
               ? l10n.turnText('combatNone')

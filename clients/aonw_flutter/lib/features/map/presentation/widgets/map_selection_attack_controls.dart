@@ -61,6 +61,7 @@ extension _MapSelectionCombatModal on _MapSelectionOverlayState {
         ? interaction.combat
         : null,
     player: scene.player,
+    map: scene.map,
     enabled: controller.canConfirmCombat,
     canCancel: controller.canCancelInteraction,
     onConfirm: controller.confirmCombat,

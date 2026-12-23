@@ -11,10 +11,12 @@ import '../../../design_system/widgets/aonw_modal_surface.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
+import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../application/combat_state.dart';
 import '../read_model/combat_view.dart';
 import 'combat_confirmation.dart';
+import 'combat_failure_messages.dart';
 import 'combat_forecast_card.dart';
 import 'combat_panel.dart';
 
@@ -25,6 +27,7 @@ final class CombatPreviewDialog extends StatelessWidget {
     required this.onConfirm,
     required this.onCancel,
     required this.onCityConquestAction,
+    this.map,
     this.enabled = true,
     this.canCancel = true,
     super.key,
@@ -32,6 +35,7 @@ final class CombatPreviewDialog extends StatelessWidget {
 
   final CombatState state;
   final PlayerMapView player;
+  final MapView? map;
   final VoidCallback onConfirm;
   final VoidCallback onCancel;
   final ValueChanged<CityConquestActionView> onCityConquestAction;
@@ -98,7 +102,7 @@ final class CombatPreviewDialog extends StatelessWidget {
     final preview = state.preview;
     final card = preview == null
         ? null
-        : CombatForecastCard(preview: preview, player: player);
+        : CombatForecastCard(preview: preview, player: player, map: map);
     // Keep the actions pinned in landscape when they fit on a single row.
     // On narrow screens the wrapped footer can crowd out the entire forecast.
     final scaler = MediaQuery.textScalerOf(context);
@@ -141,7 +145,13 @@ final class CombatPreviewDialog extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 12,
     children: [
-      Text(context.aonwL10n.combatPreviewBody, style: AonwTextStyles.bodySmall),
+      if (state.failure case final failure?)
+        CombatFailureNotice(failure: failure)
+      else
+        Text(
+          context.aonwL10n.combatPreviewBody,
+          style: AonwTextStyles.bodySmall,
+        ),
       ?card,
       CombatPanel(
         state: state,

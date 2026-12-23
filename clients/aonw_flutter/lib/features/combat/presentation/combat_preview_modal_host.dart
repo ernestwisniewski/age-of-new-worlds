@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../application/combat_preview_identity.dart';
 import '../application/combat_state.dart';
@@ -18,11 +20,13 @@ final class CombatPreviewModalHost extends StatefulWidget {
     required this.onCancel,
     required this.onCityConquestAction,
     required this.child,
+    this.map,
     super.key,
   });
 
   final CombatState? state;
   final PlayerMapView player;
+  final MapView? map;
   final bool enabled;
   final bool canCancel;
   final VoidCallback onConfirm;

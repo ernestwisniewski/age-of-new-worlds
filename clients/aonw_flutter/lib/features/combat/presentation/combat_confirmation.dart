@@ -25,7 +25,9 @@ final class CombatConfirmation extends StatelessWidget {
     if (state.loading || state.preview == null || state.lastExecution != null) {
       return const SizedBox.shrink();
     }
-    final action = enabled && !state.commandPending ? onConfirm : null;
+    final action = enabled && !state.commandPending && state.failure == null
+        ? onConfirm
+        : null;
     if (dialogLabel case final label?) {
       if (state.preview?.target.kind == CombatTargetKindView.city &&
           state.cityConquestAction == CityConquestActionView.destroy) {

@@ -9,12 +9,18 @@ import 'package:aonw_flutter/features/map/application/hex_inspection_state.dart'
 import 'package:aonw_flutter/features/map/presentation/widgets/hex_object_inspection_content.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/game/map/map_sprite_catalog.dart';
+import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 
 import '../../../support/localized_test_app.dart';
 import '../../../support/map_test_fixture.dart';
+
+final _total = find.byKey(const ValueKey('army-total'));
+final _target = find.byKey(
+  const ValueKey(('army-detachment-target', 'warrior')),
+);
 
 void main() {
   testWidgets(
@@ -42,6 +48,10 @@ void main() {
         NumberFormat.decimalPattern('pl').format(1234),
       );
       expect(_count(tester, 'future-kind'), '7');
+      expect(
+        tester.widget<Text>(_total).data,
+        contains(NumberFormat.decimalPattern('pl').format(1246)),
+      );
       final frames = tester
           .widgetList<AonwSpriteThumbnail>(find.byType(AonwSpriteThumbnail))
           .map((widget) => widget.frame);
@@ -64,6 +74,91 @@ void main() {
     },
   );
 
+  testWidgets('only a legal detachment shows the hex before the player taps', (
+    tester,
+  ) async {
+    final fixture = _ArmyPanelFixture(
+      troops: const [
+        VisibleArmyTroopView(kind: 'warrior', count: 11),
+        VisibleArmyTroopView(kind: 'archer', count: 3),
+      ],
+    );
+    await fixture.pump(tester);
+    final l10n = tester.element(_total).aonwL10n;
+    final name = l10n.presentationName('warrior');
+    expect(
+      find.bySemanticsLabel(l10n.armyTroopCount(name, '11')),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel(name), findsNothing);
+    expect(tester.widget<Text>(_target).data, contains(l10n.hexLabel(1, 0)));
+    expect(
+      find.byKey(const ValueKey(('army-detachment-target', 'archer'))),
+      findsNothing,
+    );
+    expect(fixture.actions, isEmpty);
+    await tester.tap(
+      find.byWidget(_button(tester, LogisticsTroopKindView.warrior)),
+    );
+    await tester.pumpAndSettle();
+    final action = fixture.actions.single as DetachTroopActionView;
+    expect(action.unitId, fixture.unit.id);
+    expect(action.troopKind, LogisticsTroopKindView.warrior);
+    expect(_count(tester, 'warrior'), '11');
+    expect(tester.widget<Text>(_total).data, contains('14'));
+  });
+
+  testWidgets('previous commander feedback does not follow a new selection', (
+    tester,
+  ) async {
+    final fixture = _ArmyPanelFixture();
+    fixture.logistics = const UnitLogisticsState(
+      unitId: 'previous-commander',
+      failure: UnitLogisticsFailureView.rejected(
+        UnitLogisticsRejectionCodeView.troopNotAvailable,
+      ),
+    );
+    await fixture.pump(tester);
+    expect(find.byKey(const ValueKey('army-logistics-error')), findsNothing);
+    expect(_target, findsNothing);
+    expect(_button(tester, LogisticsTroopKindView.warrior).onPressed, isNull);
+    expect(_count(tester, 'warrior'), '11');
+  });
+
+  for (final language in ['pl', 'en', 'fr', 'es', 'de', 'nl']) {
+    testWidgets('army totals and split targets wrap at 200% in $language', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 420);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      final fixture = _ArmyPanelFixture(
+        troops: const [
+          VisibleArmyTroopView(kind: 'warrior', count: 1234567),
+          VisibleArmyTroopView(kind: 'future-kind', count: 2),
+        ],
+      );
+      await fixture.pump(tester, locale: Locale(language), scale: 2);
+      final l10n = tester.element(_total).aonwL10n;
+      final format = NumberFormat.decimalPattern(language);
+      expect(
+        tester.widget<Text>(_total).data,
+        contains(format.format(1234569)),
+      );
+      expect(_count(tester, 'warrior'), format.format(1234567));
+      expect(find.text(l10n.armyUnknownTroop), findsOneWidget);
+      final split = find.byWidget(
+        _button(tester, LogisticsTroopKindView.warrior),
+      );
+      await tester.ensureVisible(split);
+      await tester.pumpAndSettle();
+      expect(split.hitTestable(), findsOneWidget);
+      expect(tester.getSize(split).height, greaterThanOrEqualTo(48));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets(
     'current disclosed unit replaces stale widget counts at same stamp',
     (tester) async {
@@ -79,6 +174,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(fixture.unit.army.single.count, 11);
       expect(_count(tester, 'warrior'), '4');
+      expect(tester.widget<Text>(_total).data, contains('4'));
       expect(
         _button(tester, LogisticsTroopKindView.warrior).onPressed,
         isNotNull,
@@ -93,6 +189,7 @@ void main() {
     final fixture = _ArmyPanelFixture(troops: const []);
     await fixture.pump(tester);
     expect(find.byKey(const ValueKey('army-empty')), findsOneWidget);
+    expect(_total, findsNothing);
     expect(find.byKey(const ValueKey('army-undisclosed')), findsNothing);
     fixture.unit = testVisibleUnit(
       ownerPlayerId: 'foreign',
@@ -105,6 +202,7 @@ void main() {
     expect(find.byType(HexObjectInspectionContent), findsOneWidget);
     expect(find.byKey(const ValueKey('army-empty')), findsNothing);
     expect(find.byKey(const ValueKey('army-undisclosed')), findsOneWidget);
+    expect(_total, findsNothing);
     expect(find.text('999'), findsNothing);
     expect(find.byType(AonwToolbarButton), findsNothing);
     expect(fixture.actions, isEmpty);
@@ -142,6 +240,7 @@ void main() {
       fixture.readOnly = blocker == 'readOnly';
       await fixture.pump(tester);
       expect(_count(tester, 'warrior'), '11');
+      expect(_target, findsNothing);
       expect(_button(tester, LogisticsTroopKindView.warrior).onPressed, isNull);
       if (blocker == 'readOnly') {
         expect(
@@ -153,6 +252,9 @@ void main() {
           find.byKey(const ValueKey('army-logistics-pending')),
           findsOneWidget,
         );
+        final l10n = tester.element(_total).aonwL10n;
+        final key = blocker == 'pending' ? 'executing' : 'logisticsLoading';
+        expect(find.text(l10n.unitActionLabel(key)), findsOneWidget);
       } else if (blocker == 'rejected') {
         expect(
           find.byKey(const ValueKey('army-logistics-error')),
@@ -178,6 +280,7 @@ void main() {
       fixture.refresh();
       await tester.pumpAndSettle();
       expect(_count(tester, 'warrior'), '11');
+      expect(_target, findsNothing);
       expect(_button(tester, LogisticsTroopKindView.warrior).onPressed, isNull);
       expect(fixture.actions, isEmpty);
     });
@@ -294,7 +397,11 @@ final class _ArmyPanelFixture {
 
   void refresh() => _revision.value++;
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    Locale locale = const Locale('pl'),
+    double scale = 1,
+  }) async {
     addTearDown(_revision.dispose);
     final frames = SpriteFrames.createScope();
     addTearDown(frames.dispose);
@@ -310,10 +417,13 @@ final class _ArmyPanelFixture {
     );
     await tester.pumpWidget(
       LocalizedTestApp(
-        locale: const Locale('pl'),
+        locale: locale,
         theme: AonwTheme.dark,
         home: MediaQuery(
-          data: const MediaQueryData(disableAnimations: true),
+          data: MediaQueryData(
+            disableAnimations: true,
+            textScaler: TextScaler.linear(scale),
+          ),
           child: Scaffold(
             body: SingleChildScrollView(
               padding: const EdgeInsets.all(12),

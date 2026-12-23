@@ -10,6 +10,9 @@ import '../read_model/combat_view.dart';
 import 'combat_confirmation.dart';
 import 'combat_failure_messages.dart';
 import 'combat_forecast_card.dart';
+import 'combat_health_ring.dart';
+
+part 'combat_result.dart';
 
 final class CombatPanel extends StatelessWidget {
   const CombatPanel({
@@ -54,13 +57,9 @@ final class CombatPanel extends StatelessWidget {
               : const Duration(milliseconds: 160),
           child: _content(context),
         ),
-        if (state.failure case final failure?) ...[
+        if (state.failure case final failure? when !inDialog) ...[
           const SizedBox(height: AonwSpacing.sm),
-          Text(
-            combatFailureMessage(l10n, failure),
-            key: const ValueKey('combat-error'),
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
+          CombatFailureNotice(failure: failure),
         ],
       ],
     );
@@ -130,6 +129,7 @@ final class _CombatPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
+    final target = preview.defenderCoordinate;
     final retaliation = preview.retaliationDamageMin == null
         ? l10n.turnText('combatNone')
         : '${preview.retaliationDamageMin}–${preview.retaliationDamageMax}';
@@ -148,7 +148,9 @@ final class _CombatPreview extends StatelessWidget {
           _line('${l10n.turnText('combatDistance')}: ${preview.distance}'),
           ..._modifiers(l10n),
         ] else ...[
-          Text('${l10n.turnText('combatTarget')}: ${preview.target.id}'),
+          Text(
+            '${l10n.turnText('combatTarget')}: ${l10n.hexLabel(target.col, target.row)}',
+          ),
           Text('${l10n.turnText('combatDistance')}: ${preview.distance}'),
           Text(
             '${l10n.turnText('combatOutgoing')}: '
@@ -289,48 +291,3 @@ final class _CombatPreview extends StatelessWidget {
     );
   }
 }
-
-final class _CombatResult extends StatelessWidget {
-  const _CombatResult({required this.value, super.key});
-
-  final CombatExecutionView value;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.aonwL10n;
-    final outcome = value.outcome;
-    return Semantics(
-      key: const ValueKey('combat-result-semantics'),
-      liveRegion: true,
-      label: l10n.turnText('combatResolved'),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: AonwSpacing.sm,
-        children: [
-          Text(l10n.turnText('combatResolved')),
-          Text(
-            '${l10n.turnText('combatOutgoing')}: '
-            '${outcome.outgoingDamage}; '
-            '${l10n.turnText('combatRetaliation')}: '
-            '${outcome.retaliationDamage}',
-          ),
-          Text(
-            '${l10n.turnText('combatAttackerHp')}: '
-            '${outcome.attackerHitPoints}; '
-            '${l10n.turnText('combatDefenderHp')}: '
-            '${outcome.defenderHitPoints}',
-          ),
-          for (final event in value.events)
-            Text(
-              l10n.turnText('combatEvent${_upperFirst(event.name)}'),
-              key: ValueKey(('combat-event', value.revision, event.index)),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-String _upperFirst(String value) =>
-    '${value.substring(0, 1).toUpperCase()}${value.substring(1)}';
