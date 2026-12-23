@@ -18,7 +18,7 @@ pub use codec::ServerHostCodecError;
 pub use replay::*;
 
 /// The only stateless server-host protocol version accepted by this build.
-pub const SERVER_HOST_API_VERSION: u16 = 18;
+pub const SERVER_HOST_API_VERSION: u16 = 19;
 /// Maximum accepted native host request, including one canonical state.
 pub const MAX_SERVER_HOST_REQUEST_JSON_BYTES: usize = 32 * 1024 * 1024;
 /// Maximum emitted native host response, including all recipient projections.

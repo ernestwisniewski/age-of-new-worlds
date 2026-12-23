@@ -1,3 +1,4 @@
+import '../../cities/read_model/city_view.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/pending_action_view.dart';
 import '../../map/read_model/player_map_view.dart';
@@ -6,10 +7,35 @@ final class WorkerImprovementOptionView {
   const WorkerImprovementOptionView({
     required this.improvement,
     required this.buildTurns,
+    this.yieldDelta,
+    this.recommended = false,
   });
 
   final FieldImprovementKind improvement;
   final int buildTurns;
+  final YieldValueView? yieldDelta;
+  final bool recommended;
+}
+
+enum WorkerImprovementBlockView {
+  unavailable,
+  notControlled,
+  cityCenter,
+  alreadyImproved,
+  requiresResearch,
+  requiresTerrain,
+  requiresRiver,
+  requiresResource,
+}
+
+final class WorkerBlockedImprovementView {
+  const WorkerBlockedImprovementView({
+    required this.improvement,
+    required this.reason,
+  });
+
+  final FieldImprovementKind improvement;
+  final WorkerImprovementBlockView reason;
 }
 
 sealed class WorkerAutomationActionView {
@@ -60,18 +86,39 @@ final class WorkerOptionsView {
     required this.unitId,
     required this.coordinate,
     required List<WorkerImprovementOptionView> improvements,
+    List<WorkerBlockedImprovementView> blockedImprovements = const [],
     required this.canAssign,
     required this.canBuildRoad,
+    this.roadBuildTurns,
+    this.roadRejectionCode,
     required this.automation,
-  }) : improvements = List.unmodifiable(improvements);
+  }) : improvements = List.unmodifiable(improvements),
+       blockedImprovements = List.unmodifiable(blockedImprovements);
 
   final SessionStampView stamp;
   final String unitId;
   final MapHexCoordinate coordinate;
   final List<WorkerImprovementOptionView> improvements;
+  final List<WorkerBlockedImprovementView> blockedImprovements;
+  bool get hasImprovementChoices =>
+      improvements.isNotEmpty || blockedImprovements.isNotEmpty;
   final bool canAssign;
   final bool canBuildRoad;
+  final int? roadBuildTurns;
+  final WorkerRejectionCodeView? roadRejectionCode;
   final WorkerAutomationOptionView? automation;
+
+  bool isCurrentFor(PlayerMapView player, String selectedUnitId) {
+    final unit = player.controlledUnitById(selectedUnitId);
+    final current = player.stamp;
+    return unitId == selectedUnitId &&
+        unit?.kind == VisibleUnitKind.worker &&
+        unit?.coordinate == coordinate &&
+        stamp.revision == current.revision &&
+        stamp.stateDigest == current.stateDigest &&
+        stamp.mapHash == current.mapHash &&
+        stamp.rulesetHash == current.rulesetHash;
+  }
 
   bool get isEmpty =>
       improvements.isEmpty && !canAssign && !canBuildRoad && automation == null;

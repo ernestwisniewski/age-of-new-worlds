@@ -1,6 +1,6 @@
-use aonw_domain::{FieldImprovementKind, HexCoord, UnitId};
+use aonw_domain::{FieldImprovementKind, HexCoord, Unit, UnitId};
 
-use crate::UnitMovementExecution;
+use crate::{CommandRejectionCode, UnitMovementExecution, YieldValue};
 
 macro_rules! unit_command {
     ($name:ident) => {
@@ -130,11 +130,22 @@ impl<'query> WorkerOptionsQuery<'query> {
 pub struct WorkerImprovementOption {
     kind: FieldImprovementKind,
     build_turns: u32,
+    yield_delta: YieldValue,
+    pub(super) recommended: bool,
 }
 
 impl WorkerImprovementOption {
-    pub(crate) const fn new(kind: FieldImprovementKind, build_turns: u32) -> Self {
-        Self { kind, build_turns }
+    pub(super) const fn new(
+        kind: FieldImprovementKind,
+        build_turns: u32,
+        yield_delta: YieldValue,
+    ) -> Self {
+        Self {
+            kind,
+            build_turns,
+            yield_delta,
+            recommended: false,
+        }
     }
     /// Returns improvement identity.
     #[must_use]
@@ -146,6 +157,39 @@ impl WorkerImprovementOption {
     pub const fn build_turns(self) -> u32 {
         self.build_turns
     }
+    /// Full bonus to the improved tile, before city labor and passive scaling.
+    #[must_use]
+    pub const fn yield_delta(self) -> YieldValue {
+        self.yield_delta
+    }
+    /// Whether this is the planner's preferred improvement for this tile.
+    #[must_use]
+    pub const fn recommended(self) -> bool {
+        self.recommended
+    }
+}
+
+/// One recipient-safe reason an improvement is unavailable.
+#[allow(missing_docs)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum WorkerImprovementBlocker {
+    Unavailable,
+    NotControlled,
+    CityCenter,
+    AlreadyImproved,
+    RequiresResearch,
+    RequiresTerrain,
+    RequiresRiver,
+    RequiresResource,
+}
+
+/// Explanation only. Blocked improvements never authorize a command.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct BlockedWorkerImprovement {
+    /// Improvement identity.
+    pub kind: FieldImprovementKind,
+    /// First unsatisfied requirement that can be shown to this player.
+    pub reason: WorkerImprovementBlocker,
 }
 
 /// Deterministic work counters produced by worker automation planning.
@@ -267,6 +311,13 @@ impl WorkerAutomationOption {
     }
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum RoadOption {
+    Available(u32),
+    Blocked(CommandRejectionCode),
+    Undisclosed,
+}
+
 /// Complete engine-owned options required by a new client.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct WorkerOptions {
@@ -274,29 +325,31 @@ pub struct WorkerOptions {
     unit_id: UnitId,
     coordinate: HexCoord,
     improvements: Box<[WorkerImprovementOption]>,
+    blocked_improvements: Box<[BlockedWorkerImprovement]>,
     can_assign: bool,
-    can_build_road: bool,
+    road: RoadOption,
     automation: Option<WorkerAutomationOption>,
 }
 
 #[allow(missing_docs)]
 impl WorkerOptions {
-    pub(crate) fn new(
+    pub(super) fn new(
         revision: u64,
-        unit_id: UnitId,
-        coordinate: HexCoord,
+        unit: &Unit,
         improvements: Vec<WorkerImprovementOption>,
+        blocked_improvements: Vec<BlockedWorkerImprovement>,
         can_assign: bool,
-        can_build_road: bool,
+        road: RoadOption,
         automation: Option<WorkerAutomationOption>,
     ) -> Self {
         Self {
             revision,
-            unit_id,
-            coordinate,
+            unit_id: unit.id().clone(),
+            coordinate: unit.position(),
             improvements: improvements.into_boxed_slice(),
+            blocked_improvements: blocked_improvements.into_boxed_slice(),
             can_assign,
-            can_build_road,
+            road,
             automation,
         }
     }
@@ -317,12 +370,30 @@ impl WorkerOptions {
         &self.improvements
     }
     #[must_use]
+    pub const fn blocked_improvements(&self) -> &[BlockedWorkerImprovement] {
+        &self.blocked_improvements
+    }
+    #[must_use]
     pub const fn can_assign(&self) -> bool {
         self.can_assign
     }
     #[must_use]
     pub const fn can_build_road(&self) -> bool {
-        self.can_build_road
+        self.road_build_turns().is_some()
+    }
+    #[must_use]
+    pub const fn road_build_turns(&self) -> Option<u32> {
+        match self.road {
+            RoadOption::Available(turns) => Some(turns),
+            _ => None,
+        }
+    }
+    #[must_use]
+    pub const fn road_rejection_code(&self) -> Option<CommandRejectionCode> {
+        match self.road {
+            RoadOption::Blocked(code) => Some(code),
+            _ => None,
+        }
     }
     #[must_use]
     pub const fn automation(&self) -> Option<WorkerAutomationOption> {

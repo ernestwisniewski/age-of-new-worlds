@@ -16,6 +16,7 @@ void main() {
       final view = await gateway.capabilities.empire.empireOverview(
         expectedRevision: scene.player.stamp.revision,
       );
+      expect(view.movementUnitsPerPoint, isPositive);
       expect(
         view.units.map((unit) => unit.unitId).toSet(),
         scene.player.units

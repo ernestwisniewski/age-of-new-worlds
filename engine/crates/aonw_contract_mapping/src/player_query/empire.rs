@@ -11,6 +11,7 @@ pub fn encode_empire_overview(stamp: SessionStamp, value: &EmpireOverview) -> Cl
     let statistics = value.statistics;
     ClientQueryResultDto::EmpireOverview {
         stamp: crate::encode_client_stamp(stamp),
+        movement_units_per_point: aonw_domain::MovementUnits::PER_POINT,
         statistics: EmpireStatisticsDto {
             units: statistics.units,
             ready_units: statistics.ready_units,

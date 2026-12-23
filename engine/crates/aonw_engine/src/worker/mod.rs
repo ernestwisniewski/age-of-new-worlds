@@ -7,11 +7,11 @@ mod score;
 mod turn;
 
 pub use model::{
-    AssignWorkerToHexCommand, AutomateWorkerCommand, BuildRoadCommand,
+    AssignWorkerToHexCommand, AutomateWorkerCommand, BlockedWorkerImprovement, BuildRoadCommand,
     CancelWorkerAssignmentCommand, CancelWorkerJobCommand, ConfirmWorkerImprovementCommand,
     SelectWorkerImprovementCommand, WorkerAutomationAction, WorkerAutomationExecution,
-    WorkerAutomationMetrics, WorkerAutomationOption, WorkerImprovementOption, WorkerOptions,
-    WorkerOptionsQuery,
+    WorkerAutomationMetrics, WorkerAutomationOption, WorkerImprovementBlocker,
+    WorkerImprovementOption, WorkerOptions, WorkerOptionsQuery,
 };
 
 pub(crate) use automation::apply_automation;

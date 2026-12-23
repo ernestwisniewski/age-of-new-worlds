@@ -35,10 +35,14 @@ pub(super) fn improvement_score(
     balance: &EconomyBalance,
 ) -> Result<i128, EconomyQueryError> {
     let base = tile_base_yield(state, tile, balance)?;
-    Ok(weighted(definition.yield_delta().into())
-        + if definition.specialist() { 700 } else { 0 }
+    Ok(improvement_priority(definition)
         + i128::from(base.food) * 20
         + i128::from(base.production) * 5)
+}
+
+// Terrain and deposits add the same amount to every option on one tile.
+pub(super) fn improvement_priority(definition: WorkerImprovementDefinition) -> i128 {
+    weighted(definition.yield_delta().into()) + if definition.specialist() { 700 } else { 0 }
 }
 
 // Strategic preferences belong to the planner; economic output belongs to economy.

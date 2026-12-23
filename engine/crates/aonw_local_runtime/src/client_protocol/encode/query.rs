@@ -2,14 +2,13 @@ use aonw_contract_mapping::encode_merchant_availability;
 use aonw_contract_mapping::encode_production_options;
 use aonw_contract_mapping::{
     encode_client_stamp, encode_combat_preview, encode_improvement, encode_resource, encode_troop,
-    encode_worker_automation_option,
+    encode_worker_options,
 };
 use aonw_contracts::client::{
     AutoExploreOptionDto, CityExpansionCandidateDto, CityYieldContributionDto,
     CityYieldContributionKindDto, ClientQueryResultDto, DetachmentOptionDto,
     MerchantDestinationOptionDto, MovementSearchMetricsDto, MovementStepViewDto,
-    ReachableTileViewDto, StrategicResourceAmountDto, StrategicResourceSourceDto,
-    WorkerImprovementOptionDto, YieldValueDto,
+    ReachableTileViewDto, StrategicResourceAmountDto, StrategicResourceSourceDto, YieldValueDto,
 };
 use aonw_engine::{
     CityExpansionOptions, CityWorkedHexOptions, CityYieldBreakdown, CityYieldContributionKind,
@@ -113,7 +112,7 @@ pub(crate) fn query_result(value: &RuntimeQueryResult) -> ClientQueryResultDto {
         RuntimeQueryResult::WorkerOptions {
             stamp: value_stamp,
             options,
-        } => worker_options(*value_stamp, options),
+        } => encode_worker_options(*value_stamp, options),
     }
 }
 
@@ -218,28 +217,6 @@ const fn yield_value(value: YieldValue) -> YieldValueDto {
         production: value.production,
         gold: value.gold,
         defense: value.defense,
-    }
-}
-
-fn worker_options(
-    value_stamp: SessionStamp,
-    options: &aonw_engine::WorkerOptions,
-) -> ClientQueryResultDto {
-    ClientQueryResultDto::WorkerOptions {
-        stamp: encode_client_stamp(value_stamp),
-        unit_id: options.unit_id().as_str().to_owned(),
-        coordinate: coordinate(options.coordinate()),
-        improvements: options
-            .improvements()
-            .iter()
-            .map(|option| WorkerImprovementOptionDto {
-                improvement: encode_improvement(option.kind()),
-                build_turns: option.build_turns(),
-            })
-            .collect(),
-        can_assign: options.can_assign(),
-        can_build_road: options.can_build_road(),
-        automation: options.automation().map(encode_worker_automation_option),
     }
 }
 

@@ -15,6 +15,7 @@ final class EmpireOverviewViewMapper {
     final totals = wire.statistics;
     return EmpireOverviewView(
       stamp: player.stamp,
+      movementUnitsPerPoint: wire.movementUnitsPerPoint,
       statistics: EmpireStatisticsView(
         units: totals.units,
         readyUnits: totals.readyUnits,

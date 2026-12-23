@@ -16,22 +16,23 @@ pub use request::{
     ClientQueryDto, ClientRequestBodyDto, ClientRequestDto,
 };
 pub use response::{
-    ActivityTimelinePointDto, AutoExploreOptionDto, BuildingProductionDetailsDto,
-    CityExpansionCandidateDto, CityFoundingDraftViewDto, CityFoundingJobViewDto, CityOriginViewDto,
-    CitySpecializationOptionDto, CityYieldContributionDto, CityYieldContributionKindDto,
-    ClientCommandOutcomeDto, ClientCommandRejectionCodeDto, ClientCommandResultDto, ClientErrorDto,
-    ClientEventDto, ClientEvidenceDto, ClientFeatureDto, ClientLogisticsEvidenceDto,
-    ClientOutcomeDto, ClientParticipantControlDto, ClientQueryResultDto,
-    ClientReplayVerificationDto, ClientResponseBodyDto, ClientResponseDto, ClientSessionStampDto,
-    CompletedTechnologyDto, CulturalVictoryProgressDto, DetachmentOptionDto,
-    DiplomacyHistoryPointDto, DominationVictoryProgressDto, EconomyForecastDto,
-    EmpireCitySummaryDto, EmpireStatisticsDto, EmpireUnitSummaryDto, FieldImprovementViewDto,
-    GoldIncomeSourceDto, HexAssessmentKindDto, HexAssessmentScoreDto, HexAssessmentTagDto,
-    HexImprovementAccessDto, HexImprovementOptionDto, HexInspectionDto, HexRecommendationDto,
-    MapObjectiveProgressDto, MapObjectiveStatusDto, MerchantActionAvailabilityDto,
-    MerchantDestinationOptionDto, MerchantRouteViewDto, MovementSearchMetricsDto,
-    MovementStepViewDto, OwnedCityDetailsViewDto, OwnedUnitDetailsViewDto, PendingActionViewDto,
-    PendingTurnActionDto, PlayerArtifactLocationViewDto, PlayerArtifactViewDto, PlayerCityViewDto,
+    ActivityTimelinePointDto, AutoExploreOptionDto, BlockedWorkerImprovementDto,
+    BuildingProductionDetailsDto, CityExpansionCandidateDto, CityFoundingDraftViewDto,
+    CityFoundingJobViewDto, CityOriginViewDto, CitySpecializationOptionDto,
+    CityYieldContributionDto, CityYieldContributionKindDto, ClientCommandOutcomeDto,
+    ClientCommandRejectionCodeDto, ClientCommandResultDto, ClientErrorDto, ClientEventDto,
+    ClientEvidenceDto, ClientFeatureDto, ClientLogisticsEvidenceDto, ClientOutcomeDto,
+    ClientParticipantControlDto, ClientQueryResultDto, ClientReplayVerificationDto,
+    ClientResponseBodyDto, ClientResponseDto, ClientSessionStampDto, CompletedTechnologyDto,
+    CulturalVictoryProgressDto, DetachmentOptionDto, DiplomacyHistoryPointDto,
+    DominationVictoryProgressDto, EconomyForecastDto, EmpireCitySummaryDto, EmpireStatisticsDto,
+    EmpireUnitSummaryDto, FieldImprovementViewDto, GoldIncomeSourceDto, HexAssessmentKindDto,
+    HexAssessmentScoreDto, HexAssessmentTagDto, HexImprovementAccessDto, HexImprovementOptionDto,
+    HexInspectionDto, HexRecommendationDto, MapObjectiveProgressDto, MapObjectiveStatusDto,
+    MerchantActionAvailabilityDto, MerchantDestinationOptionDto, MerchantRouteViewDto,
+    MovementSearchMetricsDto, MovementStepViewDto, OwnedCityDetailsViewDto,
+    OwnedUnitDetailsViewDto, PendingActionViewDto, PendingTurnActionDto,
+    PlayerArtifactLocationViewDto, PlayerArtifactViewDto, PlayerCityViewDto,
     PlayerDiplomacyViewDto, PlayerDiplomaticMessageViewDto, PlayerDiplomaticProposalViewDto,
     PlayerDiplomaticRelationViewDto, PlayerEconomyViewDto, PlayerFogViewDto,
     PlayerParticipantViewDto, PlayerResearchViewDto, PlayerResourceTradeAgreementViewDto,
@@ -49,8 +50,8 @@ pub use response::{
     UnitAttackOptionsDto, UnitAttackTargetDto, UnitMovementExecutionDto, UnitProductionDetailsDto,
     UnitProductionOptionDto, UnitUpkeepBreakdownDto, UnitUpkeepSourceDto, UnitWorkStateDto,
     WonderProductionDetailsDto, WorkerAutomationActionDto, WorkerAutomationMetricsDto,
-    WorkerAutomationOptionDto, WorkerImprovementOptionDto, WorkerJobCompletionDto,
-    WorkerJobViewDto, YieldValueDto,
+    WorkerAutomationOptionDto, WorkerImprovementBlockerDto, WorkerImprovementOptionDto,
+    WorkerJobCompletionDto, WorkerJobViewDto, YieldValueDto,
 };
 pub use response::{
     CityCohesionDetailsDto, CityEconomyDetailsDto, CityEconomyProjectDto, CityEconomySourceDto,
@@ -58,7 +59,7 @@ pub use response::{
 };
 
 /// The only client protocol version accepted by this build.
-pub const CLIENT_API_VERSION: u16 = 54;
+pub const CLIENT_API_VERSION: u16 = 55;
 pub use response::ResourceExchangeOfferDto;
 
 /// Largest command series carried by one observed AI response.

@@ -1,5 +1,5 @@
 {
-  "apiVersion": 54,
+  "apiVersion": 55,
   "outcome": {
     "status": "success",
     "response": {
@@ -12,6 +12,7 @@
           "mapHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "rulesetHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
         },
+        "movementUnitsPerPoint": 2,
         "statistics": {
           "units": 1,
           "readyUnits": 0,

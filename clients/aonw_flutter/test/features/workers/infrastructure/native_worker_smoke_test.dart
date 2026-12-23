@@ -18,6 +18,13 @@ void main() {
 
     final options = await _options(session, initial.stamp.revision);
     expect(options.canBuildRoad, isTrue);
+    expect(options.roadRejectionCode, isNull);
+    expect(options.roadBuildTurns, isPositive);
+    expect(options.blockedImprovements, isNotEmpty);
+    final available = options.improvements.map((item) => item.improvement);
+    for (final blocked in options.blockedImprovements) {
+      expect(available, isNot(contains(blocked.improvement)));
+    }
     expect(options.coordinate.col, 1);
     expect(options.coordinate.row, 1);
 
@@ -46,6 +53,7 @@ void main() {
         .workerJob;
     expect(job, isA<AonwRoadConstructionJobView>());
     expect(job!.remainingTurns, job.totalTurns);
+    expect(job.totalTurns, options.roadBuildTurns);
 
     final midSave = (await session.send(
       AonwClientRequest.exportSave(),
@@ -56,6 +64,13 @@ void main() {
     expect(completed.roads, hasLength(1));
     expect(completed.roads.single.coordinate.col, 1);
     expect(completed.roads.single.coordinate.row, 1);
+    final existingOptions = await _options(session, completed.stamp.revision);
+    expect(existingOptions.canBuildRoad, isFalse);
+    expect(existingOptions.roadBuildTurns, isNull);
+    expect(
+      existingOptions.roadRejectionCode,
+      AonwCommandRejectionCode.roadConstructionExistingRoad,
+    );
 
     final existing = (await session.send(
       AonwWorkerRequest.buildRoad(

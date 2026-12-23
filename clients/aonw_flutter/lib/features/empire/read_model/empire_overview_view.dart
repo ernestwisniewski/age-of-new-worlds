@@ -68,12 +68,14 @@ final class EmpireUnitSummaryView {
 final class EmpireOverviewView {
   EmpireOverviewView({
     required this.stamp,
+    this.movementUnitsPerPoint,
     required this.statistics,
     required List<EmpireUnitSummaryView> units,
     required List<EmpireCitySummaryView> cities,
   }) : units = List.unmodifiable(units),
        cities = List.unmodifiable(cities);
   final SessionStampView stamp;
+  final int? movementUnitsPerPoint;
   final EmpireStatisticsView statistics;
   final List<EmpireUnitSummaryView> units;
   final List<EmpireCitySummaryView> cities;

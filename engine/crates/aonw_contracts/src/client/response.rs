@@ -102,9 +102,9 @@ pub use victory::{
     MapObjectiveStatusDto, PlayerVictoryViewDto,
 };
 pub use worker::{
-    FieldImprovementViewDto, RoadViewDto, WorkerAutomationActionDto, WorkerAutomationMetricsDto,
-    WorkerAutomationOptionDto, WorkerImprovementOptionDto, WorkerJobCompletionDto,
-    WorkerJobViewDto,
+    BlockedWorkerImprovementDto, FieldImprovementViewDto, RoadViewDto, WorkerAutomationActionDto,
+    WorkerAutomationMetricsDto, WorkerAutomationOptionDto, WorkerImprovementBlockerDto,
+    WorkerImprovementOptionDto, WorkerJobCompletionDto, WorkerJobViewDto,
 };
 
 /// One current client protocol response.
