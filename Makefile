@@ -291,6 +291,8 @@ help:
 	@echo "  make bootstrap                 Install locked dependencies and Serverpod CLI"
 	@echo "  make engine-quality-check      Run the engine quality gate"
 	@echo "  make engine-performance-check  Verify portable engine work budgets"
+	@echo "  make engine-runtime-performance-policy-test Check runtime budgets against the portable baseline"
+	@echo "  make engine-runtime-performance-report Diagnose runtime limits on this host"
 	@echo "  make engine-runtime-performance-check Verify pinned runtime budgets"
 	@echo "  make web-setup                 Install the Wasm target for the pinned Rust toolchain"
 	@echo "  make build-web                 Build the Flutter client and Rust worker into build/web"
@@ -470,6 +472,7 @@ engine-architecture-check: engine-architecture-policy-check engine-architecture-
 engine-check: rust-check engine-architecture-check
 
 engine-runtime-performance-policy-test:
+	@tool/check_engine_runtime_performance.py validate-policy
 	@tool/test_engine_runtime_performance.py
 
 engine-runtime-performance-report:
@@ -484,7 +487,7 @@ engine-performance-policy-test:
 engine-performance-report:
 	@tool/check_engine_performance.py report --report "$(ENGINE_PERFORMANCE_REPORT_PATH)"
 
-engine-performance-check: engine-performance-policy-test
+engine-performance-check: engine-performance-policy-test engine-runtime-performance-policy-test
 	@tool/check_engine_performance.py check --report "$(ENGINE_PERFORMANCE_REPORT_PATH)"
 
 engine-performance-snapshot:
