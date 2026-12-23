@@ -40,6 +40,17 @@ tap consumes the tap so the selection stays in place.
 - On the unit toolbar, **Description** opens the selected unit and **Terrain**
   opens its discovered hex, even when several units share it. Both preserve
   the plotted route.
+- Show visible terrain and damage ranges before an attack. After combat,
+  use the engine's remaining hit points, retaliation and ordered events,
+  including events for units that have left the map.
+- Show a detachment's destination only while the commander's current
+  logistics options allow that troop to leave the army.
+- Let players compare merchant destinations by name, travel time and
+  movement cost. Show coordinates for cities with the same name. Sorting
+  leaves the merchant's orders unchanged.
+- Artifact details show the storage bonus and, in cultural games, the
+  player's collection and hold progress. Preview the recipient and any
+  gold before a transfer. If contact is lost, require a new selection.
 - Show treaty expiry relative to the current turn. Keep a draft with its
   intended recipient when the diplomacy panel changes size.
 - Show the final turn and the engine's victory condition in the result.

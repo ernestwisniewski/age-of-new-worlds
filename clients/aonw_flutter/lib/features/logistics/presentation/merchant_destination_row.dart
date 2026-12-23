@@ -8,109 +8,163 @@ import '../application/unit_logistics_state.dart';
 
 final class MerchantDestinationRow extends StatelessWidget {
   const MerchantDestinationRow({
-    required this.name,
+    required this.cityName,
     required this.mode,
     required this.cost,
     required this.eta,
     required this.onPressed,
+    this.hexLabel,
+    this.pending = false,
     this.compact = false,
     super.key,
   });
 
-  final String name;
+  final String cityName;
+  final String? hexLabel;
   final MerchantSelectionMode mode;
   final String cost;
   final String eta;
   final VoidCallback? onPressed;
+  final bool pending;
   final bool compact;
 
+  String get name => hexLabel == null ? cityName : '$cityName · $hexLabel';
+
   @override
-  Widget build(BuildContext context) => Tooltip(
-    message: '$name · $cost · $eta',
-    child: Semantics(
-      button: true,
-      enabled: onPressed != null,
-      label: '$name · $cost · $eta',
-      onTap: onPressed,
-      child: ExcludeSemantics(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: AonwColorTokens.chipSurface.withAlpha(200),
-            borderRadius: BorderRadius.circular(AonwRadii.button),
-            border: Border.all(color: AonwColorTokens.brand.withAlpha(150)),
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: onPressed,
-              canRequestFocus: onPressed != null,
-              onFocusChange: (focused) {
-                if (focused) {
-                  unawaited(
-                    Scrollable.ensureVisible(
-                      context,
-                      alignment: 0.5,
-                      duration: AonwMotion.snap,
-                    ),
-                  );
-                }
-              },
-              borderRadius: BorderRadius.circular(AonwRadii.button),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: compact ? 0 : 10,
-                  ),
-                  child: Row(
-                    children: [
-                      AonwToolbarIcon(
-                        mode == MerchantSelectionMode.tradeRoute
-                            ? AonwToolbarIconData.commerce
-                            : AonwToolbarIconData.city,
-                        color: AonwColorTokens.brand,
-                        size: 22,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(child: _labels()),
-                      if (compact) ...[
-                        const SizedBox(width: 8),
-                        Text('$cost · $eta', style: AonwTextStyles.cardMeta),
-                      ],
-                      const SizedBox(width: 4),
-                      const Icon(
-                        Icons.chevron_right,
-                        size: 18,
-                        color: AonwColorTokens.brand,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+  Widget build(BuildContext context) {
+    final label = '$name · $cost · $eta';
+    final radius = BorderRadius.circular(AonwRadii.button);
+    return Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: Semantics(
+        button: true,
+        enabled: onPressed != null,
+        selected: pending,
+        label: label,
+        onTap: onPressed,
+        excludeSemantics: true,
+        child: Material(
+          color: pending
+              ? AonwColorTokens.chipSurfaceDim
+              : AonwColorTokens.chipSurface,
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: BorderSide(
+              color: AonwColorTokens.brand.withAlpha(pending ? 255 : 100),
             ),
           ),
+          child: InkWell(
+            onTap: onPressed,
+            canRequestFocus: onPressed != null,
+            onFocusChange: (focused) {
+              if (focused) {
+                unawaited(
+                  Scrollable.ensureVisible(
+                    context,
+                    alignment: 0.5,
+                    duration: AonwMotion.snap,
+                  ),
+                );
+              }
+            },
+            borderRadius: radius,
+            child: _content(),
+          ),
         ),
+      ),
+    );
+  }
+
+  Widget _content() => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 48),
+    child: Padding(
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: compact ? 0 : 10),
+      child: Row(
+        children: [
+          AonwToolbarIcon(
+            mode == MerchantSelectionMode.tradeRoute
+                ? AonwToolbarIconData.commerce
+                : AonwToolbarIconData.city,
+            color: AonwColorTokens.brand,
+            size: 22,
+          ),
+          const SizedBox(width: 10),
+          Expanded(child: LayoutBuilder(builder: _details)),
+          const SizedBox(width: 4),
+          Icon(
+            pending ? Icons.hourglass_top : Icons.chevron_right,
+            size: 18,
+            color: onPressed != null || pending
+                ? AonwColorTokens.brand
+                : AonwColorTokens.textTertiary,
+          ),
+        ],
       ),
     ),
   );
 
-  Widget _labels() => Column(
+  Widget _details(BuildContext context, BoxConstraints bounds) {
+    final scale = MediaQuery.textScalerOf(context);
+    final inline = bounds.maxWidth >= scale.scale(compact ? 195 : 335);
+    final city = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          cityName,
+          maxLines: compact ? 1 : 2,
+          overflow: TextOverflow.ellipsis,
+          style: AonwTextStyles.bodyStrong.copyWith(
+            color: AonwColorTokens.brandLight,
+          ),
+        ),
+        // Truncating the name must never hide the distinction between two cities.
+        if (hexLabel case final hex?) Text(hex, style: AonwTextStyles.cardMeta),
+      ],
+    );
+    final figures = Wrap(
+      alignment: inline ? WrapAlignment.end : WrapAlignment.start,
+      spacing: 12,
+      runSpacing: 4,
+      children: [
+        _metric(AonwToolbarIconData.move, cost, AonwColorTokens.info),
+        _metric(AonwToolbarIconData.hourglass, eta, AonwColorTokens.brand),
+      ],
+    );
+    if (!inline) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [city, figures],
+      );
+    }
+    return Row(
+      spacing: 8,
+      children: [
+        Expanded(child: city),
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: bounds.maxWidth * 0.62),
+          child: figures,
+        ),
+      ],
+    );
+  }
+
+  Widget _metric(AonwToolbarIconData icon, String value, Color color) => Row(
     mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 4,
     children: [
-      Text(
-        name,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AonwTextStyles.bodyStrong.copyWith(
-          color: AonwColorTokens.brandLight,
+      AonwToolbarIcon(icon, color: color, size: 15),
+      Flexible(
+        child: Text(
+          value,
+          style: AonwTextStyles.cardMeta.copyWith(
+            color: AonwColorTokens.textPrimary,
+          ),
         ),
       ),
-      if (!compact) ...[
-        const SizedBox(height: 2),
-        Text('$cost · $eta', style: AonwTextStyles.cardMeta),
-      ],
     ],
   );
 }

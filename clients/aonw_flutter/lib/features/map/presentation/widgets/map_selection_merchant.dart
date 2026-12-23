@@ -95,6 +95,7 @@ extension _MapSelectionMerchantPanel on _MapSelectionPanel {
       enabled: _commandsEnabled && current,
       canCancelOrder: onCancelMerchantOrder != null,
       routeActive: _savedMerchantRoute,
+      routeDestination: _merchantRouteDestination,
       travelActive: _savedMerchantTravel,
       canStartRoute: canStartMerchantRoute,
       canStartTravel: canStartMerchantTravel,
@@ -111,6 +112,11 @@ extension _MapSelectionMerchantPanel on _MapSelectionPanel {
 
   bool get _savedMerchantRoute =>
       _merchantSupported && unit?.merchantRouteDestinationCityId != null;
+
+  String? get _merchantRouteDestination {
+    final id = unit?.merchantRouteDestinationCityId;
+    return id == null ? null : player.cityById(id)?.name;
+  }
 
   bool get _savedMerchantTravel =>
       _merchantSupported && interaction.actionDeck?.options?.queuedMove != null;

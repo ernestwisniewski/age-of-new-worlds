@@ -16,6 +16,7 @@ import '../../../../design_system/widgets/aonw_toolbar_button.dart';
 import '../../../../game/map/map_sprite_catalog.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../army/presentation/army_detail_panel.dart';
+import '../../../artifacts/presentation/artifact_details.dart';
 import '../../../artifacts/presentation/artifact_panel.dart';
 import '../../../artifacts/read_model/artifact_view.dart';
 import '../../../audio/presentation/game_audio_actions.dart';

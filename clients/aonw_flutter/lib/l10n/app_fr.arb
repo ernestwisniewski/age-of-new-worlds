@@ -805,7 +805,7 @@
       }
     }
   },
-  "artifactText": "{key, select, title{Artefacts du monde} executing{Application de l’action d’artefact} startExcavation{Commencer les fouilles} storeInCity{Déposer dans une ville} trade{Échanger l’artefact} targetPlayer{Joueur destinataire} offeredGold{Or proposé} onMap{Sur la carte en} carried{Transporté par} stored{Déposé dans} excavation{Fouilles en} turnsRemaining{tours restants} other{Artefact}}",
+  "artifactText": "{key, select, title{Artefacts du monde} executing{Application de l’action d’artefact} startExcavation{Commencer les fouilles} storeInCity{Déposer dans une ville} targetPlayer{Joueur destinataire} onMap{Sur la carte en} carried{Transporté par} stored{Déposé dans} excavation{Fouilles en} turnsRemaining{tours restants} excavateStep{Exhumer} carryStep{Transporter} storeStep{Déposer} bonus{Bonus en ville} distinct{Artefacts distincts} unknownUnit{Unité inconnue} unknownCity{Ville inconnue} trade{Transférer l’artefact} offeredGold{Or à joindre} other{Artefact}}",
   "@artifactText": {
     "placeholders": {
       "key": {
@@ -821,6 +821,9 @@
       }
     }
   },
+  "artifactDescription": "{kind, select, ancientImperialCrown{Un symbole du pouvoir d’une dynastie disparue.} astronomersTablets{Des cartes célestes antiques gravées dans la pierre.} prophetMask{Un masque de cérémonie porté par les oracles.} heroSword{La lame d’un commandant légendaire.} merchantsSeal{L’emblème des premières guildes marchandes.} firstPeoplesChronicle{Un récit des premières colonies et de leurs frontières.} templeReliquary{Un vase sacré issu d’un temple disparu.} queensMirror{Un trésor transmis de génération en génération à la cour.} other{}}",
+  "artifactStorageBonus": "{kind, select, ancientImperialCrown{+1 en défense} astronomersTablets{+1 en science} prophetMask{+1 en or} heroSword{+2 XP pour les unités formées ici} merchantsSeal{+2 en or} firstPeoplesChronicle{+1 en nourriture} templeReliquary{+1 en nourriture et +1 en défense} queensMirror{+1 en or} other{}}",
+  "artifactTransferSummary": "{recipient} reçoit immédiatement « {artifact} »{gold, plural, =0{} other{ et {gold} en or}}.",
   "artifactOnMap": "Sur la carte en {col}, {row}",
   "@artifactOnMap": {
     "placeholders": {
@@ -1748,7 +1751,7 @@
   "armyClose": "Revenir à l’unité",
   "armyDetachTroop": "Détacher : {troop}",
   "armyTroopCount": "{troop} : {count}",
-  "merchantText": "{key, select, routeTitle{Route commerciale} travelTitle{Voyage vers une ville} routeInstruction{Choisissez la ville de destination sur la carte ou ci-dessous. Le marchand retourne automatiquement à la ville de départ après son arrivée.} travelInstruction{Choisissez la ville de destination sur la carte ou ci-dessous. Ce voyage se termine dans son centre.} cancelRoute{Annuler le choix de route} cancelTravel{Annuler le choix de voyage} empty{Aucune ville de destination accessible.} cancelRouteOrder{Annuler la route commerciale} cancelTravelOrder{Annuler le voyage en cours} other{Marchand}}",
+  "merchantText": "{key, select, routeTitle{Route commerciale} travelTitle{Voyage vers une ville} routeInstruction{Choisissez la ville de destination sur la carte ou ci-dessous. Le marchand retourne automatiquement à la ville de départ après son arrivée.} travelInstruction{Choisissez la ville de destination sur la carte ou ci-dessous. Ce voyage se termine dans son centre.} cancelRoute{Annuler le choix de route} cancelTravel{Annuler le choix de voyage} empty{Aucune ville de destination accessible.} cancelRouteOrder{Annuler la route commerciale} cancelTravelOrder{Annuler le voyage en cours} sortName{Nom de la ville} sortTime{Durée du trajet} sortCost{Coût en points de mouvement} other{Marchand}}",
   "merchantAvailabilityReason": "{reason, select, working{Cette unité travaille.} fortified{Annulez d’abord la fortification.} routeConflict{Annulez d’abord la route commerciale actuelle.} merchantNotInCity{Commencez la route au centre d’une de vos villes.} noDestination{Aucune autre ville de destination.} noPath{Aucun chemin vers une ville de destination.} matchFinished{La partie est terminée.} turnPlayerNotActive{Attendez votre tour.} stateRevisionOverflow{Cette action est indisponible.} other{Cette action est indisponible.}}",
   "merchantDestinationCost": "{points} points de mouvement",
   "merchantDestinationCostCompact": "{points} PM",

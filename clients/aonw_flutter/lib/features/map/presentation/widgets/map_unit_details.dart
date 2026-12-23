@@ -111,6 +111,8 @@ final class MapUnitDetails extends StatelessWidget {
           ..._stats(l10n, options),
           if (facts.isNotEmpty)
             Wrap(spacing: 8, runSpacing: 8, children: facts),
+          if (_artifact case final artifact?)
+            ArtifactDetails(artifact: artifact, player: scene.player),
           if (ArmyDetailPanel.supportsInspection(unit))
             ArmyDetailPanel(
               unit: unit,
@@ -160,16 +162,24 @@ final class MapUnitDetails extends StatelessWidget {
     ];
   }
 
+  WorldArtifactView? get _artifact {
+    final id = unit.carriedArtifactId ?? unit.excavatingArtifactId;
+    if (id == null) return null;
+    final artifact = scene.player.artifactById(id);
+    return switch (artifact?.location) {
+      CarriedArtifactLocationView(:final unitId)
+          when unitId == unit.id && unit.carriedArtifactId == id =>
+        artifact,
+      ExcavationArtifactLocationView(:final unitId, :final coordinate)
+          when unitId == unit.id &&
+              unit.excavatingArtifactId == id &&
+              coordinate == unit.coordinate =>
+        artifact,
+      _ => null,
+    };
+  }
+
   List<Widget> _facts(AonwLocalizations l10n) => [
-    if (unit.carriedArtifactId case final id?)
-      if (scene.player.artifactById(id) case WorldArtifactView(
-        :final kind,
-        location: CarriedArtifactLocationView(:final unitId),
-      ) when unitId == unit.id)
-        AonwStatChip(
-          icon: Icons.diamond_outlined,
-          value: l10n.artifactName(kind.name),
-        ),
     if (unit.kind == VisibleUnitKind.worker)
       AonwStatChip(
         label: l10n.workerText('buildCharges'),

@@ -1768,14 +1768,21 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'executing': 'Artefactactie wordt toegepast',
       'startExcavation': 'Opgraving starten',
       'storeInCity': 'In stad opslaan',
-      'trade': 'Artefact verhandelen',
       'targetPlayer': 'Ontvangende speler',
-      'offeredGold': 'Aangeboden goud',
       'onMap': 'Op de kaart bij',
       'carried': 'Gedragen door',
       'stored': 'Opgeslagen in',
       'excavation': 'Opgraving bij',
       'turnsRemaining': 'beurten resterend',
+      'excavateStep': 'Opgraven',
+      'carryStep': 'Dragen',
+      'storeStep': 'Opslaan',
+      'bonus': 'Bonus in de stad',
+      'distinct': 'Unieke artefacten',
+      'unknownUnit': 'Onbekende eenheid',
+      'unknownCity': 'Onbekende stad',
+      'trade': 'Artefact overdragen',
+      'offeredGold': 'Goud meegeven',
       'other': 'Artefact',
     });
     return '$_temp0';
@@ -1795,6 +1802,50 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'other': 'Wereldartefact',
     });
     return '$_temp0';
+  }
+
+  @override
+  String artifactDescription(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'ancientImperialCrown': 'Het symbool van een verdwenen dynastie.',
+      'astronomersTablets': 'Oude sterrenkaarten die in steen zijn gegraveerd.',
+      'prophetMask': 'Een ceremonieel masker van de vroegere orakels.',
+      'heroSword': 'Het wapen van een legendarische bevelhebber.',
+      'merchantsSeal': 'Het teken van de eerste koopmansgilden.',
+      'firstPeoplesChronicle':
+          'Een kroniek van de oudste nederzettingen en grenzen.',
+      'templeReliquary': 'Een heilig vat uit een verdwenen tempel.',
+      'queensMirror': 'Een erfstuk van het koninklijk hof.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String artifactStorageBonus(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'ancientImperialCrown': '+1 verdediging',
+      'astronomersTablets': '+1 wetenschap',
+      'prophetMask': '+1 goud',
+      'heroSword': '+2 XP voor hier opgeleide eenheden',
+      'merchantsSeal': '+2 goud',
+      'firstPeoplesChronicle': '+1 voedsel',
+      'templeReliquary': '+1 voedsel en +1 verdediging',
+      'queensMirror': '+1 goud',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String artifactTransferSummary(String recipient, String artifact, int gold) {
+    String _temp0 = intl.Intl.pluralLogic(
+      gold,
+      locale: localeName,
+      other: ' en $gold goud',
+      zero: '',
+    );
+    return '$recipient ontvangt meteen ‘$artifact’$_temp0.';
   }
 
   @override
@@ -3619,7 +3670,7 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
-  String get cityProductionSortLabel => 'Soort';
+  String get cityProductionSortLabel => 'Sorteren';
 
   @override
   String get cityBuildingSortRecommended => 'Aanbevolen';
@@ -4468,6 +4519,9 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'empty': 'Geen bereikbare doelsteden.',
       'cancelRouteOrder': 'Handelsroute annuleren',
       'cancelTravelOrder': 'Huidige reis annuleren',
+      'sortName': 'Stadsnaam',
+      'sortTime': 'Reistijd',
+      'sortCost': 'Bewegingskosten',
       'other': 'Handelaar',
     });
     return '$_temp0';

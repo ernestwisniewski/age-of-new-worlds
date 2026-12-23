@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../l10n/l10n.dart';
 import '../../../army/presentation/army_detail_panel.dart';
-import '../../../artifacts/presentation/artifact_copy.dart';
-import '../../../artifacts/presentation/artifact_icon.dart';
+import '../../../artifacts/presentation/artifact_details.dart';
 import '../../application/hex_inspection_state.dart';
 import '../../read_model/player_map_view.dart';
 
@@ -47,8 +46,7 @@ final class HexObjectInspectionContent extends StatelessWidget {
           Text(l10n.hexLabel(coordinate.col, coordinate.row)),
         ],
         ArtifactInspectionReady(:final artifact) => [
-          ArtifactIcon(kind: artifact.kind),
-          Text(ArtifactCopy.of(context).location(artifact.location, player)),
+          ArtifactDetails(artifact: artifact, player: player, showName: false),
         ],
         ObjectiveInspectionReady(:final objective) => [
           Text(l10n.hexInspectionText('objective')),

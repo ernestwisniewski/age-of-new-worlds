@@ -2023,7 +2023,7 @@ abstract class AonwLocalizations {
   /// No description provided for @artifactText.
   ///
   /// In en, this message translates to:
-  /// **'{key, select, title{World artifacts} executing{Applying artifact action} startExcavation{Start excavation} storeInCity{Store in city} trade{Trade artifact} targetPlayer{Target player} offeredGold{Offered gold} onMap{On map at} carried{Carried by} stored{Stored in} excavation{Excavation at} turnsRemaining{turns remaining} other{Artifact}}'**
+  /// **'{key, select, title{World artifacts} executing{Applying artifact action} startExcavation{Start excavation} storeInCity{Store in city} targetPlayer{Target player} onMap{On map at} carried{Carried by} stored{Stored in} excavation{Excavation at} turnsRemaining{turns remaining} excavateStep{Excavate} carryStep{Carry} storeStep{Store} bonus{Bonus when stored} distinct{Distinct artifacts} unknownUnit{Unknown unit} unknownCity{Unknown city} trade{Transfer artifact} offeredGold{Gold to include} other{Artifact}}'**
   String artifactText(String key);
 
   /// No description provided for @artifactName.
@@ -2031,6 +2031,24 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'{kind, select, ancientImperialCrown{Ancient Imperial Crown} astronomersTablets{Astronomer’s Tablets} prophetMask{Prophet’s Mask} heroSword{Hero’s Sword} merchantsSeal{Merchant’s Seal} firstPeoplesChronicle{First People’s Chronicle} templeReliquary{Temple Reliquary} queensMirror{Queen’s Mirror} other{World artifact}}'**
   String artifactName(String kind);
+
+  /// No description provided for @artifactDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, ancientImperialCrown{A symbol of power from a vanished dynasty.} astronomersTablets{Ancient star charts carved in stone.} prophetMask{A ceremonial mask once worn by oracles.} heroSword{The blade of a legendary commander.} merchantsSeal{The emblem of the first merchant guilds.} firstPeoplesChronicle{A record of the oldest settlements and borders.} templeReliquary{A sacred vessel from a long-lost temple.} queensMirror{A treasure passed down through the royal court.} other{}}'**
+  String artifactDescription(String kind);
+
+  /// No description provided for @artifactStorageBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, ancientImperialCrown{+1 defense} astronomersTablets{+1 science} prophetMask{+1 gold} heroSword{+2 XP for units trained here} merchantsSeal{+2 gold} firstPeoplesChronicle{+1 food} templeReliquary{+1 food and +1 defense} queensMirror{+1 gold} other{}}'**
+  String artifactStorageBonus(String kind);
+
+  /// No description provided for @artifactTransferSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{recipient} receives {artifact}{gold, plural, =0{} other{ and {gold} gold}} immediately.'**
+  String artifactTransferSummary(String recipient, String artifact, int gold);
 
   /// No description provided for @artifactOnMap.
   ///
@@ -2053,7 +2071,7 @@ abstract class AonwLocalizations {
   /// No description provided for @artifactExcavationAt.
   ///
   /// In en, this message translates to:
-  /// **'Excavation at {col}, {row} · {remainingTurns} turns remaining'**
+  /// **'Excavation at {col}, {row} · {remainingTurns, plural, one{1 turn remaining} other{{remainingTurns} turns remaining}}'**
   String artifactExcavationAt(int col, int row, int remainingTurns);
 
   /// No description provided for @artifactFailure.
@@ -4083,7 +4101,7 @@ abstract class AonwLocalizations {
   /// No description provided for @merchantText.
   ///
   /// In en, this message translates to:
-  /// **'{key, select, routeTitle{Trade route} travelTitle{Travel to a city} routeInstruction{Choose your destination city on the map or below. The merchant returns to the starting city automatically after arrival.} travelInstruction{Choose your destination city on the map or below. This journey ends at its city center.} cancelRoute{Cancel route selection} cancelTravel{Cancel journey selection} empty{No reachable destination cities.} cancelRouteOrder{Cancel trade route} cancelTravelOrder{Cancel current journey} other{Merchant}}'**
+  /// **'{key, select, routeTitle{Trade route} travelTitle{Travel to a city} routeInstruction{Choose your destination city on the map or below. The merchant returns to the starting city automatically after arrival.} travelInstruction{Choose your destination city on the map or below. This journey ends at its city center.} cancelRoute{Cancel route selection} cancelTravel{Cancel journey selection} empty{No reachable destination cities.} cancelRouteOrder{Cancel trade route} cancelTravelOrder{Cancel current journey} sortName{City name} sortTime{Travel time} sortCost{Movement cost} other{Merchant}}'**
   String merchantText(String key);
 
   /// No description provided for @merchantAvailabilityReason.

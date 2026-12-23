@@ -1732,14 +1732,21 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'executing': 'Applying artifact action',
       'startExcavation': 'Start excavation',
       'storeInCity': 'Store in city',
-      'trade': 'Trade artifact',
       'targetPlayer': 'Target player',
-      'offeredGold': 'Offered gold',
       'onMap': 'On map at',
       'carried': 'Carried by',
       'stored': 'Stored in',
       'excavation': 'Excavation at',
       'turnsRemaining': 'turns remaining',
+      'excavateStep': 'Excavate',
+      'carryStep': 'Carry',
+      'storeStep': 'Store',
+      'bonus': 'Bonus when stored',
+      'distinct': 'Distinct artifacts',
+      'unknownUnit': 'Unknown unit',
+      'unknownCity': 'Unknown city',
+      'trade': 'Transfer artifact',
+      'offeredGold': 'Gold to include',
       'other': 'Artifact',
     });
     return '$_temp0';
@@ -1762,6 +1769,50 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String artifactDescription(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'ancientImperialCrown': 'A symbol of power from a vanished dynasty.',
+      'astronomersTablets': 'Ancient star charts carved in stone.',
+      'prophetMask': 'A ceremonial mask once worn by oracles.',
+      'heroSword': 'The blade of a legendary commander.',
+      'merchantsSeal': 'The emblem of the first merchant guilds.',
+      'firstPeoplesChronicle':
+          'A record of the oldest settlements and borders.',
+      'templeReliquary': 'A sacred vessel from a long-lost temple.',
+      'queensMirror': 'A treasure passed down through the royal court.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String artifactStorageBonus(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'ancientImperialCrown': '+1 defense',
+      'astronomersTablets': '+1 science',
+      'prophetMask': '+1 gold',
+      'heroSword': '+2 XP for units trained here',
+      'merchantsSeal': '+2 gold',
+      'firstPeoplesChronicle': '+1 food',
+      'templeReliquary': '+1 food and +1 defense',
+      'queensMirror': '+1 gold',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String artifactTransferSummary(String recipient, String artifact, int gold) {
+    String _temp0 = intl.Intl.pluralLogic(
+      gold,
+      locale: localeName,
+      other: ' and $gold gold',
+      zero: '',
+    );
+    return '$recipient receives $artifact$_temp0 immediately.';
+  }
+
+  @override
   String artifactOnMap(int col, int row) {
     return 'On map at $col, $row';
   }
@@ -1778,7 +1829,13 @@ class AonwLocalizationsEn extends AonwLocalizations {
 
   @override
   String artifactExcavationAt(int col, int row, int remainingTurns) {
-    return 'Excavation at $col, $row · $remainingTurns turns remaining';
+    String _temp0 = intl.Intl.pluralLogic(
+      remainingTurns,
+      locale: localeName,
+      other: '$remainingTurns turns remaining',
+      one: '1 turn remaining',
+    );
+    return 'Excavation at $col, $row · $_temp0';
   }
 
   @override
@@ -4358,6 +4415,9 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'empty': 'No reachable destination cities.',
       'cancelRouteOrder': 'Cancel trade route',
       'cancelTravelOrder': 'Cancel current journey',
+      'sortName': 'City name',
+      'sortTime': 'Travel time',
+      'sortCost': 'Movement cost',
       'other': 'Merchant',
     });
     return '$_temp0';
