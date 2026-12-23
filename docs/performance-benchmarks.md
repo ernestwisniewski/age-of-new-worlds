@@ -60,11 +60,20 @@ It includes every frame in the timed interval, through the final raster.
 Flutter counts build and raster times over 16 ms as misses. Both counts
 must be zero, and each p99 must stay at or below 16.667 ms.
 
+Use `warmup_frame_misses` and `frame_misses` to locate slow frames in each
+interval. The first frame is numbered 1. Each entry gives the vsync offset
+from the interval start and the build and raster durations in microseconds.
+A frame that exceeds both budgets appears once in the list and increments
+both counters in the Flutter summary.
+
 Successful runs write `flame_gameplay_performance.json` and
 `full_hud_performance.json` under `clients/aonw_flutter/build/`. Set
 `FLUTTER_TEST_OUTPUTS_DIR` to a new absolute directory for each run to
-keep earlier measurements. Both checks run during release qualification.
-Record failures and any skipped scenarios separately.
+keep earlier measurements. If a check stops after collecting timings but
+before confirming atlas disposal, the driver saves the data with a
+`_partial.json` suffix. The failed command still exits with an error.
+A failure before the first sample may leave no file. Both checks run during
+release qualification. Record failures and any skipped scenarios separately.
 Also exercise a real map with repeated zoom, camera travel and reopening.
 See [end-to-end tests](critical-e2e.md) for native gameplay coverage.
 
