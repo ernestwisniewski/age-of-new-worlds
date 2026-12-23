@@ -4067,6 +4067,16 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'defense': 'Verdediging',
       'producing': 'In productie',
       'idle': 'Inactief',
+      'readyUnits': 'Beschikbare eenheden',
+      'idleCities': 'Steden zonder productie',
+      'fortified': 'Verschanst',
+      'autoExploring': 'Automatisch verkennen',
+      'autoWorking': 'Automatisch werken',
+      'building': 'Bouw',
+      'working': 'Veldwerk',
+      'enRoute': 'Onderweg',
+      'founding': 'Stad stichten',
+      'excavating': 'Opgraving',
       'other': 'Empire',
     });
     return '$_temp0';

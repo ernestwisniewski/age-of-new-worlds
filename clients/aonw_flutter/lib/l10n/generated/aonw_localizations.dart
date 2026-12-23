@@ -3796,7 +3796,7 @@ abstract class AonwLocalizations {
   /// No description provided for @empireText.
   ///
   /// In en, this message translates to:
-  /// **'{key, select, loading{Loading empire overview} failed{The empire overview could not be loaded.} ready{Ready} population{Population} science{Science} defense{Defense} producing{Producing} idle{Idle} other{Empire}}'**
+  /// **'{key, select, loading{Loading empire overview} failed{The empire overview could not be loaded.} ready{Ready} population{Population} science{Science} defense{Defense} producing{Producing} idle{Idle} readyUnits{Ready units} idleCities{Cities without production} fortified{Fortified} autoExploring{Auto exploration} autoWorking{Automated work} building{Construction} working{Working} enRoute{En route} founding{Founding a city} excavating{Excavating} other{Empire}}'**
   String empireText(String key);
 
   /// No description provided for @diplomacyHistoryText.

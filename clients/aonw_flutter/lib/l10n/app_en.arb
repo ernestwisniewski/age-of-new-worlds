@@ -1176,7 +1176,7 @@
   "empireCitiesEmptyBody": "Found your first city with a settler to unlock production, science, and empire borders.",
   "empireShowUnitTooltip": "Show unit on the map",
   "empireShowCityTooltip": "Show city on the map",
-  "empireText": "{key, select, loading{Loading empire overview} failed{The empire overview could not be loaded.} ready{Ready} population{Population} science{Science} defense{Defense} producing{Producing} idle{Idle} other{Empire}}",
+  "empireText": "{key, select, loading{Loading empire overview} failed{The empire overview could not be loaded.} ready{Ready} population{Population} science{Science} defense{Defense} producing{Producing} idle{Idle} readyUnits{Ready units} idleCities{Cities without production} fortified{Fortified} autoExploring{Auto exploration} autoWorking{Automated work} building{Construction} working{Working} enRoute{En route} founding{Founding a city} excavating{Excavating} other{Empire}}",
   "@empireText": {
     "placeholders": {
       "key": {

@@ -1551,7 +1551,7 @@
   "empireCitiesEmptyBody": "Funda tu primera ciudad con un colono para desbloquear producción, ciencia y fronteras del imperio.",
   "empireShowUnitTooltip": "Mostrar unidad en el mapa",
   "empireShowCityTooltip": "Mostrar ciudad en el mapa",
-  "empireText": "{key, select, loading{Cargando el resumen del imperio} failed{No se pudo cargar el resumen del imperio.} ready{Listas} population{Población} science{Ciencia} defense{Defensa} producing{Produciendo} idle{Inactiva} other{Imperio}}",
+  "empireText": "{key, select, loading{Cargando el resumen del imperio} failed{No se pudo cargar el resumen del imperio.} ready{Listas} population{Población} science{Ciencia} defense{Defensa} producing{Produciendo} idle{Inactiva} readyUnits{Unidades listas} idleCities{Ciudades sin producción} fortified{Fortificación} autoExploring{Exploración automática} autoWorking{Trabajo automático} building{Construcción} working{Trabajo en la casilla} enRoute{En camino} founding{Fundación de ciudad} excavating{Excavación} other{Imperio}}",
   "@empireText": {
     "placeholders": {
       "key": {

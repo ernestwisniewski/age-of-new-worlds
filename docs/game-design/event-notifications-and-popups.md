@@ -53,6 +53,9 @@ tap consumes the tap so the selection stays in place.
   gold before a transfer. If contact is lost, require a new selection.
 - Show treaty expiry relative to the current turn. Keep a draft with its
   intended recipient when the diplomacy panel changes size.
+- In the empire overview, filter ready units or cities without production.
+  Sorting cities updates the comparison and list together. Selecting a row
+  returns to its unit or city on the map.
 - Show the final turn and the engine's victory condition in the result.
   Equal scores share a place in the table. Use the reported winner even
   when someone else leads on points.

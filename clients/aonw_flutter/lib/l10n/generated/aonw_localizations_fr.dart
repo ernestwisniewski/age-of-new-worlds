@@ -4091,6 +4091,16 @@ class AonwLocalizationsFr extends AonwLocalizations {
       'defense': 'Défense',
       'producing': 'En production',
       'idle': 'Inactive',
+      'readyUnits': 'Unités prêtes',
+      'idleCities': 'Villes sans production',
+      'fortified': 'Retranchement',
+      'autoExploring': 'Exploration automatique',
+      'autoWorking': 'Travail automatique',
+      'building': 'Construction',
+      'working': 'Travail sur la case',
+      'enRoute': 'En route',
+      'founding': 'Fondation d’une ville',
+      'excavating': 'Fouilles',
       'other': 'Empire',
     });
     return '$_temp0';

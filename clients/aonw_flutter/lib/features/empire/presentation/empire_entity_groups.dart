@@ -3,21 +3,23 @@ import 'package:flutter/material.dart';
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/assets/sprite_frame_id.dart';
 import '../../../design_system/widgets/aonw_sprite_thumbnail.dart';
-import '../../../game/map/map_sprite_catalog.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/empire_overview_view.dart';
+import 'empire_entity_rows.dart';
 import 'empire_statistics.dart';
 
 final class EmpireEntityGroups extends StatelessWidget {
   const EmpireEntityGroups({
     required this.view,
+    required this.cities,
     required this.player,
     required this.onUnit,
     required this.onCity,
     super.key,
   });
   final EmpireOverviewView view;
+  final List<EmpireCitySummaryView> cities;
   final PlayerMapView player;
   final ValueChanged<String> onUnit;
   final ValueChanged<String> onCity;
@@ -47,64 +49,34 @@ final class EmpireEntityGroups extends StatelessWidget {
             title: Text(
               '${l10n.presentationName(group.key.name)} · ${group.value.length}',
             ),
-            children: [for (final unit in group.value) _unit(context, unit)],
+            // A single unit's readiness is already shown in the overview.
+            subtitle: view.units.length < 2
+                ? null
+                : Text(
+                    '${l10n.empireText('ready')}: ${group.value.where((unit) => unit.work == UnitWorkStateView.ready).length}',
+                    style: AonwTextStyles.bodySmall,
+                  ),
+            children: [
+              for (final unit in group.value)
+                EmpireUnitRow(
+                  summary: unit,
+                  player: player,
+                  movementUnitsPerPoint: view.movementUnitsPerPoint,
+                  onUnit: onUnit,
+                ),
+            ],
           ),
         const SizedBox(height: AonwSpacing.md),
         Text(l10n.commonCities, style: AonwTextStyles.cardTitle),
         const SizedBox(height: AonwSpacing.sm),
-        if (view.cities.isEmpty) Text(l10n.empireCitiesEmptyBody),
-        for (final city in view.cities) _city(context, city),
-      ],
-    );
-  }
-
-  Widget _unit(BuildContext context, EmpireUnitSummaryView summary) {
-    final unit = player.controlledUnitById(summary.unitId)!;
-    final l10n = context.aonwL10n;
-    final work = switch (summary.work) {
-      UnitWorkStateView.ready => l10n.empireText('ready'),
-      UnitWorkStateView.ordered => l10n.empireStatsOrders,
-      UnitWorkStateView.waiting => l10n.empireStatsNoMovement,
-    };
-    return ListTile(
-      key: ValueKey(('empire-unit', unit.id)),
-      title: Text(unit.name),
-      subtitle: Text(work),
-      trailing: IconButton(
-        tooltip: l10n.empireShowUnitTooltip,
-        onPressed: () => onUnit(unit.id),
-        icon: const Icon(Icons.my_location),
-      ),
-      onTap: () => onUnit(unit.id),
-    );
-  }
-
-  Widget _city(BuildContext context, EmpireCitySummaryView summary) {
-    final city = player.controlledCityById(summary.cityId)!;
-    final l10n = context.aonwL10n;
-    return ExpansionTile(
-      key: ValueKey(('empire-city', city.id)),
-      tilePadding: EdgeInsets.zero,
-      childrenPadding: const EdgeInsets.all(AonwSpacing.sm),
-      leading: AonwSpriteThumbnail(
-        frame: MapSpriteCatalog.city(city),
-        size: 48,
-      ),
-      title: Text(city.name),
-      subtitle: Text(
-        '${l10n.empireText('population')}: ${summary.population} · '
-        '${l10n.empireStatsTotalBuildings}: ${summary.buildings} · '
-        '${l10n.empireStatsTerritory}: ${summary.territoryHexes} · '
-        '${l10n.empireStatsStoredArtifacts}: ${summary.storedArtifacts}',
-      ),
-      children: [
-        Text(l10n.empireText(summary.producing ? 'producing' : 'idle')),
-        const SizedBox(height: AonwSpacing.sm),
-        TextButton.icon(
-          onPressed: () => onCity(city.id),
-          icon: const Icon(Icons.my_location),
-          label: Text(l10n.empireShowCityTooltip),
-        ),
+        if (cities.isEmpty) Text(l10n.empireCitiesEmptyBody),
+        for (final city in cities)
+          EmpireCityRow(
+            key: ValueKey(city.cityId),
+            summary: city,
+            player: player,
+            onCity: onCity,
+          ),
       ],
     );
   }
@@ -112,12 +84,12 @@ final class EmpireEntityGroups extends StatelessWidget {
 
 final class EmpireCityComparison extends StatelessWidget {
   const EmpireCityComparison({
-    required this.view,
+    required this.cities,
     required this.player,
     required this.onCity,
     super.key,
   });
-  final EmpireOverviewView view;
+  final List<EmpireCitySummaryView> cities;
   final PlayerMapView player;
   final ValueChanged<String> onCity;
 
@@ -140,7 +112,7 @@ final class EmpireCityComparison extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
     final maxima = <String, int>{};
-    for (final city in view.cities.take(6)) {
+    for (final city in cities.take(6)) {
       for (final (label, value) in _metrics(context, city)) {
         final maximum = maxima[label] ?? 0;
         if (value.abs() > maximum) maxima[label] = value.abs();
@@ -151,11 +123,12 @@ final class EmpireCityComparison extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (view.cities.isEmpty) Text(l10n.empireStatsEmptyCities),
-          for (final city in view.cities.take(6)) ...[
+          if (cities.isEmpty) Text(l10n.empireStatsEmptyCities),
+          for (final city in cities.take(6)) ...[
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(
+                key: ValueKey(('empire-compare', city.cityId)),
                 onPressed: () => onCity(city.cityId),
                 icon: const Icon(Icons.my_location, size: 16),
                 label: Text(player.controlledCityById(city.cityId)!.name),

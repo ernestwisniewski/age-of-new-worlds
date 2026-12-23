@@ -1551,7 +1551,7 @@
   "empireCitiesEmptyBody": "Vind je eerste stad met een kolonist om productie-, wetenschaps- en imperiumgrenzen te ontgrendelen.",
   "empireShowUnitTooltip": "Toon eenheid op de kaart",
   "empireShowCityTooltip": "Toon stad op de kaart",
-  "empireText": "{key, select, loading{Imperiumoverzicht laden} failed{Het imperiumoverzicht kon niet worden geladen.} ready{Gereed} population{Bevolking} science{Wetenschap} defense{Verdediging} producing{In productie} idle{Inactief} other{Empire}}",
+  "empireText": "{key, select, loading{Imperiumoverzicht laden} failed{Het imperiumoverzicht kon niet worden geladen.} ready{Gereed} population{Bevolking} science{Wetenschap} defense{Verdediging} producing{In productie} idle{Inactief} readyUnits{Beschikbare eenheden} idleCities{Steden zonder productie} fortified{Verschanst} autoExploring{Automatisch verkennen} autoWorking{Automatisch werken} building{Bouw} working{Veldwerk} enRoute{Onderweg} founding{Stad stichten} excavating{Opgraving} other{Empire}}",
   "@empireText": {
     "placeholders": {
       "key": {
