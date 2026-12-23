@@ -57,9 +57,8 @@ checks separately on an idle machine. Each of the 12 warm-up and 60 timed
 steps waits for a live frame and at least 16.667 ms. The report retains
 the warm-up frame count and peak build and raster times separately.
 It includes every frame in the timed interval, through the final raster.
-Flutter counts build and raster
-times over 16 ms as misses. Both counts must be zero, and each p99 must
-stay at or below 16.667 ms.
+Flutter counts build and raster times over 16 ms as misses. Both counts
+must be zero, and each p99 must stay at or below 16.667 ms.
 
 Successful runs write `flame_gameplay_performance.json` and
 `full_hud_performance.json` under `clients/aonw_flutter/build/`. Set
@@ -68,3 +67,6 @@ keep earlier measurements. Both checks run during release qualification.
 Record failures and any skipped scenarios separately.
 Also exercise a real map with repeated zoom, camera travel and reopening.
 See [end-to-end tests](critical-e2e.md) for native gameplay coverage.
+
+The [23 December macOS Profile results](performance-macos-2026-12-23.md)
+include warm-up stalls, repeated HUD runs and the runtime policy comparison.
