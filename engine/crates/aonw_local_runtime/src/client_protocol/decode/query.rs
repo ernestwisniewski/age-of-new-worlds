@@ -5,9 +5,12 @@ use crate::{
     StrategicResourceProjectionRequest, UnitLogisticsOptionsRequest, WorkerOptionsRequest,
 };
 use aonw_contracts::client::ClientQueryDto;
-use aonw_domain::HexCoord;
+use aonw_domain::{HexCoord, Participant, PlayerId};
 
-pub(crate) fn query(query: ClientQueryDto) -> Result<RuntimeQuery, ClientDecodeError> {
+pub(crate) fn query(
+    query: ClientQueryDto,
+    participants: &[Participant],
+) -> Result<RuntimeQuery, ClientDecodeError> {
     match query {
         ClientQueryDto::ActivityHistory { .. } | ClientQueryDto::ActivityTimeline { .. } => {
             Err(ClientDecodeError::new(
@@ -16,7 +19,7 @@ pub(crate) fn query(query: ClientQueryDto) -> Result<RuntimeQuery, ClientDecodeE
             ))
         }
         query @ (ClientQueryDto::ResourceTradeOffers { .. }
-        | ClientQueryDto::DiplomacyHistory { .. }) => diplomacy(query),
+        | ClientQueryDto::DiplomacyHistory { .. }) => diplomacy(query, participants),
         ClientQueryDto::EmpireOverview { expected_revision } => {
             Ok(RuntimeQuery::EmpireOverview(crate::EmpireOverviewRequest {
                 expected_revision,
@@ -192,7 +195,19 @@ fn production(query: ClientQueryDto) -> Result<RuntimeQuery, ClientDecodeError> 
     }
 }
 
-fn diplomacy(query: ClientQueryDto) -> Result<RuntimeQuery, ClientDecodeError> {
+fn diplomacy(
+    query: ClientQueryDto,
+    participants: &[Participant],
+) -> Result<RuntimeQuery, ClientDecodeError> {
+    // Reuse a validated ID on repeated queries. Unknown IDs still go through
+    // normal decoding and the engine's membership checks.
+    let counterpart = |value: String| {
+        if let Some(player) = participants.iter().find(|p| p.id().as_str() == value) {
+            return Ok(player.id().clone());
+        }
+        PlayerId::new(value)
+            .map_err(|error| ClientDecodeError::new("invalid_target_player_id", error))
+    };
     match query {
         ClientQueryDto::ResourceTradeOffers {
             expected_revision,
@@ -200,8 +215,7 @@ fn diplomacy(query: ClientQueryDto) -> Result<RuntimeQuery, ClientDecodeError> {
         } => Ok(RuntimeQuery::ResourceTradeOffers(
             crate::ResourceTradeOffersRequest {
                 expected_revision,
-                counterpart_player_id: aonw_domain::PlayerId::new(counterpart_player_id)
-                    .map_err(|error| ClientDecodeError::new("invalid_target_player_id", error))?,
+                counterpart_player_id: counterpart(counterpart_player_id)?,
             },
         )),
         ClientQueryDto::DiplomacyHistory {
@@ -212,8 +226,7 @@ fn diplomacy(query: ClientQueryDto) -> Result<RuntimeQuery, ClientDecodeError> {
             crate::DiplomacyHistoryRequest {
                 expected_revision,
                 before_ordinal,
-                counterpart_player_id: aonw_domain::PlayerId::new(counterpart_player_id)
-                    .map_err(|error| ClientDecodeError::new("invalid_target_player_id", error))?,
+                counterpart_player_id: counterpart(counterpart_player_id)?,
             },
         )),
         _ => unreachable!("diplomacy query dispatcher received another family"),

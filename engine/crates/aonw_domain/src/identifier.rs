@@ -1,4 +1,5 @@
 use core::fmt;
+use std::sync::Arc;
 
 const MAX_IDENTIFIER_BYTES: usize = 128;
 
@@ -32,9 +33,9 @@ impl std::error::Error for IdentifierError {}
 
 /// Opaque player identifier.
 ///
-/// A boxed string keeps the value immutable and one allocation wide.
+/// Units and recipient views share the immutable identifier text.
 #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-pub struct PlayerId(Box<str>);
+pub struct PlayerId(Arc<str>);
 
 impl PlayerId {
     /// Validates and constructs a player identifier.
@@ -43,7 +44,7 @@ impl PlayerId {
     ///
     /// Returns [`IdentifierError`] when the value is empty or exceeds the
     /// boundary length limit.
-    pub fn new(value: impl Into<Box<str>>) -> Result<Self, IdentifierError> {
+    pub fn new(value: impl Into<Arc<str>>) -> Result<Self, IdentifierError> {
         validate(value.into()).map(Self)
     }
 
@@ -60,9 +61,9 @@ impl fmt::Display for PlayerId {
     }
 }
 
-/// Opaque unit identifier.
+/// Opaque unit identifier shared by state, events and recipient views.
 #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-pub struct UnitId(Box<str>);
+pub struct UnitId(Arc<str>);
 
 impl UnitId {
     /// Validates and constructs a unit identifier.
@@ -71,7 +72,7 @@ impl UnitId {
     ///
     /// Returns [`IdentifierError`] when the value is empty or exceeds the
     /// boundary length limit.
-    pub fn new(value: impl Into<Box<str>>) -> Result<Self, IdentifierError> {
+    pub fn new(value: impl Into<Arc<str>>) -> Result<Self, IdentifierError> {
         validate(value.into()).map(Self)
     }
 
@@ -144,13 +145,14 @@ impl fmt::Display for CityId {
     }
 }
 
-fn validate(value: Box<str>) -> Result<Box<str>, IdentifierError> {
-    if value.trim().is_empty() {
+fn validate<T: AsRef<str>>(value: T) -> Result<T, IdentifierError> {
+    let text = value.as_ref();
+    if text.trim().is_empty() {
         return Err(IdentifierError::Empty);
     }
-    if value.len() > MAX_IDENTIFIER_BYTES {
+    if text.len() > MAX_IDENTIFIER_BYTES {
         return Err(IdentifierError::TooLong {
-            actual: value.len(),
+            actual: text.len(),
             maximum: MAX_IDENTIFIER_BYTES,
         });
     }
@@ -175,5 +177,23 @@ mod tests {
     #[test]
     fn identifiers_reject_whitespace_only_values() {
         assert_eq!(PlayerId::new(" \t "), Err(IdentifierError::Empty));
+    }
+
+    #[test]
+    fn shared_identifiers_keep_text_identity_and_utf8_byte_limits() {
+        let unit = UnitId::new("unit-ą").expect("unit");
+        let player = PlayerId::new("player-1").expect("player");
+        assert!(std::sync::Arc::ptr_eq(&unit.0, &unit.clone().0));
+        assert!(std::sync::Arc::ptr_eq(&player.0, &player.clone().0));
+        assert_eq!(unit, UnitId::new(String::from("unit-ą")).expect("unit"));
+        assert_eq!(player, PlayerId::new("player-1").expect("player"));
+        assert!(UnitId::new("ą".repeat(64)).is_ok());
+        assert_eq!(
+            PlayerId::new("ą".repeat(65)),
+            Err(IdentifierError::TooLong {
+                actual: 130,
+                maximum: 128,
+            })
+        );
     }
 }
