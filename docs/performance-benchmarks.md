@@ -53,7 +53,11 @@ separately. A smaller decoded atlas can still leave total memory above budget.
 
 Keep the macOS window visible and focused. Each sample checks both
 conditions before warm-up and after its last timed frame. Run the two
-checks separately on an idle machine. Flutter counts build and raster
+checks separately on an idle machine. Each of the 12 warm-up and 60 timed
+steps waits for a live frame and at least 16.667 ms. The report retains
+the warm-up frame count and peak build and raster times separately.
+It includes every frame in the timed interval, through the final raster.
+Flutter counts build and raster
 times over 16 ms as misses. Both counts must be zero, and each p99 must
 stay at or below 16.667 ms.
 

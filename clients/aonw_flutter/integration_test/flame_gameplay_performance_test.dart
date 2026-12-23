@@ -143,7 +143,9 @@ void main() {
     await _measureActiveEffects(binding, tester, game, snapshot, rssBefore);
 
     await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
+    // A zero-duration pump under benchmarkLive can finish before unmount.
+    await binding.endOfFrame.timeout(const Duration(seconds: 5));
+    expect(game.debugDisposed, isTrue);
     expect(SpriteFrames.debugAtlasBytes, isEmpty);
     binding.reportData!['spriteAtlasesReleasedOnUnmount'] = true;
   });
