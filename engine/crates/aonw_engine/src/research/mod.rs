@@ -13,6 +13,7 @@ pub use model::{
     SelectTechnologyCommand,
 };
 pub use recommendation::{ResearchRecommendation, ResearchRecommendationReason};
+pub use rules::ResearchSummary;
 pub use science::{ScienceYieldBreakdown, ScienceYieldSource, ScienceYieldSourceKind};
 
 pub(crate) use commands::{

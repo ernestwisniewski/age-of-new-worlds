@@ -6,7 +6,10 @@ pub(super) fn dispatch(runtime: &mut LocalRuntime, query: ClientQueryDto) -> Cli
     if let Some(query) = aonw_contract_mapping::decode_activity_query(&query) {
         return activity::dispatch(runtime, query);
     }
-    match decode::query(query) {
+    let participants = runtime.session_ref().map_or(&[][..], |session| {
+        session.state().match_lifecycle().identity().participants()
+    });
+    match decode::query(query, participants) {
         Ok(query) => match runtime.query(&query) {
             Ok(result) => success(ClientResponseBodyDto::Query {
                 result: encode::query_result(&result),

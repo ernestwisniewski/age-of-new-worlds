@@ -165,6 +165,8 @@ frames inside it.
 
 ## Engine
 
+### Initial measurements
+
 The portable check passed all 300 workloads across the engine (135),
 runtime (141) and AI (24).
 
@@ -186,6 +188,59 @@ a 1,200-tile map.
 | Turn timeout | 512 | 1,883.8 / 5,000 | 18,392 / 14,000 | 1,247,388 / 1,200,000 |
 
 All nine result signatures matched the [portable baseline](../engine/quality/performance_baseline.json)
-and differed from the runtime policy reviewed on 31 August. Review the
-changed results and allocation costs on the reference host before qualifying
-a release.
+and differed from the runtime policy reviewed on 31 August.
+
+### Runtime allocation follow-up
+
+The same Rust benchmark ran at `b9179a5e` and `b2a7f146`. Of the 141
+runtime workloads, 69 used fewer allocations and fewer bytes. The other
+72 were unchanged. All 141 retained their result signatures and payload
+sizes. The full portable check passed all 300 workloads without changing
+the baseline or runtime policy.
+
+The HUD now requests only current research. It still uses the engine's
+science and active cost rules. This saved 54 allocations per move across
+all three army sizes. Session forks share replay checkpoints and completed
+segments. A single pass counts each new entry's JSON bytes without storing
+the encoded document. State, evidence and views share immutable player
+and unit identifiers. The benchmark clones a session before a command,
+so part of the saving comes from avoiding a checkpoint copy on the first
+write to that fork.
+
+The six workloads that exceeded allocation limits now fit both memory
+budgets. Counts and bytes are per operation on the same 1,200-tile map.
+
+| Operation | Units | Allocations before | Allocations after | Allocation limit | Bytes after | Byte limit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Combat through JSON | 512 | 11,179 | 1,779 | 6,000 | 627,272 | 800,000 |
+| Dispatch through JSON | 512 | 4,807 | 620 | 4,400 | 1,144,171 | 1,500,000 |
+| Dispatch | 1 | 186 | 86 | 100 | 867,715 | 1,000,000 |
+| Dispatch | 64 | 753 | 149 | 650 | 899,890 | 1,000,000 |
+| Dispatch | 512 | 4,785 | 597 | 4,300 | 1,136,882 | 1,500,000 |
+| Turn timeout | 512 | 18,392 | 4,962 | 14,000 | 1,062,377 | 1,200,000 |
+
+### Timing after compilation
+
+Some timings exceeded the limits during concurrent builds. After the builds
+finished, each benchmark binary ran three times. The baseline ran first
+in the first and third pairs, and second in the middle pair. Each run used
+three warm-ups and 20 samples per workload. The table shows the median of
+the three p95 values in microseconds. The optimized version stayed within
+all nine time limits in each of these runs.
+
+| Operation | Units | Before (µs) | After (µs) | Limit (µs) |
+| --- | ---: | ---: | ---: | ---: |
+| Combat through JSON | 512 | 868.2 | 612.1 | 2,000 |
+| Dispatch through JSON | 512 | 497.5 | 370.7 | 2,000 |
+| Reachable tiles through JSON | 512 | 23.0 | 15.2 | 500 |
+| Logistics options through JSON | 512 | 19.5 | 12.6 | 500 |
+| Worker options through JSON | 512 | 23.8 | 13.8 | 500 |
+| Dispatch | 1 | 53.2 | 46.1 | 500 |
+| Dispatch | 64 | 96.3 | 74.1 | 500 |
+| Dispatch | 512 | 460.3 | 361.3 | 1,500 |
+| Turn timeout | 512 | 2,038.5 | 1,544.5 | 5,000 |
+
+These are local diagnostics on macOS 26.7.3. The strict check could not
+read the hardware probes. All nine signature differences from the August
+policy predate these changes. Review those differences and run the strict
+check on the reference host before qualifying a release.

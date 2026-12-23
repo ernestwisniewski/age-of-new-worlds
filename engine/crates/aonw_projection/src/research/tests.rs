@@ -5,9 +5,13 @@ use aonw_content::{
     GridLayout, MapDefinition, RulesetDefinition, TechnologyEra, TerrainType, TileDefinition,
 };
 use aonw_domain::{
-    GameMode, GameState, HexCoord, KnowledgeState, MatchIdentity, MatchLifecycle, MatchRules,
-    Participant, PlayerCountry, PlayerId, PlayerKind, PlayerResearchState, PlayerTurnState,
-    ResearchState, StateRevision, TechnologyId, TurnLifecycle, WonderRegistry,
+    City, CityId, GameMode, GameState, HexCoord, KnowledgeState, MatchIdentity, MatchLifecycle,
+    MatchRules, Participant, PlayerCountry, PlayerId, PlayerKind, PlayerResearchState,
+    PlayerTurnState, ResearchState, StateRevision, TechnologyId, TurnLifecycle, WonderRegistry,
+};
+use aonw_engine::{
+    CanonicalQueryError, CommandRejectionCode, EngineContext, GameEngine, GameQuery, QueryResult,
+    ResearchError, ResearchOptionsQuery,
 };
 
 use super::{PlayerResearchView, dominant_era_for_research};
@@ -98,6 +102,103 @@ fn research_era_patches_are_private_to_the_recipient() {
     assert!(other_patch.research.is_none());
 }
 
+#[test]
+fn current_research_matches_selection_options_for_active_and_idle_participants() {
+    let (base, map, ruleset) = fixture(1, false);
+    let owner = player("first");
+    let city = City::builder(
+        CityId::new("capital").expect("city id"),
+        owner.clone(),
+        "Capital",
+        HexCoord::new(0, 0),
+    )
+    .build()
+    .expect("city");
+    let technology = TechnologyId::Agriculture;
+    let research = ResearchState::try_new([(
+        owner.clone(),
+        PlayerResearchState::try_new([], Some(technology), [(technology, 2)], 3)
+            .expect("active research"),
+    )])
+    .expect("research");
+    let state = GameState::builder(
+        base.revision(),
+        base.turn(),
+        map.bounds(),
+        ruleset.occupancy_policy(),
+        [],
+    )
+    .with_match_lifecycle(base.match_lifecycle().clone())
+    .with_cities([city])
+    .with_knowledge(KnowledgeState::new(research, WonderRegistry::default()))
+    .try_build()
+    .expect("state");
+
+    for actor in [&owner, &player("second")] {
+        let view = PlayerResearchView::try_for_recipient(&state, actor, &map, &ruleset)
+            .expect("research view");
+        let QueryResult::ResearchOptions(options) = GameEngine::query(
+            &state,
+            EngineContext::canonical(actor, &map, &ruleset),
+            GameQuery::ResearchOptions(ResearchOptionsQuery::new(state.revision().get())),
+        )
+        .expect("options") else {
+            panic!("expected research options")
+        };
+        let active = options
+            .options()
+            .iter()
+            .find(|option| Some(option.technology()) == options.active_technology());
+        assert_eq!(view.active_technology_id(), options.active_technology());
+        assert_eq!(
+            view.active_progress(),
+            active.map(aonw_engine::ResearchOption::progress)
+        );
+        assert_eq!(
+            view.active_effective_cost(),
+            active.map(aonw_engine::ResearchOption::effective_cost)
+        );
+        assert_eq!(view.science_overflow(), options.science_overflow());
+        let science = options.science_yield();
+        assert_eq!(view.science_per_turn(), science.total());
+        assert_eq!(view.science_by_city_id(), science.by_city_id());
+        assert_eq!(view.science_sources().len(), science.sources().len());
+        for (projected, source) in view.science_sources().iter().zip(science.sources()) {
+            assert_eq!(projected.city_id(), source.city_id());
+            assert_eq!(projected.kind(), source.kind());
+            assert_eq!(projected.amount(), source.amount());
+        }
+        if actor == &owner {
+            assert!(
+                active
+                    .expect("active technology")
+                    .boost_discount_basis_points()
+                    > 0
+            );
+            assert!(view.science_per_turn() > 0);
+        } else {
+            assert_eq!(view, PlayerResearchView::default());
+        }
+    }
+}
+
+#[test]
+fn current_research_checks_revision_before_recipient_access() {
+    let (state, map, ruleset) = fixture(1, false);
+    let outsider = player("outsider");
+    let context = EngineContext::canonical(&outsider, &map, &ruleset);
+    assert_eq!(
+        GameEngine::research_summary(&state, context, ResearchOptionsQuery::new(0)),
+        Err(ResearchError::Rejected(CommandRejectionCode::StaleRevision))
+    );
+    assert_eq!(
+        PlayerResearchView::try_for_recipient(&state, &outsider, &map, &ruleset),
+        Err(CanonicalQueryError::Research(ResearchError::Rejected(
+            CommandRejectionCode::TechnologyPlayerNotControlled,
+        )))
+    );
+}
+
 fn fixture(revision: u64, advanced: bool) -> (GameState, MapDefinition, RulesetDefinition) {
     let first = player("first");
     let second = player("second");
@@ -111,7 +212,7 @@ fn fixture(revision: u64, advanced: bool) -> (GameState, MapDefinition, RulesetD
             TileDefinition::try_new_for_simulation(
                 HexCoord::new(0, 0),
                 vec![TerrainType::Plains],
-                Vec::new(),
+                vec![aonw_content::ResourceType::Wheat],
                 0,
             )
             .expect("tile"),

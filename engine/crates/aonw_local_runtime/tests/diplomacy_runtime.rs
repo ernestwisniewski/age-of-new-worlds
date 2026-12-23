@@ -2,15 +2,16 @@
 
 use aonw_content::{MapDefinition, RulesetDefinition};
 use aonw_contracts::client::{
-    ClientCommandDto, ClientCommandOutcomeDto, ClientEventDto, ClientFeatureDto,
-    ClientRequestBodyDto, ClientResponseBodyDto,
+    CLIENT_API_VERSION, ClientCommandDto, ClientCommandOutcomeDto, ClientEventDto,
+    ClientFeatureDto, ClientOutcomeDto, ClientQueryDto, ClientRequestBodyDto, ClientRequestDto,
+    ClientResponseBodyDto,
 };
 use aonw_contracts::{DiplomaticProposalKindDto, ResourceTypeDto};
 use aonw_domain::{
     DiplomaticMessage, DiplomaticMessageCategory, DiplomaticMessageTopic, DiplomaticProposal,
     DiplomaticProposalKind,
 };
-use aonw_local_runtime::LocalRuntime;
+use aonw_local_runtime::{ClientProtocol, LocalRuntime};
 
 #[path = "diplomacy_runtime/fixture.rs"]
 mod fixture;
@@ -19,6 +20,57 @@ use fixture::{
     dispatch, dispatch_body, map, open_runtime, player, resource_trade_state, state,
     state_with_message, verify_one_entry,
 };
+
+#[test]
+fn cached_diplomacy_queries_keep_counterpart_validation_and_contact_rules() {
+    let mut runtime = open_runtime(
+        &map(),
+        RulesetDefinition::standard(),
+        state(None),
+        player("player-1"),
+    );
+    for history in [true, false] {
+        let mut query = |id: &str| {
+            let query = if history {
+                ClientQueryDto::DiplomacyHistory {
+                    expected_revision: 11,
+                    counterpart_player_id: id.to_owned(),
+                    before_ordinal: None,
+                }
+            } else {
+                ClientQueryDto::ResourceTradeOffers {
+                    expected_revision: 11,
+                    counterpart_player_id: id.to_owned(),
+                }
+            };
+            ClientProtocol::dispatch(
+                &mut runtime,
+                ClientRequestDto {
+                    api_version: CLIENT_API_VERSION,
+                    request: ClientRequestBodyDto::Query { query },
+                },
+            )
+            .outcome
+        };
+        let known = query("player-2");
+        assert!(matches!(known, ClientOutcomeDto::Success { .. }));
+        assert_eq!(query("player-2"), known);
+        assert!(
+            matches!(query(" "), ClientOutcomeDto::Failure { error } if error.code == "invalid_target_player_id")
+        );
+        let unavailable = if history {
+            "diplomacy_history_contact_unavailable"
+        } else {
+            "resource_trade_offers_contact_unavailable"
+        };
+        for id in ["player-1", "unknown", "player-2 "] {
+            assert!(
+                matches!(query(id), ClientOutcomeDto::Failure { error } if error.code == unavailable)
+            );
+        }
+    }
+    assert_eq!(runtime.query_cache_stats().hits, 2);
+}
 
 #[test]
 fn proposal_commands_are_recipient_safe_and_replayable() {

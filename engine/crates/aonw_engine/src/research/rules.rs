@@ -3,14 +3,58 @@ use std::sync::LazyLock;
 use aonw_content::{TechnologyBoostCondition, TechnologyDefinition};
 use aonw_domain::{GameState, PlayerId, PlayerResearchState, TechnologyId};
 
-use super::{ResearchError, ResearchOption, ResearchOptions, ResearchOptionsQuery};
-use crate::{CommandRejectionCode, EngineContext, TechnologyUnlockQuery};
+use super::{
+    ResearchError, ResearchOption, ResearchOptions, ResearchOptionsQuery, ScienceYieldBreakdown,
+};
+use crate::{CommandRejectionCode, EngineContext, GameEngine, TechnologyUnlockQuery};
 
-pub(crate) fn query_options(
-    state: &GameState,
+/// Current research for one authenticated participant, without the technology catalog.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ResearchSummary<'state> {
+    /// Persisted progress, unlocked technologies and stored science.
+    pub research: &'state PlayerResearchState,
+    /// Accumulated science for the active technology, including a zero starting value.
+    pub active_progress: Option<i64>,
+    /// Current cost after pace, city and boost modifiers, if a technology is active.
+    pub active_effective_cost: Option<u32>,
+    /// Science from cities and selected projects for the next turn.
+    pub science_yield: ScienceYieldBreakdown,
+}
+
+impl GameEngine {
+    /// Computes the current research forecast without materializing selection options.
+    ///
+    /// # Errors
+    ///
+    /// Rejects stale revisions, unknown participants and invalid research inputs.
+    pub fn research_summary<'state>(
+        state: &'state GameState,
+        context: EngineContext<'_>,
+        query: ResearchOptionsQuery,
+    ) -> Result<ResearchSummary<'state>, ResearchError> {
+        let context = context.with_world(state);
+        let (research, science_yield) = research_inputs(state, context, query)?;
+        let active_effective_cost = research
+            .active_technology_id()
+            .map(|technology| selection_cost(state, context, context.actor_player_id(), technology))
+            .transpose()?;
+        let active_progress = research
+            .active_technology_id()
+            .map(|technology| progress(research, technology));
+        Ok(ResearchSummary {
+            research,
+            active_progress,
+            active_effective_cost,
+            science_yield,
+        })
+    }
+}
+
+fn research_inputs<'state>(
+    state: &'state GameState,
     context: EngineContext<'_>,
     query: ResearchOptionsQuery,
-) -> Result<ResearchOptions, ResearchError> {
+) -> Result<(&'state PlayerResearchState, ScienceYieldBreakdown), ResearchError> {
     validate_revision(state, query.expected_revision())?;
     let actor = context.actor_player_id();
     if !state.match_lifecycle().identity().contains(actor) {
@@ -21,6 +65,16 @@ pub(crate) fn query_options(
         crate::production::selected_research_project_science(state, context, actor)
             .map_err(|error| ResearchError::InvalidState(error.to_string().into()))?;
     let science_yield = super::turn::science_yield(state, context, actor, &project_science)?;
+    Ok((research, science_yield))
+}
+
+pub(crate) fn query_options(
+    state: &GameState,
+    context: EngineContext<'_>,
+    query: ResearchOptionsQuery,
+) -> Result<ResearchOptions, ResearchError> {
+    let (research, science_yield) = research_inputs(state, context, query)?;
+    let actor = context.actor_player_id();
     let city_count = owned_city_count(state, actor)?;
     let pace = state
         .match_lifecycle()
@@ -38,11 +92,7 @@ pub(crate) fn query_options(
                 definition,
                 unlocks.availability(technology)?,
                 unlocks.effective_cost_with_discount(technology, city_count, discount, pace)?,
-                research
-                    .progress_by_technology_id()
-                    .get(&technology)
-                    .copied()
-                    .unwrap_or(0),
+                progress(research, technology),
                 discount,
             )
             .with_science_forecast(science_yield.total(), research.science_overflow()),
@@ -57,6 +107,14 @@ pub(crate) fn query_options(
         options,
         recommendations,
     ))
+}
+
+fn progress(research: &PlayerResearchState, technology: TechnologyId) -> i64 {
+    research
+        .progress_by_technology_id()
+        .get(&technology)
+        .copied()
+        .unwrap_or(0)
 }
 
 pub(super) fn selection_overflow_cap(effective_cost: u32) -> i64 {

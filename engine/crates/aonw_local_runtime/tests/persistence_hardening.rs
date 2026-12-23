@@ -148,6 +148,51 @@ fn save_and_replay_reject_every_content_identity_mismatch() {
 }
 
 #[test]
+fn forked_sessions_keep_independent_replay_entries_after_a_shared_checkpoint() {
+    let mut original = LocalRuntime::default();
+    original.open(request()).expect("open");
+    let mut command = MoveUnitRequest {
+        expected_revision: 1,
+        unit_id: UnitId::new("unit-1").expect("unit id"),
+        target: HexCoord::new(1, 0),
+    };
+    assert!(
+        !original
+            .dispatch(&command)
+            .expect("stale move")
+            .is_accepted()
+    );
+    let shared = original.export_replay_json().expect("common replay");
+    let mut fork = original.clone();
+    command.expected_revision = 0;
+    assert!(fork.dispatch(&command).expect("move").is_accepted());
+    assert_eq!(
+        original.export_replay_json().expect("unchanged replay"),
+        shared
+    );
+    let moved = fork.export_replay_json().expect("fork replay");
+    command.expected_revision = 2;
+    assert!(
+        !original
+            .dispatch(&command)
+            .expect("stale move")
+            .is_accepted()
+    );
+    assert_eq!(fork.export_replay_json().expect("unchanged fork"), moved);
+
+    for runtime in [original, fork] {
+        let (map, ruleset) = content();
+        let json = runtime.export_replay_json().expect("replay");
+        let verified = LocalRuntime::verify_replay_json(map, ruleset, &json).expect("verify");
+        assert_eq!(verified.entry_count, 2);
+        assert_eq!(
+            &verified.final_stamp,
+            runtime.snapshot().expect("snapshot").stamp()
+        );
+    }
+}
+
+#[test]
 fn replay_rollover_restores_each_checkpoint_and_reports_exact_drift() {
     let mut runtime = LocalRuntime::default();
     let expected = runtime.open(request()).expect("open");
