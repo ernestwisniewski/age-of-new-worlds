@@ -4,6 +4,10 @@ The archived `aonw` client at `c6473641e57eb4337218234669c361db01c45d6e`
 provided the comparison cases for the Rust engine and Flutter UI. The
 [developer guide](../README.md) describes the current project.
 
+Run `make test-expansion-workers` for the [worker production trials](expansion-workers.md).
+They compare training, improvements, losses before the owner's first
+order and city captures on 80 additional Starter worlds.
+
 Run `make test-expansion-priorities` for the [combat priority trials](expansion-priorities.md).
 They compare strikes against city threats, civilian losses and later
 captures on 80 additional Starter worlds.

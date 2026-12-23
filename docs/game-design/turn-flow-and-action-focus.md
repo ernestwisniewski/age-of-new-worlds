@@ -180,6 +180,16 @@ selection. In simultaneous turns the city only appears at settlement.
 A [founder can be killed](../parity/expansion-safety.md) between an
 accepted order and the end of the round.
 
+### Training workers after expansion
+
+Under fog, an AI with at least three cities can [defer a worker order](../parity/expansion-workers.md)
+when a unit occupies a threatened center. A new recruit could appear
+on a neighboring tile within reach of an enemy. The planner uses the
+same pressure check as for settlers. It picks another production target
+only if a safer city is already training a worker that the engine
+expects to finish no later than a new local order. A completed worker
+blocked from appearing does not qualify. Existing orders stay in place.
+
 ### Defense and recovery
 
 The [garrison planner](../../engine/crates/aonw_ai/src/actions/garrison.rs)

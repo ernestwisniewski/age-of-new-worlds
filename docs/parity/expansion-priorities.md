@@ -284,3 +284,6 @@ option to train under pressure when every city is threatened. Track
 completed improvements, production delays, city losses and planning
 order together. A worker can absorb a strike that would otherwise
 hit a city, as on turn 44 in the original opening.
+
+The [worker production trials](expansion-workers.md) follow those
+orders through training and compare work completed in both empires.
