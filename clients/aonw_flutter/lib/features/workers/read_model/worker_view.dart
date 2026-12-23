@@ -114,6 +114,7 @@ final class WorkerOptionsView {
     return unitId == selectedUnitId &&
         unit?.kind == VisibleUnitKind.worker &&
         unit?.coordinate == coordinate &&
+        player.fog.visibilityAt(coordinate) == MapFogVisibilityView.visible &&
         stamp.revision == current.revision &&
         stamp.stateDigest == current.stateDigest &&
         stamp.mapHash == current.mapHash &&

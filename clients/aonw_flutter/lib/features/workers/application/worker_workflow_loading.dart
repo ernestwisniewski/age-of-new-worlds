@@ -10,14 +10,27 @@ extension WorkerWorkflowLoading on WorkerWorkflow {
     final current = _selectedWorker(readState(), unitId);
     if (current == null) return;
     final revision = current.recipient.stamp.revision;
+    GameSessionReady? pendingRequest() {
+      if (isDisposed()) return null;
+      final ready = _selectedWorkerAtRevision(readState(), unitId, revision);
+      return identical(ready?.interaction.worker, current.interaction.worker)
+          ? ready
+          : null;
+    }
+
     try {
       final options = await _session.workerOptions(
         expectedRevision: revision,
         unitId: unitId,
       );
-      if (isDisposed()) return;
-      final ready = _selectedWorkerAtRevision(readState(), unitId, revision);
+      final ready = pendingRequest();
       if (ready == null) return;
+      if (!options.isCurrentFor(ready.recipient, unitId)) {
+        throw const WorkerSessionException(
+          code: 'invalid_session_protocol',
+          message: 'Worker options do not match the selected worker.',
+        );
+      }
       publish(
         ready.withInteraction(
           ready.interaction.copyWith(
@@ -26,15 +39,15 @@ extension WorkerWorkflowLoading on WorkerWorkflow {
         ),
       );
     } on WorkerSessionException catch (error, stackTrace) {
-      if (isDisposed()) return;
+      final ready = pendingRequest();
+      if (ready == null) return;
       _report(error, stackTrace);
-      final ready = _selectedWorker(readState(), unitId);
-      if (ready != null) publish(_loadFailure(ready, error));
+      publish(_loadFailure(ready, error));
     } on Object catch (error, stackTrace) {
-      if (isDisposed()) return;
+      final ready = pendingRequest();
+      if (ready == null) return;
       _diagnosticReporter('unexpected_worker_failure', error, stackTrace);
-      final ready = _selectedWorker(readState(), unitId);
-      if (ready != null) publish(_unexpectedLoadFailure(ready));
+      publish(_unexpectedLoadFailure(ready));
     }
   }
 }

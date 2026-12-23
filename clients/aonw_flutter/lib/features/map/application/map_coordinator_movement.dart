@@ -70,15 +70,6 @@ extension MapCoordinatorMovement on MapCoordinator {
       publish: _setState,
       isDisposed: () => _disposed,
     );
-    if (current.recipient.controlledUnitById(unitId)?.kind ==
-        VisibleUnitKind.worker) {
-      _workers.load(
-        unitId: unitId,
-        readState: () => _state,
-        publish: _setState,
-        isDisposed: () => _disposed,
-      );
-    }
   }
 }
 
