@@ -214,6 +214,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     final resources = _resources(effectivePanel, locked);
     return Stack(
       children: [
+        ?_dismissLayer(effectivePanel),
         // Keep dialogs above the return button. On the board the menu
         // covers the leading edge of the scrolling treasury pill.
         if (effectivePanel != null) ?widget.menu,
@@ -233,6 +234,23 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
         if (optionsOpen) ?options,
         _discoveries(effectivePanel, locked),
       ],
+    );
+  }
+
+  // Consume taps on the board but keep direct HUD switches available.
+  Widget? _dismissLayer(_MapHudPanel? panel) {
+    final dismiss = switch (panel) {
+      _MapHudPanel.activity => () => _setActivityOpen(false),
+      _MapHudPanel.diplomacy => () => _setGeneralDiplomacy(false),
+      _ => null,
+    };
+    if (dismiss == null) return null;
+    return Positioned.fill(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: dismiss,
+      ),
     );
   }
 

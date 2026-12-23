@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:aonw_flutter/features/activity/application/activity_session_port.dart';
+import 'package:aonw_flutter/features/activity/presentation/activity_notification_host.dart';
 import 'package:aonw_flutter/features/activity/read_model/activity_history_view.dart';
 import 'package:aonw_flutter/features/map/application/game_session_capabilities.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
@@ -53,6 +54,48 @@ void main() {
       },
     );
   }
+
+  testWidgets('the turn panel pauses the same inbox when the menu moves', (
+    tester,
+  ) async {
+    await _openMap(tester, size: const Size(1024, 768), onReturnToMenu: () {});
+    final host = find.byType(ActivityNotificationHost);
+    final inbox = tester.state(host);
+    expect(tester.widget<ActivityNotificationHost>(host).blocked, isFalse);
+    await tester.tap(turn);
+    await tester.pumpAndSettle();
+    expect(popup, findsOneWidget);
+    expect(tester.state(host), same(inbox));
+    expect(tester.widget<ActivityNotificationHost>(host).blocked, isTrue);
+    await tester.tap(close);
+    await tester.pumpAndSettle();
+    expect(popup, findsNothing);
+    expect(tester.state(host), same(inbox));
+    expect(tester.widget<ActivityNotificationHost>(host).blocked, isFalse);
+  });
+
+  testWidgets(
+    'outside taps close history and diplomacy without selecting a hex',
+    (tester) async {
+      final match = await _openMap(tester, size: const Size(1024, 768));
+      match.controller.select((col: 0, row: 0));
+      await tester.pumpAndSettle();
+      final selected = match.ready.interaction;
+      for (final panel in ['activity', 'diplomacy']) {
+        await tester.tap(find.byKey(ValueKey('open-$panel')));
+        await tester.pumpAndSettle();
+        final dismiss = find.byKey(ValueKey('close-$panel'));
+        expect(dismiss, findsOneWidget);
+        await tester.tapAt(const Offset(160, 360));
+        await tester.pumpAndSettle();
+        expect(dismiss, findsNothing);
+        expect(match.ready.interaction, same(selected));
+        expect(match.ready.activity, isNull);
+      }
+      expect(match.session.endTurnCalls, 0);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('changing resource discards a late history response', (
     tester,
@@ -133,6 +176,7 @@ extension on _Match {
 Future<_Match> _openMap(
   WidgetTester tester, {
   bool replay = false,
+  VoidCallback? onReturnToMenu,
   Size size = const Size(390, 844),
   double scale = 1,
 }) async {
@@ -150,7 +194,10 @@ Future<_Match> _openMap(
     LocalizedTestApp(
       home: MediaQuery(
         data: MediaQueryData(size: size, textScaler: TextScaler.linear(scale)),
-        child: MapScreen(controller: controller),
+        child: MapScreen(
+          controller: controller,
+          onReturnToMenu: onReturnToMenu,
+        ),
       ),
     ),
   );

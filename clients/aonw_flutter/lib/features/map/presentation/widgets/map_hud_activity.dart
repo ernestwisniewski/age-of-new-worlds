@@ -2,6 +2,8 @@ part of 'map_hud_panels.dart';
 
 extension _MapHudActivity on _MapHudPanelsState {
   Widget _notifications(_MapHudPanel? panel, bool locked) => LayoutBuilder(
+    // The menu moves behind open panels. Keep the inbox when the stack shifts.
+    key: const ValueKey('map-activity-notifications'),
     builder: (context, constraints) {
       final size = constraints.biggest;
       final short = size.height < 520 && size.width > size.height;
