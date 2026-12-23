@@ -14,6 +14,7 @@ import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/map_test_fixture.dart';
+import '../support/world_layer_expectations.dart';
 
 void main() {
   testWithGame<AonwFlameGame>(
@@ -260,7 +261,7 @@ void main() {
       expect(game.world.unitLayer.children, hasLength(120));
       expect(game.world.unitLayer.debugCreatedCount, 120);
       expect(game.world.unitLayer.debugSharedPaintCount, 8);
-      expect(game.world.children, hasLength(22));
+      expectGameplayLayers(game.world);
     },
   );
 
