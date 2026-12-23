@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/painting.dart';
 
 import '../../design_system/aonw_tokens.dart';
@@ -8,8 +9,29 @@ import 'map_floating_text.dart';
 
 /// Transient presentation of accepted damage and destruction evidence.
 final class MapCombatFeedback {
-  final _attackerLabel = _DamageLabel();
-  final _defenderLabel = _DamageLabel();
+  MapCombatFeedback() : this._([]);
+
+  MapCombatFeedback._(List<_DamageLabel> labels)
+    : _attackerLabel = _DamageLabel(labels),
+      _defenderLabel = _DamageLabel(labels);
+
+  /// Slots share only their existing label images, never positions or timing.
+  static List<MapCombatFeedback> pool(int capacity) {
+    final labels = <_DamageLabel>[];
+    return List.generate(
+      capacity,
+      (_) => MapCombatFeedback._(labels),
+      growable: false,
+    );
+  }
+
+  final _DamageLabel _attackerLabel;
+  final _DamageLabel _defenderLabel;
+
+  @visibleForTesting
+  int get debugLabelRasterCount =>
+      _attackerLabel.rasterCount + _defenderLabel.rasterCount;
+
   final _particles = <_CombatParticle>[];
   final _particlePaint = ui.Paint()
     ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 1.2);
@@ -90,6 +112,13 @@ final class MapCombatFeedback {
 }
 
 final class _DamageLabel {
+  _DamageLabel(this._slots) {
+    _slots.add(this);
+  }
+
+  final List<_DamageLabel> _slots;
+  int rasterCount = 0;
+
   static const _rasterScale = 3.0;
   static const _padding = 6.0;
   ui.Image? _image;
@@ -108,7 +137,17 @@ final class _DamageLabel {
     _active = true;
     if (_damage == damage) return;
     _image?.dispose();
+    // Scan at most eight labels. Cloned handles survive reuse or disposal
+    // of the original slot without keeping a second cache alive.
+    for (final slot in _slots) {
+      if (slot._damage != damage) continue;
+      _image = slot._image!.clone();
+      _textSize = slot._textSize;
+      _damage = damage;
+      return;
+    }
     _damage = damage;
+    rasterCount++;
     final text = TextPainter(
       text: TextSpan(
         text: '-$damage HP',

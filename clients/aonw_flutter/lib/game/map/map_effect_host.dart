@@ -41,10 +41,9 @@ final class MapEffectHostComponent extends Component {
   int? _observedRevision;
   bool _observedSequenceActive = false;
   void Function(int? eventIndex)? onObservedEvent;
-  final _combatPool = List.generate(
+  final _combatPool = MapCombatFeedback.pool(
     _maximumCombatEffects,
-    (_) => _ActiveCombatIntent(),
-  );
+  ).map(_ActiveCombatIntent.new).toList(growable: false);
   MapEffectActivitySink? onActivityChanged;
   ValueChanged<double>? onCombatCameraOffset;
   MapMovementPresentation? Function(

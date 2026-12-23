@@ -74,6 +74,33 @@ void main() {
     },
   );
 
+  test('pooled labels share rasters and survive independent reuse', () async {
+    final pool = MapCombatFeedback.pool(4);
+    addTearDown(() {
+      for (final feedback in pool) {
+        feedback.dispose();
+      }
+    });
+    for (final feedback in pool) {
+      _start(feedback);
+      expect(feedback.labelCount, 2);
+    }
+    expect(pool.map((slot) => slot.debugLabelRasterCount), [2, 0, 0, 0]);
+
+    _start(pool.first, damage: 11, retaliation: 11);
+    expect(pool.first.debugLabelRasterCount, 3);
+    for (final feedback in pool.take(3)) {
+      feedback.dispose();
+    }
+    final image = await _render(pool.last, 0.23);
+    addTearDown(image.dispose);
+    await expectMapGolden(image, 'goldens/map_combat_feedback.png');
+
+    pool.last.dispose();
+    _start(pool.last);
+    expect(pool.last.debugLabelRasterCount, 2);
+  });
+
   test('expires damage and particles and clears state before reuse', () async {
     final feedback = MapCombatFeedback();
     addTearDown(feedback.dispose);
