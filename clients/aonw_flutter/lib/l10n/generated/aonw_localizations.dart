@@ -1999,8 +1999,14 @@ abstract class AonwLocalizations {
   /// No description provided for @workerText.
   ///
   /// In en, this message translates to:
-  /// **'{key, select, title{Worker} loading{Loading worker options} empty{No worker action is currently available.} executing{Applying worker action} buildCharges{Build charges} progress{Progress} assigned{Assigned hex} openActions{Improve hex} closeActions{Cancel selection} selectImprovement{Select} confirmImprovement{Confirm improvement} cancelJob{Cancel construction} assign{Assign to hex} cancelAssignment{Cancel assignment} buildRoad{Build road} automate{Automate} plannedWork{Planned work} other{Worker}}'**
+  /// **'{key, select, title{Worker} loading{Loading worker options} empty{No worker action is currently available.} executing{Applying worker action} buildCharges{Build charges} progress{Progress} assigned{Assigned hex} openActions{Improve hex} closeActions{Cancel selection} selectImprovement{Select} confirmImprovement{Confirm improvement} cancelJob{Cancel construction} assign{Assign to hex} cancelAssignment{Cancel assignment} buildRoad{Build road} automate{Automate} plannedWork{Planned work} recommended{Recommended} selected{Selected} blocked{Unavailable} noChange{No change to yields} other{Worker}}'**
   String workerText(String key);
+
+  /// No description provided for @workerImprovementBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason, select, unavailable{Unavailable here} notControlled{Outside city territory} cityCenter{City center} alreadyImproved{Already improved} requiresResearch{Research required} requiresTerrain{Unsuitable terrain} requiresRiver{River required} requiresResource{Required resource missing} other{Unavailable here}}'**
+  String workerImprovementBlock(String reason);
 
   /// No description provided for @workerFailure.
   ///

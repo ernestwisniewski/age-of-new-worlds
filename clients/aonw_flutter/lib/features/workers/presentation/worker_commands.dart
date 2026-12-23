@@ -1,0 +1,98 @@
+part of 'worker_panel.dart';
+
+final class _WorkerCommand {
+  const _WorkerCommand(this.action, this.label, this.icon);
+
+  final WorkerActionView action;
+  final String label;
+  final IconData icon;
+
+  Key get key => ValueKey(('worker-action', action.runtimeType, label));
+
+  bool get canceling =>
+      action is CancelWorkerJobActionView ||
+      action is CancelWorkerAssignmentActionView;
+
+  AonwToolbarIconData get toolbarIcon => switch (action) {
+    BuildRoadActionView() => AonwToolbarIconData.road,
+    AutomateWorkerActionView() => AonwToolbarIconData.autoWork,
+    AssignWorkerToHexActionView() => AonwToolbarIconData.workedHexes,
+    _ => AonwToolbarIconData.close,
+  };
+
+  Color get toolbarColor => switch (action) {
+    AutomateWorkerActionView() => AonwColorTokens.info,
+    BuildRoadActionView() => AonwColorTokens.brand,
+    _ => AonwColorTokens.success,
+  };
+}
+
+List<_WorkerCommand> _workerCommands(
+  WorkerCopy copy,
+  WorkerOptionsView options,
+  VisibleUnitView unit,
+  int? movementUnitsPerPoint,
+) => [
+  if (unit.workerJob != null)
+    _WorkerCommand(
+      CancelWorkerJobActionView(unitId: options.unitId),
+      copy.text(WorkerText.cancelJob),
+      Icons.cancel_outlined,
+    ),
+  if (options.canAssign)
+    _WorkerCommand(
+      AssignWorkerToHexActionView(unitId: options.unitId),
+      copy.text(WorkerText.assign),
+      Icons.person_pin_circle_outlined,
+    ),
+  if (unit.workerAssignment != null)
+    _WorkerCommand(
+      CancelWorkerAssignmentActionView(unitId: options.unitId),
+      copy.text(WorkerText.cancelAssignment),
+      Icons.person_off_outlined,
+    ),
+  if (options.canBuildRoad)
+    _WorkerCommand(
+      BuildRoadActionView(unitId: options.unitId),
+      [
+        copy.text(WorkerText.buildRoad),
+        if (options.roadBuildTurns case final turns?) copy.buildTime(turns),
+      ].join(' · '),
+      Icons.add_road,
+    ),
+  if (options.automation case final automation?)
+    _WorkerCommand(
+      AutomateWorkerActionView(unitId: options.unitId, option: automation),
+      [
+        copy.text(WorkerText.automate),
+        '${automation.target.col}, ${automation.target.row}',
+        copy.automationAction(automation.action),
+        ?copy.automationCost(automation, movementUnitsPerPoint),
+      ].join(' · '),
+      Icons.auto_fix_high_outlined,
+    ),
+];
+
+final class _AutomationPlan extends StatelessWidget {
+  const _AutomationPlan({
+    required this.execution,
+    required this.movementUnitsPerPoint,
+  });
+
+  final WorkerAutomationExecutionView execution;
+  final int? movementUnitsPerPoint;
+
+  @override
+  Widget build(BuildContext context) {
+    final copy = WorkerCopy.of(context);
+    final option = execution.option;
+    return Text(
+      [
+        '${copy.text(WorkerText.plannedWork)}: ${copy.automationAction(option.action)}',
+        '${option.target.col}, ${option.target.row}',
+        ?copy.automationCost(option, movementUnitsPerPoint),
+      ].join(' · '),
+      key: const ValueKey('worker-automation-plan'),
+    );
+  }
+}

@@ -186,6 +186,26 @@ void main() {
     );
   }
 
+  test(
+    'a blocked-only list can explain a tile but never authorize work',
+    () async {
+      final (controller, session) = _controller(blocked: true);
+      await controller.load();
+      controller.selectUnit('preview-commander');
+      await pumpEventQueue();
+      controller.setWorkerActionsOpen(true);
+      expect(_worker(controller).actionsOpen, isTrue);
+      controller.previewWorkerImprovement(
+        'preview-commander',
+        FieldImprovementKind.farm,
+      );
+      controller.executeWorkerAction(_confirm());
+      await pumpEventQueue();
+      expect(_worker(controller).previewedImprovement, isNull);
+      expect(session.workerCommandCalls, 0);
+    },
+  );
+
   test('a busy worker cannot open improvement selection', () async {
     final (controller, session) = _controller(
       job: const FieldImprovementJobView(
@@ -204,12 +224,15 @@ void main() {
   });
 }
 
-(MapPresentationController, FakeGameSession) _controller({WorkerJobView? job}) {
+(MapPresentationController, FakeGameSession) _controller({
+  WorkerJobView? job,
+  bool blocked = false,
+}) {
   final unit = testVisibleUnit(kind: VisibleUnitKind.worker, workerJob: job);
   final session = FakeGameSession.success(
     testMapScene(units: [unit]),
     reachableResult: testReachableView(unitId: unit.id),
-    workerOptionsResult: _options(unit),
+    workerOptionsResult: _options(unit, blocked: blocked),
   );
   final controller = MapPresentationController(
     capabilities: testGameSessionCapabilities(session),
@@ -227,17 +250,27 @@ ConfirmWorkerImprovementActionView _confirm() =>
       improvement: FieldImprovementKind.farm,
     );
 
-WorkerOptionsView _options(VisibleUnitView unit) => WorkerOptionsView(
-  stamp: testSessionStamp(),
-  unitId: unit.id,
-  coordinate: unit.coordinate,
-  improvements: const [
-    WorkerImprovementOptionView(
-      improvement: FieldImprovementKind.farm,
-      buildTurns: 3,
-    ),
-  ],
-  canAssign: false,
-  canBuildRoad: false,
-  automation: null,
-);
+WorkerOptionsView _options(VisibleUnitView unit, {bool blocked = false}) =>
+    WorkerOptionsView(
+      stamp: testSessionStamp(),
+      unitId: unit.id,
+      coordinate: unit.coordinate,
+      blockedImprovements: [
+        if (blocked)
+          const WorkerBlockedImprovementView(
+            improvement: FieldImprovementKind.farm,
+            reason: WorkerImprovementBlockView.notControlled,
+          ),
+      ],
+      improvements: blocked
+          ? const []
+          : const [
+              WorkerImprovementOptionView(
+                improvement: FieldImprovementKind.farm,
+                buildTurns: 3,
+              ),
+            ],
+      canAssign: false,
+      canBuildRoad: false,
+      automation: null,
+    );

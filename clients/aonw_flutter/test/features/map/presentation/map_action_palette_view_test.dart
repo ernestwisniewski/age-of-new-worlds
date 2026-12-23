@@ -1,4 +1,5 @@
 import 'package:aonw_flutter/features/cities/application/city_state.dart';
+import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
 import 'package:aonw_flutter/features/map/application/map_interaction_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_action_palette_view.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
@@ -90,6 +91,61 @@ void main() {
     expect(worker.confirmLabel, 'Confirm improvement · Mine');
   });
 
+  test(
+    'worker facts are localized and a withdrawn preview is not confirmed',
+    () {
+      final unit = testVisibleUnit(kind: VisibleUnitKind.worker);
+      final scene = testMapScene(units: [unit]);
+      final options = _workerOptions(unit);
+      MapWorkerActionPaletteView palette(FieldImprovementKind preview) =>
+          buildMapActionPaletteView(
+                interaction: _selection(options, preview),
+                player: scene.player,
+                l10n: AonwLocalizationsPl(),
+              )!
+              as MapWorkerActionPaletteView;
+
+      final current = palette(FieldImprovementKind.farm);
+      expect(current.previewedOption, same(current.options.single));
+      expect(current.previewedOption!.recommended, isTrue);
+      expect(current.previewedOption!.benefitLabel, 'Żywność +2 · Złoto -1');
+      expect(current.previewedOption!.turnLabel, '2 tury');
+      final changed = palette(FieldImprovementKind.mine);
+      expect(changed.options.single.improvement, FieldImprovementKind.farm);
+      expect(changed.previewedOption, isNull);
+      expect(changed.previewedImprovement, isNull);
+      expect(changed.confirmLabel, 'Wybierz');
+    },
+  );
+
+  test(
+    'stale or blocked options cannot reveal a worker or move confirmation',
+    () {
+      final unit = testVisibleUnit(kind: VisibleUnitKind.worker);
+      final scene = testMapScene(units: [unit]);
+      for (final options in [
+        _workerOptions(unit, stamp: testSessionStamp(revision: 1)),
+        _workerOptions(unit, stamp: testSessionStamp(stateDigest: 'a' * 64)),
+        _workerOptions(
+          testVisibleUnit(
+            kind: VisibleUnitKind.worker,
+            coordinate: (col: 2, row: 1),
+          ),
+        ),
+        _workerOptions(unit, blockedOnly: true),
+      ]) {
+        expect(
+          buildMapActionPaletteView(
+            interaction: _selection(options, FieldImprovementKind.farm),
+            player: scene.player,
+            l10n: AonwLocalizationsEn(),
+          ),
+          isNull,
+        );
+      }
+    },
+  );
+
   test('suppresses movement actions while a founding draft owns the map', () {
     final scene = testMapScene();
     final options = testCityFoundingOptionsView();
@@ -128,3 +184,51 @@ void main() {
     expect(view, isNull);
   });
 }
+
+MapInteractionState _selection(
+  WorkerOptionsView options,
+  FieldImprovementKind preview,
+) => MapInteractionState(
+  selectedUnitId: options.unitId,
+  route: testRoutePlanView(unitId: options.unitId),
+  worker: WorkerState(
+    unitId: options.unitId,
+    options: options,
+    actionsOpen: true,
+    previewedImprovement: preview,
+  ),
+);
+
+WorkerOptionsView _workerOptions(
+  VisibleUnitView unit, {
+  SessionStampView? stamp,
+  bool blockedOnly = false,
+}) => WorkerOptionsView(
+  stamp: stamp ?? testSessionStamp(),
+  unitId: unit.id,
+  coordinate: unit.coordinate,
+  improvements: blockedOnly
+      ? const []
+      : const [
+          WorkerImprovementOptionView(
+            improvement: FieldImprovementKind.farm,
+            buildTurns: 2,
+            recommended: true,
+            yieldDelta: YieldValueView(
+              food: 2,
+              production: 0,
+              gold: -1,
+              defense: 0,
+            ),
+          ),
+        ],
+  blockedImprovements: const [
+    WorkerBlockedImprovementView(
+      improvement: FieldImprovementKind.mine,
+      reason: WorkerImprovementBlockView.requiresTerrain,
+    ),
+  ],
+  canAssign: false,
+  canBuildRoad: false,
+  automation: null,
+);

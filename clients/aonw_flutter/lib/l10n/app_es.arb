@@ -773,7 +773,8 @@
       }
     }
   },
-  "workerText": "{key, select, title{Trabajador} loading{Cargando opciones del trabajador} empty{No hay acciones de trabajador disponibles en este momento.} executing{Aplicando acción de trabajador} buildCharges{Cargas de construcción} progress{Progreso} assigned{Hexágono asignado} openActions{Mejorar hexágono} closeActions{Cancelar selección} selectImprovement{Seleccionar} confirmImprovement{Confirmar mejora} cancelJob{Cancelar construcción} assign{Asignar a un hexágono} cancelAssignment{Cancelar asignación} buildRoad{Construir camino} automate{Automatizar} plannedWork{Trabajo previsto} other{Trabajador}}",
+  "workerText": "{key, select, title{Trabajador} loading{Cargando opciones del trabajador} empty{No hay acciones de trabajador disponibles en este momento.} executing{Aplicando acción de trabajador} buildCharges{Cargas de construcción} progress{Progreso} assigned{Hexágono asignado} openActions{Mejorar hexágono} closeActions{Cancelar selección} selectImprovement{Seleccionar} confirmImprovement{Confirmar mejora} cancelJob{Cancelar construcción} assign{Asignar a un hexágono} cancelAssignment{Cancelar asignación} buildRoad{Construir camino} automate{Automatizar} plannedWork{Trabajo previsto} recommended{Recomendado} selected{Seleccionado} blocked{No disponible} noChange{Sin cambios en el rendimiento} other{Trabajador}}",
+  "workerImprovementBlock": "{reason, select, unavailable{No disponible aquí} notControlled{Fuera del territorio de la ciudad} cityCenter{Centro urbano} alreadyImproved{Casilla ya mejorada} requiresResearch{Requiere investigación} requiresTerrain{Terreno inadecuado} requiresRiver{Requiere un río} requiresResource{Falta el recurso necesario} other{No disponible aquí}}",
   "@workerText": {
     "placeholders": {
       "key": {

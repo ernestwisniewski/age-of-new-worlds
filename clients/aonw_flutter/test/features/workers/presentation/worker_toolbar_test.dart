@@ -53,7 +53,7 @@ void main() {
       ],
     );
     expect(find.byTooltip('Assign to hex'), findsNothing);
-    await tester.tap(find.byTooltip('Build road'));
+    await tester.tap(find.byTooltip('Build road · 2 turns'));
     expect(commands.single, isA<BuildRoadActionView>());
     await tester.tap(find.byTooltip('Automate · 2, 1 · Mine'));
     final action = commands.last as AutomateWorkerActionView;
@@ -62,6 +62,48 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('worker-actions-toggle')));
     expect(opened, isTrue);
     expect(commands, hasLength(2));
+  });
+
+  testWidgets('automation tooltip previews the scaled cost before sending', (
+    tester,
+  ) async {
+    final unit = testVisibleUnit(kind: VisibleUnitKind.worker);
+    const option = WorkerAutomationOptionView(
+      target: (col: 2, row: 1),
+      action: ImproveWorkerAutomationActionView(
+        improvement: FieldImprovementKind.mine,
+      ),
+      movementCostUnits: 7,
+      metrics: WorkerAutomationMetricsView(
+        tilesExamined: 3,
+        legalityEvaluations: 5,
+        routesPlanned: 2,
+      ),
+    );
+    final commands = <WorkerActionView>[];
+    await tester.pumpWidget(
+      _toolbar(
+        unit: unit,
+        state: WorkerState(
+          unitId: unit.id,
+          options: _options(unit.id, automation: option),
+        ),
+        movementUnitsPerPoint: 2,
+        onAction: commands.add,
+        onOpenChanged: (_) {},
+      ),
+    );
+    const message = 'Automate · 2, 1 · Mine · 3.5 movement points';
+    final control = find.byTooltip(message);
+    await tester.longPress(control);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(message, findRichText: true), findsOneWidget);
+    expect(commands, isEmpty);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    await tester.tap(control);
+    expect((commands.single as AutomateWorkerActionView).option, same(option));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('viewer toolbar allows inspection and disables commands', (
@@ -81,7 +123,11 @@ void main() {
     );
     final road = tester.widget<AonwToolbarButton>(
       find.byKey(
-        ValueKey(('worker-action', BuildRoadActionView, 'Build road')),
+        ValueKey((
+          'worker-action',
+          BuildRoadActionView,
+          'Build road · 2 turns',
+        )),
       ),
     );
     expect(road.onPressed, isNull);
@@ -180,6 +226,7 @@ Widget _toolbar({
   required ValueChanged<bool> onOpenChanged,
   required ValueChanged<WorkerActionView> onAction,
   bool readOnly = false,
+  int? movementUnitsPerPoint,
 }) => LocalizedTestApp(
   home: Scaffold(
     body: Builder(
@@ -190,6 +237,7 @@ Widget _toolbar({
             context,
             unit: unit,
             state: state,
+            movementUnitsPerPoint: movementUnitsPerPoint,
             readOnly: readOnly,
             onOpenChanged: onOpenChanged,
             onAction: onAction,
@@ -216,5 +264,6 @@ WorkerOptionsView _options(
   ],
   canAssign: false,
   canBuildRoad: true,
+  roadBuildTurns: 2,
   automation: automation,
 );

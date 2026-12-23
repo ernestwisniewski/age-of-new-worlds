@@ -1613,7 +1613,27 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'buildRoad': 'Build road',
       'automate': 'Automate',
       'plannedWork': 'Planned work',
+      'recommended': 'Recommended',
+      'selected': 'Selected',
+      'blocked': 'Unavailable',
+      'noChange': 'No change to yields',
       'other': 'Worker',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String workerImprovementBlock(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'unavailable': 'Unavailable here',
+      'notControlled': 'Outside city territory',
+      'cityCenter': 'City center',
+      'alreadyImproved': 'Already improved',
+      'requiresResearch': 'Research required',
+      'requiresTerrain': 'Unsuitable terrain',
+      'requiresRiver': 'River required',
+      'requiresResource': 'Required resource missing',
+      'other': 'Unavailable here',
     });
     return '$_temp0';
   }

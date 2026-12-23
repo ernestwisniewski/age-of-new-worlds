@@ -1618,7 +1618,27 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'buildRoad': 'Zbuduj drogę',
       'automate': 'Automatyzuj',
       'plannedWork': 'Zaplanowana praca',
+      'recommended': 'Polecane',
+      'selected': 'Wybrano',
+      'blocked': 'Niedostępne',
+      'noChange': 'Bez zmian w premiach pola',
       'other': 'Robotnik',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String workerImprovementBlock(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'unavailable': 'Niedostępne na tym polu',
+      'notControlled': 'Poza terytorium twoich miast',
+      'cityCenter': 'Centrum miasta',
+      'alreadyImproved': 'Pole już ulepszone',
+      'requiresResearch': 'Wymagana technologia',
+      'requiresTerrain': 'Nieodpowiedni teren',
+      'requiresRiver': 'Wymagana rzeka',
+      'requiresResource': 'Brak wymaganego surowca',
+      'other': 'Niedostępne na tym polu',
     });
     return '$_temp0';
   }

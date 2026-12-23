@@ -773,7 +773,8 @@
       }
     }
   },
-  "workerText": "{key, select, title{Werker} loading{Werkeropties worden geladen} empty{Er is momenteel geen werkeractie beschikbaar.} executing{Werkeractie wordt toegepast} buildCharges{Bouwacties} progress{Voortgang} assigned{Toegewezen hex} openActions{Hex verbeteren} closeActions{Selectie annuleren} selectImprovement{Selecteren} confirmImprovement{Verbetering bevestigen} cancelJob{Bouw annuleren} assign{Aan hex toewijzen} cancelAssignment{Toewijzing annuleren} buildRoad{Weg aanleggen} automate{Automatiseren} plannedWork{Gepland werk} other{Werker}}",
+  "workerText": "{key, select, title{Werker} loading{Werkeropties worden geladen} empty{Er is momenteel geen werkeractie beschikbaar.} executing{Werkeractie wordt toegepast} buildCharges{Bouwacties} progress{Voortgang} assigned{Toegewezen hex} openActions{Hex verbeteren} closeActions{Selectie annuleren} selectImprovement{Selecteren} confirmImprovement{Verbetering bevestigen} cancelJob{Bouw annuleren} assign{Aan hex toewijzen} cancelAssignment{Toewijzing annuleren} buildRoad{Weg aanleggen} automate{Automatiseren} plannedWork{Gepland werk} recommended{Aanbevolen} selected{Geselecteerd} blocked{Niet beschikbaar} noChange{Geen wijziging in opbrengst} other{Werker}}",
+  "workerImprovementBlock": "{reason, select, unavailable{Hier niet beschikbaar} notControlled{Buiten het stadsgebied} cityCenter{Stadscentrum} alreadyImproved{Al verbeterd} requiresResearch{Onderzoek vereist} requiresTerrain{Ongeschikt terrein} requiresRiver{Rivier vereist} requiresResource{Benodigde grondstof ontbreekt} other{Hier niet beschikbaar}}",
   "@workerText": {
     "placeholders": {
       "key": {

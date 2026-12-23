@@ -13,6 +13,97 @@ import '../../../support/map_target_feedback_test_fixture.dart';
 import '../../../support/map_test_fixture.dart';
 
 void main() {
+  test(
+    'automation marker yields to previews and hides stale or unseen work',
+    () {
+      final unit = testVisibleUnit(kind: VisibleUnitKind.worker);
+      final scene = testMapScene(units: [unit]);
+      const target = (col: 1, row: 0);
+      final worker = WorkerState(
+        unitId: unit.id,
+        options: WorkerOptionsView(
+          stamp: scene.player.stamp,
+          unitId: unit.id,
+          coordinate: unit.coordinate,
+          improvements: const [],
+          blockedImprovements: const [
+            WorkerBlockedImprovementView(
+              improvement: FieldImprovementKind.mine,
+              reason: WorkerImprovementBlockView.requiresTerrain,
+            ),
+          ],
+          canAssign: false,
+          canBuildRoad: false,
+          automation: const WorkerAutomationOptionView(
+            target: target,
+            action: AssignWorkerAutomationActionView(),
+            movementCostUnits: 3,
+            metrics: WorkerAutomationMetricsView(
+              tilesExamined: 2,
+              legalityEvaluations: 3,
+              routesPlanned: 1,
+            ),
+          ),
+        ),
+      );
+      final selected = MapInteractionState(
+        selected: unit.coordinate,
+        selectedUnitId: unit.id,
+        worker: worker,
+        moveTargeting: true,
+      );
+      MapTargetFeedbackView? feedback({
+        MapInteractionState? interaction,
+        MapHexCoordinate? cursor,
+        MapHexCoordinate? inspection,
+        PlayerMapView? player,
+      }) => projectMapTargetFeedback(
+        map: scene.map,
+        player: player ?? scene.player,
+        interaction: interaction ?? selected,
+        cursor: cursor,
+        inspectionCoordinate: inspection,
+      );
+      final suggestion = feedback()!;
+      expect(suggestion.coordinate, target);
+      expect(suggestion.kind, MapTargetFeedbackKind.worker);
+      expect(suggestion.status, MapTargetFeedbackStatus.informational);
+      expect(suggestion.costUnits, 3);
+      expect(feedback(cursor: target)?.kind, MapTargetFeedbackKind.move);
+      expect(feedback(inspection: target)?.kind, MapTargetFeedbackKind.inspect);
+      final panel = feedback(
+        interaction: selected.copyWith(
+          worker: worker.copyWith(actionsOpen: true),
+        ),
+      )!;
+      expect(panel.coordinate, unit.coordinate);
+      expect(panel.status, MapTargetFeedbackStatus.blocked);
+      for (final player in [
+        targetFeedbackPlayer(
+          scene.player,
+          stamp: testSessionStamp(revision: 1),
+        ),
+        targetFeedbackPlayer(
+          scene.player,
+          fog: MapFogView(
+            enabled: true,
+            discoveredHexes: const [target],
+            visibleHexes: [unit.coordinate],
+          ),
+        ),
+      ]) {
+        expect(feedback(player: player)?.coordinate, unit.coordinate);
+        expect(feedback(player: player)?.costUnits, isNull);
+      }
+      expect(
+        feedback(
+          interaction: selected.copyWith(movementPending: true),
+        )?.costUnits,
+        isNull,
+      );
+    },
+  );
+
   final scene = testMapScene(
     units: [testVisibleUnit()],
     cities: [testCityView()],

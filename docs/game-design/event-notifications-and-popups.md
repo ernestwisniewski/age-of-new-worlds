@@ -56,6 +56,10 @@ tap consumes the tap so the selection stays in place.
 - In the empire overview, filter ready units or cities without production.
   Sorting cities updates the comparison and list together. Selecting a row
   returns to its unit or city on the map.
+- Compare worker improvements by their effects and time to build. A star
+  identifies the recommended improvement for the current tile. A separate
+  marker shows the automation target until the player previews another
+  action. Neither recommendation issues an order.
 - Show the final turn and the engine's victory condition in the result.
   Equal scores share a place in the table. Use the reported winner even
   when someone else leads on points.

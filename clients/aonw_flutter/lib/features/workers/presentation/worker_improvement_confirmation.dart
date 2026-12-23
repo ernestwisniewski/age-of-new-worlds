@@ -27,17 +27,20 @@ final class WorkerImprovementConfirmation extends StatelessWidget {
   Widget build(BuildContext context) {
     final options = state.options;
     final kind = state.previewedImprovement;
+    final selected = options?.improvements
+        .where((option) => option.improvement == kind)
+        .firstOrNull;
     if (!state.actionsOpen ||
         options == null ||
         kind == null ||
         options.unitId != state.unitId ||
-        !options.improvements.any((option) => option.improvement == kind)) {
+        selected == null) {
       return const SizedBox.shrink();
     }
     final copy = WorkerCopy.of(context);
     final label = copy.text(WorkerText.confirmImprovement);
     final fullLabel = '$label · ${copy.improvement(kind.name)}';
-    return OutlinedButton.icon(
+    final button = OutlinedButton.icon(
       key: const ValueKey('worker-improvement-confirm'),
       onPressed: _acceptsInput
           ? () => onAction(
@@ -49,6 +52,16 @@ final class WorkerImprovementConfirmation extends StatelessWidget {
           : null,
       icon: const Icon(Icons.check_circle_outline),
       label: Text(fullLabel),
+    );
+    final delta = selected.yieldDelta;
+    if (delta == null) return button;
+    return Tooltip(
+      message: [
+        fullLabel,
+        copy.buildTime(selected.buildTurns),
+        ...copy.benefits(delta),
+      ].join(' · '),
+      child: button,
     );
   }
 }

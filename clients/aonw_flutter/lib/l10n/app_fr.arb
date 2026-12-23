@@ -773,7 +773,8 @@
       }
     }
   },
-  "workerText": "{key, select, title{Ouvrier} loading{Chargement des options de l’ouvrier} empty{Aucune action d’ouvrier n’est disponible actuellement.} executing{Application de l’action de l’ouvrier} buildCharges{Charges de construction} progress{Progression} assigned{Hexagone assigné} openActions{Aménager l’hexagone} closeActions{Annuler la sélection} selectImprovement{Sélectionner} confirmImprovement{Confirmer l’aménagement} cancelJob{Annuler la construction} assign{Assigner à l’hexagone} cancelAssignment{Annuler l’affectation} buildRoad{Construire une route} automate{Automatiser} plannedWork{Travail prévu} other{Ouvrier}}",
+  "workerText": "{key, select, title{Ouvrier} loading{Chargement des options de l’ouvrier} empty{Aucune action d’ouvrier n’est disponible actuellement.} executing{Application de l’action de l’ouvrier} buildCharges{Charges de construction} progress{Progression} assigned{Hexagone assigné} openActions{Aménager l’hexagone} closeActions{Annuler la sélection} selectImprovement{Sélectionner} confirmImprovement{Confirmer l’aménagement} cancelJob{Annuler la construction} assign{Assigner à l’hexagone} cancelAssignment{Annuler l’affectation} buildRoad{Construire une route} automate{Automatiser} plannedWork{Travail prévu} recommended{Recommandé} selected{Sélectionné} blocked{Indisponible} noChange{Rendements inchangés} other{Ouvrier}}",
+  "workerImprovementBlock": "{reason, select, unavailable{Indisponible ici} notControlled{Hors du territoire de la ville} cityCenter{Centre-ville} alreadyImproved{Case déjà améliorée} requiresResearch{Recherche requise} requiresTerrain{Terrain inadapté} requiresRiver{Rivière requise} requiresResource{Ressource requise absente} other{Indisponible ici}}",
   "@workerText": {
     "placeholders": {
       "key": {

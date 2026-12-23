@@ -60,16 +60,11 @@ bool canOpenWorkerActions(GameSessionReady current) {
   }
   final worker = current.interaction.worker;
   final options = worker?.options;
-  if (worker == null || options == null || options.improvements.isEmpty) {
+  if (worker == null || options == null || !options.hasImprovementChoices) {
     return false;
   }
-  final unit = current.recipient.controlledUnitById(worker.unitId);
-  return unit != null &&
-      unit.kind == VisibleUnitKind.worker &&
-      unit.workerJob == null &&
-      options.unitId == unit.id &&
-      options.coordinate == unit.coordinate &&
-      _sameWorkerStamp(options.stamp, current.recipient.stamp);
+  return options.isCurrentFor(current.recipient, worker.unitId) &&
+      current.recipient.controlledUnitById(worker.unitId)?.workerJob == null;
 }
 
 bool _canPreviewImprovement(
@@ -84,12 +79,6 @@ bool _canPreviewImprovement(
       canOpenWorkerActions(current) &&
       worker.options!.improvements.any((option) => option.improvement == kind);
 }
-
-bool _sameWorkerStamp(SessionStampView left, SessionStampView right) =>
-    left.revision == right.revision &&
-    left.stateDigest == right.stateDigest &&
-    left.mapHash == right.mapHash &&
-    left.rulesetHash == right.rulesetHash;
 
 bool _canConfirmImprovement(
   GameSessionReady current,

@@ -274,6 +274,7 @@ final class _MapSelectionPanel extends StatelessWidget {
 
   Widget _unitControls() => _SelectedUnitControls(
     routeOptions: _routeOptions,
+    movementUnitsPerPoint: _workerMovementScale,
     readOnly: readOnly,
     interaction: interaction,
     unit: unit,

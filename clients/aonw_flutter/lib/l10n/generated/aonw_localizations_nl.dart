@@ -1640,7 +1640,27 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'buildRoad': 'Weg aanleggen',
       'automate': 'Automatiseren',
       'plannedWork': 'Gepland werk',
+      'recommended': 'Aanbevolen',
+      'selected': 'Geselecteerd',
+      'blocked': 'Niet beschikbaar',
+      'noChange': 'Geen wijziging in opbrengst',
       'other': 'Werker',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String workerImprovementBlock(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'unavailable': 'Hier niet beschikbaar',
+      'notControlled': 'Buiten het stadsgebied',
+      'cityCenter': 'Stadscentrum',
+      'alreadyImproved': 'Al verbeterd',
+      'requiresResearch': 'Onderzoek vereist',
+      'requiresTerrain': 'Ongeschikt terrein',
+      'requiresRiver': 'Rivier vereist',
+      'requiresResource': 'Benodigde grondstof ontbreekt',
+      'other': 'Hier niet beschikbaar',
     });
     return '$_temp0';
   }

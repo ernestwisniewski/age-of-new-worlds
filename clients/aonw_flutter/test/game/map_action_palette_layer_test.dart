@@ -97,6 +97,8 @@ void main() {
             improvement: FieldImprovementKind.mine,
             label: 'Mine',
             turnLabel: '3 turns',
+            benefitLabel: 'Production +1 · Defense +2',
+            recommended: true,
           ),
           MapWorkerImprovementOptionView(
             improvement: FieldImprovementKind.pasture,
@@ -131,6 +133,9 @@ void main() {
         MapActionPaletteLayerComponent.iconGap,
       );
       expect(layer.debugCtaRect, isNotNull);
+      final recorder = ui.PictureRecorder();
+      layer.render(ui.Canvas(recorder));
+      recorder.endRecording().dispose();
 
       final preview = layer.handleTap(
         _point(layer.debugOptionRects.last.center),
@@ -141,8 +146,25 @@ void main() {
         (preview.intent! as PreviewWorkerImprovementPaletteIntent).improvement,
         FieldImprovementKind.pasture,
       );
-      final confirm = layer.handleTap(_point(layer.debugCtaRect!.center));
+      final previous = _point(layer.debugCtaRect!.center);
+      final confirm = layer.handleTap(previous);
       expect(confirm.intent, isA<ConfirmWorkerImprovementPaletteIntent>());
+      final refreshed = MapWorkerActionPaletteView(
+        coordinate: view.coordinate,
+        enabled: true,
+        unitId: view.unitId,
+        options: [view.options.first],
+        previewedImprovement: view.previewedImprovement,
+        confirmLabel: view.confirmLabel,
+      );
+      layer.applyPalette(game.world.debugStaticRenderCache!, refreshed);
+      expect(refreshed.previewedOption, isNull);
+      expect(layer.debugOptionRects, hasLength(1));
+      expect(layer.debugCtaRect, isNull);
+      expect(
+        layer.handleTap(previous).intent,
+        isNot(isA<ConfirmWorkerImprovementPaletteIntent>()),
+      );
     },
   );
 }

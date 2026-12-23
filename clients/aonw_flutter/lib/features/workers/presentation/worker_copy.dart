@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../cities/read_model/city_view.dart';
 import '../application/worker_state.dart';
 import '../read_model/worker_view.dart';
 
@@ -22,12 +24,17 @@ enum WorkerText {
   buildRoad,
   automate,
   plannedWork,
+  selected,
+  recommended,
+  blocked,
+  noChange,
 }
 
 final class WorkerCopy {
-  const WorkerCopy._(this._l10n);
+  const WorkerCopy.fromLocalizations(this._l10n);
 
-  factory WorkerCopy.of(BuildContext context) => WorkerCopy._(context.aonwL10n);
+  factory WorkerCopy.of(BuildContext context) =>
+      WorkerCopy.fromLocalizations(context.aonwL10n);
 
   final AonwLocalizations _l10n;
 
@@ -39,6 +46,38 @@ final class WorkerCopy {
   }
 
   String improvement(String name) => _l10n.presentationName(name);
+
+  String buildTime(int turns) => _l10n.turnCountLabel(turns);
+
+  String blocked(WorkerImprovementBlockView reason) =>
+      _l10n.workerImprovementBlock(reason.name);
+
+  List<String> benefits(YieldValueView delta) {
+    final formatter = NumberFormat.decimalPattern(_l10n.localeName);
+    final labels = [
+      for (final (resource, amount) in [
+        ('food', delta.food),
+        ('production', delta.production),
+        ('gold', delta.gold),
+        ('defense', delta.defense),
+      ])
+        if (amount != 0)
+          '${_l10n.cityText(resource)} ${amount > 0 ? '+' : ''}${formatter.format(amount)}',
+    ];
+    return labels.isEmpty ? [text(WorkerText.noChange)] : labels;
+  }
+
+  String? automationCost(
+    WorkerAutomationOptionView option,
+    int? unitsPerPoint,
+  ) {
+    if (unitsPerPoint == null || unitsPerPoint <= 0) return null;
+    final points = NumberFormat(
+      '0.#',
+      _l10n.localeName,
+    ).format(option.movementCostUnits / unitsPerPoint);
+    return _l10n.merchantDestinationCost(points);
+  }
 
   String automationAction(WorkerAutomationActionView action) =>
       switch (action) {

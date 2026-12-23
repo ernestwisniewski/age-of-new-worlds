@@ -56,6 +56,7 @@ final class _SelectedUnitControls extends StatelessWidget {
     required this.readOnly,
     required this.unit,
     required this.routeOptions,
+    required this.movementUnitsPerPoint,
     required this.onUnitAction,
     required this.onUnitLogistics,
     required this.onWorkerAction,
@@ -68,6 +69,7 @@ final class _SelectedUnitControls extends StatelessWidget {
   final MapInteractionState interaction;
   final VisibleUnitView? unit;
   final UnitActionOptionsView? routeOptions;
+  final int? movementUnitsPerPoint;
   final ValueChanged<UnitActionKindView> onUnitAction;
   final ValueChanged<UnitLogisticsActionView> onUnitLogistics;
   final ValueChanged<WorkerActionView> onWorkerAction;
@@ -96,6 +98,7 @@ final class _SelectedUnitControls extends StatelessWidget {
           onLogisticsAction: onUnitLogistics,
         ),
         _SelectedWorkerControls(
+          movementUnitsPerPoint: movementUnitsPerPoint,
           readOnly: readOnly,
           interaction: interaction,
           unit: unit,
@@ -149,6 +152,7 @@ final class _SelectedUnitActionDeck extends StatelessWidget {
 
 final class _SelectedWorkerControls extends StatelessWidget {
   const _SelectedWorkerControls({
+    required this.movementUnitsPerPoint,
     required this.interaction,
     required this.readOnly,
     required this.unit,
@@ -163,6 +167,7 @@ final class _SelectedWorkerControls extends StatelessWidget {
   final VisibleUnitView? unit;
   final ValueChanged<bool> onOpenChanged;
   final ValueChanged<FieldImprovementKind> onPreview;
+  final int? movementUnitsPerPoint;
   final bool foundingActive;
   final ValueChanged<WorkerActionView> onAction;
 
@@ -174,6 +179,7 @@ final class _SelectedWorkerControls extends StatelessWidget {
       return const SizedBox.shrink();
     }
     return WorkerPanel(
+      movementUnitsPerPoint: movementUnitsPerPoint,
       showCommands: false,
       showDecisionActions: false,
       readOnly: readOnly,
