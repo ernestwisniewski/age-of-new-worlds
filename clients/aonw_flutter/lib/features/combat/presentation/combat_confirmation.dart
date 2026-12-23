@@ -4,6 +4,7 @@ import '../../../design_system/widgets/aonw_button.dart';
 import '../../../design_system/widgets/aonw_modal_action.dart';
 import '../../../l10n/l10n.dart';
 import '../application/combat_state.dart';
+import '../read_model/combat_view.dart';
 
 final class CombatConfirmation extends StatelessWidget {
   const CombatConfirmation({
@@ -26,6 +27,16 @@ final class CombatConfirmation extends StatelessWidget {
     }
     final action = enabled && !state.commandPending ? onConfirm : null;
     if (dialogLabel case final label?) {
+      if (state.preview?.target.kind == CombatTargetKindView.city &&
+          state.cityConquestAction == CityConquestActionView.destroy) {
+        return AonwButton(
+          key: const ValueKey('confirm-combat-preview'),
+          label: label,
+          variant: AonwButtonVariant.destructive,
+          icon: const Icon(Icons.warning_amber_rounded, size: 18),
+          onPressed: action,
+        );
+      }
       return AonwModalAction(
         buttonKey: const ValueKey('confirm-combat-preview'),
         label: label,

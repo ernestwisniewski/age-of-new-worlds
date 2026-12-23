@@ -69,7 +69,14 @@ void main() {
       expect(cross.right, lessThan(title.left));
       await tester.tapAt(hit.topCenter + const Offset(0, 1));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('map-exit-cancel')), findsOneWidget);
+      final turn = find.byKey(const ValueKey('map-exit-turn'));
+      expect(tester.widget<Text>(turn).data, 'TURN 1');
+      expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+      final cancel = find.byKey(const ValueKey('map-exit-cancel'));
+      await tester.ensureVisible(cancel);
+      await tester.tap(cancel);
+      await tester.pumpAndSettle();
+      expect(turn, findsNothing);
       expect(exits, 0);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());

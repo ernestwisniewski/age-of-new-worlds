@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_button.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
@@ -228,29 +229,63 @@ final class _CombatPreview extends StatelessWidget {
   Widget _cityChoice(BuildContext context) {
     final l10n = context.aonwL10n;
     final choose = onCityConquestAction;
-    return LayoutBuilder(
-      builder: (context, constraints) =>
-          SegmentedButton<CityConquestActionView>(
-            direction:
-                constraints.maxWidth < 420 ||
-                    MediaQuery.textScalerOf(context).scale(14) > 20
-                ? Axis.vertical
-                : Axis.horizontal,
-            segments: [
-              ButtonSegment(
-                value: CityConquestActionView.capture,
-                label: Text(l10n.turnText('combatCapture')),
-              ),
-              ButtonSegment(
-                value: CityConquestActionView.destroy,
-                label: Text(l10n.turnText('combatDestroy')),
-              ),
-            ],
-            selected: {state.cityConquestAction},
-            onSelectionChanged: state.commandPending || choose == null
+    Widget option(CityConquestActionView value) {
+      final selected = state.cityConquestAction == value;
+      final destroy = value == CityConquestActionView.destroy;
+      return Semantics(
+        selected: selected,
+        inMutuallyExclusiveGroup: true,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AonwRadii.button),
+            color: !selected
                 ? null
-                : (values) => choose(values.single),
+                : destroy
+                ? AonwColorTokens.dangerSubtle
+                : AonwColorTokens.brandDark.withAlpha(100),
           ),
+          child: AonwButton(
+            label: l10n.turnText(destroy ? 'combatDestroy' : 'combatCapture'),
+            icon: Icon(
+              selected
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_unchecked,
+              size: 18,
+            ),
+            variant: AonwButtonVariant.secondary,
+            onPressed: state.commandPending || choose == null
+                ? null
+                : () {
+                    if (!selected) choose(value);
+                  },
+          ),
+        ),
+      );
+    }
+
+    // Let each choice grow to fit a wrapped translation at large text sizes.
+    final capture = option(CityConquestActionView.capture);
+    final destroy = option(CityConquestActionView.destroy);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: LayoutBuilder(
+        builder: (context, bounds) {
+          if (bounds.maxWidth < MediaQuery.textScalerOf(context).scale(360)) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [capture, destroy],
+            );
+          }
+          return Row(
+            spacing: 8,
+            children: [
+              Expanded(child: capture),
+              Expanded(child: destroy),
+            ],
+          );
+        },
+      ),
     );
   }
 }

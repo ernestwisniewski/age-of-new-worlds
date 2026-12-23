@@ -3,9 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_button.dart';
+import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
+import '../application/activity_state.dart';
 import '../read_model/activity_history_view.dart';
 import '../read_model/activity_timeline_view.dart';
+import 'activity_panel_header.dart';
 
 const _activityColors = <ActivityCategoryView, Color>{
   ActivityCategoryView.combat: AonwColorTokens.danger,
@@ -54,27 +58,7 @@ final class ActivityTimelineChart extends StatelessWidget {
       style: AonwTextStyles.bodyStrong,
     ),
     children: [
-      ExcludeSemantics(
-        child: SizedBox(
-          width: double.infinity,
-          height: 100,
-          child: CustomPaint(
-            painter: _TimelinePainter(points, view.currentTurn),
-          ),
-        ),
-      ),
-      SizedBox(
-        width: double.infinity,
-        child: Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          spacing: 8,
-          children: [
-            Text(l10n.activityTurn(view.points.first.turn)),
-            if (view.currentTurn > view.points.first.turn)
-              Text(l10n.activityTurn(view.currentTurn)),
-          ],
-        ),
-      ),
+      _TimelinePlot(points: points, currentTurn: view.currentTurn),
       for (final point in points)
         ListTile(
           title: Text(l10n.activityTurn(point.turn)),
@@ -93,14 +77,7 @@ final class ActivityTimelineChart extends StatelessWidget {
     BuildContext context,
     List<ActivityTimelinePointView> points,
   ) {
-    final totals = <ActivityCategoryView, int>{};
-    for (final point in points) {
-      for (final entry in point.counts.entries) {
-        if (entry.value > 0) {
-          totals[entry.key] = (totals[entry.key] ?? 0) + entry.value;
-        }
-      }
-    }
+    final totals = _totals(points);
     if (totals.isEmpty) return const SizedBox.shrink();
     return ClipRRect(
       borderRadius: BorderRadius.circular(AonwRadii.pill),
@@ -126,6 +103,136 @@ final class ActivityTimelineChart extends StatelessWidget {
   }
 }
 
+Map<ActivityCategoryView, int> _totals(List<ActivityTimelinePointView> points) {
+  final totals = <ActivityCategoryView, int>{};
+  for (final point in points) {
+    for (final entry in point.counts.entries) {
+      if (entry.value > 0) {
+        totals[entry.key] = (totals[entry.key] ?? 0) + entry.value;
+      }
+    }
+  }
+  return totals;
+}
+
+/// The counter shows the whole recorded timeline without building the log's
+/// per-turn rows. Opening the log keeps the same recipient and snapshot.
+final class TurnTimelinePreview extends StatelessWidget {
+  const TurnTimelinePreview({
+    required this.state,
+    required this.onRetry,
+    required this.onHistory,
+    super.key,
+  });
+
+  final ActivityState? state;
+  final VoidCallback onRetry;
+  final VoidCallback onHistory;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.aonwL10n;
+    final view = state?.timeline;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AonwSpacing.sm,
+      children: [
+        Text(l10n.activityText('timeline'), style: AonwTextStyles.cardTitle),
+        if (view != null && view.points.isNotEmpty) ...[
+          _TimelinePlot(
+            points: view.points,
+            currentTurn: view.currentTurn,
+            height: 66,
+          ),
+          Wrap(
+            spacing: 12,
+            runSpacing: 4,
+            children: [
+              for (final entry in _totals(view.points).entries)
+                _legend(l10n, entry.key, entry.value),
+            ],
+          ),
+        ],
+        ActivityRecordingStatus(state: state, onRetry: onRetry),
+        AonwButton(
+          key: const ValueKey('open-turn-history'),
+          label: l10n.activityText('title'),
+          variant: AonwButtonVariant.secondary,
+          icon: const AonwToolbarIcon(
+            AonwToolbarIconData.activityLog,
+            size: 16,
+            color: AonwColorTokens.brand,
+          ),
+          onPressed: onHistory,
+        ),
+      ],
+    );
+  }
+
+  Widget _legend(
+    AonwLocalizations l10n,
+    ActivityCategoryView category,
+    int count,
+  ) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 5,
+    children: [
+      ColoredBox(
+        color: _activityColors[category]!,
+        child: const SizedBox.square(dimension: 8),
+      ),
+      Flexible(
+        child: Text(
+          '${l10n.activityText(category.name)}: $count',
+          style: AonwTextStyles.bodyStrong,
+        ),
+      ),
+    ],
+  );
+}
+
+final class _TimelinePlot extends StatelessWidget {
+  const _TimelinePlot({
+    required this.points,
+    required this.currentTurn,
+    this.height = 100,
+  });
+
+  final List<ActivityTimelinePointView> points;
+  final int currentTurn;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.aonwL10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: height,
+          child: CustomPaint(painter: _TimelinePainter(points, currentTurn)),
+        ),
+        const SizedBox(height: 4),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 8,
+          children: [
+            Text(
+              l10n.activityTurn(points.first.turn),
+              style: AonwTextStyles.bodySmall,
+            ),
+            if (currentTurn > points.first.turn)
+              Text(
+                l10n.activityTurn(currentTurn),
+                style: AonwTextStyles.bodySmall,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 final class _TimelinePainter extends CustomPainter {
   _TimelinePainter(this.points, this.currentTurn);
   final int currentTurn;
@@ -139,7 +246,13 @@ final class _TimelinePainter extends CustomPainter {
         .reduce(math.max);
     if (maximum == 0) return;
     final extent = size.width / (currentTurn - points.first.turn + 1);
-    final paint = Paint();
+    final width = (extent - 1).clamp(.5, 24.0);
+    final paint = Paint()..color = AonwColorTokens.brand.withAlpha(96);
+    canvas.drawLine(
+      size.bottomLeft(Offset.zero),
+      size.bottomRight(Offset.zero),
+      paint,
+    );
     for (var index = 0; index < points.length; index++) {
       var bottom = size.height;
       for (final entry in points[index].counts.entries) {
@@ -147,9 +260,10 @@ final class _TimelinePainter extends CustomPainter {
         paint.color = _activityColors[entry.key]!;
         canvas.drawRect(
           Rect.fromLTWH(
-            (points[index].turn - points.first.turn) * extent,
+            (points[index].turn - points.first.turn) * extent +
+                (extent - width) / 2,
             bottom - height,
-            math.max(.5, extent - 1),
+            width,
             height,
           ),
           paint,

@@ -242,6 +242,23 @@ void main() {
     },
   );
 
+  testWidgets('turn banner defers display and expiry without delaying reads', (
+    tester,
+  ) async {
+    final h = _Harness()..deferDisplay = true;
+    await tester.pumpWidget(h.screen());
+    await h.advance(tester, 11);
+    expect(h.reads, 1);
+    await tester.pump(const Duration(seconds: 3));
+    expect(_notice, findsNothing);
+    h.deferDisplay = false;
+    await tester.pumpWidget(h.screen());
+    expect(_notice, findsOneWidget);
+    expect(h.reads, 1);
+    await tester.pump(const Duration(seconds: 2));
+    expect(_notice, findsNothing);
+  });
+
   testWidgets('late responses cannot cross recipient/session boundaries', (
     tester,
   ) async {
@@ -298,6 +315,7 @@ final class _Harness {
   var historyOpens = 0;
   final locations = <MapHexCoordinate>[];
   var blocked = false;
+  var deferDisplay = false;
   var enabled = true;
   var textScale = 1.0;
   Locale locale = const Locale('en');
@@ -322,6 +340,7 @@ final class _Harness {
               session: session,
               player: player,
               blocked: blocked,
+              deferDisplay: deferDisplay,
               enabled: enabled,
               duration: const Duration(seconds: 2),
               readLatest: () {

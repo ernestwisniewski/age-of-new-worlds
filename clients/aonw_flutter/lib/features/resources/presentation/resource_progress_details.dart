@@ -59,14 +59,17 @@ List<ResourceDetail> _turnDetails(
   PlayerMapView player,
   AonwLocalizations l10n,
 ) => [
-  _detail(l10n, 'turn', player.turnView.number),
   (
     label: l10n.turnModeTitle,
     value: l10n.turnModeName(player.turnMode.name),
     warning: false,
   ),
-  _detail(l10n, 'submitted', player.turnView.submittedCount),
-  _detail(l10n, 'required', player.turnView.requiredSubmissionCount),
+  if (player.turnMode == MatchTurnModeView.simultaneous)
+    _detail(
+      l10n,
+      'submitted',
+      '${player.turnView.submittedCount} / ${player.turnView.requiredSubmissionCount}',
+    ),
   if (player.victory.remainingTurns case final turns?)
     _detail(l10n, 'remainingTurns', turns),
 ];

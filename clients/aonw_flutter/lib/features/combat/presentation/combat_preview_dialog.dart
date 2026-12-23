@@ -99,10 +99,13 @@ final class CombatPreviewDialog extends StatelessWidget {
     final card = preview == null
         ? null
         : CombatForecastCard(preview: preview, player: player);
-    // On very short screens the two rows of scaled buttons can occupy the
-    // entire viewport. Keep every control reachable in one scroll view.
+    // Keep the actions pinned in landscape when they fit on a single row.
+    // On narrow screens the wrapped footer can crowd out the entire forecast.
+    final scaler = MediaQuery.textScalerOf(context);
     final short =
-        bounds.maxHeight < 120 + MediaQuery.textScalerOf(context).scale(96);
+        bounds.maxHeight < 120 + scaler.scale(96) ||
+        (bounds.maxWidth < scaler.scale(300) &&
+            bounds.maxHeight < scaler.scale(280));
     final body = Padding(
       padding: const EdgeInsets.all(14),
       child: _body(context, card),
@@ -112,7 +115,12 @@ final class CombatPreviewDialog extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // The archive uses corner diamonds from 360 px including the frame.
-        _header(context, card?.subtitle(context), bounds.maxWidth >= 356),
+        _header(
+          context,
+          card?.subtitle(context),
+          !short && bounds.maxWidth >= 356,
+          short,
+        ),
         const AonwGoldDivider(),
         if (short)
           body
@@ -145,37 +153,45 @@ final class CombatPreviewDialog extends StatelessWidget {
     ],
   );
 
-  Widget _header(BuildContext context, String? subtitle, bool diamonds) =>
-      Container(
-        constraints: const BoxConstraints(minHeight: 52),
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [AonwColorTokens.surfaceDeep, AonwColorTokens.surface],
+  Widget _header(
+    BuildContext context,
+    String? subtitle,
+    bool diamonds,
+    bool scrolls,
+  ) => Container(
+    constraints: const BoxConstraints(minHeight: 52),
+    padding: EdgeInsets.symmetric(horizontal: 14, vertical: scrolls ? 6 : 0),
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [AonwColorTokens.surfaceDeep, AonwColorTokens.surface],
+      ),
+    ),
+    child: Row(
+      // Focusing the close button scrolls to its top edge on a small screen.
+      crossAxisAlignment: scrolls
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
+      children: [
+        if (diamonds) ...[_diamond(), const SizedBox(width: 10)],
+        Expanded(child: _caption(context, subtitle)),
+        IconButton(
+          key: const ValueKey('close-combat-preview'),
+          tooltip: context.aonwL10n.combatCancelAttack,
+          icon: const Icon(Icons.close),
+          style: IconButton.styleFrom(
+            foregroundColor: AonwColorTokens.brandLight,
+            hoverColor: AonwColorTokens.copper.withAlpha(60),
+            backgroundColor: Colors.transparent,
+            side: BorderSide.none,
           ),
+          onPressed: canCancel ? onCancel : null,
         ),
-        child: Row(
-          children: [
-            if (diamonds) ...[_diamond(), const SizedBox(width: 10)],
-            Expanded(child: _caption(context, subtitle)),
-            IconButton(
-              key: const ValueKey('close-combat-preview'),
-              tooltip: context.aonwL10n.combatCancelAttack,
-              icon: const Icon(Icons.close),
-              style: IconButton.styleFrom(
-                foregroundColor: AonwColorTokens.brandLight,
-                hoverColor: AonwColorTokens.copper.withAlpha(60),
-                backgroundColor: Colors.transparent,
-                side: BorderSide.none,
-              ),
-              onPressed: canCancel ? onCancel : null,
-            ),
-            if (diamonds) ...[const SizedBox(width: 6), _diamond()],
-          ],
-        ),
-      );
+        if (diamonds) ...[const SizedBox(width: 6), _diamond()],
+      ],
+    ),
+  );
 
   Widget _diamond() => Transform.rotate(
     angle: math.pi / 4,
@@ -199,7 +215,7 @@ final class CombatPreviewDialog extends StatelessWidget {
           message: subtitle,
           child: Text(
             subtitle,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: AonwTextStyles.bodySmall,
           ),

@@ -70,7 +70,7 @@ final class _OnlinePlayerTile extends StatelessWidget {
             Positioned(
               left: -5,
               top: -2,
-              child: _AvatarBadge(color: _relationColor(relation.status)),
+              child: _AvatarBadge(color: playerRelationColor(relation.status)),
             ),
         ],
       );
@@ -81,7 +81,7 @@ final class _OnlinePlayerTile extends StatelessWidget {
         const SizedBox(width: 7),
         Expanded(child: label),
         if (!own && relation != null)
-          _AvatarBadge(color: _relationColor(relation.status)),
+          _AvatarBadge(color: playerRelationColor(relation.status)),
         const SizedBox(width: 5),
         _status(own),
       ],

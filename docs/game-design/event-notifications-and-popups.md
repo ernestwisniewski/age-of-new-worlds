@@ -19,8 +19,19 @@ The [notification inbox](../../clients/aonw_flutter/lib/features/activity/applic
 manages temporary cards. Closing a card leaves the recorded event intact.
 A move can have an animation without appearing in history.
 
+While the turn number is visible, the inbox can collect events. Cards appear
+and their timers start when the number clears. The turn counter and the log
+share a single history and timeline read for the same player and revision.
+Switching to a different resource closes the history and discards late replies.
+
 ## Dialogs and hints
 
+- Keep the title and close button in view when scrolling resource or player
+  details. The player panel shows diplomatic status after contact and keeps
+  individual submission details private.
+- Show the city and both production orders before a switch. When only the
+  resource allocation changes, show the current order once and the allocation
+  changes that the engine reports.
 - Keep input in the active dialog. Block map taps, camera movement and
   shortcuts behind it. Restore focus when it closes.
 - A discovery or contact can point to disclosed information. Opening a
@@ -28,6 +39,8 @@ A move can have an animation without appearing in history.
 - [First-turn hints](../../clients/aonw_flutter/lib/features/onboarding/application/first_turn_guide_workflow.dart)
   keep progress separately for each player and session. Minimizing keeps the
   current step. Restoring a saved game should restore that player's progress.
+- Restore minimized discoveries and diplomatic notices from the hints menu.
+  Keep individual restore buttons available when that menu is unavailable.
 - Check keyboard, touch and [controller input](gamepad-controls.md). Try a
   short landscape viewport with large text. Keep confirmation and close
   actions reachable when details scroll.

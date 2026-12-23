@@ -180,12 +180,8 @@ final class _MapExitDialogState extends State<_MapExitDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  l10n.backToMenu,
-                  style: AonwTextStyles.screenTitle,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 12),
+                _heading(l10n, online),
+                const SizedBox(height: 10),
                 Text(
                   online
                       ? l10n.networkPhase(widget.connection.phase.name)
@@ -214,22 +210,58 @@ final class _MapExitDialogState extends State<_MapExitDialog> {
     );
   }
 
+  Widget _heading(AonwLocalizations l10n, bool online) => Column(
+    spacing: 6,
+    children: [
+      if (widget.controller.state case GameSessionReady(
+        :final recipient,
+      ) when !online)
+        Text(
+          l10n.turnSummary('label', recipient.turn, 0, 0),
+          key: const ValueKey('map-exit-turn'),
+          style: AonwTextStyles.brandSubtitle,
+        ),
+      Semantics(
+        header: true,
+        child: Text(
+          l10n.backToMenu,
+          style: AonwTextStyles.screenTitle,
+          textAlign: TextAlign.center,
+        ),
+      ),
+      const AonwGoldDivider(width: 168),
+    ],
+  );
+
   List<Widget> _actions(AonwLocalizations l10n, bool online) => [
     if (!online) ...[
-      FilledButton(
+      FilledButton.icon(
         key: const ValueKey('map-save-exit'),
         onPressed: _saving ? null : _save,
-        child: Text(
+        icon: Icon(
+          _saving ? Icons.hourglass_top : Icons.save_outlined,
+          size: 18,
+        ),
+        label: Text(
           _saving ? l10n.savingGame : l10n.saveAndExit,
           textAlign: TextAlign.center,
         ),
       ),
       const SizedBox(height: 8),
     ],
-    OutlinedButton(
+    OutlinedButton.icon(
       key: const ValueKey('map-exit'),
       onPressed: _saving ? null : _exit,
-      child: Text(
+      icon: Icon(online ? Icons.logout : Icons.warning_amber_rounded, size: 18),
+      style: online
+          ? null
+          : OutlinedButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.error.withAlpha(145),
+              ),
+            ),
+      label: Text(
         online ? l10n.backToMenu : l10n.exitWithoutSaving,
         textAlign: TextAlign.center,
       ),

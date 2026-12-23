@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -24,6 +22,7 @@ final class ResourceBreakdown extends StatelessWidget {
     required this.onClose,
     required this.onCity,
     this.onOpenEconomy,
+    this.turnTimeline,
     super.key,
   });
 
@@ -32,6 +31,7 @@ final class ResourceBreakdown extends StatelessWidget {
   final VoidCallback onClose;
   final ValueChanged<String>? onCity;
   final VoidCallback? onOpenEconomy;
+  final Widget? turnTimeline;
 
   Color get _accent => switch (kind) {
     ResourcePopup.resources => AonwColorTokens.resourcesAccent,
@@ -87,9 +87,16 @@ final class ResourceBreakdown extends StatelessWidget {
 
   Widget _panel(BuildContext context, bool sheet) {
     final l10n = context.aonwL10n;
-    final title = l10n.resourceText(
-      kind == ResourcePopup.science ? 'scienceTitle' : kind.name,
-    );
+    final title = switch (kind) {
+      ResourcePopup.science => l10n.resourceText('scienceTitle'),
+      ResourcePopup.turn => l10n.turnSummary(
+        'label',
+        player.turnView.number,
+        0,
+        0,
+      ),
+      _ => l10n.resourceText(kind.name),
+    };
     final accent = MediaQuery.highContrastOf(context)
         ? Theme.of(context).colorScheme.onSurface
         : _accent;
@@ -100,48 +107,58 @@ final class ResourceBreakdown extends StatelessWidget {
         container: true,
         child: AonwModalSurface(
           key: ValueKey('resource-details-${kind.name}'),
-          child: SingleChildScrollView(
-            primary: false,
-            physics: sheet
-                ? const AlwaysScrollableScrollPhysics(
-                    parent: ClampingScrollPhysics(),
-                  )
-                : null,
-            padding: const EdgeInsets.fromLTRB(12, 10, 10, 12),
-            child: _content(context, sheet, title, accent),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 10, 0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 10,
+                  children: [
+                    if (sheet) _handle(),
+                    _header(context, title, accent),
+                  ],
+                ),
+              ),
+              Flexible(
+                child: SingleChildScrollView(
+                  primary: false,
+                  physics: sheet
+                      ? const AlwaysScrollableScrollPhysics(
+                          parent: ClampingScrollPhysics(),
+                        )
+                      : null,
+                  padding: const EdgeInsets.fromLTRB(12, 8, 10, 12),
+                  child: _content(context, accent),
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _content(
-    BuildContext context,
-    bool sheet,
-    String title,
-    Color accent,
-  ) {
+  Widget _handle() => Center(
+    child: Container(
+      key: const ValueKey('resource-sheet-handle'),
+      width: 42,
+      height: 4,
+      decoration: ShapeDecoration(
+        color: AonwColorTokens.copper.withAlpha(120),
+        shape: const StadiumBorder(),
+      ),
+    ),
+  );
+
+  Widget _content(BuildContext context, Color accent) {
     final l10n = context.aonwL10n;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (sheet) ...[
-          Center(
-            child: Container(
-              key: const ValueKey('resource-sheet-handle'),
-              width: 42,
-              height: 4,
-              decoration: ShapeDecoration(
-                color: AonwColorTokens.copper.withAlpha(120),
-                shape: const StadiumBorder(),
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-        ],
-        _header(context, title, accent),
-        const SizedBox(height: 8),
         if (onOpenEconomy != null) ...[
           _economyButton(context),
           const SizedBox(height: 10),
@@ -167,6 +184,10 @@ final class ResourceBreakdown extends StatelessWidget {
               ),
           ],
         ),
+        if (kind == ResourcePopup.turn && turnTimeline != null) ...[
+          const SizedBox(height: 12),
+          turnTimeline!,
+        ],
       ],
     );
   }
@@ -242,6 +263,10 @@ final class _BreakdownSheetState extends State<_BreakdownSheet> {
     if (_offset != 0) setState(() => _offset = 0);
   }
 
+  void _pull(double delta) {
+    setState(() => _offset = (_offset + delta).clamp(0, 72).toDouble());
+  }
+
   @override
   Widget build(BuildContext context) {
     final reduced = MediaQuery.disableAnimationsOf(context);
@@ -258,7 +283,7 @@ final class _BreakdownSheetState extends State<_BreakdownSheet> {
         if (event is OverscrollNotification &&
             event.dragDetails != null &&
             event.overscroll < 0) {
-          setState(() => _offset = math.min(72, _offset - event.overscroll));
+          _pull(-event.overscroll);
         }
         return false;
       },
@@ -268,11 +293,18 @@ final class _BreakdownSheetState extends State<_BreakdownSheet> {
           if (_offset > 48) widget.onClose();
           _reset();
         },
-        child: AnimatedSlide(
-          duration: reduced ? Duration.zero : AonwMotion.snap,
-          curve: AonwMotion.enter,
-          offset: reduced ? Offset.zero : Offset(0, _offset / 420),
-          child: widget.child,
+        child: GestureDetector(
+          // The scroll view handles drags in the body. The fixed header and
+          // handle can always be pulled down, even with the body scrolled.
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onVerticalDragUpdate: (details) => _pull(details.delta.dy),
+          child: AnimatedSlide(
+            duration: reduced ? Duration.zero : AonwMotion.snap,
+            curve: AonwMotion.enter,
+            offset: reduced ? Offset.zero : Offset(0, _offset / 420),
+            child: widget.child,
+          ),
         ),
       ),
     );

@@ -186,7 +186,7 @@ final class _Avatar extends StatelessWidget {
         Positioned(
           top: -1,
           left: -1,
-          child: _AvatarBadge(color: _relationColor(relation.status)),
+          child: _AvatarBadge(color: playerRelationColor(relation.status)),
         ),
   ];
 

@@ -191,9 +191,13 @@ final class _ReadyMap extends StatelessWidget {
       if (!AonwHudFrame.reservesMenu(context))
         const Positioned.fill(child: AonwHudMapVignette()),
       const Positioned.fill(child: AonwHudTopFade()),
-      if (!controller.readOnly)
+      if (!controller.readOnly && !_blocksGameplay && !localAiTurn.inFlight)
         TurnBanner(
+          key: ObjectKey(
+            controller.clientSessionIdentity?.instance ?? controller,
+          ),
           presentation: turnPresentations.active,
+          superseded: turnPresentations.pending.isNotEmpty,
           onFinished: controller.completeTurnPresentation,
         ),
       ..._mapActions(context),

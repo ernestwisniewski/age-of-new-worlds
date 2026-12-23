@@ -110,10 +110,11 @@ void main() {
   ) async {
     final fixture = _ModalFixture(city: true);
     await fixture.pump(tester, enabled: false);
-    final choice = tester.widget<SegmentedButton<CityConquestActionView>>(
-      find.byType(SegmentedButton<CityConquestActionView>),
-    );
-    expect(choice.onSelectionChanged, isNull);
+    final destroy = find.text('Zniszcz miasto');
+    await tester.ensureVisible(destroy);
+    await tester.pumpAndSettle();
+    await tester.tap(destroy);
+    expect(fixture.choices, isEmpty);
     expect(
       tester
           .widget<TextButton>(
@@ -153,6 +154,13 @@ void main() {
       await fixture.pump(tester, size: const Size(320, 568), scale: 2);
       expect(find.text('—/10'), findsOneWidget);
       expect(find.text('—/4'), findsOneWidget);
+      final attacker = find.byKey(const ValueKey('combat-attacker-ring'));
+      final defender = find.byKey(const ValueKey('combat-defender-ring'));
+      expect(
+        tester.getTopLeft(defender).dy,
+        greaterThan(tester.getBottomLeft(attacker).dy),
+      );
+      expect(tester.getSize(attacker), const Size.square(88));
       expect(find.text('Obrażenia odwetowe: Brak'), findsOneWidget);
       expect(find.textContaining('null'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -160,6 +168,7 @@ void main() {
   );
 
   for (final size in [
+    const Size(320, 568),
     const Size(390, 844),
     const Size(667, 375),
     const Size(1440, 900),
@@ -182,6 +191,9 @@ void main() {
         await tester.tap(destroy);
         expect(fixture.choices, [CityConquestActionView.destroy]);
         expect(fixture.confirms, 0);
+        await tester.pumpAndSettle();
+        expect(find.text('ZNISZCZ MIASTO'), findsOneWidget);
+        expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
         final confirm = find.byKey(const ValueKey('confirm-combat-preview'));
         await tester.ensureVisible(confirm);
         await tester.pumpAndSettle();

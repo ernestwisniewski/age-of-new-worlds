@@ -3,8 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../design_system/widgets/aonw_hud_surface.dart';
+import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_button.dart';
+import '../../../design_system/widgets/aonw_modal_surface.dart';
+import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
+import '../../diplomacy/read_model/diplomacy_view.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../../map/read_model/player_map_view.dart';
@@ -117,77 +121,219 @@ final class _PlayerDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
+    final own = participant.id == player.actorPlayerId;
+    final relation = own ? null : player.diplomacy.relationWith(participant.id);
     return CallbackShortcuts(
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): onClose},
-      child: AonwHudSurface(
-        key: ValueKey('player-details-${participant.id}'),
-        elevation: AonwHudElevation.floating,
-        semanticLabel: participant.name,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    participant.name,
-                    style: Theme.of(context).textTheme.titleLarge,
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        child: AonwModalSurface(
+          key: ValueKey('player-details-${participant.id}'),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _header(l10n),
+              Flexible(
+                child: SingleChildScrollView(
+                  primary: false,
+                  padding: const EdgeInsets.all(AonwSpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: AonwSpacing.md,
+                    children: [
+                      _line([
+                        Text(
+                          l10n.countryName(participant.country.name),
+                          style: AonwTextStyles.bodyStrong,
+                        ),
+                        Text(
+                          l10n.participantControlName(participant.kind.name),
+                          style: AonwTextStyles.body,
+                        ),
+                      ]),
+                      if (!own)
+                        if (relation == null)
+                          Text(
+                            l10n.playerText('noContact'),
+                            style: AonwTextStyles.body,
+                          )
+                        else ...[
+                          _relation(l10n, relation),
+                          if (onDiplomacy != null) _diplomacy(context),
+                        ],
+                      _turn(l10n, own),
+                    ],
                   ),
                 ),
-                IconButton(
-                  key: const ValueKey('close-player-details'),
-                  autofocus: true,
-                  tooltip: l10n.resourceText('close'),
-                  onPressed: onClose,
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
-            const Divider(),
-            Flexible(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: _details(l10n),
-                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  List<Widget> _details(AonwLocalizations l10n) {
-    final relation = player.diplomacy.relationWith(participant.id);
-    return [
-      Text(l10n.countryName(participant.country.name)),
-      Text(l10n.participantControlName(participant.kind.name)),
-      const SizedBox(height: 12),
-      Text(playerStatus(player, participant.id, l10n)),
-      if (participant.id != player.actorPlayerId)
-        Text(
-          relation == null
-              ? l10n.playerText('noContact')
-              : l10n.presentationName(relation.status.name),
+  Widget _header(AonwLocalizations l10n) => Container(
+    padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+    decoration: BoxDecoration(
+      color: AonwColorTokens.background.withAlpha(232),
+      border: Border(
+        bottom: BorderSide(color: AonwColorTokens.copper.withAlpha(90)),
+      ),
+    ),
+    child: Row(
+      spacing: AonwSpacing.sm,
+      children: [
+        DecoratedBox(
+          decoration: ShapeDecoration(
+            color: Color(participant.colorValue),
+            shape: const CircleBorder(
+              side: BorderSide(color: AonwColorTokens.brand),
+            ),
+          ),
+          child: const SizedBox.square(dimension: 18),
         ),
-      if (onDiplomacy != null &&
-          relation != null &&
-          participant.id != player.actorPlayerId)
-        Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: OutlinedButton(
-            key: const ValueKey('player-open-diplomacy'),
-            onPressed: () => onDiplomacy!(participant.id),
-            child: Text(l10n.diplomacyText('open')),
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Tooltip(
+              message: participant.name,
+              excludeFromSemantics: true,
+              child: Text(
+                participant.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AonwTextStyles.cardTitle,
+              ),
+            ),
           ),
         ),
-      const SizedBox(height: 12),
-      Text(l10n.turnModeName(player.turnMode.name)),
-      Text(
-        '${l10n.resourceText('submitted')}: '
-        '${player.turnView.submittedCount} / ${player.turnView.requiredSubmissionCount}',
+        IconButton(
+          key: const ValueKey('close-player-details'),
+          autofocus: true,
+          tooltip: l10n.resourceText('close'),
+          onPressed: onClose,
+          style: IconButton.styleFrom(backgroundColor: Colors.transparent),
+          icon: const AonwToolbarIcon(
+            AonwToolbarIconData.close,
+            color: AonwColorTokens.textMuted,
+            size: 20,
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _line(List<Widget> children) => Wrap(
+    alignment: WrapAlignment.spaceBetween,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: AonwSpacing.sm,
+    runSpacing: AonwSpacing.xs,
+    children: children,
+  );
+
+  Widget _relation(AonwLocalizations l10n, DiplomaticRelationView relation) {
+    final color = playerRelationColor(relation.status);
+    return _line([
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        decoration: BoxDecoration(
+          color: color.withAlpha(36),
+          border: Border.all(color: color.withAlpha(128)),
+          borderRadius: BorderRadius.circular(AonwRadii.chip),
+        ),
+        child: Text(
+          l10n.presentationName(relation.status.name),
+          style: AonwTextStyles.bodyStrong,
+        ),
       ),
-    ];
+      Text(
+        l10n.diplomacyRelationScore(relation.relationScore),
+        style: AonwTextStyles.body,
+      ),
+      if (relation.statusExpiresOnTurn case final expiry?)
+        Text(l10n.diplomacyExpires(expiry), style: AonwTextStyles.bodySmall),
+    ]);
   }
+
+  Widget _diplomacy(BuildContext context) => AonwButton(
+    key: const ValueKey('player-open-diplomacy'),
+    label: context.aonwL10n.diplomacyText('open'),
+    onPressed: () => onDiplomacy!(participant.id),
+    icon: AonwToolbarIcon(
+      AonwToolbarIconData.diplomacy,
+      color: Theme.of(context).colorScheme.onPrimary,
+      size: 18,
+    ),
+  );
+
+  Widget _turn(AonwLocalizations l10n, bool own) {
+    final turn = player.turnView;
+    final required = turn.requiredSubmissionCount;
+    final simultaneous = player.turnMode == MatchTurnModeView.simultaneous;
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(6),
+        color: AonwColorTokens.background.withAlpha(126),
+        border: Border.all(color: AonwColorTokens.brand.withAlpha(60)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AonwSpacing.sm,
+        children: [
+          _line([
+            Text(
+              l10n.multiplayerTurn(turn.number),
+              style: AonwTextStyles.cardTitle,
+            ),
+            Text(
+              l10n.turnModeName(player.turnMode.name),
+              style: AonwTextStyles.bodySmall,
+            ),
+          ]),
+          _status(l10n, own),
+          if (simultaneous && !turn.outcome.isTerminal && required > 0) ...[
+            Text(
+              l10n.turnSummary(
+                'progress',
+                turn.number,
+                turn.submittedCount,
+                required,
+              ),
+              style: AonwTextStyles.bodyStrong,
+            ),
+            ExcludeSemantics(
+              child: LinearProgressIndicator(
+                value: turn.submittedCount / required,
+                color: AonwColorTokens.brand,
+                backgroundColor: AonwColorTokens.chipSurface,
+                borderRadius: BorderRadius.circular(AonwRadii.chip),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _status(AonwLocalizations l10n, bool own) => Row(
+    spacing: AonwSpacing.sm,
+    children: [
+      if (!own && !player.turnView.outcome.isTerminal)
+        const Icon(
+          Icons.lock_outline_rounded,
+          size: 14,
+          color: AonwColorTokens.textSecondary,
+        ),
+      Expanded(
+        child: Text(
+          playerStatus(player, participant.id, l10n),
+          style: AonwTextStyles.body,
+        ),
+      ),
+    ],
+  );
 }

@@ -21,6 +21,7 @@ final class ActivityNotificationHost extends StatefulWidget {
     required this.onHistory,
     required this.onFocus,
     this.blocked = false,
+    this.deferDisplay = false,
     this.enabled = true,
     this.duration = const Duration(seconds: 8),
     super.key,
@@ -32,6 +33,10 @@ final class ActivityNotificationHost extends StatefulWidget {
   final VoidCallback onHistory;
   final ValueChanged<MapHexCoordinate> onFocus;
   final bool blocked;
+
+  /// Keep collecting events while the map announces a turn. Only their
+  /// display and expiry wait for the banner to clear.
+  final bool deferDisplay;
   final bool enabled;
   final Duration duration;
 
@@ -102,7 +107,9 @@ final class _ActivityNotificationHostState
 
   @override
   Widget build(BuildContext context) {
-    if (_paused || _inbox.items.isEmpty) return const SizedBox.shrink();
+    if (_paused || widget.deferDisplay || _inbox.items.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return MapGamepadRegion(
       section: MapHudSection.globalActions,
       child: SingleChildScrollView(

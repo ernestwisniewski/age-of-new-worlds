@@ -5,6 +5,7 @@ import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/production/application/production_session_port.dart';
 import 'package:aonw_flutter/features/production/read_model/production_view.dart';
+import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,7 +24,7 @@ const _fade = ValueKey('production-change-fade');
 
 void main() {
   testWidgets(
-    'a transparent barrier blocks the catalog through the 150 ms fade',
+    'the confirmation dims and blocks the catalog through the 150 ms fade',
     (tester) async {
       final (session, _) = await _openChange(tester, settle: false);
       double opacity() =>
@@ -33,7 +34,7 @@ void main() {
       final barrier = tester
           .widgetList<ModalBarrier>(find.byType(ModalBarrier))
           .last;
-      expect(barrier.color, Colors.transparent);
+      expect(barrier.color, Colors.black54);
       expect(barrier.dismissible, isTrue);
       await tester.pump(const Duration(milliseconds: 75));
       expect(opacity(), closeTo(Curves.easeOut.transform(.5), .001));
@@ -99,6 +100,14 @@ void main() {
     tester,
   ) async {
     final (session, _) = await _openChange(tester);
+    final dialog = find.byKey(_dialog);
+    final l10n = tester.element(dialog).aonwL10n;
+    Finder inDialog(String text) =>
+        find.descendant(of: dialog, matching: find.text(text));
+    expect(inDialog('Kraków'), findsOneWidget);
+    expect(inDialog(l10n.cityContentName('workshop')), findsOneWidget);
+    expect(inDialog(l10n.cityContentName('granary')), findsOneWidget);
+    expect(inDialog(l10n.productionTurns(4)), findsNWidgets(2));
     await tester.tap(find.byKey(const ValueKey('production-change-confirm')));
     await tester.pumpAndSettle();
     expect(find.byKey(_dialog), findsNothing);

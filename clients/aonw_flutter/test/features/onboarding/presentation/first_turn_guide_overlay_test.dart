@@ -17,10 +17,67 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/localized_test_app.dart';
 import '../../../support/map_test_fixture.dart';
+import '../../diplomacy/presentation/diplomacy_fixture.dart';
 import '../../map/presentation/widgets/map_handoff_gamepad_fixture.dart';
 import '../../players/presentation/player_test_fixture.dart';
 
 void main() {
+  testWidgets('a minimized notice moves into hints when settings are ready', (
+    tester,
+  ) async {
+    final player = PlayerMapView.preview(
+      actorPlayerId: 'player-1',
+      stamp: testSessionStamp(),
+      turn: 7,
+      pendingAction: null,
+      units: [],
+      diplomacy: testDiplomacyView(),
+    );
+    final session = FakeGameSession.success(testMapScene().withPlayer(player));
+    final controller = MapPresentationController(
+      capabilities: testGameSessionCapabilities(session),
+      guideStore: _Store(),
+    );
+    final settings = ClientSettingsController.ephemeral();
+    addTearDown(settings.dispose);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      LocalizedTestApp(
+        home: ClientSettingsScope(
+          controller: settings,
+          child: Scaffold(
+            body: MapScreen(
+              controller: controller,
+              onReturnToMenu: () {},
+              onOpenSettings: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final minimize = find.byKey(const ValueKey('minimize-diplomacy-notice'));
+    final restore = find.byKey(const ValueKey('restore-diplomacy-notice'));
+    final hints = find.byKey(const ValueKey('open-map-hints'));
+    await tester.tap(minimize);
+    await tester.pumpAndSettle();
+    expect(restore.hitTestable(), findsOneWidget);
+    expect(hints, findsNothing);
+
+    await settings.load();
+    await tester.pumpAndSettle();
+    expect(restore, findsNothing);
+    expect(tester.widget<AonwHudIconButton>(hints).badgeLabel, '1');
+    await tester.tap(hints);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey(('map-hint', 'diplomacy'))));
+    await tester.pumpAndSettle();
+    expect(minimize.hitTestable(), findsOneWidget);
+    expect(restore, findsNothing);
+    expect(tester.widget<AonwHudIconButton>(hints).badgeLabel, isNull);
+    expect(session.diplomacyCommandCalls, 0);
+  });
+
   testWidgets('hints and player avatars stay tappable after rotation', (
     tester,
   ) async {

@@ -7,6 +7,7 @@ import 'package:aonw_flutter/features/production/presentation/production_change_
 import 'package:aonw_flutter/features/production/presentation/production_overlay.dart';
 import 'package:aonw_flutter/features/production/presentation/production_panel.dart';
 import 'package:aonw_flutter/features/production/read_model/production_view.dart';
+import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -143,6 +144,16 @@ void main() {
 
       await refresh(1);
       final old = await open();
+      final dialog = find.byType(ProductionChangeDialog);
+      final l10n = tester.element(dialog).aonwL10n;
+      expect(
+        find.descendant(
+          of: dialog,
+          matching: find.text(l10n.presentationName(_unit.name)),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.cityProductionChangeWarning), findsNothing);
       expect(old.released, startsWith('2 '));
       expect(old.allocated, startsWith('3 '));
       expect(old.freeAfter, contains(' · 0 '));

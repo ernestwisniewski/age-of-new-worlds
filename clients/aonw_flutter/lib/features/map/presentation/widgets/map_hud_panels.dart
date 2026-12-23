@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/widgets/aonw_hud_surface.dart';
+import '../../../activity/application/activity_state.dart';
 import '../../../activity/presentation/activity_notification_host.dart';
 import '../../../activity/presentation/activity_overlay.dart';
+import '../../../activity/presentation/activity_timeline_chart.dart';
 import '../../../activity/read_model/activity_history_view.dart';
 import '../../../audio/presentation/game_audio_actions.dart';
 import '../../../diplomacy/application/diplomacy_state.dart';
@@ -209,6 +211,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     final options = _options(optionsOpen, locked);
     final playersOpen = effectivePanel == _MapHudPanel.players;
     final players = _players(effectivePanel, locked);
+    final resources = _resources(effectivePanel, locked);
     return Stack(
       children: [
         // Keep dialogs above the return button. On the board the menu
@@ -220,11 +223,12 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
         _diplomacy(effectivePanel, locked),
         _objectives(effectivePanel, locked),
         if (!playersOpen) ?players,
-        _resources(effectivePanel, locked),
+        if (resources.open == null) resources,
         if (effectivePanel == null) ?widget.menu,
         _empire(effectivePanel, locked),
         _activity(effectivePanel, locked),
-        // On short screens the action row can cross the player heading.
+        // The horizontal action row can overlap the active panel on short screens.
+        if (resources.open != null) resources,
         if (playersOpen) ?players,
         if (optionsOpen) ?options,
         _discoveries(effectivePanel, locked),
@@ -318,18 +322,22 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
 
   void _setResource(ResourcePopup? value) {
     if (_panelsLocked) return;
+    final next = value == null ? null : _MapHudPanel.values.byName(value.name);
+    if (next == _openPanel) return;
     _leaveDiplomacyInspections();
     _leaveEmpire();
     _leaveActivity();
-    final next = value == null ? null : _MapHudPanel.values.byName(value.name);
-    if (next == _openPanel) return;
     setState(() => _openPanel = next);
+    if (value == ResourcePopup.turn) {
+      _activityCategory = null;
+      widget.controller.inspectActivity();
+    }
     context.playGameSound(
       value == null ? GameSoundCue.uiPanelClose : GameSoundCue.uiPanelOpen,
     );
   }
 
-  Widget _resources(_MapHudPanel? effectivePanel, bool locked) {
+  ResourceOverlay _resources(_MapHudPanel? effectivePanel, bool locked) {
     final open = ResourcePopup.values
         .where((kind) => kind.name == effectivePanel?.name)
         .firstOrNull;
@@ -341,6 +349,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
           ? null
           : (kind) => _setResource(open == kind ? null : kind),
       onClose: () => _setResource(null),
+      turnTimeline: open == ResourcePopup.turn ? _turnTimeline() : null,
       onCity: locked
           ? null
           : (id) {

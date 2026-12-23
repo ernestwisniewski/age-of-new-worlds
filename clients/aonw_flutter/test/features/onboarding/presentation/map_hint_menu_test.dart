@@ -64,6 +64,7 @@ void main() {
           child: AonwHudFrame(
             hasMenu: true,
             hasGuide: true,
+            hasHintMenu: true,
             child: MapGamepadNavigationScope(
               navigation: navigation,
               child: Stack(children: [if (wrap == null) menu else wrap(menu)]),
@@ -222,6 +223,10 @@ void main() {
       tester,
       find.byKey(const ValueKey('minimize-research-discovery')),
     );
+    expect(
+      find.byKey(const ValueKey('restore-research-discovery')),
+      findsNothing,
+    );
     expect(tester.widget<AonwHudIconButton>(_button).badgeLabel, '3');
     await _tap(tester, _button);
     expect(find.text('Science'), findsOneWidget);
@@ -262,6 +267,10 @@ void main() {
     await tester.pumpAndSettle();
     final minimize = find.byKey(const ValueKey('minimize-diplomacy-notice'));
     await _tap(tester, minimize);
+    expect(
+      find.byKey(const ValueKey('restore-diplomacy-notice')),
+      findsNothing,
+    );
     expect(tester.widget<AonwHudIconButton>(_button).badgeLabel, '3');
     await _tap(tester, _button);
     expect(find.text('Diplomacy'), findsOneWidget);

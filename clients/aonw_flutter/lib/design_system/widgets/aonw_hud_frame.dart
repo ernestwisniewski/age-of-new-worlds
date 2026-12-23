@@ -6,12 +6,16 @@ final class AonwHudFrame extends InheritedWidget {
   const AonwHudFrame({
     required this.hasMenu,
     required this.hasGuide,
+    this.hasHintMenu = false,
     required super.child,
     super.key,
   });
 
   final bool hasMenu;
   final bool hasGuide;
+
+  /// The rail reserves space for the guide before it can restore notices.
+  final bool hasHintMenu;
 
   static AonwHudFrame? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AonwHudFrame>();
@@ -24,5 +28,7 @@ final class AonwHudFrame extends InheritedWidget {
 
   @override
   bool updateShouldNotify(AonwHudFrame oldWidget) =>
-      hasMenu != oldWidget.hasMenu || hasGuide != oldWidget.hasGuide;
+      hasMenu != oldWidget.hasMenu ||
+      hasGuide != oldWidget.hasGuide ||
+      hasHintMenu != oldWidget.hasHintMenu;
 }

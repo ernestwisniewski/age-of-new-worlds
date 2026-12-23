@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../../../design_system/aonw_tokens.dart';
+import '../../../../design_system/widgets/aonw_gold_divider.dart';
 import '../../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../../design_system/widgets/aonw_panel.dart';
@@ -282,6 +283,21 @@ final class _MapScreenState extends State<MapScreen>
     ),
   );
 
+  Widget _hudFrame(BuildContext context, Widget child) {
+    final hasMenu =
+        widget.onReturnToMenu != null && !widget.controller.readOnly;
+    final guide = widget.controller.firstTurnGuide;
+    return AonwHudFrame(
+      hasMenu: hasMenu,
+      hasGuide: guide != null,
+      hasHintMenu:
+          hasMenu &&
+          guide?.loaded == true &&
+          ClientSettingsScope.maybeControllerOf(context)?.isLoaded == true,
+      child: child,
+    );
+  }
+
   Widget _buildState(BuildContext context, Widget? child) {
     final state = widget.controller.state;
     _applyClientSettings(context);
@@ -304,10 +320,9 @@ final class _MapScreenState extends State<MapScreen>
         :final localSave,
         :final inspection,
       ) =>
-        AonwHudFrame(
-          hasMenu: widget.onReturnToMenu != null && !widget.controller.readOnly,
-          hasGuide: widget.controller.firstTurnGuide != null,
-          child: _ReadyMap(
+        _hudFrame(
+          context,
+          _ReadyMap(
             scene: scene,
             interaction: interaction,
             turnPresentations: turnPresentations,
