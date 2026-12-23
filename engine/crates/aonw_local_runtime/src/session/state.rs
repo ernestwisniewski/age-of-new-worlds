@@ -217,16 +217,8 @@ impl Session {
     }
 
     pub(crate) fn push_replay(&mut self, entry: aonw_contracts::ReplayEntryDto) {
-        if self.records_replay {
-            let replacement = self.replay.requires_checkpoint_for(&entry).then(|| {
-                ReplayRecorder::checkpoint(
-                    self.state(),
-                    self.state_digest,
-                    self.event_offset,
-                    self.activity_checkpoint(),
-                )
-            });
-            Arc::make_mut(&mut self.replay).push_bounded(entry, replacement);
+        if self.records_replay && !Arc::make_mut(&mut self.replay).try_push(entry) {
+            self.reset_replay_checkpoint();
         }
     }
 
