@@ -23,7 +23,7 @@ endif
 CARGO ?= cargo
 DART ?= dart
 FLUTTER ?= flutter
-SERVERPOD_CLI ?= $(DART) pub global run serverpod_cli:serverpod_cli
+SERVERPOD_CLI ?= $(DART) pub global run serverpod_cli:serverpod_cli --no-analytics
 COMPOSE ?= docker compose
 RUST_WORKSPACE ?= engine
 FLUTTER_CLIENT ?= clients/aonw_flutter

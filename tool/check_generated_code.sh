@@ -5,7 +5,7 @@ export LC_ALL=C
 export TZ=UTC
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-read -r -a serverpod_command <<<"${SERVERPOD_CLI:-dart pub global run serverpod_cli:serverpod_cli}"
+read -r -a serverpod_command <<<"${SERVERPOD_CLI:-dart pub global run serverpod_cli:serverpod_cli --no-analytics}"
 if [[ "${#serverpod_command[@]}" -eq 0 ]]; then
   echo "SERVERPOD_CLI must name a Serverpod command." >&2
   exit 1
