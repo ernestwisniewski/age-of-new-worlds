@@ -242,5 +242,64 @@ all nine time limits in each of these runs.
 
 These are local diagnostics on macOS 26.7.3. The strict check could not
 read the hardware probes. All nine signature differences from the August
-policy predate these changes. Review those differences and run the strict
-check on the reference host before qualifying a release.
+policy predate these changes. The review below covers the differences.
+The strict check on the reference host is still required.
+
+### Review of the nine runtime signatures
+
+We ran each selected operation once in isolated builds at `5268854b`,
+`0ec4acdd` and `0f907d62`. Each build reproduced its own portable
+signatures and payload sizes for all nine workloads. The August build
+also reproduced every signature in the original runtime policy. These
+runs captured responses and saves for comparison. They supplied no timing data.
+
+**Client responses.** We compared the five decoded JSON responses at
+client API versions 7, 24 and 55. Apart from `apiVersion` and the state
+digest, every field shared across versions kept its value. This includes
+the accepted move, combat events and combat evidence. The following sizes
+are UTF-8 bytes for 512 units on 1,200 tiles.
+
+| Operation | API 7 | API 24 | API 55 | Changes to the response |
+| --- | ---: | ---: | ---: | --- |
+| Combat | 2,622 | 3,340 | 3,526 | More unit and patch fields, victory progress and action flags |
+| Dispatch | 1,439 | 1,566 | 1,648 | Turn mode, unit and patch fields, action flags |
+| Reachable tiles | 784 | 836 | 807 | Two targeting flags added, later replaced by `hasQueuedPath` |
+| Logistics | 495 | 496 | 607 | Movement scale and merchant availability |
+| Worker options | 496 | 497 | 831 | Reasons for blocked improvements and road construction forecast |
+
+**Direct commands.** A command signature combines acceptance, revision
+and one byte of the state digest. We also compared all 12 decoded saves.
+Every move at 1, 64 and 512 units advanced to revision 1. Unit 0 moved
+from `(0,0)` to `(1,0)` with eight movement units left. Timeout settlement
+reached revision 2, recorded one timeout for player 2 and awarded player
+1 a conquest victory in all three builds.
+
+The September state included turn mode and an empty resignation list.
+Commit `077bbcec` fixed a negative cost for players without cities. This
+changed both players' net stability after timeout from 11 to 9, the only
+change in an existing gameplay value. From September to December the
+entire timeout state and digest stayed identical. The three scenario-based
+moves gained an empty city founding history (`669a3d90`). The hand-built
+timeout state still had no recorded founding history. The save format,
+behavior identifier and activity history also evolved independently of
+the benchmark inputs.
+
+The [runtime check](performance-benchmarks.md#engine) now reads signatures
+from the reviewed portable baseline. All nine sets of numerical limits,
+the sample count and the reference host remain unchanged.
+
+### Verification after the policy change
+
+At `de3f9d56`, all 300 portable workloads produced the same signatures,
+sample counts, allocation counts, byte totals and work counters as the
+merged allocation changes. The runtime benchmark also checked each of
+the 20 measured samples for signature and payload drift.
+
+After compilation, three fresh diagnostic runs on macOS 26.7.3 met every
+numerical limit for all nine workloads. The highest p95 across those
+runs was 660.7 µs for JSON combat, 471.1 µs for direct dispatch with
+512 units and 1,583.2 µs for timeout settlement. The only reported
+differences were the OS version and three unavailable hardware fields
+(model, processor and memory). The strict check failed before measuring
+because it could not read `hw.memsize`. Release verification remains
+pending on the reference Mac.
