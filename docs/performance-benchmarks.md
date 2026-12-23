@@ -51,6 +51,12 @@ separately. A smaller decoded atlas can still leave total memory above budget.
   and unit identities. Combat must retain the original visibility boundaries.
   Closing the map must release its atlases.
 
+Check `shaderFiltersSupported` in the Flame environment and the full HUD
+report when comparing renderers. The HUD also records `fogMaskBuilds` after
+the first sample. A value of zero calls for checking whether the map used
+the fallback paths instead of the fog shader. The native zoom suite compares
+projected pixels with picking at 1× and 2× after a viewport resize.
+
 Keep the macOS window visible and focused. Each sample checks both
 conditions before warm-up and after its last timed frame. Run the two
 checks separately on an idle machine. Each of the 12 warm-up and 60 timed

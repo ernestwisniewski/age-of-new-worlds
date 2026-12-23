@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show ImageFilter;
 
 import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_hud_panels.dart';
@@ -56,7 +57,11 @@ void main() {
         timedFrames: 60,
       );
       host.game.setContinuousRendering(false);
-      final report = <String, Object?>{'frameTimes': timings};
+      final report = <String, Object?>{
+        'frameTimes': timings,
+        'shaderFiltersSupported': ImageFilter.isShaderFilterSupported,
+        'fogMaskBuilds': host.game.world.fogLayer.debugMaskBuilds,
+      };
       binding.reportData ??= <String, dynamic>{};
       binding.reportData!['fullHudPerformance'] = report;
       _expectBudget(timings);

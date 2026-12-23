@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show ImageFilter;
 
 import 'package:aonw_flutter/features/map/presentation/map_render_snapshot.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
@@ -20,6 +21,7 @@ Map<String, Object?> recordGameplayPerformance(
       'operatingSystem': Platform.operatingSystemVersion,
       'dart': Platform.version,
       'buildMode': performanceBuildMode,
+      'shaderFiltersSupported': ImageFilter.isShaderFilterSupported,
       'flame': '1.38.0',
     },
     'workload': {
