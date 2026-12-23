@@ -29,6 +29,7 @@ import 'support/unit_work_presentation_probe.dart';
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.benchmarkLive;
+  setUpAll(preparePerformanceWindow);
 
   testWidgets('keeps the production Flame workload within its budget', (
     tester,
@@ -103,7 +104,7 @@ void main() {
     expect(missedRaster, 0);
     expect(rssDelta, lessThanOrEqualTo(192 * 1024 * 1024));
 
-    recordGameplayPerformance(
+    binding.reportData!['flameGameplay'] = recordGameplayPerformance(
       game,
       frameTimes,
       startupMicros: startup.elapsedMicroseconds,
@@ -142,7 +143,9 @@ void main() {
     await _measureActiveEffects(binding, tester, game, snapshot, rssBefore);
 
     await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
+    // A zero-duration pump under benchmarkLive can finish before unmount.
+    await binding.endOfFrame.timeout(const Duration(seconds: 5));
+    expect(game.debugDisposed, isTrue);
     expect(SpriteFrames.debugAtlasBytes, isEmpty);
     binding.reportData!['spriteAtlasesReleasedOnUnmount'] = true;
   });

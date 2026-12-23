@@ -26,7 +26,7 @@ Future<void> measureCombatFeedback(
   // throughout profiling without changing the renderer or its particle count.
   game.setEffectPlaybackSpeed(0.1);
   for (var index = 0; index < 4; index++) {
-    game.replaceScene(_combatSnapshot(snapshot, index));
+    game.replaceScene(combatPerformanceSnapshot(snapshot, index));
   }
   final effects = game.world.effectHost;
   expect(effects.debugActiveCombatEffectCount, 4);
@@ -64,6 +64,7 @@ Future<void> measureCombatFeedback(
       'cities': 40,
       'improvements': 120,
       'roads': 120,
+      'fog': game.world.fogLayer.isVisible,
       'concurrentCombats': 4,
       'damageLabels': 8,
       'particles': 136,
@@ -87,6 +88,7 @@ Future<void> measureCombatFeedback(
     },
   };
   // Stable marker for the reviewed record; thresholds match the scene gate.
+  binding.reportData!['flameCombat'] = record;
   // ignore: avoid_print
   print('AONW_FLAME_COMBAT_BASELINE ${jsonEncode(record)}');
   expect(
@@ -102,28 +104,39 @@ Future<void> measureCombatFeedback(
   expect(rssDelta, lessThanOrEqualTo(192 * 1024 * 1024));
 }
 
-MapRenderSnapshot _combatSnapshot(MapRenderSnapshot source, int index) {
-  final attacker = source.player.units[index * 2];
-  final city = source.player.cities[index * 2 + 1];
+MapRenderSnapshot combatPerformanceSnapshot(
+  MapRenderSnapshot source,
+  int index,
+) {
+  final player = source.player;
+  final attacker = player.units[index * 2];
+  final city = player.cities[index * 2 + 1];
   final revision = index + 1;
   final stamp = SessionStampView(
     revision: revision,
     stateDigest: '$revision'.padLeft(64, 'd'),
-    mapHash: source.player.stamp.mapHash,
-    rulesetHash: source.player.stamp.rulesetHash,
+    mapHash: player.stamp.mapHash,
+    rulesetHash: player.stamp.rulesetHash,
   );
   return MapRenderSnapshot(
     map: source.map,
     reference: source.reference,
-    player: PlayerMapView.preview(
-      actorPlayerId: source.player.actorPlayerId,
+    player: PlayerMapView(
+      actorPlayerId: player.actorPlayerId,
       stamp: stamp,
-      turn: 1,
-      pendingAction: null,
-      units: source.player.units,
-      cities: source.player.cities,
-      fieldImprovements: source.player.fieldImprovements,
-      roads: source.player.roads,
+      turnMode: player.turnMode,
+      participants: player.participants,
+      fog: player.fog,
+      economy: player.economy,
+      research: player.research,
+      victory: player.victory,
+      turnView: player.turnView,
+      diplomacy: player.diplomacy,
+      units: player.units,
+      cities: player.cities,
+      artifacts: player.artifacts,
+      fieldImprovements: player.fieldImprovements,
+      roads: player.roads,
     ),
     interaction: MapInteractionState(
       viewMode: source.interaction.viewMode,

@@ -1,5 +1,6 @@
 #include "../../Flutter/Flutter-Release.xcconfig"
 #include "Warnings.xcconfig"
 
-// The shipped client is qualified as a thin Apple Silicon artifact.
+// Flutter's prepare step reads ARCHS before Xcode applies exclusions.
+ARCHS = arm64
 EXCLUDED_ARCHS = x86_64

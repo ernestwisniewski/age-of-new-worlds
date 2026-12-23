@@ -1,12 +1,16 @@
 # macOS release
 
-The native target is macOS on Apple Silicon. See the [browser guide](../../../docs/web.md)
+The native target is macOS 12 or later on Apple Silicon. See the [browser guide](../../../docs/web.md)
 for the web bundle. Use the [pinned SDKs](../../../docs/README.md#run-the-game)
 and a full Xcode installation.
 
 ## Build and test
 
 Run from the repository root. Substitute the next build number for `1`.
+
+Profile and Release both target arm64. Keep the Xcode project and CocoaPods
+deployment targets in sync. Flutter prepares the engine framework using
+`ARCHS` before Xcode applies `EXCLUDED_ARCHS`.
 
 ```sh
 make flutter-client-release-check \

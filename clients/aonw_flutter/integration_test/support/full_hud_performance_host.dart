@@ -86,6 +86,8 @@ final class FullHudPerformanceHost {
         autoLoad: false,
         flameGameFactory: () => game,
         onOpenSettings: () {},
+        // Keep the production exit dialog reachable in the macOS AOT build.
+        onReturnToMenu: () {},
       ),
     ),
   );

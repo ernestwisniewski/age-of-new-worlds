@@ -11,6 +11,7 @@ Future<Map<String, dynamic>> measureFullHudHover(
   final sceneWrites = world.debugSceneWriteCount;
   final tileWrites = world.tileDetailsLayer.debugCacheUpdateCount;
   final firstUnit = world.unitLayer.debugComponentForUnit('performance-unit-0');
+  expect(firstUnit, isNotNull);
   var index = 0;
   final timings = await measureActiveFrameTimings(
     tester,

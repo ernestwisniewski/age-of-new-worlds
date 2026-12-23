@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Negative fixtures for the pinned engine runtime-performance gate."""
+"""Exercise diagnostic reports and the pinned engine runtime-performance gate."""
 
 from __future__ import annotations
 
 import csv
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -103,23 +104,29 @@ class Fixture:
             writer.writeheader()
             writer.writerow(self.row)
 
-    def run(self) -> subprocess.CompletedProcess[str]:
+    def run(
+        self, mode: str = "check", *, probe_host: bool = False, run_bench: bool = False
+    ) -> subprocess.CompletedProcess[str]:
+        # Restrict host probes to commands in the fixture, independent of the test host.
+        environment_args = (
+            [] if probe_host else ["--environment-json", str(self.environment_path)]
+        )
+        benchmark_args = [] if run_bench else ["--benchmark-csv", str(self.csv_path)]
         return subprocess.run(
             [
                 sys.executable,
                 str(CHECKER),
-                "check",
+                mode,
                 "--repo-root",
                 str(REPO_ROOT),
                 "--policy",
                 str(self.policy_path),
-                "--benchmark-csv",
-                str(self.csv_path),
-                "--environment-json",
-                str(self.environment_path),
+                *benchmark_args,
+                *environment_args,
                 "--report",
                 str(self.report_path),
             ],
+            env={**os.environ, "PATH": str(self.root)} if probe_host else None,
             capture_output=True,
             text=True,
             check=False,
@@ -136,6 +143,67 @@ def expect_rejection(
     if result.returncode == 0:
         raise RuntimeError(f"runtime performance checker accepted {label}")
     print(f"Runtime performance checker rejected {label}.")
+
+
+def check_diagnostics(fixture: Fixture) -> None:
+    fixture.reset()
+    result = fixture.run("report")
+    if result.returncode:
+        raise RuntimeError(f"baseline report failed: {result.stderr}")
+    baseline = json.loads(fixture.report_path.read_text(encoding="utf-8"))
+    if baseline["differences"] or baseline["environmentErrors"]:
+        raise RuntimeError("baseline report produced unexpected differences")
+
+    sysctl = fixture.root / "sysctl"
+    sysctl.write_text("#!/bin/sh\necho 'access denied' >&2\nexit 1\n", encoding="utf-8")
+    sysctl.chmod(0o700)
+    uname = fixture.root / "uname"
+    uname.write_text("#!/bin/sh\necho arm64\n", encoding="utf-8")
+    uname.chmod(0o700)
+
+    fixture.row.update(
+        signature="0000000000000002", allocations="11", p95_ns="101", iterations="19"
+    )
+    budgets = fixture.policy["budgets"]
+    budgets["runtime_dispatch_accepted/1200/64"] = budgets["runtime_dispatch_accepted/1200/1"]
+    fixture.write()
+    result = fixture.run("report", probe_host=True)
+    if result.returncode or "No release check performed" not in result.stdout:
+        raise RuntimeError(f"diagnostic report failed: {result.stderr}")
+    report = json.loads(fixture.report_path.read_text(encoding="utf-8"))
+    if (
+        report["diagnosticOnly"] is not True
+        or report["environment"]["memoryBytes"] is not None
+        or "access denied" not in report["environmentErrors"]["memoryBytes"]
+        or report["environment"]["architecture"] != "arm64"
+    ):
+        raise RuntimeError("incorrect diagnostic host identity")
+    for reason in (
+        "pinned environment differs for memoryBytes",
+        "sample count differs",
+        "result signature differs",
+        "allocations budget exceeded",
+        "p95Ns budget exceeded",
+        "required performance workload is missing",
+    ):
+        if not any(
+            reason in message and message in result.stdout for message in report["differences"]
+        ):
+            raise RuntimeError(f"diagnostic report omitted {reason}")
+
+    fixture.reset()
+    result = fixture.run(probe_host=True)
+    if not result.returncode or "access denied" not in result.stderr:
+        raise RuntimeError("pinned check ignored a failed hardware probe")
+    fixture.row["p95_ns"] = "invalid"
+    fixture.write()
+    result = fixture.run("report", probe_host=True)
+    if not result.returncode or "must be an unsigned integer" not in result.stderr:
+        raise RuntimeError("diagnostic report ignored a malformed benchmark")
+    result = fixture.run("report", probe_host=True, run_bench=True)
+    if not result.returncode or "engine runtime benchmark failed" not in result.stderr:
+        raise RuntimeError("diagnostic report ignored a missing benchmark executable")
+    print("Runtime performance diagnostics preserved probe and measurement failures.")
 
 
 def main() -> None:
@@ -191,6 +259,7 @@ def main() -> None:
                 {"hardwareModel": "different-model"}
             ),
         )
+        check_diagnostics(fixture)
     finally:
         fixture.close()
     print("Engine runtime performance negative tests passed.")

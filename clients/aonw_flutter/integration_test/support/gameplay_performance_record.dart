@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'performance_environment.dart';
 
-void recordGameplayPerformance(
+Map<String, Object?> recordGameplayPerformance(
   AonwFlameGame game,
   Map<String, dynamic> frameTimes, {
   required int startupMicros,
@@ -64,6 +64,7 @@ void recordGameplayPerformance(
   // Stable marker copied into the reviewed Flame performance record.
   // ignore: avoid_print
   print('AONW_FLAME_GAMEPLAY_BASELINE ${jsonEncode(record)}');
+  return record;
 }
 
 /// Prevents a device run from measuring asset-loading fallbacks as the scene.
