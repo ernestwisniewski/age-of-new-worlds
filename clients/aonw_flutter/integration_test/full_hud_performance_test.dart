@@ -20,6 +20,7 @@ import 'support/performance_shell.dart';
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.benchmarkLive;
+  setUpAll(preparePerformanceWindow);
   testWidgets(
     '40x30 production MapScreen with fog and HUD stays within budget',
     (tester) async {
@@ -38,10 +39,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(MapHudPanels), findsOneWidget);
       expect(find.byType(ResourceStrip), findsOneWidget);
-      expect(host.scene.player.fog.enabled, isTrue);
-      expect(host.game.world.unitLayer.debugUnitCount, 120);
-      expect(host.game.world.cityLayer.debugCityCount, 40);
-      expectGameplayLayers(host.game.world);
+      expect(find.byKey(const ValueKey('map-menu')), findsOneWidget);
+      _expectHudScene(host.game.world);
       await tester.runAsync(
         () => waitForPerformanceSprites(host.game, host.snapshot),
       );
@@ -91,6 +90,7 @@ void main() {
         host.snapshot,
         rssBefore: rssBefore,
       );
+      _expectHudScene(host.game.world);
       expect(find.byType(MapHudPanels), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
@@ -99,6 +99,17 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+}
+
+void _expectHudScene(AonwWorld world) {
+  expectGameplayLayers(world);
+  expect(world.unitLayer.debugUnitCount, 120);
+  expect(world.cityLayer.debugCityCount, 40);
+  expect(world.workerInfrastructureLayer.debugImprovementCount, 120);
+  expect(world.workerInfrastructureLayer.debugRoadCount, 120);
+  expect(world.fogLayer.isVisible, isTrue);
+  expect(world.fogLayer.debugHiddenHexCount, 200);
+  expect(world.fogLayer.debugDiscoveredHexCount, 200);
 }
 
 void _expectBudget(Map<String, dynamic> timings) {

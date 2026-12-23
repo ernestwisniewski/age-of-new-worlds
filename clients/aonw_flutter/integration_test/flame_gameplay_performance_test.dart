@@ -29,6 +29,7 @@ import 'support/unit_work_presentation_probe.dart';
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.benchmarkLive;
+  setUpAll(preparePerformanceWindow);
 
   testWidgets('keeps the production Flame workload within its budget', (
     tester,
@@ -103,7 +104,7 @@ void main() {
     expect(missedRaster, 0);
     expect(rssDelta, lessThanOrEqualTo(192 * 1024 * 1024));
 
-    recordGameplayPerformance(
+    binding.reportData!['flameGameplay'] = recordGameplayPerformance(
       game,
       frameTimes,
       startupMicros: startup.elapsedMicroseconds,

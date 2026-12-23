@@ -44,12 +44,23 @@ separately. A smaller decoded atlas can still leave total memory above budget.
 
 - The [renderer test](../clients/aonw_flutter/integration_test/flame_gameplay_performance_test.dart)
   exercises sprites, routes, combat, production, clouds and camera movement.
-  Keep the application active and record any scenarios skipped after a failure.
 - The [full HUD test](../clients/aonw_flutter/integration_test/full_hud_performance_test.dart)
   mounts the production map screen with a fixed player view, fog, controls
-  and effects. Hover should preserve cached geometry and unit identities.
+  and effects. Keep the exit menu available so the Profile build includes
+  the same dialog path as the game. Hover should preserve cached geometry
+  and unit identities. Combat must retain the original visibility boundaries.
   Closing the map must release its atlases.
 
-Both checks run during release qualification. Record failures separately.
+Keep the macOS window visible and focused. Each sample checks both
+conditions before warm-up and after its last timed frame. Run the two
+checks separately on an idle machine. Flutter counts build and raster
+times over 16 ms as misses. Both counts must be zero, and each p99 must
+stay at or below 16.667 ms.
+
+Successful runs write `flame_gameplay_performance.json` and
+`full_hud_performance.json` under `clients/aonw_flutter/build/`. Set
+`FLUTTER_TEST_OUTPUTS_DIR` to a new absolute directory for each run to
+keep earlier measurements. Both checks run during release qualification.
+Record failures and any skipped scenarios separately.
 Also exercise a real map with repeated zoom, camera travel and reopening.
 See [end-to-end tests](critical-e2e.md) for native gameplay coverage.
