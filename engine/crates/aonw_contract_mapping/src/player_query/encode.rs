@@ -210,7 +210,8 @@ pub(super) const fn yield_value(value: YieldValue) -> YieldValueDto {
 pub fn encode_worker_options(stamp: SessionStamp, options: &WorkerOptions) -> ClientQueryResultDto {
     // Keep the first occurrence of each reason and ruleset order within each group.
     let mut blocked_improvements: Vec<BlockedWorkerImprovementDto> = Vec::new();
-    for option in options.blocked_improvements() {
+    let blocked = options.blocked_improvements();
+    for (index, option) in blocked.iter().enumerate() {
         let reason = worker_blocker(option.reason);
         let kind = encode_improvement(option.kind);
         if let Some(group) = blocked_improvements
@@ -219,9 +220,12 @@ pub fn encode_worker_options(stamp: SessionStamp, options: &WorkerOptions) -> Cl
         {
             group.improvements.push(kind);
         } else {
+            // A single blocker often covers every remaining improvement.
+            let mut improvements = Vec::with_capacity(blocked.len() - index);
+            improvements.push(kind);
             blocked_improvements.push(BlockedWorkerImprovementDto {
                 reason,
-                improvements: vec![kind],
+                improvements,
             });
         }
     }

@@ -155,10 +155,15 @@ pub(crate) fn query_options(
     validate_revision(state, query.expected_revision())?;
     let unit = controlled_worker(state, context, query.unit_id())?;
     let mut improvements = Vec::new();
-    let mut blocked = Vec::new();
     let disclose = unit.kind() == UnitKind::Worker
         && context.visibility_at(unit.position()) == FogVisibility::Visible;
     let balance = context.ruleset().worker();
+    // Outside a city all definitions are blocked by the same requirement.
+    let mut blocked = Vec::with_capacity(if disclose {
+        balance.improvements().len()
+    } else {
+        0
+    });
     let mut best = None;
     for &definition in balance.improvements() {
         let kind = definition.kind();
