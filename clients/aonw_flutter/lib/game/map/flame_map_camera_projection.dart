@@ -15,12 +15,10 @@ extension FlameMapCameraProjection on FlameMapCameraController {
     );
   }
 
-  Rect get cinematicClipBounds => _cinematicProjection.clipBounds;
+  MapCinematicProjection? get cinematicProjection =>
+      _cinematicEnabled ? _cinematicProjection : null;
 
   bool get cinematicEnabled => _cinematicEnabled;
-
-  Float64List? get cinematicMatrix =>
-      _cinematicEnabled ? _cinematicProjection.matrix : null;
 
   bool setCinematicEnabled(bool enabled) {
     if (_cinematicEnabled == enabled) return false;

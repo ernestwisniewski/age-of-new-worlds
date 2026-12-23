@@ -1,7 +1,6 @@
-import 'dart:typed_data';
+import 'dart:ui' show Canvas, FilterQuality, ImageFilter, Offset, Paint, Rect;
 
-import 'dart:ui' show Offset, Rect;
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart' show Matrix4, MatrixUtils;
 
 import '../../features/map/presentation/geometry/odd_q_flat_top_geometry.dart';
@@ -16,6 +15,7 @@ final class MapCinematicProjection {
 
   Matrix4 _forward = Matrix4.identity();
   Matrix4 _inverse = Matrix4.identity();
+  Paint? _layerPaint;
 
   Float64List get matrix => _forward.storage;
 
@@ -52,6 +52,31 @@ final class MapCinematicProjection {
       1 + strength,
     );
     _inverse = Matrix4.inverted(_forward);
+    _layerPaint = null;
+  }
+
+  void paint(Canvas canvas, void Function(Canvas) paintMap) {
+    final depth = canvas.getSaveCount();
+    canvas
+      ..save()
+      ..clipRect(_clipBounds, doAntiAlias: false);
+    try {
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.macOS) {
+        // Keep the map's usual affine paint paths on macOS. Apply perspective
+        // once to the whole viewport, including the receding top edge.
+        _layerPaint ??= Paint()
+          ..imageFilter = ImageFilter.matrix(
+            matrix,
+            filterQuality: FilterQuality.low,
+          );
+        canvas.saveLayer(Rect.fromLTWH(0, 0, _width, _height), _layerPaint!);
+      } else {
+        canvas.transform(matrix);
+      }
+      paintMap(canvas);
+    } finally {
+      canvas.restoreToCount(depth);
+    }
   }
 
   AonwPoint project(AonwPoint point) => _transform(_forward, point);

@@ -318,20 +318,12 @@ base class AonwFlameGame extends FlameGame<AonwWorld>
 
   @override
   void render(Canvas canvas) {
-    final matrix = mapCamera.cinematicMatrix;
-    if (matrix == null) {
+    final projection = mapCamera.cinematicProjection;
+    if (projection == null) {
       super.render(canvas);
       return;
     }
-    canvas
-      ..save()
-      ..clipRect(mapCamera.cinematicClipBounds, doAntiAlias: false)
-      ..transform(matrix);
-    try {
-      super.render(canvas);
-    } finally {
-      canvas.restore();
-    }
+    projection.paint(canvas, super.render);
   }
 
   @override
