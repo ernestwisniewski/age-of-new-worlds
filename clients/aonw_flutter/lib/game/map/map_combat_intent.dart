@@ -1,7 +1,9 @@
 part of 'map_effect_host.dart';
 
 final class _ActiveCombatIntent {
-  final feedback = MapCombatFeedback();
+  _ActiveCombatIntent(this.feedback);
+
+  final MapCombatFeedback feedback;
   MapUnitCombatPresentation? markers;
   int revision = -1;
   var active = false;

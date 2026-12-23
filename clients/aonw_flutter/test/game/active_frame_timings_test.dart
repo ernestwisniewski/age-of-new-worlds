@@ -20,6 +20,55 @@ void main() {
     expect(summary['frame_count'], 3);
     expect(summary['worst_frame_rasterizer_time_millis'], 44);
     expect(summary['missed_frame_rasterizer_budget_count'], 1);
+    expect(summary['warmup_frame_misses'], [
+      {
+        'frame': 1,
+        'vsync_offset_micros': 10,
+        'build_micros': 0,
+        'raster_micros': 389000,
+      },
+      {
+        'frame': 2,
+        'vsync_offset_micros': 20,
+        'build_micros': 0,
+        'raster_micros': 92000,
+      },
+    ]);
+    expect(summary['frame_misses'], [
+      {
+        'frame': 3,
+        'vsync_offset_micros': 30,
+        'build_micros': 0,
+        'raster_micros': 44000,
+      },
+    ]);
+  });
+
+  test('a slow build and raster share a single diagnostic entry', () {
+    final summary = _summary([
+      _frame(20, 16),
+      _frame(30, 1),
+      _frame(40, 4, buildMillis: 17),
+      _frame(50, 20, buildMillis: 18),
+      _frame(60, 16, buildMillis: 16),
+    ]);
+    expect(summary['warmup_frame_misses'], isEmpty);
+    expect(summary['missed_frame_build_budget_count'], 2);
+    expect(summary['missed_frame_rasterizer_budget_count'], 1);
+    expect(summary['frame_misses'], [
+      {
+        'frame': 1,
+        'vsync_offset_micros': 10,
+        'build_micros': 17000,
+        'raster_micros': 4000,
+      },
+      {
+        'frame': 2,
+        'vsync_offset_micros': 20,
+        'build_micros': 18000,
+        'raster_micros': 20000,
+      },
+    ]);
   });
 
   test('elapsed time cannot replace a missing warm-up frame', () {
@@ -64,13 +113,14 @@ Map<String, dynamic> _summary(List<FrameTiming> timings) =>
       timedFrames: 2,
     );
 
-FrameTiming _frame(int vsync, int rasterMillis) {
-  final finish = vsync + rasterMillis * 1000;
+FrameTiming _frame(int vsync, int rasterMillis, {int buildMillis = 0}) {
+  final built = vsync + buildMillis * 1000;
+  final finish = built + rasterMillis * 1000;
   return FrameTiming(
     vsyncStart: vsync,
     buildStart: vsync,
-    buildFinish: vsync,
-    rasterStart: vsync,
+    buildFinish: built,
+    rasterStart: built,
     rasterFinish: finish,
     rasterFinishWallTime: finish,
   );

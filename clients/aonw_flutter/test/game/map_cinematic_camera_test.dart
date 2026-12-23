@@ -107,7 +107,7 @@ void main() {
       final updates = game.mapCamera.debugTransformUpdateCount;
       game.update(1);
       game.setCinematicCamera(false);
-      expect(game.mapCamera.cinematicMatrix, isNull);
+      expect(game.mapCamera.cinematicProjection, isNull);
       expect(game.mapCamera.debugTransformUpdateCount, updates);
       expect(game.world.debugStaticRenderCache, same(cache));
     },

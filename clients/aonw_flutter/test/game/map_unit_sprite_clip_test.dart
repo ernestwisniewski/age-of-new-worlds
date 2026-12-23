@@ -12,6 +12,30 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('only inset poses skip the cell clip at the current zoom', () async {
+    final sprite = MapUnitSpriteAnimation(
+      kind: VisibleUnitKind.commander,
+      onLoaded: () {},
+    );
+    addTearDown(sprite.dispose);
+    await sprite.load();
+    final metrics = MapSpriteCatalog.unitMetrics(VisibleUnitKind.commander);
+    final cell = ui.Rect.fromLTWH(0, 0, metrics.width, metrics.height);
+    List<Symbol> commands(double zoom) {
+      final canvas = TestRecordingCanvas();
+      sprite.paint(canvas, cell, zoom: zoom);
+      expect(canvas.getSaveCount(), 0);
+      return canvas.invocations
+          .map((call) => call.invocation.memberName)
+          .toList();
+    }
+
+    expect(commands(1), [#drawImageRect]);
+    expect(commands(0.2), contains(#clipRect));
+    sprite.advance(sprite.frameDuration);
+    expect(commands(1), contains(#clipRect));
+  });
+
   test(
     'sprite painting preserves authored clipping through zoom and mirroring',
     () async {
@@ -64,7 +88,7 @@ Future<void> _compareFrames(
   ui.Size size,
 ) async {
   for (var frame = 0; frame < 6; frame++) {
-    for (final zoom in [0.2, 1.0, 5.0]) {
+    for (final zoom in [0.2, 0.75, 1.0, 1.25, 5.0]) {
       final actual = await _render(
         sprite,
         adjustments,
@@ -105,9 +129,9 @@ Future<Uint8List> _render(
   required bool reference,
 }) async {
   final recorder = ui.PictureRecorder();
-  final canvas = ui.Canvas(recorder)
-    ..translate(10, 10)
-    ..scale(zoom);
+  final canvas = ui.Canvas(recorder)..translate(10, 10);
+  if (zoom == 0.75 || zoom == 1.25) canvas.translate(0.375, 0.625);
+  canvas.scale(zoom);
   final destination = ui.Offset.zero & size;
   if (reference) {
     final frame = sprite.frame!;
@@ -132,7 +156,7 @@ Future<Uint8List> _render(
         ui.Paint()..filterQuality = ui.FilterQuality.medium,
       );
   } else {
-    sprite.paint(canvas, destination);
+    sprite.paint(canvas, destination, zoom: zoom);
   }
   final picture = recorder.endRecording();
   final image = await picture.toImage(

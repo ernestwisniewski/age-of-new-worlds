@@ -51,6 +51,12 @@ separately. A smaller decoded atlas can still leave total memory above budget.
   and unit identities. Combat must retain the original visibility boundaries.
   Closing the map must release its atlases.
 
+Check `shaderFiltersSupported` in the Flame environment and the full HUD
+report when comparing renderers. The HUD also records `fogMaskBuilds` after
+the first sample. A value of zero calls for checking whether the map used
+the fallback paths instead of the fog shader. The native zoom suite compares
+projected pixels with picking at 1× and 2× after a viewport resize.
+
 Keep the macOS window visible and focused. Each sample checks both
 conditions before warm-up and after its last timed frame. Run the two
 checks separately on an idle machine. Each of the 12 warm-up and 60 timed
@@ -60,11 +66,20 @@ It includes every frame in the timed interval, through the final raster.
 Flutter counts build and raster times over 16 ms as misses. Both counts
 must be zero, and each p99 must stay at or below 16.667 ms.
 
+Use `warmup_frame_misses` and `frame_misses` to locate slow frames in each
+interval. The first frame is numbered 1. Each entry gives the vsync offset
+from the interval start and the build and raster durations in microseconds.
+A frame that exceeds both budgets appears once in the list and increments
+both counters in the Flutter summary.
+
 Successful runs write `flame_gameplay_performance.json` and
 `full_hud_performance.json` under `clients/aonw_flutter/build/`. Set
 `FLUTTER_TEST_OUTPUTS_DIR` to a new absolute directory for each run to
-keep earlier measurements. Both checks run during release qualification.
-Record failures and any skipped scenarios separately.
+keep earlier measurements. If a check stops after collecting timings but
+before confirming atlas disposal, the driver saves the data with a
+`_partial.json` suffix. The failed command still exits with an error.
+A failure before the first sample may leave no file. Both checks run during
+release qualification. Record failures and any skipped scenarios separately.
 Also exercise a real map with repeated zoom, camera travel and reopening.
 See [end-to-end tests](critical-e2e.md) for native gameplay coverage.
 

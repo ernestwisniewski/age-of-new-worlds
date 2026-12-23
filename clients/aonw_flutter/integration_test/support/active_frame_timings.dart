@@ -73,11 +73,27 @@ Map<String, dynamic> summarizeActiveFrameTimings(
   final initial = FrameTimingSummarizer(warmup).summary;
   return {
     ...FrameTimingSummarizer(measured).summary,
+    'frame_misses': _misses(measured, start),
+    'warmup_frame_misses': _misses(warmup, warmupStart),
     'warmup_frame_count': warmup.length,
     'warmup_worst_build_millis': initial['worst_frame_build_time_millis'],
     'warmup_worst_raster_millis': initial['worst_frame_rasterizer_time_millis'],
   };
 }
+
+// Capture phase-local positions after sampling so a late stall is visible
+// even when p99 stays low. Match the budget used by FrameTimingSummarizer.
+List<Map<String, int>> _misses(List<FrameTiming> frames, int start) => [
+  for (final (index, frame) in frames.indexed)
+    if (frame.buildDuration > kBuildBudget ||
+        frame.rasterDuration > kBuildBudget)
+      {
+        'frame': index + 1,
+        'vsync_offset_micros': _vsync(frame) - start,
+        'build_micros': frame.buildDuration.inMicroseconds,
+        'raster_micros': frame.rasterDuration.inMicroseconds,
+      },
+];
 
 int _vsync(FrameTiming timing) =>
     timing.timestampInMicroseconds(FramePhase.vsyncStart);

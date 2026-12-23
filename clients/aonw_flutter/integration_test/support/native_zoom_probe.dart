@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart' show ValueKey, listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../test/support/cinematic_viewport_probe.dart';
 import 'native_turn_automation_probe.dart';
 import 'packaged_opening.dart';
 
@@ -47,6 +48,17 @@ void registerNativeZoomTests() {
       },
     );
   }
+
+  testWidgets(
+    'native cinematic projection keeps markers aligned with picking',
+    (tester) async {
+      await tester.runAsync(() async {
+        await expectCinematicViewport(1);
+        await expectCinematicViewport(2);
+      });
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 Future<void> _zoomSequence(

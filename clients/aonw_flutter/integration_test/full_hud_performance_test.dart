@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show ImageFilter;
 
 import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_hud_panels.dart';
@@ -56,12 +57,20 @@ void main() {
         timedFrames: 60,
       );
       host.game.setContinuousRendering(false);
+      final report = <String, Object?>{
+        'frameTimes': timings,
+        'shaderFiltersSupported': ImageFilter.isShaderFilterSupported,
+        'fogMaskBuilds': host.game.world.fogLayer.debugMaskBuilds,
+      };
+      binding.reportData ??= <String, dynamic>{};
+      binding.reportData!['fullHudPerformance'] = report;
       _expectBudget(timings);
       final hoverTimings = await measureFullHudHover(tester, host);
+      report['hoverFrameTimes'] = hoverTimings;
       _expectBudget(hoverTimings);
       final rssDelta = ProcessInfo.currentRss - rssBefore;
       expect(rssDelta, lessThanOrEqualTo(192 * 1024 * 1024));
-      final report = <String, Object?>{
+      report.addAll({
         'scene': 'production-MapScreen-40x30',
         'buildMode': const bool.fromEnvironment('dart.vm.profile')
             ? 'profile'
@@ -72,16 +81,12 @@ void main() {
         'cities': 40,
         'fieldImprovements': 120,
         'roads': 120,
-        'frameTimes': timings,
-        'hoverFrameTimes': hoverTimings,
         'residentMemoryDeltaBytes': rssDelta,
         'memoryBaseline': 'localized app shell before constructing the scene',
         'idleEffectUpdates':
             host.game.world.effectHost.debugActiveUpdateCount - idleUpdates,
         'operatingSystem': Platform.operatingSystemVersion,
-      };
-      binding.reportData ??= <String, dynamic>{};
-      binding.reportData!['fullHudPerformance'] = report;
+      });
       debugPrint('AONW_FULL_HUD_PERFORMANCE ${jsonEncode(report)}');
       await measureCombatFeedback(
         binding,
@@ -97,6 +102,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(SpriteFrames.debugAtlasBytes, isEmpty);
       expect(tester.takeException(), isNull);
+      binding.reportData!['spriteAtlasesReleasedOnUnmount'] = true;
     },
   );
 }
