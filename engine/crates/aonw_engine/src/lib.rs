@@ -137,7 +137,7 @@ pub use production::{
 };
 pub use research::{
     CancelResearchSelectionCommand, ResearchError, ResearchOption, ResearchOptions,
-    ResearchOptionsQuery, ResearchRecommendation, ResearchRecommendationReason,
+    ResearchOptionsQuery, ResearchRecommendation, ResearchRecommendationReason, ResearchSummary,
     ScienceYieldBreakdown, ScienceYieldSource, ScienceYieldSourceKind, SelectTechnologyCommand,
 };
 pub use state_digest::StateDigest;

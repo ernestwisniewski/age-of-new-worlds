@@ -3,8 +3,7 @@ use std::collections::BTreeMap;
 use aonw_content::{MapDefinition, RulesetDefinition, TechnologyEra};
 use aonw_domain::{CityId, GameState, PlayerId, PlayerResearchState, TechnologyId};
 use aonw_engine::{
-    CanonicalQueryError, EngineContext, GameEngine, GameQuery, QueryResult, ResearchOptionsQuery,
-    ScienceYieldSourceKind,
+    CanonicalQueryError, EngineContext, GameEngine, ResearchOptionsQuery, ScienceYieldSourceKind,
 };
 
 /// One positive, engine-owned science contribution visible only to its owner.
@@ -56,36 +55,21 @@ impl PlayerResearchView {
         map: &MapDefinition,
         ruleset: &RulesetDefinition,
     ) -> Result<Self, CanonicalQueryError> {
-        let result = GameEngine::query(
+        let summary = GameEngine::research_summary(
             state,
             EngineContext::canonical(actor, map, ruleset),
-            GameQuery::ResearchOptions(ResearchOptionsQuery::new(state.revision().get())),
-        )?;
-        let QueryResult::ResearchOptions(options) = result else {
-            unreachable!("research query returned another result kind");
-        };
-        debug_assert_eq!(options.player_id(), actor);
-        let active = options.active_technology().and_then(|technology| {
-            options
-                .options()
-                .iter()
-                .find(|option| option.technology() == technology)
-                .map(|option| (technology, option.progress(), option.effective_cost()))
-        });
-        debug_assert_eq!(active.is_some(), options.active_technology().is_some());
-        let science = options.science_yield();
-        let completed = state.research().players().get(actor);
+            ResearchOptionsQuery::new(state.revision().get()),
+        )
+        .map_err(CanonicalQueryError::Research)?;
+        let research = summary.research;
+        let science = summary.science_yield;
         Ok(Self {
-            completed_technologies: completed
-                .map(|research| research.unlocked_technology_ids().iter().copied().collect())
-                .unwrap_or_default(),
-            dominant_era: completed.map_or(TechnologyEra::Foundation, |research| {
-                dominant_era_for_research(research, ruleset)
-            }),
-            active_technology_id: active.map(|(technology, _, _)| technology),
-            active_progress: active.map(|(_, progress, _)| progress),
-            active_effective_cost: active.map(|(_, _, cost)| cost),
-            science_overflow: options.science_overflow(),
+            completed_technologies: research.unlocked_technology_ids().iter().copied().collect(),
+            dominant_era: dominant_era_for_research(research, ruleset),
+            active_technology_id: research.active_technology_id(),
+            active_progress: summary.active_progress,
+            active_effective_cost: summary.active_effective_cost,
+            science_overflow: research.science_overflow(),
             science_per_turn: science.total(),
             science_by_city_id: science.by_city_id().clone(),
             science_sources: science
