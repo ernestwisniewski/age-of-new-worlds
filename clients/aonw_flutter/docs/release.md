@@ -12,6 +12,12 @@ Profile and Release both target arm64. Keep the Xcode project and CocoaPods
 deployment targets in sync. Flutter prepares the engine framework using
 `ARCHS` before Xcode applies `EXCLUDED_ARCHS`.
 
+The macOS runner enables Impeller on Metal in `Runner/Info.plist`. Check the
+first launch of both [performance workloads](../../../docs/performance-benchmarks.md)
+on fresh installs. With the pinned Flutter SDK, expect
+`shaderFiltersSupported` to be true and the full HUD to build a fog mask.
+Keep a record of the first launch even when the repeat passes.
+
 ```sh
 make flutter-client-release-check \
   FLUTTER_CLIENT_API_BASE_URL=https://api.aonw.net \
