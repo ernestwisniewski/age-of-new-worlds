@@ -259,7 +259,7 @@ final class MapUnitComponent extends PositionComponent
       );
     }
     if (frame != null) {
-      _sprite.paint(canvas, destination);
+      _sprite.paint(canvas, destination, zoom: _density.zoom);
     } else {
       MapUnitMarkerDetails.paintFallback(
         canvas,

@@ -164,26 +164,44 @@ final class MapUnitSpriteAnimation {
     _idlePauseRemaining = pause.isFinite ? pause.clamp(0, 1) : 0;
   }
 
-  void paint(ui.Canvas canvas, ui.Rect destination, {ui.Paint? paint}) {
+  void paint(
+    ui.Canvas canvas,
+    ui.Rect destination, {
+    ui.Paint? paint,
+    double? zoom,
+  }) {
     final current = frame;
     if (current == null) return;
     final geometry = _geometryFor(current, destination);
     if (geometry.source.isEmpty || geometry.destination.isEmpty) return;
-    canvas.save();
+    final clip =
+        paint != null || !_insideCell(geometry.destination, destination, zoom);
+    final save = clip || _mirrored;
+    if (save) canvas.save();
     if (_mirrored) {
       canvas
         ..translate(destination.left + destination.right, 0)
         ..scale(-1, 1);
     }
-    canvas
-      ..clipRect(destination)
-      ..drawImageRect(
-        current.image,
-        geometry.source,
-        geometry.destination,
-        paint ?? _paint,
-      )
-      ..restore();
+    if (clip) canvas.clipRect(destination);
+    canvas.drawImageRect(
+      current.image,
+      geometry.source,
+      geometry.destination,
+      paint ?? _paint,
+    );
+    if (save) canvas.restore();
+  }
+
+  bool _insideCell(ui.Rect sprite, ui.Rect cell, double? zoom) {
+    if (zoom == null || !zoom.isFinite || zoom <= 0) return false;
+    // Keep an antialiasing pixel between the sprite and the cell edge.
+    // Zoom is a lower bound because strategic markers only scale up.
+    final inset = 1 / zoom;
+    return sprite.left >= cell.left + inset &&
+        sprite.top >= cell.top + inset &&
+        sprite.right <= cell.right - inset &&
+        sprite.bottom <= cell.bottom - inset;
   }
 
   double? statusTopOffset(ui.Size size) {
