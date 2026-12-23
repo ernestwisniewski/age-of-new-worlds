@@ -13,11 +13,11 @@ The standard mixed SwiftPM and CocoaPods build still needs verification.
 
 A local runner started each integration test after a five-second delay,
 saved its result and exited. The benchmarks checked window focus before
-and after each sample. The final runs used `676b50cc`. Each of the 12 warm-up
+and after each sample. The baseline runs used `676b50cc`. Each of the 12 warm-up
 and 60 measured steps waited for a live frame and at least 16.667 ms.
 The display can render multiple frames per step.
 
-## Flame
+## Flame baseline
 
 All 11 timed scenarios passed with 1,418 frames and zero build or raster
 misses. Unmounting the game widget released all sprite atlases. The first
@@ -39,7 +39,7 @@ reached 51.882 ms during warm-up.
 | Movement camera | 130 | 0.830 | 4.066 | 6.533 |
 | Cinematic camera | 122 | 0.989 | 10.410 | 379.631 |
 
-## Full HUD
+## Full HUD baseline
 
 The 40 × 30 map kept 120 units, 40 cities, 120 improvements and 120 roads.
 Fog covered 200 hidden and 200 previously seen tiles through all four combats.
@@ -90,10 +90,64 @@ experiment took 1,039 ms in Flame and 1,428 ms in HUD, with a cinematic
 warm-up peak of 441.691 ms. That experiment overlapped other builds and
 tests and was discarded. The new renderer adds no startup warm-up pass.
 
-The first launches still fail the zero-miss requirement. Keep the existing
-limits and capture the slow frames on the next fresh launch before release.
-The per-frame diagnostics described in the [benchmark guide](performance-benchmarks.md)
-were added after these measurements.
+Both first launches on Skia failed the zero-miss requirement. The
+[per-frame diagnostics](performance-benchmarks.md) added afterwards
+separate warm-up misses from timed misses in the runs below.
+
+## Impeller on Metal
+
+The macOS runner now sets `FLTEnableImpeller` in
+[Info.plist](../clients/aonw_flutter/macos/Runner/Info.plist). The previous
+Skia results above remain the comparison point. Both renderers used
+12 warm-up steps, 60 timed steps and the same zero-miss policy.
+The isolated CocoaPods project built the arm64 game in Profile and
+Release with Impeller enabled. Both local signatures passed verification.
+Only Profile was benchmarked.
+
+The first two pairs used the renderer from `2f50f357` with Impeller enabled,
+before the sprite clip optimization. Each of the four locally signed Profile
+apps had a distinct bundle identifier. These were first launches on one
+Mac with system caches intact. Xcode was still compiling another target
+during part of the first Flame run. The second pair ran without that build.
+
+| Run | Timed frames | Camera warm-up peak (ms) | Combat warm-up peak (ms) | Highest raster p99 (ms) | Worst timed raster (ms) | Misses |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Flame 1 | 1,434 | 2.689 | 3.726 | 4.726 | 6.428 | 0 |
+| HUD 1 | 392 | — | 4.440 | 4.307 | 4.693 | 0 |
+| Flame 2 | 1,431 | 2.675 | 3.059 | 3.768 | 3.861 | 0 |
+| HUD 2 | 390 | — | 3.239 | 2.697 | 3.270 | 0 |
+
+All 3,647 timed frames and 738 warm-up frames stayed within the build and
+raster budgets. The cinematic raster p99 was 2.378 and 2.488 ms. Flame map
+startup took 84.083 and 81.622 ms. Both HUD runs built the fog mask once.
+All four runs reported shader filter support, released their sprite atlases
+and passed the native cinematic pixel checks at both display scales.
+
+### Final pair with sprite clipping changes
+
+Two more bundles used the code from `69266d38` with the same Impeller
+setting. Both ran after compilation finished. The sprite test compares
+six unit types at five zoom levels in both directions. An inset pose can
+skip the save, clip and restore operations while retaining identical pixels.
+These runs check the combined result. They do not isolate the effect of
+the clipping change.
+
+| Run | Timed frames | Warm-up frames | Camera warm-up peak (ms) | Combat warm-up peak (ms) | Worst timed build (ms) | Worst timed raster (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Flame | 1,433 | 288 | 2.384 | 2.740 | 6.466 | 4.843 |
+| HUD | 389 | 79 | — | 3.408 | 1.299 | 2.860 |
+
+Both runs passed, including the native pixel checks and atlas disposal.
+The HUD built one fog mask. The cinematic raster p99 was 4.352 ms and
+the HUD combat raster p99 was 2.696 ms. The slowest timed HUD combat
+frame took 2.731 ms to rasterize. Map startup took 87.814 ms.
+The reported combat RSS increases were 58.81 MiB in Flame and 45.36 MiB
+with the HUD, below the 192 MiB limit.
+
+Across the six Impeller runs, 5,469 measured frames and 1,105 warm-up
+frames had zero build or raster misses. The results cover these scenarios
+on one Mac. Repeat on the release hardware and check graphics mode and
+the packaged application before shipping.
 
 ## Earlier measurements
 
