@@ -53,7 +53,7 @@ COMPOSE_PROFILE = $(COMPOSE) $(COMPOSE_PROFILE_FILES) --profile "$(PROFILE)"
 
 .PHONY: \
 	help toolchain-check bootstrap dependencies \
-	bootstrap-start test-start test-start-online test-reference-start test-reference-matches test-full-matches test-starter-order test-start-rotation test-start-validation test-starter-openings test-capital-openings test-expansion-safety test-founder-protection test-settler-defense test-settler-visibility test-m2-visuals test-reference-m2 start-assets-test flutter-release-config-check \
+	bootstrap-start test-start test-start-online test-reference-start test-reference-matches test-full-matches test-starter-order test-start-rotation test-start-validation test-starter-openings test-capital-openings test-expansion-safety test-founder-protection test-settler-defense test-expansion-balance test-expansion-geography test-expansion-access test-expansion-scouting test-expansion-timing test-expansion-workers test-expansion-priorities test-expansion-reinforcements test-expansion-relief test-expansion-consolidation test-expansion-initiative test-expansion-exits test-expansion-departure test-expansion-routing test-settler-visibility test-m2-visuals test-reference-m2 start-assets-test flutter-release-config-check \
 	web-setup engine-web-build build-web run-web test-web web-runner-test \
 	flutter-client-dependencies flutter-client-format-check \
 	flutter-client-analyze flutter-client-test flutter-client-map-contract-test \
@@ -120,6 +120,49 @@ test-founder-protection:
 
 test-settler-defense:
 	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start starter_order::settler_defense -- --exact --ignored --nocapture
+
+test-expansion-balance:
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start starter_order::expansion_balance -- --exact --ignored --nocapture
+
+test-expansion-geography:
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start geography::compare_discovery -- --exact --ignored --nocapture
+
+test-expansion-workers:
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start workers::compare_workers -- --exact --ignored --nocapture
+
+test-expansion-priorities:
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start priorities::compare_priorities -- --exact --ignored --nocapture
+
+test-expansion-reinforcements:
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start reinforcements::compare_reinforcements -- --exact --ignored --nocapture
+
+test-expansion-relief:
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start relief::compare_relief -- --exact --ignored --nocapture
+
+test-expansion-consolidation:
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start consolidation::compare_consolidation -- --exact --ignored --nocapture
+
+test-expansion-initiative:
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start initiative::compare_initiative -- --exact --ignored --nocapture
+
+test-expansion-exits:
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start exits::compare_exits -- --exact --ignored --nocapture
+
+test-expansion-departure:
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start starter_order::expansion_departure -- --exact --ignored --nocapture
+
+test-expansion-routing:
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start starter_order::routing::compare_routing -- --exact --ignored --nocapture
+
+test-expansion-timing:
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start geography::timing::compare_timing -- --exact --ignored --nocapture
+
+test-expansion-scouting:
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start scouting::compare_scouting -- --exact --ignored --nocapture
+
+test-expansion-access:
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start geography::access::compare_openings -- --exact --ignored --nocapture
+	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start geography::access::confirm_starter_access -- --exact --ignored --nocapture
 
 test-settler-visibility:
 	@cd $(RUST_WORKSPACE) && $(CARGO) test --locked --release -p aonw_ai --test packaged_ai_start settler_visibility::compare_discovery -- --exact --ignored --nocapture
@@ -228,6 +271,20 @@ help:
 	@echo "  make test-expansion-safety     Trace settler stops and founding orders in 320 Starter duels"
 	@echo "  make test-founder-protection   Check pending founding orders in 160 fresh Starter duels"
 	@echo "  make test-settler-defense      Compare planning order and recruit losses in 320 Starter duels"
+	@echo "  make test-expansion-balance    Trace the approach to a third city in 160 Starter duels"
+	@echo "  make test-expansion-geography  Compare discovery after both second cities on 40 Starter worlds"
+	@echo "  make test-expansion-workers Compare worker production and improvements in 320 Starter duels"
+	@echo "  make test-expansion-priorities Compare city defense and civilian losses in 320 Starter duels"
+	@echo "  make test-expansion-reinforcements Compare reserve routes in 320 Starter duels"
+	@echo "  make test-expansion-relief     Compare damaged city defenses in 320 Starter duels"
+	@echo "  make test-expansion-consolidation Follow the third city and earlier defenses in 320 Starter duels"
+	@echo "  make test-expansion-initiative Trace cover and the first orders after deployment in 320 Starter duels"
+	@echo "  make test-expansion-exits      Compare settler exits before and after allied moves in 320 Starter duels"
+	@echo "  make test-expansion-departure  Track the first two turns of new settlers in 320 Starter duels"
+	@echo "  make test-expansion-routing    Trace settler returns and third city routes in 320 Starter duels"
+	@echo "  make test-expansion-timing     Measure third city travel and waits in 320 Starter duels"
+	@echo "  make test-expansion-scouting   Trace first expansion discoveries in 320 Starter duels"
+	@echo "  make test-expansion-access     Check border access in 360 Starter and Dravonia duels"
 	@echo "  make test-settler-visibility   Compare local and full-map discovery in 140 Starter duels"
 	@echo "  make test-start-validation     Check both positions and AI orders on ten fresh seeds per map"
 	@echo "  make test-reference-matches    Simulate both turn modes in the pinned Dart archive"

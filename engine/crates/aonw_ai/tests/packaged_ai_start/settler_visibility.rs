@@ -1,7 +1,7 @@
 //! Paired Starter duels with the same live sight and different initial discoveries.
 
 use core::num::NonZeroU32;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, btree_map::Entry};
 
 use aonw_ai::StrategicPlanner;
 use aonw_content::MapDefinition;
@@ -11,9 +11,7 @@ use aonw_domain::{
 };
 use aonw_engine::UnitWorkState;
 use aonw_local_runtime::{
-    AiRuntimeProfile, AiTurnDriver, AiTurnExecution, CityPlanningRequest, LocalRuntime,
-    PlayerUnitView, PlayerViewSnapshot, ReachableRequest, RuntimeQuery, RuntimeQueryResult,
-    SessionStamp,
+    AiRuntimeProfile, AiTurnDriver, AiTurnExecution, LocalRuntime, SessionStamp,
 };
 use serde_json::{Value, json};
 
@@ -91,9 +89,12 @@ pub(super) fn chart(
 
 #[derive(Default)]
 struct Survey {
+    threats: super::priorities::Threats,
+    relief: Option<super::relief::Survey>,
+    deployments: super::initiative::Deployments,
     starting_settlers: BTreeSet<UnitId>,
     by_seat: BTreeMap<String, Option<Value>>,
-    trace_stops: bool,
+    trace_through: Option<u32>,
 }
 
 impl AiTurnDriver for Survey {
@@ -104,15 +105,24 @@ impl AiTurnDriver for Survey {
         command_budget: NonZeroU32,
         runtime_profile: AiRuntimeProfile,
     ) -> Result<AiTurnExecution, Box<str>> {
-        self.observe(runtime);
-        let result = AiTurnDriver::play_turn(
-            &mut StrategicPlanner,
-            runtime,
-            configuration,
-            command_budget,
-            runtime_profile,
-        )?;
-        if self.trace_stops {
+        let result = if let Some(stops) = self.observe(runtime) {
+            super::exits::play(
+                runtime,
+                configuration,
+                command_budget,
+                runtime_profile,
+                stops,
+            )
+        } else {
+            AiTurnDriver::play_turn(
+                &mut StrategicPlanner,
+                runtime,
+                configuration,
+                command_budget,
+                runtime_profile,
+            )?
+        };
+        if self.trace_through.is_some() {
             let view = runtime.snapshot().expect("after submission");
             if let Some(Some(sample)) = self.by_seat.get_mut(view.recipient_player_id().as_str()) {
                 super::expansion::observe_pending(&view, sample);
@@ -123,30 +133,41 @@ impl AiTurnDriver for Survey {
 }
 
 impl Survey {
-    fn observe(&mut self, runtime: &mut LocalRuntime) {
-        if !self.trace_stops
+    fn observe(&mut self, runtime: &mut LocalRuntime) -> Option<&mut [Value]> {
+        let view = runtime.snapshot().expect("planner's view");
+        self.threats.observe(&view);
+        if let Some(relief) = &mut self.relief {
+            relief.observe(runtime, &view);
+        }
+        if self.trace_through.is_none()
             && self.by_seat.len() == 2
             && self.by_seat.values().all(Option::is_some)
         {
-            return;
+            return None;
         }
-        let view = runtime.snapshot().expect("planner's view");
-        self.trace_stops &= view.turn() <= 30;
+        self.trace_through = self.trace_through.filter(|&limit| view.turn() <= limit);
+        if self.trace_through.is_some_and(|limit| limit >= 45) {
+            self.deployments.observe(runtime, &view);
+        }
         let actor = view.recipient_player_id();
         let settlers = view
             .units()
             .iter()
             .filter(|unit| unit.owner_player_id() == actor && unit.kind() == UnitKind::Settler);
-        let Some(sample) = self.by_seat.get_mut(actor.as_str()) else {
-            // Remember the scenario units even if a capital is founded late.
-            self.starting_settlers
-                .extend(settlers.map(|unit| unit.id().clone()));
-            self.by_seat.insert(actor.as_str().to_owned(), None);
-            return;
+        let sample = match self.by_seat.entry(actor.as_str().to_owned()) {
+            Entry::Occupied(entry) => entry.into_mut(),
+            Entry::Vacant(entry) => {
+                // Remember the scenario units even if a capital is founded late.
+                self.starting_settlers
+                    .extend(settlers.map(|unit| unit.id().clone()));
+                entry.insert(None);
+                return None;
+            }
         };
-        if sample.is_some() && !self.trace_stops {
-            return;
+        if sample.is_some() && self.trace_through.is_none() {
+            return None;
         }
+        let mut count = 0;
         for unit in settlers.filter(|unit| {
             !self.starting_settlers.contains(unit.id())
                 && unit.posture() == UnitPosture::Active
@@ -156,8 +177,9 @@ impl Survey {
                     .owned_details()
                     .is_some_and(|details| details.work() == UnitWorkState::Ready)
         }) {
-            let first = sample.get_or_insert_with(|| options(runtime, &view, unit));
-            if !self.trace_stops {
+            let first =
+                sample.get_or_insert_with(|| super::expansion::options(runtime, &view, unit));
+            if self.trace_through.is_none() {
                 break;
             }
             if first["stops"].is_null() {
@@ -165,76 +187,22 @@ impl Survey {
             }
             let stop = super::expansion::observe(runtime, &view, unit);
             first["stops"].as_array_mut().expect("stop list").push(stop);
+            count += 1;
         }
-    }
-}
-
-fn options(
-    runtime: &mut LocalRuntime,
-    view: &PlayerViewSnapshot,
-    settler: &PlayerUnitView,
-) -> Value {
-    let expected_revision = view.stamp().revision.get();
-    let planning = RuntimeQuery::CityPlanning(CityPlanningRequest { expected_revision });
-    let RuntimeQueryResult::CityPlanning { planning, .. } =
-        runtime.query(&planning).expect("planning")
-    else {
-        unreachable!("city planning response")
-    };
-    let movement = RuntimeQuery::Reachable(ReachableRequest {
-        expected_revision,
-        unit_id: settler.id().clone(),
-    });
-    let RuntimeQueryResult::Reachable(reachable) =
-        runtime.query(&movement).expect("settler movement")
-    else {
-        unreachable!("reachable response")
-    };
-    let origin = HexCoord::new(settler.col(), settler.row());
-    let mut sites = Vec::new();
-    let mut unthreatened_moves = Vec::new();
-    let mut unthreatened_sites = Vec::new();
-    let mut full_ring = Vec::new();
-    // Measure the current attack overlay separately from the policy's
-    // extra caution around patrols. Neither guarantees legal founding.
-    for tile in &reachable.tiles {
-        let hex = tile.coordinate;
-        if hex == origin {
-            continue;
-        }
-        let coordinate = [hex.col(), hex.row()];
-        let site = planning.city_sites.binary_search(&hex).is_ok();
-        if site {
-            sites.push(coordinate);
-        }
-        if view.fog().visible_hexes().binary_search(&hex).is_ok()
-            && !view.units().iter().any(|unit| {
-                HexCoord::new(unit.col(), unit.row()) == hex
-                    || unit.threatened_hexes().contains(&hex)
-            })
+        if count == 0
+            || view
+                .cities()
+                .iter()
+                .filter(|c| c.owner_player_id() == actor)
+                .count()
+                != 2
         {
-            unthreatened_moves.push(coordinate);
-            if site {
-                unthreatened_sites.push(coordinate);
-                // The settlement policy wants all six neighbors known and unclaimed.
-                if hex
-                    .neighbors()
-                    .all(|adjacent| planning.growth_tiles.binary_search(&adjacent).is_ok())
-                {
-                    full_ring.push(coordinate);
-                }
-            }
+            return None;
         }
+        let stops = sample.as_mut()?["stops"].as_array_mut()?;
+        let start = stops.len() - count;
+        Some(&mut stops[start..])
     }
-    json!({
-        "turn": view.turn(), "unit": settler.id().as_str(),
-        "origin": [origin.col(), origin.row()],
-        "discovered": view.fog().discovered_hexes().len(),
-        "citySites": planning.city_sites.len(),
-        "reachableSites": sites, "unthreatenedMoves": unthreatened_moves,
-        "unthreatenedSites": unthreatened_sites,
-        "unthreatenedFullRingSites": full_ring,
-    })
 }
 
 type Trial = (&'static [&'static str], Area);
@@ -266,17 +234,25 @@ pub(super) fn survey_duel(
     trace_stops: bool,
 ) -> (Finish, Value) {
     let mut survey = Survey {
-        trace_stops,
+        relief: trace_stops.then(super::relief::Survey::default),
+        trace_through: trace_stops.then_some(series.survey_through()),
         ..Survey::default()
     };
-    let game = play_with_driver(map, TurnMode::Simultaneous, offset, series, &mut survey);
+    let mut game = play_with_driver(map, TurnMode::Simultaneous, offset, series, &mut survey);
+    game.events.deployments = survey.deployments;
+    game.events.priorities = game.events.outcomes.report(&survey.threats);
+    if let Some(relief) = survey.relief {
+        relief.attach(&mut game.consolidation);
+    }
     assert_eq!(survey.by_seat.len(), 2);
     if trace_stops {
-        for (seat, turn) in &game.events.second_city_turn {
-            if let Some(Some(sample)) = survey.by_seat.get_mut(seat)
-                && let Some(stops) = sample["stops"].as_array_mut()
-            {
-                stops.retain(|stop| stop["turn"].as_u64().expect("stop turn") <= *turn);
+        for (seat, sample) in &mut survey.by_seat {
+            if let Some(sample) = sample {
+                super::expansion::split_stops(
+                    sample,
+                    game.events.second_city_turn.get(seat).copied(),
+                    game.events.third_city_turn.get(seat).copied(),
+                );
             }
         }
     }
@@ -443,14 +419,14 @@ fn survey_skips_the_initial_settler_and_records_the_first_ready_turn_once() {
 #[test]
 fn tracing_expansion_preserves_the_commands_and_readiness_sample() {
     let identity = duel();
-    let run = |trace_stops| {
+    let run = |trace_stops: bool| {
         let (mut runtime, _, _) =
             open_game(STARTER.0, STARTER.1, &identity, 502, Opening::Authored);
         let mut survey = Survey {
-            trace_stops,
+            trace_through: trace_stops.then_some(45),
             ..Survey::default()
         };
-        for _ in 0..20 {
+        for _ in 0..45 {
             for seat in identity.participants() {
                 runtime
                     .advance_ai_turn(

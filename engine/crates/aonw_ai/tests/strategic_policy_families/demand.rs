@@ -391,3 +391,90 @@ fn small_empires_keep_a_reserve_but_do_not_outbuild_every_visible_army() {
         );
     }
 }
+
+#[test]
+fn a_nearby_reserve_covers_settler_production_only_with_a_visible_patrol_in_range() {
+    let at = |col| HexCoord::new(col, 0);
+    for (kind, patrol, visible, hold) in [
+        (UnitKind::Settler, 7, true, true),
+        (UnitKind::Settler, 8, true, false),
+        (UnitKind::Settler, 7, false, false),
+        (UnitKind::Worker, 7, true, false),
+    ] {
+        let world = World::new("ai-policy-recruit-cover", 10, 1);
+        let cities = [
+            recruiting_city("home", &world.actor, 0, UnitKind::Worker),
+            recruiting_city("outpost", &world.actor, 4, kind),
+        ];
+        let units = [
+            unit("reserve", &world.actor, UnitKind::Warrior, at(5)),
+            unit("patrol", &world.foreign, UnitKind::Warrior, at(patrol)),
+            unit("rival", &world.foreign, UnitKind::Settler, at(9)),
+        ];
+        let fog = actor_fog(
+            &world,
+            (0..10).map(at),
+            (0..10).filter(|&col| visible || col != patrol).map(at),
+        );
+        let state = world
+            .state(units, cities)
+            .with_fog_of_war(fog)
+            .try_build()
+            .expect("state");
+        let mut runtime = open_state(world, state);
+        let plan = profiled_plan(&mut runtime, AiProfile::default());
+        match plan.command() {
+            PlannedCommand::EndTurn(_) if hold => {}
+            PlannedCommand::MoveUnit(request) if !hold => {
+                assert_eq!(request.unit_id.as_str(), "reserve");
+            }
+            other => panic!("queue={kind:?} patrol={patrol} visible={visible} got {other:?}"),
+        }
+        assert!(plan.execute(&mut runtime).expect("execute").is_accepted());
+    }
+}
+
+#[test]
+fn the_reserve_can_vacate_the_only_spawn_tile_for_a_completed_settler() {
+    let at = |col| HexCoord::new(col, 0);
+    let world = World::new("ai-policy-blocked-recruit", 8, 1);
+    // The center is busy and the only land neighbor is the reserve's tile.
+    let queue = CityProductionQueue::try_new(
+        CityProductionTarget::Unit(UnitKind::Settler),
+        1_000,
+        StrategicResourceStockpile::default(),
+    )
+    .expect("completed settler");
+    let outpost = City::builder(
+        CityId::new("outpost").expect("id"),
+        world.actor.clone(),
+        "outpost",
+        at(0),
+    )
+    .with_production(Some(queue), 0)
+    .build()
+    .expect("city");
+    let cities = [
+        outpost,
+        recruiting_city("home", &world.actor, 7, UnitKind::Worker),
+    ];
+    let units = [
+        unit("worker", &world.actor, UnitKind::Worker, at(0))
+            .after_turn_movement_reset(MovementUnits::ZERO),
+        unit("reserve", &world.actor, UnitKind::Warrior, at(1)),
+        unit("patrol", &world.foreign, UnitKind::Warrior, at(3)),
+    ];
+    let state = world
+        .state(units, cities)
+        .with_fog_of_war(actor_fog(&world, (0..8).map(at), (0..8).map(at)))
+        .try_build()
+        .expect("state");
+    let mut runtime = open_state(world, state);
+    let plan = profiled_plan(&mut runtime, AiProfile::default());
+    let PlannedCommand::MoveUnit(request) = plan.command() else {
+        panic!("expected reserve move, got {:?}", plan.command());
+    };
+    assert_eq!(request.unit_id.as_str(), "reserve");
+    assert_eq!(request.target, at(2));
+    assert!(plan.execute(&mut runtime).expect("execute").is_accepted());
+}

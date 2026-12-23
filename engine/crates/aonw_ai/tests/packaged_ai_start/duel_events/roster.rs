@@ -10,6 +10,7 @@ struct Settler {
 }
 
 struct Unit {
+    kind: String,
     owner: String,
     settler: Option<Settler>,
 }
@@ -50,6 +51,7 @@ impl Roster {
             self.units.insert(
                 id.to_owned(),
                 Unit {
+                    kind: unit["kind"].as_str().expect("kind").to_owned(),
                     owner: owner.to_owned(),
                     settler,
                 },
@@ -84,6 +86,7 @@ impl Roster {
                 self.units.insert(
                     id.to_owned(),
                     Unit {
+                        kind: event["unitType"].as_str().expect("kind").to_owned(),
                         owner: self.cities[city].clone(),
                         settler,
                     },
@@ -96,6 +99,7 @@ impl Roster {
                 self.units.insert(
                     id.to_owned(),
                     Unit {
+                        kind: event["troopKind"].as_str().expect("kind").to_owned(),
                         owner: self.units[source].owner.clone(),
                         settler,
                     },
@@ -116,10 +120,23 @@ impl Roster {
         }
     }
 
-    pub(super) fn owns_settler(&self, player: &str, unit: &str) -> bool {
+    pub(super) fn unit_owner(&self, unit: &str) -> Option<&str> {
+        self.units.get(unit).map(|u| u.owner.as_str())
+    }
+
+    pub(super) fn kind(&self, unit: &str) -> Option<&str> {
+        self.units.get(unit).map(|u| u.kind.as_str())
+    }
+
+    pub(super) fn settler_owner(&self, unit: &str) -> Option<&str> {
         self.units
             .get(unit)
-            .is_some_and(|u| u.owner == player && u.settler.is_some())
+            .filter(|u| u.settler.is_some())
+            .map(|u| u.owner.as_str())
+    }
+
+    pub(super) fn city_owner(&self, city: &str) -> Option<&str> {
+        self.cities.get(city).map(String::as_str)
     }
 
     pub(super) fn killed_settler(

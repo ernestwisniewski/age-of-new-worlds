@@ -4,6 +4,62 @@ The archived `aonw` client at `c6473641e57eb4337218234669c361db01c45d6e`
 provided the comparison cases for the Rust engine and Flutter UI. The
 [developer guide](../README.md) describes the current project.
 
+Run `make test-expansion-workers` for the [worker production trials](expansion-workers.md).
+They compare training, improvements, losses before the owner's first
+order and city captures on 80 additional Starter worlds.
+
+Run `make test-expansion-priorities` for the [combat priority trials](expansion-priorities.md).
+They compare strikes against city threats, civilian losses and later
+captures on 80 additional Starter worlds.
+
+Run `make test-expansion-reinforcements` for the [reserve trials](expansion-reinforcements.md).
+They compare routes to an exposed third city, actual arrivals and
+artifact deliveries across 80 additional Starter worlds.
+
+Run `make test-expansion-relief` for the [city relief trials](expansion-relief.md).
+They check whether an adjacent defender can return when the owner
+gets to plan, then identify the guard at the end of the round.
+
+Run `make test-expansion-consolidation` for the [city defense trials](expansion-consolidation.md).
+They compare cover, attacks and territory over the first ten turns
+after each player's third foundation.
+
+Run `make test-expansion-initiative` for the [deployment trials](expansion-initiative.md).
+They track the first opposing orders and show where settlers appeared
+even when the owner never had a turn to move them.
+
+Run `make test-expansion-exits` for the [settler exit trials](expansion-exits.md).
+They compare the available exits at turn start and after allied moves on
+80 additional Starter worlds, in both planning orders.
+
+Run `make test-expansion-departure` for the [settler departure trials](expansion-departure.md).
+They follow the first settler trained after the second city through
+two turns on 80 additional Starter worlds.
+
+Run `make test-expansion-routing` for the [third city routing trials](expansion-routing.md).
+They track return trips, losses and score finishes in both planning
+orders on 80 additional Starter worlds.
+
+Run `make test-expansion-timing` for the [third city timing trials](expansion-timing.md).
+They compare waits, movement, visible threats and access through
+turn 60 with replay orders and completed cities in 320 Starter games.
+
+Run `make test-expansion-scouting` for the [first expansion scouting trials](expansion-scouting.md).
+They pair opposite planning orders on 80 Starter worlds and trace
+terrain discovered by workers and settlers before the second city.
+
+Run `make test-expansion-access` for the [expansion access trials](expansion-access.md).
+They record land connections when the next settler is ready, new
+border claims and completed third cities on Starter and Dravonia.
+
+Run `make test-expansion-geography` for the [Starter border trials](expansion-geography.md).
+They compare access from each starting position before and after the
+second cities, with ordinary fog and paired full-map discovery.
+
+Run `make test-expansion-balance` for the [third city trials](expansion-balance.md).
+They compare known sites, settler movement and completed foundings
+by starting position on 40 additional Starter worlds.
+
 Run `make test-settler-defense` for the [settler defense trials](settler-defense.md).
 They trace recruitment, movement before a loss and the timing of the
 third city in 320 games on two sets of 40 Starter worlds.

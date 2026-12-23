@@ -23,26 +23,40 @@ mod artifacts;
 mod attacks;
 #[path = "strategic_policy_families/battery_saver.rs"]
 mod battery_saver;
+#[path = "strategic_policy_families/consolidation.rs"]
+mod consolidation;
 #[path = "strategic_policy_families/demand.rs"]
 mod demand;
+#[path = "strategic_policy_families/exits.rs"]
+mod exits;
 #[path = "strategic_policy_families/founding.rs"]
 mod founding;
+#[path = "strategic_policy_families/initiative.rs"]
+mod initiative;
 #[path = "strategic_policy_families/lifecycle.rs"]
 mod lifecycle;
 #[path = "strategic_policy_families/movement.rs"]
 mod movement;
 #[path = "strategic_policy_families/pending.rs"]
 mod pending;
+#[path = "strategic_policy_families/priorities.rs"]
+mod priorities;
 #[path = "strategic_policy_families/profiles.rs"]
 mod profiles;
 #[path = "strategic_policy_families/projects.rs"]
 mod projects;
 #[path = "strategic_policy_families/recovery.rs"]
 mod recovery;
+#[path = "strategic_policy_families/relief.rs"]
+mod relief;
+#[path = "strategic_policy_families/settler_timing.rs"]
+mod settler_timing;
 #[path = "strategic_policy_families/trade.rs"]
 mod trade;
 #[path = "strategic_policy_families/victory.rs"]
 mod victory;
+#[path = "strategic_policy_families/workers.rs"]
+mod workers;
 
 #[test]
 fn policy_accepts_an_incoming_diplomatic_proposal_first() {

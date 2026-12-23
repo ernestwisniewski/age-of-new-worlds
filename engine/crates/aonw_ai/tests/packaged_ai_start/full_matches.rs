@@ -55,15 +55,48 @@ pub(super) enum Series {
         swap_countries: bool,
         reverse_order: bool,
     },
+    Geography {
+        opening: Opening,
+        reverse_order: bool,
+        chart_after: Option<u32>,
+        through: u32,
+    },
+}
+
+impl Series {
+    fn setup(self) -> (bool, Opening, bool, bool) {
+        match self {
+            Self::Standard { human_first } => (human_first, Opening::Authored, false, false),
+            Self::Paired {
+                opening,
+                swap_countries,
+                reverse_order,
+            } => (false, opening, swap_countries, reverse_order),
+            Self::Geography {
+                opening,
+                reverse_order,
+                ..
+            } => (false, opening, false, reverse_order),
+        }
+    }
+
+    pub(super) const fn survey_through(self) -> u32 {
+        match self {
+            Self::Geography { through, .. } => through,
+            _ => 45,
+        }
+    }
 }
 
 pub(super) struct Finish {
     pub(super) initial: SessionStamp,
+    pub(super) access: Vec<Value>,
     pub(super) last_actor: PlayerId,
     pub(super) seed: u64,
     pub(super) turn: u32,
     pub(super) outcome: GameOutcome,
     pub(super) events: DuelEvents,
+    pub(super) consolidation: Value,
     pub(super) verified_commands: u64,
 }
 
@@ -89,17 +122,12 @@ pub(super) fn play_with_driver(
     series: Series,
     driver: &mut dyn AiTurnDriver,
 ) -> Finish {
-    let (human_first, opening, swap_countries, reverse_order) = match series {
-        Series::Standard { human_first } => (human_first, Opening::Authored, false, false),
-        Series::Paired {
-            opening,
-            swap_countries,
-            reverse_order,
-        } => {
-            assert_eq!(mode, TurnMode::Simultaneous);
-            (false, opening, swap_countries, reverse_order)
-        }
-    };
+    let (human_first, opening, swap_countries, reverse_order) = series.setup();
+    if !matches!(series, Series::Standard { .. }) {
+        assert_eq!(mode, TurnMode::Simultaneous);
+    }
+    let mut access = Vec::new();
+    let mut history = super::consolidation::History::default();
     let mut events = DuelEvents::default();
     let rules = MatchRules::for_pace_profile(PaceProfile::Normal90);
     let limit = rules.victory().turn_limit().expect("score fallback");
@@ -120,17 +148,32 @@ pub(super) fn play_with_driver(
     for round in 1..=limit {
         stats.play_round(&mut runtime, &actors, human_first, &label, round, driver);
         let view = runtime.snapshot().expect("round end");
+        if matches!(series, Series::Paired { .. }) {
+            history.record(&runtime, &actors, &events);
+        }
         let terminal = view.outcome().is_terminal();
         // Reopening starts a new journal. Verify the entire current window
         // before a save or before the bounded recorder can evict a segment.
         let pending = stats.commands - verified_commands;
-        if terminal || matches!(round, 15 | 90) || pending >= 2_048 {
+        let chart = if let Series::Geography { chart_after, .. } = series {
+            if round <= series.survey_through() {
+                super::geography::record_access(&mut access, &runtime, &map, opening, round);
+            }
+            chart_after == Some(round)
+        } else {
+            false
+        };
+        if chart || terminal || matches!(round, 15 | 90) || pending >= 2_048 {
             let replay = verify_replay(&runtime, &map, pending, &label);
-            if matches!(series, Series::Paired { .. }) {
+            if !matches!(series, Series::Standard { .. }) {
                 events.record(&replay);
             }
             verified_commands = stats.commands;
-            if !terminal {
+            if chart {
+                assert!(!terminal, "{label}");
+                assert_eq!(super::geography::second_round(&events), Some(round));
+                super::geography::discover_map(&mut runtime, &map);
+            } else if !terminal {
                 restore(&mut runtime, &map);
             }
         }
@@ -164,10 +207,12 @@ pub(super) fn play_with_driver(
     assert_eq!(verified_commands, stats.commands, "{label}");
     Finish {
         initial,
+        access,
         last_actor: (*actors.last().expect("participants")).clone(),
         seed,
         turn: final_view.turn(),
         outcome: final_view.outcome().clone(),
+        consolidation: history.report(&events),
         events,
         verified_commands,
     }

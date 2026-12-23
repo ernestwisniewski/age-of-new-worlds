@@ -4,6 +4,11 @@ use super::{profiles::profiled_plan, *};
 
 fn game(required: u32) -> World {
     let mut world = World::new("ai-victory", 16, 1);
+    enable_cultural_victory(&mut world, required);
+    world
+}
+
+pub(super) fn enable_cultural_victory(world: &mut World, required: u32) {
     let victory = VictoryRules::try_new(
         false,
         false,
@@ -23,7 +28,6 @@ fn game(required: u32) -> World {
         GameMode::HotSeat,
     )
     .expect("identity");
-    world
 }
 
 fn start(world: &World, state: GameState) -> LocalRuntime {

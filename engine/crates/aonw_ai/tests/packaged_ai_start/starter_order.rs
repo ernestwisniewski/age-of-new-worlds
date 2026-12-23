@@ -14,11 +14,33 @@ use super::{
     settler_visibility::survey_duel,
 };
 
+#[path = "starter_order/departure.rs"]
+mod departure;
+#[path = "starter_order/routing.rs"]
+mod routing;
+
 const EXPANSION_WORLDS: [Range<u64>; 2] = [500..540, 540..580];
 const CAPITAL_WORLDS: Range<u64> = 400..440;
 const ROTATION: Range<u64> = 0..5;
 const VALIDATION: Range<u64> = 20..30;
 const EXTRA_WORLDS: [Range<u64>; 2] = [30..70, 200..240];
+
+#[test]
+#[ignore = "track the first two turns of new settlers on eighty mirrored Starter worlds"]
+fn expansion_departure() {
+    for worlds in [1900..1940, 2000..2040] {
+        check_rotations(STARTER, worlds.clone());
+        compare_orders(STARTER, Opening::SwapSeats, worlds, &[false], true);
+    }
+}
+
+#[test]
+#[ignore = "trace production and third city approaches on forty additional Starter worlds"]
+fn expansion_balance() {
+    let worlds = 900..940;
+    check_rotations(STARTER, worlds.clone());
+    compare_orders(STARTER, Opening::SwapSeats, worlds, &[false], true);
+}
 
 #[test]
 #[ignore = "compare initiative and settler casualties on two sets of forty Starter worlds"]
@@ -87,7 +109,7 @@ fn validation_duels() {
     }
 }
 
-fn compare_orders(
+pub(super) fn compare_orders(
     (map_id, scenario_id, _): (&'static str, &'static str, usize),
     swapped: Opening,
     seeds: Range<u64>,
@@ -97,6 +119,7 @@ fn compare_orders(
     // Limit the roster to the first two seats even on four-seat maps.
     let duel = (map_id, scenario_id, 2);
     let mut totals = Totals::default();
+    let mut later = [ThirdCity::default(), ThirdCity::default()];
     let rotation = swapped == Opening::SwapSeats;
     for &swap_countries in country_swaps {
         // Four independent batches keep the simulation bounded and the output ordered.
@@ -139,6 +162,18 @@ fn compare_orders(
                     u32::from(a.outcome.winner_player_id() != b.outcome.winner_player_id());
                 for (game, settlers) in [(a, sites_a), (b, sites_b)] {
                     let mut row = totals.record(game, swap_starts, swap_countries);
+                    if trace_stops {
+                        row["newSettlers"] = game.events.departures_after_second_city(settlers);
+                        for (index, player) in ["player-1", "player-2"].into_iter().enumerate() {
+                            let position = if swap_starts { 1 - index } else { index };
+                            later[position].record(
+                                game,
+                                player,
+                                &settlers[player]["thirdStops"],
+                                &row["newSettlers"][player],
+                            );
+                        }
+                    }
                     row["settlers"] = settlers.clone();
                     if rotation {
                         row["map"] = map_id.into();
@@ -160,6 +195,12 @@ fn compare_orders(
         "secondAttacksFirst": totals.second_attacks_first, "secondWins": totals.second_wins,
         "noAttacks": totals.no_attacks, "draws": totals.draws, "verifiedCommands": totals.commands,
     });
+    if trace_stops {
+        summary["thirdCityByStart"] = json!({
+            "first": later[0].report(),
+            "second": later[1].report(),
+        });
+    }
     if rotation {
         summary["map"] = map_id.into();
         summary["firstStartByPlanningOrder"] = json!({
@@ -174,8 +215,109 @@ fn compare_orders(
     println!("{summary}");
 }
 
+// Count games per starting position. A replacement settler and repeated
+// visits to a site should not multiply the number of openings.
+#[derive(Default)]
+struct ThirdCity {
+    ready: u32,
+    known: u32,
+    reachable: u32,
+    returns: u32,
+    routing: routing::Returns,
+    departures: [departure::Departures; 2],
+    consolidation: [super::consolidation::Totals; 2],
+    founded: u32,
+    lost: u32,
+}
+
+impl ThirdCity {
+    fn record(
+        &mut self,
+        game: &Finish,
+        player: &str,
+        stops: &serde_json::Value,
+        recruit: &serde_json::Value,
+    ) {
+        let order = usize::from(game.last_actor.as_str() == player);
+        self.departures[order].record(recruit, stops);
+        self.consolidation[order].record(&game.consolidation[player]);
+        let by_turn_45 = |turn: Option<&u64>| u32::from(turn.is_some_and(|&n| n <= 45));
+        self.founded += by_turn_45(game.events.third_city_turn.get(player));
+        self.lost += by_turn_45(game.events.settler_loss_turns.get(player));
+        let Some(stops) = stops.as_array() else {
+            return;
+        };
+        self.ready += u32::from(!stops.is_empty());
+        self.known += u32::from(stops.iter().any(|stop| {
+            stop["candidates"]
+                .as_array()
+                .is_some_and(|sites| !sites.is_empty())
+        }));
+        self.reachable += u32::from(stops.iter().any(|stop| {
+            stop["visibleSites"].as_u64().expect("visible sites")
+                > stop["blockedSites"].as_u64().expect("blocked sites")
+        }));
+        self.returns += u32::from(stops.windows(3).any(backtrack));
+        self.routing.record(stops);
+    }
+
+    fn report(&self) -> serde_json::Value {
+        json!({
+            "readyByTurn45": self.ready,
+            "knownSiteByTurn45": self.known,
+            "safeReachableSiteByTurn45": self.reachable,
+            "backtrackedByTurn45": self.returns,
+            "returnsByTurn45": self.routing.report(),
+            "newSettlersByPlanningOrder": {
+                "first": self.departures[0].report(), "second":self.departures[1].report(),
+            },
+            "consolidationByPlanningOrder": {
+                "first": self.consolidation[0].report(), "second":self.consolidation[1].report(),
+            },
+            "thirdCityByTurn45": self.founded,
+            "settlerLossByTurn45": self.lost,
+        })
+    }
+}
+
+fn backtrack(stops: &[serde_json::Value]) -> bool {
+    let first = &stops[0];
+    let start = first["turn"].as_u64().expect("turn");
+    first["at"] == stops[2]["at"]
+        && first["at"] != stops[1]["at"]
+        && stops.iter().zip(start..).all(|(stop, turn)| {
+            stop["unit"] == first["unit"]
+                && stop["turn"] == turn
+                && stop["discovered"] == first["discovered"]
+                && stop["candidates"].as_array().is_some_and(Vec::is_empty)
+        })
+}
+
+#[test]
+fn backtracking_requires_the_same_settler_on_consecutive_turns_without_discovery() {
+    let stop = |turn, col| {
+        json!({
+            "unit":"s","turn":turn,"at":[col,1],"discovered":18,"candidates":[],
+        })
+    };
+    let stops = [stop(30, 2), stop(31, 3), stop(32, 2)];
+    assert!(backtrack(&stops));
+    for (field, value) in [
+        ("unit", json!("replacement")),
+        ("turn", json!(33)),
+        ("discovered", json!(19)),
+        ("candidates", json!([{"at":[5,1]}])),
+        ("at", json!([3, 1])),
+    ] {
+        let mut changed = stops.clone();
+        changed[2][field] = value;
+        assert!(!backtrack(&changed), "{field}");
+    }
+}
+
 #[derive(Default)]
 struct Expansion {
+    outcomes: routing::Outcomes,
     orders: u32,
     cities: u32,
     losses: u32,
@@ -186,6 +328,7 @@ struct Expansion {
 impl Expansion {
     fn record(&mut self, game: &Finish, player: &str) {
         let early = |turn: Option<&u64>| u32::from(turn.is_some_and(|&n| n <= 30));
+        self.outcomes.record(game, player);
         self.orders += early(game.events.second_founding_order.get(player));
         let city = game.events.second_city_turn.get(player);
         let loss = game.events.settler_loss_turns.get(player);
@@ -198,6 +341,7 @@ impl Expansion {
 
     fn report(&self) -> serde_json::Value {
         json!({
+            "outcomes": self.outcomes.report(),
             "secondOrderByTurn30": self.orders,
             "secondCityByTurn30": self.cities,
             "settlerLossByTurn30": self.losses,
@@ -282,6 +426,11 @@ impl Totals {
             "founderAttackers": game.events.founder_attackers,
             "secondCityTurn": game.events.second_city_turn,
             "thirdCityTurn": game.events.third_city_turn,
+            "thirdExpansion": game.events.third_expansion(),
+            "consolidation":game.consolidation,
+            "artifactDeliveries":game.events.artifact_deliveries,
+            "priorities":game.events.priorities,
+            "workers":game.events.workers.report(),
             "condition": format!("{:?}", game.outcome.condition()),
             "verifiedCommands": game.verified_commands,
         })
@@ -295,7 +444,7 @@ fn rotations_preserve_ai_seeds_and_world_generation() {
     }
 }
 
-fn check_rotations(
+pub(super) fn check_rotations(
     (map_id, scenario_id, _): (&str, &str, usize),
     offsets: impl Iterator<Item = u64>,
 ) {

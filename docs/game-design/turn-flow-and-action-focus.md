@@ -42,7 +42,12 @@ better tile in the second ring. The [founding ranking](../../engine/crates/aonw_
 counts resource bonuses only after the player can see the resource.
 
 If no available tile has been discovered, the planner uses the engine's
-legal coordinate order. It also uses that order for later cities.
+legal coordinate order. Later cities follow coordinate order with
+one exception. For the second city, the AI uses the engine's initial
+ranking when it has discovered every available tile and knows a rival
+city, but none within three hexes of the site. It takes both picks
+from that first list if possible. Any additional preview uses the
+usual coordinate order.
 
 ### Founding another city
 
@@ -61,18 +66,47 @@ prefers the nearest site it can approach via a visible destination. It
 minimizes the remaining distance, then movement cost, then coordinates.
 Existing movement orders take precedence.
 
-If no such approach works, the planner also considers a visible site
-with five known, unclaimed neighbors. It must be able to reach the site
-this turn. A single missing neighbor can be off the map, claimed or
-unexplored. An unexplored neighbor contributes no growth space.
+If no such approach works, the planner considers sites it can reach
+this turn. A founder with fewer than two cities needs five known,
+unclaimed neighbors. With two or more cities it can accept three,
+leaving room for two initial claims and one more tile to grow. Larger
+rings still come first. Unexplored neighbors add no growth space.
+
+The first expansion has one exception. If the chosen site is reachable
+now and at least three neighbors are themselves known city sites, the
+AI checks the outer edge of that cluster. A farther site needs at least
+five free neighbors, fewer adjacent city sites and a safe move that
+ends on it or one hex away. An equally distant site with fewer
+adjacent candidates must offer the same growth space and be reachable
+this turn. The planner favors the least crowded alternative, then
+growth space, distance and coordinates. It checks founding again
+after moving, so the actual city can be on the way to that site.
+The [access trials](../parity/expansion-access.md) measure
+where that leaves the next settler.
 
 The AI screens both the site and this turn's destination for reported
 attack range and for visible military units within two hexes. A patrol
 that has spent its movement can recover before the founder acts again.
 An intermediate tile on a multi-hex move can still be exposed.
 
-When the planning query returns no city sites, the AI checks two
-situations before falling back to ordinary movement.
+In fog, a settler looking for a second city can know of sites without
+finding any safe, unoccupied one with five free neighbors. While the
+capital trains a worker, a settler outside danger can regroup if the
+nearest visible rival founder is two hexes away. Both must be within
+two hexes of a candidate and the rival at least as close. Only safe,
+unoccupied sites with at least three known free neighbors count here.
+
+The settler looks for a vacant, visible friendly tile away from foreign
+units and their immediate neighbors. Moving there must put more
+candidate sites within two hexes than staying put. Only alternatives
+more than two hexes from every visible rival founder count. The planner
+maximizes this count, then minimizes movement cost and coordinates.
+These distances estimate options. The engine still checks movement
+and founding. The [scouting trials](../parity/expansion-scouting.md)
+show how this step can change what a worker discovers next.
+
+When the planning query returns no city sites, the AI first checks
+for rivals and immediate danger.
 
 - Outside the danger area, a visible adjacent rival settler with
   movement left prompts the founder to regroup on a visible friendly
@@ -93,6 +127,47 @@ a planned site avoids moving closer to a remembered city if the step
 would leave it within two hexes of the unseen center. A visible city
 or an unknown city does not trigger this check.
 
+With at least two cities and no known site, a settler on a friendly
+city center or controlled tile skips ordinary movement while clear of
+patrols and attacks. It can still regroup near a rival settler. The AI
+reconsiders the decision after other units move. The [third city
+trials](../parity/expansion-balance.md) measure the effect on repeated
+trips, settler losses and the timing of expansion.
+
+With exactly two cities under fog, the settler also stays on safe
+friendly ground when every known site is occupied or threatened.
+It checks again after other units act. If there are no known sites,
+the sheltered settler can survey a visible, unoccupied, unclaimed tile.
+It needs at least three known unclaimed neighbors. The destination
+must pass the same safety checks as regrouping. It must also have
+more undiscovered neighbors inside the bounds of current discoveries
+than the settler's position. The AI prefers more such neighbors,
+then lower cost and coordinates.
+The [timing trials](../parity/expansion-timing.md) measure how often
+a settler waits when a site exists beyond its knowledge.
+
+With two cities under fog, if there are no known sites and no
+survey move, the sheltered settler can move farther from a visible
+patrol three hexes away. This applies only when there is no closer
+patrol. The destination must be on friendly ground, visible,
+reachable, free, outside attack range, clear of adjacent rivals and
+outside city centers. Prefer the greatest distance to the nearest
+patrol, then lower cost and coordinates. Recheck after each command
+so a reserve can open an [exit](../parity/expansion-exits.md) in
+the same turn. This fallback leaves centers free for defenders and
+production.
+
+A settler with two cities under fog may also scout toward a single
+known site with just two known free neighbors. The site must be
+unoccupied and safe. The settler picks an adjacent, visible, reachable
+tile closer to the site, stopping short of it. The tile must be
+unoccupied, clear of attacks and patrol pressure, and away from
+adjacent rivals. The move cannot reduce the distance to any visible
+enemy military unit. Cost and coordinates break ties. If no such
+destination exists, ordinary movement remains available. The
+[routing trials](../parity/expansion-routing.md) compare return trips,
+losses and game length in both planning orders.
+
 The [Starter discovery trials](../parity/settler-visibility.md)
 compare how much ground the first additional settler can see.
 
@@ -104,6 +179,16 @@ even through a single free neighbor. The planner submits only a complete
 selection. In simultaneous turns the city only appears at settlement.
 A [founder can be killed](../parity/expansion-safety.md) between an
 accepted order and the end of the round.
+
+### Training workers after expansion
+
+Under fog, an AI with at least three cities can [defer a worker order](../parity/expansion-workers.md)
+when a unit occupies a threatened center. A new recruit could appear
+on a neighboring tile within reach of an enemy. The planner uses the
+same pressure check as for settlers. It picks another production target
+only if a safer city is already training a worker that the engine
+expects to finish no later than a new local order. A completed worker
+blocked from appearing does not qualify. Existing orders stay in place.
 
 ### Defense and recovery
 
@@ -120,11 +205,60 @@ reserve. An active unit already moved by the planner remains eligible
 for the rest of that request, so one approach need not recall every reserve.
 A military unit entering visible attack range needs movement left to act.
 
+With two cities under fog, the [departure policy](../parity/expansion-departure.md)
+keeps nearby reserves in place during ordinary movement while a city
+trains a settler. It applies to eligible ground defenders adjacent to
+the city when an enemy military unit is visible within three hexes
+of the center. City guard assignments take priority. If the production
+forecast says the completed settler has no space to deploy, the
+reserves are free to move again.
+
+On the last forecast turn of that queue, a defender can also
+[cover the first deployment tile](../parity/expansion-initiative.md).
+When a unit occupies the center or a guard has a post there, check
+the first two visible, empty neighbors suitable for settlement in
+deployment order. Cover the first only if a visible patrol threatens
+it or is within two hexes, and the next tile is clear of both risks.
+
+Use an unassigned ground reserve two hexes from the city, adjacent
+to the exposed tile. Skip units already moved or standing on the
+only two-step path from a visible patrol to that tile. This leaves
+city assignments and ordinary attack and movement checks intact.
+
+With fog enabled and three cities known to have been founded by
+the player, [keep local cover](../parity/expansion-consolidation.md)
+while the newest city has no buildings. If at least two visible
+enemy military units are three hexes from an older center and none
+is closer, hold one available defender at the center or on a neighboring
+tile. Prefer the center. Keep existing guard assignments and let normal
+garrison decisions handle closer threats.
+
+A single patrol can alert two garrisons. During this same stage of
+expansion, an approaching [reserve](../parity/expansion-reinforcements.md)
+can switch posts if it can reach the damaged new city this turn.
+The center must be empty and no friendly military unit may be
+adjacent. Keep the older post if its city is damaged, holds part
+of a winning collection or faces a separate or immediate threat.
+Leave stationed defenders in place.
+
+Before recovery, an AI with fog enabled and at least three cities
+can [recall a wounded defender](../parity/expansion-relief.md).
+The city must be damaged, its center empty and a visible enemy
+military unit adjacent. If no ready guard is available next to it,
+a fortified ground unit on the ring can return in one legal move.
+Leave other city centers, units with orders and carriers alone.
+
 [Combat decisions](../../engine/crates/aonw_ai/src/policy_actions/tactical.rs)
 use legal attack previews. The planner considers direct threats to cities,
 the combined minimum damage allies can deal and the risk of losing an
 attacker to retaliation. It issues one attack and checks the new position
 before choosing the next one.
+
+Under fog, the attacker can [return to an empty city](../parity/expansion-priorities.md)
+instead of attacking a civilian. The adjacent city must have at most
+three hit points and a visible enemy military unit next to it. The guard
+leaves room for an incoming recruit unless the enemy can strike before
+the recruit appears.
 
 At half health or less, a [wounded unit](../../engine/crates/aonw_ai/src/policy_actions/recovery.rs)
 can withdraw to a visible safe hex, favoring a route toward home. A defender

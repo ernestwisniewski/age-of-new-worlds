@@ -12,16 +12,34 @@ use aonw_domain::{
 };
 use aonw_local_runtime::{LocalRuntime, OpenSession};
 
+#[path = "packaged_ai_start/consolidation.rs"]
+mod consolidation;
 #[path = "packaged_ai_start/duel_events.rs"]
 mod duel_events;
+#[path = "packaged_ai_start/exits.rs"]
+mod exits;
 #[path = "packaged_ai_start/expansion.rs"]
 mod expansion;
 #[path = "packaged_ai_start/full_matches.rs"]
 mod full_matches;
+#[path = "packaged_ai_start/geography.rs"]
+mod geography;
+#[path = "packaged_ai_start/initiative.rs"]
+mod initiative;
+#[path = "packaged_ai_start/priorities.rs"]
+mod priorities;
+#[path = "packaged_ai_start/reinforcements.rs"]
+mod reinforcements;
+#[path = "packaged_ai_start/relief.rs"]
+mod relief;
+#[path = "packaged_ai_start/scouting.rs"]
+mod scouting;
 #[path = "packaged_ai_start/settler_visibility.rs"]
 mod settler_visibility;
 #[path = "packaged_ai_start/starter_order.rs"]
 mod starter_order;
+#[path = "packaged_ai_start/workers.rs"]
+mod workers;
 
 const STARTER: (&str, &str, usize) = ("aonw2_starter", "aonw2_local_duel", 2);
 
