@@ -56,6 +56,45 @@ Both repeats passed, including atlas disposal. The largest measured HUD
 RSS increase was 87.00 MiB against a limit of 192 MiB. The initial miss
 remains a reproducibility concern.
 
+## Follow-up on cinematic rendering and combat
+
+The renderer at `cbafb145` applies perspective once to the finished map on
+native macOS. The extra layer uses bilinear filtering. Pixel tests compare
+markers with picking at 1× and 2× after resizing and translating the viewport.
+Combat effects share identical damage labels. The four-combat fixture now
+rasterizes two labels for eight positions and retains the original golden
+image after the first slots are released.
+
+The same Profile workloads ran twice in separate processes, alternating
+Flame and HUD. These are first launches and repeats of the new bundles.
+System caches were not explicitly cleared. The miss count and frame total
+cover all scenarios in each run. The other columns describe the named
+scenario only.
+
+| Run | Timed frames | Scenario | Warm-up peak raster (ms) | Timed raster p99 (ms) | Timed peak raster (ms) | Misses | Result |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | --- |
+| Flame 1 | 1,418 | Cinematic camera | 33.652 | 3.521 | 40.954 | 1 | Fail |
+| HUD 1 | 389 | Combat | 204.076 | 4.623 | 48.869 | 1 | Fail |
+| Flame 2 | 1,423 | Cinematic camera | 6.971 | 3.281 | 3.655 | 0 | Pass |
+| HUD 2 | 388 | Combat | 5.447 | 4.445 | 4.536 | 0 | Pass |
+
+The first cinematic warm-up peak fell from 379.631 to 33.652 ms. The
+first timed p99 fell from 10.410 to 3.521 ms, but one later frame still
+missed the budget. The Flame combat warm-up peaked at 49.642 ms on the
+first launch and 4.544 ms on the repeat. Sharing labels reduced duplicate
+work without eliminating the initial combat stall. Both repeats confirmed
+atlas disposal. The first runs stopped at the missed-frame assertion.
+
+Flame map startup took 57.662 and 82.903 ms. An earlier offscreen preparation
+experiment took 1,039 ms in Flame and 1,428 ms in HUD, with a cinematic
+warm-up peak of 441.691 ms. That experiment overlapped other builds and
+tests and was discarded. The new renderer adds no startup warm-up pass.
+
+The first launches still fail the zero-miss requirement. Keep the existing
+limits and capture the slow frames on the next fresh launch before release.
+The per-frame diagnostics described in the [benchmark guide](performance-benchmarks.md)
+were added after these measurements.
+
 ## Earlier measurements
 
 The initial Flame run during compilation stopped at camera focus with a
