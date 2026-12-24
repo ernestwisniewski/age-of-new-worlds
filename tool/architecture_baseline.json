@@ -152,9 +152,7 @@
     "server_client_tool": {
       "files": {},
       "declarations": {},
-      "callableLines": {
-        "packages/aonw_server_client/tool/critical_e2e.dart::class:_CriticalE2e/method:run": 173
-      },
+      "callableLines": {},
       "nesting": {},
       "cyclomaticComplexity": {},
       "cognitiveComplexity": {}

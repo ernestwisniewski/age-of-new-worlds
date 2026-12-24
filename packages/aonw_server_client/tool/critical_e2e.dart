@@ -44,101 +44,27 @@ final class _CriticalE2e {
     final host = _normalizeHost(config.host);
     final loopbackProof = await _verifyLoopbackOnly(Uri.parse(host));
     final runId = DateTime.now().toUtc().microsecondsSinceEpoch;
-    final suffix = (runId % 1000000).toString().padLeft(6, '0');
-    final password = 'AonwCritical-$runId-password';
-    final ownerEmail = 'critical-owner-$runId@example.test';
-    final guestEmail = 'critical-guest-$runId@example.test';
     final publicClient = _client(host);
 
     try {
-      final registeredOwner = await _request(
-        publicClient.emailIdp.createAccount(
-          email: ownerEmail,
-          password: password,
-          displayName: 'Critical Owner $suffix',
-        ),
+      final (ownerLogin, guestLogin) = await _registerPlayers(
+        publicClient,
+        runId,
       );
-      final registeredGuest = await _request(
-        publicClient.emailIdp.createAccount(
-          email: guestEmail,
-          password: password,
-          displayName: 'Critical Guest $suffix',
-        ),
-      );
-      final ownerLogin = await _request(
-        publicClient.emailIdp.login(email: ownerEmail, password: password),
-      );
-      final guestLogin = await _request(
-        publicClient.emailIdp.login(email: guestEmail, password: password),
-      );
-      _expect(
-        ownerLogin.authUserId == registeredOwner.authUserId &&
-            guestLogin.authUserId == registeredGuest.authUserId,
-        'Email login must return the accounts created at the public boundary.',
-      );
-      _requireRefreshToken(ownerLogin, 'owner login');
-      _requireRefreshToken(guestLogin, 'guest login');
-
       final ownerClient = _authenticatedClient(host, ownerLogin);
       final guestClient = _authenticatedClient(host, guestLogin);
-      final mapId = 'critical-game-$runId';
-      final created = await _request(
-        ownerClient.game.createMatch(
-          sp.GameCreateMatchRequest(
-            mapId: mapId,
-            mapDocument: _mapDocument(mapId),
-            scenarioDocument: _scenarioDocument(mapId),
-            rulesetId: 'aonw-standard',
-            matchIdentityJson: _matchIdentityDocument(),
-            fogEnabled: true,
-            creatorPlayerId: 'player-1',
-          ),
-        ),
-      );
-      _expect(
-        created.mapId == mapId &&
-            created.revision >= 0 &&
-            created.eventOffset == 0,
-        'Engine match creation must return the current content identity at offset 0.',
-      );
-
-      final ownerInitial = await _request(
-        ownerClient.game.resync(created.matchId),
-      );
-      final guestInitial = await _joinAndStart(
+      final created = await _createAndStart(
         ownerClient,
         guestClient,
-        created.matchId,
+        'critical-game-$runId',
       );
-      _expectPrivateSnapshot(ownerInitial, 'player-1');
-      _expectPrivateSnapshot(guestInitial, 'player-2');
-
-      final commandId = 'owner-submit-$runId';
-      final accepted = await _request(
-        ownerClient.game.submitTurn(
-          sp.GameSubmitTurnRequest(
-            matchId: created.matchId,
-            clientCommandId: commandId,
-            expectedRevision: created.revision,
-          ),
+      final accepted = await _submitAndRetry(
+        ownerClient,
+        sp.GameSubmitTurnRequest(
+          matchId: created.matchId,
+          clientCommandId: 'owner-submit-$runId',
+          expectedRevision: created.revision,
         ),
-      );
-      final duplicate = await _request(
-        ownerClient.game.submitTurn(
-          sp.GameSubmitTurnRequest(
-            matchId: created.matchId,
-            clientCommandId: commandId,
-            expectedRevision: created.revision,
-          ),
-        ),
-      );
-      _expect(
-        !accepted.duplicate &&
-            duplicate.duplicate &&
-            duplicate.initialEventOffset == accepted.initialEventOffset &&
-            duplicate.finalEventOffset == accepted.finalEventOffset &&
-            duplicate.outcomeJson == accepted.outcomeJson,
-        'A retried clientCommandId must reuse one persisted engine outcome.',
       );
       final ownerRevision = _expectRecipientOutcome(
         accepted.outcomeJson,
@@ -202,7 +128,7 @@ final class _CriticalE2e {
         ..writeln('  match: ${created.matchId}')
         ..writeln('  owner: ${ownerLogin.authUserId}')
         ..writeln('  guest: ${guestLogin.authUserId}')
-        ..writeln('  idempotent offset: ${duplicate.finalEventOffset}')
+        ..writeln('  idempotent offset: ${accepted.finalEventOffset}')
         ..writeln('  resync offset: ${ownerResync.eventOffset}')
         ..writeln('  final revision: $finalRevision')
         ..writeln('  listener isolation: $loopbackProof');
@@ -214,6 +140,70 @@ final class _CriticalE2e {
         client.close();
       }
     }
+  }
+
+  Future<(sp_auth.AuthSuccess, sp_auth.AuthSuccess)> _registerPlayers(
+    sp.Client publicClient,
+    int runId,
+  ) async {
+    final suffix = (runId % 1000000).toString().padLeft(6, '0');
+    final password = 'AonwCritical-$runId-password';
+    final ownerEmail = 'critical-owner-$runId@example.test';
+    final guestEmail = 'critical-guest-$runId@example.test';
+    final registeredOwner = await _request(
+      publicClient.emailIdp.createAccount(
+        email: ownerEmail,
+        password: password,
+        displayName: 'Critical Owner $suffix',
+      ),
+    );
+    final registeredGuest = await _request(
+      publicClient.emailIdp.createAccount(
+        email: guestEmail,
+        password: password,
+        displayName: 'Critical Guest $suffix',
+      ),
+    );
+    final ownerLogin = await _request(
+      publicClient.emailIdp.login(email: ownerEmail, password: password),
+    );
+    final guestLogin = await _request(
+      publicClient.emailIdp.login(email: guestEmail, password: password),
+    );
+    _expect(
+      ownerLogin.authUserId == registeredOwner.authUserId &&
+          guestLogin.authUserId == registeredGuest.authUserId,
+      'Email login must return the accounts created at the public boundary.',
+    );
+    _requireRefreshToken(ownerLogin, 'owner login');
+    _requireRefreshToken(guestLogin, 'guest login');
+    return (ownerLogin, guestLogin);
+  }
+
+  Future<sp.GameCommandOutcome> _submitAndRetry(
+    sp.Client client,
+    sp.GameSubmitTurnRequest request,
+  ) async {
+    final accepted = await _request(client.game.submitTurn(request));
+    final duplicate = await _request(client.game.submitTurn(request));
+    _expect(
+      !accepted.duplicate &&
+          duplicate.duplicate &&
+          duplicate.initialEventOffset == accepted.initialEventOffset &&
+          duplicate.finalEventOffset == accepted.finalEventOffset &&
+          duplicate.outcomeJson == accepted.outcomeJson,
+      'A retried clientCommandId must reuse one persisted engine outcome.',
+    );
+    final changed = request.copyWith(
+      expectedRevision: request.expectedRevision + 1,
+    );
+    try {
+      await _request(client.game.submitTurn(changed));
+    } on sp.GameException catch (error) {
+      if (error.code != 'command_id_conflict') rethrow;
+      return accepted;
+    }
+    throw StateError('The server accepted a changed request with the same ID.');
   }
 
   sp.Client _client(String host) {

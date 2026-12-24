@@ -1,6 +1,44 @@
 part of 'critical_e2e.dart';
 
 extension _CriticalLobbyJourney on _CriticalE2e {
+  Future<sp.GameMatchView> _createAndStart(
+    sp.Client ownerClient,
+    sp.Client guestClient,
+    String mapId,
+  ) async {
+    final created = await _request(
+      ownerClient.game.createMatch(
+        sp.GameCreateMatchRequest(
+          mapId: mapId,
+          mapDocument: _mapDocument(mapId),
+          scenarioDocument: _scenarioDocument(mapId),
+          rulesetId: 'aonw-standard',
+          matchIdentityJson: _matchIdentityDocument(),
+          fogEnabled: true,
+          creatorPlayerId: 'player-1',
+        ),
+      ),
+    );
+    _expect(
+      created.mapId == mapId &&
+          created.revision >= 0 &&
+          created.eventOffset == 0,
+      'Engine match creation must return the current content identity at offset 0.',
+    );
+
+    final ownerInitial = await _request(
+      ownerClient.game.resync(created.matchId),
+    );
+    final guestInitial = await _joinAndStart(
+      ownerClient,
+      guestClient,
+      created.matchId,
+    );
+    _expectPrivateSnapshot(ownerInitial, 'player-1');
+    _expectPrivateSnapshot(guestInitial, 'player-2');
+    return created;
+  }
+
   Future<sp.GameResync> _joinAndStart(
     sp.Client owner,
     sp.Client guest,

@@ -31,6 +31,10 @@ The [integration runner](../tool/run_server_integration.sh) creates an isolated
 Compose project with a fresh PostgreSQL volume and random loopback ports.
 It removes its own services and volume when finished.
 
+The [SDK journey](../packages/aonw_server_client/tool/critical_e2e.dart)
+checks that an identical turn submission returns the original receipt and
+that reusing its ID with a changed revision returns `command_id_conflict`.
+
 The [Flutter journey](../clients/aonw_flutter/test_live/multiplayer_gameplay_journey.dart)
 joins a private invitation, holds presence, starts a game and exercises
 research, movement, combat and founding. Both players submit and reconnect.
