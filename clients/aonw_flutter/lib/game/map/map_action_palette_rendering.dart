@@ -4,61 +4,35 @@ extension _MapActionPaletteRendering on MapActionPaletteLayerComponent {
   void _paintMovePill(ui.Canvas canvas, MapMovePreviewPillView view) {
     final bounds = _bounds;
     if (bounds == null) return;
-    final panel = ui.Rect.fromLTWH(
+    final panel = ui.Rect.fromLTRB(
       bounds.left,
-      bounds.top + 2,
-      bounds.width,
-      MapActionPaletteLayerComponent._pillPanelHeight,
+      bounds.top,
+      bounds.right,
+      bounds.bottom - 6,
     );
-    final accent = view.warning
-        ? AonwColorTokens.warning
-        : AonwColorTokens.brandLight;
     final pointer = ui.Path()
-      ..moveTo(panel.center.dx - 6, panel.bottom - 0.5)
-      ..lineTo(panel.center.dx + 6, panel.bottom - 0.5)
+      ..moveTo(panel.center.dx - 5, panel.bottom - 0.5)
+      ..lineTo(panel.center.dx + 5, panel.bottom - 0.5)
       ..lineTo(panel.center.dx, bounds.bottom)
       ..close();
-    final rounded = ui.RRect.fromRectAndRadius(
-      panel,
-      const ui.Radius.circular(7),
-    );
-    final shadow = ui.Paint()
-      ..color = const ui.Color(0x36000000)
-      ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 5);
-    final glow = ui.Paint()
-      ..color = accent.withAlpha(view.enabled ? 36 : 18)
-      ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 5);
     final surface = ui.Paint()
-      ..color = const ui.Color(0xF0101620).withAlpha(view.enabled ? 160 : 110);
-    final border = ui.Paint()
-      ..color = accent.withAlpha(view.enabled ? 112 : 62)
-      ..style = ui.PaintingStyle.stroke
-      ..strokeWidth = 1;
+      ..color = AonwColorTokens.background.withAlpha(225);
     canvas
-      ..drawRRect(rounded.shift(const ui.Offset(0, 2)), shadow)
-      ..drawPath(pointer.shift(const ui.Offset(0, 2)), shadow)
-      ..drawRRect(rounded.inflate(1.5), glow)
-      ..drawPath(pointer, glow)
-      ..drawRRect(rounded, surface)
-      ..drawPath(pointer, surface)
-      ..drawRRect(rounded, border)
-      ..drawPath(pointer, border);
-    _paintMoveGlyph(canvas, ui.Offset(panel.left + 9, panel.center.dy), accent);
+      ..drawRRect(
+        ui.RRect.fromRectAndRadius(panel, const ui.Radius.circular(7)),
+        surface,
+      )
+      ..drawPath(pointer, surface);
     _paintText(
       canvas,
       view.label,
-      ui.Rect.fromLTRB(
-        panel.left + 25,
-        panel.top,
-        panel.right - 7,
-        panel.bottom,
+      panel.deflate(4),
+      AonwTextStyles.bodyStrong.copyWith(
+        color: view.warning
+            ? AonwColorTokens.warning
+            : AonwColorTokens.textBright,
       ),
-      const TextStyle(
-        color: AonwColorTokens.textBright,
-        fontFamily: AonwTypography.bodyFamily,
-        fontSize: 9.5,
-        fontWeight: FontWeight.w700,
-      ),
+      center: true,
       centerVertically: true,
     );
   }
@@ -272,24 +246,6 @@ extension _MapActionPaletteRendering on MapActionPaletteLayerComponent {
     painter.dispose();
   }
 
-  void _paintMoveGlyph(ui.Canvas canvas, ui.Offset center, ui.Color color) {
-    final paint = ui.Paint()
-      ..color = color
-      ..style = ui.PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..strokeCap = ui.StrokeCap.round
-      ..strokeJoin = ui.StrokeJoin.round;
-    canvas.drawPath(
-      ui.Path()
-        ..moveTo(center.dx, center.dy - 5)
-        ..lineTo(center.dx + 5, center.dy)
-        ..lineTo(center.dx, center.dy + 5)
-        ..moveTo(center.dx + 5, center.dy)
-        ..lineTo(center.dx - 5, center.dy),
-      paint,
-    );
-  }
-
   void _paintWorkerGlyph(ui.Canvas canvas, ui.Offset center) {
     final paint = ui.Paint()
       ..color = AonwColorTokens.brandLight
@@ -304,18 +260,13 @@ extension _MapActionPaletteRendering on MapActionPaletteLayerComponent {
 
   double _measurePillWidth(String label) {
     final painter = TextPainter(
-      text: TextSpan(
-        text: label,
-        style: const TextStyle(
-          fontFamily: AonwTypography.bodyFamily,
-          fontSize: 9.5,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
+      text: TextSpan(text: label, style: AonwTextStyles.bodyStrong),
       maxLines: 1,
       textDirection: ui.TextDirection.ltr,
     )..layout();
-    return (painter.width + 42)
+    final width = painter.width + 16;
+    painter.dispose();
+    return width
         .clamp(
           MapActionPaletteLayerComponent._pillMinWidth,
           MapActionPaletteLayerComponent._pillMaxWidth,

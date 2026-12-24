@@ -24,6 +24,7 @@ extension _MapSelectionMerchantPanel on _MapSelectionPanel {
                   mode: interaction.unitLogistics!.merchantSelection!.mode,
                   state: interaction.unitLogistics!,
                   cities: player.cities,
+                  origin: unit?.coordinate,
                   compact: compact,
                   enabled: _commandsEnabled && onMerchantDestination != null,
                   onDestination: (id) => onMerchantDestination?.call(id),

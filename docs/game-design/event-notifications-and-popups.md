@@ -46,8 +46,9 @@ tap consumes the tap so the selection stays in place.
 - Show a detachment's destination only while the commander's current
   logistics options allow that troop to leave the army.
 - Let players compare merchant destinations by name, travel time and
-  movement cost. Show coordinates for cities with the same name. Sorting
-  leaves the merchant's orders unchanged.
+  movement cost. Distinguish duplicate names by direction from the merchant
+  and, when needed, a stable number. Sorting preserves each destination's
+  label and leaves the merchant's orders unchanged.
 - Artifact details show the storage bonus and, in cultural games, the
   player's collection and hold progress. Preview the recipient and any
   gold before a transfer. If contact is lost, require a new selection.
@@ -67,9 +68,13 @@ tap consumes the tap so the selection stays in place.
   shortcuts behind it. Restore focus when it closes.
 - A discovery or contact can point to disclosed information. Opening a
   help card or dismissing it sends no gameplay command.
-- [First-turn hints](../../clients/aonw_flutter/lib/features/onboarding/application/first_turn_guide_workflow.dart)
-  keep progress separately for each player and session. Minimizing keeps the
-  current step. Restoring a saved game should restore that player's progress.
+- On the first turn, show a short movement hint beside the orders when a
+  unit can move and there is room. Selecting a destination hides the hint.
+  Seeing the hint leaves tutorial progress unchanged.
+- Open the [guide](../../clients/aonw_flutter/lib/features/onboarding/application/first_turn_guide_workflow.dart)
+  from Help. Save progress separately for each player and session.
+  Minimizing keeps the current step. Restoring a saved game should restore
+  that player's progress.
 - Restore minimized discoveries and diplomatic notices from the hints menu.
   Keep individual restore buttons available when that menu is unavailable.
 - Check keyboard, touch and [controller input](gamepad-controls.md). Try a

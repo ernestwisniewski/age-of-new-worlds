@@ -34,8 +34,6 @@ final class HexStackSelectionContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(l10n.hexLabel(coordinate.col, coordinate.row)),
-        const SizedBox(height: 8),
         for (var index = 0; index < view.targets.length; index += 1)
           _TargetButton(
             target: view.targets[index],

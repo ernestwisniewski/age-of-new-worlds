@@ -17,10 +17,9 @@ final _cancel = find.byKey(const ValueKey('cancel-city-founding'));
 
 void main() {
   setUpAll(() async {
-    await (FontLoader('Cinzel')..addFont(
-          rootBundle.load('assets/fonts/Cinzel-VariableFont_wght.ttf'),
-        ))
-        .load();
+    await (FontLoader(
+      'Lato',
+    )..addFont(rootBundle.load('assets/fonts/Lato-Regular.ttf'))).load();
   });
 
   testWidgets('the fixed flag and cancel replace the inline actions', (
@@ -57,22 +56,25 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(FilterChip), findsNWidgets(2));
-    expect(find.text('Załóż miasto (1/1)'), findsOneWidget);
+    expect(find.byType(CheckboxListTile), findsNothing);
+    expect(find.text('Lista pól'), findsOneWidget);
+    expect(find.text('Możesz już założyć miasto.'), findsOneWidget);
+    expect(find.textContaining('1/1'), findsOneWidget);
+    expect(find.text('Załóż miasto'), findsOneWidget);
     expect(find.text('Anuluj'), findsOneWidget);
     final flag = tester.widget<AonwToolbarButton>(_confirm);
     expect(flag.icon, AonwToolbarIconData.flag);
-    expect(flag.selected, isTrue);
+    expect(flag.filled, isTrue);
     expect(flag.prominent, isTrue);
-    expect(flag.color, AonwColorTokens.success);
+    expect(flag.labelStyle, AonwTextStyles.commandLabel);
     final cancel = tester.widget<AonwToolbarButton>(_cancel);
     expect(cancel.icon, AonwToolbarIconData.close);
-    expect(cancel.selected, isTrue);
-    expect(cancel.danger, isTrue);
+    expect(cancel.selected, isFalse);
+    expect(cancel.danger, isFalse);
     expect(tester.getSize(_confirm), const Size(216, 48));
     expect(tester.getSize(_cancel), const Size(136, 48));
     expect(
-      tester.getTopLeft(_cancel) - tester.getTopRight(_confirm),
+      tester.getTopLeft(_confirm) - tester.getTopRight(_cancel),
       const Offset(8, 0),
     );
     await tester.tap(_confirm);
@@ -87,7 +89,7 @@ void main() {
     final button = tester.widget<AonwToolbarButton>(_confirm);
     expect(button.onPressed, isNull);
     expect(button.prominent, isFalse);
-    expect(button.label, 'Found city (1/1)');
+    expect(button.label, 'Found city');
     expect(button.tooltip, 'Found city (1/1): Choose valid city tiles first.');
     expect(tester.widget<AonwToolbarButton>(_cancel).onPressed, isNotNull);
     await tester.tap(_confirm);
@@ -137,7 +139,7 @@ void main() {
   );
 
   for (final locale in AonwLocalizations.supportedLocales) {
-    testWidgets('$locale retains the count and both actions at 200%', (
+    testWidgets('$locale keeps the action and count accessible at 200%', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -145,7 +147,10 @@ void main() {
       );
       final flag = tester.widget<AonwToolbarButton>(_confirm);
       expect(flag.tooltip, contains('(1/1)'));
-      expect(find.textContaining('1/1'), findsOneWidget);
+      final caption = lookupAonwLocalizations(
+        locale,
+      ).cityText('foundingConfirm');
+      expect(flag.label, anyOf(caption, '1/1'));
       expect(_confirm.hitTestable(), findsOneWidget);
       expect(_cancel.hitTestable(), findsOneWidget);
       expect(tester.getSize(_cancel), const Size(48, 48));

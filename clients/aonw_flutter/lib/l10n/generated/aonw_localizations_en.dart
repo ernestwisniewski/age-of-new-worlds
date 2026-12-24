@@ -9,6 +9,32 @@ class AonwLocalizationsEn extends AonwLocalizations {
   AonwLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get foundingChooseTiles => 'Choose the highlighted tiles on the map.';
+
+  @override
+  String get foundingReady => 'You can now found the city.';
+
+  @override
+  String get foundingTileList => 'Tile list';
+
+  @override
+  String locationDirection(String direction) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'here': 'Here',
+      'north': 'North',
+      'northEast': 'Northeast',
+      'east': 'East',
+      'southEast': 'Southeast',
+      'south': 'South',
+      'southWest': 'Southwest',
+      'west': 'West',
+      'northWest': 'Northwest',
+      'other': 'Here',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get combatAttackAction => 'Attack';
 
   @override
@@ -42,9 +68,6 @@ class AonwLocalizationsEn extends AonwLocalizations {
 
   @override
   String get moveTargeting => 'Move';
-
-  @override
-  String get selectionContextImprovements => 'Improvements';
 
   @override
   String get appTitle => 'Age of New Worlds';
@@ -984,12 +1007,46 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'Use WASD or arrow keys to pan the camera, Enter to select, M for movement, I to inspect, R to switch map views, brackets for pending actions, and Space for the next action or to end the turn. Use Tab to focus controls. Long press a hex to choose an object. To execute a movement preview, use Confirm; Tab and Enter activate the button.';
 
   @override
-  String get noHexSelected => 'No hex selected';
+  String locationOption(int index) {
+    return 'Destination $index';
+  }
 
   @override
-  String selectedHex(int col, int row) {
-    return 'Selected hex $col, $row';
+  String get tileDetails => 'Tile details';
+
+  @override
+  String get unexploredTile => 'Unexplored tile';
+
+  @override
+  String get turnNextUnit => 'Next unit';
+
+  @override
+  String get turnChooseProduction => 'Choose production';
+
+  @override
+  String get turnSelectUnit => 'Select unit';
+
+  @override
+  String get artifactOnMap => 'On the map';
+
+  @override
+  String artifactExcavation(int remainingTurns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remainingTurns,
+      locale: localeName,
+      other: '$remainingTurns turns remaining',
+      one: '1 turn remaining',
+    );
+    return 'Excavation · $_temp0';
   }
+
+  @override
+  String objectiveSummary(int holdTurns, int victoryPoints, int goldPerTurn) {
+    return 'Required hold turns: $holdTurns · Victory points: $victoryPoints · Gold per turn: $goldPerTurn';
+  }
+
+  @override
+  String get noHexSelected => 'No hex selected';
 
   @override
   String get mapViewModeTooltip => 'Change map view mode';
@@ -1003,11 +1060,6 @@ class AonwLocalizationsEn extends AonwLocalizations {
 
   @override
   String get mapViewModeTiles => 'Tiles';
-
-  @override
-  String hexLabel(int col, int row) {
-    return 'Hex $col, $row';
-  }
 
   @override
   String get selectionTerrain => 'Terrain';
@@ -1034,11 +1086,6 @@ class AonwLocalizationsEn extends AonwLocalizations {
       one: '1 turn',
     );
     return '$_temp0';
-  }
-
-  @override
-  String confirmMoveWithCost(String turnCost) {
-    return 'Confirm · $turnCost';
   }
 
   @override
@@ -1419,17 +1466,6 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
-  String objectiveDetails(
-    int col,
-    int row,
-    int holdTurns,
-    int victoryPoints,
-    int goldPerTurn,
-  ) {
-    return 'Hex $col, $row\nRequired hold turns: $holdTurns · Victory points: $victoryPoints · Gold per turn: $goldPerTurn';
-  }
-
-  @override
   String get matchFinishedTitle => 'Match finished';
 
   @override
@@ -1555,7 +1591,6 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'expansionSelect': 'Choose expansion',
       'expansionHint': 'Select a highlighted expansion hex on the map.',
       'managementCancel': 'Finish map selection',
-      'foundingOpen': 'Plan a city',
       'other': 'City',
     });
     return '$_temp0';
@@ -1833,11 +1868,6 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
-  String artifactOnMap(int col, int row) {
-    return 'On map at $col, $row';
-  }
-
-  @override
   String artifactCarriedBy(String unitName) {
     return 'Carried by $unitName';
   }
@@ -1845,17 +1875,6 @@ class AonwLocalizationsEn extends AonwLocalizations {
   @override
   String artifactStoredIn(String cityName) {
     return 'Stored in $cityName';
-  }
-
-  @override
-  String artifactExcavationAt(int col, int row, int remainingTurns) {
-    String _temp0 = intl.Intl.pluralLogic(
-      remainingTurns,
-      locale: localeName,
-      other: '$remainingTurns turns remaining',
-      one: '1 turn remaining',
-    );
-    return 'Excavation at $col, $row · $_temp0';
   }
 
   @override
@@ -4188,13 +4207,13 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'menu':
           'Use the side menu to open settings, goals, diplomacy, research and your empire. You can save a local game from here.',
       'orders':
-          'Choose an action and inspect its preview. Selecting the target again only updates the preview. Use Confirm to issue the order; with a keyboard, Tab to Confirm and press Enter. Cancel with the visible button or Escape.',
+          'Choose a tile to preview the route. Select it again or use Confirm move to start moving. To cancel the preview, use Cancel or Esc.',
       'research':
           'Open research to browse technologies, requirements and recommendations. Choose an available technology when research needs your attention.',
       'city':
           'Select one of your cities to inspect its economy and production. Choose from the available projects and review their costs before confirming.',
       'nextAction':
-          'Use the arrows beside the turn button to visit units and cities that need attention. The main button identifies a required action when one remains.',
+          'Use the turn button to find the next unit, city or research decision. Select the counter to see all pending actions.',
       'endTurn':
           'When you are ready, use the turn button. It ends your turn or submits your orders for simultaneous resolution. You can reopen this guide with the help button.',
       'other':
@@ -5224,4 +5243,7 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String technologyBoostLine(String condition, String discount) {
     return '$condition (-$discount cost)';
   }
+
+  @override
+  String get firstTurnMovementTip => 'Choose a tile to plan your move.';
 }

@@ -20,7 +20,7 @@ void main() {
   final moveHexIntents = <MapHexIntent>[];
   for (final cinematic in [false, true]) {
     testWithGame<AonwFlameGame>(
-      'move pill consumes map input before selecting a hex (cinematic: $cinematic)',
+      'route ETA absorbs taps without issuing orders (cinematic: $cinematic)',
       () => AonwFlameGame(
         onActionPaletteIntent: movePaletteIntents.add,
         onHexIntent: moveHexIntents.add,
@@ -39,8 +39,7 @@ void main() {
             player: scene.player,
             actionPalette: const MapMovePreviewPillView(
               coordinate: (col: 1, row: 0),
-              enabled: true,
-              label: 'Confirm · 1 turn',
+              label: '1 turn',
               warning: false,
             ),
           ),
@@ -50,13 +49,8 @@ void main() {
 
         final bounds = game.world.actionPaletteLayer.debugBounds!;
         expect(bounds.width, inInclusiveRange(58, 172));
-        expect(bounds.height, 42);
-        // The confirmation pill must leave taps on the board to the map.
-        final terrain = game.mapCamera.debugTransform!.worldToScreen((
-          x: bounds.center.dx,
-          y: bounds.bottom + 8,
-        ));
-        final target = game.mapCamera.projectScreenPoint(terrain);
+        final target = game.debugScreenForHex((col: 1, row: 0))!;
+        // The destination center must remain tappable below the ETA.
         game.handleViewportTap(Vector2(target.x, target.y));
         expect(movePaletteIntents, isEmpty);
         expect(moveHexIntents.single, isA<MapHexSelectIntent>());
@@ -71,9 +65,9 @@ void main() {
         final screen = game.mapCamera.projectScreenPoint(flatScreen);
         game.handleViewportTap(Vector2(screen.x, screen.y));
 
-        expect(movePaletteIntents, hasLength(1));
-        expect(movePaletteIntents.single, isA<ConfirmMapMovePaletteIntent>());
+        expect(movePaletteIntents, isEmpty);
         expect(moveHexIntents, isEmpty);
+        expect(game.world.actionPaletteLayer.debugBounds, bounds);
       },
     );
   }

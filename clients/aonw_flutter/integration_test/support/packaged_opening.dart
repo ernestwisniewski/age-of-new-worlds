@@ -67,9 +67,9 @@ Future<void> _startFounding(NativeTurnAutomationProbe probe) async {
   expect(options.founderUnitId, 'player-1-settler');
   final needed =
       options.requiredControlledHexes - options.selectedControlledHexes.length;
+  if (needed > 0) await probe.tap(const ValueKey('toggle-founding-tiles'));
   for (final hex in options.availableControlledHexes.take(needed)) {
-    final chip = find.widgetWithText(FilterChip, '${hex.col}, ${hex.row}');
-    await probe.tapTarget(chip);
+    await probe.tap(ValueKey(('founding-tile', hex)));
     await probe.until(
       () => probe.ready.interaction.city!.foundingSelection.contains(hex),
       'selected founding hex $hex',

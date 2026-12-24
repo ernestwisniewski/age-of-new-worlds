@@ -6,14 +6,14 @@ abstract final class _TurnActionCopy {
     PendingTurnActionView target,
     PlayerMapView? recipient,
   ) => switch (target) {
-    PendingUnitTurnActionView(:final unitId, :final coordinate) =>
+    PendingUnitTurnActionView(:final unitId) =>
       _unitLabel(l10n, recipient?.controlledUnitById(unitId)) ??
-          l10n.hexLabel(coordinate.col, coordinate.row),
-    PendingCityProductionTurnActionView(:final cityId, :final coordinate) =>
-      l10n.turnActionCityProductionLabel(
-        recipient?.controlledCityById(cityId)?.name ??
-            l10n.hexLabel(coordinate.col, coordinate.row),
-      ),
+          l10n.turnActionUnitKind,
+    PendingCityProductionTurnActionView(:final cityId) => switch (recipient
+        ?.controlledCityById(cityId)) {
+      final city? => l10n.turnActionCityProductionLabel(city.name),
+      null => l10n.turnChooseProduction,
+    },
     PendingResearchTurnActionView() => l10n.turnActionResearchLabel,
   };
 

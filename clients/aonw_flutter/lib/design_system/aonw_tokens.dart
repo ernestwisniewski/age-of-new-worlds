@@ -128,6 +128,13 @@ abstract final class AonwTextStyles {
     letterSpacing: 0,
     fontFeatures: AonwTypography.tabularFigures,
   );
+  static const commandLabel = TextStyle(
+    fontFamily: AonwTypography.bodyFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0,
+    fontFeatures: AonwTypography.tabularFigures,
+  );
   static const actionLabel = TextStyle(
     fontFamily: AonwTypography.headingFamily,
     fontSize: 11,

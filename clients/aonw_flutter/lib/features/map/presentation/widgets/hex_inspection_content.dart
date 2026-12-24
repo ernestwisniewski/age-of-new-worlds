@@ -77,9 +77,7 @@ final class HexInspectionContent extends StatelessWidget {
           children: [
             Text(l10n.objectiveType(objective.type.name)),
             Text(
-              l10n.objectiveDetails(
-                objective.coordinate.col,
-                objective.coordinate.row,
+              l10n.objectiveSummary(
                 objective.requiredHoldTurns,
                 objective.victoryPoints,
                 objective.goldPerTurn,

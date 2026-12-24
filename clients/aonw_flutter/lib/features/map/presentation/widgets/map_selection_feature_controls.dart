@@ -7,8 +7,7 @@ final class _SelectionFeatureControls extends StatelessWidget {
     required this.readOnly,
     required this.unit,
     required this.city,
-    required this.player,
-    required this.objectives,
+    required this.scene,
     required this.onConfirmCombat,
     required this.onCityConquestAction,
     required this.onToggleCityFoundingHex,
@@ -26,8 +25,8 @@ final class _SelectionFeatureControls extends StatelessWidget {
   final MapInteractionState interaction;
   final VisibleUnitView? unit;
   final CityView? city;
-  final PlayerMapView player;
-  final List<MapObjectiveView> objectives;
+  final MapScene scene;
+  PlayerMapView get player => scene.player;
   final VoidCallback onConfirmCombat;
   final ValueChanged<CityConquestActionView> onCityConquestAction;
   final ValueChanged<MapHexCoordinate> onToggleCityFoundingHex;
@@ -79,7 +78,8 @@ final class _SelectionFeatureControls extends StatelessWidget {
       state: state,
       city: city,
       artifacts: player.artifacts,
-      objectives: objectives,
+      objectives: scene.map.objectives,
+      foundingTerrainAt: (hex) => scene.knownTileAt(hex)?.displayTerrain,
       objectiveProgress: player.victory.mapObjectives,
       playerNames: {
         for (final participant in player.participants)

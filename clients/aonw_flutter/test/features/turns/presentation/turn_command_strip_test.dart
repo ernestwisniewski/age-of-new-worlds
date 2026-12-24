@@ -18,7 +18,7 @@ void main() {
     var calls = 0;
     await tester.pumpWidget(_screen(onPrimary: () => calls++, work: _work()));
     await tester.pumpAndSettle();
-    expect(find.text('ACTION'), findsOneWidget);
+    expect(find.text('Select unit'), findsOneWidget);
     expect(find.text('END TURN'), findsNothing);
     expect(find.byKey(const ValueKey('previous-turn-action')), findsNothing);
     expect(find.byKey(const ValueKey('next-turn-action')), findsNothing);
@@ -33,7 +33,10 @@ void main() {
       var calls = 0;
       await tester.pumpWidget(_screen(mode: mode, onPrimary: () => calls++));
       await tester.pumpAndSettle();
-      expect(find.text('END TURN'), findsOneWidget);
+      final label = mode == MatchTurnModeView.simultaneous
+          ? 'SUBMIT TURN'
+          : 'END TURN';
+      expect(find.text(label), findsOneWidget);
       expect(find.byKey(const ValueKey('turn-progress')), findsNothing);
       final tooltip = tester.widget<Tooltip>(
         find.ancestor(

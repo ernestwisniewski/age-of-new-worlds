@@ -6,6 +6,7 @@ import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
 import 'package:aonw_flutter/features/map/read_model/movement_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
+import 'package:aonw_flutter/game/map/flame_map_camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,7 +15,7 @@ import '../../../../support/map_test_fixture.dart';
 
 void main() {
   for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.mouse]) {
-    testWidgets('a second ${kind.name} tap below the move pill confirms once', (
+    testWidgets('a second ${kind.name} tap on the destination confirms once', (
       tester,
     ) async {
       const target = (col: 1, row: 0);
@@ -58,14 +59,26 @@ void main() {
       await tester.tapAt(offset + Offset(origin.x, origin.y), kind: kind);
       await tester.pumpAndSettle();
       final tile = game.debugScreenForHex(target)!;
-      final point = offset + Offset(tile.x, tile.y + 8);
+      final point = offset + Offset(tile.x, tile.y);
       await tester.tapAt(point, kind: kind);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       final preview = controller.state as GameSessionReady;
       expect(preview.interaction.route?.target, target);
       expect(preview.recipient.stamp.revision, 0);
-      expect(game.world.actionPaletteLayer.debugBounds, isNotNull);
+      final bounds = game.world.actionPaletteLayer.debugBounds!;
+      final flat = game.mapCamera.debugTransform!.worldToScreen((
+        x: bounds.center.dx,
+        y: bounds.center.dy,
+      ));
+      final eta = game.mapCamera.projectScreenPoint(flat);
+      await tester.tapAt(offset + Offset(eta.x, eta.y), kind: kind);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      final afterLabel = controller.state as GameSessionReady;
+      expect(afterLabel.recipient.stamp.revision, 0);
+      expect(afterLabel.interaction.route, same(preview.interaction.route));
+      expect(game.world.actionPaletteLayer.debugBounds, bounds);
 
       session.reachableResult = testReachableView(
         revision: 1,

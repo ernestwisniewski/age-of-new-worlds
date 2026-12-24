@@ -64,7 +64,7 @@ void main() {
         );
       }
       expect(
-        find.textContaining(l10n.hexLabel(0, 0).toUpperCase()),
+        find.textContaining(l10n.hexInspectionTerrain('ocean').toUpperCase()),
         findsOneWidget,
       );
       expect(fixture.inspection.requests, isEmpty);

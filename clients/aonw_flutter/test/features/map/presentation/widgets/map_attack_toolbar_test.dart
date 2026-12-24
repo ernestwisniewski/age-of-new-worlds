@@ -167,7 +167,7 @@ void main() {
       final l10n = tester.element(location).aonwL10n;
       expect(
         tester.widget<Text>(location).data,
-        '${l10n.hexLabel(1, 0)} · ${l10n.hexInspectionTerrain('coast')}',
+        l10n.hexInspectionTerrain('coast'),
       );
       expect(fixture.session.combatPreviewCalls, 1);
       final modeCancel = find.byKey(const ValueKey('cancel-attack-targeting'));

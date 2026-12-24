@@ -55,7 +55,7 @@ void main() {
     expect(find.byTooltip('Assign to hex'), findsNothing);
     await tester.tap(find.byTooltip('Build road · 2 turns'));
     expect(commands.single, isA<BuildRoadActionView>());
-    await tester.tap(find.byTooltip('Automate · 2, 1 · Mine'));
+    await tester.tap(find.byTooltip('Automate · Southeast · Mine'));
     final action = commands.last as AutomateWorkerActionView;
     expect(action.unitId, unit.id);
     expect(action.option, same(automation));
@@ -93,7 +93,7 @@ void main() {
         onOpenChanged: (_) {},
       ),
     );
-    const message = 'Automate · 2, 1 · Mine · 3.5 movement points';
+    const message = 'Automate · Southeast · Mine · 3.5 movement points';
     final control = find.byTooltip(message);
     await tester.longPress(control);
     await tester.pump(const Duration(milliseconds: 300));

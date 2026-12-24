@@ -10,7 +10,7 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
         ],
       );
     }
-    if (_decisionOwnsToolbar) return null;
+    if (_decisionOwnsToolbar || _plainTile(context)) return null;
     return FocusTraversalGroup(
       policy: WidgetOrderTraversalPolicy(),
       child: MapSelectionActionStrip(
@@ -74,6 +74,16 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
       ),
   ];
 
+  bool _plainTile(BuildContext context) =>
+      unit == null &&
+      city == null &&
+      !_decisionOpen &&
+      player.artifactsAt(coordinate).isEmpty &&
+      tile != null &&
+      AonwHudFrame.reservesMenu(context) &&
+      (player.fog.visibilityAt(coordinate) != MapFogVisibilityView.visible ||
+          player.unitsAt(coordinate).length < 2);
+
   List<List<Widget>> _hexGroups(BuildContext context) => [
     [_inspectAction(context)],
     _cityActions(context),
@@ -103,7 +113,10 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
           ? null
           : () => onOpenCityDetail(CityPanelView.artifacts),
       onOpenObjectives:
-          CityPanel.objectivesFor(city: city, objectives: objectives).isEmpty
+          CityPanel.objectivesFor(
+            city: city,
+            objectives: scene.map.objectives,
+          ).isEmpty
           ? null
           : () => onOpenCityDetail(CityPanelView.objectives),
     );
@@ -126,9 +139,11 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
 
   List<List<Widget>> _unitGroups(BuildContext context) => [
     if (!interaction.hasExclusiveOrder) ...[
+      _foundingActions(context),
       if (!_merchantSupported)
         [
-          _MoveTargetingToggle(
+          _moveTargetingButton(
+            context,
             active: interaction.moveTargeting,
             onToggle: onToggleMoveTargeting,
             queuedMove: interaction.actionDeck?.options?.queuedMove,
@@ -139,7 +154,6 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
           ),
         ],
       _attackActions(context),
-      _foundingActions(context),
       _workerActions(context),
       _artifactActions(context),
     ],
@@ -154,9 +168,11 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
         key: const ValueKey('open-city-founding'),
         onPressed: _commandsEnabled ? onOpenCityFounding : null,
         icon: AonwToolbarIconData.foundCity,
-        color: AonwColorTokens.success,
+        filled: true,
+        labelStyle: AonwTextStyles.commandLabel,
+        showLabel: true,
         prominent: true,
-        tooltip: CityCopy.of(context).text(CityText.foundingOpen),
+        tooltip: CityCopy.of(context).text(CityText.foundingConfirm),
       ),
     ];
   }

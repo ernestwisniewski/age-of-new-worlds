@@ -9,6 +9,33 @@ class AonwLocalizationsDe extends AonwLocalizations {
   AonwLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get foundingChooseTiles =>
+      'Wähle die markierten Felder auf der Karte.';
+
+  @override
+  String get foundingReady => 'Du kannst die Stadt jetzt gründen.';
+
+  @override
+  String get foundingTileList => 'Feldliste';
+
+  @override
+  String locationDirection(String direction) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'here': 'Hier',
+      'north': 'Norden',
+      'northEast': 'Nordosten',
+      'east': 'Osten',
+      'southEast': 'Südosten',
+      'south': 'Süden',
+      'southWest': 'Südwesten',
+      'west': 'Westen',
+      'northWest': 'Nordwesten',
+      'other': 'Hier',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get combatAttackAction => 'Angriff';
 
   @override
@@ -42,9 +69,6 @@ class AonwLocalizationsDe extends AonwLocalizations {
 
   @override
   String get moveTargeting => 'Bewegen';
-
-  @override
-  String get selectionContextImprovements => 'Verbesserungen';
 
   @override
   String get appTitle => 'Age of New Worlds';
@@ -999,12 +1023,46 @@ class AonwLocalizationsDe extends AonwLocalizations {
       'Verschiebe die Kamera mit WASD oder den Pfeiltasten. Wähle mit Eingabe aus, aktiviere mit M den Bewegungsmodus, untersuche mit I und wechsle mit R die Kartenansicht. Mit den eckigen Klammern wechselst du zwischen offenen Aktionen. Die Leertaste öffnet die nächste Aktion oder beendet die Runde. Mit Tab wechselst du zwischen Bedienelementen. Halte ein Feld gedrückt, um ein Objekt zu wählen. Führe eine Bewegung aus der Vorschau mit Bestätigen aus; nutze dafür Tab und Eingabe.';
 
   @override
-  String get noHexSelected => 'Kein Hexfeld ausgewählt';
+  String locationOption(int index) {
+    return 'Ziel $index';
+  }
 
   @override
-  String selectedHex(int col, int row) {
-    return 'Ausgewähltes Hexfeld $col, $row';
+  String get tileDetails => 'Felddetails';
+
+  @override
+  String get unexploredTile => 'Unerkundetes Feld';
+
+  @override
+  String get turnNextUnit => 'Nächste Einheit';
+
+  @override
+  String get turnChooseProduction => 'Produktion wählen';
+
+  @override
+  String get turnSelectUnit => 'Einheit wählen';
+
+  @override
+  String get artifactOnMap => 'Auf der Karte';
+
+  @override
+  String artifactExcavation(int remainingTurns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remainingTurns,
+      locale: localeName,
+      other: '$remainingTurns Runden verbleibend',
+      one: '1 Runde verbleibend',
+    );
+    return 'Ausgrabung · $_temp0';
   }
+
+  @override
+  String objectiveSummary(int holdTurns, int victoryPoints, int goldPerTurn) {
+    return 'Erforderliche Halterunden: $holdTurns · Siegpunkte: $victoryPoints · Gold pro Runde: $goldPerTurn';
+  }
+
+  @override
+  String get noHexSelected => 'Kein Hexfeld ausgewählt';
 
   @override
   String get mapViewModeTooltip => 'Kartenansicht wechseln';
@@ -1018,11 +1076,6 @@ class AonwLocalizationsDe extends AonwLocalizations {
 
   @override
   String get mapViewModeTiles => 'Kacheln';
-
-  @override
-  String hexLabel(int col, int row) {
-    return 'Hexfeld $col, $row';
-  }
 
   @override
   String get selectionTerrain => 'Gelände';
@@ -1049,11 +1102,6 @@ class AonwLocalizationsDe extends AonwLocalizations {
       one: '1 Runde',
     );
     return '$_temp0';
-  }
-
-  @override
-  String confirmMoveWithCost(String turnCost) {
-    return 'Bestätigen · $turnCost';
   }
 
   @override
@@ -1455,17 +1503,6 @@ class AonwLocalizationsDe extends AonwLocalizations {
   }
 
   @override
-  String objectiveDetails(
-    int col,
-    int row,
-    int holdTurns,
-    int victoryPoints,
-    int goldPerTurn,
-  ) {
-    return 'Hexfeld $col, $row\nErforderliche Halterunden: $holdTurns · Siegpunkte: $victoryPoints · Gold pro Runde: $goldPerTurn';
-  }
-
-  @override
   String get matchFinishedTitle => 'Partie beendet';
 
   @override
@@ -1593,7 +1630,6 @@ class AonwLocalizationsDe extends AonwLocalizations {
       'expansionHint':
           'Wähle ein hervorgehobenes Erweiterungsfeld auf der Karte.',
       'managementCancel': 'Kartenauswahl beenden',
-      'foundingOpen': 'Stadt planen',
       'other': 'Stadt',
     });
     return '$_temp0';
@@ -1892,11 +1928,6 @@ class AonwLocalizationsDe extends AonwLocalizations {
   }
 
   @override
-  String artifactOnMap(int col, int row) {
-    return 'Auf der Karte bei $col, $row';
-  }
-
-  @override
   String artifactCarriedBy(String unitName) {
     return 'Getragen von $unitName';
   }
@@ -1904,17 +1935,6 @@ class AonwLocalizationsDe extends AonwLocalizations {
   @override
   String artifactStoredIn(String cityName) {
     return 'Gelagert in $cityName';
-  }
-
-  @override
-  String artifactExcavationAt(int col, int row, int remainingTurns) {
-    String _temp0 = intl.Intl.pluralLogic(
-      remainingTurns,
-      locale: localeName,
-      other: '$remainingTurns Runden verbleibend',
-      one: '1 Runde verbleibend',
-    );
-    return 'Ausgrabung bei $col, $row · $_temp0';
   }
 
   @override
@@ -4308,13 +4328,13 @@ class AonwLocalizationsDe extends AonwLocalizations {
       'menu':
           'Das Seitenmenü öffnet Einstellungen, Ziele, Diplomatie, Forschung und die Reichsübersicht. Hier kannst du auch ein lokales Spiel speichern.',
       'orders':
-          'Wähle eine Aktion und prüfe die Vorschau. Erneutes Auswählen des Ziels aktualisiert nur die Vorschau. Erteile den Befehl mit Bestätigen; per Tastatur mit Tab dorthin wechseln und Eingabe drücken. Brich mit der Schaltfläche oder Escape ab.',
+          'Wähle ein Feld für die Routenvorschau. Wähle dasselbe Feld erneut oder bestätige die Bewegung. Mit Abbrechen oder Esc schließt du die Vorschau.',
       'research':
           'Öffne die Forschung, um Technologien, Voraussetzungen und Empfehlungen zu prüfen. Wähle eine verfügbare Technologie, wenn eine Forschungsentscheidung ansteht.',
       'city':
           'Wähle eine eigene Stadt aus, um Wirtschaft und Produktion zu prüfen. Sieh dir verfügbare Projekte und ihre Kosten vor der Bestätigung an.',
       'nextAction':
-          'Die Pfeile neben der Zugschaltfläche führen zu Einheiten und Städten, die Aufmerksamkeit benötigen. Die Hauptschaltfläche zeigt noch erforderliche Aktionen an.',
+          'Mit der Zugschaltfläche gelangst du zur nächsten Einheit, Stadt oder Forschungsauswahl. Wähle den Zähler, um alle offenen Aktionen zu sehen.',
       'endTurn':
           'Nutze die Zugschaltfläche, wenn du bereit bist. Sie beendet deinen Zug oder reicht Befehle zur gleichzeitigen Auswertung ein. Die Hilfe öffnet diese Anleitung erneut.',
       'other':
@@ -5353,4 +5373,7 @@ class AonwLocalizationsDe extends AonwLocalizations {
   String technologyBoostLine(String condition, String discount) {
     return '$condition (-$discount Kosten)';
   }
+
+  @override
+  String get firstTurnMovementTip => 'Wähle ein Feld, um den Zug zu planen.';
 }

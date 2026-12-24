@@ -21,7 +21,11 @@ import '../../diplomacy/presentation/diplomacy_fixture.dart';
 import '../../map/presentation/widgets/map_handoff_gamepad_fixture.dart';
 import '../../players/presentation/player_test_fixture.dart';
 
+part 'first_turn_movement_tip_tests.dart';
+
 void main() {
+  group('first movement tip', _movementTipTests);
+
   testWidgets('a minimized notice moves into hints when settings are ready', (
     tester,
   ) async {
@@ -219,7 +223,7 @@ void main() {
   });
 
   testWidgets(
-    'owned first selection starts guide; all eight steps send no orders',
+    'explicit help walks through all eight steps without sending orders',
     (tester) async {
       final h = _Harness();
       addTearDown(h.controller.dispose);
@@ -229,6 +233,8 @@ void main() {
       expect(_panel, findsNothing);
       h.controller.selectUnit('preview-commander');
       await tester.pumpAndSettle();
+      expect(_panel, findsNothing);
+      await _tap(tester, 'restore');
       expect(_panel, findsOneWidget);
       for (final step in FirstTurnGuideStep.values) {
         expect(h.progress.step, step);
@@ -336,6 +342,8 @@ void main() {
       await tester.pumpAndSettle();
       h.controller.selectUnit('preview-commander');
       await tester.pumpAndSettle();
+      expect(_panel, findsNothing);
+      await _tap(tester, 'restore');
       expect(_panel, findsOneWidget);
       expect(
         find.byKey(const ValueKey('first-turn-guide-highlight')),

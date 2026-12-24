@@ -23,6 +23,9 @@ final class _EndTurnActionMenu extends StatelessWidget {
   final ValueChanged<PendingTurnActionView> onSelected;
   final PendingTurnActionView? preview;
 
+  static double width(bool compact, double scale) =>
+      ((compact ? 42 : 50) * scale).clamp(48, double.infinity);
+
   int get _displayIndex =>
       currentIndex >= 0 && currentIndex < options.length ? currentIndex : 0;
 
@@ -31,7 +34,7 @@ final class _EndTurnActionMenu extends StatelessWidget {
     order: const NumericFocusOrder(4),
     child: SizedBox(
       key: const ValueKey('turn-action-menu'),
-      width: ((compact ? 42 : 50) * scale).clamp(48, double.infinity),
+      width: width(compact, scale),
       height: 48,
       child: Material(
         type: MaterialType.transparency,
@@ -84,7 +87,8 @@ final class _EndTurnActionMenu extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (preview case final target?)
+          if (preview case final target?
+              when !AonwHudFrame.reservesMenu(context))
             _TurnActionThumbnail(
               target: target,
               recipient: recipient,
@@ -111,35 +115,38 @@ final class _EndTurnActionMenu extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       Flexible(
-        child: Text(
-          '${_displayIndex + 1}/${options.length}',
-          key: const ValueKey('turn-action-progress'),
-          maxLines: 1,
-          style: TextStyle(
-            fontFamily: AonwTypography.bodyFamily,
-            fontSize: compact ? 8 : 9,
-            fontWeight: FontWeight.w700,
-            height: 1,
-            color: visual.foreground.withAlpha(230),
-            fontFeatures: AonwTypography.tabularFigures,
-            shadows: [
-              Shadow(
-                color: visual.glow.withAlpha(230),
-                blurRadius: compact ? 5 : 6,
-              ),
-              const Shadow(
-                color: Color(0xAA000000),
-                blurRadius: 3,
-                offset: Offset(0, 0.6),
-              ),
-            ],
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            '${_displayIndex + 1}/${options.length}',
+            key: const ValueKey('turn-action-progress'),
+            maxLines: 1,
+            style: TextStyle(
+              fontFamily: AonwTypography.bodyFamily,
+              fontSize: compact ? 11 : 12,
+              fontWeight: FontWeight.w700,
+              height: 1,
+              color: visual.foreground.withAlpha(230),
+              fontFeatures: AonwTypography.tabularFigures,
+              shadows: [
+                Shadow(
+                  color: visual.glow.withAlpha(230),
+                  blurRadius: compact ? 5 : 6,
+                ),
+                const Shadow(
+                  color: Color(0xAA000000),
+                  blurRadius: 3,
+                  offset: Offset(0, 0.6),
+                ),
+              ],
+            ),
           ),
         ),
       ),
       const SizedBox(width: 2),
       AonwToolbarIcon(
         AonwToolbarIconData.chevronDown,
-        size: compact ? 7 : 8,
+        size: compact ? 10 : 12,
         color: visual.foreground.withAlpha(230),
       ),
     ],

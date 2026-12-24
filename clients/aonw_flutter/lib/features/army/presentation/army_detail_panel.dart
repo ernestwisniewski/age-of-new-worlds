@@ -8,6 +8,7 @@ import '../../logistics/application/unit_logistics_options_freshness.dart';
 import '../../logistics/application/unit_logistics_state.dart';
 import '../../logistics/presentation/unit_logistics_failure_messages.dart';
 import '../../logistics/read_model/unit_logistics_view.dart';
+import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import 'army_troop_row.dart';
 
@@ -127,7 +128,8 @@ final class ArmyDetailPanel extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final troop in currentUnit.army) _troopRow(troop, detachments),
+        for (final troop in currentUnit.army)
+          _troopRow(troop, currentUnit.coordinate, detachments),
       ],
     );
   }
@@ -141,6 +143,7 @@ final class ArmyDetailPanel extends StatelessWidget {
 
   Widget _troopRow(
     VisibleArmyTroopView troop,
+    MapHexCoordinate origin,
     List<DetachmentOptionView> detachments,
   ) {
     final option = detachments
@@ -149,6 +152,7 @@ final class ArmyDetailPanel extends StatelessWidget {
     return ArmyTroopRow(
       key: ValueKey(('army-troop', troop.kind)),
       troop: troop,
+      origin: origin,
       compact: compactRows,
       detachment: option,
       onDetach: option == null

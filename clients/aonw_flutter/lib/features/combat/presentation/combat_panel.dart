@@ -129,7 +129,9 @@ final class _CombatPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
-    final target = preview.defenderCoordinate;
+    final target = preview.target.kind == CombatTargetKindView.city
+        ? l10n.cityText('title')
+        : l10n.turnActionUnitKind;
     final retaliation = preview.retaliationDamageMin == null
         ? l10n.turnText('combatNone')
         : '${preview.retaliationDamageMin}–${preview.retaliationDamageMax}';
@@ -148,9 +150,7 @@ final class _CombatPreview extends StatelessWidget {
           _line('${l10n.turnText('combatDistance')}: ${preview.distance}'),
           ..._modifiers(l10n),
         ] else ...[
-          Text(
-            '${l10n.turnText('combatTarget')}: ${l10n.hexLabel(target.col, target.row)}',
-          ),
+          Text('${l10n.turnText('combatTarget')}: $target'),
           Text('${l10n.turnText('combatDistance')}: ${preview.distance}'),
           Text(
             '${l10n.turnText('combatOutgoing')}: '

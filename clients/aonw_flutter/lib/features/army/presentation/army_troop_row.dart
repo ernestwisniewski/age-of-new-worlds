@@ -1,5 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_sprite_thumbnail.dart';
@@ -7,12 +9,16 @@ import '../../../design_system/widgets/aonw_toolbar_button.dart';
 import '../../../game/map/map_sprite_catalog.dart';
 import '../../../l10n/l10n.dart';
 import '../../logistics/read_model/unit_logistics_view.dart';
+import '../../map/presentation/geometry/odd_q_flat_top_geometry.dart';
+import '../../map/presentation/location_direction.dart';
+import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 
 /// A disclosed troop count and its native detachment choice.
 final class ArmyTroopRow extends StatelessWidget {
   const ArmyTroopRow({
     required this.troop,
+    required this.origin,
     required this.detachment,
     required this.onDetach,
     this.compact = false,
@@ -20,6 +26,7 @@ final class ArmyTroopRow extends StatelessWidget {
   });
 
   final VisibleArmyTroopView troop;
+  final MapHexCoordinate origin;
   final DetachmentOptionView? detachment;
   final VoidCallback? onDetach;
   final bool compact;
@@ -39,7 +46,7 @@ final class ArmyTroopRow extends StatelessWidget {
     final target = detachment?.destination;
     final destination = target == null
         ? null
-        : l10n.hexLabel(target.col, target.row);
+        : locationDirection(l10n, origin, target);
     return Container(
       margin: EdgeInsets.symmetric(vertical: compact ? 0 : AonwSpacing.xs),
       padding: const EdgeInsets.symmetric(horizontal: AonwSpacing.xs),
@@ -82,7 +89,7 @@ final class ArmyTroopRow extends StatelessWidget {
           children: [
             Text(name, style: AonwTextStyles.bodyStrong),
             if (detachment?.destination case final target? when compact)
-              _targetLabel('→ ${target.col}, ${target.row}'),
+              _directionIcon(target),
             Text(
               count,
               key: ValueKey(('army-troop-count', troop.kind)),
@@ -98,6 +105,23 @@ final class ArmyTroopRow extends StatelessWidget {
       ],
     ),
   );
+
+  // The split button retains the full localized direction at large text sizes.
+  Widget _directionIcon(MapHexCoordinate target) {
+    const grid = AonwOddQFlatTopGeometry(cols: 1, rows: 1);
+    final from = grid.center(origin);
+    final to = grid.center(target);
+    return Transform.rotate(
+      key: ValueKey(('army-detachment-target', troop.kind)),
+      angle: origin == target ? 0 : math.atan2(to.y - from.y, to.x - from.x),
+      child: Icon(
+        origin == target ? Icons.my_location : Icons.arrow_forward_rounded,
+        textDirection: TextDirection.ltr,
+        color: AonwColorTokens.scienceAccent,
+        size: 28,
+      ),
+    );
+  }
 
   Widget _targetLabel(String text) => Text(
     text,

@@ -13,7 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/map_test_fixture.dart';
 
 void main() {
-  test('builds localized move confirmation from engine turn estimate', () {
+  test('the route label only shows the localized engine turn estimate', () {
     final route = testRoutePlanView();
     final scene = testMapScene();
 
@@ -25,7 +25,7 @@ void main() {
 
     expect(view, isA<MapMovePreviewPillView>());
     final move = view! as MapMovePreviewPillView;
-    expect(move.label, 'Potwierdź · 1 tura');
+    expect(move.label, '1 tura');
     expect(move.coordinate, route.destination);
     expect(move.warning, isFalse);
   });
@@ -119,7 +119,7 @@ void main() {
   );
 
   test(
-    'stale or blocked options cannot reveal a worker or move confirmation',
+    'stale or blocked options cannot reveal a worker palette or route ETA',
     () {
       final unit = testVisibleUnit(kind: VisibleUnitKind.worker);
       final scene = testMapScene(units: [unit]);
@@ -146,7 +146,7 @@ void main() {
     },
   );
 
-  test('suppresses movement actions while a founding draft owns the map', () {
+  test('suppresses route ETA while a founding draft owns the map', () {
     final scene = testMapScene();
     final options = testCityFoundingOptionsView();
 
@@ -165,7 +165,7 @@ void main() {
     expect(view, isNull);
   });
 
-  test('suppresses movement actions while city management owns the map', () {
+  test('suppresses route ETA while city management owns the map', () {
     final scene = testMapScene();
 
     final view = buildMapActionPaletteView(

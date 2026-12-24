@@ -9,7 +9,7 @@ List<ResourceSection> _strategicSections(
   final inventory = player.economy.strategicResourceInventory;
   final cities = {
     for (final city in player.cities)
-      if (city.ownerPlayerId == player.actorPlayerId) city.id: city.name,
+      if (city.ownerPlayerId == player.actorPlayerId) city.id: city,
   };
   final sources = _sources(inventory, cities, l10n);
   final allocations = _allocations(inventory, cities, l10n);
@@ -35,16 +35,17 @@ List<ResourceSection> _strategicSections(
 
 List<ResourceLine> _sources(
   PlayerStrategicResourceInventoryView inventory,
-  Map<String, String> cities,
+  Map<String, CityView> cities,
   AonwLocalizations l10n,
 ) => [
   for (final source in inventory.deposits)
-    if (cities[source.cityId] case final name?)
+    if (cities[source.cityId] case final city?)
       ResourceLine(
         (
-          label: '$name · ${l10n.presentationName(source.resource.name)}',
+          label:
+              '${city.name} · ${l10n.presentationName(source.resource.name)}',
           value: source.amountPerTurn == null
-              ? '(${source.coordinate.col}, ${source.coordinate.row})'
+              ? locationDirection(l10n, city.center, source.coordinate)
               : signedResourceAmount(source.amountPerTurn!),
           warning: false,
         ),
@@ -55,14 +56,15 @@ List<ResourceLine> _sources(
 
 List<ResourceLine> _allocations(
   PlayerStrategicResourceInventoryView inventory,
-  Map<String, String> cities,
+  Map<String, CityView> cities,
   AonwLocalizations l10n,
 ) => [
   for (final allocation in inventory.allocations)
-    if (cities[allocation.cityId] case final name?)
+    if (cities[allocation.cityId] case final city?)
       ResourceLine(
         (
-          label: '$name · ${l10n.presentationName(allocation.resource.name)}',
+          label:
+              '${city.name} · ${l10n.presentationName(allocation.resource.name)}',
           value: '×${allocation.amount}',
           warning: false,
         ),

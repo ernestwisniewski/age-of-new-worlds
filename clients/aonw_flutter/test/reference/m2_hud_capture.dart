@@ -100,7 +100,7 @@ Future<void> _session(
     } else {
       await openPackagedMap(probe, entry);
     }
-    await probe.tap(const ValueKey('skip-first-turn-guide'));
+    expect(find.byKey(const ValueKey('skip-first-turn-guide')), findsNothing);
     probe.controller.setMapViewMode(MapViewMode.tile);
     await probe.idle();
     for (final turn in turns) {
@@ -186,14 +186,14 @@ Future<void> _frame(
   expect(find.text('Move 3/3 • HP ${options.hitPoints}/10'), findsOneWidget);
   expect(find.byKey(const ValueKey('map-selection-scroll')), findsNothing);
   for (final (key, left) in const [
-    (ValueKey('unit-move-targeting'), -114.0),
-    (ValueKey('unit-attack-targeting'), -52.0),
+    (ValueKey('unit-move-targeting'), -178.0),
+    (ValueKey('unit-attack-targeting'), -84.0),
     (ValueKey(('unit-action', 'skip')), 10.0),
-    (ValueKey(('unit-action', 'fortify')), 66.0),
+    (ValueKey(('unit-action', 'fortify')), 98.0),
   ]) {
     expect(
       tester.getRect(find.byKey(key)),
-      Rect.fromLTWH(left + size.width / 2, size.height - 180, 48, 48),
+      Rect.fromLTWH(left + size.width / 2, size.height - 196, 80, 64),
       reason: '$name $key',
     );
   }
@@ -214,7 +214,7 @@ Future<void> _frame(
     expect(rect.right, lessThanOrEqualTo(size.width - 14));
   }
   for (final (key, badge, y) in [
-    ('open-map-hints', '2', screen.hintsTop),
+    ('open-map-hints', '1', screen.hintsTop),
     ('open-objectives', '3', screen.hintsTop + 48),
   ]) {
     final finder = find.byKey(ValueKey(key));

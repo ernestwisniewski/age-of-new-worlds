@@ -18,6 +18,9 @@ final class MapSelectionSection extends StatefulWidget {
     required this.identity,
     required this.child,
     this.decisionOpen = false,
+    this.founding = false,
+    this.hint,
+    this.onOpenTile,
     this.actions,
     this.headerAction,
     this.toolbar,
@@ -31,6 +34,9 @@ final class MapSelectionSection extends StatefulWidget {
   final String title;
   final Object identity;
   final bool decisionOpen;
+  final bool founding;
+  final Widget? hint;
+  final VoidCallback? onOpenTile;
   final Widget child;
   final Widget? actions;
   final Widget? headerAction;
@@ -68,13 +74,22 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
     }
   }
 
+  bool get _showHint =>
+      widget.hint != null &&
+      !widget.decisionOpen &&
+      !MapBottomDockLayout.isShortLandscape(context);
+
+  bool get _showDetails =>
+      widget.onOpenTile == null &&
+      (_expanded ??
+          (widget.decisionOpen ||
+              widget.toolbar == null &&
+                  !MapBottomDockLayout.isShortLandscape(context)));
+
   @override
   Widget build(BuildContext context) {
-    final expanded =
-        _expanded ??
-        (widget.decisionOpen ||
-            widget.toolbar == null &&
-                !MapBottomDockLayout.isShortLandscape(context));
+    if (widget.founding) return _foundingPanel();
+    final expanded = _showDetails;
     final command = MapBottomDockLayout.commandOf(context);
     if (command != null && _compactCollapsed) {
       return _collapsed(command);
@@ -84,6 +99,7 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
       key: const ValueKey('map-selection-panel'),
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (!expanded && _showHint) widget.hint!,
         if (expanded) ...[Flexible(child: _details()), SizedBox(height: gap)],
         if (widget.toolbar case final toolbar?) ...[
           toolbar,
@@ -97,6 +113,18 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
       ],
     );
   }
+
+  Widget _foundingPanel() => Column(
+    key: const ValueKey('map-selection-panel'),
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Flexible(child: _details()),
+      if (widget.actions case final actions?) ...[
+        const SizedBox(height: AonwSpacing.sm),
+        _decisionActions(actions),
+      ],
+    ],
+  );
 
   Widget _details() => AonwHudSurface(
     elevation: AonwHudElevation.flat,
@@ -160,10 +188,11 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
       title: widget.title,
       subtitle: widget.subtitle,
       leading: widget.leading,
-      expanded: expanded,
+      expanded: widget.onOpenTile == null ? expanded : null,
       compact: command != null,
       contextActions: widget.contextActions,
-      onToggle: () => setState(() => _expanded = !expanded),
+      onToggle:
+          widget.onOpenTile ?? () => setState(() => _expanded = !expanded),
     ),
   );
 

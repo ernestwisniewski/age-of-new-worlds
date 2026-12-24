@@ -238,7 +238,7 @@ void main() {
     final queries = _queryCounts(fixture);
     final commands = _commandCounts(fixture);
     expect(_details, findsNothing);
-    await _tap(tester, const ValueKey(('map-selection-context-token', 1)));
+    await _tap(tester, const ValueKey(('map-selection-context-token', 0)));
     expect(fixture.ready.inspection, isA<HexInspectionReady>());
     expect(fixture.ready.interaction, same(interaction));
     expect(fixture.inspection.requests, [
@@ -328,7 +328,7 @@ void main() {
           expect(bounds.bottom, lessThanOrEqualTo(panel.bottom));
         }
         expect(tester.takeException(), isNull);
-        await _tap(tester, const ValueKey('toggle-selection-details'));
+        await _tap(tester, const ValueKey('map-selection-summary'));
         expect(_details, findsOneWidget);
         expect(
           tester.getRect(_details).bottom,

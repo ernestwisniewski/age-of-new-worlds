@@ -69,14 +69,12 @@ final class CombatForecastCard extends StatelessWidget {
         player.fog.visibilityAt(hex) != MapFogVisibilityView.visible) {
       return null;
     }
-    final label = l10n.hexLabel(hex.col, hex.row);
     final tile = map?.contentHash == preview.stamp.mapHash
         ? map?.tileAt(hex)
         : null;
+    if (tile == null) return null;
     return Text(
-      tile == null
-          ? label
-          : '$label · ${l10n.hexInspectionTerrain(tile.displayTerrain.name)}',
+      l10n.hexInspectionTerrain(tile.displayTerrain.name),
       key: ValueKey(
         attacker ? 'combat-attacker-location' : 'combat-defender-location',
       ),

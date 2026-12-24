@@ -28,6 +28,9 @@ void main() {
     );
     expect(move.selected, isTrue);
     expect(move.danger, isTrue);
+    expect(move.icon, AonwToolbarIconData.close);
+    expect(move.showLabel, isTrue);
+    expect(find.text(move.tooltip), findsOneWidget);
     expect(move.onPressed, isNotNull);
     expect(skip.selected, isTrue);
     expect(skip.danger, isTrue);

@@ -30,12 +30,14 @@ void main() {
       final h = _Harness();
       await h.mount(tester);
       expect(h.ready.recipient.turnView.canEndTurn, isTrue);
-      expect(find.text('ACTION'), findsOneWidget);
+      expect(find.text('Select unit'), findsOneWidget);
       expect(find.text('END TURN'), findsNothing);
       await h.next(tester, inputMode);
       expect(h.ready.interaction.selectedUnitId, 'preview-commander');
+      expect(find.text('Choose production'), findsOneWidget);
       await h.next(tester, inputMode);
       expect(h.ready.interaction.production?.catalogOpen, isTrue);
+      expect(find.text('Choose research'), findsOneWidget);
       expect(find.byKey(const ValueKey('production-modal')), findsOneWidget);
       expect(h.command.hitTestable(), findsOneWidget);
       final panel = tester.getRect(

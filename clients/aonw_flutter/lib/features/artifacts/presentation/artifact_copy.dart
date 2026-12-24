@@ -46,27 +46,21 @@ final class ArtifactCopy {
   String artifactName(WorldArtifactKindView kind) =>
       _l10n.artifactName(kind.name);
 
-  String location(
-    ArtifactLocationView location,
-    PlayerMapView player,
-  ) => switch (location) {
-    MapArtifactLocationView(:final coordinate) => _l10n.artifactOnMap(
-      coordinate.col,
-      coordinate.row,
-    ),
-    CarriedArtifactLocationView(:final unitId) => _l10n.artifactCarriedBy(
-      _unitName(player, unitId),
-    ),
-    StoredArtifactLocationView(:final cityId) => _l10n.artifactStoredIn(
-      _nameOr(player.cityById(cityId)?.name, text(ArtifactText.unknownCity)),
-    ),
-    ExcavationArtifactLocationView(:final coordinate, :final remainingTurns) =>
-      _l10n.artifactExcavationAt(
-        coordinate.col,
-        coordinate.row,
-        remainingTurns,
-      ),
-  };
+  String location(ArtifactLocationView location, PlayerMapView player) =>
+      switch (location) {
+        MapArtifactLocationView() => _l10n.artifactOnMap,
+        CarriedArtifactLocationView(:final unitId) => _l10n.artifactCarriedBy(
+          _unitName(player, unitId),
+        ),
+        StoredArtifactLocationView(:final cityId) => _l10n.artifactStoredIn(
+          _nameOr(
+            player.cityById(cityId)?.name,
+            text(ArtifactText.unknownCity),
+          ),
+        ),
+        ExcavationArtifactLocationView(:final remainingTurns) =>
+          _l10n.artifactExcavation(remainingTurns),
+      };
 
   String _unitName(PlayerMapView player, String unitId) {
     final unit = player.visibleUnitById(unitId);

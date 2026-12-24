@@ -9,9 +9,9 @@ final class _MapSelectionPanel extends StatelessWidget {
     required this.readOnly,
     required this.unit,
     required this.city,
-    required this.player,
-    required this.objectives,
-    required this.tile,
+    required this.scene,
+    required this.hiddenResources,
+    required this.movementTip,
     required this.onInspect,
     required this.onInspectTerrain,
     required this.cityPanelController,
@@ -59,9 +59,11 @@ final class _MapSelectionPanel extends StatelessWidget {
   final MapInteractionState interaction;
   final VisibleUnitView? unit;
   final CityView? city;
-  final PlayerMapView player;
-  final List<MapObjectiveView> objectives;
-  final MapTileView? tile;
+  final MapScene scene;
+  PlayerMapView get player => scene.player;
+  final Set<MapResource> hiddenResources;
+  final Widget? movementTip;
+  MapTileView? get tile => scene.knownTileAt(coordinate);
   final VoidCallback onInspect;
   final VoidCallback onInspectTerrain;
   final CityPanelController cityPanelController;
@@ -110,6 +112,9 @@ final class _MapSelectionPanel extends StatelessWidget {
       return _compactArmy(context);
     }
     return MapSelectionSection(
+      onOpenTile: _plainTile(context) ? onInspectTerrain : null,
+      hint: movementTip,
+      founding: interaction.city?.founderUnitId != null && actions != null,
       title: _title(context.aonwL10n),
       leading: _thumbnail(context),
       subtitle: _subtitle(context.aonwL10n),
@@ -166,8 +171,7 @@ final class _MapSelectionPanel extends StatelessWidget {
     interaction: interaction,
     unit: unit,
     city: city,
-    player: player,
-    objectives: objectives,
+    scene: scene,
     onConfirmCombat: onConfirmCombat,
     onCityConquestAction: onCityConquestAction,
     onToggleCityFoundingHex: onToggleCityFoundingHex,
@@ -186,24 +190,20 @@ final class _MapSelectionPanel extends StatelessWidget {
       final name = _customUnitName(value, kind);
       return (name == null ? kind : '$name · $kind').toUpperCase();
     }
-    return city?.name ?? l10n.hexLabel(coordinate.col, coordinate.row);
+    return city?.name ??
+        (tile == null
+            ? l10n.unexploredTile
+            : l10n.hexInspectionTerrain(tile!.displayTerrain.name));
   }
 
-  List<MapSelectionContextAction> _contextActions(AonwLocalizations l10n) =>
-      city != null && unit == null
-      ? const []
-      : [
-          (label: l10n.hexInspectionText('description'), onTap: onInspect),
-          if (tile != null)
-            (label: l10n.hexInspectionText('terrain'), onTap: onInspectTerrain),
-          if (unit == null && tile != null) ...[
-            (
-              label: l10n.hexInspectionText('resources'),
-              onTap: onInspectTerrain,
-            ),
-            (label: l10n.selectionContextImprovements, onTap: onInspectTerrain),
-          ],
-        ];
+  List<MapSelectionContextAction> _contextActions(AonwLocalizations l10n) => [
+    if (unit != null) ...[
+      (label: l10n.hexInspectionText('description'), onTap: onInspect),
+      if (tile != null)
+        (label: l10n.hexInspectionText('terrain'), onTap: onInspectTerrain),
+    ] else if (city == null && tile != null)
+      (label: l10n.tileDetails, onTap: onInspectTerrain),
+  ];
 
   Widget? _thumbnail(BuildContext context) {
     final size =
@@ -252,12 +252,20 @@ final class _MapSelectionPanel extends StatelessWidget {
       };
     }
     if (city?.ownedDetails case final details?) {
-      return '${l10n.cityText('population')}: ${details.population} · '
-          '${l10n.hexLabel(coordinate.col, coordinate.row)}';
+      return '${l10n.cityText('population')}: ${details.population}';
     }
-    return tile == null
-        ? ''
-        : l10n.hexInspectionTerrain(tile!.displayTerrain.name);
+    final terrain = tile;
+    if (terrain == null) return '';
+    if (city != null) {
+      return l10n.hexInspectionTerrain(terrain.displayTerrain.name);
+    }
+    return terrain
+        .visibleResources(
+          hidden: hiddenResources,
+          discovered: player.fog.discoveredResources[coordinate],
+        )
+        .map((resource) => l10n.presentationName(resource.name))
+        .join(' · ');
   }
 
   UnitActionOptionsView? get _routeOptions {

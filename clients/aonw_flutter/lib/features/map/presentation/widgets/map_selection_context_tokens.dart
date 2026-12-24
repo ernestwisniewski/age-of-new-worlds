@@ -18,28 +18,24 @@ final class MapSelectionContextTokens extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (actions.isEmpty) return const SizedBox.shrink();
-    final textScale = MediaQuery.textScalerOf(context).scale(10.5) / 10.5;
-    final height = 24.0 * textScale.clamp(1.0, 2.0);
-    return SingleChildScrollView(
-      key: const ValueKey('map-selection-context-token-scroll'),
-      scrollDirection: Axis.horizontal,
-      reverse: true,
-      physics: const BouncingScrollPhysics(),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (index, action) in actions.indexed) ...[
-            if (index > 0) const SizedBox(width: 6),
-            _ContextToken(
+    final height =
+        MediaQuery.textScalerOf(context).scale(12).clamp(12.0, 24.0) + 32;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (index, action) in actions.indexed) ...[
+          if (index > 0) const SizedBox(width: 6),
+          Flexible(
+            child: _ContextToken(
               key: ValueKey(('map-selection-context-token', index)),
               label: action.label,
               height: height,
               fullHud: fullHud,
               onTap: action.onTap,
             ),
-          ],
+          ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -78,12 +74,22 @@ final class _ContextToken extends StatelessWidget {
           onTap: onTap,
           excludeFromSemantics: true,
           customBorder: _shape,
-          child: Container(
-            height: height,
-            decoration: fullHud ? _decoration : null,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text(label, maxLines: 1, style: _style),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 7),
+            child: Container(
+              constraints: const BoxConstraints(minWidth: 44),
+              height: height - 14,
+              decoration: fullHud ? _decoration : null,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(label, maxLines: 1, style: _style),
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -104,7 +110,7 @@ final class _ContextToken extends StatelessWidget {
   static const _style = TextStyle(
     color: AonwColorTokens.textSecondary,
     fontFamily: AonwTypography.bodyFamily,
-    fontSize: 10.5,
+    fontSize: 12,
     fontWeight: FontWeight.w700,
     fontFeatures: AonwTypography.tabularFigures,
   );

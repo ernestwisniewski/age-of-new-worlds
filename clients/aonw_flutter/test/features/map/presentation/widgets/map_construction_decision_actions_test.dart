@@ -35,9 +35,11 @@ void main() {
       final cancel = tester
           .widget<AonwToolbarButton>(_key(fixture.cancelKey))
           .onPressed!;
-      final toggle = tester
-          .widget<FilterChip>(find.widgetWithText(FilterChip, '1, 0'))
-          .onSelected!;
+      await _toggleTileList(tester);
+      final tile = find.byKey(
+        const ValueKey(('founding-tile', (col: 1, row: 0))),
+      );
+      final toggle = tester.widget<CheckboxListTile>(tile).onChanged!;
       cancel();
       await tester.pumpAndSettle();
       await fixture.open(tester);
@@ -72,7 +74,12 @@ void main() {
           await fixture.open(tester);
           final confirm = _key(fixture.confirmKey);
           final cancel = _key(fixture.cancelKey);
-          await _verifyFixedControls(tester, confirm, cancel);
+          await _verifyFixedControls(
+            tester,
+            confirm,
+            cancel,
+            founding: founding,
+          );
           final before = fixture.controller.state as GameSessionReady;
           await tester.tap(cancel);
           await tester.pumpAndSettle();
@@ -86,7 +93,7 @@ void main() {
           expect(fixture.session.cityCommandCalls, 0);
 
           await fixture.open(tester);
-          await _collapse(tester);
+          if (!founding) await _collapse(tester);
           expect(confirm.hitTestable(), findsOneWidget);
           final submit = founding
               ? tester.widget<AonwToolbarButton>(confirm).onPressed!
@@ -108,8 +115,9 @@ Finder _key(String value) => find.byKey(ValueKey(value));
 Future<void> _verifyFixedControls(
   WidgetTester tester,
   Finder confirm,
-  Finder cancel,
-) async {
+  Finder cancel, {
+  required bool founding,
+}) async {
   final scroll = _key('map-selection-scroll');
   expect(confirm, findsOneWidget);
   expect(cancel, findsOneWidget);
@@ -122,13 +130,33 @@ Future<void> _verifyFixedControls(
   expect(confirm.hitTestable(), findsOneWidget);
   expect(cancel.hitTestable(), findsOneWidget);
   final before = tester.getRect(confirm);
+  if (founding) {
+    expect(_key('toggle-selection-details'), findsNothing);
+    expect(find.byType(CheckboxListTile), findsNothing);
+    await _toggleTileList(tester);
+    expect(find.byType(CheckboxListTile), findsNWidgets(2));
+  }
   await tester.drag(scroll, const Offset(0, -240));
   await _finishDetailScroll(tester, scroll);
   expect(tester.getRect(confirm), before);
-  await _collapse(tester);
-  expect(scroll, findsNothing);
+  if (founding) {
+    await _toggleTileList(tester);
+    expect(find.byType(CheckboxListTile), findsNothing);
+    expect(scroll, findsOneWidget);
+  } else {
+    await _collapse(tester);
+    expect(scroll, findsNothing);
+  }
   expect(confirm.hitTestable(), findsOneWidget);
   expect(cancel.hitTestable(), findsOneWidget);
+}
+
+Future<void> _toggleTileList(WidgetTester tester) async {
+  final list = _key('toggle-founding-tiles');
+  await tester.ensureVisible(list);
+  await tester.pump();
+  await tester.tap(list);
+  await tester.pump();
 }
 
 Future<void> _collapse(WidgetTester tester) async {

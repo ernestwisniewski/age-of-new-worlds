@@ -29,45 +29,48 @@ final class CityFoundingConfirmation extends StatelessWidget {
     final options = state.foundingOptions;
     final current =
         options != null && options.founderUnitId == state.founderUnitId;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // The original pair measures 216 + 8 + 136. Preserve touch targets
-        // and the territory count on narrow screens and at larger text scales.
-        final fontSize = AonwTextStyles.actionLabel.fontSize!;
-        final captions =
-            constraints.maxWidth >= 360 &&
-            MediaQuery.textScalerOf(context).scale(fontSize) <= fontSize;
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (current) ...[
-              Flexible(
-                child: _flag(
-                  copy: copy,
-                  requiredHexes: options.requiredControlledHexes,
-                  reason: locked || state.loading
-                      ? lockReason
-                      : options.canConfirm
-                      ? null
-                      : copy.text(CityText.foundingIncomplete),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 360),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final fontSize = AonwTextStyles.commandLabel.fontSize!;
+          final captions =
+              constraints.maxWidth >= 320 &&
+              MediaQuery.textScalerOf(context).scale(fontSize) <= fontSize;
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: captions ? 136 : null,
+                child: AonwToolbarButton(
+                  key: const ValueKey('cancel-city-founding'),
+                  label: cancel,
+                  labelStyle: AonwTextStyles.commandLabel,
+                  tooltip: locked ? '$cancel: $lockReason' : cancel,
+                  icon: AonwToolbarIconData.close,
+                  showLabel: captions || !current,
+                  onPressed: locked ? null : onCancel,
                 ),
               ),
-              const SizedBox(width: AonwSpacing.sm),
+              if (current) ...[
+                const SizedBox(width: AonwSpacing.sm),
+                Expanded(
+                  child: _flag(
+                    copy: copy,
+                    requiredHexes: options.requiredControlledHexes,
+                    reason: locked || state.loading
+                        ? lockReason
+                        : options.canConfirm
+                        ? null
+                        : copy.text(CityText.foundingIncomplete),
+                  ),
+                ),
+              ],
             ],
-            AonwToolbarButton(
-              key: const ValueKey('cancel-city-founding'),
-              label: cancel,
-              tooltip: locked ? '$cancel: $lockReason' : cancel,
-              icon: AonwToolbarIconData.close,
-              selected: true,
-              danger: true,
-              showLabel: captions || !current,
-              onPressed: locked ? null : onCancel,
-            ),
-          ],
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -77,11 +80,12 @@ final class CityFoundingConfirmation extends StatelessWidget {
     required String? reason,
   }) {
     final progress = '${state.foundingSelection.length}/$requiredHexes';
-    final label = '${copy.text(CityText.foundingConfirm)} ($progress)';
+    final label = copy.text(CityText.foundingConfirm);
+    final tooltip = '$label ($progress)';
     return LayoutBuilder(
       builder: (context, constraints) {
         final painter = TextPainter(
-          text: TextSpan(text: label, style: AonwTextStyles.actionLabel),
+          text: TextSpan(text: label, style: AonwTextStyles.commandLabel),
           textDirection: Directionality.of(context),
           textScaler: MediaQuery.textScalerOf(context),
         )..layout();
@@ -91,10 +95,11 @@ final class CityFoundingConfirmation extends StatelessWidget {
         return AonwToolbarButton(
           key: const ValueKey('confirm-city-founding'),
           label: fits ? label : progress,
-          tooltip: reason == null ? label : '$label: $reason',
+          tooltip: reason == null ? tooltip : '$tooltip: $reason',
           icon: AonwToolbarIconData.flag,
-          color: AonwColorTokens.success,
-          selected: true,
+          labelStyle: AonwTextStyles.commandLabel,
+          filled: true,
+          disabledOpacity: 1,
           prominent: reason == null,
           showLabel: true,
           onPressed: reason == null ? onConfirm : null,

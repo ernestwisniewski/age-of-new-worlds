@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../design_system/aonw_tokens.dart';
 import '../../../../design_system/widgets/aonw_hud_frame.dart';
+import '../../../../design_system/widgets/aonw_toolbar_button.dart';
+import '../../../../l10n/l10n.dart';
 
 final class MapSelectionActionStrip extends StatelessWidget {
   const MapSelectionActionStrip({
@@ -44,28 +46,68 @@ final class _SelectionActionStripBodyState
   Widget build(BuildContext context) {
     final groups = widget.groups.where((group) => group.isNotEmpty).toList();
     if (groups.isEmpty) return const SizedBox.shrink();
-    return SizedBox(
-      height: AonwSizes.minimumInteractive,
-      child: Align(
-        child: SingleChildScrollView(
-          key: const ValueKey('map-selection-action-scroll'),
-          controller: _scrollController,
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          physics: const BouncingScrollPhysics(),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var index = 0; index < groups.length; index++) ...[
-                if (index > 0) const _ActionGroupSeparator(),
-                ..._actions(groups[index]),
-              ],
-            ],
-          ),
-        ),
-      ),
+    final content = _strip(groups);
+    final l10n = context.aonwL10n;
+    final labels = {
+      AonwToolbarIconData.move: l10n.moveTargeting,
+      AonwToolbarIconData.attack: l10n.combatAttackAction,
+      AonwToolbarIconData.skipTurn: l10n.unitActionLabel('skip'),
+      AonwToolbarIconData.defense: l10n.unitActionLabel('fortify'),
+      AonwToolbarIconData.heartPlus: l10n.unitActionLabel('heal'),
+    };
+    if (!_showCaptions(context, groups, labels)) {
+      return SizedBox(height: AonwSizes.minimumInteractive, child: content);
+    }
+    return AonwToolbarCaptions(
+      labels: labels,
+      child: SizedBox(height: AonwToolbarCaptions.size.height, child: content),
     );
   }
+
+  bool _showCaptions(
+    BuildContext context,
+    List<List<Widget>> groups,
+    Map<AonwToolbarIconData, String> labels,
+  ) {
+    final screen = MediaQuery.sizeOf(context);
+    if (screen.width < 380 ||
+        screen.height < 630 ||
+        MediaQuery.textScalerOf(context).scale(12) > 15 ||
+        !AonwHudFrame.reservesMenu(context)) {
+      return false;
+    }
+    final actions = groups.expand((group) => group);
+    return actions.length <= 4 &&
+        actions.every(
+          (action) =>
+              action is AonwToolbarButton &&
+              !action.danger &&
+              labels.containsKey(action.icon),
+        );
+  }
+
+  Widget _strip(List<List<Widget>> groups) => Align(
+    child: SingleChildScrollView(
+      key: const ValueKey('map-selection-action-scroll'),
+      controller: _scrollController,
+      scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
+      physics: const BouncingScrollPhysics(),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var index = 0; index < groups.length; index++) ...[
+            if (index > 0)
+              if (groups.length >= 4 && MediaQuery.sizeOf(context).width < 420)
+                const SizedBox(width: 8)
+              else
+                const _ActionGroupSeparator(),
+            ..._actions(groups[index]),
+          ],
+        ],
+      ),
+    ),
+  );
 
   List<Widget> _actions(List<Widget> actions) => [
     for (var index = 0; index < actions.length; index++) ...[

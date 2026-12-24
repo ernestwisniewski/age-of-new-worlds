@@ -9,8 +9,6 @@ extension _MapScreenActionPalette on _MapScreenState {
     switch (intent) {
       case CancelWorkerSelectionPaletteIntent(:final unitId):
         _cancelWorkerPalette(state, unitId);
-      case ConfirmMapMovePaletteIntent():
-        widget.controller.confirmMove();
       case PreviewWorkerImprovementPaletteIntent(
         :final unitId,
         :final improvement,

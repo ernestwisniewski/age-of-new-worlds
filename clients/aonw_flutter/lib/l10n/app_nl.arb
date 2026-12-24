@@ -1,4 +1,8 @@
 {
+  "foundingChooseTiles": "Kies de gemarkeerde tegels op de kaart.",
+  "foundingReady": "Je kunt de stad nu stichten.",
+  "foundingTileList": "Tegellijst",
+  "locationDirection": "{direction, select, here{Hier} north{Noord} northEast{Noordoost} east{Oost} southEast{Zuidoost} south{Zuid} southWest{Zuidwest} west{West} northWest{Noordwest} other{Hier}}",
   "combatAttackAction": "Aanval",
   "combatCancelAttack": "Aanval annuleren",
   "combatAttackInstructionEmpty": "Kies een gemarkeerde vijand of zijn hex om de gevechtsvoorspelling te zien.",
@@ -10,7 +14,6 @@
   "researchUnlockSource": "Ontgrendeld door: {technology}",
   "@@locale": "nl",
   "moveTargeting": "Verplaatsen",
-  "selectionContextImprovements": "Verbeteringen",
   "appTitle": "Age of New Worlds",
   "mainMenuTitle": "Hoofdmenu",
   "mainMenuWelcome": "Welkom bij Age of New Worlds. Bouw steden, leid commandanten, ontdek nieuwe landen en schrijf de geschiedenis van je beschaving.",
@@ -535,34 +538,21 @@
     }
   },
   "mapInputHint": "Gebruik WASD of de pijltjestoetsen om de camera te verschuiven, Enter om te selecteren, M voor verplaatsen, I om te inspecteren, R om de kaartweergave te wisselen, vierkante haakjes voor openstaande acties en Spatie voor de volgende actie of om de beurt te beëindigen. Gebruik Tab om bedieningselementen te focussen. Houd een vak ingedrukt om een object te kiezen. Voer een verplaatsing uit het voorbeeld uit met Bevestigen; gebruik Tab en Enter voor de knop.",
+  "locationOption": "Bestemming {index}",
+  "tileDetails": "Velddetails",
+  "unexploredTile": "Onverkend veld",
+  "turnNextUnit": "Volgende eenheid",
+  "turnChooseProduction": "Productie kiezen",
+  "turnSelectUnit": "Eenheid kiezen",
+  "artifactOnMap": "Op de kaart",
+  "artifactExcavation": "Opgraving · {remainingTurns, plural, one{1 beurt resterend} other{{remainingTurns} beurten resterend}}",
+  "objectiveSummary": "Vereiste bezettingsbeurten: {holdTurns} · Overwinningspunten: {victoryPoints} · Goud per beurt: {goldPerTurn}",
   "noHexSelected": "Geen hex geselecteerd",
-  "selectedHex": "Geselecteerde hex {col}, {row}",
-  "@selectedHex": {
-    "placeholders": {
-      "col": {
-        "type": "int"
-      },
-      "row": {
-        "type": "int"
-      }
-    }
-  },
   "mapViewModeTooltip": "Kaartweergave wijzigen",
   "mapViewGraphicUnavailable": "Grafische weergave is niet beschikbaar voor deze kaart.",
   "mapViewModeGraphic": "Grafisch",
   "mapViewModeTiles": "Tegels",
-  "hexLabel": "Hex {col}, {row}",
   "selectionTerrain": "Terrein",
-  "@hexLabel": {
-    "placeholders": {
-      "col": {
-        "type": "int"
-      },
-      "row": {
-        "type": "int"
-      }
-    }
-  },
   "unitLabel": "Eenheid {unitId}",
   "@unitLabel": {
     "placeholders": {
@@ -588,14 +578,6 @@
     "placeholders": {
       "turns": {
         "type": "int"
-      }
-    }
-  },
-  "confirmMoveWithCost": "Bevestigen · {turnCost}",
-  "@confirmMoveWithCost": {
-    "placeholders": {
-      "turnCost": {
-        "type": "String"
       }
     }
   },
@@ -712,26 +694,6 @@
       }
     }
   },
-  "objectiveDetails": "Hex {col}, {row}\nVereiste bezettingsbeurten: {holdTurns} · Overwinningspunten: {victoryPoints} · Goud per beurt: {goldPerTurn}",
-  "@objectiveDetails": {
-    "placeholders": {
-      "col": {
-        "type": "int"
-      },
-      "row": {
-        "type": "int"
-      },
-      "holdTurns": {
-        "type": "int"
-      },
-      "victoryPoints": {
-        "type": "int"
-      },
-      "goldPerTurn": {
-        "type": "int"
-      }
-    }
-  },
   "matchFinishedTitle": "Partij afgelopen",
   "outcomeWinner": "Winnaar: {playerId}",
   "@outcomeWinner": {
@@ -757,7 +719,7 @@
   "cityEconomyText": "{key, select, title{Stadsbalans} sources{Opbrengstbronnen} gross{Vóór aanpassingen} net{Uiteindelijke opbrengst} growth{Bevolkingsgroei} storedFood{Opgeslagen voedsel} growthCost{Voedsel nodig voor groei} populationUpkeep{Bevolkingsonderhoud} netFood{Voedseloverschot} foodAfterBuildings{Voedsel na gebouwen} stabilityFoodBonus{Voedselbonus door stabiliteit} foodDeposit{Opgeslagen voedsel per beurt} growthHalted{Groei gestopt} noGrowthEstimate{Geen groei bij het huidige tempo} estimateHint{De schatting gaat uit van een gelijkblijvende voedselopslag per beurt.} science{Wetenschap per beurt} base{Basiswetenschap} buildings{Gebouwen} specialization{Specialisatie} technology{Technologie} capAdjustment{Aanpassing wetenschapslimiet} artifacts{Artefacten} wonders{Wonderen} project{Actief project} total{Totaal} cohesion{Samenhang} coreCity{Kernstad} distance{Afstand tot de kern} connected{Verbonden met de kernstad} disconnected{Niet verbonden met de kernstad} cohesionCost{Samenhangskosten} projectProduction{Omgezette productie} projectOutput{Projectopbrengst} other{—}}",
   "cityEconomySource": "{key, select, center{Stadscentrum} population{Werk door bevolking} worker{Werk door eenheden} passiveImprovement{Passieve verbeteringen} artifact{Artefacten} buildings{Gebouwen} wonders{Wonderen} technology{Technologie} specialization{Specialisatie} technologyGoldBonus{Goudbonus door technologie} wonderGoldBonus{Goudbonus door wonderen} stability{Stabiliteitsaanpassing} wonderProductionBonus{Productiebonus door wonderen} populationUpkeep{Bevolkingsonderhoud} wealthProject{Welvaartsproject} other{—}}",
   "cityEconomyGrowthTurns": "{turns, plural, one{Groei over 1 beurt bij dit tempo} other{Groei over {turns} beurten bij dit tempo}}",
-  "cityText": "{key, select, title{Stad} foundingTitle{Een stad stichten} loading{Stadsgegevens worden geladen} owner{Eigenaar} unknownOwner{Onbekende eigenaar} completedStructures{Gebouwen en wonderen} noCompletedStructures{Geen voltooide gebouwen of wonderen.} health{Gezondheid} population{Bevolking} territory{Gebied} foundingSelection{Begingebied} foundingConfirm{Stad stichten} foundingCancel{Annuleren} foundingLocked{Je kunt nu geen bevelen geven.} foundingIncomplete{Kies eerst geldige stadstegels.} executing{Stadsactie wordt toegepast} cityYield{Opbrengst} food{Voedsel} production{Productie} gold{Goud} defense{Verdediging} workedHexes{Bewerkte hexen} workedHexSelect{Bewerkte hexen beheren} workedHexHint{Selecteer een gemarkeerde hex onder jouw controle op de kaart.} expansion{Gewenste uitbreiding} expansionSelect{Uitbreiding kiezen} expansionHint{Selecteer een gemarkeerde uitbreidingshex op de kaart.} managementCancel{Kaartselectie afronden} foundingOpen{Een stad plannen} other{Stad}}",
+  "cityText": "{key, select, title{Stad} foundingTitle{Een stad stichten} loading{Stadsgegevens worden geladen} owner{Eigenaar} unknownOwner{Onbekende eigenaar} completedStructures{Gebouwen en wonderen} noCompletedStructures{Geen voltooide gebouwen of wonderen.} health{Gezondheid} population{Bevolking} territory{Gebied} foundingSelection{Begingebied} foundingConfirm{Stad stichten} foundingCancel{Annuleren} foundingLocked{Je kunt nu geen bevelen geven.} foundingIncomplete{Kies eerst geldige stadstegels.} executing{Stadsactie wordt toegepast} cityYield{Opbrengst} food{Voedsel} production{Productie} gold{Goud} defense{Verdediging} workedHexes{Bewerkte hexen} workedHexSelect{Bewerkte hexen beheren} workedHexHint{Selecteer een gemarkeerde hex onder jouw controle op de kaart.} expansion{Gewenste uitbreiding} expansionSelect{Uitbreiding kiezen} expansionHint{Selecteer een gemarkeerde uitbreidingshex op de kaart.} managementCancel{Kaartselectie afronden} other{Stad}}",
   "@cityText": {
     "placeholders": {
       "key": {
@@ -825,17 +787,6 @@
   "artifactDescription": "{kind, select, ancientImperialCrown{Het symbool van een verdwenen dynastie.} astronomersTablets{Oude sterrenkaarten die in steen zijn gegraveerd.} prophetMask{Een ceremonieel masker van de vroegere orakels.} heroSword{Het wapen van een legendarische bevelhebber.} merchantsSeal{Het teken van de eerste koopmansgilden.} firstPeoplesChronicle{Een kroniek van de oudste nederzettingen en grenzen.} templeReliquary{Een heilig vat uit een verdwenen tempel.} queensMirror{Een erfstuk van het koninklijk hof.} other{}}",
   "artifactStorageBonus": "{kind, select, ancientImperialCrown{+1 verdediging} astronomersTablets{+1 wetenschap} prophetMask{+1 goud} heroSword{+2 XP voor hier opgeleide eenheden} merchantsSeal{+2 goud} firstPeoplesChronicle{+1 voedsel} templeReliquary{+1 voedsel en +1 verdediging} queensMirror{+1 goud} other{}}",
   "artifactTransferSummary": "{recipient} ontvangt meteen ‘{artifact}’{gold, plural, =0{} other{ en {gold} goud}}.",
-  "artifactOnMap": "Op de kaart bij {col}, {row}",
-  "@artifactOnMap": {
-    "placeholders": {
-      "col": {
-        "type": "int"
-      },
-      "row": {
-        "type": "int"
-      }
-    }
-  },
   "artifactCarriedBy": "Gedragen door {unitName}",
   "@artifactCarriedBy": {
     "placeholders": {
@@ -849,20 +800,6 @@
     "placeholders": {
       "cityName": {
         "type": "String"
-      }
-    }
-  },
-  "artifactExcavationAt": "Opgraving bij {col}, {row} · {remainingTurns, plural, one{1 beurt resterend} other{{remainingTurns} beurten resterend}}",
-  "@artifactExcavationAt": {
-    "placeholders": {
-      "col": {
-        "type": "int"
-      },
-      "row": {
-        "type": "int"
-      },
-      "remainingTurns": {
-        "type": "int"
       }
     }
   },
@@ -1705,7 +1642,7 @@
     }
   },
   "firstTurnGuideTitle": "{key, select, selection{Je selectie} resources{Grondstoffen en doelen} menu{Spelmenu} orders{Eenheidsbevelen} research{Onderzoek} city{Steden en productie} nextAction{Volgende actie} endTurn{Beurt beëindigen} other{Je selectie}}",
-  "firstTurnGuideBody": "{key, select, selection{Selecteer een eenheid of stad om de acties te zien. Houd een vak ingedrukt of gebruik Inspecteren om tussen eenheden, stad en terrein te kiezen.} resources{Open een grondstof in de bovenbalk om de uitsplitsing te bekijken. Het doelenpaneel toont de overwinningsvoorwaarden en je huidige voortgang.} menu{Het zijmenu opent instellingen, doelen, diplomatie, onderzoek en je rijk. Je kunt hier ook een lokaal spel opslaan.} orders{Kies een actie en bekijk het voorbeeld. Het doel opnieuw selecteren werkt alleen het voorbeeld bij. Geef de opdracht met Bevestigen; ga met Tab naar die knop en druk op Enter. Annuleer met de zichtbare knop of Escape.} research{Open onderzoek om technologieën, vereisten en aanbevelingen te bekijken. Kies een beschikbare technologie wanneer een onderzoekskeuze nodig is.} city{Selecteer een eigen stad om de economie en productie te bekijken. Controleer beschikbare projecten en hun kosten voordat je bevestigt.} nextAction{Gebruik de pijlen naast de beurtknop om eenheden en steden te bezoeken die aandacht nodig hebben. De hoofdknop geeft aan welke actie nog vereist is.} endTurn{Gebruik de beurtknop zodra je klaar bent. Deze beëindigt je beurt of dient bevelen in voor gelijktijdige verwerking. Met de hulpknop open je deze gids opnieuw.} other{Selecteer een eigen eenheid of stad. Het selectiepaneel toont details en beschikbare acties.}}",
+  "firstTurnGuideBody": "{key, select, selection{Selecteer een eenheid of stad om de acties te zien. Houd een vak ingedrukt of gebruik Inspecteren om tussen eenheden, stad en terrein te kiezen.} resources{Open een grondstof in de bovenbalk om de uitsplitsing te bekijken. Het doelenpaneel toont de overwinningsvoorwaarden en je huidige voortgang.} menu{Het zijmenu opent instellingen, doelen, diplomatie, onderzoek en je rijk. Je kunt hier ook een lokaal spel opslaan.} orders{Kies een vak om de route te bekijken. Kies het nogmaals of bevestig de verplaatsing om te vertrekken. Sluit het voorbeeld met Annuleren of Esc.} research{Open onderzoek om technologieën, vereisten en aanbevelingen te bekijken. Kies een beschikbare technologie wanneer een onderzoekskeuze nodig is.} city{Selecteer een eigen stad om de economie en productie te bekijken. Controleer beschikbare projecten en hun kosten voordat je bevestigt.} nextAction{Met de beurtknop ga je naar de volgende eenheid, stad of onderzoekskeuze. Kies de teller om alle openstaande acties te bekijken.} endTurn{Gebruik de beurtknop zodra je klaar bent. Deze beëindigt je beurt of dient bevelen in voor gelijktijdige verwerking. Met de hulpknop open je deze gids opnieuw.} other{Selecteer een eigen eenheid of stad. Het selectiepaneel toont details en beschikbare acties.}}",
   "firstTurnGuideText": "{key, select, restore{Gids voor de eerste beurt openen} minimize{Gids minimaliseren} previous{Vorige} next{Volgende} done{Afronden} skip{Gids overslaan} disable{Gids uitschakelen} other{Gids voor de eerste beurt openen}}",
   "activityText": "{value, select, road{Weg} title{Activiteitenlog} close{Logboek sluiten} loading{Activiteit laden…} failed{Activiteit kon niet worden geladen.} empty{Geen vastgelegde activiteit in deze categorie.} earlier{Eerdere activiteit} all{Alles} combat{Gevecht} city{Steden} diplomacy{Diplomatie} technology{Technologie} artifactExcavationStarted{Opgraving gestart} artifactCarried{Artefact opgepakt} artifactStored{Artefact opgeslagen} other{Overig} timeline{Activiteit per beurt} details{Details} focus{Vastgelegde locatie tonen} truncated{Alleen de meest recente activiteit wordt bewaard.} partial{Eerdere activiteit is niet beschikbaar voor deze opgeslagen partij.} production{Teruggegeven productie} delta{Relatieverandering} score{Relatiescore} expires{Verloopt in beurt} net{Stabiliteitssaldo} holdTurns{Beurten behouden} requiredHoldTurns{Vereiste beurten} victoryPoints{Overwinningspunten} goldPerTurn{Goud per beurt} controlPercent{Gebiedscontrole (%)} requiredControlPercent{Vereiste controle (%)} unknownPlayer{Onbekende deelnemer} accepted{Geaccepteerd} rejected{Afgewezen} combatResolved{Gevecht beslist} unitKilled{Eenheid verslagen} unitRetreated{Eenheid teruggetrokken} cityFounded{Stad gesticht} cityBuiltBuilding{Gebouw voltooid} cityProducedUnit{Eenheid geproduceerd} cityBuiltWonder{Wonder voltooid} wonderProductionRefunded{Wonderproductie teruggegeven} cityClaimedHex{Stad uitgebreid} cityCaptured{Stad veroverd} cityDestroyed{Stad vernietigd} workerCompletedJob{Werkopdracht voltooid} technologyResearched{Technologie ontdekt} diplomaticScoreChanged{Diplomatieke relaties veranderd} diplomaticProposalSent{Diplomatiek voorstel verzonden} diplomaticProposalResponded{Diplomatiek voorstel beantwoord} diplomaticProposalExpired{Diplomatiek voorstel verlopen} diplomaticMessageSent{Diplomatiek bericht verzonden} diplomaticMessageResponded{Diplomatiek bericht beantwoord} diplomaticPromiseBroken{Diplomatieke belofte gebroken} diplomaticRelationChanged{Diplomatieke status veranderd} stabilityBandChanged{Stabiliteit veranderd} mapObjectiveSecured{Kaartdoel veiliggesteld} dominationThresholdReached{Drempel voor overheersing bereikt} matchEnded{Partij beëindigd} allPlayersSubmitted{Alle beurten ingediend} playerTimedOut{Beurttijd verstreken} playerKicked{Deelnemer verwijderd} playerResigned{Deelnemer heeft opgegeven}}",
   "@activityText": {
@@ -1933,5 +1870,6 @@
   "technologyDetailsBoosts": "Verhoogt",
   "technologyDetailsNoBoosts": "Geen boosts",
   "technologyBoostActiveBest": "De best beschikbare boost is actief.",
-  "technologyBoostLine": "{condition} (-{discount} kosten)"
+  "technologyBoostLine": "{condition} (-{discount} kosten)",
+  "firstTurnMovementTip": "Kies een vak om je route te plannen."
 }

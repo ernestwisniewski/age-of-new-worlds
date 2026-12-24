@@ -13,6 +13,12 @@ final class MapScene {
   final MapReferenceBundle reference;
   final PlayerMapView player;
 
+  /// A route can end beyond explored territory even with a unit selected.
+  MapTileView? knownTileAt(MapHexCoordinate coordinate) =>
+      player.fog.visibilityAt(coordinate) == MapFogVisibilityView.hidden
+      ? null
+      : map.tileAt(coordinate);
+
   MapScene withPlayer(PlayerMapView value) =>
       MapScene(map: map, reference: reference, player: value);
 }

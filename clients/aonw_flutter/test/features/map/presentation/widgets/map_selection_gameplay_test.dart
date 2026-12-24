@@ -2,6 +2,7 @@ import 'package:aonw_flutter/design_system/widgets/aonw_toolbar_button.dart';
 import 'package:aonw_flutter/features/combat/read_model/combat_view.dart';
 import 'package:aonw_flutter/features/map/application/hex_inspection_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
+import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
 import 'package:flutter/material.dart';
@@ -62,10 +63,16 @@ void main() {
         ValueKey(('unit-action', 'fortify')),
       ],
     );
-    for (final (index, left) in [81.0, 143.0, 205.0, 261.0].indexed) {
+    for (final label in ['Move', 'Attack', 'Skip', 'Fortify']) {
+      expect(
+        find.descendant(of: strip, matching: find.text(label)),
+        findsOneWidget,
+      );
+    }
+    for (final (index, left) in [17.0, 111.0, 205.0, 293.0].indexed) {
       expect(
         tester.getRect(buttons.at(index)),
-        Rect.fromLTWH(left, 664, 48, 48),
+        Rect.fromLTWH(left, 648, 80, 64),
       );
     }
     expect(tester.widget<AonwToolbarButton>(buttons.at(1)).onPressed, isNull);
@@ -126,41 +133,91 @@ void main() {
     },
   );
 
-  testWidgets('only Description opens the unit chooser on a stacked hex', (
-    tester,
-  ) async {
-    const hex = (col: 2, row: 0);
-    final fixture = SelectionToolbarFixture(
-      ToolbarSelectionSample.hex,
-      additionalUnits: [
-        for (final id in ['first', 'second'])
-          testVisibleUnit(id: id, ownerPlayerId: 'other', coordinate: hex),
-      ],
-    );
-    await fixture.pump(tester, hasMenu: true, textScale: 1);
-    final before = fixture.ready.interaction;
-    const labels = ['Description', 'Terrain', 'Resources', 'Improvements'];
-    for (final (index, label) in labels.indexed) {
-      final token = find.byKey(
-        ValueKey(('map-selection-context-token', index)),
+  testWidgets(
+    'a stacked tile has one terrain shortcut and a separate unit chooser',
+    (tester) async {
+      const hex = (col: 2, row: 0);
+      final fixture = SelectionToolbarFixture(
+        ToolbarSelectionSample.hex,
+        additionalUnits: [
+          for (final id in ['first', 'second'])
+            testVisibleUnit(id: id, ownerPlayerId: 'other', coordinate: hex),
+        ],
       );
-      await tester.ensureVisible(token);
+      await fixture.pump(tester, hasMenu: true, textScale: 1);
+      final before = fixture.ready.interaction;
+      final chooser = find.byKey(const ValueKey('inspect-selection'));
+      await tester.tap(chooser);
       await tester.pumpAndSettle();
-      expect(tester.getSemantics(token).label, label);
-      await tester.tap(token);
-      await tester.pumpAndSettle();
-      if (index == 0) {
-        expect(fixture.ready.inspection, isA<HexStackInspectionReady>());
-      } else {
-        expect(fixture.ready.inspection, isA<HexInspectionReady>());
-        expect(fixture.inspection.requests.last.coordinate, hex);
-      }
-      expect(fixture.inspection.requests, hasLength(index));
-      expect(fixture.ready.interaction, same(before));
+      expect(fixture.ready.inspection, isA<HexStackInspectionReady>());
+      expect(fixture.inspection.requests, isEmpty);
       fixture.controller.closeHexInspection();
       await tester.pumpAndSettle();
-    }
-    expect(fixture.session.unitActionCalls, 0);
+
+      final token = find.byKey(
+        const ValueKey(('map-selection-context-token', 0)),
+      );
+      expect(tester.getSemantics(token).label, 'Tile details');
+      expect(
+        find.byKey(const ValueKey(('map-selection-context-token', 1))),
+        findsNothing,
+      );
+      expect(find.textContaining('2, 0'), findsNothing);
+      await tester.tap(token);
+      await tester.pumpAndSettle();
+      expect(fixture.ready.inspection, isA<HexInspectionReady>());
+      expect(fixture.inspection.requests.single.coordinate, hex);
+      expect(fixture.ready.interaction, same(before));
+      expect(fixture.session.unitActionCalls, 0);
+    },
+  );
+
+  testWidgets(
+    'a tile shows its terrain and known deposit with one details action',
+    (tester) async {
+      const hex = (col: 2, row: 0);
+      final fixture = SelectionToolbarFixture(
+        ToolbarSelectionSample.hex,
+        fog: MapFogView(
+          enabled: true,
+          visibleHexes: const [hex],
+          discoveredHexes: const [hex],
+          discoveredResources: const {hex: MapResource.fish},
+        ),
+      );
+      await fixture.pump(tester, hasMenu: true, textScale: 1);
+      expect(find.text('Lake'), findsOneWidget);
+      expect(find.text('Fish'), findsOneWidget);
+      expect(find.byKey(const ValueKey('inspect-selection')), findsNothing);
+      expect(find.byKey(const ValueKey('map-selection-scroll')), findsNothing);
+      final details = find.byKey(
+        const ValueKey(('map-selection-context-token', 0)),
+      );
+      expect(tester.getSize(details).height, greaterThanOrEqualTo(44));
+      await tester.tap(find.text('Lake'));
+      await tester.pumpAndSettle();
+      expect(fixture.inspection.requests.single.coordinate, hex);
+      expect(fixture.session.unitActionCalls, 0);
+    },
+  );
+
+  test('resource captions hide unknown deposits and avoid duplicate icons', () {
+    final tile = MapTileView(
+      coordinate: (col: 0, row: 0),
+      displayTerrain: MapTerrain.plains,
+      yieldTerrain: MapTerrain.plains,
+      movementTerrains: const [MapTerrain.plains],
+      terrainTags: const [],
+      resources: const [MapResource.wheat, MapResource.oil],
+      height: 0,
+    );
+    expect(
+      tile.visibleResources(
+        hidden: const {MapResource.oil},
+        discovered: MapResource.wheat,
+      ),
+      [MapResource.wheat],
+    );
   });
 
   for (final discovered in [false, true]) {

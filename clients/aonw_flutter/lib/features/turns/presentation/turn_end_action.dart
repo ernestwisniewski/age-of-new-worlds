@@ -27,6 +27,18 @@ final class _EndTurnAction extends StatefulWidget {
   final PendingTurnActionsView? pendingWork;
   final PlayerMapView? recipient;
   final int currentActionIndex;
+
+  PendingTurnActionView? get nextTarget {
+    final actions = pendingWork?.actions;
+    if (actions == null || actions.isEmpty || hasPrimaryManualDecision) {
+      return null;
+    }
+    final index = currentActionIndex;
+    return actions[index < 0 || index >= actions.length
+        ? 0
+        : (index + 1) % actions.length];
+  }
+
   final bool workLoading;
   final bool hasPrimaryManualDecision;
   final String? primaryManualDecisionTooltip;
@@ -190,7 +202,12 @@ final class _EndTurnActionState extends State<_EndTurnAction>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _mainSegment(visual, compact, scale, showMenu),
+        _mainSegment(
+          visual,
+          compact,
+          _commandWidth(constraints.maxWidth, compact, scale, showMenu),
+          showMenu,
+        ),
         if (showMenu)
           _EndTurnActionMenu(
             compact: compact,
@@ -220,23 +237,33 @@ final class _EndTurnActionState extends State<_EndTurnAction>
     );
   }
 
+  double _commandWidth(
+    double available,
+    bool compact,
+    double scale,
+    bool joined,
+  ) {
+    final menu = joined ? _EndTurnActionMenu.width(compact, scale) : 0.0;
+    final preferred = joined ? 184.0 : (compact ? 96.0 : 136.0);
+    return (preferred * scale).clamp(
+      48.0,
+      (available - menu).clamp(48.0, double.infinity),
+    );
+  }
+
   Duration get _duration => MediaQuery.disableAnimationsOf(context)
       ? Duration.zero
       : AonwMotion.scene;
 
-  PendingTurnActionView? get _preview {
-    if (_options.isEmpty) return null;
-    final index = widget.currentActionIndex;
-    if (_options.length == 1 && index == 0) return null;
-    return _options[index < 0 || index >= _options.length
-        ? 0
-        : (index + 1) % _options.length];
-  }
+  PendingTurnActionView? get _preview =>
+      _options.length == 1 && widget.currentActionIndex == 0
+      ? null
+      : widget.nextTarget;
 
   Widget _mainSegment(
     _EndTurnVisual visual,
     bool compact,
-    double scale,
+    double width,
     bool joined,
   ) => FocusTraversalOrder(
     order: const NumericFocusOrder(3),
@@ -253,7 +280,7 @@ final class _EndTurnActionState extends State<_EndTurnAction>
             onTap: _canActivate ? _activate : null,
             child: _EndTurnMainSurface(
               compact: compact,
-              scale: scale,
+              width: width,
               joined: joined,
               duration: _duration,
               visual: visual,

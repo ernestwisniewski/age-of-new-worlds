@@ -9,6 +9,32 @@ class AonwLocalizationsPl extends AonwLocalizations {
   AonwLocalizationsPl([String locale = 'pl']) : super(locale);
 
   @override
+  String get foundingChooseTiles => 'Wybierz podświetlone pola na mapie.';
+
+  @override
+  String get foundingReady => 'Możesz już założyć miasto.';
+
+  @override
+  String get foundingTileList => 'Lista pól';
+
+  @override
+  String locationDirection(String direction) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'here': 'Tutaj',
+      'north': 'Północ',
+      'northEast': 'Północny wschód',
+      'east': 'Wschód',
+      'southEast': 'Południowy wschód',
+      'south': 'Południe',
+      'southWest': 'Południowy zachód',
+      'west': 'Zachód',
+      'northWest': 'Północny zachód',
+      'other': 'Tutaj',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get combatAttackAction => 'Atak';
 
   @override
@@ -42,9 +68,6 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String get moveTargeting => 'Ruch';
-
-  @override
-  String get selectionContextImprovements => 'Ulepszenia';
 
   @override
   String get appTitle => 'Age of New Worlds';
@@ -984,12 +1007,47 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'WASD lub strzałki przesuwają kamerę, Enter wybiera, M włącza ruch, I pokazuje inspekcję, R zmienia widok mapy, nawiasy kwadratowe przechodzą między czynnościami, a spacja wybiera następną czynność lub kończy turę. Tab przenosi fokus między kontrolkami. Przytrzymaj pole, aby wybrać obiekt. Ruch z podglądu wykonasz przyciskiem Potwierdź; klawiaturą użyj Tab i Enter.';
 
   @override
-  String get noHexSelected => 'Nie wybrano heksa';
+  String locationOption(int index) {
+    return 'Cel $index';
+  }
 
   @override
-  String selectedHex(int col, int row) {
-    return 'Wybrany heks $col, $row';
+  String get tileDetails => 'Szczegóły pola';
+
+  @override
+  String get unexploredTile => 'Niezbadane pole';
+
+  @override
+  String get turnNextUnit => 'Następna jednostka';
+
+  @override
+  String get turnChooseProduction => 'Wybierz produkcję';
+
+  @override
+  String get turnSelectUnit => 'Wybierz jednostkę';
+
+  @override
+  String get artifactOnMap => 'Na mapie';
+
+  @override
+  String artifactExcavation(int remainingTurns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remainingTurns,
+      locale: localeName,
+      other: 'pozostało $remainingTurns tur',
+      few: 'pozostały $remainingTurns tury',
+      one: 'pozostała 1 tura',
+    );
+    return 'Wykopaliska · $_temp0';
   }
+
+  @override
+  String objectiveSummary(int holdTurns, int victoryPoints, int goldPerTurn) {
+    return 'Wymagane tury utrzymania: $holdTurns · Punkty zwycięstwa: $victoryPoints · Złoto na turę: $goldPerTurn';
+  }
+
+  @override
+  String get noHexSelected => 'Nie wybrano heksa';
 
   @override
   String get mapViewModeTooltip => 'Zmień tryb widoku mapy';
@@ -1003,11 +1061,6 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String get mapViewModeTiles => 'Kafelki';
-
-  @override
-  String hexLabel(int col, int row) {
-    return 'Heks $col, $row';
-  }
 
   @override
   String get selectionTerrain => 'Teren';
@@ -1036,11 +1089,6 @@ class AonwLocalizationsPl extends AonwLocalizations {
       one: '1 tura',
     );
     return '$_temp0';
-  }
-
-  @override
-  String confirmMoveWithCost(String turnCost) {
-    return 'Potwierdź · $turnCost';
   }
 
   @override
@@ -1077,7 +1125,7 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'cancelTradeRouteSelection': 'Przerwij wybór trasy handlowej',
       'cancelMerchantMoveToCity': 'Przerwij przejście do miasta',
       'cancelCommanderMerge': 'Przerwij dołączanie oddziałów',
-      'cancelMove': 'Anuluj ruch',
+      'cancelMove': 'Anuluj marsz',
       'other': 'Akcja jednostki',
     });
     return '$_temp0';
@@ -1422,17 +1470,6 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
-  String objectiveDetails(
-    int col,
-    int row,
-    int holdTurns,
-    int victoryPoints,
-    int goldPerTurn,
-  ) {
-    return 'Heks $col, $row\nWymagane tury utrzymania: $holdTurns · Punkty zwycięstwa: $victoryPoints · Złoto na turę: $goldPerTurn';
-  }
-
-  @override
   String get matchFinishedTitle => 'Rozgrywka zakończona';
 
   @override
@@ -1559,7 +1596,6 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'expansionSelect': 'Wybierz ekspansję',
       'expansionHint': 'Wybierz podświetlone pole ekspansji na mapie.',
       'managementCancel': 'Zakończ wybór na mapie',
-      'foundingOpen': 'Zaplanuj miasto',
       'other': 'Miasto',
     });
     return '$_temp0';
@@ -1837,11 +1873,6 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
-  String artifactOnMap(int col, int row) {
-    return 'Na mapie: $col, $row';
-  }
-
-  @override
   String artifactCarriedBy(String unitName) {
     return 'Niesiony przez: $unitName';
   }
@@ -1849,18 +1880,6 @@ class AonwLocalizationsPl extends AonwLocalizations {
   @override
   String artifactStoredIn(String cityName) {
     return 'Przechowywany w: $cityName';
-  }
-
-  @override
-  String artifactExcavationAt(int col, int row, int remainingTurns) {
-    String _temp0 = intl.Intl.pluralLogic(
-      remainingTurns,
-      locale: localeName,
-      other: 'pozostało $remainingTurns tur',
-      few: 'pozostały $remainingTurns tury',
-      one: 'pozostała 1 tura',
-    );
-    return 'Wykopaliska na polu $col, $row · $_temp0';
   }
 
   @override
@@ -4207,13 +4226,13 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'menu':
           'Boczne menu otwiera ustawienia, cele, dyplomację, badania i przegląd imperium. Tutaj możesz też zapisać grę lokalną.',
       'orders':
-          'Wybierz działanie i sprawdź podgląd. Ponowne wskazanie celu tylko odświeża podgląd. Rozkaz wydaje przycisk Potwierdź; klawiaturą przejdź do niego klawiszem Tab i naciśnij Enter. Anuluj widocznym przyciskiem lub Escape.',
+          'Wskaż pole, aby zobaczyć trasę. Wybierz to samo pole ponownie lub użyj przycisku „Potwierdź ruch”. Aby zamknąć podgląd, wybierz „Anuluj” lub naciśnij Esc.',
       'research':
           'Otwórz badania, aby przejrzeć technologie, wymagania i rekomendacje. Wybierz dostępną technologię, gdy badania wymagają decyzji.',
       'city':
           'Wybierz własne miasto, aby sprawdzić gospodarkę i produkcję. Przejrzyj dostępne projekty i ich koszty przed zatwierdzeniem.',
       'nextAction':
-          'Strzałki obok przycisku tury prowadzą do jednostek i miast wymagających uwagi. Główny przycisk wskazuje działanie wymagane przed zakończeniem tury.',
+          'Przycisk tury prowadzi do kolejnej jednostki, miasta lub wyboru badań. Wybierz licznik, aby zobaczyć wszystkie oczekujące działania.',
       'endTurn':
           'Gdy wszystko będzie gotowe, użyj przycisku tury. Zakończy on twoją turę lub zatwierdzi rozkazy do wspólnego rozliczenia. Przycisk pomocy ponownie otwiera poradnik.',
       'other':
@@ -5251,4 +5270,7 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String technologyBoostLine(String condition, String discount) {
     return '$condition (-$discount kosztu)';
   }
+
+  @override
+  String get firstTurnMovementTip => 'Wskaż pole, aby zaplanować ruch.';
 }

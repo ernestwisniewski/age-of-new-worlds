@@ -3,7 +3,7 @@ part of 'turn_hud.dart';
 final class _EndTurnMainSurface extends StatelessWidget {
   const _EndTurnMainSurface({
     required this.compact,
-    required this.scale,
+    required this.width,
     required this.joined,
     required this.duration,
     required this.visual,
@@ -12,7 +12,7 @@ final class _EndTurnMainSurface extends StatelessWidget {
   });
 
   final bool compact;
-  final double scale;
+  final double width;
   final bool joined;
   final Duration duration;
   final _EndTurnVisual visual;
@@ -23,7 +23,7 @@ final class _EndTurnMainSurface extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedContainer(
     duration: duration,
     curve: AonwMotion.stateChange,
-    width: (compact ? 96 : 136) * scale,
+    width: width,
     constraints: const BoxConstraints(minHeight: 48),
     decoration: BoxDecoration(
       // In the game HUD only the main segment casts a shadow. The menu
@@ -90,8 +90,8 @@ final class _EndTurnMainSurface extends StatelessWidget {
             maxLines: 1,
             style: TextStyle(
               color: visual.foreground,
-              fontFamily: AonwTypography.headingFamily,
-              fontSize: compact ? 10 : 11,
+              fontFamily: AonwTypography.bodyFamily,
+              fontSize: compact ? 13 : 14,
               fontWeight: FontWeight.w700,
               height: 1,
             ),

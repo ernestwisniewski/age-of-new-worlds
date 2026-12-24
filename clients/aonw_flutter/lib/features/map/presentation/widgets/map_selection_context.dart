@@ -91,7 +91,7 @@ final class _SelectionContextLine extends StatelessWidget {
   final String title;
   final String subtitle;
   final Widget? leading;
-  final bool expanded;
+  final bool? expanded;
   final bool compact;
   final VoidCallback onToggle;
   final List<MapSelectionContextAction> contextActions;
@@ -116,10 +116,10 @@ final class _SelectionContextLine extends StatelessWidget {
             button: true,
             expanded: expanded,
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: compact ? 3 : 8),
+              padding: EdgeInsets.symmetric(vertical: compact ? 2 : 7),
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: extent),
-                child: _content(extent, fullHud),
+                child: _layout(context, extent, fullHud),
               ),
             ),
           ),
@@ -128,7 +128,24 @@ final class _SelectionContextLine extends StatelessWidget {
     );
   }
 
-  Widget _content(double extent, bool fullHud) => Row(
+  Widget _layout(BuildContext context, double extent, bool fullHud) {
+    final screen = MediaQuery.sizeOf(context);
+    if (contextActions.isNotEmpty &&
+        screen.height >= 540 &&
+        screen.width < 600 &&
+        MediaQuery.textScalerOf(context).scale(12) >= 18) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _content(extent, fullHud, inline: false),
+          MapSelectionContextTokens(actions: contextActions, fullHud: fullHud),
+        ],
+      );
+    }
+    return _content(extent, fullHud);
+  }
+
+  Widget _content(double extent, bool fullHud, {bool inline = true}) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
       if (leading case final sprite?) ...[
@@ -148,7 +165,7 @@ final class _SelectionContextLine extends StatelessWidget {
               _label(
                 title,
                 'map-selection-summary',
-                12.5,
+                14,
                 AonwColorTokens.textPrimary,
                 fullHud,
               ),
@@ -156,7 +173,7 @@ final class _SelectionContextLine extends StatelessWidget {
                 _label(
                   subtitle,
                   'map-selection-subtitle',
-                  10.5,
+                  12,
                   AonwColorTokens.textSecondary,
                   fullHud,
                 ),
@@ -164,7 +181,7 @@ final class _SelectionContextLine extends StatelessWidget {
           ),
         ),
       ),
-      if (contextActions.isNotEmpty) ...[
+      if (inline && contextActions.isNotEmpty) ...[
         const SizedBox(width: 16),
         Flexible(
           child: ConstrainedBox(

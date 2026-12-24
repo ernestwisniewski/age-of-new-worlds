@@ -48,8 +48,8 @@ final class MapActionPaletteLayerComponent extends Component
   static const _workerVerticalOffset = 82.0;
   static const _pillMinWidth = 58.0;
   static const _pillMaxWidth = 172.0;
-  static const _pillHeight = 42.0;
-  static const _pillPanelHeight = 28.0;
+  static const _pillHeight = 30.0;
+  static const _pillTargetGap = 12.0;
   MapActionPaletteView? _view;
   String? _viewKey;
   String? _dismissedKey;
@@ -90,48 +90,50 @@ final class MapActionPaletteLayerComponent extends Component
     }
     final point = ui.Offset(worldPoint.x, worldPoint.y);
     final view = _view!;
-    if (!(_bounds?.contains(point) ?? false)) {
-      // A tap outside the move pill can retarget or confirm the route.
-      if (view is! MapWorkerActionPaletteView) {
-        return const MapActionPaletteTapResult.ignored();
-      }
+    final inside = _bounds?.contains(point) ?? false;
+    if (view is! MapWorkerActionPaletteView) {
+      // The ETA is read-only. Prevent taps on it reaching a tile underneath.
+      return inside
+          ? const MapActionPaletteTapResult.consumed()
+          : const MapActionPaletteTapResult.ignored();
+    }
+    if (!inside) {
       _dismissedKey = _viewKey;
       _clearGeometry();
       return MapActionPaletteTapResult.consumed(
         CancelWorkerSelectionPaletteIntent(unitId: view.unitId),
       );
     }
+    return _handleWorkerTap(point, view);
+  }
+
+  MapActionPaletteTapResult _handleWorkerTap(
+    ui.Offset point,
+    MapWorkerActionPaletteView view,
+  ) {
     if (!view.enabled) return const MapActionPaletteTapResult.consumed();
-    switch (view) {
-      case MapMovePreviewPillView():
-        _clearGeometry();
-        return const MapActionPaletteTapResult.consumed(
-          ConfirmMapMovePaletteIntent(),
-        );
-      case MapWorkerActionPaletteView():
-        for (var index = 0; index < _optionRects.length; index += 1) {
-          if (!_optionRects[index].contains(point)) continue;
-          return MapActionPaletteTapResult.consumed(
-            PreviewWorkerImprovementPaletteIntent(
-              unitId: view.unitId,
-              improvement: view.options[index].improvement,
-            ),
-          );
-        }
-        if (_ctaRect?.contains(point) ?? false) {
-          final improvement = view.previewedImprovement;
-          if (improvement != null) {
-            _clearGeometry();
-            return MapActionPaletteTapResult.consumed(
-              ConfirmWorkerImprovementPaletteIntent(
-                unitId: view.unitId,
-                improvement: improvement,
-              ),
-            );
-          }
-        }
-        return const MapActionPaletteTapResult.consumed();
+    for (var index = 0; index < _optionRects.length; index += 1) {
+      if (!_optionRects[index].contains(point)) continue;
+      return MapActionPaletteTapResult.consumed(
+        PreviewWorkerImprovementPaletteIntent(
+          unitId: view.unitId,
+          improvement: view.options[index].improvement,
+        ),
+      );
     }
+    if (_ctaRect?.contains(point) ?? false) {
+      final improvement = view.previewedImprovement;
+      if (improvement != null) {
+        _clearGeometry();
+        return MapActionPaletteTapResult.consumed(
+          ConfirmWorkerImprovementPaletteIntent(
+            unitId: view.unitId,
+            improvement: improvement,
+          ),
+        );
+      }
+    }
+    return const MapActionPaletteTapResult.consumed();
   }
 
   void clearLayer() {
@@ -149,7 +151,7 @@ final class MapActionPaletteLayerComponent extends Component
         final width = _measurePillWidth(label);
         _bounds = ui.Rect.fromLTWH(
           anchor.dx - width / 2,
-          anchor.dy - _pillHeight,
+          anchor.dy - _pillTargetGap - _pillHeight,
           width,
           _pillHeight,
         );
@@ -248,7 +250,7 @@ final class MapActionPaletteLayerComponent extends Component
   String? _keyFor(MapActionPaletteView? view) => switch (view) {
     null => null,
     MapMovePreviewPillView() =>
-      'move:${view.coordinate.col}:${view.coordinate.row}:${view.label}:${view.enabled}',
+      'move:${view.coordinate.col}:${view.coordinate.row}:${view.label}',
     MapWorkerActionPaletteView() =>
       'worker:${view.unitId}:${view.previewedImprovement?.name}:${view.enabled}:'
           '${view.options.map((option) => option.improvement.name).join(',')}',

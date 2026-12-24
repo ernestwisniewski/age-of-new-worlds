@@ -224,9 +224,10 @@ void main() {
     expect(_hasFocus(tester, confirm), isTrue);
     final contextControls = [
       _key('toggle-selection-details'),
+      _key('cancel-map-decision'),
+      // At 200% the inspection shortcuts occupy their own row.
       find.byKey(const ValueKey(('map-selection-context-token', 0))),
       find.byKey(const ValueKey(('map-selection-context-token', 1))),
-      _key('cancel-map-decision'),
     ];
     for (final control in contextControls) {
       input.add(MapInputCommand.cursorRight);
