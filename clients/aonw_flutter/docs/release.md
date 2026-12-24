@@ -25,9 +25,24 @@ make flutter-client-release-check \
 ```
 
 This runs client, device and performance tests, checks the HTTPS origin and
-positive build number, and builds the release app. For the build alone, use
-`make flutter-client-release-build` with the same variables. Look under
-`clients/aonw_flutter/build/macos/Build/Products/Release/`.
+positive build number, builds the app and verifies the resulting bundle.
+For the build alone, use `make flutter-client-release-build` with the same
+variables. To repeat verification without rebuilding, run
+
+```sh
+make flutter-client-release-bundle-check FLUTTER_CLIENT_BUILD_NUMBER=1
+```
+
+This loads native code. Run it only on a trusted local build using arm64
+Python. The default app is
+`clients/aonw_flutter/build/macos/Build/Products/Release/aonw_flutter.app`.
+Override `FLUTTER_CLIENT_RELEASE_APP` to check a different build path.
+The check verifies the signature, required entitlements, absence of debugger
+access, bundle ID, build number, Impeller flag and arm64 binaries. It loads
+the packaged engine, checks its API and build identity, opens the bundled
+Starter scenario, moves a unit and verifies that a stale command leaves the
+snapshot unchanged. An ad hoc signature can pass this local check. Complete
+the distribution checklist separately.
 
 The build number also sets `AONW_BUILD_NUMBER`. Before sign-in the client
 checks `appStatus.versionStatus`. Verify that the server accepts the build

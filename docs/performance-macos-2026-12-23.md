@@ -303,3 +303,23 @@ differences were the OS version and three unavailable hardware fields
 (model, processor and memory). The strict check failed before measuring
 because it could not read `hw.memsize`. Release verification remains
 pending on the reference Mac.
+
+## Release bundle follow-up, 24 December 2026
+
+The same host built an arm64 Release app from the tree merged in
+`1d08989e`. SwiftPM could not load its manifest in the restricted build
+environment, so this run used an isolated CocoaPods project. The first
+ad hoc signature included `com.apple.security.get-task-allow`. With
+base entitlement injection disabled for Release, the rebuilt app kept
+only the network client and user-selected file entitlements.
+
+The [bundle check](../clients/aonw_flutter/docs/release.md#build-and-test)
+verified version 0.1.0 build 1 and loaded the bundled Rust adapter at API
+55. The Starter commander moved from (2, 1) to (2, 2) at revision 1. A
+second move sent at revision 0 returned `stale_revision` and left the
+snapshot unchanged. Separate checks rejected a mismatched build number,
+a debug entitlement and a modified bundle.
+
+This run covered the packaged engine. The standard mixed build, installed
+app launch, distribution signing, notarization and reference Mac timing
+checks remain separate release steps.
