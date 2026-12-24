@@ -17,6 +17,7 @@ part 'game_match_service_compatibility.dart';
 part 'game_match_service_creation.dart';
 part 'game_match_service_discovery.dart';
 part 'game_match_service_history.dart';
+part 'game_match_service_ledger.dart';
 part 'game_match_service_lifecycle.dart';
 part 'game_match_service_membership.dart';
 part 'game_match_service_presence.dart';

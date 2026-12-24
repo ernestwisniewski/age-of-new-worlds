@@ -55,14 +55,6 @@ Future<GameCommandOutcome> _resignTransaction(
   _CommandInput input,
 ) async {
   final context = await _loadResignContext(session, transaction, input);
-  final duplicate = context.duplicate;
-  if (duplicate != null) {
-    return _ledgerOutcome(context.match.publicId, duplicate, duplicate: true);
-  }
-  _requireRunningMatch(context.match);
-  if (!_isActiveParticipant(context.participant)) {
-    throw _error('not_participant', 'The account is not a match participant.');
-  }
   final command = {
     'type': 'resignParticipant',
     'expectedRevision': input.expectedRevision,
@@ -75,6 +67,14 @@ Future<GameCommandOutcome> _resignTransaction(
     expectedRevision: input.expectedRevision,
     command: command,
   );
+  final duplicate = context.duplicate;
+  if (duplicate != null) {
+    return _retryOutcome(boundInput, duplicate);
+  }
+  _requireRunningMatch(context.match);
+  if (!_isActiveParticipant(context.participant)) {
+    throw _error('not_participant', 'The account is not a match participant.');
+  }
   final applied = _executeSystemCommand(service, context, command);
   final outcome = await _persistAppliedTurn(
     session,
@@ -132,21 +132,6 @@ Future<_CommandContext> _loadResignContext(
   );
 }
 
-Future<GameCommandLedger?> _commandLedger(
-  Session session,
-  Transaction transaction,
-  int matchId,
-  String playerId,
-  String clientCommandId,
-) => GameCommandLedger.db.findFirstRow(
-  session,
-  where: (table) =>
-      (table.matchId.equals(matchId)) &
-      (table.playerId.equals(playerId)) &
-      (table.clientCommandId.equals(clientCommandId)),
-  transaction: transaction,
-);
-
 Future<GameCommandOutcome> _kickTransaction(
   GameMatchService service,
   Session session,
@@ -156,7 +141,7 @@ Future<GameCommandOutcome> _kickTransaction(
   final context = await _loadCommandContext(session, transaction, input);
   final duplicate = context.duplicate;
   if (duplicate != null) {
-    return _ledgerOutcome(context.match.publicId, duplicate, duplicate: true);
+    return _retryOutcome(input, duplicate);
   }
   if (context.match.hostPlayerId != context.participant.playerId) {
     throw _error(

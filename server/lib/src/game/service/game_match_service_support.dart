@@ -210,26 +210,6 @@ Map<String, Map<String, Object?>> _recipients(
   return result;
 }
 
-GameCommandOutcome _ledgerOutcome(
-  String matchId,
-  GameCommandLedger ledger, {
-  required bool duplicate,
-}) => GameCommandOutcome(
-  matchId: matchId,
-  clientCommandId: ledger.clientCommandId,
-  initialEventOffset: ledger.initialEventOffset,
-  finalEventOffset: ledger.finalEventOffset,
-  duplicate: duplicate,
-  outcomeJson: duplicate
-      ? _translateNative(
-          () => storedOutcomeForClient(
-            ledger.recipientOutcomeJson,
-            ledger.playerId,
-          ),
-        )
-      : ledger.recipientOutcomeJson,
-);
-
 GameMatchView _view(GameMatch match) => GameMatchView(
   matchId: match.publicId,
   mapId: match.mapId,

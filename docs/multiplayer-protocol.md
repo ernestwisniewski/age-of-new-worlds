@@ -37,8 +37,12 @@ content hashes before applying a fresh `resync`.
 
 1. `applyCommand` sends a player action. `submitTurn` handles turn submission.
    The server locks the match and checks the caller, command ID and payload.
-2. An identical retry returns the saved result. Reusing an ID with a different
-   payload fails. A new command proceeds to Rust with the expected revision.
+2. The [command ledger](../server/lib/src/game/service/game_match_service_ledger.dart)
+   scopes IDs to one match and player. A retry must match the expected revision
+   and decoded command, including array order and numeric types. Object key
+   order does not matter. A changed or missing original request returns
+   `command_id_conflict`. An authorized retry returns the saved result even
+   after the match ends. Only new commands in a running match proceed to Rust.
 3. Rust returns the outcome, game state, events and player views. Serverpod
    checks the recipient set and writes the result, snapshots, activity,
    event offsets and replay entries in one transaction.

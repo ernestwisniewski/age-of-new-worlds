@@ -38,6 +38,7 @@ WEB_ENGINE := $(WEB_CARGO_DIR)/wasm32-unknown-unknown/release/aonw_flutter.wasm
 LOCAL_API_BASE_URL ?= http://127.0.0.1:8080
 FLUTTER_CLIENT_API_BASE_URL ?= https://api.aonw.net
 FLUTTER_CLIENT_BUILD_NUMBER ?= 1
+FLUTTER_CLIENT_RELEASE_APP ?= $(FLUTTER_CLIENT)/build/macos/Build/Products/Release/aonw_flutter.app
 SERVER_ENV_FILE ?= $(CURDIR)/.env
 PROFILE ?= dev
 HEALTH_URL ?= https://api.aonw.net/readyz
@@ -59,7 +60,7 @@ COMPOSE_PROFILE = $(COMPOSE) $(COMPOSE_PROFILE_FILES) --profile "$(PROFILE)"
 	flutter-client-analyze flutter-client-test flutter-client-map-contract-test \
 	flutter-client-check flutter-client-coverage-report \
 	flutter-client-device-test flutter-client-performance-check flutter-client-full-hud-performance-check \
-	flutter-client-run flutter-client-release-build flutter-client-release-check \
+	flutter-client-run flutter-client-release-build flutter-client-release-bundle-check flutter-client-release-check \
 	client-dependency-check client-boundary-test dart-architecture-check \
 	dart-architecture-snapshot architecture-check \
 	engine-client-dependencies server-client-dependencies \
@@ -303,6 +304,7 @@ help:
 	@echo "  make test-web WEB_TEST_FLAGS='--browser ios-safari --profile-map'   Profile in iPhone Simulator"
 	@echo "  make web-runner-test           Check the browser runner without Chrome or Flutter"
 	@echo "  make flutter-client-check      Format, analyze, and test the Flutter client"
+	@echo "  make flutter-client-release-bundle-check   Verify a local macOS app and its Rust engine"
 	@echo "  make architecture-check        Verify Dart, client, and engine architecture budgets"
 	@echo "  make server-test               Analyze and test the Serverpod host"
 	@echo "  make ci                        Run the repository CI gate"
@@ -439,7 +441,11 @@ flutter-client-release-build: flutter-release-config-check flutter-client-depend
 		--dart-define=AONW_BUILD_NUMBER="$(FLUTTER_CLIENT_BUILD_NUMBER)" \
 		--dart-define=AONW_API_BASE_URL="$(FLUTTER_CLIENT_API_BASE_URL)"
 
+flutter-client-release-bundle-check:
+	@python3 tool/check_macos_bundle.py "$(FLUTTER_CLIENT_RELEASE_APP)" --build-number "$(FLUTTER_CLIENT_BUILD_NUMBER)"
+
 flutter-client-release-check: flutter-client-check flutter-client-device-test flutter-client-performance-check flutter-client-full-hud-performance-check flutter-client-release-build
+	@$(MAKE) --no-print-directory flutter-client-release-bundle-check
 
 rust-format-check:
 	@cd $(RUST_WORKSPACE) && $(CARGO) fmt --all -- --check
