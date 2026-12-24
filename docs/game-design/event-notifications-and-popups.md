@@ -28,6 +28,10 @@ tap consumes the tap so the selection stays in place.
 
 ## Dialogs and hints
 
+In the full map HUD, first contact and other informational diplomatic updates
+start in Help. Requests that require a reply take priority. Activity cards
+and research discoveries wait while a diplomatic dialog is open.
+
 - Keep the title and close button in view when scrolling resource or player
   details. The player panel shows diplomatic status after contact and keeps
   individual submission details private.

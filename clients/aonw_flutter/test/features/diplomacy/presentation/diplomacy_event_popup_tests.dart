@@ -1,6 +1,48 @@
 part of 'diplomacy_notice_test.dart';
 
 void diplomacyEventPopupTests() {
+  testWidgets('contact stays in Help and decisions take precedence', (
+    tester,
+  ) async {
+    final session = Object();
+    final actions = <DiplomacyActionView>[];
+    final dismiss = find.byKey(const ValueKey('dismiss-diplomacy-notice'));
+    final background = find.text('Background action');
+    Widget app({bool decision = false}) => AonwHudFrame(
+      hasMenu: true,
+      hasGuide: true,
+      hasHintMenu: true,
+      child: _app(
+        session: session,
+        events: [_facts.first],
+        diplomacy: decision ? testDiplomacyView() : const DiplomacyView.empty(),
+        onAction: actions.add,
+      ),
+    );
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    expect(dismiss, findsNothing);
+    expect(background.hitTestable(), findsOneWidget);
+    final hints = AonwHudHints.of(tester.element(background));
+    expect(hints.single.id, 'diplomacy');
+    hints.single.restore();
+    await tester.pumpAndSettle();
+    expect(dismiss.hitTestable(), findsOneWidget);
+    expect(AonwHudHints.hasOpenModal(tester.element(background)), isTrue);
+    await tester.tap(find.byKey(const ValueKey('minimize-diplomacy-notice')));
+    await tester.pumpAndSettle();
+    expect(AonwHudHints.hasOpenModal(tester.element(background)), isFalse);
+    await tester.pumpWidget(app(decision: true));
+    await tester.pumpAndSettle();
+    expect(dismiss.hitTestable(), findsOneWidget);
+    expect(AonwHudHints.of(tester.element(background)), isEmpty);
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    expect(dismiss, findsNothing);
+    expect(AonwHudHints.of(tester.element(background)).single.id, 'diplomacy');
+    expect(actions, isEmpty);
+  });
+
   testWidgets(
     'passive facts acknowledge locally and survive repeated observations',
     (tester) async {

@@ -11,6 +11,7 @@ final class DiplomacyNoticeInbox {
   final _dismissed = <(String, String)>{};
   List<DiplomacyNoticeView> _pending = const [];
   bool minimized = false;
+  bool _quietEvents = false;
   DiplomacyNoticeView? get current => _pending.firstOrNull;
   int get count => _pending.length;
 
@@ -18,6 +19,7 @@ final class DiplomacyNoticeInbox {
     PlayerMapView player, {
     required Object session,
     required bool enabled,
+    bool quietEvents = false,
   }) {
     final recipient = (
       player.actorPlayerId,
@@ -33,10 +35,11 @@ final class DiplomacyNoticeInbox {
       _pending = const [];
       minimized = false;
     }
+    _quietEvents = quietEvents;
     _session = session;
     _recipient = recipient;
     _revision = player.stamp.revision;
-    _refresh(enabled ? _incoming(player) : const []);
+    _refresh(enabled ? _incoming(player, _quietEvents) : const []);
   }
 
   void _refresh(List<DiplomacyNoticeView> available) {
@@ -49,7 +52,7 @@ final class DiplomacyNoticeInbox {
             (!hideEncounters || !notice.isEncounter))
           notice,
     ];
-    if (current?.key != previous) minimized = false;
+    if (current?.key != previous) _presentCurrent();
   }
 
   void dismiss({bool hideEncounters = false}) {
@@ -62,17 +65,26 @@ final class DiplomacyNoticeInbox {
     } else {
       _pending = _pending.skip(1).toList(growable: false);
     }
-    minimized = false;
+    _presentCurrent();
+  }
+
+  void _presentCurrent() {
+    minimized = _quietEvents && current is DiplomaticEventNoticeView;
   }
 }
 
-List<DiplomacyNoticeView> _incoming(PlayerMapView player) => [
-  for (final event in player.recentDiplomacyEvents)
-    DiplomaticEventNoticeView(event),
+List<DiplomacyNoticeView> _incoming(PlayerMapView player, bool quietEvents) => [
+  if (!quietEvents)
+    for (final event in player.recentDiplomacyEvents)
+      DiplomaticEventNoticeView(event),
   for (final proposal in player.diplomacy.proposals)
     if (proposal.toPlayerId == player.actorPlayerId)
       DiplomaticProposalNoticeView(proposal),
   for (final message in player.diplomacy.messages)
     if (message.toPlayerId == player.actorPlayerId && message.awaitingResponse)
       DiplomaticMessageNoticeView(message),
+  // Time-sensitive decisions take precedence over informational events.
+  if (quietEvents)
+    for (final event in player.recentDiplomacyEvents)
+      DiplomaticEventNoticeView(event),
 ];

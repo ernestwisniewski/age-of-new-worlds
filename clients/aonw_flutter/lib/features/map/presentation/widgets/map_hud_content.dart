@@ -72,6 +72,9 @@ extension _MapHudContent on _MapHudPanelsState {
         player: widget.scene.player,
         session: widget.controller,
         options: widget.research.options,
-        blocked: locked || widget.controller.networkConnection.blocksGameplay,
+        blocked:
+            locked ||
+            AonwHudHints.hasOpenModal(context) ||
+            widget.controller.networkConnection.blocksGameplay,
       );
 }

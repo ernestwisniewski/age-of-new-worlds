@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
+import 'package:aonw_flutter/design_system/widgets/aonw_hud_hints.dart';
 import 'package:aonw_flutter/design_system/widgets/aonw_hud_surface.dart';
 import 'package:aonw_flutter/features/artifacts/read_model/artifact_view.dart';
 import 'package:aonw_flutter/features/local_game/application/local_game_catalog.dart';
@@ -213,8 +214,13 @@ Future<void> _frame(
     expect(pill.hitTestable(), findsOneWidget, reason: '$name $kind');
     expect(rect.right, lessThanOrEqualTo(size.width - 14));
   }
+  final hints = AonwHudHints.of(
+    tester.element(find.byKey(const ValueKey('open-map-hints'))),
+  );
+  if (turn == 1) expect(hints, isEmpty);
+  // One movement instruction plus each minimized notification group.
   for (final (key, badge, y) in [
-    ('open-map-hints', '1', screen.hintsTop),
+    ('open-map-hints', '${1 + hints.length}', screen.hintsTop),
     ('open-objectives', '3', screen.hintsTop + 48),
   ]) {
     final finder = find.byKey(ValueKey(key));

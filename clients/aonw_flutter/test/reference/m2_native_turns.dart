@@ -75,7 +75,7 @@ LocalParticipantSetupView _participant(
 }
 
 /// Advance a live single-player opening using the native command pipeline.
-/// Call after opening the map and dismissing the guide, before freezing Flame.
+/// Call after opening the map, before freezing Flame.
 Future<void> advanceToHudTurn(
   NativeTurnAutomationProbe probe,
   int targetTurn,
