@@ -19,16 +19,34 @@ and work counters. `make engine-quality-check` includes this check. Use
 `make engine-performance-report` to investigate a difference or
 `make engine-benchmark` to explore a workload. Shared-host timings are diagnostic.
 
-The [runtime policy](../engine/quality/runtime_performance_policy.json) specifies
-the device, OS, toolchain, warm-up, sample size and p95 latency limits. It
-measures movement, selection queries, combat and timeout settlement, including
-JSON transport where applicable. `make engine-runtime-performance-report`
-writes `/tmp/aonw-engine-runtime-performance.json` by default. It runs on
-other development hosts too. The report marks the results as diagnostic,
-lists every policy difference and records unavailable hardware fields as
-`null` with the probe errors in `environmentErrors`. Benchmark failures
-still stop the command. Only `make engine-runtime-performance-check` on
-the specified host can qualify a release.
+The [runtime policy](../engine/quality/runtime_performance_policy.json) sets
+the device, OS, toolchain, sample count and numerical limits for nine workloads.
+It looks up each expected signature by `runtime/<workload>/<tiles>/<units>`
+in the portable baseline. `make engine-runtime-performance-policy-test`
+checks that both files agree on the toolchain and that each selected workload
+exists with a compatible sample minimum. It runs in portable CI without
+requiring the reference Mac.
+
+The runtime benchmark performs three warm-ups and 20 timed operations.
+Setup and validation run outside the timed interval. The benchmark checks
+that allocations, payload size and signature stay constant across all 20
+samples. Direct command signatures include only one byte of the state
+digest. Review the resulting states as well as the signatures when changing
+a command. See the [December comparison](performance-macos-2026-12-23.md#review-of-the-nine-runtime-signatures).
+
+Use `make engine-runtime-performance-report` for local diagnosis. The default
+output is `/tmp/aonw-engine-runtime-performance.json`. Set
+`ENGINE_RUNTIME_PERFORMANCE_REPORT_PATH` to retain separate runs.
+The report includes the budget and baseline review dates, all differences
+and any probe errors. Unavailable device fields are `null`. Only report mode
+accepts saved CSV or environment inputs. Its status stays `diagnostic` even
+when every measurement fits.
+
+Run `make engine-runtime-performance-check` on the idle reference Mac.
+It checks the host before running the live benchmark. A probe error,
+incompatible host, missing workload, changed output or exceeded budget
+fails the command. Only a successful exit with status `passed` satisfies
+the runtime part of the release check.
 
 When a signature changes, compare outputs first. A protocol version can change
 JSON without affecting gameplay. A state change can affect replay or AI

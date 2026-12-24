@@ -4,30 +4,26 @@
 from __future__ import annotations
 
 import argparse
-import csv
-import io
-import json
 import re
-import subprocess
 import sys
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+from check_engine_performance import (
+    COLUMNS,
+    RUNTIME_HEADER,
+    PerformanceFailure,
+    benchmark_csv,
+    load_baseline,
+    parse_csv,
+    read_json,
+    run,
+    strict_object,
+    write_json,
+)
 
-HEADER = [
-    "workload",
-    "tiles",
-    "units",
-    "iterations",
-    "allocations",
-    "reallocations",
-    "allocated_bytes",
-    "payload_bytes",
-    "signature",
-    "median_ns",
-    "p95_ns",
-]
+
 POLICY_KEYS = {
     "schemaVersion",
     "owner",
@@ -56,7 +52,6 @@ MEASUREMENT_KEYS = {
     "setup",
 }
 BUDGET_KEYS = {
-    "signature",
     "maxP95Ns",
     "maxAllocations",
     "maxAllocatedBytes",
@@ -64,13 +59,9 @@ BUDGET_KEYS = {
 }
 
 
-class PerformanceFailure(RuntimeError):
-    """A malformed measurement or exceeded performance budget."""
-
-
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["report", "check"])
+    parser.add_argument("mode", choices=["report", "check", "validate-policy"])
     parser.add_argument(
         "--repo-root", type=Path, default=Path(__file__).resolve().parent.parent
     )
@@ -86,105 +77,26 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--benchmark-csv", type=Path)
     parser.add_argument("--environment-json", type=Path)
-    return parser.parse_args()
-
-
-def strict_object(value: Any, label: str, keys: set[str]) -> dict[str, Any]:
-    if not isinstance(value, dict):
-        raise PerformanceFailure(f"{label} must be an object")
-    missing = keys - set(value)
-    unknown = set(value) - keys
-    if missing or unknown:
-        raise PerformanceFailure(
-            f"{label} keys differ; missing={sorted(missing)}, unknown={sorted(unknown)}"
-        )
-    return value
-
-
-def read_json(path: Path, label: str) -> Any:
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
-        raise PerformanceFailure(f"cannot read {label} {path}: {error}") from error
-
-
-def run(command: list[str], label: str, cwd: Path | None = None) -> str:
-    try:
-        result = subprocess.run(
-            command, cwd=cwd, capture_output=True, text=True, check=False
-        )
-    except OSError as error:
-        raise PerformanceFailure(f"{label} failed: {error}") from error
-    if result.returncode != 0:
-        diagnostic = result.stderr.strip() or result.stdout.strip()
-        raise PerformanceFailure(f"{label} failed:\n{diagnostic}")
-    return result.stdout.strip()
-
-
-def benchmark_csv(repo_root: Path, fixture: Path | None) -> str:
-    if fixture is not None:
-        path = fixture if fixture.is_absolute() else repo_root / fixture
-        try:
-            return path.read_text(encoding="utf-8")
-        except OSError as error:
-            raise PerformanceFailure(f"cannot read benchmark CSV {path}: {error}") from error
-    return run(
-        [
-            "cargo",
-            "bench",
-            "--locked",
-            "-p",
-            "aonw_local_runtime",
-            "--bench",
-            "runtime",
-        ],
-        "engine runtime benchmark",
-        repo_root / "engine",
-    )
-
-
-def unsigned(row: dict[str, str], field: str, label: str) -> int:
-    value = row.get(field)
-    if value is None or re.fullmatch(r"\d+", value) is None:
-        raise PerformanceFailure(f"{label}.{field} must be an unsigned integer")
-    return int(value)
+    args = parser.parse_args()
+    if args.mode != "report" and (args.benchmark_csv or args.environment_json):
+        parser.error("--benchmark-csv and --environment-json are only allowed in report mode")
+    return args
 
 
 def parse_measurements(source: str) -> dict[str, dict[str, Any]]:
-    header = ",".join(HEADER)
-    lines = source.splitlines()
-    try:
-        start = lines.index(header)
-    except ValueError as error:
-        raise PerformanceFailure("benchmark CSV header is missing") from error
-    reader = csv.DictReader(io.StringIO("\n".join(lines[start:])))
-    if reader.fieldnames != HEADER:
-        raise PerformanceFailure("benchmark CSV header differs")
-    measurements: dict[str, dict[str, Any]] = {}
-    for row_number, row in enumerate(reader, start=2):
-        if None in row or any(value is None for value in row.values()):
-            raise PerformanceFailure(f"benchmark CSV row {row_number} is malformed")
-        workload = row["workload"]
-        if re.fullmatch(r"[a-z][a-z0-9_]*", workload) is None:
-            raise PerformanceFailure(f"invalid workload at benchmark CSV row {row_number}")
-        key = f"{workload}/{unsigned(row, 'tiles', workload)}/{unsigned(row, 'units', workload)}"
-        if key in measurements:
-            raise PerformanceFailure(f"duplicate benchmark workload: {key}")
-        signature = row["signature"]
-        if re.fullmatch(r"[0-9a-f]{16}", signature) is None:
-            raise PerformanceFailure(f"invalid signature for {key}")
-        measurements[key] = {
-            "iterations": unsigned(row, "iterations", key),
-            "allocations": unsigned(row, "allocations", key),
-            "reallocations": unsigned(row, "reallocations", key),
-            "allocatedBytes": unsigned(row, "allocated_bytes", key),
-            "payloadBytes": unsigned(row, "payload_bytes", key),
-            "signature": signature,
-            "medianNs": unsigned(row, "median_ns", key),
-            "p95Ns": unsigned(row, "p95_ns", key),
+    stable, timings = parse_csv(source, "runtime", RUNTIME_HEADER)
+    measurements = {}
+    for key, values in stable.items():
+        row = dict(zip(COLUMNS, values))
+        measurements[key.removeprefix("runtime/")] = {
+            "iterations": row["minimumIterations"],
+            "allocations": row["maxAllocations"],
+            "reallocations": row["maxReallocations"],
+            "allocatedBytes": row["maxAllocatedBytes"],
+            "payloadBytes": row["maxPayloadBytes"],
+            "signature": row["signature"],
+            **timings[key],
         }
-    if not measurements:
-        raise PerformanceFailure("benchmark CSV has no workloads")
     return measurements
 
 
@@ -200,7 +112,7 @@ def load_environment(
     errors: dict[str, str] = {}
     for field, command in ENVIRONMENT_PROBES.items():
         try:
-            value = run(command, " ".join(command))
+            value = run(command, " ".join(command), repo_root / "engine")
             if not value:
                 raise PerformanceFailure(f"empty value for {field}")
             environment[field] = int(value) if field == "memoryBytes" else value
@@ -214,9 +126,10 @@ def load_environment(
 
 def load_policy(path: Path) -> dict[str, Any]:
     policy = strict_object(read_json(path, "performance policy"), "policy", POLICY_KEYS)
-    if policy["schemaVersion"] != 1 or policy["owner"] != "engine-runtime":
+    if policy["schemaVersion"] != 2 or policy["owner"] != "engine-runtime":
         raise PerformanceFailure("performance policy identity differs")
-    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", policy["reviewedDate"]) is None:
+    reviewed_date = policy["reviewedDate"]
+    if not isinstance(reviewed_date, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", reviewed_date):
         raise PerformanceFailure("performance policy reviewedDate differs")
     strict_object(policy["environment"], "policy.environment", ENVIRONMENT_KEYS)
     measurement = strict_object(
@@ -242,10 +155,8 @@ def load_policy(path: Path) -> dict[str, Any]:
         if re.fullmatch(r"[a-z][a-z0-9_]*/\d+/\d+", key) is None:
             raise PerformanceFailure(f"invalid performance workload key: {key}")
         values = strict_object(budget, f"budget {key}", BUDGET_KEYS)
-        if re.fullmatch(r"[0-9a-f]{16}", values["signature"]) is None:
-            raise PerformanceFailure(f"invalid budget signature for {key}")
-        for field in BUDGET_KEYS - {"signature"}:
-            if not isinstance(values[field], int) or values[field] < 0:
+        for field in BUDGET_KEYS:
+            if type(values[field]) is not int or values[field] < 0:
                 raise PerformanceFailure(f"budget {key}.{field} must be non-negative")
         if values["maxP95Ns"] == 0:
             raise PerformanceFailure(f"budget {key}.maxP95Ns must be positive")
@@ -259,8 +170,28 @@ def workload_sort_key(key: str) -> tuple[str, int, int]:
     return (parts[0], int(parts[1]), int(parts[2]))
 
 
-def policy_differences(
-    policy: dict[str, Any], environment: dict[str, Any], measurements: dict[str, Any]
+def load_signatures(
+    repo_root: Path, policy: dict[str, Any]
+) -> tuple[str, dict[str, str]]:
+    baseline = load_baseline(repo_root / "engine/quality/performance_baseline.json")
+    provenance = baseline["provenance"]
+    for field in ("rustc", "cargo"):
+        if provenance[field] != policy["environment"][field]:
+            raise PerformanceFailure(f"performance baseline differs for {field}")
+    signatures = {}
+    for key in policy["budgets"]:
+        row = baseline["ceilings"].get(f"runtime/{key}")
+        if row is None:
+            raise PerformanceFailure(f"runtime/{key} is missing from performance baseline")
+        minimum = row[COLUMNS.index("minimumIterations")]
+        if minimum > policy["measurement"]["sampleIterations"]:
+            raise PerformanceFailure(f"baseline minimum exceeds sample count for {key}")
+        signatures[key] = row[COLUMNS.index("signature")]
+    return provenance["reviewedDate"], signatures
+
+
+def environment_differences(
+    policy: dict[str, Any], environment: dict[str, Any]
 ) -> Iterator[str]:
     for field in sorted(ENVIRONMENT_KEYS):
         expected = policy["environment"][field]
@@ -269,6 +200,11 @@ def policy_differences(
                 f"pinned environment differs for {field}: "
                 f"{environment[field]!r} != {expected!r}"
             )
+
+
+def measurement_differences(
+    policy: dict[str, Any], signatures: dict[str, str], measurements: dict[str, Any]
+) -> Iterator[str]:
     iterations = policy["measurement"]["sampleIterations"]
     for key, budget in policy["budgets"].items():
         observed = measurements.get(key)
@@ -277,10 +213,10 @@ def policy_differences(
             continue
         if observed["iterations"] != iterations:
             yield f"sample count differs for {key}: {observed['iterations']} != {iterations}"
-        if observed["signature"] != budget["signature"]:
+        if observed["signature"] != signatures[key]:
             yield (
                 f"result signature differs for {key}: "
-                f"{observed['signature']} != {budget['signature']}"
+                f"{observed['signature']} != {signatures[key]}"
             )
         comparisons = {
             "p95Ns": "maxP95Ns",
@@ -296,47 +232,64 @@ def policy_differences(
                 )
 
 
-def write_report(path: Path, value: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-
-
 def main() -> None:
     args = parse_args()
     repo_root = args.repo_root.resolve()
-    policy_path = args.policy if args.policy.is_absolute() else repo_root / args.policy
-    policy = load_policy(policy_path)
     diagnostic = args.mode == "report"
-    environment, errors = load_environment(
-        args.environment_json, repo_root, diagnostic=diagnostic
-    )
-    measurements = parse_measurements(benchmark_csv(repo_root, args.benchmark_csv))
-    selected = {key: measurements[key] for key in policy["budgets"] if key in measurements}
-    report = {
-        "environment": environment,
-        "measurement": policy["measurement"],
-        "reviewedDate": policy["reviewedDate"],
-        "workloads": selected,
+    report_path = repo_root / args.report
+    differences: list[str] = []
+    report: dict[str, Any] = {
+        "status": "failed",
+        "diagnosticOnly": diagnostic,
+        "workloads": {},
+        "differences": differences,
     }
-    differences = list(policy_differences(policy, environment, measurements))
-    if diagnostic:
-        report["diagnosticOnly"] = True
+    try:
+        policy = load_policy(repo_root / args.policy)
+        reviewed_date, signatures = load_signatures(repo_root, policy)
+        if args.mode == "validate-policy":
+            print(f"Validated {len(signatures)} runtime budgets against the portable baseline.")
+            return
+
+        report["measurement"] = policy["measurement"]
+        report["reviewedDate"] = policy["reviewedDate"]
+        report["baselineReviewedDate"] = reviewed_date
+        environment, errors = load_environment(
+            args.environment_json, repo_root, diagnostic=diagnostic
+        )
+        report["environment"] = environment
         report["environmentErrors"] = errors
-        report["differences"] = differences
-    report_path = args.report if args.report.is_absolute() else repo_root / args.report
-    write_report(report_path, report)
+        differences.extend(environment_differences(policy, environment))
+        if diagnostic or not differences:
+            source = benchmark_csv(
+                repo_root, "aonw_local_runtime", "runtime", args.benchmark_csv
+            )
+            rows = parse_measurements(source)
+            report["workloads"] = {key: rows[key] for key in signatures if key in rows}
+            differences.extend(measurement_differences(policy, signatures, rows))
+    except PerformanceFailure as error:
+        if args.mode != "validate-policy":
+            differences.append(str(error))
+            write_json(report_path, report)
+        raise
+
+    if diagnostic:
+        report["status"] = "diagnostic"
+    elif not differences:
+        report["status"] = "passed"
+    write_json(report_path, report)
     if diagnostic:
         print(f"Wrote diagnostic runtime report to {report_path}. No release check performed.")
         for field, error in errors.items():
             print(f"Unavailable {field}: {error}")
         for difference in differences:
             print(difference)
+    elif differences:
+        raise PerformanceFailure("\n".join(differences))
     else:
-        if differences:
-            raise PerformanceFailure(differences[0])
         print(
             "Engine runtime performance check passed: "
-            f"{len(selected)} workloads on {environment['hardwareModel']}."
+            f"{len(signatures)} workloads on {environment['hardwareModel']}."
         )
 
 

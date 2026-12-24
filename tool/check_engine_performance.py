@@ -115,14 +115,17 @@ def strict_object(value: Any, label: str, keys: set[str]) -> dict[str, Any]:
 def read_json(path: Path, label: str) -> Any:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
         raise PerformanceFailure(f"cannot read {label} {path}: {error}") from error
 
 
 def run(command: list[str], label: str, cwd: Path | None = None) -> str:
-    result = subprocess.run(
-        command, cwd=cwd, capture_output=True, text=True, check=False
-    )
+    try:
+        result = subprocess.run(
+            command, cwd=cwd, capture_output=True, text=True, check=False
+        )
+    except (OSError, UnicodeError) as error:
+        raise PerformanceFailure(f"{label} failed: {error}") from error
     if result.returncode != 0:
         diagnostic = result.stderr.strip() or result.stdout.strip()
         raise PerformanceFailure(f"{label} failed:\n{diagnostic}")
@@ -136,7 +139,7 @@ def benchmark_csv(
         path = fixture if fixture.is_absolute() else repo_root / fixture
         try:
             return path.read_text(encoding="utf-8")
-        except OSError as error:
+        except (OSError, UnicodeError) as error:
             raise PerformanceFailure(f"cannot read benchmark CSV {path}: {error}") from error
     return run(
         ["cargo", "bench", "--locked", "-p", package, "--bench", benchmark],
@@ -208,10 +211,10 @@ def parse_csv(
     return stable, timings
 
 
-def provenance() -> dict[str, Any]:
+def provenance(repo_root: Path) -> dict[str, Any]:
     return {
-        "rustc": run(["rustc", "--version"], "rustc version"),
-        "cargo": run(["cargo", "--version"], "cargo version"),
+        "rustc": run(["rustc", "--version"], "rustc version", repo_root / "engine"),
+        "cargo": run(["cargo", "--version"], "cargo version", repo_root / "engine"),
         "allocator": ALLOCATOR,
         "measurement": MEASUREMENT,
     }
@@ -235,7 +238,7 @@ def build_report(args: argparse.Namespace, repo_root: Path) -> dict[str, Any]:
         stable.update(parsed)
         timings.update(parsed_timings)
     return {
-        "provenance": provenance(),
+        "provenance": provenance(repo_root),
         "stage": "engine",
         "columns": COLUMNS,
         "stable": dict(sorted(stable.items())),
@@ -252,7 +255,8 @@ def load_baseline(path: Path) -> dict[str, Any]:
     )
     if provenance_value["allocator"] != ALLOCATOR or provenance_value["measurement"] != MEASUREMENT:
         raise PerformanceFailure("performance baseline measurement provenance differs")
-    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", provenance_value["reviewedDate"]) is None:
+    reviewed_date = provenance_value["reviewedDate"]
+    if not isinstance(reviewed_date, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", reviewed_date):
         raise PerformanceFailure("performance baseline reviewedDate differs")
     ceilings = baseline["ceilings"]
     if not isinstance(ceilings, dict) or not ceilings or list(ceilings) != sorted(ceilings):
@@ -260,9 +264,9 @@ def load_baseline(path: Path) -> dict[str, Any]:
     for key, values in ceilings.items():
         if not isinstance(values, list) or len(values) != len(COLUMNS):
             raise PerformanceFailure(f"performance ceiling shape differs for {key}")
-        if re.fullmatch(r"[0-9a-f]{16}", values[0]) is None:
+        if not isinstance(values[0], str) or not re.fullmatch(r"[0-9a-f]{16}", values[0]):
             raise PerformanceFailure(f"performance signature differs for {key}")
-        if any(not isinstance(value, int) or value < 0 for value in values[1:]):
+        if any(type(value) is not int or value < 0 for value in values[1:]):
             raise PerformanceFailure(f"performance ceilings must be non-negative for {key}")
     return baseline
 

@@ -6,16 +6,18 @@ from __future__ import annotations
 import csv
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CHECKER = REPO_ROOT / "tool/check_engine_runtime_performance.py"
+BASELINE = Path("engine/quality/performance_baseline.json")
+KEY = "runtime_dispatch_accepted/1200/1"
+PORTABLE_KEY = f"runtime/{KEY}"
 HEADER = [
     "workload",
     "tiles",
@@ -32,18 +34,37 @@ HEADER = [
 
 
 class Fixture:
-    def __init__(self) -> None:
-        self.root = Path(tempfile.mkdtemp(prefix="aonw-engine-runtime-performance-"))
-        self.policy_path = self.root / "policy.json"
-        self.environment_path = self.root / "environment.json"
-        self.csv_path = self.root / "benchmark.csv"
-        self.report_path = self.root / "report.json"
-        self.policy: dict[str, Any] = {}
-        self.row: dict[str, str] = {}
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self.policy_path = root / "policy.json"
+        self.environment_path = root / "environment.json"
+        self.csv_path = root / "benchmark.csv"
+        self.report_path = root / "report.json"
+        (root / BASELINE).parent.mkdir(parents=True)
+        self.command("uname", "echo arm64")
+        self.command("rustc", "test -f quality/performance_baseline.json && echo fixture-rustc")
+        self.command("sw_vers", """case "$1" in
+    -productName) echo macOS ;;
+    -productVersion) echo fixture ;;
+    *) exit 1 ;;
+esac""")
+        self.command("sysctl", """case "$2" in
+    hw.memsize) echo 1024 ;;
+    hw.model) echo fixture-model ;;
+    machdep.cpu.brand_string) echo fixture-processor ;;
+    *) exit 1 ;;
+esac""")
+        self.command("cargo", """case "$1" in
+    --version) echo fixture-cargo ;;
+    bench) /bin/cat ../benchmark.csv ;;
+    *) exit 1 ;;
+esac""")
         self.reset()
 
-    def close(self) -> None:
-        shutil.rmtree(self.root)
+    def command(self, name: str, script: str) -> None:
+        path = self.root / name
+        path.write_text(f"#!/bin/sh\n{script}\n", encoding="utf-8")
+        path.chmod(0o700)
 
     def reset(self) -> None:
         environment = {
@@ -57,7 +78,7 @@ class Fixture:
             "cargo": "fixture-cargo",
         }
         self.policy = {
-            "schemaVersion": 1,
+            "schemaVersion": 2,
             "owner": "engine-runtime",
             "reviewedDate": "2099-01-01",
             "environment": environment,
@@ -70,8 +91,7 @@ class Fixture:
                 "setup": "outside",
             },
             "budgets": {
-                "runtime_dispatch_accepted/1200/1": {
-                    "signature": "0000000000000001",
+                KEY: {
                     "maxP95Ns": 100,
                     "maxAllocations": 10,
                     "maxAllocatedBytes": 1000,
@@ -92,88 +112,147 @@ class Fixture:
             "median_ns": "50",
             "p95_ns": "100",
         }
-        self.environment_path.write_text(
-            json.dumps(environment) + "\n", encoding="utf-8"
+        self.baseline = json.loads((REPO_ROOT / BASELINE).read_text(encoding="utf-8"))
+        self.baseline["provenance"].update(
+            rustc="fixture-rustc", cargo="fixture-cargo", reviewedDate="2099-01-02"
         )
-        self.write()
+        self.ceiling = self.baseline["ceilings"][PORTABLE_KEY]
+        self.ceiling[0] = self.row["signature"]
+        self.baseline["ceilings"] = {PORTABLE_KEY: self.ceiling}
+        self.environment_path.write_text(json.dumps(environment), encoding="utf-8")
 
-    def write(self) -> None:
-        self.policy_path.write_text(json.dumps(self.policy) + "\n", encoding="utf-8")
+    def run(self, mode: str = "check", *args: str) -> subprocess.CompletedProcess[str]:
+        self.policy_path.write_text(json.dumps(self.policy), encoding="utf-8")
+        (self.root / BASELINE).write_text(json.dumps(self.baseline), encoding="utf-8")
         with self.csv_path.open("w", encoding="utf-8", newline="") as handle:
             writer = csv.DictWriter(handle, fieldnames=HEADER)
             writer.writeheader()
             writer.writerow(self.row)
-
-    def run(
-        self, mode: str = "check", *, probe_host: bool = False, run_bench: bool = False
-    ) -> subprocess.CompletedProcess[str]:
-        # Restrict host probes to commands in the fixture, independent of the test host.
-        environment_args = (
-            [] if probe_host else ["--environment-json", str(self.environment_path)]
-        )
-        benchmark_args = [] if run_bench else ["--benchmark-csv", str(self.csv_path)]
+        self.report_path.unlink(missing_ok=True)
+        # No probe or benchmark may fall back to the real host.
         return subprocess.run(
             [
                 sys.executable,
                 str(CHECKER),
                 mode,
                 "--repo-root",
-                str(REPO_ROOT),
+                str(self.root),
                 "--policy",
                 str(self.policy_path),
-                *benchmark_args,
-                *environment_args,
                 "--report",
                 str(self.report_path),
+                *args,
             ],
-            env={**os.environ, "PATH": str(self.root)} if probe_host else None,
+            env={**os.environ, "PATH": str(self.root)},
             capture_output=True,
             text=True,
             check=False,
         )
 
+    def report(self, status: str, *, diagnostic: bool = False) -> dict[str, Any]:
+        report = json.loads(self.report_path.read_text(encoding="utf-8"))
+        if (
+            report["status"] != status
+            or report["diagnosticOnly"] is not diagnostic
+            or report["baselineReviewedDate"] != "2099-01-02"
+            or (status == "failed" and not report["differences"])
+            or (status == "passed" and report["differences"])
+        ):
+            raise RuntimeError(f"incorrect {status} report: {report}")
+        return report
 
-def expect_rejection(
-    fixture: Fixture, label: str, mutation: Callable[[Fixture], None]
-) -> None:
-    fixture.reset()
-    mutation(fixture)
-    fixture.write()
+
+def expect_failure(result: subprocess.CompletedProcess[str], reason: str) -> None:
+    if result.returncode == 0 or reason not in result.stderr:
+        raise RuntimeError(f"expected rejection for {reason}: {result.stderr or result.stdout}")
+
+
+def check_measurements(fixture: Fixture) -> None:
     result = fixture.run()
-    if result.returncode == 0:
-        raise RuntimeError(f"runtime performance checker accepted {label}")
-    print(f"Runtime performance checker rejected {label}.")
+    if result.returncode:
+        raise RuntimeError(f"baseline fixture failed: {result.stderr}")
+    fixture.report("passed")
+    for field, value, reason in (
+        ("p95_ns", "101", "p95Ns budget exceeded"),
+        ("allocations", "11", "allocations budget exceeded"),
+        ("allocated_bytes", "1001", "allocatedBytes budget exceeded"),
+        ("payload_bytes", "1", "payloadBytes budget exceeded"),
+        ("signature", "0000000000000002", "result signature differs"),
+        ("iterations", "19", "sample count differs"),
+        ("workload", "runtime_snapshot", "required performance workload is missing"),
+    ):
+        fixture.reset()
+        fixture.row[field] = value
+        expect_failure(fixture.run(), reason)
+        if not any(reason in message for message in fixture.report("failed")["differences"]):
+            raise RuntimeError(f"failed check omitted {reason}")
+    fixture.reset()
+    fixture.policy["environment"]["hardwareModel"] = "different-model"
+    fixture.row["p95_ns"] = "invalid"
+    expect_failure(fixture.run(), "pinned environment differs for hardwareModel")
+    if fixture.report("failed")["workloads"]:
+        raise RuntimeError("strict check measured an unqualified host")
+
+
+def check_policy(fixture: Fixture) -> None:
+    fixture.reset()
+    fixture.policy["schemaVersion"] = 1
+    expect_failure(fixture.run("validate-policy"), "performance policy identity differs")
+    if fixture.report_path.exists():
+        raise RuntimeError("policy validation overwrote the runtime report")
+    fixture.reset()
+    fixture.policy["compatibilityMode"] = True
+    expect_failure(fixture.run(), "policy keys differ")
+    fixture.reset()
+    fixture.policy["budgets"][KEY]["signature"] = fixture.row["signature"]
+    expect_failure(fixture.run(), "unknown=['signature']")
+    fixture.reset()
+    fixture.baseline["ceilings"] = {f"engine/{KEY}": fixture.ceiling}
+    expect_failure(fixture.run(), "missing from performance baseline")
+    fixture.reset()
+    fixture.baseline["provenance"]["rustc"] = "other-compiler"
+    expect_failure(fixture.run(), "baseline differs for rustc")
+    fixture.reset()
+    fixture.ceiling[0] = None
+    expect_failure(fixture.run(), "performance signature differs")
+    fixture.reset()
+    fixture.ceiling[1] = 21
+    expect_failure(fixture.run(), "exceeds sample count")
+    fixture.reset()
+    fixture.ceiling[0] = "0000000000000002"
+    expect_failure(fixture.run(), "result signature differs")
+    fixture.row["signature"] = fixture.ceiling[0]
+    result = fixture.run()
+    if result.returncode:
+        raise RuntimeError(f"updated portable signature rejected: {result.stderr}")
 
 
 def check_diagnostics(fixture: Fixture) -> None:
     fixture.reset()
-    result = fixture.run("report")
+    host = ["--environment-json", str(fixture.environment_path)]
+    data = ["--benchmark-csv", str(fixture.csv_path)]
+    for args in (host, data):
+        expect_failure(fixture.run("check", *args), "only allowed in report mode")
+    result = fixture.run("report", *host, *data)
     if result.returncode:
         raise RuntimeError(f"baseline report failed: {result.stderr}")
-    baseline = json.loads(fixture.report_path.read_text(encoding="utf-8"))
+    baseline = fixture.report("diagnostic", diagnostic=True)
     if baseline["differences"] or baseline["environmentErrors"]:
         raise RuntimeError("baseline report produced unexpected differences")
 
-    sysctl = fixture.root / "sysctl"
-    sysctl.write_text("#!/bin/sh\necho 'access denied' >&2\nexit 1\n", encoding="utf-8")
-    sysctl.chmod(0o700)
-    uname = fixture.root / "uname"
-    uname.write_text("#!/bin/sh\necho arm64\n", encoding="utf-8")
-    uname.chmod(0o700)
-
+    fixture.command("sysctl", "echo 'access denied' >&2\nexit 1")
     fixture.row.update(
         signature="0000000000000002", allocations="11", p95_ns="101", iterations="19"
     )
-    budgets = fixture.policy["budgets"]
-    budgets["runtime_dispatch_accepted/1200/64"] = budgets["runtime_dispatch_accepted/1200/1"]
-    fixture.write()
-    result = fixture.run("report", probe_host=True)
+    other = "runtime_dispatch_accepted/1200/64"
+    fixture.policy["budgets"][other] = fixture.policy["budgets"][KEY]
+    fixture.baseline["ceilings"][f"runtime/{other}"] = fixture.ceiling
+    result = fixture.run("report")
     if result.returncode or "No release check performed" not in result.stdout:
         raise RuntimeError(f"diagnostic report failed: {result.stderr}")
-    report = json.loads(fixture.report_path.read_text(encoding="utf-8"))
+    report = fixture.report("diagnostic", diagnostic=True)
     if (
-        report["diagnosticOnly"] is not True
-        or report["environment"]["memoryBytes"] is not None
+        report["environment"]["memoryBytes"] is not None
         or "access denied" not in report["environmentErrors"]["memoryBytes"]
         or report["environment"]["architecture"] != "arm64"
     ):
@@ -192,76 +271,28 @@ def check_diagnostics(fixture: Fixture) -> None:
             raise RuntimeError(f"diagnostic report omitted {reason}")
 
     fixture.reset()
-    result = fixture.run(probe_host=True)
-    if not result.returncode or "access denied" not in result.stderr:
-        raise RuntimeError("pinned check ignored a failed hardware probe")
+    expect_failure(fixture.run(), "cannot identify memoryBytes")
+    fixture.report("failed")
     fixture.row["p95_ns"] = "invalid"
-    fixture.write()
-    result = fixture.run("report", probe_host=True)
-    if not result.returncode or "must be an unsigned integer" not in result.stderr:
-        raise RuntimeError("diagnostic report ignored a malformed benchmark")
-    result = fixture.run("report", probe_host=True, run_bench=True)
-    if not result.returncode or "engine runtime benchmark failed" not in result.stderr:
-        raise RuntimeError("diagnostic report ignored a missing benchmark executable")
-    print("Runtime performance diagnostics preserved probe and measurement failures.")
+    expect_failure(fixture.run("report"), "must be an unsigned integer")
+    fixture.report("failed", diagnostic=True)
+    invalid = fixture.root / "invalid.csv"
+    invalid.write_bytes(b"\xff")
+    expect_failure(
+        fixture.run("report", "--benchmark-csv", str(invalid)), "cannot read benchmark CSV"
+    )
+    fixture.report("failed", diagnostic=True)
+    (fixture.root / "cargo").unlink()
+    expect_failure(fixture.run("report"), "aonw_local_runtime runtime benchmark failed")
+    fixture.report("failed", diagnostic=True)
 
 
 def main() -> None:
-    fixture = Fixture()
-    try:
-        baseline = fixture.run()
-        if baseline.returncode != 0:
-            raise RuntimeError(f"baseline fixture failed: {baseline.stderr}")
-        expect_rejection(
-            fixture,
-            "a latency regression",
-            lambda value: value.row.update({"p95_ns": "101"}),
-        )
-        expect_rejection(
-            fixture,
-            "an allocation regression",
-            lambda value: value.row.update({"allocations": "11"}),
-        )
-        expect_rejection(
-            fixture,
-            "an allocated-byte regression",
-            lambda value: value.row.update({"allocated_bytes": "1001"}),
-        )
-        expect_rejection(
-            fixture,
-            "a payload regression",
-            lambda value: value.row.update({"payload_bytes": "1"}),
-        )
-        expect_rejection(
-            fixture,
-            "result-signature drift",
-            lambda value: value.row.update({"signature": "0000000000000002"}),
-        )
-        expect_rejection(
-            fixture,
-            "a reduced sample count",
-            lambda value: value.row.update({"iterations": "19"}),
-        )
-        expect_rejection(
-            fixture,
-            "a missing workload",
-            lambda value: value.row.update({"workload": "runtime_snapshot"}),
-        )
-        expect_rejection(
-            fixture,
-            "an unknown policy field",
-            lambda value: value.policy.update({"compatibilityMode": True}),
-        )
-        expect_rejection(
-            fixture,
-            "a different pinned environment",
-            lambda value: value.policy["environment"].update(
-                {"hardwareModel": "different-model"}
-            ),
-        )
+    with tempfile.TemporaryDirectory(prefix="aonw-engine-runtime-performance-") as directory:
+        fixture = Fixture(Path(directory))
+        check_measurements(fixture)
+        check_policy(fixture)
         check_diagnostics(fixture)
-    finally:
-        fixture.close()
     print("Engine runtime performance negative tests passed.")
 
 

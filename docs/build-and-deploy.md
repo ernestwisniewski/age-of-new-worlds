@@ -143,7 +143,12 @@ Publishing uses a separate [upload step](web.md#release-checklist).
 Run `make release-check` after [setup](README.md#run-the-game). It combines
 `make ci`, Rust release tests, [performance checks](performance-benchmarks.md),
 the [macOS build](../clients/aonw_flutter/docs/release.md) and
-`make serverpod-ops-check`. The timing checks require the specified hardware.
+`make serverpod-ops-check`. Run the checks sequentially so compilation does
+not compete with the timing samples. The runtime check requires the
+[reference Mac](../engine/quality/runtime_performance_policy.json).
+On other hosts, run `make engine-performance-check` and
+`make engine-runtime-performance-report` to investigate changes. A diagnostic
+report leaves release verification pending.
 Run the applicable [end-to-end tests](critical-e2e.md) separately.
 
 For server changes, [regenerate affected files](../CONTRIBUTING.md#generated-files)

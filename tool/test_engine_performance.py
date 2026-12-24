@@ -182,7 +182,9 @@ def ceiling(value: dict[str, str], work: bool) -> list[Any]:
 
 
 def version(command: list[str]) -> str:
-    return subprocess.run(command, capture_output=True, text=True, check=True).stdout.strip()
+    return subprocess.run(
+        command, cwd=REPO_ROOT / "engine", capture_output=True, text=True, check=True
+    ).stdout.strip()
 
 
 def write_csv(path: Path, header: list[str], value: dict[str, str]) -> None:
