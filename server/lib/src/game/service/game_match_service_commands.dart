@@ -73,7 +73,7 @@ Future<GameCommandOutcome> _submitTransaction(
   final context = await _loadCommandContext(session, transaction, input);
   final duplicate = context.duplicate;
   if (duplicate != null) {
-    return _ledgerOutcome(context.match.publicId, duplicate, duplicate: true);
+    return _retryOutcome(input, duplicate);
   }
   final applied = _executeCommand(service, context, input);
   return _persistAppliedTurn(session, transaction, context, input, applied);
@@ -90,21 +90,20 @@ Future<_CommandContext> _loadCommandContext(
     transaction: transaction,
     lock: true,
   );
-  _requireRunningMatch(match);
   final participant = await _participant(
     session,
     match.id!,
     input.userIdentifier,
     transaction: transaction,
   );
-  final duplicate = await GameCommandLedger.db.findFirstRow(
+  final duplicate = await _commandLedger(
     session,
-    where: (table) =>
-        (table.matchId.equals(match.id!)) &
-        (table.playerId.equals(participant.playerId)) &
-        (table.clientCommandId.equals(input.clientCommandId)),
-    transaction: transaction,
+    transaction,
+    match.id!,
+    participant.playerId,
+    input.clientCommandId,
   );
+  if (duplicate == null) _requireRunningMatch(match);
   return _CommandContext(
     match: match,
     participant: participant,
@@ -282,28 +281,6 @@ Future<void> _insertEvents(
     transaction: transaction,
   );
 }
-
-Future<GameCommandLedger> _insertLedger(
-  Session session,
-  Transaction transaction,
-  _CommandContext context,
-  _CommandInput input,
-  _AppliedTurn applied,
-) => GameCommandLedger.db.insertRow(
-  session,
-  GameCommandLedger(
-    matchId: context.match.id!,
-    playerId: context.participant.playerId,
-    clientCommandId: input.clientCommandId,
-    expectedRevision: input.expectedRevision,
-    initialEventOffset: applied.initialOffset,
-    finalEventOffset: applied.finalOffset,
-    requestJson: jsonEncode(input.command),
-    recipientOutcomeJson: applied.safeOutcomeJson,
-    createdAt: applied.now,
-  ),
-  transaction: transaction,
-);
 
 final class _CommandInput {
   const _CommandInput({

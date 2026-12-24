@@ -24,12 +24,14 @@ part 'game_endpoint_persistence.dart';
 part 'game_endpoint_reference.dart';
 part 'game_endpoint_replay.dart';
 part 'game_endpoint_replay_journal.dart';
+part 'game_endpoint_retries.dart';
 
 void main() {
   withServerpod(
     'Game endpoint',
     (sessionBuilder, _) {
       behaviorCompatibilityCases(sessionBuilder);
+      commandRetryCases(sessionBuilder);
       test('persists commands once and resyncs privately', () async {
         addTearDown(shutdownAonwGameNativeHost);
         await _GameEndpointJourney(sessionBuilder).run();
@@ -96,11 +98,6 @@ final class _GameEndpointJourney {
     final persisted = await _verifyPersistedState(joined, guestTurn);
     final kicked = await _verifyKick(joined, persisted);
     await _verifyRollback(joined, kicked.persisted, kicked.outcome);
-  }
-
-  Future<void> runResignation() async {
-    final joined = await _createAndJoin();
-    await _verifyResignation(joined);
   }
 
   Future<void> runTimeout() async {
