@@ -20,13 +20,26 @@ void main() {
         economyTestApp(child: economySelection(economy: detailedEconomy())),
       );
       await _open(tester);
-      expect(find.text('Food 9'), findsOneWidget);
-      expect(find.text('Food 5'), findsOneWidget);
+      final food = find.byKey(const ValueKey('city-balance-food'));
+      for (final amount in ['9', '-4', '5']) {
+        expect(
+          find.descendant(of: food, matching: find.text(amount)),
+          findsOneWidget,
+        );
+      }
       expect(find.text('Food -4'), findsOneWidget);
       expect(find.text('Worked by population ×2'), findsOneWidget);
       expect(_metric('Food surplus', '5'), findsOneWidget);
       expect(_metric('Food after buildings', '7'), findsOneWidget);
       expect(_metric('Food deposited per turn', '8'), findsOneWidget);
+      expect(
+        tester
+            .widget<LinearProgressIndicator>(
+              find.byType(LinearProgressIndicator),
+            )
+            .value,
+        3 / 19,
+      );
       expect(_metric('Science cap adjustment', '-3'), findsOneWidget);
       expect(_metric('Total', '12'), findsOneWidget);
       expect(_metric('Core city', 'Firstwatch'), findsOneWidget);
@@ -81,6 +94,7 @@ void main() {
       final halted = detailedEconomy(growth: _haltedGrowth);
       await tester.pumpWidget(app(halted));
       expect(find.text('Growth halted'), findsOneWidget);
+      expect(find.textContaining('The estimate assumes'), findsNothing);
       expect(find.text('Growth in 2 turns at this rate'), findsNothing);
       await tester.pumpWidget(app(halted, inspection: false));
       expect(find.byType(CityEconomyPanel), findsNothing);
@@ -118,6 +132,7 @@ void main() {
       );
       await _open(tester);
       expect(find.text('No growth at the current rate'), findsOneWidget);
+      expect(find.textContaining('The estimate assumes'), findsNothing);
       expect(find.text('Project output'), findsNothing);
       expect(find.text('Growth halted'), findsNothing);
     },

@@ -1550,6 +1550,16 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'cohesionCost': 'Samenhangskosten',
       'projectProduction': 'Omgezette productie',
       'projectOutput': 'Projectopbrengst',
+      'before': 'Basis',
+      'adjustment': 'Effecten',
+      'after': 'Netto',
+      'growthStabilityShort': 'Lage stabiliteit',
+      'growthFoodShort': 'Geen groei',
+      'growthStabilityHint':
+          'Door de lage stabiliteit wordt er geen voedsel opgeslagen. Verhoog de stabiliteit van het rijk om weer voorraden op te bouwen.',
+      'growthFoodHint':
+          'Er wordt geen voedsel opgeslagen. Wijs inwoners toe aan velden die meer voedsel opleveren.',
+      'growthEstimateUnavailable': 'Geen groeiprognose beschikbaar',
       'other': '—',
     });
     return '$_temp0';
@@ -1621,6 +1631,19 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'expansionSelect': 'Uitbreiding kiezen',
       'expansionHint': 'Selecteer een gemarkeerde uitbreidingshex op de kaart.',
       'managementCancel': 'Kaartselectie afronden',
+      'pinned': 'Vastgezet',
+      'automatic': 'Automatisch',
+      'pinTiles':
+          'Kies een tegel om die vast te zetten. Kies nogmaals om die los te maken.',
+      'pinLimit': 'Maak eerst een tegel los om een andere toe te wijzen.',
+      'noTiles': 'Er zijn nog geen tegels om toe te wijzen.',
+      'finish': 'Klaar',
+      'perTurn': 'Per beurt',
+      'tilePinned': 'Veld vastgezet',
+      'tileUnpinned': 'Veld losgemaakt',
+      'outputUnchanged': 'Stadsopbrengst ongewijzigd',
+      'currentTileOutput':
+          'De cijfers op de velden tonen hun huidige bijdrage.',
       'other': 'Stad',
     });
     return '$_temp0';
@@ -3470,6 +3493,29 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String productionBuildableNow(int count) {
+    return 'Nu te bouwen ($count)';
+  }
+
+  @override
+  String get productionShowAllBuildings => 'Alle gebouwen tonen';
+
+  @override
+  String get productionComparisonTitle => 'Gebouwen vergelijken';
+
+  @override
+  String get productionComparisonReference => 'Vastgezet';
+
+  @override
+  String get productionComparisonCandidate => 'Geselecteerd';
+
+  @override
+  String get productionPinBuilding => 'Met een ander gebouw vergelijken';
+
+  @override
+  String get productionClearComparison => 'Vergelijking sluiten';
+
+  @override
   String productionProgress(int invested, int cost) {
     return '$invested / $cost productie';
   }
@@ -3996,7 +4042,7 @@ class AonwLocalizationsNl extends AonwLocalizations {
   @override
   String productionDetailText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
-      'storedFood': 'Opgeslagen voedsel',
+      'storedFood': 'Opgeslagen voedsel per beurt',
       'tileLimit': 'Limiet gecontroleerde tegels',
       'base': 'Basis',
       'effective': 'Met technologie',

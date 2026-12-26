@@ -1527,6 +1527,16 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'cohesionCost': 'Cohesion cost',
       'projectProduction': 'Production converted',
       'projectOutput': 'Project output',
+      'before': 'Base',
+      'adjustment': 'Modifiers',
+      'after': 'Net',
+      'growthStabilityShort': 'Low stability',
+      'growthFoodShort': 'No growth',
+      'growthStabilityHint':
+          'Low stability stops food deposits. Improve empire stability to restart them.',
+      'growthFoodHint':
+          'No food goes into storage. Assign residents to tiles that yield more food.',
+      'growthEstimateUnavailable': 'Growth estimate unavailable',
       'other': '—',
     });
     return '$_temp0';
@@ -1597,6 +1607,17 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'expansionSelect': 'Choose expansion',
       'expansionHint': 'Select a highlighted expansion hex on the map.',
       'managementCancel': 'Finish map selection',
+      'pinned': 'Pinned',
+      'automatic': 'Automatic',
+      'pinTiles': 'Select a tile to pin it. Select it again to release it.',
+      'pinLimit': 'Unpin a tile before assigning another.',
+      'noTiles': 'No tiles can be assigned yet.',
+      'finish': 'Done',
+      'perTurn': 'Per turn',
+      'tilePinned': 'Tile pinned',
+      'tileUnpinned': 'Tile unpinned',
+      'outputUnchanged': 'City output unchanged',
+      'currentTileOutput': 'Numbers on tiles show their current contribution.',
       'other': 'City',
     });
     return '$_temp0';
@@ -3393,6 +3414,29 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String productionBuildableNow(int count) {
+    return 'Buildable now ($count)';
+  }
+
+  @override
+  String get productionShowAllBuildings => 'Show all buildings';
+
+  @override
+  String get productionComparisonTitle => 'Building comparison';
+
+  @override
+  String get productionComparisonReference => 'Pinned';
+
+  @override
+  String get productionComparisonCandidate => 'Selected';
+
+  @override
+  String get productionPinBuilding => 'Compare with another building';
+
+  @override
+  String get productionClearComparison => 'End comparison';
+
+  @override
   String productionProgress(int invested, int cost) {
     return '$invested / $cost production';
   }
@@ -3897,7 +3941,7 @@ class AonwLocalizationsEn extends AonwLocalizations {
   @override
   String productionDetailText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
-      'storedFood': 'Stored food',
+      'storedFood': 'Food deposited per turn',
       'tileLimit': 'Controlled tile limit',
       'base': 'Base',
       'effective': 'With technology',

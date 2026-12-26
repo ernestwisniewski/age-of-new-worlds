@@ -167,6 +167,7 @@ final class _ProductionCatalogState extends State<ProductionCatalog> {
   Widget _buildings(ProductionCatalogFilter results) =>
       ProductionBuildingChoices(
         cityId: widget.options.cityId,
+        currentTarget: widget.options.currentTarget,
         preferences: widget.preferences,
         searching: widget.preferences.query.trim().isNotEmpty,
         options: results.buildings,

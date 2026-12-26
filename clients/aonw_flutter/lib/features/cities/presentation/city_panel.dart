@@ -98,7 +98,9 @@ final class CityPanel extends StatefulWidget {
 final class _CityPanelState extends State<CityPanel> {
   var _view = CityPanelView.summary;
 
-  CityPanelView get _selectedView => widget.controller?.value ?? _view;
+  CityPanelView get _selectedView => widget.state.managementMode != null
+      ? CityPanelView.summary
+      : widget.controller?.value ?? _view;
 
   // A response for the last selection can outlive a change of city or owner.
   CityState get _selection {

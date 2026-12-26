@@ -12,20 +12,18 @@ final class CityEconomySources extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final copy = CityEconomyCopy.of(context);
+    final visible = economy.sources.where(
+      (source) => source.count > 0 || _hasYield(source),
+    );
     return CityEconomySection(
       title: copy.text(CityEconomyText.sources),
       children: [
-        for (final entry in [
-          (CityEconomyText.gross, economy.grossYield),
-          (CityEconomyText.net, economy.netYield),
-        ]) ...[
-          Text(copy.text(entry.$1), style: AonwTextStyles.body),
-          const SizedBox(height: AonwSpacing.xs),
-          CityYieldValues(value: entry.$2),
-          const SizedBox(height: AonwSpacing.sm),
-        ],
-        const Divider(),
-        for (final source in economy.sources)
+        if (visible.isEmpty)
+          Text(
+            copy.l10n.buildingDetailsNoYieldChange,
+            style: AonwTextStyles.body,
+          ),
+        for (final source in visible)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AonwSpacing.sm),
             child: Column(
@@ -37,11 +35,24 @@ final class CityEconomySources extends StatelessWidget {
                   style: AonwTextStyles.body,
                 ),
                 const SizedBox(height: AonwSpacing.xs),
-                CityYieldValues(value: source.value, signed: true),
+                if (_hasYield(source))
+                  CityYieldValues(
+                    value: source.value,
+                    signed: true,
+                    omitZero: true,
+                  )
+                else
+                  Text(
+                    copy.l10n.buildingDetailsNoYieldChange,
+                    style: AonwTextStyles.bodySmall,
+                  ),
               ],
             ),
           ),
       ],
     );
   }
+
+  bool _hasYield(CityEconomySourceView source) =>
+      CityYieldKind.values.any((kind) => kind.amount(source.value) != 0);
 }

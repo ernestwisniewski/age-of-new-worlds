@@ -44,7 +44,10 @@ final class ProductionBuildingDetails extends StatelessWidget {
   }
 
   Widget _impact(ProductionDetailCopy copy) {
-    final rows = _changedYields(copy);
+    final rows = productionBuildingMetrics(
+      copy,
+      effects,
+    ).where((row) => row.$2 != row.$3).toList();
     return ProductionDetailSection(
       title: copy.l10n.buildingDetailsYieldImpact,
       framed: true,
@@ -59,53 +62,57 @@ final class ProductionBuildingDetails extends StatelessWidget {
       ],
     );
   }
+}
 
-  List<ProductionMetric> _changedYields(ProductionDetailCopy copy) {
-    final a = effects.current;
-    final b = effects.completed;
-    return [
-      (
-        copy.text(ProductionDetailText.storedFood),
-        a.foodDeposit,
-        b.foodDeposit,
-        AonwColorTokens.success,
-        AonwToolbarIconData.growth,
-      ),
-      (
-        copy.l10n.mapYieldShort('production'),
-        a.production,
-        b.production,
-        AonwColorTokens.brand,
-        AonwToolbarIconData.production,
-      ),
-      (
-        copy.name('gold'),
-        a.gold,
-        b.gold,
-        AonwColorTokens.resourcesAccent,
-        AonwToolbarIconData.commerce,
-      ),
-      (
-        copy.l10n.resourceText('science'),
-        a.science,
-        b.science,
-        AonwColorTokens.scienceAccent,
-        AonwToolbarIconData.science,
-      ),
-      (
-        copy.l10n.cityText('defense'),
-        a.grossYield.defense,
-        b.grossYield.defense,
-        AonwColorTokens.info,
-        AonwToolbarIconData.defense,
-      ),
-      (
-        copy.text(ProductionDetailText.tileLimit),
-        a.maxControlledHexes,
-        b.maxControlledHexes,
-        AonwColorTokens.info,
-        AonwToolbarIconData.workedHexes,
-      ),
-    ].where((row) => row.$2 != row.$3).toList();
-  }
+/// Keep the same order, including unchanged outputs, for both comparison columns.
+List<ProductionMetric> productionBuildingMetrics(
+  ProductionDetailCopy copy,
+  BuildingProductionDetailsView effects,
+) {
+  final a = effects.current;
+  final b = effects.completed;
+  return [
+    (
+      copy.text(ProductionDetailText.storedFood),
+      a.foodDeposit,
+      b.foodDeposit,
+      AonwColorTokens.success,
+      AonwToolbarIconData.growth,
+    ),
+    (
+      copy.l10n.cityText('production'),
+      a.production,
+      b.production,
+      AonwColorTokens.brand,
+      AonwToolbarIconData.production,
+    ),
+    (
+      copy.name('gold'),
+      a.gold,
+      b.gold,
+      AonwColorTokens.resourcesAccent,
+      AonwToolbarIconData.commerce,
+    ),
+    (
+      copy.l10n.resourceText('science'),
+      a.science,
+      b.science,
+      AonwColorTokens.scienceAccent,
+      AonwToolbarIconData.science,
+    ),
+    (
+      copy.l10n.cityText('defense'),
+      a.grossYield.defense,
+      b.grossYield.defense,
+      AonwColorTokens.info,
+      AonwToolbarIconData.defense,
+    ),
+    (
+      copy.text(ProductionDetailText.tileLimit),
+      a.maxControlledHexes,
+      b.maxControlledHexes,
+      AonwColorTokens.info,
+      AonwToolbarIconData.workedHexes,
+    ),
+  ];
 }

@@ -21,7 +21,21 @@ ProductionDetailsView detailFixture(
       maxControlledHexesDelta: 0,
       foodDepositBasisPoints: 10000,
       current: _output(3),
-      completed: _output(5),
+      completed: target.building == 'port'
+          ? const ProductionCityOutputView(
+              grossYield: YieldValueView(
+                food: 5,
+                production: 3,
+                gold: 5,
+                defense: 0,
+              ),
+              foodDeposit: 5,
+              production: 3,
+              gold: 5,
+              science: 1,
+              maxControlledHexes: 4,
+            )
+          : _output(5),
     ),
     UnitProductionTargetView() => UnitProductionDetailsView(
       baseCombat: _stats(2),

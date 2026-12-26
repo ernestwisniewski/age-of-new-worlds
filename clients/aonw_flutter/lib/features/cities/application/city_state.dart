@@ -9,6 +9,25 @@ enum CityFailureCode {
 
 enum CityManagementMode { workedHexes, expansion }
 
+/// Difference in the city's per-turn output after one confirmed manual toggle.
+final class CityWorkedChange {
+  const CityWorkedChange({
+    required this.pinned,
+    required this.food,
+    required this.production,
+    required this.gold,
+    required this.science,
+    required this.defense,
+  });
+
+  final bool pinned;
+  final int food;
+  final int production;
+  final int gold;
+  final int science;
+  final int defense;
+}
+
 final class CityFailureView {
   const CityFailureView(this.code) : rejectionCode = null;
 
@@ -28,6 +47,7 @@ final class CityState {
     this.inspection,
     this.foundingOptions,
     this.managementMode,
+    this.workedChange,
     this.inFlightAction,
     this.failure,
   });
@@ -49,6 +69,7 @@ final class CityState {
   List<({int col, int row})> get foundingSelection =>
       foundingOptions?.selectedControlledHexes ?? const [];
   final CityManagementMode? managementMode;
+  final CityWorkedChange? workedChange;
   final CityActionView? inFlightAction;
   final CityFailureView? failure;
 
@@ -63,6 +84,7 @@ final class CityState {
     bool clearFoundingOptions = false,
     CityManagementMode? managementMode,
     bool clearManagementMode = false,
+    CityWorkedChange? workedChange,
     CityActionView? inFlightAction,
     bool clearInFlightAction = false,
     CityFailureView? failure,
@@ -79,6 +101,9 @@ final class CityState {
     managementMode: clearManagementMode
         ? null
         : managementMode ?? this.managementMode,
+    // Feedback belongs only to the refreshed inspection that produced it.
+    // The next city transition (another command, reload or mode change) clears it.
+    workedChange: workedChange,
     inFlightAction: clearInFlightAction
         ? null
         : inFlightAction ?? this.inFlightAction,

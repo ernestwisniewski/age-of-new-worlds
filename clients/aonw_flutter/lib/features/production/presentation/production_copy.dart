@@ -70,12 +70,22 @@ final class ProductionCopy {
 
   String treasury(int gold) => _l10n.productionTreasury(gold);
 
-  String estimate(ProductionForecastView value) {
+  String orderStatus(ProductionOptionView option, {bool compact = false}) {
+    final forecast = option.forecast;
+    if (option.target case final ProjectProductionTargetView project) {
+      final amount = forecast.projectOutput;
+      if (amount != null) return output(project, amount);
+    }
+    return estimate(forecast, compact: compact);
+  }
+
+  String estimate(ProductionForecastView value, {bool compact = false}) {
     if (value.spawnBlocked) return text(ProductionText.spawnBlocked);
     if (value.projectOutput != null) return text(ProductionText.continuous);
     return switch (value.estimatedTurns) {
       null => text(ProductionText.noEstimate),
       0 => text(ProductionText.ready),
+      final turns when compact => '≈ ${_l10n.turnCountLabel(turns)}',
       final turns => _l10n.productionTurns(turns),
     };
   }

@@ -10,6 +10,7 @@ import 'city_state.dart';
 part 'city_workflow_commands.dart';
 part 'city_workflow_guards.dart';
 part 'city_workflow_loading.dart';
+part 'city_workflow_worked_change.dart';
 
 typedef CityStateReader = GameSessionState Function();
 typedef CityStatePublisher = void Function(GameSessionReady value);

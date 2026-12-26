@@ -9,6 +9,9 @@ enum CityEconomyText {
   sources,
   gross,
   net,
+  before,
+  adjustment,
+  after,
   growth,
   storedFood,
   growthCost,
@@ -19,6 +22,11 @@ enum CityEconomyText {
   foodDeposit,
   growthHalted,
   noGrowthEstimate,
+  growthStabilityShort,
+  growthFoodShort,
+  growthStabilityHint,
+  growthFoodHint,
+  growthEstimateUnavailable,
   estimateHint,
   science,
   base,
@@ -38,6 +46,28 @@ enum CityEconomyText {
   cohesionCost,
   projectProduction,
   projectOutput,
+}
+
+enum CityGrowthIssue {
+  stability(
+    CityEconomyText.growthStabilityShort,
+    CityEconomyText.growthStabilityHint,
+  ),
+  food(CityEconomyText.growthFoodShort, CityEconomyText.growthFoodHint);
+
+  const CityGrowthIssue(this.short, this.hint);
+  final CityEconomyText short;
+  final CityEconomyText hint;
+}
+
+extension CityGrowthForecast on CityGrowthDetailsView {
+  CityGrowthIssue? get issue {
+    // The engine can still grow the city from stored food even if new
+    // deposits have stopped. A missing ETA alone does not imply a shortage.
+    if (estimatedTurns != null) return null;
+    if (growthHalted) return CityGrowthIssue.stability;
+    return foodDeposit <= 0 ? CityGrowthIssue.food : null;
+  }
 }
 
 final class CityEconomyCopy {
@@ -64,10 +94,12 @@ final class CityEconomyCopy {
   ];
 
   String growthStatus(CityGrowthDetailsView growth) {
-    if (growth.growthHalted) return text(CityEconomyText.growthHalted);
     final turns = growth.estimatedTurns;
-    return turns == null
-        ? text(CityEconomyText.noGrowthEstimate)
-        : l10n.cityEconomyGrowthTurns(turns);
+    if (turns != null) return l10n.cityEconomyGrowthTurns(turns);
+    return text(switch (growth.issue) {
+      CityGrowthIssue.stability => CityEconomyText.growthHalted,
+      CityGrowthIssue.food => CityEconomyText.noGrowthEstimate,
+      null => CityEconomyText.growthEstimateUnavailable,
+    });
   }
 }

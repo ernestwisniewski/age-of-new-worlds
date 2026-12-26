@@ -236,6 +236,29 @@ final class CityInspectionView {
   final CityExpansionOptionsView expansion;
   final CityYieldView cityYield;
   final CityEconomyView economy;
+
+  /// Credited now, before city-wide adjustments. Workers can add a second
+  /// contribution on a tile that is already worked by a resident.
+  Iterable<CityYieldContributionView> get tileContributions {
+    if (cityYield.cityId != workedHexes.cityId ||
+        !cityYield.stamp.matches(workedHexes.stamp)) {
+      return const [];
+    }
+    return cityYield.contributions.where(
+      (entry) =>
+          entry.kind != CityYieldContributionKindView.center &&
+          entry.kind != CityYieldContributionKindView.artifact &&
+          workedHexes.controlledHexes.contains(entry.coordinate),
+    );
+  }
+
+  /// Map markers and commands must use the same set of available targets.
+  bool matchesManagement(CityView owned, SessionStampView stamp) =>
+      workedHexes.cityId == owned.id &&
+      workedHexes.center == owned.center &&
+      workedHexes.stamp.matches(stamp) &&
+      expansion.cityId == owned.id &&
+      expansion.stamp.matches(stamp);
 }
 
 sealed class CityActionView {

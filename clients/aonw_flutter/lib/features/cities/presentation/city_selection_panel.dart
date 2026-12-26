@@ -16,6 +16,9 @@ import 'city_economy_widgets.dart';
 import 'city_founding_confirmation.dart';
 import 'city_founding_editor.dart';
 import 'city_summary.dart';
+import 'city_worked_tiles.dart';
+
+part 'city_management_controls.dart';
 
 final class CitySelectionPanel extends StatelessWidget {
   const CitySelectionPanel({
@@ -71,17 +74,36 @@ final class CitySelectionPanel extends StatelessWidget {
     VoidCallback? onOpenObjectives,
   }) {
     final inspection = state.inspection;
-    if (inspection == null) return const [];
+    if (inspection == null && state.managementMode == null) return const [];
     final management = _CityManagementControls(
       mode: state.managementMode,
-      expansionAvailable: inspection.expansion.candidates.isNotEmpty,
-      enabled: enabled && !state.commandPending,
+      expansionAvailable: inspection?.expansion.candidates.isNotEmpty ?? false,
+      enabled: enabled && !state.commandPending && !state.loading,
       onStart: onStartManagement,
       onCancel: onCancelManagement,
     ).toolbarActions(context);
     if (state.managementMode != null && AonwHudFrame.reservesMenu(context)) {
       return management;
     }
+    return [
+      ..._inspectionActions(
+        context,
+        onOpenEconomy,
+        onOpenStructures,
+        onOpenArtifacts,
+        onOpenObjectives,
+      ),
+      ...management,
+    ];
+  }
+
+  static List<Widget> _inspectionActions(
+    BuildContext context,
+    VoidCallback? onOpenEconomy,
+    VoidCallback? onOpenStructures,
+    VoidCallback? onOpenArtifacts,
+    VoidCallback? onOpenObjectives,
+  ) {
     final l10n = context.aonwL10n;
     return [
       if (onOpenEconomy != null)
@@ -116,7 +138,6 @@ final class CitySelectionPanel extends StatelessWidget {
           icon: AonwToolbarIconData.flag,
           onPressed: onOpenObjectives,
         ),
-      ...management,
     ];
   }
 
@@ -124,11 +145,12 @@ final class CitySelectionPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final copy = CityCopy.of(context);
     final options = _currentFoundingOptions;
+    final editingTiles = _editingTiles(context);
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (options == null) ...[
+        if (options == null && !editingTiles) ...[
           const SizedBox(height: AonwSpacing.sm),
           ?_activeManagement(),
           _header(context),
@@ -140,19 +162,7 @@ final class CitySelectionPanel extends StatelessWidget {
           ),
         ..._foundingControls(options),
         if (state.inspection case final inspection?)
-          _OwnedCityInspection(
-            state: state,
-            inspection: inspection,
-            enabled: enabled && !state.commandPending,
-            onStartManagement: onStartManagement,
-            onCancelManagement: onCancelManagement,
-            onOpenEconomy: onOpenEconomy,
-            onOpenStructures: onOpenStructures,
-            onOpenObjectives: onOpenObjectives,
-            onOpenArtifacts: onOpenArtifacts,
-            showManagementActions: showManagementActions,
-            showInspectionActions: showInspectionActions,
-          ),
+          _inspection(inspection, editingTiles),
         if (showManagementActions) ?development,
         if (state.commandPending)
           AonwProgressIndicator(
@@ -162,13 +172,17 @@ final class CitySelectionPanel extends StatelessWidget {
         if (state.failure case final failure?) _failure(context, failure),
       ],
     );
-    // During founding the order card already scrolls above its pinned buttons.
+    return _panel(copy, content, editingTiles);
+  }
+
+  Widget _panel(CityCopy copy, Widget content, bool editingTiles) {
+    // Founding and tile assignment already scroll above pinned actions.
     final inOrderCard = !showFoundingActions && state.founderUnitId != null;
     return Semantics(
       container: true,
       liveRegion: true,
       label: copy.text(CityText.title),
-      child: inOrderCard
+      child: inOrderCard || editingTiles
           ? content
           : ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 420),
@@ -176,6 +190,33 @@ final class CitySelectionPanel extends StatelessWidget {
             ),
     );
   }
+
+  Widget _inspection(CityInspectionView inspection, bool editingTiles) {
+    if (editingTiles) {
+      return CityWorkedTiles(
+        inspection: inspection,
+        change: state.workedChange,
+      );
+    }
+    return _OwnedCityInspection(
+      state: state,
+      inspection: inspection,
+      enabled: enabled && !state.commandPending,
+      onStartManagement: onStartManagement,
+      onCancelManagement: onCancelManagement,
+      onOpenEconomy: onOpenEconomy,
+      onOpenStructures: onOpenStructures,
+      onOpenObjectives: onOpenObjectives,
+      onOpenArtifacts: onOpenArtifacts,
+      showManagementActions: showManagementActions,
+      showInspectionActions: showInspectionActions,
+    );
+  }
+
+  bool _editingTiles(BuildContext context) =>
+      !showManagementActions &&
+      state.managementMode == CityManagementMode.workedHexes &&
+      AonwHudFrame.reservesMenu(context);
 
   CityFoundingOptionsView? get _currentFoundingOptions {
     final options = state.foundingOptions;
@@ -347,112 +388,4 @@ final class _OwnedCityInspection extends StatelessWidget {
         ),
     ],
   );
-}
-
-final class _CityManagementControls extends StatelessWidget {
-  const _CityManagementControls({
-    required this.mode,
-    required this.expansionAvailable,
-    required this.enabled,
-    required this.onStart,
-    required this.onCancel,
-    this.showActions = true,
-  });
-
-  final CityManagementMode? mode;
-  final bool expansionAvailable;
-  final bool enabled;
-  final ValueChanged<CityManagementMode> onStart;
-  final VoidCallback onCancel;
-  final bool showActions;
-
-  VoidCallback? get _startWorkedHexes =>
-      enabled ? () => onStart(CityManagementMode.workedHexes) : null;
-
-  VoidCallback? get _startExpansion => enabled && expansionAvailable
-      ? () => onStart(CityManagementMode.expansion)
-      : null;
-
-  VoidCallback? get _cancel => enabled ? onCancel : null;
-
-  List<Widget> toolbarActions(BuildContext context) {
-    final copy = CityCopy.of(context);
-    if (mode != null) {
-      return [
-        AonwToolbarButton(
-          key: const ValueKey('cancel-city-management'),
-          tooltip: copy.text(CityText.managementCancel),
-          icon: AonwToolbarIconData.close,
-          selected: true,
-          danger: true,
-          showLabel: true,
-          onPressed: _cancel,
-        ),
-      ];
-    }
-    return [
-      AonwToolbarButton(
-        key: const ValueKey('start-worked-hex-management'),
-        label: context.aonwL10n.selectionAction('tiles'),
-        tooltip: copy.text(CityText.workedHexSelect),
-        icon: AonwToolbarIconData.workedHexes,
-        onPressed: _startWorkedHexes,
-      ),
-      AonwToolbarButton(
-        key: const ValueKey('start-expansion-management'),
-        label: context.aonwL10n.selectionAction('expand'),
-        tooltip: copy.text(CityText.expansionSelect),
-        icon: AonwToolbarIconData.growth,
-        onPressed: _startExpansion,
-      ),
-    ];
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final copy = CityCopy.of(context);
-    final activeMode = mode;
-    if (activeMode != null) {
-      final hint = activeMode == CityManagementMode.workedHexes
-          ? CityText.workedHexHint
-          : CityText.expansionHint;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            copy.text(hint),
-            style: AonwTextStyles.bodyStrong.copyWith(
-              color: AonwColorTokens.brandLight,
-            ),
-          ),
-          if (showActions)
-            OutlinedButton.icon(
-              key: const ValueKey('cancel-city-management'),
-              onPressed: _cancel,
-              icon: const Icon(Icons.close),
-              label: Text(copy.text(CityText.managementCancel)),
-            ),
-        ],
-      );
-    }
-    if (!showActions) return const SizedBox.shrink();
-    return Wrap(
-      spacing: AonwSpacing.xs,
-      runSpacing: AonwSpacing.xs,
-      children: [
-        FilledButton.icon(
-          key: const ValueKey('start-worked-hex-management'),
-          onPressed: _startWorkedHexes,
-          icon: const Icon(Icons.grid_view),
-          label: Text(copy.text(CityText.workedHexSelect)),
-        ),
-        OutlinedButton.icon(
-          key: const ValueKey('start-expansion-management'),
-          onPressed: _startExpansion,
-          icon: const Icon(Icons.open_in_full),
-          label: Text(copy.text(CityText.expansionSelect)),
-        ),
-      ],
-    );
-  }
 }

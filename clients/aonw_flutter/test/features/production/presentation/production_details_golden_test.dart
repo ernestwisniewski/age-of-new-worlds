@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/panel_ornament_images.dart';
 
 import 'production_banner_fixture.dart';
+import 'production_catalog_fixture.dart';
 import 'production_details_fixture.dart';
 
 void main() {
@@ -17,6 +18,8 @@ void main() {
   setUpAll(() async {
     await frames.preload([
       const SpriteFrameId('building.workshop'),
+      const SpriteFrameId('building.granary'),
+      const SpriteFrameId('building.port'),
       const SpriteFrameId('unit.warrior.idle.0'),
       const SpriteFrameId('wonder.greatLibrary'),
     ]);
@@ -31,6 +34,34 @@ void main() {
       'MaterialIcons',
     )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
   });
+  testWidgets('building comparison on a phone', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpWidget(
+      bannerApp(options: catalogOptions(), modal: true, locale: 'pl'),
+    );
+    await preloadPanelOrnaments(tester);
+    await tester.pumpAndSettle();
+    for (final item in [
+      find.byIcon(Icons.help_outline).first,
+      find.byKey(const ValueKey('compare-buildings')),
+      find.byKey(const ValueKey('compare-building-port')),
+    ]) {
+      await tester.ensureVisible(item);
+      await tester.pumpAndSettle();
+      await tester.tap(item);
+      await tester.pumpAndSettle();
+    }
+    expect(tester.takeException(), isNull);
+    expect(find.text('PORÓWNANIE BUDYNKÓW'), findsOneWidget);
+    await expectLater(
+      find.byKey(const ValueKey('production-banner-golden')),
+      matchesGoldenFile('goldens/building_comparison_phone_pl.png'),
+    );
+  });
+
   for (final sample in [
     (
       name: 'building_phone',

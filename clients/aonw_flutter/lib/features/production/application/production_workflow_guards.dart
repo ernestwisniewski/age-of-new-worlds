@@ -34,7 +34,7 @@ GameSessionReady? _executableProduction(
       production.commandPending ||
       (current.interaction.city?.loading ?? false) ||
       (current.interaction.city?.commandPending ?? false) ||
-      production.options?.stamp.revision != current.recipient.stamp.revision ||
+      production.options?.stamp.matches(current.recipient.stamp) != true ||
       !_containsProductionAction(production.options, action)) {
     return null;
   }

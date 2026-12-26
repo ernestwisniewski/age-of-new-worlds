@@ -73,6 +73,9 @@ final class SelectionToolbarFixture {
     this.artifacts = const [],
     this.additionalUnits = const [],
     this.fog,
+    this.cityQueue,
+    this.cityInspection,
+    this.productionOverview,
   }) : kind =
            kind ??
            (sample == ToolbarSelectionSample.worker
@@ -97,6 +100,9 @@ final class SelectionToolbarFixture {
   final List<WorldArtifactView> artifacts;
   final List<VisibleUnitView> additionalUnits;
   final MapFogView? fog;
+  final CityProductionQueueView? cityQueue;
+  final CityInspectionView? cityInspection;
+  final ProductionOverviewFixture? productionOverview;
 
   // Direct users of this fixture and the archived dock keep the old sample.
   bool _live = false;
@@ -159,6 +165,7 @@ final class SelectionToolbarFixture {
   late final CityView city = testCityView(
     name: 'Kraków',
     population: 6,
+    productionQueue: cityQueue,
     visibleControlledHexes: const [(col: 1, row: 1), (col: 1, row: 0)],
   );
 
@@ -190,7 +197,8 @@ final class SelectionToolbarFixture {
     ),
     routeResult: _route(),
     moveResult: moveResult,
-    cityInspection: testCityInspectionView(),
+    cityInspection: cityInspection ?? testCityInspectionView(),
+    productionOverviewResult: productionOverview,
     workerOptionsResult: _workerOptions(),
     logisticsOptions: kind == VisibleUnitKind.scout ? _scoutOptions() : null,
     unitActionResult: UnitActionResultView.rejected(

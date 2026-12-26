@@ -11,6 +11,7 @@ import '../../workers/read_model/worker_view.dart';
 import '../application/map_interaction_state.dart';
 import '../read_model/map_view.dart';
 import '../read_model/movement_view.dart';
+import '../read_model/pending_action_view.dart';
 import '../read_model/player_map_view.dart';
 
 part 'map_target_feedback_attack.dart';

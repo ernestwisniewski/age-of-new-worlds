@@ -27,6 +27,7 @@ final class MapSelectionSection extends StatefulWidget {
     this.leading,
     this.subtitle = '',
     this.orderStatus,
+    this.overview,
     this.detailRequest,
     this.contextActions = const [],
     super.key,
@@ -45,6 +46,7 @@ final class MapSelectionSection extends StatefulWidget {
   final Widget? leading;
   final String subtitle;
   final String? orderStatus;
+  final Widget? overview;
   final Object? detailRequest;
   final List<MapSelectionContextAction> contextActions;
 
@@ -146,13 +148,7 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
                 spacing: 8,
                 children: [
                   if (!widget.founding) _context(expanded, null),
-                  if (expanded)
-                    Flexible(
-                      child: Material(
-                        type: MaterialType.transparency,
-                        child: _scroll(),
-                      ),
-                    ),
+                  ?_cardBody(expanded),
                   if (!widget.founding) ?widget.toolbar,
                   if (widget.actions case final actions?)
                     _decisionActions(actions),
@@ -163,6 +159,13 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
         ),
       ],
     );
+  }
+
+  Widget? _cardBody(bool expanded) {
+    final content = expanded
+        ? Material(type: MaterialType.transparency, child: _scroll())
+        : widget.overview;
+    return content == null ? null : Flexible(child: content);
   }
 
   Widget _foundingPanel() => Column(

@@ -1556,6 +1556,16 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'cohesionCost': 'Coste de cohesión',
       'projectProduction': 'Producción convertida',
       'projectOutput': 'Resultado del proyecto',
+      'before': 'Base',
+      'adjustment': 'Ajustes',
+      'after': 'Neto',
+      'growthStabilityShort': 'Estabilidad baja',
+      'growthFoodShort': 'Sin crecimiento',
+      'growthStabilityHint':
+          'La baja estabilidad impide almacenar alimentos. Mejora la estabilidad del imperio para volver a acumular reservas.',
+      'growthFoodHint':
+          'No se almacenan alimentos. Asigna habitantes a casillas que produzcan más alimentos.',
+      'growthEstimateUnavailable': 'Sin previsión de crecimiento',
       'other': '—',
     });
     return '$_temp0';
@@ -1628,6 +1638,19 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'expansionHint':
           'Selecciona un hexágono de expansión resaltado en el mapa.',
       'managementCancel': 'Terminar selección en el mapa',
+      'pinned': 'Fijadas',
+      'automatic': 'Automáticas',
+      'pinTiles':
+          'Selecciona una casilla para fijarla. Vuelve a seleccionarla para liberarla.',
+      'pinLimit': 'Libera una casilla antes de asignar otra.',
+      'noTiles': 'Aún no hay casillas para asignar.',
+      'finish': 'Listo',
+      'perTurn': 'Por turno',
+      'tilePinned': 'Casilla fijada',
+      'tileUnpinned': 'Casilla liberada',
+      'outputUnchanged': 'El rendimiento de la ciudad no ha cambiado',
+      'currentTileOutput':
+          'Los números de las casillas indican su contribución actual.',
       'other': 'Ciudad',
     });
     return '$_temp0';
@@ -3476,6 +3499,29 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
+  String productionBuildableNow(int count) {
+    return 'Para construir ($count)';
+  }
+
+  @override
+  String get productionShowAllBuildings => 'Ver todos los edificios';
+
+  @override
+  String get productionComparisonTitle => 'Comparación de edificios';
+
+  @override
+  String get productionComparisonReference => 'Fijado';
+
+  @override
+  String get productionComparisonCandidate => 'Seleccionado';
+
+  @override
+  String get productionPinBuilding => 'Comparar con otro edificio';
+
+  @override
+  String get productionClearComparison => 'Finalizar comparación';
+
+  @override
   String productionProgress(int invested, int cost) {
     return '$invested / $cost de producción';
   }
@@ -4007,7 +4053,7 @@ class AonwLocalizationsEs extends AonwLocalizations {
   @override
   String productionDetailText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
-      'storedFood': 'Alimentos almacenados',
+      'storedFood': 'Comida almacenada por turno',
       'tileLimit': 'Límite de casillas controladas',
       'base': 'Base',
       'effective': 'Con tecnología',

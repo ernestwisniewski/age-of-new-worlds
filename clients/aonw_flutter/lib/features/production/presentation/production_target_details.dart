@@ -24,6 +24,7 @@ final class ProductionTargetDetails extends StatelessWidget {
     required this.inspection,
     required this.onClose,
     required this.onRetry,
+    this.comparison,
     this.inline = false,
     this.active = false,
     super.key,
@@ -32,6 +33,7 @@ final class ProductionTargetDetails extends StatelessWidget {
   final ProductionInspectionState inspection;
   final VoidCallback onClose;
   final VoidCallback onRetry;
+  final Widget? comparison;
   final bool inline;
   final bool active;
 
@@ -133,6 +135,7 @@ final class ProductionTargetDetails extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        ?comparison,
         Text(
           copy.description(inspection.target),
           style: AonwTextStyles.body.copyWith(

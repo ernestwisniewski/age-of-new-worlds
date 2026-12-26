@@ -14,6 +14,7 @@ final class ProductionCatalogPreferences {
   String query = '';
   double scrollOffset = 0;
   ProductionBuildingSort buildingSort = ProductionBuildingSort.recommended;
+  bool buildableOnly = false;
   bool futureOpen = false;
   bool completedOpen = false;
   final resourceSelections = <VisibleUnitKind, Map<MapResource, int>>{};
