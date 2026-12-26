@@ -40,7 +40,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(MapHudPanels), findsOneWidget);
       expect(find.byType(ResourceStrip), findsOneWidget);
-      expect(find.byKey(const ValueKey('map-menu')), findsOneWidget);
+      expect(find.byKey(const ValueKey('open-settings')), findsOneWidget);
       _expectHudScene(host.game.world);
       await tester.runAsync(
         () => waitForPerformanceSprites(host.game, host.snapshot),

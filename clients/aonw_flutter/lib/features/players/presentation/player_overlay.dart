@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_button.dart';
+import '../../../design_system/widgets/aonw_hud_frame.dart';
+import '../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../design_system/widgets/aonw_modal_surface.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
@@ -34,6 +36,7 @@ final class PlayerOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (AonwHudFrame.hidesSideActions(context)) return const SizedBox.shrink();
     final rail = PlayerRailLayout.resolve(context, player, online: online);
     final padding = MediaQuery.paddingOf(context);
     final detailsRight = rail.right + rail.width + 8;
@@ -51,7 +54,7 @@ final class PlayerOverlay extends StatelessWidget {
               onTap: onClose,
             ),
           ),
-        _rail(context, rail),
+        if (_compact(context)) _playerButton(context) else _rail(context, rail),
         if (selected != null)
           Positioned(
             top: rail.panelTop,
@@ -87,6 +90,25 @@ final class PlayerOverlay extends StatelessWidget {
     );
   }
 
+  bool _compact(BuildContext context) =>
+      AonwHudFrame.reservesMenu(context) &&
+      !online &&
+      selectedId == null &&
+      player.participants.isNotEmpty &&
+      MediaQuery.sizeOf(context).width < 620;
+
+  Widget _playerButton(BuildContext context) => Positioned(
+    top: AonwHudSideMenuLayout.top(context),
+    right: MediaQuery.paddingOf(context).right + AonwMapStyle.inset,
+    bottom: MediaQuery.paddingOf(context).bottom + 112,
+    width: AonwHudSideMenuLayout.extent,
+    child: _CompactPlayerRail(
+      key: ValueKey(player.actorPlayerId),
+      player: player,
+      onSelect: onSelect,
+    ),
+  );
+
   Widget _rail(BuildContext context, PlayerRailLayout rail) => Positioned(
     top: rail.top,
     right: rail.right,
@@ -103,6 +125,62 @@ final class PlayerOverlay extends StatelessWidget {
         ),
       ),
     ),
+  );
+}
+
+/// Keep the board clear until the player asks to see the roster.
+final class _CompactPlayerRail extends StatefulWidget {
+  const _CompactPlayerRail({
+    required this.player,
+    required this.onSelect,
+    super.key,
+  });
+
+  final PlayerMapView player;
+  final ValueChanged<String>? onSelect;
+
+  @override
+  State<_CompactPlayerRail> createState() => _CompactPlayerRailState();
+}
+
+final class _CompactPlayerRailState extends State<_CompactPlayerRail> {
+  var _expanded = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      MapGamepadRegion(
+        section: MapHudSection.rightPlayers,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AonwMapStyle.surface,
+            border: Border.all(color: AonwMapStyle.line),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Semantics(
+            expanded: _expanded,
+            child: AonwHudIconButton(
+              key: const ValueKey('open-players'),
+              tooltip: context.aonwL10n.playerText('title'),
+              icon: const Icon(Icons.people_outline),
+              mapIcon: AonwToolbarIconData.population,
+              active: _expanded,
+              onPressed: widget.onSelect == null
+                  ? null
+                  : () => setState(() => _expanded = !_expanded),
+            ),
+          ),
+        ),
+      ),
+      if (_expanded)
+        Flexible(
+          child: PlayerRail(
+            player: widget.player,
+            selectedId: null,
+            onSelect: widget.onSelect,
+          ),
+        ),
+    ],
   );
 }
 

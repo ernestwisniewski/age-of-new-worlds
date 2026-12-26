@@ -26,6 +26,33 @@ Switching to a different resource closes the history and discards late replies.
 Opening the timeline preserves pending notifications. Closing it with a map
 tap consumes the tap so the selection stays in place.
 
+## Map controls
+
+The in-game menu groups saving, diplomacy, map layers, settings and leaving
+the match. Saving is available in local games. The turn counter opens the
+timeline and links to strategic resources and victory progress. Gold, science
+and stability each open their own breakdown.
+
+An open panel receives taps over any shortcuts it covers. On short screens,
+use left and right on the D-pad to move along the horizontal action bar.
+In the turn panel, move down to reach resources and victory progress before
+scrolling through the timeline.
+
+On a phone in portrait mode, keep the top bar and the order card 12 logical
+pixels inside the safe area. On wide screens, cap their widths at 600 and
+500 pixels respectively. Place the selected unit above its orders. A settler
+can start founding directly and reveal secondary orders with **More**.
+In short landscape windows, keep the turn control beside the selection
+at normal text sizes. Give it a separate row when text exceeds 150%.
+Leave the movement hint in Help if the enlarged card needs the space
+below the selected unit.
+
+While choosing city territory, hide the side controls and player portraits.
+Keep cancel and confirm reachable while the optional list of tiles scrolls.
+In short landscape windows, show the list toggle and selection count in
+one row so the central tiles remain accessible.
+Return to the normal map controls after confirmation or cancellation.
+
 ## Dialogs and hints
 
 In the full map HUD, first contact and other informational diplomatic updates

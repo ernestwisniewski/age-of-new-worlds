@@ -13,6 +13,7 @@ import 'resource_breakdown_card.dart';
 import 'resource_details.dart';
 import 'resource_icon.dart';
 import 'resource_popup.dart';
+import 'victory_status_copy.dart';
 
 /// The HUD leaves landscape maps visible behind a compact top-right popup.
 final class ResourceBreakdown extends StatelessWidget {
@@ -22,6 +23,7 @@ final class ResourceBreakdown extends StatelessWidget {
     required this.onClose,
     required this.onCity,
     this.onOpenEconomy,
+    this.onOpen,
     this.turnTimeline,
     super.key,
   });
@@ -31,6 +33,7 @@ final class ResourceBreakdown extends StatelessWidget {
   final VoidCallback onClose;
   final ValueChanged<String>? onCity;
   final VoidCallback? onOpenEconomy;
+  final ValueChanged<ResourcePopup>? onOpen;
   final Widget? turnTimeline;
 
   Color get _accent => switch (kind) {
@@ -61,11 +64,11 @@ final class ResourceBreakdown extends StatelessWidget {
       final strategic = kind == ResourcePopup.resources;
       return SafeArea(
         child: Align(
-          alignment: sheet ? Alignment.bottomCenter : Alignment.topRight,
+          alignment: sheet ? Alignment.bottomCenter : _popoverAlignment,
           child: Padding(
             padding: sheet
                 ? const EdgeInsets.fromLTRB(10, 0, 10, 10)
-                : const EdgeInsets.fromLTRB(12, 50, 12, 0),
+                : EdgeInsets.fromLTRB(12, onOpen == null ? 50 : 70, 12, 0),
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 maxWidth: sheet
@@ -84,6 +87,9 @@ final class ResourceBreakdown extends StatelessWidget {
       );
     },
   );
+
+  Alignment get _popoverAlignment =>
+      onOpen == null ? Alignment.topRight : Alignment.topLeft;
 
   Widget _panel(BuildContext context, bool sheet) {
     final l10n = context.aonwL10n;
@@ -159,6 +165,11 @@ final class ResourceBreakdown extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (kind == ResourcePopup.turn && onOpen != null) ...[
+          _turnLink(context, ResourcePopup.resources),
+          _turnLink(context, ResourcePopup.victory),
+          const SizedBox(height: 8),
+        ],
         if (onOpenEconomy != null) ...[
           _economyButton(context),
           const SizedBox(height: 10),
@@ -189,6 +200,61 @@ final class ResourceBreakdown extends StatelessWidget {
           turnTimeline!,
         ],
       ],
+    );
+  }
+
+  Widget _turnLink(BuildContext context, ResourcePopup destination) {
+    final text = context.aonwL10n;
+    final victory = destination == ResourcePopup.victory;
+    final inventory = player.economy.strategicResourceInventory;
+    final warning = victory
+        ? player.victory.status.critical
+        : player.economy.strategicResourceShortages.isNotEmpty;
+    final value = victory
+        ? victoryPillLabel(
+            player,
+            text,
+            landscape:
+                MediaQuery.orientationOf(context) == Orientation.landscape,
+            compact: MediaQuery.sizeOf(context).width < 520,
+          )
+        : '${inventory.availableTypeCount}/${inventory.balances.length}';
+    return TextButton(
+      key: ValueKey('resource-${destination.name}'),
+      onPressed: () => onOpen!(destination),
+      style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+      child: Row(
+        children: [
+          ResourceIcon(kind: destination, size: 20, color: AonwMapStyle.gold),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 8,
+              children: [
+                Text(
+                  text.resourceText(destination.name),
+                  style: AonwTextStyles.bodyStrong.copyWith(fontSize: 14),
+                ),
+                Text(
+                  value,
+                  style: AonwTextStyles.body.copyWith(
+                    color: AonwMapStyle.muted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (warning)
+            Icon(
+              Icons.warning_amber_rounded,
+              color: AonwColorTokens.warning,
+              size: 18,
+              semanticLabel: text.resourceText('warning'),
+            ),
+          const Icon(Icons.chevron_right, color: AonwMapStyle.muted, size: 20),
+        ],
+      ),
     );
   }
 

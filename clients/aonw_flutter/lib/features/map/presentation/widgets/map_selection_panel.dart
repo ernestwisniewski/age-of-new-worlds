@@ -188,7 +188,7 @@ final class _MapSelectionPanel extends StatelessWidget {
     if (unit case final value?) {
       final kind = l10n.presentationName(value.kind.name);
       final name = _customUnitName(value, kind);
-      return (name == null ? kind : '$name · $kind').toUpperCase();
+      return name == null ? kind : '$name · $kind';
     }
     return city?.name ??
         (tile == null

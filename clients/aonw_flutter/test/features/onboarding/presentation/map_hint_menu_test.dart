@@ -44,14 +44,12 @@ void main() {
   Widget app({
     String locale = 'en',
     double scale = 1,
-    bool minimized = true,
     MapHintMode? mode = MapHintMode.movement,
     Widget Function(Widget menu)? wrap,
   }) {
     final menu = MapHintMenu(
       settings: settings,
       mode: mode,
-      tutorialMinimized: minimized,
       onTutorial: () => tutorials++,
     );
     return LocalizedTestApp(
@@ -79,7 +77,7 @@ void main() {
     'count minimized hints only and follow the current targeting mode',
     (tester) async {
       String? count() => tester.widget<AonwHudIconButton>(_button).badgeLabel;
-      await tester.pumpWidget(app(minimized: false, mode: null));
+      await tester.pumpWidget(app(mode: null));
       expect(count(), isNull);
       await _tap(tester, _button);
       expect(_item('tutorial'), findsOneWidget);
@@ -88,7 +86,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
       await tester.pumpWidget(app(mode: null));
-      expect(count(), '1');
+      expect(count(), isNull);
       for (final (mode, body) in [
         (MapHintMode.movement, 'confirm the route'),
         (MapHintMode.attack, 'highlighted enemy'),
@@ -100,7 +98,7 @@ void main() {
         (MapHintMode.workerImprovement, 'worker panel'),
       ]) {
         await tester.pumpWidget(app(mode: mode));
-        expect(count(), '2');
+        expect(count(), isNull);
         await _tap(tester, _button);
         await _tap(tester, _item('mode'));
         expect(find.textContaining(body), findsOneWidget);
@@ -120,10 +118,10 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(app());
-    expect(tester.getTopLeft(_button), const Offset(8, 148));
-    expect(tester.widget<AonwHudIconButton>(_button).badgeLabel, '2');
+    expect(tester.getTopLeft(_button), const Offset(12, 268));
+    expect(tester.widget<AonwHudIconButton>(_button).badgeLabel, isNull);
     await _tap(tester, _button);
-    expect(tester.getTopLeft(_panel), const Offset(60, 86));
+    expect(tester.getTopLeft(_panel), const Offset(68, 76));
     expect(tester.getSize(_panel).width, 286);
     expect(navigation.hasOpenPanel, isTrue);
     expect(
@@ -227,7 +225,7 @@ void main() {
       find.byKey(const ValueKey('restore-research-discovery')),
       findsNothing,
     );
-    expect(tester.widget<AonwHudIconButton>(_button).badgeLabel, '3');
+    expect(tester.widget<AonwHudIconButton>(_button).badgeLabel, '1');
     await _tap(tester, _button);
     expect(find.text('Science'), findsOneWidget);
     await _tap(tester, _item('discovery'));
@@ -236,7 +234,7 @@ void main() {
       findsOneWidget,
     );
     expect(_panel, findsNothing);
-    expect(tester.widget<AonwHudIconButton>(_button).badgeLabel, '2');
+    expect(tester.widget<AonwHudIconButton>(_button).badgeLabel, isNull);
   });
 
   testWidgets('minimized diplomacy restores the request without replying', (
@@ -271,13 +269,13 @@ void main() {
       find.byKey(const ValueKey('restore-diplomacy-notice')),
       findsNothing,
     );
-    expect(tester.widget<AonwHudIconButton>(_button).badgeLabel, '3');
+    expect(tester.widget<AonwHudIconButton>(_button).badgeLabel, '1');
     await _tap(tester, _button);
     expect(find.text('Diplomacy'), findsOneWidget);
     await _tap(tester, _item('diplomacy'));
     expect(minimize, findsOneWidget);
     expect(_panel, findsNothing);
-    expect(tester.widget<AonwHudIconButton>(_button).badgeLabel, '2');
+    expect(tester.widget<AonwHudIconButton>(_button).badgeLabel, isNull);
   });
 }
 

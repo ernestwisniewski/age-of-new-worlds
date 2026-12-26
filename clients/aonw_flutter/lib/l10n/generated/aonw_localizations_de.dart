@@ -907,6 +907,12 @@ class AonwLocalizationsDe extends AonwLocalizations {
       'Beim Beenden ohne Speichern gehen alle Änderungen seit dem letzten Spielstand verloren.';
 
   @override
+  String get gameMenuTitle => 'Spielmenü';
+
+  @override
+  String get mapLayersTitle => 'Kartenebenen';
+
+  @override
   String get backToMenu => 'Zurück zum Hauptmenü';
 
   @override
@@ -3922,6 +3928,9 @@ class AonwLocalizationsDe extends AonwLocalizations {
   }
 
   @override
+  String get moreUnitActions => 'Mehr';
+
+  @override
   String unitSelectionMovementHpSubtitle(String movement, int hp, int maxHp) {
     return 'Bewegung $movement • LP $hp/$maxHp';
   }
@@ -4326,7 +4335,7 @@ class AonwLocalizationsDe extends AonwLocalizations {
       'resources':
           'Öffne eine Ressource in der oberen Leiste, um ihre Aufschlüsselung zu sehen. Das Zielfenster zeigt Siegbedingungen und aktuellen Fortschritt.',
       'menu':
-          'Das Seitenmenü öffnet Einstellungen, Ziele, Diplomatie, Forschung und die Reichsübersicht. Hier kannst du auch ein lokales Spiel speichern.',
+          'Im Menü oben links kannst du lokale Spiele speichern und Diplomatie, Kartenebenen und Einstellungen öffnen. Die Symbole links zeigen Ziele, Forschung und Reichsübersicht.',
       'orders':
           'Wähle ein Feld für die Routenvorschau. Wähle dasselbe Feld erneut oder bestätige die Bewegung. Mit Abbrechen oder Esc schließt du die Vorschau.',
       'research':

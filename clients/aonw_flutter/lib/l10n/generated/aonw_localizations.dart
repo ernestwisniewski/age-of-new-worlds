@@ -1396,6 +1396,18 @@ abstract class AonwLocalizations {
   /// **'Changes since the last save will be lost if you exit without saving.'**
   String get unsavedGameWarning;
 
+  /// No description provided for @gameMenuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Game menu'**
+  String get gameMenuTitle;
+
+  /// No description provided for @mapLayersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Map layers'**
+  String get mapLayersTitle;
+
   /// No description provided for @backToMenu.
   ///
   /// In en, this message translates to:
@@ -3523,6 +3535,12 @@ abstract class AonwLocalizations {
   /// **'Move {movement}'**
   String unitSelectionMovementSubtitle(String movement);
 
+  /// No description provided for @moreUnitActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get moreUnitActions;
+
   /// No description provided for @unitSelectionMovementHpSubtitle.
   ///
   /// In en, this message translates to:
@@ -3939,7 +3957,7 @@ abstract class AonwLocalizations {
   /// No description provided for @firstTurnGuideBody.
   ///
   /// In en, this message translates to:
-  /// **'{key, select, selection{Select a unit or city to see its actions. Long press a hex, or use Inspect, to choose among its units, city and terrain.} resources{Open a resource in the top bar to inspect its breakdown. The goals panel shows the victory conditions and your current progress.} menu{Use the side menu to open settings, goals, diplomacy, research and your empire. You can save a local game from here.} orders{Choose a tile to preview the route. Select it again or use Confirm move to start moving. To cancel the preview, use Cancel or Esc.} research{Open research to browse technologies, requirements and recommendations. Choose an available technology when research needs your attention.} city{Select one of your cities to inspect its economy and production. Choose from the available projects and review their costs before confirming.} nextAction{Use the turn button to find the next unit, city or research decision. Select the counter to see all pending actions.} endTurn{When you are ready, use the turn button. It ends your turn or submits your orders for simultaneous resolution. You can reopen this guide with the help button.} other{Select one of your units or cities. The selection panel shows its details and available actions.}}'**
+  /// **'{key, select, selection{Select a unit or city to see its actions. Long press a hex, or use Inspect, to choose among its units, city and terrain.} resources{Open a resource in the top bar to inspect its breakdown. The goals panel shows the victory conditions and your current progress.} menu{Use the top-left menu to save a local game, open diplomacy, change map layers or adjust settings. The icons on the left open goals, research and your empire.} orders{Choose a tile to preview the route. Select it again or use Confirm move to start moving. To cancel the preview, use Cancel or Esc.} research{Open research to browse technologies, requirements and recommendations. Choose an available technology when research needs your attention.} city{Select one of your cities to inspect its economy and production. Choose from the available projects and review their costs before confirming.} nextAction{Use the turn button to find the next unit, city or research decision. Select the counter to see all pending actions.} endTurn{When you are ready, use the turn button. It ends your turn or submits your orders for simultaneous resolution. You can reopen this guide with the help button.} other{Select one of your units or cities. The selection panel shows its details and available actions.}}'**
   String firstTurnGuideBody(String key);
 
   /// No description provided for @firstTurnGuideText.

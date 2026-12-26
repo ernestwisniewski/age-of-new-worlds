@@ -7,41 +7,37 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets(
-    'live rail centers the divider and draws its rim over the badge',
-    (tester) async {
-      var taps = 0;
-      var holds = 0;
-      await tester.pumpWidget(_app(onTap: () => taps++, onHold: () => holds++));
-      final button = find.byType(AonwHudIconButton);
-      final divider = find.byType(AonwHudSideMenuSeparator);
-      expect(tester.getSize(button), const Size.square(44));
-      expect(tester.getSize(divider), const Size(44, 10));
-      expect(tester.getCenter(divider).dx, tester.getCenter(button).dx);
-      expect(
-        tester.getCenter(find.text('2')),
-        tester.getTopRight(button) + const Offset(-6, 6),
-      );
-      final material = _badgeSurface(tester);
-      final rim = material.shape! as RoundedRectangleBorder;
-      expect(material.borderOnForeground, isTrue);
-      expect(rim.borderRadius, BorderRadius.circular(10));
-      expect(rim.side.color, AonwColorTokens.brand.withAlpha(92));
-      await tester.tapAt(tester.getCenter(find.text('2')));
-      await tester.longPress(button);
-      expect((taps, holds), (1, 1));
-    },
-  );
+  testWidgets('one narrow rail keeps targets and badges tappable', (
+    tester,
+  ) async {
+    var taps = 0;
+    var holds = 0;
+    await tester.pumpWidget(_app(onTap: () => taps++, onHold: () => holds++));
+    final button = find.byType(AonwHudIconButton);
+    final rail = find.byKey(const ValueKey('map-side-rail'));
+    expect(tester.getRect(rail), const Rect.fromLTWH(12, 76, 48, 240));
+    expect(tester.getSize(button), const Size.square(48));
+    expect(tester.getCenter(rail).dx, tester.getCenter(button).dx);
+    expect(tester.getTopLeft(button), tester.getTopLeft(rail));
+    expect(_badgeSurface(tester).color, Colors.transparent);
+    expect(
+      tester.widget<AonwToolbarIcon>(find.byType(AonwToolbarIcon)).size,
+      21,
+    );
+    await tester.tapAt(tester.getCenter(find.text('2')));
+    await tester.longPress(button);
+    expect((taps, holds), (1, 1));
+  });
 
   testWidgets('selected actions retain keyboard and high-contrast cues', (
     tester,
   ) async {
     await tester.pumpWidget(_app(active: true, highContrast: true));
     final material = _badgeSurface(tester);
-    expect(material.color, AonwColorTokens.background);
+    expect(material.color, AonwMapStyle.subtle);
     expect(
       (material.shape! as RoundedRectangleBorder).side,
-      const BorderSide(color: AonwColorTokens.brand, width: 2),
+      const BorderSide(color: AonwMapStyle.gold, width: 2),
     );
     final glyph = tester.widget<AonwToolbarIcon>(find.byType(AonwToolbarIcon));
     expect(glyph.color, AonwColorTokens.brandLight);
@@ -53,7 +49,7 @@ void main() {
     );
   });
 
-  testWidgets('embedded buttons keep the larger target and standard divider', (
+  testWidgets('embedded buttons keep the standard presentation', (
     tester,
   ) async {
     await tester.pumpWidget(_app(hasMenu: false));
@@ -61,11 +57,25 @@ void main() {
       tester.getSize(find.byType(AonwHudIconButton)),
       const Size.square(48),
     );
-    expect(
-      tester.getSize(find.byType(AonwHudSideMenuSeparator)),
-      const Size(48, 10),
-    );
+    expect(find.byKey(const ValueKey('map-side-rail')), findsNothing);
     expect(find.byType(AonwToolbarIcon), findsNothing);
+  });
+
+  testWidgets('hidden rail leaves no focused or tappable button', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(hidden: true));
+    expect(find.byKey(const ValueKey('map-side-rail')), findsNothing);
+    expect(find.byType(IconButton), findsNothing);
+    expect(find.text('2'), findsNothing);
+  });
+
+  testWidgets('short screens use one row with no trailing guide slot', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(size: const Size(667, 375), hints: false));
+    final rail = find.byKey(const ValueKey('map-side-rail'));
+    expect(tester.getRect(rail), const Rect.fromLTWH(12, 76, 192, 48));
   });
 }
 
@@ -79,30 +89,37 @@ Widget _app({
   bool active = false,
   bool highContrast = false,
   bool hasMenu = true,
+  bool hidden = false,
+  bool hints = true,
+  Size size = const Size(390, 844),
 }) => MaterialApp(
   theme: AonwTheme.dark,
   home: Scaffold(
     body: MediaQuery(
-      data: MediaQueryData(
-        size: const Size(390, 844),
-        highContrast: highContrast,
-      ),
+      data: MediaQueryData(size: size, highContrast: highContrast),
       child: AonwHudFrame(
         hasMenu: hasMenu,
         hasGuide: true,
-        child: Column(
-          children: [
-            AonwHudIconButton(
-              tooltip: 'Help',
-              icon: const Icon(Icons.help_outline),
-              mapIcon: AonwToolbarIconData.help,
-              badgeLabel: '2',
-              active: active,
-              onPressed: onTap ?? () {},
-              onLongPress: onHold,
-            ),
-            const AonwHudSideMenuSeparator(),
-          ],
+        hideSideActions: hidden,
+        child: Builder(
+          builder: (context) => Stack(
+            children: [
+              AonwHudSideRail(includeHints: hints),
+              Positioned(
+                top: AonwHudSideMenuLayout.top(context),
+                left: AonwHudSideMenuLayout.left(context),
+                child: AonwHudIconButton(
+                  tooltip: 'Help',
+                  icon: const Icon(Icons.help_outline),
+                  mapIcon: AonwToolbarIconData.help,
+                  badgeLabel: '2',
+                  active: active,
+                  onPressed: onTap ?? () {},
+                  onLongPress: onHold,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     ),

@@ -190,3 +190,20 @@ abstract final class AonwMotion {
   static const exit = Curves.easeInCubic;
   static const stateChange = Curves.easeInOutCubic;
 }
+
+/// Shared geometry and contrast for controls drawn over the map.
+abstract final class AonwMapStyle {
+  static const inset = 12.0;
+  static const surface = Color(0xFF111B28);
+  static const line = Color(0xFF39495B);
+  static const subtle = Color(0xFF1E2B3C);
+  static const muted = Color(0xFFC1CEDD);
+  static const gold = Color(0xFFEDC779);
+  static const title = TextStyle(
+    color: AonwColorTokens.brandLight,
+    fontFamily: AonwTypography.headingFamily,
+    fontSize: 18,
+    fontWeight: FontWeight.w800,
+    height: 1.2,
+  );
+}

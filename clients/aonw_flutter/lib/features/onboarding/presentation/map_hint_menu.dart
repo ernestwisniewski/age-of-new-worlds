@@ -32,7 +32,6 @@ final class MapHintMenu extends StatefulWidget {
   const MapHintMenu({
     required this.settings,
     required this.onTutorial,
-    required this.tutorialMinimized,
     required this.mode,
     this.buttonSlot,
     super.key,
@@ -40,7 +39,6 @@ final class MapHintMenu extends StatefulWidget {
 
   final ClientSettingsController settings;
   final VoidCallback onTutorial;
-  final bool tutorialMinimized;
   final MapHintMode? mode;
   final AonwHudSideAction? buttonSlot;
 
@@ -90,12 +88,8 @@ final class _MapHintMenuState extends State<MapHintMenu> {
   Widget build(BuildContext context) {
     final minimized = AonwHudHints.of(context);
     final mode = widget.mode?._hint(context.aonwL10n);
-    // Count the current instruction and minimized prompts. Permanent
-    // shortcuts stay available even when the badge is empty.
-    final count =
-        minimized.length +
-        (widget.tutorialMinimized ? 1 : 0) +
-        (mode == null ? 0 : 1);
+    // Only actual notices need a badge. Guidance remains available in Help.
+    final count = minimized.length;
     final button = MapGamepadRegion(
       section: MapHudSection.globalActions,
       child: AonwHudIconButton(
@@ -152,7 +146,9 @@ final class _MapHintMenuState extends State<MapHintMenu> {
     final margin = width < 700 ? 8.0 : 10.0;
     final left = banner
         ? safe.left + 66
-        : AonwHudSideMenuLayout.left(context) + 44 + margin;
+        : AonwHudSideMenuLayout.left(context) +
+              AonwHudSideMenuLayout.extent +
+              margin;
     final preferred = _preferredWidth(banner, compact, height);
     final top = math.min(
       banner
@@ -196,12 +192,8 @@ Widget positionMapHintButton(
   Widget button,
   AonwHudSideAction? slot,
 ) {
-  if (AonwHudFrame.verticalRail(context)) {
-    return Positioned(
-      top: AonwHudSideMenuLayout.top(context) + 62,
-      left: AonwHudSideMenuLayout.left(context),
-      child: button,
-    );
+  if (AonwHudFrame.reservesMenu(context)) {
+    slot = AonwHudSideAction.diplomacy;
   }
   if (slot != null) {
     return Positioned(

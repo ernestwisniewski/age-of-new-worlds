@@ -205,7 +205,7 @@ final class _ReadyMap extends StatelessWidget {
           superseded: turnPresentations.pending.isNotEmpty,
           onFinished: controller.completeTurnPresentation,
         ),
-      ..._mapActions(context),
+      if (interaction.city?.founderUnitId == null) ..._mapActions(context),
       if (!_turnProductionOpen && !_turnResearchOpen)
         Positioned.fill(
           key: const ValueKey('map-bottom-dock-layer'),
@@ -243,36 +243,13 @@ final class _ReadyMap extends StatelessWidget {
     );
   }
 
-  Widget _menu(BuildContext context, VoidCallback leave) => Positioned(
-    key: const ValueKey('map-menu-layer'),
-    top: MediaQuery.paddingOf(context).top + 5,
-    left: MediaQuery.paddingOf(context).left + 10,
-    child: MapGamepadRegion(
-      section: MapHudSection.menu,
-      child: _MapMenuButton(
-        enabled:
-            interactionEnabled &&
-            !_blocksGameplay &&
-            !localSave.inFlight &&
-            !localAiTurn.blocksGameplay &&
-            !turnAction.inFlight &&
-            !interaction.movementPending,
-        controller: controller,
-        onReturnToMenu: leave,
-      ),
-    ),
-  );
-
   List<Widget> _featureOverlays(BuildContext context) => [
     Positioned.fill(
       key: const ValueKey('map-hud-panels-layer'),
       child: MapGamepadRegion(
         section: MapHudSection.globalActions,
         child: MapHudPanels(
-          menu: switch (onReturnToMenu) {
-            final leave? when !controller.readOnly => _menu(context, leave),
-            _ => null,
-          },
+          menu: _hasOptionsMenu ? _menu : null,
           optionsBuilder: _hasOptionsMenu ? _options : null,
           onFocus: flameGame.mapCamera.centerOnHex,
           blocked: !interactionEnabled,

@@ -1,4 +1,3 @@
-import 'package:aonw_flutter/design_system/widgets/aonw_toolbar_button.dart';
 import 'package:aonw_flutter/features/cities/application/city_state.dart';
 import 'package:aonw_flutter/features/cities/presentation/city_panel.dart';
 import 'package:flutter/material.dart';
@@ -44,12 +43,12 @@ void main() {
     }
     for (final key in ['confirm-city-founding', 'cancel-city-founding']) {
       final button = find.byKey(ValueKey(key));
-      expect(tester.widget<AonwToolbarButton>(button).onPressed, isNull);
+      expect(tester.widget<ButtonStyleButton>(button).onPressed, isNull);
       await tester.tap(button);
     }
     expect(actions, 0);
     expect(find.text('Initial territory'), findsOneWidget);
-    expect(find.text('1/1'), findsOneWidget);
+    expect(find.text('1 of 1'), findsOneWidget);
   });
 
   testWidgets('shows city yield, territory and automatically worked hexes', (
@@ -114,7 +113,7 @@ void main() {
     );
 
     expect(find.text('Initial territory'), findsOneWidget);
-    expect(find.text('1/1'), findsOneWidget);
+    expect(find.text('1 of 1'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('confirm-city-founding')));
     expect(confirms, 1);
     await tester.tap(find.byKey(const ValueKey('cancel-city-founding')));

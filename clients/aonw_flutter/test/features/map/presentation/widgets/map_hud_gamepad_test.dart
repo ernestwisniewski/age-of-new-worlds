@@ -23,7 +23,11 @@ import '../../../../support/localized_test_app.dart';
 import '../../../../support/map_test_fixture.dart';
 import '../../../../support/recording_game_audio.dart';
 
+part 'map_hud_gamepad_rail_checks.dart';
+
 void main() {
+  _liveHudNavigationChecks();
+
   testWidgets('gamepad opens live options and B preserves the selected unit', (
     tester,
   ) async {
@@ -34,13 +38,17 @@ void main() {
     final options = find.byKey(const ValueKey('map-options-panel'));
     expect(options, findsNothing);
     await harness.press(tester, GamepadButton.leftStick);
-    harness.expectFocus(tester, 'map-menu');
-    await harness.press(tester, GamepadButton.dpadDown);
     harness.expectFocus(tester, 'open-settings');
     await harness.press(tester, GamepadButton.a);
     await tester.pumpAndSettle();
     expect(options, findsOneWidget);
     harness.expectFocus(tester, 'close-map-options');
+    for (final key in ['save-game', 'open-diplomacy', 'map-layers']) {
+      await harness.press(tester, GamepadButton.dpadDown);
+      harness.expectFocus(tester, key);
+    }
+    await harness.press(tester, GamepadButton.a);
+    await tester.pumpAndSettle();
     await harness.press(tester, GamepadButton.dpadDown);
     harness.expectFocus(tester, 'map-view-mode-toggle');
     await harness.press(tester, GamepadButton.dpadDown);
@@ -382,13 +390,14 @@ final class _Harness {
     WidgetTester tester, {
     bool requiredResearch = false,
     bool liveMenu = false,
+    Size size = const Size(1000, 800),
   }) async {
     final harness = _Harness(requiredResearch: requiredResearch);
     addTearDown(harness.controller.dispose);
     addTearDown(harness.settings.dispose);
     addTearDown(harness.input.close);
     addTearDown(harness.events.close);
-    await tester.binding.setSurfaceSize(const Size(1000, 800));
+    await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
     if (liveMenu) await harness.settings.load();
     final app = GameAudioHost(
@@ -398,10 +407,7 @@ final class _Harness {
       child: LocalizedTestApp(
         navigatorObservers: [harness.routeObserver],
         home: MediaQuery(
-          data: const MediaQueryData(
-            size: Size(1000, 800),
-            disableAnimations: true,
-          ),
+          data: MediaQueryData(size: size, disableAnimations: true),
           child: MapScreen(
             controller: harness.controller,
             inputSource: harness.input,

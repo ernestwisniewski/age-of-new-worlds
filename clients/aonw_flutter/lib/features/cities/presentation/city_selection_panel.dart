@@ -114,51 +114,56 @@ final class CitySelectionPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final copy = CityCopy.of(context);
     final options = _currentFoundingOptions;
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (options == null) ...[
+          const SizedBox(height: AonwSpacing.sm),
+          ?_activeManagement(),
+          _header(context),
+        ],
+        if (state.loading)
+          AonwProgressIndicator(
+            semanticLabel: copy.text(CityText.loading),
+            compact: true,
+          ),
+        ..._foundingControls(options),
+        if (state.inspection case final inspection?)
+          _OwnedCityInspection(
+            state: state,
+            inspection: inspection,
+            enabled: enabled && !state.commandPending,
+            onStartManagement: onStartManagement,
+            onCancelManagement: onCancelManagement,
+            onOpenEconomy: onOpenEconomy,
+            onOpenStructures: onOpenStructures,
+            onOpenObjectives: onOpenObjectives,
+            onOpenArtifacts: onOpenArtifacts,
+            showManagementActions: showManagementActions,
+            showInspectionActions: showInspectionActions,
+          ),
+        if (showManagementActions) ?development,
+        if (state.commandPending)
+          AonwProgressIndicator(
+            semanticLabel: copy.text(CityText.executing),
+            compact: true,
+          ),
+        if (state.failure case final failure?) _failure(context, failure),
+      ],
+    );
+    // During founding the order card already scrolls above its pinned buttons.
+    final inOrderCard = !showFoundingActions && state.founderUnitId != null;
     return Semantics(
       container: true,
       liveRegion: true,
       label: copy.text(CityText.title),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxHeight: 420),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: AonwSpacing.sm),
-              ?_activeManagement(),
-              if (options == null) _header(context),
-              if (state.loading)
-                AonwProgressIndicator(
-                  semanticLabel: copy.text(CityText.loading),
-                  compact: true,
-                ),
-              ..._foundingControls(options),
-              if (state.inspection case final inspection?)
-                _OwnedCityInspection(
-                  state: state,
-                  inspection: inspection,
-                  enabled: enabled && !state.commandPending,
-                  onStartManagement: onStartManagement,
-                  onCancelManagement: onCancelManagement,
-                  onOpenEconomy: onOpenEconomy,
-                  onOpenStructures: onOpenStructures,
-                  onOpenObjectives: onOpenObjectives,
-                  onOpenArtifacts: onOpenArtifacts,
-                  showManagementActions: showManagementActions,
-                  showInspectionActions: showInspectionActions,
-                ),
-              if (showManagementActions) ?development,
-              if (state.commandPending)
-                AonwProgressIndicator(
-                  semanticLabel: copy.text(CityText.executing),
-                  compact: true,
-                ),
-              if (state.failure case final failure?) _failure(context, failure),
-            ],
-          ),
-        ),
-      ),
+      child: inOrderCard
+          ? content
+          : ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 420),
+              child: SingleChildScrollView(child: content),
+            ),
     );
   }
 

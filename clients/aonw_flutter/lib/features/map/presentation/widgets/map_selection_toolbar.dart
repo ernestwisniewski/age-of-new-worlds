@@ -169,7 +169,7 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
         onPressed: _commandsEnabled ? onOpenCityFounding : null,
         icon: AonwToolbarIconData.foundCity,
         filled: true,
-        labelStyle: AonwTextStyles.commandLabel,
+        labelStyle: AonwTextStyles.commandLabel.copyWith(fontSize: 16),
         showLabel: true,
         prominent: true,
         tooltip: CityCopy.of(context).text(CityText.foundingConfirm),

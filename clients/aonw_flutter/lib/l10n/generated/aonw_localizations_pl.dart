@@ -893,6 +893,12 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'Jeśli wyjdziesz bez zapisywania, utracisz zmiany od ostatniego zapisu.';
 
   @override
+  String get gameMenuTitle => 'Menu gry';
+
+  @override
+  String get mapLayersTitle => 'Warstwy mapy';
+
+  @override
   String get backToMenu => 'Wróć do menu głównego';
 
   @override
@@ -1578,7 +1584,7 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'health': 'Zdrowie',
       'population': 'Populacja',
       'territory': 'Terytorium',
-      'foundingSelection': 'Terytorium początkowe',
+      'foundingSelection': 'Terytorium miasta',
       'foundingConfirm': 'Załóż miasto',
       'foundingCancel': 'Anuluj',
       'foundingLocked': 'Nie możesz teraz wydawać rozkazów.',
@@ -3821,8 +3827,11 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String get moreUnitActions => 'Więcej';
+
+  @override
   String unitSelectionMovementHpSubtitle(String movement, int hp, int maxHp) {
-    return 'Ruch $movement • HP $hp/$maxHp';
+    return 'Ruch $movement  ·  Życie $hp/$maxHp';
   }
 
   @override
@@ -4224,7 +4233,7 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'resources':
           'Otwórz zasób na górnym pasku, aby zobaczyć szczegóły. Panel celów pokazuje warunki zwycięstwa i bieżący postęp.',
       'menu':
-          'Boczne menu otwiera ustawienia, cele, dyplomację, badania i przegląd imperium. Tutaj możesz też zapisać grę lokalną.',
+          'W menu w lewym górnym rogu znajdziesz zapis gry lokalnej, dyplomację, warstwy mapy i ustawienia. Ikony z lewej otwierają cele, badania i przegląd imperium.',
       'orders':
           'Wskaż pole, aby zobaczyć trasę. Wybierz to samo pole ponownie lub użyj przycisku „Potwierdź ruch”. Aby zamknąć podgląd, wybierz „Anuluj” lub naciśnij Esc.',
       'research':

@@ -34,6 +34,9 @@ final class _CityFoundingEditorState extends State<CityFoundingEditor> {
     final l10n = context.aonwL10n;
     final selected = options.selectedControlledHexes.length;
     final required = options.requiredControlledHexes;
+    final count = l10n.replayProgress(selected, required);
+    final screen = MediaQuery.sizeOf(context);
+    final short = screen.height < 520 && screen.width > screen.height;
     final instruction = options.canConfirm
         ? l10n.foundingReady
         : selected < required
@@ -42,24 +45,28 @@ final class _CityFoundingEditorState extends State<CityFoundingEditor> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _heading(context, '$selected/$required'),
-        const SizedBox(height: AonwSpacing.xs),
-        Text(instruction, style: AonwTextStyles.body.copyWith(fontSize: 14)),
-        Semantics(
-          expanded: _expanded,
-          child: TextButton.icon(
-            key: const ValueKey('toggle-founding-tiles'),
-            style: TextButton.styleFrom(
-              foregroundColor: AonwColorTokens.textSecondary,
-              textStyle: AonwTextStyles.bodyStrong.copyWith(fontSize: 14),
-              minimumSize: const Size(48, 48),
-              padding: const EdgeInsets.symmetric(horizontal: AonwSpacing.xs),
+        if (short)
+          Row(
+            children: [
+              Expanded(child: _listToggle(l10n.foundingTileList)),
+              const SizedBox(width: 8),
+              Tooltip(message: instruction, child: _progress(count)),
+            ],
+          )
+        else ...[
+          _heading(count),
+          const SizedBox(height: 10),
+          Text(
+            instruction,
+            style: AonwTextStyles.body.copyWith(
+              color: AonwColorTokens.textBright,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              height: 1.3,
             ),
-            onPressed: () => setState(() => _expanded = !_expanded),
-            icon: Icon(_expanded ? Icons.expand_less : Icons.expand_more),
-            label: Text(l10n.foundingTileList),
           ),
-        ),
+          _listToggle(l10n.foundingTileList),
+        ],
         if (_expanded)
           for (final entry in _labels(l10n).entries)
             _tile(entry.key, entry.value),
@@ -67,27 +74,79 @@ final class _CityFoundingEditorState extends State<CityFoundingEditor> {
     );
   }
 
-  Widget _heading(BuildContext context, String count) => Semantics(
+  Widget _listToggle(String label) => Semantics(
+    expanded: _expanded,
+    child: TextButton(
+      key: const ValueKey('toggle-founding-tiles'),
+      style: TextButton.styleFrom(
+        foregroundColor: AonwMapStyle.muted,
+        textStyle: AonwTextStyles.bodyStrong.copyWith(fontSize: 15),
+        minimumSize: const Size(48, 48),
+        padding: EdgeInsets.zero,
+        alignment: Alignment.centerLeft,
+      ),
+      onPressed: () => setState(() => _expanded = !_expanded),
+      child: Row(
+        children: [
+          const Icon(Icons.format_list_bulleted_rounded, size: 20),
+          const SizedBox(width: AonwSpacing.sm),
+          Flexible(child: Text(label)),
+          const SizedBox(width: AonwSpacing.xs),
+          AonwToolbarIcon(
+            _expanded
+                ? AonwToolbarIconData.chevronUp
+                : AonwToolbarIconData.chevronDown,
+            size: 18,
+            color: AonwMapStyle.muted,
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _heading(String count) => Semantics(
     header: true,
     child: Row(
       children: [
         const AonwToolbarIcon(
           AonwToolbarIconData.flag,
-          color: AonwColorTokens.brand,
+          color: AonwMapStyle.gold,
           size: 20,
         ),
         const SizedBox(width: AonwSpacing.sm),
-        Expanded(
-          child: Text(
-            CityCopy.of(context).text(CityText.foundingSelection),
-            style: AonwTextStyles.cardTitle.copyWith(fontSize: 17),
-          ),
-        ),
+        Expanded(child: LayoutBuilder(builder: _title)),
         const SizedBox(width: AonwSpacing.sm),
-        Text(count, style: AonwTextStyles.bodyStrong.copyWith(fontSize: 16)),
+        _progress(count),
       ],
     ),
   );
+
+  Widget _progress(String count) => Text(
+    count,
+    style: AonwTextStyles.bodyStrong.copyWith(
+      fontSize: 16,
+      color: AonwColorTokens.textBright,
+    ),
+  );
+
+  Widget _title(BuildContext context, BoxConstraints size) {
+    final title = CityCopy.of(context).text(CityText.foundingSelection);
+    const style = AonwMapStyle.title;
+    // Let words wrap naturally, keeping the longest one intact next to the count.
+    final painter = TextPainter(
+      text: TextSpan(text: title, style: style),
+      textDirection: Directionality.of(context),
+    )..layout();
+    final maxScale = size.maxWidth / (painter.minIntrinsicWidth.ceil() + 1);
+    painter.dispose();
+    return Text(
+      title,
+      style: style,
+      textScaler: MediaQuery.textScalerOf(
+        context,
+      ).clamp(maxScaleFactor: maxScale),
+    );
+  }
 
   Map<MapHexCoordinate, String> _labels(AonwLocalizations l10n) {
     final options = widget.options;

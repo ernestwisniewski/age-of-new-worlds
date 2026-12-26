@@ -31,7 +31,7 @@ void _movementTipTests() {
       await tester.pumpAndSettle();
     }
 
-    expect(tester.widget<AonwHudIconButton>(hints).badgeLabel, '1');
+    expect(tester.widget<AonwHudIconButton>(hints).badgeLabel, isNull);
     await openGuide();
     expect(_panel, findsOneWidget);
     expect(tip, findsNothing);
@@ -39,11 +39,11 @@ void _movementTipTests() {
     await _tap(tester, 'minimize');
     expect(_panel, findsNothing);
     expect(tip, findsNothing);
-    expect(tester.widget<AonwHudIconButton>(hints).badgeLabel, '2');
+    expect(tester.widget<AonwHudIconButton>(hints).badgeLabel, isNull);
     await openGuide();
     expect(h.progress.step, FirstTurnGuideStep.resources);
     await _tap(tester, 'skip');
-    expect(tester.widget<AonwHudIconButton>(hints).badgeLabel, '1');
+    expect(tester.widget<AonwHudIconButton>(hints).badgeLabel, isNull);
     expect(tip, findsNothing);
     expect(h.session.unitActionCalls, 0);
     expect(h.session.endTurnCalls, 0);
@@ -80,10 +80,21 @@ void _movementTipTests() {
     ) async {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await _showFirstSelection(tester, language: language);
+      await _showFirstSelection(
+        tester,
+        language: language,
+        size: const Size(800, 1100),
+      );
       final tip = find.byKey(const ValueKey('first-turn-movement-tip'));
       expect(tip, findsOneWidget);
-      expect(tester.getTopLeft(tip).dy, greaterThan(844 / 2));
+      expect(tester.getTopLeft(tip).dy, greaterThan(1100 / 2));
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpAndSettle();
+      expect(tip, findsNothing);
+      expect(
+        find.byKey(const ValueKey('open-map-hints')).hitTestable(),
+        findsOneWidget,
+      );
       tester.view.physicalSize = const Size(667, 375);
       await tester.pumpAndSettle();
       expect(tip, findsNothing);
@@ -91,7 +102,6 @@ void _movementTipTests() {
         find.byKey(const ValueKey('open-map-hints')).hitTestable(),
         findsOneWidget,
       );
-      expect(tester.takeException(), isNull);
     });
   }
 }

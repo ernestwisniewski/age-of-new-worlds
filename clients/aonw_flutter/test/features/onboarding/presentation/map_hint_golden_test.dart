@@ -67,7 +67,6 @@ void main() {
                           settings: settings,
                           mode: MapHintMode.movement,
                           onTutorial: () {},
-                          tutorialMinimized: true,
                         ),
                       ],
                     ),

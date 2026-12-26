@@ -116,17 +116,29 @@ void main() {
     expect(hints.hitTestable(), findsOneWidget);
     final actor =
         (controller.state as GameSessionReady).recipient.actorPlayerId;
-    for (final (status, badge) in [
-      (FirstTurnGuideStatus.minimized, '1'),
-      (FirstTurnGuideStatus.completed, null),
-      (FirstTurnGuideStatus.disabled, null),
+    final players = find.byKey(const ValueKey('open-players'));
+    expect(players.hitTestable(), findsOneWidget);
+    expect(rival, findsNothing);
+    await tester.tap(players);
+    await tester.pumpAndSettle();
+    expect(rival.hitTestable(), findsOneWidget);
+    await tester.tap(rival);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('player-details-two')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('close-player-details')));
+    await tester.pumpAndSettle();
+    expect(players.hitTestable(), findsOneWidget);
+    for (final status in [
+      FirstTurnGuideStatus.minimized,
+      FirstTurnGuideStatus.completed,
+      FirstTurnGuideStatus.disabled,
     ]) {
       controller.firstTurnGuide!.update(
         actor,
         FirstTurnGuideProgress(status: status),
       );
       await tester.pumpAndSettle();
-      expect(tester.widget<AonwHudIconButton>(hints).badgeLabel, badge);
+      expect(tester.widget<AonwHudIconButton>(hints).badgeLabel, isNull);
     }
     tester.view.physicalSize = const Size(750, 338);
     await tester.pumpAndSettle();

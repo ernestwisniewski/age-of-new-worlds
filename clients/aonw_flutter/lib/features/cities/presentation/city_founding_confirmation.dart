@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
-import '../../../design_system/widgets/aonw_toolbar_button.dart';
 import '../application/city_state.dart';
 import 'city_copy.dart';
 
-/// The flag confirms the displayed preview directly, as in the original HUD.
+/// Confirms only the current founder's accepted preview.
 final class CityFoundingConfirmation extends StatelessWidget {
   const CityFoundingConfirmation({
     required this.state,
@@ -20,6 +19,12 @@ final class CityFoundingConfirmation extends StatelessWidget {
   final VoidCallback onCancel;
   final bool enabled;
 
+  static const _shape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(9)),
+  );
+  static const _padding = EdgeInsets.symmetric(horizontal: 8);
+  static const _size = Size(48, 48);
+
   @override
   Widget build(BuildContext context) {
     final copy = CityCopy.of(context);
@@ -29,82 +34,82 @@ final class CityFoundingConfirmation extends StatelessWidget {
     final options = state.foundingOptions;
     final current =
         options != null && options.founderUnitId == state.founderUnitId;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 360),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final fontSize = AonwTextStyles.commandLabel.fontSize!;
-          final captions =
-              constraints.maxWidth >= 320 &&
-              MediaQuery.textScalerOf(context).scale(fontSize) <= fontSize;
-          return Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SizedBox(
-                width: captions ? 136 : null,
-                child: AonwToolbarButton(
-                  key: const ValueKey('cancel-city-founding'),
-                  label: cancel,
-                  labelStyle: AonwTextStyles.commandLabel,
-                  tooltip: locked ? '$cancel: $lockReason' : cancel,
-                  icon: AonwToolbarIconData.close,
-                  showLabel: captions || !current,
-                  onPressed: locked ? null : onCancel,
-                ),
-              ),
-              if (current) ...[
-                const SizedBox(width: AonwSpacing.sm),
-                Expanded(
-                  child: _flag(
-                    copy: copy,
-                    requiredHexes: options.requiredControlledHexes,
-                    reason: locked || state.loading
-                        ? lockReason
-                        : options.canConfirm
-                        ? null
-                        : copy.text(CityText.foundingIncomplete),
-                  ),
-                ),
-              ],
-            ],
-          );
-        },
+    return Row(
+      children: [
+        Expanded(
+          flex: 2,
+          child: OutlinedButton(
+            key: const ValueKey('cancel-city-founding'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AonwColorTokens.textBright,
+              disabledForegroundColor: AonwMapStyle.muted,
+              backgroundColor: AonwMapStyle.surface,
+              side: const BorderSide(color: AonwMapStyle.line),
+              shape: _shape,
+              padding: _padding,
+              minimumSize: _size,
+            ),
+            onPressed: locked ? null : onCancel,
+            child: _caption(cancel, locked ? '$cancel: $lockReason' : cancel),
+          ),
+        ),
+        if (current) ...[
+          const SizedBox(width: AonwSpacing.sm),
+          Expanded(
+            flex: 3,
+            child: _confirm(
+              copy.text(CityText.foundingConfirm),
+              options.requiredControlledHexes,
+              locked || state.loading
+                  ? lockReason
+                  : options.canConfirm
+                  ? null
+                  : copy.text(CityText.foundingIncomplete),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _confirm(String label, int requiredHexes, String? reason) {
+    final progress = '${state.foundingSelection.length}/$requiredHexes';
+    final description = '$label ($progress)';
+    return FilledButton(
+      key: const ValueKey('confirm-city-founding'),
+      style: FilledButton.styleFrom(
+        backgroundColor: AonwMapStyle.gold,
+        foregroundColor: AonwMapStyle.surface,
+        disabledBackgroundColor: AonwMapStyle.subtle,
+        disabledForegroundColor: AonwMapStyle.muted,
+        side: reason == null
+            ? BorderSide.none
+            : const BorderSide(color: AonwMapStyle.line),
+        shape: _shape,
+        padding: _padding,
+        minimumSize: _size,
+      ),
+      onPressed: reason == null ? onConfirm : null,
+      child: _caption(
+        label,
+        reason == null ? description : '$description: $reason',
       ),
     );
   }
 
-  Widget _flag({
-    required CityCopy copy,
-    required int requiredHexes,
-    required String? reason,
-  }) {
-    final progress = '${state.foundingSelection.length}/$requiredHexes';
-    final label = copy.text(CityText.foundingConfirm);
-    final tooltip = '$label ($progress)';
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final painter = TextPainter(
-          text: TextSpan(text: label, style: AonwTextStyles.commandLabel),
-          textDirection: Directionality.of(context),
-          textScaler: MediaQuery.textScalerOf(context),
-        )..layout();
-        // Keep room for the flag, gap, padding and active border.
-        final fits = painter.width + 56 <= constraints.maxWidth;
-        painter.dispose();
-        return AonwToolbarButton(
-          key: const ValueKey('confirm-city-founding'),
-          label: fits ? label : progress,
-          tooltip: reason == null ? tooltip : '$tooltip: $reason',
-          icon: AonwToolbarIconData.flag,
-          labelStyle: AonwTextStyles.commandLabel,
-          filled: true,
-          disabledOpacity: 1,
-          prominent: reason == null,
-          showLabel: true,
-          onPressed: reason == null ? onConfirm : null,
-        );
-      },
-    );
-  }
+  Widget _caption(String label, String description) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(
+      label,
+      semanticsLabel: description,
+      maxLines: 1,
+      style: const TextStyle(
+        fontFamily: AonwTypography.bodyFamily,
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0,
+        height: 1.2,
+      ),
+    ),
+  );
 }

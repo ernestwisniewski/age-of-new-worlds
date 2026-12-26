@@ -903,6 +903,12 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'Si sales sin guardar, perderás los cambios desde la última partida guardada.';
 
   @override
+  String get gameMenuTitle => 'Menú del juego';
+
+  @override
+  String get mapLayersTitle => 'Capas del mapa';
+
+  @override
   String get backToMenu => 'Volver al menú principal';
 
   @override
@@ -3912,6 +3918,9 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
+  String get moreUnitActions => 'Más';
+
+  @override
   String unitSelectionMovementHpSubtitle(String movement, int hp, int maxHp) {
     return 'Mover $movement • PV $hp/$maxHp';
   }
@@ -4297,7 +4306,7 @@ class AonwLocalizationsEs extends AonwLocalizations {
     String _temp0 = intl.Intl.selectLogic(key, {
       'selection': 'Tu selección',
       'resources': 'Recursos y objetivos',
-      'menu': 'Menú de juego',
+      'menu': 'Menú del juego',
       'orders': 'Órdenes de unidades',
       'research': 'Investigación',
       'city': 'Ciudades y producción',
@@ -4316,7 +4325,7 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'resources':
           'Abre un recurso de la barra superior para consultar su desglose. El panel de objetivos muestra las condiciones de victoria y tu progreso actual.',
       'menu':
-          'El menú lateral abre los ajustes, objetivos, diplomacia, investigación y tu imperio. También puedes guardar una partida local desde aquí.',
+          'En el menú de arriba a la izquierda puedes guardar una partida local y acceder a la diplomacia, las capas del mapa y los ajustes. Los iconos de la izquierda abren los objetivos, la investigación y tu imperio.',
       'orders':
           'Elige una casilla para ver la ruta. Vuelve a elegirla o confirma el movimiento para avanzar. Para cerrar la vista previa, pulsa Cancelar o Esc.',
       'research':

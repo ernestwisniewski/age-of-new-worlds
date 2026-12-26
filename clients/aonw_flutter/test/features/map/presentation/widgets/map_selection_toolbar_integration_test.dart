@@ -21,7 +21,7 @@ void main() {
             .data,
         'Move 6/6 • HP 8/10',
       );
-      expect(find.text('LEGIO I · WARRIOR'), findsOneWidget);
+      expect(find.text('Legio I · Warrior'), findsOneWidget);
       final wasTargeting = fixture.ready.interaction.moveTargeting;
       await _tap(tester, const ValueKey('unit-move-targeting'));
       expect(fixture.ready.interaction.moveTargeting, !wasTargeting);
@@ -44,7 +44,7 @@ void main() {
       hasKnownHealth: false,
     );
     await fixture.pump(tester, locale: const Locale('pl'), textScale: 1);
-    expect(find.text('WOJOWNIK'), findsOneWidget);
+    expect(find.text('Wojownik'), findsOneWidget);
     expect(find.text('Ruch 6/6'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

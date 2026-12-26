@@ -1,6 +1,7 @@
 import 'package:aonw_flutter/design_system/widgets/aonw_toolbar_button.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_selection_action_strip.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,6 +18,34 @@ void main() {
       await (FontLoader(font.$1)..addFont(rootBundle.load(font.$2))).load();
     }
   });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('map order card at ${scale}x', (tester) async {
+      final fixture = SelectionToolbarFixture(
+        ToolbarSelectionSample.soldier,
+        canHeal: false,
+        unitName: 'Warrior',
+      );
+      await fixture.pump(
+        tester,
+        hasMenu: true,
+        locale: const Locale('pl'),
+        textScale: scale,
+      );
+      expect(find.byKey(const ValueKey('map-order-card')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('end-turn')).hitTestable(),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await expectLater(
+        find.byKey(const ValueKey('selection-toolbar-golden')),
+        matchesGoldenFile(
+          'goldens/order_card_phone_pl_${(scale * 100).round()}.png',
+        ),
+      );
+    });
+  }
 
   for (final sample in [
     (
@@ -91,6 +120,30 @@ void main() {
       );
     });
   }
+
+  testWidgets('large landscape text keeps movement and health visible', (
+    tester,
+  ) async {
+    final fixture = SelectionToolbarFixture(
+      ToolbarSelectionSample.soldier,
+      selectedHealth: (10, 10),
+      unitName: 'Warrior',
+    );
+    await fixture.pump(
+      tester,
+      size: const Size(667, 375),
+      hasMenu: true,
+      locale: const Locale('pl'),
+      textScale: 2,
+    );
+    final summary = find.byKey(const ValueKey('map-selection-subtitle'));
+    expect(tester.widget<Text>(summary).data, contains('10/10'));
+    expect(
+      tester.renderObject<RenderParagraph>(summary).didExceedMaxLines,
+      isFalse,
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
 
 void _expectStandardGeometry(WidgetTester tester, Size viewport) {

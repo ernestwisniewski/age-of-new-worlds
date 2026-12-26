@@ -904,6 +904,12 @@ class AonwLocalizationsFr extends AonwLocalizations {
       'Si vous quittez sans enregistrer, vous perdrez les modifications depuis la dernière sauvegarde.';
 
   @override
+  String get gameMenuTitle => 'Menu du jeu';
+
+  @override
+  String get mapLayersTitle => 'Couches de la carte';
+
+  @override
   String get backToMenu => 'Retour au menu principal';
 
   @override
@@ -3926,6 +3932,9 @@ class AonwLocalizationsFr extends AonwLocalizations {
   }
 
   @override
+  String get moreUnitActions => 'Plus';
+
+  @override
   String unitSelectionMovementHpSubtitle(String movement, int hp, int maxHp) {
     return 'Déplacer $movement • HP $hp/$maxHp';
   }
@@ -4311,7 +4320,7 @@ class AonwLocalizationsFr extends AonwLocalizations {
     String _temp0 = intl.Intl.selectLogic(key, {
       'selection': 'Votre sélection',
       'resources': 'Ressources et objectifs',
-      'menu': 'Menu de jeu',
+      'menu': 'Menu du jeu',
       'orders': 'Ordres des unités',
       'research': 'Recherche',
       'city': 'Villes et production',
@@ -4330,7 +4339,7 @@ class AonwLocalizationsFr extends AonwLocalizations {
       'resources':
           'Ouvrez une ressource dans la barre supérieure pour consulter son détail. Le panneau des objectifs affiche les conditions de victoire et votre progression.',
       'menu':
-          'Le menu latéral ouvre les paramètres, les objectifs, la diplomatie, la recherche et votre empire. Vous pouvez aussi y sauvegarder une partie locale.',
+          'Le menu en haut à gauche permet de sauvegarder une partie locale et d’accéder à la diplomatie, aux couches de la carte et aux paramètres. Les icônes à gauche ouvrent les objectifs, la recherche et votre empire.',
       'orders':
           'Choisissez une case pour voir le trajet. Sélectionnez à nouveau la même case ou confirmez le déplacement pour avancer. Utilisez Annuler ou Échap pour fermer l’aperçu.',
       'research':

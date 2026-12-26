@@ -198,16 +198,17 @@ final class _EndTurnActionState extends State<_EndTurnAction>
         MediaQuery.sizeOf(context).width < 360 ||
         (136 + (showMenu ? 50 : 0)) * scale > constraints.maxWidth;
     final visual = _EndTurnVisual.resolve(context, widget, mode);
+    final card = MapBottomDockLayout.of(context)?.card == true;
+    final width = card
+        ? constraints.maxWidth -
+              (showMenu ? _EndTurnActionMenu.cardWidth(scale) : 0)
+        : _commandWidth(constraints.maxWidth, compact, scale, showMenu);
     final content = Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _mainSegment(
-          visual,
-          compact,
-          _commandWidth(constraints.maxWidth, compact, scale, showMenu),
-          showMenu,
-        ),
+        // The previous animated width can exceed the new dock on rotation.
+        Flexible(child: _mainSegment(visual, compact, width, showMenu)),
         if (showMenu)
           _EndTurnActionMenu(
             compact: compact,
@@ -222,18 +223,36 @@ final class _EndTurnActionState extends State<_EndTurnAction>
           ),
       ],
     );
+    return _commandFrame(visual, mode, content, showMenu, card);
+  }
+
+  Widget _commandFrame(
+    _EndTurnVisual visual,
+    _EndTurnMode mode,
+    Widget content,
+    bool showMenu,
+    bool card,
+  ) {
     return AnimatedOpacity(
       duration: _duration,
       opacity: mode == _EndTurnMode.waiting ? 0.62 : 1,
-      child: _EndTurnBorder(
-        visual: visual,
-        paintShadow:
-            mode != _EndTurnMode.waiting &&
-            !(showMenu && AonwHudFrame.reservesMenu(context)),
-        focused: _focused,
-        pulse: _pulse,
-        child: content,
-      ),
+      child: card && showMenu
+          ? DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: _focused ? Border.all(color: AonwMapStyle.gold) : null,
+              ),
+              child: content,
+            )
+          : _EndTurnBorder(
+              visual: visual,
+              paintShadow:
+                  mode != _EndTurnMode.waiting &&
+                  !(showMenu && AonwHudFrame.reservesMenu(context)),
+              focused: _focused,
+              pulse: _pulse,
+              child: content,
+            ),
     );
   }
 

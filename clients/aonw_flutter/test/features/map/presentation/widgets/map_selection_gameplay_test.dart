@@ -69,10 +69,17 @@ void main() {
         findsOneWidget,
       );
     }
-    for (final (index, left) in [17.0, 111.0, 205.0, 293.0].indexed) {
+    final dock = tester.getRect(find.byKey(const ValueKey('map-bottom-dock')));
+    final summary = tester.getRect(
+      find.byKey(const ValueKey('map-selection-context')),
+    );
+    expect(dock.left, 12);
+    expect(dock.right, 378);
+    expect(dock.bottom, 832);
+    for (var index = 0; index < 4; index++) {
       expect(
         tester.getRect(buttons.at(index)),
-        Rect.fromLTWH(left, 648, 80, 64),
+        Rect.fromLTWH(26 + index * 86.5, summary.bottom + 8, 78.5, 64),
       );
     }
     expect(tester.widget<AonwToolbarButton>(buttons.at(1)).onPressed, isNull);

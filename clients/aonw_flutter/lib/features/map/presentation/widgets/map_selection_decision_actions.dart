@@ -48,7 +48,7 @@ Widget _selectionCancel(
       ? context.aonwL10n.combatCancelAttack
       : MaterialLocalizations.of(context).cancelButtonLabel,
   icon: AonwToolbarIconData.close,
-  danger: true,
+  danger: interaction.attackTargeting != null,
   selected: interaction.attackTargeting != null,
   showLabel: interaction.attackTargeting != null,
   onPressed: controller.canCancelInteraction

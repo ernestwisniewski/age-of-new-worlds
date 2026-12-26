@@ -78,8 +78,8 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
 
   @override
   Widget build(BuildContext context) {
-    final style = _ToolbarButtonStyle(widget);
     final caption = AonwToolbarCaptions.forIcon(context, widget.icon);
+    final style = _ToolbarButtonStyle(widget, captioned: caption != null);
     return Tooltip(
       message: widget.tooltip,
       child: Semantics(
@@ -197,6 +197,7 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
               color: widget.selected || widget.danger
                   ? style.foreground
                   : AonwColorTokens.textPrimary,
+              fontSize: 13.5,
               height: 1.15,
             ),
           ),
@@ -237,7 +238,9 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
 }
 
 final class _ToolbarButtonStyle {
-  const _ToolbarButtonStyle(this.button);
+  const _ToolbarButtonStyle(this.button, {required this.captioned});
+
+  final bool captioned;
 
   final AonwToolbarButton button;
 
@@ -257,6 +260,9 @@ final class _ToolbarButtonStyle {
   }
 
   Color get foreground {
+    if (captioned) {
+      return button.selected ? AonwColorTokens.background : AonwMapStyle.muted;
+    }
     if (button.danger) return Colors.black;
     if (button.filled && button.onPressed == null) {
       return AonwColorTokens.textSecondary;
@@ -310,26 +316,52 @@ final class _ToolbarButtonStyle {
       ? 7
       : 4;
 
-  BoxDecoration decoration({required bool focused}) => BoxDecoration(
-    color: fill,
-    borderRadius: BorderRadius.circular(AonwRadii.chip),
-    border: Border.all(
-      color: focused ? AonwColorTokens.textBright : borderColor,
-      width: focused ? 2 : _borderWidth,
-    ),
-    boxShadow: [
-      BoxShadow(
-        color: Colors.black.withAlpha(_raised ? 115 : 80),
-        blurRadius: _shadowBlur,
-        offset: Offset(0, _shadowOffset),
+  BoxDecoration decoration({required bool focused}) {
+    if (captioned ||
+        (button.filled && button.icon == AonwToolbarIconData.foundCity)) {
+      return _cardDecoration(focused);
+    }
+    return _floatingDecoration(focused);
+  }
+
+  BoxDecoration _cardDecoration(bool focused) {
+    final primary = button.selected || button.filled;
+    return BoxDecoration(
+      color: primary ? AonwMapStyle.gold : AonwMapStyle.subtle,
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(
+        color: focused
+            ? AonwColorTokens.textBright
+            : primary
+            ? AonwMapStyle.gold
+            : AonwMapStyle.line,
+        width: focused ? 2 : 1,
       ),
-      if (_highlighted && button.onPressed != null && !button.danger)
+    );
+  }
+
+  BoxDecoration _floatingDecoration(bool focused) {
+    return BoxDecoration(
+      color: fill,
+      borderRadius: BorderRadius.circular(AonwRadii.chip),
+      border: Border.all(
+        color: focused ? AonwColorTokens.textBright : borderColor,
+        width: focused ? 2 : _borderWidth,
+      ),
+      boxShadow: [
         BoxShadow(
-          color: accent.withAlpha(button.selected ? 90 : 78),
+          color: Colors.black.withAlpha(_raised ? 115 : 80),
           blurRadius: _shadowBlur,
+          offset: Offset(0, _shadowOffset),
         ),
-    ],
-  );
+        if (_highlighted && button.onPressed != null && !button.danger)
+          BoxShadow(
+            color: accent.withAlpha(button.selected ? 90 : 78),
+            blurRadius: _shadowBlur,
+          ),
+      ],
+    );
+  }
 }
 
 final class _ToolbarButtonBadge extends StatelessWidget {

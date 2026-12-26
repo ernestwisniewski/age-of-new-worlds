@@ -892,6 +892,12 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'Changes since the last save will be lost if you exit without saving.';
 
   @override
+  String get gameMenuTitle => 'Game menu';
+
+  @override
+  String get mapLayersTitle => 'Map layers';
+
+  @override
   String get backToMenu => 'Back to main menu';
 
   @override
@@ -3804,6 +3810,9 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String get moreUnitActions => 'More';
+
+  @override
   String unitSelectionMovementHpSubtitle(String movement, int hp, int maxHp) {
     return 'Move $movement • HP $hp/$maxHp';
   }
@@ -4205,7 +4214,7 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'resources':
           'Open a resource in the top bar to inspect its breakdown. The goals panel shows the victory conditions and your current progress.',
       'menu':
-          'Use the side menu to open settings, goals, diplomacy, research and your empire. You can save a local game from here.',
+          'Use the top-left menu to save a local game, open diplomacy, change map layers or adjust settings. The icons on the left open goals, research and your empire.',
       'orders':
           'Choose a tile to preview the route. Select it again or use Confirm move to start moving. To cancel the preview, use Cancel or Esc.',
       'research':

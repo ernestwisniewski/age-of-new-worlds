@@ -43,22 +43,20 @@ final class _SaveAction extends StatelessWidget {
         localSave.inFlight ||
         localAiTurn.blocksGameplay ||
         localHandoff.blocksGameplay;
-    final icon = Icon(
-      localSave.inFlight ? Icons.hourglass_top : Icons.save_outlined,
-    );
+    final icon = localSave.inFlight ? Icons.hourglass_top : Icons.save_outlined;
     if (!labeled) {
       return AonwHudIconButton(
         key: const ValueKey('save-game'),
         tooltip: label,
         onPressed: blocked ? null : onSave,
-        icon: icon,
+        icon: Icon(icon),
       );
     }
-    return OutlinedButton.icon(
+    return mapMenuRow(
       key: const ValueKey('save-game'),
       onPressed: blocked ? null : onSave,
       icon: icon,
-      label: Text(label),
+      label: label,
     );
   }
 }

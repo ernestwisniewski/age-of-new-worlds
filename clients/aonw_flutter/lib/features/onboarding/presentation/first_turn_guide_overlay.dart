@@ -75,18 +75,12 @@ final class FirstTurnGuideOverlay extends StatelessWidget {
         child: FirstTurnGuideCallout(progress: progress, onChanged: update),
       );
     }
-    return _hints(
-      context,
-      state,
-      progress.status == FirstTurnGuideStatus.minimized,
-      () => update(progress.restore()),
-    );
+    return _hints(context, state, () => update(progress.restore()));
   }
 
   Widget _hints(
     BuildContext context,
     GameSessionReady state,
-    bool minimized,
     VoidCallback restore,
   ) {
     final actor = state.recipient.actorPlayerId;
@@ -97,7 +91,6 @@ final class FirstTurnGuideOverlay extends StatelessWidget {
         settings: settings,
         buttonSlot: hintSlot,
         mode: MapHintMode.forSession(state),
-        tutorialMinimized: minimized,
         onTutorial: restore,
       );
     }
@@ -134,9 +127,11 @@ final class _MovementTip extends StatelessWidget {
   Widget build(BuildContext context) {
     // At large type sizes the selection dock can grow beyond half the map.
     // Keep the central unit clear and leave the instruction in Help.
-    final height = MediaQuery.sizeOf(context).height;
-    if (height < 540 ||
-        (height < 720 && MediaQuery.textScalerOf(context).scale(14) >= 21)) {
+    final height =
+        MediaQuery.sizeOf(context).height -
+        MediaQuery.paddingOf(context).vertical;
+    final scale = MediaQuery.textScalerOf(context).scale(15) / 15;
+    if (height < 540 || (scale > 1 && height < 500 * scale)) {
       return const SizedBox.shrink();
     }
     return IgnorePointer(
@@ -164,7 +159,7 @@ final class _MovementTip extends StatelessWidget {
               child: Text(
                 context.aonwL10n.firstTurnMovementTip,
                 style: AonwTextStyles.body.copyWith(
-                  fontSize: 14,
+                  fontSize: 15,
                   color: AonwColorTokens.textPrimary,
                 ),
               ),

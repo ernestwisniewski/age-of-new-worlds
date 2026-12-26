@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../design_system/widgets/aonw_modal_heading.dart';
 import '../../../design_system/widgets/aonw_panel.dart';
@@ -125,7 +126,7 @@ final class ObjectiveOverlay extends StatelessWidget {
     final landscape = height < 520 && width > height;
     final portrait = width < 520 && height >= width;
     final margin = width < 700 || landscape ? 8.0 : 10.0;
-    final left = safe.left + margin * 2 + AonwHudSideMenuLayout.railExtent;
+    final left = AonwHudSideMenuLayout.panelLeft(context);
     final top = AonwHudSideMenuLayout.panelTop(context);
     final preferred = portrait
         ? 286.0
@@ -168,11 +169,15 @@ final class ObjectiveOverlay extends StatelessWidget {
         key: const ValueKey('open-objectives'),
         tooltip: signal.tooltip,
         badgeTone: signal.tone,
-        badgeLabel: signal.label,
+        badgeLabel:
+            AonwHudFrame.reservesMenu(context) &&
+                signal.tone == AonwHudBadgeTone.count
+            ? null
+            : signal.label,
         onPressed: onOpenChanged == null ? null : () => onOpenChanged!(!open),
         active: open,
         icon: const Icon(Icons.flag),
-        mapIcon: AonwToolbarIconData.checkCircle,
+        mapIcon: AonwToolbarIconData.flag,
       ),
     );
   }

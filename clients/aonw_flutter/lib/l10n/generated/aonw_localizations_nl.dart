@@ -899,6 +899,12 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'Als je afsluit zonder op te slaan, verlies je de wijzigingen sinds de laatste opslag.';
 
   @override
+  String get gameMenuTitle => 'Spelmenu';
+
+  @override
+  String get mapLayersTitle => 'Kaartlagen';
+
+  @override
   String get backToMenu => 'Terug naar het hoofdmenu';
 
   @override
@@ -3901,6 +3907,9 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String get moreUnitActions => 'Meer';
+
+  @override
   String unitSelectionMovementHpSubtitle(String movement, int hp, int maxHp) {
     return '$movement verplaatsen • HP $hp/$maxHp';
   }
@@ -4305,7 +4314,7 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'resources':
           'Open een grondstof in de bovenbalk om de uitsplitsing te bekijken. Het doelenpaneel toont de overwinningsvoorwaarden en je huidige voortgang.',
       'menu':
-          'Het zijmenu opent instellingen, doelen, diplomatie, onderzoek en je rijk. Je kunt hier ook een lokaal spel opslaan.',
+          'In het menu linksboven kun je een lokaal spel opslaan en diplomatie, kaartlagen en instellingen openen. Met de pictogrammen links open je doelen, onderzoek en je rijk.',
       'orders':
           'Kies een vak om de route te bekijken. Kies het nogmaals of bevestig de verplaatsing om te vertrekken. Sluit het voorbeeld met Annuleren of Esc.',
       'research':
