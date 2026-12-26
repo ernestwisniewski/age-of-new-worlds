@@ -242,6 +242,9 @@ List<Widget> _logisticsButtons(
                 )),
                 onPressed: enabled ? () => onAction(action) : null,
                 icon: _logisticsToolbarIcon(action),
+                label: action is AutoExploreActionView
+                    ? l10n.selectionAction('explore')
+                    : null,
                 color: action is AutoExploreActionView
                     ? AonwColorTokens.info
                     : AonwColorTokens.brand,

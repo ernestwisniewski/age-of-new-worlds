@@ -3,6 +3,7 @@ part of 'map_selection_overlay.dart';
 enum _SelectionDecision { founding, worker, combat, attack, movement }
 
 ({Widget? confirmation, Widget? cancel})? _selectionActions(
+  BuildContext context,
   MapInteractionState interaction,
   MapPresentationController controller,
 ) {
@@ -11,14 +12,20 @@ enum _SelectionDecision { founding, worker, combat, attack, movement }
   }
   final decision = _selectionDecision(interaction);
   if (decision == null) return null;
+  final cancel = decision == _SelectionDecision.founding
+      ? null
+      : _selectionCancel(context, interaction, controller);
+  final mapCancel = AonwHudFrame.reservesMenu(context) ? cancel : null;
+  final confirmation = _selectionConfirmation(
+    decision,
+    interaction,
+    controller,
+    mapCancel,
+  );
+  // Targeting without a preview still needs its own exit in the toolbar.
   return (
-    confirmation: _selectionConfirmation(decision, interaction, controller),
-    cancel: decision == _SelectionDecision.founding
-        ? null
-        : Builder(
-            builder: (context) =>
-                _selectionCancel(context, interaction, controller),
-          ),
+    confirmation: confirmation,
+    cancel: confirmation == null || mapCancel == null ? cancel : null,
   );
 }
 
@@ -40,26 +47,41 @@ Widget _selectionCancel(
   BuildContext context,
   MapInteractionState interaction,
   MapPresentationController controller,
-) => AonwToolbarButton(
-  key: interaction.attackTargeting != null
+) {
+  final attack = interaction.attackTargeting != null;
+  final key = attack
       ? const ValueKey('cancel-attack-targeting')
-      : const ValueKey('cancel-map-decision'),
-  tooltip: interaction.attackTargeting != null
-      ? context.aonwL10n.combatCancelAttack
-      : MaterialLocalizations.of(context).cancelButtonLabel,
-  icon: AonwToolbarIconData.close,
-  danger: interaction.attackTargeting != null,
-  selected: interaction.attackTargeting != null,
-  showLabel: interaction.attackTargeting != null,
-  onPressed: controller.canCancelInteraction
+      : const ValueKey('cancel-map-decision');
+  final cancel = controller.canCancelInteraction
       ? controller.cancelInteraction
-      : null,
-);
+      : null;
+  if (AonwHudFrame.reservesMenu(context)) {
+    return AonwMapDecision.cancelButton(
+      key: key,
+      label: attack
+          ? context.aonwL10n.combatCancelAttack
+          : context.aonwL10n.cancelDialog,
+      onPressed: cancel,
+    );
+  }
+  return AonwToolbarButton(
+    key: key,
+    tooltip: attack
+        ? context.aonwL10n.combatCancelAttack
+        : MaterialLocalizations.of(context).cancelButtonLabel,
+    icon: AonwToolbarIconData.close,
+    danger: attack,
+    selected: attack,
+    showLabel: attack,
+    onPressed: cancel,
+  );
+}
 
 Widget? _selectionConfirmation(
   _SelectionDecision decision,
   MapInteractionState interaction,
   MapPresentationController controller,
+  Widget? mapCancel,
 ) {
   if (decision == _SelectionDecision.movement && interaction.route == null) {
     return null;
@@ -74,6 +96,7 @@ Widget? _selectionConfirmation(
     decision: decision,
     interaction: interaction,
     controller: controller,
+    mapCancel: mapCancel,
   );
 }
 
@@ -84,12 +107,14 @@ final class _SelectionDecisionActions extends StatelessWidget {
     required this.decision,
     required this.interaction,
     required this.controller,
+    required this.mapCancel,
     super.key,
   });
 
   final _SelectionDecision decision;
   final MapInteractionState interaction;
   final MapPresentationController controller;
+  final Widget? mapCancel;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -111,22 +136,40 @@ final class _SelectionDecisionActions extends StatelessWidget {
       _SelectionDecision.worker => WorkerImprovementConfirmation(
         state: interaction.worker!,
         enabled: enabled,
+        mapCancel: mapCancel,
         onAction: controller.executeWorkerAction,
       ),
       _SelectionDecision.combat => CombatConfirmation(
         state: interaction.combat!,
         enabled: controller.canConfirmCombat,
+        mapCancel: mapCancel,
         onConfirm: controller.confirmCombat,
       ),
-      _SelectionDecision.movement =>
-        interaction.route == null
-            ? const SizedBox.shrink()
-            : AonwButton(
-                key: const ValueKey('confirm-move'),
-                onPressed: enabled ? controller.confirmMove : null,
-                icon: const Icon(Icons.directions_walk),
-                label: context.aonwL10n.confirmMove,
-              ),
+      _SelectionDecision.movement => _move(context, enabled),
     };
+  }
+
+  Widget _move(BuildContext context, bool enabled) {
+    if (interaction.route == null) return const SizedBox.shrink();
+    const key = ValueKey('confirm-move');
+    final label = context.aonwL10n.confirmMove;
+    final confirm = enabled ? controller.confirmMove : null;
+    final cancel = mapCancel;
+    if (cancel == null) {
+      return AonwButton(
+        key: key,
+        onPressed: confirm,
+        icon: const Icon(Icons.directions_walk),
+        label: label,
+      );
+    }
+    return AonwMapDecision(
+      cancel: cancel,
+      confirm: AonwMapDecision.confirmButton(
+        key: key,
+        label: label,
+        onPressed: confirm,
+      ),
+    );
   }
 }

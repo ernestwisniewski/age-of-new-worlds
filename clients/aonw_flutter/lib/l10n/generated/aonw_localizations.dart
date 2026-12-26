@@ -3535,6 +3535,12 @@ abstract class AonwLocalizations {
   /// **'Move {movement}'**
   String unitSelectionMovementSubtitle(String movement);
 
+  /// Short captions for map selection commands. The tooltip provides details and availability.
+  ///
+  /// In en, this message translates to:
+  /// **'{action, select, production{Production} economy{Economy} buildings{Buildings} artifacts{Artifacts} objectives{Goals} tiles{Work tiles} expand{Expand} improve{Improve} road{Road} assign{Assign} automate{Auto work} explore{Explore} trade{Trade} travel{Travel} stop{Stop} excavate{Dig} store{Store} units{Units} undoSkip{Undo skip} other{{action}}}'**
+  String selectionAction(String action);
+
   /// No description provided for @moreUnitActions.
   ///
   /// In en, this message translates to:

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../../design_system/widgets/aonw_modal_heading.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../../design_system/widgets/aonw_toolbar_button.dart';
@@ -71,10 +72,22 @@ final class CitySelectionPanel extends StatelessWidget {
   }) {
     final inspection = state.inspection;
     if (inspection == null) return const [];
+    final management = _CityManagementControls(
+      mode: state.managementMode,
+      expansionAvailable: inspection.expansion.candidates.isNotEmpty,
+      enabled: enabled && !state.commandPending,
+      onStart: onStartManagement,
+      onCancel: onCancelManagement,
+    ).toolbarActions(context);
+    if (state.managementMode != null && AonwHudFrame.reservesMenu(context)) {
+      return management;
+    }
+    final l10n = context.aonwL10n;
     return [
       if (onOpenEconomy != null)
         AonwToolbarButton(
           key: const ValueKey('open-city-economy'),
+          label: l10n.selectionAction('economy'),
           tooltip: CityEconomyCopy.of(context).text(CityEconomyText.title),
           icon: AonwToolbarIconData.stats,
           onPressed: onOpenEconomy,
@@ -82,6 +95,7 @@ final class CitySelectionPanel extends StatelessWidget {
       if (onOpenStructures != null)
         AonwToolbarButton(
           key: const ValueKey('open-city-structures'),
+          label: l10n.selectionAction('buildings'),
           tooltip: CityCopy.of(context).text(CityText.completedStructures),
           icon: AonwToolbarIconData.city,
           onPressed: onOpenStructures,
@@ -89,6 +103,7 @@ final class CitySelectionPanel extends StatelessWidget {
       if (onOpenArtifacts != null)
         AonwToolbarButton(
           key: const ValueKey('open-city-artifacts'),
+          label: l10n.selectionAction('artifacts'),
           tooltip: context.aonwL10n.cityStoredArtifacts,
           icon: AonwToolbarIconData.artifact,
           onPressed: onOpenArtifacts,
@@ -96,17 +111,12 @@ final class CitySelectionPanel extends StatelessWidget {
       if (onOpenObjectives != null)
         AonwToolbarButton(
           key: const ValueKey('open-city-objectives'),
+          label: l10n.selectionAction('objectives'),
           tooltip: context.aonwL10n.objectivesTitle,
           icon: AonwToolbarIconData.flag,
           onPressed: onOpenObjectives,
         ),
-      ..._CityManagementControls(
-        mode: state.managementMode,
-        expansionAvailable: inspection.expansion.candidates.isNotEmpty,
-        enabled: enabled && !state.commandPending,
-        onStart: onStartManagement,
-        onCancel: onCancelManagement,
-      ).toolbarActions(context),
+      ...management,
     ];
   }
 
@@ -383,12 +393,14 @@ final class _CityManagementControls extends StatelessWidget {
     return [
       AonwToolbarButton(
         key: const ValueKey('start-worked-hex-management'),
+        label: context.aonwL10n.selectionAction('tiles'),
         tooltip: copy.text(CityText.workedHexSelect),
         icon: AonwToolbarIconData.workedHexes,
         onPressed: _startWorkedHexes,
       ),
       AonwToolbarButton(
         key: const ValueKey('start-expansion-management'),
+        label: context.aonwL10n.selectionAction('expand'),
         tooltip: copy.text(CityText.expansionSelect),
         icon: AonwToolbarIconData.growth,
         onPressed: _startExpansion,

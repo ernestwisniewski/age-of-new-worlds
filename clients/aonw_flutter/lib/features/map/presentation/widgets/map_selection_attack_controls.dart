@@ -18,6 +18,7 @@ extension _MapSelectionAttackControls on _MapSelectionPanel {
     return [
       AonwToolbarButton(
         key: const ValueKey('unit-attack-targeting'),
+        label: label,
         tooltip: tooltip,
         icon: AonwToolbarIconData.attack,
         color: AonwColorTokens.danger,

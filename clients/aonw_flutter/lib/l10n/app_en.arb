@@ -1093,6 +1093,13 @@
   },
   "unitSelectionMovementSubtitle": "Move {movement}",
   "@unitSelectionMovementSubtitle": {"placeholders": {"movement": {"type": "String"}}},
+  "selectionAction": "{action, select, production{Production} economy{Economy} buildings{Buildings} artifacts{Artifacts} objectives{Goals} tiles{Work tiles} expand{Expand} improve{Improve} road{Road} assign{Assign} automate{Auto work} explore{Explore} trade{Trade} travel{Travel} stop{Stop} excavate{Dig} store{Store} units{Units} undoSkip{Undo skip} other{{action}}}",
+  "@selectionAction": {
+    "description": "Short captions for map selection commands. The tooltip provides details and availability.",
+    "placeholders": {
+      "action": {"type": "String"}
+    }
+  },
   "moreUnitActions": "More",
   "unitSelectionMovementHpSubtitle": "Move {movement} • HP {hp}/{maxHp}",
   "@unitSelectionMovementHpSubtitle": {"placeholders": {"movement": {"type": "String"}, "hp": {"type": "int"}, "maxHp": {"type": "int"}}},

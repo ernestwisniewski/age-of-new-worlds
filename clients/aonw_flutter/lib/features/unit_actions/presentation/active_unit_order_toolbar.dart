@@ -61,9 +61,13 @@ Widget _skipButton(
   final rejection = skipped
       ? options?.cancelRejectionCode
       : options?.skipRejectionCode;
+  final label = skipped
+      ? l10n.selectionAction('undoSkip')
+      : l10n.unitActionLabel('skip');
   return AonwToolbarButton(
     key: const ValueKey(('unit-action', 'skip')),
-    tooltip: _withBlocker(l10n, l10n.unitActionLabel('skip'), rejection?.name),
+    label: label,
+    tooltip: _withBlocker(l10n, label, rejection?.name),
     icon: AonwToolbarIconData.skipTurn,
     selected: skipped,
     danger: skipped,
@@ -82,13 +86,11 @@ Widget _fortifyButton(
   ValueChanged<UnitActionKindView> onAction,
 ) {
   final healing = options?.canHeal ?? false;
+  final label = l10n.unitActionLabel(healing ? 'heal' : 'fortify');
   return AonwToolbarButton(
     key: const ValueKey(('unit-action', 'fortify')),
-    tooltip: _withBlocker(
-      l10n,
-      l10n.unitActionLabel(healing ? 'heal' : 'fortify'),
-      options?.fortifyRejectionCode?.name,
-    ),
+    label: label,
+    tooltip: _withBlocker(l10n, label, options?.fortifyRejectionCode?.name),
     icon: healing ? AonwToolbarIconData.heartPlus : AonwToolbarIconData.defense,
     onPressed: enabled && options?.canFortify == true
         ? () => onAction(UnitActionKindView.fortify)

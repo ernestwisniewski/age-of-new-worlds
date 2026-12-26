@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -7,6 +8,8 @@ import '../../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../../../design_system/widgets/aonw_toolbar_button.dart';
 import '../../../../l10n/l10n.dart';
 import 'map_bottom_dock.dart';
+
+part 'map_selection_command_grid.dart';
 
 final class MapSelectionActionStrip extends StatelessWidget {
   const MapSelectionActionStrip({
@@ -53,40 +56,23 @@ final class _SelectionActionStripBodyState
     if (card &&
         groups.length > 1 &&
         primary is AonwToolbarButton &&
-        primary.icon == AonwToolbarIconData.foundCity &&
-        MediaQuery.sizeOf(context).height >= 600) {
+        primary.icon == AonwToolbarIconData.foundCity) {
       return _settler(primary, groups.skip(1).toList());
     }
-    final content = _strip(groups);
-    final l10n = context.aonwL10n;
-    final labels = {
-      AonwToolbarIconData.move: l10n.moveTargeting,
-      AonwToolbarIconData.attack: l10n.combatAttackAction,
-      AonwToolbarIconData.skipTurn: l10n.unitActionLabel('skip'),
-      AonwToolbarIconData.defense: l10n.unitActionLabel('fortify'),
-      AonwToolbarIconData.heartPlus: l10n.unitActionLabel('heal'),
-    };
-    if (!_showCaptions(context, groups, labels)) {
-      return SizedBox(height: AonwSizes.minimumInteractive, child: content);
+    if (AonwHudFrame.reservesMenu(context)) {
+      return _commands(groups);
     }
-    if (card) {
-      return AonwToolbarCaptions(
-        labels: labels,
-        child: Row(
-          key: const ValueKey('map-selection-action-scroll'),
-          spacing: 8,
-          children: [
-            for (final action in groups.expand((group) => group))
-              Expanded(child: action),
-          ],
-        ),
-      );
-    }
-    return AonwToolbarCaptions(
-      labels: labels,
-      child: SizedBox(height: AonwToolbarCaptions.size.height, child: content),
+    return SizedBox(
+      height: AonwSizes.minimumInteractive,
+      child: _strip(groups),
     );
   }
+
+  Widget _commands(List<List<Widget>> groups, {bool secondary = false}) =>
+      _SelectionCommandGrid(
+        actions: groups.expand((group) => group).toList(),
+        secondary: secondary,
+      );
 
   Widget _settler(Widget primary, List<List<Widget>> other) {
     final label = context.aonwL10n.moreUnitActions;
@@ -136,32 +122,9 @@ final class _SelectionActionStripBodyState
             ),
           ],
         ),
-        if (_more)
-          SizedBox(height: AonwSizes.minimumInteractive, child: _strip(other)),
+        if (_more) _commands(other, secondary: true),
       ],
     );
-  }
-
-  bool _showCaptions(
-    BuildContext context,
-    List<List<Widget>> groups,
-    Map<AonwToolbarIconData, String> labels,
-  ) {
-    final screen = MediaQuery.sizeOf(context);
-    if (screen.width < 340 ||
-        screen.height < 630 ||
-        MediaQuery.textScalerOf(context).scale(12) > 15 ||
-        !AonwHudFrame.reservesMenu(context)) {
-      return false;
-    }
-    final actions = groups.expand((group) => group);
-    return actions.length <= 4 &&
-        actions.every(
-          (action) =>
-              action is AonwToolbarButton &&
-              !action.danger &&
-              labels.containsKey(action.icon),
-        );
   }
 
   Widget _strip(List<List<Widget>> groups) => Align(
@@ -190,27 +153,30 @@ final class _SelectionActionStripBodyState
   List<Widget> _actions(List<Widget> actions) => [
     for (var index = 0; index < actions.length; index++) ...[
       if (index > 0) const SizedBox(width: AonwSpacing.sm),
-      Builder(
-        builder: (context) => Focus(
-          canRequestFocus: false,
-          skipTraversal: true,
-          onFocusChange: (focused) {
-            if (focused) {
-              unawaited(
-                Scrollable.ensureVisible(
-                  context,
-                  alignment: 0.5,
-                  duration: AonwMotion.snap,
-                ),
-              );
-            }
-          },
-          child: actions[index],
-        ),
-      ),
+      _focusableAction(actions[index]),
     ],
   ];
 }
+
+Widget _focusableAction(Widget action) => Builder(
+  builder: (context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    onFocusChange: (focused) {
+      if (!focused) return;
+      unawaited(
+        Scrollable.ensureVisible(
+          context,
+          alignment: .5,
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AonwMotion.snap,
+        ),
+      );
+    },
+    child: action,
+  ),
+);
 
 final class _ActionGroupSeparator extends StatelessWidget {
   const _ActionGroupSeparator();
@@ -224,9 +190,7 @@ final class _ActionGroupSeparator extends StatelessWidget {
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: Colors.white.withAlpha(36),
-            shape: AonwHudFrame.reservesMenu(context)
-                ? const StadiumBorder()
-                : const RoundedRectangleBorder(),
+            shape: const RoundedRectangleBorder(),
           ),
           child: const SizedBox(width: 1, height: 28),
         ),

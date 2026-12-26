@@ -890,6 +890,7 @@
     }
   },
   "unitSelectionMovementSubtitle": "Ruch {movement}",
+  "selectionAction": "{action, select, production{Produkcja} economy{Gospodarka} buildings{Budynki} artifacts{Artefakty} objectives{Cele} tiles{Pola} expand{Rozbuduj} improve{Ulepsz} road{Droga} assign{Przypisz} automate{Automat} explore{Eksploruj} trade{Handel} travel{Podróż} stop{Przerwij} excavate{Wykop} store{Złóż} units{Jednostki} undoSkip{Cofnij} other{{action}}}",
   "moreUnitActions": "Więcej",
   "unitSelectionMovementHpSubtitle": "Ruch {movement}  ·  Życie {hp}/{maxHp}",
   "unitDetailsMovement": "Ruch",

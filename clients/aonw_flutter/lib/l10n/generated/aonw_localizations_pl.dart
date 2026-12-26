@@ -3827,6 +3827,33 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String selectionAction(String action) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'production': 'Produkcja',
+      'economy': 'Gospodarka',
+      'buildings': 'Budynki',
+      'artifacts': 'Artefakty',
+      'objectives': 'Cele',
+      'tiles': 'Pola',
+      'expand': 'Rozbuduj',
+      'improve': 'Ulepsz',
+      'road': 'Droga',
+      'assign': 'Przypisz',
+      'automate': 'Automat',
+      'explore': 'Eksploruj',
+      'trade': 'Handel',
+      'travel': 'Podróż',
+      'stop': 'Przerwij',
+      'excavate': 'Wykop',
+      'store': 'Złóż',
+      'units': 'Jednostki',
+      'undoSkip': 'Cofnij',
+      'other': '$action',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get moreUnitActions => 'Więcej';
 
   @override

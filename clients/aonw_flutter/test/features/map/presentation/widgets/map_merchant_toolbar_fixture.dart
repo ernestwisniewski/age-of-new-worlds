@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:aonw_flutter/design_system/aonw_theme.dart';
 import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
+import 'package:aonw_flutter/design_system/widgets/aonw_hud_frame.dart';
 import 'package:aonw_flutter/features/logistics/application/unit_logistics_session_port.dart';
 import 'package:aonw_flutter/features/logistics/application/unit_logistics_state.dart';
 import 'package:aonw_flutter/features/logistics/read_model/unit_logistics_view.dart';
@@ -162,6 +163,7 @@ final class MerchantToolbarFixture {
     WidgetTester tester, {
     Size size = const Size(390, 844),
     double scale = 1,
+    bool hasMenu = false,
     MapGamepadNavigation? navigation,
   }) async {
     addTearDown(controller.dispose);
@@ -217,12 +219,15 @@ final class MerchantToolbarFixture {
         ),
       ),
     );
+    final hud = hasMenu
+        ? AonwHudFrame(hasMenu: true, hasGuide: false, child: app)
+        : app;
     await tester.pumpWidget(
       RepaintBoundary(
         key: const ValueKey('merchant-toolbar-golden'),
         child: navigation == null
-            ? app
-            : MapGamepadNavigationScope(navigation: navigation, child: app),
+            ? hud
+            : MapGamepadNavigationScope(navigation: navigation, child: hud),
       ),
     );
     controller.selectUnit(unit.id);

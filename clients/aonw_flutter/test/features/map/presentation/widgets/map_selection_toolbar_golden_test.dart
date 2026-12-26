@@ -47,6 +47,27 @@ void main() {
     });
   }
 
+  for (final sample in const [
+    ToolbarSelectionSample.worker,
+    ToolbarSelectionSample.city,
+    ToolbarSelectionSample.hex,
+  ]) {
+    testWidgets('map order card for ${sample.name}', (tester) async {
+      final fixture = SelectionToolbarFixture(sample);
+      await fixture.pump(
+        tester,
+        hasMenu: true,
+        locale: const Locale('pl'),
+        textScale: 1,
+      );
+      expect(tester.takeException(), isNull);
+      await expectLater(
+        find.byKey(const ValueKey('selection-toolbar-golden')),
+        matchesGoldenFile('goldens/order_card_${sample.name}_phone_pl.png'),
+      );
+    });
+  }
+
   for (final sample in [
     (
       name: 'soldier_phone_pl_200',

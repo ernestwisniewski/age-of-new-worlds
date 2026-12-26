@@ -1440,6 +1440,7 @@
     }
   },
   "unitSelectionMovementSubtitle": "Mover {movement}",
+  "selectionAction": "{action, select, production{Producción} economy{Economía} buildings{Edificios} artifacts{Artefactos} objectives{Objetivos} tiles{Casillas} expand{Expandir} improve{Mejorar} road{Camino} assign{Asignar} automate{Auto} explore{Explorar} trade{Comercio} travel{Viajar} stop{Detener} excavate{Excavar} store{Guardar} units{Unidades} undoSkip{Deshacer} other{{action}}}",
   "moreUnitActions": "Más",
   "unitSelectionMovementHpSubtitle": "Mover {movement} • PV {hp}/{maxHp}",
   "unitDetailsMovement": "Movimiento",

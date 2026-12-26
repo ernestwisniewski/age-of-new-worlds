@@ -1,4 +1,5 @@
 import 'package:aonw_flutter/design_system/aonw_theme.dart';
+import 'package:aonw_flutter/features/activity/presentation/activity_notification_host.dart';
 import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
@@ -8,6 +9,7 @@ import 'package:aonw_flutter/features/onboarding/application/first_turn_guide_pr
 import 'package:aonw_flutter/features/turns/read_model/pending_turn_actions_view.dart';
 import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -72,6 +74,34 @@ void main() {
   }
 
   _expandedOrdersTests();
+
+  testWidgets('founding defers activity cards without resetting the inbox', (
+    tester,
+  ) async {
+    final fixture = ConstructionDecisionFixture(founding: true);
+    addTearDown(fixture.controller.dispose);
+    await _pumpScreen(
+      tester,
+      fixture.controller,
+      const Size(320, 568),
+      fullHud: true,
+    );
+    fixture.controller.completeTurnPresentation();
+    await tester.pump();
+    final host = find.byType(ActivityNotificationHost);
+    final inbox = tester.state(host);
+    expect(tester.widget<ActivityNotificationHost>(host).deferDisplay, isFalse);
+
+    await fixture.open(tester);
+    await _toggleTileList(tester);
+    expect(tester.widget<ActivityNotificationHost>(host).blocked, isFalse);
+    expect(tester.widget<ActivityNotificationHost>(host).deferDisplay, isTrue);
+    await tester.tap(_key(fixture.cancelKey));
+    await tester.pumpAndSettle();
+    expect(tester.state(host), same(inbox));
+    expect(tester.widget<ActivityNotificationHost>(host).deferDisplay, isFalse);
+    expect(fixture.session.cityCommandCalls, 0);
+  });
 
   testWidgets(
     'a reopened founding preview ignores old toggle, flag and cancel callbacks',
@@ -211,6 +241,14 @@ void _expandedOrdersTests() {
         );
         controller.selectUnit(unit.id);
         await tester.pumpAndSettle();
+        final label = find.descendant(
+          of: _key('open-city-founding'),
+          matching: find.byType(RichText),
+        );
+        expect(
+          tester.renderObject<RenderParagraph>(label).didExceedMaxLines,
+          isFalse,
+        );
         if (scale <= 1.2) {
           expect(_key('first-turn-movement-tip'), findsOneWidget);
         }

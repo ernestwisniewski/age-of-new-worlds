@@ -30,7 +30,9 @@ final class _SelectionContextSurface extends StatelessWidget {
       heightFactor: 1,
       child: DecoratedBox(
         key: const ValueKey('map-selection-context'),
-        decoration: _decoration(),
+        decoration: AonwHudFrame.reservesMenu(context)
+            ? MapBottomDockLayout.cardDecoration()
+            : _decoration(),
         child: Padding(
           padding: compactCommand == null
               ? const EdgeInsets.symmetric(horizontal: 10)
@@ -111,43 +113,133 @@ final class _SelectionContextLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context).scale(1);
     final extent = 42 + ((scale - 1) * 18).clamp(0.0, 14.0);
-    final fullHud =
-        AonwHudFrame.reservesMenu(context) && !compact && scale <= 1.5;
-    return Tooltip(
-      message: [title, if (subtitle.isNotEmpty) subtitle].join('\n'),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          key: const ValueKey('toggle-selection-details'),
-          onTap: onToggle,
-          borderRadius: BorderRadius.circular(AonwRadii.button),
-          child: Semantics(
-            button: true,
-            expanded: expanded,
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: compact
-                    ? 2
-                    : fullHud
-                    ? 3
-                    : 7,
-              ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: extent),
-                child: _layout(context, extent, fullHud),
-              ),
-            ),
-          ),
+    if (AonwHudFrame.reservesMenu(context)) {
+      return LayoutBuilder(
+        builder: (context, bounds) => _header(context, bounds.maxWidth, extent),
+      );
+    }
+    return _toggle(
+      Padding(
+        padding: EdgeInsets.symmetric(vertical: compact ? 2 : 7),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: extent),
+          child: _legacyLayout(context, extent),
         ),
       ),
     );
   }
 
-  Widget _layout(BuildContext context, double extent, bool fullHud) {
-    final screen = MediaQuery.sizeOf(context);
-    if (MapBottomDockLayout.of(context)?.card == true) {
-      return _cardLine(context, extent);
+  Widget _toggle(Widget child) => Tooltip(
+    message: [title, if (subtitle.isNotEmpty) subtitle].join('\n'),
+    child: Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        key: const ValueKey('toggle-selection-details'),
+        onTap: onToggle,
+        borderRadius: BorderRadius.circular(AonwRadii.button),
+        child: Semantics(button: true, expanded: expanded, child: child),
+      ),
+    ),
+  );
+
+  Widget _header(BuildContext context, double width, double extent) {
+    final card = MapBottomDockLayout.of(context)?.card == true;
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final summary = _summary(
+      extent,
+      card: card,
+      wrapTitle: card && scale <= 1.25,
+    );
+    if (contextActions.isEmpty) return summary;
+    final minimum = MapSelectionContextTokens.minimumWidth(
+      contextActions.length,
+    );
+    final stacked = _stackShortcuts(card, width, minimum, scale);
+    final labelled = stacked || (contextActions.length == 1 && width >= 240);
+    final shortcuts = MapSelectionContextTokens(
+      actions: contextActions,
+      fullHud: true,
+      showLabels: labelled,
+    );
+    if (stacked) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: [summary, shortcuts],
+      );
     }
+    return Row(
+      spacing: 8,
+      children: [
+        Expanded(child: summary),
+        SizedBox(
+          width: labelled ? (width * .45).clamp(minimum, 190) : minimum,
+          child: shortcuts,
+        ),
+      ],
+    );
+  }
+
+  // Keep the command inline in short windows. A card can put both shortcuts
+  // below the title to leave room for enlarged text.
+  bool _stackShortcuts(bool card, double width, double minimum, double scale) =>
+      (card && width < 264 * scale) ||
+      (expanded == null && width < 240) ||
+      width < minimum + AonwSizes.minimumInteractive + 8;
+
+  Widget _summary(
+    double extent, {
+    required bool card,
+    required bool wrapTitle,
+  }) => _toggle(
+    ConstrainedBox(
+      constraints: const BoxConstraints(
+        minHeight: AonwSizes.minimumInteractive,
+      ),
+      child: LayoutBuilder(
+        builder: (context, bounds) => Row(
+          children: [
+            if (leading != null && bounds.maxWidth >= extent + 60) ...[
+              SizedBox.square(dimension: extent, child: leading),
+              SizedBox(width: card ? 10 : 8),
+            ],
+            Expanded(child: _summaryText(card, wrapTitle)),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _summaryText(bool card, bool wrapTitle) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(
+        title,
+        key: const ValueKey('map-selection-summary'),
+        style: card
+            ? AonwMapStyle.title
+            : AonwMapStyle.title.copyWith(fontSize: 15),
+        maxLines: wrapTitle ? 2 : 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      if (subtitle.isNotEmpty)
+        Text(
+          subtitle,
+          key: const ValueKey('map-selection-subtitle'),
+          style: AonwTextStyles.commandLabel.copyWith(
+            color: AonwMapStyle.muted,
+            fontSize: card ? 14 : 12,
+            height: card ? 1.25 : 1.15,
+          ),
+          maxLines: card ? 2 : 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+    ],
+  );
+
+  Widget _legacyLayout(BuildContext context, double extent) {
+    final screen = MediaQuery.sizeOf(context);
     if (contextActions.isNotEmpty &&
         screen.height >= 540 &&
         screen.width < 600 &&
@@ -155,90 +247,15 @@ final class _SelectionContextLine extends StatelessWidget {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _content(extent, fullHud, inline: false),
-          MapSelectionContextTokens(actions: contextActions, fullHud: fullHud),
+          _content(extent, inline: false),
+          MapSelectionContextTokens(actions: contextActions, fullHud: false),
         ],
       );
     }
-    // At large sizes the turn command has its own row. Use that space for
-    // the unit's health and movement instead of splitting it equally.
-    final wideSummary =
-        !compact &&
-        MapBottomDockLayout.isShortLandscape(context) &&
-        AonwHudFrame.reservesMenu(context);
-    return _content(extent, fullHud, summaryFlex: wideSummary ? 2 : 1);
+    return _content(extent);
   }
 
-  Widget _cardLine(BuildContext context, double extent) => LayoutBuilder(
-    builder: (context, constraints) {
-      final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-      final shortcuts = MapSelectionContextTokens(
-        actions: contextActions,
-        fullHud: true,
-      );
-      final stacked =
-          contextActions.isNotEmpty && constraints.maxWidth < 264 * scale;
-      final summary = Row(
-        children: [
-          if (leading case final portrait?) ...[
-            SizedBox.square(dimension: extent, child: portrait),
-            const SizedBox(width: 10),
-          ],
-          _cardTitle(),
-          if (!stacked && contextActions.isNotEmpty) ...[
-            const SizedBox(width: 8),
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: contextActions.length == 1
-                    ? constraints.maxWidth * 0.45
-                    : (constraints.maxWidth * 0.33).clamp(94, 168),
-              ),
-              child: shortcuts,
-            ),
-          ],
-        ],
-      );
-      if (!stacked) return summary;
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [summary, shortcuts],
-      );
-    },
-  );
-
-  Widget _cardTitle() => Expanded(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          title,
-          key: const ValueKey('map-selection-summary'),
-          style: AonwMapStyle.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        if (subtitle.isNotEmpty)
-          Text(
-            subtitle,
-            key: const ValueKey('map-selection-subtitle'),
-            style: AonwTextStyles.commandLabel.copyWith(
-              color: AonwMapStyle.muted,
-              height: 1.25,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-      ],
-    ),
-  );
-
-  Widget _content(
-    double extent,
-    bool fullHud, {
-    bool inline = true,
-    int summaryFlex = 1,
-  }) => Row(
+  Widget _content(double extent, {bool inline = true}) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
       if (leading case final sprite?) ...[
@@ -249,7 +266,6 @@ final class _SelectionContextLine extends StatelessWidget {
         const SizedBox(width: 8),
       ],
       Flexible(
-        flex: summaryFlex,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 340),
           child: Column(
@@ -261,7 +277,6 @@ final class _SelectionContextLine extends StatelessWidget {
                 'map-selection-summary',
                 14,
                 AonwColorTokens.textPrimary,
-                fullHud,
               ),
               if (subtitle.isNotEmpty)
                 _label(
@@ -269,7 +284,6 @@ final class _SelectionContextLine extends StatelessWidget {
                   'map-selection-subtitle',
                   12,
                   AonwColorTokens.textSecondary,
-                  fullHud,
                 ),
             ],
           ),
@@ -282,7 +296,7 @@ final class _SelectionContextLine extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 260),
             child: MapSelectionContextTokens(
               actions: contextActions,
-              fullHud: fullHud,
+              fullHud: false,
             ),
           ),
         ),
@@ -290,13 +304,7 @@ final class _SelectionContextLine extends StatelessWidget {
     ],
   );
 
-  Widget _label(
-    String value,
-    String key,
-    double size,
-    Color color,
-    bool fullHud,
-  ) => Text(
+  Widget _label(String value, String key, double size, Color color) => Text(
     value,
     key: ValueKey(key),
     maxLines: 1,
@@ -305,7 +313,7 @@ final class _SelectionContextLine extends StatelessWidget {
       fontSize: size,
       fontWeight: FontWeight.w700,
       color: color,
-      height: fullHud ? 20 / 14 : 1.15,
+      height: 1.15,
     ),
   );
 }

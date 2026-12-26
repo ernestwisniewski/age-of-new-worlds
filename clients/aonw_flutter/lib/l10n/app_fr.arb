@@ -1440,6 +1440,7 @@
     }
   },
   "unitSelectionMovementSubtitle": "Déplacer {movement}",
+  "selectionAction": "{action, select, production{Production} economy{Économie} buildings{Bâtiments} artifacts{Artefacts} objectives{Objectifs} tiles{Cases} expand{Étendre} improve{Améliorer} road{Route} assign{Affecter} automate{Auto} explore{Explorer} trade{Commerce} travel{Voyager} stop{Arrêter} excavate{Fouiller} store{Stocker} units{Unités} undoSkip{Annuler} other{{action}}}",
   "moreUnitActions": "Plus",
   "unitSelectionMovementHpSubtitle": "Déplacer {movement} • HP {hp}/{maxHp}",
   "unitDetailsMovement": "Mouvement",

@@ -80,6 +80,11 @@ abstract final class MerchantToolbarActions {
         : _tooltip(l10n, label, availability, active);
     return AonwToolbarButton(
       key: ValueKey(('merchant-mode', mode.name)),
+      label: active
+          ? l10n.selectionAction('stop')
+          : l10n.selectionAction(
+              mode == MerchantSelectionMode.tradeRoute ? 'trade' : 'travel',
+            ),
       tooltip: tooltip,
       icon: mode == MerchantSelectionMode.tradeRoute
           ? AonwToolbarIconData.commerce

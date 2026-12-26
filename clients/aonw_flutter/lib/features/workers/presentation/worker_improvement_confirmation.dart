@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../design_system/widgets/aonw_map_decision.dart';
 import '../application/worker_state.dart';
 import '../read_model/worker_view.dart';
 import 'worker_copy.dart';
@@ -12,6 +13,7 @@ final class WorkerImprovementConfirmation extends StatelessWidget {
     required this.onAction,
     this.enabled = true,
     this.readOnly = false,
+    this.mapCancel,
     super.key,
   });
 
@@ -19,6 +21,7 @@ final class WorkerImprovementConfirmation extends StatelessWidget {
   final ValueChanged<WorkerActionView> onAction;
   final bool enabled;
   final bool readOnly;
+  final Widget? mapCancel;
 
   bool get _acceptsInput =>
       enabled && !readOnly && !state.loading && !state.commandPending;
@@ -35,33 +38,45 @@ final class WorkerImprovementConfirmation extends StatelessWidget {
         kind == null ||
         options.unitId != state.unitId ||
         selected == null) {
-      return const SizedBox.shrink();
+      return mapCancel ?? const SizedBox.shrink();
     }
     final copy = WorkerCopy.of(context);
     final label = copy.text(WorkerText.confirmImprovement);
     final fullLabel = '$label · ${copy.improvement(kind.name)}';
-    final button = OutlinedButton.icon(
-      key: const ValueKey('worker-improvement-confirm'),
-      onPressed: _acceptsInput
-          ? () => onAction(
-              ConfirmWorkerImprovementActionView(
-                unitId: options.unitId,
-                improvement: kind,
-              ),
-            )
-          : null,
-      icon: const Icon(Icons.check_circle_outline),
-      label: Text(fullLabel),
+    const key = ValueKey('worker-improvement-confirm');
+    void submit() => onAction(
+      ConfirmWorkerImprovementActionView(
+        unitId: options.unitId,
+        improvement: kind,
+      ),
     );
+    final confirm = _acceptsInput ? submit : null;
+    final cancel = mapCancel;
+    final button = cancel == null
+        ? OutlinedButton.icon(
+            key: key,
+            onPressed: confirm,
+            icon: const Icon(Icons.check_circle_outline),
+            label: Text(fullLabel),
+          )
+        : AonwMapDecision.confirmButton(
+            key: key,
+            label: fullLabel,
+            onPressed: confirm,
+          );
     final delta = selected.yieldDelta;
-    if (delta == null) return button;
-    return Tooltip(
-      message: [
-        fullLabel,
-        copy.buildTime(selected.buildTurns),
-        ...copy.benefits(delta),
-      ].join(' · '),
-      child: button,
-    );
+    final action = delta == null
+        ? button
+        : Tooltip(
+            message: [
+              fullLabel,
+              copy.buildTime(selected.buildTurns),
+              ...copy.benefits(delta),
+            ].join(' · '),
+            child: button,
+          );
+    return cancel == null
+        ? action
+        : AonwMapDecision(cancel: cancel, confirm: action);
   }
 }
