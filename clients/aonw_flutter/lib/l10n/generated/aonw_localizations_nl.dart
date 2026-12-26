@@ -1550,6 +1550,9 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'cohesionCost': 'Samenhangskosten',
       'projectProduction': 'Omgezette productie',
       'projectOutput': 'Projectopbrengst',
+      'before': 'Basis',
+      'adjustment': 'Effecten',
+      'after': 'Netto',
       'other': '—',
     });
     return '$_temp0';
@@ -1621,6 +1624,14 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'expansionSelect': 'Uitbreiding kiezen',
       'expansionHint': 'Selecteer een gemarkeerde uitbreidingshex op de kaart.',
       'managementCancel': 'Kaartselectie afronden',
+      'pinned': 'Vastgezet',
+      'automatic': 'Automatisch',
+      'pinTiles':
+          'Kies een tegel om die vast te zetten. Kies nogmaals om die los te maken.',
+      'pinLimit': 'Maak eerst een tegel los om een andere toe te wijzen.',
+      'noTiles': 'Er zijn nog geen tegels om toe te wijzen.',
+      'finish': 'Klaar',
+      'perTurn': 'Per beurt',
       'other': 'Stad',
     });
     return '$_temp0';
@@ -3468,6 +3479,14 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String resourceInventoryTradeGold(int goldPerTurn) {
     return '$goldPerTurn goud/beurt';
   }
+
+  @override
+  String productionBuildableNow(int count) {
+    return 'Nu te bouwen ($count)';
+  }
+
+  @override
+  String get productionShowAllBuildings => 'Alle gebouwen tonen';
 
   @override
   String productionProgress(int invested, int cost) {

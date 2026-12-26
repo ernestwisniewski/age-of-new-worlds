@@ -219,7 +219,8 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
     _feedback = feedback;
     // Keep passive selection clear. Pointer hover and explicit inspection
     // show the magnifier without obscuring a newly focused unit at rest.
-    if (feedback.kind == MapTargetFeedbackKind.inspect &&
+    if ((feedback.kind == MapTargetFeedbackKind.inspect ||
+            feedback.kind == MapTargetFeedbackKind.workedHex) &&
         _cursor == null &&
         _inspectionCoordinate == null) {
       _hoverPath = null;

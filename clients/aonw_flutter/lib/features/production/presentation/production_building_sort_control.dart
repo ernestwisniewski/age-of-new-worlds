@@ -84,9 +84,11 @@ final class ProductionBuildingHeader extends StatelessWidget {
     required this.title,
     required this.sort,
     required this.onChanged,
+    this.filter,
     super.key,
   });
   final String title;
+  final Widget? filter;
   final ProductionBuildingSort? sort;
   final ValueChanged<ProductionBuildingSort> onChanged;
 
@@ -101,17 +103,26 @@ final class ProductionBuildingHeader extends StatelessWidget {
             color: AonwColorTokens.brand,
           ),
         );
+        final heading = filter == null
+            ? titleWidget
+            : Wrap(
+                spacing: AonwSpacing.sm,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [titleWidget, ?filter],
+              );
         final value = sort;
-        if (value == null) return titleWidget;
+        if (value == null) return heading;
         final control = ProductionBuildingSortControl(
           value: value,
           onChanged: onChanged,
         );
-        if (constraints.maxWidth >= 310 &&
+        if (constraints.maxWidth >= (filter == null ? 310 : 560) &&
             MediaQuery.textScalerOf(context).scale(14) <= 20) {
           return Row(
             children: [
-              Expanded(child: titleWidget),
+              Expanded(child: heading),
+              if (filter != null) const SizedBox(width: AonwSpacing.sm),
               SizedBox(
                 width: constraints.maxWidth < 480 ? 190 : 230,
                 child: control,
@@ -122,7 +133,7 @@ final class ProductionBuildingHeader extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            titleWidget,
+            heading,
             const SizedBox(height: AonwSpacing.sm),
             control,
           ],

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../read_model/production_ranking_view.dart';
 import '../read_model/production_view.dart';
+import 'production_building_sort.dart';
 import 'production_building_sort_control.dart';
 import 'production_catalog_preferences.dart';
 import 'production_copy.dart';
@@ -13,6 +15,7 @@ final class ProductionBuildingChoices extends StatefulWidget {
     required this.cityId,
     required this.options,
     required this.choice,
+    this.currentTarget,
     this.ranks = const [],
     this.preferences,
     this.searching = false,
@@ -20,6 +23,7 @@ final class ProductionBuildingChoices extends StatefulWidget {
   });
 
   final String cityId;
+  final ProductionTargetView? currentTarget;
   final List<ProductionBuildingRankView> ranks;
   final List<ProductionOptionView> options;
   final Widget Function(ProductionOptionView) choice;
@@ -48,6 +52,7 @@ final class _ProductionBuildingChoicesState
 
   @override
   Widget build(BuildContext context) {
+    if (widget.options.isEmpty) return const SliverToBoxAdapter();
     final copy = ProductionCopy.of(context);
     final (current, future, completed) = _buildingGroups(
       _preferences.buildingSort.order(
@@ -56,44 +61,126 @@ final class _ProductionBuildingChoicesState
         copy.target,
       ),
     );
+    final buildable = current.where(_canStart).toList();
+    final visible = _visibleChoices(current, buildable);
     return SliverMainAxisGroup(
       slivers: [
-        if (widget.options.isNotEmpty)
-          SliverToBoxAdapter(
-            child: ProductionBuildingHeader(
-              title: copy.text(ProductionText.buildings),
-              sort: widget.ranks.isEmpty ? null : _preferences.buildingSort,
-              onChanged: (mode) =>
-                  setState(() => _preferences.buildingSort = mode),
-            ),
+        SliverToBoxAdapter(
+          child: ProductionBuildingHeader(
+            title: copy.text(ProductionText.buildings),
+            filter: _filter(buildable.length),
+            sort: widget.ranks.isEmpty ? null : _preferences.buildingSort,
+            onChanged: (mode) =>
+                setState(() => _preferences.buildingSort = mode),
           ),
-        if (current.isNotEmpty) _choices(current),
-        if (future.isNotEmpty) ...[
-          _disclosure(
+        ),
+        if (visible.isNotEmpty) _choices(visible),
+        if (_preferences.buildableOnly && visible.isEmpty) _showAll(context),
+        if (!_preferences.buildableOnly) ...[
+          ..._group(
             'production-future-buildings',
             copy.text(ProductionText.futureBuildings),
             copy.text(ProductionText.futureBuildingsHint),
-            future.length,
+            future,
             _preferences.futureOpen,
             (open) => setState(() => _preferences.futureOpen = open),
           ),
-          if (widget.searching || _preferences.futureOpen) _choices(future),
-        ],
-        if (completed.isNotEmpty) ...[
-          _disclosure(
+          ..._group(
             'production-completed-buildings',
             copy.text(ProductionText.completedBuildings),
             null,
-            completed.length,
+            completed,
             _preferences.completedOpen,
             (open) => setState(() => _preferences.completedOpen = open),
           ),
-          if (widget.searching || _preferences.completedOpen)
-            _choices(completed),
         ],
       ],
     );
   }
+
+  List<ProductionOptionView> _visibleChoices(
+    List<ProductionOptionView> current,
+    List<ProductionOptionView> buildable,
+  ) {
+    if (_preferences.buildableOnly) return buildable;
+    if (_preferences.buildingSort != ProductionBuildingSort.recommended) {
+      return current;
+    }
+    // Keep the engine ranking within each group. A locked building should
+    // never head the recommendations when a valid choice exists.
+    return [...buildable, ...current.where((option) => !_canStart(option))];
+  }
+
+  // The active building can still be inspected but cannot be started again.
+  bool _canStart(ProductionOptionView option) {
+    final active = widget.currentTarget;
+    return option.blocker == null &&
+        (active == null || !sameProductionTarget(active, option.target));
+  }
+
+  void _toggleBuildable() =>
+      setState(() => _preferences.buildableOnly = !_preferences.buildableOnly);
+
+  Widget? _filter(int count) {
+    final selected = _preferences.buildableOnly;
+    if (!selected && (count == 0 || count == widget.options.length)) {
+      return null;
+    }
+    return OutlinedButton.icon(
+      key: const ValueKey('production-buildable-only'),
+      onPressed: _toggleBuildable,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, AonwSizes.minimumInteractive),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        backgroundColor: selected
+            ? AonwColorTokens.brand.withAlpha(38)
+            : Colors.transparent,
+        foregroundColor: selected
+            ? AonwColorTokens.brandLight
+            : AonwColorTokens.textPrimary,
+        side: BorderSide(
+          color: selected
+              ? AonwColorTokens.brand
+              : AonwColorTokens.brandLight.withAlpha(68),
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        textStyle: AonwTextStyles.commandLabel,
+      ),
+      icon: Icon(
+        selected ? Icons.check_rounded : Icons.filter_alt_outlined,
+        size: 18,
+      ),
+      label: Semantics(
+        toggled: selected,
+        child: Text(context.aonwL10n.productionBuildableNow(count)),
+      ),
+    );
+  }
+
+  Widget _showAll(BuildContext context) => SliverToBoxAdapter(
+    child: TextButton(
+      key: const ValueKey('production-show-all-buildings'),
+      onPressed: _toggleBuildable,
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, AonwSizes.minimumInteractive),
+      ),
+      child: Text(context.aonwL10n.productionShowAllBuildings),
+    ),
+  );
+
+  List<Widget> _group(
+    String key,
+    String title,
+    String? hint,
+    List<ProductionOptionView> options,
+    bool open,
+    ValueChanged<bool> onChanged,
+  ) => [
+    if (options.isNotEmpty) ...[
+      _disclosure(key, title, hint, options.length, open, onChanged),
+      if (widget.searching || open) _choices(options),
+    ],
+  ];
 
   Widget _disclosure(
     String key,

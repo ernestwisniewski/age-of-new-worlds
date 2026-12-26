@@ -8,6 +8,7 @@ CityView testCityView({
   List<MapHexCoordinate>? visibleControlledHexes,
   int population = 1,
   bool owned = true,
+  CityProductionQueueView? productionQueue,
   CityArchitectureView architecture = CityArchitectureView.growthCivic,
 }) => CityView(
   id: id,
@@ -19,6 +20,7 @@ CityView testCityView({
   ownedDetails: owned
       ? OwnedCityDetailsView(
           population: population,
+          productionQueue: productionQueue,
           architecture: architecture,
           storedFood: 0,
           maxHexes: 4,

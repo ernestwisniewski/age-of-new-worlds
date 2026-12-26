@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 import '../../design_system/aonw_tokens.dart';
 import '../../features/cities/application/city_state.dart';
 import '../../features/cities/read_model/city_view.dart';
+import '../../features/map/application/map_interaction_state.dart';
+import '../../features/map/presentation/map_target_feedback.dart';
 import '../../features/map/read_model/map_view.dart';
 import '../../features/map/read_model/player_map_view.dart';
 import 'map_canvas_clip.dart';
@@ -20,6 +22,7 @@ enum MapCityManagementHexKind {
   workedManual,
   workedAuto,
   workedIdle,
+  workedLocked,
 }
 
 final class MapCityManagementOverlayLayerComponent extends Component
@@ -64,10 +67,11 @@ final class MapCityManagementOverlayLayerComponent extends Component
 
   void applyManagement(
     MapStaticRenderCache cache,
-    CityState? city,
+    MapInteractionState interaction,
     PlayerMapView player,
   ) {
-    final input = _cityManagementInput(city, player);
+    final city = currentManagedCity(interaction, player);
+    final input = _cityManagementInput(cache, city, player.fog);
     if (input == null || input.hexes.isEmpty) {
       clearLayer();
       return;
@@ -84,9 +88,7 @@ final class MapCityManagementOverlayLayerComponent extends Component
           path: mapProjectedTopFacePath(cache, hex.coordinate),
           center: mapProjectedTopFaceCenter(cache, hex.coordinate),
           kind: hex.kind,
-          label: hex.label,
           tileYield: hex.tileYield,
-          actionable: hex.actionable,
         ),
     ]);
     for (final hex in _hexes) {
@@ -139,16 +141,12 @@ final class _CityManagementHexInput {
   const _CityManagementHexInput({
     required this.coordinate,
     required this.kind,
-    required this.label,
     required this.tileYield,
-    required this.actionable,
   });
 
   final MapHexCoordinate coordinate;
   final MapCityManagementHexKind kind;
-  final String label;
   final YieldValueView? tileYield;
-  final bool actionable;
 }
 
 final class _CityManagementHexGeometry {
@@ -157,9 +155,7 @@ final class _CityManagementHexGeometry {
     required this.path,
     required this.center,
     required this.kind,
-    required this.label,
     required this.tileYield,
-    required this.actionable,
   });
 
   final MapHexCoordinate coordinate;
@@ -169,59 +165,62 @@ final class _CityManagementHexGeometry {
   // Expanded while recording labels and badges, including long yield values.
   late ui.Rect bounds = path.getBounds().inflate(4);
   final MapCityManagementHexKind kind;
-  final String label;
   final YieldValueView? tileYield;
-  final bool actionable;
 }
 
 _CityManagementInput? _cityManagementInput(
+  MapStaticRenderCache cache,
   CityState? city,
-  PlayerMapView player,
+  MapFogView fog,
 ) {
   final mode = city?.managementMode;
   final inspection = city?.inspection;
   if (city == null || mode == null || inspection == null) return null;
-  final selectedCity = player.controlledCityById(city.cityId ?? '');
-  if (selectedCity == null ||
-      selectedCity.center != inspection.workedHexes.center) {
-    return null;
-  }
+  bool visible(MapHexCoordinate coordinate) =>
+      cache.tilePaths.containsKey(coordinate) &&
+      fog.visibilityAt(coordinate) == MapFogVisibilityView.visible;
   final hexes = switch (mode) {
-    CityManagementMode.workedHexes => _workedHexInputs(inspection, player.fog),
-    CityManagementMode.expansion => _expansionHexInputs(inspection, player.fog),
+    CityManagementMode.workedHexes => _workedHexInputs(
+      inspection.workedHexes,
+      visible,
+    ),
+    CityManagementMode.expansion => _expansionHexInputs(inspection, visible),
   };
   return _CityManagementInput(hexes: hexes, dimmed: city.commandPending);
 }
 
 List<_CityManagementHexInput> _workedHexInputs(
-  CityInspectionView inspection,
-  MapFogView fog,
+  CityWorkedHexOptionsView worked,
+  bool Function(MapHexCoordinate) visible,
+) => [
+  for (final coordinate in worked.controlledHexes)
+    if (visible(coordinate))
+      _CityManagementHexInput(
+        coordinate: coordinate,
+        kind: _workedKind(worked, coordinate),
+        tileYield: null,
+      ),
+];
+
+MapCityManagementHexKind _workedKind(
+  CityWorkedHexOptionsView worked,
+  MapHexCoordinate coordinate,
 ) {
-  final worked = inspection.workedHexes;
-  return List.unmodifiable([
-    for (final coordinate in worked.controlledHexes)
-      if (fog.visibilityAt(coordinate) != MapFogVisibilityView.hidden)
-        _CityManagementHexInput(
-          coordinate: coordinate,
-          kind: worked.selectedHexes.contains(coordinate)
-              ? MapCityManagementHexKind.workedManual
-              : worked.effectiveHexes.contains(coordinate)
-              ? MapCityManagementHexKind.workedAuto
-              : MapCityManagementHexKind.workedIdle,
-          label: worked.selectedHexes.contains(coordinate)
-              ? 'R'
-              : worked.effectiveHexes.contains(coordinate)
-              ? 'A'
-              : '+',
-          tileYield: null,
-          actionable: worked.availableHexes.contains(coordinate),
-        ),
-  ]);
+  // The engine offers removal of existing pins even at the manual limit.
+  if (!worked.availableHexes.contains(coordinate)) {
+    return MapCityManagementHexKind.workedLocked;
+  }
+  if (worked.selectedHexes.contains(coordinate)) {
+    return MapCityManagementHexKind.workedManual;
+  }
+  return worked.effectiveHexes.contains(coordinate)
+      ? MapCityManagementHexKind.workedAuto
+      : MapCityManagementHexKind.workedIdle;
 }
 
 List<_CityManagementHexInput> _expansionHexInputs(
   CityInspectionView inspection,
-  MapFogView fog,
+  bool Function(MapHexCoordinate) visible,
 ) {
   final expansion = inspection.expansion;
   final recommended =
@@ -231,15 +230,13 @@ List<_CityManagementHexInput> _expansionHexInputs(
           : expansion.candidates.first.coordinate);
   return List.unmodifiable([
     for (final candidate in expansion.candidates)
-      if (fog.visibilityAt(candidate.coordinate) != MapFogVisibilityView.hidden)
+      if (visible(candidate.coordinate))
         _CityManagementHexInput(
           coordinate: candidate.coordinate,
           kind: candidate.coordinate == recommended
               ? MapCityManagementHexKind.growthRecommended
               : MapCityManagementHexKind.growthCandidate,
-          label: candidate.coordinate == recommended ? 'N' : '+',
           tileYield: candidate.tileYield,
-          actionable: true,
         ),
   ]);
 }
@@ -261,8 +258,6 @@ String _cityManagementSignature(
       ..write(hex.coordinate.row)
       ..write(':')
       ..write(hex.kind.index)
-      ..write(':')
-      ..write(hex.actionable)
       ..write(':')
       ..write(value?.food)
       ..write(',')

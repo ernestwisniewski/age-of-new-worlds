@@ -27,6 +27,7 @@ import '../../../cities/presentation/city_copy.dart';
 import '../../../cities/presentation/city_founding_confirmation.dart';
 import '../../../cities/presentation/city_panel.dart';
 import '../../../cities/presentation/city_selection_panel.dart';
+import '../../../cities/presentation/city_turn_overview.dart';
 import '../../../cities/read_model/city_view.dart';
 import '../../../combat/application/combat_state.dart';
 import '../../../combat/presentation/combat_confirmation.dart';
@@ -66,6 +67,7 @@ import 'map_gamepad_region.dart';
 import 'map_selection_action_strip.dart';
 import 'map_selection_section.dart';
 
+part 'map_selection_city.dart';
 part 'map_selection_decision_actions.dart';
 part 'map_selection_feature_controls.dart';
 part 'map_selection_movement_controls.dart';

@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'map_city_order_fixture.dart';
 import 'map_selection_toolbar_fixture.dart';
 
 void main() {
@@ -125,6 +126,45 @@ void main() {
       );
     });
   }
+
+  testWidgets('map order card for city production and tile assignments', (
+    tester,
+  ) async {
+    final fixture = cityOrderFixture();
+    await fixture.pump(
+      tester,
+      hasMenu: true,
+      locale: const Locale('pl'),
+      textScale: 1,
+    );
+    final card = find.byKey(const ValueKey('selection-toolbar-golden'));
+    await expectLater(
+      card,
+      matchesGoldenFile('goldens/order_card_city_production_phone_pl.png'),
+    );
+    await tester.tap(find.byKey(const ValueKey('start-worked-hex-management')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('city-worked-tiles')), findsOneWidget);
+    await expectLater(
+      card,
+      matchesGoldenFile('goldens/order_card_city_tiles_phone_pl.png'),
+    );
+  });
+
+  testWidgets('city order at 200 percent on a narrow phone', (tester) async {
+    final fixture = cityOrderFixture();
+    await fixture.pump(
+      tester,
+      size: const Size(320, 568),
+      hasMenu: true,
+      locale: const Locale('pl'),
+      textScale: 2,
+    );
+    await expectLater(
+      find.byKey(const ValueKey('selection-toolbar-golden')),
+      matchesGoldenFile('goldens/order_card_city_narrow_pl_200.png'),
+    );
+  });
 
   for (final sample in const [
     ToolbarSelectionSample.worker,

@@ -45,12 +45,23 @@ final class CityEconomyMetric extends StatelessWidget {
     required this.label,
     required this.value,
     this.emphasized = false,
+    this.deduction = false,
     super.key,
   });
 
   final String label;
   final String value;
   final bool emphasized;
+  final bool deduction;
+
+  TextStyle get _valueStyle {
+    if (deduction) {
+      return AonwTextStyles.bodyStrong.copyWith(color: AonwMapStyle.dangerText);
+    }
+    return emphasized
+        ? AonwTextStyles.bodyStrong.copyWith(color: AonwColorTokens.brandLight)
+        : AonwTextStyles.bodyStrong;
+  }
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -62,25 +73,48 @@ final class CityEconomyMetric extends StatelessWidget {
         runSpacing: AonwSpacing.xs,
         children: [
           Text(label, style: AonwTextStyles.body),
-          Text(
-            value,
-            style: emphasized
-                ? AonwTextStyles.bodyStrong.copyWith(
-                    color: AonwColorTokens.brandLight,
-                  )
-                : AonwTextStyles.bodyStrong,
-          ),
+          Text(value, style: _valueStyle),
         ],
       ),
     ),
   );
 }
 
+enum CityYieldKind {
+  food(CityText.food, AonwToolbarIconData.growth, Color(0xFF87C96A)),
+  production(
+    CityText.production,
+    AonwToolbarIconData.production,
+    Color(0xFFC9A95F),
+  ),
+  gold(CityText.gold, AonwToolbarIconData.commerce, Color(0xFFE0C35C)),
+  defense(CityText.defense, AonwToolbarIconData.defense, Color(0xFF8DA8E8));
+
+  const CityYieldKind(this.label, this.icon, this.color);
+
+  final CityText label;
+  final AonwToolbarIconData icon;
+  final Color color;
+
+  int amount(YieldValueView value) => switch (this) {
+    food => value.food,
+    production => value.production,
+    gold => value.gold,
+    defense => value.defense,
+  };
+}
+
 final class CityYieldValues extends StatelessWidget {
-  const CityYieldValues({required this.value, this.signed = false, super.key});
+  const CityYieldValues({
+    required this.value,
+    this.signed = false,
+    this.omitZero = false,
+    super.key,
+  });
 
   final YieldValueView value;
   final bool signed;
+  final bool omitZero;
 
   @override
   Widget build(BuildContext context) {
@@ -90,72 +124,51 @@ final class CityYieldValues extends StatelessWidget {
       spacing: signed ? 3 : 5,
       runSpacing: signed ? 3 : 5,
       children: [
-        for (final (label, amount, icon, color) in [
-          (
-            CityText.food,
-            value.food,
-            AonwToolbarIconData.growth,
-            const Color(0xFF87C96A),
-          ),
-          (
-            CityText.production,
-            value.production,
-            AonwToolbarIconData.production,
-            const Color(0xFFC9A95F),
-          ),
-          (
-            CityText.gold,
-            value.gold,
-            AonwToolbarIconData.commerce,
-            const Color(0xFFE0C35C),
-          ),
-          (
-            CityText.defense,
-            value.defense,
-            AonwToolbarIconData.defense,
-            const Color(0xFF8DA8E8),
-          ),
-        ])
-          _chip(
-            '${cityCopy.text(label)} ${signed ? copy.signed(amount) : copy.number(amount)}',
-            icon,
-            color,
-            empty: amount == 0,
-          ),
+        for (final kind in CityYieldKind.values)
+          if (!omitZero || kind.amount(value) != 0)
+            _chip(cityCopy.text(kind.label), kind, kind.amount(value), copy),
       ],
     );
   }
 
   Widget _chip(
     String label,
-    AonwToolbarIconData icon,
-    Color color, {
-    required bool empty,
-  }) => Container(
-    constraints: BoxConstraints(minHeight: signed ? 22 : 26),
-    padding: EdgeInsets.symmetric(horizontal: signed ? 5 : 7, vertical: 2),
-    decoration: BoxDecoration(
-      color: color.withAlpha(empty ? 12 : 28),
-      border: Border.all(color: color.withAlpha(empty ? 44 : 105)),
-      borderRadius: BorderRadius.circular(4),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        AonwToolbarIcon(icon, size: signed ? 12 : 14, color: color),
-        SizedBox(width: signed ? 3 : 4),
-        Flexible(
-          child: Text(
-            label,
-            style: AonwTextStyles.bodyStrong.copyWith(
-              color: empty
-                  ? AonwColorTokens.textSecondary
-                  : AonwColorTokens.textBright,
-              fontSize: signed ? 11 : 12,
+    CityYieldKind kind,
+    int amount,
+    CityEconomyCopy copy,
+  ) {
+    final empty = amount == 0;
+    final color = amount < 0 ? AonwMapStyle.dangerText : kind.color;
+    return Container(
+      constraints: BoxConstraints(minHeight: signed ? 22 : 26),
+      padding: EdgeInsets.symmetric(horizontal: signed ? 5 : 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withAlpha(empty ? 12 : 28),
+        border: Border.all(color: color.withAlpha(empty ? 44 : 105)),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AonwToolbarIcon(kind.icon, size: signed ? 12 : 14, color: color),
+          SizedBox(width: signed ? 3 : 4),
+          Flexible(
+            child: Text(
+              '$label ${signed ? copy.signed(amount) : copy.number(amount)}',
+              style: _amountStyle(amount),
             ),
           ),
-        ),
-      ],
-    ),
+        ],
+      ),
+    );
+  }
+
+  TextStyle _amountStyle(int amount) => AonwTextStyles.bodyStrong.copyWith(
+    color: switch (amount) {
+      < 0 => AonwMapStyle.dangerText,
+      0 => AonwColorTokens.textSecondary,
+      _ => AonwColorTokens.textBright,
+    },
+    fontSize: signed ? 11 : 12,
   );
 }

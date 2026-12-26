@@ -205,7 +205,7 @@ final class AonwWorld extends World implements FlameSceneSink {
     );
     cityManagementOverlayLayer.applyManagement(
       cache,
-      snapshot.interaction.city,
+      snapshot.interaction,
       snapshot.player,
     );
     selectionLayer.applySelection(

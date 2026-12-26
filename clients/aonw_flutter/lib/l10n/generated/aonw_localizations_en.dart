@@ -1527,6 +1527,9 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'cohesionCost': 'Cohesion cost',
       'projectProduction': 'Production converted',
       'projectOutput': 'Project output',
+      'before': 'Base',
+      'adjustment': 'Modifiers',
+      'after': 'Net',
       'other': '—',
     });
     return '$_temp0';
@@ -1597,6 +1600,13 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'expansionSelect': 'Choose expansion',
       'expansionHint': 'Select a highlighted expansion hex on the map.',
       'managementCancel': 'Finish map selection',
+      'pinned': 'Pinned',
+      'automatic': 'Automatic',
+      'pinTiles': 'Select a tile to pin it. Select it again to release it.',
+      'pinLimit': 'Unpin a tile before assigning another.',
+      'noTiles': 'No tiles can be assigned yet.',
+      'finish': 'Done',
+      'perTurn': 'Per turn',
       'other': 'City',
     });
     return '$_temp0';
@@ -3391,6 +3401,14 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String resourceInventoryTradeGold(int goldPerTurn) {
     return '$goldPerTurn gold/turn';
   }
+
+  @override
+  String productionBuildableNow(int count) {
+    return 'Buildable now ($count)';
+  }
+
+  @override
+  String get productionShowAllBuildings => 'Show all buildings';
 
   @override
   String productionProgress(int invested, int cost) {

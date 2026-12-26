@@ -23,19 +23,22 @@ extension _MapCityManagementOverlayRendering
 
   void _paintManagementHex(ui.Canvas canvas, _CityManagementHexGeometry hex) {
     final color = _managementColor(hex.kind);
-    final detailAlpha = hex.actionable ? 255 : 130;
     canvas
       ..drawPath(
         hex.path,
         ui.Paint()
           ..color = color.withAlpha(
-            _visibleAlpha(_managementFillAlpha(hex.kind)) * detailAlpha ~/ 255,
+            _visibleAlpha(_managementFillAlpha(hex.kind)),
           ),
       )
       ..drawPath(
         hex.path,
         ui.Paint()
-          ..color = color.withAlpha(_visibleAlpha(245) * detailAlpha ~/ 255)
+          ..color = color.withAlpha(
+            _visibleAlpha(
+              hex.kind == MapCityManagementHexKind.workedLocked ? 110 : 245,
+            ),
+          )
           ..style = ui.PaintingStyle.stroke
           ..strokeWidth = _managementStrokeWidth(hex.kind)
           ..strokeCap = ui.StrokeCap.round
@@ -44,7 +47,7 @@ extension _MapCityManagementOverlayRendering
     if (_dimmed) return;
     final tileYield = hex.tileYield;
     if (tileYield == null) {
-      _drawManagementLabel(canvas, hex, color);
+      _drawAssignment(canvas, hex, color);
     } else {
       _drawYieldBadges(canvas, hex, tileYield, color);
     }
@@ -53,17 +56,19 @@ extension _MapCityManagementOverlayRendering
   ui.Color _managementColor(MapCityManagementHexKind kind) => switch (kind) {
     MapCityManagementHexKind.growthRecommended => AonwColorTokens.info,
     MapCityManagementHexKind.growthCandidate => AonwColorTokens.warning,
-    MapCityManagementHexKind.workedManual ||
-    MapCityManagementHexKind.workedAuto ||
-    MapCityManagementHexKind.workedIdle => AonwColorTokens.success,
+    MapCityManagementHexKind.workedManual => AonwColorTokens.warning,
+    MapCityManagementHexKind.workedAuto => AonwColorTokens.successLight,
+    MapCityManagementHexKind.workedIdle => AonwColorTokens.info,
+    MapCityManagementHexKind.workedLocked => AonwColorTokens.textSecondary,
   };
 
   int _managementFillAlpha(MapCityManagementHexKind kind) => switch (kind) {
     MapCityManagementHexKind.growthRecommended ||
-    MapCityManagementHexKind.growthCandidate ||
-    MapCityManagementHexKind.workedAuto => 90,
-    MapCityManagementHexKind.workedManual => 130,
-    MapCityManagementHexKind.workedIdle => 60,
+    MapCityManagementHexKind.growthCandidate => 90,
+    MapCityManagementHexKind.workedManual => 94,
+    MapCityManagementHexKind.workedAuto => 68,
+    MapCityManagementHexKind.workedIdle => 30,
+    MapCityManagementHexKind.workedLocked => 12,
   };
 
   double _managementStrokeWidth(MapCityManagementHexKind kind) =>
@@ -75,40 +80,82 @@ extension _MapCityManagementOverlayRendering
 
   int _visibleAlpha(int alpha) => _dimmed && alpha > 60 ? 60 : alpha;
 
-  void _drawManagementLabel(
+  // Offset from the resource and hover marker in the centre of each tile.
+  // These vectors are recorded once, along with the hex, in its cached picture.
+  void _drawAssignment(
     ui.Canvas canvas,
     _CityManagementHexGeometry hex,
     ui.Color color,
   ) {
-    final paragraph = _paragraph(hex.label, fontSize: 9.5, width: 72);
-    const paddingX = 6.0;
-    const paddingY = 3.0;
-    final rect = ui.RRect.fromRectAndRadius(
-      ui.Rect.fromCenter(
-        center: hex.center + const ui.Offset(0, -3),
-        width: paragraph.maxIntrinsicWidth + paddingX * 2,
-        height: paragraph.height + paddingY * 2,
-      ),
-      const ui.Radius.circular(6),
-    );
-    hex.bounds = hex.bounds.expandToInclude(rect.outerRect.inflate(1));
+    final center = hex.center + const ui.Offset(-22, -13);
+    final stroke = ui.Paint()
+      ..color = color
+      ..style = ui.PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = ui.StrokeCap.round
+      ..strokeJoin = ui.StrokeJoin.round;
     canvas
-      ..drawRRect(
-        rect,
-        ui.Paint()..color = AonwColorTokens.background.withAlpha(220),
+      ..save()
+      ..translate(center.dx, center.dy)
+      ..drawCircle(
+        ui.Offset.zero,
+        11,
+        ui.Paint()..color = AonwColorTokens.surface,
       )
-      ..drawRRect(
-        rect,
-        ui.Paint()
-          ..color = color.withAlpha(hex.actionable ? 220 : 130)
-          ..style = ui.PaintingStyle.stroke
-          ..strokeWidth = 1.5,
-      )
-      ..drawParagraph(
-        paragraph,
-        ui.Offset(rect.left + paddingX, rect.top + paddingY),
-      );
-    paragraph.dispose();
+      ..drawCircle(ui.Offset.zero, 10.5, stroke);
+    switch (hex.kind) {
+      case MapCityManagementHexKind.workedManual:
+        canvas
+          ..drawPath(
+            ui.Path()
+              ..moveTo(-4, -5)
+              ..lineTo(4, -5)
+              ..moveTo(3, -5)
+              ..lineTo(3, -1)
+              ..lineTo(5, 1.5)
+              ..lineTo(-5, 1.5)
+              ..lineTo(-3, -1)
+              ..lineTo(-3, -5),
+            stroke,
+          )
+          ..drawLine(const ui.Offset(0, 1.5), const ui.Offset(0, 6), stroke);
+      case MapCityManagementHexKind.workedAuto:
+        final arrow = ui.Path()
+          ..moveTo(-5.3, -1)
+          ..cubicTo(-4, -6.5, 2.8, -7, 5, -2)
+          ..lineTo(5, -5.2)
+          ..moveTo(5, -2)
+          ..lineTo(1.7, -2);
+        canvas
+          ..drawPath(arrow, stroke)
+          ..scale(-1, -1)
+          ..drawPath(arrow, stroke);
+      case MapCityManagementHexKind.workedIdle:
+        canvas
+          ..drawLine(const ui.Offset(-5, 0), const ui.Offset(5, 0), stroke)
+          ..drawLine(const ui.Offset(0, -5), const ui.Offset(0, 5), stroke);
+      case MapCityManagementHexKind.workedLocked:
+        canvas
+          ..drawPath(
+            ui.Path()
+              ..moveTo(-3, -1)
+              ..lineTo(-3, -3)
+              ..cubicTo(-3, -7, 3, -7, 3, -3)
+              ..lineTo(3, -1),
+            stroke,
+          )
+          ..drawRRect(
+            ui.RRect.fromRectAndRadius(
+              const ui.Rect.fromLTRB(-4.5, -1, 4.5, 5.5),
+              const ui.Radius.circular(1.5),
+            ),
+            stroke,
+          );
+      case MapCityManagementHexKind.growthCandidate ||
+          MapCityManagementHexKind.growthRecommended:
+        throw StateError('Growth candidates have yield badges.');
+    }
+    canvas.restore();
   }
 
   void _drawYieldBadges(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../read_model/city_economy_view.dart';
+import 'city_economy_balance.dart';
 import 'city_economy_copy.dart';
 import 'city_economy_growth.dart';
 import 'city_economy_sources.dart';
@@ -37,9 +38,11 @@ final class CityEconomyPanel extends StatelessWidget {
   Widget _details() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      CityEconomySources(economy: economy),
+      CityEconomyBalance(economy: economy),
       const SizedBox(height: AonwSpacing.md),
       _GrowthAndScience(economy: economy),
+      const SizedBox(height: AonwSpacing.md),
+      CityEconomySources(economy: economy),
       const SizedBox(height: AonwSpacing.md),
       _Cohesion(economy: economy, coreCityName: coreCityName),
       if (economy.project case final project?) ...[

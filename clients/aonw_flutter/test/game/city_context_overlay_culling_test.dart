@@ -22,6 +22,7 @@ void main() {
       managementOverlay(expansion: true, pending: true),
       foundingOverlay()..update(0.5),
       managementOverlay(expansion: true, largeYield: true),
+      managementOverlay(atLimit: true),
     ];
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder)
@@ -29,7 +30,7 @@ void main() {
     for (var i = 0; i < layers.length; i++) {
       canvas
         ..save()
-        ..translate((i % 2) * 600.0, (i ~/ 2) * 400.0)
+        ..translate((i % 2) * 600.0, (i ~/ 2) * 400.0 + 40)
         ..scale(1.5);
       layers[i].render(canvas);
       canvas.restore();
@@ -79,6 +80,7 @@ void main() {
     () async {
       for (final layer in <Component>[
         managementOverlay(),
+        managementOverlay(atLimit: true),
         managementOverlay(expansion: true),
         managementOverlay(expansion: true, pending: true),
         managementOverlay(expansion: true, largeYield: true),
