@@ -1,5 +1,7 @@
 # Contributing
 
+![Shipwrights build a wooden hull as a finished ship leaves the harbour.](docs/images/shipyard.jpg)
+
 Start with the [local setup](docs/README.md#run-the-game). Follow the
 [Code of Conduct](CODE_OF_CONDUCT.md) in issues and reviews.
 

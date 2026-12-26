@@ -1,5 +1,7 @@
 # Flutter and Flame
 
+![A route crosses a hex map from a mounted unit to a walled city.](../../docs/images/hexes.jpg)
+
 Follow [local setup](../../docs/README.md#run-the-game) first. Use
 `make flutter-client-run` for native play, `make run-web` for
 [browser play](../../docs/web.md) or `make local` for

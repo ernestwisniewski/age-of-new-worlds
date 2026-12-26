@@ -1,5 +1,7 @@
 # Rust engine
 
+![A brass model of the solar system beside a drawing of its gears.](../docs/images/orrery.jpg)
+
 The same rules drive local play, multiplayer, AI turns and replay.
 Run `make engine-check` from the repository root for Rust formatting, Clippy,
 tests, documentation, release compilation and architecture checks.

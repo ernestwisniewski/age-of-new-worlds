@@ -1,5 +1,7 @@
 # Multiplayer protocol
 
+![Signal fires connect watchtowers on opposite shores of a fjord.](images/beacons.jpg)
+
 [GameEndpoint](../server/lib/src/game/game_endpoint.dart) requires an authenticated
 Serverpod session. [Flutter](../clients/aonw_flutter/lib/features/multiplayer/infrastructure/)
 sends intent through the generated client. Serverpod checks membership and

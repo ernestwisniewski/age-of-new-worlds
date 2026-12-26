@@ -1,5 +1,7 @@
 # Developer guide
 
+![A brass compass, quill and ink rest on a chart of the islands.](images/chart.jpg)
+
 ## Run the game
 
 Run commands from the repository root. For local play on macOS, install

@@ -1,5 +1,7 @@
 # Browser client
 
+![Two scouts survey a river valley and a distant settlement at sunrise.](images/expedition.jpg)
+
 Single-player with AI and local hotseat run entirely in the browser. The
 Flutter client starts a Rust WebAssembly worker for each local session.
 Online multiplayer is disabled for this target. No Serverpod stack is needed.

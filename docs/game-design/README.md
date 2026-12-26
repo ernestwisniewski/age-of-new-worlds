@@ -1,5 +1,7 @@
 # Gameplay and UI
 
+![A route crosses a hex map from a mounted unit to a walled city.](../images/hexes.jpg)
+
 Start with the behavior you want to change. Each guide links to the Rust
 rules or Flutter code that implements it.
 

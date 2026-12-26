@@ -1,5 +1,7 @@
 # Maps and scenarios
 
+![A brass compass, quill and ink rest on a chart of the islands.](../docs/images/chart.jpg)
+
 ## Map files
 
 This directory contains versioned logical content consumed by Rust and client
