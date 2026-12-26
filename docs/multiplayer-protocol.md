@@ -45,7 +45,7 @@ up the command in the [ledger](../server/lib/src/game/models/game_command_ledger
 ```mermaid
 sequenceDiagram
   accTitle: First command and retry
-  accDescr: Serverpod runs a new command in Rust. A retry after commit reads the original result from PostgreSQL.
+  accDescr: In a running match, Serverpod sends new commands to Rust and reads committed results from PostgreSQL on retry.
   participant C as Flutter
   participant S as Serverpod
   participant D as PostgreSQL
@@ -67,7 +67,9 @@ the match, player and command ID. The server returns a stored result
 without comparing the new payload to the original. On a retryable error,
 [Flutter](../clients/aonw_flutter/lib/features/multiplayer/infrastructure/serverpod_game_transport.dart)
 reconnects and resends the same request with the same ID. If the first
-transaction committed, the retry skips Rust.
+transaction committed and the match is still running, the retry skips Rust.
+If the command ended the match, [the match status check](../server/lib/src/game/service/game_match_service_support.dart)
+returns `match_finished` before the ledger lookup.
 
 Serverpod checks the recipients and writes state, snapshots, activity,
 events, offsets, replay entries and the receipt in one transaction.

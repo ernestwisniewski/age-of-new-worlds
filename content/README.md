@@ -86,7 +86,18 @@ Dart values in sync.
 
 ## Check a map
 
-From the repository root, run `make start-assets-test` to check the packaged
+Flutter reads a [packaged copy](../clients/aonw_flutter/assets/maps/aonw2_starter/map.json)
+of the Starter map. After changing terrain, keep the [reference tiles](maps/aonw2_starter/reference_tiles.json)
+in sync and [rebuild the bundles](../tool/assets/compile/packaged_map_bundles.dart).
+Run from the repository root after `make bootstrap` with Dart on your path.
+This refreshes all five maps in both clients.
+
+```sh
+dart --packages=clients/aonw_flutter/.dart_tool/package_config.json \
+  tool/assets/compile/packaged_map_bundles.dart compile
+```
+
+Review the changed assets. Run `make start-assets-test` to check the packaged
 maps and opening positions. Run `make test-start` for the
 [menu journey](../clients/aonw_flutter/test/features/local_game/presentation/packaged_opening_test.dart)
 and [Rust opening scenarios](../engine/crates/aonw_local_runtime/tests/packaged_start.rs).
