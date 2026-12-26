@@ -1560,6 +1560,13 @@ class AonwLocalizationsFr extends AonwLocalizations {
       'before': 'Base',
       'adjustment': 'Effets',
       'after': 'Net',
+      'growthStabilityShort': 'Faible stabilité',
+      'growthFoodShort': 'Croissance à l’arrêt',
+      'growthStabilityHint':
+          'La faible stabilité empêche de stocker de la nourriture. Améliorez la stabilité de l’empire pour reprendre le stockage.',
+      'growthFoodHint':
+          'Aucune nourriture n’est stockée. Affectez les habitants à des cases qui produisent davantage de nourriture.',
+      'growthEstimateUnavailable': 'Prévision de croissance indisponible',
       'other': '—',
     });
     return '$_temp0';
@@ -1640,6 +1647,11 @@ class AonwLocalizationsFr extends AonwLocalizations {
       'noTiles': 'Aucune case à affecter pour le moment.',
       'finish': 'Terminé',
       'perTurn': 'Par tour',
+      'tilePinned': 'Case épinglée',
+      'tileUnpinned': 'Case détachée',
+      'outputUnchanged': 'Rendement de la ville inchangé',
+      'currentTileOutput':
+          'Les chiffres sur les cases indiquent leur contribution actuelle.',
       'other': 'Ville',
     });
     return '$_temp0';
@@ -3502,6 +3514,21 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String get productionShowAllBuildings => 'Afficher tous les bâtiments';
 
   @override
+  String get productionComparisonTitle => 'Comparaison des bâtiments';
+
+  @override
+  String get productionComparisonReference => 'Épinglé';
+
+  @override
+  String get productionComparisonCandidate => 'Sélectionné';
+
+  @override
+  String get productionPinBuilding => 'Comparer avec un autre bâtiment';
+
+  @override
+  String get productionClearComparison => 'Terminer la comparaison';
+
+  @override
   String productionProgress(int invested, int cost) {
     return '$invested / $cost de production';
   }
@@ -4039,7 +4066,7 @@ class AonwLocalizationsFr extends AonwLocalizations {
   @override
   String productionDetailText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
-      'storedFood': 'Nourriture stockée',
+      'storedFood': 'Nourriture stockée par tour',
       'tileLimit': 'Limite de cases contrôlées',
       'base': 'Base',
       'effective': 'Avec technologie',

@@ -8,6 +8,7 @@ import '../../production/read_model/production_view.dart';
 import '../read_model/city_economy_view.dart';
 import 'city_copy.dart';
 import 'city_economy_copy.dart';
+import 'city_growth_warning.dart';
 import 'city_output_chart.dart';
 
 /// Current settlement forecasts belong to the selected city and snapshot.
@@ -47,9 +48,7 @@ final class _CityDevelopmentState extends State<CityDevelopment> {
   Widget build(BuildContext context) {
     final copy = CityEconomyCopy.of(context);
     final growth = widget.economy.growth;
-    final color = growth.growthHalted || growth.estimatedTurns == null
-        ? AonwColorTokens.warning
-        : AonwColorTokens.success;
+    final color = growth.progressColor;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Column(

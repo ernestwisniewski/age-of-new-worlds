@@ -40,7 +40,10 @@ MapCityManagementOverlayLayerComponent managementOverlay({
   );
 }
 
-CityInspectionView workedInspection({bool atLimit = false}) {
+CityInspectionView workedInspection({
+  bool atLimit = false,
+  bool stale = false,
+}) {
   final source = testCityInspectionView();
   const manual = (col: 1, row: 0);
   const auto = (col: 2, row: 0);
@@ -57,7 +60,41 @@ CityInspectionView workedInspection({bool atLimit = false}) {
       effectiveHexes: atLimit ? const [manual] : const [manual, auto],
       limit: atLimit ? 1 : 2,
     ),
-    cityYield: source.cityYield,
+    cityYield: CityYieldView(
+      cityId: source.cityYield.cityId,
+      stamp: stale
+          ? testSessionStamp(stateDigest: 'another state')
+          : source.cityYield.stamp,
+      contributions: [
+        const CityYieldContributionView(
+          kind: CityYieldContributionKindView.population,
+          coordinate: manual,
+          value: YieldValueView(food: 2, production: 1, gold: 0, defense: 0),
+        ),
+        const CityYieldContributionView(
+          kind: CityYieldContributionKindView.worker,
+          coordinate: manual,
+          value: YieldValueView(food: 1, production: 1, gold: 0, defense: 0),
+        ),
+        if (!atLimit)
+          const CityYieldContributionView(
+            kind: CityYieldContributionKindView.population,
+            coordinate: auto,
+            value: YieldValueView(food: 1, production: 2, gold: 1, defense: 1),
+          ),
+        const CityYieldContributionView(
+          kind: CityYieldContributionKindView.passiveImprovement,
+          coordinate: idle,
+          value: YieldValueView(food: 0, production: 0, gold: 1, defense: 0),
+        ),
+      ],
+      total: YieldValueView(
+        food: atLimit ? 3 : 4,
+        production: atLimit ? 2 : 4,
+        gold: atLimit ? 1 : 2,
+        defense: atLimit ? 0 : 1,
+      ),
+    ),
     economy: source.economy,
     expansion: source.expansion,
   );

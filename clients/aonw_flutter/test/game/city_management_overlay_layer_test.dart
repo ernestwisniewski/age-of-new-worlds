@@ -74,6 +74,27 @@ void main() {
     expect(layer.debugKinds.last, MapCityManagementHexKind.workedIdle);
   });
 
+  test(
+    'current contributions are combined per visible field and expire with their stamp',
+    () {
+      final layer = MapCityManagementOverlayLayerComponent();
+      addTearDown(layer.clearLayer);
+      layer.applyManagement(cache, selection, scene.player);
+      final yields = layer.debugTileYields;
+      expect(yields.map((value) => value?.food), [3, 1, 0]);
+      expect(yields.map((value) => value?.production), [2, 2, 0]);
+      expect(yields.map((value) => value?.gold), [0, 1, 1]);
+      expect(yields.map((value) => value?.defense), [0, 1, 0]);
+      final expired = selection.copyWith(
+        city: managing.copyWith(inspection: workedInspection(stale: true)),
+      );
+      layer.applyManagement(cache, expired, scene.player);
+      expect(layer.debugTileYields, [null, null, null]);
+      expect(layer.debugGeometryBuildCount, 2);
+      expect(layer.debugKinds.first, MapCityManagementHexKind.workedManual);
+    },
+  );
+
   test('commands dim the overlay and only the requested field is pending', () {
     final layer = MapCityManagementOverlayLayerComponent();
     addTearDown(layer.clearLayer);
@@ -108,6 +129,7 @@ void main() {
     );
     layer.applyManagement(cache, selection, partial);
     expect(layer.debugCoordinates, [idle]);
+    expect(layer.debugTileYields.single?.gold, 1);
     expect(
       hover(selection, manual, player: partial),
       MapTargetFeedbackStatus.informational,

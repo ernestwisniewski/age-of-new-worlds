@@ -180,27 +180,40 @@ _CityManagementInput? _cityManagementInput(
       cache.tilePaths.containsKey(coordinate) &&
       fog.visibilityAt(coordinate) == MapFogVisibilityView.visible;
   final hexes = switch (mode) {
-    CityManagementMode.workedHexes => _workedHexInputs(
-      inspection.workedHexes,
-      visible,
-    ),
+    CityManagementMode.workedHexes => _workedHexInputs(inspection, visible),
     CityManagementMode.expansion => _expansionHexInputs(inspection, visible),
   };
   return _CityManagementInput(hexes: hexes, dimmed: city.commandPending);
 }
 
 List<_CityManagementHexInput> _workedHexInputs(
-  CityWorkedHexOptionsView worked,
+  CityInspectionView inspection,
   bool Function(MapHexCoordinate) visible,
-) => [
-  for (final coordinate in worked.controlledHexes)
-    if (visible(coordinate))
-      _CityManagementHexInput(
-        coordinate: coordinate,
-        kind: _workedKind(worked, coordinate),
-        tileYield: null,
+) {
+  final worked = inspection.workedHexes;
+  final yields = <MapHexCoordinate, YieldValueView>{};
+  for (final entry in inspection.tileContributions) {
+    yields.update(
+      entry.coordinate,
+      (prior) => YieldValueView(
+        food: prior.food + entry.value.food,
+        production: prior.production + entry.value.production,
+        gold: prior.gold + entry.value.gold,
+        defense: prior.defense + entry.value.defense,
       ),
-];
+      ifAbsent: () => entry.value,
+    );
+  }
+  return [
+    for (final coordinate in worked.controlledHexes)
+      if (visible(coordinate))
+        _CityManagementHexInput(
+          coordinate: coordinate,
+          kind: _workedKind(worked, coordinate),
+          tileYield: yields[coordinate],
+        ),
+  ];
+}
 
 MapCityManagementHexKind _workedKind(
   CityWorkedHexOptionsView worked,

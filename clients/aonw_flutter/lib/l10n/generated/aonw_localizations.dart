@@ -2023,7 +2023,7 @@ abstract class AonwLocalizations {
   /// No description provided for @cityEconomyText.
   ///
   /// In en, this message translates to:
-  /// **'{key, select, title{City economy} sources{Yield sources} gross{Before adjustments} net{Final yield} growth{Population growth} storedFood{Stored food} growthCost{Food needed for growth} populationUpkeep{Population upkeep} netFood{Food surplus} foodAfterBuildings{Food after buildings} stabilityFoodBonus{Stability food bonus} foodDeposit{Food deposited per turn} growthHalted{Growth halted} noGrowthEstimate{No growth at the current rate} estimateHint{The estimate assumes the current food deposit remains unchanged.} science{Science per turn} base{Base science} buildings{Buildings} specialization{Specialization} technology{Technology} capAdjustment{Science cap adjustment} artifacts{Artifacts} wonders{Wonders} project{Active project} total{Total} cohesion{Cohesion} coreCity{Core city} distance{Distance from core} connected{Connected to the core city} disconnected{Disconnected from the core city} cohesionCost{Cohesion cost} projectProduction{Production converted} projectOutput{Project output} before{Base} adjustment{Modifiers} after{Net} other{—}}'**
+  /// **'{key, select, title{City economy} sources{Yield sources} gross{Before adjustments} net{Final yield} growth{Population growth} storedFood{Stored food} growthCost{Food needed for growth} populationUpkeep{Population upkeep} netFood{Food surplus} foodAfterBuildings{Food after buildings} stabilityFoodBonus{Stability food bonus} foodDeposit{Food deposited per turn} growthHalted{Growth halted} noGrowthEstimate{No growth at the current rate} estimateHint{The estimate assumes the current food deposit remains unchanged.} science{Science per turn} base{Base science} buildings{Buildings} specialization{Specialization} technology{Technology} capAdjustment{Science cap adjustment} artifacts{Artifacts} wonders{Wonders} project{Active project} total{Total} cohesion{Cohesion} coreCity{Core city} distance{Distance from core} connected{Connected to the core city} disconnected{Disconnected from the core city} cohesionCost{Cohesion cost} projectProduction{Production converted} projectOutput{Project output} before{Base} adjustment{Modifiers} after{Net} growthStabilityShort{Low stability} growthFoodShort{No growth} growthStabilityHint{Low stability stops food deposits. Improve empire stability to restart them.} growthFoodHint{No food goes into storage. Assign residents to tiles that yield more food.} growthEstimateUnavailable{Growth estimate unavailable} other{—}}'**
   String cityEconomyText(String key);
 
   /// No description provided for @cityEconomySource.
@@ -2041,7 +2041,7 @@ abstract class AonwLocalizations {
   /// No description provided for @cityText.
   ///
   /// In en, this message translates to:
-  /// **'{key, select, title{City} foundingTitle{Found a city} loading{Loading city details} owner{Owner} unknownOwner{Unknown owner} completedStructures{Buildings and wonders} noCompletedStructures{No completed buildings or wonders.} health{Health} population{Population} territory{Territory} foundingSelection{Initial territory} foundingConfirm{Found city} foundingCancel{Cancel} foundingLocked{You cannot issue orders now.} foundingIncomplete{Choose valid city tiles first.} executing{Applying city action} cityYield{Yield} food{Food} production{Production} gold{Gold} defense{Defense} workedHexes{Worked hexes} workedHexSelect{Manage worked hexes} workedHexHint{Select a highlighted controlled hex on the map.} expansion{Preferred expansion} expansionSelect{Choose expansion} expansionHint{Select a highlighted expansion hex on the map.} managementCancel{Finish map selection} pinned{Pinned} automatic{Automatic} pinTiles{Select a tile to pin it. Select it again to release it.} pinLimit{Unpin a tile before assigning another.} noTiles{No tiles can be assigned yet.} finish{Done} perTurn{Per turn} other{City}}'**
+  /// **'{key, select, title{City} foundingTitle{Found a city} loading{Loading city details} owner{Owner} unknownOwner{Unknown owner} completedStructures{Buildings and wonders} noCompletedStructures{No completed buildings or wonders.} health{Health} population{Population} territory{Territory} foundingSelection{Initial territory} foundingConfirm{Found city} foundingCancel{Cancel} foundingLocked{You cannot issue orders now.} foundingIncomplete{Choose valid city tiles first.} executing{Applying city action} cityYield{Yield} food{Food} production{Production} gold{Gold} defense{Defense} workedHexes{Worked hexes} workedHexSelect{Manage worked hexes} workedHexHint{Select a highlighted controlled hex on the map.} expansion{Preferred expansion} expansionSelect{Choose expansion} expansionHint{Select a highlighted expansion hex on the map.} managementCancel{Finish map selection} pinned{Pinned} automatic{Automatic} pinTiles{Select a tile to pin it. Select it again to release it.} pinLimit{Unpin a tile before assigning another.} noTiles{No tiles can be assigned yet.} finish{Done} perTurn{Per turn} tilePinned{Tile pinned} tileUnpinned{Tile unpinned} outputUnchanged{City output unchanged} currentTileOutput{Numbers on tiles show their current contribution.} other{City}}'**
   String cityText(String key);
 
   /// No description provided for @cityFailure.
@@ -3160,6 +3160,36 @@ abstract class AonwLocalizations {
   /// **'Show all buildings'**
   String get productionShowAllBuildings;
 
+  /// No description provided for @productionComparisonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Building comparison'**
+  String get productionComparisonTitle;
+
+  /// No description provided for @productionComparisonReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get productionComparisonReference;
+
+  /// No description provided for @productionComparisonCandidate.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get productionComparisonCandidate;
+
+  /// No description provided for @productionPinBuilding.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with another building'**
+  String get productionPinBuilding;
+
+  /// No description provided for @productionClearComparison.
+  ///
+  /// In en, this message translates to:
+  /// **'End comparison'**
+  String get productionClearComparison;
+
   /// No description provided for @productionProgress.
   ///
   /// In en, this message translates to:
@@ -3634,7 +3664,7 @@ abstract class AonwLocalizations {
   /// No description provided for @productionDetailText.
   ///
   /// In en, this message translates to:
-  /// **'{key, select, storedFood{Stored food} tileLimit{Controlled tile limit} base{Base} effective{With technology} upkeep{Base upkeep / turn} supplyUsed{Supply in use (excluding this queue)} supplyCost{Supply cost} resourceOptions{Strategic resource alternatives} riverApplications{Applied river tiles} movement{Movement points / turn} other{Base}}'**
+  /// **'{key, select, storedFood{Food deposited per turn} tileLimit{Controlled tile limit} base{Base} effective{With technology} upkeep{Base upkeep / turn} supplyUsed{Supply in use (excluding this queue)} supplyCost{Supply cost} resourceOptions{Strategic resource alternatives} riverApplications{Applied river tiles} movement{Movement points / turn} other{Base}}'**
   String productionDetailText(String key);
 
   /// No description provided for @objectiveStatus.

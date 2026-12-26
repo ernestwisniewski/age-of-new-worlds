@@ -9,6 +9,7 @@ import '../read_model/city_economy_view.dart';
 import '../read_model/city_view.dart';
 import 'city_copy.dart';
 import 'city_economy_copy.dart';
+import 'city_growth_warning.dart';
 
 /// The collapsed city card uses the same forecast as the production catalog.
 /// A queue can be known before the current turn's forecast has arrived.
@@ -27,11 +28,12 @@ final class CityTurnOverview extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, bounds) {
-      // Give the active order priority when there are fewer than five lines
-      // between the city header and the pinned commands.
+      final issue = economy?.growth.issue;
+      // Reserve space for the order and any warning before a wrapped income row.
+      final lines = issue == null ? 5 : 7;
       final compact =
           queue != null &&
-          bounds.maxHeight < MediaQuery.textScalerOf(context).scale(14) * 5;
+          bounds.maxHeight < MediaQuery.textScalerOf(context).scale(14) * lines;
       final income = economy == null
           ? null
           : CityTurnIncome(economy: economy!, compact: compact);
@@ -44,7 +46,13 @@ final class CityTurnOverview extends StatelessWidget {
           children: [
             if (!compact) ?income,
             if (queue case final order?)
-              _ProductionLine(queue: order, current: current, compact: compact),
+              _ProductionLine(
+                queue: order,
+                current: current,
+                compact: compact,
+                dense: compact && issue != null,
+              ),
+            if (issue != null) CityGrowthWarning(issue: issue, compact: true),
             if (compact) ?income,
           ],
         ),
@@ -155,7 +163,9 @@ final class _ProductionLine extends StatelessWidget {
     required this.queue,
     required this.current,
     required this.compact,
+    required this.dense,
   });
+  final bool dense;
   final bool compact;
   final CityProductionQueueView queue;
   final ProductionOptionView? current;
@@ -182,9 +192,11 @@ final class _ProductionLine extends StatelessWidget {
           children: [
             Text(
               name,
-              style: AonwTextStyles.commandLabel.copyWith(
-                color: AonwColorTokens.textBright,
-              ),
+              style:
+                  (dense
+                          ? AonwTextStyles.bodyStrong
+                          : AonwTextStyles.commandLabel)
+                      .copyWith(color: AonwColorTokens.textBright),
             ),
             if (estimate != null)
               Text(

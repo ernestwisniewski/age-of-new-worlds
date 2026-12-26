@@ -4,6 +4,7 @@ import '../../../design_system/aonw_tokens.dart';
 import '../read_model/city_economy_view.dart';
 import 'city_economy_copy.dart';
 import 'city_economy_widgets.dart';
+import 'city_growth_warning.dart';
 
 final class CityEconomyGrowth extends StatelessWidget {
   const CityEconomyGrowth({required this.growth, super.key});
@@ -13,19 +14,21 @@ final class CityEconomyGrowth extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final copy = CityEconomyCopy.of(context);
-    final stalled = growth.growthHalted || growth.estimatedTurns == null;
+    final issue = growth.issue;
+    final forecast = growth.estimatedTurns != null;
     return CityEconomySection(
       title: copy.text(CityEconomyText.growth),
       children: [
         Text(
           copy.growthStatus(growth),
           style: AonwTextStyles.commandLabel.copyWith(
-            color: stalled
-                ? AonwColorTokens.warning
-                : AonwColorTokens.successLight,
+            color: forecast
+                ? AonwColorTokens.successLight
+                : growth.progressColor,
           ),
         ),
-        if (growth.growthCost > 0) _progress(stalled),
+        if (issue != null) CityGrowthWarning(issue: issue),
+        if (growth.growthCost > 0) _progress(),
         for (final entry in [
           (CityEconomyText.storedFood, growth.storedFood),
           (CityEconomyText.growthCost, growth.growthCost),
@@ -50,7 +53,7 @@ final class CityEconomyGrowth extends StatelessWidget {
             label: copy.text(entry.$1),
             value: copy.number(entry.$2),
           ),
-        if (!stalled) ...[
+        if (forecast) ...[
           const SizedBox(height: AonwSpacing.sm),
           Text(
             copy.text(CityEconomyText.estimateHint),
@@ -61,12 +64,12 @@ final class CityEconomyGrowth extends StatelessWidget {
     );
   }
 
-  Widget _progress(bool stalled) => Padding(
+  Widget _progress() => Padding(
     padding: const EdgeInsets.symmetric(vertical: AonwSpacing.sm),
     child: ExcludeSemantics(
       child: LinearProgressIndicator(
         value: (growth.storedFood / growth.growthCost).clamp(0, 1),
-        color: stalled ? AonwColorTokens.warning : AonwColorTokens.success,
+        color: growth.progressColor,
         backgroundColor: AonwColorTokens.chipSurfaceDim,
         borderRadius: BorderRadius.circular(3),
         minHeight: 5,

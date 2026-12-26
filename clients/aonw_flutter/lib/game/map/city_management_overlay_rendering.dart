@@ -46,10 +46,12 @@ extension _MapCityManagementOverlayRendering
       );
     if (_dimmed) return;
     final tileYield = hex.tileYield;
-    if (tileYield == null) {
-      _drawAssignment(canvas, hex, color);
-    } else {
-      _drawYieldBadges(canvas, hex, tileYield, color);
+    final assignment =
+        hex.kind != MapCityManagementHexKind.growthCandidate &&
+        hex.kind != MapCityManagementHexKind.growthRecommended;
+    if (assignment) _drawAssignment(canvas, hex, color);
+    if (tileYield != null) {
+      _drawYieldBadges(canvas, hex, tileYield, color, belowMarker: assignment);
     }
   }
 
@@ -162,8 +164,9 @@ extension _MapCityManagementOverlayRendering
     ui.Canvas canvas,
     _CityManagementHexGeometry hex,
     YieldValueView value,
-    ui.Color outlineColor,
-  ) {
+    ui.Color outlineColor, {
+    required bool belowMarker,
+  }) {
     final center = hex.center;
     final badges = _yieldBadges(value);
     final rows = badges.length <= 2
@@ -178,7 +181,10 @@ extension _MapCityManagementOverlayRendering
             gap * (row.length - 1),
     ];
     final totalHeight = rows.length * badgeHeight + rowGap * (rows.length - 1);
-    var top = center.dy - totalHeight / 2 - 3;
+    // Keep the pin and automation symbols visible above one or two rows.
+    var top = belowMarker
+        ? center.dy + (rows.length == 1 ? 4.0 : -2.0)
+        : center.dy - totalHeight / 2 - 3;
     for (var rowIndex = 0; rowIndex < rows.length; rowIndex += 1) {
       final row = rows[rowIndex];
       var left = center.dx - rowWidths[rowIndex] / 2;

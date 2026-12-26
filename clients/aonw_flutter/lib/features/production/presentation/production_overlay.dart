@@ -11,9 +11,11 @@ import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../../settings/presentation/client_settings_scope.dart';
 import '../application/production_state.dart';
+import '../read_model/production_details_view.dart';
 import '../read_model/production_view.dart';
 import 'production_change_dialog.dart';
 import 'production_change_preview.dart';
+import 'production_comparison_controls.dart';
 import 'production_copy.dart';
 import 'production_panel.dart';
 import 'production_target_details.dart';
@@ -51,6 +53,7 @@ final class _ProductionOverlayState extends State<ProductionOverlay>
   late final AnimationController _animation;
   late final Animation<double> _opacity;
   ProductionChangePreview? _change;
+  ProductionDetailsView? _reference;
   bool _closing = false;
   bool _reducedMotion = false;
 
@@ -88,6 +91,7 @@ final class _ProductionOverlayState extends State<ProductionOverlay>
   @override
   void didUpdateWidget(ProductionOverlay oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!_keepsComparison(oldWidget.state)) _reference = null;
     if (_change == null) return;
     // Options and their variant indices belong to a single recipient snapshot.
     if (!identical(oldWidget.state.options, widget.state.options) ||
@@ -97,6 +101,15 @@ final class _ProductionOverlayState extends State<ProductionOverlay>
         !_canRequest) {
       _clearChange();
     }
+  }
+
+  bool _keepsComparison(ProductionState previous) {
+    final state = widget.state;
+    return identical(previous.options, state.options) &&
+        state.catalogOpen &&
+        state.inspection?.target is BuildingProductionTargetView &&
+        !state.loading &&
+        !state.commandPending;
   }
 
   bool get _canRequest =>
@@ -231,7 +244,9 @@ final class _ProductionOverlayState extends State<ProductionOverlay>
     final inspection = state.inspection;
     if (inspection == null) return null;
     return ProductionTargetDetails(
+      key: _reference == null ? null : ValueKey(inspection.correlationId),
       inspection: inspection,
+      comparison: _comparisonControls(state),
       active: state.options?.isCurrent(inspection.target) ?? false,
       inline:
           state.catalogOpen &&
@@ -240,6 +255,22 @@ final class _ProductionOverlayState extends State<ProductionOverlay>
           MediaQuery.orientationOf(context) == Orientation.landscape,
       onClose: () => widget.onInspect(null),
       onRetry: () => widget.onInspect(inspection.target),
+    );
+  }
+
+  Widget? _comparisonControls(ProductionState state) {
+    final current = comparableBuilding(state);
+    if (current == null) return null;
+    return ProductionComparisonControls(
+      current: current,
+      reference: _reference,
+      options: state.options!,
+      onSelect: (target) {
+        // Inspecting a second building never starts or replaces production.
+        setState(() => _reference ??= current);
+        widget.onInspect(target);
+      },
+      onClear: () => setState(() => _reference = null),
     );
   }
 

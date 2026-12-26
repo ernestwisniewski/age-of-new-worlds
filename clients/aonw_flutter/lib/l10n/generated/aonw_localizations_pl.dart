@@ -1533,6 +1533,13 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'before': 'Bazowe',
       'adjustment': 'Korekta',
       'after': 'Netto',
+      'growthStabilityShort': 'Niska stabilność',
+      'growthFoodShort': 'Brak wzrostu',
+      'growthStabilityHint':
+          'Niska stabilność wstrzymuje odkładanie żywności. Zwiększ stabilność imperium, aby wznowić gromadzenie zapasów.',
+      'growthFoodHint':
+          'Do magazynu nie trafia żywność. Przydziel mieszkańców do pól, które dają więcej żywności.',
+      'growthEstimateUnavailable': 'Brak prognozy wzrostu',
       'other': '—',
     });
     return '$_temp0';
@@ -1613,6 +1620,11 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'noTiles': 'Nie ma jeszcze pól do przydzielenia.',
       'finish': 'Gotowe',
       'perTurn': 'Na turę',
+      'tilePinned': 'Przypięto pole',
+      'tileUnpinned': 'Odpięto pole',
+      'outputUnchanged': 'Bilans miasta bez zmian',
+      'currentTileOutput':
+          'Liczby na polach pokazują ich obecny wkład w bilans miasta.',
       'other': 'Miasto',
     });
     return '$_temp0';
@@ -3421,6 +3433,21 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String get productionShowAllBuildings => 'Pokaż wszystkie budynki';
 
   @override
+  String get productionComparisonTitle => 'Porównanie budynków';
+
+  @override
+  String get productionComparisonReference => 'Przypięty';
+
+  @override
+  String get productionComparisonCandidate => 'Wybrany';
+
+  @override
+  String get productionPinBuilding => 'Porównaj z innym budynkiem';
+
+  @override
+  String get productionClearComparison => 'Zakończ porównanie';
+
+  @override
   String productionProgress(int invested, int cost) {
     return '$invested / $cost produkcji';
   }
@@ -3934,7 +3961,7 @@ class AonwLocalizationsPl extends AonwLocalizations {
   @override
   String productionDetailText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
-      'storedFood': 'Magazynowana żywność',
+      'storedFood': 'Żywność odkładana na turę',
       'tileLimit': 'Limit kontrolowanych pól',
       'base': 'Bazowe',
       'effective': 'Z technologią',
