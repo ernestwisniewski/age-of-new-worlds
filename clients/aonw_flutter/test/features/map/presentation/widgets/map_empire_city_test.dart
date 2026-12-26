@@ -1,0 +1,243 @@
+import 'package:aonw_flutter/features/empire/read_model/empire_overview_view.dart';
+import 'package:aonw_flutter/features/map/application/game_session_capabilities.dart';
+import 'package:aonw_flutter/features/map/application/game_session_state.dart';
+import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
+import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
+import 'package:aonw_flutter/features/settings/application/client_settings.dart';
+import 'package:aonw_flutter/features/settings/presentation/client_settings_controller.dart';
+import 'package:aonw_flutter/features/settings/presentation/client_settings_scope.dart';
+import 'package:aonw_flutter/features/turns/read_model/pending_turn_actions_view.dart';
+import 'package:aonw_flutter/game/aonw_flame_game.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/localized_test_app.dart';
+import '../../../../support/map_test_fixture.dart';
+
+const _cityId = 'preview-city';
+const _center = (col: 1, row: 1);
+final _idle = find.byKey(const ValueKey(('empire-filter', 'idleCities')));
+final _focus = find.byKey(const ValueKey(('empire-city', _cityId)));
+final _production = find.byKey(const ValueKey(('empire-production', _cityId)));
+
+void main() {
+  for (final readOnly in [false, true]) {
+    testWidgets('focus and refocus preserve inspection, readOnly=$readOnly', (
+      tester,
+    ) async {
+      final h = await _Harness.mount(tester, readOnly: readOnly);
+      await h.openIdle(tester);
+      expect(_production, readOnly ? findsNothing : findsOneWidget);
+      await tester.tap(_focus);
+      await tester.pumpAndSettle();
+      expect(h.ready.empireOverview, isNull);
+      expect(h.ready.interaction.city?.cityId, _cityId);
+      expect(h.ready.interaction.production?.catalogOpen, isFalse);
+      final camera = h.game.mapCamera;
+      final viewport = camera.debugTransform!.viewport;
+      final middle = (x: viewport.width / 2, y: viewport.height / 2);
+      expect(camera.hexAtScreen(middle), _center);
+      camera.centerOnHex((col: 7, row: 3));
+      expect(camera.hexAtScreen(middle), isNot(_center));
+      await h.openIdle(tester);
+      await tester.tap(_focus);
+      await tester.pumpAndSettle();
+      expect(camera.hexAtScreen(middle), _center);
+      expect(h.session.productionOverviewCalls, 1);
+      h.expectNoCommands();
+    });
+  }
+
+  for (final keyboard in [false, true]) {
+    testWidgets(
+      'idle production releases Empire and opens the catalog, keyboard=$keyboard',
+      (tester) async {
+        final h = await _Harness.mount(tester);
+        await h.openIdle(tester);
+        final queries = h.session.pendingTurnActionsRevisions.length;
+        if (keyboard) {
+          final label = find.descendant(
+            of: _production,
+            matching: find.byType(Text),
+          );
+          Focus.of(tester.element(label)).requestFocus();
+          await tester.pumpAndSettle();
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        } else {
+          await tester.tap(_production);
+        }
+        await tester.pumpAndSettle();
+        expect(h.ready.empireOverview, isNull);
+        expect(h.session.pendingTurnActionsRevisions, hasLength(queries + 1));
+        expect(h.ready.interaction.city?.cityId, _cityId);
+        expect(h.ready.interaction.production?.catalogOpen, isTrue);
+        expect(find.byKey(const ValueKey('production-modal')), findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(h.ready.interaction.production?.catalogOpen, isFalse);
+        expect(h.ready.interaction.city?.cityId, _cityId);
+        expect(h.ready.empireOverview, isNull);
+        h.expectNoCommands();
+      },
+    );
+  }
+
+  testWidgets('a city no longer in pending work cannot open the catalog', (
+    tester,
+  ) async {
+    final h = await _Harness.mount(tester, manual: true);
+    await h.openIdle(tester);
+    final queries = h.session.pendingTurnActionsRevisions.length;
+    h.session.pendingTurnActionsResult = PendingTurnActionsView(
+      stamp: h.ready.recipient.stamp,
+      actorPlayerId: h.ready.recipient.actorPlayerId,
+      canActivate: true,
+      actions: const [PendingResearchTurnActionView()],
+    );
+    await tester.tap(_production);
+    await tester.pumpAndSettle();
+    expect(h.session.pendingTurnActionsRevisions, hasLength(queries + 1));
+    expect(h.ready.interaction.production, isNull);
+    expect(h.ready.interaction.researchFocused, isFalse);
+    h.expectNoCommands();
+  });
+
+  testWidgets('a newer selection cancels the queued catalog shortcut', (
+    tester,
+  ) async {
+    final h = await _Harness.mount(tester, manual: true);
+    await h.openIdle(tester);
+    final queries = h.session.pendingTurnActionsRevisions.length;
+    await tester.tap(_production);
+    h.controller.select((col: 2, row: 1));
+    await tester.pumpAndSettle();
+    expect(h.ready.interaction.selected, (col: 2, row: 1));
+    expect(h.ready.interaction.production, isNull);
+    expect(h.session.pendingTurnActionsRevisions, hasLength(queries));
+    h.expectNoCommands();
+  });
+}
+
+final class _Harness {
+  _Harness(this.session, this.controller);
+  final FakeGameSession session;
+  final MapPresentationController controller;
+  final game = AonwFlameGame();
+  GameSessionReady get ready => controller.state as GameSessionReady;
+
+  static Future<_Harness> mount(
+    WidgetTester tester, {
+    bool readOnly = false,
+    bool manual = false,
+  }) async {
+    final scene = testMapScene(cols: 10, rows: 6, cities: [testCityView()]);
+    final session = FakeGameSession.success(
+      scene,
+      cityInspection: testCityInspectionView(),
+    );
+    session.pendingTurnActionsResult = PendingTurnActionsView(
+      stamp: scene.player.stamp,
+      actorPlayerId: scene.player.actorPlayerId,
+      canActivate: true,
+      actions: const [
+        PendingResearchTurnActionView(),
+        PendingCityProductionTurnActionView(
+          cityId: _cityId,
+          coordinate: _center,
+        ),
+      ],
+    );
+    final capabilities = testGameSessionCapabilities(
+      session,
+      empire: FakeEmpireOverviewSession(
+        player: scene.player,
+        onInspect: (_) async => _idleOverview(),
+      ),
+    );
+    final controller = MapPresentationController(
+      capabilities: readOnly
+          ? capabilities.forViewer(map: session)
+          : capabilities,
+    );
+    final harness = _Harness(session, controller);
+    addTearDown(controller.dispose);
+    final settings = ClientSettingsController.ephemeral();
+    addTearDown(settings.dispose);
+    await settings.load();
+    if (manual) {
+      await settings.update(
+        settings.settings.copyWith(
+          automation: const ClientAutomationSettings(advanceActions: false),
+        ),
+      );
+    }
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      ClientSettingsScope(
+        controller: settings,
+        child: LocalizedTestApp(
+          home: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(390, 844),
+              disableAnimations: true,
+            ),
+            child: MapScreen(
+              controller: controller,
+              flameGameFactory: () => harness.game,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return harness;
+  }
+
+  Future<void> openIdle(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('open-empire')));
+    await tester.pumpAndSettle();
+    await tester.tap(_idle);
+    await tester.pumpAndSettle();
+    expect(_focus, findsOneWidget);
+  }
+
+  void expectNoCommands() {
+    expect(session.productionCommandCalls, 0);
+    expect(session.cityCommandCalls, 0);
+    expect(session.endTurnCalls, 0);
+  }
+}
+
+EmpireOverviewView _idleOverview() => EmpireOverviewView(
+  stamp: testSessionStamp(),
+  statistics: const EmpireStatisticsView(
+    units: 0,
+    readyUnits: 0,
+    orderedUnits: 0,
+    waitingUnits: 0,
+    cities: 1,
+    population: 1,
+    buildings: 0,
+    territoryHexes: 1,
+    producingCities: 0,
+    storedArtifacts: 0,
+  ),
+  units: const [],
+  cities: const [
+    EmpireCitySummaryView(
+      cityId: _cityId,
+      population: 1,
+      buildings: 0,
+      territoryHexes: 1,
+      storedArtifacts: 0,
+      producing: false,
+      food: 3,
+      production: 2,
+      gold: 1,
+      defense: 2,
+      science: 0,
+    ),
+  ],
+);

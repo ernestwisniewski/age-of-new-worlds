@@ -85,9 +85,11 @@ and research discoveries wait while a diplomatic dialog is open.
   gold before a transfer. If contact is lost, require a new selection.
 - Show treaty expiry relative to the current turn. Keep a draft with its
   intended recipient when the diplomacy panel changes size.
-- In the empire overview, filter ready units or cities without production.
-  Sorting cities updates the comparison and list together. Selecting a row
-  returns to its unit or city on the map.
+- In the empire overview, browse all owned cities or filter for empty
+  production queues, zero food deposits or ready units. Sorting cities
+  updates the comparison and list together. Selecting a row focuses the
+  map. **Choose production** checks the city's current pending action and
+  opens the catalog without issuing an order. Viewers can only focus cities.
 - Compare worker improvements by their effects and time to build. A star
   identifies the recommended improvement for the current tile. A separate
   marker shows the automation target until the player previews another

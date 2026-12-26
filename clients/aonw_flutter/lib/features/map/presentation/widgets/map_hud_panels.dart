@@ -20,6 +20,8 @@ import '../../../research/presentation/research_discovery_overlay.dart';
 import '../../../research/presentation/research_overlay.dart';
 import '../../../resources/presentation/resource_overlay.dart';
 import '../../../resources/presentation/resource_strip.dart';
+import '../../../turns/read_model/pending_turn_actions_view.dart';
+import '../../../turns/read_model/recipient_turn_view.dart';
 import '../../application/game_session_state.dart';
 import '../../application/network_game_session_port.dart';
 import '../../read_model/map_scene.dart';
@@ -59,6 +61,7 @@ final class MapHudPanels extends StatefulWidget {
     required this.diplomacy,
     required this.controller,
     required this.onFocus,
+    this.onSelectTurnAction,
     this.optionsBuilder,
     this.menu,
     this.blocked = false,
@@ -71,6 +74,7 @@ final class MapHudPanels extends StatefulWidget {
   final DiplomacyState diplomacy;
   final MapPresentationController controller;
   final ValueChanged<MapHexCoordinate> onFocus;
+  final ValueChanged<PendingTurnActionView>? onSelectTurnAction;
   final MapOptionsBuilder? optionsBuilder;
   final Widget Function(VoidCallback? onOpen)? menu;
   final bool blocked;

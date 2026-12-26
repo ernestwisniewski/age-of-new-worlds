@@ -1,25 +1,106 @@
 part of 'map_hud_panels.dart';
 
 extension _MapHudEmpire on _MapHudPanelsState {
-  Widget _empire(_MapHudPanel? effectivePanel, bool locked) =>
-      EmpireOverviewOverlay(
-        open: effectivePanel == _MapHudPanel.empire,
-        state: switch (widget.controller.state) {
-          GameSessionReady(:final empireOverview) => empireOverview,
-          _ => null,
-        },
-        player: widget.scene.player,
-        onOpenChanged: locked ? null : _setEmpireOpen,
-        onRetry: widget.controller.inspectEmpire,
-        onUnit: (id) {
-          _setEmpireOpen(false);
-          widget.controller.selectUnit(id);
-        },
-        onCity: (id) {
-          _setEmpireOpen(false);
-          widget.controller.selectCity(id);
-        },
+  Widget _empire(_MapHudPanel? effectivePanel, bool locked) {
+    final state = widget.controller.state;
+    final overview = state is GameSessionReady ? state.empireOverview : null;
+    return EmpireOverviewOverlay(
+      open: effectivePanel == _MapHudPanel.empire,
+      state: overview,
+      player: widget.scene.player,
+      onOpenChanged: locked ? null : _setEmpireOpen,
+      onRetry: widget.controller.inspectEmpire,
+      onUnit: (id) {
+        _setEmpireOpen(false);
+        widget.controller.selectUnit(id);
+      },
+      onCity: (id) => _visitEmpireCity(state, id),
+      onProduction:
+          !locked && state is GameSessionReady && _canChooseProduction(state)
+          ? (id) => _visitEmpireCity(state, id, production: true)
+          : null,
+    );
+  }
+
+  bool _canChooseProduction(GameSessionReady state) {
+    final turn = state.recipient.turnView;
+    return widget.onSelectTurnAction != null &&
+        !widget.controller.readOnly &&
+        !state.turnAction.inFlight &&
+        !turn.ownSubmitted &&
+        turn.ownState == RecipientTurnStateView.active &&
+        (state.turnAction.pendingWork.view?.canActivate ?? true);
+  }
+
+  GameSessionReady? _currentEmpire(GameSessionState source) {
+    if (!mounted || _panelsLocked || _effectivePanel != _MapHudPanel.empire) {
+      return null;
+    }
+    final current = widget.controller.state;
+    if (source is! GameSessionReady ||
+        current is! GameSessionReady ||
+        !identical(source.empireOverview, current.empireOverview) ||
+        current.localHandoff.blocksGameplay ||
+        !identical(source.recipient, current.recipient)) {
+      return null;
+    }
+    return current;
+  }
+
+  void _visitEmpireCity(
+    GameSessionState source,
+    String id, {
+    bool production = false,
+  }) {
+    final current = _currentEmpire(source);
+    if (current == null) return;
+    final city = current.recipient.controlledCityById(id);
+    if (city == null || (production && !_canChooseProduction(current))) return;
+    _setEmpireOpen(false);
+    if (production) {
+      _scheduleProduction(
+        current,
+        PendingCityProductionTurnActionView(
+          cityId: id,
+          coordinate: city.center,
+        ),
       );
+      return;
+    }
+
+    // Flame follows a changed selection. Selecting the same city again after
+    // panning has no selection change to follow, so explicitly recenter it.
+    if (current.interaction.city?.cityId == id &&
+        current.interaction.selectedUnitId == null) {
+      widget.onFocus(city.center);
+    } else {
+      widget.controller.selectCity(id);
+    }
+  }
+
+  void _scheduleProduction(
+    GameSessionReady source,
+    PendingCityProductionTurnActionView target,
+  ) {
+    final controller = widget.controller;
+    // Wait for the Empire panel to release its gamepad and keyboard scope.
+    // The usual turn menu then resolves the target against fresh engine work.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          !identical(controller, widget.controller) ||
+          _panelsLocked ||
+          _openPanel != null) {
+        return;
+      }
+      final current = controller.state;
+      if (current is GameSessionReady &&
+          identical(current.recipient, source.recipient) &&
+          identical(current.interaction, source.interaction) &&
+          _canChooseProduction(current)) {
+        widget.onSelectTurnAction?.call(target);
+      }
+    });
+  }
 
   void _setEmpireOpen(bool open) {
     if (_panelsLocked) return;
