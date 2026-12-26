@@ -70,10 +70,14 @@ final class ResearchUnlockList extends StatelessWidget {
         focusNode: node,
         onPressed: open,
         style: TextButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          minimumSize: const Size.square(AonwSizes.minimumInteractive),
-          foregroundColor: AonwColorTokens.scienceAccent,
-          textStyle: AonwTextStyles.bodySmall,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          minimumSize: const Size(AonwSizes.minimumInteractive, 36),
+          tapTargetSize: MaterialTapTargetSize.padded,
+          visualDensity: VisualDensity.standard,
+          backgroundColor: AonwColorTokens.scienceAccent.withAlpha(24),
+          foregroundColor: AonwColorTokens.textBright,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+          textStyle: AonwTextStyles.commandLabel,
         ),
         child: Text(
           copy.unlockName(unlock),

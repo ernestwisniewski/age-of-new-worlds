@@ -71,9 +71,7 @@ final class ProductionBuildingSortControl extends StatelessWidget {
           children: [
             Text(
               context.aonwL10n.cityProductionSortLabel,
-              style: AonwTextStyles.toolbarLabel.copyWith(
-                color: AonwColorTokens.textSecondary,
-              ),
+              style: AonwTextStyles.bodySmall,
             ),
             Text(mode.label(context.aonwL10n)),
           ],
@@ -99,7 +97,9 @@ final class ProductionBuildingHeader extends StatelessWidget {
       builder: (context, constraints) {
         final titleWidget = Text(
           title.toUpperCase(),
-          style: AonwTextStyles.labelSmall,
+          style: AonwTextStyles.commandLabel.copyWith(
+            color: AonwColorTokens.brand,
+          ),
         );
         final value = sort;
         if (value == null) return titleWidget;
