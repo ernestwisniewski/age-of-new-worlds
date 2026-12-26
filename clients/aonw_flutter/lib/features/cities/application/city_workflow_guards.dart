@@ -5,12 +5,6 @@ GameSessionReady? _selectedCity(GameSessionState state, String cityId) =>
     ? state
     : null;
 
-bool _sameStamp(SessionStampView a, SessionStampView b) =>
-    a.revision == b.revision &&
-    a.stateDigest == b.stateDigest &&
-    a.mapHash == b.mapHash &&
-    a.rulesetHash == b.rulesetHash;
-
 GameSessionReady? _currentRequest(
   GameSessionState state,
   GameSessionReady requested,
@@ -20,7 +14,7 @@ GameSessionReady? _currentRequest(
       !identical(state.interaction.city, draft) ||
       !identical(state.scene.map, requested.scene.map) ||
       state.recipient.actorPlayerId != requested.recipient.actorPlayerId ||
-      !_sameStamp(state.recipient.stamp, requested.recipient.stamp) ||
+      !state.recipient.stamp.matches(requested.recipient.stamp) ||
       (draft.founderUnitId != null &&
           _selectedUnit(state, draft.founderUnitId!) == null)) {
     return null;
@@ -43,7 +37,7 @@ bool _currentFounding(
     state.interaction.selectedUnitId == options.founderUnitId &&
     state.recipient.controlledUnitById(options.founderUnitId)?.coordinate ==
         options.center &&
-    _sameStamp(state.recipient.stamp, options.stamp);
+    state.recipient.stamp.matches(options.stamp);
 
 GameSessionReady? _executable(GameSessionState state, CityActionView action) {
   if (state is! GameSessionReady) return null;
@@ -59,8 +53,11 @@ GameSessionReady? _executable(GameSessionState state, CityActionView action) {
   }
   final allowed = switch (action) {
     final FoundCityActionView value => _matchesFounding(state, value),
-    final ToggleWorkedHexActionView value => _matchesWorkedHex(city, value),
-    final SelectCityExpansionActionView value => _matchesExpansion(city, value),
+    final ToggleWorkedHexActionView value => _matchesWorkedHex(state, value),
+    final SelectCityExpansionActionView value => _matchesExpansion(
+      state,
+      value,
+    ),
   };
   return allowed ? state : null;
 }
@@ -81,17 +78,55 @@ bool _matchesFounding(GameSessionReady state, FoundCityActionView action) {
   return true;
 }
 
-bool _matchesWorkedHex(CityState city, ToggleWorkedHexActionView action) =>
-    city.cityId == action.cityId &&
-    (city.inspection?.workedHexes.availableHexes.contains(action.target) ??
-        false);
+CityInspectionView? _managementInspection(
+  GameSessionReady state,
+  String cityId,
+  CityManagementMode mode,
+) {
+  final city = state.interaction.city;
+  final owned = state.recipient.controlledCityById(cityId);
+  if (city == null ||
+      city.cityId != cityId ||
+      (city.managementMode != null && city.managementMode != mode) ||
+      owned == null ||
+      owned.ownedDetails == null) {
+    return null;
+  }
+  final inspection = city.inspection;
+  if (inspection == null ||
+      !inspection.matchesManagement(owned, state.recipient.stamp)) {
+    return null;
+  }
+  return inspection;
+}
 
-bool _matchesExpansion(CityState city, SelectCityExpansionActionView action) =>
-    city.cityId == action.cityId &&
-    (city.inspection?.expansion.candidates.any(
-          (candidate) => candidate.coordinate == action.target,
-        ) ??
-        false);
+bool _matchesWorkedHex(
+  GameSessionReady state,
+  ToggleWorkedHexActionView action,
+) {
+  final inspection = _managementInspection(
+    state,
+    action.cityId,
+    CityManagementMode.workedHexes,
+  );
+  return inspection?.workedHexes.availableHexes.contains(action.target) ??
+      false;
+}
+
+bool _matchesExpansion(
+  GameSessionReady state,
+  SelectCityExpansionActionView action,
+) {
+  final inspection = _managementInspection(
+    state,
+    action.cityId,
+    CityManagementMode.expansion,
+  );
+  return inspection?.expansion.candidates.any(
+        (candidate) => candidate.coordinate == action.target,
+      ) ??
+      false;
+}
 
 GameSessionReady _pending(
   GameSessionReady current,

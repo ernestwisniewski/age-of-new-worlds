@@ -117,6 +117,35 @@ void main() {
     },
   );
 
+  test('ignores a catalog from another session at the same revision', () async {
+    final city = testCityView();
+    final stale = testSessionStamp(stateDigest: 'e' * 64);
+    final session = FakeGameSession.success(
+      testMapScene(cities: [city]),
+      cityInspection: testCityInspectionView(),
+      productionOverviewResults: [_overview(optionsStamp: stale)],
+    );
+    final controller = _controller(session);
+    addTearDown(controller.dispose);
+    await controller.load();
+    controller.select(city.center);
+    await pumpEventQueue();
+
+    final ready = controller.state as GameSessionReady;
+    expect(ready.recipient.stamp.revision, stale.revision);
+    expect(ready.interaction.production?.options?.stamp, same(stale));
+    controller.executeProductionAction(
+      StartBuildingActionView(cityId: city.id, building: 'workshop'),
+    );
+    await pumpEventQueue();
+
+    expect(session.productionCommandCalls, 0);
+    final state =
+        (controller.state as GameSessionReady).interaction.production!;
+    expect(state.commandPending, isFalse);
+    expect(state.failure, isNull);
+  });
+
   test('keeps a production rejection typed without client fallback', () async {
     final city = testCityView();
     final session = FakeGameSession.success(
@@ -155,9 +184,12 @@ void main() {
 MapCoordinator _controller(FakeGameSession session) =>
     MapCoordinator(capabilities: testGameSessionCapabilities(session));
 
-ProductionOverviewFixture _overview({int revision = 0}) => (
+ProductionOverviewFixture _overview({
+  int revision = 0,
+  SessionStampView? optionsStamp,
+}) => (
   options: ProductionOptionsView(
-    stamp: testSessionStamp(revision: revision),
+    stamp: optionsStamp ?? testSessionStamp(revision: revision),
     cityId: 'preview-city',
     currentTarget: revision == 0
         ? null

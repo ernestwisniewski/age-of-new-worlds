@@ -236,6 +236,14 @@ final class CityInspectionView {
   final CityExpansionOptionsView expansion;
   final CityYieldView cityYield;
   final CityEconomyView economy;
+
+  /// Map markers and commands must use the same set of available targets.
+  bool matchesManagement(CityView owned, SessionStampView stamp) =>
+      workedHexes.cityId == owned.id &&
+      workedHexes.center == owned.center &&
+      workedHexes.stamp.matches(stamp) &&
+      expansion.cityId == owned.id &&
+      expansion.stamp.matches(stamp);
 }
 
 sealed class CityActionView {
