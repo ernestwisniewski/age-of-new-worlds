@@ -2,27 +2,30 @@
 
 ![A brass compass, quill and ink rest on a chart of the islands.](images/chart.jpg)
 
-[macOS setup](#macos-setup) · [Browser](web.md) · [Local multiplayer](#local-multiplayer) · [Find a guide](#find-a-guide) · [Trace a move](#how-a-move-works)
+[macOS setup](#macos-setup) · [Browser](web.md) · [Local multiplayer](#local-multiplayer) · [Godot](../clients/aonw_godot/README.md) · [Find a guide](#find-a-guide) · [Trace a move](#how-a-move-works)
 
 ## Run the game
 
 For a first game, try **Single player** or **Hotseat** on macOS or in the
 [browser](web.md). Only [local multiplayer](#local-multiplayer) needs Docker.
-Run all `make` commands from the repository root.
+Use [Godot](../clients/aonw_godot/README.md) for map editing. The dashed
+branch marks a future option. Run all `make` commands from the repository root.
 
 ```mermaid
 flowchart TD
-  accTitle: Choose a Flutter launch command
-  accDescr: Run web-setup before run-web. On macOS, bootstrap first, then use flutter-client-run for offline play or local with Docker Compose and a configured .env for multiplayer.
+  accTitle: Choose Flutter for play or Godot for map editing
+  accDescr: Flutter runs in the browser or as a macOS app with optional local multiplayer. Godot offers the Map Workbench today. The 3D game client is planned.
   Target["Flutter and Rust SDKs"] -->|Browser| Web["make web-setup"]
   Target -->|macOS app| App["make bootstrap"]
   Web --> Serve["make run-web"]
   App -->|Single player or Hotseat| Play["make flutter-client-run"]
   App -->|Local multiplayer| Setup["Docker + .env"]
   Setup --> Online["make local"]
+  Godot["Godot"] --> Editor["Map Workbench"]
+  Godot -. Planned .-> Game["3D gameplay"]
   classDef default fill:#F7EDD6,stroke:#B58A45,color:#132D42
   classDef launch fill:#122B42,stroke:#D6A652,color:#FFF1CF,stroke-width:2px
-  class Serve,Play,Online launch
+  class Serve,Play,Online,Editor launch
 ```
 
 ### macOS setup
