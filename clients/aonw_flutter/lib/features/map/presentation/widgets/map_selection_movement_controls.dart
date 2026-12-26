@@ -45,37 +45,31 @@ final class _SelectedUnitMovement extends StatelessWidget {
   }
 }
 
-final class _MoveTargetingToggle extends StatelessWidget {
-  const _MoveTargetingToggle({
-    required this.active,
-    required this.onToggle,
-    required this.queuedMove,
-    required this.canCancelOrder,
-    required this.onCancelOrder,
-  });
-  final bool active;
-  final VoidCallback? onToggle;
-  final QueuedUnitMoveView? queuedMove;
-  final bool canCancelOrder;
-  final VoidCallback onCancelOrder;
-  @override
-  Widget build(BuildContext context) {
-    final cancelsOrder = queuedMove != null && !active;
-    return AonwToolbarButton(
-      key: const ValueKey('unit-move-targeting'),
-      selected: active || queuedMove != null,
-      danger: cancelsOrder,
-      prominent: !active && queuedMove == null && onToggle != null,
-      tooltip: cancelsOrder
-          ? context.aonwL10n.unitActionLabel('cancelMove')
-          : context.aonwL10n.moveTargeting,
-      icon: AonwToolbarIconData.move,
-      badgeLabel: queuedMove?.futureTurns?.toString(),
-      onPressed: cancelsOrder
-          ? canCancelOrder
-                ? onCancelOrder
-                : null
-          : onToggle,
-    );
-  }
+AonwToolbarButton _moveTargetingButton(
+  BuildContext context, {
+  required bool active,
+  required VoidCallback? onToggle,
+  required QueuedUnitMoveView? queuedMove,
+  required bool canCancelOrder,
+  required VoidCallback onCancelOrder,
+}) {
+  final cancelsOrder = queuedMove != null && !active;
+  return AonwToolbarButton(
+    key: const ValueKey('unit-move-targeting'),
+    selected: active || queuedMove != null,
+    danger: cancelsOrder,
+    prominent: !active && queuedMove == null && onToggle != null,
+    tooltip: cancelsOrder
+        ? context.aonwL10n.unitActionLabel('cancelMove')
+        : context.aonwL10n.moveTargeting,
+    icon: cancelsOrder ? AonwToolbarIconData.close : AonwToolbarIconData.move,
+    showLabel: cancelsOrder,
+    labelStyle: AonwTextStyles.commandLabel,
+    badgeLabel: queuedMove?.futureTurns?.toString(),
+    onPressed: cancelsOrder
+        ? canCancelOrder
+              ? onCancelOrder
+              : null
+        : onToggle,
+  );
 }

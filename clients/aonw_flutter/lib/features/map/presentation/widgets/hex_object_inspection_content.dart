@@ -41,9 +41,8 @@ final class HexObjectInspectionContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: switch (state) {
         UnitInspectionReady(:final unit) => _unitDetails(l10n, unit),
-        FieldImprovementInspectionReady(:final coordinate) => [
+        FieldImprovementInspectionReady() => [
           Text(l10n.hexInspectionText('alreadyImproved')),
-          Text(l10n.hexLabel(coordinate.col, coordinate.row)),
         ],
         ArtifactInspectionReady(:final artifact) => [
           ArtifactDetails(artifact: artifact, player: player, showName: false),
@@ -51,9 +50,7 @@ final class HexObjectInspectionContent extends StatelessWidget {
         ObjectiveInspectionReady(:final objective) => [
           Text(l10n.hexInspectionText('objective')),
           Text(
-            l10n.objectiveDetails(
-              objective.coordinate.col,
-              objective.coordinate.row,
+            l10n.objectiveSummary(
               objective.requiredHoldTurns,
               objective.victoryPoints,
               objective.goldPerTurn,
@@ -75,7 +72,6 @@ final class HexObjectInspectionContent extends StatelessWidget {
     final maximum = unit.maximumHitPoints;
     return [
       Text('${l10n.cityText('owner')}: $owner'),
-      Text(l10n.hexLabel(unit.coordinate.col, unit.coordinate.row)),
       if (health != null)
         Text(
           '${l10n.cityText('health')}: ${maximum == null ? '$health' : '$health/$maximum'}',

@@ -4,10 +4,6 @@ sealed class MapActionPaletteIntent {
   const MapActionPaletteIntent();
 }
 
-final class ConfirmMapMovePaletteIntent extends MapActionPaletteIntent {
-  const ConfirmMapMovePaletteIntent();
-}
-
 final class CancelWorkerSelectionPaletteIntent extends MapActionPaletteIntent {
   const CancelWorkerSelectionPaletteIntent({required this.unitId});
 

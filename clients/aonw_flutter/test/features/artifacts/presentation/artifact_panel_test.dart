@@ -169,9 +169,10 @@ void main() {
     );
 
     expect(
-      find.textContaining('Ancient Imperial Crown · On map at 0, 0'),
+      find.textContaining('Ancient Imperial Crown · On the map'),
       findsOneWidget,
     );
+    expect(find.textContaining('0, 0'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('start-artifact-excavation')));
     expect(dispatched, isA<StartArtifactExcavationActionView>());
     expect((dispatched! as StartArtifactExcavationActionView).unitId, unit.id);

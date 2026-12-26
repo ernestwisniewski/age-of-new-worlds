@@ -73,6 +73,15 @@ final class MapTileView {
   final List<MapTerrain> terrainTags;
   final List<MapResource> resources;
   final int height;
+
+  List<MapResource> visibleResources({
+    required Set<MapResource> hidden,
+    required MapResource? discovered,
+  }) => {
+    for (final resource in resources)
+      if (!hidden.contains(resource)) resource,
+    ?discovered,
+  }.toList()..sort((left, right) => left.name.compareTo(right.name));
 }
 
 final class MapObjectiveView {

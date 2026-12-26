@@ -39,6 +39,7 @@ void main() {
     expect(find.textContaining('2/4'), findsOneWidget);
     expect(find.textContaining('1/3 turns'), findsOneWidget);
     expect(find.textContaining('1 turn remaining'), findsOneWidget);
+    expect(find.textContaining('2, 1'), findsNothing);
     expect(find.text('+1 food and +1 defense'), findsOneWidget);
     final copy = ArtifactCopy.of(tester.element(find.byType(ArtifactDetails)));
     expect(

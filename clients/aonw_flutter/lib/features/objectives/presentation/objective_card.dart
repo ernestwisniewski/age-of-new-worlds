@@ -30,9 +30,7 @@ final class ObjectiveCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              l10n.objectiveDetails(
-                objective.coordinate.col,
-                objective.coordinate.row,
+              l10n.objectiveSummary(
                 objective.requiredHoldTurns,
                 objective.victoryPoints,
                 objective.goldPerTurn,

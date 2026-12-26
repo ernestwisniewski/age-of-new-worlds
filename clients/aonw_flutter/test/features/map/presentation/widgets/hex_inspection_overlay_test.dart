@@ -218,7 +218,7 @@ void main() {
       await tester.pumpAndSettle();
       final l10n = tester.element(find.byType(HexInspectionOverlay)).aonwL10n;
       expect(find.text(l10n.objectiveType('strategicPass')), findsOneWidget);
-      expect(find.text(l10n.objectiveDetails(0, 0, 4, 7, 2)), findsOneWidget);
+      expect(find.text(l10n.objectiveSummary(4, 7, 2)), findsOneWidget);
     },
   );
 

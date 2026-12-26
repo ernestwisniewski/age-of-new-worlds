@@ -21,6 +21,7 @@ final class CityPanel extends StatefulWidget {
   const CityPanel({
     required this.state,
     required this.city,
+    this.foundingTerrainAt,
     required this.onToggleFoundingHex,
     required this.onConfirmFounding,
     required this.onCancelFounding,
@@ -48,6 +49,7 @@ final class CityPanel extends StatefulWidget {
   final Map<String, String> playerNames;
   final CityState state;
   final CityView? city;
+  final MapTerrain? Function(MapHexCoordinate)? foundingTerrainAt;
   final ValueChanged<MapHexCoordinate> onToggleFoundingHex;
   final VoidCallback onConfirmFounding;
   final VoidCallback onCancelFounding;
@@ -243,6 +245,7 @@ final class _CityPanelState extends State<CityPanel> {
       city: widget.city,
       owner: widget.owner,
       development: _development(selection),
+      foundingTerrainAt: widget.foundingTerrainAt,
       onToggleFoundingHex: widget.onToggleFoundingHex,
       onConfirmFounding: widget.onConfirmFounding,
       onCancelFounding: widget.onCancelFounding,

@@ -258,7 +258,7 @@ void main() {
       tester.widget<FlameMapViewport>(find.byType(FlameMapViewport)).game,
       same(game),
     );
-    expect(find.byTooltip('Otwórz ustawienia'), findsOneWidget);
+    expect(find.byTooltip('Menu gry'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

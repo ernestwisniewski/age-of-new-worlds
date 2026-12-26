@@ -67,46 +67,51 @@ void main() {
       expect(_button(tester, LogisticsTroopKindView.archer).onPressed, isNull);
       expect(
         _button(tester, LogisticsTroopKindView.warrior).tooltip,
-        contains('Heks 1, 0'),
+        contains('Południowy wschód'),
       );
       expect(fixture.actions, isEmpty);
       expect(tester.takeException(), isNull);
     },
   );
 
-  testWidgets('only a legal detachment shows the hex before the player taps', (
-    tester,
-  ) async {
-    final fixture = _ArmyPanelFixture(
-      troops: const [
-        VisibleArmyTroopView(kind: 'warrior', count: 11),
-        VisibleArmyTroopView(kind: 'archer', count: 3),
-      ],
-    );
-    await fixture.pump(tester);
-    final l10n = tester.element(_total).aonwL10n;
-    final name = l10n.presentationName('warrior');
-    expect(
-      find.bySemanticsLabel(l10n.armyTroopCount(name, '11')),
-      findsOneWidget,
-    );
-    expect(find.bySemanticsLabel(name), findsNothing);
-    expect(tester.widget<Text>(_target).data, contains(l10n.hexLabel(1, 0)));
-    expect(
-      find.byKey(const ValueKey(('army-detachment-target', 'archer'))),
-      findsNothing,
-    );
-    expect(fixture.actions, isEmpty);
-    await tester.tap(
-      find.byWidget(_button(tester, LogisticsTroopKindView.warrior)),
-    );
-    await tester.pumpAndSettle();
-    final action = fixture.actions.single as DetachTroopActionView;
-    expect(action.unitId, fixture.unit.id);
-    expect(action.troopKind, LogisticsTroopKindView.warrior);
-    expect(_count(tester, 'warrior'), '11');
-    expect(tester.widget<Text>(_total).data, contains('14'));
-  });
+  testWidgets(
+    'only a legal detachment shows the direction before the player taps',
+    (tester) async {
+      final fixture = _ArmyPanelFixture(
+        troops: const [
+          VisibleArmyTroopView(kind: 'warrior', count: 11),
+          VisibleArmyTroopView(kind: 'archer', count: 3),
+        ],
+      );
+      await fixture.pump(tester);
+      final l10n = tester.element(_total).aonwL10n;
+      final name = l10n.presentationName('warrior');
+      expect(
+        find.bySemanticsLabel(l10n.armyTroopCount(name, '11')),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel(name), findsNothing);
+      expect(
+        tester.widget<Text>(_target).data,
+        contains(l10n.locationDirection('southEast')),
+      );
+      expect(
+        find.byKey(const ValueKey(('army-detachment-target', 'archer'))),
+        findsNothing,
+      );
+      expect(find.textContaining('1, 0'), findsNothing);
+      expect(fixture.actions, isEmpty);
+      await tester.tap(
+        find.byWidget(_button(tester, LogisticsTroopKindView.warrior)),
+      );
+      await tester.pumpAndSettle();
+      final action = fixture.actions.single as DetachTroopActionView;
+      expect(action.unitId, fixture.unit.id);
+      expect(action.troopKind, LogisticsTroopKindView.warrior);
+      expect(_count(tester, 'warrior'), '11');
+      expect(tester.widget<Text>(_total).data, contains('14'));
+    },
+  );
 
   testWidgets('previous commander feedback does not follow a new selection', (
     tester,

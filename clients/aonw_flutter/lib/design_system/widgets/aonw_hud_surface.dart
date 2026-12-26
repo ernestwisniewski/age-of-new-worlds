@@ -6,93 +6,11 @@ import 'aonw_hud_frame.dart';
 import 'aonw_panel_ornaments.dart';
 import 'aonw_toolbar_icon.dart';
 
+part 'aonw_hud_side_rail.dart';
+
 enum AonwHudElevation { flat, raised, floating, modal }
 
 enum AonwHudBadgeTone { count, score, domination }
-
-enum AonwHudSideAction {
-  objectives,
-  research,
-  diplomacy,
-  empire,
-  activity,
-  save,
-  mapMode,
-}
-
-abstract final class AonwHudSideMenuLayout {
-  static const extent = AonwSizes.minimumInteractive;
-  static const railExtent = 44.0;
-  static const itemGap = 4.0;
-  static const separatorHeight = 10.0;
-
-  static double left(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    final compact = size.width < 700;
-    return MediaQuery.paddingOf(context).left + (compact ? 8 : 10);
-  }
-
-  static double top(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    final padding = MediaQuery.paddingOf(context);
-    final width = size.width - padding.horizontal;
-    final compactPortrait =
-        width < 620 && size.height - padding.vertical >= width;
-    return padding.top + (compactPortrait ? 86 : 70);
-  }
-
-  static bool _shortViewport(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    final padding = MediaQuery.paddingOf(context);
-    return size.height < 560 && size.width - padding.horizontal >= 400;
-  }
-
-  static double actionTop(BuildContext context, AonwHudSideAction action) {
-    if (AonwHudFrame.verticalRail(context)) {
-      return _railTop(context, action);
-    }
-    final first = top(context) + extent + separatorHeight + itemGap * 2;
-    if (_shortViewport(context)) {
-      return action == AonwHudSideAction.mapMode ? first : top(context);
-    }
-    return first + action.index * (extent + itemGap);
-  }
-
-  static double _railTop(BuildContext context, AonwHudSideAction action) {
-    final guide = AonwHudFrame.of(context)!.hasGuide ? 48.0 : 0.0;
-    final objectives = top(context) + 62 + guide;
-    return objectives +
-        switch (action) {
-          AonwHudSideAction.objectives => 0,
-          AonwHudSideAction.activity => 62,
-          AonwHudSideAction.research => 110,
-          AonwHudSideAction.empire => 158,
-          AonwHudSideAction.diplomacy => 206,
-          AonwHudSideAction.save => 254,
-          AonwHudSideAction.mapMode => 302,
-        };
-  }
-
-  static double actionLeft(BuildContext context, AonwHudSideAction action) {
-    if (!_shortViewport(context) || action == AonwHudSideAction.mapMode) {
-      return left(context);
-    }
-    return left(context) +
-        extent +
-        separatorHeight +
-        itemGap * 2 +
-        action.index * (extent + itemGap);
-  }
-
-  // A short viewport puts the side actions in a row across the map.
-  static double panelTop(BuildContext context) =>
-      top(context) + (_shortViewport(context) ? extent + itemGap : 0);
-
-  static double panelLeft(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < 700;
-    return left(context) + extent + (compact ? 8 : 10);
-  }
-}
 
 final class AonwHudSurface extends StatelessWidget {
   const AonwHudSurface({
@@ -216,24 +134,17 @@ final class AonwHudIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rail = AonwHudFrame.verticalRail(context);
-    final color = rail && active
-        ? AonwColorTokens.brandLight
-        : AonwColorTokens.brand;
+    if (AonwHudFrame.hidesSideActions(context) && mapIcon != null) {
+      return const SizedBox.shrink();
+    }
+    final rail = AonwHudFrame.reservesMenu(context);
+    final color = rail ? AonwColorTokens.brandLight : AonwColorTokens.brand;
     final contents = Stack(
       clipBehavior: Clip.none,
       children: [
         IconButton(
           tooltip: tooltip,
-          icon: switch (mapIcon) {
-            final glyph? when AonwHudFrame.reservesMenu(context) =>
-              AonwToolbarIcon(
-                glyph,
-                size: 18,
-                color: onPressed == null ? AonwColorTokens.textTertiary : color,
-              ),
-            _ => icon,
-          },
+          icon: _icon(rail, color),
           onPressed: onPressed,
           onLongPress: onLongPress,
           isSelected: active,
@@ -243,8 +154,8 @@ final class AonwHudIconButton extends StatelessWidget {
         ),
         if (badgeLabel case final label?)
           Positioned(
-            right: -3,
-            top: -3,
+            right: rail ? 0 : -3,
+            top: rail ? 0 : -3,
             child: IgnorePointer(
               child: _HudBadge(label: label, tone: badgeTone),
             ),
@@ -254,19 +165,25 @@ final class AonwHudIconButton extends StatelessWidget {
     return rail ? _railSurface(context, contents) : contents;
   }
 
+  Widget _icon(bool rail, Color color) {
+    final glyph = mapIcon;
+    if (!rail || glyph == null) return icon;
+    return AonwToolbarIcon(
+      glyph,
+      size: 21,
+      color: onPressed == null ? AonwColorTokens.textTertiary : color,
+    );
+  }
+
   Widget _railSurface(BuildContext context, Widget contents) {
-    // IconButton paints its own border behind the badge. The live rail uses
-    // a shared Material so the rim is drawn over both the icon and the badge.
     final contrast = MediaQuery.highContrastOf(context);
-    const gold = AonwColorTokens.brand;
     return Material(
-      color: AonwColorTokens.background.withAlpha(contrast ? 255 : 205),
+      color: active ? AonwMapStyle.subtle : Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AonwRadii.panel),
-        side: BorderSide(
-          color: active ? gold : gold.withAlpha(contrast ? 240 : 92),
-          width: active && contrast ? 2 : 1,
-        ),
+        borderRadius: BorderRadius.circular(12),
+        side: active
+            ? BorderSide(color: AonwMapStyle.gold, width: contrast ? 2 : 1)
+            : BorderSide.none,
       ),
       child: contents,
     );
@@ -278,7 +195,7 @@ ButtonStyle _railButtonStyle(Color color) {
   return IconButton.styleFrom(
     backgroundColor: Colors.transparent,
     foregroundColor: color,
-    iconSize: 18,
+    iconSize: 21,
     fixedSize: size,
     minimumSize: size,
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -290,24 +207,6 @@ ButtonStyle _railButtonStyle(Color color) {
       (states) => states.contains(WidgetState.focused)
           ? const BorderSide(color: AonwColorTokens.textBright, width: 2)
           : BorderSide.none,
-    ),
-  );
-}
-
-final class AonwHudSideMenuSeparator extends StatelessWidget {
-  const AonwHudSideMenuSeparator({super.key});
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: AonwHudFrame.verticalRail(context)
-        ? AonwHudSideMenuLayout.railExtent
-        : AonwHudSideMenuLayout.extent,
-    height: AonwHudSideMenuLayout.separatorHeight,
-    child: Center(
-      child: ColoredBox(
-        color: AonwColorTokens.brand.withAlpha(92),
-        child: const SizedBox(width: 22, height: 1),
-      ),
     ),
   );
 }
@@ -388,7 +287,7 @@ final class _HudBadge extends StatelessWidget {
         color: fill,
         borderRadius: BorderRadius.circular(AonwRadii.pill),
         border: Border.all(
-          color: AonwHudFrame.verticalRail(context)
+          color: AonwHudFrame.reservesMenu(context)
               ? stroke.withAlpha(220)
               : stroke,
           width: width,

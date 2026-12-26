@@ -28,6 +28,16 @@ ineligible connections under the [road rules](../adr/0006-transport-infrastructu
 A queued order may still exist when its geometry is unavailable.
 Use `hasQueuedPath` to decide whether to start a new move.
 
+The destination label shows the engine's turn estimate. Tapping the label
+leaves the preview open. Confirm with the button below the route cost or
+select the destination tile again. Canceling a preview keeps the unit
+selected and sends no order. A separate labeled control cancels a queued
+march.
+
+Use the same visible deposits for the selected tile and the resource icons.
+Do not disclose terrain or deposits at an unexplored destination. Keep
+coordinates in the data model and out of player-facing text and speech.
+
 [Merchant travel](../multiplayer-protocol.md#merchant-logistics-query) can
 start outside a city. A cyclic route needs an owned origin city. Both use
 the engine's calendar estimate, including a partially spent first turn.

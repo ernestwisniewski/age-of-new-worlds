@@ -7,6 +7,12 @@ potential centers and expansion tiles on discovered terrain. An unknown
 foreign city cannot remove a suggestion. The engine checks the complete
 world again when the player confirms.
 
+Choose **Found city** on the settler to start a preview. Select highlighted
+tiles on the map or expand the tile list. It names each choice by known
+terrain and direction from the center. A stable number distinguishes
+otherwise identical choices. Keep the selection count and both actions
+available while scrolling the list.
+
 The [founding preview](../multiplayer-protocol.md#read-only-previews-and-planning)
 returns a connected selection and `canConfirm`. Removing a connecting tile
 can also remove fields in the second ring. Keep the latest returned

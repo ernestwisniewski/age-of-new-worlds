@@ -75,7 +75,7 @@ LocalParticipantSetupView _participant(
 }
 
 /// Advance a live single-player opening using the native command pipeline.
-/// Call after opening the map and dismissing the guide, before freezing Flame.
+/// Call after opening the map, before freezing Flame.
 Future<void> advanceToHudTurn(
   NativeTurnAutomationProbe probe,
   int targetTurn,
@@ -233,6 +233,13 @@ Future<void> _focusWarrior(NativeTurnAutomationProbe probe) async {
 // Acknowledge local notices without accepting or rejecting an AI proposal.
 Future<void> _dismissNotices(NativeTurnAutomationProbe probe) async {
   await probe.tester.pump(const Duration(seconds: 4));
+  // A diplomatic decision can cover the activity cards below it.
+  final dismiss = find
+      .byKey(const ValueKey('dismiss-diplomacy-notice'))
+      .hitTestable();
+  for (var n = 0; n < 8 && dismiss.evaluate().isNotEmpty; n++) {
+    await probe.tapTarget(dismiss);
+  }
   final cards = find.byType(ActivityNotificationCard);
   for (var n = 0; n < 20 && cards.evaluate().isNotEmpty; n++) {
     final card = probe.tester.widget<ActivityNotificationCard>(cards.first);
@@ -244,12 +251,6 @@ Future<void> _dismissNotices(NativeTurnAutomationProbe probe) async {
     );
   }
   expect(cards, findsNothing);
-  final dismiss = find
-      .byKey(const ValueKey('dismiss-diplomacy-notice'))
-      .hitTestable();
-  for (var n = 0; n < 8 && dismiss.evaluate().isNotEmpty; n++) {
-    await probe.tapTarget(dismiss);
-  }
   await probe.pumpFrame();
   expect(
     find.byKey(const ValueKey('unit-move-targeting')).hitTestable(),

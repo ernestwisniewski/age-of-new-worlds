@@ -289,6 +289,11 @@ final class _MapScreenState extends State<MapScreen>
     final guide = widget.controller.firstTurnGuide;
     return AonwHudFrame(
       hasMenu: hasMenu,
+      hideSideActions: switch (widget.controller.state) {
+        GameSessionReady(:final interaction) =>
+          interaction.city?.founderUnitId != null,
+        _ => false,
+      },
       hasGuide: guide != null,
       hasHintMenu:
           hasMenu &&

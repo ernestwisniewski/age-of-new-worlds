@@ -37,6 +37,8 @@ void main() {
       final source = find.text('Warszawa · Iron');
       await tester.ensureVisible(source);
       await tester.pumpAndSettle();
+      expect(find.text('Northwest'), findsOneWidget);
+      expect(find.textContaining('0, 0'), findsNothing);
       await tester.tap(source);
       expect(cities, ['warsaw']);
       expect(tester.takeException(), isNull);

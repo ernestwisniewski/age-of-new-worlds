@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/localized_test_app.dart';
+import '../../support/map_target_feedback_test_fixture.dart';
 import '../../support/map_test_fixture.dart';
 
 final _ready = find.byKey(const ValueKey(('empire-filter', 'readyUnits')));
@@ -33,6 +34,51 @@ void main() {
       MapSpriteCatalog.idleUnitSequence(VisibleUnitKind.commander).frame(0),
       for (final city in _player.cities) MapSpriteCatalog.city(city),
     ]);
+  });
+
+  testWidgets('queued orders name a visible city and give a direction in fog', (
+    tester,
+  ) async {
+    const target = (col: 2, row: 1);
+    final unit = VisibleUnitView(
+      id: 'moving',
+      ownerPlayerId: 'preview-player',
+      kind: VisibleUnitKind.scout,
+      name: 'Scout',
+      coordinate: (col: 0, row: 0),
+      movementUnits: 1,
+      posture: VisibleUnitPosture.active,
+      queuedTarget: target,
+    );
+    final player = testMapScene(
+      units: [unit],
+      cities: [testCityView(center: target, name: 'Asti', owned: false)],
+    ).player;
+    Widget row(PlayerMapView view) => LocalizedTestApp(
+      home: Scaffold(
+        body: EmpireUnitRow(
+          player: view,
+          movementUnitsPerPoint: 1,
+          summary: EmpireUnitSummaryView(
+            unitId: unit.id,
+            kind: unit.kind,
+            work: UnitWorkStateView.ordered,
+          ),
+          onUnit: (_) => fail('Unexpected unit selection'),
+        ),
+      ),
+    );
+    await tester.pumpWidget(row(player));
+    expect(find.textContaining('En route → Asti'), findsOneWidget);
+    final fog = MapFogView(
+      enabled: true,
+      visibleHexes: [unit.coordinate],
+      discoveredHexes: [unit.coordinate],
+    );
+    await tester.pumpWidget(row(targetFeedbackPlayer(player, fog: fog)));
+    expect(find.textContaining('En route → Southeast'), findsOneWidget);
+    expect(find.textContaining('Asti'), findsNothing);
+    expect(find.textContaining('2, 1'), findsNothing);
   });
 
   testWidgets(

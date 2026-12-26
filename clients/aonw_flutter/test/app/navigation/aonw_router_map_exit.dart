@@ -16,6 +16,8 @@ void _mapExitTests() {
     expect(store.createAttempts, 0);
     expect(store.document, isNull);
 
+    await tester.tap(find.byKey(const ValueKey('open-settings')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('map-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('map-exit')));
@@ -123,6 +125,7 @@ Future<_SingleSaveStore> _openExitDialog(
     'single-player',
     'continue-to-summary',
     'start-game',
+    'open-settings',
     'map-menu',
   ]) {
     final button = find.byKey(ValueKey(key));

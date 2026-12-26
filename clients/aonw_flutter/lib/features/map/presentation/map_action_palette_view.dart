@@ -8,16 +8,14 @@ import '../read_model/pending_action_view.dart';
 import '../read_model/player_map_view.dart';
 
 sealed class MapActionPaletteView {
-  const MapActionPaletteView({required this.coordinate, required this.enabled});
+  const MapActionPaletteView({required this.coordinate});
 
   final MapHexCoordinate coordinate;
-  final bool enabled;
 }
 
 final class MapMovePreviewPillView extends MapActionPaletteView {
   const MapMovePreviewPillView({
     required super.coordinate,
-    required super.enabled,
     required this.label,
     required this.warning,
   });
@@ -45,7 +43,7 @@ final class MapWorkerImprovementOptionView {
 final class MapWorkerActionPaletteView extends MapActionPaletteView {
   MapWorkerActionPaletteView({
     required super.coordinate,
-    required super.enabled,
+    required this.enabled,
     required this.unitId,
     required List<MapWorkerImprovementOptionView> options,
     required FieldImprovementKind? previewedImprovement,
@@ -55,6 +53,7 @@ final class MapWorkerActionPaletteView extends MapActionPaletteView {
            .where((option) => option.improvement == previewedImprovement)
            .firstOrNull;
 
+  final bool enabled;
   final String unitId;
   final List<MapWorkerImprovementOptionView> options;
   final MapWorkerImprovementOptionView? previewedOption;
@@ -151,8 +150,7 @@ MapMovePreviewPillView? _buildMovePalette(
   if (route == null) return null;
   return MapMovePreviewPillView(
     coordinate: route.destination,
-    enabled: !_hasPendingCommand(interaction),
-    label: l10n.confirmMoveWithCost(l10n.moveTurnCost(route.estimatedTurns)),
+    label: l10n.moveTurnCost(route.estimatedTurns),
     warning: route.estimatedTurns > 1,
   );
 }

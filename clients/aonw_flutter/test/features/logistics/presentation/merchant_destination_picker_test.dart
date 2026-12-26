@@ -4,6 +4,7 @@ import 'package:aonw_flutter/features/logistics/application/unit_logistics_state
 import 'package:aonw_flutter/features/logistics/presentation/merchant_destination_picker.dart';
 import 'package:aonw_flutter/features/logistics/presentation/merchant_destination_row.dart';
 import 'package:aonw_flutter/features/logistics/read_model/unit_logistics_view.dart';
+import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -105,9 +106,33 @@ void main() {
     expect(fixture.logistics.commands, isEmpty);
   });
 
+  for (final origin in [null, (col: 0, row: 0)]) {
+    testWidgets(
+      'same-name destinations keep their identity after sorting with origin $origin',
+      (tester) async {
+        final selected = <String>[];
+        await tester.pumpWidget(
+          _app(duplicate: true, origin: origin, onDestination: selected.add),
+        );
+        final l10n = tester.element(_sort).aonwL10n;
+        final qualifier = [
+          if (origin != null) l10n.locationDirection('southEast'),
+          l10n.locationOption(2),
+        ].join(' · ');
+        final rows = _names(tester);
+        expect(rows.toSet(), hasLength(3));
+        expect(rows.last, endsWith(qualifier));
+        await _chooseSort(tester, l10n.merchantText('sortCost'));
+        expect(_names(tester)[1], rows.last);
+        await tester.tap(find.text(qualifier));
+        expect(selected, ['b']);
+      },
+    );
+  }
+
   for (final language in ['en', 'pl', 'de', 'fr', 'es', 'nl']) {
     testWidgets(
-      'duplicate city names keep coordinates visible at 200% in $language',
+      'duplicate city names keep directions visible at 200% in $language',
       (tester) async {
         final selected = <String>[];
         await tester.pumpWidget(
@@ -120,11 +145,13 @@ void main() {
           ),
         );
         final l10n = tester.element(_sort).aonwL10n;
-        final hex = find.text(l10n.hexLabel(2, 1));
-        await tester.ensureVisible(hex);
+        final direction = find.text(l10n.locationDirection('southEast'));
+        expect(find.textContaining('2, 1'), findsNothing);
+        expect(_names(tester).toSet(), hasLength(3));
+        await tester.ensureVisible(direction);
         await tester.pumpAndSettle();
-        expect(hex.hitTestable(), findsOneWidget);
-        await tester.tap(hex);
+        expect(direction.hitTestable(), findsOneWidget);
+        await tester.tap(direction);
         expect(selected, ['b']);
         expect(tester.takeException(), isNull);
       },
@@ -149,6 +176,7 @@ Widget _app({
   MerchantSelectionMode mode = MerchantSelectionMode.tradeRoute,
   UnitLogisticsActionView? pending,
   bool duplicate = false,
+  MapHexCoordinate? origin = (col: 1, row: 0),
   double width = 400,
   double scale = 1,
   ValueChanged<String>? onDestination,
@@ -168,6 +196,7 @@ Widget _app({
           child: SingleChildScrollView(
             child: MerchantDestinationPicker(
               mode: mode,
+              origin: origin,
               enabled: true,
               state: UnitLogisticsState(
                 unitId: 'merchant',

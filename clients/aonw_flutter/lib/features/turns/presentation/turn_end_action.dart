@@ -27,6 +27,18 @@ final class _EndTurnAction extends StatefulWidget {
   final PendingTurnActionsView? pendingWork;
   final PlayerMapView? recipient;
   final int currentActionIndex;
+
+  PendingTurnActionView? get nextTarget {
+    final actions = pendingWork?.actions;
+    if (actions == null || actions.isEmpty || hasPrimaryManualDecision) {
+      return null;
+    }
+    final index = currentActionIndex;
+    return actions[index < 0 || index >= actions.length
+        ? 0
+        : (index + 1) % actions.length];
+  }
+
   final bool workLoading;
   final bool hasPrimaryManualDecision;
   final String? primaryManualDecisionTooltip;
@@ -186,11 +198,17 @@ final class _EndTurnActionState extends State<_EndTurnAction>
         MediaQuery.sizeOf(context).width < 360 ||
         (136 + (showMenu ? 50 : 0)) * scale > constraints.maxWidth;
     final visual = _EndTurnVisual.resolve(context, widget, mode);
+    final card = MapBottomDockLayout.of(context)?.card == true;
+    final width = card
+        ? constraints.maxWidth -
+              (showMenu ? _EndTurnActionMenu.cardWidth(scale) : 0)
+        : _commandWidth(constraints.maxWidth, compact, scale, showMenu);
     final content = Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _mainSegment(visual, compact, scale, showMenu),
+        // The previous animated width can exceed the new dock on rotation.
+        Flexible(child: _mainSegment(visual, compact, width, showMenu)),
         if (showMenu)
           _EndTurnActionMenu(
             compact: compact,
@@ -205,18 +223,50 @@ final class _EndTurnActionState extends State<_EndTurnAction>
           ),
       ],
     );
+    return _commandFrame(visual, mode, content, showMenu, card);
+  }
+
+  Widget _commandFrame(
+    _EndTurnVisual visual,
+    _EndTurnMode mode,
+    Widget content,
+    bool showMenu,
+    bool card,
+  ) {
     return AnimatedOpacity(
       duration: _duration,
       opacity: mode == _EndTurnMode.waiting ? 0.62 : 1,
-      child: _EndTurnBorder(
-        visual: visual,
-        paintShadow:
-            mode != _EndTurnMode.waiting &&
-            !(showMenu && AonwHudFrame.reservesMenu(context)),
-        focused: _focused,
-        pulse: _pulse,
-        child: content,
-      ),
+      child: card && showMenu
+          ? DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: _focused ? Border.all(color: AonwMapStyle.gold) : null,
+              ),
+              child: content,
+            )
+          : _EndTurnBorder(
+              visual: visual,
+              paintShadow:
+                  mode != _EndTurnMode.waiting &&
+                  !(showMenu && AonwHudFrame.reservesMenu(context)),
+              focused: _focused,
+              pulse: _pulse,
+              child: content,
+            ),
+    );
+  }
+
+  double _commandWidth(
+    double available,
+    bool compact,
+    double scale,
+    bool joined,
+  ) {
+    final menu = joined ? _EndTurnActionMenu.width(compact, scale) : 0.0;
+    final preferred = joined ? 184.0 : (compact ? 96.0 : 136.0);
+    return (preferred * scale).clamp(
+      48.0,
+      (available - menu).clamp(48.0, double.infinity),
     );
   }
 
@@ -224,19 +274,15 @@ final class _EndTurnActionState extends State<_EndTurnAction>
       ? Duration.zero
       : AonwMotion.scene;
 
-  PendingTurnActionView? get _preview {
-    if (_options.isEmpty) return null;
-    final index = widget.currentActionIndex;
-    if (_options.length == 1 && index == 0) return null;
-    return _options[index < 0 || index >= _options.length
-        ? 0
-        : (index + 1) % _options.length];
-  }
+  PendingTurnActionView? get _preview =>
+      _options.length == 1 && widget.currentActionIndex == 0
+      ? null
+      : widget.nextTarget;
 
   Widget _mainSegment(
     _EndTurnVisual visual,
     bool compact,
-    double scale,
+    double width,
     bool joined,
   ) => FocusTraversalOrder(
     order: const NumericFocusOrder(3),
@@ -253,7 +299,7 @@ final class _EndTurnActionState extends State<_EndTurnAction>
             onTap: _canActivate ? _activate : null,
             child: _EndTurnMainSurface(
               compact: compact,
-              scale: scale,
+              width: width,
               joined: joined,
               duration: _duration,
               visual: visual,

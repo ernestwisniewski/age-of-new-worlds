@@ -32,7 +32,6 @@ enum CityText {
   expansionSelect,
   expansionHint,
   managementCancel,
-  foundingOpen,
 }
 
 final class CityCopy {

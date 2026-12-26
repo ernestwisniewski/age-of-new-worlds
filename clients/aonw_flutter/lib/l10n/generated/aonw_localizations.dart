@@ -106,6 +106,30 @@ abstract class AonwLocalizations {
     Locale('pl'),
   ];
 
+  /// No description provided for @foundingChooseTiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the highlighted tiles on the map.'**
+  String get foundingChooseTiles;
+
+  /// No description provided for @foundingReady.
+  ///
+  /// In en, this message translates to:
+  /// **'You can now found the city.'**
+  String get foundingReady;
+
+  /// No description provided for @foundingTileList.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile list'**
+  String get foundingTileList;
+
+  /// No description provided for @locationDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'{direction, select, here{Here} north{North} northEast{Northeast} east{East} southEast{Southeast} south{South} southWest{Southwest} west{West} northWest{Northwest} other{Here}}'**
+  String locationDirection(String direction);
+
   /// No description provided for @combatAttackAction.
   ///
   /// In en, this message translates to:
@@ -165,12 +189,6 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'Move'**
   String get moveTargeting;
-
-  /// Compact improvements shortcut in the map selection context.
-  ///
-  /// In en, this message translates to:
-  /// **'Improvements'**
-  String get selectionContextImprovements;
 
   /// No description provided for @appTitle.
   ///
@@ -1378,6 +1396,18 @@ abstract class AonwLocalizations {
   /// **'Changes since the last save will be lost if you exit without saving.'**
   String get unsavedGameWarning;
 
+  /// No description provided for @gameMenuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Game menu'**
+  String get gameMenuTitle;
+
+  /// No description provided for @mapLayersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Map layers'**
+  String get mapLayersTitle;
+
   /// No description provided for @backToMenu.
   ///
   /// In en, this message translates to:
@@ -1474,17 +1504,65 @@ abstract class AonwLocalizations {
   /// **'Use WASD or arrow keys to pan the camera, Enter to select, M for movement, I to inspect, R to switch map views, brackets for pending actions, and Space for the next action or to end the turn. Use Tab to focus controls. Long press a hex to choose an object. To execute a movement preview, use Confirm; Tab and Enter activate the button.'**
   String get mapInputHint;
 
+  /// No description provided for @locationOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination {index}'**
+  String locationOption(int index);
+
+  /// No description provided for @tileDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile details'**
+  String get tileDetails;
+
+  /// No description provided for @unexploredTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Unexplored tile'**
+  String get unexploredTile;
+
+  /// No description provided for @turnNextUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Next unit'**
+  String get turnNextUnit;
+
+  /// No description provided for @turnChooseProduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose production'**
+  String get turnChooseProduction;
+
+  /// No description provided for @turnSelectUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Select unit'**
+  String get turnSelectUnit;
+
+  /// No description provided for @artifactOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'On the map'**
+  String get artifactOnMap;
+
+  /// No description provided for @artifactExcavation.
+  ///
+  /// In en, this message translates to:
+  /// **'Excavation · {remainingTurns, plural, one{1 turn remaining} other{{remainingTurns} turns remaining}}'**
+  String artifactExcavation(int remainingTurns);
+
+  /// No description provided for @objectiveSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Required hold turns: {holdTurns} · Victory points: {victoryPoints} · Gold per turn: {goldPerTurn}'**
+  String objectiveSummary(int holdTurns, int victoryPoints, int goldPerTurn);
+
   /// No description provided for @noHexSelected.
   ///
   /// In en, this message translates to:
   /// **'No hex selected'**
   String get noHexSelected;
-
-  /// No description provided for @selectedHex.
-  ///
-  /// In en, this message translates to:
-  /// **'Selected hex {col}, {row}'**
-  String selectedHex(int col, int row);
 
   /// No description provided for @mapViewModeTooltip.
   ///
@@ -1509,12 +1587,6 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'Tiles'**
   String get mapViewModeTiles;
-
-  /// No description provided for @hexLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Hex {col}, {row}'**
-  String hexLabel(int col, int row);
 
   /// No description provided for @selectionTerrain.
   ///
@@ -1545,12 +1617,6 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'{turns, plural, one{1 turn} other{{turns} turns}}'**
   String moveTurnCost(int turns);
-
-  /// No description provided for @confirmMoveWithCost.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm · {turnCost}'**
-  String confirmMoveWithCost(String turnCost);
 
   /// No description provided for @chooseHighlightedDestination.
   ///
@@ -1924,18 +1990,6 @@ abstract class AonwLocalizations {
   /// **'{type, select, ruins{Ruins} strategicPass{Strategic pass} holySite{Holy site} legendaryResource{Legendary resource} other{Strategic objective}}'**
   String objectiveType(String type);
 
-  /// No description provided for @objectiveDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Hex {col}, {row}\nRequired hold turns: {holdTurns} · Victory points: {victoryPoints} · Gold per turn: {goldPerTurn}'**
-  String objectiveDetails(
-    int col,
-    int row,
-    int holdTurns,
-    int victoryPoints,
-    int goldPerTurn,
-  );
-
   /// No description provided for @matchFinishedTitle.
   ///
   /// In en, this message translates to:
@@ -1987,7 +2041,7 @@ abstract class AonwLocalizations {
   /// No description provided for @cityText.
   ///
   /// In en, this message translates to:
-  /// **'{key, select, title{City} foundingTitle{Found a city} loading{Loading city details} owner{Owner} unknownOwner{Unknown owner} completedStructures{Buildings and wonders} noCompletedStructures{No completed buildings or wonders.} health{Health} population{Population} territory{Territory} foundingSelection{Initial territory} foundingConfirm{Found city} foundingCancel{Cancel} foundingLocked{You cannot issue orders now.} foundingIncomplete{Choose valid city tiles first.} executing{Applying city action} cityYield{Yield} food{Food} production{Production} gold{Gold} defense{Defense} workedHexes{Worked hexes} workedHexSelect{Manage worked hexes} workedHexHint{Select a highlighted controlled hex on the map.} expansion{Preferred expansion} expansionSelect{Choose expansion} expansionHint{Select a highlighted expansion hex on the map.} managementCancel{Finish map selection} foundingOpen{Plan a city} other{City}}'**
+  /// **'{key, select, title{City} foundingTitle{Found a city} loading{Loading city details} owner{Owner} unknownOwner{Unknown owner} completedStructures{Buildings and wonders} noCompletedStructures{No completed buildings or wonders.} health{Health} population{Population} territory{Territory} foundingSelection{Initial territory} foundingConfirm{Found city} foundingCancel{Cancel} foundingLocked{You cannot issue orders now.} foundingIncomplete{Choose valid city tiles first.} executing{Applying city action} cityYield{Yield} food{Food} production{Production} gold{Gold} defense{Defense} workedHexes{Worked hexes} workedHexSelect{Manage worked hexes} workedHexHint{Select a highlighted controlled hex on the map.} expansion{Preferred expansion} expansionSelect{Choose expansion} expansionHint{Select a highlighted expansion hex on the map.} managementCancel{Finish map selection} other{City}}'**
   String cityText(String key);
 
   /// No description provided for @cityFailure.
@@ -2056,12 +2110,6 @@ abstract class AonwLocalizations {
   /// **'{recipient} receives {artifact}{gold, plural, =0{} other{ and {gold} gold}} immediately.'**
   String artifactTransferSummary(String recipient, String artifact, int gold);
 
-  /// No description provided for @artifactOnMap.
-  ///
-  /// In en, this message translates to:
-  /// **'On map at {col}, {row}'**
-  String artifactOnMap(int col, int row);
-
   /// No description provided for @artifactCarriedBy.
   ///
   /// In en, this message translates to:
@@ -2073,12 +2121,6 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'Stored in {cityName}'**
   String artifactStoredIn(String cityName);
-
-  /// No description provided for @artifactExcavationAt.
-  ///
-  /// In en, this message translates to:
-  /// **'Excavation at {col}, {row} · {remainingTurns, plural, one{1 turn remaining} other{{remainingTurns} turns remaining}}'**
-  String artifactExcavationAt(int col, int row, int remainingTurns);
 
   /// No description provided for @artifactFailure.
   ///
@@ -3493,6 +3535,12 @@ abstract class AonwLocalizations {
   /// **'Move {movement}'**
   String unitSelectionMovementSubtitle(String movement);
 
+  /// No description provided for @moreUnitActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get moreUnitActions;
+
   /// No description provided for @unitSelectionMovementHpSubtitle.
   ///
   /// In en, this message translates to:
@@ -3909,7 +3957,7 @@ abstract class AonwLocalizations {
   /// No description provided for @firstTurnGuideBody.
   ///
   /// In en, this message translates to:
-  /// **'{key, select, selection{Select a unit or city to see its actions. Long press a hex, or use Inspect, to choose among its units, city and terrain.} resources{Open a resource in the top bar to inspect its breakdown. The goals panel shows the victory conditions and your current progress.} menu{Use the side menu to open settings, goals, diplomacy, research and your empire. You can save a local game from here.} orders{Choose an action and inspect its preview. Selecting the target again only updates the preview. Use Confirm to issue the order; with a keyboard, Tab to Confirm and press Enter. Cancel with the visible button or Escape.} research{Open research to browse technologies, requirements and recommendations. Choose an available technology when research needs your attention.} city{Select one of your cities to inspect its economy and production. Choose from the available projects and review their costs before confirming.} nextAction{Use the arrows beside the turn button to visit units and cities that need attention. The main button identifies a required action when one remains.} endTurn{When you are ready, use the turn button. It ends your turn or submits your orders for simultaneous resolution. You can reopen this guide with the help button.} other{Select one of your units or cities. The selection panel shows its details and available actions.}}'**
+  /// **'{key, select, selection{Select a unit or city to see its actions. Long press a hex, or use Inspect, to choose among its units, city and terrain.} resources{Open a resource in the top bar to inspect its breakdown. The goals panel shows the victory conditions and your current progress.} menu{Use the top-left menu to save a local game, open diplomacy, change map layers or adjust settings. The icons on the left open goals, research and your empire.} orders{Choose a tile to preview the route. Select it again or use Confirm move to start moving. To cancel the preview, use Cancel or Esc.} research{Open research to browse technologies, requirements and recommendations. Choose an available technology when research needs your attention.} city{Select one of your cities to inspect its economy and production. Choose from the available projects and review their costs before confirming.} nextAction{Use the turn button to find the next unit, city or research decision. Select the counter to see all pending actions.} endTurn{When you are ready, use the turn button. It ends your turn or submits your orders for simultaneous resolution. You can reopen this guide with the help button.} other{Select one of your units or cities. The selection panel shows its details and available actions.}}'**
   String firstTurnGuideBody(String key);
 
   /// No description provided for @firstTurnGuideText.
@@ -5039,6 +5087,12 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'{condition} (-{discount} cost)'**
   String technologyBoostLine(String condition, String discount);
+
+  /// No description provided for @firstTurnMovementTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a tile to plan your move.'**
+  String get firstTurnMovementTip;
 }
 
 class _AonwLocalizationsDelegate

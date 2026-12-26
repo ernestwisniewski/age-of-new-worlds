@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../cities/read_model/city_view.dart';
+import '../../map/presentation/location_direction.dart';
+import '../../map/read_model/map_view.dart';
 import '../application/worker_state.dart';
 import '../read_model/worker_view.dart';
 
@@ -39,6 +41,9 @@ final class WorkerCopy {
   final AonwLocalizations _l10n;
 
   String text(WorkerText key) => _l10n.workerText(key.name);
+
+  String direction(MapHexCoordinate origin, MapHexCoordinate target) =>
+      locationDirection(_l10n, origin, target);
 
   String failure(WorkerFailureView failure) {
     final key = failure.rejectionCode?.name ?? failure.code.name;

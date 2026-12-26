@@ -1,7 +1,6 @@
 import 'package:aonw_flutter/design_system/widgets/aonw_hud_frame.dart';
-import 'package:aonw_flutter/design_system/widgets/aonw_toolbar_icon.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
-import 'package:aonw_flutter/features/resources/presentation/resource_pill.dart';
+import 'package:aonw_flutter/features/resources/presentation/resource_overlay.dart';
 import 'package:aonw_flutter/features/resources/presentation/resource_strip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,22 +48,20 @@ void main() {
             body: AonwHudFrame(
               hasMenu: true,
               hasGuide: false,
-              child: Align(
-                alignment: Alignment.topRight,
-                child: ResourceStrip(
-                  player: player,
-                  open: null,
-                  onOpen: (_) {},
-                ),
+              child: ResourceOverlay(
+                player: player,
+                open: ResourcePopup.turn,
+                onOpen: (_) {},
+                onClose: () {},
               ),
             ),
           ),
         ),
       );
-      expect(tester.widget<ResourcePill>(pill).value, label, reason: '$size');
       expect(
-        find.descendant(of: pill, matching: find.byType(AonwToolbarIcon)),
-        size.width > size.height ? findsOneWidget : findsNothing,
+        find.descendant(of: pill, matching: find.text(label)),
+        findsOneWidget,
+        reason: '$size',
       );
       expect(tester.getSize(pill).height, greaterThanOrEqualTo(44));
       expect(tester.takeException(), isNull);

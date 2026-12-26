@@ -72,11 +72,32 @@ void main() {
     final settings = await _mount(tester);
     final defaults = settings.settings;
     final panel = _control('map-options-panel');
-    expect(tester.getRect(panel), const Rect.fromLTWH(60, 86, 286, 560));
+    final bounds = tester.getRect(panel);
+    expect(bounds.topLeft, const Offset(12, 76));
+    expect(bounds.width, 366);
+    expect(find.text('Game menu'), findsOneWidget);
+    expect(_control('quick-map-grid'), findsNothing);
+    final rows = [
+      for (final name in [
+        'save-game',
+        'open-diplomacy',
+        'map-layers',
+        'open-all-settings',
+        'map-menu',
+      ])
+        tester.getRect(_control(name)),
+    ];
+    for (final (index, row) in rows.indexed) {
+      expect(row.height, greaterThanOrEqualTo(48));
+      if (index > 0) {
+        expect(row.top, greaterThanOrEqualTo(rows[index - 1].bottom));
+      }
+    }
+    await _tap(tester, 'map-layers');
     await _tap(tester, 'quick-map-grid');
     await _tap(tester, 'quick-map-resources');
     await _tap(tester, 'quick-map-cinematic');
-    await tester.tapAt(const Offset(375, 500));
+    await tester.tapAt(const Offset(384, 500));
     await tester.pumpAndSettle();
     expect(panel, findsNothing);
     expect(settings.settings.mapDisplay.showMapGrid, isTrue);
@@ -87,6 +108,7 @@ void main() {
       defaults.preferredMapViewMode,
     );
     await _tap(tester, 'open-settings');
+    await _tap(tester, 'map-layers');
     await _tap(tester, 'quick-map-grid');
     expect(settings.settings.mapDisplay.showMapGrid, isFalse);
     expect(settings.settings.mapDisplay.showMapResourceIcons, isFalse);
@@ -118,12 +140,14 @@ void main() {
     for (final language in ['en', 'pl', 'de', 'fr', 'es', 'nl']) {
       testWidgets('map options in $language fit $size at 200%', (tester) async {
         await _mount(tester, size: size, language: language, scale: 2);
+        await _tap(tester, 'map-layers');
         final rect = tester.getRect(_control('map-options-panel'));
         expect(rect.right, lessThanOrEqualTo(size.width - 8));
         expect(rect.bottom, lessThanOrEqualTo(size.height - 92));
         for (final key in [
           'quick-map-resources',
           'quick-map-cinematic',
+          'map-menu',
           'open-all-settings',
           'open-diplomacy',
           'save-game',

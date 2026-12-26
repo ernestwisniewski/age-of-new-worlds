@@ -13,7 +13,18 @@ typedef AonwHudHint = ({
 });
 
 final class AonwHudHints extends InheritedWidget {
-  const AonwHudHints({required this.entries, required super.child, super.key});
+  const AonwHudHints({
+    required this.entries,
+    required super.child,
+    this.modalOpen = false,
+    super.key,
+  });
+
+  final bool modalOpen;
+
+  static bool hasOpenModal(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AonwHudHints>()?.modalOpen ??
+      false;
 
   final List<AonwHudHint> entries;
 
@@ -23,5 +34,5 @@ final class AonwHudHints extends InheritedWidget {
 
   @override
   bool updateShouldNotify(AonwHudHints oldWidget) =>
-      entries != oldWidget.entries;
+      modalOpen != oldWidget.modalOpen || entries != oldWidget.entries;
 }

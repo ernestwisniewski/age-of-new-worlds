@@ -11,7 +11,6 @@ import 'research_copy.dart';
 import 'research_info_badge.dart';
 import 'research_tree_layout.dart';
 import 'research_tree_path.dart';
-import 'research_unlock_inspector.dart';
 
 part 'research_tree_edges.dart';
 part 'research_tree_geometry.dart';

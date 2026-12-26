@@ -49,26 +49,24 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final button = find.byKey(const ValueKey('map-menu'));
+      final button = find.byKey(const ValueKey('open-settings'));
       final hit = tester.getRect(button);
-      final cross = tester.getRect(find.text('✕'));
-      final title = tester.getRect(find.text('MENU'));
-      final target = tester.getSemantics(find.bySemanticsLabel('MENU'));
+      final target = tester.getSemantics(button);
       expect(target.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
-      expect(find.bySemanticsLabel('✕'), findsNothing);
-      if (scale == 1) {
-        expect(cross.left, closeTo(21, 0.01));
-        expect(title.left - cross.right, closeTo(6, 0.01));
-      }
-      expect(hit.left, padding.left + 10);
-      expect(hit.top, padding.top + 5);
-      expect(hit.height, greaterThanOrEqualTo(44));
-      expect(hit.right, lessThanOrEqualTo(padding.left + 84));
-      expect(hit.contains(cross.center), isTrue);
-      expect(hit.contains(title.center), isTrue);
-      expect(cross.right, lessThan(title.left));
+      expect(find.byTooltip('Game menu'), findsOneWidget);
+      expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
+      expect(find.byKey(const ValueKey('map-menu')), findsNothing);
+      expect(hit.left, padding.left + 12);
+      expect(hit.top, padding.top + 12);
+      expect(hit.size, const Size.square(50));
       await tester.tapAt(hit.topCenter + const Offset(0, 1));
       await tester.pumpAndSettle();
+      final exit = find.byKey(const ValueKey('map-menu'));
+      await tester.ensureVisible(exit);
+      await tester.pumpAndSettle();
+      await tester.tap(exit);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('map-options-panel')), findsNothing);
       final turn = find.byKey(const ValueKey('map-exit-turn'));
       expect(tester.widget<Text>(turn).data, 'TURN 1');
       expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);

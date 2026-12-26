@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/widgets/aonw_hud_hints.dart';
 import '../../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../activity/application/activity_state.dart';
 import '../../../activity/presentation/activity_notification_host.dart';
@@ -33,11 +34,7 @@ part 'map_hud_empire.dart';
 
 // Keep the callback positional across dart2js and optimized dart2wasm.
 typedef MapOptionsBuilder =
-    Widget Function(
-      bool open,
-      VoidCallback? onToggle,
-      VoidCallback onDiplomacy,
-    );
+    Widget Function(VoidCallback onClose, VoidCallback onDiplomacy);
 
 enum _MapHudPanel {
   options,
@@ -75,7 +72,7 @@ final class MapHudPanels extends StatefulWidget {
   final MapPresentationController controller;
   final ValueChanged<MapHexCoordinate> onFocus;
   final MapOptionsBuilder? optionsBuilder;
-  final Widget? menu;
+  final Widget Function(VoidCallback? onOpen)? menu;
   final bool blocked;
   final Widget? turnCommand;
 
@@ -208,30 +205,42 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     final locked = _panelsLocked;
     final effectivePanel = _effectivePanel;
     final optionsOpen = effectivePanel == _MapHudPanel.options;
-    final options = _options(optionsOpen, locked);
-    final playersOpen = effectivePanel == _MapHudPanel.players;
-    final players = _players(effectivePanel, locked);
     final resources = _resources(effectivePanel, locked);
+    final panels = {
+      _MapHudPanel.research: _researchPanel(context, effectivePanel, locked),
+      _MapHudPanel.diplomacy: _diplomacy(effectivePanel, locked),
+      _MapHudPanel.objectives: _objectives(effectivePanel, locked),
+      _MapHudPanel.players: ?_players(effectivePanel, locked),
+      _MapHudPanel.resources: resources,
+      _MapHudPanel.empire: _empire(effectivePanel, locked),
+      _MapHudPanel.activity: _activity(effectivePanel, locked),
+    };
+    // The full HUD can put the rail directly over an open panel. Paint that
+    // panel last so only unobscured shortcuts can receive a tap.
+    final foreground = resources.open != null
+        ? _MapHudPanel.resources
+        : widget.menu != null || effectivePanel == _MapHudPanel.players
+        ? effectivePanel
+        : null;
+    final active = panels.remove(foreground);
     return Stack(
       children: [
+        AonwHudSideRail(
+          includeHints:
+              !locked &&
+              effectivePanel == null &&
+              !_workerActionsOpen &&
+              !_productionOpen,
+        ),
         ?_dismissLayer(effectivePanel),
-        // Keep dialogs above the return button. On the board the menu
-        // covers the leading edge of the scrolling treasury pill.
-        if (effectivePanel != null) ?widget.menu,
-        if (!optionsOpen) ?options,
         _notifications(effectivePanel, locked),
-        _researchPanel(context, effectivePanel, locked),
-        _diplomacy(effectivePanel, locked),
-        _objectives(effectivePanel, locked),
-        if (!playersOpen) ?players,
-        if (resources.open == null) resources,
-        if (effectivePanel == null) ?widget.menu,
-        _empire(effectivePanel, locked),
-        _activity(effectivePanel, locked),
-        // The horizontal action row can overlap the active panel on short screens.
-        if (resources.open != null) resources,
-        if (playersOpen) ?players,
-        if (optionsOpen) ?options,
+        ...panels.values,
+        ?active,
+        if (optionsOpen)
+          ?widget.optionsBuilder?.call(
+            () => _setOpen(_MapHudPanel.options, false),
+            () => _setGeneralDiplomacy(true),
+          ),
         _discoveries(effectivePanel, locked),
       ],
     );
@@ -253,12 +262,6 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
       ),
     );
   }
-
-  Widget? _options(bool open, bool locked) => widget.optionsBuilder?.call(
-    open,
-    locked && !open ? null : () => _setOpen(_MapHudPanel.options, !open),
-    () => _setGeneralDiplomacy(true),
-  );
 
   Widget _researchPanel(
     BuildContext context,
@@ -361,6 +364,9 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
         .firstOrNull;
     return ResourceOverlay(
       key: const ValueKey('map-resources'),
+      menu: widget.menu?.call(
+        locked ? null : () => _setOpen(_MapHudPanel.options, true),
+      ),
       player: widget.scene.player,
       open: open,
       onOpen: locked

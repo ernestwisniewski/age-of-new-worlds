@@ -26,7 +26,38 @@ Switching to a different resource closes the history and discards late replies.
 Opening the timeline preserves pending notifications. Closing it with a map
 tap consumes the tap so the selection stays in place.
 
+## Map controls
+
+The in-game menu groups saving, diplomacy, map layers, settings and leaving
+the match. Saving is available in local games. The turn counter opens the
+timeline and links to strategic resources and victory progress. Gold, science
+and stability each open their own breakdown.
+
+An open panel receives taps over any shortcuts it covers. On short screens,
+use left and right on the D-pad to move along the horizontal action bar.
+In the turn panel, move down to reach resources and victory progress before
+scrolling through the timeline.
+
+On a phone in portrait mode, keep the top bar and the order card 12 logical
+pixels inside the safe area. On wide screens, cap their widths at 600 and
+500 pixels respectively. Place the selected unit above its orders. A settler
+can start founding directly and reveal secondary orders with **More**.
+In short landscape windows, keep the turn control beside the selection
+at normal text sizes. Give it a separate row when text exceeds 150%.
+Leave the movement hint in Help if the enlarged card needs the space
+below the selected unit.
+
+While choosing city territory, hide the side controls and player portraits.
+Keep cancel and confirm reachable while the optional list of tiles scrolls.
+In short landscape windows, show the list toggle and selection count in
+one row so the central tiles remain accessible.
+Return to the normal map controls after confirmation or cancellation.
+
 ## Dialogs and hints
+
+In the full map HUD, first contact and other informational diplomatic updates
+start in Help. Requests that require a reply take priority. Activity cards
+and research discoveries wait while a diplomatic dialog is open.
 
 - Keep the title and close button in view when scrolling resource or player
   details. The player panel shows diplomatic status after contact and keeps
@@ -46,8 +77,9 @@ tap consumes the tap so the selection stays in place.
 - Show a detachment's destination only while the commander's current
   logistics options allow that troop to leave the army.
 - Let players compare merchant destinations by name, travel time and
-  movement cost. Show coordinates for cities with the same name. Sorting
-  leaves the merchant's orders unchanged.
+  movement cost. Distinguish duplicate names by direction from the merchant
+  and, when needed, a stable number. Sorting preserves each destination's
+  label and leaves the merchant's orders unchanged.
 - Artifact details show the storage bonus and, in cultural games, the
   player's collection and hold progress. Preview the recipient and any
   gold before a transfer. If contact is lost, require a new selection.
@@ -67,9 +99,13 @@ tap consumes the tap so the selection stays in place.
   shortcuts behind it. Restore focus when it closes.
 - A discovery or contact can point to disclosed information. Opening a
   help card or dismissing it sends no gameplay command.
-- [First-turn hints](../../clients/aonw_flutter/lib/features/onboarding/application/first_turn_guide_workflow.dart)
-  keep progress separately for each player and session. Minimizing keeps the
-  current step. Restoring a saved game should restore that player's progress.
+- On the first turn, show a short movement hint beside the orders when a
+  unit can move and there is room. Selecting a destination hides the hint.
+  Seeing the hint leaves tutorial progress unchanged.
+- Open the [guide](../../clients/aonw_flutter/lib/features/onboarding/application/first_turn_guide_workflow.dart)
+  from Help. Save progress separately for each player and session.
+  Minimizing keeps the current step. Restoring a saved game should restore
+  that player's progress.
 - Restore minimized discoveries and diplomatic notices from the hints menu.
   Keep individual restore buttons available when that menu is unavailable.
 - Check keyboard, touch and [controller input](gamepad-controls.md). Try a

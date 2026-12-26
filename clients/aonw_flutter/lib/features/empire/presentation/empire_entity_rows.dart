@@ -7,6 +7,8 @@ import '../../../game/map/map_sprite_catalog.dart';
 import '../../../l10n/l10n.dart';
 import '../../artifacts/read_model/artifact_view.dart';
 import '../../cities/read_model/city_view.dart';
+import '../../map/presentation/location_direction.dart';
+import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/empire_overview_view.dart';
 
@@ -103,8 +105,22 @@ final class EmpireUnitRow extends StatelessWidget {
         ?player.cityById(destination)?.name,
       ].join(' → ')
     else if (unit.queuedTarget case final hex?)
-      '${l10n.empireText('enRoute')} → ${l10n.hexLabel(hex.col, hex.row)}',
+      [
+        l10n.empireText('enRoute'),
+        _destination(l10n, unit.coordinate, hex),
+      ].join(' → '),
   ];
+
+  String _destination(
+    AonwLocalizations l10n,
+    MapHexCoordinate origin,
+    MapHexCoordinate target,
+  ) {
+    final city = player.fog.visibilityAt(target) == MapFogVisibilityView.visible
+        ? player.cityAt(target)
+        : null;
+    return city?.name ?? locationDirection(l10n, origin, target);
+  }
 }
 
 final class EmpireCityRow extends StatelessWidget {

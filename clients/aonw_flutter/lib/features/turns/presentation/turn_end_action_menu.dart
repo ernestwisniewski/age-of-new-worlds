@@ -23,6 +23,11 @@ final class _EndTurnActionMenu extends StatelessWidget {
   final ValueChanged<PendingTurnActionView> onSelected;
   final PendingTurnActionView? preview;
 
+  static double width(bool compact, double scale) =>
+      ((compact ? 42 : 50) * scale).clamp(48, double.infinity);
+
+  static double cardWidth(double scale) => (72 * scale).clamp(72, 108);
+
   int get _displayIndex =>
       currentIndex >= 0 && currentIndex < options.length ? currentIndex : 0;
 
@@ -31,7 +36,9 @@ final class _EndTurnActionMenu extends StatelessWidget {
     order: const NumericFocusOrder(4),
     child: SizedBox(
       key: const ValueKey('turn-action-menu'),
-      width: ((compact ? 42 : 50) * scale).clamp(48, double.infinity),
+      width: MapBottomDockLayout.of(context)?.card == true
+          ? cardWidth(scale)
+          : width(compact, scale),
       height: 48,
       child: Material(
         type: MaterialType.transparency,
@@ -60,7 +67,22 @@ final class _EndTurnActionMenu extends StatelessWidget {
                 ),
               ),
           ],
-          child: _surface(context),
+          child: MapBottomDockLayout.of(context)?.card == true
+              ? Center(
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        left: BorderSide(color: AonwMapStyle.line),
+                      ),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 3,
+                    ),
+                    child: _progress(context),
+                  ),
+                )
+              : _surface(context),
         ),
       ),
     ),
@@ -84,7 +106,8 @@ final class _EndTurnActionMenu extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (preview case final target?)
+          if (preview case final target?
+              when !AonwHudFrame.reservesMenu(context))
             _TurnActionThumbnail(
               target: target,
               recipient: recipient,
@@ -106,44 +129,62 @@ final class _EndTurnActionMenu extends StatelessWidget {
     ),
   );
 
-  Widget _progress(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Flexible(
-        child: Text(
-          '${_displayIndex + 1}/${options.length}',
-          key: const ValueKey('turn-action-progress'),
-          maxLines: 1,
-          style: TextStyle(
-            fontFamily: AonwTypography.bodyFamily,
-            fontSize: compact ? 8 : 9,
-            fontWeight: FontWeight.w700,
-            height: 1,
-            color: visual.foreground.withAlpha(230),
-            fontFeatures: AonwTypography.tabularFigures,
-            shadows: [
-              Shadow(
-                color: visual.glow.withAlpha(230),
-                blurRadius: compact ? 5 : 6,
+  Widget _progress(BuildContext context) {
+    final card = MapBottomDockLayout.of(context)?.card == true;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '${_displayIndex + 1}/${options.length}',
+              key: const ValueKey('turn-action-progress'),
+              maxLines: 1,
+              style: TextStyle(
+                fontFamily: AonwTypography.bodyFamily,
+                fontSize: card
+                    ? 15
+                    : compact
+                    ? 11
+                    : 12,
+                fontWeight: FontWeight.w700,
+                height: 1,
+                color: card
+                    ? AonwColorTokens.textBright
+                    : visual.foreground.withAlpha(230),
+                fontFeatures: AonwTypography.tabularFigures,
+                shadows: card
+                    ? null
+                    : [
+                        Shadow(
+                          color: visual.glow.withAlpha(230),
+                          blurRadius: compact ? 5 : 6,
+                        ),
+                        const Shadow(
+                          color: Color(0xAA000000),
+                          blurRadius: 3,
+                          offset: Offset(0, 0.6),
+                        ),
+                      ],
               ),
-              const Shadow(
-                color: Color(0xAA000000),
-                blurRadius: 3,
-                offset: Offset(0, 0.6),
-              ),
-            ],
+            ),
           ),
         ),
-      ),
-      const SizedBox(width: 2),
-      AonwToolbarIcon(
-        AonwToolbarIconData.chevronDown,
-        size: compact ? 7 : 8,
-        color: visual.foreground.withAlpha(230),
-      ),
-    ],
-  );
+        const SizedBox(width: 2),
+        AonwToolbarIcon(
+          AonwToolbarIconData.chevronDown,
+          size: card
+              ? 16
+              : compact
+              ? 10
+              : 12,
+          color: visual.foreground.withAlpha(230),
+        ),
+      ],
+    );
+  }
 }
 
 final class _TurnActionMenuItem extends StatelessWidget {

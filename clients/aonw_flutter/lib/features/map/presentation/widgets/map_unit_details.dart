@@ -58,14 +58,12 @@ final class MapUnitDetails extends StatelessWidget {
     final text = MediaQuery.textScalerOf(context);
     final l10n = context.aonwL10n;
     final kind = l10n.presentationName(unit.kind.name);
-    final coordinate = unit.coordinate;
-    final tile = scene.map.tileAt(coordinate);
+    final tile = scene.knownTileAt(unit.coordinate);
     final header = AonwDetailsHeader(
       title: kind,
-      subtitle: [
-        l10n.hexLabel(coordinate.col, coordinate.row),
-        if (tile != null) l10n.hexInspectionTerrain(tile.displayTerrain.name),
-      ].join(' · '),
+      subtitle: tile == null
+          ? l10n.unexploredTile
+          : l10n.hexInspectionTerrain(tile.displayTerrain.name),
       artwork: AonwUnitPortrait(
         sequence: MapSpriteCatalog.idleUnitSequence(unit.kind),
         size: 46,
@@ -188,13 +186,13 @@ final class MapUnitDetails extends StatelessWidget {
     if (unit.workerAssignment case final target?)
       AonwStatChip(
         label: l10n.workerText('assigned'),
-        value: l10n.hexLabel(target.col, target.row),
+        value: locationDirection(l10n, unit.coordinate, target),
       ),
     if (unit.queuedTarget case final target?)
       AonwStatChip(
         icon: Icons.route_outlined,
         label: l10n.unitDetailsMovement,
-        value: '→ ${l10n.hexLabel(target.col, target.row)}',
+        value: '→ ${locationDirection(l10n, unit.coordinate, target)}',
       ),
     if (unit.merchantRouteDestinationCityId case final cityId?)
       if (scene.player.cityById(cityId) case final city?)

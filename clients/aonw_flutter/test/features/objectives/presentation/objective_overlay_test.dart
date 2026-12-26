@@ -110,10 +110,11 @@ void main() {
     expect(find.text('Holy site'), findsOneWidget);
     expect(
       find.text(
-        'Hex 2, 3\nRequired hold turns: 4 · Victory points: 7 · Gold per turn: 2',
+        'Required hold turns: 4 · Victory points: 7 · Gold per turn: 2',
       ),
       findsOneWidget,
     );
+    expect(find.textContaining('2, 3'), findsNothing);
     expect(find.textContaining('Current hold'), findsNothing);
     expect(find.textContaining('7 /'), findsNothing);
     expect(tester.takeException(), isNull);

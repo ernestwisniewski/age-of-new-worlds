@@ -9,6 +9,32 @@ class AonwLocalizationsEs extends AonwLocalizations {
   AonwLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get foundingChooseTiles => 'Elige las casillas resaltadas en el mapa.';
+
+  @override
+  String get foundingReady => 'Ya puedes fundar la ciudad.';
+
+  @override
+  String get foundingTileList => 'Lista de casillas';
+
+  @override
+  String locationDirection(String direction) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'here': 'Aquí',
+      'north': 'Norte',
+      'northEast': 'Noreste',
+      'east': 'Este',
+      'southEast': 'Sureste',
+      'south': 'Sur',
+      'southWest': 'Suroeste',
+      'west': 'Oeste',
+      'northWest': 'Noroeste',
+      'other': 'Aquí',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get combatAttackAction => 'Ataque';
 
   @override
@@ -42,9 +68,6 @@ class AonwLocalizationsEs extends AonwLocalizations {
 
   @override
   String get moveTargeting => 'Mover';
-
-  @override
-  String get selectionContextImprovements => 'Mejoras';
 
   @override
   String get appTitle => 'Age of New Worlds';
@@ -880,6 +903,12 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'Si sales sin guardar, perderás los cambios desde la última partida guardada.';
 
   @override
+  String get gameMenuTitle => 'Menú del juego';
+
+  @override
+  String get mapLayersTitle => 'Capas del mapa';
+
+  @override
   String get backToMenu => 'Volver al menú principal';
 
   @override
@@ -995,12 +1024,46 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'Usa WASD o las flechas para desplazar la cámara, Intro para seleccionar, M para mover, I para inspeccionar, R para cambiar la vista del mapa, los corchetes para las acciones pendientes y Espacio para la siguiente acción o para terminar el turno. Usa Tab para enfocar los controles. Mantén pulsada una casilla para elegir un objeto. Ejecuta el movimiento de la vista previa con Confirmar; activa el botón con Tab e Intro.';
 
   @override
-  String get noHexSelected => 'Ningún hexágono seleccionado';
+  String locationOption(int index) {
+    return 'Destino $index';
+  }
 
   @override
-  String selectedHex(int col, int row) {
-    return 'Hexágono seleccionado: $col, $row';
+  String get tileDetails => 'Detalles de la casilla';
+
+  @override
+  String get unexploredTile => 'Casilla sin explorar';
+
+  @override
+  String get turnNextUnit => 'Siguiente unidad';
+
+  @override
+  String get turnChooseProduction => 'Elegir producción';
+
+  @override
+  String get turnSelectUnit => 'Elegir unidad';
+
+  @override
+  String get artifactOnMap => 'En el mapa';
+
+  @override
+  String artifactExcavation(int remainingTurns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remainingTurns,
+      locale: localeName,
+      other: '$remainingTurns turnos restantes',
+      one: '1 turno restante',
+    );
+    return 'Excavación · $_temp0';
   }
+
+  @override
+  String objectiveSummary(int holdTurns, int victoryPoints, int goldPerTurn) {
+    return 'Turnos de control necesarios: $holdTurns · Puntos de victoria: $victoryPoints · Oro por turno: $goldPerTurn';
+  }
+
+  @override
+  String get noHexSelected => 'Ningún hexágono seleccionado';
 
   @override
   String get mapViewModeTooltip => 'Cambiar vista del mapa';
@@ -1014,11 +1077,6 @@ class AonwLocalizationsEs extends AonwLocalizations {
 
   @override
   String get mapViewModeTiles => 'Casillas';
-
-  @override
-  String hexLabel(int col, int row) {
-    return 'Hexágono $col, $row';
-  }
 
   @override
   String get selectionTerrain => 'Terreno';
@@ -1045,11 +1103,6 @@ class AonwLocalizationsEs extends AonwLocalizations {
       one: '1 turno',
     );
     return '$_temp0';
-  }
-
-  @override
-  String confirmMoveWithCost(String turnCost) {
-    return 'Confirmar · $turnCost';
   }
 
   @override
@@ -1447,17 +1500,6 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
-  String objectiveDetails(
-    int col,
-    int row,
-    int holdTurns,
-    int victoryPoints,
-    int goldPerTurn,
-  ) {
-    return 'Hexágono $col, $row\nTurnos de control necesarios: $holdTurns · Puntos de victoria: $victoryPoints · Oro por turno: $goldPerTurn';
-  }
-
-  @override
   String get matchFinishedTitle => 'Partida terminada';
 
   @override
@@ -1585,7 +1627,6 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'expansionHint':
           'Selecciona un hexágono de expansión resaltado en el mapa.',
       'managementCancel': 'Terminar selección en el mapa',
-      'foundingOpen': 'Planificar una ciudad',
       'other': 'Ciudad',
     });
     return '$_temp0';
@@ -1877,11 +1918,6 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
-  String artifactOnMap(int col, int row) {
-    return 'En el mapa en $col, $row';
-  }
-
-  @override
   String artifactCarriedBy(String unitName) {
     return 'Transportado por $unitName';
   }
@@ -1889,17 +1925,6 @@ class AonwLocalizationsEs extends AonwLocalizations {
   @override
   String artifactStoredIn(String cityName) {
     return 'Almacenado en $cityName';
-  }
-
-  @override
-  String artifactExcavationAt(int col, int row, int remainingTurns) {
-    String _temp0 = intl.Intl.pluralLogic(
-      remainingTurns,
-      locale: localeName,
-      other: '$remainingTurns turnos restantes',
-      one: '1 turno restante',
-    );
-    return 'Excavación en $col, $row · $_temp0';
   }
 
   @override
@@ -3893,6 +3918,9 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
+  String get moreUnitActions => 'Más';
+
+  @override
   String unitSelectionMovementHpSubtitle(String movement, int hp, int maxHp) {
     return 'Mover $movement • PV $hp/$maxHp';
   }
@@ -4278,7 +4306,7 @@ class AonwLocalizationsEs extends AonwLocalizations {
     String _temp0 = intl.Intl.selectLogic(key, {
       'selection': 'Tu selección',
       'resources': 'Recursos y objetivos',
-      'menu': 'Menú de juego',
+      'menu': 'Menú del juego',
       'orders': 'Órdenes de unidades',
       'research': 'Investigación',
       'city': 'Ciudades y producción',
@@ -4297,15 +4325,15 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'resources':
           'Abre un recurso de la barra superior para consultar su desglose. El panel de objetivos muestra las condiciones de victoria y tu progreso actual.',
       'menu':
-          'El menú lateral abre los ajustes, objetivos, diplomacia, investigación y tu imperio. También puedes guardar una partida local desde aquí.',
+          'En el menú de arriba a la izquierda puedes guardar una partida local y acceder a la diplomacia, las capas del mapa y los ajustes. Los iconos de la izquierda abren los objetivos, la investigación y tu imperio.',
       'orders':
-          'Elige una acción y revisa la vista previa. Volver a seleccionar el objetivo solo actualiza la vista previa. Usa Confirmar para dar la orden; con el teclado, llega al botón con Tab y pulsa Intro. Cancela con el botón visible o Escape.',
+          'Elige una casilla para ver la ruta. Vuelve a elegirla o confirma el movimiento para avanzar. Para cerrar la vista previa, pulsa Cancelar o Esc.',
       'research':
           'Abre la investigación para consultar tecnologías, requisitos y recomendaciones. Elige una tecnología disponible cuando haga falta una decisión.',
       'city':
           'Selecciona una de tus ciudades para consultar su economía y producción. Revisa los proyectos disponibles y sus costes antes de confirmar.',
       'nextAction':
-          'Las flechas junto al botón de turno te llevan a las unidades y ciudades que necesitan atención. El botón principal indica las acciones aún necesarias.',
+          'Usa el botón de turno para pasar a la siguiente unidad, ciudad o investigación pendiente. Elige el contador para ver todas las acciones pendientes.',
       'endTurn':
           'Cuando estés listo, usa el botón de turno. Termina tu turno o envía las órdenes para su resolución simultánea. El botón de ayuda vuelve a abrir esta guía.',
       'other':
@@ -5349,4 +5377,8 @@ class AonwLocalizationsEs extends AonwLocalizations {
   String technologyBoostLine(String condition, String discount) {
     return '$condition (-$discount coste)';
   }
+
+  @override
+  String get firstTurnMovementTip =>
+      'Elige una casilla para planear el movimiento.';
 }

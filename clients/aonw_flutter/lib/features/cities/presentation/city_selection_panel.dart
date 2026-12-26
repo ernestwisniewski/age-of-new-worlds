@@ -13,6 +13,7 @@ import 'city_copy.dart';
 import 'city_economy_copy.dart';
 import 'city_economy_widgets.dart';
 import 'city_founding_confirmation.dart';
+import 'city_founding_editor.dart';
 import 'city_summary.dart';
 
 final class CitySelectionPanel extends StatelessWidget {
@@ -21,6 +22,7 @@ final class CitySelectionPanel extends StatelessWidget {
     required this.city,
     required this.owner,
     this.development,
+    this.foundingTerrainAt,
     required this.onToggleFoundingHex,
     required this.onConfirmFounding,
     required this.onCancelFounding,
@@ -41,6 +43,7 @@ final class CitySelectionPanel extends StatelessWidget {
   final CityView? city;
   final MatchParticipantView? owner;
   final Widget? development;
+  final MapTerrain? Function(MapHexCoordinate)? foundingTerrainAt;
   final ValueChanged<MapHexCoordinate> onToggleFoundingHex;
   final VoidCallback onConfirmFounding;
   final VoidCallback onCancelFounding;
@@ -110,62 +113,83 @@ final class CitySelectionPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final copy = CityCopy.of(context);
+    final options = _currentFoundingOptions;
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (options == null) ...[
+          const SizedBox(height: AonwSpacing.sm),
+          ?_activeManagement(),
+          _header(context),
+        ],
+        if (state.loading)
+          AonwProgressIndicator(
+            semanticLabel: copy.text(CityText.loading),
+            compact: true,
+          ),
+        ..._foundingControls(options),
+        if (state.inspection case final inspection?)
+          _OwnedCityInspection(
+            state: state,
+            inspection: inspection,
+            enabled: enabled && !state.commandPending,
+            onStartManagement: onStartManagement,
+            onCancelManagement: onCancelManagement,
+            onOpenEconomy: onOpenEconomy,
+            onOpenStructures: onOpenStructures,
+            onOpenObjectives: onOpenObjectives,
+            onOpenArtifacts: onOpenArtifacts,
+            showManagementActions: showManagementActions,
+            showInspectionActions: showInspectionActions,
+          ),
+        if (showManagementActions) ?development,
+        if (state.commandPending)
+          AonwProgressIndicator(
+            semanticLabel: copy.text(CityText.executing),
+            compact: true,
+          ),
+        if (state.failure case final failure?) _failure(context, failure),
+      ],
+    );
+    // During founding the order card already scrolls above its pinned buttons.
+    final inOrderCard = !showFoundingActions && state.founderUnitId != null;
     return Semantics(
       container: true,
       liveRegion: true,
       label: copy.text(CityText.title),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxHeight: 420),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: AonwSpacing.sm),
-              ?_activeManagement(),
-              _header(context),
-              if (state.loading)
-                AonwProgressIndicator(
-                  semanticLabel: copy.text(CityText.loading),
-                  compact: true,
-                ),
-              if (state.foundingOptions case final options?)
-                _FoundingEditor(
-                  state: state,
-                  options: options,
-                  enabled: enabled && !state.commandPending,
-                  onToggle: onToggleFoundingHex,
-                  onConfirm: onConfirmFounding,
-                  onCancel: onCancelFounding,
-                  showActions: showFoundingActions,
-                ),
-              if (state.inspection case final inspection?)
-                _OwnedCityInspection(
-                  state: state,
-                  inspection: inspection,
-                  enabled: enabled && !state.commandPending,
-                  onStartManagement: onStartManagement,
-                  onCancelManagement: onCancelManagement,
-                  onOpenEconomy: onOpenEconomy,
-                  onOpenStructures: onOpenStructures,
-                  onOpenObjectives: onOpenObjectives,
-                  onOpenArtifacts: onOpenArtifacts,
-                  showManagementActions: showManagementActions,
-                  showInspectionActions: showInspectionActions,
-                ),
-              if (showManagementActions) ?development,
-              if (state.commandPending)
-                AonwProgressIndicator(
-                  semanticLabel: copy.text(CityText.executing),
-                  compact: true,
-                ),
-              if (state.failure case final failure?) _failure(context, failure),
-            ],
-          ),
-        ),
-      ),
+      child: inOrderCard
+          ? content
+          : ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 420),
+              child: SingleChildScrollView(child: content),
+            ),
     );
   }
+
+  CityFoundingOptionsView? get _currentFoundingOptions {
+    final options = state.foundingOptions;
+    return options?.founderUnitId == state.founderUnitId ? options : null;
+  }
+
+  List<Widget> _foundingControls(CityFoundingOptionsView? options) => [
+    if (options != null)
+      CityFoundingEditor(
+        key: ValueKey(options.founderUnitId),
+        options: options,
+        terrainAt: foundingTerrainAt,
+        onToggle: enabled && !state.commandPending && !state.loading
+            ? onToggleFoundingHex
+            : null,
+      ),
+    if (showFoundingActions && state.founderUnitId != null)
+      CityFoundingConfirmation(
+        state: state,
+        enabled: enabled,
+        onConfirm: onConfirmFounding,
+        onCancel: onCancelFounding,
+      ),
+  ];
 
   Widget? _activeManagement() {
     if (state.managementMode == null || state.inspection == null) return null;
@@ -211,76 +235,6 @@ final class CitySelectionPanel extends StatelessWidget {
     key: const ValueKey('city-error'),
     style: TextStyle(color: Theme.of(context).colorScheme.error),
   );
-}
-
-final class _FoundingEditor extends StatelessWidget {
-  const _FoundingEditor({
-    required this.state,
-    required this.options,
-    required this.enabled,
-    required this.onToggle,
-    required this.onConfirm,
-    required this.onCancel,
-    required this.showActions,
-  });
-
-  final CityState state;
-  final CityFoundingOptionsView options;
-  final bool enabled;
-  final ValueChanged<MapHexCoordinate> onToggle;
-  final VoidCallback onConfirm;
-  final VoidCallback onCancel;
-  final bool showActions;
-
-  @override
-  Widget build(BuildContext context) {
-    final copy = CityCopy.of(context);
-    final choices = <MapHexCoordinate>{
-      ...state.foundingSelection,
-      ...options.availableControlledHexes,
-    }.toList(growable: false);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          '${copy.text(CityText.foundingSelection)}: '
-          '${state.foundingSelection.length}/'
-          '${options.requiredControlledHexes}',
-          style: AonwTextStyles.bodyStrong,
-        ),
-        Wrap(
-          spacing: AonwSpacing.xs,
-          runSpacing: AonwSpacing.xs,
-          children: [for (final coordinate in choices) _tile(coordinate)],
-        ),
-        if (showActions)
-          CityFoundingConfirmation(
-            state: state,
-            enabled: enabled,
-            onConfirm: onConfirm,
-            onCancel: onCancel,
-          ),
-      ],
-    );
-  }
-
-  Widget _tile(MapHexCoordinate coordinate) {
-    final selected = state.foundingSelection.contains(coordinate);
-    final accent = selected ? AonwColorTokens.success : AonwColorTokens.brand;
-    return FilterChip(
-      label: Text('${coordinate.col}, ${coordinate.row}'),
-      labelStyle: AonwTextStyles.bodyStrong,
-      selected: selected,
-      backgroundColor: AonwColorTokens.chipSurface,
-      selectedColor: AonwColorTokens.successSubtle,
-      checkmarkColor: AonwColorTokens.successLight,
-      side: BorderSide(color: accent.withAlpha(selected ? 190 : 95)),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-      onSelected: enabled && !state.loading
-          ? (_) => onToggle(coordinate)
-          : null,
-    );
-  }
 }
 
 final class _OwnedCityInspection extends StatelessWidget {

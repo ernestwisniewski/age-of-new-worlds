@@ -48,7 +48,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('ACTION'), findsOneWidget);
+    expect(find.text('Choose research'), findsOneWidget);
     expect(find.text('2/3'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('turn-action-thumbnail-research')),
@@ -56,18 +56,18 @@ void main() {
     );
     final main = find.byKey(const ValueKey('end-turn'));
     final menu = find.byKey(const ValueKey('turn-action-menu'));
-    expect(tester.getSize(main), const Size(136, 48));
+    expect(tester.getSize(main), const Size(184, 48));
     expect(tester.getSize(menu), const Size(50, 48));
     expect(tester.getTopLeft(menu).dx, tester.getTopRight(main).dx);
     expect(
-      tester.widget<Text>(find.text('ACTION')).style!.fontFamily,
-      AonwTypography.headingFamily,
+      tester.widget<Text>(find.text('Choose research')).style!.fontFamily,
+      AonwTypography.bodyFamily,
     );
     await tester.tap(menu);
     await tester.pumpAndSettle();
     expect(find.text('Commander'), findsOneWidget);
     expect(find.text('Preview City production'), findsOneWidget);
-    expect(find.text('Choose research'), findsOneWidget);
+    expect(find.text('Choose research'), findsNWidgets(2));
     for (final kind in ['Unit', 'City', 'Research']) {
       expect(find.text(kind), findsOneWidget);
     }
@@ -93,7 +93,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('ACTION'), findsOneWidget);
+      expect(find.text('Choose research'), findsOneWidget);
       final menu = find.byType(PopupMenuButton<PendingTurnActionView>);
       expect(
         tester.widget<PopupMenuButton<PendingTurnActionView>>(menu).enabled,
@@ -120,7 +120,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester.getSize(find.byKey(const ValueKey('end-turn'))),
-        const Size(96, 48),
+        const Size(184, 48),
       );
       expect(
         tester.getSize(find.byKey(const ValueKey('turn-action-menu'))),

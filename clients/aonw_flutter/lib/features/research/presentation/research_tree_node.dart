@@ -40,21 +40,24 @@ final class _ResearchTreeNode extends StatelessWidget {
                   onTap: () => onInspect(option.technology),
                   borderRadius: corners,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+                    padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         _header(copy, colors),
-                        const SizedBox(height: 4),
                         _progress(copy, colors),
-                        const SizedBox(height: 5),
-                        _TreeUnlocks(option: option),
+                        _summary(copy, colors),
                       ],
                     ),
                   ),
                 ),
               ),
             ),
-            _footer(copy, colors),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 0, 10, 4),
+              child: _action(copy),
+            ),
           ],
         ),
       ),
@@ -84,62 +87,72 @@ final class _ResearchTreeNode extends StatelessWidget {
   }
 
   Widget _header(ResearchCopy copy, _TreeColors colors) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       ExcludeSemantics(
         child: AonwSpriteThumbnail(
           frame: SpriteFrameId('technology.${option.technology.name}'),
-          size: 36,
+          size: 32,
           fit: BoxFit.contain,
           raised: true,
         ),
       ),
-      const SizedBox(width: 8),
+      const SizedBox(width: 6),
       Expanded(
         child: Text(
           copy.technology(option.technology),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: AonwTextStyles.bodyStrong.copyWith(color: colors.title),
+          style: AonwTextStyles.commandLabel.copyWith(
+            color: colors.title,
+            height: 1.2,
+          ),
         ),
       ),
-      if (option.boostDiscountBasisPoints > 0)
-        Tooltip(
-          message:
-              '${copy.text(ResearchText.boost)} · ${copy.discount(option.boostDiscountBasisPoints)}',
-          child: const Icon(Icons.bolt, size: 16, color: AonwColorTokens.brand),
-        ),
       const SizedBox(width: 3),
       Tooltip(message: copy.details, child: const ResearchInfoBadge()),
     ],
   );
+
+  bool get _locked => switch (option.availability) {
+    TechnologyAvailabilityView.lockedByTechnology ||
+    TechnologyAvailabilityView.lockedByPrerequisites => true,
+    _ => false,
+  };
 
   Widget _progress(ResearchCopy copy, _TreeColors colors) => Column(
     children: [
       Row(
         children: [
           Expanded(
-            child: Text(
-              copy.era(option.era).toUpperCase(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AonwTextStyles.toolbarLabel.copyWith(
-                color: colors.subtitle,
-                fontSize: 8.5,
+            child: _locked
+                ? Text(
+                    copy.era(option.era),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AonwTextStyles.bodySmall.copyWith(
+                      color: colors.subtitle,
+                    ),
+                  )
+                : _status(copy, colors),
+          ),
+          const SizedBox(width: 4),
+          if (option.boostDiscountBasisPoints > 0)
+            Tooltip(
+              message:
+                  '${copy.text(ResearchText.boost)} · ${copy.discount(option.boostDiscountBasisPoints)}',
+              child: const Icon(
+                Icons.bolt,
+                size: 16,
+                color: AonwColorTokens.brand,
               ),
             ),
-          ),
           Text(
             '${option.progress}/${option.effectiveCost}',
-            style: AonwTextStyles.bodySmall.copyWith(
-              color: colors.subtitle,
-              fontSize: 9,
-              fontWeight: FontWeight.w800,
-            ),
+            style: AonwTextStyles.bodyStrong.copyWith(color: colors.subtitle),
           ),
         ],
       ),
-      const SizedBox(height: 7),
+      const SizedBox(height: 4),
       ClipRRect(
         borderRadius: BorderRadius.circular(3),
         child: LinearProgressIndicator(
@@ -155,28 +168,38 @@ final class _ResearchTreeNode extends StatelessWidget {
     ],
   );
 
-  Widget _footer(ResearchCopy copy, _TreeColors colors) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 10),
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(
-            copy.stateLabel(option),
-            key: ValueKey(('research-tree-status', option.technology.name)),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AonwTextStyles.bodySmall.copyWith(
-              color: colors.subtitle,
-              fontSize: 10,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        const SizedBox(width: 6),
-        _action(copy),
-      ],
-    ),
+  Widget _status(ResearchCopy copy, _TreeColors colors) => Text(
+    option.availability == TechnologyAvailabilityView.unlocked
+        ? copy.era(option.era)
+        : copy.stateLabel(option),
+    key: ValueKey(('research-tree-status', option.technology.name)),
+    maxLines: _locked ? 2 : 1,
+    overflow: TextOverflow.ellipsis,
+    style: AonwTextStyles.bodyStrong.copyWith(color: colors.subtitle),
   );
+
+  // The entire upper card opens details with all unlocks. A blocked
+  // technology uses this space for the requirement instead.
+  Widget _summary(ResearchCopy copy, _TreeColors colors) {
+    if (_locked) return _status(copy, colors);
+    return Text(
+      _benefit(copy),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: AonwTextStyles.bodySmall.copyWith(
+        color: AonwColorTokens.textPrimary,
+      ),
+    );
+  }
+
+  String _benefit(ResearchCopy copy) {
+    if (option.unlocks.isNotEmpty) {
+      return option.unlocks.map(copy.unlockName).join(', ');
+    }
+    return option.effects.isEmpty
+        ? copy.noUnlocks
+        : copy.effectLines(option).first;
+  }
 
   Widget _action(ResearchCopy copy) {
     final available =
@@ -188,22 +211,20 @@ final class _ResearchTreeNode extends StatelessWidget {
           ? () => onSelect(option.technology)
           : null,
       style: TextButton.styleFrom(
-        minimumSize: const Size(64, 26),
+        minimumSize: const Size(0, 38),
         visualDensity: VisualDensity.standard,
         tapTargetSize: MaterialTapTargetSize.padded,
-        padding: const EdgeInsets.symmetric(horizontal: 9),
+        padding: const EdgeInsets.symmetric(horizontal: 4),
         backgroundColor: AonwColorTokens.info,
-        disabledBackgroundColor: Colors.white.withAlpha(12),
-        foregroundColor: Colors.white,
-        disabledForegroundColor: AonwColorTokens.textTertiary,
+        disabledBackgroundColor: Colors.transparent,
+        foregroundColor: AonwColorTokens.background,
+        disabledForegroundColor: AonwColorTokens.textSecondary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-        textStyle: AonwTextStyles.actionLabel.copyWith(
-          fontSize: 9,
-          fontWeight: FontWeight.w800,
-        ),
+        textStyle: AonwTextStyles.commandLabel,
       ),
       child: Text(
         label,
+        textAlign: TextAlign.center,
         semanticsLabel: '$label: ${copy.technology(option.technology)}',
       ),
     );
@@ -213,77 +234,6 @@ final class _ResearchTreeNode extends StatelessWidget {
             message: copy.availability(option.availability),
             child: button,
           );
-  }
-}
-
-final class _TreeUnlocks extends StatelessWidget {
-  const _TreeUnlocks({required this.option});
-
-  final ResearchOptionView option;
-
-  @override
-  Widget build(BuildContext context) {
-    final copy = ResearchCopy.of(context);
-    final unlocks = option.unlocks;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Text(
-            unlocks.isEmpty
-                ? copy.unlockEffect
-                : unlocks.map(copy.unlockName).join(', '),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AonwTextStyles.bodySmall.copyWith(
-              color: AonwColorTokens.textPrimary,
-              fontSize: 10,
-            ),
-          ),
-        ),
-        for (final unlock in unlocks.where(_hasDetails).take(5))
-          _button(context, copy, unlock),
-      ],
-    );
-  }
-
-  bool _hasDetails(TechnologyUnlockView unlock) => switch (unlock.kind) {
-    TechnologyUnlockKindView.unit ||
-    TechnologyUnlockKindView.building ||
-    TechnologyUnlockKindView.wonder => true,
-    _ => false,
-  };
-
-  Widget _button(
-    BuildContext context,
-    ResearchCopy copy,
-    TechnologyUnlockView unlock,
-  ) {
-    final scope = ResearchUnlockScope.of(context);
-    final location = (
-      technology: option.technology,
-      kind: unlock.kind,
-      target: unlock.target,
-      fromDetails: false,
-    );
-    return Tooltip(
-      message: '${copy.details} • ${copy.unlock(unlock)}',
-      child: InkResponse(
-        key: ValueKey((
-          'research-tree-unlock',
-          option.technology,
-          unlock.kind,
-          unlock.target,
-        )),
-        focusNode: scope.focusNodeFor(location),
-        onTap: () => scope.onInspect(location),
-        radius: 14,
-        child: Padding(
-          padding: const EdgeInsets.only(left: 4),
-          child: const ResearchInfoBadge(size: 20),
-        ),
-      ),
-    );
   }
 }
 
@@ -328,8 +278,8 @@ final class _TreeColors {
         _ => const _TreeColors(
           Color(0xFF1A1D22),
           Color(0xFF3B424C),
-          Color(0xFF87909B),
-          Color(0xFF7B838D),
+          Color(0xFFBBC4D0),
+          AonwColorTokens.textSecondary,
           Color(0xFF4D5662),
         ),
       };

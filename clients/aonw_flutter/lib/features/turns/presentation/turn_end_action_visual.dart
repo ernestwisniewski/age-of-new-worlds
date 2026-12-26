@@ -56,7 +56,9 @@ final class _EndTurnVisual {
         border: AonwColorTokens.copperDeep,
         glow: AonwColorTokens.copper,
         foreground: AonwColorTokens.background,
-        label: l10n.endTurnButtonLabel.toUpperCase(),
+        label: action.turnMode == MatchTurnModeView.simultaneous
+            ? l10n.submitTurn.toUpperCase()
+            : l10n.endTurnButtonLabel.toUpperCase(),
         tooltip: _readyTooltip(l10n, action),
         icon: AonwToolbarIconData.checkCircle,
       ),
@@ -72,7 +74,7 @@ final class _EndTurnVisual {
         border: AonwColorTokens.brandLight.withAlpha(210),
         glow: AonwColorTokens.brandLight,
         foreground: AonwColorTokens.brandLight,
-        label: l10n.turnActionButtonLabel.toUpperCase(),
+        label: _actionLabel(l10n, action),
         tooltip: _actionTooltip(l10n, action),
         icon: AonwToolbarIconData.arrowRight,
       ),
@@ -118,6 +120,17 @@ String _readyTooltip(AonwLocalizations l10n, _EndTurnAction action) =>
           : l10n.endTurnTooltip(action.turn.number),
     );
 
+String _actionLabel(AonwLocalizations l10n, _EndTurnAction action) =>
+    switch (action.nextTarget) {
+      PendingUnitTurnActionView() =>
+        action.currentActionIndex < 0 || action.pendingWork?.actions.length == 1
+            ? l10n.turnSelectUnit
+            : l10n.turnNextUnit,
+      PendingCityProductionTurnActionView() => l10n.turnChooseProduction,
+      PendingResearchTurnActionView() => l10n.turnActionResearchLabel,
+      null => l10n.turnActionButtonLabel.toUpperCase(),
+    };
+
 String _actionTooltip(AonwLocalizations l10n, _EndTurnAction action) {
   if (action.hasPrimaryManualDecision) {
     return action.primaryManualDecisionTooltip ??
@@ -127,12 +140,8 @@ String _actionTooltip(AonwLocalizations l10n, _EndTurnAction action) {
   final navigation = options.isEmpty
       ? l10n.nextActionTooltip
       : l10n.nextActionWithCountTooltip(options.length);
-  if (options.isEmpty) return navigation;
-  final index = action.currentActionIndex;
-  final next =
-      options[index < 0 || index >= options.length
-          ? 0
-          : (index + 1) % options.length];
+  final next = action.nextTarget;
+  if (next == null) return navigation;
   final label = _TurnActionCopy.label(l10n, next, action.recipient);
   final kind = _TurnActionCopy.kind(l10n, next);
   return '$label · $kind\n$navigation';

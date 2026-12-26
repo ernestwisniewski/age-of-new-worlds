@@ -1,4 +1,8 @@
 {
+  "foundingChooseTiles": "Wähle die markierten Felder auf der Karte.",
+  "foundingReady": "Du kannst die Stadt jetzt gründen.",
+  "foundingTileList": "Feldliste",
+  "locationDirection": "{direction, select, here{Hier} north{Norden} northEast{Nordosten} east{Osten} southEast{Südosten} south{Süden} southWest{Südwesten} west{Westen} northWest{Nordwesten} other{Hier}}",
   "combatAttackAction": "Angriff",
   "combatCancelAttack": "Angriff abbrechen",
   "combatAttackInstructionEmpty": "Wähle einen markierten Gegner oder sein Hex-Feld, um die Kampfprognose zu sehen.",
@@ -10,7 +14,6 @@
   "researchUnlockSource": "Freigeschaltet durch: {technology}",
   "@@locale": "de",
   "moveTargeting": "Bewegen",
-  "selectionContextImprovements": "Verbesserungen",
   "appTitle": "Age of New Worlds",
   "mainMenuTitle": "Hauptmenü",
   "mainMenuWelcome": "Willkommen in Age of New Worlds. Gründe Städte, führe Kommandanten, entdecke neue Länder und schreibe die Geschichte deiner Zivilisation.",
@@ -454,6 +457,8 @@
   "saveAndExit": "Speichern und beenden",
   "exitWithoutSaving": "Ohne Speichern beenden",
   "unsavedGameWarning": "Beim Beenden ohne Speichern gehen alle Änderungen seit dem letzten Spielstand verloren.",
+  "gameMenuTitle": "Spielmenü",
+  "mapLayersTitle": "Kartenebenen",
   "backToMenu": "Zurück zum Hauptmenü",
   "replayProgress": "{position} von {entryCount}",
   "@replayProgress": {
@@ -535,34 +540,21 @@
     }
   },
   "mapInputHint": "Verschiebe die Kamera mit WASD oder den Pfeiltasten. Wähle mit Eingabe aus, aktiviere mit M den Bewegungsmodus, untersuche mit I und wechsle mit R die Kartenansicht. Mit den eckigen Klammern wechselst du zwischen offenen Aktionen. Die Leertaste öffnet die nächste Aktion oder beendet die Runde. Mit Tab wechselst du zwischen Bedienelementen. Halte ein Feld gedrückt, um ein Objekt zu wählen. Führe eine Bewegung aus der Vorschau mit Bestätigen aus; nutze dafür Tab und Eingabe.",
+  "locationOption": "Ziel {index}",
+  "tileDetails": "Felddetails",
+  "unexploredTile": "Unerkundetes Feld",
+  "turnNextUnit": "Nächste Einheit",
+  "turnChooseProduction": "Produktion wählen",
+  "turnSelectUnit": "Einheit wählen",
+  "artifactOnMap": "Auf der Karte",
+  "artifactExcavation": "Ausgrabung · {remainingTurns, plural, one{1 Runde verbleibend} other{{remainingTurns} Runden verbleibend}}",
+  "objectiveSummary": "Erforderliche Halterunden: {holdTurns} · Siegpunkte: {victoryPoints} · Gold pro Runde: {goldPerTurn}",
   "noHexSelected": "Kein Hexfeld ausgewählt",
-  "selectedHex": "Ausgewähltes Hexfeld {col}, {row}",
-  "@selectedHex": {
-    "placeholders": {
-      "col": {
-        "type": "int"
-      },
-      "row": {
-        "type": "int"
-      }
-    }
-  },
   "mapViewModeTooltip": "Kartenansicht wechseln",
   "mapViewGraphicUnavailable": "Die grafische Ansicht ist für diese Karte nicht verfügbar.",
   "mapViewModeGraphic": "Grafisch",
   "mapViewModeTiles": "Kacheln",
-  "hexLabel": "Hexfeld {col}, {row}",
   "selectionTerrain": "Gelände",
-  "@hexLabel": {
-    "placeholders": {
-      "col": {
-        "type": "int"
-      },
-      "row": {
-        "type": "int"
-      }
-    }
-  },
   "unitLabel": "Einheit {unitId}",
   "@unitLabel": {
     "placeholders": {
@@ -588,14 +580,6 @@
     "placeholders": {
       "turns": {
         "type": "int"
-      }
-    }
-  },
-  "confirmMoveWithCost": "Bestätigen · {turnCost}",
-  "@confirmMoveWithCost": {
-    "placeholders": {
-      "turnCost": {
-        "type": "String"
       }
     }
   },
@@ -712,26 +696,6 @@
       }
     }
   },
-  "objectiveDetails": "Hexfeld {col}, {row}\nErforderliche Halterunden: {holdTurns} · Siegpunkte: {victoryPoints} · Gold pro Runde: {goldPerTurn}",
-  "@objectiveDetails": {
-    "placeholders": {
-      "col": {
-        "type": "int"
-      },
-      "row": {
-        "type": "int"
-      },
-      "holdTurns": {
-        "type": "int"
-      },
-      "victoryPoints": {
-        "type": "int"
-      },
-      "goldPerTurn": {
-        "type": "int"
-      }
-    }
-  },
   "matchFinishedTitle": "Partie beendet",
   "outcomeWinner": "Sieger: {playerId}",
   "@outcomeWinner": {
@@ -757,7 +721,7 @@
   "cityEconomyText": "{key, select, title{Stadtbilanz} sources{Ertragsquellen} gross{Vor Anpassungen} net{Endgültiger Ertrag} growth{Bevölkerungswachstum} storedFood{Gespeicherte Nahrung} growthCost{Nahrung für Wachstum} populationUpkeep{Bevölkerungsunterhalt} netFood{Nahrungsüberschuss} foodAfterBuildings{Nahrung nach Gebäuden} stabilityFoodBonus{Nahrungsbonus durch Stabilität} foodDeposit{Gespeicherte Nahrung pro Runde} growthHalted{Wachstum angehalten} noGrowthEstimate{Kein Wachstum bei aktueller Rate} estimateHint{Die Schätzung setzt eine gleichbleibende Nahrungseinlagerung voraus.} science{Wissenschaft pro Runde} base{Grundwissenschaft} buildings{Gebäude} specialization{Spezialisierung} technology{Technologie} capAdjustment{Korrektur der Wissenschaftsgrenze} artifacts{Artefakte} wonders{Wunder} project{Aktives Projekt} total{Gesamt} cohesion{Zusammenhalt} coreCity{Kernstadt} distance{Entfernung zum Kern} connected{Mit der Kernstadt verbunden} disconnected{Von der Kernstadt getrennt} cohesionCost{Zusammenhaltskosten} projectProduction{Umgewandelte Produktion} projectOutput{Projektertrag} other{—}}",
   "cityEconomySource": "{key, select, center{Stadtzentrum} population{Bevölkerungsarbeit} worker{Einheitenarbeit} passiveImprovement{Passive Modernisierungen} artifact{Artefakte} buildings{Gebäude} wonders{Wunder} technology{Technologie} specialization{Spezialisierung} technologyGoldBonus{Goldbonus durch Technologie} wonderGoldBonus{Goldbonus durch Wunder} stability{Stabilitätsanpassung} wonderProductionBonus{Produktionsbonus durch Wunder} populationUpkeep{Bevölkerungsunterhalt} wealthProject{Wohlstandsprojekt} other{—}}",
   "cityEconomyGrowthTurns": "{turns, plural, one{Wachstum in 1 Runde bei dieser Rate} other{Wachstum in {turns} Runden bei dieser Rate}}",
-  "cityText": "{key, select, title{Stadt} foundingTitle{Stadt gründen} loading{Stadtdetails werden geladen} owner{Besitzer} unknownOwner{Unbekannter Besitzer} completedStructures{Gebäude und Wunder} noCompletedStructures{Keine fertiggestellten Gebäude oder Wunder.} health{Gesundheit} population{Bevölkerung} territory{Gebiet} foundingSelection{Anfangsgebiet} foundingConfirm{Stadt gründen} foundingCancel{Abbrechen} foundingLocked{Du kannst jetzt keine Befehle erteilen.} foundingIncomplete{Wähle zuerst gültige Stadtfelder.} executing{Stadtaktion wird angewendet} cityYield{Ertrag} food{Nahrung} production{Produktion} gold{Gold} defense{Verteidigung} workedHexes{Bewirtschaftete Hexfelder} workedHexSelect{Bewirtschaftete Hexfelder verwalten} workedHexHint{Wähle ein hervorgehobenes, kontrolliertes Hexfeld auf der Karte.} expansion{Bevorzugte Erweiterung} expansionSelect{Erweiterung wählen} expansionHint{Wähle ein hervorgehobenes Erweiterungsfeld auf der Karte.} managementCancel{Kartenauswahl beenden} foundingOpen{Stadt planen} other{Stadt}}",
+  "cityText": "{key, select, title{Stadt} foundingTitle{Stadt gründen} loading{Stadtdetails werden geladen} owner{Besitzer} unknownOwner{Unbekannter Besitzer} completedStructures{Gebäude und Wunder} noCompletedStructures{Keine fertiggestellten Gebäude oder Wunder.} health{Gesundheit} population{Bevölkerung} territory{Gebiet} foundingSelection{Anfangsgebiet} foundingConfirm{Stadt gründen} foundingCancel{Abbrechen} foundingLocked{Du kannst jetzt keine Befehle erteilen.} foundingIncomplete{Wähle zuerst gültige Stadtfelder.} executing{Stadtaktion wird angewendet} cityYield{Ertrag} food{Nahrung} production{Produktion} gold{Gold} defense{Verteidigung} workedHexes{Bewirtschaftete Hexfelder} workedHexSelect{Bewirtschaftete Hexfelder verwalten} workedHexHint{Wähle ein hervorgehobenes, kontrolliertes Hexfeld auf der Karte.} expansion{Bevorzugte Erweiterung} expansionSelect{Erweiterung wählen} expansionHint{Wähle ein hervorgehobenes Erweiterungsfeld auf der Karte.} managementCancel{Kartenauswahl beenden} other{Stadt}}",
   "@cityText": {
     "placeholders": {
       "key": {
@@ -825,17 +789,6 @@
   "artifactDescription": "{kind, select, ancientImperialCrown{Das Herrschaftszeichen einer vergessenen Dynastie.} astronomersTablets{In Stein gemeißelte Sternkarten aus der Antike.} prophetMask{Eine Zeremonialmaske der alten Orakel.} heroSword{Die Klinge eines legendären Feldherrn.} merchantsSeal{Das Zeichen der ersten Handelsgilden.} firstPeoplesChronicle{Eine Chronik der ältesten Siedlungen und Grenzen.} templeReliquary{Ein heiliges Gefäß aus einem verschollenen Tempel.} queensMirror{Ein am Königshof über Generationen vererbter Schatz.} other{}}",
   "artifactStorageBonus": "{kind, select, ancientImperialCrown{+1 Verteidigung} astronomersTablets{+1 Wissenschaft} prophetMask{+1 Gold} heroSword{+2 EP für hier ausgebildete Einheiten} merchantsSeal{+2 Gold} firstPeoplesChronicle{+1 Nahrung} templeReliquary{+1 Nahrung und +1 Verteidigung} queensMirror{+1 Gold} other{}}",
   "artifactTransferSummary": "{recipient} erhält sofort „{artifact}“{gold, plural, =0{} other{ und {gold} Gold}}.",
-  "artifactOnMap": "Auf der Karte bei {col}, {row}",
-  "@artifactOnMap": {
-    "placeholders": {
-      "col": {
-        "type": "int"
-      },
-      "row": {
-        "type": "int"
-      }
-    }
-  },
   "artifactCarriedBy": "Getragen von {unitName}",
   "@artifactCarriedBy": {
     "placeholders": {
@@ -849,20 +802,6 @@
     "placeholders": {
       "cityName": {
         "type": "String"
-      }
-    }
-  },
-  "artifactExcavationAt": "Ausgrabung bei {col}, {row} · {remainingTurns, plural, one{1 Runde verbleibend} other{{remainingTurns} Runden verbleibend}}",
-  "@artifactExcavationAt": {
-    "placeholders": {
-      "col": {
-        "type": "int"
-      },
-      "row": {
-        "type": "int"
-      },
-      "remainingTurns": {
-        "type": "int"
       }
     }
   },
@@ -1501,6 +1440,7 @@
     }
   },
   "unitSelectionMovementSubtitle": "Bewegung {movement}",
+  "moreUnitActions": "Mehr",
   "unitSelectionMovementHpSubtitle": "Bewegung {movement} • LP {hp}/{maxHp}",
   "unitDetailsMovement": "Bewegung",
   "unitDetailsCombat": "Kampf",
@@ -1705,7 +1645,7 @@
     }
   },
   "firstTurnGuideTitle": "{key, select, selection{Deine Auswahl} resources{Ressourcen und Ziele} menu{Spielmenü} orders{Einheitenbefehle} research{Forschung} city{Städte und Produktion} nextAction{Nächste Aktion} endTurn{Zug beenden} other{Deine Auswahl}}",
-  "firstTurnGuideBody": "{key, select, selection{Wähle eine Einheit oder Stadt, um ihre Aktionen zu sehen. Halte ein Feld gedrückt oder nutze Untersuchen, um zwischen Einheiten, Stadt und Gelände zu wählen.} resources{Öffne eine Ressource in der oberen Leiste, um ihre Aufschlüsselung zu sehen. Das Zielfenster zeigt Siegbedingungen und aktuellen Fortschritt.} menu{Das Seitenmenü öffnet Einstellungen, Ziele, Diplomatie, Forschung und die Reichsübersicht. Hier kannst du auch ein lokales Spiel speichern.} orders{Wähle eine Aktion und prüfe die Vorschau. Erneutes Auswählen des Ziels aktualisiert nur die Vorschau. Erteile den Befehl mit Bestätigen; per Tastatur mit Tab dorthin wechseln und Eingabe drücken. Brich mit der Schaltfläche oder Escape ab.} research{Öffne die Forschung, um Technologien, Voraussetzungen und Empfehlungen zu prüfen. Wähle eine verfügbare Technologie, wenn eine Forschungsentscheidung ansteht.} city{Wähle eine eigene Stadt aus, um Wirtschaft und Produktion zu prüfen. Sieh dir verfügbare Projekte und ihre Kosten vor der Bestätigung an.} nextAction{Die Pfeile neben der Zugschaltfläche führen zu Einheiten und Städten, die Aufmerksamkeit benötigen. Die Hauptschaltfläche zeigt noch erforderliche Aktionen an.} endTurn{Nutze die Zugschaltfläche, wenn du bereit bist. Sie beendet deinen Zug oder reicht Befehle zur gleichzeitigen Auswertung ein. Die Hilfe öffnet diese Anleitung erneut.} other{Wähle eine eigene Einheit oder Stadt aus. Das Auswahlfenster zeigt Details und verfügbare Aktionen.}}",
+  "firstTurnGuideBody": "{key, select, selection{Wähle eine Einheit oder Stadt, um ihre Aktionen zu sehen. Halte ein Feld gedrückt oder nutze Untersuchen, um zwischen Einheiten, Stadt und Gelände zu wählen.} resources{Öffne eine Ressource in der oberen Leiste, um ihre Aufschlüsselung zu sehen. Das Zielfenster zeigt Siegbedingungen und aktuellen Fortschritt.} menu{Im Menü oben links kannst du lokale Spiele speichern und Diplomatie, Kartenebenen und Einstellungen öffnen. Die Symbole links zeigen Ziele, Forschung und Reichsübersicht.} orders{Wähle ein Feld für die Routenvorschau. Wähle dasselbe Feld erneut oder bestätige die Bewegung. Mit Abbrechen oder Esc schließt du die Vorschau.} research{Öffne die Forschung, um Technologien, Voraussetzungen und Empfehlungen zu prüfen. Wähle eine verfügbare Technologie, wenn eine Forschungsentscheidung ansteht.} city{Wähle eine eigene Stadt aus, um Wirtschaft und Produktion zu prüfen. Sieh dir verfügbare Projekte und ihre Kosten vor der Bestätigung an.} nextAction{Mit der Zugschaltfläche gelangst du zur nächsten Einheit, Stadt oder Forschungsauswahl. Wähle den Zähler, um alle offenen Aktionen zu sehen.} endTurn{Nutze die Zugschaltfläche, wenn du bereit bist. Sie beendet deinen Zug oder reicht Befehle zur gleichzeitigen Auswertung ein. Die Hilfe öffnet diese Anleitung erneut.} other{Wähle eine eigene Einheit oder Stadt aus. Das Auswahlfenster zeigt Details und verfügbare Aktionen.}}",
   "firstTurnGuideText": "{key, select, restore{Anleitung für den ersten Zug öffnen} minimize{Anleitung minimieren} previous{Zurück} next{Weiter} done{Abschließen} skip{Anleitung überspringen} disable{Anleitung ausschalten} other{Anleitung für den ersten Zug öffnen}}",
   "activityText": "{value, select, road{Straße} title{Ereignisprotokoll} close{Protokoll schließen} loading{Ereignisse werden geladen…} failed{Ereignisse konnten nicht geladen werden.} empty{Keine aufgezeichneten Ereignisse in dieser Kategorie.} earlier{Frühere Ereignisse} all{Alle} combat{Kampf} city{Städte} diplomacy{Diplomatie} technology{Technologie} artifactExcavationStarted{Ausgrabung begonnen} artifactCarried{Artefakt aufgenommen} artifactStored{Artefakt eingelagert} other{Sonstige} timeline{Ereignisse pro Runde} details{Details} focus{Aufgezeichneten Ort anzeigen} truncated{Nur die neuesten Ereignisse werden aufbewahrt.} partial{Frühere Ereignisse sind für diesen Spielstand nicht verfügbar.} production{Erstattete Produktion} delta{Beziehungsänderung} score{Beziehungswert} expires{Läuft ab in Runde} net{Stabilitätsbilanz} holdTurns{Gehaltene Runden} requiredHoldTurns{Erforderliche Runden} victoryPoints{Siegpunkte} goldPerTurn{Gold pro Runde} controlPercent{Gebietskontrolle (%)} requiredControlPercent{Erforderliche Kontrolle (%)} unknownPlayer{Unbekannter Teilnehmer} accepted{Angenommen} rejected{Abgelehnt} combatResolved{Kampf entschieden} unitKilled{Einheit besiegt} unitRetreated{Einheit zurückgezogen} cityFounded{Stadt gegründet} cityBuiltBuilding{Gebäude fertiggestellt} cityProducedUnit{Einheit ausgebildet} cityBuiltWonder{Wunder fertiggestellt} wonderProductionRefunded{Wunderproduktion erstattet} cityClaimedHex{Stadt erweitert} cityCaptured{Stadt erobert} cityDestroyed{Stadt zerstört} workerCompletedJob{Arbeiterauftrag abgeschlossen} technologyResearched{Technologie entdeckt} diplomaticScoreChanged{Diplomatische Beziehungen geändert} diplomaticProposalSent{Diplomatisches Angebot gesendet} diplomaticProposalResponded{Diplomatisches Angebot beantwortet} diplomaticProposalExpired{Diplomatisches Angebot abgelaufen} diplomaticMessageSent{Diplomatische Nachricht gesendet} diplomaticMessageResponded{Diplomatische Nachricht beantwortet} diplomaticPromiseBroken{Diplomatisches Versprechen gebrochen} diplomaticRelationChanged{Diplomatischer Status geändert} stabilityBandChanged{Stabilität geändert} mapObjectiveSecured{Kartenziel gesichert} dominationThresholdReached{Vorherrschaftsschwelle erreicht} matchEnded{Partie beendet} allPlayersSubmitted{Alle Runden abgegeben} playerTimedOut{Rundenzeit abgelaufen} playerKicked{Teilnehmer entfernt} playerResigned{Teilnehmer hat aufgegeben}}",
   "@activityText": {
@@ -1933,5 +1873,6 @@
   "technologyDetailsBoosts": "Boosts",
   "technologyDetailsNoBoosts": "Keine Boosts",
   "technologyBoostActiveBest": "Der beste verfügbare Boost ist aktiv.",
-  "technologyBoostLine": "{condition} (-{discount} Kosten)"
+  "technologyBoostLine": "{condition} (-{discount} Kosten)",
+  "firstTurnMovementTip": "Wähle ein Feld, um den Zug zu planen."
 }

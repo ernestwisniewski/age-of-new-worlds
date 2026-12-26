@@ -22,7 +22,12 @@ extension _ReadyMapBottomDock on _ReadyMap {
             controller: controller,
           )
         : null;
-    if (controller.readOnly) return MapBottomDock(selection: selection);
+    if (controller.readOnly ||
+        (selection != null &&
+            (interaction.city?.founderUnitId != null ||
+                interaction.route != null))) {
+      return MapBottomDock(selection: selection);
+    }
     final ready = controller.state;
     final work = turnAction.pendingWork;
     return Builder(

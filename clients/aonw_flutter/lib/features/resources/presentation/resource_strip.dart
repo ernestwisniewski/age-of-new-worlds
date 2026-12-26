@@ -7,6 +7,7 @@ import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../../onboarding/presentation/first_turn_guide_targets.dart';
+import 'resource_bar.dart';
 import 'resource_pill.dart';
 import 'resource_popup.dart';
 import 'victory_status_copy.dart';
@@ -19,53 +20,97 @@ final class ResourceStrip extends StatelessWidget {
     required this.player,
     required this.open,
     required this.onOpen,
+    this.menu,
+    this.onClose,
     super.key,
   });
+  final Widget? menu;
+  final VoidCallback? onClose;
   final PlayerMapView player;
   final ResourcePopup? open;
   final ValueChanged<ResourcePopup>? onOpen;
 
   @override
-  Widget build(BuildContext context) => MapGamepadRegion(
-    section: MapHudSection.topResources,
-    child: FirstTurnGuideTarget(
-      anchor: FirstTurnGuideAnchor.resources,
-      // Preserve the full touch inset at x = 84 while letting the rounded
-      // border paint back to the archived inset at x = 64 under the menu.
-      child: ClipRect(
-        child: Padding(
-          padding: EdgeInsets.only(
-            left: AonwHudFrame.reservesMenu(context) ? 20 : 0,
-          ),
-          child: SingleChildScrollView(
-            clipBehavior: Clip.none,
-            scrollDirection: Axis.horizontal,
-            reverse: true,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final kind in ResourcePopup.values)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 3),
-                    child: ResourcePill(
-                      key: ValueKey('resource-${kind.name}'),
-                      label: context.aonwL10n.resourceText(kind.name),
-                      value: _value(kind, context),
-                      warning: _warning(kind, context.aonwL10n),
-                      delta: kind == ResourcePopup.gold
-                          ? player.economy.forecast.netPerTurn
-                          : null,
-                      icon: kind,
-                      color: _color(kind),
-                      active: open == kind,
-                      onPressed: onOpen == null ? null : () => onOpen!(kind),
-                    ),
-                  ),
-              ],
+  Widget build(BuildContext context) {
+    final grouped = menu != null || AonwHudFrame.reservesMenu(context);
+    final counters = MapGamepadRegion(
+      section: MapHudSection.topResources,
+      child: FirstTurnGuideTarget(
+        anchor: FirstTurnGuideAnchor.resources,
+        child: grouped ? _counters(context) : _fullStrip(context),
+      ),
+    );
+    if (!grouped) return counters;
+    return ResourceBar(
+      menu: menu,
+      onDismiss: open == null ? null : onClose,
+      counters: counters,
+    );
+  }
+
+  Widget _counters(BuildContext context) => Row(
+    children: [
+      for (final kind in const [
+        ResourcePopup.gold,
+        ResourcePopup.science,
+        ResourcePopup.stability,
+      ])
+        Expanded(flex: 5, child: _counter(kind, context)),
+      const ResourceBarDivider(),
+      Expanded(
+        flex: MediaQuery.sizeOf(context).width < 350 ? 6 : 8,
+        child: _counter(ResourcePopup.turn, context),
+      ),
+    ],
+  );
+
+  Widget _counter(ResourcePopup kind, BuildContext context) {
+    final text = context.aonwL10n;
+    final turn = kind == ResourcePopup.turn;
+    final warning = turn
+        ? [
+            ?_warning(ResourcePopup.resources, text),
+            ?_warning(ResourcePopup.victory, text),
+          ].join(' · ')
+        : _warning(kind, text);
+    return ResourceBarCounter(
+      key: ValueKey('resource-${kind.name}'),
+      kind: kind,
+      value: _value(kind, context),
+      color: _color(kind),
+      warning: warning,
+      delta: kind == ResourcePopup.gold
+          ? player.economy.forecast.netPerTurn
+          : null,
+      active: open == kind,
+      onPressed: onOpen == null ? null : () => onOpen!(kind),
+    );
+  }
+
+  Widget _fullStrip(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    reverse: true,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final kind in ResourcePopup.values)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: ResourcePill(
+              key: ValueKey('resource-${kind.name}'),
+              label: context.aonwL10n.resourceText(kind.name),
+              value: _value(kind, context),
+              warning: _warning(kind, context.aonwL10n),
+              delta: kind == ResourcePopup.gold
+                  ? player.economy.forecast.netPerTurn
+                  : null,
+              icon: kind,
+              color: _color(kind),
+              active: open == kind,
+              onPressed: onOpen == null ? null : () => onOpen!(kind),
             ),
           ),
-        ),
-      ),
+      ],
     ),
   );
 
@@ -83,9 +128,7 @@ final class ResourceStrip extends StatelessWidget {
     ResourcePopup.victory => victoryPillLabel(
       player,
       context.aonwL10n,
-      landscape:
-          AonwHudFrame.reservesMenu(context) &&
-          MediaQuery.orientationOf(context) == Orientation.landscape,
+      landscape: false,
       compact: MediaQuery.sizeOf(context).width < 520,
     ),
   };
@@ -119,6 +162,7 @@ final class ResourceStrip extends StatelessWidget {
     if (_hasWarning(kind)) return AonwColorTokens.danger;
     return switch (kind) {
       ResourcePopup.science => AonwColorTokens.scienceAccent,
+      ResourcePopup.gold when menu != null => AonwMapStyle.gold,
       ResourcePopup.resources => AonwColorTokens.resourcesAccent,
       ResourcePopup.stability => _stabilityColor(),
       _ => AonwColorTokens.brandLight,

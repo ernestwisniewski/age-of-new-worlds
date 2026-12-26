@@ -94,6 +94,7 @@ Future<_Move> _playAndSave(MapPresentationController controller) async {
   await _until(() => !_has('map-options-panel'), 'leave quick options');
   await _tapKey(const ValueKey('close-diplomacy'));
   await _until(() => !_has('close-diplomacy'), 'return to map');
+  await _tapKey(const ValueKey('open-settings'));
   await _tapKey(const ValueKey('map-menu'));
   await _tapKey(const ValueKey('map-save-exit'));
   await _until(() => _has('main-menu-panel'), 'save and exit to menu');

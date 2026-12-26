@@ -37,11 +37,13 @@ extension _MapHudActivity on _MapHudPanelsState {
                 player: widget.scene.player,
                 enabled: !widget.controller.readOnly,
                 blocked: locked || panel != null || _notificationBlocked(short),
-                deferDisplay: switch (widget.controller.state) {
-                  GameSessionReady(:final turnPresentations) =>
-                    turnPresentations.active != null,
-                  _ => false,
-                },
+                deferDisplay:
+                    AonwHudHints.hasOpenModal(context) ||
+                    switch (widget.controller.state) {
+                      GameSessionReady(:final turnPresentations) =>
+                        turnPresentations.active != null,
+                      _ => false,
+                    },
                 readLatest: widget.controller.latestActivityForNotifications,
                 onHistory: () {
                   _activityCategory = null;

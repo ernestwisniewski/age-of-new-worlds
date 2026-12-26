@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
+import 'package:aonw_flutter/design_system/widgets/aonw_hud_hints.dart';
 import 'package:aonw_flutter/design_system/widgets/aonw_hud_surface.dart';
 import 'package:aonw_flutter/features/artifacts/read_model/artifact_view.dart';
 import 'package:aonw_flutter/features/local_game/application/local_game_catalog.dart';
@@ -100,7 +101,7 @@ Future<void> _session(
     } else {
       await openPackagedMap(probe, entry);
     }
-    await probe.tap(const ValueKey('skip-first-turn-guide'));
+    expect(find.byKey(const ValueKey('skip-first-turn-guide')), findsNothing);
     probe.controller.setMapViewMode(MapViewMode.tile);
     await probe.idle();
     for (final turn in turns) {
@@ -185,50 +186,15 @@ Future<void> _frame(
   expect(options.hitPoints, turn == 1 ? equals(10) : inInclusiveRange(1, 10));
   expect(find.text('Move 3/3 • HP ${options.hitPoints}/10'), findsOneWidget);
   expect(find.byKey(const ValueKey('map-selection-scroll')), findsNothing);
-  for (final (key, left) in const [
-    (ValueKey('unit-move-targeting'), -114.0),
-    (ValueKey('unit-attack-targeting'), -52.0),
-    (ValueKey(('unit-action', 'skip')), 10.0),
-    (ValueKey(('unit-action', 'fortify')), 66.0),
-  ]) {
-    expect(
-      tester.getRect(find.byKey(key)),
-      Rect.fromLTWH(left + size.width / 2, size.height - 180, 48, 48),
-      reason: '$name $key',
-    );
-  }
-  for (final kind in [
-    'gold',
-    'science',
-    'stability',
-    'resources',
-    'turn',
-    'victory',
-  ]) {
-    final pill = find.byKey(ValueKey('resource-$kind'));
-    final rect = tester.getRect(pill);
-    expect(rect.center.dy, 27, reason: '$name $kind');
-    expect(rect.height, greaterThanOrEqualTo(44));
-    if (turn == 1) expect(rect.left, greaterThanOrEqualTo(84));
-    expect(pill.hitTestable(), findsOneWidget, reason: '$name $kind');
-    expect(rect.right, lessThanOrEqualTo(size.width - 14));
-  }
-  for (final (key, badge, y) in [
-    ('open-map-hints', '2', screen.hintsTop),
-    ('open-objectives', '3', screen.hintsTop + 48),
-  ]) {
-    final finder = find.byKey(ValueKey(key));
-    final button = tester.widget<AonwHudIconButton>(finder);
-    expect(button.badgeLabel, badge, reason: '$name $key');
-    expect(tester.getTopLeft(finder), Offset(screen.railLeft, y));
-    state[key] = button.badgeLabel;
-  }
-  _checkLiveControls(tester, probe, name, screen);
+  _checkOrders(tester, size);
+  _checkResourceBar(tester, screen);
+  _checkRail(tester, turn, state);
   final base = '$_output/hud_$id';
   await _capture(tester, '${base}_current.png', size);
   await tester.runAsync(
     () => File('${base}_state.json').writeAsString(jsonEncode(state)),
   );
+  await _checkRoster(tester, probe, screen);
   if (screen == HudViewport.phone && turn == 15) {
     await _checkPhoneMenu(tester);
   }
@@ -237,10 +203,14 @@ Future<void> _frame(
 }
 
 Future<void> _checkPhoneMenu(WidgetTester tester) async {
-  final menu = tester.getRect(find.byKey(const ValueKey('map-menu')));
+  final menu = tester.getRect(find.byKey(const ValueKey('open-settings')));
   final gold = find.byKey(const ValueKey('resource-gold'));
   final initial = tester.getRect(gold);
   await tester.tapAt(menu.centerRight - const Offset(3, 0));
+  await tester.pumpAndSettle();
+  final leave = find.byKey(const ValueKey('map-menu'));
+  expect(leave.hitTestable(), findsOneWidget);
+  await tester.tap(leave);
   await tester.pumpAndSettle();
   final cancel = find.byKey(const ValueKey('map-exit-cancel'));
   expect(cancel, findsOneWidget);
@@ -257,7 +227,19 @@ Future<void> _checkPhoneMenu(WidgetTester tester) async {
   await tester.pumpAndSettle();
   expect(dismiss, findsNothing);
   expect(cancel, findsNothing);
+  expect(find.byKey(const ValueKey('map-options-panel')), findsNothing);
   expect(tester.getRect(gold), initial);
+  await tester.tap(find.byKey(const ValueKey('resource-turn')));
+  await tester.pumpAndSettle();
+  for (final key in ['resource-resources', 'resource-victory']) {
+    final link = find.byKey(ValueKey(key));
+    await tester.ensureVisible(link);
+    await tester.pumpAndSettle();
+    expect(link.hitTestable(), findsOneWidget);
+  }
+  await tester.tap(find.byKey(const ValueKey('close-resource-details')));
+  await tester.pumpAndSettle();
+  expect(dismiss, findsNothing);
 }
 
 Future<void> _checkQuickOptions(
@@ -271,7 +253,20 @@ Future<void> _checkQuickOptions(
     await probe.tap(const ValueKey('open-settings'));
     await tester.pumpAndSettle();
     final panel = find.byKey(const ValueKey('map-options-panel'));
-    expect(tester.getRect(panel), const Rect.fromLTWH(60, 86, 286, 560));
+    expect(tester.getRect(panel), const Rect.fromLTWH(12, 76, 366, 341));
+    for (final key in [
+      'save-game',
+      'open-diplomacy',
+      'map-layers',
+      'open-all-settings',
+      'map-menu',
+    ]) {
+      expect(
+        find.byKey(ValueKey(key)).hitTestable(),
+        findsOneWidget,
+        reason: key,
+      );
+    }
     await _capture(
       tester,
       '$_output/options_current.png',
@@ -279,6 +274,7 @@ Future<void> _checkQuickOptions(
     );
   } else if (name == 'dravonia') {
     await probe.tap(const ValueKey('open-settings'));
+    await probe.tap(const ValueKey('map-layers'));
     await tester.tap(find.text('Graphic'));
     await probe.idle();
     expect(probe.ready.interaction.viewMode, MapViewMode.graphic);
@@ -298,31 +294,133 @@ Future<void> _checkQuickOptions(
   expect(probe.count('endTurn'), 0);
 }
 
-void _checkLiveControls(
+void _checkOrders(WidgetTester tester, Size size) {
+  final dock = tester.getRect(find.byKey(const ValueKey('map-bottom-dock')));
+  final width = (size.width - 24).clamp(0, 500).toDouble();
+  expect(dock.width, width);
+  expect(dock.center.dx, size.width / 2);
+  expect(dock.bottom, size.height - 12);
+  final title = tester.getRect(
+    find.byKey(const ValueKey('map-selection-context')),
+  );
+  final next = tester.getRect(find.byKey(const ValueKey('end-turn')));
+  final buttonWidth = (width - 28 - 3 * 8) / 4;
+  for (final (index, key) in const [
+    ValueKey('unit-move-targeting'),
+    ValueKey('unit-attack-targeting'),
+    ValueKey(('unit-action', 'skip')),
+    ValueKey(('unit-action', 'fortify')),
+  ].indexed) {
+    final button = tester.getRect(find.byKey(key));
+    expect(
+      button.left,
+      dock.left + 14 + index * (buttonWidth + 8),
+      reason: '$key',
+    );
+    expect(button.size, Size(buttonWidth, 64));
+    expect(button.top, title.bottom + 8);
+    expect(button.bottom, lessThan(next.top));
+  }
+}
+
+void _checkResourceBar(WidgetTester tester, HudViewport screen) {
+  final width = screen == HudViewport.phone ? 366.0 : 600.0;
+  final bar = tester.getRect(find.byKey(const ValueKey('map-resource-bar')));
+  expect(bar, Rect.fromLTWH(12, 12, width, 50));
+  final menu = find.byKey(const ValueKey('open-settings'));
+  expect(tester.getRect(menu), const Rect.fromLTWH(12, 12, 50, 50));
+  expect(menu.hitTestable(at: const Alignment(0.9, 0)), findsOneWidget);
+  var right = tester.getRect(menu).right;
+  for (final kind in ['gold', 'science', 'stability', 'turn']) {
+    final counter = find.byKey(ValueKey('resource-$kind'));
+    final rect = tester.getRect(counter);
+    expect(rect.center.dy, bar.center.dy, reason: kind);
+    expect(rect.height, greaterThanOrEqualTo(44));
+    expect(rect.left, greaterThanOrEqualTo(right), reason: kind);
+    expect(rect.right, lessThanOrEqualTo(bar.right + 0.01));
+    expect(counter.hitTestable(), findsOneWidget, reason: kind);
+    right = rect.right;
+  }
+  for (final key in [
+    'resource-resources',
+    'resource-victory',
+    'map-menu',
+    'save-game',
+    'map-view-mode-toggle',
+    'open-diplomacy',
+  ]) {
+    expect(find.byKey(ValueKey(key)), findsNothing, reason: key);
+  }
+}
+
+void _checkRail(WidgetTester tester, int turn, Map<String, Object?> state) {
+  final hints = AonwHudHints.of(
+    tester.element(find.byKey(const ValueKey('open-map-hints'))),
+  );
+  if (turn == 1) expect(hints, isEmpty);
+  expect(
+    tester.getRect(find.byKey(const ValueKey('map-side-rail'))),
+    const Rect.fromLTWH(12, 76, 48, 240),
+  );
+  const actions = [
+    'open-objectives',
+    'open-research',
+    'open-empire',
+    'open-activity',
+    'open-map-hints',
+  ];
+  for (final (index, key) in actions.indexed) {
+    final finder = find.byKey(ValueKey(key));
+    expect(
+      tester.getRect(finder),
+      Rect.fromLTWH(12, 76 + 48.0 * index, 48, 48),
+    );
+    expect(finder.hitTestable(), findsOneWidget, reason: key);
+    final button = tester.widget<AonwHudIconButton>(finder);
+    if (key == 'open-map-hints' || key == 'open-objectives') {
+      final badge = key == 'open-map-hints' && hints.isNotEmpty
+          ? hints.length.toString()
+          : null;
+      expect(button.badgeLabel, badge, reason: key);
+      state[key] = button.badgeLabel;
+    }
+  }
+}
+
+Future<void> _checkRoster(
   WidgetTester tester,
   NativeTurnAutomationProbe probe,
-  String name,
   HudViewport screen,
-) {
-  expect(
-    find
-        .byKey(const ValueKey('map-menu'))
-        .hitTestable(at: const Alignment(0.9, 0)),
-    findsOneWidget,
-    reason: '$name menu edge',
-  );
-  for (final (index, player) in probe.ready.recipient.participants.indexed) {
+) async {
+  final compact = screen == HudViewport.phone;
+  final roster = find.byKey(const ValueKey('open-players'));
+  final participants = probe.ready.recipient.participants;
+  Finder circle(String id) => find.byKey(ValueKey('player-circle-$id'));
+  if (compact) {
+    expect(tester.getRect(roster), const Rect.fromLTWH(330, 76, 48, 48));
+    expect(circle(participants.first.id), findsNothing);
+    await tester.tap(roster);
+    await tester.pumpAndSettle();
+  } else {
+    expect(roster, findsNothing);
+  }
+  final x = screen.size.width - (compact ? 36 : 34);
+  final y = compact ? 124.0 : 74.0;
+  for (final (index, player) in participants.indexed) {
     expect(
-      tester.getCenter(find.byKey(ValueKey('player-circle-${player.id}'))),
-      Offset(
-        screen.size.width - screen.railLeft - 24,
-        screen.railTop + (index == 0 ? 24 : 87.0 + 42 * (index - 1)),
-      ),
-      reason: '$name portrait ${player.id}',
+      tester.getCenter(circle(player.id)),
+      Offset(x, y + (index == 0 ? 24 : 87.0 + 42 * (index - 1))),
+      reason: player.id,
+    );
+    expect(
+      find.byKey(ValueKey('player-avatar-${player.id}')).hitTestable(),
+      findsOneWidget,
     );
   }
-  for (final key in ['save-game', 'map-view-mode-toggle', 'open-diplomacy']) {
-    expect(find.byKey(ValueKey(key)), findsNothing, reason: name);
+  if (compact) {
+    await tester.tap(roster);
+    await tester.pumpAndSettle();
+    expect(circle(participants.first.id), findsNothing);
   }
 }
 

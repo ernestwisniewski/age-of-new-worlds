@@ -145,11 +145,15 @@ void main() {
     final options = find.byKey(const ValueKey('map-options-panel'));
     expect(options, findsOneWidget);
     expect(find.byKey(const ValueKey('save-game')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('map-layers')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('map-view-mode-toggle')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('close-map-options')));
     await tester.pumpAndSettle();
     expect(options, findsNothing);
 
+    await tester.tap(find.byKey(const ValueKey('open-settings')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('map-menu')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('map-save-exit')), findsNothing);

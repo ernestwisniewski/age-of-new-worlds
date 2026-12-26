@@ -6,6 +6,7 @@ import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../../design_system/widgets/aonw_sprite_thumbnail.dart';
 import '../../../design_system/widgets/aonw_toolbar_button.dart';
 import '../../../game/map/map_sprite_catalog.dart';
+import '../../map/read_model/map_view.dart';
 import '../../map/read_model/pending_action_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../application/worker_state.dart';
@@ -102,7 +103,7 @@ final class WorkerPanel extends StatelessWidget {
     if (unit.workerJob case final job?) _WorkerJobProgress(job: job),
     if (unit.workerAssignment case final assignment?)
       Text(
-        '${copy.text(WorkerText.assigned)}: ${assignment.col}, ${assignment.row}',
+        '${copy.text(WorkerText.assigned)}: ${copy.direction(unit.coordinate, assignment)}',
       ),
   ];
 
@@ -139,6 +140,7 @@ final class WorkerPanel extends StatelessWidget {
     if (state.lastAutomation case final execution?)
       _AutomationPlan(
         execution: execution,
+        origin: unit.coordinate,
         movementUnitsPerPoint: movementUnitsPerPoint,
       ),
     if (state.failure case final failure?)

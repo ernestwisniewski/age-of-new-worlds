@@ -4,8 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/aonw_tokens.dart';
-import '../../../../design_system/widgets/aonw_hud_surface.dart';
-import '../../../../design_system/widgets/aonw_modal_heading.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../diplomacy/presentation/diplomacy_copy.dart';
 import '../../../settings/application/client_settings.dart';
@@ -14,15 +12,18 @@ import '../../../settings/presentation/client_settings_scope.dart';
 import '../input/map_gamepad_navigation.dart';
 import 'map_gamepad_region.dart';
 
+part 'map_quick_options_rows.dart';
+
 /// Live map controls share the settings store with the full settings screen.
 /// The view selector only changes the current session.
-final class MapQuickOptions extends StatelessWidget {
+final class MapQuickOptions extends StatefulWidget {
   const MapQuickOptions({
     required this.viewMode,
     required this.saveAction,
     required this.onClose,
     required this.onDiplomacy,
     required this.onOpenSettings,
+    required this.onExit,
     super.key,
   });
 
@@ -30,7 +31,15 @@ final class MapQuickOptions extends StatelessWidget {
   final Widget? saveAction;
   final VoidCallback onClose;
   final VoidCallback onDiplomacy;
-  final VoidCallback onOpenSettings;
+  final VoidCallback? onOpenSettings;
+  final VoidCallback? onExit;
+
+  @override
+  State<MapQuickOptions> createState() => _MapQuickOptionsState();
+}
+
+final class _MapQuickOptionsState extends State<MapQuickOptions> {
+  var _layersOpen = false;
 
   @override
   Widget build(BuildContext context) {
@@ -42,11 +51,11 @@ final class MapQuickOptions extends StatelessWidget {
       child: MapGamepadRegion(
         section: MapHudSection.menu,
         priority: MapGamepadPriority.popup,
-        onCancel: onClose,
+        onCancel: widget.onClose,
         child: PopScope(
           canPop: false,
           onPopInvokedWithResult: (popped, _) {
-            if (!popped) onClose();
+            if (!popped) widget.onClose();
           },
           child: ConstrainedBox(
             key: const ValueKey('map-options-panel'),
@@ -63,116 +72,102 @@ final class MapQuickOptions extends StatelessWidget {
     final padding = MediaQuery.paddingOf(context);
     final width = size.width - padding.horizontal;
     final height = size.height - padding.vertical;
-    final phone = width < 520 && height >= width;
+    const inset = AonwMapStyle.inset;
+    const top = inset + 50 + 14;
     final landscape = height < 520 && width > height;
-    final panelWidth = phone ? 286.0 : (landscape ? 280.0 : 292.0);
-    final left =
-        AonwHudSideMenuLayout.left(context) +
-        AonwHudSideMenuLayout.railExtent +
-        (width < 700 || landscape ? 8 : 10);
-    final top = AonwHudSideMenuLayout.top(context);
-    final maxHeight = _availableHeight(
-      available: size.height - top - padding.bottom,
-      overlapsDeck:
-          left + panelWidth > padding.left + math.max(0, (width - 840) / 2),
-      phone: phone,
-      landscape: landscape,
-    );
+    final reserve = landscape ? 92.0 : 132.0;
+    final available = math.max(0.0, height - top - inset);
     return Rect.fromLTWH(
-      left,
-      top,
-      math.min(panelWidth, math.max(0, size.width - left - padding.right - 8)),
-      maxHeight,
+      padding.left + inset,
+      padding.top + top,
+      (width - 2 * inset).clamp(0, 400).toDouble(),
+      math.min(
+        available,
+        (height - top - reserve).clamp(144.0, 640.0).toDouble(),
+      ),
     );
   }
-
-  // Keep the command deck visible while the options list scrolls.
-  double _availableHeight({
-    required double available,
-    required bool overlapsDeck,
-    required bool phone,
-    required bool landscape,
-  }) {
-    final reserve = landscape ? 92 : (overlapsDeck ? 188 : 24);
-    final cap = landscape ? 420.0 : (phone ? 560.0 : 720.0);
-    return math.min(
-      math.max(0.0, available - 8),
-      (available - reserve).clamp(112.0, cap).toDouble(),
-    );
-  }
-
-  Widget _heading(BuildContext context, AonwLocalizations l10n) => Row(
-    children: [
-      Expanded(
-        child: AonwModalHeading(
-          label: l10n.settingsTitle.toUpperCase(),
-          accent: AonwColorTokens.brand,
-          wrap: true,
-        ),
-      ),
-      IconButton(
-        key: const ValueKey('close-map-options'),
-        tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-        style: IconButton.styleFrom(
-          side: BorderSide.none,
-          backgroundColor: Colors.transparent,
-          minimumSize: const Size.square(44),
-        ),
-        icon: const Icon(Icons.close, size: 16),
-        onPressed: onClose,
-      ),
-    ],
-  );
 
   Widget _panel(BuildContext context) {
     final l10n = context.aonwL10n;
-    final controller = ClientSettingsScope.maybeControllerOf(context);
-    final contrast = MediaQuery.highContrastOf(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AonwColorTokens.background.withAlpha(contrast ? 255 : 235),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: AonwColorTokens.brand.withAlpha(contrast ? 240 : 110),
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x99000000),
-            blurRadius: 16,
-            offset: Offset(0, 8),
-          ),
-        ],
+    return Material(
+      color: AonwMapStyle.surface,
+      elevation: 4,
+      shadowColor: const Color(0x55000000),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+        side: const BorderSide(color: AonwMapStyle.line),
       ),
+      clipBehavior: Clip.antiAlias,
       child: SingleChildScrollView(
         primary: false,
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        padding: const EdgeInsets.fromLTRB(19, 9, 19, 9),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _heading(context, l10n),
-            _section(Icons.layers_outlined, l10n.mapAppearanceSettings),
-            viewMode,
-            if (controller != null)
-              ..._QuickSettings(controller, l10n).controls(context),
-            Divider(color: AonwColorTokens.brand.withAlpha(66)),
-            OutlinedButton.icon(
-              key: const ValueKey('open-all-settings'),
-              onPressed: onOpenSettings,
-              icon: const Icon(Icons.settings_outlined),
-              label: Text(l10n.openSettings),
-            ),
-            OutlinedButton.icon(
+            _menuHeading(context, widget.onClose),
+            if (widget.saveAction case final save?) ...[_divider, save],
+            _divider,
+            mapMenuRow(
               key: const ValueKey('open-diplomacy'),
-              onPressed: onDiplomacy,
-              icon: const Icon(Icons.handshake),
-              label: Text(DiplomacyCopy.of(context).title),
+              label: DiplomacyCopy.of(context).title,
+              icon: Icons.handshake_outlined,
+              onPressed: widget.onDiplomacy,
             ),
-            ?saveAction,
+            _divider,
+            ..._layers(context, l10n),
+            if (widget.onOpenSettings case final open?) ...[
+              _divider,
+              mapMenuRow(
+                key: const ValueKey('open-all-settings'),
+                label: l10n.settingsTitle,
+                icon: Icons.settings_outlined,
+                onPressed: open,
+              ),
+            ],
+            _divider,
+            mapMenuRow(
+              key: const ValueKey('map-menu'),
+              label: l10n.backToMenu,
+              icon: Icons.logout_rounded,
+              onPressed: widget.onExit,
+            ),
           ],
         ),
       ),
     );
+  }
+
+  List<Widget> _layers(BuildContext context, AonwLocalizations l10n) {
+    final controller = ClientSettingsScope.maybeControllerOf(context);
+    return [
+      Semantics(
+        expanded: _layersOpen,
+        child: mapMenuRow(
+          key: const ValueKey('map-layers'),
+          label: l10n.mapLayersTitle,
+          icon: Icons.layers_outlined,
+          expanded: _layersOpen,
+          onPressed: () => setState(() => _layersOpen = !_layersOpen),
+        ),
+      ),
+      // A stable focus group keeps dynamically inserted controls directly
+      // after the layers button in the gamepad traversal order.
+      FocusTraversalGroup(
+        child: _layersOpen
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  widget.viewMode,
+                  if (controller != null)
+                    ..._QuickSettings(controller, l10n).controls(context),
+                  const SizedBox(height: 8),
+                ],
+              )
+            : const SizedBox.shrink(),
+      ),
+    ];
   }
 }
 

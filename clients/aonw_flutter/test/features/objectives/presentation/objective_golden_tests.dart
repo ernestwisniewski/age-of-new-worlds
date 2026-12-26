@@ -12,7 +12,7 @@ void objectiveGoldenTests() {
       }
     });
     testWidgets(
-      'opening goals without map sites fit the archived phone panel',
+      'opening goals without map sites fit the phone panel beside the rail',
       (tester) async {
         await _setViewport(tester, const Size(390, 844));
         await tester.pumpWidget(
@@ -31,7 +31,7 @@ void objectiveGoldenTests() {
         await tester.tap(find.byKey(const ValueKey('open-objectives')));
         await tester.pumpAndSettle();
         final panel = find.byKey(const ValueKey('active-objectives-panel'));
-        expect(tester.getRect(panel), const Rect.fromLTWH(60, 86, 286, 406));
+        expect(tester.getRect(panel), const Rect.fromLTWH(64, 86, 286, 406));
         final strings = tester.element(panel).aonwL10n;
         expect(find.text(strings.objectivesEmpty), findsNothing);
         expect(find.text(strings.objectivesAuthoredRules), findsNothing);
@@ -107,7 +107,7 @@ void objectiveGoldenTests() {
         final phone = sample.name == 'phone';
         expect(
           panel.topLeft,
-          phone ? const Offset(60, 86) : const Offset(64, 70),
+          phone ? const Offset(64, 86) : const Offset(68, 70),
         );
         expect(panel.width, phone ? 286 : 292);
         expect(panel.right, lessThanOrEqualTo(sample.size.width));

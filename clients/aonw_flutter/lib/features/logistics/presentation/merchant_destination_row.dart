@@ -13,14 +13,14 @@ final class MerchantDestinationRow extends StatelessWidget {
     required this.cost,
     required this.eta,
     required this.onPressed,
-    this.hexLabel,
+    this.qualifier,
     this.pending = false,
     this.compact = false,
     super.key,
   });
 
   final String cityName;
-  final String? hexLabel;
+  final String? qualifier;
   final MerchantSelectionMode mode;
   final String cost;
   final String eta;
@@ -28,7 +28,7 @@ final class MerchantDestinationRow extends StatelessWidget {
   final bool pending;
   final bool compact;
 
-  String get name => hexLabel == null ? cityName : '$cityName · $hexLabel';
+  String get name => qualifier == null ? cityName : '$cityName · $qualifier';
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +120,8 @@ final class MerchantDestinationRow extends StatelessWidget {
           ),
         ),
         // Truncating the name must never hide the distinction between two cities.
-        if (hexLabel case final hex?) Text(hex, style: AonwTextStyles.cardMeta),
+        if (qualifier case final label?)
+          Text(label, style: AonwTextStyles.cardMeta),
       ],
     );
     final figures = Wrap(

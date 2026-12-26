@@ -85,6 +85,12 @@ void main() {
       );
       await tester.pumpAndSettle();
       final l10n = tester.element(find.byType(CombatPanel)).aonwL10n;
+      expect(
+        find.text(
+          '${l10n.turnText('combatTarget')}: ${l10n.cityText('title')}',
+        ),
+        findsOneWidget,
+      );
       final destroy = find.text(l10n.turnText('combatDestroy'));
       await tester.ensureVisible(destroy);
       await tester.pumpAndSettle();
@@ -130,7 +136,8 @@ void main() {
       );
 
       expect(find.text('Combat'), findsOneWidget);
-      expect(find.text('Target: Hex 1, 0'), findsOneWidget);
+      expect(find.text('Target: Unit'), findsOneWidget);
+      expect(find.textContaining('1, 0'), findsNothing);
       expect(find.textContaining('defender'), findsNothing);
       expect(find.text('Outgoing damage: 2–5'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('confirm-combat')));

@@ -1,4 +1,3 @@
-import 'package:aonw_flutter/design_system/aonw_tokens.dart';
 import 'package:aonw_flutter/design_system/widgets/aonw_hud_frame.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_victory_view.dart';
@@ -14,15 +13,12 @@ import '../../../support/resource_hud_test_host.dart';
 import 'resource_test_fixture.dart';
 
 void main() {
-  testWidgets('map income shows direction, color and the signed forecast', (
+  testWidgets('compact gold keeps the signed forecast in accessible details', (
     tester,
   ) async {
     final gold = find.byKey(const ValueKey('resource-gold'));
-    for (final (income, label, color) in [
-      (1, '▲ +1', AonwColorTokens.success),
-      (-12, '▼ -12', AonwColorTokens.danger),
-      (0, '', null),
-    ]) {
+    final semantics = tester.ensureSemantics();
+    for (final income in [1, -12, 0]) {
       await tester.pumpWidget(
         LocalizedTestApp(
           home: Scaffold(
@@ -38,13 +34,17 @@ void main() {
           ),
         ),
       );
-      final texts = tester.widgetList<Text>(
-        find.descendant(of: gold, matching: find.byType(Text)),
+      expect(
+        find.descendant(of: gold, matching: find.text('60')),
+        findsOneWidget,
       );
-      expect(texts.map((t) => t.data), ['60', if (income != 0) label]);
-      if (income != 0) expect(texts.last.style?.color, color);
+      expect(
+        tester.getSemantics(gold).label,
+        contains(signedResourceAmount(income)),
+      );
       expect(tester.takeException(), isNull);
     }
+    semantics.dispose();
   });
 
   test('treasury warnings use exact signed 64-bit boundaries', () {

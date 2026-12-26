@@ -5,10 +5,14 @@ import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../../l10n/l10n.dart';
 import '../../cities/read_model/city_view.dart';
+import '../../map/presentation/location_direction.dart';
+import '../../map/read_model/map_view.dart';
 import '../application/unit_logistics_state.dart';
 import '../read_model/unit_logistics_view.dart';
 import 'merchant_destination_row.dart';
 import 'unit_logistics_failure_messages.dart';
+
+part 'merchant_destination_order.dart';
 
 /// Named destinations and journey timing are facts from the logistics query.
 final class MerchantDestinationPicker extends StatefulWidget {
@@ -18,6 +22,7 @@ final class MerchantDestinationPicker extends StatefulWidget {
     required this.cities,
     required this.enabled,
     required this.onDestination,
+    this.origin,
     this.compact = false,
     super.key,
   });
@@ -25,6 +30,7 @@ final class MerchantDestinationPicker extends StatefulWidget {
   final MerchantSelectionMode mode;
   final UnitLogisticsState state;
   final List<CityView> cities;
+  final MapHexCoordinate? origin;
   final bool enabled;
   final ValueChanged<String> onDestination;
   final bool compact;
@@ -56,7 +62,13 @@ final class _MerchantDestinationPickerState
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
-    final rows = _namedDestinations(_destinations, widget.cities, l10n, _order);
+    final rows = _namedDestinations(
+      _destinations,
+      widget.cities,
+      widget.origin,
+      l10n,
+      _order,
+    );
     final format = NumberFormat('0.#', l10n.localeName);
     return Column(
       key: const ValueKey('merchant-destination-picker'),
@@ -207,7 +219,7 @@ final class _MerchantDestinationPickerState
         row.option.cityId,
       )),
       cityName: row.name,
-      hexLabel: row.hexLabel,
+      qualifier: row.qualifier,
       pending: _pendingCityId == row.option.cityId,
       mode: mode,
       cost: _cost(l10n, format, row.option, state.options!),
@@ -236,56 +248,4 @@ final class _MerchantDestinationPickerState
         ? l10n.merchantDestinationCostCompact(points)
         : l10n.merchantDestinationCost(points);
   }
-}
-
-typedef _NamedDestination = ({
-  MerchantDestinationOptionView option,
-  String name,
-  String? hexLabel,
-});
-
-List<_NamedDestination> _namedDestinations(
-  List<MerchantDestinationOptionView> destinations,
-  List<CityView> cities,
-  AonwLocalizations l10n,
-  _DestinationOrder order,
-) {
-  final byId = {for (final city in cities) city.id: city};
-  final names = <String, int>{};
-  for (final destination in destinations) {
-    final name = byId[destination.cityId]?.name;
-    if (name != null) {
-      names.update(name, (count) => count + 1, ifAbsent: () => 1);
-    }
-  }
-  final rows = <_NamedDestination>[
-    for (final option in destinations)
-      if (byId[option.cityId] case final city?)
-        (
-          option: option,
-          name: city.name,
-          hexLabel: names[city.name]! > 1
-              ? l10n.hexLabel(city.center.col, city.center.row)
-              : null,
-        ),
-  ];
-  rows.sort((a, b) {
-    final comparison = switch (order) {
-      _DestinationOrder.name => 0,
-      _DestinationOrder.time => a.option.estimatedTurns.compareTo(
-        b.option.estimatedTurns,
-      ),
-      _DestinationOrder.cost => a.option.totalCostUnits.compareTo(
-        b.option.totalCostUnits,
-      ),
-    };
-    if (comparison != 0) return comparison;
-    final name = a.name.compareTo(b.name);
-    if (name == 0 && a.hexLabel != null && b.hexLabel != null) {
-      final hex = a.hexLabel!.compareTo(b.hexLabel!);
-      if (hex != 0) return hex;
-    }
-    return name == 0 ? a.option.cityId.compareTo(b.option.cityId) : name;
-  });
-  return rows;
 }

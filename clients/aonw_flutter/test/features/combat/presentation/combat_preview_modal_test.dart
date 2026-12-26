@@ -419,8 +419,8 @@ void _combatContextTests() {
   ) async {
     final fixture = _ModalFixture();
     await fixture.pump(tester);
-    expect(find.text('Heks 0, 0 · Ocean'), findsOneWidget);
-    expect(find.text('Heks 1, 0 · Wybrzeże'), findsOneWidget);
+    expect(find.text('Ocean'), findsOneWidget);
+    expect(find.text('Wybrzeże'), findsOneWidget);
     fixture.value.value = (
       state: fixture.initial,
       player: targetFeedbackPlayer(
@@ -442,7 +442,11 @@ void _combatContextTests() {
   ) async {
     final fixture = _ModalFixture(city: true);
     await fixture.pump(tester, mapHash: 'b' * 64);
-    expect(find.text('Heks 1, 0'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('combat-defender-location')),
+      findsNothing,
+    );
+    expect(find.textContaining('1, 0'), findsNothing);
     expect(find.textContaining('Wybrzeże'), findsNothing);
     expect(find.textContaining('defender-city'), findsNothing);
   });

@@ -10,7 +10,6 @@ import 'package:aonw_flutter/features/map/read_model/map_view_mode.dart';
 import 'package:aonw_flutter/features/map/read_model/movement_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
-import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,7 +52,8 @@ void main() {
       tester.getTopLeft(viewport) + Offset(center.x, center.y),
     );
     await tester.pump();
-    expect(find.text('Hex 3, 3'), findsOneWidget);
+    expect(find.text('Wetlands'), findsOneWidget);
+    expect(find.textContaining('3, 3'), findsNothing);
 
     final beforePan = flameGame.mapCamera.debugTransform!.worldCenter;
     final beforePanUpdates = flameGame.mapCamera.debugTransformUpdateCount;
@@ -160,7 +160,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('COMMANDER'), findsOneWidget);
+    expect(find.text('Commander'), findsOneWidget);
     expect(find.text('Unit preview-commander'), findsNothing);
     expect(flameGame.world.selectionLayer.debugSelectionBounds, isNull);
     expect(
@@ -178,13 +178,7 @@ void main() {
 
     expect(find.byKey(const ValueKey('confirm-move')), findsOneWidget);
     expect(find.text('Route cost 2 · 4 left'), findsOneWidget);
-    final paletteBounds = flameGame.world.actionPaletteLayer.debugBounds!;
-    final paletteScreen = flameGame.mapCamera.debugTransform!.worldToScreen((
-      x: paletteBounds.center.dx,
-      y: paletteBounds.center.dy,
-    ));
-
-    flameGame.handleViewportTap(Vector2(paletteScreen.x, paletteScreen.y));
+    await tester.tap(find.byKey(const ValueKey('confirm-move')));
     await tester.pumpAndSettle();
 
     final ready = controller.state as GameSessionReady;

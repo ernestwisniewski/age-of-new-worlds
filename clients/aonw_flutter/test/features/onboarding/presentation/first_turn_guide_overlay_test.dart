@@ -21,7 +21,11 @@ import '../../diplomacy/presentation/diplomacy_fixture.dart';
 import '../../map/presentation/widgets/map_handoff_gamepad_fixture.dart';
 import '../../players/presentation/player_test_fixture.dart';
 
+part 'first_turn_movement_tip_tests.dart';
+
 void main() {
+  group('first movement tip', _movementTipTests);
+
   testWidgets('a minimized notice moves into hints when settings are ready', (
     tester,
   ) async {
@@ -112,17 +116,29 @@ void main() {
     expect(hints.hitTestable(), findsOneWidget);
     final actor =
         (controller.state as GameSessionReady).recipient.actorPlayerId;
-    for (final (status, badge) in [
-      (FirstTurnGuideStatus.minimized, '1'),
-      (FirstTurnGuideStatus.completed, null),
-      (FirstTurnGuideStatus.disabled, null),
+    final players = find.byKey(const ValueKey('open-players'));
+    expect(players.hitTestable(), findsOneWidget);
+    expect(rival, findsNothing);
+    await tester.tap(players);
+    await tester.pumpAndSettle();
+    expect(rival.hitTestable(), findsOneWidget);
+    await tester.tap(rival);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('player-details-two')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('close-player-details')));
+    await tester.pumpAndSettle();
+    expect(players.hitTestable(), findsOneWidget);
+    for (final status in [
+      FirstTurnGuideStatus.minimized,
+      FirstTurnGuideStatus.completed,
+      FirstTurnGuideStatus.disabled,
     ]) {
       controller.firstTurnGuide!.update(
         actor,
         FirstTurnGuideProgress(status: status),
       );
       await tester.pumpAndSettle();
-      expect(tester.widget<AonwHudIconButton>(hints).badgeLabel, badge);
+      expect(tester.widget<AonwHudIconButton>(hints).badgeLabel, isNull);
     }
     tester.view.physicalSize = const Size(750, 338);
     await tester.pumpAndSettle();
@@ -219,7 +235,7 @@ void main() {
   });
 
   testWidgets(
-    'owned first selection starts guide; all eight steps send no orders',
+    'explicit help walks through all eight steps without sending orders',
     (tester) async {
       final h = _Harness();
       addTearDown(h.controller.dispose);
@@ -229,6 +245,8 @@ void main() {
       expect(_panel, findsNothing);
       h.controller.selectUnit('preview-commander');
       await tester.pumpAndSettle();
+      expect(_panel, findsNothing);
+      await _tap(tester, 'restore');
       expect(_panel, findsOneWidget);
       for (final step in FirstTurnGuideStep.values) {
         expect(h.progress.step, step);
@@ -336,6 +354,8 @@ void main() {
       await tester.pumpAndSettle();
       h.controller.selectUnit('preview-commander');
       await tester.pumpAndSettle();
+      expect(_panel, findsNothing);
+      await _tap(tester, 'restore');
       expect(_panel, findsOneWidget);
       expect(
         find.byKey(const ValueKey('first-turn-guide-highlight')),

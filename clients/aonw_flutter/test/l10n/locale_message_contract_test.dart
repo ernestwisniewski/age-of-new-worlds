@@ -39,14 +39,8 @@ void main() {
       french.hexInspectionBuildTurns(3),
       'Durée de construction : 3 tours',
     );
-    expect(
-      french.artifactExcavationAt(2, 4, 1),
-      'Fouilles en 2, 4 · 1 tour restant',
-    );
-    expect(
-      french.artifactExcavationAt(2, 4, 3),
-      'Fouilles en 2, 4 · 3 tours restants',
-    );
+    expect(french.artifactExcavation(1), 'Fouilles · 1 tour restant');
+    expect(french.artifactExcavation(3), 'Fouilles · 3 tours restants');
   });
 
   test('German plural messages preserve zero, one and larger counts', () {
@@ -60,14 +54,8 @@ void main() {
     expect(german.moveTurnCost(2), '2 Runden');
     expect(german.hexInspectionBuildTurns(1), 'Bauzeit: 1 Runde');
     expect(german.hexInspectionBuildTurns(3), 'Bauzeit: 3 Runden');
-    expect(
-      german.artifactExcavationAt(2, 4, 1),
-      'Ausgrabung bei 2, 4 · 1 Runde verbleibend',
-    );
-    expect(
-      german.artifactExcavationAt(2, 4, 3),
-      'Ausgrabung bei 2, 4 · 3 Runden verbleibend',
-    );
+    expect(german.artifactExcavation(1), 'Ausgrabung · 1 Runde verbleibend');
+    expect(german.artifactExcavation(3), 'Ausgrabung · 3 Runden verbleibend');
   });
 
   test('Spanish plural messages preserve zero, one and larger counts', () {
@@ -87,14 +75,8 @@ void main() {
       spanish.hexInspectionBuildTurns(3),
       'Tiempo de construcción: 3 turnos',
     );
-    expect(
-      spanish.artifactExcavationAt(2, 4, 1),
-      'Excavación en 2, 4 · 1 turno restante',
-    );
-    expect(
-      spanish.artifactExcavationAt(2, 4, 3),
-      'Excavación en 2, 4 · 3 turnos restantes',
-    );
+    expect(spanish.artifactExcavation(1), 'Excavación · 1 turno restante');
+    expect(spanish.artifactExcavation(3), 'Excavación · 3 turnos restantes');
   });
 
   test('Dutch plural messages preserve zero, one and larger counts', () {
@@ -108,14 +90,8 @@ void main() {
     expect(dutch.moveTurnCost(2), '2 beurten');
     expect(dutch.hexInspectionBuildTurns(1), 'Bouwtijd: 1 beurt');
     expect(dutch.hexInspectionBuildTurns(3), 'Bouwtijd: 3 beurten');
-    expect(
-      dutch.artifactExcavationAt(2, 4, 1),
-      'Opgraving bij 2, 4 · 1 beurt resterend',
-    );
-    expect(
-      dutch.artifactExcavationAt(2, 4, 3),
-      'Opgraving bij 2, 4 · 3 beurten resterend',
-    );
+    expect(dutch.artifactExcavation(1), 'Opgraving · 1 beurt resterend');
+    expect(dutch.artifactExcavation(3), 'Opgraving · 3 beurten resterend');
   });
 }
 

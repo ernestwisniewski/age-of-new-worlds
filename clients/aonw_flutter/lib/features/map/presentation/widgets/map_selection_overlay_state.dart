@@ -140,12 +140,9 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
         interaction: interaction,
         unit: _selectedUnit,
         city: _selectedCity(hex),
-        player: scene.player,
-        objectives: scene.map.objectives,
-        // A route may end in unexplored fog. Only the unit is inspectable then.
-        tile: scene.player.fog.visibilityAt(hex) == MapFogVisibilityView.hidden
-            ? null
-            : scene.map.tileAt(hex),
+        scene: scene,
+        movementTip: FirstTurnGuideOverlay.movementTip(controller),
+        hiddenResources: _hiddenResources,
         onInspect: _inspectSelection(hex),
         onInspectTerrain: _inspectSelection(hex, terrain: true),
         cityPanelController: _cityPanelController,
@@ -197,6 +194,12 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
         onInspectCityStructure: controller.inspectProduction,
         onArtifactAction: controller.executeArtifactAction,
       );
+
+  Set<MapResource> get _hiddenResources =>
+      hiddenMapResourcesFor(scene.player, switch (controller.state) {
+        GameSessionReady(:final research) => research.options,
+        _ => null,
+      });
 
   VoidCallback _inspectSelection(MapHexCoordinate hex, {bool terrain = false}) {
     final unit = _selectedUnit;

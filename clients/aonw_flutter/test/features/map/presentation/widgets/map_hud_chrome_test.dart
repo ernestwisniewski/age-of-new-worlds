@@ -13,6 +13,53 @@ import '../../../../support/map_test_fixture.dart';
 import '../../../../support/recording_game_audio.dart';
 
 void main() {
+  for (final size in [const Size(320, 680), const Size(667, 375)]) {
+    testWidgets('open map panels own taps over the HUD at $size', (
+      tester,
+    ) async {
+      final session = FakeGameSession.success(testMapScene(cols: 7, rows: 7));
+      final controller = MapPresentationController(
+        capabilities: testGameSessionCapabilities(session),
+      );
+      addTearDown(controller.dispose);
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        LocalizedTestApp(
+          home: MediaQuery(
+            data: MediaQueryData(size: size, disableAnimations: true),
+            child: MapScreen(controller: controller, onReturnToMenu: () {}),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      Finder key(String name) => find.byKey(ValueKey(name));
+      final roster = key('open-players');
+      if (size.width < 620) expect(roster.hitTestable(), findsOneWidget);
+      for (final panel in ['objectives', 'research', 'empire', 'activity']) {
+        await tester.tap(key('open-$panel'));
+        await tester.pumpAndSettle();
+        final close = key('close-$panel');
+        expect(close.hitTestable(), findsOneWidget, reason: panel);
+        if (panel == 'research') {
+          final bounds = tester.getRect(key('research-panel'));
+          for (final action in ['objectives', 'empire', 'activity']) {
+            final trigger = key('open-$action');
+            if (bounds.contains(tester.getCenter(trigger))) {
+              expect(trigger.hitTestable(), findsNothing, reason: action);
+            }
+          }
+        }
+        await tester.tap(close);
+        await tester.pumpAndSettle();
+        expect(close, findsNothing);
+        if (size.width < 620) expect(roster.hitTestable(), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('enables only available map view mode transitions', (
     tester,
   ) async {

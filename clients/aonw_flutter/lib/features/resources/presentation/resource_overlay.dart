@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
@@ -17,6 +18,7 @@ final class ResourceOverlay extends StatelessWidget {
     this.onCity,
     this.onTradePartner,
     this.turnTimeline,
+    this.menu,
     super.key,
   });
   final PlayerMapView player;
@@ -26,49 +28,56 @@ final class ResourceOverlay extends StatelessWidget {
   final ValueChanged<String>? onCity;
   final ValueChanged<String>? onTradePartner;
   final Widget? turnTimeline;
+  final Widget? menu;
 
   @override
-  Widget build(BuildContext context) => Stack(
-    children: [
-      if (open != null)
-        Positioned.fill(
-          child: GestureDetector(
-            key: const ValueKey('resource-dismiss'),
-            behavior: HitTestBehavior.opaque,
-            onTap: onClose,
-            excludeFromSemantics: true,
+  Widget build(BuildContext context) {
+    final grouped = menu != null || AonwHudFrame.reservesMenu(context);
+    final safe = MediaQuery.paddingOf(context);
+    final inset = grouped ? AonwMapStyle.inset : 8.0;
+    return Stack(
+      children: [
+        if (open != null)
+          Positioned.fill(
+            child: GestureDetector(
+              key: const ValueKey('resource-dismiss'),
+              behavior: HitTestBehavior.opaque,
+              onTap: onClose,
+              excludeFromSemantics: true,
+            ),
+          ),
+        Positioned(
+          key: const ValueKey('resource-strip-position'),
+          top: safe.top + (grouped ? inset : 6),
+          left: safe.left + inset,
+          right: safe.right + inset,
+          child: Align(
+            alignment: grouped ? Alignment.topLeft : Alignment.topRight,
+            child: ResourceStrip(
+              player: player,
+              open: open,
+              onOpen: onOpen,
+              menu: menu,
+              onClose: onClose,
+            ),
           ),
         ),
-      Positioned(
-        key: const ValueKey('resource-strip-position'),
-        top:
-            MediaQuery.paddingOf(context).top +
-            (AonwHudFrame.reservesMenu(context) ? 5 : 6),
-        left:
-            MediaQuery.paddingOf(context).left +
-            (AonwHudFrame.reservesMenu(context) ? 64 : 8),
-        right:
-            MediaQuery.paddingOf(context).right +
-            (AonwHudFrame.reservesMenu(context) ? 11 : 8),
-        child: Align(
-          alignment: Alignment.topRight,
-          child: ResourceStrip(player: player, open: open, onOpen: onOpen),
-        ),
-      ),
-      if (open case final kind?)
-        Positioned.fill(
-          child: _ResourcePanel(
-            key: ValueKey((player.actorPlayerId, kind)),
-            player: player,
-            kind: kind,
-            onClose: onClose,
-            onCity: onCity,
-            onTradePartner: onTradePartner,
-            turnTimeline: turnTimeline,
+        if (open case final kind?)
+          Positioned.fill(
+            child: _ResourcePanel(
+              key: ValueKey((player.actorPlayerId, kind)),
+              player: player,
+              kind: kind,
+              onOpen: grouped ? onOpen : null,
+              onClose: onClose,
+              onCity: onCity,
+              onTradePartner: onTradePartner,
+              turnTimeline: turnTimeline,
+            ),
           ),
-        ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 /// The compact breakdown belongs to the HUD. Only its explicit economy
@@ -77,6 +86,7 @@ final class _ResourcePanel extends StatefulWidget {
   const _ResourcePanel({
     required this.player,
     required this.kind,
+    required this.onOpen,
     required this.onClose,
     required this.onCity,
     required this.onTradePartner,
@@ -86,6 +96,7 @@ final class _ResourcePanel extends StatefulWidget {
 
   final PlayerMapView player;
   final ResourcePopup kind;
+  final ValueChanged<ResourcePopup>? onOpen;
   final VoidCallback onClose;
   final ValueChanged<String>? onCity;
   final ValueChanged<String>? onTradePartner;
@@ -104,12 +115,15 @@ final class _ResourcePanelState extends State<_ResourcePanel> {
     section: MapHudSection.topResources,
     priority: _economy ? MapGamepadPriority.modal : MapGamepadPriority.popup,
     onCancel: widget.onClose,
-    scrollBeforeFocus: true,
+    // Focus the two turn shortcuts before paging through the timeline.
+    scrollBeforeFocus:
+        widget.kind != ResourcePopup.turn || widget.onOpen == null,
     child: _economy
         ? _inventory()
         : ResourceBreakdown(
             player: widget.player,
             kind: widget.kind,
+            onOpen: widget.onOpen,
             turnTimeline: widget.turnTimeline,
             onClose: widget.onClose,
             onCity: widget.onCity,

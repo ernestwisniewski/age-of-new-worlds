@@ -73,12 +73,13 @@ extension MapGamepadFocusNavigation on MapGamepadNavigation {
   bool _moveInPanel(List<FocusNode> nodes, MapInputCommand direction) {
     if (_adjustInPanel(direction)) return true;
     if (nodes.isEmpty) return false;
-    final step = switch (direction) {
-      MapInputCommand.cursorUp || MapInputCommand.cursorLeft => -1,
-      _ => 1,
-    };
-    return _moveBounded(nodes, step);
+    return _moveBounded(nodes, _linearStep(direction));
   }
+
+  int _linearStep(MapInputCommand direction) => switch (direction) {
+    MapInputCommand.cursorUp || MapInputCommand.cursorLeft => -1,
+    _ => 1,
+  };
 
   bool _adjustInPanel(MapInputCommand direction) {
     final context = _highlighted?.context;
@@ -100,29 +101,23 @@ extension MapGamepadFocusNavigation on MapGamepadNavigation {
     if (_moveBottomCommand(direction)) return;
     final nodes = _sectionNodes(_section);
     if (nodes.isEmpty || _highlighted == null) return;
-    final step = _sectionStep(direction);
+    final step = _sectionStep(direction, nodes);
     if (step != 0 && _moveBounded(nodes, step)) return;
     _focusFirst(_neighborSections(_section, direction), fallback: false);
   }
 
-  int _sectionStep(MapInputCommand direction) {
-    final vertical = const {
-      MapHudSection.menu,
-      MapHudSection.globalActions,
-      MapHudSection.rightPlayers,
-    }.contains(_section);
-    if (vertical) {
-      return switch (direction) {
-        MapInputCommand.cursorUp => -1,
-        MapInputCommand.cursorDown => 1,
-        _ => 0,
-      };
-    }
-    return switch (direction) {
-      MapInputCommand.cursorLeft => -1,
-      MapInputCommand.cursorRight => 1,
-      _ => 0,
+  int _sectionStep(MapInputCommand direction, List<FocusNode> nodes) {
+    final vertical =
+        direction == MapInputCommand.cursorUp ||
+        direction == MapInputCommand.cursorDown;
+    final withinSection = switch (_section) {
+      // Keep Up/Down shortcuts and follow the rail when it fits in one row.
+      MapHudSection.globalActions =>
+        vertical || nodes.first.rect.top == nodes.last.rect.top,
+      MapHudSection.menu || MapHudSection.rightPlayers => vertical,
+      MapHudSection.topResources || MapHudSection.selectionActions => !vertical,
     };
+    return withinSection ? _linearStep(direction) : 0;
   }
 
   bool _moveBottomCommand(MapInputCommand direction) {

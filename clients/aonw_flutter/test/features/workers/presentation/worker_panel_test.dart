@@ -13,7 +13,10 @@ void main() {
   testWidgets('viewer can inspect improvement choices but cannot confirm', (
     tester,
   ) async {
-    final unit = testVisibleUnit(kind: VisibleUnitKind.worker);
+    final unit = testVisibleUnit(
+      kind: VisibleUnitKind.worker,
+      workerAssignment: (col: 0, row: 0),
+    );
     var toggles = 0;
     var commands = 0;
     await tester.pumpWidget(
@@ -38,6 +41,8 @@ void main() {
     final confirm = tester.widget<OutlinedButton>(
       find.byKey(const ValueKey('worker-improvement-confirm')),
     );
+    expect(find.text('Assigned hex: Here'), findsOneWidget);
+    expect(find.textContaining('0, 0'), findsNothing);
     expect(confirm.onPressed, isNull);
     await tester.tap(find.byKey(const ValueKey('worker-actions-toggle')));
     expect(toggles, 1);
@@ -126,7 +131,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Planned work: Mine · 1, 0'), findsOneWidget);
+      expect(find.text('Planned work: Mine · Southeast'), findsOneWidget);
       expect(find.textContaining('3 / 57 / 2'), findsNothing);
       expect(find.textContaining('(4)'), findsNothing);
       await tester.tap(find.textContaining('Automate'));

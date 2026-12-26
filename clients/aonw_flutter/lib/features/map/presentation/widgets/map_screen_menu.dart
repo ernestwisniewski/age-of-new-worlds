@@ -1,101 +1,36 @@
 part of 'map_screen.dart';
 
-final class _MapMenuButton extends StatelessWidget {
-  const _MapMenuButton({
-    required this.enabled,
-    required this.controller,
-    required this.onReturnToMenu,
-  });
-
-  final bool enabled;
-  final MapPresentationController controller;
-  final VoidCallback onReturnToMenu;
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(AonwRadii.panel);
-    // Keep the 44 px hit target while the visible button starts at the
-    // top resource strip's 10 px inset. Leave room for enlarged text.
-    return MergeSemantics(
-      child: Tooltip(
-        message: context.aonwL10n.backToMenu,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: 72,
-            minHeight: 44,
-            maxHeight: 44,
+extension _GameMenu on _ReadyMap {
+  Widget _menu(VoidCallback? onToggle) => MapGamepadRegion(
+    section: MapHudSection.menu,
+    child: FirstTurnGuideTarget(
+      anchor: FirstTurnGuideAnchor.menu,
+      child: Builder(
+        builder: (context) => IconButton(
+          key: const ValueKey('open-settings'),
+          tooltip: context.aonwL10n.gameMenuTitle,
+          onPressed: onToggle,
+          style: IconButton.styleFrom(
+            foregroundColor: AonwColorTokens.textPrimary,
+            backgroundColor: Colors.transparent,
+            side: BorderSide.none,
+            fixedSize: const Size.square(50),
           ),
-          child: Stack(
-            children: [
-              _face(radius),
-              Positioned.fill(
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: InkWell(
-                    key: const ValueKey('map-menu'),
-                    onTap: enabled ? () => _open(context) : null,
-                    borderRadius: radius,
-                  ),
-                ),
-              ),
-            ],
-          ),
+          icon: const Icon(Icons.menu_rounded, size: 26),
         ),
       ),
-    );
-  }
+    ),
+  );
 
-  Widget _face(BorderRadius radius) {
-    final color = enabled
-        ? AonwColorTokens.brand
-        : AonwColorTokens.textTertiary;
-    return Padding(
-      padding: const EdgeInsets.only(top: 5, bottom: 3),
-      child: Material(
-        color: AonwColorTokens.background.withAlpha(205),
-        borderRadius: radius,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-          decoration: BoxDecoration(
-            color: AonwColorTokens.surface.withAlpha(210),
-            borderRadius: radius,
-            border: Border.all(color: color.withAlpha(110)),
-          ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ExcludeSemantics(
-                  child: Text(
-                    '✕',
-                    style: AonwTextStyles.actionLabel.copyWith(
-                      fontFamilyFallback: const [
-                        'Zapf Dingbats',
-                        'DejaVu Sans',
-                      ],
-                      fontSize: 13,
-                      color: color,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  'MENU',
-                  style: AonwTextStyles.actionLabel.copyWith(
-                    fontSize: 10,
-                    color: AonwColorTokens.brandLight,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  bool get _canExit =>
+      interactionEnabled &&
+      !_blocksGameplay &&
+      !localSave.inFlight &&
+      !localAiTurn.blocksGameplay &&
+      !turnAction.inFlight &&
+      !interaction.movementPending;
 
-  void _open(BuildContext context) {
+  void _confirmExit(BuildContext context) {
     final connection = controller.networkConnection;
     unawaited(
       showDialog<void>(
@@ -104,7 +39,7 @@ final class _MapMenuButton extends StatelessWidget {
         builder: (context) => _MapExitDialog(
           controller: controller,
           connection: connection,
-          onReturnToMenu: onReturnToMenu,
+          onReturnToMenu: onReturnToMenu!,
         ),
       ),
     );

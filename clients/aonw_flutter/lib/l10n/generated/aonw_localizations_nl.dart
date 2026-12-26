@@ -9,6 +9,32 @@ class AonwLocalizationsNl extends AonwLocalizations {
   AonwLocalizationsNl([String locale = 'nl']) : super(locale);
 
   @override
+  String get foundingChooseTiles => 'Kies de gemarkeerde tegels op de kaart.';
+
+  @override
+  String get foundingReady => 'Je kunt de stad nu stichten.';
+
+  @override
+  String get foundingTileList => 'Tegellijst';
+
+  @override
+  String locationDirection(String direction) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'here': 'Hier',
+      'north': 'Noord',
+      'northEast': 'Noordoost',
+      'east': 'Oost',
+      'southEast': 'Zuidoost',
+      'south': 'Zuid',
+      'southWest': 'Zuidwest',
+      'west': 'West',
+      'northWest': 'Noordwest',
+      'other': 'Hier',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get combatAttackAction => 'Aanval';
 
   @override
@@ -42,9 +68,6 @@ class AonwLocalizationsNl extends AonwLocalizations {
 
   @override
   String get moveTargeting => 'Verplaatsen';
-
-  @override
-  String get selectionContextImprovements => 'Verbeteringen';
 
   @override
   String get appTitle => 'Age of New Worlds';
@@ -876,6 +899,12 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'Als je afsluit zonder op te slaan, verlies je de wijzigingen sinds de laatste opslag.';
 
   @override
+  String get gameMenuTitle => 'Spelmenu';
+
+  @override
+  String get mapLayersTitle => 'Kaartlagen';
+
+  @override
   String get backToMenu => 'Terug naar het hoofdmenu';
 
   @override
@@ -991,12 +1020,46 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'Gebruik WASD of de pijltjestoetsen om de camera te verschuiven, Enter om te selecteren, M voor verplaatsen, I om te inspecteren, R om de kaartweergave te wisselen, vierkante haakjes voor openstaande acties en Spatie voor de volgende actie of om de beurt te beëindigen. Gebruik Tab om bedieningselementen te focussen. Houd een vak ingedrukt om een object te kiezen. Voer een verplaatsing uit het voorbeeld uit met Bevestigen; gebruik Tab en Enter voor de knop.';
 
   @override
-  String get noHexSelected => 'Geen hex geselecteerd';
+  String locationOption(int index) {
+    return 'Bestemming $index';
+  }
 
   @override
-  String selectedHex(int col, int row) {
-    return 'Geselecteerde hex $col, $row';
+  String get tileDetails => 'Velddetails';
+
+  @override
+  String get unexploredTile => 'Onverkend veld';
+
+  @override
+  String get turnNextUnit => 'Volgende eenheid';
+
+  @override
+  String get turnChooseProduction => 'Productie kiezen';
+
+  @override
+  String get turnSelectUnit => 'Eenheid kiezen';
+
+  @override
+  String get artifactOnMap => 'Op de kaart';
+
+  @override
+  String artifactExcavation(int remainingTurns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remainingTurns,
+      locale: localeName,
+      other: '$remainingTurns beurten resterend',
+      one: '1 beurt resterend',
+    );
+    return 'Opgraving · $_temp0';
   }
+
+  @override
+  String objectiveSummary(int holdTurns, int victoryPoints, int goldPerTurn) {
+    return 'Vereiste bezettingsbeurten: $holdTurns · Overwinningspunten: $victoryPoints · Goud per beurt: $goldPerTurn';
+  }
+
+  @override
+  String get noHexSelected => 'Geen hex geselecteerd';
 
   @override
   String get mapViewModeTooltip => 'Kaartweergave wijzigen';
@@ -1010,11 +1073,6 @@ class AonwLocalizationsNl extends AonwLocalizations {
 
   @override
   String get mapViewModeTiles => 'Tegels';
-
-  @override
-  String hexLabel(int col, int row) {
-    return 'Hex $col, $row';
-  }
 
   @override
   String get selectionTerrain => 'Terrein';
@@ -1041,11 +1099,6 @@ class AonwLocalizationsNl extends AonwLocalizations {
       one: '1 beurt',
     );
     return '$_temp0';
-  }
-
-  @override
-  String confirmMoveWithCost(String turnCost) {
-    return 'Bevestigen · $turnCost';
   }
 
   @override
@@ -1441,17 +1494,6 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
-  String objectiveDetails(
-    int col,
-    int row,
-    int holdTurns,
-    int victoryPoints,
-    int goldPerTurn,
-  ) {
-    return 'Hex $col, $row\nVereiste bezettingsbeurten: $holdTurns · Overwinningspunten: $victoryPoints · Goud per beurt: $goldPerTurn';
-  }
-
-  @override
   String get matchFinishedTitle => 'Partij afgelopen';
 
   @override
@@ -1578,7 +1620,6 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'expansionSelect': 'Uitbreiding kiezen',
       'expansionHint': 'Selecteer een gemarkeerde uitbreidingshex op de kaart.',
       'managementCancel': 'Kaartselectie afronden',
-      'foundingOpen': 'Een stad plannen',
       'other': 'Stad',
     });
     return '$_temp0';
@@ -1869,11 +1910,6 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
-  String artifactOnMap(int col, int row) {
-    return 'Op de kaart bij $col, $row';
-  }
-
-  @override
   String artifactCarriedBy(String unitName) {
     return 'Gedragen door $unitName';
   }
@@ -1881,17 +1917,6 @@ class AonwLocalizationsNl extends AonwLocalizations {
   @override
   String artifactStoredIn(String cityName) {
     return 'Opgeslagen in $cityName';
-  }
-
-  @override
-  String artifactExcavationAt(int col, int row, int remainingTurns) {
-    String _temp0 = intl.Intl.pluralLogic(
-      remainingTurns,
-      locale: localeName,
-      other: '$remainingTurns beurten resterend',
-      one: '1 beurt resterend',
-    );
-    return 'Opgraving bij $col, $row · $_temp0';
   }
 
   @override
@@ -3882,6 +3907,9 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String get moreUnitActions => 'Meer';
+
+  @override
   String unitSelectionMovementHpSubtitle(String movement, int hp, int maxHp) {
     return '$movement verplaatsen • HP $hp/$maxHp';
   }
@@ -4286,15 +4314,15 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'resources':
           'Open een grondstof in de bovenbalk om de uitsplitsing te bekijken. Het doelenpaneel toont de overwinningsvoorwaarden en je huidige voortgang.',
       'menu':
-          'Het zijmenu opent instellingen, doelen, diplomatie, onderzoek en je rijk. Je kunt hier ook een lokaal spel opslaan.',
+          'In het menu linksboven kun je een lokaal spel opslaan en diplomatie, kaartlagen en instellingen openen. Met de pictogrammen links open je doelen, onderzoek en je rijk.',
       'orders':
-          'Kies een actie en bekijk het voorbeeld. Het doel opnieuw selecteren werkt alleen het voorbeeld bij. Geef de opdracht met Bevestigen; ga met Tab naar die knop en druk op Enter. Annuleer met de zichtbare knop of Escape.',
+          'Kies een vak om de route te bekijken. Kies het nogmaals of bevestig de verplaatsing om te vertrekken. Sluit het voorbeeld met Annuleren of Esc.',
       'research':
           'Open onderzoek om technologieën, vereisten en aanbevelingen te bekijken. Kies een beschikbare technologie wanneer een onderzoekskeuze nodig is.',
       'city':
           'Selecteer een eigen stad om de economie en productie te bekijken. Controleer beschikbare projecten en hun kosten voordat je bevestigt.',
       'nextAction':
-          'Gebruik de pijlen naast de beurtknop om eenheden en steden te bezoeken die aandacht nodig hebben. De hoofdknop geeft aan welke actie nog vereist is.',
+          'Met de beurtknop ga je naar de volgende eenheid, stad of onderzoekskeuze. Kies de teller om alle openstaande acties te bekijken.',
       'endTurn':
           'Gebruik de beurtknop zodra je klaar bent. Deze beëindigt je beurt of dient bevelen in voor gelijktijdige verwerking. Met de hulpknop open je deze gids opnieuw.',
       'other':
@@ -5336,4 +5364,7 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String technologyBoostLine(String condition, String discount) {
     return '$condition (-$discount kosten)';
   }
+
+  @override
+  String get firstTurnMovementTip => 'Kies een vak om je route te plannen.';
 }

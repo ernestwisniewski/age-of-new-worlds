@@ -44,6 +44,7 @@ final class _DiplomacyNoticeHostState extends State<DiplomacyNoticeHost> {
       widget.player,
       session: widget.session,
       enabled: widget.enabled,
+      quietEvents: AonwHudFrame.of(context)?.hasHintMenu == true,
     );
     final notice = widget.blocked ? null : _inbox.current;
     final popup = notice != null && !_inbox.minimized;
@@ -56,6 +57,7 @@ final class _DiplomacyNoticeHostState extends State<DiplomacyNoticeHost> {
             child: TooltipVisibility(
               visible: !popup,
               child: AonwHudHints(
+                modalOpen: popup,
                 entries: notice != null && _inbox.minimized
                     ? [
                         (

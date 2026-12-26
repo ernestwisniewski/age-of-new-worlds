@@ -18,13 +18,13 @@ void main() {
     await _open(tester, taps);
     Rect? previous;
     for (final (id, y) in const [
-      ('one', 108.0),
-      ('two', 171.0),
-      ('three', 213.0),
-      ('player-4', 255.0),
+      ('one', 148.0),
+      ('two', 211.0),
+      ('three', 253.0),
+      ('player-4', 295.0),
     ]) {
       final hit = tester.getRect(_target(id));
-      expect(hit.center, Offset(358, y));
+      expect(hit.center, Offset(354, y));
       expect(hit.size, Size(48, id == 'one' ? 48 : 42));
       expect(tester.getCenter(_circle(id)), hit.center);
       if (previous != null) expect(previous.overlaps(hit), isFalse);
@@ -76,6 +76,31 @@ void main() {
       },
     );
   }
+
+  testWidgets('a gamepad can open the phone roster and select a rival', (
+    tester,
+  ) async {
+    final taps = <String>[];
+    final navigation = MapGamepadNavigation(
+      onOwnerChanged: () {},
+      returnToMap: () {},
+    );
+    addTearDown(navigation.dispose);
+    await _open(tester, taps, navigation: navigation);
+    expect(_target('two'), findsNothing);
+    navigation.handleFrame(const MapGamepadFrame(hudFocusNextPressed: true));
+    await tester.pumpAndSettle();
+    for (final command in [
+      MapInputCommand.activate,
+      MapInputCommand.cursorDown,
+      MapInputCommand.cursorDown,
+      MapInputCommand.activate,
+    ]) {
+      expect(navigation.handleCommand(command), isTrue);
+      await tester.pumpAndSettle();
+    }
+    expect(taps, ['two']);
+  });
 
   testWidgets('gamepad reaches the final rival in a scrolling local roster', (
     tester,
@@ -157,4 +182,11 @@ Future<void> _open(
     ),
   );
   await tester.pumpAndSettle();
+  if (size.width < 620 && navigation == null) {
+    final toggle = find.byKey(const ValueKey('open-players'));
+    expect(toggle.hitTestable(), findsOneWidget);
+    expect(_target(actor), findsNothing);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+  }
 }

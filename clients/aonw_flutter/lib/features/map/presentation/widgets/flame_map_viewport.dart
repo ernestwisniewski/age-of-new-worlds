@@ -86,7 +86,12 @@ final class _FlameMapViewportState extends State<FlameMapViewport> {
         hint: l10n.mapInputHint,
         value: selection == null
             ? l10n.noHexSelected
-            : l10n.selectedHex(selection.col, selection.row),
+            : switch (widget.scene.knownTileAt(selection)) {
+                final tile? =>
+                  widget.scene.player.cityAt(selection)?.name ??
+                      l10n.hexInspectionTerrain(tile.displayTerrain.name),
+                null => l10n.unexploredTile,
+              },
         focusable: true,
         child: ClipRect(
           key: const ValueKey('flame-viewport-clip'),

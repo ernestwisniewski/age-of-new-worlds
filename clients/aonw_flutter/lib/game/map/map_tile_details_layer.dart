@@ -258,11 +258,10 @@ final class MapTileDetailsLayerComponent extends Component
     for (final tile in map.tiles) {
       final deposit = _discovered[tile.coordinate];
       if (tile.resources.isEmpty && deposit == null) continue;
-      final resources = {
-        for (final resource in tile.resources)
-          if (!_hiddenMapResources.contains(resource)) resource,
-        ?deposit,
-      }.toList()..sort((left, right) => left.name.compareTo(right.name));
+      final resources = tile.visibleResources(
+        hidden: _hiddenMapResources,
+        discovered: deposit,
+      );
       if (resources.isEmpty) continue;
       final center = cache.projection.hexTopFaceCenter(tile.coordinate);
       final rects = MapTileDetailLayout.resourceIcons(

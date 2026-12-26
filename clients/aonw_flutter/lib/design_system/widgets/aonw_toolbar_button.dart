@@ -5,7 +5,27 @@ import 'aonw_toolbar_icon.dart';
 
 export 'aonw_toolbar_icon.dart';
 
-/// A selection action chip with the same geometry as flame_4x's toolbar.
+/// A short toolbar can name each action below its icon without scrolling.
+final class AonwToolbarCaptions extends InheritedWidget {
+  const AonwToolbarCaptions({
+    required this.labels,
+    required super.child,
+    super.key,
+  });
+
+  static const size = Size(80, 64);
+  final Map<AonwToolbarIconData, String> labels;
+
+  static String? forIcon(BuildContext context, AonwToolbarIconData icon) =>
+      context
+          .dependOnInheritedWidgetOfExactType<AonwToolbarCaptions>()
+          ?.labels[icon];
+
+  @override
+  bool updateShouldNotify(AonwToolbarCaptions oldWidget) =>
+      oldWidget.labels != labels;
+}
+
 final class AonwToolbarButton extends StatefulWidget {
   const AonwToolbarButton({
     required this.tooltip,
@@ -20,6 +40,8 @@ final class AonwToolbarButton extends StatefulWidget {
     this.color,
     this.badgeLabel,
     this.showLabel = false,
+    this.filled = false,
+    this.labelStyle = AonwTextStyles.actionLabel,
     this.label,
     this.disabledOpacity,
     super.key,
@@ -37,6 +59,8 @@ final class AonwToolbarButton extends StatefulWidget {
   final Color? color;
   final String? badgeLabel;
   final bool showLabel;
+  final bool filled;
+  final TextStyle labelStyle;
   final String? label;
   final double? disabledOpacity;
 
@@ -54,7 +78,8 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
 
   @override
   Widget build(BuildContext context) {
-    final style = _ToolbarButtonStyle(widget);
+    final caption = AonwToolbarCaptions.forIcon(context, widget.icon);
+    final style = _ToolbarButtonStyle(widget, captioned: caption != null);
     return Tooltip(
       message: widget.tooltip,
       child: Semantics(
@@ -72,8 +97,12 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
             child: AnimatedContainer(
               duration: AonwMotion.snap,
               curve: AonwMotion.enter,
-              width: _width(context),
-              height: AonwSizes.minimumInteractive,
+              width: caption == null
+                  ? _width(context)
+                  : AonwToolbarCaptions.size.width,
+              height: caption == null
+                  ? AonwSizes.minimumInteractive
+                  : AonwToolbarCaptions.size.height,
               decoration: style.decoration(focused: _focused),
               child: Material(
                 type: MaterialType.transparency,
@@ -87,7 +116,7 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
                   hoverColor: style.accent.withAlpha(22),
                   focusColor: style.accent.withAlpha(28),
                   splashColor: style.accent.withAlpha(42),
-                  child: _content(style),
+                  child: _content(style, caption),
                 ),
               ),
             ),
@@ -110,25 +139,35 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
         ? 216.0
         : 136.0;
     final scaler = MediaQuery.textScalerOf(context);
-    final fontSize = AonwTextStyles.actionLabel.fontSize!;
+    final fontSize = widget.labelStyle.fontSize ?? 14;
     final normalScale = scaler.scale(fontSize) <= fontSize;
-    if (normalScale && !widget._hasCancellationCaption) return sourceWidth;
+    if (normalScale &&
+        !widget._hasCancellationCaption &&
+        widget.labelStyle == AonwTextStyles.actionLabel) {
+      return sourceWidth;
+    }
     final label = TextPainter(
-      text: TextSpan(text: caption, style: AonwTextStyles.actionLabel),
+      text: TextSpan(text: caption, style: widget.labelStyle),
       textDirection: Directionality.of(context),
       textScaler: scaler,
     )..layout();
     // At 1x the original cancellation label can use the trailing 12 px of
     // padding. At larger scales leave space on both sides of the caption.
     final readableWidth = label.width.ceilToDouble() + (normalScale ? 44 : 56);
+    final labelWidth = label.width.ceilToDouble() + 60;
     label.dispose();
+    if (widget.labelStyle != AonwTextStyles.actionLabel) return labelWidth;
     return readableWidth > sourceWidth ? readableWidth : sourceWidth;
   }
 
-  Widget _content(_ToolbarButtonStyle style) => Stack(
+  Widget _content(_ToolbarButtonStyle style, String? caption) => Stack(
     clipBehavior: Clip.none,
     children: [
-      Center(child: _mainContent(style)),
+      Center(
+        child: caption == null
+            ? _mainContent(style)
+            : _withCaption(style, caption),
+      ),
       if (widget.badgeLabel case final badge?)
         Positioned(
           top: -5,
@@ -140,6 +179,31 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
           ),
         ),
     ],
+  );
+
+  Widget _withCaption(_ToolbarButtonStyle style, String caption) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 4),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AonwToolbarIcon(widget.icon, color: style.foreground, size: 23),
+        const SizedBox(height: 4),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            caption,
+            maxLines: 1,
+            style: AonwTextStyles.bodyStrong.copyWith(
+              color: widget.selected || widget.danger
+                  ? style.foreground
+                  : AonwColorTokens.textPrimary,
+              fontSize: 13.5,
+              height: 1.15,
+            ),
+          ),
+        ),
+      ],
+    ),
   );
 
   Widget _mainContent(_ToolbarButtonStyle style) {
@@ -164,9 +228,7 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
               overflow: widget._hasCancellationCaption
                   ? TextOverflow.visible
                   : TextOverflow.ellipsis,
-              style: AonwTextStyles.actionLabel.copyWith(
-                color: style.foreground,
-              ),
+              style: widget.labelStyle.copyWith(color: style.foreground),
             ),
           ),
         ],
@@ -176,7 +238,9 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
 }
 
 final class _ToolbarButtonStyle {
-  const _ToolbarButtonStyle(this.button);
+  const _ToolbarButtonStyle(this.button, {required this.captioned});
+
+  final bool captioned;
 
   final AonwToolbarButton button;
 
@@ -196,8 +260,14 @@ final class _ToolbarButtonStyle {
   }
 
   Color get foreground {
+    if (captioned) {
+      return button.selected ? AonwColorTokens.background : AonwMapStyle.muted;
+    }
     if (button.danger) return Colors.black;
-    if (button.selected) return AonwColorTokens.background;
+    if (button.filled && button.onPressed == null) {
+      return AonwColorTokens.textSecondary;
+    }
+    if (button.selected || button.filled) return AonwColorTokens.background;
     return button.information
         ? accent
         : Color.lerp(accent, Colors.white, 0.22)!;
@@ -205,6 +275,9 @@ final class _ToolbarButtonStyle {
 
   Color get fill {
     if (button.danger) return _dangerFill.withAlpha(245);
+    if (button.filled) {
+      return button.onPressed == null ? AonwColorTokens.surface : accent;
+    }
     if (button.selected) return accent.withAlpha(235);
     if (button.prominent) {
       return Color.lerp(AonwColorTokens.surface, accent, 0.18)!.withAlpha(230);
@@ -243,26 +316,52 @@ final class _ToolbarButtonStyle {
       ? 7
       : 4;
 
-  BoxDecoration decoration({required bool focused}) => BoxDecoration(
-    color: fill,
-    borderRadius: BorderRadius.circular(AonwRadii.chip),
-    border: Border.all(
-      color: focused ? AonwColorTokens.textBright : borderColor,
-      width: focused ? 2 : _borderWidth,
-    ),
-    boxShadow: [
-      BoxShadow(
-        color: Colors.black.withAlpha(_raised ? 115 : 80),
-        blurRadius: _shadowBlur,
-        offset: Offset(0, _shadowOffset),
+  BoxDecoration decoration({required bool focused}) {
+    if (captioned ||
+        (button.filled && button.icon == AonwToolbarIconData.foundCity)) {
+      return _cardDecoration(focused);
+    }
+    return _floatingDecoration(focused);
+  }
+
+  BoxDecoration _cardDecoration(bool focused) {
+    final primary = button.selected || button.filled;
+    return BoxDecoration(
+      color: primary ? AonwMapStyle.gold : AonwMapStyle.subtle,
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(
+        color: focused
+            ? AonwColorTokens.textBright
+            : primary
+            ? AonwMapStyle.gold
+            : AonwMapStyle.line,
+        width: focused ? 2 : 1,
       ),
-      if (_highlighted && button.onPressed != null && !button.danger)
+    );
+  }
+
+  BoxDecoration _floatingDecoration(bool focused) {
+    return BoxDecoration(
+      color: fill,
+      borderRadius: BorderRadius.circular(AonwRadii.chip),
+      border: Border.all(
+        color: focused ? AonwColorTokens.textBright : borderColor,
+        width: focused ? 2 : _borderWidth,
+      ),
+      boxShadow: [
         BoxShadow(
-          color: accent.withAlpha(button.selected ? 90 : 78),
+          color: Colors.black.withAlpha(_raised ? 115 : 80),
           blurRadius: _shadowBlur,
+          offset: Offset(0, _shadowOffset),
         ),
-    ],
-  );
+        if (_highlighted && button.onPressed != null && !button.danger)
+          BoxShadow(
+            color: accent.withAlpha(button.selected ? 90 : 78),
+            blurRadius: _shadowBlur,
+          ),
+      ],
+    );
+  }
 }
 
 final class _ToolbarButtonBadge extends StatelessWidget {

@@ -65,7 +65,7 @@ List<_WorkerCommand> _workerCommands(
       AutomateWorkerActionView(unitId: options.unitId, option: automation),
       [
         copy.text(WorkerText.automate),
-        '${automation.target.col}, ${automation.target.row}',
+        copy.direction(unit.coordinate, automation.target),
         copy.automationAction(automation.action),
         ?copy.automationCost(automation, movementUnitsPerPoint),
       ].join(' · '),
@@ -76,10 +76,12 @@ List<_WorkerCommand> _workerCommands(
 final class _AutomationPlan extends StatelessWidget {
   const _AutomationPlan({
     required this.execution,
+    required this.origin,
     required this.movementUnitsPerPoint,
   });
 
   final WorkerAutomationExecutionView execution;
+  final MapHexCoordinate origin;
   final int? movementUnitsPerPoint;
 
   @override
@@ -89,7 +91,7 @@ final class _AutomationPlan extends StatelessWidget {
     return Text(
       [
         '${copy.text(WorkerText.plannedWork)}: ${copy.automationAction(option.action)}',
-        '${option.target.col}, ${option.target.row}',
+        copy.direction(origin, option.target),
         ?copy.automationCost(option, movementUnitsPerPoint),
       ].join(' · '),
       key: const ValueKey('worker-automation-plan'),
