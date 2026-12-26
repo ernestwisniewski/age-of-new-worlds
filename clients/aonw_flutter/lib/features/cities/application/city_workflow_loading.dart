@@ -6,6 +6,7 @@ extension CityWorkflowLoading on CityWorkflow {
     required CityStateReader readState,
     required CityStatePublisher publish,
     required CityDisposed isDisposed,
+    _WorkedToggle? toggle,
   }) async {
     final selected = _selectedCity(readState(), cityId);
     if (selected == null || selected.interaction.city!.commandPending) return;
@@ -25,6 +26,7 @@ extension CityWorkflowLoading on CityWorkflow {
             city: ready.interaction.city!.copyWith(
               loading: false,
               inspection: inspection,
+              workedChange: _workedChange(toggle, ready, inspection),
             ),
           ),
         ),

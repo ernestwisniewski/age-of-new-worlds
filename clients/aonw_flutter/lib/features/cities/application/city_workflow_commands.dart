@@ -32,11 +32,14 @@ extension CityWorkflowCommands on CityWorkflow {
           case ToggleWorkedHexActionView(:final cityId) ||
               SelectCityExpansionActionView(:final cityId)) {
         onSelectionRetained?.call(cityId);
-        inspect(
-          cityId: cityId,
-          readState: readState,
-          publish: publish,
-          isDisposed: isDisposed,
+        unawaited(
+          _inspect(
+            cityId: cityId,
+            readState: readState,
+            publish: publish,
+            isDisposed: isDisposed,
+            toggle: _workedToggle(current, action, accepted.recipient),
+          ),
         );
       }
     } on CitySessionException catch (error, stackTrace) {
