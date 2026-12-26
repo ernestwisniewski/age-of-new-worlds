@@ -1,14 +1,40 @@
 # Godot and Map Workbench
 
+![Two scouts overlook a mountain valley, a river and a village at sunrise.](../../docs/images/expedition.jpg)
+
 Use the Godot build pinned in [`.godot-version`](../../.godot-version).
 The project includes [Terrain3D](../../docs/adr/0010-terrain-backend-for-godot-authoring.md)
 for sculpting and painting terrain.
 
-**Native gameplay is currently blocked.** [GDScript](game/infrastructure/engine/client_protocol.gd)
-expects client API 7. The [Rust extension](../../engine/crates/aonw_godot/src/local_session/mod.rs)
-reports [API 54](../../engine/crates/aonw_contracts/src/client/mod.rs).
-The session rejects the mismatch with `unsupported_client_api`. The editor
-uses a [separate workbench API](../../engine/crates/aonw_map_workbench/src/protocol.rs).
+## Two paths into Rust
+
+The Map Workbench edits terrain today. The planned 3D client will use
+the [same local runtime as Flutter](../../README.md#repository). The dashed
+arrow marks the step that currently blocks native play.
+
+```mermaid
+flowchart TD
+  accTitle: Godot editor and gameplay APIs
+  accDescr: Map Workbench uses the editor bridge. The game client cannot start its local session until the GDScript and Rust gameplay APIs match.
+  Godot["Godot"] --> Editor["Map Workbench"]
+  Godot --> Game["3D client"]
+  Editor --> Bridge["AonwMapWorkbenchBridge"]
+  Game -. API mismatch .-> Session["AonwLocalSession"]
+  Bridge --> Maps{{"Rust map tools"}}
+  Session --> Local{{"Rust local runtime"}}
+  classDef default fill:#F7EDD6,stroke:#B58A45,color:#132D42
+  classDef rust fill:#122B42,stroke:#D6A652,color:#FFF1CF,stroke-width:2px
+  class Maps,Local rust
+```
+
+- **Map editing.** The [editor bridge](../../engine/crates/aonw_godot/src/map_workbench/mod.rs)
+  uses a [separate workbench API](../../engine/crates/aonw_map_workbench/src/protocol.rs).
+  Build the extension with [`editor-tools`](../../engine/crates/aonw_godot/Cargo.toml)
+  to expose this bridge.
+- **Local play.** The [session check](game/infrastructure/engine/native_local_session.gd)
+  returns `unsupported_client_api` because [GDScript's `API_VERSION`](game/infrastructure/engine/client_protocol.gd)
+  differs from [`CLIENT_API_VERSION`](../../engine/crates/aonw_contracts/src/client/mod.rs)
+  reported by the [Rust extension](../../engine/crates/aonw_godot/src/local_session/mod.rs).
 
 ## Open the editor
 

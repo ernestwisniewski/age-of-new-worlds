@@ -42,14 +42,20 @@ Both go through [`_submitTransaction`](../server/lib/src/game/service/game_match
 Serverpod locks the running match and identifies the player before looking
 up the command in the [ledger](../server/lib/src/game/models/game_command_ledger.spy.yaml).
 
+Flutter is the current online client. If the [future Godot client](../clients/aonw_godot/README.md#two-paths-into-rust)
+adds online play, it will need a Serverpod transport that preserves the
+same command ID across retries. Godot's existing gameplay adapter connects
+only to the local Rust runtime.
+
 ```mermaid
 sequenceDiagram
-  accTitle: First command and retry
-  accDescr: In a running match, Serverpod sends new commands to Rust and reads committed results from PostgreSQL on retry.
-  participant C as Flutter
+  accTitle: Online command and retry across game clients
+  accDescr: Flutter uses this protocol today. A future Godot transport could use the same Serverpod endpoint. Retries read committed results from PostgreSQL.
+  participant C as Game client
   participant S as Serverpod
   participant D as PostgreSQL
   participant R as Rust
+  Note over C: Flutter today<br/>Godot (future option)
   C->>S: Command and ID
   S->>D: Lock match and check ledger
   alt First submission

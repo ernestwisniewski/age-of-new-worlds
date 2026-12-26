@@ -5,7 +5,7 @@
 | Client | Use it for | Check |
 | --- | --- | --- |
 | [Flutter and Flame](aonw_flutter/README.md) | Native play, browser play and the multiplayer UI | `make flutter-client-check` |
-| [Godot and Terrain3D](aonw_godot/README.md) | Map authoring and the Godot client | `make godot-check` |
+| [Godot and Terrain3D](aonw_godot/README.md) | Map authoring today and 3D gameplay once the client API matches Rust | `make godot-check` |
 
 ## What belongs in a client?
 

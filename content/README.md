@@ -48,8 +48,11 @@ the manually sculpted Terrain3D final.
 
 ## Starting a match
 
-[Scenario v1](schemas/scenario-v1.schema.json) supplies an explicit roster
-for the [Godot Starter scenario](scenarios/aonw2_starter/).
+The [Godot Starter preview](../clients/aonw_godot/assets/scenarios/aonw2_starter.json)
+and Flutter's Starter duel use the same map with different rosters. The
+[Godot scenario](scenarios/aonw2_starter/) uses [schema v1](schemas/scenario-v1.schema.json)
+and places a single commander at the authored position. This is preview
+data for the [future 3D client](../clients/aonw_godot/README.md#two-paths-into-rust).
 
 The [Flutter catalog](../clients/aonw_flutter/lib/features/local_game/application/local_game_catalog.dart)
 selects [packaged scenarios](../clients/aonw_flutter/assets/scenarios/) for
@@ -59,18 +62,21 @@ To change the terrain, start with the [base map](maps/aonw2_starter/map.json).
 
 ```mermaid
 flowchart TD
-  accTitle: New and resumed Flutter matches
-  accDescr: A new game uses the packaged map, roster and seed. A resumed game restores the saved placements.
-  Map["Packaged map"] --> Check["Check starting positions"]
-  Seats["Scenario v2 roster"] --> Check
-  Check --> Place["Place resources and artifacts"]
-  Seed["Scenario seed"] --> Place
-  Place -->|New game| World{{"Match state"}}
+  accTitle: One Starter map, two scenario formats
+  accDescr: Rust uses authored units for the Godot v1 preview and seeded placements for Flutter v2. A save restores existing placements.
+  Map["Packaged Starter map"] --> Godot["Godot preview v1"]
+  Map --> Flutter["Flutter duel v2"]
+  Godot --> Units["Use authored units"]
+  Flutter --> Check["Check starting positions"]
+  Check -->|Scenario seed| Place["Place resources and artifacts"]
+  Units --> World{{"Match state"}}
+  Place --> World
   Save["Validated save"] -->|Resume| World
   classDef default fill:#F7EDD6,stroke:#B58A45,color:#132D42
   style World fill:#122B42,stroke:#D6A652,color:#FFF1CF,stroke-width:2px
 ```
 
+For [v2 starts](../engine/crates/aonw_content/src/scenario/bootstrap.rs),
 Rust [checks the roster](../engine/crates/aonw_content/src/scenario/roster.rs)
 and starts each occupied seat with a warrior next to a settler.
 [Generated placements](../engine/crates/aonw_content/src/scenario/standard.rs)
