@@ -952,6 +952,13 @@
   "empireCitiesEmptyBody": "Załóż pierwsze miasto osadnikiem, aby odblokować produkcję, naukę i granice imperium.",
   "empireShowUnitTooltip": "Pokaż jednostkę na mapie",
   "empireShowCityTooltip": "Pokaż miasto na mapie",
+  "empireNoFoodDeposit": "Bez przyrostu zapasów",
+  "empireChooseProduction": "Wybierz produkcję",
+  "empireCityGrowth": "Wzrost (żywność/turę)",
+  "empireSearchCities": "Szukaj miasta",
+  "empireNoMatchingCities": "Nie znaleziono miast",
+  "empireSortAscending": "Sortuj rosnąco",
+  "empireSortDescending": "Sortuj malejąco",
   "empireText": "{key, select, loading{Wczytywanie przeglądu imperium} failed{Nie udało się wczytać przeglądu imperium.} ready{Gotowe} population{Populacja} science{Nauka} defense{Obrona} producing{Produkuje} idle{Bezczynne} readyUnits{Gotowe jednostki} idleCities{Miasta bez produkcji} fortified{Umocnienie} autoExploring{Automatyczna eksploracja} autoWorking{Automatyczna praca} building{Budowa} working{Praca na polu} enRoute{W drodze} founding{Zakładanie miasta} excavating{Wykopaliska} other{Imperium}}",
   "@empireText": {
     "placeholders": {

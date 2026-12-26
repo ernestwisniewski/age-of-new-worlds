@@ -1502,6 +1502,13 @@
   "empireCitiesEmptyBody": "Gründe deine erste Stadt mit einem Siedler, um Produktion, Wissenschaft und Imperiumsgrenzen freizuschalten.",
   "empireShowUnitTooltip": "Einheit auf der Karte anzeigen",
   "empireShowCityTooltip": "Stadt auf der Karte anzeigen",
+  "empireNoFoodDeposit": "Kein Nahrungsvorratszuwachs",
+  "empireChooseProduction": "Produktion wählen",
+  "empireCityGrowth": "Wachstum (Nahrung/Runde)",
+  "empireSearchCities": "Stadt suchen",
+  "empireNoMatchingCities": "Keine passenden Städte",
+  "empireSortAscending": "Aufsteigend sortieren",
+  "empireSortDescending": "Absteigend sortieren",
   "empireText": "{key, select, loading{Imperiumsübersicht wird geladen} failed{Die Imperiumsübersicht konnte nicht geladen werden.} ready{Bereit} population{Bevölkerung} science{Wissenschaft} defense{Verteidigung} producing{Produziert} idle{Inaktiv} readyUnits{Bereite Einheiten} idleCities{Städte ohne Produktion} fortified{Verschanzt} autoExploring{Automatische Erkundung} autoWorking{Automatische Arbeit} building{Bau} working{Feldarbeit} enRoute{Unterwegs} founding{Stadtgründung} excavating{Ausgrabung} other{Imperium}}",
   "@empireText": {
     "placeholders": {

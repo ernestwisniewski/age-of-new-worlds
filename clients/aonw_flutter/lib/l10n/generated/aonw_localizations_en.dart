@@ -4101,6 +4101,27 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String get empireShowCityTooltip => 'Show city on the map';
 
   @override
+  String get empireNoFoodDeposit => 'No food added to stores';
+
+  @override
+  String get empireChooseProduction => 'Choose production';
+
+  @override
+  String get empireCityGrowth => 'Growth (food/turn)';
+
+  @override
+  String get empireSearchCities => 'Find a city';
+
+  @override
+  String get empireNoMatchingCities => 'No matching cities';
+
+  @override
+  String get empireSortAscending => 'Sort lowest first';
+
+  @override
+  String get empireSortDescending => 'Sort highest first';
+
+  @override
   String empireText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
       'loading': 'Loading empire overview',

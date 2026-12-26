@@ -56,8 +56,15 @@ adds the current owner's technology bonus separately.
 
 ### City comparisons
 
-Sort by population and production descending, then name and ID. Show
-base production here. Bonuses for a specific target belong in its forecast.
+The [empire panel](../../clients/aonw_flutter/lib/features/empire/presentation/empire_browser.dart)
+starts with the engine's order by population and production descending,
+then name and ID. Sorting by another metric preserves that order for ties.
+The chart compares up to six cities after sorting. The searchable list
+includes every owned city.
+
+Growth compares food deposited per turn. A zero deposit can also mean
+that storage is full. Use the city details for the time to the next resident.
+Production uses base output because bonuses depend on the target.
 Clear private city details on a player change, even at the same revision.
 
 ## Choosing production

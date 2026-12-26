@@ -2,15 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_button.dart';
 import '../../../design_system/widgets/aonw_sprite_thumbnail.dart';
+import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../game/map/map_sprite_catalog.dart';
 import '../../../l10n/l10n.dart';
 import '../../artifacts/read_model/artifact_view.dart';
+import '../../cities/presentation/city_turn_overview.dart' show CityQueueLabel;
 import '../../cities/read_model/city_view.dart';
 import '../../map/presentation/location_direction.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/empire_overview_view.dart';
+
+part 'empire_city_card.dart';
 
 final class EmpireUnitRow extends StatelessWidget {
   const EmpireUnitRow({
@@ -128,6 +133,7 @@ final class EmpireCityRow extends StatelessWidget {
     required this.summary,
     required this.player,
     required this.onCity,
+    this.onProduction,
     this.shortcut = false,
     super.key,
   });
@@ -135,18 +141,20 @@ final class EmpireCityRow extends StatelessWidget {
   final EmpireCitySummaryView summary;
   final PlayerMapView player;
   final ValueChanged<String> onCity;
+  final ValueChanged<String>? onProduction;
   final bool shortcut;
 
   @override
   Widget build(BuildContext context) {
-    final city = player.controlledCityById(summary.cityId)!;
+    final city = player.controlledCityById(summary.cityId);
+    if (city == null) return const SizedBox.shrink();
     final l10n = context.aonwL10n;
     final leading = AonwSpriteThumbnail(
       frame: MapSpriteCatalog.city(city),
       size: 48,
     );
     final key = ValueKey(('empire-city', city.id));
-    if (shortcut) return _idleCity(l10n, city, leading, key);
+    if (shortcut) return _cityCard(context, city, leading, key);
     return ExpansionTile(
       key: key,
       tilePadding: EdgeInsets.zero,
@@ -191,37 +199,11 @@ final class EmpireCityRow extends StatelessWidget {
     );
   }
 
-  Widget _idleCity(
-    AonwLocalizations l10n,
-    CityView city,
-    Widget leading,
-    Key key,
-  ) => ListTile(
-    key: key,
-    contentPadding: EdgeInsets.zero,
-    leading: leading,
-    title: Text(city.name, style: AonwTextStyles.bodyStrong),
-    subtitle: Text(
-      '${l10n.empireText('population')}: ${summary.population} · '
-      '${l10n.empireStatsCitiesProducing}: ${summary.production} · '
-      '${l10n.empireText('science')}: ${summary.science} · '
-      '${l10n.empireStatsMetricGold}: ${summary.gold}',
-      style: AonwTextStyles.bodySmall,
-    ),
-    trailing: Tooltip(
-      message: l10n.empireShowCityTooltip,
-      child: const Icon(Icons.my_location),
-    ),
-    onTap: () => onCity(city.id),
-  );
-
   String _production(AonwLocalizations l10n, CityView city) {
     if (!summary.producing) return l10n.empireText('idle');
     final queue = city.ownedDetails?.productionQueue;
     if (queue == null) return l10n.empireText('producing');
-    final name = queue.targetKind == 'unit'
-        ? l10n.presentationName(queue.target)
-        : l10n.cityContentName(queue.target);
+    final name = queue.localizedName(l10n);
     return '${l10n.productionText('current')}: $name';
   }
 }

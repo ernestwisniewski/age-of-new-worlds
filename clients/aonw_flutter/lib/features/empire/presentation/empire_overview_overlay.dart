@@ -18,6 +18,7 @@ final class EmpireOverviewOverlay extends StatelessWidget {
     required this.onRetry,
     required this.onUnit,
     required this.onCity,
+    this.onProduction,
     super.key,
   });
   final bool open;
@@ -27,6 +28,7 @@ final class EmpireOverviewOverlay extends StatelessWidget {
   final VoidCallback onRetry;
   final ValueChanged<String> onUnit;
   final ValueChanged<String> onCity;
+  final ValueChanged<String>? onProduction;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -71,6 +73,7 @@ final class EmpireOverviewOverlay extends StatelessWidget {
                 onRetry: onRetry,
                 onUnit: onUnit,
                 onCity: onCity,
+                onProduction: onProduction,
               ),
             ),
           ),

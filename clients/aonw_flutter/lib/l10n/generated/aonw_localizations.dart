@@ -3907,6 +3907,48 @@ abstract class AonwLocalizations {
   /// **'Show city on the map'**
   String get empireShowCityTooltip;
 
+  /// No description provided for @empireNoFoodDeposit.
+  ///
+  /// In en, this message translates to:
+  /// **'No food added to stores'**
+  String get empireNoFoodDeposit;
+
+  /// No description provided for @empireChooseProduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose production'**
+  String get empireChooseProduction;
+
+  /// No description provided for @empireCityGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth (food/turn)'**
+  String get empireCityGrowth;
+
+  /// No description provided for @empireSearchCities.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a city'**
+  String get empireSearchCities;
+
+  /// No description provided for @empireNoMatchingCities.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching cities'**
+  String get empireNoMatchingCities;
+
+  /// No description provided for @empireSortAscending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort lowest first'**
+  String get empireSortAscending;
+
+  /// No description provided for @empireSortDescending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort highest first'**
+  String get empireSortDescending;
+
   /// No description provided for @empireText.
   ///
   /// In en, this message translates to:
