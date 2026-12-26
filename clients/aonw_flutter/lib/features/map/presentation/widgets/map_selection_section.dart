@@ -26,6 +26,7 @@ final class MapSelectionSection extends StatefulWidget {
     this.toolbar,
     this.leading,
     this.subtitle = '',
+    this.orderStatus,
     this.detailRequest,
     this.contextActions = const [],
     super.key,
@@ -43,6 +44,7 @@ final class MapSelectionSection extends StatefulWidget {
   final Widget? toolbar;
   final Widget? leading;
   final String subtitle;
+  final String? orderStatus;
   final Object? detailRequest;
   final List<MapSelectionContextAction> contextActions;
 
@@ -238,6 +240,7 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
     child: _SelectionContextLine(
       title: widget.title,
       subtitle: widget.subtitle,
+      orderStatus: widget.orderStatus,
       leading: widget.leading,
       expanded: widget.onOpenTile == null ? expanded : null,
       compact: command != null,

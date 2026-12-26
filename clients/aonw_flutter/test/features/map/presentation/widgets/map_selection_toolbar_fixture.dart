@@ -3,10 +3,13 @@ import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
 import 'package:aonw_flutter/design_system/widgets/aonw_hud_frame.dart';
 import 'package:aonw_flutter/features/artifacts/read_model/artifact_view.dart';
 import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
+import 'package:aonw_flutter/features/combat/read_model/combat_view.dart';
+import 'package:aonw_flutter/features/logistics/read_model/unit_logistics_view.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_selection_overlay.dart';
 import 'package:aonw_flutter/features/map/read_model/map_scene.dart';
+import 'package:aonw_flutter/features/map/read_model/movement_view.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/turns/presentation/turn_hud.dart';
@@ -25,53 +28,140 @@ import '../../../../support/map_test_fixture.dart';
 
 enum ToolbarSelectionSample { soldier, worker, city, hex }
 
+// Full-health unitActionOptions from the standard ruleset, before modifiers.
+// Movement is in half-points. Attack support is independent of visible targets.
+typedef _UnitProfile = ({int hp, int movement, bool attacks});
+
+const _standardUnits = <VisibleUnitKind, _UnitProfile>{
+  VisibleUnitKind.commander: (hp: 8, movement: 10, attacks: true),
+  VisibleUnitKind.warrior: (hp: 10, movement: 6, attacks: true),
+  VisibleUnitKind.archer: (hp: 7, movement: 6, attacks: true),
+  VisibleUnitKind.settler: (hp: 1, movement: 6, attacks: false),
+  VisibleUnitKind.worker: (hp: 1, movement: 6, attacks: false),
+  VisibleUnitKind.merchant: (hp: 1, movement: 6, attacks: false),
+  VisibleUnitKind.scout: (hp: 5, movement: 6, attacks: true),
+  VisibleUnitKind.spearman: (hp: 10, movement: 6, attacks: true),
+  VisibleUnitKind.cavalry: (hp: 10, movement: 10, attacks: true),
+  VisibleUnitKind.catapult: (hp: 7, movement: 4, attacks: true),
+  VisibleUnitKind.heavyInfantry: (hp: 13, movement: 6, attacks: true),
+  VisibleUnitKind.fieldCannon: (hp: 8, movement: 4, attacks: true),
+  VisibleUnitKind.rifleman: (hp: 11, movement: 6, attacks: true),
+  VisibleUnitKind.tank: (hp: 16, movement: 10, attacks: true),
+  VisibleUnitKind.scoutShip: (hp: 8, movement: 10, attacks: true),
+  VisibleUnitKind.warship: (hp: 14, movement: 10, attacks: true),
+  VisibleUnitKind.reconPlane: (hp: 6, movement: 14, attacks: true),
+};
+
 /// Real selection/query/command workflows, without an animated Flame viewport.
 final class SelectionToolbarFixture {
   SelectionToolbarFixture(
     this.sample, {
-    ActiveUnitOrderView? activeOrder,
-    QueuedUnitMoveView? queuedMove,
-    bool canHeal = true,
-    bool isTurnSkipped = false,
-    UnitActionKindView rejectedAction = UnitActionKindView.fortify,
-    bool? movementTargetingAvailable,
-    bool hasKnownHealth = true,
-    (int, int)? selectedHealth,
-    UnitAttackOptionsView attack = const UnitAttackOptionsView.unavailable(),
-    String? unitName,
-    WorkerJobView? workerJob,
-    String? carriedArtifactId,
-    List<WorldArtifactView> artifacts = const [],
-    List<VisibleUnitView> additionalUnits = const [],
-    MapFogView? fog,
-  }) {
-    unit = VisibleUnitView(
-      id: 'toolbar-unit',
-      ownerPlayerId: 'preview-player',
-      kind: sample == ToolbarSelectionSample.worker
-          ? VisibleUnitKind.worker
-          : VisibleUnitKind.warrior,
-      name:
-          unitName ??
-          (sample == ToolbarSelectionSample.worker ? 'Marcus' : 'Legio I'),
-      coordinate: (col: 0, row: 0),
-      movementUnits: 12,
-      posture: switch (activeOrder?.kind) {
-        ActiveUnitOrderKindView.healing ||
-        ActiveUnitOrderKindView.fortification => VisibleUnitPosture.fortified,
-        _ => VisibleUnitPosture.active,
-      },
-      hitPoints: hasKnownHealth ? 8 : null,
-      maximumHitPoints: hasKnownHealth ? 10 : null,
-      workerBuildCharges: 3,
-      workerJob: workerJob,
-      carriedArtifactId: carriedArtifactId,
+    VisibleUnitKind? kind,
+    this.activeOrder,
+    this.queuedMove,
+    this.canHeal,
+    this.isTurnSkipped = false,
+    this.rejectedAction = UnitActionKindView.fortify,
+    this.movementTargetingAvailable,
+    this.hasKnownHealth = true,
+    this.selectedHealth,
+    this.attack,
+    this.unitName,
+    this.workerJob,
+    this.carriedArtifactId,
+    this.artifacts = const [],
+    this.additionalUnits = const [],
+    this.fog,
+  }) : kind =
+           kind ??
+           (sample == ToolbarSelectionSample.worker
+               ? VisibleUnitKind.worker
+               : VisibleUnitKind.warrior);
+
+  final ToolbarSelectionSample sample;
+  final VisibleUnitKind kind;
+  final ActiveUnitOrderView? activeOrder;
+  final QueuedUnitMoveView? queuedMove;
+  final bool? canHeal;
+  final bool isTurnSkipped;
+  final UnitActionKindView rejectedAction;
+  final bool? movementTargetingAvailable;
+  final bool hasKnownHealth;
+  final (int, int)? selectedHealth;
+  final UnitAttackOptionsView? attack;
+  final String? unitName;
+  final WorkerJobView? workerJob;
+  final String? carriedArtifactId;
+  final List<WorldArtifactView> artifacts;
+  final List<VisibleUnitView> additionalUnits;
+  final MapFogView? fog;
+
+  // Direct users of this fixture and the archived dock keep the old sample.
+  bool _live = false;
+  _UnitProfile get _profile =>
+      _live ? _standardUnits[kind]! : (hp: 10, movement: 12, attacks: false);
+
+  bool get _wounded {
+    if (canHeal case final explicit?) return explicit;
+    if (selectedHealth case (final current, final max)) return current < max;
+    return !_live || activeOrder?.kind == ActiveUnitOrderKindView.healing;
+  }
+
+  int get _movement {
+    if (!_live) return _profile.movement;
+    if (isTurnSkipped || queuedMove != null || activeOrder != null) return 0;
+    return _profile.movement;
+  }
+
+  UnitAttackOptionsView _attack() {
+    if (attack case final explicit?) return explicit;
+    if (!_profile.attacks) return const UnitAttackOptionsView.unavailable();
+    return UnitAttackOptionsView(
+      supportsAttack: true,
+      rejectionCode: _movement == 0
+          ? CombatRejectionCodeView.attackerExhausted
+          : null,
+      targets: const [],
     );
-    city = testCityView(
-      name: 'Kraków',
-      population: 6,
-      visibleControlledHexes: const [(col: 1, row: 1), (col: 1, row: 0)],
-    );
+  }
+
+  late final VisibleUnitView unit = VisibleUnitView(
+    id: 'toolbar-unit',
+    ownerPlayerId: 'preview-player',
+    kind: kind,
+    canOfferCityFounding: kind == VisibleUnitKind.settler,
+    name: unitName ?? (kind == VisibleUnitKind.worker ? 'Marcus' : 'Legio I'),
+    coordinate: (col: 0, row: 0),
+    movementUnits: _movement,
+    queuedTarget: _live && queuedMove != null ? (col: 1, row: 0) : null,
+    posture: switch (activeOrder?.kind) {
+      ActiveUnitOrderKindView.healing ||
+      ActiveUnitOrderKindView.fortification => VisibleUnitPosture.fortified,
+      _ => VisibleUnitPosture.active,
+    },
+    hitPoints: hasKnownHealth ? _visibleHp : null,
+    maximumHitPoints: hasKnownHealth ? _profile.hp : null,
+    workerBuildCharges: kind == VisibleUnitKind.worker ? 3 : 0,
+    workerJob: workerJob,
+    carriedArtifactId: carriedArtifactId,
+  );
+
+  int get _visibleHp {
+    if (!_live) return 8;
+    if (_wounded && selectedHealth == null && _profile.hp > 2) {
+      return _profile.hp - 2;
+    }
+    return _profile.hp;
+  }
+
+  late final CityView city = testCityView(
+    name: 'Kraków',
+    population: 6,
+    visibleControlledHexes: const [(col: 1, row: 1), (col: 1, row: 0)],
+  );
+
+  late final MapScene scene = _scene();
+  MapScene _scene() {
     final base = testMapScene(
       cols: 4,
       rows: 4,
@@ -79,66 +169,97 @@ final class SelectionToolbarFixture {
       units: [if (_isUnit) unit, ...additionalUnits],
       cities: sample == ToolbarSelectionSample.city ? [city] : [],
     );
-    scene = fog == null
+    return fog == null
         ? base
         : base.withPlayer(targetFeedbackPlayer(base.player, fog: fog));
-    inspection = FakeHexInspectionSession(scene: scene);
-    session = FakeGameSession.success(
-      scene,
-      reachableResult: testReachableView(
-        unitId: unit.id,
-        hasQueuedPath: queuedMove != null,
-        availableMovementUnits: movementTargetingAvailable == false ? 0 : 12,
-      ),
-      routeResult: testRoutePlanView(unitId: unit.id),
-      cityInspection: testCityInspectionView(),
-      workerOptionsResult: _workerOptions(),
-      unitActionResult: UnitActionResultView.rejected(
-        action: rejectedAction,
-        unitId: unit.id,
-        code: UnitActionRejectionCodeView.unitBusy,
-      ),
-      unitActionOptionsResult: UnitActionOptionsView(
-        stamp: testSessionStamp(),
-        unitId: unit.id,
-        canFortify: true,
-        canSkip: true,
-        canCancel: true,
-        canHeal: canHeal,
-        hitPoints: selectedHealth?.$1,
-        maximumHitPoints: selectedHealth?.$2,
-        attack: attack,
-        activeOrders: [?activeOrder],
-        queuedMove: queuedMove,
-        fortifyRejectionCode: null,
-        skipRejectionCode: null,
-        cancelRejectionCode: null,
-        isTurnSkipped: isTurnSkipped,
-        hasCancelableOrder:
-            activeOrder != null || queuedMove != null || isTurnSkipped,
-        movementUnits: 12,
-        maximumMovementUnits: 12,
-        movementUnitsPerPoint: 2,
-      ),
-      workerResult: const WorkerCommandResultView.rejected(
-        rejectionCode: WorkerRejectionCodeView.workerUnavailable,
-      ),
-    );
-    controller = MapPresentationController(
-      capabilities: testGameSessionCapabilities(
-        session,
-        hexInspection: inspection,
-      ),
+  }
+
+  late final FakeHexInspectionSession inspection = FakeHexInspectionSession(
+    scene: scene,
+  );
+  late final FakeGameSession session = FakeGameSession.success(
+    scene,
+    reachableResult: testReachableView(
+      unitId: unit.id,
+      hasQueuedPath: queuedMove != null,
+      availableMovementUnits: movementTargetingAvailable == false
+          ? 0
+          : _movement,
+    ),
+    routeResult: _route(),
+    cityInspection: testCityInspectionView(),
+    workerOptionsResult: _workerOptions(),
+    logisticsOptions: kind == VisibleUnitKind.scout ? _scoutOptions() : null,
+    unitActionResult: UnitActionResultView.rejected(
+      action: rejectedAction,
+      unitId: unit.id,
+      code: UnitActionRejectionCodeView.unitBusy,
+    ),
+    unitActionOptionsResult: UnitActionOptionsView(
+      stamp: testSessionStamp(),
+      unitId: unit.id,
+      canFortify: true,
+      canSkip: true,
+      canCancel: true,
+      canHeal: _wounded,
+      hitPoints: selectedHealth?.$1 ?? (_live ? unit.hitPoints : null),
+      maximumHitPoints:
+          selectedHealth?.$2 ?? (_live ? unit.maximumHitPoints : null),
+      attack: _attack(),
+      activeOrders: [?activeOrder],
+      queuedMove: queuedMove,
+      isTurnSkipped: isTurnSkipped,
+      hasCancelableOrder:
+          activeOrder != null || queuedMove != null || isTurnSkipped,
+      movementUnits: _movement,
+      maximumMovementUnits: _profile.movement,
+      movementUnitsPerPoint: 2,
+    ),
+    workerResult: const WorkerCommandResultView.rejected(
+      rejectionCode: WorkerRejectionCodeView.workerUnavailable,
+    ),
+  );
+
+  late final MapPresentationController controller = MapPresentationController(
+    capabilities: testGameSessionCapabilities(
+      session,
+      hexInspection: inspection,
+    ),
+  );
+
+  RoutePlanView? _route() {
+    final base = testRoutePlanView(unitId: unit.id);
+    if (!_live) return base;
+    if (_movement < base.totalCostUnits) return null;
+    return RoutePlanView(
+      stamp: base.stamp,
+      unitId: unit.id,
+      target: base.target,
+      destination: base.destination,
+      totalCostUnits: base.totalCostUnits,
+      availableMovementUnits: _movement,
+      remainingMovementUnits: _movement - base.totalCostUnits,
+      estimatedTurns: base.estimatedTurns,
+      stepTurns: base.stepTurns,
+      steps: base.steps,
+      roadStepIndices: base.roadStepIndices,
     );
   }
 
-  final ToolbarSelectionSample sample;
-  late final VisibleUnitView unit;
-  late final CityView city;
-  late final MapScene scene;
-  late final FakeGameSession session;
-  late final FakeHexInspectionSession inspection;
-  late final MapPresentationController controller;
+  UnitLogisticsOptionsView _scoutOptions() => UnitLogisticsOptionsView(
+    stamp: testSessionStamp(),
+    unitId: unit.id,
+    autoExplore: const AutoExploreOptionView(
+      target: (col: 1, row: 0),
+      totalCostUnits: 4,
+    ),
+    movementUnitsPerPoint: 2,
+    merchantRouteAvailability: MerchantActionAvailabilityView.notMerchant,
+    merchantTravelAvailability: MerchantActionAvailabilityView.notMerchant,
+    merchantRouteDestinations: const [],
+    merchantTravelDestinations: const [],
+    detachments: const [],
+  );
 
   WorkerOptionsView _workerOptions() => WorkerOptionsView(
     stamp: testSessionStamp(),
@@ -182,6 +303,7 @@ final class SelectionToolbarFixture {
     double textScale = 2,
     bool hasMenu = false,
   }) async {
+    _live = hasMenu;
     addTearDown(controller.dispose);
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;

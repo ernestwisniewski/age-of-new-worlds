@@ -40,8 +40,12 @@ extension _MapHudActivity on _MapHudPanelsState {
                 deferDisplay:
                     AonwHudHints.hasOpenModal(context) ||
                     switch (widget.controller.state) {
-                      GameSessionReady(:final turnPresentations) =>
-                        turnPresentations.active != null,
+                      GameSessionReady(
+                        :final turnPresentations,
+                        :final interaction,
+                      ) =>
+                        turnPresentations.active != null ||
+                            interaction.city?.founderUnitId != null,
                       _ => false,
                     },
                 readLatest: widget.controller.latestActivityForNotifications,

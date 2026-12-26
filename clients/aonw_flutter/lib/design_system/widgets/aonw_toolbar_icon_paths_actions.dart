@@ -146,6 +146,35 @@ List<Path> _attackPaths() => [
     ..lineTo(9, 19),
 ];
 
+// Leave a gap in the rear blade to keep the crossing legible at 20 px.
+List<Path> _crossedSwordsPaths() => [
+  Path()
+    ..moveTo(2.5, 2.5)
+    ..lineTo(7, 3.5)
+    ..lineTo(18, 14.5)
+    ..lineTo(14.5, 18)
+    ..lineTo(3.5, 7)
+    ..close(),
+  Path()
+    ..moveTo(14.5, 6)
+    ..lineTo(17, 3.5)
+    ..lineTo(21.5, 2.5)
+    ..lineTo(20.5, 7)
+    ..lineTo(18, 9.5)
+    ..moveTo(6, 14.5)
+    ..lineTo(9, 11.5)
+    ..moveTo(9.5, 18)
+    ..lineTo(12, 15.5),
+  for (final side in [-1.0, 1.0])
+    Path()
+      ..moveTo(12 + side * 1.5, 19.5)
+      ..lineTo(12 + side * 7.5, 13.5)
+      ..moveTo(12 + side * 4.5, 16.5)
+      ..lineTo(12 + side * 9, 21)
+      ..moveTo(12 + side * 8, 22)
+      ..lineTo(12 + side * 10, 20),
+];
+
 List<Path> _armyPaths() => [
   Path()
     ..moveTo(12, 2.5)

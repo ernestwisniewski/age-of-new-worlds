@@ -3,6 +3,7 @@ part of 'research_overlay.dart';
 final class _RecommendationCard extends StatelessWidget {
   const _RecommendationCard({
     required this.rank,
+    required this.alignActions,
     required this.reasons,
     required this.option,
     required this.enabled,
@@ -11,6 +12,7 @@ final class _RecommendationCard extends StatelessWidget {
   });
 
   final int rank;
+  final bool alignActions;
   final List<ResearchRecommendationReasonView> reasons;
   final ResearchOptionView option;
   final bool enabled;
@@ -53,11 +55,15 @@ final class _RecommendationCard extends StatelessWidget {
                   _line(copy.recommendationReason(reason)),
               ],
               const SizedBox(height: 8),
-              _section(copy.unlocks),
-              if (option.unlocks.isEmpty)
-                _line(copy.noUnlocks)
-              else
+              if (option.unlocks.isNotEmpty) ...[
+                _section(copy.unlocks),
                 ResearchUnlockList(option: option, compact: true),
+              ] else if (option.effects.isNotEmpty) ...[
+                _section(copy.effects),
+                for (final effect in copy.effectLines(option)) _line(effect),
+              ] else
+                _line(copy.noUnlocks),
+              if (alignActions) const Spacer(),
               const SizedBox(height: 11),
               _ResearchAction(
                 option: option,
@@ -72,21 +78,21 @@ final class _RecommendationCard extends StatelessWidget {
   }
 
   Widget _facts(ResearchCopy copy) => Wrap(
-    spacing: 6,
+    spacing: 14,
     runSpacing: 6,
     children: [
-      _pill(
+      _fact(
         AonwToolbarIconData.hourglass,
         copy.turnsLabel(option) ?? copy.noProgress,
         _science,
       ),
-      _pill(
+      _fact(
         AonwToolbarIconData.stats,
         '${option.progress}/${option.effectiveCost}',
         AonwColorTokens.info,
       ),
       if (option.boostDiscountBasisPoints > 0)
-        _pill(
+        _fact(
           AonwToolbarIconData.science,
           '${copy.text(ResearchText.boost)} · ${copy.discount(option.boostDiscountBasisPoints)}',
           AonwColorTokens.brand,
@@ -94,45 +100,35 @@ final class _RecommendationCard extends StatelessWidget {
     ],
   );
 
-  Widget _pill(AonwToolbarIconData icon, String label, Color color) =>
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
-        decoration: BoxDecoration(
-          color: color.withAlpha(24),
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: color.withAlpha(130)),
+  Widget _fact(AonwToolbarIconData icon, String label, Color color) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      AonwToolbarIcon(icon, color: color, size: 18),
+      const SizedBox(width: 4),
+      Flexible(
+        child: Text(
+          label,
+          style: AonwTextStyles.commandLabel.copyWith(
+            color: AonwColorTokens.textPrimary,
+          ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AonwToolbarIcon(icon, color: color, size: 14),
-            const SizedBox(width: 5),
-            Flexible(
-              child: Text(
-                label,
-                style: AonwTextStyles.bodyStrong.copyWith(fontSize: 10),
-              ),
-            ),
-          ],
-        ),
-      );
+      ),
+    ],
+  );
 
   Widget _section(String label) => Padding(
     padding: const EdgeInsets.only(bottom: 3),
     child: Text(
-      label.toUpperCase(),
-      style: AonwTextStyles.toolbarLabel.copyWith(
-        color: _science,
-        fontSize: 9,
-        letterSpacing: 0,
-      ),
+      label,
+      style: AonwTextStyles.commandLabel.copyWith(color: _science),
     ),
   );
 
   Widget _line(String text) => Text(
     text,
-    style: AonwTextStyles.bodySmall.copyWith(
+    style: AonwTextStyles.body.copyWith(
       color: AonwColorTokens.textPrimary,
+      fontSize: 14,
       height: 1.25,
     ),
   );

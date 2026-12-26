@@ -262,6 +262,6 @@ Future<void> _archivedControls(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await expectLater(
     find.byKey(panel),
-    matchesGoldenFile('goldens/archived_active_orders_pl.png'),
+    matchesGoldenFile(archivedGolden('archived_active_orders_pl.png')),
   );
 }

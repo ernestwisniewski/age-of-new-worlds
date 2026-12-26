@@ -40,20 +40,13 @@ final class _TechnologyCardHeading extends StatelessWidget {
                   children: [
                     Text(
                       copy.technology(option.technology),
-                      style: AonwTextStyles.bodyStrong.copyWith(
-                        fontSize: compact ? 12 : 13,
+                      style: AonwTextStyles.commandLabel.copyWith(
+                        fontSize: 16,
                         color: AonwColorTokens.textBright,
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      copy.era(option.era).toUpperCase(),
-                      style: AonwTextStyles.toolbarLabel.copyWith(
-                        fontSize: compact ? 8.5 : 9,
-                        letterSpacing: 0,
-                        color: AonwColorTokens.textMuted,
-                      ),
-                    ),
+                    Text(copy.era(option.era), style: AonwTextStyles.bodySmall),
                   ],
                 ),
               ),

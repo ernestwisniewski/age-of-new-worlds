@@ -25,12 +25,18 @@ final class ProductionChoiceCard extends StatelessWidget {
   final Widget? resourcePicker;
   final ProductionRejectionCodeView? blocker;
 
-  bool get _locked => (blocker ?? option.blocker) != null;
+  ProductionRejectionCodeView? get _rejection => blocker ?? option.blocker;
+  bool get _locked => _rejection != null;
   bool get _finite => option.target is! ProjectProductionTargetView;
 
   // A multi-resource unit can change its allocation while staying active.
   VoidCallback? get _action =>
       active && resourcePicker == null ? null : onProduce;
+
+  bool _stackActions(BuildContext context, double width) =>
+      width < 310 ||
+      MediaQuery.textScalerOf(context).scale(12) > 15 ||
+      (resourcePicker != null && width < 520);
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -38,10 +44,7 @@ final class ProductionChoiceCard extends StatelessWidget {
       final copy = ProductionCopy.of(context);
       final width = constraints.maxWidth;
       final compact = width < 480;
-      final stacked =
-          width < 310 ||
-          MediaQuery.textScalerOf(context).scale(12) > 15 ||
-          (resourcePicker != null && width < 520);
+      final stacked = _stackActions(context, width);
       return Padding(
         padding: EdgeInsets.only(bottom: compact ? 6 : 8),
         child: Material(
@@ -54,15 +57,36 @@ final class ProductionChoiceCard extends StatelessWidget {
             child: Container(
               padding: EdgeInsets.all(compact ? 8 : 10),
               decoration: _decoration(),
-              child: Row(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _artwork(compact),
-                  SizedBox(width: compact ? 9 : 12),
-                  Expanded(child: _caption(copy, compact, stacked)),
-                  if (!stacked) ...[
-                    const SizedBox(width: 4),
-                    _actions(copy, compact),
-                  ],
+                  Row(
+                    children: [
+                      _artwork(compact),
+                      SizedBox(width: compact ? 9 : 12),
+                      Expanded(child: _heading(copy)),
+                      if (!stacked) ...[
+                        const SizedBox(width: 4),
+                        ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: width * .46),
+                          child: _actions(copy, compact),
+                        ),
+                      ],
+                    ],
+                  ),
+                  ..._summary(copy),
+                  if (active && _finite) _progress(),
+                  if (resourcePicker case final picker?)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: picker,
+                    ),
+                  if (stacked)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: _actions(copy, compact),
+                    ),
                 ],
               ),
             ),
@@ -100,61 +124,101 @@ final class ProductionChoiceCard extends StatelessWidget {
     ),
   );
 
-  Widget _caption(ProductionCopy copy, bool compact, bool stacked) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        copy.target(option.target),
-        style: AonwTextStyles.body.copyWith(
-          color: _locked
-              ? AonwColorTokens.textMuted
-              : AonwColorTokens.textPrimary,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-      SizedBox(height: compact ? 4 : 6),
-      _metadata(copy, compact),
-      if (active && _finite) _progress(),
-      if (resourcePicker case final picker?)
-        Padding(padding: const EdgeInsets.only(top: 8), child: picker),
-      if (stacked)
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: _actions(copy, compact),
-        ),
-    ],
-  );
-
-  Widget _metadata(ProductionCopy copy, bool compact) {
-    final reason = copy.rejection(blocker ?? option.blocker);
-    final requirement = copy.technologyRequirement(option.availability);
+  Widget _heading(ProductionCopy copy) {
     final target = option.target;
-    Widget pill(String text, {Color? accent}) =>
-        _MetaPill(text, compact: compact, accent: accent);
-    return Wrap(
-      spacing: compact ? 6 : 8,
-      runSpacing: 4,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (target is ProjectProductionTargetView)
-          pill(copy.output(target, option.forecast.projectOutput!))
-        else ...[
-          pill('${copy.text(ProductionText.cost)} ${option.cost}'),
-          pill(copy.estimate(option.forecast)),
-        ],
-        if (resourceCost case final cost?)
-          pill(cost, accent: AonwColorTokens.brand),
-        if (active && _finite)
-          pill(
-            '${option.forecast.investedProduction}/${option.cost}',
-            accent: AonwColorTokens.brand,
+        Wrap(
+          spacing: AonwSpacing.sm,
+          runSpacing: AonwSpacing.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              copy.target(target),
+              style: AonwTextStyles.commandLabel.copyWith(
+                fontSize: 16,
+                color: _locked
+                    ? AonwColorTokens.textMuted
+                    : AonwColorTokens.textBright,
+              ),
+            ),
+            Text(
+              target is ProjectProductionTargetView
+                  ? copy.output(target, option.forecast.projectOutput!)
+                  : copy.estimate(option.forecast),
+              style: AonwTextStyles.commandLabel.copyWith(
+                color: option.forecast.spawnBlocked
+                    ? AonwColorTokens.warning
+                    : AonwColorTokens.scienceAccent,
+              ),
+            ),
+          ],
+        ),
+        if (_finite) ...[
+          const SizedBox(height: AonwSpacing.xs),
+          Wrap(
+            spacing: AonwSpacing.sm,
+            runSpacing: AonwSpacing.xs,
+            children: [
+              Text(
+                '${copy.text(ProductionText.cost)} ${option.cost}',
+                style: AonwTextStyles.bodySmall,
+              ),
+              if (resourceCost case final cost?)
+                Text(
+                  cost,
+                  style: AonwTextStyles.bodyStrong.copyWith(
+                    color: AonwColorTokens.brandLight,
+                  ),
+                ),
+              if (active)
+                Text(
+                  '${option.forecast.investedProduction}/${option.cost}',
+                  style: AonwTextStyles.bodyStrong,
+                ),
+            ],
           ),
-        if (requirement != null)
-          pill(requirement, accent: AonwColorTokens.warning),
-        if (reason != null) pill(reason, accent: AonwColorTokens.warning),
+        ],
       ],
     );
   }
+
+  bool get _genericRejection => switch (_rejection) {
+    ProductionRejectionCodeView.buildingNotAvailable ||
+    ProductionRejectionCodeView.unitProductionNotAvailable ||
+    ProductionRejectionCodeView.wonderNotAvailable => true,
+    _ => false,
+  };
+
+  List<Widget> _summary(ProductionCopy copy) {
+    final requirement = copy.technologyRequirement(option.availability);
+    final reason = copy.rejection(_rejection);
+    if (requirement != null || reason != null) {
+      return [
+        if (requirement != null) _line(requirement, warning: true),
+        // Name the missing technology instead of repeating a generic rejection.
+        if (reason != null && (requirement == null || !_genericRejection))
+          _line(reason, warning: true),
+      ];
+    }
+    if (active || !_finite) return const [];
+    final description = copy.description(option.target);
+    return [if (description.isNotEmpty) _line(description)];
+  }
+
+  Widget _line(String text, {bool warning = false}) => Padding(
+    padding: const EdgeInsets.only(top: AonwSpacing.sm),
+    child: Text(
+      text,
+      style: AonwTextStyles.body.copyWith(
+        fontSize: 14,
+        height: 1.25,
+        color: warning ? AonwColorTokens.warning : AonwColorTokens.textPrimary,
+      ),
+    ),
+  );
 
   Widget _progress() => Padding(
     padding: const EdgeInsets.only(top: 8),
@@ -194,10 +258,7 @@ final class ProductionChoiceCard extends StatelessWidget {
         foregroundColor: AonwColorTokens.background,
         disabledBackgroundColor: Colors.white.withAlpha(12),
         disabledForegroundColor: AonwColorTokens.textMuted,
-        textStyle: AonwTextStyles.actionLabel.copyWith(
-          fontSize: 10,
-          fontWeight: FontWeight.w800,
-        ),
+        textStyle: AonwTextStyles.commandLabel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
       ),
       child: Text(
@@ -206,7 +267,7 @@ final class ProductionChoiceCard extends StatelessWidget {
         semanticsLabel: '${copy.target(option.target)}. $label',
       ),
     );
-    final reason = copy.rejection(blocker ?? option.blocker);
+    final reason = copy.rejection(_rejection);
     return reason == null ? button : Tooltip(message: reason, child: button);
   }
 
@@ -222,6 +283,7 @@ final class ProductionChoiceCard extends StatelessWidget {
             backgroundColor: Colors.transparent,
             side: BorderSide.none,
             padding: EdgeInsets.zero,
+            minimumSize: const Size.square(AonwSizes.minimumInteractive),
           ),
           icon: Container(
             width: compact ? 30 : 34,
@@ -233,7 +295,7 @@ final class ProductionChoiceCard extends StatelessWidget {
             ),
             child: const Icon(
               Icons.help_outline,
-              size: 16,
+              size: 20,
               color: AonwColorTokens.textSecondary,
             ),
           ),
@@ -241,36 +303,4 @@ final class ProductionChoiceCard extends StatelessWidget {
       _produce(copy, compact),
     ],
   );
-}
-
-final class _MetaPill extends StatelessWidget {
-  const _MetaPill(this.text, {required this.compact, this.accent});
-
-  final String text;
-  final bool compact;
-  final Color? accent;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = accent ?? Colors.white;
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 6 : 7,
-        vertical: compact ? 2 : 3,
-      ),
-      decoration: BoxDecoration(
-        color: color.withAlpha(accent == null ? 10 : 28),
-        border: Border.all(color: color.withAlpha(accent == null ? 28 : 100)),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Text(
-        text,
-        style: AonwTextStyles.bodySmall.copyWith(
-          color: accent ?? AonwColorTokens.textMuted,
-          fontSize: compact ? 10 : 12,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
 }

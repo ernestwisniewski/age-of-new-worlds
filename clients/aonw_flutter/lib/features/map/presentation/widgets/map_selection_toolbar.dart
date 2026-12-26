@@ -3,6 +3,7 @@ part of 'map_selection_overlay.dart';
 extension _MapSelectionToolbar on _MapSelectionPanel {
   Widget? _toolbar(BuildContext context) {
     if (interaction.attackTargeting != null) {
+      if (AonwHudFrame.reservesMenu(context)) return actions?.cancel;
       return MapSelectionActionStrip(
         identity: selectionIdentity,
         groups: [
@@ -50,19 +51,22 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
 
   Widget _inspectAction(BuildContext context) => AonwToolbarButton(
     key: const ValueKey('inspect-selection'),
-    tooltip: context.aonwL10n.hexInspectionText('description'),
+    tooltip: _stackedTile && AonwHudFrame.reservesMenu(context)
+        ? context.aonwL10n.selectionAction('units')
+        : context.aonwL10n.hexInspectionText('description'),
     icon: AonwToolbarIconData.info,
     information: true,
     onPressed: onInspect,
   );
 
+  bool get _stackedTile =>
+      unit == null &&
+      city == null &&
+      player.fog.visibilityAt(coordinate) == MapFogVisibilityView.visible &&
+      player.unitsAt(coordinate).length >= 2;
+
   List<Widget> _unitInspectionActions(BuildContext context) => [
-    // During normal play the context chips already open inspection. Keep a
-    // standalone control when the card is hidden or shares a compact row.
-    if (!AonwHudFrame.reservesMenu(context) ||
-        MapBottomDockLayout.isShortLandscape(context) ||
-        interaction.hasExclusiveOrder)
-      _inspectAction(context),
+    if (!AonwHudFrame.reservesMenu(context)) _inspectAction(context),
     if (ArmyDetailPanel.supportsInspection(unit))
       AonwToolbarButton(
         key: const ValueKey('open-army'),
@@ -81,13 +85,14 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
       player.artifactsAt(coordinate).isEmpty &&
       tile != null &&
       AonwHudFrame.reservesMenu(context) &&
-      (player.fog.visibilityAt(coordinate) != MapFogVisibilityView.visible ||
-          player.unitsAt(coordinate).length < 2);
+      !_stackedTile;
 
   List<List<Widget>> _hexGroups(BuildContext context) => [
-    [_inspectAction(context)],
+    if (city == null || !AonwHudFrame.reservesMenu(context))
+      [_inspectAction(context)],
+    if (AonwHudFrame.reservesMenu(context)) _productionActions(context),
     _cityActions(context),
-    _productionActions(context),
+    if (!AonwHudFrame.reservesMenu(context)) _productionActions(context),
   ];
 
   List<Widget> _cityActions(BuildContext context) {
@@ -130,6 +135,11 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
     return [
       AonwToolbarButton(
         key: const ValueKey('open-production'),
+        label: context.aonwL10n.selectionAction('production'),
+        filled:
+            AonwHudFrame.reservesMenu(context) &&
+            city?.ownedDetails != null &&
+            city!.ownedDetails!.productionQueue == null,
         onPressed: production.commandPending ? null : onOpenProduction,
         icon: AonwToolbarIconData.production,
         tooltip: ProductionCopy.of(context).text(ProductionText.title),

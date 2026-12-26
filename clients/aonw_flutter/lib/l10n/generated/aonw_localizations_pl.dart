@@ -3827,6 +3827,57 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String unitOrderStatus(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'healing': 'Leczenie · +1 PŻ/turę',
+      'skipped': 'Pominięto turę',
+      'other': 'Rozkaz w toku',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String unitOrderHint(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'fortify': 'Jednostka pozostanie na miejscu do odwołania rozkazu.',
+      'recover':
+          'Jednostka pozostanie na miejscu i odzyska 1 PŻ na turę aż do pełnego zdrowia.',
+      'cancelFirst': 'Najpierw anuluj bieżący rozkaz.',
+      'noTarget': 'Brak celów w zasięgu.',
+      'waiting': 'Poczekaj na zakończenie bieżącej akcji.',
+      'other': 'Rozkaz niedostępny.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String selectionAction(String action) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'production': 'Produkcja',
+      'economy': 'Gospodarka',
+      'buildings': 'Budynki',
+      'artifacts': 'Artefakty',
+      'objectives': 'Cele',
+      'tiles': 'Pola',
+      'expand': 'Rozbuduj',
+      'improve': 'Ulepsz',
+      'road': 'Droga',
+      'assign': 'Przypisz',
+      'automate': 'Automat',
+      'explore': 'Eksploruj',
+      'trade': 'Handel',
+      'travel': 'Podróż',
+      'stop': 'Przerwij',
+      'excavate': 'Wykop',
+      'store': 'Złóż',
+      'units': 'Jednostki',
+      'undoSkip': 'Cofnij',
+      'other': '$action',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get moreUnitActions => 'Więcej';
 
   @override

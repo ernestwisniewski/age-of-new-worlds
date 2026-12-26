@@ -14,10 +14,26 @@ void researchRecommendationCases() {
       find.byKey(const ValueKey('research-recommendations')),
       findsOneWidget,
     );
-    expect(find.text('17 turns'), findsOneWidget);
+    final title = find.text('Mining');
+    final estimate = find.text('17 turns');
+    final reason = find.text(
+      'New tile improvements quickly turn resources into yield.',
+    );
     expect(
-      find.text('New tile improvements quickly turn resources into yield.'),
-      findsOneWidget,
+      tester.widget<Text>(title).style!.fontSize,
+      greaterThanOrEqualTo(14),
+    );
+    expect(
+      tester.widget<Text>(estimate).style!.fontSize,
+      greaterThanOrEqualTo(14),
+    );
+    expect(
+      tester.getBottomLeft(title).dy,
+      lessThan(tester.getTopLeft(estimate).dy),
+    );
+    expect(
+      tester.getBottomLeft(estimate).dy,
+      lessThan(tester.getTopLeft(reason).dy),
     );
     final cards = tester.widgetList<Card>(find.byType(Card)).toList();
     expect(cards.map((card) => card.key), [
@@ -25,6 +41,11 @@ void researchRecommendationCases() {
       const ValueKey(('research-option', 'fishing')),
       const ValueKey(('research-option', 'agriculture')),
     ]);
+    final centers = ['mining', 'fishing', 'agriculture'].map(
+      (id) =>
+          tester.getCenter(find.byKey(ValueKey(('select-technology', id)))).dy,
+    );
+    expect(centers.toSet(), hasLength(1));
     await tester.tap(
       find.byKey(const ValueKey('research-recommendations-mode')),
     );
@@ -64,6 +85,7 @@ void researchRecommendationCases() {
     await tester.ensureVisible(entry);
     await tester.pumpAndSettle();
     final focus = tester.widget<TextButton>(entry).focusNode!;
+    expect(tester.getSize(entry).height, greaterThanOrEqualTo(48));
     await tester.tap(entry);
     await tester.pumpAndSettle();
     final details = tester.widget<ResearchUnlockDetails>(
@@ -133,26 +155,32 @@ void researchRecommendationCases() {
 
   for (final language in ['pl', 'en', 'de', 'fr', 'es', 'nl']) {
     testWidgets('recommendations at 200 percent in $language', (tester) async {
-      const size = Size(740, 360);
-      await tester.binding.setSurfaceSize(size);
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(
-        _treeApp(
-          _recommendedOptions(),
-          (_) {},
-          size: size,
-          language: language,
-          scale: 2,
-          pending: true,
-        ),
-      );
-      await tester.pump();
-      final select = find.byKey(
-        const ValueKey(('select-technology', 'mining')),
-      );
-      await tester.ensureVisible(select);
-      expect(tester.widget<AonwButton>(select).onPressed, isNull);
-      expect(tester.takeException(), isNull);
+      for (final size in const [
+        Size(390, 844),
+        Size(667, 375),
+        Size(740, 360),
+      ]) {
+        await tester.binding.setSurfaceSize(size);
+        await tester.pumpWidget(
+          _treeApp(
+            _recommendedOptions(),
+            (_) {},
+            size: size,
+            language: language,
+            scale: 2,
+            pending: true,
+          ),
+        );
+        await tester.pump();
+        final select = find.byKey(
+          const ValueKey(('select-technology', 'mining')),
+        );
+        await tester.ensureVisible(select);
+        await tester.pump();
+        expect(tester.widget<AonwButton>(select).onPressed, isNull);
+        expect(tester.takeException(), isNull);
+      }
     });
   }
 }

@@ -1440,6 +1440,9 @@
     }
   },
   "unitSelectionMovementSubtitle": "Bewegung {movement}",
+  "unitOrderStatus": "{kind, select, healing{Heilung · +1 LP/Runde} skipped{Runde ausgesetzt} other{Auftrag aktiv}}",
+  "unitOrderHint": "{kind, select, fortify{Die Einheit hält die Stellung, bis der Befehl aufgehoben wird.} recover{Die Einheit hält die Stellung und heilt jede Runde 1 LP bis zur vollen Gesundheit.} cancelFirst{Brich zuerst den aktuellen Befehl ab.} noTarget{Keine Ziele in Reichweite.} waiting{Warte, bis die laufende Aktion abgeschlossen ist.} other{Befehl nicht verfügbar.}}",
+  "selectionAction": "{action, select, production{Produktion} economy{Wirtschaft} buildings{Gebäude} artifacts{Artefakte} objectives{Ziele} tiles{Felder} expand{Erweitern} improve{Ausbauen} road{Straße} assign{Zuweisen} automate{Automatik} explore{Erkunden} trade{Handel} travel{Reisen} stop{Stoppen} excavate{Graben} store{Lagern} units{Einheiten} undoSkip{Zurück} other{{action}}}",
   "moreUnitActions": "Mehr",
   "unitSelectionMovementHpSubtitle": "Bewegung {movement} • LP {hp}/{maxHp}",
   "unitDetailsMovement": "Bewegung",

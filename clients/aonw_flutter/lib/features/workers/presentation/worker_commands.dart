@@ -13,6 +13,13 @@ final class _WorkerCommand {
       action is CancelWorkerJobActionView ||
       action is CancelWorkerAssignmentActionView;
 
+  String? caption(AonwLocalizations l10n) => switch (action) {
+    BuildRoadActionView() => l10n.selectionAction('road'),
+    AutomateWorkerActionView() => l10n.selectionAction('automate'),
+    AssignWorkerToHexActionView() => l10n.selectionAction('assign'),
+    _ => null,
+  };
+
   AonwToolbarIconData get toolbarIcon => switch (action) {
     BuildRoadActionView() => AonwToolbarIconData.road,
     AutomateWorkerActionView() => AonwToolbarIconData.autoWork,

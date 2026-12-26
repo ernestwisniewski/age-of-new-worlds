@@ -308,8 +308,8 @@ void _checkOrders(WidgetTester tester, Size size) {
   for (final (index, key) in const [
     ValueKey('unit-move-targeting'),
     ValueKey('unit-attack-targeting'),
-    ValueKey(('unit-action', 'skip')),
     ValueKey(('unit-action', 'fortify')),
+    ValueKey(('unit-action', 'skip')),
   ].indexed) {
     final button = tester.getRect(find.byKey(key));
     expect(

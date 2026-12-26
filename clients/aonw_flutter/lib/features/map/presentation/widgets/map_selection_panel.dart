@@ -118,7 +118,8 @@ final class _MapSelectionPanel extends StatelessWidget {
       title: _title(context.aonwL10n),
       leading: _thumbnail(context),
       subtitle: _subtitle(context.aonwL10n),
-      contextActions: _contextActions(context.aonwL10n),
+      orderStatus: _orderStatus(context),
+      contextActions: _contextActions(context),
       toolbar: _toolbar(context),
       detailRequest: detailRequest,
       actions: actions?.confirmation,
@@ -159,6 +160,8 @@ final class _MapSelectionPanel extends StatelessWidget {
       if (interaction.attackTargeting != null)
         _AttackTargetingInstruction(
           selected: interaction.combat?.preview != null,
+          noTargets:
+              interaction.actionDeck?.options?.attack.targets.isEmpty == true,
         ),
       if (interaction.selectedUnitId != null) _unitControls(),
       _featureControls(),
@@ -196,14 +199,25 @@ final class _MapSelectionPanel extends StatelessWidget {
             : l10n.hexInspectionTerrain(tile!.displayTerrain.name));
   }
 
-  List<MapSelectionContextAction> _contextActions(AonwLocalizations l10n) => [
-    if (unit != null) ...[
-      (label: l10n.hexInspectionText('description'), onTap: onInspect),
-      if (tile != null)
-        (label: l10n.hexInspectionText('terrain'), onTap: onInspectTerrain),
-    ] else if (city == null && tile != null)
-      (label: l10n.tileDetails, onTap: onInspectTerrain),
-  ];
+  List<MapSelectionContextAction> _contextActions(BuildContext context) {
+    final l10n = context.aonwL10n;
+    return [
+      if (unit != null || (city != null && AonwHudFrame.reservesMenu(context)))
+        (
+          icon: AonwToolbarIconData.info,
+          label: l10n.hexInspectionText('description'),
+          onTap: onInspect,
+        ),
+      if (tile != null && (unit != null || city == null))
+        (
+          icon: AonwToolbarIconData.terrain,
+          label: unit != null
+              ? l10n.hexInspectionText('terrain')
+              : l10n.tileDetails,
+          onTap: onInspectTerrain,
+        ),
+    ];
+  }
 
   Widget? _thumbnail(BuildContext context) {
     final size =
@@ -217,24 +231,39 @@ final class _MapSelectionPanel extends StatelessWidget {
         ),
       );
     }
-    final frame = unit != null
-        ? MapSpriteCatalog.idleUnitSequence(unit!.kind).frame(0)
-        : city != null
-        ? MapSpriteCatalog.city(city!)
-        : tile != null
-        ? MapSpriteCatalog.terrainFrame(tile!.displayTerrain)
-        : null;
-    return frame == null
-        ? null
-        : ExcludeSemantics(
-            child: AonwSpriteThumbnail(
-              frame: frame,
-              size: size,
-              fit: city != null && unit == null ? BoxFit.cover : BoxFit.contain,
-              cropToContent: unit != null,
-              raised: unit != null,
-            ),
-          );
+    final frame = _selectionFrame;
+    if (frame == null) {
+      return AonwHudFrame.reservesMenu(context)
+          ? Icon(
+              Icons.question_mark_rounded,
+              color: AonwMapStyle.muted,
+              size: size * .6,
+            )
+          : null;
+    }
+    final image = AonwSpriteThumbnail(
+      frame: frame,
+      size: size,
+      fit: city != null && unit == null ? BoxFit.cover : BoxFit.contain,
+      cropToContent: unit != null,
+      raised: unit != null,
+    );
+    return ExcludeSemantics(
+      child: city != null && AonwHudFrame.reservesMenu(context)
+          ? ClipRRect(borderRadius: BorderRadius.circular(8), child: image)
+          : image,
+    );
+  }
+
+  SpriteFrameId? get _selectionFrame {
+    if (unit case final selected?) {
+      return MapSpriteCatalog.idleUnitSequence(selected.kind).frame(0);
+    }
+    if (city case final selected?) return MapSpriteCatalog.city(selected);
+    if (tile case final selected?) {
+      return MapSpriteCatalog.terrainFrame(selected.displayTerrain);
+    }
+    return null;
   }
 
   String _subtitle(AonwLocalizations l10n) {

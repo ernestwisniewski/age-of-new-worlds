@@ -23,29 +23,37 @@ final class _ResearchRecommendations extends StatelessWidget {
       final compact = constraints.maxWidth < 620;
       final horizontal = constraints.maxWidth >= 792 * math.max(1, scale);
       final inset = compact ? 12.0 : 16.0;
+      final cards = [
+        for (var index = 0; index < _cards.length; index++)
+          _card(index, horizontal),
+      ];
       return SingleChildScrollView(
         key: const ValueKey('research-recommendations'),
         padding: EdgeInsets.fromLTRB(inset, inset, inset, inset + 2),
-        child: Flex(
-          direction: horizontal ? Axis.horizontal : Axis.vertical,
-          crossAxisAlignment: horizontal
-              ? CrossAxisAlignment.start
-              : CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          spacing: 10,
-          children: [
-            for (var index = 0; index < _cards.length; index++)
-              if (horizontal) Expanded(child: _card(index)) else _card(index),
-          ],
-        ),
+        // Only the three recommendations share a baseline. The catalog
+        // remains a lazy list and does not measure off-screen cards.
+        child: horizontal
+            ? IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 10,
+                  children: [for (final card in cards) Expanded(child: card)],
+                ),
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 10,
+                children: cards,
+              ),
       );
     },
   );
 
-  Widget _card(int index) {
+  Widget _card(int index, bool horizontal) {
     final recommendation = _cards[index];
     return _RecommendationCard(
       rank: index + 1,
+      alignActions: horizontal,
       reasons: recommendation.reasons,
       option: options.options.firstWhere(
         (option) => option.technology == recommendation.technology,

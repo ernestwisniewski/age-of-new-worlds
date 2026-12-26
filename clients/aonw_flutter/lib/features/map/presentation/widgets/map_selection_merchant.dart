@@ -2,82 +2,56 @@ part of 'map_selection_overlay.dart';
 
 extension _MapSelectionMerchantPanel on _MapSelectionPanel {
   Widget _merchantPanel(BuildContext context) {
-    final compact = MapBottomDockLayout.isShortLandscape(context);
-    return Column(
-      key: const ValueKey('map-selection-panel'),
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _merchantHeader(context),
-        const SizedBox(height: AonwSpacing.xs),
-        Flexible(
-          child: AonwHudSurface(
-            elevation: AonwHudElevation.flat,
-            padding: EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: compact ? 4 : 10,
-            ),
-            child: KeyedSubtree(
-              key: ValueKey(interaction.unitLogistics!.merchantSelection),
-              child: SingleChildScrollView(
-                key: const ValueKey('merchant-detail-scroll'),
-                child: MerchantDestinationPicker(
-                  mode: interaction.unitLogistics!.merchantSelection!.mode,
-                  state: interaction.unitLogistics!,
-                  cities: player.cities,
-                  origin: unit?.coordinate,
-                  compact: compact,
-                  enabled: _commandsEnabled && onMerchantDestination != null,
-                  onDestination: (id) => onMerchantDestination?.call(id),
-                ),
-              ),
-            ),
-          ),
-        ),
-        if (MapBottomDockLayout.commandOf(context) case final command?) ...[
-          const SizedBox(height: AonwSpacing.xs),
-          command,
-        ],
-      ],
-    );
-  }
-
-  Widget _merchantHeader(BuildContext context) {
+    // On small phones the instruction alone can fill the enlarged list.
+    // Keep it in the header tooltip, as in short landscape windows.
+    final height =
+        MediaQuery.sizeOf(context).height -
+        MediaQuery.paddingOf(context).vertical;
+    final compact =
+        MapBottomDockLayout.isShortLandscape(context) ||
+        (AonwHudFrame.reservesMenu(context) &&
+            height < 720 &&
+            MediaQuery.textScalerOf(context).scale(14) > 21);
+    final logistics = interaction.unitLogistics!;
+    final selection = logistics.merchantSelection!;
     final l10n = context.aonwL10n;
-    final route =
-        interaction.unitLogistics!.merchantSelection!.mode ==
-        MerchantSelectionMode.tradeRoute;
+    final route = selection.mode == MerchantSelectionMode.tradeRoute;
     final title = l10n.merchantText(route ? 'routeTitle' : 'travelTitle');
     final instruction = l10n.merchantText(
       route ? 'routeInstruction' : 'travelInstruction',
     );
-    return AonwHudSurface(
-      key: const ValueKey('merchant-selection-header'),
-      elevation: AonwHudElevation.flat,
-      padding: const EdgeInsets.fromLTRB(10, 0, 4, 0),
-      child: Row(
-        children: [
-          Expanded(
-            child: Tooltip(
-              message: '$title · ${unit?.name ?? ''}\n$instruction',
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AonwTextStyles.bodyStrong.copyWith(
-                  color: AonwColorTokens.brandLight,
-                ),
-              ),
+    final cancel = l10n.merchantText(route ? 'cancelRoute' : 'cancelTravel');
+    const cancelKey = ValueKey('cancel-merchant-selection');
+    return _SelectionList(
+      headerKey: const ValueKey('merchant-selection-header'),
+      title: title,
+      tooltip: '$title · ${unit?.name ?? ''}\n$instruction',
+      icon: route ? AonwToolbarIconData.route : AonwToolbarIconData.move,
+      close: AonwHudFrame.reservesMenu(context)
+          ? _selectionListClose(cancelKey, cancel, onCancelMerchantSelection)
+          : AonwToolbarButton(
+              key: cancelKey,
+              tooltip: cancel,
+              icon: AonwToolbarIconData.close,
+              danger: true,
+              selected: true,
+              onPressed: onCancelMerchantSelection,
             ),
+      footer: MapBottomDockLayout.commandOf(context),
+      rows: KeyedSubtree(
+        key: ValueKey(selection),
+        child: SingleChildScrollView(
+          key: const ValueKey('merchant-detail-scroll'),
+          child: MerchantDestinationPicker(
+            mode: selection.mode,
+            state: logistics,
+            cities: player.cities,
+            origin: unit?.coordinate,
+            compact: compact,
+            enabled: _commandsEnabled && onMerchantDestination != null,
+            onDestination: (id) => onMerchantDestination?.call(id),
           ),
-          AonwToolbarButton(
-            key: const ValueKey('cancel-merchant-selection'),
-            tooltip: l10n.merchantText(route ? 'cancelRoute' : 'cancelTravel'),
-            icon: AonwToolbarIconData.close,
-            danger: true,
-            selected: true,
-            onPressed: onCancelMerchantSelection,
-          ),
-        ],
+        ),
       ),
     );
   }

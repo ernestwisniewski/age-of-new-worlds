@@ -6,6 +6,7 @@ import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../../design_system/widgets/aonw_sprite_thumbnail.dart';
 import '../../../design_system/widgets/aonw_toolbar_button.dart';
 import '../../../game/map/map_sprite_catalog.dart';
+import '../../../l10n/l10n.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/pending_action_view.dart';
 import '../../map/read_model/player_map_view.dart';
@@ -211,6 +212,7 @@ final class _WorkerActions extends StatelessWidget {
           order: NumericFocusOrder(order++),
           child: AonwToolbarButton(
             key: const ValueKey('worker-actions-toggle'),
+            label: context.aonwL10n.selectionAction('improve'),
             tooltip: available
                 ? copy.text(WorkerText.openActions)
                 : '${copy.text(WorkerText.openActions)} · ${copy.text(WorkerText.blocked)}',
@@ -233,6 +235,7 @@ final class _WorkerActions extends StatelessWidget {
           child: AonwToolbarButton(
             key: command.key,
             tooltip: command.label,
+            label: command.caption(context.aonwL10n),
             icon: command.toolbarIcon,
             color: command.toolbarColor,
             selected: command.canceling,

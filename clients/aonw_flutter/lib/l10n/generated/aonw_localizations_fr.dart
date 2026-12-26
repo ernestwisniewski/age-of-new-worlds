@@ -3932,6 +3932,57 @@ class AonwLocalizationsFr extends AonwLocalizations {
   }
 
   @override
+  String unitOrderStatus(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'healing': 'Soins · +1 HP/tour',
+      'skipped': 'Tour passé',
+      'other': 'Ordre en cours',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String unitOrderHint(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'fortify': 'Gardez la position jusqu’à l’annulation de l’ordre.',
+      'recover':
+          'Gardez la position et récupérez 1 HP par tour jusqu’à guérison complète.',
+      'cancelFirst': 'Annulez d’abord l’ordre en cours.',
+      'noTarget': 'Aucune cible à portée.',
+      'waiting': 'Attendez la fin de l’action en cours.',
+      'other': 'Ordre indisponible.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String selectionAction(String action) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'production': 'Production',
+      'economy': 'Économie',
+      'buildings': 'Bâtiments',
+      'artifacts': 'Artefacts',
+      'objectives': 'Objectifs',
+      'tiles': 'Cases',
+      'expand': 'Étendre',
+      'improve': 'Améliorer',
+      'road': 'Route',
+      'assign': 'Affecter',
+      'automate': 'Auto',
+      'explore': 'Explorer',
+      'trade': 'Commerce',
+      'travel': 'Voyager',
+      'stop': 'Arrêter',
+      'excavate': 'Fouiller',
+      'store': 'Stocker',
+      'units': 'Unités',
+      'undoSkip': 'Annuler',
+      'other': '$action',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get moreUnitActions => 'Plus';
 
   @override

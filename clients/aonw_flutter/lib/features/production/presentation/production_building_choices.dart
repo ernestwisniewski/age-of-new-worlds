@@ -106,7 +106,12 @@ final class _ProductionBuildingChoicesState
     child: widget.searching
         ? Padding(
             padding: const EdgeInsets.symmetric(vertical: AonwSpacing.sm),
-            child: Text(title, style: AonwTextStyles.labelSmall),
+            child: Text(
+              title,
+              style: AonwTextStyles.commandLabel.copyWith(
+                color: AonwColorTokens.brand,
+              ),
+            ),
           )
         : Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -125,8 +130,13 @@ final class _ProductionBuildingChoicesState
               title: Wrap(
                 spacing: 4,
                 children: [
-                  Text(title, style: AonwTextStyles.labelSmall),
-                  Text('($count)', style: AonwTextStyles.labelSmall),
+                  Text(
+                    title,
+                    style: AonwTextStyles.commandLabel.copyWith(
+                      color: AonwColorTokens.brand,
+                    ),
+                  ),
+                  Text('($count)', style: AonwTextStyles.bodyStrong),
                 ],
               ),
               subtitle: hint == null

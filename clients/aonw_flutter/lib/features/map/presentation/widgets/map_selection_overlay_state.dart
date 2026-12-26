@@ -152,7 +152,7 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
         onToggleArmyDetail: _toggleArmyDetail,
         onCloseArmyDetail: _closeArmyDetail,
         armyFocusNode: _armyActionFocus,
-        actions: _selectionActions(interaction, controller),
+        actions: _selectionActions(context, interaction, controller),
         onToggleMoveTargeting: controller.canToggleMoveTargeting
             ? controller.toggleMoveTargeting
             : null,

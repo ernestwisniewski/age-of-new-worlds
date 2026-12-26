@@ -3918,6 +3918,57 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
+  String unitOrderStatus(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'healing': 'Curación · +1 PV/turno',
+      'skipped': 'Turno omitido',
+      'other': 'Orden activa',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String unitOrderHint(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'fortify': 'Mantén la posición hasta cancelar la orden.',
+      'recover':
+          'Mantén la posición y recupera 1 PV por turno hasta sanar por completo.',
+      'cancelFirst': 'Cancela primero la orden actual.',
+      'noTarget': 'No hay objetivos al alcance.',
+      'waiting': 'Espera a que termine la acción actual.',
+      'other': 'Orden no disponible.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String selectionAction(String action) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'production': 'Producción',
+      'economy': 'Economía',
+      'buildings': 'Edificios',
+      'artifacts': 'Artefactos',
+      'objectives': 'Objetivos',
+      'tiles': 'Casillas',
+      'expand': 'Expandir',
+      'improve': 'Mejorar',
+      'road': 'Camino',
+      'assign': 'Asignar',
+      'automate': 'Auto',
+      'explore': 'Explorar',
+      'trade': 'Comercio',
+      'travel': 'Viajar',
+      'stop': 'Detener',
+      'excavate': 'Excavar',
+      'store': 'Guardar',
+      'units': 'Unidades',
+      'undoSkip': 'Deshacer',
+      'other': '$action',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get moreUnitActions => 'Más';
 
   @override

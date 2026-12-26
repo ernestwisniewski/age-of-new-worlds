@@ -15,6 +15,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/archived_golden.dart';
 import '../../../support/localized_test_app.dart';
 import '../../../support/map_test_fixture.dart';
 

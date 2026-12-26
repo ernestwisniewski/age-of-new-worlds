@@ -37,6 +37,9 @@ final class ArtifactCopy {
 
   String text(ArtifactText key) => _l10n.artifactText(key.name);
 
+  String get excavateLabel => _l10n.selectionAction('excavate');
+  String get storeLabel => _l10n.selectionAction('store');
+
   String participant(String id, Map<String, String> names) =>
       _nameOr(names[id], _l10n.undisclosedParticipant);
 

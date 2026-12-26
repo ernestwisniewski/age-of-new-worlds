@@ -1440,6 +1440,9 @@
     }
   },
   "unitSelectionMovementSubtitle": "Verplaats {movement}",
+  "unitOrderStatus": "{kind, select, healing{Herstel · +1 HP/beurt} skipped{Beurt overgeslagen} other{Opdracht actief}}",
+  "unitOrderHint": "{kind, select, fortify{De eenheid houdt positie tot je de opdracht intrekt.} recover{De eenheid houdt positie en herstelt 1 HP per beurt tot ze volledig genezen is.} cancelFirst{Annuleer eerst de huidige opdracht.} noTarget{Geen doelen binnen bereik.} waiting{Wacht tot de huidige actie is voltooid.} other{Opdracht niet beschikbaar.}}",
+  "selectionAction": "{action, select, production{Productie} economy{Economie} buildings{Gebouwen} artifacts{Artefacten} objectives{Doelen} tiles{Velden} expand{Uitbreiden} improve{Verbeter} road{Weg} assign{Toewijzen} automate{Automatisch} explore{Verken} trade{Handel} travel{Reis} stop{Stoppen} excavate{Graven} store{Opslaan} units{Eenheden} undoSkip{Herstel} other{{action}}}",
   "moreUnitActions": "Meer",
   "unitSelectionMovementHpSubtitle": "{movement} verplaatsen • HP {hp}/{maxHp}",
   "unitDetailsMovement": "Beweging",

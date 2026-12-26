@@ -199,6 +199,8 @@ abstract final class AonwMapStyle {
   static const subtle = Color(0xFF1E2B3C);
   static const muted = Color(0xFFC1CEDD);
   static const gold = Color(0xFFEDC779);
+  static const dangerText = Color(0xFFFFC5B9);
+  static const dangerEdge = Color(0xFFB3635C);
   static const title = TextStyle(
     color: AonwColorTokens.brandLight,
     fontFamily: AonwTypography.headingFamily,

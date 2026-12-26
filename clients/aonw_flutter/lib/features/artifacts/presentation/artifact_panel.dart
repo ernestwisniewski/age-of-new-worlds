@@ -184,6 +184,7 @@ final class ArtifactPanel extends StatelessWidget {
   }) => compact
       ? AonwToolbarButton(
           key: const ValueKey('start-artifact-excavation'),
+          label: copy.excavateLabel,
           onPressed: enabled && unit.canExcavateArtifact
               ? () =>
                     onAction(StartArtifactExcavationActionView(unitId: unit.id))
@@ -211,6 +212,7 @@ final class ArtifactPanel extends StatelessWidget {
   }) => compact
       ? AonwToolbarButton(
           key: const ValueKey('store-artifact-in-city'),
+          label: copy.storeLabel,
           onPressed: enabled && unit.canStoreArtifact
               ? () => onAction(
                   StoreArtifactInCityActionView(

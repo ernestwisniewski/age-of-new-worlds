@@ -251,7 +251,12 @@ Widget _section(String title, List<WidgetBuilder> rows) => SliverMainAxisGroup(
             top: AonwSpacing.md,
             bottom: AonwSpacing.sm,
           ),
-          child: Text(title.toUpperCase(), style: AonwTextStyles.labelSmall),
+          child: Text(
+            title.toUpperCase(),
+            style: AonwTextStyles.commandLabel.copyWith(
+              color: AonwColorTokens.brand,
+            ),
+          ),
         ),
       ),
       SliverList.builder(

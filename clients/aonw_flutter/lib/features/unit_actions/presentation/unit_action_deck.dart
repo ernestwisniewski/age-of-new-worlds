@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_button.dart';
+import '../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../../design_system/widgets/aonw_toolbar_button.dart';
 import '../../../features/logistics/application/unit_logistics_state.dart';
@@ -66,6 +67,7 @@ final class UnitActionDeck extends StatelessWidget {
         acceptsInput,
         onAction,
         onCancelActiveOrder: onCancelActiveOrder,
+        mapHud: AonwHudFrame.reservesMenu(context),
       ),
     ];
   }
@@ -242,6 +244,9 @@ List<Widget> _logisticsButtons(
                 )),
                 onPressed: enabled ? () => onAction(action) : null,
                 icon: _logisticsToolbarIcon(action),
+                label: action is AutoExploreActionView
+                    ? l10n.selectionAction('explore')
+                    : null,
                 color: action is AutoExploreActionView
                     ? AonwColorTokens.info
                     : AonwColorTokens.brand,
