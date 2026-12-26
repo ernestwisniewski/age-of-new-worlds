@@ -19,6 +19,28 @@ tests, documentation, release compilation and architecture checks.
    The [server runtime](crates/aonw_server_runtime/src/) handles one transaction
    at a time with state supplied by Serverpod.
 
+## Trace a partial move
+
+In the [movement test](crates/aonw_engine/src/movement/transition_tests.rs),
+a warrior starts at `(0, 0)` and targets `(3, 0)`. Run the test from the
+repository root. This uses the SDK from `make bootstrap-start` if present,
+or the [pinned toolchain](rust-toolchain.toml) on your path.
+
+```sh
+(
+  if [ -x .toolchains/cargo/bin/cargo ]; then
+    export CARGO_HOME="$PWD/.toolchains/cargo" RUSTUP_HOME="$PWD/.toolchains/rustup"
+    export PATH="$CARGO_HOME/bin:$PATH"
+  fi
+  cd engine && cargo test --locked -p aonw_engine --lib partial_move_rebases
+)
+```
+
+Step through [`apply_move_unit`](crates/aonw_engine/src/movement/transition.rs).
+The warrior spends its remaining movement at `(1, 0)`. The queued path now
+starts there with zero accumulated cost and still targets `(3, 0)`.
+Compare this result with the [Flutter preview and animation](../docs/README.md#how-a-move-works).
+
 ## Other entry points
 
 | Task | Crates |

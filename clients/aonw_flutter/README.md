@@ -29,6 +29,13 @@ Keep one [engine session](../../packages/aonw_engine_client/README.md) per
 local game. Online play uses the [Serverpod protocol](../../docs/multiplayer-protocol.md).
 Map responses to immutable view models before passing them to widgets.
 
+For a first debugging session, [trace a move](../../docs/README.md#how-a-move-works).
+Set a breakpoint in [`EngineMovementGateway.moveUnit`](lib/features/map/infrastructure/engine_movement_gateway.dart)
+and compare the requested target with the execution returned for this turn.
+If the position is correct but the animation is missing, check the
+[movement evidence](lib/features/map/infrastructure/map_movement_evidence_index.dart)
+and [visibility rules](../../docs/game-design/movement-and-route-preview.md#animation).
+
 ## Change a translation
 
 Edit [`app_en.arb`](lib/l10n/app_en.arb) and the corresponding locale files.

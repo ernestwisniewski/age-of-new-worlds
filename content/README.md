@@ -48,16 +48,34 @@ the manually sculpted Terrain3D final.
 
 ## Starting a match
 
-[Scenario v1](schemas/scenario-v1.schema.json) supplies an explicit roster.
-The [Starter scenario](scenarios/aonw2_starter/) is used by Godot.
+[Scenario v1](schemas/scenario-v1.schema.json) supplies an explicit roster
+for the [Godot Starter scenario](scenarios/aonw2_starter/).
 
 The [Flutter catalog](../clients/aonw_flutter/lib/features/local_game/application/local_game_catalog.dart)
 selects [packaged scenarios](../clients/aonw_flutter/assets/scenarios/) for
-Starter, Dravonia, Myranth, Terenos and Verdantia. In version 2 each occupied
-seat starts with a warrior and a settler. Rust [checks the roster](../engine/crates/aonw_content/src/scenario/roster.rs),
-omits empty seats and [places resources and artifacts](../engine/crates/aonw_content/src/scenario/standard.rs)
-using the scenario seed. The underlying map keeps its hash. Loading a save
-restores the generated world without running generation again.
+Starter, Dravonia, Myranth, Terenos and Verdantia. To change where a unit
+starts in a Flutter duel, open the [Starter scenario](../clients/aonw_flutter/assets/scenarios/aonw2_local_duel.json).
+To change the terrain, start with the [base map](maps/aonw2_starter/map.json).
+
+```mermaid
+flowchart TD
+  accTitle: New and resumed Flutter matches
+  accDescr: A new game uses the packaged map, roster and seed. A resumed game restores the saved placements.
+  Map["Packaged map"] --> Check["Check starting positions"]
+  Seats["Scenario v2 roster"] --> Check
+  Check --> Place["Place resources and artifacts"]
+  Seed["Scenario seed"] --> Place
+  Place -->|New game| World{{"Match state"}}
+  Save["Validated save"] -->|Resume| World
+  classDef default fill:#F7EDD6,stroke:#B58A45,color:#132D42
+  style World fill:#122B42,stroke:#D6A652,color:#FFF1CF,stroke-width:2px
+```
+
+Rust [checks the roster](../engine/crates/aonw_content/src/scenario/roster.rs)
+and starts each occupied seat with a warrior next to a settler.
+[Generated placements](../engine/crates/aonw_content/src/scenario/standard.rs)
+leave the base map hash unchanged. Start a **new game** to test a seed change.
+[Loading a save](../docs/engine-persistence.md) restores the original placements.
 
 [Match rules](../engine/crates/aonw_domain/src/match_lifecycle/rules.rs) define
 the pace presets. `standard60`, `normal90` and `long120` are target durations
