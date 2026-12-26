@@ -1102,7 +1102,8 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
-  String get chooseHighlightedDestination => 'Kies een gemarkeerde bestemming.';
+  String get chooseHighlightedDestination =>
+      'Kies een doel. De markeringen tonen het bereik voor deze beurt.';
 
   @override
   String get movingUnit => 'Eenheid wordt verplaatst';

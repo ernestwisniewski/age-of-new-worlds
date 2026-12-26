@@ -229,6 +229,8 @@ final class MapPresentationController extends ChangeNotifier {
     () => _coordinator.selectCity(cityId),
   );
 
+  bool get canConfirmMove => _coordinator.canConfirmMove;
+
   void confirmMove() => _coordinator.confirmMove();
 
   void cancelInteraction() => _coordinator.cancelInteraction();

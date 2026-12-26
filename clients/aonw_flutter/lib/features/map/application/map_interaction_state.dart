@@ -8,6 +8,7 @@ import '../../workers/application/worker_state.dart';
 import '../read_model/map_view.dart';
 import '../read_model/map_view_mode.dart';
 import '../read_model/movement_view.dart';
+import '../read_model/player_map_view.dart';
 import 'attack_selection_intent.dart';
 
 enum MapMovementFailureViewCode {
@@ -67,6 +68,32 @@ final class MapInteractionState {
   final ProductionState? production;
   final ArtifactState? artifact;
   final MapViewMode viewMode;
+
+  bool hasOtherTargetingMode(PlayerMapView player) =>
+      city?.founderUnitId != null ||
+      city?.managementMode != null ||
+      worker?.actionsOpen == true ||
+      (combat != null && combat!.lastExecution == null) ||
+      attackTargeting != null ||
+      unitLogistics?.merchantSelection != null ||
+      player.pendingAction != null;
+
+  /// A failed preview stays in the selection for cancellation and replanning.
+  /// Only the current preview can supply a path, cost or command target.
+  RoutePlanView? currentRouteFor(PlayerMapView player) {
+    final preview = route;
+    if (preview == null ||
+        !moveTargeting ||
+        hasOtherTargetingMode(player) ||
+        movementError != null ||
+        preview.unitId != selectedUnitId ||
+        preview.target != selected ||
+        !preview.stamp.matches(player.stamp) ||
+        player.controlledUnitById(preview.unitId) == null) {
+      return null;
+    }
+    return preview;
+  }
 
   bool get selectionCommandPending => [
     movementPending,

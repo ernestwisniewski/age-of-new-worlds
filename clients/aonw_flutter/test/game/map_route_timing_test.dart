@@ -43,6 +43,36 @@ void main() {
     expect(layer.debugBoundaryCount, 1);
   });
 
+  testWidgets('reduced motion keeps the turn split and freezes the route', (
+    tester,
+  ) async {
+    final layer = await _mount(tester, [1, 1, 1, 2, 2, 3], available: 6);
+    layer.applyViewport(const ui.Rect.fromLTWH(0, 0, 700, 220));
+    layer.setViewportActive(true);
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder);
+    layer.render(canvas);
+    final origin = layer.debugGhostPosition;
+    final initial = layer.debugDashBuildCount;
+    expect(initial, layer.debugSegmentCount + 1);
+    layer.update(.5);
+    layer.render(canvas);
+    expect(layer.debugGhostPosition, isNot(origin));
+    expect(layer.debugDashBuildCount, initial + 2);
+
+    layer.setReducedMotion(true);
+    layer.render(canvas);
+    final still = layer.debugDashBuildCount;
+    layer.update(1);
+    layer.render(canvas);
+    recorder.endRecording().dispose();
+    expect(layer.debugGhostPosition, origin);
+    expect(layer.debugDashBuildCount, still);
+    expect(layer.debugPathBuildCount, 1);
+    expect(layer.debugEmphasizedBoundaryCount, 1);
+    expect(layer.debugBoundaryCount, 2);
+  });
+
   testWidgets('draws all turn boundaries with motion disabled', (tester) async {
     final layer = await _mount(tester, [1, 1, 2, 2, 3, 3]);
     layer.setAnimations(false);
@@ -64,6 +94,10 @@ void main() {
           const ui.Offset(20, 40);
       final index = (center.dy.round() * image!.width + center.dx.round()) * 4;
       expect(pixels.sublist(index, index + 3), isNot([0x20, 0x31, 0x3e]));
+      // Only this turn's stop has a gold rim. Sample across it to tolerate
+      // subpixel placement on the projected face.
+      final rim = [for (var dx = 4; dx <= 6; dx++) index + dx * 4];
+      expect(rim.any((i) => pixels[i] > pixels[i + 2] + 25), col == 1);
     }
     await expectLater(image, matchesGoldenFile('goldens/map_route_turns.png'));
     image!.dispose();

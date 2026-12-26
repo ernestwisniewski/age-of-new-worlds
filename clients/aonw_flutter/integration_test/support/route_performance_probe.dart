@@ -119,6 +119,9 @@ MapRenderSnapshot _routeSnapshot(MapRenderSnapshot source) => MapRenderSnapshot(
   player: source.player,
   interaction: MapInteractionState(
     viewMode: source.interaction.viewMode,
+    selected: (col: 39, row: 0),
+    selectedUnitId: source.player.units.first.id,
+    moveTargeting: true,
     route: RoutePlanView(
       roadStepIndices: const [],
       stamp: source.player.stamp,

@@ -1099,7 +1099,7 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String get chooseHighlightedDestination =>
-      'Wybierz podświetlone pole docelowe.';
+      'Wybierz cel. Znaczniki pokazują zasięg w tej turze.';
 
   @override
   String get movingUnit => 'Przemieszczanie jednostki';

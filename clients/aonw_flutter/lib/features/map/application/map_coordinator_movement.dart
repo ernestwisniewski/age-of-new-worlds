@@ -1,18 +1,22 @@
 part of 'map_coordinator.dart';
 
 extension MapCoordinatorMovement on MapCoordinator {
-  Future<void> _confirmMove() async {
-    final current = _state;
-    if (current is! GameSessionReady ||
-        !_gameplayActive() ||
-        current.research.commandPending ||
-        current.diplomacy.commandPending ||
-        _interactionBusy(current.interaction)) {
-      return;
+  bool get canConfirmMove => _moveDecision != null;
+
+  (GameSessionReady, RoutePlanView)? get _moveDecision {
+    final current = _availableSelectionState();
+    if (current == null || readOnly || current.inspection != null) {
+      return null;
     }
-    final route = current.interaction.route;
-    final unitId = current.interaction.selectedUnitId;
-    if (route == null || unitId == null) return;
+    final route = current.interaction.currentRouteFor(current.recipient);
+    return route == null ? null : (current, route);
+  }
+
+  Future<void> _confirmMove() async {
+    final decision = _moveDecision;
+    if (decision == null) return;
+    final (current, route) = decision;
+    final unitId = route.unitId;
     final generation = ++_interactionGeneration;
     _setState(
       current.withInteraction(

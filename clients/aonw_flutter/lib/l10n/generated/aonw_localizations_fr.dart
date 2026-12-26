@@ -1108,7 +1108,7 @@ class AonwLocalizationsFr extends AonwLocalizations {
 
   @override
   String get chooseHighlightedDestination =>
-      'Choisissez une destination en surbrillance.';
+      'Choisissez une destination. Les marques indiquent les cases à portée ce tour-ci.';
 
   @override
   String get movingUnit => 'Déplacement de l’unité';

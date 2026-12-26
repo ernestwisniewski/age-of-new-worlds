@@ -1096,7 +1096,7 @@ class AonwLocalizationsEn extends AonwLocalizations {
 
   @override
   String get chooseHighlightedDestination =>
-      'Choose a highlighted destination.';
+      'Choose a destination. Markers show this turn’s range.';
 
   @override
   String get movingUnit => 'Moving unit';

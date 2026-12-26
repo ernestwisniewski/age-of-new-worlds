@@ -145,7 +145,7 @@ final class _SelectionDecisionActions extends StatelessWidget {
         mapCancel: mapCancel,
         onConfirm: controller.confirmCombat,
       ),
-      _SelectionDecision.movement => _move(context, enabled),
+      _SelectionDecision.movement => _move(context, controller.canConfirmMove),
     };
   }
 

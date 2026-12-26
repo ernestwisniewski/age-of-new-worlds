@@ -22,6 +22,7 @@ final class _SelectedUnitMovement extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (foundingActive ||
+        interaction.movementError != null ||
         interaction.combat != null ||
         interaction.attackTargeting != null) {
       return const SizedBox.shrink();
@@ -36,13 +37,50 @@ final class _SelectedUnitMovement extends StatelessWidget {
     final current = options;
     if (current == null) return const SizedBox.shrink();
     final points = _movementFormatter(l10n, current);
-    return Text(
-      l10n.routeSummary(
-        points(route.totalCostUnits),
-        points(route.remainingMovementUnits),
-      ),
+    final cost = l10n.routeSummary(
+      points(route.totalCostUnits),
+      points(route.remainingMovementUnits),
     );
+    if (!AonwHudFrame.reservesMenu(context)) return Text(cost);
+    return _routeDetails(l10n.moveTurnCost(route.estimatedTurns), cost);
   }
+
+  Widget _routeDetails(String turns, String cost) => Semantics(
+    liveRegion: true,
+    container: true,
+    child: Wrap(
+      spacing: AonwSpacing.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AonwSpacing.xs,
+          children: [
+            const AonwToolbarIcon(
+              AonwToolbarIconData.hourglass,
+              size: 16,
+              color: AonwMapStyle.gold,
+            ),
+            Flexible(
+              child: Text(
+                turns,
+                key: const ValueKey('route-turns'),
+                style: AonwTextStyles.commandLabel.copyWith(
+                  color: AonwMapStyle.gold,
+                ),
+              ),
+            ),
+          ],
+        ),
+        Text(
+          cost,
+          style: AonwTextStyles.commandLabel.copyWith(
+            color: AonwColorTokens.textSecondary,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 AonwToolbarButton _moveTargetingButton(

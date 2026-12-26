@@ -101,7 +101,25 @@ void main() {
       expect(ready.interaction.selectedUnitId, 'preview-commander');
       pending.complete(_moveRejected);
       await tester.pumpAndSettle();
+      expect(tester.widget<AonwButton>(confirm).onPressed, isNull);
+      final error = _key('movement-error');
+      expect(error, findsOneWidget);
+      expect(
+        tester.widget<Text>(error).data,
+        'That unit is no longer available to move.',
+      );
+      expect(find.textContaining('Route cost'), findsNothing);
+      expect(_key('cancel-map-decision').hitTestable(), findsOneWidget);
+      previousConfirm();
+      await tester.pumpAndSettle();
+      expect(fixture.movement.commands, hasLength(1));
+
+      fixture.controller.select((col: 1, row: 0));
+      await tester.pumpAndSettle();
+      expect(error, findsNothing);
+      expect(fixture.movement.commands, hasLength(1));
       expect(tester.widget<AonwButton>(confirm).onPressed, isNotNull);
+      expect(find.textContaining('Route cost'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

@@ -227,10 +227,9 @@ final class AonwWorld extends World implements FlameSceneSink {
   }
 
   void _syncRoute(MapStaticRenderCache cache, MapRenderSnapshot snapshot) {
-    final route = snapshot.interaction.route;
+    final route = snapshot.interaction.currentRouteFor(snapshot.player);
     if (snapshot.interaction.attackTargeting != null ||
-        (route != null &&
-            snapshot.player.controlledUnitById(route.unitId) == null)) {
+        (snapshot.interaction.route != null && route == null)) {
       routeLayer.clearLayer();
     } else {
       routeLayer.applyRoute(

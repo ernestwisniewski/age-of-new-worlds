@@ -108,8 +108,8 @@ void main() {
       route.render(canvas);
       expect(
         route.debugDashBuildCount,
-        initial + route.debugSegmentCount,
-        reason: 'target remains static and glow reuses the line dashes',
+        initial + route.debugCurrentTurnSegmentCount,
+        reason: 'only current-turn dashes move, with a shared glow path',
       );
       final beforeCulling = route.debugDashBuildCount;
       canvas.save();

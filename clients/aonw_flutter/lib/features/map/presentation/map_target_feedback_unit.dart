@@ -9,7 +9,7 @@ MapTargetFeedbackView? _workerSuggestion(
 ) {
   final automation = _currentAutomation(player, interaction);
   if (automation == null ||
-      !_canSuggestWorkerTarget(interaction) ||
+      !_canSuggestWorkerTarget(interaction, player) ||
       !map.contains(automation.target) ||
       player.fog.visibilityAt(automation.target) !=
           MapFogVisibilityView.visible) {
@@ -41,14 +41,17 @@ WorkerAutomationOptionView? _currentAutomation(
   return options.automation;
 }
 
-bool _canSuggestWorkerTarget(MapInteractionState interaction) =>
+bool _canSuggestWorkerTarget(
+  MapInteractionState interaction,
+  PlayerMapView player,
+) =>
     interaction.selectionCommandsReady &&
     !interaction.hasExclusiveOrder &&
+    (!interaction.moveTargeting || interaction.reachable == null) &&
+    interaction.movementError == null &&
     interaction.route == null &&
-    interaction.attackTargeting == null &&
+    !interaction.hasOtherTargetingMode(player) &&
     interaction.combat == null &&
-    interaction.city?.founderUnitId == null &&
-    interaction.city?.managementMode == null &&
     !interaction.researchFocused;
 
 extension _UnitTargetFeedback on _TargetFeedbackContext {
@@ -79,26 +82,34 @@ extension _UnitTargetFeedback on _TargetFeedbackContext {
           ? _attack(null)
           : _move(unitId);
     }
-    final route = interaction.route;
-    if (route?.target == coordinate && route?.unitId == unitId) {
-      return _move(unitId);
-    }
     return null;
   }
 
   MapTargetFeedbackView _move(String unitId) {
     const kind = MapTargetFeedbackKind.move;
-    final route = _currentRoute(unitId);
-    if (route != null) {
+    if (coordinate == interaction.selected) {
+      final failure = interaction.movementError;
+      if (failure != null) {
+        return feedback(
+          kind,
+          status: _blockedMoves.contains(failure.rejectionCode)
+              ? MapTargetFeedbackStatus.blocked
+              : MapTargetFeedbackStatus.informational,
+        );
+      }
+      if (interaction.movementPending) {
+        return feedback(kind, status: MapTargetFeedbackStatus.pending);
+      }
+    }
+    if (interaction.route?.target == coordinate) {
+      final route = interaction.currentRouteFor(player);
+      if (route == null) return feedback(kind);
       return feedback(
         kind,
-        status: _routeStatus,
+        status: MapTargetFeedbackStatus.available,
         costUnits: route.totalCostUnits,
         turns: route.estimatedTurns,
       );
-    }
-    if (interaction.movementPending && interaction.selected == coordinate) {
-      return feedback(kind, status: MapTargetFeedbackStatus.pending);
     }
     final tile = _currentReachable(unitId)?.tileAt(coordinate);
     return feedback(
@@ -108,36 +119,6 @@ extension _UnitTargetFeedback on _TargetFeedbackContext {
           : MapTargetFeedbackStatus.available,
       costUnits: tile?.costUnits,
     );
-  }
-
-  RoutePlanView? _currentRoute(String unitId) {
-    final route = interaction.route;
-    if (route == null || route.unitId != unitId || route.target != coordinate) {
-      return null;
-    }
-    return current(route.stamp) ? route : null;
-  }
-
-  ReachableView? _currentReachable(String unitId) {
-    final reachable = interaction.reachable;
-    if (reachable == null || reachable.unitId != unitId) return null;
-    if (!current(reachable.stamp) || !reachable.canRetainTargeting(player)) {
-      return null;
-    }
-    return reachable;
-  }
-
-  MapTargetFeedbackStatus get _routeStatus {
-    if (interaction.movementPending) return MapTargetFeedbackStatus.pending;
-    final rejection = interaction.movementError?.rejectionCode;
-    if (interaction.selected == coordinate &&
-        _blockedMoves.contains(rejection)) {
-      return MapTargetFeedbackStatus.blocked;
-    }
-    if (interaction.movementError != null) {
-      return MapTargetFeedbackStatus.informational;
-    }
-    return MapTargetFeedbackStatus.available;
   }
 
   MapTargetFeedbackView _attack(CombatState? combat) {

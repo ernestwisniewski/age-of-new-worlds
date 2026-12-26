@@ -102,16 +102,7 @@ extension MapCoordinatorTargeting on MapCoordinator {
 }
 
 bool _otherTargetingMode(GameSessionReady current) =>
-    current.interaction.city?.founderUnitId != null ||
-    current.interaction.city?.managementMode != null ||
-    current.interaction.worker?.actionsOpen == true ||
-    _combatDecisionActive(current.interaction) ||
-    current.interaction.attackTargeting != null ||
-    current.interaction.unitLogistics?.merchantSelection != null ||
-    current.recipient.pendingAction != null;
-
-bool _combatDecisionActive(MapInteractionState interaction) =>
-    interaction.combat != null && interaction.combat!.lastExecution == null;
+    current.interaction.hasOtherTargetingMode(current.recipient);
 
 bool _canStartMoveTargeting(GameSessionReady current) {
   final interaction = current.interaction;
@@ -124,7 +115,4 @@ bool _canStartMoveTargeting(GameSessionReady current) {
 }
 
 bool _sameMovementStamp(SessionStampView left, SessionStampView right) =>
-    left.revision == right.revision &&
-    left.stateDigest == right.stateDigest &&
-    left.mapHash == right.mapHash &&
-    left.rulesetHash == right.rulesetHash;
+    left.matches(right);

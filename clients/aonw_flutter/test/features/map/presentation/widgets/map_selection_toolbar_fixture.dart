@@ -67,6 +67,7 @@ final class SelectionToolbarFixture {
     this.selectedHealth,
     this.attack,
     this.unitName,
+    this.moveResult,
     this.workerJob,
     this.carriedArtifactId,
     this.artifacts = const [],
@@ -90,6 +91,7 @@ final class SelectionToolbarFixture {
   final (int, int)? selectedHealth;
   final UnitAttackOptionsView? attack;
   final String? unitName;
+  final MoveUnitResultView? moveResult;
   final WorkerJobView? workerJob;
   final String? carriedArtifactId;
   final List<WorldArtifactView> artifacts;
@@ -187,6 +189,7 @@ final class SelectionToolbarFixture {
           : _movement,
     ),
     routeResult: _route(),
+    moveResult: moveResult,
     cityInspection: testCityInspectionView(),
     workerOptionsResult: _workerOptions(),
     logisticsOptions: kind == VisibleUnitKind.scout ? _scoutOptions() : null,

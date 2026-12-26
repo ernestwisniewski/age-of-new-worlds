@@ -14,6 +14,8 @@ abstract final class MapPalette {
   static const routeBoundaryBorder = Color(0xB4000000);
   static const moveHoverGlow = Color(0x3CFFFFFF);
   static const moveHoverHalo = Color(0x1EFFFFFF);
+  static const moveTargetBacking = Color(0xA10A2734);
+  static const moveTargetTick = Color(0xDD88E6F2);
   static const attackTargetFill = Color(0x5AC0392B);
   static const attackTargetHatch = Color(0x825A2425);
   static const attackHoverFill = Color(0x3CC0392B);

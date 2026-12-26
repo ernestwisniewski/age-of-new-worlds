@@ -74,7 +74,7 @@ MapActionPaletteView? buildMapActionPaletteView({
   if (interaction.worker?.actionsOpen ?? false) {
     return _buildWorkerPalette(interaction, player, l10n);
   }
-  return _buildMovePalette(interaction, l10n);
+  return _buildMovePalette(interaction, player, l10n);
 }
 
 MapWorkerActionPaletteView? _buildWorkerPalette(
@@ -144,9 +144,10 @@ String _workerConfirmLabel(String? previewedLabel, AonwLocalizations l10n) =>
 
 MapMovePreviewPillView? _buildMovePalette(
   MapInteractionState interaction,
+  PlayerMapView player,
   AonwLocalizations l10n,
 ) {
-  final route = interaction.route;
+  final route = interaction.currentRouteFor(player);
   if (route == null) return null;
   return MapMovePreviewPillView(
     coordinate: route.destination,

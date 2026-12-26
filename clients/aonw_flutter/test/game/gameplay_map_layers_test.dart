@@ -50,10 +50,15 @@ void main() {
             ],
           ),
           interaction: MapInteractionState(
-            selected: (col: 1, row: 0),
+            selected: (col: 2, row: 0),
             selectedUnitId: 'changing',
+            moveTargeting: true,
             reachable: testReachableView(unitId: 'changing'),
-            route: testRoutePlanView(unitId: 'changing'),
+            route: testRoutePlanView(
+              unitId: 'changing',
+              origin: (col: 1, row: 0),
+              target: (col: 2, row: 0),
+            ),
           ),
         ),
       );
@@ -127,8 +132,9 @@ void main() {
           scene,
           player: scene.player,
           interaction: MapInteractionState(
-            selected: (col: 0, row: 0),
+            selected: (col: 1, row: 0),
             selectedUnitId: 'preview-commander',
+            moveTargeting: true,
             route: testRoutePlanView(),
             movementPending: true,
           ),

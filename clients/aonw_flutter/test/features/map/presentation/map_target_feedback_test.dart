@@ -106,6 +106,11 @@ void main() {
         ),
       );
       expect(project(rejected)!.status, MapTargetFeedbackStatus.blocked);
+      expect(project(rejected)!.costUnits, isNull);
+      expect(project(rejected)!.turns, isNull);
+      final noRoute = project(rejected.copyWith(clearRoute: true))!;
+      expect(noRoute.status, MapTargetFeedbackStatus.blocked);
+      expect(noRoute.costUnits, isNull);
       expect(
         project(rejected, cursor: (col: 1, row: 1))!.status,
         MapTargetFeedbackStatus.informational,
@@ -119,6 +124,8 @@ void main() {
         project(networkFailure)!.status,
         MapTargetFeedbackStatus.informational,
       );
+      expect(project(networkFailure)!.turns, isNull);
+      expect(project(networkFailure)!.costUnits, isNull);
       final staleFailure = route.copyWith(
         movementError: const MapMovementFailure.rejected(
           CommandRejectionCodeView.staleRevision,
@@ -130,6 +137,18 @@ void main() {
       );
     },
   );
+
+  test('a stale route suppresses the old cost and any reachable fallback', () {
+    final stale = moving.copyWith(
+      route: testRoutePlanView(stamp: testSessionStamp(revision: 1)),
+    );
+    final feedback = project(stale)!;
+    expect(feedback.status, MapTargetFeedbackStatus.informational);
+    expect(feedback.costUnits, isNull);
+    expect(feedback.turns, isNull);
+    final otherTarget = project(stale.copyWith(selected: (col: 2, row: 1)))!;
+    expect(otherTarget.coordinate, (col: 2, row: 1));
+  });
 
   test('attack availability requires a matching disclosed combat preview', () {
     expect(

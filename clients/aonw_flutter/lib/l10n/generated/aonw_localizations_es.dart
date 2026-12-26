@@ -1106,7 +1106,8 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
-  String get chooseHighlightedDestination => 'Elige un destino resaltado.';
+  String get chooseHighlightedDestination =>
+      'Elige un destino. Las marcas indican el alcance de este turno.';
 
   @override
   String get movingUnit => 'Moviendo la unidad';

@@ -13,6 +13,8 @@ import '../../../support/delayed_movement_session.dart';
 import '../../../support/map_test_fixture.dart';
 
 void main() {
+  _confirmationTests();
+
   test('only an existing cursor can stay open after spending movement', () {
     final player = testMapScene(units: [testVisibleUnit()]).player;
     final exhausted = testReachableView(availableMovementUnits: 0);
@@ -261,6 +263,129 @@ void main() {
   );
 }
 
+void _confirmationTests() {
+  const target = (col: 1, row: 0);
+
+  test(
+    'a route belongs to active targeting on the controlled unit and map',
+    () {
+      final unit = testVisibleUnit();
+      final player = testMapScene(units: [unit]).player;
+      final route = testRoutePlanView(unitId: unit.id, target: target);
+      final preview = MapInteractionState(
+        selected: target,
+        selectedUnitId: unit.id,
+        moveTargeting: true,
+        route: route,
+      );
+      expect(preview.currentRouteFor(player), same(route));
+      final inactive = preview.copyWith(moveTargeting: false);
+      expect(inactive.currentRouteFor(player), isNull);
+      final foreign = testMapScene(
+        units: [testVisibleUnit(ownerPlayerId: 'rival')],
+      ).player;
+      expect(preview.currentRouteFor(foreign), isNull);
+      final otherMap = testMapScene(contentHash: 'd' * 64, units: [unit]);
+      expect(preview.currentRouteFor(otherMap.player), isNull);
+    },
+  );
+
+  test(
+    'a rejected move needs a new preview before direct confirmation',
+    () async {
+      final movement = _Movement(rejectFirstMove: true);
+      final controller = await _select(_session(), movement: movement);
+      expect(controller.canConfirmMove, isFalse);
+      controller.select(target);
+      await pumpEventQueue();
+      expect(controller.canConfirmMove, isTrue);
+      controller.confirmMove();
+      expect(controller.canConfirmMove, isFalse);
+      controller.confirmMove();
+      await pumpEventQueue();
+
+      final rejected = controller.state;
+      expect(movement.commands, [target]);
+      expect(_interaction(controller).route?.target, target);
+      expect(
+        _interaction(controller).movementError?.rejectionCode,
+        CommandRejectionCodeView.moveTargetOccupied,
+      );
+      expect(controller.canConfirmMove, isFalse);
+      controller.confirmMove();
+      await pumpEventQueue();
+      expect(controller.state, same(rejected));
+      expect(movement.commands, [target]);
+
+      controller.select(target);
+      expect(controller.canConfirmMove, isFalse);
+      controller.confirmMove();
+      await pumpEventQueue();
+      expect(movement.previews, [target, target]);
+      expect(movement.commands, [target]);
+      expect(_interaction(controller).movementError, isNull);
+      expect(controller.canConfirmMove, isTrue);
+
+      controller.confirmMove();
+      await pumpEventQueue();
+      movement.refresh.complete(testReachableView(revision: 1));
+      await pumpEventQueue();
+      expect(movement.commands, [target, target]);
+      expect(controller.canConfirmMove, isFalse);
+      expect(_interaction(controller).route, isNull);
+      final ready = controller.state as GameSessionReady;
+      expect(ready.recipient.units.single.coordinate, target);
+      expect(ready.recipient.stamp.revision, 1);
+    },
+  );
+
+  for (final (reason, route) in [
+    ('another unit', testRoutePlanView(unitId: 'other-unit')),
+    ('another target', testRoutePlanView(target: (col: 2, row: 0))),
+    ('another revision', _routeWithStamp(testSessionStamp(revision: 1))),
+    (
+      'another state digest',
+      _routeWithStamp(testSessionStamp(stateDigest: 'd' * 64)),
+    ),
+  ]) {
+    test('a preview for $reason cannot move the selected unit', () async {
+      final movement = DelayedMovementSession();
+      final controller = await _select(_session(), movement: movement);
+      controller.select(target);
+      movement.requests.single.complete(route);
+      await pumpEventQueue();
+      final before = controller.state;
+      expect(controller.canConfirmMove, isFalse);
+      controller.confirmMove();
+      await pumpEventQueue();
+      expect(controller.state, same(before));
+
+      controller.select(target);
+      expect(movement.requests, hasLength(2));
+      movement.requests.last.complete(testRoutePlanView());
+      await pumpEventQueue();
+      expect(controller.canConfirmMove, isTrue);
+    });
+  }
+}
+
+RoutePlanView _routeWithStamp(SessionStampView stamp) {
+  final route = testRoutePlanView();
+  return RoutePlanView(
+    stamp: stamp,
+    unitId: route.unitId,
+    target: route.target,
+    destination: route.destination,
+    totalCostUnits: route.totalCostUnits,
+    availableMovementUnits: route.availableMovementUnits,
+    remainingMovementUnits: route.remainingMovementUnits,
+    estimatedTurns: route.estimatedTurns,
+    stepTurns: route.stepTurns,
+    steps: route.steps,
+    roadStepIndices: route.roadStepIndices,
+  );
+}
+
 FakeGameSession _session() => FakeGameSession.success(
   testMapScene(units: [testVisibleUnit()]),
   reachableResult: testReachableView(),
@@ -292,6 +417,11 @@ Future<void> _move(MapCoordinator controller) async {
 }
 
 final class _Movement implements MovementSessionPort {
+  _Movement({this.rejectFirstMove = false});
+
+  final bool rejectFirstMove;
+  final previews = <MapHexCoordinate>[];
+  final commands = <MapHexCoordinate>[];
   final revisions = <int>[];
   final refresh = Completer<ReachableView>();
   @override
@@ -308,21 +438,32 @@ final class _Movement implements MovementSessionPort {
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
-  }) async => testRoutePlanView();
+  }) async {
+    previews.add(target);
+    return testRoutePlanView(unitId: unitId, target: target);
+  }
 
   @override
   Future<MoveUnitResultView> moveUnit({
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
-  }) async => MoveUnitResultView.accepted(
-    player: PlayerMapView.preview(
-      actorPlayerId: 'preview-player',
-      stamp: testSessionStamp(revision: 1),
-      turn: 1,
-      pendingAction: null,
-      units: [testVisibleUnit(coordinate: target, movementUnits: 0)],
-    ),
-    execution: testMoveUnitExecutionView(),
-  );
+  }) async {
+    commands.add(target);
+    if (rejectFirstMove && commands.length == 1) {
+      return const MoveUnitResultView.rejected(
+        code: CommandRejectionCodeView.moveTargetOccupied,
+      );
+    }
+    return MoveUnitResultView.accepted(
+      player: PlayerMapView.preview(
+        actorPlayerId: 'preview-player',
+        stamp: testSessionStamp(revision: 1),
+        turn: 1,
+        pendingAction: null,
+        units: [testVisibleUnit(coordinate: target, movementUnits: 0)],
+      ),
+      execution: testMoveUnitExecutionView(),
+    );
+  }
 }

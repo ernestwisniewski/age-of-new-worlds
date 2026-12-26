@@ -29,12 +29,16 @@ MapRenderSnapshot routeAnimationSnapshot({
           ]
         : const [],
   );
+  final route = showRoute ? routeAnimationPlan(points, roads: roads) : null;
   return MapRenderSnapshot(
     map: scene.map,
     reference: scene.reference,
     player: scene.player,
     interaction: MapInteractionState(
-      route: showRoute ? routeAnimationPlan(points, roads: roads) : null,
+      selected: route?.target,
+      selectedUnitId: route?.unitId,
+      moveTargeting: showRoute,
+      route: route,
     ),
   );
 }

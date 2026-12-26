@@ -33,13 +33,8 @@ UnitActionOptionsView? _unitOptions(
   return _matchesPlayer(options.stamp, player) ? options : null;
 }
 
-bool _matchesPlayer(SessionStampView stamp, PlayerMapView player) {
-  final current = player.stamp;
-  return stamp.revision == current.revision &&
-      stamp.stateDigest == current.stateDigest &&
-      stamp.mapHash == current.mapHash &&
-      stamp.rulesetHash == current.rulesetHash;
-}
+bool _matchesPlayer(SessionStampView stamp, PlayerMapView player) =>
+    stamp.matches(player.stamp);
 
 String _movementLabel(AonwLocalizations l10n, UnitActionOptionsView? options) {
   if (options == null) return '—';
@@ -199,7 +194,9 @@ final class _SelectedWorkerControls extends StatelessWidget {
 }
 
 final class _MovementFeedback extends StatelessWidget {
-  const _MovementFeedback({required this.interaction});
+  const _MovementFeedback({required this.interaction, required this.player});
+
+  final PlayerMapView player;
 
   final MapInteractionState interaction;
 
@@ -214,15 +211,30 @@ final class _MovementFeedback extends StatelessWidget {
           const SizedBox(height: AonwSpacing.sm),
           AonwProgressIndicator(semanticLabel: l10n.movingUnit, compact: true),
         ],
-        if (interaction.movementError case final message?) ...[
+        if (_failure(l10n) case final message?) ...[
           const SizedBox(height: AonwSpacing.sm),
-          Text(
-            movementFailureMessage(l10n, message),
-            key: const ValueKey('movement-error'),
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              message,
+              key: const ValueKey('movement-error'),
+              style: AonwTextStyles.bodySmall.copyWith(
+                color: AonwMapStyle.dangerText,
+              ),
+            ),
           ),
         ],
       ],
     );
+  }
+
+  String? _failure(AonwLocalizations l10n) {
+    final error = interaction.movementError;
+    if (error != null) return movementFailureMessage(l10n, error);
+    if (interaction.route != null &&
+        interaction.currentRouteFor(player) == null) {
+      return l10n.moveRejectedStale;
+    }
+    return null;
   }
 }
