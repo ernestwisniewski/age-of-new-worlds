@@ -83,6 +83,41 @@ void main() {
     );
   }
 
+  for (final catalog in [false, true]) {
+    testWidgets(
+      'Escape closes the focused panel without a gamepad, catalog=$catalog',
+      (tester) async {
+        final h = await _Harness.mount(tester, gamepad: false);
+        await h.openIdle(tester);
+        if (catalog) {
+          await tester.tap(_production);
+          await tester.pumpAndSettle();
+        }
+        final close = find.byKey(
+          ValueKey(catalog ? 'close-production' : 'close-empire'),
+        );
+        final icon = tester.widget<IconButton>(close).icon;
+        final node = Focus.of(
+          tester.element(
+            find.descendant(of: close, matching: find.byWidget(icon)),
+          ),
+        );
+        node.requestFocus();
+        await tester.pumpAndSettle();
+        expect(node.hasPrimaryFocus, isTrue);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(close, findsNothing);
+        expect(h.ready.empireOverview, isNull);
+        if (catalog) {
+          expect(h.ready.interaction.city?.cityId, _cityId);
+          expect(h.ready.interaction.production?.catalogOpen, isFalse);
+        }
+        h.expectNoCommands();
+      },
+    );
+  }
+
   testWidgets('a city no longer in pending work cannot open the catalog', (
     tester,
   ) async {
@@ -130,6 +165,7 @@ final class _Harness {
     WidgetTester tester, {
     bool readOnly = false,
     bool manual = false,
+    bool gamepad = true,
   }) async {
     final scene = testMapScene(cols: 10, rows: 6, cities: [testCityView()]);
     final session = FakeGameSession.success(
@@ -165,10 +201,13 @@ final class _Harness {
     final settings = ClientSettingsController.ephemeral();
     addTearDown(settings.dispose);
     await settings.load();
-    if (manual) {
+    if (manual || !gamepad) {
       await settings.update(
         settings.settings.copyWith(
-          automation: const ClientAutomationSettings(advanceActions: false),
+          gamepad: settings.settings.gamepad.copyWith(enabled: gamepad),
+          automation: manual
+              ? const ClientAutomationSettings(advanceActions: false)
+              : settings.settings.automation,
         ),
       );
     }
