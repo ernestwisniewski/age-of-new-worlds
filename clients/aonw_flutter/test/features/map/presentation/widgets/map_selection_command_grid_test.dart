@@ -36,8 +36,8 @@ void main() {
         'Przypisz',
         'Droga',
         'Automat',
+        'Ufortyfikuj',
         'Pomiń',
-        'Lecz',
       ].indexed) {
         final item = _commands.at(index);
         expect(

@@ -6,8 +6,7 @@ part 'aonw_toolbar_icon_paths_actions.dart';
 part 'aonw_toolbar_icon_paths_information.dart';
 part 'aonw_toolbar_icon_paths_special.dart';
 
-/// The 24-pixel vector catalog used by the historical selection toolbar.
-/// Geometry is retained from flame_4x; no sprite atlas or font glyph is needed.
+/// Shared 24-pixel vectors for the map and selection toolbar.
 enum AonwToolbarIconData {
   activityLog(_activityLogPaths),
   help(_helpPaths),
@@ -38,6 +37,7 @@ enum AonwToolbarIconData {
   flag(_flagPaths, filled: true),
   workedHexes(_workedHexesPaths),
   attack(_attackPaths),
+  crossedSwords(_crossedSwordsPaths, strokeWidth: 1.8),
   army(_armyPaths, filled: true),
   heartPlus(_heartPlusPaths),
   checkCircle(_checkCirclePaths),

@@ -94,6 +94,7 @@ final class _SelectionContextLine extends StatelessWidget {
   const _SelectionContextLine({
     required this.title,
     required this.subtitle,
+    required this.orderStatus,
     required this.leading,
     required this.expanded,
     required this.compact,
@@ -103,6 +104,7 @@ final class _SelectionContextLine extends StatelessWidget {
 
   final String title;
   final String subtitle;
+  final String? orderStatus;
   final Widget? leading;
   final bool? expanded;
   final bool compact;
@@ -130,7 +132,11 @@ final class _SelectionContextLine extends StatelessWidget {
   }
 
   Widget _toggle(Widget child) => Tooltip(
-    message: [title, if (subtitle.isNotEmpty) subtitle].join('\n'),
+    message: [
+      title,
+      if (subtitle.isNotEmpty) subtitle,
+      ?orderStatus,
+    ].join('\n'),
     child: Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -184,6 +190,7 @@ final class _SelectionContextLine extends StatelessWidget {
   // below the title to leave room for enlarged text.
   bool _stackShortcuts(bool card, double width, double minimum, double scale) =>
       (card && width < 264 * scale) ||
+      (compact && orderStatus != null && width < minimum + 160 * scale) ||
       (expanded == null && width < 240) ||
       width < minimum + AonwSizes.minimumInteractive + 8;
 
@@ -199,7 +206,7 @@ final class _SelectionContextLine extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, bounds) => Row(
           children: [
-            if (leading != null && bounds.maxWidth >= extent + 60) ...[
+            if (_showPortrait(context, bounds.maxWidth, extent, card)) ...[
               SizedBox.square(dimension: extent, child: leading),
               SizedBox(width: card ? 10 : 8),
             ],
@@ -210,33 +217,81 @@ final class _SelectionContextLine extends StatelessWidget {
     ),
   );
 
-  Widget _summaryText(bool card, bool wrapTitle) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Text(
-        title,
-        key: const ValueKey('map-selection-summary'),
-        style: card
-            ? AonwMapStyle.title
-            : AonwMapStyle.title.copyWith(fontSize: 15),
-        maxLines: wrapTitle ? 2 : 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      if (subtitle.isNotEmpty)
-        Text(
-          subtitle,
-          key: const ValueKey('map-selection-subtitle'),
-          style: AonwTextStyles.commandLabel.copyWith(
-            color: AonwMapStyle.muted,
-            fontSize: card ? 14 : 12,
-            height: card ? 1.25 : 1.15,
-          ),
-          maxLines: card ? 2 : 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-    ],
+  bool _showPortrait(
+    BuildContext context,
+    double width,
+    double extent,
+    bool card,
+  ) {
+    if (leading == null) return false;
+    // Reserve room for two lines on cards and a single line in landscape.
+    final minimum = orderStatus == null
+        ? 60.0
+        : MediaQuery.textScalerOf(context).scale(14) * (card ? 9 : 12) + 10;
+    return width >= extent + minimum;
+  }
+
+  Widget _heading(bool card, bool wrapTitle) => Text(
+    title,
+    key: const ValueKey('map-selection-summary'),
+    style: card
+        ? AonwMapStyle.title
+        : AonwMapStyle.title.copyWith(fontSize: 15),
+    maxLines: wrapTitle ? 2 : 1,
+    overflow: TextOverflow.ellipsis,
   );
+
+  Widget _summaryText(bool card, bool wrapTitle) {
+    final heading = _heading(card, wrapTitle);
+    final status = _statusLabel(card);
+    final inline = !card && !compact && status != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (inline)
+          Row(
+            spacing: 6,
+            children: [
+              Expanded(child: heading),
+              Flexible(flex: 2, child: status),
+            ],
+          )
+        else
+          heading,
+        if (subtitle.isNotEmpty)
+          Text(
+            subtitle,
+            key: const ValueKey('map-selection-subtitle'),
+            style: AonwTextStyles.commandLabel.copyWith(
+              color: AonwMapStyle.muted,
+              fontSize: card ? 14 : 12,
+              height: card ? 1.25 : 1.15,
+            ),
+            maxLines: card ? 2 : 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        if (!inline) ?status,
+      ],
+    );
+  }
+
+  Widget? _statusLabel(bool card) {
+    final status = orderStatus;
+    if (status == null) return null;
+    final label = Text(
+      status,
+      key: const ValueKey('map-selection-order-status'),
+      style: AonwTextStyles.commandLabel.copyWith(
+        color: AonwMapStyle.gold,
+        fontSize: 14,
+        height: 1.15,
+      ),
+      maxLines: card ? 2 : 1,
+      overflow: TextOverflow.ellipsis,
+    );
+    return card ? label : FittedBox(fit: BoxFit.scaleDown, child: label);
+  }
 
   Widget _legacyLayout(BuildContext context, double extent) {
     final screen = MediaQuery.sizeOf(context);

@@ -3535,6 +3535,18 @@ abstract class AonwLocalizations {
   /// **'Move {movement}'**
   String unitSelectionMovementSubtitle(String movement);
 
+  /// Compact status for the current unit order on the map.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, healing{Healing · +1 HP/turn} skipped{Turn skipped} other{Order active}}'**
+  String unitOrderStatus(String kind);
+
+  /// Command explanation for a unit on the map.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, fortify{Hold position until cancelled.} recover{Hold position and recover 1 HP per turn until fully healed.} cancelFirst{Cancel the current order first.} noTarget{No targets in range.} waiting{Waiting for the current action to finish.} other{Order unavailable.}}'**
+  String unitOrderHint(String kind);
+
   /// Short captions for map selection commands. The tooltip provides details and availability.
   ///
   /// In en, this message translates to:

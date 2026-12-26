@@ -69,6 +69,7 @@ import 'map_selection_section.dart';
 part 'map_selection_decision_actions.dart';
 part 'map_selection_feature_controls.dart';
 part 'map_selection_movement_controls.dart';
+part 'map_selection_order_status.dart';
 part 'map_selection_toolbar.dart';
 part 'map_selection_unit_details.dart';
 part 'map_unit_details.dart';

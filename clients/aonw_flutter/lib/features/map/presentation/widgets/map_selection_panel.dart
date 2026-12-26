@@ -118,6 +118,7 @@ final class _MapSelectionPanel extends StatelessWidget {
       title: _title(context.aonwL10n),
       leading: _thumbnail(context),
       subtitle: _subtitle(context.aonwL10n),
+      orderStatus: _orderStatus(context),
       contextActions: _contextActions(context),
       toolbar: _toolbar(context),
       detailRequest: detailRequest,
@@ -159,6 +160,8 @@ final class _MapSelectionPanel extends StatelessWidget {
       if (interaction.attackTargeting != null)
         _AttackTargetingInstruction(
           selected: interaction.combat?.preview != null,
+          noTargets:
+              interaction.actionDeck?.options?.attack.targets.isEmpty == true,
         ),
       if (interaction.selectedUnitId != null) _unitControls(),
       _featureControls(),

@@ -3810,6 +3810,29 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String unitOrderStatus(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'healing': 'Healing · +1 HP/turn',
+      'skipped': 'Turn skipped',
+      'other': 'Order active',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String unitOrderHint(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'fortify': 'Hold position until cancelled.',
+      'recover': 'Hold position and recover 1 HP per turn until fully healed.',
+      'cancelFirst': 'Cancel the current order first.',
+      'noTarget': 'No targets in range.',
+      'waiting': 'Waiting for the current action to finish.',
+      'other': 'Order unavailable.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String selectionAction(String action) {
     String _temp0 = intl.Intl.selectLogic(action, {
       'production': 'Production',

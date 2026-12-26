@@ -37,6 +37,7 @@ final class AonwToolbarButton extends StatefulWidget {
     this.focusNode,
     this.color,
     this.badgeLabel,
+    this.iconOverlay,
     this.showLabel = false,
     this.filled = false,
     this.labelStyle = AonwTextStyles.actionLabel,
@@ -56,6 +57,7 @@ final class AonwToolbarButton extends StatefulWidget {
   final FocusNode? focusNode;
   final Color? color;
   final String? badgeLabel;
+  final Widget? iconOverlay;
   final bool showLabel;
   final bool filled;
   final TextStyle labelStyle;
@@ -185,12 +187,21 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
         ],
       );
 
-  Widget _withCaption(_ToolbarButtonStyle style, bool compact) {
+  Widget _icon(_ToolbarButtonStyle style, double size) {
     final icon = AonwToolbarIcon(
       widget.icon,
       color: style.foreground,
-      size: compact ? 20 : 23,
+      size: size,
     );
+    if (widget.iconOverlay == null) return icon;
+    return Stack(
+      alignment: Alignment.center,
+      children: [icon, widget.iconOverlay!],
+    );
+  }
+
+  Widget _withCaption(_ToolbarButtonStyle style, bool compact) {
+    final icon = _icon(style, compact ? 20 : 23);
     final text = FittedBox(
       fit: BoxFit.scaleDown,
       child: Text(
@@ -226,11 +237,7 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
   }
 
   Widget _mainContent(_ToolbarButtonStyle style) {
-    final icon = AonwToolbarIcon(
-      widget.icon,
-      color: style.foreground,
-      size: widget.information || widget.showLabel ? 20 : 28,
-    );
+    final icon = _icon(style, widget.information || widget.showLabel ? 20 : 28);
     if (!widget.showLabel) return icon;
     final label = Text(
       widget.label ?? widget.tooltip,

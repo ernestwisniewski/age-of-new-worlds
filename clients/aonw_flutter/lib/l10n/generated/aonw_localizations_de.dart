@@ -3928,6 +3928,31 @@ class AonwLocalizationsDe extends AonwLocalizations {
   }
 
   @override
+  String unitOrderStatus(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'healing': 'Heilung · +1 LP/Runde',
+      'skipped': 'Runde ausgesetzt',
+      'other': 'Auftrag aktiv',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String unitOrderHint(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'fortify':
+          'Die Einheit hält die Stellung, bis der Befehl aufgehoben wird.',
+      'recover':
+          'Die Einheit hält die Stellung und heilt jede Runde 1 LP bis zur vollen Gesundheit.',
+      'cancelFirst': 'Brich zuerst den aktuellen Befehl ab.',
+      'noTarget': 'Keine Ziele in Reichweite.',
+      'waiting': 'Warte, bis die laufende Aktion abgeschlossen ist.',
+      'other': 'Befehl nicht verfügbar.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String selectionAction(String action) {
     String _temp0 = intl.Intl.selectLogic(action, {
       'production': 'Produktion',

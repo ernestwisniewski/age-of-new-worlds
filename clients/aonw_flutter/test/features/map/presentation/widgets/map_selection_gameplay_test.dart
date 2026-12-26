@@ -5,6 +5,8 @@ import 'package:aonw_flutter/features/map/presentation/map_presentation_controll
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
+import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_view.dart';
+import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,6 +26,53 @@ SelectionToolbarFixture _warrior() => SelectionToolbarFixture(
 );
 
 void main() {
+  testWidgets(
+    'a warrior can enter attack mode without a target and leave without issuing an order',
+    (tester) async {
+      final fixture = SelectionToolbarFixture(ToolbarSelectionSample.soldier);
+      await fixture.pump(tester, hasMenu: true, textScale: 1);
+      final attack = find.byKey(const ValueKey('unit-attack-targeting'));
+      final button = tester.widget<AonwToolbarButton>(attack);
+      expect(button.icon, AonwToolbarIconData.crossedSwords);
+      expect(button.tooltip, contains('No targets in range.'));
+      await tester.tap(attack);
+      await tester.pumpAndSettle();
+      expect(find.text('No targets in range.'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('cancel-attack-targeting')));
+      await tester.pumpAndSettle();
+      expect(attack.hitTestable(), findsOneWidget);
+      expect(fixture.session.combatAttackCalls, 0);
+      expect(fixture.session.combatPreviewCalls, 0);
+    },
+  );
+
+  for (final locale in AonwLocalizations.supportedLocales) {
+    testWidgets('a wounded unit keeps the same fortify order in $locale', (
+      tester,
+    ) async {
+      final fixture = SelectionToolbarFixture(
+        ToolbarSelectionSample.soldier,
+        selectedHealth: (6, 10),
+      );
+      await fixture.pump(tester, hasMenu: true, locale: locale, textScale: 1);
+      final shield = find.byKey(const ValueKey(('unit-action', 'fortify')));
+      final button = tester.widget<AonwToolbarButton>(shield);
+      final l10n = tester.element(shield).aonwL10n;
+      expect(button.icon, AonwToolbarIconData.defense);
+      expect(button.label, l10n.unitActionLabel('fortify'));
+      expect(
+        find.descendant(of: shield, matching: find.byIcon(Icons.add_rounded)),
+        findsOneWidget,
+      );
+      expect(button.tooltip, contains(l10n.unitOrderHint('recover')));
+      expect(find.bySemanticsLabel(button.tooltip), findsOneWidget);
+      await tester.tap(shield);
+      await tester.pumpAndSettle();
+      expect(fixture.session.lastUnitAction, UnitActionKindView.fortify);
+      expect(fixture.session.unitActionCalls, 1);
+    });
+  }
+
   for (final visible in [false, true]) {
     testWidgets('selected health takes precedence with visible HP $visible', (
       tester,
@@ -34,12 +83,12 @@ void main() {
         selectedHealth: (7, 11),
       );
       await fixture.pump(tester, hasMenu: true, textScale: 1);
-      expect(find.text('Move 6/6 • HP 7/11'), findsOneWidget);
+      expect(find.text('Move 3/3 • HP 7/11'), findsOneWidget);
       expect(fixture.session.unitActionCalls, 0);
     });
   }
 
-  testWidgets('opening deck presents movement, attack, skip and fortify', (
+  testWidgets('opening deck presents movement, attack, fortify and skip', (
     tester,
   ) async {
     final fixture = _warrior();
@@ -59,11 +108,11 @@ void main() {
       const [
         ValueKey('unit-move-targeting'),
         ValueKey('unit-attack-targeting'),
-        ValueKey(('unit-action', 'skip')),
         ValueKey(('unit-action', 'fortify')),
+        ValueKey(('unit-action', 'skip')),
       ],
     );
-    for (final label in ['Move', 'Attack', 'Skip', 'Fortify']) {
+    for (final label in ['Move', 'Attack', 'Fortify', 'Skip']) {
       expect(
         find.descendant(of: strip, matching: find.text(label)),
         findsOneWidget,

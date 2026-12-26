@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_toolbar_button.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/read_model/pending_action_view.dart';
@@ -13,14 +14,16 @@ List<Widget> routineUnitToolbarButtons(
   bool enabled,
   ValueChanged<UnitActionKindView> onAction, {
   VoidCallback? onCancelActiveOrder,
+  bool mapHud = false,
 }) {
   if (options?.activeOrder case final order?) {
-    return [_activeOrderButton(l10n, order, enabled, onCancelActiveOrder)];
+    return [
+      _activeOrderButton(l10n, order, enabled, onCancelActiveOrder, mapHud),
+    ];
   }
-  return [
-    _skipButton(l10n, options, enabled, onAction),
-    _fortifyButton(l10n, options, enabled, onAction),
-  ];
+  final skip = _skipButton(l10n, options, enabled, onAction);
+  final fortify = _fortifyButton(l10n, options, enabled, onAction, mapHud);
+  return mapHud ? [fortify, skip] : [skip, fortify];
 }
 
 Widget _activeOrderButton(
@@ -28,6 +31,7 @@ Widget _activeOrderButton(
   ActiveUnitOrderView order,
   bool enabled,
   VoidCallback? onCancel,
+  bool mapHud,
 ) {
   final label = activeUnitOrderLabel(
     l10n,
@@ -39,10 +43,15 @@ Widget _activeOrderButton(
     label: label,
     tooltip: _withBlocker(l10n, label, order.cancellationRejectionCode?.name),
     icon: switch (order.kind) {
+      ActiveUnitOrderKindView.healing when mapHud =>
+        AonwToolbarIconData.defense,
       ActiveUnitOrderKindView.healing => AonwToolbarIconData.heartPlus,
       ActiveUnitOrderKindView.fortification => AonwToolbarIconData.defense,
       _ => AonwToolbarIconData.close,
     },
+    iconOverlay: mapHud && order.kind == ActiveUnitOrderKindView.healing
+        ? _recoveryMark
+        : null,
     selected: true,
     danger: true,
     showLabel: true,
@@ -79,23 +88,48 @@ Widget _skipButton(
   );
 }
 
+const _recoveryMark = Icon(
+  Icons.add_rounded,
+  color: AonwColorTokens.successLight,
+  size: 13,
+);
+
 Widget _fortifyButton(
   AonwLocalizations l10n,
   UnitActionOptionsView? options,
   bool enabled,
   ValueChanged<UnitActionKindView> onAction,
+  bool mapHud,
 ) {
   final healing = options?.canHeal ?? false;
-  final label = l10n.unitActionLabel(healing ? 'heal' : 'fortify');
+  final healLabel = healing && !mapHud;
+  final label = l10n.unitActionLabel(healLabel ? 'heal' : 'fortify');
+  final available = enabled && options?.canFortify == true;
   return AonwToolbarButton(
     key: const ValueKey(('unit-action', 'fortify')),
     label: label,
-    tooltip: _withBlocker(l10n, label, options?.fortifyRejectionCode?.name),
-    icon: healing ? AonwToolbarIconData.heartPlus : AonwToolbarIconData.defense,
-    onPressed: enabled && options?.canFortify == true
-        ? () => onAction(UnitActionKindView.fortify)
-        : null,
+    tooltip: _fortificationTooltip(l10n, label, options, mapHud, available),
+    icon: healLabel
+        ? AonwToolbarIconData.heartPlus
+        : AonwToolbarIconData.defense,
+    iconOverlay: mapHud && healing ? _recoveryMark : null,
+    onPressed: available ? () => onAction(UnitActionKindView.fortify) : null,
   );
+}
+
+String _fortificationTooltip(
+  AonwLocalizations l10n,
+  String label,
+  UnitActionOptionsView? options,
+  bool mapHud,
+  bool available,
+) {
+  final blocker = options?.fortifyRejectionCode?.name;
+  if (!mapHud || blocker != null) return _withBlocker(l10n, label, blocker);
+  final hint = available
+      ? l10n.unitOrderHint(options?.canHeal == true ? 'recover' : 'fortify')
+      : l10n.unitOrderHint('waiting');
+  return '$label · $hint';
 }
 
 String activeUnitOrderLabel(
