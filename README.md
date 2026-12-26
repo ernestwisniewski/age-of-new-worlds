@@ -1,5 +1,7 @@
 # Age of New Worlds
 
+![Ships approach a walled port beneath a blue flag bearing a golden flame.](docs/images/landfall.jpg)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Made with Rust](https://img.shields.io/badge/Made%20with-Rust-DEA584.svg?logo=rust&logoColor=black)](https://www.rust-lang.org/)
 [![Made with Flutter](https://img.shields.io/badge/Made%20with-Flutter-02569B.svg?logo=flutter&logoColor=white)](https://flutter.dev/)
@@ -8,7 +10,7 @@
 Age of New Worlds is an open-source, turn-based 4X strategy game on a hex map.
 The same Rust engine runs local and online matches.
 
-[Run the game](docs/README.md#run-the-game) · [Developer guides](docs/README.md#find-a-guide) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[Run the game](docs/README.md#run-the-game) · [Trace a move](docs/README.md#how-a-move-works) · [Developer guides](docs/README.md#find-a-guide) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Public Links
 
@@ -25,14 +27,33 @@ The same Rust engine runs local and online matches.
 
 ## Repository
 
+For a local match, Flutter runs Rust on the player's device. In an online
+match, Serverpod runs the same rules inside a database transaction.
+
+```mermaid
+flowchart TD
+  accTitle: Where Flutter runs the game rules
+  accDescr: Web and native local games use the local runtime. Online games use the server runtime through Serverpod. Both runtimes call the same Rust engine.
+  Browser["Flutter web"] --> Worker["Wasm worker"]
+  Native["Native Flutter"] -->|Local| Library["Native library"]
+  Native -->|Online| API["Serverpod"]
+  Worker --> Local["Local runtime"]
+  Library --> Local
+  API --> Host["Server runtime"]
+  Local --> Rules{{"Rust game rules"}}
+  Host --> Rules
+  classDef default fill:#F7EDD6,stroke:#B58A45,color:#132D42
+  style Rules fill:#122B42,stroke:#D6A652,color:#FFF1CF,stroke-width:2px
+```
+
 | Area | Purpose |
 | --- | --- |
-| `engine/` | Deterministic Rust engine, contracts, runtimes, projections, native adapters, and map tooling. |
-| `clients/aonw_flutter/` | Flutter and Flame client for local and online play. |
-| `clients/aonw_godot/` | Godot presentation client and Terrain3D map workbench. |
-| `packages/aonw_engine_client/` | Dart binding to the Rust local runtime. |
-| `packages/aonw_server_native/` | Native Rust boundary used by the Serverpod host. |
-| `packages/aonw_server_client/` | Generated Serverpod auth and game client. |
-| `server/` | Serverpod authentication, game transactions, recipient delivery, persistence, and public status. |
-| `content/` | Versioned logical maps and scenarios shared with Rust and Godot. |
-| `docs/` | Architecture, gameplay contracts, quality policy, and runbooks. |
+| [`engine/`](engine/README.md) | Deterministic Rust engine, contracts, runtimes, projections, native adapters and map tooling. |
+| [`clients/aonw_flutter/`](clients/aonw_flutter/README.md) | Flutter and Flame client for local and online play. |
+| [`clients/aonw_godot/`](clients/aonw_godot/README.md) | Godot presentation client and Terrain3D map workbench. |
+| [`packages/aonw_engine_client/`](packages/aonw_engine_client/README.md) | Dart binding to the Rust local runtime. |
+| [`packages/aonw_server_native/`](packages/aonw_server_native/README.md) | Native Rust boundary used by the Serverpod host. |
+| [`packages/aonw_server_client/`](packages/aonw_server_client/) | Generated Serverpod auth and game client. |
+| [`server/`](server/) | Serverpod authentication, [game transactions](docs/multiplayer-protocol.md#command-flow), delivery, persistence and public status. |
+| [`content/`](content/README.md) | Versioned maps and scenarios. |
+| [`docs/`](docs/README.md) | Architecture, gameplay contracts, quality policy and runbooks. |

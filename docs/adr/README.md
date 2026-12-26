@@ -1,5 +1,7 @@
 # Architecture decisions
 
+![A brass model of the solar system beside a drawing of its gears.](../images/orrery.jpg)
+
 An architecture decision record (ADR) explains a constraint and why it
 exists. All decisions below are accepted and implemented. Version numbers
 in a decision describe the contract at the time. See the [protocol guide](../multiplayer-protocol.md)

@@ -1,5 +1,7 @@
 # Game clients
 
+![Two scouts survey a river valley and a distant settlement at sunrise.](../docs/images/expedition.jpg)
+
 | Client | Use it for | Check |
 | --- | --- | --- |
 | [Flutter and Flame](aonw_flutter/README.md) | Native play, browser play and the multiplayer UI | `make flutter-client-check` |

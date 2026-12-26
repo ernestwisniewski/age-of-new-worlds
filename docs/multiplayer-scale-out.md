@@ -29,9 +29,10 @@ flowchart TB
   registry or canonical client replay is required.
 
 Row locking and the command ledger serialize concurrent mutations for one match.
-Different matches can execute concurrently on different instances. Retrying an
-accepted request with the same command id and payload returns its stored outcome;
-reusing the id for another payload is rejected.
+Different matches can execute concurrently on different instances. An instance
+can return the [stored outcome](multiplayer-protocol.md#command-flow) for a
+retry even if another instance handled the first request. Use a fresh command
+ID for every new action.
 
 ## Rolling deployment
 

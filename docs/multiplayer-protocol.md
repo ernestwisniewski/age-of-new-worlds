@@ -1,5 +1,7 @@
 # Multiplayer protocol
 
+![Signal fires connect watchtowers on opposite shores of a fjord.](images/beacons.jpg)
+
 [GameEndpoint](../server/lib/src/game/game_endpoint.dart) requires an authenticated
 Serverpod session. [Flutter](../clients/aonw_flutter/lib/features/multiplayer/infrastructure/)
 sends intent through the generated client. Serverpod checks membership and
@@ -35,15 +37,44 @@ content hashes before applying a fresh `resync`.
 
 ## Command flow
 
-1. `applyCommand` sends a player action. `submitTurn` handles turn submission.
-   The server locks the match and checks the caller, command ID and payload.
-2. An identical retry returns the saved result. Reusing an ID with a different
-   payload fails. A new command proceeds to Rust with the expected revision.
-3. Rust returns the outcome, game state, events and player views. Serverpod
-   checks the recipient set and writes the result, snapshots, activity,
-   event offsets and replay entries in one transaction.
-4. Only the caller's view goes back to the client. A failed transaction
-   publishes no partial update.
+`applyCommand` sends a player action. `submitTurn` handles turn submission.
+Both go through [`_submitTransaction`](../server/lib/src/game/service/game_match_service_commands.dart).
+Serverpod locks the running match and identifies the player before looking
+up the command in the [ledger](../server/lib/src/game/models/game_command_ledger.spy.yaml).
+
+```mermaid
+sequenceDiagram
+  accTitle: First command and retry
+  accDescr: In a running match, Serverpod sends new commands to Rust and reads committed results from PostgreSQL on retry.
+  participant C as Flutter
+  participant S as Serverpod
+  participant D as PostgreSQL
+  participant R as Rust
+  C->>S: Command and ID
+  S->>D: Lock match and check ledger
+  alt First submission
+    S->>R: State, player and command
+    R-->>S: Outcome and player views
+    S->>D: Commit changes and receipt
+  else Retry after commit
+    D-->>S: Stored receipt
+  end
+  S-->>C: Caller's result
+```
+
+**Use a fresh `clientCommandId` for each new action.** The lookup key is
+the match, player and command ID. The server returns a stored result
+without comparing the new payload to the original. On a retryable error,
+[Flutter](../clients/aonw_flutter/lib/features/multiplayer/infrastructure/serverpod_game_transport.dart)
+reconnects and resends the same request with the same ID. If the first
+transaction committed and the match is still running, the retry skips Rust.
+If the command ended the match, [the match status check](../server/lib/src/game/service/game_match_service_support.dart)
+returns `match_finished` before the ledger lookup.
+
+Serverpod checks the recipients and writes state, snapshots, activity,
+events, offsets, replay entries and the receipt in one transaction.
+Only the caller's view goes back to the client. A failed transaction
+publishes no partial update.
 
 The server owns [timeout deadlines](../server/lib/src/game/service/game_match_service_timeout.dart).
 Under the match lock, `prepare_turn_timeout` asks Rust which participants

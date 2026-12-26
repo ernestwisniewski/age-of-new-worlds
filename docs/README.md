@@ -1,9 +1,33 @@
 # Developer guide
 
+![A brass compass, quill and ink rest on a chart of the islands.](images/chart.jpg)
+
+[macOS setup](#macos-setup) · [Browser](web.md) · [Local multiplayer](#local-multiplayer) · [Find a guide](#find-a-guide) · [Trace a move](#how-a-move-works)
+
 ## Run the game
 
-Run commands from the repository root. For local play on macOS, install
-Git, Make, Python 3, Xcode and CocoaPods. Choose one way to set up the SDKs.
+For a first game, try **Single player** or **Hotseat** on macOS or in the
+[browser](web.md). Only [local multiplayer](#local-multiplayer) needs Docker.
+Run all `make` commands from the repository root.
+
+```mermaid
+flowchart TD
+  accTitle: Choose a Flutter launch command
+  accDescr: Run web-setup before run-web. On macOS, bootstrap first, then use flutter-client-run for offline play or local with Docker Compose and a configured .env for multiplayer.
+  Target["Flutter and Rust SDKs"] -->|Browser| Web["make web-setup"]
+  Target -->|macOS app| App["make bootstrap"]
+  Web --> Serve["make run-web"]
+  App -->|Single player or Hotseat| Play["make flutter-client-run"]
+  App -->|Local multiplayer| Setup["Docker + .env"]
+  Setup --> Online["make local"]
+  classDef default fill:#F7EDD6,stroke:#B58A45,color:#132D42
+  classDef launch fill:#122B42,stroke:#D6A652,color:#FFF1CF,stroke-width:2px
+  class Serve,Play,Online launch
+```
+
+### macOS setup
+
+Install Git, Make, Python 3, Xcode and CocoaPods. Choose one way to set up the SDKs.
 
 - **Apple Silicon** — `make bootstrap-start` installs the pinned SDKs under
   `.toolchains/` and runs the opening tests. Make finds them automatically.
@@ -25,7 +49,7 @@ the host.
 
 ## Other options
 
-- **Browser** — With Flutter, Rust and Python 3.10+, run `make web-setup`
+- **Browser** — With Flutter, Rust, rustup and Python 3.10+, run `make web-setup`
   once, then `make run-web`. Open <http://127.0.0.1:7357>.
   See [browser setup and tests](web.md).
 - **Map editor** — See [Godot and Terrain3D](../clients/aonw_godot/README.md)
@@ -66,15 +90,25 @@ Use `make local-start` for the server and accounts alone. Run
 
 ## How a move works
 
-1. Flutter asks which tiles a unit can reach. Rust returns the tiles and
-   costs for the current player and revision. Flame draws the preview.
-2. On confirmation, Rust checks the command against the current game state.
-   Local play uses the [Dart binding](../packages/aonw_engine_client/README.md).
-   Online, Serverpod authenticates the player and calls the
-   [Rust host](../packages/aonw_server_native/README.md) inside a transaction.
-3. Rust builds a separate view for each player. This **projection** hides
-   private orders and unseen units. The client applies the returned changes
-   and animates the move.
+Select a warrior and preview a distant tile. Cancel the preview, then
+repeat and confirm. Only the second attempt should send a move order.
+
+1. **Preview.** In [`EngineMovementGateway`](../clients/aonw_flutter/lib/features/map/infrastructure/engine_movement_gateway.dart),
+   `reachable` asks which tiles the unit can reach and `routePlan` asks
+   for a path. Flame draws the preview. Both queries leave the game unchanged.
+2. **Confirm.** `moveUnit` sends the unit ID, target hex and `expectedRevision`.
+   The [local runtime](../engine/crates/aonw_local_runtime/src/command_dispatch.rs)
+   and the [online host](../engine/crates/aonw_server_runtime/src/host.rs)
+   both call the [Rust movement rules](../engine/crates/aonw_engine/src/movement/transition.rs).
+   If only one mode fails, check the [Dart binding](../packages/aonw_engine_client/README.md)
+   for local play or the [Serverpod transaction](multiplayer-protocol.md#command-flow)
+   and [native host](../packages/aonw_server_native/README.md) for online play.
+3. **Display.** Rust builds a separate view for each player. This **projection**
+   hides private orders and unseen units. Flutter applies the changes and
+   Flame animates only the [steps visible to that player](game-design/movement-and-route-preview.md#animation).
+
+An accepted order can leave part of the route queued. [Run the partial move
+test](../engine/README.md#trace-a-partial-move) to see where the warrior stops.
 
 ## Release and operations
 
