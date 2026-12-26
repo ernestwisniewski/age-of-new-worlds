@@ -49,6 +49,15 @@ void researchTreeInteractionCases() {
         await tester.ensureVisible(action);
         await tester.pumpAndSettle();
         expect(tester.getSemantics(action).label, contains('Agriculture'));
+        expect(tester.getSize(action).height, greaterThanOrEqualTo(48));
+        final style = tester.widget<TextButton>(action).style!;
+        final ink = style.foregroundColor!.resolve({})!.computeLuminance();
+        final fill = style.backgroundColor!.resolve({})!.computeLuminance();
+        expect((fill + .05) / (ink + .05), greaterThanOrEqualTo(4.5));
+        expect(
+          style.textStyle!.resolve({})!.fontSize,
+          greaterThanOrEqualTo(14),
+        );
         await tester.tap(action);
         expect(commands, [TechnologyIdView.agriculture]);
         expect(
@@ -282,36 +291,47 @@ void _researchTreeBoardCases() {
     },
   );
 
-  testWidgets('a tree unlock can be inspected without selecting research', (
+  testWidgets('one tree inspection leads to every unlock without research', (
     tester,
   ) async {
     final commands = <TechnologyIdView>[];
     await tester.pumpWidget(_treeApp(_unlockOptions(), commands.add, scale: 1));
     await tester.tap(find.byKey(const ValueKey('research-view-mode')));
     await tester.pumpAndSettle();
-    final button = find.byKey(
-      const ValueKey((
-        'research-tree-unlock',
-        TechnologyIdView.agriculture,
-        TechnologyUnlockKindView.unit,
-        'warrior',
-      )),
+    final node = find.byKey(
+      const ValueKey(('research-tree-node', 'agriculture')),
     );
-    await tester.tap(button);
-    await tester.pumpAndSettle();
     expect(
-      tester
-          .widget<ResearchUnlockDetails>(find.byType(ResearchUnlockDetails))
-          .unlock
-          .target,
-      'warrior',
+      find.descendant(of: node, matching: find.byType(InkResponse)),
+      findsNothing,
     );
+    await tester.tap(node);
+    await tester.pumpAndSettle();
+    for (final unlock in _unlockSamples) {
+      final button = _unlockButton(unlock);
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      final focus = tester.widget<InkWell>(button).focusNode!;
+      expect(tester.getSize(button).height, greaterThanOrEqualTo(44));
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<ResearchUnlockDetails>(find.byType(ResearchUnlockDetails))
+            .unlock
+            .target,
+        unlock.target,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(focus.hasFocus, isTrue);
+    }
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
-    expect(tester.widget<InkResponse>(button).focusNode!.hasFocus, isTrue);
+    expect(node.hitTestable(), findsOneWidget);
     expect(
       tester.widget<ResearchTree>(find.byType(ResearchTree)).pathTarget,
-      isNull,
+      TechnologyIdView.agriculture,
     );
     expect(commands, isEmpty);
     expect(tester.takeException(), isNull);

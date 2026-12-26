@@ -24,6 +24,11 @@ opens from a recommendation, the tree or the catalog. Show effective cost,
 progress, requirements, unlocks, effects and possible boosts. Only a
 positive applied discount marks a boost as active.
 
+In the tree, each card shows progress and the estimated turns when known.
+Show a benefit for an available technology and the missing requirement for
+a locked one. Select the upper part of the card to inspect the technology
+and browse its unlocks. The separate **Research** button starts the project.
+
 Opening an unlock and returning restores focus. Closing the panel,
 changing views and sorting issue no commands. Only an explicit selection
 of an available technology starts research.
