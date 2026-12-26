@@ -46,7 +46,7 @@ final class _SelectionFeatureControls extends StatelessWidget {
       _combatPanel(),
       _cityPanel(),
       _artifactPanel(),
-      _MovementFeedback(interaction: interaction),
+      _MovementFeedback(interaction: interaction, player: player),
     ],
   );
 

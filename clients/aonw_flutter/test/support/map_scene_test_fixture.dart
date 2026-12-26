@@ -96,12 +96,13 @@ MapScene testMapScene({
 }
 
 RoutePlanView testRoutePlanView({
+  SessionStampView? stamp,
   String unitId = 'preview-commander',
   MapHexCoordinate origin = (col: 0, row: 0),
   MapHexCoordinate target = (col: 1, row: 0),
 }) => RoutePlanView(
   roadStepIndices: const [],
-  stamp: testSessionStamp(),
+  stamp: stamp ?? testSessionStamp(),
   unitId: unitId,
   target: target,
   destination: target,

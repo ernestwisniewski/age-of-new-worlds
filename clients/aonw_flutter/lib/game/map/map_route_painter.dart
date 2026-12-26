@@ -17,9 +17,19 @@ abstract final class _MapRoutePaints {
   static final _currentLinePaint = ui.Paint()
     ..color = MapPalette.route
     ..style = ui.PaintingStyle.stroke
-    ..strokeWidth = 2
+    ..strokeWidth = 2.6
     ..strokeCap = ui.StrokeCap.round
     ..strokeJoin = ui.StrokeJoin.round;
+  static final _futureBackingPaint = ui.Paint()
+    ..color = MapPalette.unitSurfaceDeep.withAlpha(145)
+    ..style = ui.PaintingStyle.stroke
+    ..strokeWidth = 4
+    ..strokeCap = ui.StrokeCap.round;
+  static final _futureLinePaint = ui.Paint()
+    ..color = MapPalette.route.withAlpha(185)
+    ..style = ui.PaintingStyle.stroke
+    ..strokeWidth = 2
+    ..strokeCap = ui.StrokeCap.round;
   static final _targetGlowPaint = ui.Paint()
     ..color = MapPalette.routeTargetGlow
     ..style = ui.PaintingStyle.stroke
@@ -38,10 +48,12 @@ abstract final class _MapRoutePaints {
     ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 2.4);
   static final _boundaryDotPaint = ui.Paint()
     ..color = MapPalette.routeBoundaryDot;
-  static final _boundaryBorderPaint = ui.Paint()
-    ..color = MapPalette.routeBoundaryBorder
+  static final _stopBackingPaint = ui.Paint()
+    ..color = MapPalette.unitSurfaceDeep;
+  static final _stopRingPaint = ui.Paint()
+    ..color = MapPalette.unitGoldLight
     ..style = ui.PaintingStyle.stroke
-    ..strokeWidth = 2;
+    ..strokeWidth = 1.8;
   static final _ghostPaint = ui.Paint()
     ..color = const ui.Color.fromARGB(220, 255, 255, 255)
     ..filterQuality = ui.FilterQuality.medium;
@@ -66,26 +78,33 @@ extension _MapRoutePainter on MapRouteLayerComponent {
     for (var index = 0; index < _segments.length; index++) {
       final segment = _segments[index];
       if (!segment.stroke.bounds.inflate(20).overlaps(clip)) continue;
-      final phase = segment.traversed
-          ? 0.0
-          : (_flowPhase + (index + 1) * 3.5) % 19;
-      final dashes = segment.stroke.dashes(phase);
-      if (segment.reachable) {
-        _paintDashes(canvas, dashes, _MapRoutePaints._currentGlowPaint);
-      }
-      _paintDashes(
-        canvas,
-        dashes,
-        segment.traversed
-            ? _MapRoutePaints._traversedLinePaint
-            : _MapRoutePaints._currentLinePaint,
-      );
+      _paintSegment(canvas, segment, index);
     }
     for (final (:center, :emphasized) in _boundaries) {
       _paintBoundary(canvas, center, emphasized: emphasized);
     }
     _paintGhost(canvas, clip);
     _paintDestination(canvas);
+  }
+
+  void _paintSegment(ui.Canvas canvas, _MapRouteSegment segment, int index) {
+    final stroke = segment.stroke;
+    if (segment.traversed) {
+      _paintDashes(
+        canvas,
+        stroke.dashes(0),
+        _MapRoutePaints._traversedLinePaint,
+      );
+    } else if (segment.reachable) {
+      final phase = (_flowPhase + (index + 1) * 3.5) % 19;
+      final dashes = stroke.dashes(phase);
+      _paintDashes(canvas, dashes, _MapRoutePaints._currentGlowPaint);
+      _paintDashes(canvas, dashes, _MapRoutePaints._currentLinePaint);
+    } else {
+      canvas
+        ..drawPath(stroke.futureDashes, _MapRoutePaints._futureBackingPaint)
+        ..drawPath(stroke.futureDashes, _MapRoutePaints._futureLinePaint);
+    }
   }
 
   void _paintGhost(ui.Canvas canvas, ui.Rect clip) {
@@ -135,15 +154,14 @@ void _paintBoundary(
   ui.Offset center, {
   required bool emphasized,
 }) {
-  final radius = emphasized ? 4.4 : 2.8;
-  canvas
-    ..drawCircle(
-      center,
-      emphasized ? 7.4 : 5.2,
-      _MapRoutePaints._boundaryHaloPaint,
-    )
-    ..drawCircle(center, radius, _MapRoutePaints._boundaryDotPaint);
   if (emphasized) {
-    canvas.drawCircle(center, radius, _MapRoutePaints._boundaryBorderPaint);
+    canvas
+      ..drawCircle(center, 7.4, _MapRoutePaints._stopBackingPaint)
+      ..drawCircle(center, 5.2, _MapRoutePaints._stopRingPaint)
+      ..drawCircle(center, 2.4, _MapRoutePaints._boundaryDotPaint);
+  } else {
+    canvas
+      ..drawCircle(center, 5.2, _MapRoutePaints._boundaryHaloPaint)
+      ..drawCircle(center, 2.8, _MapRoutePaints._boundaryDotPaint);
   }
 }

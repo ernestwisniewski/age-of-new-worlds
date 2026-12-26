@@ -17,6 +17,8 @@ import 'static_map_layers.dart';
 export '../../features/map/presentation/map_target_feedback.dart'
     show MapTargetFeedbackKind, MapTargetFeedbackStatus;
 
+part 'map_selection_move_markers.dart';
+
 final class MapSelectionLayerComponent extends Component with HasVisibility {
   MapSelectionLayerComponent() : super(priority: 60) {
     isVisible = false;
@@ -52,6 +54,8 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
   ui.Offset? _hoverCenter;
   MapTargetFeedbackView? _feedback;
   final _attackTargets = <MapHexCoordinate, ui.Path>{};
+  List<MapHexCoordinate> _moveTargets = const [];
+  ui.Path? _moveTicks;
   ui.Color? _actorColor;
   var _updateCount = 0;
   var _cursorUpdateCount = 0;
@@ -116,6 +120,9 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
   List<MapHexCoordinate> get debugAttackTargets =>
       List.unmodifiable(_attackTargets.keys);
 
+  @visibleForTesting
+  List<MapHexCoordinate> get debugMoveTargets => _moveTargets;
+
   void applySelection(
     MapStaticRenderCache cache,
     MapInteractionState interaction,
@@ -141,6 +148,12 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
     }
     _selectionPath = selected == null ? null : _boardPath(cache, selected);
     _syncAttackTargets(cache, interaction, player, map);
+    _moveTargets = projectMoveTargetCoordinates(
+      map: map,
+      player: player,
+      interaction: interaction,
+    );
+    _moveTicks = _moveTargetTicks(cache, _moveTargets);
     _syncHover();
     _updateCount += 1;
     _refreshVisibility();
@@ -175,6 +188,8 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
     _hoverCenter = null;
     _feedback = null;
     _attackTargets.clear();
+    _moveTargets = const [];
+    _moveTicks = null;
     isVisible = false;
   }
 
@@ -227,6 +242,7 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
     isVisible =
         _selectionPath != null ||
         _hoverPath != null ||
+        _moveTicks != null ||
         _attackTargets.isNotEmpty;
   }
 
@@ -237,6 +253,11 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
     canvas
       ..save()
       ..scale(1, _perspective);
+    if (_moveTicks case final ticks?) {
+      canvas
+        ..drawPath(ticks, _moveBacking)
+        ..drawPath(ticks, _moveAccent);
+    }
     for (final target in _attackTargets.values) {
       paintAttackTarget(canvas, target);
     }
@@ -251,6 +272,10 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
     final center = _hoverCenter;
     final feedback = _feedback;
     if (hover != null && center != null && feedback != null) {
+      if (feedback.kind == MapTargetFeedbackKind.move &&
+          feedback.status == MapTargetFeedbackStatus.blocked) {
+        _paintBlockedBacking(canvas, center);
+      }
       paintMapTargetFeedback(
         canvas,
         hover,

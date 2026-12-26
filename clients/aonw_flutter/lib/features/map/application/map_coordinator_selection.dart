@@ -110,7 +110,7 @@ extension MapCoordinatorSelection on MapCoordinator {
     final unitId = interaction.selectedUnitId;
     if (unitId == null || _otherTargetingMode(current)) return false;
 
-    if (_matchesMovePreview(current, unitId, next)) {
+    if (interaction.currentRouteFor(current.recipient)?.target == next) {
       confirmMove();
       return true;
     }
@@ -335,22 +335,6 @@ extension MapCoordinatorSelection on MapCoordinator {
           : _movementFailureState(ready, completion),
     );
   }
-}
-
-// A queued order is not a preview. Recompute rejected or stale previews.
-bool _matchesMovePreview(
-  GameSessionReady current,
-  String unitId,
-  MapHexCoordinate target,
-) {
-  final interaction = current.interaction;
-  final route = interaction.route;
-  return interaction.moveTargeting &&
-      route != null &&
-      route.unitId == unitId &&
-      route.target == target &&
-      interaction.movementError == null &&
-      _sameMovementStamp(route.stamp, current.recipient.stamp);
 }
 
 MapHexCoordinate? _selectableCoordinate(

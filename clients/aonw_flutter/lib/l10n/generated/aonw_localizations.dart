@@ -1621,7 +1621,7 @@ abstract class AonwLocalizations {
   /// No description provided for @chooseHighlightedDestination.
   ///
   /// In en, this message translates to:
-  /// **'Choose a highlighted destination.'**
+  /// **'Choose a destination. Markers show this turn’s range.'**
   String get chooseHighlightedDestination;
 
   /// No description provided for @movingUnit.

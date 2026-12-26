@@ -1,5 +1,7 @@
+import 'package:aonw_flutter/design_system/assets/sprite_animation_adjustments.dart';
 import 'package:aonw_flutter/design_system/widgets/aonw_toolbar_button.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_selection_action_strip.dart';
+import 'package:aonw_flutter/features/map/read_model/movement_view.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -11,6 +13,8 @@ import 'map_selection_toolbar_fixture.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
+    // Capture the same portrait crop both in isolation and after other cards.
+    await SpriteAnimationAdjustments.load();
     for (final font in [
       ('Cinzel', 'assets/fonts/Cinzel-VariableFont_wght.ttf'),
       ('Lato', 'assets/fonts/Lato-Regular.ttf'),
@@ -47,6 +51,52 @@ void main() {
       );
     });
   }
+
+  testWidgets('map order card replaces a rejected route with its reason', (
+    tester,
+  ) async {
+    final fixture = SelectionToolbarFixture(
+      ToolbarSelectionSample.soldier,
+      unitName: 'Warrior',
+      moveResult: const MoveUnitResultView.rejected(
+        code: CommandRejectionCodeView.movePathNotFound,
+      ),
+    );
+    await fixture.pump(
+      tester,
+      hasMenu: true,
+      locale: const Locale('pl'),
+      textScale: 1,
+    );
+    final dock = find.byKey(const ValueKey('selection-toolbar-golden'));
+    fixture.controller.select((col: 1, row: 0));
+    await tester.pumpAndSettle();
+    expect(fixture.controller.canConfirmMove, isTrue);
+    expect(find.text('1 tura'), findsOneWidget);
+    await expectLater(
+      dock,
+      matchesGoldenFile('goldens/order_card_route_phone_pl.png'),
+    );
+    await tester.tap(find.byKey(const ValueKey('confirm-move')));
+    await tester.pumpAndSettle();
+    expect(fixture.controller.canConfirmMove, isFalse);
+    expect(find.text('1 tura'), findsNothing);
+    expect(find.textContaining('Koszt trasy'), findsNothing);
+    expect(find.byKey(const ValueKey('movement-error')), findsOneWidget);
+    await expectLater(
+      dock,
+      matchesGoldenFile('goldens/order_card_rejected_phone_pl.png'),
+    );
+    await tester.tap(find.byKey(const ValueKey('cancel-map-decision')));
+    await tester.pumpAndSettle();
+    expect(fixture.ready.interaction.movementError, isNull);
+    expect(fixture.ready.interaction.route, isNull);
+    expect(
+      find.byKey(const ValueKey('unit-move-targeting')).hitTestable(),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   for (final active in [false, true]) {
     final state = active ? 'healing' : 'injured';

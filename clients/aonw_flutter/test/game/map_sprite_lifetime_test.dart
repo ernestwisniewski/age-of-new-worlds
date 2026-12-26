@@ -214,6 +214,8 @@ MapRenderSnapshot _snapshot() {
     player: scene.player,
     interaction: MapInteractionState(
       selectedUnitId: 'worker',
+      selected: (col: 1, row: 0),
+      moveTargeting: true,
       route: testRoutePlanView(unitId: 'worker'),
     ),
     actionPalette: MapWorkerActionPaletteView(

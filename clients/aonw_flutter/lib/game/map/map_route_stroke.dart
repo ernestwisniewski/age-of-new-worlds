@@ -10,6 +10,7 @@ final class _MapRouteStroke {
   final List<ui.PathMetric> metrics;
   double? _phase;
   List<ui.Path> _dashes = const [];
+  late final ui.Path futureDashes = _futureDashes();
   int buildCount = 0;
   double get length =>
       metrics.fold(0, (total, metric) => total + metric.length);
@@ -21,6 +22,22 @@ final class _MapRouteStroke {
     return _dashes = [
       for (final metric in metrics) ..._extractDashes(metric, phase),
     ];
+  }
+
+  // Future steps stay still. Centre the short marks in equal intervals so
+  // there is a gap at both ends of a segment, even on a tight bend.
+  ui.Path _futureDashes() {
+    buildCount++;
+    final path = ui.Path();
+    for (final metric in metrics) {
+      final count = math.max(1, (metric.length / 14).round());
+      final stride = metric.length / count;
+      for (var i = 0; i < count; i++) {
+        final dash = metric.extractPath((i + .3) * stride, (i + .7) * stride);
+        path.addPath(dash, ui.Offset.zero);
+      }
+    }
+    return path;
   }
 
   Iterable<ui.Path> _extractDashes(ui.PathMetric metric, double phase) sync* {

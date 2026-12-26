@@ -16,6 +16,7 @@ import '../read_model/player_map_view.dart';
 part 'map_target_feedback_attack.dart';
 part 'map_target_feedback_city.dart';
 part 'map_target_feedback_merchant.dart';
+part 'map_target_feedback_move.dart';
 part 'map_target_feedback_unit.dart';
 
 enum MapTargetFeedbackKind {
@@ -93,9 +94,7 @@ MapHexCoordinate? _previewCoordinate(MapInteractionState interaction) {
   }
   final worker = interaction.worker;
   if (worker?.actionsOpen == true) return worker?.options?.coordinate;
-  return interaction.combat?.defenderCoordinate ??
-      interaction.route?.target ??
-      interaction.selected;
+  return interaction.combat?.defenderCoordinate ?? interaction.selected;
 }
 
 final class _TargetFeedbackContext {
@@ -105,11 +104,7 @@ final class _TargetFeedbackContext {
   final MapInteractionState interaction;
   final MapHexCoordinate coordinate;
 
-  bool current(SessionStampView stamp) =>
-      stamp.revision == player.stamp.revision &&
-      stamp.stateDigest == player.stamp.stateDigest &&
-      stamp.mapHash == player.stamp.mapHash &&
-      stamp.rulesetHash == player.stamp.rulesetHash;
+  bool current(SessionStampView stamp) => stamp.matches(player.stamp);
 
   MapTargetFeedbackView feedback(
     MapTargetFeedbackKind kind, {

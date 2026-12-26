@@ -42,6 +42,8 @@ void main() {
       fixture.controller.select((col: 1, row: 0));
       await tester.pumpAndSettle();
       final l10n = lookupAonwLocalizations(locale);
+      expect(find.text(l10n.moveTurnCost(1)), findsOneWidget);
+      expect(find.text(l10n.routeSummary('2', '1')), findsOneWidget);
       _expectPair(tester, 'confirm-move', l10n.confirmMove);
       tester.view.physicalSize = const Size(568, 320);
       await tester.pumpAndSettle();

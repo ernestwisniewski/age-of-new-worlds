@@ -121,7 +121,7 @@ final class _MapSelectionPanel extends StatelessWidget {
       orderStatus: _orderStatus(context),
       contextActions: _contextActions(context),
       toolbar: _toolbar(context),
-      detailRequest: detailRequest,
+      detailRequest: interaction.movementError ?? detailRequest,
       actions: actions?.confirmation,
       headerAction: _decisionOwnsToolbar ? actions?.cancel : null,
       identity: selectionIdentity,
@@ -298,12 +298,8 @@ final class _MapSelectionPanel extends StatelessWidget {
   }
 
   UnitActionOptionsView? get _routeOptions {
-    final route = interaction.route;
     final selected = unit;
-    if (route == null ||
-        selected == null ||
-        route.unitId != selected.id ||
-        !_matchesPlayer(route.stamp, player)) {
+    if (selected == null || interaction.currentRouteFor(player) == null) {
       return null;
     }
     return _unitOptions(selected, player, interaction);

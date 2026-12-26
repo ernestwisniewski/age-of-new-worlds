@@ -99,7 +99,9 @@ void main() {
       await game.ready();
 
       expect(game.world.selectionLayer.debugSelectionBounds, isNull);
-      expect(game.world.selectionLayer.isVisible, isFalse);
+      final moves = game.world.selectionLayer.debugMoveTargets;
+      expect(moves, [(col: 1, row: 0)]);
+      expect(game.world.selectionLayer.isVisible, isTrue);
 
       game.replaceCursor((col: 1, row: 0));
       expect(
@@ -108,6 +110,7 @@ void main() {
       );
 
       game.replaceCursor((col: 2, row: 0));
+      expect(game.world.selectionLayer.debugMoveTargets, same(moves));
       expect(
         game.world.selectionLayer.debugHoverIntent,
         MapTargetFeedbackKind.attack,
@@ -121,6 +124,7 @@ void main() {
       game.replaceScene(
         _snapshot(scene, interaction.copyWith(moveTargeting: false)),
       );
+      expect(game.world.selectionLayer.debugMoveTargets, isEmpty);
       expect(
         game.world.selectionLayer.debugHoverIntent,
         MapTargetFeedbackKind.inspect,
@@ -169,6 +173,7 @@ void main() {
       await game.ready();
       game.replaceCursor(null);
       expect(game.world.selectionLayer.debugSelectionBounds, isNull);
+      expect(game.world.selectionLayer.debugMoveTargets, isEmpty);
       expect(game.world.selectionLayer.isVisible, isTrue);
       expect(
         game.world.selectionLayer.debugHoverIntent,
@@ -219,6 +224,7 @@ void main() {
         game.world.selectionLayer.debugTargetFeedback!.status,
         MapTargetFeedbackStatus.blocked,
       );
+      expect(game.world.selectionLayer.debugMoveTargets, isEmpty);
       final player = targetFeedbackPlayer(
         scene.player,
         fog: MapFogView(
@@ -241,6 +247,7 @@ void main() {
         );
         expect(game.world.selectionLayer.debugTargetFeedback, isNull);
         expect(game.world.selectionLayer.debugSelectionBounds, isNull);
+        expect(game.world.selectionLayer.debugMoveTargets, isEmpty);
         expect(game.world.selectionLayer.isVisible, isFalse);
       }
     },
@@ -273,7 +280,12 @@ void main() {
       game.replaceScene(_snapshot(scene, selected));
       expect(layer.isVisible, isTrue);
 
-      final preview = selected.copyWith(route: testRoutePlanView(unitId: id));
+      final route = testRoutePlanView(unitId: id);
+      final preview = selected.copyWith(
+        selected: route.target,
+        moveTargeting: true,
+        route: route,
+      );
       game.replaceScene(_snapshot(storedRouteScene(owner: 'foreign'), preview));
       expect(layer.isVisible, isFalse);
       expect(layer.debugSegmentCount, 0);
@@ -338,6 +350,7 @@ void main() {
           MapInteractionState(
             selected: const (col: 3, row: 0),
             selectedUnitId: 'preview-commander',
+            moveTargeting: true,
             route: route,
           ),
         ),

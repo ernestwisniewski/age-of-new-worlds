@@ -15,10 +15,15 @@ import '../../../support/map_test_fixture.dart';
 void main() {
   test('the route label only shows the localized engine turn estimate', () {
     final route = testRoutePlanView();
-    final scene = testMapScene();
+    final scene = testMapScene(units: [testVisibleUnit()]);
 
     final view = buildMapActionPaletteView(
-      interaction: MapInteractionState(route: route),
+      interaction: MapInteractionState(
+        selectedUnitId: route.unitId,
+        selected: route.target,
+        moveTargeting: true,
+        route: route,
+      ),
       player: scene.player,
       l10n: AonwLocalizationsPl(),
     );
@@ -28,6 +33,39 @@ void main() {
     expect(move.label, '1 tura');
     expect(move.coordinate, route.destination);
     expect(move.warning, isFalse);
+  });
+
+  test('a stale, rejected or foreign route never shows a turn estimate', () {
+    final player = testMapScene(units: [testVisibleUnit()]).player;
+    final route = testRoutePlanView();
+    final selected = MapInteractionState(
+      selected: route.target,
+      selectedUnitId: route.unitId,
+      route: route,
+      moveTargeting: true,
+    );
+    for (final invalid in [
+      selected.copyWith(moveTargeting: false),
+      selected.copyWith(selected: (col: 1, row: 1)),
+      selected.copyWith(selectedUnitId: 'other'),
+      selected.copyWith(
+        route: testRoutePlanView(stamp: testSessionStamp(revision: 1)),
+      ),
+      selected.copyWith(
+        movementError: const MapMovementFailure(
+          MapMovementFailureViewCode.requestFailed,
+        ),
+      ),
+    ]) {
+      expect(
+        buildMapActionPaletteView(
+          interaction: invalid,
+          player: player,
+          l10n: AonwLocalizationsPl(),
+        ),
+        isNull,
+      );
+    }
   });
 
   test('worker palette takes priority and exposes only queried options', () {

@@ -186,9 +186,14 @@ MapRenderSnapshot _gameplaySnapshot(
 ) => MapRenderSnapshot(
   map: map,
   interaction: MapInteractionState(
-    selected: (col: 2, row: 1),
+    selected: (col: 3, row: 1),
     selectedUnitId: 'preview-commander',
-    reachable: testReachableView(
+    moveTargeting: true,
+    reachable: ReachableView(
+      stamp: starterMapGoldenStamp(map.contentHash),
+      unitId: 'preview-commander',
+      hasQueuedPath: false,
+      availableMovementUnits: 12,
       tiles: const [
         ReachableTileView(
           coordinate: (col: 2, row: 1),
@@ -208,6 +213,7 @@ MapRenderSnapshot _gameplaySnapshot(
       ],
     ),
     route: testRoutePlanView(
+      stamp: starterMapGoldenStamp(map.contentHash),
       origin: (col: 2, row: 1),
       target: (col: 3, row: 1),
     ),

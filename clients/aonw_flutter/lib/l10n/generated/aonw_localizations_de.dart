@@ -1111,7 +1111,8 @@ class AonwLocalizationsDe extends AonwLocalizations {
   }
 
   @override
-  String get chooseHighlightedDestination => 'Wähle ein hervorgehobenes Ziel.';
+  String get chooseHighlightedDestination =>
+      'Wähle ein Ziel. Die Markierungen zeigen die Reichweite in dieser Runde.';
 
   @override
   String get movingUnit => 'Einheit wird bewegt';

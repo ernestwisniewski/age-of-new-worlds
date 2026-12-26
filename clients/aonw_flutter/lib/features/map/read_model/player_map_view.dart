@@ -173,6 +173,12 @@ final class SessionStampView {
   final String stateDigest;
   final String mapHash;
   final String rulesetHash;
+
+  bool matches(SessionStampView other) =>
+      revision == other.revision &&
+      stateDigest == other.stateDigest &&
+      mapHash == other.mapHash &&
+      rulesetHash == other.rulesetHash;
 }
 
 final class PlayerMapView {

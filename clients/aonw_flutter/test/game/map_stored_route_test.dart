@@ -135,8 +135,22 @@ void main() {
     layer.update(1);
     expect(layer.debugActiveUpdateCount, 0);
     layer.applyViewport(layer.debugSegmentBounds(6).inflate(1));
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder);
+    layer.render(canvas);
+    final builds = layer.debugDashBuildCount;
+    final origin = layer.debugGhostPosition;
+    expect(builds, layer.debugSegmentCount + 1);
     layer.update(1);
+    layer.render(canvas);
+    recorder.endRecording().dispose();
     expect(layer.debugActiveUpdateCount, 1);
+    expect(layer.debugGhostPosition, isNot(origin));
+    expect(
+      layer.debugDashBuildCount,
+      builds,
+      reason: 'travelled and future legs remain static as the ghost moves',
+    );
     layer.setReducedMotion(true);
     layer.update(1);
     expect(layer.debugActiveUpdateCount, 1);
