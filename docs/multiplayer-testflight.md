@@ -65,10 +65,11 @@ Use two independent accounts on separate devices.
    recipient snapshots.
 3. Submit a command and verify the expected state revision and event offset on
    both devices.
-4. Retry the accepted command with the same id and verify that no duplicate
+4. Retry the accepted command with the same ID and verify that no duplicate
    event is stored or rendered.
-5. Reuse the command id with another payload and verify a deterministic
-   rejection.
+5. From the same account, reuse that ID with a different valid payload while
+   the match is running. Verify that the [original result](multiplayer-protocol.md#command-flow)
+   returns and the revision stays unchanged.
 6. Interrupt one request, return to the app, and verify `resync` convergence.
 7. Restart the API and repeat resync from both devices.
 8. Verify that neither account receives hidden units, commands, routes, or

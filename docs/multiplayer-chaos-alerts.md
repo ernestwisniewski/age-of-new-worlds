@@ -16,15 +16,17 @@ server smoke tests serially, and removes its container and volume. Run the
 
 ## Manual two-account checks
 
-- create a match with one account and join it with the other;
-- verify that `listMatches` exposes only matches in which the account
-  participates;
-- submit a command and verify that each account receives its own Rust-produced
-  projection;
-- retry the same command id and payload and verify that the stored outcome is
-  returned without a second event;
-- reuse the command id with a different payload and verify that it is rejected;
-- request `resync` from both accounts and verify monotonic offsets with no
+- Create a match with one account and join it with the other.
+- Verify that `listMatches` exposes only matches in which the account
+  participates.
+- Submit a command and verify that each account receives its own Rust-produced
+  projection.
+- Retry the same command ID and payload and verify that the stored outcome is
+  returned without a second event.
+- Reuse the same player's command ID in the running match with a different
+  valid payload. Verify that the [original result](multiplayer-protocol.md#command-flow)
+  returns without a new event.
+- Request `resync` from both accounts and verify monotonic offsets with no
   private opponent state leakage.
 
 ## Restart drill
