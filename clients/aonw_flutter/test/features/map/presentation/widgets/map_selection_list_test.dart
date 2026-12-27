@@ -126,7 +126,10 @@ Future<void> _checkPinnedHeader(
   final surface = tester.widget<DecoratedBox>(
     find.byKey(const ValueKey('map-selection-panel')),
   );
-  expect((surface.decoration as BoxDecoration).color, AonwMapStyle.surface);
+  expect(
+    (surface.decoration as BoxDecoration).color,
+    AonwMapStyle.surface.withAlpha(232),
+  );
   final button = find.byKey(ValueKey(close));
   final heading = find.byKey(ValueKey(header));
   final pinned = tester.getRect(heading);

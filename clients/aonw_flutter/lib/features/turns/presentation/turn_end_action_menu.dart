@@ -26,7 +26,7 @@ final class _EndTurnActionMenu extends StatelessWidget {
   static double width(bool compact, double scale) =>
       ((compact ? 42 : 50) * scale).clamp(48, double.infinity);
 
-  static double cardWidth(double scale) => (72 * scale).clamp(72, 108);
+  static double cardWidth(double scale) => (64 * scale).clamp(64, 88);
 
   int get _displayIndex =>
       currentIndex >= 0 && currentIndex < options.length ? currentIndex : 0;
@@ -39,7 +39,7 @@ final class _EndTurnActionMenu extends StatelessWidget {
       width: MapBottomDockLayout.of(context)?.card == true
           ? cardWidth(scale)
           : width(compact, scale),
-      height: 48,
+      height: AonwSizes.minimumInteractive,
       child: Material(
         type: MaterialType.transparency,
         child: PopupMenuButton<PendingTurnActionView>(
@@ -67,70 +67,64 @@ final class _EndTurnActionMenu extends StatelessWidget {
                 ),
               ),
           ],
-          child: MapBottomDockLayout.of(context)?.card == true
-              ? Center(
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      border: Border(
-                        left: BorderSide(color: AonwMapStyle.line),
-                      ),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 3,
-                    ),
-                    child: _progress(context),
-                  ),
-                )
-              : _surface(context),
+          child: _surface(context),
         ),
       ),
     ),
   );
 
-  Widget _surface(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: visual.gradient,
-      ),
-      borderRadius: const BorderRadius.horizontal(
-        right: Radius.circular(AonwRadii.button),
-      ),
-    ),
-    child: ClipRRect(
-      borderRadius: const BorderRadius.horizontal(
-        right: Radius.circular(AonwRadii.button),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (preview case final target?
-              when !AonwHudFrame.reservesMenu(context))
-            _TurnActionThumbnail(
-              target: target,
-              recipient: recipient,
-              compact: compact,
-              foreground: visual.foreground,
-              menu: true,
+  Widget _surface(BuildContext context) {
+    const corners = BorderRadius.horizontal(
+      right: Radius.circular(AonwRadii.button),
+    );
+    final surface = visual.surface.copyWith(borderRadius: corners);
+    if (AonwHudFrame.reservesMenu(context)) {
+      return Ink(
+        decoration: surface,
+        child: Center(
+          child: Container(
+            width: double.infinity,
+            decoration: const BoxDecoration(
+              border: Border(left: BorderSide(color: AonwMapStyle.line)),
             ),
-          Center(
-            child: Padding(
-              padding: EdgeInsets.only(
-                left: compact ? 4 : 5,
-                right: compact ? 3 : 4,
-              ),
-              child: _progress(context),
-            ),
+            padding: const EdgeInsets.all(AonwSpacing.xs),
+            child: _progress(context),
           ),
-        ],
+        ),
+      );
+    }
+    return DecoratedBox(
+      decoration: surface,
+      child: ClipRRect(
+        borderRadius: corners,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (preview case final target?)
+              _TurnActionThumbnail(
+                target: target,
+                recipient: recipient,
+                compact: compact,
+                foreground: visual.foreground,
+                menu: true,
+              ),
+            Center(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: compact ? 4 : 5,
+                  right: compact ? 3 : 4,
+                ),
+                child: _progress(context),
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _progress(BuildContext context) {
-    final card = MapBottomDockLayout.of(context)?.card == true;
+    final framed = AonwHudFrame.reservesMenu(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
@@ -144,18 +138,18 @@ final class _EndTurnActionMenu extends StatelessWidget {
               maxLines: 1,
               style: TextStyle(
                 fontFamily: AonwTypography.bodyFamily,
-                fontSize: card
-                    ? 15
+                fontSize: framed
+                    ? 13
                     : compact
                     ? 11
                     : 12,
                 fontWeight: FontWeight.w700,
                 height: 1,
-                color: card
+                color: framed
                     ? AonwColorTokens.textBright
                     : visual.foreground.withAlpha(230),
                 fontFeatures: AonwTypography.tabularFigures,
-                shadows: card
+                shadows: framed
                     ? null
                     : [
                         Shadow(
@@ -175,8 +169,8 @@ final class _EndTurnActionMenu extends StatelessWidget {
         const SizedBox(width: 2),
         AonwToolbarIcon(
           AonwToolbarIconData.chevronDown,
-          size: card
-              ? 16
+          size: framed
+              ? 14
               : compact
               ? 10
               : 12,

@@ -25,18 +25,17 @@ final class _SelectionContextSurface extends StatelessWidget {
         ],
       );
     }
+    final framed = AonwHudFrame.reservesMenu(context);
     return Align(
       widthFactor: 1,
       heightFactor: 1,
       child: DecoratedBox(
         key: const ValueKey('map-selection-context'),
-        decoration: AonwHudFrame.reservesMenu(context)
-            ? MapBottomDockLayout.cardDecoration()
+        decoration: framed
+            ? MapBottomDockLayout.cardDecoration(context)
             : _decoration(),
         child: Padding(
-          padding: compactCommand == null
-              ? const EdgeInsets.symmetric(horizontal: 10)
-              : const EdgeInsets.fromLTRB(8, 6, 6, 6),
+          padding: _padding(framed),
           child: Row(
             mainAxisSize: compactCommand == null
                 ? MainAxisSize.min
@@ -66,6 +65,14 @@ final class _SelectionContextSurface extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  EdgeInsets _padding(bool framed) {
+    if (compactCommand == null) {
+      return const EdgeInsets.symmetric(horizontal: 10);
+    }
+    final vertical = framed ? 4.0 : 6.0;
+    return EdgeInsets.fromLTRB(8, vertical, 6, vertical);
   }
 
   BoxDecoration _decoration() => BoxDecoration(
@@ -117,7 +124,8 @@ final class _SelectionContextLine extends StatelessWidget {
     final extent = 42 + ((scale - 1) * 18).clamp(0.0, 14.0);
     if (AonwHudFrame.reservesMenu(context)) {
       return LayoutBuilder(
-        builder: (context, bounds) => _header(context, bounds.maxWidth, extent),
+        builder: (context, bounds) =>
+            _header(context, bounds.maxWidth, extent - 4),
       );
     }
     return _toggle(
@@ -170,7 +178,7 @@ final class _SelectionContextLine extends StatelessWidget {
     if (stacked) {
       return Column(
         mainAxisSize: MainAxisSize.min,
-        spacing: 6,
+        spacing: 4,
         children: [summary, shortcuts],
       );
     }
@@ -208,7 +216,7 @@ final class _SelectionContextLine extends StatelessWidget {
           children: [
             if (_showPortrait(context, bounds.maxWidth, extent, card)) ...[
               SizedBox.square(dimension: extent, child: leading),
-              SizedBox(width: card ? 10 : 8),
+              const SizedBox(width: 8),
             ],
             Expanded(child: _summaryText(card, wrapTitle)),
           ],
@@ -240,9 +248,7 @@ final class _SelectionContextLine extends StatelessWidget {
   Widget _heading(bool card, bool wrapTitle) => Text(
     title,
     key: const ValueKey('map-selection-summary'),
-    style: card
-        ? AonwMapStyle.title
-        : AonwMapStyle.title.copyWith(fontSize: 15),
+    style: AonwMapStyle.title.copyWith(fontSize: card ? 16 : 15),
     maxLines: wrapTitle ? 2 : 1,
     overflow: TextOverflow.ellipsis,
   );

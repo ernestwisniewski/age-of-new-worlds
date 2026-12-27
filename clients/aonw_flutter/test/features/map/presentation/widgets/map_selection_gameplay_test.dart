@@ -128,7 +128,7 @@ void main() {
     for (var index = 0; index < 4; index++) {
       expect(
         tester.getRect(buttons.at(index)),
-        Rect.fromLTWH(26 + index * 86.5, summary.bottom + 8, 78.5, 64),
+        Rect.fromLTWH(22 + index * 87.5, summary.bottom + 4, 83.5, 52),
       );
     }
     expect(tester.widget<AonwToolbarButton>(buttons.at(1)).onPressed, isNull);

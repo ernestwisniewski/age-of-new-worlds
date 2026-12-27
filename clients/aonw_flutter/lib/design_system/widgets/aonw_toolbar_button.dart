@@ -201,7 +201,7 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
   }
 
   Widget _withCaption(_ToolbarButtonStyle style, bool compact) {
-    final icon = _icon(style, compact ? 20 : 23);
+    final icon = _icon(style, compact ? 20 : 21);
     final text = FittedBox(
       fit: BoxFit.scaleDown,
       child: Text(
@@ -227,7 +227,7 @@ final class _ToolbarButtonState extends State<AonwToolbarButton> {
             )
           : Column(
               mainAxisSize: MainAxisSize.min,
-              spacing: 4,
+              spacing: 2,
               children: [
                 icon,
                 Flexible(child: text),

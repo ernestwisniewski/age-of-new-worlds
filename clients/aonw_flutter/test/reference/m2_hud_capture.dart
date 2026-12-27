@@ -296,15 +296,18 @@ Future<void> _checkQuickOptions(
 
 void _checkOrders(WidgetTester tester, Size size) {
   final dock = tester.getRect(find.byKey(const ValueKey('map-bottom-dock')));
-  final width = (size.width - 24).clamp(0, 500).toDouble();
+  final width = (size.width - 24).clamp(0, 440).toDouble();
   expect(dock.width, width);
+  // The opening movement hint sits above the card and disappears on later turns.
+  final card = tester.getRect(find.byKey(const ValueKey('map-order-card')));
+  expect(dock.bottom - card.top, 169);
   expect(dock.center.dx, size.width / 2);
   expect(dock.bottom, size.height - 12);
   final title = tester.getRect(
     find.byKey(const ValueKey('map-selection-context')),
   );
   final next = tester.getRect(find.byKey(const ValueKey('end-turn')));
-  final buttonWidth = (width - 28 - 3 * 8) / 4;
+  final buttonWidth = (width - 20 - 3 * 4) / 4;
   for (final (index, key) in const [
     ValueKey('unit-move-targeting'),
     ValueKey('unit-attack-targeting'),
@@ -314,28 +317,30 @@ void _checkOrders(WidgetTester tester, Size size) {
     final button = tester.getRect(find.byKey(key));
     expect(
       button.left,
-      dock.left + 14 + index * (buttonWidth + 8),
+      dock.left + 10 + index * (buttonWidth + 4),
       reason: '$key',
     );
-    expect(button.size, Size(buttonWidth, 64));
-    expect(button.top, title.bottom + 8);
+    expect(button.size, Size(buttonWidth, 52));
+    expect(button.top, title.bottom + 4);
     expect(button.bottom, lessThan(next.top));
   }
 }
 
 void _checkResourceBar(WidgetTester tester, HudViewport screen) {
-  final width = screen == HudViewport.phone ? 366.0 : 600.0;
+  final width = screen == HudViewport.phone ? 366.0 : 488.0;
   final bar = tester.getRect(find.byKey(const ValueKey('map-resource-bar')));
-  expect(bar, Rect.fromLTWH(12, 12, width, 50));
+  expect(bar, Rect.fromLTWH(12, 12, width, 48));
+  final surface = find.byKey(const ValueKey('map-resource-surface'));
+  expect(tester.getRect(surface), Rect.fromLTWH(12, 16, width, 40));
   final menu = find.byKey(const ValueKey('open-settings'));
-  expect(tester.getRect(menu), const Rect.fromLTWH(12, 12, 50, 50));
+  expect(tester.getRect(menu), const Rect.fromLTWH(12, 12, 48, 48));
   expect(menu.hitTestable(at: const Alignment(0.9, 0)), findsOneWidget);
   var right = tester.getRect(menu).right;
   for (final kind in ['gold', 'science', 'stability', 'turn']) {
     final counter = find.byKey(ValueKey('resource-$kind'));
     final rect = tester.getRect(counter);
     expect(rect.center.dy, bar.center.dy, reason: kind);
-    expect(rect.height, greaterThanOrEqualTo(44));
+    expect(rect.shortestSide, greaterThanOrEqualTo(48));
     expect(rect.left, greaterThanOrEqualTo(right), reason: kind);
     expect(rect.right, lessThanOrEqualTo(bar.right + 0.01));
     expect(counter.hitTestable(), findsOneWidget, reason: kind);

@@ -2,7 +2,7 @@ part of 'turn_hud.dart';
 
 final class _EndTurnVisual {
   const _EndTurnVisual({
-    required this.gradient,
+    required this.surface,
     required this.border,
     required this.glow,
     required this.foreground,
@@ -11,7 +11,7 @@ final class _EndTurnVisual {
     required this.icon,
   });
 
-  final List<Color> gradient;
+  final BoxDecoration surface;
   final Color border;
   final Color glow;
   final Color foreground;
@@ -34,28 +34,23 @@ final class _EndTurnVisual {
     _EndTurnMode mode,
   ) {
     final l10n = context.aonwL10n;
+    final framed = AonwHudFrame.reservesMenu(context);
+    final card = MapBottomDockLayout.of(context)?.card == true;
     return switch (mode) {
       _EndTurnMode.waiting => _EndTurnVisual(
-        gradient: [
-          Color.lerp(
-            AonwColorTokens.surface.withAlpha(150),
-            Colors.white,
-            0.08,
-          )!,
-          AonwColorTokens.surface.withAlpha(150),
-        ],
-        border: const Color(0xFF555566).withAlpha(210),
-        glow: const Color(0xFF555566),
-        foreground: const Color(0xFF555566),
+        surface: const BoxDecoration(color: AonwMapStyle.surface),
+        border: AonwMapStyle.line,
+        glow: AonwMapStyle.line,
+        foreground: AonwMapStyle.muted,
         label: l10n.waitingTurnButtonLabel.toUpperCase(),
         tooltip: _waitingTooltip(l10n, action),
         icon: AonwToolbarIconData.hourglass,
       ),
       _EndTurnMode.ready => _EndTurnVisual(
-        gradient: const [Color(0xFFD2A856), Color(0xFFB68838)],
-        border: AonwColorTokens.copperDeep,
+        surface: _readySurface(card: card, framed: framed),
+        border: card ? AonwMapStyle.line : AonwColorTokens.copperDeep,
         glow: AonwColorTokens.copper,
-        foreground: AonwColorTokens.background,
+        foreground: card ? AonwMapStyle.gold : AonwColorTokens.background,
         label: action.turnMode == MatchTurnModeView.simultaneous
             ? l10n.submitTurn.toUpperCase()
             : l10n.endTurnButtonLabel.toUpperCase(),
@@ -63,14 +58,7 @@ final class _EndTurnVisual {
         icon: AonwToolbarIconData.checkCircle,
       ),
       _EndTurnMode.action => _EndTurnVisual(
-        gradient: [
-          Color.lerp(
-            AonwColorTokens.surface.withAlpha(222),
-            Colors.white,
-            0.08,
-          )!,
-          AonwColorTokens.surface.withAlpha(222),
-        ],
+        surface: _actionSurface(framed: framed),
         border: AonwColorTokens.brandLight.withAlpha(210),
         glow: AonwColorTokens.brandLight,
         foreground: AonwColorTokens.brandLight,
@@ -79,6 +67,33 @@ final class _EndTurnVisual {
         icon: AonwToolbarIconData.arrowRight,
       ),
     };
+  }
+
+  static BoxDecoration _readySurface({
+    required bool card,
+    required bool framed,
+  }) {
+    if (card) return const BoxDecoration(color: AonwMapStyle.subtle);
+    if (framed) return const BoxDecoration(color: AonwMapStyle.gold);
+    return const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [AonwColorTokens.brand, Color(0xFFB68838)],
+      ),
+    );
+  }
+
+  static BoxDecoration _actionSurface({required bool framed}) {
+    if (framed) return const BoxDecoration(color: AonwMapStyle.surface);
+    final base = AonwColorTokens.surface.withAlpha(222);
+    return BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color.lerp(base, Colors.white, 0.08)!, base],
+      ),
+    );
   }
 }
 

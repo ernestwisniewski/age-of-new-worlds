@@ -38,10 +38,22 @@ use left and right on the D-pad to move along the horizontal action bar.
 In the turn panel, move down to reach resources and victory progress before
 scrolling through the timeline.
 
-On a phone in portrait mode, keep the top bar and the order card 12 logical
-pixels inside the safe area. On wide screens, cap their widths at 600 and
-500 pixels respectively. Place the selected unit above its orders. A settler
-can start founding directly and reveal secondary orders with **More**.
+On desktop and portrait phones, keep the bars 12 logical pixels inside the
+safe area. The [resource bar](../../clients/aonw_flutter/lib/features/resources/presentation/resource_bar.dart)
+is at most 488 pixels wide. Its background is 40 pixels tall at normal text
+size and grows to 48 for large text. The menu and counters always have at
+least 48 × 48 pixels each. Below 240 pixels of usable width, the menu stays
+fixed while the counters scroll. Focus and selection have distinct outlines.
+
+The [order card](../../clients/aonw_flutter/lib/features/map/presentation/widgets/map_bottom_dock.dart)
+is at most 440 pixels wide. A warrior with four orders and a single-line
+turn action uses 169 pixels of height at normal text size. The first move
+hint appears above the card. On a 390-pixel phone, five city orders fit in
+one row and seven worker orders fit in two. With enlarged text, page through
+orders that do not fit. Keyboard and gamepad focus bring the selected order
+into view. Keep the turn command reachable below the orders.
+
+A settler can start founding directly and reveal secondary orders with **More**.
 In short landscape windows, keep the turn control beside the selection
 at normal text sizes. Give it a separate row when text exceeds 150%.
 Leave the movement hint in Help if the enlarged card needs the space

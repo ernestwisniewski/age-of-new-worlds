@@ -33,12 +33,10 @@ matches. Each player sees only the information in their own view of the game.
 - [x] **5. Dialog consistency** (`feature/ux-dialog-consistency`). Share
   [dialog controls](event-notifications-and-popups.md#dialog-controls)
   across diplomacy, trade, research and statistics.
-- [ ] **Desktop map controls**. Give the map more room by reducing the
-  visual weight of the top menu, resource strip and bottom toolbar for unit,
-  city and tile selections. Start with smaller icons, tighter spacing and
-  fewer heavy borders. Keep hit targets at least 48 × 48 logical pixels,
-  visible focus, tooltips and gamepad navigation. Check 1024 × 768,
-  1366 × 768 and 1440 × 900. Preserve the touch layout and check 200% text.
+- [x] **Desktop and mobile map controls** (`feature/ux-map-hud`). Keep the
+  [resource bar and selection cards](event-notifications-and-popups.md#map-controls)
+  compact for units, cities and tiles. Preserve touch targets, visible focus,
+  tooltips and gamepad navigation at normal and enlarged text sizes.
 - [ ] **4. Turn flow** (`feature/ux-turn-flow`). Prioritize decisions,
   advance to units awaiting orders, group routine notifications and
   summarize the completed turn.

@@ -153,18 +153,18 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
         Flexible(
           child: DecoratedBox(
             key: const ValueKey('map-order-card'),
-            decoration: MapBottomDockLayout.cardDecoration(joined: joined),
+            decoration: MapBottomDockLayout.cardDecoration(
+              context,
+              joined: joined,
+            ),
             child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                14,
-                widget.founding ? 16 : 8,
-                14,
-                joined ? 10 : 14,
-              ),
+              padding: widget.founding
+                  ? MapBottomDockLayout.cardPadding.copyWith(top: 10)
+                  : MapBottomDockLayout.cardPadding,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 8,
+                spacing: 4,
                 children: [
                   if (!widget.founding) _cardHeader(expanded),
                   ?_cardBody(expanded),

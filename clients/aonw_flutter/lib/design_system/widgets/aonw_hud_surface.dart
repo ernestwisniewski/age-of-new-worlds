@@ -202,13 +202,7 @@ ButtonStyle _railButtonStyle(Color color) {
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AonwRadii.panel),
     ),
-  ).copyWith(
-    side: WidgetStateProperty.resolveWith(
-      (states) => states.contains(WidgetState.focused)
-          ? const BorderSide(color: AonwColorTokens.textBright, width: 2)
-          : BorderSide.none,
-    ),
-  );
+  ).copyWith(side: AonwMapStyle.iconSide);
 }
 
 final class AonwHudTopFade extends StatelessWidget {

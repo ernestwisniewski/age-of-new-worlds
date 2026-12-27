@@ -73,7 +73,7 @@ final class _ContextToken extends StatelessWidget {
       excludeFromSemantics: true,
       child: Material(
         color: fullHud
-            ? AonwMapStyle.subtle
+            ? Colors.transparent
             : AonwColorTokens.surface.withAlpha(96),
         shape: fullHud ? _shortcutShape : _pill,
         child: InkWell(
@@ -92,7 +92,7 @@ final class _ContextToken extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AonwToolbarIcon(action.icon, color: AonwMapStyle.muted, size: 21),
+          AonwToolbarIcon(action.icon, color: AonwMapStyle.muted, size: 20),
           if (showLabel)
             Flexible(
               child: Padding(
@@ -131,9 +131,8 @@ final class _ContextToken extends StatelessWidget {
     ),
   );
 
-  static final _shortcutShape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(AonwRadii.panel),
-    side: const BorderSide(color: AonwMapStyle.line),
+  static const _shortcutShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(8)),
   );
 
   static final _pill = RoundedRectangleBorder(

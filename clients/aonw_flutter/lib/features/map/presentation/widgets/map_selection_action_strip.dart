@@ -79,12 +79,12 @@ final class _SelectionActionStripBodyState
     final large = MediaQuery.textScalerOf(context).scale(14) > 18;
     return Column(
       mainAxisSize: MainAxisSize.min,
-      spacing: 8,
+      spacing: 4,
       children: [
         Row(
           children: [
             Expanded(flex: 5, child: primary),
-            const SizedBox(width: 8),
+            const SizedBox(width: 4),
             Flexible(
               flex: large ? 2 : 3,
               child: Semantics(

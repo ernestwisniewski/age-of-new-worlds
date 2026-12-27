@@ -87,7 +87,7 @@ final class MapBottomDock extends StatelessWidget {
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: _sections(inline, card),
+            children: _sections(context, inline, card),
           ),
         ),
       ),
@@ -99,16 +99,16 @@ final class MapBottomDock extends StatelessWidget {
       selection != null &&
       MediaQuery.textScalerOf(context).scale(13) <= 19.5;
 
-  List<Widget> _sections(bool inline, bool card) => [
+  List<Widget> _sections(BuildContext context, bool inline, bool card) => [
     if (selection case final content?) Flexible(child: content),
     if (!inline && !card && selection != null && command != null)
       const SizedBox(height: AonwSpacing.sm),
     if (!inline && command != null)
       if (card)
         DecoratedBox(
-          decoration: MapBottomDockLayout.cardDecoration(footer: true),
+          decoration: MapBottomDockLayout.cardDecoration(context, footer: true),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+            padding: MapBottomDockLayout.footerPadding,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -154,7 +154,13 @@ final class MapBottomDockLayout extends InheritedWidget {
     super.key,
   });
 
-  static const cardMaxWidth = 500.0;
+  static const cardMaxWidth = 440.0;
+  static const _inset = 10.0;
+  static const cardPadding = EdgeInsets.symmetric(
+    horizontal: _inset,
+    vertical: 4,
+  );
+  static const footerPadding = EdgeInsets.fromLTRB(_inset, 0, _inset, 4);
 
   final bool shortLandscape;
   final Widget? compactCommand;
@@ -164,14 +170,15 @@ final class MapBottomDockLayout extends InheritedWidget {
   static MapBottomDockLayout? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<MapBottomDockLayout>();
 
-  static BoxDecoration cardDecoration({
+  static BoxDecoration cardDecoration(
+    BuildContext context, {
     bool footer = false,
     bool joined = false,
   }) {
-    const radius = Radius.circular(16);
-    const edge = BorderSide(color: AonwMapStyle.line);
+    const radius = Radius.circular(12);
+    final edge = AonwMapStyle.hudEdge(context);
     return BoxDecoration(
-      color: AonwMapStyle.surface,
+      color: AonwMapStyle.hudSurface(context),
       borderRadius: BorderRadius.vertical(
         top: footer ? Radius.zero : radius,
         bottom: joined ? Radius.zero : radius,

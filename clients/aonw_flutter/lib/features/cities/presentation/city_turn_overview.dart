@@ -31,9 +31,10 @@ final class CityTurnOverview extends StatelessWidget {
       final issue = economy?.growth.issue;
       // Reserve space for the order and any warning before a wrapped income row.
       final lines = issue == null ? 5 : 7;
-      final compact =
-          queue != null &&
-          bounds.maxHeight < MediaQuery.textScalerOf(context).scale(14) * lines;
+      // Include the line height, especially when enlarged text wraps on
+      // narrow phones. The production progress must precede extra income rows.
+      final lineHeight = MediaQuery.textScalerOf(context).scale(14) * 1.25;
+      final compact = queue != null && bounds.maxHeight < lineHeight * lines;
       final income = economy == null
           ? null
           : CityTurnIncome(economy: economy!, compact: compact);

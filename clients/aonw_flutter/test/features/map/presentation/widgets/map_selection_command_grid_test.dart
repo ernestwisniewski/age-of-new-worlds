@@ -4,6 +4,7 @@ import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../support/m2_board_fixture.dart';
 import 'map_selection_toolbar_fixture.dart';
 
 final _grid = find.byKey(const ValueKey('map-selection-action-scroll'));
@@ -17,6 +18,70 @@ final _move = find.byKey(const ValueKey('unit-move-targeting'));
 final _end = find.byKey(const ValueKey('end-turn'));
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(BoardFixture.fonts);
+
+  for (final size in const [
+    Size(390, 844),
+    Size(1024, 768),
+    Size(1366, 768),
+    Size(1440, 900),
+  ]) {
+    testWidgets(
+      'the warrior leaves the map clear above a short dock at $size',
+      (tester) async {
+        final fixture = SelectionToolbarFixture(
+          ToolbarSelectionSample.soldier,
+          canHeal: false,
+          unitName: 'Warrior',
+        );
+        await fixture.pump(tester, size: size, hasMenu: true, textScale: 1);
+        final dock = tester.getRect(
+          find.byKey(const ValueKey('map-bottom-dock')),
+        );
+        expect(dock.width, size.width == 390 ? 366 : 440);
+        expect(dock.height, 169);
+        expect(dock.center.dx, size.width / 2);
+        expect(dock.bottom, size.height - 12);
+        expect(_commands, findsNWidgets(4));
+        expect(_next, findsNothing);
+        for (final target in [
+          _move,
+          _end,
+          find.byKey(const ValueKey('toggle-selection-details')),
+          for (var i = 0; i < 2; i++)
+            find.byKey(ValueKey(('map-selection-context-token', i))),
+        ]) {
+          expect(target.hitTestable(), findsOneWidget);
+          expect(tester.getSize(target).shortestSide, greaterThanOrEqualTo(48));
+        }
+      },
+    );
+  }
+
+  testWidgets(
+    'enlarged desktop worker orders stay on two rows without paging',
+    (tester) async {
+      final fixture = SelectionToolbarFixture(ToolbarSelectionSample.worker);
+      await fixture.pump(
+        tester,
+        size: const Size(1024, 768),
+        hasMenu: true,
+        locale: const Locale('pl'),
+        textScale: 2,
+      );
+      expect(_commands.hitTestable(), findsNWidgets(7));
+      expect(_next, findsNothing);
+      expect(tester.getSize(_grid).height, 2 * 64 + 4);
+      expect(
+        tester.getBottomLeft(_grid).dy,
+        lessThan(tester.getTopLeft(_end).dy),
+      );
+      expect(_end.hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets(
     'a worker has two balanced rows with short captions and full hints',
     (tester) async {
@@ -45,7 +110,7 @@ void main() {
           findsOneWidget,
         );
         final rect = tester.getRect(item);
-        expect(rect.height, 64);
+        expect(rect.height, 52);
         expect(rect.width, greaterThanOrEqualTo(48));
         expect(rect.bottom, lessThan(tester.getTopLeft(_end).dy));
         rows.update(rect.top, (count) => count + 1, ifAbsent: () => 1);
@@ -66,6 +131,9 @@ void main() {
     (tester) async {
       final fixture = SelectionToolbarFixture(ToolbarSelectionSample.city);
       await fixture.pump(tester, hasMenu: true, textScale: 1);
+      expect(_commands.hitTestable(), findsNWidgets(5));
+      expect(tester.getSize(_grid).height, 52);
+      expect(_next, findsNothing);
       final first = tester.widget<AonwToolbarButton>(_commands.first);
       expect(first.key, const ValueKey('open-production'));
       expect(first.filled, isTrue);

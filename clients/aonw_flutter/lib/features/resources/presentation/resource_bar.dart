@@ -19,46 +19,76 @@ final class ResourceBar extends StatelessWidget {
   final Widget counters;
   final VoidCallback? onDismiss;
 
-  @override
-  Widget build(BuildContext context) => Container(
-    key: const ValueKey('map-resource-bar'),
-    height: 50,
-    constraints: const BoxConstraints(maxWidth: 600),
-    decoration: BoxDecoration(
-      color: AonwMapStyle.surface,
-      borderRadius: BorderRadius.circular(12),
-    ),
-    foregroundDecoration: BoxDecoration(
-      border: Border.all(color: AonwMapStyle.line),
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Row(
-      children: [
-        if (menu case final button?) ...[
-          SizedBox.square(
-            dimension: 50,
-            child: onDismiss == null
-                ? button
-                : GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: onDismiss,
-                    child: ExcludeFocus(child: IgnorePointer(child: button)),
-                  ),
-          ),
-          const ResourceBarDivider(),
-        ],
-        Expanded(child: counters),
-      ],
-    ),
+  static const _fontSize = 14.0;
+  static const _radius = BorderRadius.all(Radius.circular(8));
+
+  // Keep the entire row touchable even when the visible surface is slimmer.
+  static EdgeInsets _inset(BuildContext context) => EdgeInsets.symmetric(
+    vertical: MediaQuery.textScalerOf(context).scale(_fontSize) > 20 ? 0 : 4,
   );
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      key: const ValueKey('map-resource-bar'),
+      width: 488,
+      height: AonwSizes.minimumInteractive,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Padding(
+            padding: _inset(context),
+            child: DecoratedBox(
+              key: const ValueKey('map-resource-surface'),
+              decoration: BoxDecoration(
+                color: AonwMapStyle.hudSurface(context),
+                border: Border.fromBorderSide(AonwMapStyle.hudEdge(context)),
+                borderRadius: _radius,
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              if (menu case final button?) ...[
+                SizedBox.square(
+                  dimension: AonwSizes.minimumInteractive,
+                  child: onDismiss == null
+                      ? button
+                      : GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: onDismiss,
+                          child: ExcludeFocus(
+                            child: IgnorePointer(child: button),
+                          ),
+                        ),
+                ),
+                const ResourceBarDivider(),
+              ],
+              Expanded(child: counters),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 final class ResourceBarDivider extends StatelessWidget {
   const ResourceBarDivider({super.key});
   @override
-  Widget build(BuildContext context) => const SizedBox(
-    height: 24,
-    child: VerticalDivider(width: 8, thickness: 1, color: AonwMapStyle.line),
+  Widget build(BuildContext context) => SizedBox(
+    // Paint on the boundary without taking width away from either target.
+    width: 0,
+    height: 18,
+    child: OverflowBox(
+      minWidth: 1,
+      maxWidth: 1,
+      child: ColoredBox(
+        color: AonwMapStyle.muted.withAlpha(
+          MediaQuery.highContrastOf(context) ? 180 : 68,
+        ),
+      ),
+    ),
   );
 }
 
@@ -105,24 +135,48 @@ final class ResourceBarCounter extends StatelessWidget {
         message: description,
         excludeFromSemantics: true,
         child: Material(
-          color: active ? AonwMapStyle.subtle : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
+          type: MaterialType.transparency,
           child: InkWell(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: ResourceBar._radius,
             onTap: onPressed,
-            child: ExcludeSemantics(child: LayoutBuilder(builder: _content)),
+            child: Padding(
+              padding: ResourceBar._inset(context),
+              child: Builder(builder: _surface),
+            ),
           ),
         ),
       ),
     );
   }
 
+  Widget _surface(BuildContext context) {
+    final edge = Focus.of(context).hasFocus
+        ? AonwMapStyle.focusEdge
+        : active
+        ? const BorderSide(color: AonwMapStyle.gold)
+        : BorderSide.none;
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        border: Border.fromBorderSide(edge),
+        borderRadius: ResourceBar._radius,
+      ),
+      child: Ink(
+        decoration: BoxDecoration(
+          color: active ? AonwMapStyle.subtle : Colors.transparent,
+          borderRadius: ResourceBar._radius,
+        ),
+        child: ExcludeSemantics(child: LayoutBuilder(builder: _content)),
+      ),
+    );
+  }
+
   Widget _content(BuildContext context, BoxConstraints size) {
-    final scale = MediaQuery.textScalerOf(context).scale(16);
-    final stacked =
-        !_turn &&
-        (scale > 21 || value.length * scale * 0.6 + 26 > size.maxWidth);
-    final amount = _turn ? _turnLabel(context) : _amount(context);
+    final scale = MediaQuery.textScalerOf(context).scale(ResourceBar._fontSize);
+    final amount = _turn
+        ? (size.maxWidth < 64 ? value : _turnLabel(context))
+        : _amount(context);
+    final stacked = amount.length * scale * 0.6 + 20 > size.maxWidth;
     final number = Flexible(
       child: FittedBox(
         fit: BoxFit.scaleDown,
@@ -133,7 +187,8 @@ final class ResourceBarCounter extends StatelessWidget {
             color: _turn
                 ? AonwColorTokens.brandLight
                 : AonwColorTokens.textBright,
-            fontSize: 16,
+            fontSize: ResourceBar._fontSize,
+            fontFeatures: AonwTypography.tabularFigures,
             height: 1.05,
           ),
         ),
@@ -143,12 +198,8 @@ final class ResourceBarCounter extends StatelessWidget {
       child: Flex(
         mainAxisSize: MainAxisSize.min,
         direction: stacked ? Axis.vertical : Axis.horizontal,
-        spacing: stacked ? 1 : 5,
-        children: [
-          if (!_turn) _icon(stacked ? 16 : 20),
-          number,
-          if (_turn) _icon(16),
-        ],
+        spacing: stacked ? 1 : 4,
+        children: [if (!_turn) _icon(16), number, if (_turn) _icon(16)],
       ),
     );
   }
@@ -181,6 +232,12 @@ final class ResourceBarCounter extends StatelessWidget {
         size: size,
       );
     }
-    return ResourceIcon(kind: kind, size: size, color: color);
+    return ResourceIcon(
+      kind: kind,
+      size: size,
+      color: color == AonwColorTokens.danger
+          ? AonwColorTokens.dangerLight
+          : color,
+    );
   }
 }

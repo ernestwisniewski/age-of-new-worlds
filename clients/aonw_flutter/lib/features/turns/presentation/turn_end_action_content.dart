@@ -28,18 +28,10 @@ final class _EndTurnMainSurface extends StatelessWidget {
       duration: duration,
       curve: AonwMotion.stateChange,
       width: width,
-      constraints: const BoxConstraints(minHeight: 48),
-      decoration: BoxDecoration(
-        // In the game HUD only the main segment casts a shadow. The menu
-        // uses a translucent gradient over the map.
-        boxShadow: joined && AonwHudFrame.reservesMenu(context)
-            ? visual.shadows
-            : null,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: visual.gradient,
-        ),
+      constraints: const BoxConstraints(
+        minHeight: AonwSizes.minimumInteractive,
+      ),
+      decoration: visual.surface.copyWith(
         borderRadius: BorderRadius.horizontal(
           left: const Radius.circular(AonwRadii.button),
           right: Radius.circular(joined ? 0 : AonwRadii.button),
@@ -78,20 +70,17 @@ final class _EndTurnMainSurface extends StatelessWidget {
   Widget _cardLabel() => Container(
     alignment: Alignment.centerLeft,
     width: width,
-    constraints: const BoxConstraints(minHeight: 48),
-    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+    constraints: const BoxConstraints(minHeight: AonwSizes.minimumInteractive),
+    padding: const EdgeInsets.all(AonwSpacing.xs),
     child: Row(
       children: [
-        AonwToolbarIcon(visual.icon, size: 20, color: AonwMapStyle.gold),
-        const SizedBox(width: 8),
+        AonwToolbarIcon(visual.icon, size: 18, color: AonwMapStyle.gold),
+        const SizedBox(width: AonwSpacing.sm),
         Expanded(
           child: Text(
             visual.label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
             style: AonwTextStyles.commandLabel.copyWith(
-              fontSize: 16,
-              color: AonwColorTokens.brandLight,
+              color: visual.foreground,
               height: 1.15,
             ),
           ),

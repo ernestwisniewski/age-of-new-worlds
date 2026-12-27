@@ -77,19 +77,19 @@ final class _SelectionList extends StatelessWidget {
     final joined = MapBottomDockLayout.of(context)?.hasFooter == true;
     return DecoratedBox(
       key: const ValueKey('map-selection-panel'),
-      decoration: MapBottomDockLayout.cardDecoration(joined: joined),
+      decoration: MapBottomDockLayout.cardDecoration(context, joined: joined),
       child: Material(
         type: MaterialType.transparency,
         child: Padding(
           padding: compact
               ? const EdgeInsets.fromLTRB(10, 0, 10, 4)
-              : const EdgeInsets.fromLTRB(14, 8, 14, 10),
+              : MapBottomDockLayout.cardPadding,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               _header(live: true, compact: compact),
               const Divider(height: 1, color: AonwMapStyle.line),
-              SizedBox(height: compact ? 3 : 8),
+              const SizedBox(height: 4),
               Flexible(child: rows),
               if (footer != null) ...[const SizedBox(height: 4), footer!],
             ],

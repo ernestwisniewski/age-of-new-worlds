@@ -202,6 +202,23 @@ abstract final class AonwMapStyle {
   static const gold = Color(0xFFEDC779);
   static const dangerText = Color(0xFFFFC5B9);
   static const dangerEdge = Color(0xFFB3635C);
+
+  static Color hudSurface(BuildContext context) =>
+      MediaQuery.highContrastOf(context) ? surface : surface.withAlpha(232);
+
+  static BorderSide hudEdge(BuildContext context) => BorderSide(
+    color: muted.withAlpha(MediaQuery.highContrastOf(context) ? 180 : 44),
+  );
+
+  static const focusEdge = BorderSide(
+    color: AonwColorTokens.textBright,
+    width: 2,
+  );
+  static final iconSide = WidgetStateProperty.resolveWith(
+    (states) =>
+        states.contains(WidgetState.focused) ? focusEdge : BorderSide.none,
+  );
+
   static const title = TextStyle(
     color: AonwColorTokens.brandLight,
     fontFamily: AonwTypography.headingFamily,

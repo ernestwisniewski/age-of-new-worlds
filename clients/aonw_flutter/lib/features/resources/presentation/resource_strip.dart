@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
@@ -48,20 +50,35 @@ final class ResourceStrip extends StatelessWidget {
     );
   }
 
-  Widget _counters(BuildContext context) => Row(
-    children: [
-      for (final kind in const [
+  Widget _counters(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      const resources = [
         ResourcePopup.gold,
         ResourcePopup.science,
         ResourcePopup.stability,
-      ])
-        Expanded(flex: 5, child: _counter(kind, context)),
-      const ResourceBarDivider(),
-      Expanded(
-        flex: MediaQuery.sizeOf(context).width < 350 ? 6 : 8,
-        child: _counter(ResourcePopup.turn, context),
-      ),
-    ],
+      ];
+      final minimum = resources.length * AonwSizes.minimumInteractive;
+      final width = math.max(
+        constraints.maxWidth,
+        minimum + AonwSizes.minimumInteractive,
+      );
+      final row = Row(
+        children: [
+          for (final kind in resources)
+            Expanded(child: _counter(kind, context)),
+          const ResourceBarDivider(),
+          SizedBox(
+            width: math.min(width * 0.35, width - minimum),
+            child: _counter(ResourcePopup.turn, context),
+          ),
+        ],
+      );
+      if (width <= constraints.maxWidth) return row;
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SizedBox(width: width, child: row),
+      );
+    },
   );
 
   Widget _counter(ResourcePopup kind, BuildContext context) {

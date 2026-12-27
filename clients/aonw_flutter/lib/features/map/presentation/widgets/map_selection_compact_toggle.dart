@@ -16,7 +16,7 @@ final class _SelectionCompactCollapsed extends StatelessWidget {
     child: DecoratedBox(
       key: const ValueKey('map-compact-deck-collapsed'),
       decoration: AonwHudFrame.reservesMenu(context)
-          ? MapBottomDockLayout.cardDecoration()
+          ? MapBottomDockLayout.cardDecoration(context)
           : BoxDecoration(
               color: AonwColorTokens.background.withAlpha(224),
               borderRadius: BorderRadius.circular(8),

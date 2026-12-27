@@ -37,6 +37,7 @@ Widget turnActionButtonTestApp({
   String? primaryManualDecisionTooltip,
   List<PendingTurnActionView> targets = turnActionTestTargets,
   MatchTurnModeView turnMode = MatchTurnModeView.sequential,
+  Widget? selection,
   Widget Function(Widget child)? commandWrapper,
 }) {
   final recipient = PlayerMapView.preview(
@@ -63,6 +64,7 @@ Widget turnActionButtonTestApp({
           body: _wrappedCommand(
             commandWrapper,
             TurnPresentationOverlays(
+              selection: selection,
               turn:
                   turn ??
                   RecipientTurnView(

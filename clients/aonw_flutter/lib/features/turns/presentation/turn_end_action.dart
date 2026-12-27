@@ -193,19 +193,19 @@ final class _EndTurnActionState extends State<_EndTurnAction>
         mode == _EndTurnMode.action &&
         _options.isNotEmpty &&
         widget.onSelectTurnAction != null;
-    final compact =
-        MapBottomDockLayout.isShortLandscape(context) ||
-        MediaQuery.sizeOf(context).width < 360 ||
-        (136 + (showMenu ? 50 : 0)) * scale > constraints.maxWidth;
+    final compact = _isCompact(context, constraints.maxWidth, scale, showMenu);
     final visual = _EndTurnVisual.resolve(context, widget, mode);
     final card = MapBottomDockLayout.of(context)?.card == true;
+    final splitCard = card && showMenu;
     final width = card
         ? constraints.maxWidth -
               (showMenu ? _EndTurnActionMenu.cardWidth(scale) : 0)
         : _commandWidth(constraints.maxWidth, compact, scale, showMenu);
     final content = Row(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: splitCard
+          ? CrossAxisAlignment.stretch
+          : CrossAxisAlignment.start,
       children: [
         // The previous animated width can exceed the new dock on rotation.
         Flexible(child: _mainSegment(visual, compact, width, showMenu)),
@@ -223,36 +223,47 @@ final class _EndTurnActionState extends State<_EndTurnAction>
           ),
       ],
     );
-    return _commandFrame(visual, mode, content, showMenu, card);
+    return _commandFrame(visual, mode, content, splitCard: splitCard);
   }
+
+  bool _isCompact(
+    BuildContext context,
+    double available,
+    double scale,
+    bool showMenu,
+  ) =>
+      MapBottomDockLayout.isShortLandscape(context) ||
+      MediaQuery.sizeOf(context).width < 360 ||
+      (136 + (showMenu ? 50 : 0)) * scale > available;
 
   Widget _commandFrame(
     _EndTurnVisual visual,
     _EndTurnMode mode,
-    Widget content,
-    bool showMenu,
-    bool card,
-  ) {
+    Widget content, {
+    required bool splitCard,
+  }) {
+    if (splitCard) {
+      // When the label wraps, the menu should still use the full row height.
+      return DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: _focused ? Border.all(color: AonwMapStyle.gold) : null,
+        ),
+        child: IntrinsicHeight(child: content),
+      );
+    }
     return AnimatedOpacity(
       duration: _duration,
-      opacity: mode == _EndTurnMode.waiting ? 0.62 : 1,
-      child: card && showMenu
-          ? DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                border: _focused ? Border.all(color: AonwMapStyle.gold) : null,
-              ),
-              child: content,
-            )
-          : _EndTurnBorder(
-              visual: visual,
-              paintShadow:
-                  mode != _EndTurnMode.waiting &&
-                  !(showMenu && AonwHudFrame.reservesMenu(context)),
-              focused: _focused,
-              pulse: _pulse,
-              child: content,
-            ),
+      opacity: mode == _EndTurnMode.waiting ? 0.9 : 1,
+      child: _EndTurnBorder(
+        visual: visual,
+        paintShadow:
+            mode != _EndTurnMode.waiting && !AonwHudFrame.reservesMenu(context),
+        focused: _focused,
+        pulse: _pulse,
+        child: content,
+      ),
     );
   }
 
@@ -263,7 +274,9 @@ final class _EndTurnActionState extends State<_EndTurnAction>
     bool joined,
   ) {
     final menu = joined ? _EndTurnActionMenu.width(compact, scale) : 0.0;
-    final preferred = joined ? 184.0 : (compact ? 96.0 : 136.0);
+    final preferred = joined
+        ? (AonwHudFrame.reservesMenu(context) ? 168.0 : 184.0)
+        : (compact ? 96.0 : 136.0);
     return (preferred * scale).clamp(
       48.0,
       (available - menu).clamp(48.0, double.infinity),

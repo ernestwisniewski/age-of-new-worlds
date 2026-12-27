@@ -1,7 +1,9 @@
 part of 'map_selection_action_strip.dart';
 
-/// Balance commands across at most two rows. At large text sizes, or when
-/// sharing the dock with other controls, keep a single row and page by width.
+/// Use the same gap to fit commands and to snap a drag to a complete page.
+const _commandGap = 4.0;
+
+/// Balance commands across at most two rows and page when space runs out.
 final class _SelectionCommandGrid extends StatelessWidget {
   const _SelectionCommandGrid({required this.actions, required this.secondary});
 
@@ -14,12 +16,14 @@ final class _SelectionCommandGrid extends StatelessWidget {
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
     final compact = !card || secondary;
     final viewport = MediaQuery.sizeOf(context).height;
-    // Keep the first move hint and the commands below the map centre.
+    // Five city orders fit a 390px phone. Four enlarged orders still fit
+    // the desktop card, keeping the worker's seven actions on two rows.
+    final orderHeight = scale > 1.5 ? 64.0 : 52.0;
     final (width, height, rows) = switch (viewport) {
       _ when compact => (100.0, 48.0, 1),
-      < 640 when scale <= 1.25 => (60.0, 56.0, 1),
-      < 720 when scale > 1.25 => (74.0, 72.0, 1),
-      _ => (74.0, scale > 1.5 ? 72.0 : 64.0, 2),
+      < 640 when scale <= 1.25 => (60.0, orderHeight, 1),
+      < 720 when scale > 1.25 => (66.0, orderHeight, 1),
+      _ => (66.0, orderHeight, 2),
     };
     final minWidth = width * scale.clamp(1.0, 1.5);
     return AonwToolbarCaptions(
@@ -33,13 +37,13 @@ final class _SelectionCommandGrid extends StatelessWidget {
   }
 
   Widget _layout(double width, double minWidth, double height, int rows) {
-    final capacity = math.max(1, (width + 8) ~/ (minWidth + 8));
+    final capacity = _capacity(width, minWidth);
     if (actions.length <= capacity) return _row(actions, height);
     if (actions.length <= rows * capacity) {
       final split = (actions.length + 1) ~/ 2;
       return Column(
         mainAxisSize: MainAxisSize.min,
-        spacing: 8,
+        spacing: _commandGap,
         children: [
           _row(actions.take(split), height),
           _row(actions.skip(split), height),
@@ -56,12 +60,15 @@ final class _SelectionCommandGrid extends StatelessWidget {
   Widget _row(Iterable<Widget> items, double height) => SizedBox(
     height: height,
     child: Row(
-      spacing: 8,
+      spacing: _commandGap,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [for (final item in items) Expanded(child: item)],
     ),
   );
 }
+
+int _capacity(double width, double minWidth) =>
+    math.max(1, (width + _commandGap) ~/ (minWidth + _commandGap));
 
 final class _OverflowCommands extends StatefulWidget {
   const _OverflowCommands({
@@ -111,10 +118,9 @@ final class _OverflowCommandsState extends State<_OverflowCommands> {
         ? (first + .001).floor()
         : (first - .001).ceil();
     final offset =
-        (index * stride + (position.viewportDimension + 8) * direction).clamp(
-          0.0,
-          position.maxScrollExtent,
-        );
+        (index * stride +
+                (position.viewportDimension + _commandGap) * direction)
+            .clamp(0.0, position.maxScrollExtent);
     if (MediaQuery.disableAnimationsOf(context)) {
       _controller.jumpTo(offset);
     } else {
@@ -171,17 +177,16 @@ final class _OverflowCommandsState extends State<_OverflowCommands> {
   );
 
   double _stride(double width) {
-    final count = math.max(1, (width + 8) ~/ (widget.minWidth + 8));
-    return (width + 8) / count;
+    return (width + _commandGap) / _capacity(width, widget.minWidth);
   }
 
   Widget _scroll(double width) {
-    final cellWidth = _stride(width) - 8;
+    final cellWidth = _stride(width) - _commandGap;
     return SingleChildScrollView(
       controller: _controller,
       scrollDirection: Axis.horizontal,
       child: Row(
-        spacing: 8,
+        spacing: _commandGap,
         children: [
           for (final action in widget.actions)
             SizedBox(

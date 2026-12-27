@@ -54,11 +54,17 @@ void main() {
       final target = tester.getSemantics(button);
       expect(target.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
       expect(find.byTooltip('Game menu'), findsOneWidget);
-      expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
+      expect(
+        tester.getSize(find.byIcon(Icons.menu_rounded)),
+        const Size.square(22),
+      );
       expect(find.byKey(const ValueKey('map-menu')), findsNothing);
       expect(hit.left, padding.left + 12);
       expect(hit.top, padding.top + 12);
-      expect(hit.size, const Size.square(50));
+      expect(hit.size, const Size.square(48));
+      final side = tester.widget<IconButton>(button).style!.side!;
+      expect(side.resolve({}), BorderSide.none);
+      expect(side.resolve({WidgetState.focused})!.width, 2);
       await tester.tapAt(hit.topCenter + const Offset(0, 1));
       await tester.pumpAndSettle();
       final exit = find.byKey(const ValueKey('map-menu'));
