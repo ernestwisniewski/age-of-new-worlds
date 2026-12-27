@@ -20,6 +20,7 @@ final class EmpireOverviewOverlay extends StatelessWidget {
     required this.onUnit,
     required this.onCity,
     this.onProduction,
+    this.onResearch,
     this.stabilityActions,
     super.key,
   });
@@ -31,6 +32,7 @@ final class EmpireOverviewOverlay extends StatelessWidget {
   final ValueChanged<String> onUnit;
   final ValueChanged<String> onCity;
   final ValueChanged<String>? onProduction;
+  final VoidCallback? onResearch;
   final EmpireStabilityActions? stabilityActions;
 
   @override
@@ -77,6 +79,7 @@ final class EmpireOverviewOverlay extends StatelessWidget {
                 onUnit: onUnit,
                 onCity: onCity,
                 onProduction: onProduction,
+                onResearch: onResearch,
                 stabilityActions: stabilityActions,
               ),
             ),

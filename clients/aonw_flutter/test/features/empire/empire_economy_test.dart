@@ -16,6 +16,9 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/localized_test_app.dart';
 import '../../support/map_test_fixture.dart';
 import '../resources/presentation/resource_test_fixture.dart';
+import 'empire_stability_fixture.dart';
+
+part 'empire_priority_cases.dart';
 
 final _economy = find.byKey(const ValueKey(('empire-filter', 'economy')));
 final _sources = find.byKey(const ValueKey('empire-gold-sources'));
@@ -29,6 +32,7 @@ final _scroll = find
 final _cards = find.byType(EmpireCityRow);
 
 void main() {
+  _priorityCases();
   final frames = SpriteFrames.createScope();
   tearDownAll(frames.dispose);
   setUpAll(() async {
@@ -311,7 +315,23 @@ EmpireOverviewView _view(PlayerMapView player, bool healthy) {
   return EmpireOverviewView(
     stamp: base.stamp,
     units: base.units,
-    statistics: base.statistics,
+    statistics: EmpireStatisticsView(
+      units: base.statistics.units,
+      readyUnits: base.statistics.readyUnits,
+      orderedUnits: 0,
+      waitingUnits: 0,
+      cities: player.cities.length,
+      population: player.cities.fold(
+        0,
+        (total, city) => total + city.ownedDetails!.population,
+      ),
+      buildings: player.cities.length * 2,
+      territoryHexes: player.cities.length * 4,
+      producingCities: player.cities
+          .where((city) => healthy || city.id != 'idle')
+          .length,
+      storedArtifacts: 0,
+    ),
     cities: [
       for (final city in player.cities)
         EmpireCitySummaryView(
@@ -335,8 +355,9 @@ EmpireOverviewView _view(PlayerMapView player, bool healthy) {
   );
 }
 
-PlayerMapView _player({int treasury = 18, int cost = 32}) {
+PlayerMapView _player({int treasury = 18, int cost = 32, bool crisis = false}) {
   final base = resourcePlayerFixture(cities: _cities);
+  final war = crisis ? stabilityPlayer(cities: _cities) : null;
   return PlayerMapView(
     actorPlayerId: base.actorPlayerId,
     stamp: base.stamp,
@@ -346,9 +367,17 @@ PlayerMapView _player({int treasury = 18, int cost = 32}) {
     research: base.research,
     victory: base.victory,
     turnView: base.turnView,
-    diplomacy: base.diplomacy,
+    diplomacy: war?.diplomacy ?? base.diplomacy,
     cities: _cities,
     units: [
+      if (crisis)
+        testVisibleUnit(
+          id: 'foreign',
+          ownerPlayerId: 'other',
+          name: 'Enemy',
+          coordinate: (col: 2, row: 0),
+          threatenedHexes: const [(col: 2, row: 1), (col: 1, row: 2)],
+        ),
       for (var i = 0; i < 6; i++)
         testVisibleUnit(
           id: 'warrior-$i',
@@ -360,8 +389,8 @@ PlayerMapView _player({int treasury = 18, int cost = 32}) {
     economy: PlayerEconomyView(
       strategicResourceInventory: base.economy.strategicResourceInventory,
       gold: treasury,
-      warWeariness: 0,
-      stabilityNet: 0,
+      warWeariness: war?.economy.warWeariness ?? 0,
+      stabilityNet: war?.economy.stabilityNet ?? 0,
       strategicResourceShortages: const [MapResource.oil],
       strategicResourceStockpile: const [],
       strategicResourceOutput: const [],
@@ -393,7 +422,8 @@ PlayerMapView _player({int treasury = 18, int cost = 32}) {
             ),
           ],
         ),
-        stability: base.economy.forecast.stability,
+        stability:
+            war?.economy.forecast.stability ?? base.economy.forecast.stability,
       ),
     ),
   );

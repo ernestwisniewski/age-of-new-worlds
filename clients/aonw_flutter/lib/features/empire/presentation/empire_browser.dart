@@ -7,13 +7,17 @@ import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/empire_overview_view.dart';
+import 'empire_comparison_bar.dart';
 import 'empire_economy.dart';
 import 'empire_entity_groups.dart';
 import 'empire_entity_rows.dart';
+import 'empire_exposure.dart';
 import 'empire_stability.dart';
 import 'empire_stability_links.dart';
 import 'empire_statistics.dart';
 
+part 'empire_priorities.dart';
+part 'empire_priority_card.dart';
 part 'empire_shortcuts.dart';
 
 enum _UnitFilter {
@@ -80,6 +84,7 @@ final class EmpireBrowser extends StatefulWidget {
     required this.onUnit,
     required this.onCity,
     this.onProduction,
+    this.onResearch,
     this.stabilityActions,
     super.key,
   });
@@ -90,6 +95,7 @@ final class EmpireBrowser extends StatefulWidget {
   final ValueChanged<String> onUnit;
   final ValueChanged<String> onCity;
   final ValueChanged<String>? onProduction;
+  final VoidCallback? onResearch;
   final EmpireStabilityActions? stabilityActions;
 
   @override
@@ -101,6 +107,7 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
   var _unitFilter = _UnitFilter.all;
   var _sort = _CitySort.population;
   var _ascending = false;
+  var _allPriorities = false;
   final _search = TextEditingController();
   final _scroll = ScrollController();
   // Preserve expanded sections while scrolling, scoped to this player's panel.
@@ -149,6 +156,8 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
             )
           else if (_filter == _Filter.units)
             ..._unitList(context)
+          else if (_filter == _Filter.exposure)
+            ..._exposedTargets(context)
           else
             ..._overviewOrCities(context),
         ],
@@ -162,10 +171,20 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
       return _cityList(context, switch (_filter) {
         _Filter.idleCities => cities.where((city) => !city.producing),
         _Filter.noFood => cities.where((city) => city.noFoodDeposit),
+        _Filter.noOutput => cities.where((city) => city.orderWithoutOutput),
         _ => cities,
       });
     }
     return [
+      _Priorities(
+        view: widget.view,
+        player: widget.player,
+        onResearch: widget.onResearch,
+        expanded: _allPriorities,
+        onExpand: () => setState(() => _allPriorities = !_allPriorities),
+        onSelect: _select,
+      ),
+      const SizedBox(height: AonwSpacing.lg),
       EmpireStatistics(view: widget.view),
       const SizedBox(height: AonwSpacing.lg),
       if (cities.length > 1) _sortControl(context),

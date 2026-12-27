@@ -4135,6 +4135,34 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get commonCities => 'Steden';
 
   @override
+  String get empirePriorities => 'Prioriteiten';
+
+  @override
+  String get empireNoPriorities => 'Dit overzicht bevat geen dringende zaken.';
+
+  @override
+  String get empireMorePriorities => 'Meer prioriteiten';
+
+  @override
+  String get empireFewerPriorities => 'Minder tonen';
+
+  @override
+  String get empireExposure => 'Binnen vijandelijk bereik';
+
+  @override
+  String get empireExposureHint =>
+      'Deze velden liggen binnen het aanvalsbereik van zichtbare vijanden. Kies een stad of eenheid om die op de kaart te bekijken.';
+
+  @override
+  String get empireTreasuryNegative => 'Negatief schatkistsaldo';
+
+  @override
+  String get empireTreasuryRisk => 'Verwacht tekort binnen 3 beurten';
+
+  @override
+  String get empireResourceShortage => 'Grondstoffentekorten';
+
+  @override
   String get empireStatsTitle => 'Empire-status';
 
   @override

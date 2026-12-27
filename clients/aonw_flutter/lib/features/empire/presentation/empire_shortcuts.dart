@@ -4,6 +4,8 @@ enum _Filter {
   cities,
   idleCities,
   noFood,
+  noOutput,
+  exposure,
   units,
   readyUnits,
   economy,
@@ -82,13 +84,32 @@ final class _EmpireShortcuts extends StatelessWidget {
   }
 
   List<Widget> _quickFilters(BuildContext context) {
-    if (active == _Filter.economy || active == _Filter.stability) {
+    // On the overview the same destinations live in the priority list.
+    if (active == null ||
+        active == _Filter.economy ||
+        active == _Filter.stability) {
       return const [];
+    }
+    if (active == _Filter.exposure) {
+      return [
+        _shortcut(
+          context,
+          _Filter.exposure,
+          null,
+          AonwToolbarIconData.crossedSwords,
+        ),
+      ];
     }
     final idle = view.cities.where((city) => !city.producing).length;
     final noFood = view.cities.where((city) => city.noFoodDeposit).length;
-    final ready = view.statistics.readyUnits;
     return [
+      if (active == _Filter.noOutput)
+        _shortcut(
+          context,
+          _Filter.noOutput,
+          view.cities.where((city) => city.orderWithoutOutput).length,
+          AonwToolbarIconData.production,
+        ),
       if (idle > 0)
         _shortcut(
           context,
@@ -98,20 +119,22 @@ final class _EmpireShortcuts extends StatelessWidget {
         ),
       if (noFood > 0)
         _shortcut(context, _Filter.noFood, noFood, AonwToolbarIconData.growth),
-      if (ready > 0 && active == null)
-        _shortcut(context, _Filter.readyUnits, ready, AonwToolbarIconData.move),
     ];
   }
 
+  String _title(AonwLocalizations l10n, _Filter option) => switch (option) {
+    _Filter.cities => l10n.commonCities,
+    _Filter.units => l10n.unitsSection,
+    _Filter.economy => l10n.selectionAction('economy'),
+    _Filter.stability => l10n.resourceText('stability'),
+    _Filter.noFood => l10n.empireNoFoodDeposit,
+    _Filter.noOutput => l10n.empireNoProductionOutput,
+    _Filter.exposure => l10n.empireExposure,
+    _ => l10n.empireText(option.name),
+  };
+
   String _label(AonwLocalizations l10n, _Filter option, int? count) {
-    final title = switch (option) {
-      _Filter.cities => l10n.commonCities,
-      _Filter.units => l10n.unitsSection,
-      _Filter.economy => l10n.selectionAction('economy'),
-      _Filter.stability => l10n.resourceText('stability'),
-      _Filter.noFood => l10n.empireNoFoodDeposit,
-      _ => l10n.empireText(option.name),
-    };
+    final title = _title(l10n, option);
     if (count == null) return title;
     final number = NumberFormat.decimalPattern(l10n.localeName).format(count);
     final plus = option == _Filter.stability && count > 0 ? '+' : '';

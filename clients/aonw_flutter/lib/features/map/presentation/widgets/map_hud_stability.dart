@@ -1,23 +1,13 @@
 part of 'map_hud_panels.dart';
 
 extension _MapHudStability on _MapHudPanelsState {
-  EmpireStabilityActions? _stabilityActions(GameSessionState source) {
-    if (source is! GameSessionReady ||
-        !widget.controller.canFollowEmpireAdvice ||
-        !identical(source.recipient, widget.scene.player)) {
-      return null;
-    }
+  EmpireStabilityActions _stabilityActions(GameSessionReady source) {
     return EmpireStabilityActions(
       technologies: source.research.stabilityOptions(source.recipient),
       onTechnology: (technology) => _visitTechnology(source, technology),
       onBuildings: (id) => _visitBuildings(source, id),
       onTruce: (id) => _visitNegotiations(source, id),
     );
-  }
-
-  GameSessionReady? _currentAdvice(GameSessionReady source) {
-    final current = _currentEmpire(source);
-    return widget.controller.canFollowEmpireAdvice ? current : null;
   }
 
   void _visitTechnology(GameSessionReady source, TechnologyIdView technology) {

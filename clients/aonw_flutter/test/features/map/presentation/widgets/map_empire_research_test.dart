@@ -15,7 +15,42 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../support/localized_test_app.dart';
 import '../../../../support/map_test_fixture.dart';
 
+const _researchPriority = ('empire-priority', 'research');
+
 void main() {
+  testWidgets(
+    'Empire resumes the required research choice without selecting a technology',
+    (tester) async {
+      final (controller, session) = await _mount(tester, true);
+      GameSessionReady ready() => controller.state as GameSessionReady;
+      final recipient = ready().recipient;
+      await _tap(tester, 'close-research');
+      expect(ready().interaction.researchFocused, isFalse);
+      await _tap(tester, 'open-empire');
+      await _tap(tester, _researchPriority);
+      expect(ready().empireOverview, isNull);
+      expect(find.byKey(const ValueKey('close-empire')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('research-selection-required')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('research-options')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('close-technology-details')),
+        findsNothing,
+      );
+      expect(ready().interaction.researchFocused, isTrue);
+      expect(ready().recipient, same(recipient));
+      expect(
+        ready().recipient.pendingAction,
+        isA<PendingResearchSelectionView>(),
+      );
+      expect(session.researchCommandCalls, 0);
+      expect(session.researchCancellationCalls, 0);
+      expect(session.endTurnCalls, 0);
+    },
+  );
+
   for (final requiredChoice in [false, true]) {
     testWidgets(
       'Empire inspects one technology without changing research, required=$requiredChoice',
@@ -36,6 +71,10 @@ void main() {
             ? TechnologyIdView.civilService
             : TechnologyIdView.law;
         await _tap(tester, 'open-empire');
+        expect(
+          find.byKey(const ValueKey(_researchPriority)),
+          requiredChoice ? findsOneWidget : findsNothing,
+        );
         await _tap(tester, ('empire-filter', 'stability'));
         await _tap(tester, ('empire-stability-links', 'research'));
         await _tap(tester, ('empire-stability-research', target.name));

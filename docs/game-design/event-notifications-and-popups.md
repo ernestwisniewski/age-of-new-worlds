@@ -85,6 +85,18 @@ and research discoveries wait while a diplomatic dialog is open.
   gold before a transfer. If contact is lost, require a new selection.
 - Show treaty expiry relative to the current turn. Keep a draft with its
   intended recipient when the diplomacy panel changes size.
+- Open **Empire** to review [priorities for the current turn](../../clients/aonw_flutter/lib/features/empire/presentation/empire_priorities.dart).
+  The report shows up to four groups first. Visible threats, a required
+  research choice, treasury warnings and a strained or unrest forecast
+  take precedence. Expand the list to see any remaining groups, including
+  idle cities, orders with zero production, resource shortages, ready units
+  and cities with no food deposits. Full food storage can also stop deposits.
+  The report refreshes with the player's view and never advances the turn.
+- **In enemy range** lists owned cities and units on visible hexes within
+  the [reported attack range](../../clients/aonw_flutter/lib/features/empire/presentation/empire_exposure.dart)
+  of visible hostile or warring units. A city and its garrison have separate
+  map targets. Overlapping ranges count each target once. The warning
+  describes exposure and makes no prediction about the opponent's orders.
 - In the empire overview, browse all owned cities or filter for empty
   production queues, zero food deposits or ready units. Sorting cities
   updates the comparison and list together. Selecting a row focuses the

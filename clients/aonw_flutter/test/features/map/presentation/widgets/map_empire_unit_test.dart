@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/localized_test_app.dart';
 import '../../../../support/map_test_fixture.dart';
+import '../../../empire/empire_stability_fixture.dart';
 
 const _unit = 'preview-commander';
 const _center = (col: 1, row: 1);
@@ -17,6 +18,44 @@ final _target = find.byKey(const ValueKey(('empire-unit', _unit)));
 final _overlay = find.byType(EmpireOverviewOverlay);
 
 void main() {
+  for (final city in [false, true]) {
+    testWidgets(
+      'enemy range focuses the exact stacked target without commands, city=$city',
+      (tester) async {
+        final h = await _Harness.mount(tester, exposed: true);
+        await tester.tap(find.byKey(const ValueKey('open-empire')));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const ValueKey(('empire-priority', 'exposure'))),
+        );
+        await tester.pumpAndSettle();
+        expect(h.ready.interaction.selected, isNull);
+        expect(
+          find.byKey(const ValueKey(('empire-unit', 'foreign'))),
+          findsNothing,
+        );
+        final target = city
+            ? find.byKey(const ValueKey(('empire-city', 'preview-city')))
+            : _target;
+        await tester.ensureVisible(target);
+        await tester.pumpAndSettle();
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+        expect(h.ready.empireOverview, isNull);
+        expect(h.ready.interaction.selected, _center);
+        if (city) {
+          expect(h.ready.interaction.city?.cityId, 'preview-city');
+          expect(h.ready.interaction.production?.catalogOpen, isFalse);
+        } else {
+          expect(h.ready.interaction.selectedUnitId, _unit);
+        }
+        expect(h.session.unitActionCalls, 0);
+        expect(h.session.cityCommandCalls, 0);
+        expect(h.session.productionCommandCalls, 0);
+        expect(h.session.endTurnCalls, 0);
+      },
+    );
+  }
   for (final readOnly in [false, true]) {
     testWidgets(
       'Empire refocuses the exact stacked unit without new orders or queries, readOnly=$readOnly',
@@ -86,10 +125,12 @@ final class _Harness {
   static Future<_Harness> mount(
     WidgetTester tester, {
     bool readOnly = false,
+    bool exposed = false,
   }) async {
     final scene = testMapScene(
       cols: 10,
       rows: 6,
+      diplomacy: exposed ? stabilityPlayer().diplomacy : null,
       cities: [testCityView(center: _center)],
       units: [
         testVisibleUnit(
@@ -99,7 +140,12 @@ final class _Harness {
           kind: VisibleUnitKind.merchant,
         ),
         testVisibleUnit(id: _unit, coordinate: _center),
-        testVisibleUnit(id: 'foreign', ownerPlayerId: 'other'),
+        testVisibleUnit(
+          id: 'foreign',
+          ownerPlayerId: 'other',
+          coordinate: (col: 2, row: 1),
+          threatenedHexes: exposed ? const [_center] : const [],
+        ),
       ],
     );
     final session = FakeGameSession.success(

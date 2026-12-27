@@ -4,6 +4,7 @@ extension _MapHudEmpire on _MapHudPanelsState {
   Widget _empire(_MapHudPanel? effectivePanel, bool locked) {
     final state = widget.controller.state;
     final overview = state is GameSessionReady ? state.empireOverview : null;
+    final advice = _currentAdvice(state);
     return EmpireOverviewOverlay(
       open: effectivePanel == _MapHudPanel.empire,
       state: overview,
@@ -12,14 +13,34 @@ extension _MapHudEmpire on _MapHudPanelsState {
       onRetry: widget.controller.inspectEmpire,
       onUnit: (id) => _visitEmpireUnit(state, id),
       onCity: (id) => _visitEmpireCity(state, id),
-      stabilityActions: effectivePanel == _MapHudPanel.empire && !locked
-          ? _stabilityActions(state)
+      stabilityActions: advice == null ? null : _stabilityActions(advice),
+      onResearch: advice != null && _researchSelectionRequired
+          ? () => _visitRequiredResearch(advice)
           : null,
       onProduction:
           !locked && state is GameSessionReady && _canChooseProduction(state)
           ? (id) => _visitEmpireCity(state, id, production: true)
           : null,
     );
+  }
+
+  GameSessionReady? _currentAdvice(GameSessionState source) {
+    final current = _currentEmpire(source);
+    if (current == null ||
+        !identical(current.recipient, widget.scene.player) ||
+        !widget.controller.canFollowEmpireAdvice) {
+      return null;
+    }
+    return current;
+  }
+
+  void _visitRequiredResearch(GameSessionReady source) {
+    final current = _currentAdvice(source);
+    if (current?.recipient.pendingAction is! PendingResearchSelectionView) {
+      return;
+    }
+    _initialTechnology = null;
+    _setOpen(_MapHudPanel.research, true);
   }
 
   bool _canChooseProduction(GameSessionReady state) {

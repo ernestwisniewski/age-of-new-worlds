@@ -3775,6 +3775,60 @@ abstract class AonwLocalizations {
   /// **'Cities'**
   String get commonCities;
 
+  /// No description provided for @empirePriorities.
+  ///
+  /// In en, this message translates to:
+  /// **'Priorities'**
+  String get empirePriorities;
+
+  /// No description provided for @empireNoPriorities.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs attention in this report.'**
+  String get empireNoPriorities;
+
+  /// No description provided for @empireMorePriorities.
+  ///
+  /// In en, this message translates to:
+  /// **'More priorities'**
+  String get empireMorePriorities;
+
+  /// No description provided for @empireFewerPriorities.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get empireFewerPriorities;
+
+  /// No description provided for @empireExposure.
+  ///
+  /// In en, this message translates to:
+  /// **'In enemy range'**
+  String get empireExposure;
+
+  /// No description provided for @empireExposureHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible hostile units can reach these locations with an attack. Select a city or unit to inspect it on the map.'**
+  String get empireExposureHint;
+
+  /// No description provided for @empireTreasuryNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Treasury in deficit'**
+  String get empireTreasuryNegative;
+
+  /// No description provided for @empireTreasuryRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Deficit projected within 3 turns'**
+  String get empireTreasuryRisk;
+
+  /// No description provided for @empireResourceShortage.
+  ///
+  /// In en, this message translates to:
+  /// **'Resource shortages'**
+  String get empireResourceShortage;
+
   /// No description provided for @empireStatsTitle.
   ///
   /// In en, this message translates to:

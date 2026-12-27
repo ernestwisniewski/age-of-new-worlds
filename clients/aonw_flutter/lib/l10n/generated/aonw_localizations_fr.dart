@@ -4160,6 +4160,34 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String get commonCities => 'Villes';
 
   @override
+  String get empirePriorities => 'Priorités';
+
+  @override
+  String get empireNoPriorities => 'Aucune urgence dans ce rapport.';
+
+  @override
+  String get empireMorePriorities => 'Autres priorités';
+
+  @override
+  String get empireFewerPriorities => 'Afficher moins';
+
+  @override
+  String get empireExposure => 'À portée de l’ennemi';
+
+  @override
+  String get empireExposureHint =>
+      'Ces cases sont à portée d’attaque des unités ennemies visibles. Sélectionnez une ville ou une unité pour la voir sur la carte.';
+
+  @override
+  String get empireTreasuryNegative => 'Trésor en déficit';
+
+  @override
+  String get empireTreasuryRisk => 'Déficit prévu sous 3 tours';
+
+  @override
+  String get empireResourceShortage => 'Pénuries de ressources';
+
+  @override
   String get empireStatsTitle => 'Statut Empire';
 
   @override
