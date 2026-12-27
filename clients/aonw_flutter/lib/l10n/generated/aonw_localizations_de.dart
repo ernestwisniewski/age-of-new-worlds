@@ -4234,6 +4234,18 @@ class AonwLocalizationsDe extends AonwLocalizations {
   String get empireCityGrowth => 'Wachstum (Nahrung/Runde)';
 
   @override
+  String get empireSearchUnits => 'Name oder Einheitentyp suchen';
+
+  @override
+  String get empireNoMatchingUnits => 'Keine passenden Einheiten';
+
+  @override
+  String get empireAllUnits => 'Alle Einheiten';
+
+  @override
+  String get empireUnitStatus => 'Einheitenstatus';
+
+  @override
   String get empireSearchCities => 'Stadt suchen';
 
   @override

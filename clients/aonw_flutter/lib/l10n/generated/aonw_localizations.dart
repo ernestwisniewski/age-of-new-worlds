@@ -3925,6 +3925,30 @@ abstract class AonwLocalizations {
   /// **'Growth (food/turn)'**
   String get empireCityGrowth;
 
+  /// No description provided for @empireSearchUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Find by name or unit type'**
+  String get empireSearchUnits;
+
+  /// No description provided for @empireNoMatchingUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching units'**
+  String get empireNoMatchingUnits;
+
+  /// No description provided for @empireAllUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'All units'**
+  String get empireAllUnits;
+
+  /// No description provided for @empireUnitStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit status'**
+  String get empireUnitStatus;
+
   /// No description provided for @empireSearchCities.
   ///
   /// In en, this message translates to:

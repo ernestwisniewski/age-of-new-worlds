@@ -10,10 +10,7 @@ extension _MapHudEmpire on _MapHudPanelsState {
       player: widget.scene.player,
       onOpenChanged: locked ? null : _setEmpireOpen,
       onRetry: widget.controller.inspectEmpire,
-      onUnit: (id) {
-        _setEmpireOpen(false);
-        widget.controller.selectUnit(id);
-      },
+      onUnit: (id) => _visitEmpireUnit(state, id),
       onCity: (id) => _visitEmpireCity(state, id),
       onProduction:
           !locked && state is GameSessionReady && _canChooseProduction(state)
@@ -45,6 +42,27 @@ extension _MapHudEmpire on _MapHudPanelsState {
       return null;
     }
     return current;
+  }
+
+  void _visitEmpireUnit(GameSessionState source, String id) {
+    final current = _currentEmpire(source);
+    if (current == null) return;
+    final unit = current.recipient.controlledUnitById(id);
+    if (unit == null ||
+        current.recipient.fog.visibilityAt(unit.coordinate) !=
+            MapFogVisibilityView.visible) {
+      return;
+    }
+
+    _setEmpireOpen(false);
+    if (current.interaction.selectedUnitId != id) {
+      widget.controller.selectUnit(id, expectedCoordinate: unit.coordinate);
+    } else if (widget.onFocusUnit case final focus?) {
+      // Recenter without reloading available actions or resetting a preview.
+      focus(unit);
+    } else {
+      widget.onFocus(unit.coordinate);
+    }
   }
 
   void _visitEmpireCity(

@@ -36,7 +36,9 @@ final class EmpireOverviewPanel extends StatelessWidget {
     final view = current.view;
     if (!view.stamp.matches(player.stamp) ||
         view.cities.any((c) => player.controlledCityById(c.cityId) == null) ||
-        view.units.any((u) => player.controlledUnitById(u.unitId) == null)) {
+        view.units.any(
+          (u) => player.controlledUnitById(u.unitId)?.kind != u.kind,
+        )) {
       return null;
     }
     return current;

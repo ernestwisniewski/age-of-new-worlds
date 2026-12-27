@@ -252,6 +252,16 @@ final class _ReadyMap extends StatelessWidget {
           menu: _hasOptionsMenu ? _menu : null,
           optionsBuilder: _hasOptionsMenu ? _options : null,
           onFocus: flameGame.mapCamera.centerOnHex,
+          onFocusUnit: (unit) {
+            // Stacked units can have distinct offsets from their city's center.
+            final marker = flameGame.world.unitLayer.componentForUnit(unit.id);
+            if (marker == null) {
+              flameGame.mapCamera.centerOnHex(unit.coordinate);
+              return;
+            }
+            final point = marker.visualCenter;
+            flameGame.mapCamera.smoothCenterOnWorld((x: point.dx, y: point.dy));
+          },
           onSelectTurnAction: onSelectTurnAction,
           blocked: !interactionEnabled,
           scene: scene,

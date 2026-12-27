@@ -89,7 +89,13 @@ and research discoveries wait while a diplomatic dialog is open.
   production queues, zero food deposits or ready units. Sorting cities
   updates the comparison and list together. Selecting a row focuses the
   map. **Choose production** checks the city's current pending action and
-  opens the catalog without issuing an order. Viewers can only focus cities.
+  opens the catalog without issuing an order. Viewers can focus a city or
+  unit on the map without changing orders.
+- Search the unit list by displayed name or localized type. Status filters
+  use the engine's classification. Automated units can still have movement
+  left, and a fortified unit can be ready again next turn. Selecting a unit
+  in a stack focuses its own marker. Reopening the same unit after panning
+  preserves the current order preview.
 - Compare worker improvements by their effects and time to build. A star
   identifies the recommended improvement for the current tile. A separate
   marker shows the automation target until the player previews another

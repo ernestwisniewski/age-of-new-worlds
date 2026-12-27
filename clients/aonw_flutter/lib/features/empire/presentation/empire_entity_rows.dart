@@ -16,6 +16,7 @@ import '../../map/read_model/player_map_view.dart';
 import '../read_model/empire_overview_view.dart';
 
 part 'empire_city_card.dart';
+part 'empire_unit_card.dart';
 
 final class EmpireUnitRow extends StatelessWidget {
   const EmpireUnitRow({
@@ -33,14 +34,23 @@ final class EmpireUnitRow extends StatelessWidget {
   final ValueChanged<String> onUnit;
   final bool showSprite;
 
-  @override
-  Widget build(BuildContext context) {
-    final unit = player.controlledUnitById(summary.unitId)!;
-    final l10n = context.aonwL10n;
-    final kind = l10n.presentationName(summary.kind.name);
+  static String displayName(AonwLocalizations l10n, VisibleUnitView unit) {
     final name = unit.name.trim();
     final generic =
         name.replaceAll(' ', '').toLowerCase() == unit.kind.name.toLowerCase();
+    return name.isEmpty || generic
+        ? l10n.presentationName(unit.kind.name)
+        : name;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final unit = player.controlledUnitById(summary.unitId);
+    if (unit == null || unit.kind != summary.kind) {
+      return const SizedBox.shrink();
+    }
+    final l10n = context.aonwL10n;
+    final name = displayName(l10n, unit);
     final work = switch (summary.work) {
       UnitWorkStateView.ready => l10n.empireText('ready'),
       UnitWorkStateView.ordered => l10n.empireStatsOrders,
@@ -48,26 +58,20 @@ final class EmpireUnitRow extends StatelessWidget {
     };
     final orders = _orders(l10n, unit);
     final stats = _stats(l10n, unit);
+    if (showSprite) {
+      return _unitCard(context, unit, name, work, orders, stats);
+    }
     return ListTile(
       key: ValueKey(('empire-unit', unit.id)),
       contentPadding: EdgeInsets.zero,
-      leading: showSprite
-          ? AonwSpriteThumbnail(
-              frame: MapSpriteCatalog.idleUnitSequence(unit.kind).frame(0),
-              size: 40,
-            )
-          : null,
-      title: Text(
-        name.isEmpty || generic ? kind : name,
-        style: AonwTextStyles.bodyStrong,
-      ),
+      title: Text(name, style: AonwTextStyles.bodyStrong),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text([work, ...orders].join(' · '), style: AonwTextStyles.bodySmall),
           if (stats.isNotEmpty)
             Text(
-              stats.join(' · '),
+              stats.map((stat) => stat.$2).join(' · '),
               style: AonwTextStyles.bodySmall.copyWith(
                 color: AonwColorTokens.brandLight,
               ),
@@ -82,18 +86,27 @@ final class EmpireUnitRow extends StatelessWidget {
     );
   }
 
-  List<String> _stats(AonwLocalizations l10n, VisibleUnitView unit) {
+  List<(AonwToolbarIconData, String)> _stats(
+    AonwLocalizations l10n,
+    VisibleUnitView unit,
+  ) {
     final factor = movementUnitsPerPoint;
     return [
       if (factor != null && factor > 0)
-        l10n.unitSelectionMovementSubtitle(
-          NumberFormat(
-            '0.#',
-            l10n.localeName,
-          ).format(unit.movementUnits / factor),
+        (
+          AonwToolbarIconData.move,
+          l10n.unitSelectionMovementSubtitle(
+            NumberFormat(
+              '0.#',
+              l10n.localeName,
+            ).format(unit.movementUnits / factor),
+          ),
         ),
       if (unit.hitPoints != null && unit.maximumHitPoints != null)
-        '${l10n.eventCombatStatHp} ${unit.hitPoints}/${unit.maximumHitPoints}',
+        (
+          AonwToolbarIconData.heartPlus,
+          '${l10n.eventCombatStatHp} ${unit.hitPoints}/${unit.maximumHitPoints}',
+        ),
     ];
   }
 
@@ -107,7 +120,7 @@ final class EmpireUnitRow extends StatelessWidget {
     if (unit.merchantRouteDestinationCityId case final destination?)
       [
         l10n.merchantText('routeTitle'),
-        ?player.cityById(destination)?.name,
+        ?_merchantDestination(l10n, unit, destination),
       ].join(' → ')
     else if (unit.queuedTarget case final hex?)
       [
@@ -115,6 +128,23 @@ final class EmpireUnitRow extends StatelessWidget {
         _destination(l10n, unit.coordinate, hex),
       ].join(' → '),
   ];
+
+  String? _merchantDestination(
+    AonwLocalizations l10n,
+    VisibleUnitView unit,
+    String destination,
+  ) {
+    final city = player.cityById(destination);
+    if (city != null &&
+        player.fog.visibilityAt(city.center) == MapFogVisibilityView.visible) {
+      return city.name;
+    }
+    // Only the unit's own itinerary discloses a destination through fog.
+    final target = unit.merchantRoute?.target;
+    return target == null
+        ? null
+        : locationDirection(l10n, unit.coordinate, target);
+  }
 
   String _destination(
     AonwLocalizations l10n,

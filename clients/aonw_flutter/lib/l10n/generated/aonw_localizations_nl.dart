@@ -4141,7 +4141,7 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get empireStatsCityComparisonTitle => 'Vergelijking van steden';
 
   @override
-  String get empireStatsOrders => 'Met bestellingen';
+  String get empireStatsOrders => 'Met bevelen';
 
   @override
   String get empireStatsNoMovement => 'Geen beweging';
@@ -4210,6 +4210,18 @@ class AonwLocalizationsNl extends AonwLocalizations {
 
   @override
   String get empireCityGrowth => 'Groei (voedsel/beurt)';
+
+  @override
+  String get empireSearchUnits => 'Zoek op naam of type';
+
+  @override
+  String get empireNoMatchingUnits => 'Geen eenheden gevonden';
+
+  @override
+  String get empireAllUnits => 'Alle eenheden';
+
+  @override
+  String get empireUnitStatus => 'Eenheidsstatus';
 
   @override
   String get empireSearchCities => 'Stad zoeken';

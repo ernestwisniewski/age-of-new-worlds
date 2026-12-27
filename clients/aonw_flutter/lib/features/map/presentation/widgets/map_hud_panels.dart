@@ -61,6 +61,7 @@ final class MapHudPanels extends StatefulWidget {
     required this.diplomacy,
     required this.controller,
     required this.onFocus,
+    this.onFocusUnit,
     this.onSelectTurnAction,
     this.optionsBuilder,
     this.menu,
@@ -74,6 +75,7 @@ final class MapHudPanels extends StatefulWidget {
   final DiplomacyState diplomacy;
   final MapPresentationController controller;
   final ValueChanged<MapHexCoordinate> onFocus;
+  final ValueChanged<VisibleUnitView>? onFocusUnit;
   final ValueChanged<PendingTurnActionView>? onSelectTurnAction;
   final MapOptionsBuilder? optionsBuilder;
   final Widget Function(VoidCallback? onOpen)? menu;

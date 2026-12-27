@@ -9,6 +9,7 @@ import '../../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../../design_system/widgets/aonw_panel.dart';
 import '../../../../game/aonw_flame_game.dart';
+import '../../../../game/map/flame_map_camera.dart';
 import '../../../../game/map/map_display_options.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../audio/presentation/game_audio_actions.dart';

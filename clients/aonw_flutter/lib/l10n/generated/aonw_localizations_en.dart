@@ -4110,6 +4110,18 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String get empireCityGrowth => 'Growth (food/turn)';
 
   @override
+  String get empireSearchUnits => 'Find by name or unit type';
+
+  @override
+  String get empireNoMatchingUnits => 'No matching units';
+
+  @override
+  String get empireAllUnits => 'All units';
+
+  @override
+  String get empireUnitStatus => 'Unit status';
+
+  @override
   String get empireSearchCities => 'Find a city';
 
   @override
