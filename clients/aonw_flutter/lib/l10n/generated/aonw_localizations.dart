@@ -4051,6 +4051,72 @@ abstract class AonwLocalizations {
   /// **'Current and proposed destinations'**
   String get saferRouteMapKey;
 
+  /// No description provided for @routePrioritySafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety'**
+  String get routePrioritySafety;
+
+  /// No description provided for @routePrioritySpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get routePrioritySpeed;
+
+  /// No description provided for @routePriorityCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement cost'**
+  String get routePriorityCost;
+
+  /// No description provided for @routePriorityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get routePriorityLabel;
+
+  /// No description provided for @routePriorityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety favors routes with fewer stops in or next to withdrawal zones or just outside enemy range.'**
+  String get routePriorityHint;
+
+  /// No description provided for @routeNearDanger.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops near danger · {count}'**
+  String routeNearDanger(int count);
+
+  /// No description provided for @routeTargetDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiles from original destination · {count}'**
+  String routeTargetDistance(int count);
+
+  /// No description provided for @routeSameTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Same destination'**
+  String get routeSameTarget;
+
+  /// No description provided for @routeSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected route {number}'**
+  String routeSelected(int number);
+
+  /// No description provided for @routeRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get routeRecommended;
+
+  /// No description provided for @routeAlternatives.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternatives · {count}'**
+  String routeAlternatives(int count);
+
   /// No description provided for @turnRouteRiskTitle.
   ///
   /// In en, this message translates to:

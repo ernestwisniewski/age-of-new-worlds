@@ -4383,6 +4383,48 @@ class AonwLocalizationsEs extends AonwLocalizations {
   String get saferRouteMapKey => 'Destino actual y destino propuesto';
 
   @override
+  String get routePrioritySafety => 'Seguridad';
+
+  @override
+  String get routePrioritySpeed => 'Rapidez';
+
+  @override
+  String get routePriorityCost => 'Coste de movimiento';
+
+  @override
+  String get routePriorityLabel => 'Prioridad';
+
+  @override
+  String get routePriorityHint =>
+      'Las rutas más seguras tienen menos paradas dentro o junto a zonas de retirada o justo fuera del alcance enemigo.';
+
+  @override
+  String routeNearDanger(int count) {
+    return 'Paradas cerca del peligro · $count';
+  }
+
+  @override
+  String routeTargetDistance(int count) {
+    return 'Casillas hasta el destino original · $count';
+  }
+
+  @override
+  String get routeSameTarget => 'Mismo destino';
+
+  @override
+  String routeSelected(int number) {
+    return 'Ruta elegida $number';
+  }
+
+  @override
+  String get routeRecommended => 'Recomendada';
+
+  @override
+  String routeAlternatives(int count) {
+    return 'Alternativas · $count';
+  }
+
+  @override
   String get turnRouteRiskTitle => 'Rutas en riesgo';
 
   @override

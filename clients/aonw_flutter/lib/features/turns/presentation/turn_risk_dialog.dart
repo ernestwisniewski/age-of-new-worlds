@@ -26,6 +26,7 @@ final class TurnRiskDialog extends StatelessWidget {
     required this.actions,
     this.icon = AonwToolbarIconData.warning,
     this.scrollBeforeFocus = false,
+    this.expanded = false,
     super.key,
   });
 
@@ -35,6 +36,7 @@ final class TurnRiskDialog extends StatelessWidget {
   final String title;
   final String? help;
   final bool scrollBeforeFocus;
+  final bool expanded;
   final VoidCallback onDismiss;
   final List<Widget> rows;
   final List<Widget> actions;
@@ -60,11 +62,18 @@ final class TurnRiskDialog extends StatelessWidget {
             minimum: const EdgeInsets.all(12),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: 500,
-                  maxHeight: 580,
+                constraints: expanded
+                    ? const BoxConstraints(maxWidth: 860, maxHeight: 680)
+                    : const BoxConstraints(maxWidth: 500, maxHeight: 580),
+                child: AonwModalSurface(
+                  key: surfaceKey,
+                  child: _panel(
+                    context,
+                    pinTitle:
+                        expanded &&
+                        MediaQuery.textScalerOf(context).scale(12) <= 12,
+                  ),
                 ),
-                child: AonwModalSurface(key: surfaceKey, child: _panel()),
               ),
             ),
           ),
@@ -73,42 +82,50 @@ final class TurnRiskDialog extends StatelessWidget {
     ),
   );
 
-  Widget _panel() => Column(
+  Widget _heading(BuildContext context) => Row(
+    spacing: AonwSpacing.sm,
+    children: [
+      AonwToolbarIcon(icon, size: 22, color: AonwColorTokens.warning),
+      Expanded(
+        child: AonwModalHeading(
+          label: title,
+          accent: AonwColorTokens.warning,
+          wrap: true,
+          compact:
+              expanded &&
+              (MediaQuery.sizeOf(context).width < 540 ||
+                  MediaQuery.sizeOf(context).height < 480),
+        ),
+      ),
+    ],
+  );
+
+  Widget _panel(BuildContext context, {required bool pinTitle}) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      if (pinTitle)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+          child: _heading(context),
+        ),
       Flexible(
         // Mount the unit targets before the footer so gamepad Up from
         // the footer reaches the last row, even when it is off screen.
         child: SingleChildScrollView(
           key: listKey,
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.fromLTRB(16, pinTitle ? 4 : 16, 16, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                spacing: AonwSpacing.sm,
-                children: [
-                  AonwToolbarIcon(
-                    icon,
-                    size: 22,
-                    color: AonwColorTokens.warning,
-                  ),
-                  Expanded(
-                    child: AonwModalHeading(
-                      label: title,
-                      accent: AonwColorTokens.warning,
-                      wrap: true,
-                    ),
-                  ),
-                ],
-              ),
+              if (!pinTitle) _heading(context),
               if (help case final text?) ...[
                 const SizedBox(height: AonwSpacing.sm),
                 Text(text, style: AonwTextStyles.body),
               ],
-              for (final row in rows) ...[
-                const SizedBox(height: AonwSpacing.md),
+              for (final (index, row) in rows.indexed) ...[
+                if (!pinTitle || index > 0)
+                  const SizedBox(height: AonwSpacing.md),
                 row,
               ],
             ],

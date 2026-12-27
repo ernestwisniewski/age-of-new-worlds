@@ -4288,6 +4288,48 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String get saferRouteMapKey => 'Obecny i proponowany cel';
 
   @override
+  String get routePrioritySafety => 'Bezpieczeństwo';
+
+  @override
+  String get routePrioritySpeed => 'Szybkość';
+
+  @override
+  String get routePriorityCost => 'Koszt ruchu';
+
+  @override
+  String get routePriorityLabel => 'Priorytet';
+
+  @override
+  String get routePriorityHint =>
+      'Bezpieczniejsze trasy mają mniej postojów w strefie wycofania, tuż obok niej lub tuż poza zasięgiem wroga.';
+
+  @override
+  String routeNearDanger(int count) {
+    return 'Postoje blisko zagrożeń · $count';
+  }
+
+  @override
+  String routeTargetDistance(int count) {
+    return 'Pola od pierwotnego celu · $count';
+  }
+
+  @override
+  String get routeSameTarget => 'Ten sam cel';
+
+  @override
+  String routeSelected(int number) {
+    return 'Wybrana trasa $number';
+  }
+
+  @override
+  String get routeRecommended => 'Polecana';
+
+  @override
+  String routeAlternatives(int count) {
+    return 'Warianty · $count';
+  }
+
+  @override
   String get turnRouteRiskTitle => 'Zagrożone trasy';
 
   @override

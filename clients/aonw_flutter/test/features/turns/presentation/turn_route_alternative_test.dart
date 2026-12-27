@@ -12,6 +12,8 @@ import '../../../support/map_test_fixture.dart';
 import '../../../support/stored_route_test_fixture.dart';
 import '../../map/presentation/widgets/map_withdrawal_fixture.dart';
 
+part 'turn_route_priority_checks.dart';
+
 const _unit = 'preview-commander';
 const _origin = (col: 2, row: 2);
 const _stop = (col: 4, row: 2);
@@ -20,6 +22,7 @@ const _near = (col: 8, row: 2);
 const _far = (col: 6, row: 2);
 
 void main() {
+  _priorityChecks();
   final scene = storedRouteScene();
   final player = promisedWithdrawal(scene.player);
   final risk = turnRouteRisks(player).single;
@@ -52,7 +55,10 @@ void main() {
     'a fresh path to the same destination takes priority over a cheaper change',
     () {
       final same = _plan(_target, stop: _far);
-      final choice = saferRoute(player, risk, [_plan(_far), same], options)!;
+      final choice = saferRoutes(player, risk, [
+        _plan(_far),
+        same,
+      ], options).first;
       expect(choice.target, _target);
       expect(choice.changedTarget, isFalse);
       expect(choice.route, same);
@@ -68,19 +74,19 @@ void main() {
     'rejects dangerous stops and destinations, then minimizes deviation',
     () {
       final changed = _plan(_near, stop: _far);
-      final choice = saferRoute(player, risk, [
+      final choice = saferRoutes(player, risk, [
         _plan(_target, stop: _stop),
         _plan(_stop),
         _plan(_far),
         changed,
-      ], options)!;
+      ], options).first;
       expect(choice.changedTarget, isTrue);
       expect(choice.route, changed);
       expect(choice.target, _near);
       expect(choice.proposedCostUnits, 12);
       expect(
-        saferRoute(player, risk, [_plan(_target, stop: _stop)], options),
-        isNull,
+        saferRoutes(player, risk, [_plan(_target, stop: _stop)], options),
+        isEmpty,
       );
     },
   );
@@ -93,14 +99,14 @@ void main() {
     expect(targets, isNot(contains(_far)));
     expect(targets, isNot(contains((col: 9, row: 1))));
     expect(
-      saferRoute(hostile, warning, [
+      saferRoutes(hostile, warning, [
         _plan(_target, stop: _far),
         _plan(_near),
       ], options),
-      isNull,
+      isEmpty,
     );
     expect(
-      saferRoute(hostile, warning, [_plan(_target)], options)?.target,
+      saferRoutes(hostile, warning, [_plan(_target)], options).single.target,
       _target,
     );
   });
@@ -114,15 +120,15 @@ void main() {
         routeChangeTargets(scene.map, view, warning),
         isNot(contains(_far)),
       );
-      expect(saferRoute(view, warning, [_plan(_target)], options), isNull);
+      expect(saferRoutes(view, warning, [_plan(_target)], options), isEmpty);
       expect(
-        saferRoute(player, risk, [_plan(_target, revision: 1)], options),
-        isNull,
+        saferRoutes(player, risk, [_plan(_target, revision: 1)], options),
+        isEmpty,
       );
       final stale = testEmptyUnitLogisticsOptions(unitId: _unit, revision: 1);
-      expect(saferRoute(player, risk, [_plan(_target)], stale), isNull);
+      expect(saferRoutes(player, risk, [_plan(_target)], stale), isEmpty);
       final other = promisedWithdrawal(storedRouteScene().player);
-      expect(saferRoute(other, risk, [_plan(_target)], options), isNull);
+      expect(saferRoutes(other, risk, [_plan(_target)], options), isEmpty);
     },
   );
 
@@ -133,12 +139,12 @@ void main() {
         final merchant = _merchant(cyclic: cyclic);
         final warning = turnRouteRisks(merchant).single;
         expect(routeChangeTargets(scene.map, merchant, warning), isEmpty);
-        final choice = saferRoute(
+        final choice = saferRoutes(
           merchant,
           warning,
           [],
           _options(cyclic: cyclic),
-        )!;
+        ).single;
         expect(choice.route, isNull);
         expect(choice.cityId, 'harbor');
         expect(choice.target, _near);
@@ -147,21 +153,26 @@ void main() {
         expect(choice.proposedTurns, 2);
         expect(choice.proposedCostUnits, 10);
         expect(
-          saferRoute(merchant, warning, [], _options(cyclic: !cyclic)),
-          isNull,
+          saferRoutes(merchant, warning, [], _options(cyclic: !cyclic)),
+          isEmpty,
         );
         expect(
-          saferRoute(merchant, warning, [], _options(cyclic: cyclic, turns: 3)),
-          isNull,
+          saferRoutes(
+            merchant,
+            warning,
+            [],
+            _options(cyclic: cyclic, turns: 3),
+          ),
+          isEmpty,
         );
         expect(
-          saferRoute(
+          saferRoutes(
             _hide(merchant, _near),
             warning,
             [],
             _options(cyclic: cyclic),
           ),
-          isNull,
+          isEmpty,
         );
       },
     );
@@ -170,15 +181,18 @@ void main() {
   test('a cyclic route cannot be redirected from outside an owned city', () {
     final merchant = _merchant(cyclic: true, originCity: false);
     final warning = turnRouteRisks(merchant).single;
-    expect(saferRoute(merchant, warning, [], _options(cyclic: true)), isNull);
+    expect(saferRoutes(merchant, warning, [], _options(cyclic: true)), isEmpty);
   });
 
   test('with movement left only single-turn merchant options qualify', () {
     final merchant = _merchant(cyclic: false, movement: 2);
     final warning = turnRouteRisks(merchant).single;
-    expect(saferRoute(merchant, warning, [], _options(cyclic: false)), isNull);
+    expect(
+      saferRoutes(merchant, warning, [], _options(cyclic: false)),
+      isEmpty,
+    );
     final first = _options(cyclic: false, turns: 1);
-    expect(saferRoute(merchant, warning, [], first)?.cityId, 'harbor');
+    expect(saferRoutes(merchant, warning, [], first).single.cityId, 'harbor');
   });
 }
 
@@ -186,6 +200,7 @@ RoutePlanView _plan(
   MapHexCoordinate target, {
   MapHexCoordinate? stop,
   int revision = 0,
+  int stepCost = 2,
 }) {
   final length = target.col - _origin.col;
   return RoutePlanView(
@@ -193,7 +208,7 @@ RoutePlanView _plan(
     unitId: _unit,
     target: target,
     destination: target,
-    totalCostUnits: 2 * length,
+    totalCostUnits: stepCost * length,
     availableMovementUnits: 0,
     remainingMovementUnits: 0,
     estimatedTurns: stop == null ? 2 : 3,
@@ -206,9 +221,9 @@ RoutePlanView _plan(
     steps: [
       for (var i = 0; i <= length; i++)
         MovementStepView(
-          coordinate: (col: _origin.col + i, row: 2),
-          enterCostUnits: i == 0 ? 0 : 2,
-          cumulativeCostUnits: i * 2,
+          coordinate: i == length ? target : (col: _origin.col + i, row: 2),
+          enterCostUnits: i == 0 ? 0 : stepCost,
+          cumulativeCostUnits: i * stepCost,
         ),
     ],
   );
@@ -272,14 +287,25 @@ PlayerMapView _merchant({
         if (originCity) testCityView(id: 'start', center: source.coordinate),
         testCityView(id: 'end', center: _target),
         testCityView(id: 'harbor', center: _near),
+        testCityView(id: 'port', center: _far),
         testCityView(id: 'exposed', center: _stop),
       ],
     ).player,
   );
 }
 
-UnitLogisticsOptionsView _options({required bool cyclic, int turns = 2}) {
+UnitLogisticsOptionsView _options({
+  required bool cyclic,
+  int turns = 2,
+  bool includePort = false,
+}) {
   final cities = [
+    if (includePort)
+      MerchantDestinationOptionView(
+        cityId: 'port',
+        totalCostUnits: 8,
+        estimatedTurns: turns,
+      ),
     for (final city in ['end', 'exposed', 'harbor'])
       MerchantDestinationOptionView(
         cityId: city,

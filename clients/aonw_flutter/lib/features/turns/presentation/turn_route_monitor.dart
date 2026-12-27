@@ -3,6 +3,7 @@ import 'dart:math' show min;
 import 'package:flutter/foundation.dart' show mergeSort;
 
 import '../../diplomacy/presentation/withdrawal_promises.dart';
+import '../../map/presentation/geometry/odd_q_flat_top_geometry.dart';
 import '../../map/presentation/visible_hostile_threats.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/movement_view.dart';
@@ -122,6 +123,21 @@ final class TurnRouteHazards {
   bool safeDestination(MapHexCoordinate hex) =>
       !_threats.contains(hex) && !_zones.containsKey(hex);
 
+  // Use only known zones and disclosed hostile ranges. Several nearby
+  // threats still count as a single exposed stop for route comparison.
+  bool nearDanger(MapHexCoordinate hex) =>
+      !safeDestination(hex) ||
+      !AonwOddQFlatTopGeometry.adjacent(hex).every(safeDestination);
+
+  int nearDangerStops(
+    List<MovementStepView> steps,
+    List<int> turns,
+    int current,
+  ) => _stops(
+    turns,
+    current,
+  ).where((i) => nearDanger(steps[i].coordinate)).length;
+
   TurnRouteRisk? assess(
     VisibleUnitView unit,
     List<MovementStepView> steps,
@@ -130,9 +146,8 @@ final class TurnRouteHazards {
   ) {
     int? threat;
     _Promise? promise;
-    for (var index = current + 1; index < turns.length; index++) {
+    for (final index in _stops(turns, current)) {
       final destination = index == turns.length - 1;
-      if (!destination && turns[index] == turns[index + 1]) continue;
       final hex = steps[index].coordinate;
       final stop = _turn + turns[index] - 1;
       if (_threats.contains(hex)) threat ??= stop;
@@ -145,6 +160,12 @@ final class TurnRouteHazards {
     }
     if (promise == null && threat == null) return null;
     return (unit: unit, promise: promise, threatTurn: threat);
+  }
+}
+
+Iterable<int> _stops(List<int> turns, int current) sync* {
+  for (var i = current + 1; i < turns.length; i++) {
+    if (i == turns.length - 1 || turns[i] != turns[i + 1]) yield i;
   }
 }
 

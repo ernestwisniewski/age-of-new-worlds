@@ -12,6 +12,9 @@ import 'turn_route_alternative.dart';
 import 'turn_route_inset.dart';
 import 'turn_route_monitor.dart';
 
+part 'turn_route_choices.dart';
+part 'turn_route_priorities.dart';
+
 final class TurnRouteComparison extends StatelessWidget {
   const TurnRouteComparison({
     required this.scene,
@@ -34,16 +37,7 @@ final class TurnRouteComparison extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
-    final advice = !alternative.changedTarget
-        ? l10n.saferRouteSame
-        : unit.merchantRoute != null
-        ? l10n.saferRouteTrade
-        : l10n.saferRouteChanged;
-    final inset = TurnRouteInset(
-      scene: scene,
-      risk: risk,
-      alternative: alternative,
-    );
+    final inset = _inset();
     final summaries = _summaries(l10n);
     final paired =
         compact &&
@@ -55,23 +49,9 @@ final class TurnRouteComparison extends StatelessWidget {
         spacing: AonwSpacing.sm,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            advice,
-            style: AonwTextStyles.bodyStrong.copyWith(
-              color: AonwColorTokens.brandLight,
-            ),
-          ),
+          _advice(l10n),
           if (!compact) inset,
-          if (paired)
-            Row(
-              spacing: AonwSpacing.sm,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final summary in summaries) Expanded(child: summary),
-              ],
-            )
-          else
-            ...summaries,
+          if (paired) _sideBySide(summaries) else ...summaries,
           if (compact) ...[
             inset,
             Text(l10n.saferRouteInfo, style: AonwTextStyles.bodySmall),
@@ -81,27 +61,49 @@ final class TurnRouteComparison extends StatelessWidget {
     );
   }
 
-  List<Widget> _summaries(AonwLocalizations l10n) {
-    final order = (unit.queuedRoute ?? unit.merchantRoute)!;
-    return [
-      _summary(
-        l10n,
-        proposed: false,
-        target: order.target,
-        turns: alternative.currentTurns,
-        cost: alternative.currentCostUnits,
-        notes: warnings,
+  Widget _sideBySide(List<Widget> summaries) => Row(
+    spacing: AonwSpacing.sm,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [for (final summary in summaries) Expanded(child: summary)],
+  );
+
+  Widget _advice(AonwLocalizations l10n) {
+    final advice = !alternative.changedTarget
+        ? l10n.saferRouteSame
+        : unit.merchantRoute != null
+        ? l10n.saferRouteTrade
+        : l10n.saferRouteChanged;
+    return Text(
+      advice,
+      style: AonwTextStyles.bodyStrong.copyWith(
+        color: AonwColorTokens.brandLight,
       ),
-      _summary(
-        l10n,
-        proposed: true,
-        target: alternative.target,
-        turns: alternative.proposedTurns,
-        cost: alternative.proposedCostUnits,
-        notes: [l10n.saferRouteLower],
-      ),
-    ];
+    );
   }
+
+  Widget _inset() =>
+      TurnRouteInset(scene: scene, risk: risk, alternative: alternative);
+
+  Widget _current(AonwLocalizations l10n) => _summary(
+    l10n,
+    proposed: false,
+    target: (unit.queuedRoute ?? unit.merchantRoute)!.target,
+    turns: alternative.currentTurns,
+    cost: alternative.currentCostUnits,
+    notes: warnings,
+  );
+
+  List<Widget> _summaries(AonwLocalizations l10n) => [
+    _current(l10n),
+    _summary(
+      l10n,
+      proposed: true,
+      target: alternative.target,
+      turns: alternative.proposedTurns,
+      cost: alternative.proposedCostUnits,
+      notes: [l10n.saferRouteLower],
+    ),
+  ];
 
   String _destination(AonwLocalizations l10n, MapHexCoordinate hex) {
     final direction = locationDirection(l10n, unit.coordinate, hex);

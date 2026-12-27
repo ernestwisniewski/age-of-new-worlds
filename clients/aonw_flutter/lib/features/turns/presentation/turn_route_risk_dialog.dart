@@ -14,13 +14,13 @@ import 'turn_route_monitor.dart';
 
 /// The confirmation callback captures the exact engine response being shown.
 typedef TurnRouteOffer = ({
-  TurnRouteAlternative alternative,
+  List<TurnRouteAlternative> alternatives,
   int unitsPerPoint,
-  VoidCallback confirm,
+  ValueChanged<TurnRouteAlternative> confirm,
 });
 
 typedef TurnRouteSearch =
-    Future<({TurnRouteOffer? offer})?> Function(
+    Future<TurnRouteOffer?> Function(
       TurnRouteRisk risk,
       bool Function() active,
     );
@@ -50,8 +50,18 @@ enum _SearchState { searching, failed, unavailable, ready }
 final class _TurnRouteRiskDialogState extends State<TurnRouteRiskDialog> {
   TurnRouteRisk? _selected;
   TurnRouteOffer? _offer;
+  TurnRoutePriority _priority = TurnRoutePriority.safety;
+  List<TurnRouteAlternative> _ranked = const [];
+  TurnRouteAlternative? _choice;
   _SearchState _status = _SearchState.searching;
   Object? _request;
+  final _optionsScroll = ScrollController();
+
+  @override
+  void dispose() {
+    _optionsScroll.dispose();
+    super.dispose();
+  }
 
   Future<void> _search(TurnRouteRisk risk) async {
     if (_request != null) return;
@@ -66,12 +76,15 @@ final class _TurnRouteRiskDialogState extends State<TurnRouteRiskDialog> {
     if (!active()) return;
     setState(() {
       _request = null;
-      _offer = result?.offer;
-      _status = switch (result) {
-        null => _SearchState.failed,
-        (offer: null) => _SearchState.unavailable,
-        _ => _SearchState.ready,
-      };
+      _offer = result;
+      _priority = TurnRoutePriority.safety;
+      _ranked = result?.alternatives ?? const [];
+      _choice = _ranked.firstOrNull;
+      _status = result == null
+          ? _SearchState.failed
+          : _choice == null
+          ? _SearchState.unavailable
+          : _SearchState.ready;
     });
   }
 
@@ -79,7 +92,24 @@ final class _TurnRouteRiskDialogState extends State<TurnRouteRiskDialog> {
     _request = null;
     _selected = null;
     _offer = null;
+    _ranked = const [];
+    _choice = null;
   });
+
+  void _prioritize(TurnRoutePriority priority) {
+    final offer = _offer;
+    if (offer == null || offer.alternatives.isEmpty) return;
+    if (_optionsScroll.hasClients) _optionsScroll.jumpTo(0);
+    setState(() {
+      _priority = priority;
+      _ranked = rankTurnRoutes(offer.alternatives, priority);
+      _choice = _ranked.first;
+    });
+  }
+
+  void _choose(TurnRouteAlternative plan) {
+    if (_ranked.contains(plan)) setState(() => _choice = plan);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -136,59 +166,117 @@ final class _TurnRouteRiskDialogState extends State<TurnRouteRiskDialog> {
   Widget _comparison(AonwLocalizations l10n, TurnRouteRisk risk) {
     final unit = risk.unit;
     final offer = _offer;
+    final choice = _choice;
     final name = EmpireUnitRow.displayName(l10n, unit);
-    final compact = offer != null && MediaQuery.sizeOf(context).height < 580;
+    final multiple = _ranked.length > 1;
+    final compact = choice != null && MediaQuery.sizeOf(context).height < 580;
+    final brief = multiple || compact;
     return TurnRiskDialog(
-      key: const ValueKey('route-change'),
+      // Register the priority controls ahead of the footer when a search
+      // finishes asynchronously while the gamepad owns the modal.
+      key: ValueKey(('route-change', multiple)),
       surfaceKey: const ValueKey('turn-route-comparison'),
       listKey: const ValueKey('turn-route-comparison-scroll'),
-      title: compact ? '${l10n.saferRouteTitle} · $name' : l10n.saferRouteTitle,
-      scrollBeforeFocus: true,
+      expanded: multiple,
+      title: brief ? '${l10n.saferRouteTitle} · $name' : l10n.saferRouteTitle,
+      scrollBeforeFocus: !multiple,
       icon: AonwToolbarIconData.route,
-      help: compact
+      help: brief
           ? null
-          : offer == null
+          : choice == null
           ? name
           : '$name · ${l10n.saferRouteInfo}',
       onDismiss: _back,
       rows: [
-        if (offer != null)
-          TurnRouteComparison(
-            compact: compact,
-            scene: widget.scene,
-            risk: risk,
-            warnings: _warnings(l10n, risk),
-            alternative: offer.alternative,
-            unitsPerPoint: offer.unitsPerPoint,
-          )
+        if (offer != null && choice != null)
+          _preview(offer, choice, risk, compact)
         else
           _message(l10n, unit),
       ],
-      actions: [
-        AonwButton(
-          key: const ValueKey('turn-route-back'),
-          label: l10n.saferRouteBack,
-          variant: AonwButtonVariant.secondary,
-          autofocus: true,
-          onPressed: _back,
-        ),
-        if (_status == _SearchState.failed)
-          AonwButton(
-            key: const ValueKey('turn-route-retry'),
-            label: l10n.retry,
-            onPressed: () => _search(risk),
-          ),
-        if (offer != null)
-          AonwButton(
-            key: const ValueKey('turn-route-confirm'),
-            label: offer.alternative.changedTarget
-                ? l10n.saferRouteChangeTarget
-                : l10n.saferRouteConfirm,
-            onPressed: () {
-              if (identical(_offer, offer)) offer.confirm();
-            },
-          ),
-      ],
+      actions: _actions(l10n, offer, choice, risk),
+    );
+  }
+
+  List<Widget> _actions(
+    AonwLocalizations l10n,
+    TurnRouteOffer? offer,
+    TurnRouteAlternative? choice,
+    TurnRouteRisk risk,
+  ) => [
+    AonwButton(
+      key: const ValueKey('turn-route-back'),
+      label: l10n.saferRouteBack,
+      variant: AonwButtonVariant.secondary,
+      autofocus: true,
+      onPressed: _back,
+    ),
+    if (_status == _SearchState.failed)
+      AonwButton(
+        key: const ValueKey('turn-route-retry'),
+        label: l10n.retry,
+        onPressed: () => _search(risk),
+      ),
+    if (offer != null && choice != null) _confirmButton(l10n, offer, choice),
+  ];
+
+  Widget _confirmButton(
+    AonwLocalizations l10n,
+    TurnRouteOffer offer,
+    TurnRouteAlternative choice,
+  ) {
+    final label = choice.changedTarget
+        ? l10n.saferRouteChangeTarget
+        : l10n.saferRouteConfirm;
+    final number = offer.alternatives.indexOf(choice) + 1;
+    final multiple = offer.alternatives.length > 1;
+    return AonwButton(
+      key: const ValueKey('turn-route-confirm'),
+      label: label,
+      semanticLabel: multiple ? '$label · ${l10n.routeSelected(number)}' : null,
+      // Keep the destination number in view when the list scrolls.
+      icon: multiple
+          ? DecoratedBox(
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: AonwColorTokens.background,
+              ),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('$number', style: AonwTextStyles.bodyStrong),
+                ),
+              ),
+            )
+          : null,
+      onPressed: () {
+        if (mounted && identical(_choice, choice)) offer.confirm(choice);
+      },
+    );
+  }
+
+  Widget _preview(
+    TurnRouteOffer offer,
+    TurnRouteAlternative choice,
+    TurnRouteRisk risk,
+    bool compact,
+  ) {
+    final preview = TurnRouteComparison(
+      compact: compact,
+      scene: widget.scene,
+      risk: risk,
+      warnings: _warnings(context.aonwL10n, risk),
+      alternative: choice,
+      unitsPerPoint: offer.unitsPerPoint,
+    );
+    if (_ranked.length == 1) return preview;
+    return TurnRouteChoices(
+      preview: preview,
+      alternatives: offer.alternatives,
+      ranked: _ranked,
+      priority: _priority,
+      onPrioritize: _prioritize,
+      optionsScroll: _optionsScroll,
+      onChoose: _choose,
     );
   }
 

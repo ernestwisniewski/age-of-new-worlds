@@ -6,6 +6,8 @@ import '../../map/read_model/player_map_view.dart';
 import '../../map/read_model/stored_unit_route_view.dart';
 import 'turn_route_monitor.dart';
 
+enum TurnRoutePriority { safety, speed, cost }
+
 /// Both columns count the current calendar turn and exclude completed steps.
 final class TurnRouteAlternative {
   const TurnRouteAlternative._({
@@ -16,8 +18,9 @@ final class TurnRouteAlternative {
     required this.currentTurns,
     required this.proposedCostUnits,
     required this.proposedTurns,
-    required MapHexCoordinate original,
-  }) : _original = original;
+    required this.nearDangerStops,
+    required this.targetDistance,
+  });
 
   final RoutePlanView? route;
   final String? cityId;
@@ -26,9 +29,10 @@ final class TurnRouteAlternative {
   final int currentTurns;
   final int proposedCostUnits;
   final int proposedTurns;
-  final MapHexCoordinate _original;
+  final int nearDangerStops;
+  final int targetDistance;
 
-  bool get changedTarget => target != _original;
+  bool get changedTarget => targetDistance != 0;
 }
 
 bool _merchant(VisibleUnitView unit) =>
@@ -96,7 +100,17 @@ bool _vacant(PlayerMapView player, MapHexCoordinate hex) =>
     player.controlledUnitAt(hex) == null &&
     !player.hasVisibleForeignTargetAt(hex);
 
-TurnRouteAlternative? saferRoute(
+bool _currentLogistics(
+  PlayerMapView player,
+  VisibleUnitView unit,
+  UnitLogisticsOptionsView logistics,
+) =>
+    _currentUnit(player, unit) &&
+    logistics.unitId == unit.id &&
+    player.stamp.matches(logistics.stamp) &&
+    logistics.movementUnitsPerPoint > 0;
+
+List<TurnRouteAlternative> saferRoutes(
   PlayerMapView player,
   TurnRouteRisk risk,
   List<RoutePlanView> routes,
@@ -104,37 +118,38 @@ TurnRouteAlternative? saferRoute(
 ) {
   final unit = risk.unit;
   final order = unit.queuedRoute ?? unit.merchantRoute;
-  if (order == null ||
-      !_currentUnit(player, unit) ||
-      logistics.unitId != unit.id ||
-      !player.stamp.matches(logistics.stamp) ||
-      logistics.movementUnitsPerPoint <= 0) {
-    return null;
+  if (order == null || !_currentLogistics(player, unit, logistics)) {
+    return const [];
   }
   final start = storedRouteStart(unit, order);
-  if (start == null) return null;
+  if (start == null) return const [];
   final hazards = TurnRouteHazards(player);
   if (hazards.assess(unit, order.steps, order.stepTurns, start) == null) {
-    return null;
+    return const [];
   }
 
   final choices = _merchant(unit)
       ? _cityChoices(player, unit, hazards, logistics, order)
       : _marchChoices(player, unit, hazards, routes);
-  final best = _bestChoice(order.target, choices);
-  if (best == null) return null;
-  return TurnRouteAlternative._(
-    route: best.route,
-    cityId: best.city,
-    target: best.target,
-    original: order.target,
-    currentCostUnits:
-        order.steps.last.cumulativeCostUnits -
-        order.steps[start].cumulativeCostUnits,
-    currentTurns: order.stepTurns.last,
-    proposedCostUnits: best.cost,
-    proposedTurns: best.turns,
-  );
+  final remainingCost =
+      order.steps.last.cumulativeCostUnits -
+      order.steps[start].cumulativeCostUnits;
+  final seen = <MapHexCoordinate>{};
+  return rankTurnRoutes([
+    for (final choice in choices)
+      if (seen.add(choice.target))
+        TurnRouteAlternative._(
+          route: choice.route,
+          cityId: choice.city,
+          target: choice.target,
+          targetDistance: _distance(order.target, choice.target),
+          currentCostUnits: remainingCost,
+          currentTurns: order.stepTurns.last,
+          proposedCostUnits: choice.cost,
+          proposedTurns: choice.turns,
+          nearDangerStops: choice.nearDangerStops,
+        ),
+  ], TurnRoutePriority.safety);
 }
 
 typedef _Choice = ({
@@ -143,6 +158,7 @@ typedef _Choice = ({
   MapHexCoordinate target,
   int cost,
   int turns,
+  int nearDangerStops,
 });
 
 Iterable<_Choice> _marchChoices(
@@ -160,6 +176,7 @@ Iterable<_Choice> _marchChoices(
       target: route.target,
       turns: route.estimatedTurns,
       cost: route.totalCostUnits,
+      nearDangerStops: hazards.nearDangerStops(route.steps, route.stepTurns, 0),
     );
   }
 }
@@ -212,6 +229,7 @@ Iterable<_Choice> _cityChoices(
       target: city.center,
       cost: option.totalCostUnits,
       turns: option.estimatedTurns,
+      nearDangerStops: hazards.nearDanger(city.center) ? 1 : 0,
     );
   }
 }
@@ -242,25 +260,35 @@ bool _safeCity(
     !player.hasVisibleForeignTargetAt(hex) &&
     hazards.safeDestination(hex);
 
-_Choice? _bestChoice(MapHexCoordinate original, Iterable<_Choice> choices) {
-  _Choice? best;
-  for (final candidate in choices) {
-    if (best == null || _compare(original, candidate, best) < 0) {
-      best = candidate;
-    }
-  }
-  return best;
+/// Reorder the reviewed options locally. Their exact engine plans are
+/// required by the coordinator when the player confirms a selection.
+List<TurnRouteAlternative> rankTurnRoutes(
+  List<TurnRouteAlternative> alternatives,
+  TurnRoutePriority priority,
+) {
+  final ranked = alternatives.toList()
+    ..sort((a, b) => _compare(priority, a, b));
+  return List.unmodifiable(ranked);
 }
 
-int _compare(MapHexCoordinate original, _Choice a, _Choice b) {
-  final proximity = _distance(
-    original,
-    a.target,
-  ).compareTo(_distance(original, b.target));
-  if (proximity != 0) return proximity;
-  final duration = a.turns.compareTo(b.turns);
+int _compare(
+  TurnRoutePriority priority,
+  TurnRouteAlternative a,
+  TurnRouteAlternative b,
+) {
+  final safety = a.nearDangerStops.compareTo(b.nearDangerStops);
+  final duration = a.proposedTurns.compareTo(b.proposedTurns);
+  final cost = a.proposedCostUnits.compareTo(b.proposedCostUnits);
+  final primary = switch (priority) {
+    TurnRoutePriority.safety => safety,
+    TurnRoutePriority.speed => duration,
+    TurnRoutePriority.cost => cost,
+  };
+  if (primary != 0) return primary;
+  if (safety != 0) return safety;
+  final distance = a.targetDistance.compareTo(b.targetDistance);
+  if (distance != 0) return distance;
   if (duration != 0) return duration;
-  final cost = a.cost.compareTo(b.cost);
   if (cost != 0) return cost;
   final col = a.target.col.compareTo(b.target.col);
   return col == 0 ? a.target.row.compareTo(b.target.row) : col;

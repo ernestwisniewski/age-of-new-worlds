@@ -8,7 +8,7 @@ extension _MapScreenRouteChange on _MapScreenState {
       _lifecycleState == AppLifecycleState.resumed &&
       _isCurrentReview(review, widget.controller.state);
 
-  Future<({TurnRouteOffer? offer})?> _findRouteChange(
+  Future<TurnRouteOffer?> _findRouteChange(
     _RouteReview review,
     TurnRouteRisk risk,
     bool Function() active,
@@ -24,19 +24,20 @@ extension _MapScreenRouteChange on _MapScreenState {
       valid,
     );
     if (options == null || !valid()) return null;
-    final plan = saferRoute(
+    final plans = saferRoutes(
       review.player,
       risk,
       options.routes,
       options.logistics,
     );
-    if (plan == null) return (offer: null);
     return (
-      offer: (
-        alternative: plan,
-        unitsPerPoint: options.logistics.movementUnitsPerPoint,
-        confirm: () => unawaited(_changeRoute(review, options, plan)),
-      ),
+      alternatives: plans,
+      unitsPerPoint: options.logistics.movementUnitsPerPoint,
+      confirm: (TurnRouteAlternative plan) {
+        if (plans.contains(plan)) {
+          unawaited(_changeRoute(review, options, plan));
+        }
+      },
     );
   }
 

@@ -99,10 +99,25 @@ shows the current order in amber and the proposed one in green. An
 exclamation mark identifies the stop behind each warning.
 
 For a march the client checks up to eight visible destinations with the
-engine. It prefers the original destination, then the closest alternative,
-breaking ties by travel time and movement cost. Only fully visible plans
-that clear all known stop warnings qualify. A different destination is a
-new endpoint. The unit will stop there without continuing to the old one.
+engine. Only fully visible plans that clear all known stop warnings qualify.
+A different destination is a new endpoint. The unit will stop there without
+continuing to the old one. The list shows how many tiles separate that
+endpoint from the original destination.
+
+When several destinations qualify, choose a priority to reorder them and
+preview the first result. Each route keeps its number. Select any row to
+inspect a different route. Neither action requests new paths or moves a unit.
+
+| Priority | First choice |
+| --- | --- |
+| Safety (default) | Fewest stops near known danger |
+| Speed | Fewest turns to arrival |
+| Movement cost | Fewest movement points for the whole remaining trip |
+
+A stop counts once if it is adjacent to a visible enemy attack range or
+in or next to a known withdrawal zone. An early stop inside a zone can
+still allow enough time to leave. Ties favor fewer such stops, a destination
+closer to the original, fewer turns and then lower movement cost.
 
 For a merchant the engine provides cost and timing for candidate cities
 without a path. Only a direct trip to a visible owned city qualifies, so
