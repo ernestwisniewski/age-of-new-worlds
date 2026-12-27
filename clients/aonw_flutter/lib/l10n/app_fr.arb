@@ -1515,6 +1515,25 @@
   "empireNoCityIssues": "Aucune ville à vérifier.",
   "empireNoProductionOutput": "Production nulle par tour",
   "empireGoldNet": "Solde net",
+  "empireStabilityApplied": "Stabilité utilisée pour les rendements actuels des villes",
+  "empireStabilityAdvice": "Comment préserver la stabilité",
+  "empireStabilityForecast": "Prévision de stabilité",
+  "empireStabilityEffect": "{band, select, content{À ce niveau, chaque ville stockerait davantage de nourriture.} stable{Ce niveau ne modifie pas les rendements des villes.} strained{À ce niveau, les villes gagneraient moins d’or et ne stockeraient plus de nourriture.} unrest{À ce niveau, les villes gagneraient moins d’or, produiraient moins et ne stockeraient plus de nourriture.} other{L’effet de ce niveau sur les rendements des villes est inconnu.}}",
+  "@empireStabilityEffect": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "empireStabilityHint": "{key, select, war{Envisagez une trêve. La lassitude de guerre diminue une fois toutes les guerres terminées.} peace{En temps de paix, la lassitude de guerre diminue d’elle-même à chaque tour.} frontier{Fondez vos villes près de la ville centrale. Gardez le territoire de chaque ville d’un seul tenant.} conqueredCities{Les villes conquises coûtent davantage de stabilité. Renforcez l’ordre avant la prochaine conquête.} empireSize{Chaque ville supplémentaire coûte de la stabilité. Développez vos villes avant de vous étendre.} population{Les grandes villes coûtent de la stabilité. Construisez des bâtiments qui renforcent l’ordre.} hegemonyPressure{Vous contrôlez une grande part des terres. Reportez votre expansion.} relativeStanding{Une part des terres supérieure à la moyenne réduit la stabilité. Renforcez l’ordre pour compenser.} buildings{Construisez un hôtel de ville ou un monument si possible.} luxuries{Prenez une case avec un nouveau type de bien de luxe. Chaque type ne compte qu’une fois.} research{Vérifiez si vous pouvez étudier le Droit ou l’Administration.} other{Vérifiez ce qui réduit le plus la stabilité.}}",
+  "@empireStabilityHint": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "empireSearchCities": "Rechercher une ville",
   "empireNoMatchingCities": "Aucune ville trouvée",
   "empireSortAscending": "Trier par ordre croissant",

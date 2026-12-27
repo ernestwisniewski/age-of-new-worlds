@@ -4242,6 +4242,57 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get empireGoldNet => 'Saldo';
 
   @override
+  String get empireStabilityApplied =>
+      'Stabiliteit voor de huidige stadsopbrengsten';
+
+  @override
+  String get empireStabilityAdvice => 'Hoe je de stabiliteit op peil houdt';
+
+  @override
+  String get empireStabilityForecast => 'Verwachte stabiliteit';
+
+  @override
+  String empireStabilityEffect(String band) {
+    String _temp0 = intl.Intl.selectLogic(band, {
+      'content': 'Op dit niveau zou elke stad meer voedsel opslaan.',
+      'stable': 'Dit niveau verandert de stadsopbrengsten niet.',
+      'strained':
+          'Op dit niveau zouden steden minder goud verdienen en geen voedsel meer opslaan.',
+      'unrest':
+          'Op dit niveau zouden steden minder goud verdienen, minder produceren en geen voedsel meer opslaan.',
+      'other': 'Het effect van dit niveau op de stadsopbrengsten is onbekend.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String empireStabilityHint(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'war':
+          'Overweeg een wapenstilstand. De oorlogsmoeheid daalt zodra alle oorlogen voorbij zijn.',
+      'peace': 'In vredestijd daalt de oorlogsmoeheid elke beurt vanzelf.',
+      'frontier':
+          'Sticht steden dicht bij je kernstad. Houd het grondgebied van elke stad aaneengesloten.',
+      'conqueredCities':
+          'Veroverde steden kosten extra stabiliteit. Versterk de orde voor je volgende verovering.',
+      'empireSize':
+          'Elke extra stad kost stabiliteit. Ontwikkel je huidige steden voordat je uitbreidt.',
+      'population':
+          'Grote steden kosten stabiliteit. Kies gebouwen die de orde versterken.',
+      'hegemonyPressure':
+          'Je beheerst een groot deel van het land. Stel verdere uitbreiding uit.',
+      'relativeStanding':
+          'Je bezit meer land dan bij een gelijke verdeling. Versterk de orde om dit te compenseren.',
+      'buildings': 'Bouw zo mogelijk een stadhuis of een monument.',
+      'luxuries':
+          'Claim een tegel met een nieuw soort luxegoed. Elke soort telt maar één keer.',
+      'research': 'Ga na of je Recht of Bestuur kunt onderzoeken.',
+      'other': 'Bekijk wat de stabiliteit het meest verlaagt.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get empireSearchCities => 'Stad zoeken';
 
   @override

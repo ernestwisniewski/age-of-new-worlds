@@ -4160,6 +4160,57 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String get empireGoldNet => 'Saldo';
 
   @override
+  String get empireStabilityApplied =>
+      'Stabilność uwzględniona w bieżących plonach miast';
+
+  @override
+  String get empireStabilityAdvice => 'Jak zadbać o stabilność';
+
+  @override
+  String get empireStabilityForecast => 'Prognoza stabilności';
+
+  @override
+  String empireStabilityEffect(String band) {
+    String _temp0 = intl.Intl.selectLogic(band, {
+      'content': 'Na tym poziomie każde miasto odkładałoby więcej żywności.',
+      'stable': 'Ten poziom nie zmienia plonów miast.',
+      'strained':
+          'Na tym poziomie miasta zyskiwałyby mniej złota i nie odkładałyby żywności.',
+      'unrest':
+          'Na tym poziomie miasta wytwarzałyby mniej złota, miałyby niższą produkcję i nie odkładałyby żywności.',
+      'other': 'Wpływ tego poziomu na plony jest nieznany.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String empireStabilityHint(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'war':
+          'Rozważ rozejm. Zmęczenie wojną spada po zakończeniu wszystkich wojen.',
+      'peace': 'W czasie pokoju zmęczenie wojną samo spada z każdą turą.',
+      'frontier':
+          'Zakładaj miasta blisko miasta rdzeniowego. Dbaj o spójność ich terytoriów.',
+      'conqueredCities':
+          'Podbite miasta dodatkowo obniżają stabilność. Wzmocnij porządek przed kolejnym podbojem.',
+      'empireSize':
+          'Każde kolejne miasto obniża stabilność. Przed ekspansją rozbuduj obecne miasta.',
+      'population':
+          'Duże miasta obniżają stabilność. Wznoś budynki, które poprawiają porządek.',
+      'hegemonyPressure':
+          'Kontrolujesz dużą część lądu. Odłóż dalszą ekspansję.',
+      'relativeStanding':
+          'Ponadprzeciętny udział w terytorium obniża stabilność. Wzmocnij porządek.',
+      'buildings': 'Jeśli to możliwe, zbuduj ratusz lub pomnik.',
+      'luxuries':
+          'Zajmij pole z nowym rodzajem dobra luksusowego. Ten sam rodzaj daje premię tylko raz.',
+      'research': 'Sprawdź, czy możesz zbadać Prawo lub Administrację.',
+      'other': 'Sprawdź, co najbardziej obniża stabilność.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get empireSearchCities => 'Szukaj miasta';
 
   @override

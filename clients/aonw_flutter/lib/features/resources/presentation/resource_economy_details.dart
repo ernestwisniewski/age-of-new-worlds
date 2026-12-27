@@ -110,28 +110,16 @@ List<ResourceSection> _stabilitySections(
     (
       title: l10n.resourceText('sources'),
       lines: [
-        _amount(l10n, 'baseOrder', value.baseOrder),
-        if (value.buildingSources != 0)
-          _amount(l10n, 'buildings', value.buildingSources),
-        if (value.luxurySources != 0)
-          _amount(l10n, 'luxuries', value.luxurySources),
-        if (value.technologySources != 0)
-          _amount(l10n, 'technologies', value.technologySources),
-        if (value.artifactSources != 0)
-          _amount(l10n, 'artifacts', value.artifactSources),
-        if (value.wonderSources != 0)
-          _amount(l10n, 'wonders', value.wonderSources),
+        for (final source in value.stabilitySources)
+          if (source.labelKey == 'baseOrder' || source.amount != 0)
+            _amount(l10n, source.labelKey, source.amount),
       ],
     ),
     (
       title: l10n.resourceText('costs'),
       lines: [
-        _amount(l10n, 'empireSize', -value.cityCost),
-        _amount(l10n, 'population', -value.populationCost),
-        _amount(l10n, 'frontier', -value.cohesionCost),
-        _amount(l10n, 'conqueredCities', -value.conqueredCityCost),
-        _amount(l10n, 'warWeariness', -value.warWearinessCost),
-        _amount(l10n, 'hegemonyPressure', -value.hegemonyTax),
+        for (final cost in value.stabilityCosts)
+          _amount(l10n, cost.labelKey, cost.amount),
       ],
     ),
   ];

@@ -3985,6 +3985,36 @@ abstract class AonwLocalizations {
   /// **'Net balance'**
   String get empireGoldNet;
 
+  /// No description provided for @empireStabilityApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Stability used for current city yields'**
+  String get empireStabilityApplied;
+
+  /// No description provided for @empireStabilityAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'How to maintain stability'**
+  String get empireStabilityAdvice;
+
+  /// No description provided for @empireStabilityForecast.
+  ///
+  /// In en, this message translates to:
+  /// **'Stability forecast'**
+  String get empireStabilityForecast;
+
+  /// No description provided for @empireStabilityEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'{band, select, content{At this level, each city would store more food.} stable{This level leaves city yields unchanged.} strained{At this level, cities would earn less gold and store no new food.} unrest{At this level, cities would earn less gold, produce less and store no new food.} other{The effect of this level on city yields is unknown.}}'**
+  String empireStabilityEffect(String band);
+
+  /// No description provided for @empireStabilityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, war{Consider a truce. War weariness falls once all wars end.} peace{In peacetime, war weariness falls automatically each turn.} frontier{Settle near your core city. Keep each city’s territory connected.} conqueredCities{Conquered cities cost extra stability. Strengthen order before your next conquest.} empireSize{Each additional city costs stability. Develop existing cities before expanding.} population{Large cities cost stability. Build structures that improve order.} hegemonyPressure{You control a large share of the land. Postpone further expansion.} relativeStanding{Controlling more than an equal share of land costs stability. Improve order to offset it.} buildings{Build a town hall or monument if available.} luxuries{Claim a tile with a new type of luxury. Extra copies give no stability bonus.} research{Check whether you can research Law or Administration.} other{Check which costs reduce stability the most.}}'**
+  String empireStabilityHint(String key);
+
   /// No description provided for @empireSearchCities.
   ///
   /// In en, this message translates to:

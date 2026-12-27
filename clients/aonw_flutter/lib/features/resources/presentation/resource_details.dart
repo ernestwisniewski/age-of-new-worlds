@@ -1,6 +1,7 @@
 import '../../../l10n/l10n.dart';
 import '../../cities/read_model/city_view.dart';
 import '../../map/presentation/location_direction.dart';
+import '../../map/presentation/stability_contributions.dart';
 import '../../map/read_model/player_map_view.dart';
 import 'resource_strip.dart';
 import 'victory_status_copy.dart';

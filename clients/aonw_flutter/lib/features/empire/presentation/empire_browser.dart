@@ -10,6 +10,7 @@ import '../read_model/empire_overview_view.dart';
 import 'empire_economy.dart';
 import 'empire_entity_groups.dart';
 import 'empire_entity_rows.dart';
+import 'empire_stability.dart';
 import 'empire_statistics.dart';
 
 part 'empire_shortcuts.dart';
@@ -98,11 +99,13 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
   var _sort = _CitySort.population;
   var _ascending = false;
   final _search = TextEditingController();
+  final _scroll = ScrollController();
   // Preserve expanded sections while scrolling, scoped to this player's panel.
   final _storage = PageStorageBucket();
 
   @override
   void dispose() {
+    _scroll.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -114,12 +117,25 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
       bucket: _storage,
       child: ListView(
         key: const ValueKey('empire-overview-scroll'),
+        controller: _scroll,
         padding: widget.padding,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
-          _EmpireShortcuts(view: view, active: _filter, onSelect: _select),
+          _EmpireShortcuts(
+            view: view,
+            stability: widget.player.economy.forecast.stability.effectiveNet,
+            active: _filter,
+            onSelect: _select,
+          ),
           const SizedBox(height: AonwSpacing.md),
-          if (_filter == _Filter.economy)
+          if (_filter == _Filter.stability)
+            EmpireStability(
+              player: widget.player,
+              onIdleCities: view.cities.any((city) => !city.producing)
+                  ? () => _select(_Filter.idleCities)
+                  : null,
+            )
+          else if (_filter == _Filter.economy)
             ...empireEconomyItems(
               context,
               player: widget.player,
@@ -228,6 +244,8 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
   }
 
   void _select(_Filter option) {
+    // Advice at the foot of the stability report can open another list.
+    _scroll.jumpTo(0);
     setState(() {
       _search.clear();
       if (option == _Filter.readyUnits) {

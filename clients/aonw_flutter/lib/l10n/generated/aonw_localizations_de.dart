@@ -4264,6 +4264,58 @@ class AonwLocalizationsDe extends AonwLocalizations {
   String get empireGoldNet => 'Bilanz';
 
   @override
+  String get empireStabilityApplied =>
+      'Stabilität für die aktuellen Stadterträge';
+
+  @override
+  String get empireStabilityAdvice => 'Wie du die Stabilität sicherst';
+
+  @override
+  String get empireStabilityForecast => 'Stabilitätsprognose';
+
+  @override
+  String empireStabilityEffect(String band) {
+    String _temp0 = intl.Intl.selectLogic(band, {
+      'content': 'Auf dieser Stufe würde jede Stadt mehr Nahrung einlagern.',
+      'stable': 'Diese Stufe verändert die Stadterträge nicht.',
+      'strained':
+          'Auf dieser Stufe würden Städte weniger Gold erwirtschaften und keine Nahrung mehr einlagern.',
+      'unrest':
+          'Auf dieser Stufe würden Städte weniger Gold erwirtschaften, weniger produzieren und keine Nahrung mehr einlagern.',
+      'other': 'Die Wirkung dieser Stufe auf die Stadterträge ist unbekannt.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String empireStabilityHint(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'war':
+          'Erwäge einen Waffenstillstand. Die Kriegsmüdigkeit sinkt, sobald alle Kriege enden.',
+      'peace':
+          'In Friedenszeiten sinkt die Kriegsmüdigkeit jede Runde von selbst.',
+      'frontier':
+          'Gründe Städte nahe der Kernstadt. Halte das Gebiet jeder Stadt zusammenhängend.',
+      'conqueredCities':
+          'Eroberte Städte kosten zusätzlich Stabilität. Stärke die Ordnung vor der nächsten Eroberung.',
+      'empireSize':
+          'Jede weitere Stadt kostet Stabilität. Baue vor der Expansion bestehende Städte aus.',
+      'population':
+          'Große Städte kosten Stabilität. Errichte Gebäude, die die Ordnung stärken.',
+      'hegemonyPressure':
+          'Du kontrollierst einen großen Teil des Landes. Warte mit der weiteren Expansion.',
+      'relativeStanding':
+          'Ein überdurchschnittlicher Landanteil kostet Stabilität. Stärke zum Ausgleich die Ordnung.',
+      'buildings': 'Baue ein Rathaus oder ein Monument, falls verfügbar.',
+      'luxuries':
+          'Sichere dir ein Feld mit einem neuen Luxusgut. Jede Art zählt nur einmal.',
+      'research': 'Prüfe, ob du Recht oder Verwaltung erforschen kannst.',
+      'other': 'Prüfe, was die Stabilität am stärksten senkt.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get empireSearchCities => 'Stadt suchen';
 
   @override

@@ -100,6 +100,12 @@ and research discoveries wait while a diplomatic dialog is open.
   scale. Use the player's forecast for the treasury warning. Expand the
   breakdown to see city income, Wealth projects and paid units by type.
   Selecting an income source focuses its city on the map.
+- Open **Stability** to compare the largest costs and sources on a common
+  scale. The [empire report](../../clients/aonw_flutter/lib/features/empire/presentation/empire_stability.dart)
+  and the HUD share the same signed contributions. Relative standing adjusts
+  the balance separately. Explain the largest pressure and any remaining war
+  weariness. Suggest a truce only during war. The idle cities shortcut opens
+  a filtered list and leaves orders unchanged.
 - Compare worker improvements by their effects and time to build. A star
   identifies the recommended improvement for the current tile. A separate
   marker shows the automation target until the player previews another

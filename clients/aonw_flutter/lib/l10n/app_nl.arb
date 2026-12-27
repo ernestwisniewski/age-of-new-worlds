@@ -1515,6 +1515,25 @@
   "empireNoCityIssues": "Geen steden om te controleren.",
   "empireNoProductionOutput": "Geen productie per beurt",
   "empireGoldNet": "Saldo",
+  "empireStabilityApplied": "Stabiliteit voor de huidige stadsopbrengsten",
+  "empireStabilityAdvice": "Hoe je de stabiliteit op peil houdt",
+  "empireStabilityForecast": "Verwachte stabiliteit",
+  "empireStabilityEffect": "{band, select, content{Op dit niveau zou elke stad meer voedsel opslaan.} stable{Dit niveau verandert de stadsopbrengsten niet.} strained{Op dit niveau zouden steden minder goud verdienen en geen voedsel meer opslaan.} unrest{Op dit niveau zouden steden minder goud verdienen, minder produceren en geen voedsel meer opslaan.} other{Het effect van dit niveau op de stadsopbrengsten is onbekend.}}",
+  "@empireStabilityEffect": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "empireStabilityHint": "{key, select, war{Overweeg een wapenstilstand. De oorlogsmoeheid daalt zodra alle oorlogen voorbij zijn.} peace{In vredestijd daalt de oorlogsmoeheid elke beurt vanzelf.} frontier{Sticht steden dicht bij je kernstad. Houd het grondgebied van elke stad aaneengesloten.} conqueredCities{Veroverde steden kosten extra stabiliteit. Versterk de orde voor je volgende verovering.} empireSize{Elke extra stad kost stabiliteit. Ontwikkel je huidige steden voordat je uitbreidt.} population{Grote steden kosten stabiliteit. Kies gebouwen die de orde versterken.} hegemonyPressure{Je beheerst een groot deel van het land. Stel verdere uitbreiding uit.} relativeStanding{Je bezit meer land dan bij een gelijke verdeling. Versterk de orde om dit te compenseren.} buildings{Bouw zo mogelijk een stadhuis of een monument.} luxuries{Claim een tegel met een nieuw soort luxegoed. Elke soort telt maar één keer.} research{Ga na of je Recht of Bestuur kunt onderzoeken.} other{Bekijk wat de stabiliteit het meest verlaagt.}}",
+  "@empireStabilityHint": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "empireSearchCities": "Stad zoeken",
   "empireNoMatchingCities": "Geen steden gevonden",
   "empireSortAscending": "Oplopend sorteren",

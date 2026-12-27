@@ -74,6 +74,19 @@ with no food deposits. The list preserves the engine's order within each
 group. **Choose production** opens the catalog for an idle city after
 checking that the player can still act.
 
+### Stability and city yields
+
+The [stability forecast](../../engine/crates/aonw_engine/src/economy/turn/stability/calculation.rs)
+uses the player's current cities, territory and sources of order. Expansion
+can increase the cost of city count, population and frontier cohesion.
+Conquered cities and war weariness have separate costs.
+
+[City yields](../../engine/crates/aonw_engine/src/economy/turn/city_output.rs)
+use the stored stability score. The engine updates that score during the
+[final turn phases](../../engine/crates/aonw_engine/src/turn_kernel/final_phases.rs).
+When the scores differ, the empire panel shows both. The forecast describes
+the effect of its band without changing the displayed city yields.
+
 ## Choosing production
 
 | Player question | Rust source |

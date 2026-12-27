@@ -4253,6 +4253,59 @@ class AonwLocalizationsEs extends AonwLocalizations {
   String get empireGoldNet => 'Saldo neto';
 
   @override
+  String get empireStabilityApplied =>
+      'Estabilidad aplicada a los rendimientos actuales de las ciudades';
+
+  @override
+  String get empireStabilityAdvice => 'Cómo mantener la estabilidad';
+
+  @override
+  String get empireStabilityForecast => 'Previsión de estabilidad';
+
+  @override
+  String empireStabilityEffect(String band) {
+    String _temp0 = intl.Intl.selectLogic(band, {
+      'content': 'Con este nivel, cada ciudad almacenaría más comida.',
+      'stable': 'Este nivel no altera el rendimiento de las ciudades.',
+      'strained':
+          'Con este nivel, las ciudades ganarían menos oro y dejarían de almacenar comida.',
+      'unrest':
+          'Con este nivel, las ciudades ganarían menos oro, producirían menos y dejarían de almacenar comida.',
+      'other':
+          'Se desconoce el efecto de este nivel en el rendimiento de las ciudades.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String empireStabilityHint(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'war':
+          'Considera una tregua. El desgaste de guerra disminuye cuando terminan todas las guerras.',
+      'peace':
+          'En tiempos de paz, el desgaste de guerra disminuye automáticamente cada turno.',
+      'frontier':
+          'Funda ciudades cerca de la ciudad central. Mantén unido el territorio de cada ciudad.',
+      'conqueredCities':
+          'Las ciudades conquistadas cuestan más estabilidad. Refuerza el orden antes de la próxima conquista.',
+      'empireSize':
+          'Cada ciudad adicional cuesta estabilidad. Desarrolla tus ciudades antes de expandirte.',
+      'population':
+          'Las grandes ciudades cuestan estabilidad. Construye edificios que refuercen el orden.',
+      'hegemonyPressure':
+          'Controlas gran parte del territorio. Aplaza la expansión.',
+      'relativeStanding':
+          'Una cuota de territorio superior a la media reduce la estabilidad. Refuerza el orden para compensarlo.',
+      'buildings': 'Si es posible, construye un ayuntamiento o un monumento.',
+      'luxuries':
+          'Ocupa una casilla con un nuevo tipo de bien de lujo. Cada tipo solo cuenta una vez.',
+      'research': 'Comprueba si puedes investigar Derecho o Administración.',
+      'other': 'Comprueba qué reduce más la estabilidad.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get empireSearchCities => 'Buscar ciudad';
 
   @override

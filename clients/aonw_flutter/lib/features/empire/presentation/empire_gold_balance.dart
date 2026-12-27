@@ -7,6 +7,7 @@ import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/read_model/player_map_view.dart';
+import 'empire_comparison_bar.dart';
 import 'empire_statistics.dart';
 
 final class EmpireGoldBalance extends StatelessWidget {
@@ -72,7 +73,7 @@ final class EmpireGoldBalance extends StatelessWidget {
           child: _total(
             'net',
             l10n.empireGoldNet,
-            _signed(number, net),
+            empireSigned(number, net),
             net < 0
                 ? AonwColorTokens.warning
                 : net > 0
@@ -85,19 +86,19 @@ final class EmpireGoldBalance extends StatelessWidget {
     final flows = Column(
       spacing: AonwSpacing.sm,
       children: [
-        _flow(
-          'income',
-          l10n.resourceText('income'),
-          _signed(number, income),
-          income / limit,
-          AonwColorTokens.successLight,
+        EmpireComparisonBar(
+          valueKey: const ValueKey('empire-gold-income'),
+          label: l10n.resourceText('income'),
+          value: empireSigned(number, income),
+          ratio: income / limit,
+          color: AonwColorTokens.successLight,
         ),
-        _flow(
-          'upkeep',
-          l10n.resourceText('upkeep'),
-          _signed(number, -expense),
-          expense / limit,
-          AonwColorTokens.warning,
+        EmpireComparisonBar(
+          valueKey: const ValueKey('empire-gold-upkeep'),
+          label: l10n.resourceText('upkeep'),
+          value: empireSigned(number, -expense),
+          ratio: expense / limit,
+          color: AonwColorTokens.warning,
         ),
       ],
     );
@@ -117,9 +118,6 @@ final class EmpireGoldBalance extends StatelessWidget {
       },
     );
   }
-
-  String _signed(NumberFormat number, int value) =>
-      value > 0 ? '+${number.format(value)}' : number.format(value);
 
   Widget _total(String id, String label, String value, Color color) =>
       MergeSemantics(
@@ -141,49 +139,6 @@ final class EmpireGoldBalance extends StatelessWidget {
         ),
       );
 
-  Widget _flow(
-    String id,
-    String label,
-    String value,
-    double ratio,
-    Color color,
-  ) => MergeSemantics(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AonwSpacing.xs,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          spacing: AonwSpacing.sm,
-          children: [
-            Flexible(child: Text(label, style: AonwTextStyles.bodyStrong)),
-            Flexible(
-              child: Text(
-                value,
-                key: ValueKey('empire-gold-$id'),
-                textAlign: TextAlign.end,
-                style: AonwTextStyles.bodyStrong.copyWith(color: color),
-              ),
-            ),
-          ],
-        ),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(3),
-          child: ColoredBox(
-            color: AonwColorTokens.background,
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: FractionallySizedBox(
-                widthFactor: ratio,
-                child: Container(height: 5, color: color),
-              ),
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-
   Widget _indicators(AonwLocalizations l10n, NumberFormat number) {
     final inventory = player.economy.strategicResourceInventory;
     final stability = player.economy.forecast.stability;
@@ -201,13 +156,13 @@ final class EmpireGoldBalance extends StatelessWidget {
         _indicator(
           AonwToolbarIconData.science,
           l10n.resourceText('scienceRate'),
-          _signed(number, player.research.sciencePerTurn),
+          empireSigned(number, player.research.sciencePerTurn),
           AonwColorTokens.scienceAccent,
         ),
         _indicator(
           AonwToolbarIconData.defense,
           l10n.resourceText('stability'),
-          '${_signed(number, stability.effectiveNet)} · ${l10n.resourceText(stability.band.name)}',
+          '${empireSigned(number, stability.effectiveNet)} · ${l10n.resourceText(stability.band.name)}',
           bandColor,
         ),
         if (inventory.balances.isNotEmpty)
