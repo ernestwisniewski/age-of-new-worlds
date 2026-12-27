@@ -5804,15 +5804,15 @@ class AonwLocalizationsNl extends AonwLocalizations {
 
   @override
   String get objectiveSecureMapObjectiveHint =>
-      'Houd een eenheid of stadsinvloed op het doel totdat de hold voltooid is.';
+      'Houd een eenheid op dit veld of beheer het vanuit een stad gedurende het vereiste aantal beurten.';
 
   @override
   String get objectiveBreakMapObjectiveHoldTitle =>
-      'Breek het doel van de rivaal';
+      'Doorbreek de controle van je rivaal';
 
   @override
   String get objectiveBreakMapObjectiveHoldHint =>
-      'Een rivaal houdt een kaartdoel vast. Betwist de driehoekige marker voordat de hold voltooid is.';
+      'Ga naar het gemarkeerde veld voordat je rivaal de beloning krijgt.';
 
   @override
   String get helpPopupsTitle => 'Hints';

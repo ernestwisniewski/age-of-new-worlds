@@ -17,6 +17,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/localized_test_app.dart';
 import '../../../support/map_test_fixture.dart';
 
+part 'opening_milestone_checks.dart';
+
 const _actor = 'preview-player';
 const _rival = 'rival';
 const _trigger = ValueKey('open-objectives');
@@ -48,6 +50,8 @@ void main() {
     );
   });
 
+  _openingMilestoneChecks();
+
   test('only recipient units, queues and controlled improvements count', () {
     final foreign = _player(
       cities: [testCityView(ownerPlayerId: _rival, owned: false)],
@@ -56,10 +60,15 @@ void main() {
       ],
       explored: 32,
     );
-    expect(_goals(foreign).last.task, ObjectiveTask.queueWorker);
+    expect(_goals(foreign).map((g) => g.task), [
+      ObjectiveTask.chooseResearch,
+      ObjectiveTask.foundCapital,
+      ObjectiveTask.exploreRegion,
+    ]);
     final own = _player(
       explored: 32,
       cities: [_workerCity()],
+      units: [testVisibleUnit(kind: VisibleUnitKind.worker)],
       improvements: const [
         FieldImprovementView(
           coordinate: (col: 0, row: 0),
@@ -314,6 +323,7 @@ Future<void> _show(
             child: ObjectiveOverlay.forPlayer(
               player: player,
               objectives: _sites,
+              mapTileCount: 100,
               research: null,
               open: open,
               onOpenChanged: (value) => update(() => open = value),
@@ -329,7 +339,13 @@ Future<void> _show(
 List<ActiveObjective> _goals(
   PlayerMapView player, {
   ResearchOptionsView? research,
-}) => activeObjectives(player: player, sites: _sites, research: research);
+  int mapTileCount = 100,
+}) => activeObjectives(
+  player: player,
+  sites: _sites,
+  mapTileCount: mapTileCount,
+  research: research,
+);
 
 PlayerMapView _player({
   int explored = 16,

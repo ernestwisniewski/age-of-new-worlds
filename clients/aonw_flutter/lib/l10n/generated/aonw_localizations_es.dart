@@ -5821,14 +5821,15 @@ class AonwLocalizationsEs extends AonwLocalizations {
 
   @override
   String get objectiveSecureMapObjectiveHint =>
-      'Mantén una unidad o influencia urbana sobre el objetivo hasta completar el control.';
+      'Mantén una unidad en esta casilla o contrólala con una ciudad durante los turnos necesarios.';
 
   @override
-  String get objectiveBreakMapObjectiveHoldTitle => 'Rompe el objetivo rival';
+  String get objectiveBreakMapObjectiveHoldTitle =>
+      'Interrumpe el control rival';
 
   @override
   String get objectiveBreakMapObjectiveHoldHint =>
-      'Un rival mantiene un objetivo del mapa. Disputa el marcador triangular antes de que complete el control.';
+      'Entra en la casilla marcada antes de que tu rival obtenga la recompensa.';
 
   @override
   String get helpPopupsTitle => 'Consejos';

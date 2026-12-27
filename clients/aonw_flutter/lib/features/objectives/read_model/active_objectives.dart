@@ -1,4 +1,4 @@
-import 'dart:math' show max;
+import 'dart:math' show max, min;
 
 import '../../cities/read_model/city_view.dart';
 import '../../map/read_model/map_view.dart';
@@ -28,11 +28,12 @@ enum ObjectiveTask {
 }
 
 final class ActiveObjective {
-  const ActiveObjective(this.task, this.current, this.target);
+  const ActiveObjective(this.task, this.current, this.target, {this.site});
 
   final ObjectiveTask task;
   final int current;
   final int target;
+  final MapObjectiveView? site;
 
   String get progress => '${current.clamp(0, target)}/$target';
 }
@@ -42,6 +43,7 @@ final class ActiveObjective {
 List<ActiveObjective> activeObjectives({
   required PlayerMapView player,
   required List<MapObjectiveView> sites,
+  required int mapTileCount,
   ResearchOptionsView? research,
 }) {
   if (player.actorPlayerId.isEmpty || player.turnView.outcome.isTerminal) {
@@ -50,19 +52,24 @@ List<ActiveObjective> activeObjectives({
   final strategic = _strategic(player, sites);
   return [
     ?strategic,
-    ..._development(player, research).take(strategic == null ? 3 : 2),
+    ..._development(
+      player,
+      research,
+      mapTileCount,
+    ).take(strategic == null ? 3 : 2),
   ];
 }
 
 Iterable<ActiveObjective> _development(
   PlayerMapView player,
   ResearchOptionsView? research,
+  int mapTileCount,
 ) sync* {
   final actor = player.actorPlayerId;
   final cities = player.cities.where((c) => c.ownerPlayerId == actor).toList();
   final units = player.units.where((u) => u.ownerPlayerId == actor);
-  final explored = player.fog.discoveredHexes.length;
   final pace = _goalScale(player.victory);
+  final exploration = _exploration(player.fog, mapTileCount, pace);
 
   if (_needsResearch(player, research)) {
     yield const ActiveObjective(ObjectiveTask.chooseResearch, 0, 1);
@@ -70,28 +77,13 @@ Iterable<ActiveObjective> _development(
   if (cities.isEmpty) {
     yield const ActiveObjective(ObjectiveTask.foundCapital, 0, 1);
   }
-  final nearby = (28 * pace).ceil();
-  if (player.fog.enabled && explored < nearby) {
-    yield ActiveObjective(ObjectiveTask.exploreNearby, explored, nearby);
+  if (exploration?.task == ObjectiveTask.exploreNearby) yield exploration!;
+  if (cities.isNotEmpty) {
+    final hasWorker = units.any((unit) => unit.kind == VisibleUnitKind.worker);
+    yield* _cityGoals(player, cities, hasWorker: hasWorker);
   }
-  if (!units.any((u) => u.kind == VisibleUnitKind.worker) &&
-      !cities.any(_queuesWorker)) {
-    yield const ActiveObjective(ObjectiveTask.queueWorker, 0, 1);
-  }
-  yield* _cityGoals(player, cities);
-  yield* _pressureGoals(player, units, pace);
-}
-
-Iterable<ActiveObjective> _pressureGoals(
-  PlayerMapView player,
-  Iterable<VisibleUnitView> units,
-  double pace,
-) sync* {
-  final explored = player.fog.discoveredHexes.length;
-  final region = (70 * pace).ceil();
-  if (player.fog.enabled && explored < region) {
-    yield ActiveObjective(ObjectiveTask.exploreRegion, explored, region);
-  }
+  if (exploration?.task == ObjectiveTask.exploreRegion) yield exploration!;
+  if (cities.isEmpty) return;
   final force = units.where(_countsTowardForce).length;
   final target = (3 * pace).ceil();
   if (force < target) {
@@ -100,6 +92,18 @@ Iterable<ActiveObjective> _pressureGoals(
   if (player.economy.forecast.stability.effectiveNet < 0) {
     yield const ActiveObjective(ObjectiveTask.raiseStability, 0, 1);
   }
+}
+
+ActiveObjective? _exploration(MapFogView fog, int mapTileCount, double pace) {
+  if (!fog.enabled) return null;
+  final explored = fog.discoveredHexes.length;
+  final nearby = min(mapTileCount, (28 * pace).ceil());
+  if (explored < nearby) {
+    return ActiveObjective(ObjectiveTask.exploreNearby, explored, nearby);
+  }
+  final region = min(mapTileCount, (70 * pace).ceil());
+  if (explored >= region) return null;
+  return ActiveObjective(ObjectiveTask.exploreRegion, explored, region);
 }
 
 bool _needsResearch(PlayerMapView player, ResearchOptionsView? options) {
@@ -148,29 +152,43 @@ bool _countsTowardForce(VisibleUnitView unit) => switch (unit.kind) {
 
 Iterable<ActiveObjective> _cityGoals(
   PlayerMapView player,
-  List<CityView> cities,
-) sync* {
-  // The projection exposes controlled hexes but no historical builder IDs.
-  final improved = cities
-      .expand((city) => city.visibleControlledHexes)
-      .where((hex) => player.fieldImprovementAt(hex) != null)
-      .toSet()
-      .length;
-  if (improved == 0) {
-    yield const ActiveObjective(ObjectiveTask.improveFirstHex, 0, 1);
-  }
+  List<CityView> cities, {
+  required bool hasWorker,
+}) sync* {
+  final work = _workerGoal(player, cities, hasWorker);
+  if (work != null && work.task != ObjectiveTask.improveThreeHexes) yield work;
   if (cities.length < 2) {
     yield ActiveObjective(ObjectiveTask.foundSecondCity, cities.length, 2);
   }
   if (cities.every((city) => city.ownedDetails?.buildings.isEmpty == true)) {
     yield const ActiveObjective(ObjectiveTask.buildFirstBuilding, 0, 1);
   }
-  if (improved < 3) {
-    yield ActiveObjective(ObjectiveTask.improveThreeHexes, improved, 3);
-  }
-  if (cities.length < 3) {
+  if (work?.task == ObjectiveTask.improveThreeHexes) yield work!;
+  if (cities.length == 2) {
     yield ActiveObjective(ObjectiveTask.foundThirdCity, cities.length, 3);
   }
+}
+
+ActiveObjective? _workerGoal(
+  PlayerMapView player,
+  List<CityView> cities,
+  bool hasWorker,
+) {
+  // The projection exposes controlled hexes but no historical builder IDs.
+  final improved = cities
+      .expand((city) => city.visibleControlledHexes)
+      .where((hex) => player.fieldImprovementAt(hex) != null)
+      .toSet()
+      .length;
+  if (improved >= 3) return null;
+  if (!hasWorker) {
+    return cities.any(_queuesWorker)
+        ? null
+        : const ActiveObjective(ObjectiveTask.queueWorker, 0, 1);
+  }
+  return improved == 0
+      ? const ActiveObjective(ObjectiveTask.improveFirstHex, 0, 1)
+      : ActiveObjective(ObjectiveTask.improveThreeHexes, improved, 3);
 }
 
 ActiveObjective? _strategic(
@@ -235,28 +253,40 @@ ActiveObjective? _site(
 ) {
   if (progress.isEmpty) return null;
   final byId = {for (final site in sites) site.id: site};
-  final best = <bool, ({int priority, ActiveObjective objective})>{};
+  ActiveObjective? best;
   for (final item in progress.where(_holding)) {
     final site = byId[item.objectiveId];
-    if (site == null) continue;
-    final own = item.controllerPlayerId == actor;
-    final priority =
-        item.holdTurns * 100 + site.victoryPoints * 10 + site.goldPerTurn;
-    if (priority <= (best[own]?.priority ?? -1)) continue;
-    final task = own
-        ? ObjectiveTask.secureMapObjective
-        : ObjectiveTask.breakMapObjectiveHold;
-    best[own] = (
-      priority: priority,
-      objective: ActiveObjective(task, item.holdTurns, site.requiredHoldTurns),
+    // On the turn of occupation the engine reports control with zero ticks.
+    if (site == null || item.holdTurns >= site.requiredHoldTurns) continue;
+    final candidate = ActiveObjective(
+      item.controllerPlayerId == actor
+          ? ObjectiveTask.secureMapObjective
+          : ObjectiveTask.breakMapObjectiveHold,
+      item.holdTurns,
+      site.requiredHoldTurns,
+      site: site,
     );
+    if (best == null || _preferSite(candidate, best)) best = candidate;
   }
-  final own = best[true]?.objective;
-  final rival = best[false]?.objective;
-  return (own?.current ?? 0) > (rival?.current ?? 0) ? own : rival;
+  return best;
+}
+
+bool _preferSite(ActiveObjective next, ActiveObjective current) {
+  final left = next.target - next.current;
+  final other = current.target - current.current;
+  if (left != other) return left < other;
+  if (next.task != current.task) {
+    return next.task == ObjectiveTask.breakMapObjectiveHold;
+  }
+  final a = next.site!;
+  final b = current.site!;
+  if (a.victoryPoints != b.victoryPoints) {
+    return a.victoryPoints > b.victoryPoints;
+  }
+  if (a.goldPerTurn != b.goldPerTurn) return a.goldPerTurn > b.goldPerTurn;
+  return a.id.compareTo(b.id) < 0;
 }
 
 bool _holding(MapObjectiveProgressView item) =>
     item.status == MapObjectiveStatusView.holding &&
-    item.controllerPlayerId != null &&
-    item.holdTurns > 0;
+    item.controllerPlayerId != null;

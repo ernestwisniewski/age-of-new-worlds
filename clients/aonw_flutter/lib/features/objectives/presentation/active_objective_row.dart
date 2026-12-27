@@ -111,6 +111,11 @@ final class ActiveObjectiveRow extends StatelessWidget {
           ),
         ],
       ),
+      if (objective.site case final site?)
+        Text(
+          '${l10n.objectiveType(site.type.name)} · (${site.coordinate.col}, ${site.coordinate.row})',
+          style: AonwTextStyles.bodyStrong,
+        ),
       const SizedBox(height: 5),
       LinearProgressIndicator(
         value: (objective.current / objective.target).clamp(0, 1),

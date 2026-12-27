@@ -5721,19 +5721,19 @@ abstract class AonwLocalizations {
   /// No description provided for @objectiveSecureMapObjectiveHint.
   ///
   /// In en, this message translates to:
-  /// **'Keep a unit or city influence on the objective until the hold completes.'**
+  /// **'Keep a unit on this tile or control it with a city for the required number of turns.'**
   String get objectiveSecureMapObjectiveHint;
 
   /// No description provided for @objectiveBreakMapObjectiveHoldTitle.
   ///
   /// In en, this message translates to:
-  /// **'Break the rival objective'**
+  /// **'Interrupt rival control'**
   String get objectiveBreakMapObjectiveHoldTitle;
 
   /// No description provided for @objectiveBreakMapObjectiveHoldHint.
   ///
   /// In en, this message translates to:
-  /// **'A rival is holding a map objective. Contest the triangle marker before the hold completes.'**
+  /// **'Move onto the marked tile before your rival claims the reward.'**
   String get objectiveBreakMapObjectiveHoldHint;
 
   /// No description provided for @helpPopupsTitle.

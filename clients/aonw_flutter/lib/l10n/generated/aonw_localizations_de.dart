@@ -5824,15 +5824,15 @@ class AonwLocalizationsDe extends AonwLocalizations {
 
   @override
   String get objectiveSecureMapObjectiveHint =>
-      'Halte eine Einheit oder Stadteinfluss auf dem Ziel, bis das Halten abgeschlossen ist.';
+      'Halte eine Einheit auf diesem Feld oder kontrolliere es mit einer Stadt für die nötige Rundenzahl.';
 
   @override
   String get objectiveBreakMapObjectiveHoldTitle =>
-      'Kartenziel des Rivalen brechen';
+      'Gegnerische Kontrolle unterbrechen';
 
   @override
   String get objectiveBreakMapObjectiveHoldHint =>
-      'Ein Rivale hält ein Kartenziel. Bestreite den Dreiecksmarker, bevor das Halten abgeschlossen ist.';
+      'Ziehe auf das markierte Feld, bevor dein Gegner die Belohnung erhält.';
 
   @override
   String get helpPopupsTitle => 'Hinweise';

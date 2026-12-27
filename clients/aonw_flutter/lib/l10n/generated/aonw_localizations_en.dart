@@ -5683,14 +5683,14 @@ class AonwLocalizationsEn extends AonwLocalizations {
 
   @override
   String get objectiveSecureMapObjectiveHint =>
-      'Keep a unit or city influence on the objective until the hold completes.';
+      'Keep a unit on this tile or control it with a city for the required number of turns.';
 
   @override
-  String get objectiveBreakMapObjectiveHoldTitle => 'Break the rival objective';
+  String get objectiveBreakMapObjectiveHoldTitle => 'Interrupt rival control';
 
   @override
   String get objectiveBreakMapObjectiveHoldHint =>
-      'A rival is holding a map objective. Contest the triangle marker before the hold completes.';
+      'Move onto the marked tile before your rival claims the reward.';
 
   @override
   String get helpPopupsTitle => 'Hints';

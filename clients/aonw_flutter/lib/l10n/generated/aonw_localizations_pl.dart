@@ -5717,14 +5717,14 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String get objectiveSecureMapObjectiveHint =>
-      'Utrzymaj jednostkę albo wpływ miasta na celu, aż hold dobiegnie końca.';
+      'Utrzymaj na tym polu jednostkę lub kontroluj je z miasta przez wymaganą liczbę tur.';
 
   @override
-  String get objectiveBreakMapObjectiveHoldTitle => 'Przerwij cel rywala';
+  String get objectiveBreakMapObjectiveHoldTitle => 'Przerwij kontrolę rywala';
 
   @override
   String get objectiveBreakMapObjectiveHoldHint =>
-      'Rywal utrzymuje cel mapowy. Wejdź na trójkątny znacznik, zanim domknie hold.';
+      'Wejdź na oznaczone pole, zanim rywal otrzyma nagrodę.';
 
   @override
   String get helpPopupsTitle => 'Podpowiedzi';

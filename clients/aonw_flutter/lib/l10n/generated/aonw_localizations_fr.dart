@@ -5835,14 +5835,15 @@ class AonwLocalizationsFr extends AonwLocalizations {
 
   @override
   String get objectiveSecureMapObjectiveHint =>
-      'Garder une unité ou une ville d\'influence sur l\'objectif jusqu\'à ce que la cale soit terminée.';
+      'Maintenez une unité sur cette case ou contrôlez-la avec une ville pendant le nombre de tours requis.';
 
   @override
-  String get objectiveBreakMapObjectiveHoldTitle => 'Briser l\'objectif rival';
+  String get objectiveBreakMapObjectiveHoldTitle =>
+      'Interrompre le contrôle adverse';
 
   @override
   String get objectiveBreakMapObjectiveHoldHint =>
-      'Un rival tient un objectif de carte. Concourser le marqueur triangle avant la tenue complète.';
+      'Occupez la case indiquée avant que votre adversaire ne reçoive la récompense.';
 
   @override
   String get helpPopupsTitle => 'Conseils';
