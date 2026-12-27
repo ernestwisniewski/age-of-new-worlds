@@ -45,6 +45,7 @@ final class ResearchOverlay extends StatelessWidget {
     this.trailingReserve = 0,
     this.readOnly = false,
     this.turnCommand,
+    this.returnButton,
     super.key,
   });
 
@@ -60,6 +61,7 @@ final class ResearchOverlay extends StatelessWidget {
   final VoidCallback onRetry;
   final double trailingReserve;
   final Widget? turnCommand;
+  final Widget? returnButton;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(

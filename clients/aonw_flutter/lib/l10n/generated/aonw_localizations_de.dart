@@ -4157,6 +4157,9 @@ class AonwLocalizationsDe extends AonwLocalizations {
   String get commonCities => 'Städte';
 
   @override
+  String get empireReturn => 'Zurück zum Reich';
+
+  @override
   String get empirePriorities => 'Prioritäten';
 
   @override

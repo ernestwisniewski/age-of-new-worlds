@@ -103,6 +103,14 @@ and research discoveries wait while a diplomatic dialog is open.
   map. **Choose production** checks the city's current pending action and
   opens the catalog without issuing an order. Viewers can focus a city or
   unit on the map without changing orders.
+- Use **Return to empire** in the production, research or diplomacy header
+  to go back to the row you were reviewing. On the map, the Empire button
+  becomes a back arrow while the city or unit stays selected. Close and
+  Escape keep their usual behavior.
+  The report refreshes on return and restores the search, filters, sort
+  order, expanded groups and scroll position. If the last city in a filtered
+  list starts production, the report shows all cities. Selecting another
+  target, closing the report or passing the turn clears the saved view.
 - Search the unit list by displayed name or localized type. Status filters
   use the engine's classification. Automated units can still have movement
   left, and a fortified unit can be ready again next turn. Selecting a unit

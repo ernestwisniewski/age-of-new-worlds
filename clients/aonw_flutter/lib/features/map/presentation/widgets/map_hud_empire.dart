@@ -6,6 +6,8 @@ extension _MapHudEmpire on _MapHudPanelsState {
     final overview = state is GameSessionReady ? state.empireOverview : null;
     final advice = _currentAdvice(state);
     return EmpireOverviewOverlay(
+      memory: _empireNavigation._memory,
+      onReturn: _productionOpen ? null : _empireReturn,
       open: effectivePanel == _MapHudPanel.empire,
       state: overview,
       player: widget.scene.player,
@@ -39,6 +41,7 @@ extension _MapHudEmpire on _MapHudPanelsState {
     if (current?.recipient.pendingAction is! PendingResearchSelectionView) {
       return;
     }
+    _rememberEmpire(source, panel: _MapHudPanel.research);
     _initialTechnology = null;
     _setOpen(_MapHudPanel.research, true);
   }
@@ -78,6 +81,7 @@ extension _MapHudEmpire on _MapHudPanelsState {
       return;
     }
 
+    _rememberEmpire(current, unitId: id);
     _setEmpireOpen(false);
     if (current.interaction.selectedUnitId != id) {
       widget.controller.selectUnit(id, expectedCoordinate: unit.coordinate);
@@ -98,11 +102,12 @@ extension _MapHudEmpire on _MapHudPanelsState {
     if (current == null) return;
     final city = current.recipient.controlledCityById(id);
     if (city == null || (production && !_canChooseProduction(current))) return;
+    _rememberEmpire(current, cityId: id, awaitingCatalog: production);
     _setEmpireOpen(false);
     if (production) {
-      _afterEmpireClosed(current, (ready) {
+      _afterEmpireClosed(current, (ready) async {
         if (_canChooseProduction(ready)) {
-          widget.onSelectTurnAction?.call(
+          await widget.onSelectTurnAction?.call(
             PendingCityProductionTurnActionView(
               cityId: id,
               coordinate: city.center,
@@ -125,28 +130,34 @@ extension _MapHudEmpire on _MapHudPanelsState {
 
   void _afterEmpireClosed(
     GameSessionReady source,
-    ValueChanged<GameSessionReady> open,
+    Future<void> Function(GameSessionReady) open,
   ) {
     final controller = widget.controller;
+    final visit = _empireNavigation._visit;
     // Wait for the Empire panel to release its gamepad and keyboard scope.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted ||
-          !identical(controller, widget.controller) ||
-          _panelsLocked ||
-          _openPanel != null) {
-        return;
-      }
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || !identical(visit, _empireNavigation._visit)) return;
       final current = controller.state;
-      if (current is GameSessionReady &&
+      if (!_panelsLocked &&
+          _openPanel == null &&
+          current is GameSessionReady &&
           identical(current.recipient, source.recipient) &&
           identical(current.interaction, source.interaction)) {
-        open(current);
+        await open(current);
       }
+      // A stale pending action may never open a catalog. Do not revive the
+      // shortcut if the player manually selects the same city later.
+      _empireNavigation._finishCatalog(visit, controller.state);
     });
   }
 
-  void _setEmpireOpen(bool open) {
+  void _setEmpireOpen(bool open, {bool restore = false}) {
     if (_panelsLocked) return;
+    if (open && !restore) {
+      _empireNavigation._begin(widget.controller, widget.scene);
+    }
+    if (!open && _empireNavigation._visit == null) _empireNavigation._reset();
+    _leaveDiplomacyInspections();
     _leaveActivity();
     _changeOpenPanel(open ? _MapHudPanel.empire : null);
     if (open) {
@@ -161,6 +172,7 @@ extension _MapHudEmpire on _MapHudPanelsState {
 
   void _leaveEmpire() {
     if (_openPanel == _MapHudPanel.empire) {
+      if (_empireNavigation._visit == null) _empireNavigation._reset();
       widget.controller.closeEmpireOverview();
     }
   }

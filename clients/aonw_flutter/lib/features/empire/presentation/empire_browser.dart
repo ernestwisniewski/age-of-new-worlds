@@ -16,6 +16,7 @@ import 'empire_stability.dart';
 import 'empire_stability_links.dart';
 import 'empire_statistics.dart';
 
+part 'empire_browser_memory.dart';
 part 'empire_priorities.dart';
 part 'empire_priority_card.dart';
 part 'empire_shortcuts.dart';
@@ -83,6 +84,7 @@ final class EmpireBrowser extends StatefulWidget {
     required this.padding,
     required this.onUnit,
     required this.onCity,
+    this.memory,
     this.onProduction,
     this.onResearch,
     this.stabilityActions,
@@ -90,6 +92,7 @@ final class EmpireBrowser extends StatefulWidget {
   });
 
   final EmpireOverviewView view;
+  final EmpireBrowserMemory? memory;
   final PlayerMapView player;
   final EdgeInsets padding;
   final ValueChanged<String> onUnit;
@@ -103,15 +106,25 @@ final class EmpireBrowser extends StatefulWidget {
 }
 
 final class _EmpireBrowserState extends State<EmpireBrowser> {
-  _Filter? _filter;
-  var _unitFilter = _UnitFilter.all;
-  var _sort = _CitySort.population;
-  var _ascending = false;
-  var _allPriorities = false;
-  final _search = TextEditingController();
-  final _scroll = ScrollController();
-  // Preserve expanded sections while scrolling, scoped to this player's panel.
-  final _storage = PageStorageBucket();
+  late final EmpireBrowserMemory _memory;
+  late final TextEditingController _search;
+  late final ScrollController _scroll;
+
+  @override
+  void initState() {
+    super.initState();
+    _memory = widget.memory ?? EmpireBrowserMemory();
+    _memory._revalidate(widget.view, widget.player);
+    _search = TextEditingController(text: _memory._query)
+      ..addListener(() => _memory._query = _search.text);
+    _scroll =
+        ScrollController(
+          initialScrollOffset: _memory._offset,
+          keepScrollOffset: false,
+        )..addListener(
+          () => _memory._offset = _scroll.offset > 0 ? _scroll.offset : 0,
+        );
+  }
 
   @override
   void dispose() {
@@ -124,7 +137,7 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
   Widget build(BuildContext context) {
     final view = widget.view;
     return PageStorage(
-      bucket: _storage,
+      bucket: _memory._storage,
       child: ListView(
         key: const ValueKey('empire-overview-scroll'),
         controller: _scroll,
@@ -134,11 +147,11 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
           _EmpireShortcuts(
             view: view,
             stability: widget.player.economy.forecast.stability.effectiveNet,
-            active: _filter,
+            active: _memory._filter,
             onSelect: _select,
           ),
           const SizedBox(height: AonwSpacing.md),
-          if (_filter == _Filter.stability)
+          if (_memory._filter == _Filter.stability)
             EmpireStability(
               player: widget.player,
               actions: widget.stabilityActions,
@@ -146,7 +159,7 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
                   ? () => _select(_Filter.idleCities)
                   : null,
             )
-          else if (_filter == _Filter.economy)
+          else if (_memory._filter == _Filter.economy)
             ...empireEconomyItems(
               context,
               player: widget.player,
@@ -154,9 +167,9 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
               onCity: widget.onCity,
               onProduction: widget.onProduction,
             )
-          else if (_filter == _Filter.units)
+          else if (_memory._filter == _Filter.units)
             ..._unitList(context)
-          else if (_filter == _Filter.exposure)
+          else if (_memory._filter == _Filter.exposure)
             ..._exposedTargets(context)
           else
             ..._overviewOrCities(context),
@@ -166,22 +179,21 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
   }
 
   List<Widget> _overviewOrCities(BuildContext context) {
-    final cities = _sort.order(widget.view.cities, ascending: _ascending);
-    if (_filter != null) {
-      return _cityList(context, switch (_filter) {
-        _Filter.idleCities => cities.where((city) => !city.producing),
-        _Filter.noFood => cities.where((city) => city.noFoodDeposit),
-        _Filter.noOutput => cities.where((city) => city.orderWithoutOutput),
-        _ => cities,
-      });
+    final cities = _memory._sort.order(
+      widget.view.cities,
+      ascending: _memory._ascending,
+    );
+    if (_memory._filter != null) {
+      return _cityList(context, _memory._cityRows(cities));
     }
     return [
       _Priorities(
         view: widget.view,
         player: widget.player,
         onResearch: widget.onResearch,
-        expanded: _allPriorities,
-        onExpand: () => setState(() => _allPriorities = !_allPriorities),
+        expanded: _memory._allPriorities,
+        onExpand: () =>
+            setState(() => _memory._allPriorities = !_memory._allPriorities),
         onSelect: _select,
       ),
       const SizedBox(height: AonwSpacing.lg),
@@ -208,7 +220,8 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
     final l10n = context.aonwL10n;
     final query = _search.text.trim().toLowerCase();
     final matches = widget.view.units.where((summary) {
-      if (_unitFilter.work != null && summary.work != _unitFilter.work) {
+      if (_memory._unitFilter.work != null &&
+          summary.work != _memory._unitFilter.work) {
         return false;
       }
       if (query.isEmpty) return true;
@@ -271,13 +284,7 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
     _scroll.jumpTo(0);
     setState(() {
       _search.clear();
-      if (option == _Filter.readyUnits) {
-        _filter = _Filter.units;
-        _unitFilter = _UnitFilter.ready;
-      } else {
-        _filter = _filter == option ? null : option;
-        _unitFilter = _UnitFilter.all;
-      }
+      _memory._select(option);
     });
   }
 
@@ -324,12 +331,13 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
       children: [
         IconButton(
           key: const ValueKey('empire-sort-direction'),
-          tooltip: _ascending
+          tooltip: _memory._ascending
               ? l10n.empireSortDescending
               : l10n.empireSortAscending,
-          onPressed: () => setState(() => _ascending = !_ascending),
+          onPressed: () =>
+              setState(() => _memory._ascending = !_memory._ascending),
           icon: Icon(
-            _ascending ? Icons.arrow_upward : Icons.arrow_downward,
+            _memory._ascending ? Icons.arrow_upward : Icons.arrow_downward,
             size: 20,
             color: AonwColorTokens.brand,
           ),
@@ -340,12 +348,12 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
             context,
             key: 'empire-city-sort',
             label: l10n.cityProductionSortLabel,
-            value: _sort,
+            value: _memory._sort,
             items: [
               for (final sort in _CitySort.values)
                 DropdownMenuItem(value: sort, child: Text(sort.label(l10n))),
             ],
-            onChanged: (value) => setState(() => _sort = value),
+            onChanged: (value) => setState(() => _memory._sort = value),
           ),
         ),
       ],
@@ -371,7 +379,7 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
             context,
             key: 'empire-unit-status',
             label: l10n.empireUnitStatus,
-            value: _unitFilter,
+            value: _memory._unitFilter,
             items: [
               for (final MapEntry(key: filter, value: count) in counts.entries)
                 DropdownMenuItem(
@@ -386,7 +394,7 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
                   ),
                 ),
             ],
-            onChanged: (value) => setState(() => _unitFilter = value),
+            onChanged: (value) => setState(() => _memory._unitFilter = value),
           ),
         ),
       ],

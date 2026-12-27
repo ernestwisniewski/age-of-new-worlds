@@ -1480,6 +1480,7 @@
   "globalHudCloseEmpire": "Fermez l'empire",
   "unitsSection": "Unités",
   "commonCities": "Villes",
+  "empireReturn": "Revenir à l’empire",
   "empirePriorities": "Priorités",
   "empireNoPriorities": "Aucune urgence dans ce rapport.",
   "empireMorePriorities": "Autres priorités",

@@ -38,44 +38,50 @@ final class EmpireEntityGroups extends StatelessWidget {
         const SizedBox(height: AonwSpacing.sm),
         if (groups.isEmpty) Text(l10n.empireUnitsEmptyBody),
         for (final group in groups.entries)
-          ExpansionTile(
-            key: ValueKey(('empire-unit-group', group.key)),
-            tilePadding: EdgeInsets.zero,
-            childrenPadding: const EdgeInsets.only(bottom: AonwSpacing.sm),
-            leading: AonwSpriteThumbnail(
-              frame: SpriteFrameId('unit.${group.key.name}.idle.0'),
-              size: 40,
-            ),
-            title: Text(
-              '${l10n.presentationName(group.key.name)} · ${group.value.length}',
-            ),
-            // A single unit's readiness is already shown in the overview.
-            subtitle: view.units.length < 2
-                ? null
-                : Text(
-                    '${l10n.empireText('ready')}: ${group.value.where((unit) => unit.work == UnitWorkStateView.ready).length}',
-                    style: AonwTextStyles.bodySmall,
+          KeyedSubtree(
+            key: PageStorageKey(('empire-unit-section', group.key)),
+            child: ExpansionTile(
+              key: ValueKey(('empire-unit-group', group.key)),
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: const EdgeInsets.only(bottom: AonwSpacing.sm),
+              leading: AonwSpriteThumbnail(
+                frame: SpriteFrameId('unit.${group.key.name}.idle.0'),
+                size: 40,
+              ),
+              title: Text(
+                '${l10n.presentationName(group.key.name)} · ${group.value.length}',
+              ),
+              // A single unit's readiness is already shown in the overview.
+              subtitle: view.units.length < 2
+                  ? null
+                  : Text(
+                      '${l10n.empireText('ready')}: ${group.value.where((unit) => unit.work == UnitWorkStateView.ready).length}',
+                      style: AonwTextStyles.bodySmall,
+                    ),
+              children: [
+                for (final unit in group.value)
+                  EmpireUnitRow(
+                    summary: unit,
+                    player: player,
+                    movementUnitsPerPoint: view.movementUnitsPerPoint,
+                    onUnit: onUnit,
                   ),
-            children: [
-              for (final unit in group.value)
-                EmpireUnitRow(
-                  summary: unit,
-                  player: player,
-                  movementUnitsPerPoint: view.movementUnitsPerPoint,
-                  onUnit: onUnit,
-                ),
-            ],
+              ],
+            ),
           ),
         const SizedBox(height: AonwSpacing.md),
         Text(l10n.commonCities, style: AonwTextStyles.cardTitle),
         const SizedBox(height: AonwSpacing.sm),
         if (cities.isEmpty) Text(l10n.empireCitiesEmptyBody),
         for (final city in cities)
-          EmpireCityRow(
-            key: ValueKey(city.cityId),
-            summary: city,
-            player: player,
-            onCity: onCity,
+          KeyedSubtree(
+            key: PageStorageKey(('empire-city-section', city.cityId)),
+            child: EmpireCityRow(
+              key: ValueKey(city.cityId),
+              summary: city,
+              player: player,
+              onCity: onCity,
+            ),
           ),
       ],
     );

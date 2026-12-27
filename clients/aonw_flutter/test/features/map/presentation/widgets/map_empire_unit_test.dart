@@ -4,6 +4,7 @@ import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
+import 'package:aonw_flutter/features/turns/read_model/recipient_turn_view.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../support/localized_test_app.dart';
 import '../../../../support/map_test_fixture.dart';
 import '../../../empire/empire_stability_fixture.dart';
+import 'map_handoff_gamepad_fixture.dart';
 
 const _unit = 'preview-commander';
 const _center = (col: 1, row: 1);
@@ -18,6 +20,40 @@ final _target = find.byKey(const ValueKey(('empire-unit', _unit)));
 final _overlay = find.byType(EmpireOverviewOverlay);
 
 void main() {
+  testWidgets('a viewer can return on the last replay frame', (tester) async {
+    final h = await _Harness.mount(tester, readOnly: true, terminal: true);
+    await h.chooseCommander(tester);
+    await h.chooseCommander(tester, returning: true);
+    expect(h.session.unitActionCalls, 0);
+    expect(h.session.endTurnCalls, 0);
+  });
+
+  testWidgets('a hot-seat handoff discards the previous empire view', (
+    tester,
+  ) async {
+    final h = await HandoffGamepadHarness.mount(tester);
+    await tester.tap(find.byKey(const ValueKey('open-empire')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey(('empire-filter', 'stability'))),
+    );
+    await tester.pumpAndSettle();
+    final previous = tester.widget<EmpireOverviewOverlay>(_overlay);
+    expect(previous.memory, isNotNull);
+    await h.handoff(tester);
+    expect(h.ready.localHandoff.blocksGameplay, isTrue);
+    expect(tester.widget<EmpireOverviewOverlay>(_overlay).memory, isNull);
+    h.controller.confirmLocalHandoff();
+    await tester.pumpAndSettle();
+    expect(h.ready.recipient.actorPlayerId, 'player-2');
+    expect(tester.widget<EmpireOverviewOverlay>(_overlay).onReturn, isNull);
+    await tester.tap(find.byKey(const ValueKey('open-empire')));
+    await tester.pumpAndSettle();
+    final next = tester.widget<EmpireOverviewOverlay>(_overlay);
+    expect(next.memory, isNotNull);
+    expect(next.memory, isNot(same(previous.memory)));
+  });
+
   for (final city in [false, true]) {
     testWidgets(
       'enemy range focuses the exact stacked target without commands, city=$city',
@@ -79,7 +115,7 @@ void main() {
 
         camera.centerOnHex((col: 7, row: 3));
         expect(camera.debugTransform!.worldCenter, isNot(position));
-        await h.chooseCommander(tester);
+        await h.chooseCommander(tester, returning: true);
         expect(camera.debugTransform!.worldCenter, position);
         expect(h.ready.interaction, same(selection));
         expect(h.session.selectionRequestOrder, queries);
@@ -90,6 +126,23 @@ void main() {
       },
     );
   }
+
+  testWidgets('another selection invalidates the return action', (
+    tester,
+  ) async {
+    final h = await _Harness.mount(tester);
+    await h.chooseCommander(tester);
+    final stale = tester.widget<EmpireOverviewOverlay>(_overlay).onReturn!;
+    h.controller.selectUnit('merchant');
+    await tester.pumpAndSettle();
+    expect(h.ready.interaction.selectedUnitId, 'merchant');
+    expect(tester.widget<EmpireOverviewOverlay>(_overlay).onReturn, isNull);
+    stale();
+    await tester.pumpAndSettle();
+    expect(h.ready.empireOverview, isNull);
+    await h.openReady(tester);
+    expect(_target.hitTestable(), findsOneWidget);
+  });
 
   testWidgets(
     'obsolete Empire callbacks and foreign units leave the panel open',
@@ -125,11 +178,19 @@ final class _Harness {
   static Future<_Harness> mount(
     WidgetTester tester, {
     bool readOnly = false,
+    bool terminal = false,
     bool exposed = false,
   }) async {
     final scene = testMapScene(
       cols: 10,
       rows: 6,
+      outcome: terminal
+          ? GameOutcomeView(
+              condition: GameOutcomeConditionView.conquest,
+              winnerPlayerId: 'preview-player',
+              scoreByPlayerId: const {},
+            )
+          : null,
       diplomacy: exposed ? stabilityPlayer().diplomacy : null,
       cities: [testCityView(center: _center)],
       units: [
@@ -190,8 +251,18 @@ final class _Harness {
     await tester.pumpAndSettle();
   }
 
-  Future<void> chooseCommander(WidgetTester tester) async {
-    await openReady(tester);
+  Future<void> chooseCommander(
+    WidgetTester tester, {
+    bool returning = false,
+  }) async {
+    if (returning) {
+      expect(find.byTooltip('Return to empire'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('open-empire')));
+      await tester.pumpAndSettle();
+      expect(_target.hitTestable(), findsOneWidget);
+    } else {
+      await openReady(tester);
+    }
     await tester.tap(_target);
     await tester.pumpAndSettle();
     expect(ready.empireOverview, isNull);

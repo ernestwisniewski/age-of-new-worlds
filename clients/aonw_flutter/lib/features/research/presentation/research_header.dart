@@ -5,11 +5,13 @@ final class _ResearchHeader extends StatelessWidget {
     required this.options,
     required this.selectionRequired,
     required this.onClose,
+    required this.returnButton,
   });
 
   final ResearchOptionsView? options;
   final bool selectionRequired;
   final VoidCallback? onClose;
+  final Widget? returnButton;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +34,10 @@ final class _ResearchHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          if (!compact || MediaQuery.textScalerOf(context).scale(10) <= 15) ...[
+          if (returnButton case final action?)
+            action
+          else if (!compact ||
+              MediaQuery.textScalerOf(context).scale(10) <= 15) ...[
             _emblem(compact),
             const SizedBox(width: 12),
           ],

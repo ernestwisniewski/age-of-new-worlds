@@ -40,6 +40,9 @@ void main() {
         findsNothing,
       );
       expect(ready().interaction.researchFocused, isTrue);
+      await _tap(tester, 'return-to-empire');
+      expect(find.byKey(const ValueKey(_researchPriority)), findsOneWidget);
+      expect(ready().interaction.researchFocused, isFalse);
       expect(ready().recipient, same(recipient));
       expect(
         ready().recipient.pendingAction,
@@ -52,6 +55,27 @@ void main() {
   );
 
   for (final requiredChoice in [false, true]) {
+    testWidgets(
+      'return from technology to expanded links, required=$requiredChoice',
+      (tester) async {
+        final (controller, session) = await _mount(tester, requiredChoice);
+        if (requiredChoice) await _tap(tester, 'close-research');
+        await _tap(tester, 'open-empire');
+        await _tap(tester, ('empire-filter', 'stability'));
+        await _tap(tester, ('empire-stability-links', 'research'));
+        const link = ('empire-stability-research', 'law');
+        await _tap(tester, link);
+        await _tap(tester, 'return-to-empire');
+        expect(find.byKey(const ValueKey(link)).hitTestable(), findsOneWidget);
+        expect(find.byKey(const ValueKey('research-panel')), findsNothing);
+        final ready = controller.state as GameSessionReady;
+        expect(ready.interaction.researchFocused, isFalse);
+        expect(session.researchCommandCalls, 0);
+        expect(session.researchCancellationCalls, 0);
+        expect(session.endTurnCalls, 0);
+      },
+    );
+
     testWidgets(
       'Empire inspects one technology without changing research, required=$requiredChoice',
       (tester) async {

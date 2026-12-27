@@ -3775,6 +3775,12 @@ abstract class AonwLocalizations {
   /// **'Cities'**
   String get commonCities;
 
+  /// No description provided for @empireReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to empire'**
+  String get empireReturn;
+
   /// No description provided for @empirePriorities.
   ///
   /// In en, this message translates to:

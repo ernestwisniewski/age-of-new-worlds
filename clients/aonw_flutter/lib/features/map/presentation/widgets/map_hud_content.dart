@@ -6,6 +6,7 @@ extension _MapHudContent on _MapHudPanelsState {
     _MapHudPanel? effectivePanel,
     bool locked,
   ) => ResearchOverlay(
+    returnButton: _panelReturn(_MapHudPanel.research),
     key: ObjectKey(widget.controller),
     readOnly: widget.controller.readOnly,
     state: widget.research,
@@ -61,6 +62,7 @@ extension _MapHudContent on _MapHudPanelsState {
 
   Widget _diplomacy(_MapHudPanel? effectivePanel, bool locked) =>
       DiplomacyOverlay(
+        returnButton: _panelReturn(_MapHudPanel.diplomacy),
         showTrigger: _standaloneDiplomacy,
         inspectionScope: (
           widget.scene.player.actorPlayerId,

@@ -13,6 +13,7 @@ final class ProductionHeader extends StatelessWidget {
     required this.cityName,
     required this.treasury,
     required this.onClose,
+    this.returnButton,
     super.key,
   });
 
@@ -20,6 +21,7 @@ final class ProductionHeader extends StatelessWidget {
   final String? cityName;
   final int? treasury;
   final VoidCallback? onClose;
+  final Widget? returnButton;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -44,23 +46,26 @@ final class ProductionHeader extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                color: AonwColorTokens.brand.withAlpha(28),
-                border: Border.all(color: AonwColorTokens.brand.withAlpha(110)),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: const Center(
-                child: AonwToolbarIcon(
-                  AonwToolbarIconData.production,
-                  size: 20,
-                  color: AonwColorTokens.brandLight,
+            returnButton ??
+                Container(
+                  width: size,
+                  height: size,
+                  decoration: BoxDecoration(
+                    color: AonwColorTokens.brand.withAlpha(28),
+                    border: Border.all(
+                      color: AonwColorTokens.brand.withAlpha(110),
+                    ),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: const Center(
+                    child: AonwToolbarIcon(
+                      AonwToolbarIconData.production,
+                      size: 20,
+                      color: AonwColorTokens.brandLight,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            SizedBox(width: compact ? 9 : 12),
+            if (returnButton == null) SizedBox(width: compact ? 9 : 12),
             Expanded(child: _caption(context, compact)),
             if (onClose != null) _close(context),
           ],

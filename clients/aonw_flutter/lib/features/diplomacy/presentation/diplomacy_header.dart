@@ -1,10 +1,15 @@
 part of 'diplomacy_overlay.dart';
 
 final class _DiplomacyHeader extends StatelessWidget {
-  const _DiplomacyHeader({required this.subtitle, required this.onClose});
+  const _DiplomacyHeader({
+    required this.subtitle,
+    required this.onClose,
+    required this.returnButton,
+  });
 
   final String? subtitle;
   final VoidCallback onClose;
+  final Widget? returnButton;
 
   @override
   Widget build(BuildContext context) {
@@ -21,12 +26,13 @@ final class _DiplomacyHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14),
       child: Row(
         children: [
+          ?returnButton,
           Expanded(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _title(copy),
+                _title(context, copy),
                 if (subtitle case final text?) ...[
                   const SizedBox(height: 2),
                   Text(
@@ -60,17 +66,22 @@ final class _DiplomacyHeader extends StatelessWidget {
     );
   }
 
-  Widget _title(DiplomacyCopy copy) => Row(
+  Widget _title(BuildContext context, DiplomacyCopy copy) => Row(
     children: [
-      const AonwToolbarIcon(
-        AonwToolbarIconData.diplomacy,
-        size: 18,
-        color: AonwColorTokens.brandLight,
-      ),
-      const SizedBox(width: 8),
+      if (returnButton == null) ...[
+        const AonwToolbarIcon(
+          AonwToolbarIconData.diplomacy,
+          size: 18,
+          color: AonwColorTokens.brandLight,
+        ),
+        const SizedBox(width: 8),
+      ],
       Expanded(
         child: AonwModalHeading(
           label: copy.title,
+          compact:
+              returnButton != null && MediaQuery.sizeOf(context).width < 620,
+          wrap: returnButton != null,
           accent: AonwColorTokens.brand,
         ),
       ),

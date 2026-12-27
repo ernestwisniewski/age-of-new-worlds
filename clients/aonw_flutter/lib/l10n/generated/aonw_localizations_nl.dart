@@ -4135,6 +4135,9 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get commonCities => 'Steden';
 
   @override
+  String get empireReturn => 'Terug naar het rijk';
+
+  @override
   String get empirePriorities => 'Prioriteiten';
 
   @override

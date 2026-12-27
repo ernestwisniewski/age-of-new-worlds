@@ -119,6 +119,7 @@ final class _MapScreenState extends State<MapScreen>
   Object? _turnCommandScope;
   Object? _attackPreviewFocusKey;
   final _guideTargets = FirstTurnGuideTargets();
+  final _empireNavigation = MapEmpireNavigation();
   late final _cityPlanning = CityPlanningPresentation(
     onChanged: (value) => _flameGame.setCityPlanning(value),
   );
@@ -329,6 +330,7 @@ final class _MapScreenState extends State<MapScreen>
         _hudFrame(
           context,
           _ReadyMap(
+            empireNavigation: _empireNavigation,
             scene: scene,
             interaction: interaction,
             turnPresentations: turnPresentations,

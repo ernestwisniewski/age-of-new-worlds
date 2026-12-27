@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/aonw_tokens.dart';
 import '../../../../design_system/widgets/aonw_hud_hints.dart';
 import '../../../../design_system/widgets/aonw_hud_surface.dart';
+import '../../../../design_system/widgets/aonw_toolbar_icon.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../activity/application/activity_state.dart';
 import '../../../activity/presentation/activity_notification_host.dart';
 import '../../../activity/presentation/activity_overlay.dart';
@@ -10,6 +13,7 @@ import '../../../activity/read_model/activity_history_view.dart';
 import '../../../audio/presentation/game_audio_actions.dart';
 import '../../../diplomacy/application/diplomacy_state.dart';
 import '../../../diplomacy/presentation/diplomacy_overlay.dart';
+import '../../../empire/presentation/empire_browser.dart';
 import '../../../empire/presentation/empire_overview_overlay.dart';
 import '../../../empire/presentation/empire_stability_links.dart';
 import '../../../objectives/presentation/objective_overlay.dart';
@@ -35,6 +39,7 @@ import '../map_presentation_controller.dart';
 part 'map_hud_activity.dart';
 part 'map_hud_content.dart';
 part 'map_hud_empire.dart';
+part 'map_hud_empire_return.dart';
 part 'map_hud_stability.dart';
 
 // Keep the callback positional across dart2js and optimized dart2wasm.
@@ -66,6 +71,7 @@ final class MapHudPanels extends StatefulWidget {
     required this.onFocus,
     this.onFocusUnit,
     this.onSelectTurnAction,
+    this.empireNavigation,
     this.optionsBuilder,
     this.menu,
     this.blocked = false,
@@ -77,9 +83,10 @@ final class MapHudPanels extends StatefulWidget {
   final ResearchState research;
   final DiplomacyState diplomacy;
   final MapPresentationController controller;
+  final MapEmpireNavigation? empireNavigation;
   final ValueChanged<MapHexCoordinate> onFocus;
   final ValueChanged<VisibleUnitView>? onFocusUnit;
-  final ValueChanged<PendingTurnActionView>? onSelectTurnAction;
+  final Future<void> Function(PendingTurnActionView)? onSelectTurnAction;
   final MapOptionsBuilder? optionsBuilder;
   final Widget Function(VoidCallback? onOpen)? menu;
   final bool blocked;
@@ -90,6 +97,8 @@ final class MapHudPanels extends StatefulWidget {
 }
 
 final class _MapHudPanelsState extends State<MapHudPanels> {
+  late final _empireNavigation =
+      widget.empireNavigation ?? MapEmpireNavigation();
   _MapHudPanel? _openPanel;
   ActivityCategoryView? _activityCategory;
   String? _selectedPlayerId;
@@ -130,6 +139,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
 
   @override
   void dispose() {
+    _empireNavigation._reset();
     widget.controller.removeListener(_observeWorkerActions);
     super.dispose();
   }
@@ -145,15 +155,17 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
       !widget.controller.readOnly &&
       widget.scene.player.turnView.outcome.isTerminal;
 
+  bool _sceneChanged(MapScene previous) =>
+      previous.map.mapId != widget.scene.map.mapId ||
+      previous.map.contentHash != widget.scene.map.contentHash ||
+      previous.player.actorPlayerId != widget.scene.player.actorPlayerId;
+
   @override
   void didUpdateWidget(covariant MapHudPanels oldWidget) {
     super.didUpdateWidget(oldWidget);
     _synchronizeController(oldWidget.controller);
-    final sceneChanged =
-        oldWidget.scene.map.mapId != widget.scene.map.mapId ||
-        oldWidget.scene.map.contentHash != widget.scene.map.contentHash ||
-        oldWidget.scene.player.actorPlayerId !=
-            widget.scene.player.actorPlayerId;
+    _empireNavigation._synchronize(widget);
+    final sceneChanged = _sceneChanged(oldWidget.scene);
     _refreshEmpireAfter(oldWidget, sceneChanged);
     _refreshActivityAfter(oldWidget, sceneChanged);
     final selectionBecameRequired =
@@ -164,7 +176,9 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     if (widget.blocked ||
         sceneChanged ||
         selectionBecameRequired ||
-        matchBecameTerminal) {
+        matchBecameTerminal ||
+        (_openPanel == _MapHudPanel.empire &&
+            _empireNavigation._memory == null)) {
       _clearHiddenEmpire();
       _clearHiddenActivity();
       _openPanel = null;
@@ -317,6 +331,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
 
   void _setPlayer(String? id) {
     if (_panelsLocked) return;
+    _empireNavigation._reset();
     _leaveDiplomacyInspections();
     _leaveEmpire();
     _leaveActivity();
@@ -334,6 +349,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
 
   void _setResource(ResourcePopup? value) {
     if (_panelsLocked) return;
+    if (value != null) _empireNavigation._reset();
     final next = value == null ? null : _MapHudPanel.values.byName(value.name);
     if (next == _openPanel) return;
     _leaveDiplomacyInspections();
@@ -379,6 +395,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
 
   void _setOpen(_MapHudPanel panel, bool open) {
     if (_panelsLocked) return;
+    if (open && _openPanel != _MapHudPanel.empire) _empireNavigation._reset();
     _leaveDiplomacyInspections();
     _leaveEmpire();
     _leaveActivity();

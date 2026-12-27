@@ -1171,6 +1171,7 @@
   "globalHudCloseEmpire": "Close empire",
   "unitsSection": "Units",
   "commonCities": "Cities",
+  "empireReturn": "Return to empire",
   "empirePriorities": "Priorities",
   "empireNoPriorities": "Nothing needs attention in this report.",
   "empireMorePriorities": "More priorities",

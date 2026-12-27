@@ -17,6 +17,21 @@ const _first = ('empire-stability-truce', 'first');
 const _second = ('empire-stability-truce', 'second');
 
 void main() {
+  testWidgets('return from a draft to the expanded truce links', (
+    tester,
+  ) async {
+    final (controller, session) = await _openStability(tester);
+    await _tap(tester, _links);
+    await _tap(tester, _second);
+    await _tap(tester, 'return-to-empire');
+    expect(find.byKey(const ValueKey(_second)).hitTestable(), findsOneWidget);
+    expect(find.byType(DiplomacyPanel), findsNothing);
+    expect((controller.state as GameSessionReady).empireOverview, isNotNull);
+    expect(session.historyRequests.map((request) => request.$2), ['second']);
+    expect(session.diplomacyCommandCalls, 0);
+    expect(session.endTurnCalls, 0);
+  });
+
   testWidgets('Empire opens a truce draft only for the chosen opponent', (
     tester,
   ) async {

@@ -18,6 +18,7 @@ final class ProductionPanel extends StatefulWidget {
     this.treasury,
     this.cityName,
     this.onClose,
+    this.returnButton,
     this.catalogOverlay,
     super.key,
   });
@@ -29,6 +30,7 @@ final class ProductionPanel extends StatefulWidget {
   final int? treasury;
   final String? cityName;
   final VoidCallback? onClose;
+  final Widget? returnButton;
   final Widget? catalogOverlay;
 
   @override
@@ -70,6 +72,7 @@ final class _ProductionPanelState extends State<ProductionPanel> {
           children: [
             _background(
               ProductionHeader(
+                returnButton: widget.returnButton,
                 state: widget.state,
                 cityName: widget.cityName,
                 treasury: widget.treasury,

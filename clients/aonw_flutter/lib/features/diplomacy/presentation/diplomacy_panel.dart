@@ -8,6 +8,7 @@ final class DiplomacyPanel extends StatefulWidget {
     required this.onAction,
     this.currentTurn,
     this.onClose,
+    this.returnButton,
     this.playerNames = const {},
     this.initialTargetPlayerId,
     this.initialTrade = false,
@@ -19,6 +20,7 @@ final class DiplomacyPanel extends StatefulWidget {
     super.key,
   }) : assert(!initialTrade || !initialTruce);
   final VoidCallback? onClose;
+  final Widget? returnButton;
   final String actorPlayerId;
   final int? currentTurn;
   final DiplomacyView view;
@@ -123,6 +125,7 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
         children: [
           _DiplomacyHeader(
             onClose: onClose,
+            returnButton: widget.returnButton,
             subtitle: relation == null
                 ? null
                 : '${copy.participant(relation.counterpartPlayerId, widget.playerNames)} · ${copy.name(relation.status)}',

@@ -3,6 +3,7 @@ import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
 import 'package:aonw_flutter/features/artifacts/read_model/artifact_view.dart';
 import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
 import 'package:aonw_flutter/features/empire/application/empire_overview_state.dart';
+import 'package:aonw_flutter/features/empire/presentation/empire_browser.dart';
 import 'package:aonw_flutter/features/empire/presentation/empire_entity_groups.dart';
 import 'package:aonw_flutter/features/empire/presentation/empire_entity_rows.dart';
 import 'package:aonw_flutter/features/empire/presentation/empire_overview_panel.dart';
@@ -18,6 +19,8 @@ import '../../support/localized_test_app.dart';
 import '../../support/map_target_feedback_test_fixture.dart';
 import '../../support/map_test_fixture.dart';
 
+part 'empire_browser_memory_cases.dart';
+
 final _ready = find.byKey(const ValueKey(('empire-filter', 'readyUnits')));
 final _idle = find.byKey(const ValueKey(('empire-filter', 'idleCities')));
 final _sort = find.byKey(const ValueKey('empire-city-sort'));
@@ -31,6 +34,7 @@ final _group = find.byKey(
 );
 
 void main() {
+  _memoryCases();
   final frames = SpriteFrames.createScope();
   tearDownAll(frames.dispose);
   setUpAll(() async {
@@ -345,6 +349,8 @@ Widget _app({
   ValueChanged<String>? onSelect,
   ValueChanged<String>? onProduction,
   PlayerMapView? player,
+  EmpireOverviewView? view,
+  EmpireBrowserMemory? memory,
   String lang = 'en',
   double scale = 1,
   int? factor = 4,
@@ -362,7 +368,8 @@ Widget _app({
           child: EmpireOverviewPanel(
             player: player ?? _player,
             onProduction: onProduction,
-            state: EmpireOverviewReady(_view(factor)),
+            memory: memory,
+            state: EmpireOverviewReady(view ?? _view(factor)),
             onUnit: onSelect ?? (_) => fail('Unexpected unit selection'),
             onCity: onSelect ?? (_) => fail('Unexpected city selection'),
             onRetry: () => fail('Unexpected retry'),

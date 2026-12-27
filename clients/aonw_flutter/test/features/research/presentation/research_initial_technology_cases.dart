@@ -14,6 +14,7 @@ void researchInitialTechnologyCases() {
 
   Widget app(
     TechnologyIdView? initial, {
+    Widget? returnButton,
     bool open = true,
     bool readOnly = false,
     bool completed = false,
@@ -23,6 +24,7 @@ void researchInitialTechnologyCases() {
     home: Scaffold(
       body: ResearchOverlay(
         initialTechnology: initial,
+        returnButton: returnButton,
         state: ResearchState(
           options: _treeOptions(
             player: player,
@@ -89,6 +91,44 @@ void researchInitialTechnologyCases() {
       await tester.pumpWidget(app(null));
       expect(close, findsNothing);
       expect(find.byKey(const ValueKey('research-options')), findsOneWidget);
+      expect(commands, isEmpty);
+    });
+
+    testWidgets('only the visible header offers the return action', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 680);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      var returns = 0;
+      const key = ValueKey('return-to-empire-test');
+      final button = find.byKey(key, skipOffstage: false);
+      await tester.pumpWidget(
+        app(
+          law,
+          returnButton: IconButton(
+            key: key,
+            onPressed: () => returns++,
+            icon: const Icon(Icons.arrow_back),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(button, findsOneWidget);
+      expect(
+        find.descendant(of: details(law), matching: button),
+        findsOneWidget,
+      );
+      await tester.tap(button);
+      await tester.tap(close);
+      await tester.pumpAndSettle();
+      expect(details(law), findsNothing);
+      expect(button, findsOneWidget);
+      await tester.tap(button);
+      expect(returns, 2);
       expect(commands, isEmpty);
     });
 

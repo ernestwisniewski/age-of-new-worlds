@@ -31,6 +31,7 @@ final class ProductionOverlay extends StatefulWidget {
     required this.onInspect,
     required this.onClose,
     this.turnCommand,
+    this.returnButton,
     super.key,
   });
 
@@ -43,6 +44,7 @@ final class ProductionOverlay extends StatefulWidget {
   final ValueChanged<ProductionTargetView?> onInspect;
   final VoidCallback onClose;
   final Widget? turnCommand;
+  final Widget? returnButton;
 
   @override
   State<ProductionOverlay> createState() => _ProductionOverlayState();
@@ -302,6 +304,7 @@ final class _ProductionOverlayState extends State<ProductionOverlay>
                         key: const ValueKey('production-modal'),
                         child: ProductionPanel(
                           catalogOverlay: details,
+                          returnButton: widget.returnButton,
                           state: widget.state,
                           cityName: widget.cityName,
                           treasury: widget.treasury,

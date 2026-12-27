@@ -36,8 +36,8 @@ extension _MapScreenKeyboard on _MapScreenState {
   void _handleHudTurnNavigation(int step) =>
       unawaited(_navigateHudTurnActions(step));
 
-  void _handleHudSelectTurnAction(PendingTurnActionView target) =>
-      unawaited(_navigateHudTurnActions(1, target: target));
+  Future<void> _handleHudSelectTurnAction(PendingTurnActionView target) =>
+      _navigateHudTurnActions(1, target: target);
 
   Future<void> _navigateHudTurnActions(
     int step, {

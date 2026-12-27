@@ -18,6 +18,7 @@ extension _MapHudStability on _MapHudPanelsState {
             .any((option) => option.technology == technology)) {
       return;
     }
+    _rememberEmpire(current, panel: _MapHudPanel.research);
     _initialTechnology = technology;
     _setOpen(_MapHudPanel.research, true);
     // The panel consumes the target on mount. A subsequent ordinary opening
@@ -33,12 +34,13 @@ extension _MapHudStability on _MapHudPanelsState {
         current.recipient.controlledCityById(id)?.ownedDetails == null) {
       return;
     }
+    _rememberEmpire(current, cityId: id, awaitingCatalog: true);
     _setEmpireOpen(false);
     // Inspect the current options even for cities with a running order.
     // The pending-work shortcut is reserved for cities with empty queues.
     _afterEmpireClosed(
       current,
-      (_) => widget.controller.inspectStabilityBuildings(id),
+      (_) async => widget.controller.inspectStabilityBuildings(id),
     );
   }
 
@@ -48,6 +50,7 @@ extension _MapHudStability on _MapHudPanelsState {
         !EmpireStabilityActions.canDiscussTruce(current.recipient, id)) {
       return;
     }
+    _rememberEmpire(current, panel: _MapHudPanel.diplomacy);
     _openPlayerDiplomacy(id, truce: true);
   }
 }

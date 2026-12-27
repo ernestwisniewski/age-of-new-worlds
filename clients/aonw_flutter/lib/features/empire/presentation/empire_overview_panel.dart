@@ -19,12 +19,14 @@ final class EmpireOverviewPanel extends StatelessWidget {
     required this.onRetry,
     required this.onUnit,
     required this.onCity,
+    this.memory,
     this.onProduction,
     this.onResearch,
     this.stabilityActions,
     super.key,
   });
   final EmpireOverviewState? state;
+  final EmpireBrowserMemory? memory;
   final PlayerMapView player;
   final VoidCallback onClose;
   final VoidCallback onRetry;
@@ -162,6 +164,7 @@ final class EmpireOverviewPanel extends StatelessWidget {
     return switch (visible) {
       EmpireOverviewReady(:final view) => EmpireBrowser(
         key: ValueKey((
+          memory,
           player.actorPlayerId,
           view.stamp.revision,
           view.stamp.stateDigest,
@@ -169,6 +172,7 @@ final class EmpireOverviewPanel extends StatelessWidget {
           view.stamp.rulesetHash,
         )),
         padding: padding,
+        memory: memory,
         view: view,
         player: player,
         onUnit: onUnit,

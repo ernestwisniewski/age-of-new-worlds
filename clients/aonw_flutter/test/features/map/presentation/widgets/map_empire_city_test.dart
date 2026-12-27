@@ -35,6 +35,25 @@ void main() {
   }
   _escapeWithoutGamepad();
   _stabilityBuildings();
+  for (final section in [_idle, _economy, _stability]) {
+    testWidgets('catalog returns to the same $section row', (tester) async {
+      final h = await _Harness.mount(tester, manual: true);
+      final target = section == _stability ? _buildings : _production;
+      await h.openCities(tester, section, target);
+      final before = tester.getCenter(target);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+      expect(h.ready.interaction.production?.catalogOpen, isTrue);
+      await tester.tap(find.byKey(const ValueKey('return-to-empire')));
+      await tester.pumpAndSettle();
+      expect(h.ready.interaction.production?.catalogOpen, isFalse);
+      expect(h.ready.interaction.city?.cityId, _cityId);
+      expect(find.byType(ProductionOverlay), findsNothing);
+      expect(target.hitTestable(), findsOneWidget);
+      expect(tester.getCenter(target), before);
+      h.expectNoCommands();
+    });
+  }
 }
 
 void _stabilityBuildings() {
@@ -140,7 +159,7 @@ void _cityActions(String section) {
       expect(camera.hexAtScreen(middle), _center);
       camera.centerOnHex((col: 7, row: 3));
       expect(camera.hexAtScreen(middle), isNot(_center));
-      await h.openCities(tester, section, _focus);
+      await h.returnToList(tester, _focus);
       await tester.tap(_focus);
       await tester.pumpAndSettle();
       expect(camera.hexAtScreen(middle), _center);
@@ -178,6 +197,7 @@ void _cityActions(String section) {
         expect(h.ready.interaction.production?.catalogOpen, isFalse);
         expect(h.ready.interaction.city?.cityId, _cityId);
         expect(h.ready.empireOverview, isNull);
+        await h.returnToList(tester, _production);
         h.expectNoCommands();
       },
     );
@@ -241,6 +261,10 @@ void _guardedProduction(String section) {
     expect(h.session.pendingTurnActionsRevisions, hasLength(queries + 1));
     expect(h.ready.interaction.production, isNull);
     expect(h.ready.interaction.researchFocused, isFalse);
+    h.controller.selectCity(_cityId);
+    await tester.pumpAndSettle();
+    expect(h.ready.interaction.city?.cityId, _cityId);
+    expect(find.byTooltip('Return to empire'), findsNothing);
     h.expectNoCommands();
   });
 
@@ -364,6 +388,14 @@ final class _Harness {
       await tester.pumpAndSettle();
     }
     expect(target.hitTestable(), findsOneWidget);
+  }
+
+  Future<void> returnToList(WidgetTester tester, Finder target) async {
+    expect(find.byTooltip('Return to empire'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('open-empire')));
+    await tester.pumpAndSettle();
+    expect(target.hitTestable(), findsOneWidget);
+    expect(ready.empireOverview, isNotNull);
   }
 
   void expectNoCommands() {
