@@ -1092,6 +1092,22 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
+  String withdrawalTilePosition(int index, int count) {
+    return 'Casilla de retirada · $index/$count';
+  }
+
+  @override
+  String get withdrawalPreviewFirst =>
+      'Mostrar la ruta de retirada de menor coste';
+
+  @override
+  String get withdrawalPreviewNext => 'Mostrar la siguiente ruta de retirada';
+
+  @override
+  String get withdrawalPreviewFocus =>
+      'Centrar el mapa en la casilla de retirada';
+
+  @override
   String get withdrawalNoTile => 'Sin casillas de retirada este turno';
 
   @override

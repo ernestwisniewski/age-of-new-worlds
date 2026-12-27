@@ -70,6 +70,7 @@ import 'map_hud_panels.dart';
 import 'map_options_glyph.dart';
 import 'map_quick_options.dart';
 import 'map_selection_overlay.dart';
+import 'map_selection_section.dart';
 import 'map_status.dart';
 import 'network_game_status_overlay.dart';
 
@@ -129,6 +130,7 @@ final class _MapScreenState extends State<MapScreen>
     onChanged: (value) => _flameGame.setCityPlanning(value),
   );
   bool _planningEnabled = false;
+  final _withdrawalFocus = FocusNode(debugLabel: 'AoNW withdrawal preview');
   late FocusNode _flameFocusNode;
   late AppLifecycleState _lifecycleState;
   late Ticker _gamepadTicker;
@@ -250,6 +252,7 @@ final class _MapScreenState extends State<MapScreen>
     _flameGame.setSoundSink(null);
     _flameGame.setActionPaletteIntentSink(null);
     _flameGame.setHexSelectionPaletteIntentSink(null);
+    _withdrawalFocus.dispose();
     _flameFocusNode.dispose();
     super.dispose();
   }
@@ -291,26 +294,6 @@ final class _MapScreenState extends State<MapScreen>
       ),
     ),
   );
-
-  Widget _hudFrame(BuildContext context, Widget child) {
-    final hasMenu =
-        widget.onReturnToMenu != null && !widget.controller.readOnly;
-    final guide = widget.controller.firstTurnGuide;
-    return AonwHudFrame(
-      hasMenu: hasMenu,
-      hideSideActions: switch (widget.controller.state) {
-        GameSessionReady(:final interaction) =>
-          interaction.city?.founderUnitId != null,
-        _ => false,
-      },
-      hasGuide: guide != null,
-      hasHintMenu:
-          hasMenu &&
-          guide?.loaded == true &&
-          ClientSettingsScope.maybeControllerOf(context)?.isLoaded == true,
-      child: child,
-    );
-  }
 
   Widget _buildState(BuildContext context, Widget? child) {
     final state = widget.controller.state;
@@ -363,6 +346,8 @@ final class _MapScreenState extends State<MapScreen>
             flameGame: _flameGame,
             flameGeneration: _flameGeneration,
             flameFocusNode: _flameFocusNode,
+            withdrawalFocus: _withdrawalFocus,
+            onFocusWithdrawal: _focusWithdrawal,
             gamepadNavigation: _gamepadNavigation,
             onRetryFlame: _retryFlame,
             onSelectHexPaletteIntent: _hexPaletteHandlerFor(state),

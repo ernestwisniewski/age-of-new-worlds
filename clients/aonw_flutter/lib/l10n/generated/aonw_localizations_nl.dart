@@ -1088,6 +1088,21 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String withdrawalTilePosition(int index, int count) {
+    return 'Terugtrekvak · $index/$count';
+  }
+
+  @override
+  String get withdrawalPreviewFirst =>
+      'Toon de terugtrekroute die de minste bewegingspunten kost';
+
+  @override
+  String get withdrawalPreviewNext => 'Toon de volgende terugtrekroute';
+
+  @override
+  String get withdrawalPreviewFocus => 'Centreer de kaart op het terugtrekvak';
+
+  @override
   String get withdrawalNoTile => 'Geen terugtrekvak deze beurt';
 
   @override

@@ -1606,6 +1606,30 @@ abstract class AonwLocalizations {
   /// **'Withdrawal tiles · {count}'**
   String withdrawalTileCount(int count);
 
+  /// No description provided for @withdrawalTilePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal tile · {index}/{count}'**
+  String withdrawalTilePosition(int index, int count);
+
+  /// No description provided for @withdrawalPreviewFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview the lowest-cost withdrawal route'**
+  String get withdrawalPreviewFirst;
+
+  /// No description provided for @withdrawalPreviewNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview the next withdrawal route'**
+  String get withdrawalPreviewNext;
+
+  /// No description provided for @withdrawalPreviewFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Center the map on the withdrawal tile'**
+  String get withdrawalPreviewFocus;
+
   /// No description provided for @withdrawalNoTile.
   ///
   /// In en, this message translates to:

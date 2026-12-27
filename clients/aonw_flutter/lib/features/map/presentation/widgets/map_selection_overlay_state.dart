@@ -142,6 +142,7 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
         city: _selectedCity(hex),
         scene: scene,
         movementTip: FirstTurnGuideOverlay.movementTip(controller),
+        withdrawal: widget._withdrawalHint(),
         hiddenResources: _hiddenResources,
         onInspect: _inspectSelection(hex),
         onInspectTerrain: _inspectSelection(hex, terrain: true),

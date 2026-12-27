@@ -74,7 +74,7 @@ final class MapBottomDock extends StatelessWidget {
           key: const ValueKey('map-bottom-dock'),
           constraints: BoxConstraints(
             maxWidth: card
-                ? 500
+                ? MapBottomDockLayout.cardMaxWidth
                 : short
                 ? (width - 120).clamp(360, 760)
                 : 840,
@@ -153,6 +153,8 @@ final class MapBottomDockLayout extends InheritedWidget {
     required super.child,
     super.key,
   });
+
+  static const cardMaxWidth = 500.0;
 
   final bool shortLandscape;
   final Widget? compactCommand;

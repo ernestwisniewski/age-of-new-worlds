@@ -7,6 +7,81 @@ typedef MoveTargets = ({
   Set<MapHexCoordinate>? withdrawal,
 });
 
+/// `current` is one-based and absent until a safe exit is previewed.
+typedef WithdrawalPreviewCycle = ({
+  int count,
+  int? current,
+  MapHexCoordinate? next,
+});
+
+WithdrawalPreviewCycle? projectWithdrawalPreviewCycle({
+  required MapView map,
+  required PlayerMapView player,
+  required MapInteractionState interaction,
+}) {
+  final reachable = interaction.reachable;
+  if (reachable == null ||
+      player.diplomacy.messages.isEmpty ||
+      !interaction.selectionCommandsReady ||
+      interaction.hasExclusiveOrder) {
+    return null;
+  }
+  final preview = interaction.currentRouteFor(player);
+  if (interaction.route != null &&
+      preview == null &&
+      interaction.movementError == null) {
+    return null;
+  }
+
+  final exits = projectMoveTargets(
+    map: map,
+    player: player,
+    interaction: _includePreviewTile(interaction, preview),
+  ).withdrawal;
+  if (exits == null) return null;
+  return _cycleExits(reachable, exits, preview?.target);
+}
+
+// Only the renderer hides the marker under a valid one-turn preview.
+// Recheck its safety with all other tiles, keeping failed targets excluded.
+MapInteractionState _includePreviewTile(
+  MapInteractionState interaction,
+  RoutePlanView? preview,
+) {
+  if (preview == null ||
+      preview.estimatedTurns != 1 ||
+      preview.destination != preview.target) {
+    return interaction;
+  }
+  return interaction.copyWith(clearRoute: true);
+}
+
+WithdrawalPreviewCycle _cycleExits(
+  ReachableView reachable,
+  Set<MapHexCoordinate> exits,
+  MapHexCoordinate? preview,
+) {
+  final ordered = [for (final hex in exits) reachable.tileAt(hex)!]
+    ..sort(_compareWithdrawalTiles);
+  final count = ordered.length;
+  final index = ordered.indexWhere((tile) => tile.coordinate == preview);
+  return (
+    count: count,
+    current: index < 0 ? null : index + 1,
+    next: count == 0 || (count == 1 && index == 0)
+        ? null
+        : ordered[(index + 1) % count].coordinate,
+  );
+}
+
+int _compareWithdrawalTiles(ReachableTileView a, ReachableTileView b) {
+  final cost = a.costUnits.compareTo(b.costUnits);
+  if (cost != 0) return cost;
+  final column = a.coordinate.col.compareTo(b.coordinate.col);
+  if (column != 0) return column;
+  return a.coordinate.row.compareTo(b.coordinate.row);
+}
+
 /// Persistent, current-turn hints for touch and keyboard. A tile absent from
 /// the engine's reachable set may still be a valid multi-turn destination.
 MoveTargets projectMoveTargets({

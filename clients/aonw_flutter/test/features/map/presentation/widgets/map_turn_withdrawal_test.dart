@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:aonw_flutter/design_system/widgets/aonw_button.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
+import 'package:aonw_flutter/features/map/application/movement_session_port.dart';
 import 'package:aonw_flutter/features/map/presentation/input/map_gamepad_input.dart';
 import 'package:aonw_flutter/features/map/presentation/input/map_input.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
+import 'package:aonw_flutter/features/map/read_model/map_view.dart';
+import 'package:aonw_flutter/features/map/read_model/movement_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/settings/application/client_settings.dart';
 import 'package:aonw_flutter/features/settings/presentation/client_settings_controller.dart';
@@ -21,6 +26,8 @@ import '../../../../support/map_test_fixture.dart';
 import '../../../../support/test_map_input_source.dart';
 import 'map_withdrawal_fixture.dart';
 
+part 'map_withdrawal_preview_checks.dart';
+
 const _stack = (col: 1, row: 1);
 const _commander = 'preview-commander';
 final _end = find.byKey(const ValueKey('end-turn'));
@@ -31,6 +38,18 @@ final _confirm = find.byKey(const ValueKey('end-turn-anyway'));
 Finder _unit(String id) => find.byKey(ValueKey(('end-turn-unit', id)));
 
 void main() {
+  setUpAll(() async {
+    for (final (family, asset) in [
+      ('Cinzel', 'assets/fonts/Cinzel-VariableFont_wght.ttf'),
+      ('Lato', 'assets/fonts/Lato-Regular.ttf'),
+      ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
+    ]) {
+      await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
+    }
+  });
+
+  _withdrawalPreviewChecks();
+
   testWidgets('only an explicit confirmation submits the current turn', (
     tester,
   ) async {
@@ -309,13 +328,14 @@ void main() {
 }
 
 final class _Harness {
-  _Harness(this.session);
+  _Harness(this.session, this.movement);
 
   final FakeGameSession session;
+  final MovementSessionPort? movement;
   final input = TestMapInputSource();
   final game = AonwFlameGame();
   late final controller = MapPresentationController(
-    capabilities: testGameSessionCapabilities(session),
+    capabilities: testGameSessionCapabilities(session, movement: movement),
   );
   GameSessionReady get ready => controller.state as GameSessionReady;
 
@@ -334,8 +354,9 @@ final class _Harness {
     bool hidden = false,
     int due = 9,
     MediaQueryData? display,
+    MovementSessionPort? movement,
   }) async {
-    final h = _Harness(_session(pending, hidden, due));
+    final h = _Harness(_session(pending, hidden, due), movement);
     addTearDown(h.controller.dispose);
     addTearDown(h.input.close);
     final settings = ClientSettingsController.ephemeral();

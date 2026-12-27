@@ -1093,6 +1093,21 @@ class AonwLocalizationsFr extends AonwLocalizations {
   }
 
   @override
+  String withdrawalTilePosition(int index, int count) {
+    return 'Case de repli · $index/$count';
+  }
+
+  @override
+  String get withdrawalPreviewFirst =>
+      'Afficher le trajet de repli le moins coûteux';
+
+  @override
+  String get withdrawalPreviewNext => 'Afficher le trajet de repli suivant';
+
+  @override
+  String get withdrawalPreviewFocus => 'Centrer la carte sur la case de repli';
+
+  @override
   String get withdrawalNoTile => 'Aucune case de repli ce tour-ci';
 
   @override

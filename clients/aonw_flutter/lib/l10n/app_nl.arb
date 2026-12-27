@@ -564,6 +564,10 @@
     }
   },
   "withdrawalTileCount": "Terugtrekvakken · {count}",
+  "withdrawalTilePosition": "Terugtrekvak · {index}/{count}",
+  "withdrawalPreviewFirst": "Toon de terugtrekroute die de minste bewegingspunten kost",
+  "withdrawalPreviewNext": "Toon de volgende terugtrekroute",
+  "withdrawalPreviewFocus": "Centreer de kaart op het terugtrekvak",
   "withdrawalNoTile": "Geen terugtrekvak deze beurt",
   "withdrawalTileHelp": "Kies een vak dat je deze beurt kunt bereiken, buiten het bereik van zichtbare vijanden en meer dan 2 vakken van de zichtbare steden waarvoor je een belofte hebt gedaan.",
   "routeWithdrawalDestination": "Bestemming bij {city}",

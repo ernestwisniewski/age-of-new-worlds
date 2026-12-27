@@ -249,6 +249,11 @@ final class MapPresentationController extends ChangeNotifier {
 
   void toggleMoveTargeting() => _coordinator.toggleMoveTargeting();
 
+  Future<bool> previewReachableMove(
+    GameSessionReady expected,
+    MapHexCoordinate target,
+  ) => _coordinator.previewReachableMove(expected, target);
+
   void moveMapCursor(MapHexCoordinate coordinate) =>
       _coordinator.moveMapCursor(coordinate);
 

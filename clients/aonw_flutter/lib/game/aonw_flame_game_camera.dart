@@ -1,6 +1,18 @@
 part of 'aonw_flame_game.dart';
 
 extension AonwFlameGameCamera on AonwFlameGame {
+  /// Route previews can finish after the scene has already painted. Request
+  /// a frame even when ambient animation is paused for reduced motion.
+  void focusRouteTarget(MapHexCoordinate target, {double? screenY}) {
+    if (_disposed) return;
+    mapCamera.centerOnHex(target);
+    final center = mapCamera.viewportCenter;
+    if (screenY != null && center != null) {
+      mapCamera.applyIntent(MapPanIntent((x: 0, y: screenY - center.y)));
+    }
+    _requestInputFrame();
+  }
+
   /// A window can move between displays without changing the map camera.
   void setMapPixelRatio(double ratio) {
     if (_disposed || _mapPixelRatio == ratio) return;

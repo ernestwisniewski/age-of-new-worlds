@@ -564,6 +564,10 @@
     }
   },
   "withdrawalTileCount": "Casillas de retirada · {count}",
+  "withdrawalTilePosition": "Casilla de retirada · {index}/{count}",
+  "withdrawalPreviewFirst": "Mostrar la ruta de retirada de menor coste",
+  "withdrawalPreviewNext": "Mostrar la siguiente ruta de retirada",
+  "withdrawalPreviewFocus": "Centrar el mapa en la casilla de retirada",
   "withdrawalNoTile": "Sin casillas de retirada este turno",
   "withdrawalTileHelp": "Busca casillas accesibles este turno, fuera del alcance de enemigos visibles y a más de 2 casillas de las ciudades visibles incluidas en tus promesas.",
   "routeWithdrawalDestination": "Destino cerca de {city}",

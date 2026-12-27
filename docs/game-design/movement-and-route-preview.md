@@ -19,10 +19,20 @@ the unit can reach this turn that meets both conditions below.
   withdrawal promise, including promises due in later turns.
 - It is outside the reported attack range of visible hostile units.
 
-The other available moves keep their cyan corners. The count above the
-toolbar also appears in unit details on small screens. No marker guarantees
-safety in fog or after an opponent moves. Selecting a tile opens the usual
-preview and never issues a withdrawal order on its own.
+The other available moves keep their cyan corners. No marker guarantees
+safety in fog or after an opponent moves.
+
+Select the **Withdrawal tiles** count above the toolbar, or open unit details
+on a small screen. The first preview centers the map on the tile with the
+lowest movement cost. Select the count again to cycle through the other
+options in order of cost, then column and row. After the last tile, the
+preview returns to the first one. A tile you preview directly on the map
+also sets the position in this list.
+
+When only one tile qualifies, selecting its counter again brings the
+destination back into view without requesting a new route. The counter
+never issues an order. Confirm the move separately or cancel the preview
+to return to the unit.
 
 ## Drawing a route
 

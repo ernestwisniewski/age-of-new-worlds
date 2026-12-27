@@ -1082,6 +1082,21 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String withdrawalTilePosition(int index, int count) {
+    return 'Pole wycofania · $index/$count';
+  }
+
+  @override
+  String get withdrawalPreviewFirst =>
+      'Pokaż trasę wycofania o najniższym koszcie ruchu';
+
+  @override
+  String get withdrawalPreviewNext => 'Pokaż kolejną trasę wycofania';
+
+  @override
+  String get withdrawalPreviewFocus => 'Wyśrodkuj mapę na polu wycofania';
+
+  @override
   String get withdrawalNoTile => 'Brak pola wycofania w tej turze';
 
   @override

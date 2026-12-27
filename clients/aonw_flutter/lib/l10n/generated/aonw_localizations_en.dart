@@ -1081,6 +1081,21 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String withdrawalTilePosition(int index, int count) {
+    return 'Withdrawal tile · $index/$count';
+  }
+
+  @override
+  String get withdrawalPreviewFirst =>
+      'Preview the lowest-cost withdrawal route';
+
+  @override
+  String get withdrawalPreviewNext => 'Preview the next withdrawal route';
+
+  @override
+  String get withdrawalPreviewFocus => 'Center the map on the withdrawal tile';
+
+  @override
   String get withdrawalNoTile => 'No withdrawal tile this turn';
 
   @override

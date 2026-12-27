@@ -74,6 +74,7 @@ part 'map_selection_city.dart';
 part 'map_selection_decision_actions.dart';
 part 'map_selection_feature_controls.dart';
 part 'map_selection_movement_controls.dart';
+part 'map_selection_withdrawal.dart';
 part 'map_selection_order_status.dart';
 part 'map_selection_toolbar.dart';
 part 'map_selection_unit_details.dart';
@@ -93,12 +94,16 @@ final class MapSelectionOverlay extends StatefulWidget {
     required this.scene,
     required this.interaction,
     required this.controller,
+    this.withdrawalFocus,
+    this.onFocusWithdrawal,
     super.key,
   });
 
   final MapScene scene;
   final MapInteractionState interaction;
   final MapPresentationController controller;
+  final FocusNode? withdrawalFocus;
+  final void Function(MapHexCoordinate, bool)? onFocusWithdrawal;
 
   @override
   State<MapSelectionOverlay> createState() => _MapSelectionOverlayState();

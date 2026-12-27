@@ -12,6 +12,7 @@ final class _MapSelectionPanel extends StatelessWidget {
     required this.scene,
     required this.hiddenResources,
     required this.movementTip,
+    required this.withdrawal,
     required this.onInspect,
     required this.onInspectTerrain,
     required this.cityPanelController,
@@ -63,6 +64,7 @@ final class _MapSelectionPanel extends StatelessWidget {
   PlayerMapView get player => scene.player;
   final Set<MapResource> hiddenResources;
   final Widget? movementTip;
+  final _WithdrawalTileHint? withdrawal;
   MapTileView? get tile => scene.knownTileAt(coordinate);
   final VoidCallback onInspect;
   final VoidCallback onInspectTerrain;
@@ -111,10 +113,11 @@ final class _MapSelectionPanel extends StatelessWidget {
     if (_useCompactArmy(context)) {
       return _compactArmy(context);
     }
-    final withdrawal = _withdrawalHint();
     return MapSelectionSection(
       onOpenTile: _plainTile(context) ? onInspectTerrain : null,
-      hint: withdrawal == null ? movementTip : withdrawal.aboveToolbar(context),
+      hint: withdrawal == null
+          ? movementTip
+          : withdrawal!.aboveToolbar(context),
       founding: interaction.city?.founderUnitId != null && actions != null,
       title: _title(context.aonwL10n),
       leading: _thumbnail(context),
@@ -128,7 +131,7 @@ final class _MapSelectionPanel extends StatelessWidget {
       headerAction: _decisionOwnsToolbar ? actions?.cancel : null,
       identity: selectionIdentity,
       decisionOpen: _decisionOpen,
-      child: _details(withdrawal),
+      child: _details(),
     );
   }
 
@@ -141,7 +144,7 @@ final class _MapSelectionPanel extends StatelessWidget {
       interaction.worker?.actionsOpen == true ||
       _feedbackOpen;
 
-  Widget _details(Widget? withdrawal) {
+  Widget _details() {
     if (unitPanelView == _UnitPanelView.army && unit != null) {
       return ArmyDetailPanel(
         unit: unit!,
@@ -152,14 +155,13 @@ final class _MapSelectionPanel extends StatelessWidget {
         onClose: onCloseArmyDetail,
       );
     }
-    return _summaryDetails(withdrawal);
+    return _summaryDetails();
   }
 
-  Widget _summaryDetails(Widget? withdrawal) => Column(
+  Widget _summaryDetails() => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      ?withdrawal,
       if (interaction.attackTargeting != null)
         _AttackTargetingInstruction(
           selected: interaction.combat?.preview != null,
@@ -169,6 +171,7 @@ final class _MapSelectionPanel extends StatelessWidget {
       if (!readOnly && interaction.route != null)
         if (routeWithdrawalRisk(interaction, player) case final risk?)
           _RouteWithdrawalWarning(risk),
+      ?withdrawal,
       if (interaction.selectedUnitId != null) _unitControls(),
       _featureControls(),
     ],

@@ -131,15 +131,17 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
     ],
   ];
 
-  // Large text moves the turn command onto its own row. On short screens
-  // pinning the header as well can leave no viewport for decision details.
-  bool _scrollHeader(bool expanded, bool short, Widget? command) =>
-      expanded &&
-      short &&
-      command == null &&
-      widget.actions != null &&
-      widget.headerAction == null &&
-      widget.toolbar == null;
+  // Large text moves the turn command onto its own row. In short landscape
+  // leave the toolbar or confirmation pinned and let the header scroll with
+  // the details so the first control in the details remains reachable.
+  bool _scrollHeader(bool expanded, bool short, Widget? command) {
+    if (!expanded || !short || command != null || widget.headerAction != null) {
+      return false;
+    }
+    if (widget.actions != null) return widget.toolbar == null;
+    return widget.toolbar != null &&
+        MediaQuery.textScalerOf(context).scale(13) > 19.5;
+  }
 
   Widget _selectionCard(bool joined) {
     final expanded = widget.founding || _showDetails;
@@ -164,7 +166,7 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 8,
                 children: [
-                  if (!widget.founding) _context(expanded, null),
+                  if (!widget.founding) _cardHeader(expanded),
                   ?_cardBody(expanded),
                   if (!widget.founding) ?widget.toolbar,
                   if (widget.actions case final actions?)
@@ -175,6 +177,29 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _cardHeader(bool expanded) {
+    final header = _context(expanded, null);
+    if (!expanded ||
+        AonwHudFrame.hidesSideActions(context) ||
+        MediaQuery.textScalerOf(context).scale(13) <= 19.5) {
+      return header;
+    }
+    // With enlarged text the top of an expanded card can reach the side
+    // rail. Credit the space already left by the centered card.
+    final width =
+        MediaQuery.sizeOf(context).width -
+        MediaQuery.paddingOf(context).horizontal;
+    final margin = (width - MapBottomDockLayout.cardMaxWidth) / 2;
+    final inset = AonwHudSideMenuLayout.railExtent + AonwMapStyle.inset;
+    if (margin >= inset) return header;
+    return Padding(
+      padding: EdgeInsets.only(
+        left: (inset - margin).clamp(0.0, AonwHudSideMenuLayout.railExtent),
+      ),
+      child: header,
     );
   }
 

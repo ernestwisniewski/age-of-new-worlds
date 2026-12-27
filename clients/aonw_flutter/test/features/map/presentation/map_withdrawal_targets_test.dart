@@ -1,9 +1,11 @@
 import 'package:aonw_flutter/features/diplomacy/read_model/diplomacy_view.dart';
+import 'package:aonw_flutter/features/map/application/attack_selection_intent.dart';
 import 'package:aonw_flutter/features/map/application/map_interaction_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_target_feedback.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/movement_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
+import 'package:aonw_flutter/features/unit_actions/application/action_deck_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/map_target_feedback_test_fixture.dart';
@@ -45,8 +47,18 @@ void main() {
         interaction: state ?? moving,
       );
 
+  WithdrawalPreviewCycle? cycle(
+    MapInteractionState state, [
+    PlayerMapView? view,
+  ]) => projectWithdrawalPreviewCycle(
+    map: scene.map,
+    player: view ?? player,
+    interaction: state,
+  );
+
   test('only live promises at the unit position suggest a withdrawal', () {
     expect(targets(scene.player).withdrawal, isNull);
+    expect(cycle(moving, scene.player), isNull);
     expect(
       targets(promisedWithdrawal(scene.player, broken: true)).withdrawal,
       isNull,
@@ -135,38 +147,128 @@ void main() {
       testReachableView(availableMovementUnits: 0, tiles: withdrawalTiles),
       testReachableView(hasQueuedPath: true, tiles: withdrawalTiles),
     ]) {
-      expect(
-        targets(player, moving.copyWith(reachable: query)).withdrawal,
-        isNull,
-      );
+      final state = moving.copyWith(reachable: query);
+      expect(targets(player, state).withdrawal, isNull);
+      expect(cycle(state), isNull);
     }
     for (final state in [
       moving.copyWith(moveTargeting: false),
       moving.copyWith(movementPending: true),
       moving.copyWith(researchFocused: true),
+      moving.copyWith(
+        attackTargeting: AttackSelectionIntent(
+          unitId: moving.selectedUnitId!,
+          stamp: player.stamp,
+        ),
+      ),
     ]) {
       expect(targets(player, state).withdrawal, isNull);
+      expect(cycle(state), isNull);
     }
   });
 
-  test('a preview owns its tile and leaves other safe choices visible', () {
-    final state = moving.copyWith(
-      selected: _exit,
-      route: testRoutePlanView(origin: _origin, target: _exit),
-      reachable: testReachableView(
-        tiles: const [
-          ...withdrawalTiles,
-          ReachableTileView(
-            coordinate: _otherExit,
-            costUnits: 6,
-            exhaustsMovement: false,
-          ),
-        ],
+  final multiple = moving.copyWith(
+    reachable: testReachableView(
+      tiles: const [
+        ReachableTileView(
+          coordinate: (col: 1, row: 5),
+          costUnits: 4,
+          exhaustsMovement: false,
+        ),
+        ...withdrawalTiles,
+        ReachableTileView(
+          coordinate: _otherExit,
+          costUnits: 4,
+          exhaustsMovement: false,
+        ),
+        ReachableTileView(
+          coordinate: (col: 2, row: 5),
+          costUnits: 2,
+          exhaustsMovement: false,
+        ),
+      ],
+    ),
+  );
+
+  test('cycles by cost, column and row while hiding the current marker', () {
+    const order = [(col: 2, row: 5), _otherExit, _exit, (col: 1, row: 5)];
+    expect(cycle(multiple), (count: 4, current: null, next: order.first));
+    for (final (index, hex) in order.indexed) {
+      final state = _preview(multiple, hex);
+      expect(cycle(state), (
+        count: 4,
+        current: index + 1,
+        next: order[(index + 1) % order.length],
+      ));
+      expect(targets(player, state).withdrawal, order.toSet()..remove(hex));
+    }
+  });
+
+  test(
+    'one safe choice can be previewed only once, even after manual input',
+    () {
+      final unsafe = _preview(moving, (col: 1, row: 0));
+      for (final state in [moving, unsafe]) {
+        expect(cycle(state), (count: 1, current: null, next: _exit));
+      }
+      final preview = _preview(moving, _exit);
+      expect(cycle(preview), (count: 1, current: 1, next: null));
+      expect(targets(player, preview).withdrawal, isEmpty);
+    },
+  );
+
+  test('an active preview cannot restore a hidden or threatened exit', () {
+    final preview = _preview(moving, _exit);
+    for (final view in [
+      _visible(player, [_origin, _city]),
+      promisedWithdrawal(
+        scene.player,
+        status: DiplomaticRelationStatusView.war,
+      ),
+    ]) {
+      expect(cycle(preview, view), (count: 0, current: null, next: null));
+    }
+  });
+
+  test('a failed preview or command leaves only other exits available', () {
+    final failed = _preview(multiple, (col: 2, row: 5)).copyWith(
+      movementError: const MapMovementFailure.rejected(
+        CommandRejectionCodeView.moveTargetOccupied,
       ),
     );
-    expect(targets(player, state).withdrawal, {_otherExit});
+    for (final state in [failed, failed.copyWith(clearRoute: true)]) {
+      expect(cycle(state), (count: 3, current: null, next: _otherExit));
+    }
+  });
+
+  test('a stale, mismatched or busy preview cannot start another one', () {
+    final preview = _preview(multiple, _exit);
+    for (final state in [
+      preview.copyWith(selected: _otherExit),
+      preview.copyWith(
+        route: testRoutePlanView(
+          origin: _origin,
+          target: _exit,
+          stamp: testSessionStamp(revision: 1),
+        ),
+      ),
+      preview.copyWith(
+        actionDeck: ActionDeckViewState(
+          unitId: moving.selectedUnitId!,
+          loading: true,
+        ),
+      ),
+    ]) {
+      expect(cycle(state), isNull);
+    }
   });
 }
+
+MapInteractionState _preview(MapInteractionState state, MapHexCoordinate hex) =>
+    state.copyWith(
+      selected: hex,
+      route: testRoutePlanView(origin: _origin, target: hex),
+    );
 
 PlayerMapView _visible(PlayerMapView player, List<MapHexCoordinate> visible) =>
     targetFeedbackPlayer(

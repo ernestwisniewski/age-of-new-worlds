@@ -1,5 +1,27 @@
 part of 'map_screen.dart';
 
+extension _MapScreenHud on _MapScreenState {
+  Widget _hudFrame(BuildContext context, Widget child) {
+    final hasMenu =
+        widget.onReturnToMenu != null && !widget.controller.readOnly;
+    final guide = widget.controller.firstTurnGuide;
+    return AonwHudFrame(
+      hasMenu: hasMenu,
+      hideSideActions: switch (widget.controller.state) {
+        GameSessionReady(:final interaction) =>
+          interaction.city?.founderUnitId != null,
+        _ => false,
+      },
+      hasGuide: guide != null,
+      hasHintMenu:
+          hasMenu &&
+          guide?.loaded == true &&
+          ClientSettingsScope.maybeControllerOf(context)?.isLoaded == true,
+      child: child,
+    );
+  }
+}
+
 final class _ReadyMap extends StatelessWidget {
   const _ReadyMap({
     required this.empireNavigation,
@@ -28,6 +50,8 @@ final class _ReadyMap extends StatelessWidget {
     required this.flameGame,
     required this.flameGeneration,
     required this.flameFocusNode,
+    required this.withdrawalFocus,
+    required this.onFocusWithdrawal,
     required this.gamepadNavigation,
     required this.onRetryFlame,
     required this.onSelectHexPaletteIntent,
@@ -59,6 +83,8 @@ final class _ReadyMap extends StatelessWidget {
   final AonwFlameGame flameGame;
   final int flameGeneration;
   final FocusNode flameFocusNode;
+  final FocusNode withdrawalFocus;
+  final void Function(MapHexCoordinate, bool) onFocusWithdrawal;
   final MapGamepadNavigation gamepadNavigation;
   final VoidCallback onRetryFlame;
   final ValueChanged<MapHexSelectionPaletteIntent> onSelectHexPaletteIntent;

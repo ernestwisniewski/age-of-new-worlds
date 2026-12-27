@@ -564,6 +564,10 @@
     }
   },
   "withdrawalTileCount": "Rückzugsfelder · {count}",
+  "withdrawalTilePosition": "Rückzugsfeld · {index}/{count}",
+  "withdrawalPreviewFirst": "Rückzugsroute mit den geringsten Bewegungskosten anzeigen",
+  "withdrawalPreviewNext": "Nächste Rückzugsroute anzeigen",
+  "withdrawalPreviewFocus": "Karte auf das Rückzugsfeld zentrieren",
   "withdrawalNoTile": "Diese Runde kein Rückzugsfeld",
   "withdrawalTileHelp": "Wähle ein in dieser Runde erreichbares Feld außerhalb der Reichweite sichtbarer Feinde und mehr als 2 Felder von sichtbaren Städten entfernt, für die deine Versprechen gelten.",
   "routeWithdrawalDestination": "Ziel nahe {city}",

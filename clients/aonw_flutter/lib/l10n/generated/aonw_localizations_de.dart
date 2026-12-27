@@ -1097,6 +1097,21 @@ class AonwLocalizationsDe extends AonwLocalizations {
   }
 
   @override
+  String withdrawalTilePosition(int index, int count) {
+    return 'Rückzugsfeld · $index/$count';
+  }
+
+  @override
+  String get withdrawalPreviewFirst =>
+      'Rückzugsroute mit den geringsten Bewegungskosten anzeigen';
+
+  @override
+  String get withdrawalPreviewNext => 'Nächste Rückzugsroute anzeigen';
+
+  @override
+  String get withdrawalPreviewFocus => 'Karte auf das Rückzugsfeld zentrieren';
+
+  @override
   String get withdrawalNoTile => 'Diese Runde kein Rückzugsfeld';
 
   @override

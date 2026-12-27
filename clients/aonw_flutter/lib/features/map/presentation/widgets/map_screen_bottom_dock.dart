@@ -1,6 +1,45 @@
 part of 'map_screen.dart';
 
-extension _MapScreenTurnCommandIdentity on _MapScreenState {
+extension _MapScreenDock on _MapScreenState {
+  // The route replaces the turn dock with a decision dock. Measure the new
+  // panel before centering, and keep repeated activation on the counter.
+  void _focusWithdrawal(MapHexCoordinate target, bool restoreFocus) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          !_turnPresentationAvailable ||
+          _gamepadNavigation.hasOpenPanel) {
+        return;
+      }
+      final ready = widget.controller.state;
+      if (ready is! GameSessionReady ||
+          ready.interaction.currentRouteFor(ready.recipient)?.target !=
+              target) {
+        return;
+      }
+      final hint = _withdrawalFocus.context;
+      if (hint == null || !hint.mounted) return;
+      _flameGame.focusRouteTarget(target, screenY: _withdrawalScreenY(hint));
+      if (restoreFocus && _withdrawalFocus.canRequestFocus) {
+        _withdrawalFocus.requestFocus();
+      }
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  double? _withdrawalScreenY(BuildContext hint) {
+    final selection = hint
+        .findAncestorStateOfType<State<MapSelectionSection>>();
+    final panel = selection?.context.findRenderObject();
+    final center = _flameGame.mapCamera.viewportCenter;
+    if (panel is! RenderBox || center == null) return null;
+    final top = panel
+        .localToGlobal(Offset.zero, ancestor: context.findRenderObject())
+        .dy;
+    // Keep a full tile above the dock, below the top resource strip.
+    if (center.y + 48 <= top) return null;
+    return (top + 64 + MediaQuery.paddingOf(context).top) / 2;
+  }
+
   void _synchronizeTurnCommandIdentity() {
     final scope = (
       widget.controller,
@@ -20,6 +59,8 @@ extension _ReadyMapBottomDock on _ReadyMap {
             scene: scene,
             interaction: interaction,
             controller: controller,
+            withdrawalFocus: withdrawalFocus,
+            onFocusWithdrawal: onFocusWithdrawal,
           )
         : null;
     if (controller.readOnly ||
