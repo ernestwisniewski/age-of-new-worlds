@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_button.dart';
+import '../../../design_system/widgets/aonw_icon_button.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
@@ -26,6 +28,7 @@ final class ResearchBrowser extends StatefulWidget {
     required this.onSelect,
     required this.navigation,
     required this.catalog,
+    this.embedded = false,
     this.recommendations,
     this.headerBuilder,
     this.returnButton,
@@ -38,6 +41,7 @@ final class ResearchBrowser extends StatefulWidget {
   final ValueChanged<TechnologyIdView> onSelect;
   final ResearchNavigation navigation;
   final ResearchCatalogBuilder catalog;
+  final bool embedded;
   final ResearchCatalogBuilder? recommendations;
   final Widget Function(Widget? leading)? headerBuilder;
   final Widget? returnButton;
@@ -123,6 +127,7 @@ final class _ResearchBrowserState extends State<ResearchBrowser> {
     // Register the toolbar before the board so the first gamepad step
     // reaches inspection, ahead of the explicit research command.
     final toolbar = _ResearchModeBar(
+      embedded: widget.embedded,
       compact: constraints.maxWidth < 560 * scale,
       tree: _navigation.tree,
       catalog: _navigation.catalog || widget.recommendations == null,

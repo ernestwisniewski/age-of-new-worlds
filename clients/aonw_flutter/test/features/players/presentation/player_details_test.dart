@@ -69,6 +69,14 @@ void main() {
       final open = find.byKey(const ValueKey('player-open-diplomacy'));
       final progress = find.byType(LinearProgressIndicator);
       final initial = tester.getRect(close);
+      expect(initial.shortestSide, greaterThanOrEqualTo(48));
+      expect(tester.widget<IconButton>(close).autofocus, isTrue);
+      final name = find.descendant(
+        of: find.byKey(const ValueKey('player-details-two')),
+        matching: find.text('Éléonore'),
+      );
+      expect(tester.getSemantics(name), isSemantics(isHeader: true));
+      expect(tester.widget<Text>(name).maxLines, 2);
       await tester.ensureVisible(progress);
       await tester.pumpAndSettle();
       expect(tester.getRect(progress).bottom, lessThan(size.height));

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_modal_heading.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../read_model/empire_overview_view.dart';
@@ -69,19 +70,17 @@ final class EmpireStatistics extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.empireStatsTitle.toUpperCase(),
-              style: AonwTextStyles.sectionHeader.copyWith(
-                color: AonwColorTokens.brandLight,
-                fontSize: 11,
-              ),
+            AonwModalHeading(
+              label: l10n.empireStatsTitle.toUpperCase(),
+              accent: AonwColorTokens.brand,
+              compact: true,
+              wrap: true,
             ),
             const SizedBox(height: 2),
             Text(
               l10n.empireStatsSubtitle,
               style: AonwTextStyles.bodySmall.copyWith(
                 color: AonwColorTokens.textMuted,
-                fontSize: 11,
               ),
             ),
           ],

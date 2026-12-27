@@ -8,6 +8,7 @@ final class AonwModalHeading extends StatelessWidget {
     required this.label,
     required this.accent,
     this.textKey,
+    this.maxLines,
     this.wrap = false,
     this.compact = false,
     super.key,
@@ -16,12 +17,14 @@ final class AonwModalHeading extends StatelessWidget {
   final String label;
   final Color accent;
   final Key? textKey;
+  final int? maxLines;
   final bool wrap;
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final largeText = MediaQuery.textScalerOf(context).scale(10) > 10;
+    final lines = maxLines ?? (largeText || wrap ? null : 1);
     return Semantics(
       header: true,
       child: ConstrainedBox(
@@ -32,11 +35,12 @@ final class AonwModalHeading extends StatelessWidget {
               flex: 4,
               child: Tooltip(
                 message: label,
+                excludeFromSemantics: true,
                 child: Text(
                   label,
                   key: textKey,
-                  maxLines: largeText || wrap ? null : 1,
-                  overflow: largeText || wrap ? null : TextOverflow.ellipsis,
+                  maxLines: lines,
+                  overflow: lines == null ? null : TextOverflow.ellipsis,
                   style: TextStyle(
                     color: Color.lerp(accent, AonwColorTokens.brandLight, 0.35),
                     fontFamily: AonwTypography.headingFamily,

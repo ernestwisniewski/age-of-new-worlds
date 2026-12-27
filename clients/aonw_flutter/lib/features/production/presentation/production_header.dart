@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_dialog_header.dart';
 import '../../../design_system/widgets/aonw_modal_heading.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
@@ -123,18 +124,9 @@ final class ProductionHeader extends StatelessWidget {
     ),
   );
 
-  Widget _close(BuildContext context) => IconButton(
-    key: const ValueKey('close-production'),
+  Widget _close(BuildContext context) => AonwDialogCloseButton(
+    buttonKey: const ValueKey('close-production'),
     tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
     onPressed: state.commandPending ? null : onClose,
-    style: IconButton.styleFrom(
-      backgroundColor: Colors.transparent,
-      side: BorderSide.none,
-    ),
-    icon: const AonwToolbarIcon(
-      AonwToolbarIconData.close,
-      size: 20,
-      color: AonwColorTokens.textMuted,
-    ),
   );
 }

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../aonw_tokens.dart';
+import 'aonw_dialog_header.dart';
 import 'aonw_modal_heading.dart';
-import 'aonw_toolbar_icon.dart';
 
 /// Illustrated header for technology, building, unit and wonder details.
 final class AonwDetailsHeader extends StatelessWidget {
@@ -84,20 +84,11 @@ final class AonwDetailsHeader extends StatelessWidget {
     );
   }
 
-  Widget _close(BuildContext context) => IconButton(
-    key: closeKey,
+  Widget _close(BuildContext context) => AonwDialogCloseButton(
+    buttonKey: closeKey,
     autofocus: autofocus,
     onPressed: onClose,
     tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-    style: IconButton.styleFrom(
-      backgroundColor: Colors.transparent,
-      side: BorderSide.none,
-    ),
-    icon: const AonwToolbarIcon(
-      AonwToolbarIconData.close,
-      color: AonwColorTokens.textMuted,
-      size: 20,
-    ),
   );
 
   Widget _caption() => Column(

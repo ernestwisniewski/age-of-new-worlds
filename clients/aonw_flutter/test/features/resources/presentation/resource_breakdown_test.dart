@@ -84,6 +84,7 @@ void main() {
     expect(rect.topRight, const Offset(788, 50));
     final close = find.byKey(const ValueKey('close-resource-details'));
     expect(tester.getRect(close).right, rect.right - 12);
+    expect(tester.getSize(close), const Size.square(48));
     expect(find.byType(ResourceBreakdownCard), findsNWidgets(2));
     expect(
       find.descendant(of: popup, matching: find.text('+11')),

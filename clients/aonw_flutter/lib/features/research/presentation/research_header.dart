@@ -17,42 +17,24 @@ final class _ResearchHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final copy = ResearchCopy.of(context);
     final compact = MediaQuery.sizeOf(context).width < 620;
-    return Container(
-      padding: compact
-          ? const EdgeInsets.fromLTRB(12, 8, 6, 8)
-          : const EdgeInsets.fromLTRB(16, 14, 10, 12),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AonwColorTokens.chipSurface.withAlpha(230),
-            AonwColorTokens.surfaceDeep.withAlpha(235),
-          ],
-        ),
-        border: Border(
-          bottom: BorderSide(color: AonwColorTokens.brand.withAlpha(110)),
-        ),
-      ),
-      child: Row(
-        children: [
-          if (returnButton case final action?)
-            action
-          else if (!compact ||
-              MediaQuery.textScalerOf(context).scale(10) <= 15) ...[
-            _emblem(compact),
-            const SizedBox(width: 12),
-          ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final showEmblem =
+        !compact || MediaQuery.textScalerOf(context).scale(10) <= 15;
+    return AonwDialogHeader(
+      title: copy.treeTitle,
+      closeKey: const ValueKey('close-research'),
+      closeTooltip: copy.text(ResearchText.close),
+      onClose: onClose,
+      framed: true,
+      compact: compact,
+      accent: _science,
+      leading: returnButton ?? (showEmblem ? _emblem(compact) : null),
+      subtitle: options == null && !selectionRequired
+          ? null
+          : Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AonwSpacing.xs,
               children: [
-                AonwModalHeading(
-                  label: copy.treeTitle,
-                  compact: compact,
-                  accent: _science,
-                  wrap: true,
-                ),
-                const SizedBox(height: 2),
                 if (options case final data?) _ResearchScience(options: data),
                 if (selectionRequired)
                   Text(
@@ -62,29 +44,8 @@ final class _ResearchHeader extends StatelessWidget {
                   ),
               ],
             ),
-          ),
-          _close(copy),
-        ],
-      ),
     );
   }
-
-  Widget _close(ResearchCopy copy) => IconButton(
-    key: const ValueKey('close-research'),
-    tooltip: copy.text(ResearchText.close),
-    onPressed: onClose,
-    style: IconButton.styleFrom(
-      backgroundColor: Colors.transparent,
-      side: BorderSide.none,
-    ),
-    icon: AonwToolbarIcon(
-      AonwToolbarIconData.close,
-      color: onClose == null
-          ? AonwColorTokens.textTertiary
-          : AonwColorTokens.textMuted,
-      size: 20,
-    ),
-  );
 
   Widget _emblem(bool compact) => Container(
     width: compact ? 32 : 38,
@@ -105,9 +66,10 @@ final class _ResearchHeader extends StatelessWidget {
 }
 
 final class _ResearchScience extends StatelessWidget {
-  const _ResearchScience({required this.options});
+  const _ResearchScience({required this.options, this.embedded = false});
 
   final ResearchOptionsView options;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -115,10 +77,12 @@ final class _ResearchScience extends StatelessWidget {
     return Text(
       '${copy.text(ResearchText.sciencePerTurn)}: ${options.scienceYield.total}'
       '${options.scienceOverflow == 0 ? '' : '  ·  ${copy.text(ResearchText.overflow)}: ${options.scienceOverflow}'}',
-      style: AonwTextStyles.bodySmall.copyWith(
-        color: AonwColorTokens.textMuted,
-        fontSize: MediaQuery.sizeOf(context).width < 620 ? 10 : 12,
-      ),
+      style: embedded
+          ? AonwTextStyles.bodySmall.copyWith(
+              color: AonwColorTokens.textMuted,
+              fontSize: MediaQuery.sizeOf(context).width < 620 ? 10 : 12,
+            )
+          : AonwTextStyles.bodySmall,
     );
   }
 }

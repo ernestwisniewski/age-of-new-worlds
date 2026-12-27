@@ -109,7 +109,7 @@ final class ResourceBreakdownCard extends StatelessWidget {
         _ when MediaQuery.highContrastOf(context) => Theme.of(
           context,
         ).colorScheme.onSurface,
-        < 0 => AonwColorTokens.danger,
+        < 0 => AonwColorTokens.dangerLight,
         > 0 => AonwColorTokens.brandLight,
         _ => AonwColorTokens.textPrimary,
       };

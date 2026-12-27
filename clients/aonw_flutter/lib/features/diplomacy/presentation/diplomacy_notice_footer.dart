@@ -33,17 +33,21 @@ final class _NoticeFooter extends StatelessWidget {
             ? const EdgeInsets.fromLTRB(12, 8, 12, 10)
             : const EdgeInsets.fromLTRB(12, 10, 12, 12),
         child: news
-            ? FilledButtonTheme(
-                data: const FilledButtonThemeData(),
-                child: Wrap(
-                  spacing: encounter ? 10 : 8,
-                  runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  alignment: encounter
-                      ? WrapAlignment.spaceBetween
-                      : WrapAlignment.end,
-                  children: _news(context),
-                ),
+            ? Wrap(
+                spacing: encounter ? 10 : 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                alignment: encounter
+                    ? WrapAlignment.spaceBetween
+                    : WrapAlignment.end,
+                children: [
+                  if (encounter) _optOut(context),
+                  FilledButton(
+                    key: const ValueKey('dismiss-diplomacy-notice'),
+                    onPressed: enabled ? onDismiss : null,
+                    child: Text(context.aonwL10n.diplomacyNoticeOk),
+                  ),
+                ],
               )
             : _NoticeDecision(
                 notice: notice,
@@ -54,28 +58,6 @@ final class _NoticeFooter extends StatelessWidget {
       ),
     );
   }
-
-  List<Widget> _news(BuildContext context) {
-    const dismissKey = ValueKey('dismiss-diplomacy-notice');
-    return [
-      if (notice.isEncounter) _optOut(context),
-      _button(dismissKey, context.aonwL10n.diplomacyNoticeOk, onDismiss),
-    ];
-  }
-
-  Widget _button(Key key, String label, VoidCallback onPressed) => FilledButton(
-    key: key,
-    onPressed: enabled ? onPressed : null,
-    style: FilledButton.styleFrom(
-      backgroundColor: AonwColorTokens.brand,
-      foregroundColor: AonwColorTokens.background,
-      textStyle: AonwTextStyles.actionLabel,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AonwRadii.panel),
-      ),
-    ),
-    child: Text(label),
-  );
 
   Widget _optOut(BuildContext context) => MergeSemantics(
     child: InkWell(

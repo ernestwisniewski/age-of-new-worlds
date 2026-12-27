@@ -358,7 +358,7 @@ final class _HudSurfaceSpec {
           shadowOffset: Offset(0, 4),
         ),
         AonwHudElevation.modal => const _HudSurfaceSpec(
-          background: AonwColorTokens.brand,
+          background: AonwColorTokens.surface,
           backgroundAlpha: 235,
           borderAlpha: 220,
           borderWidth: 1,

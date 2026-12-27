@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../design_system/aonw_dialog_field.dart';
 import '../../../design_system/aonw_tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/read_model/map_view.dart';
@@ -107,20 +108,18 @@ final class _ResourceTradeEditorState extends State<ResourceTradeEditor> {
   }
 
   Widget _form(DiplomacyCopy copy, ResourceTradeOffersView offers) {
-    final l10n = context.aonwL10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AonwSpacing.md,
       children: [
-        if (widget.exchange)
-          _exchangeField(copy, offers)
-        else
+        if (widget.exchange) ...[
+          _exchangeField(copy, offers),
+          _numberField(copy.duration, _duration, 'diplomacy-duration'),
+        ] else ...[
           _purchaseField(copy, offers),
-        if (!widget.exchange) ...[
-          Text(l10n.resourceTradeGoldLimit(offers.maximumGoldPerTurn!)),
-          _numberField(copy.goldPerTurn, _amount, 'diplomacy-amount'),
+          _purchaseTerms(copy),
+          _paymentPreview(offers.maximumGoldPerTurn!),
         ],
-        _numberField(copy.duration, _duration, 'diplomacy-duration'),
         if (_invalid)
           Text(
             copy.invalid,
@@ -139,6 +138,64 @@ final class _ResourceTradeEditorState extends State<ResourceTradeEditor> {
     );
   }
 
+  Widget _purchaseTerms(DiplomacyCopy copy) => LayoutBuilder(
+    builder: (context, bounds) {
+      final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
+      final width = bounds.maxWidth;
+      final fieldWidth = width / scale >= 320
+          ? (width - AonwSpacing.md) / 2
+          : width;
+      return Wrap(
+        spacing: AonwSpacing.md,
+        runSpacing: AonwSpacing.md,
+        children: [
+          SizedBox(
+            width: fieldWidth,
+            child: _numberField(copy.goldPerTurn, _amount, 'diplomacy-amount'),
+          ),
+          SizedBox(
+            width: fieldWidth,
+            child: _numberField(copy.duration, _duration, 'diplomacy-duration'),
+          ),
+        ],
+      );
+    },
+  );
+
+  Widget _paymentPreview(int limit) => ValueListenableBuilder(
+    valueListenable: _amount,
+    builder: (context, value, _) {
+      final text = context.aonwL10n;
+      final amount = int.tryParse(value.text);
+      final exceedsLimit = amount != null && amount > limit;
+      return Wrap(
+        key: const ValueKey('trade-payment-preview'),
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: AonwSpacing.md,
+        runSpacing: AonwSpacing.xs,
+        children: [
+          if (amount != null && amount >= 0)
+            Text(
+              text.resourceInventoryTradeGold(-amount),
+              style: AonwTextStyles.bodyStrong.copyWith(
+                color: exceedsLimit
+                    ? AonwColorTokens.warning
+                    : AonwColorTokens.brandLight,
+              ),
+            ),
+          Text(
+            text.resourceTradeGoldLimit(limit),
+            style: exceedsLimit
+                ? AonwTextStyles.bodyStrong.copyWith(
+                    color: AonwColorTokens.warning,
+                  )
+                : AonwTextStyles.bodySmall,
+          ),
+        ],
+      );
+    },
+  );
+
   Widget _purchaseField(DiplomacyCopy copy, ResourceTradeOffersView offers) {
     final selected = _purchase ?? offers.purchases.first;
     final value = offers.purchases.contains(selected) ? selected : null;
@@ -147,7 +204,7 @@ final class _ResourceTradeEditorState extends State<ResourceTradeEditor> {
       initialValue: value,
       isExpanded: true,
       itemHeight: null,
-      decoration: InputDecoration(labelText: copy.resource),
+      decoration: aonwDialogField(copy.resource),
       items: [
         for (final resource in offers.purchases)
           DropdownMenuItem(value: resource, child: Text(copy.name(resource))),
@@ -170,8 +227,8 @@ final class _ResourceTradeEditorState extends State<ResourceTradeEditor> {
       initialValue: value,
       isExpanded: true,
       itemHeight: null,
-      decoration: InputDecoration(
-        labelText: context.aonwL10n.resourceTradeOfferText('exchange'),
+      decoration: aonwDialogField(
+        context.aonwL10n.resourceTradeOfferText('exchange'),
       ),
       items: [
         for (final pair in pairs)
@@ -199,7 +256,10 @@ final class _ResourceTradeEditorState extends State<ResourceTradeEditor> {
     key: ValueKey(key),
     controller: controller,
     enabled: widget.enabled,
-    decoration: InputDecoration(labelText: label),
+    onChanged: (_) {
+      if (_invalid) setState(() => _invalid = false);
+    },
+    decoration: aonwDialogField(label),
     keyboardType: TextInputType.number,
   );
 

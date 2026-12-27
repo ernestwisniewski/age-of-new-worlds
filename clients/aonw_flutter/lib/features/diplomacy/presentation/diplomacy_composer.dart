@@ -124,7 +124,7 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer>
         initialValue: _action,
         isExpanded: true,
         itemHeight: null,
-        decoration: _diplomacyField(copy.action),
+        decoration: aonwDialogField(copy.action),
         items: [
           for (final value in _ComposerAction.values)
             DropdownMenuItem(value: value, child: Text(copy.name(value))),
@@ -183,7 +183,7 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer>
         initialValue: _topic,
         isExpanded: true,
         itemHeight: null,
-        decoration: _diplomacyField(copy.topic),
+        decoration: aonwDialogField(copy.topic),
         items: [
           for (final value in DiplomaticMessageTopicView.values)
             DropdownMenuItem(value: value, child: Text(copy.name(value))),
@@ -217,7 +217,7 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer>
     onChanged: (_) {
       if (_invalid) setState(() => _invalid = false);
     },
-    decoration: _diplomacyField(label),
+    decoration: aonwDialogField(label),
     keyboardType: TextInputType.number,
   );
 

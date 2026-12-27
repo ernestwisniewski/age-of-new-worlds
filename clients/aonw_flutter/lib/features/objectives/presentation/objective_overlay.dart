@@ -3,9 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_dialog_header.dart';
 import '../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../../design_system/widgets/aonw_hud_surface.dart';
-import '../../../design_system/widgets/aonw_modal_heading.dart';
 import '../../../design_system/widgets/aonw_panel.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
@@ -248,12 +248,20 @@ final class _ObjectivePanel extends StatelessWidget {
   Widget _summary(AonwLocalizations l10n) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      _header(l10n),
+      AonwDialogHeader(
+        title: active.isEmpty
+            ? l10n.objectivesTitle
+            : l10n.objectivesPanelTitle,
+        compact: true,
+        closeKey: const ValueKey('close-objectives'),
+        closeTooltip: l10n.closeObjectives,
+        onClose: onClose,
+      ),
       if (active.isNotEmpty) ...[
         ActiveObjectiveOverview(objective: active.first),
-        const SizedBox(height: 10),
+        const SizedBox(height: AonwSpacing.sm),
         for (final (index, item) in active.indexed) ...[
-          if (index != 0) const SizedBox(height: 7),
+          if (index != 0) const SizedBox(height: 6),
           ActiveObjectiveRow(
             key: ValueKey(('active-objective', item.task)),
             objective: item,
@@ -276,39 +284,6 @@ final class _ObjectivePanel extends StatelessWidget {
         ),
         const SizedBox(height: AonwSpacing.sm),
       ],
-    ],
-  );
-
-  Widget _header(AonwLocalizations l10n) => Row(
-    children: [
-      Expanded(
-        child: AonwModalHeading(
-          label: active.isEmpty
-              ? l10n.objectivesTitle
-              : l10n.objectivesPanelTitle,
-          accent: AonwColorTokens.brand,
-          compact: true,
-          wrap: true,
-        ),
-      ),
-      IconButton(
-        key: const ValueKey('close-objectives'),
-        tooltip: l10n.closeObjectives,
-        onPressed: onClose,
-        style: IconButton.styleFrom(
-          minimumSize: active.isEmpty ? null : const Size.square(44),
-          tapTargetSize: active.isEmpty
-              ? null
-              : MaterialTapTargetSize.shrinkWrap,
-          backgroundColor: Colors.transparent,
-          side: BorderSide.none,
-        ),
-        icon: const AonwToolbarIcon(
-          AonwToolbarIconData.close,
-          size: 18,
-          color: AonwColorTokens.brand,
-        ),
-      ),
     ],
   );
 }

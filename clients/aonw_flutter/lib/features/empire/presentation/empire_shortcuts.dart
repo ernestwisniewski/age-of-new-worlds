@@ -161,20 +161,31 @@ final class _EmpireShortcuts extends StatelessWidget {
   ) {
     final l10n = context.aonwL10n;
     final selected = active == option;
-    return Semantics(
+    return AonwDialogTab(
+      buttonKey: ValueKey(('empire-filter', option.name)),
       selected: selected,
-      child: AonwButton(
-        key: ValueKey(('empire-filter', option.name)),
-        variant: selected
-            ? AonwButtonVariant.primary
-            : AonwButtonVariant.secondary,
-        icon: AonwToolbarIcon(
-          selected ? AonwToolbarIconData.close : icon,
-          color: selected ? AonwColorTokens.background : AonwColorTokens.brand,
-          size: 16,
+      onPressed: () => onSelect(option),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AonwSpacing.sm),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AonwSpacing.sm,
+          children: [
+            AonwToolbarIcon(
+              selected ? AonwToolbarIconData.close : icon,
+              color: selected
+                  ? AonwColorTokens.brandLight
+                  : AonwColorTokens.brand,
+              size: 16,
+            ),
+            Flexible(
+              child: Text(
+                _label(l10n, option, count),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ],
         ),
-        label: _label(l10n, option, count),
-        onPressed: () => onSelect(option),
       ),
     );
   }

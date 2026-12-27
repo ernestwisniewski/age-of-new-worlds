@@ -86,15 +86,20 @@ final class _ArtifactTradeEditorState extends State<_ArtifactTradeEditor> {
                   'artifact-transfer-summary',
                   widget.artifact.id,
                 )),
-                style: AonwTextStyles.bodyStrong,
+                style: AonwTextStyles.bodyStrong.copyWith(
+                  color: AonwColorTokens.brandLight,
+                ),
               ),
-            OutlinedButton.icon(
-              key: ValueKey(('trade-artifact', widget.artifact.id)),
-              onPressed: widget.enabled && target != null && gold != null
-                  ? () => _trade(target, gold)
-                  : null,
-              icon: const Icon(Icons.arrow_forward),
-              label: Text(copy.text(ArtifactText.trade)),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: OutlinedButton.icon(
+                key: ValueKey(('trade-artifact', widget.artifact.id)),
+                onPressed: widget.enabled && target != null && gold != null
+                    ? () => _trade(target, gold)
+                    : null,
+                icon: const Icon(Icons.arrow_forward),
+                label: Text(copy.text(ArtifactText.trade)),
+              ),
             ),
           ],
         ),
@@ -110,13 +115,13 @@ final class _ArtifactTradeEditorState extends State<_ArtifactTradeEditor> {
         onChanged: (_) => setState(() {}),
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        decoration: InputDecoration(
-          labelText: copy.text(ArtifactText.offeredGold),
-          errorText: gold == null
-              ? context.aonwL10n.artifactFailure('artifactTradeGoldInvalid')
-              : null,
-          errorMaxLines: 5,
-        ),
+        decoration: aonwDialogField(copy.text(ArtifactText.offeredGold))
+            .copyWith(
+              errorText: gold == null
+                  ? context.aonwL10n.artifactFailure('artifactTradeGoldInvalid')
+                  : null,
+              errorMaxLines: 5,
+            ),
       );
 
   Widget _targetField(ArtifactCopy copy, String? target) =>
@@ -125,9 +130,7 @@ final class _ArtifactTradeEditorState extends State<_ArtifactTradeEditor> {
         initialValue: target,
         isExpanded: true,
         itemHeight: null,
-        decoration: InputDecoration(
-          labelText: copy.text(ArtifactText.targetPlayer),
-        ),
+        decoration: aonwDialogField(copy.text(ArtifactText.targetPlayer)),
         items: [
           for (final playerId in widget.counterpartPlayerIds)
             DropdownMenuItem(

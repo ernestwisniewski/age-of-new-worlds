@@ -119,7 +119,8 @@ final class _ResearchPanelState extends State<ResearchPanel> {
   ) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      widget.headerBuilder?.call(leading) ?? _ResearchScience(options: options),
+      widget.headerBuilder?.call(leading) ??
+          _ResearchScience(options: options, embedded: true),
       if (options.activeTechnology case final active?)
         _ActiveResearch(options: options, active: active),
       if (widget.state.commandPending)
@@ -147,6 +148,7 @@ final class _ResearchPanelState extends State<ResearchPanel> {
         options: options.options,
         navigation: _navigation,
         child: ResearchBrowser(
+          embedded: widget.headerBuilder == null,
           headerBuilder: headerBuilder,
           returnButton: widget.returnButton,
           key: ObjectKey(_navigation),

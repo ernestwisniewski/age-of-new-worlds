@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
-import '../../../design_system/widgets/aonw_modal_heading.dart';
+import '../../../design_system/widgets/aonw_dialog_header.dart';
 import '../../../design_system/widgets/aonw_modal_surface.dart';
-import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/read_model/map_view.dart';
 import '../application/activity_state.dart';
@@ -47,7 +46,12 @@ final class ActivityPanel extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _header(l10n),
+              AonwDialogHeader(
+                title: l10n.activityText('title').toUpperCase(),
+                closeKey: const ValueKey('close-activity'),
+                closeTooltip: l10n.activityText('close'),
+                onClose: onClose,
+              ),
               SizedBox(height: compact ? 6 : 8),
               Expanded(child: _body(context)),
             ],
@@ -56,33 +60,6 @@ final class ActivityPanel extends StatelessWidget {
       ),
     );
   }
-
-  Widget _header(AonwLocalizations l10n) => Row(
-    children: [
-      Expanded(
-        child: AonwModalHeading(
-          label: l10n.activityText('title').toUpperCase(),
-          wrap: true,
-          accent: AonwColorTokens.brand,
-        ),
-      ),
-      IconButton(
-        key: const ValueKey('close-activity'),
-        tooltip: l10n.activityText('close'),
-        onPressed: onClose,
-        style: IconButton.styleFrom(
-          side: BorderSide.none,
-          backgroundColor: Colors.transparent,
-          minimumSize: const Size.square(44),
-        ),
-        icon: const AonwToolbarIcon(
-          AonwToolbarIconData.close,
-          size: 16,
-          color: AonwColorTokens.brand,
-        ),
-      ),
-    ],
-  );
 
   Widget _body(BuildContext context) {
     final entries = state?.history?.entries ?? const <ActivityEntryView>[];

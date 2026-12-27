@@ -220,10 +220,18 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    final all = find.byKey(const ValueKey('activity-filter-all'));
+    final other = find.byKey(const ValueKey('activity-filter-other'));
     await pump(null);
-    await tester.tap(find.byKey(const ValueKey('activity-filter-other')));
+    expect(tester.getSemantics(all), isSemantics(isSelected: true));
+    expect(tester.getSemantics(other), isSemantics(isSelected: false));
+    await tester.tap(all);
+    expect(selections, isEmpty);
+    await tester.tap(other);
     await pump(ActivityCategoryView.other);
-    await tester.tap(find.byKey(const ValueKey('activity-filter-all')));
+    expect(tester.getSemantics(other), isSemantics(isSelected: true));
+    expect(tester.getSemantics(all), isSemantics(isSelected: false));
+    await tester.tap(all);
     expect(selections, [ActivityCategoryView.other, null]);
     expect(tester.takeException(), isNull);
   });

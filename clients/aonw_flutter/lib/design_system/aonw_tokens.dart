@@ -19,6 +19,7 @@ abstract final class AonwColorTokens {
   static const successSubtle = Color(0xFF1E3B25);
   static const warning = Color(0xFFF0C36A);
   static const danger = Color(0xFFC0392B);
+  static const dangerLight = Color(0xFFFF9985);
   static const dangerSubtle = Color(0xFF481D1A);
   static const info = Color(0xFF6FA8D6);
   static const scienceAccent = Color(0xFF9FC7B5);

@@ -3,9 +3,8 @@ import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_button.dart';
-import '../../../design_system/widgets/aonw_modal_heading.dart';
+import '../../../design_system/widgets/aonw_dialog_header.dart';
 import '../../../design_system/widgets/aonw_modal_surface.dart';
-import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../../objectives/presentation/victory_guidance_card.dart';
@@ -52,7 +51,7 @@ final class ResourceBreakdown extends StatelessWidget {
         PlayerStabilityBandView.content => AonwColorTokens.success,
         PlayerStabilityBandView.stable => AonwColorTokens.brand,
         PlayerStabilityBandView.strained => AonwColorTokens.warning,
-        PlayerStabilityBandView.unrest => AonwColorTokens.danger,
+        PlayerStabilityBandView.unrest => AonwColorTokens.dangerLight,
       };
 
   @override
@@ -269,47 +268,16 @@ final class ResourceBreakdown extends StatelessWidget {
     onPressed: onOpenEconomy,
   );
 
-  Widget _header(BuildContext context, String title, Color accent) => Row(
-    spacing: 7,
-    children: [
-      ResourceIcon(kind: kind, color: accent, size: 18),
-      Expanded(
-        child: AonwModalHeading(
-          label: title,
-          accent: accent,
-          compact: true,
-          wrap: true,
-        ),
-      ),
-      IconButton(
-        key: const ValueKey('close-resource-details'),
-        tooltip: context.aonwL10n.resourceText('close'),
+  Widget _header(BuildContext context, String title, Color accent) =>
+      AonwDialogHeader(
+        title: title,
+        accent: accent,
+        leading: ResourceIcon(kind: kind, color: accent, size: 18),
+        closeKey: const ValueKey('close-resource-details'),
+        closeTooltip: context.aonwL10n.resourceText('close'),
         autofocus: true,
-        style: IconButton.styleFrom(
-          minimumSize: const Size.square(30),
-          padding: EdgeInsets.zero,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          backgroundColor: Colors.transparent,
-          side: BorderSide.none,
-        ),
-        onPressed: onClose,
-        icon: Container(
-          width: 30,
-          height: 30,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AonwRadii.panel),
-            color: AonwColorTokens.chipSurface.withAlpha(190),
-          ),
-          child: const AonwToolbarIcon(
-            AonwToolbarIconData.close,
-            size: 16,
-            color: AonwColorTokens.brandLight,
-          ),
-        ),
-      ),
-    ],
-  );
+        onClose: onClose,
+      );
 }
 
 final class _BreakdownSheet extends StatefulWidget {

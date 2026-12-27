@@ -106,7 +106,6 @@ final class _MapExitDialogState extends State<_MapExitDialog> {
         child: AonwHudSurface(
           maxWidth: 384,
           elevation: AonwHudElevation.modal,
-          background: AonwColorTokens.surface,
           opaque: true,
           ornamented: true,
           padding: const EdgeInsets.all(20),

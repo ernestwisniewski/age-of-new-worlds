@@ -55,7 +55,9 @@ final class _InventoryAlert extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = danger ? AonwColorTokens.danger : AonwColorTokens.warning;
+    final color = danger
+        ? AonwColorTokens.dangerLight
+        : AonwColorTokens.warning;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(

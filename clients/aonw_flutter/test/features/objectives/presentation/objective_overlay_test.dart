@@ -65,6 +65,7 @@ void main() {
         expect(panel.bottom, lessThanOrEqualTo(size.height));
         final close = find.byKey(const ValueKey('close-objectives'));
         expect(close.hitTestable(), findsOneWidget);
+        expect(tester.getSize(close).shortestSide, greaterThanOrEqualTo(48));
         expect(tester.takeException(), isNull);
         final card = find.byKey(const ValueKey(('objective', 'holy-site-1')));
         await tester.scrollUntilVisible(card, 160);

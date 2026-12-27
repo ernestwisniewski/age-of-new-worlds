@@ -6,6 +6,7 @@ final class _ResearchModeBar extends StatelessWidget {
   const _ResearchModeBar({
     required this.tree,
     required this.compact,
+    required this.embedded,
     required this.catalog,
     required this.count,
     required this.onToggle,
@@ -16,6 +17,7 @@ final class _ResearchModeBar extends StatelessWidget {
 
   final bool tree;
   final bool compact;
+  final bool embedded;
   final bool catalog;
   final int count;
   final VoidCallback onToggle;
@@ -28,6 +30,7 @@ final class _ResearchModeBar extends StatelessWidget {
     final copy = ResearchCopy.of(context);
     final title = _title(copy);
     final actions = _actions(copy);
+    final inset = compact ? AonwSpacing.md : AonwSpacing.lg;
     return Container(
       decoration: BoxDecoration(
         color: AonwColorTokens.background.withAlpha(126),
@@ -35,16 +38,20 @@ final class _ResearchModeBar extends StatelessWidget {
           bottom: BorderSide(color: AonwColorTokens.brand.withAlpha(65)),
         ),
       ),
-      padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 16),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        inset,
+        compact || !embedded ? AonwSpacing.sm : 0,
+        inset,
+        embedded ? 0 : AonwSpacing.sm,
+      ),
       child: compact
           ? Column(
+              spacing: embedded ? 0 : AonwSpacing.sm,
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(padding: const EdgeInsets.only(top: 8), child: title),
-                actions,
-              ],
+              children: [title, actions],
             )
           : Row(
+              spacing: AonwSpacing.md,
               children: [
                 Expanded(child: title),
                 Flexible(
@@ -59,95 +66,124 @@ final class _ResearchModeBar extends StatelessWidget {
     );
   }
 
-  Widget _title(ResearchCopy copy) => Row(
-    children: [
-      if (tree)
-        const Icon(Icons.layers_outlined, color: _accent, size: 16)
-      else
-        const AonwToolbarIcon(
-          AonwToolbarIconData.science,
-          color: _accent,
-          size: 16,
-        ),
-      const SizedBox(width: 8),
-      Expanded(
-        child: Text(
-          tree
-              ? copy.fullTree
-              : catalog
-              ? copy.text(ResearchText.catalog)
-              : copy.recommendedResearch,
-          style: AonwTextStyles.bodyStrong,
-        ),
+  Widget _title(ResearchCopy copy) {
+    final (label, icon) = tree
+        ? (copy.fullTree, Icons.layers_outlined)
+        : catalog
+        ? (copy.text(ResearchText.catalog), Icons.view_list_outlined)
+        : (copy.recommendedResearch, Icons.auto_awesome_outlined);
+    return Semantics(
+      key: const ValueKey('research-current-view'),
+      container: true,
+      header: true,
+      liveRegion: true,
+      child: Row(
+        spacing: AonwSpacing.sm,
+        children: [
+          if (embedded && !tree)
+            const AonwToolbarIcon(
+              AonwToolbarIconData.science,
+              color: _accent,
+              size: 16,
+            )
+          else
+            Icon(icon, color: _accent, size: embedded ? 16 : 18),
+          Expanded(
+            child: Text(
+              label,
+              style: embedded
+                  ? AonwTextStyles.bodyStrong
+                  : AonwTextStyles.bodyStrong.copyWith(fontSize: 14),
+            ),
+          ),
+        ],
       ),
-    ],
-  );
+    );
+  }
 
+  // These actions name the destination. Leaving the tree returns to the
+  // list the player opened it from, without changing the research order.
   Widget _actions(ResearchCopy copy) => Wrap(
     alignment: WrapAlignment.end,
     crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: AonwSpacing.sm,
+    runSpacing: AonwSpacing.sm,
     children: [
-      if (!tree && onCatalog != null)
-        _shortcut(
-          'research-recommendations-mode',
-          catalog
-              ? copy.backToRecommendations
-              : copy.text(ResearchText.catalog),
-          catalog ? Icons.auto_awesome_outlined : Icons.view_list_outlined,
-          onCatalog!,
-        ),
+      if (!tree && onCatalog != null) _switchList(copy),
       if (tree && onActive != null)
-        _shortcut(
-          'research-locate-active',
-          copy.locateActive,
-          Icons.my_location,
-          onActive!,
+        AonwIconButton(
+          key: const ValueKey('research-locate-active'),
+          tooltip: copy.locateActive,
+          icon: Icons.my_location,
+          onPressed: onActive,
         ),
       if (tree && onSelection != null)
-        _shortcut(
-          'research-locate-selection',
-          copy.locateSelection,
-          Icons.center_focus_strong,
-          onSelection!,
+        AonwIconButton(
+          key: const ValueKey('research-locate-selection'),
+          tooltip: copy.locateSelection,
+          icon: Icons.center_focus_strong,
+          onPressed: onSelection,
         ),
       _toggle(copy),
     ],
   );
 
-  Widget _toggle(ResearchCopy copy) => TextButton.icon(
-    key: const ValueKey('research-view-mode'),
-    onPressed: onToggle,
-    style: TextButton.styleFrom(
-      foregroundColor: _accent,
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-      textStyle: AonwTextStyles.actionLabel.copyWith(
-        fontSize: compact ? 10 : 11,
-      ),
-    ),
-    icon: Icon(tree ? Icons.arrow_back : Icons.layers_outlined, size: 14),
-    label: Text(
-      tree
-          ? (catalog
-                ? copy.text(ResearchText.catalog)
-                : copy.backToRecommendations)
-          : copy.showTree(count),
-    ),
-  );
+  Widget _toggle(ResearchCopy copy) {
+    const key = ValueKey('research-view-mode');
+    final icon = tree ? Icons.arrow_back : Icons.layers_outlined;
+    final label = tree
+        ? (catalog
+              ? copy.text(ResearchText.catalog)
+              : copy.backToRecommendations)
+        : copy.showTree(count);
+    // An embedded browser uses the inline science summary and a lighter
+    // text action. The framed overlay has room for a full outlined button.
+    if (embedded) {
+      return TextButton.icon(
+        key: key,
+        onPressed: onToggle,
+        style: TextButton.styleFrom(
+          foregroundColor: _accent,
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+          textStyle: AonwTextStyles.actionLabel.copyWith(
+            fontSize: compact ? 10 : 11,
+          ),
+        ),
+        icon: Icon(icon, size: 14),
+        label: Text(label),
+      );
+    }
+    return AonwButton(
+      key: key,
+      onPressed: onToggle,
+      variant: AonwButtonVariant.secondary,
+      icon: Icon(icon, size: 18),
+      label: label,
+    );
+  }
 
-  Widget _shortcut(
-    String key,
-    String tooltip,
-    IconData icon,
-    VoidCallback action,
-  ) => IconButton(
-    key: ValueKey(key),
-    onPressed: action,
-    tooltip: tooltip,
-    style: IconButton.styleFrom(
-      foregroundColor: _accent,
-      backgroundColor: Colors.transparent,
-      side: BorderSide.none,
-    ),
-    icon: Icon(icon, size: 18),
-  );
+  Widget _switchList(ResearchCopy copy) {
+    const key = ValueKey('research-recommendations-mode');
+    final label = catalog
+        ? copy.backToRecommendations
+        : copy.text(ResearchText.catalog);
+    final icon = catalog
+        ? Icons.auto_awesome_outlined
+        : Icons.view_list_outlined;
+    if (compact) {
+      return AonwIconButton(
+        key: key,
+        tooltip: label,
+        icon: icon,
+        onPressed: onCatalog,
+      );
+    }
+    return AonwButton(
+      key: key,
+      label: label,
+      variant: AonwButtonVariant.quiet,
+      icon: Icon(icon, size: 18),
+      onPressed: onCatalog,
+    );
+  }
 }

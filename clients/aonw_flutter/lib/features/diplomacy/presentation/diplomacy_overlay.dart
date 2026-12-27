@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_button_styles.dart';
+import '../../../design_system/aonw_dialog_field.dart';
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_dialog_header.dart';
+import '../../../design_system/widgets/aonw_dialog_tab.dart';
 import '../../../design_system/widgets/aonw_gold_divider.dart';
 import '../../../design_system/widgets/aonw_hud_surface.dart';
-import '../../../design_system/widgets/aonw_modal_heading.dart';
 import '../../../design_system/widgets/aonw_modal_surface.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
@@ -139,15 +141,3 @@ final class DiplomacyOverlay extends StatelessWidget {
     ),
   );
 }
-
-InputDecoration _diplomacyField(String label) => InputDecoration(
-  labelText: label,
-  floatingLabelBehavior: FloatingLabelBehavior.always,
-  filled: true,
-  fillColor: AonwColorTokens.chipSurface.withAlpha(120),
-  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-  enabledBorder: OutlineInputBorder(
-    borderRadius: BorderRadius.circular(8),
-    borderSide: BorderSide(color: AonwColorTokens.brand.withAlpha(104)),
-  ),
-);

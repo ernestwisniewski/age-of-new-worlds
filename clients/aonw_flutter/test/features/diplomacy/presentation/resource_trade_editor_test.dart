@@ -22,6 +22,41 @@ void main() {
     }
   });
 
+  testWidgets('purchase preview follows input and preserves terms at 200%', (
+    tester,
+  ) async {
+    _size(tester, const Size(390, 844));
+    final actions = <DiplomacyActionView>[];
+    final amount = find.byKey(const ValueKey('diplomacy-amount'));
+    final duration = find.byKey(const ValueKey('diplomacy-duration'));
+    await tester.pumpWidget(_app(onAction: actions.add));
+    expect(tester.getTopLeft(amount).dy, tester.getTopLeft(duration).dy);
+    expect(find.text('-1 gold/turn'), findsOneWidget);
+    expect(find.text('Maximum payment: 19 gold per turn'), findsOneWidget);
+
+    await tester.enterText(amount, '19');
+    await tester.enterText(duration, '8');
+    await tester.pump();
+    expect(find.text('-19 gold/turn'), findsOneWidget);
+    await tester.pumpWidget(_app(scale: 2, onAction: actions.add));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(duration).dy,
+      greaterThan(tester.getBottomLeft(amount).dy),
+    );
+    expect(tester.widget<TextField>(amount).controller!.text, '19');
+    expect(tester.widget<TextField>(duration).controller!.text, '8');
+
+    await tester.enterText(amount, '');
+    await tester.pump();
+    expect(find.text('-19 gold/turn'), findsNothing);
+    expect(find.text('Maximum payment: 19 gold per turn'), findsOneWidget);
+    await tester.enterText(amount, '0');
+    await tester.pump();
+    expect(find.text('0 gold/turn'), findsOneWidget);
+    expect(actions, isEmpty);
+  });
+
   testWidgets(
     'purchase sends engine choice with exact input and rejects excessive payment',
     (tester) async {
@@ -79,6 +114,8 @@ void main() {
   ) async {
     final actions = <DiplomacyActionView>[];
     await tester.pumpWidget(_app(exchange: true, onAction: actions.add));
+    expect(find.byKey(const ValueKey('diplomacy-amount')), findsNothing);
+    expect(find.byKey(const ValueKey('trade-payment-preview')), findsNothing);
     await tester.enterText(
       find.byKey(const ValueKey('diplomacy-duration')),
       '12',

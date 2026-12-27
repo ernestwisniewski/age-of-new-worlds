@@ -94,40 +94,30 @@ extension _DiplomacyDirectory on _DiplomacyPanelState {
     final label = context.aonwL10n.diplomacyDirectory(option.name);
     final count = _contacts.where(option.includes).length;
     final accent = switch (option) {
-      _ContactFilter.wars => const Color(0xFFFF9985),
+      _ContactFilter.wars => AonwColorTokens.dangerLight,
       _ContactFilter.treaties => AonwColorTokens.info,
       _ => AonwColorTokens.brand,
     };
-    return Semantics(
+    return AonwDialogTab(
+      buttonKey: option == _ContactFilter.contacts
+          ? const ValueKey('diplomacy-target')
+          : ValueKey(('diplomacy-filter', option.name)),
       selected: active,
       expanded: active,
-      child: OutlinedButton(
-        key: option == _ContactFilter.contacts
-            ? const ValueKey('diplomacy-target')
-            : ValueKey(('diplomacy-filter', option.name)),
-        autofocus: active,
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, AonwSizes.minimumInteractive),
-          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
-          side: BorderSide(color: accent.withAlpha(active ? 230 : 74)),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          backgroundColor: active
-              ? accent.withAlpha(48)
-              : AonwColorTokens.chipSurface.withAlpha(150),
-        ),
-        onPressed: widget.state.commandPending && !active
-            ? null
-            : () => _changeFilter(active ? null : option),
-        child: Semantics(
-          label: '$label · $count',
-          excludeSemantics: true,
-          child: _filterLabel(
-            active ? AonwToolbarIconData.close : option.icon,
-            accent,
-            count,
-            label,
-            compact,
-          ),
+      autofocus: active,
+      accent: accent,
+      onPressed: widget.state.commandPending && !active
+          ? null
+          : () => _changeFilter(active ? null : option),
+      child: Semantics(
+        label: '$label · $count',
+        excludeSemantics: true,
+        child: _filterLabel(
+          active ? AonwToolbarIconData.close : option.icon,
+          accent,
+          count,
+          label,
+          compact,
         ),
       ),
     );
@@ -232,7 +222,7 @@ final class _ContactListState extends State<_ContactList> {
               key: const ValueKey('diplomacy-search'),
               controller: _query,
               onChanged: (_) => setState(() {}),
-              decoration: _diplomacyField(label('search')).copyWith(
+              decoration: aonwDialogField(label('search')).copyWith(
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _query.text.isEmpty
                     ? null

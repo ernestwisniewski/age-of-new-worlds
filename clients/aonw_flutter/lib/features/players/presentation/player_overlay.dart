@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_button.dart';
+import '../../../design_system/widgets/aonw_dialog_header.dart';
 import '../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../design_system/widgets/aonw_modal_surface.dart';
@@ -253,55 +254,23 @@ final class _PlayerDetails extends StatelessWidget {
     );
   }
 
-  Widget _header(AonwLocalizations l10n) => Container(
-    padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-    decoration: BoxDecoration(
-      color: AonwColorTokens.background.withAlpha(232),
-      border: Border(
-        bottom: BorderSide(color: AonwColorTokens.copper.withAlpha(90)),
+  Widget _header(AonwLocalizations l10n) => AonwDialogHeader(
+    title: participant.name,
+    maxTitleLines: 2,
+    leading: DecoratedBox(
+      decoration: ShapeDecoration(
+        color: Color(participant.colorValue),
+        shape: const CircleBorder(
+          side: BorderSide(color: AonwColorTokens.brand),
+        ),
       ),
+      child: const SizedBox.square(dimension: 18),
     ),
-    child: Row(
-      spacing: AonwSpacing.sm,
-      children: [
-        DecoratedBox(
-          decoration: ShapeDecoration(
-            color: Color(participant.colorValue),
-            shape: const CircleBorder(
-              side: BorderSide(color: AonwColorTokens.brand),
-            ),
-          ),
-          child: const SizedBox.square(dimension: 18),
-        ),
-        Expanded(
-          child: Semantics(
-            header: true,
-            child: Tooltip(
-              message: participant.name,
-              excludeFromSemantics: true,
-              child: Text(
-                participant.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AonwTextStyles.cardTitle,
-              ),
-            ),
-          ),
-        ),
-        IconButton(
-          key: const ValueKey('close-player-details'),
-          autofocus: true,
-          tooltip: l10n.resourceText('close'),
-          onPressed: onClose,
-          style: IconButton.styleFrom(backgroundColor: Colors.transparent),
-          icon: const AonwToolbarIcon(
-            AonwToolbarIconData.close,
-            color: AonwColorTokens.textMuted,
-            size: 20,
-          ),
-        ),
-      ],
-    ),
+    framed: true,
+    closeKey: const ValueKey('close-player-details'),
+    closeTooltip: l10n.resourceText('close'),
+    autofocus: true,
+    onClose: onClose,
   );
 
   Widget _line(List<Widget> children) => Wrap(

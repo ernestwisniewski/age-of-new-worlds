@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_dialog_tab.dart';
 import '../../../l10n/l10n.dart';
 import '../application/activity_state.dart';
 import '../read_model/activity_history_view.dart';
@@ -26,46 +27,35 @@ final class ActivityFilters extends StatelessWidget {
       };
       const options = [null, ...ActivityCategoryView.values];
       return Column(
+        spacing: AonwSpacing.xs,
         children: [
           for (var start = 0; start < options.length; start += columns)
-            _segments(context, options.skip(start).take(columns)),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AonwSpacing.xs,
+                children: [
+                  for (final option in options.skip(start).take(columns))
+                    Expanded(child: _tab(context.aonwL10n, option)),
+                ],
+              ),
+            ),
         ],
       );
     },
   );
 
-  Widget _segments(
-    BuildContext context,
-    Iterable<ActivityCategoryView?> options,
-  ) => SegmentedButton<ActivityCategoryView?>(
-    expandedInsets: EdgeInsets.zero,
-    emptySelectionAllowed: true,
-    showSelectedIcon: false,
-    segments: [
-      for (final option in options)
-        ButtonSegment(
-          value: option,
-          label: Text(
-            context.aonwL10n.activityText(option?.name ?? 'all'),
-            key: ValueKey('activity-filter-${option?.name ?? 'all'}'),
-            textAlign: TextAlign.center,
-          ),
-        ),
-    ],
-    selected: {if (options.contains(category)) category},
-    onSelectionChanged: (selected) {
-      if (selected.isNotEmpty) onCategory(selected.first);
-    },
-    style: SegmentedButton.styleFrom(
-      minimumSize: const Size(0, 32),
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      textStyle: AonwTextStyles.labelSmall,
-      foregroundColor: AonwColorTokens.textSecondary,
-      selectedForegroundColor: AonwColorTokens.background,
-      selectedBackgroundColor: AonwColorTokens.brandLight,
-      side: BorderSide(color: AonwColorTokens.brand.withAlpha(82)),
-    ),
-  );
+  Widget _tab(AonwLocalizations l10n, ActivityCategoryView? option) {
+    final name = option?.name ?? 'all';
+    return AonwDialogTab(
+      buttonKey: ValueKey('activity-filter-$name'),
+      selected: category == option,
+      onPressed: () {
+        if (option != category) onCategory(option);
+      },
+      child: Text(l10n.activityText(name), textAlign: TextAlign.center),
+    );
+  }
 }
 
 final class ActivityRecordingStatus extends StatelessWidget {

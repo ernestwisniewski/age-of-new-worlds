@@ -53,6 +53,20 @@ In short landscape windows, show the list toggle and selection count in
 one row so the central tiles remain accessible.
 Return to the normal map controls after confirmation or cancellation.
 
+## Dialog controls
+
+The [dialog header](../../clients/aonw_flutter/lib/design_system/widgets/aonw_dialog_header.dart)
+keeps the title, optional context and close action together. Use the framed
+version at the edge of a panel and the plain row inside a padded card.
+Illustrated details reuse the same 48 × 48 close button. A pending order
+can disable it without moving the title.
+
+The [filter buttons](../../clients/aonw_flutter/lib/design_system/widgets/aonw_dialog_tab.dart)
+in diplomacy, empire statistics and activity distinguish keyboard focus
+from the selected filter. Switching research views leaves the current order
+in place. In a trade, the preview shows the outgoing gold per turn beside
+the limit supplied by the engine. A resource exchange has no gold field.
+
 ## Dialogs and hints
 
 In the full map HUD, first contact and other informational diplomatic updates

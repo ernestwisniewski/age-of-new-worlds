@@ -39,7 +39,7 @@ final class _InventoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
     final accent = row.shortage
-        ? AonwColorTokens.danger
+        ? AonwColorTokens.dangerLight
         : row.available == 0
         ? AonwColorTokens.warning
         : AonwColorTokens.resourcesAccent;
@@ -143,7 +143,7 @@ final class _InventoryMetrics extends StatelessWidget {
 }
 
 Color? _flowColor(int amount) => amount < 0
-    ? AonwColorTokens.danger
+    ? AonwColorTokens.dangerLight
     : amount > 0
     ? AonwColorTokens.success
     : null;

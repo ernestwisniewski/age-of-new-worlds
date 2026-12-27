@@ -72,6 +72,15 @@ void main() {
     _expectRows(tester, ['player-2', 'ally']);
     expect(find.textContaining('Expires on turn 9 (4 turns)'), findsOneWidget);
     await _tap(tester, _filter('wars'));
+    expect(tester.getSize(_filter('wars')).height, greaterThanOrEqualTo(48));
+    expect(
+      tester.getSemantics(_filter('wars')),
+      isSemantics(isSelected: true, isExpanded: true),
+    );
+    expect(
+      tester.getSemantics(_filter('treaties')),
+      isSemantics(isSelected: false, isExpanded: false),
+    );
     _expectRows(tester, ['enemy']);
     h.expectQueries(['neighbor']);
 

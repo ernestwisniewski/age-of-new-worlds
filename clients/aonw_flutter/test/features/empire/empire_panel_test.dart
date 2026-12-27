@@ -129,6 +129,28 @@ void main() {
     });
   }
 
+  testWidgets('the selected empire tab returns to the statistics heading', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1024, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    final cities = find.byKey(const ValueKey(('empire-filter', 'cities')));
+    final stats = find.text('EMPIRE STATUS');
+    expect(tester.getSemantics(stats), isSemantics(isHeader: true));
+    expect(tester.getSemantics(cities), isSemantics(isSelected: false));
+    await tester.tap(cities);
+    await tester.pumpAndSettle();
+    expect(tester.getSemantics(cities), isSemantics(isSelected: true));
+    expect(stats, findsNothing);
+    expect(find.text('CITIES 1 · UNITS 1'), findsOneWidget);
+    await tester.tap(cities);
+    await tester.pumpAndSettle();
+    expect(tester.getSemantics(cities), isSemantics(isSelected: false));
+    expect(stats, findsOneWidget);
+  });
+
   testWidgets('city and expanded unit rows select the supplied IDs', (
     tester,
   ) async {

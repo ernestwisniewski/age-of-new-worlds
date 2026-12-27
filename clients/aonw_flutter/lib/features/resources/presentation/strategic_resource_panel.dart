@@ -4,9 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_dialog_header.dart';
 import '../../../design_system/widgets/aonw_hud_surface.dart';
-import '../../../design_system/widgets/aonw_modal_heading.dart';
-import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../../diplomacy/presentation/diplomacy_copy.dart';
 import '../../diplomacy/read_model/diplomacy_view.dart';
@@ -76,48 +75,25 @@ final class _InventoryHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
     final attention = player.economy.strategicResourceInventory.attentionCount;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Padding(
-          padding: EdgeInsets.only(top: 8, right: 10),
-          child: ResourceIcon(
-            kind: ResourcePopup.resources,
-            color: AonwColorTokens.brandLight,
-            size: 20,
-          ),
-        ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AonwModalHeading(
-                label: l10n.resourceInventoryText('title'),
-                accent: AonwColorTokens.brand,
-                wrap: true,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                attention == 0
-                    ? l10n.resourceInventoryText('healthy')
-                    : l10n.resourceInventoryAttention(attention),
-                style: AonwTextStyles.bodySmall,
-              ),
-            ],
-          ),
-        ),
-        IconButton(
-          key: const ValueKey('close-resource-details'),
-          autofocus: true,
-          tooltip: l10n.resourceText('close'),
-          onPressed: onClose,
-          icon: const AonwToolbarIcon(
-            AonwToolbarIconData.close,
-            color: AonwColorTokens.brandLight,
-            size: 18,
-          ),
-        ),
-      ],
+    return AonwDialogHeader(
+      leading: const ResourceIcon(
+        kind: ResourcePopup.resources,
+        color: AonwColorTokens.brandLight,
+        size: 20,
+      ),
+      title: l10n.resourceInventoryText('title'),
+      subtitle: Text(
+        attention == 0
+            ? l10n.resourceInventoryText('healthy')
+            : l10n.resourceInventoryAttention(attention),
+        style: attention == 0
+            ? null
+            : const TextStyle(color: AonwColorTokens.warning),
+      ),
+      closeKey: const ValueKey('close-resource-details'),
+      closeTooltip: l10n.resourceText('close'),
+      autofocus: true,
+      onClose: onClose,
     );
   }
 }

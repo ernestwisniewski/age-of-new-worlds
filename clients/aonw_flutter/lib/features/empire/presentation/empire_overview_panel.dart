@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/aonw_tokens.dart';
-import '../../../design_system/widgets/aonw_modal_heading.dart';
+import '../../../design_system/widgets/aonw_dialog_header.dart';
 import '../../../design_system/widgets/aonw_modal_surface.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
@@ -65,72 +65,20 @@ final class EmpireOverviewPanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _header(context, visible),
-            Divider(
-              height: 1,
-              thickness: 1,
-              color: AonwColorTokens.copper.withAlpha(90),
+            AonwDialogHeader(
+              title: l10n.commonEmpire.toUpperCase(),
+              leading: _emblem(),
+              subtitle: visible is EmpireOverviewReady
+                  ? _summary(l10n, visible.view.statistics)
+                  : null,
+              framed: true,
+              closeKey: const ValueKey('close-empire'),
+              closeTooltip: l10n.globalHudCloseEmpire,
+              onClose: onClose,
             ),
             Expanded(child: _body(context, visible)),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _header(BuildContext context, EmpireOverviewState? visible) {
-    final l10n = context.aonwL10n;
-    return Container(
-      color: AonwColorTokens.background.withAlpha(232),
-      padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-      child: Row(
-        children: [
-          _emblem(),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const AonwToolbarIcon(
-                      AonwToolbarIconData.army,
-                      size: 16,
-                      color: AonwColorTokens.brand,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: AonwModalHeading(
-                        label: l10n.commonEmpire.toUpperCase(),
-                        wrap: true,
-                        accent: AonwColorTokens.brand,
-                      ),
-                    ),
-                  ],
-                ),
-                if (visible case EmpireOverviewReady(:final view)) ...[
-                  const SizedBox(height: 2),
-                  _summary(l10n, view.statistics),
-                ],
-              ],
-            ),
-          ),
-          IconButton(
-            key: const ValueKey('close-empire'),
-            tooltip: l10n.globalHudCloseEmpire,
-            onPressed: onClose,
-            style: IconButton.styleFrom(
-              side: BorderSide.none,
-              backgroundColor: Colors.transparent,
-              minimumSize: const Size.square(44),
-            ),
-            icon: const AonwToolbarIcon(
-              AonwToolbarIconData.close,
-              size: 20,
-              color: AonwColorTokens.textMuted,
-            ),
-          ),
-        ],
       ),
     );
   }
