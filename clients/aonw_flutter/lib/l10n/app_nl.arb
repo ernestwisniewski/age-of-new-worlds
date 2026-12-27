@@ -620,6 +620,13 @@
       }
     }
   },
+  "activityNotificationGroup": "Nieuwe gebeurtenissen · {count}",
+  "completedTurnSummary": "Overzicht van beurt {turn}",
+  "completedTurnCount": "Vastgelegde gebeurtenissen · {count}",
+  "completedTurnEmpty": "Geen gebeurtenissen vastgelegd voor deze beurt.",
+  "turnActionWithdrawalDue": "Terugtrekken voor het einde van beurt {turn}",
+  "turnActionForeignContact": "Buitenlandse eenheid in zicht",
+  "turnActionAwaitingOrders": "Wacht op orders",
   "turnSummary": "{kind, select, label{BEURT {turn}} progress{Klaar: {submitted} van {required}} other{BEURT {turn}}}",
   "@turnSummary": {
     "placeholders": {

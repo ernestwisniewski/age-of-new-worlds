@@ -620,6 +620,13 @@
       }
     }
   },
+  "activityNotificationGroup": "Nuevos sucesos · {count}",
+  "completedTurnSummary": "Resumen del turno {turn}",
+  "completedTurnCount": "Sucesos registrados · {count}",
+  "completedTurnEmpty": "No se registraron sucesos en este turno.",
+  "turnActionWithdrawalDue": "Retirada antes de que termine el turno {turn}",
+  "turnActionForeignContact": "Unidad extranjera a la vista",
+  "turnActionAwaitingOrders": "A la espera de órdenes",
   "turnSummary": "{kind, select, label{TURNO {turn}} progress{Listos: {submitted} de {required}} other{TURNO {turn}}}",
   "@turnSummary": {
     "placeholders": {

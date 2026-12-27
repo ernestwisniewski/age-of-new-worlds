@@ -48,7 +48,7 @@ final class _EndTurnActionMenu extends StatelessWidget {
           padding: EdgeInsets.zero,
           position: PopupMenuPosition.under,
           offset: const Offset(0, 6),
-          color: AonwColorTokens.surface.withAlpha(235),
+          color: AonwMapStyle.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AonwRadii.button),
             side: BorderSide(color: visual.glow.withAlpha(160), width: 1.2),
@@ -219,20 +219,21 @@ final class _TurnActionMenuItem extends StatelessWidget {
                 style: const TextStyle(
                   color: AonwColorTokens.textBright,
                   fontFamily: AonwTypography.headingFamily,
-                  fontSize: 12,
+                  fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  height: 1,
+                  height: 1.15,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 _TurnActionCopy.kind(context.aonwL10n, target),
-                style: const TextStyle(
-                  color: AonwColorTokens.textSecondary,
-                  fontFamily: AonwTypography.bodyFamily,
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  height: 1,
+                style: AonwTextStyles.bodySmall.copyWith(
+                  color: switch (target) {
+                    PendingUnitTurnActionView(withdrawalDue: != null) =>
+                      AonwMapStyle.gold,
+                    _ => AonwMapStyle.muted,
+                  },
+                  height: 1.15,
                 ),
               ),
             ],

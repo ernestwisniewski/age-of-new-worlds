@@ -4,6 +4,20 @@ import '../../../l10n/l10n.dart';
 import '../read_model/activity_fact_view.dart';
 import '../read_model/activity_history_view.dart';
 
+/// Use only facts disclosed with the event, never the current map's names.
+String activityHighlight(AonwLocalizations l10n, ActivityEntryView entry) {
+  final title = l10n.activityText(entry.kind.name);
+  final name = entry.subjects
+      .map((subject) => subject.name)
+      .where((value) => value.isNotEmpty)
+      .firstOrNull;
+  if (name != null) return '$title · $name';
+  final fact = entry.facts.whereType<ActivityContentFact>().firstOrNull;
+  return fact == null
+      ? title
+      : '$title · ${_content(l10n, fact.kind, fact.code)}';
+}
+
 List<String> activityEntryDetails(
   AonwLocalizations l10n,
   ActivityEntryView entry,

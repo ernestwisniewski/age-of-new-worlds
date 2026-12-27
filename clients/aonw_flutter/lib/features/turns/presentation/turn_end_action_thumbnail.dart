@@ -27,7 +27,11 @@ abstract final class _TurnActionCopy {
 
   static String kind(AonwLocalizations l10n, PendingTurnActionView target) =>
       switch (target) {
-        PendingUnitTurnActionView() => l10n.turnActionUnitKind,
+        PendingUnitTurnActionView(withdrawalDue: final due?) =>
+          l10n.turnActionWithdrawalDue(due),
+        PendingUnitTurnActionView(seesForeignUnit: true) =>
+          l10n.turnActionForeignContact,
+        PendingUnitTurnActionView() => l10n.turnActionAwaitingOrders,
         PendingCityProductionTurnActionView() =>
           l10n.turnActionCityProductionKind,
         PendingResearchTurnActionView() => l10n.turnActionResearchKind,

@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../read_model/odd_q_neighbors.dart';
+
 const double aonwMapHexRadius = 60;
 
 typedef AonwHexCoordinate = ({int col, int row});
@@ -26,23 +28,6 @@ final class AonwOddQFlatTopGeometry {
     (-1, -1),
     (1, -1),
   ];
-  static const _evenNeighborOffsets = <(int, int)>[
-    (1, -1),
-    (1, 0),
-    (0, 1),
-    (-1, 0),
-    (-1, -1),
-    (0, -1),
-  ];
-  static const _oddNeighborOffsets = <(int, int)>[
-    (1, 0),
-    (1, 1),
-    (0, 1),
-    (-1, 1),
-    (-1, 0),
-    (0, -1),
-  ];
-
   final int cols;
   final int rows;
   final double radius;
@@ -64,14 +49,8 @@ final class AonwOddQFlatTopGeometry {
 
   List<AonwHexCoordinate> neighbors(AonwHexCoordinate hex) => adjacent(hex);
 
-  /// Odd-q adjacency is independent of the renderer's dimensions and zoom.
-  static List<AonwHexCoordinate> adjacent(AonwHexCoordinate hex) {
-    final offsets = hex.col.isOdd ? _oddNeighborOffsets : _evenNeighborOffsets;
-    return List.unmodifiable([
-      for (final offset in offsets)
-        (col: hex.col + offset.$1, row: hex.row + offset.$2),
-    ]);
-  }
+  static List<AonwHexCoordinate> adjacent(AonwHexCoordinate hex) =>
+      oddQNeighbors(hex);
 
   AonwBounds get bounds {
     final minimumY = -sqrt3 * radius * 0.5;

@@ -37,6 +37,6 @@ matches. Each player sees only the information in their own view of the game.
   [resource bar and selection cards](event-notifications-and-popups.md#map-controls)
   compact for units, cities and tiles. Preserve touch targets, visible focus,
   tooltips and gamepad navigation at normal and enlarged text sizes.
-- [ ] **4. Turn flow** (`feature/ux-turn-flow`). Prioritize decisions,
-  advance to units awaiting orders, group routine notifications and
-  summarize the completed turn.
+- [x] **4. Turn flow** (`feature/ux-turn-flow`). [Prioritize orders](turn-flow-and-action-focus.md#finding-the-next-action)
+  and advance to the next unit. [Group routine notifications](event-notifications-and-popups.md#notifications-on-the-map)
+  and summarize the completed turn in the turn panel.

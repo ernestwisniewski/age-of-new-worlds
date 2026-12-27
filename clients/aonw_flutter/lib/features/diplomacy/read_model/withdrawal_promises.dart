@@ -1,9 +1,9 @@
-import 'package:flutter/foundation.dart' show mergeSort;
+import 'package:collection/collection.dart' show mergeSort;
 
-import '../../map/presentation/geometry/odd_q_flat_top_geometry.dart';
 import '../../map/read_model/map_view.dart';
+import '../../map/read_model/odd_q_neighbors.dart';
 import '../../map/read_model/player_map_view.dart';
-import '../read_model/diplomacy_view.dart';
+import 'diplomacy_view.dart';
 
 typedef WithdrawalCity = ({int due, String name});
 
@@ -74,11 +74,7 @@ final class WithdrawalPromises {
   // Include the center and both rings. Index each city once per hex, so a
   // stack or overlapping areas never duplicate a unit in the report.
   static Set<MapHexCoordinate> _area(MapHexCoordinate center) {
-    final ring = AonwOddQFlatTopGeometry.adjacent(center);
-    return {
-      center,
-      ...ring,
-      for (final hex in ring) ...AonwOddQFlatTopGeometry.adjacent(hex),
-    };
+    final ring = oddQNeighbors(center);
+    return {center, ...ring, for (final hex in ring) ...oddQNeighbors(hex)};
   }
 }

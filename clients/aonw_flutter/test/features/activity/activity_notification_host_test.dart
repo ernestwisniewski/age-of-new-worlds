@@ -14,7 +14,11 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/localized_test_app.dart';
 import 'activity_notification_fixture.dart';
 
+part 'activity_notification_group_cases.dart';
+
 void main() {
+  _groupCases();
+
   testWidgets(
     'shows concrete history facts, expires, and deduplicates reconnect',
     (tester) async {

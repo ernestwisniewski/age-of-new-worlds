@@ -1,6 +1,9 @@
 part of 'map_coordinator.dart';
 
 extension MapCoordinatorNetwork on MapCoordinator {
+  // A full resync clears map selection but keeps the same match identity.
+  int get networkResync => _networkResync;
+
   Future<bool> startNetworkMatch(NetworkMatchSetupView setup) => readOnly
       ? Future.value(false)
       : _openSession(
@@ -33,6 +36,7 @@ extension MapCoordinatorNetwork on MapCoordinator {
     try {
       final scene = await networkGame.reconnectNetworkMatch();
       if (!_isCurrent(generation)) return false;
+      _networkResync += 1;
       _setCursor(null);
       _setState(
         GameSessionReady.initial(scene, viewMode: current.interaction.viewMode),

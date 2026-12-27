@@ -244,6 +244,7 @@ final class MapCoordinator {
   MapHexCoordinate? _hovered;
   var _disposed = false;
   var _loadGeneration = 0;
+  var _networkResync = 0;
   var _interactionGeneration = 0;
   int? _withdrawalSearchGeneration;
   var _turnWorkRequestId = 0;

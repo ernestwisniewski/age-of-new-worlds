@@ -33,12 +33,12 @@ import '../../../turns/application/pending_turn_action_cursor.dart';
 import '../../../turns/application/turn_action_state.dart';
 import '../../../turns/application/turn_presentation_queue.dart';
 import '../../../turns/presentation/end_turn_withdrawal_dialog.dart';
-import '../../../turns/presentation/end_turn_withdrawals.dart';
 import '../../../turns/presentation/turn_banner.dart';
 import '../../../turns/presentation/turn_hud.dart';
 import '../../../turns/presentation/turn_route_alternative.dart';
 import '../../../turns/presentation/turn_route_monitor.dart';
 import '../../../turns/presentation/turn_route_risk_dialog.dart';
+import '../../../turns/read_model/end_turn_withdrawals.dart';
 import '../../../turns/read_model/pending_turn_actions_view.dart';
 import '../../../workers/read_model/worker_view.dart';
 import '../../application/game_session_state.dart';
@@ -183,8 +183,7 @@ final class _MapScreenState extends State<MapScreen>
     _gamepadNavigation = MapGamepadNavigation(
       onOwnerChanged: () {
         _gamepadOwnerGeneration += 1;
-        _automaticGeneration += 1;
-        _requestAutomaticTurn();
+        _interruptAutomaticTurn();
         _flameGame.setKeyboardPanDirection(x: 0, y: 0);
         _gamepadFrames.prime(_gamepadInput);
       },

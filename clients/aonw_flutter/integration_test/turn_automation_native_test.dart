@@ -88,7 +88,7 @@ void main() {
       );
       await probe.skipAndDismissResearch();
       await probe.selectResearch();
-      await probe.enableAutomaticEnds();
+      await probe.setAutomaticEnds(true);
       await probe.awaitPrivateHandoff('player-2', 1);
       expect(probe.ready.recipient.research.activeTechnologyId, isNull);
       await probe.confirmPrivateHandoff('player-2');

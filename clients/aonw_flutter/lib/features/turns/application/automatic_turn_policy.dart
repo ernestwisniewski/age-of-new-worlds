@@ -20,6 +20,7 @@ final class AutomaticTurnPolicy {
     this.manualTargetPaused = false,
     this.researchDismissed = false,
     this.resolvedCityCompleted = false,
+    this.retainedSelection = false,
   });
 
   final bool advanceActions;
@@ -28,16 +29,20 @@ final class AutomaticTurnPolicy {
   final bool manualTargetPaused;
   final bool researchDismissed;
   final bool resolvedCityCompleted;
+  final bool retainedSelection;
 
   bool canAdvance(PendingTurnActionsView work, GameSessionReady state) {
     if (!work.canActivate || _isPaused(state)) return false;
     if (_needsDecision(work, state)) return false;
     if (work.actions.isEmpty) return endTurn;
-    if (!advanceActions) return false;
-    final cityId = _selectedOwnCity(state);
-    if (cityId != null && !resolvedCityCompleted) return false;
+    if (!advanceActions || _keepCitySelected(state)) return false;
     return primed || _hasResolvedSelection(state) || _hasUnitOrCity(work);
   }
+
+  bool _keepCitySelected(GameSessionReady state) =>
+      !retainedSelection &&
+      !resolvedCityCompleted &&
+      _selectedOwnCity(state) != null;
 
   bool _isPaused(GameSessionReady state) =>
       manualTargetPaused ||
@@ -62,6 +67,7 @@ final class AutomaticTurnPolicy {
   };
 
   bool _hasManualInteraction(MapInteractionState interaction) =>
+      interaction.movementPending ||
       interaction.moveTargeting ||
       interaction.route != null ||
       _combatNeedsDecision(interaction.combat) ||
@@ -86,9 +92,11 @@ final class AutomaticTurnPolicy {
   ) => work.actions.any(
     (action) => switch (action) {
       PendingUnitTurnActionView(:final unitId) =>
-        unitId == interaction.selectedUnitId,
+        !retainedSelection && unitId == interaction.selectedUnitId,
       PendingCityProductionTurnActionView(:final cityId) =>
-        cityId == interaction.city?.cityId,
+        !retainedSelection &&
+            interaction.selectedUnitId == null &&
+            cityId == interaction.city?.cityId,
       PendingResearchTurnActionView() => interaction.researchFocused,
     },
   );
@@ -107,6 +115,8 @@ final class AutomaticTurnPolicy {
       _selectedOwnCity(state) != null;
 
   String? _selectedOwnCity(GameSessionReady state) {
+    // The city beneath a garrison is loaded for context, not selected.
+    if (state.interaction.selectedUnitId != null) return null;
     final id = state.interaction.city?.cityId;
     if (id == null) return null;
     return state.recipient.cityById(id)?.ownerPlayerId ==

@@ -1756,6 +1756,48 @@ abstract class AonwLocalizations {
   /// **'{failure, select, requestFailed{The unit action request could not be completed.} responseIncompatible{The unit action response is incompatible with this client.} sessionUnavailable{The local game session is unavailable.} stale{The game state changed. Review the unit and try again.} matchFinished{The match has already finished.} unitUnavailable{That unit is no longer available to command.} unitBusy{That unit is busy and cannot perform this action now.} internal{The unit action could not be applied. Try again.} logisticsRequestFailed{The logistics request could not be completed.} logisticsResponseIncompatible{The logistics response is incompatible with this client.} logisticsOptionUnavailable{That logistics option is no longer available.} combatFailureRequestFailed{The combat request could not be completed.} combatFailureResponseIncompatible{The combat response is incompatible with this client.} combatFailureSessionUnavailable{The local game session is unavailable.} combatFailureTargetUnavailable{No attack preview is available for that target.} combatFailureStaleRevision{The game state changed. Review it and try again.} combatFailureMatchFinished{The match has already finished.} combatFailureAttackerNotFound{The attacking unit is no longer available.} combatFailureAttackerNotControlled{The attacking unit is not controlled by this player.} combatFailureAttackerUnavailable{The attacking unit is unavailable.} combatFailureAttackerExhausted{The attacking unit is exhausted.} combatFailureAttackerOutOfBounds{The attacking unit is outside the map.} combatFailureAttackerCannotAttack{That unit cannot attack.} combatFailureAttackTargetNotVisible{The target is not visible.} combatFailureAttackTargetOutOfBounds{The target is outside the map.} combatFailureAttackTargetNotFound{No target is present there.} combatFailureAttackTargetNotEnemy{That target is not an enemy.} combatFailureAttackTargetProtectedByTreaty{A treaty protects that target.} combatFailureAttackTargetOutOfRange{The target is out of range.} combatFailureAttackCityHasNoHealth{That city cannot be attacked.} combatFailureTurnPlayerNotActive{This player cannot act now.} combatFailureStateRevisionOverflow{The game state cannot advance further.} combatFailureUnitDefinitionMissing{That unit has no combat definition.} other{The unit action could not be completed.}}'**
   String unitActionFailure(String failure);
 
+  /// No description provided for @activityNotificationGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'New events · {count}'**
+  String activityNotificationGroup(int count);
+
+  /// No description provided for @completedTurnSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn {turn} recap'**
+  String completedTurnSummary(int turn);
+
+  /// No description provided for @completedTurnCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded events · {count}'**
+  String completedTurnCount(int count);
+
+  /// No description provided for @completedTurnEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No events recorded for this turn.'**
+  String get completedTurnEmpty;
+
+  /// No description provided for @turnActionWithdrawalDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal due on turn {turn}'**
+  String turnActionWithdrawalDue(int turn);
+
+  /// No description provided for @turnActionForeignContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Foreign unit in sight'**
+  String get turnActionForeignContact;
+
+  /// No description provided for @turnActionAwaitingOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting orders'**
+  String get turnActionAwaitingOrders;
+
   /// No description provided for @turnSummary.
   ///
   /// In en, this message translates to:

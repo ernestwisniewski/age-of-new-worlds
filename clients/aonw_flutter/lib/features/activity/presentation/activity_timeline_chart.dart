@@ -6,9 +6,12 @@ import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_button.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
+import '../../map/read_model/player_map_view.dart';
 import '../application/activity_state.dart';
+import '../application/completed_turn_summary.dart';
 import '../read_model/activity_history_view.dart';
 import '../read_model/activity_timeline_view.dart';
+import 'activity_entry_copy.dart';
 import 'activity_panel_header.dart';
 
 const _activityColors = <ActivityCategoryView, Color>{
@@ -119,12 +122,14 @@ Map<ActivityCategoryView, int> _totals(List<ActivityTimelinePointView> points) {
 /// per-turn rows. Opening the log keeps the same recipient and snapshot.
 final class TurnTimelinePreview extends StatelessWidget {
   const TurnTimelinePreview({
+    required this.player,
     required this.state,
     required this.onRetry,
     required this.onHistory,
     super.key,
   });
 
+  final PlayerMapView player;
   final ActivityState? state;
   final VoidCallback onRetry;
   final VoidCallback onHistory;
@@ -133,11 +138,14 @@ final class TurnTimelinePreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
     final view = state?.timeline;
+    final summary = CompletedTurnSummary.forPlayer(player, state);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AonwSpacing.sm,
       children: [
-        Text(l10n.activityText('timeline'), style: AonwTextStyles.cardTitle),
+        if (summary != null) ...[_openLog(l10n), _TurnRecap(summary: summary)],
+        if (summary == null || view?.points.isNotEmpty == true)
+          Text(l10n.activityText('timeline'), style: AonwTextStyles.cardTitle),
         if (view != null && view.points.isNotEmpty) ...[
           _TimelinePlot(
             points: view.points,
@@ -153,21 +161,27 @@ final class TurnTimelinePreview extends StatelessWidget {
             ],
           ),
         ],
-        ActivityRecordingStatus(state: state, onRetry: onRetry),
-        AonwButton(
-          key: const ValueKey('open-turn-history'),
-          label: l10n.activityText('title'),
-          variant: AonwButtonVariant.secondary,
-          icon: const AonwToolbarIcon(
-            AonwToolbarIconData.activityLog,
-            size: 16,
-            color: AonwColorTokens.brand,
-          ),
-          onPressed: onHistory,
+        ActivityRecordingStatus(
+          state: state,
+          onRetry: onRetry,
+          showEmpty: player.turn <= 1,
         ),
+        if (summary == null) _openLog(l10n),
       ],
     );
   }
+
+  Widget _openLog(AonwLocalizations l10n) => AonwButton(
+    key: const ValueKey('open-turn-history'),
+    label: l10n.activityText('title'),
+    variant: AonwButtonVariant.secondary,
+    icon: const AonwToolbarIcon(
+      AonwToolbarIconData.activityLog,
+      size: 16,
+      color: AonwColorTokens.brand,
+    ),
+    onPressed: onHistory,
+  );
 
   Widget _legend(
     AonwLocalizations l10n,
@@ -189,6 +203,57 @@ final class TurnTimelinePreview extends StatelessWidget {
       ),
     ],
   );
+}
+
+final class _TurnRecap extends StatelessWidget {
+  const _TurnRecap({required this.summary});
+  final CompletedTurnSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.aonwL10n;
+    return Column(
+      key: const ValueKey('completed-turn-summary'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AonwSpacing.xs,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.completedTurnSummary(summary.turn),
+            style: AonwTextStyles.cardTitle,
+          ),
+        ),
+        Text(
+          summary.count == 0
+              ? l10n.completedTurnEmpty
+              : l10n.completedTurnCount(summary.count),
+          style: AonwTextStyles.bodySmall,
+        ),
+        for (final entry in summary.highlights)
+          Row(
+            key: ValueKey(('completed-turn-highlight', entry.sequence)),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AonwSpacing.sm,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 5),
+                child: ColoredBox(
+                  color: _activityColors[entry.category]!,
+                  child: const SizedBox.square(dimension: 8),
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  activityHighlight(l10n, entry),
+                  style: AonwTextStyles.bodyStrong,
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
 }
 
 final class _TimelinePlot extends StatelessWidget {

@@ -1,10 +1,12 @@
 import 'package:aonw_engine_client/aonw_engine_client.dart';
-import 'package:aonw_flutter/features/map/read_model/visible_unit_view.dart';
+import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/turns/infrastructure/pending_turn_actions_view_mapper.dart';
 import 'package:aonw_flutter/features/turns/read_model/pending_turn_actions_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/map_target_feedback_test_fixture.dart';
 import '../../../support/map_test_fixture.dart';
+import '../../map/presentation/widgets/map_withdrawal_fixture.dart';
 
 void main() {
   final scene = testMapScene(
@@ -133,6 +135,82 @@ void main() {
       ],
     );
   });
+
+  test(
+    'urgent withdrawals come first, without adding spent units or leaking fog',
+    () {
+      final scene = testMapScene(
+        cols: 11,
+        rows: 4,
+        units: [
+          testVisibleUnit(id: 'fighter', kind: VisibleUnitKind.warrior),
+          testVisibleUnit(
+            id: 'later',
+            coordinate: (col: 1, row: 0),
+            kind: VisibleUnitKind.worker,
+          ),
+          testVisibleUnit(
+            id: 'now',
+            coordinate: (col: 8, row: 1),
+            kind: VisibleUnitKind.settler,
+          ),
+          testVisibleUnit(
+            id: 'spent',
+            coordinate: (col: 8, row: 2),
+            movementUnits: 0,
+          ),
+        ],
+      );
+      final player = promisedWithdrawal(
+        promisedWithdrawal(scene.player),
+        partner: 'third',
+        center: (col: 9, row: 1),
+        due: 8,
+      );
+      final wire = AonwPendingTurnActionsResult(
+        stamp: _stamp(),
+        canActivate: true,
+        actions: [
+          for (final unit in scene.player.units.take(3))
+            AonwPendingUnitTurnAction(
+              unitId: unit.id,
+              coordinate: AonwCoordinate(
+                col: unit.coordinate.col,
+                row: unit.coordinate.row,
+              ),
+              hasBaseAttack: unit.id == 'fighter',
+              seesForeignUnit: unit.id == 'fighter',
+            ),
+        ],
+      );
+      List<PendingUnitTurnActionView> order(PlayerMapView view) => mapper
+          .fromWire(wire, map: scene.map, player: view, expectedRevision: 0)
+          .actions
+          .cast<PendingUnitTurnActionView>();
+      final items = order(player);
+      expect(items.map((a) => (a.unitId, a.withdrawalDue)), [
+        ('now', 8),
+        ('later', 9),
+        ('fighter', null),
+      ]);
+      expect(items.last.seesForeignUnit, isTrue);
+      final visible = player.units.map((unit) => unit.coordinate).toList();
+      final hidden = targetFeedbackPlayer(
+        player,
+        fog: MapFogView(
+          enabled: true,
+          visibleHexes: visible,
+          discoveredHexes: [
+            ...visible,
+            ...player.cities.map((city) => city.center),
+          ],
+        ),
+      );
+      final ordinary = order(hidden);
+      expect(ordinary.map((a) => a.unitId), ['fighter', 'later', 'now']);
+      expect(ordinary.every((a) => a.withdrawalDue == null), isTrue);
+    },
+  );
 
   test('rejects every mismatched stamp field and expected revision', () {
     for (final stamp in [

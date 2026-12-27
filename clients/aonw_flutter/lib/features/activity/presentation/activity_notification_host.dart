@@ -49,8 +49,9 @@ final class _ActivityNotificationHostState
     extends State<ActivityNotificationHost>
     with WidgetsBindingObserver {
   final _inbox = ActivityNotificationInbox();
-  final _timers = <int, Timer>{};
-  final _held = <int>{};
+  Timer? _timer;
+  ActivityNotification? _timed;
+  var _held = false;
   Object? _attemptedStamp;
   var _request = 0;
   var _inFlight = false;
@@ -86,7 +87,7 @@ final class _ActivityNotificationHostState
   @override
   void didUpdateWidget(ActivityNotificationHost oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.duration != widget.duration) _cancelTimers();
+    if (oldWidget.duration != widget.duration) _cancelTimer();
     _synchronize();
   }
 
@@ -99,7 +100,7 @@ final class _ActivityNotificationHostState
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _cancelTimers();
+    _cancelTimer();
     super.dispose();
   }
 
@@ -107,7 +108,8 @@ final class _ActivityNotificationHostState
 
   @override
   Widget build(BuildContext context) {
-    if (_paused || widget.deferDisplay || _inbox.items.isEmpty) {
+    final items = _inbox.items;
+    if (_paused || widget.deferDisplay || items.isEmpty) {
       return const SizedBox.shrink();
     }
     return MapGamepadRegion(
@@ -117,7 +119,7 @@ final class _ActivityNotificationHostState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final item in _inbox.items)
+            for (final item in items)
               Padding(
                 key: ValueKey((
                   'activity-notification-slot',
@@ -137,6 +139,7 @@ final class _ActivityNotificationHostState
     final coordinate =
         entry.coordinate ?? entry.subjects.firstOrNull?.coordinate;
     final revealed =
+        !item.grouped &&
         coordinate != null &&
         widget.player.fog.visibilityAt(coordinate) !=
             MapFogVisibilityView.hidden;

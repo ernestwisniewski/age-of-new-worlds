@@ -12,6 +12,7 @@ dependencies:
   aonw_server_client:
     path: ../../packages/aonw_server_client
   audioplayers: 6.8.1
+  collection: 1.19.1
   crypto: 3.0.7
   file_selector: 1.1.0
   flame: 1.38.0

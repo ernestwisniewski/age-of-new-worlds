@@ -7,10 +7,10 @@ appears over the map for 2.2 seconds. Orders and map gestures remain available.
 Reduced motion keeps the number still. If play advances again, only the latest
 turn needs an announcement. Replays use the counter without the announcement.
 
-Select the turn counter to see the turn mode, any remaining turn limit and
-the [activity timeline](event-notifications-and-popups.md). Simultaneous games
-also show how many submissions the engine has received. Open the activity log
-from this panel to read individual events without losing the map selection.
+Select the turn counter to see the turn mode, any remaining turn limit,
+the [previous turn's summary and activity timeline](event-notifications-and-popups.md#previous-turn-summary).
+Simultaneous games also show how many submissions the engine has received.
+Open the activity log from this panel without losing the map selection.
 
 ## Finding the next action
 
@@ -18,16 +18,34 @@ Rust reports [pending work](../../engine/crates/aonw_engine/src/pending_turn_act
 for the current player. Flutter checks the revision and
 [orders the list](../../clients/aonw_flutter/lib/features/turns/infrastructure/pending_turn_actions_view_mapper.dart).
 
-1. Combat units, then workers and settlers, then other units. Within each
-   group, prioritize visible contact and preserve ties.
-2. Cities that need production.
-3. Research that needs a selection.
+1. Units at risk of missing a withdrawal due by the next turn go first,
+   earliest deadline first. The same [withdrawal check](../../clients/aonw_flutter/lib/features/turns/read_model/end_turn_withdrawals.dart)
+   drives the end-turn warning. It checks the current position and the next
+   planned stop against cities visible to the player. Only units awaiting
+   orders can enter this queue.
+2. Other units follow. Within each deadline and among the remaining units,
+   combat units precede workers and settlers, then other units. Within a
+   group, units that see a foreign unit come first. Ties keep engine order.
+3. Cities that need production follow the units.
+4. Research comes last.
 
-**Action** moves focus. It never issues the suggested order. Closing the
-research panel leaves the decision available. Rust reports whether the
-player can end the turn. Flutter keeps unfinished selections open but
-allows an undoable skip. [Automatic turns](../../clients/aonw_flutter/lib/features/turns/application/automatic_turn_policy.dart)
-check the full work list before submitting.
+Open the **Action** menu to pick any item. Each unit shows its withdrawal
+deadline, visible contact or need for orders. Using **Action** to cycle
+through the list changes focus without issuing an order.
+
+With [automatic navigation](../../clients/aonw_flutter/lib/features/turns/application/automatic_turn_flow.dart)
+enabled, the map waits until the current unit no longer needs orders, then
+focuses the first remaining decision. A garrison can finish before the city
+under it. Inspecting a spent unit, choosing another target or starting a
+manual order pauses the advance. Closing research leaves the decision
+available. At the start of a new turn, an unchanged unit or city selection
+yields once to the new priorities. Reconnecting refreshes the queue.
+Switching back to the game resumes interrupted checks. An idle map with
+no changes keeps its selection without another request.
+
+Automatic turn submission is a separate setting. It checks the entire work
+list and respects unfinished decisions. An undoable skip can remain pending.
+Rust decides whether the player can submit.
 
 ## AI turns
 

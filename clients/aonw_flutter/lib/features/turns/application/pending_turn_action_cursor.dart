@@ -10,10 +10,14 @@ int pendingTurnActionIndex(
   final researchIndex = _researchIndex(actions, state);
   if (researchIndex != -1) return researchIndex;
   final unitId = _focusedUnitId(state);
-  final unitIndex = actions.indexWhere(
-    (action) => action is PendingUnitTurnActionView && action.unitId == unitId,
-  );
-  if (unitIndex != -1) return unitIndex;
+  if (unitId != null) {
+    // A unit can finish its orders while standing on a city. The city has
+    // its own pending action, which the player has not selected yet.
+    return actions.indexWhere(
+      (action) =>
+          action is PendingUnitTurnActionView && action.unitId == unitId,
+    );
+  }
   final cityId = _focusedCityId(state);
   return actions.indexWhere(
     (action) =>

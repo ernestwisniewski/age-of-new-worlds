@@ -173,6 +173,8 @@ final class MapPresentationController extends ChangeNotifier {
     _coordinator.waitForCommandEffects = wait;
   }
 
+  int get networkResync => _coordinator.networkResync;
+
   NetworkGameConnectionView get networkConnection =>
       _networkGame?.connection ?? NetworkGameConnectionView.inactive;
 

@@ -64,7 +64,11 @@ final class _EndTurnVisual {
         foreground: AonwColorTokens.brandLight,
         label: _actionLabel(l10n, action),
         tooltip: _actionTooltip(l10n, action),
-        icon: AonwToolbarIconData.arrowRight,
+        icon: switch (action.nextTarget) {
+          PendingUnitTurnActionView(withdrawalDue: != null) =>
+            AonwToolbarIconData.warning,
+          _ => AonwToolbarIconData.arrowRight,
+        },
       ),
     };
   }

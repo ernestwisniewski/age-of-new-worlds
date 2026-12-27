@@ -1,4 +1,4 @@
-import '../../diplomacy/presentation/withdrawal_promises.dart';
+import '../../diplomacy/read_model/withdrawal_promises.dart';
 import '../application/map_interaction_state.dart';
 import '../read_model/map_view.dart';
 import '../read_model/movement_view.dart';

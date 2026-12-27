@@ -87,6 +87,7 @@ extension _MapHudActivity on _MapHudPanelsState {
   };
 
   Widget _turnTimeline() => TurnTimelinePreview(
+    player: widget.scene.player,
     state: _activityState,
     onRetry: widget.controller.inspectActivity,
     onHistory: () => _setActivityOpen(true),

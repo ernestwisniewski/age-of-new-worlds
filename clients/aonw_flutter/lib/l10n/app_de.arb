@@ -620,6 +620,13 @@
       }
     }
   },
+  "activityNotificationGroup": "Neue Ereignisse · {count}",
+  "completedTurnSummary": "Rückblick auf Runde {turn}",
+  "completedTurnCount": "Erfasste Ereignisse · {count}",
+  "completedTurnEmpty": "Für diese Runde wurden keine Ereignisse erfasst.",
+  "turnActionWithdrawalDue": "Rückzug bis Runde {turn}",
+  "turnActionForeignContact": "Fremde Einheit in Sicht",
+  "turnActionAwaitingOrders": "Wartet auf Befehle",
   "turnSummary": "{kind, select, label{RUNDE {turn}} progress{Bereit: {submitted} von {required}} other{RUNDE {turn}}}",
   "@turnSummary": {
     "placeholders": {

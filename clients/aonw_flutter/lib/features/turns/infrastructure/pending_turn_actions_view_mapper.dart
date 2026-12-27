@@ -2,6 +2,7 @@ import 'package:aonw_engine_client/aonw_engine_client.dart';
 
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
+import '../read_model/end_turn_withdrawals.dart';
 import '../read_model/pending_turn_actions_view.dart';
 
 final class PendingTurnActionsViewMapper {
@@ -45,6 +46,11 @@ List<PendingTurnActionView> _navigationOrder(
 ) {
   final identities = <String>{};
   final units = <_UnitCandidate>[];
+  // Use exactly the same visible deadlines as the end-turn review. Never
+  // add a unit that the engine did not include in the pending list.
+  late final deadlines = {
+    for (final risk in endTurnWithdrawals(player)) risk.unit.id: risk.due,
+  };
   final cities = <PendingCityProductionTurnActionView>[];
   PendingResearchTurnActionView? research;
   for (final action in actions) {
@@ -55,7 +61,9 @@ List<PendingTurnActionView> _navigationOrder(
     }
     switch (action) {
       case AonwPendingUnitTurnAction():
-        units.add(_unit(action, map, player, units.length));
+        units.add(
+          _unit(action, map, player, units.length, deadlines[action.unitId]),
+        );
       case AonwPendingCityProductionTurnAction():
         cities.add(_city(action, map, player));
       case AonwPendingResearchTurnAction():
@@ -72,24 +80,34 @@ String _identity(AonwPendingTurnAction action) => switch (action) {
   AonwPendingResearchTurnAction() => 'research',
 };
 
-// The original turn reducer groups units by role, then favors contact with
-// a visible foreign unit. Preserve the canonical order for all other ties.
+// Within a deadline, keep the established role and sight preferences.
 enum _UnitCategory { combat, worker, other }
 
 typedef _UnitCandidate = ({
   PendingUnitTurnActionView view,
   _UnitCategory category,
-  bool seesForeignUnit,
   int originalIndex,
 });
 
 int _compareUnits(_UnitCandidate left, _UnitCandidate right) {
+  final deadline = _compareDue(
+    left.view.withdrawalDue,
+    right.view.withdrawalDue,
+  );
+  if (deadline != 0) return deadline;
   final category = left.category.index.compareTo(right.category.index);
   if (category != 0) return category;
-  if (left.seesForeignUnit != right.seesForeignUnit) {
-    return left.seesForeignUnit ? -1 : 1;
+  if (left.view.seesForeignUnit != right.view.seesForeignUnit) {
+    return left.view.seesForeignUnit ? -1 : 1;
   }
   return left.originalIndex.compareTo(right.originalIndex);
+}
+
+int _compareDue(int? left, int? right) {
+  if (left == right) return 0;
+  if (left == null) return 1;
+  if (right == null) return -1;
+  return left.compareTo(right);
 }
 
 _UnitCandidate _unit(
@@ -97,6 +115,7 @@ _UnitCandidate _unit(
   MapView map,
   PlayerMapView player,
   int originalIndex,
+  int? withdrawalDue,
 ) {
   final position = (col: value.coordinate.col, row: value.coordinate.row);
   final unit = player.controlledUnitById(value.unitId);
@@ -115,9 +134,13 @@ _UnitCandidate _unit(
           _ => _UnitCategory.other,
         };
   return (
-    view: PendingUnitTurnActionView(unitId: value.unitId, coordinate: position),
+    view: PendingUnitTurnActionView(
+      unitId: value.unitId,
+      coordinate: position,
+      withdrawalDue: withdrawalDue,
+      seesForeignUnit: value.seesForeignUnit,
+    ),
     category: category,
-    seesForeignUnit: value.seesForeignUnit,
     originalIndex: originalIndex,
   );
 }

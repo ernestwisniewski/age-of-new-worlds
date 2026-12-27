@@ -272,12 +272,8 @@ void main() {
 
   test('automatic action and turn options remain independent', () async {
     final h = _Harness();
-    await h.navigate(
-      automatic: const AutomaticTurnPolicy(
-        advanceActions: false,
-        endTurn: true,
-      ),
-    );
+    const endOnly = AutomaticTurnPolicy(advanceActions: false, endTurn: true);
+    await h.navigate(automatic: endOnly);
     expect(h.focused, isEmpty);
     expect(h.ends, 0);
     h.session.pendingTurnActionsResult = h.work(actions: []);
@@ -287,20 +283,29 @@ void main() {
     );
     expect(h.ends, 0);
     await Future.wait([
-      h.navigate(
-        automatic: const AutomaticTurnPolicy(
-          advanceActions: false,
-          endTurn: true,
-        ),
-      ),
-      h.navigate(
-        automatic: const AutomaticTurnPolicy(
-          advanceActions: false,
-          endTurn: true,
-        ),
-      ),
+      h.navigate(automatic: endOnly),
+      h.navigate(automatic: endOnly),
     ]);
     expect(h.ends, 1);
+  });
+
+  test('a retained unit cannot outrank fresh work on a new turn', () async {
+    final h = _Harness();
+    await h.navigate();
+    expect(h.focused, [h.unit]);
+    const urgent = PendingUnitTurnActionView(
+      unitId: 'urgent',
+      coordinate: (col: 2, row: 1),
+      withdrawalDue: 2,
+    );
+    h.session.pendingTurnActionsResult = h.work(
+      actions: [urgent, h.unit, h.city],
+    );
+    await h.navigate(
+      automatic: const AutomaticTurnPolicy(retainedSelection: true),
+    );
+    expect(h.focused, [h.unit, urgent]);
+    expect(h.ends, 0);
   });
 
   test(

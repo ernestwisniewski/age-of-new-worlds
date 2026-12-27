@@ -100,22 +100,6 @@ final class NativeTurnAutomationProbe {
         deck?.options != null;
   }
 
-  Future<void> skipFirstUnit() async {
-    expect(startingUnitFocused, isTrue);
-    final first = ready.interaction.selectedUnitId;
-    await tap(const ValueKey(('unit-action', 'skip')));
-    await until(
-      () => startingUnitFocused && ready.interaction.selectedUnitId != first,
-      'actions for the other starting unit after skipping $first',
-    );
-    expect(ready.interaction.researchFocused, isFalse);
-  }
-
-  Future<void> skipStartingUnits() async {
-    await skipFirstUnit();
-    await tap(const ValueKey(('unit-action', 'skip')));
-  }
-
   Future<void> skipAndDismissResearch() async {
     await skipStartingUnits();
     await until(
@@ -134,7 +118,7 @@ final class NativeTurnAutomationProbe {
 
   Future<void> selectResearchAndEndTurn() async {
     await selectResearch();
-    await enableAutomaticEnds();
+    await setAutomaticEnds(true);
     await nextHumanTurn(2);
     expect(count('endTurn'), 1);
     expect(count('advanceAiTurn'), 1);
@@ -212,9 +196,9 @@ final class NativeTurnAutomationProbe {
         options.stamp.rulesetHash == stamp.rulesetHash;
   }
 
-  Future<void> enableAutomaticEnds() => settings.update(
+  Future<void> setAutomaticEnds(bool enabled) => settings.update(
     settings.settings.copyWith(
-      automation: const ClientAutomationSettings(endTurn: true),
+      automation: settings.settings.automation.copyWith(endTurn: enabled),
     ),
   );
 
@@ -355,6 +339,37 @@ final class NativeTurnAutomationProbe {
       await gateway.close();
     }
     if (_windowSize case final original?) await windowManager.setSize(original);
+  }
+}
+
+extension NativeStartingOrders on NativeTurnAutomationProbe {
+  Future<void> _skipSelectedUnit() async {
+    final skip = find.byKey(const ValueKey(('unit-action', 'skip')));
+    final more = find.byKey(const ValueKey('more-unit-actions'));
+    await until(
+      () =>
+          skip.evaluate().isNotEmpty ||
+          more.hitTestable().evaluate().isNotEmpty,
+      'skip order or collapsed settler actions',
+    );
+    if (skip.evaluate().isEmpty) await tapTarget(more);
+    await tapTarget(skip);
+  }
+
+  Future<void> skipFirstUnit() async {
+    expect(startingUnitFocused, isTrue);
+    final first = ready.interaction.selectedUnitId;
+    await _skipSelectedUnit();
+    await until(
+      () => startingUnitFocused && ready.interaction.selectedUnitId != first,
+      'actions for the other starting unit after skipping $first',
+    );
+    expect(ready.interaction.researchFocused, isFalse);
+  }
+
+  Future<void> skipStartingUnits() async {
+    await skipFirstUnit();
+    await _skipSelectedUnit();
   }
 }
 

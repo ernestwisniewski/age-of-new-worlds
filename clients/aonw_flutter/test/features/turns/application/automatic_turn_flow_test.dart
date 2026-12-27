@@ -20,6 +20,58 @@ const _city = PendingCityProductionTurnActionView(
 const _research = PendingResearchTurnActionView();
 
 void main() {
+  test('an inspected spent unit holds focus even with automatic ending', () {
+    final h = _Harness();
+    h.flow.configure(const ClientAutomationSettings(endTurn: true));
+    h.canAdvance([_city]);
+    h.select(const MapInteractionState(selectedUnitId: 'unit'));
+    expect(h.canAdvance([_city]), isFalse);
+    expect(h.canAdvance([]), isFalse);
+    h.changeRevision(1);
+    expect(h.canAdvance([_unit]), isFalse);
+    h.changeRevision(2);
+    expect(h.canAdvance([_city]), isTrue);
+  });
+
+  test('the previous turn selection yields once to fresh unit priorities', () {
+    final h = _Harness();
+    h.select(const MapInteractionState(selectedUnitId: 'unit'));
+    expect(h.canAdvance([_unit]), isFalse);
+    h.state = h.state.withRecipient(_state(revision: 1, turn: 2).recipient);
+    h.observe();
+    expect(h.canAdvance([_unit]), isTrue);
+    expect(h.canAdvance([_unit]), isFalse);
+  });
+
+  test('a retained city yields to fresh orders only on the next turn', () {
+    for (final work in [
+      [_unit],
+      [_unit, _city],
+    ]) {
+      final h = _Harness();
+      h.select(const MapInteractionState(city: CityState(cityId: 'city')));
+      expect(h.canAdvance(work), isFalse);
+      h.state = h.state.withRecipient(_state(revision: 1, turn: 2).recipient);
+      h.observe();
+      expect(h.state.interaction.city?.cityId, 'city');
+      expect(h.canAdvance(work), isTrue);
+      expect(h.canAdvance(work), isFalse);
+    }
+  });
+
+  test('a new targeting interaction supersedes the retained selection', () {
+    final h = _Harness();
+    h.select(const MapInteractionState(selectedUnitId: 'unit'));
+    h.state = h.state.withRecipient(_state(revision: 1, turn: 2).recipient);
+    h.observe();
+    h.select(
+      const MapInteractionState(selectedUnitId: 'unit', moveTargeting: true),
+    );
+    expect(h.canAdvance([_unit]), isFalse);
+    h.select(const MapInteractionState(selectedUnitId: 'unit'));
+    expect(h.canAdvance([_unit]), isFalse);
+  });
+
   test(
     'initial enabling primes research and disabling actions leaves ending independent',
     () {

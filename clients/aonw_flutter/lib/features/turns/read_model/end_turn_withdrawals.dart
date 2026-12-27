@@ -1,6 +1,6 @@
-import 'package:flutter/foundation.dart' show mergeSort;
+import 'package:collection/collection.dart' show mergeSort;
 
-import '../../diplomacy/presentation/withdrawal_promises.dart';
+import '../../diplomacy/read_model/withdrawal_promises.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 

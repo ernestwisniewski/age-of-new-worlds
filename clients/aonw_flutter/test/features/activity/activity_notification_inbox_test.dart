@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'activity_notification_fixture.dart';
 
 void main() {
-  test('keeps two noteworthy events and leaves routine noise in history', () {
+  test('important cards precede the group and ignore routine noise', () {
     final inbox = ActivityNotificationInbox()..synchronize('session', 10);
     final player = notificationPlayer(11);
     inbox.observe(
@@ -23,6 +23,56 @@ void main() {
     );
     expect(inbox.items.map((item) => item.entry.sequence), [3, 5]);
     expect(inbox.items.first.priority, ActivityNotificationPriority.important);
+    expect(inbox.items.last.counts, {
+      TurnActivityKindView.cityBuiltBuilding: 3,
+    });
+  });
+
+  test('partial overlapping pages count only newly observed sequences', () {
+    final inbox = ActivityNotificationInbox()..synchronize('session', 10);
+    final player = notificationPlayer(11);
+    final page = notificationHistory(
+      player,
+      [
+        notificationEntry(91),
+        notificationEntry(91),
+        notificationEntry(89, kind: TurnActivityKindView.cityFounded),
+        notificationEntry(88, revision: 10),
+      ],
+      truncated: true,
+      nextBeforeSequence: 88,
+    );
+    inbox.observe(page, player);
+    inbox.observe(page, player);
+    expect(inbox.items.single.count, 2);
+
+    final next = notificationPlayer(12);
+    final update = notificationHistory(
+      next,
+      [
+        notificationEntry(
+          99,
+          revision: 12,
+          kind: TurnActivityKindView.cityFounded,
+        ),
+        notificationEntry(91),
+      ],
+      truncated: true,
+      nextBeforeSequence: 91,
+    );
+    inbox.observe(update, next);
+    expect(inbox.items.single.counts.entries.map((e) => (e.key, e.value)), [
+      (TurnActivityKindView.cityFounded, 2),
+      (TurnActivityKindView.cityBuiltBuilding, 1),
+    ]);
+    inbox.dismiss(inbox.items.single.entry.sequence);
+    inbox.observe(update, next);
+    expect(inbox.items, isEmpty);
+    inbox.observe(
+      notificationHistory(next, [notificationEntry(100, revision: 12)]),
+      next,
+    );
+    expect(inbox.items.single.grouped, isFalse);
   });
 
   test('initial history and dismissed reconnect duplicates never reappear', () {

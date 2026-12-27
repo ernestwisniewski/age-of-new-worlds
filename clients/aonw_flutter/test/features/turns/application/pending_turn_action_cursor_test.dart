@@ -1,5 +1,6 @@
 import 'package:aonw_flutter/features/cities/application/city_state.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
+import 'package:aonw_flutter/features/map/application/map_interaction_state.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/turns/application/pending_turn_action_cursor.dart';
 import 'package:aonw_flutter/features/turns/read_model/pending_turn_actions_view.dart';
@@ -18,6 +19,18 @@ const _actions = <PendingTurnActionView>[
 ];
 
 void main() {
+  test('a spent garrison does not select production beneath it', () {
+    final state = GameSessionReady.initial(testMapScene()).withInteraction(
+      const MapInteractionState(
+        selectedUnitId: 'spent',
+        city: CityState(cityId: 'city'),
+      ),
+    );
+    expect(pendingTurnActionIndex(_actions, state), -1);
+    expect(pendingTurnActionAfter(_actions, state, 1), same(_actions.first));
+    expect(pendingTurnActionAfter(_actions, state, -1), same(_actions.last));
+  });
+
   test(
     'a pending worker decision anchors the menu ahead of an old selection',
     () {

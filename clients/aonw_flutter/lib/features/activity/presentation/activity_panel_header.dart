@@ -62,10 +62,12 @@ final class ActivityRecordingStatus extends StatelessWidget {
   const ActivityRecordingStatus({
     required this.state,
     required this.onRetry,
+    this.showEmpty = true,
     super.key,
   });
   final ActivityState? state;
   final VoidCallback onRetry;
+  final bool showEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +96,10 @@ final class ActivityRecordingStatus extends StatelessWidget {
               TextButton(onPressed: onRetry, child: Text(l10n.retry)),
             ],
           ),
-        if (history != null && history.entries.isEmpty && !state!.loading)
+        if (showEmpty &&
+            history != null &&
+            history.entries.isEmpty &&
+            !state!.loading)
           Padding(
             padding: const EdgeInsets.all(AonwSpacing.md),
             child: Text(l10n.activityText('empty')),

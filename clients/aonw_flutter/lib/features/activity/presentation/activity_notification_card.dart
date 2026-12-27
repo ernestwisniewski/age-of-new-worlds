@@ -38,8 +38,17 @@ final class _ActivityNotificationCardState
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
-    final entry = widget.notification.entry;
-    final details = activityEntryDetails(l10n, entry, widget.playerNames);
+    final item = widget.notification;
+    final title = item.grouped
+        ? l10n.activityNotificationGroup(item.count)
+        : l10n.activityText(item.entry.kind.name);
+    final details = item.grouped
+        ? _summary(l10n)
+        : activityEntryDetails(
+            l10n,
+            item.entry,
+            widget.playerNames,
+          ).take(2).join(' · ');
     return MouseRegion(
       onEnter: (_) => _interact(hovered: true),
       onExit: (_) => _interact(hovered: false),
@@ -60,8 +69,8 @@ final class _ActivityNotificationCardState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _heading(context),
-                if (details.isNotEmpty) Text(details.take(2).join(' · ')),
+                _heading(context, title),
+                if (details.isNotEmpty) Text(details),
                 _actions(context),
               ],
             ),
@@ -71,14 +80,19 @@ final class _ActivityNotificationCardState
     );
   }
 
-  Widget _heading(BuildContext context) => Row(
+  String _summary(AonwLocalizations l10n) {
+    final counts = widget.notification.counts.entries;
+    final remaining = counts.skip(2).fold(0, (sum, entry) => sum + entry.value);
+    return [
+      for (final entry in counts.take(2))
+        '${l10n.activityText(entry.key.name)} ×${entry.value}',
+      if (remaining > 0) '+$remaining',
+    ].join(' · ');
+  }
+
+  Widget _heading(BuildContext context, String title) => Row(
     children: [
-      Expanded(
-        child: Text(
-          context.aonwL10n.activityText(widget.notification.entry.kind.name),
-          style: AonwTextStyles.bodyStrong,
-        ),
-      ),
+      Expanded(child: Text(title, style: AonwTextStyles.bodyStrong)),
       AonwIconButton(
         key: ValueKey((
           'dismiss-activity-notification',

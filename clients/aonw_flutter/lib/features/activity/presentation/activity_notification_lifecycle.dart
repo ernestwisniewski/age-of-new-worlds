@@ -4,19 +4,14 @@ extension _ActivityNotificationLifecycle on _ActivityNotificationHostState {
   void _synchronize() {
     final stamp = activityNotificationStamp(widget.player.stamp);
     if (_inbox.synchronize(_scope, widget.player.stamp.revision)) {
-      _cancelTimers();
-      _held.clear();
+      _cancelTimer();
+      _held = false;
       _attemptedStamp = stamp;
       _request++;
       _inFlight = false;
     }
-    if (_paused) {
-      _cancelTimers();
-      _held.clear();
-      return;
-    }
-    _syncTimers();
-    unawaited(_refresh());
+    _syncTimer();
+    if (!_paused) unawaited(_refresh());
   }
 
   Future<void> _refresh() async {
@@ -60,57 +55,48 @@ extension _ActivityNotificationLifecycle on _ActivityNotificationHostState {
       return;
     }
     _change(() => _inbox.observe(history, widget.player));
-    _syncTimers();
+    _syncTimer();
   }
 
-  void _cancelTimers() {
-    for (final timer in _timers.values) {
-      timer.cancel();
-    }
-    _timers.clear();
+  void _cancelTimer() {
+    _timer?.cancel();
+    _timer = null;
+    _timed = null;
   }
 
-  void _syncTimers() {
-    if (widget.deferDisplay) {
-      _cancelTimers();
-      _held.clear();
+  void _syncTimer() {
+    final item = _inbox.visibleRoutine;
+    if (_paused || widget.deferDisplay || item == null) {
+      _cancelTimer();
+      _held = false;
       return;
     }
-    final ids = {for (final item in _inbox.items) item.entry.sequence};
-    for (final id in _timers.keys.toList()) {
-      if (!ids.contains(id)) _timers.remove(id)?.cancel();
-    }
-    _held.retainAll(ids);
-    for (final item in _inbox.items) {
-      final id = item.entry.sequence;
-      if (item.priority == ActivityNotificationPriority.routine &&
-          !_held.contains(id) &&
-          !_timers.containsKey(id)) {
-        _timers[id] = Timer(widget.duration, () => _dismiss(id));
-      }
-    }
+    // A changed group gets a full reading interval. Rereading the same page
+    // or inserting a separate important card must not extend it.
+    if (_held || identical(item, _timed)) return;
+    _cancelTimer();
+    _timed = item;
+    _timer = Timer(widget.duration, () => _dismiss(item.entry.sequence));
   }
 
   void _interact(int sequence, bool held) {
+    if (_inbox.visibleRoutine?.entry.sequence != sequence) return;
+    _held = held;
     if (held) {
-      _held.add(sequence);
-      _timers.remove(sequence)?.cancel();
+      _cancelTimer();
     } else {
-      _held.remove(sequence);
-      if (!_paused) _syncTimers();
+      _syncTimer();
     }
   }
 
   void _dismiss(int sequence) {
-    _timers.remove(sequence)?.cancel();
-    _held.remove(sequence);
     _change(() => _inbox.dismiss(sequence));
+    _syncTimer();
   }
 
   void _openHistory() {
-    _cancelTimers();
-    _held.clear();
     _change(_inbox.clear);
+    _syncTimer();
     widget.onHistory();
   }
 }

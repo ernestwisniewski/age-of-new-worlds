@@ -2,7 +2,7 @@ import 'dart:math' show min;
 
 import 'package:flutter/foundation.dart' show mergeSort;
 
-import '../../diplomacy/presentation/withdrawal_promises.dart';
+import '../../diplomacy/read_model/withdrawal_promises.dart';
 import '../../map/presentation/map_route_review.dart';
 import '../../map/presentation/visible_hostile_threats.dart';
 import '../../map/read_model/map_view.dart';

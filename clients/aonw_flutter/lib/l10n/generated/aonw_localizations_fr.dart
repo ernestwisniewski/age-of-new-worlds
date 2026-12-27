@@ -1302,6 +1302,35 @@ class AonwLocalizationsFr extends AonwLocalizations {
   }
 
   @override
+  String activityNotificationGroup(int count) {
+    return 'Nouveaux événements · $count';
+  }
+
+  @override
+  String completedTurnSummary(int turn) {
+    return 'Bilan du tour $turn';
+  }
+
+  @override
+  String completedTurnCount(int count) {
+    return 'Événements enregistrés · $count';
+  }
+
+  @override
+  String get completedTurnEmpty => 'Aucun événement enregistré pour ce tour.';
+
+  @override
+  String turnActionWithdrawalDue(int turn) {
+    return 'Retrait avant la fin du tour $turn';
+  }
+
+  @override
+  String get turnActionForeignContact => 'Unité étrangère en vue';
+
+  @override
+  String get turnActionAwaitingOrders => 'En attente d’ordres';
+
+  @override
   String turnSummary(String kind, int turn, int submitted, int required) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'label': 'TOUR $turn',

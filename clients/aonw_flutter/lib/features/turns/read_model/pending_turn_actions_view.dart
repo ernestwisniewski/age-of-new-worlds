@@ -23,9 +23,13 @@ final class PendingUnitTurnActionView extends PendingTurnActionView {
   const PendingUnitTurnActionView({
     required this.unitId,
     required this.coordinate,
+    this.withdrawalDue,
+    this.seesForeignUnit = false,
   });
   final String unitId;
   final MapHexCoordinate coordinate;
+  final int? withdrawalDue;
+  final bool seesForeignUnit;
 }
 
 final class PendingCityProductionTurnActionView extends PendingTurnActionView {

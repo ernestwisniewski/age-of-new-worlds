@@ -19,12 +19,34 @@ The [notification inbox](../../clients/aonw_flutter/lib/features/activity/applic
 manages temporary cards. Closing a card leaves the recorded event intact.
 A move can have an animation without appearing in history.
 
-While the turn number is visible, the inbox can collect events. Cards appear
-and their timers start when the number clears. The turn counter and the log
-share a single history and timeline read for the same player and revision.
-Switching to a different resource closes the history and discards late replies.
-Opening the timeline preserves pending notifications. Closing it with a map
-tap consumes the tap so the selection stays in place.
+## Notifications on the map
+
+The inbox collects events while the turn number is visible. Cards appear
+and their timers start when the number clears. Up to two cards share the
+map. Captured or destroyed cities, defeated units and reaching the
+domination threshold take priority and keep individual cards.
+
+Routine events such as finished construction and worker jobs share one
+card. It counts only new events seen since the player entered the session,
+shows the two most recent event types and counts the rest together. When
+both slots are busy, the group waits for a slot. Open the log for details
+or dismiss the group. A single event can lead to its location, while a
+group can span several locations.
+
+## Previous turn summary
+
+Select the turn counter to review the last completed turn. The
+[summary](../../clients/aonw_flutter/lib/features/activity/application/completed_turn_summary.dart)
+counts recorded events across the retained timeline. It shows up to two
+recent highlights of different kinds from the loaded history page. If a
+trimmed log or older save lacks coverage, the panel skips the summary
+instead of reporting an empty turn.
+
+The turn counter and the log share a single history and timeline read for
+the same player and revision. Switching to a different resource closes the
+history and discards late replies. Opening the timeline preserves pending
+notifications. Closing it with a map tap consumes the tap so the selection
+stays in place.
 
 ## Map controls
 

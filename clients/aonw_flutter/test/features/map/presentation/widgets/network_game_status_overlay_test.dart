@@ -6,6 +6,7 @@ import 'package:aonw_flutter/features/map/application/network_game_session_port.
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
 import 'package:aonw_flutter/features/map/read_model/map_scene.dart';
+import 'package:aonw_flutter/features/turns/read_model/pending_turn_actions_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,6 +14,50 @@ import '../../../../support/localized_test_app.dart';
 import '../../../../support/map_test_fixture.dart';
 
 void main() {
+  testWidgets('resync restores pending unit focus in the same turn', (
+    tester,
+  ) async {
+    final first = testVisibleUnit();
+    final second = testVisibleUnit(id: 'second', coordinate: (col: 1, row: 1));
+    final scene = testMapScene(cols: 7, rows: 7, units: [first, second]);
+    final network = _ControllableNetworkGameSession(scene);
+    final gameplay =
+        FakeGameSession.success(scene, reachableResult: testReachableView())
+          ..pendingTurnActionsResult = PendingTurnActionsView(
+            stamp: scene.player.stamp,
+            actorPlayerId: scene.player.actorPlayerId,
+            canActivate: true,
+            actions: [
+              for (final unit in [first, second])
+                PendingUnitTurnActionView(
+                  unitId: unit.id,
+                  coordinate: unit.coordinate,
+                ),
+            ],
+          );
+    final controller = MapPresentationController(
+      capabilities: testGameSessionCapabilities(
+        gameplay,
+      ).withNetworkGame(network),
+    );
+    addTearDown(controller.dispose);
+    addTearDown(network.close);
+    await tester.pumpWidget(
+      LocalizedTestApp(home: MapScreen(controller: controller)),
+    );
+    await tester.pumpAndSettle();
+    String? selection() =>
+        (controller.state as GameSessionReady).interaction.selectedUnitId;
+    expect(selection(), first.id);
+    final identity = controller.clientSessionIdentity;
+    expect(await controller.reconnectNetworkMatch(), isTrue);
+    await tester.pumpAndSettle();
+    expect(controller.clientSessionIdentity, same(identity));
+    expect(selection(), first.id);
+    expect(gameplay.unitActionCalls, 0);
+    expect(gameplay.endTurnCalls, 0);
+  });
+
   testWidgets('blocks a failed network map until full reconnect', (
     tester,
   ) async {

@@ -160,7 +160,11 @@ final class PendingTurnNavigation {
       }
       return;
     }
-    final action = pendingTurnActionAfter(work.actions, state, step);
+    // Explicit navigation cycles from the current focus. After an order
+    // or a turn change the first remaining decision has priority.
+    final action = policy == null
+        ? pendingTurnActionAfter(work.actions, state, step)
+        : work.actions.first;
     await _focus(batch, action, focusAvailable ?? inputAvailable, onFocused);
   }
 

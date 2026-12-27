@@ -6,6 +6,46 @@ import 'package:flutter_test/flutter_test.dart';
 import 'turn_action_button_fixture.dart';
 
 void main() {
+  testWidgets(
+    'a deadline takes precedence over contact in the menu and tooltip',
+    (tester) async {
+      const targets = [
+        PendingUnitTurnActionView(
+          unitId: 'preview-commander',
+          coordinate: (col: 0, row: 0),
+          withdrawalDue: 9,
+          seesForeignUnit: true,
+        ),
+        PendingUnitTurnActionView(
+          unitId: 'guard',
+          coordinate: (col: 1, row: 0),
+          seesForeignUnit: true,
+        ),
+      ];
+      final selected = <PendingTurnActionView>[];
+      await tester.pumpWidget(
+        turnActionButtonTestApp(
+          locale: const Locale('pl'),
+          targets: targets,
+          currentActionIndex: -1,
+          onPrimary: () => fail('Selecting a target must not end the turn.'),
+          onSelect: selected.add,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byTooltip(RegExp('Wycofanie do tury 9')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('turn-action-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text('Wycofanie do tury 9'), findsOneWidget);
+      expect(find.text('Obca jednostka w zasięgu wzroku'), findsOneWidget);
+      await tester.tap(
+        find.byKey(const ValueKey(('turn-action-menu-item', 0))),
+      );
+      await tester.pumpAndSettle();
+      expect(selected, [targets.first]);
+    },
+  );
+
   testWidgets('removing the command discards a selection from its open menu', (
     tester,
   ) async {
@@ -68,7 +108,7 @@ void main() {
     expect(find.text('Commander'), findsOneWidget);
     expect(find.text('Preview City production'), findsOneWidget);
     expect(find.text('Choose research'), findsNWidgets(2));
-    for (final kind in ['Unit', 'City', 'Research']) {
+    for (final kind in ['Awaiting orders', 'City', 'Research']) {
       expect(find.text(kind), findsOneWidget);
     }
     await tester.tap(find.byKey(const ValueKey(('turn-action-menu-item', 1))));

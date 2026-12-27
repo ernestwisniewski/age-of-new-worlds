@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../map/read_model/player_map_view.dart';
 import '../../turns/read_model/turn_activity_view.dart';
 import '../read_model/activity_history_view.dart';
@@ -5,9 +7,21 @@ import '../read_model/activity_history_view.dart';
 enum ActivityNotificationPriority { routine, important }
 
 final class ActivityNotification {
-  const ActivityNotification(this.entry, this.priority);
+  ActivityNotification(this.entry, this.priority)
+    : counts = Map.unmodifiable({entry.kind: 1});
+
+  ActivityNotification._group(this.entry, Map<TurnActivityKindView, int> counts)
+    : priority = ActivityNotificationPriority.routine,
+      counts = Map.unmodifiable(counts);
+
+  // Keep the first card's identity while its contents change under the pointer
+  // or keyboard focus. Only a single event can have a location action.
   final ActivityEntryView entry;
   final ActivityNotificationPriority priority;
+  final Map<TurnActivityKindView, int> counts;
+
+  int get count => counts.values.reduce((sum, value) => sum + value);
+  bool get grouped => count > 1;
 }
 
 /// Bounded presentation state; authoritative details remain in activity history.
@@ -15,16 +29,21 @@ final class ActivityNotificationInbox {
   Object? _scope;
   int _baselineRevision = 0;
   int _highestSequence = 0;
-  List<ActivityNotification> _items = const [];
+  List<ActivityNotification> _important = const [];
+  ActivityNotification? _routine;
 
-  List<ActivityNotification> get items => _items;
+  ActivityNotification? get visibleRoutine =>
+      _important.length < 2 ? _routine : null;
+
+  List<ActivityNotification> get items =>
+      List.unmodifiable([..._important, ?visibleRoutine]);
 
   bool synchronize(Object scope, int revision) {
     if (_scope == scope && revision >= _baselineRevision) return false;
     _scope = scope;
     _baselineRevision = revision;
     _highestSequence = 0;
-    _items = const [];
+    clear();
     return true;
   }
 
@@ -37,51 +56,67 @@ final class ActivityNotificationInbox {
 
   void observe(ActivityHistoryView history, PlayerMapView player) {
     if (!accepts(history, player)) return;
-    final additions = <ActivityNotification>[];
+    final previousSequence = _highestSequence;
+    final important = [..._important];
+    final routine = <ActivityEntryView>[];
+    final seen = <int>{};
     for (final entry in history.entries) {
-      if (entry.sequence <= _highestSequence ||
-          entry.revision <= _baselineRevision) {
+      _highestSequence = math.max(_highestSequence, entry.sequence);
+      if (entry.sequence <= previousSequence ||
+          entry.revision <= _baselineRevision ||
+          !seen.add(entry.sequence)) {
         continue;
       }
-      final priority = _priority(entry.kind);
-      if (priority != null) {
-        additions.add(ActivityNotification(entry, priority));
+      if (_importantEvents.contains(entry.kind)) {
+        important.add(
+          ActivityNotification(entry, ActivityNotificationPriority.important),
+        );
+      } else if (_routineEvents.contains(entry.kind)) {
+        routine.add(entry);
       }
     }
-    for (final entry in history.entries) {
-      if (entry.sequence > _highestSequence) _highestSequence = entry.sequence;
-    }
-    final next = [..._items, ...additions]..sort(_compare);
-    _items = List.unmodifiable(next.take(2));
+    important.sort((a, b) => b.entry.sequence.compareTo(a.entry.sequence));
+    _important = List.unmodifiable(important.take(2));
+    if (routine.isNotEmpty) _routine = _combine(routine);
   }
 
-  void dismiss(int sequence) => _items = List.unmodifiable(
-    _items.where((item) => item.entry.sequence != sequence),
-  );
+  ActivityNotification _combine(List<ActivityEntryView> fresh) {
+    final previous = _routine;
+    if (previous == null && fresh.length == 1) {
+      return ActivityNotification(
+        fresh.single,
+        ActivityNotificationPriority.routine,
+      );
+    }
+    // Keep only counts, in order of most recent occurrence. A partial page
+    // contributes exactly its new events, never gaps between sequence numbers.
+    fresh.sort((a, b) => b.sequence.compareTo(a.sequence));
+    final counts = <TurnActivityKindView, int>{};
+    for (final entry in fresh) {
+      counts[entry.kind] = (counts[entry.kind] ?? 0) + 1;
+    }
+    previous?.counts.forEach((kind, count) {
+      counts[kind] = (counts[kind] ?? 0) + count;
+    });
+    return ActivityNotification._group(previous?.entry ?? fresh.first, counts);
+  }
 
-  void clear() => _items = const [];
+  void dismiss(int sequence) {
+    if (_routine?.entry.sequence == sequence) _routine = null;
+    _important = List.unmodifiable(
+      _important.where((item) => item.entry.sequence != sequence),
+    );
+  }
+
+  void clear() {
+    _important = const [];
+    _routine = null;
+  }
 }
 
 (int, String, String, String) activityNotificationStamp(
   SessionStampView stamp,
 ) => (stamp.revision, stamp.stateDigest, stamp.mapHash, stamp.rulesetHash);
-
-int _compare(ActivityNotification first, ActivityNotification second) {
-  final priority = second.priority.index.compareTo(first.priority.index);
-  return priority != 0
-      ? priority
-      : second.entry.sequence.compareTo(first.entry.sequence);
-}
-
-ActivityNotificationPriority? _priority(TurnActivityKindView kind) {
-  if (_importantEvents.contains(kind)) {
-    return ActivityNotificationPriority.important;
-  }
-  if (_routineEvents.contains(kind)) {
-    return ActivityNotificationPriority.routine;
-  }
-  return null;
-}
 
 const _importantEvents = {
   TurnActivityKindView.cityCaptured,

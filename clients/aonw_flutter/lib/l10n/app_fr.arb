@@ -620,6 +620,13 @@
       }
     }
   },
+  "activityNotificationGroup": "Nouveaux événements · {count}",
+  "completedTurnSummary": "Bilan du tour {turn}",
+  "completedTurnCount": "Événements enregistrés · {count}",
+  "completedTurnEmpty": "Aucun événement enregistré pour ce tour.",
+  "turnActionWithdrawalDue": "Retrait avant la fin du tour {turn}",
+  "turnActionForeignContact": "Unité étrangère en vue",
+  "turnActionAwaitingOrders": "En attente d’ordres",
   "turnSummary": "{kind, select, label{TOUR {turn}} progress{Prêts : {submitted} sur {required}} other{TOUR {turn}}}",
   "@turnSummary": {
     "placeholders": {

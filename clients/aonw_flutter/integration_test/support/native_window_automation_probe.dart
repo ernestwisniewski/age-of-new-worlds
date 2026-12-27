@@ -10,9 +10,13 @@ extension NativeWindowAutomationProbe on NativeTurnAutomationProbe {
     final game = tester
         .widget<FlameMapViewport>(find.byType(FlameMapViewport))
         .game;
+    // On the starter map the AI guards the settler on turn one, then
+    // moves into the new capital on turn two. Observe that actual move.
+    await selectResearchAndEndTurn();
+    await setAutomaticEnds(false);
+    await skipStartingUnits();
     await _requireFocusedWindow();
-    await selectResearch();
-    await enableAutomaticEnds();
+    await setAutomaticEnds(true);
     await until(
       () => ready.localAiTurn.inFlight && game.hasActiveUnitEffects,
       'AI movement before minimizing the native window',
@@ -51,12 +55,13 @@ extension NativeWindowAutomationProbe on NativeTurnAutomationProbe {
     expect(requests.length, commands);
     final restorations = foregroundRestorations;
     await pumpFrame();
-    await nextHumanTurn(2);
+    await nextHumanTurn(3);
     expect(tester.binding.lifecycleState, AppLifecycleState.resumed);
     expect(game.debugViewportActive, isTrue);
     expect(foregroundRestorations, greaterThan(restorations));
-    expect(count('endTurn'), 1);
-    expect(count('advanceAiTurn'), 1);
+    expect(count('skipUnitTurn'), 4);
+    expect(count('endTurn'), 2);
+    expect(count('advanceAiTurn'), 2);
     await idle();
   }
 }

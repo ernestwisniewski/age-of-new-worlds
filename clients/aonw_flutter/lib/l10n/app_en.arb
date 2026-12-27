@@ -367,6 +367,17 @@
       "failure": {"type": "String"}
     }
   },
+  "activityNotificationGroup": "New events · {count}",
+  "@activityNotificationGroup": {"placeholders": {"count": {"type": "int"}}},
+  "completedTurnSummary": "Turn {turn} recap",
+  "@completedTurnSummary": {"placeholders": {"turn": {"type": "int"}}},
+  "completedTurnCount": "Recorded events · {count}",
+  "@completedTurnCount": {"placeholders": {"count": {"type": "int"}}},
+  "completedTurnEmpty": "No events recorded for this turn.",
+  "turnActionWithdrawalDue": "Withdrawal due on turn {turn}",
+  "@turnActionWithdrawalDue": {"placeholders": {"turn": {"type": "int"}}},
+  "turnActionForeignContact": "Foreign unit in sight",
+  "turnActionAwaitingOrders": "Awaiting orders",
   "turnSummary": "{kind, select, label{TURN {turn}} progress{Ready: {submitted} of {required}} other{TURN {turn}}}",
   "@turnSummary": {
     "placeholders": {

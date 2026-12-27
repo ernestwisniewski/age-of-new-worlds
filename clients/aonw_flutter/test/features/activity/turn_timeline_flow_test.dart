@@ -36,12 +36,22 @@ void main() {
         await tester.pumpAndSettle();
         expect(popup, findsOneWidget);
         expect(find.text('TURN 8'), findsOneWidget);
+        expect(find.text('Turn 7 recap'), findsOneWidget);
+        expect(find.text('Recorded events · 4'), findsOneWidget);
+        expect(find.text('Building completed · Nova Cracovia'), findsOneWidget);
+        expect(find.textContaining('Royal guard'), findsNothing);
+        expect(find.textContaining('Technology discovered'), findsNothing);
         expect(find.text('Turn 5'), findsOneWidget);
         expect(find.text('Combat: 4'), findsOneWidget);
         expect(match.ready.activity?.timeline, isNotNull);
         await tester.tap(log);
         await tester.pumpAndSettle();
         expect(popup, findsNothing);
+        expect(
+          find.byKey(const ValueKey('completed-turn-summary')),
+          findsNothing,
+        );
+        expect(find.text('Royal guard'), findsOneWidget);
         expect(find.byKey(const ValueKey('close-activity')), findsOneWidget);
         expect(match.port.requests.single.revision, 100);
         expect(match.port.timelineRequests, 1);
@@ -54,6 +64,50 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'large text keeps recap below shortcuts and the log keyboard accessible',
+    (tester) async {
+      final match = await _openMap(
+        tester,
+        size: const Size(390, 844),
+        scale: 2,
+      );
+      final data = populatedActivity();
+      match.port.onHistory = (_, _, _) async => data.history!;
+      match.port.onTimeline = (_) async => data.timeline!;
+      await tester.tap(turn);
+      await tester.pumpAndSettle();
+      final recap = find.byKey(const ValueKey('completed-turn-summary'));
+      for (final link in [
+        find.byKey(const ValueKey('resource-resources')),
+        find.byKey(const ValueKey('resource-victory')),
+        log,
+      ]) {
+        expect(
+          tester.getBottomLeft(link).dy,
+          lessThan(tester.getTopLeft(recap).dy),
+        );
+      }
+      final title = find.text('Turn 7 recap');
+      await tester.ensureVisible(title);
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(title), isSemantics(isHeader: true));
+      await tester.ensureVisible(log);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('close-activity')), findsOneWidget);
+      expect(match.port.requests, hasLength(1));
+      expect(match.port.timelineRequests, 1);
+      expect(match.session.endTurnCalls, 0);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('the turn panel pauses the same inbox when the menu moves', (
     tester,

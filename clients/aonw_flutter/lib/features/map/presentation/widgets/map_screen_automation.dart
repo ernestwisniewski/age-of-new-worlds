@@ -3,16 +3,29 @@ part of 'map_screen.dart';
 extension _MapScreenAutomation on _MapScreenState {
   void _observeAutomaticTurn() {
     final state = widget.controller.state;
-    _automaticFlow.observe(state, session: widget.controller);
-    final signature = (
+    final session = (
       widget.controller,
       _turnSession,
+      widget.controller.networkResync,
+    );
+    _automaticFlow.observe(state, session: session);
+    final signature = (
+      session,
       widget.controller.networkConnection,
       _automaticStateKey(state),
     );
     if (_automaticObserved == signature) return;
     _automaticObserved = signature;
     _requestAutomaticTurn();
+  }
+
+  // A focus change invalidates in-flight navigation. Resume interrupted or
+  // deferred work, but leave an unchanged, idle map alone.
+  void _interruptAutomaticTurn() {
+    _automaticGeneration += 1;
+    if (_automaticDirty || _automaticOperation != null) {
+      _requestAutomaticTurn();
+    }
   }
 
   void _requestAutomaticTurn() {
@@ -29,8 +42,8 @@ extension _MapScreenAutomation on _MapScreenState {
   }
 
   Future<void> _runAutomaticTurn() async {
-    _automaticDirty = false;
     if (!_automaticMapAvailable) return;
+    _automaticDirty = false;
     final operation = Object();
     _automaticOperation = operation;
     final controller = widget.controller;

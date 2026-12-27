@@ -27,6 +27,7 @@ void main() {
   test('manual drafts block both action navigation and automatic end', () {
     final initial = GameSessionReady.initial(testMapScene());
     for (final interaction in [
+      const MapInteractionState(movementPending: true),
       const MapInteractionState(moveTargeting: true),
       MapInteractionState(route: testRoutePlanView()),
       const MapInteractionState(city: CityState(founderUnitId: 'unit')),

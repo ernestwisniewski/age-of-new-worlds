@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../design_system/widgets/aonw_button.dart';
 import '../../../l10n/l10n.dart';
-import 'end_turn_withdrawals.dart';
+import '../read_model/end_turn_withdrawals.dart';
 import 'turn_risk_dialog.dart';
 
 final class EndTurnWithdrawalDialog extends StatelessWidget {

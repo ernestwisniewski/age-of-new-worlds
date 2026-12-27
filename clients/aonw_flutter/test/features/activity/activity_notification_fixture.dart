@@ -66,14 +66,16 @@ ActivityEntryView notificationEntry(
 
 ActivityHistoryView notificationHistory(
   PlayerMapView player,
-  List<ActivityEntryView> entries,
-) => ActivityHistoryView(
+  List<ActivityEntryView> entries, {
+  bool truncated = false,
+  int? nextBeforeSequence,
+}) => ActivityHistoryView(
   stamp: player.stamp,
   recipientPlayerId: player.actorPlayerId,
   currentTurn: player.turn,
   startedAtRevision: 0,
-  truncated: false,
+  truncated: truncated,
   category: null,
-  nextBeforeSequence: null,
+  nextBeforeSequence: nextBeforeSequence,
   entries: entries,
 );

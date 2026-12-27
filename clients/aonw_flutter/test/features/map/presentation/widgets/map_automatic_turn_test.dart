@@ -1,12 +1,18 @@
 import 'dart:async';
 
+import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
+import 'package:aonw_flutter/features/map/application/movement_session_port.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_hud_panels.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
 import 'package:aonw_flutter/features/map/read_model/map_scene.dart';
+import 'package:aonw_flutter/features/map/read_model/map_view.dart';
+import 'package:aonw_flutter/features/map/read_model/movement_view.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
+import 'package:aonw_flutter/features/production/application/production_session_port.dart';
+import 'package:aonw_flutter/features/production/read_model/production_view.dart';
 import 'package:aonw_flutter/features/settings/application/client_settings.dart';
 import 'package:aonw_flutter/features/settings/application/client_settings_store.dart';
 import 'package:aonw_flutter/features/settings/presentation/client_settings_controller.dart';
@@ -25,6 +31,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../support/localized_test_app.dart';
 import '../../../../support/map_test_fixture.dart';
 
+part 'map_automatic_garrison_checks.dart';
 part 'map_research_cancellation_checks.dart';
 
 const _unit = PendingUnitTurnActionView(
@@ -35,6 +42,7 @@ const _research = PendingResearchTurnActionView();
 
 void main() {
   researchCancellationTests();
+  automaticGarrisonTests();
   testWidgets(
     'refreshing the work cache does not reschedule automatic queries',
     (tester) async {
@@ -361,6 +369,8 @@ void main() {
 }
 
 final class _Harness {
+  _Harness.withSession(this.scene, this.session, this.controller);
+
   _Harness({
     List<PendingTurnActionView> actions = const [_unit, _research],
     UnitActionResultView? unitResult,
@@ -388,6 +398,11 @@ final class _Harness {
     controller = MapPresentationController(
       capabilities: testGameSessionCapabilities(
         session,
+        activity: _turnActivity(
+          scene.player,
+          (revision) =>
+              revision == 0 ? scene.player : unitResult?.player ?? scene.player,
+        ),
         unitActions: unitOptions.isEmpty
             ? null
             : _FixtureUnitActionSession(session, unitOptions),
