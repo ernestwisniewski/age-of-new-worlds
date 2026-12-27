@@ -61,21 +61,13 @@ final class DiplomacyContact {
     Map<String, _ContactActivity> contacts,
   ) {
     for (final proposal in view.proposals) {
-      if (proposal.toPlayerId == actorPlayerId) {
-        contacts[proposal.fromPlayerId]?.addReply(
-          proposal.expiresOnTurn,
-          currentTurn,
-        );
+      if (proposal.canReply(actorPlayerId, currentTurn)) {
+        contacts[proposal.fromPlayerId]?.addReply(proposal.expiresOnTurn);
       }
     }
     for (final message in view.messages) {
-      if (message.toPlayerId == actorPlayerId &&
-          message.awaitingResponse &&
-          message.response == null) {
-        contacts[message.fromPlayerId]?.addReply(
-          message.expiresOnTurn,
-          currentTurn,
-        );
+      if (message.canReply(actorPlayerId, currentTurn)) {
+        contacts[message.fromPlayerId]?.addReply(message.expiresOnTurn);
       }
     }
   }
@@ -104,9 +96,7 @@ final class _ContactActivity {
   int _trades = 0;
   int? _turns;
 
-  void addReply(int expiry, int? currentTurn) {
-    // The diplomacy phase expires unanswered items at the start of this turn.
-    if (currentTurn != null && expiry <= currentTurn) return;
+  void addReply(int expiry) {
     _replies++;
     _deadline = min(_deadline ?? expiry, expiry);
   }

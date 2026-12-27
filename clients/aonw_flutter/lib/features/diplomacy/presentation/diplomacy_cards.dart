@@ -108,52 +108,50 @@ final class DiplomacyProposalCard extends StatelessWidget {
             style: AonwTextStyles.bodySmall,
           ),
           Text(
-            _payment(context.aonwL10n, incoming),
+            copy.payment(proposal.goldPayment, incoming: incoming),
             style: AonwTextStyles.bodyStrong.copyWith(
               color: AonwColorTokens.brandLight,
             ),
           ),
-          if (incoming) _responses(copy),
+          if (proposal.canReply(actorPlayerId, currentTurn)) _responses(copy),
         ],
       ),
     );
-  }
-
-  String _payment(AonwLocalizations l10n, bool incoming) {
-    final gold = proposal.goldPayment;
-    if (gold == 0) return l10n.diplomacyDirectory('free');
-    return incoming
-        ? l10n.diplomacyReceiveGold(gold)
-        : l10n.diplomacyPayGold(gold);
   }
 
   Widget _responses(DiplomacyCopy copy) => Wrap(
     spacing: AonwSpacing.sm,
     runSpacing: AonwSpacing.sm,
     children: [
-      FilledButton(
-        key: ValueKey(('accept-proposal', proposal.id)),
-        onPressed: enabled
-            ? () => onAction(
-                RespondDiplomaticProposalActionView(
-                  proposalId: proposal.id,
-                  accepted: true,
-                ),
-              )
-            : null,
-        child: Text(copy.accept),
+      Tooltip(
+        message: copy.proposalEffect(proposal.kind, accept: true),
+        child: FilledButton(
+          key: ValueKey(('accept-proposal', proposal.id)),
+          onPressed: enabled
+              ? () => onAction(
+                  RespondDiplomaticProposalActionView(
+                    proposalId: proposal.id,
+                    accepted: true,
+                  ),
+                )
+              : null,
+          child: Text(copy.accept),
+        ),
       ),
-      OutlinedButton(
-        key: ValueKey(('reject-proposal', proposal.id)),
-        onPressed: enabled
-            ? () => onAction(
-                RespondDiplomaticProposalActionView(
-                  proposalId: proposal.id,
-                  accepted: false,
-                ),
-              )
-            : null,
-        child: Text(copy.reject),
+      Tooltip(
+        message: copy.proposalEffect(proposal.kind, accept: false),
+        child: OutlinedButton(
+          key: ValueKey(('reject-proposal', proposal.id)),
+          onPressed: enabled
+              ? () => onAction(
+                  RespondDiplomaticProposalActionView(
+                    proposalId: proposal.id,
+                    accepted: false,
+                  ),
+                )
+              : null,
+          child: Text(copy.reject),
+        ),
       ),
     ],
   );
@@ -194,7 +192,7 @@ final class DiplomacyMessageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final copy = DiplomacyCopy.of(context);
-    final incoming = message.toPlayerId == actorPlayerId && _awaiting;
+    final incoming = message.canReply(actorPlayerId, currentTurn);
     return Padding(
       key: ValueKey(('diplomatic-message', message.id)),
       padding: const EdgeInsets.only(bottom: AonwSpacing.sm),
@@ -231,7 +229,16 @@ final class DiplomacyMessageCard extends StatelessWidget {
               context.aonwL10n.diplomacyPromiseDue(due),
               style: AonwTextStyles.bodySmall,
             ),
-          if (incoming) _responses(copy),
+          if (incoming) ...[
+            if (copy.withdrawalWarning(message.topic) case final warning?)
+              Text(
+                warning,
+                style: AonwTextStyles.body.copyWith(
+                  color: AonwColorTokens.warning,
+                ),
+              ),
+            _responses(copy),
+          ],
         ],
       ),
     );
@@ -242,17 +249,20 @@ final class DiplomacyMessageCard extends StatelessWidget {
     runSpacing: AonwSpacing.sm,
     children: [
       for (final response in DiplomaticMessageResponseView.values)
-        OutlinedButton(
-          key: ValueKey(('respond-message', message.id, response.name)),
-          onPressed: enabled
-              ? () => onAction(
-                  RespondDiplomaticMessageActionView(
-                    messageId: message.id,
-                    response: response,
-                  ),
-                )
-              : null,
-          child: Text(copy.name(response)),
+        Tooltip(
+          message: copy.responseEffect(response),
+          child: OutlinedButton(
+            key: ValueKey(('respond-message', message.id, response.name)),
+            onPressed: enabled
+                ? () => onAction(
+                    RespondDiplomaticMessageActionView(
+                      messageId: message.id,
+                      response: response,
+                    ),
+                  )
+                : null,
+            child: Text(copy.name(response)),
+          ),
         ),
     ],
   );

@@ -3751,11 +3751,17 @@ abstract class AonwLocalizations {
   /// **'You pay {gold} gold if they accept.'**
   String diplomacyPayGold(int gold);
 
-  /// No description provided for @diplomacyPayment.
+  /// No description provided for @diplomacyNeutralReply.
   ///
   /// In en, this message translates to:
-  /// **'Gold payment: {gold}'**
-  String diplomacyPayment(int gold);
+  /// **'Neutral'**
+  String get diplomacyNeutralReply;
+
+  /// No description provided for @diplomacyReplyEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, truce{A temporary truce begins. Both sides cancel planned attacks against each other.} friendship{Relations become friendly. Both sides cancel planned attacks against each other.} decline{Relations worsen. No gold changes hands.} conciliatory{Relations improve markedly.} neutral{Relations improve slightly.} evasive{Relations worsen.} aggressive{Relations worsen sharply.} withdrawal{A conciliatory reply promises to keep all your units more than 2 tiles from their cities. Breaking the promise harms relations.} later{You can reply in Diplomacy until the deadline.} other{}}'**
+  String diplomacyReplyEffect(String key);
 
   /// No description provided for @diplomacyTradeTerms.
   ///

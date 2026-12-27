@@ -91,6 +91,17 @@ and research discoveries wait while a diplomatic dialog is open.
   contact from **Needs reply** puts pending decisions first. **Treaties**
   puts active agreements first. Keep a draft when resizing or browsing
   contacts and start a fresh draft when switching recipients.
+- The [diplomatic inbox](../../clients/aonw_flutter/lib/features/diplomacy/application/diplomacy_notice_inbox.dart)
+  opens the earliest deadline first. **Minimize** keeps the deadline in
+  Help. **Later** closes the reminder and leaves the decision in **Diplomacy**.
+  At the start of the displayed expiry turn, both actions and reminders
+  for that request disappear.
+- Show the likely effect beside each reply. A conciliatory reply about
+  troops near cities, blocked routes or withdrawing scouts commits the
+  player to keeping **all units** more than two tiles from the sender's
+  cities. The [engine](../../engine/crates/aonw_engine/src/turn_kernel/diplomacy_phase.rs)
+  checks the promise from its due turn onward. Report the actual score
+  change and due turn after the engine processes the reply.
 - **Declare war** requires a separate confirmation naming the opponent
   and explaining the effects on trade, correspondence and mutual contacts.
   Escape cancels the confirmation. A change of turn or recipient invalidates it.

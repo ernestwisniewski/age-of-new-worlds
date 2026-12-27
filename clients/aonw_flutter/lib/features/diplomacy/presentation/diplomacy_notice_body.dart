@@ -1,33 +1,89 @@
 part of 'diplomacy_notice_panel.dart';
 
 final class _NoticeBody extends StatelessWidget {
-  const _NoticeBody({required this.notice, required this.country});
+  const _NoticeBody({
+    required this.notice,
+    required this.country,
+    required this.currentTurn,
+    required this.relation,
+  });
 
   final DiplomacyNoticeView notice;
   final String? country;
+  final int currentTurn;
+  final DiplomaticRelationView? relation;
 
   @override
   Widget build(BuildContext context) {
     final copy = DiplomacyCopy.of(context);
     final l10n = context.aonwL10n;
-    final lines = switch (notice) {
-      DiplomaticEventNoticeView(:final event) => [
+    if (notice case DiplomaticEventNoticeView(:final event)) {
+      return _news([
         ..._eventDetails(event, copy, l10n),
         l10n.diplomacyObservedTurn(event.identity.observedTurn),
-      ],
-      DiplomaticProposalNoticeView(:final proposal) => [
-        l10n.diplomacyProposalOffer(proposal.kind.name),
-        copy.period(proposal.createdTurn, proposal.expiresOnTurn),
-        copy.payment(proposal.goldPayment),
-      ],
-      DiplomaticMessageNoticeView(:final message) => [
-        l10n.diplomacyDispatchBody(message.topic.name),
-        copy.name(message.category),
-        copy.period(message.createdTurn, message.expiresOnTurn),
-        copy.awaitingResponse,
-        copy.scoreChange(message.relationScoreDelta),
-      ],
-    };
+      ]);
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AonwSpacing.sm,
+        children: [
+          if (notice case DiplomaticProposalNoticeView(:final proposal)) ...[
+            _terms(
+              copy,
+              l10n.diplomacyProposalOffer(proposal.kind.name),
+              proposal.expiresOnTurn,
+            ),
+            Text(
+              copy.payment(proposal.goldPayment, incoming: true),
+              style: AonwTextStyles.bodyStrong.copyWith(
+                color: AonwColorTokens.brandLight,
+              ),
+            ),
+          ],
+          if (notice case DiplomaticMessageNoticeView(:final message)) ...[
+            _terms(copy, copy.name(message.category), message.expiresOnTurn),
+            Text(
+              l10n.diplomacyDispatchBody(message.topic.name),
+              style: AonwTextStyles.bodyStrong.copyWith(height: 1.35),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _terms(DiplomacyCopy copy, String title, int expiry) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: AonwSpacing.xs,
+    children: [
+      Wrap(
+        spacing: AonwSpacing.md,
+        runSpacing: AonwSpacing.xs,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(title, style: AonwTextStyles.bodyStrong),
+          Text(
+            copy.expires(expiry, currentTurn: currentTurn),
+            style: AonwTextStyles.bodySmall.copyWith(
+              color: expiry == currentTurn + 1
+                  ? AonwColorTokens.warning
+                  : AonwColorTokens.textSecondary,
+            ),
+          ),
+        ],
+      ),
+      if (relation case final contact?)
+        Text(
+          '${copy.name(contact.status)} · ${copy.score(contact.relationScore)}',
+          style: AonwTextStyles.bodySmall,
+        ),
+    ],
+  );
+
+  Widget _news(List<String> lines) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
       child: Column(

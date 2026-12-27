@@ -48,13 +48,40 @@ final class DiplomacyCopy {
 
   String period(int created, int expires) =>
       _l10n.diplomacyPeriod(created, expires);
-  String payment(int gold) => _l10n.diplomacyPayment(gold);
+  String payment(int gold, {required bool incoming}) {
+    if (gold == 0) return _l10n.diplomacyDirectory('free');
+    return incoming
+        ? _l10n.diplomacyReceiveGold(gold)
+        : _l10n.diplomacyPayGold(gold);
+  }
+
+  String proposalEffect(
+    DiplomaticProposalKindView kind, {
+    required bool accept,
+  }) => _l10n.diplomacyReplyEffect(accept ? kind.name : 'decline');
+
+  String responseEffect(DiplomaticMessageResponseView response) =>
+      _l10n.diplomacyReplyEffect(response.name);
+
+  // Only these topics attach a withdrawal promise to a conciliatory reply.
+  // The actual deadline and score come from the engine after the response.
+  String? withdrawalWarning(DiplomaticMessageTopicView topic) =>
+      switch (topic) {
+        DiplomaticMessageTopicView.troopsNearCities ||
+        DiplomaticMessageTopicView.blockedRoutes ||
+        DiplomaticMessageTopicView.withdrawScouts => _l10n.diplomacyReplyEffect(
+          'withdrawal',
+        ),
+        _ => null,
+      };
+
   String tradeTerms(int amount, int gold, int turns) =>
       _l10n.diplomacyTradeTerms(amount, gold, turns);
   String get responseExpired => _l10n.diplomacyNoticeText('expired');
   String get awaitingResponse => _l10n.diplomacyAwaitingResponse;
 
   String name(Enum value) => switch (value) {
+    DiplomaticMessageResponseView.neutral => _l10n.diplomacyNeutralReply,
     DiplomaticProposalKindView() => _l10n.diplomaticProposalName(value.name),
     DiplomaticRelationChangeReasonView.truceExpired => _l10n.diplomacyEventText(
       'truceExpired',

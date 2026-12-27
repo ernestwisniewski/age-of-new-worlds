@@ -13,12 +13,15 @@ import '../read_model/diplomacy_view.dart';
 import 'diplomacy_copy.dart';
 
 part 'diplomacy_notice_body.dart';
+part 'diplomacy_notice_decision.dart';
 part 'diplomacy_notice_footer.dart';
 part 'diplomacy_notice_header.dart';
 
 final class DiplomacyNoticePanel extends StatelessWidget {
   const DiplomacyNoticePanel({
     required this.notice,
+    required this.currentTurn,
+    required this.relation,
     required this.counterpart,
     required this.state,
     required this.onAction,
@@ -30,6 +33,8 @@ final class DiplomacyNoticePanel extends StatelessWidget {
   });
 
   final DiplomacyNoticeView notice;
+  final int currentTurn;
+  final DiplomaticRelationView? relation;
   final MatchParticipantView? counterpart;
   final DiplomacyState state;
   final ValueChanged<DiplomacyActionView> onAction;
@@ -98,7 +103,12 @@ final class DiplomacyNoticePanel extends StatelessWidget {
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ),
-        _NoticeBody(notice: notice, country: country),
+        _NoticeBody(
+          notice: notice,
+          country: country,
+          currentTurn: currentTurn,
+          relation: relation,
+        ),
         _NoticeFooter(
           notice: notice,
           enabled: !state.commandPending,

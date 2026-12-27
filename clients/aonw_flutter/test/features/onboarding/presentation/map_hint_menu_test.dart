@@ -272,6 +272,7 @@ void main() {
     expect(tester.widget<AonwHudIconButton>(_button).badgeLabel, '1');
     await _tap(tester, _button);
     expect(find.text('Diplomacy'), findsOneWidget);
+    expect(find.text('Expires on turn 8 (1 turn)'), findsOneWidget);
     await _tap(tester, _item('diplomacy'));
     expect(minimize, findsOneWidget);
     expect(_panel, findsNothing);

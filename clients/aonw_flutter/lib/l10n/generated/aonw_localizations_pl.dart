@@ -4077,8 +4077,26 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
-  String diplomacyPayment(int gold) {
-    return 'Płatność w złocie: $gold';
+  String get diplomacyNeutralReply => 'Neutralna';
+
+  @override
+  String diplomacyReplyEffect(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'truce':
+          'Zacznie obowiązywać rozejm. Obie strony odwołają zaplanowane ataki na siebie.',
+      'friendship':
+          'Relacje staną się przyjazne. Obie strony odwołają zaplanowane ataki na siebie.',
+      'decline': 'Relacje się pogorszą. Żadna ze stron nie zapłaci złota.',
+      'conciliatory': 'Relacje wyraźnie się poprawią.',
+      'neutral': 'Relacje nieznacznie się poprawią.',
+      'evasive': 'Relacje się pogorszą.',
+      'aggressive': 'Relacje znacznie się pogorszą.',
+      'withdrawal':
+          'Odpowiadając pojednawczo, obiecujesz trzymać wszystkie jednostki dalej niż 2 pola od miast nadawcy. Złamanie obietnicy pogorszy relacje.',
+      'later': 'Do upływu terminu możesz odpowiedzieć w panelu Dyplomacja.',
+      'other': '',
+    });
+    return '$_temp0';
   }
 
   @override

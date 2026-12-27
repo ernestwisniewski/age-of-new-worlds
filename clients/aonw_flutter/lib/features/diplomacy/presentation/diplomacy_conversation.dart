@@ -30,10 +30,7 @@ extension _DiplomacyConversation on _DiplomacyPanelState {
       widget.currentTurn == null || widget.currentTurn! < expiry;
 
   bool _incoming(DiplomaticMessageView message) =>
-      message.toPlayerId == widget.actorPlayerId &&
-      message.awaitingResponse &&
-      message.response == null &&
-      _active(message.expiresOnTurn);
+      message.canReply(widget.actorPlayerId, widget.currentTurn);
 
   Iterable<DiplomaticMessageView> get _messages => widget.view.messages.where(
     (message) => _between(message.fromPlayerId, message.toPlayerId),

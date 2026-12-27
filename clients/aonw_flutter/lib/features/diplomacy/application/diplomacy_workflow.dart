@@ -123,6 +123,7 @@ GameSessionReady? _executable(
   }
   final view = state.recipient.diplomacy;
   final actor = state.recipient.actorPlayerId;
+  final turn = state.recipient.turn;
   final valid = switch (action) {
     DeclareWarActionView(:final targetPlayerId) ||
     SendGoldGiftActionView(:final targetPlayerId) ||
@@ -134,13 +135,11 @@ GameSessionReady? _executable(
     ) => view.relationWith(targetPlayerId) != null,
     RespondDiplomaticProposalActionView(:final proposalId) =>
       view.proposals.any(
-        (proposal) => proposal.id == proposalId && proposal.toPlayerId == actor,
+        (proposal) =>
+            proposal.id == proposalId && proposal.canReply(actor, turn),
       ),
     RespondDiplomaticMessageActionView(:final messageId) => view.messages.any(
-      (message) =>
-          message.id == messageId &&
-          message.toPlayerId == actor &&
-          message.awaitingResponse,
+      (message) => message.id == messageId && message.canReply(actor, turn),
     ),
   };
   return valid ? state : null;

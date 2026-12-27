@@ -4056,8 +4056,26 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
-  String diplomacyPayment(int gold) {
-    return 'Gold payment: $gold';
+  String get diplomacyNeutralReply => 'Neutral';
+
+  @override
+  String diplomacyReplyEffect(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'truce':
+          'A temporary truce begins. Both sides cancel planned attacks against each other.',
+      'friendship':
+          'Relations become friendly. Both sides cancel planned attacks against each other.',
+      'decline': 'Relations worsen. No gold changes hands.',
+      'conciliatory': 'Relations improve markedly.',
+      'neutral': 'Relations improve slightly.',
+      'evasive': 'Relations worsen.',
+      'aggressive': 'Relations worsen sharply.',
+      'withdrawal':
+          'A conciliatory reply promises to keep all your units more than 2 tiles from their cities. Breaking the promise harms relations.',
+      'later': 'You can reply in Diplomacy until the deadline.',
+      'other': '',
+    });
+    return '$_temp0';
   }
 
   @override
