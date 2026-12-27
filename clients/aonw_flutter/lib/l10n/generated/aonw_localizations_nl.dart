@@ -4320,6 +4320,23 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get empireCommitments => 'Verplichtingen';
 
   @override
+  String get turnRouteRiskTitle => 'Routes in gevaar';
+
+  @override
+  String get turnRouteRiskHelp =>
+      'Een geplande stop kan een eenheid binnen vijandelijk bereik brengen of een belofte tot terugtrekking in gevaar brengen. Selecteer een eenheid om de route op de kaart te bekijken.';
+
+  @override
+  String turnRouteRiskStop(String city, int turn, int due) {
+    return '$city · geplande stop in beurt $turn · terugtrekken uiterlijk in beurt $due';
+  }
+
+  @override
+  String turnRouteRiskDestination(String city, int turn, int due) {
+    return '$city · aankomst op de bestemming in beurt $turn · terugtrekken uiterlijk in beurt $due';
+  }
+
+  @override
   String get endTurnWithdrawalHelp =>
       'Houd je eenheden meer dan 2 tegels van deze steden verwijderd om de betrekkingen te beschermen. Selecteer een eenheid om deze op de kaart te zien.';
 

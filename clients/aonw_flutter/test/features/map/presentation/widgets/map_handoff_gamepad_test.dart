@@ -4,9 +4,50 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamepads/gamepads.dart';
 
+import '../../../../support/map_target_feedback_test_fixture.dart';
+import '../../../../support/map_test_fixture.dart';
+import '../../../../support/stored_route_test_fixture.dart';
 import 'map_handoff_gamepad_fixture.dart';
+import 'map_withdrawal_fixture.dart';
 
 void main() {
+  testWidgets(
+    'a private route warning waits for the next player to accept control',
+    (tester) async {
+      final h = await HandoffGamepadHarness.mount(tester);
+      final scene = storedRouteScene(owner: 'player-2', length: 3);
+      final recipient = targetFeedbackPlayer(
+        scene.player,
+        actorPlayerId: 'player-2',
+        stamp: testSessionStamp(revision: 1),
+      );
+      h.session.handoffPlayers['player-2'] = promisedWithdrawal(
+        recipient,
+        partner: 'player-1',
+      );
+      final alert = find.byKey(const ValueKey('turn-route-risks'));
+      await h.handoff(tester);
+      expect(h.ready.recipient.actorPlayerId, 'player-2');
+      expect(h.ready.localHandoff.blocksGameplay, isTrue);
+      expect(alert, findsNothing);
+      await h.press(tester, GamepadButton.a, hold: true);
+      await tester.pump(const Duration(milliseconds: 600));
+      h.setButton(GamepadButton.a, 0);
+      await tester.pumpAndSettle();
+      expect(h.ready.localHandoff.blocksGameplay, isFalse);
+      expect(alert, findsOneWidget);
+      expect(
+        find.descendant(of: alert, matching: find.textContaining('Vienna')),
+        findsOneWidget,
+      );
+      await h.press(tester, GamepadButton.b);
+      await tester.pumpAndSettle();
+      expect(alert, findsNothing);
+      expect(h.session.endTurnCalls, 1);
+      expect(h.ready.interaction.selectedUnitId, isNull);
+    },
+  );
+
   testWidgets('handoff captures controller input until a fresh confirmation', (
     tester,
   ) async {

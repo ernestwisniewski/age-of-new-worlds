@@ -4214,6 +4214,23 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String get empireCommitments => 'Commitments';
 
   @override
+  String get turnRouteRiskTitle => 'Routes at risk';
+
+  @override
+  String get turnRouteRiskHelp =>
+      'A planned stop could put a unit in enemy range or break a withdrawal promise. Select a unit to review its route on the map.';
+
+  @override
+  String turnRouteRiskStop(String city, int turn, int due) {
+    return '$city · planned stop on turn $turn · withdrawal due on turn $due';
+  }
+
+  @override
+  String turnRouteRiskDestination(String city, int turn, int due) {
+    return '$city · destination on turn $turn · withdrawal due on turn $due';
+  }
+
+  @override
   String get endTurnWithdrawalHelp =>
       'Keep units more than 2 tiles from these cities to avoid harming relations. Select a unit to locate it on the map.';
 

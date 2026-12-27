@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:aonw_flutter/design_system/widgets/aonw_button.dart';
+import 'package:aonw_flutter/features/map/application/game_session_capabilities.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/application/movement_session_port.dart';
 import 'package:aonw_flutter/features/map/presentation/input/map_gamepad_input.dart';
@@ -15,6 +16,8 @@ import 'package:aonw_flutter/features/settings/presentation/client_settings_cont
 import 'package:aonw_flutter/features/settings/presentation/client_settings_scope.dart';
 import 'package:aonw_flutter/features/turns/application/turn_session_port.dart';
 import 'package:aonw_flutter/features/turns/read_model/pending_turn_actions_view.dart';
+import 'package:aonw_flutter/features/turns/read_model/turn_activity_view.dart';
+import 'package:aonw_flutter/features/turns/read_model/turn_command_view.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -23,9 +26,11 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../support/localized_test_app.dart';
 import '../../../../support/map_target_feedback_test_fixture.dart';
 import '../../../../support/map_test_fixture.dart';
+import '../../../../support/stored_route_test_fixture.dart';
 import '../../../../support/test_map_input_source.dart';
 import 'map_withdrawal_fixture.dart';
 
+part 'map_turn_route_risk_checks.dart';
 part 'map_withdrawal_preview_checks.dart';
 part 'map_withdrawal_route_checks.dart';
 
@@ -49,6 +54,7 @@ void main() {
     }
   });
 
+  _turnRouteRiskChecks();
   _withdrawalPreviewChecks();
   _withdrawalRouteChecks();
 
@@ -330,14 +336,21 @@ void main() {
 }
 
 final class _Harness {
-  _Harness(this.session, this.movement);
+  _Harness(this.session, this.movement, this.readOnly);
 
   final FakeGameSession session;
   final MovementSessionPort? movement;
+  final bool readOnly;
   final input = TestMapInputSource();
   final game = AonwFlameGame();
+  late final capabilities = testGameSessionCapabilities(
+    session,
+    movement: movement,
+  );
   late final controller = MapPresentationController(
-    capabilities: testGameSessionCapabilities(session, movement: movement),
+    capabilities: readOnly
+        ? capabilities.forViewer(map: session)
+        : capabilities,
   );
   GameSessionReady get ready => controller.state as GameSessionReady;
 
@@ -357,8 +370,14 @@ final class _Harness {
     int due = 9,
     MediaQueryData? display,
     MovementSessionPort? movement,
+    FakeGameSession? session,
+    bool readOnly = false,
   }) async {
-    final h = _Harness(_session(pending, hidden, due), movement);
+    final h = _Harness(
+      session ?? _session(pending, hidden, due),
+      movement,
+      readOnly,
+    );
     addTearDown(h.controller.dispose);
     addTearDown(h.input.close);
     final settings = ClientSettingsController.ephemeral();

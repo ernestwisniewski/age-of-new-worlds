@@ -1,13 +1,59 @@
 part of 'map_screen.dart';
 
-final class _TurnReview {
-  const _TurnReview(this.player, this.risks);
+sealed class _TurnReview {
+  const _TurnReview(this.player, this.session);
 
   final PlayerMapView player;
+  final Object session;
+}
+
+final class _EndTurnReview extends _TurnReview {
+  const _EndTurnReview(super.player, super.session, this.risks);
+
   final List<EndTurnWithdrawal> risks;
 }
 
+final class _RouteReview extends _TurnReview {
+  const _RouteReview(super.player, super.session, this.risks);
+
+  final List<TurnRouteRisk> risks;
+}
+
 extension _MapScreenTurnReview on _MapScreenState {
+  Object get _turnSession =>
+      widget.controller.clientSessionIdentity?.instance ?? widget.controller;
+
+  // Run after handoff and playback, before automatic navigation can select
+  // a different unit or submit an otherwise empty turn.
+  bool _reviewPlannedRoutes() {
+    final state = widget.controller.state;
+    if (state is! GameSessionReady || !_canInspectRoutes(state)) return true;
+    final player = state.recipient;
+    final session = _turnSession;
+    final scope = (
+      session,
+      player.actorPlayerId,
+      player.turn,
+      player.stamp.revision,
+    );
+    if (_routeReviewPause == scope) return true;
+    final risks = _routeMonitor.review(player, session: session);
+    if (risks.isEmpty) return false;
+
+    // Dismissal and focusing a unit are local actions. Wait for a new
+    // authoritative revision or a manual turn action before advancing.
+    _routeReviewPause = scope;
+    _showTurnReview(_RouteReview(player, session, risks));
+    return true;
+  }
+
+  bool _canInspectRoutes(GameSessionReady state) =>
+      !state.diplomacy.commandPending &&
+      !state.research.commandPending &&
+      !state.interaction.selectionCommandPending &&
+      !state.interaction.researchFocused &&
+      state.interaction.production?.overlayOpen != true;
+
   void _requestManualEnd() => _reviewBeforeEnd(automatic: false);
 
   void _requestAutomaticEnd() => _reviewBeforeEnd(automatic: true);
@@ -37,7 +83,7 @@ extension _MapScreenTurnReview on _MapScreenState {
     );
     if (automatic && scope == _reviewedTurn) return;
     _reviewedTurn = scope;
-    _showTurnReview(_TurnReview(player, risks));
+    _showTurnReview(_EndTurnReview(player, _turnSession, risks));
   }
 
   void _validateTurnReview(GameSessionState state) {
@@ -52,7 +98,13 @@ extension _MapScreenTurnReview on _MapScreenState {
   bool _isCurrentReview(_TurnReview review, GameSessionState state) =>
       state is GameSessionReady &&
       identical(review.player, state.recipient) &&
-      _canReview(state);
+      identical(review.session, _turnSession) &&
+      _canReview(state) &&
+      switch (review) {
+        _RouteReview() => _canInspectRoutes(state),
+        _EndTurnReview() =>
+          state.recipient.turnView.canEndTurn && _stillEmpty(state),
+      };
 
   bool _canReview(GameSessionReady state) =>
       widget.interactionEnabled &&
@@ -61,8 +113,7 @@ extension _MapScreenTurnReview on _MapScreenState {
       !state.localHandoff.blocksGameplay &&
       !state.localAiTurn.blocksGameplay &&
       !state.turnAction.inFlight &&
-      state.recipient.turnView.canEndTurn &&
-      _stillEmpty(state);
+      state.commandFrame == null;
 
   bool _stillEmpty(GameSessionReady state) {
     final work = state.turnAction.pendingWork.view;
@@ -75,14 +126,21 @@ extension _MapScreenTurnReview on _MapScreenState {
 
   Widget? _reviewDialog() {
     final review = _turnReview;
-    if (review == null) return null;
-    return EndTurnWithdrawalDialog(
-      turn: review.player.turn,
-      risks: review.risks,
-      onCancel: () => _resolveReview(review),
-      onConfirm: () => _resolveReview(review, confirm: true),
-      onUnit: (id) => _resolveReview(review, unitId: id),
-    );
+    return switch (review) {
+      null => null,
+      _RouteReview() => TurnRouteRiskDialog(
+        risks: review.risks,
+        onClose: () => _resolveReview(review),
+        onUnit: (id) => _resolveReview(review, unitId: id),
+      ),
+      _EndTurnReview() => EndTurnWithdrawalDialog(
+        turn: review.player.turn,
+        risks: review.risks,
+        onCancel: () => _resolveReview(review),
+        onConfirm: () => _resolveReview(review, confirm: true),
+        onUnit: (id) => _resolveReview(review, unitId: id),
+      ),
+    };
   }
 
   void _resolveReview(
@@ -97,7 +155,7 @@ extension _MapScreenTurnReview on _MapScreenState {
     final controller = widget.controller;
     final state = controller.state;
     if (!_isCurrentReview(review, state)) return;
-    if (confirm) {
+    if (confirm && review is _EndTurnReview) {
       controller.endTurn();
     } else if (unitId != null && state is GameSessionReady) {
       _visitTurnUnit(state, unitId);

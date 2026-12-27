@@ -3961,6 +3961,30 @@ abstract class AonwLocalizations {
   /// **'Commitments'**
   String get empireCommitments;
 
+  /// No description provided for @turnRouteRiskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Routes at risk'**
+  String get turnRouteRiskTitle;
+
+  /// No description provided for @turnRouteRiskHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A planned stop could put a unit in enemy range or break a withdrawal promise. Select a unit to review its route on the map.'**
+  String get turnRouteRiskHelp;
+
+  /// No description provided for @turnRouteRiskStop.
+  ///
+  /// In en, this message translates to:
+  /// **'{city} · planned stop on turn {turn} · withdrawal due on turn {due}'**
+  String turnRouteRiskStop(String city, int turn, int due);
+
+  /// No description provided for @turnRouteRiskDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'{city} · destination on turn {turn} · withdrawal due on turn {due}'**
+  String turnRouteRiskDestination(String city, int turn, int due);
+
   /// No description provided for @endTurnWithdrawalHelp.
   ///
   /// In en, this message translates to:

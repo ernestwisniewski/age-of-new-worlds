@@ -4237,6 +4237,23 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String get empireCommitments => 'Zobowiązania';
 
   @override
+  String get turnRouteRiskTitle => 'Zagrożone trasy';
+
+  @override
+  String get turnRouteRiskHelp =>
+      'Postój może narazić jednostkę na atak lub naruszyć obietnicę wycofania. Wybierz jednostkę, aby sprawdzić jej trasę na mapie.';
+
+  @override
+  String turnRouteRiskStop(String city, int turn, int due) {
+    return '$city · planowany postój w turze $turn · termin wycofania w turze $due';
+  }
+
+  @override
+  String turnRouteRiskDestination(String city, int turn, int due) {
+    return '$city · dotarcie do celu w turze $turn · termin wycofania w turze $due';
+  }
+
+  @override
   String get endTurnWithdrawalHelp =>
       'Trzymaj jednostki dalej niż 2 pola od tych miast, aby nie pogorszyć relacji. Wybierz jednostkę, aby pokazać ją na mapie.';
 

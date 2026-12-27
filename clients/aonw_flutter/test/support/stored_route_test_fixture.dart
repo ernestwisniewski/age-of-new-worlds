@@ -8,12 +8,13 @@ import 'map_test_fixture.dart';
 MapScene storedRouteScene({
   bool merchant = false,
   int current = 0,
+  int length = 8,
   String owner = 'preview-player',
   List<int>? turns,
   List<int> roads = const [],
 }) {
   final steps = [
-    for (var index = 0; index < 8; index++)
+    for (var index = 0; index < length; index++)
       MovementStepView(
         coordinate: (col: index + 2, row: 2),
         enterCostUnits: index == 0 ? 0 : 8,

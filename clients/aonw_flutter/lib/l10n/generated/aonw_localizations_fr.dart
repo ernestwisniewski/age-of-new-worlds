@@ -4343,6 +4343,23 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String get empireCommitments => 'Engagements';
 
   @override
+  String get turnRouteRiskTitle => 'Itinéraires à risque';
+
+  @override
+  String get turnRouteRiskHelp =>
+      'Un arrêt prévu pourrait exposer une unité à une attaque ou compromettre une promesse de retrait. Sélectionnez une unité pour vérifier son itinéraire sur la carte.';
+
+  @override
+  String turnRouteRiskStop(String city, int turn, int due) {
+    return '$city · arrêt prévu au tour $turn · retrait au plus tard au tour $due';
+  }
+
+  @override
+  String turnRouteRiskDestination(String city, int turn, int due) {
+    return '$city · arrivée à destination au tour $turn · retrait au plus tard au tour $due';
+  }
+
+  @override
   String get endTurnWithdrawalHelp =>
       'Gardez vos unités à plus de 2 cases de ces villes pour préserver vos relations. Sélectionnez une unité pour la voir sur la carte.';
 

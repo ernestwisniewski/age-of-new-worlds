@@ -36,6 +36,8 @@ import '../../../turns/presentation/end_turn_withdrawal_dialog.dart';
 import '../../../turns/presentation/end_turn_withdrawals.dart';
 import '../../../turns/presentation/turn_banner.dart';
 import '../../../turns/presentation/turn_hud.dart';
+import '../../../turns/presentation/turn_route_monitor.dart';
+import '../../../turns/presentation/turn_route_risk_dialog.dart';
 import '../../../turns/read_model/pending_turn_actions_view.dart';
 import '../../../workers/read_model/worker_view.dart';
 import '../../application/game_session_state.dart';
@@ -151,6 +153,8 @@ final class _MapScreenState extends State<MapScreen>
   MapGamepadFrameController _gamepadFrames = MapGamepadFrameController();
   Duration? _lastGamepadElapsed;
   AonwLocalizations? _localizations;
+  final _routeMonitor = TurnRouteMonitor();
+  Object? _routeReviewPause;
   _TurnReview? _turnReview;
   Object? _reviewedTurn;
   final _automaticFlow = AutomaticTurnFlow();

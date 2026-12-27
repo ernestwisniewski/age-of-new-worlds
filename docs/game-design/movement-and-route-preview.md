@@ -67,6 +67,29 @@ more time to spare, fewer turns and lower cost. The panel flags the first
 exposed stop separately. The suggestion reflects current visibility and
 orders. Select it to recenter the map, then confirm or cancel the move.
 
+## Checking orders at the start of a turn
+
+At the start of each playable turn the Flutter client checks the remaining
+stops on queued marches and merchant routes. It uses the engine's stored
+schedule and current visibility. It skips past steps, the unit's current
+position and tiles crossed without stopping.
+
+**Routes at risk** lists a unit when a visible enemy can attack a planned
+stop, a stop leaves no time to spare before a withdrawal deadline, or
+the destination lies inside a promised area. The destination matters even
+when arrival is early because the unit can stay there. Each row shows the
+relevant turn and any affected city and deadline.
+
+Select a unit to inspect its route on the map or close the list to keep
+playing. Both actions preserve the orders and pause automatic navigation
+until the game state advances. The end-turn review still checks urgent
+promises when you explicitly finish the turn.
+
+The first check after loading a game includes existing risks. Later checks
+report new or worsening risks and skip unchanged warnings. In hot-seat
+games the client keeps a separate history for each player and waits until
+the next player accepts control before showing the list.
+
 ## Drawing a route
 
 The [query](../multiplayer-protocol.md#movement-and-attack-queries) returns
