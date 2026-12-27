@@ -56,4 +56,5 @@ enum CityEconomySourceKindView {
   wonderProductionBonus,
   populationUpkeep,
   wealthProject,
+  roadConnection,
 }

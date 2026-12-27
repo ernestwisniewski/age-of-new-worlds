@@ -7,9 +7,9 @@
 
 /// Durable behavior identity shared by local archives and server replay.
 ///
-/// Behavior 7 preserves qualifying victory streaks across sequential turn handoffs.
+/// Behavior 8 adds intercity road income, supply and wartime blockades.
 pub const ENGINE_BEHAVIOR_FINGERPRINT: &str =
-    concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-7");
+    concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-8");
 
 mod application;
 mod artifact;
@@ -28,6 +28,7 @@ mod outcome;
 mod pending_turn_actions;
 mod production;
 mod research;
+pub mod road_network;
 mod state_digest;
 mod technology_unlock;
 mod turn_kernel;
@@ -93,11 +94,12 @@ pub use economy::{
     CityCohesionDetails, CityEconomyDetails, CityEconomyProject, CityEconomySource,
     CityEconomySourceKind, CityGoldIncomeSource, CityGrowthDetails, CityScienceDetails,
     CityYieldBreakdown, CityYieldContribution, CityYieldContributionKind, CityYieldQuery,
-    EconomyForecast, EconomyForecastQuery, EconomyQueryError, StabilityBreakdown,
-    StrategicResourceAllocation, StrategicResourceBalance, StrategicResourceDeposit,
-    StrategicResourceInventory, StrategicResourceProjection, StrategicResourceProjectionQuery,
-    StrategicResourceSource, UnitUpkeepBreakdown, UnitUpkeepSource, WealthProjectGoldIncomeSource,
-    YieldValue, strategic_resource_inventory, strategic_resource_shortages,
+    EconomyForecast, EconomyForecastQuery, EconomyQueryError, ROAD_GOLD_PER_CITY,
+    ROAD_SUPPLY_PER_CITY, StabilityBreakdown, StrategicResourceAllocation,
+    StrategicResourceBalance, StrategicResourceDeposit, StrategicResourceInventory,
+    StrategicResourceProjection, StrategicResourceProjectionQuery, StrategicResourceSource,
+    UnitUpkeepBreakdown, UnitUpkeepSource, WealthProjectGoldIncomeSource, YieldValue,
+    strategic_resource_inventory, strategic_resource_shortages,
 };
 pub use empire::{
     EmpireCitySummary, EmpireOverview, EmpireOverviewQuery, EmpireQueryError, EmpireStatistics,

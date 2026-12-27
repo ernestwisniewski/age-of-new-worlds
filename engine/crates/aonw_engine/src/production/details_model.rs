@@ -70,7 +70,7 @@ pub struct ProductionCityOutput {
     pub food_deposit: i64,
     /// Passive production after stability and empire multipliers.
     pub production: i64,
-    /// Passive gold after technology, empire and stability multipliers.
+    /// Passive gold after percentage adjustments and road income.
     pub gold: i64,
     /// Passive science after building diminishing returns and the city cap.
     pub science: i64,

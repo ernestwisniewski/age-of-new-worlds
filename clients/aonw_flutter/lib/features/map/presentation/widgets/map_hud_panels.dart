@@ -28,6 +28,7 @@ import '../../../resources/presentation/resource_overlay.dart';
 import '../../../resources/presentation/resource_strip.dart';
 import '../../../turns/read_model/pending_turn_actions_view.dart';
 import '../../../turns/read_model/recipient_turn_view.dart';
+import '../../../workers/read_model/worker_view.dart';
 import '../../application/game_session_state.dart';
 import '../../application/network_game_session_port.dart';
 import '../../read_model/map_scene.dart';

@@ -1680,6 +1680,7 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'wonderProductionBonus': 'Wonder production bonus',
       'populationUpkeep': 'Population upkeep',
       'wealthProject': 'Wealth project',
+      'roadConnection': 'Road connection',
       'other': '—',
     });
     return '$_temp0';
@@ -4654,6 +4655,31 @@ class AonwLocalizationsEn extends AonwLocalizations {
 
   @override
   String get empireGoldSources => 'Income and expenses';
+
+  @override
+  String get empireRoadNetwork => 'Road network';
+
+  @override
+  String empireRoadBenefit(int gold, int supply) {
+    return '+$gold gold/turn · +$supply supply';
+  }
+
+  @override
+  String get empireRoadIsolated => 'No connection';
+
+  @override
+  String empireRoadBlockades(int count) {
+    return 'Blockades · $count';
+  }
+
+  @override
+  String empireRoadFocus(int col, int row) {
+    return 'Show blockade at $col, $row';
+  }
+
+  @override
+  String get empireRoadLegend =>
+      'Link your cities with your own roads. Gold lines mark the network. Red bars mark roads blocked by enemy troops. Each city earns one bonus. Supply is shown before the map limit.';
 
   @override
   String get empireGoldBalance => 'Gold per turn';

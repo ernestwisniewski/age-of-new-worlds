@@ -277,11 +277,14 @@ final class AonwOwnedCityDetails {
     this.productionQueue,
     this.productionOverflow = 0,
     this.specialization,
+    this.roadConnection,
   });
 
   factory AonwOwnedCityDetails.fromJson(Object? source) {
     final value = readObject(source, 'owned city details');
-    requireKeys(value, const {
+    final connected = value.containsKey('roadConnection');
+    requireKeys(value, {
+      if (connected) 'roadConnection',
       'population',
       'storedFood',
       'maxHexes',
@@ -295,6 +298,9 @@ final class AonwOwnedCityDetails {
       'preferredExpansionHex',
     }, 'owned city details');
     return AonwOwnedCityDetails(
+      roadConnection: connected
+          ? _roadConnection(value['roadConnection'])
+          : null,
       population: readInt(value['population'], 'city population'),
       storedFood: readUnsigned(value['storedFood'], 'stored city food'),
       maxHexes: readUnsigned(value['maxHexes'], 'city territory capacity'),
@@ -329,6 +335,15 @@ final class AonwOwnedCityDetails {
     );
   }
 
+  static ({int gold, int supply}) _roadConnection(Object? source) {
+    final value = readObject(source, 'road connection');
+    requireKeys(value, const {'gold', 'supply'}, 'road connection');
+    return (
+      gold: readUnsigned(value['gold'], 'road gold'),
+      supply: readUnsigned(value['supply'], 'road supply'),
+    );
+  }
+
   final int population;
   final int storedFood;
   final int maxHexes;
@@ -338,6 +353,7 @@ final class AonwOwnedCityDetails {
   final List<AonwWonderType> wonders;
   final AonwCityProductionQueue? productionQueue;
   final int productionOverflow;
+  final ({int gold, int supply})? roadConnection;
   final AonwCitySpecialization? specialization;
   final AonwCoordinate? preferredExpansionHex;
 }

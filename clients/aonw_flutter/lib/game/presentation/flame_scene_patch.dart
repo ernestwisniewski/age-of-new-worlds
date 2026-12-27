@@ -97,7 +97,7 @@ final class FlameScenePatch {
       ],
       roadUpserts: [
         for (final road in next.player.roads)
-          if (!_sameRoad(previousRoads[road.coordinate], road)) road,
+          if (!_sameFlameRoad(previousRoads[road.coordinate], road)) road,
       ],
       removedRoadCoordinates: [
         for (final road in previous.player.roads)
@@ -320,9 +320,6 @@ final class FlameScenePatch {
   static bool _sameCity(CityView? left, CityView right) =>
       sameFlameCity(left, right);
 
-  static bool _sameRoad(RoadView? left, RoadView right) =>
-      left != null && left.condition == right.condition;
-
   static bool _sameArtifact(WorldArtifactView? left, WorldArtifactView right) =>
       left != null &&
       left.id == right.id &&
@@ -420,6 +417,11 @@ bool _sameFlameArmy(
   }
   return true;
 }
+
+bool _sameFlameRoad(RoadView? left, RoadView right) =>
+    left != null &&
+    left.condition == right.condition &&
+    left.network == right.network;
 
 bool _sameFlameImprovement(
   FieldImprovementView? left,

@@ -1,6 +1,7 @@
 use aonw_domain::{CityProjectType, GameState};
 
 use super::{CityEconomyDetails, CityGrowthDetails, CityYieldQuery, EconomyQueryError, YieldValue};
+use crate::road_network::RoadNetwork;
 use crate::{CommandRejectionCode, EngineContext, GameEngine};
 
 impl GameEngine {
@@ -14,6 +15,16 @@ impl GameEngine {
         state: &GameState,
         context: EngineContext<'_>,
         query: CityYieldQuery<'_>,
+    ) -> Result<CityEconomyDetails, EconomyQueryError> {
+        let roads = RoadNetwork::for_player(state, context.actor_player_id(), context.ruleset());
+        Self::city_economy_with_roads(state, context, query, &roads)
+    }
+
+    pub(crate) fn city_economy_with_roads(
+        state: &GameState,
+        context: EngineContext<'_>,
+        query: CityYieldQuery<'_>,
+        roads: &RoadNetwork,
     ) -> Result<CityEconomyDetails, EconomyQueryError> {
         let tiles = super::query_city_yield(state, context, query)?;
         let city = state
@@ -33,14 +44,15 @@ impl GameEngine {
         let project_science = project
             .filter(|value| value.kind == CityProjectType::Research)
             .map_or(0, |value| value.output);
-        let gold = output
-            .gold
+        let city_gold = output.gold(city, roads).map_err(invalid)?;
+        let gold = city_gold
             .checked_add(project_gold)
             .ok_or(EconomyQueryError::ArithmeticOverflow)?;
         let sources = super::city_details_rows::sources(
             &tiles,
             &calculation,
             city.buildings().len(),
+            city_gold,
             project_gold,
         )?;
         Ok(CityEconomyDetails {

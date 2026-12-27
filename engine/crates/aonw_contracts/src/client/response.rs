@@ -63,7 +63,7 @@ mod worker;
 pub use artifact::{PlayerArtifactLocationViewDto, PlayerArtifactViewDto};
 pub use city::{
     CityExpansionCandidateDto, CityFoundingDraftViewDto, CityOriginViewDto,
-    OwnedCityDetailsViewDto, PlayerCityViewDto,
+    OwnedCityDetailsViewDto, PlayerCityViewDto, RoadConnectionDto,
 };
 pub use diplomacy::{
     PlayerDiplomacyViewDto, PlayerDiplomaticMessageViewDto, PlayerDiplomaticProposalViewDto,
@@ -102,9 +102,10 @@ pub use victory::{
     MapObjectiveStatusDto, PlayerVictoryViewDto,
 };
 pub use worker::{
-    BlockedWorkerImprovementDto, FieldImprovementViewDto, RoadViewDto, WorkerAutomationActionDto,
-    WorkerAutomationMetricsDto, WorkerAutomationOptionDto, WorkerImprovementBlockerDto,
-    WorkerImprovementOptionDto, WorkerJobCompletionDto, WorkerJobViewDto,
+    BlockedWorkerImprovementDto, FieldImprovementViewDto, RoadNetworkStatusDto, RoadViewDto,
+    WorkerAutomationActionDto, WorkerAutomationMetricsDto, WorkerAutomationOptionDto,
+    WorkerImprovementBlockerDto, WorkerImprovementOptionDto, WorkerJobCompletionDto,
+    WorkerJobViewDto,
 };
 
 /// One current client protocol response.

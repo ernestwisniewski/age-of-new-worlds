@@ -4,11 +4,13 @@ import 'package:intl/intl.dart';
 import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
+import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/empire_overview_view.dart';
 import 'empire_entity_rows.dart';
 import 'empire_gold_balance.dart';
 import 'empire_gold_sources.dart';
+import 'empire_road_network.dart';
 
 /// Keep each city as a separate child of the browser's lazy scroll view.
 List<Widget> empireEconomyItems(
@@ -17,6 +19,7 @@ List<Widget> empireEconomyItems(
   required List<EmpireCitySummaryView> cities,
   required ValueChanged<String> onCity,
   required ValueChanged<String>? onProduction,
+  required ValueChanged<MapHexCoordinate>? onRoad,
 }) {
   final l10n = context.aonwL10n;
   final review = _citiesToReview(cities);
@@ -27,6 +30,13 @@ List<Widget> empireEconomyItems(
     EmpireGoldBalance(player: player),
     const SizedBox(height: AonwSpacing.sm),
     EmpireGoldSources(player: player, onCity: onCity),
+    if (player.roads.any((road) => road.network != null) ||
+        player.cities.any(
+          (city) => city.ownedDetails?.roadConnection != null,
+        )) ...[
+      const SizedBox(height: AonwSpacing.sm),
+      EmpireRoadNetwork(player: player, onCity: onCity, onRoad: onRoad),
+    ],
     const SizedBox(height: AonwSpacing.lg),
     Row(
       children: [

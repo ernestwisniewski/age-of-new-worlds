@@ -14,6 +14,7 @@ use super::supply::unit_supply_budget;
 use super::support::{controlled_city, invalid, technology_for, validate_revision};
 use super::yield_rules::ProductionRates;
 use super::{ProductionAvailability, ProductionError, ProductionOption};
+use crate::road_network::RoadNetwork;
 use crate::{EngineContext, GameEngine};
 
 impl GameEngine {
@@ -91,7 +92,8 @@ fn building_details(
     city: &City,
     definition: BuildingProductionDefinition,
 ) -> Result<BuildingProductionDetails, ProductionError> {
-    let current = city_output(state, context, city)?;
+    let roads = RoadNetwork::for_player(state, city.owner_player_id(), context.ruleset());
+    let current = city_output(state, context, city, &roads)?;
     let completed = if city.buildings().contains(&definition.building()) {
         current
     } else {
@@ -101,7 +103,7 @@ fn building_details(
                 definition.max_controlled_hexes_delta(),
             )
             .map_err(|error| invalid(error.to_string()))?;
-        city_output(state, context, &completed_city)?
+        city_output(state, context, &completed_city, &roads)?
     };
     let river_count = crate::economy::city_river_hex_count(context, city);
     let river_applications =
@@ -125,6 +127,7 @@ fn city_output(
     state: &GameState,
     context: EngineContext<'_>,
     city: &City,
+    roads: &RoadNetwork,
 ) -> Result<ProductionCityOutput, ProductionError> {
     let output = crate::economy::city_turn_output(state, context, city)
         .map_err(|error| invalid(error.to_string()))?;
@@ -132,7 +135,9 @@ fn city_output(
         gross_yield: output.gross_yield,
         food_deposit: output.food_deposit,
         production: output.production,
-        gold: output.gold,
+        gold: output
+            .gold(city, roads)
+            .map_err(|error| invalid(error.to_string()))?,
         science: crate::research::passive_city_science(state, context, city)
             .map_err(|error| invalid(error.to_string()))?,
         max_controlled_hexes: crate::city::territory_capacity(state, context, city)

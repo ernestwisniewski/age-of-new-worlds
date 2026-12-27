@@ -91,6 +91,7 @@ pub(super) fn project_roads(session: &Session) -> Vec<RoadViewDto> {
                 || state.fog_of_war().visibility(actor, road.coordinate()) != FogVisibility::Hidden
         })
         .map(|road| RoadViewDto {
+            network: None,
             coordinate: CoordinateDto {
                 col: road.coordinate().col(),
                 row: road.coordinate().row(),

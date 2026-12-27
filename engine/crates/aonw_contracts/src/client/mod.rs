@@ -41,17 +41,17 @@ pub use response::{
     ProductionCityOutputDto, ProductionForecastDto, ProductionOptionDto, ProductionRequirementDto,
     ProductionRequirementStatusDto, ProductionRushQuoteDto, ProductionTargetEffectsDto,
     QueuedRouteViewDto, QueuedUnitMoveDto, ReachableTileViewDto, ResearchOptionDto,
-    ResearchRecommendationDto, ResearchRecommendationReasonDto, RoadViewDto,
-    ScienceYieldBreakdownDto, ScienceYieldSourceDto, ScienceYieldSourceKindDto,
-    StabilityBreakdownDto, StrategicResourceAllocationDto, StrategicResourceAmountDto,
-    StrategicResourceBalanceDto, StrategicResourceDepositDto, StrategicResourceInventoryDto,
-    StrategicResourceSourceDto, TechnologyAvailabilityDto, TechnologyBoostConditionDto,
-    TechnologyBoostDto, TechnologyEffectDto, TechnologyEraDto, TechnologyUnlockDto,
-    UnitAttackOptionsDto, UnitAttackTargetDto, UnitMovementExecutionDto, UnitProductionDetailsDto,
-    UnitProductionOptionDto, UnitUpkeepBreakdownDto, UnitUpkeepSourceDto, UnitWorkStateDto,
-    WonderProductionDetailsDto, WorkerAutomationActionDto, WorkerAutomationMetricsDto,
-    WorkerAutomationOptionDto, WorkerImprovementBlockerDto, WorkerImprovementOptionDto,
-    WorkerJobCompletionDto, WorkerJobViewDto, YieldValueDto,
+    ResearchRecommendationDto, ResearchRecommendationReasonDto, RoadConnectionDto,
+    RoadNetworkStatusDto, RoadViewDto, ScienceYieldBreakdownDto, ScienceYieldSourceDto,
+    ScienceYieldSourceKindDto, StabilityBreakdownDto, StrategicResourceAllocationDto,
+    StrategicResourceAmountDto, StrategicResourceBalanceDto, StrategicResourceDepositDto,
+    StrategicResourceInventoryDto, StrategicResourceSourceDto, TechnologyAvailabilityDto,
+    TechnologyBoostConditionDto, TechnologyBoostDto, TechnologyEffectDto, TechnologyEraDto,
+    TechnologyUnlockDto, UnitAttackOptionsDto, UnitAttackTargetDto, UnitMovementExecutionDto,
+    UnitProductionDetailsDto, UnitProductionOptionDto, UnitUpkeepBreakdownDto, UnitUpkeepSourceDto,
+    UnitWorkStateDto, WonderProductionDetailsDto, WorkerAutomationActionDto,
+    WorkerAutomationMetricsDto, WorkerAutomationOptionDto, WorkerImprovementBlockerDto,
+    WorkerImprovementOptionDto, WorkerJobCompletionDto, WorkerJobViewDto, YieldValueDto,
 };
 pub use response::{
     CityCohesionDetailsDto, CityEconomyDetailsDto, CityEconomyProjectDto, CityEconomySourceDto,
@@ -59,7 +59,7 @@ pub use response::{
 };
 
 /// The only client protocol version accepted by this build.
-pub const CLIENT_API_VERSION: u16 = 55;
+pub const CLIENT_API_VERSION: u16 = 56;
 pub use response::ResourceExchangeOfferDto;
 
 /// Largest command series carried by one observed AI response.

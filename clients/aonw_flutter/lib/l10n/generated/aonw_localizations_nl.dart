@@ -1707,6 +1707,7 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'wonderProductionBonus': 'Productiebonus door wonderen',
       'populationUpkeep': 'Bevolkingsonderhoud',
       'wealthProject': 'Welvaartsproject',
+      'roadConnection': 'Wegverbinding',
       'other': '—',
     });
     return '$_temp0';
@@ -4762,6 +4763,31 @@ class AonwLocalizationsNl extends AonwLocalizations {
 
   @override
   String get empireGoldSources => 'Inkomsten en uitgaven';
+
+  @override
+  String get empireRoadNetwork => 'Wegennet';
+
+  @override
+  String empireRoadBenefit(int gold, int supply) {
+    return '+$gold goud/beurt · +$supply bevoorrading';
+  }
+
+  @override
+  String get empireRoadIsolated => 'Geen verbinding';
+
+  @override
+  String empireRoadBlockades(int count) {
+    return 'Blokkades · $count';
+  }
+
+  @override
+  String empireRoadFocus(int col, int row) {
+    return 'Toon blokkade op $col, $row';
+  }
+
+  @override
+  String get empireRoadLegend =>
+      'Verbind je steden met je eigen wegen. Gouden lijnen geven het netwerk aan en rode strepen vijandelijke blokkades. Elke stad krijgt de bonus één keer. De bevoorrading wordt getoond voordat de kaartlimiet wordt toegepast.';
 
   @override
   String get empireGoldBalance => 'Goud per beurt';

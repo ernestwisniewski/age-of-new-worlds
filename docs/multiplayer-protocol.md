@@ -96,9 +96,9 @@ a private view from another player's history.
 
 | Boundary | Contract |
 | --- | --- |
-| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) |
-| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) |
-| Stored state and replay | [Schema and behavior fingerprint](engine-persistence.md) |
+| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 56 |
+| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 20 |
+| Stored state and replay | [Schema 3 and behavior 8](engine-persistence.md#behavior-8) |
 
 Both native adapters require an exact version match. Serverpod forwards
 query JSON without negotiating the client API. Coordinate client, SDK,
@@ -110,6 +110,10 @@ incompatible value fails before Rust executes rules. Never fill in the
 current fingerprint for a missing value. Lobby activation also checks the
 checkpoint. Stored snapshots and command receipts can be returned without
 executing new rules.
+
+Behavior 8 changes city income and unit supply. There is no automatic
+migration from behavior 7. Finish or archive older matches on their
+original server build before upgrading.
 
 ## Player snapshots and patches
 
@@ -129,6 +133,23 @@ other known cities in the same patch. Entity lists remain sorted by ID.
 An older world omits `origin` on every city. The client rejects mixed,
 duplicate, out-of-range or unknown origin records after merging the patch.
 Only Flutter chooses which city names receive a star.
+
+[Road connections](game-design/road-network.md) add two optional fields
+to snapshots and patches. Rust omits each field when it does not apply.
+
+- A [road](../engine/crates/aonw_contracts/src/client/response/worker.rs)
+  carries `network` only for an operational segment built by the recipient.
+  Its value is `connected`, `isolated` or `blockaded`. A blockade requires a
+  visible enemy land combat unit at war with the recipient. The segment's
+  `condition` stays operational.
+- A connected [city](../engine/crates/aonw_contracts/src/client/response/city.rs)
+  carries `ownedDetails.roadConnection` only for its owner. The object gives
+  `gold` per turn and `supply` before the map limit. Both values are 1.
+
+An upsert replaces the previous record, so a missing field also clears a
+previous benefit or road marker. The [city economy query](../engine/crates/aonw_contracts/src/client/response/city_economy.rs)
+always ends its `sources` list with `roadConnection` after `wealthProject`.
+Its `count` and `value.gold` are both 1 for a connected city and 0 otherwise.
 
 `completedTechnologies` entries contain `technologyId` and `catalogColumn`.
 Each improvement tells the player whether they own it through

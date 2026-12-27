@@ -34,6 +34,8 @@ mod details;
 mod forecast;
 #[path = "production/ranking.rs"]
 mod ranking;
+#[path = "production/road_connections.rs"]
+mod road_connections;
 #[path = "production/rush.rs"]
 mod rush;
 #[path = "production/supply_parity.rs"]

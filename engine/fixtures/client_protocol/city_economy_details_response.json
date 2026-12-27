@@ -1,5 +1,5 @@
 {
-  "apiVersion": 55,
+  "apiVersion": 56,
   "outcome": {
     "status": "success",
     "response": {
@@ -191,6 +191,16 @@
             },
             {
               "kind": "wealthProject",
+              "count": 0,
+              "value": {
+                "food": 0,
+                "production": 0,
+                "gold": 0,
+                "defense": 0
+              }
+            },
+            {
+              "kind": "roadConnection",
               "count": 0,
               "value": {
                 "food": 0,

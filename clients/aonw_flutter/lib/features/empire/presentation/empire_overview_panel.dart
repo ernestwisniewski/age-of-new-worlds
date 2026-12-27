@@ -5,6 +5,7 @@ import '../../../design_system/widgets/aonw_dialog_header.dart';
 import '../../../design_system/widgets/aonw_modal_surface.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
+import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../application/empire_overview_state.dart';
 import '../read_model/empire_overview_view.dart';
@@ -21,6 +22,7 @@ final class EmpireOverviewPanel extends StatelessWidget {
     required this.onCity,
     this.memory,
     this.onProduction,
+    this.onRoad,
     this.onResearch,
     this.onContact,
     this.stabilityActions,
@@ -34,6 +36,7 @@ final class EmpireOverviewPanel extends StatelessWidget {
   final ValueChanged<String> onUnit;
   final ValueChanged<String> onCity;
   final ValueChanged<String>? onProduction;
+  final ValueChanged<MapHexCoordinate>? onRoad;
   final VoidCallback? onResearch;
   final ValueChanged<String>? onContact;
   final EmpireStabilityActions? stabilityActions;
@@ -128,6 +131,7 @@ final class EmpireOverviewPanel extends StatelessWidget {
         onUnit: onUnit,
         onCity: onCity,
         onProduction: onProduction,
+        onRoad: onRoad,
         onResearch: onResearch,
         onContact: onContact,
         stabilityActions: stabilityActions,

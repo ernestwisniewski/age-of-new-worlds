@@ -35,7 +35,7 @@ pub struct CityEconomyDetails {
 pub struct CityEconomySource {
     /// Stable source classification for localized presentation.
     pub kind: CityEconomySourceKind,
-    /// Count of contributing tiles or completed buildings when applicable.
+    /// Number of contributing tiles, buildings or qualifying city connections.
     pub count: u32,
     /// Signed contribution to the final city yield.
     pub value: YieldValue,
@@ -74,6 +74,8 @@ pub enum CityEconomySourceKind {
     PopulationUpkeep,
     /// Gold converted by the active wealth project.
     WealthProject,
+    /// Flat income from a road connection to another controlled city.
+    RoadConnection,
 }
 
 /// Actual food storage rules and a conditional estimate, without mutating a city.

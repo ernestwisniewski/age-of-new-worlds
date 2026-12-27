@@ -170,11 +170,18 @@ final class FieldImprovementView {
   final int eraColumn;
 }
 
+enum RoadNetworkStatusView { connected, blockaded, isolated }
+
 final class RoadView {
-  const RoadView({required this.coordinate, required this.condition});
+  const RoadView({
+    required this.coordinate,
+    required this.condition,
+    this.network,
+  });
 
   final MapHexCoordinate coordinate;
   final TransportConditionView condition;
+  final RoadNetworkStatusView? network;
 }
 
 sealed class WorkerActionView {

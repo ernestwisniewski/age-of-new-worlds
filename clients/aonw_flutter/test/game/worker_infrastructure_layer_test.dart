@@ -1,16 +1,92 @@
+import 'dart:ui' as ui;
+
 import 'package:aonw_flutter/features/map/application/map_interaction_state.dart';
+import 'package:aonw_flutter/features/map/presentation/map_palette.dart';
 import 'package:aonw_flutter/features/map/presentation/map_render_snapshot.dart';
 import 'package:aonw_flutter/features/map/read_model/map_scene.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
+import 'package:aonw_flutter/game/map/static_map_layers.dart';
+import 'package:aonw_flutter/game/map/worker_infrastructure_layer.dart';
+import 'package:aonw_flutter/game/presentation/flame_scene_patch.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/map_test_fixture.dart';
 
 void main() {
+  test(
+    'network-only changes rebuild visible markings and clear stale colors',
+    () async {
+      final layer = MapWorkerInfrastructureLayerComponent();
+      final cache = MapStaticRenderCache.build(testMapScene().map);
+      MapRenderSnapshot? previous;
+      Future<Set<int>> update(RoadNetworkStatusView? network) async {
+        final scene = testMapScene(
+          cities: [testCityView(center: (col: 2, row: 0))],
+          roads: [
+            for (final col in [0, 1])
+              RoadView(
+                coordinate: (col: col, row: 0),
+                condition: TransportConditionView.operational,
+                network: network,
+              ),
+          ],
+        );
+        final next = _snapshot(scene);
+        layer.applyPatch(FlameScenePatch.between(previous, next), cache);
+        previous = next;
+        expect(layer.debugOperationalRoadCount, 2);
+        expect(layer.debugRoadPathMetricCount, 2);
+        return _colors(layer);
+      }
+
+      final isolated = await update(RoadNetworkStatusView.isolated);
+      expect(isolated, contains(MapPalette.roadMarking.toARGB32()));
+      final connected = await update(RoadNetworkStatusView.connected);
+      expect(connected, contains(MapPalette.roadConnected.toARGB32()));
+      expect(connected, isNot(contains(MapPalette.roadMarking.toARGB32())));
+      final blocked = await update(RoadNetworkStatusView.blockaded);
+      expect(blocked, contains(MapPalette.roadBlockade.toARGB32()));
+      expect(blocked, isNot(contains(MapPalette.roadConnected.toARGB32())));
+      expect(await update(null), isolated);
+      expect(await update(null), isolated);
+      expect(layer.debugRoadGeometryBuildCount, 4);
+    },
+  );
+
+  test('a change of city ownership removes the gold approach', () async {
+    MapRenderSnapshot scene(bool own) => _snapshot(
+      testMapScene(
+        cities: [
+          testCityView(
+            center: (col: 2, row: 0),
+            owned: own,
+            ownerPlayerId: own ? 'preview-player' : 'other',
+          ),
+        ],
+        roads: const [
+          RoadView(
+            coordinate: (col: 1, row: 0),
+            condition: TransportConditionView.operational,
+            network: RoadNetworkStatusView.connected,
+          ),
+        ],
+      ),
+    );
+    final layer = MapWorkerInfrastructureLayerComponent();
+    final first = scene(true);
+    final cache = MapStaticRenderCache.build(first.map);
+    layer.applyPatch(FlameScenePatch.between(null, first), cache);
+    final gold = MapPalette.roadConnected.toARGB32();
+    expect(await _colors(layer), contains(gold));
+    layer.applyPatch(FlameScenePatch.between(first, scene(false)), cache);
+    expect(await _colors(layer), isNot(contains(gold)));
+    expect(layer.debugRoadGeometryBuildCount, 2);
+  });
+
   testWithGame<AonwFlameGame>(
     'batches connected roads and joins visible city centers',
     AonwFlameGame.new,
@@ -105,7 +181,7 @@ void main() {
       expect(layer.debugRoadPathMetricCount, 0);
       expect(layer.debugCreatedCount, 2);
       expect(layer.debugUpdatedCount, 2);
-      expect(layer.debugSharedPaintCount, 9);
+      expect(layer.debugSharedPaintCount, 12);
 
       game.replaceScene(
         _snapshot(
@@ -127,3 +203,20 @@ MapRenderSnapshot _snapshot(MapScene scene, {MapHexCoordinate? selected}) =>
       reference: scene.reference,
       player: scene.player,
     );
+
+Future<Set<int>> _colors(MapWorkerInfrastructureLayerComponent layer) async {
+  final recorder = ui.PictureRecorder();
+  final canvas = ui.Canvas(recorder)..scale(2);
+  layer.render(canvas);
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(600, 520);
+  picture.dispose();
+  final bytes = (await image.toByteData())!;
+  image.dispose();
+  final colors = <int>{};
+  for (var i = 0; i < bytes.lengthInBytes; i += 4) {
+    final rgba = bytes.getUint32(i);
+    if ((rgba & 255) == 255) colors.add(0xff000000 | rgba >>> 8);
+  }
+  return colors;
+}

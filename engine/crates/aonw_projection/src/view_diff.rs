@@ -8,7 +8,7 @@ use aonw_content::{MapDefinition, RulesetDefinition};
 use aonw_domain::{
     ArtifactId, CityId, GameOutcome, GameState, HexCoord, PlayerId, TurnMode, UnitId,
 };
-use aonw_engine::CanonicalQueryError;
+use aonw_engine::{CanonicalQueryError, road_network::RoadNetwork};
 
 use crate::{
     CityFoundingDraftView, PendingActionView, PlayerArtifactView, PlayerCityView,
@@ -119,11 +119,12 @@ impl ProjectedView {
         ruleset: &RulesetDefinition,
     ) -> Result<Self, CanonicalQueryError> {
         let recipient = actor.as_ref();
-        let (field_improvements, roads) = visible_infrastructure(state, recipient);
+        let network = RoadNetwork::for_player(state, recipient, ruleset);
+        let (field_improvements, roads) = visible_infrastructure(state, recipient, &network);
         let turn = PlayerTurnLifecycleView::new(state, recipient);
         let diplomacy = Arc::new(diplomacy_view(state, recipient));
         let units = visible_units(state, recipient, map, ruleset).into();
-        let cities = visible_cities(state, recipient).into();
+        let cities = visible_cities(state, recipient, &network).into();
         let artifacts = visible_artifacts(state, recipient).into();
         let pending_action = pending_action(state, recipient).map(Arc::new);
         let city_founding_draft = city_founding_draft(state, recipient).map(Arc::new);

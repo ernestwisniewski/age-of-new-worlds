@@ -12,7 +12,7 @@ use route::{merchant_route, queued_route};
 use aonw_contracts::client::{
     CityFoundingDraftViewDto, CityFoundingJobViewDto, CityOriginViewDto, FieldImprovementViewDto,
     OwnedCityDetailsViewDto, OwnedUnitDetailsViewDto, PlayerCityViewDto, PlayerUnitViewDto,
-    PlayerViewPatchDto, RoadViewDto, WorkerJobViewDto,
+    PlayerViewPatchDto, RoadConnectionDto, RoadNetworkStatusDto, RoadViewDto, WorkerJobViewDto,
 };
 use aonw_contracts::{ArmyTroopDto, CoordinateDto, TransportConditionDto};
 use aonw_domain::{HexCoord, TransportCondition};
@@ -208,6 +208,10 @@ fn city(value: &PlayerCityView) -> PlayerCityViewDto {
             .owned_details()
             .map(|details| OwnedCityDetailsViewDto {
                 population: details.population(),
+                road_connection: details.road_connected().then_some(RoadConnectionDto {
+                    gold: aonw_engine::ROAD_GOLD_PER_CITY,
+                    supply: aonw_engine::ROAD_SUPPLY_PER_CITY,
+                }),
                 stored_food: details.stored_food(),
                 max_hexes: details.max_hexes(),
                 territory_radius: details.territory_radius(),
@@ -248,6 +252,11 @@ fn field_improvement(value: PlayerFieldImprovementView) -> FieldImprovementViewD
 fn road(value: PlayerRoadView) -> RoadViewDto {
     RoadViewDto {
         coordinate: coordinate(value.coordinate()),
+        network: value.network().map(|status| match status {
+            aonw_engine::road_network::RoadStatus::Connected => RoadNetworkStatusDto::Connected,
+            aonw_engine::road_network::RoadStatus::Blockaded => RoadNetworkStatusDto::Blockaded,
+            aonw_engine::road_network::RoadStatus::Isolated => RoadNetworkStatusDto::Isolated,
+        }),
         condition: match value.condition() {
             TransportCondition::Operational => TransportConditionDto::Operational,
             TransportCondition::Pillaged => TransportConditionDto::Pillaged,

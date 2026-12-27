@@ -78,6 +78,19 @@ pub struct OwnedCityDetailsViewDto {
     pub specialization: Option<CitySpecializationTypeDto>,
     /// Preferred expansion coordinate, when selected.
     pub preferred_expansion_hex: Option<CoordinateDto>,
+    /// Current benefit before the map-wide supply cap, owning recipient only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub road_connection: Option<RoadConnectionDto>,
+}
+
+/// A city's flat intercity road benefits.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct RoadConnectionDto {
+    /// Gold per settlement after multipliers.
+    pub gold: i64,
+    /// Additional raw supply capacity.
+    pub supply: i64,
 }
 
 /// One engine-ranked city expansion candidate.

@@ -52,7 +52,11 @@ fn view(discover_older: bool, chronology: bool) -> ProjectedView {
         GameOutcome::ongoing(),
         PlayerDiplomacyView::default(),
         Vec::new(),
-        visible_cities(&state, &actor),
+        visible_cities(
+            &state,
+            &actor,
+            &aonw_engine::road_network::RoadNetwork::default(),
+        ),
         Vec::new(),
         (Vec::new(), Vec::new()),
     )

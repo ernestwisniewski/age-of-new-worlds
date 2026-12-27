@@ -1685,6 +1685,7 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'wonderProductionBonus': 'Premia produkcji z cudów',
       'populationUpkeep': 'Utrzymanie populacji',
       'wealthProject': 'Projekt bogactwa',
+      'roadConnection': 'Połączenie drogowe',
       'other': '—',
     });
     return '$_temp0';
@@ -4678,6 +4679,31 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String get empireGoldSources => 'Przychody i wydatki';
+
+  @override
+  String get empireRoadNetwork => 'Sieć drogowa';
+
+  @override
+  String empireRoadBenefit(int gold, int supply) {
+    return '+$gold złota/turę · +$supply zaopatrzenia';
+  }
+
+  @override
+  String get empireRoadIsolated => 'Brak połączenia';
+
+  @override
+  String empireRoadBlockades(int count) {
+    return 'Blokady · $count';
+  }
+
+  @override
+  String empireRoadFocus(int col, int row) {
+    return 'Pokaż blokadę na polu $col, $row';
+  }
+
+  @override
+  String get empireRoadLegend =>
+      'Połącz swoje miasta własnymi drogami. Złote linie oznaczają sieć, a czerwone kreski blokady wrogich wojsk. Każde miasto zyskuje premię raz. Wartość zaopatrzenia podano przed uwzględnieniem limitu mapy.';
 
   @override
   String get empireGoldBalance => 'Bilans złota na turę';

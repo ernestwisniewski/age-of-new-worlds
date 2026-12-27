@@ -5,6 +5,7 @@ use aonw_domain::{City, GameState, WorldArtifactLocation};
 use super::{
     EmpireCitySummary, EmpireOverview, EmpireOverviewQuery, EmpireStatistics, EmpireUnitSummary,
 };
+use crate::road_network::RoadNetwork;
 use crate::{CityYieldQuery, EconomyQueryError, EngineContext, GameEngine, UnitWorkState};
 
 /// Failure from a recipient-owned empire inspection.
@@ -73,11 +74,20 @@ pub(super) fn overview(
             *count = checked_sum(*count, 1)?;
         }
     }
+    let roads = RoadNetwork::for_player(state, actor, context.ruleset());
     let cities = state
         .cities()
         .iter()
         .filter(|city| city.owner_player_id() == actor)
-        .map(|city| city_summary(state, context, city, *stored.get(city.id()).unwrap_or(&0)))
+        .map(|city| {
+            city_summary(
+                state,
+                context,
+                city,
+                *stored.get(city.id()).unwrap_or(&0),
+                &roads,
+            )
+        })
         .collect::<Result<Box<[_]>, _>>()?;
     let statistics = statistics(&units, &cities)?;
     Ok(EmpireOverview {
@@ -93,11 +103,13 @@ fn city_summary(
     context: EngineContext<'_>,
     city: &City,
     stored_artifacts: u64,
+    roads: &RoadNetwork,
 ) -> Result<EmpireCitySummary, EmpireQueryError> {
-    let economy = GameEngine::city_economy_details(
+    let economy = GameEngine::city_economy_with_roads(
         state,
         context,
         CityYieldQuery::new(state.revision().get(), city.id()),
+        roads,
     )?;
     Ok(EmpireCitySummary {
         city_id: city.id().clone(),

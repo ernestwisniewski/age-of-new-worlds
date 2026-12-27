@@ -22,6 +22,11 @@ pub(crate) mod rules;
 pub(crate) mod tile_output;
 mod turn;
 
+/// Flat gold received once per connected city after all percentage adjustments.
+pub const ROAD_GOLD_PER_CITY: i64 = 1;
+/// Unit supply from each connected city before applying the map limit.
+pub const ROAD_SUPPLY_PER_CITY: i64 = 1;
+
 pub use forecast::{
     CityGoldIncomeSource, EconomyForecast, EconomyForecastQuery, StabilityBreakdown,
     UnitUpkeepBreakdown, UnitUpkeepSource, WealthProjectGoldIncomeSource,

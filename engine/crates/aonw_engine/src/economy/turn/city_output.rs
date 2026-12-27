@@ -1,5 +1,6 @@
 use aonw_domain::{City, CitySpecializationType, GameState};
 
+use crate::road_network::RoadNetwork;
 use crate::{CityYieldQuery, EngineContext, TechnologyUnlockQuery, YieldValue};
 
 use super::EconomyTurnError;
@@ -11,8 +12,21 @@ pub(crate) struct CityTurnOutput {
     pub(crate) gross_yield: YieldValue,
     pub(crate) food_deposit: i64,
     pub(crate) growth_cost: i64,
-    pub(crate) gold: i64,
+    pub(crate) gold_after_stability: i64,
     pub(crate) production: i64,
+}
+
+impl CityTurnOutput {
+    // Production-only queries can skip the graph. Every gold consumer shares
+    // this final step, using the same network for all cities of one player.
+    pub(crate) fn gold(&self, city: &City, roads: &RoadNetwork) -> Result<i64, EconomyTurnError> {
+        if !roads.connected(city.id()) {
+            return Ok(self.gold_after_stability);
+        }
+        self.gold_after_stability
+            .checked_add(crate::economy::ROAD_GOLD_PER_CITY)
+            .ok_or_else(|| error("city road income overflow"))
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -109,7 +123,8 @@ pub(crate) fn city_turn_calculation(
         .copied()
         .unwrap_or_default();
     let modifier = context.ruleset().economy().stability_modifier(stability);
-    let gold = scale_floor(gold_after_wonders, i64::from(modifier.gold_basis_points()))?.max(0);
+    let gold_after_stability =
+        scale_floor(gold_after_wonders, i64::from(modifier.gold_basis_points()))?.max(0);
     let production_after_stability = scale_floor(
         gross.production.max(0),
         i64::from(modifier.production_basis_points()),
@@ -142,7 +157,7 @@ pub(crate) fn city_turn_calculation(
             gross_yield: gross,
             food_deposit,
             growth_cost,
-            gold,
+            gold_after_stability,
             production,
         },
         building,

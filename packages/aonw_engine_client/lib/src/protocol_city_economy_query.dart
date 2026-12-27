@@ -132,7 +132,8 @@ enum AonwCityEconomySourceKind {
   stability,
   wonderProductionBonus,
   populationUpkeep,
-  wealthProject;
+  wealthProject,
+  roadConnection;
 
   factory AonwCityEconomySourceKind.fromJson(Object? source) {
     final name = readString(source, 'city economy source');

@@ -1,0 +1,155 @@
+//! Derived city connections and temporary road blockades for one recipient.
+
+use std::collections::{BTreeMap, BTreeSet, btree_map::Entry};
+
+use aonw_content::RulesetDefinition;
+use aonw_domain::{
+    CityId, DiplomaticRelationStatus, FogVisibility, GameState, HexCoord, PlayerId,
+    UnitMovementDomain,
+};
+
+/// Whether an owned, operational segment can serve intercity traffic.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RoadStatus {
+    /// This component connects at least two of the player's cities.
+    Connected,
+    /// A visible hostile land combat unit has interrupted traffic.
+    Blockaded,
+    /// The segment belongs to no active intercity component.
+    Isolated,
+}
+
+/// Derived from the current state only. No path or connectivity is persisted.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct RoadNetwork {
+    cities: BTreeSet<CityId>,
+    roads: BTreeMap<HexCoord, RoadStatus>,
+}
+
+#[derive(Clone, Copy)]
+enum Node<'a> {
+    Road,
+    City(&'a CityId),
+}
+
+impl RoadNetwork {
+    /// Computes the same connections for settlement, supply and the recipient view.
+    #[must_use]
+    pub fn for_player(state: &GameState, player: &PlayerId, ruleset: &RulesetDefinition) -> Self {
+        let mut network = Self::default();
+        let mut remaining = BTreeMap::new();
+        for segment in state.transport_network().segments() {
+            if !segment.is_operational() || segment.built_by_player_id() != player {
+                continue;
+            }
+            let hex = segment.coordinate();
+            if blockaded(state, player, ruleset, hex) {
+                network.roads.insert(hex, RoadStatus::Blockaded);
+            } else {
+                network.roads.insert(hex, RoadStatus::Isolated);
+                if !foreign_territory(state, player, hex) {
+                    remaining.insert(hex, Node::Road);
+                }
+            }
+        }
+        if remaining.is_empty() {
+            return network;
+        }
+        for city in state.cities() {
+            if city.owner_player_id() == player {
+                remaining.insert(city.center(), Node::City(city.id()));
+            }
+        }
+        network.connect_components(remaining);
+        network
+    }
+
+    fn connect_components(&mut self, mut remaining: BTreeMap<HexCoord, Node<'_>>) {
+        let mut stack = Vec::new();
+        let mut cities = Vec::new();
+        let mut component = Vec::new();
+        while let Some(first) = remaining.pop_first() {
+            stack.push(first);
+            while let Some((hex, node)) = stack.pop() {
+                if let Node::City(id) = node {
+                    cities.push(id);
+                }
+                component.push(hex);
+                for neighbor in hex.neighbors() {
+                    let Entry::Occupied(next) = remaining.entry(neighbor) else {
+                        continue;
+                    };
+                    // A city joins its incoming roads but adjacent city centers
+                    // alone do not provide a road connection.
+                    if matches!((node, next.get()), (Node::City(_), Node::City(_))) {
+                        continue;
+                    }
+                    stack.push(next.remove_entry());
+                }
+            }
+            if cities.len() >= 2 {
+                self.cities.extend(cities.drain(..).cloned());
+                for hex in &component {
+                    if let Some(status @ RoadStatus::Isolated) = self.roads.get_mut(hex) {
+                        *status = RoadStatus::Connected;
+                    }
+                }
+            }
+            cities.clear();
+            component.clear();
+        }
+    }
+
+    /// Whether this city qualifies for one connection bonus.
+    #[must_use]
+    pub fn connected(&self, city_id: &CityId) -> bool {
+        self.cities.contains(city_id)
+    }
+
+    /// Number of distinct cities qualifying across all components.
+    #[must_use]
+    pub fn connected_count(&self) -> usize {
+        self.cities.len()
+    }
+
+    /// Only operational roads built by this recipient have a status.
+    #[must_use]
+    pub fn status(&self, coordinate: HexCoord) -> Option<RoadStatus> {
+        self.roads.get(&coordinate).copied()
+    }
+}
+
+fn foreign_territory(state: &GameState, player: &PlayerId, hex: HexCoord) -> bool {
+    let fog = state.fog_of_war();
+    fog.visibility(player, hex) == FogVisibility::Visible
+        && state.city_controlling(hex).is_some_and(|city| {
+            city.owner_player_id() != player
+                && fog.visibility(player, city.center()) != FogVisibility::Hidden
+        })
+}
+
+fn blockaded(
+    state: &GameState,
+    player: &PlayerId,
+    ruleset: &RulesetDefinition,
+    hex: HexCoord,
+) -> bool {
+    if state.fog_of_war().visibility(player, hex) != FogVisibility::Visible {
+        return false;
+    }
+    state.units_at(hex).any(|unit| {
+        // Only the unit kind is public. Do not inspect a commander's private army.
+        unit.owner_player_id() != player
+            && ruleset.unit(unit.kind()).is_some_and(|definition| {
+                definition.capabilities().movement_domain.domain() == UnitMovementDomain::Land
+                    && definition.combat().attack() > 0
+            })
+            && state
+                .diplomacy()
+                .relation_between(player, unit.owner_player_id())
+                .is_some_and(|relation| relation.status() == DiplomaticRelationStatus::War)
+    })
+}
+
+#[cfg(test)]
+mod tests;

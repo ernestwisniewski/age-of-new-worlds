@@ -99,6 +99,7 @@ const fn source_kind(value: CityEconomySourceKind) -> CityEconomySourceKindDto {
             CityEconomySourceKindDto::WonderProductionBonus
         }
         CityEconomySourceKind::PopulationUpkeep => CityEconomySourceKindDto::PopulationUpkeep,
+        CityEconomySourceKind::RoadConnection => CityEconomySourceKindDto::RoadConnection,
         CityEconomySourceKind::WealthProject => CityEconomySourceKindDto::WealthProject,
     }
 }

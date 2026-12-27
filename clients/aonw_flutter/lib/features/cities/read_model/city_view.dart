@@ -47,6 +47,7 @@ final class OwnedCityDetailsView {
     this.productionQueue,
     this.productionOverflow = 0,
     this.specialization,
+    this.roadConnection,
     this.architecture = CityArchitectureView.growthCivic,
   }) : workedHexes = List.unmodifiable(workedHexes),
        buildings = List.unmodifiable(buildings),
@@ -63,6 +64,7 @@ final class OwnedCityDetailsView {
   final CityProductionQueueView? productionQueue;
   final int productionOverflow;
   final String? specialization;
+  final ({int gold, int supply})? roadConnection;
   final CityArchitectureView architecture;
 }
 

@@ -167,6 +167,25 @@ void main() {
     expect(patch.removedCityIds, ['removed-city']);
   });
 
+  test(
+    'city patches track a road bonus even when the city art is unchanged',
+    () {
+      final city = testCityView();
+      final connected = testCityView(roadConnection: (gold: 1, supply: 1));
+      final scene = testMapScene(cities: [city]);
+      final before = _snapshot(scene, player: scene.player);
+      final after = _snapshot(
+        scene,
+        player: _player(units: const [], cities: [connected]),
+      );
+      expect(FlameScenePatch.between(before, after).cityUpserts, [
+        same(connected),
+      ]);
+      expect(FlameScenePatch.between(after, before).cityUpserts, [same(city)]);
+      expect(FlameScenePatch.between(after, after).cityUpserts, isEmpty);
+    },
+  );
+
   test('a research-only profile change updates only owned city art', () {
     final owned = testCityView(id: 'owned');
     final foreign = testCityView(

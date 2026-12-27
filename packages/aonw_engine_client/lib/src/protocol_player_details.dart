@@ -96,20 +96,54 @@ final class AonwFieldImprovementView {
   final bool ownedByRecipient;
 }
 
+enum AonwRoadNetworkStatus {
+  connected,
+  blockaded,
+  isolated;
+
+  factory AonwRoadNetworkStatus.fromJson(Object? source) {
+    final name = readString(source, 'road network status');
+    return values.firstWhere(
+      (value) => value.name == name,
+      orElse: () =>
+          throw FormatException('Unknown AoNW road network status $name.'),
+    );
+  }
+}
+
 final class AonwRoadView {
-  const AonwRoadView({required this.coordinate, required this.condition});
+  const AonwRoadView({
+    required this.coordinate,
+    required this.condition,
+    this.network,
+  });
 
   factory AonwRoadView.fromJson(Object? source) {
     final value = readObject(source, 'road view');
-    requireKeys(value, const {'coordinate', 'condition'}, 'road view');
+    requireKeys(
+      value,
+      value.containsKey('network')
+          ? const {'coordinate', 'condition', 'network'}
+          : const {'coordinate', 'condition'},
+      'road view',
+    );
+    final condition = AonwTransportCondition.fromJson(value['condition']);
+    final network = _optional(value['network'], AonwRoadNetworkStatus.fromJson);
+    if (network != null && condition != AonwTransportCondition.operational) {
+      throw const FormatException(
+        'Pillaged road cannot carry a network status.',
+      );
+    }
     return AonwRoadView(
       coordinate: AonwCoordinate.fromJson(value['coordinate']),
-      condition: AonwTransportCondition.fromJson(value['condition']),
+      condition: condition,
+      network: network,
     );
   }
 
   final AonwCoordinate coordinate;
   final AonwTransportCondition condition;
+  final AonwRoadNetworkStatus? network;
 }
 
 sealed class AonwWorkerJobView {

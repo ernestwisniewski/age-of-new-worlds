@@ -65,6 +65,8 @@ abstract final class MapPalette {
   static const roadEdge = Color(0xFF000000);
   static const roadAsphalt = Color(0xFF24262A);
   static const roadMarking = Color(0xFFFFFFFF);
+  static const roadConnected = Color(0xFFFFD780);
+  static const roadBlockade = Color(0xFFFF795C);
   static const improvementSurface = Color(0x1E101620);
   static const improvementRim = Color(0xDCC8CCD2);
   static const improvementSelectedRim = Color(0xDCF1F4F8);

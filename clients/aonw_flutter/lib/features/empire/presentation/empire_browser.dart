@@ -5,6 +5,7 @@ import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_dialog_tab.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
+import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/empire_overview_view.dart';
 import 'empire_commitment_list.dart';
@@ -88,6 +89,7 @@ final class EmpireBrowser extends StatefulWidget {
     required this.onCity,
     this.memory,
     this.onProduction,
+    this.onRoad,
     this.onResearch,
     this.onContact,
     this.stabilityActions,
@@ -101,6 +103,7 @@ final class EmpireBrowser extends StatefulWidget {
   final ValueChanged<String> onUnit;
   final ValueChanged<String> onCity;
   final ValueChanged<String>? onProduction;
+  final ValueChanged<MapHexCoordinate>? onRoad;
   final VoidCallback? onResearch;
   final ValueChanged<String>? onContact;
   final EmpireStabilityActions? stabilityActions;
@@ -186,6 +189,7 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
               cities: view.cities,
               onCity: widget.onCity,
               onProduction: widget.onProduction,
+              onRoad: widget.onRoad,
             )
           else if (_memory._filter == _Filter.units)
             ..._unitList(context)
@@ -430,32 +434,32 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
       ],
     );
   }
-
-  Widget _dropdown<T extends Enum>(
-    BuildContext context, {
-    required String key,
-    required String label,
-    required T value,
-    required List<DropdownMenuItem<T>> items,
-    required ValueChanged<T> onChanged,
-  }) => Semantics(
-    label: label,
-    child: DropdownButtonHideUnderline(
-      child: DropdownButton<T>(
-        key: ValueKey(key),
-        value: value,
-        isExpanded: true,
-        itemHeight: null,
-        menuMaxHeight: MediaQuery.sizeOf(context).height * .7,
-        dropdownColor: AonwColorTokens.surface,
-        borderRadius: BorderRadius.circular(AonwRadii.button),
-        iconEnabledColor: AonwColorTokens.brand,
-        style: AonwTextStyles.bodyStrong,
-        items: items,
-        onChanged: (selected) {
-          if (selected != null) onChanged(selected);
-        },
-      ),
-    ),
-  );
 }
+
+Widget _dropdown<T extends Enum>(
+  BuildContext context, {
+  required String key,
+  required String label,
+  required T value,
+  required List<DropdownMenuItem<T>> items,
+  required ValueChanged<T> onChanged,
+}) => Semantics(
+  label: label,
+  child: DropdownButtonHideUnderline(
+    child: DropdownButton<T>(
+      key: ValueKey(key),
+      value: value,
+      isExpanded: true,
+      itemHeight: null,
+      menuMaxHeight: MediaQuery.sizeOf(context).height * .7,
+      dropdownColor: AonwColorTokens.surface,
+      borderRadius: BorderRadius.circular(AonwRadii.button),
+      iconEnabledColor: AonwColorTokens.brand,
+      style: AonwTextStyles.bodyStrong,
+      items: items,
+      onChanged: (selected) {
+        if (selected != null) onChanged(selected);
+      },
+    ),
+  ),
+);

@@ -29,7 +29,8 @@ bool _sameOwnedScalars(OwnedCityDetailsView left, OwnedCityDetailsView right) =>
     left.territoryRadius == right.territoryRadius &&
     left.preferredExpansionHex == right.preferredExpansionHex &&
     left.productionOverflow == right.productionOverflow &&
-    left.specialization == right.specialization;
+    left.specialization == right.specialization &&
+    left.roadConnection == right.roadConnection;
 
 bool _sameOwnedCollections(
   OwnedCityDetailsView left,

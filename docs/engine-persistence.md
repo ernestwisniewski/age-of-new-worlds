@@ -14,14 +14,15 @@ Rust writes schema 3. It reads schema 2 with the same supported
 no activity history, so recording starts at its verified checkpoint.
 A load restores generated deposits and artifacts without rerunning setup.
 
-## Behavior 7
+## Behavior 8
 
 The fingerprint identifies the rules that produce the next state.
-In sequential matches, behavior 7 preserves each player's qualifying
-[domination and cultural progress](game-design/scoring-and-outcomes.md)
-when another player starts a turn. A match can now end on a different
-turn even with the same orders. Schema 3 and the client and host APIs
-are unchanged.
+Behavior 8 adds [road connections and wartime blockades](game-design/road-network.md).
+The same orders can now produce different treasury balances and change
+which units a city can train. Rust derives connections from the current
+world each time it needs them. Saves still use schema 3 and store no
+separate road graph. The [client and host APIs](multiplayer-protocol.md#recovery-and-compatibility)
+advance to 56 and 20 respectively.
 
 Local saves, replays and live server matches require the matching engine
 behavior. Keep a backup and the original binary for existing games. Finish
@@ -30,9 +31,18 @@ the fingerprint by hand can invalidate a recorded result. There is no
 automatic migration across this boundary.
 
 The [local runtime](../engine/crates/aonw_local_runtime/tests/persistence_hardening.rs)
-rejects behavior 6 saves and replays without replacing the open session.
+rejects behavior 7 and earlier saves and replays without replacing the open
+session.
 The [server](../engine/crates/aonw_server_runtime/tests/behavior_fingerprint.rs)
 rejects incompatible commands and queries without changing the checkpoint.
+
+## Behavior 7
+
+In sequential matches, behavior 7 preserved each player's qualifying
+[domination and cultural progress](game-design/scoring-and-outcomes.md)
+when another player started a turn. A match could end on a different
+turn even with the same orders. Schema 3 and the client and host APIs
+were unchanged.
 
 The [archive checks](parity/replay-compatibility.md) compare older recordings,
 including a queued retreat that changed results between two behavior 6

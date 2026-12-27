@@ -9,6 +9,7 @@ use aonw_domain::{
     City, CityId, EconomyAccountChange, GameState, PlayerId, ProductionStateUpdate, UnitKind,
 };
 
+use crate::road_network::RoadNetwork;
 use crate::{CityClaimedHexEvent, DomainEvent, EngineContext};
 
 use super::{UnitUpkeepBreakdown, UnitUpkeepSource};
@@ -61,6 +62,7 @@ pub(crate) fn prepare_turn_economy(
     let mut city_events_by_city = BTreeMap::<CityId, Vec<DomainEvent>>::new();
     for player in scope {
         let context = EngineContext::canonical(player, map, ruleset);
+        let roads = RoadNetwork::for_player(&state, player, ruleset);
         for index in 0..cities.len() {
             let city = cities[index].clone();
             if city.owner_player_id() != player {
@@ -70,7 +72,7 @@ pub(crate) fn prepare_turn_economy(
             production_by_city.insert(city.id().clone(), output.production);
             let gold = gold_by_player.entry(player.clone()).or_default();
             *gold = gold
-                .checked_add(output.gold)
+                .checked_add(output.gold(&city, &roads)?)
                 .ok_or_else(|| EconomyTurnError::new("city gold total overflow"))?;
             let (grown, claimed) = grow_city(&state, context, &city, &cities, output)?;
             let grown = recover_city_hit_points(&state, ruleset, grown, attacked_city_ids)?;

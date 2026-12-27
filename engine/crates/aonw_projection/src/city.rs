@@ -2,12 +2,14 @@ use aonw_domain::{
     City, CityBuildingType, CityFoundingDraft, CityId, CityProductionQueue, CitySpecializationType,
     FogVisibility, GameState, HexCoord, PlayerId, UnitId, WonderType,
 };
+use aonw_engine::road_network::RoadNetwork;
 
 /// Complete city state visible only to the owning recipient.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct OwnedCityDetailsView {
     population: i64,
     stored_food: i64,
+    road_connected: bool,
     max_hexes: i64,
     territory_radius: i64,
     worked_hexes: Box<[HexCoord]>,
@@ -24,6 +26,11 @@ impl OwnedCityDetailsView {
     #[must_use]
     pub const fn population(&self) -> i64 {
         self.population
+    }
+    /// Whether this city currently earns the domestic road bonus.
+    #[must_use]
+    pub const fn road_connected(&self) -> bool {
+        self.road_connected
     }
     /// Returns stored food.
     #[must_use]
@@ -91,7 +98,13 @@ pub struct PlayerCityView {
 }
 
 impl PlayerCityView {
-    fn from_city(city: &City, state: &GameState, actor: &PlayerId, order: Option<usize>) -> Self {
+    fn from_city(
+        city: &City,
+        state: &GameState,
+        actor: &PlayerId,
+        network: &RoadNetwork,
+        order: Option<usize>,
+    ) -> Self {
         let owned = city.owner_player_id() == actor;
         let visible_controlled_hexes = city
             .controlled_hexes()
@@ -107,6 +120,7 @@ impl PlayerCityView {
             OwnedCityDetailsView {
                 population: city.population(),
                 stored_food: city.stored_food(),
+                road_connected: network.connected(city.id()),
                 max_hexes: city.max_hexes(),
                 territory_radius: city.territory_radius(),
                 worked_hexes: worked_hexes.into_boxed_slice(),
@@ -210,7 +224,11 @@ impl CityFoundingDraftView {
     }
 }
 
-pub(crate) fn visible_cities(state: &GameState, actor: &PlayerId) -> Vec<PlayerCityView> {
+pub(crate) fn visible_cities(
+    state: &GameState,
+    actor: &PlayerId,
+    network: &RoadNetwork,
+) -> Vec<PlayerCityView> {
     let known = |city: &&City| {
         city.owner_player_id() == actor
             || state.fog_of_war().visibility(actor, city.center()) != FogVisibility::Hidden
@@ -220,7 +238,7 @@ pub(crate) fn visible_cities(state: &GameState, actor: &PlayerId) -> Vec<PlayerC
             .cities()
             .iter()
             .filter(known)
-            .map(|city| PlayerCityView::from_city(city, state, actor, None))
+            .map(|city| PlayerCityView::from_city(city, state, actor, network, None))
             .collect();
     };
     // Number only disclosed cities. A gap in the sequence would reveal a hidden settlement.
@@ -229,7 +247,7 @@ pub(crate) fn visible_cities(state: &GameState, actor: &PlayerId) -> Vec<PlayerC
         .filter_map(|id| state.city(id))
         .filter(known)
         .enumerate()
-        .map(|(index, city)| PlayerCityView::from_city(city, state, actor, Some(index)))
+        .map(|(index, city)| PlayerCityView::from_city(city, state, actor, network, Some(index)))
         .collect();
     // The entity diff and client patch merger both rely on identifier order.
     cities.sort_unstable_by(|a, b| a.id.cmp(&b.id));

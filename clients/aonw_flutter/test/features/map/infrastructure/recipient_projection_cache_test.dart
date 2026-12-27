@@ -2,6 +2,7 @@ import 'package:aonw_engine_client/aonw_engine_client.dart';
 import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
 import 'package:aonw_flutter/features/map/infrastructure/player_map_view_mapper.dart';
 import 'package:aonw_flutter/features/map/infrastructure/recipient_projection_cache.dart';
+import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/map_test_fixture.dart';
@@ -9,9 +10,11 @@ import '../../../support/map_test_fixture.dart';
 part 'recipient_projection_cache_fixture.dart';
 part 'recipient_projection_cache_fog.dart';
 part 'recipient_projection_cache_research.dart';
+part 'recipient_projection_cache_roads.dart';
 
 void main() {
   _registerResearchAppearanceTests();
+  _registerRoadNetworkTests();
   test('clearing a selection restores end turn without a lifecycle patch', () {
     final initial = _snapshot(
       pendingAction: const AonwPendingResearchSelection(),

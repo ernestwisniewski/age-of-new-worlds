@@ -1,5 +1,6 @@
 use aonw_domain::GameState;
 
+use crate::road_network::RoadNetwork;
 use crate::{CommandRejectionCode, EngineContext};
 
 use super::{
@@ -18,6 +19,7 @@ pub(crate) fn query_economy_forecast(
         ));
     }
     let player = context.actor_player_id();
+    let roads = RoadNetwork::for_player(state, player, context.ruleset());
     let mut city_sources = Vec::new();
     let mut city_income = 0_i64;
     for city in state
@@ -26,8 +28,8 @@ pub(crate) fn query_economy_forecast(
         .filter(|city| city.owner_player_id() == player)
     {
         let amount = crate::economy::city_turn_output(state, context, city)
-            .map_err(projection_invalid)?
-            .gold;
+            .and_then(|output| output.gold(city, &roads))
+            .map_err(projection_invalid)?;
         if amount <= 0 {
             continue;
         }

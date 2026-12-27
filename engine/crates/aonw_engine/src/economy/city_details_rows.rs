@@ -7,6 +7,7 @@ pub(super) fn sources(
     tiles: &CityYieldBreakdown,
     calculation: &CityTurnCalculation,
     buildings: usize,
+    city_gold: i64,
     project_gold: i64,
 ) -> Result<Box<[CityEconomySource]>, EconomyQueryError> {
     let mut rows = tile_sources(tiles)?;
@@ -44,7 +45,7 @@ pub(super) fn sources(
             Kind::Stability,
             0,
             difference(calculation.production_after_stability, gross.production)?,
-            difference(output.gold, calculation.gold_after_wonders)?,
+            difference(output.gold_after_stability, calculation.gold_after_wonders)?,
         ),
         (
             Kind::WonderProductionBonus,
@@ -66,11 +67,17 @@ pub(super) fn sources(
             value: YieldValue::new(food, production, gold, 0),
         });
     }
+    let road_gold = difference(city_gold, output.gold_after_stability)?;
+    rows.push(CityEconomySource {
+        kind: Kind::RoadConnection,
+        count: u32::from(road_gold > 0),
+        value: YieldValue::new(0, 0, road_gold, 0),
+    });
     Ok(rows.into_boxed_slice())
 }
 
 fn tile_sources(tiles: &CityYieldBreakdown) -> Result<Vec<CityEconomySource>, EconomyQueryError> {
-    let mut rows = Vec::with_capacity(15);
+    let mut rows = Vec::with_capacity(16);
     for (kind, tile_kind) in [
         (Kind::Center, TileKind::Center),
         (Kind::Population, TileKind::Population),

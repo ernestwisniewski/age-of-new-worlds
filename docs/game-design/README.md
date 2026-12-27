@@ -10,6 +10,7 @@ rules or Flutter code that implements it.
 | [Maps and starting a game](../../content/README.md) | Terrain, scenarios, starting units, seeds and pace |
 | [Turns and orders](turn-flow-and-action-focus.md) | Pending actions, cancellations, automation and Hotseat |
 | [Movement](movement-and-route-preview.md) | Costs, paths, roads, merchants and animation |
+| [Road networks](road-network.md) | Connecting cities, earning gold, increasing supply and finding blockades |
 | [Combat](combat-preview.md) | Targets, damage estimates, results and healing |
 | [Cities and production](cities-and-production.md) | Founding, yields, supply, projects and wonders |
 | [Resources and diplomacy](strategic-resource-economy.md) | Inventory, shortages, trade and contact history |

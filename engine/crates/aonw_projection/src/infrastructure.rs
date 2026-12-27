@@ -1,6 +1,7 @@
 use aonw_domain::{
     FieldImprovementKind, FogVisibility, GameState, HexCoord, PlayerId, TransportCondition,
 };
+use aonw_engine::road_network::{RoadNetwork, RoadStatus};
 
 /// Recipient-safe current field improvement.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -35,6 +36,7 @@ impl PlayerFieldImprovementView {
 pub struct PlayerRoadView {
     coordinate: HexCoord,
     condition: TransportCondition,
+    network: Option<RoadStatus>,
 }
 
 impl PlayerRoadView {
@@ -42,6 +44,12 @@ impl PlayerRoadView {
     #[must_use]
     pub const fn coordinate(self) -> HexCoord {
         self.coordinate
+    }
+
+    /// Only the builder sees the road's role in their own supply network.
+    #[must_use]
+    pub const fn network(self) -> Option<RoadStatus> {
+        self.network
     }
 
     /// Returns current road condition.
@@ -54,6 +62,7 @@ impl PlayerRoadView {
 pub(crate) fn visible_infrastructure(
     state: &GameState,
     actor: &PlayerId,
+    network: &RoadNetwork,
 ) -> (Vec<PlayerFieldImprovementView>, Vec<PlayerRoadView>) {
     let improvements = state
         .field_improvements()
@@ -84,6 +93,7 @@ pub(crate) fn visible_infrastructure(
         .map(|segment| PlayerRoadView {
             coordinate: segment.coordinate(),
             condition: segment.condition(),
+            network: network.status(segment.coordinate()),
         })
         .collect::<Vec<_>>();
     (improvements, roads)

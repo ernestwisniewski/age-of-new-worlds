@@ -97,6 +97,7 @@ CityView _mapCity(
                 : _mapProductionQueue(city.ownedDetails!.productionQueue!),
             productionOverflow: city.ownedDetails!.productionOverflow,
             specialization: city.ownedDetails!.specialization?.name,
+            roadConnection: city.ownedDetails!.roadConnection,
           ),
   );
 }

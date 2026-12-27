@@ -22,6 +22,21 @@ pub struct RoadViewDto {
     pub coordinate: CoordinateDto,
     /// Current operational condition.
     pub condition: TransportConditionDto,
+    /// Absent for another player's roads and non-operational segments.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub network: Option<RoadNetworkStatusDto>,
+}
+
+/// Role of an owned operational road in the current player's network.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum RoadNetworkStatusDto {
+    /// A component serving at least two cities.
+    Connected,
+    /// An enemy land force currently blocks this segment.
+    Blockaded,
+    /// This road currently provides no intercity connection.
+    Isolated,
 }
 
 /// Current worker job visible to its recipient.

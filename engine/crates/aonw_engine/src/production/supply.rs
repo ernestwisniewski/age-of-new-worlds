@@ -4,8 +4,9 @@ use aonw_domain::{City, CityProductionTarget, GameState};
 use super::ProductionError;
 use super::support::invalid;
 use crate::EngineContext;
-use crate::economy::city_supply_food;
+use crate::economy::{ROAD_SUPPLY_PER_CITY, city_supply_food};
 use crate::movement::{MovementCost, terrain_entry_cost};
+use crate::road_network::RoadNetwork;
 
 pub(super) struct UnitSupplyBudget {
     capacity: i64,
@@ -37,11 +38,16 @@ pub(super) fn unit_supply_budget(
     replacing_city: &City,
 ) -> Result<UnitSupplyBudget, ProductionError> {
     let player = replacing_city.owner_player_id();
+    let roads = RoadNetwork::for_player(state, player, context.ruleset());
+    let road_supply = i64::try_from(roads.connected_count())
+        .ok()
+        .and_then(|count| count.checked_mul(ROAD_SUPPLY_PER_CITY))
+        .ok_or_else(|| invalid("road supply overflow"))?;
     let raw_capacity = state
         .cities()
         .iter()
         .filter(|city| city.owner_player_id() == player)
-        .try_fold(0_i64, |total, city| {
+        .try_fold(road_supply, |total, city| {
             let city_supply = city_supply_capacity(state, context, city)?;
             total
                 .checked_add(city_supply)

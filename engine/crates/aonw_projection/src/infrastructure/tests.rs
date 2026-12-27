@@ -58,7 +58,11 @@ fn world(visible: bool, changed: bool) -> GameState {
 fn the_recipient_keeps_owned_fields_and_roads_outside_vision() {
     // Includes both a recorded builder and an improvement known through city control alone.
     for state in [world(false, false), world(false, true)] {
-        let (fields, roads) = visible_infrastructure(&state, &player("owner"));
+        let (fields, roads) = visible_infrastructure(
+            &state,
+            &player("owner"),
+            &aonw_engine::road_network::RoadNetwork::default(),
+        );
         assert_eq!(fields.len(), 1);
         assert!(fields[0].owned_by_recipient());
         assert_eq!(roads.len(), 1);
@@ -69,7 +73,11 @@ fn the_recipient_keeps_owned_fields_and_roads_outside_vision() {
 #[test]
 fn discovering_terrain_does_not_subscribe_a_visitor_to_construction_or_damage() {
     let view = |visible, changed| {
-        let infrastructure = visible_infrastructure(&world(visible, changed), &player("visitor"));
+        let infrastructure = visible_infrastructure(
+            &world(visible, changed),
+            &player("visitor"),
+            &aonw_engine::road_network::RoadNetwork::default(),
+        );
         ProjectedView::new(
             PlayerTurnLifecycleView::default(),
             GameOutcome::ongoing(),

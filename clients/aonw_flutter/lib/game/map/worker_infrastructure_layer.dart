@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import '../../design_system/assets/sprite_frame_repository.dart';
 import '../../features/map/presentation/map_palette.dart';
 import '../../features/map/read_model/map_view.dart';
+import '../../features/map/read_model/odd_q_neighbors.dart';
 import '../../features/workers/read_model/worker_view.dart';
 import '../presentation/flame_scene_patch.dart';
 import 'map_canvas_clip.dart';
@@ -17,6 +18,8 @@ import 'map_sprite_frame_binding.dart';
 import 'map_sprite_painter.dart';
 import 'static_map_layers.dart';
 
+part 'worker_road_markings.dart';
+
 final class MapWorkerInfrastructureLayerComponent extends Component
     with HasVisibility {
   MapWorkerInfrastructureLayerComponent() : super(priority: 25) {
@@ -25,42 +28,18 @@ final class MapWorkerInfrastructureLayerComponent extends Component
 
   final _improvements = <MapHexCoordinate, MapFieldImprovementComponent>{};
   final _roads = <MapHexCoordinate, RoadView>{};
-  Set<MapHexCoordinate> _cityCenters = const {};
+  Map<MapHexCoordinate, bool> _cityOwnership = const {};
   MapHexCoordinate? _selectedCoordinate;
   ui.Path _roadPath = ui.Path();
   ui.Path _markingPath = ui.Path();
-  MapPathRegions<int> _roadRegions = MapPathRegions<int>.empty();
+  MapPathRegions<_RoadStroke> _roadRegions =
+      MapPathRegions<_RoadStroke>.empty();
   var _renderedRoadRegionCount = 0;
   var _operationalRoadCount = 0;
   var _roadGeometryBuildCount = 0;
   var _createdCount = 0;
   var _updatedCount = 0;
   var _removedCount = 0;
-
-  static final _roadEdgePaint = ui.Paint()
-    ..color = MapPalette.roadEdge
-    ..strokeWidth = 9
-    ..strokeCap = ui.StrokeCap.round
-    ..style = ui.PaintingStyle.stroke
-    ..isAntiAlias = true;
-  static final _roadAsphaltPaint = ui.Paint()
-    ..color = MapPalette.roadAsphalt
-    ..strokeWidth = 7
-    ..strokeCap = ui.StrokeCap.round
-    ..style = ui.PaintingStyle.stroke
-    ..isAntiAlias = true;
-  static final _roadMarkingPaint = ui.Paint()
-    ..color = MapPalette.roadMarking
-    ..strokeWidth = 1.5
-    ..strokeCap = ui.StrokeCap.round
-    ..style = ui.PaintingStyle.stroke
-    ..isAntiAlias = true;
-
-  static final _roadPasses = [
-    (0, _roadEdgePaint),
-    (0, _roadAsphaltPaint),
-    (1, _roadMarkingPaint),
-  ];
 
   @visibleForTesting
   int get debugRenderedRoadRegionCount => _renderedRoadRegionCount;
@@ -100,7 +79,7 @@ final class MapWorkerInfrastructureLayerComponent extends Component
 
   @visibleForTesting
   int get debugSharedPaintCount =>
-      MapFieldImprovementComponent.sharedPaintCount + 3;
+      MapFieldImprovementComponent.sharedPaintCount + _roadPasses.length;
 
   @visibleForTesting
   MapFieldImprovementComponent? debugImprovementAt(
@@ -129,11 +108,13 @@ final class MapWorkerInfrastructureLayerComponent extends Component
       _roads[road.coordinate] = road;
       roadsChanged = true;
     }
-    final cityCenters = {
-      for (final city in patch.snapshot.player.cities) city.center,
+    final player = patch.snapshot.player;
+    final cityOwnership = {
+      for (final city in player.cities)
+        city.center: city.ownerPlayerId == player.actorPlayerId,
     };
-    if (!_sameCoordinates(_cityCenters, cityCenters)) {
-      _cityCenters = Set.unmodifiable(cityCenters);
+    if (!mapEquals(_cityOwnership, cityOwnership)) {
+      _cityOwnership = cityOwnership;
       roadsChanged = true;
     }
     if (roadsChanged) _rebuildRoadGeometry(cache);
@@ -194,11 +175,11 @@ final class MapWorkerInfrastructureLayerComponent extends Component
     }
     _improvements.clear();
     _roads.clear();
-    _cityCenters = const {};
+    _cityOwnership = const {};
     _selectedCoordinate = null;
     _roadPath = ui.Path();
     _markingPath = ui.Path();
-    _roadRegions = MapPathRegions<int>.empty();
+    _roadRegions = MapPathRegions<_RoadStroke>.empty();
     _renderedRoadRegionCount = 0;
     _operationalRoadCount = 0;
     isVisible = false;
@@ -215,113 +196,62 @@ final class MapWorkerInfrastructureLayerComponent extends Component
 
   void _rebuildRoadGeometry(MapStaticRenderCache cache) {
     _roadGeometryBuildCount += 1;
-    final regions = MapPathRegionBuilder<int>(padding: 10);
-    final roadPath = ui.Path();
-    final markingPath = ui.Path();
-    final operational = {
-      for (final road in _roads.values)
-        if (road.condition == TransportConditionView.operational)
-          road.coordinate,
-    };
-    for (final coordinate in operational) {
-      final center = _center(cache, coordinate);
-      var connected = false;
-      for (final neighbor in cache.geometry.neighbors(coordinate)) {
-        final connectsRoad = operational.contains(neighbor);
-        final connectsCity = _cityCenters.contains(neighbor);
-        if (!connectsRoad && !connectsCity) continue;
-        connected = true;
-        if (connectsRoad && !_drawsEdge(coordinate, neighbor)) continue;
-        _addRoadSegment(
-          roadPath,
-          markingPath,
-          regions,
-          center,
-          _center(cache, neighbor),
-        );
-      }
-      if (!connected) {
-        _addRoadSegment(
-          roadPath,
-          markingPath,
-          regions,
-          ui.Offset(center.dx - 8, center.dy),
-          ui.Offset(center.dx + 8, center.dy),
-        );
-      }
+    final paths = _RoadPaths();
+    _operationalRoadCount = 0;
+    for (final road in _roads.values) {
+      if (road.condition != TransportConditionView.operational) continue;
+      _operationalRoadCount++;
+      _addRoad(paths, cache, road);
     }
-    _roadRegions = regions.build();
-    _roadPath = roadPath;
-    _markingPath = markingPath;
-    _operationalRoadCount = operational.length;
+    _roadRegions = paths.regions.build();
+    _roadPath = paths.roadPath;
+    _markingPath = paths.markingPath;
+  }
+
+  void _addRoad(_RoadPaths paths, MapStaticRenderCache cache, RoadView road) {
+    final coordinate = road.coordinate;
+    final center = _center(cache, coordinate);
+    var joined = false;
+    for (final neighbor in cache.geometry.neighbors(coordinate)) {
+      final adjacent = _roads[neighbor];
+      final otherRoad =
+          adjacent?.condition == TransportConditionView.operational;
+      final ownCity = _cityOwnership[neighbor];
+      if (!otherRoad && ownCity == null) continue;
+      joined = true;
+      if (otherRoad && !_drawsEdge(coordinate, neighbor)) continue;
+      paths.add(
+        center,
+        _center(cache, neighbor),
+        road.network,
+        otherRoad ? adjacent?.network : null,
+        ownCity: ownCity == true,
+      );
+    }
+    if (!joined) {
+      paths.add(
+        ui.Offset(center.dx - 8, center.dy),
+        ui.Offset(center.dx + 8, center.dy),
+        road.network,
+        null,
+      );
+    }
   }
 
   int _cityConnectionCount() {
     var count = 0;
     for (final road in _roads.values) {
       if (road.condition != TransportConditionView.operational) continue;
-      for (final neighbor in _neighbors(road.coordinate)) {
-        if (_cityCenters.contains(neighbor)) count += 1;
+      for (final neighbor in oddQNeighbors(road.coordinate)) {
+        if (_cityOwnership.containsKey(neighbor)) count += 1;
       }
     }
     return count;
   }
 
-  Iterable<MapHexCoordinate> _neighbors(MapHexCoordinate coordinate) {
-    final odd = coordinate.col.isOdd;
-    return [
-      (col: coordinate.col + 1, row: coordinate.row + (odd ? 0 : -1)),
-      (col: coordinate.col + 1, row: coordinate.row + (odd ? 1 : 0)),
-      (col: coordinate.col, row: coordinate.row + 1),
-      (col: coordinate.col - 1, row: coordinate.row + (odd ? 1 : 0)),
-      (col: coordinate.col - 1, row: coordinate.row + (odd ? 0 : -1)),
-      (col: coordinate.col, row: coordinate.row - 1),
-    ];
-  }
-
-  static bool _sameCoordinates(
-    Set<MapHexCoordinate> left,
-    Set<MapHexCoordinate> right,
-  ) => left.length == right.length && left.containsAll(right);
-
   static bool _drawsEdge(MapHexCoordinate source, MapHexCoordinate target) =>
       source.col < target.col ||
       (source.col == target.col && source.row < target.row);
-
-  static void _addRoadSegment(
-    ui.Path roadPath,
-    ui.Path markingPath,
-    MapPathRegionBuilder<int> regions,
-    ui.Offset start,
-    ui.Offset end,
-  ) {
-    final road = ui.Path()
-      ..moveTo(start.dx, start.dy)
-      ..lineTo(end.dx, end.dy);
-    final marking = ui.Path();
-    _addDashedLine(marking, start, end);
-    roadPath.addPath(road, ui.Offset.zero);
-    markingPath.addPath(marking, ui.Offset.zero);
-    regions.add(0, road);
-    regions.add(1, marking);
-  }
-
-  static void _addDashedLine(ui.Path path, ui.Offset start, ui.Offset end) {
-    const dashLength = 6.0;
-    const gapLength = 5.0;
-    final delta = end - start;
-    final length = delta.distance;
-    if (length == 0) return;
-    final direction = delta / length;
-    for (var offset = 0.0; offset < length; offset += dashLength + gapLength) {
-      final finish = math.min(offset + dashLength, length);
-      final dashStart = start + direction * offset;
-      final dashEnd = start + direction * finish;
-      path
-        ..moveTo(dashStart.dx, dashStart.dy)
-        ..lineTo(dashEnd.dx, dashEnd.dy);
-    }
-  }
 }
 
 final class MapFieldImprovementComponent extends PositionComponent

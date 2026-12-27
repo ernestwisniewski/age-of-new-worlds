@@ -1712,6 +1712,7 @@ class AonwLocalizationsFr extends AonwLocalizations {
       'wonderProductionBonus': 'Bonus de production des merveilles',
       'populationUpkeep': 'Entretien de la population',
       'wealthProject': 'Projet de richesse',
+      'roadConnection': 'Liaison routière',
       'other': '—',
     });
     return '$_temp0';
@@ -4784,6 +4785,31 @@ class AonwLocalizationsFr extends AonwLocalizations {
 
   @override
   String get empireGoldSources => 'Revenus et dépenses';
+
+  @override
+  String get empireRoadNetwork => 'Réseau routier';
+
+  @override
+  String empireRoadBenefit(int gold, int supply) {
+    return '+$gold or/tour · +$supply en ravitaillement';
+  }
+
+  @override
+  String get empireRoadIsolated => 'Sans liaison';
+
+  @override
+  String empireRoadBlockades(int count) {
+    return 'Blocages · $count';
+  }
+
+  @override
+  String empireRoadFocus(int col, int row) {
+    return 'Voir le blocage en $col, $row';
+  }
+
+  @override
+  String get empireRoadLegend =>
+      'Reliez vos villes avec vos propres routes. Les lignes dorées indiquent le réseau et les barres rouges les blocages ennemis. Chaque ville reçoit un seul bonus. Le ravitaillement est affiché avant application de la limite de la carte.';
 
   @override
   String get empireGoldBalance => 'Or par tour';

@@ -2185,7 +2185,7 @@ abstract class AonwLocalizations {
   /// No description provided for @cityEconomySource.
   ///
   /// In en, this message translates to:
-  /// **'{key, select, center{City center} population{Worked by population} worker{Worked by units} passiveImprovement{Passive improvements} artifact{Artifacts} buildings{Buildings} wonders{Wonders} technology{Technology} specialization{Specialization} technologyGoldBonus{Technology gold bonus} wonderGoldBonus{Wonder gold bonus} stability{Stability adjustment} wonderProductionBonus{Wonder production bonus} populationUpkeep{Population upkeep} wealthProject{Wealth project} other{—}}'**
+  /// **'{key, select, center{City center} population{Worked by population} worker{Worked by units} passiveImprovement{Passive improvements} artifact{Artifacts} buildings{Buildings} wonders{Wonders} technology{Technology} specialization{Specialization} technologyGoldBonus{Technology gold bonus} wonderGoldBonus{Wonder gold bonus} stability{Stability adjustment} wonderProductionBonus{Wonder production bonus} populationUpkeep{Population upkeep} wealthProject{Wealth project} roadConnection{Road connection} other{—}}'**
   String cityEconomySource(String key);
 
   /// No description provided for @cityEconomyGrowthTurns.
@@ -4740,6 +4740,42 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'Income and expenses'**
   String get empireGoldSources;
+
+  /// No description provided for @empireRoadNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Road network'**
+  String get empireRoadNetwork;
+
+  /// No description provided for @empireRoadBenefit.
+  ///
+  /// In en, this message translates to:
+  /// **'+{gold} gold/turn · +{supply} supply'**
+  String empireRoadBenefit(int gold, int supply);
+
+  /// No description provided for @empireRoadIsolated.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection'**
+  String get empireRoadIsolated;
+
+  /// No description provided for @empireRoadBlockades.
+  ///
+  /// In en, this message translates to:
+  /// **'Blockades · {count}'**
+  String empireRoadBlockades(int count);
+
+  /// No description provided for @empireRoadFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Show blockade at {col}, {row}'**
+  String empireRoadFocus(int col, int row);
+
+  /// No description provided for @empireRoadLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Link your cities with your own roads. Gold lines mark the network. Red bars mark roads blocked by enemy troops. Each city earns one bonus. Supply is shown before the map limit.'**
+  String get empireRoadLegend;
 
   /// No description provided for @empireGoldBalance.
   ///

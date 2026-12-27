@@ -66,6 +66,8 @@ pub enum CityEconomySourceKindDto {
     PopulationUpkeep,
     /// Gold converted by the active wealth project.
     WealthProject,
+    /// Flat income from a connected road network.
+    RoadConnection,
 }
 
 /// Actual food storage rules and a conditional estimate, without mutating a city.

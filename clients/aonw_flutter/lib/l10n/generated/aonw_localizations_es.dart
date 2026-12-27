@@ -1713,6 +1713,7 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'wonderProductionBonus': 'Bonificación de producción por maravillas',
       'populationUpkeep': 'Mantenimiento de población',
       'wealthProject': 'Proyecto de riqueza',
+      'roadConnection': 'Conexión por carretera',
       'other': '—',
     });
     return '$_temp0';
@@ -4773,6 +4774,31 @@ class AonwLocalizationsEs extends AonwLocalizations {
 
   @override
   String get empireGoldSources => 'Ingresos y gastos';
+
+  @override
+  String get empireRoadNetwork => 'Red de carreteras';
+
+  @override
+  String empireRoadBenefit(int gold, int supply) {
+    return '+$gold de oro/turno · +$supply de suministro';
+  }
+
+  @override
+  String get empireRoadIsolated => 'Sin conexión';
+
+  @override
+  String empireRoadBlockades(int count) {
+    return 'Bloqueos · $count';
+  }
+
+  @override
+  String empireRoadFocus(int col, int row) {
+    return 'Ver bloqueo en $col, $row';
+  }
+
+  @override
+  String get empireRoadLegend =>
+      'Une tus ciudades con tus propias carreteras. Las líneas doradas indican la red y las barras rojas los bloqueos enemigos. Cada ciudad recibe una sola bonificación. El suministro se muestra antes de aplicar el límite del mapa.';
 
   @override
   String get empireGoldBalance => 'Oro por turno';

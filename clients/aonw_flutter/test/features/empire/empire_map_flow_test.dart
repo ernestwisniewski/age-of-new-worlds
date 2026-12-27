@@ -7,6 +7,7 @@ import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
+import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,60 @@ import '../../support/localized_test_app.dart';
 import '../../support/map_test_fixture.dart';
 
 void main() {
+  testWidgets(
+    'showing a road blockade preserves the selected unit and issues no orders',
+    (tester) async {
+      const hex = (col: 2, row: 1);
+      final scene = testMapScene(
+        units: [testVisibleUnit()],
+        roads: const [
+          RoadView(
+            coordinate: hex,
+            condition: TransportConditionView.operational,
+            network: RoadNetworkStatusView.blockaded,
+          ),
+        ],
+      );
+      final port = FakeEmpireOverviewSession(player: scene.player);
+      final session = FakeGameSession.success(
+        scene,
+        reachableResult: testReachableView(),
+      );
+      final controller = MapPresentationController(
+        capabilities: testGameSessionCapabilities(session, empire: port),
+      );
+      addTearDown(controller.dispose);
+      await tester.binding.setSurfaceSize(const Size(1024, 768));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        LocalizedTestApp(home: MapScreen(controller: controller)),
+      );
+      await tester.pumpAndSettle();
+      controller.selectUnit('preview-commander');
+      await tester.pumpAndSettle();
+      final selected = (controller.state as GameSessionReady).interaction;
+      for (final key in const <Key>[
+        ValueKey('open-empire'),
+        ValueKey(('empire-filter', 'economy')),
+        ValueKey('empire-road-network'),
+        ValueKey(('empire-road-blockade', hex)),
+      ]) {
+        final item = find.byKey(key);
+        await tester.ensureVisible(item);
+        await tester.pumpAndSettle();
+        await tester.tap(item);
+        await tester.pumpAndSettle();
+      }
+      expect(find.byKey(const ValueKey('close-empire')), findsNothing);
+      expect(
+        (controller.state as GameSessionReady).interaction,
+        same(selected),
+      );
+      expect(session.endTurnCalls, 0);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   for (final replay in [false, true]) {
     testWidgets(
       'empire opens on demand and Escape preserves selection; replay=$replay',
