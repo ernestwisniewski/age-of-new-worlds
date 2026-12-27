@@ -179,9 +179,20 @@ preserves the pair until you choose a route or change the priority.
 
 Choose **Timeline** while comparing two routes. The slider starts at the end
 of the current turn, or at the turn of a stop you were inspecting. Drag it,
-step in either direction or press Play. Seeking pauses playback. The last
-frame is the later arrival. If both routes arrive this turn, a single frame
-shows both destinations.
+step in either direction or press Play. Seeking pauses playback. Playback
+stops at the later arrival. A deadline after both arrivals is still reachable
+with the slider or **Key events**. Both positions then stay at their targets.
+
+The circles above the slider mark events for the green route. The squares
+below it mark events for the blue route. Open **Key events** to pause and
+choose a turn. Each row lists both routes' events for that turn, including
+first contact with danger, the last exit, the withdrawal deadline and arrival.
+The list also shows a separate departure when the unit leaves a promised
+zone before it clears another danger. Past deadlines remain visible but
+cannot be selected. Closing the list leaves the simulation paused.
+
+The map shows the position at the end of the selected turn. A unit that
+crosses a danger zone in one turn can enter and leave it in the same row.
 
 The green circle and blue square show the projected positions on the same
 turn. They nest when the two routes coincide. A unit without movement stays

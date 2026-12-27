@@ -4411,6 +4411,27 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String get routeTimeline => 'Oś czasu';
 
   @override
+  String get routeTimelineEvents => 'Kluczowe wydarzenia';
+
+  @override
+  String get routeTimelineDanger => 'Pierwsze zagrożenie';
+
+  @override
+  String get routeTimelineClear => 'Wyjście ze strefy zagrożenia';
+
+  @override
+  String get routeTimelineDeadline => 'Termin wycofania';
+
+  @override
+  String get routeTimelineArrival => 'Dotarcie do celu';
+
+  @override
+  String get routeTimelineDeparture => 'Wyjście ze strefy wycofania';
+
+  @override
+  String get routeTimelinePast => 'Miniona tura';
+
+  @override
   String get routeTimelinePlay => 'Odtwórz symulację';
 
   @override

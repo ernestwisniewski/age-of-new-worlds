@@ -4267,6 +4267,48 @@ abstract class AonwLocalizations {
   /// **'Timeline'**
   String get routeTimeline;
 
+  /// No description provided for @routeTimelineEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Key events'**
+  String get routeTimelineEvents;
+
+  /// No description provided for @routeTimelineDanger.
+  ///
+  /// In en, this message translates to:
+  /// **'First danger'**
+  String get routeTimelineDanger;
+
+  /// No description provided for @routeTimelineClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear of danger'**
+  String get routeTimelineClear;
+
+  /// No description provided for @routeTimelineDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal deadline'**
+  String get routeTimelineDeadline;
+
+  /// No description provided for @routeTimelineArrival.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrival'**
+  String get routeTimelineArrival;
+
+  /// No description provided for @routeTimelineDeparture.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaving the withdrawal zone'**
+  String get routeTimelineDeparture;
+
+  /// No description provided for @routeTimelinePast.
+  ///
+  /// In en, this message translates to:
+  /// **'Past turn'**
+  String get routeTimelinePast;
+
   /// No description provided for @routeTimelinePlay.
   ///
   /// In en, this message translates to:

@@ -39,6 +39,7 @@ MapRouteReview? projectRouteReview(
     final forecast = _forecast(plan, player.turn, hazards);
     return MapRouteReview(
       firstTurn: player.turn,
+      firstDangerTurn: forecast?.firstDangerTurn,
       exitTurn: forecast?.exitTurn,
       withdrawalWindow: forecast?.window,
       avoidsPromise:
@@ -65,6 +66,7 @@ MapRouteReview? projectRouteReview(
 }
 
 typedef _Forecast = ({
+  int? firstDangerTurn,
   int? exitTurn,
   MapWithdrawalWindow? window,
   bool crossesWithdrawal,
@@ -78,6 +80,7 @@ _Forecast? _forecast(
   // A merchant's destination and arrival do not disclose the path there.
   final route = plan.route;
   if (route == null) return null;
+  int? firstDanger;
   int? exit;
   MapWithdrawalWindow? window;
   var crossesWithdrawal = false;
@@ -87,6 +90,7 @@ _Forecast? _forecast(
   for (var i = 0; i + 1 < route.steps.length; i++) {
     final hex = route.steps[i].coordinate;
     if (hazards.safeDestination(hex)) continue;
+    firstDanger ??= firstTurn + route.stepTurns[i] - 1;
     final departure = firstTurn + route.stepTurns[i + 1] - 1;
     exit = departure;
     final city = hazards.withdrawalAt(hex);
@@ -105,5 +109,10 @@ _Forecast? _forecast(
       );
     }
   }
-  return (exitTurn: exit, window: window, crossesWithdrawal: crossesWithdrawal);
+  return (
+    firstDangerTurn: firstDanger,
+    exitTurn: exit,
+    window: window,
+    crossesWithdrawal: crossesWithdrawal,
+  );
 }

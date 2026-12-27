@@ -4494,6 +4494,27 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get routeTimeline => 'Tijdlijn';
 
   @override
+  String get routeTimelineEvents => 'Belangrijke gebeurtenissen';
+
+  @override
+  String get routeTimelineDanger => 'Eerste gevaar';
+
+  @override
+  String get routeTimelineClear => 'Buiten gevaar';
+
+  @override
+  String get routeTimelineDeadline => 'Deadline voor terugtrekking';
+
+  @override
+  String get routeTimelineArrival => 'Aankomst';
+
+  @override
+  String get routeTimelineDeparture => 'Terugtrekzone verlaten';
+
+  @override
+  String get routeTimelinePast => 'Verstreken beurt';
+
+  @override
   String get routeTimelinePlay => 'Simulatie afspelen';
 
   @override

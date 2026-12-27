@@ -4387,6 +4387,27 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String get routeTimeline => 'Timeline';
 
   @override
+  String get routeTimelineEvents => 'Key events';
+
+  @override
+  String get routeTimelineDanger => 'First danger';
+
+  @override
+  String get routeTimelineClear => 'Clear of danger';
+
+  @override
+  String get routeTimelineDeadline => 'Withdrawal deadline';
+
+  @override
+  String get routeTimelineArrival => 'Arrival';
+
+  @override
+  String get routeTimelineDeparture => 'Leaving the withdrawal zone';
+
+  @override
+  String get routeTimelinePast => 'Past turn';
+
+  @override
   String get routeTimelinePlay => 'Play simulation';
 
   @override

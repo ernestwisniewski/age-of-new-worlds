@@ -202,13 +202,16 @@ final class _PriorityMovement extends _WithdrawalMovement {
   static const speed = (col: 9, row: 3);
   static const cost = (col: 8, row: 2);
 
-  Future<_Harness> open(WidgetTester tester, {MediaQueryData? display}) =>
-      _Harness.mount(
-        tester,
-        session: _routeSession(),
-        movement: this,
-        display: display,
-      );
+  Future<_Harness> open(
+    WidgetTester tester, {
+    MediaQueryData? display,
+    FakeGameSession? session,
+  }) => _Harness.mount(
+    tester,
+    session: session ?? _routeSession(),
+    movement: this,
+    display: display,
+  );
 
   // Column, row, entry cost and calendar turn. The spent commander has
   // 16 movement units next turn. Only the cheapest route stops just

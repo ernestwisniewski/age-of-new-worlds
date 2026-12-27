@@ -18,6 +18,7 @@ part 'turn_route_map_header.dart';
 part 'turn_route_map_pair.dart';
 part 'turn_route_map_stop.dart';
 part 'turn_route_timeline.dart';
+part 'turn_route_timeline_events.dart';
 part 'turn_route_timeline_summary.dart';
 
 typedef RouteMapComparison = ({
@@ -71,6 +72,7 @@ final class TurnRouteMapOverlay extends StatefulWidget {
 final class _RouteMapOverlayState extends State<TurnRouteMapOverlay> {
   final _headerKey = GlobalKey();
   final _footerKey = GlobalKey();
+  bool _eventsOpen = false;
   (MapRouteReview, Size, double, double)? _framed;
 
   // Measure the actual translated panels after layout. A HUD rebuild must
@@ -100,6 +102,13 @@ final class _RouteMapOverlayState extends State<TurnRouteMapOverlay> {
 
   @override
   Widget build(BuildContext context) {
+    if (_eventsOpen && widget.preview.simulationTurn != null) {
+      return _TimelineEvents(widget, (int? turn) {
+        if (!mounted || !_eventsOpen) return;
+        setState(() => _eventsOpen = false);
+        if (turn != null) widget.onSimulate(turn);
+      });
+    }
     WidgetsBinding.instance.addPostFrameCallback(_measure);
     final size = MediaQuery.sizeOf(context);
     final scaledWidth =
@@ -132,7 +141,11 @@ final class _RouteMapOverlayState extends State<TurnRouteMapOverlay> {
               _plate(
                 _footerKey,
                 simulating
-                    ? _TimelineControls(widget.preview, widget.onSimulate)
+                    ? _TimelineControls(
+                        widget.preview,
+                        widget.onSimulate,
+                        () => setState(() => _eventsOpen = true),
+                      )
                     : _footer(context.aonwL10n, scaledWidth),
                 size.height * (simulating ? .36 : .42),
               ),

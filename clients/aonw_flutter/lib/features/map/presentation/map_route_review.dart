@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import '../read_model/map_view.dart';
 import '../read_model/movement_view.dart';
 import 'geometry/odd_q_flat_top_geometry.dart';
@@ -46,6 +48,7 @@ final class MapRouteReview {
     this.focusedTurn,
     this.secondary,
     int? firstTurn,
+    this.firstDangerTurn,
     this.exitTurn,
     this.withdrawalWindow,
     this.avoidsPromise = false,
@@ -63,6 +66,7 @@ final class MapRouteReview {
     this.secondaryFocused = false,
     this.simulationTurn,
   }) : _firstTurn = source._firstTurn,
+       firstDangerTurn = source.firstDangerTurn,
        exitTurn = source.exitTurn,
        withdrawalWindow = source.withdrawalWindow,
        avoidsPromise = source.avoidsPromise,
@@ -88,6 +92,9 @@ final class MapRouteReview {
   final int? _firstTurn;
   final int? simulationTurn;
 
+  /// The first visible exposure includes the origin and same-turn crossings.
+  final int? firstDangerTurn;
+
   /// The final departure from any visible danger can be later than the
   /// withdrawal that leaves the least time to honor a particular promise.
   final int? exitTurn;
@@ -100,6 +107,13 @@ final class MapRouteReview {
   int get lastTurn {
     final other = secondary?.stops.last.turn;
     return other != null && other > stops.last.turn ? other : stops.last.turn;
+  }
+
+  /// Seeking can reach a promise deadline even after both units have arrived.
+  int get timelineEndTurn {
+    final due = withdrawalWindow?.due ?? 0;
+    final otherDue = secondary?.withdrawalWindow?.due ?? 0;
+    return max(lastTurn, max(due, otherDue));
   }
 
   /// End-of-turn position. The unit stays at its origin until its first
@@ -115,7 +129,9 @@ final class MapRouteReview {
   /// the secondary plan intact while scrubbing, even on a shared tile.
   MapRouteReview simulate(int? turn) {
     if (secondary == null || turn == simulationTurn) return this;
-    if (turn != null && (turn < firstTurn || turn > lastTurn)) return this;
+    if (turn != null && (turn < firstTurn || turn > timelineEndTurn)) {
+      return this;
+    }
     return MapRouteReview._view(this, simulationTurn: turn);
   }
 

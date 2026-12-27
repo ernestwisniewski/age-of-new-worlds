@@ -190,10 +190,14 @@ void _turnRouteRiskChecks() {
   }
 }
 
-FakeGameSession _routeSession({bool merchant = false}) {
-  final scene = storedRouteScene(merchant: merchant);
+FakeGameSession _routeSession({
+  bool merchant = false,
+  int due = 9,
+  List<int>? turns,
+}) {
+  final scene = storedRouteScene(merchant: merchant, turns: turns);
   return FakeGameSession.success(
-    scene.withPlayer(promisedWithdrawal(scene.player)),
+    scene.withPlayer(promisedWithdrawal(scene.player, due: due)),
     reachableResult: testReachableView(
       availableMovementUnits: 0,
       hasQueuedPath: !merchant,

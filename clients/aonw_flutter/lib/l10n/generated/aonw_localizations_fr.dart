@@ -4517,6 +4517,27 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String get routeTimeline => 'Chronologie';
 
   @override
+  String get routeTimelineEvents => 'Événements clés';
+
+  @override
+  String get routeTimelineDanger => 'Premier danger';
+
+  @override
+  String get routeTimelineClear => 'Hors de danger';
+
+  @override
+  String get routeTimelineDeadline => 'Échéance du retrait';
+
+  @override
+  String get routeTimelineArrival => 'Arrivée';
+
+  @override
+  String get routeTimelineDeparture => 'Sortie de la zone de retrait';
+
+  @override
+  String get routeTimelinePast => 'Tour passé';
+
+  @override
   String get routeTimelinePlay => 'Lancer la simulation';
 
   @override

@@ -222,6 +222,7 @@ void main() {
     expect(both.positionAt(9), port);
     expect(both.secondary!.positionAt(9), other.target);
     for (final preview in [both, both.secondary!]) {
+      expect(preview.firstDangerTurn, isNull);
       expect(preview.exitTurn, isNull);
       expect(preview.withdrawalWindow, isNull);
       expect(preview.avoidsPromise, isFalse);
@@ -327,6 +328,7 @@ MapRouteReview _withEnemies({
   bool hideEnemy = false,
   bool atWar = true,
   MapHexCoordinate danger = _crossing,
+  MapHexCoordinate promiseCenter = (col: 3, row: 1),
 }) {
   const hidden = (col: 4, row: 1);
   const enemy = (col: 5, row: 1);
@@ -346,6 +348,7 @@ MapRouteReview _withEnemies({
   final player = targetFeedbackPlayer(
     promisedWithdrawal(
       scene.player,
+      center: promiseCenter,
       status: atWar
           ? DiplomaticRelationStatusView.war
           : DiplomaticRelationStatusView.neutral,
