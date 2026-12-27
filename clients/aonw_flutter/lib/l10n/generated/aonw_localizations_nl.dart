@@ -1083,6 +1083,21 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String routeWithdrawalDestination(String city) {
+    return 'Bestemming bij $city';
+  }
+
+  @override
+  String routeWithdrawalStop(String city, int stop) {
+    return 'Tussenstop bij $city in beurt $stop';
+  }
+
+  @override
+  String routeWithdrawalDistance(int turn) {
+    return 'Houd vanaf beurt $turn meer dan 2 vakken afstand.';
+  }
+
+  @override
   String routeSummary(String totalCost, String remaining) {
     return 'Routekosten $totalCost · $remaining over';
   }

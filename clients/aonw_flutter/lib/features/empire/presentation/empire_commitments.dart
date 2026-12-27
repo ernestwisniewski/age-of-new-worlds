@@ -1,14 +1,11 @@
 import 'package:flutter/foundation.dart' show mergeSort;
 
 import '../../diplomacy/presentation/diplomacy_contacts.dart';
+import '../../diplomacy/presentation/withdrawal_promises.dart';
 import '../../diplomacy/read_model/diplomacy_view.dart';
-import '../../map/presentation/geometry/odd_q_flat_top_geometry.dart';
-import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/empire_overview_view.dart';
 
-/// The player who replied is the one who must stay away from the sender's
-/// cities. The reply window can close long before a promise is checked.
 final class EmpirePartner {
   const EmpirePartner._(this.contact, this.name, this.promises);
 
@@ -21,9 +18,11 @@ final class EmpirePartner {
 
   int? get firstDue => promises.firstOrNull?.promiseDueTurn;
 
-  static List<EmpirePartner> _partners(PlayerMapView player) {
+  static List<EmpirePartner> _partners(
+    PlayerMapView player,
+    WithdrawalPromises pending,
+  ) {
     final actor = player.actorPlayerId;
-    final pending = _withdrawals(player);
     final names = {
       for (final other in player.participants)
         if (other.name.trim().isNotEmpty) other.id: other.name,
@@ -35,40 +34,12 @@ final class EmpirePartner {
     );
     final partners = <EmpirePartner>[];
     for (final contact in contacts) {
-      final promises = pending[contact.id] ?? <DiplomaticMessageView>[];
+      final promises = pending.forPartner(contact.id);
       if (promises.isEmpty && !contact.hasTreaty) continue;
-      mergeSort(
-        promises,
-        compare: (a, b) => a.promiseDueTurn!.compareTo(b.promiseDueTurn!),
-      );
-      partners.add(
-        EmpirePartner._(
-          contact,
-          names[contact.id],
-          List.unmodifiable(promises),
-        ),
-      );
+      partners.add(EmpirePartner._(contact, names[contact.id], promises));
     }
     mergeSort(partners, compare: (a, b) => _byDue(a.firstDue, b.firstDue));
     return List.unmodifiable(partners);
-  }
-
-  static Map<String, List<DiplomaticMessageView>> _withdrawals(
-    PlayerMapView player,
-  ) {
-    final pending = <String, List<DiplomaticMessageView>>{};
-    for (final message in player.diplomacy.messages) {
-      if (message.toPlayerId != player.actorPlayerId ||
-          message.response != DiplomaticMessageResponseView.conciliatory ||
-          !message.topic.involvesWithdrawal ||
-          message.promiseDueTurn == null ||
-          message.promiseBroken) {
-        continue;
-      }
-      (pending[message.fromPlayerId] ??= []).add(message);
-    }
-
-    return pending;
   }
 
   static int _byDue(int? a, int? b) {
@@ -102,13 +73,15 @@ final class EmpireCommitments {
         player.diplomacy.relations.isEmpty) {
       return const EmpireCommitments._([], []);
     }
-    final partners = EmpirePartner._partners(player);
-    final deadlines = {
-      for (final partner in partners) partner.contact.id: ?partner.firstDue,
-    };
-    if (deadlines.isEmpty) return EmpireCommitments._(partners, const []);
+    final promises = WithdrawalPromises.forPlayer(player);
+    final partners = EmpirePartner._partners(player, promises);
+    if (promises.isEmpty) return EmpireCommitments._(partners, const []);
 
-    final nearby = _nearbyCities(player, deadlines);
+    final nearby = promises.near(
+      (hex) =>
+          player.fog.visibilityAt(hex) == MapFogVisibilityView.visible &&
+          player.controlledUnitAt(hex) != null,
+    );
     final rows = <EmpireWithdrawal>[];
     for (final row in view.units) {
       final unit = player.controlledUnitById(row.unitId);
@@ -123,37 +96,5 @@ final class EmpireCommitments {
     }
     mergeSort(rows, compare: (a, b) => a.due.compareTo(b.due));
     return EmpireCommitments._(partners, List.unmodifiable(rows));
-  }
-
-  static Map<MapHexCoordinate, List<({int due, String name})>> _nearbyCities(
-    PlayerMapView player,
-    Map<String, int> deadlines,
-  ) {
-    final nearby = <MapHexCoordinate, List<({int due, String name})>>{};
-    bool visible(MapHexCoordinate hex) =>
-        player.fog.visibilityAt(hex) == MapFogVisibilityView.visible;
-    for (final city in player.cities) {
-      final due = deadlines[city.ownerPlayerId];
-      if (due == null || !visible(city.center)) continue;
-      for (final hex in _area(city.center)) {
-        if (!visible(hex) || player.controlledUnitAt(hex) == null) continue;
-        (nearby[hex] ??= []).add((due: due, name: city.name));
-      }
-    }
-    for (final cities in nearby.values) {
-      mergeSort(cities, compare: (a, b) => a.due.compareTo(b.due));
-    }
-    return nearby;
-  }
-
-  // Include the center and both rings. Index each city once per hex, so a
-  // stack or overlapping areas never duplicate a unit in the report.
-  static Set<MapHexCoordinate> _area(MapHexCoordinate center) {
-    final ring = AonwOddQFlatTopGeometry.adjacent(center);
-    return {
-      center,
-      ...ring,
-      for (final hex in ring) ...AonwOddQFlatTopGeometry.adjacent(hex),
-    };
   }
 }

@@ -563,6 +563,9 @@
       }
     }
   },
+  "routeWithdrawalDestination": "Bestemming bij {city}",
+  "routeWithdrawalStop": "Tussenstop bij {city} in beurt {stop}",
+  "routeWithdrawalDistance": "Houd vanaf beurt {turn} meer dan 2 vakken afstand.",
   "routeSummary": "Routekosten {totalCost} · {remaining} over",
   "@routeSummary": {
     "placeholders": {

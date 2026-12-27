@@ -563,6 +563,9 @@
       }
     }
   },
+  "routeWithdrawalDestination": "Destino cerca de {city}",
+  "routeWithdrawalStop": "Parada cerca de {city} en el turno {stop}",
+  "routeWithdrawalDistance": "A partir del turno {turn}, mantén una distancia de más de 2 casillas.",
   "routeSummary": "Coste de ruta {totalCost} · saldo {remaining}",
   "@routeSummary": {
     "placeholders": {

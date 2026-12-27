@@ -71,6 +71,12 @@ and research discoveries wait while a diplomatic dialog is open.
 - On the unit toolbar, **Description** opens the selected unit and **Terrain**
   opens its discovered hex, even when several units share it. Both preserve
   the plotted route.
+- During a move preview, a warning icon beside the travel time flags a
+  withdrawal promise at risk. Show the first risky stop, the visible city
+  and the turn the distance rule takes effect. Use the engine's turn
+  boundaries and actual destination, which can differ from the selected
+  tile. Crossing the area without stopping does not trigger a warning.
+  Keep both **Confirm move** and **Cancel** available.
 - Show visible terrain and damage ranges before an attack. After combat,
   use the engine's remaining hit points, retaliation and ordered events,
   including events for units that have left the map.

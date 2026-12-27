@@ -1600,6 +1600,24 @@ abstract class AonwLocalizations {
   /// **'Unit {unitId}'**
   String unitLabel(String unitId);
 
+  /// No description provided for @routeWithdrawalDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination near {city}'**
+  String routeWithdrawalDestination(String city);
+
+  /// No description provided for @routeWithdrawalStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop near {city} on turn {stop}'**
+  String routeWithdrawalStop(String city, int stop);
+
+  /// No description provided for @routeWithdrawalDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'From turn {turn} onward, stay more than 2 tiles away.'**
+  String routeWithdrawalDistance(int turn);
+
   /// No description provided for @routeSummary.
   ///
   /// In en, this message translates to:

@@ -25,6 +25,7 @@ import '../../../../support/hex_inspection_test_fixture.dart';
 import '../../../../support/localized_test_app.dart';
 import '../../../../support/map_target_feedback_test_fixture.dart';
 import '../../../../support/map_test_fixture.dart';
+import 'map_withdrawal_fixture.dart';
 
 enum ToolbarSelectionSample { soldier, worker, city, hex }
 
@@ -72,6 +73,7 @@ final class SelectionToolbarFixture {
     this.carriedArtifactId,
     this.artifacts = const [],
     this.additionalUnits = const [],
+    this.withdrawal = false,
     this.fog,
     this.cityQueue,
     this.cityInspection,
@@ -99,6 +101,7 @@ final class SelectionToolbarFixture {
   final String? carriedArtifactId;
   final List<WorldArtifactView> artifacts;
   final List<VisibleUnitView> additionalUnits;
+  final bool withdrawal;
   final MapFogView? fog;
   final CityProductionQueueView? cityQueue;
   final CityInspectionView? cityInspection;
@@ -171,13 +174,14 @@ final class SelectionToolbarFixture {
 
   late final MapScene scene = _scene();
   MapScene _scene() {
-    final base = testMapScene(
+    var base = testMapScene(
       cols: 4,
       rows: 4,
       artifacts: artifacts,
       units: [if (_isUnit) unit, ...additionalUnits],
       cities: sample == ToolbarSelectionSample.city ? [city] : [],
     );
+    if (withdrawal) base = base.withPlayer(promisedWithdrawal(base.player));
     return fog == null
         ? base
         : base.withPlayer(targetFeedbackPlayer(base.player, fog: fog));

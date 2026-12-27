@@ -61,6 +61,7 @@ import '../input/map_gamepad_navigation.dart';
 import '../location_direction.dart';
 import '../map_presentation_controller.dart';
 import '../map_render_snapshot.dart';
+import '../route_withdrawal_risk.dart';
 import 'map_bottom_dock.dart';
 import 'map_failure_messages.dart';
 import 'map_gamepad_region.dart';

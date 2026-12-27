@@ -23,10 +23,25 @@ extension _MapActionPaletteRendering on MapActionPaletteLayerComponent {
         surface,
       )
       ..drawPath(pointer, surface);
+    var labelBounds = panel.deflate(4);
+    if (view.promiseAtRisk) {
+      AonwToolbarIconData.warning.paint(
+        canvas,
+        topLeft: panel.centerLeft.translate(6, -8),
+        size: 16,
+        color: AonwColorTokens.warning,
+      );
+      labelBounds = ui.Rect.fromLTRB(
+        labelBounds.left + MapActionPaletteLayerComponent._riskInset,
+        labelBounds.top,
+        labelBounds.right,
+        labelBounds.bottom,
+      );
+    }
     _paintText(
       canvas,
       view.label,
-      panel.deflate(4),
+      labelBounds,
       AonwTextStyles.bodyStrong.copyWith(
         color: view.warning
             ? AonwColorTokens.warning
@@ -258,13 +273,16 @@ extension _MapActionPaletteRendering on MapActionPaletteLayerComponent {
       ..drawLine(center.translate(-10, 5), center.translate(-5, 10), paint);
   }
 
-  double _measurePillWidth(String label) {
+  double _measurePillWidth(MapMovePreviewPillView view) {
     final painter = TextPainter(
-      text: TextSpan(text: label, style: AonwTextStyles.bodyStrong),
+      text: TextSpan(text: view.label, style: AonwTextStyles.bodyStrong),
       maxLines: 1,
       textDirection: ui.TextDirection.ltr,
     )..layout();
-    final width = painter.width + 16;
+    final width =
+        painter.width +
+        16 +
+        (view.promiseAtRisk ? MapActionPaletteLayerComponent._riskInset : 0);
     painter.dispose();
     return width
         .clamp(

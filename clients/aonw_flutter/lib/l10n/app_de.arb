@@ -563,6 +563,9 @@
       }
     }
   },
+  "routeWithdrawalDestination": "Ziel nahe {city}",
+  "routeWithdrawalStop": "Halt nahe {city} in Runde {stop}",
+  "routeWithdrawalDistance": "Halte ab Runde {turn} mehr als 2 Felder Abstand.",
   "routeSummary": "Wegkosten {totalCost} · {remaining} übrig",
   "@routeSummary": {
     "placeholders": {

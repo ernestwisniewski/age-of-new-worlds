@@ -1076,6 +1076,21 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String routeWithdrawalDestination(String city) {
+    return 'Destination near $city';
+  }
+
+  @override
+  String routeWithdrawalStop(String city, int stop) {
+    return 'Stop near $city on turn $stop';
+  }
+
+  @override
+  String routeWithdrawalDistance(int turn) {
+    return 'From turn $turn onward, stay more than 2 tiles away.';
+  }
+
+  @override
   String routeSummary(String totalCost, String remaining) {
     return 'Route cost $totalCost · $remaining left';
   }

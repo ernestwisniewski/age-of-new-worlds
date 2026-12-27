@@ -104,25 +104,42 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
     if (command != null && _compactCollapsed) {
       return _collapsed(command);
     }
-    final gap = MapBottomDockLayout.isShortLandscape(context) ? 4.0 : 8.0;
+    final short = MapBottomDockLayout.isShortLandscape(context);
+    final gap = short ? 4.0 : 8.0;
+    final scrollHeader = _scrollHeader(expanded, short, command);
+    final header = _context(expanded, command);
     return Column(
       key: const ValueKey('map-selection-panel'),
       mainAxisSize: MainAxisSize.min,
       children: [
         if (!expanded && _showHint) widget.hint!,
-        if (expanded) ...[Flexible(child: _details()), SizedBox(height: gap)],
-        if (widget.toolbar case final toolbar?) ...[
-          toolbar,
+        if (expanded) ...[
+          Flexible(child: _details(footer: scrollHeader ? header : null)),
           SizedBox(height: gap),
         ],
-        if (widget.actions case final actions?) ...[
-          _decisionActions(actions),
-          SizedBox(height: gap),
-        ],
-        _context(expanded, command),
+        ..._pinnedControls(gap),
+        if (!scrollHeader) header,
       ],
     );
   }
+
+  List<Widget> _pinnedControls(double gap) => [
+    if (widget.toolbar case final toolbar?) ...[toolbar, SizedBox(height: gap)],
+    if (widget.actions case final actions?) ...[
+      _decisionActions(actions),
+      SizedBox(height: gap),
+    ],
+  ];
+
+  // Large text moves the turn command onto its own row. On short screens
+  // pinning the header as well can leave no viewport for decision details.
+  bool _scrollHeader(bool expanded, bool short, Widget? command) =>
+      expanded &&
+      short &&
+      command == null &&
+      widget.actions != null &&
+      widget.headerAction == null &&
+      widget.toolbar == null;
 
   Widget _selectionCard(bool joined) {
     final expanded = widget.founding || _showDetails;
@@ -180,17 +197,23 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
     ],
   );
 
-  Widget _details() => AonwHudSurface(
+  Widget _details({Widget? footer}) => AonwHudSurface(
     elevation: AonwHudElevation.flat,
     padding: const EdgeInsets.all(10),
-    child: _scroll(),
+    child: _scroll(footer: footer),
   );
 
-  Widget _scroll() => KeyedSubtree(
+  Widget _scroll({Widget? footer}) => KeyedSubtree(
     key: ValueKey(widget.identity),
     child: SingleChildScrollView(
       key: const ValueKey('map-selection-scroll'),
-      child: widget.child,
+      child: footer == null
+          ? widget.child
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AonwSpacing.sm,
+              children: [widget.child, footer],
+            ),
     ),
   );
 

@@ -179,7 +179,7 @@ final class FakeGameSession
   @override
   final MapLoadException? failure;
   ReachableView? reachableResult;
-  final RoutePlanView? routeResult;
+  RoutePlanView? routeResult;
   final MoveUnitResultView? moveResult;
   final MovementSessionException? moveFailure;
   @override

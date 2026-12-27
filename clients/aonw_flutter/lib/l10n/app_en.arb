@@ -311,6 +311,12 @@
       "unitId": {"type": "String"}
     }
   },
+  "routeWithdrawalDestination": "Destination near {city}",
+  "@routeWithdrawalDestination": {"placeholders": {"city": {"type": "String"}}},
+  "routeWithdrawalStop": "Stop near {city} on turn {stop}",
+  "@routeWithdrawalStop": {"placeholders": {"city": {"type": "String"}, "stop": {"type": "int"}}},
+  "routeWithdrawalDistance": "From turn {turn} onward, stay more than 2 tiles away.",
+  "@routeWithdrawalDistance": {"placeholders": {"turn": {"type": "int"}}},
   "routeSummary": "Route cost {totalCost} · {remaining} left",
   "@routeSummary": {
     "placeholders": {

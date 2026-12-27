@@ -6,6 +6,7 @@ import '../application/map_interaction_state.dart';
 import '../read_model/map_view.dart';
 import '../read_model/pending_action_view.dart';
 import '../read_model/player_map_view.dart';
+import 'route_withdrawal_risk.dart';
 
 sealed class MapActionPaletteView {
   const MapActionPaletteView({required this.coordinate});
@@ -18,10 +19,12 @@ final class MapMovePreviewPillView extends MapActionPaletteView {
     required super.coordinate,
     required this.label,
     required this.warning,
+    this.promiseAtRisk = false,
   });
 
   final String label;
   final bool warning;
+  final bool promiseAtRisk;
 }
 
 final class MapWorkerImprovementOptionView {
@@ -149,10 +152,12 @@ MapMovePreviewPillView? _buildMovePalette(
 ) {
   final route = interaction.currentRouteFor(player);
   if (route == null) return null;
+  final risk = routeWithdrawalRisk(interaction, player);
   return MapMovePreviewPillView(
     coordinate: route.destination,
     label: l10n.moveTurnCost(route.estimatedTurns),
-    warning: route.estimatedTurns > 1,
+    warning: route.estimatedTurns > 1 || risk != null,
+    promiseAtRisk: risk != null,
   );
 }
 

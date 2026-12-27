@@ -18,9 +18,12 @@ import '../support/map_test_fixture.dart';
 void main() {
   final movePaletteIntents = <MapActionPaletteIntent>[];
   final moveHexIntents = <MapHexIntent>[];
-  for (final cinematic in [false, true]) {
+  for (final (cinematic, risk) in [
+    for (final cinematic in [false, true])
+      for (final risk in [false, true]) (cinematic, risk),
+  ]) {
     testWithGame<AonwFlameGame>(
-      'route ETA absorbs taps without issuing orders (cinematic: $cinematic)',
+      'route ETA absorbs taps without issuing orders (cinematic: $cinematic, risk: $risk)',
       () => AonwFlameGame(
         onActionPaletteIntent: movePaletteIntents.add,
         onHexIntent: moveHexIntents.add,
@@ -37,17 +40,22 @@ void main() {
             interaction: MapInteractionState(route: testRoutePlanView()),
             reference: scene.reference,
             player: scene.player,
-            actionPalette: const MapMovePreviewPillView(
+            actionPalette: MapMovePreviewPillView(
               coordinate: (col: 1, row: 0),
               label: '1 turn',
-              warning: false,
+              warning: risk,
+              promiseAtRisk: risk,
             ),
           ),
         );
         game.setViewportActive(true);
         await game.ready();
 
-        final bounds = game.world.actionPaletteLayer.debugBounds!;
+        final layer = game.world.actionPaletteLayer;
+        final bounds = layer.debugBounds!;
+        final recorder = ui.PictureRecorder();
+        layer.render(ui.Canvas(recorder));
+        recorder.endRecording().dispose();
         expect(bounds.width, inInclusiveRange(58, 172));
         final target = game.debugScreenForHex((col: 1, row: 0))!;
         // The destination center must remain tappable below the ETA.
@@ -59,7 +67,7 @@ void main() {
         moveHexIntents.clear();
 
         final flatScreen = game.mapCamera.debugTransform!.worldToScreen((
-          x: bounds.center.dx,
+          x: risk ? bounds.left + 12 : bounds.center.dx,
           y: bounds.center.dy,
         ));
         final screen = game.mapCamera.projectScreenPoint(flatScreen);

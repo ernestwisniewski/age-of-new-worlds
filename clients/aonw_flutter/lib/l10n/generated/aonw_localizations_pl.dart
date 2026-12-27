@@ -1077,6 +1077,21 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String routeWithdrawalDestination(String city) {
+    return 'Cel w pobliżu miasta $city';
+  }
+
+  @override
+  String routeWithdrawalStop(String city, int stop) {
+    return 'Postój w pobliżu miasta $city w turze $stop';
+  }
+
+  @override
+  String routeWithdrawalDistance(int turn) {
+    return 'Od tury $turn trzymaj jednostkę dalej niż 2 pola od miasta.';
+  }
+
+  @override
   String routeSummary(String totalCost, String remaining) {
     return 'Koszt trasy $totalCost · pozostało $remaining';
   }
