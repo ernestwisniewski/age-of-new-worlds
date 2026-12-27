@@ -4,6 +4,7 @@ import 'package:aonw_flutter/features/resources/presentation/resource_strip.dart
 import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 
 import '../../../support/localized_test_app.dart';
 import 'resource_test_fixture.dart';
@@ -71,6 +72,16 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpWidget(_app(locale, () {}, treasury: 1234567));
+      final compact = NumberFormat.compact(locale: locale.toString());
+      final gold = find.byKey(const ValueKey('resource-gold'));
+      expect(
+        find.descendant(of: gold, matching: find.text(compact.format(1234567))),
+        findsOneWidget,
+      );
+      expect(
+        tester.getSemantics(gold).getSemanticsData().label,
+        contains('1234567'),
+      );
       for (final size in [
         const Size(390, 844),
         const Size(667, 375),

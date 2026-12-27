@@ -160,9 +160,7 @@ final class ResourceBarCounter extends StatelessWidget {
 
   String _amount(BuildContext context) {
     if (value.length < 5) return value;
-    final fmt = NumberFormat.compact(
-      locale: Localizations.localeOf(context).languageCode,
-    );
+    final fmt = NumberFormat.compact(locale: context.aonwL10n.localeName);
     return '${value.startsWith('+') ? '+' : ''}${fmt.format(int.parse(value))}';
   }
 
