@@ -4138,6 +4138,16 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String get empireCommitments => 'Commitments';
 
   @override
+  String get endTurnWithdrawalHelp =>
+      'Keep units more than 2 tiles from these cities to avoid harming relations. Select a unit to locate it on the map.';
+
+  @override
+  String get endTurnAnyway => 'End turn anyway';
+
+  @override
+  String get endTurnPlannedStop => 'Planned stop';
+
+  @override
   String get empireWithdrawalRisk => 'Promise at risk';
 
   @override

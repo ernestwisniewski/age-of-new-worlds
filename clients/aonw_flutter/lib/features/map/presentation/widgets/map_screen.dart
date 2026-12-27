@@ -32,6 +32,8 @@ import '../../../turns/application/automatic_turn_flow.dart';
 import '../../../turns/application/pending_turn_action_cursor.dart';
 import '../../../turns/application/turn_action_state.dart';
 import '../../../turns/application/turn_presentation_queue.dart';
+import '../../../turns/presentation/end_turn_withdrawal_dialog.dart';
+import '../../../turns/presentation/end_turn_withdrawals.dart';
 import '../../../turns/presentation/turn_banner.dart';
 import '../../../turns/presentation/turn_hud.dart';
 import '../../../turns/read_model/pending_turn_actions_view.dart';
@@ -42,6 +44,7 @@ import '../../application/map_interaction_state.dart';
 import '../../application/network_game_session_port.dart';
 import '../../read_model/map_scene.dart';
 import '../../read_model/map_view.dart';
+import '../../read_model/player_map_view.dart';
 import '../city_planning_presentation.dart';
 import '../geometry/odd_q_flat_top_geometry.dart';
 import '../input/map_action_palette_intent.dart';
@@ -85,6 +88,7 @@ part 'map_screen_options.dart';
 part 'map_screen_ready.dart';
 part 'map_screen_save.dart';
 part 'map_screen_scene.dart';
+part 'map_screen_turn_review.dart';
 
 final class MapScreen extends StatefulWidget {
   const MapScreen({
@@ -144,6 +148,8 @@ final class _MapScreenState extends State<MapScreen>
   MapGamepadFrameController _gamepadFrames = MapGamepadFrameController();
   Duration? _lastGamepadElapsed;
   AonwLocalizations? _localizations;
+  _TurnReview? _turnReview;
+  Object? _reviewedTurn;
   final _automaticFlow = AutomaticTurnFlow();
   Object? _automaticObserved;
   var _automaticGeneration = 0;
@@ -330,6 +336,7 @@ final class _MapScreenState extends State<MapScreen>
         _hudFrame(
           context,
           _ReadyMap(
+            turnReview: _reviewDialog(),
             empireNavigation: _empireNavigation,
             scene: scene,
             interaction: interaction,
@@ -361,6 +368,10 @@ final class _MapScreenState extends State<MapScreen>
           ),
         ),
     };
+  }
+
+  void _showTurnReview(_TurnReview? review) {
+    setState(() => _turnReview = review);
   }
 
   void _installFreshFlameGame() {

@@ -4241,6 +4241,16 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get empireCommitments => 'Verplichtingen';
 
   @override
+  String get endTurnWithdrawalHelp =>
+      'Houd je eenheden meer dan 2 tegels van deze steden verwijderd om de betrekkingen te beschermen. Selecteer een eenheid om deze op de kaart te zien.';
+
+  @override
+  String get endTurnAnyway => 'Toch beëindigen';
+
+  @override
+  String get endTurnPlannedStop => 'Geplande stop';
+
+  @override
   String get empireWithdrawalRisk => 'Belofte in gevaar';
 
   @override

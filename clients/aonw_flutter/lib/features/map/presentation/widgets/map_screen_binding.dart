@@ -11,6 +11,8 @@ extension _MapScreenBinding on _MapScreenState {
       }
     }
     if (oldWidget.controller != widget.controller) {
+      _turnReview = null;
+      _reviewedTurn = null;
       _turnFocusGeneration += 1;
       if (widget.controller.state case GameSessionReady(
         commandFrame: null,

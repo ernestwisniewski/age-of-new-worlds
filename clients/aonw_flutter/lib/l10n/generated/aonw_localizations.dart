@@ -3865,6 +3865,24 @@ abstract class AonwLocalizations {
   /// **'Commitments'**
   String get empireCommitments;
 
+  /// No description provided for @endTurnWithdrawalHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep units more than 2 tiles from these cities to avoid harming relations. Select a unit to locate it on the map.'**
+  String get endTurnWithdrawalHelp;
+
+  /// No description provided for @endTurnAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'End turn anyway'**
+  String get endTurnAnyway;
+
+  /// No description provided for @endTurnPlannedStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned stop'**
+  String get endTurnPlannedStop;
+
   /// No description provided for @empireWithdrawalRisk.
   ///
   /// In en, this message translates to:

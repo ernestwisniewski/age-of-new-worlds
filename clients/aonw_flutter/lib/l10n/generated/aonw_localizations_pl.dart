@@ -4159,6 +4159,16 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String get empireCommitments => 'Zobowiązania';
 
   @override
+  String get endTurnWithdrawalHelp =>
+      'Trzymaj jednostki dalej niż 2 pola od tych miast, aby nie pogorszyć relacji. Wybierz jednostkę, aby pokazać ją na mapie.';
+
+  @override
+  String get endTurnAnyway => 'Zakończ mimo to';
+
+  @override
+  String get endTurnPlannedStop => 'Planowany postój';
+
+  @override
   String get empireWithdrawalRisk => 'Ryzyko złamania obietnicy';
 
   @override

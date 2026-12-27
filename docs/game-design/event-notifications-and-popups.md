@@ -116,6 +116,14 @@ and research discoveries wait while a diplomatic dialog is open.
   cities are nearby. Warnings cover visible cities only. Select a unit
   to locate it on the map, then return to the report without issuing
   orders. In a live game, select a partner to open **Diplomacy**.
+- When no other decisions remain, **End turn** checks withdrawal promises
+  already in force or due next turn. It lists units near visible cities
+  and flags planned stops on queued moves and merchant routes. The engine
+  may change a route before the unit moves.
+  Select a unit to focus the map without changing orders, cancel to return
+  to the map, or choose **End turn anyway** to proceed. After a dismissal,
+  automatic turn ending waits while the risk persists for this player this
+  turn. A manual attempt always checks again.
 - **Declare war** requires a separate confirmation naming the opponent
   and explaining the effects on trade, correspondence and mutual contacts.
   Escape cancels the confirmation. A change of turn or recipient invalidates it.

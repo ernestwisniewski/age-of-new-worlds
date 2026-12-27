@@ -44,6 +44,7 @@ extension _MapScreenAutomation on _MapScreenState {
       if (game.hasActiveUnitEffects) await game.waitForCommandEffects();
       if (!available()) return;
       await controller.navigateTurnActions(
+        onEndTurn: _requestAutomaticEnd,
         step: 1,
         automatic: _automaticFlow.policyFor,
         inputAvailable: () => available() && !game.hasActiveUnitEffects,
@@ -58,7 +59,9 @@ extension _MapScreenAutomation on _MapScreenState {
   }
 
   bool get _automaticInteractionAvailable =>
-      !widget.controller.readOnly && widget.interactionEnabled;
+      _turnReview == null &&
+      !widget.controller.readOnly &&
+      widget.interactionEnabled;
 
   bool get _automaticUiAvailable =>
       !_automaticDisposed &&

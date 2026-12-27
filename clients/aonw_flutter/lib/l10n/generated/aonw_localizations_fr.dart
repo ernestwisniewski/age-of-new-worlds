@@ -4265,6 +4265,16 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String get empireCommitments => 'Engagements';
 
   @override
+  String get endTurnWithdrawalHelp =>
+      'Gardez vos unités à plus de 2 cases de ces villes pour préserver vos relations. Sélectionnez une unité pour la voir sur la carte.';
+
+  @override
+  String get endTurnAnyway => 'Terminer quand même';
+
+  @override
+  String get endTurnPlannedStop => 'Arrêt prévu';
+
+  @override
   String get empireWithdrawalRisk => 'Promesse en danger';
 
   @override

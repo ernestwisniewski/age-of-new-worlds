@@ -3,6 +3,7 @@ part of 'map_screen.dart';
 final class _ReadyMap extends StatelessWidget {
   const _ReadyMap({
     required this.empireNavigation,
+    required this.turnReview,
     required this.scene,
     required this.inspection,
     required this.interaction,
@@ -33,6 +34,7 @@ final class _ReadyMap extends StatelessWidget {
   });
 
   final MapScene scene;
+  final Widget? turnReview;
   final MapEmpireNavigation empireNavigation;
   final HexInspectionState? inspection;
   final MapInteractionState interaction;
@@ -84,6 +86,7 @@ final class _ReadyMap extends StatelessWidget {
     children: [
       _notices(context),
       if (_productionOpen) _production(),
+      if (turnReview case final review?) Positioned.fill(child: review),
       Positioned.fill(
         child: LocalHandoffOverlay(
           state: localHandoff,
@@ -157,26 +160,24 @@ final class _ReadyMap extends StatelessWidget {
     ),
   );
 
+  bool get _covered => _blocksGameplay || _productionOpen || turnReview != null;
+
   Widget _notices(BuildContext context) => DiplomacyNoticeHost(
     player: scene.player,
     session: controller,
     state: diplomacy,
     enabled: !controller.readOnly,
     blocked:
-        _blocksGameplay ||
-        _productionOpen ||
+        _covered ||
         !interactionEnabled ||
         localAiTurn.blocksGameplay ||
         controller.networkConnection.blocksGameplay,
     onAction: controller.executeDiplomacyAction,
     child: ExcludeFocus(
-      excluding: _blocksGameplay || _productionOpen,
+      excluding: _covered,
       child: ExcludeSemantics(
-        excluding: _blocksGameplay || _productionOpen,
-        child: TooltipVisibility(
-          visible: !_blocksGameplay && !_productionOpen,
-          child: _gameplay(context),
-        ),
+        excluding: _covered,
+        child: TooltipVisibility(visible: !_covered, child: _gameplay(context)),
       ),
     ),
   );
@@ -257,16 +258,7 @@ final class _ReadyMap extends StatelessWidget {
           menu: _hasOptionsMenu ? _menu : null,
           optionsBuilder: _hasOptionsMenu ? _options : null,
           onFocus: flameGame.mapCamera.centerOnHex,
-          onFocusUnit: (unit) {
-            // Stacked units can have distinct offsets from their city's center.
-            final marker = flameGame.world.unitLayer.componentForUnit(unit.id);
-            if (marker == null) {
-              flameGame.mapCamera.centerOnHex(unit.coordinate);
-              return;
-            }
-            final point = marker.visualCenter;
-            flameGame.mapCamera.smoothCenterOnWorld((x: point.dx, y: point.dy));
-          },
+          onFocusUnit: (unit) => _focusUnitMarker(flameGame, unit),
           onSelectTurnAction: onSelectTurnAction,
           blocked: !interactionEnabled,
           scene: scene,
