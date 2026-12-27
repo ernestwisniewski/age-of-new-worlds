@@ -9,18 +9,23 @@ import '../../../design_system/widgets/aonw_modal_heading.dart';
 import '../../../design_system/widgets/aonw_modal_surface.dart';
 import '../../../design_system/widgets/aonw_progress_indicator.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
+import '../../../l10n/l10n.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../application/diplomacy_state.dart';
 import '../application/resource_trade_offers_state.dart';
 import '../read_model/diplomacy_view.dart';
+import 'diplomacy_contacts.dart';
 import 'diplomacy_copy.dart';
 import 'diplomacy_history_section.dart';
 import 'diplomacy_section_heading.dart';
 import 'resource_trade_editor.dart';
 
+part 'diplomacy_action_review.dart';
 part 'diplomacy_cards.dart';
 part 'diplomacy_composer.dart';
+part 'diplomacy_conversation.dart';
+part 'diplomacy_directory.dart';
 part 'diplomacy_header.dart';
 part 'diplomacy_panel.dart';
 
@@ -76,21 +81,16 @@ final class DiplomacyOverlay extends StatelessWidget {
             left: AonwHudSideMenuLayout.panelLeft(context),
             bottom: AonwSpacing.md,
             right: AonwSpacing.lg,
-            child: MapGamepadRegion(
-              section: MapHudSection.globalActions,
-              priority: MapGamepadPriority.panel,
-              onCancel: () => onOpenChanged?.call(false),
-              child: SafeArea(
-                left: false,
-                top: false,
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: view.relations.isEmpty ? 400 : 896,
-                      maxHeight: MediaQuery.sizeOf(context).height * 0.86,
-                    ),
-                    child: _panel(copy),
+            child: SafeArea(
+              left: false,
+              top: false,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: view.relations.isEmpty ? 400 : 896,
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.86,
                   ),
+                  child: _panel(copy),
                 ),
               ),
             ),

@@ -4125,6 +4125,61 @@ class AonwLocalizationsDe extends AonwLocalizations {
   }
 
   @override
+  String diplomacyDirectory(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'contacts': 'Kontakte',
+      'replies': 'Antwort nötig',
+      'wars': 'Im Krieg',
+      'treaties': 'Verträge',
+      'trade': 'Handelsabkommen',
+      'search': 'Kontakt suchen',
+      'clear': 'Suche löschen',
+      'empty': 'Keine passenden Kontakte',
+      'back': 'Zurück zu den Verhandlungen',
+      'due': 'Offene Antworten',
+      'next': 'Nächster Ablauf',
+      'free': 'Keine Goldzahlung',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyReview(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'war':
+          'Ein Krieg beendet euren Handel und löscht eure Vorschläge und Nachrichten. Gemeinsame Kontakte könnten sich gegen dich wenden.',
+      'gift': 'Das Gold wird sofort übertragen.',
+      'friendship': 'Bei Annahme werden die Beziehungen freundschaftlich.',
+      'truce':
+          'Bei Annahme beginnt ein befristeter Waffenstillstand und du zahlst das angebotene Gold.',
+      'message':
+          'Die andere Seite kann antworten. Ihre Antwort kann die Beziehungen ändern.',
+      'needConflict':
+          'Ein Waffenstillstand setzt Feindseligkeit oder Krieg voraus.',
+      'needPeace':
+          'Freundschaft setzt neutrale oder feindselige Beziehungen oder einen Waffenstillstand voraus.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyConfirmWar(String name) {
+    return '$name den Krieg erklären?';
+  }
+
+  @override
+  String diplomacyReceiveGold(int gold) {
+    return 'Bei Annahme erhältst du $gold Gold.';
+  }
+
+  @override
+  String diplomacyPayGold(int gold) {
+    return 'Nimmt die andere Seite an, zahlst du $gold Gold.';
+  }
+
+  @override
   String diplomacyPayment(int gold) {
     return 'Goldzahlung: $gold';
   }

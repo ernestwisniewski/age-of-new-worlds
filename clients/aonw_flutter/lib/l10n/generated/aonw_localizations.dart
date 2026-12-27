@@ -3721,6 +3721,36 @@ abstract class AonwLocalizations {
   /// **'Created: turn {created} · Expires: turn {expires}'**
   String diplomacyPeriod(int created, int expires);
 
+  /// No description provided for @diplomacyDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, contacts{Contacts} replies{Needs reply} wars{At war} treaties{Treaties} trade{Trade deals} search{Find a contact} clear{Clear search} empty{No matching contacts} back{Back to negotiations} due{Replies due} next{First expiry} free{No gold payment} other{}}'**
+  String diplomacyDirectory(String key);
+
+  /// No description provided for @diplomacyReview.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, war{War ends trade and clears proposals and messages between you. Mutual contacts may turn against you.} gift{The gold transfers immediately.} friendship{If accepted, relations become friendly.} truce{If accepted, a temporary truce begins and you pay the offered gold.} message{The other player can reply. Their response may change relations.} needConflict{A truce requires hostility or war.} needPeace{Friendship requires neutral or hostile relations or a truce.} other{}}'**
+  String diplomacyReview(String key);
+
+  /// No description provided for @diplomacyConfirmWar.
+  ///
+  /// In en, this message translates to:
+  /// **'Declare war on {name}?'**
+  String diplomacyConfirmWar(String name);
+
+  /// No description provided for @diplomacyReceiveGold.
+  ///
+  /// In en, this message translates to:
+  /// **'You receive {gold} gold if you accept.'**
+  String diplomacyReceiveGold(int gold);
+
+  /// No description provided for @diplomacyPayGold.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay {gold} gold if they accept.'**
+  String diplomacyPayGold(int gold);
+
   /// No description provided for @diplomacyPayment.
   ///
   /// In en, this message translates to:

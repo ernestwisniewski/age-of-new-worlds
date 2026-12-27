@@ -12,7 +12,10 @@ enum _ComposerAction {
 
 final class _DiplomacyComposer extends StatefulWidget {
   const _DiplomacyComposer({
-    required this.relations,
+    required this.view,
+    required this.actorPlayerId,
+    required this.currentTurn,
+    required this.inspectionScope,
     required this.enabled,
     required this.onAction,
     required this.initialAction,
@@ -23,12 +26,15 @@ final class _DiplomacyComposer extends StatefulWidget {
     super.key,
   });
 
-  final List<DiplomaticRelationView> relations;
+  final DiplomacyView view;
+  final String actorPlayerId;
+  final int? currentTurn;
+  final Object? inspectionScope;
   final bool enabled;
   final ValueChanged<DiplomacyActionView> onAction;
   final Map<String, String> playerNames;
   final String? initialTargetPlayerId;
-  final _ComposerAction initialAction;
+  final _ComposerAction? initialAction;
   final ResourceTradeOffersState? tradeOffers;
   final ValueChanged<String>? onInspectTradeOffers;
 
@@ -42,17 +48,28 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer>
   @override
   bool get wantKeepAlive => true;
 
-  late final _amount = TextEditingController(
-    text: widget.initialAction == _ComposerAction.truceProposal ? '0' : '1',
-  );
-  late var _action = widget.initialAction;
+  // Switching offers must never copy a gift into a truce payment.
+  final _giftAmount = TextEditingController(text: '5');
+  final _truceAmount = TextEditingController(text: '0');
+  final _cancelFocus = FocusNode(debugLabel: 'Cancel war declaration');
+  late var _action = widget.initialAction ?? widget.suggestedAction;
   var _topic = DiplomaticMessageTopicView.avoidEscalation;
-  late final String? _target = widget.initialTargetPlayerId;
+  Object? _confirmation;
   var _invalid = false;
 
   @override
+  void didUpdateWidget(covariant _DiplomacyComposer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.enabled || oldWidget.reviewScope != widget.reviewScope) {
+      _confirmation = null;
+    }
+  }
+
+  @override
   void dispose() {
-    _amount.dispose();
+    _giftAmount.dispose();
+    _truceAmount.dispose();
+    _cancelFocus.dispose();
     super.dispose();
   }
 
@@ -60,42 +77,68 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer>
   Widget build(BuildContext context) {
     super.build(context);
     final copy = DiplomacyCopy.of(context);
-    final target = _resolvedTarget;
+    final target = widget.recipient?.counterpartPlayerId;
+    final blocked = widget.blockedReason(context.aonwL10n, _action);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AonwSpacing.md,
       children: [
         DiplomacySectionHeading(copy.compose),
-        DropdownButtonFormField<_ComposerAction>(
-          key: const ValueKey('diplomacy-action'),
-          initialValue: _action,
-          isExpanded: true,
-          itemHeight: null,
-          decoration: _diplomacyField(copy.action),
-          items: [
-            for (final value in _ComposerAction.values)
-              DropdownMenuItem(value: value, child: Text(copy.name(value))),
-          ],
-          onChanged: widget.enabled
-              ? (value) => setState(() {
-                  _action = value!;
-                  _invalid = false;
-                })
-              : null,
-        ),
-        ..._fields(copy),
+        _actionField(copy),
+        if (!_isTrade || blocked == null) ..._fields(copy),
+        if (blocked != null)
+          Text(
+            blocked,
+            key: const ValueKey('diplomacy-blocked'),
+            style: AonwTextStyles.bodySmall.copyWith(
+              color: AonwColorTokens.warning,
+            ),
+          )
+        else if (_action.effect case final effect?)
+          Text(
+            context.aonwL10n.diplomacyReview(effect),
+            style: AonwTextStyles.bodySmall,
+          ),
         if (_invalid)
           Text(
             copy.invalid,
             key: const ValueKey('diplomacy-form-error'),
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
-        if (!_isTrade) _submitButton(copy, target),
+        if (_confirmation case final token?)
+          _WarConfirmation(
+            name: copy.participant(target!, widget.playerNames),
+            cancelFocus: _cancelFocus,
+            onCancel: () => _cancelWar(token),
+            onConfirm: () => _confirmWar(token),
+          )
+        else if (!_isTrade)
+          _submitButton(copy, target, blocked == null),
       ],
     );
   }
 
-  Widget _submitButton(DiplomacyCopy copy, String? target) {
+  Widget _actionField(DiplomacyCopy copy) =>
+      DropdownButtonFormField<_ComposerAction>(
+        key: const ValueKey('diplomacy-action'),
+        initialValue: _action,
+        isExpanded: true,
+        itemHeight: null,
+        decoration: _diplomacyField(copy.action),
+        items: [
+          for (final value in _ComposerAction.values)
+            DropdownMenuItem(value: value, child: Text(copy.name(value))),
+        ],
+        onChanged: widget.enabled
+            ? (value) => setState(() {
+                _action = value!;
+                _confirmation = null;
+                _invalid = false;
+              })
+            : null,
+      );
+
+  Widget _submitButton(DiplomacyCopy copy, String? target, bool allowed) {
     final war = _action == _ComposerAction.declareWar;
     final colors = Theme.of(context).colorScheme;
     final label = war ? copy.name(_action) : copy.send;
@@ -103,7 +146,7 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer>
       alignment: AlignmentDirectional.centerEnd,
       child: FilledButton(
         key: const ValueKey('submit-diplomacy-action'),
-        onPressed: widget.enabled && target != null ? _submit : null,
+        onPressed: widget.enabled && allowed && target != null ? _submit : null,
         style: AonwButtonStyles.action(colors, destructive: war),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -127,8 +170,11 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer>
 
   List<Widget> _fields(DiplomacyCopy copy) => switch (_action) {
     _ComposerAction.declareWar => const [],
-    _ComposerAction.goldGift || _ComposerAction.truceProposal => [
-      _numberField(copy.amount, _amount, 'diplomacy-amount'),
+    _ComposerAction.goldGift => [
+      _numberField(copy.amount, _giftAmount, 'diplomacy-amount'),
+    ],
+    _ComposerAction.truceProposal => [
+      _numberField(copy.amount, _truceAmount, 'diplomacy-amount'),
     ],
     _ComposerAction.friendshipProposal => const [],
     _ComposerAction.message => [
@@ -149,8 +195,8 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer>
     ],
     _ComposerAction.resourceTrade || _ComposerAction.resourceExchange => [
       ResourceTradeEditor(
-        key: ValueKey((_target, _action)),
-        counterpartPlayerId: _resolvedTarget,
+        key: ValueKey((widget.initialTargetPlayerId, _action)),
+        counterpartPlayerId: widget.recipient?.counterpartPlayerId,
         state: widget.tradeOffers,
         exchange: _action == _ComposerAction.resourceExchange,
         enabled: widget.enabled,
@@ -179,25 +225,42 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer>
       _action == _ComposerAction.resourceTrade ||
       _action == _ComposerAction.resourceExchange;
 
-  String? get _resolvedTarget {
-    final targets = widget.relations.map((value) => value.counterpartPlayerId);
-    return _target == null
-        ? targets.firstOrNull
-        : targets.contains(_target)
-        ? _target
-        : null;
-  }
-
   void _submit() {
-    if (!mounted || !widget.enabled) return;
-    final target = _resolvedTarget;
-    final action = target == null ? null : _draftAction(target);
+    if (!mounted || !widget.enabled || _confirmation != null) return;
+    final target = widget.recipient?.counterpartPlayerId;
+    if (target == null ||
+        widget.blockedReason(context.aonwL10n, _action) != null) {
+      return;
+    }
+    if (_action == _ComposerAction.declareWar) {
+      setState(() => _confirmation = Object());
+      // Enter twice must never declare war. Focus attaches on the next build.
+      _cancelFocus.requestFocus();
+      return;
+    }
+    final action = _draftAction(target);
     setState(() => _invalid = action == null);
     if (action != null) widget.onAction(action);
   }
 
+  void _cancelWar(Object token) {
+    if (!mounted || !identical(token, _confirmation)) return;
+    setState(() => _confirmation = null);
+  }
+
+  void _confirmWar(Object token) {
+    if (!mounted || !identical(token, _confirmation) || !widget.enabled) return;
+    final target = widget.recipient?.counterpartPlayerId;
+    _cancelWar(token);
+    if (_action != _ComposerAction.declareWar ||
+        target == null ||
+        widget.blockedReason(context.aonwL10n, _action) != null) {
+      return;
+    }
+    widget.onAction(DeclareWarActionView(target));
+  }
+
   DiplomacyActionView? _draftAction(String target) => switch (_action) {
-    _ComposerAction.declareWar => DeclareWarActionView(target),
     _ComposerAction.goldGift => _goldGift(target),
     _ComposerAction.friendshipProposal => SendDiplomaticProposalActionView(
       targetPlayerId: target,
@@ -209,17 +272,19 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer>
       targetPlayerId: target,
       topic: _topic,
     ),
-    _ComposerAction.resourceTrade || _ComposerAction.resourceExchange => null,
+    _ComposerAction.declareWar ||
+    _ComposerAction.resourceTrade ||
+    _ComposerAction.resourceExchange => null,
   };
 
   DiplomacyActionView? _goldGift(String target) {
-    final amount = int.tryParse(_amount.text);
+    final amount = int.tryParse(_giftAmount.text, radix: 10);
     if (amount == null || amount <= 0) return null;
     return SendGoldGiftActionView(targetPlayerId: target, amount: amount);
   }
 
   DiplomacyActionView? _truceProposal(String target) {
-    final amount = int.tryParse(_amount.text);
+    final amount = int.tryParse(_truceAmount.text, radix: 10);
     if (amount == null || amount < 0) return null;
     return SendDiplomaticProposalActionView(
       targetPlayerId: target,

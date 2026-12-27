@@ -54,21 +54,22 @@ final class _RelationCard extends StatelessWidget {
       ],
     );
   }
-
-  Color _statusColor(DiplomaticRelationStatusView status) => switch (status) {
-    DiplomaticRelationStatusView.friendly => AonwColorTokens.success,
-    DiplomaticRelationStatusView.hostile => AonwColorTokens.warning,
-    DiplomaticRelationStatusView.truce => AonwColorTokens.info,
-    DiplomaticRelationStatusView.war => AonwColorTokens.danger,
-    DiplomaticRelationStatusView.neutral => AonwColorTokens.textTertiary,
-  };
 }
+
+Color _statusColor(DiplomaticRelationStatusView status) => switch (status) {
+  DiplomaticRelationStatusView.friendly => AonwColorTokens.success,
+  DiplomaticRelationStatusView.hostile => AonwColorTokens.warning,
+  DiplomaticRelationStatusView.truce => AonwColorTokens.info,
+  DiplomaticRelationStatusView.war => AonwColorTokens.danger,
+  DiplomaticRelationStatusView.neutral => AonwColorTokens.textTertiary,
+};
 
 final class DiplomacyProposalCard extends StatelessWidget {
   const DiplomacyProposalCard({
     required this.actorPlayerId,
     required this.playerNames,
     required this.proposal,
+    this.currentTurn,
     required this.enabled,
     required this.onAction,
     super.key,
@@ -77,6 +78,7 @@ final class DiplomacyProposalCard extends StatelessWidget {
   final String actorPlayerId;
   final Map<String, String> playerNames;
   final DiplomaticProposalView proposal;
+  final int? currentTurn;
   final bool enabled;
   final ValueChanged<DiplomacyActionView> onAction;
 
@@ -97,11 +99,16 @@ final class DiplomacyProposalCard extends StatelessWidget {
             copy.participant(proposal.toPlayerId, playerNames),
           ),
           Text(
-            copy.period(proposal.createdTurn, proposal.expiresOnTurn),
+            currentTurn == null
+                ? copy.period(proposal.createdTurn, proposal.expiresOnTurn)
+                : copy.expires(
+                    proposal.expiresOnTurn,
+                    currentTurn: currentTurn,
+                  ),
             style: AonwTextStyles.bodySmall,
           ),
           Text(
-            copy.payment(proposal.goldPayment),
+            _payment(context.aonwL10n, incoming),
             style: AonwTextStyles.bodyStrong.copyWith(
               color: AonwColorTokens.brandLight,
             ),
@@ -110,6 +117,14 @@ final class DiplomacyProposalCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  String _payment(AonwLocalizations l10n, bool incoming) {
+    final gold = proposal.goldPayment;
+    if (gold == 0) return l10n.diplomacyDirectory('free');
+    return incoming
+        ? l10n.diplomacyReceiveGold(gold)
+        : l10n.diplomacyPayGold(gold);
   }
 
   Widget _responses(DiplomacyCopy copy) => Wrap(
@@ -163,6 +178,7 @@ final class DiplomacyMessageCard extends StatelessWidget {
     required this.actorPlayerId,
     required this.playerNames,
     required this.message,
+    this.currentTurn,
     required this.enabled,
     required this.onAction,
     super.key,
@@ -171,14 +187,14 @@ final class DiplomacyMessageCard extends StatelessWidget {
   final String actorPlayerId;
   final Map<String, String> playerNames;
   final DiplomaticMessageView message;
+  final int? currentTurn;
   final bool enabled;
   final ValueChanged<DiplomacyActionView> onAction;
 
   @override
   Widget build(BuildContext context) {
     final copy = DiplomacyCopy.of(context);
-    final incoming =
-        message.toPlayerId == actorPlayerId && message.awaitingResponse;
+    final incoming = message.toPlayerId == actorPlayerId && _awaiting;
     return Padding(
       key: ValueKey(('diplomatic-message', message.id)),
       padding: const EdgeInsets.only(bottom: AonwSpacing.sm),
@@ -192,7 +208,9 @@ final class DiplomacyMessageCard extends StatelessWidget {
             copy.participant(message.toPlayerId, playerNames),
           ),
           Text(
-            copy.period(message.createdTurn, message.expiresOnTurn),
+            incoming && currentTurn != null
+                ? copy.expires(message.expiresOnTurn, currentTurn: currentTurn)
+                : copy.period(message.createdTurn, message.expiresOnTurn),
             style: AonwTextStyles.bodySmall,
           ),
           Text(
@@ -203,41 +221,51 @@ final class DiplomacyMessageCard extends StatelessWidget {
                   )
                 : AonwTextStyles.body,
           ),
-          if (incoming)
-            Wrap(
-              spacing: AonwSpacing.sm,
-              runSpacing: AonwSpacing.sm,
-              children: [
-                for (final response in DiplomaticMessageResponseView.values)
-                  OutlinedButton(
-                    key: ValueKey((
-                      'respond-message',
-                      message.id,
-                      response.name,
-                    )),
-                    onPressed: enabled
-                        ? () => onAction(
-                            RespondDiplomaticMessageActionView(
-                              messageId: message.id,
-                              response: response,
-                            ),
-                          )
-                        : null,
-                    child: Text(copy.name(response)),
-                  ),
-              ],
+          if (message.promiseBroken)
+            Text(
+              context.aonwL10n.diplomacyEventText('promiseBroken'),
+              style: AonwTextStyles.bodyStrong,
+            )
+          else if (message.promiseDueTurn case final due?)
+            Text(
+              context.aonwL10n.diplomacyPromiseDue(due),
+              style: AonwTextStyles.bodySmall,
             ),
+          if (incoming) _responses(copy),
         ],
       ),
     );
   }
 
+  Widget _responses(DiplomacyCopy copy) => Wrap(
+    spacing: AonwSpacing.sm,
+    runSpacing: AonwSpacing.sm,
+    children: [
+      for (final response in DiplomaticMessageResponseView.values)
+        OutlinedButton(
+          key: ValueKey(('respond-message', message.id, response.name)),
+          onPressed: enabled
+              ? () => onAction(
+                  RespondDiplomaticMessageActionView(
+                    messageId: message.id,
+                    response: response,
+                  ),
+                )
+              : null,
+          child: Text(copy.name(response)),
+        ),
+    ],
+  );
+
+  bool get _awaiting =>
+      message.awaitingResponse &&
+      message.response == null &&
+      (currentTurn == null || currentTurn! < message.expiresOnTurn);
+
   String _status(DiplomacyCopy copy) {
     final response = message.response;
     if (response == null) {
-      return message.awaitingResponse
-          ? copy.awaitingResponse
-          : copy.responseExpired;
+      return _awaiting ? copy.awaitingResponse : copy.responseExpired;
     }
     return '${copy.name(response)} · ${copy.scoreChange(message.relationScoreDelta)}';
   }

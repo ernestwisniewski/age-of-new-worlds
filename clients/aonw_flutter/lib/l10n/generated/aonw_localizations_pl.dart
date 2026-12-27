@@ -4022,6 +4022,61 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String diplomacyDirectory(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'contacts': 'Kontakty',
+      'replies': 'Do odpowiedzi',
+      'wars': 'Wojny',
+      'treaties': 'Układy',
+      'trade': 'Umowy handlowe',
+      'search': 'Znajdź kontakt',
+      'clear': 'Wyczyść wyszukiwanie',
+      'empty': 'Brak pasujących kontaktów',
+      'back': 'Wróć do negocjacji',
+      'due': 'Czekają na odpowiedź',
+      'next': 'Najbliższy termin',
+      'free': 'Bez opłaty w złocie',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyReview(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'war':
+          'Wojna kończy wzajemny handel i usuwa propozycje oraz wiadomości między wami. Relacje z innymi państwami mogą się pogorszyć.',
+      'gift': 'Złoto od razu trafi do odbiorcy.',
+      'friendship': 'Po przyjęciu propozycji relacje staną się przyjazne.',
+      'truce':
+          'Po przyjęciu propozycji zacznie obowiązywać czasowy rozejm i zapłacisz oferowane złoto.',
+      'message':
+          'Druga strona może odpowiedzieć. Jej odpowiedź może zmienić relacje.',
+      'needConflict':
+          'Rozejm można zaproponować przy wrogich relacjach lub w czasie wojny.',
+      'needPeace':
+          'Przyjaźń można zaproponować przy neutralnych lub wrogich relacjach albo w trakcie rozejmu.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyConfirmWar(String name) {
+    return 'Wypowiedzieć wojnę graczowi $name?';
+  }
+
+  @override
+  String diplomacyReceiveGold(int gold) {
+    return 'Po przyjęciu propozycji otrzymasz $gold złota.';
+  }
+
+  @override
+  String diplomacyPayGold(int gold) {
+    return 'Jeśli druga strona się zgodzi, zapłacisz $gold złota.';
+  }
+
+  @override
   String diplomacyPayment(int gold) {
     return 'Płatność w złocie: $gold';
   }

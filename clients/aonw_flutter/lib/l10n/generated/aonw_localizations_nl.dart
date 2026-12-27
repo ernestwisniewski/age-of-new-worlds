@@ -4103,6 +4103,60 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String diplomacyDirectory(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'contacts': 'Contacten',
+      'replies': 'Te beantwoorden',
+      'wars': 'In oorlog',
+      'treaties': 'Verdragen',
+      'trade': 'Handelsakkoorden',
+      'search': 'Contact zoeken',
+      'clear': 'Zoekopdracht wissen',
+      'empty': 'Geen overeenkomende contacten',
+      'back': 'Terug naar de onderhandelingen',
+      'due': 'Openstaande antwoorden',
+      'next': 'Eerstvolgende afloop',
+      'free': 'Geen betaling in goud',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyReview(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'war':
+          'Oorlog beëindigt de onderlinge handel en wist jullie voorstellen en berichten. Gezamenlijke contacten kunnen zich tegen je keren.',
+      'gift': 'Het goud wordt direct overgedragen.',
+      'friendship': 'Bij aanvaarding worden de betrekkingen vriendschappelijk.',
+      'truce':
+          'Bij aanvaarding begint een tijdelijke wapenstilstand en betaal je het aangeboden goud.',
+      'message':
+          'De andere partij kan antwoorden. Het antwoord kan de betrekkingen veranderen.',
+      'needConflict': 'Een wapenstilstand vereist vijandigheid of oorlog.',
+      'needPeace':
+          'Vriendschap vereist neutrale of vijandige betrekkingen of een wapenstilstand.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyConfirmWar(String name) {
+    return 'Oorlog verklaren aan $name?';
+  }
+
+  @override
+  String diplomacyReceiveGold(int gold) {
+    return 'Als je aanvaardt, ontvang je $gold goud.';
+  }
+
+  @override
+  String diplomacyPayGold(int gold) {
+    return 'Als de andere partij aanvaardt, betaal je $gold goud.';
+  }
+
+  @override
   String diplomacyPayment(int gold) {
     return 'Goudbetaling: $gold';
   }

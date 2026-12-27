@@ -24,18 +24,17 @@ void main() {
     tester,
   ) async {
     final actions = <DiplomacyActionView>[];
-    await tester.pumpWidget(_app(onAction: actions.add));
+    const status = DiplomaticRelationStatusView.hostile;
+    await tester.pumpWidget(_app(status: status, onAction: actions.add));
     await tester.pumpAndSettle();
-    await tester.pumpWidget(_app(names: const {}, onAction: actions.add));
+    await tester.pumpWidget(
+      _app(status: status, names: const {}, onAction: actions.add),
+    );
     await tester.pumpAndSettle();
     expect(find.textContaining('Aleksandra'), findsNothing);
     expect(find.textContaining('player-'), findsNothing);
     expect(find.textContaining('Undisclosed participant'), findsWidgets);
-    final submit = find.byKey(const ValueKey('submit-diplomacy-action'));
-    await tester.ensureVisible(submit);
-    await tester.pumpAndSettle();
-    expect(submit.hitTestable(), findsOneWidget);
-    await tester.tap(submit);
+    await reviewAndConfirmWar(tester, actions);
     expect((actions.single as DeclareWarActionView).targetPlayerId, 'player-2');
   });
 
@@ -44,9 +43,11 @@ void main() {
   ) async {
     _size(tester, const Size(1024, 768));
     final actions = <DiplomacyActionView>[];
-    await tester.pumpWidget(_app(onAction: actions.add));
+    await tester.pumpWidget(
+      _app(status: DiplomaticRelationStatusView.hostile, onAction: actions.add),
+    );
     await tester.pumpAndSettle();
-    expect(find.text('Aleksandra · Truce'), findsOneWidget);
+    expect(find.text('Aleksandra · Hostile'), findsOneWidget);
     final relation = find.byKey(
       const ValueKey(('diplomatic-relation', 'player-2')),
     );
@@ -55,6 +56,7 @@ void main() {
       tester.getRect(action).left,
       greaterThan(tester.getRect(relation).right),
     );
+    await tester.ensureVisible(action);
     await tester.tap(action);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Gold gift').last);
@@ -114,6 +116,57 @@ void main() {
     }
   }
 
+  testWidgets('diplomacy golden contact overview', (tester) async {
+    _size(tester, const Size(390, 844));
+    final source = testDiplomacyView(
+      status: DiplomaticRelationStatusView.hostile,
+    );
+    await tester.pumpWidget(
+      _app(
+        locale: 'pl',
+        names: const {
+          'player-1': 'Ernest',
+          'player-2': 'Aleksandra',
+          'player-3': 'Leon',
+          'player-4': 'Helena',
+        },
+        view: DiplomacyView(
+          relations: [
+            ...source.relations,
+            const DiplomaticRelationView(
+              counterpartPlayerId: 'player-3',
+              status: DiplomaticRelationStatusView.war,
+              relationScore: -60,
+              statusExpiresOnTurn: null,
+              lastChangedTurn: 6,
+              lastChangeReason:
+                  DiplomaticRelationChangeReasonView.declarationOfWar,
+            ),
+            const DiplomaticRelationView(
+              counterpartPlayerId: 'player-4',
+              status: DiplomaticRelationStatusView.truce,
+              relationScore: 7,
+              statusExpiresOnTurn: 12,
+              lastChangedTurn: 5,
+              lastChangeReason:
+                  DiplomaticRelationChangeReasonView.proposalAccepted,
+            ),
+          ],
+          proposals: source.proposals,
+          messages: source.messages,
+          resourceTradeAgreements: source.resourceTradeAgreements,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('diplomacy-target')));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byKey(const ValueKey('diplomacy-golden')),
+      matchesGoldenFile('goldens/diplomacy_contacts.png'),
+    );
+  });
+
   for (final sample in [
     (name: 'phone', size: const Size(390, 844), locale: 'pl'),
     (name: 'tablet', size: const Size(1024, 768), locale: 'de'),
@@ -140,7 +193,9 @@ void _size(WidgetTester tester, Size size) {
 
 Widget _app({
   String locale = 'en',
+  DiplomacyView? view,
   double scale = 1,
+  DiplomaticRelationStatusView status = DiplomaticRelationStatusView.truce,
   Map<String, String> names = const {
     'player-1': 'Ernest',
     'player-2': 'Aleksandra',
@@ -164,7 +219,7 @@ Widget _app({
             actorPlayerId: 'player-1',
             currentTurn: 7,
             playerNames: names,
-            view: testDiplomacyView(),
+            view: view ?? testDiplomacyView(status: status),
             state: DiplomacyState(history: testDiplomacyHistory()),
             onInspectHistory: (_, {bool earlier = false}) {},
             onAction: onAction ?? (_) {},

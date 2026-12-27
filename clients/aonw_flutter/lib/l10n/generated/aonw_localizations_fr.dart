@@ -4128,6 +4128,60 @@ class AonwLocalizationsFr extends AonwLocalizations {
   }
 
   @override
+  String diplomacyDirectory(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'contacts': 'Contacts',
+      'replies': 'À traiter',
+      'wars': 'En guerre',
+      'treaties': 'Traités',
+      'trade': 'Accords commerciaux',
+      'search': 'Rechercher un contact',
+      'clear': 'Effacer la recherche',
+      'empty': 'Aucun contact trouvé',
+      'back': 'Retour aux négociations',
+      'due': 'Réponses attendues',
+      'next': 'Prochaine échéance',
+      'free': 'Aucun paiement en or',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyReview(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'war':
+          'La guerre met fin à vos échanges et efface vos propositions et messages mutuels. Vos contacts communs pourraient se retourner contre vous.',
+      'gift': 'Le transfert d’or est immédiat.',
+      'friendship': 'En cas d’accord, les relations deviennent amicales.',
+      'truce':
+          'En cas d’accord, une trêve temporaire débute et vous versez l’or proposé.',
+      'message':
+          'L’autre partie peut répondre. Sa réponse peut modifier les relations.',
+      'needConflict': 'Une trêve exige des relations hostiles ou une guerre.',
+      'needPeace':
+          'L’amitié exige des relations neutres ou hostiles, ou une trêve.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyConfirmWar(String name) {
+    return 'Déclarer la guerre à $name ?';
+  }
+
+  @override
+  String diplomacyReceiveGold(int gold) {
+    return 'Si vous acceptez, vous recevrez $gold unités d’or.';
+  }
+
+  @override
+  String diplomacyPayGold(int gold) {
+    return 'Si l’autre partie accepte, vous paierez $gold unités d’or.';
+  }
+
+  @override
   String diplomacyPayment(int gold) {
     return 'Paiement en or : $gold';
   }

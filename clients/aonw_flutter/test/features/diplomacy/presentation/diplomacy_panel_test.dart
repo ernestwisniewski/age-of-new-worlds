@@ -27,14 +27,18 @@ void main() {
           home: Scaffold(
             body: DiplomacyPanel(
               actorPlayerId: 'player-1',
-              view: testDiplomacyView(),
+              view: testDiplomacyView(
+                status: DiplomaticRelationStatusView.hostile,
+              ),
               state: DiplomacyState(tradeOffers: testResourceTradeOffers()),
               onAction: actions.add,
             ),
           ),
         ),
       );
-      await tester.tap(find.byKey(const ValueKey('diplomacy-action')));
+      final action = find.byKey(const ValueKey('diplomacy-action'));
+      await tester.ensureVisible(action);
+      await tester.tap(action);
       await tester.pumpAndSettle();
       await tester.tap(find.text(sample.$1).last);
       await tester.pumpAndSettle();
@@ -65,7 +69,9 @@ void main() {
             readOnly: true,
             actorPlayerId: 'player-1',
             playerNames: const {'player-1': 'Ernest', 'player-2': 'Aleksandra'},
-            view: testDiplomacyView(),
+            view: testDiplomacyView(
+              status: DiplomaticRelationStatusView.hostile,
+            ),
             state: DiplomacyState(tradeOffers: testResourceTradeOffers()),
             onAction: actions.add,
           ),
@@ -77,7 +83,8 @@ void main() {
     final accept = find.byKey(
       const ValueKey(('accept-proposal', 'proposal-1')),
     );
-    await tester.scrollUntilVisible(accept, 180);
+    await tester.ensureVisible(accept);
+    expect(accept.hitTestable(), findsOneWidget);
     expect(tester.widget<FilledButton>(accept).onPressed, isNull);
     expect(actions, isEmpty);
     expect(tester.takeException(), isNull);
@@ -101,7 +108,9 @@ void main() {
                   'player-1': 'Ernest',
                   'player-2': 'Aleksandra',
                 },
-                view: testDiplomacyView(),
+                view: testDiplomacyView(
+                  status: DiplomaticRelationStatusView.hostile,
+                ),
                 state: DiplomacyState(tradeOffers: testResourceTradeOffers()),
                 onAction: actions.add,
               ),
@@ -112,7 +121,7 @@ void main() {
 
       expect(find.textContaining('Aleksandra'), findsWidgets);
       expect(find.textContaining('Avoid escalation'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('submit-diplomacy-action')));
+      await reviewAndConfirmWar(tester, actions, name: 'Aleksandra');
       expect(actions.single, isA<DeclareWarActionView>());
       expect(
         (actions.single as DeclareWarActionView).targetPlayerId,

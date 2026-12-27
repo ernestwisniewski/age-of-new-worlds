@@ -54,6 +54,7 @@ void main() {
     expect(tester.widget<TextField>(amount).enabled, isTrue);
     expect(session.diplomacyCommandCalls, 0);
 
+    await tester.enterText(amount, '9');
     await _tap(tester, 'close-diplomacy');
     expect(panel, findsNothing);
     await _tap(tester, 'open-diplomacy');
@@ -62,7 +63,9 @@ void main() {
     expect(general.initialTruce, isFalse);
     expect(general.initialTrade, isFalse);
     expect(find.text('Alex · War'), findsOneWidget);
-    expect(amount, findsNothing);
+    expect(find.text('Truce proposal'), findsOneWidget);
+    expect(tester.widget<TextField>(amount).controller?.text, '0');
+    expect(find.byKey(const ValueKey('return-to-empire')), findsNothing);
     expect(session.historyRequests.map((request) => request.$2), [
       'second',
       'first',

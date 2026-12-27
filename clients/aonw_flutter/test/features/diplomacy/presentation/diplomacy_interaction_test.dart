@@ -10,6 +10,58 @@ import '../../../support/localized_test_app.dart';
 import 'diplomacy_fixture.dart';
 
 void main() {
+  testWidgets('expired requests leave no response controls', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1024, 1100));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(_app(testDiplomacyView(), currentTurn: 8));
+    expect(
+      find.byKey(const ValueKey(('diplomacy-filter', 'replies'))),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey(('accept-proposal', 'proposal-1'))),
+      findsNothing,
+    );
+    expect(find.text('Response window closed'), findsOneWidget);
+    expect(find.text('Conciliatory'), findsNothing);
+    expect(find.text('You receive 7 gold if you accept.'), findsNothing);
+  });
+
+  testWidgets('outgoing truce terms only charge gold on acceptance', (
+    tester,
+  ) async {
+    final source = testDiplomacyView(
+      status: DiplomaticRelationStatusView.hostile,
+    );
+    final view = DiplomacyView(
+      relations: source.relations,
+      proposals: const [
+        DiplomaticProposalView(
+          id: 'out',
+          fromPlayerId: 'player-1',
+          toPlayerId: 'player-2',
+          kind: DiplomaticProposalKindView.truce,
+          createdTurn: 2,
+          expiresOnTurn: 6,
+          goldPayment: 13,
+        ),
+      ],
+      messages: const [],
+      resourceTradeAgreements: const [],
+    );
+    await tester.pumpWidget(_app(view, currentTurn: 5));
+    expect(find.text('You pay 13 gold if they accept.'), findsOneWidget);
+    expect(find.text('Expires on turn 6 (1 turn)'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey(('accept-proposal', 'out'))),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey(('diplomacy-filter', 'replies'))),
+      findsNothing,
+    );
+  });
+
   testWidgets('a treaty countdown follows the match even without history', (
     tester,
   ) async {
@@ -19,7 +71,13 @@ void main() {
       (8, 'Expires on turn 8'),
     ]) {
       await tester.pumpWidget(_app(testDiplomacyView(), currentTurn: turn));
-      expect(find.text(expected), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey(('diplomatic-relation', 'player-2'))),
+          matching: find.text(expected),
+        ),
+        findsOneWidget,
+      );
     }
   });
 
@@ -38,7 +96,9 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     expect(closed, 1);
 
-    final source = testDiplomacyView();
+    final source = testDiplomacyView(
+      status: DiplomaticRelationStatusView.hostile,
+    );
     await tester.pumpWidget(
       app(
         DiplomacyView(
@@ -56,8 +116,9 @@ void main() {
     expect(find.text('Private messages'), findsNothing);
     expect(find.text('Resource agreements'), findsNothing);
     final submit = find.byKey(const ValueKey('submit-diplomacy-action'));
+    expect(tester.widget<FilledButton>(submit).onPressed, isNotNull);
     expect(
-      find.descendant(of: submit, matching: find.text('Declare war')),
+      find.descendant(of: submit, matching: find.text('Send')),
       findsOneWidget,
     );
   });
@@ -122,7 +183,9 @@ void main() {
   testWidgets('gift draft survives scrolling through long conversations', (
     tester,
   ) async {
-    final source = testDiplomacyView();
+    final source = testDiplomacyView(
+      status: DiplomaticRelationStatusView.hostile,
+    );
     await tester.pumpWidget(
       _app(
         DiplomacyView(
@@ -134,6 +197,7 @@ void main() {
       ),
     );
     final action = find.byKey(const ValueKey('diplomacy-action'));
+    await tester.ensureVisible(action);
     await tester.tap(action);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Gold gift').last);

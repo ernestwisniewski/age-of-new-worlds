@@ -4002,6 +4002,60 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String diplomacyDirectory(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'contacts': 'Contacts',
+      'replies': 'Needs reply',
+      'wars': 'At war',
+      'treaties': 'Treaties',
+      'trade': 'Trade deals',
+      'search': 'Find a contact',
+      'clear': 'Clear search',
+      'empty': 'No matching contacts',
+      'back': 'Back to negotiations',
+      'due': 'Replies due',
+      'next': 'First expiry',
+      'free': 'No gold payment',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyReview(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'war':
+          'War ends trade and clears proposals and messages between you. Mutual contacts may turn against you.',
+      'gift': 'The gold transfers immediately.',
+      'friendship': 'If accepted, relations become friendly.',
+      'truce':
+          'If accepted, a temporary truce begins and you pay the offered gold.',
+      'message':
+          'The other player can reply. Their response may change relations.',
+      'needConflict': 'A truce requires hostility or war.',
+      'needPeace':
+          'Friendship requires neutral or hostile relations or a truce.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyConfirmWar(String name) {
+    return 'Declare war on $name?';
+  }
+
+  @override
+  String diplomacyReceiveGold(int gold) {
+    return 'You receive $gold gold if you accept.';
+  }
+
+  @override
+  String diplomacyPayGold(int gold) {
+    return 'You pay $gold gold if they accept.';
+  }
+
+  @override
   String diplomacyPayment(int gold) {
     return 'Gold payment: $gold';
   }

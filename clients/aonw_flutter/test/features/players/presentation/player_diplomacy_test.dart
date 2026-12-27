@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/localized_test_app.dart';
+import '../../diplomacy/presentation/diplomacy_fixture.dart';
 import 'player_test_fixture.dart';
 
 void main() {
@@ -56,7 +57,7 @@ void main() {
       if (target == 'undisclosed') {
         expect(tester.widget<FilledButton>(submit).onPressed, isNull);
       } else {
-        await tester.tap(submit);
+        await reviewAndConfirmWar(tester, actions);
         expect((actions.single as DeclareWarActionView).targetPlayerId, target);
       }
     });

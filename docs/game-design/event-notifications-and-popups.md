@@ -83,8 +83,17 @@ and research discoveries wait while a diplomatic dialog is open.
 - Artifact details show the storage bonus and, in cultural games, the
   player's collection and hold progress. Preview the recipient and any
   gold before a transfer. If contact is lost, require a new selection.
-- Show treaty expiry relative to the current turn. Keep a draft with its
-  intended recipient when the diplomacy panel changes size.
+- In **Diplomacy**, open **Contacts** to browse known players. **Needs reply**
+  lists contacts by the earliest deadline for an incoming proposal or message.
+  **At war** and **Treaties** show opponents and partners respectively.
+  Each player appears once per filter, even with multiple pending offers.
+- Show how many turns remain and who pays gold on acceptance. Opening a
+  contact from **Needs reply** puts pending decisions first. **Treaties**
+  puts active agreements first. Keep a draft when resizing or browsing
+  contacts and start a fresh draft when switching recipients.
+- **Declare war** requires a separate confirmation naming the opponent
+  and explaining the effects on trade, correspondence and mutual contacts.
+  Escape cancels the confirmation. A change of turn or recipient invalidates it.
 - Open **Empire** to review [priorities for the current turn](../../clients/aonw_flutter/lib/features/empire/presentation/empire_priorities.dart).
   The report shows up to four groups first. Visible threats, a required
   research choice, treasury warnings and a strained or unrest forecast
