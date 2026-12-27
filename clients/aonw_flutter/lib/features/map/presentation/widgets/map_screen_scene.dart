@@ -12,10 +12,20 @@ extension _MapScreenScene on _MapScreenState {
         :final commandFrame,
         :final research,
       ):
+        final preview = switch (_turnReview) {
+          _RouteReview(:final preview) => preview,
+          _ => null,
+        };
         _flameGame.sceneSink.replaceScene(
           MapRenderSnapshot(
             map: scene.map,
-            interaction: interaction,
+            routeReview: preview,
+            interaction: preview == null
+                ? interaction
+                : MapInteractionState(
+                    viewMode: interaction.viewMode,
+                    lastMovementExecution: interaction.lastMovementExecution,
+                  ),
             reference: scene.reference,
             player: scene.player,
             hiddenMapResources: hiddenMapResourcesFor(
@@ -31,16 +41,9 @@ extension _MapScreenScene on _MapScreenState {
               ),
               null => const MapFeedbackLabels.empty(),
             },
-            actionPalette: widget.controller.readOnly
-                ? null
-                : switch (_localizations) {
-                    final l10n? => buildMapActionPaletteView(
-                      interaction: interaction,
-                      player: scene.player,
-                      l10n: l10n,
-                    ),
-                    null => null,
-                  },
+            actionPalette: preview == null
+                ? _actionPalette(interaction, scene)
+                : null,
           ),
         );
       case GameSessionLoading() || GameSessionFailure():
@@ -49,6 +52,19 @@ extension _MapScreenScene on _MapScreenState {
     _focusAttackPreview();
     _synchronizeCityPlanning();
     _observeAutomaticTurn();
+  }
+
+  MapActionPaletteView? _actionPalette(
+    MapInteractionState interaction,
+    MapScene scene,
+  ) {
+    final l10n = _localizations;
+    if (l10n == null || widget.controller.readOnly) return null;
+    return buildMapActionPaletteView(
+      interaction: interaction,
+      player: scene.player,
+      l10n: l10n,
+    );
   }
 
   void _synchronizeFlameCursor() {

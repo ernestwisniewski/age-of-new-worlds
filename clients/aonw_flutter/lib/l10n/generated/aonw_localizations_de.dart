@@ -4435,6 +4435,47 @@ class AonwLocalizationsDe extends AonwLocalizations {
   }
 
   @override
+  String get routeShowMap => 'Kartenvorschau';
+
+  @override
+  String get routeMapBack => 'Vergleichen';
+
+  @override
+  String get routeMapThreat => 'Feindliche Reichweite';
+
+  @override
+  String get routeMapWithdrawal => 'Rückzugszone';
+
+  @override
+  String get routeMapAll => 'Gesamte Route';
+
+  @override
+  String routeMapStop(int number, int total) {
+    return 'Halt $number von $total';
+  }
+
+  @override
+  String get routeMapNext => 'Nächster Halt';
+
+  @override
+  String get routeMapPrevious => 'Vorheriger Halt';
+
+  @override
+  String get routeMapNextRoute => 'Nächste Route';
+
+  @override
+  String get routeMapPreviousRoute => 'Vorherige Route';
+
+  @override
+  String get routeMapMerchant => 'Nur die Zielstadt ist bekannt.';
+
+  @override
+  String get routeMapTurns => 'Die Zahlen zeigen die Ankunftsrunden an.';
+
+  @override
+  String get routeMapDestination => 'Ziel';
+
+  @override
   String get turnRouteRiskTitle => 'Gefährdete Routen';
 
   @override

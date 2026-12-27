@@ -4330,6 +4330,47 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String get routeShowMap => 'Podgląd na mapie';
+
+  @override
+  String get routeMapBack => 'Porównaj';
+
+  @override
+  String get routeMapThreat => 'Zasięg wroga';
+
+  @override
+  String get routeMapWithdrawal => 'Strefa wycofania';
+
+  @override
+  String get routeMapAll => 'Cała trasa';
+
+  @override
+  String routeMapStop(int number, int total) {
+    return 'Postój $number z $total';
+  }
+
+  @override
+  String get routeMapNext => 'Następny postój';
+
+  @override
+  String get routeMapPrevious => 'Poprzedni postój';
+
+  @override
+  String get routeMapNextRoute => 'Następna trasa';
+
+  @override
+  String get routeMapPreviousRoute => 'Poprzednia trasa';
+
+  @override
+  String get routeMapMerchant => 'Znane jest tylko miasto docelowe.';
+
+  @override
+  String get routeMapTurns => 'Liczby oznaczają tury dotarcia.';
+
+  @override
+  String get routeMapDestination => 'Cel';
+
+  @override
   String get turnRouteRiskTitle => 'Zagrożone trasy';
 
   @override

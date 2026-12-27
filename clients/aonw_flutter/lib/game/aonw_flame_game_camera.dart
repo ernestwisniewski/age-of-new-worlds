@@ -44,6 +44,8 @@ extension AonwFlameGameCamera on AonwFlameGame {
           transform.viewport.height > transform.viewport.width,
     );
     _synchronizeAnimatedViewport();
+    // Review gestures drive the camera directly while the game can be idle.
+    if (paused && world._scene?.routeReview != null) _requestInputFrame();
   }
 
   void _synchronizeAnimatedViewport() {

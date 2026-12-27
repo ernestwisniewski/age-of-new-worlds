@@ -7,6 +7,7 @@ import '../read_model/map_view_mode.dart';
 import '../read_model/player_map_view.dart';
 import 'map_action_palette_view.dart';
 import 'map_feedback_labels.dart';
+import 'map_route_review.dart';
 
 final class MapRenderSnapshot {
   const MapRenderSnapshot({
@@ -16,6 +17,7 @@ final class MapRenderSnapshot {
     required this.player,
     this.hiddenMapResources = const {},
     this.actionPalette,
+    this.routeReview,
     this.feedbackLabels = const MapFeedbackLabels.empty(),
     this.commandFrame,
     this.effectEpoch = 0,
@@ -27,6 +29,7 @@ final class MapRenderSnapshot {
   final PlayerMapView player;
   final Set<MapResource> hiddenMapResources;
   final MapActionPaletteView? actionPalette;
+  final MapRouteReview? routeReview;
   final MapFeedbackLabels feedbackLabels;
   final MapCommandFrameView? commandFrame;
   final int effectEpoch;

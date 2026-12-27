@@ -18,8 +18,9 @@ final class _RouteReview extends _TurnReview {
     : super(scene.player, session);
 
   final MapScene scene;
-
   final List<TurnRouteRisk> risks;
+  MapRouteReview? preview;
+  MapReviewCamera? savedCamera;
 }
 
 extension _MapScreenTurnReview on _MapScreenState {
@@ -99,6 +100,7 @@ extension _MapScreenTurnReview on _MapScreenState {
     final review = _turnReview;
     if (review == null) return;
     if (!_isCurrentReview(review, state)) {
+      if (review is _RouteReview) _discardRouteMap(review, state);
       _turnReview = null;
       _restoreReviewFocus();
     }
@@ -142,6 +144,10 @@ extension _MapScreenTurnReview on _MapScreenState {
         scene: review.scene,
         risks: review.risks,
         onFind: (risk, active) => _findRouteChange(review, risk, active),
+        mapPreview: review.preview,
+        onPreview: (preview) => _showRouteMap(review, preview),
+        onFrame: (preview, top, bottom) =>
+            _frameRouteMap(review, preview, top, bottom),
         onClose: () => _resolveReview(review),
         onUnit: (id) => _resolveReview(review, unitId: id),
       ),

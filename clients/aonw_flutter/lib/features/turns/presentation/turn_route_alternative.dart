@@ -11,6 +11,8 @@ enum TurnRoutePriority { safety, speed, cost }
 /// Both columns count the current calendar turn and exclude completed steps.
 final class TurnRouteAlternative {
   const TurnRouteAlternative._({
+    required PlayerMapView recipient,
+    required TurnRouteRisk risk,
     required this.route,
     required this.cityId,
     required this.target,
@@ -20,7 +22,11 @@ final class TurnRouteAlternative {
     required this.proposedTurns,
     required this.nearDangerStops,
     required this.targetDistance,
-  });
+  }) : _recipient = recipient,
+       _risk = risk;
+
+  final PlayerMapView _recipient;
+  final TurnRouteRisk _risk;
 
   final RoutePlanView? route;
   final String? cityId;
@@ -33,6 +39,11 @@ final class TurnRouteAlternative {
   final int targetDistance;
 
   bool get changedTarget => targetDistance != 0;
+
+  // Merchant destinations carry no route stamp or unit ID of their own.
+  // Never reuse a choice for a new snapshot, even at the same revision.
+  bool matches(PlayerMapView recipient, TurnRouteRisk risk) =>
+      identical(recipient, _recipient) && risk == _risk;
 }
 
 bool _merchant(VisibleUnitView unit) =>
@@ -139,6 +150,8 @@ List<TurnRouteAlternative> saferRoutes(
     for (final choice in choices)
       if (seen.add(choice.target))
         TurnRouteAlternative._(
+          recipient: player,
+          risk: risk,
           route: choice.route,
           cityId: choice.city,
           target: choice.target,

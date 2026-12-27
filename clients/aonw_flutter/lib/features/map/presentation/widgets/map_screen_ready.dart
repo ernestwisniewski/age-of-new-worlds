@@ -186,6 +186,10 @@ final class _ReadyMap extends StatelessWidget {
     ),
   );
 
+  bool get _previewingRoute =>
+      turnReview is TurnRouteRiskDialog &&
+      (turnReview as TurnRouteRiskDialog).mapPreview != null;
+
   bool get _covered => _blocksGameplay || _productionOpen || turnReview != null;
 
   Widget _notices(BuildContext context) => DiplomacyNoticeHost(
@@ -218,39 +222,44 @@ final class _ReadyMap extends StatelessWidget {
           onInput: onInput,
           onTurnShortcut: onTurnShortcut,
           canPan: canPanKeyboard,
+          cameraOnly: _previewingRoute,
           game: flameGame,
           generation: flameGeneration,
           focusNode: flameFocusNode,
           onRetry: onRetryFlame,
         ),
       ),
-      if (!AonwHudFrame.reservesMenu(context))
-        const Positioned.fill(child: AonwHudMapVignette()),
-      const Positioned.fill(child: AonwHudTopFade()),
-      if (!controller.readOnly && !_blocksGameplay && !localAiTurn.inFlight)
-        TurnBanner(
-          key: ObjectKey(
-            controller.clientSessionIdentity?.instance ?? controller,
-          ),
-          presentation: turnPresentations.active,
-          superseded: turnPresentations.pending.isNotEmpty,
-          onFinished: controller.completeTurnPresentation,
-        ),
-      if (interaction.city?.founderUnitId == null) ..._mapActions(context),
-      if (!_turnProductionOpen && !_turnResearchOpen)
-        Positioned.fill(
-          key: const ValueKey('map-bottom-dock-layer'),
-          child: _bottomDock(),
-        ),
-      ..._featureOverlays(context),
-      if (inspection case final value? when interactionEnabled)
-        _inspection(value),
+      if (!_previewingRoute) ..._mapHud(context),
       NetworkGameStatusOverlay(
         connection: controller.networkConnection,
         onReconnect: controller.reconnectNetworkMatch,
       ),
     ],
   );
+
+  List<Widget> _mapHud(BuildContext context) => [
+    if (!AonwHudFrame.reservesMenu(context))
+      const Positioned.fill(child: AonwHudMapVignette()),
+    const Positioned.fill(child: AonwHudTopFade()),
+    if (!controller.readOnly && !_blocksGameplay && !localAiTurn.inFlight)
+      TurnBanner(
+        key: ObjectKey(
+          controller.clientSessionIdentity?.instance ?? controller,
+        ),
+        presentation: turnPresentations.active,
+        superseded: turnPresentations.pending.isNotEmpty,
+        onFinished: controller.completeTurnPresentation,
+      ),
+    if (interaction.city?.founderUnitId == null) ..._mapActions(context),
+    if (!_turnProductionOpen && !_turnResearchOpen)
+      Positioned.fill(
+        key: const ValueKey('map-bottom-dock-layer'),
+        child: _bottomDock(),
+      ),
+    ..._featureOverlays(context),
+    if (inspection case final value? when interactionEnabled)
+      _inspection(value),
+  ];
 
   Widget _inspection(HexInspectionState value) {
     if (value case UnitInspectionReady(:final unit)

@@ -4306,6 +4306,47 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String get routeShowMap => 'Preview on map';
+
+  @override
+  String get routeMapBack => 'Compare';
+
+  @override
+  String get routeMapThreat => 'Enemy range';
+
+  @override
+  String get routeMapWithdrawal => 'Withdrawal zone';
+
+  @override
+  String get routeMapAll => 'Entire route';
+
+  @override
+  String routeMapStop(int number, int total) {
+    return 'Stop $number of $total';
+  }
+
+  @override
+  String get routeMapNext => 'Next stop';
+
+  @override
+  String get routeMapPrevious => 'Previous stop';
+
+  @override
+  String get routeMapNextRoute => 'Next route';
+
+  @override
+  String get routeMapPreviousRoute => 'Previous route';
+
+  @override
+  String get routeMapMerchant => 'Only the destination is known.';
+
+  @override
+  String get routeMapTurns => 'Numbers indicate arrival turns.';
+
+  @override
+  String get routeMapDestination => 'Destination';
+
+  @override
   String get turnRouteRiskTitle => 'Routes at risk';
 
   @override

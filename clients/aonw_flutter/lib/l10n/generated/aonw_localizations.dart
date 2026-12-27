@@ -4117,6 +4117,84 @@ abstract class AonwLocalizations {
   /// **'Alternatives · {count}'**
   String routeAlternatives(int count);
 
+  /// No description provided for @routeShowMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview on map'**
+  String get routeShowMap;
+
+  /// No description provided for @routeMapBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get routeMapBack;
+
+  /// No description provided for @routeMapThreat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enemy range'**
+  String get routeMapThreat;
+
+  /// No description provided for @routeMapWithdrawal.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal zone'**
+  String get routeMapWithdrawal;
+
+  /// No description provided for @routeMapAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Entire route'**
+  String get routeMapAll;
+
+  /// No description provided for @routeMapStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop {number} of {total}'**
+  String routeMapStop(int number, int total);
+
+  /// No description provided for @routeMapNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next stop'**
+  String get routeMapNext;
+
+  /// No description provided for @routeMapPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous stop'**
+  String get routeMapPrevious;
+
+  /// No description provided for @routeMapNextRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Next route'**
+  String get routeMapNextRoute;
+
+  /// No description provided for @routeMapPreviousRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous route'**
+  String get routeMapPreviousRoute;
+
+  /// No description provided for @routeMapMerchant.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the destination is known.'**
+  String get routeMapMerchant;
+
+  /// No description provided for @routeMapTurns.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers indicate arrival turns.'**
+  String get routeMapTurns;
+
+  /// No description provided for @routeMapDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get routeMapDestination;
+
   /// No description provided for @turnRouteRiskTitle.
   ///
   /// In en, this message translates to:

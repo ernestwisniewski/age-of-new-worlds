@@ -120,6 +120,9 @@ final class TurnRouteHazards {
 
   bool get isEmpty => _threats.isEmpty && _zones.isEmpty;
 
+  Iterable<MapHexCoordinate> get threatHexes => _threats;
+  Iterable<MapHexCoordinate> get withdrawalHexes => _zones.keys;
+
   bool safeDestination(MapHexCoordinate hex) =>
       !_threats.contains(hex) && !_zones.containsKey(hex);
 

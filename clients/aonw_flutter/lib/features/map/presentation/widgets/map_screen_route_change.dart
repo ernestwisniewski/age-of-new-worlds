@@ -47,6 +47,7 @@ extension _MapScreenRouteChange on _MapScreenState {
     TurnRouteAlternative plan,
   ) async {
     if (!_activeRouteReview(review)) return;
+    if (review.preview != null) _showRouteMap(review, null);
     _showTurnReview(null);
     _restoreReviewFocus();
     if (!_turnPresentationAvailable) return;

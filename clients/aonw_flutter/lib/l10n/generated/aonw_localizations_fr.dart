@@ -4436,6 +4436,47 @@ class AonwLocalizationsFr extends AonwLocalizations {
   }
 
   @override
+  String get routeShowMap => 'Voir sur la carte';
+
+  @override
+  String get routeMapBack => 'Comparer';
+
+  @override
+  String get routeMapThreat => 'Portée ennemie';
+
+  @override
+  String get routeMapWithdrawal => 'Zone de retrait';
+
+  @override
+  String get routeMapAll => 'Trajet complet';
+
+  @override
+  String routeMapStop(int number, int total) {
+    return 'Arrêt $number sur $total';
+  }
+
+  @override
+  String get routeMapNext => 'Arrêt suivant';
+
+  @override
+  String get routeMapPrevious => 'Arrêt précédent';
+
+  @override
+  String get routeMapNextRoute => 'Trajet suivant';
+
+  @override
+  String get routeMapPreviousRoute => 'Trajet précédent';
+
+  @override
+  String get routeMapMerchant => 'Seule la ville de destination est connue.';
+
+  @override
+  String get routeMapTurns => 'Les nombres indiquent les tours d’arrivée.';
+
+  @override
+  String get routeMapDestination => 'Destination';
+
+  @override
   String get turnRouteRiskTitle => 'Itinéraires à risque';
 
   @override

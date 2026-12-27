@@ -174,6 +174,7 @@ void main() {
         same(game.world.workerInfrastructureLayer),
         same(game.world.fogLayer),
         same(game.world.threatOverlayLayer),
+        same(game.world.routeReviewLayer),
         same(game.world.routeLayer),
         isA<TileMarkerStack>(),
         same(game.world.unitLayer),
@@ -185,6 +186,7 @@ void main() {
         same(game.world.eventFeedbackLayer),
         same(game.world.effectHost),
         same(game.world.cityProductionLayer),
+        same(game.world.routeReviewLayer.markers),
         same(game.world.actionPaletteLayer),
         same(game.world.hexSelectionPaletteLayer),
       ]);
@@ -205,6 +207,7 @@ void main() {
         25,
         27,
         35,
+        36,
         40,
         45,
         50,
@@ -216,6 +219,7 @@ void main() {
         69,
         70,
         71,
+        72,
         80,
         100,
       ]);

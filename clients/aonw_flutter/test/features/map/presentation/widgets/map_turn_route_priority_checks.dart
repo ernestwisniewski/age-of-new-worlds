@@ -98,6 +98,7 @@ void _turnRoutePriorityChecks() {
         option(safe),
         option(cheap),
         back,
+        find.byKey(const ValueKey('turn-route-show-map')),
         confirm,
       ]) {
         h.input.add(MapInputCommand.cursorDown);

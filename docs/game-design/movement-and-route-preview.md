@@ -130,6 +130,27 @@ Confirming sends one replacement order for the reviewed game state.
 A stale preview cannot change orders. After an accepted change the
 client checks any remaining alerts against the updated map.
 
+### Inspecting alternatives on the main map
+
+Choose **Preview on map** in the comparison. The top arrows switch between
+the same routes in the chosen priority order. The green line follows the
+proposed march. Each numbered marker shows the game turn when the unit
+ends its move there. The filled marker is the destination. For a merchant
+the map shows the destination and arrival turn without guessing a path.
+
+Red hatching marks visible enemy attack ranges. Amber outlines mark areas
+covered by a withdrawal promise. These are current threats. The map cannot
+predict enemy movement or reveal hidden units.
+
+Pan or zoom to inspect the terrain. Tap a stop or use the lower arrows to
+center it. The center control returns to the route overview. On long routes
+the zoom limit may leave some stops off screen. At low zoom a dot can
+stand in for a crowded label. Focusing that stop reveals its turn.
+
+**Compare** or **Escape** restores the previous camera view and keeps the
+selected route and priority. Only the confirmation button replaces an order.
+When it says **Change destination**, the unit will stop at the new endpoint.
+
 ## Drawing a route
 
 The [query](../multiplayer-protocol.md#movement-and-attack-queries) returns

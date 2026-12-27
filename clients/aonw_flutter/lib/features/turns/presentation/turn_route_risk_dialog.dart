@@ -5,12 +5,17 @@ import '../../../design_system/widgets/aonw_button.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../../empire/presentation/empire_entity_rows.dart';
+import '../../map/presentation/map_route_review.dart';
 import '../../map/read_model/map_scene.dart';
 import '../../map/read_model/player_map_view.dart';
 import 'turn_risk_dialog.dart';
 import 'turn_route_alternative.dart';
 import 'turn_route_comparison.dart';
+import 'turn_route_map_overlay.dart';
+import 'turn_route_map_projection.dart';
 import 'turn_route_monitor.dart';
+
+part 'turn_route_map_controls.dart';
 
 /// The confirmation callback captures the exact engine response being shown.
 typedef TurnRouteOffer = ({
@@ -32,10 +37,16 @@ final class TurnRouteRiskDialog extends StatefulWidget {
     required this.onUnit,
     required this.onFind,
     required this.onClose,
+    required this.mapPreview,
+    required this.onPreview,
+    required this.onFrame,
     super.key,
   });
 
   final MapScene scene;
+  final MapRouteReview? mapPreview;
+  final ValueChanged<MapRouteReview?> onPreview;
+  final RouteMapFrame onFrame;
   final List<TurnRouteRisk> risks;
   final ValueChanged<String> onUnit;
   final TurnRouteSearch onFind;
@@ -114,7 +125,12 @@ final class _TurnRouteRiskDialogState extends State<TurnRouteRiskDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
-    if (_selected case final risk?) return _comparison(l10n, risk);
+    if (_selected case final risk?) {
+      if (widget.mapPreview case final preview?) {
+        return _mapOverlay(l10n, risk, preview);
+      }
+      return _comparison(l10n, risk);
+    }
     return TurnRiskDialog(
       key: const ValueKey('route-list'),
       surfaceKey: const ValueKey('turn-route-risks'),
@@ -216,7 +232,10 @@ final class _TurnRouteRiskDialogState extends State<TurnRouteRiskDialog> {
         label: l10n.retry,
         onPressed: () => _search(risk),
       ),
-    if (offer != null && choice != null) _confirmButton(l10n, offer, choice),
+    if (offer != null && choice != null) ...[
+      _mapButton(l10n, risk, choice),
+      _confirmButton(l10n, offer, choice),
+    ],
   ];
 
   Widget _confirmButton(
@@ -224,6 +243,7 @@ final class _TurnRouteRiskDialogState extends State<TurnRouteRiskDialog> {
     TurnRouteOffer offer,
     TurnRouteAlternative choice,
   ) {
+    final preview = widget.mapPreview;
     final label = choice.changedTarget
         ? l10n.saferRouteChangeTarget
         : l10n.saferRouteConfirm;
@@ -249,7 +269,11 @@ final class _TurnRouteRiskDialogState extends State<TurnRouteRiskDialog> {
             )
           : null,
       onPressed: () {
-        if (mounted && identical(_choice, choice)) offer.confirm(choice);
+        if (mounted &&
+            identical(_choice, choice) &&
+            identical(widget.mapPreview, preview)) {
+          offer.confirm(choice);
+        }
       },
     );
   }

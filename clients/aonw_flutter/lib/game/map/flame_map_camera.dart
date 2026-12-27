@@ -16,6 +16,7 @@ import 'static_map_layers.dart';
 part 'flame_map_camera_motion.dart';
 part 'flame_map_camera_follow.dart';
 part 'flame_map_camera_projection.dart';
+part 'flame_map_camera_review.dart';
 
 MapHexCoordinate? initialMapFocus(MapRenderSnapshot snapshot) {
   final actorPlayerId = snapshot.player.actorPlayerId;

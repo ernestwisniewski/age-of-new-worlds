@@ -64,6 +64,7 @@ import '../map_feedback_labels.dart';
 import '../map_hex_selection_palette_view.dart';
 import '../map_presentation_controller.dart';
 import '../map_render_snapshot.dart';
+import '../map_route_review.dart';
 import '../map_target_feedback.dart';
 import 'flame_map_viewport.dart';
 import 'hex_inspection_overlay.dart';
@@ -92,6 +93,7 @@ part 'map_screen_menu.dart';
 part 'map_screen_options.dart';
 part 'map_screen_ready.dart';
 part 'map_screen_route_change.dart';
+part 'map_screen_route_map.dart';
 part 'map_screen_save.dart';
 part 'map_screen_scene.dart';
 part 'map_screen_turn_review.dart';
@@ -446,7 +448,10 @@ final class _MapScreenState extends State<MapScreen>
     if (!widget.interactionEnabled) return;
     if (!_routeVisible || _lifecycleState != AppLifecycleState.resumed) return;
     if (widget.controller.networkConnection.blocksGameplay) return;
-    if (_sessionOverlayBlocksInput) return;
+    if (_sessionOverlayBlocksInput) {
+      _handleReviewTap(intent);
+      return;
+    }
     switch (intent) {
       case MapHexHoverIntent(:final coordinate):
         widget.controller.hover(coordinate);

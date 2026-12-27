@@ -19,6 +19,7 @@ import 'package:aonw_flutter/features/turns/read_model/pending_turn_actions_view
 import 'package:aonw_flutter/features/turns/read_model/turn_activity_view.dart';
 import 'package:aonw_flutter/features/turns/read_model/turn_command_view.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +32,7 @@ import '../../../../support/test_map_input_source.dart';
 import 'map_withdrawal_fixture.dart';
 
 part 'map_turn_route_change_checks.dart';
+part 'map_turn_route_overlay_checks.dart';
 part 'map_turn_route_priority_checks.dart';
 part 'map_turn_route_risk_checks.dart';
 part 'map_withdrawal_preview_checks.dart';
@@ -57,6 +59,7 @@ void main() {
   });
 
   _turnRouteChangeChecks();
+  _turnRouteOverlayChecks();
   _turnRoutePriorityChecks();
   _turnRouteRiskChecks();
   _withdrawalPreviewChecks();
