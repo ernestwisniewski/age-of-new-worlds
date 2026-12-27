@@ -102,6 +102,7 @@ part 'map_coordinator_unit_action_options.dart';
 part 'map_coordinator_unit_action_intents.dart';
 part 'map_coordinator_unit_logistics_options.dart';
 part 'map_coordinator_updates.dart';
+part 'map_coordinator_withdrawal.dart';
 
 typedef MapDiagnosticReporter =
     void Function(String code, Object error, StackTrace stackTrace);
@@ -242,6 +243,7 @@ final class MapCoordinator {
   var _disposed = false;
   var _loadGeneration = 0;
   var _interactionGeneration = 0;
+  int? _withdrawalSearchGeneration;
   var _turnWorkRequestId = 0;
 
   bool get readOnly => _capabilities.readOnly;

@@ -1100,6 +1100,57 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String get withdrawalNoTile => 'Brak pola wycofania w tej turze';
 
   @override
+  String withdrawalBlockReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'noVisibleMove': 'Brak wolnych, widocznych pól w zasięgu',
+      'promise': 'Pola za blisko miast objętych obietnicą',
+      'threat': 'Pola w zasięgu widocznych wrogów',
+      'mixed': 'Pola za blisko miast lub w zasięgu wroga',
+      'other': 'Brak bezpiecznych pól w zasięgu',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get withdrawalFindRoute => 'Znajdź dłuższą trasę';
+
+  @override
+  String get withdrawalFindingRoute => 'Sprawdzanie tras…';
+
+  @override
+  String get withdrawalNoRoute =>
+      'Nie znaleziono trasy do pobliskich widocznych pól';
+
+  @override
+  String get withdrawalRouteFailed =>
+      'Nie udało się sprawdzić tras. Spróbuj ponownie.';
+
+  @override
+  String withdrawalPlanRisk(String level) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'low': 'Proponowana trasa · niskie ryzyko',
+      'tight': 'Proponowana trasa · bez zapasu czasu',
+      'high': 'Proponowana trasa · wysokie ryzyko',
+      'other': 'Proponowana trasa',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String withdrawalPlanTiming(String city, int exitTurn, int due) {
+    return '$city · wyjście ze strefy w turze $exitTurn · termin w turze $due';
+  }
+
+  @override
+  String withdrawalPlanThreat(int turn) {
+    return 'Postój w zasięgu wroga w turze $turn';
+  }
+
+  @override
+  String get withdrawalPlanHelp =>
+      'Gra porównuje do ośmiu pobliskich celów. Ocenia ryzyko złamania obietnicy na podstawie planowanych postojów i widocznych miast. Sytuacja może się zmienić przed dotarciem do celu.';
+
+  @override
   String get withdrawalTileHelp =>
       'W tej turze możesz wycofać się na pola poza zasięgiem widocznych wrogów i dalej niż 2 pola od widocznych miast objętych obietnicami.';
 

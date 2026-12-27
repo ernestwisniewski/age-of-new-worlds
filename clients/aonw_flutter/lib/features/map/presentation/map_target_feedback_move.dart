@@ -133,6 +133,39 @@ Set<MapHexCoordinate>? _withdrawalTargets(
   );
 }
 
+/// A spent unit opened from the turn review has no movement targeting.
+bool withdrawalOutOfMoves(
+  PlayerMapView player,
+  MapInteractionState interaction,
+) {
+  final reach = interaction.reachable;
+  if (reach == null ||
+      reach.availableMovementUnits != 0 ||
+      reach.unitId != interaction.selectedUnitId ||
+      player.diplomacy.messages.isEmpty ||
+      !reach.stamp.matches(player.stamp) ||
+      !reach.canRetainTargeting(player)) {
+    return false;
+  }
+  final unit = player.controlledUnitById(reach.unitId)!;
+  if (interaction.selected != unit.coordinate ||
+      !_canWithdraw(player, unit) ||
+      !_idleSelection(interaction, player)) {
+    return false;
+  }
+  return WithdrawalPromises.forPlayer(
+    player,
+  ).near((hex) => hex == unit.coordinate).isNotEmpty;
+}
+
+bool _idleSelection(MapInteractionState state, PlayerMapView player) =>
+    state.selectionCommandsReady &&
+    !state.hasExclusiveOrder &&
+    !state.hasOtherTargetingMode(player) &&
+    !state.researchFocused &&
+    state.movementError == null &&
+    state.route == null;
+
 bool _canWithdraw(PlayerMapView player, VisibleUnitView unit) =>
     player.turnView.ownState == RecipientTurnStateView.active &&
     !player.turnView.ownSubmitted &&

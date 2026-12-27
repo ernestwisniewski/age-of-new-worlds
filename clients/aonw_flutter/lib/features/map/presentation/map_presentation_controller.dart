@@ -41,8 +41,11 @@ import '../read_model/map_command_frame_view.dart';
 import '../read_model/map_scene.dart';
 import '../read_model/map_view.dart';
 import '../read_model/map_view_mode.dart';
+import '../read_model/movement_view.dart';
 import '../read_model/pending_action_view.dart';
 import 'map_interaction_audio.dart';
+
+export '../application/map_coordinator.dart' show WithdrawalRouteResult;
 
 part 'map_presentation_inspections.dart';
 part 'map_presentation_merchant_selection.dart';
@@ -249,11 +252,6 @@ final class MapPresentationController extends ChangeNotifier {
 
   void toggleMoveTargeting() => _coordinator.toggleMoveTargeting();
 
-  Future<bool> previewReachableMove(
-    GameSessionReady expected,
-    MapHexCoordinate target,
-  ) => _coordinator.previewReachableMove(expected, target);
-
   void moveMapCursor(MapHexCoordinate coordinate) =>
       _coordinator.moveMapCursor(coordinate);
 
@@ -396,6 +394,19 @@ final class MapPresentationController extends ChangeNotifier {
     _coordinator.dispose();
     super.dispose();
   }
+}
+
+extension MapPresentationMovePreviews on MapPresentationController {
+  Future<bool> previewReachableMove(
+    GameSessionReady expected,
+    MapHexCoordinate target,
+  ) => _coordinator.previewReachableMove(expected, target);
+
+  Future<WithdrawalRouteResult> previewWithdrawalRoute(
+    GameSessionReady expected,
+    List<MapHexCoordinate> targets,
+    Comparator<RoutePlanView> compare,
+  ) => _coordinator.previewWithdrawalRoute(expected, targets, compare);
 }
 
 void _reportMapDiagnostic(String code, Object error, StackTrace stackTrace) {

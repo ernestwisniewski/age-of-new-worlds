@@ -1115,6 +1115,57 @@ class AonwLocalizationsDe extends AonwLocalizations {
   String get withdrawalNoTile => 'Diese Runde kein Rückzugsfeld';
 
   @override
+  String withdrawalBlockReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'noVisibleMove': 'Kein freies, sichtbares Feld in Reichweite',
+      'promise': 'Felder zu nah an Städten mit Rückzugsversprechen',
+      'threat': 'Alle Felder liegen in Reichweite sichtbarer Feinde',
+      'mixed': 'Felder liegen zu nah an Städten oder in feindlicher Reichweite',
+      'other': 'Kein sicheres Feld in Reichweite',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get withdrawalFindRoute => 'Längere Route suchen';
+
+  @override
+  String get withdrawalFindingRoute => 'Routen werden geprüft…';
+
+  @override
+  String get withdrawalNoRoute =>
+      'Keine Route zu sichtbaren Feldern in der Nähe gefunden';
+
+  @override
+  String get withdrawalRouteFailed =>
+      'Routenprüfung fehlgeschlagen. Versuche es erneut.';
+
+  @override
+  String withdrawalPlanRisk(String level) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'low': 'Routenvorschlag · geringes Risiko',
+      'tight': 'Routenvorschlag · knappe Frist',
+      'high': 'Routenvorschlag · hohes Risiko',
+      'other': 'Routenvorschlag',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String withdrawalPlanTiming(String city, int exitTurn, int due) {
+    return '$city · Gebiet verlassen in Runde $exitTurn · Frist in Runde $due';
+  }
+
+  @override
+  String withdrawalPlanThreat(int turn) {
+    return 'Halt in feindlicher Reichweite in Runde $turn';
+  }
+
+  @override
+  String get withdrawalPlanHelp =>
+      'Vergleicht bis zu acht Ziele in der Nähe. Das Risiko eines gebrochenen Versprechens hängt von geplanten Stopps und sichtbaren Städten ab. Bis zur Ankunft kann sich die Lage ändern.';
+
+  @override
   String get withdrawalTileHelp =>
       'Wähle ein in dieser Runde erreichbares Feld außerhalb der Reichweite sichtbarer Feinde und mehr als 2 Felder von sichtbaren Städten entfernt, für die deine Versprechen gelten.';
 

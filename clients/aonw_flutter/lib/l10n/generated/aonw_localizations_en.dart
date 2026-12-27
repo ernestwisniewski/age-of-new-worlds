@@ -1099,6 +1099,55 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String get withdrawalNoTile => 'No withdrawal tile this turn';
 
   @override
+  String withdrawalBlockReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'noVisibleMove': 'No free, visible tile in reach',
+      'promise': 'Tiles too close to cities covered by promises',
+      'threat': 'All tiles are in range of visible enemies',
+      'mixed': 'Tiles are too close to cities or in enemy range',
+      'other': 'No safe tile in reach',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get withdrawalFindRoute => 'Find a longer route';
+
+  @override
+  String get withdrawalFindingRoute => 'Checking routes…';
+
+  @override
+  String get withdrawalNoRoute => 'No route found to nearby visible tiles';
+
+  @override
+  String get withdrawalRouteFailed => 'Could not check routes. Try again.';
+
+  @override
+  String withdrawalPlanRisk(String level) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'low': 'Suggested route · low risk',
+      'tight': 'Suggested route · tight deadline',
+      'high': 'Suggested route · high risk',
+      'other': 'Suggested route',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String withdrawalPlanTiming(String city, int exitTurn, int due) {
+    return '$city · leave the area on turn $exitTurn · due on turn $due';
+  }
+
+  @override
+  String withdrawalPlanThreat(int turn) {
+    return 'Stop in enemy range on turn $turn';
+  }
+
+  @override
+  String get withdrawalPlanHelp =>
+      'Compares up to eight nearby destinations. The risk of breaking a promise depends on planned stops and visible cities. Conditions can change before arrival.';
+
+  @override
   String get withdrawalTileHelp =>
       'Look for tiles within reach this turn, outside visible enemy range and more than 2 tiles from visible cities covered by your promises.';
 

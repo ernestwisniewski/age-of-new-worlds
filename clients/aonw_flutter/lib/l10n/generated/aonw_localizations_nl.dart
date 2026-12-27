@@ -1106,6 +1106,58 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get withdrawalNoTile => 'Geen terugtrekvak deze beurt';
 
   @override
+  String withdrawalBlockReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'noVisibleMove': 'Geen vrij, zichtbaar vak binnen bereik',
+      'promise':
+          'Vakken te dicht bij steden waarvoor je een belofte hebt gedaan',
+      'threat': 'Alle vakken liggen binnen bereik van zichtbare vijanden',
+      'mixed': 'Vakken liggen te dicht bij steden of binnen vijandelijk bereik',
+      'other': 'Geen veilig vak binnen bereik',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get withdrawalFindRoute => 'Zoek een langere route';
+
+  @override
+  String get withdrawalFindingRoute => 'Routes controleren…';
+
+  @override
+  String get withdrawalNoRoute =>
+      'Geen route naar zichtbare vakken in de buurt gevonden';
+
+  @override
+  String get withdrawalRouteFailed =>
+      'Kan de routes niet controleren. Probeer het opnieuw.';
+
+  @override
+  String withdrawalPlanRisk(String level) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'low': 'Voorgestelde route · laag risico',
+      'tight': 'Voorgestelde route · krappe termijn',
+      'high': 'Voorgestelde route · hoog risico',
+      'other': 'Voorgestelde route',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String withdrawalPlanTiming(String city, int exitTurn, int due) {
+    return '$city · gebied verlaten in beurt $exitTurn · deadline in beurt $due';
+  }
+
+  @override
+  String withdrawalPlanThreat(int turn) {
+    return 'Stop binnen vijandelijk bereik in beurt $turn';
+  }
+
+  @override
+  String get withdrawalPlanHelp =>
+      'Vergelijkt maximaal acht bestemmingen in de buurt. Het risico dat je een belofte breekt hangt af van geplande tussenstops en zichtbare steden. De situatie kan vóór aankomst veranderen.';
+
+  @override
   String get withdrawalTileHelp =>
       'Kies een vak dat je deze beurt kunt bereiken, buiten het bereik van zichtbare vijanden en meer dan 2 vakken van de zichtbare steden waarvoor je een belofte hebt gedaan.';
 

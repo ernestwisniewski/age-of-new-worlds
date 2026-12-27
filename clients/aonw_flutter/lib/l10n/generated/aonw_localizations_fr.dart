@@ -1111,6 +1111,57 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String get withdrawalNoTile => 'Aucune case de repli ce tour-ci';
 
   @override
+  String withdrawalBlockReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'noVisibleMove': 'Aucune case libre et visible à portée',
+      'promise': 'Cases trop proches des villes concernées par vos promesses',
+      'threat': 'Toutes les cases sont à portée d’ennemis visibles',
+      'mixed': 'Cases trop proches des villes ou à portée de l’ennemi',
+      'other': 'Aucune case sûre à portée',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get withdrawalFindRoute => 'Chercher un trajet plus long';
+
+  @override
+  String get withdrawalFindingRoute => 'Vérification des trajets…';
+
+  @override
+  String get withdrawalNoRoute =>
+      'Aucun trajet trouvé vers les cases visibles à proximité';
+
+  @override
+  String get withdrawalRouteFailed =>
+      'Impossible de vérifier les trajets. Réessayez.';
+
+  @override
+  String withdrawalPlanRisk(String level) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'low': 'Trajet proposé · risque faible',
+      'tight': 'Trajet proposé · délai serré',
+      'high': 'Trajet proposé · risque élevé',
+      'other': 'Trajet proposé',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String withdrawalPlanTiming(String city, int exitTurn, int due) {
+    return '$city · sortie de la zone au tour $exitTurn · échéance au tour $due';
+  }
+
+  @override
+  String withdrawalPlanThreat(int turn) {
+    return 'Arrêt à portée de l’ennemi au tour $turn';
+  }
+
+  @override
+  String get withdrawalPlanHelp =>
+      'Compare jusqu’à huit destinations proches. Le risque de rompre une promesse dépend des arrêts prévus et des villes visibles. La situation peut changer avant l’arrivée.';
+
+  @override
   String get withdrawalTileHelp =>
       'Choisissez une case accessible ce tour-ci, hors de portée des ennemis visibles et à plus de 2 cases des villes visibles concernées par vos promesses.';
 

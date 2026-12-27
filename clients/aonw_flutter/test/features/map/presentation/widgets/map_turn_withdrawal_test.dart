@@ -27,6 +27,7 @@ import '../../../../support/test_map_input_source.dart';
 import 'map_withdrawal_fixture.dart';
 
 part 'map_withdrawal_preview_checks.dart';
+part 'map_withdrawal_route_checks.dart';
 
 const _stack = (col: 1, row: 1);
 const _commander = 'preview-commander';
@@ -49,6 +50,7 @@ void main() {
   });
 
   _withdrawalPreviewChecks();
+  _withdrawalRouteChecks();
 
   testWidgets('only an explicit confirmation submits the current turn', (
     tester,

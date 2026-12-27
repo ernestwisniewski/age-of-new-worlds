@@ -37,9 +37,23 @@ RouteWithdrawalRisk? routeWithdrawalRisk(
 /// Step zero is the origin. Movement costs, roads and exhaustion are
 /// already reflected in the engine's one-based turn numbers.
 Map<MapHexCoordinate, int?> _stops(RoutePlanView route, int turn) => {
-  for (var i = 1; i < route.steps.length - 1; i++)
-    if (route.stepTurns[i] != route.stepTurns[i + 1])
-      route.steps[i].coordinate: turn + route.stepTurns[i] - 1,
+  for (final stop in intermediateRouteStops(route, turn)) stop.hex: stop.turn,
   // An occupied target can require stopping on an adjacent tile.
   route.destination: null,
 };
+
+/// A unit passing through a city zone only risks a check if it stays there
+/// between turns. Use the actual turn boundaries supplied by the engine.
+Iterable<({MapHexCoordinate hex, int turn})> intermediateRouteStops(
+  RoutePlanView route,
+  int currentTurn,
+) sync* {
+  for (var i = 1; i < route.steps.length - 1; i++) {
+    if (route.stepTurns[i] != route.stepTurns[i + 1]) {
+      yield (
+        hex: route.steps[i].coordinate,
+        turn: currentTurn + route.stepTurns[i] - 1,
+      );
+    }
+  }
+}

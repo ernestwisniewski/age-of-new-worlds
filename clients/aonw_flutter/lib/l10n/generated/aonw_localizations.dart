@@ -1636,6 +1636,60 @@ abstract class AonwLocalizations {
   /// **'No withdrawal tile this turn'**
   String get withdrawalNoTile;
 
+  /// No description provided for @withdrawalBlockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason, select, noVisibleMove{No free, visible tile in reach} promise{Tiles too close to cities covered by promises} threat{All tiles are in range of visible enemies} mixed{Tiles are too close to cities or in enemy range} other{No safe tile in reach}}'**
+  String withdrawalBlockReason(String reason);
+
+  /// No description provided for @withdrawalFindRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a longer route'**
+  String get withdrawalFindRoute;
+
+  /// No description provided for @withdrawalFindingRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking routes…'**
+  String get withdrawalFindingRoute;
+
+  /// No description provided for @withdrawalNoRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'No route found to nearby visible tiles'**
+  String get withdrawalNoRoute;
+
+  /// No description provided for @withdrawalRouteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check routes. Try again.'**
+  String get withdrawalRouteFailed;
+
+  /// No description provided for @withdrawalPlanRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'{level, select, low{Suggested route · low risk} tight{Suggested route · tight deadline} high{Suggested route · high risk} other{Suggested route}}'**
+  String withdrawalPlanRisk(String level);
+
+  /// No description provided for @withdrawalPlanTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'{city} · leave the area on turn {exitTurn} · due on turn {due}'**
+  String withdrawalPlanTiming(String city, int exitTurn, int due);
+
+  /// No description provided for @withdrawalPlanThreat.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop in enemy range on turn {turn}'**
+  String withdrawalPlanThreat(int turn);
+
+  /// No description provided for @withdrawalPlanHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Compares up to eight nearby destinations. The risk of breaking a promise depends on planned stops and visible cities. Conditions can change before arrival.'**
+  String get withdrawalPlanHelp;
+
   /// No description provided for @withdrawalTileHelp.
   ///
   /// In en, this message translates to:

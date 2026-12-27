@@ -1111,6 +1111,58 @@ class AonwLocalizationsEs extends AonwLocalizations {
   String get withdrawalNoTile => 'Sin casillas de retirada este turno';
 
   @override
+  String withdrawalBlockReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'noVisibleMove': 'Ninguna casilla libre y visible al alcance',
+      'promise':
+          'Casillas demasiado cerca de ciudades incluidas en tus promesas',
+      'threat': 'Todas las casillas están al alcance de enemigos visibles',
+      'mixed': 'Casillas demasiado cerca de ciudades o al alcance del enemigo',
+      'other': 'Ninguna casilla segura al alcance',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get withdrawalFindRoute => 'Buscar una ruta más larga';
+
+  @override
+  String get withdrawalFindingRoute => 'Comprobando rutas…';
+
+  @override
+  String get withdrawalNoRoute =>
+      'No se encontró una ruta a casillas visibles cercanas';
+
+  @override
+  String get withdrawalRouteFailed =>
+      'No se pudieron comprobar las rutas. Inténtalo de nuevo.';
+
+  @override
+  String withdrawalPlanRisk(String level) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'low': 'Ruta sugerida · riesgo bajo',
+      'tight': 'Ruta sugerida · plazo ajustado',
+      'high': 'Ruta sugerida · riesgo alto',
+      'other': 'Ruta sugerida',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String withdrawalPlanTiming(String city, int exitTurn, int due) {
+    return '$city · salida de la zona en el turno $exitTurn · límite en el turno $due';
+  }
+
+  @override
+  String withdrawalPlanThreat(int turn) {
+    return 'Parada al alcance del enemigo en el turno $turn';
+  }
+
+  @override
+  String get withdrawalPlanHelp =>
+      'Compara hasta ocho destinos cercanos. El riesgo de incumplir una promesa se calcula según las paradas previstas y las ciudades visibles. La situación puede cambiar antes de llegar.';
+
+  @override
   String get withdrawalTileHelp =>
       'Busca casillas accesibles este turno, fuera del alcance de enemigos visibles y a más de 2 casillas de las ciudades visibles incluidas en tus promesas.';
 

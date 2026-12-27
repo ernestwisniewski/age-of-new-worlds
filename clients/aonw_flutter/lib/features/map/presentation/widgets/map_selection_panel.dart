@@ -168,10 +168,12 @@ final class _MapSelectionPanel extends StatelessWidget {
           noTargets:
               interaction.actionDeck?.options?.attack.targets.isEmpty == true,
         ),
-      if (!readOnly && interaction.route != null)
+      if (!readOnly &&
+          interaction.route != null &&
+          withdrawal?.assessed != true)
         if (routeWithdrawalRisk(interaction, player) case final risk?)
           _RouteWithdrawalWarning(risk),
-      ?withdrawal,
+      ?withdrawal?.child,
       if (interaction.selectedUnitId != null) _unitControls(),
       _featureControls(),
     ],

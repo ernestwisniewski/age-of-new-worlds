@@ -34,6 +34,39 @@ destination back into view without requesting a new route. The counter
 never issues an order. Confirm the move separately or cancel the preview
 to return to the unit.
 
+## Comparing longer withdrawals
+
+If no tile qualifies this turn, the panel explains why. The unit may have
+spent its movement points. For a unit that can move, there may be no
+free visible tile in reach, all the options may still be inside a promised
+area or within hostile range, or both restrictions may apply across the
+available tiles.
+
+Select **Find a longer route** to compare up to eight nearby destinations.
+The search starts just beyond this turn's reachable tiles and looks up to
+eight rings farther, sampling different terrain. It skips destinations in
+known promise areas and visible hostile ranges. The engine checks each
+route. The panel only proposes routes that stay in sight and reach the
+requested destination. If none qualifies, you can still plan a move on
+the map.
+
+The preview shows the city with the smallest time margin, the projected
+turn of departure from its area and the deadline. The unit can leave that
+area several turns before it arrives at the destination. Only stops between
+turns count for other cities it passes along the way.
+
+| Deadline risk | Projected departure |
+| --- | --- |
+| Low risk | Before the deadline |
+| Tight deadline | On the due turn, when the promise may be checked before the unit moves |
+| High risk | After the deadline |
+
+The comparison favors the lowest risk and, when all options are late,
+the shortest delay. It then prefers fewer stops in visible hostile range,
+more time to spare, fewer turns and lower cost. The panel flags the first
+exposed stop separately. The suggestion reflects current visibility and
+orders. Select it to recenter the map, then confirm or cancel the move.
+
 ## Drawing a route
 
 The [query](../multiplayer-protocol.md#movement-and-attack-queries) returns
