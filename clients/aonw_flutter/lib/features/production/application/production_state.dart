@@ -23,6 +23,7 @@ final class ProductionState {
     required this.cityId,
     this.loading = false,
     this.catalogOpen = false,
+    this.stabilityOnly = false,
     this.correlationId = 0,
     this.options,
     this.resources,
@@ -34,17 +35,22 @@ final class ProductionState {
   const ProductionState.loading(
     String cityId, {
     bool catalogOpen = false,
+    bool stabilityOnly = false,
     ProductionInspectionState? inspection,
   }) : this(
          cityId: cityId,
          loading: true,
          catalogOpen: catalogOpen,
+         stabilityOnly: stabilityOnly,
          inspection: inspection,
        );
 
   final String cityId;
   final bool loading;
   final bool catalogOpen;
+
+  /// Initial scope of this catalog opening. The player can widen it locally.
+  final bool stabilityOnly;
   final int correlationId;
   final ProductionOptionsView? options;
   final StrategicResourceProjectionView? resources;
@@ -71,6 +77,7 @@ final class ProductionState {
   ProductionState copyWith({
     bool? loading,
     bool? catalogOpen,
+    bool? stabilityOnly,
     int? correlationId,
     ProductionOptionsView? options,
     StrategicResourceProjectionView? resources,
@@ -84,6 +91,9 @@ final class ProductionState {
     cityId: cityId,
     loading: loading ?? this.loading,
     catalogOpen: catalogOpen ?? this.catalogOpen,
+    stabilityOnly:
+        (catalogOpen ?? this.catalogOpen) &&
+        (stabilityOnly ?? this.stabilityOnly),
     correlationId: correlationId ?? this.correlationId,
     options: options ?? this.options,
     resources: resources ?? this.resources,

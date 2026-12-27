@@ -3524,6 +3524,16 @@ class AonwLocalizationsDe extends AonwLocalizations {
   }
 
   @override
+  String get productionStabilityBuildings => 'Gebäude für mehr Stabilität';
+
+  @override
+  String get productionStabilityEmpty =>
+      'In dieser Stadt kannst du derzeit kein Gebäude errichten, das die Stabilität erhöht.';
+
+  @override
+  String get productionShowFullCatalog => 'Gesamten Katalog anzeigen';
+
+  @override
   String get productionShowAllBuildings => 'Alle Gebäude anzeigen';
 
   @override
@@ -4262,6 +4272,16 @@ class AonwLocalizationsDe extends AonwLocalizations {
 
   @override
   String get empireGoldNet => 'Bilanz';
+
+  @override
+  String get empireStabilityResearch => 'Forschung für mehr Stabilität';
+
+  @override
+  String get empireStabilityTruce => 'Waffenstillstand verhandeln';
+
+  @override
+  String get empireStabilityCityChoice =>
+      'Wähle eine Stadt, um zu sehen, was du bauen kannst.';
 
   @override
   String get empireStabilityApplied =>

@@ -29,13 +29,13 @@ extension MapCoordinatorSelection on MapCoordinator {
     );
   }
 
-  GameSessionReady? _availableSelectionState() {
+  GameSessionReady? _availableSelectionState({bool allowCityReads = false}) {
     final current = _state;
     if (current is! GameSessionReady ||
         !_inspectionActive() ||
         current.research.commandPending ||
         current.diplomacy.commandPending ||
-        _interactionBusy(current.interaction)) {
+        _interactionBusy(current.interaction, allowCityReads: allowCityReads)) {
       return null;
     }
     return current;

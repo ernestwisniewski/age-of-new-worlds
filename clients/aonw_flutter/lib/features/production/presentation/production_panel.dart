@@ -36,6 +36,7 @@ final class ProductionPanel extends StatefulWidget {
 }
 
 final class _ProductionPanelState extends State<ProductionPanel> {
+  late bool _stabilityOnly = widget.state.stabilityOnly;
   late ProductionCatalogPreferences _preferences = ProductionCatalogPreferences(
     widget.state.cityId,
   );
@@ -43,10 +44,17 @@ final class _ProductionPanelState extends State<ProductionPanel> {
   @override
   void didUpdateWidget(ProductionPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.state.cityId != widget.state.cityId) {
+    if (oldWidget.state.cityId != widget.state.cityId ||
+        oldWidget.state.stabilityOnly != widget.state.stabilityOnly) {
+      _stabilityOnly = widget.state.stabilityOnly;
       _preferences = ProductionCatalogPreferences(widget.state.cityId);
     }
   }
+
+  void _showFullCatalog() => setState(() {
+    _stabilityOnly = false;
+    _preferences.scrollOffset = 0;
+  });
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -115,7 +123,8 @@ final class _ProductionPanelState extends State<ProductionPanel> {
           children: [
             _background(
               ProductionCatalog(
-                key: ValueKey(options.cityId),
+                key: ValueKey((options.cityId, _stabilityOnly)),
+                onShowFullCatalog: _stabilityOnly ? _showFullCatalog : null,
                 preferences: _preferences,
                 header: compact ? overview : null,
                 options: options,

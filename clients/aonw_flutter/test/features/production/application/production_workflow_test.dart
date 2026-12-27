@@ -1,9 +1,11 @@
+import 'package:aonw_flutter/features/cities/application/city_state.dart';
 import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/application/map_coordinator.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/production/application/production_session_port.dart';
 import 'package:aonw_flutter/features/production/application/production_state.dart';
+import 'package:aonw_flutter/features/production/application/production_workflow.dart';
 import 'package:aonw_flutter/features/production/read_model/production_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,6 +13,59 @@ import '../../../support/map_test_fixture.dart';
 import '../presentation/production_details_effects_fixture.dart';
 
 void main() {
+  test(
+    'a pending load respects the latest catalog opening and closing',
+    () async {
+      final city = testCityView();
+      final scene = testMapScene(cities: [city]);
+      final session = FakeGameSession.success(
+        scene,
+        productionOverviewResult: _overview(),
+      );
+      final workflow = ProductionWorkflow(
+        session: session,
+        diagnosticReporter: (code, error, stackTrace) => fail('$code: $error'),
+      );
+      final initial = GameSessionReady.initial(scene);
+      for (final closeBeforeLoad in [false, true]) {
+        final loading = ProductionState.loading(city.id);
+        var state = initial.withInteraction(
+          initial.interaction.copyWith(
+            city: CityState(cityId: city.id),
+            production: loading,
+          ),
+        );
+        workflow.load(
+          cityId: city.id,
+          readState: () => state,
+          publish: (ready) => state = ready,
+          isDisposed: () => false,
+        );
+        final open = loading.copyWith(catalogOpen: true, stabilityOnly: true);
+        state = state.withInteraction(
+          state.interaction.copyWith(
+            production: closeBeforeLoad
+                ? open.copyWith(catalogOpen: false)
+                : open,
+          ),
+        );
+        await pumpEventQueue();
+        final result = state.interaction.production!;
+        expect(result.options, isNotNull);
+        expect(result.catalogOpen, !closeBeforeLoad);
+        expect(result.stabilityOnly, !closeBeforeLoad);
+        expect(
+          result
+              .copyWith(catalogOpen: false)
+              .copyWith(catalogOpen: true)
+              .stabilityOnly,
+          isFalse,
+        );
+      }
+      expect(session.productionCommandCalls, 0);
+    },
+  );
+
   test('loads exact options and correlates one production command', () async {
     final city = testCityView();
     final session = FakeGameSession.success(

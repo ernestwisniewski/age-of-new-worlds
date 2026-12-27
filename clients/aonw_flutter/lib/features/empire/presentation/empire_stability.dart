@@ -10,6 +10,7 @@ import '../../map/presentation/stability_contributions.dart';
 import '../../map/read_model/player_map_view.dart';
 import 'empire_comparison_bar.dart';
 import 'empire_stability_advice.dart';
+import 'empire_stability_links.dart';
 import 'empire_statistics.dart';
 
 typedef _Factor = ({String labelKey, int amount});
@@ -18,11 +19,13 @@ final class EmpireStability extends StatelessWidget {
   const EmpireStability({
     required this.player,
     required this.onIdleCities,
+    this.actions,
     super.key,
   });
 
   final PlayerMapView player;
   final VoidCallback? onIdleCities;
+  final EmpireStabilityActions? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +57,8 @@ final class EmpireStability extends StatelessWidget {
           pressure: _pressure(costs, stability.relativeStandingAdjustment),
           onIdleCities: onIdleCities,
         ),
+        if (actions case final links?)
+          EmpireStabilityLinks(player: player, actions: links),
       ],
     );
   }

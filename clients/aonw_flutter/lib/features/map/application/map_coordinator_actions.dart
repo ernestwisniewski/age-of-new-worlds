@@ -101,7 +101,9 @@ extension MapCoordinatorActions on MapCoordinator {
   }
 
   void setProductionCatalogOpen(bool open) {
-    final current = _availableSelectionState();
+    // Closing leaves the city selected. Both pending reads can still finish
+    // and publish their results without reopening the catalog.
+    final current = _availableSelectionState(allowCityReads: !open);
     final production = current?.interaction.production;
     if (current == null ||
         production == null ||

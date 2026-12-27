@@ -33,6 +33,8 @@
   "test/features/empire/goldens/empire_economy_phone.png": "55f1a0cbb29f56f5b936a399e14860686a29e4813229f70ae4a4fc057285add1",
   "test/features/empire/goldens/empire_phone.png": "77f17e554493d4b89e2144d229cf9f2209056e3d3f88d272b7435c13da08ffbb",
   "test/features/empire/goldens/empire_stability_desktop.png": "ff6d5150f9db0a5cd71d702cfebc14a3ec57c260249a99c789edd7b3dc3bb64e",
+  "test/features/empire/goldens/empire_stability_links_desktop.png": "4d45324255aefbd13f60630d69f63e46878ca873ed1ee05b4a5b3598b1c2203d",
+  "test/features/empire/goldens/empire_stability_links_phone.png": "630870f9c55bca29854cbe176ddb7c3ab058cb0901aa081314744feddc700ff3",
   "test/features/empire/goldens/empire_stability_phone.png": "63c61c5ab8f063f2e3f442ada0d53d58a1e7c3cc610f621871f7473e277b7d6e",
   "test/features/empire/goldens/empire_tablet.png": "2ddc3221af59dde07750a646c6fa822cd771f02777860a135aca6fdb8c8ceb1d",
   "test/features/empire/goldens/empire_units_desktop.png": "308417eab45b5b06a6a3c2ed83222289d489febc115f1b7faf1ef28cad15a272",

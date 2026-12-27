@@ -1,3 +1,4 @@
+import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
 import 'package:aonw_flutter/features/diplomacy/read_model/diplomacy_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 
@@ -27,19 +28,22 @@ PlayerMapView stabilityPlayer({
   PlayerStabilityBreakdownView stability = unrestForecast,
   int applied = -2,
   bool atWar = true,
+  List<CityView>? cities,
 }) {
   final base = testMapScene(
     cols: 8,
     units: [testVisibleUnit()],
-    cities: [
-      for (var i = 0; i < 4; i++)
-        testCityView(
-          id: 'city-$i',
-          name: 'City $i',
-          center: (col: 2 * i, row: 1),
-          population: 8 - i,
-        ),
-    ],
+    cities:
+        cities ??
+        [
+          for (var i = 0; i < 4; i++)
+            testCityView(
+              id: 'city-$i',
+              name: 'City $i',
+              center: (col: 2 * i, row: 1),
+              population: 8 - i,
+            ),
+        ],
     diplomacy: DiplomacyView(
       relations: [
         if (atWar)

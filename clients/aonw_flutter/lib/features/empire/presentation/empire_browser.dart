@@ -11,6 +11,7 @@ import 'empire_economy.dart';
 import 'empire_entity_groups.dart';
 import 'empire_entity_rows.dart';
 import 'empire_stability.dart';
+import 'empire_stability_links.dart';
 import 'empire_statistics.dart';
 
 part 'empire_shortcuts.dart';
@@ -79,6 +80,7 @@ final class EmpireBrowser extends StatefulWidget {
     required this.onUnit,
     required this.onCity,
     this.onProduction,
+    this.stabilityActions,
     super.key,
   });
 
@@ -88,6 +90,7 @@ final class EmpireBrowser extends StatefulWidget {
   final ValueChanged<String> onUnit;
   final ValueChanged<String> onCity;
   final ValueChanged<String>? onProduction;
+  final EmpireStabilityActions? stabilityActions;
 
   @override
   State<EmpireBrowser> createState() => _EmpireBrowserState();
@@ -131,6 +134,7 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
           if (_filter == _Filter.stability)
             EmpireStability(
               player: widget.player,
+              actions: widget.stabilityActions,
               onIdleCities: view.cities.any((city) => !city.producing)
                   ? () => _select(_Filter.idleCities)
                   : null,

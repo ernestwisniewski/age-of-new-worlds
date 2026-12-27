@@ -46,6 +46,7 @@ extension _ResearchOverlayPanel on ResearchOverlay {
     );
     return ResearchPanel(
       readOnly: readOnly,
+      initialTechnology: initialTechnology,
       state: state,
       onSelect: onSelect,
       onRetry: onRetry,

@@ -41,6 +41,7 @@ final class ResearchOverlay extends StatelessWidget {
     required this.onOpenChanged,
     required this.onSelect,
     required this.onRetry,
+    this.initialTechnology,
     this.trailingReserve = 0,
     this.readOnly = false,
     this.turnCommand,
@@ -48,6 +49,9 @@ final class ResearchOverlay extends StatelessWidget {
   });
 
   final bool readOnly;
+
+  /// Opens details once when the panel is mounted. Never selects research.
+  final TechnologyIdView? initialTechnology;
   final ResearchState state;
   final bool selectionRequired;
   final bool open;

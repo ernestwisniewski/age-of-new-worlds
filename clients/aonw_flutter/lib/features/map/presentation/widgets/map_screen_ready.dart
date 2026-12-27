@@ -142,6 +142,7 @@ final class _ReadyMap extends StatelessWidget {
         treasury: scene.player.economy.gold,
         enabled:
             !controller.readOnly &&
+            !(interaction.city?.loading ?? false) &&
             !(interaction.city?.commandPending ?? false),
         onAction: controller.executeProductionAction,
         onInspect: controller.inspectProduction,

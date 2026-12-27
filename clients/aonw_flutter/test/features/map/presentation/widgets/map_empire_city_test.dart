@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:aonw_flutter/features/empire/read_model/empire_overview_view.dart';
 import 'package:aonw_flutter/features/map/application/game_session_capabilities.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
+import 'package:aonw_flutter/features/production/presentation/production_overlay.dart';
 import 'package:aonw_flutter/features/settings/application/client_settings.dart';
 import 'package:aonw_flutter/features/settings/presentation/client_settings_controller.dart';
 import 'package:aonw_flutter/features/settings/presentation/client_settings_scope.dart';
@@ -19,6 +22,10 @@ const _cityId = 'preview-city';
 const _center = (col: 1, row: 1);
 const _idle = 'idleCities';
 const _economy = 'economy';
+const _stability = 'stability';
+final _buildings = find.byKey(
+  const ValueKey(('empire-stability-buildings', _cityId)),
+);
 final _focus = find.byKey(const ValueKey(('empire-city', _cityId)));
 final _production = find.byKey(const ValueKey(('empire-production', _cityId)));
 
@@ -27,6 +34,90 @@ void main() {
     group(section, () => _cityActions(section));
   }
   _escapeWithoutGamepad();
+  _stabilityBuildings();
+}
+
+void _stabilityBuildings() {
+  for (final slowCity in [true, false]) {
+    testWidgets(
+      'closing the stability catalog during a read sticks, slowCity=$slowCity',
+      (tester) async {
+        final h = await _Harness.mount(tester, manual: true);
+        final wait = Completer<void>();
+        if (slowCity) {
+          h.session.cityInspectionWait = wait.future;
+        } else {
+          h.session.productionOverviewWait = wait.future;
+        }
+        await h.openCities(tester, _stability, _buildings);
+        await tester.tap(_buildings);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        final overlay = find.byType(ProductionOverlay);
+        expect(h.ready.interaction.city?.loading, slowCity);
+        expect(h.ready.interaction.production?.loading, !slowCity);
+        if (slowCity) {
+          expect(tester.widget<ProductionOverlay>(overlay).enabled, isFalse);
+          await tester.tap(find.byKey(const ValueKey('close-production')));
+        } else {
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        }
+        await tester.pump();
+        expect(h.ready.interaction.production?.catalogOpen, isFalse);
+        wait.complete();
+        await tester.pumpAndSettle();
+        expect(overlay, findsNothing);
+        expect(h.ready.interaction.production?.stabilityOnly, isFalse);
+        expect(h.ready.interaction.production?.options, isNotNull);
+        expect(h.ready.interaction.city?.inspection, isNotNull);
+        h.expectNoCommands();
+      },
+    );
+  }
+
+  testWidgets(
+    'stability opens only city buildings and allows the full catalog',
+    (tester) async {
+      final h = await _Harness.mount(tester, manual: true);
+      await h.openCities(tester, _stability, _buildings);
+      await tester.tap(_buildings);
+      await tester.pumpAndSettle();
+      expect(h.ready.empireOverview, isNull);
+      expect(h.ready.interaction.city?.cityId, _cityId);
+      expect(h.ready.interaction.production?.catalogOpen, isTrue);
+      expect(h.ready.interaction.production?.stabilityOnly, isTrue);
+      expect(
+        find.byKey(const ValueKey('production-stability-empty')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('production-show-full-catalog')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('production-search')), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(h.ready.interaction.production?.stabilityOnly, isFalse);
+      h.controller.setProductionCatalogOpen(true);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('production-search')), findsOneWidget);
+      h.expectNoCommands();
+    },
+  );
+
+  testWidgets('a newer selection cancels the stability buildings shortcut', (
+    tester,
+  ) async {
+    final h = await _Harness.mount(tester, manual: true);
+    await h.openCities(tester, _stability, _buildings);
+    await tester.tap(_buildings);
+    h.controller.select((col: 2, row: 1));
+    await tester.pumpAndSettle();
+    expect(h.ready.interaction.selected, (col: 2, row: 1));
+    expect(h.ready.interaction.production, isNull);
+    expect(h.session.productionOverviewCalls, 0);
+    h.expectNoCommands();
+  });
 }
 
 void _cityActions(String section) {
@@ -258,8 +349,8 @@ final class _Harness {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ValueKey(('empire-filter', section))));
     await tester.pumpAndSettle();
-    if (section == _economy) {
-      // On phones the economy totals can push the city below the fold.
+    if (section == _economy || section == _stability) {
+      // On phones the overview totals can push the city below the fold.
       await tester.scrollUntilVisible(
         target,
         180,

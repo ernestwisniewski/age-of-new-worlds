@@ -12,6 +12,9 @@ extension _MapHudEmpire on _MapHudPanelsState {
       onRetry: widget.controller.inspectEmpire,
       onUnit: (id) => _visitEmpireUnit(state, id),
       onCity: (id) => _visitEmpireCity(state, id),
+      stabilityActions: effectivePanel == _MapHudPanel.empire && !locked
+          ? _stabilityActions(state)
+          : null,
       onProduction:
           !locked && state is GameSessionReady && _canChooseProduction(state)
           ? (id) => _visitEmpireCity(state, id, production: true)
@@ -76,13 +79,16 @@ extension _MapHudEmpire on _MapHudPanelsState {
     if (city == null || (production && !_canChooseProduction(current))) return;
     _setEmpireOpen(false);
     if (production) {
-      _scheduleProduction(
-        current,
-        PendingCityProductionTurnActionView(
-          cityId: id,
-          coordinate: city.center,
-        ),
-      );
+      _afterEmpireClosed(current, (ready) {
+        if (_canChooseProduction(ready)) {
+          widget.onSelectTurnAction?.call(
+            PendingCityProductionTurnActionView(
+              cityId: id,
+              coordinate: city.center,
+            ),
+          );
+        }
+      });
       return;
     }
 
@@ -96,13 +102,12 @@ extension _MapHudEmpire on _MapHudPanelsState {
     }
   }
 
-  void _scheduleProduction(
+  void _afterEmpireClosed(
     GameSessionReady source,
-    PendingCityProductionTurnActionView target,
+    ValueChanged<GameSessionReady> open,
   ) {
     final controller = widget.controller;
     // Wait for the Empire panel to release its gamepad and keyboard scope.
-    // The usual turn menu then resolves the target against fresh engine work.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted ||
           !identical(controller, widget.controller) ||
@@ -113,9 +118,8 @@ extension _MapHudEmpire on _MapHudPanelsState {
       final current = controller.state;
       if (current is GameSessionReady &&
           identical(current.recipient, source.recipient) &&
-          identical(current.interaction, source.interaction) &&
-          _canChooseProduction(current)) {
-        widget.onSelectTurnAction?.call(target);
+          identical(current.interaction, source.interaction)) {
+        open(current);
       }
     });
   }

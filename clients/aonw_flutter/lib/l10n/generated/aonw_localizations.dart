@@ -3154,6 +3154,24 @@ abstract class AonwLocalizations {
   /// **'Buildable now ({count})'**
   String productionBuildableNow(int count);
 
+  /// No description provided for @productionStabilityBuildings.
+  ///
+  /// In en, this message translates to:
+  /// **'Stability buildings'**
+  String get productionStabilityBuildings;
+
+  /// No description provided for @productionStabilityEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No buildings that improve stability can be started in this city right now.'**
+  String get productionStabilityEmpty;
+
+  /// No description provided for @productionShowFullCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Show full catalog'**
+  String get productionShowFullCatalog;
+
   /// No description provided for @productionShowAllBuildings.
   ///
   /// In en, this message translates to:
@@ -3984,6 +4002,24 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'Net balance'**
   String get empireGoldNet;
+
+  /// No description provided for @empireStabilityResearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Stability research'**
+  String get empireStabilityResearch;
+
+  /// No description provided for @empireStabilityTruce.
+  ///
+  /// In en, this message translates to:
+  /// **'Truce talks'**
+  String get empireStabilityTruce;
+
+  /// No description provided for @empireStabilityCityChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a city to see what you can build.'**
+  String get empireStabilityCityChoice;
 
   /// No description provided for @empireStabilityApplied.
   ///

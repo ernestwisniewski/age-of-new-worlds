@@ -43,6 +43,12 @@ extension MapPresentationInspections on MapPresentationController {
 
   void inspectEmpire() => _coordinator.inspectEmpire();
   void closeEmpireOverview() => _coordinator.closeEmpireOverview();
+  bool get canFollowEmpireAdvice => _coordinator.canFollowEmpireAdvice;
+
+  void inspectStabilityBuildings(String cityId) => _interactionAudio.perform(
+    MapInteractionAudioAction.selectCity,
+    () => _coordinator.inspectStabilityBuildings(cityId),
+  );
 
   void closeHexInspection() => _coordinator.closeHexInspection();
 

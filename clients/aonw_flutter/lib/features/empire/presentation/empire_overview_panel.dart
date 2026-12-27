@@ -9,6 +9,7 @@ import '../../map/read_model/player_map_view.dart';
 import '../application/empire_overview_state.dart';
 import '../read_model/empire_overview_view.dart';
 import 'empire_browser.dart';
+import 'empire_stability_links.dart';
 
 final class EmpireOverviewPanel extends StatelessWidget {
   const EmpireOverviewPanel({
@@ -19,6 +20,7 @@ final class EmpireOverviewPanel extends StatelessWidget {
     required this.onUnit,
     required this.onCity,
     this.onProduction,
+    this.stabilityActions,
     super.key,
   });
   final EmpireOverviewState? state;
@@ -28,6 +30,7 @@ final class EmpireOverviewPanel extends StatelessWidget {
   final ValueChanged<String> onUnit;
   final ValueChanged<String> onCity;
   final ValueChanged<String>? onProduction;
+  final EmpireStabilityActions? stabilityActions;
 
   // The map and the overview can refresh in different frames during handoff.
   EmpireOverviewState? get _visibleState {
@@ -169,6 +172,7 @@ final class EmpireOverviewPanel extends StatelessWidget {
         onUnit: onUnit,
         onCity: onCity,
         onProduction: onProduction,
+        stabilityActions: stabilityActions,
       ),
       EmpireOverviewFailure() => SingleChildScrollView(
         padding: padding,

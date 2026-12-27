@@ -15,9 +15,9 @@ final class _DiplomacyComposer extends StatefulWidget {
     required this.relations,
     required this.enabled,
     required this.onAction,
+    required this.initialAction,
     this.playerNames = const {},
     this.initialTargetPlayerId,
-    this.initialTrade = false,
     this.tradeOffers,
     this.onInspectTradeOffers,
     super.key,
@@ -28,7 +28,7 @@ final class _DiplomacyComposer extends StatefulWidget {
   final ValueChanged<DiplomacyActionView> onAction;
   final Map<String, String> playerNames;
   final String? initialTargetPlayerId;
-  final bool initialTrade;
+  final _ComposerAction initialAction;
   final ResourceTradeOffersState? tradeOffers;
   final ValueChanged<String>? onInspectTradeOffers;
 
@@ -42,10 +42,10 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer>
   @override
   bool get wantKeepAlive => true;
 
-  final _amount = TextEditingController(text: '1');
-  late var _action = widget.initialTrade
-      ? _ComposerAction.resourceTrade
-      : _ComposerAction.declareWar;
+  late final _amount = TextEditingController(
+    text: widget.initialAction == _ComposerAction.truceProposal ? '0' : '1',
+  );
+  late var _action = widget.initialAction;
   var _topic = DiplomaticMessageTopicView.avoidEscalation;
   late final String? _target = widget.initialTargetPlayerId;
   var _invalid = false;
@@ -189,6 +189,7 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer>
   }
 
   void _submit() {
+    if (!mounted || !widget.enabled) return;
     final target = _resolvedTarget;
     final action = target == null ? null : _draftAction(target);
     setState(() => _invalid = action == null);

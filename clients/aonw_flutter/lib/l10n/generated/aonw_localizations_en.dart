@@ -3419,6 +3419,16 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String get productionStabilityBuildings => 'Stability buildings';
+
+  @override
+  String get productionStabilityEmpty =>
+      'No buildings that improve stability can be started in this city right now.';
+
+  @override
+  String get productionShowFullCatalog => 'Show full catalog';
+
+  @override
   String get productionShowAllBuildings => 'Show all buildings';
 
   @override
@@ -4138,6 +4148,16 @@ class AonwLocalizationsEn extends AonwLocalizations {
 
   @override
   String get empireGoldNet => 'Net balance';
+
+  @override
+  String get empireStabilityResearch => 'Stability research';
+
+  @override
+  String get empireStabilityTruce => 'Truce talks';
+
+  @override
+  String get empireStabilityCityChoice =>
+      'Choose a city to see what you can build.';
 
   @override
   String get empireStabilityApplied => 'Stability used for current city yields';

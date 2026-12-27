@@ -139,6 +139,7 @@ Widget bannerApp({
   bool enabled = true,
   bool pending = false,
   bool modal = false,
+  bool stabilityOnly = false,
   String locale = 'en',
   double scale = 1,
   Size size = const Size(390, 844),
@@ -159,6 +160,7 @@ Widget bannerApp({
           child: _BannerContent(
             options: options,
             modal: modal,
+            stabilityOnly: stabilityOnly,
             pending: pending,
             enabled: enabled,
             onAction: onAction ?? (_) {},
@@ -173,12 +175,14 @@ final class _BannerContent extends StatefulWidget {
   const _BannerContent({
     required this.options,
     required this.modal,
+    required this.stabilityOnly,
     required this.pending,
     required this.enabled,
     required this.onAction,
   });
   final ProductionOptionsView options;
   final bool modal;
+  final bool stabilityOnly;
   final bool pending;
   final bool enabled;
   final ValueChanged<ProductionActionView> onAction;
@@ -203,6 +207,7 @@ final class _BannerContentState extends State<_BannerContent> {
     final state = ProductionState(
       cityId: options.cityId,
       catalogOpen: widget.modal,
+      stabilityOnly: widget.stabilityOnly,
       options: options,
       inFlightAction: widget.pending
           ? RushProductionActionView(cityId: options.cityId)

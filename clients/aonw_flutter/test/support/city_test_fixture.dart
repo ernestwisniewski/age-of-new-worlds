@@ -91,6 +91,7 @@ mixin FakeCitySessionFixture implements CitySessionPort {
 
   var cityFoundingOptionCalls = 0;
   var cityInspectionCalls = 0;
+  Future<void>? cityInspectionWait;
   var cityCommandCalls = 0;
   CityActionView? lastCityAction;
 
@@ -122,6 +123,7 @@ mixin FakeCitySessionFixture implements CitySessionPort {
     required String cityId,
   }) async {
     cityInspectionCalls += 1;
+    if (cityInspectionWait case final wait?) await wait;
     final error = cityFailure;
     if (error != null) throw error;
     return cityInspection ?? (throw StateError('No city inspection fixture.'));

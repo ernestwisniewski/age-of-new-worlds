@@ -3498,6 +3498,16 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String get productionStabilityBuildings => 'Gebouwen voor meer stabiliteit';
+
+  @override
+  String get productionStabilityEmpty =>
+      'Je kunt in deze stad nu geen gebouw bouwen dat de stabiliteit verhoogt.';
+
+  @override
+  String get productionShowFullCatalog => 'Volledige catalogus tonen';
+
+  @override
   String get productionShowAllBuildings => 'Alle gebouwen tonen';
 
   @override
@@ -4240,6 +4250,16 @@ class AonwLocalizationsNl extends AonwLocalizations {
 
   @override
   String get empireGoldNet => 'Saldo';
+
+  @override
+  String get empireStabilityResearch => 'Onderzoek voor meer stabiliteit';
+
+  @override
+  String get empireStabilityTruce => 'Wapenstilstand bespreken';
+
+  @override
+  String get empireStabilityCityChoice =>
+      'Kies een stad om te zien wat je kunt bouwen.';
 
   @override
   String get empireStabilityApplied =>

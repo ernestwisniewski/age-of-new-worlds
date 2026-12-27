@@ -81,6 +81,13 @@ uses the player's current cities, territory and sources of order. Expansion
 can increase the cost of city count, population and frontier cohesion.
 Conquered cities and war weariness have separate costs.
 
+The **Stability** report lists idle cities first. Selecting any owned city
+opens its production catalog with a filter for buildings that improve order.
+The filter uses the city's current options and excludes blocked and active
+orders. Players can return to the full catalog even if the filtered list is
+empty. Inspecting another building preserves the current order. Replacing
+it still requires confirmation.
+
 [City yields](../../engine/crates/aonw_engine/src/economy/turn/city_output.rs)
 use the stored stability score. The engine updates that score during the
 [final turn phases](../../engine/crates/aonw_engine/src/turn_kernel/final_phases.rs).

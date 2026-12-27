@@ -106,6 +106,11 @@ and research discoveries wait while a diplomatic dialog is open.
   the balance separately. Explain the largest pressure and any remaining war
   weariness. Suggest a truce only during war. The idle cities shortcut opens
   a filtered list and leaves orders unchanged.
+- From **Stability**, select a technology to inspect its requirements or
+  a city to see which buildings can improve order there. Choose an opponent
+  at war to review an existing proposal or prepare a truce with zero gold.
+  The player confirms each action in the destination panel. Spectators
+  can read the advice without seeing these shortcuts.
 - Compare worker improvements by their effects and time to build. A star
   identifies the recommended improvement for the current tile. A separate
   marker shows the automation target until the player previews another

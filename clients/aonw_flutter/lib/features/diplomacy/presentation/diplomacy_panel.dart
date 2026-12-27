@@ -11,12 +11,13 @@ final class DiplomacyPanel extends StatefulWidget {
     this.playerNames = const {},
     this.initialTargetPlayerId,
     this.initialTrade = false,
+    this.initialTruce = false,
     this.readOnly = false,
     this.inspectionScope,
     this.onInspectHistory,
     this.onInspectTradeOffers,
     super.key,
-  });
+  }) : assert(!initialTrade || !initialTruce);
   final VoidCallback? onClose;
   final String actorPlayerId;
   final int? currentTurn;
@@ -26,6 +27,7 @@ final class DiplomacyPanel extends StatefulWidget {
   final Map<String, String> playerNames;
   final String? initialTargetPlayerId;
   final bool initialTrade;
+  final bool initialTruce;
   final bool readOnly;
   final ValueChanged<String>? onInspectTradeOffers;
   final Object? inspectionScope;
@@ -36,10 +38,17 @@ final class DiplomacyPanel extends StatefulWidget {
 }
 
 final class _DiplomacyPanelState extends State<DiplomacyPanel> {
-  late String? _target =
-      widget.initialTargetPlayerId ??
-      widget.view.relations.firstOrNull?.counterpartPlayerId;
+  late String? _target = _initialTarget;
   var _loadGeneration = 0;
+
+  // A truce belongs to a specific opponent, never to the first contact.
+  String? get _initialTarget => widget.initialTruce
+      ? widget.initialTargetPlayerId
+      : widget.initialTargetPlayerId ??
+            widget.view.relations.firstOrNull?.counterpartPlayerId;
+
+  bool get _truceTarget =>
+      widget.initialTruce && _target == widget.initialTargetPlayerId;
 
   @override
   void initState() {
@@ -52,10 +61,9 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
     super.didUpdateWidget(oldWidget);
     if (_target == null ||
         oldWidget.actorPlayerId != widget.actorPlayerId ||
+        oldWidget.initialTruce != widget.initialTruce ||
         oldWidget.initialTargetPlayerId != widget.initialTargetPlayerId) {
-      _target =
-          widget.initialTargetPlayerId ??
-          widget.view.relations.firstOrNull?.counterpartPlayerId;
+      _target = _initialTarget;
       _loadContactQueries();
     } else if (oldWidget.inspectionScope != widget.inspectionScope ||
         oldWidget.view.relationWith(_target ?? '') == null &&
@@ -64,8 +72,9 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
     }
   }
 
-  DiplomaticRelationView? get _relation =>
-      widget.view.relationWith(_target ?? '');
+  DiplomaticRelationView? get _relation => _target == widget.actorPlayerId
+      ? null
+      : widget.view.relationWith(_target ?? '');
 
   void _loadContactQueries() {
     final generation = ++_loadGeneration;
@@ -146,24 +155,32 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
     bool enabled,
   ) => LayoutBuilder(
     builder: (context, bounds) {
+      if (_truceTarget &&
+          relation?.status != DiplomaticRelationStatusView.war) {
+        return relation == null
+            ? Text(copy.noContacts)
+            : _relationship(relation);
+      }
       final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
       final wide = bounds.maxWidth >= 680 * scale.clamp(1, 2);
       final width = wide ? (bounds.maxWidth - 14) / 2 : bounds.maxWidth;
+      final actions = SizedBox(
+        width: width,
+        child: _actions(copy, enabled && relation != null),
+      );
       // Keep the draft and contact queries mounted across orientation changes.
       return Wrap(
         spacing: 14,
         runSpacing: 14,
         children: [
+          if (_truceTarget) actions,
           SizedBox(
             width: width,
             child: relation == null
                 ? Text(copy.noContacts)
                 : _relationship(relation),
           ),
-          SizedBox(
-            width: width,
-            child: _actions(copy, enabled && relation != null),
-          ),
+          if (!_truceTarget) actions,
         ],
       );
     },
@@ -186,40 +203,59 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
     ],
   );
 
-  Widget _actions(DiplomacyCopy copy, bool enabled) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: AonwSpacing.sm,
-    children: [
-      if (widget.state.commandPending)
-        AonwProgressIndicator(semanticLabel: copy.pending, compact: true),
-      if (widget.state.failure case final failure?)
-        Text(
-          copy.failure(failure),
-          key: const ValueKey('diplomacy-error'),
-          style: TextStyle(color: Theme.of(context).colorScheme.error),
-        ),
-      if (!widget.initialTrade) ..._proposals(copy, enabled),
-      _DiplomacyComposer(
-        key: ValueKey((_target, widget.initialTrade)),
-        initialTargetPlayerId: _target,
-        playerNames: widget.playerNames,
-        initialTrade: widget.initialTrade,
-        relations: widget.view.relations,
-        enabled: enabled,
-        onAction: widget.onAction,
-        tradeOffers: widget.state.tradeOffers,
-        onInspectTradeOffers: widget.onInspectTradeOffers,
-      ),
-      if (widget.initialTrade) ..._proposals(copy, enabled),
-    ],
-  );
-
-  List<Widget> _proposals(DiplomacyCopy copy, bool enabled) {
-    if (_relation == null) return const [];
+  Widget _actions(DiplomacyCopy copy, bool enabled) {
     final proposals = widget.view.proposals.where(
       (offer) => _between(offer.fromPlayerId, offer.toPlayerId),
     );
-    if (proposals.isEmpty) return const [];
+    final hasTruce =
+        _truceTarget &&
+        proposals.any(
+          (offer) => offer.kind == DiplomaticProposalKindView.truce,
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AonwSpacing.sm,
+      children: [
+        if (widget.state.commandPending)
+          AonwProgressIndicator(semanticLabel: copy.pending, compact: true),
+        if (widget.state.failure case final failure?)
+          Text(
+            copy.failure(failure),
+            key: const ValueKey('diplomacy-error'),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        if (!widget.initialTrade) ..._proposals(copy, enabled, proposals),
+        if (!hasTruce) _composer(enabled),
+        if (widget.initialTrade) ..._proposals(copy, enabled, proposals),
+      ],
+    );
+  }
+
+  Widget _composer(bool enabled) {
+    final action = _truceTarget
+        ? _ComposerAction.truceProposal
+        : widget.initialTrade
+        ? _ComposerAction.resourceTrade
+        : _ComposerAction.declareWar;
+    return _DiplomacyComposer(
+      key: ValueKey((widget.actorPlayerId, _target, action)),
+      initialTargetPlayerId: _target,
+      playerNames: widget.playerNames,
+      initialAction: action,
+      relations: widget.view.relations,
+      enabled: enabled,
+      onAction: widget.onAction,
+      tradeOffers: widget.state.tradeOffers,
+      onInspectTradeOffers: widget.onInspectTradeOffers,
+    );
+  }
+
+  List<Widget> _proposals(
+    DiplomacyCopy copy,
+    bool enabled,
+    Iterable<DiplomaticProposalView> proposals,
+  ) {
+    if (_relation == null || proposals.isEmpty) return const [];
     return [
       DiplomacySectionHeading(copy.proposals),
       for (final proposal in proposals)

@@ -11,6 +11,7 @@ import '../../../audio/presentation/game_audio_actions.dart';
 import '../../../diplomacy/application/diplomacy_state.dart';
 import '../../../diplomacy/presentation/diplomacy_overlay.dart';
 import '../../../empire/presentation/empire_overview_overlay.dart';
+import '../../../empire/presentation/empire_stability_links.dart';
 import '../../../objectives/presentation/objective_overlay.dart';
 import '../../../onboarding/presentation/first_turn_guide_overlay.dart';
 import '../../../players/presentation/player_overlay.dart';
@@ -18,6 +19,7 @@ import '../../../players/presentation/player_rail.dart';
 import '../../../research/application/research_state.dart';
 import '../../../research/presentation/research_discovery_overlay.dart';
 import '../../../research/presentation/research_overlay.dart';
+import '../../../research/read_model/research_view.dart';
 import '../../../resources/presentation/resource_overlay.dart';
 import '../../../resources/presentation/resource_strip.dart';
 import '../../../turns/read_model/pending_turn_actions_view.dart';
@@ -33,6 +35,7 @@ import '../map_presentation_controller.dart';
 part 'map_hud_activity.dart';
 part 'map_hud_content.dart';
 part 'map_hud_empire.dart';
+part 'map_hud_stability.dart';
 
 // Keep the callback positional across dart2js and optimized dart2wasm.
 typedef MapOptionsBuilder =
@@ -92,6 +95,8 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
   String? _selectedPlayerId;
   String? _diplomacyTargetId;
   var _diplomacyTrade = false;
+  var _diplomacyTruce = false;
+  TechnologyIdView? _initialTechnology;
   var _workerActionsWereOpen = false;
   var _productionWasOpen = false;
   var _researchWasFocused = false;
@@ -269,32 +274,6 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
     );
   }
 
-  Widget _researchPanel(
-    BuildContext context,
-    _MapHudPanel? effectivePanel,
-    bool locked,
-  ) => ResearchOverlay(
-    key: ObjectKey(widget.controller),
-    readOnly: widget.controller.readOnly,
-    state: widget.research,
-    trailingReserve:
-        playerRailWidth(
-          MediaQuery.sizeOf(context),
-          online:
-              widget.controller.networkConnection.phase !=
-              NetworkGameConnectionPhase.inactive,
-        ) +
-        12,
-    selectionRequired: _researchSelectionRequired,
-    open: effectivePanel == _MapHudPanel.research,
-    onOpenChanged: locked
-        ? null
-        : (open) => _setOpen(_MapHudPanel.research, open),
-    onSelect: widget.controller.selectTechnology,
-    onRetry: widget.controller.refreshResearch,
-    turnCommand: widget.turnCommand,
-  );
-
   _MapHudPanel? get _effectivePanel {
     if (widget.blocked || _terminal) return null;
     if (_openPanel == _MapHudPanel.players ||
@@ -321,11 +300,17 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
   void _setGeneralDiplomacy(bool open) {
     _diplomacyTargetId = null;
     _diplomacyTrade = false;
+    _diplomacyTruce = false;
     _setOpen(_MapHudPanel.diplomacy, open);
   }
 
-  void _openPlayerDiplomacy(String id, {bool trade = false}) {
+  void _openPlayerDiplomacy(
+    String id, {
+    bool trade = false,
+    bool truce = false,
+  }) {
     _diplomacyTrade = trade;
+    _diplomacyTruce = truce;
     _diplomacyTargetId = id;
     _setOpen(_MapHudPanel.diplomacy, true);
   }

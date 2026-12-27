@@ -18,6 +18,7 @@ final class ProductionBuildingChoices extends StatefulWidget {
     this.currentTarget,
     this.ranks = const [],
     this.preferences,
+    this.onShowFullCatalog,
     this.searching = false,
     super.key,
   });
@@ -28,6 +29,7 @@ final class ProductionBuildingChoices extends StatefulWidget {
   final List<ProductionOptionView> options;
   final Widget Function(ProductionOptionView) choice;
   final ProductionCatalogPreferences? preferences;
+  final VoidCallback? onShowFullCatalog;
   final bool searching;
 
   @override
@@ -52,7 +54,6 @@ final class _ProductionBuildingChoicesState
 
   @override
   Widget build(BuildContext context) {
-    if (widget.options.isEmpty) return const SliverToBoxAdapter();
     final copy = ProductionCopy.of(context);
     final (current, future, completed) = _buildingGroups(
       _preferences.buildingSort.order(
@@ -62,18 +63,14 @@ final class _ProductionBuildingChoicesState
       ),
     );
     final buildable = current.where(_canStart).toList();
+    if (widget.onShowFullCatalog case final showAll?) {
+      return _stabilityChoices(context.aonwL10n, buildable, showAll);
+    }
+    if (widget.options.isEmpty) return const SliverToBoxAdapter();
     final visible = _visibleChoices(current, buildable);
     return SliverMainAxisGroup(
       slivers: [
-        SliverToBoxAdapter(
-          child: ProductionBuildingHeader(
-            title: copy.text(ProductionText.buildings),
-            filter: _filter(buildable.length),
-            sort: widget.ranks.isEmpty ? null : _preferences.buildingSort,
-            onChanged: (mode) =>
-                setState(() => _preferences.buildingSort = mode),
-          ),
-        ),
+        _header(copy.text(ProductionText.buildings), _filter(buildable.length)),
         if (visible.isNotEmpty) _choices(visible),
         if (_preferences.buildableOnly && visible.isEmpty) _showAll(context),
         if (!_preferences.buildableOnly) ...[
@@ -94,6 +91,80 @@ final class _ProductionBuildingChoicesState
             (open) => setState(() => _preferences.completedOpen = open),
           ),
         ],
+      ],
+    );
+  }
+
+  Widget _header(
+    String title,
+    Widget? filter, {
+    Key? key,
+    bool sortable = true,
+  }) => SliverToBoxAdapter(
+    child: ProductionBuildingHeader(
+      key: key,
+      title: title,
+      filter: filter,
+      sort: sortable && widget.ranks.isNotEmpty
+          ? _preferences.buildingSort
+          : null,
+      onChanged: (mode) => setState(() => _preferences.buildingSort = mode),
+    ),
+  );
+
+  Widget _stabilityChoices(
+    AonwLocalizations l10n,
+    List<ProductionOptionView> buildable,
+    VoidCallback showAll,
+  ) {
+    // The ruleset identifies order sources. Eligibility and prices always
+    // come from the same current options as the rest of the catalog.
+    const sources = {
+      'townHall',
+      'courthouse',
+      'governorsOffice',
+      'ministries',
+      'monument',
+    };
+    final choices = [
+      for (final option in buildable)
+        if (option.target case BuildingProductionTargetView(
+          :final building,
+        ) when sources.contains(building))
+          option,
+    ];
+    return SliverMainAxisGroup(
+      slivers: [
+        _header(
+          l10n.productionStabilityBuildings,
+          OutlinedButton(
+            key: const ValueKey('production-show-full-catalog'),
+            onPressed: showAll,
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, AonwSizes.minimumInteractive),
+              textStyle: AonwTextStyles.commandLabel,
+            ),
+            child: Text(
+              l10n.productionShowFullCatalog,
+              textAlign: TextAlign.center,
+            ),
+          ),
+          key: const ValueKey('production-stability-buildings'),
+          sortable: choices.length > 1,
+        ),
+        if (choices.isEmpty)
+          SliverToBoxAdapter(
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                l10n.productionStabilityEmpty,
+                key: const ValueKey('production-stability-empty'),
+                style: AonwTextStyles.body,
+              ),
+            ),
+          )
+        else
+          _choices(choices),
       ],
     );
   }

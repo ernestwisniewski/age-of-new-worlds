@@ -5,12 +5,14 @@ final class ResearchPanel extends StatefulWidget {
     required this.state,
     required this.onSelect,
     required this.onRetry,
+    this.initialTechnology,
     this.readOnly = false,
     this.header,
     super.key,
   });
 
   final bool readOnly;
+  final TechnologyIdView? initialTechnology;
   final ResearchState state;
   final ValueChanged<TechnologyIdView> onSelect;
   final VoidCallback onRetry;
@@ -27,7 +29,7 @@ final class _ResearchPanelState extends State<ResearchPanel> {
   @override
   void initState() {
     super.initState();
-    _synchronizeNavigation();
+    _synchronizeNavigation(initialTechnology: widget.initialTechnology);
   }
 
   @override
@@ -36,8 +38,9 @@ final class _ResearchPanelState extends State<ResearchPanel> {
     _synchronizeNavigation();
   }
 
-  void _synchronizeNavigation() {
-    final options = widget.state.options;
+  void _synchronizeNavigation({TechnologyIdView? initialTechnology}) {
+    final state = widget.state;
+    final options = state.options;
     if (options == null) return;
     final scope = (
       options.playerId,
@@ -47,6 +50,13 @@ final class _ResearchPanelState extends State<ResearchPanel> {
     if (_scope != scope) {
       _scope = scope;
       _navigation = ResearchNavigation();
+    }
+    if (initialTechnology != null &&
+        !state.loading &&
+        state.failure == null &&
+        !state.commandPending) {
+      _navigation.selected = initialTechnology;
+      _navigation.pathTarget = initialTechnology;
     }
     _navigation.revalidate(options.options);
   }

@@ -440,19 +440,25 @@ GameSessionReady _movementFailureState<T>(
   );
 }
 
-bool _interactionBusy(MapInteractionState interaction) =>
+bool _interactionBusy(
+  MapInteractionState interaction, {
+  bool allowCityReads = false,
+}) =>
     interaction.movementPending ||
     (interaction.combat?.commandPending ?? false) ||
     (interaction.combat?.loading ?? false) ||
     (interaction.city?.commandPending ?? false) ||
-    (interaction.city?.loading ?? false) ||
+    (!allowCityReads && _cityReadsPending(interaction)) ||
     (interaction.actionDeck?.commandPending ?? false) ||
     (interaction.unitLogistics?.commandPending ?? false) ||
     (interaction.worker?.commandPending ?? false) ||
     (interaction.worker?.loading ?? false) ||
     (interaction.production?.commandPending ?? false) ||
-    (interaction.production?.loading ?? false) ||
     (interaction.artifact?.commandPending ?? false);
+
+bool _cityReadsPending(MapInteractionState interaction) =>
+    interaction.city?.loading == true ||
+    interaction.production?.loading == true;
 
 void _validateCatalogSetup(
   LocalGameCatalogEntryView entry,
