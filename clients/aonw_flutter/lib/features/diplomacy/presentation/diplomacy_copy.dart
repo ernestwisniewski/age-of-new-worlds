@@ -66,14 +66,27 @@ final class DiplomacyCopy {
   // Only these topics attach a withdrawal promise to a conciliatory reply.
   // The actual deadline and score come from the engine after the response.
   String? withdrawalWarning(DiplomaticMessageTopicView topic) =>
-      switch (topic) {
-        DiplomaticMessageTopicView.troopsNearCities ||
-        DiplomaticMessageTopicView.blockedRoutes ||
-        DiplomaticMessageTopicView.withdrawScouts => _l10n.diplomacyReplyEffect(
-          'withdrawal',
-        ),
-        _ => null,
-      };
+      topic.involvesWithdrawal
+      ? _l10n.diplomacyReplyEffect('withdrawal')
+      : null;
+
+  String tradeFlow(ResourceTradeAgreementView trade, String actorPlayerId) {
+    final direction = _l10n.resourceInventoryText(
+      trade.importerPlayerId == actorPlayerId
+          ? 'importDirection'
+          : 'exportDirection',
+    );
+    final price = trade.exchangeGroupId == null
+        ? _l10n.resourceInventoryTradeGold(trade.goldPerTurn)
+        : _l10n.resourceInventoryText('barter');
+    return _l10n.resourceInventoryTradeFlow(
+      direction,
+      trade.amountPerTurn,
+      _l10n.presentationName(trade.resource.name),
+      price,
+      trade.remainingTurns,
+    );
+  }
 
   String tradeTerms(int amount, int gold, int turns) =>
       _l10n.diplomacyTradeTerms(amount, gold, turns);

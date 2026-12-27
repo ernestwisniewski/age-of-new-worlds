@@ -8,6 +8,7 @@ import '../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../design_system/widgets/aonw_modal_heading.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
+import '../../diplomacy/presentation/diplomacy_copy.dart';
 import '../../diplomacy/read_model/diplomacy_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import 'resource_icon.dart';

@@ -93,6 +93,13 @@ extension _EmpireUnitCard on EmpireUnitRow {
             ),
           ],
         ),
+        if (warning case final text?)
+          Text(
+            text,
+            style: AonwTextStyles.bodySmall.copyWith(
+              color: AonwColorTokens.warning,
+            ),
+          ),
         if (narrow) status,
         if (!wide && metrics != null) metrics,
       ],

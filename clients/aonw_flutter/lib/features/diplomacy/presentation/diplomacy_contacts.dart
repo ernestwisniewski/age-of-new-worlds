@@ -12,7 +12,8 @@ final class DiplomacyContact {
     required this.replyDeadline,
     required this.tradeCount,
     required this.tradeTurns,
-    required this.hasTreaty,
+    required this.hasTruce,
+    required this.trades,
   });
 
   final DiplomaticRelationView relation;
@@ -20,7 +21,10 @@ final class DiplomacyContact {
   final int? replyDeadline;
   final int tradeCount;
   final int? tradeTurns;
-  final bool hasTreaty;
+  final bool hasTruce;
+  final List<ResourceTradeAgreementView> trades;
+
+  bool get hasTreaty => hasTruce || tradeCount > 0;
 
   String get id => relation.counterpartPlayerId;
   bool get atWar => relation.status == DiplomaticRelationStatusView.war;
@@ -94,6 +98,7 @@ final class _ContactActivity {
   int _replies = 0;
   int? _deadline;
   int _trades = 0;
+  final _deliveries = <ResourceTradeAgreementView>[];
   int? _turns;
 
   void addReply(int expiry) {
@@ -104,6 +109,7 @@ final class _ContactActivity {
   void addTrade(ResourceTradeAgreementView trade) {
     final remaining = trade.remainingTurns;
     if (remaining <= 0) return;
+    _deliveries.add(trade);
     // Reciprocal exchanges project one leg in each direction.
     final exchange = trade.exchangeGroupId;
     if (exchange == null || _exchanges.add(exchange)) _trades++;
@@ -121,7 +127,8 @@ final class _ContactActivity {
       replyDeadline: _deadline,
       tradeCount: _trades,
       tradeTurns: _turns,
-      hasTreaty: truce || _trades > 0,
+      hasTruce: truce,
+      trades: List.unmodifiable(_deliveries),
     );
   }
 }

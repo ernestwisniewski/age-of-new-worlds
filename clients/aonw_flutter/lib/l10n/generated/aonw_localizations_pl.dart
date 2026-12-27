@@ -4141,6 +4141,26 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String get empireFewerPriorities => 'Pokaż mniej';
 
   @override
+  String get empireCommitments => 'Zobowiązania';
+
+  @override
+  String get empireWithdrawalRisk => 'Ryzyko złamania obietnicy';
+
+  @override
+  String get empireWithdrawalRule =>
+      'Od wskazanej tury trzymaj wszystkie jednostki dalej niż 2 pola od miast drugiej strony. Ostrzeżenia dotyczą tylko widocznych miast.';
+
+  @override
+  String get empireWithdrawalClear =>
+      'Brak jednostek w pobliżu widocznych miast objętych obietnicą.';
+
+  @override
+  String get empirePromiseActive => 'Obowiązuje';
+
+  @override
+  String get empireByPartner => 'Według partnera';
+
+  @override
   String get empireExposure => 'W zasięgu wroga';
 
   @override

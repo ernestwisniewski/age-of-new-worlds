@@ -62,7 +62,10 @@ final class AonwOddQFlatTopGeometry {
     ));
   }
 
-  List<AonwHexCoordinate> neighbors(AonwHexCoordinate hex) {
+  List<AonwHexCoordinate> neighbors(AonwHexCoordinate hex) => adjacent(hex);
+
+  /// Odd-q adjacency is independent of the renderer's dimensions and zoom.
+  static List<AonwHexCoordinate> adjacent(AonwHexCoordinate hex) {
     final offsets = hex.col.isOdd ? _oddNeighborOffsets : _evenNeighborOffsets;
     return List.unmodifiable([
       for (final offset in offsets)

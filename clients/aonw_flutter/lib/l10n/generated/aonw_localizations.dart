@@ -3841,6 +3841,42 @@ abstract class AonwLocalizations {
   /// **'Show fewer'**
   String get empireFewerPriorities;
 
+  /// No description provided for @empireCommitments.
+  ///
+  /// In en, this message translates to:
+  /// **'Commitments'**
+  String get empireCommitments;
+
+  /// No description provided for @empireWithdrawalRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Promise at risk'**
+  String get empireWithdrawalRisk;
+
+  /// No description provided for @empireWithdrawalRule.
+  ///
+  /// In en, this message translates to:
+  /// **'From the due turn onward, keep all units more than 2 tiles from the other party’s cities. Warnings cover visible cities only.'**
+  String get empireWithdrawalRule;
+
+  /// No description provided for @empireWithdrawalClear.
+  ///
+  /// In en, this message translates to:
+  /// **'No units near visible cities covered by a promise.'**
+  String get empireWithdrawalClear;
+
+  /// No description provided for @empirePromiseActive.
+  ///
+  /// In en, this message translates to:
+  /// **'In force'**
+  String get empirePromiseActive;
+
+  /// No description provided for @empireByPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'By partner'**
+  String get empireByPartner;
+
   /// No description provided for @empireExposure.
   ///
   /// In en, this message translates to:

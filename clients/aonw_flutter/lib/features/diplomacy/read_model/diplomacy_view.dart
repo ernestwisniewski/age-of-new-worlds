@@ -32,7 +32,12 @@ enum DiplomaticMessageTopicView {
   avoidEscalation,
   commonEnemy,
   expansionProvocation,
-  peacefulPraise,
+  peacefulPraise;
+
+  bool get involvesWithdrawal => switch (this) {
+    troopsNearCities || blockedRoutes || withdrawScouts => true,
+    _ => false,
+  };
 }
 
 enum DiplomaticMessageResponseView {

@@ -25,6 +25,7 @@ final class EmpireUnitRow extends StatelessWidget {
     required this.movementUnitsPerPoint,
     required this.onUnit,
     this.showSprite = false,
+    this.warning,
     super.key,
   });
 
@@ -33,6 +34,7 @@ final class EmpireUnitRow extends StatelessWidget {
   final int? movementUnitsPerPoint;
   final ValueChanged<String> onUnit;
   final bool showSprite;
+  final String? warning;
 
   static String displayName(AonwLocalizations l10n, VisibleUnitView unit) {
     final name = unit.name.trim();

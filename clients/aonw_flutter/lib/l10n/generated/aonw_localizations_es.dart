@@ -4234,6 +4234,26 @@ class AonwLocalizationsEs extends AonwLocalizations {
   String get empireFewerPriorities => 'Mostrar menos';
 
   @override
+  String get empireCommitments => 'Compromisos';
+
+  @override
+  String get empireWithdrawalRisk => 'Promesa en riesgo';
+
+  @override
+  String get empireWithdrawalRule =>
+      'A partir del turno indicado, mantén todas tus unidades a más de 2 casillas de las ciudades de la otra parte. Solo se muestran avisos para ciudades visibles.';
+
+  @override
+  String get empireWithdrawalClear =>
+      'No hay unidades cerca de las ciudades visibles cubiertas por una promesa.';
+
+  @override
+  String get empirePromiseActive => 'En vigor';
+
+  @override
+  String get empireByPartner => 'Por socio';
+
+  @override
   String get empireExposure => 'Al alcance del enemigo';
 
   @override

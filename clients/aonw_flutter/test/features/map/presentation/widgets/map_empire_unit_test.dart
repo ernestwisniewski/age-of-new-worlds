@@ -1,3 +1,4 @@
+import 'package:aonw_flutter/features/diplomacy/presentation/diplomacy_overlay.dart';
 import 'package:aonw_flutter/features/empire/presentation/empire_overview_overlay.dart';
 import 'package:aonw_flutter/features/map/application/game_session_capabilities.dart';
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
@@ -13,6 +14,7 @@ import '../../../../support/localized_test_app.dart';
 import '../../../../support/map_test_fixture.dart';
 import '../../../empire/empire_stability_fixture.dart';
 import 'map_handoff_gamepad_fixture.dart';
+import 'map_withdrawal_fixture.dart';
 
 const _unit = 'preview-commander';
 const _center = (col: 1, row: 1);
@@ -93,6 +95,60 @@ void main() {
     );
   }
   for (final readOnly in [false, true]) {
+    testWidgets(
+      'withdrawal warning focuses a stacked unit and restores commitments, readOnly=$readOnly',
+      (tester) async {
+        final h = await _Harness.mount(
+          tester,
+          readOnly: readOnly,
+          withdrawal: true,
+        );
+        final empire = find.byKey(const ValueKey('open-empire'));
+        final warning = find.byKey(
+          const ValueKey(('empire-priority', 'withdrawal')),
+        );
+        final filter = find.byKey(
+          const ValueKey(('empire-filter', 'commitments')),
+        );
+        final scroll = find.descendant(
+          of: find.byKey(const ValueKey('empire-overview-scroll')),
+          matching: find.byType(Scrollable),
+        );
+        await tester.tap(empire);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(warning);
+        await tester.pumpAndSettle();
+        await tester.tap(warning);
+        await tester.pumpAndSettle();
+        expect(filter, findsOneWidget);
+        expect(h.ready.interaction.selected, isNull);
+        if (!readOnly) {
+          await h.visitPromiseContact(tester, scroll);
+          await tester.scrollUntilVisible(filter, -150, scrollable: scroll);
+          await tester.pumpAndSettle();
+          expect(filter.hitTestable(), findsOneWidget);
+        }
+        await tester.scrollUntilVisible(_target, 150, scrollable: scroll);
+        await tester.pumpAndSettle();
+        await tester.tap(_target);
+        await tester.pumpAndSettle();
+        expect(h.ready.empireOverview, isNull);
+        expect(h.ready.interaction.selectedUnitId, _unit);
+        expect(h.ready.interaction.selected, _center);
+        expect(find.byTooltip('Return to empire'), findsOneWidget);
+        await tester.tap(empire);
+        await tester.pumpAndSettle();
+        expect(_target.hitTestable(), findsOneWidget);
+        await tester.scrollUntilVisible(filter, -150, scrollable: scroll);
+        await tester.pumpAndSettle();
+        expect(filter.hitTestable(), findsOneWidget);
+        expect(warning, findsNothing);
+        expect(h.session.unitActionCalls, 0);
+        expect(h.session.diplomacyCommandCalls, 0);
+        expect(h.session.endTurnCalls, 0);
+      },
+    );
+
     testWidgets(
       'Empire refocuses the exact stacked unit without new orders or queries, readOnly=$readOnly',
       (tester) async {
@@ -180,8 +236,9 @@ final class _Harness {
     bool readOnly = false,
     bool terminal = false,
     bool exposed = false,
+    bool withdrawal = false,
   }) async {
-    final scene = testMapScene(
+    final base = testMapScene(
       cols: 10,
       rows: 6,
       outcome: terminal
@@ -209,6 +266,9 @@ final class _Harness {
         ),
       ],
     );
+    final scene = withdrawal
+        ? base.withPlayer(promisedWithdrawal(base.player))
+        : base;
     final session = FakeGameSession.success(
       scene,
       reachableResult: testReachableView(unitId: _unit),
@@ -238,6 +298,24 @@ final class _Harness {
     );
     await tester.pumpAndSettle();
     return h;
+  }
+
+  Future<void> visitPromiseContact(WidgetTester tester, Finder scroll) async {
+    final partner = find.byKey(const ValueKey(('empire-contact', 'other')));
+    await tester.scrollUntilVisible(partner, 150, scrollable: scroll);
+    await tester.pumpAndSettle();
+    await tester.tap(partner);
+    await tester.pumpAndSettle();
+    expect(ready.empireOverview, isNull);
+    final panel = tester.widget<DiplomacyPanel>(find.byType(DiplomacyPanel));
+    expect(panel.initialTargetPlayerId, 'other');
+    expect(panel.initialTruce, isFalse);
+    expect(panel.initialTrade, isFalse);
+    expect(session.historyRequests.map((request) => request.$2), ['other']);
+    await tester.tap(find.byKey(const ValueKey('return-to-empire')));
+    await tester.pumpAndSettle();
+    expect(find.byType(DiplomacyPanel), findsNothing);
+    expect(partner.hitTestable(), findsOneWidget);
   }
 
   Future<void> openReady(WidgetTester tester) async {

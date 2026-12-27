@@ -6,6 +6,7 @@ enum _Filter {
   noFood,
   noOutput,
   exposure,
+  commitments,
   units,
   readyUnits,
   economy,
@@ -16,12 +17,14 @@ final class _EmpireShortcuts extends StatelessWidget {
   const _EmpireShortcuts({
     required this.view,
     required this.stability,
+    required this.commitments,
     required this.active,
     required this.onSelect,
   });
 
   final EmpireOverviewView view;
   final int stability;
+  final int commitments;
   final _Filter? active;
   final ValueChanged<_Filter> onSelect;
 
@@ -79,6 +82,13 @@ final class _EmpireShortcuts extends StatelessWidget {
             ? AonwToolbarIconData.warning
             : AonwToolbarIconData.defense,
       ),
+      if (commitments > 0)
+        _shortcut(
+          context,
+          _Filter.commitments,
+          commitments,
+          AonwToolbarIconData.diplomacy,
+        ),
       ..._quickFilters(context),
     ];
   }
@@ -86,6 +96,7 @@ final class _EmpireShortcuts extends StatelessWidget {
   List<Widget> _quickFilters(BuildContext context) {
     // On the overview the same destinations live in the priority list.
     if (active == null ||
+        active == _Filter.commitments ||
         active == _Filter.economy ||
         active == _Filter.stability) {
       return const [];
@@ -130,6 +141,7 @@ final class _EmpireShortcuts extends StatelessWidget {
     _Filter.noFood => l10n.empireNoFoodDeposit,
     _Filter.noOutput => l10n.empireNoProductionOutput,
     _Filter.exposure => l10n.empireExposure,
+    _Filter.commitments => l10n.empireCommitments,
     _ => l10n.empireText(option.name),
   };
 

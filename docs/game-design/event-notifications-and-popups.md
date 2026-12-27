@@ -102,13 +102,21 @@ and research discoveries wait while a diplomatic dialog is open.
   cities. The [engine](../../engine/crates/aonw_engine/src/turn_kernel/diplomacy_phase.rs)
   checks the promise from its due turn onward. Report the actual score
   change and due turn after the engine processes the reply.
+- In **Empire**, open **Commitments** to see active truces, trades and
+  withdrawal promises grouped by partner. Count a reciprocal trade once
+  and show both deliveries. Keep promises visible after their due turn
+  while they are still in force.
+- **Promise at risk** lists each affected unit once, even when several
+  cities are nearby. Warnings cover visible cities only. Select a unit
+  to locate it on the map, then return to the report without issuing
+  orders. In a live game, select a partner to open **Diplomacy**.
 - **Declare war** requires a separate confirmation naming the opponent
   and explaining the effects on trade, correspondence and mutual contacts.
   Escape cancels the confirmation. A change of turn or recipient invalidates it.
 - Open **Empire** to review [priorities for the current turn](../../clients/aonw_flutter/lib/features/empire/presentation/empire_priorities.dart).
-  The report shows up to four groups first. Visible threats, a required
-  research choice, treasury warnings and a strained or unrest forecast
-  take precedence. Expand the list to see any remaining groups, including
+  The report shows up to four groups first. Visible threats, promises at risk,
+  a required research choice, treasury warnings and a strained or unrest
+  forecast take precedence. Expand the list to see any remaining groups, including
   idle cities, orders with zero production, resource shortages, ready units
   and cities with no food deposits. Full food storage can also stop deposits.
   The report refreshes with the player's view and never advances the turn.

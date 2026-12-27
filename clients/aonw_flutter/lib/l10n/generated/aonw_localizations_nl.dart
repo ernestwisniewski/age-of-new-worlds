@@ -4223,6 +4223,26 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get empireFewerPriorities => 'Minder tonen';
 
   @override
+  String get empireCommitments => 'Verplichtingen';
+
+  @override
+  String get empireWithdrawalRisk => 'Belofte in gevaar';
+
+  @override
+  String get empireWithdrawalRule =>
+      'Houd al je eenheden vanaf de aangegeven beurt meer dan 2 vakken van de steden van de andere partij. Waarschuwingen gelden alleen voor zichtbare steden.';
+
+  @override
+  String get empireWithdrawalClear =>
+      'Geen eenheden bij zichtbare steden waarvoor een belofte geldt.';
+
+  @override
+  String get empirePromiseActive => 'Van kracht';
+
+  @override
+  String get empireByPartner => 'Per partner';
+
+  @override
   String get empireExposure => 'Binnen vijandelijk bereik';
 
   @override

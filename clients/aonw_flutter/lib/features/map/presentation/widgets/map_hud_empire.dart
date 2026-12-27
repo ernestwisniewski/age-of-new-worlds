@@ -16,14 +16,19 @@ extension _MapHudEmpire on _MapHudPanelsState {
       onUnit: (id) => _visitEmpireUnit(state, id),
       onCity: (id) => _visitEmpireCity(state, id),
       stabilityActions: advice == null ? null : _stabilityActions(advice),
+      onContact: advice == null ? null : (id) => _visitContact(advice, id),
       onResearch: advice != null && _researchSelectionRequired
           ? () => _visitRequiredResearch(advice)
           : null,
-      onProduction:
-          !locked && state is GameSessionReady && _canChooseProduction(state)
-          ? (id) => _visitEmpireCity(state, id, production: true)
-          : null,
+      onProduction: _productionAction(state, locked),
     );
+  }
+
+  ValueChanged<String>? _productionAction(GameSessionState state, bool locked) {
+    if (locked || state is! GameSessionReady || !_canChooseProduction(state)) {
+      return null;
+    }
+    return (id) => _visitEmpireCity(state, id, production: true);
   }
 
   GameSessionReady? _currentAdvice(GameSessionState source) {
@@ -34,6 +39,17 @@ extension _MapHudEmpire on _MapHudPanelsState {
       return null;
     }
     return current;
+  }
+
+  void _visitContact(GameSessionReady source, String id) {
+    final current = _currentAdvice(source);
+    if (current == null ||
+        current.recipient.actorPlayerId == id ||
+        current.recipient.diplomacy.relationWith(id) == null) {
+      return;
+    }
+    _rememberEmpire(current, panel: _MapHudPanel.diplomacy);
+    _openPlayerDiplomacy(id);
   }
 
   void _visitRequiredResearch(GameSessionReady source) {
