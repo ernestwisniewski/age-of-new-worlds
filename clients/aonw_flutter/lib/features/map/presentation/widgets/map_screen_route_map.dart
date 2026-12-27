@@ -34,28 +34,40 @@ extension _MapScreenRouteMap on _MapScreenState {
     if (!_activeRouteReview(review) || !identical(review.preview, preview)) {
       return;
     }
-    final focus = preview.stops
+    final active = preview.secondaryFocused ? preview.secondary! : preview;
+    final focus = active.stops
         .where((stop) => stop.turn == preview.focusedTurn)
         .firstOrNull;
     final camera = _flameGame.mapCamera;
     review.savedCamera ??= camera.reviewTransform;
     camera.frameReview(
-      preview.route?.steps.map((step) => step.coordinate) ??
-          [preview.origin, preview.target],
+      [
+        ..._itinerary(preview),
+        if (preview.secondary case final other?) ..._itinerary(other),
+      ],
       top: top,
       bottom: bottom,
       focus: focus?.coordinate,
     );
   }
 
+  Iterable<MapHexCoordinate> _itinerary(MapRouteReview review) =>
+      review.route?.steps.map((step) => step.coordinate) ??
+      [review.origin, review.target];
+
   void _handleReviewTap(MapHexIntent intent) {
     final review = _turnReview;
     if (review is! _RouteReview || intent is! MapHexSelectIntent) return;
     final preview = review.preview;
     if (preview == null) return;
-    for (final stop in preview.stops) {
+    final active = intent.secondaryRoute ? preview.secondary : preview;
+    if (active == null) return;
+    for (final stop in active.stops) {
       if (stop.coordinate == intent.coordinate) {
-        _showRouteMap(review, preview.focus(stop.turn));
+        _showRouteMap(
+          review,
+          preview.focus(stop.turn, secondary: intent.secondaryRoute),
+        );
         return;
       }
     }

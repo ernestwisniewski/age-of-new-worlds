@@ -4333,6 +4333,43 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String get routeShowMap => 'Podgląd na mapie';
 
   @override
+  String get routeMapAdd => 'Dodaj trasę';
+
+  @override
+  String get routeMapRemove => 'Usuń drugą trasę';
+
+  @override
+  String routeMapSwap(int number) {
+    return 'Wybierz trasę $number';
+  }
+
+  @override
+  String routeMapNumber(int number) {
+    return 'Trasa $number';
+  }
+
+  @override
+  String get routeMapShared => 'Wspólny odcinek';
+
+  @override
+  String get routeMapEqual => 'Taki sam czas';
+
+  @override
+  String get routeMapClear => 'Brak znanych zagrożeń';
+
+  @override
+  String get routeMapNearby => 'Blisko zagrożenia';
+
+  @override
+  String get routeMapBoth => 'Obie trasy';
+
+  @override
+  String get routeMapNextComparison => 'Następna trasa do porównania';
+
+  @override
+  String get routeMapPreviousComparison => 'Poprzednia trasa do porównania';
+
+  @override
   String get routeMapBack => 'Porównaj';
 
   @override

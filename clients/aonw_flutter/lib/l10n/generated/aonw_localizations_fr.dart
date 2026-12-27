@@ -4439,6 +4439,43 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String get routeShowMap => 'Voir sur la carte';
 
   @override
+  String get routeMapAdd => 'Ajouter un trajet';
+
+  @override
+  String get routeMapRemove => 'Retirer le second trajet';
+
+  @override
+  String routeMapSwap(int number) {
+    return 'Choisir le trajet $number';
+  }
+
+  @override
+  String routeMapNumber(int number) {
+    return 'Trajet $number';
+  }
+
+  @override
+  String get routeMapShared => 'Tronçon commun';
+
+  @override
+  String get routeMapEqual => 'Même durée';
+
+  @override
+  String get routeMapClear => 'Aucun danger connu';
+
+  @override
+  String get routeMapNearby => 'Danger à proximité';
+
+  @override
+  String get routeMapBoth => 'Les deux trajets';
+
+  @override
+  String get routeMapNextComparison => 'Trajet suivant à comparer';
+
+  @override
+  String get routeMapPreviousComparison => 'Trajet précédent à comparer';
+
+  @override
   String get routeMapBack => 'Comparer';
 
   @override

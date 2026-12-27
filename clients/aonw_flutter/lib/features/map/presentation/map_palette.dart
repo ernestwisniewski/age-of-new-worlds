@@ -8,6 +8,7 @@ abstract final class MapPalette {
   static const selectionGlow = Color(0x82F0DCAE);
   static const selectionBacking = Color(0xDC000000);
   static const route = Color(0xFFFFFFFF);
+  static const routeSecondary = Color(0xFF80CCFF);
   static const routeTargetGlow = Color(0x5AFFFFFF);
   static const routeBoundaryHalo = Color(0x1EFFFFFF);
   static const routeBoundaryDot = Color(0xF5FFFFFF);

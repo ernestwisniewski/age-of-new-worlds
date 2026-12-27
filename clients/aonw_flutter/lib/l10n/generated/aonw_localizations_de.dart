@@ -4438,6 +4438,43 @@ class AonwLocalizationsDe extends AonwLocalizations {
   String get routeShowMap => 'Kartenvorschau';
 
   @override
+  String get routeMapAdd => 'Route hinzufügen';
+
+  @override
+  String get routeMapRemove => 'Zweite Route entfernen';
+
+  @override
+  String routeMapSwap(int number) {
+    return 'Route $number auswählen';
+  }
+
+  @override
+  String routeMapNumber(int number) {
+    return 'Route $number';
+  }
+
+  @override
+  String get routeMapShared => 'Gemeinsamer Abschnitt';
+
+  @override
+  String get routeMapEqual => 'Gleiche Dauer';
+
+  @override
+  String get routeMapClear => 'Keine bekannte Gefahr';
+
+  @override
+  String get routeMapNearby => 'Gefahr in der Nähe';
+
+  @override
+  String get routeMapBoth => 'Beide Routen';
+
+  @override
+  String get routeMapNextComparison => 'Nächste Vergleichsroute';
+
+  @override
+  String get routeMapPreviousComparison => 'Vorherige Vergleichsroute';
+
+  @override
   String get routeMapBack => 'Vergleichen';
 
   @override

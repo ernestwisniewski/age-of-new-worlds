@@ -13,6 +13,15 @@ import '../../map/presentation/widgets/map_gamepad_region.dart';
 import 'turn_route_alternative.dart';
 
 part 'turn_route_map_header.dart';
+part 'turn_route_map_pair.dart';
+part 'turn_route_map_stop.dart';
+
+typedef RouteMapComparison = ({
+  TurnRouteAlternative plan,
+  int number,
+  VoidCallback swap,
+  VoidCallback remove,
+});
 
 typedef RouteMapFrame =
     void Function(MapRouteReview preview, double top, double bottom);
@@ -31,6 +40,8 @@ final class TurnRouteMapOverlay extends StatefulWidget {
     required this.onFrame,
     required this.onCycle,
     required this.onFocus,
+    required this.onAdd,
+    required this.comparison,
     super.key,
   });
 
@@ -43,7 +54,9 @@ final class TurnRouteMapOverlay extends StatefulWidget {
   final VoidCallback onCompare;
   final RouteMapFrame onFrame;
   final ValueChanged<int>? onCycle;
-  final ValueChanged<int?> onFocus;
+  final void Function(int? turn, bool secondary) onFocus;
+  final VoidCallback? onAdd;
+  final RouteMapComparison? comparison;
 
   @override
   State<TurnRouteMapOverlay> createState() => _RouteMapOverlayState();
@@ -93,7 +106,11 @@ final class _RouteMapOverlayState extends State<TurnRouteMapOverlay> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _plate(_headerKey, _RouteMapHeader(widget), size.height * .28),
+              _plate(
+                _headerKey,
+                _RouteMapHeader(widget),
+                size.height * (widget.comparison == null ? .28 : .34),
+              ),
               _plate(
                 _footerKey,
                 _footer(context.aonwL10n, scaledWidth),
@@ -164,63 +181,75 @@ final class _RouteMapOverlayState extends State<TurnRouteMapOverlay> {
   }
 
   Widget _stops(AonwLocalizations l10n) {
-    final stops = widget.preview.stops;
-    final index = stops.indexWhere((s) => s.turn == widget.preview.focusedTurn);
+    final preview = widget.preview;
+    final timeline = _timeline(preview);
+    final index = timeline.indexWhere(
+      (s) =>
+          s.turn == preview.focusedTurn &&
+          s.secondary == preview.secondaryFocused,
+    );
     void step(int delta) {
       _framed = null;
       final cursor = index < 0 && delta < 0 ? 0 : index;
-      widget.onFocus(stops[(cursor + delta) % stops.length].turn);
+      final next = timeline[(cursor + delta) % timeline.length];
+      widget.onFocus(next.turn, next.secondary);
     }
 
-    final label = index < 0
+    final all = widget.comparison == null
         ? l10n.routeMapAll
-        : index == stops.length - 1
-        ? l10n.routeMapDestination
-        : l10n.routeMapStop(index + 1, stops.length);
-    final turn = index < 0 ? stops.last.turn : stops[index].turn;
+        : l10n.routeMapBoth;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         _arrow('previous', l10n.routeMapPrevious, -1, step),
         Expanded(
-          child: _overview(label, l10n.activityTurn(turn), l10n.routeMapAll),
+          child: Tooltip(
+            message: all,
+            child: TextButton(
+              key: const ValueKey('turn-route-map-all'),
+              onPressed: () {
+                _framed = null;
+                widget.onFocus(null, false);
+              },
+              child: Semantics(
+                liveRegion: true,
+                child: index < 0
+                    ? _overview(l10n, all)
+                    : _StopDetail(widget, timeline[index]),
+              ),
+            ),
+          ),
         ),
         _arrow('next', l10n.routeMapNext, 1, step),
       ],
     );
   }
 
-  Widget _overview(String label, String turn, String tooltip) => Tooltip(
-    message: tooltip,
-    child: TextButton(
-      key: const ValueKey('turn-route-map-all'),
-      onPressed: () {
-        _framed = null;
-        widget.onFocus(null);
-      },
-      child: Semantics(
-        liveRegion: true,
-        child: Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AonwSpacing.sm,
-          children: [
-            const Icon(
-              Icons.fit_screen_rounded,
-              size: 18,
-              color: AonwColorTokens.brandLight,
-            ),
-            Text(label, style: AonwTextStyles.bodyStrong),
-            Text(
-              turn,
-              style: AonwTextStyles.bodyStrong.copyWith(
-                color: MapPalette.withdrawalTarget,
-              ),
-            ),
-          ],
+  Widget _overview(AonwLocalizations l10n, String label) => Wrap(
+    alignment: WrapAlignment.center,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: AonwSpacing.sm,
+    children: [
+      const Icon(
+        Icons.fit_screen_rounded,
+        size: 18,
+        color: AonwColorTokens.brandLight,
+      ),
+      Text(label, style: AonwTextStyles.bodyStrong),
+      Text(
+        l10n.activityTurn(widget.preview.stops.last.turn),
+        style: AonwTextStyles.bodyStrong.copyWith(
+          color: MapPalette.withdrawalTarget,
         ),
       ),
-    ),
+      if (widget.preview.secondary case final other?)
+        Text(
+          l10n.activityTurn(other.stops.last.turn),
+          style: AonwTextStyles.bodyStrong.copyWith(
+            color: MapPalette.routeSecondary,
+          ),
+        ),
+    ],
   );
 }
 

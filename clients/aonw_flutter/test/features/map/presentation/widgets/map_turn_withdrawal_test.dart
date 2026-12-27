@@ -33,6 +33,7 @@ import 'map_withdrawal_fixture.dart';
 
 part 'map_turn_route_change_checks.dart';
 part 'map_turn_route_overlay_checks.dart';
+part 'map_turn_route_pair_checks.dart';
 part 'map_turn_route_priority_checks.dart';
 part 'map_turn_route_risk_checks.dart';
 part 'map_withdrawal_preview_checks.dart';
@@ -60,6 +61,7 @@ void main() {
 
   _turnRouteChangeChecks();
   _turnRouteOverlayChecks();
+  _turnRoutePairChecks();
   _turnRoutePriorityChecks();
   _turnRouteRiskChecks();
   _withdrawalPreviewChecks();

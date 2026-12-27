@@ -4416,6 +4416,43 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get routeShowMap => 'Op kaart bekijken';
 
   @override
+  String get routeMapAdd => 'Route toevoegen';
+
+  @override
+  String get routeMapRemove => 'Tweede route verwijderen';
+
+  @override
+  String routeMapSwap(int number) {
+    return 'Route $number kiezen';
+  }
+
+  @override
+  String routeMapNumber(int number) {
+    return 'Route $number';
+  }
+
+  @override
+  String get routeMapShared => 'Gedeeld traject';
+
+  @override
+  String get routeMapEqual => 'Zelfde reistijd';
+
+  @override
+  String get routeMapClear => 'Geen bekend gevaar';
+
+  @override
+  String get routeMapNearby => 'Gevaar in de buurt';
+
+  @override
+  String get routeMapBoth => 'Beide routes';
+
+  @override
+  String get routeMapNextComparison => 'Volgende route om te vergelijken';
+
+  @override
+  String get routeMapPreviousComparison => 'Vorige route om te vergelijken';
+
+  @override
   String get routeMapBack => 'Vergelijken';
 
   @override

@@ -3,7 +3,7 @@ import 'dart:math' show min;
 import 'package:flutter/foundation.dart' show mergeSort;
 
 import '../../diplomacy/presentation/withdrawal_promises.dart';
-import '../../map/presentation/geometry/odd_q_flat_top_geometry.dart';
+import '../../map/presentation/map_route_review.dart';
 import '../../map/presentation/visible_hostile_threats.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/movement_view.dart';
@@ -129,8 +129,12 @@ final class TurnRouteHazards {
   // Use only known zones and disclosed hostile ranges. Several nearby
   // threats still count as a single exposed stop for route comparison.
   bool nearDanger(MapHexCoordinate hex) =>
-      !safeDestination(hex) ||
-      !AonwOddQFlatTopGeometry.adjacent(hex).every(safeDestination);
+      MapStopRisk.at(
+        hex,
+        threatened: _threats.contains,
+        inWithdrawal: _zones.containsKey,
+      ) !=
+      MapStopRisk.clear;
 
   int nearDangerStops(
     List<MovementStepView> steps,

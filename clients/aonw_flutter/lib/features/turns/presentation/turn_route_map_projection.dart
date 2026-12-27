@@ -11,37 +11,47 @@ import 'turn_route_monitor.dart';
 MapRouteReview? projectRouteReview(
   MapScene scene,
   TurnRouteRisk risk,
-  TurnRouteAlternative alternative,
-) {
+  TurnRouteAlternative alternative, {
+  TurnRouteAlternative? secondary,
+}) {
   final player = scene.player;
-  if (!alternative.matches(player, risk) ||
-      scene.map.contentHash != player.stamp.mapHash) {
-    return null;
-  }
-
   bool visible(MapHexCoordinate hex) =>
       scene.map.contains(hex) &&
       player.fog.visibilityAt(hex) == MapFogVisibilityView.visible;
   final origin = risk.unit.coordinate;
-  final target = alternative.target;
-  if (!visible(origin) || !visible(target)) return null;
+  if (scene.map.contentHash != player.stamp.mapHash || !visible(origin)) {
+    return null;
+  }
 
-  final route = alternative.route;
-  if (route != null && !route.steps.every((step) => visible(step.coordinate))) {
+  bool valid(TurnRouteAlternative plan) =>
+      plan.matches(player, risk) &&
+      visible(plan.target) &&
+      (plan.route?.steps.every((step) => visible(step.coordinate)) ?? true);
+  if (!valid(alternative)) return null;
+  // The offer has at most one plan per target. Reject stale or duplicate
+  // comparisons as a unit so the map and confirmation always agree.
+  if (secondary != null &&
+      (secondary.target == alternative.target || !valid(secondary))) {
     return null;
   }
   final hazards = TurnRouteHazards(player);
-  return MapRouteReview(
-    route: route,
-    origin: origin,
-    target: target,
-    stops: [
-      if (route != null)
-        for (final stop in intermediateRouteStops(route, player.turn))
-          (coordinate: stop.hex, turn: stop.turn),
-      (coordinate: target, turn: player.turn + alternative.proposedTurns - 1),
-    ],
-    threats: hazards.threatHexes.where(scene.map.contains),
-    withdrawal: hazards.withdrawalHexes.where(scene.map.contains),
+  MapRouteReview project(TurnRouteAlternative plan, {MapRouteReview? other}) =>
+      MapRouteReview(
+        route: plan.route,
+        origin: origin,
+        target: plan.target,
+        secondary: other,
+        stops: [
+          if (plan.route case final route?)
+            for (final stop in intermediateRouteStops(route, player.turn))
+              (coordinate: stop.hex, turn: stop.turn),
+          (coordinate: plan.target, turn: player.turn + plan.proposedTurns - 1),
+        ],
+        threats: hazards.threatHexes.where(scene.map.contains),
+        withdrawal: hazards.withdrawalHexes.where(scene.map.contains),
+      );
+  return project(
+    alternative,
+    other: secondary == null ? null : project(secondary),
   );
 }

@@ -64,6 +64,7 @@ final class _TurnRouteRiskDialogState extends State<TurnRouteRiskDialog> {
   TurnRoutePriority _priority = TurnRoutePriority.safety;
   List<TurnRouteAlternative> _ranked = const [];
   TurnRouteAlternative? _choice;
+  TurnRouteAlternative? _secondary;
   _SearchState _status = _SearchState.searching;
   Object? _request;
   final _optionsScroll = ScrollController();
@@ -91,6 +92,7 @@ final class _TurnRouteRiskDialogState extends State<TurnRouteRiskDialog> {
       _priority = TurnRoutePriority.safety;
       _ranked = result?.alternatives ?? const [];
       _choice = _ranked.firstOrNull;
+      _secondary = null;
       _status = result == null
           ? _SearchState.failed
           : _choice == null
@@ -105,6 +107,7 @@ final class _TurnRouteRiskDialogState extends State<TurnRouteRiskDialog> {
     _offer = null;
     _ranked = const [];
     _choice = null;
+    _secondary = null;
   });
 
   void _prioritize(TurnRoutePriority priority) {
@@ -115,11 +118,20 @@ final class _TurnRouteRiskDialogState extends State<TurnRouteRiskDialog> {
       _priority = priority;
       _ranked = rankTurnRoutes(offer.alternatives, priority);
       _choice = _ranked.first;
+      _secondary = null;
     });
   }
 
-  void _choose(TurnRouteAlternative plan) {
-    if (_ranked.contains(plan)) setState(() => _choice = plan);
+  void _choose(TurnRouteAlternative plan, {TurnRouteAlternative? secondary}) {
+    if (!_ranked.contains(plan)) return;
+    if (secondary != null &&
+        (secondary == plan || !_ranked.contains(secondary))) {
+      return;
+    }
+    setState(() {
+      _choice = plan;
+      _secondary = secondary;
+    });
   }
 
   @override
@@ -244,6 +256,7 @@ final class _TurnRouteRiskDialogState extends State<TurnRouteRiskDialog> {
     TurnRouteAlternative choice,
   ) {
     final preview = widget.mapPreview;
+    final secondary = _secondary;
     final label = choice.changedTarget
         ? l10n.saferRouteChangeTarget
         : l10n.saferRouteConfirm;
@@ -271,6 +284,7 @@ final class _TurnRouteRiskDialogState extends State<TurnRouteRiskDialog> {
       onPressed: () {
         if (mounted &&
             identical(_choice, choice) &&
+            identical(_secondary, secondary) &&
             identical(widget.mapPreview, preview)) {
           offer.confirm(choice);
         }

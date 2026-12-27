@@ -136,7 +136,11 @@ extension AonwFlameGameViewportInput on AonwFlameGame {
       zoom: mapCamera.zoom,
       hex: mapCamera.hexAtScreen(position),
     );
-    if (stop != null) _hexIntentSink?.call(MapHexSelectIntent(stop));
+    if (stop != null) {
+      _hexIntentSink?.call(
+        MapHexSelectIntent(stop.coordinate, secondaryRoute: stop.secondary),
+      );
+    }
     return true;
   }
 

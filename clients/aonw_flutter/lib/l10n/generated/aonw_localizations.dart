@@ -4123,6 +4123,72 @@ abstract class AonwLocalizations {
   /// **'Preview on map'**
   String get routeShowMap;
 
+  /// No description provided for @routeMapAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add route'**
+  String get routeMapAdd;
+
+  /// No description provided for @routeMapRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove second route'**
+  String get routeMapRemove;
+
+  /// No description provided for @routeMapSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Select route {number}'**
+  String routeMapSwap(int number);
+
+  /// No description provided for @routeMapNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Route {number}'**
+  String routeMapNumber(int number);
+
+  /// No description provided for @routeMapShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared segment'**
+  String get routeMapShared;
+
+  /// No description provided for @routeMapEqual.
+  ///
+  /// In en, this message translates to:
+  /// **'Same time'**
+  String get routeMapEqual;
+
+  /// No description provided for @routeMapClear.
+  ///
+  /// In en, this message translates to:
+  /// **'No known danger'**
+  String get routeMapClear;
+
+  /// No description provided for @routeMapNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Near danger'**
+  String get routeMapNearby;
+
+  /// No description provided for @routeMapBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both routes'**
+  String get routeMapBoth;
+
+  /// No description provided for @routeMapNextComparison.
+  ///
+  /// In en, this message translates to:
+  /// **'Next comparison route'**
+  String get routeMapNextComparison;
+
+  /// No description provided for @routeMapPreviousComparison.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous comparison route'**
+  String get routeMapPreviousComparison;
+
   /// No description provided for @routeMapBack.
   ///
   /// In en, this message translates to:

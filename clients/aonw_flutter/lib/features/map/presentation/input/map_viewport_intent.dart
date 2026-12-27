@@ -60,7 +60,14 @@ final class MapHexHoverIntent extends MapHexIntent {
 }
 
 final class MapHexSelectIntent extends MapHexIntent {
-  const MapHexSelectIntent(super.coordinate, {this.preferredCityId});
+  const MapHexSelectIntent(
+    super.coordinate, {
+    this.preferredCityId,
+    this.secondaryRoute = false,
+  });
+
+  /// A comparison badge may share its turn and tile with the primary stop.
+  final bool secondaryRoute;
 
   /// A tap on the visible nameplate takes precedence over a garrison.
   final String? preferredCityId;

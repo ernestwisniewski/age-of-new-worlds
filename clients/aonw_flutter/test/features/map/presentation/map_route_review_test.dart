@@ -2,6 +2,7 @@ import 'package:aonw_flutter/features/diplomacy/read_model/diplomacy_view.dart';
 import 'package:aonw_flutter/features/logistics/read_model/unit_logistics_view.dart';
 import 'package:aonw_flutter/features/map/presentation/map_route_review.dart';
 import 'package:aonw_flutter/features/map/read_model/map_scene.dart';
+import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/movement_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/turns/presentation/turn_route_alternative.dart';
@@ -25,6 +26,99 @@ void main() {
   final route = _march();
   final choice = _choice(player, risk, route);
   final review = projectRouteReview(scene.withPlayer(player), risk, choice)!;
+  final branch = _choice(player, risk, _branch());
+  final pair = projectRouteReview(
+    scene.withPlayer(player),
+    risk,
+    choice,
+    secondary: branch,
+  )!;
+
+  test('shared travel follows actual edges and stops remain independent', () {
+    final other = pair.secondary!;
+    expect(other.secondary, isNull);
+    expect(pair.route, same(route));
+    expect(other.route, same(branch.route));
+    expect(pair.hasSharedEdges, isTrue);
+    expect(pair.sharesEdge(_origin, (col: 3, row: 2)), isTrue);
+    expect(pair.sharesEdge((col: 5, row: 2), _crossing), isTrue);
+    expect(pair.sharesEdge(_origin, _crossing), isFalse);
+    expect(pair.sharesEdge((col: 5, row: 2), (col: 6, row: 2)), isFalse);
+    expect(pair.stops.last.turn, 11);
+    expect(other.stops.last.turn, 10);
+    expect(other.stops.first.turn, pair.stops.first.turn);
+    expect(other.stops.first.coordinate, isNot(pair.stops.first.coordinate));
+    expect(pair.stops.map(pair.riskAt), [
+      MapStopRisk.nearby,
+      MapStopRisk.clear,
+      MapStopRisk.clear,
+    ]);
+    expect(other.stops.map(other.riskAt), everyElement(MapStopRisk.clear));
+    expect(choice.nearDangerStops, 1);
+    expect(branch.nearDangerStops, 0);
+    expect(review.hasSharedEdges, isFalse);
+  });
+
+  test('a crossing tile is not a shared edge but a reversed stretch is', () {
+    MapRouteReview overlay(List<MapHexCoordinate> path) => projectRouteReview(
+      scene.withPlayer(player),
+      risk,
+      choice,
+      secondary: _choice(player, risk, _branch(path)),
+    )!;
+    const crossing = [
+      _origin,
+      (col: 2, row: 3),
+      (col: 3, row: 3),
+      (col: 4, row: 3),
+      (col: 5, row: 3),
+      (col: 6, row: 3),
+      (col: 7, row: 3),
+      (col: 8, row: 3),
+      (col: 8, row: 2),
+    ];
+    expect(overlay(crossing).hasSharedEdges, isFalse);
+    final reverse = overlay([...crossing, (col: 7, row: 2)]);
+    expect(reverse.sharesEdge((col: 7, row: 2), (col: 8, row: 2)), isTrue);
+  });
+
+  test('focus distinguishes two stops on the same calendar turn', () {
+    final first = pair.focus(9);
+    final second = first.focus(9, secondary: true);
+    expect(second.focusedTurn, 9);
+    expect(second.secondaryFocused, isTrue);
+    expect(second.secondary, same(pair.secondary));
+    expect(second.focus(9, secondary: true), same(second));
+    expect(second.focus(11, secondary: true), same(second));
+    expect(second.focus(9).secondaryFocused, isFalse);
+    expect(second.focus(null).secondaryFocused, isFalse);
+    expect(review.focus(9, secondary: true), same(review));
+  });
+
+  test('rejects duplicate, stale and incomplete secondary routes', () {
+    final stale = targetFeedbackPlayer(player);
+    for (final second in [
+      choice,
+      _choice(player, risk, _march()),
+      _choice(stale, turnRouteRisks(stale).single, _branch()),
+    ]) {
+      expect(
+        projectRouteReview(
+          scene.withPlayer(player),
+          risk,
+          choice,
+          secondary: second,
+        ),
+        isNull,
+      );
+    }
+    final cropped = testMapScene(cols: 20, rows: 3).withPlayer(player);
+    expect(projectRouteReview(cropped, risk, choice), isNotNull);
+    expect(
+      projectRouteReview(cropped, risk, choice, secondary: branch),
+      isNull,
+    );
+  });
 
   test('shows only scheduled stops and uses absolute arrival turns', () {
     expect(review.route, same(route));
@@ -71,6 +165,9 @@ void main() {
     final visible = _withEnemies();
     expect(visible.threats, {_crossing});
     expect(visible.withdrawal, contains(_crossing));
+    const stop = (coordinate: _crossing, turn: 9);
+    expect(visible.riskAt(stop), MapStopRisk.threat);
+    expect(_withEnemies(hideEnemy: true).riskAt(stop), MapStopRisk.withdrawal);
     expect(visible.withdrawal, isNot(contains((col: 4, row: 1))));
     expect(_withEnemies(hideEnemy: true).threats, isEmpty);
     expect(_withEnemies(atWar: false).threats, isEmpty);
@@ -104,16 +201,23 @@ void main() {
       cities: [
         testCityView(id: 'start', center: source.coordinate),
         testCityView(id: 'port', center: port),
+        testCityView(id: 'harbor', center: (col: 10, row: 2)),
       ],
     );
     final merchant = base.withPlayer(promisedWithdrawal(base.player));
     final warning = turnRouteRisks(merchant.player).single;
-    final trip = saferRoutes(
+    final trips = saferRoutes(
       merchant.player,
       warning,
       const [],
       _merchantOptions(source.id),
-    ).single;
+    );
+    final trip = trips.singleWhere((t) => t.cityId == 'port');
+    final other = trips.singleWhere((t) => t.cityId == 'harbor');
+    final both = projectRouteReview(merchant, warning, trip, secondary: other)!;
+    expect(both.hasSharedEdges, isFalse);
+    expect(both.secondary!.route, isNull);
+    expect(both.secondary!.stops, [(coordinate: other.target, turn: 9)]);
     final overlay = projectRouteReview(merchant, warning, trip)!;
     expect(overlay.route, isNull);
     expect(overlay.target, port);
@@ -155,6 +259,37 @@ MapScene _sceneWithMovement() {
   final scene = testMapScene(cols: 20, rows: 16, units: [unit]);
   return scene.withPlayer(promisedWithdrawal(scene.player));
 }
+
+RoutePlanView _branch([
+  List<MapHexCoordinate> path = const [
+    _origin,
+    (col: 3, row: 2),
+    _crossing,
+    (col: 5, row: 2),
+    (col: 6, row: 3),
+    (col: 7, row: 3),
+    (col: 8, row: 3),
+  ],
+]) => RoutePlanView(
+  stamp: testSessionStamp(),
+  unitId: 'preview-commander',
+  target: path.last,
+  destination: path.last,
+  totalCostUnits: 2 * (path.length - 1),
+  availableMovementUnits: 0,
+  remainingMovementUnits: 0,
+  estimatedTurns: 3,
+  stepTurns: [1, ...List.filled(5, 2), ...List.filled(path.length - 6, 3)],
+  roadStepIndices: const [],
+  steps: [
+    for (final (i, hex) in path.indexed)
+      MovementStepView(
+        coordinate: hex,
+        enterCostUnits: i == 0 ? 0 : 2,
+        cumulativeCostUnits: i * 2,
+      ),
+  ],
+);
 
 RoutePlanView _march({bool ready = false}) => RoutePlanView(
   stamp: testSessionStamp(),
@@ -229,11 +364,12 @@ UnitLogisticsOptionsView _merchantOptions(String unitId) =>
       merchantRouteAvailability: MerchantActionAvailabilityView.available,
       merchantTravelAvailability: MerchantActionAvailabilityView.routeConflict,
       merchantRouteDestinations: [
-        MerchantDestinationOptionView(
-          cityId: 'port',
-          totalCostUnits: 8,
-          estimatedTurns: 2,
-        ),
+        for (final id in ['port', 'harbor'])
+          MerchantDestinationOptionView(
+            cityId: id,
+            totalCostUnits: 8,
+            estimatedTurns: 2,
+          ),
       ],
       merchantTravelDestinations: const [],
       detachments: const [],

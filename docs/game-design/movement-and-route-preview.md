@@ -151,6 +151,30 @@ stand in for a crowded label. Focusing that stop reveals its turn.
 selected route and priority. Only the confirmation button replaces an order.
 When it says **Change destination**, the unit will stop at the new endpoint.
 
+### Comparing two routes together
+
+If the unit has more than one alternative, choose **Add route** on the
+map. The green solid line and round markers identify the selected order.
+The second route starts with the next alternative in the priority list.
+It uses a dashed blue line and square markers. The upper arrows now change
+only the blue alternative. With exactly two routes there is no need to cycle.
+
+A white segment connects two neighboring tiles used by both routes, even
+when they run in opposite directions. A single crossing tile does not count.
+Merchant comparisons show only the two known cities and their arrival turns.
+
+The signed time difference is the blue travel time minus the green travel
+time. For example, −1 turn means the blue route arrives one turn earlier.
+An exclamation mark identifies a stop in or near a known danger area.
+This includes early stops inside a withdrawal zone that still leave time
+to meet the deadline. The lower arrows visit both routes in arrival order,
+green first on a tie. Select a marker to see its route, turn and risk.
+
+Use the swap button to select the blue route for confirmation. The green
+check and the number on the confirmation button follow the selection.
+Removing the second route keeps the selected one. Returning to the list
+preserves the pair until you choose a route or change the priority.
+
 ## Drawing a route
 
 The [query](../multiplayer-protocol.md#movement-and-attack-queries) returns

@@ -13,7 +13,12 @@ extension _RouteMapControls on _TurnRouteRiskDialogState {
           widget.mapPreview != null) {
         return;
       }
-      final preview = projectRouteReview(widget.scene, risk, choice);
+      final preview = projectRouteReview(
+        widget.scene,
+        risk,
+        choice,
+        secondary: _secondary,
+      );
       if (preview != null) widget.onPreview(preview);
     }
 
@@ -42,7 +47,25 @@ extension _RouteMapControls on _TurnRouteRiskDialogState {
   ) {
     final offer = _offer!;
     final choice = _choice!;
-    bool current() => mounted && identical(widget.mapPreview, preview);
+    final other = _secondary;
+    bool current() =>
+        mounted &&
+        identical(widget.mapPreview, preview) &&
+        identical(choice, _choice) &&
+        identical(other, _secondary);
+    void show(TurnRouteAlternative first, TurnRouteAlternative? second) {
+      if (!current()) return;
+      final projection = projectRouteReview(
+        widget.scene,
+        risk,
+        first,
+        secondary: second,
+      );
+      if (projection == null) return;
+      _choose(first, secondary: second);
+      widget.onPreview(projection);
+    }
+
     return TurnRouteMapOverlay(
       key: const ValueKey('turn-route-map'),
       preview: preview,
@@ -55,20 +78,42 @@ extension _RouteMapControls on _TurnRouteRiskDialogState {
         if (current()) widget.onPreview(null);
       },
       onFrame: widget.onFrame,
-      onFocus: (turn) {
-        if (current()) widget.onPreview(preview.focus(turn));
+      onFocus: (turn, secondary) {
+        if (current()) {
+          widget.onPreview(preview.focus(turn, secondary: secondary));
+        }
       },
-      onCycle: _ranked.length < 2
+      onAdd: other == null && _ranked.length > 1
+          ? () => show(choice, _nextRoute(choice, 1))
+          : null,
+      comparison: other == null
+          ? null
+          : (
+              plan: other,
+              number: offer.alternatives.indexOf(other) + 1,
+              swap: () => show(other, choice),
+              remove: () => show(choice, null),
+            ),
+      onCycle: _ranked.length <= (other == null ? 1 : 2)
           ? null
           : (step) {
-              if (!current()) return;
-              final next =
-                  _ranked[(_ranked.indexOf(choice) + step) % _ranked.length];
-              final projection = projectRouteReview(widget.scene, risk, next);
-              if (projection == null) return;
-              _choose(next);
-              widget.onPreview(projection);
+              if (other == null) {
+                show(_nextRoute(choice, step), null);
+              } else {
+                show(choice, _nextRoute(other, step, skip: choice));
+              }
             },
     );
+  }
+
+  // The confirmation target stays fixed while browsing a second route.
+  TurnRouteAlternative _nextRoute(
+    TurnRouteAlternative from,
+    int step, {
+    TurnRouteAlternative? skip,
+  }) {
+    final index = _ranked.indexOf(from) + step;
+    final next = _ranked[index % _ranked.length];
+    return next == skip ? _ranked[(index + step) % _ranked.length] : next;
   }
 }

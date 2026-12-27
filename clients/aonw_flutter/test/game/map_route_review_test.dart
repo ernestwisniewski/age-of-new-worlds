@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:aonw_flutter/features/map/presentation/input/map_viewport_intent.dart';
 import 'package:aonw_flutter/features/map/presentation/map_render_snapshot.dart';
 import 'package:aonw_flutter/features/map/presentation/map_route_review.dart';
+import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
 import 'package:aonw_flutter/game/map/flame_map_camera.dart';
@@ -16,6 +17,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/map_target_feedback_test_fixture.dart';
 import '../support/map_test_fixture.dart';
 import '../support/route_animation_test_fixture.dart';
+
+part 'map_route_comparison_checks.dart';
 
 const _start = (col: 2, row: 2);
 const _rest = (col: 3, row: 2);
@@ -38,6 +41,7 @@ MapRouteReview _review(MapRenderSnapshot scene, {bool merchant = false}) =>
     );
 
 void main() {
+  _comparisonChecks();
   testWithGame<AonwFlameGame>(
     'review hides live route and selection temporarily and reuses geometry',
     AonwFlameGame.new,
