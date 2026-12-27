@@ -1076,6 +1076,18 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String withdrawalTileCount(int count) {
+    return 'Withdrawal tiles · $count';
+  }
+
+  @override
+  String get withdrawalNoTile => 'No withdrawal tile this turn';
+
+  @override
+  String get withdrawalTileHelp =>
+      'Look for tiles within reach this turn, outside visible enemy range and more than 2 tiles from visible cities covered by your promises.';
+
+  @override
   String routeWithdrawalDestination(String city) {
     return 'Destination near $city';
   }

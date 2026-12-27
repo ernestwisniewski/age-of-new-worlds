@@ -61,6 +61,7 @@ import '../map_feedback_labels.dart';
 import '../map_hex_selection_palette_view.dart';
 import '../map_presentation_controller.dart';
 import '../map_render_snapshot.dart';
+import '../map_target_feedback.dart';
 import 'flame_map_viewport.dart';
 import 'hex_inspection_overlay.dart';
 import 'map_bottom_dock.dart';

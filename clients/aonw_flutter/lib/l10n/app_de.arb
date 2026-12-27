@@ -563,6 +563,9 @@
       }
     }
   },
+  "withdrawalTileCount": "Rückzugsfelder · {count}",
+  "withdrawalNoTile": "Diese Runde kein Rückzugsfeld",
+  "withdrawalTileHelp": "Wähle ein in dieser Runde erreichbares Feld außerhalb der Reichweite sichtbarer Feinde und mehr als 2 Felder von sichtbaren Städten entfernt, für die deine Versprechen gelten.",
   "routeWithdrawalDestination": "Ziel nahe {city}",
   "routeWithdrawalStop": "Halt nahe {city} in Runde {stop}",
   "routeWithdrawalDistance": "Halte ab Runde {turn} mehr als 2 Felder Abstand.",

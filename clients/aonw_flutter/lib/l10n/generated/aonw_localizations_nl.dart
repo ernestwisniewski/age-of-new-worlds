@@ -1083,6 +1083,18 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String withdrawalTileCount(int count) {
+    return 'Terugtrekvakken · $count';
+  }
+
+  @override
+  String get withdrawalNoTile => 'Geen terugtrekvak deze beurt';
+
+  @override
+  String get withdrawalTileHelp =>
+      'Kies een vak dat je deze beurt kunt bereiken, buiten het bereik van zichtbare vijanden en meer dan 2 vakken van de zichtbare steden waarvoor je een belofte hebt gedaan.';
+
+  @override
   String routeWithdrawalDestination(String city) {
     return 'Bestemming bij $city';
   }

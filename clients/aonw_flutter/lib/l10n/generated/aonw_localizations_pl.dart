@@ -1077,6 +1077,18 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String withdrawalTileCount(int count) {
+    return 'Pola wycofania · $count';
+  }
+
+  @override
+  String get withdrawalNoTile => 'Brak pola wycofania w tej turze';
+
+  @override
+  String get withdrawalTileHelp =>
+      'W tej turze możesz wycofać się na pola poza zasięgiem widocznych wrogów i dalej niż 2 pola od widocznych miast objętych obietnicami.';
+
+  @override
   String routeWithdrawalDestination(String city) {
     return 'Cel w pobliżu miasta $city';
   }

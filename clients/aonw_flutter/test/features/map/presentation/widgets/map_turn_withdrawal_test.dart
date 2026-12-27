@@ -77,6 +77,85 @@ void main() {
     expect(_review, findsNothing);
   });
 
+  testWidgets('review highlights only reachable exits for the chosen unit', (
+    tester,
+  ) async {
+    final h = await _Harness.mount(tester, pending: true);
+    // The commander skipped its order and still has movement left.
+    final player = h.ready.recipient;
+    h.session.pendingTurnActionsResult = PendingTurnActionsView(
+      stamp: player.stamp,
+      actorPlayerId: player.actorPlayerId,
+      canActivate: true,
+      actions: const [],
+    );
+    await h.open(tester);
+    await tester.tap(_unit(_commander));
+    await tester.pumpAndSettle();
+    final layer = h.game.world.selectionLayer;
+    expect(h.ready.interaction.selectedUnitId, _commander);
+    expect(
+      layer.debugMoveTargets,
+      containsAll([(col: 0, row: 1), (col: 1, row: 0)]),
+    );
+    expect(layer.debugWithdrawalTargets, {(col: 0, row: 1)});
+
+    final hint = find.byKey(const ValueKey('withdrawal-tile-hint'));
+    expect(hint, findsOneWidget);
+    expect(find.text('Withdrawal tiles · 1'), findsOneWidget);
+    final move = find.byKey(const ValueKey('unit-move-targeting'));
+    await tester.tap(move);
+    await tester.pumpAndSettle();
+    expect(h.ready.interaction.selectedUnitId, _commander);
+    expect(layer.debugWithdrawalTargets, isEmpty);
+    expect(hint, findsNothing);
+    // Revisit the same unit without issuing a new order.
+    await h.open(tester);
+    await tester.tap(_unit(_commander));
+    await tester.pumpAndSettle();
+    expect(layer.debugWithdrawalTargets, {(col: 0, row: 1)});
+    expect(hint, findsOneWidget);
+    await tester.tap(move);
+    await tester.pumpAndSettle();
+    expect(layer.debugWithdrawalTargets, isEmpty);
+    await tester.tap(move);
+    await tester.pumpAndSettle();
+    expect(layer.debugWithdrawalTargets, {(col: 0, row: 1)});
+    h.controller.select(null);
+    await tester.pumpAndSettle();
+    expect(layer.debugWithdrawalTargets, isEmpty);
+    expect(h.session.unitActionCalls, 0);
+    expect(h.session.diplomacyCommandCalls, 0);
+    expect(h.session.endTurnCalls, 0);
+  });
+
+  testWidgets('a small viewport keeps the withdrawal legend in unit details', (
+    tester,
+  ) async {
+    final h = await _Harness.mount(
+      tester,
+      pending: true,
+      display: const MediaQueryData(
+        size: Size(320, 600),
+        textScaler: TextScaler.linear(2),
+        disableAnimations: true,
+      ),
+    );
+    h.session.reachableResult = testReachableView(
+      tiles: [withdrawalTiles.last],
+    );
+    h.controller.selectUnit(_commander);
+    await tester.pumpAndSettle();
+    expect(h.game.world.selectionLayer.debugWithdrawalTargets, isEmpty);
+    final legend = find.text('No withdrawal tile this turn');
+    expect(legend, findsNothing);
+    await tester.tap(find.byKey(const ValueKey('map-selection-summary')));
+    await tester.pumpAndSettle();
+    expect(legend, findsOneWidget);
+    expect(h.session.unitActionCalls, 0);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final hidden in [false, true]) {
     testWidgets(
       'no interruption for a ${hidden ? "hidden city" : "later deadline"}',
@@ -193,6 +272,7 @@ void main() {
         if (focus) {
           expect(h.ready.interaction.selectedUnitId, _commander);
           expect(h.ready.interaction.selected, _stack);
+          expect(h.game.world.selectionLayer.debugWithdrawalTargets, isEmpty);
           final marker = h.game.world.unitLayer
               .componentForUnit(_commander)!
               .visualCenter;
@@ -253,6 +333,7 @@ final class _Harness {
     bool pending = false,
     bool hidden = false,
     int due = 9,
+    MediaQueryData? display,
   }) async {
     final h = _Harness(_session(pending, hidden, due));
     addTearDown(h.controller.dispose);
@@ -270,8 +351,10 @@ final class _Harness {
     );
     await settings.load();
     final routes = RouteObserver<ModalRoute<void>>();
-    const size = Size(1000, 800);
-    await tester.binding.setSurfaceSize(size);
+    final media =
+        display ??
+        const MediaQueryData(size: Size(1000, 800), disableAnimations: true);
+    await tester.binding.setSurfaceSize(media.size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       ClientSettingsScope(
@@ -279,9 +362,10 @@ final class _Harness {
         child: LocalizedTestApp(
           navigatorObservers: [routes],
           home: MediaQuery(
-            data: const MediaQueryData(size: size, disableAnimations: true),
+            data: media,
             child: Scaffold(
               body: MapScreen(
+                onReturnToMenu: display == null ? null : () {},
                 routeObserver: routes,
                 controller: h.controller,
                 inputSource: h.input,
@@ -335,7 +419,10 @@ FakeGameSession _session(bool pending, bool hidden, int due) {
   );
   final session = FakeGameSession.success(
     base.withPlayer(player),
-    reachableResult: testReachableView(availableMovementUnits: movement),
+    reachableResult: testReachableView(
+      availableMovementUnits: movement,
+      tiles: movement > 0 ? withdrawalTiles : const [],
+    ),
     turnFailure: const TurnSessionException(
       code: 'offline',
       message: 'Unavailable',

@@ -111,9 +111,10 @@ final class _MapSelectionPanel extends StatelessWidget {
     if (_useCompactArmy(context)) {
       return _compactArmy(context);
     }
+    final withdrawal = _withdrawalHint();
     return MapSelectionSection(
       onOpenTile: _plainTile(context) ? onInspectTerrain : null,
-      hint: movementTip,
+      hint: withdrawal == null ? movementTip : withdrawal.aboveToolbar(context),
       founding: interaction.city?.founderUnitId != null && actions != null,
       title: _title(context.aonwL10n),
       leading: _thumbnail(context),
@@ -127,7 +128,7 @@ final class _MapSelectionPanel extends StatelessWidget {
       headerAction: _decisionOwnsToolbar ? actions?.cancel : null,
       identity: selectionIdentity,
       decisionOpen: _decisionOpen,
-      child: _details(),
+      child: _details(withdrawal),
     );
   }
 
@@ -140,7 +141,7 @@ final class _MapSelectionPanel extends StatelessWidget {
       interaction.worker?.actionsOpen == true ||
       _feedbackOpen;
 
-  Widget _details() {
+  Widget _details(Widget? withdrawal) {
     if (unitPanelView == _UnitPanelView.army && unit != null) {
       return ArmyDetailPanel(
         unit: unit!,
@@ -151,13 +152,14 @@ final class _MapSelectionPanel extends StatelessWidget {
         onClose: onCloseArmyDetail,
       );
     }
-    return _summaryDetails();
+    return _summaryDetails(withdrawal);
   }
 
-  Widget _summaryDetails() => Column(
+  Widget _summaryDetails(Widget? withdrawal) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
+      ?withdrawal,
       if (interaction.attackTargeting != null)
         _AttackTargetingInstruction(
           selected: interaction.combat?.preview != null,

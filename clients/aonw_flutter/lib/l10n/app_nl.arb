@@ -563,6 +563,9 @@
       }
     }
   },
+  "withdrawalTileCount": "Terugtrekvakken · {count}",
+  "withdrawalNoTile": "Geen terugtrekvak deze beurt",
+  "withdrawalTileHelp": "Kies een vak dat je deze beurt kunt bereiken, buiten het bereik van zichtbare vijanden en meer dan 2 vakken van de zichtbare steden waarvoor je een belofte hebt gedaan.",
   "routeWithdrawalDestination": "Bestemming bij {city}",
   "routeWithdrawalStop": "Tussenstop bij {city} in beurt {stop}",
   "routeWithdrawalDistance": "Houd vanaf beurt {turn} meer dan 2 vakken afstand.",

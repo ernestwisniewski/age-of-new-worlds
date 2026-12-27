@@ -1092,6 +1092,18 @@ class AonwLocalizationsDe extends AonwLocalizations {
   }
 
   @override
+  String withdrawalTileCount(int count) {
+    return 'Rückzugsfelder · $count';
+  }
+
+  @override
+  String get withdrawalNoTile => 'Diese Runde kein Rückzugsfeld';
+
+  @override
+  String get withdrawalTileHelp =>
+      'Wähle ein in dieser Runde erreichbares Feld außerhalb der Reichweite sichtbarer Feinde und mehr als 2 Felder von sichtbaren Städten entfernt, für die deine Versprechen gelten.';
+
+  @override
   String routeWithdrawalDestination(String city) {
     return 'Ziel nahe $city';
   }

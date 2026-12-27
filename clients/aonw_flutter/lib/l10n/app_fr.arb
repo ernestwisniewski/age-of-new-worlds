@@ -563,6 +563,9 @@
       }
     }
   },
+  "withdrawalTileCount": "Cases de repli · {count}",
+  "withdrawalNoTile": "Aucune case de repli ce tour-ci",
+  "withdrawalTileHelp": "Choisissez une case accessible ce tour-ci, hors de portée des ennemis visibles et à plus de 2 cases des villes visibles concernées par vos promesses.",
   "routeWithdrawalDestination": "Destination près de {city}",
   "routeWithdrawalStop": "Arrêt près de {city} au tour {stop}",
   "routeWithdrawalDistance": "Dès le tour {turn}, gardez plus de 2 cases de distance.",

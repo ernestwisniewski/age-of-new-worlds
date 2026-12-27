@@ -2,6 +2,8 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:aonw_flutter/features/map/application/map_interaction_state.dart';
+import 'package:aonw_flutter/features/map/read_model/map_view.dart';
+import 'package:aonw_flutter/features/map/read_model/map_view_mode.dart';
 import 'package:aonw_flutter/features/map/read_model/movement_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/game/map/map_interaction_geometry.dart';
@@ -9,6 +11,7 @@ import 'package:aonw_flutter/game/map/map_selection_layer.dart';
 import 'package:aonw_flutter/game/map/static_map_layers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../features/map/presentation/widgets/map_withdrawal_fixture.dart';
 import '../support/map_target_feedback_test_fixture.dart';
 import '../support/map_test_fixture.dart';
 
@@ -16,6 +19,7 @@ const _destination = (col: 1, row: 0);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  group('withdrawal markers', _withdrawalTests);
   final scene = testMapScene(units: [testVisibleUnit()]);
   final cache = MapStaticRenderCache.build(scene.map);
   final moving = MapInteractionState(
@@ -87,11 +91,83 @@ void main() {
   });
 }
 
+void _withdrawalTests() {
+  const origin = (col: 1, row: 1);
+  final exit = withdrawalTiles.first.coordinate;
+  final scene = testMapScene(
+    cols: 5,
+    rows: 4,
+    units: [testVisibleUnit(coordinate: origin)],
+  );
+  final player = promisedWithdrawal(scene.player);
+  final cache = MapStaticRenderCache.build(scene.map);
+  final moving = MapInteractionState(
+    selected: origin,
+    selectedUnitId: 'preview-commander',
+    moveTargeting: true,
+    reachable: testReachableView(tiles: withdrawalTiles),
+  );
+
+  for (final mode in MapViewMode.values) {
+    test('$mode distinguishes checked rims from ordinary corners', () async {
+      final layer = MapSelectionLayerComponent();
+      layer.applySelection(
+        cache,
+        moving.copyWith(viewMode: mode),
+        player,
+        map: scene.map,
+      );
+      expect(layer.debugWithdrawalTargets, {exit});
+      final safe = await _render(layer, cache, destination: exit);
+      expect(_pixel(safe, 0, 0).alpha, 0);
+      expect(_pixel(safe, 60, 0).alpha, 0);
+      final rim = _pixel(safe, 0, -25);
+      final check = _pixel(safe, -2, 18);
+      for (final pixel in [rim, check]) {
+        expect(pixel.alpha, greaterThan(200));
+        expect(pixel.green, greaterThan(pixel.blue));
+        expect(pixel.green, greaterThan(pixel.red));
+      }
+      final ordinary = await _render(layer, cache);
+      expect(_pixel(ordinary, 0, -25).alpha, 0);
+      expect(_pixel(ordinary, -2, 18).alpha, 0);
+      expect(_pixel(ordinary, 45, 0).blue, greaterThan(160));
+    });
+  }
+
+  test(
+    'a lone exit survives hover and clears on recipient change and teardown',
+    () {
+      final layer = MapSelectionLayerComponent();
+      final single = moving.copyWith(
+        reachable: testReachableView(tiles: [withdrawalTiles.first]),
+      );
+      layer.applySelection(cache, single, player, map: scene.map);
+      expect(layer.isVisible, isTrue);
+      final previous = layer.debugWithdrawalTargets;
+      expect(previous, {exit});
+      layer.applyCursor(cache, exit);
+      expect(layer.debugHoverIntent, MapTargetFeedbackKind.move);
+      expect(layer.debugWithdrawalTargets, same(previous));
+      layer.applyCursor(cache, null);
+      expect(layer.debugUpdateCount, 1);
+      layer.applySelection(cache, single, scene.player, map: scene.map);
+      expect(layer.debugMoveTargets, [exit]);
+      expect(layer.debugWithdrawalTargets, isEmpty);
+      layer.applySelection(cache, single, player, map: scene.map);
+      layer.clearLayer();
+      expect(layer.debugWithdrawalTargets, isEmpty);
+      expect(layer.isVisible, isFalse);
+    },
+  );
+}
+
 Future<Uint8List> _render(
   MapSelectionLayerComponent layer,
-  MapStaticRenderCache cache,
-) async {
-  final center = mapProjectedTopFaceCenter(cache, _destination);
+  MapStaticRenderCache cache, {
+  MapHexCoordinate destination = _destination,
+}) async {
+  final center = mapProjectedTopFaceCenter(cache, destination);
   final recorder = ui.PictureRecorder();
   final canvas = ui.Canvas(recorder)..translate(80 - center.dx, 48 - center.dy);
   layer.render(canvas);

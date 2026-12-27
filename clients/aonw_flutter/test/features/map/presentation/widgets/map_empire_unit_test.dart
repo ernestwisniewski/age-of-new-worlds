@@ -135,6 +135,10 @@ void main() {
         expect(h.ready.empireOverview, isNull);
         expect(h.ready.interaction.selectedUnitId, _unit);
         expect(h.ready.interaction.selected, _center);
+        expect(
+          h.game.world.selectionLayer.debugWithdrawalTargets,
+          readOnly ? isEmpty : equals({(col: 0, row: 1)}),
+        );
         expect(find.byTooltip('Return to empire'), findsOneWidget);
         await tester.tap(empire);
         await tester.pumpAndSettle();
@@ -271,7 +275,7 @@ final class _Harness {
         : base;
     final session = FakeGameSession.success(
       scene,
-      reachableResult: testReachableView(unitId: _unit),
+      reachableResult: testReachableView(unitId: _unit, tiles: withdrawalTiles),
       cityInspection: testCityInspectionView(),
     );
     final capabilities = testGameSessionCapabilities(session);

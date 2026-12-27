@@ -258,7 +258,7 @@ final class _ReadyMap extends StatelessWidget {
           menu: _hasOptionsMenu ? _menu : null,
           optionsBuilder: _hasOptionsMenu ? _options : null,
           onFocus: flameGame.mapCamera.centerOnHex,
-          onFocusUnit: (unit) => _focusUnitMarker(flameGame, unit),
+          onFocusUnit: (unit) => _focusUnitMarker(flameGame, controller, unit),
           onSelectTurnAction: onSelectTurnAction,
           blocked: !interactionEnabled,
           scene: scene,

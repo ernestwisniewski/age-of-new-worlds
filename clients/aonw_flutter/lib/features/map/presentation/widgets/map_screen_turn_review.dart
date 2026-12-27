@@ -121,7 +121,7 @@ extension _MapScreenTurnReview on _MapScreenState {
     final unit = state.recipient.controlledUnitById(unitId);
     if (unit == null) return;
     if (state.interaction.selectedUnitId == unit.id) {
-      _focusUnitMarker(_flameGame, unit);
+      _focusUnitMarker(_flameGame, widget.controller, unit);
     } else {
       widget.controller.selectUnit(
         unit.id,
@@ -131,7 +131,33 @@ extension _MapScreenTurnReview on _MapScreenState {
   }
 }
 
-void _focusUnitMarker(AonwFlameGame game, VisibleUnitView unit) {
+// Returning to an already selected unit after Escape should restore its
+// withdrawal choices without reloading the unit or replacing an open preview.
+void _resumeWithdrawal(MapPresentationController controller, String id) {
+  final state = controller.state;
+  if (state is! GameSessionReady || controller.readOnly) return;
+  final interaction = state.interaction;
+  if (interaction.selectedUnitId != id ||
+      interaction.moveTargeting ||
+      interaction.route != null ||
+      !controller.canToggleMoveTargeting ||
+      state.recipient.diplomacy.messages.isEmpty) {
+    return;
+  }
+  final targets = projectMoveTargets(
+    map: state.scene.map,
+    player: state.recipient,
+    interaction: interaction.copyWith(moveTargeting: true),
+  );
+  if (targets.withdrawal != null) controller.toggleMoveTargeting();
+}
+
+void _focusUnitMarker(
+  AonwFlameGame game,
+  MapPresentationController controller,
+  VisibleUnitView unit,
+) {
+  _resumeWithdrawal(controller, unit.id);
   // Stacked units can have distinct offsets from their city's center.
   final marker = game.world.unitLayer.componentForUnit(unit.id);
   if (marker == null) {

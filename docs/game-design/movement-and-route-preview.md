@@ -9,6 +9,21 @@ expensive legal step. It stops at zero. For example, a unit with one point
 left can cross a legal two-point tile this turn. Its next step belongs to
 the following turn.
 
+## Finding a withdrawal tile
+
+Select an at-risk unit on the map, in **Empire** or in the end-turn warning.
+While choosing a move, a green outline with a check marks each visible tile
+the unit can reach this turn that meets both conditions below.
+
+- It is more than two tiles from every visible city covered by an unbroken
+  withdrawal promise, including promises due in later turns.
+- It is outside the reported attack range of visible hostile units.
+
+The other available moves keep their cyan corners. The count above the
+toolbar also appears in unit details on small screens. No marker guarantees
+safety in fog or after an opponent moves. Selecting a tile opens the usual
+preview and never issues a withdrawal order on its own.
+
 ## Drawing a route
 
 The [query](../multiplayer-protocol.md#movement-and-attack-queries) returns

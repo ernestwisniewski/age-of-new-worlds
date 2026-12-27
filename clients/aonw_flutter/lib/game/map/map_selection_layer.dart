@@ -55,7 +55,9 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
   MapTargetFeedbackView? _feedback;
   final _attackTargets = <MapHexCoordinate, ui.Path>{};
   List<MapHexCoordinate> _moveTargets = const [];
+  Set<MapHexCoordinate> _withdrawalTargets = const {};
   ui.Path? _moveTicks;
+  ui.Path? _withdrawalMarks;
   ui.Color? _actorColor;
   var _updateCount = 0;
   var _cursorUpdateCount = 0;
@@ -123,6 +125,9 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
   @visibleForTesting
   List<MapHexCoordinate> get debugMoveTargets => _moveTargets;
 
+  @visibleForTesting
+  Set<MapHexCoordinate> get debugWithdrawalTargets => _withdrawalTargets;
+
   void applySelection(
     MapStaticRenderCache cache,
     MapInteractionState interaction,
@@ -148,12 +153,15 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
     }
     _selectionPath = selected == null ? null : _boardPath(cache, selected);
     _syncAttackTargets(cache, interaction, player, map);
-    _moveTargets = projectMoveTargetCoordinates(
+    final targets = projectMoveTargets(
       map: map,
       player: player,
       interaction: interaction,
     );
-    _moveTicks = _moveTargetTicks(cache, _moveTargets);
+    _moveTargets = targets.coordinates;
+    _withdrawalTargets = targets.withdrawal ?? const {};
+    _moveTicks = _moveTargetTicks(cache, _moveTargets, _withdrawalTargets);
+    _withdrawalMarks = _withdrawalMarkers(cache, _withdrawalTargets);
     _syncHover();
     _updateCount += 1;
     _refreshVisibility();
@@ -189,7 +197,9 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
     _feedback = null;
     _attackTargets.clear();
     _moveTargets = const [];
+    _withdrawalTargets = const {};
     _moveTicks = null;
+    _withdrawalMarks = null;
     isVisible = false;
   }
 
@@ -243,7 +253,7 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
     isVisible =
         _selectionPath != null ||
         _hoverPath != null ||
-        _moveTicks != null ||
+        _moveTargets.isNotEmpty ||
         _attackTargets.isNotEmpty;
   }
 
@@ -254,11 +264,7 @@ final class MapSelectionLayerComponent extends Component with HasVisibility {
     canvas
       ..save()
       ..scale(1, _perspective);
-    if (_moveTicks case final ticks?) {
-      canvas
-        ..drawPath(ticks, _moveBacking)
-        ..drawPath(ticks, _moveAccent);
-    }
+    _paintMoveMarkers(canvas, _moveTicks, _withdrawalMarks);
     for (final target in _attackTargets.values) {
       paintAttackTarget(canvas, target);
     }

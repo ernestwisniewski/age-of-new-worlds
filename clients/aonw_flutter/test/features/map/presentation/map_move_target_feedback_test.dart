@@ -44,11 +44,11 @@ void main() {
   List<MapHexCoordinate> targets(
     MapInteractionState state, {
     PlayerMapView? player,
-  }) => projectMoveTargetCoordinates(
+  }) => projectMoveTargets(
     map: scene.map,
     player: player ?? scene.player,
     interaction: state,
-  );
+  ).coordinates;
 
   test('only disclosed, distinct movement destinations receive hints', () {
     final tiles = [
@@ -175,7 +175,7 @@ void main() {
       for (final tile in large.map.tiles)
         if (tile.coordinate != origin) tile.coordinate,
     ];
-    final hints = projectMoveTargetCoordinates(
+    final hints = projectMoveTargets(
       map: large.map,
       player: large.player,
       interaction: moving.copyWith(
@@ -187,7 +187,7 @@ void main() {
         ),
       ),
     );
-    expect(hints, coordinates);
+    expect(hints.coordinates, coordinates);
   });
 }
 

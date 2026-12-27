@@ -1600,6 +1600,24 @@ abstract class AonwLocalizations {
   /// **'Unit {unitId}'**
   String unitLabel(String unitId);
 
+  /// No description provided for @withdrawalTileCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal tiles · {count}'**
+  String withdrawalTileCount(int count);
+
+  /// No description provided for @withdrawalNoTile.
+  ///
+  /// In en, this message translates to:
+  /// **'No withdrawal tile this turn'**
+  String get withdrawalNoTile;
+
+  /// No description provided for @withdrawalTileHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for tiles within reach this turn, outside visible enemy range and more than 2 tiles from visible cities covered by your promises.'**
+  String get withdrawalTileHelp;
+
   /// No description provided for @routeWithdrawalDestination.
   ///
   /// In en, this message translates to:

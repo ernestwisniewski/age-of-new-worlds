@@ -1088,6 +1088,18 @@ class AonwLocalizationsFr extends AonwLocalizations {
   }
 
   @override
+  String withdrawalTileCount(int count) {
+    return 'Cases de repli · $count';
+  }
+
+  @override
+  String get withdrawalNoTile => 'Aucune case de repli ce tour-ci';
+
+  @override
+  String get withdrawalTileHelp =>
+      'Choisissez une case accessible ce tour-ci, hors de portée des ennemis visibles et à plus de 2 cases des villes visibles concernées par vos promesses.';
+
+  @override
   String routeWithdrawalDestination(String city) {
     return 'Destination près de $city';
   }

@@ -563,6 +563,9 @@
       }
     }
   },
+  "withdrawalTileCount": "Casillas de retirada · {count}",
+  "withdrawalNoTile": "Sin casillas de retirada este turno",
+  "withdrawalTileHelp": "Busca casillas accesibles este turno, fuera del alcance de enemigos visibles y a más de 2 casillas de las ciudades visibles incluidas en tus promesas.",
   "routeWithdrawalDestination": "Destino cerca de {city}",
   "routeWithdrawalStop": "Parada cerca de {city} en el turno {stop}",
   "routeWithdrawalDistance": "A partir del turno {turn}, mantén una distancia de más de 2 casillas.",

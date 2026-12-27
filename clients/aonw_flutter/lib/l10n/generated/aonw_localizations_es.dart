@@ -1087,6 +1087,18 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
+  String withdrawalTileCount(int count) {
+    return 'Casillas de retirada · $count';
+  }
+
+  @override
+  String get withdrawalNoTile => 'Sin casillas de retirada este turno';
+
+  @override
+  String get withdrawalTileHelp =>
+      'Busca casillas accesibles este turno, fuera del alcance de enemigos visibles y a más de 2 casillas de las ciudades visibles incluidas en tus promesas.';
+
+  @override
   String routeWithdrawalDestination(String city) {
     return 'Destino cerca de $city';
   }

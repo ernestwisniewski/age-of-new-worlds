@@ -311,6 +311,10 @@
       "unitId": {"type": "String"}
     }
   },
+  "withdrawalTileCount": "Withdrawal tiles · {count}",
+  "@withdrawalTileCount": {"placeholders": {"count": {"type": "int"}}},
+  "withdrawalNoTile": "No withdrawal tile this turn",
+  "withdrawalTileHelp": "Look for tiles within reach this turn, outside visible enemy range and more than 2 tiles from visible cities covered by your promises.",
   "routeWithdrawalDestination": "Destination near {city}",
   "@routeWithdrawalDestination": {"placeholders": {"city": {"type": "String"}}},
   "routeWithdrawalStop": "Stop near {city} on turn {stop}",
