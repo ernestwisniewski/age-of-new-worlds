@@ -4384,6 +4384,66 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String get routeMapDestination => 'Destination';
 
   @override
+  String get routeTimeline => 'Timeline';
+
+  @override
+  String get routeTimelinePlay => 'Play simulation';
+
+  @override
+  String get routeTimelinePause => 'Pause simulation';
+
+  @override
+  String get routeTimelineRestart => 'Replay simulation';
+
+  @override
+  String get routeTimelineNext => 'Next turn';
+
+  @override
+  String get routeTimelinePrevious => 'Previous turn';
+
+  @override
+  String get routeTimelineBack => 'Back to routes';
+
+  @override
+  String routeTimelineTurn(int turn) {
+    return 'End of turn $turn';
+  }
+
+  @override
+  String routeTimelineExit(int turn) {
+    return 'Clear of danger on turn $turn';
+  }
+
+  @override
+  String get routeTimelineAvoided => 'Avoids the withdrawal zone';
+
+  @override
+  String get routeTimelineOutside => 'Outside known danger';
+
+  @override
+  String routeTimelineMargin(String duration) {
+    return 'Buffer · $duration';
+  }
+
+  @override
+  String get routeTimelineTight => 'No time to spare';
+
+  @override
+  String routeTimelineLate(String duration) {
+    return 'Late by $duration';
+  }
+
+  @override
+  String routeTimelineDue(String city, int turn) {
+    return '$city · due on turn $turn';
+  }
+
+  @override
+  String routeTimelinePosition(int col, int row) {
+    return 'Tile ($col, $row)';
+  }
+
+  @override
   String get turnRouteRiskTitle => 'Routes at risk';
 
   @override

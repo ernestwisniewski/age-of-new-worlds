@@ -36,6 +36,7 @@ part 'map_turn_route_overlay_checks.dart';
 part 'map_turn_route_pair_checks.dart';
 part 'map_turn_route_priority_checks.dart';
 part 'map_turn_route_risk_checks.dart';
+part 'map_turn_route_timeline_checks.dart';
 part 'map_withdrawal_preview_checks.dart';
 part 'map_withdrawal_route_checks.dart';
 
@@ -64,6 +65,7 @@ void main() {
   _turnRoutePairChecks();
   _turnRoutePriorityChecks();
   _turnRouteRiskChecks();
+  _turnRouteTimelineChecks();
   _withdrawalPreviewChecks();
   _withdrawalRouteChecks();
 

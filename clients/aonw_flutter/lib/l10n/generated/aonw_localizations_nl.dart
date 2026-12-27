@@ -4491,6 +4491,66 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get routeMapDestination => 'Bestemming';
 
   @override
+  String get routeTimeline => 'Tijdlijn';
+
+  @override
+  String get routeTimelinePlay => 'Simulatie afspelen';
+
+  @override
+  String get routeTimelinePause => 'Simulatie pauzeren';
+
+  @override
+  String get routeTimelineRestart => 'Simulatie opnieuw afspelen';
+
+  @override
+  String get routeTimelineNext => 'Volgende beurt';
+
+  @override
+  String get routeTimelinePrevious => 'Vorige beurt';
+
+  @override
+  String get routeTimelineBack => 'Terug naar routes';
+
+  @override
+  String routeTimelineTurn(int turn) {
+    return 'Einde van beurt $turn';
+  }
+
+  @override
+  String routeTimelineExit(int turn) {
+    return 'Buiten gevaar in beurt $turn';
+  }
+
+  @override
+  String get routeTimelineAvoided => 'Vermijdt de terugtrekzone';
+
+  @override
+  String get routeTimelineOutside => 'Buiten bekend gevaar';
+
+  @override
+  String routeTimelineMargin(String duration) {
+    return 'Speling · $duration';
+  }
+
+  @override
+  String get routeTimelineTight => 'Geen speling';
+
+  @override
+  String routeTimelineLate(String duration) {
+    return 'Vertraging · $duration';
+  }
+
+  @override
+  String routeTimelineDue(String city, int turn) {
+    return '$city · deadline in beurt $turn';
+  }
+
+  @override
+  String routeTimelinePosition(int col, int row) {
+    return 'Vak ($col, $row)';
+  }
+
+  @override
   String get turnRouteRiskTitle => 'Routes in gevaar';
 
   @override

@@ -14,22 +14,25 @@ final class _ReviewMarkers extends Component with HasVisibility {
 
   bool _secondaryFocused = false;
   double? _originX;
-  (double, int?, bool)? _layoutKey;
+  final _beacons = _ReviewBeacons();
+  (double, int?, bool, int?)? _layoutKey;
 
-  void focus(MapRouteReview review) {
+  void focus(MapStaticRenderCache cache, MapRouteReview review) {
     focusedTurn = review.focusedTurn;
     _secondaryFocused = review.secondaryFocused;
+    _beacons.update(cache, review);
   }
 
   bool _isFocused(_StopBadge badge) =>
-      badge.turn == focusedTurn && badge.secondary == _secondaryFocused;
+      _beacons.emphasizes(badge) ||
+      (badge.turn == focusedTurn && badge.secondary == _secondaryFocused);
 
   void applyStops(
     MapStaticRenderCache cache,
     MapRouteReview review,
     bool Function(MapHexCoordinate) visible,
   ) {
-    focus(review);
+    focus(cache, review);
     _originX = review.secondary == null
         ? null
         : mapProjectedTopFaceCenter(cache, review.origin).dx;
@@ -63,7 +66,7 @@ final class _ReviewMarkers extends Component with HasVisibility {
   }
 
   MapReviewHit? stopAt(ui.Offset point, double zoom, MapHexCoordinate? hex) {
-    if (!isVisible) return null;
+    if (!isVisible || _beacons.turn != null) return null;
     _ensureLayout(zoom);
     final logical = point * zoom;
     _StopBadge? nearby;
@@ -102,6 +105,7 @@ final class _ReviewMarkers extends Component with HasVisibility {
       canvas.drawCircle(point, 4, _fill..color = MapPalette.unitBackground);
       canvas.drawCircle(point, 2.5, _fill..color = badge.accent);
     }
+    _beacons.paint(canvas);
     for (final badge in stops) {
       if (!clip.contains(badge.center)) continue;
       if (badge.rect case final rect?) _paintBadge(canvas, badge, rect);
@@ -110,7 +114,7 @@ final class _ReviewMarkers extends Component with HasVisibility {
   }
 
   void _ensureLayout(double zoom) {
-    final next = (zoom, focusedTurn, _secondaryFocused);
+    final next = (zoom, focusedTurn, _secondaryFocused, _beacons.turn);
     if (_layoutKey == next) return;
     _layoutKey = next;
     // Keep both destinations and prefer the primary stop at a shared tile.
@@ -121,14 +125,16 @@ final class _ReviewMarkers extends Component with HasVisibility {
       ...stops.reversed.where((s) => !s.end && s.secondary),
     ];
     _layout(zoom, ordered);
-    final focus = stops.where(_isFocused).firstOrNull;
-    if (focus != null && focus.rect == null) {
-      _layout(zoom, [focus, ...ordered.where((s) => s != focus)]);
+    if (ordered.any((s) => s.rect == null && _isFocused(s))) {
+      _layout(zoom, [
+        ...ordered.where(_isFocused),
+        ...ordered.where((s) => !_isFocused(s)),
+      ]);
     }
   }
 
   void _layout(double zoom, List<_StopBadge> ordered) {
-    final occupied = <ui.Rect>[];
+    final occupied = _beacons.reserve(zoom);
     for (final badge in ordered) {
       final base = ui.Rect.fromCenter(
         center: badge.center * zoom,
@@ -217,6 +223,7 @@ final class _ReviewMarkers extends Component with HasVisibility {
     }
     stops = const [];
     focusedTurn = null;
+    _beacons.clear();
     _layoutKey = null;
     isVisible = false;
   }

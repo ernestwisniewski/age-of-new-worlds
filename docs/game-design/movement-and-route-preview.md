@@ -175,6 +175,34 @@ check and the number on the confirmation button follow the selection.
 Removing the second route keeps the selected one. Returning to the list
 preserves the pair until you choose a route or change the priority.
 
+### Playing both routes turn by turn
+
+Choose **Timeline** while comparing two routes. The slider starts at the end
+of the current turn, or at the turn of a stop you were inspecting. Drag it,
+step in either direction or press Play. Seeking pauses playback. The last
+frame is the later arrival. If both routes arrive this turn, a single frame
+shows both destinations.
+
+The green circle and blue square show the projected positions on the same
+turn. They nest when the two routes coincide. A unit without movement stays
+at its origin until it can move. A unit that arrives early stays at its
+destination while the other route finishes. The two columns identify the
+tiles even when the map is zoomed in.
+
+The exit turn is the last departure from a visible enemy range or withdrawal
+zone, including re-entry. A promise's buffer is its due turn minus the turn
+the unit leaves that zone. Zero leaves no time to spare because the diplomatic
+check may precede movement. A negative buffer indicates a projected delay.
+The tightest promise determines the city and margin shown. As in the route
+ranking, the origin and overnight stops matter for deadlines. Passing through
+a zone in a single turn does not create an overnight stop.
+
+The simulation uses the reviewed routes and currently visible threats.
+It cannot predict enemy movement. For a merchant it shows only known
+positions and never infers an exit or deadline margin from an undisclosed
+path. **Back to routes** or **Escape** returns to the same pair. Playback
+never moves the unit, submits an order or advances the game turn.
+
 ## Drawing a route
 
 The [query](../multiplayer-protocol.md#movement-and-attack-queries) returns

@@ -19,6 +19,7 @@ import '../support/map_test_fixture.dart';
 import '../support/route_animation_test_fixture.dart';
 
 part 'map_route_comparison_checks.dart';
+part 'map_route_simulation_checks.dart';
 
 const _start = (col: 2, row: 2);
 const _rest = (col: 3, row: 2);
@@ -42,6 +43,7 @@ MapRouteReview _review(MapRenderSnapshot scene, {bool merchant = false}) =>
 
 void main() {
   _comparisonChecks();
+  _simulationChecks();
   testWithGame<AonwFlameGame>(
     'review hides live route and selection temporarily and reuses geometry',
     AonwFlameGame.new,

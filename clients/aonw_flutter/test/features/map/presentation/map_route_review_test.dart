@@ -15,11 +15,14 @@ import '../../../support/map_test_fixture.dart';
 import '../../../support/stored_route_test_fixture.dart';
 import 'widgets/map_withdrawal_fixture.dart';
 
+part 'map_route_timeline_checks.dart';
+
 const _origin = (col: 2, row: 2);
 const _crossing = (col: 4, row: 2);
 const _target = (col: 9, row: 2);
 
 void main() {
+  _timelineChecks();
   final scene = storedRouteScene();
   final player = promisedWithdrawal(scene.player);
   final risk = turnRouteRisks(player).single;
@@ -215,6 +218,14 @@ void main() {
     final trip = trips.singleWhere((t) => t.cityId == 'port');
     final other = trips.singleWhere((t) => t.cityId == 'harbor');
     final both = projectRouteReview(merchant, warning, trip, secondary: other)!;
+    expect(both.positionAt(8), source.coordinate);
+    expect(both.positionAt(9), port);
+    expect(both.secondary!.positionAt(9), other.target);
+    for (final preview in [both, both.secondary!]) {
+      expect(preview.exitTurn, isNull);
+      expect(preview.withdrawalWindow, isNull);
+      expect(preview.avoidsPromise, isFalse);
+    }
     expect(both.hasSharedEdges, isFalse);
     expect(both.secondary!.route, isNull);
     expect(both.secondary!.stops, [(coordinate: other.target, turn: 9)]);
@@ -312,7 +323,11 @@ RoutePlanView _march({bool ready = false}) => RoutePlanView(
   ],
 );
 
-MapRouteReview _withEnemies({bool hideEnemy = false, bool atWar = true}) {
+MapRouteReview _withEnemies({
+  bool hideEnemy = false,
+  bool atWar = true,
+  MapHexCoordinate danger = _crossing,
+}) {
   const hidden = (col: 4, row: 1);
   const enemy = (col: 5, row: 1);
   final scene = testMapScene(
@@ -324,7 +339,7 @@ MapRouteReview _withEnemies({bool hideEnemy = false, bool atWar = true}) {
         id: 'enemy',
         ownerPlayerId: 'other',
         coordinate: enemy,
-        threatenedHexes: const [_crossing, hidden, (col: -1, row: 0)],
+        threatenedHexes: [danger, hidden, (col: -1, row: 0)],
       ),
     ],
   );

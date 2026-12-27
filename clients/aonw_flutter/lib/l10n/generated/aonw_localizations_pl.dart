@@ -4408,6 +4408,66 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String get routeMapDestination => 'Cel';
 
   @override
+  String get routeTimeline => 'Oś czasu';
+
+  @override
+  String get routeTimelinePlay => 'Odtwórz symulację';
+
+  @override
+  String get routeTimelinePause => 'Wstrzymaj symulację';
+
+  @override
+  String get routeTimelineRestart => 'Powtórz symulację';
+
+  @override
+  String get routeTimelineNext => 'Następna tura';
+
+  @override
+  String get routeTimelinePrevious => 'Poprzednia tura';
+
+  @override
+  String get routeTimelineBack => 'Wróć do tras';
+
+  @override
+  String routeTimelineTurn(int turn) {
+    return 'Koniec tury $turn';
+  }
+
+  @override
+  String routeTimelineExit(int turn) {
+    return 'Wyjście ze strefy w turze $turn';
+  }
+
+  @override
+  String get routeTimelineAvoided => 'Omija strefę wycofania';
+
+  @override
+  String get routeTimelineOutside => 'Poza znanymi zagrożeniami';
+
+  @override
+  String routeTimelineMargin(String duration) {
+    return 'Zapas · $duration';
+  }
+
+  @override
+  String get routeTimelineTight => 'Bez zapasu czasu';
+
+  @override
+  String routeTimelineLate(String duration) {
+    return 'Opóźnienie · $duration';
+  }
+
+  @override
+  String routeTimelineDue(String city, int turn) {
+    return '$city · termin w turze $turn';
+  }
+
+  @override
+  String routeTimelinePosition(int col, int row) {
+    return 'Pole ($col, $row)';
+  }
+
+  @override
   String get turnRouteRiskTitle => 'Zagrożone trasy';
 
   @override

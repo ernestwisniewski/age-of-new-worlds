@@ -22,6 +22,7 @@ import 'static_map_layers.dart';
 part 'map_route_geometry.dart';
 part 'map_route_motion.dart';
 part 'map_route_painter.dart';
+part 'map_route_review_beacons.dart';
 part 'map_route_review_layer.dart';
 part 'map_route_review_stops.dart';
 part 'map_route_stroke.dart';

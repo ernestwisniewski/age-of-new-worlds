@@ -2,6 +2,13 @@ import '../read_model/map_view.dart';
 import '../read_model/movement_view.dart';
 import 'geometry/odd_q_flat_top_geometry.dart';
 
+typedef MapWithdrawalWindow = ({
+  String city,
+  int due,
+  int exitTurn,
+  int margin,
+});
+
 typedef MapRouteStop = ({MapHexCoordinate coordinate, int turn});
 
 /// These levels describe visible exposure. A stop inside a withdrawal
@@ -38,24 +45,35 @@ final class MapRouteReview {
     required Iterable<MapHexCoordinate> withdrawal,
     this.focusedTurn,
     this.secondary,
-  }) : secondaryFocused = false,
+    int? firstTurn,
+    this.exitTurn,
+    this.withdrawalWindow,
+    this.avoidsPromise = false,
+  }) : _firstTurn = firstTurn,
+       simulationTurn = null,
+       secondaryFocused = false,
        _shared = _sharedEdges(route, secondary?.route),
        stops = List.unmodifiable(stops),
        threats = Set.unmodifiable(threats),
        withdrawal = Set.unmodifiable(withdrawal);
 
-  MapRouteReview._focused(
-    MapRouteReview source,
+  MapRouteReview._view(
+    MapRouteReview source, {
     this.focusedTurn,
-    this.secondaryFocused,
-  ) : route = source.route,
-      secondary = source.secondary,
-      _shared = source._shared,
-      origin = source.origin,
-      target = source.target,
-      stops = source.stops,
-      threats = source.threats,
-      withdrawal = source.withdrawal;
+    this.secondaryFocused = false,
+    this.simulationTurn,
+  }) : _firstTurn = source._firstTurn,
+       exitTurn = source.exitTurn,
+       withdrawalWindow = source.withdrawalWindow,
+       avoidsPromise = source.avoidsPromise,
+       route = source.route,
+       secondary = source.secondary,
+       _shared = source._shared,
+       origin = source.origin,
+       target = source.target,
+       stops = source.stops,
+       threats = source.threats,
+       withdrawal = source.withdrawal;
 
   final RoutePlanView? route;
   final MapHexCoordinate origin;
@@ -67,6 +85,39 @@ final class MapRouteReview {
   final MapRouteReview? secondary;
   final bool secondaryFocused;
   final Set<_Edge> _shared;
+  final int? _firstTurn;
+  final int? simulationTurn;
+
+  /// The final departure from any visible danger can be later than the
+  /// withdrawal that leaves the least time to honor a particular promise.
+  final int? exitTurn;
+  final MapWithdrawalWindow? withdrawalWindow;
+  final bool avoidsPromise;
+
+  int get firstTurn =>
+      _firstTurn ?? stops.last.turn - (route?.estimatedTurns ?? 1) + 1;
+
+  int get lastTurn {
+    final other = secondary?.stops.last.turn;
+    return other != null && other > stops.last.turn ? other : stops.last.turn;
+  }
+
+  /// End-of-turn position. The unit stays at its origin until its first
+  /// move and at the destination while a slower alternative catches up.
+  MapHexCoordinate positionAt(int turn) {
+    for (final stop in stops.reversed) {
+      if (stop.turn <= turn) return stop.coordinate;
+    }
+    return origin;
+  }
+
+  /// A single cursor belongs to the pair. Keep the approved geometry and
+  /// the secondary plan intact while scrubbing, even on a shared tile.
+  MapRouteReview simulate(int? turn) {
+    if (secondary == null || turn == simulationTurn) return this;
+    if (turn != null && (turn < firstTurn || turn > lastTurn)) return this;
+    return MapRouteReview._view(this, simulationTurn: turn);
+  }
 
   bool get hasSharedEdges => _shared.isNotEmpty;
 
@@ -82,13 +133,21 @@ final class MapRouteReview {
   /// Keep geometry stable when stepping through stops or returning to overview.
   MapRouteReview focus(int? turn, {bool secondary = false}) {
     final other = secondary && turn != null;
-    if (turn == focusedTurn && other == secondaryFocused) return this;
+    if (simulationTurn == null &&
+        turn == focusedTurn &&
+        other == secondaryFocused) {
+      return this;
+    }
     final plan = other ? this.secondary : this;
     if (plan == null) return this;
     if (turn != null && !plan.stops.any((stop) => stop.turn == turn)) {
       return this;
     }
-    return MapRouteReview._focused(this, turn, other);
+    return MapRouteReview._view(
+      this,
+      focusedTurn: turn,
+      secondaryFocused: other,
+    );
   }
 }
 

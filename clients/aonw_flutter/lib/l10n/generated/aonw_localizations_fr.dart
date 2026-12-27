@@ -4514,6 +4514,66 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String get routeMapDestination => 'Destination';
 
   @override
+  String get routeTimeline => 'Chronologie';
+
+  @override
+  String get routeTimelinePlay => 'Lancer la simulation';
+
+  @override
+  String get routeTimelinePause => 'Suspendre la simulation';
+
+  @override
+  String get routeTimelineRestart => 'Rejouer la simulation';
+
+  @override
+  String get routeTimelineNext => 'Tour suivant';
+
+  @override
+  String get routeTimelinePrevious => 'Tour précédent';
+
+  @override
+  String get routeTimelineBack => 'Retour aux trajets';
+
+  @override
+  String routeTimelineTurn(int turn) {
+    return 'Fin du tour $turn';
+  }
+
+  @override
+  String routeTimelineExit(int turn) {
+    return 'Hors de danger au tour $turn';
+  }
+
+  @override
+  String get routeTimelineAvoided => 'Évite la zone de retrait';
+
+  @override
+  String get routeTimelineOutside => 'Hors de tout danger connu';
+
+  @override
+  String routeTimelineMargin(String duration) {
+    return 'Marge · $duration';
+  }
+
+  @override
+  String get routeTimelineTight => 'Aucune marge';
+
+  @override
+  String routeTimelineLate(String duration) {
+    return 'Retard · $duration';
+  }
+
+  @override
+  String routeTimelineDue(String city, int turn) {
+    return '$city · échéance au tour $turn';
+  }
+
+  @override
+  String routeTimelinePosition(int col, int row) {
+    return 'Case ($col, $row)';
+  }
+
+  @override
   String get turnRouteRiskTitle => 'Itinéraires à risque';
 
   @override

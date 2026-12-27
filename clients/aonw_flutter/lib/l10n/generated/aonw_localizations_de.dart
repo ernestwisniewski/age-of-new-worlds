@@ -4513,6 +4513,66 @@ class AonwLocalizationsDe extends AonwLocalizations {
   String get routeMapDestination => 'Ziel';
 
   @override
+  String get routeTimeline => 'Zeitleiste';
+
+  @override
+  String get routeTimelinePlay => 'Simulation starten';
+
+  @override
+  String get routeTimelinePause => 'Simulation pausieren';
+
+  @override
+  String get routeTimelineRestart => 'Simulation wiederholen';
+
+  @override
+  String get routeTimelineNext => 'Nächste Runde';
+
+  @override
+  String get routeTimelinePrevious => 'Vorherige Runde';
+
+  @override
+  String get routeTimelineBack => 'Zurück zu den Routen';
+
+  @override
+  String routeTimelineTurn(int turn) {
+    return 'Ende von Runde $turn';
+  }
+
+  @override
+  String routeTimelineExit(int turn) {
+    return 'Außer Gefahr ab Runde $turn';
+  }
+
+  @override
+  String get routeTimelineAvoided => 'Meidet die Rückzugszone';
+
+  @override
+  String get routeTimelineOutside => 'Keine bekannte Gefahr';
+
+  @override
+  String routeTimelineMargin(String duration) {
+    return 'Puffer · $duration';
+  }
+
+  @override
+  String get routeTimelineTight => 'Kein Zeitpuffer';
+
+  @override
+  String routeTimelineLate(String duration) {
+    return 'Verspätung · $duration';
+  }
+
+  @override
+  String routeTimelineDue(String city, int turn) {
+    return '$city · Frist in Runde $turn';
+  }
+
+  @override
+  String routeTimelinePosition(int col, int row) {
+    return 'Feld ($col, $row)';
+  }
+
+  @override
   String get turnRouteRiskTitle => 'Gefährdete Routen';
 
   @override

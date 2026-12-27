@@ -4261,6 +4261,102 @@ abstract class AonwLocalizations {
   /// **'Destination'**
   String get routeMapDestination;
 
+  /// No description provided for @routeTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get routeTimeline;
+
+  /// No description provided for @routeTimelinePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play simulation'**
+  String get routeTimelinePlay;
+
+  /// No description provided for @routeTimelinePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause simulation'**
+  String get routeTimelinePause;
+
+  /// No description provided for @routeTimelineRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay simulation'**
+  String get routeTimelineRestart;
+
+  /// No description provided for @routeTimelineNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next turn'**
+  String get routeTimelineNext;
+
+  /// No description provided for @routeTimelinePrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous turn'**
+  String get routeTimelinePrevious;
+
+  /// No description provided for @routeTimelineBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to routes'**
+  String get routeTimelineBack;
+
+  /// No description provided for @routeTimelineTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'End of turn {turn}'**
+  String routeTimelineTurn(int turn);
+
+  /// No description provided for @routeTimelineExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear of danger on turn {turn}'**
+  String routeTimelineExit(int turn);
+
+  /// No description provided for @routeTimelineAvoided.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoids the withdrawal zone'**
+  String get routeTimelineAvoided;
+
+  /// No description provided for @routeTimelineOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside known danger'**
+  String get routeTimelineOutside;
+
+  /// No description provided for @routeTimelineMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'Buffer · {duration}'**
+  String routeTimelineMargin(String duration);
+
+  /// No description provided for @routeTimelineTight.
+  ///
+  /// In en, this message translates to:
+  /// **'No time to spare'**
+  String get routeTimelineTight;
+
+  /// No description provided for @routeTimelineLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late by {duration}'**
+  String routeTimelineLate(String duration);
+
+  /// No description provided for @routeTimelineDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{city} · due on turn {turn}'**
+  String routeTimelineDue(String city, int turn);
+
+  /// No description provided for @routeTimelinePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile ({col}, {row})'**
+  String routeTimelinePosition(int col, int row);
+
   /// No description provided for @turnRouteRiskTitle.
   ///
   /// In en, this message translates to:

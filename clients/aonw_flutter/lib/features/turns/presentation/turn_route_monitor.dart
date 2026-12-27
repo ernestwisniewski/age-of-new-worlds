@@ -123,6 +123,8 @@ final class TurnRouteHazards {
   Iterable<MapHexCoordinate> get threatHexes => _threats;
   Iterable<MapHexCoordinate> get withdrawalHexes => _zones.keys;
 
+  WithdrawalCity? withdrawalAt(MapHexCoordinate hex) => _zones[hex]?.first;
+
   bool safeDestination(MapHexCoordinate hex) =>
       !_threats.contains(hex) && !_zones.containsKey(hex);
 
@@ -158,12 +160,7 @@ final class TurnRouteHazards {
       final hex = steps[index].coordinate;
       final stop = _turn + turns[index] - 1;
       if (_threats.contains(hex)) threat ??= stop;
-      promise = _earliestPromise(
-        promise,
-        _zones[hex]?.first,
-        stop,
-        destination,
-      );
+      promise = _earliestPromise(promise, withdrawalAt(hex), stop, destination);
     }
     if (promise == null && threat == null) return null;
     return (unit: unit, promise: promise, threatTurn: threat);

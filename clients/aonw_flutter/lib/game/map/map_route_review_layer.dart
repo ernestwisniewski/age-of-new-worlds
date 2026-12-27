@@ -97,7 +97,7 @@ final class MapRouteReviewLayerComponent extends Component with HasVisibility {
     PlayerMapView player,
   ) {
     if (_matches(cache, review, player)) {
-      _markers.focus(review);
+      _markers.focus(cache, review);
       return;
     }
     clearLayer();

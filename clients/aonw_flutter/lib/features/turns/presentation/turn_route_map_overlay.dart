@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -15,6 +17,8 @@ import 'turn_route_alternative.dart';
 part 'turn_route_map_header.dart';
 part 'turn_route_map_pair.dart';
 part 'turn_route_map_stop.dart';
+part 'turn_route_timeline.dart';
+part 'turn_route_timeline_summary.dart';
 
 typedef RouteMapComparison = ({
   TurnRouteAlternative plan,
@@ -40,6 +44,7 @@ final class TurnRouteMapOverlay extends StatefulWidget {
     required this.onFrame,
     required this.onCycle,
     required this.onFocus,
+    required this.onSimulate,
     required this.onAdd,
     required this.comparison,
     super.key,
@@ -55,6 +60,7 @@ final class TurnRouteMapOverlay extends StatefulWidget {
   final RouteMapFrame onFrame;
   final ValueChanged<int>? onCycle;
   final void Function(int? turn, bool secondary) onFocus;
+  final ValueChanged<int?> onSimulate;
   final VoidCallback? onAdd;
   final RouteMapComparison? comparison;
 
@@ -81,7 +87,12 @@ final class _RouteMapOverlayState extends State<TurnRouteMapOverlay> {
     final bottom =
         viewport.size.height -
         footer.localToGlobal(Offset.zero, ancestor: viewport).dy;
-    final next = (widget.preview, viewport.size, top, bottom);
+    // Keep the user's pan and zoom as the cursor advances within one pair.
+    final preview = widget.preview;
+    final framing = preview.simulationTurn == null
+        ? preview
+        : preview.secondary!;
+    final next = (framing, viewport.size, top, bottom);
     if (_framed == next) return;
     _framed = next;
     widget.onFrame(widget.preview, top, bottom);
@@ -93,14 +104,16 @@ final class _RouteMapOverlayState extends State<TurnRouteMapOverlay> {
     final size = MediaQuery.sizeOf(context);
     final scaledWidth =
         size.width * 12 / MediaQuery.textScalerOf(context).scale(12);
+    final simulating = widget.preview.simulationTurn != null;
+    final cancel = simulating
+        ? () => widget.onSimulate(null)
+        : widget.onCompare;
     return MapGamepadRegion(
       priority: MapGamepadPriority.modal,
       section: MapHudSection.globalActions,
-      onCancel: widget.onCompare,
+      onCancel: cancel,
       child: CallbackShortcuts(
-        bindings: {
-          const SingleActivator(LogicalKeyboardKey.escape): widget.onCompare,
-        },
+        bindings: {const SingleActivator(LogicalKeyboardKey.escape): cancel},
         child: SafeArea(
           minimum: const EdgeInsets.all(8),
           child: Column(
@@ -108,13 +121,20 @@ final class _RouteMapOverlayState extends State<TurnRouteMapOverlay> {
             children: [
               _plate(
                 _headerKey,
-                _RouteMapHeader(widget),
-                size.height * (widget.comparison == null ? .28 : .34),
+                simulating ? _TimelineSummary(widget) : _RouteMapHeader(widget),
+                size.height *
+                    (simulating
+                        ? .38
+                        : widget.comparison == null
+                        ? .28
+                        : .34),
               ),
               _plate(
                 _footerKey,
-                _footer(context.aonwL10n, scaledWidth),
-                size.height * .42,
+                simulating
+                    ? _TimelineControls(widget.preview, widget.onSimulate)
+                    : _footer(context.aonwL10n, scaledWidth),
+                size.height * (simulating ? .36 : .42),
               ),
             ],
           ),
@@ -137,7 +157,8 @@ final class _RouteMapOverlayState extends State<TurnRouteMapOverlay> {
 
   Widget _footer(AonwLocalizations l10n, double width) {
     final singleRow = width >= 528;
-    final compare = width < 360 || (singleRow && width < 630)
+    final pair = widget.comparison != null;
+    final compare = pair || width < 360 || (singleRow && width < 630)
         ? IconButton(
             key: const ValueKey('turn-route-map-compare'),
             tooltip: l10n.routeMapBack,
@@ -160,6 +181,7 @@ final class _RouteMapOverlayState extends State<TurnRouteMapOverlay> {
         spacing: AonwSpacing.sm,
         children: [
           compare,
+          if (pair) _timelineButton(l10n, width),
           Expanded(child: _stops(l10n)),
           widget.confirm,
         ],
@@ -173,10 +195,35 @@ final class _RouteMapOverlayState extends State<TurnRouteMapOverlay> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             compare,
+            if (pair) _timelineButton(l10n, width),
             Flexible(child: widget.confirm),
           ],
         ),
       ],
+    );
+  }
+
+  Widget _timelineButton(AonwLocalizations l10n, double width) {
+    const key = ValueKey('turn-route-map-timeline');
+    final preview = widget.preview;
+    void open() => widget.onSimulate(preview.focusedTurn ?? preview.firstTurn);
+    if (width < 640 && (width < 410 || width >= 528)) {
+      return IconButton(
+        key: key,
+        tooltip: l10n.routeTimeline,
+        icon: const Icon(
+          Icons.timeline_rounded,
+          color: AonwColorTokens.brandLight,
+        ),
+        onPressed: open,
+      );
+    }
+    return AonwButton(
+      key: key,
+      label: l10n.routeTimeline,
+      icon: const Icon(Icons.timeline_rounded, size: 18),
+      variant: AonwButtonVariant.secondary,
+      onPressed: open,
     );
   }
 

@@ -59,7 +59,7 @@ extension _MapScreenRouteMap on _MapScreenState {
     final review = _turnReview;
     if (review is! _RouteReview || intent is! MapHexSelectIntent) return;
     final preview = review.preview;
-    if (preview == null) return;
+    if (preview == null || preview.simulationTurn != null) return;
     final active = intent.secondaryRoute ? preview.secondary : preview;
     if (active == null) return;
     for (final stop in active.stops) {

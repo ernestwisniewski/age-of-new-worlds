@@ -78,6 +78,9 @@ extension _RouteMapControls on _TurnRouteRiskDialogState {
         if (current()) widget.onPreview(null);
       },
       onFrame: widget.onFrame,
+      onSimulate: (turn) {
+        if (current()) widget.onPreview(preview.simulate(turn));
+      },
       onFocus: (turn, secondary) {
         if (current()) {
           widget.onPreview(preview.focus(turn, secondary: secondary));
