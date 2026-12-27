@@ -43,7 +43,9 @@ final class AonwWorld extends World implements FlameSceneSink {
       workerInfrastructureLayer,
       fogLayer,
       threatOverlayLayer,
+      routeReviewLayer,
       routeLayer,
+      routeReviewLayer.markers,
       TileMarkerStack([objectiveLayer, artifactLayer, cityLayer]),
       this.unitLayer,
       cityPlanningLayer,
@@ -59,6 +61,7 @@ final class AonwWorld extends World implements FlameSceneSink {
     ]);
   }
 
+  final routeReviewLayer = MapRouteReviewLayerComponent();
   final cityPlanningLayer = MapCityPlanningLayerComponent();
   CityPlanningView? _cityPlanning;
   MapDisplayOptions _displayOptions = const MapDisplayOptions();
@@ -189,11 +192,6 @@ final class AonwWorld extends World implements FlameSceneSink {
       actorPlayerId: snapshot.player.actorPlayerId,
     );
     _syncRoute(cache, snapshot);
-    threatOverlayLayer.applyThreats(
-      cache,
-      snapshot.interaction,
-      snapshot.player,
-    );
     objectiveLayer.applyMap(snapshot.map, cache, snapshot.player);
     cityLayer.applyPatch(patch, cache);
     artifactLayer.applyPatch(patch, cache);
@@ -208,14 +206,19 @@ final class AonwWorld extends World implements FlameSceneSink {
       snapshot.interaction,
       snapshot.player,
     );
-    selectionLayer.applySelection(
-      cache,
-      snapshot.interaction,
-      snapshot.player,
-      map: snapshot.map,
-    );
-    selectionLayer.applyCursor(cache, _cursor);
-    actionPaletteLayer.applyPalette(cache, snapshot.actionPalette);
+    if (snapshot.routeReview == null) {
+      selectionLayer.applySelection(
+        cache,
+        snapshot.interaction,
+        snapshot.player,
+        map: snapshot.map,
+      );
+      selectionLayer.applyCursor(cache, _cursor);
+      actionPaletteLayer.applyPalette(cache, snapshot.actionPalette);
+    } else {
+      selectionLayer.clearLayer();
+      actionPaletteLayer.clearLayer();
+    }
     hexSelectionPaletteLayer.clearLayer();
     eventFeedbackLayer.applySnapshot(
       snapshot,
@@ -227,6 +230,19 @@ final class AonwWorld extends World implements FlameSceneSink {
   }
 
   void _syncRoute(MapStaticRenderCache cache, MapRenderSnapshot snapshot) {
+    final review = snapshot.routeReview;
+    if (review != null) {
+      routeLayer.clearLayer();
+      threatOverlayLayer.clearLayer();
+      routeReviewLayer.applyReview(cache, review, snapshot.player);
+      return;
+    }
+    routeReviewLayer.clearLayer();
+    threatOverlayLayer.applyThreats(
+      cache,
+      snapshot.interaction,
+      snapshot.player,
+    );
     final route = snapshot.interaction.currentRouteFor(snapshot.player);
     if (snapshot.interaction.attackTargeting != null ||
         (snapshot.interaction.route != null && route == null)) {
@@ -260,7 +276,9 @@ final class AonwWorld extends World implements FlameSceneSink {
     if (_cursor == coordinate) return;
     _cursor = coordinate;
     final cache = _staticCache;
-    if (cache != null) selectionLayer.applyCursor(cache, coordinate);
+    if (cache != null && _scene?.routeReview == null) {
+      selectionLayer.applyCursor(cache, coordinate);
+    }
   }
 
   @override
@@ -284,6 +302,7 @@ final class AonwWorld extends World implements FlameSceneSink {
     fogLayer.clearLayer();
     cloudLayer.clearLayer();
     routeLayer.clearLayer();
+    routeReviewLayer.clearLayer();
     threatOverlayLayer.clearLayer();
     objectiveLayer.clearLayer();
     cityLayer.clearLayer();

@@ -7,6 +7,8 @@ import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/empire_overview_view.dart';
+import 'empire_commitment_list.dart';
+import 'empire_commitments.dart';
 import 'empire_comparison_bar.dart';
 import 'empire_economy.dart';
 import 'empire_entity_groups.dart';
@@ -87,6 +89,7 @@ final class EmpireBrowser extends StatefulWidget {
     this.memory,
     this.onProduction,
     this.onResearch,
+    this.onContact,
     this.stabilityActions,
     super.key,
   });
@@ -99,6 +102,7 @@ final class EmpireBrowser extends StatefulWidget {
   final ValueChanged<String> onCity;
   final ValueChanged<String>? onProduction;
   final VoidCallback? onResearch;
+  final ValueChanged<String>? onContact;
   final EmpireStabilityActions? stabilityActions;
 
   @override
@@ -109,12 +113,14 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
   late final EmpireBrowserMemory _memory;
   late final TextEditingController _search;
   late final ScrollController _scroll;
+  late EmpireCommitments _commitments;
 
   @override
   void initState() {
     super.initState();
     _memory = widget.memory ?? EmpireBrowserMemory();
-    _memory._revalidate(widget.view, widget.player);
+    _commitments = EmpireCommitments.forPlayer(widget.player, widget.view);
+    _memory._revalidate(widget.view, widget.player, _commitments);
     _search = TextEditingController(text: _memory._query)
       ..addListener(() => _memory._query = _search.text);
     _scroll =
@@ -124,6 +130,19 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
         )..addListener(
           () => _memory._offset = _scroll.offset > 0 ? _scroll.offset : 0,
         );
+  }
+
+  @override
+  void didUpdateWidget(EmpireBrowser oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.player != oldWidget.player || widget.view != oldWidget.view) {
+      _commitments = EmpireCommitments.forPlayer(widget.player, widget.view);
+      if (_memory._checkCommitments(_commitments)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _scroll.hasClients) _scroll.jumpTo(0);
+        });
+      }
+    }
   }
 
   @override
@@ -147,6 +166,7 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
           _EmpireShortcuts(
             view: view,
             stability: widget.player.economy.forecast.stability.effectiveNet,
+            commitments: _commitments.count,
             active: _memory._filter,
             onSelect: _select,
           ),
@@ -169,6 +189,15 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
             )
           else if (_memory._filter == _Filter.units)
             ..._unitList(context)
+          else if (_memory._filter == _Filter.commitments)
+            ...empireCommitmentItems(
+              context,
+              report: _commitments,
+              player: widget.player,
+              movementUnitsPerPoint: view.movementUnitsPerPoint,
+              onUnit: widget.onUnit,
+              onContact: widget.onContact,
+            )
           else if (_memory._filter == _Filter.exposure)
             ..._exposedTargets(context)
           else
@@ -188,6 +217,7 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
     }
     return [
       _Priorities(
+        withdrawals: _commitments.withdrawals,
         view: widget.view,
         player: widget.player,
         onResearch: widget.onResearch,

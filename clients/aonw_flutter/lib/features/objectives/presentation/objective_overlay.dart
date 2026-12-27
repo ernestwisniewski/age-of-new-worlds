@@ -40,6 +40,7 @@ final class ObjectiveOverlay extends StatelessWidget {
   factory ObjectiveOverlay.forPlayer({
     required PlayerMapView player,
     required List<MapObjectiveView> objectives,
+    required int mapTileCount,
     required ResearchOptionsView? research,
     required bool open,
     required ValueChanged<bool>? onOpenChanged,
@@ -48,6 +49,7 @@ final class ObjectiveOverlay extends StatelessWidget {
     active: activeObjectives(
       player: player,
       sites: objectives,
+      mapTileCount: mapTileCount,
       research: research,
     ),
     objectives: objectives,

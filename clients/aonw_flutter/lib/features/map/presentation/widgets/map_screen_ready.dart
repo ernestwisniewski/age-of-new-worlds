@@ -1,8 +1,31 @@
 part of 'map_screen.dart';
 
+extension _MapScreenHud on _MapScreenState {
+  Widget _hudFrame(BuildContext context, Widget child) {
+    final hasMenu =
+        widget.onReturnToMenu != null && !widget.controller.readOnly;
+    final guide = widget.controller.firstTurnGuide;
+    return AonwHudFrame(
+      hasMenu: hasMenu,
+      hideSideActions: switch (widget.controller.state) {
+        GameSessionReady(:final interaction) =>
+          interaction.city?.founderUnitId != null,
+        _ => false,
+      },
+      hasGuide: guide != null,
+      hasHintMenu:
+          hasMenu &&
+          guide?.loaded == true &&
+          ClientSettingsScope.maybeControllerOf(context)?.isLoaded == true,
+      child: child,
+    );
+  }
+}
+
 final class _ReadyMap extends StatelessWidget {
   const _ReadyMap({
     required this.empireNavigation,
+    required this.turnReview,
     required this.scene,
     required this.inspection,
     required this.interaction,
@@ -27,12 +50,15 @@ final class _ReadyMap extends StatelessWidget {
     required this.flameGame,
     required this.flameGeneration,
     required this.flameFocusNode,
+    required this.withdrawalFocus,
+    required this.onFocusWithdrawal,
     required this.gamepadNavigation,
     required this.onRetryFlame,
     required this.onSelectHexPaletteIntent,
   });
 
   final MapScene scene;
+  final Widget? turnReview;
   final MapEmpireNavigation empireNavigation;
   final HexInspectionState? inspection;
   final MapInteractionState interaction;
@@ -57,6 +83,8 @@ final class _ReadyMap extends StatelessWidget {
   final AonwFlameGame flameGame;
   final int flameGeneration;
   final FocusNode flameFocusNode;
+  final FocusNode withdrawalFocus;
+  final void Function(MapHexCoordinate, bool) onFocusWithdrawal;
   final MapGamepadNavigation gamepadNavigation;
   final VoidCallback onRetryFlame;
   final ValueChanged<MapHexSelectionPaletteIntent> onSelectHexPaletteIntent;
@@ -84,6 +112,7 @@ final class _ReadyMap extends StatelessWidget {
     children: [
       _notices(context),
       if (_productionOpen) _production(),
+      if (turnReview case final review?) Positioned.fill(child: review),
       Positioned.fill(
         child: LocalHandoffOverlay(
           state: localHandoff,
@@ -157,26 +186,28 @@ final class _ReadyMap extends StatelessWidget {
     ),
   );
 
+  bool get _previewingRoute =>
+      turnReview is TurnRouteRiskDialog &&
+      (turnReview as TurnRouteRiskDialog).mapPreview != null;
+
+  bool get _covered => _blocksGameplay || _productionOpen || turnReview != null;
+
   Widget _notices(BuildContext context) => DiplomacyNoticeHost(
     player: scene.player,
     session: controller,
     state: diplomacy,
     enabled: !controller.readOnly,
     blocked:
-        _blocksGameplay ||
-        _productionOpen ||
+        _covered ||
         !interactionEnabled ||
         localAiTurn.blocksGameplay ||
         controller.networkConnection.blocksGameplay,
     onAction: controller.executeDiplomacyAction,
     child: ExcludeFocus(
-      excluding: _blocksGameplay || _productionOpen,
+      excluding: _covered,
       child: ExcludeSemantics(
-        excluding: _blocksGameplay || _productionOpen,
-        child: TooltipVisibility(
-          visible: !_blocksGameplay && !_productionOpen,
-          child: _gameplay(context),
-        ),
+        excluding: _covered,
+        child: TooltipVisibility(visible: !_covered, child: _gameplay(context)),
       ),
     ),
   );
@@ -191,39 +222,44 @@ final class _ReadyMap extends StatelessWidget {
           onInput: onInput,
           onTurnShortcut: onTurnShortcut,
           canPan: canPanKeyboard,
+          cameraOnly: _previewingRoute,
           game: flameGame,
           generation: flameGeneration,
           focusNode: flameFocusNode,
           onRetry: onRetryFlame,
         ),
       ),
-      if (!AonwHudFrame.reservesMenu(context))
-        const Positioned.fill(child: AonwHudMapVignette()),
-      const Positioned.fill(child: AonwHudTopFade()),
-      if (!controller.readOnly && !_blocksGameplay && !localAiTurn.inFlight)
-        TurnBanner(
-          key: ObjectKey(
-            controller.clientSessionIdentity?.instance ?? controller,
-          ),
-          presentation: turnPresentations.active,
-          superseded: turnPresentations.pending.isNotEmpty,
-          onFinished: controller.completeTurnPresentation,
-        ),
-      if (interaction.city?.founderUnitId == null) ..._mapActions(context),
-      if (!_turnProductionOpen && !_turnResearchOpen)
-        Positioned.fill(
-          key: const ValueKey('map-bottom-dock-layer'),
-          child: _bottomDock(),
-        ),
-      ..._featureOverlays(context),
-      if (inspection case final value? when interactionEnabled)
-        _inspection(value),
+      if (!_previewingRoute) ..._mapHud(context),
       NetworkGameStatusOverlay(
         connection: controller.networkConnection,
         onReconnect: controller.reconnectNetworkMatch,
       ),
     ],
   );
+
+  List<Widget> _mapHud(BuildContext context) => [
+    if (!AonwHudFrame.reservesMenu(context))
+      const Positioned.fill(child: AonwHudMapVignette()),
+    const Positioned.fill(child: AonwHudTopFade()),
+    if (!controller.readOnly && !_blocksGameplay && !localAiTurn.inFlight)
+      TurnBanner(
+        key: ObjectKey(
+          controller.clientSessionIdentity?.instance ?? controller,
+        ),
+        presentation: turnPresentations.active,
+        superseded: turnPresentations.pending.isNotEmpty,
+        onFinished: controller.completeTurnPresentation,
+      ),
+    if (interaction.city?.founderUnitId == null) ..._mapActions(context),
+    if (!_turnProductionOpen && !_turnResearchOpen)
+      Positioned.fill(
+        key: const ValueKey('map-bottom-dock-layer'),
+        child: _bottomDock(),
+      ),
+    ..._featureOverlays(context),
+    if (inspection case final value? when interactionEnabled)
+      _inspection(value),
+  ];
 
   Widget _inspection(HexInspectionState value) {
     if (value case UnitInspectionReady(:final unit)
@@ -257,16 +293,7 @@ final class _ReadyMap extends StatelessWidget {
           menu: _hasOptionsMenu ? _menu : null,
           optionsBuilder: _hasOptionsMenu ? _options : null,
           onFocus: flameGame.mapCamera.centerOnHex,
-          onFocusUnit: (unit) {
-            // Stacked units can have distinct offsets from their city's center.
-            final marker = flameGame.world.unitLayer.componentForUnit(unit.id);
-            if (marker == null) {
-              flameGame.mapCamera.centerOnHex(unit.coordinate);
-              return;
-            }
-            final point = marker.visualCenter;
-            flameGame.mapCamera.smoothCenterOnWorld((x: point.dx, y: point.dy));
-          },
+          onFocusUnit: (unit) => _focusUnitMarker(flameGame, controller, unit),
           onSelectTurnAction: onSelectTurnAction,
           blocked: !interactionEnabled,
           scene: scene,

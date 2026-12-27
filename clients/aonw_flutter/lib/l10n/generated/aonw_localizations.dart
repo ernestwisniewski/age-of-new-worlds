@@ -1600,6 +1600,120 @@ abstract class AonwLocalizations {
   /// **'Unit {unitId}'**
   String unitLabel(String unitId);
 
+  /// No description provided for @withdrawalTileCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal tiles · {count}'**
+  String withdrawalTileCount(int count);
+
+  /// No description provided for @withdrawalTilePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal tile · {index}/{count}'**
+  String withdrawalTilePosition(int index, int count);
+
+  /// No description provided for @withdrawalPreviewFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview the lowest-cost withdrawal route'**
+  String get withdrawalPreviewFirst;
+
+  /// No description provided for @withdrawalPreviewNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview the next withdrawal route'**
+  String get withdrawalPreviewNext;
+
+  /// No description provided for @withdrawalPreviewFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Center the map on the withdrawal tile'**
+  String get withdrawalPreviewFocus;
+
+  /// No description provided for @withdrawalNoTile.
+  ///
+  /// In en, this message translates to:
+  /// **'No withdrawal tile this turn'**
+  String get withdrawalNoTile;
+
+  /// No description provided for @withdrawalBlockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason, select, noVisibleMove{No free, visible tile in reach} promise{Tiles too close to cities covered by promises} threat{All tiles are in range of visible enemies} mixed{Tiles are too close to cities or in enemy range} other{No safe tile in reach}}'**
+  String withdrawalBlockReason(String reason);
+
+  /// No description provided for @withdrawalFindRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a longer route'**
+  String get withdrawalFindRoute;
+
+  /// No description provided for @withdrawalFindingRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking routes…'**
+  String get withdrawalFindingRoute;
+
+  /// No description provided for @withdrawalNoRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'No route found to nearby visible tiles'**
+  String get withdrawalNoRoute;
+
+  /// No description provided for @withdrawalRouteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check routes. Try again.'**
+  String get withdrawalRouteFailed;
+
+  /// No description provided for @withdrawalPlanRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'{level, select, low{Suggested route · low risk} tight{Suggested route · tight deadline} high{Suggested route · high risk} other{Suggested route}}'**
+  String withdrawalPlanRisk(String level);
+
+  /// No description provided for @withdrawalPlanTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'{city} · leave the area on turn {exitTurn} · due on turn {due}'**
+  String withdrawalPlanTiming(String city, int exitTurn, int due);
+
+  /// No description provided for @withdrawalPlanThreat.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop in enemy range on turn {turn}'**
+  String withdrawalPlanThreat(int turn);
+
+  /// No description provided for @withdrawalPlanHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Compares up to eight nearby destinations. The risk of breaking a promise depends on planned stops and visible cities. Conditions can change before arrival.'**
+  String get withdrawalPlanHelp;
+
+  /// No description provided for @withdrawalTileHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for tiles within reach this turn, outside visible enemy range and more than 2 tiles from visible cities covered by your promises.'**
+  String get withdrawalTileHelp;
+
+  /// No description provided for @routeWithdrawalDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination near {city}'**
+  String routeWithdrawalDestination(String city);
+
+  /// No description provided for @routeWithdrawalStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop near {city} on turn {stop}'**
+  String routeWithdrawalStop(String city, int stop);
+
+  /// No description provided for @routeWithdrawalDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'From turn {turn} onward, stay more than 2 tiles away.'**
+  String routeWithdrawalDistance(int turn);
+
   /// No description provided for @routeSummary.
   ///
   /// In en, this message translates to:
@@ -3721,11 +3835,47 @@ abstract class AonwLocalizations {
   /// **'Created: turn {created} · Expires: turn {expires}'**
   String diplomacyPeriod(int created, int expires);
 
-  /// No description provided for @diplomacyPayment.
+  /// No description provided for @diplomacyDirectory.
   ///
   /// In en, this message translates to:
-  /// **'Gold payment: {gold}'**
-  String diplomacyPayment(int gold);
+  /// **'{key, select, contacts{Contacts} replies{Needs reply} wars{At war} treaties{Treaties} trade{Trade deals} search{Find a contact} clear{Clear search} empty{No matching contacts} back{Back to negotiations} due{Replies due} next{First expiry} free{No gold payment} other{}}'**
+  String diplomacyDirectory(String key);
+
+  /// No description provided for @diplomacyReview.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, war{War ends trade and clears proposals and messages between you. Mutual contacts may turn against you.} gift{The gold transfers immediately.} friendship{If accepted, relations become friendly.} truce{If accepted, a temporary truce begins and you pay the offered gold.} message{The other player can reply. Their response may change relations.} needConflict{A truce requires hostility or war.} needPeace{Friendship requires neutral or hostile relations or a truce.} other{}}'**
+  String diplomacyReview(String key);
+
+  /// No description provided for @diplomacyConfirmWar.
+  ///
+  /// In en, this message translates to:
+  /// **'Declare war on {name}?'**
+  String diplomacyConfirmWar(String name);
+
+  /// No description provided for @diplomacyReceiveGold.
+  ///
+  /// In en, this message translates to:
+  /// **'You receive {gold} gold if you accept.'**
+  String diplomacyReceiveGold(int gold);
+
+  /// No description provided for @diplomacyPayGold.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay {gold} gold if they accept.'**
+  String diplomacyPayGold(int gold);
+
+  /// No description provided for @diplomacyNeutralReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral'**
+  String get diplomacyNeutralReply;
+
+  /// No description provided for @diplomacyReplyEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, truce{A temporary truce begins. Both sides cancel planned attacks against each other.} friendship{Relations become friendly. Both sides cancel planned attacks against each other.} decline{Relations worsen. No gold changes hands.} conciliatory{Relations improve markedly.} neutral{Relations improve slightly.} evasive{Relations worsen.} aggressive{Relations worsen sharply.} withdrawal{A conciliatory reply promises to keep all your units more than 2 tiles from their cities. Breaking the promise harms relations.} later{You can reply in Diplomacy until the deadline.} other{}}'**
+  String diplomacyReplyEffect(String key);
 
   /// No description provided for @diplomacyTradeTerms.
   ///
@@ -3804,6 +3954,522 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'Show fewer'**
   String get empireFewerPriorities;
+
+  /// No description provided for @empireCommitments.
+  ///
+  /// In en, this message translates to:
+  /// **'Commitments'**
+  String get empireCommitments;
+
+  /// No description provided for @saferRouteFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a safer route'**
+  String get saferRouteFind;
+
+  /// No description provided for @saferRouteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare routes'**
+  String get saferRouteTitle;
+
+  /// No description provided for @saferRouteCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current order'**
+  String get saferRouteCurrent;
+
+  /// No description provided for @saferRouteProposed.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed route'**
+  String get saferRouteProposed;
+
+  /// No description provided for @saferRouteChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The destination will change. The unit will stop at the new destination.'**
+  String get saferRouteChanged;
+
+  /// No description provided for @saferRouteSame.
+  ///
+  /// In en, this message translates to:
+  /// **'The route will change, but the destination stays the same.'**
+  String get saferRouteSame;
+
+  /// No description provided for @saferRouteTrade.
+  ///
+  /// In en, this message translates to:
+  /// **'The trade route will serve a different city.'**
+  String get saferRouteTrade;
+
+  /// No description provided for @saferRouteLower.
+  ///
+  /// In en, this message translates to:
+  /// **'No known risks at planned stops'**
+  String get saferRouteLower;
+
+  /// No description provided for @saferRouteNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No safer route found among nearby visible tiles. Your order is unchanged.'**
+  String get saferRouteNone;
+
+  /// No description provided for @saferRouteMerchantNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No safe direct journey to another city is available. The merchant’s order is unchanged.'**
+  String get saferRouteMerchantNone;
+
+  /// No description provided for @saferRouteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Change order'**
+  String get saferRouteConfirm;
+
+  /// No description provided for @saferRouteBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get saferRouteBack;
+
+  /// No description provided for @saferRouteInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare the remaining travel time and movement cost. The assessment covers visible threats and active promises.'**
+  String get saferRouteInfo;
+
+  /// No description provided for @saferRouteChangeTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Change destination'**
+  String get saferRouteChangeTarget;
+
+  /// No description provided for @saferRouteMapKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Current and proposed destinations'**
+  String get saferRouteMapKey;
+
+  /// No description provided for @routePrioritySafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety'**
+  String get routePrioritySafety;
+
+  /// No description provided for @routePrioritySpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get routePrioritySpeed;
+
+  /// No description provided for @routePriorityCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement cost'**
+  String get routePriorityCost;
+
+  /// No description provided for @routePriorityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get routePriorityLabel;
+
+  /// No description provided for @routePriorityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety favors routes with fewer stops in or next to withdrawal zones or just outside enemy range.'**
+  String get routePriorityHint;
+
+  /// No description provided for @routeNearDanger.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops near danger · {count}'**
+  String routeNearDanger(int count);
+
+  /// No description provided for @routeTargetDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiles from original destination · {count}'**
+  String routeTargetDistance(int count);
+
+  /// No description provided for @routeSameTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Same destination'**
+  String get routeSameTarget;
+
+  /// No description provided for @routeSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected route {number}'**
+  String routeSelected(int number);
+
+  /// No description provided for @routeRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get routeRecommended;
+
+  /// No description provided for @routeAlternatives.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternatives · {count}'**
+  String routeAlternatives(int count);
+
+  /// No description provided for @routeShowMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview on map'**
+  String get routeShowMap;
+
+  /// No description provided for @routeMapAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add route'**
+  String get routeMapAdd;
+
+  /// No description provided for @routeMapRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove second route'**
+  String get routeMapRemove;
+
+  /// No description provided for @routeMapSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Select route {number}'**
+  String routeMapSwap(int number);
+
+  /// No description provided for @routeMapNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Route {number}'**
+  String routeMapNumber(int number);
+
+  /// No description provided for @routeMapShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared segment'**
+  String get routeMapShared;
+
+  /// No description provided for @routeMapEqual.
+  ///
+  /// In en, this message translates to:
+  /// **'Same time'**
+  String get routeMapEqual;
+
+  /// No description provided for @routeMapClear.
+  ///
+  /// In en, this message translates to:
+  /// **'No known danger'**
+  String get routeMapClear;
+
+  /// No description provided for @routeMapNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Near danger'**
+  String get routeMapNearby;
+
+  /// No description provided for @routeMapBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both routes'**
+  String get routeMapBoth;
+
+  /// No description provided for @routeMapNextComparison.
+  ///
+  /// In en, this message translates to:
+  /// **'Next comparison route'**
+  String get routeMapNextComparison;
+
+  /// No description provided for @routeMapPreviousComparison.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous comparison route'**
+  String get routeMapPreviousComparison;
+
+  /// No description provided for @routeMapBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get routeMapBack;
+
+  /// No description provided for @routeMapThreat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enemy range'**
+  String get routeMapThreat;
+
+  /// No description provided for @routeMapWithdrawal.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal zone'**
+  String get routeMapWithdrawal;
+
+  /// No description provided for @routeMapAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Entire route'**
+  String get routeMapAll;
+
+  /// No description provided for @routeMapStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop {number} of {total}'**
+  String routeMapStop(int number, int total);
+
+  /// No description provided for @routeMapNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next stop'**
+  String get routeMapNext;
+
+  /// No description provided for @routeMapPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous stop'**
+  String get routeMapPrevious;
+
+  /// No description provided for @routeMapNextRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Next route'**
+  String get routeMapNextRoute;
+
+  /// No description provided for @routeMapPreviousRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous route'**
+  String get routeMapPreviousRoute;
+
+  /// No description provided for @routeMapMerchant.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the destination is known.'**
+  String get routeMapMerchant;
+
+  /// No description provided for @routeMapTurns.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers indicate arrival turns.'**
+  String get routeMapTurns;
+
+  /// No description provided for @routeMapDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get routeMapDestination;
+
+  /// No description provided for @routeTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get routeTimeline;
+
+  /// No description provided for @routeTimelineEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Key events'**
+  String get routeTimelineEvents;
+
+  /// No description provided for @routeTimelineDanger.
+  ///
+  /// In en, this message translates to:
+  /// **'First danger'**
+  String get routeTimelineDanger;
+
+  /// No description provided for @routeTimelineClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear of danger'**
+  String get routeTimelineClear;
+
+  /// No description provided for @routeTimelineDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal deadline'**
+  String get routeTimelineDeadline;
+
+  /// No description provided for @routeTimelineArrival.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrival'**
+  String get routeTimelineArrival;
+
+  /// No description provided for @routeTimelineDeparture.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaving the withdrawal zone'**
+  String get routeTimelineDeparture;
+
+  /// No description provided for @routeTimelinePast.
+  ///
+  /// In en, this message translates to:
+  /// **'Past turn'**
+  String get routeTimelinePast;
+
+  /// No description provided for @routeTimelinePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play simulation'**
+  String get routeTimelinePlay;
+
+  /// No description provided for @routeTimelinePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause simulation'**
+  String get routeTimelinePause;
+
+  /// No description provided for @routeTimelineRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay simulation'**
+  String get routeTimelineRestart;
+
+  /// No description provided for @routeTimelineNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next turn'**
+  String get routeTimelineNext;
+
+  /// No description provided for @routeTimelinePrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous turn'**
+  String get routeTimelinePrevious;
+
+  /// No description provided for @routeTimelineBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to routes'**
+  String get routeTimelineBack;
+
+  /// No description provided for @routeTimelineTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'End of turn {turn}'**
+  String routeTimelineTurn(int turn);
+
+  /// No description provided for @routeTimelineExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear of danger on turn {turn}'**
+  String routeTimelineExit(int turn);
+
+  /// No description provided for @routeTimelineAvoided.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoids the withdrawal zone'**
+  String get routeTimelineAvoided;
+
+  /// No description provided for @routeTimelineOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside known danger'**
+  String get routeTimelineOutside;
+
+  /// No description provided for @routeTimelineMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'Buffer · {duration}'**
+  String routeTimelineMargin(String duration);
+
+  /// No description provided for @routeTimelineTight.
+  ///
+  /// In en, this message translates to:
+  /// **'No time to spare'**
+  String get routeTimelineTight;
+
+  /// No description provided for @routeTimelineLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late by {duration}'**
+  String routeTimelineLate(String duration);
+
+  /// No description provided for @routeTimelineDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{city} · due on turn {turn}'**
+  String routeTimelineDue(String city, int turn);
+
+  /// No description provided for @routeTimelinePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile ({col}, {row})'**
+  String routeTimelinePosition(int col, int row);
+
+  /// No description provided for @turnRouteRiskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Routes at risk'**
+  String get turnRouteRiskTitle;
+
+  /// No description provided for @turnRouteRiskHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A planned stop could put a unit in enemy range or break a withdrawal promise. Select a unit to review its route on the map.'**
+  String get turnRouteRiskHelp;
+
+  /// No description provided for @turnRouteRiskStop.
+  ///
+  /// In en, this message translates to:
+  /// **'{city} · planned stop on turn {turn} · withdrawal due on turn {due}'**
+  String turnRouteRiskStop(String city, int turn, int due);
+
+  /// No description provided for @turnRouteRiskDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'{city} · destination on turn {turn} · withdrawal due on turn {due}'**
+  String turnRouteRiskDestination(String city, int turn, int due);
+
+  /// No description provided for @endTurnWithdrawalHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep units more than 2 tiles from these cities to avoid harming relations. Select a unit to locate it on the map.'**
+  String get endTurnWithdrawalHelp;
+
+  /// No description provided for @endTurnAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'End turn anyway'**
+  String get endTurnAnyway;
+
+  /// No description provided for @endTurnPlannedStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned stop'**
+  String get endTurnPlannedStop;
+
+  /// No description provided for @empireWithdrawalRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Promise at risk'**
+  String get empireWithdrawalRisk;
+
+  /// No description provided for @empireWithdrawalRule.
+  ///
+  /// In en, this message translates to:
+  /// **'From the due turn onward, keep all units more than 2 tiles from the other party’s cities. Warnings cover visible cities only.'**
+  String get empireWithdrawalRule;
+
+  /// No description provided for @empireWithdrawalClear.
+  ///
+  /// In en, this message translates to:
+  /// **'No units near visible cities covered by a promise.'**
+  String get empireWithdrawalClear;
+
+  /// No description provided for @empirePromiseActive.
+  ///
+  /// In en, this message translates to:
+  /// **'In force'**
+  String get empirePromiseActive;
+
+  /// No description provided for @empireByPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'By partner'**
+  String get empireByPartner;
 
   /// No description provided for @empireExposure.
   ///
@@ -5055,19 +5721,19 @@ abstract class AonwLocalizations {
   /// No description provided for @objectiveSecureMapObjectiveHint.
   ///
   /// In en, this message translates to:
-  /// **'Keep a unit or city influence on the objective until the hold completes.'**
+  /// **'Keep a unit on this tile or control it with a city for the required number of turns.'**
   String get objectiveSecureMapObjectiveHint;
 
   /// No description provided for @objectiveBreakMapObjectiveHoldTitle.
   ///
   /// In en, this message translates to:
-  /// **'Break the rival objective'**
+  /// **'Interrupt rival control'**
   String get objectiveBreakMapObjectiveHoldTitle;
 
   /// No description provided for @objectiveBreakMapObjectiveHoldHint.
   ///
   /// In en, this message translates to:
-  /// **'A rival is holding a map objective. Contest the triangle marker before the hold completes.'**
+  /// **'Move onto the marked tile before your rival claims the reward.'**
   String get objectiveBreakMapObjectiveHoldHint;
 
   /// No description provided for @helpPopupsTitle.

@@ -28,16 +28,62 @@ void main() {
       );
       expect(inbox.current, isNull);
       expect(inbox.minimized, isFalse);
-      // Current turn is deliberately after the visible expiry. The client copies
-      // the authoritative availability flag instead of implementing the rule.
-      inbox.observe(
-        _player(revision: 3, turn: 50),
-        session: session,
-        enabled: true,
-      );
+      inbox.observe(_player(revision: 3), session: session, enabled: true);
       expect(inbox.current!.key, ('message', 'message-1'));
     },
   );
+  test(
+    'minimized requests disappear at expiry even with stale availability',
+    () {
+      final inbox = DiplomacyNoticeInbox();
+      final session = Object();
+      inbox.observe(_player(), session: session, enabled: true);
+      expect(inbox.count, 2);
+      inbox.minimized = true;
+      for (final turn in [8, 50]) {
+        inbox.observe(
+          _player(revision: turn, turn: turn),
+          session: session,
+          enabled: true,
+        );
+        expect(inbox.count, 0);
+        expect(inbox.minimized, isFalse);
+      }
+    },
+  );
+  test('the earliest reply is first even when it is a message', () {
+    final inbox = DiplomacyNoticeInbox();
+    final session = Object();
+    inbox.observe(
+      _player(messageExpiry: 7, turn: 6),
+      session: session,
+      enabled: true,
+    );
+    expect(inbox.current!.key, ('message', 'message-1'));
+    inbox.minimized = true;
+    inbox.observe(
+      _player(messageExpiry: 7, turn: 7),
+      session: session,
+      enabled: true,
+    );
+    expect(inbox.count, 1);
+    expect(inbox.current!.key, ('proposal', 'proposal-1'));
+    expect(inbox.minimized, isFalse);
+  });
+  test('an unknown turn keeps recipient and response checks in force', () {
+    final view = testDiplomacyView();
+    final proposal = view.proposals.single;
+    final message = view.messages.single;
+    expect(proposal.canReply('player-1', null), isTrue);
+    expect(message.canReply('player-1', null), isTrue);
+    expect(proposal.canReply('player-2', null), isFalse);
+    expect(message.canReply('player-2', null), isFalse);
+    final answered = _player(response: DiplomaticMessageResponseView.neutral);
+    expect(
+      answered.diplomacy.messages.single.canReply('player-1', null),
+      isFalse,
+    );
+  });
   test(
     'recipient, session, rewind and read-only boundaries reset notifications',
     () {
@@ -72,7 +118,9 @@ PlayerMapView _player({
   String actor = 'player-1',
   int revision = 0,
   int turn = 7,
+  int? messageExpiry,
   bool available = true,
+  DiplomaticMessageResponseView? response,
 }) {
   final source = testDiplomacyView();
   final message = source.messages.single;
@@ -94,12 +142,12 @@ PlayerMapView _player({
           topic: message.topic,
           category: message.category,
           createdTurn: message.createdTurn,
-          expiresOnTurn: message.expiresOnTurn,
-          response: null,
+          expiresOnTurn: messageExpiry ?? message.expiresOnTurn,
+          response: response,
           awaitingResponse: available,
-          respondedTurn: null,
+          respondedTurn: response == null ? null : turn,
           relationScoreDelta: 0,
-          relationScoreAfter: null,
+          relationScoreAfter: response == null ? null : 12,
           promiseDueTurn: null,
           promiseBroken: false,
         ),

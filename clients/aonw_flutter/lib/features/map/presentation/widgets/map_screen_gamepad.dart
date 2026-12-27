@@ -86,10 +86,11 @@ extension _MapScreenGamepad on _MapScreenState {
 
   bool get _sessionOverlayBlocksInput {
     final state = widget.controller.state;
-    return state is GameSessionReady &&
-        (state.localHandoff.blocksGameplay ||
-            (!widget.controller.readOnly &&
-                state.recipient.turnView.outcome.isTerminal));
+    return _turnReview != null ||
+        state is GameSessionReady &&
+            (state.localHandoff.blocksGameplay ||
+                (!widget.controller.readOnly &&
+                    state.recipient.turnView.outcome.isTerminal));
   }
 
   bool _routeBlockingFrame(MapGamepadFrame frame) {
@@ -138,6 +139,7 @@ extension _MapScreenTurnInput on _MapScreenState {
         (frame.primaryActionPressed || !_merchantTurnChoiceOpen);
     unawaited(
       controller.navigateTurnActions(
+        onEndTurn: _requestManualEnd,
         step: frame.primaryActionPressed || frame.focusNextPressed ? 1 : -1,
         endWhenEmpty: frame.primaryActionPressed,
         inputAvailable: available,

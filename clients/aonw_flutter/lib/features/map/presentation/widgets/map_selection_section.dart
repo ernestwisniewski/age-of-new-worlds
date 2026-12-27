@@ -104,24 +104,43 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
     if (command != null && _compactCollapsed) {
       return _collapsed(command);
     }
-    final gap = MapBottomDockLayout.isShortLandscape(context) ? 4.0 : 8.0;
+    final short = MapBottomDockLayout.isShortLandscape(context);
+    final gap = short ? 4.0 : 8.0;
+    final scrollHeader = _scrollHeader(expanded, short, command);
+    final header = _context(expanded, command);
     return Column(
       key: const ValueKey('map-selection-panel'),
       mainAxisSize: MainAxisSize.min,
       children: [
         if (!expanded && _showHint) widget.hint!,
-        if (expanded) ...[Flexible(child: _details()), SizedBox(height: gap)],
-        if (widget.toolbar case final toolbar?) ...[
-          toolbar,
+        if (expanded) ...[
+          Flexible(child: _details(footer: scrollHeader ? header : null)),
           SizedBox(height: gap),
         ],
-        if (widget.actions case final actions?) ...[
-          _decisionActions(actions),
-          SizedBox(height: gap),
-        ],
-        _context(expanded, command),
+        ..._pinnedControls(gap),
+        if (!scrollHeader) header,
       ],
     );
+  }
+
+  List<Widget> _pinnedControls(double gap) => [
+    if (widget.toolbar case final toolbar?) ...[toolbar, SizedBox(height: gap)],
+    if (widget.actions case final actions?) ...[
+      _decisionActions(actions),
+      SizedBox(height: gap),
+    ],
+  ];
+
+  // Large text moves the turn command onto its own row. In short landscape
+  // leave the toolbar or confirmation pinned and let the header scroll with
+  // the details so the first control in the details remains reachable.
+  bool _scrollHeader(bool expanded, bool short, Widget? command) {
+    if (!expanded || !short || command != null || widget.headerAction != null) {
+      return false;
+    }
+    if (widget.actions != null) return widget.toolbar == null;
+    return widget.toolbar != null &&
+        MediaQuery.textScalerOf(context).scale(13) > 19.5;
   }
 
   Widget _selectionCard(bool joined) {
@@ -147,7 +166,7 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 8,
                 children: [
-                  if (!widget.founding) _context(expanded, null),
+                  if (!widget.founding) _cardHeader(expanded),
                   ?_cardBody(expanded),
                   if (!widget.founding) ?widget.toolbar,
                   if (widget.actions case final actions?)
@@ -158,6 +177,29 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _cardHeader(bool expanded) {
+    final header = _context(expanded, null);
+    if (!expanded ||
+        AonwHudFrame.hidesSideActions(context) ||
+        MediaQuery.textScalerOf(context).scale(13) <= 19.5) {
+      return header;
+    }
+    // With enlarged text the top of an expanded card can reach the side
+    // rail. Credit the space already left by the centered card.
+    final width =
+        MediaQuery.sizeOf(context).width -
+        MediaQuery.paddingOf(context).horizontal;
+    final margin = (width - MapBottomDockLayout.cardMaxWidth) / 2;
+    final inset = AonwHudSideMenuLayout.railExtent + AonwMapStyle.inset;
+    if (margin >= inset) return header;
+    return Padding(
+      padding: EdgeInsets.only(
+        left: (inset - margin).clamp(0.0, AonwHudSideMenuLayout.railExtent),
+      ),
+      child: header,
     );
   }
 
@@ -180,17 +222,23 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
     ],
   );
 
-  Widget _details() => AonwHudSurface(
+  Widget _details({Widget? footer}) => AonwHudSurface(
     elevation: AonwHudElevation.flat,
     padding: const EdgeInsets.all(10),
-    child: _scroll(),
+    child: _scroll(footer: footer),
   );
 
-  Widget _scroll() => KeyedSubtree(
+  Widget _scroll({Widget? footer}) => KeyedSubtree(
     key: ValueKey(widget.identity),
     child: SingleChildScrollView(
       key: const ValueKey('map-selection-scroll'),
-      child: widget.child,
+      child: footer == null
+          ? widget.child
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AonwSpacing.sm,
+              children: [widget.child, footer],
+            ),
     ),
   );
 

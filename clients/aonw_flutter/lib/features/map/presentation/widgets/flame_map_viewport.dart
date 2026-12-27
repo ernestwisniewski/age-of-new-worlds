@@ -25,6 +25,7 @@ final class FlameMapViewport extends StatefulWidget {
     required this.generation,
     required this.focusNode,
     required this.onRetry,
+    this.cameraOnly = false,
     super.key,
   });
 
@@ -37,6 +38,7 @@ final class FlameMapViewport extends StatefulWidget {
   final int generation;
   final FocusNode focusNode;
   final VoidCallback onRetry;
+  final bool cameraOnly;
 
   @override
   State<FlameMapViewport> createState() => _FlameMapViewportState();
@@ -104,7 +106,10 @@ final class _FlameMapViewportState extends State<FlameMapViewport> {
               onKeyEvent: _onKeyEvent,
               child: MapViewportGestureLayer(
                 game: widget.game,
-                onPointerDown: widget.focusNode.requestFocus,
+                cameraOnly: widget.cameraOnly,
+                onPointerDown: widget.cameraOnly
+                    ? null
+                    : widget.focusNode.requestFocus,
                 child: ColoredBox(
                   color: Theme.of(context).colorScheme.surface,
                   // AoNW owns map input; Flame's empty scope must not trap Tab.
@@ -217,12 +222,14 @@ final class MapViewportGestureLayer extends StatelessWidget {
     required this.game,
     required this.child,
     this.onPointerDown,
+    this.cameraOnly = false,
     super.key,
   });
 
   final AonwFlameGame game;
   final Widget child;
   final VoidCallback? onPointerDown;
+  final bool cameraOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -259,22 +266,33 @@ final class MapViewportGestureLayer extends StatelessWidget {
       onPointerPanZoomEnd: (_) => game.handleViewportPanZoomEnd(),
       child: child,
     );
+    void tap(TapUpDetails details) =>
+        game.handleViewportTap(_vector(details.localPosition));
+    // Keep dragging, wheel and pinch while the review owns all selection.
     result = GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onTapUp: (details) =>
-          game.handleViewportTap(_vector(details.localPosition)),
-      onLongPressStart: (details) =>
-          game.handleViewportLongPressStart(_vector(details.localPosition)),
-      onLongPressMoveUpdate: (details) => game
-          .handleViewportLongPressMoveUpdate(_vector(details.localPosition)),
-      onLongPressEnd: (_) => game.handleViewportLongPressEnd(),
-      onLongPressCancel: game.handleViewportLongPressCancel,
+      onTapUp: tap,
+      onLongPressStart: cameraOnly
+          ? null
+          : (details) => game.handleViewportLongPressStart(
+              _vector(details.localPosition),
+            ),
+      onLongPressMoveUpdate: cameraOnly
+          ? null
+          : (details) => game.handleViewportLongPressMoveUpdate(
+              _vector(details.localPosition),
+            ),
+      onLongPressEnd: cameraOnly
+          ? null
+          : (_) => game.handleViewportLongPressEnd(),
+      onLongPressCancel: cameraOnly ? null : game.handleViewportLongPressCancel,
       child: result,
     );
     return MouseRegion(
-      onHover: (event) =>
-          game.handleViewportHover(_vector(event.localPosition)),
-      onExit: (_) => game.handleViewportExit(),
+      onHover: cameraOnly
+          ? null
+          : (event) => game.handleViewportHover(_vector(event.localPosition)),
+      onExit: cameraOnly ? null : (_) => game.handleViewportExit(),
       child: result,
     );
   }

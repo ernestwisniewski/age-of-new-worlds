@@ -87,6 +87,37 @@ extension MapCoordinatorTargeting on MapCoordinator {
     );
   }
 
+  // A repeated map tap can confirm a route. A preview control must only
+  // ever query the engine, even when activated twice before the next frame.
+  Future<bool> previewReachableMove(
+    GameSessionReady expected,
+    MapHexCoordinate target,
+  ) async {
+    final current = _availableSelectionState();
+    if (current == null ||
+        readOnly ||
+        _disposed ||
+        current.inspection != null ||
+        current.turnAction.inFlight) {
+      return false;
+    }
+    if (!identical(current.interaction, expected.interaction) ||
+        !identical(current.recipient, expected.recipient) ||
+        !_canPreviewReachableMove(current, target)) {
+      return false;
+    }
+    final generation = ++_interactionGeneration;
+    await _previewRoute(
+      current,
+      target,
+      current.interaction.selectedUnitId!,
+      generation,
+    );
+    final ready = _currentInteraction(generation);
+    return ready != null &&
+        ready.interaction.currentRouteFor(ready.recipient)?.target == target;
+  }
+
   void moveMapCursor(MapHexCoordinate coordinate) {
     final current = _state;
     if (current is! GameSessionReady || !_inspectionActive()) return;
@@ -116,3 +147,20 @@ bool _canStartMoveTargeting(GameSessionReady current) {
 
 bool _sameMovementStamp(SessionStampView left, SessionStampView right) =>
     left.matches(right);
+
+bool _canPreviewReachableMove(
+  GameSessionReady current,
+  MapHexCoordinate target,
+) {
+  final interaction = current.interaction;
+  return interaction.moveTargeting &&
+      !_otherTargetingMode(current) &&
+      _canStartMoveTargeting(current) &&
+      interaction.route?.target != target &&
+      interaction.reachable!.tileAt(target) != null &&
+      current.scene.map.contains(target) &&
+      current.recipient.fog.visibilityAt(target) ==
+          MapFogVisibilityView.visible &&
+      current.recipient.controlledUnitAt(target) == null &&
+      !current.recipient.hasVisibleForeignTargetAt(target);
+}

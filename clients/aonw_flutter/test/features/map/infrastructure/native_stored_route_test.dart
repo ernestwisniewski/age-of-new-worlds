@@ -2,11 +2,66 @@ import 'dart:io';
 
 import 'package:aonw_flutter/features/map/application/map_session_port.dart';
 import 'package:aonw_flutter/features/map/infrastructure/engine_game_session_gateway.dart';
+import 'package:aonw_flutter/features/map/read_model/movement_view.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_view.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test(
+    'a spent unit keeps its march until one current replacement is accepted',
+    () async {
+      final gateway = EngineGameSessionGateway(assets: _FileAssets());
+      addTearDown(gateway.close);
+      final scene = await gateway.load(MapAssetPaths.starter);
+      final unit = scene.player.units.single;
+      final skipped = await gateway.executeUnitAction(
+        expectedRevision: 0,
+        unitId: unit.id,
+        action: UnitActionKindView.skip,
+      );
+      expect(skipped.accepted, isTrue);
+      const original = (col: 5, row: 4);
+      final initial = await gateway.moveUnit(
+        expectedRevision: 1,
+        unitId: unit.id,
+        target: original,
+      );
+      expect(initial.accepted, isTrue);
+      expect(initial.player!.units.single.queuedTarget, original);
+      final revision = initial.player!.stamp.revision;
+      final saved = await gateway.saveSession.exportSaveDocument();
+      final preview = await gateway.routePlan(
+        expectedRevision: revision,
+        unitId: unit.id,
+        target: (col: 2, row: 2),
+      );
+      expect(preview.availableMovementUnits, 0);
+      expect(preview.stepTurns, [1, 2]);
+      expect(await gateway.saveSession.exportSaveDocument(), saved);
+
+      final stale = await gateway.moveUnit(
+        expectedRevision: revision - 1,
+        unitId: unit.id,
+        target: preview.target,
+      );
+      expect(stale.rejectionCode, CommandRejectionCodeView.staleRevision);
+      expect(await gateway.saveSession.exportSaveDocument(), saved);
+
+      final replacement = await gateway.moveUnit(
+        expectedRevision: revision,
+        unitId: unit.id,
+        target: preview.target,
+      );
+      expect(replacement.accepted, isTrue);
+      expect(replacement.player!.stamp.revision, revision + 1);
+      final updated = replacement.player!.units.single;
+      expect(updated.coordinate, unit.coordinate);
+      expect(updated.queuedTarget, preview.target);
+      expect(updated.queuedRoute!.stepTurns, preview.stepTurns);
+    },
+  );
+
   test(
     'retains the complete native queued route across save and resume',
     () async {

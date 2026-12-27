@@ -32,7 +32,12 @@ enum DiplomaticMessageTopicView {
   avoidEscalation,
   commonEnemy,
   expansionProvocation,
-  peacefulPraise,
+  peacefulPraise;
+
+  bool get involvesWithdrawal => switch (this) {
+    troopsNearCities || blockedRoutes || withdrawScouts => true,
+    _ => false,
+  };
 }
 
 enum DiplomaticMessageResponseView {
@@ -108,6 +113,11 @@ final class DiplomaticProposalView {
   final int createdTurn;
   final int expiresOnTurn;
   final int goldPayment;
+
+  bool canReply(String actorPlayerId, int? currentTurn) =>
+      toPlayerId == actorPlayerId &&
+      fromPlayerId != actorPlayerId &&
+      (currentTurn == null || currentTurn < expiresOnTurn);
 }
 
 final class DiplomaticMessageView {
@@ -142,6 +152,13 @@ final class DiplomaticMessageView {
   final int? relationScoreAfter;
   final int? promiseDueTurn;
   final bool promiseBroken;
+
+  bool canReply(String actorPlayerId, int? currentTurn) =>
+      toPlayerId == actorPlayerId &&
+      fromPlayerId != actorPlayerId &&
+      awaitingResponse &&
+      response == null &&
+      (currentTurn == null || currentTurn < expiresOnTurn);
 }
 
 final class ResourceTradeAgreementView {

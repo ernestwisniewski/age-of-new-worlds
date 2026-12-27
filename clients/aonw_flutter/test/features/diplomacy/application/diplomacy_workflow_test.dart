@@ -7,6 +7,7 @@ import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/map_test_fixture.dart';
+import '../presentation/diplomacy_fixture.dart' show testDiplomacyView;
 
 void main() {
   test('correlates one action and applies only its recipient patch', () async {
@@ -36,6 +37,46 @@ void main() {
       DiplomaticRelationStatusView.war,
     );
     expect(ready.diplomacy.commandPending, isFalse);
+  });
+
+  test('rechecks the deadline before sending each incoming reply', () async {
+    for (final turn in [7, 8]) {
+      final player = PlayerMapView.preview(
+        actorPlayerId: 'player-1',
+        stamp: testSessionStamp(),
+        turn: turn,
+        pendingAction: null,
+        units: const [],
+        diplomacy: testDiplomacyView(),
+      );
+      final session = FakeGameSession.success(
+        testMapScene().withPlayer(player),
+        diplomacyResult: const DiplomacyCommandResultView.rejected(
+          rejectionCode: DiplomacyRejectionCodeView.staleRevision,
+        ),
+      );
+      final controller = _controller(session);
+      addTearDown(controller.dispose);
+      await controller.load();
+      await pumpEventQueue();
+
+      controller.executeDiplomacyAction(
+        const RespondDiplomaticProposalActionView(
+          proposalId: 'proposal-1',
+          accepted: true,
+        ),
+      );
+      await pumpEventQueue();
+      expect(session.diplomacyCommandCalls, turn == 7 ? 1 : 0);
+      controller.executeDiplomacyAction(
+        const RespondDiplomaticMessageActionView(
+          messageId: 'message-1',
+          response: DiplomaticMessageResponseView.neutral,
+        ),
+      );
+      await pumpEventQueue();
+      expect(session.diplomacyCommandCalls, turn == 7 ? 2 : 0);
+    }
   });
 
   test('keeps an engine rejection typed without optimistic residue', () async {

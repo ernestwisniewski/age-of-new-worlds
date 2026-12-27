@@ -5,13 +5,16 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../design_system/aonw_tokens.dart';
 import '../../features/map/presentation/map_palette.dart';
+import '../../features/map/presentation/map_route_review.dart';
 import '../../features/map/read_model/map_view.dart';
 import '../../features/map/read_model/movement_view.dart';
 import '../../features/map/read_model/player_map_view.dart';
 import '../../features/map/read_model/stored_unit_route_view.dart';
 import 'map_canvas_clip.dart';
 import 'map_interaction_geometry.dart';
+import 'map_path_regions.dart';
 import 'map_sprite_catalog.dart';
 import 'map_unit_sprite_animation.dart';
 import 'static_map_layers.dart';
@@ -19,6 +22,9 @@ import 'static_map_layers.dart';
 part 'map_route_geometry.dart';
 part 'map_route_motion.dart';
 part 'map_route_painter.dart';
+part 'map_route_review_beacons.dart';
+part 'map_route_review_layer.dart';
+part 'map_route_review_stops.dart';
 part 'map_route_stroke.dart';
 part 'map_stored_route.dart';
 

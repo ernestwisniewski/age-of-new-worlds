@@ -11,6 +11,7 @@ import '../application/diplomacy_notice_inbox.dart';
 import '../application/diplomacy_state.dart';
 import '../read_model/diplomacy_notice_view.dart';
 import '../read_model/diplomacy_view.dart';
+import 'diplomacy_copy.dart';
 import 'diplomacy_notice_dialog.dart';
 
 final class DiplomacyNoticeHost extends StatefulWidget {
@@ -65,9 +66,9 @@ final class _DiplomacyNoticeHostState extends State<DiplomacyNoticeHost> {
                           title: context.aonwL10n.diplomacyNoticeCount(
                             _inbox.count,
                           ),
-                          subtitle: '',
+                          subtitle: _deadline(context, notice),
                           icon: AonwToolbarIconData.diplomacy,
-                          restore: _restore,
+                          restore: () => _restore(notice),
                         ),
                       ]
                     : const [],
@@ -80,35 +81,63 @@ final class _DiplomacyNoticeHostState extends State<DiplomacyNoticeHost> {
           _popup(notice)
         else if (notice != null &&
             AonwHudFrame.of(context)?.hasHintMenu != true)
-          _restoreButton(context),
+          _restoreButton(context, notice),
       ],
     );
   }
 
-  void _restore() => setState(() => _inbox.minimized = false);
+  String _deadline(BuildContext context, DiplomacyNoticeView notice) {
+    final expiry = switch (notice) {
+      DiplomaticProposalNoticeView(:final proposal) => proposal.expiresOnTurn,
+      DiplomaticMessageNoticeView(:final message) => message.expiresOnTurn,
+      DiplomaticEventNoticeView() => null,
+    };
+    return expiry == null
+        ? ''
+        : DiplomacyCopy.of(
+            context,
+          ).expires(expiry, currentTurn: widget.player.turn);
+  }
 
-  Widget _restoreButton(BuildContext context) => Positioned(
-    right: 16,
-    bottom: 156,
-    child: MapGamepadRegion(
-      section: MapHudSection.globalActions,
-      child: FilledButton.icon(
-        key: const ValueKey('restore-diplomacy-notice'),
-        onPressed: _restore,
-        icon: const Icon(Icons.mark_email_unread_outlined),
-        label: Text(context.aonwL10n.diplomacyNoticeCount(_inbox.count)),
-      ),
-    ),
-  );
+  void _restore(DiplomacyNoticeView notice) {
+    if (!mounted ||
+        widget.blocked ||
+        !_inbox.minimized ||
+        _inbox.current != notice) {
+      return;
+    }
+    setState(() => _inbox.minimized = false);
+  }
+
+  Widget _restoreButton(BuildContext context, DiplomacyNoticeView notice) =>
+      Positioned(
+        right: 16,
+        bottom: 156,
+        child: MapGamepadRegion(
+          section: MapHudSection.globalActions,
+          child: FilledButton.icon(
+            key: const ValueKey('restore-diplomacy-notice'),
+            onPressed: () => _restore(notice),
+            icon: const Icon(Icons.mark_email_unread_outlined),
+            label: Text(context.aonwL10n.diplomacyNoticeCount(_inbox.count)),
+          ),
+        ),
+      );
 
   Widget _popup(DiplomacyNoticeView notice) => Positioned.fill(
     child: DiplomacyNoticeDialog(
       key: ValueKey((
         ObjectKey(widget.session),
         widget.player.actorPlayerId,
-        notice.key,
+        widget.player.stamp.mapHash,
+        widget.player.stamp.rulesetHash,
+        notice.identity,
       )),
       notice: notice,
+      currentTurn: widget.player.turn,
+      relation: widget.player.diplomacy.relationWith(
+        notice.counterpartPlayerId,
+      ),
       counterpart: widget.player.participants
           .where((participant) => participant.id == notice.counterpartPlayerId)
           .firstOrNull,

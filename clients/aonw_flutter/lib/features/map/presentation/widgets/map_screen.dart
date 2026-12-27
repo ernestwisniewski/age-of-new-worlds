@@ -32,8 +32,13 @@ import '../../../turns/application/automatic_turn_flow.dart';
 import '../../../turns/application/pending_turn_action_cursor.dart';
 import '../../../turns/application/turn_action_state.dart';
 import '../../../turns/application/turn_presentation_queue.dart';
+import '../../../turns/presentation/end_turn_withdrawal_dialog.dart';
+import '../../../turns/presentation/end_turn_withdrawals.dart';
 import '../../../turns/presentation/turn_banner.dart';
 import '../../../turns/presentation/turn_hud.dart';
+import '../../../turns/presentation/turn_route_alternative.dart';
+import '../../../turns/presentation/turn_route_monitor.dart';
+import '../../../turns/presentation/turn_route_risk_dialog.dart';
 import '../../../turns/read_model/pending_turn_actions_view.dart';
 import '../../../workers/read_model/worker_view.dart';
 import '../../application/game_session_state.dart';
@@ -42,6 +47,7 @@ import '../../application/map_interaction_state.dart';
 import '../../application/network_game_session_port.dart';
 import '../../read_model/map_scene.dart';
 import '../../read_model/map_view.dart';
+import '../../read_model/player_map_view.dart';
 import '../city_planning_presentation.dart';
 import '../geometry/odd_q_flat_top_geometry.dart';
 import '../input/map_action_palette_intent.dart';
@@ -58,6 +64,8 @@ import '../map_feedback_labels.dart';
 import '../map_hex_selection_palette_view.dart';
 import '../map_presentation_controller.dart';
 import '../map_render_snapshot.dart';
+import '../map_route_review.dart';
+import '../map_target_feedback.dart';
 import 'flame_map_viewport.dart';
 import 'hex_inspection_overlay.dart';
 import 'map_bottom_dock.dart';
@@ -66,6 +74,7 @@ import 'map_hud_panels.dart';
 import 'map_options_glyph.dart';
 import 'map_quick_options.dart';
 import 'map_selection_overlay.dart';
+import 'map_selection_section.dart';
 import 'map_status.dart';
 import 'network_game_status_overlay.dart';
 
@@ -83,8 +92,11 @@ part 'map_screen_lifecycle.dart';
 part 'map_screen_menu.dart';
 part 'map_screen_options.dart';
 part 'map_screen_ready.dart';
+part 'map_screen_route_change.dart';
+part 'map_screen_route_map.dart';
 part 'map_screen_save.dart';
 part 'map_screen_scene.dart';
+part 'map_screen_turn_review.dart';
 
 final class MapScreen extends StatefulWidget {
   const MapScreen({
@@ -124,6 +136,7 @@ final class _MapScreenState extends State<MapScreen>
     onChanged: (value) => _flameGame.setCityPlanning(value),
   );
   bool _planningEnabled = false;
+  final _withdrawalFocus = FocusNode(debugLabel: 'AoNW withdrawal preview');
   late FocusNode _flameFocusNode;
   late AppLifecycleState _lifecycleState;
   late Ticker _gamepadTicker;
@@ -144,6 +157,11 @@ final class _MapScreenState extends State<MapScreen>
   MapGamepadFrameController _gamepadFrames = MapGamepadFrameController();
   Duration? _lastGamepadElapsed;
   AonwLocalizations? _localizations;
+  final _routeMonitor = TurnRouteMonitor();
+  Object? _routeReviewPause;
+  ({Object scope, Set<String> units})? _remainingRouteReview;
+  _TurnReview? _turnReview;
+  Object? _reviewedTurn;
   final _automaticFlow = AutomaticTurnFlow();
   Object? _automaticObserved;
   var _automaticGeneration = 0;
@@ -243,6 +261,7 @@ final class _MapScreenState extends State<MapScreen>
     _flameGame.setSoundSink(null);
     _flameGame.setActionPaletteIntentSink(null);
     _flameGame.setHexSelectionPaletteIntentSink(null);
+    _withdrawalFocus.dispose();
     _flameFocusNode.dispose();
     super.dispose();
   }
@@ -285,26 +304,6 @@ final class _MapScreenState extends State<MapScreen>
     ),
   );
 
-  Widget _hudFrame(BuildContext context, Widget child) {
-    final hasMenu =
-        widget.onReturnToMenu != null && !widget.controller.readOnly;
-    final guide = widget.controller.firstTurnGuide;
-    return AonwHudFrame(
-      hasMenu: hasMenu,
-      hideSideActions: switch (widget.controller.state) {
-        GameSessionReady(:final interaction) =>
-          interaction.city?.founderUnitId != null,
-        _ => false,
-      },
-      hasGuide: guide != null,
-      hasHintMenu:
-          hasMenu &&
-          guide?.loaded == true &&
-          ClientSettingsScope.maybeControllerOf(context)?.isLoaded == true,
-      child: child,
-    );
-  }
-
   Widget _buildState(BuildContext context, Widget? child) {
     final state = widget.controller.state;
     _applyClientSettings(context);
@@ -330,6 +329,7 @@ final class _MapScreenState extends State<MapScreen>
         _hudFrame(
           context,
           _ReadyMap(
+            turnReview: _reviewDialog(),
             empireNavigation: _empireNavigation,
             scene: scene,
             interaction: interaction,
@@ -355,12 +355,18 @@ final class _MapScreenState extends State<MapScreen>
             flameGame: _flameGame,
             flameGeneration: _flameGeneration,
             flameFocusNode: _flameFocusNode,
+            withdrawalFocus: _withdrawalFocus,
+            onFocusWithdrawal: _focusWithdrawal,
             gamepadNavigation: _gamepadNavigation,
             onRetryFlame: _retryFlame,
             onSelectHexPaletteIntent: _hexPaletteHandlerFor(state),
           ),
         ),
     };
+  }
+
+  void _showTurnReview(_TurnReview? review) {
+    setState(() => _turnReview = review);
   }
 
   void _installFreshFlameGame() {
@@ -442,7 +448,10 @@ final class _MapScreenState extends State<MapScreen>
     if (!widget.interactionEnabled) return;
     if (!_routeVisible || _lifecycleState != AppLifecycleState.resumed) return;
     if (widget.controller.networkConnection.blocksGameplay) return;
-    if (_sessionOverlayBlocksInput) return;
+    if (_sessionOverlayBlocksInput) {
+      _handleReviewTap(intent);
+      return;
+    }
     switch (intent) {
       case MapHexHoverIntent(:final coordinate):
         widget.controller.hover(coordinate);

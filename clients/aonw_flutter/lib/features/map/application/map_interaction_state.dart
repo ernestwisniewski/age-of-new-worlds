@@ -34,6 +34,7 @@ final class MapInteractionState {
     this.selectedUnitId,
     this.reachable,
     this.route,
+    bool withdrawalSuggested = false,
     this.movementPending = false,
     this.moveTargeting = false,
     this.researchFocused = false,
@@ -48,12 +49,13 @@ final class MapInteractionState {
     this.production,
     this.artifact,
     this.viewMode = MapViewMode.graphic,
-  });
+  }) : _withdrawalSuggested = withdrawalSuggested;
 
   final MapHexCoordinate? selected;
   final String? selectedUnitId;
   final ReachableView? reachable;
   final RoutePlanView? route;
+  final bool _withdrawalSuggested;
   final bool movementPending;
   final bool moveTargeting;
   final bool researchFocused;
@@ -68,6 +70,14 @@ final class MapInteractionState {
   final ProductionState? production;
   final ArtifactState? artifact;
   final MapViewMode viewMode;
+
+  bool get withdrawalSuggested =>
+      _withdrawalSuggested &&
+      moveTargeting &&
+      route != null &&
+      movementError == null &&
+      route!.target == selected &&
+      route!.unitId == selectedUnitId;
 
   bool hasOtherTargetingMode(PlayerMapView player) =>
       city?.founderUnitId != null ||
@@ -120,6 +130,7 @@ final class MapInteractionState {
     bool clearReachable = false,
     RoutePlanView? route,
     bool clearRoute = false,
+    bool withdrawalSuggested = false,
     bool? movementPending,
     bool? moveTargeting,
     bool? researchFocused,
@@ -145,11 +156,10 @@ final class MapInteractionState {
     MapViewMode? viewMode,
   }) => MapInteractionState(
     selected: _replaceNullable(this.selected, selected, clearSelected),
-    selectedUnitId: clearSelectedUnit
-        ? null
-        : selectedUnitId ?? this.selectedUnitId,
+    selectedUnitId: _nextUnitId(selectedUnitId, clearSelectedUnit),
     reachable: _replaceNullable(this.reachable, reachable, clearReachable),
     route: _replaceNullable(this.route, route, clearRoute),
+    withdrawalSuggested: _nextSuggestion(route, withdrawalSuggested),
     movementPending: movementPending ?? this.movementPending,
     researchFocused: researchFocused ?? this.researchFocused,
     moveTargeting: clearSelectedUnit || clearReachable
@@ -172,10 +182,16 @@ final class MapInteractionState {
     viewMode: viewMode ?? this.viewMode,
   );
 
+  String? _nextUnitId(String? unit, bool clear) =>
+      clear ? null : unit ?? selectedUnitId;
+
   MapMovementFailure? _nextMovementError(
     MapMovementFailure? replacement,
     bool clear,
   ) => clear ? null : replacement ?? movementError;
+
+  bool _nextSuggestion(RoutePlanView? next, bool suggested) =>
+      next == null || identical(next, route) ? withdrawalSuggested : suggested;
 }
 
 T? _replaceNullable<T>(T? current, T? replacement, bool clear) =>

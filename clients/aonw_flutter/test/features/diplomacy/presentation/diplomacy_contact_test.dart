@@ -47,7 +47,11 @@ void main() {
       expect(requests.last, ('player-2', true));
       await tester.tap(find.byKey(const ValueKey('diplomacy-target')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Beata').last);
+      expect(requests, hasLength(2));
+      expect(tradeRequests, ['player-2']);
+      final beata = find.text('Beata');
+      await tester.ensureVisible(beata);
+      await tester.tap(beata);
       await tester.pump();
       expect(requests.last, ('player-3', false));
       expect(
@@ -62,7 +66,7 @@ void main() {
         find.byKey(const ValueKey(('diplomatic-message', 'message-1'))),
         findsNothing,
       );
-      await tester.tap(find.byKey(const ValueKey('submit-diplomacy-action')));
+      await reviewAndConfirmWar(tester, actions, name: 'Beata');
       expect(
         (actions.single as DeclareWarActionView).targetPlayerId,
         'player-3',
@@ -120,7 +124,9 @@ void main() {
 }
 
 DiplomacyView _view({required bool lost}) {
-  final source = testDiplomacyView();
+  final source = testDiplomacyView(
+    status: DiplomaticRelationStatusView.hostile,
+  );
   return DiplomacyView(
     relations: [
       ...source.relations,

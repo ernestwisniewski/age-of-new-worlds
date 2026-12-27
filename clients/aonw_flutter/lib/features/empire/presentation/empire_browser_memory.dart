@@ -34,7 +34,12 @@ final class EmpireBrowserMemory {
 
   // A command may have resolved the last item in the selected category.
   // Never leave an active filter or search whose controls have disappeared.
-  void _revalidate(EmpireOverviewView view, PlayerMapView player) {
+  void _revalidate(
+    EmpireOverviewView view,
+    PlayerMapView player,
+    EmpireCommitments commitments,
+  ) {
+    _checkCommitments(commitments);
     switch (_filter) {
       case _Filter.exposure:
         final exposure = EmpireExposure.forPlayer(player, view);
@@ -49,6 +54,14 @@ final class EmpireBrowserMemory {
       default:
         break;
     }
+  }
+
+  bool _checkCommitments(EmpireCommitments report) {
+    if (_filter != _Filter.commitments || report.partners.isNotEmpty) {
+      return false;
+    }
+    _reset(null);
+    return true;
   }
 
   void _restoreCities(EmpireOverviewView view) {

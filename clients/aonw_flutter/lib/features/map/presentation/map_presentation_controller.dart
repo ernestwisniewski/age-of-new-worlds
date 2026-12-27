@@ -41,8 +41,12 @@ import '../read_model/map_command_frame_view.dart';
 import '../read_model/map_scene.dart';
 import '../read_model/map_view.dart';
 import '../read_model/map_view_mode.dart';
+import '../read_model/movement_view.dart';
 import '../read_model/pending_action_view.dart';
 import 'map_interaction_audio.dart';
+
+export '../application/map_coordinator.dart'
+    show RouteChangeOptions, WithdrawalRouteResult;
 
 part 'map_presentation_inspections.dart';
 part 'map_presentation_merchant_selection.dart';
@@ -334,6 +338,7 @@ final class MapPresentationController extends ChangeNotifier {
     required int step,
     PendingTurnActionView? target,
     bool endWhenEmpty = false,
+    void Function()? onEndTurn,
     AutomaticTurnPolicyBuilder? automatic,
     required bool Function() inputAvailable,
     bool Function()? focusAvailable,
@@ -342,6 +347,7 @@ final class MapPresentationController extends ChangeNotifier {
     step: step,
     target: target,
     endWhenEmpty: endWhenEmpty,
+    onEndTurn: onEndTurn,
     automatic: automatic,
     inputAvailable: inputAvailable,
     focusAvailable: focusAvailable,
@@ -389,6 +395,32 @@ final class MapPresentationController extends ChangeNotifier {
     _coordinator.dispose();
     super.dispose();
   }
+}
+
+extension MapPresentationMovePreviews on MapPresentationController {
+  Future<RouteChangeOptions?> probeRouteChange(
+    GameSessionReady expected,
+    String unitId,
+    List<MapHexCoordinate> targets,
+    bool Function() active,
+  ) => _coordinator.probeRouteChange(expected, unitId, targets, active);
+
+  Future<bool> confirmRouteChange(
+    RouteChangeOptions options, {
+    RoutePlanView? route,
+    String? cityId,
+  }) => _coordinator.confirmRouteChange(options, route: route, cityId: cityId);
+
+  Future<bool> previewReachableMove(
+    GameSessionReady expected,
+    MapHexCoordinate target,
+  ) => _coordinator.previewReachableMove(expected, target);
+
+  Future<WithdrawalRouteResult> previewWithdrawalRoute(
+    GameSessionReady expected,
+    List<MapHexCoordinate> targets,
+    Comparator<RoutePlanView> compare,
+  ) => _coordinator.previewWithdrawalRoute(expected, targets, compare);
 }
 
 void _reportMapDiagnostic(String code, Object error, StackTrace stackTrace) {

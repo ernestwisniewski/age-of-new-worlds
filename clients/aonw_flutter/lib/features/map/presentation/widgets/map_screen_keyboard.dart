@@ -20,6 +20,7 @@ extension _MapScreenKeyboard on _MapScreenState {
     if (!available()) return;
     unawaited(
       controller.navigateTurnActions(
+        onEndTurn: _requestManualEnd,
         step: shortcut == MapTurnShortcut.previous ? -1 : 1,
         endWhenEmpty: shortcut == MapTurnShortcut.primary,
         inputAvailable: available,
@@ -57,6 +58,7 @@ extension _MapScreenKeyboard on _MapScreenState {
         (endWhenEmpty || !_merchantTurnChoiceOpen);
     if (!available()) return;
     await controller.navigateTurnActions(
+      onEndTurn: _requestManualEnd,
       step: step,
       target: target,
       endWhenEmpty: endWhenEmpty,

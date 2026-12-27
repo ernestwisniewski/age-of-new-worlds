@@ -11,6 +11,15 @@ void diplomacyNoticeInteractionTests() {
         }
         for (final kind in DiplomaticProposalKindView.values) {
           expect(text.diplomacyProposalOffer(kind.name), isNotEmpty);
+          expect(text.diplomacyReplyEffect(kind.name), isNotEmpty);
+        }
+        for (final key in [
+          'decline',
+          'withdrawal',
+          'later',
+          for (final reply in DiplomaticMessageResponseView.values) reply.name,
+        ]) {
+          expect(text.diplomacyReplyEffect(key), isNotEmpty);
         }
         for (final topic in DiplomaticMessageTopicView.values) {
           expect(text.diplomacyDispatchBody(topic.name), isNotEmpty);

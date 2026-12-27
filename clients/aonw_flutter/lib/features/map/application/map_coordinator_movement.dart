@@ -16,6 +16,13 @@ extension MapCoordinatorMovement on MapCoordinator {
     final decision = _moveDecision;
     if (decision == null) return;
     final (current, route) = decision;
+    await _dispatchMove(current, route);
+  }
+
+  Future<bool> _dispatchMove(
+    GameSessionReady current,
+    RoutePlanView route,
+  ) async {
     final unitId = route.unitId;
     final generation = ++_interactionGeneration;
     _setState(
@@ -32,8 +39,9 @@ extension MapCoordinatorMovement on MapCoordinator {
       target: route.target,
     );
     final ready = _currentInteraction(generation);
-    if (ready == null) return;
+    if (ready == null) return false;
     _completeMovement(ready, current, completion, unitId, route);
+    return completion.result?.accepted ?? false;
   }
 
   void _completeMovement(

@@ -83,6 +83,58 @@ final class _SelectedUnitMovement extends StatelessWidget {
   );
 }
 
+final class _RouteWithdrawalWarning extends StatelessWidget {
+  const _RouteWithdrawalWarning(this.risk);
+
+  final RouteWithdrawalRisk risk;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.aonwL10n;
+    final location = switch (risk.stopTurn) {
+      final turn? => l10n.routeWithdrawalStop(risk.city, turn),
+      null => l10n.routeWithdrawalDestination(risk.city),
+    };
+    return Semantics(
+      key: const ValueKey('route-withdrawal-warning'),
+      container: true,
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: AonwSpacing.sm),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AonwSpacing.sm,
+          children: [
+            const AonwToolbarIcon(
+              AonwToolbarIconData.warning,
+              size: 18,
+              color: AonwColorTokens.warning,
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AonwSpacing.xs,
+                children: [
+                  Text(
+                    l10n.empireWithdrawalRisk,
+                    style: AonwTextStyles.bodyStrong.copyWith(
+                      color: AonwColorTokens.warning,
+                    ),
+                  ),
+                  Text(
+                    '$location. ${l10n.routeWithdrawalDistance(risk.due)}',
+                    style: AonwTextStyles.body,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 AonwToolbarButton _moveTargetingButton(
   BuildContext context, {
   required bool active,

@@ -63,6 +63,11 @@ turn. An empty history can still have a current score. Discard responses
 after a contact, player or revision change. Recheck a proposal's availability
 when restoring a minimized dialog.
 
+The [contact list](../../clients/aonw_flutter/lib/features/diplomacy/presentation/diplomacy_contacts.dart)
+counts both deliveries of a reciprocal exchange as one deal using their
+shared exchange group. It shows the earliest expiry among active deals.
+Open the partner's agreements to inspect each delivery separately.
+
 ## HUD warnings
 
 [Flutter](../../clients/aonw_flutter/lib/features/map/read_model/player_economy_view.dart)

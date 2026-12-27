@@ -19,11 +19,13 @@ import '../../../support/map_test_fixture.dart';
 import 'diplomacy_fixture.dart';
 
 part 'diplomacy_event_popup_tests.dart';
+part 'diplomacy_notice_decision_tests.dart';
 part 'diplomacy_notice_interaction_tests.dart';
 
 void main() {
   diplomacyEventPopupTests();
   diplomacyNoticeInteractionTests();
+  diplomacyNoticeDecisionTests();
   setUpAll(() async {
     for (final font in [
       ('Cinzel', 'assets/fonts/Cinzel-VariableFont_wght.ttf'),
@@ -255,6 +257,7 @@ Widget _app({
   bool blocked = false,
   bool enabled = true,
   String actor = 'player-1',
+  int turn = 7,
   String locale = 'en',
   double scale = 1,
   bool reducedMotion = false,
@@ -276,7 +279,12 @@ Widget _app({
           state: state,
           blocked: blocked,
           enabled: enabled,
-          player: _player(actor, events: events, diplomacy: diplomacy),
+          player: _player(
+            actor,
+            turn: turn,
+            events: events,
+            diplomacy: diplomacy,
+          ),
           onAction: onAction ?? (_) {},
           child: SizedBox.expand(
             child: Center(
@@ -294,16 +302,17 @@ Widget _app({
 
 PlayerMapView _player(
   String actor, {
+  required int turn,
   List<DiplomacyEventView> events = const [],
   DiplomacyView? diplomacy,
 }) {
   final preview = PlayerMapView.preview(
     actorPlayerId: actor,
     stamp: testSessionStamp(),
-    turn: 7,
+    turn: turn,
     pendingAction: null,
     units: [],
-    diplomacy: testDiplomacyView(),
+    diplomacy: testDiplomacyView(status: DiplomaticRelationStatusView.hostile),
   );
   return PlayerMapView(
     actorPlayerId: actor,

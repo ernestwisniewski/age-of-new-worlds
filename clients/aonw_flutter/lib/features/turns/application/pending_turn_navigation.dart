@@ -32,6 +32,7 @@ final class PendingTurnNavigation {
     required int step,
     PendingTurnActionView? target,
     bool endWhenEmpty = false,
+    void Function()? onEndTurn,
     AutomaticTurnPolicyBuilder? automatic,
     required bool Function() inputAvailable,
     bool Function()? focusAvailable,
@@ -46,6 +47,7 @@ final class PendingTurnNavigation {
         step,
         target,
         endWhenEmpty,
+        onEndTurn ?? endTurn,
         automatic,
         inputAvailable,
         focusAvailable,
@@ -64,6 +66,7 @@ final class PendingTurnNavigation {
     int step,
     PendingTurnActionView? target,
     bool endWhenEmpty,
+    void Function() submit,
     AutomaticTurnPolicyBuilder? automatic,
     bool Function() inputAvailable,
     bool Function()? focusAvailable,
@@ -97,6 +100,7 @@ final class PendingTurnNavigation {
         step,
         target,
         endWhenEmpty,
+        submit,
         automatic,
         inputAvailable,
         focusAvailable,
@@ -127,6 +131,7 @@ final class PendingTurnNavigation {
     int step,
     PendingTurnActionView? target,
     bool endWhenEmpty,
+    void Function() submit,
     AutomaticTurnPolicyBuilder? automatic,
     bool Function() inputAvailable,
     bool Function()? focusAvailable,
@@ -151,7 +156,7 @@ final class PendingTurnNavigation {
       if (state.recipient.pendingAction is PendingResearchSelectionView) return;
       if (policy?.endTurn ?? endWhenEmpty) {
         batch.cancelled = true;
-        endTurn();
+        submit();
       }
       return;
     }

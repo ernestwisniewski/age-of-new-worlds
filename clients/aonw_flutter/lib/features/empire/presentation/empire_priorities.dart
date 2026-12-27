@@ -5,6 +5,7 @@ part of 'empire_browser.dart';
 final class _Priorities extends StatelessWidget {
   const _Priorities({
     required this.view,
+    required this.withdrawals,
     required this.player,
     required this.onResearch,
     required this.expanded,
@@ -13,6 +14,7 @@ final class _Priorities extends StatelessWidget {
   });
 
   final EmpireOverviewView view;
+  final List<EmpireWithdrawal> withdrawals;
   final PlayerMapView player;
   final VoidCallback? onResearch;
   final bool expanded;
@@ -168,6 +170,7 @@ final class _Priorities extends StatelessWidget {
     return [
       if (exposure.cityIds.isNotEmpty || exposure.unitIds.isNotEmpty)
         _defense(l10n, number, exposure),
+      if (withdrawals.isNotEmpty) _withdrawal(l10n, number),
       if (onResearch case final open?)
         _PriorityCard(
           id: 'research',
@@ -202,6 +205,22 @@ final class _Priorities extends StatelessWidget {
           onTap: () => onSelect(_Filter.stability),
         ),
     ];
+  }
+
+  Widget _withdrawal(AonwLocalizations l10n, NumberFormat number) {
+    final due = withdrawals.first.due;
+    return _PriorityCard(
+      id: 'withdrawal',
+      icon: AonwToolbarIconData.warning,
+      accent: due <= player.turn + 1
+          ? AonwMapStyle.dangerText
+          : AonwColorTokens.warning,
+      title: l10n.empireWithdrawalRisk,
+      detail:
+          '${l10n.unitsSection} · ${number.format(withdrawals.length)}   '
+          '${empirePromiseDeadline(l10n, player.turn, due)}',
+      onTap: () => onSelect(_Filter.commitments),
+    );
   }
 
   Widget _defense(

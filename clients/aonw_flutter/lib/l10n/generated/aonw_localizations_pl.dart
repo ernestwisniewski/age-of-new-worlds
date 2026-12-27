@@ -1077,6 +1077,99 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String withdrawalTileCount(int count) {
+    return 'Pola wycofania · $count';
+  }
+
+  @override
+  String withdrawalTilePosition(int index, int count) {
+    return 'Pole wycofania · $index/$count';
+  }
+
+  @override
+  String get withdrawalPreviewFirst =>
+      'Pokaż trasę wycofania o najniższym koszcie ruchu';
+
+  @override
+  String get withdrawalPreviewNext => 'Pokaż kolejną trasę wycofania';
+
+  @override
+  String get withdrawalPreviewFocus => 'Wyśrodkuj mapę na polu wycofania';
+
+  @override
+  String get withdrawalNoTile => 'Brak pola wycofania w tej turze';
+
+  @override
+  String withdrawalBlockReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'noVisibleMove': 'Brak wolnych, widocznych pól w zasięgu',
+      'promise': 'Pola za blisko miast objętych obietnicą',
+      'threat': 'Pola w zasięgu widocznych wrogów',
+      'mixed': 'Pola za blisko miast lub w zasięgu wroga',
+      'other': 'Brak bezpiecznych pól w zasięgu',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get withdrawalFindRoute => 'Znajdź dłuższą trasę';
+
+  @override
+  String get withdrawalFindingRoute => 'Sprawdzanie tras…';
+
+  @override
+  String get withdrawalNoRoute =>
+      'Nie znaleziono trasy do pobliskich widocznych pól';
+
+  @override
+  String get withdrawalRouteFailed =>
+      'Nie udało się sprawdzić tras. Spróbuj ponownie.';
+
+  @override
+  String withdrawalPlanRisk(String level) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'low': 'Proponowana trasa · niskie ryzyko',
+      'tight': 'Proponowana trasa · bez zapasu czasu',
+      'high': 'Proponowana trasa · wysokie ryzyko',
+      'other': 'Proponowana trasa',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String withdrawalPlanTiming(String city, int exitTurn, int due) {
+    return '$city · wyjście ze strefy w turze $exitTurn · termin w turze $due';
+  }
+
+  @override
+  String withdrawalPlanThreat(int turn) {
+    return 'Postój w zasięgu wroga w turze $turn';
+  }
+
+  @override
+  String get withdrawalPlanHelp =>
+      'Gra porównuje do ośmiu pobliskich celów. Ocenia ryzyko złamania obietnicy na podstawie planowanych postojów i widocznych miast. Sytuacja może się zmienić przed dotarciem do celu.';
+
+  @override
+  String get withdrawalTileHelp =>
+      'W tej turze możesz wycofać się na pola poza zasięgiem widocznych wrogów i dalej niż 2 pola od widocznych miast objętych obietnicami.';
+
+  @override
+  String routeWithdrawalDestination(String city) {
+    return 'Cel w pobliżu miasta $city';
+  }
+
+  @override
+  String routeWithdrawalStop(String city, int stop) {
+    return 'Postój w pobliżu miasta $city w turze $stop';
+  }
+
+  @override
+  String routeWithdrawalDistance(int turn) {
+    return 'Od tury $turn trzymaj jednostkę dalej niż 2 pola od miasta.';
+  }
+
+  @override
   String routeSummary(String totalCost, String remaining) {
     return 'Koszt trasy $totalCost · pozostało $remaining';
   }
@@ -4022,8 +4115,81 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
-  String diplomacyPayment(int gold) {
-    return 'Płatność w złocie: $gold';
+  String diplomacyDirectory(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'contacts': 'Kontakty',
+      'replies': 'Do odpowiedzi',
+      'wars': 'Wojny',
+      'treaties': 'Układy',
+      'trade': 'Umowy handlowe',
+      'search': 'Znajdź kontakt',
+      'clear': 'Wyczyść wyszukiwanie',
+      'empty': 'Brak pasujących kontaktów',
+      'back': 'Wróć do negocjacji',
+      'due': 'Czekają na odpowiedź',
+      'next': 'Najbliższy termin',
+      'free': 'Bez opłaty w złocie',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyReview(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'war':
+          'Wojna kończy wzajemny handel i usuwa propozycje oraz wiadomości między wami. Relacje z innymi państwami mogą się pogorszyć.',
+      'gift': 'Złoto od razu trafi do odbiorcy.',
+      'friendship': 'Po przyjęciu propozycji relacje staną się przyjazne.',
+      'truce':
+          'Po przyjęciu propozycji zacznie obowiązywać czasowy rozejm i zapłacisz oferowane złoto.',
+      'message':
+          'Druga strona może odpowiedzieć. Jej odpowiedź może zmienić relacje.',
+      'needConflict':
+          'Rozejm można zaproponować przy wrogich relacjach lub w czasie wojny.',
+      'needPeace':
+          'Przyjaźń można zaproponować przy neutralnych lub wrogich relacjach albo w trakcie rozejmu.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyConfirmWar(String name) {
+    return 'Wypowiedzieć wojnę graczowi $name?';
+  }
+
+  @override
+  String diplomacyReceiveGold(int gold) {
+    return 'Po przyjęciu propozycji otrzymasz $gold złota.';
+  }
+
+  @override
+  String diplomacyPayGold(int gold) {
+    return 'Jeśli druga strona się zgodzi, zapłacisz $gold złota.';
+  }
+
+  @override
+  String get diplomacyNeutralReply => 'Neutralna';
+
+  @override
+  String diplomacyReplyEffect(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'truce':
+          'Zacznie obowiązywać rozejm. Obie strony odwołają zaplanowane ataki na siebie.',
+      'friendship':
+          'Relacje staną się przyjazne. Obie strony odwołają zaplanowane ataki na siebie.',
+      'decline': 'Relacje się pogorszą. Żadna ze stron nie zapłaci złota.',
+      'conciliatory': 'Relacje wyraźnie się poprawią.',
+      'neutral': 'Relacje nieznacznie się poprawią.',
+      'evasive': 'Relacje się pogorszą.',
+      'aggressive': 'Relacje znacznie się pogorszą.',
+      'withdrawal':
+          'Odpowiadając pojednawczo, obiecujesz trzymać wszystkie jednostki dalej niż 2 pola od miast nadawcy. Złamanie obietnicy pogorszy relacje.',
+      'later': 'Do upływu terminu możesz odpowiedzieć w panelu Dyplomacja.',
+      'other': '',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -4066,6 +4232,305 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String get empireFewerPriorities => 'Pokaż mniej';
+
+  @override
+  String get empireCommitments => 'Zobowiązania';
+
+  @override
+  String get saferRouteFind => 'Znajdź bezpieczniejszą trasę';
+
+  @override
+  String get saferRouteTitle => 'Porównaj trasy';
+
+  @override
+  String get saferRouteCurrent => 'Obecny rozkaz';
+
+  @override
+  String get saferRouteProposed => 'Proponowana trasa';
+
+  @override
+  String get saferRouteChanged =>
+      'Cel się zmieni. Jednostka zatrzyma się w nowym miejscu.';
+
+  @override
+  String get saferRouteSame =>
+      'Cel pozostaje ten sam. Zmieni się przebieg trasy.';
+
+  @override
+  String get saferRouteTrade =>
+      'Szlak handlowy będzie prowadzić do innego miasta.';
+
+  @override
+  String get saferRouteLower => 'Brak znanych zagrożeń na postojach';
+
+  @override
+  String get saferRouteNone =>
+      'Nie znaleziono bezpieczniejszej trasy do widocznych pól w pobliżu. Rozkaz pozostaje bez zmian.';
+
+  @override
+  String get saferRouteMerchantNone =>
+      'Brak bezpiecznej drogi do innego miasta bez postojów. Rozkaz kupca pozostaje bez zmian.';
+
+  @override
+  String get saferRouteConfirm => 'Zmień rozkaz';
+
+  @override
+  String get saferRouteBack => 'Wróć';
+
+  @override
+  String get saferRouteInfo =>
+      'Porównaj pozostały czas podróży i koszt ruchu. Ocena uwzględnia widoczne zagrożenia i aktywne obietnice.';
+
+  @override
+  String get saferRouteChangeTarget => 'Zmień cel';
+
+  @override
+  String get saferRouteMapKey => 'Obecny i proponowany cel';
+
+  @override
+  String get routePrioritySafety => 'Bezpieczeństwo';
+
+  @override
+  String get routePrioritySpeed => 'Szybkość';
+
+  @override
+  String get routePriorityCost => 'Koszt ruchu';
+
+  @override
+  String get routePriorityLabel => 'Priorytet';
+
+  @override
+  String get routePriorityHint =>
+      'Bezpieczniejsze trasy mają mniej postojów w strefie wycofania, tuż obok niej lub tuż poza zasięgiem wroga.';
+
+  @override
+  String routeNearDanger(int count) {
+    return 'Postoje blisko zagrożeń · $count';
+  }
+
+  @override
+  String routeTargetDistance(int count) {
+    return 'Pola od pierwotnego celu · $count';
+  }
+
+  @override
+  String get routeSameTarget => 'Ten sam cel';
+
+  @override
+  String routeSelected(int number) {
+    return 'Wybrana trasa $number';
+  }
+
+  @override
+  String get routeRecommended => 'Polecana';
+
+  @override
+  String routeAlternatives(int count) {
+    return 'Warianty · $count';
+  }
+
+  @override
+  String get routeShowMap => 'Podgląd na mapie';
+
+  @override
+  String get routeMapAdd => 'Dodaj trasę';
+
+  @override
+  String get routeMapRemove => 'Usuń drugą trasę';
+
+  @override
+  String routeMapSwap(int number) {
+    return 'Wybierz trasę $number';
+  }
+
+  @override
+  String routeMapNumber(int number) {
+    return 'Trasa $number';
+  }
+
+  @override
+  String get routeMapShared => 'Wspólny odcinek';
+
+  @override
+  String get routeMapEqual => 'Taki sam czas';
+
+  @override
+  String get routeMapClear => 'Brak znanych zagrożeń';
+
+  @override
+  String get routeMapNearby => 'Blisko zagrożenia';
+
+  @override
+  String get routeMapBoth => 'Obie trasy';
+
+  @override
+  String get routeMapNextComparison => 'Następna trasa do porównania';
+
+  @override
+  String get routeMapPreviousComparison => 'Poprzednia trasa do porównania';
+
+  @override
+  String get routeMapBack => 'Porównaj';
+
+  @override
+  String get routeMapThreat => 'Zasięg wroga';
+
+  @override
+  String get routeMapWithdrawal => 'Strefa wycofania';
+
+  @override
+  String get routeMapAll => 'Cała trasa';
+
+  @override
+  String routeMapStop(int number, int total) {
+    return 'Postój $number z $total';
+  }
+
+  @override
+  String get routeMapNext => 'Następny postój';
+
+  @override
+  String get routeMapPrevious => 'Poprzedni postój';
+
+  @override
+  String get routeMapNextRoute => 'Następna trasa';
+
+  @override
+  String get routeMapPreviousRoute => 'Poprzednia trasa';
+
+  @override
+  String get routeMapMerchant => 'Znane jest tylko miasto docelowe.';
+
+  @override
+  String get routeMapTurns => 'Liczby oznaczają tury dotarcia.';
+
+  @override
+  String get routeMapDestination => 'Cel';
+
+  @override
+  String get routeTimeline => 'Oś czasu';
+
+  @override
+  String get routeTimelineEvents => 'Kluczowe wydarzenia';
+
+  @override
+  String get routeTimelineDanger => 'Pierwsze zagrożenie';
+
+  @override
+  String get routeTimelineClear => 'Wyjście ze strefy zagrożenia';
+
+  @override
+  String get routeTimelineDeadline => 'Termin wycofania';
+
+  @override
+  String get routeTimelineArrival => 'Dotarcie do celu';
+
+  @override
+  String get routeTimelineDeparture => 'Wyjście ze strefy wycofania';
+
+  @override
+  String get routeTimelinePast => 'Miniona tura';
+
+  @override
+  String get routeTimelinePlay => 'Odtwórz symulację';
+
+  @override
+  String get routeTimelinePause => 'Wstrzymaj symulację';
+
+  @override
+  String get routeTimelineRestart => 'Powtórz symulację';
+
+  @override
+  String get routeTimelineNext => 'Następna tura';
+
+  @override
+  String get routeTimelinePrevious => 'Poprzednia tura';
+
+  @override
+  String get routeTimelineBack => 'Wróć do tras';
+
+  @override
+  String routeTimelineTurn(int turn) {
+    return 'Koniec tury $turn';
+  }
+
+  @override
+  String routeTimelineExit(int turn) {
+    return 'Wyjście ze strefy w turze $turn';
+  }
+
+  @override
+  String get routeTimelineAvoided => 'Omija strefę wycofania';
+
+  @override
+  String get routeTimelineOutside => 'Poza znanymi zagrożeniami';
+
+  @override
+  String routeTimelineMargin(String duration) {
+    return 'Zapas · $duration';
+  }
+
+  @override
+  String get routeTimelineTight => 'Bez zapasu czasu';
+
+  @override
+  String routeTimelineLate(String duration) {
+    return 'Opóźnienie · $duration';
+  }
+
+  @override
+  String routeTimelineDue(String city, int turn) {
+    return '$city · termin w turze $turn';
+  }
+
+  @override
+  String routeTimelinePosition(int col, int row) {
+    return 'Pole ($col, $row)';
+  }
+
+  @override
+  String get turnRouteRiskTitle => 'Zagrożone trasy';
+
+  @override
+  String get turnRouteRiskHelp =>
+      'Postój może narazić jednostkę na atak lub naruszyć obietnicę wycofania. Wybierz jednostkę, aby sprawdzić jej trasę na mapie.';
+
+  @override
+  String turnRouteRiskStop(String city, int turn, int due) {
+    return '$city · planowany postój w turze $turn · termin wycofania w turze $due';
+  }
+
+  @override
+  String turnRouteRiskDestination(String city, int turn, int due) {
+    return '$city · dotarcie do celu w turze $turn · termin wycofania w turze $due';
+  }
+
+  @override
+  String get endTurnWithdrawalHelp =>
+      'Trzymaj jednostki dalej niż 2 pola od tych miast, aby nie pogorszyć relacji. Wybierz jednostkę, aby pokazać ją na mapie.';
+
+  @override
+  String get endTurnAnyway => 'Zakończ mimo to';
+
+  @override
+  String get endTurnPlannedStop => 'Planowany postój';
+
+  @override
+  String get empireWithdrawalRisk => 'Ryzyko złamania obietnicy';
+
+  @override
+  String get empireWithdrawalRule =>
+      'Od wskazanej tury trzymaj wszystkie jednostki dalej niż 2 pola od miast drugiej strony. Ostrzeżenia dotyczą tylko widocznych miast.';
+
+  @override
+  String get empireWithdrawalClear =>
+      'Brak jednostek w pobliżu widocznych miast objętych obietnicą.';
+
+  @override
+  String get empirePromiseActive => 'Obowiązuje';
+
+  @override
+  String get empireByPartner => 'Według partnera';
 
   @override
   String get empireExposure => 'W zasięgu wroga';
@@ -5252,14 +5717,14 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String get objectiveSecureMapObjectiveHint =>
-      'Utrzymaj jednostkę albo wpływ miasta na celu, aż hold dobiegnie końca.';
+      'Utrzymaj na tym polu jednostkę lub kontroluj je z miasta przez wymaganą liczbę tur.';
 
   @override
-  String get objectiveBreakMapObjectiveHoldTitle => 'Przerwij cel rywala';
+  String get objectiveBreakMapObjectiveHoldTitle => 'Przerwij kontrolę rywala';
 
   @override
   String get objectiveBreakMapObjectiveHoldHint =>
-      'Rywal utrzymuje cel mapowy. Wejdź na trójkątny znacznik, zanim domknie hold.';
+      'Wejdź na oznaczone pole, zanim rywal otrzyma nagrodę.';
 
   @override
   String get helpPopupsTitle => 'Podpowiedzi';

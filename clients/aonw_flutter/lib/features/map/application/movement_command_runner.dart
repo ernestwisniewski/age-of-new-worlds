@@ -50,6 +50,27 @@ final class MovementCommandRunner {
     ),
   );
 
+  // When comparing destinations, an impassable candidate is an expected
+  // miss. Keep transport, session and synchronization failures distinct.
+  Future<MovementCommandCompletion<RoutePlanView?>> probeRoutePlan({
+    required int expectedRevision,
+    required String unitId,
+    required MapHexCoordinate target,
+  }) => _execute<RoutePlanView?>(() async {
+    try {
+      return await _session.routePlan(
+        expectedRevision: expectedRevision,
+        unitId: unitId,
+        target: target,
+      );
+    } on MovementSessionException catch (error) {
+      if (error.resyncedPlayer != null || !_blockedDestination(error.code)) {
+        rethrow;
+      }
+      return null;
+    }
+  });
+
   Future<MovementCommandCompletion<MoveUnitResultView>> moveUnit({
     required int expectedRevision,
     required String unitId,
@@ -88,6 +109,12 @@ final class MovementCommandRunner {
     }
   }
 }
+
+bool _blockedDestination(String code) =>
+    code == CommandRejectionCodeView.movePathNotFound.wireCode ||
+    code == CommandRejectionCodeView.moveTargetOccupied.wireCode ||
+    code == CommandRejectionCodeView.moveTargetIsForeignCityCenter.wireCode ||
+    code == CommandRejectionCodeView.unitMovementCapacityInsufficient.wireCode;
 
 MapMovementFailureViewCode _failureCode(String code) => switch (code) {
   'session_not_open' => MapMovementFailureViewCode.sessionUnavailable,

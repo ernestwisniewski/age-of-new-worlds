@@ -15,6 +15,8 @@ import 'diplomacy_notice_panel.dart';
 final class DiplomacyNoticeDialog extends StatefulWidget {
   const DiplomacyNoticeDialog({
     required this.notice,
+    required this.currentTurn,
+    required this.relation,
     required this.counterpart,
     required this.state,
     required this.reducedMotion,
@@ -25,6 +27,8 @@ final class DiplomacyNoticeDialog extends StatefulWidget {
   });
 
   final DiplomacyNoticeView notice;
+  final int currentTurn;
+  final DiplomaticRelationView? relation;
   final MatchParticipantView? counterpart;
   final DiplomacyState state;
   final bool reducedMotion;
@@ -65,7 +69,7 @@ final class _DiplomacyNoticeDialogState extends State<DiplomacyNoticeDialog>
   void _dismiss() => _close(() => widget.onDismiss(_hideEncounters));
 
   void _close(VoidCallback done) {
-    if (_closing || widget.state.commandPending) return;
+    if (!mounted || _closing || widget.state.commandPending) return;
     if (widget.reducedMotion) {
       _closing = true;
       done();
@@ -87,7 +91,8 @@ final class _DiplomacyNoticeDialogState extends State<DiplomacyNoticeDialog>
 
   @override
   Widget build(BuildContext context) {
-    final passive = widget.notice is DiplomaticEventNoticeView;
+    final notice = widget.notice;
+    final passive = notice is DiplomaticEventNoticeView;
     return AbsorbPointer(
       absorbing: _closing,
       child: Stack(
@@ -114,16 +119,21 @@ final class _DiplomacyNoticeDialogState extends State<DiplomacyNoticeDialog>
                   child: FadeTransition(
                     opacity: _fade,
                     child: DiplomacyNoticePanel(
-                      notice: widget.notice,
+                      notice: notice,
+                      currentTurn: widget.currentTurn,
+                      relation: widget.relation,
                       counterpart: widget.counterpart,
                       state: widget.state,
                       onAction: (action) {
-                        if (!_closing && !widget.state.commandPending) {
+                        if (mounted &&
+                            !_closing &&
+                            widget.notice == notice &&
+                            !widget.state.commandPending) {
                           widget.onAction(action);
                         }
                       },
                       onDismiss: _dismiss,
-                      onMinimize: () => _close(widget.onMinimize),
+                      onMinimize: () => _close(() => widget.onMinimize()),
                       hideEncounters: _hideEncounters,
                       onHideEncounters: (hide) =>
                           setState(() => _hideEncounters = hide),

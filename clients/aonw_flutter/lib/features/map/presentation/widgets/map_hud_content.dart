@@ -33,6 +33,7 @@ extension _MapHudContent on _MapHudPanelsState {
       ObjectiveOverlay.forPlayer(
         player: widget.scene.player,
         objectives: widget.scene.map.objectives,
+        mapTileCount: widget.scene.map.tiles.length,
         research: widget.research.options,
         open: effectivePanel == _MapHudPanel.objectives,
         onOpenChanged: locked

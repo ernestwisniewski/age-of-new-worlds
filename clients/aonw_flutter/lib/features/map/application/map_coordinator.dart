@@ -21,6 +21,7 @@ import '../../local_game/application/local_game_catalog.dart';
 import '../../local_game/application/local_game_session_port.dart';
 import '../../local_game/application/local_handoff_state.dart';
 import '../../logistics/application/unit_logistics_options_freshness.dart';
+import '../../logistics/application/unit_logistics_session_port.dart';
 import '../../logistics/application/unit_logistics_state.dart';
 import '../../logistics/application/unit_logistics_workflow.dart';
 import '../../logistics/read_model/unit_logistics_view.dart';
@@ -91,6 +92,7 @@ part 'map_coordinator_merchant_selection.dart';
 part 'map_coordinator_movement.dart';
 part 'map_coordinator_network.dart';
 part 'map_coordinator_production_inspection.dart';
+part 'map_coordinator_route_change.dart';
 part 'map_coordinator_selection.dart';
 part 'map_coordinator_targeting.dart';
 part 'map_coordinator_turn_navigation.dart';
@@ -102,6 +104,7 @@ part 'map_coordinator_unit_action_options.dart';
 part 'map_coordinator_unit_action_intents.dart';
 part 'map_coordinator_unit_logistics_options.dart';
 part 'map_coordinator_updates.dart';
+part 'map_coordinator_withdrawal.dart';
 
 typedef MapDiagnosticReporter =
     void Function(String code, Object error, StackTrace stackTrace);
@@ -242,6 +245,7 @@ final class MapCoordinator {
   var _disposed = false;
   var _loadGeneration = 0;
   var _interactionGeneration = 0;
+  int? _withdrawalSearchGeneration;
   var _turnWorkRequestId = 0;
 
   bool get readOnly => _capabilities.readOnly;
@@ -455,10 +459,6 @@ bool _interactionBusy(
     (interaction.worker?.loading ?? false) ||
     (interaction.production?.commandPending ?? false) ||
     (interaction.artifact?.commandPending ?? false);
-
-bool _cityReadsPending(MapInteractionState interaction) =>
-    interaction.city?.loading == true ||
-    interaction.production?.loading == true;
 
 void _validateCatalogSetup(
   LocalGameCatalogEntryView entry,

@@ -7,6 +7,7 @@ final class _InventoryAgreements extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
+    final copy = DiplomacyCopy.of(context);
     final agreements = player.diplomacy.resourceTradeAgreements.toList()
       ..sort((left, right) {
         final remaining = left.remainingTurns.compareTo(right.remainingTurns);
@@ -41,7 +42,7 @@ final class _InventoryAgreements extends StatelessWidget {
                           _partnerLabel(trade, l10n),
                           style: Theme.of(context).textTheme.titleSmall,
                         ),
-                        Text(_flowLabel(trade, l10n)),
+                        Text(copy.tradeFlow(trade, player.actorPlayerId)),
                       ],
                     ),
                   ),
@@ -66,24 +67,6 @@ final class _InventoryAgreements extends StatelessWidget {
     return partner == null
         ? l10n.diplomacyText('target')
         : '${partner.name} · ${l10n.countryName(partner.country.name)}';
-  }
-
-  String _flowLabel(ResourceTradeAgreementView trade, AonwLocalizations l10n) {
-    final direction = l10n.resourceInventoryText(
-      trade.importerPlayerId == player.actorPlayerId
-          ? 'importDirection'
-          : 'exportDirection',
-    );
-    final price = trade.exchangeGroupId == null
-        ? l10n.resourceInventoryTradeGold(trade.goldPerTurn)
-        : l10n.resourceInventoryText('barter');
-    return l10n.resourceInventoryTradeFlow(
-      direction,
-      trade.amountPerTurn,
-      l10n.presentationName(trade.resource.name),
-      price,
-      trade.remainingTurns,
-    );
   }
 }
 

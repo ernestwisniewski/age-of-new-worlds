@@ -5,6 +5,29 @@ sealed class DiplomacyNoticeView {
   const DiplomacyNoticeView();
   (String, String) get key;
   String get counterpartPlayerId;
+
+  // An ID can be reused after a rewind. Only keep the dialog and its local
+  // acknowledgement when the decision is still about the same terms.
+  Object get identity => switch (this) {
+    DiplomaticProposalNoticeView(:final proposal) => (
+      key,
+      counterpartPlayerId,
+      proposal.createdTurn,
+      proposal.expiresOnTurn,
+      proposal.kind,
+      proposal.goldPayment,
+    ),
+    DiplomaticMessageNoticeView(:final message) => (
+      key,
+      counterpartPlayerId,
+      message.createdTurn,
+      message.expiresOnTurn,
+      message.topic,
+      message.category,
+    ),
+    DiplomaticEventNoticeView() => key,
+  };
+
   bool get isEncounter => switch (this) {
     DiplomaticEventNoticeView(event: DiplomaticContactMetView()) => true,
     _ => false,

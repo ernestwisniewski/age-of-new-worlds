@@ -1076,6 +1076,97 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String withdrawalTileCount(int count) {
+    return 'Withdrawal tiles · $count';
+  }
+
+  @override
+  String withdrawalTilePosition(int index, int count) {
+    return 'Withdrawal tile · $index/$count';
+  }
+
+  @override
+  String get withdrawalPreviewFirst =>
+      'Preview the lowest-cost withdrawal route';
+
+  @override
+  String get withdrawalPreviewNext => 'Preview the next withdrawal route';
+
+  @override
+  String get withdrawalPreviewFocus => 'Center the map on the withdrawal tile';
+
+  @override
+  String get withdrawalNoTile => 'No withdrawal tile this turn';
+
+  @override
+  String withdrawalBlockReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'noVisibleMove': 'No free, visible tile in reach',
+      'promise': 'Tiles too close to cities covered by promises',
+      'threat': 'All tiles are in range of visible enemies',
+      'mixed': 'Tiles are too close to cities or in enemy range',
+      'other': 'No safe tile in reach',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get withdrawalFindRoute => 'Find a longer route';
+
+  @override
+  String get withdrawalFindingRoute => 'Checking routes…';
+
+  @override
+  String get withdrawalNoRoute => 'No route found to nearby visible tiles';
+
+  @override
+  String get withdrawalRouteFailed => 'Could not check routes. Try again.';
+
+  @override
+  String withdrawalPlanRisk(String level) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'low': 'Suggested route · low risk',
+      'tight': 'Suggested route · tight deadline',
+      'high': 'Suggested route · high risk',
+      'other': 'Suggested route',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String withdrawalPlanTiming(String city, int exitTurn, int due) {
+    return '$city · leave the area on turn $exitTurn · due on turn $due';
+  }
+
+  @override
+  String withdrawalPlanThreat(int turn) {
+    return 'Stop in enemy range on turn $turn';
+  }
+
+  @override
+  String get withdrawalPlanHelp =>
+      'Compares up to eight nearby destinations. The risk of breaking a promise depends on planned stops and visible cities. Conditions can change before arrival.';
+
+  @override
+  String get withdrawalTileHelp =>
+      'Look for tiles within reach this turn, outside visible enemy range and more than 2 tiles from visible cities covered by your promises.';
+
+  @override
+  String routeWithdrawalDestination(String city) {
+    return 'Destination near $city';
+  }
+
+  @override
+  String routeWithdrawalStop(String city, int stop) {
+    return 'Stop near $city on turn $stop';
+  }
+
+  @override
+  String routeWithdrawalDistance(int turn) {
+    return 'From turn $turn onward, stay more than 2 tiles away.';
+  }
+
+  @override
   String routeSummary(String totalCost, String remaining) {
     return 'Route cost $totalCost · $remaining left';
   }
@@ -4002,8 +4093,80 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
-  String diplomacyPayment(int gold) {
-    return 'Gold payment: $gold';
+  String diplomacyDirectory(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'contacts': 'Contacts',
+      'replies': 'Needs reply',
+      'wars': 'At war',
+      'treaties': 'Treaties',
+      'trade': 'Trade deals',
+      'search': 'Find a contact',
+      'clear': 'Clear search',
+      'empty': 'No matching contacts',
+      'back': 'Back to negotiations',
+      'due': 'Replies due',
+      'next': 'First expiry',
+      'free': 'No gold payment',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyReview(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'war':
+          'War ends trade and clears proposals and messages between you. Mutual contacts may turn against you.',
+      'gift': 'The gold transfers immediately.',
+      'friendship': 'If accepted, relations become friendly.',
+      'truce':
+          'If accepted, a temporary truce begins and you pay the offered gold.',
+      'message':
+          'The other player can reply. Their response may change relations.',
+      'needConflict': 'A truce requires hostility or war.',
+      'needPeace':
+          'Friendship requires neutral or hostile relations or a truce.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyConfirmWar(String name) {
+    return 'Declare war on $name?';
+  }
+
+  @override
+  String diplomacyReceiveGold(int gold) {
+    return 'You receive $gold gold if you accept.';
+  }
+
+  @override
+  String diplomacyPayGold(int gold) {
+    return 'You pay $gold gold if they accept.';
+  }
+
+  @override
+  String get diplomacyNeutralReply => 'Neutral';
+
+  @override
+  String diplomacyReplyEffect(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'truce':
+          'A temporary truce begins. Both sides cancel planned attacks against each other.',
+      'friendship':
+          'Relations become friendly. Both sides cancel planned attacks against each other.',
+      'decline': 'Relations worsen. No gold changes hands.',
+      'conciliatory': 'Relations improve markedly.',
+      'neutral': 'Relations improve slightly.',
+      'evasive': 'Relations worsen.',
+      'aggressive': 'Relations worsen sharply.',
+      'withdrawal':
+          'A conciliatory reply promises to keep all your units more than 2 tiles from their cities. Breaking the promise harms relations.',
+      'later': 'You can reply in Diplomacy until the deadline.',
+      'other': '',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -4046,6 +4209,304 @@ class AonwLocalizationsEn extends AonwLocalizations {
 
   @override
   String get empireFewerPriorities => 'Show fewer';
+
+  @override
+  String get empireCommitments => 'Commitments';
+
+  @override
+  String get saferRouteFind => 'Find a safer route';
+
+  @override
+  String get saferRouteTitle => 'Compare routes';
+
+  @override
+  String get saferRouteCurrent => 'Current order';
+
+  @override
+  String get saferRouteProposed => 'Proposed route';
+
+  @override
+  String get saferRouteChanged =>
+      'The destination will change. The unit will stop at the new destination.';
+
+  @override
+  String get saferRouteSame =>
+      'The route will change, but the destination stays the same.';
+
+  @override
+  String get saferRouteTrade => 'The trade route will serve a different city.';
+
+  @override
+  String get saferRouteLower => 'No known risks at planned stops';
+
+  @override
+  String get saferRouteNone =>
+      'No safer route found among nearby visible tiles. Your order is unchanged.';
+
+  @override
+  String get saferRouteMerchantNone =>
+      'No safe direct journey to another city is available. The merchant’s order is unchanged.';
+
+  @override
+  String get saferRouteConfirm => 'Change order';
+
+  @override
+  String get saferRouteBack => 'Back';
+
+  @override
+  String get saferRouteInfo =>
+      'Compare the remaining travel time and movement cost. The assessment covers visible threats and active promises.';
+
+  @override
+  String get saferRouteChangeTarget => 'Change destination';
+
+  @override
+  String get saferRouteMapKey => 'Current and proposed destinations';
+
+  @override
+  String get routePrioritySafety => 'Safety';
+
+  @override
+  String get routePrioritySpeed => 'Speed';
+
+  @override
+  String get routePriorityCost => 'Movement cost';
+
+  @override
+  String get routePriorityLabel => 'Priority';
+
+  @override
+  String get routePriorityHint =>
+      'Safety favors routes with fewer stops in or next to withdrawal zones or just outside enemy range.';
+
+  @override
+  String routeNearDanger(int count) {
+    return 'Stops near danger · $count';
+  }
+
+  @override
+  String routeTargetDistance(int count) {
+    return 'Tiles from original destination · $count';
+  }
+
+  @override
+  String get routeSameTarget => 'Same destination';
+
+  @override
+  String routeSelected(int number) {
+    return 'Selected route $number';
+  }
+
+  @override
+  String get routeRecommended => 'Recommended';
+
+  @override
+  String routeAlternatives(int count) {
+    return 'Alternatives · $count';
+  }
+
+  @override
+  String get routeShowMap => 'Preview on map';
+
+  @override
+  String get routeMapAdd => 'Add route';
+
+  @override
+  String get routeMapRemove => 'Remove second route';
+
+  @override
+  String routeMapSwap(int number) {
+    return 'Select route $number';
+  }
+
+  @override
+  String routeMapNumber(int number) {
+    return 'Route $number';
+  }
+
+  @override
+  String get routeMapShared => 'Shared segment';
+
+  @override
+  String get routeMapEqual => 'Same time';
+
+  @override
+  String get routeMapClear => 'No known danger';
+
+  @override
+  String get routeMapNearby => 'Near danger';
+
+  @override
+  String get routeMapBoth => 'Both routes';
+
+  @override
+  String get routeMapNextComparison => 'Next comparison route';
+
+  @override
+  String get routeMapPreviousComparison => 'Previous comparison route';
+
+  @override
+  String get routeMapBack => 'Compare';
+
+  @override
+  String get routeMapThreat => 'Enemy range';
+
+  @override
+  String get routeMapWithdrawal => 'Withdrawal zone';
+
+  @override
+  String get routeMapAll => 'Entire route';
+
+  @override
+  String routeMapStop(int number, int total) {
+    return 'Stop $number of $total';
+  }
+
+  @override
+  String get routeMapNext => 'Next stop';
+
+  @override
+  String get routeMapPrevious => 'Previous stop';
+
+  @override
+  String get routeMapNextRoute => 'Next route';
+
+  @override
+  String get routeMapPreviousRoute => 'Previous route';
+
+  @override
+  String get routeMapMerchant => 'Only the destination is known.';
+
+  @override
+  String get routeMapTurns => 'Numbers indicate arrival turns.';
+
+  @override
+  String get routeMapDestination => 'Destination';
+
+  @override
+  String get routeTimeline => 'Timeline';
+
+  @override
+  String get routeTimelineEvents => 'Key events';
+
+  @override
+  String get routeTimelineDanger => 'First danger';
+
+  @override
+  String get routeTimelineClear => 'Clear of danger';
+
+  @override
+  String get routeTimelineDeadline => 'Withdrawal deadline';
+
+  @override
+  String get routeTimelineArrival => 'Arrival';
+
+  @override
+  String get routeTimelineDeparture => 'Leaving the withdrawal zone';
+
+  @override
+  String get routeTimelinePast => 'Past turn';
+
+  @override
+  String get routeTimelinePlay => 'Play simulation';
+
+  @override
+  String get routeTimelinePause => 'Pause simulation';
+
+  @override
+  String get routeTimelineRestart => 'Replay simulation';
+
+  @override
+  String get routeTimelineNext => 'Next turn';
+
+  @override
+  String get routeTimelinePrevious => 'Previous turn';
+
+  @override
+  String get routeTimelineBack => 'Back to routes';
+
+  @override
+  String routeTimelineTurn(int turn) {
+    return 'End of turn $turn';
+  }
+
+  @override
+  String routeTimelineExit(int turn) {
+    return 'Clear of danger on turn $turn';
+  }
+
+  @override
+  String get routeTimelineAvoided => 'Avoids the withdrawal zone';
+
+  @override
+  String get routeTimelineOutside => 'Outside known danger';
+
+  @override
+  String routeTimelineMargin(String duration) {
+    return 'Buffer · $duration';
+  }
+
+  @override
+  String get routeTimelineTight => 'No time to spare';
+
+  @override
+  String routeTimelineLate(String duration) {
+    return 'Late by $duration';
+  }
+
+  @override
+  String routeTimelineDue(String city, int turn) {
+    return '$city · due on turn $turn';
+  }
+
+  @override
+  String routeTimelinePosition(int col, int row) {
+    return 'Tile ($col, $row)';
+  }
+
+  @override
+  String get turnRouteRiskTitle => 'Routes at risk';
+
+  @override
+  String get turnRouteRiskHelp =>
+      'A planned stop could put a unit in enemy range or break a withdrawal promise. Select a unit to review its route on the map.';
+
+  @override
+  String turnRouteRiskStop(String city, int turn, int due) {
+    return '$city · planned stop on turn $turn · withdrawal due on turn $due';
+  }
+
+  @override
+  String turnRouteRiskDestination(String city, int turn, int due) {
+    return '$city · destination on turn $turn · withdrawal due on turn $due';
+  }
+
+  @override
+  String get endTurnWithdrawalHelp =>
+      'Keep units more than 2 tiles from these cities to avoid harming relations. Select a unit to locate it on the map.';
+
+  @override
+  String get endTurnAnyway => 'End turn anyway';
+
+  @override
+  String get endTurnPlannedStop => 'Planned stop';
+
+  @override
+  String get empireWithdrawalRisk => 'Promise at risk';
+
+  @override
+  String get empireWithdrawalRule =>
+      'From the due turn onward, keep all units more than 2 tiles from the other party’s cities. Warnings cover visible cities only.';
+
+  @override
+  String get empireWithdrawalClear =>
+      'No units near visible cities covered by a promise.';
+
+  @override
+  String get empirePromiseActive => 'In force';
+
+  @override
+  String get empireByPartner => 'By partner';
 
   @override
   String get empireExposure => 'In enemy range';
@@ -5222,14 +5683,14 @@ class AonwLocalizationsEn extends AonwLocalizations {
 
   @override
   String get objectiveSecureMapObjectiveHint =>
-      'Keep a unit or city influence on the objective until the hold completes.';
+      'Keep a unit on this tile or control it with a city for the required number of turns.';
 
   @override
-  String get objectiveBreakMapObjectiveHoldTitle => 'Break the rival objective';
+  String get objectiveBreakMapObjectiveHoldTitle => 'Interrupt rival control';
 
   @override
   String get objectiveBreakMapObjectiveHoldHint =>
-      'A rival is holding a map objective. Contest the triangle marker before the hold completes.';
+      'Move onto the marked tile before your rival claims the reward.';
 
   @override
   String get helpPopupsTitle => 'Hints';

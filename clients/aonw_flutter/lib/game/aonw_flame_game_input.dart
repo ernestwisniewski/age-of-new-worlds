@@ -114,7 +114,8 @@ extension AonwFlameGameViewportInput on AonwFlameGame {
         _lastHoverScreenPosition = null;
         _emitHover(null);
       case MapSelectIntent(:final screenPosition):
-        if (_handleHexSelectionPaletteTap(screenPosition) ||
+        if (_handleRouteReviewTap(screenPosition) ||
+            _handleHexSelectionPaletteTap(screenPosition) ||
             _handleActionPaletteTap(screenPosition)) {
           break;
         }
@@ -124,6 +125,23 @@ extension AonwFlameGameViewportInput on AonwFlameGame {
       case MapPanIntent() || MapZoomIntent():
         world.hexSelectionPaletteLayer.clearLayer();
     }
+  }
+
+  bool _handleRouteReviewTap(AonwPoint position) {
+    if (world._scene?.routeReview == null) return false;
+    final point = mapCamera.worldAtScreen(position);
+    if (point == null) return true;
+    final stop = world.routeReviewLayer.stopAt(
+      Offset(point.x, point.y),
+      zoom: mapCamera.zoom,
+      hex: mapCamera.hexAtScreen(position),
+    );
+    if (stop != null) {
+      _hexIntentSink?.call(
+        MapHexSelectIntent(stop.coordinate, secondaryRoute: stop.secondary),
+      );
+    }
+    return true;
   }
 
   MapHexSelectIntent _selectionAt(AonwPoint position) {

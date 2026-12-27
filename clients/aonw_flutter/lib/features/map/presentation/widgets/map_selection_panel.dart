@@ -12,6 +12,7 @@ final class _MapSelectionPanel extends StatelessWidget {
     required this.scene,
     required this.hiddenResources,
     required this.movementTip,
+    required this.withdrawal,
     required this.onInspect,
     required this.onInspectTerrain,
     required this.cityPanelController,
@@ -63,6 +64,7 @@ final class _MapSelectionPanel extends StatelessWidget {
   PlayerMapView get player => scene.player;
   final Set<MapResource> hiddenResources;
   final Widget? movementTip;
+  final _WithdrawalTileHint? withdrawal;
   MapTileView? get tile => scene.knownTileAt(coordinate);
   final VoidCallback onInspect;
   final VoidCallback onInspectTerrain;
@@ -113,7 +115,9 @@ final class _MapSelectionPanel extends StatelessWidget {
     }
     return MapSelectionSection(
       onOpenTile: _plainTile(context) ? onInspectTerrain : null,
-      hint: movementTip,
+      hint: withdrawal == null
+          ? movementTip
+          : withdrawal!.aboveToolbar(context),
       founding: interaction.city?.founderUnitId != null && actions != null,
       title: _title(context.aonwL10n),
       leading: _thumbnail(context),
@@ -164,6 +168,12 @@ final class _MapSelectionPanel extends StatelessWidget {
           noTargets:
               interaction.actionDeck?.options?.attack.targets.isEmpty == true,
         ),
+      if (!readOnly &&
+          interaction.route != null &&
+          withdrawal?.assessed != true)
+        if (routeWithdrawalRisk(interaction, player) case final risk?)
+          _RouteWithdrawalWarning(risk),
+      ?withdrawal?.child,
       if (interaction.selectedUnitId != null) _unitControls(),
       _featureControls(),
     ],

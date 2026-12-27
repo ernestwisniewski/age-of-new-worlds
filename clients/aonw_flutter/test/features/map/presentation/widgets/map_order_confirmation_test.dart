@@ -3,7 +3,9 @@ import 'package:aonw_flutter/design_system/aonw_tokens.dart';
 import 'package:aonw_flutter/features/combat/read_model/combat_view.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
+import 'package:aonw_flutter/features/map/read_model/movement_view.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
+import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/localized_test_app.dart';
+import '../../../../support/map_test_fixture.dart';
 import 'map_attack_toolbar_fixture.dart';
 import 'map_construction_decision_fixture.dart';
 import 'map_selection_toolbar_fixture.dart';
@@ -92,7 +95,129 @@ void main() {
     });
   }
 
+  _withdrawalTests();
   _combatTests();
+}
+
+void _withdrawalTests() {
+  final warning = _key('route-withdrawal-warning');
+  // Berlin at (3, 1) is three tiles from the origin and two from the stop.
+  const stop = (col: 1, row: 0);
+  for (final locale in AonwLocalizations.supportedLocales) {
+    testWidgets('$locale route warning keeps both actions usable at 200%', (
+      tester,
+    ) async {
+      final fixture = SelectionToolbarFixture(
+        ToolbarSelectionSample.soldier,
+        withdrawal: true,
+      );
+      await fixture.pump(
+        tester,
+        hasMenu: true,
+        size: const Size(320, 600),
+        locale: locale,
+        textScale: 2,
+      );
+      expect(warning, findsNothing);
+      fixture.controller.select(stop);
+      await tester.pumpAndSettle();
+      expect(warning, findsOneWidget);
+      expect(find.textContaining('Berlin'), findsOneWidget);
+      final label = lookupAonwLocalizations(locale).confirmMove;
+      _expectPair(tester, 'confirm-move', label);
+      tester.view.physicalSize = const Size(568, 320);
+      await tester.pumpAndSettle();
+      expect(warning, findsOneWidget);
+      final heading = find.text(
+        lookupAonwLocalizations(locale).empireWithdrawalRisk,
+      );
+      final details = _key('map-selection-scroll');
+      final viewport = tester.getRect(details);
+      expect(viewport.height, greaterThanOrEqualTo(48));
+      expect(
+        viewport.contains(tester.getTopLeft(heading) + const Offset(2, 2)),
+        isTrue,
+      );
+      await tester.drag(details, const Offset(0, -600));
+      await tester.pumpAndSettle();
+      expect(_key('map-selection-context').hitTestable(), findsOneWidget);
+      _expectPair(tester, 'confirm-move', label);
+      await tester.tap(_cancel);
+      await tester.pumpAndSettle();
+      expect(warning, findsNothing);
+      expect(fixture.ready.interaction.route, isNull);
+      expect(fixture.ready.interaction.lastMovementExecution, isNull);
+      expect(fixture.ready.interaction.selectedUnitId, fixture.unit.id);
+      expect(fixture.session.diplomacyCommandCalls, 0);
+      expect(fixture.session.unitActionCalls, 0);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('retargeting refreshes the warning without leaving move mode', (
+    tester,
+  ) async {
+    final fixture = SelectionToolbarFixture(
+      ToolbarSelectionSample.soldier,
+      withdrawal: true,
+    );
+    await fixture.pump(tester, hasMenu: true);
+    final original = fixture.session.routeResult!;
+    final safe = testRoutePlanView(
+      unitId: fixture.unit.id,
+      target: (col: 0, row: 1),
+    );
+    for (final preview in [original, safe, original]) {
+      fixture.session.routeResult = preview;
+      fixture.controller.select(preview.target);
+      await tester.pumpAndSettle();
+      expect(fixture.ready.interaction.route, same(preview));
+      expect(fixture.controller.canConfirmMove, isTrue);
+      expect(warning, preview == safe ? findsNothing : findsOneWidget);
+      expect(fixture.ready.interaction.lastMovementExecution, isNull);
+    }
+  });
+
+  testWidgets('a discovered city out of sight gives no route warning', (
+    tester,
+  ) async {
+    final fixture = SelectionToolbarFixture(
+      ToolbarSelectionSample.soldier,
+      withdrawal: true,
+      fog: MapFogView(
+        enabled: true,
+        discoveredHexes: const [(col: 0, row: 0), stop, (col: 3, row: 1)],
+        visibleHexes: const [(col: 0, row: 0), stop],
+      ),
+    );
+    await fixture.pump(tester, hasMenu: true);
+    fixture.controller.select(stop);
+    await tester.pumpAndSettle();
+    expect(fixture.controller.canConfirmMove, isTrue);
+    expect(warning, findsNothing);
+    expect(find.textContaining('Berlin'), findsNothing);
+  });
+
+  testWidgets('the engine can reject a move after an advisory warning', (
+    tester,
+  ) async {
+    final fixture = SelectionToolbarFixture(
+      ToolbarSelectionSample.soldier,
+      withdrawal: true,
+      moveResult: const MoveUnitResultView.rejected(
+        code: CommandRejectionCodeView.movePathNotFound,
+      ),
+    );
+    await fixture.pump(tester, hasMenu: true);
+    fixture.controller.select(stop);
+    await tester.pumpAndSettle();
+    expect(warning, findsOneWidget);
+    await tester.tap(_key('confirm-move'));
+    await tester.pumpAndSettle();
+    expect(warning, findsNothing);
+    expect(_key('movement-error'), findsOneWidget);
+    expect(fixture.controller.canConfirmMove, isFalse);
+  });
 }
 
 void _combatTests() {

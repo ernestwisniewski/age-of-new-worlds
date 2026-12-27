@@ -46,6 +46,23 @@ A hidden site has unknown status, no controller and zero disclosed turns.
 A remembered marker may show its type. Never infer ownership from a public
 territory total.
 
+The objectives panel shows a newly occupied site at zero turns. When
+several sites are held, highlight the one with the fewest turns left.
+A rival takes priority in a tie. The site type and tile identify which
+position to defend or contest. The engine still resolves the rewards.
+
+## Opening milestones
+
+Local play and multiplayer use the same recipient view. Suggest training a
+worker only after founding a city, while no worker is present or in training.
+Suggest the first improvement when the worker is in the field. Count distinct
+improved tiles under the player's control. After three, spending the worker's
+last charge no longer prompts another training order.
+
+Exploration and expansion show one target at a time. Each exploration target
+is capped at the number of tiles on the map. On the 7 × 7 Starter map, the
+regional goal ends at 49 discovered tiles. Games with fog disabled omit it.
+
 ## What the HUD highlights
 
 [Suggestions](../../clients/aonw_flutter/lib/features/objectives/read_model/active_objectives.dart)

@@ -6,6 +6,7 @@ extension _MapScreenAutomation on _MapScreenState {
     _automaticFlow.observe(state, session: widget.controller);
     final signature = (
       widget.controller,
+      _turnSession,
       widget.controller.networkConnection,
       _automaticStateKey(state),
     );
@@ -42,11 +43,14 @@ extension _MapScreenAutomation on _MapScreenState {
         _automaticMapAvailable;
     try {
       if (game.hasActiveUnitEffects) await game.waitForCommandEffects();
-      if (!available()) return;
+      if (!available() || _reviewPlannedRoutes()) return;
+      if (!_automationEnabled) return;
       await controller.navigateTurnActions(
+        onEndTurn: _requestAutomaticEnd,
         step: 1,
         automatic: _automaticFlow.policyFor,
-        inputAvailable: () => available() && !game.hasActiveUnitEffects,
+        inputAvailable: () =>
+            available() && _automationEnabled && !game.hasActiveUnitEffects,
         onFocus: game.mapCamera.centerOnHex,
       );
     } finally {
@@ -58,16 +62,21 @@ extension _MapScreenAutomation on _MapScreenState {
   }
 
   bool get _automaticInteractionAvailable =>
-      !widget.controller.readOnly && widget.interactionEnabled;
+      _turnReview == null &&
+      !widget.controller.readOnly &&
+      widget.interactionEnabled;
+
+  // Route safety is independent of the two navigation preferences.
+  bool get _automationEnabled =>
+      _automaticSettingsReady &&
+      _automaticFlow.enabled &&
+      _automaticFlow.settings ==
+          ClientSettingsScope.currentSettingsOf(context).automation;
 
   bool get _automaticUiAvailable =>
       !_automaticDisposed &&
       _automaticInteractionAvailable &&
       mounted &&
-      _automaticSettingsReady &&
-      _automaticFlow.enabled &&
-      _automaticFlow.settings ==
-          ClientSettingsScope.currentSettingsOf(context).automation &&
       _routeVisible &&
       _lifecycleState == AppLifecycleState.resumed &&
       !_gamepadNavigation.hasOpenPanel &&
@@ -80,6 +89,7 @@ extension _MapScreenAutomation on _MapScreenState {
     }
     final state = widget.controller.state;
     return state is GameSessionReady &&
+        state.commandFrame == null &&
         state.inspection == null &&
         !state.turnAction.inFlight &&
         state.turnAction.failure == null &&
@@ -99,6 +109,7 @@ Object _automaticStateKey(GameSessionState state) => switch (state) {
       state.turnAction.failure,
     ),
     state.inspection,
+    state.commandFrame,
     state.research.commandPending,
     state.diplomacy.commandPending,
     state.localAiTurn,

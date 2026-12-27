@@ -28,16 +28,7 @@ final class _MapRouteStroke {
   // there is a gap at both ends of a segment, even on a tight bend.
   ui.Path _futureDashes() {
     buildCount++;
-    final path = ui.Path();
-    for (final metric in metrics) {
-      final count = math.max(1, (metric.length / 14).round());
-      final stride = metric.length / count;
-      for (var i = 0; i < count; i++) {
-        final dash = metric.extractPath((i + .3) * stride, (i + .7) * stride);
-        path.addPath(dash, ui.Offset.zero);
-      }
-    }
-    return path;
+    return _spacedDashes(metrics, spacing: 14, gap: .6);
   }
 
   Iterable<ui.Path> _extractDashes(ui.PathMetric metric, double phase) sync* {
@@ -52,6 +43,26 @@ final class _MapRouteStroke {
       index++;
     }
   }
+}
+
+ui.Path _spacedDashes(
+  Iterable<ui.PathMetric> metrics, {
+  required double spacing,
+  required double gap,
+}) {
+  final path = ui.Path();
+  for (final metric in metrics) {
+    final count = math.max(1, (metric.length / spacing).round());
+    final stride = metric.length / count;
+    for (var i = 0; i < count; i++) {
+      final dash = metric.extractPath(
+        (i + gap / 2) * stride,
+        (i + 1 - gap / 2) * stride,
+      );
+      path.addPath(dash, ui.Offset.zero);
+    }
+  }
+  return path;
 }
 
 double _dashLength(int seed, int index) {

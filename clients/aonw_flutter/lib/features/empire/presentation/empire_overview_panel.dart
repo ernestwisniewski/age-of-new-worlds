@@ -22,6 +22,7 @@ final class EmpireOverviewPanel extends StatelessWidget {
     this.memory,
     this.onProduction,
     this.onResearch,
+    this.onContact,
     this.stabilityActions,
     super.key,
   });
@@ -34,6 +35,7 @@ final class EmpireOverviewPanel extends StatelessWidget {
   final ValueChanged<String> onCity;
   final ValueChanged<String>? onProduction;
   final VoidCallback? onResearch;
+  final ValueChanged<String>? onContact;
   final EmpireStabilityActions? stabilityActions;
 
   // The map and the overview can refresh in different frames during handoff.
@@ -179,6 +181,7 @@ final class EmpireOverviewPanel extends StatelessWidget {
         onCity: onCity,
         onProduction: onProduction,
         onResearch: onResearch,
+        onContact: onContact,
         stabilityActions: stabilityActions,
       ),
       EmpireOverviewFailure() => SingleChildScrollView(

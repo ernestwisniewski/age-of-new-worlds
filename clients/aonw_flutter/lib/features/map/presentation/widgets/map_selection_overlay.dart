@@ -59,8 +59,13 @@ import '../../read_model/pending_action_view.dart';
 import '../../read_model/player_map_view.dart';
 import '../input/map_gamepad_navigation.dart';
 import '../location_direction.dart';
+import '../map_palette.dart';
 import '../map_presentation_controller.dart';
 import '../map_render_snapshot.dart';
+import '../map_target_feedback.dart';
+import '../route_withdrawal_risk.dart';
+import '../withdrawal_options.dart';
+import '../withdrawal_route_ranking.dart';
 import 'map_bottom_dock.dart';
 import 'map_failure_messages.dart';
 import 'map_gamepad_region.dart';
@@ -71,6 +76,8 @@ part 'map_selection_city.dart';
 part 'map_selection_decision_actions.dart';
 part 'map_selection_feature_controls.dart';
 part 'map_selection_movement_controls.dart';
+part 'map_selection_withdrawal.dart';
+part 'map_selection_withdrawal_route.dart';
 part 'map_selection_order_status.dart';
 part 'map_selection_toolbar.dart';
 part 'map_selection_unit_details.dart';
@@ -90,12 +97,16 @@ final class MapSelectionOverlay extends StatefulWidget {
     required this.scene,
     required this.interaction,
     required this.controller,
+    this.withdrawalFocus,
+    this.onFocusWithdrawal,
     super.key,
   });
 
   final MapScene scene;
   final MapInteractionState interaction;
   final MapPresentationController controller;
+  final FocusNode? withdrawalFocus;
+  final void Function(MapHexCoordinate, bool)? onFocusWithdrawal;
 
   @override
   State<MapSelectionOverlay> createState() => _MapSelectionOverlayState();

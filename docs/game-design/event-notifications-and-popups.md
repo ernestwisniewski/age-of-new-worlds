@@ -71,6 +71,12 @@ and research discoveries wait while a diplomatic dialog is open.
 - On the unit toolbar, **Description** opens the selected unit and **Terrain**
   opens its discovered hex, even when several units share it. Both preserve
   the plotted route.
+- During a move preview, a warning icon beside the travel time flags a
+  withdrawal promise at risk. Show the first risky stop, the visible city
+  and the turn the distance rule takes effect. Use the engine's turn
+  boundaries and actual destination, which can differ from the selected
+  tile. Crossing the area without stopping does not trigger a warning.
+  Keep both **Confirm move** and **Cancel** available.
 - Show visible terrain and damage ranges before an attack. After combat,
   use the engine's remaining hit points, retaliation and ordered events,
   including events for units that have left the map.
@@ -83,12 +89,48 @@ and research discoveries wait while a diplomatic dialog is open.
 - Artifact details show the storage bonus and, in cultural games, the
   player's collection and hold progress. Preview the recipient and any
   gold before a transfer. If contact is lost, require a new selection.
-- Show treaty expiry relative to the current turn. Keep a draft with its
-  intended recipient when the diplomacy panel changes size.
+- In **Diplomacy**, open **Contacts** to browse known players. **Needs reply**
+  lists contacts by the earliest deadline for an incoming proposal or message.
+  **At war** and **Treaties** show opponents and partners respectively.
+  Each player appears once per filter, even with multiple pending offers.
+- Show how many turns remain and who pays gold on acceptance. Opening a
+  contact from **Needs reply** puts pending decisions first. **Treaties**
+  puts active agreements first. Keep a draft when resizing or browsing
+  contacts and start a fresh draft when switching recipients.
+- The [diplomatic inbox](../../clients/aonw_flutter/lib/features/diplomacy/application/diplomacy_notice_inbox.dart)
+  opens the earliest deadline first. **Minimize** keeps the deadline in
+  Help. **Later** closes the reminder and leaves the decision in **Diplomacy**.
+  At the start of the displayed expiry turn, both actions and reminders
+  for that request disappear.
+- Show the likely effect beside each reply. A conciliatory reply about
+  troops near cities, blocked routes or withdrawing scouts commits the
+  player to keeping **all units** more than two tiles from the sender's
+  cities. The [engine](../../engine/crates/aonw_engine/src/turn_kernel/diplomacy_phase.rs)
+  checks the promise from its due turn onward. Report the actual score
+  change and due turn after the engine processes the reply.
+- In **Empire**, open **Commitments** to see active truces, trades and
+  withdrawal promises grouped by partner. Count a reciprocal trade once
+  and show both deliveries. Keep promises visible after their due turn
+  while they are still in force.
+- **Promise at risk** lists each affected unit once, even when several
+  cities are nearby. Warnings cover visible cities only. Select a unit
+  to locate it on the map, then return to the report without issuing
+  orders. In a live game, select a partner to open **Diplomacy**.
+- When no other decisions remain, **End turn** checks withdrawal promises
+  already in force or due next turn. It lists units near visible cities
+  and flags planned stops on queued moves and merchant routes. The engine
+  may change a route before the unit moves.
+  Select a unit to focus the map without changing orders, cancel to return
+  to the map, or choose **End turn anyway** to proceed. After a dismissal,
+  automatic turn ending waits while the risk persists for this player this
+  turn. A manual attempt always checks again.
+- **Declare war** requires a separate confirmation naming the opponent
+  and explaining the effects on trade, correspondence and mutual contacts.
+  Escape cancels the confirmation. A change of turn or recipient invalidates it.
 - Open **Empire** to review [priorities for the current turn](../../clients/aonw_flutter/lib/features/empire/presentation/empire_priorities.dart).
-  The report shows up to four groups first. Visible threats, a required
-  research choice, treasury warnings and a strained or unrest forecast
-  take precedence. Expand the list to see any remaining groups, including
+  The report shows up to four groups first. Visible threats, promises at risk,
+  a required research choice, treasury warnings and a strained or unrest
+  forecast take precedence. Expand the list to see any remaining groups, including
   idle cities, orders with zero production, resource shortages, ready units
   and cities with no food deposits. Full food storage can also stop deposits.
   The report refreshes with the player's view and never advances the turn.

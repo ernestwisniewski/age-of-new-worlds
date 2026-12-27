@@ -8,6 +8,7 @@ abstract final class MapPalette {
   static const selectionGlow = Color(0x82F0DCAE);
   static const selectionBacking = Color(0xDC000000);
   static const route = Color(0xFFFFFFFF);
+  static const routeSecondary = Color(0xFF80CCFF);
   static const routeTargetGlow = Color(0x5AFFFFFF);
   static const routeBoundaryHalo = Color(0x1EFFFFFF);
   static const routeBoundaryDot = Color(0xF5FFFFFF);
@@ -16,6 +17,8 @@ abstract final class MapPalette {
   static const moveHoverHalo = Color(0x1EFFFFFF);
   static const moveTargetBacking = Color(0xA10A2734);
   static const moveTargetTick = Color(0xDD88E6F2);
+  static const withdrawalBacking = Color(0xE4092D24);
+  static const withdrawalTarget = Color(0xFF80F5B0);
   static const attackTargetFill = Color(0x5AC0392B);
   static const attackTargetHatch = Color(0x825A2425);
   static const attackHoverFill = Color(0x3CC0392B);

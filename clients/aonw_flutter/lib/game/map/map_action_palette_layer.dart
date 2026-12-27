@@ -10,6 +10,7 @@ import 'package:flutter/material.dart'
 
 import '../../design_system/aonw_tokens.dart';
 import '../../design_system/assets/sprite_frames.dart';
+import '../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../features/map/presentation/geometry/odd_q_flat_top_geometry.dart';
 import '../../features/map/presentation/input/map_action_palette_intent.dart';
 import '../../features/map/presentation/map_action_palette_view.dart';
@@ -49,6 +50,7 @@ final class MapActionPaletteLayerComponent extends Component
   static const _pillMinWidth = 58.0;
   static const _pillMaxWidth = 172.0;
   static const _pillHeight = 30.0;
+  static const _riskInset = 20.0;
   static const _pillTargetGap = 12.0;
   MapActionPaletteView? _view;
   String? _viewKey;
@@ -147,8 +149,8 @@ final class MapActionPaletteLayerComponent extends Component
     final projected = cache.projection.hexTopFaceCenter(view.coordinate);
     final anchor = ui.Offset(projected.x, projected.y);
     switch (view) {
-      case MapMovePreviewPillView(:final label):
-        final width = _measurePillWidth(label);
+      case MapMovePreviewPillView():
+        final width = _measurePillWidth(view);
         _bounds = ui.Rect.fromLTWH(
           anchor.dx - width / 2,
           anchor.dy - _pillTargetGap - _pillHeight,
@@ -250,7 +252,7 @@ final class MapActionPaletteLayerComponent extends Component
   String? _keyFor(MapActionPaletteView? view) => switch (view) {
     null => null,
     MapMovePreviewPillView() =>
-      'move:${view.coordinate.col}:${view.coordinate.row}:${view.label}',
+      'move:${view.coordinate.col}:${view.coordinate.row}:${view.label}:${view.promiseAtRisk}',
     MapWorkerActionPaletteView() =>
       'worker:${view.unitId}:${view.previewedImprovement?.name}:${view.enabled}:'
           '${view.options.map((option) => option.improvement.name).join(',')}',

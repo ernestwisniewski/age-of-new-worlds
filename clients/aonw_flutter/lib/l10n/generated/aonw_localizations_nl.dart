@@ -1083,6 +1083,100 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String withdrawalTileCount(int count) {
+    return 'Terugtrekvakken · $count';
+  }
+
+  @override
+  String withdrawalTilePosition(int index, int count) {
+    return 'Terugtrekvak · $index/$count';
+  }
+
+  @override
+  String get withdrawalPreviewFirst =>
+      'Toon de terugtrekroute die de minste bewegingspunten kost';
+
+  @override
+  String get withdrawalPreviewNext => 'Toon de volgende terugtrekroute';
+
+  @override
+  String get withdrawalPreviewFocus => 'Centreer de kaart op het terugtrekvak';
+
+  @override
+  String get withdrawalNoTile => 'Geen terugtrekvak deze beurt';
+
+  @override
+  String withdrawalBlockReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'noVisibleMove': 'Geen vrij, zichtbaar vak binnen bereik',
+      'promise':
+          'Vakken te dicht bij steden waarvoor je een belofte hebt gedaan',
+      'threat': 'Alle vakken liggen binnen bereik van zichtbare vijanden',
+      'mixed': 'Vakken liggen te dicht bij steden of binnen vijandelijk bereik',
+      'other': 'Geen veilig vak binnen bereik',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get withdrawalFindRoute => 'Zoek een langere route';
+
+  @override
+  String get withdrawalFindingRoute => 'Routes controleren…';
+
+  @override
+  String get withdrawalNoRoute =>
+      'Geen route naar zichtbare vakken in de buurt gevonden';
+
+  @override
+  String get withdrawalRouteFailed =>
+      'Kan de routes niet controleren. Probeer het opnieuw.';
+
+  @override
+  String withdrawalPlanRisk(String level) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'low': 'Voorgestelde route · laag risico',
+      'tight': 'Voorgestelde route · krappe termijn',
+      'high': 'Voorgestelde route · hoog risico',
+      'other': 'Voorgestelde route',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String withdrawalPlanTiming(String city, int exitTurn, int due) {
+    return '$city · gebied verlaten in beurt $exitTurn · deadline in beurt $due';
+  }
+
+  @override
+  String withdrawalPlanThreat(int turn) {
+    return 'Stop binnen vijandelijk bereik in beurt $turn';
+  }
+
+  @override
+  String get withdrawalPlanHelp =>
+      'Vergelijkt maximaal acht bestemmingen in de buurt. Het risico dat je een belofte breekt hangt af van geplande tussenstops en zichtbare steden. De situatie kan vóór aankomst veranderen.';
+
+  @override
+  String get withdrawalTileHelp =>
+      'Kies een vak dat je deze beurt kunt bereiken, buiten het bereik van zichtbare vijanden en meer dan 2 vakken van de zichtbare steden waarvoor je een belofte hebt gedaan.';
+
+  @override
+  String routeWithdrawalDestination(String city) {
+    return 'Bestemming bij $city';
+  }
+
+  @override
+  String routeWithdrawalStop(String city, int stop) {
+    return 'Tussenstop bij $city in beurt $stop';
+  }
+
+  @override
+  String routeWithdrawalDistance(int turn) {
+    return 'Houd vanaf beurt $turn meer dan 2 vakken afstand.';
+  }
+
+  @override
   String routeSummary(String totalCost, String remaining) {
     return 'Routekosten $totalCost · $remaining over';
   }
@@ -4103,8 +4197,81 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
-  String diplomacyPayment(int gold) {
-    return 'Goudbetaling: $gold';
+  String diplomacyDirectory(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'contacts': 'Contacten',
+      'replies': 'Te beantwoorden',
+      'wars': 'In oorlog',
+      'treaties': 'Verdragen',
+      'trade': 'Handelsakkoorden',
+      'search': 'Contact zoeken',
+      'clear': 'Zoekopdracht wissen',
+      'empty': 'Geen overeenkomende contacten',
+      'back': 'Terug naar de onderhandelingen',
+      'due': 'Openstaande antwoorden',
+      'next': 'Eerstvolgende afloop',
+      'free': 'Geen betaling in goud',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyReview(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'war':
+          'Oorlog beëindigt de onderlinge handel en wist jullie voorstellen en berichten. Gezamenlijke contacten kunnen zich tegen je keren.',
+      'gift': 'Het goud wordt direct overgedragen.',
+      'friendship': 'Bij aanvaarding worden de betrekkingen vriendschappelijk.',
+      'truce':
+          'Bij aanvaarding begint een tijdelijke wapenstilstand en betaal je het aangeboden goud.',
+      'message':
+          'De andere partij kan antwoorden. Het antwoord kan de betrekkingen veranderen.',
+      'needConflict': 'Een wapenstilstand vereist vijandigheid of oorlog.',
+      'needPeace':
+          'Vriendschap vereist neutrale of vijandige betrekkingen of een wapenstilstand.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String diplomacyConfirmWar(String name) {
+    return 'Oorlog verklaren aan $name?';
+  }
+
+  @override
+  String diplomacyReceiveGold(int gold) {
+    return 'Als je aanvaardt, ontvang je $gold goud.';
+  }
+
+  @override
+  String diplomacyPayGold(int gold) {
+    return 'Als de andere partij aanvaardt, betaal je $gold goud.';
+  }
+
+  @override
+  String get diplomacyNeutralReply => 'Neutraal';
+
+  @override
+  String diplomacyReplyEffect(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'truce':
+          'Er gaat een tijdelijk bestand in. Beide partijen annuleren geplande aanvallen op elkaar.',
+      'friendship':
+          'De betrekkingen worden vriendschappelijk. Beide partijen annuleren geplande aanvallen op elkaar.',
+      'decline':
+          'De betrekkingen verslechteren. Er wordt geen goud overgedragen.',
+      'conciliatory': 'De betrekkingen verbeteren aanzienlijk.',
+      'neutral': 'De betrekkingen verbeteren licht.',
+      'evasive': 'De betrekkingen verslechteren.',
+      'aggressive': 'De betrekkingen verslechteren sterk.',
+      'withdrawal':
+          'Met een verzoenend antwoord beloof je al je eenheden meer dan 2 vakken van de steden van de afzender te houden. Een gebroken belofte schaadt de betrekkingen.',
+      'later': 'Je kunt tot de deadline antwoorden via Diplomatie.',
+      'other': '',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -4148,6 +4315,305 @@ class AonwLocalizationsNl extends AonwLocalizations {
 
   @override
   String get empireFewerPriorities => 'Minder tonen';
+
+  @override
+  String get empireCommitments => 'Verplichtingen';
+
+  @override
+  String get saferRouteFind => 'Zoek een veiligere route';
+
+  @override
+  String get saferRouteTitle => 'Routes vergelijken';
+
+  @override
+  String get saferRouteCurrent => 'Huidig bevel';
+
+  @override
+  String get saferRouteProposed => 'Voorgestelde route';
+
+  @override
+  String get saferRouteChanged =>
+      'De bestemming verandert. De eenheid stopt op de nieuwe bestemming.';
+
+  @override
+  String get saferRouteSame =>
+      'De route verandert. De bestemming blijft hetzelfde.';
+
+  @override
+  String get saferRouteTrade =>
+      'De handelsroute gaat voortaan naar een andere stad.';
+
+  @override
+  String get saferRouteLower => 'Geen bekende risico’s bij de geplande stops';
+
+  @override
+  String get saferRouteNone =>
+      'Geen veiligere route gevonden naar zichtbare tegels in de buurt. Het bevel blijft ongewijzigd.';
+
+  @override
+  String get saferRouteMerchantNone =>
+      'Er is geen veilige rechtstreekse route naar een andere stad. Het bevel van de handelaar blijft ongewijzigd.';
+
+  @override
+  String get saferRouteConfirm => 'Bevel wijzigen';
+
+  @override
+  String get saferRouteBack => 'Terug';
+
+  @override
+  String get saferRouteInfo =>
+      'Vergelijk de resterende reistijd en de bewegingskosten. De beoordeling houdt rekening met zichtbare dreigingen en actieve beloften.';
+
+  @override
+  String get saferRouteChangeTarget => 'Bestemming wijzigen';
+
+  @override
+  String get saferRouteMapKey => 'Huidige en voorgestelde bestemming';
+
+  @override
+  String get routePrioritySafety => 'Veiligheid';
+
+  @override
+  String get routePrioritySpeed => 'Snelheid';
+
+  @override
+  String get routePriorityCost => 'Bewegingskosten';
+
+  @override
+  String get routePriorityLabel => 'Prioriteit';
+
+  @override
+  String get routePriorityHint =>
+      'Veiligere routes hebben minder stops in of naast terugtrekzones of net buiten het bereik van de vijand.';
+
+  @override
+  String routeNearDanger(int count) {
+    return 'Stops dicht bij gevaar · $count';
+  }
+
+  @override
+  String routeTargetDistance(int count) {
+    return 'Tegels tot de oorspronkelijke bestemming · $count';
+  }
+
+  @override
+  String get routeSameTarget => 'Dezelfde bestemming';
+
+  @override
+  String routeSelected(int number) {
+    return 'Gekozen route $number';
+  }
+
+  @override
+  String get routeRecommended => 'Aanbevolen';
+
+  @override
+  String routeAlternatives(int count) {
+    return 'Alternatieven · $count';
+  }
+
+  @override
+  String get routeShowMap => 'Op kaart bekijken';
+
+  @override
+  String get routeMapAdd => 'Route toevoegen';
+
+  @override
+  String get routeMapRemove => 'Tweede route verwijderen';
+
+  @override
+  String routeMapSwap(int number) {
+    return 'Route $number kiezen';
+  }
+
+  @override
+  String routeMapNumber(int number) {
+    return 'Route $number';
+  }
+
+  @override
+  String get routeMapShared => 'Gedeeld traject';
+
+  @override
+  String get routeMapEqual => 'Zelfde reistijd';
+
+  @override
+  String get routeMapClear => 'Geen bekend gevaar';
+
+  @override
+  String get routeMapNearby => 'Gevaar in de buurt';
+
+  @override
+  String get routeMapBoth => 'Beide routes';
+
+  @override
+  String get routeMapNextComparison => 'Volgende route om te vergelijken';
+
+  @override
+  String get routeMapPreviousComparison => 'Vorige route om te vergelijken';
+
+  @override
+  String get routeMapBack => 'Vergelijken';
+
+  @override
+  String get routeMapThreat => 'Vijandelijk bereik';
+
+  @override
+  String get routeMapWithdrawal => 'Terugtrekzone';
+
+  @override
+  String get routeMapAll => 'Hele route';
+
+  @override
+  String routeMapStop(int number, int total) {
+    return 'Stop $number van $total';
+  }
+
+  @override
+  String get routeMapNext => 'Volgende stop';
+
+  @override
+  String get routeMapPrevious => 'Vorige stop';
+
+  @override
+  String get routeMapNextRoute => 'Volgende route';
+
+  @override
+  String get routeMapPreviousRoute => 'Vorige route';
+
+  @override
+  String get routeMapMerchant => 'Alleen de stad van bestemming is bekend.';
+
+  @override
+  String get routeMapTurns => 'De getallen tonen de beurten van aankomst.';
+
+  @override
+  String get routeMapDestination => 'Bestemming';
+
+  @override
+  String get routeTimeline => 'Tijdlijn';
+
+  @override
+  String get routeTimelineEvents => 'Belangrijke gebeurtenissen';
+
+  @override
+  String get routeTimelineDanger => 'Eerste gevaar';
+
+  @override
+  String get routeTimelineClear => 'Buiten gevaar';
+
+  @override
+  String get routeTimelineDeadline => 'Deadline voor terugtrekking';
+
+  @override
+  String get routeTimelineArrival => 'Aankomst';
+
+  @override
+  String get routeTimelineDeparture => 'Terugtrekzone verlaten';
+
+  @override
+  String get routeTimelinePast => 'Verstreken beurt';
+
+  @override
+  String get routeTimelinePlay => 'Simulatie afspelen';
+
+  @override
+  String get routeTimelinePause => 'Simulatie pauzeren';
+
+  @override
+  String get routeTimelineRestart => 'Simulatie opnieuw afspelen';
+
+  @override
+  String get routeTimelineNext => 'Volgende beurt';
+
+  @override
+  String get routeTimelinePrevious => 'Vorige beurt';
+
+  @override
+  String get routeTimelineBack => 'Terug naar routes';
+
+  @override
+  String routeTimelineTurn(int turn) {
+    return 'Einde van beurt $turn';
+  }
+
+  @override
+  String routeTimelineExit(int turn) {
+    return 'Buiten gevaar in beurt $turn';
+  }
+
+  @override
+  String get routeTimelineAvoided => 'Vermijdt de terugtrekzone';
+
+  @override
+  String get routeTimelineOutside => 'Buiten bekend gevaar';
+
+  @override
+  String routeTimelineMargin(String duration) {
+    return 'Speling · $duration';
+  }
+
+  @override
+  String get routeTimelineTight => 'Geen speling';
+
+  @override
+  String routeTimelineLate(String duration) {
+    return 'Vertraging · $duration';
+  }
+
+  @override
+  String routeTimelineDue(String city, int turn) {
+    return '$city · deadline in beurt $turn';
+  }
+
+  @override
+  String routeTimelinePosition(int col, int row) {
+    return 'Vak ($col, $row)';
+  }
+
+  @override
+  String get turnRouteRiskTitle => 'Routes in gevaar';
+
+  @override
+  String get turnRouteRiskHelp =>
+      'Een geplande stop kan een eenheid binnen vijandelijk bereik brengen of een belofte tot terugtrekking in gevaar brengen. Selecteer een eenheid om de route op de kaart te bekijken.';
+
+  @override
+  String turnRouteRiskStop(String city, int turn, int due) {
+    return '$city · geplande stop in beurt $turn · terugtrekken uiterlijk in beurt $due';
+  }
+
+  @override
+  String turnRouteRiskDestination(String city, int turn, int due) {
+    return '$city · aankomst op de bestemming in beurt $turn · terugtrekken uiterlijk in beurt $due';
+  }
+
+  @override
+  String get endTurnWithdrawalHelp =>
+      'Houd je eenheden meer dan 2 tegels van deze steden verwijderd om de betrekkingen te beschermen. Selecteer een eenheid om deze op de kaart te zien.';
+
+  @override
+  String get endTurnAnyway => 'Toch beëindigen';
+
+  @override
+  String get endTurnPlannedStop => 'Geplande stop';
+
+  @override
+  String get empireWithdrawalRisk => 'Belofte in gevaar';
+
+  @override
+  String get empireWithdrawalRule =>
+      'Houd al je eenheden vanaf de aangegeven beurt meer dan 2 vakken van de steden van de andere partij. Waarschuwingen gelden alleen voor zichtbare steden.';
+
+  @override
+  String get empireWithdrawalClear =>
+      'Geen eenheden bij zichtbare steden waarvoor een belofte geldt.';
+
+  @override
+  String get empirePromiseActive => 'Van kracht';
+
+  @override
+  String get empireByPartner => 'Per partner';
 
   @override
   String get empireExposure => 'Binnen vijandelijk bereik';
@@ -5338,15 +5804,15 @@ class AonwLocalizationsNl extends AonwLocalizations {
 
   @override
   String get objectiveSecureMapObjectiveHint =>
-      'Houd een eenheid of stadsinvloed op het doel totdat de hold voltooid is.';
+      'Houd een eenheid op dit veld of beheer het vanuit een stad gedurende het vereiste aantal beurten.';
 
   @override
   String get objectiveBreakMapObjectiveHoldTitle =>
-      'Breek het doel van de rivaal';
+      'Doorbreek de controle van je rivaal';
 
   @override
   String get objectiveBreakMapObjectiveHoldHint =>
-      'Een rivaal houdt een kaartdoel vast. Betwist de driehoekige marker voordat de hold voltooid is.';
+      'Ga naar het gemarkeerde veld voordat je rivaal de beloning krijgt.';
 
   @override
   String get helpPopupsTitle => 'Hints';

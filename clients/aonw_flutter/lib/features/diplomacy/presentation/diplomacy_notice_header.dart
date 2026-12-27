@@ -49,6 +49,8 @@ final class _NoticeHeader extends StatelessWidget {
     ),
   );
 
+  bool get _decision => notice is! DiplomaticEventNoticeView;
+
   Widget _thumbnail() => DecoratedBox(
     decoration: BoxDecoration(
       color: AonwColorTokens.background.withAlpha(185),
@@ -56,7 +58,7 @@ final class _NoticeHeader extends StatelessWidget {
       borderRadius: BorderRadius.circular(8),
     ),
     child: SizedBox.square(
-      dimension: 86,
+      dimension: _decision ? 56 : 86,
       child: Center(
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -64,13 +66,13 @@ final class _NoticeHeader extends StatelessWidget {
             shape: BoxShape.circle,
           ),
           child: SizedBox.square(
-            dimension: 54,
+            dimension: _decision ? 42 : 54,
             child: Center(
               child: AonwToolbarIcon(
                 notice.isEncounter
                     ? AonwToolbarIconData.flag
                     : AonwToolbarIconData.diplomacy,
-                size: 46,
+                size: _decision ? 36 : 46,
                 color: accent,
               ),
             ),
@@ -91,7 +93,8 @@ final class _NoticeHeader extends StatelessWidget {
 
   Widget _caption(BuildContext context) {
     final l10n = context.aonwL10n;
-    final largeText = MediaQuery.textScalerOf(context).scale(10) > 10;
+    final wrapName =
+        _decision || MediaQuery.textScalerOf(context).scale(10) > 10;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -108,7 +111,7 @@ final class _NoticeHeader extends StatelessWidget {
         AonwModalHeading(
           label: _title(l10n),
           wrap: true,
-          accent: MediaQuery.highContrastOf(context)
+          accent: _decision || MediaQuery.highContrastOf(context)
               ? AonwColorTokens.brandLight
               : accent,
         ),
@@ -117,8 +120,8 @@ final class _NoticeHeader extends StatelessWidget {
           notice is DiplomaticEventNoticeView
               ? name
               : l10n.diplomacyIncomingFrom(name),
-          maxLines: largeText ? null : 1,
-          overflow: largeText ? null : TextOverflow.ellipsis,
+          maxLines: wrapName ? null : 1,
+          overflow: wrapName ? null : TextOverflow.ellipsis,
           style: AonwTextStyles.cardMeta,
         ),
       ],

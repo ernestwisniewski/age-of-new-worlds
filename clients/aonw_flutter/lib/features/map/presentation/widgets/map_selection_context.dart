@@ -224,6 +224,12 @@ final class _SelectionContextLine extends StatelessWidget {
     bool card,
   ) {
     if (leading == null) return false;
+    // Prioritize the unit name beside the side rail at large text sizes.
+    if (card &&
+        expanded == true &&
+        width < MediaQuery.textScalerOf(context).scale(14) * 9) {
+      return false;
+    }
     // Reserve room for two lines on cards and a single line in landscape.
     final minimum = orderStatus == null
         ? 60.0
