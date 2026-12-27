@@ -1214,6 +1214,9 @@
     }
   },
   "productionBuildableNow": "Constructibles ({count})",
+  "productionStabilityBuildings": "Bâtiments qui améliorent la stabilité",
+  "productionStabilityEmpty": "Aucun bâtiment améliorant la stabilité ne peut être construit dans cette ville pour le moment.",
+  "productionShowFullCatalog": "Afficher tout le catalogue",
   "productionShowAllBuildings": "Afficher tous les bâtiments",
   "productionComparisonTitle": "Comparaison des bâtiments",
   "productionComparisonReference": "Épinglé",
@@ -1477,6 +1480,16 @@
   "globalHudCloseEmpire": "Fermez l'empire",
   "unitsSection": "Unités",
   "commonCities": "Villes",
+  "empireReturn": "Revenir à l’empire",
+  "empirePriorities": "Priorités",
+  "empireNoPriorities": "Aucune urgence dans ce rapport.",
+  "empireMorePriorities": "Autres priorités",
+  "empireFewerPriorities": "Afficher moins",
+  "empireExposure": "À portée de l’ennemi",
+  "empireExposureHint": "Ces cases sont à portée d’attaque des unités ennemies visibles. Sélectionnez une ville ou une unité pour la voir sur la carte.",
+  "empireTreasuryNegative": "Trésor en déficit",
+  "empireTreasuryRisk": "Déficit prévu sous 3 tours",
+  "empireResourceShortage": "Pénuries de ressources",
   "empireStatsTitle": "Statut Empire",
   "empireStatsSubtitle": "Une lecture rapide de la préparation, de la composition et de la croissance de la ville",
   "empireStatsReadinessTitle": "Préparation de l'unité",
@@ -1502,6 +1515,45 @@
   "empireCitiesEmptyBody": "Trouvé votre première ville avec un colon pour débloquer la production, la science, et les frontières de l'empire.",
   "empireShowUnitTooltip": "Afficher l'unité sur la carte",
   "empireShowCityTooltip": "Montrer la ville sur la carte",
+  "empireNoFoodDeposit": "Réserves sans hausse",
+  "empireChooseProduction": "Choisir la production",
+  "empireCityGrowth": "Croissance (nourriture/tour)",
+  "empireSearchUnits": "Chercher par nom ou type",
+  "empireNoMatchingUnits": "Aucune unité trouvée",
+  "empireAllUnits": "Toutes les unités",
+  "empireUnitStatus": "État de l’unité",
+  "empireGoldSources": "Revenus et dépenses",
+  "empireGoldBalance": "Or par tour",
+  "empireReviewCities": "Villes à vérifier",
+  "empireNoCityIssues": "Aucune ville à vérifier.",
+  "empireNoProductionOutput": "Production nulle par tour",
+  "empireGoldNet": "Solde net",
+  "empireStabilityResearch": "Recherches qui améliorent la stabilité",
+  "empireStabilityTruce": "Négocier une trêve",
+  "empireStabilityCityChoice": "Choisissez une ville pour voir ce que vous pouvez construire.",
+  "empireStabilityApplied": "Stabilité utilisée pour les rendements actuels des villes",
+  "empireStabilityAdvice": "Comment préserver la stabilité",
+  "empireStabilityForecast": "Prévision de stabilité",
+  "empireStabilityEffect": "{band, select, content{À ce niveau, chaque ville stockerait davantage de nourriture.} stable{Ce niveau ne modifie pas les rendements des villes.} strained{À ce niveau, les villes gagneraient moins d’or et ne stockeraient plus de nourriture.} unrest{À ce niveau, les villes gagneraient moins d’or, produiraient moins et ne stockeraient plus de nourriture.} other{L’effet de ce niveau sur les rendements des villes est inconnu.}}",
+  "@empireStabilityEffect": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "empireStabilityHint": "{key, select, war{Envisagez une trêve. La lassitude de guerre diminue une fois toutes les guerres terminées.} peace{En temps de paix, la lassitude de guerre diminue d’elle-même à chaque tour.} frontier{Fondez vos villes près de la ville centrale. Gardez le territoire de chaque ville d’un seul tenant.} conqueredCities{Les villes conquises coûtent davantage de stabilité. Renforcez l’ordre avant la prochaine conquête.} empireSize{Chaque ville supplémentaire coûte de la stabilité. Développez vos villes avant de vous étendre.} population{Les grandes villes coûtent de la stabilité. Construisez des bâtiments qui renforcent l’ordre.} hegemonyPressure{Vous contrôlez une grande part des terres. Reportez votre expansion.} relativeStanding{Une part des terres supérieure à la moyenne réduit la stabilité. Renforcez l’ordre pour compenser.} buildings{Construisez un hôtel de ville ou un monument si possible.} luxuries{Prenez une case avec un nouveau type de bien de luxe. Chaque type ne compte qu’une fois.} research{Vérifiez si vous pouvez étudier le Droit ou l’Administration.} other{Vérifiez ce qui réduit le plus la stabilité.}}",
+  "@empireStabilityHint": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "empireSearchCities": "Rechercher une ville",
+  "empireNoMatchingCities": "Aucune ville trouvée",
+  "empireSortAscending": "Trier par ordre croissant",
+  "empireSortDescending": "Trier par ordre décroissant",
   "empireText": "{key, select, loading{Chargement de la vue de l’empire} failed{Impossible de charger la vue de l’empire.} ready{Prêtes} population{Population} science{Science} defense{Défense} producing{En production} idle{Inactive} readyUnits{Unités prêtes} idleCities{Villes sans production} fortified{Retranchement} autoExploring{Exploration automatique} autoWorking{Travail automatique} building{Construction} working{Travail sur la case} enRoute{En route} founding{Fondation d’une ville} excavating{Fouilles} other{Empire}}",
   "@empireText": {
     "placeholders": {

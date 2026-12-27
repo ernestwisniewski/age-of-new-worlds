@@ -1,6 +1,15 @@
 part of 'map_coordinator.dart';
 
 extension MapCoordinatorCityInspection on MapCoordinator {
+  void inspectStabilityBuildings(String cityId) {
+    final current = _turnNavigationState();
+    if (current == null || current.commandFrame != null) return;
+    final city = current.recipient.controlledCityById(cityId);
+    if (city == null || city.ownedDetails == null) return;
+    _interactionGeneration += 1;
+    _selectCity(current, city.center, city, stabilityBuildings: true);
+  }
+
   void _selectCityById(String cityId, {MapHexCoordinate? tappedAt}) {
     final current = _availableSelectionState();
     if (current == null) return;
@@ -21,8 +30,9 @@ extension MapCoordinatorCityInspection on MapCoordinator {
   void _selectCity(
     GameSessionReady current,
     MapHexCoordinate coordinate,
-    CityView city,
-  ) {
+    CityView city, {
+    bool stabilityBuildings = false,
+  }) {
     final owned = city.ownedDetails != null;
     _setState(
       current.withInteraction(
@@ -35,7 +45,13 @@ extension MapCoordinatorCityInspection on MapCoordinator {
           clearActionDeck: true,
           clearUnitLogistics: true,
           clearWorker: true,
-          production: owned ? ProductionState.loading(city.id) : null,
+          production: owned
+              ? ProductionState.loading(
+                  city.id,
+                  catalogOpen: stabilityBuildings,
+                  stabilityOnly: stabilityBuildings,
+                )
+              : null,
           clearProduction: !owned,
           artifact: const ArtifactState(),
           clearCombat: true,

@@ -17,6 +17,7 @@ final class ProductionCatalog extends StatefulWidget {
     required this.onAction,
     required this.onDetails,
     required this.preferences,
+    this.onShowFullCatalog,
     this.header,
     super.key,
   });
@@ -26,6 +27,7 @@ final class ProductionCatalog extends StatefulWidget {
   final ValueChanged<ProductionActionView> onAction;
   final ValueChanged<ProductionTargetView> onDetails;
   final Widget? header;
+  final VoidCallback? onShowFullCatalog;
   final ProductionCatalogPreferences preferences;
 
   @override
@@ -79,13 +81,16 @@ final class _ProductionCatalogState extends State<ProductionCatalog> {
         final inset = EdgeInsets.symmetric(horizontal: compact ? 10 : 14);
         final scrollSearch =
             bounds.maxHeight < MediaQuery.textScalerOf(context).scale(112);
-        final search = ProductionCatalogSearch(
-          controller: _search,
-          onChanged: _searchChanged,
-        );
+        final search = widget.onShowFullCatalog == null
+            ? ProductionCatalogSearch(
+                controller: _search,
+                onChanged: _searchChanged,
+              )
+            : null;
         return Column(
           children: [
-            if (!scrollSearch) Padding(padding: inset, child: search),
+            if (search != null && !scrollSearch)
+              Padding(padding: inset, child: search),
             Expanded(
               child: CustomScrollView(
                 key: const ValueKey('production-catalog-scroll'),
@@ -97,7 +102,8 @@ final class _ProductionCatalogState extends State<ProductionCatalog> {
                     padding: inset,
                     sliver: SliverMainAxisGroup(
                       slivers: [
-                        if (scrollSearch) SliverToBoxAdapter(child: search),
+                        if (search != null && scrollSearch)
+                          SliverToBoxAdapter(child: search),
                         ..._slivers(copy),
                       ],
                     ),
@@ -113,11 +119,14 @@ final class _ProductionCatalogState extends State<ProductionCatalog> {
 
   List<Widget> _slivers(ProductionCopy copy) {
     final options = widget.options;
+    if (widget.onShowFullCatalog != null) {
+      return [_buildings(options.buildings)];
+    }
     final query = widget.preferences.query;
     final results = ProductionCatalogFilter(options, copy, query);
     return [
       if (results.isEmpty) _emptySearch(copy),
-      _buildings(results),
+      _buildings(results.buildings),
       _units(copy, results),
       _section(copy.text(ProductionText.wonders), [
         for (final option in results.wonders)
@@ -164,13 +173,14 @@ final class _ProductionCatalogState extends State<ProductionCatalog> {
     ),
   );
 
-  Widget _buildings(ProductionCatalogFilter results) =>
+  Widget _buildings(List<ProductionOptionView> options) =>
       ProductionBuildingChoices(
         cityId: widget.options.cityId,
         currentTarget: widget.options.currentTarget,
+        onShowFullCatalog: widget.onShowFullCatalog,
         preferences: widget.preferences,
         searching: widget.preferences.query.trim().isNotEmpty,
-        options: results.buildings,
+        options: options,
         ranks: widget.options.buildingRanks,
         choice: (option) => _choice(
           option,

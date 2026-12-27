@@ -29,6 +29,7 @@ final class TechnologyDetails extends StatelessWidget {
     required this.fromTree,
     required this.onSelect,
     required this.onClose,
+    this.returnButton,
     super.key,
   });
 
@@ -37,6 +38,7 @@ final class TechnologyDetails extends StatelessWidget {
   final bool fromTree;
   final ValueChanged<TechnologyIdView> onSelect;
   final VoidCallback onClose;
+  final Widget? returnButton;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +63,11 @@ final class TechnologyDetails extends StatelessWidget {
     BoxConstraints bounds,
     ResearchCopy copy,
   ) {
+    final captionWidth =
+        bounds.maxWidth -
+        (returnButton == null ? 0 : AonwSizes.minimumInteractive);
     final header = AonwDetailsHeader(
+      leading: returnButton,
       title: copy.technology(option.technology),
       subtitle: copy.era(option.era),
       accent: _accent,
@@ -75,13 +81,12 @@ final class TechnologyDetails extends StatelessWidget {
       closeKey: const ValueKey('close-technology-details'),
       onClose: onClose,
       stacked:
-          bounds.maxWidth < 261 ||
-          MediaQuery.textScalerOf(context).scale(10) > 15,
+          captionWidth < 261 || MediaQuery.textScalerOf(context).scale(10) > 15,
     );
     final action = _selection(copy);
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
     final scrollAll =
-        bounds.maxHeight < 240 * scale || bounds.maxWidth < 260 * scale;
+        bounds.maxHeight < 240 * scale || captionWidth < 260 * scale;
     final scroll = SingleChildScrollView(
       key: PageStorageKey(('research-tree-details', option.technology)),
       primary: false,

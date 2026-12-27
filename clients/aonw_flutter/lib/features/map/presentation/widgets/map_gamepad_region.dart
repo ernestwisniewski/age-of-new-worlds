@@ -105,9 +105,15 @@ final class _MapGamepadRegionState extends State<MapGamepadRegion> {
         event.logicalKey != LogicalKeyboardKey.escape) {
       return KeyEventResult.ignored;
     }
-    return _navigation?.handleCommand(MapInputCommand.cancel) == true
-        ? KeyEventResult.handled
-        : KeyEventResult.ignored;
+    final navigation = _navigation;
+    if (navigation == null) return KeyEventResult.ignored;
+    // Keyboard focus can enter a panel even when gamepad input is disabled.
+    const cancel = MapInputCommand.cancel;
+    if (navigation.handlePanelKeyboardCommand(cancel) ||
+        navigation.handleCommand(cancel)) {
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
   }
 }
 

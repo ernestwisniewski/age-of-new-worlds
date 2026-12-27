@@ -3154,6 +3154,24 @@ abstract class AonwLocalizations {
   /// **'Buildable now ({count})'**
   String productionBuildableNow(int count);
 
+  /// No description provided for @productionStabilityBuildings.
+  ///
+  /// In en, this message translates to:
+  /// **'Stability buildings'**
+  String get productionStabilityBuildings;
+
+  /// No description provided for @productionStabilityEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No buildings that improve stability can be started in this city right now.'**
+  String get productionStabilityEmpty;
+
+  /// No description provided for @productionShowFullCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Show full catalog'**
+  String get productionShowFullCatalog;
+
   /// No description provided for @productionShowAllBuildings.
   ///
   /// In en, this message translates to:
@@ -3757,6 +3775,66 @@ abstract class AonwLocalizations {
   /// **'Cities'**
   String get commonCities;
 
+  /// No description provided for @empireReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to empire'**
+  String get empireReturn;
+
+  /// No description provided for @empirePriorities.
+  ///
+  /// In en, this message translates to:
+  /// **'Priorities'**
+  String get empirePriorities;
+
+  /// No description provided for @empireNoPriorities.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs attention in this report.'**
+  String get empireNoPriorities;
+
+  /// No description provided for @empireMorePriorities.
+  ///
+  /// In en, this message translates to:
+  /// **'More priorities'**
+  String get empireMorePriorities;
+
+  /// No description provided for @empireFewerPriorities.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get empireFewerPriorities;
+
+  /// No description provided for @empireExposure.
+  ///
+  /// In en, this message translates to:
+  /// **'In enemy range'**
+  String get empireExposure;
+
+  /// No description provided for @empireExposureHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible hostile units can reach these locations with an attack. Select a city or unit to inspect it on the map.'**
+  String get empireExposureHint;
+
+  /// No description provided for @empireTreasuryNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Treasury in deficit'**
+  String get empireTreasuryNegative;
+
+  /// No description provided for @empireTreasuryRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Deficit projected within 3 turns'**
+  String get empireTreasuryRisk;
+
+  /// No description provided for @empireResourceShortage.
+  ///
+  /// In en, this message translates to:
+  /// **'Resource shortages'**
+  String get empireResourceShortage;
+
   /// No description provided for @empireStatsTitle.
   ///
   /// In en, this message translates to:
@@ -3906,6 +3984,156 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'Show city on the map'**
   String get empireShowCityTooltip;
+
+  /// No description provided for @empireNoFoodDeposit.
+  ///
+  /// In en, this message translates to:
+  /// **'No food added to stores'**
+  String get empireNoFoodDeposit;
+
+  /// No description provided for @empireChooseProduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose production'**
+  String get empireChooseProduction;
+
+  /// No description provided for @empireCityGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth (food/turn)'**
+  String get empireCityGrowth;
+
+  /// No description provided for @empireSearchUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Find by name or unit type'**
+  String get empireSearchUnits;
+
+  /// No description provided for @empireNoMatchingUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching units'**
+  String get empireNoMatchingUnits;
+
+  /// No description provided for @empireAllUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'All units'**
+  String get empireAllUnits;
+
+  /// No description provided for @empireUnitStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit status'**
+  String get empireUnitStatus;
+
+  /// No description provided for @empireGoldSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Income and expenses'**
+  String get empireGoldSources;
+
+  /// No description provided for @empireGoldBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold per turn'**
+  String get empireGoldBalance;
+
+  /// No description provided for @empireReviewCities.
+  ///
+  /// In en, this message translates to:
+  /// **'Cities to review'**
+  String get empireReviewCities;
+
+  /// No description provided for @empireNoCityIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'No cities need review.'**
+  String get empireNoCityIssues;
+
+  /// No description provided for @empireNoProductionOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'No production per turn'**
+  String get empireNoProductionOutput;
+
+  /// No description provided for @empireGoldNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Net balance'**
+  String get empireGoldNet;
+
+  /// No description provided for @empireStabilityResearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Stability research'**
+  String get empireStabilityResearch;
+
+  /// No description provided for @empireStabilityTruce.
+  ///
+  /// In en, this message translates to:
+  /// **'Truce talks'**
+  String get empireStabilityTruce;
+
+  /// No description provided for @empireStabilityCityChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a city to see what you can build.'**
+  String get empireStabilityCityChoice;
+
+  /// No description provided for @empireStabilityApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Stability used for current city yields'**
+  String get empireStabilityApplied;
+
+  /// No description provided for @empireStabilityAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'How to maintain stability'**
+  String get empireStabilityAdvice;
+
+  /// No description provided for @empireStabilityForecast.
+  ///
+  /// In en, this message translates to:
+  /// **'Stability forecast'**
+  String get empireStabilityForecast;
+
+  /// No description provided for @empireStabilityEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'{band, select, content{At this level, each city would store more food.} stable{This level leaves city yields unchanged.} strained{At this level, cities would earn less gold and store no new food.} unrest{At this level, cities would earn less gold, produce less and store no new food.} other{The effect of this level on city yields is unknown.}}'**
+  String empireStabilityEffect(String band);
+
+  /// No description provided for @empireStabilityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, war{Consider a truce. War weariness falls once all wars end.} peace{In peacetime, war weariness falls automatically each turn.} frontier{Settle near your core city. Keep each city’s territory connected.} conqueredCities{Conquered cities cost extra stability. Strengthen order before your next conquest.} empireSize{Each additional city costs stability. Develop existing cities before expanding.} population{Large cities cost stability. Build structures that improve order.} hegemonyPressure{You control a large share of the land. Postpone further expansion.} relativeStanding{Controlling more than an equal share of land costs stability. Improve order to offset it.} buildings{Build a town hall or monument if available.} luxuries{Claim a tile with a new type of luxury. Extra copies give no stability bonus.} research{Check whether you can research Law or Administration.} other{Check which costs reduce stability the most.}}'**
+  String empireStabilityHint(String key);
+
+  /// No description provided for @empireSearchCities.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a city'**
+  String get empireSearchCities;
+
+  /// No description provided for @empireNoMatchingCities.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching cities'**
+  String get empireNoMatchingCities;
+
+  /// No description provided for @empireSortAscending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort lowest first'**
+  String get empireSortAscending;
+
+  /// No description provided for @empireSortDescending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort highest first'**
+  String get empireSortDescending;
 
   /// No description provided for @empireText.
   ///

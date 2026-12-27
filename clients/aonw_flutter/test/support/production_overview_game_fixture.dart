@@ -7,6 +7,7 @@ mixin FakeProductionSessionFixture implements ProductionSessionPort {
   ProductionCommandResultView? get productionResult;
   MapScene? get scene;
   var productionOverviewCalls = 0;
+  Future<void>? productionOverviewWait;
   var productionCommandCalls = 0;
   ProductionActionView? lastProductionAction;
   int? lastProductionExpectedRevision;
@@ -21,7 +22,10 @@ mixin FakeProductionSessionFixture implements ProductionSessionPort {
   Future<ProductionOverviewFixture> productionOverview({
     required int expectedRevision,
     required String cityId,
-  }) async => _productionOverview(expectedRevision, cityId);
+  }) async {
+    if (productionOverviewWait case final wait?) await wait;
+    return _productionOverview(expectedRevision, cityId);
+  }
 
   @override
   Future<ProductionDetailsView> productionDetails({

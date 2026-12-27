@@ -123,6 +123,7 @@ extension _MapHudActivity on _MapHudPanelsState {
 
   void _setActivityOpen(bool open) {
     if (_panelsLocked) return;
+    if (open) _empireNavigation._reset();
     _leaveEmpire();
     _leaveDiplomacyInspections();
     final fromTimeline =

@@ -56,9 +56,43 @@ adds the current owner's technology bonus separately.
 
 ### City comparisons
 
-Sort by population and production descending, then name and ID. Show
-base production here. Bonuses for a specific target belong in its forecast.
+The [empire panel](../../clients/aonw_flutter/lib/features/empire/presentation/empire_browser.dart)
+starts with the engine's order by population and production descending,
+then name and ID. Sorting by another metric preserves that order for ties.
+The chart compares up to six cities after sorting. The searchable list
+includes every owned city.
+
+Growth compares food deposited per turn. A zero deposit can also mean
+that storage is full. Use the city details for the time to the next resident.
+Production uses base output because bonuses depend on the target.
 Clear private city details on a player change, even at the same revision.
+
+The [economy view](../../clients/aonw_flutter/lib/features/empire/presentation/empire_economy.dart)
+lists each city once, with all applicable reasons for review. Empty queues
+come first, followed by active orders with zero base production, then cities
+with no food deposits. The list preserves the engine's order within each
+group. **Choose production** opens the catalog for an idle city after
+checking that the player can still act.
+
+### Stability and city yields
+
+The [stability forecast](../../engine/crates/aonw_engine/src/economy/turn/stability/calculation.rs)
+uses the player's current cities, territory and sources of order. Expansion
+can increase the cost of city count, population and frontier cohesion.
+Conquered cities and war weariness have separate costs.
+
+The **Stability** report lists idle cities first. Selecting any owned city
+opens its production catalog with a filter for buildings that improve order.
+The filter uses the city's current options and excludes blocked and active
+orders. Players can return to the full catalog even if the filtered list is
+empty. Inspecting another building preserves the current order. Replacing
+it still requires confirmation.
+
+[City yields](../../engine/crates/aonw_engine/src/economy/turn/city_output.rs)
+use the stored stability score. The engine updates that score during the
+[final turn phases](../../engine/crates/aonw_engine/src/turn_kernel/final_phases.rs).
+When the scores differ, the empire panel shows both. The forecast describes
+the effect of its band without changing the displayed city yields.
 
 ## Choosing production
 

@@ -1,0 +1,83 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../../design_system/aonw_tokens.dart';
+import '../../../design_system/widgets/aonw_toolbar_icon.dart';
+import '../../../l10n/l10n.dart';
+import '../../map/read_model/player_map_view.dart';
+import '../read_model/empire_overview_view.dart';
+import 'empire_entity_rows.dart';
+import 'empire_gold_balance.dart';
+import 'empire_gold_sources.dart';
+
+/// Keep each city as a separate child of the browser's lazy scroll view.
+List<Widget> empireEconomyItems(
+  BuildContext context, {
+  required PlayerMapView player,
+  required List<EmpireCitySummaryView> cities,
+  required ValueChanged<String> onCity,
+  required ValueChanged<String>? onProduction,
+}) {
+  final l10n = context.aonwL10n;
+  final review = _citiesToReview(cities);
+  final count = NumberFormat.decimalPattern(
+    l10n.localeName,
+  ).format(review.length);
+  return [
+    EmpireGoldBalance(player: player),
+    const SizedBox(height: AonwSpacing.sm),
+    EmpireGoldSources(player: player, onCity: onCity),
+    const SizedBox(height: AonwSpacing.lg),
+    Row(
+      children: [
+        const AonwToolbarIcon(
+          AonwToolbarIconData.cityFilled,
+          color: AonwColorTokens.brand,
+          size: 18,
+        ),
+        const SizedBox(width: AonwSpacing.sm),
+        Expanded(
+          child: Text(
+            '${l10n.empireReviewCities}\u00a0·\u00a0$count',
+            key: const ValueKey('empire-review-count'),
+            style: AonwTextStyles.cardTitle,
+          ),
+        ),
+      ],
+    ),
+    const SizedBox(height: AonwSpacing.sm),
+    if (review.isEmpty)
+      Text(
+        cities.isEmpty ? l10n.empireCitiesEmptyBody : l10n.empireNoCityIssues,
+        style: AonwTextStyles.body,
+      ),
+    for (final city in review)
+      EmpireCityRow(
+        key: ValueKey(('empire-review', city.cityId)),
+        player: player,
+        summary: city,
+        onCity: onCity,
+        onProduction: onProduction,
+        shortcut: true,
+      ),
+  ];
+}
+
+// Each city has a single place in the list, but its card shows every reason.
+List<EmpireCitySummaryView> _citiesToReview(
+  List<EmpireCitySummaryView> cities,
+) {
+  final idle = <EmpireCitySummaryView>[];
+  final orders = <EmpireCitySummaryView>[];
+  final food = <EmpireCitySummaryView>[];
+  for (final city in cities) {
+    if (!city.producing) {
+      idle.add(city);
+    } else if (city.orderWithoutOutput) {
+      orders.add(city);
+    } else if (city.noFoodDeposit) {
+      food.add(city);
+    }
+  }
+  return [...idle, ...orders, ...food];
+}

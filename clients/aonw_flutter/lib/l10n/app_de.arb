@@ -1214,6 +1214,9 @@
     }
   },
   "productionBuildableNow": "Jetzt baubar ({count})",
+  "productionStabilityBuildings": "Gebäude für mehr Stabilität",
+  "productionStabilityEmpty": "In dieser Stadt kannst du derzeit kein Gebäude errichten, das die Stabilität erhöht.",
+  "productionShowFullCatalog": "Gesamten Katalog anzeigen",
   "productionShowAllBuildings": "Alle Gebäude anzeigen",
   "productionComparisonTitle": "Gebäudevergleich",
   "productionComparisonReference": "Angeheftet",
@@ -1477,6 +1480,16 @@
   "globalHudCloseEmpire": "Imperium schließen",
   "unitsSection": "Einheiten",
   "commonCities": "Städte",
+  "empireReturn": "Zurück zum Reich",
+  "empirePriorities": "Prioritäten",
+  "empireNoPriorities": "In diesem Bericht gibt es nichts Dringendes.",
+  "empireMorePriorities": "Weitere Prioritäten",
+  "empireFewerPriorities": "Weniger anzeigen",
+  "empireExposure": "In Feindreichweite",
+  "empireExposureHint": "Diese Felder liegen in Angriffsreichweite sichtbarer Feinde. Wähle eine Stadt oder Einheit aus, um sie auf der Karte zu sehen.",
+  "empireTreasuryNegative": "Staatskasse im Minus",
+  "empireTreasuryRisk": "Defizit in den nächsten 3 Runden erwartet",
+  "empireResourceShortage": "Rohstoffmangel",
   "empireStatsTitle": "Imperiumsstatus",
   "empireStatsSubtitle": "Ein schneller Überblick über Bereitschaft, Zusammensetzung und Stadtwachstum",
   "empireStatsReadinessTitle": "Einheitsbereitschaft",
@@ -1502,6 +1515,45 @@
   "empireCitiesEmptyBody": "Gründe deine erste Stadt mit einem Siedler, um Produktion, Wissenschaft und Imperiumsgrenzen freizuschalten.",
   "empireShowUnitTooltip": "Einheit auf der Karte anzeigen",
   "empireShowCityTooltip": "Stadt auf der Karte anzeigen",
+  "empireNoFoodDeposit": "Kein Nahrungsvorratszuwachs",
+  "empireChooseProduction": "Produktion wählen",
+  "empireCityGrowth": "Wachstum (Nahrung/Runde)",
+  "empireSearchUnits": "Name oder Einheitentyp suchen",
+  "empireNoMatchingUnits": "Keine passenden Einheiten",
+  "empireAllUnits": "Alle Einheiten",
+  "empireUnitStatus": "Einheitenstatus",
+  "empireGoldSources": "Einnahmen und Ausgaben",
+  "empireGoldBalance": "Gold pro Runde",
+  "empireReviewCities": "Städte prüfen",
+  "empireNoCityIssues": "Keine Städte zu prüfen.",
+  "empireNoProductionOutput": "Keine Produktion pro Runde",
+  "empireGoldNet": "Bilanz",
+  "empireStabilityResearch": "Forschung für mehr Stabilität",
+  "empireStabilityTruce": "Waffenstillstand verhandeln",
+  "empireStabilityCityChoice": "Wähle eine Stadt, um zu sehen, was du bauen kannst.",
+  "empireStabilityApplied": "Stabilität für die aktuellen Stadterträge",
+  "empireStabilityAdvice": "Wie du die Stabilität sicherst",
+  "empireStabilityForecast": "Stabilitätsprognose",
+  "empireStabilityEffect": "{band, select, content{Auf dieser Stufe würde jede Stadt mehr Nahrung einlagern.} stable{Diese Stufe verändert die Stadterträge nicht.} strained{Auf dieser Stufe würden Städte weniger Gold erwirtschaften und keine Nahrung mehr einlagern.} unrest{Auf dieser Stufe würden Städte weniger Gold erwirtschaften, weniger produzieren und keine Nahrung mehr einlagern.} other{Die Wirkung dieser Stufe auf die Stadterträge ist unbekannt.}}",
+  "@empireStabilityEffect": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "empireStabilityHint": "{key, select, war{Erwäge einen Waffenstillstand. Die Kriegsmüdigkeit sinkt, sobald alle Kriege enden.} peace{In Friedenszeiten sinkt die Kriegsmüdigkeit jede Runde von selbst.} frontier{Gründe Städte nahe der Kernstadt. Halte das Gebiet jeder Stadt zusammenhängend.} conqueredCities{Eroberte Städte kosten zusätzlich Stabilität. Stärke die Ordnung vor der nächsten Eroberung.} empireSize{Jede weitere Stadt kostet Stabilität. Baue vor der Expansion bestehende Städte aus.} population{Große Städte kosten Stabilität. Errichte Gebäude, die die Ordnung stärken.} hegemonyPressure{Du kontrollierst einen großen Teil des Landes. Warte mit der weiteren Expansion.} relativeStanding{Ein überdurchschnittlicher Landanteil kostet Stabilität. Stärke zum Ausgleich die Ordnung.} buildings{Baue ein Rathaus oder ein Monument, falls verfügbar.} luxuries{Sichere dir ein Feld mit einem neuen Luxusgut. Jede Art zählt nur einmal.} research{Prüfe, ob du Recht oder Verwaltung erforschen kannst.} other{Prüfe, was die Stabilität am stärksten senkt.}}",
+  "@empireStabilityHint": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "empireSearchCities": "Stadt suchen",
+  "empireNoMatchingCities": "Keine passenden Städte",
+  "empireSortAscending": "Aufsteigend sortieren",
+  "empireSortDescending": "Absteigend sortieren",
   "empireText": "{key, select, loading{Imperiumsübersicht wird geladen} failed{Die Imperiumsübersicht konnte nicht geladen werden.} ready{Bereit} population{Bevölkerung} science{Wissenschaft} defense{Verteidigung} producing{Produziert} idle{Inaktiv} readyUnits{Bereite Einheiten} idleCities{Städte ohne Produktion} fortified{Verschanzt} autoExploring{Automatische Erkundung} autoWorking{Automatische Arbeit} building{Bau} working{Feldarbeit} enRoute{Unterwegs} founding{Stadtgründung} excavating{Ausgrabung} other{Imperium}}",
   "@empireText": {
     "placeholders": {

@@ -38,13 +38,16 @@ final class DiplomacyOverlay extends StatelessWidget {
     this.inspectionScope,
     this.onInspectHistory,
     this.onInspectTradeOffers,
+    this.returnButton,
     this.initialTargetPlayerId,
     this.initialTrade = false,
+    this.initialTruce = false,
     this.readOnly = false,
     super.key,
-  });
+  }) : assert(!initialTrade || !initialTruce);
 
   final ValueChanged<String>? onInspectTradeOffers;
+  final Widget? returnButton;
   final Object? inspectionScope;
   final void Function(String counterpart, {bool earlier})? onInspectHistory;
   final bool readOnly;
@@ -59,6 +62,7 @@ final class DiplomacyOverlay extends StatelessWidget {
   final Map<String, String> playerNames;
   final String? initialTargetPlayerId;
   final bool initialTrade;
+  final bool initialTruce;
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +105,7 @@ final class DiplomacyOverlay extends StatelessWidget {
     child: AonwModalSurface(
       child: DiplomacyPanel(
         key: ValueKey(actorPlayerId),
+        returnButton: returnButton,
         onClose: () => onOpenChanged?.call(false),
         inspectionScope: inspectionScope,
         onInspectHistory: onInspectHistory,
@@ -114,6 +119,7 @@ final class DiplomacyOverlay extends StatelessWidget {
         onAction: onAction,
         initialTargetPlayerId: initialTargetPlayerId,
         initialTrade: initialTrade,
+        initialTruce: initialTruce,
       ),
     ),
   );

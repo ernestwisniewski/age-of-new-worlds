@@ -9,6 +9,7 @@ import '../../../../design_system/widgets/aonw_hud_frame.dart';
 import '../../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../../design_system/widgets/aonw_panel.dart';
 import '../../../../game/aonw_flame_game.dart';
+import '../../../../game/map/flame_map_camera.dart';
 import '../../../../game/map/map_display_options.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../audio/presentation/game_audio_actions.dart';
@@ -118,6 +119,7 @@ final class _MapScreenState extends State<MapScreen>
   Object? _turnCommandScope;
   Object? _attackPreviewFocusKey;
   final _guideTargets = FirstTurnGuideTargets();
+  final _empireNavigation = MapEmpireNavigation();
   late final _cityPlanning = CityPlanningPresentation(
     onChanged: (value) => _flameGame.setCityPlanning(value),
   );
@@ -328,6 +330,7 @@ final class _MapScreenState extends State<MapScreen>
         _hudFrame(
           context,
           _ReadyMap(
+            empireNavigation: _empireNavigation,
             scene: scene,
             interaction: interaction,
             turnPresentations: turnPresentations,

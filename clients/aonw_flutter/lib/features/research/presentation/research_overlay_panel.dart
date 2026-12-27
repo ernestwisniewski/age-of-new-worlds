@@ -39,17 +39,20 @@ extension _ResearchOverlayPanel on ResearchOverlay {
   );
 
   Widget _panelBody() {
-    final header = _ResearchHeader(
+    Widget header(Widget? leading) => _ResearchHeader(
+      returnButton: leading,
       options: state.loading ? null : state.options,
       selectionRequired: selectionRequired,
       onClose: onOpenChanged == null ? null : () => onOpenChanged!(false),
     );
     return ResearchPanel(
       readOnly: readOnly,
+      initialTechnology: initialTechnology,
       state: state,
       onSelect: onSelect,
       onRetry: onRetry,
-      header: header,
+      headerBuilder: header,
+      returnButton: returnButton,
     );
   }
 }

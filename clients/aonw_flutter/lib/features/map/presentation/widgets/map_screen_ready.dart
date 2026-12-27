@@ -2,6 +2,7 @@ part of 'map_screen.dart';
 
 final class _ReadyMap extends StatelessWidget {
   const _ReadyMap({
+    required this.empireNavigation,
     required this.scene,
     required this.inspection,
     required this.interaction,
@@ -32,6 +33,7 @@ final class _ReadyMap extends StatelessWidget {
   });
 
   final MapScene scene;
+  final MapEmpireNavigation empireNavigation;
   final HexInspectionState? inspection;
   final MapInteractionState interaction;
   final TurnPresentationQueue turnPresentations;
@@ -47,7 +49,7 @@ final class _ReadyMap extends StatelessWidget {
   final ValueChanged<MapTurnShortcut> onTurnShortcut;
   final Future<void> Function() onPrimaryTurnAction;
   final ValueChanged<int> onNavigateTurn;
-  final ValueChanged<PendingTurnActionView> onSelectTurnAction;
+  final Future<void> Function(PendingTurnActionView) onSelectTurnAction;
   final Key commandActionKey;
   final bool Function() canPanKeyboard;
   final VoidCallback? onOpenSettings;
@@ -134,6 +136,7 @@ final class _ReadyMap extends StatelessWidget {
       player: scene.player,
       research: research,
       child: ProductionOverlay(
+        returnButton: empireNavigation.productionReturn(controller),
         inventory: scene.player.economy.strategicResourceInventory,
         state: interaction.production!,
         cityName: scene.player
@@ -142,6 +145,7 @@ final class _ReadyMap extends StatelessWidget {
         treasury: scene.player.economy.gold,
         enabled:
             !controller.readOnly &&
+            !(interaction.city?.loading ?? false) &&
             !(interaction.city?.commandPending ?? false),
         onAction: controller.executeProductionAction,
         onInspect: controller.inspectProduction,
@@ -249,9 +253,21 @@ final class _ReadyMap extends StatelessWidget {
       child: MapGamepadRegion(
         section: MapHudSection.globalActions,
         child: MapHudPanels(
+          empireNavigation: empireNavigation,
           menu: _hasOptionsMenu ? _menu : null,
           optionsBuilder: _hasOptionsMenu ? _options : null,
           onFocus: flameGame.mapCamera.centerOnHex,
+          onFocusUnit: (unit) {
+            // Stacked units can have distinct offsets from their city's center.
+            final marker = flameGame.world.unitLayer.componentForUnit(unit.id);
+            if (marker == null) {
+              flameGame.mapCamera.centerOnHex(unit.coordinate);
+              return;
+            }
+            final point = marker.visualCenter;
+            flameGame.mapCamera.smoothCenterOnWorld((x: point.dx, y: point.dy));
+          },
+          onSelectTurnAction: onSelectTurnAction,
           blocked: !interactionEnabled,
           scene: scene,
           research: research,

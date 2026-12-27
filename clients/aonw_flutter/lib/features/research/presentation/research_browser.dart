@@ -27,7 +27,8 @@ final class ResearchBrowser extends StatefulWidget {
     required this.navigation,
     required this.catalog,
     this.recommendations,
-    this.header,
+    this.headerBuilder,
+    this.returnButton,
     super.key,
   });
 
@@ -38,7 +39,8 @@ final class ResearchBrowser extends StatefulWidget {
   final ResearchNavigation navigation;
   final ResearchCatalogBuilder catalog;
   final ResearchCatalogBuilder? recommendations;
-  final Widget? header;
+  final Widget Function(Widget? leading)? headerBuilder;
+  final Widget? returnButton;
 
   @override
   State<ResearchBrowser> createState() => _ResearchBrowserState();
@@ -85,6 +87,7 @@ final class _ResearchBrowserState extends State<ResearchBrowser> {
         ),
         if (selected != null)
           TechnologyDetails(
+            returnButton: widget.returnButton,
             option: selected,
             enabled: widget.enabled,
             onSelect: widget.onSelect,
@@ -111,6 +114,12 @@ final class _ResearchBrowserState extends State<ResearchBrowser> {
     ResearchCopy copy,
   ) {
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    // Keep the browser mounted, but give only the topmost header the action.
+    final header = widget.headerBuilder?.call(
+      _navigation.selected == null || widget.returnButton == null
+          ? widget.returnButton
+          : const SizedBox.square(dimension: AonwSizes.minimumInteractive),
+    );
     // Register the toolbar before the board so the first gamepad step
     // reaches inspection, ahead of the explicit research command.
     final toolbar = _ResearchModeBar(
@@ -138,14 +147,14 @@ final class _ResearchBrowserState extends State<ResearchBrowser> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ?widget.header,
+          ?header,
           Expanded(child: _navigation.tree ? _treeRegion(content) : content),
         ],
       );
     }
     final scroll = NestedScrollView(
       headerSliverBuilder: (context, innerBoxIsScrolled) => [
-        if (widget.header case final header?) SliverToBoxAdapter(child: header),
+        if (header != null) SliverToBoxAdapter(child: header),
         SliverToBoxAdapter(child: toolbar),
       ],
       body: _body(copy),

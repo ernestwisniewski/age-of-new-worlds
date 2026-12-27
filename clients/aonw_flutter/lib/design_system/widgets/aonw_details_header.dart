@@ -13,6 +13,7 @@ final class AonwDetailsHeader extends StatelessWidget {
     required this.onClose,
     required this.closeKey,
     required this.stacked,
+    this.leading,
     this.accent = AonwColorTokens.brand,
     this.artworkSize = 56,
     this.artworkAlpha = 24,
@@ -26,6 +27,7 @@ final class AonwDetailsHeader extends StatelessWidget {
   final VoidCallback onClose;
   final Key closeKey;
   final bool stacked;
+  final Widget? leading;
   final Color accent;
   final double artworkSize;
   final int artworkAlpha;
@@ -56,6 +58,7 @@ final class AonwDetailsHeader extends StatelessWidget {
         children: [
           Row(
             children: [
+              ?leading,
               Expanded(
                 child: Align(
                   alignment: Alignment.centerLeft,
@@ -72,6 +75,7 @@ final class AonwDetailsHeader extends StatelessWidget {
     }
     return Row(
       children: [
+        ?leading,
         _artwork(),
         const SizedBox(width: 12),
         Expanded(child: name),

@@ -1,28 +1,163 @@
 part of 'map_hud_panels.dart';
 
 extension _MapHudEmpire on _MapHudPanelsState {
-  Widget _empire(_MapHudPanel? effectivePanel, bool locked) =>
-      EmpireOverviewOverlay(
-        open: effectivePanel == _MapHudPanel.empire,
-        state: switch (widget.controller.state) {
-          GameSessionReady(:final empireOverview) => empireOverview,
-          _ => null,
-        },
-        player: widget.scene.player,
-        onOpenChanged: locked ? null : _setEmpireOpen,
-        onRetry: widget.controller.inspectEmpire,
-        onUnit: (id) {
-          _setEmpireOpen(false);
-          widget.controller.selectUnit(id);
-        },
-        onCity: (id) {
-          _setEmpireOpen(false);
-          widget.controller.selectCity(id);
-        },
-      );
+  Widget _empire(_MapHudPanel? effectivePanel, bool locked) {
+    final state = widget.controller.state;
+    final overview = state is GameSessionReady ? state.empireOverview : null;
+    final advice = _currentAdvice(state);
+    return EmpireOverviewOverlay(
+      memory: _empireNavigation._memory,
+      onReturn: _productionOpen ? null : _empireReturn,
+      open: effectivePanel == _MapHudPanel.empire,
+      state: overview,
+      player: widget.scene.player,
+      onOpenChanged: locked ? null : _setEmpireOpen,
+      onRetry: widget.controller.inspectEmpire,
+      onUnit: (id) => _visitEmpireUnit(state, id),
+      onCity: (id) => _visitEmpireCity(state, id),
+      stabilityActions: advice == null ? null : _stabilityActions(advice),
+      onResearch: advice != null && _researchSelectionRequired
+          ? () => _visitRequiredResearch(advice)
+          : null,
+      onProduction:
+          !locked && state is GameSessionReady && _canChooseProduction(state)
+          ? (id) => _visitEmpireCity(state, id, production: true)
+          : null,
+    );
+  }
 
-  void _setEmpireOpen(bool open) {
+  GameSessionReady? _currentAdvice(GameSessionState source) {
+    final current = _currentEmpire(source);
+    if (current == null ||
+        !identical(current.recipient, widget.scene.player) ||
+        !widget.controller.canFollowEmpireAdvice) {
+      return null;
+    }
+    return current;
+  }
+
+  void _visitRequiredResearch(GameSessionReady source) {
+    final current = _currentAdvice(source);
+    if (current?.recipient.pendingAction is! PendingResearchSelectionView) {
+      return;
+    }
+    _rememberEmpire(source, panel: _MapHudPanel.research);
+    _initialTechnology = null;
+    _setOpen(_MapHudPanel.research, true);
+  }
+
+  bool _canChooseProduction(GameSessionReady state) {
+    final turn = state.recipient.turnView;
+    return widget.onSelectTurnAction != null &&
+        !widget.controller.readOnly &&
+        !state.turnAction.inFlight &&
+        !turn.ownSubmitted &&
+        turn.ownState == RecipientTurnStateView.active &&
+        (state.turnAction.pendingWork.view?.canActivate ?? true);
+  }
+
+  GameSessionReady? _currentEmpire(GameSessionState source) {
+    if (!mounted || _panelsLocked || _effectivePanel != _MapHudPanel.empire) {
+      return null;
+    }
+    final current = widget.controller.state;
+    if (source is! GameSessionReady ||
+        current is! GameSessionReady ||
+        !identical(source.empireOverview, current.empireOverview) ||
+        current.localHandoff.blocksGameplay ||
+        !identical(source.recipient, current.recipient)) {
+      return null;
+    }
+    return current;
+  }
+
+  void _visitEmpireUnit(GameSessionState source, String id) {
+    final current = _currentEmpire(source);
+    if (current == null) return;
+    final unit = current.recipient.controlledUnitById(id);
+    if (unit == null ||
+        current.recipient.fog.visibilityAt(unit.coordinate) !=
+            MapFogVisibilityView.visible) {
+      return;
+    }
+
+    _rememberEmpire(current, unitId: id);
+    _setEmpireOpen(false);
+    if (current.interaction.selectedUnitId != id) {
+      widget.controller.selectUnit(id, expectedCoordinate: unit.coordinate);
+    } else if (widget.onFocusUnit case final focus?) {
+      // Recenter without reloading available actions or resetting a preview.
+      focus(unit);
+    } else {
+      widget.onFocus(unit.coordinate);
+    }
+  }
+
+  void _visitEmpireCity(
+    GameSessionState source,
+    String id, {
+    bool production = false,
+  }) {
+    final current = _currentEmpire(source);
+    if (current == null) return;
+    final city = current.recipient.controlledCityById(id);
+    if (city == null || (production && !_canChooseProduction(current))) return;
+    _rememberEmpire(current, cityId: id, awaitingCatalog: production);
+    _setEmpireOpen(false);
+    if (production) {
+      _afterEmpireClosed(current, (ready) async {
+        if (_canChooseProduction(ready)) {
+          await widget.onSelectTurnAction?.call(
+            PendingCityProductionTurnActionView(
+              cityId: id,
+              coordinate: city.center,
+            ),
+          );
+        }
+      });
+      return;
+    }
+
+    // Flame follows a changed selection. Selecting the same city again after
+    // panning has no selection change to follow, so explicitly recenter it.
+    if (current.interaction.city?.cityId == id &&
+        current.interaction.selectedUnitId == null) {
+      widget.onFocus(city.center);
+    } else {
+      widget.controller.selectCity(id);
+    }
+  }
+
+  void _afterEmpireClosed(
+    GameSessionReady source,
+    Future<void> Function(GameSessionReady) open,
+  ) {
+    final controller = widget.controller;
+    final visit = _empireNavigation._visit;
+    // Wait for the Empire panel to release its gamepad and keyboard scope.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || !identical(visit, _empireNavigation._visit)) return;
+      final current = controller.state;
+      if (!_panelsLocked &&
+          _openPanel == null &&
+          current is GameSessionReady &&
+          identical(current.recipient, source.recipient) &&
+          identical(current.interaction, source.interaction)) {
+        await open(current);
+      }
+      // A stale pending action may never open a catalog. Do not revive the
+      // shortcut if the player manually selects the same city later.
+      _empireNavigation._finishCatalog(visit, controller.state);
+    });
+  }
+
+  void _setEmpireOpen(bool open, {bool restore = false}) {
     if (_panelsLocked) return;
+    if (open && !restore) {
+      _empireNavigation._begin(widget.controller, widget.scene);
+    }
+    if (!open && _empireNavigation._visit == null) _empireNavigation._reset();
+    _leaveDiplomacyInspections();
     _leaveActivity();
     _changeOpenPanel(open ? _MapHudPanel.empire : null);
     if (open) {
@@ -37,6 +172,7 @@ extension _MapHudEmpire on _MapHudPanelsState {
 
   void _leaveEmpire() {
     if (_openPanel == _MapHudPanel.empire) {
+      if (_empireNavigation._visit == null) _empireNavigation._reset();
       widget.controller.closeEmpireOverview();
     }
   }

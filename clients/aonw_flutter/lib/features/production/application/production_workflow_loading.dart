@@ -25,6 +25,7 @@ extension ProductionWorkflowLoading on ProductionWorkflow {
             production: ProductionState(
               cityId: cityId,
               catalogOpen: ready.interaction.production!.catalogOpen,
+              stabilityOnly: ready.interaction.production!.stabilityOnly,
               options: overview.options,
               resources: overview.resources,
             ),
@@ -54,6 +55,7 @@ GameSessionReady _productionLoadFailure(
     production: ProductionState(
       cityId: current.interaction.production!.cityId,
       catalogOpen: current.interaction.production!.catalogOpen,
+      stabilityOnly: current.interaction.production!.stabilityOnly,
       failure: ProductionFailureView(_productionFailureCode(error.code)),
     ),
   ),
@@ -65,6 +67,7 @@ GameSessionReady _unexpectedProductionLoadFailure(GameSessionReady current) =>
         production: ProductionState(
           cityId: current.interaction.production!.cityId,
           catalogOpen: current.interaction.production!.catalogOpen,
+          stabilityOnly: current.interaction.production!.stabilityOnly,
           failure: const ProductionFailureView(
             ProductionFailureCode.requestFailed,
           ),

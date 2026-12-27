@@ -5,16 +5,20 @@ final class ResearchPanel extends StatefulWidget {
     required this.state,
     required this.onSelect,
     required this.onRetry,
+    this.initialTechnology,
     this.readOnly = false,
-    this.header,
+    this.headerBuilder,
+    this.returnButton,
     super.key,
   });
 
   final bool readOnly;
+  final TechnologyIdView? initialTechnology;
   final ResearchState state;
   final ValueChanged<TechnologyIdView> onSelect;
   final VoidCallback onRetry;
-  final Widget? header;
+  final Widget Function(Widget? leading)? headerBuilder;
+  final Widget? returnButton;
 
   @override
   State<ResearchPanel> createState() => _ResearchPanelState();
@@ -27,7 +31,7 @@ final class _ResearchPanelState extends State<ResearchPanel> {
   @override
   void initState() {
     super.initState();
-    _synchronizeNavigation();
+    _synchronizeNavigation(initialTechnology: widget.initialTechnology);
   }
 
   @override
@@ -36,8 +40,9 @@ final class _ResearchPanelState extends State<ResearchPanel> {
     _synchronizeNavigation();
   }
 
-  void _synchronizeNavigation() {
-    final options = widget.state.options;
+  void _synchronizeNavigation({TechnologyIdView? initialTechnology}) {
+    final state = widget.state;
+    final options = state.options;
     if (options == null) return;
     final scope = (
       options.playerId,
@@ -47,6 +52,13 @@ final class _ResearchPanelState extends State<ResearchPanel> {
     if (_scope != scope) {
       _scope = scope;
       _navigation = ResearchNavigation();
+    }
+    if (initialTechnology != null &&
+        !state.loading &&
+        state.failure == null &&
+        !state.commandPending) {
+      _navigation.selected = initialTechnology;
+      _navigation.pathTarget = initialTechnology;
     }
     _navigation.revalidate(options.options);
   }
@@ -60,7 +72,7 @@ final class _ResearchPanelState extends State<ResearchPanel> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ?widget.header,
+            ?widget.headerBuilder?.call(widget.returnButton),
             Padding(
               padding: const EdgeInsets.all(AonwSpacing.lg),
               child: Center(child: _status(context, copy)),
@@ -69,7 +81,10 @@ final class _ResearchPanelState extends State<ResearchPanel> {
         ),
       );
     }
-    return _browser(options, _summary(context, copy, options));
+    return _browser(
+      options,
+      (leading) => _summary(context, copy, options, leading),
+    );
   }
 
   Widget _status(BuildContext context, ResearchCopy copy) {
@@ -100,10 +115,11 @@ final class _ResearchPanelState extends State<ResearchPanel> {
     BuildContext context,
     ResearchCopy copy,
     ResearchOptionsView options,
+    Widget? leading,
   ) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      widget.header ?? _ResearchScience(options: options),
+      widget.headerBuilder?.call(leading) ?? _ResearchScience(options: options),
       if (options.activeTechnology case final active?)
         _ActiveResearch(options: options, active: active),
       if (widget.state.commandPending)
@@ -120,7 +136,10 @@ final class _ResearchPanelState extends State<ResearchPanel> {
     ],
   );
 
-  Widget _browser(ResearchOptionsView options, Widget header) {
+  Widget _browser(
+    ResearchOptionsView options,
+    Widget Function(Widget?) headerBuilder,
+  ) {
     return PageStorage(
       bucket: _navigation.storage,
       child: ResearchUnlockInspector(
@@ -128,7 +147,8 @@ final class _ResearchPanelState extends State<ResearchPanel> {
         options: options.options,
         navigation: _navigation,
         child: ResearchBrowser(
-          header: header,
+          headerBuilder: headerBuilder,
+          returnButton: widget.returnButton,
           key: ObjectKey(_navigation),
           navigation: _navigation,
           options: options.options,

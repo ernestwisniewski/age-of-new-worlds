@@ -27,6 +27,7 @@ part 'research_tree_fixture.dart';
 part 'research_tree_interaction_cases.dart';
 part 'research_tree_path_cases.dart';
 part 'research_navigation_cases.dart';
+part 'research_initial_technology_cases.dart';
 part 'research_recommendation_cases.dart';
 part 'research_unlock_cases.dart';
 part 'research_unlock_responsive_cases.dart';
@@ -38,6 +39,7 @@ void main() {
   researchTreeInteractionCases();
   researchTreePathCases();
   researchNavigationCases();
+  researchInitialTechnologyCases();
   researchRecommendationCases();
   researchUnlockCases();
   researchUnlockResponsiveCases();

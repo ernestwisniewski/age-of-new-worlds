@@ -3,6 +3,7 @@ import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
 import 'package:aonw_flutter/features/artifacts/read_model/artifact_view.dart';
 import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
 import 'package:aonw_flutter/features/empire/application/empire_overview_state.dart';
+import 'package:aonw_flutter/features/empire/presentation/empire_browser.dart';
 import 'package:aonw_flutter/features/empire/presentation/empire_entity_groups.dart';
 import 'package:aonw_flutter/features/empire/presentation/empire_entity_rows.dart';
 import 'package:aonw_flutter/features/empire/presentation/empire_overview_panel.dart';
@@ -11,15 +12,21 @@ import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/game/map/map_sprite_catalog.dart';
 import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/localized_test_app.dart';
 import '../../support/map_target_feedback_test_fixture.dart';
 import '../../support/map_test_fixture.dart';
 
+part 'empire_browser_memory_cases.dart';
+
 final _ready = find.byKey(const ValueKey(('empire-filter', 'readyUnits')));
 final _idle = find.byKey(const ValueKey(('empire-filter', 'idleCities')));
 final _sort = find.byKey(const ValueKey('empire-city-sort'));
+final _cities = find.byKey(const ValueKey(('empire-filter', 'cities')));
+final _noFood = find.byKey(const ValueKey(('empire-filter', 'noFood')));
+final _search = find.byKey(const ValueKey('empire-city-search'));
 final _unit = find.byKey(const ValueKey(('empire-unit', 'ready-id')));
 final _comparison = find.byType(EmpireCityComparison);
 final _group = find.byKey(
@@ -27,6 +34,7 @@ final _group = find.byKey(
 );
 
 void main() {
+  _memoryCases();
   final frames = SpriteFrames.createScope();
   tearDownAll(frames.dispose);
   setUpAll(() async {
@@ -34,7 +42,34 @@ void main() {
       MapSpriteCatalog.idleUnitSequence(VisibleUnitKind.commander).frame(0),
       for (final city in _player.cities) MapSpriteCatalog.city(city),
     ]);
+    for (final (family, asset) in [
+      ('Cinzel', 'assets/fonts/Cinzel-VariableFont_wght.ttf'),
+      ('Lato', 'assets/fonts/Lato-Regular.ttf'),
+      ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
+    ]) {
+      await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
+    }
   });
+
+  for (final (name, size) in [
+    ('phone', const Size(366, 692)),
+    ('desktop', const Size(860, 738)),
+  ]) {
+    testWidgets('empire golden cities $name', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      await tester.pumpWidget(_app(lang: 'pl', onProduction: (_) {}));
+      await tester.tap(_cities);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await expectLater(
+        find.byKey(const ValueKey('empire-cities-golden')),
+        matchesGoldenFile('goldens/empire_cities_$name.png'),
+      );
+    });
+  }
 
   testWidgets('queued orders name a visible city and give a direction in fog', (
     tester,
@@ -127,6 +162,7 @@ void main() {
       expect(rows(), [for (var i = 0; i < 6; i++) 'city-$i']);
       for (final (label, first) in [
         ('Production', 'city-4'),
+        ('Growth (food/turn)', 'city-6'),
         ('Science', 'city-6'),
         ('Population', 'city-0'),
         ('Gold', 'city-1'),
@@ -155,6 +191,86 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'full list searches owned names and routes only explicit actions',
+    (tester) async {
+      final selected = <String>[];
+      final production = <String>[];
+      await tester.pumpWidget(
+        _app(onSelect: selected.add, onProduction: production.add),
+      );
+      await _tap(tester, _cities);
+      await tester.enterText(_search, 'city-6');
+      await tester.pumpAndSettle();
+      expect(find.text('No matching cities'), findsOneWidget);
+      expect(find.byType(EmpireCityRow), findsNothing);
+      await _tap(tester, find.byKey(const ValueKey('empire-clear-search')));
+      expect(find.byType(EmpireCityRow), findsWidgets);
+      await tester.enterText(_search, '   łÓdŹ  ');
+      await tester.pumpAndSettle();
+      expect(find.byType(EmpireCityRow), findsOneWidget);
+      expect(find.text('Łódź'), findsOneWidget);
+      expect(selected, isEmpty);
+      expect(production, isEmpty);
+      await _tap(
+        tester,
+        find.byKey(const ValueKey(('empire-production', 'city-6'))),
+      );
+      expect(production, ['city-6']);
+      expect(selected, isEmpty);
+      await _tap(tester, _idle);
+      expect(tester.widget<TextField>(_search).controller!.text, isEmpty);
+      expect(find.byType(EmpireCityRow), findsNWidgets(2));
+      await _tap(tester, _noFood);
+      expect(find.byType(EmpireCityRow), findsOneWidget);
+      expect(_search, findsNothing);
+      await _tap(tester, find.byKey(const ValueKey(('empire-city', 'city-2'))));
+      expect(selected, ['city-2']);
+      expect(production, ['city-6']);
+    },
+  );
+
+  testWidgets('growth order is stable in both directions across filters', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(860, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(_app());
+    await _tap(tester, _cities);
+    await _tap(tester, _sort);
+    await tester.tap(find.text('Growth (food/turn)').last);
+    await tester.pumpAndSettle();
+    List<int> order() => tester
+        .widgetList<EmpireCityRow>(find.byType(EmpireCityRow))
+        .map((row) => int.parse(row.summary.cityId.split('-').last))
+        .toList();
+    expect(order(), [6, 0, 1, 3, 4, 5, 2]);
+    await _tap(tester, find.byKey(const ValueKey('empire-sort-direction')));
+    expect(order(), [2, 0, 1, 3, 4, 5, 6]);
+    await _tap(tester, _idle);
+    expect(order(), [1, 6]);
+    await _tap(tester, _cities);
+    expect(order(), [2, 0, 1, 3, 4, 5, 6]);
+  });
+
+  testWidgets('an obsolete census is hidden and clears the previous search', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app());
+    await _tap(tester, _cities);
+    await tester.enterText(_search, 'Łódź');
+    await tester.pumpAndSettle();
+    final other = testMapScene().player;
+    await tester.pumpWidget(_app(player: other));
+    await tester.pumpAndSettle();
+    expect(find.text('CITIES 7 · UNITS 2'), findsNothing);
+    expect(find.text('Łódź'), findsNothing);
+    expect(find.text('Loading empire overview'), findsOneWidget);
+    await tester.pumpWidget(_app());
+    await _tap(tester, _cities);
+    expect(tester.widget<TextField>(_search).controller!.text, isEmpty);
+  });
 
   testWidgets(
     'owned rows show a group count, orders, production and stored artifacts',
@@ -198,6 +314,13 @@ void main() {
       await tester.tap(find.text(l10n.empireText('science')).last);
       await tester.pumpAndSettle();
       expect(find.byType(EmpireCityRow), findsWidgets);
+      await _tap(tester, _sort);
+      await tester.tap(find.text(l10n.empireCityGrowth).last);
+      await tester.pumpAndSettle();
+      await tester.enterText(_search, 'Port');
+      await tester.pumpAndSettle();
+      expect(find.byType(EmpireCityRow), findsOneWidget);
+      expect(find.text('Nowy Port'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -224,6 +347,10 @@ Future<void> _reveal(WidgetTester tester, Finder target) async {
 
 Widget _app({
   ValueChanged<String>? onSelect,
+  ValueChanged<String>? onProduction,
+  PlayerMapView? player,
+  EmpireOverviewView? view,
+  EmpireBrowserMemory? memory,
   String lang = 'en',
   double scale = 1,
   int? factor = 4,
@@ -236,13 +363,18 @@ Widget _app({
         data: MediaQuery.of(
           context,
         ).copyWith(textScaler: TextScaler.linear(scale)),
-        child: EmpireOverviewPanel(
-          player: _player,
-          state: EmpireOverviewReady(_view(factor)),
-          onUnit: onSelect ?? (_) => fail('Unexpected unit selection'),
-          onCity: onSelect ?? (_) => fail('Unexpected city selection'),
-          onRetry: () => fail('Unexpected retry'),
-          onClose: () => fail('Unexpected close'),
+        child: RepaintBoundary(
+          key: const ValueKey('empire-cities-golden'),
+          child: EmpireOverviewPanel(
+            player: player ?? _player,
+            onProduction: onProduction,
+            memory: memory,
+            state: EmpireOverviewReady(view ?? _view(factor)),
+            onUnit: onSelect ?? (_) => fail('Unexpected unit selection'),
+            onCity: onSelect ?? (_) => fail('Unexpected city selection'),
+            onRetry: () => fail('Unexpected retry'),
+            onClose: () => fail('Unexpected close'),
+          ),
         ),
       ),
     ),
@@ -283,7 +415,15 @@ final _player = testMapScene(
 CityView _city(int i) => CityView(
   id: 'city-$i',
   ownerPlayerId: 'preview-player',
-  name: 'City $i',
+  name: const [
+    'Akwilea',
+    'Nowy Port',
+    'Gniezno',
+    'Lublin',
+    'Kraków',
+    'Poznań',
+    'Łódź',
+  ][i],
   center: (col: i, row: 1),
   visibleControlledHexes: [(col: i, row: 1)],
   hitPoints: 10,
@@ -339,7 +479,11 @@ EmpireOverviewView _view(int? factor) => EmpireOverviewView(
         territoryHexes: 1,
         storedArtifacts: i == 0 ? 1 : 0,
         producing: city.ownedDetails!.productionQueue != null,
-        food: 4,
+        food: switch (i) {
+          6 => 8,
+          2 => 0,
+          _ => 4,
+        },
         production: i == 4 ? 9 : 2,
         gold: i == 1 || i == 5 ? 10 : 4,
         defense: 2,

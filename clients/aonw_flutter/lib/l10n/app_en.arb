@@ -843,6 +843,9 @@
   },
   "productionBuildableNow": "Buildable now ({count})",
   "@productionBuildableNow": {"placeholders": {"count": {"type": "int"}}},
+  "productionStabilityBuildings": "Stability buildings",
+  "productionStabilityEmpty": "No buildings that improve stability can be started in this city right now.",
+  "productionShowFullCatalog": "Show full catalog",
   "productionShowAllBuildings": "Show all buildings",
   "productionComparisonTitle": "Building comparison",
   "productionComparisonReference": "Pinned",
@@ -1168,6 +1171,16 @@
   "globalHudCloseEmpire": "Close empire",
   "unitsSection": "Units",
   "commonCities": "Cities",
+  "empireReturn": "Return to empire",
+  "empirePriorities": "Priorities",
+  "empireNoPriorities": "Nothing needs attention in this report.",
+  "empireMorePriorities": "More priorities",
+  "empireFewerPriorities": "Show fewer",
+  "empireExposure": "In enemy range",
+  "empireExposureHint": "Visible hostile units can reach these locations with an attack. Select a city or unit to inspect it on the map.",
+  "empireTreasuryNegative": "Treasury in deficit",
+  "empireTreasuryRisk": "Deficit projected within 3 turns",
+  "empireResourceShortage": "Resource shortages",
   "empireStatsTitle": "Empire status",
   "empireStatsSubtitle": "A quick read of readiness, composition, and city growth",
   "empireStatsReadinessTitle": "Unit readiness",
@@ -1193,6 +1206,45 @@
   "empireCitiesEmptyBody": "Found your first city with a settler to unlock production, science, and empire borders.",
   "empireShowUnitTooltip": "Show unit on the map",
   "empireShowCityTooltip": "Show city on the map",
+  "empireNoFoodDeposit": "No food added to stores",
+  "empireChooseProduction": "Choose production",
+  "empireCityGrowth": "Growth (food/turn)",
+  "empireSearchUnits": "Find by name or unit type",
+  "empireNoMatchingUnits": "No matching units",
+  "empireAllUnits": "All units",
+  "empireUnitStatus": "Unit status",
+  "empireGoldSources": "Income and expenses",
+  "empireGoldBalance": "Gold per turn",
+  "empireReviewCities": "Cities to review",
+  "empireNoCityIssues": "No cities need review.",
+  "empireNoProductionOutput": "No production per turn",
+  "empireGoldNet": "Net balance",
+  "empireStabilityResearch": "Stability research",
+  "empireStabilityTruce": "Truce talks",
+  "empireStabilityCityChoice": "Choose a city to see what you can build.",
+  "empireStabilityApplied": "Stability used for current city yields",
+  "empireStabilityAdvice": "How to maintain stability",
+  "empireStabilityForecast": "Stability forecast",
+  "empireStabilityEffect": "{band, select, content{At this level, each city would store more food.} stable{This level leaves city yields unchanged.} strained{At this level, cities would earn less gold and store no new food.} unrest{At this level, cities would earn less gold, produce less and store no new food.} other{The effect of this level on city yields is unknown.}}",
+  "@empireStabilityEffect": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "empireStabilityHint": "{key, select, war{Consider a truce. War weariness falls once all wars end.} peace{In peacetime, war weariness falls automatically each turn.} frontier{Settle near your core city. Keep each city’s territory connected.} conqueredCities{Conquered cities cost extra stability. Strengthen order before your next conquest.} empireSize{Each additional city costs stability. Develop existing cities before expanding.} population{Large cities cost stability. Build structures that improve order.} hegemonyPressure{You control a large share of the land. Postpone further expansion.} relativeStanding{Controlling more than an equal share of land costs stability. Improve order to offset it.} buildings{Build a town hall or monument if available.} luxuries{Claim a tile with a new type of luxury. Extra copies give no stability bonus.} research{Check whether you can research Law or Administration.} other{Check which costs reduce stability the most.}}",
+  "@empireStabilityHint": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "empireSearchCities": "Find a city",
+  "empireNoMatchingCities": "No matching cities",
+  "empireSortAscending": "Sort lowest first",
+  "empireSortDescending": "Sort highest first",
   "empireText": "{key, select, loading{Loading empire overview} failed{The empire overview could not be loaded.} ready{Ready} population{Population} science{Science} defense{Defense} producing{Producing} idle{Idle} readyUnits{Ready units} idleCities{Cities without production} fortified{Fortified} autoExploring{Auto exploration} autoWorking{Automated work} building{Construction} working{Working} enRoute{En route} founding{Founding a city} excavating{Excavating} other{Empire}}",
   "@empireText": {
     "placeholders": {

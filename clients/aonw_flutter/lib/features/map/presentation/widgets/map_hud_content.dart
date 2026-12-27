@@ -1,6 +1,34 @@
 part of 'map_hud_panels.dart';
 
 extension _MapHudContent on _MapHudPanelsState {
+  Widget _researchPanel(
+    BuildContext context,
+    _MapHudPanel? effectivePanel,
+    bool locked,
+  ) => ResearchOverlay(
+    returnButton: _panelReturn(_MapHudPanel.research),
+    key: ObjectKey(widget.controller),
+    readOnly: widget.controller.readOnly,
+    state: widget.research,
+    initialTechnology: _initialTechnology,
+    trailingReserve:
+        playerRailWidth(
+          MediaQuery.sizeOf(context),
+          online:
+              widget.controller.networkConnection.phase !=
+              NetworkGameConnectionPhase.inactive,
+        ) +
+        12,
+    selectionRequired: _researchSelectionRequired,
+    open: effectivePanel == _MapHudPanel.research,
+    onOpenChanged: locked
+        ? null
+        : (open) => _setOpen(_MapHudPanel.research, open),
+    onSelect: widget.controller.selectTechnology,
+    onRetry: widget.controller.refreshResearch,
+    turnCommand: widget.turnCommand,
+  );
+
   Widget _objectives(_MapHudPanel? effectivePanel, bool locked) =>
       ObjectiveOverlay.forPlayer(
         player: widget.scene.player,
@@ -34,6 +62,7 @@ extension _MapHudContent on _MapHudPanelsState {
 
   Widget _diplomacy(_MapHudPanel? effectivePanel, bool locked) =>
       DiplomacyOverlay(
+        returnButton: _panelReturn(_MapHudPanel.diplomacy),
         showTrigger: _standaloneDiplomacy,
         inspectionScope: (
           widget.scene.player.actorPlayerId,
@@ -48,7 +77,9 @@ extension _MapHudContent on _MapHudPanelsState {
           for (final participant in widget.scene.player.participants)
             participant.id: participant.name,
         },
-        readOnly: widget.controller.readOnly,
+        readOnly:
+            widget.controller.readOnly ||
+            (_diplomacyTruce && !widget.controller.canFollowEmpireAdvice),
         actorPlayerId: widget.scene.player.actorPlayerId,
         currentTurn: widget.scene.player.turn,
         view: widget.scene.player.diplomacy,
@@ -58,6 +89,7 @@ extension _MapHudContent on _MapHudPanelsState {
         onAction: widget.controller.executeDiplomacyAction,
         initialTargetPlayerId: _diplomacyTargetId,
         initialTrade: _diplomacyTrade,
+        initialTruce: _diplomacyTruce,
       );
 
   Widget _discoveries(_MapHudPanel? panel, bool locked) =>

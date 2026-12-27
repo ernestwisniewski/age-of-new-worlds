@@ -1214,6 +1214,9 @@
     }
   },
   "productionBuildableNow": "Nu te bouwen ({count})",
+  "productionStabilityBuildings": "Gebouwen voor meer stabiliteit",
+  "productionStabilityEmpty": "Je kunt in deze stad nu geen gebouw bouwen dat de stabiliteit verhoogt.",
+  "productionShowFullCatalog": "Volledige catalogus tonen",
   "productionShowAllBuildings": "Alle gebouwen tonen",
   "productionComparisonTitle": "Gebouwen vergelijken",
   "productionComparisonReference": "Vastgezet",
@@ -1477,12 +1480,22 @@
   "globalHudCloseEmpire": "Sluit imperium",
   "unitsSection": "Eenheden",
   "commonCities": "Steden",
+  "empireReturn": "Terug naar het rijk",
+  "empirePriorities": "Prioriteiten",
+  "empireNoPriorities": "Dit overzicht bevat geen dringende zaken.",
+  "empireMorePriorities": "Meer prioriteiten",
+  "empireFewerPriorities": "Minder tonen",
+  "empireExposure": "Binnen vijandelijk bereik",
+  "empireExposureHint": "Deze velden liggen binnen het aanvalsbereik van zichtbare vijanden. Kies een stad of eenheid om die op de kaart te bekijken.",
+  "empireTreasuryNegative": "Negatief schatkistsaldo",
+  "empireTreasuryRisk": "Verwacht tekort binnen 3 beurten",
+  "empireResourceShortage": "Grondstoffentekorten",
   "empireStatsTitle": "Empire-status",
   "empireStatsSubtitle": "Een snelle lezing van paraatheid, compositie en stadsgroei",
   "empireStatsReadinessTitle": "Eenheid gereed",
   "empireStatsUnitCompositionTitle": "Samenstelling van de eenheid",
   "empireStatsCityComparisonTitle": "Vergelijking van steden",
-  "empireStatsOrders": "Met bestellingen",
+  "empireStatsOrders": "Met bevelen",
   "empireStatsNoMovement": "Geen beweging",
   "empireStatsAveragePopulation": "Gem. knal.",
   "empireStatsTotalBuildings": "Gebouwen",
@@ -1502,6 +1515,45 @@
   "empireCitiesEmptyBody": "Vind je eerste stad met een kolonist om productie-, wetenschaps- en imperiumgrenzen te ontgrendelen.",
   "empireShowUnitTooltip": "Toon eenheid op de kaart",
   "empireShowCityTooltip": "Toon stad op de kaart",
+  "empireNoFoodDeposit": "Geen extra voedselopslag",
+  "empireChooseProduction": "Productie kiezen",
+  "empireCityGrowth": "Groei (voedsel/beurt)",
+  "empireSearchUnits": "Zoek op naam of type",
+  "empireNoMatchingUnits": "Geen eenheden gevonden",
+  "empireAllUnits": "Alle eenheden",
+  "empireUnitStatus": "Eenheidsstatus",
+  "empireGoldSources": "Inkomsten en uitgaven",
+  "empireGoldBalance": "Goud per beurt",
+  "empireReviewCities": "Steden om te controleren",
+  "empireNoCityIssues": "Geen steden om te controleren.",
+  "empireNoProductionOutput": "Geen productie per beurt",
+  "empireGoldNet": "Saldo",
+  "empireStabilityResearch": "Onderzoek voor meer stabiliteit",
+  "empireStabilityTruce": "Wapenstilstand bespreken",
+  "empireStabilityCityChoice": "Kies een stad om te zien wat je kunt bouwen.",
+  "empireStabilityApplied": "Stabiliteit voor de huidige stadsopbrengsten",
+  "empireStabilityAdvice": "Hoe je de stabiliteit op peil houdt",
+  "empireStabilityForecast": "Verwachte stabiliteit",
+  "empireStabilityEffect": "{band, select, content{Op dit niveau zou elke stad meer voedsel opslaan.} stable{Dit niveau verandert de stadsopbrengsten niet.} strained{Op dit niveau zouden steden minder goud verdienen en geen voedsel meer opslaan.} unrest{Op dit niveau zouden steden minder goud verdienen, minder produceren en geen voedsel meer opslaan.} other{Het effect van dit niveau op de stadsopbrengsten is onbekend.}}",
+  "@empireStabilityEffect": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "empireStabilityHint": "{key, select, war{Overweeg een wapenstilstand. De oorlogsmoeheid daalt zodra alle oorlogen voorbij zijn.} peace{In vredestijd daalt de oorlogsmoeheid elke beurt vanzelf.} frontier{Sticht steden dicht bij je kernstad. Houd het grondgebied van elke stad aaneengesloten.} conqueredCities{Veroverde steden kosten extra stabiliteit. Versterk de orde voor je volgende verovering.} empireSize{Elke extra stad kost stabiliteit. Ontwikkel je huidige steden voordat je uitbreidt.} population{Grote steden kosten stabiliteit. Kies gebouwen die de orde versterken.} hegemonyPressure{Je beheerst een groot deel van het land. Stel verdere uitbreiding uit.} relativeStanding{Je bezit meer land dan bij een gelijke verdeling. Versterk de orde om dit te compenseren.} buildings{Bouw zo mogelijk een stadhuis of een monument.} luxuries{Claim een tegel met een nieuw soort luxegoed. Elke soort telt maar één keer.} research{Ga na of je Recht of Bestuur kunt onderzoeken.} other{Bekijk wat de stabiliteit het meest verlaagt.}}",
+  "@empireStabilityHint": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "empireSearchCities": "Stad zoeken",
+  "empireNoMatchingCities": "Geen steden gevonden",
+  "empireSortAscending": "Oplopend sorteren",
+  "empireSortDescending": "Aflopend sorteren",
   "empireText": "{key, select, loading{Imperiumoverzicht laden} failed{Het imperiumoverzicht kon niet worden geladen.} ready{Gereed} population{Bevolking} science{Wetenschap} defense{Verdediging} producing{In productie} idle{Inactief} readyUnits{Beschikbare eenheden} idleCities{Steden zonder productie} fortified{Verschanst} autoExploring{Automatisch verkennen} autoWorking{Automatisch werken} building{Bouw} working{Veldwerk} enRoute{Onderweg} founding{Stad stichten} excavating{Opgraving} other{Empire}}",
   "@empireText": {
     "placeholders": {

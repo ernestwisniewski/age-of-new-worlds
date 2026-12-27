@@ -664,6 +664,9 @@
     }
   },
   "productionBuildableNow": "Do budowy ({count})",
+  "productionStabilityBuildings": "Budynki poprawiające stabilność",
+  "productionStabilityEmpty": "W tym mieście nie można teraz rozpocząć budowy żadnego budynku poprawiającego stabilność.",
+  "productionShowFullCatalog": "Pokaż cały katalog",
   "productionShowAllBuildings": "Pokaż wszystkie budynki",
   "productionComparisonTitle": "Porównanie budynków",
   "productionComparisonReference": "Przypięty",
@@ -927,6 +930,16 @@
   "globalHudCloseEmpire": "Zamknij imperium",
   "unitsSection": "Jednostki",
   "commonCities": "Miasta",
+  "empireReturn": "Wróć do imperium",
+  "empirePriorities": "Priorytety",
+  "empireNoPriorities": "Brak pilnych spraw w tym raporcie.",
+  "empireMorePriorities": "Więcej priorytetów",
+  "empireFewerPriorities": "Pokaż mniej",
+  "empireExposure": "W zasięgu wroga",
+  "empireExposureHint": "Te pola są w zasięgu ataku widocznych wrogich jednostek. Wybierz miasto lub jednostkę, aby zobaczyć je na mapie.",
+  "empireTreasuryNegative": "Ujemne saldo skarbca",
+  "empireTreasuryRisk": "Ryzyko deficytu w ciągu 3 tur",
+  "empireResourceShortage": "Niedobory zasobów",
   "empireStatsTitle": "Stan imperium",
   "empireStatsSubtitle": "Szybki obraz gotowości, składu i rozwoju miast",
   "empireStatsReadinessTitle": "Gotowość jednostek",
@@ -952,6 +965,45 @@
   "empireCitiesEmptyBody": "Załóż pierwsze miasto osadnikiem, aby odblokować produkcję, naukę i granice imperium.",
   "empireShowUnitTooltip": "Pokaż jednostkę na mapie",
   "empireShowCityTooltip": "Pokaż miasto na mapie",
+  "empireNoFoodDeposit": "Bez przyrostu zapasów",
+  "empireChooseProduction": "Wybierz produkcję",
+  "empireCityGrowth": "Wzrost (żywność/turę)",
+  "empireSearchUnits": "Szukaj po nazwie lub typie",
+  "empireNoMatchingUnits": "Nie znaleziono jednostek",
+  "empireAllUnits": "Wszystkie jednostki",
+  "empireUnitStatus": "Stan jednostki",
+  "empireGoldSources": "Przychody i wydatki",
+  "empireGoldBalance": "Bilans złota na turę",
+  "empireReviewCities": "Miasta do sprawdzenia",
+  "empireNoCityIssues": "Brak miast do sprawdzenia.",
+  "empireNoProductionOutput": "Zerowa produkcja na turę",
+  "empireGoldNet": "Saldo",
+  "empireStabilityResearch": "Badania poprawiające stabilność",
+  "empireStabilityTruce": "Rozmowy o rozejmie",
+  "empireStabilityCityChoice": "Wybierz miasto, żeby sprawdzić, co możesz zbudować.",
+  "empireStabilityApplied": "Stabilność uwzględniona w bieżących plonach miast",
+  "empireStabilityAdvice": "Jak zadbać o stabilność",
+  "empireStabilityForecast": "Prognoza stabilności",
+  "empireStabilityEffect": "{band, select, content{Na tym poziomie każde miasto odkładałoby więcej żywności.} stable{Ten poziom nie zmienia plonów miast.} strained{Na tym poziomie miasta zyskiwałyby mniej złota i nie odkładałyby żywności.} unrest{Na tym poziomie miasta wytwarzałyby mniej złota, miałyby niższą produkcję i nie odkładałyby żywności.} other{Wpływ tego poziomu na plony jest nieznany.}}",
+  "@empireStabilityEffect": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "empireStabilityHint": "{key, select, war{Rozważ rozejm. Zmęczenie wojną spada po zakończeniu wszystkich wojen.} peace{W czasie pokoju zmęczenie wojną samo spada z każdą turą.} frontier{Zakładaj miasta blisko miasta rdzeniowego. Dbaj o spójność ich terytoriów.} conqueredCities{Podbite miasta dodatkowo obniżają stabilność. Wzmocnij porządek przed kolejnym podbojem.} empireSize{Każde kolejne miasto obniża stabilność. Przed ekspansją rozbuduj obecne miasta.} population{Duże miasta obniżają stabilność. Wznoś budynki, które poprawiają porządek.} hegemonyPressure{Kontrolujesz dużą część lądu. Odłóż dalszą ekspansję.} relativeStanding{Ponadprzeciętny udział w terytorium obniża stabilność. Wzmocnij porządek.} buildings{Jeśli to możliwe, zbuduj ratusz lub pomnik.} luxuries{Zajmij pole z nowym rodzajem dobra luksusowego. Ten sam rodzaj daje premię tylko raz.} research{Sprawdź, czy możesz zbadać Prawo lub Administrację.} other{Sprawdź, co najbardziej obniża stabilność.}}",
+  "@empireStabilityHint": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "empireSearchCities": "Szukaj miasta",
+  "empireNoMatchingCities": "Nie znaleziono miast",
+  "empireSortAscending": "Sortuj rosnąco",
+  "empireSortDescending": "Sortuj malejąco",
   "empireText": "{key, select, loading{Wczytywanie przeglądu imperium} failed{Nie udało się wczytać przeglądu imperium.} ready{Gotowe} population{Populacja} science{Nauka} defense{Obrona} producing{Produkuje} idle{Bezczynne} readyUnits{Gotowe jednostki} idleCities{Miasta bez produkcji} fortified{Umocnienie} autoExploring{Automatyczna eksploracja} autoWorking{Automatyczna praca} building{Budowa} working{Praca na polu} enRoute{W drodze} founding{Zakładanie miasta} excavating{Wykopaliska} other{Imperium}}",
   "@empireText": {
     "placeholders": {

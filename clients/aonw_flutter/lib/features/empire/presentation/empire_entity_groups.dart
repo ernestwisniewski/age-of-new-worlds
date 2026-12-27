@@ -38,44 +38,50 @@ final class EmpireEntityGroups extends StatelessWidget {
         const SizedBox(height: AonwSpacing.sm),
         if (groups.isEmpty) Text(l10n.empireUnitsEmptyBody),
         for (final group in groups.entries)
-          ExpansionTile(
-            key: ValueKey(('empire-unit-group', group.key)),
-            tilePadding: EdgeInsets.zero,
-            childrenPadding: const EdgeInsets.only(bottom: AonwSpacing.sm),
-            leading: AonwSpriteThumbnail(
-              frame: SpriteFrameId('unit.${group.key.name}.idle.0'),
-              size: 40,
-            ),
-            title: Text(
-              '${l10n.presentationName(group.key.name)} · ${group.value.length}',
-            ),
-            // A single unit's readiness is already shown in the overview.
-            subtitle: view.units.length < 2
-                ? null
-                : Text(
-                    '${l10n.empireText('ready')}: ${group.value.where((unit) => unit.work == UnitWorkStateView.ready).length}',
-                    style: AonwTextStyles.bodySmall,
+          KeyedSubtree(
+            key: PageStorageKey(('empire-unit-section', group.key)),
+            child: ExpansionTile(
+              key: ValueKey(('empire-unit-group', group.key)),
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: const EdgeInsets.only(bottom: AonwSpacing.sm),
+              leading: AonwSpriteThumbnail(
+                frame: SpriteFrameId('unit.${group.key.name}.idle.0'),
+                size: 40,
+              ),
+              title: Text(
+                '${l10n.presentationName(group.key.name)} · ${group.value.length}',
+              ),
+              // A single unit's readiness is already shown in the overview.
+              subtitle: view.units.length < 2
+                  ? null
+                  : Text(
+                      '${l10n.empireText('ready')}: ${group.value.where((unit) => unit.work == UnitWorkStateView.ready).length}',
+                      style: AonwTextStyles.bodySmall,
+                    ),
+              children: [
+                for (final unit in group.value)
+                  EmpireUnitRow(
+                    summary: unit,
+                    player: player,
+                    movementUnitsPerPoint: view.movementUnitsPerPoint,
+                    onUnit: onUnit,
                   ),
-            children: [
-              for (final unit in group.value)
-                EmpireUnitRow(
-                  summary: unit,
-                  player: player,
-                  movementUnitsPerPoint: view.movementUnitsPerPoint,
-                  onUnit: onUnit,
-                ),
-            ],
+              ],
+            ),
           ),
         const SizedBox(height: AonwSpacing.md),
         Text(l10n.commonCities, style: AonwTextStyles.cardTitle),
         const SizedBox(height: AonwSpacing.sm),
         if (cities.isEmpty) Text(l10n.empireCitiesEmptyBody),
         for (final city in cities)
-          EmpireCityRow(
-            key: ValueKey(city.cityId),
-            summary: city,
-            player: player,
-            onCity: onCity,
+          KeyedSubtree(
+            key: PageStorageKey(('empire-city-section', city.cityId)),
+            child: EmpireCityRow(
+              key: ValueKey(city.cityId),
+              summary: city,
+              player: player,
+              onCity: onCity,
+            ),
           ),
       ],
     );
@@ -83,6 +89,8 @@ final class EmpireEntityGroups extends StatelessWidget {
 }
 
 final class EmpireCityComparison extends StatelessWidget {
+  static const _limit = 6;
+
   const EmpireCityComparison({
     required this.cities,
     required this.player,
@@ -112,19 +120,22 @@ final class EmpireCityComparison extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
     final maxima = <String, int>{};
-    for (final city in cities.take(6)) {
+    final leaders = cities.take(_limit);
+    for (final city in leaders) {
       for (final (label, value) in _metrics(context, city)) {
         final maximum = maxima[label] ?? 0;
         if (value.abs() > maximum) maxima[label] = value.abs();
       }
     }
     return EmpireChart(
-      title: l10n.empireStatsCityComparisonTitle,
+      title: cities.length > _limit
+          ? '${l10n.empireStatsCityComparisonTitle} · $_limit / ${cities.length}'
+          : l10n.empireStatsCityComparisonTitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (cities.isEmpty) Text(l10n.empireStatsEmptyCities),
-          for (final city in cities.take(6)) ...[
+          for (final city in leaders) ...[
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(

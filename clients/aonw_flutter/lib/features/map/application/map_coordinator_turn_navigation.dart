@@ -60,7 +60,19 @@ extension MapCoordinatorTurnNavigation on MapCoordinator {
     );
   }
 
+  // Advice can be previewed while Empire owns the HUD. Turn navigation
+  // itself must still wait for Empire to release its input scope.
+  bool get canFollowEmpireAdvice {
+    final current = _navigationState();
+    return current != null && current.commandFrame == null;
+  }
+
   GameSessionReady? _turnNavigationState() {
+    final current = _navigationState();
+    return current?.empireOverview == null ? current : null;
+  }
+
+  GameSessionReady? _navigationState() {
     final current = _availableSelectionState();
     if (_disposed ||
         readOnly ||
@@ -75,7 +87,6 @@ extension MapCoordinatorTurnNavigation on MapCoordinator {
       current.turnAction.inFlight ||
       current.interaction.unitLogistics?.commandPending == true ||
       current.inspection != null ||
-      current.empireOverview != null ||
       current.activity != null ||
       current.recipient.turnView.ownSubmitted ||
       current.recipient.turnView.ownState != RecipientTurnStateView.active;

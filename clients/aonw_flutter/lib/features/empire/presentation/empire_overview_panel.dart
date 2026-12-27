@@ -9,6 +9,7 @@ import '../../map/read_model/player_map_view.dart';
 import '../application/empire_overview_state.dart';
 import '../read_model/empire_overview_view.dart';
 import 'empire_browser.dart';
+import 'empire_stability_links.dart';
 
 final class EmpireOverviewPanel extends StatelessWidget {
   const EmpireOverviewPanel({
@@ -18,18 +19,42 @@ final class EmpireOverviewPanel extends StatelessWidget {
     required this.onRetry,
     required this.onUnit,
     required this.onCity,
+    this.memory,
+    this.onProduction,
+    this.onResearch,
+    this.stabilityActions,
     super.key,
   });
   final EmpireOverviewState? state;
+  final EmpireBrowserMemory? memory;
   final PlayerMapView player;
   final VoidCallback onClose;
   final VoidCallback onRetry;
   final ValueChanged<String> onUnit;
   final ValueChanged<String> onCity;
+  final ValueChanged<String>? onProduction;
+  final VoidCallback? onResearch;
+  final EmpireStabilityActions? stabilityActions;
+
+  // The map and the overview can refresh in different frames during handoff.
+  EmpireOverviewState? get _visibleState {
+    final current = state;
+    if (current is! EmpireOverviewReady) return current;
+    final view = current.view;
+    if (!view.stamp.matches(player.stamp) ||
+        view.cities.any((c) => player.controlledCityById(c.cityId) == null) ||
+        view.units.any(
+          (u) => player.controlledUnitById(u.unitId)?.kind != u.kind,
+        )) {
+      return null;
+    }
+    return current;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
+    final visible = _visibleState;
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -38,20 +63,20 @@ final class EmpireOverviewPanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _header(context),
+            _header(context, visible),
             Divider(
               height: 1,
               thickness: 1,
               color: AonwColorTokens.copper.withAlpha(90),
             ),
-            Expanded(child: _body(context)),
+            Expanded(child: _body(context, visible)),
           ],
         ),
       ),
     );
   }
 
-  Widget _header(BuildContext context) {
+  Widget _header(BuildContext context, EmpireOverviewState? visible) {
     final l10n = context.aonwL10n;
     return Container(
       color: AonwColorTokens.background.withAlpha(232),
@@ -81,7 +106,7 @@ final class EmpireOverviewPanel extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (state case EmpireOverviewReady(:final view)) ...[
+                if (visible case EmpireOverviewReady(:final view)) ...[
                   const SizedBox(height: 2),
                   _summary(l10n, view.statistics),
                 ],
@@ -132,22 +157,29 @@ final class EmpireOverviewPanel extends StatelessWidget {
     ),
   );
 
-  Widget _body(BuildContext context) {
+  Widget _body(BuildContext context, EmpireOverviewState? visible) {
     final l10n = context.aonwL10n;
     final horizontal = MediaQuery.sizeOf(context).width < 620 ? 10.0 : 14.0;
     final padding = EdgeInsets.symmetric(horizontal: horizontal, vertical: 14);
-    return switch (state) {
+    return switch (visible) {
       EmpireOverviewReady(:final view) => EmpireBrowser(
         key: ValueKey((
+          memory,
           player.actorPlayerId,
           view.stamp.revision,
           view.stamp.stateDigest,
+          view.stamp.mapHash,
+          view.stamp.rulesetHash,
         )),
         padding: padding,
+        memory: memory,
         view: view,
         player: player,
         onUnit: onUnit,
         onCity: onCity,
+        onProduction: onProduction,
+        onResearch: onResearch,
+        stabilityActions: stabilityActions,
       ),
       EmpireOverviewFailure() => SingleChildScrollView(
         padding: padding,

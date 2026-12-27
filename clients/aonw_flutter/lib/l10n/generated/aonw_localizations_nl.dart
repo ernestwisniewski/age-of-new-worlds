@@ -3498,6 +3498,16 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String get productionStabilityBuildings => 'Gebouwen voor meer stabiliteit';
+
+  @override
+  String get productionStabilityEmpty =>
+      'Je kunt in deze stad nu geen gebouw bouwen dat de stabiliteit verhoogt.';
+
+  @override
+  String get productionShowFullCatalog => 'Volledige catalogus tonen';
+
+  @override
   String get productionShowAllBuildings => 'Alle gebouwen tonen';
 
   @override
@@ -4125,6 +4135,37 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get commonCities => 'Steden';
 
   @override
+  String get empireReturn => 'Terug naar het rijk';
+
+  @override
+  String get empirePriorities => 'Prioriteiten';
+
+  @override
+  String get empireNoPriorities => 'Dit overzicht bevat geen dringende zaken.';
+
+  @override
+  String get empireMorePriorities => 'Meer prioriteiten';
+
+  @override
+  String get empireFewerPriorities => 'Minder tonen';
+
+  @override
+  String get empireExposure => 'Binnen vijandelijk bereik';
+
+  @override
+  String get empireExposureHint =>
+      'Deze velden liggen binnen het aanvalsbereik van zichtbare vijanden. Kies een stad of eenheid om die op de kaart te bekijken.';
+
+  @override
+  String get empireTreasuryNegative => 'Negatief schatkistsaldo';
+
+  @override
+  String get empireTreasuryRisk => 'Verwacht tekort binnen 3 beurten';
+
+  @override
+  String get empireResourceShortage => 'Grondstoffentekorten';
+
+  @override
   String get empireStatsTitle => 'Empire-status';
 
   @override
@@ -4141,7 +4182,7 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get empireStatsCityComparisonTitle => 'Vergelijking van steden';
 
   @override
-  String get empireStatsOrders => 'Met bestellingen';
+  String get empireStatsOrders => 'Met bevelen';
 
   @override
   String get empireStatsNoMovement => 'Geen beweging';
@@ -4201,6 +4242,118 @@ class AonwLocalizationsNl extends AonwLocalizations {
 
   @override
   String get empireShowCityTooltip => 'Toon stad op de kaart';
+
+  @override
+  String get empireNoFoodDeposit => 'Geen extra voedselopslag';
+
+  @override
+  String get empireChooseProduction => 'Productie kiezen';
+
+  @override
+  String get empireCityGrowth => 'Groei (voedsel/beurt)';
+
+  @override
+  String get empireSearchUnits => 'Zoek op naam of type';
+
+  @override
+  String get empireNoMatchingUnits => 'Geen eenheden gevonden';
+
+  @override
+  String get empireAllUnits => 'Alle eenheden';
+
+  @override
+  String get empireUnitStatus => 'Eenheidsstatus';
+
+  @override
+  String get empireGoldSources => 'Inkomsten en uitgaven';
+
+  @override
+  String get empireGoldBalance => 'Goud per beurt';
+
+  @override
+  String get empireReviewCities => 'Steden om te controleren';
+
+  @override
+  String get empireNoCityIssues => 'Geen steden om te controleren.';
+
+  @override
+  String get empireNoProductionOutput => 'Geen productie per beurt';
+
+  @override
+  String get empireGoldNet => 'Saldo';
+
+  @override
+  String get empireStabilityResearch => 'Onderzoek voor meer stabiliteit';
+
+  @override
+  String get empireStabilityTruce => 'Wapenstilstand bespreken';
+
+  @override
+  String get empireStabilityCityChoice =>
+      'Kies een stad om te zien wat je kunt bouwen.';
+
+  @override
+  String get empireStabilityApplied =>
+      'Stabiliteit voor de huidige stadsopbrengsten';
+
+  @override
+  String get empireStabilityAdvice => 'Hoe je de stabiliteit op peil houdt';
+
+  @override
+  String get empireStabilityForecast => 'Verwachte stabiliteit';
+
+  @override
+  String empireStabilityEffect(String band) {
+    String _temp0 = intl.Intl.selectLogic(band, {
+      'content': 'Op dit niveau zou elke stad meer voedsel opslaan.',
+      'stable': 'Dit niveau verandert de stadsopbrengsten niet.',
+      'strained':
+          'Op dit niveau zouden steden minder goud verdienen en geen voedsel meer opslaan.',
+      'unrest':
+          'Op dit niveau zouden steden minder goud verdienen, minder produceren en geen voedsel meer opslaan.',
+      'other': 'Het effect van dit niveau op de stadsopbrengsten is onbekend.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String empireStabilityHint(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'war':
+          'Overweeg een wapenstilstand. De oorlogsmoeheid daalt zodra alle oorlogen voorbij zijn.',
+      'peace': 'In vredestijd daalt de oorlogsmoeheid elke beurt vanzelf.',
+      'frontier':
+          'Sticht steden dicht bij je kernstad. Houd het grondgebied van elke stad aaneengesloten.',
+      'conqueredCities':
+          'Veroverde steden kosten extra stabiliteit. Versterk de orde voor je volgende verovering.',
+      'empireSize':
+          'Elke extra stad kost stabiliteit. Ontwikkel je huidige steden voordat je uitbreidt.',
+      'population':
+          'Grote steden kosten stabiliteit. Kies gebouwen die de orde versterken.',
+      'hegemonyPressure':
+          'Je beheerst een groot deel van het land. Stel verdere uitbreiding uit.',
+      'relativeStanding':
+          'Je bezit meer land dan bij een gelijke verdeling. Versterk de orde om dit te compenseren.',
+      'buildings': 'Bouw zo mogelijk een stadhuis of een monument.',
+      'luxuries':
+          'Claim een tegel met een nieuw soort luxegoed. Elke soort telt maar één keer.',
+      'research': 'Ga na of je Recht of Bestuur kunt onderzoeken.',
+      'other': 'Bekijk wat de stabiliteit het meest verlaagt.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get empireSearchCities => 'Stad zoeken';
+
+  @override
+  String get empireNoMatchingCities => 'Geen steden gevonden';
+
+  @override
+  String get empireSortAscending => 'Oplopend sorteren';
+
+  @override
+  String get empireSortDescending => 'Aflopend sorteren';
 
   @override
   String empireText(String key) {

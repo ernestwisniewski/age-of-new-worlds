@@ -85,9 +85,52 @@ and research discoveries wait while a diplomatic dialog is open.
   gold before a transfer. If contact is lost, require a new selection.
 - Show treaty expiry relative to the current turn. Keep a draft with its
   intended recipient when the diplomacy panel changes size.
-- In the empire overview, filter ready units or cities without production.
-  Sorting cities updates the comparison and list together. Selecting a row
-  returns to its unit or city on the map.
+- Open **Empire** to review [priorities for the current turn](../../clients/aonw_flutter/lib/features/empire/presentation/empire_priorities.dart).
+  The report shows up to four groups first. Visible threats, a required
+  research choice, treasury warnings and a strained or unrest forecast
+  take precedence. Expand the list to see any remaining groups, including
+  idle cities, orders with zero production, resource shortages, ready units
+  and cities with no food deposits. Full food storage can also stop deposits.
+  The report refreshes with the player's view and never advances the turn.
+- **In enemy range** lists owned cities and units on visible hexes within
+  the [reported attack range](../../clients/aonw_flutter/lib/features/empire/presentation/empire_exposure.dart)
+  of visible hostile or warring units. A city and its garrison have separate
+  map targets. Overlapping ranges count each target once. The warning
+  describes exposure and makes no prediction about the opponent's orders.
+- In the empire overview, browse all owned cities or filter for empty
+  production queues, zero food deposits or ready units. Sorting cities
+  updates the comparison and list together. Selecting a row focuses the
+  map. **Choose production** checks the city's current pending action and
+  opens the catalog without issuing an order. Viewers can focus a city or
+  unit on the map without changing orders.
+- Use **Return to empire** in the production, research or diplomacy header
+  to go back to the row you were reviewing. On the map, the Empire button
+  becomes a back arrow while the city or unit stays selected. Close and
+  Escape keep their usual behavior.
+  The report refreshes on return and restores the search, filters, sort
+  order, expanded groups and scroll position. If the last city in a filtered
+  list starts production, the report shows all cities. Selecting another
+  target, closing the report or passing the turn clears the saved view.
+- Search the unit list by displayed name or localized type. Status filters
+  use the engine's classification. Automated units can still have movement
+  left, and a fortified unit can be ready again next turn. Selecting a unit
+  in a stack focuses its own marker. Reopening the same unit after panning
+  preserves the current order preview.
+- Open **Economy** to compare gold income with unit upkeep on the same
+  scale. Use the player's forecast for the treasury warning. Expand the
+  breakdown to see city income, Wealth projects and paid units by type.
+  Selecting an income source focuses its city on the map.
+- Open **Stability** to compare the largest costs and sources on a common
+  scale. The [empire report](../../clients/aonw_flutter/lib/features/empire/presentation/empire_stability.dart)
+  and the HUD share the same signed contributions. Relative standing adjusts
+  the balance separately. Explain the largest pressure and any remaining war
+  weariness. Suggest a truce only during war. The idle cities shortcut opens
+  a filtered list and leaves orders unchanged.
+- From **Stability**, select a technology to inspect its requirements or
+  a city to see which buildings can improve order there. Choose an opponent
+  at war to review an existing proposal or prepare a truce with zero gold.
+  The player confirms each action in the destination panel. Spectators
+  can read the advice without seeing these shortcuts.
 - Compare worker improvements by their effects and time to build. A star
   identifies the recommended improvement for the current tile. A separate
   marker shows the automation target until the player previews another

@@ -3430,6 +3430,16 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String get productionStabilityBuildings => 'Budynki poprawiające stabilność';
+
+  @override
+  String get productionStabilityEmpty =>
+      'W tym mieście nie można teraz rozpocząć budowy żadnego budynku poprawiającego stabilność.';
+
+  @override
+  String get productionShowFullCatalog => 'Pokaż cały katalog';
+
+  @override
   String get productionShowAllBuildings => 'Pokaż wszystkie budynki';
 
   @override
@@ -4043,6 +4053,37 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String get commonCities => 'Miasta';
 
   @override
+  String get empireReturn => 'Wróć do imperium';
+
+  @override
+  String get empirePriorities => 'Priorytety';
+
+  @override
+  String get empireNoPriorities => 'Brak pilnych spraw w tym raporcie.';
+
+  @override
+  String get empireMorePriorities => 'Więcej priorytetów';
+
+  @override
+  String get empireFewerPriorities => 'Pokaż mniej';
+
+  @override
+  String get empireExposure => 'W zasięgu wroga';
+
+  @override
+  String get empireExposureHint =>
+      'Te pola są w zasięgu ataku widocznych wrogich jednostek. Wybierz miasto lub jednostkę, aby zobaczyć je na mapie.';
+
+  @override
+  String get empireTreasuryNegative => 'Ujemne saldo skarbca';
+
+  @override
+  String get empireTreasuryRisk => 'Ryzyko deficytu w ciągu 3 tur';
+
+  @override
+  String get empireResourceShortage => 'Niedobory zasobów';
+
+  @override
   String get empireStatsTitle => 'Stan imperium';
 
   @override
@@ -4119,6 +4160,118 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String get empireShowCityTooltip => 'Pokaż miasto na mapie';
+
+  @override
+  String get empireNoFoodDeposit => 'Bez przyrostu zapasów';
+
+  @override
+  String get empireChooseProduction => 'Wybierz produkcję';
+
+  @override
+  String get empireCityGrowth => 'Wzrost (żywność/turę)';
+
+  @override
+  String get empireSearchUnits => 'Szukaj po nazwie lub typie';
+
+  @override
+  String get empireNoMatchingUnits => 'Nie znaleziono jednostek';
+
+  @override
+  String get empireAllUnits => 'Wszystkie jednostki';
+
+  @override
+  String get empireUnitStatus => 'Stan jednostki';
+
+  @override
+  String get empireGoldSources => 'Przychody i wydatki';
+
+  @override
+  String get empireGoldBalance => 'Bilans złota na turę';
+
+  @override
+  String get empireReviewCities => 'Miasta do sprawdzenia';
+
+  @override
+  String get empireNoCityIssues => 'Brak miast do sprawdzenia.';
+
+  @override
+  String get empireNoProductionOutput => 'Zerowa produkcja na turę';
+
+  @override
+  String get empireGoldNet => 'Saldo';
+
+  @override
+  String get empireStabilityResearch => 'Badania poprawiające stabilność';
+
+  @override
+  String get empireStabilityTruce => 'Rozmowy o rozejmie';
+
+  @override
+  String get empireStabilityCityChoice =>
+      'Wybierz miasto, żeby sprawdzić, co możesz zbudować.';
+
+  @override
+  String get empireStabilityApplied =>
+      'Stabilność uwzględniona w bieżących plonach miast';
+
+  @override
+  String get empireStabilityAdvice => 'Jak zadbać o stabilność';
+
+  @override
+  String get empireStabilityForecast => 'Prognoza stabilności';
+
+  @override
+  String empireStabilityEffect(String band) {
+    String _temp0 = intl.Intl.selectLogic(band, {
+      'content': 'Na tym poziomie każde miasto odkładałoby więcej żywności.',
+      'stable': 'Ten poziom nie zmienia plonów miast.',
+      'strained':
+          'Na tym poziomie miasta zyskiwałyby mniej złota i nie odkładałyby żywności.',
+      'unrest':
+          'Na tym poziomie miasta wytwarzałyby mniej złota, miałyby niższą produkcję i nie odkładałyby żywności.',
+      'other': 'Wpływ tego poziomu na plony jest nieznany.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String empireStabilityHint(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'war':
+          'Rozważ rozejm. Zmęczenie wojną spada po zakończeniu wszystkich wojen.',
+      'peace': 'W czasie pokoju zmęczenie wojną samo spada z każdą turą.',
+      'frontier':
+          'Zakładaj miasta blisko miasta rdzeniowego. Dbaj o spójność ich terytoriów.',
+      'conqueredCities':
+          'Podbite miasta dodatkowo obniżają stabilność. Wzmocnij porządek przed kolejnym podbojem.',
+      'empireSize':
+          'Każde kolejne miasto obniża stabilność. Przed ekspansją rozbuduj obecne miasta.',
+      'population':
+          'Duże miasta obniżają stabilność. Wznoś budynki, które poprawiają porządek.',
+      'hegemonyPressure':
+          'Kontrolujesz dużą część lądu. Odłóż dalszą ekspansję.',
+      'relativeStanding':
+          'Ponadprzeciętny udział w terytorium obniża stabilność. Wzmocnij porządek.',
+      'buildings': 'Jeśli to możliwe, zbuduj ratusz lub pomnik.',
+      'luxuries':
+          'Zajmij pole z nowym rodzajem dobra luksusowego. Ten sam rodzaj daje premię tylko raz.',
+      'research': 'Sprawdź, czy możesz zbadać Prawo lub Administrację.',
+      'other': 'Sprawdź, co najbardziej obniża stabilność.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get empireSearchCities => 'Szukaj miasta';
+
+  @override
+  String get empireNoMatchingCities => 'Nie znaleziono miast';
+
+  @override
+  String get empireSortAscending => 'Sortuj rosnąco';
+
+  @override
+  String get empireSortDescending => 'Sortuj malejąco';
 
   @override
   String empireText(String key) {

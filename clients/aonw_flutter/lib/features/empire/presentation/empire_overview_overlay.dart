@@ -7,7 +7,9 @@ import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../application/empire_overview_state.dart';
+import 'empire_browser.dart';
 import 'empire_overview_panel.dart';
+import 'empire_stability_links.dart';
 
 final class EmpireOverviewOverlay extends StatelessWidget {
   const EmpireOverviewOverlay({
@@ -18,6 +20,11 @@ final class EmpireOverviewOverlay extends StatelessWidget {
     required this.onRetry,
     required this.onUnit,
     required this.onCity,
+    this.onProduction,
+    this.onResearch,
+    this.memory,
+    this.onReturn,
+    this.stabilityActions,
     super.key,
   });
   final bool open;
@@ -27,6 +34,11 @@ final class EmpireOverviewOverlay extends StatelessWidget {
   final VoidCallback onRetry;
   final ValueChanged<String> onUnit;
   final ValueChanged<String> onCity;
+  final ValueChanged<String>? onProduction;
+  final VoidCallback? onResearch;
+  final EmpireBrowserMemory? memory;
+  final VoidCallback? onReturn;
+  final EmpireStabilityActions? stabilityActions;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -39,11 +51,19 @@ final class EmpireOverviewOverlay extends StatelessWidget {
         ),
         child: AonwHudIconButton(
           key: const ValueKey('open-empire'),
-          tooltip: context.aonwL10n.commonEmpire,
+          tooltip: onReturn == null
+              ? context.aonwL10n.commonEmpire
+              : context.aonwL10n.empireReturn,
           active: open,
-          onPressed: onOpenChanged == null ? null : () => onOpenChanged!(!open),
-          icon: const Icon(Icons.account_balance),
-          mapIcon: AonwToolbarIconData.cityFilled,
+          onPressed: onOpenChanged == null
+              ? null
+              : onReturn ?? () => onOpenChanged!(!open),
+          icon: Icon(
+            onReturn == null ? Icons.account_balance : Icons.arrow_back,
+          ),
+          mapIcon: onReturn == null
+              ? AonwToolbarIconData.cityFilled
+              : AonwToolbarIconData.back,
         ),
       ),
       if (open) _panel(context),
@@ -65,12 +85,16 @@ final class EmpireOverviewOverlay extends StatelessWidget {
               priority: MapGamepadPriority.panel,
               onCancel: () => onOpenChanged?.call(false),
               child: EmpireOverviewPanel(
+                memory: memory,
                 state: state,
                 player: player,
                 onClose: () => onOpenChanged?.call(false),
                 onRetry: onRetry,
                 onUnit: onUnit,
                 onCity: onCity,
+                onProduction: onProduction,
+                onResearch: onResearch,
+                stabilityActions: stabilityActions,
               ),
             ),
           ),
