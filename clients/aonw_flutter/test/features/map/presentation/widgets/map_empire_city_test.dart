@@ -17,21 +17,30 @@ import '../../../../support/map_test_fixture.dart';
 
 const _cityId = 'preview-city';
 const _center = (col: 1, row: 1);
-final _idle = find.byKey(const ValueKey(('empire-filter', 'idleCities')));
+const _idle = 'idleCities';
+const _economy = 'economy';
 final _focus = find.byKey(const ValueKey(('empire-city', _cityId)));
 final _production = find.byKey(const ValueKey(('empire-production', _cityId)));
 
 void main() {
+  for (final section in [_idle, _economy]) {
+    group(section, () => _cityActions(section));
+  }
+  _escapeWithoutGamepad();
+}
+
+void _cityActions(String section) {
   for (final readOnly in [false, true]) {
     testWidgets('focus and refocus preserve inspection, readOnly=$readOnly', (
       tester,
     ) async {
       final h = await _Harness.mount(tester, readOnly: readOnly);
-      await h.openIdle(tester);
+      await h.openCities(tester, section, _focus);
       expect(_production, readOnly ? findsNothing : findsOneWidget);
       await tester.tap(_focus);
       await tester.pumpAndSettle();
       expect(h.ready.empireOverview, isNull);
+      expect(find.byKey(const ValueKey('close-empire')), findsNothing);
       expect(h.ready.interaction.city?.cityId, _cityId);
       expect(h.ready.interaction.production?.catalogOpen, isFalse);
       final camera = h.game.mapCamera;
@@ -40,7 +49,7 @@ void main() {
       expect(camera.hexAtScreen(middle), _center);
       camera.centerOnHex((col: 7, row: 3));
       expect(camera.hexAtScreen(middle), isNot(_center));
-      await h.openIdle(tester);
+      await h.openCities(tester, section, _focus);
       await tester.tap(_focus);
       await tester.pumpAndSettle();
       expect(camera.hexAtScreen(middle), _center);
@@ -54,7 +63,7 @@ void main() {
       'idle production releases Empire and opens the catalog, keyboard=$keyboard',
       (tester) async {
         final h = await _Harness.mount(tester);
-        await h.openIdle(tester);
+        await h.openCities(tester, section, _production);
         final queries = h.session.pendingTurnActionsRevisions.length;
         if (keyboard) {
           final label = find.descendant(
@@ -83,12 +92,16 @@ void main() {
     );
   }
 
+  _guardedProduction(section);
+}
+
+void _escapeWithoutGamepad() {
   for (final catalog in [false, true]) {
     testWidgets(
       'Escape closes the focused panel without a gamepad, catalog=$catalog',
       (tester) async {
         final h = await _Harness.mount(tester, gamepad: false);
-        await h.openIdle(tester);
+        await h.openCities(tester, _idle, catalog ? _production : _focus);
         if (catalog) {
           await tester.tap(_production);
           await tester.pumpAndSettle();
@@ -117,12 +130,14 @@ void main() {
       },
     );
   }
+}
 
+void _guardedProduction(String section) {
   testWidgets('a city no longer in pending work cannot open the catalog', (
     tester,
   ) async {
     final h = await _Harness.mount(tester, manual: true);
-    await h.openIdle(tester);
+    await h.openCities(tester, section, _production);
     final queries = h.session.pendingTurnActionsRevisions.length;
     h.session.pendingTurnActionsResult = PendingTurnActionsView(
       stamp: h.ready.recipient.stamp,
@@ -142,7 +157,7 @@ void main() {
     tester,
   ) async {
     final h = await _Harness.mount(tester, manual: true);
-    await h.openIdle(tester);
+    await h.openCities(tester, section, _production);
     final queries = h.session.pendingTurnActionsRevisions.length;
     await tester.tap(_production);
     h.controller.select((col: 2, row: 1));
@@ -234,12 +249,30 @@ final class _Harness {
     return harness;
   }
 
-  Future<void> openIdle(WidgetTester tester) async {
+  Future<void> openCities(
+    WidgetTester tester,
+    String section,
+    Finder target,
+  ) async {
     await tester.tap(find.byKey(const ValueKey('open-empire')));
     await tester.pumpAndSettle();
-    await tester.tap(_idle);
+    await tester.tap(find.byKey(ValueKey(('empire-filter', section))));
     await tester.pumpAndSettle();
-    expect(_focus, findsOneWidget);
+    if (section == _economy) {
+      // On phones the economy totals can push the city below the fold.
+      await tester.scrollUntilVisible(
+        target,
+        180,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const ValueKey('empire-overview-scroll')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+    }
+    expect(target.hitTestable(), findsOneWidget);
   }
 
   void expectNoCommands() {

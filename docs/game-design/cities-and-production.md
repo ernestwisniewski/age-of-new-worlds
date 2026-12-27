@@ -67,6 +67,13 @@ that storage is full. Use the city details for the time to the next resident.
 Production uses base output because bonuses depend on the target.
 Clear private city details on a player change, even at the same revision.
 
+The [economy view](../../clients/aonw_flutter/lib/features/empire/presentation/empire_economy.dart)
+lists each city once, with all applicable reasons for review. Empty queues
+come first, followed by active orders with zero base production, then cities
+with no food deposits. The list preserves the engine's order within each
+group. **Choose production** opens the catalog for an idle city after
+checking that the player can still act.
+
 ## Choosing production
 
 | Player question | Rust source |

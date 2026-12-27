@@ -158,6 +158,11 @@ final class EmpireUnitRow extends StatelessWidget {
   }
 }
 
+extension EmpireCityReview on EmpireCitySummaryView {
+  bool get orderWithoutOutput => producing && production == 0;
+  bool get noFoodDeposit => food <= 0;
+}
+
 final class EmpireCityRow extends StatelessWidget {
   const EmpireCityRow({
     required this.summary,

@@ -1,6 +1,6 @@
 part of 'empire_browser.dart';
 
-enum _Filter { cities, idleCities, noFood, units, readyUnits }
+enum _Filter { cities, idleCities, noFood, units, readyUnits, economy }
 
 final class _EmpireShortcuts extends StatelessWidget {
   const _EmpireShortcuts({
@@ -16,7 +16,7 @@ final class _EmpireShortcuts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final idle = view.cities.where((city) => !city.producing).length;
-    final noFood = view.cities.where((city) => city.food <= 0).length;
+    final noFood = view.cities.where((city) => city.noFoodDeposit).length;
     final ready = view.statistics.readyUnits;
     final buttons = [
       if (view.cities.isNotEmpty)
@@ -33,14 +33,15 @@ final class _EmpireShortcuts extends StatelessWidget {
           view.units.length,
           AonwToolbarIconData.army,
         ),
-      if (idle > 0)
+      _shortcut(context, _Filter.economy, null, AonwToolbarIconData.economy),
+      if (idle > 0 && active != _Filter.economy)
         _shortcut(
           context,
           _Filter.idleCities,
           idle,
           AonwToolbarIconData.production,
         ),
-      if (noFood > 0)
+      if (noFood > 0 && active != _Filter.economy)
         _shortcut(context, _Filter.noFood, noFood, AonwToolbarIconData.growth),
       if (ready > 0 && active == null)
         _shortcut(context, _Filter.readyUnits, ready, AonwToolbarIconData.move),
@@ -71,21 +72,28 @@ final class _EmpireShortcuts extends StatelessWidget {
     );
   }
 
+  String _label(AonwLocalizations l10n, _Filter option, int? count) {
+    final title = switch (option) {
+      _Filter.cities => l10n.commonCities,
+      _Filter.units => l10n.unitsSection,
+      _Filter.economy => l10n.selectionAction('economy'),
+      _Filter.noFood => l10n.empireNoFoodDeposit,
+      _ => l10n.empireText(option.name),
+    };
+    final number = count == null
+        ? null
+        : NumberFormat.decimalPattern(l10n.localeName).format(count);
+    return number == null ? title : '$title\u00a0·\u00a0$number';
+  }
+
   Widget _shortcut(
     BuildContext context,
     _Filter option,
-    int count,
+    int? count,
     AonwToolbarIconData icon,
   ) {
     final l10n = context.aonwL10n;
     final selected = active == option;
-    final title = switch (option) {
-      _Filter.cities => l10n.commonCities,
-      _Filter.units => l10n.unitsSection,
-      _Filter.noFood => l10n.empireNoFoodDeposit,
-      _ => l10n.empireText(option.name),
-    };
-    final number = NumberFormat.decimalPattern(l10n.localeName).format(count);
     return Semantics(
       selected: selected,
       child: AonwButton(
@@ -98,7 +106,7 @@ final class _EmpireShortcuts extends StatelessWidget {
           color: selected ? AonwColorTokens.background : AonwColorTokens.brand,
           size: 16,
         ),
-        label: '$title\u00a0·\u00a0$number',
+        label: _label(l10n, option, count),
         onPressed: () => onSelect(option),
       ),
     );

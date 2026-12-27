@@ -96,6 +96,10 @@ and research discoveries wait while a diplomatic dialog is open.
   left, and a fortified unit can be ready again next turn. Selecting a unit
   in a stack focuses its own marker. Reopening the same unit after panning
   preserves the current order preview.
+- Open **Economy** to compare gold income with unit upkeep on the same
+  scale. Use the player's forecast for the treasury warning. Expand the
+  breakdown to see city income, Wealth projects and paid units by type.
+  Selecting an income source focuses its city on the map.
 - Compare worker improvements by their effects and time to build. A star
   identifies the recommended improvement for the current tile. A separate
   marker shows the automation target until the player previews another

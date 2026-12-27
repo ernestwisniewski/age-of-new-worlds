@@ -3949,6 +3949,42 @@ abstract class AonwLocalizations {
   /// **'Unit status'**
   String get empireUnitStatus;
 
+  /// No description provided for @empireGoldSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Income and expenses'**
+  String get empireGoldSources;
+
+  /// No description provided for @empireGoldBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold per turn'**
+  String get empireGoldBalance;
+
+  /// No description provided for @empireReviewCities.
+  ///
+  /// In en, this message translates to:
+  /// **'Cities to review'**
+  String get empireReviewCities;
+
+  /// No description provided for @empireNoCityIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'No cities need review.'**
+  String get empireNoCityIssues;
+
+  /// No description provided for @empireNoProductionOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'No production per turn'**
+  String get empireNoProductionOutput;
+
+  /// No description provided for @empireGoldNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Net balance'**
+  String get empireGoldNet;
+
   /// No description provided for @empireSearchCities.
   ///
   /// In en, this message translates to:

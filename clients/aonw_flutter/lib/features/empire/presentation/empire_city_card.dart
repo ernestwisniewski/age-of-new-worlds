@@ -104,13 +104,7 @@ extension _EmpireCityCard on EmpireCityRow {
                 children: [
                   Text(city.name, style: AonwTextStyles.cardTitle),
                   if (!wide || hasAction) _order(l10n, city, numbers),
-                  if (summary.food <= 0)
-                    Text(
-                      l10n.empireNoFoodDeposit,
-                      style: AonwTextStyles.bodyStrong.copyWith(
-                        color: AonwColorTokens.warning,
-                      ),
-                    ),
+                  ..._warnings(l10n),
                 ],
               ),
             ),
@@ -138,6 +132,19 @@ extension _EmpireCityCard on EmpireCityRow {
       ],
     );
   }
+
+  List<Widget> _warnings(AonwLocalizations l10n) => [
+    for (final reason in [
+      if (summary.orderWithoutOutput) l10n.empireNoProductionOutput,
+      if (summary.noFoodDeposit) l10n.empireNoFoodDeposit,
+    ])
+      Text(
+        reason,
+        style: AonwTextStyles.bodyStrong.copyWith(
+          color: AonwColorTokens.warning,
+        ),
+      ),
+  ];
 
   Widget _order(AonwLocalizations l10n, CityView city, NumberFormat numbers) {
     final queue = city.ownedDetails?.productionQueue;

@@ -4142,6 +4142,24 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String get empireUnitStatus => 'Stan jednostki';
 
   @override
+  String get empireGoldSources => 'Przychody i wydatki';
+
+  @override
+  String get empireGoldBalance => 'Bilans złota na turę';
+
+  @override
+  String get empireReviewCities => 'Miasta do sprawdzenia';
+
+  @override
+  String get empireNoCityIssues => 'Brak miast do sprawdzenia.';
+
+  @override
+  String get empireNoProductionOutput => 'Zerowa produkcja na turę';
+
+  @override
+  String get empireGoldNet => 'Saldo';
+
+  @override
   String get empireSearchCities => 'Szukaj miasta';
 
   @override

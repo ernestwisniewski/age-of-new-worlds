@@ -7,6 +7,7 @@ import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/empire_overview_view.dart';
+import 'empire_economy.dart';
 import 'empire_entity_groups.dart';
 import 'empire_entity_rows.dart';
 import 'empire_statistics.dart';
@@ -97,6 +98,8 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
   var _sort = _CitySort.population;
   var _ascending = false;
   final _search = TextEditingController();
+  // Preserve expanded sections while scrolling, scoped to this player's panel.
+  final _storage = PageStorageBucket();
 
   @override
   void dispose() {
@@ -107,20 +110,29 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
   @override
   Widget build(BuildContext context) {
     final view = widget.view;
-    return ListView(
-      key: const ValueKey('empire-overview-scroll'),
-      padding: widget.padding,
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      children: [
-        if (view.cities.isNotEmpty || view.units.isNotEmpty) ...[
+    return PageStorage(
+      bucket: _storage,
+      child: ListView(
+        key: const ValueKey('empire-overview-scroll'),
+        padding: widget.padding,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        children: [
           _EmpireShortcuts(view: view, active: _filter, onSelect: _select),
           const SizedBox(height: AonwSpacing.md),
+          if (_filter == _Filter.economy)
+            ...empireEconomyItems(
+              context,
+              player: widget.player,
+              cities: view.cities,
+              onCity: widget.onCity,
+              onProduction: widget.onProduction,
+            )
+          else if (_filter == _Filter.units)
+            ..._unitList(context)
+          else
+            ..._overviewOrCities(context),
         ],
-        if (_filter == _Filter.units)
-          ..._unitList(context)
-        else
-          ..._overviewOrCities(context),
-      ],
+      ),
     );
   }
 
@@ -129,7 +141,7 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
     if (_filter != null) {
       return _cityList(context, switch (_filter) {
         _Filter.idleCities => cities.where((city) => !city.producing),
-        _Filter.noFood => cities.where((city) => city.food <= 0),
+        _Filter.noFood => cities.where((city) => city.noFoodDeposit),
         _ => cities,
       });
     }
