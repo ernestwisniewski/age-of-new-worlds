@@ -4214,6 +4214,56 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String get empireCommitments => 'Commitments';
 
   @override
+  String get saferRouteFind => 'Find a safer route';
+
+  @override
+  String get saferRouteTitle => 'Compare routes';
+
+  @override
+  String get saferRouteCurrent => 'Current order';
+
+  @override
+  String get saferRouteProposed => 'Proposed route';
+
+  @override
+  String get saferRouteChanged =>
+      'The destination will change. The unit will stop at the new destination.';
+
+  @override
+  String get saferRouteSame =>
+      'The route will change, but the destination stays the same.';
+
+  @override
+  String get saferRouteTrade => 'The trade route will serve a different city.';
+
+  @override
+  String get saferRouteLower => 'No known risks at planned stops';
+
+  @override
+  String get saferRouteNone =>
+      'No safer route found among nearby visible tiles. Your order is unchanged.';
+
+  @override
+  String get saferRouteMerchantNone =>
+      'No safe direct journey to another city is available. The merchant’s order is unchanged.';
+
+  @override
+  String get saferRouteConfirm => 'Change order';
+
+  @override
+  String get saferRouteBack => 'Back';
+
+  @override
+  String get saferRouteInfo =>
+      'Compare the remaining travel time and movement cost. The assessment covers visible threats and active promises.';
+
+  @override
+  String get saferRouteChangeTarget => 'Change destination';
+
+  @override
+  String get saferRouteMapKey => 'Current and proposed destinations';
+
+  @override
   String get turnRouteRiskTitle => 'Routes at risk';
 
   @override

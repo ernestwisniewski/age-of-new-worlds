@@ -9,6 +9,7 @@ void _turnRouteRiskChecks() {
     tester,
   ) async {
     final h = await _Harness.mount(tester, session: _delayedRouteSession());
+    _activityAfterUpdate(h, h.session.turnResult!.player!);
     expect(h.ready.recipient.turn, 7);
     expect(alert, findsNothing);
     await tester.tap(_end);
@@ -86,6 +87,66 @@ void _turnRouteRiskChecks() {
     expect(alert, findsNothing);
     expect(_unit(_commander), findsOneWidget);
   });
+
+  testWidgets(
+    'changing one order rechecks the remaining alerts before auto-end',
+    (tester) async {
+      final commander = storedRouteScene().player.units.single;
+      final escort = VisibleUnitView(
+        id: 'escort',
+        name: 'Escort',
+        kind: VisibleUnitKind.warrior,
+        ownerPlayerId: commander.ownerPlayerId,
+        movementUnits: 0,
+        posture: VisibleUnitPosture.active,
+        coordinate: commander.coordinate,
+        queuedRoute: commander.queuedRoute,
+      );
+      final scene = testMapScene(
+        cols: 20,
+        rows: 16,
+        units: [commander, escort],
+      );
+      final player = promisedWithdrawal(scene.player);
+      final updated = targetFeedbackPlayer(
+        player,
+        stamp: testSessionStamp(revision: 1),
+      );
+      final movement = _AcceptedChange(
+        MoveUnitResultView.accepted(
+          player: updated,
+          execution: MoveUnitExecutionView(events: const [], evidence: null),
+        ),
+      );
+      final h = await _Harness.mount(
+        tester,
+        session: FakeGameSession.success(
+          scene.withPlayer(player),
+          moveResult: movement.result,
+        ),
+        movement: movement,
+        automatic: true,
+      );
+      _activityAfterUpdate(h, updated);
+      final findRoute = find.byKey(
+        const ValueKey(('turn-route-find', _commander)),
+      );
+      final other = find.byKey(const ValueKey(('turn-route-find', 'escort')));
+      expect(other, findsOneWidget);
+      await tester.ensureVisible(findRoute);
+      await tester.pumpAndSettle();
+      await tester.tap(findRoute);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('turn-route-confirm')));
+      await tester.pumpAndSettle();
+      expect(h.ready.recipient.stamp.revision, 1);
+      expect(movement.moves, [(_commander, (col: 9, row: 2))]);
+      expect(alert, findsOneWidget);
+      expect(other, findsOneWidget);
+      expect(findRoute, findsNothing);
+      expect(h.session.endTurnCalls, 0);
+    },
+  );
 
   testWidgets('a viewer cannot inherit a playable session route alert', (
     tester,
@@ -182,4 +243,29 @@ FakeGameSession _delayedRouteSession() {
       ),
     ),
   );
+}
+
+void _activityAfterUpdate(_Harness h, PlayerMapView updated) {
+  final history = FakeActivitySession(player: updated);
+  (h.capabilities.activity as FakeActivitySession).onHistory =
+      (revision, cursor, category) => history.activityHistory(
+        expectedRevision: revision,
+        category: category,
+      );
+}
+
+final class _AcceptedChange extends _ReplacementMovement {
+  _AcceptedChange(this.result);
+
+  final MoveUnitResultView result;
+
+  @override
+  Future<MoveUnitResultView> moveUnit({
+    required int expectedRevision,
+    required String unitId,
+    required MapHexCoordinate target,
+  }) async {
+    moves.add((unitId, target));
+    return result;
+  }
 }

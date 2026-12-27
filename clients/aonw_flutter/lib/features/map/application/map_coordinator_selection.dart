@@ -343,3 +343,7 @@ MapHexCoordinate? _selectableCoordinate(
 ) => coordinate != null && current.scene.map.contains(coordinate)
     ? coordinate
     : null;
+
+bool _cityReadsPending(MapInteractionState interaction) =>
+    interaction.city?.loading == true ||
+    interaction.production?.loading == true;

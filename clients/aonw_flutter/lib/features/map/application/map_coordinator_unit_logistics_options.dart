@@ -86,7 +86,11 @@ bool _needsUnitLogisticsOptions(
     return true;
   }
   final logistics = next.interaction.unitLogistics!;
-  return logistics.queryCorrelationId == 0 && !logistics.loading;
+  // A command started from a route comparison already has options, but no
+  // toolbar query. A background reload would erase its rejection immediately.
+  return logistics.queryCorrelationId == 0 &&
+      !logistics.loading &&
+      logistics.failure == null;
 }
 
 GameSessionReady _withoutLogisticsQuery(GameSessionReady state) =>

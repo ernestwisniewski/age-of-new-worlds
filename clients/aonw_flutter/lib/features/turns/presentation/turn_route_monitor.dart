@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show mergeSort;
 import '../../diplomacy/presentation/withdrawal_promises.dart';
 import '../../map/presentation/visible_hostile_threats.dart';
 import '../../map/read_model/map_view.dart';
+import '../../map/read_model/movement_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../../map/read_model/stored_unit_route_view.dart';
 import '../read_model/recipient_turn_view.dart';
@@ -76,11 +77,8 @@ bool _active(PlayerMapView player) =>
 /// All currently exposed orders, independent of previously shown alerts.
 List<TurnRouteRisk> turnRouteRisks(PlayerMapView player) {
   if (!_active(player)) return const [];
-  final threats = visibleHostileThreats(player);
-  final zones = WithdrawalPromises.forPlayer(
-    player,
-  ).near((hex) => player.fog.visibilityAt(hex) == MapFogVisibilityView.visible);
-  if (threats.isEmpty && zones.isEmpty) return const [];
+  final hazards = TurnRouteHazards(player);
+  if (hazards.isEmpty) return const [];
 
   final risks = <TurnRouteRisk>[];
   for (final unit in player.units) {
@@ -90,7 +88,9 @@ List<TurnRouteRisk> turnRouteRisks(PlayerMapView player) {
         MapFogVisibilityView.visible) {
       continue;
     }
-    final risk = _assess(unit, route, player.turn, threats, zones);
+    final current = storedRouteStart(unit, route);
+    if (current == null) continue;
+    final risk = hazards.assess(unit, route.steps, route.stepTurns, current);
     if (risk != null) risks.add(risk);
   }
   mergeSort(risks, compare: (a, b) => _priority(a).compareTo(_priority(b)));
@@ -104,28 +104,48 @@ int _priority(TurnRouteRisk risk) {
   return threat == null ? due : min(due, threat);
 }
 
-TurnRouteRisk? _assess(
-  VisibleUnitView unit,
-  StoredUnitRouteView route,
-  int turn,
-  Set<MapHexCoordinate> threats,
-  Map<MapHexCoordinate, List<WithdrawalCity>> zones,
-) {
-  final current = _currentStep(unit, route);
-  if (current == null) return null;
-  final turns = route.stepTurns;
-  int? threat;
-  _Promise? promise;
-  for (var index = current + 1; index < turns.length; index++) {
-    final destination = index == turns.length - 1;
-    if (!destination && turns[index] == turns[index + 1]) continue;
-    final hex = route.steps[index].coordinate;
-    final stop = turn + turns[index] - 1;
-    if (threats.contains(hex)) threat ??= stop;
-    promise = _earliestPromise(promise, zones[hex]?.first, stop, destination);
+/// Use the same visible hazards and stop rules for saved and proposed orders.
+final class TurnRouteHazards {
+  TurnRouteHazards(PlayerMapView player)
+    : _turn = player.turn,
+      _threats = visibleHostileThreats(player),
+      _zones = WithdrawalPromises.forPlayer(player).near(
+        (hex) => player.fog.visibilityAt(hex) == MapFogVisibilityView.visible,
+      );
+
+  final int _turn;
+  final Set<MapHexCoordinate> _threats;
+  final Map<MapHexCoordinate, List<WithdrawalCity>> _zones;
+
+  bool get isEmpty => _threats.isEmpty && _zones.isEmpty;
+
+  bool safeDestination(MapHexCoordinate hex) =>
+      !_threats.contains(hex) && !_zones.containsKey(hex);
+
+  TurnRouteRisk? assess(
+    VisibleUnitView unit,
+    List<MovementStepView> steps,
+    List<int> turns,
+    int current,
+  ) {
+    int? threat;
+    _Promise? promise;
+    for (var index = current + 1; index < turns.length; index++) {
+      final destination = index == turns.length - 1;
+      if (!destination && turns[index] == turns[index + 1]) continue;
+      final hex = steps[index].coordinate;
+      final stop = _turn + turns[index] - 1;
+      if (_threats.contains(hex)) threat ??= stop;
+      promise = _earliestPromise(
+        promise,
+        _zones[hex]?.first,
+        stop,
+        destination,
+      );
+    }
+    if (promise == null && threat == null) return null;
+    return (unit: unit, promise: promise, threatTurn: threat);
   }
-  if (promise == null && threat == null) return null;
-  return (unit: unit, promise: promise, threatTurn: threat);
 }
 
 _Promise? _earliestPromise(
@@ -143,7 +163,7 @@ _Promise? _earliestPromise(
 
 // Zeroes are merchant history. The first 1 is the current position. Only
 // later steps are scheduled travel, even when they also carry the label 1.
-int? _currentStep(VisibleUnitView unit, StoredUnitRouteView route) {
+int? storedRouteStart(VisibleUnitView unit, StoredUnitRouteView route) {
   final turns = route.stepTurns;
   final current = turns.indexOf(1);
   if (current < 0 ||

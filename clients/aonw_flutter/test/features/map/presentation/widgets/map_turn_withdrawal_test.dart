@@ -30,6 +30,7 @@ import '../../../../support/stored_route_test_fixture.dart';
 import '../../../../support/test_map_input_source.dart';
 import 'map_withdrawal_fixture.dart';
 
+part 'map_turn_route_change_checks.dart';
 part 'map_turn_route_risk_checks.dart';
 part 'map_withdrawal_preview_checks.dart';
 part 'map_withdrawal_route_checks.dart';
@@ -54,6 +55,7 @@ void main() {
     }
   });
 
+  _turnRouteChangeChecks();
   _turnRouteRiskChecks();
   _withdrawalPreviewChecks();
   _withdrawalRouteChecks();

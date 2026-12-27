@@ -4320,6 +4320,57 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String get empireCommitments => 'Verplichtingen';
 
   @override
+  String get saferRouteFind => 'Zoek een veiligere route';
+
+  @override
+  String get saferRouteTitle => 'Routes vergelijken';
+
+  @override
+  String get saferRouteCurrent => 'Huidig bevel';
+
+  @override
+  String get saferRouteProposed => 'Voorgestelde route';
+
+  @override
+  String get saferRouteChanged =>
+      'De bestemming verandert. De eenheid stopt op de nieuwe bestemming.';
+
+  @override
+  String get saferRouteSame =>
+      'De route verandert. De bestemming blijft hetzelfde.';
+
+  @override
+  String get saferRouteTrade =>
+      'De handelsroute gaat voortaan naar een andere stad.';
+
+  @override
+  String get saferRouteLower => 'Geen bekende risico’s bij de geplande stops';
+
+  @override
+  String get saferRouteNone =>
+      'Geen veiligere route gevonden naar zichtbare tegels in de buurt. Het bevel blijft ongewijzigd.';
+
+  @override
+  String get saferRouteMerchantNone =>
+      'Er is geen veilige rechtstreekse route naar een andere stad. Het bevel van de handelaar blijft ongewijzigd.';
+
+  @override
+  String get saferRouteConfirm => 'Bevel wijzigen';
+
+  @override
+  String get saferRouteBack => 'Terug';
+
+  @override
+  String get saferRouteInfo =>
+      'Vergelijk de resterende reistijd en de bewegingskosten. De beoordeling houdt rekening met zichtbare dreigingen en actieve beloften.';
+
+  @override
+  String get saferRouteChangeTarget => 'Bestemming wijzigen';
+
+  @override
+  String get saferRouteMapKey => 'Huidige en voorgestelde bestemming';
+
+  @override
   String get turnRouteRiskTitle => 'Routes in gevaar';
 
   @override

@@ -14,7 +14,10 @@ final class _EndTurnReview extends _TurnReview {
 }
 
 final class _RouteReview extends _TurnReview {
-  const _RouteReview(super.player, super.session, this.risks);
+  _RouteReview(this.scene, Object session, this.risks)
+    : super(scene.player, session);
+
+  final MapScene scene;
 
   final List<TurnRouteRisk> risks;
 }
@@ -37,13 +40,19 @@ extension _MapScreenTurnReview on _MapScreenState {
       player.stamp.revision,
     );
     if (_routeReviewPause == scope) return true;
-    final risks = _routeMonitor.review(player, session: session);
+    final remaining = _remainingRouteReview;
+    _remainingRouteReview = null;
+    final risks = remaining != null && remaining.scope == scope
+        ? turnRouteRisks(
+            player,
+          ).where((risk) => remaining.units.contains(risk.unit.id)).toList()
+        : _routeMonitor.review(player, session: session);
     if (risks.isEmpty) return false;
 
     // Dismissal and focusing a unit are local actions. Wait for a new
     // authoritative revision or a manual turn action before advancing.
     _routeReviewPause = scope;
-    _showTurnReview(_RouteReview(player, session, risks));
+    _showTurnReview(_RouteReview(state.scene, session, risks));
     return true;
   }
 
@@ -129,7 +138,10 @@ extension _MapScreenTurnReview on _MapScreenState {
     return switch (review) {
       null => null,
       _RouteReview() => TurnRouteRiskDialog(
+        key: ObjectKey(review),
+        scene: review.scene,
         risks: review.risks,
+        onFind: (risk, active) => _findRouteChange(review, risk, active),
         onClose: () => _resolveReview(review),
         onUnit: (id) => _resolveReview(review, unitId: id),
       ),

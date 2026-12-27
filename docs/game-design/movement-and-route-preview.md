@@ -90,6 +90,31 @@ report new or worsening risks and skip unchanged warnings. In hot-seat
 games the client keeps a separate history for each player and waits until
 the next player accepts control before showing the list.
 
+### Comparing a safer order
+
+Select **Find a safer route** on a warning to compare the remaining
+travel time, movement points and risks for that unit. The estimates
+include the current turn and exclude steps already travelled. The inset
+shows the current order in amber and the proposed one in green. An
+exclamation mark identifies the stop behind each warning.
+
+For a march the client checks up to eight visible destinations with the
+engine. It prefers the original destination, then the closest alternative,
+breaking ties by travel time and movement cost. Only fully visible plans
+that clear all known stop warnings qualify. A different destination is a
+new endpoint. The unit will stop there without continuing to the old one.
+
+For a merchant the engine provides cost and timing for candidate cities
+without a path. Only a direct trip to a visible owned city qualifies, so
+the inset marks the proposed city alone. An existing trade route stays
+cyclic and can be reassigned only from an owned city. The comparison
+covers the next journey.
+
+**Back** or **Escape** returns to the warnings without issuing a command.
+Confirming sends one replacement order for the reviewed game state.
+A stale preview cannot change orders. After an accepted change the
+client checks any remaining alerts against the updated map.
+
 ## Drawing a route
 
 The [query](../multiplayer-protocol.md#movement-and-attack-queries) returns

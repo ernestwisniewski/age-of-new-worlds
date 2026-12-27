@@ -4343,6 +4343,57 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String get empireCommitments => 'Engagements';
 
   @override
+  String get saferRouteFind => 'Chercher un trajet plus sûr';
+
+  @override
+  String get saferRouteTitle => 'Comparer les trajets';
+
+  @override
+  String get saferRouteCurrent => 'Ordre actuel';
+
+  @override
+  String get saferRouteProposed => 'Trajet proposé';
+
+  @override
+  String get saferRouteChanged =>
+      'La destination changera. L’unité s’arrêtera à sa nouvelle destination.';
+
+  @override
+  String get saferRouteSame =>
+      'Le trajet changera. La destination restera la même.';
+
+  @override
+  String get saferRouteTrade =>
+      'La route commerciale desservira une autre ville.';
+
+  @override
+  String get saferRouteLower => 'Aucun risque connu aux arrêts prévus';
+
+  @override
+  String get saferRouteNone =>
+      'Aucun trajet plus sûr vers les cases visibles à proximité. L’ordre reste inchangé.';
+
+  @override
+  String get saferRouteMerchantNone =>
+      'Aucun trajet direct sûr vers une autre ville. L’ordre du marchand reste inchangé.';
+
+  @override
+  String get saferRouteConfirm => 'Modifier l’ordre';
+
+  @override
+  String get saferRouteBack => 'Retour';
+
+  @override
+  String get saferRouteInfo =>
+      'Comparez le temps de trajet restant et le coût de déplacement. L’évaluation tient compte des menaces visibles et des promesses en vigueur.';
+
+  @override
+  String get saferRouteChangeTarget => 'Changer de destination';
+
+  @override
+  String get saferRouteMapKey => 'Destination actuelle et destination proposée';
+
+  @override
   String get turnRouteRiskTitle => 'Itinéraires à risque';
 
   @override

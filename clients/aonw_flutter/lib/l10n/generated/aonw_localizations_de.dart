@@ -4342,6 +4342,57 @@ class AonwLocalizationsDe extends AonwLocalizations {
   String get empireCommitments => 'Verpflichtungen';
 
   @override
+  String get saferRouteFind => 'Sicherere Route suchen';
+
+  @override
+  String get saferRouteTitle => 'Routen vergleichen';
+
+  @override
+  String get saferRouteCurrent => 'Aktueller Befehl';
+
+  @override
+  String get saferRouteProposed => 'Routenvorschlag';
+
+  @override
+  String get saferRouteChanged =>
+      'Das Ziel ändert sich. Die Einheit hält am neuen Ziel an.';
+
+  @override
+  String get saferRouteSame => 'Die Route ändert sich. Das Ziel bleibt gleich.';
+
+  @override
+  String get saferRouteTrade =>
+      'Die Handelsroute führt künftig zu einer anderen Stadt.';
+
+  @override
+  String get saferRouteLower =>
+      'Keine bekannten Gefahren an den geplanten Haltepunkten';
+
+  @override
+  String get saferRouteNone =>
+      'Keine sicherere Route zu sichtbaren Feldern in der Nähe gefunden. Der Befehl bleibt unverändert.';
+
+  @override
+  String get saferRouteMerchantNone =>
+      'Keine sichere Direktverbindung zu einer anderen Stadt verfügbar. Der Befehl des Händlers bleibt unverändert.';
+
+  @override
+  String get saferRouteConfirm => 'Befehl ändern';
+
+  @override
+  String get saferRouteBack => 'Zurück';
+
+  @override
+  String get saferRouteInfo =>
+      'Vergleiche die verbleibende Reisezeit und die Bewegungskosten. Die Bewertung berücksichtigt sichtbare Gefahren und aktive Zusagen.';
+
+  @override
+  String get saferRouteChangeTarget => 'Ziel ändern';
+
+  @override
+  String get saferRouteMapKey => 'Aktuelles und vorgeschlagenes Ziel';
+
+  @override
   String get turnRouteRiskTitle => 'Gefährdete Routen';
 
   @override

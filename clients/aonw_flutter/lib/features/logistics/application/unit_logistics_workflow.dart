@@ -69,21 +69,41 @@ final class UnitLogisticsWorkflow {
     required LogisticsScopeReader readScope,
     required LogisticsDisposed isDisposed,
   }) => unawaited(
-    _execute(action, (
+    executeAndWait(
+      action: action,
       readState: readState,
       publish: publish,
       readScope: readScope,
       isDisposed: isDisposed,
-    )),
+    ),
   );
 
-  Future<void> _execute(
+  Future<bool> executeAndWait({
+    required UnitLogisticsActionView action,
+    required LogisticsStateReader readState,
+    required LogisticsStatePublisher publish,
+    required LogisticsScopeReader readScope,
+    required LogisticsDisposed isDisposed,
+    MapInteractionState? initialSelection,
+  }) => _execute(action, (
+    readState: readState,
+    publish: publish,
+    readScope: readScope,
+    isDisposed: isDisposed,
+  ), initialSelection);
+
+  Future<bool> _execute(
     UnitLogisticsActionView action,
     _LogisticsCallbacks callbacks,
+    MapInteractionState? initialSelection,
   ) async {
-    if (callbacks.isDisposed()) return;
-    final current = _executable(callbacks.readState(), action);
-    if (current == null) return;
+    if (callbacks.isDisposed()) return false;
+    final state = callbacks.readState();
+    final selected = state is GameSessionReady && initialSelection != null
+        ? state.withInteraction(initialSelection)
+        : state;
+    final current = _executable(selected, action);
+    if (current == null) return false;
     final request = _LogisticsCommand(
       ++_correlationId,
       action,
@@ -92,30 +112,31 @@ final class UnitLogisticsWorkflow {
     );
     _command = request;
     callbacks.publish(_pending(current, action, request.id));
-    if (_activeCommand(request, callbacks) == null) return;
+    if (_activeCommand(request, callbacks) == null) return false;
     try {
       final result = await _session.executeUnitLogistics(
         expectedRevision: request.stamp.revision,
         action: action,
       );
-      _handleResult(result, request, callbacks);
+      return _handleResult(result, request, callbacks);
     } on UnitLogisticsSessionException catch (error, stackTrace) {
       _handleSessionFailure(error, stackTrace, request, callbacks);
     } on Object catch (error, stackTrace) {
       _handleUnexpectedFailure(error, stackTrace, request, callbacks);
     }
+    return false;
   }
 
-  void _handleResult(
+  bool _handleResult(
     UnitLogisticsCommandResultView result,
     _LogisticsCommand request,
     _LogisticsCallbacks callbacks,
   ) {
     final ready = _activeCommand(request, callbacks, accepted: result.player);
-    if (ready == null) return;
+    if (ready == null) return false;
     if (!result.accepted) {
       callbacks.publish(_rejected(ready, result.rejectionCode!));
-      return;
+      return false;
     }
     if (!_validAcceptedLogisticsPlayer(result.player!, request)) {
       throw const FormatException(
@@ -123,7 +144,7 @@ final class UnitLogisticsWorkflow {
       );
     }
     callbacks.publish(_accepted(ready, result.player!, request.action.unitId));
-    if (callbacks.readScope() != request.scope) return;
+    if (callbacks.readScope() != request.scope) return true;
     load(
       unitId: request.action.unitId,
       readState: callbacks.readState,
@@ -131,6 +152,7 @@ final class UnitLogisticsWorkflow {
       readScope: callbacks.readScope,
       isDisposed: callbacks.isDisposed,
     );
+    return true;
   }
 
   void _handleSessionFailure(

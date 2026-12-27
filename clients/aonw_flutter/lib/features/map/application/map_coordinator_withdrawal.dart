@@ -40,6 +40,11 @@ extension MapCoordinatorWithdrawal on MapCoordinator {
   }
 
   GameSessionReady? _withdrawalSelection(GameSessionReady expected) {
+    final current = _routeProbeState(expected);
+    return current != null && _choosingWithdrawal(current) ? current : null;
+  }
+
+  GameSessionReady? _routeProbeState(GameSessionReady expected) {
     final current = _availableSelectionState();
     if (current == null ||
         _disposed ||
@@ -50,7 +55,7 @@ extension MapCoordinatorWithdrawal on MapCoordinator {
         !_canReadTurnWork(current)) {
       return null;
     }
-    return _choosingWithdrawal(current) ? current : null;
+    return current;
   }
 
   Future<WithdrawalRouteResult> _probeWithdrawalRoutes(
@@ -61,7 +66,11 @@ extension MapCoordinatorWithdrawal on MapCoordinator {
     Comparator<RoutePlanView> compare,
   ) async {
     RoutePlanView? best;
-    for (final target in _withdrawalCandidates(expected, targets)) {
+    for (final target in _routeCandidates(
+      expected,
+      targets,
+      excludeReachable: true,
+    )) {
       final completion = await _movement.probeRoutePlan(
         expectedRevision: expected.recipient.stamp.revision,
         unitId: unit.id,
@@ -71,11 +80,15 @@ extension MapCoordinatorWithdrawal on MapCoordinator {
       if (current == null || generation != _interactionGeneration) {
         return WithdrawalRouteResult.cancelled;
       }
-      if (!_validProbe(current, completion, target, unit.coordinate)) {
+      if (!_validProbe(current, completion, target, unit)) {
         return WithdrawalRouteResult.failed;
       }
       final route = completion.result;
-      if (route == null || !_visibleMultiTurnRoute(current, route)) continue;
+      if (route == null ||
+          route.estimatedTurns <= 1 ||
+          !_visibleRoute(current, route)) {
+        continue;
+      }
       if (best == null || compare(route, best) < 0) best = route;
     }
     return _publishWithdrawalRoute(generation, best);
@@ -85,15 +98,14 @@ extension MapCoordinatorWithdrawal on MapCoordinator {
     GameSessionReady current,
     MovementCommandCompletion<RoutePlanView?> completion,
     MapHexCoordinate target,
-    MapHexCoordinate origin,
+    VisibleUnitView unit,
   ) {
     if (completion.resyncedPlayer != null) {
       _setState(_movementFailureState(current, completion));
     }
     if (completion.failure != null) return false;
     final route = completion.result;
-    return route == null ||
-        _matchesWithdrawalQuery(current, route, target, origin);
+    return route == null || _matchesRouteQuery(current, route, target, unit);
   }
 
   WithdrawalRouteResult _publishWithdrawalRoute(
@@ -128,16 +140,18 @@ bool _choosingWithdrawal(GameSessionReady state) {
       _canStartMoveTargeting(state);
 }
 
-Set<MapHexCoordinate> _withdrawalCandidates(
+Set<MapHexCoordinate> _routeCandidates(
   GameSessionReady state,
-  List<MapHexCoordinate> targets,
-) {
+  List<MapHexCoordinate> targets, {
+  bool excludeReachable = false,
+}) {
   final player = state.recipient;
   final candidates = <MapHexCoordinate>{};
   for (final target in targets) {
     if (!state.scene.map.contains(target) ||
         player.fog.visibilityAt(target) != MapFogVisibilityView.visible ||
-        state.interaction.reachable!.tileAt(target) != null ||
+        (excludeReachable &&
+            state.interaction.reachable!.tileAt(target) != null) ||
         player.controlledUnitAt(target) != null ||
         player.hasVisibleForeignTargetAt(target)) {
       continue;
@@ -148,17 +162,17 @@ Set<MapHexCoordinate> _withdrawalCandidates(
   return candidates;
 }
 
-bool _matchesWithdrawalQuery(
+bool _matchesRouteQuery(
   GameSessionReady state,
   RoutePlanView route,
   MapHexCoordinate target,
-  MapHexCoordinate origin,
+  VisibleUnitView unit,
 ) =>
     route.stamp.matches(state.recipient.stamp) &&
-    route.unitId == state.interaction.selectedUnitId &&
+    route.unitId == unit.id &&
     route.target == target &&
-    route.steps.isNotEmpty &&
-    route.steps.first.coordinate == origin &&
+    route.steps.length >= 2 &&
+    route.steps.first.coordinate == unit.coordinate &&
     route.steps.last.coordinate == route.destination &&
     _withdrawalTimingMatches(route);
 
@@ -176,8 +190,7 @@ bool _withdrawalTimingMatches(RoutePlanView route) {
   return true;
 }
 
-bool _visibleMultiTurnRoute(GameSessionReady state, RoutePlanView route) =>
-    route.estimatedTurns > 1 &&
+bool _visibleRoute(GameSessionReady state, RoutePlanView route) =>
     route.target == route.destination &&
     route.steps.every(
       (step) =>

@@ -1,0 +1,274 @@
+import '../../logistics/read_model/unit_logistics_view.dart';
+import '../../map/presentation/geometry/odd_q_flat_top_geometry.dart';
+import '../../map/read_model/map_view.dart';
+import '../../map/read_model/movement_view.dart';
+import '../../map/read_model/player_map_view.dart';
+import '../../map/read_model/stored_unit_route_view.dart';
+import 'turn_route_monitor.dart';
+
+/// Both columns count the current calendar turn and exclude completed steps.
+final class TurnRouteAlternative {
+  const TurnRouteAlternative._({
+    required this.route,
+    required this.cityId,
+    required this.target,
+    required this.currentCostUnits,
+    required this.currentTurns,
+    required this.proposedCostUnits,
+    required this.proposedTurns,
+    required MapHexCoordinate original,
+  }) : _original = original;
+
+  final RoutePlanView? route;
+  final String? cityId;
+  final MapHexCoordinate target;
+  final int currentCostUnits;
+  final int currentTurns;
+  final int proposedCostUnits;
+  final int proposedTurns;
+  final MapHexCoordinate _original;
+
+  bool get changedTarget => target != _original;
+}
+
+bool _merchant(VisibleUnitView unit) =>
+    unit.kind == VisibleUnitKind.merchant || unit.merchantRoute != null;
+
+/// Recheck the intended destination first. A changed road or blocker may
+/// already have changed the engine's preferred path. Reserve two probes for
+/// exits near the unit in case all paths to the far end share a risky stop.
+List<MapHexCoordinate> routeChangeTargets(
+  MapView map,
+  PlayerMapView player,
+  TurnRouteRisk risk,
+) {
+  final unit = risk.unit;
+  final order = unit.queuedRoute;
+  if (order == null || _merchant(unit) || !_currentUnit(player, unit)) {
+    return const [];
+  }
+  final hazards = TurnRouteHazards(player);
+  bool visible(MapHexCoordinate hex) =>
+      map.contains(hex) &&
+      player.fog.visibilityAt(hex) == MapFogVisibilityView.visible;
+  bool open(MapHexCoordinate hex) =>
+      _vacant(player, hex) && hazards.safeDestination(hex);
+
+  final nearTarget = _nearby(order.target, visible, open);
+  final nearUnit = _nearby(unit.coordinate, visible, open);
+  return List.unmodifiable(
+    {
+      ...nearTarget.take(6),
+      ...nearUnit.take(2),
+      ...nearTarget,
+      ...nearUnit,
+    }.take(8),
+  );
+}
+
+List<MapHexCoordinate> _nearby(
+  MapHexCoordinate center,
+  bool Function(MapHexCoordinate) visible,
+  bool Function(MapHexCoordinate) open,
+) {
+  final seen = {center};
+  var ring = {center};
+  final results = <MapHexCoordinate>[];
+  for (var depth = 0; depth <= 8 && ring.isNotEmpty; depth++) {
+    for (final hex in ring.where(visible).where(open)) {
+      results.add(hex);
+      if (results.length == 8) return results;
+    }
+    ring = ring
+        .expand(AonwOddQFlatTopGeometry.adjacent)
+        .where(seen.add)
+        .where(visible)
+        .toSet();
+  }
+  return results;
+}
+
+bool _currentUnit(PlayerMapView player, VisibleUnitView unit) =>
+    identical(player.controlledUnitById(unit.id), unit) &&
+    player.fog.visibilityAt(unit.coordinate) == MapFogVisibilityView.visible;
+
+bool _vacant(PlayerMapView player, MapHexCoordinate hex) =>
+    player.controlledUnitAt(hex) == null &&
+    !player.hasVisibleForeignTargetAt(hex);
+
+TurnRouteAlternative? saferRoute(
+  PlayerMapView player,
+  TurnRouteRisk risk,
+  List<RoutePlanView> routes,
+  UnitLogisticsOptionsView logistics,
+) {
+  final unit = risk.unit;
+  final order = unit.queuedRoute ?? unit.merchantRoute;
+  if (order == null ||
+      !_currentUnit(player, unit) ||
+      logistics.unitId != unit.id ||
+      !player.stamp.matches(logistics.stamp) ||
+      logistics.movementUnitsPerPoint <= 0) {
+    return null;
+  }
+  final start = storedRouteStart(unit, order);
+  if (start == null) return null;
+  final hazards = TurnRouteHazards(player);
+  if (hazards.assess(unit, order.steps, order.stepTurns, start) == null) {
+    return null;
+  }
+
+  final choices = _merchant(unit)
+      ? _cityChoices(player, unit, hazards, logistics, order)
+      : _marchChoices(player, unit, hazards, routes);
+  final best = _bestChoice(order.target, choices);
+  if (best == null) return null;
+  return TurnRouteAlternative._(
+    route: best.route,
+    cityId: best.city,
+    target: best.target,
+    original: order.target,
+    currentCostUnits:
+        order.steps.last.cumulativeCostUnits -
+        order.steps[start].cumulativeCostUnits,
+    currentTurns: order.stepTurns.last,
+    proposedCostUnits: best.cost,
+    proposedTurns: best.turns,
+  );
+}
+
+typedef _Choice = ({
+  RoutePlanView? route,
+  String? city,
+  MapHexCoordinate target,
+  int cost,
+  int turns,
+});
+
+Iterable<_Choice> _marchChoices(
+  PlayerMapView player,
+  VisibleUnitView unit,
+  TurnRouteHazards hazards,
+  List<RoutePlanView> routes,
+) sync* {
+  for (final route in routes) {
+    if (!_matches(player, unit, route)) continue;
+    if (hazards.assess(unit, route.steps, route.stepTurns, 0) != null) continue;
+    yield (
+      route: route,
+      city: null,
+      target: route.target,
+      turns: route.estimatedTurns,
+      cost: route.totalCostUnits,
+    );
+  }
+}
+
+// The application validates engine timing. Also require a complete visible
+// preview here so unknown or occupied approaches never count as safer.
+bool _matches(
+  PlayerMapView player,
+  VisibleUnitView unit,
+  RoutePlanView route,
+) =>
+    route.unitId == unit.id &&
+    route.stamp.matches(player.stamp) &&
+    route.target == route.destination &&
+    _vacant(player, route.target) &&
+    route.steps.length > 1 &&
+    route.stepTurns.length == route.steps.length &&
+    route.steps.first.coordinate == unit.coordinate &&
+    route.steps.last.coordinate == route.target &&
+    route.steps.every(
+      (s) =>
+          player.fog.visibilityAt(s.coordinate) == MapFogVisibilityView.visible,
+    );
+
+Iterable<_Choice> _cityChoices(
+  PlayerMapView player,
+  VisibleUnitView unit,
+  TurnRouteHazards hazards,
+  UnitLogisticsOptionsView options,
+  StoredUnitRouteView order,
+) sync* {
+  // Logistics reports city, time and cost only. A single movement leg has
+  // no undisclosed intermediate stops. A spent merchant waits through turn 1.
+  final oneLeg = unit.movementUnits == 0 ? 2 : 1;
+  for (final option in _cityOptions(player, unit, options)) {
+    if (option.estimatedTurns != oneLeg ||
+        option.cityId == unit.merchantRouteDestinationCityId) {
+      continue;
+    }
+    final city = player.controlledCityById(option.cityId);
+    if (city == null ||
+        city.center == order.target ||
+        city.center == unit.coordinate) {
+      continue;
+    }
+    if (!_safeCity(player, hazards, city.center)) continue;
+    yield (
+      route: null,
+      city: city.id,
+      target: city.center,
+      cost: option.totalCostUnits,
+      turns: option.estimatedTurns,
+    );
+  }
+}
+
+List<MerchantDestinationOptionView> _cityOptions(
+  PlayerMapView player,
+  VisibleUnitView unit,
+  UnitLogisticsOptionsView options,
+) {
+  if (unit.merchantRoute != null) {
+    if (!options.merchantRouteAvailability.canStart ||
+        player.cityAt(unit.coordinate)?.ownerPlayerId != player.actorPlayerId) {
+      return const [];
+    }
+    return options.merchantRouteDestinations;
+  }
+  return options.merchantTravelAvailability.canStart
+      ? options.merchantTravelDestinations
+      : const [];
+}
+
+bool _safeCity(
+  PlayerMapView player,
+  TurnRouteHazards hazards,
+  MapHexCoordinate hex,
+) =>
+    player.fog.visibilityAt(hex) == MapFogVisibilityView.visible &&
+    !player.hasVisibleForeignTargetAt(hex) &&
+    hazards.safeDestination(hex);
+
+_Choice? _bestChoice(MapHexCoordinate original, Iterable<_Choice> choices) {
+  _Choice? best;
+  for (final candidate in choices) {
+    if (best == null || _compare(original, candidate, best) < 0) {
+      best = candidate;
+    }
+  }
+  return best;
+}
+
+int _compare(MapHexCoordinate original, _Choice a, _Choice b) {
+  final proximity = _distance(
+    original,
+    a.target,
+  ).compareTo(_distance(original, b.target));
+  if (proximity != 0) return proximity;
+  final duration = a.turns.compareTo(b.turns);
+  if (duration != 0) return duration;
+  final cost = a.cost.compareTo(b.cost);
+  if (cost != 0) return cost;
+  final col = a.target.col.compareTo(b.target.col);
+  return col == 0 ? a.target.row.compareTo(b.target.row) : col;
+}
+
+// Convert the odd-q offset to axial coordinates before measuring hex distance.
+int _distance(MapHexCoordinate a, MapHexCoordinate b) {
+  final q = a.col - b.col;
+  final r = (a.row - a.col ~/ 2) - (b.row - b.col ~/ 2);
+  return (q.abs() + r.abs() + (q + r).abs()) ~/ 2;
+}

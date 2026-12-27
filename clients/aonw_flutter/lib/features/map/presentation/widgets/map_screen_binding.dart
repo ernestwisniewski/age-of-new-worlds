@@ -14,6 +14,7 @@ extension _MapScreenBinding on _MapScreenState {
       _turnReview = null;
       _reviewedTurn = null;
       _routeReviewPause = null;
+      _remainingRouteReview = null;
       _turnFocusGeneration += 1;
       if (widget.controller.state case GameSessionReady(
         commandFrame: null,

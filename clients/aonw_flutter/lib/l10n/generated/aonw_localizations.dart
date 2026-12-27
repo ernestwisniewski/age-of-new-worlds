@@ -3961,6 +3961,96 @@ abstract class AonwLocalizations {
   /// **'Commitments'**
   String get empireCommitments;
 
+  /// No description provided for @saferRouteFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a safer route'**
+  String get saferRouteFind;
+
+  /// No description provided for @saferRouteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare routes'**
+  String get saferRouteTitle;
+
+  /// No description provided for @saferRouteCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current order'**
+  String get saferRouteCurrent;
+
+  /// No description provided for @saferRouteProposed.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed route'**
+  String get saferRouteProposed;
+
+  /// No description provided for @saferRouteChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The destination will change. The unit will stop at the new destination.'**
+  String get saferRouteChanged;
+
+  /// No description provided for @saferRouteSame.
+  ///
+  /// In en, this message translates to:
+  /// **'The route will change, but the destination stays the same.'**
+  String get saferRouteSame;
+
+  /// No description provided for @saferRouteTrade.
+  ///
+  /// In en, this message translates to:
+  /// **'The trade route will serve a different city.'**
+  String get saferRouteTrade;
+
+  /// No description provided for @saferRouteLower.
+  ///
+  /// In en, this message translates to:
+  /// **'No known risks at planned stops'**
+  String get saferRouteLower;
+
+  /// No description provided for @saferRouteNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No safer route found among nearby visible tiles. Your order is unchanged.'**
+  String get saferRouteNone;
+
+  /// No description provided for @saferRouteMerchantNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No safe direct journey to another city is available. The merchant’s order is unchanged.'**
+  String get saferRouteMerchantNone;
+
+  /// No description provided for @saferRouteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Change order'**
+  String get saferRouteConfirm;
+
+  /// No description provided for @saferRouteBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get saferRouteBack;
+
+  /// No description provided for @saferRouteInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare the remaining travel time and movement cost. The assessment covers visible threats and active promises.'**
+  String get saferRouteInfo;
+
+  /// No description provided for @saferRouteChangeTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Change destination'**
+  String get saferRouteChangeTarget;
+
+  /// No description provided for @saferRouteMapKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Current and proposed destinations'**
+  String get saferRouteMapKey;
+
   /// No description provided for @turnRouteRiskTitle.
   ///
   /// In en, this message translates to:

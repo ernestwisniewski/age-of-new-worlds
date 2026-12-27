@@ -24,13 +24,17 @@ final class TurnRiskDialog extends StatelessWidget {
     required this.onDismiss,
     required this.rows,
     required this.actions,
+    this.icon = AonwToolbarIconData.warning,
+    this.scrollBeforeFocus = false,
     super.key,
   });
 
+  final AonwToolbarIconData icon;
   final Key surfaceKey;
   final Key listKey;
   final String title;
-  final String help;
+  final String? help;
+  final bool scrollBeforeFocus;
   final VoidCallback onDismiss;
   final List<Widget> rows;
   final List<Widget> actions;
@@ -40,6 +44,7 @@ final class TurnRiskDialog extends StatelessWidget {
     section: MapHudSection.globalActions,
     priority: MapGamepadPriority.modal,
     onCancel: onDismiss,
+    scrollBeforeFocus: scrollBeforeFocus,
     child: CallbackShortcuts(
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): onDismiss},
       child: Stack(
@@ -84,8 +89,8 @@ final class TurnRiskDialog extends StatelessWidget {
               Row(
                 spacing: AonwSpacing.sm,
                 children: [
-                  const AonwToolbarIcon(
-                    AonwToolbarIconData.warning,
+                  AonwToolbarIcon(
+                    icon,
                     size: 22,
                     color: AonwColorTokens.warning,
                   ),
@@ -98,8 +103,10 @@ final class TurnRiskDialog extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AonwSpacing.sm),
-              Text(help, style: AonwTextStyles.body),
+              if (help case final text?) ...[
+                const SizedBox(height: AonwSpacing.sm),
+                Text(text, style: AonwTextStyles.body),
+              ],
               for (final row in rows) ...[
                 const SizedBox(height: AonwSpacing.md),
                 row,

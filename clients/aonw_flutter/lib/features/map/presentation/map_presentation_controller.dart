@@ -45,7 +45,8 @@ import '../read_model/movement_view.dart';
 import '../read_model/pending_action_view.dart';
 import 'map_interaction_audio.dart';
 
-export '../application/map_coordinator.dart' show WithdrawalRouteResult;
+export '../application/map_coordinator.dart'
+    show RouteChangeOptions, WithdrawalRouteResult;
 
 part 'map_presentation_inspections.dart';
 part 'map_presentation_merchant_selection.dart';
@@ -397,6 +398,19 @@ final class MapPresentationController extends ChangeNotifier {
 }
 
 extension MapPresentationMovePreviews on MapPresentationController {
+  Future<RouteChangeOptions?> probeRouteChange(
+    GameSessionReady expected,
+    String unitId,
+    List<MapHexCoordinate> targets,
+    bool Function() active,
+  ) => _coordinator.probeRouteChange(expected, unitId, targets, active);
+
+  Future<bool> confirmRouteChange(
+    RouteChangeOptions options, {
+    RoutePlanView? route,
+    String? cityId,
+  }) => _coordinator.confirmRouteChange(options, route: route, cityId: cityId);
+
   Future<bool> previewReachableMove(
     GameSessionReady expected,
     MapHexCoordinate target,
