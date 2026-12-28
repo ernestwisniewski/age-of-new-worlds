@@ -1,8 +1,47 @@
 use crate::{HexCoord, MovementUnits, UnitPosture};
 
-use super::{Unit, WorkerJob};
+use super::{Unit, UnitBuildError, WorkerJob};
+
+pub(super) fn validate_road_plan(unit: &Unit) -> Result<(), UnitBuildError> {
+    let Some(WorkerJob::RoadPlan {
+        target,
+        path,
+        remaining_turns,
+        ..
+    }) = unit.activity.worker_job()
+    else {
+        return Ok(());
+    };
+    if unit.kind != crate::UnitKind::Worker
+        || unit.posture != UnitPosture::Active
+        || unit.movement_units.is_positive()
+        || unit.queued_path.is_some()
+        || unit.merchant_trade_route.is_some()
+        || unit.activity.city_founding_job().is_some()
+        || unit.activity.worker_assignment().is_some()
+        || unit.activity.excavating_artifact_id().is_some()
+        || *remaining_turns == 0
+        || *target != unit.position
+        || path.first() != Some(target)
+        || path
+            .windows(2)
+            .any(|pair| pair[0].distance_to(pair[1]) != 1)
+        || path.iter().collect::<std::collections::BTreeSet<_>>().len() != path.len()
+    {
+        return Err(UnitBuildError::InvalidRoadPlan);
+    }
+    Ok(())
+}
 
 impl Unit {
+    pub(super) fn interrupt_displaced_road_plan(&mut self, position: HexCoord) {
+        if position != self.position
+            && matches!(self.activity.worker_job(), Some(WorkerJob::RoadPlan { .. }))
+        {
+            self.activity = self.activity.with_worker(None, None);
+        }
+    }
+
     /// Starts worker construction and clears conflicting worker orders.
     #[must_use]
     pub fn after_worker_job_started(&self, job: WorkerJob) -> Self {

@@ -69,16 +69,16 @@ MapTargetFeedbackView? projectMapTargetFeedback({
   MapHexCoordinate? cursor,
   MapHexCoordinate? inspectionCoordinate,
 }) {
-  if (cursor == null && inspectionCoordinate == null) {
-    final suggestion = _workerSuggestion(map, player, interaction);
+  if (inspectionCoordinate == null) {
+    if (interaction.worker?.previewedRoad != null) return null;
+    final suggestion = cursor == null
+        ? _workerSuggestion(map, player, interaction)
+        : null;
     if (suggestion != null) return suggestion;
   }
   final coordinate =
       inspectionCoordinate ?? cursor ?? _previewCoordinate(interaction);
-  if (coordinate == null || !map.contains(coordinate)) return null;
-  if (player.fog.visibilityAt(coordinate) == MapFogVisibilityView.hidden) {
-    return null;
-  }
+  if (coordinate == null || !_disclosed(map, player, coordinate)) return null;
   final context = _TargetFeedbackContext(player, interaction, coordinate);
   if (inspectionCoordinate != null ||
       player.fog.visibilityAt(coordinate) == MapFogVisibilityView.discovered) {
@@ -123,3 +123,11 @@ final class _TargetFeedbackContext {
     turns: turns,
   );
 }
+
+bool _disclosed(
+  MapView map,
+  PlayerMapView player,
+  MapHexCoordinate coordinate,
+) =>
+    map.contains(coordinate) &&
+    player.fog.visibilityAt(coordinate) != MapFogVisibilityView.hidden;

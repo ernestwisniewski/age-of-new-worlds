@@ -14,15 +14,15 @@ Rust writes schema 3. It reads schema 2 with the same supported
 no activity history, so recording starts at its verified checkpoint.
 A load restores generated deposits and artifacts without rerunning setup.
 
-## Behavior 8
+## Behavior 9
 
 The fingerprint identifies the rules that produce the next state.
-Behavior 8 adds [road connections and wartime blockades](game-design/road-network.md).
-The same orders can now produce different treasury balances and change
-which units a city can train. Rust derives connections from the current
-world each time it needs them. Saves still use schema 3 and store no
-separate road graph. The [client and host APIs](multiplayer-protocol.md#recovery-and-compatibility)
-advance to 56 and 20 respectively.
+Behavior 9 adds [multi-turn road orders](game-design/road-network.md#planning-a-road).
+Schema 3 stores the worker's destination, remaining path and progress on
+the current segment. A replay records the destination with the original
+command. The engine computes the route again at that revision. Loading
+a save instead resumes the approved path, including any travel still
+required. Neither operation needs a client preview.
 
 Local saves, replays and live server matches require the matching engine
 behavior. Keep a backup and the original binary for existing games. Finish
@@ -31,10 +31,19 @@ the fingerprint by hand can invalidate a recorded result. There is no
 automatic migration across this boundary.
 
 The [local runtime](../engine/crates/aonw_local_runtime/tests/persistence_hardening.rs)
-rejects behavior 7 and earlier saves and replays without replacing the open
+rejects behavior 8 and earlier saves and replays without replacing the open
 session.
 The [server](../engine/crates/aonw_server_runtime/tests/behavior_fingerprint.rs)
 rejects incompatible commands and queries without changing the checkpoint.
+
+## Behavior 8
+
+Behavior 8 added [road connections and wartime blockades](game-design/road-network.md).
+The same orders can now produce different treasury balances and change
+which units a city can train. Rust derives connections from the current
+world each time it needs them. Saves still use schema 3 and store no
+separate road graph. The [client and host APIs](multiplayer-protocol.md#recovery-and-compatibility)
+advanced to 56 and 20 respectively.
 
 ## Behavior 7
 

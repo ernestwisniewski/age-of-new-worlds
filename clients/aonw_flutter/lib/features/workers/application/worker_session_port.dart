@@ -1,3 +1,4 @@
+import '../../map/read_model/movement_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/worker_view.dart';
 
@@ -17,18 +18,21 @@ final class WorkerCommandResultView {
   const WorkerCommandResultView.accepted({
     required this.player,
     required this.automation,
+    this.movement,
   }) : accepted = true,
        rejectionCode = null;
 
   const WorkerCommandResultView.rejected({required this.rejectionCode})
     : accepted = false,
       player = null,
-      automation = null;
+      automation = null,
+      movement = null;
 
   final bool accepted;
   final WorkerRejectionCodeView? rejectionCode;
   final PlayerMapView? player;
   final WorkerAutomationExecutionView? automation;
+  final MoveUnitExecutionView? movement;
 }
 
 final class WorkerSessionException implements Exception {

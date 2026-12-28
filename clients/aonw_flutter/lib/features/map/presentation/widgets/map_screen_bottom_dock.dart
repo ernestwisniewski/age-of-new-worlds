@@ -56,6 +56,7 @@ extension _ReadyMapBottomDock on _ReadyMap {
     final selection =
         !commandOnly && interactionEnabled && interaction.selected != null
         ? MapSelectionOverlay(
+            key: selectionDockKey,
             scene: scene,
             interaction: interaction,
             controller: controller,
@@ -66,6 +67,7 @@ extension _ReadyMapBottomDock on _ReadyMap {
     if (controller.readOnly ||
         (selection != null &&
             (interaction.city?.founderUnitId != null ||
+                interaction.worker?.previewedRoad != null ||
                 interaction.route != null))) {
       return MapBottomDock(selection: selection);
     }

@@ -34,6 +34,7 @@ part 'protocol_research_query.dart';
 part 'protocol_research_definition.dart';
 part 'protocol_research_recommendation.dart';
 part 'protocol_worker_query.dart';
+part 'protocol_road_plan.dart';
 part 'protocol_unit_action_query.dart';
 part 'protocol_unit_order_facts.dart';
 part 'protocol_unit_attack_query.dart';

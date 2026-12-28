@@ -64,7 +64,8 @@ extension _MapHudContent on _MapHudPanelsState {
   Widget _diplomacy(_MapHudPanel? effectivePanel, bool locked) =>
       DiplomacyOverlay(
         returnButton: _panelReturn(_MapHudPanel.diplomacy),
-        showTrigger: _standaloneDiplomacy,
+        showTrigger:
+            _standaloneDiplomacy && !AonwHudFrame.hidesSideActions(context),
         inspectionScope: (
           widget.scene.player.actorPlayerId,
           widget.scene.player.stamp.revision,

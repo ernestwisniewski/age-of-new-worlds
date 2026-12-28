@@ -61,6 +61,12 @@ pub enum WorkerJobViewDto {
     },
     /// Road construction.
     RoadConstruction {
+        /// Destination for an ongoing intercity order.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        destination: Option<String>,
+        /// Remaining corridor, beginning at the worker.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        path: Vec<CoordinateDto>,
         /// Job coordinate.
         target: CoordinateDto,
         /// Turns remaining.
@@ -68,6 +74,24 @@ pub enum WorkerJobViewDto {
         /// Original duration.
         total_turns: u32,
     },
+}
+
+/// A server-computed route to a controlled city. The city center is not built on.
+#[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct RoadPlanDto {
+    /// City identifier accepted by the build command.
+    pub destination: String,
+    /// Worker coordinate through the final approach to the city.
+    pub path: Vec<CoordinateDto>,
+    /// Coordinates that need new road segments.
+    pub build_hexes: Vec<CoordinateDto>,
+    /// Expected duration including travel.
+    pub turns: u32,
+    /// Marginal recurring income of newly connected cities.
+    pub gold: i64,
+    /// Marginal supply capacity before the map limit.
+    pub supply: i64,
 }
 
 /// One currently legal field improvement.

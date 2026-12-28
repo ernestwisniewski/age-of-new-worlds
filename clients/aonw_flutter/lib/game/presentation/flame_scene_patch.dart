@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show listEquals;
+
 import '../../features/artifacts/read_model/artifact_view.dart';
 import '../../features/cities/read_model/city_view.dart';
 import '../../features/combat/read_model/combat_view.dart';
@@ -236,9 +238,7 @@ final class FlameScenePatch {
     if (next.commandFrame != null) {
       return observedFlameMovements(previous, next);
     }
-    final unitId = previous.interaction.movementPending
-        ? previous.interaction.selectedUnitId
-        : null;
+    final unitId = _movingUnit(previous);
     if (unitId == null || !_isAuthoritativeAdvance(previous, next)) {
       return const [];
     }
@@ -443,7 +443,20 @@ bool _sameFlameWorkerJob(WorkerJobView? left, WorkerJobView? right) {
       FieldImprovementJobView(improvement: final rightImprovement),
     ) =>
       leftImprovement == rightImprovement,
-    (RoadConstructionJobView(), RoadConstructionJobView()) => true,
+    (final RoadConstructionJobView a, final RoadConstructionJobView b) =>
+      a.destination == b.destination && listEquals(a.path, b.path),
     _ => false,
   };
+}
+
+String? _movingUnit(MapRenderSnapshot previous) {
+  final interaction = previous.interaction;
+  if (interaction.movementPending) return interaction.selectedUnitId;
+  final workerAction = interaction.worker?.inFlightAction;
+  if (workerAction is BuildRoadActionView &&
+      workerAction.plan != null &&
+      workerAction.unitId == interaction.selectedUnitId) {
+    return workerAction.unitId;
+  }
+  return null;
 }

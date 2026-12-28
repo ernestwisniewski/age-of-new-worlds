@@ -1822,6 +1822,33 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String get workerRoadPlan => 'Plan road to city';
+
+  @override
+  String get workerRoadChoose => 'Choose a destination';
+
+  @override
+  String get workerRoadConfirm => 'Build route';
+
+  @override
+  String workerRoadSegments(int count) {
+    return 'New segments · $count';
+  }
+
+  @override
+  String get workerRoadSafety =>
+      'The worker stops if the route becomes unsafe. Supply is shown before the map limit.';
+
+  @override
+  String workerRoadActive(String city) {
+    return 'Road to $city';
+  }
+
+  @override
+  String get workerRoadHint =>
+      'Start in or next to your city, or on a road linked to it. Scout a safe route to another city.';
+
+  @override
   String workerFailure(String code) {
     String _temp0 = intl.Intl.selectLogic(code, {
       'requestFailed': 'The worker request could not be completed.',

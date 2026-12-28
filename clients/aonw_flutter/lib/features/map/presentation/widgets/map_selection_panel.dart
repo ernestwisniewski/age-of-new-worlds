@@ -118,13 +118,15 @@ final class _MapSelectionPanel extends StatelessWidget {
       hint: withdrawal == null
           ? movementTip
           : withdrawal!.aboveToolbar(context),
-      founding: interaction.city?.founderUnitId != null && actions != null,
+      decisionOnly: _decisionOnly,
       title: _title(context.aonwL10n),
       leading: _thumbnail(context),
       subtitle: _subtitle(context.aonwL10n),
       orderStatus: _orderStatus(context) ?? _compactCityOrder(context),
       overview: _cityOverview(context),
-      contextActions: _contextActions(context),
+      contextActions: interaction.worker?.previewedRoad == null
+          ? _contextActions(context)
+          : const [],
       toolbar: _toolbar(context),
       detailRequest: interaction.movementError ?? detailRequest,
       actions: actions?.confirmation,
@@ -134,6 +136,13 @@ final class _MapSelectionPanel extends StatelessWidget {
       child: _details(),
     );
   }
+
+  // An embedded map can keep the only cancel button in its unit header.
+  bool get _decisionOnly =>
+      actions?.confirmation != null &&
+      actions?.cancel == null &&
+      (interaction.city?.founderUnitId != null ||
+          interaction.worker?.previewedRoad != null);
 
   bool get _decisionOpen =>
       interaction.route != null ||
@@ -145,6 +154,7 @@ final class _MapSelectionPanel extends StatelessWidget {
       _feedbackOpen;
 
   Widget _details() {
+    if (interaction.worker?.previewedRoad != null) return _unitControls();
     if (unitPanelView == _UnitPanelView.army && unit != null) {
       return ArmyDetailPanel(
         unit: unit!,

@@ -167,6 +167,7 @@ fn unknown_old_and_empty_behavior_fail_without_an_applied_result_or_checkpoint_m
             Value::Null,
             json!("aonw-engine/0.1.0/behavior-4"),
             json!("aonw-engine/0.1.0/behavior-5"),
+            json!("aonw-engine/0.1.0/behavior-8"),
             json!("aonw-engine/0.1.0/behavior-7"),
             json!("aonw-engine/0.1.0/behavior-6"),
             json!(""),

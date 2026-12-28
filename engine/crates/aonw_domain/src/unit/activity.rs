@@ -1,4 +1,4 @@
-use crate::{ArtifactId, HexCoord};
+use crate::{ArtifactId, CityId, HexCoord};
 
 /// Improvement constructed by a worker job.
 #[allow(missing_docs)]
@@ -39,6 +39,19 @@ pub enum WorkerJob {
         /// Original job duration.
         total_turns: u32,
     },
+    /// A confirmed corridor. Work and travel alternate without another order.
+    RoadPlan {
+        /// Worker's current coordinate, including transit on an existing road.
+        target: HexCoord,
+        /// Owned city at the far end of the approved path.
+        destination: CityId,
+        /// The untraversed suffix including the current position.
+        path: Box<[HexCoord]>,
+        /// Turns until this leg finishes.
+        remaining_turns: u32,
+        /// Original duration including any wait after exhausting movement.
+        total_turns: u32,
+    },
     /// Construction of a road segment.
     RoadConstruction {
         /// Target coordinate.
@@ -55,9 +68,9 @@ impl WorkerJob {
     #[must_use]
     pub const fn target(&self) -> HexCoord {
         match self {
-            Self::FieldImprovement { target, .. } | Self::RoadConstruction { target, .. } => {
-                *target
-            }
+            Self::FieldImprovement { target, .. }
+            | Self::RoadPlan { target, .. }
+            | Self::RoadConstruction { target, .. } => *target,
         }
     }
     /// Returns turns still required.
@@ -65,6 +78,9 @@ impl WorkerJob {
     pub const fn remaining_turns(&self) -> u32 {
         match self {
             Self::FieldImprovement {
+                remaining_turns, ..
+            }
+            | Self::RoadPlan {
                 remaining_turns, ..
             }
             | Self::RoadConstruction {
@@ -77,12 +93,13 @@ impl WorkerJob {
     pub const fn total_turns(&self) -> u32 {
         match self {
             Self::FieldImprovement { total_turns, .. }
+            | Self::RoadPlan { total_turns, .. }
             | Self::RoadConstruction { total_turns, .. } => *total_turns,
         }
     }
     /// Returns the same job with updated remaining duration.
     #[must_use]
-    pub const fn with_remaining_turns(&self, remaining_turns: u32) -> Self {
+    pub fn with_remaining_turns(&self, remaining_turns: u32) -> Self {
         match self {
             Self::FieldImprovement {
                 target,
@@ -92,6 +109,19 @@ impl WorkerJob {
             } => Self::FieldImprovement {
                 target: *target,
                 improvement: *improvement,
+                remaining_turns,
+                total_turns: *total_turns,
+            },
+            Self::RoadPlan {
+                target,
+                destination,
+                path,
+                total_turns,
+                ..
+            } => Self::RoadPlan {
+                target: *target,
+                destination: destination.clone(),
+                path: path.clone(),
                 remaining_turns,
                 total_turns: *total_turns,
             },

@@ -451,6 +451,9 @@ pub enum ClientQueryResultDto {
         blocked_improvements: Vec<super::BlockedWorkerImprovementDto>,
         /// Whether the current improvement can be assigned.
         can_assign: bool,
+        /// Safe plans visible to the acting worker.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        road_plans: Vec<super::RoadPlanDto>,
         /// Whether road construction can start here.
         can_build_road: bool,
         /// Pace-adjusted duration when road construction can start.

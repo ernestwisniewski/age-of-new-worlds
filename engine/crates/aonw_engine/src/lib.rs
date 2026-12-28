@@ -7,9 +7,9 @@
 
 /// Durable behavior identity shared by local archives and server replay.
 ///
-/// Behavior 8 adds intercity road income, supply and wartime blockades.
+/// Behavior 9 adds persistent, interruptible worker road plans.
 pub const ENGINE_BEHAVIOR_FINGERPRINT: &str =
-    concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-8");
+    concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-9");
 
 mod application;
 mod artifact;
@@ -152,7 +152,7 @@ pub use unit_work::{UnitWorkState, unit_work_state};
 pub use worker::{
     AssignWorkerToHexCommand, AutomateWorkerCommand, BlockedWorkerImprovement, BuildRoadCommand,
     CancelWorkerAssignmentCommand, CancelWorkerJobCommand, ConfirmWorkerImprovementCommand,
-    SelectWorkerImprovementCommand, WorkerAutomationAction, WorkerAutomationExecution,
+    RoadPlan, SelectWorkerImprovementCommand, WorkerAutomationAction, WorkerAutomationExecution,
     WorkerAutomationMetrics, WorkerAutomationOption, WorkerImprovementBlocker,
     WorkerImprovementOption, WorkerOptions, WorkerOptionsQuery,
 };

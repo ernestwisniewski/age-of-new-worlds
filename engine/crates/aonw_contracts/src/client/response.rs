@@ -102,8 +102,8 @@ pub use victory::{
     MapObjectiveStatusDto, PlayerVictoryViewDto,
 };
 pub use worker::{
-    BlockedWorkerImprovementDto, FieldImprovementViewDto, RoadNetworkStatusDto, RoadViewDto,
-    WorkerAutomationActionDto, WorkerAutomationMetricsDto, WorkerAutomationOptionDto,
+    BlockedWorkerImprovementDto, FieldImprovementViewDto, RoadNetworkStatusDto, RoadPlanDto,
+    RoadViewDto, WorkerAutomationActionDto, WorkerAutomationMetricsDto, WorkerAutomationOptionDto,
     WorkerImprovementBlockerDto, WorkerImprovementOptionDto, WorkerJobCompletionDto,
     WorkerJobViewDto,
 };

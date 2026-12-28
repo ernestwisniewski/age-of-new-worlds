@@ -303,6 +303,20 @@ fn hash_activity(writer: &mut DigestWriter, activity: &UnitActivity) {
             writer.u32(*remaining_turns);
             writer.u32(*total_turns);
         }
+        Some(WorkerJob::RoadPlan {
+            target,
+            destination,
+            path,
+            remaining_turns,
+            total_turns,
+        }) => {
+            writer.u8(3);
+            writer.coordinate(*target);
+            writer.text(destination.as_str());
+            writer.coordinates(path);
+            writer.u32(*remaining_turns);
+            writer.u32(*total_turns);
+        }
     }
     match activity.city_founding_job() {
         None => writer.u8(0),

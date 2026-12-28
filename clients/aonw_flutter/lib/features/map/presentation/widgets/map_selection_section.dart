@@ -18,7 +18,7 @@ final class MapSelectionSection extends StatefulWidget {
     required this.identity,
     required this.child,
     this.decisionOpen = false,
-    this.founding = false,
+    this.decisionOnly = false,
     this.hint,
     this.onOpenTile,
     this.actions,
@@ -36,7 +36,7 @@ final class MapSelectionSection extends StatefulWidget {
   final String title;
   final Object identity;
   final bool decisionOpen;
-  final bool founding;
+  final bool decisionOnly;
   final Widget? hint;
   final VoidCallback? onOpenTile;
   final Widget child;
@@ -98,7 +98,7 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
   }
 
   Widget _compactDock() {
-    if (widget.founding) return _foundingPanel();
+    if (widget.decisionOnly) return _decisionPanel();
     final expanded = _showDetails;
     final command = MapBottomDockLayout.commandOf(context);
     if (command != null && _compactCollapsed) {
@@ -144,7 +144,7 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
   }
 
   Widget _selectionCard(bool joined) {
-    final expanded = widget.founding || _showDetails;
+    final expanded = widget.decisionOnly || _showDetails;
     return Column(
       key: const ValueKey('map-selection-panel'),
       mainAxisSize: MainAxisSize.min,
@@ -158,7 +158,7 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
               joined: joined,
             ),
             child: Padding(
-              padding: widget.founding
+              padding: widget.decisionOnly
                   ? MapBottomDockLayout.cardPadding.copyWith(top: 10)
                   : MapBottomDockLayout.cardPadding,
               child: Column(
@@ -166,9 +166,9 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 4,
                 children: [
-                  if (!widget.founding) _cardHeader(expanded),
+                  if (!widget.decisionOnly) _cardHeader(expanded),
                   ?_cardBody(expanded),
-                  if (!widget.founding) ?widget.toolbar,
+                  if (!widget.decisionOnly) ?widget.toolbar,
                   if (widget.actions case final actions?)
                     _decisionActions(actions),
                 ],
@@ -210,7 +210,7 @@ final class _MapSelectionSectionState extends State<MapSelectionSection> {
     return content == null ? null : Flexible(child: content);
   }
 
-  Widget _foundingPanel() => Column(
+  Widget _decisionPanel() => Column(
     key: const ValueKey('map-selection-panel'),
     mainAxisSize: MainAxisSize.min,
     children: [

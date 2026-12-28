@@ -2218,6 +2218,48 @@ abstract class AonwLocalizations {
   /// **'{reason, select, unavailable{Unavailable here} notControlled{Outside city territory} cityCenter{City center} alreadyImproved{Already improved} requiresResearch{Research required} requiresTerrain{Unsuitable terrain} requiresRiver{River required} requiresResource{Required resource missing} other{Unavailable here}}'**
   String workerImprovementBlock(String reason);
 
+  /// No description provided for @workerRoadPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan road to city'**
+  String get workerRoadPlan;
+
+  /// No description provided for @workerRoadChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a destination'**
+  String get workerRoadChoose;
+
+  /// No description provided for @workerRoadConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Build route'**
+  String get workerRoadConfirm;
+
+  /// No description provided for @workerRoadSegments.
+  ///
+  /// In en, this message translates to:
+  /// **'New segments · {count}'**
+  String workerRoadSegments(int count);
+
+  /// No description provided for @workerRoadSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'The worker stops if the route becomes unsafe. Supply is shown before the map limit.'**
+  String get workerRoadSafety;
+
+  /// No description provided for @workerRoadActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Road to {city}'**
+  String workerRoadActive(String city);
+
+  /// No description provided for @workerRoadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start in or next to your city, or on a road linked to it. Scout a safe route to another city.'**
+  String get workerRoadHint;
+
   /// No description provided for @workerFailure.
   ///
   /// In en, this message translates to:

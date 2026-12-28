@@ -9,7 +9,8 @@ extension _MapScreenHud on _MapScreenState {
       hasMenu: hasMenu,
       hideSideActions: switch (widget.controller.state) {
         GameSessionReady(:final interaction) =>
-          interaction.city?.founderUnitId != null,
+          interaction.city?.founderUnitId != null ||
+              interaction.worker?.previewedRoad != null,
         _ => false,
       },
       hasGuide: guide != null,
@@ -50,6 +51,7 @@ final class _ReadyMap extends StatelessWidget {
     required this.flameGame,
     required this.flameGeneration,
     required this.flameFocusNode,
+    required this.selectionDockKey,
     required this.withdrawalFocus,
     required this.onFocusWithdrawal,
     required this.gamepadNavigation,
@@ -83,6 +85,7 @@ final class _ReadyMap extends StatelessWidget {
   final AonwFlameGame flameGame;
   final int flameGeneration;
   final FocusNode flameFocusNode;
+  final GlobalKey selectionDockKey;
   final FocusNode withdrawalFocus;
   final void Function(MapHexCoordinate, bool) onFocusWithdrawal;
   final MapGamepadNavigation gamepadNavigation;
@@ -250,7 +253,7 @@ final class _ReadyMap extends StatelessWidget {
         superseded: turnPresentations.pending.isNotEmpty,
         onFinished: controller.completeTurnPresentation,
       ),
-    if (interaction.city?.founderUnitId == null) ..._mapActions(context),
+    if (!AonwHudFrame.hidesSideActions(context)) ..._mapActions(context),
     if (!_turnProductionOpen && !_turnResearchOpen)
       Positioned.fill(
         key: const ValueKey('map-bottom-dock-layer'),

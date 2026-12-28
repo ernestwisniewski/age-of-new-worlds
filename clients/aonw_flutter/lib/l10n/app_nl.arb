@@ -772,6 +772,13 @@
       }
     }
   },
+  "workerRoadPlan": "Weg naar een stad plannen",
+  "workerRoadChoose": "Kies een bestemming",
+  "workerRoadConfirm": "Bouw starten",
+  "workerRoadSegments": "Nieuwe wegdelen · {count}",
+  "workerRoadSafety": "De arbeider stopt bij gevaar. De bevoorrading wordt getoond voordat de kaartlimiet wordt toegepast.",
+  "workerRoadActive": "Weg naar {city}",
+  "workerRoadHint": "Begin in of naast je stad of op een aangesloten weg. Verken een veilige route naar een andere stad.",
   "workerFailure": "{code, select, requestFailed{Het werkerverzoek kon niet worden voltooid.} responseIncompatible{Het werkerantwoord is niet compatibel met deze client.} sessionUnavailable{De lokale spelsessie is niet beschikbaar.} staleRevision{De speltoestand is veranderd. Controleer de werker en probeer het opnieuw.} matchFinished{De partij is al afgelopen.} workerNotFound{De werker is niet meer beschikbaar.} workerNotControlled{Deze speler bestuurt de werker niet.} workerUnavailable{De werker is niet beschikbaar.} workerNoMovementPoints{De werker heeft geen bewegingspunten.} workerQueuedPathActive{De werker heeft een actieve verplaatsingsopdracht.} workerImprovementNotSelected{Selecteer eerst een verbetering.} workerActionNotControlled{Deze speler beheert de openstaande werkeractie niet.} workerImprovementUnavailable{Die verbetering is niet beschikbaar.} workerJobNotActive{De werker heeft geen actieve bouwopdracht.} workerAssignmentUnavailable{De werker kan hier niet worden toegewezen.} workerAssignmentNotActive{De werker heeft geen actieve toewijzing.} workerRoadUnavailable{Hier kan geen weg worden aangelegd.} roadConstructionExistingRoad{Hier ligt al een weg.} roadConstructionCity{Op een stadscentrum kan geen weg worden aangelegd.} roadConstructionEnemyTerritory{In vijandelijk gebied kan geen weg worden aangelegd.} roadConstructionImpassableTerrain{Op dit terrein kan geen weg worden aangelegd.} workerAutomationNotActive{Werkerautomatisering is niet actief.} workerAutomationNoTarget{Werkerautomatisering heeft geen doel gevonden.} stateRevisionOverflow{De speltoestand kan niet verder worden bijgewerkt.} other{Het werkerverzoek kon niet worden voltooid.}}",
   "@workerFailure": {
     "placeholders": {

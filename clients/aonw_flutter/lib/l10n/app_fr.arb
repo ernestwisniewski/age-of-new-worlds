@@ -772,6 +772,13 @@
       }
     }
   },
+  "workerRoadPlan": "Planifier une route vers une ville",
+  "workerRoadChoose": "Choisir la destination",
+  "workerRoadConfirm": "Lancer les travaux",
+  "workerRoadSegments": "Nouveaux tronçons · {count}",
+  "workerRoadSafety": "En cas de danger, l’ouvrier s’arrête. Le ravitaillement affiché précède la limite de la carte.",
+  "workerRoadActive": "Route vers {city}",
+  "workerRoadHint": "Partez de votre ville, d’une case voisine ou d’une route reliée à la ville. Explorez un trajet sûr vers une autre ville.",
   "workerFailure": "{code, select, requestFailed{La demande concernant l’ouvrier n’a pas pu aboutir.} responseIncompatible{La réponse concernant l’ouvrier est incompatible avec ce client.} sessionUnavailable{La session de jeu locale n’est pas disponible.} staleRevision{L’état de la partie a changé. Vérifiez l’ouvrier et réessayez.} matchFinished{La partie est déjà terminée.} workerNotFound{L’ouvrier n’est plus disponible.} workerNotControlled{Ce joueur ne contrôle pas l’ouvrier.} workerUnavailable{L’ouvrier n’est pas disponible.} workerNoMovementPoints{L’ouvrier n’a plus de points de déplacement.} workerQueuedPathActive{L’ouvrier a un ordre de déplacement actif.} workerImprovementNotSelected{Sélectionnez d’abord un aménagement.} workerActionNotControlled{L’action d’ouvrier en attente n’est pas contrôlée par ce joueur.} workerImprovementUnavailable{Cet aménagement n’est pas disponible.} workerJobNotActive{L’ouvrier n’a aucune construction en cours.} workerAssignmentUnavailable{L’ouvrier ne peut pas être assigné ici.} workerAssignmentNotActive{L’ouvrier n’a aucune affectation active.} workerRoadUnavailable{La construction d’une route n’est pas possible ici.} roadConstructionExistingRoad{Une route existe déjà ici.} roadConstructionCity{Une route ne peut pas être construite sur un centre-ville.} roadConstructionEnemyTerritory{Une route ne peut pas être construite en territoire ennemi.} roadConstructionImpassableTerrain{Une route ne peut pas être construite sur ce terrain.} workerAutomationNotActive{L’automatisation de l’ouvrier n’est pas active.} workerAutomationNoTarget{L’automatisation de l’ouvrier n’a trouvé aucune cible.} stateRevisionOverflow{L’état de la partie ne peut plus évoluer.} other{La demande concernant l’ouvrier n’a pas pu aboutir.}}",
   "@workerFailure": {
     "placeholders": {

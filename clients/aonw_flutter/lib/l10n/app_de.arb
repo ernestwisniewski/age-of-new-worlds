@@ -772,6 +772,13 @@
       }
     }
   },
+  "workerRoadPlan": "Straße zur Stadt planen",
+  "workerRoadChoose": "Zielstadt wählen",
+  "workerRoadConfirm": "Bau beginnen",
+  "workerRoadSegments": "Neue Abschnitte · {count}",
+  "workerRoadSafety": "Bei Gefahr hält der Bautrupp an. Die Versorgung wird vor Anwendung des Kartenlimits angezeigt.",
+  "workerRoadActive": "Straße nach {city}",
+  "workerRoadHint": "Beginne in oder neben deiner Stadt oder auf einer angeschlossenen Straße. Erkunde einen sicheren Weg zur nächsten Stadt.",
   "workerFailure": "{code, select, requestFailed{Die Arbeiteranfrage konnte nicht abgeschlossen werden.} responseIncompatible{Die Arbeiterantwort ist mit diesem Client nicht kompatibel.} sessionUnavailable{Die lokale Spielsitzung ist nicht verfügbar.} staleRevision{Der Spielzustand hat sich geändert. Prüfe den Arbeiter und versuche es erneut.} matchFinished{Die Partie ist bereits beendet.} workerNotFound{Der Arbeiter ist nicht mehr verfügbar.} workerNotControlled{Dieser Spieler kontrolliert den Arbeiter nicht.} workerUnavailable{Der Arbeiter ist nicht verfügbar.} workerNoMovementPoints{Der Arbeiter hat keine Bewegungspunkte.} workerQueuedPathActive{Der Arbeiter hat einen aktiven Bewegungsbefehl.} workerImprovementNotSelected{Wähle zuerst eine Verbesserung.} workerActionNotControlled{Die ausstehende Arbeiteraktion wird nicht von diesem Spieler kontrolliert.} workerImprovementUnavailable{Diese Verbesserung ist nicht verfügbar.} workerJobNotActive{Der Arbeiter hat keinen laufenden Bauauftrag.} workerAssignmentUnavailable{Der Arbeiter kann hier nicht zugewiesen werden.} workerAssignmentNotActive{Der Arbeiter hat keine aktive Zuweisung.} workerRoadUnavailable{Hier kann keine Straße gebaut werden.} roadConstructionExistingRoad{Hier existiert bereits eine Straße.} roadConstructionCity{Auf einem Stadtzentrum kann keine Straße gebaut werden.} roadConstructionEnemyTerritory{In feindlichem Gebiet kann keine Straße gebaut werden.} roadConstructionImpassableTerrain{Auf diesem Gelände kann keine Straße gebaut werden.} workerAutomationNotActive{Die Arbeiterautomatisierung ist nicht aktiv.} workerAutomationNoTarget{Die Arbeiterautomatisierung hat kein Ziel gefunden.} stateRevisionOverflow{Der Spielzustand kann nicht weiter fortgeschrieben werden.} other{Die Arbeiteranfrage konnte nicht abgeschlossen werden.}}",
   "@workerFailure": {
     "placeholders": {

@@ -36,6 +36,27 @@ impl RoadNetwork {
     /// Computes the same connections for settlement, supply and the recipient view.
     #[must_use]
     pub fn for_player(state: &GameState, player: &PlayerId, ruleset: &RulesetDefinition) -> Self {
+        Self::derive(state, player, ruleset, None)
+    }
+
+    /// The road planner also needs a city representative for each component,
+    /// including single cities and the roads that lead only to them.
+    pub(crate) fn with_anchors(
+        state: &GameState,
+        player: &PlayerId,
+        ruleset: &RulesetDefinition,
+    ) -> (Self, BTreeMap<HexCoord, CityId>) {
+        let mut anchors = BTreeMap::new();
+        let network = Self::derive(state, player, ruleset, Some(&mut anchors));
+        (network, anchors)
+    }
+
+    fn derive(
+        state: &GameState,
+        player: &PlayerId,
+        ruleset: &RulesetDefinition,
+        anchors: Option<&mut BTreeMap<HexCoord, CityId>>,
+    ) -> Self {
         let mut network = Self::default();
         let mut remaining = BTreeMap::new();
         for segment in state.transport_network().segments() {
@@ -52,7 +73,7 @@ impl RoadNetwork {
                 }
             }
         }
-        if remaining.is_empty() {
+        if remaining.is_empty() && anchors.is_none() {
             return network;
         }
         for city in state.cities() {
@@ -60,11 +81,15 @@ impl RoadNetwork {
                 remaining.insert(city.center(), Node::City(city.id()));
             }
         }
-        network.connect_components(remaining);
+        network.connect_components(remaining, anchors);
         network
     }
 
-    fn connect_components(&mut self, mut remaining: BTreeMap<HexCoord, Node<'_>>) {
+    fn connect_components(
+        &mut self,
+        mut remaining: BTreeMap<HexCoord, Node<'_>>,
+        mut anchors: Option<&mut BTreeMap<HexCoord, CityId>>,
+    ) {
         let mut stack = Vec::new();
         let mut cities = Vec::new();
         let mut component = Vec::new();
@@ -86,6 +111,11 @@ impl RoadNetwork {
                     }
                     stack.push(next.remove_entry());
                 }
+            }
+            if let Some(index) = anchors.as_deref_mut()
+                && let Some(&anchor) = cities.first()
+            {
+                index.extend(component.iter().map(|&hex| (hex, anchor.clone())));
             }
             if cities.len() >= 2 {
                 self.cities.extend(cities.drain(..).cloned());
@@ -119,7 +149,7 @@ impl RoadNetwork {
     }
 }
 
-fn foreign_territory(state: &GameState, player: &PlayerId, hex: HexCoord) -> bool {
+pub(crate) fn foreign_territory(state: &GameState, player: &PlayerId, hex: HexCoord) -> bool {
     let fog = state.fog_of_war();
     fog.visibility(player, hex) == FogVisibility::Visible
         && state.city_controlling(hex).is_some_and(|city| {

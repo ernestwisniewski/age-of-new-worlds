@@ -435,7 +435,11 @@ fn decode_worker_command(
         ReplayCommandDto::BuildRoad {
             expected_revision,
             unit_id,
-        } => decode_worker_unit(*expected_revision, unit_id).map(ReplayRuntimeCommand::BuildRoad),
+            destination,
+        } => Ok(ReplayRuntimeCommand::BuildRoad(
+            decode_worker_unit(*expected_revision, unit_id)?,
+            destination.as_deref().map(decode_city).transpose()?,
+        )),
         ReplayCommandDto::AutomateWorker {
             expected_revision,
             unit_id,

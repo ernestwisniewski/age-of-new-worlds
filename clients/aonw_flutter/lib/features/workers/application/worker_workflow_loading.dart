@@ -94,7 +94,8 @@ WorkerState _loadedWorkerState(
     loading: false,
     options: options,
     clearFailure: true,
-    actionsOpen: worker.actionsOpen || resumed != null,
+    actionsOpen:
+        (worker.actionsOpen && worker.previewedRoad == null) || resumed != null,
     previewedImprovement: preview,
     clearPreview: !validPreview,
   );

@@ -134,6 +134,9 @@ pub(crate) fn apply_build_road(
 ) -> Result<WorkerMutation, WorkerRuleError> {
     validate_revision(state, command.expected_revision())?;
     let unit = controlled_worker(state, context, command.unit_id())?;
+    if let Some(destination) = command.destination() {
+        return super::road_execution::begin(state, context, unit, destination);
+    }
     let turns = validate_road(state, context, unit, unit.position(), true)?;
     let job = WorkerJob::RoadConstruction {
         target: unit.position(),
@@ -206,7 +209,8 @@ pub(crate) fn query_options(
         can_assign,
         road,
         automation,
-    ))
+    )
+    .with_road_plans(super::road_planning::road_plans(state, context, unit)))
 }
 
 pub(super) fn start_improvement(
@@ -450,7 +454,7 @@ fn matching_pending<'state>(
     }
 }
 
-fn clear_worker_pending(state: &GameState, unit: &Unit) -> InteractionState {
+pub(super) fn clear_worker_pending(state: &GameState, unit: &Unit) -> InteractionState {
     let interaction = state.interaction().clone();
     if matches!(
         interaction.pending(),
@@ -462,7 +466,7 @@ fn clear_worker_pending(state: &GameState, unit: &Unit) -> InteractionState {
     }
 }
 
-fn update_unit(
+pub(super) fn update_unit(
     state: &GameState,
     replacement: Unit,
     interaction: InteractionState,

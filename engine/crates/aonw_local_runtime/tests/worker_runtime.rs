@@ -184,6 +184,7 @@ fn worker_commands() -> [ClientCommandDto; 7] {
             unit_id: "worker-1".to_owned(),
         },
         ClientCommandDto::BuildRoad {
+            destination: None,
             expected_revision: 9,
             unit_id: "worker-1".to_owned(),
         },

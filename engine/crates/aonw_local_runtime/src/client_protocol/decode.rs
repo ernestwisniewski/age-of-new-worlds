@@ -35,7 +35,7 @@ pub(super) enum DecodedCommand {
     CancelWorkerJob(WorkerUnitRequest),
     AssignWorkerToHex(WorkerUnitRequest),
     CancelWorkerAssignment(WorkerUnitRequest),
-    BuildRoad(WorkerUnitRequest),
+    BuildRoad(WorkerUnitRequest, Option<CityId>),
     AutomateWorker(WorkerUnitRequest),
     Attack(AttackHexRequest),
     Move(MoveUnitRequest),
@@ -279,7 +279,11 @@ pub(super) fn command(command: ClientCommandDto) -> Result<DecodedCommand, Clien
         ClientCommandDto::BuildRoad {
             expected_revision,
             unit_id,
-        } => worker_unit(expected_revision, unit_id).map(DecodedCommand::BuildRoad),
+            destination,
+        } => Ok(DecodedCommand::BuildRoad(
+            worker_unit(expected_revision, unit_id)?,
+            destination.map(decode_city_id).transpose()?,
+        )),
         ClientCommandDto::AutomateWorker {
             expected_revision,
             unit_id,

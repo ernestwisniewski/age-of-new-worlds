@@ -19,6 +19,8 @@ mod completion;
 mod manifest;
 #[path = "worker/options.rs"]
 mod options;
+#[path = "worker/road_execution.rs"]
+mod road_execution;
 #[path = "worker/scale.rs"]
 mod scale;
 #[path = "worker/score_parity.rs"]

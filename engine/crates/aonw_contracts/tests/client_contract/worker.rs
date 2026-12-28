@@ -1,14 +1,14 @@
 use aonw_contracts::FieldImprovementKindDto;
 use aonw_contracts::client::{
     BlockedWorkerImprovementDto, ClientCommandDto, ClientQueryDto, ClientQueryResultDto,
-    ClientRequestBodyDto, ClientResponseBodyDto, WorkerAutomationActionDto,
+    ClientRequestBodyDto, ClientResponseBodyDto, RoadPlanDto, WorkerAutomationActionDto,
     WorkerAutomationMetricsDto, WorkerAutomationOptionDto, WorkerImprovementBlockerDto,
     WorkerImprovementOptionDto, YieldValueDto,
 };
 
 use super::{coordinate, stamp};
 
-pub(super) fn requests() -> [ClientRequestBodyDto; 8] {
+pub(super) fn requests() -> [ClientRequestBodyDto; 9] {
     [
         ClientRequestBodyDto::Query {
             query: ClientQueryDto::WorkerOptions {
@@ -50,6 +50,14 @@ pub(super) fn requests() -> [ClientRequestBodyDto; 8] {
         },
         ClientRequestBodyDto::Dispatch {
             command: ClientCommandDto::BuildRoad {
+                destination: None,
+                expected_revision: 8,
+                unit_id: "worker-1".to_owned(),
+            },
+        },
+        ClientRequestBodyDto::Dispatch {
+            command: ClientCommandDto::BuildRoad {
+                destination: Some("port".to_owned()),
                 expected_revision: 8,
                 unit_id: "worker-1".to_owned(),
             },
@@ -66,6 +74,14 @@ pub(super) fn requests() -> [ClientRequestBodyDto; 8] {
 pub(super) fn response() -> ClientResponseBodyDto {
     ClientResponseBodyDto::Query {
         result: ClientQueryResultDto::WorkerOptions {
+            road_plans: vec![RoadPlanDto {
+                destination: "port".to_owned(),
+                path: vec![coordinate(1, 1), coordinate(2, 1)],
+                build_hexes: vec![coordinate(1, 1)],
+                turns: 1,
+                gold: 2,
+                supply: 2,
+            }],
             stamp: stamp(),
             unit_id: "worker-1".to_owned(),
             coordinate: coordinate(1, 1),
@@ -120,6 +136,8 @@ fn worker_previews_require_typed_bonuses_and_closed_blockers() {
             "/result/blockedImprovements/0/improvements",
             serde_json::json!("mine"),
         ),
+        ("/result/roadPlans/0/turns", serde_json::json!(-1)),
+        ("/result/roadPlans/0/buildHexes", serde_json::json!(true)),
         ("/result/roadBuildTurns", serde_json::json!(-1)),
         ("/result/roadRejectionCode", serde_json::json!("unlisted")),
         ("/result/improvements/0/recommended", serde_json::json!(1)),
@@ -144,4 +162,28 @@ fn worker_previews_require_typed_bonuses_and_closed_blockers() {
             .remove(key);
         assert!(serde_json::from_value::<ClientResponseBodyDto>(missing).is_err());
     }
+}
+
+#[test]
+fn road_proposals_are_optional_and_commands_accept_only_the_destination() {
+    let mut empty = serde_json::to_value(response()).expect("worker response");
+    empty["result"]
+        .as_object_mut()
+        .expect("query")
+        .remove("roadPlans");
+    let parsed = serde_json::from_value::<ClientResponseBodyDto>(empty.clone())
+        .expect("worker with no destinations");
+    assert_eq!(serde_json::to_value(parsed).expect("no plans"), empty);
+
+    let mut order = serde_json::to_value(ClientCommandDto::BuildRoad {
+        expected_revision: 8,
+        unit_id: "worker-1".to_owned(),
+        destination: None,
+    })
+    .expect("single segment");
+    assert!(order.get("destination").is_none());
+    order["destination"] = serde_json::json!("port");
+    assert!(serde_json::from_value::<ClientCommandDto>(order.clone()).is_ok());
+    order["path"] = serde_json::json!([{"col":1,"row":1}]);
+    assert!(serde_json::from_value::<ClientCommandDto>(order).is_err());
 }

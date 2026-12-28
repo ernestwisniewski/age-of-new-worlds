@@ -11,6 +11,28 @@ Each city counts once. Three cities connected in a loop earn three gold
 per turn, even when your empire has reached the map's
 [supply limit](../../engine/crates/aonw_engine/src/production/supply.rs).
 
+## Planning a road
+
+Select a ready worker in or next to your city, or on or beside a road
+leading to it. Choose **Plan road to city** and select a destination.
+The dashed gold line shows the route, diamonds mark new segments and a
+ring marks the destination. Check the estimated turns and extra gold
+and supply before selecting **Build route**.
+
+The worker advances at most one hex per turn and stops at the last gap.
+Each new segment takes the usual construction time for your game pace.
+If entering a tile uses up the worker's movement, construction starts
+one turn later. Existing roads beyond the last gap add no time.
+
+A blocked step or loss of the destination can interrupt the order.
+The worker also stops if a visible unit at war with you threatens the
+remaining route. Completed segments stay in place. When safe, select
+the worker and plan again.
+
+The [planner](../../engine/crates/aonw_engine/src/worker/road_planning/search.rs)
+considers the 32 nearest unconnected destinations on explored terrain.
+It uses an 8,192-tile search budget and limits routes to 1,200 coordinates.
+
 ## Checking your roads
 
 Open **Empire** > **Economy** and expand **Road network**. Compare each

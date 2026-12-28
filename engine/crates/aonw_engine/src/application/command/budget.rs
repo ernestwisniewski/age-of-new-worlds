@@ -49,6 +49,7 @@ impl PlayerCommand<'_> {
             Self::RespondDiplomaticProposal(_) => EventBudget::new(3),
             Self::AttackHex(_) => EventBudget::new(7),
             Self::RespondDiplomaticMessage(_) | Self::AutoExploreUnit(_) => EventBudget::new(2),
+            Self::BuildRoad(command) if command.destination().is_some() => EventBudget::SINGLE,
             Self::SendDiplomaticProposal(_)
             | Self::SendDiplomaticMessage(_)
             | Self::SendGoldGift(_)
@@ -134,10 +135,23 @@ impl PlayerCommand<'_> {
 }
 
 fn economy_turn_event_budget(state: &GameState) -> u64 {
+    // A worker can finish a segment and move to the next one in the same turn.
+    let road_jobs = state
+        .units()
+        .iter()
+        .filter(|unit| {
+            matches!(
+                unit.activity().worker_job(),
+                Some(aonw_domain::WorkerJob::RoadPlan { .. })
+            )
+        })
+        .count();
     let cities = u64::try_from(state.cities().len()).unwrap_or(u64::MAX);
     let participants =
         u64::try_from(state.match_lifecycle().identity().participants().len()).unwrap_or(u64::MAX);
-    cities.saturating_add(participants)
+    cities
+        .saturating_add(participants)
+        .saturating_add(u64::try_from(road_jobs).unwrap_or(u64::MAX))
 }
 
 fn objective_turn_event_budget(state: &GameState) -> u64 {

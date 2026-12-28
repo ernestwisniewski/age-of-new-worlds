@@ -48,7 +48,10 @@ abstract final class AonwWorkerRequest {
   static AonwClientRequest buildRoad({
     required int expectedRevision,
     required String unitId,
-  }) => _workerCommand('buildRoad', expectedRevision, unitId);
+    String? destination,
+  }) => _workerCommand('buildRoad', expectedRevision, unitId, {
+    if (destination != null) 'destination': destination,
+  });
 
   static AonwClientRequest automate({
     required int expectedRevision,

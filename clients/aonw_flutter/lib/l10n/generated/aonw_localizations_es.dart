@@ -1863,6 +1863,33 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
+  String get workerRoadPlan => 'Planear carretera a una ciudad';
+
+  @override
+  String get workerRoadChoose => 'Elige la ciudad de destino';
+
+  @override
+  String get workerRoadConfirm => 'Iniciar construcción';
+
+  @override
+  String workerRoadSegments(int count) {
+    return 'Tramos nuevos · $count';
+  }
+
+  @override
+  String get workerRoadSafety =>
+      'El trabajador se detendrá si hay peligro. El suministro se muestra antes de aplicar el límite del mapa.';
+
+  @override
+  String workerRoadActive(String city) {
+    return 'Carretera a $city';
+  }
+
+  @override
+  String get workerRoadHint =>
+      'Empieza en tu ciudad, junto a ella o en una carretera conectada. Explora una ruta segura hasta otra ciudad.';
+
+  @override
   String workerFailure(String code) {
     String _temp0 = intl.Intl.selectLogic(code, {
       'requestFailed': 'No se ha podido completar la solicitud del trabajador.',

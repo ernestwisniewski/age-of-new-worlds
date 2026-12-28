@@ -52,6 +52,8 @@ final class WorkerCopy {
 
   String improvement(String name) => _l10n.presentationName(name);
 
+  String get planRoad => _l10n.workerRoadPlan;
+
   String buildTime(int turns) => _l10n.turnCountLabel(turns);
 
   String blocked(WorkerImprovementBlockView reason) =>

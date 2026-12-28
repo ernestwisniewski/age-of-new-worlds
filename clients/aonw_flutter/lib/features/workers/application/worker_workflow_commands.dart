@@ -33,6 +33,7 @@ extension WorkerWorkflowCommands on WorkerWorkflow {
           result.player!,
           action.unitId,
           result.automation,
+          result.movement,
         ),
       );
     } on WorkerSessionException catch (error, stackTrace) {
@@ -90,6 +91,7 @@ GameSessionReady _acceptedWorker(
   PlayerMapView player,
   String unitId,
   WorkerAutomationExecutionView? automation,
+  MoveUnitExecutionView? movement,
 ) {
   final synchronized = current.withRecipient(player);
   final worker = synchronized.recipient.controlledUnitById(unitId);
@@ -99,6 +101,8 @@ GameSessionReady _acceptedWorker(
   return synchronized.withInteraction(
     synchronized.interaction.copyWith(
       selected: worker.coordinate,
+      lastMovementExecution: movement,
+      clearMovementError: true,
       worker: WorkerState(
         unitId: unitId,
         loading: true,

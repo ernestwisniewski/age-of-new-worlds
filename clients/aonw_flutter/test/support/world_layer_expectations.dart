@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Keep the widget test and both performance workloads on the same scene.
 void expectGameplayLayers(AonwWorld world) {
-  expect(world.children, hasLength(24));
+  expect(world.children, hasLength(25));
+  expect(world.children, contains(same(world.roadPlanLayer)));
+  expect(world.roadPlanLayer.children, isEmpty);
   final stacks = world.children.whereType<TileMarkerStack>();
   expect(stacks, hasLength(1));
   expect(

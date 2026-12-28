@@ -243,12 +243,15 @@ pub(super) fn decode<R>(
         ClientCommandDto::BuildRoad {
             expected_revision,
             unit_id,
-        } => worker_unit(unit_id, |unit| {
-            apply(PlayerCommand::BuildRoad(BuildRoadCommand::new(
-                expected_revision,
-                unit,
-            )))
-        }),
+            destination,
+        } => {
+            let unit = value::unit_id(unit_id)?;
+            let city = destination.map(value::city_id).transpose()?;
+            Ok(apply(PlayerCommand::BuildRoad(match &city {
+                Some(city) => BuildRoadCommand::to_city(expected_revision, &unit, city),
+                None => BuildRoadCommand::new(expected_revision, &unit),
+            })))
+        }
         ClientCommandDto::AutomateWorker {
             expected_revision,
             unit_id,

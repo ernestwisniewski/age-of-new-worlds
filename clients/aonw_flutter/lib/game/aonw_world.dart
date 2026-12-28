@@ -44,6 +44,7 @@ final class AonwWorld extends World implements FlameSceneSink {
       fogLayer,
       threatOverlayLayer,
       routeReviewLayer,
+      roadPlanLayer,
       routeLayer,
       routeReviewLayer.markers,
       TileMarkerStack([objectiveLayer, artifactLayer, cityLayer]),
@@ -62,6 +63,7 @@ final class AonwWorld extends World implements FlameSceneSink {
   }
 
   final routeReviewLayer = MapRouteReviewLayerComponent();
+  final roadPlanLayer = MapRoadPlanLayer();
   final cityPlanningLayer = MapCityPlanningLayerComponent();
   CityPlanningView? _cityPlanning;
   MapDisplayOptions _displayOptions = const MapDisplayOptions();
@@ -230,6 +232,7 @@ final class AonwWorld extends World implements FlameSceneSink {
   }
 
   void _syncRoute(MapStaticRenderCache cache, MapRenderSnapshot snapshot) {
+    roadPlanLayer.applySnapshot(cache, snapshot);
     final review = snapshot.routeReview;
     if (review != null) {
       routeLayer.clearLayer();
@@ -301,6 +304,7 @@ final class AonwWorld extends World implements FlameSceneSink {
     workerInfrastructureLayer.clearLayer();
     fogLayer.clearLayer();
     cloudLayer.clearLayer();
+    roadPlanLayer.clearLayer();
     routeLayer.clearLayer();
     routeReviewLayer.clearLayer();
     threatOverlayLayer.clearLayer();

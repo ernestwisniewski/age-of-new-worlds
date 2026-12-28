@@ -60,7 +60,10 @@ bool canOpenWorkerActions(GameSessionReady current) {
   }
   final worker = current.interaction.worker;
   final options = worker?.options;
-  if (worker == null || options == null || !options.hasImprovementChoices) {
+  if (worker == null ||
+      worker.previewedRoad != null ||
+      options == null ||
+      !options.hasImprovementChoices) {
     return false;
   }
   return options.isCurrentFor(current.recipient, worker.unitId) &&
@@ -86,3 +89,34 @@ bool _canConfirmImprovement(
 ) =>
     _canPreviewImprovement(current, kind) &&
     current.interaction.worker?.previewedImprovement == kind;
+
+bool _validRoadPlan(
+  GameSessionReady current,
+  WorkerOptionsView options,
+  VisibleUnitView unit,
+  RoadPlanView plan,
+) =>
+    !current.interaction.selectionCommandPending &&
+    !current.interaction.researchFocused &&
+    current.recipient.pendingAction is! PendingWorkerActionSelectionView &&
+    unit.workerJob == null &&
+    plan.path.isNotEmpty &&
+    plan.path.first == unit.coordinate &&
+    current.recipient.controlledCityById(plan.destination) != null &&
+    options.roadPlans.contains(plan);
+
+GameSessionReady _previewRoad(GameSessionReady current, RoadPlanView plan) =>
+    current.withInteraction(
+      current.interaction.copyWith(
+        selected: plan.path.first,
+        moveTargeting: false,
+        clearRoute: true,
+        clearCombat: true,
+        clearAttackTargeting: true,
+        worker: current.interaction.worker!.copyWith(
+          actionsOpen: true,
+          previewedRoad: plan,
+          clearFailure: true,
+        ),
+      ),
+    );

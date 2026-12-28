@@ -32,6 +32,8 @@ pub enum UnitBuildError {
     },
     /// A job has an invalid remaining/total duration.
     InvalidJobDuration,
+    /// A road plan must be a contiguous, simple path from an active worker.
+    InvalidRoadPlan,
     /// Explicit combat hit points must be positive.
     ZeroHitPoints,
 }
@@ -52,6 +54,7 @@ impl core::fmt::Display for UnitBuildError {
                 expected.row()
             ),
             Self::InvalidJobDuration => formatter.write_str("unit job duration is invalid"),
+            Self::InvalidRoadPlan => formatter.write_str("worker road plan is invalid"),
             Self::ZeroHitPoints => formatter.write_str("unit hit points must be positive"),
         }
     }
@@ -274,6 +277,7 @@ impl Unit {
     ) -> Self {
         let mut updated = self.clone();
         updated.queued_path = updated.queued_path.filter(|_| position == self.position);
+        updated.interrupt_displaced_road_plan(position);
         updated.position = position;
         updated.hit_points = hit_points;
         updated.experience_points = experience_points;
@@ -446,6 +450,7 @@ impl UnitBuilder {
             carried_artifact_id: self.carried_artifact_id,
         };
         validate_queued_path_origin(unit.position, unit.queued_path.as_ref())?;
+        worker::validate_road_plan(&unit)?;
         Ok(unit)
     }
 }
@@ -471,18 +476,9 @@ fn validate_queued_path_origin(
 }
 
 fn validate_activity(activity: &UnitActivity) -> Result<(), UnitBuildError> {
-    let worker_duration = activity.worker_job().map(|job| match job {
-        WorkerJob::FieldImprovement {
-            remaining_turns,
-            total_turns,
-            ..
-        }
-        | WorkerJob::RoadConstruction {
-            remaining_turns,
-            total_turns,
-            ..
-        } => (*remaining_turns, *total_turns),
-    });
+    let worker_duration = activity
+        .worker_job()
+        .map(|job| (job.remaining_turns(), job.total_turns()));
     let founding_duration = activity
         .city_founding_job()
         .map(|job| (job.remaining_turns(), job.total_turns()));

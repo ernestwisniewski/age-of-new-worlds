@@ -129,7 +129,15 @@ impl LocalRuntime {
         &mut self,
         command: &WorkerUnitRequest,
     ) -> Result<CommandResult, RuntimeError> {
-        self.dispatch_worker(command, RuntimeWorkerCommandKind::BuildRoad)
+        self.build_road_order(command, None)
+    }
+
+    pub(crate) fn build_road_order(
+        &mut self,
+        command: &WorkerUnitRequest,
+        destination: Option<&aonw_domain::CityId>,
+    ) -> Result<CommandResult, RuntimeError> {
+        self.dispatch_worker(command, RuntimeWorkerCommandKind::BuildRoad(destination))
     }
 
     /// Starts or continues deterministic worker automation.
@@ -458,7 +466,7 @@ impl LocalRuntime {
     fn dispatch_worker(
         &mut self,
         command: &WorkerUnitRequest,
-        kind: RuntimeWorkerCommandKind,
+        kind: RuntimeWorkerCommandKind<'_>,
     ) -> Result<CommandResult, RuntimeError> {
         let result = {
             let session = self.session_mut()?;

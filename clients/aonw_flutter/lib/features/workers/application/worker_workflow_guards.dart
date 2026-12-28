@@ -45,17 +45,55 @@ bool _containsWorkerAction(
   }
   final unit = current.recipient.controlledUnitById(action.unitId);
   if (unit == null) return false;
+  final worker = current.interaction.worker!;
+  if (action is PreviewRoadPlanActionView || action is BuildRoadActionView) {
+    return _roadAction(current, worker, options, unit, action);
+  }
+  if (worker.previewedRoad != null) return false;
+  return _ordinaryWorkerAction(current, options, unit, action);
+}
+
+bool _ordinaryWorkerAction(
+  GameSessionReady current,
+  WorkerOptionsView options,
+  VisibleUnitView unit,
+  WorkerActionView action,
+) {
   return switch (action) {
     ConfirmWorkerImprovementActionView(:final improvement) =>
       _canConfirmImprovement(current, improvement),
     CancelWorkerJobActionView() => unit.workerJob != null,
     AssignWorkerToHexActionView() => options.canAssign,
     CancelWorkerAssignmentActionView() => unit.workerAssignment != null,
-    BuildRoadActionView() => options.canBuildRoad,
+    PreviewRoadPlanActionView() || BuildRoadActionView() => false,
     AutomateWorkerActionView(:final option) => identical(
       options.automation,
       option,
     ),
+  };
+}
+
+bool _roadAction(
+  GameSessionReady current,
+  WorkerState worker,
+  WorkerOptionsView options,
+  VisibleUnitView unit,
+  WorkerActionView action,
+) {
+  if (worker.actionsOpen && worker.previewedRoad == null) return false;
+  return switch (action) {
+    PreviewRoadPlanActionView(:final plan) => _validRoadPlan(
+      current,
+      options,
+      unit,
+      plan,
+    ),
+    BuildRoadActionView(plan: final plan?) =>
+      worker.actionsOpen &&
+          identical(worker.previewedRoad, plan) &&
+          _validRoadPlan(current, options, unit, plan),
+    BuildRoadActionView() => !worker.actionsOpen && options.canBuildRoad,
+    _ => false,
   };
 }
 

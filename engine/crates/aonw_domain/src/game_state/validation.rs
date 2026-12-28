@@ -124,6 +124,14 @@ pub(super) fn unit_position_indices(
     units: &[Unit],
 ) -> Result<Vec<usize>, GameStateBuildError> {
     for unit in units {
+        if let Some(crate::WorkerJob::RoadPlan { path, .. }) = unit.activity().worker_job()
+            && let Some(&position) = path.iter().find(|&&hex| !bounds.contains(hex))
+        {
+            return Err(GameStateBuildError::UnitOutOfBounds {
+                unit_id: unit.id().clone(),
+                position,
+            });
+        }
         if !bounds.contains(unit.position()) {
             return Err(GameStateBuildError::UnitOutOfBounds {
                 unit_id: unit.id().clone(),

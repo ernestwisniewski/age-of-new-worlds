@@ -160,28 +160,59 @@ fn decode_activity(
     path: &str,
     dto: UnitActivityDto,
 ) -> Result<UnitActivity, GameStateMappingError> {
-    let worker_job = dto.worker_job.map(|job| match job {
-        WorkerJobDto::FieldImprovement {
-            target,
-            improvement,
-            remaining_turns,
-            total_turns,
-        } => WorkerJob::FieldImprovement {
-            target: decode_coordinate(target),
-            improvement: decode_improvement(improvement),
-            remaining_turns,
-            total_turns,
-        },
-        WorkerJobDto::RoadConstruction {
-            target,
-            remaining_turns,
-            total_turns,
-        } => WorkerJob::RoadConstruction {
-            target: decode_coordinate(target),
-            remaining_turns,
-            total_turns,
-        },
-    });
+    let worker_job = dto
+        .worker_job
+        .map(|job| {
+            Ok(match job {
+                WorkerJobDto::FieldImprovement {
+                    target,
+                    improvement,
+                    remaining_turns,
+                    total_turns,
+                } => WorkerJob::FieldImprovement {
+                    target: decode_coordinate(target),
+                    improvement: decode_improvement(improvement),
+                    remaining_turns,
+                    total_turns,
+                },
+                WorkerJobDto::RoadPlan {
+                    target,
+                    destination,
+                    path: steps,
+                    remaining_turns,
+                    total_turns,
+                } => {
+                    if steps.is_empty() || steps.len() > MAX_QUEUED_PATH_STEP_COUNT {
+                        return Err(GameStateMappingError::new(
+                            format!("{path}.activity.workerJob.path"),
+                            "invalid road corridor length".to_owned(),
+                        ));
+                    }
+                    WorkerJob::RoadPlan {
+                        target: decode_coordinate(target),
+                        destination: CityId::new(destination).map_err(|error| {
+                            GameStateMappingError::new(
+                                format!("{path}.activity.workerJob.destination"),
+                                error.to_string(),
+                            )
+                        })?,
+                        path: steps.into_iter().map(decode_coordinate).collect(),
+                        remaining_turns,
+                        total_turns,
+                    }
+                }
+                WorkerJobDto::RoadConstruction {
+                    target,
+                    remaining_turns,
+                    total_turns,
+                } => WorkerJob::RoadConstruction {
+                    target: decode_coordinate(target),
+                    remaining_turns,
+                    total_turns,
+                },
+            })
+        })
+        .transpose()?;
     let founding = dto.city_founding_job.map(|job| {
         CityFoundingJob::new(
             decode_coordinate(job.center),
@@ -220,6 +251,19 @@ pub fn encode_unit_activity(activity: &UnitActivity) -> UnitActivityDto {
         } => WorkerJobDto::FieldImprovement {
             target: encode_coordinate(*target),
             improvement: encode_improvement(*improvement),
+            remaining_turns: *remaining_turns,
+            total_turns: *total_turns,
+        },
+        WorkerJob::RoadPlan {
+            target,
+            destination,
+            path,
+            remaining_turns,
+            total_turns,
+        } => WorkerJobDto::RoadPlan {
+            target: encode_coordinate(*target),
+            destination: destination.as_str().to_owned(),
+            path: path.iter().copied().map(encode_coordinate).collect(),
             remaining_turns: *remaining_turns,
             total_turns: *total_turns,
         },

@@ -1,0 +1,177 @@
+use std::cmp::Reverse;
+use std::collections::{BTreeMap, BinaryHeap, VecDeque};
+
+use aonw_domain::{City, HexCoord};
+
+use super::{Board, RoadPlan, Tile};
+use crate::movement::maximum_movement_units;
+
+// Bound a worker-options query independently of the size of user maps.
+const MAX_DESTINATIONS: usize = 32;
+const MAX_TILES: usize = 8192;
+const MAX_PATH: usize = 1200;
+
+// The worker stops at the last missing segment. Walk backwards from a city
+// over existing approaches to find the possible last construction sites.
+// The suffix still appears in the preview but costs no worker turns.
+struct Destination<'a> {
+    city: &'a City,
+    toward_city: BTreeMap<HexCoord, HexCoord>,
+}
+
+impl<'a> Destination<'a> {
+    fn new(board: &mut Board<'_>, city: &'a City) -> Self {
+        let mut toward_city = BTreeMap::new();
+        let mut queue = VecDeque::from([city.center()]);
+        while let Some(next) = queue.pop_front() {
+            if toward_city.len() >= MAX_TILES {
+                break;
+            }
+            for hex in next.neighbors() {
+                if hex == city.center() || toward_city.contains_key(&hex) {
+                    continue;
+                }
+                let Some(tile) = board.tile(hex) else {
+                    continue;
+                };
+                toward_city.insert(hex, next);
+                if matches!(tile, Tile::Built) && hex != board.unit.position() {
+                    queue.push_back(hex);
+                }
+            }
+        }
+        Self { city, toward_city }
+    }
+
+    fn path(&self, visits: &Visits, last: HexCoord) -> Option<Vec<HexCoord>> {
+        let mut next = *self.toward_city.get(&last)?;
+        let mut path = vec![last];
+        let mut previous = last;
+        while let Some(parent) = visits[&previous].1 {
+            path.push(parent);
+            previous = parent;
+        }
+        path.reverse();
+        while next != self.city.center() {
+            if path.len() == MAX_PATH {
+                return None;
+            }
+            path.push(next);
+            next = self.toward_city[&next];
+        }
+        Some(path)
+    }
+}
+
+/// Prefer earlier completion, then less construction and fewer steps.
+#[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd)]
+struct Cost {
+    turns: u32,
+    builds: u32,
+    length: usize,
+}
+
+type Visits = BTreeMap<HexCoord, (Cost, Option<HexCoord>)>;
+
+impl Cost {
+    fn start(tile: Tile, duration: u32) -> Self {
+        let builds = u32::from(matches!(tile, Tile::Build(_)));
+        Self {
+            turns: builds * duration,
+            builds,
+            length: 1,
+        }
+    }
+
+    // The automatic order advances at most one hex at a time. If entry
+    // consumes all movement the worker waits one reset before starting work.
+    fn advance(self, tile: Tile, duration: u32, available: u32) -> Self {
+        let (turns, builds) = match tile {
+            Tile::Built => (1, 0),
+            Tile::Build(entry) => (duration + u32::from(entry >= available), 1),
+        };
+        Self {
+            turns: self.turns + turns,
+            builds: self.builds + builds,
+            length: self.length + 1,
+        }
+    }
+}
+
+pub(super) fn find_plans(board: &mut Board<'_>, cities: &[&City]) -> Vec<RoadPlan> {
+    let start = board.unit.position();
+    let Some(origin) = board.tile(start) else {
+        return Vec::new();
+    };
+    let mut goals = cities
+        .iter()
+        .take(MAX_DESTINATIONS)
+        .map(|city| Destination::new(board, city))
+        .filter(|goal| !goal.toward_city.is_empty())
+        .collect::<Vec<_>>();
+    let rules = board.state.match_lifecycle().identity().match_rules();
+    let duration = board
+        .context
+        .ruleset()
+        .worker()
+        .road_build_turns(rules.game_length().pace_profile());
+    let maximum = maximum_movement_units(
+        board.context.ruleset(),
+        board.unit.kind(),
+        board.unit.carried_artifact_id().is_some(),
+    )
+    .get();
+    let initial = Cost::start(origin, duration);
+    let mut visits = BTreeMap::from([(start, (initial, None))]);
+    let mut queue = BinaryHeap::from([Reverse((initial, start))]);
+    let mut plans = Vec::new();
+    while let Some(Reverse((cost, hex))) = queue.pop() {
+        if visits[&hex].0 != cost {
+            continue;
+        }
+        if matches!(board.tile(hex), Some(Tile::Build(_))) {
+            goals.retain(|goal| {
+                let Some(path) = goal.path(&visits, hex) else {
+                    return true;
+                };
+                if let Some(plan) = board.plan(goal.city.id(), path, cost.turns) {
+                    plans.push(plan);
+                }
+                false
+            });
+        }
+        if goals.is_empty() || visits.len() >= MAX_TILES {
+            break;
+        }
+        if cost.length == MAX_PATH {
+            continue;
+        }
+        let available = if hex == start && matches!(origin, Tile::Built) {
+            board.unit.movement_units().get()
+        } else {
+            maximum
+        };
+        for next in hex.neighbors() {
+            let Some(tile) = board.tile(next) else {
+                continue;
+            };
+            let candidate = cost.advance(tile, duration, available);
+            if visits
+                .get(&next)
+                .is_some_and(|(best, _)| *best <= candidate)
+            {
+                continue;
+            }
+            visits.insert(next, (candidate, Some(hex)));
+            queue.push(Reverse((candidate, next)));
+        }
+    }
+    plans.sort_unstable_by(|a, b| {
+        (a.turns, a.build_hexes.len(), &a.destination).cmp(&(
+            b.turns,
+            b.build_hexes.len(),
+            &b.destination,
+        ))
+    });
+    plans
+}

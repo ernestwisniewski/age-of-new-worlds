@@ -7,7 +7,9 @@ final class _WorkerCommand {
   final String label;
   final IconData icon;
 
-  Key get key => ValueKey(('worker-action', action.runtimeType, label));
+  Key get key => action is PreviewRoadPlanActionView
+      ? const ValueKey('worker-road-plan')
+      : ValueKey(('worker-action', action.runtimeType, label));
 
   bool get canceling =>
       action is CancelWorkerJobActionView ||
@@ -15,6 +17,7 @@ final class _WorkerCommand {
 
   String? caption(AonwLocalizations l10n) => switch (action) {
     BuildRoadActionView() => l10n.selectionAction('road'),
+    PreviewRoadPlanActionView() => l10n.workerRoadPlan,
     AutomateWorkerActionView() => l10n.selectionAction('automate'),
     AssignWorkerToHexActionView() => l10n.selectionAction('assign'),
     _ => null,
@@ -22,6 +25,7 @@ final class _WorkerCommand {
 
   AonwToolbarIconData get toolbarIcon => switch (action) {
     BuildRoadActionView() => AonwToolbarIconData.road,
+    PreviewRoadPlanActionView() => AonwToolbarIconData.route,
     AutomateWorkerActionView() => AonwToolbarIconData.autoWork,
     AssignWorkerToHexActionView() => AonwToolbarIconData.workedHexes,
     _ => AonwToolbarIconData.close,
@@ -29,7 +33,8 @@ final class _WorkerCommand {
 
   Color get toolbarColor => switch (action) {
     AutomateWorkerActionView() => AonwColorTokens.info,
-    BuildRoadActionView() => AonwColorTokens.brand,
+    BuildRoadActionView() ||
+    PreviewRoadPlanActionView() => AonwColorTokens.brand,
     _ => AonwColorTokens.success,
   };
 }
@@ -66,6 +71,15 @@ List<_WorkerCommand> _workerCommands(
         if (options.roadBuildTurns case final turns?) copy.buildTime(turns),
       ].join(' · '),
       Icons.add_road,
+    ),
+  if (unit.workerJob == null && options.roadPlans.isNotEmpty)
+    _WorkerCommand(
+      PreviewRoadPlanActionView(
+        unitId: options.unitId,
+        plan: options.roadPlans.first,
+      ),
+      copy.planRoad,
+      Icons.route_outlined,
     ),
   if (options.automation case final automation?)
     _WorkerCommand(

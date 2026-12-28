@@ -75,6 +75,7 @@ MapActionPaletteView? buildMapActionPaletteView({
     return null;
   }
   if (interaction.worker?.actionsOpen ?? false) {
+    if (interaction.worker?.previewedRoad != null) return null;
     return _buildWorkerPalette(interaction, player, l10n);
   }
   return _buildMovePalette(interaction, player, l10n);

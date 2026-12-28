@@ -4,6 +4,19 @@ import 'package:aonw_engine_client/aonw_engine_client.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('a city road sends only the destination in addition to the worker', () {
+    expect(
+      _request(
+        AonwWorkerRequest.buildRoad(
+          expectedRevision: 8,
+          unitId: 'w1',
+          destination: 'east',
+        ),
+      ),
+      _command('buildRoad', 8, 'w1', {'destination': 'east'}),
+    );
+  });
+
   test('serializes every current worker query and command exactly', () {
     expect(
       _request(AonwWorkerRequest.options(expectedRevision: 8, unitId: 'w1')),
@@ -116,6 +129,104 @@ void main() {
     expect(result.roadBuildTurns, 2);
     expect(result.roadRejectionCode, isNull);
     expect(result.automation!.metrics.legalityEvaluations, 57);
+  });
+
+  test(
+    'city plans are optional and reject ambiguous paths or duplicate cities',
+    () {
+      const start = {'col': 1, 'row': 2};
+      const end = {'col': 2, 'row': 2};
+      const plan = {
+        'destination': 'east',
+        'path': [start, end],
+        'buildHexes': [end],
+        'turns': 5,
+        'gold': 2,
+        'supply': 2,
+      };
+      AonwWorkerOptionsResult read(List<Object?> plans) =>
+          AonwWorkerOptionsResult.fromJson({
+            'type': 'workerOptions',
+            'unitId': 'w1',
+            'stamp': _stamp,
+            'coordinate': start,
+            'improvements': const <Object?>[],
+            'blockedImprovements': const <Object?>[],
+            'canAssign': false,
+            'canBuildRoad': false,
+            'roadBuildTurns': null,
+            'roadRejectionCode': 'road_construction_city',
+            'automation': null,
+            'roadPlans': plans,
+          });
+      final result = read([plan]).roadPlans.single;
+      expect(result.destination, 'east');
+      expect((result.turns, result.gold, result.supply), (5, 2, 2));
+      expect(result.path, hasLength(2));
+      expect(result.buildHexes.single.col, 2);
+      expect(() => result.path.clear(), throwsUnsupportedError);
+      expect(() => read([plan, plan]), throwsFormatException);
+      for (final invalid in [
+        {
+          ...plan,
+          'path': [end],
+        },
+        {
+          ...plan,
+          'path': [start, end, start],
+        },
+        {
+          ...plan,
+          'buildHexes': [end, start],
+        },
+        {...plan, 'buildHexes': <Object?>[]},
+        {...plan, 'turns': 0},
+        {...plan, 'gold': -1},
+        {...plan, 'other': true},
+      ]) {
+        expect(() => read([invalid]), throwsFormatException);
+      }
+    },
+  );
+
+  test('active road jobs preserve the route from the present hex', () {
+    const hex = {'col': 0, 'row': 2};
+    const job = {
+      'type': 'roadConstruction',
+      'target': hex,
+      'remainingTurns': 1,
+      'totalTurns': 3,
+    };
+    final ordinary =
+        AonwWorkerJobView.fromJson(job) as AonwRoadConstructionJobView;
+    expect(ordinary.destination, isNull);
+    expect(ordinary.path, isEmpty);
+    final active =
+        AonwWorkerJobView.fromJson({
+              ...job,
+              'destination': 'east',
+              'path': [hex],
+            })
+            as AonwRoadConstructionJobView;
+    expect(active.destination, 'east');
+    expect(active.path.single.row, 2);
+    for (final invalid in [
+      {...job, 'destination': 'east'},
+      {
+        ...job,
+        'path': [hex],
+      },
+      {...job, 'destination': 'east', 'path': <Object?>[]},
+      {
+        ...job,
+        'destination': 'east',
+        'path': [
+          {'col': 0, 'row': 1},
+        ],
+      },
+    ]) {
+      expect(() => AonwWorkerJobView.fromJson(invalid), throwsFormatException);
+    }
   });
 
   test(

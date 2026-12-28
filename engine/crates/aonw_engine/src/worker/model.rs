@@ -1,4 +1,6 @@
-use aonw_domain::{FieldImprovementKind, HexCoord, Unit, UnitId};
+use aonw_domain::{CityId, FieldImprovementKind, HexCoord, Unit, UnitId};
+
+use super::RoadPlan;
 
 use crate::{CommandRejectionCode, UnitMovementExecution, YieldValue};
 
@@ -32,7 +34,53 @@ macro_rules! unit_command {
 unit_command!(CancelWorkerJobCommand);
 unit_command!(AssignWorkerToHexCommand);
 unit_command!(CancelWorkerAssignmentCommand);
-unit_command!(BuildRoadCommand);
+/// Build one segment here, or follow the approved corridor to a city.
+#[derive(Clone, Copy, Debug)]
+pub struct BuildRoadCommand<'command> {
+    expected_revision: u64,
+    unit_id: &'command UnitId,
+    destination: Option<&'command CityId>,
+}
+
+impl<'command> BuildRoadCommand<'command> {
+    /// Build only at the worker's current position.
+    #[must_use]
+    pub const fn new(expected_revision: u64, unit_id: &'command UnitId) -> Self {
+        Self {
+            expected_revision,
+            unit_id,
+            destination: None,
+        }
+    }
+
+    /// Build along the worker option for this city at the given revision.
+    #[must_use]
+    pub const fn to_city(
+        expected_revision: u64,
+        unit_id: &'command UnitId,
+        destination: &'command CityId,
+    ) -> Self {
+        Self {
+            expected_revision,
+            unit_id,
+            destination: Some(destination),
+        }
+    }
+
+    /// Return the target city, if planning multiple segments.
+    #[must_use]
+    pub const fn destination(self) -> Option<&'command CityId> {
+        self.destination
+    }
+
+    pub(crate) const fn expected_revision(self) -> u64 {
+        self.expected_revision
+    }
+    pub(crate) const fn unit_id(self) -> &'command UnitId {
+        self.unit_id
+    }
+}
+
 unit_command!(AutomateWorkerCommand);
 
 /// Selects and immediately starts one legal improvement.
@@ -328,6 +376,7 @@ pub struct WorkerOptions {
     blocked_improvements: Box<[BlockedWorkerImprovement]>,
     can_assign: bool,
     road: RoadOption,
+    road_plans: Box<[RoadPlan]>,
     automation: Option<WorkerAutomationOption>,
 }
 
@@ -350,6 +399,7 @@ impl WorkerOptions {
             blocked_improvements: blocked_improvements.into_boxed_slice(),
             can_assign,
             road,
+            road_plans: Box::new([]),
             automation,
         }
     }
@@ -376,6 +426,14 @@ impl WorkerOptions {
     #[must_use]
     pub const fn can_assign(&self) -> bool {
         self.can_assign
+    }
+    pub(super) fn with_road_plans(mut self, plans: Vec<RoadPlan>) -> Self {
+        self.road_plans = plans.into_boxed_slice();
+        self
+    }
+    #[must_use]
+    pub const fn road_plans(&self) -> &[RoadPlan] {
+        &self.road_plans
     }
     #[must_use]
     pub const fn can_build_road(&self) -> bool {

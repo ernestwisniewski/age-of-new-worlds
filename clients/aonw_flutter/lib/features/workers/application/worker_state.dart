@@ -24,6 +24,7 @@ final class WorkerState {
     this.loading = false,
     this.actionsOpen = false,
     this.previewedImprovement,
+    this.previewedRoad,
     this.correlationId = 0,
     this.options,
     this.inFlightAction,
@@ -38,6 +39,7 @@ final class WorkerState {
   final bool loading;
   final bool actionsOpen;
   final FieldImprovementKind? previewedImprovement;
+  final RoadPlanView? previewedRoad;
   final int correlationId;
   final WorkerOptionsView? options;
   final WorkerActionView? inFlightAction;
@@ -50,6 +52,7 @@ final class WorkerState {
     bool? loading,
     bool? actionsOpen,
     FieldImprovementKind? previewedImprovement,
+    RoadPlanView? previewedRoad,
     bool clearPreview = false,
     int? correlationId,
     WorkerOptionsView? options,
@@ -63,7 +66,14 @@ final class WorkerState {
     unitId: unitId,
     loading: loading ?? this.loading,
     actionsOpen: actionsOpen ?? this.actionsOpen,
-    previewedImprovement: clearPreview
+    previewedRoad:
+        clearPreview ||
+            previewedImprovement != null ||
+            actionsOpen == false ||
+            clearOptions
+        ? null
+        : previewedRoad ?? this.previewedRoad,
+    previewedImprovement: clearPreview || previewedRoad != null
         ? null
         : previewedImprovement ?? this.previewedImprovement,
     correlationId: correlationId ?? this.correlationId,

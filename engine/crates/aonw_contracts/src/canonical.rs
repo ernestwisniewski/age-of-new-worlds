@@ -162,6 +162,13 @@ pub enum WorkerJobDto {
         remaining_turns: u32,
         total_turns: u32,
     },
+    RoadPlan {
+        target: CoordinateDto,
+        destination: String,
+        path: Vec<CoordinateDto>,
+        remaining_turns: u32,
+        total_turns: u32,
+    },
     RoadConstruction {
         target: CoordinateDto,
         remaining_turns: u32,

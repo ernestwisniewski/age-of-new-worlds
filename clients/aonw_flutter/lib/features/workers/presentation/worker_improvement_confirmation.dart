@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/widgets/aonw_map_decision.dart';
+import '../../../l10n/l10n.dart';
 import '../application/worker_state.dart';
 import '../read_model/worker_view.dart';
 import 'worker_copy.dart';
@@ -23,11 +24,44 @@ final class WorkerImprovementConfirmation extends StatelessWidget {
   final bool readOnly;
   final Widget? mapCancel;
 
+  Widget _confirmRoad(BuildContext context, RoadPlanView plan) {
+    final options = state.options;
+    if (!state.actionsOpen ||
+        options == null ||
+        options.unitId != state.unitId ||
+        !options.roadPlans.contains(plan)) {
+      return mapCancel ?? const SizedBox.shrink();
+    }
+    final l10n = context.aonwL10n;
+    final confirm = AonwMapDecision.confirmButton(
+      key: const ValueKey('worker-road-confirm'),
+      label: l10n.workerRoadConfirm,
+      description:
+          '${l10n.workerRoadConfirm} · ${plan.destinationName} · ${l10n.turnCountLabel(plan.turns)}',
+      onPressed: _acceptsInput
+          ? () => onAction(
+              BuildRoadActionView(unitId: options.unitId, plan: plan),
+            )
+          : null,
+    );
+    final cancel = mapCancel;
+    return cancel == null
+        ? confirm
+        : AonwMapDecision(cancel: cancel, confirm: confirm);
+  }
+
   bool get _acceptsInput =>
       enabled && !readOnly && !state.loading && !state.commandPending;
 
   @override
   Widget build(BuildContext context) {
+    if (state.previewedRoad case final plan?) {
+      return _confirmRoad(context, plan);
+    }
+    return _confirmImprovement(context);
+  }
+
+  Widget _confirmImprovement(BuildContext context) {
     final options = state.options;
     final kind = state.previewedImprovement;
     final selected = options?.improvements

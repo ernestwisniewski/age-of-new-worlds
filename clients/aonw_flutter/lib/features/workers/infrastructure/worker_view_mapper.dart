@@ -1,11 +1,22 @@
 import 'package:aonw_engine_client/aonw_engine_client.dart';
 
 import '../../cities/read_model/city_view.dart';
+import '../../map/infrastructure/movement_view_mapper.dart';
 import '../../map/read_model/map_view.dart';
+import '../../map/read_model/movement_view.dart';
+import '../../map/read_model/odd_q_neighbors.dart';
 import '../../map/read_model/pending_action_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../../map/read_model/research_map_appearance.dart';
 import '../read_model/worker_view.dart';
+
+part 'worker_road_mapper.dart';
+
+typedef WorkerCommandProjection = ({
+  WorkerRejectionCodeView? rejection,
+  WorkerAutomationExecutionView? automation,
+  MoveUnitExecutionView? movement,
+});
 
 final class WorkerViewMapper {
   const WorkerViewMapper();
@@ -14,6 +25,7 @@ final class WorkerViewMapper {
     AonwWorkerOptionsResult wire, {
     required MapView map,
     required VisibleUnitView worker,
+    PlayerMapView? recipient,
     required int expectedRevision,
   }) {
     _validateStamp(wire.stamp, map: map, revision: expectedRevision);
@@ -37,6 +49,9 @@ final class WorkerViewMapper {
       canAssign: wire.canAssign,
       canBuildRoad: wire.canBuildRoad,
       roadBuildTurns: wire.roadBuildTurns,
+      roadPlans: _roadPlans(wire, map, recipient),
+      activeRoadCity: _activeRoadCity(worker, recipient),
+      showRoadHint: _showRoadHint(worker, recipient, wire),
       roadRejectionCode: _rejections[wire.roadRejectionCode],
       automation: wire.automation == null
           ? null
@@ -53,6 +68,10 @@ final class WorkerViewMapper {
       totalTurns: wire.totalTurns,
     ),
     AonwRoadConstructionJobView() => RoadConstructionJobView(
+      destination: wire.destination,
+      path: wire.destination == null
+          ? const []
+          : _roadPath(wire.path, map, _coordinate(wire.target, map)),
       target: _coordinate(wire.target, map),
       remainingTurns: _remainingTurns(wire),
       totalTurns: wire.totalTurns,
@@ -81,11 +100,7 @@ final class WorkerViewMapper {
     },
   );
 
-  ({
-    WorkerRejectionCodeView? rejection,
-    WorkerAutomationExecutionView? automation,
-  })
-  command(
+  WorkerCommandProjection command(
     AonwCommandResult wire, {
     required MapView map,
     required WorkerActionView action,
@@ -103,44 +118,58 @@ final class WorkerViewMapper {
     }
     final evidence = wire.evidence;
     if (action case final AutomateWorkerActionView automationAction) {
-      if (evidence is! AonwWorkerAutomationEvidence ||
-          evidence.unitId != action.unitId) {
-        throw const FormatException('Worker automation evidence is missing.');
-      }
-      final option = _automationOption(evidence.option, map);
-      if (!_sameAutomation(option, automationAction.option)) {
-        throw const FormatException(
-          'Worker automation evidence mismatches option.',
-        );
-      }
-      final movement = evidence.movement;
-      if (movement != null && movement.unitId != action.unitId) {
-        throw const FormatException(
-          'Worker automation movement mismatches unit.',
-        );
-      }
-      return (
-        rejection: null,
-        automation: WorkerAutomationExecutionView(
-          option: option,
-          moved: movement != null,
-        ),
+      return _automationResult(evidence, automationAction, map);
+    }
+    if (action case BuildRoadActionView(plan: final plan?)) {
+      final movement = _roadStep(
+        plan,
+        wire,
+        map,
+        action.unitId,
+        expectedRevision,
+        currentRevision,
       );
+      return (rejection: null, automation: null, movement: movement);
     }
     if (evidence != null) {
       throw const FormatException(
         'Worker command contains unrelated evidence.',
       );
     }
-    return (rejection: null, automation: null);
+    return (rejection: null, automation: null, movement: null);
   }
 }
 
-({
-  WorkerRejectionCodeView? rejection,
-  WorkerAutomationExecutionView? automation,
-})
-_rejected(AonwCommandResult wire) {
+WorkerCommandProjection _automationResult(
+  AonwClientEvidence? evidence,
+  AutomateWorkerActionView action,
+  MapView map,
+) {
+  if (evidence is! AonwWorkerAutomationEvidence ||
+      evidence.unitId != action.unitId) {
+    throw const FormatException('Worker automation evidence is missing.');
+  }
+  final option = _automationOption(evidence.option, map);
+  if (!_sameAutomation(option, action.option)) {
+    throw const FormatException(
+      'Worker automation evidence mismatches option.',
+    );
+  }
+  final movement = evidence.movement;
+  if (movement != null && movement.unitId != action.unitId) {
+    throw const FormatException('Worker automation movement mismatches unit.');
+  }
+  return (
+    rejection: null,
+    movement: null,
+    automation: WorkerAutomationExecutionView(
+      option: option,
+      moved: movement != null,
+    ),
+  );
+}
+
+WorkerCommandProjection _rejected(AonwCommandResult wire) {
   if (wire.rejection == null ||
       wire.events.isNotEmpty ||
       wire.evidence != null) {
@@ -150,7 +179,7 @@ _rejected(AonwCommandResult wire) {
   if (rejection == null) {
     throw const FormatException('Unrelated worker rejection code.');
   }
-  return (rejection: rejection, automation: null);
+  return (rejection: rejection, automation: null, movement: null);
 }
 
 void _validateChoices(AonwWorkerOptionsResult wire) {

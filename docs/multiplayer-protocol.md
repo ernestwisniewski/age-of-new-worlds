@@ -96,9 +96,9 @@ a private view from another player's history.
 
 | Boundary | Contract |
 | --- | --- |
-| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 56 |
-| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 20 |
-| Stored state and replay | [Schema 3 and behavior 8](engine-persistence.md#behavior-8) |
+| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 57 |
+| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 21 |
+| Stored state and replay | [Schema 3 and behavior 9](engine-persistence.md#behavior-9) |
 
 Both native adapters require an exact version match. Serverpod forwards
 query JSON without negotiating the client API. Coordinate client, SDK,
@@ -111,8 +111,8 @@ current fingerprint for a missing value. Lobby activation also checks the
 checkpoint. Stored snapshots and command receipts can be returned without
 executing new rules.
 
-Behavior 8 changes city income and unit supply. There is no automatic
-migration from behavior 7. Finish or archive older matches on their
+Behavior 9 introduces multi-turn road orders. There is no automatic
+migration from behavior 8. Finish or archive older matches on their
 original server build before upgrading.
 
 ## Player snapshots and patches
@@ -242,6 +242,20 @@ unit's activities, `pendingAction` and `cityFoundingDraft`. The client chooses
 which order to emphasize under [ADR 0015](adr/0015-unit-order-priority.md).
 
 ## Empire and worker queries
+
+Client API 57 and server host API 21 add [road planning](game-design/road-network.md#planning-a-road).
+
+- When routes are available, `workerOptions.roadPlans` contains one
+  proposal per destination. Each lists `destination`, `path`, `buildHexes`,
+  estimated `turns`, extra `gold` per turn and `supply` before the map limit.
+  The path starts at the worker and ends next to the destination city.
+  The field is absent when there are no proposals.
+- Send `buildRoad` with the worker, expected revision and `destination`
+  city ID. Rust recomputes the plan and checks eligibility at that
+  revision. Omit `destination` for the single-tile command.
+- Only the owner receives `destination` and the remaining `path` on an
+  active `roadConstruction` job. Completed roads remain if work stops.
+  Resuming after an interruption requires a fresh command.
 
 Client API 55 and server host API 19 extend two read-only queries. The
 save and replay formats stay the same.

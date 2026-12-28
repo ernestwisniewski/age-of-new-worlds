@@ -31,11 +31,11 @@ pub struct WorkerUnitRequest {
 }
 
 #[derive(Clone, Copy, Debug)]
-pub(crate) enum RuntimeWorkerCommandKind {
+pub(crate) enum RuntimeWorkerCommandKind<'a> {
     CancelJob,
     Assign,
     CancelAssignment,
-    BuildRoad,
+    BuildRoad(Option<&'a aonw_domain::CityId>),
     Automate,
 }
 
@@ -89,7 +89,7 @@ pub(crate) fn dispatch_confirm_worker_improvement(
 pub(crate) fn dispatch_worker_unit(
     session: &mut Session,
     command: &WorkerUnitRequest,
-    kind: RuntimeWorkerCommandKind,
+    kind: RuntimeWorkerCommandKind<'_>,
 ) -> Result<CommandResult, RuntimeError> {
     let expected_revision = command.expected_revision;
     let unit_id = command.unit_id.as_str().to_owned();
@@ -124,11 +124,15 @@ pub(crate) fn dispatch_worker_unit(
                 unit_id,
             },
         ),
-        RuntimeWorkerCommandKind::BuildRoad => (
-            PlayerCommand::BuildRoad(BuildRoadCommand::new(expected_revision, &command.unit_id)),
+        RuntimeWorkerCommandKind::BuildRoad(destination) => (
+            PlayerCommand::BuildRoad(match destination {
+                Some(city) => BuildRoadCommand::to_city(expected_revision, &command.unit_id, city),
+                None => BuildRoadCommand::new(expected_revision, &command.unit_id),
+            }),
             ReplayCommandDto::BuildRoad {
                 expected_revision,
                 unit_id,
+                destination: destination.map(|city| city.as_str().to_owned()),
             },
         ),
         RuntimeWorkerCommandKind::Automate => (

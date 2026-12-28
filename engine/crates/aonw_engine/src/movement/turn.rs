@@ -1,3 +1,5 @@
+mod worker_orders;
+
 use std::collections::BTreeSet;
 
 use aonw_content::{MapDefinition, RulesetDefinition};
@@ -49,7 +51,14 @@ pub(crate) fn advance_turn_movement(
     let mut workspace = MovementSearchWorkspace::default();
     let mut finished_auto_explore_unit_ids = Vec::new();
     let mut interaction = state.interaction().clone().expire_turn_skip_for(&scope);
-    advance_worker_automation(state, map, ruleset, &scope, &mut progress, &mut interaction)?;
+    worker_orders::advance_worker_automation(
+        state,
+        map,
+        ruleset,
+        &scope,
+        &mut progress,
+        &mut interaction,
+    )?;
     for index in 0..progress.units.len() {
         let scout = progress.units[index].clone();
         if !scope.contains(scout.owner_player_id())
@@ -129,88 +138,6 @@ pub(crate) fn advance_turn_movement(
         invalidated_order_unit_ids: progress.invalidated_order_unit_ids,
         finished_auto_explore_unit_ids,
     })
-}
-
-fn advance_worker_automation(
-    state: &GameState,
-    map: &MapDefinition,
-    ruleset: &RulesetDefinition,
-    scope: &BTreeSet<PlayerId>,
-    progress: &mut MovementProgress,
-    interaction: &mut InteractionState,
-) -> Result<(), crate::CommandRejectionCode> {
-    let worker_ids = progress
-        .units
-        .iter()
-        .filter(|unit| {
-            scope.contains(unit.owner_player_id())
-                && unit.kind() == UnitKind::Worker
-                && unit.posture() == UnitPosture::AutoWorking
-        })
-        .map(|unit| unit.id().clone())
-        .collect::<Vec<_>>();
-    if worker_ids.is_empty() {
-        return Ok(());
-    }
-    let mut temporary = state
-        .clone()
-        .into_after_worker(
-            state.revision(),
-            core::mem::take(&mut progress.units),
-            state.infrastructure().clone(),
-            core::mem::take(interaction),
-            core::mem::take(&mut progress.fog),
-            core::mem::take(&mut progress.diplomacy),
-        )
-        .map_err(|_| crate::CommandRejectionCode::InvalidUnit)?;
-    for worker_id in worker_ids {
-        let current = temporary
-            .unit(&worker_id)
-            .cloned()
-            .ok_or(crate::CommandRejectionCode::WorkerNotFound)?;
-        let context = EngineContext::canonical(current.owner_player_id(), map, ruleset);
-        let command = crate::AutomateWorkerCommand::new(state.revision().get(), &worker_id);
-        let mutation = crate::worker::apply_automation(&temporary, context, command);
-        let Ok(crate::worker::WorkerMutation::Update(update)) = mutation else {
-            let replacement = current.after_worker_automation_finished();
-            let next_interaction = temporary.interaction().clone().without_unit(&worker_id);
-            temporary = temporary
-                .into_after_unit_action(state.revision(), replacement, next_interaction, None)
-                .map_err(|_| crate::CommandRejectionCode::InvalidUnit)?;
-            continue;
-        };
-        let crate::worker::WorkerUpdate {
-            units,
-            infrastructure,
-            interaction: next_interaction,
-            fog_of_war,
-            diplomacy,
-            events,
-            evidence,
-            ..
-        } = *update;
-        progress.events.extend(events);
-        if let Some(crate::ExecutionEvidence::WorkerAutomation(execution)) = evidence
-            && let Some(movement) = execution.movement().cloned()
-        {
-            progress.executions.push(movement);
-        }
-        temporary = temporary
-            .into_after_worker(
-                state.revision(),
-                units,
-                infrastructure,
-                next_interaction,
-                fog_of_war,
-                diplomacy,
-            )
-            .map_err(|_| crate::CommandRejectionCode::InvalidUnit)?;
-    }
-    progress.units = temporary.units().to_vec();
-    progress.fog = temporary.fog_of_war().clone();
-    progress.diplomacy = temporary.diplomacy().clone();
-    *interaction = temporary.interaction().clone();
-    Ok(())
 }
 
 fn reset_and_advance_orders(

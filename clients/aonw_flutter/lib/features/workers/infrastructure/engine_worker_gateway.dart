@@ -40,6 +40,7 @@ final class EngineWorkerGateway {
         result,
         map: context.map,
         worker: worker,
+        recipient: context.player,
         expectedRevision: expectedRevision,
       );
     } on WorkerSessionException {
@@ -77,6 +78,7 @@ final class EngineWorkerGateway {
           ? WorkerCommandResultView.accepted(
               player: player,
               automation: mapped.automation,
+              movement: mapped.movement,
             )
           : WorkerCommandResultView.rejected(rejectionCode: mapped.rejection!);
     } on WorkerSessionException {
@@ -111,10 +113,15 @@ AonwClientRequest _request(WorkerActionView action, int expectedRevision) =>
           expectedRevision: expectedRevision,
           unitId: unitId,
         ),
-      BuildRoadActionView(:final unitId) => AonwWorkerRequest.buildRoad(
-        expectedRevision: expectedRevision,
-        unitId: unitId,
+      PreviewRoadPlanActionView() => throw const FormatException(
+        'Road preview is local.',
       ),
+      BuildRoadActionView(:final unitId, :final plan) =>
+        AonwWorkerRequest.buildRoad(
+          destination: plan?.destination,
+          expectedRevision: expectedRevision,
+          unitId: unitId,
+        ),
       AutomateWorkerActionView(:final unitId) => AonwWorkerRequest.automate(
         expectedRevision: expectedRevision,
         unitId: unitId,

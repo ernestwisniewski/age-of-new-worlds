@@ -19,6 +19,8 @@ use aonw_testkit::{CanonicalFixture, CanonicalFixtureLoader};
 mod cancellation;
 #[path = "player_command_parity/command_shapes.rs"]
 mod command_shapes;
+#[path = "player_command_parity/road_plan.rs"]
+mod road_plan;
 
 use command_shapes::command_shapes;
 

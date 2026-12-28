@@ -199,17 +199,44 @@ final class AonwRoadConstructionJobView extends AonwWorkerJobView {
     required super.target,
     required super.remainingTurns,
     required super.totalTurns,
+    this.destination,
+    this.path = const [],
   });
 
+  final String? destination;
+  final List<AonwCoordinate> path;
+
   factory AonwRoadConstructionJobView.fromJson(Map<String, Object?> value) {
-    requireKeys(value, const {
+    final planned = value.containsKey('destination');
+    requireKeys(value, {
+      if (planned) ...['destination', 'path'],
       'type',
       'target',
       'remainingTurns',
       'totalTurns',
     }, 'road construction worker job');
+    final target = AonwCoordinate.fromJson(value['target']);
+    final destination = planned
+        ? readString(value['destination'], 'road destination')
+        : null;
+    final path = planned
+        ? readList(
+            value['path'],
+            'remaining road',
+            (item, _) => AonwCoordinate.fromJson(item),
+          )
+        : const <AonwCoordinate>[];
+    if (destination != null &&
+        (destination.trim().isEmpty ||
+            path.isEmpty ||
+            path.first.col != target.col ||
+            path.first.row != target.row)) {
+      throw const FormatException('Inconsistent remaining road path.');
+    }
     return AonwRoadConstructionJobView(
-      target: AonwCoordinate.fromJson(value['target']),
+      target: target,
+      destination: destination,
+      path: path,
       remainingTurns: readUnsigned(value['remainingTurns'], 'remaining turns'),
       totalTurns: readUnsigned(value['totalTurns'], 'total turns'),
     );

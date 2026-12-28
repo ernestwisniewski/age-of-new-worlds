@@ -10,6 +10,127 @@ import '../../../support/map_test_fixture.dart';
 void main() {
   const mapper = WorkerViewMapper();
 
+  test('binds a road preview to its known city and to the worker origin', () {
+    final unit = testVisibleUnit(kind: VisibleUnitKind.worker);
+    const start = AonwCoordinate(col: 0, row: 0);
+    const next = AonwCoordinate(col: 1, row: 0);
+    WorkerOptionsView options({bool owned = true, AonwCoordinate step = next}) {
+      final player = testMapScene(
+        units: [unit],
+        cities: [
+          testCityView(
+            id: 'target',
+            name: 'Roma',
+            center: (col: 2, row: 0),
+            ownerPlayerId: owned ? unit.ownerPlayerId : 'someone-else',
+            owned: owned,
+          ),
+        ],
+      ).player;
+      return mapper.options(
+        AonwWorkerOptionsResult(
+          stamp: _stamp(),
+          unitId: unit.id,
+          coordinate: start,
+          improvements: const [],
+          blockedImprovements: const [],
+          canAssign: false,
+          canBuildRoad: false,
+          roadBuildTurns: null,
+          roadRejectionCode: null,
+          automation: null,
+          roadPlans: [
+            AonwRoadPlan(
+              destination: 'target',
+              path: [start, step],
+              buildHexes: [step],
+              turns: 2,
+              gold: 3,
+              supply: 4,
+            ),
+          ],
+        ),
+        map: testMapScene().map,
+        recipient: player,
+        worker: unit,
+        expectedRevision: 0,
+      );
+    }
+
+    final plan = options().roadPlans.single;
+    expect(plan.destinationName, 'Roma');
+    expect((plan.turns, plan.gold, plan.supply), (2, 3, 4));
+    expect(plan.path, [(col: 0, row: 0), (col: 1, row: 0)]);
+    expect(() => options(owned: false), throwsFormatException);
+    expect(
+      () => options(step: const AonwCoordinate(col: 2, row: 1)),
+      throwsFormatException,
+    );
+    expect(
+      () => options(step: const AonwCoordinate(col: -1, row: 0)),
+      throwsFormatException,
+    );
+    final job =
+        mapper.job(
+              const AonwRoadConstructionJobView(
+                target: next,
+                remainingTurns: 1,
+                totalTurns: 2,
+                destination: 'target',
+                path: [next],
+              ),
+              testMapScene().map,
+            )
+            as RoadConstructionJobView;
+    expect(job.destination, plan.destination);
+    expect(job.path, plan.buildHexes);
+  });
+
+  test('accepts only the first authorized road step on dispatch', () {
+    const start = AonwCoordinate(col: 0, row: 0);
+    const next = AonwCoordinate(col: 1, row: 0);
+    const id = 'preview-commander';
+    final plan = RoadPlanView(
+      destination: 'east',
+      destinationName: 'East',
+      path: const [(col: 0, row: 0), (col: 1, row: 0)],
+      buildHexes: const [(col: 1, row: 0)],
+      turns: 2,
+      gold: 2,
+      supply: 2,
+    );
+    WorkerCommandProjection command(AonwCoordinate to, {String actor = id}) =>
+        mapper.command(
+          AonwCommandResult(
+            stamp: _stamp(revision: 1),
+            outcome: const AonwCommandAccepted(),
+            events: [AonwUnitMovedEvent(unitId: actor, from: start, to: to)],
+            evidence: AonwUnitMovementEvidence(
+              unitId: actor,
+              from: start,
+              steps: [
+                AonwMovementStep(
+                  coordinate: to,
+                  enterCostUnits: 2,
+                  cumulativeCostUnits: 2,
+                ),
+              ],
+            ),
+            viewPatch: _patch(toRevision: 1),
+          ),
+          map: testMapScene().map,
+          action: BuildRoadActionView(unitId: id, plan: plan),
+          expectedRevision: 0,
+          currentRevision: 0,
+        );
+    expect(command(next).movement!.events.single.to, plan.path.last);
+    expect(() => command(next, actor: 'foreign'), throwsFormatException);
+    expect(
+      () => command(const AonwCoordinate(col: 1, row: 1)),
+      throwsFormatException,
+    );
+  });
+
   test('maps complete engine-owned options and bounded planner metrics', () {
     final worker = testVisibleUnit(kind: VisibleUnitKind.worker);
     final options = mapper.options(

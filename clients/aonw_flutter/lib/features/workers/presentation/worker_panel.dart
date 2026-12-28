@@ -18,6 +18,7 @@ import 'worker_improvement_confirmation.dart';
 part 'worker_commands.dart';
 part 'worker_improvement_card.dart';
 part 'worker_improvement_selection.dart';
+part 'worker_road_picker.dart';
 
 final class WorkerPanel extends StatelessWidget {
   const WorkerPanel({
@@ -86,7 +87,7 @@ final class WorkerPanel extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: AonwSpacing.sm,
           children: [
-            ..._summary(context, copy),
+            if (state.previewedRoad == null) ..._summary(context, copy),
             if (state.loading || state.options != null) _controls(copy),
             ..._status(context, copy),
           ],
@@ -101,7 +102,19 @@ final class WorkerPanel extends StatelessWidget {
       style: Theme.of(context).textTheme.labelLarge,
     ),
     Text('${copy.text(WorkerText.buildCharges)}: ${unit.workerBuildCharges}'),
+    if (state.options?.activeRoadCity case final name?)
+      Text(
+        context.aonwL10n.workerRoadActive(name),
+        key: const ValueKey('worker-road-active'),
+        style: AonwTextStyles.bodyStrong,
+      ),
     if (unit.workerJob case final job?) _WorkerJobProgress(job: job),
+    if (!readOnly && !state.actionsOpen && state.options?.showRoadHint == true)
+      Text(
+        context.aonwL10n.workerRoadHint,
+        key: const ValueKey('worker-road-hint'),
+        style: AonwTextStyles.body,
+      ),
     if (unit.workerAssignment case final assignment?)
       Text(
         '${copy.text(WorkerText.assigned)}: ${copy.direction(unit.coordinate, assignment)}',
@@ -249,6 +262,21 @@ final class _WorkerActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (state.previewedRoad case final plan? when state.actionsOpen) {
+      return _WorkerRoadPicker(
+        selected: plan,
+        state: state,
+        options: options,
+        enabled: _commandsEnabled,
+        onAction: onAction,
+        onOpenChanged: onOpenChanged,
+        showDecisionActions: showDecisionActions,
+      );
+    }
+    return _ordinaryActions(context);
+  }
+
+  Widget _ordinaryActions(BuildContext context) {
     final copy = WorkerCopy.of(context);
     final buttons = <Widget>[];
     var order = 20.0;

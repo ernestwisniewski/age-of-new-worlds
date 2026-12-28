@@ -389,7 +389,9 @@ fn dispatch_command(runtime: &mut LocalRuntime, command: DecodedCommand) -> Clie
         DecodedCommand::CancelWorkerAssignment(command) => {
             runtime.cancel_worker_assignment(&command)
         }
-        DecodedCommand::BuildRoad(command) => runtime.build_road(&command),
+        DecodedCommand::BuildRoad(command, city) => {
+            runtime.build_road_order(&command, city.as_ref())
+        }
         DecodedCommand::AutomateWorker(command) => runtime.automate_worker(&command),
         DecodedCommand::Attack(command) => runtime.attack_hex(&command),
         DecodedCommand::Move(command) => runtime.dispatch(&command),

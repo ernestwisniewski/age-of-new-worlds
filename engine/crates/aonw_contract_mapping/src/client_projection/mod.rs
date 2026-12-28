@@ -178,6 +178,21 @@ fn worker_job(job: &aonw_domain::WorkerJob) -> WorkerJobViewDto {
             remaining_turns,
             total_turns,
         } => WorkerJobViewDto::RoadConstruction {
+            destination: None,
+            path: vec![],
+            target: coordinate(*target),
+            remaining_turns: *remaining_turns,
+            total_turns: *total_turns,
+        },
+        aonw_domain::WorkerJob::RoadPlan {
+            target,
+            destination,
+            path,
+            remaining_turns,
+            total_turns,
+        } => WorkerJobViewDto::RoadConstruction {
+            destination: Some(destination.as_str().to_owned()),
+            path: path.iter().copied().map(coordinate).collect(),
             target: coordinate(*target),
             remaining_turns: *remaining_turns,
             total_turns: *total_turns,

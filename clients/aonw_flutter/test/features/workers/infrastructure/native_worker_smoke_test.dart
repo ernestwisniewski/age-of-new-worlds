@@ -100,19 +100,94 @@ void main() {
       finalStamp: completed.stamp,
     );
   });
+
+  test(
+    'a city road preview starts and cancels the exact native order',
+    () async {
+      final session = await createAonwEngineSession();
+      if (session == null) fail('The native engine session is unavailable.');
+      addTearDown(session.close);
+      final initial = await _start(
+        session,
+        File('../../content/maps/aonw2_starter/map.json').readAsStringSync(),
+        cities: true,
+      );
+      final player = await _foundCities(session, initial.stamp.revision);
+      final revision = player.stamp.revision;
+      final options = await _options(session, revision);
+      final plan = options.roadPlans.single;
+      expect(
+        plan.destination,
+        player.cities.singleWhere((c) => c.center.col == 5).id,
+      );
+      expect((plan.gold, plan.supply), (2, 2));
+      expect(plan.turns, isPositive);
+      expect(plan.buildHexes, isNotEmpty);
+      expect(
+        (await _snapshot(session)).stamp.stateDigest,
+        player.stamp.stateDigest,
+      );
+      final order = (await session.send(
+        AonwWorkerRequest.buildRoad(
+          expectedRevision: revision,
+          unitId: 'worker',
+          destination: plan.destination,
+        ),
+      )).require<AonwCommandResponse>().result;
+      expect(order.accepted, isTrue, reason: '${order.rejection}');
+      final unit = order.viewPatch.upsertedUnits.singleWhere(
+        (u) => u.id == 'worker',
+      );
+      final job = unit.workerJob as AonwRoadConstructionJobView;
+      expect(job.destination, plan.destination);
+      expect(
+        job.path.map((c) => (c.col, c.row)),
+        plan.path.map((c) => (c.col, c.row)),
+      );
+      final cancel = (await session.send(
+        AonwWorkerRequest.cancelJob(
+          expectedRevision: order.stamp.revision,
+          unitId: 'worker',
+        ),
+      )).require<AonwCommandResponse>().result;
+      expect(cancel.accepted, isTrue);
+      expect(cancel.viewPatch.upsertedUnits.single.workerJob, isNull);
+    },
+  );
+}
+
+Future<AonwPlayerViewSnapshot> _foundCities(
+  AonwEngineSession session,
+  int revision,
+) async {
+  for (final col in [1, 5]) {
+    final result = (await session.send(
+      AonwCityRequest.found(
+        expectedRevision: revision,
+        founderUnitId: 'settler-$col',
+        controlledHexes: [
+          for (final row in [2, 4]) AonwCoordinate(col: col, row: row),
+        ],
+      ),
+    )).require<AonwCommandResponse>().result;
+    expect(result.accepted, isTrue, reason: '${result.rejection}');
+    revision = result.stamp.revision;
+  }
+  return _advance(session, revision);
 }
 
 Future<AonwPlayerViewSnapshot> _start(
   AonwEngineSession session,
-  String mapDocument,
-) async {
+  String mapDocument, {
+  bool cities = false,
+}) async {
   final opened = await session.send(
     AonwClientRequest.startMatch(
       mapDocument: mapDocument,
-      scenarioDocument: _scenarioDocument,
+      scenarioDocument: _scenarioDocument(cities),
       actorPlayerId: 'player-1',
       matchIdentity: _matchIdentity,
-      fogEnabled: true,
+      fogEnabled: !cities,
     ),
   );
   expect(
@@ -142,24 +217,27 @@ Future<AonwPlayerViewSnapshot> _completeRoad(
   var snapshot = current;
   for (var turn = 0; turn <= totalTurns; turn++) {
     if (snapshot.roads.isNotEmpty) return snapshot;
-    final submitted = (await session.send(
-      AonwClientRequest.endTurn(expectedRevision: snapshot.stamp.revision),
-    )).require<AonwCommandResponse>().result;
-    expect(submitted.accepted, isTrue);
-    await session.send(
-      AonwClientRequest.handoffActor(actorPlayerId: 'player-2'),
-    );
-    final foreign = await _snapshot(session);
-    final advanced = (await session.send(
-      AonwClientRequest.endTurn(expectedRevision: foreign.stamp.revision),
-    )).require<AonwCommandResponse>().result;
-    expect(advanced.accepted, isTrue);
-    await session.send(
-      AonwClientRequest.handoffActor(actorPlayerId: 'player-1'),
-    );
-    snapshot = await _snapshot(session);
+    snapshot = await _advance(session, snapshot.stamp.revision);
   }
   fail('Road construction did not finish within engine-owned duration.');
+}
+
+Future<AonwPlayerViewSnapshot> _advance(
+  AonwEngineSession session,
+  int revision,
+) async {
+  final submitted = (await session.send(
+    AonwClientRequest.endTurn(expectedRevision: revision),
+  )).require<AonwCommandResponse>().result;
+  expect(submitted.accepted, isTrue);
+  await session.send(AonwClientRequest.handoffActor(actorPlayerId: 'player-2'));
+  final foreign = await _snapshot(session);
+  final advanced = (await session.send(
+    AonwClientRequest.endTurn(expectedRevision: foreign.stamp.revision),
+  )).require<AonwCommandResponse>().result;
+  expect(advanced.accepted, isTrue);
+  await session.send(AonwClientRequest.handoffActor(actorPlayerId: 'player-1'));
+  return _snapshot(session);
 }
 
 Future<void> _assertMidSave(
@@ -228,7 +306,7 @@ Future<AonwPlayerViewSnapshot> _snapshot(AonwEngineSession session) async =>
       AonwClientRequest.snapshot(),
     )).require<AonwSnapshotResponse>().snapshot;
 
-final _scenarioDocument = jsonEncode(const {
+String _scenarioDocument(bool cities) => jsonEncode({
   'schemaVersion': 1,
   'scenarioId': 'flutter-worker-smoke',
   'mapId': 'aonw2_starter',
@@ -239,9 +317,19 @@ final _scenarioDocument = jsonEncode(const {
       'ownerPlayerId': 'player-1',
       'kind': 'worker',
       'name': 'Worker',
-      'col': 1,
-      'row': 1,
+      'col': cities ? 2 : 1,
+      'row': cities ? 3 : 1,
     },
+    if (cities)
+      for (final col in [1, 5])
+        {
+          'id': 'settler-$col',
+          'ownerPlayerId': 'player-1',
+          'kind': 'settler',
+          'name': 'Settler $col',
+          'col': col,
+          'row': 3,
+        },
     {
       'id': 'observer',
       'ownerPlayerId': 'player-2',

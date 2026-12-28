@@ -193,7 +193,9 @@ fn dispatch_replay(
         ReplayRuntimeCommand::CancelWorkerAssignment(value) => {
             runtime.cancel_worker_assignment(&value)
         }
-        ReplayRuntimeCommand::BuildRoad(value) => runtime.build_road(&value),
+        ReplayRuntimeCommand::BuildRoad(value, city) => {
+            runtime.build_road_order(&value, city.as_ref())
+        }
         ReplayRuntimeCommand::AutomateWorker(value) => runtime.automate_worker(&value),
         ReplayRuntimeCommand::Attack(value) => runtime.attack_hex(&value),
         ReplayRuntimeCommand::Move(value) => runtime.dispatch(&value),

@@ -316,10 +316,13 @@ pub enum ClientCommandDto {
         expected_revision: u64,
         unit_id: String,
     },
-    /// Starts road construction at the worker coordinate.
+    /// Starts a single road or confirms a preview to an owned city.
     BuildRoad {
         expected_revision: u64,
         unit_id: String,
+        /// Omit for a single segment. The engine resolves the route at this revision.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        destination: Option<String>,
     },
     /// Starts or continues deterministic worker automation.
     AutomateWorker {

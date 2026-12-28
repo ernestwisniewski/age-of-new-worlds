@@ -1856,6 +1856,33 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String get workerRoadPlan => 'Weg naar een stad plannen';
+
+  @override
+  String get workerRoadChoose => 'Kies een bestemming';
+
+  @override
+  String get workerRoadConfirm => 'Bouw starten';
+
+  @override
+  String workerRoadSegments(int count) {
+    return 'Nieuwe wegdelen · $count';
+  }
+
+  @override
+  String get workerRoadSafety =>
+      'De arbeider stopt bij gevaar. De bevoorrading wordt getoond voordat de kaartlimiet wordt toegepast.';
+
+  @override
+  String workerRoadActive(String city) {
+    return 'Weg naar $city';
+  }
+
+  @override
+  String get workerRoadHint =>
+      'Begin in of naast je stad of op een aangesloten weg. Verken een veilige route naar een andere stad.';
+
+  @override
   String workerFailure(String code) {
     String _temp0 = intl.Intl.selectLogic(code, {
       'requestFailed': 'Het werkerverzoek kon niet worden voltooid.',

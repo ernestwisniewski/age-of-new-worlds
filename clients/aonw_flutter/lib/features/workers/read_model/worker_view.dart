@@ -80,6 +80,33 @@ final class WorkerAutomationOptionView {
   final WorkerAutomationMetricsView metrics;
 }
 
+final class RoadPlanView {
+  RoadPlanView({
+    required this.destination,
+    required this.destinationName,
+    required List<MapHexCoordinate> path,
+    required List<MapHexCoordinate> buildHexes,
+    required this.turns,
+    required this.gold,
+    required this.supply,
+  }) : path = List.unmodifiable(path),
+       buildHexes = List.unmodifiable(buildHexes) {
+    if (path.isEmpty || buildHexes.isEmpty) {
+      throw const FormatException(
+        'Road plans need a path and construction sites.',
+      );
+    }
+  }
+
+  final String destination;
+  final String destinationName;
+  final List<MapHexCoordinate> path;
+  final List<MapHexCoordinate> buildHexes;
+  final int turns;
+  final int gold;
+  final int supply;
+}
+
 final class WorkerOptionsView {
   WorkerOptionsView({
     required this.stamp,
@@ -91,8 +118,12 @@ final class WorkerOptionsView {
     required this.canBuildRoad,
     this.roadBuildTurns,
     this.roadRejectionCode,
+    List<RoadPlanView> roadPlans = const [],
+    this.activeRoadCity,
+    this.showRoadHint = false,
     required this.automation,
-  }) : improvements = List.unmodifiable(improvements),
+  }) : roadPlans = List.unmodifiable(roadPlans),
+       improvements = List.unmodifiable(improvements),
        blockedImprovements = List.unmodifiable(blockedImprovements);
 
   final SessionStampView stamp;
@@ -104,6 +135,9 @@ final class WorkerOptionsView {
       improvements.isNotEmpty || blockedImprovements.isNotEmpty;
   final bool canAssign;
   final bool canBuildRoad;
+  final List<RoadPlanView> roadPlans;
+  final String? activeRoadCity;
+  final bool showRoadHint;
   final int? roadBuildTurns;
   final WorkerRejectionCodeView? roadRejectionCode;
   final WorkerAutomationOptionView? automation;
@@ -122,7 +156,11 @@ final class WorkerOptionsView {
   }
 
   bool get isEmpty =>
-      improvements.isEmpty && !canAssign && !canBuildRoad && automation == null;
+      improvements.isEmpty &&
+      !canAssign &&
+      !canBuildRoad &&
+      roadPlans.isEmpty &&
+      automation == null;
 }
 
 sealed class WorkerJobView {
@@ -153,7 +191,12 @@ final class RoadConstructionJobView extends WorkerJobView {
     required super.target,
     required super.remainingTurns,
     required super.totalTurns,
+    this.destination,
+    this.path = const [],
   });
+
+  final String? destination;
+  final List<MapHexCoordinate> path;
 }
 
 enum TransportConditionView { operational, pillaged }
@@ -211,8 +254,17 @@ final class CancelWorkerAssignmentActionView extends WorkerActionView {
   const CancelWorkerAssignmentActionView({required super.unitId});
 }
 
+/// Local-only selection. This action never goes to the engine.
+final class PreviewRoadPlanActionView extends WorkerActionView {
+  const PreviewRoadPlanActionView({required super.unitId, required this.plan});
+
+  final RoadPlanView plan;
+}
+
 final class BuildRoadActionView extends WorkerActionView {
-  const BuildRoadActionView({required super.unitId});
+  const BuildRoadActionView({required super.unitId, this.plan});
+
+  final RoadPlanView? plan;
 }
 
 final class AutomateWorkerActionView extends WorkerActionView {

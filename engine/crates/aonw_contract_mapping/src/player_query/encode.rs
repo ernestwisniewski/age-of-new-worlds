@@ -246,6 +246,18 @@ pub fn encode_worker_options(stamp: SessionStamp, options: &WorkerOptions) -> Cl
         blocked_improvements,
         can_assign: options.can_assign(),
         can_build_road: options.can_build_road(),
+        road_plans: options
+            .road_plans()
+            .iter()
+            .map(|plan| aonw_contracts::client::RoadPlanDto {
+                destination: plan.destination.as_str().to_owned(),
+                path: plan.path.iter().copied().map(coordinate).collect(),
+                build_hexes: plan.build_hexes.iter().copied().map(coordinate).collect(),
+                turns: plan.turns,
+                gold: plan.gold,
+                supply: plan.supply,
+            })
+            .collect(),
         road_build_turns: options.road_build_turns(),
         road_rejection_code: options
             .road_rejection_code()

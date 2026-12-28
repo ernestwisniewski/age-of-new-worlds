@@ -64,6 +64,7 @@ import '../map_feedback_labels.dart';
 import '../map_hex_selection_palette_view.dart';
 import '../map_presentation_controller.dart';
 import '../map_render_snapshot.dart';
+import '../map_road_plan.dart';
 import '../map_route_review.dart';
 import '../map_target_feedback.dart';
 import 'flame_map_viewport.dart';
@@ -130,6 +131,8 @@ final class _MapScreenState extends State<MapScreen>
   GlobalKey _turnCommandActionKey = GlobalKey(debugLabel: 'AoNW turn command');
   Object? _turnCommandScope;
   Object? _attackPreviewFocusKey;
+  final _selectionDockKey = GlobalKey(debugLabel: 'AoNW map selection');
+  ({Object scope, RoadPlanView plan, MapReviewCamera? camera})? _roadFrame;
   final _guideTargets = FirstTurnGuideTargets();
   final _empireNavigation = MapEmpireNavigation();
   late final _cityPlanning = CityPlanningPresentation(
@@ -354,6 +357,7 @@ final class _MapScreenState extends State<MapScreen>
             flameGame: _flameGame,
             flameGeneration: _flameGeneration,
             flameFocusNode: _flameFocusNode,
+            selectionDockKey: _selectionDockKey,
             withdrawalFocus: _withdrawalFocus,
             onFocusWithdrawal: _focusWithdrawal,
             gamepadNavigation: _gamepadNavigation,

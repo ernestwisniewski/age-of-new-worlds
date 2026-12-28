@@ -129,3 +129,54 @@ fn combat_only_invalidates_the_queued_path_when_the_unit_is_displaced() {
     assert!(retreated.queued_path().is_none());
     assert_eq!(retreated.movement_units(), MovementUnits::ZERO);
 }
+
+#[test]
+fn road_plan_requires_a_stationary_worker_and_an_unbroken_simple_path() {
+    let a = HexCoord::new(1, 2);
+    let b = HexCoord::new(2, 2);
+    let c = HexCoord::new(3, 2);
+    let restore = |path: Vec<HexCoord>, movement| {
+        let job = WorkerJob::RoadPlan {
+            target: a,
+            path: path.into_boxed_slice(),
+            destination: crate::CityId::new("east").unwrap(),
+            remaining_turns: 1,
+            total_turns: 2,
+        };
+        Unit::builder(
+            UnitId::new("road").unwrap(),
+            PlayerId::new("one").unwrap(),
+            UnitKind::Worker,
+            "Road",
+            a,
+            movement,
+        )
+        .with_activity(UnitActivity::new(Some(job), None, None, None))
+        .build()
+    };
+    for path in [vec![], vec![b, c], vec![a, c], vec![a, b, a]] {
+        assert_eq!(
+            restore(path, MovementUnits::ZERO),
+            Err(UnitBuildError::InvalidRoadPlan)
+        );
+    }
+    assert_eq!(
+        restore(vec![a, b], MovementUnits::new(2)),
+        Err(UnitBuildError::InvalidRoadPlan)
+    );
+    let active = restore(vec![a, b, c], MovementUnits::ZERO).expect("valid plan");
+    assert!(
+        active
+            .after_combat(a, Some(1), 0, true)
+            .activity()
+            .worker_job()
+            .is_some()
+    );
+    assert!(
+        active
+            .after_combat(b, Some(1), 0, true)
+            .activity()
+            .worker_job()
+            .is_none()
+    );
+}

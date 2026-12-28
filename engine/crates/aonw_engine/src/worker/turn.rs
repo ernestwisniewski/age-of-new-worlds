@@ -50,14 +50,23 @@ pub(crate) fn advance_workers(
             index += 1;
             continue;
         }
+        let context =
+            EngineContext::canonical(unit.owner_player_id(), map, ruleset).with_world(state);
+        if let WorkerJob::RoadPlan {
+            destination, path, ..
+        } = &job
+            && !super::road_execution::safe(state, context, &unit, destination, path)
+        {
+            // The movement phase returns control and reports the invalidation.
+            index += 1;
+            continue;
+        }
         if job.remaining_turns() > 1 {
             units[index] =
                 unit.with_worker_job(Some(job.with_remaining_turns(job.remaining_turns() - 1)));
             index += 1;
             continue;
         }
-        let context =
-            EngineContext::canonical(unit.owner_player_id(), map, ruleset).with_world(state);
         let completion = complete_job(state, context, &unit, &job, &mut improvements, &mut roads);
         if let Some(event) = completion.event {
             events.push(event);
@@ -94,6 +103,14 @@ fn complete_job(
             improvement,
             ..
         } => complete_improvement(state, context, unit, *target, *improvement, improvements),
+        WorkerJob::RoadPlan { target, .. } => {
+            let completion = complete_road(state, context, unit, *target, roads);
+            // Keep the remaining corridor until movement runs on the settled world.
+            WorkerCompletion {
+                replacement: Some(unit.clone()),
+                event: completion.event,
+            }
+        }
         WorkerJob::RoadConstruction { target, .. } => {
             complete_road(state, context, unit, *target, roads)
         }

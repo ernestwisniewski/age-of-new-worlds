@@ -90,12 +90,13 @@ pub(super) fn apply(
         ReplayCommandDto::BuildRoad {
             expected_revision,
             unit_id,
-        } => apply_unit(
+            destination,
+        } => apply_road(
             state,
             context,
             *expected_revision,
             unit_id,
-            |revision, unit| PlayerCommand::BuildRoad(BuildRoadCommand::new(revision, unit)),
+            destination.as_deref(),
         ),
         ReplayCommandDto::AutomateWorker {
             expected_revision,
@@ -122,5 +123,25 @@ fn apply_unit(
 ) -> Result<aonw_engine::DomainTransition, ExecutionError> {
     let unit_id = UnitId::new(unit_id).map_err(display_error)?;
     GameEngine::apply_player_owned(state, context, command(expected_revision, &unit_id))
+        .map_err(display_error)
+}
+
+fn apply_road(
+    state: aonw_domain::GameState,
+    context: EngineContext<'_>,
+    expected_revision: u64,
+    unit_id: &str,
+    destination: Option<&str>,
+) -> Result<aonw_engine::DomainTransition, ExecutionError> {
+    let unit = UnitId::new(unit_id).map_err(display_error)?;
+    let city = destination
+        .map(aonw_domain::CityId::new)
+        .transpose()
+        .map_err(display_error)?;
+    let command = match &city {
+        Some(city) => BuildRoadCommand::to_city(expected_revision, &unit, city),
+        None => BuildRoadCommand::new(expected_revision, &unit),
+    };
+    GameEngine::apply_player_owned(state, context, PlayerCommand::BuildRoad(command))
         .map_err(display_error)
 }
