@@ -48,6 +48,8 @@ final class ProductionCopy {
   final AonwLocalizations _l10n;
 
   String text(ProductionText key) => _l10n.productionText(key.name);
+  String get oneTimeCost => _l10n.productionOneTimeCost;
+  String oilUpkeep(int amount) => _l10n.productionOilUpkeep(amount);
 
   String failure(ProductionFailureView failure) =>
       rejection(failure.rejectionCode) ??

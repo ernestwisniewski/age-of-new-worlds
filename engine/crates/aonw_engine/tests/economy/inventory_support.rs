@@ -1,4 +1,4 @@
-use aonw_domain::{EconomyState, GameState, ResourceTradeAgreement};
+use aonw_domain::{EconomyState, GameState, ResourceTradeAgreement, Unit};
 
 use super::super::*;
 
@@ -8,6 +8,17 @@ pub(super) fn inventory_state(
     allocated: i64,
     improved: bool,
     trades: Vec<ResourceTradeAgreement>,
+) -> GameState {
+    inventory_with_units(research, oil, allocated, improved, trades, [])
+}
+
+pub(super) fn inventory_with_units(
+    research: ResearchState,
+    oil: i64,
+    allocated: i64,
+    improved: bool,
+    trades: Vec<ResourceTradeAgreement>,
+    units: impl IntoIterator<Item = Unit>,
 ) -> GameState {
     let map = resource_map();
     let first = player("player-1");
@@ -78,7 +89,7 @@ pub(super) fn inventory_state(
         base.turn(),
         base.bounds(),
         base.occupancy_policy(),
-        [],
+        units,
     )
     .with_match_lifecycle(base.match_lifecycle().clone())
     .with_cities(base.cities().iter().cloned())

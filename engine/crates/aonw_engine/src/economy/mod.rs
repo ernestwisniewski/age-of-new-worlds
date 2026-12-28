@@ -14,13 +14,15 @@ mod model;
 pub use inventory::strategic_resource_inventory;
 pub use inventory_model::{
     StrategicResourceAllocation, StrategicResourceBalance, StrategicResourceDeposit,
-    StrategicResourceInventory,
+    StrategicResourceInventory, StrategicResourceUpkeep,
 };
 mod shortage;
 pub use shortage::strategic_resource_shortages;
 pub(crate) mod rules;
 pub(crate) mod tile_output;
 mod turn;
+mod unit_resources;
+pub(crate) use unit_resources::settle_unit_resource_upkeep;
 
 /// Flat gold received once per connected city after all percentage adjustments.
 pub const ROAD_GOLD_PER_CITY: i64 = 1;

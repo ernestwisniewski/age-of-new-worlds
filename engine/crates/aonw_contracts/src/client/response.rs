@@ -50,7 +50,7 @@ mod research;
 mod resource_inventory;
 pub use resource_inventory::{
     StrategicResourceAllocationDto, StrategicResourceBalanceDto, StrategicResourceDepositDto,
-    StrategicResourceInventoryDto,
+    StrategicResourceInventoryDto, StrategicResourceUpkeepDto,
 };
 mod session;
 mod unit;

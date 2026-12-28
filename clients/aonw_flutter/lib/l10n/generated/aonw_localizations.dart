@@ -2266,6 +2266,18 @@ abstract class AonwLocalizations {
   /// **'{code, select, requestFailed{The worker request could not be completed.} responseIncompatible{The worker response is incompatible with this client.} sessionUnavailable{The local game session is unavailable.} staleRevision{The game state changed. Review the worker and try again.} matchFinished{The match has already finished.} workerNotFound{The worker is no longer available.} workerNotControlled{The worker is not controlled by this player.} workerUnavailable{The worker is unavailable.} workerNoMovementPoints{The worker has no movement points.} workerQueuedPathActive{The worker has an active movement order.} workerImprovementNotSelected{Select an improvement first.} workerActionNotControlled{The pending worker action is not controlled.} workerImprovementUnavailable{That improvement is unavailable.} workerJobNotActive{The worker has no active construction.} workerAssignmentUnavailable{The worker cannot be assigned here.} workerAssignmentNotActive{The worker has no active assignment.} workerRoadUnavailable{Road construction is unavailable here.} roadConstructionExistingRoad{A road already exists here.} roadConstructionCity{A road cannot be built on a city center.} roadConstructionEnemyTerritory{A road cannot be built in enemy territory.} roadConstructionImpassableTerrain{A road cannot be built on this terrain.} workerAutomationNotActive{Worker automation is not active.} workerAutomationNoTarget{Worker automation found no target.} stateRevisionOverflow{The game state cannot advance further.} other{The worker request could not be completed.}}'**
   String workerFailure(String code);
 
+  /// No description provided for @productionOneTimeCost.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time cost'**
+  String get productionOneTimeCost;
+
+  /// No description provided for @productionOilUpkeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Upkeep · {amount} oil/turn'**
+  String productionOilUpkeep(int amount);
+
   /// No description provided for @productionText.
   ///
   /// In en, this message translates to:
@@ -3301,7 +3313,7 @@ abstract class AonwLocalizations {
   /// No description provided for @resourceInventoryText.
   ///
   /// In en, this message translates to:
-  /// **'{key, select, barter{barter} importDirection{Importing} exportDirection{Exporting} title{Strategic economy} healthy{Strategic supply is stable.} resources{Strategic resources} alerts{Economic alerts} allocations{Production allocations} noAllocations{No strategic resources are allocated.} sources{Sources} noSources{No active strategic resource sources.} agreements{Active agreements} noAgreements{No active resource agreements.} partners{Trade partners} noPartners{No known civilization is available for resource trade.} openTrade{Open trade} goToCity{Go to city} stored{Stored} allocated{Allocated} controlled{Controlled deposits} available{Available} production{Domestic production} imports{Imports} exports{Exports} net{Net / turn} stockWarningDetail{New production that requires this resource is blocked.} tradeWarningDetail{Review the agreement before the strategic flow changes.} other{Strategic economy}}'**
+  /// **'{key, select, barter{barter} importDirection{Importing} exportDirection{Exporting} title{Strategic economy} healthy{Strategic supply is stable.} resources{Strategic resources} alerts{Economic alerts} allocations{Production allocations} noAllocations{No strategic resources are allocated.} sources{Sources} noSources{No active strategic resource sources.} agreements{Active agreements} noAgreements{No active resource agreements.} partners{Trade partners} noPartners{No known civilization is available for resource trade.} openTrade{Open trade} goToCity{Go to city} stored{Stored} allocated{Allocated} controlled{Controlled deposits} available{Available} production{Domestic production} imports{Imports} exports{Exports} tankDemand{Tank fuel / turn} fuelCoverage{Fuel coverage} sustained{Stable} fuelShortfall{Shortfall next turn} fuelForecast{The forecast assumes the same number of tanks, oil production and deliveries.} fuelAdvice{Increase oil production or arrange imports. A shortfall causes no debt or combat penalties.} net{Net / turn} stockWarningDetail{New production that requires this resource is blocked.} tradeWarningDetail{Review the agreement before the strategic flow changes.} other{Strategic economy}}'**
   String resourceInventoryText(String key);
 
   /// No description provided for @resourceInventoryAttention.
@@ -3309,6 +3321,12 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 issue requires attention.} other{{count} issues require attention.}}'**
   String resourceInventoryAttention(int count);
+
+  /// No description provided for @resourceInventoryFuelGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Tank fuel shortfall next turn · {amount} oil'**
+  String resourceInventoryFuelGap(int amount);
 
   /// No description provided for @resourceInventoryNoFreeStock.
   ///

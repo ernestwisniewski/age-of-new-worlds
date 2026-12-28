@@ -1895,6 +1895,14 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String get productionOneTimeCost => 'Koszt jednorazowy';
+
+  @override
+  String productionOilUpkeep(int amount) {
+    return 'Co turę · $amount jedn. ropy';
+  }
+
+  @override
   String productionText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
       'title': 'Produkcja i zasoby',
@@ -3506,6 +3514,14 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'production': 'Produkcja krajowa',
       'imports': 'Import',
       'exports': 'Eksport',
+      'tankDemand': 'Paliwo na turę',
+      'fuelCoverage': 'Zapas paliwa',
+      'sustained': 'Stabilny',
+      'fuelShortfall': 'Niedobór za turę',
+      'fuelForecast':
+          'Prognoza zakłada, że liczba czołgów, wydobycie ropy i dostawy się nie zmienią.',
+      'fuelAdvice':
+          'Zwiększ wydobycie ropy lub uzgodnij import. Niedobór nie powoduje długu ani kar w walce.',
       'net': 'Netto / turę',
       'stockWarningDetail':
           'Nowa produkcja wymagająca tego zasobu jest zablokowana.',
@@ -3527,6 +3543,11 @@ class AonwLocalizationsPl extends AonwLocalizations {
       one: '1 problem wymaga uwagi.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String resourceInventoryFuelGap(int amount) {
+    return 'Prognozowany niedobór paliwa w kolejnej turze · $amount jedn. ropy';
   }
 
   @override

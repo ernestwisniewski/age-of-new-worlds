@@ -157,6 +157,9 @@ ProductionOptionView _option(
 
 UnitProductionOptionView _unitOption(AonwUnitProductionOption wire) {
   final option = _option(wire.option, AonwCityProductionTargetKind.unit);
+  if (wire.oilUpkeep < 0) {
+    throw const FormatException('Unit oil upkeep is invalid.');
+  }
   final indices = <int>{};
   for (final index in wire.affordableResourceOptionIndices) {
     if (index >= wire.resourceOptions.length || !indices.add(index)) {
@@ -165,6 +168,7 @@ UnitProductionOptionView _unitOption(AonwUnitProductionOption wire) {
   }
   return UnitProductionOptionView(
     option: option,
+    oilUpkeep: wire.oilUpkeep,
     resourceOptions: [
       for (final stockpile in wire.resourceOptions)
         {

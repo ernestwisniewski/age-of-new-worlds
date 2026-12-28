@@ -16,6 +16,8 @@ mod production_phase;
 mod recovery_scope;
 #[path = "turn_kernel/research_phase.rs"]
 mod research_phase;
+#[path = "turn_kernel/resource_upkeep.rs"]
+mod resource_upkeep;
 #[path = "turn_kernel/system_commands.rs"]
 mod system_commands;
 #[path = "turn_kernel/timeout_scope.rs"]

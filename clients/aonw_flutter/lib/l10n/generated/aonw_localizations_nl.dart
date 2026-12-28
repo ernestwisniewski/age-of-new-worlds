@@ -1925,6 +1925,14 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String get productionOneTimeCost => 'Eenmalige kosten';
+
+  @override
+  String productionOilUpkeep(int amount) {
+    return 'Onderhoud · $amount olie/beurt';
+  }
+
+  @override
   String productionText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
       'title': 'Productie en grondstoffen',
@@ -3580,6 +3588,14 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'production': 'Binnenlandse productie',
       'imports': 'Invoer',
       'exports': 'Uitvoer',
+      'tankDemand': 'Tankbrandstof / beurt',
+      'fuelCoverage': 'Brandstofvoorraad',
+      'sustained': 'Stabiel',
+      'fuelShortfall': 'Tekort volgende beurt',
+      'fuelForecast':
+          'De prognose gaat uit van een gelijk aantal tanks, dezelfde olieproductie en dezelfde leveringen.',
+      'fuelAdvice':
+          'Win meer olie of regel invoer. Een tekort leidt niet tot schulden of gevechtsnadelen.',
       'net': 'Netto / beurt',
       'stockWarningDetail':
           'Nieuwe productie die deze grondstof vereist, is geblokkeerd.',
@@ -3599,6 +3615,11 @@ class AonwLocalizationsNl extends AonwLocalizations {
       one: '1 probleem vereist aandacht.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String resourceInventoryFuelGap(int amount) {
+    return 'Brandstoftekort voor tanks volgende beurt · $amount olie';
   }
 
   @override

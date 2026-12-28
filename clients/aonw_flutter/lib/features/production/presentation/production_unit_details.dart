@@ -49,9 +49,7 @@ final class ProductionUnitDetails extends StatelessWidget {
         ),
         _logistics(copy),
         if (effects.resourceOptions.isNotEmpty) _resources(copy),
-        if (scope != null &&
-            (effects.resourceOptions.isNotEmpty ||
-                effects.presenceResources.isNotEmpty))
+        if (scope != null && _usesResources)
           Padding(
             padding: const EdgeInsets.only(top: AonwSpacing.sm),
             child: ProductionRequirementLink(
@@ -63,6 +61,11 @@ final class ProductionUnitDetails extends StatelessWidget {
       ],
     );
   }
+
+  bool get _usesResources =>
+      effects.resourceOptions.isNotEmpty ||
+      effects.presenceResources.isNotEmpty ||
+      effects.oilUpkeep > 0;
 
   Widget _combat(ProductionDetailCopy copy) {
     final base = effects.baseCombat;
@@ -122,6 +125,8 @@ final class ProductionUnitDetails extends StatelessWidget {
       ProductionDetailLine(
         '${copy.text(ProductionDetailText.upkeep)}: ${copy.number(effects.baseUpkeep)}',
       ),
+      if (effects.oilUpkeep > 0)
+        ProductionDetailLine(copy.l10n.productionOilUpkeep(effects.oilUpkeep)),
       ProductionDetailLine(
         '${copy.text(ProductionDetailText.supplyCost)}: ${copy.number(effects.supplyCost)}',
       ),
@@ -133,7 +138,9 @@ final class ProductionUnitDetails extends StatelessWidget {
   );
 
   Widget _resources(ProductionDetailCopy copy) => ProductionDetailSection(
-    title: copy.text(ProductionDetailText.resourceOptions),
+    title: effects.oilUpkeep > 0
+        ? copy.l10n.productionOneTimeCost
+        : copy.text(ProductionDetailText.resourceOptions),
     children: [
       for (var index = 0; index < effects.resourceOptions.length; index++)
         ProductionDetailLine(

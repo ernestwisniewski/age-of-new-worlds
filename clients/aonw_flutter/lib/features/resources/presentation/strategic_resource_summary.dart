@@ -100,7 +100,14 @@ List<ResourceLine> _balanceLines(
         ),
     ] else if (row.available > 0)
       line(name, '×${row.available}', row.available),
-    if (row.netPerTurn != 0)
+    if (row.unitUpkeep case final upkeep?)
+      for (final item in upkeep.metrics(l10n))
+        ResourceLine((
+          label: '$name · ${l10n.resourceInventoryText(item.key)}',
+          value: item.value,
+          warning: item.warning,
+        )),
+    if (row.netPerTurn != 0 || row.unitUpkeep != null)
       line(
         '$name · ${l10n.resourceInventoryText('net')}',
         signedResourceAmount(row.netPerTurn),

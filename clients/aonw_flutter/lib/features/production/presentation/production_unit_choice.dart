@@ -103,9 +103,7 @@ final class _ProductionUnitChoiceState extends State<ProductionUnitChoice>
       option: unit.option,
       active: widget.active,
       blocker: blocker,
-      resourceCost: index != null && unit.resourceOptions.length == 1
-          ? _resourceLabel(copy, unit.resourceOptions[index])
-          : null,
+      resourceCost: _resourceCost(copy),
       resourcePicker: unit.resourceOptions.length > 1
           ? _picker(copy, index!)
           : null,
@@ -122,9 +120,23 @@ final class _ProductionUnitChoiceState extends State<ProductionUnitChoice>
     );
   }
 
+  String? _resourceCost(ProductionCopy copy) {
+    final unit = widget.unit;
+    final cost = unit.resourceOptions.length == 1
+        ? _resourceLabel(copy, unit.resourceOptions.single)
+        : null;
+    if (unit.oilUpkeep <= 0) return cost;
+    return [
+      if (cost != null && cost.isNotEmpty) '${copy.oneTimeCost} · $cost',
+      copy.oilUpkeep(unit.oilUpkeep),
+    ].join('\n');
+  }
+
   Widget _picker(ProductionCopy copy, int selected) => InputDecorator(
     decoration: InputDecoration(
-      labelText: copy.text(ProductionText.resources),
+      labelText: widget.unit.oilUpkeep > 0
+          ? copy.oneTimeCost
+          : copy.text(ProductionText.resources),
       enabled: widget.enabled,
     ),
     child: DropdownButtonHideUnderline(

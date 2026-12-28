@@ -1,6 +1,18 @@
 import 'map_view.dart';
 import 'pending_action_view.dart';
 
+final class StrategicResourceUpkeepView {
+  const StrategicResourceUpkeepView({
+    required this.perTurn,
+    required this.shortfall,
+    required this.turnsCovered,
+  });
+
+  final int perTurn;
+  final int shortfall;
+  final int? turnsCovered;
+}
+
 final class PlayerStrategicResourceBalanceView {
   const PlayerStrategicResourceBalanceView({
     required this.resource,
@@ -16,6 +28,7 @@ final class PlayerStrategicResourceBalanceView {
     required this.sourceCount,
     required this.shortage,
     required this.noFreeStock,
+    this.unitUpkeep,
   });
   const PlayerStrategicResourceBalanceView.empty(
     this.resource, {
@@ -30,7 +43,8 @@ final class PlayerStrategicResourceBalanceView {
        netPerTurn = 0,
        sourceCount = 0,
        shortage = false,
-       noFreeStock = false;
+       noFreeStock = false,
+       unitUpkeep = null;
 
   final MapResource resource;
   final bool stockpiled;
@@ -45,6 +59,7 @@ final class PlayerStrategicResourceBalanceView {
   final int sourceCount;
   final bool shortage;
   final bool noFreeStock;
+  final StrategicResourceUpkeepView? unitUpkeep;
 }
 
 final class PlayerStrategicResourceAllocationView {

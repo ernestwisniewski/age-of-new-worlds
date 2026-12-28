@@ -103,8 +103,8 @@ final class RecipientResourceInventoryValidator {
   }
 
   void _validateBalanceTotals(AonwStrategicResourceBalance row) {
+    row.validateFlow();
     if (row.storedTotal != row.available + row.allocated ||
-        row.netPerTurn != row.domesticProduction + row.imports - row.exports ||
         (!row.stockpiled &&
             (row.allocated != 0 || row.shortage || row.noFreeStock))) {
       throw const FormatException(
@@ -262,7 +262,12 @@ final class RecipientResourceInventoryValidator {
       previous = id;
     }
     final balances = inventory.balances
-        .where((row) => row.shortage || row.noFreeStock)
+        .where(
+          (row) =>
+              row.shortage ||
+              row.noFreeStock ||
+              (row.unitUpkeep?.shortfall ?? 0) > 0,
+        )
         .length;
     if (inventory.attentionCount != balances + ids.length) {
       throw const FormatException(

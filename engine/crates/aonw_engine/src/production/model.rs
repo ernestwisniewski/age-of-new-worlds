@@ -286,6 +286,7 @@ impl ProductionOption {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct UnitProductionOption {
     option: ProductionOption,
+    oil_upkeep: i64,
     resource_options: Box<[StrategicResourceStockpile]>,
     affordable_resource_option_indices: Box<[u32]>,
 }
@@ -293,11 +294,13 @@ pub struct UnitProductionOption {
 impl UnitProductionOption {
     pub(crate) fn new(
         option: ProductionOption,
+        oil_upkeep: i64,
         resource_options: Vec<StrategicResourceStockpile>,
         affordable_resource_option_indices: Vec<u32>,
     ) -> Self {
         Self {
             option,
+            oil_upkeep,
             resource_options: resource_options.into_boxed_slice(),
             affordable_resource_option_indices: affordable_resource_option_indices
                 .into_boxed_slice(),
@@ -307,6 +310,11 @@ impl UnitProductionOption {
     #[must_use]
     pub const fn option(&self) -> ProductionOption {
         self.option
+    }
+    /// Oil per turn once deployed, separate from the construction reservation.
+    #[must_use]
+    pub const fn oil_upkeep(&self) -> i64 {
+        self.oil_upkeep
     }
     /// Returns ordered strategic-resource alternatives.
     #[must_use]

@@ -292,6 +292,89 @@ fn verify_command_shape(
     }
 }
 
+#[test]
+fn fuel_settles_once_on_final_submission_and_remains_private_on_both_hosts() {
+    use aonw_contracts::{ResourceTypeDto, UnitKindDto};
+    let mut fixture = support::fixture([player("player-2")]);
+    let mut state = encode_game_state(&fixture.state);
+    state.units[0].kind = UnitKindDto::Tank;
+    fixture.state = decode_game_state(state).expect("deployed player-one tank");
+    let map = support::map(2);
+    let command = ClientCommandDto::SubmitTurn {
+        expected_revision: 7,
+    };
+    verify_command_shape("oil upkeep", &fixture, &map, command.clone());
+
+    let rules = RulesetDefinition::standard().clone();
+    let mut runtime = LocalRuntime::default();
+    runtime
+        .open(OpenSession::from_state(
+            map.clone(),
+            rules.clone(),
+            fixture.state,
+            player("player-1"),
+        ))
+        .expect("joint turn");
+    let before = local_snapshot(&mut runtime);
+    let result = dispatch_local(&mut runtime, command.clone());
+    assert_eq!(result.outcome, ClientCommandOutcomeDto::Accepted);
+    let after = local_snapshot(&mut runtime);
+    let oil = |rows: &aonw_contracts::client::StrategicResourceInventoryDto| {
+        *rows
+            .balances
+            .iter()
+            .find(|row| row.resource == ResourceTypeDto::Oil)
+            .expect("oil balance")
+    };
+    let initial = oil(&before.economy.strategic_resource_inventory);
+    let settled = oil(&after.economy.strategic_resource_inventory);
+    assert_eq!(
+        (initial.available, settled.available, settled.net_per_turn),
+        (4, 3, -1)
+    );
+    let forecast = settled.unit_upkeep.expect("tank demand");
+    assert_eq!(
+        (
+            forecast.per_turn,
+            forecast.shortfall,
+            forecast.turns_covered
+        ),
+        (1, 0, Some(3))
+    );
+    assert_eq!(
+        oil(&result
+            .view_patch
+            .economy
+            .expect("economy patch")
+            .strategic_resource_inventory),
+        settled
+    );
+    assert_ne!(
+        dispatch_local(&mut runtime, command).outcome,
+        ClientCommandOutcomeDto::Accepted
+    );
+    assert_eq!(local_snapshot(&mut runtime), after);
+    let replay = runtime.export_replay_json().expect("fuel replay");
+    let verified = LocalRuntime::verify_replay_json(map.clone(), rules.clone(), &replay)
+        .expect("replay settlement");
+    assert_eq!(verified.final_stamp, *runtime.snapshot().unwrap().stamp());
+    let checkpoint = runtime.export_save_json().unwrap();
+    let mut restored = LocalRuntime::default();
+    restored
+        .open_save_json(map.clone(), rules.clone(), &checkpoint)
+        .expect("resume without charging for the same turn again");
+    assert_eq!(local_snapshot(&mut restored), after);
+
+    let mut save = aonw_contracts::SaveGameDto::from_json(&checkpoint).unwrap();
+    save.actor_player_id = "player-2".to_owned();
+    runtime
+        .open_save_json(map, rules, &save.to_json().unwrap())
+        .expect("player two");
+    let other = local_snapshot(&mut runtime);
+    let foreign = oil(&other.economy.strategic_resource_inventory);
+    assert_eq!((foreign.available, foreign.unit_upkeep), (0, None));
+}
+
 fn repository_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .ancestors()

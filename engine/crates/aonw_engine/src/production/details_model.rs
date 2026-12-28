@@ -115,6 +115,8 @@ pub struct UnitProductionDetails {
     pub maximum_movement: MovementUnits,
     /// Base gold upkeep before empire-wide free-unit allocation.
     pub base_upkeep: i64,
+    /// Oil per turn after deployment.
+    pub oil_upkeep: i64,
     /// Supply consumed by this unit.
     pub supply_cost: i64,
     /// Current empire capacity from the production command's supply budget.

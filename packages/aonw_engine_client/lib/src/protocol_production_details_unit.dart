@@ -6,6 +6,7 @@ final class AonwUnitProductionDetails extends AonwProductionTargetEffects {
     required this.effectiveCombat,
     required this.maximumMovementUnits,
     required this.baseUpkeep,
+    this.oilUpkeep = 0,
     required this.supplyCost,
     required this.supplyCapacity,
     required this.supplyUsedWithoutCityQueue,
@@ -25,7 +26,8 @@ final class AonwUnitProductionDetails extends AonwProductionTargetEffects {
 
   factory AonwUnitProductionDetails.fromJson(Object? source) {
     final value = readObject(source, 'AonwUnitProductionDetails');
-    requireKeys(value, const {
+    requireKeys(value, {
+      if (value.containsKey('oilUpkeep')) 'oilUpkeep',
       'baseCombat',
       'effectiveCombat',
       'maximumMovementUnits',
@@ -47,6 +49,7 @@ final class AonwUnitProductionDetails extends AonwProductionTargetEffects {
         'maximumMovementUnits',
       ),
       baseUpkeep: readUnsigned(value['baseUpkeep'], 'baseUpkeep'),
+      oilUpkeep: _readOilUpkeep(value),
       supplyCost: readUnsigned(value['supplyCost'], 'supplyCost'),
       supplyCapacity: readUnsigned(value['supplyCapacity'], 'supplyCapacity'),
       supplyUsedWithoutCityQueue: readUnsigned(
@@ -80,6 +83,7 @@ final class AonwUnitProductionDetails extends AonwProductionTargetEffects {
   final AonwCombatStats effectiveCombat;
   final int maximumMovementUnits;
   final int baseUpkeep;
+  final int oilUpkeep;
   final int supplyCost;
   final int supplyCapacity;
   final int supplyUsedWithoutCityQueue;

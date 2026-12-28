@@ -21,6 +21,32 @@ fn production_detail_fixtures_round_trip_with_every_effect_family() {
 }
 
 #[test]
+fn oil_upkeep_is_optional_but_strictly_positive_on_both_quotes() {
+    for (document, path) in [
+        (FIXTURES[1], "/outcome/response/result/effects/details"),
+        (
+            include_str!("../../../../fixtures/client_protocol/production_options_response.json"),
+            "/outcome/response/result/units/0",
+        ),
+    ] {
+        let mut quote: serde_json::Value = serde_json::from_str(document).unwrap();
+        let data = quote.pointer_mut(path).unwrap().as_object_mut().unwrap();
+        assert_eq!(data.remove("oilUpkeep"), Some(serde_json::json!(1)));
+        let without_demand = serde_json::from_value::<ClientResponseDto>(quote.clone()).unwrap();
+        assert_eq!(serde_json::to_value(without_demand).unwrap(), quote);
+        for amount in [
+            serde_json::json!(null),
+            serde_json::json!(-1),
+            serde_json::json!(0),
+            serde_json::json!(1.5),
+        ] {
+            quote.pointer_mut(path).unwrap()["oilUpkeep"] = amount;
+            assert!(serde_json::from_value::<ClientResponseDto>(quote.clone()).is_err());
+        }
+    }
+}
+
+#[test]
 fn production_detail_objects_reject_missing_and_unknown_fields_recursively() {
     for document in FIXTURES {
         let original: serde_json::Value = serde_json::from_str(document).expect("fixture");
@@ -40,7 +66,7 @@ fn production_detail_objects_reject_missing_and_unknown_fields_recursively() {
                 .expect("path")
                 .as_object()
                 .expect("object");
-            for field in object.keys() {
+            for field in object.keys().filter(|key| *key != "oilUpkeep") {
                 let mut missing = original.clone();
                 missing
                     .pointer_mut(&path)

@@ -38,7 +38,7 @@ final class _InventoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
-    final accent = row.shortage
+    final accent = row.shortage || row.fuelShortfall > 0
         ? AonwColorTokens.dangerLight
         : row.available == 0
         ? AonwColorTokens.warning
@@ -66,12 +66,19 @@ final class _InventoryCard extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
-              if (row.shortage)
+              if (row.shortage || row.fuelShortfall > 0)
                 Icon(Icons.warning_amber_rounded, color: accent),
             ],
           ),
           const SizedBox(height: 10),
           _InventoryMetrics(row: row),
+          if (row.unitUpkeep != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.resourceInventoryText('fuelForecast'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
         ],
       ),
     );
@@ -82,6 +89,32 @@ final class _InventoryMetrics extends StatelessWidget {
   const _InventoryMetrics({required this.row});
   final PlayerStrategicResourceBalanceView row;
 
+  List<(String, String, Color?)> _metrics(AonwLocalizations l10n) => [
+    if (row.stockpiled) ...[
+      ('stored', '${row.storedTotal}', null),
+      ('allocated', '${row.allocated}', null),
+    ] else
+      ('controlled', '${row.controlledDeposits}', null),
+    (
+      'available',
+      '${row.available}',
+      row.available == 0 ? AonwColorTokens.warning : AonwColorTokens.success,
+    ),
+    if (row.stockpiled)
+      ('production', signedResourceAmount(row.domesticProduction), null),
+    ('imports', signedResourceAmount(row.imports), null),
+    ('exports', row.exports == 0 ? '0' : '-${row.exports}', null),
+    if (row.unitUpkeep case final upkeep?) ...[
+      for (final item in upkeep.metrics(l10n))
+        (
+          item.key,
+          item.value,
+          item.warning ? AonwColorTokens.dangerLight : null,
+        ),
+    ],
+    ('net', signedResourceAmount(row.netPerTurn), _flowColor(row.netPerTurn)),
+  ];
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
@@ -89,34 +122,11 @@ final class _InventoryMetrics extends StatelessWidget {
         constraints.maxWidth,
         MediaQuery.textScalerOf(context).scale(104),
       );
-      final metrics = <(String, String, Color?)>[
-        if (row.stockpiled) ...[
-          ('stored', '${row.storedTotal}', null),
-          ('allocated', '${row.allocated}', null),
-        ] else
-          ('controlled', '${row.controlledDeposits}', null),
-        (
-          'available',
-          '${row.available}',
-          row.available == 0
-              ? AonwColorTokens.warning
-              : AonwColorTokens.success,
-        ),
-        if (row.stockpiled)
-          ('production', signedResourceAmount(row.domesticProduction), null),
-        ('imports', signedResourceAmount(row.imports), null),
-        ('exports', row.exports == 0 ? '0' : '-${row.exports}', null),
-        (
-          'net',
-          signedResourceAmount(row.netPerTurn),
-          _flowColor(row.netPerTurn),
-        ),
-      ];
       return Wrap(
         spacing: 8,
         runSpacing: 8,
         children: [
-          for (final (name, amount, color) in metrics)
+          for (final (name, amount, color) in _metrics(context.aonwL10n))
             SizedBox(
               width: width,
               child: Column(

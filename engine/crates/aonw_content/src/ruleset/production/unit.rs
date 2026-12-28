@@ -57,6 +57,13 @@ mod tests {
     use super::*;
 
     #[test]
+    fn only_tanks_need_oil_after_deployment() {
+        for unit in STANDARD_UNITS {
+            assert_eq!(unit.oil_upkeep(), i64::from(unit.unit() == Unit::Tank));
+        }
+    }
+
+    #[test]
     fn runtime_constructor_preserves_unit_data() {
         let definition = definition(
             std::hint::black_box(Unit::Tank),

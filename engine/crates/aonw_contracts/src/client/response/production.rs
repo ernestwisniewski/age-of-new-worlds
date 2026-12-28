@@ -56,12 +56,30 @@ pub struct ProductionRushQuoteDto {
     pub rejection: Option<ClientCommandRejectionCodeDto>,
 }
 
+pub(super) fn read_oil_upkeep<'de, D: serde::Deserializer<'de>>(
+    input: D,
+) -> Result<Option<i64>, D::Error> {
+    let amount = i64::deserialize(input)?;
+    if amount <= 0 {
+        return Err(serde::de::Error::custom(
+            "oil upkeep must be positive when present",
+        ));
+    }
+    Ok(Some(amount))
+}
+
 /// Unit option including ordered strategic-resource alternatives.
 #[allow(missing_docs)]
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct UnitProductionOptionDto {
     pub option: ProductionOptionDto,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "read_oil_upkeep"
+    )]
+    pub oil_upkeep: Option<i64>,
     pub resource_options: Vec<StrategicResourceStockpileDto>,
     pub affordable_resource_option_indices: Vec<u32>,
 }

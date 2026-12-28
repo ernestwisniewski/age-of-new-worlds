@@ -21,6 +21,7 @@ void main() {
           (_parse('unit') as AonwProductionDetailsResult).effects
               as AonwUnitProductionDetails;
       expect(unit.maximumMovementUnits, 4);
+      expect(unit.oilUpkeep, 1);
       expect(unit.resourceOptions.single[AonwResourceType.oil], 2);
       expect(unit.presenceResources, [AonwMapResource.iron]);
       final wonder =
@@ -46,13 +47,60 @@ void main() {
     },
   );
 
-  test('requires every details field and rejects unknown nested data', () {
+  test('unit options and details accept only positive explicit oil upkeep', () {
+    final unit = _result('unit');
+    final details =
+        _at(unit, const ['effects', 'details']) as Map<String, dynamic>;
+    final option = {
+      'option': unit['option'],
+      'resourceOptions': details['resourceOptions'],
+      'affordableResourceOptionIndices':
+          details['affordableResourceOptionIndices'],
+    };
+    details.remove('oilUpkeep');
+    expect(AonwUnitProductionOption.fromJson(option).oilUpkeep, 0);
+    expect(AonwUnitProductionDetails.fromJson(details).oilUpkeep, 0);
+    expect(
+      AonwUnitProductionOption.fromJson({...option, 'oilUpkeep': 3}).oilUpkeep,
+      3,
+    );
+    expect(
+      AonwUnitProductionDetails.fromJson({
+        ...details,
+        'oilUpkeep': 3,
+      }).oilUpkeep,
+      3,
+    );
+    for (final invalid in [null, 0, -1, 1.5, '1', false]) {
+      expect(
+        () => AonwUnitProductionOption.fromJson({
+          ...option,
+          'oilUpkeep': invalid,
+        }),
+        throwsFormatException,
+      );
+      expect(
+        () => AonwUnitProductionDetails.fromJson({
+          ...details,
+          'oilUpkeep': invalid,
+        }),
+        throwsFormatException,
+      );
+    }
+  });
+
+  test('requires mandatory details fields and rejects unknown nested data', () {
     for (final name in ['building', 'unit', 'wonder', 'project', 'ranks']) {
       final original = _result(name);
       for (final path in _objectPaths(original)) {
         if (path.join('/') == 'effects/details/resourceOptions/0') continue;
         final object = _at(original, path) as Map<String, dynamic>;
         for (final field in object.keys) {
+          if (field == 'oilUpkeep' &&
+              name == 'unit' &&
+              path.join('/') == 'effects/details') {
+            continue;
+          }
           final changed = _result(name);
           (_at(changed, path) as Map).remove(field);
           expect(

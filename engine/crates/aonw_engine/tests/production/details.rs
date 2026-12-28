@@ -41,6 +41,18 @@ fn every_catalog_target_has_identical_read_only_details() {
         )
         .expect("details");
         assert_eq!(details.option, option);
+        if let CityProductionTarget::Unit(kind) = option.target() {
+            let ProductionTargetEffects::Unit(effects) = details.effects else {
+                panic!("expected unit effects");
+            };
+            let quote = options
+                .units()
+                .iter()
+                .find(|row| row.option() == option)
+                .unwrap();
+            assert_eq!(quote.oil_upkeep(), i64::from(kind == UnitKind::Tank));
+            assert_eq!(effects.oil_upkeep, quote.oil_upkeep());
+        }
         assert_eq!(details.revision, 9);
         assert_eq!(details.city_id, id);
     }

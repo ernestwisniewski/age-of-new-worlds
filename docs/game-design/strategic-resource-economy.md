@@ -12,11 +12,32 @@ only the current player's deposits, production, reservations and agreements.
 | Available oil and aluminium | Free stock after subtracting city reservations |
 | Other strategic resources | Revealed controlled deposits plus active import agreements |
 | Stored | Free stock plus amounts allocated to production |
-| Net flow | Domestic output plus agreed imports minus exports per turn |
+| Net flow | Domestic output plus agreed imports less exports and unit demand per turn |
 | Shortage | Missing resources for an unlocked unit with no affordable cost option |
 
 Presence counts agreements while flow counts quantities. Neither guarantees
 a production order will succeed. Ask Rust for the city's actual quote.
+
+## Tank fuel
+
+Check the oil card in the strategic inventory to see tank demand, how
+many turns the reserve covers and any fuel missing next turn. Each working
+oil well on a revealed, controlled deposit produces one oil per turn.
+The production list and unit details show both costs before you commit.
+A city reserves two oil to build a tank. The tank needs one oil per turn
+once deployed, starting at the first settlement that includes it. A tank
+waiting for a free spawn tile consumes no fuel.
+
+With two tanks, one oil well and three free oil, the reserve falls by one
+per turn. It covers three full turns. An import of one oil per turn would
+keep the reserve steady for as long as deliveries continue. The forecast
+assumes current production, units and agreements stay in place.
+
+The engine [settles fuel](../adr/0018-unit-resource-upkeep.md) after trade
+using actual deliveries. In sequential play the incoming player pays. In
+simultaneous play everyone pays once when the turn resolves. Tanks can use
+only free oil. A shortfall leaves no debt and has no effect on movement or
+combat. Less free oil remains for new production and exports.
 
 ## Production and trade
 

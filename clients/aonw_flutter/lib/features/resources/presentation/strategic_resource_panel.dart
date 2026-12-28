@@ -12,6 +12,7 @@ import '../../diplomacy/read_model/diplomacy_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import 'resource_icon.dart';
 import 'resource_strip.dart';
+import 'strategic_resource_upkeep.dart';
 
 part 'strategic_resource_cards.dart';
 part 'strategic_resource_sections.dart';

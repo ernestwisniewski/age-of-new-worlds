@@ -12,6 +12,7 @@ import 'resource_breakdown_card.dart';
 import 'resource_details.dart';
 import 'resource_icon.dart';
 import 'resource_popup.dart';
+import 'strategic_resource_upkeep.dart';
 import 'victory_status_copy.dart';
 
 /// The HUD leaves landscape maps visible behind a compact top-right popup.
@@ -208,7 +209,7 @@ final class ResourceBreakdown extends StatelessWidget {
     final inventory = player.economy.strategicResourceInventory;
     final warning = victory
         ? player.victory.status.critical
-        : player.economy.strategicResourceShortages.isNotEmpty;
+        : player.economy.hasResourceWarning;
     final value = victory
         ? victoryPillLabel(
             player,

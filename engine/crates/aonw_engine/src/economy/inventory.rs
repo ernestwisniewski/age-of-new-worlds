@@ -5,8 +5,10 @@ use crate::{EngineContext, TechnologyUnlockQuery};
 use super::{
     EconomyQueryError, StrategicResourceAllocation, StrategicResourceBalance,
     StrategicResourceDeposit, StrategicResourceInventory, StrategicResourceProjection,
+    StrategicResourceUpkeep,
     rules::{domain_resource, strategic_resource_projection_for_player},
     strategic_resource_shortages,
+    unit_resources::oil_demand,
 };
 
 /// Computes the recipient's complete strategic inventory without changing state.
@@ -59,7 +61,11 @@ pub fn strategic_resource_inventory(
         .ok()
         .and_then(|count| {
             count.checked_add(balances.iter().fold(0, |sum, row| {
-                sum + u32::from(row.shortage || row.no_free_stock)
+                sum + u32::from(
+                    row.shortage
+                        || row.no_free_stock
+                        || row.unit_upkeep.is_some_and(|cost| cost.shortfall > 0),
+                )
             }))
         })
         .ok_or(EconomyQueryError::ArithmeticOverflow)?;
@@ -247,11 +253,19 @@ fn fill_balance(
     };
     balance.stored_total = checked_sum([balance.available, balance.allocated])?;
     balance.no_free_stock = balance.available == 0 && balance.allocated > 0;
+    let demand = if resource == ResourceType::Oil {
+        oil_demand(context.ruleset(), state.units(), actor)?
+    } else {
+        0
+    };
     balance.net_per_turn = checked_sum([
         balance.domestic_production,
         balance.imports,
         -balance.exports,
+        -demand,
     ])?;
+    balance.unit_upkeep =
+        StrategicResourceUpkeep::forecast(demand, balance.available, balance.net_per_turn);
     balance.source_count = if balance.stockpiled {
         i64::try_from(
             production

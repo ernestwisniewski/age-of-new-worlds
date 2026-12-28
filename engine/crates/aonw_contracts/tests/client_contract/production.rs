@@ -244,6 +244,7 @@ pub(super) fn response() -> ClientResponseBodyDto {
                     ResourceTypeDto::Oil,
                     2,
                 )]))],
+                oil_upkeep: Some(1),
                 affordable_resource_option_indices: vec![0],
             }],
             projects: vec![ProductionOptionDto {

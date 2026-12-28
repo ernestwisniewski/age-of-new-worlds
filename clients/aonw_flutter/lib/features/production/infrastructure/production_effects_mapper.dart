@@ -29,6 +29,7 @@ UnitProductionDetailsView _unitEffects(
   final resources = _unitOption(
     AonwUnitProductionOption(
       option: option,
+      oilUpkeep: value.oilUpkeep,
       resourceOptions: value.resourceOptions,
       affordableResourceOptionIndices: value.affordableResourceOptionIndices,
     ),
@@ -47,6 +48,7 @@ UnitProductionDetailsView _unitEffects(
     effectiveCombat: _combatStats(value.effectiveCombat),
     maximumMovementUnits: value.maximumMovementUnits,
     baseUpkeep: value.baseUpkeep,
+    oilUpkeep: resources.oilUpkeep,
     supplyCost: value.supplyCost,
     supplyCapacity: value.supplyCapacity,
     supplyUsedWithoutCityQueue: value.supplyUsedWithoutCityQueue,

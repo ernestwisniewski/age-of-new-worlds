@@ -199,6 +199,7 @@ fn unit_details(
         .ok_or_else(|| invalid("unit combat statistics overflow"))?,
         maximum_movement: crate::maximum_movement_units(context.ruleset(), kind, false),
         base_upkeep: definition.upkeep(),
+        oil_upkeep: option.oil_upkeep(),
         supply_cost: definition.supply_cost(),
         supply_capacity: supply.capacity(),
         supply_used_without_city_queue: supply.used(),

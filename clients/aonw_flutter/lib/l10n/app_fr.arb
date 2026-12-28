@@ -787,6 +787,9 @@
       }
     }
   },
+  "productionOneTimeCost": "Coût initial",
+  "productionOilUpkeep": "Entretien · {amount} de pétrole/tour",
+  "@productionOilUpkeep": {"placeholders": {"amount": {"type": "int"}}},
   "productionText": "{key, select, title{Production et ressources} loading{Chargement des options de production} executing{Mise à jour de la production de la ville} current{Production actuelle} invested{Investissement} overflow{Excédent} resources{Ressources stratégiques} buildings{Bâtiments} units{Unités} projects{Projets} wonders{Merveilles} specializations{Spécialisations} rush{Accélérer la production} cost{coût} requires{nécessite} empty{Aucune option n’est disponible actuellement.} choose{Choisissez une production pour cette ville.} ready{Prêt à terminer} spawnBlocked{En attente d’une case libre} noEstimate{Durée non estimable} continuous{Projet continu} futureBuildings{Bâtiments à débloquer} futureBuildingsHint{Débloquez ces bâtiments grâce à la recherche.} completedBuildings{Bâtiments achevés} produce{Produire} inProgress{En cours} details{Détails} completed{Terminé dans cette ville} search{Rechercher une production} clearSearch{Effacer la recherche} noSearchResults{Aucune production correspondante} other{Production}}",
   "@productionText": {
     "placeholders": {
@@ -1175,7 +1178,7 @@
   "gameOutcomeCulturalNoWinner": "La Grande Exposition du patrimoine est terminée.",
   "outcomePresentationText": "{key, select, victory{Victoire} defeat{Défaite} draw{Égalité} complete{Partie terminée} control{Contrôle de la carte} threshold{Contrôle requis} other{Partie terminée}}",
   "@outcomePresentationText": {"placeholders": {"key": {"type": "String"}}},
-  "resourceInventoryText": "{key, select, barter{troc} importDirection{Importation} exportDirection{Exportations} title{Économie stratégique} healthy{L’approvisionnement stratégique est stable.} resources{Ressources stratégiques} alerts{Alertes économiques} allocations{Allocations de production} noAllocations{Aucune ressource stratégique n’est allouée.} sources{Sources} noSources{Aucune source active de ressources stratégiques.} agreements{Accords actifs} noAgreements{Pas d'accord sur les ressources actives.} partners{Partenaires commerciaux} noPartners{Aucune civilisation connue n’est disponible pour le commerce de ressources.} openTrade{Ouvrir le commerce} goToCity{Voir la ville} stored{Stock} allocated{Alloué} controlled{Dépôts contrôlés} available{Disponible} production{Production nationale} imports{Importations} exports{Exportations} net{Net / tour} stockWarningDetail{Toute nouvelle production nécessitant cette ressource est bloquée.} tradeWarningDetail{Vérifiez l’accord avant que le flux stratégique ne change.} other{Économie stratégique}}",
+  "resourceInventoryText": "{key, select, barter{troc} importDirection{Importation} exportDirection{Exportations} title{Économie stratégique} healthy{L’approvisionnement stratégique est stable.} resources{Ressources stratégiques} alerts{Alertes économiques} allocations{Allocations de production} noAllocations{Aucune ressource stratégique n’est allouée.} sources{Sources} noSources{Aucune source active de ressources stratégiques.} agreements{Accords actifs} noAgreements{Pas d'accord sur les ressources actives.} partners{Partenaires commerciaux} noPartners{Aucune civilisation connue n’est disponible pour le commerce de ressources.} openTrade{Ouvrir le commerce} goToCity{Voir la ville} stored{Stock} allocated{Alloué} controlled{Dépôts contrôlés} available{Disponible} production{Production nationale} imports{Importations} exports{Exportations} tankDemand{Carburant des chars / tour} fuelCoverage{Réserves de carburant} sustained{Stables} fuelShortfall{Manque au prochain tour} fuelForecast{La prévision suppose un nombre de chars, une production et des livraisons de pétrole constants.} fuelAdvice{Augmentez la production de pétrole ou négociez des importations. La pénurie ne cause ni dette ni malus au combat.} net{Net / tour} stockWarningDetail{Toute nouvelle production nécessitant cette ressource est bloquée.} tradeWarningDetail{Vérifiez l’accord avant que le flux stratégique ne change.} other{Économie stratégique}}",
   "@resourceInventoryText": {
     "placeholders": {
       "key": {
@@ -1191,6 +1194,8 @@
       }
     }
   },
+  "resourceInventoryFuelGap": "Manque de carburant pour les chars au prochain tour · {amount} de pétrole",
+  "@resourceInventoryFuelGap": {"placeholders": {"amount": {"type": "int"}}},
   "resourceInventoryNoFreeStock": "Aucune unité de {resourceName} libre",
   "@resourceInventoryNoFreeStock": {
     "placeholders": {

@@ -4,6 +4,7 @@ import '../../map/presentation/location_direction.dart';
 import '../../map/presentation/stability_contributions.dart';
 import '../../map/read_model/player_map_view.dart';
 import 'resource_strip.dart';
+import 'strategic_resource_upkeep.dart';
 import 'victory_status_copy.dart';
 
 part 'resource_economy_details.dart';

@@ -69,3 +69,30 @@ fn economy_rejects_the_previous_shape_without_inventory() {
         .remove("strategicResourceInventory");
     assert!(serde_json::from_value::<PlayerEconomyViewDto>(economy).is_err());
 }
+
+#[test]
+fn deployed_unit_upkeep_requires_a_complete_forecast_when_present() {
+    type Balance = aonw_contracts::client::StrategicResourceBalanceDto;
+    let mut row = inventory()["balances"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["resource"] == "oil")
+        .unwrap()
+        .clone();
+    assert!(row.get("unitUpkeep").is_none());
+    let forecast = serde_json::json!({"perTurn": 1, "shortfall": 0, "turnsCovered": null});
+    row["unitUpkeep"] = forecast.clone();
+    row["netPerTurn"] = serde_json::json!(0);
+    let parsed = serde_json::from_value::<Balance>(row.clone()).unwrap();
+    assert_eq!(serde_json::to_value(parsed).unwrap(), row);
+    for field in ["perTurn", "shortfall", "turnsCovered"] {
+        let mut invalid = row.clone();
+        invalid["unitUpkeep"].as_object_mut().unwrap().remove(field);
+        assert!(serde_json::from_value::<Balance>(invalid).is_err());
+    }
+    row["unitUpkeep"]["owner"] = serde_json::json!("rival");
+    assert!(serde_json::from_value::<Balance>(row.clone()).is_err());
+    row["unitUpkeep"] = serde_json::Value::Null;
+    assert!(serde_json::from_value::<Balance>(row).is_err());
+}

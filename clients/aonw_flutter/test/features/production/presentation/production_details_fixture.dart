@@ -1,3 +1,4 @@
+import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/production/read_model/production_view.dart';
 
 import '../../../support/map_test_fixture.dart';
@@ -5,6 +6,8 @@ import '../../../support/map_test_fixture.dart';
 ProductionOptionsView detailsOptions(
   ProductionTargetView target, {
   int cost = 18,
+  int oilUpkeep = 0,
+  List<Map<MapResource, int>> resources = const [],
   String cityId = 'preview-city',
 }) {
   final option = ProductionOptionView(
@@ -40,8 +43,9 @@ ProductionOptionsView detailsOptions(
       if (target is UnitProductionTargetView)
         UnitProductionOptionView(
           option: option,
-          resourceOptions: [],
-          affordableResourceOptionIndices: {},
+          oilUpkeep: oilUpkeep,
+          resourceOptions: resources,
+          affordableResourceOptionIndices: resources.asMap().keys.toSet(),
         ),
     ],
     projects: [],

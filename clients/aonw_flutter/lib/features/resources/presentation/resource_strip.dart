@@ -12,6 +12,7 @@ import '../../onboarding/presentation/first_turn_guide_targets.dart';
 import 'resource_bar.dart';
 import 'resource_pill.dart';
 import 'resource_popup.dart';
+import 'strategic_resource_upkeep.dart';
 import 'victory_status_copy.dart';
 
 export 'resource_pill.dart' show signedResourceAmount;
@@ -150,27 +151,22 @@ final class ResourceStrip extends StatelessWidget {
     ),
   };
 
-  String? _warning(
-    ResourcePopup kind,
-    AonwLocalizations l10n,
-  ) => switch (kind) {
-    ResourcePopup.gold
-        when player.economy.forecast.treasuryWarning !=
-            TreasuryWarningView.none =>
-      l10n.resourceText(player.economy.forecast.treasuryWarning.name),
-    ResourcePopup.resources
-        when player.economy.strategicResourceShortages.isNotEmpty =>
-      '${l10n.resourceText('shortage')}: ${player.economy.strategicResourceShortages.map((resource) => l10n.presentationName(resource.name)).join(', ')}',
-    ResourcePopup.victory when player.victory.status.critical =>
-      l10n.resourceText('victoryCritical'),
-    _ => null,
-  };
+  String? _warning(ResourcePopup kind, AonwLocalizations l10n) =>
+      switch (kind) {
+        ResourcePopup.gold
+            when player.economy.forecast.treasuryWarning !=
+                TreasuryWarningView.none =>
+          l10n.resourceText(player.economy.forecast.treasuryWarning.name),
+        ResourcePopup.resources => player.economy.resourceWarning(l10n),
+        ResourcePopup.victory when player.victory.status.critical =>
+          l10n.resourceText('victoryCritical'),
+        _ => null,
+      };
 
   bool _hasWarning(ResourcePopup kind) => switch (kind) {
     ResourcePopup.gold =>
       player.economy.forecast.treasuryWarning != TreasuryWarningView.none,
-    ResourcePopup.resources =>
-      player.economy.strategicResourceShortages.isNotEmpty,
+    ResourcePopup.resources => player.economy.hasResourceWarning,
     ResourcePopup.victory => player.victory.status.critical,
     _ => false,
   };

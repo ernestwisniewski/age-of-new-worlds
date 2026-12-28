@@ -168,24 +168,49 @@ final class ProductionChangeDialog extends StatelessWidget {
             const SizedBox(height: 12),
             Text(l10n.cityProductionChangeRelease(released)),
           ],
-          if (allocated.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(l10n.cityProductionChangeAllocate(allocated)),
-          ],
-          if (freeAfter.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Text(
-              l10n.cityProductionChangeFreeAfter(freeAfter),
-              style: const TextStyle(
-                color: AonwColorTokens.brandLight,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
+          ..._resourceChange(l10n),
         ],
       ),
     ),
   );
+
+  int get _oilUpkeep {
+    if (target is! UnitProductionTargetView) return 0;
+    for (final unit in options.units) {
+      if (sameProductionTarget(unit.option.target, target)) {
+        return unit.oilUpkeep;
+      }
+    }
+    return 0;
+  }
+
+  List<Widget> _resourceChange(AonwLocalizations l10n) {
+    final upkeep = _oilUpkeep;
+    return [
+      if (allocated.isNotEmpty) ...[
+        const SizedBox(height: 6),
+        Text(
+          upkeep > 0
+              ? '${l10n.productionOneTimeCost} · $allocated'
+              : l10n.cityProductionChangeAllocate(allocated),
+        ),
+      ],
+      if (freeAfter.isNotEmpty) ...[
+        const SizedBox(height: 10),
+        Text(
+          l10n.cityProductionChangeFreeAfter(freeAfter),
+          style: const TextStyle(
+            color: AonwColorTokens.brandLight,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+      if (upkeep > 0) ...[
+        const SizedBox(height: 6),
+        Text(l10n.productionOilUpkeep(upkeep)),
+      ],
+    ];
+  }
 
   Widget _actions(AonwLocalizations l10n) => Padding(
     padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),

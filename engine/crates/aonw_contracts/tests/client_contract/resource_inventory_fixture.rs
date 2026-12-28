@@ -26,6 +26,7 @@ pub(super) fn inventory() -> StrategicResourceInventoryDto {
             imports: 0,
             exports: 0,
             net_per_turn: i64::from(oil),
+            unit_upkeep: None,
             source_count: i64::from(oil),
             shortage: false,
             no_free_stock: false,

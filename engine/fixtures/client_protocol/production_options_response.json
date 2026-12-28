@@ -1,5 +1,5 @@
 {
-  "apiVersion": 57,
+  "apiVersion": 58,
   "outcome": {
     "status": "success",
     "response": {
@@ -68,6 +68,7 @@
                 "completedInCity": false
               }
             },
+            "oilUpkeep": 1,
             "resourceOptions": [
               {
                 "oil": 2

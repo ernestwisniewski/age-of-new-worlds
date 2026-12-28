@@ -147,6 +147,17 @@ impl UnitProductionDefinition {
     pub const fn upkeep(self) -> i64 {
         self.upkeep
     }
+    /// Oil consumed by a deployed unit at settlement, including its first turn.
+    /// This fixed rule follows the engine behavior version. Production costs
+    /// and the canonical content document remain independent of it.
+    #[must_use]
+    pub const fn oil_upkeep(self) -> i64 {
+        if matches!(self.unit, UnitKind::Tank) {
+            1
+        } else {
+            0
+        }
+    }
     /// Returns empire supply consumed by a produced or queued unit.
     #[must_use]
     pub const fn supply_cost(self) -> i64 {

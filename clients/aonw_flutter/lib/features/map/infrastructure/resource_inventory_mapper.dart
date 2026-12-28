@@ -27,6 +27,14 @@ PlayerStrategicResourceInventoryView mapResourceInventory(
         sourceCount: item.sourceCount,
         shortage: item.shortage,
         noFreeStock: item.noFreeStock,
+        unitUpkeep: switch (item.unitUpkeep) {
+          null => null,
+          final upkeep => StrategicResourceUpkeepView(
+            perTurn: upkeep.perTurn,
+            shortfall: upkeep.shortfall,
+            turnsCovered: upkeep.turnsCovered,
+          ),
+        },
       ),
   ],
   allocations: [

@@ -1944,6 +1944,14 @@ class AonwLocalizationsDe extends AonwLocalizations {
   }
 
   @override
+  String get productionOneTimeCost => 'Einmalige Kosten';
+
+  @override
+  String productionOilUpkeep(int amount) {
+    return 'Unterhalt · $amount Öl/Zug';
+  }
+
+  @override
   String productionText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
       'title': 'Produktion und Ressourcen',
@@ -3605,6 +3613,14 @@ class AonwLocalizationsDe extends AonwLocalizations {
       'production': 'Inlandsproduktion',
       'imports': 'Importe',
       'exports': 'Exporte',
+      'tankDemand': 'Treibstoff pro Zug',
+      'fuelCoverage': 'Treibstoffvorrat',
+      'sustained': 'Stabil',
+      'fuelShortfall': 'Fehlmenge im nächsten Zug',
+      'fuelForecast':
+          'Die Prognose geht von gleichbleibender Panzerzahl, Ölförderung und Liefermenge aus.',
+      'fuelAdvice':
+          'Fördere mehr Öl oder vereinbare Importe. Ein Mangel führt weder zu Schulden noch zu Kampfnachteilen.',
       'net': 'Netto / Zug',
       'stockWarningDetail':
           'Neue Produktionen, die diese Ressource benötigen, sind blockiert.',
@@ -3624,6 +3640,11 @@ class AonwLocalizationsDe extends AonwLocalizations {
       one: '1 Problem erfordert Aufmerksamkeit.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String resourceInventoryFuelGap(int amount) {
+    return 'Fehlender Treibstoff für Panzer im nächsten Zug · $amount Öl';
   }
 
   @override

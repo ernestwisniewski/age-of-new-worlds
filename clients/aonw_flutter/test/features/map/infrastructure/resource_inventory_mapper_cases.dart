@@ -36,6 +36,45 @@ void registerResourceInventoryMapperCases(PlayerMapViewMapper mapper) {
     },
   );
 
+  test('keeps projected fuel gaps separate from production shortages', () {
+    final source = valid();
+    final balances = [...source.balances];
+    balances[2] = const AonwStrategicResourceBalance(
+      resource: AonwResourceType.oil,
+      stockpiled: true,
+      controlledDeposits: 1,
+      available: 2,
+      allocated: 0,
+      storedTotal: 2,
+      domesticProduction: 1,
+      imports: 0,
+      exports: 0,
+      netPerTurn: -3,
+      sourceCount: 1,
+      shortage: false,
+      noFreeStock: false,
+      unitUpkeep: AonwStrategicResourceUpkeep(
+        perTurn: 4,
+        shortfall: 1,
+        turnsCovered: 0,
+      ),
+    );
+    final inventory = mapInventory(
+      _changedInventory(source, balances: balances, attentionCount: 1),
+    ).economy.strategicResourceInventory;
+    expect(inventory.shortageTypeCount, 0);
+    expect(inventory.attentionCount, 1);
+    expect(inventory.balances[2].netPerTurn, -3);
+    expect(inventory.balances[2].unitUpkeep!.perTurn, 4);
+    expect(inventory.balances[2].unitUpkeep!.shortfall, 1);
+    expect(inventory.balances[2].unitUpkeep!.turnsCovered, 0);
+    expect(inventory.balances[3].unitUpkeep, isNull);
+    expect(
+      () => mapInventory(_changedInventory(source, balances: balances)),
+      throwsFormatException,
+    );
+  });
+
   test(
     'accepts an authoritative catalog without a client-maintained resource list',
     () {

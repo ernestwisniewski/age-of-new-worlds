@@ -787,6 +787,9 @@
       }
     }
   },
+  "productionOneTimeCost": "Coste único",
+  "productionOilUpkeep": "Mantenimiento · {amount} de petróleo/turno",
+  "@productionOilUpkeep": {"placeholders": {"amount": {"type": "int"}}},
   "productionText": "{key, select, title{Producción y recursos} loading{Cargando opciones de producción} executing{Actualizando la producción de la ciudad} current{Producción actual} invested{Invertido} overflow{Excedente} resources{Recursos estratégicos} buildings{Edificios} units{Unidades} projects{Proyectos} wonders{Maravillas} specializations{Especializaciones} rush{Acelerar producción} cost{coste} requires{requiere} empty{No hay opciones disponibles en este momento.} choose{Elige una producción para esta ciudad.} ready{Listo para terminar} spawnBlocked{Esperando una casilla libre} noEstimate{Sin estimación de tiempo} continuous{Proyecto continuo} futureBuildings{Edificios futuros} futureBuildingsHint{Desbloquea estos edificios mediante la investigación.} completedBuildings{Edificios terminados} produce{Producir} inProgress{En curso} details{Detalles} completed{Completado en esta ciudad} search{Buscar producción} clearSearch{Borrar búsqueda} noSearchResults{No hay producción coincidente} other{Producción}}",
   "@productionText": {
     "placeholders": {
@@ -1175,7 +1178,7 @@
   "gameOutcomeCulturalNoWinner": "La Gran Exposición del Patrimonio ha concluido.",
   "outcomePresentationText": "{key, select, victory{Victoria} defeat{Derrota} draw{Empate} complete{Partida terminada} control{Control del mapa} threshold{Control requerido} other{Partida terminada}}",
   "@outcomePresentationText": {"placeholders": {"key": {"type": "String"}}},
-  "resourceInventoryText": "{key, select, barter{trueque} importDirection{Importas} exportDirection{Exportas} title{Economía estratégica} healthy{El suministro estratégico es estable.} resources{Recursos estratégicos} alerts{Alertas económicas} allocations{Asignaciones de producción} noAllocations{No hay recursos estratégicos asignados.} sources{Fuentes} noSources{No hay fuentes activas de recursos estratégicos.} agreements{Acuerdos activos} noAgreements{No hay acuerdos de recursos activos.} partners{Socios comerciales} noPartners{No hay ninguna civilización conocida disponible para comerciar recursos.} openTrade{Abrir comercio} goToCity{Ir a la ciudad} stored{Reserva} allocated{Asignado} controlled{Depósitos controlados} available{Disponible} production{Producción nacional} imports{Importaciones} exports{Exportaciones} net{Neto / turno} stockWarningDetail{La nueva producción que requiere este recurso está bloqueada.} tradeWarningDetail{Revisa el acuerdo antes de que cambie el flujo estratégico.} other{Economía estratégica}}",
+  "resourceInventoryText": "{key, select, barter{trueque} importDirection{Importas} exportDirection{Exportas} title{Economía estratégica} healthy{El suministro estratégico es estable.} resources{Recursos estratégicos} alerts{Alertas económicas} allocations{Asignaciones de producción} noAllocations{No hay recursos estratégicos asignados.} sources{Fuentes} noSources{No hay fuentes activas de recursos estratégicos.} agreements{Acuerdos activos} noAgreements{No hay acuerdos de recursos activos.} partners{Socios comerciales} noPartners{No hay ninguna civilización conocida disponible para comerciar recursos.} openTrade{Abrir comercio} goToCity{Ir a la ciudad} stored{Reserva} allocated{Asignado} controlled{Depósitos controlados} available{Disponible} production{Producción nacional} imports{Importaciones} exports{Exportaciones} tankDemand{Combustible de tanques / turno} fuelCoverage{Reservas de combustible} sustained{Estables} fuelShortfall{Déficit el próximo turno} fuelForecast{La previsión supone que la cantidad de tanques, la producción y las entregas de petróleo se mantienen.} fuelAdvice{Extrae más petróleo o negocia importaciones. El déficit no genera deudas ni penalizaciones en combate.} net{Neto / turno} stockWarningDetail{La nueva producción que requiere este recurso está bloqueada.} tradeWarningDetail{Revisa el acuerdo antes de que cambie el flujo estratégico.} other{Economía estratégica}}",
   "@resourceInventoryText": {
     "placeholders": {
       "key": {
@@ -1191,6 +1194,8 @@
       }
     }
   },
+  "resourceInventoryFuelGap": "Déficit de combustible para tanques el próximo turno · {amount} de petróleo",
+  "@resourceInventoryFuelGap": {"placeholders": {"amount": {"type": "int"}}},
   "resourceInventoryNoFreeStock": "No hay {resourceName} libre",
   "@resourceInventoryNoFreeStock": {
     "placeholders": {

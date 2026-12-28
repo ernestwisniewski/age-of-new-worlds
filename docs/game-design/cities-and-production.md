@@ -102,6 +102,7 @@ the effect of its band without changing the displayed city yields.
 | When will it finish? | [Forecast](../../engine/crates/aonw_engine/src/production/forecast.rs) uses retained investment and the target's current rate. Continuous projects have no completion turn. A finished unit may be waiting for a spawn tile. |
 | What changes if I build it? | [Details](../../engine/crates/aonw_engine/src/production/details.rs) compare passive city output with and without the building while holding other inputs fixed. |
 | What will a rush cost? | [Rush quote](../../engine/crates/aonw_engine/src/production/rush_quote.rs) supplies the increment, price and blocker. Insufficient gold can leave a visible price. |
+| What will the unit consume? | The [unit quote](../../engine/crates/aonw_engine/src/production/options.rs) separates the initial resource reservation from [fuel per turn](strategic-resource-economy.md#tank-fuel) after deployment. |
 | Does the unit fit? | [Supply](../../engine/crates/aonw_engine/src/production/supply.rs) caps city capacity by map size. Usage includes existing units and other cities' queues. |
 
 Locked items remain inspectable. [Building scores](../../engine/crates/aonw_engine/src/production/ranking.rs)

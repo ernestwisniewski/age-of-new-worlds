@@ -39,10 +39,81 @@ void main() {
     expect(value.availableTypeCount, 1);
     expect(value.balances[2].available, 4);
     expect(value.balances[2].domesticProduction, 1);
+    expect(value.balances[2].unitUpkeep, isNull);
     expect(value.deposits.single.amountPerTurn, 1);
     expect(() => value.balances.clear(), throwsUnsupportedError);
     expect(() => value.deposits.clear(), throwsUnsupportedError);
     expect(() => value.expiringTradeIds.add('foreign'), throwsUnsupportedError);
+  });
+
+  test(
+    'unit demand changes net flow and coverage without changing free stock',
+    () {
+      final oil = readObject(
+        (inventoryFixture()['balances']! as List<Object?>)[2],
+        'oil',
+      );
+      for (final (demand, net, turns, gap) in [
+        (1, 0, null, 0),
+        (3, -2, 2, 0),
+        (6, -5, 0, 1),
+      ]) {
+        final row = AonwStrategicResourceBalance.fromJson({
+          ...oil,
+          'netPerTurn': net,
+          'unitUpkeep': {
+            'perTurn': demand,
+            'turnsCovered': turns,
+            'shortfall': gap,
+          },
+        });
+        expect(row.available, 4);
+        expect(row.unitUpkeep!.perTurn, demand);
+        expect(row.unitUpkeep!.turnsCovered, turns);
+        expect(row.unitUpkeep!.shortfall, gap);
+      }
+    },
+  );
+
+  test('rejects invalid upkeep and incomplete or contradictory forecasts', () {
+    final oil = readObject(
+      (inventoryFixture()['balances']! as List<Object?>)[2],
+      'oil',
+    );
+    const upkeep = {'perTurn': 3, 'shortfall': 0, 'turnsCovered': 2};
+    final valid = {...oil, 'netPerTurn': -2, 'unitUpkeep': upkeep};
+    for (final invalid in [
+      null,
+      for (final field in upkeep.keys) {...upkeep}..remove(field),
+      {...upkeep, 'perTurn': 0},
+      {...upkeep, 'perTurn': 2.5},
+      {...upkeep, 'shortfall': -1},
+      {...upkeep, 'shortfall': 4},
+      {...upkeep, 'shortfall': 1},
+      {...upkeep, 'turnsCovered': -1},
+      {...upkeep, 'turnsCovered': null},
+      {...upkeep, 'turnsCovered': 1},
+      {...upkeep, 'extra': true},
+    ]) {
+      expect(
+        () => AonwStrategicResourceBalance.fromJson({
+          ...valid,
+          'unitUpkeep': invalid,
+        }),
+        throwsFormatException,
+      );
+    }
+    for (final invalid in [
+      {...valid, 'resource': 'aluminium'},
+      {...valid, 'stockpiled': false},
+      {...valid, 'netPerTurn': 1},
+      {...valid}..remove('unitUpkeep'),
+    ]) {
+      expect(
+        () => AonwStrategicResourceBalance.fromJson(invalid),
+        throwsFormatException,
+      );
+    }
   });
 
   test('inventory rejects missing and unknown fields at every level', () {

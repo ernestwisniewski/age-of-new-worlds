@@ -787,6 +787,9 @@
       }
     }
   },
+  "productionOneTimeCost": "Einmalige Kosten",
+  "productionOilUpkeep": "Unterhalt · {amount} Öl/Zug",
+  "@productionOilUpkeep": {"placeholders": {"amount": {"type": "int"}}},
   "productionText": "{key, select, title{Produktion und Ressourcen} loading{Produktionsoptionen werden geladen} executing{Stadtproduktion wird aktualisiert} current{Aktuelle Produktion} invested{Investiert} overflow{Überschuss} resources{Strategische Ressourcen} buildings{Gebäude} units{Einheiten} projects{Projekte} wonders{Wunder} specializations{Spezialisierungen} rush{Produktion beschleunigen} cost{Kosten} requires{benötigt} empty{Derzeit ist keine Option verfügbar.} choose{Wähle ein Produktionsziel für diese Stadt.} ready{Bereit zum Abschluss} spawnBlocked{Warten auf ein freies Feld} noEstimate{Keine Zeitabschätzung} continuous{Dauerprojekt} futureBuildings{Künftige Gebäude} futureBuildingsHint{Schalte diese Gebäude durch Forschung frei.} completedBuildings{Fertiggestellte Gebäude} produce{Produzieren} inProgress{In Arbeit} details{Details} completed{In dieser Stadt fertiggestellt} search{Produktion suchen} clearSearch{Suche löschen} noSearchResults{Keine passende Produktion} other{Produktion}}",
   "@productionText": {
     "placeholders": {
@@ -1175,7 +1178,7 @@
   "gameOutcomeCulturalNoWinner": "Die Große Kulturerbe-Ausstellung ist zu Ende.",
   "outcomePresentationText": "{key, select, victory{Sieg} defeat{Niederlage} draw{Unentschieden} complete{Partie beendet} control{Kartenkontrolle} threshold{Erforderliche Kontrolle} other{Partie beendet}}",
   "@outcomePresentationText": {"placeholders": {"key": {"type": "String"}}},
-  "resourceInventoryText": "{key, select, barter{Tausch} importDirection{Importiert} exportDirection{Exportiert} title{Strategische Wirtschaft} healthy{Die strategische Versorgung ist stabil.} resources{Strategische Ressourcen} alerts{Wirtschaftswarnungen} allocations{Produktionszuweisungen} noAllocations{Keine strategischen Ressourcen sind zugewiesen.} sources{Quellen} noSources{Keine aktiven Quellen strategischer Ressourcen.} agreements{Aktive Abkommen} noAgreements{Keine aktiven Ressourcenabkommen.} partners{Handelspartner} noPartners{Keine bekannte Zivilisation ist für den Ressourcenhandel verfügbar.} openTrade{Handel öffnen} goToCity{Zur Stadt} stored{Vorrat} allocated{Zugewiesen} controlled{Kontrollierte Vorkommen} available{Verfügbar} production{Inlandsproduktion} imports{Importe} exports{Exporte} net{Netto / Zug} stockWarningDetail{Neue Produktionen, die diese Ressource benötigen, sind blockiert.} tradeWarningDetail{Prüfe das Abkommen, bevor sich der strategische Fluss ändert.} other{Strategische Wirtschaft}}",
+  "resourceInventoryText": "{key, select, barter{Tausch} importDirection{Importiert} exportDirection{Exportiert} title{Strategische Wirtschaft} healthy{Die strategische Versorgung ist stabil.} resources{Strategische Ressourcen} alerts{Wirtschaftswarnungen} allocations{Produktionszuweisungen} noAllocations{Keine strategischen Ressourcen sind zugewiesen.} sources{Quellen} noSources{Keine aktiven Quellen strategischer Ressourcen.} agreements{Aktive Abkommen} noAgreements{Keine aktiven Ressourcenabkommen.} partners{Handelspartner} noPartners{Keine bekannte Zivilisation ist für den Ressourcenhandel verfügbar.} openTrade{Handel öffnen} goToCity{Zur Stadt} stored{Vorrat} allocated{Zugewiesen} controlled{Kontrollierte Vorkommen} available{Verfügbar} production{Inlandsproduktion} imports{Importe} exports{Exporte} tankDemand{Treibstoff pro Zug} fuelCoverage{Treibstoffvorrat} sustained{Stabil} fuelShortfall{Fehlmenge im nächsten Zug} fuelForecast{Die Prognose geht von gleichbleibender Panzerzahl, Ölförderung und Liefermenge aus.} fuelAdvice{Fördere mehr Öl oder vereinbare Importe. Ein Mangel führt weder zu Schulden noch zu Kampfnachteilen.} net{Netto / Zug} stockWarningDetail{Neue Produktionen, die diese Ressource benötigen, sind blockiert.} tradeWarningDetail{Prüfe das Abkommen, bevor sich der strategische Fluss ändert.} other{Strategische Wirtschaft}}",
   "@resourceInventoryText": {
     "placeholders": {
       "key": {
@@ -1191,6 +1194,8 @@
       }
     }
   },
+  "resourceInventoryFuelGap": "Fehlender Treibstoff für Panzer im nächsten Zug · {amount} Öl",
+  "@resourceInventoryFuelGap": {"placeholders": {"amount": {"type": "int"}}},
   "resourceInventoryNoFreeStock": "Kein freies {resourceName}",
   "@resourceInventoryNoFreeStock": {
     "placeholders": {

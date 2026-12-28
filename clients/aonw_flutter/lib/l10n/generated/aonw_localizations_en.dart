@@ -1886,6 +1886,14 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String get productionOneTimeCost => 'One-time cost';
+
+  @override
+  String productionOilUpkeep(int amount) {
+    return 'Upkeep · $amount oil/turn';
+  }
+
+  @override
   String productionText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
       'title': 'Production and resources',
@@ -3497,6 +3505,14 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'production': 'Domestic production',
       'imports': 'Imports',
       'exports': 'Exports',
+      'tankDemand': 'Tank fuel / turn',
+      'fuelCoverage': 'Fuel coverage',
+      'sustained': 'Stable',
+      'fuelShortfall': 'Shortfall next turn',
+      'fuelForecast':
+          'The forecast assumes the same number of tanks, oil production and deliveries.',
+      'fuelAdvice':
+          'Increase oil production or arrange imports. A shortfall causes no debt or combat penalties.',
       'net': 'Net / turn',
       'stockWarningDetail':
           'New production that requires this resource is blocked.',
@@ -3516,6 +3532,11 @@ class AonwLocalizationsEn extends AonwLocalizations {
       one: '1 issue requires attention.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String resourceInventoryFuelGap(int amount) {
+    return 'Tank fuel shortfall next turn · $amount oil';
   }
 
   @override

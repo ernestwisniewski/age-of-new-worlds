@@ -6,6 +6,7 @@ final class UnitProductionDetailsView extends ProductionTargetEffectsView {
     required this.effectiveCombat,
     required this.maximumMovementUnits,
     required this.baseUpkeep,
+    this.oilUpkeep = 0,
     required this.supplyCost,
     required this.supplyCapacity,
     required this.supplyUsedWithoutCityQueue,
@@ -27,6 +28,7 @@ final class UnitProductionDetailsView extends ProductionTargetEffectsView {
   final CombatStatsView effectiveCombat;
   final int maximumMovementUnits;
   final int baseUpkeep;
+  final int oilUpkeep;
   final int supplyCost;
   final int supplyCapacity;
   final int supplyUsedWithoutCityQueue;

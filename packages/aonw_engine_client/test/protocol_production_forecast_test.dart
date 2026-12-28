@@ -21,6 +21,7 @@ void main() {
     expect(response.buildings.single.availability.technologyUnlocked, isTrue);
     expect(response.buildings.single.availability.completedInCity, isFalse);
     expect(response.units.single.option.forecast.productionPerTurn, 3);
+    expect(response.units.single.oilUpkeep, 1);
     expect(response.projects.single.forecast.projectOutput, 1);
     expect(response.projects.single.forecast.estimatedTurns, isNull);
     expect(

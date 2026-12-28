@@ -53,7 +53,7 @@ Initial strategic resource placement for new matches is deterministic and persis
 
 Oil and aluminium become real production constraints and trade targets. UI read models show stored, allocated, free, production, imports, exports, sources, and city allocations from canonical state.
 
-Continuous army upkeep, shortage penalties, luxury duplicate effects, and stockpiling the remaining strategic resources are outside this decision.
+[ADR 0018](0018-unit-resource-upkeep.md) extends this decision with fuel for deployed tanks. Shortage penalties, luxury duplicate effects and stockpiling the remaining strategic resources remain outside this decision.
 
 ## Verification
 

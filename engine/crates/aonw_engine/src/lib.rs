@@ -7,9 +7,9 @@
 
 /// Durable behavior identity shared by local archives and server replay.
 ///
-/// Behavior 9 adds persistent, interruptible worker road plans.
+/// Behavior 10 settles deployed tanks against free oil after trade.
 pub const ENGINE_BEHAVIOR_FINGERPRINT: &str =
-    concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-9");
+    concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-10");
 
 mod application;
 mod artifact;
@@ -98,8 +98,8 @@ pub use economy::{
     ROAD_SUPPLY_PER_CITY, StabilityBreakdown, StrategicResourceAllocation,
     StrategicResourceBalance, StrategicResourceDeposit, StrategicResourceInventory,
     StrategicResourceProjection, StrategicResourceProjectionQuery, StrategicResourceSource,
-    UnitUpkeepBreakdown, UnitUpkeepSource, WealthProjectGoldIncomeSource, YieldValue,
-    strategic_resource_inventory, strategic_resource_shortages,
+    StrategicResourceUpkeep, UnitUpkeepBreakdown, UnitUpkeepSource, WealthProjectGoldIncomeSource,
+    YieldValue, strategic_resource_inventory, strategic_resource_shortages,
 };
 pub use empire::{
     EmpireCitySummary, EmpireOverview, EmpireOverviewQuery, EmpireQueryError, EmpireStatistics,

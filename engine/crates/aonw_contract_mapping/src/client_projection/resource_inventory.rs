@@ -1,6 +1,6 @@
 use aonw_contracts::client::{
     StrategicResourceAllocationDto, StrategicResourceBalanceDto, StrategicResourceDepositDto,
-    StrategicResourceInventoryDto,
+    StrategicResourceInventoryDto, StrategicResourceUpkeepDto,
 };
 use aonw_engine::StrategicResourceBalance;
 use aonw_projection::PlayerStrategicResourceInventoryView;
@@ -51,6 +51,11 @@ fn balance(value: StrategicResourceBalance) -> StrategicResourceBalanceDto {
         imports: value.imports,
         exports: value.exports,
         net_per_turn: value.net_per_turn,
+        unit_upkeep: value.unit_upkeep.map(|upkeep| StrategicResourceUpkeepDto {
+            per_turn: upkeep.per_turn,
+            shortfall: upkeep.shortfall,
+            turns_covered: upkeep.turns_covered,
+        }),
         source_count: value.source_count,
         shortage: value.shortage,
         no_free_stock: value.no_free_stock,

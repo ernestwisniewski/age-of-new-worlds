@@ -52,6 +52,7 @@ void main() {
     );
     expect(options.units.single.resourceOptions.single, {MapResource.oil: 2});
     expect(options.units.single.affordableResourceOptionIndices, {0});
+    expect(options.units.single.oilUpkeep, 3);
     expect(resources.output.single.amount, 2);
     expect(resources.sources.single.coordinate, city.center);
     expect(resources.sources.single.improvement, 'mine');
@@ -91,6 +92,16 @@ void main() {
     final city = testCityView();
     final scene = testMapScene(cities: [city]);
 
+    expect(
+      () => mapper.options(
+        _options(oilUpkeep: -1),
+        map: scene.map,
+        player: scene.player,
+        cityId: city.id,
+        expectedRevision: 0,
+      ),
+      throwsFormatException,
+    );
     expect(
       () => mapper.options(
         _options(revision: 1),
@@ -224,6 +235,7 @@ void main() {
 AonwProductionOptionsResult _options({
   int revision = 0,
   List<int> affordableIndices = const [0],
+  int oilUpkeep = 3,
   AonwCommandRejectionCode? buildingRejection,
   AonwProductionForecast? projectForecast,
   AonwProductionAvailability? availability,
@@ -264,6 +276,7 @@ AonwProductionOptionsResult _options({
   ],
   units: [
     AonwUnitProductionOption(
+      oilUpkeep: oilUpkeep,
       option: AonwProductionOption(
         availability: AonwProductionAvailability(
           requiredTechnology: null,

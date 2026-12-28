@@ -37,19 +37,10 @@ ProductionDetailsView detailFixture(
             )
           : _output(5),
     ),
-    UnitProductionTargetView() => UnitProductionDetailsView(
-      baseCombat: _stats(2),
-      effectiveCombat: _stats(3),
-      maximumMovementUnits: 4,
-      baseUpkeep: 1,
-      supplyCost: 1,
-      supplyCapacity: 12,
-      supplyUsedWithoutCityQueue: 3,
-      presenceResources: [],
-      presenceResourcesMet: true,
-      coastMet: true,
-      resourceOptions: [],
-      affordableResourceOptionIndices: [],
+    UnitProductionTargetView() => _unitDetails(
+      options.units.singleWhere(
+        (unit) => sameProductionTarget(unit.option.target, target),
+      ),
     ),
     WonderProductionTargetView() => WonderProductionDetailsView(
       requirements: [],
@@ -66,6 +57,24 @@ ProductionDetailsView detailFixture(
     ProjectProductionTargetView() => const ProjectProductionDetailsView(),
   },
 );
+
+UnitProductionDetailsView _unitDetails(UnitProductionOptionView unit) =>
+    UnitProductionDetailsView(
+      baseCombat: _stats(2),
+      effectiveCombat: _stats(3),
+      maximumMovementUnits: 4,
+      baseUpkeep: 1,
+      oilUpkeep: unit.oilUpkeep,
+      supplyCost: 1,
+      supplyCapacity: 12,
+      supplyUsedWithoutCityQueue: 3,
+      presenceResources: [],
+      presenceResourcesMet: true,
+      coastMet: true,
+      resourceOptions: unit.resourceOptions,
+      affordableResourceOptionIndices: unit.affordableResourceOptionIndices
+          .toList(),
+    );
 
 YieldValueView _yield(int production) =>
     YieldValueView(food: 0, production: production, gold: 0, defense: 0);

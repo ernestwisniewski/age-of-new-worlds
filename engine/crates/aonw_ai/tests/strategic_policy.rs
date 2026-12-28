@@ -150,6 +150,61 @@ fn planned_technology(runtime: &mut LocalRuntime, profile: AiProfile) -> Technol
     request.technology
 }
 
+#[test]
+fn planning_preserves_free_oil_and_playing_the_turn_settles_it_once() {
+    use aonw_contract_mapping::{decode_game_state, encode_game_state};
+    use aonw_contracts::{
+        ResourceTypeDto, SaveGameDto, StrategicResourceStockpileDto, UnitKindDto,
+    };
+
+    let (map, rules, state, actor) = fixture();
+    let mut input = encode_game_state(&state);
+    let mut tank = input
+        .units
+        .iter()
+        .find(|unit| unit.kind == UnitKindDto::Worker)
+        .unwrap()
+        .clone();
+    tank.id = "tank".to_owned();
+    tank.kind = UnitKindDto::Tank;
+    tank.worker_build_charges = 0;
+    tank.col = 2;
+    input.units.push(tank);
+    input.economy.strategic_resources.insert(
+        "player-1".to_owned(),
+        StrategicResourceStockpileDto(BTreeMap::from([(ResourceTypeDto::Oil, 4)])),
+    );
+    let mut runtime = LocalRuntime::default();
+    runtime
+        .open(OpenSession::from_state(
+            map.clone(),
+            rules.clone(),
+            decode_game_state(input).unwrap(),
+            actor,
+        ))
+        .unwrap();
+
+    let oil = |game: &LocalRuntime| {
+        let save = SaveGameDto::from_json(&game.export_save_json().unwrap()).unwrap();
+        save.state.economy.strategic_resources["player-1"].0[&ResourceTypeDto::Oil]
+    };
+    let before = runtime.export_save_json().unwrap();
+    assert!(matches!(
+        StrategicPlanner.plan(&mut runtime).unwrap(),
+        StrategicPlanningOutcome::Planned(_)
+    ));
+    assert_eq!(runtime.export_save_json().unwrap(), before);
+    assert_eq!(oil(&runtime), 4);
+    let report = StrategicPlanner
+        .play_turn(&mut runtime, NonZeroU32::new(64).unwrap())
+        .unwrap();
+    assert!(report.completed_turn());
+    assert_eq!(oil(&runtime), 3);
+    let replay = runtime.export_replay_json().unwrap();
+    let verified = LocalRuntime::verify_replay_json(map, rules, &replay).unwrap();
+    assert_eq!(verified.final_stamp, *report.final_stamp());
+}
+
 fn fixture() -> (MapDefinition, RulesetDefinition, GameState, PlayerId) {
     let map = map();
     let rules = RulesetDefinition::standard().clone();

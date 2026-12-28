@@ -31,9 +31,34 @@ pub struct StrategicResourceBalanceDto {
     pub imports: i64,
     pub exports: i64,
     pub net_per_turn: i64,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "StrategicResourceUpkeepDto::present"
+    )]
+    pub unit_upkeep: Option<StrategicResourceUpkeepDto>,
     pub source_count: i64,
     pub shortage: bool,
     pub no_free_stock: bool,
+}
+
+/// Forecast for a resource required by deployed units, excluding city reservations.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct StrategicResourceUpkeepDto {
+    /// Demand per settlement at the current army size.
+    pub per_turn: i64,
+    /// Expected unmet demand at the next settlement.
+    pub shortfall: i64,
+    /// Whole turns covered at current rates, null when supply meets demand.
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub turns_covered: Option<i64>,
+}
+
+impl StrategicResourceUpkeepDto {
+    fn present<'de, D: serde::Deserializer<'de>>(input: D) -> Result<Option<Self>, D::Error> {
+        Self::deserialize(input).map(Some)
+    }
 }
 
 /// One resource already reserved by a recipient-owned production queue.

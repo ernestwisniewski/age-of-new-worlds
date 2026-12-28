@@ -5,7 +5,7 @@
   "turnProcessors": [],
   "automationTileBudget": 1200,
   "automationLegalityBudget": 24000,
-  "clientApiVersion": 57,
+  "clientApiVersion": 58,
   "cases": [],
   "unexpectedField": true
 }

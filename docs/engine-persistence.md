@@ -14,15 +14,13 @@ Rust writes schema 3. It reads schema 2 with the same supported
 no activity history, so recording starts at its verified checkpoint.
 A load restores generated deposits and artifacts without rerunning setup.
 
-## Behavior 9
+## Behavior 10
 
 The fingerprint identifies the rules that produce the next state.
-Behavior 9 adds [multi-turn road orders](game-design/road-network.md#planning-a-road).
-Schema 3 stores the worker's destination, remaining path and progress on
-the current segment. A replay records the destination with the original
-command. The engine computes the route again at that revision. Loading
-a save instead resumes the approved path, including any travel still
-required. Neither operation needs a client preview.
+Behavior 10 adds [tank fuel](game-design/strategic-resource-economy.md#tank-fuel).
+After trade settles, deployed tanks draw from the owner's free oil.
+The resulting stockpile already belongs to schema 3. Restoring a checkpoint
+does not charge the tanks again. The engine rebuilds the forecast on demand.
 
 Local saves, replays and live server matches require the matching engine
 behavior. Keep a backup and the original binary for existing games. Finish
@@ -31,10 +29,19 @@ the fingerprint by hand can invalidate a recorded result. There is no
 automatic migration across this boundary.
 
 The [local runtime](../engine/crates/aonw_local_runtime/tests/persistence_hardening.rs)
-rejects behavior 8 and earlier saves and replays without replacing the open
+rejects behavior 9 and earlier saves and replays without replacing the open
 session.
 The [server](../engine/crates/aonw_server_runtime/tests/behavior_fingerprint.rs)
 rejects incompatible commands and queries without changing the checkpoint.
+
+## Behavior 9
+
+Behavior 9 added [multi-turn road orders](game-design/road-network.md#planning-a-road).
+Schema 3 stores the worker's destination, remaining path and progress on
+the current segment. A replay records the destination with the original
+command. The engine computes the route again at that revision. Loading
+a save instead resumes the approved path, including any travel still
+required. Neither operation needs a client preview.
 
 ## Behavior 8
 

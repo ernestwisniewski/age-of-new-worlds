@@ -96,9 +96,9 @@ a private view from another player's history.
 
 | Boundary | Contract |
 | --- | --- |
-| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 57 |
-| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 21 |
-| Stored state and replay | [Schema 3 and behavior 9](engine-persistence.md#behavior-9) |
+| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 58 |
+| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 22 |
+| Stored state and replay | [Schema 3 and behavior 10](engine-persistence.md#behavior-10) |
 
 Both native adapters require an exact version match. Serverpod forwards
 query JSON without negotiating the client API. Coordinate client, SDK,
@@ -111,11 +111,25 @@ current fingerprint for a missing value. Lobby activation also checks the
 checkpoint. Stored snapshots and command receipts can be returned without
 executing new rules.
 
-Behavior 9 introduces multi-turn road orders. There is no automatic
-migration from behavior 8. Finish or archive older matches on their
+Behavior 10 charges deployed tanks for oil. There is no automatic
+migration from behavior 9. Finish or archive older matches on their
 original server build before upgrading.
 
+Unit production options and unit details report `oilUpkeep` when the unit
+will consume oil after deployment. The value is a positive integer per turn.
+Omission means zero. Resource options still cover the initial reservation.
+
 ## Player snapshots and patches
+
+Client API 58 and server host API 22 expose [tank fuel](game-design/strategic-resource-economy.md#tank-fuel)
+in the recipient's oil balance. When deployed units need oil, `unitUpkeep`
+contains the full `perTurn` demand, the projected `shortfall` at the next
+settlement and `turnsCovered`. The latter is null when current supply
+covers demand indefinitely. Omit the object when demand is zero.
+
+`netPerTurn` already deducts demand and assumes agreed shipments arrive.
+A fuel gap and a production `shortage` can coexist. Each resource contributes
+at most one balance warning. The forecast reveals no foreign stockpiles.
 
 Snapshots and fog patches can contain `fog.discoveredResources`. Each item
 contains `col`, `row` and `resource` in column-major order. These are additional

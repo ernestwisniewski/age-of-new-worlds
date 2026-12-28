@@ -36,6 +36,9 @@ pub(super) fn advance_final_turn_phases(
     let (economy, diplomacy) =
         settle_resource_trades(state, ruleset, diplomacy_phase.diplomacy, scope)
             .map_err(CanonicalEngineError::DiplomacyCommand)?;
+    let economy =
+        crate::economy::settle_unit_resource_upkeep(state, ruleset, economy, units, scope)
+            .map_err(|error| CanonicalEngineError::Economy(error.to_string().into()))?;
     let objective_phase = advance_turn_objectives(state, map, economy, units, scope)?;
     weariness_counts.include_diplomacy_events(&diplomacy_phase.events);
     let stability_phase = crate::economy::advance_turn_stability(

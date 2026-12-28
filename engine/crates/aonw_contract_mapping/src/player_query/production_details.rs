@@ -87,6 +87,7 @@ fn unit(value: &UnitProductionDetails) -> UnitProductionDetailsDto {
         effective_combat: crate::client_projection::encode_combat_stats(&value.effective_combat),
         maximum_movement_units: value.maximum_movement.get(),
         base_upkeep: value.base_upkeep,
+        oil_upkeep: (value.oil_upkeep > 0).then_some(value.oil_upkeep),
         supply_cost: value.supply_cost,
         supply_capacity: value.supply_capacity,
         supply_used_without_city_queue: value.supply_used_without_city_queue,

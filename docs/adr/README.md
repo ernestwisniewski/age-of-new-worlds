@@ -13,6 +13,7 @@ for active interfaces.
 - [0003 · Player commands, system commands and events](0003-command-boundaries.md)
 - [0006 · Roads and movement costs](0006-transport-infrastructure.md)
 - [0007 · Strategic stockpiles and production costs](0007-strategic-resource-stockpiles.md)
+- [0018 · Fuel for deployed tanks](0018-unit-resource-upkeep.md)
 
 ## Clients and maps
 

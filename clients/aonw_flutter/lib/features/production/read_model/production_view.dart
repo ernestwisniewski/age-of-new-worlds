@@ -90,6 +90,7 @@ final class ProductionRushQuoteView {
 final class UnitProductionOptionView {
   UnitProductionOptionView({
     required this.option,
+    this.oilUpkeep = 0,
     required List<Map<MapResource, int>> resourceOptions,
     required Set<int> affordableResourceOptionIndices,
   }) : resourceOptions = List.unmodifiable([
@@ -101,6 +102,7 @@ final class UnitProductionOptionView {
        );
 
   final ProductionOptionView option;
+  final int oilUpkeep;
   final List<Map<MapResource, int>> resourceOptions;
   final Set<int> affordableResourceOptionIndices;
 }

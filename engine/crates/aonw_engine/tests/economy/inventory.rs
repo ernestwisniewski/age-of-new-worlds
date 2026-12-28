@@ -313,3 +313,120 @@ fn inventory_rejects_overflow_and_unknown_recipients_without_a_partial_result() 
         Err(EconomyQueryError::ProjectionInvalid(_))
     ));
 }
+
+#[test]
+fn upkeep_forecast_accounts_for_extraction_and_trade_without_using_reserved_stock() {
+    let owner = player("player-1");
+    let rival = player("player-2");
+    let tanks = [
+        unit("tank-a", &owner, UnitKind::Tank, HexCoord::new(0, 0)),
+        unit("tank-b", &owner, UnitKind::Tank, HexCoord::new(1, 0)),
+    ];
+    for (free, improved, imports, exports, net, turns, missing) in [
+        (3, true, 0, 0, -1, Some(3), 0),
+        (3, false, 0, 0, -2, Some(1), 0),
+        (1, false, 0, 0, -2, Some(0), 1),
+        (0, true, 0, 0, -1, Some(0), 1),
+        (0, true, 1, 0, 0, None, 0),
+        (0, true, 3, 0, 2, None, 0),
+        (0, false, 0, 5, -7, Some(0), 2),
+    ] {
+        let mut agreements = Vec::new();
+        if imports > 0 {
+            agreements.push(trade("in", ResourceType::Oil, true, imports));
+        }
+        if exports > 0 {
+            agreements.push(trade("out", ResourceType::Oil, false, exports));
+        }
+        let state = fixture::inventory_with_units(
+            advanced_research("player-1"),
+            free,
+            2,
+            improved,
+            agreements,
+            tanks.clone().into_iter().chain([unit(
+                "foreign",
+                &rival,
+                UnitKind::Tank,
+                HexCoord::new(2, 0),
+            )]),
+        );
+        let report = inventory(&state);
+        assert!(
+            report
+                .balances
+                .iter()
+                .all(|row| row.resource == ResourceType::Oil || row.unit_upkeep.is_none())
+        );
+        let oil = report
+            .balances
+            .iter()
+            .find(|row| row.resource == ResourceType::Oil)
+            .unwrap();
+        assert_eq!(
+            (oil.available, oil.allocated, oil.net_per_turn),
+            (free, 2, net)
+        );
+        let upkeep = oil.unit_upkeep.unwrap();
+        assert_eq!(
+            (upkeep.per_turn, upkeep.turns_covered, upkeep.shortfall),
+            (2, turns, missing)
+        );
+        if free == 0 {
+            assert!(oil.no_free_stock && oil.shortage);
+            // Aluminium is also short for unlocked aircraft. Count each resource once.
+            assert_eq!((report.shortage_type_count, report.attention_count), (2, 2));
+        }
+    }
+}
+
+#[test]
+fn foreign_tanks_planes_and_unfinished_tanks_do_not_increase_demand() {
+    let research = ResearchState::default();
+    let previous = inventory(&inventory_state(research.clone(), 0, 2, false, vec![]));
+    let state = fixture::inventory_with_units(
+        research,
+        0,
+        2,
+        false,
+        vec![],
+        [
+            unit(
+                "aircraft",
+                &player("player-1"),
+                UnitKind::ReconPlane,
+                HexCoord::new(0, 0),
+            ),
+            unit(
+                "foreign",
+                &player("player-2"),
+                UnitKind::Tank,
+                HexCoord::new(2, 0),
+            ),
+        ],
+    );
+    let report = inventory(&state);
+    assert_eq!(report, previous);
+    assert!(report.balances.iter().all(|row| row.unit_upkeep.is_none()));
+}
+
+#[test]
+fn upkeep_gap_without_unlocked_production_is_a_single_distinct_alert() {
+    let owner = player("player-1");
+    let report = inventory(&fixture::inventory_with_units(
+        ResearchState::default(),
+        0,
+        0,
+        false,
+        vec![],
+        [unit("tank", &owner, UnitKind::Tank, HexCoord::new(0, 0))],
+    ));
+    assert_eq!((report.shortage_type_count, report.attention_count), (0, 1));
+    let oil = report
+        .balances
+        .iter()
+        .find(|row| row.resource == ResourceType::Oil)
+        .unwrap();
+    assert_eq!(oil.unit_upkeep.unwrap().shortfall, 1);
+    assert!(!oil.shortage && !oil.no_free_stock);
+}

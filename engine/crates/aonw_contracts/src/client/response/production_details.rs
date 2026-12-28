@@ -68,6 +68,12 @@ pub struct UnitProductionDetailsDto {
     pub effective_combat: CombatStatsDto,
     pub maximum_movement_units: u32,
     pub base_upkeep: i64,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "super::production::read_oil_upkeep"
+    )]
+    pub oil_upkeep: Option<i64>,
     pub supply_cost: i64,
     pub supply_capacity: i64,
     pub supply_used_without_city_queue: i64,

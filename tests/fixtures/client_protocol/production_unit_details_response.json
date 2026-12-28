@@ -1,5 +1,5 @@
 {
-  "apiVersion": 57,
+  "apiVersion": 58,
   "outcome": {
     "status": "success",
     "response": {
@@ -53,6 +53,7 @@
               "modifiers": []
             },
             "maximumMovementUnits": 4,
+            "oilUpkeep": 1,
             "baseUpkeep": 2,
             "supplyCost": 1,
             "supplyCapacity": 10,

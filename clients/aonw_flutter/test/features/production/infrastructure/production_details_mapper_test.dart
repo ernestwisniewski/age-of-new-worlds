@@ -46,6 +46,7 @@ void main() {
         (unit.effects as UnitProductionDetailsView).supplyUsedWithoutCityQueue,
         3,
       );
+      expect((unit.effects as UnitProductionDetailsView).oilUpkeep, 1);
       final wonder = map(
         _fixture('wonder'),
         const WonderProductionTargetView('greatLibrary'),

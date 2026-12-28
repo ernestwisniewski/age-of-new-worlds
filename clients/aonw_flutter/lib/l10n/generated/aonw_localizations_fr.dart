@@ -1930,6 +1930,14 @@ class AonwLocalizationsFr extends AonwLocalizations {
   }
 
   @override
+  String get productionOneTimeCost => 'Coût initial';
+
+  @override
+  String productionOilUpkeep(int amount) {
+    return 'Entretien · $amount de pétrole/tour';
+  }
+
+  @override
   String productionText(String key) {
     String _temp0 = intl.Intl.selectLogic(key, {
       'title': 'Production et ressources',
@@ -3591,6 +3599,14 @@ class AonwLocalizationsFr extends AonwLocalizations {
       'production': 'Production nationale',
       'imports': 'Importations',
       'exports': 'Exportations',
+      'tankDemand': 'Carburant des chars / tour',
+      'fuelCoverage': 'Réserves de carburant',
+      'sustained': 'Stables',
+      'fuelShortfall': 'Manque au prochain tour',
+      'fuelForecast':
+          'La prévision suppose un nombre de chars, une production et des livraisons de pétrole constants.',
+      'fuelAdvice':
+          'Augmentez la production de pétrole ou négociez des importations. La pénurie ne cause ni dette ni malus au combat.',
       'net': 'Net / tour',
       'stockWarningDetail':
           'Toute nouvelle production nécessitant cette ressource est bloquée.',
@@ -3610,6 +3626,11 @@ class AonwLocalizationsFr extends AonwLocalizations {
       one: '1 problème requiert votre attention.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String resourceInventoryFuelGap(int amount) {
+    return 'Manque de carburant pour les chars au prochain tour · $amount de pétrole';
   }
 
   @override

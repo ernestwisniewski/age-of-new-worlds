@@ -158,6 +158,7 @@ pub(super) fn unit_option(
                 CityProductionTarget::Unit(definition.unit()),
             ),
         ),
+        definition.oil_upkeep(),
         evaluation.resource_options,
         evaluation.affordable_indices,
     ))

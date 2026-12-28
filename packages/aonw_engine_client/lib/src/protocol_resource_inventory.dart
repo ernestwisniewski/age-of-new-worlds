@@ -3,6 +3,56 @@ import 'package:aonw_engine_client/src/protocol_json.dart';
 import 'package:aonw_engine_client/src/protocol_pending_action.dart';
 import 'package:aonw_engine_client/src/protocol_values.dart';
 
+final class AonwStrategicResourceUpkeep {
+  const AonwStrategicResourceUpkeep({
+    required this.perTurn,
+    required this.shortfall,
+    required this.turnsCovered,
+  });
+
+  factory AonwStrategicResourceUpkeep.fromJson(Object? source) {
+    final value = readObject(source, 'strategic resource upkeep');
+    requireKeys(value, const {
+      'perTurn',
+      'shortfall',
+      'turnsCovered',
+    }, 'strategic resource upkeep');
+    final perTurn = readUnsigned(value['perTurn'], 'resource upkeep per turn');
+    final shortfall = readUnsigned(
+      value['shortfall'],
+      'resource upkeep shortfall',
+    );
+    if (perTurn == 0 || shortfall > perTurn) {
+      throw const FormatException('Invalid strategic resource upkeep.');
+    }
+    return AonwStrategicResourceUpkeep(
+      perTurn: perTurn,
+      shortfall: shortfall,
+      turnsCovered: value['turnsCovered'] == null
+          ? null
+          : readUnsigned(
+              value['turnsCovered'],
+              'resource upkeep turns covered',
+            ),
+    );
+  }
+
+  final int perTurn;
+  final int shortfall;
+
+  /// Full turns funded at the projected flow, or null if stock is stable or increasing.
+  final int? turnsCovered;
+
+  void _validateCoverage(int available, int flow) {
+    // Negate after division and clamping so the lowest signed flow stays valid.
+    final covered = flow < 0 ? -(available ~/ flow) : null;
+    final missing = flow < 0 ? -(available + flow).clamp(-perTurn, 0) : 0;
+    if (turnsCovered != covered || shortfall != missing) {
+      throw const FormatException('Inconsistent strategic upkeep forecast.');
+    }
+  }
+}
+
 final class AonwStrategicResourceBalance {
   const AonwStrategicResourceBalance({
     required this.resource,
@@ -18,6 +68,7 @@ final class AonwStrategicResourceBalance {
     required this.sourceCount,
     required this.shortage,
     required this.noFreeStock,
+    this.unitUpkeep,
   });
   const AonwStrategicResourceBalance.empty(
     this.resource, {
@@ -32,11 +83,13 @@ final class AonwStrategicResourceBalance {
        netPerTurn = 0,
        sourceCount = 0,
        shortage = false,
-       noFreeStock = false;
+       noFreeStock = false,
+       unitUpkeep = null;
 
   factory AonwStrategicResourceBalance.fromJson(Object? source) {
     final value = readObject(source, 'strategic resource balance');
-    requireKeys(value, const {
+    requireKeys(value, {
+      if (value.containsKey('unitUpkeep')) 'unitUpkeep',
       'resource',
       'stockpiled',
       'controlledDeposits',
@@ -67,7 +120,10 @@ final class AonwStrategicResourceBalance {
       sourceCount: amount('sourceCount'),
       shortage: flag('shortage'),
       noFreeStock: flag('noFreeStock'),
-    );
+      unitUpkeep: value.containsKey('unitUpkeep')
+          ? AonwStrategicResourceUpkeep.fromJson(value['unitUpkeep'])
+          : null,
+    )..validateFlow();
   }
 
   final AonwResourceType resource;
@@ -83,6 +139,25 @@ final class AonwStrategicResourceBalance {
   final int sourceCount;
   final bool shortage;
   final bool noFreeStock;
+  final AonwStrategicResourceUpkeep? unitUpkeep;
+
+  /// Checks the reported flow without inferring any demand from visible units.
+  void validateFlow() {
+    final upkeep = unitUpkeep;
+    final flow =
+        domesticProduction + imports - exports - (upkeep?.perTurn ?? 0);
+    if (netPerTurn != flow) {
+      throw const FormatException('Inconsistent strategic resource flow.');
+    }
+    if (upkeep == null) return;
+    if (!stockpiled ||
+        resource != AonwResourceType.oil ||
+        upkeep.perTurn <= 0 ||
+        available < 0) {
+      throw const FormatException('Unexpected strategic resource upkeep.');
+    }
+    upkeep._validateCoverage(available, flow);
+  }
 }
 
 final class AonwStrategicResourceAllocation {

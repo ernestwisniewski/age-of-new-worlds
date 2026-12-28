@@ -39,6 +39,7 @@ pub fn encode_production_options(
             .iter()
             .map(|value| UnitProductionOptionDto {
                 option: production_option(value.option()),
+                oil_upkeep: (value.oil_upkeep() > 0).then_some(value.oil_upkeep()),
                 resource_options: value.resource_options().iter().map(stockpile).collect(),
                 affordable_resource_option_indices: value
                     .affordable_resource_option_indices()

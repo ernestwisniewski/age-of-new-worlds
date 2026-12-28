@@ -15,18 +15,8 @@ final class _InventoryAlerts extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final row in inventory.balances)
-            if (row.shortage || row.noFreeStock)
-              _InventoryAlert(
-                title: row.available == 0
-                    ? l10n.resourceInventoryNoFreeStock(
-                        l10n.presentationName(row.resource.name),
-                      )
-                    : l10n.resourceInventoryInsufficientStock(
-                        l10n.presentationName(row.resource.name),
-                      ),
-                detail: l10n.resourceInventoryText('stockWarningDetail'),
-                danger: row.shortage,
-              ),
+            if (row.shortage || row.noFreeStock || row.fuelShortfall > 0)
+              _balanceAlert(l10n, row),
           for (final trade in player.diplomacy.resourceTradeAgreements)
             if (inventory.expiringTradeIds.contains(trade.id))
               _InventoryAlert(
@@ -39,6 +29,34 @@ final class _InventoryAlerts extends StatelessWidget {
               ),
         ],
       ),
+    );
+  }
+
+  Widget _balanceAlert(
+    AonwLocalizations l10n,
+    PlayerStrategicResourceBalanceView row,
+  ) {
+    final gap = row.fuelShortfall;
+    if (!row.shortage && !row.noFreeStock) {
+      return _InventoryAlert(
+        title: l10n.resourceInventoryFuelGap(gap),
+        detail: l10n.resourceInventoryText('fuelAdvice'),
+        danger: true,
+      );
+    }
+    final resource = l10n.presentationName(row.resource.name);
+    return _InventoryAlert(
+      title: row.available == 0
+          ? l10n.resourceInventoryNoFreeStock(resource)
+          : l10n.resourceInventoryInsufficientStock(resource),
+      detail: [
+        l10n.resourceInventoryText('stockWarningDetail'),
+        if (gap > 0) ...[
+          l10n.resourceInventoryFuelGap(gap),
+          l10n.resourceInventoryText('fuelAdvice'),
+        ],
+      ].join('\n'),
+      danger: row.shortage || gap > 0,
     );
   }
 }

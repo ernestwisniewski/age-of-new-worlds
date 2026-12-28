@@ -119,6 +119,7 @@ final class AonwProductionOption {
 final class AonwUnitProductionOption {
   AonwUnitProductionOption({
     required this.option,
+    this.oilUpkeep = 0,
     required List<Map<AonwResourceType, int>> resourceOptions,
     required List<int> affordableResourceOptionIndices,
   }) : resourceOptions = List.unmodifiable(resourceOptions),
@@ -128,13 +129,15 @@ final class AonwUnitProductionOption {
 
   factory AonwUnitProductionOption.fromJson(Object? source) {
     final value = readObject(source, 'unit production option');
-    requireKeys(value, const {
+    requireKeys(value, {
+      if (value.containsKey('oilUpkeep')) 'oilUpkeep',
       'option',
       'resourceOptions',
       'affordableResourceOptionIndices',
     }, 'unit production option');
     return AonwUnitProductionOption(
       option: AonwProductionOption.fromJson(value['option']),
+      oilUpkeep: _readOilUpkeep(value),
       resourceOptions: readList(
         value['resourceOptions'],
         'unit production resource options',
@@ -149,8 +152,18 @@ final class AonwUnitProductionOption {
   }
 
   final AonwProductionOption option;
+  final int oilUpkeep;
   final List<Map<AonwResourceType, int>> resourceOptions;
   final List<int> affordableResourceOptionIndices;
+}
+
+int _readOilUpkeep(Map<String, Object?> value) {
+  if (!value.containsKey('oilUpkeep')) return 0;
+  final amount = readInt(value['oilUpkeep'], 'oilUpkeep');
+  if (amount <= 0) {
+    throw const FormatException('Unit oil upkeep must be positive.');
+  }
+  return amount;
 }
 
 final class AonwCitySpecializationOption {
