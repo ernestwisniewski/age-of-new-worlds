@@ -161,9 +161,7 @@ fn options(state: &GameState, context: EngineContext<'_>, unit: &Unit) -> UnitAc
         is_turn_skipped: state.interaction().turn_skip_restore(unit.id()).is_some(),
         has_cancelable_order: has_cancelable_order(state, unit),
         movement_units: unit.movement_units().get(),
-        maximum_movement_units: context
-            .ruleset()
-            .maximum_movement(unit.kind(), unit.carried_artifact_id().is_some())
+        maximum_movement_units: crate::movement::unit_turn_allowance(context.ruleset(), unit)
             .map(MovementUnits::get),
         movement_units_per_point: MovementUnits::PER_POINT,
     }

@@ -347,6 +347,7 @@ fn complete_unit() -> UnitDto {
         col: 1,
         row: 1,
         movement_units: 4,
+        fuel_limited: false,
         army: vec![ArmyTroopDto {
             kind: TroopKindDto::Settler,
             count: 2,

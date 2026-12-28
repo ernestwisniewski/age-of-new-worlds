@@ -36,43 +36,59 @@ void registerResourceInventoryMapperCases(PlayerMapViewMapper mapper) {
     },
   );
 
-  test('keeps projected fuel gaps separate from production shortages', () {
+  test('current penalties and projected fuel gaps share one balance alert', () {
     final source = valid();
-    final balances = [...source.balances];
-    balances[2] = const AonwStrategicResourceBalance(
-      resource: AonwResourceType.oil,
-      stockpiled: true,
-      controlledDeposits: 1,
-      available: 2,
-      allocated: 0,
-      storedTotal: 2,
-      domesticProduction: 1,
-      imports: 0,
-      exports: 0,
-      netPerTurn: -3,
-      sourceCount: 1,
-      shortage: false,
-      noFreeStock: false,
-      unitUpkeep: AonwStrategicResourceUpkeep(
-        perTurn: 4,
-        shortfall: 1,
-        turnsCovered: 0,
-      ),
-    );
-    final inventory = mapInventory(
-      _changedInventory(source, balances: balances, attentionCount: 1),
-    ).economy.strategicResourceInventory;
-    expect(inventory.shortageTypeCount, 0);
-    expect(inventory.attentionCount, 1);
-    expect(inventory.balances[2].netPerTurn, -3);
-    expect(inventory.balances[2].unitUpkeep!.perTurn, 4);
-    expect(inventory.balances[2].unitUpkeep!.shortfall, 1);
-    expect(inventory.balances[2].unitUpkeep!.turnsCovered, 0);
-    expect(inventory.balances[3].unitUpkeep, isNull);
-    expect(
-      () => mapInventory(_changedInventory(source, balances: balances)),
-      throwsFormatException,
-    );
+    for (final (penalty, demand, gap, alerts) in [
+      (0, 4, 1, 1),
+      (2, 4, 1, 1),
+      (2, 1, 0, 1),
+      (0, 1, 0, 0),
+    ]) {
+      final balances = [...source.balances];
+      balances[2] = AonwStrategicResourceBalance(
+        resource: AonwResourceType.oil,
+        stockpiled: true,
+        controlledDeposits: 1,
+        available: 2,
+        allocated: 0,
+        storedTotal: 2,
+        domesticProduction: 1,
+        imports: 0,
+        exports: 0,
+        netPerTurn: 1 - demand,
+        sourceCount: 1,
+        shortage: false,
+        noFreeStock: false,
+        unitUpkeep: AonwStrategicResourceUpkeep(
+          perTurn: demand,
+          shortfall: gap,
+          turnsCovered: gap > 0 ? 0 : null,
+          movementPenaltyUnits: penalty,
+        ),
+      );
+      final inventory = mapInventory(
+        _changedInventory(source, balances: balances, attentionCount: alerts),
+      ).economy.strategicResourceInventory;
+      expect(inventory.shortageTypeCount, 0);
+      expect(inventory.attentionCount, alerts);
+      expect(inventory.balances[2].netPerTurn, 1 - demand);
+      final upkeep = inventory.balances[2].unitUpkeep!;
+      expect(upkeep.perTurn, demand);
+      expect(upkeep.shortfall, gap);
+      expect(upkeep.turnsCovered, gap > 0 ? 0 : null);
+      expect(upkeep.movementPenaltyUnits, penalty);
+      expect(inventory.balances[3].unitUpkeep, isNull);
+      expect(
+        () => mapInventory(
+          _changedInventory(
+            source,
+            balances: balances,
+            attentionCount: 1 - alerts,
+          ),
+        ),
+        throwsFormatException,
+      );
+    }
   });
 
   test(

@@ -3512,7 +3512,12 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'fuelForecast':
           'The forecast assumes the same number of tanks, oil production and deliveries.',
       'fuelAdvice':
-          'Increase oil production or arrange imports. A shortfall causes no debt or combat penalties.',
+          'If oil runs short after trade, each of your tanks loses 1 movement point for that turn.',
+      'fuelRecovery':
+          'Secure enough oil through production or imports to restore full movement next turn.',
+      'fuelLimited': 'Each of your tanks has 1 less movement point this turn.',
+      'inspectOil': 'Show deposit',
+      'importOil': 'Negotiate import',
       'net': 'Net / turn',
       'stockWarningDetail':
           'New production that requires this resource is blocked.',
@@ -4992,6 +4997,11 @@ class AonwLocalizationsEn extends AonwLocalizations {
   @override
   String resourceTradeExchangePair(String offered, String requested) {
     return 'Offer $offered for $requested';
+  }
+
+  @override
+  String resourceTradeUnavailable(String resourceName) {
+    return 'This partner does not currently offer $resourceName. Choose another partner or resource.';
   }
 
   @override

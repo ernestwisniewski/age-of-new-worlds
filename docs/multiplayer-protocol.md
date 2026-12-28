@@ -96,9 +96,9 @@ a private view from another player's history.
 
 | Boundary | Contract |
 | --- | --- |
-| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 58 |
-| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 22 |
-| Stored state and replay | [Schema 3 and behavior 10](engine-persistence.md#behavior-10) |
+| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 59 |
+| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 23 |
+| Stored state and replay | [Schema 3 and behavior 11](engine-persistence.md#behavior-11) |
 
 Both native adapters require an exact version match. Serverpod forwards
 query JSON without negotiating the client API. Coordinate client, SDK,
@@ -111,8 +111,8 @@ current fingerprint for a missing value. Lobby activation also checks the
 checkpoint. Stored snapshots and command receipts can be returned without
 executing new rules.
 
-Behavior 10 charges deployed tanks for oil. There is no automatic
-migration from behavior 9. Finish or archive older matches on their
+Behavior 11 limits tank movement after a fuel shortfall. There is no
+automatic migration from behavior 10. Finish or archive older matches on their
 original server build before upgrading.
 
 Unit production options and unit details report `oilUpkeep` when the unit
@@ -121,11 +121,16 @@ Omission means zero. Resource options still cover the initial reservation.
 
 ## Player snapshots and patches
 
-Client API 58 and server host API 22 expose [tank fuel](game-design/strategic-resource-economy.md#tank-fuel)
+Client API 59 and server host API 23 expose [tank fuel](game-design/strategic-resource-economy.md#tank-fuel)
 in the recipient's oil balance. When deployed units need oil, `unitUpkeep`
 contains the full `perTurn` demand, the projected `shortfall` at the next
 settlement and `turnsCovered`. The latter is null when current supply
 covers demand indefinitely. Omit the object when demand is zero.
+
+When this turn's allowance is reduced, `unitUpkeep.movementPenaltyUnits`
+is 2 (one movement point). Omission means full movement. The previous
+settlement determines this field. Do not infer the current effect from
+the next projected shortfall. Both count towards a single resource alert.
 
 `netPerTurn` already deducts demand and assumes agreed shipments arrive.
 A fuel gap and a production `shortage` can coexist. Each resource contributes

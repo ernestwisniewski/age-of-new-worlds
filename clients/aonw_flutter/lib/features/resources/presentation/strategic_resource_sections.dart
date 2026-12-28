@@ -1,7 +1,8 @@
 part of 'strategic_resource_panel.dart';
 
 final class _InventoryAlerts extends StatelessWidget {
-  const _InventoryAlerts({required this.player});
+  const _InventoryAlerts({required this.player, this.fuelActions});
+  final FuelActions? fuelActions;
   final PlayerMapView player;
 
   @override
@@ -15,7 +16,7 @@ final class _InventoryAlerts extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final row in inventory.balances)
-            if (row.shortage || row.noFreeStock || row.fuelShortfall > 0)
+            if (row.shortage || row.noFreeStock || row.hasFuelWarning)
               _balanceAlert(l10n, row),
           for (final trade in player.diplomacy.resourceTradeAgreements)
             if (inventory.expiringTradeIds.contains(trade.id))
@@ -36,27 +37,26 @@ final class _InventoryAlerts extends StatelessWidget {
     AonwLocalizations l10n,
     PlayerStrategicResourceBalanceView row,
   ) {
-    final gap = row.fuelShortfall;
-    if (!row.shortage && !row.noFreeStock) {
-      return _InventoryAlert(
-        title: l10n.resourceInventoryFuelGap(gap),
-        detail: l10n.resourceInventoryText('fuelAdvice'),
-        danger: true,
-      );
-    }
     final resource = l10n.presentationName(row.resource.name);
-    return _InventoryAlert(
-      title: row.available == 0
-          ? l10n.resourceInventoryNoFreeStock(resource)
-          : l10n.resourceInventoryInsufficientStock(resource),
-      detail: [
+    final stockWarning = row.shortage || row.noFreeStock;
+    final messages = [
+      if (stockWarning) ...[
+        row.available == 0
+            ? l10n.resourceInventoryNoFreeStock(resource)
+            : l10n.resourceInventoryInsufficientStock(resource),
         l10n.resourceInventoryText('stockWarningDetail'),
-        if (gap > 0) ...[
-          l10n.resourceInventoryFuelGap(gap),
-          l10n.resourceInventoryText('fuelAdvice'),
-        ],
-      ].join('\n'),
-      danger: row.shortage || gap > 0,
+      ],
+      ...row.fuelWarnings(l10n),
+      if (row.hasFuelWarning)
+        l10n.resourceInventoryText(
+          row.fuelLimited ? 'fuelRecovery' : 'fuelAdvice',
+        ),
+    ];
+    return _InventoryAlert(
+      title: messages.first,
+      detail: messages.skip(1).join('\n'),
+      danger: row.shortage || row.hasFuelWarning,
+      actions: row.hasFuelWarning ? fuelActions : null,
     );
   }
 }
@@ -66,10 +66,12 @@ final class _InventoryAlert extends StatelessWidget {
     required this.title,
     required this.detail,
     required this.danger,
+    this.actions,
   });
   final String title;
   final String detail;
   final bool danger;
+  final FuelActions? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -95,6 +97,10 @@ final class _InventoryAlert extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(detail),
+                if (actions case final links?) ...[
+                  const SizedBox(height: 8),
+                  _FuelLinks(links),
+                ],
               ],
             ),
           ),

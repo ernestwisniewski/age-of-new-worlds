@@ -45,9 +45,19 @@ pub(crate) fn advance_turn_movement(
     map: &MapDefinition,
     ruleset: &RulesetDefinition,
     player_ids: &[PlayerId],
+    diplomacy: DiplomacyState,
+    fuel_limited: &BTreeSet<PlayerId>,
 ) -> Result<TurnMovementUpdate, crate::CommandRejectionCode> {
     let scope = player_ids.iter().cloned().collect::<BTreeSet<_>>();
-    let mut progress = reset_and_advance_orders(state, map, ruleset, &scope, player_ids)?;
+    let mut progress = reset_and_advance_orders(
+        state,
+        map,
+        ruleset,
+        &scope,
+        player_ids,
+        diplomacy,
+        fuel_limited,
+    )?;
     let mut workspace = MovementSearchWorkspace::default();
     let mut finished_auto_explore_unit_ids = Vec::new();
     let mut interaction = state.interaction().clone().expire_turn_skip_for(&scope);
@@ -146,6 +156,8 @@ fn reset_and_advance_orders(
     ruleset: &RulesetDefinition,
     scope: &BTreeSet<PlayerId>,
     player_ids: &[PlayerId],
+    mut diplomacy: DiplomacyState,
+    fuel_limited: &BTreeSet<PlayerId>,
 ) -> Result<MovementProgress, crate::CommandRejectionCode> {
     if state
         .units()
@@ -163,17 +175,18 @@ fn reset_and_advance_orders(
             continue;
         }
         reset_unit_ids.push(unit.id().clone());
-        let reset = unit.after_turn_movement_reset(maximum_movement_units(
-            ruleset,
-            unit.kind(),
-            unit.carried_artifact_id().is_some(),
-        ));
+        let limited =
+            unit.kind() == UnitKind::Tank && fuel_limited.contains(unit.owner_player_id());
+        let maximum =
+            maximum_movement_units(ruleset, unit.kind(), unit.carried_artifact_id().is_some());
+        let reset = unit
+            .after_turn_movement_reset(super::balance::with_fuel_limit(maximum, limited))
+            .with_fuel_limited(limited);
         units.push(crate::unit_recovery::recover_fortified_unit(
             state, ruleset, reset,
         )?);
     }
     let mut fog = state.fog_of_war().clone();
-    let mut diplomacy = state.diplomacy().clone();
     let mut events = Vec::new();
     let mut executions = Vec::new();
     let mut invalidated_order_unit_ids = Vec::new();

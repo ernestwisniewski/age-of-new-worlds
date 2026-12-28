@@ -15,6 +15,7 @@ import 'resource_strip.dart';
 import 'strategic_resource_upkeep.dart';
 
 part 'strategic_resource_cards.dart';
+part 'strategic_resource_fuel_links.dart';
 part 'strategic_resource_sections.dart';
 part 'strategic_resource_trade.dart';
 
@@ -24,6 +25,7 @@ final class StrategicResourcePanel extends StatelessWidget {
     required this.onClose,
     this.onCity,
     this.onTradePartner,
+    this.fuelActions,
     this.opaque = false,
     super.key,
   });
@@ -32,6 +34,7 @@ final class StrategicResourcePanel extends StatelessWidget {
   final VoidCallback onClose;
   final ValueChanged<String>? onCity;
   final ValueChanged<String>? onTradePartner;
+  final FuelActions? fuelActions;
   final bool opaque;
 
   @override
@@ -56,6 +59,7 @@ final class StrategicResourcePanel extends StatelessWidget {
                   player: player,
                   onCity: onCity,
                   onTradePartner: onTradePartner,
+                  fuelActions: fuelActions,
                 ),
               ),
             ),
@@ -104,18 +108,20 @@ final class _InventoryOverview extends StatelessWidget {
     required this.player,
     this.onCity,
     this.onTradePartner,
+    this.fuelActions,
   });
 
   final PlayerMapView player;
   final ValueChanged<String>? onCity;
   final ValueChanged<String>? onTradePartner;
+  final FuelActions? fuelActions;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       if (player.economy.strategicResourceInventory.attentionCount > 0)
-        _InventoryAlerts(player: player),
+        _InventoryAlerts(player: player, fuelActions: fuelActions),
       _InventoryCards(inventory: player.economy.strategicResourceInventory),
       _InventoryAllocations(player: player, onCity: onCity),
       _InventorySources(player: player, onCity: onCity),

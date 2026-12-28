@@ -62,7 +62,10 @@ impl Unit {
         updated.queued_path = Some(path);
         updated.merchant_trade_route = None;
         updated.posture = UnitPosture::Active;
-        super::validate_queued_path_origin(updated.position, updated.queued_path.as_ref())?;
+        super::validation::validate_queued_path_origin(
+            updated.position,
+            updated.queued_path.as_ref(),
+        )?;
         Ok(updated)
     }
 

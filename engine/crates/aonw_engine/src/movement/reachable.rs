@@ -191,8 +191,7 @@ pub(super) fn movement_available_for_query(
     unit: &Unit,
     ruleset: &aonw_content::RulesetDefinition,
 ) -> MovementUnits {
-    let maximum =
-        maximum_movement_units(ruleset, unit.kind(), unit.carried_artifact_id().is_some());
+    let maximum = super::unit_turn_allowance(ruleset, unit).unwrap_or(MovementUnits::ZERO);
     if unit.posture() == UnitPosture::Fortified {
         maximum
     } else {

@@ -38,7 +38,7 @@ final class _InventoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
-    final accent = row.shortage || row.fuelShortfall > 0
+    final accent = row.shortage || row.hasFuelWarning
         ? AonwColorTokens.dangerLight
         : row.available == 0
         ? AonwColorTokens.warning
@@ -66,12 +66,21 @@ final class _InventoryCard extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
-              if (row.shortage || row.fuelShortfall > 0)
+              if (row.shortage || row.hasFuelWarning)
                 Icon(Icons.warning_amber_rounded, color: accent),
             ],
           ),
           const SizedBox(height: 10),
           _InventoryMetrics(row: row),
+          if (row.fuelLimited) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.resourceInventoryText('fuelLimited'),
+              style: AonwTextStyles.bodyStrong.copyWith(
+                color: AonwColorTokens.warning,
+              ),
+            ),
+          ],
           if (row.unitUpkeep != null) ...[
             const SizedBox(height: 8),
             Text(

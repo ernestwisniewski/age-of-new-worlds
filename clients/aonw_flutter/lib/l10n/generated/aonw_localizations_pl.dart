@@ -3521,7 +3521,12 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'fuelForecast':
           'Prognoza zakłada, że liczba czołgów, wydobycie ropy i dostawy się nie zmienią.',
       'fuelAdvice':
-          'Zwiększ wydobycie ropy lub uzgodnij import. Niedobór nie powoduje długu ani kar w walce.',
+          'Jeśli po rozliczeniu handlu zabraknie ropy, wszystkie twoje czołgi stracą na tę turę 1 punkt ruchu.',
+      'fuelRecovery':
+          'Aby w następnej turze odzyskać pełny zasięg ruchu, zapewnij dość ropy z wydobycia lub importu.',
+      'fuelLimited': 'W tej turze każdy twój czołg ma o 1 punkt ruchu mniej.',
+      'inspectOil': 'Pokaż złoże',
+      'importOil': 'Negocjuj import',
       'net': 'Netto / turę',
       'stockWarningDetail':
           'Nowa produkcja wymagająca tego zasobu jest zablokowana.',
@@ -5020,6 +5025,11 @@ class AonwLocalizationsPl extends AonwLocalizations {
   @override
   String resourceTradeExchangePair(String offered, String requested) {
     return 'Oddaj $offered za $requested';
+  }
+
+  @override
+  String resourceTradeUnavailable(String resourceName) {
+    return 'Ten partner nie oferuje teraz surowca „$resourceName”. Wybierz innego partnera lub inny surowiec.';
   }
 
   @override

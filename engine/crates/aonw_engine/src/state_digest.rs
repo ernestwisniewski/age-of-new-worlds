@@ -132,6 +132,11 @@ fn hash_unit(writer: &mut DigestWriter, unit: &Unit) {
     writer.u32(unit.worker_build_charges());
     writer.optional_u32(unit.hit_points());
     writer.u32(unit.experience_points());
+    // Reserve a distinct prefix outside the posture tags. Units without a
+    // restriction keep their historical digest and replay signatures.
+    if unit.fuel_limited() {
+        writer.u8(4);
+    }
     writer.u8(match unit.posture() {
         UnitPosture::Active => 0,
         UnitPosture::Fortified => 1,

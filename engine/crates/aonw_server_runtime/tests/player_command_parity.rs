@@ -375,6 +375,66 @@ fn fuel_settles_once_on_final_submission_and_remains_private_on_both_hosts() {
     assert_eq!((foreign.available, foreign.unit_upkeep), (0, None));
 }
 
+#[test]
+fn current_tank_restriction_survives_reconnect_and_is_separate_from_the_forecast() {
+    use aonw_contracts::{ResourceTypeDto, UnitKindDto};
+    let mut fixture = support::fixture([player("player-2")]);
+    let mut state = encode_game_state(&fixture.state);
+    state.units[0].kind = UnitKindDto::Tank;
+    state.economy.strategic_resources.remove("player-1");
+    fixture.state = decode_game_state(state).unwrap();
+    let map = support::map(2);
+    let command = ClientCommandDto::SubmitTurn {
+        expected_revision: 7,
+    };
+    verify_command_shape("fuel restriction", &fixture, &map, command.clone());
+
+    let rules = RulesetDefinition::standard().clone();
+    let mut runtime = LocalRuntime::default();
+    runtime
+        .open(OpenSession::from_state(
+            map.clone(),
+            rules.clone(),
+            fixture.state,
+            player("player-1"),
+        ))
+        .unwrap();
+    let fuel = |view: &aonw_contracts::client::PlayerViewSnapshotDto| {
+        view.economy
+            .strategic_resource_inventory
+            .balances
+            .iter()
+            .find(|row| row.resource == ResourceTypeDto::Oil)
+            .unwrap()
+            .unit_upkeep
+    };
+    let projected = fuel(&local_snapshot(&mut runtime)).unwrap();
+    assert_eq!(
+        (projected.shortfall, projected.movement_penalty_units),
+        (1, None)
+    );
+    let result = dispatch_local(&mut runtime, command);
+    assert_eq!(result.outcome, ClientCommandOutcomeDto::Accepted);
+    let after = local_snapshot(&mut runtime);
+    assert_eq!(fuel(&after).unwrap().movement_penalty_units, Some(2));
+
+    let save = runtime.export_save_json().unwrap();
+    let mut restored = LocalRuntime::default();
+    restored
+        .open_save_json(map.clone(), rules.clone(), &save)
+        .unwrap();
+    assert_eq!(local_snapshot(&mut restored), after);
+    let replay = runtime.export_replay_json().unwrap();
+    let verified = LocalRuntime::verify_replay_json(map.clone(), rules.clone(), &replay).unwrap();
+    assert_eq!(verified.final_stamp, *runtime.snapshot().unwrap().stamp());
+    let mut other = aonw_contracts::SaveGameDto::from_json(&save).unwrap();
+    other.actor_player_id = "player-2".to_owned();
+    restored
+        .open_save_json(map, rules, &other.to_json().unwrap())
+        .unwrap();
+    assert!(fuel(&local_snapshot(&mut restored)).is_none());
+}
+
 fn repository_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .ancestors()

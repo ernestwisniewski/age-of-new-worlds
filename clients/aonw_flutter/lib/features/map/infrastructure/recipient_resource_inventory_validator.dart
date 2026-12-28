@@ -266,7 +266,8 @@ final class RecipientResourceInventoryValidator {
           (row) =>
               row.shortage ||
               row.noFreeStock ||
-              (row.unitUpkeep?.shortfall ?? 0) > 0,
+              (row.unitUpkeep?.shortfall ?? 0) > 0 ||
+              (row.unitUpkeep?.movementPenaltyUnits ?? 0) > 0,
         )
         .length;
     if (inventory.attentionCount != balances + ids.length) {

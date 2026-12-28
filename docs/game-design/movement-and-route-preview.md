@@ -9,6 +9,14 @@ expensive legal step. It stops at zero. For example, a unit with one point
 left can cross a legal two-point tile this turn. Its next step belongs to
 the following turn.
 
+## Fuel and tank movement
+
+The [fuel settlement](strategic-resource-economy.md#tank-fuel) sets the
+allowance before a queued move can spend it. Leaving fortification also
+uses the reduced allowance. A shortage changes neither terrain costs nor
+tile eligibility. Multi-turn estimates use the current restriction for
+later resets. Actual travel can speed up again when fuel arrives.
+
 ## Finding a withdrawal tile
 
 Select an at-risk unit on the map, in **Empire** or in the end-turn warning.

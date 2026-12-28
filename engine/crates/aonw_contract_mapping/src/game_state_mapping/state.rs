@@ -355,6 +355,7 @@ mod tests {
                 col: 0,
                 row: 0,
                 movement_units: 0,
+                fuel_limited: false,
                 army: Vec::new(),
                 queued_path: None,
                 merchant_trade_route: None,

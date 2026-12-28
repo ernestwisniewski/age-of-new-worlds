@@ -321,6 +321,7 @@ impl TurnKernelCapabilities {
         TurnProcessor::Economy,
         TurnProcessor::Production,
         TurnProcessor::Artifacts,
+        TurnProcessor::Agreements,
         TurnProcessor::MovementReset,
         TurnProcessor::QueuedMovement,
         TurnProcessor::TradeRoutes,
@@ -329,7 +330,6 @@ impl TurnKernelCapabilities {
         TurnProcessor::ReversibleSkipCleanup,
         TurnProcessor::Research,
         TurnProcessor::Diplomacy,
-        TurnProcessor::Agreements,
         TurnProcessor::Objectives,
         TurnProcessor::Outcome,
     ];
@@ -343,6 +343,7 @@ impl TurnKernelCapabilities {
         TurnProcessor::Economy,
         TurnProcessor::Production,
         TurnProcessor::Artifacts,
+        TurnProcessor::Agreements,
         TurnProcessor::MovementReset,
         TurnProcessor::QueuedMovement,
         TurnProcessor::TradeRoutes,
@@ -351,7 +352,6 @@ impl TurnKernelCapabilities {
         TurnProcessor::ReversibleSkipCleanup,
         TurnProcessor::Research,
         TurnProcessor::Diplomacy,
-        TurnProcessor::Agreements,
         TurnProcessor::Objectives,
         TurnProcessor::Outcome,
     ];

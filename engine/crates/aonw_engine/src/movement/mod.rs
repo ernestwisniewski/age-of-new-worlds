@@ -29,6 +29,7 @@ mod visibility;
 mod workspace;
 
 pub use balance::maximum_movement_units;
+pub(crate) use balance::unit_turn_allowance;
 pub use compiled_map::{CompiledMovementMap, CompiledMovementMapError};
 pub use cost::{MovementCost, terrain_entry_cost};
 pub use logistics::{
@@ -67,4 +68,4 @@ pub(crate) use route_search::find_route_costs;
 pub(crate) use transition::MovementTransition;
 pub(crate) use transition::apply_move_unit;
 pub(crate) use transition::{movement_from_plan, reachable_path_hits_hidden_blocker};
-pub(crate) use turn::{TurnMovementUpdate, advance_turn_movement};
+pub(crate) use turn::advance_turn_movement;

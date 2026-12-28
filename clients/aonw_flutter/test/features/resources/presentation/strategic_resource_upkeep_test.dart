@@ -54,32 +54,72 @@ void main() {
     expect(player.economy.strategicResourceShortages, isEmpty);
   });
 
-  testWidgets('production and tank shortages share a single oil alert', (
+  testWidgets('current movement loss remains visible after supply recovers', (
     tester,
   ) async {
-    await _panel(tester, const Locale('en'), production: true);
-    final alerts = find.byKey(const ValueKey('strategic-inventory-alerts'));
+    const locale = Locale('en');
+    await _panel(tester, locale, penaltyUnits: 2, recovered: true);
+    final text = await AonwLocalizations.delegate.load(locale);
+    for (final section in [
+      'strategic-inventory-alerts',
+      'strategic-resource-oil',
+    ]) {
+      expect(
+        find.descendant(
+          of: find.byKey(ValueKey(section)),
+          matching: find.textContaining(
+            text.resourceInventoryText('fuelLimited'),
+          ),
+        ),
+        findsOneWidget,
+      );
+    }
+    expect(find.textContaining('Tank fuel shortfall'), findsNothing);
     expect(find.text('1 issue requires attention.'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: alerts,
-        matching: find.byIcon(Icons.warning_amber_rounded),
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('No free Oil'), findsOneWidget);
-    expect(find.textContaining('New production'), findsOneWidget);
-    final text = await AonwLocalizations.delegate.load(const Locale('en'));
-    expect(
-      find.textContaining(text.resourceInventoryText('fuelAdvice')),
-      findsOneWidget,
-    );
-    expect(
-      find.textContaining('Tank fuel shortfall next turn · 2 oil'),
-      findsOneWidget,
-    );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'production, current and projected shortages share one oil alert',
+    (tester) async {
+      await _panel(
+        tester,
+        const Locale('en'),
+        production: true,
+        penaltyUnits: 2,
+      );
+      final alerts = find.byKey(const ValueKey('strategic-inventory-alerts'));
+      expect(find.text('1 issue requires attention.'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: alerts,
+          matching: find.byIcon(Icons.warning_amber_rounded),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('No free Oil'), findsOneWidget);
+      expect(find.textContaining('New production'), findsOneWidget);
+      final text = await AonwLocalizations.delegate.load(const Locale('en'));
+      expect(
+        find.descendant(
+          of: alerts,
+          matching: find.textContaining(
+            text.resourceInventoryText('fuelLimited'),
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(text.resourceInventoryText('fuelRecovery')),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Tank fuel shortfall next turn · 2 oil'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   for (final locale in AonwLocalizations.supportedLocales) {
     testWidgets('tank forecast fits narrow screens at 200% in $locale', (
@@ -89,9 +129,24 @@ void main() {
       final text = await AonwLocalizations.delegate.load(locale);
       expect(find.text(text.resourceInventoryFuelGap(2)), findsOneWidget);
       expect(
+        find.textContaining(text.resourceInventoryText('fuelAdvice')),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(text.resourceInventoryText('fuelRecovery')),
+        findsNothing,
+      );
+      expect(
         find.text(text.resourceInventoryText('stockWarningDetail')),
         findsNothing,
       );
+      for (final name in ['inspectOil', 'importOil']) {
+        final link = find.byKey(ValueKey('fuel-$name'));
+        await tester.ensureVisible(link);
+        await tester.pumpAndSettle();
+        expect(find.text(text.resourceInventoryText(name)), findsOneWidget);
+        expect(tester.getSize(link).height, greaterThanOrEqualTo(48));
+      }
       final oil = find.byKey(const ValueKey('strategic-resource-oil'));
       final forecast = find.descendant(
         of: oil,
@@ -113,6 +168,8 @@ Future<void> _panel(
   WidgetTester tester,
   Locale locale, {
   bool production = false,
+  int penaltyUnits = 0,
+  bool recovered = false,
 }) async {
   const size = Size(360, 640);
   tester.view.physicalSize = size;
@@ -131,12 +188,14 @@ Future<void> _panel(
         child: Scaffold(
           body: StrategicResourcePanel(
             player: _player(
-              demand: 3,
+              demand: recovered ? 1 : 3,
               free: 0,
-              turns: 0,
-              gap: 2,
+              turns: recovered ? null : 0,
+              gap: recovered ? 0 : 2,
               production: production,
+              penaltyUnits: penaltyUnits,
             ),
+            fuelActions: (inspectDeposit: () {}, negotiateImport: () {}),
             onClose: () {},
           ),
         ),
@@ -151,13 +210,14 @@ PlayerMapView _player({
   required int free,
   required int? turns,
   int gap = 0,
+  int penaltyUnits = 0,
   bool production = false,
 }) => resourcePlayerFixture(
   shortages: production ? const [MapResource.oil] : const [],
   inventory: PlayerStrategicResourceInventoryView(
     availableTypeCount: free == 0 ? 0 : 1,
     shortageTypeCount: production ? 1 : 0,
-    attentionCount: gap > 0 || production ? 1 : 0,
+    attentionCount: penaltyUnits > 0 || gap > 0 || production ? 1 : 0,
     deposits: const [],
     allocations: const [],
     expiringTradeIds: const [],
@@ -184,6 +244,7 @@ PlayerMapView _player({
               perTurn: demand,
               shortfall: gap,
               turnsCovered: turns,
+              movementPenaltyUnits: penaltyUnits,
             ),
           ),
     ],

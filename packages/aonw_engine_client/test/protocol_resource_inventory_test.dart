@@ -71,9 +71,29 @@ void main() {
         expect(row.unitUpkeep!.perTurn, demand);
         expect(row.unitUpkeep!.turnsCovered, turns);
         expect(row.unitUpkeep!.shortfall, gap);
+        expect(row.unitUpkeep!.movementPenaltyUnits, 0);
       }
     },
   );
+
+  test('a current movement penalty can outlast an oil shortfall', () {
+    final oil = readObject(
+      (inventoryFixture()['balances']! as List<Object?>)[2],
+      'oil',
+    );
+    final row = AonwStrategicResourceBalance.fromJson({
+      ...oil,
+      'netPerTurn': 0,
+      'unitUpkeep': {
+        'perTurn': 1,
+        'turnsCovered': null,
+        'shortfall': 0,
+        'movementPenaltyUnits': 2,
+      },
+    });
+    expect(row.unitUpkeep!.shortfall, 0);
+    expect(row.unitUpkeep!.movementPenaltyUnits, 2);
+  });
 
   test('rejects invalid upkeep and incomplete or contradictory forecasts', () {
     final oil = readObject(
@@ -94,6 +114,8 @@ void main() {
       {...upkeep, 'turnsCovered': null},
       {...upkeep, 'turnsCovered': 1},
       {...upkeep, 'extra': true},
+      for (final penalty in [null, 0, -1, 1, 3, 2.5, '2', true])
+        {...upkeep, 'movementPenaltyUnits': penalty},
     ]) {
       expect(
         () => AonwStrategicResourceBalance.fromJson({

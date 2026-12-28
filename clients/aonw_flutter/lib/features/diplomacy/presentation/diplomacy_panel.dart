@@ -11,6 +11,7 @@ final class DiplomacyPanel extends StatefulWidget {
     this.returnButton,
     this.playerNames = const {},
     this.initialTargetPlayerId,
+    this.initialPurchase,
     this.initialTrade = false,
     this.initialTruce = false,
     this.readOnly = false,
@@ -28,6 +29,7 @@ final class DiplomacyPanel extends StatefulWidget {
   final ValueChanged<DiplomacyActionView> onAction;
   final Map<String, String> playerNames;
   final String? initialTargetPlayerId;
+  final MapResource? initialPurchase;
   final bool initialTrade;
   final bool initialTruce;
   final bool readOnly;
@@ -82,6 +84,7 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
     if (_target == null ||
         actorChanged ||
         oldWidget.initialTrade != widget.initialTrade ||
+        oldWidget.initialPurchase != widget.initialPurchase ||
         oldWidget.initialTruce != widget.initialTruce ||
         oldWidget.initialTargetPlayerId != widget.initialTargetPlayerId) {
       _filter = null;
@@ -314,6 +317,7 @@ final class _DiplomacyPanelState extends State<DiplomacyPanel> {
       initialTargetPlayerId: _target,
       playerNames: widget.playerNames,
       initialAction: action,
+      initialPurchase: widget.initialPurchase,
       view: widget.view,
       actorPlayerId: widget.actorPlayerId,
       currentTurn: widget.currentTurn,

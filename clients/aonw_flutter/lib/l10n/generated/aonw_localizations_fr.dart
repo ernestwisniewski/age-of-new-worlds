@@ -3606,7 +3606,13 @@ class AonwLocalizationsFr extends AonwLocalizations {
       'fuelForecast':
           'La prévision suppose un nombre de chars, une production et des livraisons de pétrole constants.',
       'fuelAdvice':
-          'Augmentez la production de pétrole ou négociez des importations. La pénurie ne cause ni dette ni malus au combat.',
+          'S’il manque du pétrole après les échanges, chacun de vos chars perd 1 point de mouvement pour ce tour.',
+      'fuelRecovery':
+          'Assurez un approvisionnement suffisant en pétrole par la production ou les importations pour retrouver toute votre mobilité au prochain tour.',
+      'fuelLimited':
+          'Chacun de vos chars a 1 point de mouvement en moins ce tour-ci.',
+      'inspectOil': 'Voir le gisement',
+      'importOil': 'Négocier un import',
       'net': 'Net / tour',
       'stockWarningDetail':
           'Toute nouvelle production nécessitant cette ressource est bloquée.',
@@ -5131,6 +5137,11 @@ class AonwLocalizationsFr extends AonwLocalizations {
   @override
   String resourceTradeExchangePair(String offered, String requested) {
     return 'Offrir $offered contre $requested';
+  }
+
+  @override
+  String resourceTradeUnavailable(String resourceName) {
+    return 'Ce partenaire ne propose pas cette ressource pour le moment ($resourceName). Choisissez un autre partenaire ou une autre ressource.';
   }
 
   @override

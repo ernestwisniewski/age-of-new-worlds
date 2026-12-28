@@ -1,3 +1,6 @@
+#[path = "fuel_mobility.rs"]
+mod fuel_mobility;
+
 use std::collections::BTreeMap;
 
 use aonw_content::RulesetDefinition;
@@ -167,6 +170,27 @@ fn trade_settles_before_upkeep_and_undelivered_imports_cannot_supply_a_tank() {
         );
         let result = advance(initial, "player-1");
         assert_eq!(free_oil(&result), expected);
+        let owner = player("player-2");
+        let deployed = result.unit(&UnitId::new("two").unwrap()).unwrap();
+        assert_eq!(deployed.fuel_limited(), exportable < 2);
+        let report = strategic_resource_inventory(
+            &result,
+            EngineContext::canonical(&owner, &map(), RulesetDefinition::standard()),
+        )
+        .unwrap();
+        let cost = report
+            .balances
+            .iter()
+            .find_map(|balance| balance.unit_upkeep)
+            .unwrap();
+        // An undelivered shipment can leave tanks limited now even though
+        // the next scheduled delivery covers the entire projected demand.
+        assert_eq!(cost.shortfall, 0);
+        assert_eq!(
+            cost.movement_penalty_units,
+            if exportable < 2 { 2 } else { 0 }
+        );
+        assert_eq!(report.attention_count, if exportable < 2 { 2 } else { 1 });
         assert_eq!(
             result.diplomacy().resource_trade_agreements()[0].remaining_turns(),
             2
@@ -203,6 +227,13 @@ fn insufficient_oil_uses_only_free_stock_and_preserves_a_blocked_completed_queue
     assert_eq!((oil.available, oil.allocated), (0, 2));
     let cost = oil.unit_upkeep.unwrap();
     assert_eq!((cost.per_turn, cost.shortfall), (2, 2));
+    assert_eq!(cost.movement_penalty_units, MovementUnits::PER_POINT);
+    assert!(
+        result
+            .units()
+            .iter()
+            .all(|unit| { unit.fuel_limited() && unit.movement_units() == MovementUnits::new(8) })
+    );
 }
 
 #[test]

@@ -34,7 +34,7 @@ fn record(session: OpenSession) -> String {
 // Movement and fortification here leave production and turn resets untouched.
 // With each original header, the bytes must still match the archived signature.
 fn assert_historical_replay(replay: &str, behavior: u8, signature: &str) {
-    let current = r#""behaviorFingerprint":"aonw-engine/0.1.0/behavior-10""#;
+    let current = r#""behaviorFingerprint":"aonw-engine/0.1.0/behavior-11""#;
     assert_eq!(replay.matches(current).count(), 1);
     let archived = replay.replacen(
         current,
@@ -58,7 +58,12 @@ fn new_world_replay_authenticates_the_founding_sequence() {
     assert!(replay.contains(r#""cityFoundingOrder":[]"#));
     assert_eq!(
         format!("{:x}", Sha256::digest(replay.as_bytes())),
-        "649092a14441bb71b704c2536b3a70c31e0def8e04aecc88ada6e56f903de161"
+        "ba8d617f486bef3581f1e20fdc125de664e87382d83e47d17bc34eeeb7ee721b"
+    );
+    assert_historical_replay(
+        &replay,
+        10,
+        "649092a14441bb71b704c2536b3a70c31e0def8e04aecc88ada6e56f903de161",
     );
     assert_historical_replay(
         &replay,
@@ -114,7 +119,12 @@ fn deterministic_replay_signature_is_stable() {
     // under both projections and perform no turn reset.
     assert_eq!(
         format!("{:x}", Sha256::digest(replay_json.as_bytes())),
-        "e1b93d3c813847fce9856a9b7ef8b3ced2049c5dd7619eca11db6522f48a49d1"
+        "38655c028c7bbf14952d87f05289c111a2a70092294e9e55cf4813aca77ab1f4"
+    );
+    assert_historical_replay(
+        &replay_json,
+        10,
+        "e1b93d3c813847fce9856a9b7ef8b3ced2049c5dd7619eca11db6522f48a49d1",
     );
     assert_historical_replay(
         &replay_json,

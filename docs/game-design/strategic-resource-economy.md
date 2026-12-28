@@ -36,8 +36,16 @@ assumes current production, units and agreements stay in place.
 The engine [settles fuel](../adr/0018-unit-resource-upkeep.md) after trade
 using actual deliveries. In sequential play the incoming player pays. In
 simultaneous play everyone pays once when the turn resolves. Tanks can use
-only free oil. A shortfall leaves no debt and has no effect on movement or
-combat. Less free oil remains for new production and exports.
+only free oil. When deliveries fall short, all your tanks lose one movement
+point for that turn, down to a minimum of one. They keep their combat
+strength. There is no debt. A full delivery at the next reset restores
+normal movement.
+
+A current movement penalty and a projected deficit can appear together.
+The oil warning offers shortcuts when you have an eligible deposit or
+a trading contact. Inspect an untapped well site on the map or open
+negotiations with oil selected for import. Check the partner and terms
+before sending a proposal. Neither shortcut issues an order.
 
 ## Production and trade
 

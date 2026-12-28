@@ -4,7 +4,7 @@ use aonw_domain::{GameState, HexCoord, MovementStep, MovementUnits, Unit, UnitId
 use super::reachable::movement_available_for_query;
 use super::route_search::{find_route, find_route_ignoring_capacity, find_route_to_any};
 use super::route_turns::route_step_turns;
-use super::{MovementSearchMetrics, maximum_movement_units};
+use super::{MovementSearchMetrics, unit_turn_allowance};
 use crate::{CommandRejectionCode, EngineContext};
 
 /// Input for deterministic unit-route planning with terrain, occupancy, and visibility rules.
@@ -324,11 +324,8 @@ pub(crate) fn plan_route_for_unit(
     let remaining_movement = available_movement
         .checked_sub(reachable_cost)
         .unwrap_or(MovementUnits::ZERO);
-    let maximum_movement = maximum_movement_units(
-        context.ruleset(),
-        unit.kind(),
-        unit.carried_artifact_id().is_some(),
-    );
+    let maximum_movement =
+        unit_turn_allowance(context.ruleset(), unit).unwrap_or(MovementUnits::ZERO);
     let estimated_turns = route_step_turns(&steps, available_movement, maximum_movement)
         .skip(1)
         .last()

@@ -81,7 +81,8 @@ extension _MapHudContent on _MapHudPanelsState {
         },
         readOnly:
             widget.controller.readOnly ||
-            (_diplomacyTruce && !widget.controller.canFollowEmpireAdvice),
+            ((_diplomacyTruce || _initialPurchase != null) &&
+                !widget.controller.canFollowEmpireAdvice),
         actorPlayerId: widget.scene.player.actorPlayerId,
         currentTurn: widget.scene.player.turn,
         view: widget.scene.player.diplomacy,
@@ -91,6 +92,7 @@ extension _MapHudContent on _MapHudPanelsState {
         onAction: widget.controller.executeDiplomacyAction,
         initialTargetPlayerId: _diplomacyTargetId,
         initialTrade: _diplomacyTrade,
+        initialPurchase: _initialPurchase,
         initialTruce: _diplomacyTruce,
       );
 

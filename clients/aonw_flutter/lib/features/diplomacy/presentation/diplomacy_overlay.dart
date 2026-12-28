@@ -14,6 +14,7 @@ import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
+import '../../map/read_model/map_view.dart';
 import '../application/diplomacy_state.dart';
 import '../application/resource_trade_offers_state.dart';
 import '../read_model/diplomacy_view.dart';
@@ -47,6 +48,7 @@ final class DiplomacyOverlay extends StatelessWidget {
     this.onInspectTradeOffers,
     this.returnButton,
     this.initialTargetPlayerId,
+    this.initialPurchase,
     this.initialTrade = false,
     this.initialTruce = false,
     this.readOnly = false,
@@ -68,6 +70,7 @@ final class DiplomacyOverlay extends StatelessWidget {
   final ValueChanged<DiplomacyActionView> onAction;
   final Map<String, String> playerNames;
   final String? initialTargetPlayerId;
+  final MapResource? initialPurchase;
   final bool initialTrade;
   final bool initialTruce;
 
@@ -121,6 +124,7 @@ final class DiplomacyOverlay extends StatelessWidget {
         onAction: onAction,
         initialTargetPlayerId: initialTargetPlayerId,
         initialTrade: initialTrade,
+        initialPurchase: initialPurchase,
         initialTruce: initialTruce,
       ),
     ),

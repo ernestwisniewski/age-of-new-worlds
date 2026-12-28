@@ -821,7 +821,7 @@
   "@gameOutcomeCulturalWinner": {"placeholders": {"winner": {"type": "String"}}},
   "outcomePresentationText": "{key, select, victory{Victory} defeat{Defeat} draw{Draw} complete{Match finished} control{Map control} threshold{Required control} other{Match finished}}",
   "@outcomePresentationText": {"placeholders": {"key": {"type": "String"}}},
-  "resourceInventoryText": "{key, select, barter{barter} importDirection{Importing} exportDirection{Exporting} title{Strategic economy} healthy{Strategic supply is stable.} resources{Strategic resources} alerts{Economic alerts} allocations{Production allocations} noAllocations{No strategic resources are allocated.} sources{Sources} noSources{No active strategic resource sources.} agreements{Active agreements} noAgreements{No active resource agreements.} partners{Trade partners} noPartners{No known civilization is available for resource trade.} openTrade{Open trade} goToCity{Go to city} stored{Stored} allocated{Allocated} controlled{Controlled deposits} available{Available} production{Domestic production} imports{Imports} exports{Exports} tankDemand{Tank fuel / turn} fuelCoverage{Fuel coverage} sustained{Stable} fuelShortfall{Shortfall next turn} fuelForecast{The forecast assumes the same number of tanks, oil production and deliveries.} fuelAdvice{Increase oil production or arrange imports. A shortfall causes no debt or combat penalties.} net{Net / turn} stockWarningDetail{New production that requires this resource is blocked.} tradeWarningDetail{Review the agreement before the strategic flow changes.} other{Strategic economy}}",
+  "resourceInventoryText": "{key, select, barter{barter} importDirection{Importing} exportDirection{Exporting} title{Strategic economy} healthy{Strategic supply is stable.} resources{Strategic resources} alerts{Economic alerts} allocations{Production allocations} noAllocations{No strategic resources are allocated.} sources{Sources} noSources{No active strategic resource sources.} agreements{Active agreements} noAgreements{No active resource agreements.} partners{Trade partners} noPartners{No known civilization is available for resource trade.} openTrade{Open trade} goToCity{Go to city} stored{Stored} allocated{Allocated} controlled{Controlled deposits} available{Available} production{Domestic production} imports{Imports} exports{Exports} tankDemand{Tank fuel / turn} fuelCoverage{Fuel coverage} sustained{Stable} fuelShortfall{Shortfall next turn} fuelForecast{The forecast assumes the same number of tanks, oil production and deliveries.} fuelAdvice{If oil runs short after trade, each of your tanks loses 1 movement point for that turn.} fuelRecovery{Secure enough oil through production or imports to restore full movement next turn.} fuelLimited{Each of your tanks has 1 less movement point this turn.} inspectOil{Show deposit} importOil{Negotiate import} net{Net / turn} stockWarningDetail{New production that requires this resource is blocked.} tradeWarningDetail{Review the agreement before the strategic flow changes.} other{Strategic economy}}",
   "@resourceInventoryText": {
     "placeholders": {
       "key": {
@@ -1564,6 +1564,8 @@
       }
     }
   },
+  "resourceTradeUnavailable": "This partner does not currently offer {resourceName}. Choose another partner or resource.",
+  "@resourceTradeUnavailable": {"placeholders": {"resourceName": {"type": "String"}}},
   "resourceTradeGoldLimit": "Maximum payment: {gold} gold per turn",
   "@resourceTradeGoldLimit": {
     "placeholders": {

@@ -5,7 +5,6 @@ use aonw_domain::{
 
 use crate::{CanonicalEngineError, DomainEvent, MatchEndedEvent};
 
-use super::agreement_phase::settle_resource_trades;
 use super::diplomacy_phase::advance_turn_diplomacy;
 use super::objective_phase::advance_turn_objectives;
 
@@ -26,6 +25,7 @@ pub(super) fn advance_final_turn_phases(
     map: &MapDefinition,
     ruleset: &RulesetDefinition,
     units: &[Unit],
+    economy: EconomyState,
     diplomacy: DiplomacyState,
     scope: &[PlayerId],
     turn: u32,
@@ -33,12 +33,7 @@ pub(super) fn advance_final_turn_phases(
 ) -> Result<FinalTurnPhases, CanonicalEngineError> {
     let diplomacy_phase = advance_turn_diplomacy(state, ruleset, units, diplomacy, turn)
         .map_err(CanonicalEngineError::DiplomacyCommand)?;
-    let (economy, diplomacy) =
-        settle_resource_trades(state, ruleset, diplomacy_phase.diplomacy, scope)
-            .map_err(CanonicalEngineError::DiplomacyCommand)?;
-    let economy =
-        crate::economy::settle_unit_resource_upkeep(state, ruleset, economy, units, scope)
-            .map_err(|error| CanonicalEngineError::Economy(error.to_string().into()))?;
+    let diplomacy = diplomacy_phase.diplomacy;
     let objective_phase = advance_turn_objectives(state, map, economy, units, scope)?;
     weariness_counts.include_diplomacy_events(&diplomacy_phase.events);
     let stability_phase = crate::economy::advance_turn_stability(

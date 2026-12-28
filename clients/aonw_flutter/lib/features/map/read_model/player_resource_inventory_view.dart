@@ -6,11 +6,13 @@ final class StrategicResourceUpkeepView {
     required this.perTurn,
     required this.shortfall,
     required this.turnsCovered,
+    this.movementPenaltyUnits = 0,
   });
 
   final int perTurn;
   final int shortfall;
   final int? turnsCovered;
+  final int movementPenaltyUnits;
 }
 
 final class PlayerStrategicResourceBalanceView {

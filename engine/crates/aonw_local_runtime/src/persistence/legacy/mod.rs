@@ -107,7 +107,7 @@ impl HistoricalView {
             stamp: command.stamp,
             outcome: command.outcome,
             events: command.events,
-            evidence: command.evidence,
+            evidence: legacy_evidence(command.evidence),
             view_patch: Patch {
                 from_revision: patch.from_revision,
                 to_revision: patch.to_revision,
@@ -136,6 +136,20 @@ impl HistoricalView {
             },
         }
     }
+}
+
+// Untagged receipts recorded agreements after diplomacy. Restore that
+// ordering only in the verification copy. Live evidence and playback frames
+// describe the actual order used by the current turn kernel.
+fn legacy_evidence(mut evidence: Option<ClientEvidenceDto>) -> Option<ClientEvidenceDto> {
+    if let Some(ClientEvidenceDto::TurnKernel { processors, .. }) = &mut evidence
+        && let Some(start) = processors.iter().position(|name| name == "agreements")
+        && let Some(end) = processors.iter().position(|name| name == "diplomacy")
+        && start < end
+    {
+        processors[start..=end].rotate_left(1);
+    }
+    evidence
 }
 
 #[derive(Serialize)]

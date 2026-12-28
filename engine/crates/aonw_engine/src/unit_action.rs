@@ -101,11 +101,12 @@ pub(crate) fn apply_unit_action(
     validate_unit_action(state, context, unit, kind)?;
     let (updated, interaction, cancelled_excavation) = match kind {
         UnitActionKind::Cancel => {
-            let maximum = context
-                .ruleset()
-                .maximum_movement(unit.kind(), unit.carried_artifact_id().is_some())
+            let maximum = crate::movement::unit_turn_allowance(context.ruleset(), unit)
                 .ok_or(UnitActionError::UnitDefinitionMissing)?;
-            let restore = state.interaction().turn_skip_restore(unit.id());
+            let restore = state
+                .interaction()
+                .turn_skip_restore(unit.id())
+                .map(|available| available.min(maximum));
             let excavation = unit.activity().excavating_artifact_id().cloned();
             (
                 unit.after_cancel_action(maximum, restore),
@@ -150,10 +151,7 @@ pub(crate) fn validate_unit_action(
         return Err(UnitActionError::UnitBusy);
     }
     if matches!(kind, UnitActionKind::Cancel)
-        && context
-            .ruleset()
-            .maximum_movement(unit.kind(), unit.carried_artifact_id().is_some())
-            .is_none()
+        && crate::movement::unit_turn_allowance(context.ruleset(), unit).is_none()
     {
         return Err(UnitActionError::UnitDefinitionMissing);
     }

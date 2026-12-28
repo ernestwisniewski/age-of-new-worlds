@@ -100,6 +100,12 @@ List<ResourceLine> _balanceLines(
         ),
     ] else if (row.available > 0)
       line(name, '×${row.available}', row.available),
+    if (row.fuelLimited)
+      ResourceLine((
+        label: name,
+        value: l10n.resourceInventoryText('fuelLimited'),
+        warning: true,
+      )),
     if (row.unitUpkeep case final upkeep?)
       for (final item in upkeep.metrics(l10n))
         ResourceLine((

@@ -11,9 +11,7 @@ pub struct QueuedUnitMove {
 
 pub(super) fn queued_move(unit: &Unit, context: EngineContext<'_>) -> Option<QueuedUnitMove> {
     let path = unit.queued_path()?;
-    let maximum = context
-        .ruleset()
-        .maximum_movement(unit.kind(), unit.carried_artifact_id().is_some());
+    let maximum = crate::movement::unit_turn_allowance(context.ruleset(), unit);
     let future_turns = maximum
         .filter(|maximum| *maximum > MovementUnits::ZERO)
         .and_then(|_| {

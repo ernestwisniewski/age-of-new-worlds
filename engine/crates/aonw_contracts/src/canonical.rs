@@ -99,6 +99,8 @@ pub struct UnitDto {
     pub col: i32,
     pub row: i32,
     pub movement_units: u32,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub fuel_limited: bool,
     pub army: Vec<ArmyTroopDto>,
     pub queued_path: Option<QueuedMovePathDto>,
     pub merchant_trade_route: Option<MerchantTradeRouteDto>,

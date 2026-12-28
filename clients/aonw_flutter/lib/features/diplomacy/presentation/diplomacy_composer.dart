@@ -21,6 +21,7 @@ final class _DiplomacyComposer extends StatefulWidget {
     required this.initialAction,
     this.playerNames = const {},
     this.initialTargetPlayerId,
+    this.initialPurchase,
     this.tradeOffers,
     this.onInspectTradeOffers,
     super.key,
@@ -34,6 +35,7 @@ final class _DiplomacyComposer extends StatefulWidget {
   final ValueChanged<DiplomacyActionView> onAction;
   final Map<String, String> playerNames;
   final String? initialTargetPlayerId;
+  final MapResource? initialPurchase;
   final _ComposerAction? initialAction;
   final ResourceTradeOffersState? tradeOffers;
   final ValueChanged<String>? onInspectTradeOffers;
@@ -195,7 +197,12 @@ final class _DiplomacyComposerState extends State<_DiplomacyComposer>
     ],
     _ComposerAction.resourceTrade || _ComposerAction.resourceExchange => [
       ResourceTradeEditor(
-        key: ValueKey((widget.initialTargetPlayerId, _action)),
+        key: ValueKey((
+          widget.initialTargetPlayerId,
+          _action,
+          widget.initialPurchase,
+        )),
+        initialPurchase: widget.initialPurchase,
         counterpartPlayerId: widget.recipient?.counterpartPlayerId,
         state: widget.tradeOffers,
         exchange: _action == _ComposerAction.resourceExchange,

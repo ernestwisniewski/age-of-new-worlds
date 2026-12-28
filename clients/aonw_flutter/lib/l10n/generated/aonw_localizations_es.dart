@@ -3601,7 +3601,13 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'fuelForecast':
           'La previsión supone que la cantidad de tanques, la producción y las entregas de petróleo se mantienen.',
       'fuelAdvice':
-          'Extrae más petróleo o negocia importaciones. El déficit no genera deudas ni penalizaciones en combate.',
+          'Si falta petróleo tras el comercio, cada uno de tus tanques pierde 1 punto de movimiento durante ese turno.',
+      'fuelRecovery':
+          'Asegúrate de producir o importar suficiente petróleo para recuperar toda la movilidad en el próximo turno.',
+      'fuelLimited':
+          'Cada uno de tus tanques tiene 1 punto de movimiento menos este turno.',
+      'inspectOil': 'Ver yacimiento',
+      'importOil': 'Negociar importación',
       'net': 'Neto / turno',
       'stockWarningDetail':
           'La nueva producción que requiere este recurso está bloqueada.',
@@ -5118,6 +5124,11 @@ class AonwLocalizationsEs extends AonwLocalizations {
   @override
   String resourceTradeExchangePair(String offered, String requested) {
     return 'Ofrecer $offered por $requested';
+  }
+
+  @override
+  String resourceTradeUnavailable(String resourceName) {
+    return 'Este socio no ofrece $resourceName en este momento. Elige otro socio u otro recurso.';
   }
 
   @override

@@ -80,6 +80,7 @@ pub(super) fn decode_unit(index: usize, dto: UnitDto) -> Result<Unit, GameStateM
     .with_hit_points(dto.hit_points)
     .with_experience_points(dto.experience_points)
     .with_posture(decode_unit_posture(dto.posture))
+    .with_fuel_limited(dto.fuel_limited)
     .with_carried_artifact(artifact)
     .build()
     .map_err(|error| GameStateMappingError::new(path, error.to_string()))
@@ -94,6 +95,7 @@ pub(super) fn encode_unit(unit: &Unit) -> UnitDto {
         col: unit.position().col(),
         row: unit.position().row(),
         movement_units: unit.movement_units().get(),
+        fuel_limited: unit.fuel_limited(),
         army: unit
             .army()
             .iter()

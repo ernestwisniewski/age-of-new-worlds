@@ -1,5 +1,12 @@
+import 'package:flutter/foundation.dart';
+
 import '../../../l10n/l10n.dart';
 import '../../map/read_model/player_map_view.dart';
+
+typedef FuelActions = ({
+  VoidCallback? inspectDeposit,
+  VoidCallback? negotiateImport,
+});
 
 extension FuelForecast on StrategicResourceUpkeepView {
   /// Both inventory surfaces show the same engine forecast. Production
@@ -23,12 +30,19 @@ extension FuelForecast on StrategicResourceUpkeepView {
 
 extension FuelBalance on PlayerStrategicResourceBalanceView {
   int get fuelShortfall => unitUpkeep?.shortfall ?? 0;
+  bool get fuelLimited => unitUpkeep?.movementPenaltyUnits == 2;
+  bool get hasFuelWarning => fuelLimited || fuelShortfall > 0;
+
+  List<String> fuelWarnings(AonwLocalizations l10n) => [
+    if (fuelLimited) l10n.resourceInventoryText('fuelLimited'),
+    if (fuelShortfall > 0) l10n.resourceInventoryFuelGap(fuelShortfall),
+  ];
 }
 
 extension StrategicResourceWarnings on PlayerEconomyView {
   bool get hasResourceWarning =>
       strategicResourceShortages.isNotEmpty ||
-      strategicResourceInventory.balances.any((row) => row.fuelShortfall > 0);
+      strategicResourceInventory.balances.any((row) => row.hasFuelWarning);
 
   String? resourceWarning(AonwLocalizations l10n) {
     if (!hasResourceWarning) return null;
@@ -39,8 +53,7 @@ extension StrategicResourceWarnings on PlayerEconomyView {
       if (production.isNotEmpty)
         '${l10n.resourceText('shortage')}: ${production.join(', ')}',
       for (final row in strategicResourceInventory.balances)
-        if (row.fuelShortfall > 0)
-          l10n.resourceInventoryFuelGap(row.fuelShortfall),
+        ...row.fuelWarnings(l10n),
     ].join(' · ');
   }
 }

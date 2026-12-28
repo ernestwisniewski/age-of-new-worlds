@@ -27,6 +27,8 @@ use aonw_domain::{FogVisibility, HexCoord, PlayerId, PlayerPair, TurnMode, UnitI
 
 #[path = "game_state_contract/city_founding_order.rs"]
 mod city_founding_order;
+#[path = "game_state_contract/fuel.rs"]
+mod fuel;
 #[path = "game_state_contract/numeric_invariant_contract.rs"]
 mod numeric_invariant_contract;
 #[path = "game_state_contract/outcome_contract.rs"]
@@ -53,6 +55,7 @@ fn contract() -> GameStateDto {
             col: 1,
             row: 1,
             movement_units: 4,
+            fuel_limited: false,
             army: vec![ArmyTroopDto {
                 kind: TroopKindDto::Settler,
                 count: 2,

@@ -3313,7 +3313,7 @@ abstract class AonwLocalizations {
   /// No description provided for @resourceInventoryText.
   ///
   /// In en, this message translates to:
-  /// **'{key, select, barter{barter} importDirection{Importing} exportDirection{Exporting} title{Strategic economy} healthy{Strategic supply is stable.} resources{Strategic resources} alerts{Economic alerts} allocations{Production allocations} noAllocations{No strategic resources are allocated.} sources{Sources} noSources{No active strategic resource sources.} agreements{Active agreements} noAgreements{No active resource agreements.} partners{Trade partners} noPartners{No known civilization is available for resource trade.} openTrade{Open trade} goToCity{Go to city} stored{Stored} allocated{Allocated} controlled{Controlled deposits} available{Available} production{Domestic production} imports{Imports} exports{Exports} tankDemand{Tank fuel / turn} fuelCoverage{Fuel coverage} sustained{Stable} fuelShortfall{Shortfall next turn} fuelForecast{The forecast assumes the same number of tanks, oil production and deliveries.} fuelAdvice{Increase oil production or arrange imports. A shortfall causes no debt or combat penalties.} net{Net / turn} stockWarningDetail{New production that requires this resource is blocked.} tradeWarningDetail{Review the agreement before the strategic flow changes.} other{Strategic economy}}'**
+  /// **'{key, select, barter{barter} importDirection{Importing} exportDirection{Exporting} title{Strategic economy} healthy{Strategic supply is stable.} resources{Strategic resources} alerts{Economic alerts} allocations{Production allocations} noAllocations{No strategic resources are allocated.} sources{Sources} noSources{No active strategic resource sources.} agreements{Active agreements} noAgreements{No active resource agreements.} partners{Trade partners} noPartners{No known civilization is available for resource trade.} openTrade{Open trade} goToCity{Go to city} stored{Stored} allocated{Allocated} controlled{Controlled deposits} available{Available} production{Domestic production} imports{Imports} exports{Exports} tankDemand{Tank fuel / turn} fuelCoverage{Fuel coverage} sustained{Stable} fuelShortfall{Shortfall next turn} fuelForecast{The forecast assumes the same number of tanks, oil production and deliveries.} fuelAdvice{If oil runs short after trade, each of your tanks loses 1 movement point for that turn.} fuelRecovery{Secure enough oil through production or imports to restore full movement next turn.} fuelLimited{Each of your tanks has 1 less movement point this turn.} inspectOil{Show deposit} importOil{Negotiate import} net{Net / turn} stockWarningDetail{New production that requires this resource is blocked.} tradeWarningDetail{Review the agreement before the strategic flow changes.} other{Strategic economy}}'**
   String resourceInventoryText(String key);
 
   /// No description provided for @resourceInventoryAttention.
@@ -5033,6 +5033,12 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'Offer {offered} for {requested}'**
   String resourceTradeExchangePair(String offered, String requested);
+
+  /// No description provided for @resourceTradeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This partner does not currently offer {resourceName}. Choose another partner or resource.'**
+  String resourceTradeUnavailable(String resourceName);
 
   /// No description provided for @resourceTradeGoldLimit.
   ///

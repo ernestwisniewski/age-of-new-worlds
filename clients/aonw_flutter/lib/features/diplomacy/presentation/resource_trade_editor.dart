@@ -18,9 +18,11 @@ final class ResourceTradeEditor extends StatefulWidget {
     required this.enabled,
     required this.onAction,
     required this.onRetry,
+    this.initialPurchase,
     super.key,
   });
   final String? counterpartPlayerId;
+  final MapResource? initialPurchase;
   final ResourceTradeOffersState? state;
   final bool exchange;
   final bool enabled;
@@ -41,6 +43,7 @@ final class _ResourceTradeEditorState extends State<ResourceTradeEditor> {
   ResourceTradeOffersView? get _offers {
     final state = widget.state;
     return state?.counterpartPlayerId == widget.counterpartPlayerId &&
+            state?.view?.counterpartPlayerId == widget.counterpartPlayerId &&
             state?.loading == false &&
             state?.failure == null
         ? state?.view
@@ -76,6 +79,11 @@ final class _ResourceTradeEditorState extends State<ResourceTradeEditor> {
     final l10n = context.aonwL10n;
     if (offers == null) return const SizedBox.shrink();
     if (offers.blockedByWar) return Text(l10n.resourceTradeOfferText('war'));
+    if (!widget.exchange &&
+        offers.purchases.isEmpty &&
+        widget.initialPurchase != null) {
+      return _unavailable(copy);
+    }
     if (widget.exchange ? offers.exchanges.isEmpty : offers.purchases.isEmpty) {
       return Text(
         l10n.resourceTradeOfferText(
@@ -107,7 +115,16 @@ final class _ResourceTradeEditorState extends State<ResourceTradeEditor> {
     );
   }
 
+  Widget _unavailable(DiplomacyCopy copy) => Text(
+    context.aonwL10n.resourceTradeUnavailable(
+      copy.name(widget.initialPurchase!),
+    ),
+    key: const ValueKey('trade-purchase-unavailable'),
+    style: AonwTextStyles.bodyStrong.copyWith(color: AonwColorTokens.warning),
+  );
+
   Widget _form(DiplomacyCopy copy, ResourceTradeOffersView offers) {
+    final missing = !widget.exchange && _selectedPurchase(offers) == null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AonwSpacing.md,
@@ -116,6 +133,8 @@ final class _ResourceTradeEditorState extends State<ResourceTradeEditor> {
           _exchangeField(copy, offers),
           _numberField(copy.duration, _duration, 'diplomacy-duration'),
         ] else ...[
+          if (missing && widget.initialPurchase != null && _purchase == null)
+            _unavailable(copy),
           _purchaseField(copy, offers),
           _purchaseTerms(copy),
           _paymentPreview(offers.maximumGoldPerTurn!),
@@ -130,7 +149,9 @@ final class _ResourceTradeEditorState extends State<ResourceTradeEditor> {
           alignment: AlignmentDirectional.centerEnd,
           child: FilledButton(
             key: const ValueKey('submit-diplomacy-action'),
-            onPressed: widget.enabled ? () => _submit(offers) : null,
+            onPressed: widget.enabled && !missing
+                ? () => _submit(offers)
+                : null,
             child: Text(copy.send),
           ),
         ),
@@ -196,9 +217,16 @@ final class _ResourceTradeEditorState extends State<ResourceTradeEditor> {
     },
   );
 
+  // Display and dispatch must resolve the same choice. A missing requested
+  // resource requires an explicit new choice, including after a refresh.
+  MapResource? _selectedPurchase(ResourceTradeOffersView offers) {
+    final selected =
+        _purchase ?? widget.initialPurchase ?? offers.purchases.firstOrNull;
+    return offers.purchases.contains(selected) ? selected : null;
+  }
+
   Widget _purchaseField(DiplomacyCopy copy, ResourceTradeOffersView offers) {
-    final selected = _purchase ?? offers.purchases.first;
-    final value = offers.purchases.contains(selected) ? selected : null;
+    final value = _selectedPurchase(offers);
     return DropdownButtonFormField<MapResource>(
       key: ValueKey(('trade-purchase', value)),
       initialValue: value,
@@ -264,6 +292,7 @@ final class _ResourceTradeEditorState extends State<ResourceTradeEditor> {
   );
 
   void _submit(ResourceTradeOffersView offers) {
+    if (!mounted || !widget.enabled || !identical(offers, _offers)) return;
     final duration = int.tryParse(_duration.text);
     final action = duration == null || duration <= 0
         ? null
@@ -278,9 +307,9 @@ final class _ResourceTradeEditorState extends State<ResourceTradeEditor> {
     ResourceTradeOffersView offers,
     int duration,
   ) {
-    final resource = _purchase ?? offers.purchases.first;
+    final resource = _selectedPurchase(offers);
     final amount = int.tryParse(_amount.text);
-    if (!offers.purchases.contains(resource) ||
+    if (resource == null ||
         amount == null ||
         amount < 0 ||
         amount > offers.maximumGoldPerTurn!) {

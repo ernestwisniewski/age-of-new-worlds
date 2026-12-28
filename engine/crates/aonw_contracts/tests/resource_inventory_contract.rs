@@ -96,3 +96,32 @@ fn deployed_unit_upkeep_requires_a_complete_forecast_when_present() {
     row["unitUpkeep"] = serde_json::Value::Null;
     assert!(serde_json::from_value::<Balance>(row).is_err());
 }
+
+#[test]
+fn current_movement_penalty_is_optional_and_independent_of_the_forecast() {
+    use aonw_contracts::client::StrategicResourceUpkeepDto;
+
+    let pending = serde_json::json!({"perTurn": 1, "shortfall": 1, "turnsCovered": 0});
+    let clear: StrategicResourceUpkeepDto = serde_json::from_value(pending.clone()).unwrap();
+    assert_eq!(clear.movement_penalty_units, None);
+    assert_eq!(serde_json::to_value(clear).unwrap(), pending);
+
+    let mut current = serde_json::json!({
+        "perTurn": 1, "shortfall": 0, "turnsCovered": null, "movementPenaltyUnits": 2
+    });
+    let restricted: StrategicResourceUpkeepDto = serde_json::from_value(current.clone()).unwrap();
+    assert_eq!(restricted.movement_penalty_units, Some(2));
+    assert_eq!(serde_json::to_value(restricted).unwrap(), current);
+    for invalid in [
+        serde_json::json!(null),
+        serde_json::json!(0),
+        serde_json::json!(1),
+        serde_json::json!(3),
+        serde_json::json!(-1),
+        serde_json::json!("2"),
+        serde_json::json!(2.5),
+    ] {
+        current["movementPenaltyUnits"] = invalid;
+        assert!(serde_json::from_value::<StrategicResourceUpkeepDto>(current.clone()).is_err());
+    }
+}

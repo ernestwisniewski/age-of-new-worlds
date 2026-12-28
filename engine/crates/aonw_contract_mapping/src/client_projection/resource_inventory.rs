@@ -55,6 +55,8 @@ fn balance(value: StrategicResourceBalance) -> StrategicResourceBalanceDto {
             per_turn: upkeep.per_turn,
             shortfall: upkeep.shortfall,
             turns_covered: upkeep.turns_covered,
+            movement_penalty_units: (upkeep.movement_penalty_units > 0)
+                .then_some(upkeep.movement_penalty_units),
         }),
         source_count: value.source_count,
         shortage: value.shortage,

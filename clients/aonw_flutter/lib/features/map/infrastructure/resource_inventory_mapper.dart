@@ -33,6 +33,7 @@ PlayerStrategicResourceInventoryView mapResourceInventory(
             perTurn: upkeep.perTurn,
             shortfall: upkeep.shortfall,
             turnsCovered: upkeep.turnsCovered,
+            movementPenaltyUnits: upkeep.movementPenaltyUnits,
           ),
         },
       ),

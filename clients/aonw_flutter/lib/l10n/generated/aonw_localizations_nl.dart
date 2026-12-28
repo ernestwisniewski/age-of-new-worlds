@@ -3595,7 +3595,13 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'fuelForecast':
           'De prognose gaat uit van een gelijk aantal tanks, dezelfde olieproductie en dezelfde leveringen.',
       'fuelAdvice':
-          'Win meer olie of regel invoer. Een tekort leidt niet tot schulden of gevechtsnadelen.',
+          'Als er na de handel te weinig olie is, verliest elke tank van jou die beurt 1 bewegingspunt.',
+      'fuelRecovery':
+          'Zorg voor voldoende olie uit eigen productie of import om de volgende beurt weer alle bewegingspunten te hebben.',
+      'fuelLimited':
+          'Elk van je tanks heeft deze beurt 1 bewegingspunt minder.',
+      'inspectOil': 'Vindplaats tonen',
+      'importOil': 'Over import onderhandelen',
       'net': 'Netto / beurt',
       'stockWarningDetail':
           'Nieuwe productie die deze grondstof vereist, is geblokkeerd.',
@@ -5104,6 +5110,11 @@ class AonwLocalizationsNl extends AonwLocalizations {
   @override
   String resourceTradeExchangePair(String offered, String requested) {
     return 'Bied $offered voor $requested';
+  }
+
+  @override
+  String resourceTradeUnavailable(String resourceName) {
+    return 'Deze partner biedt momenteel geen $resourceName aan. Kies een andere partner of grondstof.';
   }
 
   @override

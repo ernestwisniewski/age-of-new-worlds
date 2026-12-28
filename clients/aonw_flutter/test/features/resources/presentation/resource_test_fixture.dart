@@ -13,6 +13,7 @@ PlayerMapView resourcePlayerFixture({
   PlayerVictoryView? victory,
   PlayerStrategicResourceInventoryView? inventory,
   DiplomacyView? diplomacy,
+  MapFogView? fog,
   List<CityView>? cities,
   List<MatchParticipantView>? participants,
 }) {
@@ -22,7 +23,7 @@ PlayerMapView resourcePlayerFixture({
     stamp: source.stamp,
     turnMode: source.turnMode,
     participants: participants ?? source.participants,
-    fog: source.fog,
+    fog: fog ?? source.fog,
     turnView: source.turnView,
     diplomacy: diplomacy ?? source.diplomacy,
     victory: victory ?? source.victory,

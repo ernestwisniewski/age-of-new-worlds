@@ -8,6 +8,16 @@ use super::fixture::{complete_state_contract, coordinate};
 use crate::state_digest::{hash_unit, writer::DigestWriter};
 
 #[test]
+fn digest_distinguishes_fuel_status_even_with_the_same_remaining_movement() {
+    let mut source = complete_state_contract();
+    source.units[0].kind = UnitKindDto::Tank;
+    let baseline = first_unit_digest(&source);
+    assert_unit_digest_change(&source, baseline, "fuel restriction", |candidate| {
+        candidate.units[0].fuel_limited = true;
+    });
+}
+
+#[test]
 fn digest_changes_with_unit_identity_and_movement() {
     let source = complete_state_contract();
     let baseline = first_unit_digest(&source);

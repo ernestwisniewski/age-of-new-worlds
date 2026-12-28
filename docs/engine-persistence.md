@@ -14,13 +14,15 @@ Rust writes schema 3. It reads schema 2 with the same supported
 no activity history, so recording starts at its verified checkpoint.
 A load restores generated deposits and artifacts without rerunning setup.
 
-## Behavior 10
+## Behavior 11
 
 The fingerprint identifies the rules that produce the next state.
-Behavior 10 adds [tank fuel](game-design/strategic-resource-economy.md#tank-fuel).
-After trade settles, deployed tanks draw from the owner's free oil.
-The resulting stockpile already belongs to schema 3. Restoring a checkpoint
-does not charge the tanks again. The engine rebuilds the forecast on demand.
+Behavior 11 settles trade and [tank fuel](game-design/strategic-resource-economy.md#tank-fuel)
+before movement resets and queued orders. A tank with reduced movement
+stores `fuelLimited: true` in the canonical checkpoint. Other units omit
+this field. The state digest includes the restriction even when both
+tanks being compared have spent all their movement. Resuming a checkpoint
+retains that restriction until the next settlement.
 
 Local saves, replays and live server matches require the matching engine
 behavior. Keep a backup and the original binary for existing games. Finish
@@ -29,10 +31,16 @@ the fingerprint by hand can invalidate a recorded result. There is no
 automatic migration across this boundary.
 
 The [local runtime](../engine/crates/aonw_local_runtime/tests/persistence_hardening.rs)
-rejects behavior 9 and earlier saves and replays without replacing the open
+rejects behavior 10 and earlier saves and replays without replacing the open
 session.
 The [server](../engine/crates/aonw_server_runtime/tests/behavior_fingerprint.rs)
 rejects incompatible commands and queries without changing the checkpoint.
+
+## Behavior 10
+
+Behavior 10 introduced oil consumption after movement and trade. Schema 3
+already stored the resulting stockpile. Restoring a checkpoint did not
+charge deployed tanks again.
 
 ## Behavior 9
 

@@ -64,7 +64,9 @@ pub fn strategic_resource_inventory(
                 sum + u32::from(
                     row.shortage
                         || row.no_free_stock
-                        || row.unit_upkeep.is_some_and(|cost| cost.shortfall > 0),
+                        || row.unit_upkeep.is_some_and(|cost| {
+                            cost.shortfall > 0 || cost.movement_penalty_units > 0
+                        }),
                 )
             }))
         })
@@ -264,8 +266,13 @@ fn fill_balance(
         -balance.exports,
         -demand,
     ])?;
+    let limited = demand > 0
+        && state
+            .units()
+            .iter()
+            .any(|unit| unit.owner_player_id() == actor && unit.fuel_limited());
     balance.unit_upkeep =
-        StrategicResourceUpkeep::forecast(demand, balance.available, balance.net_per_turn);
+        StrategicResourceUpkeep::forecast(demand, balance.available, balance.net_per_turn, limited);
     balance.source_count = if balance.stockpiled {
         i64::try_from(
             production

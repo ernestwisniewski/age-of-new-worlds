@@ -11,6 +11,7 @@ use super::{
 };
 use crate::EngineContext;
 
+#[derive(Default)]
 pub(super) struct RouteSearchResult {
     pub(super) steps: Option<Vec<MovementStep>>,
     pub(super) metrics: MovementSearchMetrics,
@@ -88,6 +89,7 @@ impl PartialOrd for FrontierNode {
 struct PreparedRouteSearch {
     target_indices: Box<[usize]>,
     maximum_movement: MovementUnits,
+    terrain_capacity: MovementUnits,
     occupied: MovementOccupancy,
     access: MovementAccess,
     records: Vec<RouteRecord>,
@@ -106,15 +108,7 @@ pub(super) fn find_route(
     available_movement: MovementUnits,
     context: EngineContext<'_>,
 ) -> RouteSearchResult {
-    find_route_with_maximum(
-        units,
-        map,
-        unit,
-        &[target],
-        available_movement,
-        context,
-        None,
-    )
+    find_route_to_any(units, map, unit, &[target], available_movement, context)
 }
 
 pub(super) fn find_route_to_any(
@@ -137,10 +131,7 @@ pub(super) fn find_route_ignoring_capacity(
     context: EngineContext<'_>,
 ) -> RouteSearchResult {
     let Some(definition) = context.ruleset().unit(unit.kind()) else {
-        return RouteSearchResult {
-            steps: None,
-            metrics: MovementSearchMetrics::default(),
-        };
+        return RouteSearchResult::default();
     };
     let movement_domain = definition.capabilities().movement_domain.domain();
     let diagnostic_maximum = map
@@ -198,10 +189,7 @@ fn find_route_with_maximum(
         context,
         maximum_override,
     ) else {
-        return RouteSearchResult {
-            steps: None,
-            metrics: MovementSearchMetrics::default(),
-        };
+        return RouteSearchResult::default();
     };
     run_route_search(prepared, map, unit, context)
 }
@@ -228,13 +216,17 @@ fn prepare_route_search(
     }
     let occupied = MovementOccupancy::for_unit(units, map, unit, context);
     let access = context.prepare_movement_access(unit);
-    let maximum_movement = maximum_override.unwrap_or_else(|| {
+    let terrain_capacity = maximum_override.unwrap_or_else(|| {
         maximum_movement_units(
             context.ruleset(),
             unit.kind(),
             unit.carried_artifact_id().is_some(),
         )
     });
+    // A temporary shortfall reduces future reset budgets in the estimate.
+    // It must not invalidate an otherwise passable, expensive terrain step.
+    let maximum_movement = maximum_override
+        .unwrap_or_else(|| super::balance::with_fuel_limit(terrain_capacity, unit.fuel_limited()));
     let available_movement = core::cmp::min(available_movement, maximum_movement);
     let start_state = RouteState {
         tile_index: start_index,
@@ -275,6 +267,7 @@ fn prepare_route_search(
     Some(PreparedRouteSearch {
         target_indices: target_indices.into_boxed_slice(),
         maximum_movement,
+        terrain_capacity,
         occupied,
         access,
         records,
@@ -386,7 +379,7 @@ fn expand_current(
         ) else {
             continue;
         };
-        if enter_cost > search.maximum_movement && unit.carried_artifact_id().is_none() {
+        if enter_cost > search.terrain_capacity && unit.carried_artifact_id().is_none() {
             continue;
         }
         let Some(next_score) = next_score(current.score, enter_cost) else {

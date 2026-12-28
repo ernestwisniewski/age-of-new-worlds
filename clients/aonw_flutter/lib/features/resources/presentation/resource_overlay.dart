@@ -8,6 +8,7 @@ import '../../map/read_model/player_map_view.dart';
 import 'resource_breakdown.dart';
 import 'resource_strip.dart';
 import 'strategic_resource_panel.dart';
+import 'strategic_resource_upkeep.dart';
 
 final class ResourceOverlay extends StatelessWidget {
   const ResourceOverlay({
@@ -17,6 +18,7 @@ final class ResourceOverlay extends StatelessWidget {
     required this.onClose,
     this.onCity,
     this.onTradePartner,
+    this.fuelActions,
     this.turnTimeline,
     this.menu,
     super.key,
@@ -27,6 +29,7 @@ final class ResourceOverlay extends StatelessWidget {
   final VoidCallback onClose;
   final ValueChanged<String>? onCity;
   final ValueChanged<String>? onTradePartner;
+  final FuelActions? fuelActions;
   final Widget? turnTimeline;
   final Widget? menu;
 
@@ -72,6 +75,7 @@ final class ResourceOverlay extends StatelessWidget {
               onClose: onClose,
               onCity: onCity,
               onTradePartner: onTradePartner,
+              fuelActions: fuelActions,
               turnTimeline: turnTimeline,
             ),
           ),
@@ -90,6 +94,7 @@ final class _ResourcePanel extends StatefulWidget {
     required this.onClose,
     required this.onCity,
     required this.onTradePartner,
+    required this.fuelActions,
     required this.turnTimeline,
     super.key,
   });
@@ -100,6 +105,7 @@ final class _ResourcePanel extends StatefulWidget {
   final VoidCallback onClose;
   final ValueChanged<String>? onCity;
   final ValueChanged<String>? onTradePartner;
+  final FuelActions? fuelActions;
   final Widget? turnTimeline;
 
   @override
@@ -147,6 +153,7 @@ final class _ResourcePanelState extends State<_ResourcePanel> {
               onClose: widget.onClose,
               onCity: widget.onCity,
               onTradePartner: widget.onTradePartner,
+              fuelActions: widget.fuelActions,
               opaque: true,
             ),
           ),

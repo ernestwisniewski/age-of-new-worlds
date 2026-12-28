@@ -1,9 +1,9 @@
 use aonw_content::RulesetDefinition;
 use aonw_domain::{MovementStep, Unit};
 
-use super::maximum_movement_units;
 use super::reachable::movement_available_for_query;
 use super::route_turns::route_step_turns;
+use super::unit_turn_allowance;
 
 /// Returns calendar turns for a stored itinerary from the unit's current position.
 ///
@@ -23,8 +23,7 @@ pub fn stored_route_step_turns<'route>(
         .iter()
         .position(|step| step.coordinate() == unit.position())?;
     let available = movement_available_for_query(unit, ruleset);
-    let maximum =
-        maximum_movement_units(ruleset, unit.kind(), unit.carried_artifact_id().is_some());
+    let maximum = unit_turn_allowance(ruleset, unit)?;
     Some(core::iter::repeat_n(0, current).chain(route_step_turns(
         &steps[current..],
         available,

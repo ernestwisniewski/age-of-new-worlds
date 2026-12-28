@@ -42,7 +42,7 @@ pub struct StrategicResourceBalanceDto {
     pub no_free_stock: bool,
 }
 
-/// Forecast for a resource required by deployed units, excluding city reservations.
+/// Current movement effects and projected demand for deployed units.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct StrategicResourceUpkeepDto {
@@ -53,9 +53,25 @@ pub struct StrategicResourceUpkeepDto {
     /// Whole turns covered at current rates, null when supply meets demand.
     #[serde(deserialize_with = "Option::deserialize")]
     pub turns_covered: Option<i64>,
+    /// Movement lost this turn after an actual fuel deficit at settlement.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "StrategicResourceUpkeepDto::movement_penalty"
+    )]
+    pub movement_penalty_units: Option<u32>,
 }
 
 impl StrategicResourceUpkeepDto {
+    fn movement_penalty<'de, D: serde::Deserializer<'de>>(
+        input: D,
+    ) -> Result<Option<u32>, D::Error> {
+        match u32::deserialize(input)? {
+            2 => Ok(Some(2)),
+            _ => Err(serde::de::Error::custom("invalid movement penalty")),
+        }
+    }
+
     fn present<'de, D: serde::Deserializer<'de>>(input: D) -> Result<Option<Self>, D::Error> {
         Self::deserialize(input).map(Some)
     }

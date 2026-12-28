@@ -8,11 +8,13 @@ final class AonwStrategicResourceUpkeep {
     required this.perTurn,
     required this.shortfall,
     required this.turnsCovered,
+    this.movementPenaltyUnits = 0,
   });
 
   factory AonwStrategicResourceUpkeep.fromJson(Object? source) {
     final value = readObject(source, 'strategic resource upkeep');
-    requireKeys(value, const {
+    requireKeys(value, {
+      if (value.containsKey('movementPenaltyUnits')) 'movementPenaltyUnits',
       'perTurn',
       'shortfall',
       'turnsCovered',
@@ -25,8 +27,15 @@ final class AonwStrategicResourceUpkeep {
     if (perTurn == 0 || shortfall > perTurn) {
       throw const FormatException('Invalid strategic resource upkeep.');
     }
+    final penalty = value.containsKey('movementPenaltyUnits')
+        ? readInt(value['movementPenaltyUnits'], 'movement penalty units')
+        : null;
+    if (penalty != null && penalty != 2) {
+      throw const FormatException('Invalid movement penalty.');
+    }
     return AonwStrategicResourceUpkeep(
       perTurn: perTurn,
+      movementPenaltyUnits: penalty ?? 0,
       shortfall: shortfall,
       turnsCovered: value['turnsCovered'] == null
           ? null
@@ -43,10 +52,16 @@ final class AonwStrategicResourceUpkeep {
   /// Full turns funded at the projected flow, or null if stock is stable or increasing.
   final int? turnsCovered;
 
+  /// Movement units lost this turn, independent of next turn's forecast.
+  final int movementPenaltyUnits;
+
   void _validateCoverage(int available, int flow) {
     // Negate after division and clamping so the lowest signed flow stays valid.
     final covered = flow < 0 ? -(available ~/ flow) : null;
     final missing = flow < 0 ? -(available + flow).clamp(-perTurn, 0) : 0;
+    if (movementPenaltyUnits != 0 && movementPenaltyUnits != 2) {
+      throw const FormatException('Invalid movement penalty.');
+    }
     if (turnsCovered != covered || shortfall != missing) {
       throw const FormatException('Inconsistent strategic upkeep forecast.');
     }

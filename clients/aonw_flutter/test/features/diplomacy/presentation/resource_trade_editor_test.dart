@@ -109,6 +109,55 @@ void main() {
     },
   );
 
+  testWidgets('a missing requested import requires an explicit new choice', (
+    tester,
+  ) async {
+    final actions = <DiplomacyActionView>[];
+    final submit = find.byKey(const ValueKey('submit-diplomacy-action'));
+    final warning = find.byKey(const ValueKey('trade-purchase-unavailable'));
+    await tester.pumpWidget(
+      _app(initialPurchase: MapResource.oil, onAction: actions.add),
+    );
+    expect(warning, findsOneWidget);
+    expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+    await tester.tap(find.byType(DropdownButtonFormField<MapResource>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Marble').last);
+    await tester.pumpAndSettle();
+    expect(warning, findsNothing);
+    expect(actions, isEmpty);
+    await tester.tap(submit);
+    expect(
+      (actions.single as OpenResourceTradeActionView).resource,
+      MapResource.marble,
+    );
+  });
+
+  testWidgets('an offer refresh invalidates the previous submit callback', (
+    tester,
+  ) async {
+    final actions = <DiplomacyActionView>[];
+    await tester.pumpWidget(
+      _app(initialPurchase: MapResource.iron, onAction: actions.add),
+    );
+    final submit = tester
+        .widget<FilledButton>(find.byType(FilledButton))
+        .onPressed!;
+    await tester.pumpWidget(
+      _app(
+        initialPurchase: MapResource.iron,
+        onAction: actions.add,
+        state: testResourceTradeOffers(empty: true),
+      ),
+    );
+    expect(
+      find.byKey(const ValueKey('trade-purchase-unavailable')),
+      findsOneWidget,
+    );
+    submit();
+    expect(actions, isEmpty);
+  });
+
   testWidgets('exchange sends the offered pair and viewers cannot submit', (
     tester,
   ) async {
@@ -218,6 +267,7 @@ Widget _app({
   double scale = 1,
   bool exchange = false,
   bool enabled = true,
+  MapResource? initialPurchase,
   ResourceTradeOffersState? state,
   ValueChanged<DiplomacyActionView>? onAction,
   ValueChanged<String>? onRetry,
@@ -239,6 +289,7 @@ Widget _app({
                 counterpartPlayerId: 'player-2',
                 state: state ?? testResourceTradeOffers(),
                 exchange: exchange,
+                initialPurchase: initialPurchase,
                 enabled: enabled,
                 onAction: onAction ?? (_) {},
                 onRetry: onRetry,

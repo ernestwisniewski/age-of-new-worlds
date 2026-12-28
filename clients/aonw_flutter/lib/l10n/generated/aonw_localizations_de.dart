@@ -3620,7 +3620,13 @@ class AonwLocalizationsDe extends AonwLocalizations {
       'fuelForecast':
           'Die Prognose geht von gleichbleibender Panzerzahl, Ölförderung und Liefermenge aus.',
       'fuelAdvice':
-          'Fördere mehr Öl oder vereinbare Importe. Ein Mangel führt weder zu Schulden noch zu Kampfnachteilen.',
+          'Fehlt nach dem Handel Öl, verlieren alle deine Panzer für diesen Zug je 1 Bewegungspunkt.',
+      'fuelRecovery':
+          'Sichere dir durch Förderung oder Importe genug Öl, damit deine Panzer im nächsten Zug wieder die volle Reichweite haben.',
+      'fuelLimited':
+          'Alle deine Panzer haben in diesem Zug je 1 Bewegungspunkt weniger.',
+      'inspectOil': 'Vorkommen zeigen',
+      'importOil': 'Import verhandeln',
       'net': 'Netto / Zug',
       'stockWarningDetail':
           'Neue Produktionen, die diese Ressource benötigen, sind blockiert.',
@@ -5127,6 +5133,11 @@ class AonwLocalizationsDe extends AonwLocalizations {
   @override
   String resourceTradeExchangePair(String offered, String requested) {
     return '$offered gegen $requested anbieten';
+  }
+
+  @override
+  String resourceTradeUnavailable(String resourceName) {
+    return 'Dieser Handelspartner bietet derzeit kein $resourceName an. Wähle einen anderen Partner oder eine andere Ressource.';
   }
 
   @override

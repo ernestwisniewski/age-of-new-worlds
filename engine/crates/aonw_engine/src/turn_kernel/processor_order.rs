@@ -7,6 +7,7 @@ pub(super) const SEQUENTIAL_TURN_PROCESSORS: [TurnProcessor; 17] = [
     TurnProcessor::Economy,
     TurnProcessor::Production,
     TurnProcessor::Artifacts,
+    TurnProcessor::Agreements,
     TurnProcessor::MovementReset,
     TurnProcessor::QueuedMovement,
     TurnProcessor::TradeRoutes,
@@ -15,7 +16,6 @@ pub(super) const SEQUENTIAL_TURN_PROCESSORS: [TurnProcessor; 17] = [
     TurnProcessor::ReversibleSkipCleanup,
     TurnProcessor::Research,
     TurnProcessor::Diplomacy,
-    TurnProcessor::Agreements,
     TurnProcessor::Objectives,
     TurnProcessor::Outcome,
 ];
@@ -29,6 +29,7 @@ pub(super) const SIMULTANEOUS_TURN_PROCESSORS: [TurnProcessor; 19] = [
     TurnProcessor::Economy,
     TurnProcessor::Production,
     TurnProcessor::Artifacts,
+    TurnProcessor::Agreements,
     TurnProcessor::MovementReset,
     TurnProcessor::QueuedMovement,
     TurnProcessor::TradeRoutes,
@@ -37,7 +38,6 @@ pub(super) const SIMULTANEOUS_TURN_PROCESSORS: [TurnProcessor; 19] = [
     TurnProcessor::ReversibleSkipCleanup,
     TurnProcessor::Research,
     TurnProcessor::Diplomacy,
-    TurnProcessor::Agreements,
     TurnProcessor::Objectives,
     TurnProcessor::Outcome,
 ];

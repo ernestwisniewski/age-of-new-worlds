@@ -19,7 +19,7 @@ use std::collections::BTreeSet;
 use aonw_content::{ContentHash, MapDefinition, RulesetDefinition};
 use aonw_domain::{GameState, PlayerId, PlayerTurnState, TurnMode, UtcTimestamp};
 
-use crate::movement::{TurnMovementUpdate, advance_turn_movement};
+use crate::movement::advance_turn_movement;
 use crate::{
     CanonicalEngineError, CommandRejectionCode, DomainEvent, DomainTransition, EngineContext,
     FinalizeTimedOutTurnCommand, KickParticipantCommand, PlayerKickedEvent, SystemContext,
@@ -164,6 +164,8 @@ fn finish_sequential_turn(
         context.map(),
         context.ruleset(),
         &progress.reset_scope,
+        preparation.diplomacy,
+        &preparation.fuel_limited,
     ) {
         Ok(movement) => movement,
         Err(code) => return Ok(reject(state, code, hashes.0, hashes.1)),
@@ -186,17 +188,6 @@ fn finish_sequential_turn(
         lifecycle.resigned_player_ids().clone(),
         lifecycle.turn_started_at().cloned(),
     )?;
-    let TurnMovementUpdate {
-        units,
-        fog_of_war,
-        diplomacy,
-        interaction,
-        events: movement_events,
-        executions,
-        reset_unit_ids,
-        invalidated_order_unit_ids,
-        finished_auto_explore_unit_ids,
-    } = movement;
     let mut weariness_counts = crate::economy::WarWearinessEventCounts::default();
     let FinalTurnPhases {
         economy,
@@ -211,8 +202,9 @@ fn finish_sequential_turn(
         &state,
         context.map(),
         context.ruleset(),
-        &units,
-        diplomacy,
+        &movement.units,
+        preparation.economy,
+        movement.diplomacy,
         &progress.reset_scope,
         progress.next_turn,
         &mut weariness_counts,
@@ -220,7 +212,7 @@ fn finish_sequential_turn(
     let events = sequential_phase_events(
         TurnPhaseEvents {
             settlement: preparation.events,
-            movement: movement_events,
+            movement: movement.events,
             research: preparation.research_events,
             diplomacy: diplomacy_events,
             objectives: objective_events,
@@ -233,13 +225,13 @@ fn finish_sequential_turn(
         state,
         next_lifecycle,
         Some(progress.next_turn),
-        units,
+        movement.units,
         Some(economy),
-        Some(fog_of_war),
+        Some(movement.fog_of_war),
         Some(diplomacy),
         Some(objectives),
         Some(outcome),
-        InteractionStateUpdate::Replace(interaction),
+        InteractionStateUpdate::Replace(movement.interaction),
         events,
         SEQUENTIAL_TURN_PROCESSORS,
         hashes.0,
@@ -249,10 +241,10 @@ fn finish_sequential_turn(
         transition_with_phase_evidence(
             transition,
             Vec::new(),
-            reset_unit_ids,
-            executions,
-            invalidated_order_unit_ids,
-            finished_auto_explore_unit_ids,
+            movement.reset_unit_ids,
+            movement.executions,
+            movement.invalidated_order_unit_ids,
+            movement.finished_auto_explore_unit_ids,
             preparation.founded_city_ids,
         )
     })
@@ -403,21 +395,17 @@ fn finalize_simultaneous(
         combat_executions,
         mut weariness_counts,
     } = advance_simultaneous_preparation(state, map, ruleset, scope)?;
-    let movement = match advance_turn_movement(&preparation.state, map, ruleset, scope) {
+    let movement = match advance_turn_movement(
+        &preparation.state,
+        map,
+        ruleset,
+        scope,
+        preparation.diplomacy,
+        &preparation.fuel_limited,
+    ) {
         Ok(movement) => movement,
         Err(code) => return Ok(reject(preparation.state, code, map_hash, ruleset_hash)),
     };
-    let TurnMovementUpdate {
-        units,
-        fog_of_war,
-        diplomacy,
-        interaction,
-        events: movement_events,
-        executions,
-        reset_unit_ids,
-        invalidated_order_unit_ids,
-        finished_auto_explore_unit_ids,
-    } = movement;
     let FinalTurnPhases {
         economy,
         diplomacy,
@@ -431,8 +419,9 @@ fn finalize_simultaneous(
         &preparation.state,
         map,
         ruleset,
-        &units,
-        diplomacy,
+        &movement.units,
+        preparation.economy,
+        movement.diplomacy,
         scope,
         next_turn,
         &mut weariness_counts,
@@ -444,7 +433,7 @@ fn finalize_simultaneous(
         combat_events,
         TurnPhaseEvents {
             settlement: preparation.events,
-            movement: movement_events,
+            movement: movement.events,
             research: preparation.research_events,
             diplomacy: diplomacy_events,
             objectives: objective_events,
@@ -456,13 +445,13 @@ fn finalize_simultaneous(
         preparation.state,
         lifecycle,
         Some(next_turn),
-        units,
+        movement.units,
         Some(economy),
-        Some(fog_of_war),
+        Some(movement.fog_of_war),
         Some(diplomacy),
         Some(objectives),
         Some(outcome),
-        InteractionStateUpdate::Replace(interaction),
+        InteractionStateUpdate::Replace(movement.interaction),
         events,
         SIMULTANEOUS_TURN_PROCESSORS,
         map_hash,
@@ -472,10 +461,10 @@ fn finalize_simultaneous(
         transition_with_phase_evidence(
             transition,
             combat_executions.into_vec(),
-            reset_unit_ids,
-            executions,
-            invalidated_order_unit_ids,
-            finished_auto_explore_unit_ids,
+            movement.reset_unit_ids,
+            movement.executions,
+            movement.invalidated_order_unit_ids,
+            movement.finished_auto_explore_unit_ids,
             preparation.founded_city_ids,
         )
     })

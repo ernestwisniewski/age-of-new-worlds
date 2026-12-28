@@ -14,6 +14,7 @@ import '../../../activity/read_model/activity_history_view.dart';
 import '../../../audio/presentation/game_audio_actions.dart';
 import '../../../diplomacy/application/diplomacy_state.dart';
 import '../../../diplomacy/presentation/diplomacy_overlay.dart';
+import '../../../diplomacy/read_model/diplomacy_view.dart';
 import '../../../empire/presentation/empire_browser.dart';
 import '../../../empire/presentation/empire_overview_overlay.dart';
 import '../../../empire/presentation/empire_stability_links.dart';
@@ -27,6 +28,7 @@ import '../../../research/presentation/research_overlay.dart';
 import '../../../research/read_model/research_view.dart';
 import '../../../resources/presentation/resource_overlay.dart';
 import '../../../resources/presentation/resource_strip.dart';
+import '../../../resources/presentation/strategic_resource_upkeep.dart';
 import '../../../turns/read_model/pending_turn_actions_view.dart';
 import '../../../turns/read_model/recipient_turn_view.dart';
 import '../../../workers/read_model/worker_view.dart';
@@ -42,6 +44,7 @@ part 'map_hud_activity.dart';
 part 'map_hud_content.dart';
 part 'map_hud_empire.dart';
 part 'map_hud_empire_return.dart';
+part 'map_hud_fuel.dart';
 part 'map_hud_stability.dart';
 
 // Keep the callback positional across dart2js and optimized dart2wasm.
@@ -106,6 +109,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
   String? _selectedPlayerId;
   String? _diplomacyTargetId;
   var _diplomacyTrade = false;
+  MapResource? _initialPurchase;
   var _diplomacyTruce = false;
   TechnologyIdView? _initialTechnology;
   var _workerActionsWereOpen = false;
@@ -316,6 +320,7 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
   void _setGeneralDiplomacy(bool open) {
     _diplomacyTargetId = null;
     _diplomacyTrade = false;
+    _initialPurchase = null;
     _diplomacyTruce = false;
     _setOpen(_MapHudPanel.diplomacy, open);
   }
@@ -323,9 +328,11 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
   void _openPlayerDiplomacy(
     String id, {
     bool trade = false,
+    MapResource? purchase,
     bool truce = false,
   }) {
     _diplomacyTrade = trade;
+    _initialPurchase = purchase;
     _diplomacyTruce = truce;
     _diplomacyTargetId = id;
     _setOpen(_MapHudPanel.diplomacy, true);
@@ -389,6 +396,9 @@ final class _MapHudPanelsState extends State<MapHudPanels> {
               _setResource(null);
               widget.controller.selectCity(id);
             },
+      fuelActions: open == ResourcePopup.resources && !locked
+          ? _fuelActions(widget.scene.player)
+          : null,
       onTradePartner: locked
           ? null
           : (id) => _openPlayerDiplomacy(id, trade: true),

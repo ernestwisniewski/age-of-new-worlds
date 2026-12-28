@@ -7,9 +7,9 @@
 
 /// Durable behavior identity shared by local archives and server replay.
 ///
-/// Behavior 10 settles deployed tanks against free oil after trade.
+/// Behavior 11 settles fuel before movement and limits tanks during shortages.
 pub const ENGINE_BEHAVIOR_FINGERPRINT: &str =
-    concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-10");
+    concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-11");
 
 mod application;
 mod artifact;

@@ -7,6 +7,8 @@ use super::StrategicResourceProjection;
 pub struct StrategicResourceUpkeep {
     /// Total requirement of deployed units per settlement.
     pub per_turn: i64,
+    /// Current movement penalty per tank in fixed-point units, independent of next turn.
+    pub movement_penalty_units: u32,
     /// Demand at risk next settlement, bounded by the unit requirement.
     pub shortfall: i64,
     /// Full settlements covered by free stock, or no limit at a nonnegative net flow.
@@ -14,7 +16,7 @@ pub struct StrategicResourceUpkeep {
 }
 
 impl StrategicResourceUpkeep {
-    pub(super) fn forecast(per_turn: i64, available: i64, net: i64) -> Option<Self> {
+    pub(super) fn forecast(per_turn: i64, available: i64, net: i64, limited: bool) -> Option<Self> {
         if per_turn == 0 {
             return None;
         }
@@ -29,6 +31,11 @@ impl StrategicResourceUpkeep {
         };
         Some(Self {
             per_turn,
+            movement_penalty_units: if limited {
+                aonw_domain::MovementUnits::PER_POINT
+            } else {
+                0
+            },
             shortfall,
             turns_covered,
         })
@@ -123,7 +130,7 @@ mod tests {
             (0, i64::MIN, 2, 0),
             (i64::MAX, -1, 0, i64::MAX),
         ] {
-            let forecast = StrategicResourceUpkeep::forecast(2, available, net).unwrap();
+            let forecast = StrategicResourceUpkeep::forecast(2, available, net, false).unwrap();
             assert_eq!(forecast.shortfall, gap);
             assert_eq!(forecast.turns_covered, Some(turns));
         }

@@ -8,6 +8,7 @@ use super::{ArmyTroop, MerchantTradeRoute, TroopKind, UnitActivity, WorkerJob};
 mod artifact;
 mod logistics;
 mod recovery;
+mod validation;
 mod worker;
 
 const MAX_UNIT_NAME_BYTES: usize = 256;
@@ -36,6 +37,8 @@ pub enum UnitBuildError {
     InvalidRoadPlan,
     /// Explicit combat hit points must be positive.
     ZeroHitPoints,
+    /// Only deployed tanks can retain a fuel movement penalty.
+    InvalidFuelLimit,
 }
 
 impl core::fmt::Display for UnitBuildError {
@@ -55,6 +58,7 @@ impl core::fmt::Display for UnitBuildError {
             ),
             Self::InvalidJobDuration => formatter.write_str("unit job duration is invalid"),
             Self::InvalidRoadPlan => formatter.write_str("worker road plan is invalid"),
+            Self::InvalidFuelLimit => formatter.write_str("only tanks can have a fuel limit"),
             Self::ZeroHitPoints => formatter.write_str("unit hit points must be positive"),
         }
     }
@@ -71,6 +75,7 @@ pub struct Unit {
     name: Box<str>,
     position: HexCoord,
     movement_units: MovementUnits,
+    fuel_limited: bool,
     army: Box<[ArmyTroop]>,
     queued_path: Option<QueuedMovePath>,
     merchant_trade_route: Option<MerchantTradeRoute>,
@@ -100,6 +105,7 @@ impl Unit {
             name: name.into(),
             position,
             movement_units,
+            fuel_limited: false,
             army: Vec::new(),
             queued_path: None,
             merchant_trade_route: None,
@@ -110,6 +116,19 @@ impl Unit {
             posture: UnitPosture::Active,
             carried_artifact_id: None,
         }
+    }
+
+    /// Whether this turn's settlement reduced the tank's movement allowance.
+    #[must_use]
+    pub const fn fuel_limited(&self) -> bool {
+        self.fuel_limited
+    }
+
+    /// Applies this owner's fuel settlement before the movement reset.
+    #[must_use]
+    pub fn with_fuel_limited(mut self, limited: bool) -> Self {
+        self.fuel_limited = limited && self.kind == UnitKind::Tank;
+        self
     }
 
     /// Returns the identifier.
@@ -204,7 +223,7 @@ impl Unit {
         updated.movement_units = movement_units;
         updated.queued_path = queued_path;
         updated.posture = UnitPosture::Active;
-        validate_queued_path_origin(updated.position, updated.queued_path.as_ref())?;
+        validation::validate_queued_path_origin(updated.position, updated.queued_path.as_ref())?;
         Ok(updated)
     }
 
@@ -338,6 +357,7 @@ pub struct UnitBuilder {
     name: Box<str>,
     position: HexCoord,
     movement_units: MovementUnits,
+    fuel_limited: bool,
     army: Vec<ArmyTroop>,
     queued_path: Option<QueuedMovePath>,
     merchant_trade_route: Option<MerchantTradeRoute>,
@@ -350,6 +370,13 @@ pub struct UnitBuilder {
 }
 
 impl UnitBuilder {
+    /// Restores the result of the last fuel settlement.
+    #[must_use]
+    pub fn with_fuel_limited(mut self, limited: bool) -> Self {
+        self.fuel_limited = limited;
+        self
+    }
+
     /// Sets army troops.
     #[must_use]
     pub fn with_army(mut self, army: impl IntoIterator<Item = ArmyTroop>) -> Self {
@@ -428,9 +455,12 @@ impl UnitBuilder {
         {
             return Err(UnitBuildError::DuplicateTroop(pair[0].kind()));
         }
-        validate_activity(&self.activity)?;
+        validation::validate_activity(&self.activity)?;
         if self.hit_points == Some(0) {
             return Err(UnitBuildError::ZeroHitPoints);
+        }
+        if self.fuel_limited && self.kind != UnitKind::Tank {
+            return Err(UnitBuildError::InvalidFuelLimit);
         }
         let unit = Unit {
             id: self.id,
@@ -439,6 +469,7 @@ impl UnitBuilder {
             name: self.name,
             position: self.position,
             movement_units: self.movement_units,
+            fuel_limited: self.fuel_limited,
             army: self.army.into_boxed_slice(),
             queued_path: self.queued_path,
             merchant_trade_route: self.merchant_trade_route,
@@ -449,47 +480,10 @@ impl UnitBuilder {
             posture: self.posture,
             carried_artifact_id: self.carried_artifact_id,
         };
-        validate_queued_path_origin(unit.position, unit.queued_path.as_ref())?;
+        validation::validate_queued_path_origin(unit.position, unit.queued_path.as_ref())?;
         worker::validate_road_plan(&unit)?;
         Ok(unit)
     }
-}
-
-fn validate_queued_path_origin(
-    position: HexCoord,
-    queued_path: Option<&QueuedMovePath>,
-) -> Result<(), UnitBuildError> {
-    let Some(path) = queued_path else {
-        return Ok(());
-    };
-    let actual = path
-        .steps()
-        .first()
-        .map_or(path.target(), |step| step.coordinate());
-    if actual == position {
-        return Ok(());
-    }
-    Err(UnitBuildError::QueuedPathOriginMismatch {
-        expected: position,
-        actual,
-    })
-}
-
-fn validate_activity(activity: &UnitActivity) -> Result<(), UnitBuildError> {
-    let worker_duration = activity
-        .worker_job()
-        .map(|job| (job.remaining_turns(), job.total_turns()));
-    let founding_duration = activity
-        .city_founding_job()
-        .map(|job| (job.remaining_turns(), job.total_turns()));
-    if [worker_duration, founding_duration]
-        .into_iter()
-        .flatten()
-        .any(|(remaining, total)| total == 0 || remaining > total)
-    {
-        return Err(UnitBuildError::InvalidJobDuration);
-    }
-    Ok(())
 }
 
 #[cfg(test)]

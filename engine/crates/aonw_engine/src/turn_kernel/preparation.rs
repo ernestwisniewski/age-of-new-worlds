@@ -1,10 +1,11 @@
 use std::collections::BTreeSet;
 
 use aonw_content::{MapDefinition, RulesetDefinition};
-use aonw_domain::{CityId, GameState, PlayerId};
+use aonw_domain::{CityId, DiplomacyState, EconomyState, GameState, PlayerId};
 
 use crate::{CanonicalEngineError, CombatExecution, CombatTarget, DomainEvent};
 
+use super::agreement_phase::settle_resource_trades;
 use super::city_phase::advance_city_phase;
 use super::worker_phase::advance_worker_phase;
 
@@ -16,6 +17,9 @@ struct SettlementPhase {
 
 pub(super) struct TurnPreparationPhase {
     pub(super) state: GameState,
+    pub(super) economy: EconomyState,
+    pub(super) diplomacy: DiplomacyState,
+    pub(super) fuel_limited: BTreeSet<PlayerId>,
     pub(super) events: Vec<DomainEvent>,
     pub(super) research_events: Vec<DomainEvent>,
     pub(super) founded_city_ids: Vec<CityId>,
@@ -74,11 +78,23 @@ pub(super) fn advance_turn_preparation(
         &production.research_project_science,
     )
     .map_err(CanonicalEngineError::Research)?;
+    // Settle actual deliveries once before movement. Promise checks still use
+    // post-movement positions in the final diplomacy phase.
+    let state = research.state;
+    let (economy, diplomacy) =
+        settle_resource_trades(&state, ruleset, state.diplomacy().clone(), scope)
+            .map_err(CanonicalEngineError::DiplomacyCommand)?;
+    let (economy, fuel_limited) =
+        crate::economy::settle_unit_resource_upkeep(&state, ruleset, economy, scope)
+            .map_err(|error| CanonicalEngineError::Economy(error.to_string().into()))?;
     let mut events = settlement.events;
     events.extend(production.events);
     events.extend(artifacts.events);
     Ok(TurnPreparationPhase {
-        state: research.state,
+        state,
+        economy,
+        diplomacy,
+        fuel_limited,
         events,
         research_events: research.events,
         founded_city_ids: settlement.founded_city_ids,
