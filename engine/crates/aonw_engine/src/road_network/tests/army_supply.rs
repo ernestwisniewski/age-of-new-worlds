@@ -279,3 +279,5 @@ fn only_a_visible_enemy_cutting_the_last_usable_route_causes_a_cut_report() {
         unavailable(ArmySupplyStatus::OutOfRange)
     );
 }
+
+mod overlay;

@@ -3,6 +3,7 @@ part of 'map_screen.dart';
 extension _MapScreenScene on _MapScreenState {
   void _synchronizeFlameScene() {
     _validateTurnReview(widget.controller.state);
+    final showSupply = _syncSupplySelection();
     _gamepadCursor.observe(widget.controller.state);
     _synchronizeGamepadAvailability();
     switch (widget.controller.state) {
@@ -20,6 +21,7 @@ extension _MapScreenScene on _MapScreenState {
           MapRenderSnapshot(
             map: scene.map,
             routeReview: preview,
+            showSupply: showSupply,
             interaction: preview == null
                 ? interaction
                 : MapInteractionState(

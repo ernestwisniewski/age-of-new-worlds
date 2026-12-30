@@ -29,6 +29,7 @@ final class UnitActionOptionsView {
     required this.movementUnitsPerPoint,
     List<ActiveUnitOrderView> activeOrders = const [],
     this.supply,
+    this.supplyMap,
     this.hitPoints,
     this.maximumHitPoints,
     this.queuedMove,
@@ -49,6 +50,7 @@ final class UnitActionOptionsView {
   final bool canCancel;
   final bool canHeal;
   final ArmySupplyView? supply;
+  final ArmySupplyMapView? supplyMap;
   final int? hitPoints;
   final int? maximumHitPoints;
   final List<ActiveUnitOrderView> activeOrders;

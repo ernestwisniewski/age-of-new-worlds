@@ -39,6 +39,7 @@ fn combat_preview_dispatch_save_and_replay_use_one_exact_execution() {
     let replay_before = runtime.export_replay_json().expect("replay before options");
     let RuntimeQueryResult::UnitActionOptions { options, stamp } = runtime
         .query(&RuntimeQuery::UnitActionOptions(UnitActionOptionsRequest {
+            include_supply_map: true,
             expected_revision: 11,
             unit_id: attacker_id.clone(),
         }))

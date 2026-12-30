@@ -66,6 +66,7 @@ import '../map_presentation_controller.dart';
 import '../map_render_snapshot.dart';
 import '../map_road_plan.dart';
 import '../map_route_review.dart';
+import '../map_supply.dart';
 import '../map_target_feedback.dart';
 import 'flame_map_viewport.dart';
 import 'hex_inspection_overlay.dart';
@@ -77,6 +78,8 @@ import 'map_quick_options.dart';
 import 'map_selection_overlay.dart';
 import 'map_selection_section.dart';
 import 'map_status.dart';
+import 'map_supply_controls.dart';
+import 'map_supply_notice.dart';
 import 'network_game_status_overlay.dart';
 
 part 'map_screen_action_palette.dart';
@@ -97,6 +100,7 @@ part 'map_screen_route_change.dart';
 part 'map_screen_route_map.dart';
 part 'map_screen_save.dart';
 part 'map_screen_scene.dart';
+part 'map_screen_supply.dart';
 part 'map_screen_turn_review.dart';
 
 final class MapScreen extends StatefulWidget {
@@ -164,6 +168,7 @@ final class _MapScreenState extends State<MapScreen>
   Object? _routeReviewPause;
   ({Object scope, Set<String> units})? _remainingRouteReview;
   _TurnReview? _turnReview;
+  Object? _supplySelection;
   Object? _reviewedTurn;
   final _automaticFlow = AutomaticTurnFlow();
   Object? _automaticObserved;
@@ -173,6 +178,12 @@ final class _MapScreenState extends State<MapScreen>
   var _automaticDirty = false;
   var _automaticDisposed = false;
   var _automaticSettingsReady = false;
+
+  void _toggleSupply(Object scope) {
+    if (!mounted || _supplyScope != scope || !_canShowSupply) return;
+    setState(() => _supplySelection = _supplySelection == scope ? null : scope);
+    _synchronizeFlameScene();
+  }
 
   @override
   void initState() {

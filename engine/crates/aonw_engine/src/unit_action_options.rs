@@ -10,6 +10,7 @@ pub use orders::QueuedUnitMove;
 pub struct UnitActionOptionsQuery<'query> {
     expected_revision: u64,
     unit_id: &'query UnitId,
+    include_supply_map: bool,
 }
 
 impl<'query> UnitActionOptionsQuery<'query> {
@@ -19,7 +20,15 @@ impl<'query> UnitActionOptionsQuery<'query> {
         Self {
             expected_revision,
             unit_id,
+            include_supply_map: true,
         }
+    }
+
+    /// Retains the supply report but skips terrain coverage for non-map consumers.
+    #[must_use]
+    pub const fn without_supply_map(mut self) -> Self {
+        self.include_supply_map = false;
+        self
     }
 }
 
@@ -64,6 +73,8 @@ pub struct UnitActionOptions {
     pub can_heal: bool,
     /// Current supply and potential fortified recovery for a land combat unit.
     pub supply: Option<crate::ArmySupply>,
+    /// Recipient-safe delivery coverage and route when requested for an eligible unit.
+    pub supply_map: Option<crate::ArmySupplyMap>,
     /// Effective health, including full health when no wound is stored.
     pub hit_points: Option<u32>,
     /// Persistent maximum for this unit, including its army and research.
@@ -112,11 +123,16 @@ impl GameEngine {
         if unit.owner_player_id() != context.actor_player_id() {
             return Err(CommandRejectionCode::UnitNotControlled);
         }
-        Ok(options(state, context, unit))
+        Ok(options(state, context, unit, query.include_supply_map))
     }
 }
 
-fn options(state: &GameState, context: EngineContext<'_>, unit: &Unit) -> UnitActionOptions {
+fn options(
+    state: &GameState,
+    context: EngineContext<'_>,
+    unit: &Unit,
+    include_supply_map: bool,
+) -> UnitActionOptions {
     let blocked = if state.outcome().is_terminal() {
         Some(CommandRejectionCode::MatchFinished)
     } else {
@@ -143,6 +159,11 @@ fn options(state: &GameState, context: EngineContext<'_>, unit: &Unit) -> UnitAc
     // Combat treats an absent wound as full health and caps imported values.
     // Keep this derived pair out of canonical state and recipient patches.
     let hit_points = maximum_hit_points.map(|max| unit.hit_points().unwrap_or(max).min(max));
+    let mut resolver = crate::ArmySupplyResolver::new(state, context.map(), context.ruleset());
+    let supply = resolver.for_unit(unit);
+    let supply_map = supply
+        .filter(|_| include_supply_map)
+        .map(|report| resolver.map_for_unit(unit, report));
     UnitActionOptions {
         unit_id: unit.id().clone(),
         attack: crate::combat::unit_attack_options(state, context, unit, blocked),
@@ -150,12 +171,8 @@ fn options(state: &GameState, context: EngineContext<'_>, unit: &Unit) -> UnitAc
         can_skip: skip_rejection_code.is_none(),
         can_cancel: cancel_rejection_code.is_none(),
         can_heal: crate::unit_can_heal(state, context.ruleset(), unit),
-        supply: crate::army_supply::ArmySupplyResolver::new(
-            state,
-            context.map(),
-            context.ruleset(),
-        )
-        .for_unit(unit),
+        supply,
+        supply_map,
         hit_points,
         maximum_hit_points,
         queued_move: orders::queued_move(unit, context),

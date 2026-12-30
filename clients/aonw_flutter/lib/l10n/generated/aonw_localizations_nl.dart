@@ -4209,6 +4209,50 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String unitSupplyLost(int count) {
+    return 'Bevoorrading verloren · $count';
+  }
+
+  @override
+  String unitSupplyRestored(int count) {
+    return 'Bevoorrading hersteld · $count';
+  }
+
+  @override
+  String get supplyMapTitle => 'Bevoorrading';
+
+  @override
+  String get supplyMapShow => 'Bevoorrading op de kaart tonen';
+
+  @override
+  String get supplyMapHide => 'Bevoorrading op de kaart verbergen';
+
+  @override
+  String supplyMapKey(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'city': 'Stad',
+      'road': 'Weg',
+      'blockade': 'Blokkade',
+      'threat': 'Gevaar',
+      'other': 'Bestemming',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String supplyMapDestination(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'city': 'Via de stad',
+      'road': 'Via de weg',
+      'none': 'Geen bevoorrading',
+      'lost': 'Bevoorrading verloren',
+      'restored': 'Bevoorrading hersteld',
+      'other': 'Bevoorrading onbekend',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String unitSupplyStatus(String status) {
     String _temp0 = intl.Intl.selectLogic(status, {
       'city': 'Bevoorrading vanuit de stad',

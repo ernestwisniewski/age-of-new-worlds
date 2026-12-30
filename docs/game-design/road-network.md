@@ -33,6 +33,31 @@ foreign city blocks transit. A hidden enemy never breaks a supply line.
 No bonuses stack. Supplying a unit consumes no stockpile and does not
 increase the recruitment limit.
 
+### Reading the supply map
+
+Select a land combat unit and choose **Show supply on map** from the
+toolbar or the unit details. Choose **Hide supply on map** to clear the
+layer. You can inspect a destination before issuing a movement order.
+
+| Mark | Meaning |
+| --- | --- |
+| Green area | A city can supply a unit here directly. |
+| Blue hatching | A road can deliver here beyond direct city coverage. |
+| Solid line | Supplies travel from the marked city to your unit. |
+| Dashed line | The route would work if you cleared the blockade. |
+| × | A visible enemy blocks a supply road or the delivery route. The city's only dispatch road can be blocked even if it lies beside the dashed line. |
+| ! | A visible enemy stands next to a working supply road. The road still delivers. |
+
+Preview a move to see **+** for a supplied destination, **−** for one
+outside coverage or **?** for unexplored terrain. The preview uses the
+current network. A route that takes several turns may lose coverage
+before you arrive. Use the movement preview to check whether the unit
+can reach the tile.
+
+A brief **Supply lost** or **Supply restored** notice counts your units
+whose access changed. Switching between city and road delivery keeps
+the unit supplied.
+
 ## Planning a road
 
 Select a ready worker in or next to your city, or on or beside a road

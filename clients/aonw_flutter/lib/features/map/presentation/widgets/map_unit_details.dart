@@ -72,7 +72,7 @@ final class MapUnitDetails extends StatelessWidget {
       closeKey: const ValueKey('close-hex-inspection'),
       onClose: onClose,
     );
-    final body = _body(l10n, kind);
+    final body = _body(context, l10n, kind);
     if (bounds.maxHeight < text.scale(155)) {
       return SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, children: [header, body]),
@@ -87,7 +87,7 @@ final class MapUnitDetails extends StatelessWidget {
     );
   }
 
-  Widget _body(AonwLocalizations l10n, String kind) {
+  Widget _body(BuildContext context, AonwLocalizations l10n, String kind) {
     final options = _unitOptions(unit, scene.player, interaction);
     final facts = _facts(l10n);
     return Padding(
@@ -107,7 +107,19 @@ final class MapUnitDetails extends StatelessWidget {
             ),
           ),
           ..._stats(l10n, options),
-          if (options?.supply case final supply?) _UnitSupply(supply: supply),
+          if (options?.supply case final supply?) ...[
+            _UnitSupply(supply: supply),
+            if (MapSupplyControls.maybeOf(context) case final controls?)
+              TextButton.icon(
+                key: const ValueKey('unit-details-supply-map'),
+                icon: const Icon(Icons.route_outlined),
+                label: Text(controls.tooltip(context)),
+                onPressed: () {
+                  controls.onToggle?.call();
+                  onClose();
+                },
+              ),
+          ],
           if (facts.isNotEmpty)
             Wrap(spacing: 8, runSpacing: 8, children: facts),
           if (_artifact case final artifact?)

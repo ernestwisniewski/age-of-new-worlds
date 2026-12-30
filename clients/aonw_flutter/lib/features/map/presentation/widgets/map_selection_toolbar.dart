@@ -67,6 +67,15 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
 
   List<Widget> _unitInspectionActions(BuildContext context) => [
     if (!AonwHudFrame.reservesMenu(context)) _inspectAction(context),
+    if (MapSupplyControls.maybeOf(context) case final supply?)
+      AonwToolbarButton(
+        key: const ValueKey('toggle-supply-map'),
+        tooltip: supply.tooltip(context),
+        label: context.aonwL10n.supplyMapTitle,
+        icon: AonwToolbarIconData.road,
+        selected: supply.showing,
+        onPressed: supply.onToggle,
+      ),
     if (ArmyDetailPanel.supportsInspection(unit))
       AonwToolbarButton(
         key: const ValueKey('open-army'),

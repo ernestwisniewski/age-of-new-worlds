@@ -24,12 +24,13 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
     required this.movementUnitsPerPoint,
     required this.attack,
     this.supply,
+    this.supplyMap,
   });
 
   factory AonwUnitActionOptionsResult.fromJson(Map<String, Object?> value) {
     requireKeys(value, {
       ..._unitActionOptionFields,
-      if (value.containsKey('supply')) 'supply',
+      if (value.containsKey('supply')) ...{'supply', 'supplyMap'},
     }, 'unit action options');
     final scale = readUnsigned(
       value['movementUnitsPerPoint'],
@@ -39,6 +40,7 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
       throw const FormatException('AoNW movement scale must be positive.');
     }
     final (current, maximum) = _selectedUnitHealth(value);
+    final (supply, supplyMap) = _selectedUnitSupply(value);
     final result = AonwUnitActionOptionsResult(
       stamp: AonwSessionStamp.fromJson(value['stamp']),
       unitId: readString(value['unitId'], 'unit action options unit id'),
@@ -46,9 +48,8 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
       canSkip: readBool(value['canSkip'], 'skip availability'),
       canCancel: readBool(value['canCancel'], 'cancellation availability'),
       canHeal: readBool(value['canHeal'], 'unit healing capability'),
-      supply: value.containsKey('supply')
-          ? AonwArmySupply.fromJson(value['supply'])
-          : null,
+      supply: supply,
+      supplyMap: supplyMap,
       hitPoints: current,
       maximumHitPoints: maximum,
       queuedMove: value['queuedMove'] == null
@@ -91,6 +92,7 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
   final bool canCancel;
   final bool canHeal;
   final AonwArmySupply? supply;
+  final AonwArmySupplyMap? supplyMap;
   final int? hitPoints;
   final int? maximumHitPoints;
   final AonwQueuedUnitMove? queuedMove;
@@ -107,6 +109,16 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
   final int? maximumMovementUnits;
   final int movementUnitsPerPoint;
   final AonwUnitAttackOptions attack;
+}
+
+(AonwArmySupply?, AonwArmySupplyMap?) _selectedUnitSupply(
+  Map<String, Object?> value,
+) {
+  if (!value.containsKey('supply')) return (null, null);
+  final supply = AonwArmySupply.fromJson(value['supply']);
+  final map = AonwArmySupplyMap.fromJson(value['supplyMap'])
+    ..validateSupply(supply);
+  return (supply, map);
 }
 
 (int?, int?) _selectedUnitHealth(Map<String, Object?> value) {

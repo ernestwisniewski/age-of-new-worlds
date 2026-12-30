@@ -18,7 +18,7 @@ extension _MapScreenHud on _MapScreenState {
           hasMenu &&
           guide?.loaded == true &&
           ClientSettingsScope.maybeControllerOf(context)?.isLoaded == true,
-      child: child,
+      child: _withSupplyControls(child),
     );
   }
 }
@@ -232,6 +232,17 @@ final class _ReadyMap extends StatelessWidget {
           onRetry: onRetryFlame,
         ),
       ),
+      if (!_supplyObscured)
+        MapSupplyLegend(player: scene.player, interaction: interaction),
+      Positioned.fill(
+        key: const ValueKey('map-supply-changes'),
+        child: MapSupplyNotice(
+          player: scene.player,
+          session: controller.clientSessionIdentity?.instance ?? controller,
+          reset: controller.readOnly || _blocksGameplay,
+          blocked: _supplyObscured,
+        ),
+      ),
       if (!_previewingRoute) ..._mapHud(context),
       NetworkGameStatusOverlay(
         connection: controller.networkConnection,
@@ -239,6 +250,15 @@ final class _ReadyMap extends StatelessWidget {
       ),
     ],
   );
+
+  bool get _supplyObscured =>
+      _covered ||
+      inspection != null ||
+      !interactionEnabled ||
+      _turnResearchOpen ||
+      localAiTurn.blocksGameplay ||
+      controller.networkConnection.blocksGameplay ||
+      turnPresentations.active != null;
 
   List<Widget> _mapHud(BuildContext context) => [
     if (!AonwHudFrame.reservesMenu(context))

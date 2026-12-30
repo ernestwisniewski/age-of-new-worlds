@@ -23,6 +23,7 @@ pub(super) fn recovery_command(
             unit_id: unit.id().clone(),
         };
         let query = RuntimeQuery::UnitActionOptions(UnitActionOptionsRequest {
+            include_supply_map: false,
             expected_revision: revision,
             unit_id: unit.id().clone(),
         });

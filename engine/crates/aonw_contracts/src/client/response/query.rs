@@ -408,6 +408,13 @@ pub enum ClientQueryResultDto {
             deserialize_with = "super::ArmySupplyDto::when_present"
         )]
         supply: Option<super::ArmySupplyDto>,
+        /// Private coverage and delivery path for the same selected unit.
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "super::ArmySupplyMapDto::when_present"
+        )]
+        supply_map: Option<Box<super::ArmySupplyMapDto>>,
         /// Effective health for this controlled unit, null without a resolved maximum.
         #[serde(deserialize_with = "Option::deserialize")]
         hit_points: Option<u32>,

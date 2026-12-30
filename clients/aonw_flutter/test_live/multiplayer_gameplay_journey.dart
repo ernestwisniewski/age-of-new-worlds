@@ -40,6 +40,10 @@ MultiplayerMatchDocuments _gameplayDocuments(MultiplayerMatchDocuments base) {
 }
 
 Future<int> _prepareGameplay(AonwEngineSession session, int revision) async {
+  await _verifySupply(session, revision, AonwArmySupplyStatus.outOfRange);
+  final founder = await _unitOptions(session, revision, 'founder');
+  expect(founder.supply, isNull);
+  expect(founder.supplyMap, isNull);
   final research = await _query<AonwResearchOptionsResult>(
     session,
     AonwResearchRequest.options(expectedRevision: revision),
@@ -55,8 +59,11 @@ Future<int> _prepareGameplay(AonwEngineSession session, int revision) async {
     session,
     AonwClientRequest.reachable(expectedRevision: revision, unitId: 'mover'),
   );
+  // End within the new city's radius, before it has a dispatch road.
   final target = reachable.tiles
-      .firstWhere((tile) => tile.costUnits > 0)
+      .firstWhere(
+        (tile) => tile.coordinate.col == 2 && tile.coordinate.row == 4,
+      )
       .coordinate;
   final movement = await _command(
     session,
@@ -127,6 +134,7 @@ Future<void> _verifyFoundedCity(AonwEngineSession session, int revision) async {
   )).require<AonwSnapshotResponse>().snapshot;
   expect(snapshot.stamp.revision, revision);
   expect(snapshot.research.activeTechnology, isNotNull);
+  await _verifySupply(session, revision, AonwArmySupplyStatus.noRoad);
   final city = snapshot.cities.singleWhere(
     (city) => city.ownerPlayerId == 'player-1',
   );
@@ -148,6 +156,33 @@ Future<void> _verifyFoundedCity(AonwEngineSession session, int revision) async {
       targetRow: options.availableHexes.first.row,
     ),
   );
+}
+
+Future<AonwUnitActionOptionsResult> _unitOptions(
+  AonwEngineSession session,
+  int revision,
+  String unitId,
+) => _query<AonwUnitActionOptionsResult>(
+  session,
+  AonwClientRequest.unitActionOptions(
+    expectedRevision: revision,
+    unitId: unitId,
+  ),
+);
+
+Future<void> _verifySupply(
+  AonwEngineSession session,
+  int revision,
+  AonwArmySupplyStatus status,
+) async {
+  final options = await _unitOptions(session, revision, 'mover');
+  expect(options.stamp.revision, revision);
+  expect(options.supply?.status, status);
+  expect(options.supplyMap?.city, isEmpty);
+  expect(options.supplyMap?.road, isEmpty);
+  expect(options.supplyMap?.path, isEmpty);
+  expect(options.supplyMap?.blockades, isEmpty);
+  expect(options.supplyMap?.threatened, isEmpty);
 }
 
 Future<T> _query<T extends AonwQueryResult>(

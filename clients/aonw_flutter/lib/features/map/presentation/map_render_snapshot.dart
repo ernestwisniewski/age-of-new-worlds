@@ -18,6 +18,7 @@ final class MapRenderSnapshot {
     this.hiddenMapResources = const {},
     this.actionPalette,
     this.routeReview,
+    this.showSupply = false,
     this.feedbackLabels = const MapFeedbackLabels.empty(),
     this.commandFrame,
     this.effectEpoch = 0,
@@ -30,6 +31,7 @@ final class MapRenderSnapshot {
   final Set<MapResource> hiddenMapResources;
   final MapActionPaletteView? actionPalette;
   final MapRouteReview? routeReview;
+  final bool showSupply;
   final MapFeedbackLabels feedbackLabels;
   final MapCommandFrameView? commandFrame;
   final int effectEpoch;

@@ -1189,6 +1189,35 @@
   "@unitRecoveryStatus": {"placeholders": {"amount": {"type": "int"}}},
   "unitRecoveryHint": "Hold position and recover {amount} HP per turn until fully healed.",
   "@unitRecoveryHint": {"placeholders": {"amount": {"type": "int"}}},
+  "unitSupplyLost": "Supply lost · {count}",
+  "@unitSupplyLost": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unitSupplyRestored": "Supply restored · {count}",
+  "@unitSupplyRestored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "supplyMapTitle": "Supply",
+  "supplyMapShow": "Show supply on map",
+  "supplyMapHide": "Hide supply on map",
+  "supplyMapKey": "{kind, select, city{City} road{Road} blockade{Blockade} threat{Threat} other{Destination}}",
+  "@supplyMapKey": {"placeholders": {"kind": {"type": "String"}}},
+  "supplyMapDestination": "{kind, select, city{City supply} road{Road supply} none{Out of supply} lost{Supply lost} restored{Supply restored} other{Supply unknown}}",
+  "@supplyMapDestination": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
   "unitSupplyStatus": "{status, select, city{City supply} road{Road supply} cut{Supply cut off by an enemy blockade} noRoad{Supply needs one of your open roads next to the city center} outOfRange{Out of supply range} other{Out of supply range}}",
   "@unitSupplyStatus": {"placeholders": {"status": {"type": "String"}}},
   "unitSupplyRange": "Hex ({col}, {row}) · Distance {distance} · Range {range}",

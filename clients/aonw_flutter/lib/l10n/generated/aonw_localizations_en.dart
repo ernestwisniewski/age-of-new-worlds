@@ -4104,6 +4104,50 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String unitSupplyLost(int count) {
+    return 'Supply lost · $count';
+  }
+
+  @override
+  String unitSupplyRestored(int count) {
+    return 'Supply restored · $count';
+  }
+
+  @override
+  String get supplyMapTitle => 'Supply';
+
+  @override
+  String get supplyMapShow => 'Show supply on map';
+
+  @override
+  String get supplyMapHide => 'Hide supply on map';
+
+  @override
+  String supplyMapKey(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'city': 'City',
+      'road': 'Road',
+      'blockade': 'Blockade',
+      'threat': 'Threat',
+      'other': 'Destination',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String supplyMapDestination(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'city': 'City supply',
+      'road': 'Road supply',
+      'none': 'Out of supply',
+      'lost': 'Supply lost',
+      'restored': 'Supply restored',
+      'other': 'Supply unknown',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String unitSupplyStatus(String status) {
     String _temp0 = intl.Intl.selectLogic(status, {
       'city': 'City supply',

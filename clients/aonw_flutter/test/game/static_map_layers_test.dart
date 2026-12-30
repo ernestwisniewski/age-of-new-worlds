@@ -175,6 +175,7 @@ void main() {
         same(game.world.fogLayer),
         same(game.world.threatOverlayLayer),
         same(game.world.routeReviewLayer),
+        same(game.world.supplyLayer),
         same(game.world.roadPlanLayer),
         same(game.world.routeLayer),
         isA<TileMarkerStack>(),
@@ -188,6 +189,7 @@ void main() {
         same(game.world.effectHost),
         same(game.world.cityProductionLayer),
         same(game.world.routeReviewLayer.markers),
+        same(game.world.supplyLayer.markers),
         same(game.world.actionPaletteLayer),
         same(game.world.hexSelectionPaletteLayer),
       ]);
@@ -209,6 +211,7 @@ void main() {
         27,
         35,
         36,
+        37,
         38,
         40,
         45,
@@ -222,6 +225,7 @@ void main() {
         70,
         71,
         72,
+        73,
         80,
         100,
       ]);

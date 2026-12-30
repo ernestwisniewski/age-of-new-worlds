@@ -96,8 +96,8 @@ a private view from another player's history.
 
 | Boundary | Contract |
 | --- | --- |
-| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 60 |
-| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 24 |
+| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 61 |
+| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 25 |
 | Stored state and replay | [Schema 3 and behavior 12](engine-persistence.md#behavior-12) |
 
 Both native adapters require an exact version match. Serverpod forwards
@@ -115,26 +115,27 @@ Behavior 12 uses [army supply](game-design/road-network.md#army-supply)
 for fortified recovery. There is no automatic migration from behavior 11.
 Finish or archive older matches on their original server build before upgrading.
 
-Client API 60 and server host API 24 return an optional `supply` report
-in the owner's `unitActionOptions` query. Only land combat units receive
-the report. It shares the query revision and is never part of another
-player's snapshot.
-
-| Status | Source, distance and range | HP per turn while fortified |
-| --- | --- | --- |
-| City | City center, distance 0–2, range 2 | 2 |
-| Road | Delivery tile, distance 0–1, range 1 | 2 |
-| Cut, no road or out of range | All three fields explicitly null | 1 |
-
-The [wire example](../engine/fixtures/client_protocol/unit_action_options_response.json)
-shows the delivery point. The server keeps route details and blocker
-identities private.
+Client API 61 and server host API 25 add the owner's
+[supply map](#army-supply-map) and the supply flag in unit views.
+These are derived views. The save schema and behavior fingerprint
+remain unchanged.
 
 Unit production options and unit details report `oilUpkeep` when the unit
 will consume oil after deployment. The value is a positive integer per turn.
 Omission means zero. Resource options still cover the initial reservation.
 
 ## Player snapshots and patches
+
+A supplied land combat unit carries `ownedDetails.hasArmySupply` with
+the sole permitted value `true`. Rust omits the key for all other units.
+Only the owner receives `ownedDetails`. A unit upsert replaces the record,
+so omission clears a previous flag. A patch without an upsert leaves
+the prior unit unchanged.
+
+Flutter compares matching owned unit IDs across successive revisions
+to group supply losses and restorations. Flutter skips new and removed
+units and resets the comparison when the recipient changes. Notices
+have no event offset and add nothing to the command ledger.
 
 Player queries expose [tank fuel](game-design/strategic-resource-economy.md#tank-fuel)
 in the recipient's oil balance. When deployed units need oil, `unitUpkeep`
@@ -274,6 +275,44 @@ Flutter combines `canHeal`, `isTurnSkipped`, `queuedMove` and the cancellation
 results with the matching recipient view. That view already carries the
 unit's activities, `pendingAction` and `cityFoundingDraft`. The client chooses
 which order to emphasize under [ADR 0015](adr/0015-unit-order-priority.md).
+
+### Army supply map
+
+The owner's `unitActionOptions` response includes `supply` and `supplyMap`
+together for a land combat unit. Both fields share the query stamp.
+Omit both keys for an ineligible unit. A client must discard a layer
+when the selected unit, recipient or revision changes.
+
+| `supply.status` | `source`, `distance` and `range` | `recoveryPerTurn` while fortified |
+| --- | --- | --- |
+| `city` | City center, distance 0–2, range 2 | 2 |
+| `road` | Delivery tile, distance 0–1, range 1 | 2 |
+| `cut`, `noRoad` or `outOfRange` | All three fields explicitly null | 1 |
+
+The [wire example](../engine/fixtures/client_protocol/unit_action_options_response.json)
+shows all five required coordinate arrays in `supplyMap`. Use empty
+arrays for layers without entries.
+
+| Array | Contents |
+| --- | --- |
+| `city` | Known passable land with direct city delivery. |
+| `road` | Remaining known passable land with road delivery. |
+| `path` | Consecutive neighboring hexes from the owner's dispatch city to the selected unit, including both endpoints. |
+| `blockades` | Visible enemy positions interrupting supply roads or the selected delivery. |
+| `threatened` | Working supply roads next to a visible enemy land combat unit at war with the owner. |
+
+Each array has unique coordinates. Only `path` uses travel order. The
+other arrays use column then row order. The coverage pair and the hazard
+pair are each disjoint. Each pair and the path have separate limits of
+1,200 coordinates. A hazard can overlap coverage.
+
+For an active delivery, counting `distance` steps back from the end of
+`path` gives `source`. A unit on the dispatch city has a one-hex path.
+For `cut`, the path assumes visible blockades have cleared. A blockade
+on the dispatch road can lie outside that path. For `noRoad` and
+`outOfRange`, the path is empty. With incomplete fog, only the owner's
+known endpoints and own roads may appear on an undiscovered part of a path.
+The map carries no enemy unit IDs.
 
 ## Empire and worker queries
 

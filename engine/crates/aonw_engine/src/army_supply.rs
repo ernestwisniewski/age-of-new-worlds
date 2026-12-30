@@ -1,5 +1,8 @@
 //! Local army supply derived from the owner's knowledge at a single revision.
 
+mod overlay;
+pub use overlay::ArmySupplyMap;
+
 use std::collections::BTreeMap;
 
 use aonw_content::{MapDefinition, RulesetDefinition};
@@ -78,7 +81,7 @@ struct PlayerRoads {
 }
 
 /// Reuse each owner's road components across all injured garrisons in a reset.
-pub(crate) struct ArmySupplyResolver<'a> {
+pub struct ArmySupplyResolver<'a> {
     state: &'a GameState,
     map: &'a MapDefinition,
     ruleset: &'a RulesetDefinition,
@@ -86,7 +89,9 @@ pub(crate) struct ArmySupplyResolver<'a> {
 }
 
 impl<'a> ArmySupplyResolver<'a> {
-    pub(crate) fn new(
+    /// Creates a cache scoped to one immutable world revision.
+    #[must_use]
+    pub fn new(
         state: &'a GameState,
         map: &'a MapDefinition,
         ruleset: &'a RulesetDefinition,
@@ -97,6 +102,14 @@ impl<'a> ArmySupplyResolver<'a> {
             ruleset,
             roads: BTreeMap::new(),
         }
+    }
+
+    /// Whether this land combat unit has an active delivery source.
+    /// No map overlay is built when checking a roster or settling a turn.
+    #[must_use]
+    pub fn supplied(&mut self, unit: &Unit) -> bool {
+        self.for_unit(unit)
+            .is_some_and(|supply| supply.source.is_some())
     }
 
     pub(crate) fn for_unit(&mut self, unit: &Unit) -> Option<ArmySupply> {
@@ -125,18 +138,7 @@ impl<'a> ArmySupplyResolver<'a> {
                     return None;
                 }
                 let mut dispatch_blocked = false;
-                let has_road = center.neighbors().any(|hex| {
-                    if !own_road(self.state, owner, hex)
-                        || foreign_territory(self.state, owner, hex)
-                    {
-                        return false;
-                    }
-                    if blockaded(self.state, owner, self.ruleset, hex) {
-                        dispatch_blocked = true;
-                        return false;
-                    }
-                    true
-                });
+                let has_road = self.can_dispatch(owner, center, &mut dispatch_blocked);
                 if has_road && reachable {
                     return Some((distance, center));
                 }
@@ -156,6 +158,29 @@ impl<'a> ArmySupplyResolver<'a> {
         Some(self.road_supply(owner, position, cut, no_road))
     }
 
+    fn can_dispatch(&self, owner: &PlayerId, center: HexCoord, blocked: &mut bool) -> bool {
+        center.neighbors().any(|hex| {
+            if !own_road(self.state, owner, hex) || foreign_territory(self.state, owner, hex) {
+                return false;
+            }
+            if blockaded(self.state, owner, self.ruleset, hex) {
+                *blocked = true;
+                return false;
+            }
+            true
+        })
+    }
+
+    fn known_land(&self, owner: &PlayerId, hex: HexCoord) -> bool {
+        self.state.fog_of_war().visibility(owner, hex) != FogVisibility::Hidden
+            && self.map.tile_at(hex).is_some_and(|tile| {
+                matches!(
+                    terrain_entry_cost(tile, UnitMovementDomain::Land),
+                    MovementCost::Passable(_)
+                )
+            })
+    }
+
     fn can_cross(
         &self,
         owner: &PlayerId,
@@ -165,14 +190,8 @@ impl<'a> ArmySupplyResolver<'a> {
     ) -> bool {
         position.neighbors().any(|hex| {
             if hex.distance_to(center) != 1
-                || self.state.fog_of_war().visibility(owner, hex) == FogVisibility::Hidden
+                || !self.known_land(owner, hex)
                 || foreign_territory(self.state, owner, hex)
-                || !self.map.tile_at(hex).is_some_and(|tile| {
-                    matches!(
-                        terrain_entry_cost(tile, UnitMovementDomain::Land),
-                        MovementCost::Passable(_)
-                    )
-                })
             {
                 return false;
             }
@@ -181,6 +200,17 @@ impl<'a> ArmySupplyResolver<'a> {
                 return false;
             }
             true
+        })
+    }
+
+    fn player_roads(&mut self, owner: &PlayerId) -> &mut PlayerRoads {
+        self.roads.entry(owner.clone()).or_insert_with(|| {
+            let (network, active) = RoadNetwork::with_anchors(self.state, owner, self.ruleset);
+            PlayerRoads {
+                active,
+                has_blockade: network.has_blockade(),
+                without_blockades: None,
+            }
         })
     }
 
@@ -201,14 +231,8 @@ impl<'a> ArmySupplyResolver<'a> {
             return ArmySupply::unavailable(city_cut, no_road);
         }
 
-        let roads = self.roads.entry(owner.clone()).or_insert_with(|| {
-            let (network, active) = RoadNetwork::with_anchors(self.state, owner, self.ruleset);
-            PlayerRoads {
-                active,
-                has_blockade: network.has_blockade(),
-                without_blockades: None,
-            }
-        });
+        let ruleset = self.ruleset;
+        let roads = self.player_roads(owner);
         // Anchors also cover single-city spurs, unlike the intercity gold bonus.
         let delivery = |anchors: &Anchors| {
             local()
@@ -222,7 +246,7 @@ impl<'a> ArmySupplyResolver<'a> {
         let cut = city_cut
             || (roads.has_blockade
                 && delivery(roads.without_blockades.get_or_insert_with(|| {
-                    RoadNetwork::anchors_without_blockades(self.state, owner, self.ruleset)
+                    RoadNetwork::anchors_without_blockades(state, owner, ruleset)
                 }))
                 .is_some());
         ArmySupply::unavailable(cut, no_road)

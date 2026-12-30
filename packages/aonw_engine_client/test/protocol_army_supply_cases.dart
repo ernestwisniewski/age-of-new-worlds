@@ -15,8 +15,7 @@ void _armySupplyCases() {
     'range': null,
     'recoveryPerTurn': 1,
   };
-  AonwArmySupply parse(Object? supply) =>
-      _parse({..._options(), 'supply': supply}).supply!;
+  AonwArmySupply parse(Object? supply) => AonwArmySupply.fromJson(supply);
 
   test('unit action fixture delivers road supply at the edge of its range', () {
     final response = AonwClientResponse.parse(
@@ -24,7 +23,14 @@ void _armySupplyCases() {
         '../../tests/fixtures/client_protocol/unit_action_options_response.json',
       ).readAsStringSync(),
     ).require<AonwQueryResponse>();
-    final supply = (response.result as AonwUnitActionOptionsResult).supply!;
+    final options = response.result as AonwUnitActionOptionsResult;
+    final map = options.supplyMap!;
+    expect(map.city, hasLength(3));
+    expect(map.road.single.col, 0);
+    expect(map.path.map((hex) => hex.col), [3, 2, 1, 0]);
+    expect(map.blockades, isEmpty);
+    expect(map.threatened.single.col, 1);
+    final supply = options.supply!;
     expect(supply.status, AonwArmySupplyStatus.road);
     expect(supply.source!.col, 1);
     expect(supply.source!.row, 0);

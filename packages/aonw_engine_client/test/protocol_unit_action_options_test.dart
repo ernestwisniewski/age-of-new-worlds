@@ -5,10 +5,12 @@ import 'package:aonw_engine_client/aonw_engine_client.dart';
 import 'package:test/test.dart';
 
 part 'protocol_army_supply_cases.dart';
+part 'protocol_army_supply_map_cases.dart';
 part 'protocol_unit_order_facts_cases.dart';
 
 void main() {
   _armySupplyCases();
+  _armySupplyMapCases();
   _unitOrderFactsCases();
   test('selected unit query keeps API, revision and unit identity', () {
     final request = AonwClientRequest.unitActionOptions(
@@ -208,6 +210,21 @@ void main() {
         throwsFormatException,
       );
     }
+  });
+
+  test('only owned details carry a sparse true army supply flag', () {
+    AonwOwnedUnitDetails details(Object? flag) => AonwOwnedUnitDetails.fromJson(
+      {..._ownedDetails, 'hasArmySupply': flag},
+    );
+    expect(AonwOwnedUnitDetails.fromJson(_ownedDetails).hasArmySupply, isFalse);
+    expect(details(true).hasArmySupply, isTrue);
+    for (final invalid in [false, null, 1, 'true']) {
+      expect(() => details(invalid), throwsFormatException);
+    }
+    expect(
+      () => _parse({..._options(), 'hasArmySupply': true}),
+      throwsFormatException,
+    );
   });
 
   test('owned unit details no longer carry selected unit query fields', () {

@@ -1,5 +1,6 @@
 import 'package:aonw_engine_client/aonw_engine_client.dart';
 import 'package:aonw_flutter/features/cities/read_model/city_view.dart';
+import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/unit_actions/infrastructure/unit_action_options_view_mapper.dart';
@@ -10,12 +11,14 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/map_test_fixture.dart';
 
 part 'active_unit_order_view_mapper_cases.dart';
+part 'army_supply_map_view_mapper_cases.dart';
 part 'army_supply_view_mapper_cases.dart';
 
 void main() {
   const mapper = UnitActionOptionsViewMapper();
   _activeUnitOrderMapperCases();
   _armySupplyMapperCases();
+  _armySupplyMapMapperCases();
 
   test(
     'maps authoritative blockers, cancel state and exact movement scale',
@@ -157,6 +160,7 @@ AonwUnitActionOptionsResult _wire({
   AonwCommandRejectionCode? cancelBlocker,
   bool canHeal = false,
   AonwArmySupply? supply,
+  AonwArmySupplyMap? supplyMap,
   AonwCommandRejectionCode? jobBlocker =
       AonwCommandRejectionCode.workerJobNotActive,
   AonwCommandRejectionCode? assignmentBlocker =
@@ -181,6 +185,7 @@ AonwUnitActionOptionsResult _wire({
   canCancel: canCancel,
   canHeal: canHeal,
   supply: supply,
+  supplyMap: supplyMap,
   hitPoints: canHeal ? 4 : 8,
   maximumHitPoints: 8,
   workerJobCancelRejectionCode: jobBlocker,

@@ -29,7 +29,7 @@ enum QueryKind {
     Reachable,
     RoutePlan(HexCoord),
     UnitLogisticsOptions,
-    UnitActionOptions,
+    UnitActionOptions(bool),
     WorkerOptions,
 }
 
@@ -265,7 +265,7 @@ fn unit_identity(request: &RuntimeQuery) -> (u64, QuerySubject, QueryKind) {
         RuntimeQuery::UnitActionOptions(request) => (
             request.expected_revision,
             QuerySubject::Unit(request.unit_id.clone()),
-            QueryKind::UnitActionOptions,
+            QueryKind::UnitActionOptions(request.include_supply_map),
         ),
         RuntimeQuery::WorkerOptions(request) => (
             request.expected_revision,

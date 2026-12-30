@@ -4125,6 +4125,50 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String unitSupplyLost(int count) {
+    return 'Utrata zaopatrzenia · $count';
+  }
+
+  @override
+  String unitSupplyRestored(int count) {
+    return 'Wznowienie dostaw · $count';
+  }
+
+  @override
+  String get supplyMapTitle => 'Zaopatrzenie';
+
+  @override
+  String get supplyMapShow => 'Pokaż zaopatrzenie na mapie';
+
+  @override
+  String get supplyMapHide => 'Ukryj zaopatrzenie na mapie';
+
+  @override
+  String supplyMapKey(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'city': 'Miasto',
+      'road': 'Droga',
+      'blockade': 'Blokada',
+      'threat': 'Zagrożenie',
+      'other': 'Cel',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String supplyMapDestination(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'city': 'Dostawy z miasta',
+      'road': 'Dostawy drogą',
+      'none': 'Brak zaopatrzenia',
+      'lost': 'Utrata zaopatrzenia',
+      'restored': 'Wznowienie dostaw',
+      'other': 'Zaopatrzenie nieznane',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String unitSupplyStatus(String status) {
     String _temp0 = intl.Intl.selectLogic(status, {
       'city': 'Zaopatrzenie z miasta',

@@ -1,10 +1,14 @@
 import 'package:aonw_engine_client/aonw_engine_client.dart';
 
 import '../../map/read_model/map_view.dart';
+import '../../map/read_model/odd_q_neighbors.dart';
 import '../../map/read_model/player_map_view.dart';
+import '../../workers/read_model/worker_view.dart';
 import '../read_model/unit_action_options_view.dart';
 import 'active_unit_order_view_mapper.dart';
 import 'unit_attack_options_view_mapper.dart';
+
+part 'army_supply_map_view_mapper.dart';
 
 final class UnitActionOptionsViewMapper {
   const UnitActionOptionsViewMapper();
@@ -30,6 +34,7 @@ final class UnitActionOptionsViewMapper {
       canCancel: wire.canCancel,
       canHeal: wire.canHeal,
       supply: _supply(wire.supply, unit, map),
+      supplyMap: _ArmySupplyMapMapper(expectedPlayer, map).fromWire(wire, unit),
       hitPoints: wire.hitPoints,
       maximumHitPoints: wire.maximumHitPoints,
       activeOrders: orders.activeOrders,

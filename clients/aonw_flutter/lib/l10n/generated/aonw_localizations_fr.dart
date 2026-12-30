@@ -4232,6 +4232,50 @@ class AonwLocalizationsFr extends AonwLocalizations {
   }
 
   @override
+  String unitSupplyLost(int count) {
+    return 'Ravitaillement perdu · $count';
+  }
+
+  @override
+  String unitSupplyRestored(int count) {
+    return 'Ravitaillement rétabli · $count';
+  }
+
+  @override
+  String get supplyMapTitle => 'Ravitaillement';
+
+  @override
+  String get supplyMapShow => 'Afficher le ravitaillement sur la carte';
+
+  @override
+  String get supplyMapHide => 'Masquer le ravitaillement sur la carte';
+
+  @override
+  String supplyMapKey(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'city': 'Ville',
+      'road': 'Route',
+      'blockade': 'Blocus',
+      'threat': 'Danger',
+      'other': 'Destination',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String supplyMapDestination(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'city': 'Par la ville',
+      'road': 'Par la route',
+      'none': 'Sans ravitaillement',
+      'lost': 'Ravitaillement perdu',
+      'restored': 'Ravitaillement rétabli',
+      'other': 'Ravitaillement inconnu',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String unitSupplyStatus(String status) {
     String _temp0 = intl.Intl.selectLogic(status, {
       'city': 'Ravitaillement par la ville',

@@ -63,6 +63,7 @@ pub(crate) fn query(
             unit_id,
         } => Ok(RuntimeQuery::UnitActionOptions(
             crate::UnitActionOptionsRequest {
+                include_supply_map: true,
                 expected_revision,
                 unit_id: decode_unit_id(unit_id)?,
             },

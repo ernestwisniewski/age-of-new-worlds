@@ -4,6 +4,7 @@ use aonw_local_runtime::{RuntimeQueryResult, UnitActionOptionsRequest};
 fn options(runtime: &mut LocalRuntime, revision: u64) -> aonw_engine::UnitActionOptions {
     let result = runtime
         .query(&RuntimeQuery::UnitActionOptions(UnitActionOptionsRequest {
+            include_supply_map: true,
             expected_revision: revision,
             unit_id: UnitId::new("unit-1").expect("unit"),
         }))
@@ -63,6 +64,7 @@ fn routine_query_rejects_stale_revision_and_does_not_mutate_the_snapshot() {
     let before = runtime.snapshot().expect("before");
     options(&mut runtime, 0);
     let stale = runtime.query(&RuntimeQuery::UnitActionOptions(UnitActionOptionsRequest {
+        include_supply_map: true,
         expected_revision: 1,
         unit_id: UnitId::new("unit-1").expect("unit"),
     }));
@@ -108,6 +110,7 @@ fn routine_query_cache_cannot_disclose_previous_recipient_unit_facts() {
     assert_eq!(runtime.query_cache_stats().hits, 1);
     runtime.handoff_hot_seat_actor(second).expect("handoff");
     let foreign = runtime.query(&RuntimeQuery::UnitActionOptions(UnitActionOptionsRequest {
+        include_supply_map: true,
         expected_revision: 0,
         unit_id: UnitId::new("unit-1").unwrap(),
     }));

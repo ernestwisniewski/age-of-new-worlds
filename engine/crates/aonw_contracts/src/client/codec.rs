@@ -28,6 +28,8 @@ pub enum ClientCodecError {
     Json(serde_json::Error),
     /// Observed command frames violate their count, identity, or revision boundaries.
     InvalidObservation,
+    /// A supply report and its private map must agree.
+    InvalidSupplyMap,
 }
 
 impl core::fmt::Display for ClientCodecError {
@@ -44,6 +46,7 @@ impl core::fmt::Display for ClientCodecError {
                 "unsupported client API version {found}; expected {supported}"
             ),
             Self::Json(source) => source.fmt(formatter),
+            Self::InvalidSupplyMap => formatter.write_str("invalid army supply map"),
             Self::InvalidObservation => formatter.write_str("invalid observed command frames"),
         }
     }
@@ -84,6 +87,7 @@ impl ClientResponseDto {
         let response: Self = parse_bounded(input, MAX_CLIENT_RESPONSE_JSON_BYTES)?;
         require_supported_version(response.api_version)?;
         response.validate_observation()?;
+        response.validate_supply_map()?;
         Ok(response)
     }
 
@@ -95,6 +99,7 @@ impl ClientResponseDto {
     pub fn to_json(&self) -> Result<String, ClientCodecError> {
         require_supported_version(self.api_version)?;
         self.validate_observation()?;
+        self.validate_supply_map()?;
         serialize_bounded(self, MAX_CLIENT_RESPONSE_JSON_BYTES)
     }
 }

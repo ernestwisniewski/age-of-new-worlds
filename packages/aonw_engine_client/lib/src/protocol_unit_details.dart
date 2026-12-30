@@ -14,12 +14,21 @@ final class AonwOwnedUnitDetails {
     required this.excavatingArtifactId,
     required this.workerBuildCharges,
     required this.experiencePoints,
+    this.hasArmySupply = false,
   });
 
   factory AonwOwnedUnitDetails.fromJson(Object? source) {
     final value = readObject(source, 'owned unit details');
-    requireKeys(value, _ownedUnitDetailFields, 'owned unit details');
+    final hasSupply = value.containsKey('hasArmySupply');
+    requireKeys(value, {
+      ..._ownedUnitDetailFields,
+      if (hasSupply) 'hasArmySupply',
+    }, 'owned unit details');
+    if (hasSupply && value['hasArmySupply'] != true) {
+      throw const FormatException('Invalid AoNW army supply flag.');
+    }
     return AonwOwnedUnitDetails(
+      hasArmySupply: hasSupply,
       canOfferCityFounding: readBool(
         value['canOfferCityFounding'],
         'canOfferCityFounding',
@@ -65,6 +74,7 @@ final class AonwOwnedUnitDetails {
     );
   }
 
+  final bool hasArmySupply;
   final bool canOfferCityFounding;
   final bool canExcavateArtifact;
   final bool canStoreArtifact;

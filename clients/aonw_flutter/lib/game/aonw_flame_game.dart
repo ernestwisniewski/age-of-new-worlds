@@ -40,6 +40,7 @@ import 'map/map_hex_selection_palette_layer.dart';
 import 'map/map_movement_camera.dart';
 import 'map/map_movement_presentation.dart';
 import 'map/map_road_plan_layer.dart';
+import 'map/map_supply_layer.dart';
 import 'map/map_threat_overlay_layer.dart';
 import 'map/map_tile_details_layer.dart';
 import 'map/objective_map_layer.dart';

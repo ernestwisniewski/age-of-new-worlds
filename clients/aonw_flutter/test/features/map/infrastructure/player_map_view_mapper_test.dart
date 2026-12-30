@@ -157,6 +157,7 @@ void main() {
               canOfferCityFounding: false,
               canExcavateArtifact: false,
               canStoreArtifact: false,
+              hasArmySupply: true,
               army: [AonwArmyTroop(kind: AonwTroopKind.archer, count: 2)],
               queuedPath: AonwQueuedMovePath(
                 stepTurns: [1, 1],
@@ -187,10 +188,12 @@ void main() {
       );
 
       final controlled = player.controlledUnitById('unit-a')!;
+      expect(controlled.hasArmySupply, isTrue);
       expect(controlled.army.single.count, 2);
       expect(controlled.queuedTarget, (col: 1, row: 0));
       expect(controlled.merchantRouteDestinationCityId, 'city-b');
       expect(player.controlledUnitById('unit-b'), isNull);
+      expect(player.units.last.hasArmySupply, isFalse);
       expect(player.units.last.army, isEmpty);
       expect(player.unitsAt((col: 0, row: 0)), hasLength(2));
     },

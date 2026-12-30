@@ -212,8 +212,12 @@ fn army_supply_is_optional_but_must_be_a_coherent_closed_report_when_present() {
     let mut value: Value = serde_json::from_str(RESPONSE).unwrap();
     let result = &mut value["outcome"]["response"]["result"];
     let road = result.as_object_mut().unwrap().remove("supply").unwrap();
+    let mut layer = result.as_object_mut().unwrap().remove("supplyMap").unwrap();
     assert!(ClientResponseDto::from_json(&value.to_string()).is_ok());
 
+    assert!(ClientResponseDto::from_json(RESPONSE).is_ok());
+    layer["path"] = json!([]);
+    value["outcome"]["response"]["result"]["supplyMap"] = layer;
     let mut check = |report: Value, valid: bool| {
         value["outcome"]["response"]["result"]["supply"] = report;
         assert_eq!(
@@ -248,5 +252,35 @@ fn army_supply_is_optional_but_must_be_a_coherent_closed_report_when_present() {
         let mut bad = road.clone();
         bad.as_object_mut().unwrap().remove(field);
         check(bad, false);
+    }
+}
+
+#[test]
+fn supply_layer_requires_a_matching_report_unique_areas_and_connected_delivery() {
+    let document: Value = serde_json::from_str(RESPONSE).unwrap();
+    let invalid = |field: &str, data: Value| {
+        let mut bad = document.clone();
+        bad["outcome"]["response"]["result"]["supplyMap"][field] = data;
+        assert!(
+            ClientResponseDto::from_json(&bad.to_string()).is_err(),
+            "{field}"
+        );
+    };
+    invalid("city", json!([{"col":0,"row":0}]));
+    invalid("road", json!([{"col":-1,"row":0}]));
+    invalid(
+        "path",
+        json!([{"col":3,"row":0},{"col":1,"row":0},{"col":0,"row":0}]),
+    );
+    invalid("path", json!([{"col":3,"row":0},{"col":2,"row":0}]));
+    invalid("blockades", json!([{"col":1,"row":0}]));
+    invalid("privateRoute", json!([]));
+    for field in ["supply", "supplyMap"] {
+        let mut bad = document.clone();
+        bad["outcome"]["response"]["result"]
+            .as_object_mut()
+            .unwrap()
+            .remove(field);
+        assert!(ClientResponseDto::from_json(&bad.to_string()).is_err());
     }
 }

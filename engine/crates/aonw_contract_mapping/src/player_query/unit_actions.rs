@@ -1,8 +1,8 @@
 use aonw_contracts::{
     CombatTargetDto, CoordinateDto,
     client::{
-        ArmySupplyDto, ArmySupplyStatusDto, ClientQueryResultDto, QueuedUnitMoveDto,
-        UnitAttackOptionsDto, UnitAttackTargetDto,
+        ArmySupplyDto, ArmySupplyMapDto, ArmySupplyStatusDto, ClientQueryResultDto,
+        QueuedUnitMoveDto, UnitAttackOptionsDto, UnitAttackTargetDto,
     },
 };
 use aonw_engine::{ArmySupplyStatus, UnitActionOptions};
@@ -61,6 +61,24 @@ pub fn encode_unit_action_options(
             distance: supply.distance,
             range: supply.range,
             recovery_per_turn: supply.recovery_per_turn,
+        }),
+        supply_map: value.supply_map.as_ref().map(|overlay| {
+            let coordinates = |tiles: &[aonw_domain::HexCoord]| {
+                tiles
+                    .iter()
+                    .map(|hex| CoordinateDto {
+                        col: hex.col(),
+                        row: hex.row(),
+                    })
+                    .collect()
+            };
+            Box::new(ArmySupplyMapDto {
+                city: coordinates(&overlay.city),
+                road: coordinates(&overlay.road),
+                path: coordinates(&overlay.path),
+                blockades: coordinates(&overlay.blockades),
+                threatened: coordinates(&overlay.threatened),
+            })
         }),
         hit_points: value.hit_points,
         maximum_hit_points: value.maximum_hit_points,

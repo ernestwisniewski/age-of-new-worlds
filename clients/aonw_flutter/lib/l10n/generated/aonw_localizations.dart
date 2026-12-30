@@ -3853,6 +3853,48 @@ abstract class AonwLocalizations {
   /// **'Hold position and recover {amount} HP per turn until fully healed.'**
   String unitRecoveryHint(int amount);
 
+  /// No description provided for @unitSupplyLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Supply lost · {count}'**
+  String unitSupplyLost(int count);
+
+  /// No description provided for @unitSupplyRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Supply restored · {count}'**
+  String unitSupplyRestored(int count);
+
+  /// No description provided for @supplyMapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Supply'**
+  String get supplyMapTitle;
+
+  /// No description provided for @supplyMapShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show supply on map'**
+  String get supplyMapShow;
+
+  /// No description provided for @supplyMapHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide supply on map'**
+  String get supplyMapHide;
+
+  /// No description provided for @supplyMapKey.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, city{City} road{Road} blockade{Blockade} threat{Threat} other{Destination}}'**
+  String supplyMapKey(String kind);
+
+  /// No description provided for @supplyMapDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, city{City supply} road{Road supply} none{Out of supply} lost{Supply lost} restored{Supply restored} other{Supply unknown}}'**
+  String supplyMapDestination(String kind);
+
   /// No description provided for @unitSupplyStatus.
   ///
   /// In en, this message translates to:

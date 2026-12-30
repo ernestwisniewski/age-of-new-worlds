@@ -25,11 +25,13 @@ enum VisibleUnitKind {
 enum VisibleUnitPosture { active, fortified, autoExploring, autoWorking }
 
 final class VisibleUnitView {
+  final bool hasArmySupply;
   final bool canOfferCityFounding;
   final bool canExcavateArtifact;
   final bool canStoreArtifact;
 
   VisibleUnitView({
+    this.hasArmySupply = false,
     this.canOfferCityFounding = false,
     this.canExcavateArtifact = false,
     this.canStoreArtifact = false,

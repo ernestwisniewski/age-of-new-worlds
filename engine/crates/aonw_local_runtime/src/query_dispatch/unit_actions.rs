@@ -9,6 +9,8 @@ use crate::{RuntimeError, session::Session};
 /// Revision-bound routine action inspection for one controlled selected unit.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct UnitActionOptionsRequest {
+    /// Whether the recipient needs the map layer in addition to routine facts.
+    pub include_supply_map: bool,
     /// Revision observed by the client.
     pub expected_revision: u64,
     /// Recipient-owned unit to inspect.
@@ -20,13 +22,15 @@ pub(super) fn dispatch(
     request: &UnitActionOptionsRequest,
     workspace: &mut MovementSearchWorkspace,
 ) -> Result<RuntimeQueryResult, RuntimeError> {
+    let query = UnitActionOptionsQuery::new(request.expected_revision, &request.unit_id);
     let result = GameEngine::query_with_workspace(
         session.state(),
         session.context(),
-        GameQuery::UnitActionOptions(UnitActionOptionsQuery::new(
-            request.expected_revision,
-            &request.unit_id,
-        )),
+        GameQuery::UnitActionOptions(if request.include_supply_map {
+            query
+        } else {
+            query.without_supply_map()
+        }),
         workspace,
     )
     .map_err(RuntimeError::Query)?;

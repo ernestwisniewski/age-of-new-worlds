@@ -71,6 +71,7 @@ import 'map_failure_messages.dart';
 import 'map_gamepad_region.dart';
 import 'map_selection_action_strip.dart';
 import 'map_selection_section.dart';
+import 'map_supply_controls.dart';
 
 part 'map_selection_city.dart';
 part 'map_selection_decision_actions.dart';

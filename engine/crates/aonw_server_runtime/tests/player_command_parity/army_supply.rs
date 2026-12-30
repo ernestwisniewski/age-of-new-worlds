@@ -111,11 +111,29 @@ fn verify_private_report(
     assert_eq!(*result, local_result);
     let ClientQueryResultDto::UnitActionOptions {
         supply: Some(report),
+        supply_map: Some(layer),
         ..
     } = *result
     else {
         panic!("missing army supply")
     };
+    let expected_path: Vec<_> = (0..4).map(|col| CoordinateDto { col, row: 0 }).collect();
+    if recovery == 2 {
+        assert_eq!(layer.path, expected_path);
+        assert!(layer.road.contains(&CoordinateDto { col: 3, row: 0 }));
+    } else {
+        assert!(layer.path.is_empty());
+        assert!(layer.road.is_empty());
+    }
+    let snapshot = local_snapshot(local);
+    assert_eq!(
+        snapshot.units[0]
+            .owned_details
+            .as_ref()
+            .unwrap()
+            .has_army_supply,
+        recovery == 2
+    );
     assert_eq!(
         (report.status, report.recovery_per_turn),
         (status, recovery)

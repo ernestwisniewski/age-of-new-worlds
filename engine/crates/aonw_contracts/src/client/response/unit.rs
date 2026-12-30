@@ -36,7 +36,18 @@ pub struct PlayerUnitViewDto {
 /// Complete unit state disclosed only to the owning recipient.
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "The wire contract exposes independent unit capabilities and supply."
+)]
 pub struct OwnedUnitDetailsViewDto {
+    /// Omitted unless supplies currently reach this owner's unit.
+    #[serde(
+        default,
+        skip_serializing_if = "std::ops::Not::not",
+        deserialize_with = "supplied"
+    )]
+    pub has_army_supply: bool,
     /// Authoritative canOfferCityFounding affordance.
     pub can_offer_city_founding: bool,
     /// Authoritative canExcavateArtifact affordance.
@@ -110,4 +121,14 @@ pub struct MerchantRouteViewDto {
     pub step_turns: Vec<u32>,
     /// Destination-step indices of recipient-known operational road edges.
     pub road_step_indices: Vec<u32>,
+}
+
+fn supplied<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<bool, D::Error> {
+    if bool::deserialize(deserializer)? {
+        Ok(true)
+    } else {
+        Err(serde::de::Error::custom(
+            "hasArmySupply must be true or absent",
+        ))
+    }
 }

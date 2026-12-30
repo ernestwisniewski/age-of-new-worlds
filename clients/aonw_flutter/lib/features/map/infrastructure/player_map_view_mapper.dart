@@ -138,6 +138,7 @@ final class PlayerMapViewMapper {
 
   VisibleUnitView _mapUnit(AonwPlayerUnitView unit, MapView map) =>
       VisibleUnitView(
+        hasArmySupply: unit.ownedDetails?.hasArmySupply ?? false,
         canOfferCityFounding: unit.ownedDetails?.canOfferCityFounding ?? false,
         canExcavateArtifact: unit.ownedDetails?.canExcavateArtifact ?? false,
         canStoreArtifact: unit.ownedDetails?.canStoreArtifact ?? false,
