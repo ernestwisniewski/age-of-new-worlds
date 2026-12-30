@@ -107,6 +107,7 @@ final class MapUnitDetails extends StatelessWidget {
             ),
           ),
           ..._stats(l10n, options),
+          if (options?.supply case final supply?) _UnitSupply(supply: supply),
           if (facts.isNotEmpty)
             Wrap(spacing: 8, runSpacing: 8, children: facts),
           if (_artifact case final artifact?)
@@ -200,6 +201,75 @@ final class MapUnitDetails extends StatelessWidget {
     if (unit.cityFoundingRemainingTurns case final turns?)
       AonwStatChip(label: l10n.resourceText('remainingTurns'), value: '$turns'),
   ];
+}
+
+final class _UnitSupply extends StatelessWidget {
+  const _UnitSupply({required this.supply});
+
+  final ArmySupplyView supply;
+
+  String? _sourceLabel(AonwLocalizations l10n) => switch (supply) {
+    ArmySupplyView(
+      status: ArmySupplyStatusView.city || ArmySupplyStatusView.road,
+      source: final source?,
+      distance: final distance?,
+      range: final range?,
+    ) =>
+      l10n.unitSupplyRange(source.col, source.row, distance, range),
+    _ => null,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.aonwL10n;
+    final (icon, color) = switch (supply.status) {
+      ArmySupplyStatusView.city => (
+        Icons.location_city_outlined,
+        AonwColorTokens.success,
+      ),
+      ArmySupplyStatusView.road => (
+        Icons.route_outlined,
+        AonwColorTokens.success,
+      ),
+      ArmySupplyStatusView.cut => (
+        Icons.link_off_rounded,
+        AonwColorTokens.warning,
+      ),
+      ArmySupplyStatusView.noRoad => (Icons.add_road, AonwColorTokens.warning),
+      ArmySupplyStatusView.outOfRange => (
+        Icons.location_off_outlined,
+        AonwColorTokens.warning,
+      ),
+    };
+    return MergeSemantics(
+      key: const ValueKey('map-unit-supply'),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                Text(
+                  l10n.unitSupplyStatus(supply.status.name),
+                  style: AonwTextStyles.bodyStrong.copyWith(color: color),
+                ),
+                if (_sourceLabel(l10n) case final source?)
+                  Text(source, style: AonwTextStyles.body),
+                Text(
+                  l10n.unitFortifiedRecovery(supply.recoveryPerTurn),
+                  style: AonwTextStyles.body,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 final class _UnitStat extends StatelessWidget {

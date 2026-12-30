@@ -10,7 +10,7 @@ extension _MapSelectionOrderStatus on _MapSelectionPanel {
     // Match the order owned by the cancel button. A queued move and a
     // reversible skip have independent controls and can coexist.
     if (options.activeOrder case final order?) {
-      return _activeStatus(l10n, order.kind);
+      return _activeStatus(l10n, order.kind, options.supply);
     }
     final labels = [
       if (options.isTurnSkipped) l10n.unitOrderStatus('skipped'),
@@ -23,16 +23,21 @@ extension _MapSelectionOrderStatus on _MapSelectionPanel {
     return labels.isEmpty ? null : labels.join(' · ');
   }
 
-  String _activeStatus(AonwLocalizations l10n, ActiveUnitOrderKindView kind) =>
-      switch (kind) {
-        ActiveUnitOrderKindView.fortification => l10n.empireText('fortified'),
-        ActiveUnitOrderKindView.healing ||
-        ActiveUnitOrderKindView.other => l10n.unitOrderStatus(kind.name),
-        ActiveUnitOrderKindView.autoExplore => l10n.empireText('autoExploring'),
-        ActiveUnitOrderKindView.autoWork => l10n.empireText('autoWorking'),
-        ActiveUnitOrderKindView.workerJob => l10n.empireText('building'),
-        ActiveUnitOrderKindView.workerAssignment => l10n.empireText('working'),
-        ActiveUnitOrderKindView.founding => l10n.empireText('founding'),
-        ActiveUnitOrderKindView.excavation => l10n.empireText('excavating'),
-      };
+  String _activeStatus(
+    AonwLocalizations l10n,
+    ActiveUnitOrderKindView kind,
+    ArmySupplyView? supply,
+  ) => switch (kind) {
+    ActiveUnitOrderKindView.fortification => l10n.empireText('fortified'),
+    ActiveUnitOrderKindView.healing => l10n.unitRecoveryStatus(
+      supply?.recoveryPerTurn ?? 1,
+    ),
+    ActiveUnitOrderKindView.other => l10n.unitOrderStatus(kind.name),
+    ActiveUnitOrderKindView.autoExplore => l10n.empireText('autoExploring'),
+    ActiveUnitOrderKindView.autoWork => l10n.empireText('autoWorking'),
+    ActiveUnitOrderKindView.workerJob => l10n.empireText('building'),
+    ActiveUnitOrderKindView.workerAssignment => l10n.empireText('working'),
+    ActiveUnitOrderKindView.founding => l10n.empireText('founding'),
+    ActiveUnitOrderKindView.excavation => l10n.empireText('excavating'),
+  };
 }

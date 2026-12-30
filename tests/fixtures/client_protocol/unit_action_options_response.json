@@ -1,5 +1,5 @@
 {
-  "apiVersion": 59,
+  "apiVersion": 60,
   "outcome": {
     "status": "success",
     "response": {
@@ -17,6 +17,16 @@
         "canSkip": true,
         "canCancel": true,
         "canHeal": false,
+        "supply": {
+          "status": "road",
+          "source": {
+            "col": 1,
+            "row": 0
+          },
+          "distance": 1,
+          "range": 1,
+          "recoveryPerTurn": 2
+        },
         "hitPoints": 10,
         "maximumHitPoints": 10,
         "queuedMove": null,

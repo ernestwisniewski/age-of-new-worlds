@@ -67,9 +67,30 @@ void main() {
     });
   }
 
+  _supplyStatus();
   _screenSizes();
   _longLabels();
   _interactionTests();
+}
+
+void _supplyStatus() {
+  for (final (supply, label) in [
+    (toolbarCitySupply, 'Healing · +2 HP/turn'),
+    (toolbarCutSupply, 'Healing · +1 HP/turn'),
+  ]) {
+    testWidgets('active healing reflects ${supply.status.name} supply', (
+      tester,
+    ) async {
+      final fixture = SelectionToolbarFixture(
+        ToolbarSelectionSample.soldier,
+        activeOrder: _order(ActiveUnitOrderKindView.healing),
+        supply: supply,
+      );
+      await fixture.pump(tester, hasMenu: true, size: const Size(320, 568));
+      _expectHeader(tester, label, hp: '8/10');
+      expect(fixture.session.unitActionCalls, 0);
+    });
+  }
 }
 
 void _screenSizes() {

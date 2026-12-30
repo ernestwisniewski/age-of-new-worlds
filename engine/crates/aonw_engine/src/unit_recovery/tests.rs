@@ -9,6 +9,14 @@ use aonw_domain::{
 
 use super::*;
 
+fn recover_without_supply(
+    state: &GameState,
+    ruleset: &RulesetDefinition,
+    unit: Unit,
+) -> Result<Unit, CommandRejectionCode> {
+    recover_fortified_unit(state, ruleset, unit, |_| None)
+}
+
 #[test]
 fn wounded_fact_uses_explicit_health_and_is_independent_of_posture() {
     for posture in [UnitPosture::Active, UnitPosture::Fortified] {
@@ -43,12 +51,12 @@ fn recovery_adds_one_and_normalizes_full_health_without_changing_other_fields() 
         let state = state(&unit);
         let expected_unit = unit.after_health_recovery(expected);
         let recovered =
-            recover_fortified_unit(&state, RulesetDefinition::standard(), unit).unwrap();
+            recover_without_supply(&state, RulesetDefinition::standard(), unit).unwrap();
         assert_eq!(recovered, expected_unit);
     }
     let active = unit(Some(7), UnitPosture::Active);
     assert_eq!(
-        recover_fortified_unit(
+        recover_without_supply(
             &state(&active),
             RulesetDefinition::standard(),
             active.clone()
@@ -79,7 +87,7 @@ fn recovery_preserves_independent_work_and_ignores_its_manual_movement_blocker()
     .build()
     .unwrap();
     let recovered =
-        recover_fortified_unit(&state(&unit), RulesetDefinition::standard(), unit.clone()).unwrap();
+        recover_without_supply(&state(&unit), RulesetDefinition::standard(), unit.clone()).unwrap();
     assert_eq!(recovered, unit.after_health_recovery(Some(8)));
 }
 
@@ -146,7 +154,7 @@ fn recovery_shares_the_army_and_technology_modified_combat_maximum() {
     );
     assert!(unit_can_heal(&state, RulesetDefinition::standard(), &unit));
     let recovered =
-        recover_fortified_unit(&state, RulesetDefinition::standard(), unit.clone()).unwrap();
+        recover_without_supply(&state, RulesetDefinition::standard(), unit.clone()).unwrap();
     assert_eq!(recovered, unit.after_health_recovery(None));
 }
 
@@ -169,7 +177,7 @@ fn unavailable_maximum_rejects_only_a_recovery_that_needs_it() {
     };
     let healthy = build(None);
     assert_eq!(
-        recover_fortified_unit(
+        recover_without_supply(
             &state(&healthy),
             RulesetDefinition::standard(),
             healthy.clone()
@@ -185,7 +193,7 @@ fn unavailable_maximum_rejects_only_a_recovery_that_needs_it() {
         &wounded
     ));
     assert_eq!(
-        recover_fortified_unit(&state, RulesetDefinition::standard(), wounded),
+        recover_without_supply(&state, RulesetDefinition::standard(), wounded),
         Err(CommandRejectionCode::UnitDefinitionMissing)
     );
     assert_eq!(crate::GameEngine::state_digest(&state), before);

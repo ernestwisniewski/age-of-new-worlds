@@ -29,6 +29,7 @@ final class UnitActionOptionsViewMapper {
       canSkip: wire.canSkip,
       canCancel: wire.canCancel,
       canHeal: wire.canHeal,
+      supply: _supply(wire.supply, unit, map),
       hitPoints: wire.hitPoints,
       maximumHitPoints: wire.maximumHitPoints,
       activeOrders: orders.activeOrders,
@@ -55,6 +56,42 @@ final class UnitActionOptionsViewMapper {
         player: expectedPlayer,
       ),
     );
+  }
+
+  static ArmySupplyView? _supply(
+    AonwArmySupply? supply,
+    VisibleUnitView unit,
+    MapView map,
+  ) {
+    if (supply == null) return null;
+    final origin = unit.coordinate;
+    if (!map.contains(origin)) {
+      throw const FormatException('Army supply unit is outside the map.');
+    }
+    MapHexCoordinate? source;
+    if (supply.source case final hex?) {
+      source = (col: hex.col, row: hex.row);
+      if (!map.contains(source) ||
+          _hexDistance(origin, source) != supply.distance) {
+        throw const FormatException(
+          'Army supply source conflicts with the map.',
+        );
+      }
+    }
+    return ArmySupplyView(
+      status: ArmySupplyStatusView.values.byName(supply.status.name),
+      source: source,
+      distance: supply.distance,
+      range: supply.range,
+      recoveryPerTurn: supply.recoveryPerTurn,
+    );
+  }
+
+  // Convert odd-q offsets to axial coordinates solely to check the wire distance.
+  static int _hexDistance(MapHexCoordinate from, MapHexCoordinate to) {
+    final dq = to.col - from.col;
+    final dr = (to.row - to.col ~/ 2) - (from.row - from.col ~/ 2);
+    return (dq.abs() + dr.abs() + (dq + dr).abs()) ~/ 2;
   }
 
   static VisibleUnitView _validateRecipient(

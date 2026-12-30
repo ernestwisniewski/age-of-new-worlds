@@ -4040,7 +4040,6 @@ class AonwLocalizationsEn extends AonwLocalizations {
   @override
   String unitOrderStatus(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
-      'healing': 'Healing · +1 HP/turn',
       'skipped': 'Turn skipped',
       'other': 'Order active',
     });
@@ -4051,7 +4050,6 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String unitOrderHint(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'fortify': 'Hold position until cancelled.',
-      'recover': 'Hold position and recover 1 HP per turn until fully healed.',
       'cancelFirst': 'Cancel the current order first.',
       'noTarget': 'No targets in range.',
       'waiting': 'Waiting for the current action to finish.',
@@ -4093,6 +4091,39 @@ class AonwLocalizationsEn extends AonwLocalizations {
   @override
   String unitSelectionMovementHpSubtitle(String movement, int hp, int maxHp) {
     return 'Move $movement • HP $hp/$maxHp';
+  }
+
+  @override
+  String unitRecoveryStatus(int amount) {
+    return 'Healing · +$amount HP/turn';
+  }
+
+  @override
+  String unitRecoveryHint(int amount) {
+    return 'Hold position and recover $amount HP per turn until fully healed.';
+  }
+
+  @override
+  String unitSupplyStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'city': 'City supply',
+      'road': 'Road supply',
+      'cut': 'Supply cut off by an enemy blockade',
+      'noRoad': 'Supply needs one of your open roads next to the city center',
+      'outOfRange': 'Out of supply range',
+      'other': 'Out of supply range',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String unitSupplyRange(int col, int row, int distance, int range) {
+    return 'Hex ($col, $row) · Distance $distance · Range $range';
+  }
+
+  @override
+  String unitFortifiedRecovery(int amount) {
+    return 'While fortified · +$amount HP/turn';
   }
 
   @override

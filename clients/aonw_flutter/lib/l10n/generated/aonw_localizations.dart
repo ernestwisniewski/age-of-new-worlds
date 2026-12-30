@@ -3814,13 +3814,13 @@ abstract class AonwLocalizations {
   /// Compact status for the current unit order on the map.
   ///
   /// In en, this message translates to:
-  /// **'{kind, select, healing{Healing · +1 HP/turn} skipped{Turn skipped} other{Order active}}'**
+  /// **'{kind, select, skipped{Turn skipped} other{Order active}}'**
   String unitOrderStatus(String kind);
 
   /// Command explanation for a unit on the map.
   ///
   /// In en, this message translates to:
-  /// **'{kind, select, fortify{Hold position until cancelled.} recover{Hold position and recover 1 HP per turn until fully healed.} cancelFirst{Cancel the current order first.} noTarget{No targets in range.} waiting{Waiting for the current action to finish.} other{Order unavailable.}}'**
+  /// **'{kind, select, fortify{Hold position until cancelled.} cancelFirst{Cancel the current order first.} noTarget{No targets in range.} waiting{Waiting for the current action to finish.} other{Order unavailable.}}'**
   String unitOrderHint(String kind);
 
   /// Short captions for map selection commands. The tooltip provides details and availability.
@@ -3840,6 +3840,36 @@ abstract class AonwLocalizations {
   /// In en, this message translates to:
   /// **'Move {movement} • HP {hp}/{maxHp}'**
   String unitSelectionMovementHpSubtitle(String movement, int hp, int maxHp);
+
+  /// No description provided for @unitRecoveryStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Healing · +{amount} HP/turn'**
+  String unitRecoveryStatus(int amount);
+
+  /// No description provided for @unitRecoveryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold position and recover {amount} HP per turn until fully healed.'**
+  String unitRecoveryHint(int amount);
+
+  /// No description provided for @unitSupplyStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{status, select, city{City supply} road{Road supply} cut{Supply cut off by an enemy blockade} noRoad{Supply needs one of your open roads next to the city center} outOfRange{Out of supply range} other{Out of supply range}}'**
+  String unitSupplyStatus(String status);
+
+  /// No description provided for @unitSupplyRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Hex ({col}, {row}) · Distance {distance} · Range {range}'**
+  String unitSupplyRange(int col, int row, int distance, int range);
+
+  /// No description provided for @unitFortifiedRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'While fortified · +{amount} HP/turn'**
+  String unitFortifiedRecovery(int amount);
 
   /// No description provided for @unitDetailsMovement.
   ///

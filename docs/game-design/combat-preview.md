@@ -30,14 +30,16 @@ preserving unrelated selections.
 
 ## Healing
 
-**Heal** starts fortification. A wounded fortified unit recovers one hit
-point at its owner's movement reset and keeps zero movement. Cancelling
-fortification stops recovery. In simultaneous play, recovery happens at
-settlement. Full health can be represented by an absent explicit value.
+**Heal** starts fortification. At the owner's movement reset, a wounded
+fortified unit with [army supply](road-network.md#army-supply) recovers
+two hit points. Other wounded fortified units recover one. The unit keeps
+zero movement until you cancel fortification, which also stops recovery.
+Simultaneous games settle healing once for the whole turn. A unit at
+full health can omit its explicit hit point value.
 
 The [recovery rules](../../engine/crates/aonw_engine/src/unit_recovery.rs)
 use the effective maximum, including army composition and modifiers.
-Flutter uses `canHeal` and posture to label the control. Check the
+Flutter uses `canHeal`, posture and the reported recovery rate to label the control. Check the
 [turn tests](../../engine/crates/aonw_engine/tests/turn_kernel/unit_recovery.rs)
 and [save/replay fixture](../../engine/fixtures/recovery/fortified_recovery.json)
 when changing this rule.

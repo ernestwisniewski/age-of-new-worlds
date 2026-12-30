@@ -1,6 +1,6 @@
 part of 'game_endpoint_smoke.dart';
 
-const _historicalBehaviorFingerprint = 'aonw-engine/0.1.0/behavior-10';
+const _historicalBehaviorFingerprint = 'aonw-engine/0.1.0/behavior-11';
 
 Matcher _behaviorMismatch() => throwsA(
   isA<game.GameException>()

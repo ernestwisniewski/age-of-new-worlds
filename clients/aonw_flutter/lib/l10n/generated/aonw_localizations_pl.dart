@@ -4061,7 +4061,6 @@ class AonwLocalizationsPl extends AonwLocalizations {
   @override
   String unitOrderStatus(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
-      'healing': 'Leczenie · +1 PŻ/turę',
       'skipped': 'Pominięto turę',
       'other': 'Rozkaz w toku',
     });
@@ -4072,8 +4071,6 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String unitOrderHint(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'fortify': 'Jednostka pozostanie na miejscu do odwołania rozkazu.',
-      'recover':
-          'Jednostka pozostanie na miejscu i odzyska 1 PŻ na turę aż do pełnego zdrowia.',
       'cancelFirst': 'Najpierw anuluj bieżący rozkaz.',
       'noTarget': 'Brak celów w zasięgu.',
       'waiting': 'Poczekaj na zakończenie bieżącej akcji.',
@@ -4115,6 +4112,39 @@ class AonwLocalizationsPl extends AonwLocalizations {
   @override
   String unitSelectionMovementHpSubtitle(String movement, int hp, int maxHp) {
     return 'Ruch $movement  ·  Życie $hp/$maxHp';
+  }
+
+  @override
+  String unitRecoveryStatus(int amount) {
+    return 'Leczenie · +$amount PŻ/turę';
+  }
+
+  @override
+  String unitRecoveryHint(int amount) {
+    return 'Jednostka pozostanie na miejscu i odzyska $amount PŻ na turę aż do pełnego zdrowia.';
+  }
+
+  @override
+  String unitSupplyStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'city': 'Zaopatrzenie z miasta',
+      'road': 'Zaopatrzenie drogą',
+      'cut': 'Wroga blokada odcięła zaopatrzenie',
+      'noRoad': 'Zaopatrzenie wymaga własnej czynnej drogi przy centrum miasta',
+      'outOfRange': 'Poza zasięgiem zaopatrzenia',
+      'other': 'Poza zasięgiem zaopatrzenia',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String unitSupplyRange(int col, int row, int distance, int range) {
+    return 'Pole ($col, $row) · Odległość $distance · Zasięg $range';
+  }
+
+  @override
+  String unitFortifiedRecovery(int amount) {
+    return 'Po umocnieniu · +$amount PŻ/turę';
   }
 
   @override

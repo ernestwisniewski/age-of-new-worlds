@@ -4165,7 +4165,6 @@ class AonwLocalizationsDe extends AonwLocalizations {
   @override
   String unitOrderStatus(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
-      'healing': 'Heilung · +1 LP/Runde',
       'skipped': 'Runde ausgesetzt',
       'other': 'Auftrag aktiv',
     });
@@ -4177,8 +4176,6 @@ class AonwLocalizationsDe extends AonwLocalizations {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'fortify':
           'Die Einheit hält die Stellung, bis der Befehl aufgehoben wird.',
-      'recover':
-          'Die Einheit hält die Stellung und heilt jede Runde 1 LP bis zur vollen Gesundheit.',
       'cancelFirst': 'Brich zuerst den aktuellen Befehl ab.',
       'noTarget': 'Keine Ziele in Reichweite.',
       'waiting': 'Warte, bis die laufende Aktion abgeschlossen ist.',
@@ -4220,6 +4217,40 @@ class AonwLocalizationsDe extends AonwLocalizations {
   @override
   String unitSelectionMovementHpSubtitle(String movement, int hp, int maxHp) {
     return 'Bewegung $movement • LP $hp/$maxHp';
+  }
+
+  @override
+  String unitRecoveryStatus(int amount) {
+    return 'Heilung · +$amount LP/Runde';
+  }
+
+  @override
+  String unitRecoveryHint(int amount) {
+    return 'Die Einheit hält die Stellung und heilt jede Runde $amount LP bis zur vollen Gesundheit.';
+  }
+
+  @override
+  String unitSupplyStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'city': 'Versorgung aus der Stadt',
+      'road': 'Versorgung über die Straße',
+      'cut': 'Feindliche Blockade unterbricht die Versorgung',
+      'noRoad':
+          'Zur Versorgung ist eine eigene freie Straße direkt am Stadtzentrum nötig',
+      'outOfRange': 'Außerhalb der Versorgungsreichweite',
+      'other': 'Außerhalb der Versorgungsreichweite',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String unitSupplyRange(int col, int row, int distance, int range) {
+    return 'Feld ($col, $row) · Entfernung $distance · Reichweite $range';
+  }
+
+  @override
+  String unitFortifiedRecovery(int amount) {
+    return 'Bei Befestigung · +$amount LP/Runde';
   }
 
   @override

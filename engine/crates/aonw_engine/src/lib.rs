@@ -7,11 +7,12 @@
 
 /// Durable behavior identity shared by local archives and server replay.
 ///
-/// Behavior 11 settles fuel before movement and limits tanks during shortages.
+/// Behavior 12 uses city and road supply for fortified land combat recovery.
 pub const ENGINE_BEHAVIOR_FINGERPRINT: &str =
-    concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-11");
+    concat!("aonw-engine/", env!("CARGO_PKG_VERSION"), "/behavior-12");
 
 mod application;
+mod army_supply;
 mod artifact;
 mod city;
 mod city_planning;
@@ -63,6 +64,7 @@ pub use application::{
     TurnKernelCapabilities, TurnKernelExecution, TurnProcessor, WonderProductionRefundedEvent,
     WorkerCompletedJobEvent, WorkerJobCompletion,
 };
+pub use army_supply::{ArmySupply, ArmySupplyStatus};
 pub use artifact::{
     ArtifactError, StartArtifactExcavationCommand, StoreArtifactInCityCommand, TradeArtifactCommand,
 };

@@ -4157,7 +4157,6 @@ class AonwLocalizationsEs extends AonwLocalizations {
   @override
   String unitOrderStatus(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
-      'healing': 'Curación · +1 PV/turno',
       'skipped': 'Turno omitido',
       'other': 'Orden activa',
     });
@@ -4168,8 +4167,6 @@ class AonwLocalizationsEs extends AonwLocalizations {
   String unitOrderHint(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'fortify': 'Mantén la posición hasta cancelar la orden.',
-      'recover':
-          'Mantén la posición y recupera 1 PV por turno hasta sanar por completo.',
       'cancelFirst': 'Cancela primero la orden actual.',
       'noTarget': 'No hay objetivos al alcance.',
       'waiting': 'Espera a que termine la acción actual.',
@@ -4211,6 +4208,40 @@ class AonwLocalizationsEs extends AonwLocalizations {
   @override
   String unitSelectionMovementHpSubtitle(String movement, int hp, int maxHp) {
     return 'Mover $movement • PV $hp/$maxHp';
+  }
+
+  @override
+  String unitRecoveryStatus(int amount) {
+    return 'Curación · +$amount PV/turno';
+  }
+
+  @override
+  String unitRecoveryHint(int amount) {
+    return 'Mantén la posición y recupera $amount PV por turno hasta sanar por completo.';
+  }
+
+  @override
+  String unitSupplyStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'city': 'Suministros de la ciudad',
+      'road': 'Suministros por carretera',
+      'cut': 'Suministros cortados por un bloqueo enemigo',
+      'noRoad':
+          'El suministro requiere una carretera propia abierta junto al centro de la ciudad',
+      'outOfRange': 'Fuera del alcance de los suministros',
+      'other': 'Fuera del alcance de los suministros',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String unitSupplyRange(int col, int row, int distance, int range) {
+    return 'Casilla ($col, $row) · Distancia $distance · Alcance $range';
+  }
+
+  @override
+  String unitFortifiedRecovery(int amount) {
+    return 'Al fortificarse · +$amount PV/turno';
   }
 
   @override

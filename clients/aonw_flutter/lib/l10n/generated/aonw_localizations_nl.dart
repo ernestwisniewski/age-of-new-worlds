@@ -4145,7 +4145,6 @@ class AonwLocalizationsNl extends AonwLocalizations {
   @override
   String unitOrderStatus(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
-      'healing': 'Herstel · +1 HP/beurt',
       'skipped': 'Beurt overgeslagen',
       'other': 'Opdracht actief',
     });
@@ -4156,8 +4155,6 @@ class AonwLocalizationsNl extends AonwLocalizations {
   String unitOrderHint(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'fortify': 'De eenheid houdt positie tot je de opdracht intrekt.',
-      'recover':
-          'De eenheid houdt positie en herstelt 1 HP per beurt tot ze volledig genezen is.',
       'cancelFirst': 'Annuleer eerst de huidige opdracht.',
       'noTarget': 'Geen doelen binnen bereik.',
       'waiting': 'Wacht tot de huidige actie is voltooid.',
@@ -4199,6 +4196,40 @@ class AonwLocalizationsNl extends AonwLocalizations {
   @override
   String unitSelectionMovementHpSubtitle(String movement, int hp, int maxHp) {
     return '$movement verplaatsen • HP $hp/$maxHp';
+  }
+
+  @override
+  String unitRecoveryStatus(int amount) {
+    return 'Herstel · +$amount HP/beurt';
+  }
+
+  @override
+  String unitRecoveryHint(int amount) {
+    return 'De eenheid houdt positie en herstelt $amount HP per beurt tot ze volledig genezen is.';
+  }
+
+  @override
+  String unitSupplyStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'city': 'Bevoorrading vanuit de stad',
+      'road': 'Bevoorrading via de weg',
+      'cut': 'Vijandelijke blokkade onderbreekt de bevoorrading',
+      'noRoad':
+          'Voor de bevoorrading is een eigen open weg naast het stadscentrum nodig',
+      'outOfRange': 'Buiten bevoorradingsbereik',
+      'other': 'Buiten bevoorradingsbereik',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String unitSupplyRange(int col, int row, int distance, int range) {
+    return 'Veld ($col, $row) · Afstand $distance · Bereik $range';
+  }
+
+  @override
+  String unitFortifiedRecovery(int amount) {
+    return 'In versterkte positie · +$amount HP/beurt';
   }
 
   @override

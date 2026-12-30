@@ -57,7 +57,7 @@ mod unit;
 mod unit_attack;
 pub use unit_attack::{UnitAttackOptionsDto, UnitAttackTargetDto};
 mod unit_orders;
-pub use unit_orders::QueuedUnitMoveDto;
+pub use unit_orders::{ArmySupplyDto, ArmySupplyStatusDto, QueuedUnitMoveDto};
 mod victory;
 mod worker;
 pub use artifact::{PlayerArtifactLocationViewDto, PlayerArtifactViewDto};

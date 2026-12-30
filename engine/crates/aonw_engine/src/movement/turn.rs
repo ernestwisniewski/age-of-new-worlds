@@ -167,6 +167,7 @@ fn reset_and_advance_orders(
     {
         return Err(crate::CommandRejectionCode::UnitDefinitionMissing);
     }
+    let mut supply = crate::army_supply::ArmySupplyResolver::new(state, map, ruleset);
     let mut reset_unit_ids = Vec::new();
     let mut units = Vec::with_capacity(state.units().len());
     for unit in state.units() {
@@ -183,7 +184,10 @@ fn reset_and_advance_orders(
             .after_turn_movement_reset(super::balance::with_fuel_limit(maximum, limited))
             .with_fuel_limited(limited);
         units.push(crate::unit_recovery::recover_fortified_unit(
-            state, ruleset, reset,
+            state,
+            ruleset,
+            reset,
+            |unit| supply.for_unit(unit),
         )?);
     }
     let mut fog = state.fog_of_war().clone();

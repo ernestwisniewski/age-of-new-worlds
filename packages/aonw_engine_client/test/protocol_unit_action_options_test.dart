@@ -1,11 +1,14 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:aonw_engine_client/aonw_engine_client.dart';
 import 'package:test/test.dart';
 
+part 'protocol_army_supply_cases.dart';
 part 'protocol_unit_order_facts_cases.dart';
 
 void main() {
+  _armySupplyCases();
   _unitOrderFactsCases();
   test('selected unit query keeps API, revision and unit identity', () {
     final request = AonwClientRequest.unitActionOptions(

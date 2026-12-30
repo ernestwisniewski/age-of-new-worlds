@@ -201,3 +201,5 @@ fn blockade_requires_current_sight_war_and_a_land_combat_unit() {
     assert_eq!(detour.status(BYPASS), Some(RoadStatus::Connected));
     assert_eq!(detour.connected_count(), 2);
 }
+
+mod army_supply;

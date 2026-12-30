@@ -62,6 +62,8 @@ pub struct UnitActionOptions {
     pub can_cancel: bool,
     /// Current explicit health is below its authoritative persistent maximum.
     pub can_heal: bool,
+    /// Current supply and potential fortified recovery for a land combat unit.
+    pub supply: Option<crate::ArmySupply>,
     /// Effective health, including full health when no wound is stored.
     pub hit_points: Option<u32>,
     /// Persistent maximum for this unit, including its army and research.
@@ -148,6 +150,12 @@ fn options(state: &GameState, context: EngineContext<'_>, unit: &Unit) -> UnitAc
         can_skip: skip_rejection_code.is_none(),
         can_cancel: cancel_rejection_code.is_none(),
         can_heal: crate::unit_can_heal(state, context.ruleset(), unit),
+        supply: crate::army_supply::ArmySupplyResolver::new(
+            state,
+            context.map(),
+            context.ruleset(),
+        )
+        .for_unit(unit),
         hit_points,
         maximum_hit_points,
         queued_move: orders::queued_move(unit, context),

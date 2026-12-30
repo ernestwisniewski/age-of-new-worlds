@@ -1,9 +1,13 @@
 import 'package:aonw_flutter/design_system/aonw_theme.dart';
 import 'package:aonw_flutter/features/artifacts/read_model/artifact_view.dart';
 import 'package:aonw_flutter/features/map/application/hex_inspection_state.dart';
+import 'package:aonw_flutter/features/map/application/map_interaction_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
+import 'package:aonw_flutter/features/map/presentation/widgets/map_selection_overlay.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
+import 'package:aonw_flutter/features/unit_actions/application/action_deck_state.dart';
+import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
 import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -107,6 +111,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  _supplyTests();
+
   for (final carried in [true, false]) {
     testWidgets('artifact must belong to this unit (carried: $carried)', (
       tester,
@@ -207,6 +213,174 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+}
+
+void _supplyTests() {
+  const road = ArmySupplyView(
+    status: ArmySupplyStatusView.road,
+    source: (col: 0, row: 0),
+    distance: 0,
+    range: 1,
+    recoveryPerTurn: 2,
+  );
+  for (final (supply, size, scale, label, range) in [
+    (
+      toolbarCitySupply,
+      const Size(1280, 800),
+      1.0,
+      'Zaopatrzenie z miasta',
+      'Pole (1, 0) · Odległość 1 · Zasięg 2',
+    ),
+    (
+      road,
+      const Size(320, 568),
+      2.0,
+      'Zaopatrzenie drogą',
+      'Pole (0, 0) · Odległość 0 · Zasięg 1',
+    ),
+  ]) {
+    testWidgets('supply source and recovery fit $size at x$scale', (
+      tester,
+    ) async {
+      final fixture = SelectionToolbarFixture(
+        ToolbarSelectionSample.soldier,
+        supply: supply,
+      );
+      await _mount(tester, fixture, size: size, scale: scale);
+      expect(find.text(label), findsNothing);
+      final interaction = fixture.ready.interaction;
+      await _open(tester);
+      for (final text in [label, range, 'Po umocnieniu · +2 PŻ/turę']) {
+        final line = find.descendant(of: _card, matching: find.text(text));
+        await tester.ensureVisible(line);
+        await tester.pumpAndSettle();
+        expect(line.hitTestable(), findsOneWidget);
+      }
+      await tester.tap(_close);
+      await tester.pumpAndSettle();
+      expect(fixture.ready.interaction, same(interaction));
+      expect(fixture.session.unitActionCalls, 0);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('updated supply replaces old coordinates and healing rate', (
+    tester,
+  ) async {
+    await _pumpSupply(tester, toolbarCitySupply);
+    expect(find.textContaining('(1, 0)'), findsOneWidget);
+    expect(find.textContaining('+2 HP/turn'), findsOneWidget);
+    await _pumpSupply(tester, toolbarCutSupply);
+    expect(find.text('Supply cut off by an enemy blockade'), findsOneWidget);
+    expect(find.textContaining('(1, 0)'), findsNothing);
+    expect(find.textContaining('+2 HP/turn'), findsNothing);
+    expect(find.text('While fortified · +1 HP/turn'), findsOneWidget);
+    await _pumpSupply(
+      tester,
+      const ArmySupplyView(
+        status: ArmySupplyStatusView.outOfRange,
+        source: null,
+        distance: null,
+        range: null,
+        recoveryPerTurn: 1,
+      ),
+    );
+    expect(find.text('Out of supply range'), findsOneWidget);
+    expect(find.textContaining('blockade'), findsNothing);
+    expect(find.textContaining('Distance'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a nearby isolated city explains how to restore supply', (
+    tester,
+  ) async {
+    await _pumpSupply(
+      tester,
+      const ArmySupplyView(
+        status: ArmySupplyStatusView.noRoad,
+        source: null,
+        distance: null,
+        range: null,
+        recoveryPerTurn: 1,
+      ),
+    );
+    expect(
+      find.text('Supply needs one of your open roads next to the city center'),
+      findsOneWidget,
+    );
+    expect(find.text('While fortified · +1 HP/turn'), findsOneWidget);
+    expect(find.textContaining('Distance'), findsNothing);
+    expect(find.textContaining('blockade'), findsNothing);
+    expect(find.text('Out of supply range'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'private supply requires current options for this controlled unit',
+    (tester) async {
+      final supply = find.byKey(const ValueKey('map-unit-supply'));
+      await _pumpSupply(tester, road);
+      expect(supply, findsOneWidget);
+      await _pumpSupply(tester, road, owner: 'other-player');
+      expect(supply, findsNothing);
+      await _pumpSupply(tester, road, revision: 1);
+      expect(supply, findsNothing);
+      await _pumpSupply(tester, road, loading: true);
+      expect(supply, findsNothing);
+      await _pumpSupply(tester, road, optionsId: 'other-unit');
+      expect(supply, findsNothing);
+      await _pumpSupply(tester, null);
+      expect(supply, findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+}
+
+Future<void> _pumpSupply(
+  WidgetTester tester,
+  ArmySupplyView? supply, {
+  String owner = 'preview-player',
+  int revision = 0,
+  bool loading = false,
+  String optionsId = 'preview-commander',
+}) async {
+  final unit = testVisibleUnit(ownerPlayerId: owner);
+  final deck = ActionDeckViewState(
+    unitId: unit.id,
+    loading: loading,
+    options: UnitActionOptionsView(
+      unitId: optionsId,
+      stamp: testSessionStamp(revision: revision),
+      canFortify: true,
+      canHeal: false,
+      canSkip: true,
+      canCancel: false,
+      movementUnitsPerPoint: 2,
+      supply: supply,
+    ),
+  );
+  await tester.pumpWidget(
+    LocalizedTestApp(
+      theme: AonwTheme.dark,
+      home: Scaffold(
+        body: Stack(
+          children: [
+            MapUnitDetails(
+              scene: testMapScene(units: [unit]),
+              unit: unit,
+              interaction: MapInteractionState(
+                selectedUnitId: unit.id,
+                actionDeck: deck,
+              ),
+              onClose: () {},
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  expect(_card, findsOneWidget);
 }
 
 Future<void> _open(WidgetTester tester) async {

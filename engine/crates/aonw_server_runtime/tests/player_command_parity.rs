@@ -15,6 +15,8 @@ use aonw_local_runtime::{ClientProtocol, LocalRuntime, OpenSession};
 use aonw_server_runtime::{PreparedServerWorld, apply_player_command_dto};
 use aonw_testkit::{CanonicalFixture, CanonicalFixtureLoader};
 
+#[path = "player_command_parity/army_supply.rs"]
+mod army_supply;
 #[path = "player_command_parity/cancellation.rs"]
 mod cancellation;
 #[path = "player_command_parity/command_shapes.rs"]

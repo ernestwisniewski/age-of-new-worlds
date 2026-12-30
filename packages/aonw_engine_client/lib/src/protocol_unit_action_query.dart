@@ -23,10 +23,14 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
     required this.maximumMovementUnits,
     required this.movementUnitsPerPoint,
     required this.attack,
+    this.supply,
   });
 
   factory AonwUnitActionOptionsResult.fromJson(Map<String, Object?> value) {
-    requireKeys(value, _unitActionOptionFields, 'unit action options');
+    requireKeys(value, {
+      ..._unitActionOptionFields,
+      if (value.containsKey('supply')) 'supply',
+    }, 'unit action options');
     final scale = readUnsigned(
       value['movementUnitsPerPoint'],
       'movement scale',
@@ -42,6 +46,9 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
       canSkip: readBool(value['canSkip'], 'skip availability'),
       canCancel: readBool(value['canCancel'], 'cancellation availability'),
       canHeal: readBool(value['canHeal'], 'unit healing capability'),
+      supply: value.containsKey('supply')
+          ? AonwArmySupply.fromJson(value['supply'])
+          : null,
       hitPoints: current,
       maximumHitPoints: maximum,
       queuedMove: value['queuedMove'] == null
@@ -83,6 +90,7 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
   final bool canSkip;
   final bool canCancel;
   final bool canHeal;
+  final AonwArmySupply? supply;
   final int? hitPoints;
   final int? maximumHitPoints;
   final AonwQueuedUnitMove? queuedMove;

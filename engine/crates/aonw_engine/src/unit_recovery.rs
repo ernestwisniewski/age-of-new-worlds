@@ -14,6 +14,7 @@ pub(crate) fn recover_fortified_unit(
     state: &GameState,
     ruleset: &RulesetDefinition,
     unit: Unit,
+    supply: impl FnOnce(&Unit) -> Option<crate::ArmySupply>,
 ) -> Result<Unit, CommandRejectionCode> {
     if unit.posture() != UnitPosture::Fortified {
         return Ok(unit);
@@ -21,8 +22,8 @@ pub(crate) fn recover_fortified_unit(
     let Some((current, maximum)) = injury(state, ruleset, &unit)? else {
         return Ok(unit);
     };
-    // An injury is strictly below a u32 maximum, so adding one cannot overflow.
-    let healed = current + 1;
+    let rate = supply(&unit).map_or(1, |supply| supply.recovery_per_turn);
+    let healed = current.saturating_add(rate);
     Ok(unit.after_health_recovery((healed < maximum).then_some(healed)))
 }
 

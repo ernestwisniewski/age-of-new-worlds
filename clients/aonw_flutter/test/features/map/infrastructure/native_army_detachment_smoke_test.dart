@@ -185,6 +185,9 @@ Future<void> _expectDetachedMovement(
             ),
           )).require<AonwQueryResponse>().result
           as AonwUnitActionOptionsResult;
+  expect(movement.supply?.status, AonwArmySupplyStatus.outOfRange);
+  expect(movement.supply?.source, isNull);
+  expect(movement.supply?.recoveryPerTurn, 1);
   expect(detached.movementUnits, movement.maximumMovementUnits);
   expect(detached.movementUnits, greaterThan(0));
 }

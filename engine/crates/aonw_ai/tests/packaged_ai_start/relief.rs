@@ -222,11 +222,10 @@ fn keep_the_loss_turn_without_reopening_a_recaptured_or_rebuilt_city() {
     }
 }
 
-#[test]
-fn the_retreated_guard_can_reach_the_damaged_center_before_submission() {
-    let (game, _) = super::settler_visibility::survey_duel(
+fn southern_defense(offset: u64) -> Value {
+    let (mut game, _) = super::settler_visibility::survey_duel(
         STARTER,
-        933,
+        offset,
         super::full_matches::Series::Paired {
             opening: Opening::SwapSeats,
             swap_countries: false,
@@ -234,20 +233,48 @@ fn the_retreated_guard_can_reach_the_damaged_center_before_submission() {
         },
         true,
     );
-    let city = &game.consolidation["player-1"];
-    let sample = city["relief"]
-        .as_array()
-        .expect("owner decisions")
-        .iter()
-        .find(|r| r["turn"] == 66 && r["city"] == "city_player-1_1_3")
-        .expect("relief opportunity");
-    assert_eq!(sample["hp"], 4);
-    let guard = &sample["guards"][0];
-    assert_eq!(guard["at"], json!([0, 4]));
-    assert_eq!(guard["hp"], 3);
-    assert_eq!(guard["fortified"], true);
-    assert_eq!(guard["ready"], false);
-    assert_eq!(guard["reachable"], true);
-    assert_eq!(sample["guardAfter"], guard["id"]);
+    game.consolidation["player-1"].take()
+}
+
+#[test]
+fn the_original_relief_world_keeps_its_older_centers_guarded_with_army_supply() {
+    // At behavior 11 this opening needed relief on turn 66. With supplies
+    // the third city is already founded on turn 50, before that attack.
+    let city = southern_defense(933);
+    assert_eq!(city["founded"], 50);
     assert!(city["firstOtherLoss"].is_null());
+    let rounds = city["rounds"].as_array().expect("settled history");
+    assert_eq!(rounds.len(), 11);
+    for round in rounds {
+        let older = round["other"].as_array().expect("older cities");
+        assert_eq!(older.len(), 2);
+        let post = older
+            .iter()
+            .find(|c| c["city"] == "city_player-1_1_3")
+            .unwrap();
+        assert_eq!(post["centerGuard"], true);
+        assert!(post["hp"].is_null());
+    }
+}
+
+#[test]
+fn the_retreated_guard_can_reach_the_damaged_center_before_submission() {
+    // The same exposed center now needs two successive returns on world 2609.
+    let city = southern_defense(1608);
+    let opportunities = city["relief"].as_array().expect("owner decisions");
+    for (turn, hp, origin) in [(63, 11, [0, 3]), (64, 6, [0, 4])] {
+        let sample = opportunities
+            .iter()
+            .find(|r| r["turn"] == turn && r["city"] == "city_player-1_1_3")
+            .expect("relief opportunity");
+        assert_eq!(sample["hp"], hp);
+        let guard = &sample["guards"][0];
+        assert_eq!(guard["at"], json!(origin));
+        assert_eq!(guard["hp"], 2);
+        assert_eq!(guard["fortified"], true);
+        assert_eq!(guard["ready"], false);
+        assert_eq!(guard["reachable"], true);
+        assert_eq!(sample["guardAfter"], guard["id"]);
+    }
+    assert_eq!(city["firstOtherLoss"], 65);
 }

@@ -1,8 +1,11 @@
 use aonw_contracts::{
     CombatTargetDto, CoordinateDto,
-    client::{ClientQueryResultDto, QueuedUnitMoveDto, UnitAttackOptionsDto, UnitAttackTargetDto},
+    client::{
+        ArmySupplyDto, ArmySupplyStatusDto, ClientQueryResultDto, QueuedUnitMoveDto,
+        UnitAttackOptionsDto, UnitAttackTargetDto,
+    },
 };
-use aonw_engine::UnitActionOptions;
+use aonw_engine::{ArmySupplyStatus, UnitActionOptions};
 use aonw_projection::SessionStamp;
 
 use crate::{encode_client_stamp, encode_command_rejection};
@@ -43,6 +46,22 @@ pub fn encode_unit_action_options(
         can_skip: value.can_skip,
         can_cancel: value.can_cancel,
         can_heal: value.can_heal,
+        supply: value.supply.map(|supply| ArmySupplyDto {
+            status: match supply.status {
+                ArmySupplyStatus::City => ArmySupplyStatusDto::City,
+                ArmySupplyStatus::Road => ArmySupplyStatusDto::Road,
+                ArmySupplyStatus::Cut => ArmySupplyStatusDto::Cut,
+                ArmySupplyStatus::NoRoad => ArmySupplyStatusDto::NoRoad,
+                ArmySupplyStatus::OutOfRange => ArmySupplyStatusDto::OutOfRange,
+            },
+            source: supply.source.map(|hex| CoordinateDto {
+                col: hex.col(),
+                row: hex.row(),
+            }),
+            distance: supply.distance,
+            range: supply.range,
+            recovery_per_turn: supply.recovery_per_turn,
+        }),
         hit_points: value.hit_points,
         maximum_hit_points: value.maximum_hit_points,
         queued_move: value

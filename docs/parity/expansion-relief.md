@@ -11,6 +11,14 @@ was next to the city a round earlier in 13 cases. The owner planned
 second in 18. A unit on the ring can be recovering, and the enemy
 can take the center before the owner can issue another order.
 
+These measurements predate [army supply](../game-design/road-network.md#army-supply).
+Under behavior 12, world 1934 with swapped seats and the north planning
+first reaches its third southern city on turn 50. The older city at
+(1, 3) stays guarded for the entire observation window. The
+[regression tests](../../engine/crates/aonw_ai/tests/packaged_ai_start/relief.rs)
+also follow world 2609, where the defender returns to (1, 3) on turns
+63 and 64 before the city falls on turn 65.
+
 ## When to return
 
 On worlds 1934, 2911 and 2936 with swapped seats and the north

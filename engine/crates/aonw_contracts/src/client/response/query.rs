@@ -401,6 +401,13 @@ pub enum ClientQueryResultDto {
         can_cancel: bool,
         /// Explicit injury fact, independent of fortification legality.
         can_heal: bool,
+        /// Present only for land combat units, at this same query revision.
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "super::ArmySupplyDto::when_present"
+        )]
+        supply: Option<super::ArmySupplyDto>,
         /// Effective health for this controlled unit, null without a resolved maximum.
         #[serde(deserialize_with = "Option::deserialize")]
         hit_points: Option<u32>,

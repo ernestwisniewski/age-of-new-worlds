@@ -206,3 +206,47 @@ fn previous_client_api_is_rejected_for_action_options() {
         }
     }
 }
+
+#[test]
+fn army_supply_is_optional_but_must_be_a_coherent_closed_report_when_present() {
+    let mut value: Value = serde_json::from_str(RESPONSE).unwrap();
+    let result = &mut value["outcome"]["response"]["result"];
+    let road = result.as_object_mut().unwrap().remove("supply").unwrap();
+    assert!(ClientResponseDto::from_json(&value.to_string()).is_ok());
+
+    let mut check = |report: Value, valid: bool| {
+        value["outcome"]["response"]["result"]["supply"] = report;
+        assert_eq!(
+            ClientResponseDto::from_json(&value.to_string()).is_ok(),
+            valid,
+            "{value}"
+        );
+    };
+    check(Value::Null, false);
+    for status in ["cut", "noRoad", "outOfRange"] {
+        check(
+            json!({
+                "status":status, "source":null, "distance":null, "range":null, "recoveryPerTurn":1
+            }),
+            true,
+        );
+    }
+    for (field, invalid) in [
+        ("source", Value::Null),
+        ("distance", json!(2)),
+        ("range", json!(2)),
+        ("status", json!("cut")),
+        ("status", json!("unknown")),
+        ("recoveryPerTurn", json!(1)),
+        ("blockader", json!("hidden-unit")),
+    ] {
+        let mut bad = road.clone();
+        bad[field] = invalid;
+        check(bad, false);
+    }
+    for field in road.as_object().unwrap().keys() {
+        let mut bad = road.clone();
+        bad.as_object_mut().unwrap().remove(field);
+        check(bad, false);
+    }
+}

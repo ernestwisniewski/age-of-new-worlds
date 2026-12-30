@@ -96,9 +96,9 @@ a private view from another player's history.
 
 | Boundary | Contract |
 | --- | --- |
-| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 59 |
-| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 23 |
-| Stored state and replay | [Schema 3 and behavior 11](engine-persistence.md#behavior-11) |
+| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 60 |
+| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 24 |
+| Stored state and replay | [Schema 3 and behavior 12](engine-persistence.md#behavior-12) |
 
 Both native adapters require an exact version match. Serverpod forwards
 query JSON without negotiating the client API. Coordinate client, SDK,
@@ -111,9 +111,24 @@ current fingerprint for a missing value. Lobby activation also checks the
 checkpoint. Stored snapshots and command receipts can be returned without
 executing new rules.
 
-Behavior 11 limits tank movement after a fuel shortfall. There is no
-automatic migration from behavior 10. Finish or archive older matches on their
-original server build before upgrading.
+Behavior 12 uses [army supply](game-design/road-network.md#army-supply)
+for fortified recovery. There is no automatic migration from behavior 11.
+Finish or archive older matches on their original server build before upgrading.
+
+Client API 60 and server host API 24 return an optional `supply` report
+in the owner's `unitActionOptions` query. Only land combat units receive
+the report. It shares the query revision and is never part of another
+player's snapshot.
+
+| Status | Source, distance and range | HP per turn while fortified |
+| --- | --- | --- |
+| City | City center, distance 0–2, range 2 | 2 |
+| Road | Delivery tile, distance 0–1, range 1 | 2 |
+| Cut, no road or out of range | All three fields explicitly null | 1 |
+
+The [wire example](../engine/fixtures/client_protocol/unit_action_options_response.json)
+shows the delivery point. The server keeps route details and blocker
+identities private.
 
 Unit production options and unit details report `oilUpkeep` when the unit
 will consume oil after deployment. The value is a positive integer per turn.
@@ -121,7 +136,7 @@ Omission means zero. Resource options still cover the initial reservation.
 
 ## Player snapshots and patches
 
-Client API 59 and server host API 23 expose [tank fuel](game-design/strategic-resource-economy.md#tank-fuel)
+Player queries expose [tank fuel](game-design/strategic-resource-economy.md#tank-fuel)
 in the recipient's oil balance. When deployed units need oil, `unitUpkeep`
 contains the full `perTurn` demand, the projected `shortfall` at the next
 settlement and `turnsCovered`. The latter is null when current supply

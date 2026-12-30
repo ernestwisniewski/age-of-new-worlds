@@ -14,15 +14,14 @@ Rust writes schema 3. It reads schema 2 with the same supported
 no activity history, so recording starts at its verified checkpoint.
 A load restores generated deposits and artifacts without rerunning setup.
 
-## Behavior 11
+## Behavior 12
 
 The fingerprint identifies the rules that produce the next state.
-Behavior 11 settles trade and [tank fuel](game-design/strategic-resource-economy.md#tank-fuel)
-before movement resets and queued orders. A tank with reduced movement
-stores `fuelLimited: true` in the canonical checkpoint. Other units omit
-this field. The state digest includes the restriction even when both
-tanks being compared have spent all their movement. Resuming a checkpoint
-retains that restriction until the next settlement.
+[Army supply](game-design/road-network.md#army-supply) changes fortified
+recovery at movement reset. The engine derives supply from the current
+state and owner visibility. Schema 3 still stores only the resulting
+health and posture for recovery. Loading a checkpoint never heals a
+second time.
 
 Local saves, replays and live server matches require the matching engine
 behavior. Keep a backup and the original binary for existing games. Finish
@@ -31,10 +30,19 @@ the fingerprint by hand can invalidate a recorded result. There is no
 automatic migration across this boundary.
 
 The [local runtime](../engine/crates/aonw_local_runtime/tests/persistence_hardening.rs)
-rejects behavior 10 and earlier saves and replays without replacing the open
+rejects behavior 11 and earlier saves and replays without replacing the open
 session.
 The [server](../engine/crates/aonw_server_runtime/tests/behavior_fingerprint.rs)
 rejects incompatible commands and queries without changing the checkpoint.
+
+## Behavior 11
+
+Behavior 11 settles trade and [tank fuel](game-design/strategic-resource-economy.md#tank-fuel)
+before movement resets and queued orders. A tank with reduced movement
+stores `fuelLimited: true` in the canonical checkpoint. Other units omit
+this field. The state digest includes the restriction even when both
+tanks being compared have spent all their movement. Resuming a checkpoint
+retains that restriction until the next settlement.
 
 ## Behavior 10
 

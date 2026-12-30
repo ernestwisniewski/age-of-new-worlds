@@ -1,9 +1,11 @@
 import '../../map/read_model/player_map_view.dart';
 import 'active_unit_order_view.dart';
+import 'army_supply_view.dart';
 import 'unit_action_view.dart';
 import 'unit_attack_options_view.dart';
 
 export 'active_unit_order_view.dart';
+export 'army_supply_view.dart';
 export 'unit_attack_options_view.dart';
 
 enum UnitRoutineActionRejectionCodeView {
@@ -26,6 +28,7 @@ final class UnitActionOptionsView {
     required this.canHeal,
     required this.movementUnitsPerPoint,
     List<ActiveUnitOrderView> activeOrders = const [],
+    this.supply,
     this.hitPoints,
     this.maximumHitPoints,
     this.queuedMove,
@@ -45,6 +48,7 @@ final class UnitActionOptionsView {
   final bool canSkip;
   final bool canCancel;
   final bool canHeal;
+  final ArmySupplyView? supply;
   final int? hitPoints;
   final int? maximumHitPoints;
   final List<ActiveUnitOrderView> activeOrders;

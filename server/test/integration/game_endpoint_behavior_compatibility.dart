@@ -94,6 +94,13 @@ extension _GameEndpointBehaviorCompatibility on _GameEndpointJourney {
       if (type == 'unitActionOptions') {
         final options = _object(outcome['result']);
         expect(options['canHeal'], isFalse);
+        expect(options['supply'], {
+          'status': 'outOfRange',
+          'source': null,
+          'distance': null,
+          'range': null,
+          'recoveryPerTurn': 1,
+        });
         expect(options['queuedMove'], isNull);
         expect(options.keys, contains('queuedMove'));
         expect(options['hasCancelableOrder'], isTrue);

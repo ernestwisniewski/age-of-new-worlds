@@ -126,9 +126,12 @@ String _fortificationTooltip(
 ) {
   final blocker = options?.fortifyRejectionCode?.name;
   if (!mapHud || blocker != null) return _withBlocker(l10n, label, blocker);
-  final hint = available
-      ? l10n.unitOrderHint(options?.canHeal == true ? 'recover' : 'fortify')
-      : l10n.unitOrderHint('waiting');
+  final hint = switch (options) {
+    _ when !available => l10n.unitOrderHint('waiting'),
+    UnitActionOptionsView(canHeal: true, :final supply) =>
+      l10n.unitRecoveryHint(supply?.recoveryPerTurn ?? 1),
+    _ => l10n.unitOrderHint('fortify'),
+  };
   return '$label · $hint';
 }
 

@@ -1157,7 +1157,7 @@
   },
   "unitSelectionMovementSubtitle": "Move {movement}",
   "@unitSelectionMovementSubtitle": {"placeholders": {"movement": {"type": "String"}}},
-  "unitOrderStatus": "{kind, select, healing{Healing · +1 HP/turn} skipped{Turn skipped} other{Order active}}",
+  "unitOrderStatus": "{kind, select, skipped{Turn skipped} other{Order active}}",
   "@unitOrderStatus": {
     "description": "Compact status for the current unit order on the map.",
     "placeholders": {
@@ -1166,7 +1166,7 @@
       }
     }
   },
-  "unitOrderHint": "{kind, select, fortify{Hold position until cancelled.} recover{Hold position and recover 1 HP per turn until fully healed.} cancelFirst{Cancel the current order first.} noTarget{No targets in range.} waiting{Waiting for the current action to finish.} other{Order unavailable.}}",
+  "unitOrderHint": "{kind, select, fortify{Hold position until cancelled.} cancelFirst{Cancel the current order first.} noTarget{No targets in range.} waiting{Waiting for the current action to finish.} other{Order unavailable.}}",
   "@unitOrderHint": {
     "description": "Command explanation for a unit on the map.",
     "placeholders": {
@@ -1185,6 +1185,16 @@
   "moreUnitActions": "More",
   "unitSelectionMovementHpSubtitle": "Move {movement} • HP {hp}/{maxHp}",
   "@unitSelectionMovementHpSubtitle": {"placeholders": {"movement": {"type": "String"}, "hp": {"type": "int"}, "maxHp": {"type": "int"}}},
+  "unitRecoveryStatus": "Healing · +{amount} HP/turn",
+  "@unitRecoveryStatus": {"placeholders": {"amount": {"type": "int"}}},
+  "unitRecoveryHint": "Hold position and recover {amount} HP per turn until fully healed.",
+  "@unitRecoveryHint": {"placeholders": {"amount": {"type": "int"}}},
+  "unitSupplyStatus": "{status, select, city{City supply} road{Road supply} cut{Supply cut off by an enemy blockade} noRoad{Supply needs one of your open roads next to the city center} outOfRange{Out of supply range} other{Out of supply range}}",
+  "@unitSupplyStatus": {"placeholders": {"status": {"type": "String"}}},
+  "unitSupplyRange": "Hex ({col}, {row}) · Distance {distance} · Range {range}",
+  "@unitSupplyRange": {"placeholders": {"col": {"type": "int"}, "row": {"type": "int"}, "distance": {"type": "int"}, "range": {"type": "int"}}},
+  "unitFortifiedRecovery": "While fortified · +{amount} HP/turn",
+  "@unitFortifiedRecovery": {"placeholders": {"amount": {"type": "int"}}},
   "unitDetailsMovement": "Movement",
   "unitDetailsCombat": "Combat",
   "unitDetailsPace": "Pace",

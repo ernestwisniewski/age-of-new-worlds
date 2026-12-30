@@ -4,6 +4,7 @@ import 'package:aonw_flutter/features/map/application/hex_inspection_state.dart'
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
+import 'package:aonw_flutter/features/unit_actions/presentation/active_unit_order_toolbar.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_view.dart';
 import 'package:aonw_flutter/l10n/l10n.dart';
@@ -64,7 +65,7 @@ void main() {
         find.descendant(of: shield, matching: find.byIcon(Icons.add_rounded)),
         findsOneWidget,
       );
-      expect(button.tooltip, contains(l10n.unitOrderHint('recover')));
+      expect(button.tooltip, contains(l10n.unitRecoveryHint(1)));
       expect(find.bySemanticsLabel(button.tooltip), findsOneWidget);
       await tester.tap(shield);
       await tester.pumpAndSettle();
@@ -72,6 +73,43 @@ void main() {
       expect(fixture.session.unitActionCalls, 1);
     });
   }
+
+  test('the shield shows no recovery estimate while options load', () {
+    final l10n = lookupAonwLocalizations(const Locale('en'));
+    final buttons = routineUnitToolbarButtons(
+      l10n,
+      null,
+      false,
+      (_) {},
+      mapHud: true,
+    );
+    final shield = buttons.whereType<AonwToolbarButton>().singleWhere(
+      (button) => button.key == const ValueKey(('unit-action', 'fortify')),
+    );
+    expect(shield.tooltip, contains(l10n.unitOrderHint('waiting')));
+    expect(shield.tooltip, isNot(contains('HP')));
+    expect(shield.onPressed, isNull);
+  });
+
+  testWidgets('a supplied unit announces the faster recovery on its shield', (
+    tester,
+  ) async {
+    final fixture = SelectionToolbarFixture(
+      ToolbarSelectionSample.soldier,
+      selectedHealth: (6, 10),
+      supply: toolbarCitySupply,
+    );
+    await fixture.pump(tester, hasMenu: true, textScale: 1);
+    final shield = find.byKey(const ValueKey(('unit-action', 'fortify')));
+    final button = tester.widget<AonwToolbarButton>(shield);
+    expect(button.tooltip, contains('recover 2 HP per turn'));
+    expect(find.bySemanticsLabel(button.tooltip), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('map-selection-order-status')),
+      findsNothing,
+    );
+    expect(fixture.session.unitActionCalls, 0);
+  });
 
   for (final visible in [false, true]) {
     testWidgets('selected health takes precedence with visible HP $visible', (

@@ -1,0 +1,177 @@
+use aonw_contracts::{
+    CoordinateDto,
+    client::{ArmySupplyStatusDto, ClientQueryDto, ClientQueryResultDto},
+    server::{PlayerQueryServerRequestDto, ServerPlayerQueryOutcomeDto},
+};
+use aonw_domain::{
+    City, CityId, GameState, HexCoord, MovementUnits, TransportCondition, TransportNetwork,
+    TransportSegment, Unit, UnitId, UnitKind, UnitPosture,
+};
+use aonw_server_runtime::query_player_dto;
+
+use super::*;
+
+fn garrison(condition: TransportCondition) -> support::Fixture {
+    let rules = RulesetDefinition::standard();
+    let map = support::map(4);
+    let owner = player("player-1");
+    let base = support::fixture([player("player-2")]);
+    let soldier = Unit::builder(
+        UnitId::new("guard").unwrap(),
+        owner.clone(),
+        UnitKind::Warrior,
+        "Guard",
+        HexCoord::new(3, 0),
+        MovementUnits::ZERO,
+    )
+    .with_posture(UnitPosture::Fortified)
+    .with_hit_points(Some(4))
+    .build()
+    .unwrap();
+    let city = City::builder(
+        CityId::new("home").unwrap(),
+        owner.clone(),
+        "Home",
+        HexCoord::new(0, 0),
+    )
+    .build()
+    .unwrap();
+    let roads = TransportNetwork::try_new(
+        [(1, condition), (2, TransportCondition::Operational)].map(|(col, status)| {
+            TransportSegment::road(HexCoord::new(col, 0), status, owner.clone(), None)
+        }),
+    )
+    .unwrap();
+    let state = GameState::builder(
+        base.state.revision(),
+        base.state.turn(),
+        map.bounds(),
+        rules.occupancy_policy(),
+        [soldier],
+    )
+    .with_match_lifecycle(base.state.match_lifecycle().clone())
+    .with_cities([city])
+    .with_transport_network(roads)
+    .try_build()
+    .unwrap();
+    support::Fixture {
+        state,
+        world: PreparedServerWorld::try_new(map, rules.clone()).unwrap(),
+    }
+}
+
+fn verify_private_report(
+    fixture: &support::Fixture,
+    local: &mut LocalRuntime,
+    status: ArmySupplyStatusDto,
+    recovery: u32,
+) {
+    let query = ClientQueryDto::UnitActionOptions {
+        expected_revision: 7,
+        unit_id: "guard".into(),
+    };
+    let request = |actor: &str| PlayerQueryServerRequestDto {
+        api_version: SERVER_HOST_API_VERSION,
+        behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
+        authenticated_actor_player_id: actor.to_owned(),
+        activity_history: None,
+        query: query.clone(),
+        map_hash: fixture.world.map_hash().to_string(),
+        ruleset_hash: fixture.world.ruleset_hash().to_string(),
+        state: encode_game_state(&fixture.state),
+    };
+    let ServerPlayerQueryOutcomeDto::Failure { error } =
+        query_player_dto(fixture.world.clone(), request("player-2")).unwrap()
+    else {
+        panic!("foreign supply was disclosed")
+    };
+    assert_eq!(error.code, "unit_not_controlled");
+    let ServerPlayerQueryOutcomeDto::Success { result } =
+        query_player_dto(fixture.world.clone(), request("player-1")).unwrap()
+    else {
+        panic!("expected owner query")
+    };
+    let ClientOutcomeDto::Success { response } = ClientProtocol::dispatch(
+        local,
+        ClientRequestDto {
+            api_version: CLIENT_API_VERSION,
+            request: ClientRequestBodyDto::Query { query },
+        },
+    )
+    .outcome
+    else {
+        panic!("expected local result")
+    };
+    let ClientResponseBodyDto::Query {
+        result: local_result,
+    } = *response
+    else {
+        panic!("wrong response")
+    };
+    assert_eq!(*result, local_result);
+    let ClientQueryResultDto::UnitActionOptions {
+        supply: Some(report),
+        ..
+    } = *result
+    else {
+        panic!("missing army supply")
+    };
+    assert_eq!(
+        (report.status, report.recovery_per_turn),
+        (status, recovery)
+    );
+    assert_eq!(
+        report.source,
+        (recovery == 2).then_some(CoordinateDto { col: 2, row: 0 })
+    );
+}
+
+#[test]
+fn army_supply_matches_private_queries_settlement_saves_and_replay_on_both_hosts() {
+    for (condition, status, recovery) in [
+        (
+            TransportCondition::Operational,
+            ArmySupplyStatusDto::Road,
+            2,
+        ),
+        (
+            TransportCondition::Pillaged,
+            ArmySupplyStatusDto::OutOfRange,
+            1,
+        ),
+    ] {
+        let fixture = garrison(condition);
+        let map = support::map(4);
+        let rules = RulesetDefinition::standard().clone();
+        let submit = ClientCommandDto::SubmitTurn {
+            expected_revision: 7,
+        };
+        verify_command_shape("army supply", &fixture, &map, submit.clone());
+        let mut local = LocalRuntime::default();
+        local
+            .open(OpenSession::from_state(
+                map.clone(),
+                rules.clone(),
+                fixture.state.clone(),
+                player("player-1"),
+            ))
+            .unwrap();
+
+        verify_private_report(&fixture, &mut local, status, recovery);
+        assert_eq!(
+            dispatch_local(&mut local, submit).outcome,
+            ClientCommandOutcomeDto::Accepted
+        );
+        let expected = local_snapshot(&mut local);
+        assert_eq!(expected.units[0].hit_points, Some(4 + recovery));
+        let replay = local.export_replay_json().unwrap();
+        let verification =
+            LocalRuntime::verify_replay_json(map.clone(), rules.clone(), &replay).unwrap();
+        assert_eq!(&verification.final_stamp, local.snapshot().unwrap().stamp());
+        let mut restored = LocalRuntime::default();
+        restored
+            .open_save_json(map, rules, &local.export_save_json().unwrap())
+            .unwrap();
+        assert_eq!(local_snapshot(&mut restored), expected);
+    }
+}

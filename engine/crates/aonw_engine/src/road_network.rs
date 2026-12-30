@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet, btree_map::Entry};
 
 use aonw_content::RulesetDefinition;
 use aonw_domain::{
-    CityId, DiplomaticRelationStatus, FogVisibility, GameState, HexCoord, PlayerId,
+    CityId, DiplomaticRelationStatus, FogVisibility, GameState, HexCoord, PlayerId, Unit,
     UnitMovementDomain,
 };
 
@@ -36,7 +36,7 @@ impl RoadNetwork {
     /// Computes the same connections for settlement, supply and the recipient view.
     #[must_use]
     pub fn for_player(state: &GameState, player: &PlayerId, ruleset: &RulesetDefinition) -> Self {
-        Self::derive(state, player, ruleset, None)
+        Self::derive(state, player, ruleset, None, false)
     }
 
     /// The road planner also needs a city representative for each component,
@@ -47,8 +47,26 @@ impl RoadNetwork {
         ruleset: &RulesetDefinition,
     ) -> (Self, BTreeMap<HexCoord, CityId>) {
         let mut anchors = BTreeMap::new();
-        let network = Self::derive(state, player, ruleset, Some(&mut anchors));
+        let network = Self::derive(state, player, ruleset, Some(&mut anchors), false);
         (network, anchors)
+    }
+
+    pub(crate) fn has_blockade(&self) -> bool {
+        self.roads
+            .values()
+            .any(|&status| status == RoadStatus::Blockaded)
+    }
+
+    /// Check whether lifting visible blockades alone would restore a connection.
+    /// Ownership, territory and operational status still constrain this graph.
+    pub(crate) fn anchors_without_blockades(
+        state: &GameState,
+        player: &PlayerId,
+        ruleset: &RulesetDefinition,
+    ) -> BTreeMap<HexCoord, CityId> {
+        let mut anchors = BTreeMap::new();
+        Self::derive(state, player, ruleset, Some(&mut anchors), true);
+        anchors
     }
 
     fn derive(
@@ -56,6 +74,7 @@ impl RoadNetwork {
         player: &PlayerId,
         ruleset: &RulesetDefinition,
         anchors: Option<&mut BTreeMap<HexCoord, CityId>>,
+        ignore_blockades: bool,
     ) -> Self {
         let mut network = Self::default();
         let mut remaining = BTreeMap::new();
@@ -64,7 +83,7 @@ impl RoadNetwork {
                 continue;
             }
             let hex = segment.coordinate();
-            if blockaded(state, player, ruleset, hex) {
+            if !ignore_blockades && blockaded(state, player, ruleset, hex) {
                 network.roads.insert(hex, RoadStatus::Blockaded);
             } else {
                 network.roads.insert(hex, RoadStatus::Isolated);
@@ -158,7 +177,15 @@ pub(crate) fn foreign_territory(state: &GameState, player: &PlayerId, hex: HexCo
         })
 }
 
-fn blockaded(
+// Only the unit kind is public. Do not inspect a commander's private army.
+pub(crate) fn land_combat_unit(ruleset: &RulesetDefinition, unit: &Unit) -> bool {
+    ruleset.unit(unit.kind()).is_some_and(|definition| {
+        definition.capabilities().movement_domain.domain() == UnitMovementDomain::Land
+            && definition.combat().attack() > 0
+    })
+}
+
+pub(crate) fn blockaded(
     state: &GameState,
     player: &PlayerId,
     ruleset: &RulesetDefinition,
@@ -168,12 +195,8 @@ fn blockaded(
         return false;
     }
     state.units_at(hex).any(|unit| {
-        // Only the unit kind is public. Do not inspect a commander's private army.
         unit.owner_player_id() != player
-            && ruleset.unit(unit.kind()).is_some_and(|definition| {
-                definition.capabilities().movement_domain.domain() == UnitMovementDomain::Land
-                    && definition.combat().attack() > 0
-            })
+            && land_combat_unit(ruleset, unit)
             && state
                 .diplomacy()
                 .relation_between(player, unit.owner_player_id())

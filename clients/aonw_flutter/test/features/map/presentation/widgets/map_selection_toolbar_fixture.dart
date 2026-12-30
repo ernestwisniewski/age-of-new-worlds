@@ -29,6 +29,22 @@ import 'map_withdrawal_fixture.dart';
 
 enum ToolbarSelectionSample { soldier, worker, city, hex }
 
+const toolbarCitySupply = ArmySupplyView(
+  status: ArmySupplyStatusView.city,
+  source: (col: 1, row: 0),
+  distance: 1,
+  range: 2,
+  recoveryPerTurn: 2,
+);
+
+const toolbarCutSupply = ArmySupplyView(
+  status: ArmySupplyStatusView.cut,
+  source: null,
+  distance: null,
+  range: null,
+  recoveryPerTurn: 1,
+);
+
 // Full-health unitActionOptions from the standard ruleset, before modifiers.
 // Movement is in half-points. Attack support is independent of visible targets.
 typedef _UnitProfile = ({int hp, int movement, bool attacks});
@@ -61,6 +77,7 @@ final class SelectionToolbarFixture {
     this.activeOrder,
     this.queuedMove,
     this.canHeal,
+    this.supply,
     this.isTurnSkipped = false,
     this.rejectedAction = UnitActionKindView.fortify,
     this.movementTargetingAvailable,
@@ -89,6 +106,7 @@ final class SelectionToolbarFixture {
   final ActiveUnitOrderView? activeOrder;
   final QueuedUnitMoveView? queuedMove;
   final bool? canHeal;
+  final ArmySupplyView? supply;
   final bool isTurnSkipped;
   final UnitActionKindView rejectedAction;
   final bool? movementTargetingAvailable;
@@ -217,6 +235,7 @@ final class SelectionToolbarFixture {
       canSkip: true,
       canCancel: true,
       canHeal: _wounded,
+      supply: supply,
       hitPoints: selectedHealth?.$1 ?? (_live ? unit.hitPoints : null),
       maximumHitPoints:
           selectedHealth?.$2 ?? (_live ? unit.maximumHitPoints : null),

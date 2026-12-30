@@ -10,10 +10,12 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/map_test_fixture.dart';
 
 part 'active_unit_order_view_mapper_cases.dart';
+part 'army_supply_view_mapper_cases.dart';
 
 void main() {
   const mapper = UnitActionOptionsViewMapper();
   _activeUnitOrderMapperCases();
+  _armySupplyMapperCases();
 
   test(
     'maps authoritative blockers, cancel state and exact movement scale',
@@ -58,6 +60,7 @@ void main() {
       expect(
         () => mapper.options(
           _wire(
+            supply: _citySupply(),
             unitId: field == 'unit' ? 'another-unit' : 'preview-commander',
             stamp: AonwSessionStamp(
               revision: field == 'revision' ? 1 : 0,
@@ -134,7 +137,7 @@ void main() {
       );
       expect(
         () => mapper.options(
-          _wire(),
+          _wire(supply: _citySupply()),
           unitId: 'preview-commander',
           expectedPlayer: player,
           map: testMapScene().map,
@@ -153,6 +156,7 @@ AonwUnitActionOptionsResult _wire({
   bool canCancel = true,
   AonwCommandRejectionCode? cancelBlocker,
   bool canHeal = false,
+  AonwArmySupply? supply,
   AonwCommandRejectionCode? jobBlocker =
       AonwCommandRejectionCode.workerJobNotActive,
   AonwCommandRejectionCode? assignmentBlocker =
@@ -176,6 +180,7 @@ AonwUnitActionOptionsResult _wire({
   canSkip: true,
   canCancel: canCancel,
   canHeal: canHeal,
+  supply: supply,
   hitPoints: canHeal ? 4 : 8,
   maximumHitPoints: 8,
   workerJobCancelRejectionCode: jobBlocker,

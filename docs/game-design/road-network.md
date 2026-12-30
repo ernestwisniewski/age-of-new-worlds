@@ -11,6 +11,28 @@ Each city counts once. Three cities connected in a loop earn three gold
 per turn, even when your empire has reached the map's
 [supply limit](../../engine/crates/aonw_engine/src/production/supply.rs).
 
+## Army supply
+
+Wounded land combat units recover **2 HP per turn** while fortified
+with supplies and **1 HP** without them. Select your unit and open its
+details to see its current source, delivery distance and range. The
+[healing control](combat-preview.md#healing) shows the current rate.
+The engine checks again when your units recover.
+
+| Status | How to secure delivery |
+| --- | --- |
+| City | Stay within two hexes of your own city center with an open road next to it. At distance two, at least one intermediate hex must be explored, passable by land and open to your supplies. |
+| Road | Stand on or next to an operational road you built that connects to one of your cities. Even a branch leading out from a single city works. |
+| No road | Build a road next to your city center. A road under the center alone does not count. |
+| Cut | Clear a visible wartime blockade or open another route. A free route keeps supplies moving even when the shortest route is blocked. |
+| Out of range | Move closer to a city, extend your network or build a detour around a damaged road. A road disconnected from all your cities cannot deliver supplies. |
+
+Direct delivery takes priority. The road distance counts only the last
+step from the road to the unit. Visible territory controlled by a known
+foreign city blocks transit. A hidden enemy never breaks a supply line.
+No bonuses stack. Supplying a unit consumes no stockpile and does not
+increase the recruitment limit.
+
 ## Planning a road
 
 Select a ready worker in or next to your city, or on or beside a road

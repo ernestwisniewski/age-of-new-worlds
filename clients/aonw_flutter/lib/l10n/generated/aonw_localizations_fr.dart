@@ -4168,7 +4168,6 @@ class AonwLocalizationsFr extends AonwLocalizations {
   @override
   String unitOrderStatus(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
-      'healing': 'Soins · +1 HP/tour',
       'skipped': 'Tour passé',
       'other': 'Ordre en cours',
     });
@@ -4179,8 +4178,6 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String unitOrderHint(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'fortify': 'Gardez la position jusqu’à l’annulation de l’ordre.',
-      'recover':
-          'Gardez la position et récupérez 1 HP par tour jusqu’à guérison complète.',
       'cancelFirst': 'Annulez d’abord l’ordre en cours.',
       'noTarget': 'Aucune cible à portée.',
       'waiting': 'Attendez la fin de l’action en cours.',
@@ -4222,6 +4219,40 @@ class AonwLocalizationsFr extends AonwLocalizations {
   @override
   String unitSelectionMovementHpSubtitle(String movement, int hp, int maxHp) {
     return 'Déplacer $movement • HP $hp/$maxHp';
+  }
+
+  @override
+  String unitRecoveryStatus(int amount) {
+    return 'Soins · +$amount HP/tour';
+  }
+
+  @override
+  String unitRecoveryHint(int amount) {
+    return 'Gardez la position et récupérez $amount HP par tour jusqu’à guérison complète.';
+  }
+
+  @override
+  String unitSupplyStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'city': 'Ravitaillement par la ville',
+      'road': 'Ravitaillement par la route',
+      'cut': 'Ravitaillement coupé par un blocus ennemi',
+      'noRoad':
+          'Le ravitaillement exige une de vos routes ouvertes à côté du centre-ville',
+      'outOfRange': 'Hors de portée du ravitaillement',
+      'other': 'Hors de portée du ravitaillement',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String unitSupplyRange(int col, int row, int distance, int range) {
+    return 'Case ($col, $row) · Distance $distance · Portée $range';
+  }
+
+  @override
+  String unitFortifiedRecovery(int amount) {
+    return 'En position fortifiée · +$amount HP/tour';
   }
 
   @override
