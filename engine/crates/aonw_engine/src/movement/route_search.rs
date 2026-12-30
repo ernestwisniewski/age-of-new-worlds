@@ -1,3 +1,6 @@
+mod safe_destination;
+pub(crate) use safe_destination::find_safe_destination;
+
 use std::cmp::Ordering;
 use std::collections::BinaryHeap;
 

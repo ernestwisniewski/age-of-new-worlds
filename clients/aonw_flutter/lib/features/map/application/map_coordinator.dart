@@ -94,6 +94,7 @@ part 'map_coordinator_network.dart';
 part 'map_coordinator_production_inspection.dart';
 part 'map_coordinator_route_change.dart';
 part 'map_coordinator_selection.dart';
+part 'map_coordinator_supply_recovery.dart';
 part 'map_coordinator_targeting.dart';
 part 'map_coordinator_turn_navigation.dart';
 part 'map_coordinator_turn_primary.dart';
@@ -246,7 +247,7 @@ final class MapCoordinator {
   var _loadGeneration = 0;
   var _networkResync = 0;
   var _interactionGeneration = 0;
-  int? _withdrawalSearchGeneration;
+  int? _routeSearchGeneration;
   var _turnWorkRequestId = 0;
 
   bool get readOnly => _capabilities.readOnly;

@@ -4221,6 +4221,48 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
+  String get endTurnSupplyRisk => 'Unidades heridas sin suministro';
+
+  @override
+  String get endTurnSupplyHelp =>
+      'Sin suministro, las unidades fortificadas se curan más despacio. Selecciona una unidad para ver la ruta de regreso al suministro.';
+
+  @override
+  String get endTurnCombinedRisk => 'Antes de terminar el turno';
+
+  @override
+  String get supplyRecoveryTitle => 'Reabastecer';
+
+  @override
+  String get supplyRecoveryPreview => 'Ver ruta de reabastecimiento';
+
+  @override
+  String supplyRecoveryStats(int turns, String cost) {
+    return 'Turnos · $turns   Coste de movimiento · $cost';
+  }
+
+  @override
+  String supplyRecoveryHealing(int here, int there) {
+    return 'Curación al fortificarse · +$here → +$there PV/turno';
+  }
+
+  @override
+  String get supplyRecoveryNone =>
+      'No hay una ruta segura por las casillas visibles.';
+
+  @override
+  String get supplyRecoveryBlocked =>
+      'La unidad no puede moverse o ya tiene órdenes.';
+
+  @override
+  String get supplyRecoveryChanged =>
+      'La ruta ha cambiado. Vuelve a seleccionar la unidad.';
+
+  @override
+  String get supplyRecoveryHint =>
+      'La ruta evita las amenazas conocidas. Revísala en el próximo turno.';
+
+  @override
   String unitSupplyLost(int count) {
     return 'Suministro perdido · $count';
   }

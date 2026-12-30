@@ -4125,6 +4125,48 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String get endTurnSupplyRisk => 'Ranne jednostki bez zaopatrzenia';
+
+  @override
+  String get endTurnSupplyHelp =>
+      'Bez zaopatrzenia umocnione jednostki leczą się wolniej. Wybierz jednostkę, aby sprawdzić trasę powrotu do zaopatrzenia.';
+
+  @override
+  String get endTurnCombinedRisk => 'Przed zakończeniem tury';
+
+  @override
+  String get supplyRecoveryTitle => 'Powrót';
+
+  @override
+  String get supplyRecoveryPreview => 'Pokaż trasę do zaopatrzenia';
+
+  @override
+  String supplyRecoveryStats(int turns, String cost) {
+    return 'Tury · $turns   Koszt ruchu · $cost';
+  }
+
+  @override
+  String supplyRecoveryHealing(int here, int there) {
+    return 'Leczenie po fortyfikacji · +$here → +$there PŻ/turę';
+  }
+
+  @override
+  String get supplyRecoveryNone =>
+      'Brak bezpiecznej trasy przez widoczne pola.';
+
+  @override
+  String get supplyRecoveryBlocked =>
+      'Jednostka nie może się ruszyć lub ma już rozkazy.';
+
+  @override
+  String get supplyRecoveryChanged =>
+      'Trasa się zmieniła. Wybierz jednostkę ponownie.';
+
+  @override
+  String get supplyRecoveryHint =>
+      'Trasa omija znane zagrożenia. Sprawdź ją ponownie w następnej turze.';
+
+  @override
   String unitSupplyLost(int count) {
     return 'Utrata zaopatrzenia · $count';
   }

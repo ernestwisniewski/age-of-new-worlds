@@ -2,9 +2,9 @@ import '../../diplomacy/read_model/withdrawal_promises.dart';
 import '../application/map_interaction_state.dart';
 import '../read_model/map_view.dart';
 import '../read_model/player_map_view.dart';
+import '../read_model/visible_hostile_threats.dart';
 import 'geometry/odd_q_flat_top_geometry.dart';
 import 'map_target_feedback.dart';
-import 'visible_hostile_threats.dart';
 
 enum WithdrawalBlock { noVisibleMove, promise, threat, mixed }
 

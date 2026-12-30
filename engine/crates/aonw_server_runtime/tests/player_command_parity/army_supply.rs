@@ -11,7 +11,7 @@ use aonw_server_runtime::query_player_dto;
 
 use super::*;
 
-fn garrison(condition: TransportCondition) -> support::Fixture {
+fn garrison(first: TransportCondition, second: TransportCondition) -> support::Fixture {
     let rules = RulesetDefinition::standard();
     let map = support::map(4);
     let owner = player("player-1");
@@ -36,11 +36,9 @@ fn garrison(condition: TransportCondition) -> support::Fixture {
     )
     .build()
     .unwrap();
-    let roads = TransportNetwork::try_new(
-        [(1, condition), (2, TransportCondition::Operational)].map(|(col, status)| {
-            TransportSegment::road(HexCoord::new(col, 0), status, owner.clone(), None)
-        }),
-    )
+    let roads = TransportNetwork::try_new([(1, first), (2, second)].map(|(col, status)| {
+        TransportSegment::road(HexCoord::new(col, 0), status, owner.clone(), None)
+    }))
     .unwrap();
     let state = GameState::builder(
         base.state.revision(),
@@ -65,6 +63,7 @@ fn verify_private_report(
     local: &mut LocalRuntime,
     status: ArmySupplyStatusDto,
     recovery: u32,
+    can_return: bool,
 ) {
     let query = ClientQueryDto::UnitActionOptions {
         expected_revision: 7,
@@ -125,7 +124,28 @@ fn verify_private_report(
         assert!(layer.path.is_empty());
         assert!(layer.road.is_empty());
     }
+    assert_eq!(layer.recovery.is_some(), can_return);
+    if let Some(plan) = layer.recovery {
+        assert_eq!(
+            plan.path,
+            [
+                CoordinateDto { col: 3, row: 0 },
+                CoordinateDto { col: 2, row: 0 }
+            ]
+        );
+        assert_eq!(plan.estimated_turns, 1);
+        assert!(plan.total_cost_units > 0);
+        assert_eq!(plan.recovery_per_turn, 2);
+    }
     let snapshot = local_snapshot(local);
+    assert_eq!(
+        snapshot.units[0]
+            .owned_details
+            .as_ref()
+            .unwrap()
+            .needs_army_supply,
+        recovery == 1
+    );
     assert_eq!(
         snapshot.units[0]
             .owned_details
@@ -146,19 +166,31 @@ fn verify_private_report(
 
 #[test]
 fn army_supply_matches_private_queries_settlement_saves_and_replay_on_both_hosts() {
-    for (condition, status, recovery) in [
+    use TransportCondition::{Operational, Pillaged};
+    for (first, second, status, recovery, can_return) in [
         (
-            TransportCondition::Operational,
+            Operational,
+            Operational,
             ArmySupplyStatusDto::Road,
             2,
+            false,
         ),
         (
-            TransportCondition::Pillaged,
+            Pillaged,
+            Operational,
             ArmySupplyStatusDto::OutOfRange,
             1,
+            false,
+        ),
+        (
+            Operational,
+            Pillaged,
+            ArmySupplyStatusDto::OutOfRange,
+            1,
+            true,
         ),
     ] {
-        let fixture = garrison(condition);
+        let fixture = garrison(first, second);
         let map = support::map(4);
         let rules = RulesetDefinition::standard().clone();
         let submit = ClientCommandDto::SubmitTurn {
@@ -175,7 +207,7 @@ fn army_supply_matches_private_queries_settlement_saves_and_replay_on_both_hosts
             ))
             .unwrap();
 
-        verify_private_report(&fixture, &mut local, status, recovery);
+        verify_private_report(&fixture, &mut local, status, recovery, can_return);
         assert_eq!(
             dispatch_local(&mut local, submit).outcome,
             ClientCommandOutcomeDto::Accepted

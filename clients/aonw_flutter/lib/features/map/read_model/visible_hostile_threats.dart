@@ -1,6 +1,6 @@
 import '../../diplomacy/read_model/diplomacy_view.dart';
-import '../read_model/map_view.dart';
-import '../read_model/player_map_view.dart';
+import 'map_view.dart';
+import 'player_map_view.dart';
 
 /// Current hostile attack ranges disclosed to this player.
 Set<MapHexCoordinate> visibleHostileThreats(PlayerMapView player) {

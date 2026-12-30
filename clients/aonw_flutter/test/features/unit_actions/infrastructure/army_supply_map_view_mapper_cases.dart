@@ -88,11 +88,63 @@ void _armySupplyMapMapperCases() {
     );
   });
 
+  _recoveryMapperCases();
+
   test('allows a counterfactual path or no path when supply is cut', () {
     final cut = _unavailableSupply(AonwArmySupplyStatus.cut);
     expect(_mapSupply(supply: cut, city: const []).path, hasLength(3));
     expect(_mapSupply(supply: cut, path: const []).path, isEmpty);
   });
+}
+
+void _recoveryMapperCases() {
+  ArmySupplyRecoveryView resolve({
+    List<AonwCoordinate> path = const [_origin, _road, _center],
+    bool visibleRoad = true,
+    bool ownCity = true,
+    bool friendlyOccupant = false,
+  }) => _mapSupply(
+    supply: _unavailableSupply(AonwArmySupplyStatus.outOfRange),
+    city: [path.last],
+    path: const [],
+    visibleRoad: visibleRoad,
+    discovered: const [(col: 1, row: 0)],
+    ownCity: ownCity,
+    friendlyOccupant: friendlyOccupant,
+    recovery: AonwArmySupplyRecovery(
+      path: path,
+      estimatedTurns: 1,
+      totalCostUnits: 8,
+      recoveryPerTurn: 2,
+    ),
+  ).recovery!;
+
+  test('returns an immutable route into a vacant owned city', () {
+    final route = resolve();
+    expect(route.path, [(col: 0, row: 0), (col: 1, row: 0), (col: 2, row: 0)]);
+    expect(route.target, (col: 2, row: 0));
+    expect(route.estimatedTurns, 1);
+    expect(route.totalCostUnits, 8);
+    expect(route.recoveryPerTurn, 2);
+    expect(() => route.path.clear(), throwsUnsupportedError);
+  });
+
+  test(
+    'rejects wrong origins, terrain outside current sight and occupancy',
+    () {
+      expect(
+        () => resolve(path: const [_road, _center]),
+        throwsFormatException,
+      );
+      expect(() => resolve(visibleRoad: false), throwsFormatException);
+      expect(() => resolve(ownCity: false), throwsFormatException);
+      expect(() => resolve(friendlyOccupant: true), throwsFormatException);
+      expect(
+        () => resolve(path: const [_origin, _road, _enemy]),
+        throwsFormatException,
+      );
+    },
+  );
 }
 
 ArmySupplyMapView _mapSupply({
@@ -104,11 +156,14 @@ ArmySupplyMapView _mapSupply({
   List<MapHexCoordinate> discovered = const [],
   MapHexCoordinate center = (col: 2, row: 0),
   bool visibleEndpoints = true,
+  bool visibleRoad = false,
+  bool friendlyOccupant = false,
   bool visibleEnemy = true,
   bool includeEnemy = true,
   bool ownRoad = true,
   bool ownCity = true,
   AonwArmySupply? supply,
+  AonwArmySupplyRecovery? recovery,
 }) {
   final scene = testMapScene();
   final player = scene.player;
@@ -116,6 +171,7 @@ ArmySupplyMapView _mapSupply({
     if (visibleEndpoints) center,
     if (visibleEndpoints) (col: 0, row: 0),
     if (visibleEnemy) (col: 1, row: 1),
+    if (visibleRoad) (col: 1, row: 0),
   ];
   final recipient = PlayerMapView(
     actorPlayerId: player.actorPlayerId,
@@ -134,6 +190,8 @@ ArmySupplyMapView _mapSupply({
     diplomacy: player.diplomacy,
     units: [
       testVisibleUnit(),
+      if (friendlyOccupant)
+        testVisibleUnit(id: 'friendly', coordinate: (col: 1, row: 0)),
       if (includeEnemy)
         testVisibleUnit(
           id: 'enemy',
@@ -164,6 +222,7 @@ ArmySupplyMapView _mapSupply({
       path: path,
       blockades: blockades,
       threatened: threatened,
+      recovery: recovery,
     ),
   );
   return const UnitActionOptionsViewMapper()

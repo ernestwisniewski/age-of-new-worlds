@@ -134,6 +134,23 @@ fn foreign_control_must_be_disclosed_before_it_can_interrupt_a_link() {
 }
 
 fn occupation(kind: UnitKind, status: DiplomaticRelationStatus) -> GameStateBuilder {
+    let unit = Unit::builder(
+        UnitId::new("visitor-unit").unwrap(),
+        visitor(),
+        kind,
+        "Visitor",
+        LINK,
+        MovementUnits::new(0),
+    )
+    .build()
+    .unwrap();
+    diplomatic_world([unit], status)
+}
+
+fn diplomatic_world(
+    units: impl IntoIterator<Item = Unit>,
+    status: DiplomaticRelationStatus,
+) -> GameStateBuilder {
     let participants = [owner(), visitor()].map(|id| {
         Participant::try_new(
             id,
@@ -164,17 +181,7 @@ fn occupation(kind: UnitKind, status: DiplomaticRelationStatus) -> GameStateBuil
     let pair = PlayerPair::new(owner(), visitor()).unwrap();
     let relation = DiplomaticRelation::try_new(pair.clone(), status, 0, None, None, None).unwrap();
     let diplomacy = DiplomacyState::try_new(&identity, [pair], [relation], [], [], [], []).unwrap();
-    let unit = Unit::builder(
-        UnitId::new("visitor-unit").unwrap(),
-        visitor(),
-        kind,
-        "Visitor",
-        LINK,
-        MovementUnits::new(0),
-    )
-    .build()
-    .unwrap();
-    world([unit])
+    world(units)
         .with_match_lifecycle(MatchLifecycle::new(identity, turn))
         .with_diplomacy(diplomacy)
 }

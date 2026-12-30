@@ -41,22 +41,46 @@ blockades would restore. Keep blockade markers separate from the path
 because a city's only dispatch road can be blocked even when its direct
 delivery corridor is clear. A threatened road still works.
 
-Reuse a resolver across all owned units in a snapshot. Mark supplied
-units in the owner's view so the client can detect changes without
+Reuse a resolver across all owned units in a snapshot. Distinguish units
+with supply, units needing supply and units outside the system. The
+client can warn about wounded units before ending a turn without
 requesting a map for every unit. The turn reset and internal planner
 queries skip the overlay.
+
+### Returning to supply
+
+For an unsupplied unit, [collect destinations](../../engine/crates/aonw_engine/src/army_supply/recovery.rs)
+from current city and road coverage. The unit must be active or fortified,
+able to move, visible to its owner and free of queued movement. An
+unresolved action or founding draft also blocks the offer.
+
+Use [one movement search](../../engine/crates/aonw_engine/src/movement/route_search/safe_destination.rs)
+across those destinations. Rank by arrival turn, total movement cost,
+step count, column and row. Track safety along each path. After the
+origin, require every hex to be visible and vacant. Exclude foreign
+cities, blockades, threatened roads and visible hostile attack ranges.
+The origin itself may be under attack.
+
+An ordinary move specifies only a target. Removing dangerous shortcuts
+from the search could produce a detour that the command would never
+take. Check the first settled path to each destination and skip that
+destination if its path is unsafe. Return the first safe proposal.
+Previewing it leaves the turn and existing orders unchanged.
 
 ## Consequences
 
 The [protocol](../multiplayer-protocol.md) exposes the delivery point
 and recovery rate only to the owner. Visible health remains public.
-Client API 61 and server host API 25 carry the map and include
-`ownedDetails.hasArmySupply` only when true. Behavior 12 still governs
-recovery. The map, destination preview and supply notices need no new
-checkpoint field, replay entry or behavior fingerprint. The
+Client API 62 and server host API 26 add the optional return route and
+the owner's unsupplied flag. Schema 3 and behavior 12 remain unchanged.
+Only a confirmed move enters the command history. Projection 2 replay
+receipts omit the derived \`needsArmySupply\` field so existing recordings
+still verify. Live views and patches include it for the owner. The
 [parity test](../../engine/crates/aonw_server_runtime/tests/player_command_parity/army_supply.rs)
-checks the map and supply flag for intact and broken roads across
+checks the map, return proposal and supply flags across
 both hosts, private queries, settlement, save restoration and replay.
 The [overlay tests](../../engine/crates/aonw_engine/src/road_network/tests/army_supply/overlay.rs)
 compare coverage with individual delivery checks and exercise fog,
-blockades and alternate routes.
+blockades and alternate routes. The
+[return tests](../../engine/crates/aonw_engine/src/road_network/tests/army_supply/recovery.rs)
+compare the suggestion with the ordinary route and executed move.

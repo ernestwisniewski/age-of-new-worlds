@@ -27,6 +27,7 @@ final class ArmySupplyMapView {
     required List<MapHexCoordinate> path,
     required Set<MapHexCoordinate> blockades,
     required Set<MapHexCoordinate> threatened,
+    this.recovery,
   }) : city = Set.unmodifiable(city),
        road = Set.unmodifiable(road),
        path = List.unmodifiable(path),
@@ -38,4 +39,22 @@ final class ArmySupplyMapView {
   final List<MapHexCoordinate> path;
   final Set<MapHexCoordinate> blockades;
   final Set<MapHexCoordinate> threatened;
+  final ArmySupplyRecoveryView? recovery;
+}
+
+/// The proposed path begins at the selected unit and ends in supplied land.
+final class ArmySupplyRecoveryView {
+  ArmySupplyRecoveryView({
+    required List<MapHexCoordinate> path,
+    required this.estimatedTurns,
+    required this.totalCostUnits,
+    required this.recoveryPerTurn,
+  }) : assert(path.length >= 2),
+       path = List.unmodifiable(path);
+
+  final List<MapHexCoordinate> path;
+  final int estimatedTurns;
+  final int totalCostUnits;
+  final int recoveryPerTurn;
+  MapHexCoordinate get target => path.last;
 }

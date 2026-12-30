@@ -34,6 +34,30 @@ final class _SupplyGeometry {
     }
   }
 
+  /// Mint dots distinguish proposed movement from a supply delivery or cut.
+  void addRecovery(ArmySupplyRecoveryView plan) {
+    final path = plan.path;
+    if (!path.every(_visible)) return;
+    var start = mapProjectedTopFaceCenter(cache, path.first);
+    for (final hex in path.skip(1)) {
+      final end = mapProjectedTopFaceCenter(cache, hex);
+      final dots = ui.Path();
+      final step = (end - start) / 5;
+      for (var index = 0; index < 5; index++) {
+        dots.addOval(
+          ui.Rect.fromCircle(center: start + step * (index + .5), radius: 2.8),
+        );
+      }
+      paths.add(_Ink.recovery, dots);
+      start = end;
+    }
+    _badge(plan.target, _Symbol.heal);
+  }
+
+  bool _visible(MapHexCoordinate hex) =>
+      cache.tilePaths.containsKey(hex) &&
+      player.fog.visibilityAt(hex) == MapFogVisibilityView.visible;
+
   void _area(MapHexCoordinate hex, {required bool road}) {
     final corners = mapProjectedTopFaceCorners(cache, hex);
     paths.add(road ? _Ink.road : _Ink.city, mapPathFromCorners(corners));

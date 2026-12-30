@@ -1,7 +1,9 @@
 //! Local army supply derived from the owner's knowledge at a single revision.
 
 mod overlay;
+mod recovery;
 pub use overlay::ArmySupplyMap;
+pub use recovery::ArmySupplyRecovery;
 
 use std::collections::BTreeMap;
 
@@ -43,6 +45,7 @@ pub struct ArmySupply {
 
 const CITY_RANGE: u32 = 2;
 const ROAD_RANGE: u32 = 1;
+const SUPPLIED_RECOVERY: u32 = 2;
 
 impl ArmySupply {
     fn delivered(status: ArmySupplyStatus, source: HexCoord, distance: u32, range: u32) -> Self {
@@ -51,7 +54,7 @@ impl ArmySupply {
             source: Some(source),
             distance: Some(distance),
             range: Some(range),
-            recovery_per_turn: 2,
+            recovery_per_turn: SUPPLIED_RECOVERY,
         }
     }
 
@@ -108,8 +111,14 @@ impl<'a> ArmySupplyResolver<'a> {
     /// No map overlay is built when checking a roster or settling a turn.
     #[must_use]
     pub fn supplied(&mut self, unit: &Unit) -> bool {
-        self.for_unit(unit)
-            .is_some_and(|supply| supply.source.is_some())
+        self.delivery_status(unit) == Some(true)
+    }
+
+    /// The delivery status for a land combat unit, or none for an ineligible unit.
+    /// This does not plan a route or construct the map overlay.
+    #[must_use]
+    pub fn delivery_status(&mut self, unit: &Unit) -> Option<bool> {
+        self.for_unit(unit).map(|supply| supply.source.is_some())
     }
 
     pub(crate) fn for_unit(&mut self, unit: &Unit) -> Option<ArmySupply> {

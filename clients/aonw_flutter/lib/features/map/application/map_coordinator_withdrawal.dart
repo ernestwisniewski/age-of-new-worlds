@@ -10,7 +10,7 @@ extension MapCoordinatorWithdrawal on MapCoordinator {
     List<MapHexCoordinate> targets,
     Comparator<RoutePlanView> compare,
   ) async {
-    if (_withdrawalSearchGeneration == _interactionGeneration ||
+    if (_routeSearchGeneration == _interactionGeneration ||
         _withdrawalSelection(expected) == null) {
       return WithdrawalRouteResult.cancelled;
     }
@@ -23,7 +23,7 @@ extension MapCoordinatorWithdrawal on MapCoordinator {
       return WithdrawalRouteResult.cancelled;
     }
     final generation = ++_interactionGeneration;
-    _withdrawalSearchGeneration = generation;
+    _routeSearchGeneration = generation;
     try {
       return await _probeWithdrawalRoutes(
         expected,
@@ -33,8 +33,8 @@ extension MapCoordinatorWithdrawal on MapCoordinator {
         compare,
       );
     } finally {
-      if (_withdrawalSearchGeneration == generation) {
-        _withdrawalSearchGeneration = null;
+      if (_routeSearchGeneration == generation) {
+        _routeSearchGeneration = null;
       }
     }
   }

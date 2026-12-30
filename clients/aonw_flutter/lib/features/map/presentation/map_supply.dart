@@ -39,6 +39,12 @@ ArmySupplyMapView? selectedSupplyMap(
   return _allowsSupply(interaction, player) ? options.supplyMap : null;
 }
 
+/// A preview takes priority over a suggested path on the supply layer.
+ArmySupplyRecoveryView? suggestedSupplyRoute(
+  MapInteractionState interaction,
+  PlayerMapView player,
+) => interaction.route == null ? interaction.supplyRecoveryFor(player) : null;
+
 bool _allowsSupply(MapInteractionState interaction, PlayerMapView player) =>
     interaction.selectionCommandsReady &&
     interaction.actionDeck?.queryFailure == null &&

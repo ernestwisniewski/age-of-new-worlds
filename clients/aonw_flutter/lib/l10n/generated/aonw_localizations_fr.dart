@@ -4232,6 +4232,48 @@ class AonwLocalizationsFr extends AonwLocalizations {
   }
 
   @override
+  String get endTurnSupplyRisk => 'Unités blessées sans ravitaillement';
+
+  @override
+  String get endTurnSupplyHelp =>
+      'Sans ravitaillement, les unités en position fortifiée guérissent plus lentement. Sélectionnez une unité pour voir son trajet de retour vers une zone ravitaillée.';
+
+  @override
+  String get endTurnCombinedRisk => 'Avant de terminer le tour';
+
+  @override
+  String get supplyRecoveryTitle => 'Retour';
+
+  @override
+  String get supplyRecoveryPreview =>
+      'Voir le trajet vers une zone ravitaillée';
+
+  @override
+  String supplyRecoveryStats(int turns, String cost) {
+    return 'Tours · $turns   Coût de déplacement · $cost';
+  }
+
+  @override
+  String supplyRecoveryHealing(int here, int there) {
+    return 'Soins en position fortifiée · +$here → +$there HP/tour';
+  }
+
+  @override
+  String get supplyRecoveryNone => 'Aucun trajet sûr par les cases visibles.';
+
+  @override
+  String get supplyRecoveryBlocked =>
+      'L’unité ne peut pas se déplacer ou a déjà reçu des ordres.';
+
+  @override
+  String get supplyRecoveryChanged =>
+      'Le trajet a changé. Sélectionnez à nouveau l’unité.';
+
+  @override
+  String get supplyRecoveryHint =>
+      'Le trajet évite les menaces connues. Vérifiez-le à nouveau au prochain tour.';
+
+  @override
   String unitSupplyLost(int count) {
     return 'Ravitaillement perdu · $count';
   }

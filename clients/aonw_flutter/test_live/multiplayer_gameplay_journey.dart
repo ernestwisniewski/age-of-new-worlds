@@ -134,6 +134,9 @@ Future<void> _verifyFoundedCity(AonwEngineSession session, int revision) async {
   )).require<AonwSnapshotResponse>().snapshot;
   expect(snapshot.stamp.revision, revision);
   expect(snapshot.research.activeTechnology, isNotNull);
+  final mover = snapshot.units.singleWhere((unit) => unit.id == 'mover');
+  expect(mover.ownedDetails?.needsArmySupply, isTrue);
+  expect(mover.ownedDetails?.hasArmySupply, isFalse);
   await _verifySupply(session, revision, AonwArmySupplyStatus.noRoad);
   final city = snapshot.cities.singleWhere(
     (city) => city.ownerPlayerId == 'player-1',
@@ -183,6 +186,7 @@ Future<void> _verifySupply(
   expect(options.supplyMap?.path, isEmpty);
   expect(options.supplyMap?.blockades, isEmpty);
   expect(options.supplyMap?.threatened, isEmpty);
+  expect(options.supplyMap?.recovery, isNull);
 }
 
 Future<T> _query<T extends AonwQueryResult>(

@@ -21,7 +21,7 @@ use aonw_projection::{PendingActionView, PlayerViewSnapshot};
 use serde::Serialize;
 
 use crate::CommandResult;
-use crate::client_protocol::{encode_command_result, encoded_result_hash};
+use crate::client_protocol::{encoded_result_hash, replay_receipt};
 use crate::session::Session;
 
 use self::improvements::Improvement;
@@ -95,7 +95,7 @@ impl HistoricalView {
     }
 
     fn command(&self, result: &CommandResult, after: &Self) -> Command {
-        let command = encode_command_result(result);
+        let command = replay_receipt(result);
         let patch = command.view_patch;
         let research = research::project(after.snapshot.research());
         let victory = after.victory();

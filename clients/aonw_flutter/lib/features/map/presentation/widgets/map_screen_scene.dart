@@ -51,7 +51,7 @@ extension _MapScreenScene on _MapScreenState {
       case GameSessionLoading() || GameSessionFailure():
         _flameGame.sceneSink.clearScene();
     }
-    _focusRoadPreview();
+    _focusPlanPreview();
     _focusAttackPreview();
     _synchronizeCityPlanning();
     _observeAutomaticTurn();
@@ -59,18 +59,18 @@ extension _MapScreenScene on _MapScreenState {
 
   // Frame a new choice once. Rebuilds and panning must not pull the player
   // back. On cancellation, restore only within the original unit selection.
-  void _focusRoadPreview() {
+  void _focusPlanPreview({bool returnRequested = false}) {
     final ready = widget.controller.state;
     if (ready is! GameSessionReady ||
         ready.localHandoff.blocksGameplay ||
         _turnReview != null) {
-      _roadFrame = null;
+      _planFrame = null;
       return;
     }
-    _syncRoadChoice(ready);
+    _syncPlanChoice(ready, returnRequested);
   }
 
-  void _syncRoadChoice(GameSessionReady ready) {
+  void _syncPlanChoice(GameSessionReady ready, bool returnRequested) {
     final scope = (
       widget.controller,
       widget.controller.clientSessionIdentity?.instance,
@@ -79,31 +79,55 @@ extension _MapScreenScene on _MapScreenState {
       ready.recipient.stamp.stateDigest,
       ready.interaction.selectedUnitId,
     );
-    final old = _roadFrame;
+    final old = _planFrame;
     final same = old != null && old.scope == scope;
-    final plan = ready.interaction.worker?.previewedRoad;
+    final move = ready.interaction.route;
+    final returning = _isReturnPreview(
+      move,
+      same ? old.plan : null,
+      returnRequested,
+    );
+    final plan = returning ? move : ready.interaction.worker?.previewedRoad;
     final camera = _flameGame.mapCamera;
     if (plan == null) {
-      _roadFrame = null;
+      _planFrame = null;
       if (same) camera.restoreReview(old.camera);
       return;
     }
     if (same && identical(plan, old.plan)) return;
-    final route = selectedRoadPlan(ready.interaction, ready.recipient);
-    if (route == null) return;
+    final path = _previewPath(ready, returning);
+    if (path == null) return;
     final frame = (
       scope: scope,
       plan: plan,
       camera: same ? old.camera : camera.reviewTransform,
     );
-    _roadFrame = frame;
+    _planFrame = frame;
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _frameRoad(route, frame),
+      (_) => _framePlan(path, frame),
     );
   }
 
-  void _frameRoad(MapRoadPlan route, Object frame) {
-    if (!mounted || _roadFrame != frame || !_turnPresentationAvailable) return;
+  // Only an explicit return request may frame a move. Keep that frame
+  // through rebuilds but leave manual route selection alone.
+  bool _isReturnPreview(Object? move, Object? previous, bool requested) =>
+      move != null && (requested || identical(move, previous));
+
+  List<MapHexCoordinate>? _previewPath(GameSessionReady ready, bool returning) {
+    if (returning) {
+      final supply = ready.interaction.supplyRecoveryFor(ready.recipient);
+      final route = ready.interaction.currentRouteFor(ready.recipient);
+      if (supply == null || route == null || !supply.matchesRoute(route)) {
+        return null;
+      }
+      return supply.path;
+    }
+    final road = selectedRoadPlan(ready.interaction, ready.recipient);
+    return road == null ? null : [...road.path, road.destination];
+  }
+
+  void _framePlan(List<MapHexCoordinate> path, Object frame) {
+    if (!mounted || _planFrame != frame || !_turnPresentationAvailable) return;
     final panel = _selectionDockKey.currentContext?.findRenderObject();
     final viewport = context.findRenderObject();
     if (panel is! RenderBox || viewport is! RenderBox || !panel.hasSize) {
@@ -111,10 +135,25 @@ extension _MapScreenScene on _MapScreenState {
     }
     final top = panel.localToGlobal(Offset.zero, ancestor: viewport).dy;
     _flameGame.mapCamera.frameReview(
-      [...route.path, route.destination],
-      top: 64 + MediaQuery.paddingOf(context).top,
+      path,
+      top: _planUpperEdge(viewport),
       bottom: viewport.size.height - top,
     );
+  }
+
+  double _planUpperEdge(RenderBox viewport) {
+    var upper = 64 + MediaQuery.paddingOf(context).top;
+    final legend = _supplyLegendKey.currentContext?.findRenderObject();
+    if (legend is RenderBox && legend.hasSize && !legend.size.isEmpty) {
+      final edge = legend
+          .localToGlobal(
+            legend.size.bottomLeft(Offset.zero),
+            ancestor: viewport,
+          )
+          .dy;
+      if (edge > upper) upper = edge;
+    }
+    return upper;
   }
 
   MapActionPaletteView? _actionPalette(

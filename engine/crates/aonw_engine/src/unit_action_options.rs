@@ -161,9 +161,13 @@ fn options(
     let hit_points = maximum_hit_points.map(|max| unit.hit_points().unwrap_or(max).min(max));
     let mut resolver = crate::ArmySupplyResolver::new(state, context.map(), context.ruleset());
     let supply = resolver.for_unit(unit);
-    let supply_map = supply
-        .filter(|_| include_supply_map)
-        .map(|report| resolver.map_for_unit(unit, report));
+    let supply_map = supply.filter(|_| include_supply_map).map(|report| {
+        let mut overlay = resolver.map_for_unit(unit, report);
+        if blocked.is_none() && report.source.is_none() {
+            overlay.recovery = overlay.find_recovery(state, context.with_world(state), unit);
+        }
+        overlay
+    });
     UnitActionOptions {
         unit_id: unit.id().clone(),
         attack: crate::combat::unit_attack_options(state, context, unit, blocked),

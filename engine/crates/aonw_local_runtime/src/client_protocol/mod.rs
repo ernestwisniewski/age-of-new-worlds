@@ -18,7 +18,7 @@ use sha2::{Digest, Sha256};
 
 use ai_turn::dispatch_ai_turn;
 use decode::DecodedCommand;
-pub(crate) use encode::command_result as encode_command_result;
+pub(crate) use encode::replay_receipt;
 
 /// Framework-neutral dispatcher for the shared Godot and Flutter client protocol.
 pub struct ClientProtocol;
@@ -344,7 +344,7 @@ fn dispatch_open_replay(
 
 pub(crate) fn recipient_result_hash(result: &crate::CommandResult) -> String {
     // Distinguish current receipts from untagged pre-migration projections.
-    encoded_result_hash(&encode_command_result(result), "projection-2:")
+    encoded_result_hash(&replay_receipt(result), "projection-2:")
 }
 
 pub(crate) fn encoded_result_hash(result: &impl serde::Serialize, prefix: &str) -> String {

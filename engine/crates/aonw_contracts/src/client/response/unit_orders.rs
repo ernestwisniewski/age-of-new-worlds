@@ -101,6 +101,52 @@ pub struct ArmySupplyMapDto {
     pub blockades: Vec<CoordinateDto>,
     /// Operating road segments exposed to visible enemies.
     pub threatened: Vec<CoordinateDto>,
+    /// Optional safe, canonical return route. Absent for supplied units.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "ArmySupplyRecoveryDto::when_present"
+    )]
+    pub recovery: Option<ArmySupplyRecoveryDto>,
+}
+
+/// Route proposed to the owner, not a stored movement order.
+#[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ArmySupplyRecoveryDto {
+    /// Movement order from the unit to a known supplied tile, including both ends.
+    pub path: Vec<CoordinateDto>,
+    /// Arrival turn counting the current turn as one.
+    pub estimated_turns: u32,
+    /// Total movement cost in fixed-point units.
+    pub total_cost_units: u32,
+    /// Potential healing per fortified turn at the destination.
+    pub recovery_per_turn: u32,
+}
+
+impl ArmySupplyRecoveryDto {
+    fn when_present<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<Self>, D::Error> {
+        Self::deserialize(deserializer).map(Some)
+    }
+
+    fn consistent(&self, layer: &ArmySupplyMapDto) -> bool {
+        let [origin, steps @ .., target] = self.path.as_slice() else {
+            return false;
+        };
+        let covered = |hex| layer.city.contains(hex) || layer.road.contains(hex);
+        !covered(origin)
+            && covered(target)
+            && layer.path.last().is_none_or(|end| end == origin)
+            && self.recovery_per_turn == 2
+            && self.estimated_turns > 0
+            && (self.estimated_turns as usize) < self.path.len()
+            && (self.total_cost_units as usize) >= self.path.len() - 1
+            && valid_path(&self.path)
+            && steps
+                .iter()
+                .chain([target])
+                .all(|hex| !layer.blockades.contains(hex) && !layer.threatened.contains(hex))
+    }
 }
 
 impl ArmySupplyMapDto {
@@ -113,8 +159,11 @@ impl ArmySupplyMapDto {
     fn consistent(&self, supply: &ArmySupplyDto) -> bool {
         if !valid_tiles(&self.city, &self.road)
             || !valid_tiles(&self.blockades, &self.threatened)
-            || !valid_tiles(&self.path, &[])
-            || !self.path.windows(2).all(|pair| neighbors(pair[0], pair[1]))
+            || !valid_path(&self.path)
+            || self
+                .recovery
+                .as_ref()
+                .is_some_and(|return_plan| supply.source.is_some() || !return_plan.consistent(self))
         {
             return false;
         }
@@ -130,6 +179,10 @@ impl ArmySupplyMapDto {
             ArmySupplyStatusDto::NoRoad | ArmySupplyStatusDto::OutOfRange => self.path.is_empty(),
         }
     }
+}
+
+fn valid_path(path: &[CoordinateDto]) -> bool {
+    valid_tiles(path, &[]) && path.windows(2).all(|pair| neighbors(pair[0], pair[1]))
 }
 
 fn valid_tiles(a: &[CoordinateDto], b: &[CoordinateDto]) -> bool {

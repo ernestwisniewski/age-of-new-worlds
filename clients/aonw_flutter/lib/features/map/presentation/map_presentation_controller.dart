@@ -46,7 +46,7 @@ import '../read_model/pending_action_view.dart';
 import 'map_interaction_audio.dart';
 
 export '../application/map_coordinator.dart'
-    show RouteChangeOptions, WithdrawalRouteResult;
+    show RouteChangeOptions, SupplyRecoveryResult, WithdrawalRouteResult;
 
 part 'map_presentation_inspections.dart';
 part 'map_presentation_merchant_selection.dart';
@@ -417,6 +417,11 @@ extension MapPresentationMovePreviews on MapPresentationController {
     GameSessionReady expected,
     MapHexCoordinate target,
   ) => _coordinator.previewReachableMove(expected, target);
+
+  Future<SupplyRecoveryResult> previewSupplyRecovery(
+    GameSessionReady expected, {
+    bool Function()? active,
+  }) => _coordinator.previewSupplyRecovery(expected, active: active);
 
   Future<WithdrawalRouteResult> previewWithdrawalRoute(
     GameSessionReady expected,

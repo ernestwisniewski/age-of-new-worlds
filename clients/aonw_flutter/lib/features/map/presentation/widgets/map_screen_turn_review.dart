@@ -10,7 +10,7 @@ sealed class _TurnReview {
 final class _EndTurnReview extends _TurnReview {
   const _EndTurnReview(super.player, super.session, this.risks);
 
-  final List<EndTurnWithdrawal> risks;
+  final List<EndTurnRisk> risks;
 }
 
 final class _RouteReview extends _TurnReview {
@@ -77,7 +77,7 @@ extension _MapScreenTurnReview on _MapScreenState {
       return;
     }
     final player = state.recipient;
-    final risks = endTurnWithdrawals(player);
+    final risks = endTurnRisks(player);
     if (risks.isEmpty) {
       controller.endTurn();
       return;
@@ -151,7 +151,7 @@ extension _MapScreenTurnReview on _MapScreenState {
         onClose: () => _resolveReview(review),
         onUnit: (id) => _resolveReview(review, unitId: id),
       ),
-      _EndTurnReview() => EndTurnWithdrawalDialog(
+      _EndTurnReview() => EndTurnRiskDialog(
         turn: review.player.turn,
         risks: review.risks,
         onCancel: () => _resolveReview(review),

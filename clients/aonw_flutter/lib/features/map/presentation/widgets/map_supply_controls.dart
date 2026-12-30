@@ -15,12 +15,16 @@ final class MapSupplyControls extends InheritedWidget {
   const MapSupplyControls({
     required this.showing,
     required this.onToggle,
+    this.recovery,
+    this.onRecover,
     required super.child,
     super.key,
   });
 
   final bool showing;
   final VoidCallback? onToggle;
+  final ArmySupplyRecoveryView? recovery;
+  final VoidCallback? onRecover;
 
   static MapSupplyControls? maybeOf(BuildContext context) {
     final controls = context
@@ -33,7 +37,10 @@ final class MapSupplyControls extends InheritedWidget {
 
   @override
   bool updateShouldNotify(MapSupplyControls oldWidget) =>
-      showing != oldWidget.showing || onToggle != oldWidget.onToggle;
+      showing != oldWidget.showing ||
+      onToggle != oldWidget.onToggle ||
+      recovery != oldWidget.recovery ||
+      onRecover != oldWidget.onRecover;
 }
 
 /// Only a preview or an explicitly enabled layer takes space over the map.
@@ -77,7 +84,7 @@ final class MapSupplyLegend extends StatelessWidget {
               spacing: 4,
               children: [
                 if (destination != null)
-                  _destination(context, status, destination)
+                  _preview(context, controls, status, destination)
                 else ...[
                   Text(
                     l10n.unitSupplyStatus(status.name),
@@ -151,6 +158,36 @@ final class MapSupplyLegend extends StatelessWidget {
         ),
         style: AonwTextStyles.labelSmall,
       );
+
+  Widget _preview(
+    BuildContext context,
+    MapSupplyControls controls,
+    ArmySupplyStatusView current,
+    SupplyCoverage coverage,
+  ) {
+    final summary = _destination(context, current, coverage);
+    final plan = controls.recovery;
+    final route = interaction.currentRouteFor(player);
+    if (plan == null || route == null || !plan.matchesRoute(route)) {
+      return summary;
+    }
+    final supply = interaction.actionDeck!.options!.supply!;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        summary,
+        Text(
+          context.aonwL10n.supplyRecoveryHealing(
+            supply.recoveryPerTurn,
+            plan.recoveryPerTurn,
+          ),
+          key: const ValueKey('supply-recovery-healing'),
+          textAlign: TextAlign.center,
+          style: AonwTextStyles.body.copyWith(fontSize: 12),
+        ),
+      ],
+    );
+  }
 
   Widget _destination(
     BuildContext context,

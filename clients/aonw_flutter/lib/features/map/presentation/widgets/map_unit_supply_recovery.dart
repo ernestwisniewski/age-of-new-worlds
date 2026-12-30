@@ -1,0 +1,71 @@
+part of 'map_selection_overlay.dart';
+
+String _recoveryStats(
+  AonwLocalizations l10n,
+  UnitActionOptionsView options,
+  ArmySupplyRecoveryView plan,
+) => l10n.supplyRecoveryStats(
+  plan.estimatedTurns,
+  _movementFormatter(l10n, options)(plan.totalCostUnits),
+);
+
+final class _UnitSupplyRecovery extends StatelessWidget {
+  const _UnitSupplyRecovery({
+    required this.controls,
+    required this.options,
+    required this.onClose,
+  });
+
+  final MapSupplyControls controls;
+  final UnitActionOptionsView options;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.aonwL10n;
+    final plan = controls.recovery;
+    if (plan == null) {
+      final blocked =
+          options.movementUnits == 0 ||
+          options.isTurnSkipped ||
+          options.queuedMove != null ||
+          options.activeOrder != null;
+      return Text(
+        blocked ? l10n.supplyRecoveryBlocked : l10n.supplyRecoveryNone,
+        key: const ValueKey('supply-recovery-unavailable'),
+        style: AonwTextStyles.body,
+      );
+    }
+    final preview = controls.onRecover;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      spacing: AonwSpacing.xs,
+      children: [
+        Text(
+          _recoveryStats(l10n, options, plan),
+          style: AonwTextStyles.bodyStrong,
+        ),
+        Text(
+          l10n.supplyRecoveryHealing(
+            options.supply!.recoveryPerTurn,
+            plan.recoveryPerTurn,
+          ),
+          style: AonwTextStyles.body,
+        ),
+        Text(l10n.supplyRecoveryHint, style: AonwTextStyles.body),
+        TextButton.icon(
+          key: const ValueKey('unit-details-supply-recovery'),
+          icon: const Icon(Icons.alt_route),
+          label: Text(l10n.supplyRecoveryPreview),
+          onPressed: preview == null
+              ? null
+              : () {
+                  onClose();
+                  preview();
+                },
+        ),
+      ],
+    );
+  }
+}

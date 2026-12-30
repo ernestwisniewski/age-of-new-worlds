@@ -96,8 +96,8 @@ a private view from another player's history.
 
 | Boundary | Contract |
 | --- | --- |
-| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 61 |
-| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 25 |
+| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 62 |
+| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 26 |
 | Stored state and replay | [Schema 3 and behavior 12](engine-persistence.md#behavior-12) |
 
 Both native adapters require an exact version match. Serverpod forwards
@@ -115,10 +115,10 @@ Behavior 12 uses [army supply](game-design/road-network.md#army-supply)
 for fortified recovery. There is no automatic migration from behavior 11.
 Finish or archive older matches on their original server build before upgrading.
 
-Client API 61 and server host API 25 add the owner's
-[supply map](#army-supply-map) and the supply flag in unit views.
-These are derived views. The save schema and behavior fingerprint
-remain unchanged.
+Client API 62 and server host API 26 add an optional
+[return route](#return-to-supply) and flag unsupplied units in the
+owner's view. These are derived from the current revision. Schema 3
+and behavior 12 remain unchanged.
 
 Unit production options and unit details report `oilUpkeep` when the unit
 will consume oil after deployment. The value is a positive integer per turn.
@@ -126,11 +126,13 @@ Omission means zero. Resource options still cover the initial reservation.
 
 ## Player snapshots and patches
 
-A supplied land combat unit carries `ownedDetails.hasArmySupply` with
-the sole permitted value `true`. Rust omits the key for all other units.
-Only the owner receives `ownedDetails`. A unit upsert replaces the record,
-so omission clears a previous flag. A patch without an upsert leaves
-the prior unit unchanged.
+For a land combat unit the owner receives exactly one supply flag in
+`ownedDetails`. Rust sends `hasArmySupply` when supplied and
+`needsArmySupply` otherwise. Each flag permits only `true`. Omit both
+for ineligible units. A unit upsert replaces the record, so omission
+clears a previous flag. A patch without an upsert leaves the prior unit
+unchanged. Flutter uses `needsArmySupply` and current health to review
+wounded units before ending a turn, even if they cannot move.
 
 Flutter compares matching owned unit IDs across successive revisions
 to group supply losses and restorations. Flutter skips new and removed
@@ -313,6 +315,31 @@ on the dispatch road can lie outside that path. For `noRoad` and
 `outOfRange`, the path is empty. With incomplete fog, only the owner's
 known endpoints and own roads may appear on an undiscovered part of a path.
 The map carries no enemy unit IDs.
+
+### Return to supply
+
+`supplyMap.recovery` is optional. Omit the key when the unit is supplied,
+cannot move, has queued movement or has no safe return. A present value
+must be an object with all four fields.
+
+| Field | Meaning |
+| --- | --- |
+| `path` | 2–1,200 distinct, consecutive visible hexes from the unit to a tile in `city` or `road`. |
+| `estimatedTurns` | Arrival turn counting the current turn as 1, at most the number of moves. |
+| `totalCostUnits` | Total cost in fixed-point movement units, at least one per move. |
+| `recoveryPerTurn` | Potential HP restored per turn when fortified at the destination, currently 2. |
+
+The starting hex lies outside coverage. When `supplyMap.path` describes
+an interrupted delivery, its last hex equals the first hex of
+`recovery.path`. Every subsequent hex must be vacant and clear of
+foreign cities, blockades, threatened roads and visible hostile attack
+ranges. These checks use the owner's view at the query stamp.
+
+The [search](adr/0019-army-supply.md#returning-to-supply) proposes one
+ordinary route. Recheck the target, path, cost and timing against
+`routePlan` before showing the move for confirmation. Discard a stale
+proposal. Only a confirmed `moveUnit` changes the game. Later turns may
+change both threats and coverage.
 
 ## Empire and worker queries
 

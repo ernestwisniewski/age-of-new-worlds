@@ -4230,6 +4230,47 @@ class AonwLocalizationsDe extends AonwLocalizations {
   }
 
   @override
+  String get endTurnSupplyRisk => 'Verwundete Einheiten ohne Versorgung';
+
+  @override
+  String get endTurnSupplyHelp =>
+      'Ohne Versorgung heilen befestigte Einheiten langsamer. Wähle eine Einheit, um den Rückweg zur Versorgung zu prüfen.';
+
+  @override
+  String get endTurnCombinedRisk => 'Vor dem Rundenende';
+
+  @override
+  String get supplyRecoveryTitle => 'Nachschub';
+
+  @override
+  String get supplyRecoveryPreview => 'Rückweg zur Versorgung anzeigen';
+
+  @override
+  String supplyRecoveryStats(int turns, String cost) {
+    return 'Runden · $turns   Bewegungskosten · $cost';
+  }
+
+  @override
+  String supplyRecoveryHealing(int here, int there) {
+    return 'Heilung bei Befestigung · +$here → +$there LP/Runde';
+  }
+
+  @override
+  String get supplyRecoveryNone => 'Kein sicherer Weg über sichtbare Felder.';
+
+  @override
+  String get supplyRecoveryBlocked =>
+      'Die Einheit kann sich nicht bewegen oder hat bereits Befehle.';
+
+  @override
+  String get supplyRecoveryChanged =>
+      'Die Route hat sich geändert. Wähle die Einheit erneut aus.';
+
+  @override
+  String get supplyRecoveryHint =>
+      'Die Route umgeht bekannte Gefahren. Prüfe sie in der nächsten Runde erneut.';
+
+  @override
   String unitSupplyLost(int count) {
     return 'Versorgung verloren · $count';
   }

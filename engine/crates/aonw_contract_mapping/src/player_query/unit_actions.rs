@@ -1,8 +1,8 @@
 use aonw_contracts::{
     CombatTargetDto, CoordinateDto,
     client::{
-        ArmySupplyDto, ArmySupplyMapDto, ArmySupplyStatusDto, ClientQueryResultDto,
-        QueuedUnitMoveDto, UnitAttackOptionsDto, UnitAttackTargetDto,
+        ArmySupplyDto, ArmySupplyMapDto, ArmySupplyRecoveryDto, ArmySupplyStatusDto,
+        ClientQueryResultDto, QueuedUnitMoveDto, UnitAttackOptionsDto, UnitAttackTargetDto,
     },
 };
 use aonw_engine::{ArmySupplyStatus, UnitActionOptions};
@@ -78,6 +78,12 @@ pub fn encode_unit_action_options(
                 path: coordinates(&overlay.path),
                 blockades: coordinates(&overlay.blockades),
                 threatened: coordinates(&overlay.threatened),
+                recovery: overlay.recovery.as_ref().map(|plan| ArmySupplyRecoveryDto {
+                    path: coordinates(&plan.path),
+                    estimated_turns: plan.estimated_turns,
+                    total_cost_units: plan.total_cost_units,
+                    recovery_per_turn: plan.recovery_per_turn,
+                }),
             })
         }),
         hit_points: value.hit_points,

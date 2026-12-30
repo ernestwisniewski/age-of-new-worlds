@@ -67,7 +67,15 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
 
   List<Widget> _unitInspectionActions(BuildContext context) => [
     if (!AonwHudFrame.reservesMenu(context)) _inspectAction(context),
-    if (MapSupplyControls.maybeOf(context) case final supply?)
+    if (MapSupplyControls.maybeOf(context) case final supply?) ...[
+      if (supply.recovery case final recovery?)
+        AonwToolbarButton(
+          key: const ValueKey('preview-supply-recovery'),
+          tooltip: _recoveryTooltip(context, recovery),
+          label: context.aonwL10n.supplyRecoveryTitle,
+          icon: AonwToolbarIconData.route,
+          onPressed: supply.onRecover,
+        ),
       AonwToolbarButton(
         key: const ValueKey('toggle-supply-map'),
         tooltip: supply.tooltip(context),
@@ -76,6 +84,7 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
         selected: supply.showing,
         onPressed: supply.onToggle,
       ),
+    ],
     if (ArmyDetailPanel.supportsInspection(unit))
       AonwToolbarButton(
         key: const ValueKey('open-army'),
@@ -86,6 +95,19 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
         onPressed: onToggleArmyDetail,
       ),
   ];
+
+  String _recoveryTooltip(BuildContext context, ArmySupplyRecoveryView plan) {
+    final l10n = context.aonwL10n;
+    final options = interaction.actionDeck!.options!;
+    return [
+      l10n.supplyRecoveryPreview,
+      _recoveryStats(l10n, options, plan),
+      l10n.supplyRecoveryHealing(
+        options.supply!.recoveryPerTurn,
+        plan.recoveryPerTurn,
+      ),
+    ].join('\n');
+  }
 
   bool _plainTile(BuildContext context) =>
       unit == null &&

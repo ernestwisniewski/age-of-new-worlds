@@ -50,6 +50,106 @@ void _armySupplyMapCases() {
     expect(parse({...coverage, 'path': <Object?>[]}, facts: cut).path, isEmpty);
   });
 
+  const route = <String, Object?>{
+    'path': [c, b, a],
+    'estimatedTurns': 2,
+    'totalCostUnits': 8,
+    'recoveryPerTurn': 2,
+  };
+  const proposal = <String, Object?>{
+    'city': [a],
+    'road': <Object?>[],
+    'path': [a, b, c],
+    'blockades': <Object?>[],
+    'threatened': <Object?>[],
+    'recovery': route,
+  };
+  test('preserves an optional safe path back to a city or road', () {
+    expect(parse(coverage, facts: cut).recovery, isNull);
+    final recovery = parse(proposal, facts: cut).recovery!;
+    expect(recovery.estimatedTurns, 2);
+    expect(recovery.totalCostUnits, 8);
+    expect(recovery.recoveryPerTurn, 2);
+    expect(recovery.path.first.col, 0);
+    expect(recovery.target.col, 1);
+    expect(recovery.target.row, 1);
+    expect(() => recovery.path.removeLast(), throwsUnsupportedError);
+    final road = parse(
+      {
+        ...proposal,
+        'path': <Object?>[],
+        'city': <Object?>[],
+        'road': [a],
+      },
+      facts: {...cut, 'status': 'outOfRange'},
+    );
+    expect(road.recovery!.path, hasLength(3));
+  });
+
+  test('rejects unsafe routes or a proposal for a supplied unit', () {
+    expect(() => parse(proposal), throwsFormatException);
+    for (final invalid in <Map<String, Object?>>[
+      {'city': <Object?>[]},
+      {
+        'city': [c, a],
+      },
+      {
+        'path': [a, b],
+      },
+      {
+        'threatened': [b],
+      },
+      {
+        'threatened': [a],
+      },
+      {
+        'blockades': [b],
+      },
+      {
+        'blockades': [a],
+      },
+    ]) {
+      expect(
+        () => parse({...proposal, ...invalid}, facts: cut),
+        throwsFormatException,
+      );
+    }
+  });
+
+  test('rejects malformed or impossible recovery timing and paths', () {
+    for (final invalid in <Object?>[
+      null,
+      for (final field in route.keys) {...route}..remove(field),
+      {...route, 'extra': true},
+      {...route, 'path': null},
+      {...route, 'path': <Object?>[]},
+      {
+        ...route,
+        'path': [c],
+      },
+      {
+        ...route,
+        'path': [c, b, c, b, a],
+      },
+      {
+        ...route,
+        'path': [c, a],
+        'estimatedTurns': 1,
+      },
+      {...route, 'estimatedTurns': 0},
+      {...route, 'estimatedTurns': 3},
+      {...route, 'estimatedTurns': '2'},
+      {...route, 'totalCostUnits': 1},
+      {...route, 'totalCostUnits': 0x100000000},
+      {...route, 'recoveryPerTurn': 1},
+    ]) {
+      expect(
+        () => parse({...proposal, 'recovery': invalid}, facts: cut),
+        throwsFormatException,
+      );
+    }
+  });
+
   test('rejects invalid layers, duplicate hexes and incompatible paths', () {
     for (final invalid in <Object?>[
       for (final field in coverage.keys) {...coverage}..remove(field),

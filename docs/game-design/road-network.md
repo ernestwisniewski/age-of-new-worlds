@@ -45,6 +45,7 @@ layer. You can inspect a destination before issuing a movement order.
 | Blue hatching | A road can deliver here beyond direct city coverage. |
 | Solid line | Supplies travel from the marked city to your unit. |
 | Dashed line | The route would work if you cleared the blockade. |
+| Mint dots ending at + | Suggested return to supply. A movement preview replaces these dots. |
 | × | A visible enemy blocks a supply road or the delivery route. The city's only dispatch road can be blocked even if it lies beside the dashed line. |
 | ! | A visible enemy stands next to a working supply road. The road still delivers. |
 
@@ -57,6 +58,29 @@ can reach the tile.
 A brief **Supply lost** or **Supply restored** notice counts your units
 whose access changed. Switching between city and road delivery keeps
 the unit supplied.
+
+### Returning to supply
+
+Select an unsupplied land combat unit. If it can move and has no queued
+route, the game searches for a safe return, even at full health. Choose
+**Resupply** on the toolbar or **Preview route to supply** in unit
+details. Compare the travel time and movement cost with the change in
+fortified healing from **1 to 2 HP per turn**. Only confirming the move
+sends the unit. Fortify after arrival to benefit from the faster healing.
+
+The search prefers the earliest arrival, then the lowest movement cost
+and the fewest steps. A road can make a farther tile quicker to reach.
+The entire route must be in sight. After leaving its starting tile, the
+unit avoids occupied hexes, foreign cities, visible hostile attack ranges,
+blockades and threatened roads. If the usual route to a tile crosses
+danger, the game checks other destinations. Multi-turn orders remember
+the destination. The route can change on later turns as enemies move
+and supply lines break.
+
+Before the turn ends, the game lists wounded units without supply,
+including those that have spent their movement. If a unit also risks
+missing a withdrawal deadline, both warnings appear together. Select
+its row to return to the unit or choose **End turn anyway**.
 
 ## Planning a road
 

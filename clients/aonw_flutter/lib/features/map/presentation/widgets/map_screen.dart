@@ -32,13 +32,13 @@ import '../../../turns/application/automatic_turn_flow.dart';
 import '../../../turns/application/pending_turn_action_cursor.dart';
 import '../../../turns/application/turn_action_state.dart';
 import '../../../turns/application/turn_presentation_queue.dart';
-import '../../../turns/presentation/end_turn_withdrawal_dialog.dart';
+import '../../../turns/presentation/end_turn_risk_dialog.dart';
 import '../../../turns/presentation/turn_banner.dart';
 import '../../../turns/presentation/turn_hud.dart';
 import '../../../turns/presentation/turn_route_alternative.dart';
 import '../../../turns/presentation/turn_route_monitor.dart';
 import '../../../turns/presentation/turn_route_risk_dialog.dart';
-import '../../../turns/read_model/end_turn_withdrawals.dart';
+import '../../../turns/read_model/end_turn_risks.dart';
 import '../../../turns/read_model/pending_turn_actions_view.dart';
 import '../../../workers/read_model/worker_view.dart';
 import '../../application/game_session_state.dart';
@@ -136,7 +136,8 @@ final class _MapScreenState extends State<MapScreen>
   Object? _turnCommandScope;
   Object? _attackPreviewFocusKey;
   final _selectionDockKey = GlobalKey(debugLabel: 'AoNW map selection');
-  ({Object scope, RoadPlanView plan, MapReviewCamera? camera})? _roadFrame;
+  final _supplyLegendKey = GlobalKey(debugLabel: 'AoNW supply legend');
+  ({Object scope, Object plan, MapReviewCamera? camera})? _planFrame;
   final _guideTargets = FirstTurnGuideTargets();
   final _empireNavigation = MapEmpireNavigation();
   late final _cityPlanning = CityPlanningPresentation(
@@ -169,6 +170,7 @@ final class _MapScreenState extends State<MapScreen>
   ({Object scope, Set<String> units})? _remainingRouteReview;
   _TurnReview? _turnReview;
   Object? _supplySelection;
+  Object? _supplyRequest;
   Object? _reviewedTurn;
   final _automaticFlow = AutomaticTurnFlow();
   Object? _automaticObserved;
@@ -179,11 +181,7 @@ final class _MapScreenState extends State<MapScreen>
   var _automaticDisposed = false;
   var _automaticSettingsReady = false;
 
-  void _toggleSupply(Object scope) {
-    if (!mounted || _supplyScope != scope || !_canShowSupply) return;
-    setState(() => _supplySelection = _supplySelection == scope ? null : scope);
-    _synchronizeFlameScene();
-  }
+  void _updateSupply(VoidCallback update) => setState(update);
 
   @override
   void initState() {
@@ -327,55 +325,44 @@ final class _MapScreenState extends State<MapScreen>
         code: code,
         retry: widget.controller.load,
       ),
-      GameSessionReady(
-        :final scene,
-        :final interaction,
-        :final turnPresentations,
-        :final turnAction,
-        :final research,
-        :final diplomacy,
-        :final localAiTurn,
-        :final localHandoff,
-        :final localSave,
-        :final inspection,
-      ) =>
-        _hudFrame(
-          context,
-          _ReadyMap(
-            turnReview: _reviewDialog(),
-            empireNavigation: _empireNavigation,
-            scene: scene,
-            interaction: interaction,
-            turnPresentations: turnPresentations,
-            turnAction: turnAction,
-            research: research,
-            diplomacy: diplomacy,
-            localAiTurn: localAiTurn,
-            localHandoff: localHandoff,
-            localSave: localSave,
-            inspection: inspection,
-            controller: widget.controller,
-            interactionEnabled: widget.interactionEnabled,
-            onInput: _handleInput,
-            onTurnShortcut: _handleKeyboardTurnShortcut,
-            onPrimaryTurnAction: _handleHudPrimaryTurnAction,
-            onNavigateTurn: _handleHudTurnNavigation,
-            onSelectTurnAction: _handleHudSelectTurnAction,
-            commandActionKey: _turnCommandActionKey,
-            canPanKeyboard: () => _keyboardMapInputAvailable,
-            onOpenSettings: widget.onOpenSettings,
-            onReturnToMenu: widget.onReturnToMenu,
-            flameGame: _flameGame,
-            flameGeneration: _flameGeneration,
-            flameFocusNode: _flameFocusNode,
-            selectionDockKey: _selectionDockKey,
-            withdrawalFocus: _withdrawalFocus,
-            onFocusWithdrawal: _focusWithdrawal,
-            gamepadNavigation: _gamepadNavigation,
-            onRetryFlame: _retryFlame,
-            onSelectHexPaletteIntent: _hexPaletteHandlerFor(state),
-          ),
+      GameSessionReady() => _hudFrame(
+        context,
+        _ReadyMap(
+          turnReview: _reviewDialog(),
+          empireNavigation: _empireNavigation,
+          scene: state.scene,
+          interaction: state.interaction,
+          turnPresentations: state.turnPresentations,
+          turnAction: state.turnAction,
+          research: state.research,
+          diplomacy: state.diplomacy,
+          localAiTurn: state.localAiTurn,
+          localHandoff: state.localHandoff,
+          localSave: state.localSave,
+          inspection: state.inspection,
+          controller: widget.controller,
+          interactionEnabled: widget.interactionEnabled,
+          onInput: _handleInput,
+          onTurnShortcut: _handleKeyboardTurnShortcut,
+          onPrimaryTurnAction: _handleHudPrimaryTurnAction,
+          onNavigateTurn: _handleHudTurnNavigation,
+          onSelectTurnAction: _handleHudSelectTurnAction,
+          commandActionKey: _turnCommandActionKey,
+          canPanKeyboard: () => _keyboardMapInputAvailable,
+          onOpenSettings: widget.onOpenSettings,
+          onReturnToMenu: widget.onReturnToMenu,
+          flameGame: _flameGame,
+          flameGeneration: _flameGeneration,
+          flameFocusNode: _flameFocusNode,
+          selectionDockKey: _selectionDockKey,
+          supplyLegendKey: _supplyLegendKey,
+          withdrawalFocus: _withdrawalFocus,
+          onFocusWithdrawal: _focusWithdrawal,
+          gamepadNavigation: _gamepadNavigation,
+          onRetryFlame: _retryFlame,
+          onSelectHexPaletteIntent: _hexPaletteHandlerFor(state),
         ),
+      ),
     };
   }
 

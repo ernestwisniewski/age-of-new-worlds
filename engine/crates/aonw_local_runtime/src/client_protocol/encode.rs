@@ -40,6 +40,19 @@ pub(super) fn replay_frame(value: &crate::ReplayFrame) -> ClientResponseBodyDto 
     }
 }
 
+/// The projection-2 archive predates the UI eligibility marker added in
+/// client API 62. Preserve its exact unit shape for both export and replay.
+/// Live command responses and replay frames always use the current API.
+pub(crate) fn replay_receipt(value: &CommandResult) -> ClientCommandResultDto {
+    let mut receipt = command_result(value);
+    for unit in &mut receipt.view_patch.upserted_units {
+        if let Some(details) = &mut unit.owned_details {
+            details.needs_army_supply = false;
+        }
+    }
+    receipt
+}
+
 pub(crate) fn command_result(value: &CommandResult) -> ClientCommandResultDto {
     ClientCommandResultDto {
         stamp: stamp(value.stamp),

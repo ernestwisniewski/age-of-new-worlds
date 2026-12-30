@@ -3853,6 +3853,72 @@ abstract class AonwLocalizations {
   /// **'Hold position and recover {amount} HP per turn until fully healed.'**
   String unitRecoveryHint(int amount);
 
+  /// No description provided for @endTurnSupplyRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Wounded units out of supply'**
+  String get endTurnSupplyRisk;
+
+  /// No description provided for @endTurnSupplyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'These units heal more slowly while fortified. Select a unit to check its route back to supply.'**
+  String get endTurnSupplyHelp;
+
+  /// No description provided for @endTurnCombinedRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Before ending the turn'**
+  String get endTurnCombinedRisk;
+
+  /// No description provided for @supplyRecoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Resupply'**
+  String get supplyRecoveryTitle;
+
+  /// No description provided for @supplyRecoveryPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview route to supply'**
+  String get supplyRecoveryPreview;
+
+  /// No description provided for @supplyRecoveryStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns · {turns}   Movement · {cost}'**
+  String supplyRecoveryStats(int turns, String cost);
+
+  /// No description provided for @supplyRecoveryHealing.
+  ///
+  /// In en, this message translates to:
+  /// **'Fortified healing · +{here} → +{there} HP/turn'**
+  String supplyRecoveryHealing(int here, int there);
+
+  /// No description provided for @supplyRecoveryNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No safe route through visible tiles.'**
+  String get supplyRecoveryNone;
+
+  /// No description provided for @supplyRecoveryBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement is unavailable or the unit already has orders.'**
+  String get supplyRecoveryBlocked;
+
+  /// No description provided for @supplyRecoveryChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The route has changed. Select the unit again.'**
+  String get supplyRecoveryChanged;
+
+  /// No description provided for @supplyRecoveryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The route avoids known threats. Check it again next turn.'**
+  String get supplyRecoveryHint;
+
   /// No description provided for @unitSupplyLost.
   ///
   /// In en, this message translates to:

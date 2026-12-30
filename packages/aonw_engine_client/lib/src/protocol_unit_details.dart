@@ -15,20 +15,15 @@ final class AonwOwnedUnitDetails {
     required this.workerBuildCharges,
     required this.experiencePoints,
     this.hasArmySupply = false,
-  });
+    this.needsArmySupply = false,
+  }) : assert(!hasArmySupply || !needsArmySupply);
 
   factory AonwOwnedUnitDetails.fromJson(Object? source) {
     final value = readObject(source, 'owned unit details');
-    final hasSupply = value.containsKey('hasArmySupply');
-    requireKeys(value, {
-      ..._ownedUnitDetailFields,
-      if (hasSupply) 'hasArmySupply',
-    }, 'owned unit details');
-    if (hasSupply && value['hasArmySupply'] != true) {
-      throw const FormatException('Invalid AoNW army supply flag.');
-    }
+    final (hasSupply, needsSupply) = _supplyFlags(value);
     return AonwOwnedUnitDetails(
       hasArmySupply: hasSupply,
+      needsArmySupply: needsSupply,
       canOfferCityFounding: readBool(
         value['canOfferCityFounding'],
         'canOfferCityFounding',
@@ -74,7 +69,24 @@ final class AonwOwnedUnitDetails {
     );
   }
 
+  static (bool, bool) _supplyFlags(Map<String, Object?> value) {
+    final hasSupply = value.containsKey('hasArmySupply');
+    final needsSupply = value.containsKey('needsArmySupply');
+    requireKeys(value, {
+      ..._ownedUnitDetailFields,
+      if (hasSupply) 'hasArmySupply',
+      if (needsSupply) 'needsArmySupply',
+    }, 'owned unit details');
+    if ((hasSupply && needsSupply) ||
+        (hasSupply && value['hasArmySupply'] != true) ||
+        (needsSupply && value['needsArmySupply'] != true)) {
+      throw const FormatException('Invalid AoNW army supply flag.');
+    }
+    return (hasSupply, needsSupply);
+  }
+
   final bool hasArmySupply;
+  final bool needsArmySupply;
   final bool canOfferCityFounding;
   final bool canExcavateArtifact;
   final bool canStoreArtifact;

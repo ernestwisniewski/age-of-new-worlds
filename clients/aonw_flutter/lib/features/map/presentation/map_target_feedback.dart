@@ -15,7 +15,7 @@ import '../read_model/map_view.dart';
 import '../read_model/movement_view.dart';
 import '../read_model/pending_action_view.dart';
 import '../read_model/player_map_view.dart';
-import 'visible_hostile_threats.dart';
+import '../read_model/visible_hostile_threats.dart';
 
 part 'map_target_feedback_attack.dart';
 part 'map_target_feedback_city.dart';

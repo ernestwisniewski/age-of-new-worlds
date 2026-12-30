@@ -24,6 +24,8 @@ pub struct ArmySupplyMap {
     pub blockades: Vec<HexCoord>,
     /// Operational supply roads adjacent to visible hostile land combat units.
     pub threatened: Vec<HexCoord>,
+    /// A safe, executable return to supply, independent of the delivery path.
+    pub recovery: Option<super::ArmySupplyRecovery>,
 }
 
 #[derive(Default)]
@@ -55,6 +57,7 @@ impl ArmySupplyResolver<'_> {
             path,
             blockades: coverage.blockades.into_iter().collect(),
             threatened: coverage.threatened.into_iter().collect(),
+            recovery: None,
         }
     }
 

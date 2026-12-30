@@ -4104,6 +4104,47 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String get endTurnSupplyRisk => 'Wounded units out of supply';
+
+  @override
+  String get endTurnSupplyHelp =>
+      'These units heal more slowly while fortified. Select a unit to check its route back to supply.';
+
+  @override
+  String get endTurnCombinedRisk => 'Before ending the turn';
+
+  @override
+  String get supplyRecoveryTitle => 'Resupply';
+
+  @override
+  String get supplyRecoveryPreview => 'Preview route to supply';
+
+  @override
+  String supplyRecoveryStats(int turns, String cost) {
+    return 'Turns · $turns   Movement · $cost';
+  }
+
+  @override
+  String supplyRecoveryHealing(int here, int there) {
+    return 'Fortified healing · +$here → +$there HP/turn';
+  }
+
+  @override
+  String get supplyRecoveryNone => 'No safe route through visible tiles.';
+
+  @override
+  String get supplyRecoveryBlocked =>
+      'Movement is unavailable or the unit already has orders.';
+
+  @override
+  String get supplyRecoveryChanged =>
+      'The route has changed. Select the unit again.';
+
+  @override
+  String get supplyRecoveryHint =>
+      'The route avoids known threats. Check it again next turn.';
+
+  @override
   String unitSupplyLost(int count) {
     return 'Supply lost · $count';
   }

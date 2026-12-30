@@ -12,7 +12,7 @@ use aonw_domain::{
 /// Complete unit state disclosed only to the owning recipient.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct OwnedUnitDetailsView {
-    has_army_supply: bool,
+    army_supply: Option<bool>,
     actions: aonw_engine::UnitActionAvailability,
     work: aonw_engine::UnitWorkState,
     army: Box<[ArmyTroop]>,
@@ -27,7 +27,13 @@ impl OwnedUnitDetailsView {
     /// Whether this unit currently qualifies for supplied fortified recovery.
     #[must_use]
     pub const fn has_army_supply(&self) -> bool {
-        self.has_army_supply
+        matches!(self.army_supply, Some(true))
+    }
+
+    /// Whether this unit is eligible for army supply but has no delivery.
+    #[must_use]
+    pub const fn needs_army_supply(&self) -> bool {
+        matches!(self.army_supply, Some(false))
     }
 
     /// Returns the same work classification used by pending turn actions.
@@ -116,7 +122,7 @@ impl PlayerUnitView {
             carried_artifact_id: unit.carried_artifact_id().cloned(),
             threatened_hexes: Box::default(),
             owned_details: disclose_worker.then(|| OwnedUnitDetailsView {
-                has_army_supply: false,
+                army_supply: None,
                 actions: aonw_engine::UnitActionAvailability::default(),
                 work: aonw_engine::unit_work_state(unit),
                 army: unit.army().to_vec().into_boxed_slice(),
@@ -218,7 +224,7 @@ pub(crate) fn visible_units(
             let disclose_worker = unit.owner_player_id() == actor;
             let mut view = PlayerUnitView::from_unit(state, ruleset, unit, disclose_worker);
             if let Some(details) = &mut view.owned_details {
-                details.has_army_supply = supply.supplied(unit);
+                details.army_supply = supply.delivery_status(unit);
                 details.actions = aonw_engine::unit_action_availability(
                     state,
                     aonw_engine::EngineContext::canonical(actor, map, ruleset),

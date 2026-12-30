@@ -64,7 +64,9 @@ pub use application::{
     TurnKernelCapabilities, TurnKernelExecution, TurnProcessor, WonderProductionRefundedEvent,
     WorkerCompletedJobEvent, WorkerJobCompletion,
 };
-pub use army_supply::{ArmySupply, ArmySupplyMap, ArmySupplyResolver, ArmySupplyStatus};
+pub use army_supply::{
+    ArmySupply, ArmySupplyMap, ArmySupplyRecovery, ArmySupplyResolver, ArmySupplyStatus,
+};
 pub use artifact::{
     ArtifactError, StartArtifactExcavationCommand, StoreArtifactInCityCommand, TradeArtifactCommand,
 };

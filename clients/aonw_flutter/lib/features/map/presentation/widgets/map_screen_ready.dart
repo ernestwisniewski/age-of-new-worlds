@@ -52,6 +52,7 @@ final class _ReadyMap extends StatelessWidget {
     required this.flameGeneration,
     required this.flameFocusNode,
     required this.selectionDockKey,
+    required this.supplyLegendKey,
     required this.withdrawalFocus,
     required this.onFocusWithdrawal,
     required this.gamepadNavigation,
@@ -86,6 +87,7 @@ final class _ReadyMap extends StatelessWidget {
   final int flameGeneration;
   final FocusNode flameFocusNode;
   final GlobalKey selectionDockKey;
+  final GlobalKey supplyLegendKey;
   final FocusNode withdrawalFocus;
   final void Function(MapHexCoordinate, bool) onFocusWithdrawal;
   final MapGamepadNavigation gamepadNavigation;
@@ -233,7 +235,11 @@ final class _ReadyMap extends StatelessWidget {
         ),
       ),
       if (!_supplyObscured)
-        MapSupplyLegend(player: scene.player, interaction: interaction),
+        MapSupplyLegend(
+          key: supplyLegendKey,
+          player: scene.player,
+          interaction: interaction,
+        ),
       Positioned.fill(
         key: const ValueKey('map-supply-changes'),
         child: MapSupplyNotice(

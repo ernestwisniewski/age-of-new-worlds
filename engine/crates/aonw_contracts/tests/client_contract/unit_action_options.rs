@@ -284,3 +284,47 @@ fn supply_layer_requires_a_matching_report_unique_areas_and_connected_delivery()
         assert!(ClientResponseDto::from_json(&bad.to_string()).is_err());
     }
 }
+
+#[test]
+fn return_recommendations_must_reach_coverage_without_crossing_disclosed_hazards() {
+    let mut document: Value = serde_json::from_str(RESPONSE).unwrap();
+    let result = &mut document["outcome"]["response"]["result"];
+    result["supply"] = json!({
+        "status":"outOfRange", "source":null, "distance":null, "range":null, "recoveryPerTurn":1
+    });
+    let origin = json!({"col":0, "row":0});
+    let via = json!({"col":1, "row":0});
+    let target = json!({"col":2, "row":0});
+    let route = json!({
+        "path":[origin, via, target], "estimatedTurns":2, "totalCostUnits":6, "recoveryPerTurn":2
+    });
+    result["supplyMap"] = json!({
+        "city":[], "road":[target], "path":[], "blockades":[], "threatened":[],
+        "recovery":route
+    });
+    assert!(ClientResponseDto::from_json(&document.to_string()).is_ok());
+    let check = |field: &str, value: Value| {
+        let mut bad = document.clone();
+        bad["outcome"]["response"]["result"]["supplyMap"][field] = value;
+        assert!(
+            ClientResponseDto::from_json(&bad.to_string()).is_err(),
+            "{bad}"
+        );
+    };
+    check("recovery", Value::Null);
+    check("road", json!([]));
+    check("blockades", json!([via]));
+    check("threatened", json!([target]));
+    for (field, invalid) in [
+        ("path", json!([origin, target])),
+        ("path", json!([origin, via, origin, via, target])),
+        ("estimatedTurns", json!(0)),
+        ("totalCostUnits", json!(0)),
+        ("recoveryPerTurn", json!(1)),
+        ("extra", json!(true)),
+    ] {
+        let mut bad = route.clone();
+        bad[field] = invalid;
+        check("recovery", bad);
+    }
+}

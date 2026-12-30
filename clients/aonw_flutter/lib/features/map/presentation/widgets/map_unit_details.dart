@@ -109,7 +109,13 @@ final class MapUnitDetails extends StatelessWidget {
           ..._stats(l10n, options),
           if (options?.supply case final supply?) ...[
             _UnitSupply(supply: supply),
-            if (MapSupplyControls.maybeOf(context) case final controls?)
+            if (MapSupplyControls.maybeOf(context) case final controls?) ...[
+              if (supply.source == null)
+                _UnitSupplyRecovery(
+                  controls: controls,
+                  options: options!,
+                  onClose: onClose,
+                ),
               TextButton.icon(
                 key: const ValueKey('unit-details-supply-map'),
                 icon: const Icon(Icons.route_outlined),
@@ -119,6 +125,7 @@ final class MapUnitDetails extends StatelessWidget {
                   onClose();
                 },
               ),
+            ],
           ],
           if (facts.isNotEmpty)
             Wrap(spacing: 8, runSpacing: 8, children: facts),

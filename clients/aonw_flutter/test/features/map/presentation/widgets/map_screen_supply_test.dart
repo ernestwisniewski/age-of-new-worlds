@@ -14,6 +14,7 @@ import '../../../../support/map_test_fixture.dart';
 const _unitId = 'warrior';
 
 void main() {
+  _recoveryPreviewTests();
   testWidgets('the supply toggle affects only the current map selection', (
     tester,
   ) async {
@@ -151,7 +152,7 @@ void _setViewport(WidgetTester tester, Size size) {
   addTearDown(tester.view.resetPhysicalSize);
 }
 
-FakeGameSession _session({bool supplied = true}) {
+FakeGameSession _session({bool supplied = true, bool returnRoute = false}) {
   const city = (col: 2, row: 0);
   const road = (col: 1, row: 0);
   const unit = (col: 0, row: 0);
@@ -212,7 +213,105 @@ FakeGameSession _session({bool supplied = true}) {
         path: supplied ? const [city, road, unit] : const [],
         blockades: const {},
         threatened: const {},
+        recovery: returnRoute
+            ? ArmySupplyRecoveryView(
+                path: const [unit, (col: 0, row: 1)],
+                totalCostUnits: 4,
+                estimatedTurns: 1,
+                recoveryPerTurn: 2,
+              )
+            : null,
       ),
     ),
   );
+}
+
+void _recoveryPreviewTests() {
+  for (final (size, details) in const [
+    (Size(320, 640), true),
+    (Size(1100, 700), false),
+    (Size(740, 360), false),
+  ]) {
+    testWidgets(
+      'resupply from details=$details opens only a validated move preview at $size',
+      (tester) async {
+        final session = _session(supplied: false, returnRoute: true);
+        final controller = MapPresentationController(
+          capabilities: testGameSessionCapabilities(session),
+        );
+        addTearDown(controller.dispose);
+        final game = AonwFlameGame();
+        _setViewport(tester, size);
+        await tester.pumpWidget(
+          LocalizedTestApp(
+            home: Scaffold(
+              body: MapScreen(
+                controller: controller,
+                flameGameFactory: () => game,
+                onReturnToMenu: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        controller.selectUnit(_unitId);
+        await tester.pumpAndSettle();
+        expect(controller.canConfirmMove, isFalse);
+        final toggle = find.byKey(const ValueKey('toggle-supply-map'));
+        await tester.ensureVisible(toggle);
+        await tester.pumpAndSettle();
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+        expect(game.world.supplyLayer.debugSymbols, contains('heal'));
+        if (details) {
+          controller.inspectSelectedUnit(_unitId);
+          await tester.pumpAndSettle();
+          expect(find.text('Turns · 1   Movement · 2'), findsOneWidget);
+          expect(
+            find.text('Fortified healing · +1 → +2 HP/turn'),
+            findsOneWidget,
+          );
+        }
+        final button = find.byKey(
+          ValueKey(
+            details
+                ? 'unit-details-supply-recovery'
+                : 'preview-supply-recovery',
+          ),
+        );
+        await tester.ensureVisible(button);
+        await tester.pumpAndSettle();
+        const target = (col: 0, row: 1);
+        game.mapCamera.centerOnHex((col: 0, row: 0));
+        final before = game.mapCamera.screenForHex(target);
+        await tester.tap(button);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 220));
+        expect(controller.canConfirmMove, isTrue);
+        expect(find.byKey(const ValueKey('map-unit-details')), findsNothing);
+        expect(find.byKey(const ValueKey('confirm-move')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('supply-recovery-healing')),
+          findsOneWidget,
+        );
+        expect(game.world.supplyLayer.debugSymbols, isNot(contains('heal')));
+        expect(session.unitActionCalls, 0);
+        final legend = find.byKey(const ValueKey('map-supply-legend'));
+        final dock = find.byKey(const ValueKey('map-selection-panel'));
+        final point = game.mapCamera.screenForHex(target)!;
+        expect(
+          point.y,
+          inExclusiveRange(
+            tester.getBottomLeft(legend).dy,
+            tester.getTopLeft(dock).dy,
+          ),
+        );
+        controller.cancelInteraction();
+        await tester.pumpAndSettle();
+        expect(controller.canConfirmMove, isFalse);
+        expect(game.mapCamera.screenForHex(target), before);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 }

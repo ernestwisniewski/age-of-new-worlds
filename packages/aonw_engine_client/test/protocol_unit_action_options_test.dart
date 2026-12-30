@@ -212,17 +212,27 @@ void main() {
     }
   });
 
-  test('only owned details carry a sparse true army supply flag', () {
-    AonwOwnedUnitDetails details(Object? flag) => AonwOwnedUnitDetails.fromJson(
-      {..._ownedDetails, 'hasArmySupply': flag},
-    );
-    expect(AonwOwnedUnitDetails.fromJson(_ownedDetails).hasArmySupply, isFalse);
-    expect(details(true).hasArmySupply, isTrue);
-    for (final invalid in [false, null, 1, 'true']) {
-      expect(() => details(invalid), throwsFormatException);
+  test('only owned details carry one sparse true supply flag', () {
+    final none = AonwOwnedUnitDetails.fromJson(_ownedDetails);
+    expect(none.hasArmySupply, isFalse);
+    expect(none.needsArmySupply, isFalse);
+    for (final field in ['hasArmySupply', 'needsArmySupply']) {
+      AonwOwnedUnitDetails details(Object? flag) =>
+          AonwOwnedUnitDetails.fromJson({..._ownedDetails, field: flag});
+      final unit = details(true);
+      expect(unit.hasArmySupply, field == 'hasArmySupply');
+      expect(unit.needsArmySupply, field == 'needsArmySupply');
+      for (final invalid in [false, null, 1, 'true']) {
+        expect(() => details(invalid), throwsFormatException);
+      }
+      expect(() => _parse({..._options(), field: true}), throwsFormatException);
     }
     expect(
-      () => _parse({..._options(), 'hasArmySupply': true}),
+      () => AonwOwnedUnitDetails.fromJson({
+        ..._ownedDetails,
+        'hasArmySupply': true,
+        'needsArmySupply': true,
+      }),
       throwsFormatException,
     );
   });

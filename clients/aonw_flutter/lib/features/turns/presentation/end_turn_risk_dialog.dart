@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../design_system/widgets/aonw_button.dart';
 import '../../../l10n/l10n.dart';
+import '../read_model/end_turn_risks.dart';
 import '../read_model/end_turn_withdrawals.dart';
 import 'turn_risk_dialog.dart';
 
-final class EndTurnWithdrawalDialog extends StatelessWidget {
-  const EndTurnWithdrawalDialog({
+final class EndTurnRiskDialog extends StatelessWidget {
+  const EndTurnRiskDialog({
     required this.turn,
     required this.risks,
     required this.onUnit,
@@ -16,7 +17,7 @@ final class EndTurnWithdrawalDialog extends StatelessWidget {
   });
 
   final int turn;
-  final List<EndTurnWithdrawal> risks;
+  final List<EndTurnRisk> risks;
   final ValueChanged<String> onUnit;
   final VoidCallback onCancel;
   final VoidCallback onConfirm;
@@ -24,18 +25,27 @@ final class EndTurnWithdrawalDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
+    final (title, help) = _heading(l10n);
     return TurnRiskDialog(
       surfaceKey: const ValueKey('end-turn-withdrawal'),
       listKey: const ValueKey('end-turn-risks'),
-      title: l10n.empireWithdrawalRisk,
-      help: l10n.endTurnWithdrawalHelp,
+      title: title,
+      help: help,
       onDismiss: onCancel,
       rows: [
         for (final risk in risks)
           TurnRiskUnit(
             targetKey: ValueKey(('end-turn-unit', risk.unit.id)),
             unit: risk.unit,
-            warnings: [_summary(l10n, risk)],
+            warnings: [
+              if (risk.withdrawal case final withdrawal?)
+                _summary(l10n, withdrawal),
+              if (risk.wounds case final wounds?)
+                [
+                  l10n.supplyMapDestination('none'),
+                  '${l10n.eventCombatStatHp} ${wounds.current}/${wounds.maximum}',
+                ].join(' · '),
+            ],
             onTap: () => onUnit(risk.unit.id),
           ),
       ],
@@ -55,6 +65,19 @@ final class EndTurnWithdrawalDialog extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  (String, String) _heading(AonwLocalizations l10n) {
+    final hasSupplyRisk = risks.any((risk) => risk.wounds != null);
+    final hasPromise = risks.any((risk) => risk.withdrawal != null);
+    return switch ((hasPromise, hasSupplyRisk)) {
+      (true, true) => (
+        l10n.endTurnCombinedRisk,
+        [l10n.empireWithdrawalRule, l10n.endTurnSupplyHelp].join('\n'),
+      ),
+      (false, true) => (l10n.endTurnSupplyRisk, l10n.endTurnSupplyHelp),
+      _ => (l10n.empireWithdrawalRisk, l10n.endTurnWithdrawalHelp),
+    };
   }
 
   String _summary(AonwLocalizations l10n, EndTurnWithdrawal risk) => [

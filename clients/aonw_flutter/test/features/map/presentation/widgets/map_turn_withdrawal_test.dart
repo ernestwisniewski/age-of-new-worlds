@@ -15,6 +15,7 @@ import 'package:aonw_flutter/features/settings/application/client_settings.dart'
 import 'package:aonw_flutter/features/settings/presentation/client_settings_controller.dart';
 import 'package:aonw_flutter/features/settings/presentation/client_settings_scope.dart';
 import 'package:aonw_flutter/features/turns/application/turn_session_port.dart';
+import 'package:aonw_flutter/features/turns/read_model/end_turn_risks.dart';
 import 'package:aonw_flutter/features/turns/read_model/pending_turn_actions_view.dart';
 import 'package:aonw_flutter/features/turns/read_model/turn_activity_view.dart';
 import 'package:aonw_flutter/features/turns/read_model/turn_command_view.dart';
@@ -37,6 +38,7 @@ part 'map_turn_route_pair_checks.dart';
 part 'map_turn_route_priority_checks.dart';
 part 'map_turn_route_risk_checks.dart';
 part 'map_turn_route_timeline_checks.dart';
+part 'map_turn_supply_checks.dart';
 part 'map_withdrawal_preview_checks.dart';
 part 'map_withdrawal_route_checks.dart';
 
@@ -66,6 +68,7 @@ void main() {
   _turnRoutePriorityChecks();
   _turnRouteRiskChecks();
   _turnRouteTimelineChecks();
+  _turnSupplyChecks();
   _withdrawalPreviewChecks();
   _withdrawalRouteChecks();
 

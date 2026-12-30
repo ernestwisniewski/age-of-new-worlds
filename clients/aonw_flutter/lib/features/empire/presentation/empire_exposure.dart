@@ -1,5 +1,5 @@
-import '../../map/presentation/visible_hostile_threats.dart';
 import '../../map/read_model/player_map_view.dart';
+import '../../map/read_model/visible_hostile_threats.dart';
 import '../read_model/empire_overview_view.dart';
 
 /// Owned targets within the engine-reported range of visible hostile units.

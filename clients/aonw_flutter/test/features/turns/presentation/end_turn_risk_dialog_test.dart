@@ -1,7 +1,8 @@
 import 'package:aonw_flutter/design_system/aonw_theme.dart';
 import 'package:aonw_flutter/design_system/assets/sprite_frames.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
-import 'package:aonw_flutter/features/turns/presentation/end_turn_withdrawal_dialog.dart';
+import 'package:aonw_flutter/features/turns/presentation/end_turn_risk_dialog.dart';
+import 'package:aonw_flutter/features/turns/read_model/end_turn_risks.dart';
 import 'package:aonw_flutter/game/map/map_sprite_catalog.dart';
 import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -85,23 +86,9 @@ Future<void> _open(
             data: MediaQuery.of(
               context,
             ).copyWith(textScaler: TextScaler.linear(scale)),
-            child: EndTurnWithdrawalDialog(
+            child: EndTurnRiskDialog(
               turn: 8,
-              risks: [
-                for (var i = 0; i < 12; i++)
-                  (
-                    unit: testVisibleUnit(
-                      id: 'unit-$i',
-                      name: i.isEven ? 'Legio I' : 'Worker',
-                      kind: i.isEven
-                          ? VisibleUnitKind.warrior
-                          : VisibleUnitKind.worker,
-                    ),
-                    cities: i.isEven ? ['Berlin', 'Hamburg'] : ['Gdańsk'],
-                    due: i.isEven ? 8 : 9,
-                    planned: i.isOdd,
-                  ),
-              ],
+              risks: List.generate(12, _risk),
               onUnit: visit,
               onCancel: () => fail('Unexpected cancellation'),
               onConfirm: () => fail('Unexpected submission'),
@@ -112,4 +99,22 @@ Future<void> _open(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+EndTurnRisk _risk(int i) {
+  final unit = testVisibleUnit(
+    id: 'unit-$i',
+    name: i.isEven ? 'Legio I' : 'Worker',
+    kind: i.isEven ? VisibleUnitKind.warrior : VisibleUnitKind.worker,
+  );
+  return (
+    unit: unit,
+    withdrawal: (
+      unit: unit,
+      cities: i.isEven ? ['Berlin', 'Hamburg'] : ['Gdańsk'],
+      due: i.isEven ? 8 : 9,
+      planned: i.isOdd,
+    ),
+    wounds: i.isEven ? (current: 4, maximum: 10) : null,
+  );
 }

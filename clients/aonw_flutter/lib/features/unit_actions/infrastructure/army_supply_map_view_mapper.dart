@@ -26,6 +26,34 @@ final class _ArmySupplyMapMapper {
       path: path,
       blockades: projection.blockades.map(_blockade).toSet(),
       threatened: projection.threatened.map(_threatened).toSet(),
+      recovery: _recovery(projection.recovery, unit.coordinate),
+    );
+  }
+
+  ArmySupplyRecoveryView? _recovery(
+    AonwArmySupplyRecovery? route,
+    MapHexCoordinate origin,
+  ) {
+    if (route == null) return null;
+    final path = route.path.map(_coordinate).toList();
+    if (path.first != origin) {
+      throw const FormatException('Supply recovery belongs to another unit.');
+    }
+    for (final hex in path) {
+      if (player.fog.visibilityAt(hex) != MapFogVisibilityView.visible) {
+        throw const FormatException('Supply recovery outside current sight.');
+      }
+      if (hex != origin &&
+          (player.unitsAt(hex).isNotEmpty ||
+              player.hasVisibleForeignTargetAt(hex))) {
+        throw const FormatException('Supply recovery crosses an occupied hex.');
+      }
+    }
+    return ArmySupplyRecoveryView(
+      path: path,
+      estimatedTurns: route.estimatedTurns,
+      totalCostUnits: route.totalCostUnits,
+      recoveryPerTurn: route.recoveryPerTurn,
     );
   }
 

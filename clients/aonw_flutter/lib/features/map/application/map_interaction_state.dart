@@ -4,11 +4,13 @@ import '../../combat/application/combat_state.dart';
 import '../../logistics/application/unit_logistics_state.dart';
 import '../../production/application/production_state.dart';
 import '../../unit_actions/application/action_deck_state.dart';
+import '../../unit_actions/read_model/unit_action_options_view.dart';
 import '../../workers/application/worker_state.dart';
 import '../read_model/map_view.dart';
 import '../read_model/map_view_mode.dart';
 import '../read_model/movement_view.dart';
 import '../read_model/player_map_view.dart';
+import '../read_model/visible_hostile_threats.dart';
 import 'attack_selection_intent.dart';
 
 enum MapMovementFailureViewCode {
@@ -196,3 +198,72 @@ final class MapInteractionState {
 
 T? _replaceNullable<T>(T? current, T? replacement, bool clear) =>
     clear ? null : replacement ?? current;
+
+/// Only the current owner can preview the suggestion attached to this selection.
+extension SupplyRecoverySelection on MapInteractionState {
+  ArmySupplyRecoveryView? supplyRecoveryFor(PlayerMapView player) {
+    final options = actionDeck?.options;
+    final plan = options?.supplyMap?.recovery;
+    if (options == null ||
+        plan == null ||
+        !_matchesSelection(player, options)) {
+      return null;
+    }
+    final unit = player.controlledUnitById(options.unitId);
+    if (unit == null ||
+        unit.hasArmySupply ||
+        unit.coordinate != plan.path.first ||
+        !_canReturn(unit, options, player)) {
+      return null;
+    }
+    final danger = visibleHostileThreats(player);
+    if (plan.path.skip(1).any(danger.contains)) return null;
+    return plan;
+  }
+
+  bool _matchesSelection(PlayerMapView player, UnitActionOptionsView options) =>
+      actionDeck?.queryFailure == null &&
+      actionDeck?.unitId == selectedUnitId &&
+      options.unitId == selectedUnitId &&
+      options.stamp.matches(player.stamp) &&
+      options.supply != null &&
+      options.supply?.source == null &&
+      options.movementUnitsPerPoint > 0;
+
+  bool _canReturn(
+    VisibleUnitView unit,
+    UnitActionOptionsView options,
+    PlayerMapView player,
+  ) =>
+      selectionCommandsReady &&
+      movementError == null &&
+      !researchFocused &&
+      !hasOtherTargetingMode(player) &&
+      !options.isTurnSkipped &&
+      options.queuedMove == null &&
+      unit.queuedTarget == null &&
+      unit.merchantRoute == null &&
+      options.activeOrders.every(
+        (order) => switch (order.kind) {
+          ActiveUnitOrderKindView.healing ||
+          ActiveUnitOrderKindView.fortification => true,
+          _ => false,
+        },
+      );
+}
+
+extension SupplyRecoveryMatch on ArmySupplyRecoveryView {
+  bool matchesRoute(RoutePlanView route) {
+    if (route.destination != target ||
+        route.target != target ||
+        estimatedTurns != route.estimatedTurns ||
+        totalCostUnits != route.totalCostUnits ||
+        path.length != route.steps.length) {
+      return false;
+    }
+    for (final (index, hex) in path.indexed) {
+      if (hex != route.steps[index].coordinate) return false;
+    }
+    return true;
+  }
+}

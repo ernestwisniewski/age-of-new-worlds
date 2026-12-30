@@ -39,13 +39,79 @@ extension _MapScreenSupply on _MapScreenState {
         selectedSupplyMap(ready.interaction, ready.recipient) != null;
   }
 
+  void _toggleSupply(Object scope) {
+    if (!mounted || _supplyScope != scope || !_canShowSupply) return;
+    _updateSupply(
+      () => _supplySelection = _supplySelection == scope ? null : scope,
+    );
+    _synchronizeFlameScene();
+  }
+
+  bool _canRequestReturn(GameSessionReady ready) =>
+      ready.interaction.route == null &&
+      _supplyRequest == null &&
+      ready.interaction.reachable?.canStartTargeting(ready.recipient) == true;
+
   Widget _withSupplyControls(Widget child) {
     final scope = _supplyScope;
-    final enabled = scope != null && _canShowSupply;
+    final ready = widget.controller.state;
+    if (scope == null || ready is! GameSessionReady || !_canShowSupply) {
+      return MapSupplyControls(showing: false, onToggle: null, child: child);
+    }
+    final recovery = ready.interaction.supplyRecoveryFor(ready.recipient);
     return MapSupplyControls(
-      showing: enabled && _supplySelection == scope,
-      onToggle: enabled ? () => _toggleSupply(scope) : null,
+      recovery: recovery,
+      onRecover: recovery != null && _canRequestReturn(ready)
+          ? () => _previewReturn(ready)
+          : null,
+      showing: _supplySelection == scope,
+      onToggle: () => _toggleSupply(scope),
       child: child,
     );
+  }
+
+  GameSessionReady? _readyForReturn(GameSessionReady expected) {
+    if (!mounted || !_canShowSupply || _supplyRequest != null) return null;
+    final ready = widget.controller.state;
+    // Closing details only changes inspection state. A new selection must
+    // never inherit the old sheet's action.
+    if (ready is! GameSessionReady ||
+        !identical(expected.recipient, ready.recipient) ||
+        !identical(expected.interaction, ready.interaction)) {
+      return null;
+    }
+    return ready;
+  }
+
+  Future<void> _previewReturn(GameSessionReady expected) async {
+    final ready = _readyForReturn(expected);
+    if (ready == null) return;
+    final controller = widget.controller;
+    final scope = _supplyScope;
+    final request = Object();
+    bool active() =>
+        mounted &&
+        scope == _supplyScope &&
+        _turnReview == null &&
+        _supplyRequest == request;
+    _updateSupply(() => _supplyRequest = request);
+    try {
+      final result = await controller.previewSupplyRecovery(
+        ready,
+        active: active,
+      );
+      if (!active()) return;
+      if (result == SupplyRecoveryResult.previewed) {
+        _focusPlanPreview(returnRequested: true);
+      } else if (result == SupplyRecoveryResult.failed && mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(content: Text(context.aonwL10n.supplyRecoveryChanged)),
+        );
+      }
+    } finally {
+      if (mounted && _supplyRequest == request) {
+        _updateSupply(() => _supplyRequest = null);
+      }
+    }
   }
 }

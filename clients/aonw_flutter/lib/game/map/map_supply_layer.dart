@@ -18,7 +18,7 @@ import 'static_map_layers.dart';
 part 'map_supply_geometry.dart';
 part 'map_supply_markers.dart';
 
-enum _Ink { city, road, hatch, cityEdge, roadEdge, delivery, cut }
+enum _Ink { city, road, hatch, cityEdge, roadEdge, delivery, cut, recovery }
 
 /// Terrain and delivery are drawn below the order preview and units. Small
 /// status symbols stay above the artwork without receiving pointer events.
@@ -30,7 +30,13 @@ final class MapSupplyLayer extends Component with HasVisibility {
   final _markers = _SupplyMarkers();
   Component get markers => _markers;
   MapPathRegions<_Ink> _paths = MapPathRegions.empty();
-  (MapStaticRenderCache, PlayerMapView, UnitActionOptionsView)? _key;
+  (
+    MapStaticRenderCache,
+    PlayerMapView,
+    UnitActionOptionsView,
+    ArmySupplyRecoveryView?,
+  )?
+  _key;
   final _edgeBackdrop = _line(MapPalette.selectionBacking.withAlpha(125));
   final _cityEdge = _line(MapPalette.unitSuccess);
   final _roadEdge = _line(MapPalette.routeSecondary);
@@ -52,6 +58,8 @@ final class MapSupplyLayer extends Component with HasVisibility {
     (_Ink.cut, _cutShadow),
     (_Ink.delivery, _delivery),
     (_Ink.cut, _cut),
+    (_Ink.recovery, _edgeBackdrop),
+    (_Ink.recovery, ui.Paint()..color = MapPalette.withdrawalTarget),
   ];
 
   static ui.Paint _line(ui.Color color) => ui.Paint()
@@ -89,10 +97,12 @@ final class MapSupplyLayer extends Component with HasVisibility {
       return;
     }
     final options = interaction.actionDeck!.options!;
-    final key = (cache, player, options);
+    final recovery = suggestedSupplyRoute(interaction, player);
+    final key = (cache, player, options, recovery);
     if (_key != key) {
       final geometry = _SupplyGeometry(cache, player, supply);
       geometry.build(options);
+      if (recovery != null) geometry.addRecovery(recovery);
       _paths = geometry.paths.build();
       _markers.fixed = geometry.badges;
       _key = key;

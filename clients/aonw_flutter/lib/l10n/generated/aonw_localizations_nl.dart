@@ -4209,6 +4209,47 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String get endTurnSupplyRisk => 'Gewonde eenheden zonder bevoorrading';
+
+  @override
+  String get endTurnSupplyHelp =>
+      'Zonder bevoorrading herstellen eenheden in een versterkte positie langzamer. Selecteer een eenheid om de route terug naar de bevoorrading te bekijken.';
+
+  @override
+  String get endTurnCombinedRisk => 'Voordat je de beurt beëindigt';
+
+  @override
+  String get supplyRecoveryTitle => 'Terug';
+
+  @override
+  String get supplyRecoveryPreview => 'Route naar bevoorrading tonen';
+
+  @override
+  String supplyRecoveryStats(int turns, String cost) {
+    return 'Beurten · $turns   Verplaatsingskosten · $cost';
+  }
+
+  @override
+  String supplyRecoveryHealing(int here, int there) {
+    return 'Herstel in versterkte positie · +$here → +$there HP/beurt';
+  }
+
+  @override
+  String get supplyRecoveryNone => 'Geen veilige route over zichtbare tegels.';
+
+  @override
+  String get supplyRecoveryBlocked =>
+      'De eenheid kan niet bewegen of heeft al orders.';
+
+  @override
+  String get supplyRecoveryChanged =>
+      'De route is gewijzigd. Selecteer de eenheid opnieuw.';
+
+  @override
+  String get supplyRecoveryHint =>
+      'De route vermijdt bekende gevaren. Controleer hem de volgende beurt opnieuw.';
+
+  @override
   String unitSupplyLost(int count) {
     return 'Bevoorrading verloren · $count';
   }

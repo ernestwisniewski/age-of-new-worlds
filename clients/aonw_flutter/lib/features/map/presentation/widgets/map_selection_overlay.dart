@@ -83,6 +83,7 @@ part 'map_selection_order_status.dart';
 part 'map_selection_toolbar.dart';
 part 'map_selection_unit_details.dart';
 part 'map_unit_details.dart';
+part 'map_unit_supply_recovery.dart';
 part 'map_selection_feedback.dart';
 part 'map_selection_attack_controls.dart';
 part 'map_selection_attack_focus.dart';

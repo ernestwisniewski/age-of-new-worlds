@@ -4,11 +4,11 @@ import 'package:flutter/foundation.dart' show mergeSort;
 
 import '../../diplomacy/read_model/withdrawal_promises.dart';
 import '../../map/presentation/map_route_review.dart';
-import '../../map/presentation/visible_hostile_threats.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/movement_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../../map/read_model/stored_unit_route_view.dart';
+import '../../map/read_model/visible_hostile_threats.dart';
 import '../read_model/recipient_turn_view.dart';
 
 typedef _Promise = ({String city, int due, int turn, bool destination});

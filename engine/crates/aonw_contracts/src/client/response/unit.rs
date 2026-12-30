@@ -48,6 +48,13 @@ pub struct OwnedUnitDetailsViewDto {
         deserialize_with = "supplied"
     )]
     pub has_army_supply: bool,
+    /// Omitted unless a unit that can receive supplies currently lacks them.
+    #[serde(
+        default,
+        skip_serializing_if = "std::ops::Not::not",
+        deserialize_with = "supplied"
+    )]
+    pub needs_army_supply: bool,
     /// Authoritative canOfferCityFounding affordance.
     pub can_offer_city_founding: bool,
     /// Authoritative canExcavateArtifact affordance.
@@ -128,7 +135,7 @@ fn supplied<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<bool, D
         Ok(true)
     } else {
         Err(serde::de::Error::custom(
-            "hasArmySupply must be true or absent",
+            "supply flags must be true or absent",
         ))
     }
 }
