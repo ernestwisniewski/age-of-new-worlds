@@ -123,6 +123,9 @@ fn unit(value: &PlayerUnitView) -> PlayerUnitViewDto {
             OwnedUnitDetailsViewDto {
                 has_army_supply: details.has_army_supply(),
                 needs_army_supply: details.needs_army_supply(),
+                supply_return_stop: details
+                    .supply_return_stop()
+                    .map(crate::game_state_mapping::encode_supply_return_stop),
                 can_offer_city_founding: details.actions().can_offer_city_founding,
                 can_excavate_artifact: details.actions().can_excavate_artifact,
                 can_store_artifact: details.actions().can_store_artifact,

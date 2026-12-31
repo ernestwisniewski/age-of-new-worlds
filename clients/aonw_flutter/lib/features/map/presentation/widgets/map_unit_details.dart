@@ -107,6 +107,8 @@ final class MapUnitDetails extends StatelessWidget {
             ),
           ),
           ..._stats(l10n, options),
+          if (visibleSupplyReturnStop(scene.player, unit) case final stop?)
+            _UnitReturnStop(reason: stop),
           if (options?.supply case final supply?) ...[
             _UnitSupply(supply: supply),
             if (MapSupplyControls.maybeOf(context) case final controls?) ...[

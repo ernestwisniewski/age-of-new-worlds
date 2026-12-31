@@ -280,3 +280,21 @@ fn army_supply_query_matches_actual_recovery_for_both_turn_modes_and_caps_health
         }
     }
 }
+
+#[test]
+fn ending_a_sequential_turn_retires_stops_before_the_next_round() {
+    let owner = player("player-1");
+    let prior = state(GameMode::HotSeat, [], None);
+    let mut dto = aonw_contract_mapping::encode_game_state(&prior);
+    dto.units[0].supply_return_stop = Some(aonw_contracts::SupplyReturnStopDto::LostSight);
+    let initial = aonw_contract_mapping::decode_game_state(dto).unwrap();
+    assert!(initial.units()[0].supply_return_stop().is_some());
+    let transition = GameEngine::apply_player_owned(
+        initial,
+        EngineContext::canonical(&owner, &map(), aonw_content::RulesetDefinition::standard()),
+        PlayerCommand::EndTurn(TurnCommand::new(7, &owner)),
+    )
+    .unwrap();
+    assert!(transition.is_accepted());
+    assert_eq!(transition.state().units()[0].supply_return_stop(), None);
+}

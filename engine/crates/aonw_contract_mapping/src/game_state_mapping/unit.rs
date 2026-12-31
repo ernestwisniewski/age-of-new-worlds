@@ -14,8 +14,8 @@ use crate::{
 
 use super::error::GameStateMappingError;
 use super::value::{
-    decode_coordinate, decode_improvement, decode_step, decode_troop, encode_coordinate,
-    encode_improvement, encode_step, encode_troop,
+    decode_coordinate, decode_improvement, decode_step, decode_supply_return_stop, decode_troop,
+    encode_coordinate, encode_improvement, encode_step, encode_supply_return_stop, encode_troop,
 };
 
 pub(super) fn decode_unit(index: usize, dto: UnitDto) -> Result<Unit, GameStateMappingError> {
@@ -24,6 +24,16 @@ pub(super) fn decode_unit(index: usize, dto: UnitDto) -> Result<Unit, GameStateM
         return Err(GameStateMappingError::new(
             format!("{path}.movementUnits"),
             format!("exceeds {MAX_MOVEMENT_BALANCE_UNITS}"),
+        ));
+    }
+    if dto
+        .queued_path
+        .as_ref()
+        .is_some_and(|route| route.report_stop && !route.supply_recovery)
+    {
+        return Err(GameStateMappingError::new(
+            format!("{path}.queuedPath.reportStop"),
+            "reportStop requires supplyRecovery",
         ));
     }
     if dto
@@ -81,6 +91,7 @@ pub(super) fn decode_unit(index: usize, dto: UnitDto) -> Result<Unit, GameStateM
     .with_experience_points(dto.experience_points)
     .with_posture(decode_unit_posture(dto.posture))
     .with_fuel_limited(dto.fuel_limited)
+    .with_supply_return_stop(dto.supply_return_stop.map(decode_supply_return_stop))
     .with_carried_artifact(artifact)
     .build()
     .map_err(|error| GameStateMappingError::new(path, error.to_string()))
@@ -96,6 +107,7 @@ pub(super) fn encode_unit(unit: &Unit) -> UnitDto {
         row: unit.position().row(),
         movement_units: unit.movement_units().get(),
         fuel_limited: unit.fuel_limited(),
+        supply_return_stop: unit.supply_return_stop().map(encode_supply_return_stop),
         army: unit
             .army()
             .iter()

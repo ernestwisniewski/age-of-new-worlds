@@ -348,12 +348,14 @@ fn complete_unit() -> UnitDto {
         row: 1,
         movement_units: 4,
         fuel_limited: false,
+        supply_return_stop: None,
         army: vec![ArmyTroopDto {
             kind: TroopKindDto::Settler,
             count: 2,
         }],
         queued_path: Some(QueuedMovePathDto {
             supply_recovery: false,
+            report_stop: false,
             target_col: 2,
             target_row: 1,
             steps: vec![movement_step(1, 1, 0, 0), movement_step(2, 1, 2, 2)],

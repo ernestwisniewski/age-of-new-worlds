@@ -4171,7 +4171,22 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String get supplyReturnStoppedHelp =>
-      'Trasa przestała być bezpieczna lub cel stracił zaopatrzenie. Wybierz zatrzymaną jednostkę, by poszukać innej drogi.';
+      'Wybierz jednostkę, by sprawdzić inną trasę. Jednostka czeka na Twój rozkaz.';
+
+  @override
+  String supplyReturnReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'lostSight': 'Część trasy zniknęła z pola widzenia.',
+      'occupied': 'Pole na trasie było zajęte.',
+      'blockade': 'Blokada odcięła drogę powrotną.',
+      'threatenedRoad': 'Wróg znalazł się przy drodze zaopatrzeniowej.',
+      'enemyRange': 'Część trasy znalazła się w zasięgu ataku wroga.',
+      'supplyLost': 'Cel stracił zaopatrzenie.',
+      'routeUnavailable': 'Jednostka nie mogła kontynuować marszu tą trasą.',
+      'other': 'Jednostka nie mogła kontynuować marszu tą trasą.',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get supplyReturnFind => 'Znajdź inną trasę do zaopatrzenia';

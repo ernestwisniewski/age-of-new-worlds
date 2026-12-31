@@ -4278,7 +4278,23 @@ class AonwLocalizationsFr extends AonwLocalizations {
 
   @override
   String get supplyReturnStoppedHelp =>
-      'Le trajet n’est plus sûr ou la destination n’est plus ravitaillée. Sélectionnez une unité à l’arrêt pour chercher un autre itinéraire.';
+      'Sélectionnez une unité pour examiner un autre trajet. Elle attend votre ordre.';
+
+  @override
+  String supplyReturnReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'lostSight': 'Une partie du trajet n’était plus visible.',
+      'occupied': 'Une case du trajet était occupée.',
+      'blockade': 'Un blocus a coupé le chemin du retour.',
+      'threatenedRoad': 'Un tronçon de route était menacé.',
+      'enemyRange':
+          'Une partie du trajet est passée à portée d’une attaque ennemie.',
+      'supplyLost': 'La destination n’était plus ravitaillée.',
+      'routeUnavailable': 'L’unité ne pouvait plus suivre ce trajet.',
+      'other': 'L’unité ne pouvait plus suivre ce trajet.',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get supplyReturnFind => 'Chercher un autre trajet de ravitaillement';

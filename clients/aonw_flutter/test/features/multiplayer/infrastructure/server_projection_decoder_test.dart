@@ -8,6 +8,8 @@ import 'package:aonw_flutter/features/multiplayer/infrastructure/serverpod_game_
 import 'package:aonw_server_client/aonw_server_client.dart' as server;
 import 'package:flutter_test/flutter_test.dart';
 
+part 'supply_return_resync_cases.dart';
+
 void main() {
   const decoder = ServerProjectionDecoder();
   const setup = NetworkMatchSetupView(
@@ -18,6 +20,8 @@ void main() {
     rulesetId: 'aonw-standard',
     rulesetHash: 'ruleset-hash',
   );
+
+  _supplyReturnResyncCases(setup);
 
   test('decodes one strict recipient resync without canonical state', () {
     final projection = decoder.resync(

@@ -267,6 +267,7 @@ pub(super) fn command_shapes() -> Vec<(&'static str, ClientCommandDto)> {
         (
             "returnToSupply",
             ClientCommandDto::ReturnToSupply {
+                report_stop: true,
                 expected_revision: revision,
                 unit_id: unit_id(),
                 target: target(),

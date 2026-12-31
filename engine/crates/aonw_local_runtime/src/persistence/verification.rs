@@ -199,7 +199,9 @@ fn dispatch_replay(
         ReplayRuntimeCommand::AutomateWorker(value) => runtime.automate_worker(&value),
         ReplayRuntimeCommand::Attack(value) => runtime.attack_hex(&value),
         ReplayRuntimeCommand::Move(value) => runtime.dispatch(&value),
-        ReplayRuntimeCommand::ReturnToSupply(value) => runtime.return_to_supply(&value),
+        ReplayRuntimeCommand::ReturnToSupply(value, report_stop) => {
+            runtime.return_to_supply(&value, report_stop)
+        }
         ReplayRuntimeCommand::AutoExplore(value) => runtime.auto_explore_unit(&value),
         ReplayRuntimeCommand::AssignMerchantRoute(value) => {
             runtime.assign_merchant_trade_route(&value)

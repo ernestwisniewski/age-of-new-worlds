@@ -17,7 +17,7 @@ use super::transition::{movement_from_plan, reachable_path_hits_hidden_blocker};
 use super::{
     MovementSearchWorkspace, UnitMovedEvent, UnitMovementExecution, maximum_movement_units,
 };
-use crate::{DomainEvent, EngineContext};
+use crate::{DomainEvent, EngineContext, army_supply::ReturnCheck};
 
 pub(crate) struct TurnMovementUpdate {
     pub(crate) units: Vec<Unit>,
@@ -273,19 +273,27 @@ fn advance_queued(
         unit.movement_units(),
         false,
     );
+    if path.is_supply_recovery() {
+        match crate::ArmySupplyMap::check_return(state, context, unit, path, plan.as_ref().ok()) {
+            ReturnCheck::Continue => {}
+            ReturnCheck::Complete => return (unit.without_queued_path(), None, true),
+            ReturnCheck::Stop(reason) => {
+                return (unit.after_supply_return_stopped(reason), None, true);
+            }
+        }
+    }
     let Ok(plan) = plan else {
         return (unit.without_queued_path(), None, true);
     };
-    if path.is_supply_recovery()
-        && !crate::ArmySupplyMap::can_continue_return(state, context, unit, &plan)
-    {
-        return (unit.without_queued_path(), None, true);
-    }
     if reachable_path_hits_hidden_blocker(units, unit, plan.reachable_steps(), context) {
         return (unit.clone(), None, false);
     }
     movement_from_plan(unit, &plan, state.revision(), true, unit.posture()).map_or_else(
-        |_| (unit.without_queued_path(), None, true),
+        |_| {
+            let stopped =
+                unit.after_supply_return_stopped(aonw_domain::SupplyReturnStop::RouteUnavailable);
+            (stopped, None, true)
+        },
         |movement| {
             (
                 movement.unit().clone(),

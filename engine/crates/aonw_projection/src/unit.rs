@@ -6,13 +6,14 @@ pub use route::OwnedRouteView;
 use aonw_content::MapDefinition;
 use aonw_domain::{
     ArmyTroop, ArtifactId, FogVisibility, GameState, HexCoord, MerchantTradeRoute, PlayerId,
-    QueuedMovePath, Unit, UnitActivity, UnitId, UnitKind, UnitPosture,
+    QueuedMovePath, SupplyReturnStop, Unit, UnitActivity, UnitId, UnitKind, UnitPosture,
 };
 
 /// Complete unit state disclosed only to the owning recipient.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct OwnedUnitDetailsView {
     army_supply: Option<bool>,
+    supply_return_stop: Option<SupplyReturnStop>,
     actions: aonw_engine::UnitActionAvailability,
     work: aonw_engine::UnitWorkState,
     army: Box<[ArmyTroop]>,
@@ -34,6 +35,12 @@ impl OwnedUnitDetailsView {
     #[must_use]
     pub const fn needs_army_supply(&self) -> bool {
         matches!(self.army_supply, Some(false))
+    }
+
+    /// Why an automatic return stopped while this unit still needs delivery.
+    #[must_use]
+    pub const fn supply_return_stop(&self) -> Option<SupplyReturnStop> {
+        self.supply_return_stop
     }
 
     /// Returns the same work classification used by pending turn actions.
@@ -123,6 +130,7 @@ impl PlayerUnitView {
             threatened_hexes: Box::default(),
             owned_details: disclose_worker.then(|| OwnedUnitDetailsView {
                 army_supply: None,
+                supply_return_stop: None,
                 actions: aonw_engine::UnitActionAvailability::default(),
                 work: aonw_engine::unit_work_state(unit),
                 army: unit.army().to_vec().into_boxed_slice(),
@@ -225,6 +233,9 @@ pub(crate) fn visible_units(
             let mut view = PlayerUnitView::from_unit(state, ruleset, unit, disclose_worker);
             if let Some(details) = &mut view.owned_details {
                 details.army_supply = supply.delivery_status(unit);
+                if details.needs_army_supply() {
+                    details.supply_return_stop = unit.supply_return_stop();
+                }
                 details.actions = aonw_engine::unit_action_availability(
                     state,
                     aonw_engine::EngineContext::canonical(actor, map, ruleset),
@@ -247,6 +258,40 @@ mod tests {
     };
 
     use super::visible_units;
+
+    #[test]
+    fn only_the_owner_can_see_a_supply_return_stop_for_an_unsupplied_unit() {
+        let owner = PlayerId::new("player-1").unwrap();
+        let viewer = PlayerId::new("player-2").unwrap();
+        let reason = aonw_domain::SupplyReturnStop::EnemyRange;
+        let guard = Unit::builder(
+            UnitId::new("guard").unwrap(),
+            owner.clone(),
+            UnitKind::Warrior,
+            "Guard",
+            HexCoord::new(1, 1),
+            MovementUnits::new(10),
+        )
+        .with_supply_return_stop(Some(reason))
+        .build()
+        .unwrap();
+        let state = GameState::try_new(
+            StateRevision::INITIAL,
+            1,
+            HexGridBounds::new(3, 3).unwrap(),
+            UnitOccupancyPolicy::Exclusive,
+            [guard],
+        )
+        .unwrap();
+        let map = map(3, 3);
+        let rules = RulesetDefinition::standard();
+        let private_view = visible_units(&state, &owner, &map, rules);
+        let details = private_view[0].owned_details().unwrap();
+        assert!(details.needs_army_supply());
+        assert_eq!(details.supply_return_stop(), Some(reason));
+        let foreign = visible_units(&state, &viewer, &map, rules);
+        assert!(foreign[0].owned_details().is_none());
+    }
 
     #[test]
     fn visible_units_have_stable_identifier_order() {

@@ -163,6 +163,8 @@ final class _TurnRouteRiskDialogState extends State<TurnRouteRiskDialog> {
             unit: unit,
             warnings: [
               if (widget.risks.isNotEmpty) l10n.supplyReturnStopped,
+              if (unit.supplyReturnStop case final stop?)
+                l10n.supplyReturnReason(stop.name),
               l10n.supplyReturnFind,
             ],
             onTap: () => widget.onUnit(unit.id),

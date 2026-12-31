@@ -4254,7 +4254,23 @@ class AonwLocalizationsNl extends AonwLocalizations {
 
   @override
   String get supplyReturnStoppedHelp =>
-      'De route is niet meer veilig of de bestemming heeft geen bevoorrading meer. Kies een gestopte eenheid om een andere route te zoeken.';
+      'Kies een eenheid om een andere route te bekijken. De eenheid wacht op je bevel.';
+
+  @override
+  String supplyReturnReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'lostSight': 'Een deel van de route raakte uit zicht.',
+      'occupied': 'Een vak op de route was bezet.',
+      'blockade': 'Een blokkade sneed de terugweg af.',
+      'threatenedRoad': 'Een weg op de route werd bedreigd.',
+      'enemyRange':
+          'Een deel van de route kwam binnen het aanvalsbereik van de vijand.',
+      'supplyLost': 'De bestemming kreeg geen bevoorrading meer.',
+      'routeUnavailable': 'De eenheid kon de route niet meer volgen.',
+      'other': 'De eenheid kon de route niet meer volgen.',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get supplyReturnFind => 'Andere route naar bevoorrading zoeken';

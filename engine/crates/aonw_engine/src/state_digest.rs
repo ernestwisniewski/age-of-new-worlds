@@ -137,6 +137,21 @@ fn hash_unit(writer: &mut DigestWriter, unit: &Unit) {
     if unit.fuel_limited() {
         writer.u8(4);
     }
+    // A halted return is durable owner state. Keep tag 5 disjoint from
+    // both the four posture tags and the optional fuel prefix.
+    if let Some(reason) = unit.supply_return_stop() {
+        use aonw_domain::SupplyReturnStop;
+        writer.u8(5);
+        writer.u8(match reason {
+            SupplyReturnStop::LostSight => 0,
+            SupplyReturnStop::Occupied => 1,
+            SupplyReturnStop::Blockade => 2,
+            SupplyReturnStop::ThreatenedRoad => 3,
+            SupplyReturnStop::EnemyRange => 4,
+            SupplyReturnStop::SupplyLost => 5,
+            SupplyReturnStop::RouteUnavailable => 6,
+        });
+    }
     writer.u8(match unit.posture() {
         UnitPosture::Active => 0,
         UnitPosture::Fortified => 1,

@@ -39,7 +39,7 @@ pub(super) enum DecodedCommand {
     AutomateWorker(WorkerUnitRequest),
     Attack(AttackHexRequest),
     Move(MoveUnitRequest),
-    ReturnToSupply(MoveUnitRequest),
+    ReturnToSupply(MoveUnitRequest, bool),
     AutoExplore(AutoExploreUnitRequest),
     AssignMerchantRoute(MerchantCityRequest),
     MoveMerchantToCity(MerchantCityRequest),
@@ -312,7 +312,9 @@ pub(super) fn command(command: ClientCommandDto) -> Result<DecodedCommand, Clien
             expected_revision,
             unit_id,
             target,
-        } => move_unit(expected_revision, unit_id, target).map(DecodedCommand::ReturnToSupply),
+            report_stop,
+        } => move_unit(expected_revision, unit_id, target)
+            .map(|request| DecodedCommand::ReturnToSupply(request, report_stop)),
         ClientCommandDto::AutoExploreUnit {
             expected_revision,
             unit_id,

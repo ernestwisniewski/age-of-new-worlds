@@ -1,6 +1,6 @@
 use aonw_domain::{
-    GameState, HexCoord, MovementPathError, MovementStep, MovementUnits, QueuedMovePath,
-    StateRevision, Unit, UnitBuildError, UnitId,
+    GameState, HexCoord, MovementIntent, MovementPathError, MovementStep, MovementUnits,
+    QueuedMovePath, StateRevision, Unit, UnitBuildError, UnitId,
 };
 
 use super::{TerrainMovementQuery, TerrainMovementQueryError};
@@ -12,7 +12,7 @@ pub struct MoveUnitCommand<'command> {
     expected_revision: u64,
     unit_id: &'command UnitId,
     target: HexCoord,
-    supply_recovery: bool,
+    intent: MovementIntent,
 }
 
 impl<'command> MoveUnitCommand<'command> {
@@ -23,14 +23,20 @@ impl<'command> MoveUnitCommand<'command> {
             expected_revision,
             unit_id,
             target,
-            supply_recovery: false,
+            intent: MovementIntent::Manual,
         }
     }
 
     /// Restricts this order to the owner's current supply recovery proposal.
     #[must_use]
-    pub const fn with_supply_recovery(mut self) -> Self {
-        self.supply_recovery = true;
+    pub const fn with_supply_recovery(self) -> Self {
+        self.with_supply_recovery_reporting(true)
+    }
+
+    /// Restore a return command with its original stop reporting policy.
+    #[must_use]
+    pub const fn with_supply_recovery_reporting(mut self, report_stop: bool) -> Self {
+        self.intent = MovementIntent::ReturnToSupply { report_stop };
         self
     }
 
@@ -225,7 +231,7 @@ pub(crate) fn apply_move_unit(
     let unit = state
         .unit(command.unit_id)
         .ok_or(MoveUnitError::UnitUpdateFailed)?;
-    if command.supply_recovery
+    if matches!(command.intent, MovementIntent::ReturnToSupply { .. })
         && !crate::ArmySupplyMap::matches_recovery_order(state, context, unit, &plan)
     {
         return Err(MoveUnitError::Query(
@@ -260,7 +266,7 @@ pub(crate) fn apply_move_unit(
             plan.destination(),
             plan.steps(),
             reachable_steps.len().saturating_sub(1),
-            command.supply_recovery,
+            command.intent,
         )?)
     };
     let updated = unit
@@ -339,7 +345,7 @@ pub(crate) fn movement_from_plan(
             plan.steps(),
             reachable_steps.len().saturating_sub(1),
             unit.queued_path()
-                .is_some_and(QueuedMovePath::is_supply_recovery),
+                .map_or(MovementIntent::Manual, QueuedMovePath::intent),
         )?)
     };
     let updated = unit
@@ -374,7 +380,7 @@ fn rebase_queued_path(
     target: HexCoord,
     steps: &[MovementStep],
     reached_index: usize,
-    supply_recovery: bool,
+    intent: MovementIntent,
 ) -> Result<QueuedMovePath, MoveUnitError> {
     let remaining = steps
         .get(reached_index..)
@@ -400,9 +406,10 @@ fn rebase_queued_path(
         .collect::<Result<Vec<_>, MoveUnitError>>()?;
     let path =
         QueuedMovePath::try_new(target, rebased).map_err(MoveUnitError::InvalidQueuedPath)?;
-    Ok(if supply_recovery {
-        path.with_supply_recovery()
-    } else {
-        path
+    Ok(match intent {
+        MovementIntent::Manual => path,
+        MovementIntent::ReturnToSupply { report_stop } => {
+            path.with_supply_recovery_reporting(report_stop)
+        }
     })
 }

@@ -159,7 +159,7 @@ fn finish_sequential_turn(
     hashes: (ContentHash, ContentHash),
 ) -> Result<DomainTransition, CanonicalEngineError> {
     let state = preparation.state;
-    let movement = match advance_turn_movement(
+    let mut movement = match advance_turn_movement(
         &state,
         context.map(),
         context.ruleset(),
@@ -170,6 +170,15 @@ fn finish_sequential_turn(
         Ok(movement) => movement,
         Err(code) => return Ok(reject(state, code, hashes.0, hashes.1)),
     };
+    // A round can start before this seat's next movement reset. Retire
+    // its notices now, except when the same seat has just been reset.
+    if !progress.reset_scope.contains(command.player_id()) {
+        for unit in &mut movement.units {
+            if unit.owner_player_id() == command.player_id() {
+                unit.clear_supply_return_stop();
+            }
+        }
+    }
     let lifecycle = state.match_lifecycle().turn();
     let required = lifecycle.required_submission_player_ids().clone();
     let submitted = if progress.round_complete {

@@ -1,5 +1,33 @@
-use aonw_contracts::{CoordinateDto, FieldImprovementKindDto, MovementStepDto, TroopKindDto};
-use aonw_domain::{FieldImprovementKind, HexCoord, MovementStep, MovementUnits, TroopKind};
+use aonw_contracts::{
+    CoordinateDto, FieldImprovementKindDto, MovementStepDto, SupplyReturnStopDto, TroopKindDto,
+};
+use aonw_domain::{
+    FieldImprovementKind, HexCoord, MovementStep, MovementUnits, SupplyReturnStop, TroopKind,
+};
+
+pub(super) const fn decode_supply_return_stop(stop: SupplyReturnStopDto) -> SupplyReturnStop {
+    match stop {
+        SupplyReturnStopDto::LostSight => SupplyReturnStop::LostSight,
+        SupplyReturnStopDto::Occupied => SupplyReturnStop::Occupied,
+        SupplyReturnStopDto::Blockade => SupplyReturnStop::Blockade,
+        SupplyReturnStopDto::ThreatenedRoad => SupplyReturnStop::ThreatenedRoad,
+        SupplyReturnStopDto::EnemyRange => SupplyReturnStop::EnemyRange,
+        SupplyReturnStopDto::SupplyLost => SupplyReturnStop::SupplyLost,
+        SupplyReturnStopDto::RouteUnavailable => SupplyReturnStop::RouteUnavailable,
+    }
+}
+
+pub(crate) const fn encode_supply_return_stop(stop: SupplyReturnStop) -> SupplyReturnStopDto {
+    match stop {
+        SupplyReturnStop::LostSight => SupplyReturnStopDto::LostSight,
+        SupplyReturnStop::Occupied => SupplyReturnStopDto::Occupied,
+        SupplyReturnStop::Blockade => SupplyReturnStopDto::Blockade,
+        SupplyReturnStop::ThreatenedRoad => SupplyReturnStopDto::ThreatenedRoad,
+        SupplyReturnStop::EnemyRange => SupplyReturnStopDto::EnemyRange,
+        SupplyReturnStop::SupplyLost => SupplyReturnStopDto::SupplyLost,
+        SupplyReturnStop::RouteUnavailable => SupplyReturnStopDto::RouteUnavailable,
+    }
+}
 
 pub(super) const fn decode_coordinate(value: CoordinateDto) -> HexCoord {
     HexCoord::new(value.col, value.row)

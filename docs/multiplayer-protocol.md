@@ -96,8 +96,8 @@ a private view from another player's history.
 
 | Boundary | Contract |
 | --- | --- |
-| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 63 |
-| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 27 |
+| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 64 |
+| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 28 |
 | Stored state and replay | [Schema 3 and behavior 12](engine-persistence.md#behavior-12) |
 
 Both native adapters require an exact version match. Serverpod forwards
@@ -115,10 +115,10 @@ Behavior 12 uses [army supply](game-design/road-network.md#army-supply)
 for fortified recovery. There is no automatic migration from behavior 11.
 Finish or archive older matches on their original server build before upgrading.
 
-Client API 63 and server host API 27 add the explicit
-[`returnToSupply` command](#return-to-supply). Schema 3 and behavior 12
-remain compatible with earlier saves and replays. Upgrade both hosts
-before creating orders that use the new command.
+Client API 64 and server host API 28 add durable stop reporting to the
+[`returnToSupply` command](#return-to-supply) introduced in API 63.
+Schema 3 and behavior 12 remain compatible with earlier saves and replays.
+Upgrade both hosts before sending the new field.
 
 Unit production options and unit details report `oilUpkeep` when the unit
 will consume oil after deployment. The value is a positive integer per turn.
@@ -339,8 +339,9 @@ The [search](adr/0019-army-supply.md#returning-to-supply) proposes one
 ordinary route. Recheck the target, path, cost and timing against
 `routePlan` before showing the move for confirmation. Discard a stale
 proposal. On explicit confirmation send `returnToSupply` with
-`expectedRevision`, `unitId` and `target`. The engine computes its own
-proposal and verifies the target and actual path. An ordinary `moveUnit`
+`expectedRevision`, `unitId`, `target` and `reportStop: true`. Omitting
+`reportStop` preserves the API 63 order without a durable notice.
+The engine computes its own proposal and verifies the target and path. An ordinary `moveUnit`
 to the same hex retains the standard movement rules.
 
 The owner's `ownedDetails.queuedPath` includes `supplyRecovery: true`
@@ -349,6 +350,15 @@ A stopped return clears the queued path, preserves the refreshed movement
 budget and uses the existing owner-filtered `invalidatedOrderUnitIds`
 evidence. The next `unitActionOptions` query can offer a new route. A
 preview never issues a replacement order.
+
+An interrupted reporting order sets `ownedDetails.supplyReturnStop` in
+the owner's snapshot and unit patches. The wire value is one of
+`lostSight`, `occupied`, `blockade`, `threatenedRoad`, `enemyRange`,
+`supplyLost` or `routeUnavailable`. It includes no opponent identity
+or hidden position. Omit the field for supplied units, active routes and
+other recipients. A resync can restore the stop without the original
+turn response. The reason refers to the interruption, so request fresh
+options before offering a different route.
 
 ## Empire and worker queries
 

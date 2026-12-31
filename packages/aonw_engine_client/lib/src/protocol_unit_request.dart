@@ -39,6 +39,7 @@ Map<String, Object?> _movementCommand(
     'expectedRevision': expectedRevision,
     'unitId': unitId,
     'target': {'col': targetCol, 'row': targetRow},
+    if (type == 'returnToSupply') 'reportStop': true,
   },
 };
 

@@ -395,7 +395,9 @@ fn dispatch_command(runtime: &mut LocalRuntime, command: DecodedCommand) -> Clie
         DecodedCommand::AutomateWorker(command) => runtime.automate_worker(&command),
         DecodedCommand::Attack(command) => runtime.attack_hex(&command),
         DecodedCommand::Move(command) => runtime.dispatch(&command),
-        DecodedCommand::ReturnToSupply(command) => runtime.return_to_supply(&command),
+        DecodedCommand::ReturnToSupply(command, report_stop) => {
+            runtime.return_to_supply(&command, report_stop)
+        }
         DecodedCommand::AutoExplore(command) => runtime.auto_explore_unit(&command),
         DecodedCommand::AssignMerchantRoute(command) => {
             runtime.assign_merchant_trade_route(&command)

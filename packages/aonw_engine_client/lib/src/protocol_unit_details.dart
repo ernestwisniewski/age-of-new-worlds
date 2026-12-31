@@ -1,5 +1,16 @@
 part of 'protocol_player_view.dart';
 
+/// Why the engine halted an explicit resupply order, for the owner only.
+enum AonwSupplyReturnStop {
+  lostSight,
+  occupied,
+  blockade,
+  threatenedRoad,
+  enemyRange,
+  supplyLost,
+  routeUnavailable,
+}
+
 final class AonwOwnedUnitDetails {
   const AonwOwnedUnitDetails({
     required this.canOfferCityFounding,
@@ -16,6 +27,7 @@ final class AonwOwnedUnitDetails {
     required this.experiencePoints,
     this.hasArmySupply = false,
     this.needsArmySupply = false,
+    this.supplyReturnStop,
   }) : assert(!hasArmySupply || !needsArmySupply);
 
   factory AonwOwnedUnitDetails.fromJson(Object? source) {
@@ -24,6 +36,7 @@ final class AonwOwnedUnitDetails {
     return AonwOwnedUnitDetails(
       hasArmySupply: hasSupply,
       needsArmySupply: needsSupply,
+      supplyReturnStop: _readStop(value, needsSupply),
       canOfferCityFounding: readBool(
         value['canOfferCityFounding'],
         'canOfferCityFounding',
@@ -76,6 +89,7 @@ final class AonwOwnedUnitDetails {
       ..._ownedUnitDetailFields,
       if (hasSupply) 'hasArmySupply',
       if (needsSupply) 'needsArmySupply',
+      if (value.containsKey('supplyReturnStop')) 'supplyReturnStop',
     }, 'owned unit details');
     if ((hasSupply && needsSupply) ||
         (hasSupply && value['hasArmySupply'] != true) ||
@@ -85,6 +99,30 @@ final class AonwOwnedUnitDetails {
     return (hasSupply, needsSupply);
   }
 
+  static AonwSupplyReturnStop? _readStop(
+    Map<String, Object?> value,
+    bool needsSupply,
+  ) {
+    if (!value.containsKey('supplyReturnStop')) return null;
+    const conflictingOrders = [
+      'queuedPath',
+      'merchantTradeRoute',
+      'workerJob',
+      'cityFoundingJob',
+      'workerAssignment',
+      'excavatingArtifactId',
+    ];
+    if (!needsSupply || conflictingOrders.any((key) => value[key] != null)) {
+      throw const FormatException('Inconsistent supply return stop.');
+    }
+    final reason = value['supplyReturnStop'];
+    for (final stop in AonwSupplyReturnStop.values) {
+      if (stop.name == reason) return stop;
+    }
+    throw const FormatException('Unknown supply return stop.');
+  }
+
+  final AonwSupplyReturnStop? supplyReturnStop;
   final bool hasArmySupply;
   final bool needsArmySupply;
   final bool canOfferCityFounding;

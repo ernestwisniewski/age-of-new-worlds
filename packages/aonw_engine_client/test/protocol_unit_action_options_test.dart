@@ -212,6 +212,57 @@ void main() {
     }
   });
 
+  test('only idle unsupplied units can report a known return stop', () {
+    AonwOwnedUnitDetails read(
+      Object? reason, [
+      Map<String, Object?> changes = const {},
+    ]) => AonwOwnedUnitDetails.fromJson({
+      ..._ownedDetails,
+      'needsArmySupply': true,
+      'supplyReturnStop': reason,
+      ...changes,
+    });
+    for (final stop in AonwSupplyReturnStop.values) {
+      expect(read(stop.name).supplyReturnStop, stop);
+    }
+    expect(
+      AonwOwnedUnitDetails.fromJson(_ownedDetails).supplyReturnStop,
+      isNull,
+    );
+    for (final invalid in [
+      null,
+      3,
+      'lost',
+      true,
+      {'blockade': null},
+    ]) {
+      expect(() => read(invalid), throwsFormatException);
+    }
+    for (final order in [
+      'queuedPath',
+      'merchantTradeRoute',
+      'workerAssignment',
+      'workerJob',
+      'cityFoundingJob',
+      'excavatingArtifactId',
+    ]) {
+      expect(
+        () => read('blockade', {order: 'conflict'}),
+        throwsFormatException,
+      );
+    }
+    for (final supplied in [false, true]) {
+      expect(
+        () => AonwOwnedUnitDetails.fromJson({
+          ..._ownedDetails,
+          if (supplied) 'hasArmySupply': true,
+          'supplyReturnStop': 'supplyLost',
+        }),
+        throwsFormatException,
+      );
+    }
+  });
+
   test('only owned details carry one sparse true supply flag', () {
     final none = AonwOwnedUnitDetails.fromJson(_ownedDetails);
     expect(none.hasArmySupply, isFalse);

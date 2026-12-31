@@ -4267,7 +4267,22 @@ class AonwLocalizationsEs extends AonwLocalizations {
 
   @override
   String get supplyReturnStoppedHelp =>
-      'La ruta ya no es segura o el destino ha perdido el suministro. Selecciona una unidad detenida para buscar otra ruta.';
+      'Selecciona una unidad para ver otra ruta. La unidad espera tu orden.';
+
+  @override
+  String supplyReturnReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'lostSight': 'Parte de la ruta quedó fuera de la vista.',
+      'occupied': 'Una casilla de la ruta estaba ocupada.',
+      'blockade': 'Un bloqueo cortó la ruta de regreso.',
+      'threatenedRoad': 'Un tramo de carretera de la ruta quedó amenazado.',
+      'enemyRange': 'Parte de la ruta quedó al alcance de un ataque enemigo.',
+      'supplyLost': 'El destino perdió el suministro.',
+      'routeUnavailable': 'La unidad ya no podía seguir la ruta.',
+      'other': 'La unidad ya no podía seguir la ruta.',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get supplyReturnFind => 'Buscar otra ruta al suministro';

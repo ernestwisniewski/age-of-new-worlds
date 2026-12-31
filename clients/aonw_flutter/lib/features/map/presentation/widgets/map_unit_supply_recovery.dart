@@ -1,5 +1,30 @@
 part of 'map_selection_overlay.dart';
 
+final class _UnitReturnStop extends StatelessWidget {
+  const _UnitReturnStop({required this.reason});
+
+  final SupplyReturnStopView reason;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    key: const ValueKey('unit-supply-return-stop'),
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: AonwSpacing.xs,
+    children: [
+      Text(
+        context.aonwL10n.supplyReturnStopped,
+        style: AonwTextStyles.bodyStrong.copyWith(
+          color: AonwColorTokens.warning,
+        ),
+      ),
+      Text(
+        context.aonwL10n.supplyReturnReason(reason.name),
+        style: AonwTextStyles.body,
+      ),
+    ],
+  );
+}
+
 String _recoveryStats(
   AonwLocalizations l10n,
   UnitActionOptionsView options,

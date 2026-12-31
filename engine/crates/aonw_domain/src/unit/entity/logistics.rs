@@ -23,7 +23,7 @@ impl Unit {
     /// Starts auto-exploration and clears a stale manual route.
     #[must_use]
     pub fn after_auto_explore_started(&self) -> Self {
-        let mut updated = self.clone();
+        let mut updated = self.for_new_order();
         updated.queued_path = None;
         updated.merchant_trade_route = None;
         updated.posture = UnitPosture::AutoExploring;
@@ -42,7 +42,7 @@ impl Unit {
     /// Assigns one persistent merchant route and clears manual travel.
     #[must_use]
     pub fn after_merchant_route_assigned(&self, route: MerchantTradeRoute) -> Self {
-        let mut updated = self.clone();
+        let mut updated = self.for_new_order();
         updated.queued_path = None;
         updated.merchant_trade_route = Some(route);
         updated.posture = UnitPosture::Active;
@@ -58,7 +58,7 @@ impl Unit {
         &self,
         path: QueuedMovePath,
     ) -> Result<Self, UnitBuildError> {
-        let mut updated = self.clone();
+        let mut updated = self.for_new_order();
         updated.queued_path = Some(path);
         updated.merchant_trade_route = None;
         updated.posture = UnitPosture::Active;
@@ -93,7 +93,7 @@ impl Unit {
         let remaining = troop.count().checked_sub(1)?;
         *troop = ArmyTroop::new(kind, remaining);
         army.retain(|troop| troop.count() > 0);
-        let mut updated = self.clone();
+        let mut updated = self.for_new_order();
         updated.army = army.into_boxed_slice();
         Some(updated)
     }

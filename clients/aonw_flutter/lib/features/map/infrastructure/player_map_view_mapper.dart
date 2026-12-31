@@ -140,6 +140,10 @@ final class PlayerMapViewMapper {
       VisibleUnitView(
         hasArmySupply: unit.ownedDetails?.hasArmySupply ?? false,
         needsArmySupply: unit.ownedDetails?.needsArmySupply ?? false,
+        supplyReturnStop: switch (unit.ownedDetails?.supplyReturnStop) {
+          null => null,
+          final reason => SupplyReturnStopView.values.byName(reason.name),
+        },
         canOfferCityFounding: unit.ownedDetails?.canOfferCityFounding ?? false,
         canExcavateArtifact: unit.ownedDetails?.canExcavateArtifact ?? false,
         canStoreArtifact: unit.ownedDetails?.canStoreArtifact ?? false,

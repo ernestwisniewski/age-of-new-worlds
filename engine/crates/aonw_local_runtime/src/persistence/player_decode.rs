@@ -126,6 +126,7 @@ fn decode_move_command(
         expected_revision,
         unit_id,
         target,
+        ..
     }) = command
     else {
         unreachable!("only movement commands are decoded here")
@@ -136,8 +137,8 @@ fn decode_move_command(
         target: aonw_domain::HexCoord::new(target.col, target.row),
     };
     Ok(
-        if matches!(command, ReplayCommandDto::ReturnToSupply { .. }) {
-            ReplayRuntimeCommand::ReturnToSupply(request)
+        if let ReplayCommandDto::ReturnToSupply { report_stop, .. } = command {
+            ReplayRuntimeCommand::ReturnToSupply(request, *report_stop)
         } else {
             ReplayRuntimeCommand::Move(request)
         },

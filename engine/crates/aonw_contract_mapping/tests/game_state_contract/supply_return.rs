@@ -1,0 +1,86 @@
+use aonw_contracts::{SupplyReturnStopDto, UnitActivityDto, UnitDto};
+use aonw_domain::SupplyReturnStop;
+use serde_json::json;
+
+use super::{
+    GameStateDto, UnitKindDto, UnitPostureDto, contract, decode_game_state, encode_game_state,
+};
+
+fn guard() -> GameStateDto {
+    let mut save = contract();
+    let mut guard = save.units[0].clone();
+    "unit-2".clone_into(&mut guard.id);
+    guard.kind = UnitKindDto::Warrior;
+    guard.posture = UnitPostureDto::Active;
+    guard.queued_path = None;
+    guard.activity = UnitActivityDto::default();
+    save.units.push(guard);
+    save
+}
+
+#[test]
+fn supply_return_stop_round_trips_all_reasons_and_omits_legacy_absence() {
+    let mut save = guard();
+    assert!(!save.to_json().unwrap().contains("supplyReturnStop"));
+    for (wire, expected) in [
+        ("lostSight", SupplyReturnStop::LostSight),
+        ("occupied", SupplyReturnStop::Occupied),
+        ("blockade", SupplyReturnStop::Blockade),
+        ("threatenedRoad", SupplyReturnStop::ThreatenedRoad),
+        ("enemyRange", SupplyReturnStop::EnemyRange),
+        ("supplyLost", SupplyReturnStop::SupplyLost),
+        ("routeUnavailable", SupplyReturnStop::RouteUnavailable),
+    ] {
+        save.units[1].supply_return_stop = Some(serde_json::from_value(json!(wire)).unwrap());
+        let serialized = save.to_json().unwrap();
+        let parsed = GameStateDto::from_json(&serialized, serialized.len()).unwrap();
+        let restored = decode_game_state(parsed).unwrap();
+        assert_eq!(restored.units()[1].supply_return_stop(), Some(expected));
+        assert_eq!(encode_game_state(&restored), save);
+    }
+}
+
+#[test]
+fn supply_return_stop_rejects_malformed_values_and_conflicting_orders() {
+    let mut save = guard();
+    let mut value = serde_json::to_value(&save.units[1]).unwrap();
+    for invalid in [
+        json!(null),
+        json!(false),
+        json!("unknown"),
+        json!({"enemyRange":null}),
+    ] {
+        value["supplyReturnStop"] = invalid;
+        assert!(serde_json::from_value::<UnitDto>(value.clone()).is_err());
+    }
+    save.units[1].supply_return_stop = Some(SupplyReturnStopDto::Occupied);
+    save.units[1].queued_path = save.units[0].queued_path.clone();
+    assert!(decode_game_state(save.clone()).is_err());
+    save.units[1].queued_path = None;
+    save.units[1].posture = UnitPostureDto::Fortified;
+    assert!(decode_game_state(save).is_err());
+}
+
+#[test]
+fn queued_returns_preserve_the_reporting_choice_across_saves() {
+    let mut save = guard();
+    save.units[1].queued_path = save.units[0].queued_path.clone();
+    save.units[1].queued_path.as_mut().unwrap().report_stop = true;
+    assert_eq!(
+        decode_game_state(save.clone()).unwrap_err().path(),
+        "$.units[1].queuedPath.reportStop"
+    );
+    for reporting in [false, true] {
+        let path = save.units[1].queued_path.as_mut().unwrap();
+        path.supply_recovery = true;
+        path.report_stop = reporting;
+        let serialized = save.to_json().unwrap();
+        assert_eq!(serialized.contains("reportStop"), reporting);
+        let parsed = GameStateDto::from_json(&serialized, serialized.len()).unwrap();
+        let state = decode_game_state(parsed).unwrap();
+        let retained = state.units()[1].queued_path().unwrap();
+        assert!(retained.is_supply_recovery());
+        assert_eq!(retained.reports_supply_stop(), reporting);
+        assert_eq!(encode_game_state(&state), save);
+    }
+}

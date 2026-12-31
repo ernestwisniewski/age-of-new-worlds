@@ -317,7 +317,7 @@ enum ReplayRuntimeCommand {
     AutomateWorker(WorkerUnitRequest),
     Attack(AttackHexRequest),
     Move(MoveUnitRequest),
-    ReturnToSupply(MoveUnitRequest),
+    ReturnToSupply(MoveUnitRequest, bool),
     AutoExplore(AutoExploreUnitRequest),
     AssignMerchantRoute(MerchantCityRequest),
     MoveMerchantToCity(MerchantCityRequest),

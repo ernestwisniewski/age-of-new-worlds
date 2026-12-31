@@ -45,7 +45,7 @@ impl Unit {
     /// Starts worker construction and clears conflicting worker orders.
     #[must_use]
     pub fn after_worker_job_started(&self, job: WorkerJob) -> Self {
-        let mut updated = self.clone();
+        let mut updated = self.for_new_order();
         updated.activity = updated.activity.with_worker(Some(job), None);
         updated.movement_units = MovementUnits::ZERO;
         updated.queued_path = None;
@@ -66,7 +66,7 @@ impl Unit {
     /// Assigns this worker to its current improved coordinate.
     #[must_use]
     pub fn after_worker_assigned(&self, coordinate: HexCoord) -> Self {
-        let mut updated = self.clone();
+        let mut updated = self.for_new_order();
         updated.activity = updated.activity.with_worker(None, Some(coordinate));
         updated.movement_units = MovementUnits::ZERO;
         updated.queued_path = None;

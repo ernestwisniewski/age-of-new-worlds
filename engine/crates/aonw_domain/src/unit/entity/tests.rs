@@ -180,3 +180,62 @@ fn road_plan_requires_a_stationary_worker_and_an_unbroken_simple_path() {
             .is_none()
     );
 }
+
+#[test]
+fn an_interrupted_return_survives_passive_combat_but_not_orders_or_reset() {
+    use crate::SupplyReturnStop;
+
+    let reason = Some(SupplyReturnStop::SupplyLost);
+    let at = HexCoord::new(1, 2);
+    let next = HexCoord::new(2, 2);
+    let points = MovementUnits::new(6);
+    let unit = Unit::builder(
+        UnitId::new("guard").unwrap(),
+        PlayerId::new("owner").unwrap(),
+        UnitKind::Warrior,
+        "Guard",
+        at,
+        points,
+    )
+    .with_supply_return_stop(reason)
+    .build()
+    .unwrap();
+    assert_eq!(unit.supply_return_stop(), reason);
+    assert_eq!(
+        unit.after_combat(at, Some(2), 1, false)
+            .supply_return_stop(),
+        reason
+    );
+    for updated in [
+        unit.after_combat(at, Some(2), 1, true),
+        unit.after_combat(next, Some(2), 1, false),
+        unit.after_movement(next, MovementUnits::ZERO, None)
+            .unwrap(),
+        unit.after_fortify(),
+        unit.after_skip_turn(),
+        unit.after_auto_explore_started(),
+        unit.after_turn_movement_reset(points),
+        unit.after_artifact_excavation_started(ArtifactId::new("ruins").unwrap()),
+    ] {
+        assert_eq!(updated.supply_return_stop(), None);
+    }
+}
+
+#[test]
+fn restore_rejects_an_interrupted_return_with_a_conflicting_order() {
+    use crate::{SupplyReturnStop, UnitPosture};
+
+    let activity =
+        UnitActivity::default().with_artifact_excavation(Some(ArtifactId::new("ruins").unwrap()));
+    for invalid in [
+        builder().with_posture(UnitPosture::Fortified),
+        builder().with_activity(activity),
+    ] {
+        assert_eq!(
+            invalid
+                .with_supply_return_stop(Some(SupplyReturnStop::LostSight))
+                .build(),
+            Err(UnitBuildError::InvalidSupplyReturnStop)
+        );
+    }
+}

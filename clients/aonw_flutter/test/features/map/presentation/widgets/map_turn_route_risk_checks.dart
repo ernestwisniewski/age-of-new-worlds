@@ -105,7 +105,21 @@ void _turnRouteRiskChecks() {
       final scene = testMapScene(
         cols: 20,
         rows: 16,
-        units: [commander, escort],
+        units: [
+          commander,
+          escort,
+          VisibleUnitView(
+            id: 'halted',
+            name: 'Halted',
+            kind: VisibleUnitKind.warrior,
+            ownerPlayerId: commander.ownerPlayerId,
+            movementUnits: 0,
+            posture: VisibleUnitPosture.active,
+            coordinate: (col: 0, row: 0),
+            needsArmySupply: true,
+            supplyReturnStop: SupplyReturnStopView.lostSight,
+          ),
+        ],
       );
       final player = promisedWithdrawal(scene.player);
       final updated = targetFeedbackPlayer(
@@ -132,6 +146,8 @@ void _turnRouteRiskChecks() {
         const ValueKey(('turn-route-find', _commander)),
       );
       final other = find.byKey(const ValueKey(('turn-route-find', 'escort')));
+      final stopped = find.text('Part of the route went out of sight.');
+      expect(stopped, findsOneWidget);
       expect(other, findsOneWidget);
       await tester.ensureVisible(findRoute);
       await tester.pumpAndSettle();
@@ -143,6 +159,7 @@ void _turnRouteRiskChecks() {
       expect(movement.moves, [(_commander, (col: 9, row: 2))]);
       expect(alert, findsOneWidget);
       expect(other, findsOneWidget);
+      expect(stopped, findsOneWidget);
       expect(findRoute, findsNothing);
       expect(h.session.endTurnCalls, 0);
     },

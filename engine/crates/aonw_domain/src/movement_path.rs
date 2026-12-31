@@ -111,11 +111,23 @@ impl MovementStep {
     }
 }
 
+/// Movement semantics carried from the original command through every rebase.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum MovementIntent {
+    /// Ordinary movement does not require a supply check.
+    Manual,
+    /// Recheck the route and destination before every automatic move.
+    ReturnToSupply {
+        /// Older orders stop silently to preserve their original state digests.
+        report_stop: bool,
+    },
+}
+
 /// Persisted route retained when a command cannot reach its target this turn.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct QueuedMovePath {
     target: HexCoord,
-    supply_recovery: bool,
+    intent: MovementIntent,
     steps: Box<[MovementStep]>,
 }
 
@@ -181,21 +193,42 @@ impl QueuedMovePath {
         Ok(Self {
             target,
             steps,
-            supply_recovery: false,
+            intent: MovementIntent::Manual,
         })
     }
 
     /// Requires a supply and safety check before each automated movement.
     #[must_use]
-    pub const fn with_supply_recovery(mut self) -> Self {
-        self.supply_recovery = true;
+    pub const fn with_supply_recovery(self) -> Self {
+        self.with_supply_recovery_reporting(true)
+    }
+
+    /// Restore the original order's stop reporting policy.
+    #[must_use]
+    pub const fn with_supply_recovery_reporting(mut self, report_stop: bool) -> Self {
+        self.intent = MovementIntent::ReturnToSupply { report_stop };
         self
+    }
+
+    /// Preserve the original order's semantics when rebasing the path.
+    #[must_use]
+    pub const fn intent(&self) -> MovementIntent {
+        self.intent
     }
 
     /// Whether this route was explicitly ordered as a return to supply.
     #[must_use]
     pub const fn is_supply_recovery(&self) -> bool {
-        self.supply_recovery
+        matches!(self.intent, MovementIntent::ReturnToSupply { .. })
+    }
+
+    /// Whether a stopped return should leave an alert for its owner.
+    #[must_use]
+    pub const fn reports_supply_stop(&self) -> bool {
+        matches!(
+            self.intent,
+            MovementIntent::ReturnToSupply { report_stop: true }
+        )
     }
 
     /// Returns the final requested coordinate.
@@ -235,6 +268,22 @@ mod tests {
 
         assert_eq!(path.target(), HexCoord::new(2, 0));
         assert_eq!(path.steps().len(), 3);
+    }
+
+    #[test]
+    fn an_ordinary_route_cannot_report_a_supply_stop() {
+        let path =
+            QueuedMovePath::try_new(HexCoord::new(1, 0), [step(0, 0, 0, 0), step(1, 0, 2, 2)])
+                .unwrap();
+        assert!(!path.is_supply_recovery());
+        assert!(!path.reports_supply_stop());
+        let legacy = path.clone().with_supply_recovery_reporting(false);
+        assert!(legacy.is_supply_recovery());
+        assert!(!legacy.reports_supply_stop());
+        let current = path.with_supply_recovery();
+        assert!(current.is_supply_recovery());
+        assert!(current.reports_supply_stop());
+        assert_ne!(legacy, current);
     }
 
     #[test]

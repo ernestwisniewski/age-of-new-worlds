@@ -74,7 +74,7 @@ pub use match_lifecycle::{
     PlayerCountry, PlayerKind, PlayerTurnState, RuleNumber, RuleNumberError, RuleValue,
     TurnLifecycle, TurnLifecycleBuildError, TurnMode, UtcTimestamp, VictoryRules,
 };
-pub use movement_path::{MovementPathError, MovementStep, QueuedMovePath};
+pub use movement_path::{MovementIntent, MovementPathError, MovementStep, QueuedMovePath};
 pub use movement_units::MovementUnits;
 pub use objective::{MapObjectiveHoldState, ObjectiveState, ObjectiveStateBuildError};
 pub use outcome::{GameOutcome, GameOutcomeBuildError, GameOutcomeCondition};
@@ -86,8 +86,8 @@ pub use research::{
 pub use shared::StateRevision;
 pub use transport::{TransportCondition, TransportKind, TransportNetwork, TransportSegment};
 pub use unit::{
-    ArmyTroop, CityFoundingJob, FieldImprovementKind, MerchantTradeRoute, TroopKind, Unit,
-    UnitActivity, UnitBuildError, UnitBuilder, WorkerJob,
+    ArmyTroop, CityFoundingJob, FieldImprovementKind, MerchantTradeRoute, SupplyReturnStop,
+    TroopKind, Unit, UnitActivity, UnitBuildError, UnitBuilder, WorkerJob,
 };
 pub use unit_kind::{UnitKind, UnitMovementDomain};
 pub use unit_posture::UnitPosture;

@@ -23,6 +23,34 @@ void registerStoredUnitRouteCases(PlayerMapViewMapper mapper) {
     actorPlayerId: 'player-1',
   );
 
+  test('only the owner can inspect a halted supply return', () {
+    for (final reason in AonwSupplyReturnStop.values) {
+      final details = AonwOwnedUnitDetails(
+        canOfferCityFounding: false,
+        canExcavateArtifact: false,
+        canStoreArtifact: false,
+        needsArmySupply: true,
+        supplyReturnStop: reason,
+        army: const [],
+        queuedPath: null,
+        merchantTradeRoute: null,
+        workerJob: null,
+        cityFoundingJob: null,
+        workerAssignment: null,
+        excavatingArtifactId: null,
+        workerBuildCharges: 0,
+        experiencePoints: 0,
+      );
+      final unit = read(details).units.single;
+      expect(
+        unit.supplyReturnStop,
+        SupplyReturnStopView.values.byName(reason.name),
+      );
+      expect(unit.queuedRoute, isNull);
+      expect(() => read(details, owner: 'player-2'), throwsFormatException);
+    }
+  });
+
   test('retains exact immutable steps and rejects foreign private routes', () {
     final details = _routeDetails(_storedRouteSteps);
     final route = read(details).units.single.queuedRoute!;

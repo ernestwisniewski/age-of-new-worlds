@@ -63,6 +63,7 @@ void main() {
       );
       expect(requests.single.request['command'], {
         'type': guarded ? 'returnToSupply' : 'moveUnit',
+        if (guarded) 'reportStop': true,
         'expectedRevision': 0,
         'unitId': 'preview-commander',
         'target': {'col': 1, 'row': 0},

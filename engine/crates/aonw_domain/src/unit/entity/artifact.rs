@@ -6,7 +6,7 @@ impl Unit {
     /// Starts excavation and consumes current movement without changing unrelated state.
     #[must_use]
     pub fn after_artifact_excavation_started(&self, artifact_id: ArtifactId) -> Self {
-        let mut updated = self.clone();
+        let mut updated = self.for_new_order();
         updated.movement_units = MovementUnits::ZERO;
         updated.queued_path = None;
         updated.activity = updated.activity.with_artifact_excavation(Some(artifact_id));
@@ -45,7 +45,7 @@ impl Unit {
         if self.carried_artifact_id() != Some(artifact_id) {
             return None;
         }
-        let mut updated = self.clone();
+        let mut updated = self.for_new_order();
         updated.carried_artifact_id = None;
         Some(updated)
     }

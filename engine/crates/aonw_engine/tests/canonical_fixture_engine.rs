@@ -274,6 +274,7 @@ fn apply_command(
             expected_revision,
             unit_id,
             target,
+            ..
         } => {
             let unit_id = UnitId::new(unit_id.as_str()).map_err(display_error)?;
             let movement = MoveUnitCommand::new(
@@ -281,8 +282,8 @@ fn apply_command(
                 &unit_id,
                 HexCoord::new(target.col, target.row),
             );
-            let movement = if matches!(command, ReplayCommandDto::ReturnToSupply { .. }) {
-                movement.with_supply_recovery()
+            let movement = if let ReplayCommandDto::ReturnToSupply { report_stop, .. } = command {
+                movement.with_supply_recovery_reporting(*report_stop)
             } else {
                 movement
             };

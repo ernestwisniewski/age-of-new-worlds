@@ -1,114 +1,132 @@
 part of 'map_turn_withdrawal_test.dart';
 
 void _turnSupplyMonitorChecks() {
+  const reason = SupplyReturnStopView.enemyRange;
   for (final mode in MatchTurnModeView.values) {
-    test(
-      '$mode remembers only an interrupted return for this player and session',
-      () {
-        final monitor = SupplyReturnMonitor();
-        final session = Object();
-        final before = _returnPlayer(1, queued: true, mode: mode);
-        final stopped = _returnPlayer(2, mode: mode);
-        monitor.observe(before, session: session);
-        final other = _returnPlayer(2, actor: 'other', mode: mode);
-        expect(monitor.review(other, session: session), isEmpty);
-        expect(monitor.review(stopped, session: session).single.id, _commander);
-        expect(monitor.review(stopped, session: session), isEmpty);
+    test('$mode a restored stop appears once per actor, turn and session', () {
+      final monitor = SupplyReturnMonitor();
+      final session = Object();
+      final player = _returnPlayer(8, stop: reason, mode: mode);
+      final other = _returnPlayer(8, stop: reason, mode: mode, actor: 'other');
+      expect(monitor.review(player, session: session).single.id, _commander);
+      expect(monitor.review(other, session: session).single.id, _commander);
+      expect(monitor.review(player, session: session), isEmpty);
+      expect(monitor.review(player, session: Object()).single.id, _commander);
+      final next = _returnPlayer(9, stop: reason, mode: mode);
+      final fresh = SupplyReturnMonitor();
+      fresh.review(player, session: session);
+      expect(fresh.review(next, session: session).single.id, _commander);
+    });
 
-        monitor.observe(before, session: session);
-        expect(monitor.review(stopped, session: Object()), isEmpty);
-        monitor.observe(before, session: session);
-        expect(
-          monitor.review(
-            _returnPlayer(2, supplied: true, mode: mode),
-            session: session,
-          ),
-          isEmpty,
-        );
-      },
-    );
-  }
-
-  test('a sequential round waits for this seat’s movement reset', () {
-    final session = Object();
-    final monitor = SupplyReturnMonitor();
-    for (final eligible in [false, true]) {
-      monitor.observe(_returnPlayer(1, queued: true), session: session);
+    test('$mode a later resync can add a stop without repeating it', () {
+      final monitor = SupplyReturnMonitor();
+      final session = Object();
+      List<VisibleUnitView> review(PlayerMapView view) =>
+          monitor.review(view, session: session);
+      expect(review(_returnPlayer(1, queued: true, mode: mode)), isEmpty);
+      // A disappearing order on its own is not proof of interruption.
+      expect(review(_returnPlayer(2, mode: mode)), isEmpty);
+      final stopped = _returnPlayer(2, revision: 12, mode: mode, stop: reason);
+      expect(review(stopped).single.supplyReturnStop, reason);
       expect(
-        monitor.review(
-          _returnPlayer(2, queued: true, canEndTurn: eligible),
-          session: session,
-        ),
+        review(_returnPlayer(2, revision: 13, mode: mode, stop: reason)),
         isEmpty,
       );
-      final stopped = _returnPlayer(2, revision: 2);
-      expect(monitor.review(stopped, session: session).single.id, _commander);
-      expect(monitor.review(stopped, session: session), isEmpty);
-    }
-  });
+    });
+  }
 
-  test('defer blocked reviews and recheck position after a mixed alert', () {
+  test('private, blocked or superseded stops do not consume the alert', () {
     final session = Object();
     final monitor = SupplyReturnMonitor();
-    monitor.observe(_returnPlayer(1, queued: true), session: session);
-    expect(
-      monitor.review(_returnPlayer(2, canEndTurn: false), session: session),
-      isEmpty,
-    );
-    final stopped = _returnPlayer(2, revision: 2);
+    final stopped = _returnPlayer(2, stop: reason);
+    for (final player in [
+      targetFeedbackPlayer(stopped, actorPlayerId: 'other'),
+      targetFeedbackPlayer(
+        stopped,
+        fog: MapFogView(
+          enabled: true,
+          visibleHexes: const [],
+          discoveredHexes: const [(col: 0, row: 0)],
+        ),
+      ),
+      _returnPlayer(2, stop: reason, canEndTurn: false),
+      _returnPlayer(2, stop: reason, queued: true),
+      _returnPlayer(2, stop: reason, supplied: true),
+    ]) {
+      expect(monitor.review(player, session: session), isEmpty);
+    }
+    expect(monitor.review(stopped, session: session).single.id, _commander);
+  });
+
+  test('mixed review resumes only the same unresolved stop', () {
+    final session = Object();
+    final monitor = SupplyReturnMonitor();
+    final stopped = _returnPlayer(2, stop: reason);
     final unit = monitor.review(stopped, session: session).single;
-    final resume = {unit.id: unit.coordinate};
+    List<VisibleUnitView> resume(PlayerMapView current) => monitor.review(
+      current,
+      session: session,
+      resume: {unit.id: unit.coordinate},
+    );
     expect(
-      monitor
-          .review(
-            _returnPlayer(2, revision: 3),
-            session: session,
-            resume: resume,
-          )
-          .single
-          .id,
+      resume(_returnPlayer(2, revision: 3, stop: reason)).single.id,
       _commander,
     );
     expect(
-      monitor.review(
-        _returnPlayer(2, moved: true, revision: 4),
-        session: session,
-        resume: resume,
-      ),
+      resume(_returnPlayer(2, revision: 4, stop: reason, moved: true)),
       isEmpty,
     );
+    expect(resume(_returnPlayer(2, revision: 5)), isEmpty);
   });
 
-  test(
-    'manual orders, cancellations and continued returns do not raise a stop',
-    () {
-      final session = Object();
-      final monitor = SupplyReturnMonitor();
-      final before = _returnPlayer(1, queued: true);
-      final after = _returnPlayer(2);
-      monitor.observe(
-        _returnPlayer(1, queued: true, guarded: false),
-        session: session,
-      );
-      expect(monitor.review(after, session: session), isEmpty);
-      monitor.observe(before, session: session);
-      monitor.observe(_returnPlayer(1, revision: 1), session: session);
+  test('each supply interruption has a distinct message in every locale', () {
+    for (final locale in AonwLocalizations.supportedLocales) {
+      final l10n = lookupAonwLocalizations(locale);
+      final labels = {
+        for (final value in SupplyReturnStopView.values)
+          l10n.supplyReturnReason(value.name),
+      };
       expect(
-        monitor.review(_returnPlayer(2, revision: 2), session: session),
-        isEmpty,
+        labels,
+        hasLength(SupplyReturnStopView.values.length),
+        reason: locale.toString(),
       );
-      monitor.observe(before, session: session);
-      expect(
-        monitor.review(_returnPlayer(2, queued: true), session: session),
-        isEmpty,
-      );
-      monitor.observe(before, session: session);
-      expect(
-        monitor.review(_returnPlayer(2, moved: true), session: session),
-        isEmpty,
-      );
-    },
-  );
+      expect(labels, isNot(contains('')));
+    }
+  });
+
+  testWidgets('a restored stop remains in unit details after dismissal', (
+    tester,
+  ) async {
+    final h = await _Harness.mount(
+      tester,
+      session: _returnSession(true, restored: true),
+      automatic: true,
+      display: const MediaQueryData(
+        size: Size(320, 600),
+        textScaler: TextScaler.linear(2),
+        disableAnimations: true,
+      ),
+    );
+    final cause = find.text('The destination lost its supply.');
+    expect(cause, findsOneWidget);
+    expect(h.session.unitActionOptionsCalls, 0);
+    await tester.tap(find.byKey(const ValueKey('turn-route-close')));
+    await tester.pumpAndSettle();
+    expect(cause, findsNothing);
+    h.controller.selectUnit(_commander);
+    await tester.pumpAndSettle();
+    h.controller.inspectSelectedUnit(_commander);
+    await tester.pumpAndSettle();
+    final details = find.byKey(const ValueKey('unit-supply-return-stop'));
+    await tester.ensureVisible(cause);
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: details, matching: cause), findsOneWidget);
+    expect(find.byKey(const ValueKey('turn-route-risks')), findsNothing);
+    expect(h.session.endTurnCalls, 0);
+    expect(h.session.unitActionCalls, 0);
+    expect(tester.takeException(), isNull);
+  });
 
   for (final alternative in [true, false]) {
     testWidgets(
@@ -131,6 +149,10 @@ void _turnSupplyMonitorChecks() {
         await tester.pumpAndSettle();
         expect(action, findsOneWidget);
         expect(find.text('Return to supply halted'), findsOneWidget);
+        expect(
+          find.text('Part of the route came within enemy attack range.'),
+          findsOneWidget,
+        );
         await tester.tap(action);
         await tester.pumpAndSettle();
         expect(action, findsNothing);
@@ -152,7 +174,7 @@ PlayerMapView _returnPlayer(
   int turn, {
   bool queued = false,
   bool canEndTurn = true,
-  bool guarded = true,
+  SupplyReturnStopView? stop,
   bool supplied = false,
   bool moved = false,
   String actor = 'preview-player',
@@ -178,10 +200,11 @@ PlayerMapView _returnPlayer(
         posture: VisibleUnitPosture.active,
         needsArmySupply: !supplied,
         hasArmySupply: supplied,
+        supplyReturnStop: stop,
         queuedRoute: queued
             ? StoredUnitRouteView(
                 kind: StoredUnitRouteKind.queued,
-                supplyRecovery: guarded,
+                supplyRecovery: true,
                 target: oldTarget,
                 steps: testRoutePlanView(target: oldTarget).steps,
                 stepTurns: const [1, 2],
@@ -193,10 +216,15 @@ PlayerMapView _returnPlayer(
   );
 }
 
-FakeGameSession _returnSession(bool alternative) {
-  final next = _returnPlayer(2);
+FakeGameSession _returnSession(bool alternative, {bool restored = false}) {
+  final next = _returnPlayer(
+    2,
+    stop: restored
+        ? SupplyReturnStopView.supplyLost
+        : SupplyReturnStopView.enemyRange,
+  );
   return FakeGameSession.success(
-    testMapScene().withPlayer(_returnPlayer(1, queued: true)),
+    testMapScene().withPlayer(restored ? next : _returnPlayer(1, queued: true)),
     reachableResult: testReachableView(revision: 1),
     routeResult: testRoutePlanView(stamp: next.stamp),
     unitActionOptionsResult: UnitActionOptionsView(

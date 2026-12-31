@@ -287,11 +287,12 @@ impl LocalRuntime {
     pub(crate) fn return_to_supply(
         &mut self,
         command: &MoveUnitRequest,
+        report_stop: bool,
     ) -> Result<CommandResult, RuntimeError> {
         let result = dispatch_move(
             self.session_mut()?,
             command,
-            RuntimeMoveKind::ReturnToSupply,
+            RuntimeMoveKind::ReturnToSupply { report_stop },
         );
         self.complete_dispatch(result)
     }

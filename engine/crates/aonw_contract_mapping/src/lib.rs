@@ -315,7 +315,7 @@ fn decode_queued_path(path: QueuedMovePathDto) -> Result<QueuedMovePath, Movemen
             .collect::<Vec<_>>(),
     )?;
     Ok(if path.supply_recovery {
-        route.with_supply_recovery()
+        route.with_supply_recovery_reporting(path.report_stop)
     } else {
         route
     })
@@ -326,6 +326,7 @@ fn decode_queued_path(path: QueuedMovePathDto) -> Result<QueuedMovePath, Movemen
 pub fn encode_queued_path(path: &QueuedMovePath) -> QueuedMovePathDto {
     QueuedMovePathDto {
         supply_recovery: path.is_supply_recovery(),
+        report_stop: path.reports_supply_stop(),
         target_col: path.target().col(),
         target_row: path.target().row(),
         steps: path

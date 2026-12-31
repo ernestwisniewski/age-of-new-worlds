@@ -24,7 +24,18 @@ enum VisibleUnitKind {
 
 enum VisibleUnitPosture { active, fortified, autoExploring, autoWorking }
 
+enum SupplyReturnStopView {
+  lostSight,
+  occupied,
+  blockade,
+  threatenedRoad,
+  enemyRange,
+  supplyLost,
+  routeUnavailable,
+}
+
 final class VisibleUnitView {
+  final SupplyReturnStopView? supplyReturnStop;
   final bool hasArmySupply;
   final bool needsArmySupply;
   final bool canOfferCityFounding;
@@ -34,6 +45,7 @@ final class VisibleUnitView {
   VisibleUnitView({
     this.hasArmySupply = false,
     this.needsArmySupply = false,
+    this.supplyReturnStop,
     this.canOfferCityFounding = false,
     this.canExcavateArtifact = false,
     this.canStoreArtifact = false,

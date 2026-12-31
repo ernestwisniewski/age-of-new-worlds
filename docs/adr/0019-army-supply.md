@@ -81,22 +81,37 @@ steps and the new plan. Stop before moving if either is unsafe, the unit
 already has supply or the target has lost it. Preserve all movement
 points. Do not select another destination without consent.
 
-The Flutter client remembers the starting positions of monitored orders
-per local player. Across consecutive turns it can distinguish a halted
-return from arrival, cancellation or loss of the unit. It offers a new
-preview using a fresh selection query. The engine enforces the guard even
-if the player has disconnected or no earlier view is available.
+### Explaining a stop after reconnect
+
+The SDK opts into a durable reason with `reportStop: true`. The engine
+records one reason on the unit when it interrupts a return. Regaining
+supply ends the order quietly. If a remaining step is hidden, loss of
+sight takes precedence so the message cannot reveal a hidden obstacle.
+Next check delivery to the destination. Then inspect the saved steps
+and the current plan in order. Record the first visible hazard, or
+report an unavailable route if no exact path remains.
+
+The owner's snapshot and patches expose the reason only while the unit
+still lacks supply. A new order or the owner's next movement reset
+clears it. A sequential handoff also retires the outgoing player's stop
+so the next round cannot repeat it before that seat's reset.
+
+Flutter deduplicates dialogs per session, player, turn and unit. A first
+snapshot after loading or reconnecting works without an earlier map.
+Unit details retain the explanation after dismissal. Selecting a warning
+requests a current proposal that the player must confirm.
 
 ## Consequences
 
 The [protocol](../multiplayer-protocol.md) exposes the delivery point
 and recovery rate only to the owner. Visible health remains public.
-Client API 63 and server host API 27 expose the guard only to the
-owner. Older commands replay normally. Schema 3 and behavior 12 remain
-unchanged.
+Client API 64 and server host API 28 expose the stop only to the owner.
+Schema 3 and behavior 12 remain unchanged. A missing `reportStop` flag
+preserves the API 63 order, its original digest and its safety checks.
 Only a confirmed move enters the command history. Projection 2 replay
-receipts omit the derived \`needsArmySupply\` field so existing recordings
-still verify. Live views and patches include it for the owner. The
+receipts omit `needsArmySupply` and `supplyReturnStop`. The digest covers
+the canonical reason, and live views and replay frames derive the owner's
+message from that state. The
 [parity test](../../engine/crates/aonw_server_runtime/tests/player_command_parity/army_supply.rs)
 checks the map, return proposal and supply flags across
 both hosts, private queries, settlement, save restoration and replay.

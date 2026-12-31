@@ -48,6 +48,7 @@ pub(super) fn decode<R>(
             expected_revision,
             unit_id,
             target,
+            report_stop,
         } => unit(unit_id, |unit| {
             apply(PlayerCommand::MoveUnit(
                 MoveUnitCommand::new(
@@ -55,7 +56,7 @@ pub(super) fn decode<R>(
                     unit,
                     HexCoord::new(target.col, target.row),
                 )
-                .with_supply_recovery(),
+                .with_supply_recovery_reporting(report_stop),
             ))
         }),
         ClientCommandDto::AutoExploreUnit {

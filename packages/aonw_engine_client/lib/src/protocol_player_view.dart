@@ -54,6 +54,13 @@ final class AonwPlayerUnitView {
     final ownedDetails = value['ownedDetails'] == null
         ? null
         : AonwOwnedUnitDetails.fromJson(value['ownedDetails']);
+    final posture = AonwUnitPosture.fromJson(value['posture']);
+    if (ownedDetails?.supplyReturnStop != null &&
+        posture != AonwUnitPosture.active) {
+      throw const FormatException(
+        'A halted supply return requires an active unit.',
+      );
+    }
     return AonwPlayerUnitView(
       id: readString(value['id'], 'unit id'),
       ownerPlayerId: readString(value['ownerPlayerId'], 'unit owner'),
@@ -61,7 +68,7 @@ final class AonwPlayerUnitView {
       name: readString(value['name'], 'unit name'),
       coordinate: AonwCoordinate.fromJson(value['coordinate']),
       movementUnits: readUnsigned(value['movementUnits'], 'unit movement'),
-      posture: AonwUnitPosture.fromJson(value['posture']),
+      posture: posture,
       workerBuildCharges: ownedDetails?.workerBuildCharges ?? 0,
       workerJob: ownedDetails?.workerJob,
       workerAssignment: ownedDetails?.workerAssignment,

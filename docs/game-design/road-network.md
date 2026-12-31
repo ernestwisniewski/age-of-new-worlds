@@ -82,10 +82,18 @@ or falls out of sight, or if delivery fails, the unit stops without
 spending movement. The return also ends if supplies reach the unit where
 it stands. Choosing the same tile with **Move** issues an ordinary order.
 
-At the start of your turn, select a stopped unit in the route warning
-to look for a new safe destination. Review the new path, cost and travel
-time before confirming. You can dismiss the warning and give your own
-orders. If there is no safe route, the unit stays selected.
+At the start of your turn, the route warning explains why the unit
+stopped. A road may be blocked or threatened, the destination may have
+lost supply, or a step may have become occupied, hidden, within enemy
+range or impassable. The reason describes the moment of interruption.
+It stays in unit details if you dismiss the warning, reload a save or
+reconnect during that turn.
+
+Select the unit in the warning to check the current map for a safe route.
+Review the path, cost and travel time before confirming. If no safe route
+exists, the unit stays selected. A new order or the next movement reset
+clears the notice. Getting supply where the unit stands ends the return
+quietly.
 
 Before the turn ends, the game lists wounded units without supply,
 including those that have spent their movement. If a unit also risks

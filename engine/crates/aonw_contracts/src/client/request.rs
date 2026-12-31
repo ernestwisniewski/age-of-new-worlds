@@ -357,6 +357,13 @@ pub enum ClientCommandDto {
         unit_id: String,
         /// Exact destination from the proposed return.
         target: CoordinateDto,
+        /// Record an interruption reason. Absent on archived pre-alert commands.
+        #[serde(
+            default,
+            skip_serializing_if = "std::ops::Not::not",
+            deserialize_with = "crate::supplied"
+        )]
+        report_stop: bool,
     },
     /// Starts or continues deterministic scout auto-exploration.
     AutoExploreUnit {

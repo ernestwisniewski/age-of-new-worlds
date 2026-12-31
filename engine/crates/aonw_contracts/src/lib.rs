@@ -32,10 +32,10 @@ pub use canonical::{
     MerchantTradeRouteDto, PaceProfileDto, ParticipantDto, PendingInteractionDto, PlayerCountryDto,
     PlayerFogDto, PlayerKindDto, PlayerPairDto, PlayerResearchStateDto, PlayerTurnStateDto,
     ResearchStateDto, ResourceTradeAgreementDto, ResourceTypeDto, RuleValueDto,
-    StrategicResourceStockpileDto, TechnologyIdDto, TransportConditionDto, TransportSegmentDto,
-    TransportSegmentKindDto, TroopKindDto, TurnLifecycleDto, TurnModeDto, UnitActivityDto, UnitDto,
-    UnitOccupancyPolicyDto, VictoryRulesDto, WonderRegistryDto, WonderTypeDto, WorkerJobDto,
-    WorldArtifactDto, WorldArtifactLocationDto, WorldArtifactTypeDto,
+    StrategicResourceStockpileDto, SupplyReturnStopDto, TechnologyIdDto, TransportConditionDto,
+    TransportSegmentDto, TransportSegmentKindDto, TroopKindDto, TurnLifecycleDto, TurnModeDto,
+    UnitActivityDto, UnitDto, UnitOccupancyPolicyDto, VictoryRulesDto, WonderRegistryDto,
+    WonderTypeDto, WorkerJobDto, WorldArtifactDto, WorldArtifactLocationDto, WorldArtifactTypeDto,
 };
 
 pub use combat::{
@@ -126,7 +126,7 @@ pub struct MovementStepDto {
 
 /// Persisted movement route retained between commands.
 #[derive(Clone, Debug, Eq, PartialEq, serde::Deserialize, serde::Serialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(remote = "Self", rename_all = "camelCase", deny_unknown_fields)]
 pub struct QueuedMovePathDto {
     /// Omitted for ordinary movement and legacy saves.
     #[serde(
@@ -135,12 +135,38 @@ pub struct QueuedMovePathDto {
         deserialize_with = "supplied"
     )]
     pub supply_recovery: bool,
+    /// Only newer confirmed returns record the cause of an interruption.
+    #[serde(
+        default,
+        skip_serializing_if = "std::ops::Not::not",
+        deserialize_with = "supplied"
+    )]
+    pub report_stop: bool,
     /// Final requested odd-q column.
     pub target_col: i32,
     /// Final requested odd-q row.
     pub target_row: i32,
     /// Steps in execution order, including the origin.
     pub steps: Vec<MovementStepDto>,
+}
+
+// Use a single wire shape for both directions while checking the flag pair.
+impl serde::Serialize for QueuedMovePathDto {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        Self::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for QueuedMovePathDto {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let path = Self::deserialize(deserializer)?;
+        if path.report_stop && !path.supply_recovery {
+            return Err(serde::de::Error::custom(
+                "reportStop requires supplyRecovery",
+            ));
+        }
+        Ok(path)
+    }
 }
 
 fn supplied<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<bool, D::Error> {

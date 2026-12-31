@@ -4,6 +4,7 @@ mod overlay;
 mod recovery;
 pub use overlay::ArmySupplyMap;
 pub use recovery::ArmySupplyRecovery;
+pub(crate) use recovery::ReturnCheck;
 
 use std::collections::BTreeMap;
 
@@ -125,8 +126,10 @@ impl<'a> ArmySupplyResolver<'a> {
         if !land_combat_unit(self.ruleset, unit) {
             return None;
         }
-        let owner = unit.owner_player_id();
-        let position = unit.position();
+        Some(self.at_position(unit.owner_player_id(), unit.position()))
+    }
+
+    fn at_position(&mut self, owner: &PlayerId, position: HexCoord) -> ArmySupply {
         let mut cut = false;
         let mut no_road = false;
         let nearby = self
@@ -157,14 +160,9 @@ impl<'a> ArmySupplyResolver<'a> {
             })
             .min();
         if let Some((distance, center)) = nearby {
-            return Some(ArmySupply::delivered(
-                ArmySupplyStatus::City,
-                center,
-                distance,
-                CITY_RANGE,
-            ));
+            return ArmySupply::delivered(ArmySupplyStatus::City, center, distance, CITY_RANGE);
         }
-        Some(self.road_supply(owner, position, cut, no_road))
+        self.road_supply(owner, position, cut, no_road)
     }
 
     fn can_dispatch(&self, owner: &PlayerId, center: HexCoord, blocked: &mut bool) -> bool {

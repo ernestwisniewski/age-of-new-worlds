@@ -20,7 +20,7 @@ pub struct MoveUnitRequest {
 #[derive(Clone, Copy)]
 pub(crate) enum RuntimeMoveKind {
     Manual,
-    ReturnToSupply,
+    ReturnToSupply { report_stop: bool },
 }
 
 pub(crate) fn dispatch_move(
@@ -44,9 +44,10 @@ pub(crate) fn dispatch_move(
                 target,
             },
         ),
-        RuntimeMoveKind::ReturnToSupply => (
-            movement.with_supply_recovery(),
+        RuntimeMoveKind::ReturnToSupply { report_stop } => (
+            movement.with_supply_recovery_reporting(report_stop),
             ReplayCommandDto::ReturnToSupply {
+                report_stop,
                 expected_revision,
                 unit_id,
                 target,

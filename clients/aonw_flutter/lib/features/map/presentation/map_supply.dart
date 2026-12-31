@@ -3,6 +3,24 @@ import '../application/map_interaction_state.dart';
 import '../read_model/map_view.dart';
 import '../read_model/player_map_view.dart';
 
+/// Share the same owner-only stop with the review and the unit sheet.
+SupplyReturnStopView? visibleSupplyReturnStop(
+  PlayerMapView player,
+  VisibleUnitView unit,
+) {
+  if (unit.supplyReturnStop == null ||
+      unit.ownerPlayerId != player.actorPlayerId ||
+      !unit.needsArmySupply ||
+      unit.hasArmySupply ||
+      unit.queuedTarget != null ||
+      unit.merchantRoute != null ||
+      player.fog.visibilityAt(unit.coordinate) !=
+          MapFogVisibilityView.visible) {
+    return null;
+  }
+  return unit.supplyReturnStop;
+}
+
 /// Supply at a possible destination, using only the owner's current report.
 enum SupplyCoverage { city, road, none, unknown }
 

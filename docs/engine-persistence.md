@@ -28,7 +28,15 @@ stores `supplyRecovery: true` on the queued path. The digest distinguishes
 it from an ordinary move with identical steps. A replay records the
 explicit `returnToSupply` command. Existing orders omit this flag and
 retain their original digest and movement behavior. Use a build supporting
-client API 63 or later to open games containing these new orders.
+client API 63 or later to open games containing these orders.
+
+Client API 64 adds `reportStop: true` to new return commands and their
+remaining paths. This distinguishes a return that can leave a private
+`supplyReturnStop` reason from an older guarded order. Both the opt-in
+and the actual reason have distinct digest tags. Old saves and replays
+omit the opt-in and retain their original safety checks and digest.
+Loading a save restores the recorded stop without rerunning movement.
+Use client API 64 and host API 28 together for this feature.
 
 Local saves, replays and live server matches require the matching engine
 behavior. Keep a backup and the original binary for existing games. Finish

@@ -1,7 +1,9 @@
 use serde::{Deserialize, Serialize};
 
 use super::WorkerJobViewDto;
-use crate::{ArmyTroopDto, CoordinateDto, MovementStepDto, UnitKindDto, UnitPostureDto};
+use crate::{
+    ArmyTroopDto, CoordinateDto, MovementStepDto, SupplyReturnStopDto, UnitKindDto, UnitPostureDto,
+};
 
 /// Recipient-safe unit read model.
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
@@ -30,6 +32,7 @@ pub struct PlayerUnitViewDto {
     /// Exact recipient-inspectable coordinates currently threatened by this unit.
     pub threatened_hexes: Vec<CoordinateDto>,
     /// Complete private command and progression state for a recipient-owned unit.
+    #[serde(default, deserialize_with = "OwnedUnitDetailsViewDto::read_private")]
     pub owned_details: Option<OwnedUnitDetailsViewDto>,
 }
 
@@ -55,6 +58,13 @@ pub struct OwnedUnitDetailsViewDto {
         deserialize_with = "crate::supplied"
     )]
     pub needs_army_supply: bool,
+    /// Last return interruption, only while still out of supply and without a new order.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "SupplyReturnStopDto::when_present"
+    )]
+    pub supply_return_stop: Option<SupplyReturnStopDto>,
     /// Authoritative canOfferCityFounding affordance.
     pub can_offer_city_founding: bool,
     /// Authoritative canExcavateArtifact affordance.
@@ -80,6 +90,28 @@ pub struct OwnedUnitDetailsViewDto {
     pub worker_build_charges: u32,
     /// Accumulated unit experience.
     pub experience_points: u32,
+}
+
+impl OwnedUnitDetailsViewDto {
+    fn read_private<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Option<Self>, D::Error> {
+        let details = Option::<Self>::deserialize(deserializer)?;
+        if details.as_ref().is_some_and(|unit| {
+            unit.supply_return_stop.is_some()
+                && (!unit.needs_army_supply
+                    || unit.has_army_supply
+                    || unit.queued_path.is_some()
+                    || unit.merchant_trade_route.is_some()
+                    || unit.city_founding_job.is_some()
+                    || unit.worker_job.is_some()
+                    || unit.worker_assignment.is_some()
+                    || unit.excavating_artifact_id.is_some())
+        }) {
+            return Err(serde::de::Error::custom("inconsistent supply return stop"));
+        }
+        Ok(details)
+    }
 }
 
 /// Recipient-owned city-founding activity retained by a settler.

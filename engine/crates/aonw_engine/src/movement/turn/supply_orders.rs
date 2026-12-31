@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use aonw_domain::{DiplomacyState, GameState, PlayerId, Unit};
+use aonw_domain::{DiplomacyState, GameState, PlayerId, SupplyReturnStop, Unit};
 
 use super::{EngineContext, UnitMovementExecution, advance_queued};
 use crate::movement::recompute_after_unit_move;
@@ -37,7 +37,11 @@ pub(super) fn advance(
         diplomacy.clone(),
         state.interaction().clone().expire_turn_skip_for(scope),
     ) else {
-        return (unit.without_queued_path(), None, true);
+        return (
+            unit.after_supply_return_stopped(SupplyReturnStop::RouteUnavailable),
+            None,
+            true,
+        );
     };
     advance_queued(&current, units, context.with_world(&current), unit)
 }

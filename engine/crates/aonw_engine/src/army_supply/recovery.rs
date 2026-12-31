@@ -1,10 +1,13 @@
 //! Advice for an unsupplied unit, based exclusively on its owner's current view.
 
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 
-use aonw_domain::{FogVisibility, GameState, HexCoord, MovementStep, Unit, UnitPosture};
+use aonw_domain::{
+    FogVisibility, GameState, HexCoord, MovementStep, QueuedMovePath, SupplyReturnStop, Unit,
+    UnitPosture,
+};
 
-use super::{ArmySupplyMap, ArmySupplyResolver, SUPPLIED_RECOVERY};
+use super::{ArmySupplyMap, ArmySupplyResolver, ArmySupplyStatus, SUPPLIED_RECOVERY};
 use crate::{
     DiplomacyPolicy, DiplomacyPolicyQuery, EngineContext, TerrainMovementPlan, movement,
     unit_threatened_hexes,
@@ -21,6 +24,12 @@ pub struct ArmySupplyRecovery {
     pub total_cost_units: u32,
     /// Potential health restored per turn once fortified at the destination.
     pub recovery_per_turn: u32,
+}
+
+pub(crate) enum ReturnCheck {
+    Continue,
+    Complete,
+    Stop(SupplyReturnStop),
 }
 
 impl ArmySupplyMap {
@@ -53,37 +62,58 @@ impl ArmySupplyMap {
                 })
     }
 
-    /// Check both the approved itinerary and the actual route for the new
-    /// movement allowance. Stop if either path crosses a newly threatened tile.
-    pub(crate) fn can_continue_return(
+    /// Recheck the approved itinerary even when the new pathfinder result
+    /// is an error. For example, a visible unit may now occupy the target.
+    pub(crate) fn check_return(
         state: &GameState,
         context: EngineContext<'_>,
         unit: &Unit,
-        plan: &TerrainMovementPlan,
-    ) -> bool {
-        let Some(saved) = unit.queued_path() else {
-            return false;
+        saved: &QueuedMovePath,
+        plan: Option<&TerrainMovementPlan>,
+    ) -> ReturnCheck {
+        let mut resolver = ArmySupplyResolver::new(state, context.map(), context.ruleset());
+        let Some(supply) = resolver.for_unit(unit).filter(|s| s.source.is_none()) else {
+            return ReturnCheck::Complete;
         };
-        let Some(map) = Self::for_return(state, context, unit) else {
-            return false;
-        };
-        let target = saved.target();
-        if plan.destination() != target
-            || !(map.city.contains(&target) || map.road.contains(&target))
+        let owner = unit.owner_player_id();
+        let steps = saved
+            .steps()
+            .iter()
+            .skip(1)
+            .chain(
+                plan.into_iter()
+                    .flat_map(|route| route.steps().iter().skip(1)),
+            )
+            .copied()
+            .map(MovementStep::coordinate);
+        // Never diagnose an obstacle on a hex the owner can no longer see.
+        if std::iter::once(unit.position())
+            .chain(steps.clone())
+            .any(|hex| state.fog_of_war().visibility(owner, hex) != FogVisibility::Visible)
         {
-            return false;
+            return ReturnCheck::Stop(SupplyReturnStop::LostSight);
+        }
+        let target = saved.target();
+        let map = resolver.map_for_unit(unit, supply);
+        if !(map.city.contains(&target) || map.road.contains(&target)) {
+            return ReturnCheck::Stop(
+                if resolver.at_position(owner, target).status == ArmySupplyStatus::Cut {
+                    SupplyReturnStop::Blockade
+                } else {
+                    SupplyReturnStop::SupplyLost
+                },
+            );
         }
         let danger = map.danger(state, context);
-        let visible = |hex| {
-            state.fog_of_war().visibility(unit.owner_player_id(), hex) == FogVisibility::Visible
-        };
-        visible(unit.position())
-            && saved
-                .steps()
-                .iter()
-                .skip(1)
-                .chain(plan.steps().iter().skip(1))
-                .all(|step| visible(step.coordinate()) && !danger.contains(&step.coordinate()))
+        for hex in steps {
+            if let Some(&reason) = danger.get(&hex) {
+                return ReturnCheck::Stop(reason);
+            }
+        }
+        if plan.is_none_or(|route| route.destination() != target) {
+            return ReturnCheck::Stop(SupplyReturnStop::RouteUnavailable);
+        }
+        ReturnCheck::Continue
     }
 
     pub(crate) fn find_recovery(
@@ -110,7 +140,7 @@ impl ArmySupplyMap {
             return None;
         }
         let danger = self.danger(state, context);
-        let safe = |hex| visible(hex) && !danger.contains(&hex);
+        let safe = |hex| visible(hex) && !danger.contains_key(&hex);
         let targets = self
             .city
             .iter()
@@ -133,32 +163,36 @@ impl ArmySupplyMap {
         })
     }
 
-    fn danger(&self, state: &GameState, context: EngineContext<'_>) -> BTreeSet<HexCoord> {
+    fn danger(
+        &self,
+        state: &GameState,
+        context: EngineContext<'_>,
+    ) -> BTreeMap<HexCoord, SupplyReturnStop> {
         let actor = context.actor_player_id();
-        let mut danger: BTreeSet<_> = self
-            .blockades
-            .iter()
-            .chain(&self.threatened)
-            .copied()
-            .collect();
+        let mut danger = BTreeMap::new();
+        for &hex in &self.threatened {
+            danger.insert(hex, SupplyReturnStop::ThreatenedRoad);
+        }
+        // Prefer a concrete visible blocker over a threat on the same tile,
+        // regardless of the order in which the units were projected.
         for other in state.units() {
             if state.fog_of_war().visibility(actor, other.position()) != FogVisibility::Visible {
                 continue;
             }
-            // Even when city stacking is permitted, prefer an unoccupied stop.
-            danger.insert(other.position());
+            danger.insert(other.position(), SupplyReturnStop::Occupied);
             if other.owner_player_id() != actor
                 && DiplomacyPolicyQuery::between(state, actor, other.owner_player_id())
                     .is_ok_and(DiplomacyPolicy::is_hostile)
             {
-                danger.extend(unit_threatened_hexes(
-                    state,
-                    context.map(),
-                    context.ruleset(),
-                    other,
-                    actor,
-                ));
+                for hex in
+                    unit_threatened_hexes(state, context.map(), context.ruleset(), other, actor)
+                {
+                    danger.entry(hex).or_insert(SupplyReturnStop::EnemyRange);
+                }
             }
+        }
+        for &hex in &self.blockades {
+            danger.insert(hex, SupplyReturnStop::Blockade);
         }
         danger
     }

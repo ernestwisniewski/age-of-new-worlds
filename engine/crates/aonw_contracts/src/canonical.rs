@@ -88,6 +88,30 @@ pub enum UnitOccupancyPolicyDto {
     FriendlyStacking,
 }
 
+/// Why the last automatic return stopped. Never identifies other units or hexes.
+#[allow(missing_docs)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SupplyReturnStopDto {
+    LostSight,
+    Occupied,
+    Blockade,
+    ThreatenedRoad,
+    EnemyRange,
+    SupplyLost,
+    RouteUnavailable,
+}
+
+impl SupplyReturnStopDto {
+    pub(crate) fn when_present<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Option<Self>, D::Error> {
+        // Only a string is valid. Serde also accepts tagged maps for unit variants.
+        let reason = String::deserialize(deserializer)?;
+        Self::deserialize(serde::de::value::StrDeserializer::new(&reason)).map(Some)
+    }
+}
+
 #[allow(missing_docs)]
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -101,6 +125,12 @@ pub struct UnitDto {
     pub movement_units: u32,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub fuel_limited: bool,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "SupplyReturnStopDto::when_present"
+    )]
+    pub supply_return_stop: Option<SupplyReturnStopDto>,
     pub army: Vec<ArmyTroopDto>,
     pub queued_path: Option<QueuedMovePathDto>,
     pub merchant_trade_route: Option<MerchantTradeRouteDto>,

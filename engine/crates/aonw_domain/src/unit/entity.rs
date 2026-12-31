@@ -8,8 +8,11 @@ use super::{ArmyTroop, MerchantTradeRoute, TroopKind, UnitActivity, WorkerJob};
 mod artifact;
 mod logistics;
 mod recovery;
+mod supply;
 mod validation;
 mod worker;
+
+pub use supply::SupplyReturnStop;
 
 const MAX_UNIT_NAME_BYTES: usize = 256;
 
@@ -39,6 +42,8 @@ pub enum UnitBuildError {
     ZeroHitPoints,
     /// Only deployed tanks can retain a fuel movement penalty.
     InvalidFuelLimit,
+    /// A supply return warning cannot coexist with an active order.
+    InvalidSupplyReturnStop,
 }
 
 impl core::fmt::Display for UnitBuildError {
@@ -59,6 +64,9 @@ impl core::fmt::Display for UnitBuildError {
             Self::InvalidJobDuration => formatter.write_str("unit job duration is invalid"),
             Self::InvalidRoadPlan => formatter.write_str("worker road plan is invalid"),
             Self::InvalidFuelLimit => formatter.write_str("only tanks can have a fuel limit"),
+            Self::InvalidSupplyReturnStop => {
+                formatter.write_str("a stopped supply return requires an idle unit")
+            }
             Self::ZeroHitPoints => formatter.write_str("unit hit points must be positive"),
         }
     }
@@ -76,6 +84,7 @@ pub struct Unit {
     position: HexCoord,
     movement_units: MovementUnits,
     fuel_limited: bool,
+    supply_return_stop: Option<SupplyReturnStop>,
     army: Box<[ArmyTroop]>,
     queued_path: Option<QueuedMovePath>,
     merchant_trade_route: Option<MerchantTradeRoute>,
@@ -106,6 +115,7 @@ impl Unit {
             position,
             movement_units,
             fuel_limited: false,
+            supply_return_stop: None,
             army: Vec::new(),
             queued_path: None,
             merchant_trade_route: None,
@@ -116,19 +126,6 @@ impl Unit {
             posture: UnitPosture::Active,
             carried_artifact_id: None,
         }
-    }
-
-    /// Whether this turn's settlement reduced the tank's movement allowance.
-    #[must_use]
-    pub const fn fuel_limited(&self) -> bool {
-        self.fuel_limited
-    }
-
-    /// Applies this owner's fuel settlement before the movement reset.
-    #[must_use]
-    pub fn with_fuel_limited(mut self, limited: bool) -> Self {
-        self.fuel_limited = limited && self.kind == UnitKind::Tank;
-        self
     }
 
     /// Returns the identifier.
@@ -218,7 +215,7 @@ impl Unit {
         movement_units: MovementUnits,
         queued_path: Option<QueuedMovePath>,
     ) -> Result<Self, UnitBuildError> {
-        let mut updated = self.clone();
+        let mut updated = self.for_new_order();
         updated.position = position;
         updated.movement_units = movement_units;
         updated.queued_path = queued_path;
@@ -234,7 +231,7 @@ impl Unit {
         maximum_movement: MovementUnits,
         skipped_movement_restore: Option<MovementUnits>,
     ) -> Self {
-        let mut updated = self.clone();
+        let mut updated = self.for_new_order();
         updated.movement_units = skipped_movement_restore.unwrap_or_else(|| {
             if self.posture == UnitPosture::Fortified {
                 maximum_movement
@@ -252,7 +249,7 @@ impl Unit {
     /// Consumes current movement for a turn skip.
     #[must_use]
     pub fn after_skip_turn(&self) -> Self {
-        let mut updated = self.clone();
+        let mut updated = self.for_new_order();
         updated.movement_units = MovementUnits::ZERO;
         updated.queued_path = None;
         updated.posture = UnitPosture::Active;
@@ -262,7 +259,7 @@ impl Unit {
     /// Enters persistent fortification and clears manual movement orders.
     #[must_use]
     pub fn after_fortify(&self) -> Self {
-        let mut updated = self.clone();
+        let mut updated = self.for_new_order();
         updated.movement_units = MovementUnits::ZERO;
         updated.queued_path = None;
         updated.posture = UnitPosture::Fortified;
@@ -272,7 +269,7 @@ impl Unit {
     /// Resets movement at the start of a turn without running later automation.
     #[must_use]
     pub fn after_turn_movement_reset(&self, maximum_movement: MovementUnits) -> Self {
-        let mut updated = self.clone();
+        let mut updated = self.for_new_order();
         updated.movement_units =
             if self.posture == UnitPosture::Fortified || self.activity.blocks_manual_movement() {
                 MovementUnits::ZERO
@@ -295,6 +292,9 @@ impl Unit {
         consume_movement: bool,
     ) -> Self {
         let mut updated = self.clone();
+        if consume_movement || position != self.position {
+            updated.clear_supply_return_stop();
+        }
         updated.queued_path = updated.queued_path.filter(|_| position == self.position);
         updated.interrupt_displaced_road_plan(position);
         updated.position = position;
@@ -309,7 +309,7 @@ impl Unit {
     /// Schedules or advances authoritative city-founding work.
     #[must_use]
     pub fn with_city_founding_job(&self, job: Option<CityFoundingJob>) -> Self {
-        let mut updated = self.clone();
+        let mut updated = self.for_new_order();
         updated.activity = updated.activity.with_city_founding_job(job);
         updated.queued_path = None;
         if updated.activity.city_founding_job().is_some() {
@@ -329,7 +329,7 @@ impl Unit {
         if self.kind == UnitKind::Settler {
             return None;
         }
-        let mut updated = self.clone();
+        let mut updated = self.for_new_order();
         let index = updated
             .army
             .iter()
@@ -358,6 +358,7 @@ pub struct UnitBuilder {
     position: HexCoord,
     movement_units: MovementUnits,
     fuel_limited: bool,
+    supply_return_stop: Option<SupplyReturnStop>,
     army: Vec<ArmyTroop>,
     queued_path: Option<QueuedMovePath>,
     merchant_trade_route: Option<MerchantTradeRoute>,
@@ -370,13 +371,6 @@ pub struct UnitBuilder {
 }
 
 impl UnitBuilder {
-    /// Restores the result of the last fuel settlement.
-    #[must_use]
-    pub fn with_fuel_limited(mut self, limited: bool) -> Self {
-        self.fuel_limited = limited;
-        self
-    }
-
     /// Sets army troops.
     #[must_use]
     pub fn with_army(mut self, army: impl IntoIterator<Item = ArmyTroop>) -> Self {
@@ -470,6 +464,7 @@ impl UnitBuilder {
             position: self.position,
             movement_units: self.movement_units,
             fuel_limited: self.fuel_limited,
+            supply_return_stop: self.supply_return_stop,
             army: self.army.into_boxed_slice(),
             queued_path: self.queued_path,
             merchant_trade_route: self.merchant_trade_route,
@@ -482,6 +477,7 @@ impl UnitBuilder {
         };
         validation::validate_queued_path_origin(unit.position, unit.queued_path.as_ref())?;
         worker::validate_road_plan(&unit)?;
+        unit.validate_supply_return_stop()?;
         Ok(unit)
     }
 }

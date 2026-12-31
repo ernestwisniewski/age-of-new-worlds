@@ -33,6 +33,8 @@ mod fuel;
 mod numeric_invariant_contract;
 #[path = "game_state_contract/outcome_contract.rs"]
 mod outcome_contract;
+#[path = "game_state_contract/supply_return.rs"]
+mod supply_return;
 
 fn contract() -> GameStateDto {
     GameStateDto {
@@ -56,12 +58,14 @@ fn contract() -> GameStateDto {
             row: 1,
             movement_units: 4,
             fuel_limited: false,
+            supply_return_stop: None,
             army: vec![ArmyTroopDto {
                 kind: TroopKindDto::Settler,
                 count: 2,
             }],
             queued_path: Some(QueuedMovePathDto {
                 supply_recovery: false,
+                report_stop: false,
                 target_col: 2,
                 target_row: 1,
                 steps: vec![

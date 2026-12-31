@@ -1,14 +1,21 @@
 use std::collections::BTreeSet;
 
+use aonw_domain::{MovementIntent, SupplyReturnStop};
+
 use super::*;
 
 const ORIGIN: HexCoord = HexCoord::new(4, 2);
 
 fn start(guarded: bool) -> Unit {
-    issue(soldier(ORIGIN, 1), guarded)
+    let intent = if guarded {
+        MovementIntent::ReturnToSupply { report_stop: true }
+    } else {
+        MovementIntent::Manual
+    };
+    issue(soldier(ORIGIN, 1), intent)
 }
 
-fn issue(unit: Unit, guarded: bool) -> Unit {
+fn issue(unit: Unit, intent: MovementIntent) -> Unit {
     let actor = owner();
     let map = terrain(&[]);
     let state = base(world([unit]), &[LINK]).try_build().unwrap();
@@ -16,16 +23,14 @@ fn issue(unit: Unit, guarded: bool) -> Unit {
         EngineContext::canonical(&actor, &map, RulesetDefinition::standard()).with_world(&state);
     let id = UnitId::new("local-unit").unwrap();
     let command = MoveUnitCommand::new(state.revision().get(), &id, EAST);
-    let command = if guarded {
-        command.with_supply_recovery()
-    } else {
-        command
+    let command = match intent {
+        MovementIntent::Manual => command,
+        MovementIntent::ReturnToSupply { report_stop } => {
+            command.with_supply_recovery_reporting(report_stop)
+        }
     };
     let moved = movement::apply_move_unit(&state, context, command).unwrap();
-    assert_eq!(
-        moved.unit().queued_path().unwrap().is_supply_recovery(),
-        guarded
-    );
+    assert_eq!(moved.unit().queued_path().unwrap().intent(), intent);
     moved.unit().clone()
 }
 
@@ -109,6 +114,7 @@ fn safe_queued_return_arrives_and_consumes_the_order() {
     let result = advance(base(world([start(true)]), &[LINK]), &[owner()], false);
     assert_eq!(result.position(), EAST);
     assert!(result.queued_path().is_none());
+    assert_eq!(result.supply_return_stop(), None);
 }
 
 #[test]
@@ -129,6 +135,10 @@ fn new_attack_range_stops_only_guarded_orders_before_the_first_step() {
             )
         };
         let stopped = advance(build(true), &scope, true);
+        assert_eq!(
+            stopped.supply_return_stop(),
+            Some(SupplyReturnStop::EnemyRange)
+        );
         let fresh = base(
             diplomatic_world([stopped, enemy(6)], DiplomaticRelationStatus::War),
             &[LINK],
@@ -143,12 +153,18 @@ fn new_attack_range_stops_only_guarded_orders_before_the_first_step() {
 fn a_cut_line_restored_local_coverage_or_lost_sight_stop_a_return() {
     let guarded = start(true);
     let build = |segments| base(world([guarded.clone()]), segments);
-    advance(build(&[]), &[owner()], true);
-    advance(build(&[LINK, EAST]), &[owner()], true);
-    advance(
+    let cut = advance(build(&[]), &[owner()], true);
+    assert_eq!(cut.supply_return_stop(), Some(SupplyReturnStop::SupplyLost));
+    let supplied = advance(build(&[LINK, EAST]), &[owner()], true);
+    assert_eq!(supplied.supply_return_stop(), None);
+    let unseen = advance(
         build(&[LINK]).with_fog_of_war(fog(&[WEST, LINK, guarded.position()])),
         &[owner()],
         true,
+    );
+    assert_eq!(
+        unseen.supply_return_stop(),
+        Some(SupplyReturnStop::LostSight)
     );
 }
 
@@ -164,18 +180,26 @@ fn a_hidden_enemy_cannot_change_a_visible_return() {
     assert_eq!(advance(state, &[owner()], false).position(), EAST);
 }
 
-#[test]
-fn the_guard_survives_rebasing_and_checks_the_entire_remaining_path() {
+fn distant_return(report_stop: bool) -> Unit {
     let far = HexCoord::new(6, 3);
     let cannon = unit(UnitKind::FieldCannon, far)
         .after_movement(far, MovementUnits::new(1), None)
         .unwrap();
-    let queued = issue(cannon, true);
+    issue(cannon, MovementIntent::ReturnToSupply { report_stop })
+}
+
+#[test]
+fn the_guard_survives_rebasing_and_checks_the_entire_remaining_path() {
+    let queued = distant_return(true);
     // The enemy threatens only the final step, beyond this turn's allowance.
     let danger = diplomatic_world([queued.clone(), enemy(6)], DiplomaticRelationStatus::War);
-    advance(base(danger, &[LINK]), &[owner()], true);
+    let stopped = advance(base(danger, &[LINK]), &[owner()], true);
+    assert_eq!(
+        stopped.supply_return_stop(),
+        Some(SupplyReturnStop::EnemyRange)
+    );
     let next = advance(base(world([queued]), &[LINK]), &[owner()], false);
-    assert!(next.queued_path().unwrap().is_supply_recovery());
+    assert!(next.queued_path().unwrap().reports_supply_stop());
     advance(base(world([next]), &[]), &[owner()], true);
 }
 
@@ -195,5 +219,88 @@ fn earlier_enemy_movement_can_make_the_next_return_unsafe() {
         .after_movement(from, MovementUnits::ZERO, Some(path))
         .unwrap();
     let state = diplomatic_world([other, start(true)], DiplomaticRelationStatus::War);
-    advance(base(state, &[LINK]), &[owner(), visitor()], true);
+    let stopped = advance(base(state, &[LINK]), &[owner(), visitor()], true);
+    assert_eq!(
+        stopped.supply_return_stop(),
+        Some(SupplyReturnStop::EnemyRange)
+    );
+}
+
+#[test]
+fn a_visible_blockade_upstream_explains_the_loss_of_supply() {
+    let blocker = enemy(0)
+        .after_movement(LINK, MovementUnits::ZERO, None)
+        .unwrap();
+    let state = diplomatic_world([start(true), blocker], DiplomaticRelationStatus::War);
+    let stopped = advance(base(state, &[LINK]), &[owner()], true);
+    assert_eq!(
+        stopped.supply_return_stop(),
+        Some(SupplyReturnStop::Blockade)
+    );
+}
+
+#[test]
+fn an_occupied_target_is_reported_only_while_visible() {
+    let blocker = enemy(0)
+        .after_movement(EAST, MovementUnits::ZERO, None)
+        .unwrap();
+    let build = || {
+        base(
+            diplomatic_world(
+                [start(true), blocker.clone()],
+                DiplomaticRelationStatus::Neutral,
+            ),
+            &[LINK],
+        )
+    };
+    let stopped = advance(build(), &[owner()], true);
+    assert_eq!(
+        stopped.supply_return_stop(),
+        Some(SupplyReturnStop::Occupied)
+    );
+    let unseen = build().with_fog_of_war(fog(&[WEST, LINK, start(true).position()]));
+    let stopped = advance(unseen, &[owner()], true);
+    assert_eq!(
+        stopped.supply_return_stop(),
+        Some(SupplyReturnStop::LostSight)
+    );
+}
+
+#[test]
+fn a_threatened_road_is_reported_even_when_the_enemy_has_no_movement() {
+    let guarded = distant_return(true);
+    let state = diplomatic_world([guarded, enemy(0)], DiplomaticRelationStatus::War);
+    let stopped = advance(base(state, &[LINK, EAST]), &[owner()], true);
+    assert_eq!(
+        stopped.supply_return_stop(),
+        Some(SupplyReturnStop::ThreatenedRoad)
+    );
+}
+
+#[test]
+fn a_new_foreign_city_can_block_the_exact_destination() {
+    let other = City::builder(CityId::new("other").unwrap(), visitor(), "Other", EAST)
+        .build()
+        .unwrap();
+    let state = diplomatic_world([start(true)], DiplomaticRelationStatus::Neutral)
+        .with_cities([city("west", WEST), other]);
+    let stopped = advance(state, &[owner()], true);
+    assert_eq!(
+        stopped.supply_return_stop(),
+        Some(SupplyReturnStop::RouteUnavailable)
+    );
+}
+
+#[test]
+fn legacy_returns_keep_the_guard_but_never_record_a_stop_after_rebasing() {
+    let next = advance(
+        base(world([distant_return(false)]), &[LINK]),
+        &[owner()],
+        false,
+    );
+    let path = next.queued_path().unwrap();
+    assert!(path.is_supply_recovery());
+    assert!(!path.reports_supply_stop());
+    let stopped = advance(base(world([next]), &[]), &[owner()], true);
+    assert_eq!(stopped.supply_return_stop(), None);
 }

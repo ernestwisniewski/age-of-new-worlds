@@ -3928,8 +3928,14 @@ abstract class AonwLocalizations {
   /// No description provided for @supplyReturnStoppedHelp.
   ///
   /// In en, this message translates to:
-  /// **'The route is no longer safe or the destination has lost supply. Select a stopped unit to look for another route.'**
+  /// **'Select a unit to preview another route. The unit waits for your order.'**
   String get supplyReturnStoppedHelp;
+
+  /// No description provided for @supplyReturnReason.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason, select, lostSight{Part of the route went out of sight.} occupied{A tile on the route was occupied.} blockade{A blockade cut off the route.} threatenedRoad{Enemy forces threatened a supply road.} enemyRange{Part of the route came within enemy attack range.} supplyLost{The destination lost its supply.} routeUnavailable{The unit could no longer follow the route.} other{The unit could no longer follow the route.}}'**
+  String supplyReturnReason(String reason);
 
   /// No description provided for @supplyReturnFind.
   ///

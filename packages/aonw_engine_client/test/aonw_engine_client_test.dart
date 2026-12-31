@@ -29,6 +29,7 @@ void main() {
     );
     const command = {
       'type': 'returnToSupply',
+      'reportStop': true,
       'expectedRevision': 7,
       'unitId': 'unit-1',
       'target': {'col': 3, 'row': 4},

@@ -62,6 +62,7 @@ import '../location_direction.dart';
 import '../map_palette.dart';
 import '../map_presentation_controller.dart';
 import '../map_render_snapshot.dart';
+import '../map_supply.dart';
 import '../map_target_feedback.dart';
 import '../route_withdrawal_risk.dart';
 import '../withdrawal_options.dart';
