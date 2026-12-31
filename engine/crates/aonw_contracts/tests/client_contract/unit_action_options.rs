@@ -328,3 +328,56 @@ fn return_recommendations_must_reach_coverage_without_crossing_disclosed_hazards
         check("recovery", bad);
     }
 }
+
+#[test]
+fn disruptions_are_owner_scoped_and_follow_the_selected_restoration_path() {
+    let mut document: Value = serde_json::from_str(RESPONSE).unwrap();
+    let result = &mut document["outcome"]["response"]["result"];
+    let city = json!({"col":0, "row":0});
+    let dispatch = json!({"col":0, "row":1});
+    let via = json!({"col":1, "row":0});
+    let end = json!({"col":2, "row":0});
+    let far = json!({"col":7, "row":0});
+    result["supply"] = json!({
+        "status":"cut", "source":null, "distance":null, "range":null, "recoveryPerTurn":1
+    });
+    result["supplyMap"] = json!({
+        "city":[], "road":[], "path":[city, via, end],
+        "blockades":[dispatch, via, far], "threatened":[{"col":3,"row":0}],
+        "pathBlockades":[dispatch, via], "disconnectedRoads":[dispatch, far],
+        "cutUnitIds":["unit-1", "unit-2"]
+    });
+    let wire = ClientResponseDto::from_json(&document.to_string()).unwrap();
+    assert_eq!(
+        serde_json::from_str::<Value>(&wire.to_json().unwrap()).unwrap(),
+        document
+    );
+    let invalid = |field: &str, data: Value| {
+        let mut bad = document.clone();
+        bad["outcome"]["response"]["result"]["supplyMap"][field] = data;
+        assert!(
+            ClientResponseDto::from_json(&bad.to_string()).is_err(),
+            "{field}"
+        );
+    };
+    for field in ["cutUnitIds", "disconnectedRoads", "pathBlockades"] {
+        invalid(field, Value::Null);
+    }
+    for ids in [
+        json!([" "]),
+        json!([5]),
+        json!(["unit-2"]),
+        json!(["unit-1", "unit-1"]),
+        json!(["unit-1", "ą".repeat(65)]),
+    ] {
+        invalid("cutUnitIds", ids);
+    }
+    invalid("disconnectedRoads", json!([{"col":3,"row":0}]));
+    invalid("disconnectedRoads", json!([{"col":-1,"row":0}]));
+    invalid("disconnectedRoads", json!([via, via]));
+    invalid("pathBlockades", json!([dispatch, dispatch]));
+    invalid("pathBlockades", json!([end]));
+    invalid("pathBlockades", json!([far]));
+    invalid("pathBlockades", json!([via, dispatch]));
+    invalid("path", json!([]));
+}

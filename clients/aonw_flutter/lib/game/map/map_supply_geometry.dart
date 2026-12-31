@@ -22,14 +22,48 @@ final class _SupplyGeometry {
     for (final hex in supply.road.where(_known)) {
       _area(hex, road: true);
     }
-    if (_validPath(options)) _delivery(options.supply!.status);
+    final valid = _validPath(options);
+    if (valid) _delivery(options.supply!.status);
+    _roadWarnings();
+    // A city's blocked dispatch road can lie beside the delivery path.
+    final selected = valid && options.supply!.status == ArmySupplyStatusView.cut
+        ? supply.pathBlockades.toSet()
+        : const <MapHexCoordinate>{};
+    for (final hex in supply.blockades.where(_visible)) {
+      _badge(
+        hex,
+        selected.contains(hex) ? _Symbol.pathBlockade : _Symbol.blockade,
+      );
+    }
+    _cutUnits();
+  }
+
+  // Inset the warnings to leave the outer delivery coverage edges readable.
+  void _roadWarnings() {
+    for (final hex in supply.disconnectedRoads.where(_known)) {
+      if (supply.blockades.contains(hex) && !_visible(hex)) continue;
+      paths.add(
+        _Ink.disconnected,
+        mapProjectedTopFacePath(cache, hex, scale: .82),
+      );
+    }
     for (final hex in supply.threatened.where(_known)) {
+      final corners = mapProjectedTopFaceCorners(cache, hex, scale: .82);
+      final outline = ui.Path();
+      for (var index = 0; index < 6; index++) {
+        _dashes(outline, corners[index], corners[(index + 1) % 6], 2);
+      }
+      paths.add(_Ink.threatened, outline);
       _badge(hex, _Symbol.threat);
     }
-    for (final hex in supply.blockades) {
-      if (cache.tilePaths.containsKey(hex) &&
-          player.fog.visibilityAt(hex) == MapFogVisibilityView.visible) {
-        _badge(hex, _Symbol.blockade);
+  }
+
+  void _cutUnits() {
+    final marked = <MapHexCoordinate>{};
+    for (final unit in visibleCutUnits(supply, player)) {
+      if (cache.tilePaths.containsKey(unit.coordinate) &&
+          marked.add(unit.coordinate)) {
+        _badge(unit.coordinate, _Symbol.cutUnit);
       }
     }
   }
@@ -118,7 +152,9 @@ final class _SupplyGeometry {
     for (final hex in path.skip(1)) {
       final end = mapProjectedTopFaceCenter(cache, hex);
       if (cut) {
-        paths.add(_Ink.cut, _dashes(start, end));
+        final segment = ui.Path();
+        _dashes(segment, start, end, 4);
+        paths.add(_Ink.cut, segment);
       } else {
         paths.add(
           _Ink.delivery,
@@ -133,17 +169,15 @@ final class _SupplyGeometry {
 
   // A generous gap remains visible at the minimum camera zoom, even on
   // short vertical edges in the perspective projection.
-  ui.Path _dashes(ui.Offset start, ui.Offset end) {
-    final path = ui.Path();
-    final step = (end - start) / 4;
-    for (var i = 0; i < 4; i++) {
+  void _dashes(ui.Path path, ui.Offset start, ui.Offset end, int count) {
+    final step = (end - start) / count.toDouble();
+    for (var i = 0; i < count; i++) {
       final a = start + step * (i + .23);
       final b = start + step * (i + .77);
       path
         ..moveTo(a.dx, a.dy)
         ..lineTo(b.dx, b.dy);
     }
-    return path;
   }
 
   void _badge(MapHexCoordinate hex, _Symbol icon) {

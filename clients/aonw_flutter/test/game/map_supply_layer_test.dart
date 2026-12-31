@@ -21,6 +21,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/map_target_feedback_test_fixture.dart';
 import '../support/map_test_fixture.dart';
 
+part 'map_supply_disruption_cases.dart';
+
 const _id = 'warrior';
 const _city = (col: 1, row: 1);
 const _link = (col: 2, row: 1);
@@ -35,6 +37,7 @@ const _path = [_city, _link, _delivery, _unit];
 void main() {
   _rendering();
   _visibility();
+  _disruptions();
   test('changing targets reuses coverage and respects unexplored terrain', () {
     final scene = _scene;
     final player = targetFeedbackPlayer(
@@ -268,6 +271,7 @@ MapInteractionState _move(
 MapInteractionState _selection({
   bool cut = false,
   bool legacy = false,
+  ArmySupplyMapView? supplyMap,
   List<MapHexCoordinate> path = _path,
 }) => MapInteractionState(
   selected: _unit,
@@ -291,13 +295,14 @@ MapInteractionState _selection({
       ),
       supplyMap: legacy
           ? null
-          : ArmySupplyMapView(
-              city: cut ? const {} : const {_city, _link, _direct, _far},
-              road: cut ? const {} : const {_unit, _road},
-              path: path,
-              blockades: cut ? const {_link} : const {},
-              threatened: const {_delivery, _far},
-            ),
+          : supplyMap ??
+                ArmySupplyMapView(
+                  city: cut ? const {} : const {_city, _link, _direct, _far},
+                  road: cut ? const {} : const {_unit, _road},
+                  path: path,
+                  blockades: cut ? const {_link} : const {},
+                  threatened: const {_delivery, _far},
+                ),
     ),
   ),
 );

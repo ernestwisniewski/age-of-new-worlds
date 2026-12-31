@@ -47,6 +47,21 @@ client can warn about wounded units before ending a turn without
 requesting a map for every unit. The turn reset and internal planner
 queries skip the overlay.
 
+### Disruption overlay
+
+Compute [network impact](../../engine/crates/aonw_engine/src/army_supply/disruptions.rs)
+only for the selected unit query, after finding a safe return. Compare
+the cached active and restored road components to identify disconnected
+segments. The same resolver identifies owned units with status `cut`.
+Check their local two-step corridors without searching the entire road
+graph for each unit. Only the selected unit needs a delivery path.
+
+Show which visible blockades must clear for this particular path,
+including one canonical dispatch gate when the city has no other open
+road. This is one way to restore delivery. Alternate roads may already
+supply other units. The map shows current network conditions independently
+of any recorded reason for a previous interruption.
+
 ### Returning to supply
 
 For an unsupplied unit, [collect destinations](../../engine/crates/aonw_engine/src/army_supply/recovery.rs)

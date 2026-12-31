@@ -40,10 +40,11 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
       throw const FormatException('AoNW movement scale must be positive.');
     }
     final (current, maximum) = _selectedUnitHealth(value);
-    final (supply, supplyMap) = _selectedUnitSupply(value);
+    final unitId = readString(value['unitId'], 'unit action options unit id');
+    final (supply, supplyMap) = _selectedUnitSupply(value, unitId);
     final result = AonwUnitActionOptionsResult(
       stamp: AonwSessionStamp.fromJson(value['stamp']),
-      unitId: readString(value['unitId'], 'unit action options unit id'),
+      unitId: unitId,
       canFortify: readBool(value['canFortify'], 'fortification availability'),
       canSkip: readBool(value['canSkip'], 'skip availability'),
       canCancel: readBool(value['canCancel'], 'cancellation availability'),
@@ -113,11 +114,12 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
 
 (AonwArmySupply?, AonwArmySupplyMap?) _selectedUnitSupply(
   Map<String, Object?> value,
+  String unitId,
 ) {
   if (!value.containsKey('supply')) return (null, null);
   final supply = AonwArmySupply.fromJson(value['supply']);
   final map = AonwArmySupplyMap.fromJson(value['supplyMap'])
-    ..validateSupply(supply);
+    ..validateSupply(supply, unitId: unitId);
   return (supply, map);
 }
 

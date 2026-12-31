@@ -101,6 +101,15 @@ pub struct ArmySupplyMapDto {
     pub blockades: Vec<CoordinateDto>,
     /// Operating road segments exposed to visible enemies.
     pub threatened: Vec<CoordinateDto>,
+    /// Units belonging to the recipient whose delivery currently depends on lifting a blockade.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cut_unit_ids: Vec<String>,
+    /// Known roads cut off from dispatch, including blocked segments.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub disconnected_roads: Vec<CoordinateDto>,
+    /// Visible obstructions on the selected restoration path, dispatch first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub path_blockades: Vec<CoordinateDto>,
     /// Optional safe, canonical return route. Absent for supplied units.
     #[serde(
         default,
@@ -156,10 +165,11 @@ impl ArmySupplyMapDto {
         Self::deserialize(deserializer).map(Box::new).map(Some)
     }
 
-    fn consistent(&self, supply: &ArmySupplyDto) -> bool {
+    fn consistent(&self, supply: &ArmySupplyDto, unit_id: &str) -> bool {
         if !valid_tiles(&self.city, &self.road)
             || !valid_tiles(&self.blockades, &self.threatened)
             || !valid_path(&self.path)
+            || !self.valid_disruptions(supply.status, unit_id)
             || self
                 .recovery
                 .as_ref()
@@ -179,6 +189,47 @@ impl ArmySupplyMapDto {
             ArmySupplyStatusDto::NoRoad | ArmySupplyStatusDto::OutOfRange => self.path.is_empty(),
         }
     }
+
+    fn valid_disruptions(&self, status: ArmySupplyStatusDto, unit_id: &str) -> bool {
+        let mut units = BTreeSet::new();
+        if self.cut_unit_ids.len() > crate::MAX_GAME_STATE_UNIT_COUNT
+            || !self
+                .cut_unit_ids
+                .iter()
+                .all(|id| id.len() <= 128 && !id.trim().is_empty() && units.insert(id.as_str()))
+            || !valid_tiles(&self.disconnected_roads, &self.threatened)
+            || !valid_tiles(&self.path_blockades, &[])
+        {
+            return false;
+        }
+        let cut = status == ArmySupplyStatusDto::Cut;
+        if !units.is_empty() && units.contains(unit_id) != cut {
+            return false;
+        }
+        if self.path_blockades.is_empty() {
+            return true;
+        }
+        let visible: BTreeSet<_> = self.blockades.iter().map(|h| (h.col, h.row)).collect();
+        cut && self
+            .path_blockades
+            .iter()
+            .all(|h| visible.contains(&(h.col, h.row)))
+            && ordered_blockades(&self.path, &self.path_blockades)
+    }
+}
+
+// A city's blocked dispatch road may sit beside the delivery path. All
+// remaining blockers must occur in travel order on that path.
+fn ordered_blockades(path: &[CoordinateDto], blockers: &[CoordinateDto]) -> bool {
+    let (Some(city), Some(first)) = (path.first(), blockers.first()) else {
+        return false;
+    };
+    let mut route = path.iter();
+    let dispatch = !path.contains(first) && neighbors(*city, *first);
+    blockers
+        .iter()
+        .skip(usize::from(dispatch))
+        .all(|blocker| route.any(|at| at == blocker))
 }
 
 fn valid_path(path: &[CoordinateDto]) -> bool {
@@ -205,12 +256,15 @@ impl ClientResponseDto {
             && let ClientResponseBodyDto::Query {
                 result:
                     ClientQueryResultDto::UnitActionOptions {
-                        supply, supply_map, ..
+                        supply,
+                        supply_map,
+                        unit_id,
+                        ..
                     },
             } = response.as_ref()
         {
             match (supply, supply_map) {
-                (Some(report), Some(layer)) if layer.consistent(report) => (),
+                (Some(report), Some(layer)) if layer.consistent(report, unit_id) => (),
                 (None, None) => (),
                 _ => return Err(ClientCodecError::InvalidSupplyMap),
             }

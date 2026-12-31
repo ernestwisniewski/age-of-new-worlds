@@ -96,8 +96,8 @@ a private view from another player's history.
 
 | Boundary | Contract |
 | --- | --- |
-| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 64 |
-| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 28 |
+| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 65 |
+| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 29 |
 | Stored state and replay | [Schema 3 and behavior 12](engine-persistence.md#behavior-12) |
 
 Both native adapters require an exact version match. Serverpod forwards
@@ -300,7 +300,7 @@ arrays for layers without entries.
 | `city` | Known passable land with direct city delivery. |
 | `road` | Remaining known passable land with road delivery. |
 | `path` | Consecutive neighboring hexes from the owner's dispatch city to the selected unit, including both endpoints. |
-| `blockades` | Visible enemy positions interrupting supply roads or the selected delivery. |
+| `blockades` | Visible enemy positions interrupting supply roads or owned units' delivery corridors. |
 | `threatened` | Working supply roads next to a visible enemy land combat unit at war with the owner. |
 
 Each array has unique coordinates. Only `path` uses travel order. The
@@ -315,6 +315,24 @@ on the dispatch road can lie outside that path. For `noRoad` and
 `outOfRange`, the path is empty. With incomplete fog, only the owner's
 known endpoints and own roads may appear on an undiscovered part of a path.
 The map carries no enemy unit IDs.
+
+### Supply disruptions
+
+Client API 65 and server host API 29 add three private arrays to the
+same `supplyMap` query. Omitted arrays are empty. Entries are unique.
+No new command, checkpoint field or turn rule is involved.
+
+| Array | Scope and order |
+| --- | --- |
+| `cutUnitIds` | All of the recipient's land combat units with status `cut`, sorted by unit ID. Excludes units merely outside supply range. |
+| `disconnectedRoads` | Known operational roads owned by the recipient that reconnect to a city when visible blockades are lifted, including the occupied segments. Sorted by column and row. |
+| `pathBlockades` | For a selected `cut` unit, the subset of `blockades` along the displayed delivery in travel order. One required dispatch road adjacent to the source city may precede the path blockers. |
+
+A disconnected road cannot also be `threatened`. The two sets together
+contain at most 1,200 coordinates. Unit IDs must refer to the current
+owner's unsupplied units. The first two arrays describe the network
+even when the selected unit has an open route. Clients must discard
+the report on selection, revision or recipient change.
 
 ### Return to supply
 

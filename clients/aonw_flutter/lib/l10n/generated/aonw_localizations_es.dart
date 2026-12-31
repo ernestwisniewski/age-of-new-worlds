@@ -4301,6 +4301,39 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
+  String get supplyDisruptions => 'Cortes de suministro';
+
+  @override
+  String get supplyPathBlockades => 'Bloqueos en esta ruta';
+
+  @override
+  String get supplyDispatch => 'Salida de la ciudad';
+
+  @override
+  String get supplyOtherBlockades => 'Otros bloqueos';
+
+  @override
+  String get supplyCutUnits => 'Unidades aisladas';
+
+  @override
+  String get supplyDisconnectedRoads => 'Caminos desconectados';
+
+  @override
+  String get supplyThreatenedRoads => 'Caminos amenazados';
+
+  @override
+  String get supplyClearHint =>
+      'Elimina los bloqueos marcados para reabrir esta ruta o retira la unidad a una zona abastecida.';
+
+  @override
+  String get supplyThreatHint =>
+      'Estos caminos aún llevan suministros. Protégelos de los enemigos cercanos.';
+
+  @override
+  String get supplyDetourHint =>
+      'Elimina el bloqueo para reabrir el camino. Un desvío puede restablecer el suministro a las unidades aisladas.';
+
+  @override
   String get supplyMapTitle => 'Suministro';
 
   @override

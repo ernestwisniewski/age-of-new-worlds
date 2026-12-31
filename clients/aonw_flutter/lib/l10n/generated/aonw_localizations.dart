@@ -3961,6 +3961,66 @@ abstract class AonwLocalizations {
   /// **'Supply restored · {count}'**
   String unitSupplyRestored(int count);
 
+  /// No description provided for @supplyDisruptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Supply disruptions'**
+  String get supplyDisruptions;
+
+  /// No description provided for @supplyPathBlockades.
+  ///
+  /// In en, this message translates to:
+  /// **'Blockades on this route'**
+  String get supplyPathBlockades;
+
+  /// No description provided for @supplyDispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch road'**
+  String get supplyDispatch;
+
+  /// No description provided for @supplyOtherBlockades.
+  ///
+  /// In en, this message translates to:
+  /// **'Other blockades'**
+  String get supplyOtherBlockades;
+
+  /// No description provided for @supplyCutUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut-off units'**
+  String get supplyCutUnits;
+
+  /// No description provided for @supplyDisconnectedRoads.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected roads'**
+  String get supplyDisconnectedRoads;
+
+  /// No description provided for @supplyThreatenedRoads.
+  ///
+  /// In en, this message translates to:
+  /// **'Threatened roads'**
+  String get supplyThreatenedRoads;
+
+  /// No description provided for @supplyClearHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the marked blockades to reopen this route, or move the unit back into supply.'**
+  String get supplyClearHint;
+
+  /// No description provided for @supplyThreatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These roads still deliver supplies. Guard them against nearby enemies.'**
+  String get supplyThreatHint;
+
+  /// No description provided for @supplyDetourHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the blockade to reopen the road. A bypass can restore deliveries to cut-off units.'**
+  String get supplyDetourHint;
+
   /// No description provided for @supplyMapTitle.
   ///
   /// In en, this message translates to:

@@ -6,8 +6,10 @@ typedef _Destination = ({ui.Offset center, SupplyCoverage coverage});
 enum _Symbol {
   city(MapPalette.unitSuccess, ui.Offset(-32, 13)),
   heal(MapPalette.objectiveComplete, ui.Offset(32, 13)),
-  blockade(MapPalette.roadBlockade, ui.Offset(0, 20)),
-  threat(MapPalette.unitWarning, ui.Offset(0, 20)),
+  blockade(MapPalette.roadBlockade, ui.Offset(30, -16)),
+  pathBlockade(MapPalette.roadBlockade, ui.Offset(30, -16)),
+  cutUnit(MapPalette.roadBlockade, ui.Offset(-30, -18)),
+  threat(MapPalette.unitWarning, ui.Offset(-30, -18)),
   direct(MapPalette.unitSuccess, ui.Offset(32, -11)),
   road(MapPalette.routeSecondary, ui.Offset(32, -11)),
   missing(MapPalette.unitWarning, ui.Offset(32, -11)),
@@ -30,6 +32,7 @@ final class _SupplyMarkers extends Component with HasVisibility {
   _Destination? destination;
   int rendered = 0;
   final _fill = ui.Paint()..color = MapPalette.unitSurfaceDeep;
+  final _blocked = ui.Paint()..color = MapPalette.roadBlockade;
   final _rim = ui.Paint()
     ..style = ui.PaintingStyle.stroke
     ..strokeWidth = 1.8;
@@ -65,7 +68,7 @@ final class _SupplyMarkers extends Component with HasVisibility {
     // Keep adjacent badges distinct on the compressed north/south axis.
     final radius = (zoom * 11).clamp(7.5, 13.0);
     final scale = (radius / (zoom * 11)).clamp(0.2, 2.4);
-    final clip = mapCanvasClipBounds(canvas).inflate(13 * scale);
+    final clip = mapCanvasClipBounds(canvas).inflate(15 * scale);
     for (final badge in fixed) {
       final center = badge.center + badge.icon.offset;
       if (clip.contains(center)) _paint(canvas, center, badge.icon, scale);
@@ -82,15 +85,29 @@ final class _SupplyMarkers extends Component with HasVisibility {
     }
   }
 
+  void _background(ui.Canvas canvas, _Symbol icon) {
+    _rim.color = icon.accent;
+    if (icon == _Symbol.pathBlockade) {
+      canvas
+        ..drawCircle(ui.Offset.zero, 13, _fill)
+        ..drawCircle(ui.Offset.zero, 13, _rim)
+        ..drawCircle(ui.Offset.zero, 10.2, _blocked);
+      _ink.color = MapPalette.unitSurfaceDeep;
+    } else {
+      canvas
+        ..drawCircle(ui.Offset.zero, 11, _fill)
+        ..drawCircle(ui.Offset.zero, 10.2, _rim);
+      _ink.color = icon.accent;
+    }
+  }
+
   void _paint(ui.Canvas canvas, ui.Offset center, _Symbol icon, double scale) {
     rendered++;
     canvas
       ..save()
       ..translate(center.dx, center.dy)
-      ..scale(scale)
-      ..drawCircle(ui.Offset.zero, 11, _fill)
-      ..drawCircle(ui.Offset.zero, 10.2, _rim..color = icon.accent);
-    _ink.color = icon.accent;
+      ..scale(scale);
+    _background(canvas, icon);
     switch (icon) {
       case _Symbol.city:
         canvas.drawPath(_city, _ink);
@@ -98,9 +115,9 @@ final class _SupplyMarkers extends Component with HasVisibility {
         canvas
           ..drawLine(const ui.Offset(-5, 0), const ui.Offset(5, 0), _ink)
           ..drawLine(const ui.Offset(0, -5), const ui.Offset(0, 5), _ink);
-      case _Symbol.missing:
+      case _Symbol.missing || _Symbol.cutUnit:
         canvas.drawLine(const ui.Offset(-5, 0), const ui.Offset(5, 0), _ink);
-      case _Symbol.blockade:
+      case _Symbol.blockade || _Symbol.pathBlockade:
         canvas
           ..drawLine(const ui.Offset(-4, -4), const ui.Offset(4, 4), _ink)
           ..drawLine(const ui.Offset(-4, 4), const ui.Offset(4, -4), _ink);

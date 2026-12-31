@@ -46,8 +46,25 @@ layer. You can inspect a destination before issuing a movement order.
 | Solid line | Supplies travel from the marked city to your unit. |
 | Dashed line | The route would work if you cleared the blockade. |
 | Mint dots ending at + | Suggested return to supply. A movement preview replaces these dots. |
-| × | A visible enemy blocks a supply road or the delivery route. The city's only dispatch road can be blocked even if it lies beside the dashed line. |
-| ! | A visible enemy stands next to a working supply road. The road still delivers. |
+| Outlined × | A visible enemy blocks a road or a delivery corridor somewhere in your network. |
+| Filled red × | Clear this blockade to use the selected unit's displayed route. The city's only dispatch road can be blocked even if it lies beside the dashed line. |
+| Solid red hex | A road is blocked or has lost its connection to all your cities. A bypass may still supply nearby units. |
+| Dashed amber hex and ! | A visible enemy stands next to a working supply road. The road still delivers. |
+| Red − beside a unit | At least one of your units here would regain supply if visible blockades were lifted. |
+
+When the layer shows trouble, choose **Supply disruptions** above the map.
+If there are only threats, choose **Threatened roads** instead. The counts
+cover your whole network, even when the selected unit still receives
+supplies. Stacked units share one marker but have separate entries in
+the report.
+
+Select a road or blockade to center the map without changing orders.
+Select a cut-off unit to inspect its own delivery. The report lists
+obstacles on the selected route first. You can try to clear those
+obstacles, build a bypass or choose **Preview route to supply** if a safe
+return is available. Movement still requires confirmation. The report
+updates with your current map. It does not mark the last known position
+of an enemy that has disappeared into fog.
 
 Preview a move to see **+** for a supplied destination, **−** for one
 outside coverage or **?** for unexplored terrain. The preview uses the

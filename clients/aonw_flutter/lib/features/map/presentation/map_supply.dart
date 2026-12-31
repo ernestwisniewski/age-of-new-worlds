@@ -21,6 +21,24 @@ SupplyReturnStopView? visibleSupplyReturnStop(
   return unit.supplyReturnStop;
 }
 
+/// Use one recipient check for the network count, unit list and map badges.
+/// An incomplete snapshot can include an owned unit outside current sight.
+Iterable<VisibleUnitView> visibleCutUnits(
+  ArmySupplyMapView map,
+  PlayerMapView player,
+) sync* {
+  for (final id in map.cutUnitIds) {
+    final unit = player.controlledUnitById(id);
+    if (unit != null &&
+        unit.needsArmySupply &&
+        !unit.hasArmySupply &&
+        player.fog.visibilityAt(unit.coordinate) ==
+            MapFogVisibilityView.visible) {
+      yield unit;
+    }
+  }
+}
+
 /// Supply at a possible destination, using only the owner's current report.
 enum SupplyCoverage { city, road, none, unknown }
 

@@ -4183,6 +4183,39 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String get supplyDisruptions => 'Supply disruptions';
+
+  @override
+  String get supplyPathBlockades => 'Blockades on this route';
+
+  @override
+  String get supplyDispatch => 'Dispatch road';
+
+  @override
+  String get supplyOtherBlockades => 'Other blockades';
+
+  @override
+  String get supplyCutUnits => 'Cut-off units';
+
+  @override
+  String get supplyDisconnectedRoads => 'Disconnected roads';
+
+  @override
+  String get supplyThreatenedRoads => 'Threatened roads';
+
+  @override
+  String get supplyClearHint =>
+      'Clear the marked blockades to reopen this route, or move the unit back into supply.';
+
+  @override
+  String get supplyThreatHint =>
+      'These roads still deliver supplies. Guard them against nearby enemies.';
+
+  @override
+  String get supplyDetourHint =>
+      'Clear the blockade to reopen the road. A bypass can restore deliveries to cut-off units.';
+
+  @override
   String get supplyMapTitle => 'Supply';
 
   @override

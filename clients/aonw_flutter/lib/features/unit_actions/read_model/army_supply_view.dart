@@ -27,19 +27,38 @@ final class ArmySupplyMapView {
     required List<MapHexCoordinate> path,
     required Set<MapHexCoordinate> blockades,
     required Set<MapHexCoordinate> threatened,
+    Set<String> cutUnitIds = const {},
+    Set<MapHexCoordinate> disconnectedRoads = const {},
+    List<MapHexCoordinate> pathBlockades = const [],
     this.recovery,
   }) : city = Set.unmodifiable(city),
        road = Set.unmodifiable(road),
        path = List.unmodifiable(path),
        blockades = Set.unmodifiable(blockades),
-       threatened = Set.unmodifiable(threatened);
+       threatened = Set.unmodifiable(threatened),
+       cutUnitIds = Set.unmodifiable(cutUnitIds),
+       disconnectedRoads = Set.unmodifiable(disconnectedRoads),
+       pathBlockades = List.unmodifiable(pathBlockades);
 
   final Set<MapHexCoordinate> city;
   final Set<MapHexCoordinate> road;
   final List<MapHexCoordinate> path;
   final Set<MapHexCoordinate> blockades;
   final Set<MapHexCoordinate> threatened;
+
+  /// Network-wide losses from current visible blockades only.
+  final Set<String> cutUnitIds;
+  final Set<MapHexCoordinate> disconnectedRoads;
+
+  /// Blockers on this delivery, including a required city dispatch road.
+  final List<MapHexCoordinate> pathBlockades;
   final ArmySupplyRecoveryView? recovery;
+
+  bool get hasDisruptions =>
+      blockades.isNotEmpty ||
+      threatened.isNotEmpty ||
+      cutUnitIds.isNotEmpty ||
+      disconnectedRoads.isNotEmpty;
 }
 
 /// The proposed path begins at the selected unit and ends in supplied land.

@@ -26,6 +26,51 @@ void _armySupplyMapMapperCases() {
     expect(() => projection.path.clear(), throwsUnsupportedError);
   });
 
+  test('disruptions only expose known owned roads and cut friendly units', () {
+    ArmySupplyMapView cut({
+      List<String> ids = const ['preview-commander'],
+      bool ownRoad = true,
+      bool visibleRoad = true,
+    }) => _mapSupply(
+      supply: _unavailableSupply(AonwArmySupplyStatus.cut),
+      city: const [],
+      visibleRoad: visibleRoad,
+      ownRoad: ownRoad,
+      blockades: const [_enemy],
+      disconnectedRoads: const [_road],
+      cutUnitIds: ids,
+    );
+    final view = cut();
+    expect(view.cutUnitIds, {'preview-commander'});
+    expect(view.disconnectedRoads, {(col: 1, row: 0)});
+    expect(() => view.cutUnitIds.clear(), throwsUnsupportedError);
+    expect(() => view.disconnectedRoads.clear(), throwsUnsupportedError);
+    for (final id in ['enemy', 'missing']) {
+      expect(() => cut(ids: ['preview-commander', id]), throwsFormatException);
+    }
+    expect(() => cut(ownRoad: false), throwsFormatException);
+    expect(() => cut(visibleRoad: false), throwsFormatException);
+  });
+
+  test('off-path blockers must be on an owned dispatch road', () {
+    ArmySupplyMapView gate(bool ownRoad) => _mapSupply(
+      supply: _unavailableSupply(AonwArmySupplyStatus.cut),
+      city: const [],
+      center: (col: 0, row: 0),
+      path: const [_origin],
+      blockades: const [_road],
+      pathBlockades: const [_road],
+      disconnectedRoads: const [],
+      cutUnitIds: const ['preview-commander'],
+      enemyTile: (col: 1, row: 0),
+      ownRoad: ownRoad,
+    );
+    final view = gate(true);
+    expect(view.pathBlockades, [(col: 1, row: 0)]);
+    expect(() => view.pathBlockades.clear(), throwsUnsupportedError);
+    expect(() => gate(false), throwsFormatException);
+  });
+
   test('verified endpoints remain known even with incomplete sight', () {
     final path = _mapSupply(city: const [], visibleEndpoints: false).path;
     expect(path.first, (col: 2, row: 0));
@@ -153,12 +198,16 @@ ArmySupplyMapView _mapSupply({
   List<AonwCoordinate> path = _path,
   List<AonwCoordinate> blockades = const [],
   List<AonwCoordinate> threatened = const [],
+  List<AonwCoordinate> disconnectedRoads = const [],
+  List<AonwCoordinate> pathBlockades = const [],
+  List<String> cutUnitIds = const [],
   List<MapHexCoordinate> discovered = const [],
   MapHexCoordinate center = (col: 2, row: 0),
   bool visibleEndpoints = true,
   bool visibleRoad = false,
   bool friendlyOccupant = false,
   bool visibleEnemy = true,
+  MapHexCoordinate enemyTile = (col: 1, row: 1),
   bool includeEnemy = true,
   bool ownRoad = true,
   bool ownCity = true,
@@ -170,7 +219,7 @@ ArmySupplyMapView _mapSupply({
   final visible = [
     if (visibleEndpoints) center,
     if (visibleEndpoints) (col: 0, row: 0),
-    if (visibleEnemy) (col: 1, row: 1),
+    if (visibleEnemy) enemyTile,
     if (visibleRoad) (col: 1, row: 0),
   ];
   final recipient = PlayerMapView(
@@ -189,14 +238,16 @@ ArmySupplyMapView _mapSupply({
     turnView: player.turnView,
     diplomacy: player.diplomacy,
     units: [
-      testVisibleUnit(),
+      testVisibleUnit(
+        needsArmySupply: supply?.status == AonwArmySupplyStatus.cut,
+      ),
       if (friendlyOccupant)
         testVisibleUnit(id: 'friendly', coordinate: (col: 1, row: 0)),
       if (includeEnemy)
         testVisibleUnit(
           id: 'enemy',
           ownerPlayerId: 'other',
-          coordinate: (col: 1, row: 1),
+          coordinate: enemyTile,
         ),
     ],
     cities: [
@@ -222,6 +273,9 @@ ArmySupplyMapView _mapSupply({
       path: path,
       blockades: blockades,
       threatened: threatened,
+      disconnectedRoads: disconnectedRoads,
+      pathBlockades: pathBlockades,
+      cutUnitIds: cutUnitIds,
       recovery: recovery,
     ),
   );

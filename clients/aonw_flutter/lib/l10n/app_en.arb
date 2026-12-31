@@ -1224,6 +1224,16 @@
       }
     }
   },
+  "supplyDisruptions": "Supply disruptions",
+  "supplyPathBlockades": "Blockades on this route",
+  "supplyDispatch": "Dispatch road",
+  "supplyOtherBlockades": "Other blockades",
+  "supplyCutUnits": "Cut-off units",
+  "supplyDisconnectedRoads": "Disconnected roads",
+  "supplyThreatenedRoads": "Threatened roads",
+  "supplyClearHint": "Clear the marked blockades to reopen this route, or move the unit back into supply.",
+  "supplyThreatHint": "These roads still deliver supplies. Guard them against nearby enemies.",
+  "supplyDetourHint": "Clear the blockade to reopen the road. A bypass can restore deliveries to cut-off units.",
   "supplyMapTitle": "Supply",
   "supplyMapShow": "Show supply on map",
   "supplyMapHide": "Hide supply on map",

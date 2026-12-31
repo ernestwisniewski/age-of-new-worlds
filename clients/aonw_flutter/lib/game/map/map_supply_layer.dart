@@ -18,7 +18,18 @@ import 'static_map_layers.dart';
 part 'map_supply_geometry.dart';
 part 'map_supply_markers.dart';
 
-enum _Ink { city, road, hatch, cityEdge, roadEdge, delivery, cut, recovery }
+enum _Ink {
+  city,
+  road,
+  hatch,
+  cityEdge,
+  roadEdge,
+  disconnected,
+  threatened,
+  delivery,
+  cut,
+  recovery,
+}
 
 /// Terrain and delivery are drawn below the order preview and units. Small
 /// status symbols stay above the artwork without receiving pointer events.
@@ -41,6 +52,8 @@ final class MapSupplyLayer extends Component with HasVisibility {
   final _cityEdge = _line(MapPalette.unitSuccess);
   final _roadEdge = _line(MapPalette.routeSecondary);
   final _hatch = _line(MapPalette.routeSecondary.withAlpha(154));
+  final _disconnected = _line(MapPalette.roadBlockade);
+  final _threatened = _line(MapPalette.unitWarning);
   final _shadow = _line(MapPalette.selectionBacking);
   final _delivery = _line(MapPalette.objectiveComplete);
   final _cut = _line(MapPalette.roadBlockade)..strokeCap = ui.StrokeCap.butt;
@@ -54,6 +67,14 @@ final class MapSupplyLayer extends Component with HasVisibility {
     (_Ink.roadEdge, _edgeBackdrop),
     (_Ink.cityEdge, _cityEdge),
     (_Ink.roadEdge, _roadEdge),
+    (
+      _Ink.disconnected,
+      ui.Paint()..color = MapPalette.roadBlockade.withAlpha(38),
+    ),
+    (_Ink.disconnected, _edgeBackdrop),
+    (_Ink.threatened, _edgeBackdrop),
+    (_Ink.disconnected, _disconnected),
+    (_Ink.threatened, _threatened),
     (_Ink.delivery, _shadow),
     (_Ink.cut, _cutShadow),
     (_Ink.delivery, _delivery),
@@ -128,6 +149,7 @@ final class MapSupplyLayer extends Component with HasVisibility {
     final zoom = canvas.getTransform()[0].abs();
     _hatch.strokeWidth = (1.2 / zoom).clamp(.35, 3);
     _cityEdge.strokeWidth = _roadEdge.strokeWidth = (1.7 / zoom).clamp(.65, 6);
+    _disconnected.strokeWidth = _threatened.strokeWidth = _cityEdge.strokeWidth;
     _edgeBackdrop.strokeWidth = _cityEdge.strokeWidth * 1.9;
     _delivery.strokeWidth = _cut.strokeWidth = (3.0 / zoom).clamp(.8, 8);
     _shadow.strokeWidth = _cutShadow.strokeWidth = _delivery.strokeWidth * 1.9;

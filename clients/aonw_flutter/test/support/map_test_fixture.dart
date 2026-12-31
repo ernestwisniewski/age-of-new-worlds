@@ -187,7 +187,7 @@ final class FakeGameSession
   @override
   final UnitActionSessionException? unitActionFailure;
   @override
-  final UnitActionOptionsView? unitActionOptionsResult;
+  UnitActionOptionsView? unitActionOptionsResult;
   final TurnCommandResultView? turnResult;
   final TurnSessionException? turnFailure;
   final UnitLogisticsOptionsView? logisticsOptions;

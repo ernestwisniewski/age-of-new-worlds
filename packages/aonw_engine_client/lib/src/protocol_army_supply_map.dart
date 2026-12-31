@@ -8,15 +8,25 @@ final class AonwArmySupplyMap {
     required List<AonwCoordinate> path,
     required List<AonwCoordinate> blockades,
     required List<AonwCoordinate> threatened,
+    List<String> cutUnitIds = const [],
+    List<AonwCoordinate> disconnectedRoads = const [],
+    List<AonwCoordinate> pathBlockades = const [],
     this.recovery,
   }) : city = List.unmodifiable(city),
        road = List.unmodifiable(road),
        path = List.unmodifiable(path),
        blockades = List.unmodifiable(blockades),
-       threatened = List.unmodifiable(threatened) {
+       threatened = List.unmodifiable(threatened),
+       cutUnitIds = List.unmodifiable(cutUnitIds),
+       disconnectedRoads = List.unmodifiable(disconnectedRoads),
+       pathBlockades = List.unmodifiable(pathBlockades) {
     _checkGroup([city, road]);
     _checkGroup([blockades, threatened]);
     _checkPath(path);
+    _checkGroup([disconnectedRoads, threatened]);
+    _checkGroup([pathBlockades]);
+    _checkCutUnits(cutUnitIds);
+    if (pathBlockades.isNotEmpty) _checkBlockades();
     if (recovery case final route?) _checkRecovery(route);
   }
 
@@ -28,6 +38,9 @@ final class AonwArmySupplyMap {
       'path',
       'blockades',
       'threatened',
+      if (value.containsKey('cutUnitIds')) 'cutUnitIds',
+      if (value.containsKey('disconnectedRoads')) 'disconnectedRoads',
+      if (value.containsKey('pathBlockades')) 'pathBlockades',
       if (value.containsKey('recovery')) 'recovery',
     }, 'army supply map');
     return AonwArmySupplyMap(
@@ -36,6 +49,19 @@ final class AonwArmySupplyMap {
       path: _layer(value['path']),
       blockades: _layer(value['blockades']),
       threatened: _layer(value['threatened']),
+      cutUnitIds: value.containsKey('cutUnitIds')
+          ? readList(
+              value['cutUnitIds'],
+              'cut units',
+              (id, _) => readString(id, 'cut unit id'),
+            )
+          : const [],
+      disconnectedRoads: value.containsKey('disconnectedRoads')
+          ? _layer(value['disconnectedRoads'])
+          : const [],
+      pathBlockades: value.containsKey('pathBlockades')
+          ? _layer(value['pathBlockades'])
+          : const [],
       recovery: value.containsKey('recovery')
           ? AonwArmySupplyRecovery.fromJson(value['recovery'])
           : null,
@@ -47,7 +73,55 @@ final class AonwArmySupplyMap {
   final List<AonwCoordinate> path;
   final List<AonwCoordinate> blockades;
   final List<AonwCoordinate> threatened;
+
+  /// All owned units without delivery because of a visible blockade.
+  final List<String> cutUnitIds;
+
+  /// Owned roads disconnected from their dispatch network.
+  final List<AonwCoordinate> disconnectedRoads;
+
+  /// Blockers of the selected route, including the dispatch road if needed.
+  final List<AonwCoordinate> pathBlockades;
   final AonwArmySupplyRecovery? recovery;
+
+  static void _checkCutUnits(List<String> ids) {
+    final seen = <String>{};
+    if (ids.length > 4096 ||
+        ids.any(
+          (id) =>
+              // Rust's Unicode White_Space excludes the byte order mark.
+              (id.trim().isEmpty && !id.contains('\uFEFF')) ||
+              utf8.encode(id).length > 128 ||
+              !seen.add(id),
+        )) {
+      throw const FormatException('Invalid AoNW cut unit identifiers.');
+    }
+  }
+
+  void _checkBlockades() {
+    if (path.isEmpty) {
+      throw const FormatException('AoNW supply blockade without a path.');
+    }
+    final visible = {for (final h in blockades) (h.col, h.row)};
+    if (!pathBlockades.every((h) => visible.contains((h.col, h.row)))) {
+      throw const FormatException('Unknown AoNW supply blockade.');
+    }
+    _checkBlockadeOrder();
+  }
+
+  void _checkBlockadeOrder() {
+    final order = {for (final (i, h) in path.indexed) (h.col, h.row): i};
+    var previous = -1;
+    for (final (index, hex) in pathBlockades.indexed) {
+      final step = order[(hex.col, hex.row)];
+      // Only a blocked dispatch road can lie beside the delivery path.
+      if (step == null && index == 0 && _adjacent(path.first, hex)) continue;
+      if (step == null || step <= previous) {
+        throw const FormatException('Invalid AoNW supply blockade order.');
+      }
+      previous = step;
+    }
+  }
 
   void _checkRecovery(AonwArmySupplyRecovery route) {
     final origin = route.path.first;
@@ -71,8 +145,19 @@ final class AonwArmySupplyMap {
     }
   }
 
-  /// Check that the selected source occurs at the declared delivery distance.
-  void validateSupply(AonwArmySupply supply) {
+  void _checkSelectedUnit(AonwArmySupply supply, String? unitId) {
+    final cut = supply.status == AonwArmySupplyStatus.cut;
+    if ((!cut && pathBlockades.isNotEmpty) ||
+        (unitId != null &&
+            cutUnitIds.isNotEmpty &&
+            cutUnitIds.contains(unitId) != cut)) {
+      throw const FormatException('Inconsistent AoNW supply disruption.');
+    }
+  }
+
+  /// Check the selected delivery source, route and roster against the report.
+  void validateSupply(AonwArmySupply supply, {String? unitId}) {
+    _checkSelectedUnit(supply, unitId);
     final source = supply.source;
     if (source == null) {
       if (supply.status != AonwArmySupplyStatus.cut && path.isNotEmpty) {

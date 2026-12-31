@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque, btree_map::Entry};
 
-use aonw_domain::{GameState, HexCoord, PlayerId, Unit};
+use aonw_domain::{GameState, HexCoord, PlayerId, Unit, UnitId};
 
 use super::{
     Anchors, ArmySupply, ArmySupplyResolver, ArmySupplyStatus, RoadNetwork, blockaded,
@@ -20,10 +20,16 @@ pub struct ArmySupplyMap {
     /// Dispatch city through the delivery point to the unit, including both ends.
     /// For an interrupted delivery, the route assumes visible blockades are lifted.
     pub path: Vec<HexCoord>,
-    /// Visible hostile units interrupting supply roads or the selected delivery.
+    /// Visible hostile units interrupting supply roads or owned deliveries.
     pub blockades: Vec<HexCoord>,
     /// Operational supply roads adjacent to visible hostile land combat units.
     pub threatened: Vec<HexCoord>,
+    /// Owned land combat units cut off by visible blockades, in ID order.
+    pub cut_unit_ids: Vec<UnitId>,
+    /// Known roads that would reconnect to a city if visible blockades were lifted.
+    pub disconnected_roads: Vec<HexCoord>,
+    /// Visible obstructions to the selected cut path, starting with any dispatch gate.
+    pub path_blockades: Vec<HexCoord>,
     /// A safe, executable return to supply, independent of the delivery path.
     pub recovery: Option<super::ArmySupplyRecovery>,
 }
@@ -57,7 +63,7 @@ impl ArmySupplyResolver<'_> {
             path,
             blockades: coverage.blockades.into_iter().collect(),
             threatened: coverage.threatened.into_iter().collect(),
-            recovery: None,
+            ..ArmySupplyMap::default()
         }
     }
 

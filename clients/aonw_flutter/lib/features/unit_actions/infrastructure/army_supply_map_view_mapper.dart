@@ -17,15 +17,27 @@ final class _ArmySupplyMapMapper {
     if (supply == null) {
       throw const FormatException('Supply map without selected unit supply.');
     }
-    projection.validateSupply(supply);
+    projection.validateSupply(supply, unitId: unit.id);
     final path = projection.path.map(_coordinate).toList();
     _checkPath(path, unit.coordinate);
+    final blockers = projection.pathBlockades.map(_blockade).toList();
+    // A city's only openable dispatch road may lie beside the direct path.
+    if (blockers.isNotEmpty &&
+        !path.contains(blockers.first) &&
+        !_ownRoad(blockers.first)) {
+      throw const FormatException('Unknown dispatch road.');
+    }
     return ArmySupplyMapView(
       city: projection.city.map(_known).toSet(),
       road: projection.road.map(_known).toSet(),
       path: path,
       blockades: projection.blockades.map(_blockade).toSet(),
       threatened: projection.threatened.map(_threatened).toSet(),
+      disconnectedRoads: projection.disconnectedRoads
+          .map(_disconnected)
+          .toSet(),
+      pathBlockades: blockers,
+      cutUnitIds: projection.cutUnitIds.map(_cutUnit).toSet(),
       recovery: _recovery(projection.recovery, unit.coordinate),
     );
   }
@@ -79,6 +91,25 @@ final class _ArmySupplyMapMapper {
       throw const FormatException(
         'Supply blockade without a visible opponent.',
       );
+    }
+    return hex;
+  }
+
+  String _cutUnit(String id) {
+    final unit = player.controlledUnitById(id);
+    if (unit == null ||
+        !unit.needsArmySupply ||
+        unit.hasArmySupply ||
+        !map.contains(unit.coordinate)) {
+      throw const FormatException('Invalid unit in supply disruption.');
+    }
+    return id;
+  }
+
+  MapHexCoordinate _disconnected(AonwCoordinate value) {
+    final hex = _known(value);
+    if (!_ownRoad(hex)) {
+      throw const FormatException('Invalid disconnected road.');
     }
     return hex;
   }

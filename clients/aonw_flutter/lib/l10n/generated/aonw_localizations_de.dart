@@ -4310,6 +4310,39 @@ class AonwLocalizationsDe extends AonwLocalizations {
   }
 
   @override
+  String get supplyDisruptions => 'Versorgungsstörungen';
+
+  @override
+  String get supplyPathBlockades => 'Blockaden auf dieser Route';
+
+  @override
+  String get supplyDispatch => 'Zufahrtsstraße der Stadt';
+
+  @override
+  String get supplyOtherBlockades => 'Weitere Blockaden';
+
+  @override
+  String get supplyCutUnits => 'Abgeschnittene Einheiten';
+
+  @override
+  String get supplyDisconnectedRoads => 'Abgetrennte Straßen';
+
+  @override
+  String get supplyThreatenedRoads => 'Gefährdete Straßen';
+
+  @override
+  String get supplyClearHint =>
+      'Hebe die markierten Blockaden auf, um die Route zu öffnen, oder ziehe die Einheit ins Versorgungsgebiet zurück.';
+
+  @override
+  String get supplyThreatHint =>
+      'Über diese Straßen kommt noch Nachschub. Schütze sie vor Feinden in der Nähe.';
+
+  @override
+  String get supplyDetourHint =>
+      'Hebe die Blockade auf, um die Straße zu öffnen. Eine Umgehung kann abgeschnittene Einheiten wieder versorgen.';
+
+  @override
   String get supplyMapTitle => 'Versorgung';
 
   @override

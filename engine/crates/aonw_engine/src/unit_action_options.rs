@@ -166,6 +166,7 @@ fn options(
         if blocked.is_none() && report.source.is_none() {
             overlay.recovery = overlay.find_recovery(state, context.with_world(state), unit);
         }
+        resolver.add_disruptions(unit, report, &mut overlay);
         overlay
     });
     UnitActionOptions {

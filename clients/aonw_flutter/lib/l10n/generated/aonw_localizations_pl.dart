@@ -4205,6 +4205,39 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String get supplyDisruptions => 'Przerwy w zaopatrzeniu';
+
+  @override
+  String get supplyPathBlockades => 'Blokady na trasie';
+
+  @override
+  String get supplyDispatch => 'Droga wyjazdowa z miasta';
+
+  @override
+  String get supplyOtherBlockades => 'Pozostałe blokady';
+
+  @override
+  String get supplyCutUnits => 'Odcięte jednostki';
+
+  @override
+  String get supplyDisconnectedRoads => 'Odcięte drogi';
+
+  @override
+  String get supplyThreatenedRoads => 'Zagrożone drogi';
+
+  @override
+  String get supplyClearHint =>
+      'Usuń zaznaczone blokady, by przywrócić dostawy tą trasą, lub wycofaj jednostkę w zasięg zaopatrzenia.';
+
+  @override
+  String get supplyThreatHint =>
+      'Tymi drogami wciąż dociera zaopatrzenie. Chroń je przed pobliskimi wrogami.';
+
+  @override
+  String get supplyDetourHint =>
+      'Usuń blokadę, by otworzyć drogę. Objazd może przywrócić dostawy do odciętych jednostek.';
+
+  @override
   String get supplyMapTitle => 'Zaopatrzenie';
 
   @override

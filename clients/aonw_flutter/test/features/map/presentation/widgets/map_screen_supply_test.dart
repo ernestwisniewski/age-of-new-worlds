@@ -1,5 +1,6 @@
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
+import 'package:aonw_flutter/features/map/presentation/widgets/map_supply_disruptions.dart';
 import 'package:aonw_flutter/features/map/read_model/movement_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
@@ -11,9 +12,12 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../support/localized_test_app.dart';
 import '../../../../support/map_test_fixture.dart';
 
+part 'map_screen_supply_disruption_cases.dart';
+
 const _unitId = 'warrior';
 
 void main() {
+  _disruptionTests();
   _recoveryPreviewTests();
   testWidgets('the supply toggle affects only the current map selection', (
     tester,

@@ -4313,6 +4313,39 @@ class AonwLocalizationsFr extends AonwLocalizations {
   }
 
   @override
+  String get supplyDisruptions => 'Ruptures de ravitaillement';
+
+  @override
+  String get supplyPathBlockades => 'Blocus sur cet itinéraire';
+
+  @override
+  String get supplyDispatch => 'Sortie de la ville';
+
+  @override
+  String get supplyOtherBlockades => 'Autres blocus';
+
+  @override
+  String get supplyCutUnits => 'Unités isolées';
+
+  @override
+  String get supplyDisconnectedRoads => 'Routes coupées';
+
+  @override
+  String get supplyThreatenedRoads => 'Routes menacées';
+
+  @override
+  String get supplyClearHint =>
+      'Levez les blocus indiqués pour rouvrir cet itinéraire ou repliez l’unité dans une zone ravitaillée.';
+
+  @override
+  String get supplyThreatHint =>
+      'Ces routes acheminent encore du ravitaillement. Protégez-les des ennemis proches.';
+
+  @override
+  String get supplyDetourHint =>
+      'Levez le blocus pour rouvrir la route. Une déviation peut rétablir le ravitaillement des unités isolées.';
+
+  @override
   String get supplyMapTitle => 'Ravitaillement';
 
   @override

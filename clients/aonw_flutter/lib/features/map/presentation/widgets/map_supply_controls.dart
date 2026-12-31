@@ -9,6 +9,7 @@ import '../../application/map_interaction_state.dart';
 import '../../read_model/player_map_view.dart';
 import '../map_palette.dart';
 import '../map_supply.dart';
+import 'map_supply_disruptions.dart';
 
 /// The toolbar and the unit sheet operate on the same local map preference.
 final class MapSupplyControls extends InheritedWidget {
@@ -17,6 +18,7 @@ final class MapSupplyControls extends InheritedWidget {
     required this.onToggle,
     this.recovery,
     this.onRecover,
+    this.onLocate,
     required super.child,
     super.key,
   });
@@ -25,6 +27,7 @@ final class MapSupplyControls extends InheritedWidget {
   final VoidCallback? onToggle;
   final ArmySupplyRecoveryView? recovery;
   final VoidCallback? onRecover;
+  final SupplyLocationCallback? onLocate;
 
   static MapSupplyControls? maybeOf(BuildContext context) {
     final controls = context
@@ -40,7 +43,8 @@ final class MapSupplyControls extends InheritedWidget {
       showing != oldWidget.showing ||
       onToggle != oldWidget.onToggle ||
       recovery != oldWidget.recovery ||
-      onRecover != oldWidget.onRecover;
+      onRecover != oldWidget.onRecover ||
+      onLocate != oldWidget.onLocate;
 }
 
 /// Only a preview or an explicitly enabled layer takes space over the map.
@@ -66,40 +70,59 @@ final class MapSupplyLegend extends StatelessWidget {
     }
     final status = interaction.actionDeck!.options!.supply!.status;
     final destination = target == null ? null : supplyAt(map, player, target);
-    final l10n = context.aonwL10n;
     final placement = _placement(context);
+    final locate = controls.onLocate;
+    final report = destination == null && locate != null && map.hasDisruptions;
     return Positioned(
       left: placement.left,
       right: placement.right,
       top: placement.top,
-      child: IgnorePointer(
-        child: Center(
-          child: AonwHudSurface(
-            key: const ValueKey('map-supply-legend'),
-            maxWidth: 480,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            liveRegion: destination != null,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 4,
-              children: [
-                if (destination != null)
-                  _preview(context, controls, status, destination)
-                else ...[
-                  Text(
-                    l10n.unitSupplyStatus(status.name),
-                    textAlign: TextAlign.center,
-                    style: AonwTextStyles.bodyStrong.copyWith(fontSize: 13),
-                  ),
-                  _symbols(context, map),
-                ],
-              ],
-            ),
-          ),
-        ),
+      child: Center(
+        child: report
+            ? MapSupplyDisruptions(
+                key: ValueKey((player, map, interaction.selectedUnitId)),
+                player: player,
+                map: map,
+                status: status,
+                symbols: _symbols(context, map),
+                onLocate: locate,
+                onRecover: controls.onRecover,
+              )
+            : _legend(context, controls, map, status, destination),
       ),
     );
   }
+
+  Widget _legend(
+    BuildContext context,
+    MapSupplyControls controls,
+    ArmySupplyMapView map,
+    ArmySupplyStatusView status,
+    SupplyCoverage? destination,
+  ) => IgnorePointer(
+    child: AonwHudSurface(
+      key: const ValueKey('map-supply-legend'),
+      maxWidth: 480,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      liveRegion: destination != null,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          if (destination != null)
+            _preview(context, controls, status, destination)
+          else ...[
+            Text(
+              context.aonwL10n.unitSupplyStatus(status.name),
+              textAlign: TextAlign.center,
+              style: AonwTextStyles.bodyStrong.copyWith(fontSize: 13),
+            ),
+            _symbols(context, map),
+          ],
+        ],
+      ),
+    ),
+  );
 
   // Keep the map center clear in landscape by sharing the row with the
   // side actions whenever it has room. Reserve the opposite player badge.

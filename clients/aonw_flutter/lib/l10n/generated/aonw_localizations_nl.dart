@@ -4289,6 +4289,39 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String get supplyDisruptions => 'Verstoorde bevoorrading';
+
+  @override
+  String get supplyPathBlockades => 'Blokkades op deze route';
+
+  @override
+  String get supplyDispatch => 'Uitvalsweg van de stad';
+
+  @override
+  String get supplyOtherBlockades => 'Overige blokkades';
+
+  @override
+  String get supplyCutUnits => 'Afgesneden eenheden';
+
+  @override
+  String get supplyDisconnectedRoads => 'Afgesneden wegen';
+
+  @override
+  String get supplyThreatenedRoads => 'Bedreigde wegen';
+
+  @override
+  String get supplyClearHint =>
+      'Hef de gemarkeerde blokkades op om deze route te herstellen of trek de eenheid terug naar bevoorraad gebied.';
+
+  @override
+  String get supplyThreatHint =>
+      'Via deze wegen komen nog voorraden binnen. Bescherm ze tegen vijanden in de buurt.';
+
+  @override
+  String get supplyDetourHint =>
+      'Hef de blokkade op om de weg te heropenen. Een omleiding kan afgesneden eenheden weer bevoorraden.';
+
+  @override
   String get supplyMapTitle => 'Bevoorrading';
 
   @override

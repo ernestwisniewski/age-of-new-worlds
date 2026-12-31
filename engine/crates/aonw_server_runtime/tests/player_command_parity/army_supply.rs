@@ -11,6 +11,9 @@ use aonw_server_runtime::query_player_dto;
 
 use super::*;
 
+#[path = "supply_disruptions.rs"]
+mod supply_disruptions;
+
 fn garrison(
     first: TransportCondition,
     second: TransportCondition,
@@ -62,13 +65,10 @@ fn garrison(
     }
 }
 
-fn verify_private_report(
+fn query_private_report(
     fixture: &support::Fixture,
     local: &mut LocalRuntime,
-    status: ArmySupplyStatusDto,
-    recovery: u32,
-    can_return: bool,
-) {
+) -> ClientQueryResultDto {
     let query = ClientQueryDto::UnitActionOptions {
         expected_revision: 7,
         unit_id: "guard".into(),
@@ -112,11 +112,21 @@ fn verify_private_report(
         panic!("wrong response")
     };
     assert_eq!(*result, local_result);
+    local_result
+}
+
+fn verify_private_report(
+    fixture: &support::Fixture,
+    local: &mut LocalRuntime,
+    status: ArmySupplyStatusDto,
+    recovery: u32,
+    can_return: bool,
+) {
     let ClientQueryResultDto::UnitActionOptions {
         supply: Some(report),
         supply_map: Some(layer),
         ..
-    } = *result
+    } = query_private_report(fixture, local)
     else {
         panic!("missing army supply")
     };

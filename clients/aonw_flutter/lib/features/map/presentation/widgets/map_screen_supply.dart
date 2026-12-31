@@ -61,6 +61,7 @@ extension _MapScreenSupply on _MapScreenState {
     final recovery = ready.interaction.supplyRecoveryFor(ready.recipient);
     return MapSupplyControls(
       recovery: recovery,
+      onLocate: (hex, unitId) => _locateSupply(ready, hex, unitId),
       onRecover: recovery != null && _canRequestReturn(ready)
           ? () => _previewReturn(ready)
           : null,
@@ -68,6 +69,57 @@ extension _MapScreenSupply on _MapScreenState {
       onToggle: () => _toggleSupply(scope),
       child: child,
     );
+  }
+
+  // Moving the camera is not a map tap. Only an explicit unit row changes
+  // selection, and only that action carries the layer to a different unit.
+  void _locateSupply(
+    GameSessionReady expected,
+    MapHexCoordinate hex,
+    String? unitId,
+  ) {
+    final ready = _readyForReturn(expected);
+    if (ready == null ||
+        ready.interaction.route != null ||
+        _supplySelection != _supplyScope ||
+        ready.inspection != null) {
+      return;
+    }
+    final player = ready.recipient;
+    final map = selectedSupplyMap(ready.interaction, player);
+    if (map == null ||
+        player.fog.visibilityAt(hex) == MapFogVisibilityView.hidden) {
+      return;
+    }
+    if (unitId != null &&
+        (!map.cutUnitIds.contains(unitId) ||
+            !_selectCutUnit(ready, unitId, hex))) {
+      return;
+    }
+    _flameGame.mapCamera.centerOnHex(hex);
+  }
+
+  bool _selectCutUnit(
+    GameSessionReady ready,
+    String unitId,
+    MapHexCoordinate hex,
+  ) {
+    final player = ready.recipient;
+    if (player.controlledUnitById(unitId)?.coordinate != hex ||
+        player.fog.visibilityAt(hex) != MapFogVisibilityView.visible) {
+      return false;
+    }
+    if (ready.interaction.selectedUnitId == unitId) return true;
+    widget.controller.selectUnit(unitId, expectedCoordinate: hex);
+    final next = widget.controller.state;
+    if (next is! GameSessionReady ||
+        !identical(next.recipient, player) ||
+        next.interaction.selectedUnitId != unitId) {
+      return false;
+    }
+    _updateSupply(() => _supplySelection = _supplyScope);
+    _synchronizeFlameScene();
+    return true;
   }
 
   GameSessionReady? _readyForReturn(GameSessionReady expected) {

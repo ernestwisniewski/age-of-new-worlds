@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:aonw_engine_client/src/protocol_activity_timeline.dart';
 import 'package:aonw_engine_client/src/protocol_activity_values.dart';
 import 'package:aonw_engine_client/src/protocol_city_view.dart';

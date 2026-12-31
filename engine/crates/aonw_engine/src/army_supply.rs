@@ -1,5 +1,6 @@
 //! Local army supply derived from the owner's knowledge at a single revision.
 
+mod disruptions;
 mod overlay;
 mod recovery;
 pub use overlay::ArmySupplyMap;

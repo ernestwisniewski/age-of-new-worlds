@@ -50,6 +50,109 @@ void _armySupplyMapCases() {
     expect(parse({...coverage, 'path': <Object?>[]}, facts: cut).path, isEmpty);
   });
 
+  const dispatch = {'col': 2, 'row': 1};
+  const far = {'col': 5, 'row': 1};
+  const disruption = <String, Object?>{
+    'path': [a, b, c],
+    'road': <Object?>[],
+    'city': <Object?>[],
+    'blockades': [dispatch, b, far],
+    'threatened': <Object?>[],
+    'cutUnitIds': ['unit-0', 'unit-1'],
+    'disconnectedRoads': [dispatch, far],
+    'pathBlockades': [dispatch, b],
+  };
+  test('retains the blocked dispatch separate from other network cuts', () {
+    final map = parse(disruption, facts: cut);
+    expect(map.cutUnitIds, ['unit-0', 'unit-1']);
+    expect(map.pathBlockades.map((h) => h.col), [2, 1]);
+    expect(map.disconnectedRoads.map((h) => h.col), [2, 5]);
+    expect(() => map.cutUnitIds.clear(), throwsUnsupportedError);
+    expect(() => map.pathBlockades.clear(), throwsUnsupportedError);
+    expect(() => map.disconnectedRoads.clear(), throwsUnsupportedError);
+    expect(parse(coverage).cutUnitIds, isEmpty);
+    final open = parse({
+      ...coverage,
+      'blockades': [far],
+      'cutUnitIds': ['unit-1'],
+      'disconnectedRoads': [far],
+    });
+    expect(open.pathBlockades, isEmpty);
+    expect(open.cutUnitIds, ['unit-1']);
+    final opaque = parse({
+      ...coverage,
+      'cutUnitIds': ['\uFEFF'],
+    });
+    expect(opaque.cutUnitIds.single, '\uFEFF');
+  });
+
+  test('rejects invalid disruptions or a mismatched selection', () {
+    for (final fields in <Map<String, Object?>>[
+      {'cutUnitIds': null},
+      {
+        'cutUnitIds': [' '],
+      },
+      {
+        'cutUnitIds': ['unit-0', 'ą' * 65],
+      },
+      {
+        'cutUnitIds': ['unit-0', 'unit-0'],
+      },
+      {
+        'cutUnitIds': ['unit-1'],
+      },
+      {
+        'cutUnitIds': [1],
+      },
+      {'pathBlockades': null},
+      {
+        'pathBlockades': [dispatch, dispatch],
+      },
+      {
+        'pathBlockades': [b, dispatch],
+      },
+      {
+        'pathBlockades': [c],
+      },
+      {
+        'pathBlockades': [far],
+      },
+      {'path': <Object?>[]},
+      {'disconnectedRoads': null},
+      {
+        'disconnectedRoads': [far, far],
+      },
+      {
+        'disconnectedRoads': [
+          {'col': -1, 'row': 0},
+        ],
+      },
+      {
+        'disconnectedRoads': [a],
+        'threatened': [a],
+      },
+    ]) {
+      expect(
+        () => parse({...disruption, ...fields}, facts: cut),
+        throwsFormatException,
+      );
+    }
+    expect(
+      () => parse({
+        ...disruption,
+        'cutUnitIds': ['unit-1'],
+      }),
+      throwsFormatException,
+    );
+    expect(
+      () => parse({
+        ...coverage,
+        'cutUnitIds': ['unit-0'],
+      }),
+      throwsFormatException,
+    );
+  });
+
   const route = <String, Object?>{
     'path': [c, b, a],
     'estimatedTurns': 2,

@@ -78,6 +78,13 @@ pub fn encode_unit_action_options(
                 path: coordinates(&overlay.path),
                 blockades: coordinates(&overlay.blockades),
                 threatened: coordinates(&overlay.threatened),
+                cut_unit_ids: overlay
+                    .cut_unit_ids
+                    .iter()
+                    .map(|id| id.as_str().to_owned())
+                    .collect(),
+                disconnected_roads: coordinates(&overlay.disconnected_roads),
+                path_blockades: coordinates(&overlay.path_blockades),
                 recovery: overlay.recovery.as_ref().map(|plan| ArmySupplyRecoveryDto {
                     path: coordinates(&plan.path),
                     estimated_turns: plan.estimated_turns,
