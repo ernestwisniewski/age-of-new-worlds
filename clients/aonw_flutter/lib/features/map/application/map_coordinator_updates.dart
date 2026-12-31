@@ -90,11 +90,13 @@ extension _MapCoordinatorUpdates on MapCoordinator {
           !identical(current.interaction.worker, worker)) {
         return;
       }
-      _workers.load(
-        unitId: worker.unitId,
-        readState: () => _state,
-        publish: _setState,
-        isDisposed: () => _disposed,
+      unawaited(
+        _workers.load(
+          unitId: worker.unitId,
+          readState: () => _state,
+          publish: _setState,
+          isDisposed: () => _disposed,
+        ),
       );
     });
   }

@@ -104,7 +104,7 @@ final class WorkerPanel extends StatelessWidget {
     Text('${copy.text(WorkerText.buildCharges)}: ${unit.workerBuildCharges}'),
     if (state.options?.activeRoadCity case final name?)
       Text(
-        context.aonwL10n.workerRoadActive(name),
+        copy.activeRoadTarget(name, unit.workerJob),
         key: const ValueKey('worker-road-active'),
         style: AonwTextStyles.bodyStrong,
       ),

@@ -461,9 +461,14 @@ fn decode_worker_command(
             expected_revision,
             unit_id,
             destination,
+            bypass,
         } => Ok(ReplayRuntimeCommand::BuildRoad(
             decode_worker_unit(*expected_revision, unit_id)?,
-            destination.as_deref().map(decode_city).transpose()?,
+            crate::command_dispatch::RoadDestination::decode(
+                destination.as_deref().map(decode_city).transpose()?,
+                *bypass,
+            )
+            .map_err(|_| PersistenceError::InvalidRoadBypass)?,
         )),
         ReplayCommandDto::AutomateWorker {
             expected_revision,

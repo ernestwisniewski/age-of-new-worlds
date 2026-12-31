@@ -3961,6 +3961,84 @@ abstract class AonwLocalizations {
   /// **'Supply restored · {count}'**
   String unitSupplyRestored(int count);
 
+  /// No description provided for @workerBypassPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan bypass'**
+  String get workerBypassPlan;
+
+  /// No description provided for @workerRoadRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan road'**
+  String get workerRoadRoutes;
+
+  /// No description provided for @workerBypassTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Bypass ({col}, {row}) · {city}'**
+  String workerBypassTarget(String city, int col, int row);
+
+  /// No description provided for @workerBypassRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Units resupplied · {count}'**
+  String workerBypassRestored(int count);
+
+  /// No description provided for @workerBypassActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Bypass construction'**
+  String get workerBypassActive;
+
+  /// No description provided for @workerBypassConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Build bypass'**
+  String get workerBypassConfirm;
+
+  /// No description provided for @workerBypassSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'The forecast assumes units and blockades stay in place. The worker stops if the route becomes unsafe. Supply is shown before the map limit.'**
+  String get workerBypassSafety;
+
+  /// No description provided for @supplyBypassFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a bypass'**
+  String get supplyBypassFind;
+
+  /// No description provided for @supplyBypassMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Check more workers'**
+  String get supplyBypassMore;
+
+  /// No description provided for @supplyBypassWorkers.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a worker to preview the route'**
+  String get supplyBypassWorkers;
+
+  /// No description provided for @supplyBypassUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No safe bypass found. Scout around the blockade and position a worker near a connected road.'**
+  String get supplyBypassUnavailable;
+
+  /// No description provided for @supplyBypassChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify the bypass. Check the network and try again.'**
+  String get supplyBypassChanged;
+
+  /// No description provided for @supplyBypassNoWorkers.
+  ///
+  /// In en, this message translates to:
+  /// **'No free worker with movement left this turn.'**
+  String get supplyBypassNoWorkers;
+
   /// No description provided for @supplyDisruptions.
   ///
   /// In en, this message translates to:

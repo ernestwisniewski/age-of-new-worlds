@@ -316,13 +316,17 @@ pub enum ClientCommandDto {
         expected_revision: u64,
         unit_id: String,
     },
-    /// Starts a single road or confirms a preview to an owned city.
+    /// Starts a single road or confirms a city or supply bypass preview.
+    #[serde(deserialize_with = "road_order")]
     BuildRoad {
         expected_revision: u64,
         unit_id: String,
         /// Omit for a single segment. The engine resolves the route at this revision.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         destination: Option<String>,
+        /// Final construction site of a bypass, paired with its anchor city.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        bypass: Option<CoordinateDto>,
     },
     /// Starts or continues deterministic worker automation.
     AutomateWorker {
@@ -430,6 +434,41 @@ pub enum ClientCommandDto {
         /// Revision observed by the client.
         expected_revision: u64,
     },
+}
+
+// Commands enter through client, server and replay documents. Reject an orphan
+// bypass at their shared boundary before any adapter can treat it as a single road.
+type RoadOrder = (u64, String, Option<String>, Option<CoordinateDto>);
+
+fn road_order<'de, D: serde::Deserializer<'de>>(input: D) -> Result<RoadOrder, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase", deny_unknown_fields)]
+    struct Order {
+        expected_revision: u64,
+        unit_id: String,
+        #[serde(default, deserialize_with = "city_when_present")]
+        destination: Option<String>,
+        #[serde(default, deserialize_with = "CoordinateDto::bypass_when_present")]
+        bypass: Option<CoordinateDto>,
+    }
+    fn city_when_present<'de, D: serde::Deserializer<'de>>(
+        input: D,
+    ) -> Result<Option<String>, D::Error> {
+        String::deserialize(input).map(Some)
+    }
+
+    let order = Order::deserialize(input)?;
+    if order.bypass.is_some() && order.destination.is_none() {
+        return Err(serde::de::Error::custom(
+            "road bypass requires a destination",
+        ));
+    }
+    Ok((
+        order.expected_revision,
+        order.unit_id,
+        order.destination,
+        order.bypass,
+    ))
 }
 
 mod query;

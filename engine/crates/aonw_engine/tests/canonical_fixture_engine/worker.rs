@@ -91,12 +91,14 @@ pub(super) fn apply(
             expected_revision,
             unit_id,
             destination,
+            bypass,
         } => apply_road(
             state,
             context,
             *expected_revision,
             unit_id,
             destination.as_deref(),
+            *bypass,
         ),
         ReplayCommandDto::AutomateWorker {
             expected_revision,
@@ -132,15 +134,23 @@ fn apply_road(
     expected_revision: u64,
     unit_id: &str,
     destination: Option<&str>,
+    bypass: Option<aonw_contracts::CoordinateDto>,
 ) -> Result<aonw_engine::DomainTransition, ExecutionError> {
     let unit = UnitId::new(unit_id).map_err(display_error)?;
     let city = destination
         .map(aonw_domain::CityId::new)
         .transpose()
         .map_err(display_error)?;
-    let command = match &city {
-        Some(city) => BuildRoadCommand::to_city(expected_revision, &unit, city),
-        None => BuildRoadCommand::new(expected_revision, &unit),
+    let command = match (&city, bypass) {
+        (Some(city), Some(hex)) => BuildRoadCommand::bypass(
+            expected_revision,
+            &unit,
+            city,
+            aonw_domain::HexCoord::new(hex.col, hex.row),
+        ),
+        (Some(city), None) => BuildRoadCommand::to_city(expected_revision, &unit, city),
+        (None, None) => BuildRoadCommand::new(expected_revision, &unit),
+        (None, Some(_)) => return Err(display_error("bypass requires a city anchor")),
     };
     GameEngine::apply_player_owned(state, context, PlayerCommand::BuildRoad(command))
         .map_err(display_error)

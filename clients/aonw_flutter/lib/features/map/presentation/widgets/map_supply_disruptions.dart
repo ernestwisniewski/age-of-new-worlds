@@ -8,11 +8,15 @@ import '../../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../../design_system/widgets/aonw_modal_surface.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../unit_actions/read_model/unit_action_options_view.dart';
+import '../../../workers/read_model/worker_view.dart';
+import '../../application/map_coordinator.dart'
+    show SupplyBypassChoice, SupplyBypassResult;
 import '../../read_model/map_view.dart';
 import '../../read_model/player_map_view.dart';
 import '../map_palette.dart';
 import '../map_supply.dart';
 
+part 'map_supply_bypass.dart';
 part 'map_supply_report.dart';
 
 typedef SupplyLocationCallback =
@@ -28,6 +32,7 @@ final class MapSupplyDisruptions extends StatefulWidget {
     required this.symbols,
     required this.onLocate,
     required this.onRecover,
+    this.bypass,
     super.key,
   });
 
@@ -37,6 +42,7 @@ final class MapSupplyDisruptions extends StatefulWidget {
   final Widget symbols;
   final SupplyLocationCallback onLocate;
   final VoidCallback? onRecover;
+  final SupplyBypassCallbacks? bypass;
 
   String title(AonwLocalizations l10n) =>
       map.blockades.isEmpty &&

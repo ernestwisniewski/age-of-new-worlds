@@ -40,6 +40,7 @@ pub struct BuildRoadCommand<'command> {
     expected_revision: u64,
     unit_id: &'command UnitId,
     destination: Option<&'command CityId>,
+    bypass: Option<HexCoord>,
 }
 
 impl<'command> BuildRoadCommand<'command> {
@@ -50,6 +51,7 @@ impl<'command> BuildRoadCommand<'command> {
             expected_revision,
             unit_id,
             destination: None,
+            bypass: None,
         }
     }
 
@@ -64,7 +66,30 @@ impl<'command> BuildRoadCommand<'command> {
             expected_revision,
             unit_id,
             destination: Some(destination),
+            bypass: None,
         }
+    }
+
+    /// Confirm a proposed supply bypass by dispatch city and last build site.
+    #[must_use]
+    pub const fn bypass(
+        expected_revision: u64,
+        unit_id: &'command UnitId,
+        destination: &'command CityId,
+        bypass: HexCoord,
+    ) -> Self {
+        Self {
+            expected_revision,
+            unit_id,
+            destination: Some(destination),
+            bypass: Some(bypass),
+        }
+    }
+
+    /// The terminal build site for an explicit bypass only.
+    #[must_use]
+    pub const fn bypass_target(self) -> Option<HexCoord> {
+        self.bypass
     }
 
     /// Return the target city, if planning multiple segments.

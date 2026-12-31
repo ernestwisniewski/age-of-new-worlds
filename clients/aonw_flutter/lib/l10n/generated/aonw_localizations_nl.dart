@@ -4289,6 +4289,53 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String get workerBypassPlan => 'Omweg plannen';
+
+  @override
+  String get workerRoadRoutes => 'Weg plannen';
+
+  @override
+  String workerBypassTarget(String city, int col, int row) {
+    return 'Omweg ($col, $row) · $city';
+  }
+
+  @override
+  String workerBypassRestored(int count) {
+    return 'Opnieuw bevoorraad · $count eenheden';
+  }
+
+  @override
+  String get workerBypassActive => 'Aanleg van omweg';
+
+  @override
+  String get workerBypassConfirm => 'Omweg aanleggen';
+
+  @override
+  String get workerBypassSafety =>
+      'De prognose gaat ervan uit dat eenheden en blokkades op hun plaats blijven. De arbeider stopt als de route onveilig wordt. De bevoorrading wordt getoond voordat de kaartlimiet wordt toegepast.';
+
+  @override
+  String get supplyBypassFind => 'Omweg zoeken';
+
+  @override
+  String get supplyBypassMore => 'Meer arbeiders controleren';
+
+  @override
+  String get supplyBypassWorkers => 'Kies een arbeider om de route te bekijken';
+
+  @override
+  String get supplyBypassUnavailable =>
+      'Geen veilige omweg gevonden. Verken de omgeving van de blokkade en zet een arbeider bij een aangesloten weg.';
+
+  @override
+  String get supplyBypassChanged =>
+      'De omweg kon niet worden gecontroleerd. Controleer het wegennet en probeer het opnieuw.';
+
+  @override
+  String get supplyBypassNoWorkers =>
+      'Geen vrije arbeider met resterende bewegingspunten deze beurt.';
+
+  @override
   String get supplyDisruptions => 'Verstoorde bevoorrading';
 
   @override

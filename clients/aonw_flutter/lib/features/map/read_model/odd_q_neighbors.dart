@@ -25,3 +25,10 @@ const _oddNeighborOffsets = <(int, int)>[
   (-1, 0),
   (0, -1),
 ];
+
+/// Hex distance after converting odd-q offsets to axial coordinates.
+int oddQDistance(MapHexCoordinate from, MapHexCoordinate to) {
+  final dq = to.col - from.col;
+  final dr = (to.row - to.col ~/ 2) - (from.row - from.col ~/ 2);
+  return (dq.abs() + dr.abs() + (dq + dr).abs()) ~/ 2;
+}

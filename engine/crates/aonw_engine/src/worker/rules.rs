@@ -135,7 +135,13 @@ pub(crate) fn apply_build_road(
     validate_revision(state, command.expected_revision())?;
     let unit = controlled_worker(state, context, command.unit_id())?;
     if let Some(destination) = command.destination() {
-        return super::road_execution::begin(state, context, unit, destination);
+        return super::road_execution::begin(
+            state,
+            context,
+            unit,
+            destination,
+            command.bypass_target(),
+        );
     }
     let turns = validate_road(state, context, unit, unit.position(), true)?;
     let job = WorkerJob::RoadConstruction {
@@ -210,7 +216,7 @@ pub(crate) fn query_options(
         road,
         automation,
     )
-    .with_road_plans(super::road_planning::road_plans(state, context, unit)))
+    .with_road_plans(super::road_planning::options(state, context, unit)))
 }
 
 pub(super) fn start_improvement(

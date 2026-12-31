@@ -17,6 +17,37 @@ void main() {
     );
   });
 
+  test(
+    'a bypass sends the anchor and endpoint, never the client path or benefits',
+    () {
+      const target = AonwCoordinate(col: 1, row: 3);
+      AonwClientRequest request(String? city) => AonwWorkerRequest.buildRoad(
+        expectedRevision: 8,
+        unitId: 'w1',
+        destination: city,
+        bypass: target,
+      );
+      expect(
+        _request(request('east')),
+        _command('buildRoad', 8, 'w1', {
+          'destination': 'east',
+          'bypass': {'col': 1, 'row': 3},
+        }),
+      );
+      expect(() => request(null), throwsArgumentError);
+      expect(() => request(''), throwsArgumentError);
+      expect(
+        () => AonwWorkerRequest.buildRoad(
+          expectedRevision: 8,
+          unitId: 'w1',
+          destination: 'east',
+          bypass: const AonwCoordinate(col: -1, row: 3),
+        ),
+        throwsArgumentError,
+      );
+    },
+  );
+
   test('serializes every current worker query and command exactly', () {
     expect(
       _request(AonwWorkerRequest.options(expectedRevision: 8, unitId: 'w1')),
@@ -161,11 +192,32 @@ void main() {
           });
       final result = read([plan]).roadPlans.single;
       expect(result.destination, 'east');
+      expect(result.bypass, isNull);
+      expect(result.restoredUnits, 0);
       expect((result.turns, result.gold, result.supply), (5, 2, 2));
       expect(result.path, hasLength(2));
       expect(result.buildHexes.single.col, 2);
       expect(() => result.path.clear(), throwsUnsupportedError);
       expect(() => read([plan, plan]), throwsFormatException);
+      const bypass = {...plan, 'bypass': end, 'restoredUnits': 0};
+      Map<String, Object?> detour(int col, int row) {
+        final target = {'col': col, 'row': row};
+        return {
+          ...plan,
+          'path': [start, target],
+          'buildHexes': [target],
+          'bypass': target,
+          'restoredUnits': 2,
+        };
+      }
+
+      final routes = [plan, bypass, detour(1, 3), detour(1, 1)];
+      final choices = read(routes).roadPlans;
+      expect(choices[1].restoredUnits, 0);
+      expect(choices.last.restoredUnits, 2);
+      expect(choices.last.bypass?.row, 1);
+      expect(() => read([...routes, bypass]), throwsFormatException);
+      expect(() => read([...routes, detour(0, 2)]), throwsFormatException);
       for (final invalid in [
         {
           ...plan,
@@ -183,6 +235,18 @@ void main() {
         {...plan, 'turns': 0},
         {...plan, 'gold': -1},
         {...plan, 'other': true},
+        {...plan, 'restoredUnits': 2},
+        {...plan, 'bypass': end},
+        {...bypass, 'bypass': null},
+        {...bypass, 'bypass': start},
+        {
+          ...bypass,
+          'buildHexes': [start],
+        },
+        {...bypass, 'restoredUnits': -1},
+        {...bypass, 'restoredUnits': 4097},
+        detour(-1, 0),
+        detour(0, 0x80000000),
       ]) {
         expect(() => read([invalid]), throwsFormatException);
       }
@@ -210,8 +274,24 @@ void main() {
             as AonwRoadConstructionJobView;
     expect(active.destination, 'east');
     expect(active.path.single.row, 2);
+    expect(active.bypass, isNull);
+    const detour = {
+      ...job,
+      'destination': 'east',
+      'path': [hex],
+      'bypass': hex,
+    };
+    final bypass =
+        AonwWorkerJobView.fromJson(detour) as AonwRoadConstructionJobView;
+    expect(bypass.bypass?.row, 2);
     for (final invalid in [
       {...job, 'destination': 'east'},
+      {...job, 'bypass': hex},
+      {...detour, 'bypass': null},
+      {
+        ...detour,
+        'bypass': {'col': 1, 'row': 2},
+      },
       {
         ...job,
         'path': [hex],

@@ -251,6 +251,8 @@ pub fn encode_worker_options(stamp: SessionStamp, options: &WorkerOptions) -> Cl
             .iter()
             .map(|plan| aonw_contracts::client::RoadPlanDto {
                 destination: plan.destination.as_str().to_owned(),
+                bypass: plan.bypass.map(coordinate),
+                restored_units: plan.bypass.map(|_| plan.restored_units),
                 path: plan.path.iter().copied().map(coordinate).collect(),
                 build_hexes: plan.build_hexes.iter().copied().map(coordinate).collect(),
                 turns: plan.turns,

@@ -11,6 +11,50 @@ import '../../../support/localized_test_app.dart';
 import '../../../support/map_test_fixture.dart';
 
 void main() {
+  testWidgets(
+    'a resumed bypass identifies the work site instead of promising a road to town',
+    (tester) async {
+      final unit = testVisibleUnit(
+        kind: VisibleUnitKind.worker,
+        workerJob: const RoadConstructionJobView(
+          target: (col: 0, row: 0),
+          remainingTurns: 1,
+          totalTurns: 2,
+          destination: 'east',
+          path: [(col: 0, row: 0), (col: 1, row: 0)],
+          bypass: (col: 1, row: 0),
+        ),
+      );
+      final options = WorkerOptionsView(
+        stamp: testSessionStamp(),
+        unitId: unit.id,
+        coordinate: unit.coordinate,
+        activeRoadCity: 'Port',
+        improvements: const [],
+        canAssign: false,
+        canBuildRoad: false,
+        automation: null,
+      );
+      await tester.pumpWidget(
+        LocalizedTestApp(
+          home: Scaffold(
+            body: WorkerPanel(
+              unit: unit,
+              state: WorkerState(unitId: unit.id, options: options),
+              onAction: (_) {},
+              onOpenChanged: (_) {},
+              onPreview: (_) {},
+            ),
+          ),
+        ),
+      );
+      final l10n = tester.element(find.byType(WorkerPanel)).aonwL10n;
+      expect(find.text(l10n.workerBypassTarget('Port', 1, 0)), findsOneWidget);
+      expect(find.text(l10n.workerRoadActive('Port')), findsNothing);
+      expect(find.byKey(const ValueKey('worker-job-progress')), findsOneWidget);
+    },
+  );
+
   for (final (language, width, scale) in [
     ('en', 860.0, 1.0),
     ('pl', 320.0, 2.0),
@@ -25,6 +69,7 @@ void main() {
       final worker = testVisibleUnit(kind: VisibleUnitKind.worker);
       final plans = [
         _plan('east', 'Port', 4),
+        _plan('east', 'Port', 3, bypass: true),
         _plan('south', 'Nowe Miasto nad Pilicą i Dolina Słońca', 7),
       ];
       final options = WorkerOptionsView(
@@ -90,6 +135,21 @@ void main() {
       final change = find.byKey(const ValueKey('worker-road-destination'));
       await tester.tap(change);
       await tester.pumpAndSettle();
+      final bypass = find.byKey(
+        const ValueKey(('worker-bypass-target', (col: 1, row: 0))),
+      );
+      await tester.ensureVisible(bypass);
+      await tester.pumpAndSettle();
+      await tester.tap(bypass);
+      await tester.pumpAndSettle();
+      expect(state.previewedRoad, same(plans[1]));
+      expect(find.text(l10n.workerBypassTarget('Port', 1, 0)), findsOneWidget);
+      expect(find.text(l10n.workerBypassRestored(0)), findsOneWidget);
+      expect(find.text(l10n.workerBypassSafety), findsOneWidget);
+      expect(find.text(l10n.empireRoadBenefit(2, 2)), findsOneWidget);
+      expect(commands, isEmpty);
+      await tester.tap(change);
+      await tester.pumpAndSettle();
       final south = find.byKey(const ValueKey(('worker-road-target', 'south')));
       await tester.ensureVisible(south);
       await tester.pumpAndSettle();
@@ -107,12 +167,14 @@ void main() {
   }
 }
 
-RoadPlanView _plan(String id, String name, int turns) => RoadPlanView(
-  destination: id,
-  destinationName: name,
-  path: const [(col: 0, row: 0), (col: 1, row: 0)],
-  buildHexes: const [(col: 1, row: 0)],
-  turns: turns,
-  gold: 2,
-  supply: 2,
-);
+RoadPlanView _plan(String id, String name, int turns, {bool bypass = false}) =>
+    RoadPlanView(
+      bypass: bypass ? (col: 1, row: 0) : null,
+      destination: id,
+      destinationName: name,
+      path: const [(col: 0, row: 0), (col: 1, row: 0)],
+      buildHexes: const [(col: 1, row: 0)],
+      turns: turns,
+      gold: 2,
+      supply: 2,
+    );

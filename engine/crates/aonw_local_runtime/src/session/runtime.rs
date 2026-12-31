@@ -136,7 +136,7 @@ impl LocalRuntime {
     pub(crate) fn build_road_order(
         &mut self,
         command: &WorkerUnitRequest,
-        destination: Option<&aonw_domain::CityId>,
+        destination: Option<&crate::command_dispatch::RoadDestination>,
     ) -> Result<CommandResult, RuntimeError> {
         self.dispatch_worker(command, RuntimeWorkerCommandKind::BuildRoad(destination))
     }

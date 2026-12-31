@@ -1,7 +1,7 @@
 use std::cmp::Reverse;
-use std::collections::{BTreeMap, BinaryHeap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, BinaryHeap, VecDeque};
 
-use aonw_domain::{City, HexCoord};
+use aonw_domain::{City, FogVisibility, HexCoord};
 
 use super::{Board, RoadPlan, Tile};
 use crate::movement::maximum_movement_units;
@@ -45,13 +45,7 @@ impl<'a> Destination<'a> {
 
     fn path(&self, visits: &Visits, last: HexCoord) -> Option<Vec<HexCoord>> {
         let mut next = *self.toward_city.get(&last)?;
-        let mut path = vec![last];
-        let mut previous = last;
-        while let Some(parent) = visits[&previous].1 {
-            path.push(parent);
-            previous = parent;
-        }
-        path.reverse();
+        let mut path = prefix(visits, last);
         while next != self.city.center() {
             if path.len() == MAX_PATH {
                 return None;
@@ -109,6 +103,81 @@ pub(super) fn find_plans(board: &mut Board<'_>, cities: &[&City]) -> Vec<RoadPla
         .map(|city| Destination::new(board, city))
         .filter(|goal| !goal.toward_city.is_empty())
         .collect::<Vec<_>>();
+    if goals.is_empty() {
+        return Vec::new();
+    }
+    let mut plans = Vec::new();
+    visit_sites(board, origin, false, |board, visits, hex, turns| {
+        goals.retain(|goal| {
+            let Some(path) = goal.path(visits, hex) else {
+                return true;
+            };
+            if let Some(plan) = board.plan(goal.city.id(), path, turns) {
+                plans.push(plan);
+            }
+            false
+        });
+        !goals.is_empty()
+    });
+    plans.sort_unstable_by(|a, b| {
+        (a.turns, a.build_hexes.len(), &a.destination).cmp(&(
+            b.turns,
+            b.build_hexes.len(),
+            &b.destination,
+        ))
+    });
+    plans
+}
+
+fn prefix(visits: &Visits, last: HexCoord) -> Vec<HexCoord> {
+    let mut path = vec![last];
+    let mut previous = last;
+    while let Some(parent) = visits[&previous].1 {
+        path.push(parent);
+        previous = parent;
+    }
+    path.reverse();
+    path
+}
+
+/// Limit the number of supply forecasts as well as the size of the search.
+pub(super) fn bypass_sites(
+    board: &mut Board<'_>,
+    mut goals: BTreeSet<HexCoord>,
+) -> Vec<(Vec<HexCoord>, u32)> {
+    let mut sites = Vec::new();
+    // Discard impossible endpoints early for small disruptions. On large
+    // maps inspect them lazily inside the bounded worker search instead.
+    if goals.len() <= MAX_TILES {
+        goals.retain(|&hex| {
+            board
+                .state
+                .fog_of_war()
+                .visibility(board.unit.owner_player_id(), hex)
+                == FogVisibility::Visible
+                && matches!(board.tile(hex), Some(Tile::Build(_)))
+        });
+    }
+    if !goals.is_empty()
+        && let Some(origin) = board.tile(board.unit.position())
+    {
+        visit_sites(board, origin, true, |_, visits, hex, turns| {
+            if goals.remove(&hex) {
+                sites.push((prefix(visits, hex), turns));
+            }
+            !goals.is_empty() && sites.len() < MAX_DESTINATIONS
+        });
+    }
+    sites
+}
+
+fn visit_sites(
+    board: &mut Board<'_>,
+    origin: Tile,
+    visible_only: bool,
+    mut visit: impl FnMut(&mut Board<'_>, &Visits, HexCoord, u32) -> bool,
+) {
+    let start = board.unit.position();
     let rules = board.state.match_lifecycle().identity().match_rules();
     let duration = board
         .context
@@ -124,23 +193,16 @@ pub(super) fn find_plans(board: &mut Board<'_>, cities: &[&City]) -> Vec<RoadPla
     let initial = Cost::start(origin, duration);
     let mut visits = BTreeMap::from([(start, (initial, None))]);
     let mut queue = BinaryHeap::from([Reverse((initial, start))]);
-    let mut plans = Vec::new();
     while let Some(Reverse((cost, hex))) = queue.pop() {
         if visits[&hex].0 != cost {
             continue;
         }
-        if matches!(board.tile(hex), Some(Tile::Build(_))) {
-            goals.retain(|goal| {
-                let Some(path) = goal.path(&visits, hex) else {
-                    return true;
-                };
-                if let Some(plan) = board.plan(goal.city.id(), path, cost.turns) {
-                    plans.push(plan);
-                }
-                false
-            });
+        if matches!(board.tile(hex), Some(Tile::Build(_)))
+            && !visit(board, &visits, hex, cost.turns)
+        {
+            break;
         }
-        if goals.is_empty() || visits.len() >= MAX_TILES {
+        if visits.len() >= MAX_TILES {
             break;
         }
         if cost.length == MAX_PATH {
@@ -152,6 +214,15 @@ pub(super) fn find_plans(board: &mut Board<'_>, cities: &[&City]) -> Vec<RoadPla
             maximum
         };
         for next in hex.neighbors() {
+            if visible_only
+                && board
+                    .state
+                    .fog_of_war()
+                    .visibility(board.unit.owner_player_id(), next)
+                    != FogVisibility::Visible
+            {
+                continue;
+            }
             let Some(tile) = board.tile(next) else {
                 continue;
             };
@@ -166,12 +237,4 @@ pub(super) fn find_plans(board: &mut Board<'_>, cities: &[&City]) -> Vec<RoadPla
             queue.push(Reverse((candidate, next)));
         }
     }
-    plans.sort_unstable_by(|a, b| {
-        (a.turns, a.build_hexes.len(), &a.destination).cmp(&(
-            b.turns,
-            b.build_hexes.len(),
-            &b.destination,
-        ))
-    });
-    plans
 }

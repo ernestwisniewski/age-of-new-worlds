@@ -54,6 +54,7 @@ import '../../unit_actions/application/unit_action_options_workflow.dart';
 import '../../unit_actions/application/unit_action_toolbar_ownership.dart';
 import '../../unit_actions/read_model/unit_action_options_view.dart';
 import '../../unit_actions/read_model/unit_action_view.dart';
+import '../../workers/application/worker_session_port.dart';
 import '../../workers/application/worker_state.dart';
 import '../../workers/application/worker_workflow.dart';
 import '../../workers/read_model/worker_view.dart';
@@ -62,8 +63,10 @@ import '../read_model/map_scene.dart';
 import '../read_model/map_view.dart';
 import '../read_model/map_view_mode.dart';
 import '../read_model/movement_view.dart';
+import '../read_model/odd_q_neighbors.dart';
 import '../read_model/pending_action_view.dart';
 import '../read_model/player_map_view.dart';
+import '../read_model/visible_hostile_threats.dart';
 import 'attack_selection_intent.dart';
 import 'city_planning_session_port.dart';
 import 'client_session_identity.dart';
@@ -94,6 +97,7 @@ part 'map_coordinator_network.dart';
 part 'map_coordinator_production_inspection.dart';
 part 'map_coordinator_route_change.dart';
 part 'map_coordinator_selection.dart';
+part 'map_coordinator_supply_bypass.dart';
 part 'map_coordinator_supply_recovery.dart';
 part 'map_coordinator_targeting.dart';
 part 'map_coordinator_turn_navigation.dart';
@@ -431,20 +435,6 @@ GameSessionReady _setMapViewModeState(
   GameSessionReady current,
   MapViewMode mode,
 ) => current.withInteraction(current.interaction.copyWith(viewMode: mode));
-
-GameSessionReady _movementFailureState<T>(
-  GameSessionReady current,
-  MovementCommandCompletion<T> completion,
-) {
-  final player = completion.resyncedPlayer;
-  final synchronized = player == null ? current : current.withRecipient(player);
-  return synchronized.withInteraction(
-    synchronized.interaction.copyWith(
-      movementPending: false,
-      movementError: completion.failure!,
-    ),
-  );
-}
 
 bool _interactionBusy(
   MapInteractionState interaction, {

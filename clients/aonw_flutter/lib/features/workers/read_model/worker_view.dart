@@ -84,6 +84,8 @@ final class RoadPlanView {
   RoadPlanView({
     required this.destination,
     required this.destinationName,
+    this.bypass,
+    this.restoredUnits = 0,
     required List<MapHexCoordinate> path,
     required List<MapHexCoordinate> buildHexes,
     required this.turns,
@@ -96,10 +98,19 @@ final class RoadPlanView {
         'Road plans need a path and construction sites.',
       );
     }
+    if (bypass != null && (path.last != bypass || buildHexes.last != bypass)) {
+      throw const FormatException('Invalid bypass endpoint.');
+    }
+    if (restoredUnits < 0 || (bypass == null && restoredUnits != 0)) {
+      throw const FormatException('Invalid supply forecast.');
+    }
   }
 
+  /// A bypass references the city supplying the road instead of ending there.
   final String destination;
   final String destinationName;
+  final MapHexCoordinate? bypass;
+  final int restoredUnits;
   final List<MapHexCoordinate> path;
   final List<MapHexCoordinate> buildHexes;
   final int turns;
@@ -192,10 +203,12 @@ final class RoadConstructionJobView extends WorkerJobView {
     required super.remainingTurns,
     required super.totalTurns,
     this.destination,
+    this.bypass,
     this.path = const [],
   });
 
   final String? destination;
+  final MapHexCoordinate? bypass;
   final List<MapHexCoordinate> path;
 }
 

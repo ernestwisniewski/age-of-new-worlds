@@ -5,6 +5,7 @@ use super::{Unit, UnitBuildError, WorkerJob};
 pub(super) fn validate_road_plan(unit: &Unit) -> Result<(), UnitBuildError> {
     let Some(WorkerJob::RoadPlan {
         target,
+        bypass,
         path,
         remaining_turns,
         ..
@@ -23,6 +24,7 @@ pub(super) fn validate_road_plan(unit: &Unit) -> Result<(), UnitBuildError> {
         || *remaining_turns == 0
         || *target != unit.position
         || path.first() != Some(target)
+        || bypass.is_some_and(|end| path.last() != Some(&end))
         || path
             .windows(2)
             .any(|pair| pair[0].distance_to(pair[1]) != 1)

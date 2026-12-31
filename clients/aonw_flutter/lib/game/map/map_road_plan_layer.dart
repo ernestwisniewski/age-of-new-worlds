@@ -62,7 +62,7 @@ final class MapRoadPlanLayer extends Component with HasVisibility {
       return;
     }
     clearLayer();
-    final route = [...plan.path, plan.destination];
+    final route = plan.route;
     if (!_knownPath(cache, player, route)) return;
     _plan = plan;
     _player = player;

@@ -5,6 +5,7 @@ import 'package:aonw_flutter/features/workers/infrastructure/worker_view_mapper.
 import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/map_target_feedback_test_fixture.dart';
 import '../../../support/map_test_fixture.dart';
 
 void main() {
@@ -14,7 +15,12 @@ void main() {
     final unit = testVisibleUnit(kind: VisibleUnitKind.worker);
     const start = AonwCoordinate(col: 0, row: 0);
     const next = AonwCoordinate(col: 1, row: 0);
-    WorkerOptionsView options({bool owned = true, AonwCoordinate step = next}) {
+    WorkerOptionsView options({
+      bool owned = true,
+      MapFogView? fog,
+      AonwCoordinate step = next,
+      List<AonwRoadPlan> bypasses = const [],
+    }) {
       final player = testMapScene(
         units: [unit],
         cities: [
@@ -48,10 +54,11 @@ void main() {
               gold: 3,
               supply: 4,
             ),
+            ...bypasses,
           ],
         ),
         map: testMapScene().map,
-        recipient: player,
+        recipient: targetFeedbackPlayer(player, fog: fog),
         worker: unit,
         expectedRevision: 0,
       );
@@ -84,6 +91,45 @@ void main() {
             as RoadConstructionJobView;
     expect(job.destination, plan.destination);
     expect(job.path, plan.buildHexes);
+    const endpoint = AonwCoordinate(col: 0, row: 1);
+    final bypass = AonwRoadPlan(
+      destination: 'target',
+      path: [start, endpoint],
+      buildHexes: [endpoint],
+      bypass: endpoint,
+      restoredUnits: 1,
+      turns: 3,
+      gold: 0,
+      supply: 0,
+    );
+    final plans = options(bypasses: [bypass]).roadPlans;
+    expect(plans.first.bypass, isNull);
+    expect(plans.last.destination, plans.first.destination);
+    expect(plans.last.bypass, (col: 0, row: 1));
+    expect(plans.last.restoredUnits, 1);
+    expect(() => options(bypasses: [bypass, bypass]), throwsFormatException);
+    final fog = MapFogView(
+      enabled: true,
+      visibleHexes: const [(col: 0, row: 0), (col: 2, row: 0)],
+      discoveredHexes: const [(col: 1, row: 0), (col: 0, row: 1)],
+    );
+    // Ordinary roads can use surveyed land. A bypass needs current sight.
+    expect(options(fog: fog).roadPlans.single.bypass, isNull);
+    expect(() => options(fog: fog, bypasses: [bypass]), throwsFormatException);
+    final active =
+        mapper.job(
+              const AonwRoadConstructionJobView(
+                target: start,
+                remainingTurns: 1,
+                totalTurns: 2,
+                destination: 'target',
+                path: [start, endpoint],
+                bypass: endpoint,
+              ),
+              testMapScene().map,
+            )
+            as RoadConstructionJobView;
+    expect(active.bypass, plans.last.bypass);
   });
 
   test('accepts only the first authorized road step on dispatch', () {

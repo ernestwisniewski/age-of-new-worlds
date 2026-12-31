@@ -43,8 +43,10 @@ pub enum WorkerJob {
     RoadPlan {
         /// Worker's current coordinate, including transit on an existing road.
         target: HexCoord,
-        /// Owned city at the far end of the approved path.
+        /// City served by this corridor, or the dispatch anchor of a bypass.
         destination: CityId,
+        /// A bypass stops at the last new segment instead of a city approach.
+        bypass: Option<HexCoord>,
         /// The untraversed suffix including the current position.
         path: Box<[HexCoord]>,
         /// Turns until this leg finishes.
@@ -115,12 +117,14 @@ impl WorkerJob {
             Self::RoadPlan {
                 target,
                 destination,
+                bypass,
                 path,
                 total_turns,
                 ..
             } => Self::RoadPlan {
                 target: *target,
                 destination: destination.clone(),
+                bypass: *bypass,
                 path: path.clone(),
                 remaining_turns,
                 total_turns: *total_turns,

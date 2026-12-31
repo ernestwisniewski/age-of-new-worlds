@@ -77,7 +77,7 @@ final class UnitActionOptionsViewMapper {
     if (supply.source case final hex?) {
       source = (col: hex.col, row: hex.row);
       if (!map.contains(source) ||
-          _hexDistance(origin, source) != supply.distance) {
+          oddQDistance(origin, source) != supply.distance) {
         throw const FormatException(
           'Army supply source conflicts with the map.',
         );
@@ -90,13 +90,6 @@ final class UnitActionOptionsViewMapper {
       range: supply.range,
       recoveryPerTurn: supply.recoveryPerTurn,
     );
-  }
-
-  // Convert odd-q offsets to axial coordinates solely to check the wire distance.
-  static int _hexDistance(MapHexCoordinate from, MapHexCoordinate to) {
-    final dq = to.col - from.col;
-    final dr = (to.row - to.col ~/ 2) - (from.row - from.col ~/ 2);
-    return (dq.abs() + dr.abs() + (dq + dr).abs()) ~/ 2;
   }
 
   static VisibleUnitView _validateRecipient(

@@ -4313,6 +4313,53 @@ class AonwLocalizationsFr extends AonwLocalizations {
   }
 
   @override
+  String get workerBypassPlan => 'Planifier un détour';
+
+  @override
+  String get workerRoadRoutes => 'Planifier une route';
+
+  @override
+  String workerBypassTarget(String city, int col, int row) {
+    return 'Détour ($col, $row) · $city';
+  }
+
+  @override
+  String workerBypassRestored(int count) {
+    return 'Unités ravitaillées à nouveau · $count';
+  }
+
+  @override
+  String get workerBypassActive => 'Construction du détour';
+
+  @override
+  String get workerBypassConfirm => 'Construire le détour';
+
+  @override
+  String get workerBypassSafety =>
+      'La prévision suppose que les unités et les blocages restent en place. L’ouvrier s’arrêtera si le trajet devient dangereux. Le ravitaillement affiché précède la limite de la carte.';
+
+  @override
+  String get supplyBypassFind => 'Chercher un détour';
+
+  @override
+  String get supplyBypassMore => 'Vérifier d’autres ouvriers';
+
+  @override
+  String get supplyBypassWorkers => 'Choisissez un ouvrier pour voir le trajet';
+
+  @override
+  String get supplyBypassUnavailable =>
+      'Aucun détour sûr trouvé. Explorez les environs du blocage et placez un ouvrier près d’une route reliée au réseau.';
+
+  @override
+  String get supplyBypassChanged =>
+      'Impossible de vérifier le détour. Vérifiez le réseau routier et réessayez.';
+
+  @override
+  String get supplyBypassNoWorkers =>
+      'Aucun ouvrier libre ne dispose encore de points de mouvement ce tour-ci.';
+
+  @override
   String get supplyDisruptions => 'Ruptures de ravitaillement';
 
   @override

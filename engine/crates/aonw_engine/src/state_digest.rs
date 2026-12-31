@@ -326,11 +326,18 @@ fn hash_activity(writer: &mut DigestWriter, activity: &UnitActivity) {
         Some(WorkerJob::RoadPlan {
             target,
             destination,
+            bypass,
             path,
             remaining_turns,
             total_turns,
         }) => {
-            writer.u8(3);
+            // Keep the original tag and bytes for existing intercity orders.
+            if let Some(end) = bypass {
+                writer.u8(4);
+                writer.coordinate(*end);
+            } else {
+                writer.u8(3);
+            }
             writer.coordinate(*target);
             writer.text(destination.as_str());
             writer.coordinates(path);

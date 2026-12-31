@@ -115,7 +115,7 @@ extension _MapScreenScene on _MapScreenState {
       return supply.path;
     }
     final road = selectedRoadPlan(ready.interaction, ready.recipient);
-    return road == null ? null : [...road.path, road.destination];
+    return road?.route;
   }
 
   void _framePlan(List<MapHexCoordinate> path, Object frame) {

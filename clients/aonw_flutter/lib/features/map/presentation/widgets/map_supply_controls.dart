@@ -18,6 +18,7 @@ final class MapSupplyControls extends InheritedWidget {
     required this.onToggle,
     this.recovery,
     this.onRecover,
+    this.bypass,
     this.onLocate,
     required super.child,
     super.key,
@@ -27,6 +28,7 @@ final class MapSupplyControls extends InheritedWidget {
   final VoidCallback? onToggle;
   final ArmySupplyRecoveryView? recovery;
   final VoidCallback? onRecover;
+  final SupplyBypassCallbacks? bypass;
   final SupplyLocationCallback? onLocate;
 
   static MapSupplyControls? maybeOf(BuildContext context) {
@@ -44,6 +46,7 @@ final class MapSupplyControls extends InheritedWidget {
       onToggle != oldWidget.onToggle ||
       recovery != oldWidget.recovery ||
       onRecover != oldWidget.onRecover ||
+      bypass != oldWidget.bypass ||
       onLocate != oldWidget.onLocate;
 }
 
@@ -87,6 +90,7 @@ final class MapSupplyLegend extends StatelessWidget {
                 symbols: _symbols(context, map),
                 onLocate: locate,
                 onRecover: controls.onRecover,
+                bypass: controls.bypass,
               )
             : _legend(context, controls, map, status, destination),
       ),

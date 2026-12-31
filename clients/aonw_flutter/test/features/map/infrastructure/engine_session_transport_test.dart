@@ -12,6 +12,9 @@ import 'package:aonw_flutter/features/map/infrastructure/recipient_projection_ca
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/research/application/research_session_port.dart';
 import 'package:aonw_flutter/features/research/infrastructure/engine_research_gateway.dart';
+import 'package:aonw_flutter/features/workers/application/worker_session_port.dart';
+import 'package:aonw_flutter/features/workers/infrastructure/engine_worker_gateway.dart';
+import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/map_test_fixture.dart';
@@ -40,6 +43,45 @@ void main() {
     code: 'engine_session_request_failed',
     message: 'The engine session request could not be completed.',
     diagnosticCause: cause,
+  );
+
+  test(
+    'road dispatch sends the bypass endpoint and supply city without forecasts',
+    () async {
+      final requests = <AonwClientRequest>[];
+      final plan = RoadPlanView(
+        destination: 'anchor',
+        destinationName: 'Port',
+        path: const [(col: 0, row: 0), (col: 1, row: 0)],
+        buildHexes: const [(col: 1, row: 0)],
+        bypass: (col: 1, row: 0),
+        restoredUnits: 2,
+        turns: 3,
+        gold: 0,
+        supply: 0,
+      );
+      await expectLater(
+        const EngineWorkerGateway().execute(
+          readContext: () => context,
+          expectedRevision: 0,
+          action: BuildRoadActionView(unitId: 'preview-commander', plan: plan),
+          send: (session, request) {
+            requests.add(request);
+            return fail(session, request);
+          },
+          applyPatch: (_, _) =>
+              throw StateError('No patch after transport failure.'),
+        ),
+        throwsA(isA<WorkerSessionException>()),
+      );
+      expect(requests.single.request['command'], {
+        'type': 'buildRoad',
+        'expectedRevision': 0,
+        'unitId': 'preview-commander',
+        'destination': 'anchor',
+        'bypass': {'col': 1, 'row': 0},
+      });
+    },
   );
 
   for (final guarded in [true, false]) {

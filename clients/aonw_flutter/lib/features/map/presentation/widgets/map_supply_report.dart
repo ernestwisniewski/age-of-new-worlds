@@ -77,16 +77,7 @@ final class _SupplyReport extends StatelessWidget {
             : l10n.supplyDispatch,
       );
     }
-    if (data.onRecover case final recovery?) {
-      yield SliverToBoxAdapter(
-        child: TextButton.icon(
-          key: const ValueKey('supply-report-recovery'),
-          onPressed: () => close(recovery),
-          icon: const Icon(Icons.alt_route),
-          label: Text(l10n.supplyRecoveryPreview),
-        ),
-      );
-    }
+    yield* _actions(l10n);
     yield* _units(l10n);
     if (others.isNotEmpty) {
       yield _heading(
@@ -127,6 +118,29 @@ final class _SupplyReport extends StatelessWidget {
     }
   }
 
+  Iterable<Widget> _actions(AonwLocalizations l10n) sync* {
+    if (data.onRecover case final recovery?) {
+      yield SliverToBoxAdapter(
+        child: TextButton.icon(
+          key: const ValueKey('supply-report-recovery'),
+          onPressed: () => close(recovery),
+          icon: const Icon(Icons.alt_route),
+          label: Text(l10n.supplyRecoveryPreview),
+        ),
+      );
+    }
+    if (data.bypass case final callbacks?
+        when map.blockades.any(
+          (hex) =>
+              data.player.roadAt(hex)?.network ==
+              RoadNetworkStatusView.blockaded,
+        )) {
+      yield SliverToBoxAdapter(
+        child: _SupplyBypassPicker(callbacks: callbacks, close: close),
+      );
+    }
+  }
+
   Iterable<Widget> _units(AonwLocalizations l10n) sync* {
     final units = visibleCutUnits(map, data.player).toList();
     if (units.isEmpty) return;
@@ -135,17 +149,10 @@ final class _SupplyReport extends StatelessWidget {
       itemCount: units.length,
       itemBuilder: (_, index) {
         final unit = units[index];
-        final name = unit.name.trim();
-        final kind = l10n.presentationName(unit.kind.name);
-        final defaultName =
-            name.isEmpty ||
-            name == kind ||
-            name.replaceAll(' ', '').toLowerCase() ==
-                unit.kind.name.toLowerCase();
         return _row(
           Icons.remove_circle_outline,
           unit.coordinate,
-          defaultName ? kind : '$kind · $name',
+          _unitName(unit, l10n),
           unitId: unit.id,
         );
       },
@@ -220,4 +227,14 @@ final class _SupplyReport extends StatelessWidget {
       ),
     ),
   );
+}
+
+String _unitName(VisibleUnitView unit, AonwLocalizations l10n) {
+  final name = unit.name.trim();
+  final kind = l10n.presentationName(unit.kind.name);
+  final defaultName =
+      name.isEmpty ||
+      name == kind ||
+      name.replaceAll(' ', '').toLowerCase() == unit.kind.name.toLowerCase();
+  return defaultName ? kind : '$kind · $name';
 }

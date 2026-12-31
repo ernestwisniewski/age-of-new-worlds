@@ -67,15 +67,7 @@ final class WorkerViewMapper {
       remainingTurns: _remainingTurns(wire),
       totalTurns: wire.totalTurns,
     ),
-    AonwRoadConstructionJobView() => RoadConstructionJobView(
-      destination: wire.destination,
-      path: wire.destination == null
-          ? const []
-          : _roadPath(wire.path, map, _coordinate(wire.target, map)),
-      target: _coordinate(wire.target, map),
-      remainingTurns: _remainingTurns(wire),
-      totalTurns: wire.totalTurns,
-    ),
+    AonwRoadConstructionJobView() => _roadJob(wire, map),
   };
 
   FieldImprovementView fieldImprovement(

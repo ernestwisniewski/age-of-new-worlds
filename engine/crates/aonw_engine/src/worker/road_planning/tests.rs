@@ -217,9 +217,7 @@ fn no_hidden_shortcuts_or_disclosure_of_enemy_units_and_roads() {
     assert_eq!(plans(&scenario(true, true), &map), known);
 }
 
-#[test]
-fn a_visible_warrior_at_war_threatens_the_worker_even_after_spending_movement() {
-    let map = map(&[]);
+fn at_war(builder: GameStateBuilder) -> GameStateBuilder {
     let participants = [owner(), other()].map(|id| {
         Participant::try_new(
             id,
@@ -258,10 +256,16 @@ fn a_visible_warrior_at_war_threatens_the_worker_even_after_spending_movement() 
     )
     .unwrap();
     let diplomacy = DiplomacyState::try_new(&identity, [pair], [war], [], [], [], []).unwrap();
-    let origin = HexCoord::new(1, 0);
-    let state = world(&map, [worker(WEST, 6), visitor(origin)])
+    builder
         .with_match_lifecycle(MatchLifecycle::new(identity, turn))
         .with_diplomacy(diplomacy)
+}
+
+#[test]
+fn a_visible_warrior_at_war_threatens_the_worker_even_after_spending_movement() {
+    let map = map(&[]);
+    let origin = HexCoord::new(1, 0);
+    let state = at_war(world(&map, [worker(WEST, 6), visitor(origin)]))
         .try_build()
         .unwrap();
     let actor = owner();
@@ -311,6 +315,7 @@ fn overlapping_unfinished_segments_are_reserved_until_cancellation() {
     let constructing = second.after_worker_job_started(aonw_domain::WorkerJob::RoadPlan {
         target: site,
         destination: CityId::new("b").unwrap(),
+        bypass: None,
         path: Box::new([site, GAP, END]),
         remaining_turns: 1,
         total_turns: 1,
@@ -322,3 +327,6 @@ fn overlapping_unfinished_segments_are_reserved_until_cancellation() {
     let free = world(&map, [worker(WEST, 6), second]).try_build().unwrap();
     assert!(plans(&free, &map)[0].build_hexes.contains(&GAP));
 }
+
+#[path = "bypass_tests.rs"]
+mod bypass_tests;

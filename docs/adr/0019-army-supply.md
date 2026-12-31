@@ -62,6 +62,32 @@ road. This is one way to restore delivery. Alternate roads may already
 supply other units. The map shows current network conditions independently
 of any recorded reason for a previous interruption.
 
+### Bypassing a road blockade
+
+Use the [worker planner](../../engine/crates/aonw_engine/src/worker/road_planning/bypass.rs)
+for both ordinary construction and supply bypasses. A blockade may cut
+an army off from its only city, so an order needs a way to finish away
+from any city center. Identify the bypass by its anchor city and final
+construction coordinate. Rust resolves the path from the worker and
+revision and reserves the missing segments under the usual road rules.
+
+Restrict candidate steps to current sight. Compare the worker's road
+component with the same component without visible blockades. Reuse
+the supply resolver on a temporary graph containing the proposed
+segments. Rank by the number of cut units resupplied, then construction
+time and new segments. Reconnecting a road can still be useful when no
+unit needs supplies.
+
+The report requests existing private worker options on demand. Check
+up to eight nearby workers at a time. Skip foreign roads and known
+unsafe starting positions. Let the player extend the search without
+repeating earlier queries. Stop when the report closes or the selection
+changes. Query the chosen worker again before opening a preview and
+require explicit confirmation.
+This leaves the map, order history and game revision untouched during
+the search. Both runtimes execute the approved corridor under the same
+[turn and persistence checks](../../engine/crates/aonw_server_runtime/tests/player_command_parity/supply_bypass.rs).
+
 ### Returning to supply
 
 For an unsupplied unit, [collect destinations](../../engine/crates/aonw_engine/src/army_supply/recovery.rs)

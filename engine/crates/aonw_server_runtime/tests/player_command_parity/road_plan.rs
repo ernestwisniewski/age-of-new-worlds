@@ -60,6 +60,7 @@ fn fixture() -> support::Fixture {
 
 fn road_command() -> ClientCommandDto {
     ClientCommandDto::BuildRoad {
+        bypass: None,
         expected_revision: 7,
         unit_id: "road-worker".to_owned(),
         destination: Some("b".to_owned()),

@@ -31,18 +31,16 @@ final class WorkerWorkflow {
   final WorkerDiagnosticReporter _diagnosticReporter;
   var _correlationId = 0;
 
-  void load({
+  Future<void> load({
     required String unitId,
     required WorkerStateReader readState,
     required WorkerStatePublisher publish,
     required WorkerDisposed isDisposed,
-  }) => unawaited(
-    _load(
-      unitId: unitId,
-      readState: readState,
-      publish: publish,
-      isDisposed: isDisposed,
-    ),
+  }) => _load(
+    unitId: unitId,
+    readState: readState,
+    publish: publish,
+    isDisposed: isDisposed,
   );
 
   void execute({

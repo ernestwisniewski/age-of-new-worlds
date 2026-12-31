@@ -193,9 +193,7 @@ final class AonwArmySupplyMap {
         throw const FormatException('Oversized AoNW supply map.');
       }
       for (final hex in layer) {
-        if (!AonwArmySupply._isMapIndex(hex.col) ||
-            !AonwArmySupply._isMapIndex(hex.row) ||
-            !seen.add((hex.col, hex.row))) {
+        if (!hex.isMapPosition || !seen.add((hex.col, hex.row))) {
           throw const FormatException('Invalid or repeated AoNW supply hex.');
         }
       }

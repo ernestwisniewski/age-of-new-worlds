@@ -136,3 +136,17 @@ GameSessionReady _moveResultState(
         ),
       );
 }
+
+GameSessionReady _movementFailureState<T>(
+  GameSessionReady current,
+  MovementCommandCompletion<T> completion,
+) {
+  final player = completion.resyncedPlayer;
+  final synchronized = player == null ? current : current.withRecipient(player);
+  return synchronized.withInteraction(
+    synchronized.interaction.copyWith(
+      movementPending: false,
+      movementError: completion.failure!,
+    ),
+  );
+}

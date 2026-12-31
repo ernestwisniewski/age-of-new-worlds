@@ -41,7 +41,7 @@ void main() {
       clientApiVersion: aonwClientApiVersion - 1,
       buildIdentity: aonwExpectedNativeBuildIdentity,
     );
-    expect(aonwClientApiVersion, 65);
+    expect(aonwClientApiVersion, 66);
     expect(identity.status, AonwNativeIdentityStatus.contractMismatch);
   });
 

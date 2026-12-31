@@ -1,7 +1,7 @@
 //! Execution of an approved corridor. No rerouting after confirmation.
 use aonw_domain::{CityId, FogVisibility, GameState, HexCoord, Unit, UnitPosture, WorkerJob};
 
-use super::road_planning::{road_plans, threatened, threatened_after_move};
+use super::road_planning::{bypass_plans, road_plans, threatened, threatened_after_move};
 use super::rules::{
     WorkerMutation, WorkerRuleError, clear_worker_pending, update_unit, validate_road,
 };
@@ -18,30 +18,43 @@ pub(super) fn begin(
     context: EngineContext<'_>,
     unit: &Unit,
     destination: &CityId,
+    bypass: Option<HexCoord>,
 ) -> Result<WorkerMutation, WorkerRuleError> {
     // Recompute for this revision, never trust a client-supplied path or duration.
-    let plan = road_plans(state, context, unit)
+    let options = if bypass.is_some() {
+        bypass_plans(state, context, unit)
+    } else {
+        road_plans(state, context, unit)
+    };
+    let plan = options
         .into_iter()
-        .find(|plan| plan.destination == *destination)
+        .find(|plan| plan.destination == *destination && plan.bypass == bypass)
         .ok_or(UNAVAILABLE)?;
     if plan.path.first() != Some(&unit.position()) {
         return Err(UNAVAILABLE.into());
     }
     if traversable_link(state, unit, unit.position()) {
-        return step(state, context, unit, destination, &plan.path);
+        return step(state, context, unit, destination, bypass, &plan.path);
     }
     let duration = validate_road(state, context, unit, unit.position(), true)?;
     update_unit(
         state,
-        start_leg(unit, destination, plan.path, duration),
+        start_leg(unit, destination, bypass, plan.path, duration),
         clear_worker_pending(state, unit),
     )
 }
 
-fn start_leg(unit: &Unit, destination: &CityId, path: Box<[HexCoord]>, duration: u32) -> Unit {
+fn start_leg(
+    unit: &Unit,
+    destination: &CityId,
+    bypass: Option<HexCoord>,
+    path: Box<[HexCoord]>,
+    duration: u32,
+) -> Unit {
     unit.after_worker_job_started(WorkerJob::RoadPlan {
         target: unit.position(),
         destination: destination.clone(),
+        bypass,
         path,
         remaining_turns: duration,
         total_turns: duration,
@@ -72,11 +85,18 @@ pub(super) fn safe(
     let Some(city) = state.city(destination) else {
         return false;
     };
-    city.owner_player_id() == owner
-        && path.first() == Some(&unit.position())
-        && path
+    // Only the stored, approved bypass may end away from the city.
+    let reaches_target = match unit.activity().worker_job() {
+        Some(WorkerJob::RoadPlan {
+            bypass: Some(end), ..
+        }) => path.last() == Some(end),
+        _ => path
             .last()
-            .is_some_and(|hex| hex.distance_to(city.center()) == 1)
+            .is_some_and(|hex| hex.distance_to(city.center()) == 1),
+    };
+    city.owner_player_id() == owner
+        && reaches_target
+        && path.first() == Some(&unit.position())
         && !threatened(state, context, unit, path)
         && path.iter().all(|&hex| {
             let visibility = context.visibility_at(hex);
@@ -106,7 +126,10 @@ pub(crate) fn advance_road_plan(
     unit: &Unit,
 ) -> Result<Option<WorkerMutation>, WorkerRuleError> {
     let Some(WorkerJob::RoadPlan {
-        destination, path, ..
+        destination,
+        bypass,
+        path,
+        ..
     }) = unit.activity().worker_job()
     else {
         return Err(UNAVAILABLE.into());
@@ -123,7 +146,7 @@ pub(crate) fn advance_road_plan(
         // A completed link can end in several already built segments.
         return update_unit(state, ready, clear_worker_pending(state, unit)).map(Some);
     }
-    step(state, context, &ready, destination, path).map(Some)
+    step(state, context, &ready, destination, *bypass, path).map(Some)
 }
 
 pub(crate) fn release(unit: &Unit, context: EngineContext<'_>) -> Unit {
@@ -140,6 +163,7 @@ fn step(
     context: EngineContext<'_>,
     unit: &Unit,
     destination: &CityId,
+    bypass: Option<HexCoord>,
     path: &[HexCoord],
 ) -> Result<WorkerMutation, WorkerRuleError> {
     let next = *path.get(1).ok_or(UNAVAILABLE)?;
@@ -177,7 +201,7 @@ fn step(
         moved.clone()
     } else {
         match leg_duration(state, context, moved) {
-            Some(duration) => start_leg(moved, destination, remaining.into(), duration),
+            Some(duration) => start_leg(moved, destination, bypass, remaining.into(), duration),
             None => moved.clone(),
         }
     };

@@ -4301,6 +4301,53 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
+  String get workerBypassPlan => 'Planificar desvío';
+
+  @override
+  String get workerRoadRoutes => 'Planificar carretera';
+
+  @override
+  String workerBypassTarget(String city, int col, int row) {
+    return 'Desvío ($col, $row) · $city';
+  }
+
+  @override
+  String workerBypassRestored(int count) {
+    return 'Unidades reabastecidas · $count';
+  }
+
+  @override
+  String get workerBypassActive => 'Construcción del desvío';
+
+  @override
+  String get workerBypassConfirm => 'Construir desvío';
+
+  @override
+  String get workerBypassSafety =>
+      'La previsión supone que las unidades y los bloqueos permanecen en su sitio. El trabajador se detendrá si la ruta deja de ser segura. El suministro se muestra antes de aplicar el límite del mapa.';
+
+  @override
+  String get supplyBypassFind => 'Buscar desvío';
+
+  @override
+  String get supplyBypassMore => 'Comprobar más trabajadores';
+
+  @override
+  String get supplyBypassWorkers => 'Elige un trabajador para ver la ruta';
+
+  @override
+  String get supplyBypassUnavailable =>
+      'No se encontró un desvío seguro. Explora los alrededores del bloqueo y sitúa a un trabajador cerca de una carretera conectada.';
+
+  @override
+  String get supplyBypassChanged =>
+      'No se pudo verificar el desvío. Revisa la red de carreteras y vuelve a intentarlo.';
+
+  @override
+  String get supplyBypassNoWorkers =>
+      'No hay trabajadores libres con puntos de movimiento este turno.';
+
+  @override
   String get supplyDisruptions => 'Cortes de suministro';
 
   @override

@@ -244,12 +244,27 @@ pub(super) fn decode<R>(
             expected_revision,
             unit_id,
             destination,
+            bypass,
         } => {
             let unit = value::unit_id(unit_id)?;
             let city = destination.map(value::city_id).transpose()?;
-            Ok(apply(PlayerCommand::BuildRoad(match &city {
-                Some(city) => BuildRoadCommand::to_city(expected_revision, &unit, city),
-                None => BuildRoadCommand::new(expected_revision, &unit),
+            Ok(apply(PlayerCommand::BuildRoad(match (&city, bypass) {
+                (Some(city), Some(site)) if site.col >= 0 && site.row >= 0 => {
+                    BuildRoadCommand::bypass(
+                        expected_revision,
+                        &unit,
+                        city,
+                        HexCoord::new(site.col, site.row),
+                    )
+                }
+                (Some(city), None) => BuildRoadCommand::to_city(expected_revision, &unit, city),
+                (None, None) => BuildRoadCommand::new(expected_revision, &unit),
+                (_, Some(_)) => {
+                    return Err(PlayerCommandMappingError::new(
+                        "invalid_road_bypass",
+                        "road bypass requires a destination and a valid site",
+                    ));
+                }
             })))
         }
         ClientCommandDto::AutomateWorker {

@@ -4,6 +4,8 @@ part of 'protocol_query.dart';
 final class AonwRoadPlan {
   AonwRoadPlan({
     required this.destination,
+    this.bypass,
+    this.restoredUnits = 0,
     required List<AonwCoordinate> path,
     required List<AonwCoordinate> buildHexes,
     required this.turns,
@@ -14,7 +16,9 @@ final class AonwRoadPlan {
 
   factory AonwRoadPlan.fromJson(Object? source) {
     final value = readObject(source, 'road plan');
-    requireKeys(value, const {
+    final isBypass = value.containsKey('bypass');
+    requireKeys(value, {
+      if (isBypass) ...['bypass', 'restoredUnits'],
       'destination',
       'path',
       'buildHexes',
@@ -40,8 +44,13 @@ final class AonwRoadPlan {
         !_validRoadPath(path, build)) {
       throw const FormatException('Inconsistent road plan.');
     }
+    final (bypass, restored) = isBypass
+        ? _readBypass(value, path.last, build.last)
+        : (null, 0);
     return AonwRoadPlan(
       destination: destination,
+      bypass: bypass,
+      restoredUnits: restored,
       path: path,
       buildHexes: build,
       turns: turns,
@@ -50,7 +59,12 @@ final class AonwRoadPlan {
     );
   }
 
+  /// The destination city, or the owned supply anchor for a bypass.
   final String destination;
+
+  /// The last new segment of a bypass, included in both lists.
+  final AonwCoordinate? bypass;
+  final int restoredUnits;
   final List<AonwCoordinate> path;
   final List<AonwCoordinate> buildHexes;
   final int turns;
@@ -58,14 +72,31 @@ final class AonwRoadPlan {
   final int supply;
 }
 
+(AonwCoordinate, int) _readBypass(
+  Map<String, Object?> value,
+  AonwCoordinate end,
+  AonwCoordinate lastSite,
+) {
+  final bypass = AonwCoordinate.fromJson(value['bypass']);
+  final restored = readUnsigned(value['restoredUnits'], 'restored units');
+  if (!bypass.isMapPosition ||
+      restored > 4096 ||
+      !_sameRoadHex(end, bypass) ||
+      !_sameRoadHex(lastSite, bypass)) {
+    throw const FormatException('Inconsistent road bypass.');
+  }
+  return (bypass, restored);
+}
+
+bool _sameRoadHex(AonwCoordinate a, AonwCoordinate b) =>
+    a.col == b.col && a.row == b.row;
+
 bool _validRoadPath(List<AonwCoordinate> path, List<AonwCoordinate> build) {
   final visited = <(int, int)>{};
   var next = 0;
   for (final hex in path) {
     if (!visited.add((hex.col, hex.row))) return false;
-    if (next < build.length &&
-        build[next].col == hex.col &&
-        build[next].row == hex.row) {
+    if (next < build.length && _sameRoadHex(build[next], hex)) {
       next++;
     }
   }
@@ -74,14 +105,17 @@ bool _validRoadPath(List<AonwCoordinate> path, List<AonwCoordinate> build) {
 
 List<AonwRoadPlan> _readRoadPlans(Object? source, AonwCoordinate origin) {
   final destinations = <String>{};
+  final bypasses = <(int, int)>{};
   return readList(source, 'road plans', (item, _) {
     final plan = AonwRoadPlan.fromJson(item);
-    if (!destinations.add(plan.destination) ||
-        plan.path.first.col != origin.col ||
-        plan.path.first.row != origin.row) {
-      throw const FormatException(
-        'Duplicate road destination or mismatched origin.',
-      );
+    final bypass = plan.bypass;
+    final unique = bypass == null
+        ? destinations.add(plan.destination)
+        : bypasses.add((bypass.col, bypass.row));
+    if (!unique ||
+        bypasses.length > 3 ||
+        !_sameRoadHex(plan.path.first, origin)) {
+      throw const FormatException('Invalid road destinations or origin.');
     }
     return plan;
   });

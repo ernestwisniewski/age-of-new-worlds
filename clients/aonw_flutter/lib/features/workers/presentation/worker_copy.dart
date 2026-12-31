@@ -52,7 +52,23 @@ final class WorkerCopy {
 
   String improvement(String name) => _l10n.presentationName(name);
 
-  String get planRoad => _l10n.workerRoadPlan;
+  String roadPlanLabel(List<RoadPlanView> plans) {
+    if (!plans.any((plan) => plan.bypass != null)) return _l10n.workerRoadPlan;
+    if (plans.every((plan) => plan.bypass != null)) {
+      return _l10n.workerBypassPlan;
+    }
+    return _l10n.workerRoadRoutes;
+  }
+
+  String roadTarget(RoadPlanView plan) =>
+      _roadTarget(plan.destinationName, plan.bypass);
+
+  String activeRoadTarget(String city, WorkerJobView? job) =>
+      _roadTarget(city, job is RoadConstructionJobView ? job.bypass : null);
+
+  String _roadTarget(String city, MapHexCoordinate? bypass) => bypass == null
+      ? _l10n.workerRoadActive(city)
+      : _l10n.workerBypassTarget(city, bypass.col, bypass.row);
 
   String buildTime(int turns) => _l10n.turnCountLabel(turns);
 

@@ -313,7 +313,10 @@ enum ReplayRuntimeCommand {
     CancelWorkerJob(WorkerUnitRequest),
     AssignWorkerToHex(WorkerUnitRequest),
     CancelWorkerAssignment(WorkerUnitRequest),
-    BuildRoad(WorkerUnitRequest, Option<CityId>),
+    BuildRoad(
+        WorkerUnitRequest,
+        Option<crate::command_dispatch::RoadDestination>,
+    ),
     AutomateWorker(WorkerUnitRequest),
     Attack(AttackHexRequest),
     Move(MoveUnitRequest),

@@ -253,6 +253,7 @@ fn threatening_enemy_interrupts_before_the_last_build_tick_and_restores_control(
     let unit = worker("road", &owner, at(1), 2).after_worker_job_started(WorkerJob::RoadPlan {
         target: at(1),
         destination: destination(),
+        bypass: None,
         path: Box::new([at(1), at(2), at(3)]),
         remaining_turns: 1,
         total_turns: 2,

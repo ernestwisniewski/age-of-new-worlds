@@ -49,9 +49,23 @@ abstract final class AonwWorkerRequest {
     required int expectedRevision,
     required String unitId,
     String? destination,
-  }) => _workerCommand('buildRoad', expectedRevision, unitId, {
-    if (destination != null) 'destination': destination,
-  });
+    AonwCoordinate? bypass,
+  }) {
+    if (bypass != null && (destination == null || destination.trim().isEmpty)) {
+      throw ArgumentError.value(
+        destination,
+        'destination',
+        'A bypass needs a supply city.',
+      );
+    }
+    if (bypass != null && !bypass.isMapPosition) {
+      throw ArgumentError.value(bypass, 'bypass', 'Invalid construction site.');
+    }
+    return _workerCommand('buildRoad', expectedRevision, unitId, {
+      if (destination != null) 'destination': destination,
+      if (bypass != null) 'bypass': {'col': bypass.col, 'row': bypass.row},
+    });
+  }
 
   static AonwClientRequest automate({
     required int expectedRevision,

@@ -6,6 +6,7 @@ import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/workers/application/worker_session_port.dart';
 import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
+import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,23 +14,26 @@ import '../../../support/localized_test_app.dart';
 import '../../../support/map_test_fixture.dart';
 
 void main() {
-  for (final size in [
-    const Size(1024, 768),
-    const Size(360, 640),
-    const Size(844, 390),
+  for (final (size, bypass) in [
+    (const Size(1024, 768), false),
+    (const Size(360, 640), false),
+    (const Size(844, 390), false),
+    (const Size(390, 844), true),
   ]) {
-    testWidgets('map worker reviews a city road and confirms once at $size', (
+    testWidgets('map worker reviews a road and confirms once at $size', (
       tester,
     ) async {
       final worker = testVisibleUnit(kind: VisibleUnitKind.worker);
       final plan = RoadPlanView(
-        destination: 'east',
-        destinationName: 'Port',
+        destination: bypass ? 'west' : 'east',
+        destinationName: bypass ? 'Roma' : 'Port',
+        bypass: bypass ? (col: 1, row: 0) : null,
+        restoredUnits: bypass ? 2 : 0,
         path: const [(col: 0, row: 0), (col: 1, row: 0)],
         buildHexes: const [(col: 1, row: 0)],
         turns: 3,
-        gold: 2,
-        supply: 2,
+        gold: bypass ? 0 : 2,
+        supply: bypass ? 0 : 2,
       );
       final game = AonwFlameGame();
       final session = _session(worker, plan);
@@ -72,7 +76,17 @@ void main() {
         findsNothing,
       );
       expect(game.world.roadPlanLayer.debugSiteCount, 1);
-      expect(find.text('Road to Port'), findsOneWidget);
+      if (bypass) {
+        final l10n = tester.element(confirm).aonwL10n;
+        expect(
+          find.text(l10n.workerBypassTarget('Roma', 1, 0)),
+          findsOneWidget,
+        );
+        expect(find.text(l10n.workerBypassRestored(2)), findsOneWidget);
+        expect(find.text(l10n.empireRoadBenefit(0, 0)), findsNothing);
+      } else {
+        expect(find.text('Road to Port'), findsOneWidget);
+      }
       expect(find.textContaining('New segments'), findsOneWidget);
       expect(confirm.hitTestable(), findsOneWidget);
       expect(session.workerCommandCalls, 0);
@@ -153,12 +167,13 @@ FakeGameSession _session(VisibleUnitView unit, RoadPlanView plan) {
           testVisibleUnit(
             kind: VisibleUnitKind.worker,
             coordinate: (col: 1, row: 0),
-            workerJob: const RoadConstructionJobView(
+            workerJob: RoadConstructionJobView(
               target: (col: 1, row: 0),
               remainingTurns: 3,
               totalTurns: 3,
-              destination: 'east',
-              path: [(col: 1, row: 0)],
+              destination: plan.destination,
+              bypass: plan.bypass,
+              path: const [(col: 1, row: 0)],
             ),
           ),
         ],

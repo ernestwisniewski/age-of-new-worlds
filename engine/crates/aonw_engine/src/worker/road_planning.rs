@@ -1,5 +1,6 @@
-//! Plan a continuous intercity corridor without changing canonical state.
+//! Plan intercity corridors and supply bypasses without changing canonical state.
 
+mod bypass;
 mod search;
 #[cfg(test)]
 mod tests;
@@ -18,8 +19,12 @@ use crate::{EngineContext, ROAD_GOLD_PER_CITY, ROAD_SUPPLY_PER_CITY};
 /// One safe road corridor available to the worker in this revision.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct RoadPlan {
-    /// Owned city at the far end of this corridor.
+    /// Owned destination city, or the supplying city component for a bypass.
     pub destination: CityId,
+    /// Last construction site of a bypass. Ordinary corridors leave this empty.
+    pub bypass: Option<HexCoord>,
+    /// Cut units that would receive supplies again at their current positions.
+    pub restored_units: u32,
     /// Worker position through the last approach, excluding the destination center.
     pub path: Box<[HexCoord]>,
     /// Missing road segments in construction order.
@@ -32,10 +37,40 @@ pub struct RoadPlan {
     pub supply: i64,
 }
 
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum Request {
+    Options,
+    Intercity,
+    Bypass,
+}
+
+pub(super) fn options(state: &GameState, context: EngineContext<'_>, unit: &Unit) -> Vec<RoadPlan> {
+    plan(state, context, unit, Request::Options)
+}
+
+pub(super) fn bypass_plans(
+    state: &GameState,
+    context: EngineContext<'_>,
+    unit: &Unit,
+) -> Vec<RoadPlan> {
+    plan(state, context, unit, Request::Bypass)
+}
+
 pub(super) fn road_plans(
     state: &GameState,
     context: EngineContext<'_>,
     unit: &Unit,
+) -> Vec<RoadPlan> {
+    plan(state, context, unit, Request::Intercity)
+}
+
+// Options share the network, reservations and tile cache across both searches.
+// Execution only recomputes the requested kind of order.
+fn plan(
+    state: &GameState,
+    context: EngineContext<'_>,
+    unit: &Unit,
+    request: Request,
 ) -> Vec<RoadPlan> {
     let owner = unit.owner_player_id();
     if unit.kind() != UnitKind::Worker
@@ -46,42 +81,46 @@ pub(super) fn road_plans(
         || unit.queued_path().is_some()
         || unit.posture() != UnitPosture::Active
         || state.fog_of_war().visibility(owner, unit.position()) != FogVisibility::Visible
-        || state
+    {
+        return Vec::new();
+    }
+    let intercity = request != Request::Bypass
+        && state
             .cities()
             .iter()
             .filter(|city| city.owner_player_id() == owner)
             .nth(1)
-            .is_none()
-    {
+            .is_some();
+    let bypass = request != Request::Intercity
+        && unit.merchant_trade_route().is_none()
+        && state.interaction().turn_skip_restore(unit.id()).is_none()
+        && !state.transport_network().segments().is_empty();
+    if !intercity && !bypass {
         return Vec::new();
     }
     let (network, anchors) = RoadNetwork::with_anchors(state, owner, context.ruleset());
-    let Some(origin) = origin_anchor(&anchors, state, unit.position()) else {
-        return Vec::new();
-    };
-    let mut destinations = state
-        .cities()
-        .iter()
-        .filter(|city| {
+    let mut destinations = Vec::new();
+    if intercity && let Some(origin) = origin_anchor(&anchors, state, unit.position()) {
+        destinations.extend(state.cities().iter().filter(|city| {
             city.owner_player_id() == owner && anchors.get(&city.center()) != Some(origin)
-        })
-        .collect::<Vec<_>>();
-    if destinations.is_empty() {
+        }));
+        destinations
+            .sort_unstable_by_key(|city| (unit.position().distance_to(city.center()), city.id()));
+    }
+    let bypass = bypass && network.has_blockade() && !anchors.is_empty();
+    if destinations.is_empty() && !bypass {
         return Vec::new();
     }
-    destinations
-        .sort_unstable_by_key(|city| (unit.position().distance_to(city.center()), city.id()));
-    let mut board = Board {
-        inspected: BTreeMap::new(),
-        state,
-        context: context.with_world(state),
-        unit,
-        threats: threats(state, context, unit, state.fog_of_war()).collect(),
-        reserved: reservations(state, unit),
-        network,
-        anchors,
+    let mut board = Board::new(state, context, unit, network, anchors);
+    let mut plans = if destinations.is_empty() {
+        Vec::new()
+    } else {
+        search::find_plans(&mut board, &destinations)
     };
-    search::find_plans(&mut board, &destinations)
+    if bypass {
+        plans.extend(bypass::plans(&mut board));
+    }
+    plans
 }
 
 // Keep two workers from claiming the same missing segments. A completed
@@ -141,7 +180,26 @@ enum Tile {
     Build(u32),
 }
 
-impl Board<'_> {
+impl<'a> Board<'a> {
+    fn new(
+        state: &'a GameState,
+        context: EngineContext<'a>,
+        unit: &'a Unit,
+        network: RoadNetwork,
+        anchors: BTreeMap<HexCoord, CityId>,
+    ) -> Self {
+        Self {
+            inspected: BTreeMap::new(),
+            state,
+            context: context.with_world(state),
+            unit,
+            threats: threats(state, context, unit, state.fog_of_war()).collect(),
+            reserved: reservations(state, unit),
+            network,
+            anchors,
+        }
+    }
+
     // All destinations share one eligibility check per coordinate, including
     // blocked tiles reached from several neighboring positions.
     fn tile(&mut self, hex: HexCoord) -> Option<Tile> {
@@ -206,6 +264,8 @@ impl Board<'_> {
         let count = i64::try_from(newly_connected.len()).ok()?;
         Some(RoadPlan {
             destination: destination.clone(),
+            bypass: None,
+            restored_units: 0,
             path: path.into_boxed_slice(),
             build_hexes,
             turns,

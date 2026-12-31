@@ -35,7 +35,10 @@ pub(super) enum DecodedCommand {
     CancelWorkerJob(WorkerUnitRequest),
     AssignWorkerToHex(WorkerUnitRequest),
     CancelWorkerAssignment(WorkerUnitRequest),
-    BuildRoad(WorkerUnitRequest, Option<CityId>),
+    BuildRoad(
+        WorkerUnitRequest,
+        Option<crate::command_dispatch::RoadDestination>,
+    ),
     AutomateWorker(WorkerUnitRequest),
     Attack(AttackHexRequest),
     Move(MoveUnitRequest),
@@ -281,9 +284,14 @@ pub(super) fn command(command: ClientCommandDto) -> Result<DecodedCommand, Clien
             expected_revision,
             unit_id,
             destination,
+            bypass,
         } => Ok(DecodedCommand::BuildRoad(
             worker_unit(expected_revision, unit_id)?,
-            destination.map(decode_city_id).transpose()?,
+            crate::command_dispatch::RoadDestination::decode(
+                destination.map(decode_city_id).transpose()?,
+                bypass,
+            )
+            .map_err(|error| ClientDecodeError::new("invalid_road_bypass", error))?,
         )),
         ClientCommandDto::AutomateWorker {
             expected_revision,

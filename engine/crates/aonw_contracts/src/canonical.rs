@@ -197,6 +197,12 @@ pub enum WorkerJobDto {
     RoadPlan {
         target: CoordinateDto,
         destination: String,
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "CoordinateDto::bypass_when_present"
+        )]
+        bypass: Option<CoordinateDto>,
         path: Vec<CoordinateDto>,
         remaining_turns: u32,
         total_turns: u32,
@@ -266,6 +272,35 @@ pub struct PlayerPairDto {
 pub struct CoordinateDto {
     pub col: i32,
     pub row: i32,
+}
+
+impl CoordinateDto {
+    pub(crate) fn bypass_when_present<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Option<Self>, D::Error> {
+        // A missing selector means a different order. Do not silently downgrade null.
+        // The default struct visitor would also accept a positional [col, row].
+        struct Site;
+        impl<'de> serde::de::Visitor<'de> for Site {
+            type Value = CoordinateDto;
+
+            fn expecting(&self, formatter: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+                formatter.write_str("a road bypass coordinate object")
+            }
+
+            fn visit_map<A: serde::de::MapAccess<'de>>(
+                self,
+                map: A,
+            ) -> Result<Self::Value, A::Error> {
+                CoordinateDto::deserialize(serde::de::value::MapAccessDeserializer::new(map))
+            }
+        }
+        let coordinate = deserializer.deserialize_map(Site)?;
+        if coordinate.col < 0 || coordinate.row < 0 {
+            return Err(serde::de::Error::custom("negative road bypass coordinate"));
+        }
+        Ok(Some(coordinate))
+    }
 }
 
 /// Strict canonical state codec error.

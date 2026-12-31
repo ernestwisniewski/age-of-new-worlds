@@ -96,8 +96,8 @@ a private view from another player's history.
 
 | Boundary | Contract |
 | --- | --- |
-| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 65 |
-| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 29 |
+| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 66 |
+| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 30 |
 | Stored state and replay | [Schema 3 and behavior 12](engine-persistence.md#behavior-12) |
 
 Both native adapters require an exact version match. Serverpod forwards
@@ -380,9 +380,25 @@ options before offering a different route.
 
 ## Empire and worker queries
 
+Client API 66 and server host API 30 extend road planning with
+[construction around blockades](game-design/road-network.md#building-a-bypass).
+
+- The owner's `workerOptions.roadPlans` can include up to three bypasses
+  after the city routes. Each has a distinct `bypass` coordinate, the
+  last entry in both `path` and `buildHexes`. Here `destination` is an
+  owned anchor city. `restoredUnits` counts currently cut units that
+  would receive deliveries after the new segments open.
+- Submit `buildRoad` with the worker, revision, `destination` and
+  `bypass`. The engine recomputes the options and requires a matching
+  city and endpoint. Omit both fields for a single segment. A bypass
+  without an anchor, a null endpoint or a client-supplied path is invalid.
+- The owner sees the endpoint in an active `roadConstruction` job.
+  [Saves and replays](engine-persistence.md#behavior-12) keep this
+  coordinate. Ordinary intercity orders omit it.
+
 Client API 57 and server host API 21 add [road planning](game-design/road-network.md#planning-a-road).
 
-- When routes are available, `workerOptions.roadPlans` contains one
+- For intercity routes, `workerOptions.roadPlans` contains one
   proposal per destination. Each lists `destination`, `path`, `buildHexes`,
   estimated `turns`, extra `gold` per turn and `supply` before the map limit.
   The path starts at the worker and ends next to the destination city.

@@ -4183,6 +4183,53 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String get workerBypassPlan => 'Plan bypass';
+
+  @override
+  String get workerRoadRoutes => 'Plan road';
+
+  @override
+  String workerBypassTarget(String city, int col, int row) {
+    return 'Bypass ($col, $row) · $city';
+  }
+
+  @override
+  String workerBypassRestored(int count) {
+    return 'Units resupplied · $count';
+  }
+
+  @override
+  String get workerBypassActive => 'Bypass construction';
+
+  @override
+  String get workerBypassConfirm => 'Build bypass';
+
+  @override
+  String get workerBypassSafety =>
+      'The forecast assumes units and blockades stay in place. The worker stops if the route becomes unsafe. Supply is shown before the map limit.';
+
+  @override
+  String get supplyBypassFind => 'Find a bypass';
+
+  @override
+  String get supplyBypassMore => 'Check more workers';
+
+  @override
+  String get supplyBypassWorkers => 'Choose a worker to preview the route';
+
+  @override
+  String get supplyBypassUnavailable =>
+      'No safe bypass found. Scout around the blockade and position a worker near a connected road.';
+
+  @override
+  String get supplyBypassChanged =>
+      'Could not verify the bypass. Check the network and try again.';
+
+  @override
+  String get supplyBypassNoWorkers =>
+      'No free worker with movement left this turn.';
+
+  @override
   String get supplyDisruptions => 'Supply disruptions';
 
   @override

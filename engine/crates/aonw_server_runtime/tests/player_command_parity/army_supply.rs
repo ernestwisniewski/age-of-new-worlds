@@ -11,6 +11,8 @@ use aonw_server_runtime::query_player_dto;
 
 use super::*;
 
+#[path = "supply_bypass.rs"]
+mod supply_bypass;
 #[path = "supply_disruptions.rs"]
 mod supply_disruptions;
 
@@ -70,9 +72,18 @@ fn query_private_report(
     local: &mut LocalRuntime,
 ) -> ClientQueryResultDto {
     let query = ClientQueryDto::UnitActionOptions {
-        expected_revision: 7,
+        expected_revision: fixture.state.revision().get(),
         unit_id: "guard".into(),
     };
+    query_private(fixture, local, query, "unit_not_controlled")
+}
+
+fn query_private(
+    fixture: &support::Fixture,
+    local: &mut LocalRuntime,
+    query: ClientQueryDto,
+    foreign_error: &str,
+) -> ClientQueryResultDto {
     let request = |actor: &str| PlayerQueryServerRequestDto {
         api_version: SERVER_HOST_API_VERSION,
         behavior_fingerprint: Some(aonw_engine::ENGINE_BEHAVIOR_FINGERPRINT.to_owned()),
@@ -88,7 +99,7 @@ fn query_private_report(
     else {
         panic!("foreign supply was disclosed")
     };
-    assert_eq!(error.code, "unit_not_controlled");
+    assert_eq!(error.code, foreign_error);
     let ServerPlayerQueryOutcomeDto::Success { result } =
         query_player_dto(fixture.world.clone(), request("player-1")).unwrap()
     else {

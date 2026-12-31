@@ -131,6 +131,32 @@ impl<'a> ArmySupplyResolver<'a> {
     }
 
     fn at_position(&mut self, owner: &PlayerId, position: HexCoord) -> ArmySupply {
+        self.resolve(owner, position, None)
+    }
+
+    /// Reuse delivery rules with the planner's validated post-construction
+    /// network. Existing blockades and combat positions stay fixed.
+    pub(crate) fn supplied_after_construction(
+        &mut self,
+        unit: &Unit,
+        network: &RoadNetwork,
+        active: &Anchors,
+    ) -> bool {
+        self.resolve(
+            unit.owner_player_id(),
+            unit.position(),
+            Some((network, active)),
+        )
+        .source
+        .is_some()
+    }
+
+    fn resolve(
+        &mut self,
+        owner: &PlayerId,
+        position: HexCoord,
+        forecast: Option<(&RoadNetwork, &Anchors)>,
+    ) -> ArmySupply {
         let mut cut = false;
         let mut no_road = false;
         let nearby = self
@@ -151,7 +177,14 @@ impl<'a> ArmySupplyResolver<'a> {
                     return None;
                 }
                 let mut dispatch_blocked = false;
-                let has_road = self.can_dispatch(owner, center, &mut dispatch_blocked);
+                let has_road = self.can_dispatch(owner, center, &mut dispatch_blocked)
+                    || forecast.is_some_and(|(roads, active)| {
+                        center.neighbors().any(|hex| {
+                            roads.status(hex).is_some()
+                                && active.contains_key(&hex)
+                                && self.state.city_at(hex).is_none()
+                        })
+                    });
                 if has_road && reachable {
                     return Some((distance, center));
                 }
@@ -163,7 +196,7 @@ impl<'a> ArmySupplyResolver<'a> {
         if let Some((distance, center)) = nearby {
             return ArmySupply::delivered(ArmySupplyStatus::City, center, distance, CITY_RANGE);
         }
-        self.road_supply(owner, position, cut, no_road)
+        self.road_supply(owner, position, cut, no_road, forecast)
     }
 
     fn can_dispatch(&self, owner: &PlayerId, center: HexCoord, blocked: &mut bool) -> bool {
@@ -228,19 +261,24 @@ impl<'a> ArmySupplyResolver<'a> {
         position: HexCoord,
         city_cut: bool,
         no_road: bool,
+        forecast: Option<(&RoadNetwork, &Anchors)>,
     ) -> ArmySupply {
         let state = self.state;
         let local = || {
             std::iter::once(position)
                 .chain(position.neighbors())
-                .filter(|&hex| own_road(state, owner, hex))
+                .filter(|&hex| {
+                    own_road(state, owner, hex)
+                        || forecast.is_some_and(|(roads, _)| {
+                            roads.status(hex).is_some() && state.city_at(hex).is_none()
+                        })
+                })
         };
         if local().next().is_none() {
             return ArmySupply::unavailable(city_cut, no_road);
         }
 
         let ruleset = self.ruleset;
-        let roads = self.player_roads(owner);
         // Anchors also cover single-city spurs, unlike the intercity gold bonus.
         let delivery = |anchors: &Anchors| {
             local()
@@ -248,9 +286,15 @@ impl<'a> ArmySupplyResolver<'a> {
                 .map(|hex| (u32::from(hex != position), hex))
                 .min()
         };
-        if let Some((distance, source)) = delivery(&roads.active) {
+        let active =
+            forecast.map_or_else(|| &self.player_roads(owner).active, |(_, active)| active);
+        if let Some((distance, source)) = delivery(active) {
             return ArmySupply::delivered(ArmySupplyStatus::Road, source, distance, ROAD_RANGE);
         }
+        if forecast.is_some() {
+            return ArmySupply::unavailable(city_cut, no_road);
+        }
+        let roads = self.player_roads(owner);
         let cut = city_cut
             || (roads.has_blockade
                 && delivery(roads.without_blockades.get_or_insert_with(|| {

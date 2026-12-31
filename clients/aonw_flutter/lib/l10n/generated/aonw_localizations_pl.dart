@@ -4205,6 +4205,53 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String get workerBypassPlan => 'Zaplanuj objazd';
+
+  @override
+  String get workerRoadRoutes => 'Zaplanuj drogę';
+
+  @override
+  String workerBypassTarget(String city, int col, int row) {
+    return 'Objazd ($col, $row) · $city';
+  }
+
+  @override
+  String workerBypassRestored(int count) {
+    return 'Jednostki, które odzyskają zaopatrzenie · $count';
+  }
+
+  @override
+  String get workerBypassActive => 'Budowa objazdu';
+
+  @override
+  String get workerBypassConfirm => 'Zbuduj objazd';
+
+  @override
+  String get workerBypassSafety =>
+      'Prognoza zakłada, że jednostki i blokady pozostaną na miejscu. Robotnik przerwie budowę, jeśli trasa stanie się niebezpieczna. Premia do zaopatrzenia nie uwzględnia limitu mapy.';
+
+  @override
+  String get supplyBypassFind => 'Znajdź objazd';
+
+  @override
+  String get supplyBypassMore => 'Sprawdź kolejnych robotników';
+
+  @override
+  String get supplyBypassWorkers => 'Wybierz robotnika, aby zobaczyć trasę';
+
+  @override
+  String get supplyBypassUnavailable =>
+      'Nie znaleziono bezpiecznego objazdu. Zbadaj okolice blokady i ustaw robotnika w pobliżu połączonej drogi.';
+
+  @override
+  String get supplyBypassChanged =>
+      'Nie udało się potwierdzić objazdu. Sprawdź sieć dróg i spróbuj ponownie.';
+
+  @override
+  String get supplyBypassNoWorkers =>
+      'Brak wolnych robotników z punktami ruchu w tej turze.';
+
+  @override
   String get supplyDisruptions => 'Przerwy w zaopatrzeniu';
 
   @override

@@ -200,16 +200,19 @@ final class AonwRoadConstructionJobView extends AonwWorkerJobView {
     required super.remainingTurns,
     required super.totalTurns,
     this.destination,
+    this.bypass,
     this.path = const [],
   });
 
   final String? destination;
+  final AonwCoordinate? bypass;
   final List<AonwCoordinate> path;
 
   factory AonwRoadConstructionJobView.fromJson(Map<String, Object?> value) {
     final planned = value.containsKey('destination');
     requireKeys(value, {
       if (planned) ...['destination', 'path'],
+      if (value.containsKey('bypass')) 'bypass',
       'type',
       'target',
       'remainingTurns',
@@ -235,12 +238,28 @@ final class AonwRoadConstructionJobView extends AonwWorkerJobView {
     }
     return AonwRoadConstructionJobView(
       target: target,
+      bypass: _remainingBypass(value, path),
       destination: destination,
       path: path,
       remainingTurns: readUnsigned(value['remainingTurns'], 'remaining turns'),
       totalTurns: readUnsigned(value['totalTurns'], 'total turns'),
     );
   }
+}
+
+AonwCoordinate? _remainingBypass(
+  Map<String, Object?> value,
+  List<AonwCoordinate> path,
+) {
+  if (!value.containsKey('bypass')) return null;
+  final bypass = AonwCoordinate.fromJson(value['bypass']);
+  if (!bypass.isMapPosition ||
+      path.isEmpty ||
+      bypass.col != path.last.col ||
+      bypass.row != path.last.row) {
+    throw const FormatException('Inconsistent remaining bypass endpoint.');
+  }
+  return bypass;
 }
 
 enum AonwTroopKind {

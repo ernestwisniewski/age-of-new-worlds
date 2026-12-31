@@ -192,6 +192,7 @@ fn decode_activity(
                 WorkerJobDto::RoadPlan {
                     target,
                     destination,
+                    bypass,
                     path: steps,
                     remaining_turns,
                     total_turns,
@@ -210,6 +211,7 @@ fn decode_activity(
                                 error.to_string(),
                             )
                         })?,
+                        bypass: bypass.map(decode_coordinate),
                         path: steps.into_iter().map(decode_coordinate).collect(),
                         remaining_turns,
                         total_turns,
@@ -271,12 +273,14 @@ pub fn encode_unit_activity(activity: &UnitActivity) -> UnitActivityDto {
         WorkerJob::RoadPlan {
             target,
             destination,
+            bypass,
             path,
             remaining_turns,
             total_turns,
         } => WorkerJobDto::RoadPlan {
             target: encode_coordinate(*target),
             destination: destination.as_str().to_owned(),
+            bypass: bypass.map(encode_coordinate),
             path: path.iter().copied().map(encode_coordinate).collect(),
             remaining_turns: *remaining_turns,
             total_turns: *total_turns,

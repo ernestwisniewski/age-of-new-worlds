@@ -68,14 +68,11 @@ final class AonwArmySupply {
     final hex = source;
     final steps = distance;
     return hex != null &&
-        _isMapIndex(hex.col) &&
-        _isMapIndex(hex.row) &&
+        hex.isMapPosition &&
         steps != null &&
         steps >= 0 &&
         steps <= expectedRange &&
         range == expectedRange &&
         recoveryPerTurn == 2;
   }
-
-  static bool _isMapIndex(int value) => value >= 0 && value <= 0x7fffffff;
 }

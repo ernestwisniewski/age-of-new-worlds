@@ -1,5 +1,5 @@
-use aonw_contracts::{ReplayCommandDto, ReplayRecordDto};
-use aonw_domain::{FieldImprovementKind, UnitId};
+use aonw_contracts::{CoordinateDto, ReplayCommandDto, ReplayRecordDto};
+use aonw_domain::{CityId, FieldImprovementKind, HexCoord, UnitId};
 use aonw_engine::{
     AssignWorkerToHexCommand, AutomateWorkerCommand, BuildRoadCommand,
     CancelWorkerAssignmentCommand, CancelWorkerJobCommand, ConfirmWorkerImprovementCommand,
@@ -30,12 +30,38 @@ pub struct WorkerUnitRequest {
     pub unit_id: UnitId,
 }
 
+#[derive(Clone, Debug)]
+pub(crate) struct RoadDestination {
+    city: CityId,
+    bypass: Option<HexCoord>,
+}
+
+impl RoadDestination {
+    pub(crate) fn decode(
+        city: Option<CityId>,
+        bypass: Option<CoordinateDto>,
+    ) -> Result<Option<Self>, &'static str> {
+        if let Some(site) = bypass {
+            if city.is_none() {
+                return Err("road bypass requires a destination");
+            }
+            if site.col < 0 || site.row < 0 {
+                return Err("negative road bypass coordinate");
+            }
+        }
+        Ok(city.map(|city| Self {
+            city,
+            bypass: bypass.map(|site| HexCoord::new(site.col, site.row)),
+        }))
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum RuntimeWorkerCommandKind<'a> {
     CancelJob,
     Assign,
     CancelAssignment,
-    BuildRoad(Option<&'a aonw_domain::CityId>),
+    BuildRoad(Option<&'a RoadDestination>),
     Automate,
 }
 
@@ -126,13 +152,25 @@ pub(crate) fn dispatch_worker_unit(
         ),
         RuntimeWorkerCommandKind::BuildRoad(destination) => (
             PlayerCommand::BuildRoad(match destination {
-                Some(city) => BuildRoadCommand::to_city(expected_revision, &command.unit_id, city),
+                Some(RoadDestination {
+                    city,
+                    bypass: Some(site),
+                }) => BuildRoadCommand::bypass(expected_revision, &command.unit_id, city, *site),
+                Some(RoadDestination { city, bypass: None }) => {
+                    BuildRoadCommand::to_city(expected_revision, &command.unit_id, city)
+                }
                 None => BuildRoadCommand::new(expected_revision, &command.unit_id),
             }),
             ReplayCommandDto::BuildRoad {
                 expected_revision,
                 unit_id,
-                destination: destination.map(|city| city.as_str().to_owned()),
+                destination: destination.map(|order| order.city.as_str().to_owned()),
+                bypass: destination
+                    .and_then(|order| order.bypass)
+                    .map(|site| CoordinateDto {
+                        col: site.col(),
+                        row: site.row(),
+                    }),
             },
         ),
         RuntimeWorkerCommandKind::Automate => (

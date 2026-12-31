@@ -17,7 +17,7 @@ final class _WorkerCommand {
 
   String? caption(AonwLocalizations l10n) => switch (action) {
     BuildRoadActionView() => l10n.selectionAction('road'),
-    PreviewRoadPlanActionView() => l10n.workerRoadPlan,
+    PreviewRoadPlanActionView() => label,
     AutomateWorkerActionView() => l10n.selectionAction('automate'),
     AssignWorkerToHexActionView() => l10n.selectionAction('assign'),
     _ => null,
@@ -78,7 +78,7 @@ List<_WorkerCommand> _workerCommands(
         unitId: options.unitId,
         plan: options.roadPlans.first,
       ),
-      copy.planRoad,
+      copy.roadPlanLabel(options.roadPlans),
       Icons.route_outlined,
     ),
   if (options.automation case final automation?)

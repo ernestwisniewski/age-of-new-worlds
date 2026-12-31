@@ -8,11 +8,21 @@ List<RoadPlanView> _roadPlans(
   if (wire.roadPlans.isEmpty) return const [];
   if (player == null) throw const FormatException('Missing road recipient.');
   final cities = <String>{};
+  final bypasses = <MapHexCoordinate>{};
   final origin = _coordinate(wire.coordinate, map);
-  return [
-    for (final plan in wire.roadPlans)
-      _roadPlan(plan, map, player, origin, cities),
-  ];
+  final plans = <RoadPlanView>[];
+  for (final plan in wire.roadPlans) {
+    final mapped = _roadPlan(plan, map, player, origin);
+    final endpoint = mapped.bypass;
+    final unique = endpoint == null
+        ? cities.add(mapped.destination)
+        : bypasses.add(endpoint);
+    if (!unique || bypasses.length > 3) {
+      throw const FormatException('Invalid road destinations.');
+    }
+    plans.add(mapped);
+  }
+  return plans;
 }
 
 RoadPlanView _roadPlan(
@@ -20,26 +30,52 @@ RoadPlanView _roadPlan(
   MapView map,
   PlayerMapView player,
   MapHexCoordinate origin,
-  Set<String> cities,
 ) {
   final city = player.controlledCityById(plan.destination);
   final path = _roadPath(plan.path, map, origin);
+  final bypass = plan.bypass == null ? null : _coordinate(plan.bypass!, map);
   if (city == null ||
-      !cities.add(city.id) ||
-      !oddQNeighbors(path.last).contains(city.center) ||
-      path.any(
-        (hex) => player.fog.visibilityAt(hex) == MapFogVisibilityView.hidden,
-      )) {
-    throw const FormatException('Road does not reach a known controlled city.');
+      (bypass == null && !oddQNeighbors(path.last).contains(city.center)) ||
+      path.any((hex) {
+        final visibility = player.fog.visibilityAt(hex);
+        return bypass == null
+            ? visibility == MapFogVisibilityView.hidden
+            : visibility != MapFogVisibilityView.visible;
+      })) {
+    throw const FormatException('Invalid road anchor or route visibility.');
   }
   return RoadPlanView(
     destination: city.id,
     destinationName: city.name,
+    bypass: bypass,
+    restoredUnits: plan.restoredUnits,
     path: path,
     buildHexes: [for (final hex in plan.buildHexes) _coordinate(hex, map)],
     turns: plan.turns,
     gold: plan.gold,
     supply: plan.supply,
+  );
+}
+
+RoadConstructionJobView _roadJob(
+  AonwRoadConstructionJobView wire,
+  MapView map,
+) {
+  final target = _coordinate(wire.target, map);
+  final path = wire.destination == null
+      ? const <MapHexCoordinate>[]
+      : _roadPath(wire.path, map, target);
+  final bypass = wire.bypass == null ? null : _coordinate(wire.bypass!, map);
+  if (bypass != null && path.lastOrNull != bypass) {
+    throw const FormatException('Invalid active bypass endpoint.');
+  }
+  return RoadConstructionJobView(
+    destination: wire.destination,
+    bypass: bypass,
+    path: path,
+    target: target,
+    remainingTurns: _remainingTurns(wire),
+    totalTurns: wire.totalTurns,
   );
 }
 

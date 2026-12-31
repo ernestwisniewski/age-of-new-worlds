@@ -178,6 +178,7 @@ final class MapUnitDetails extends StatelessWidget {
           label: switch (job) {
             FieldImprovementJobView(:final improvement) =>
               l10n.presentationName(improvement.name),
+            RoadConstructionJobView(bypass: != null) => l10n.workerBypassActive,
             RoadConstructionJobView() => l10n.activityText('road'),
           },
           value: '${job.totalTurns - job.remainingTurns}/${job.totalTurns}',

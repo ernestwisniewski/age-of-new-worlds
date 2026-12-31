@@ -38,6 +38,8 @@ pub enum PersistenceError {
     InvalidUnit(IdentifierError),
     /// Persisted command city identifier is invalid.
     InvalidCity(IdentifierError),
+    /// Persisted bypass lacks a valid site or anchor city.
+    InvalidRoadBypass,
     /// Persisted command artifact identifier is invalid.
     InvalidArtifact(IdentifierError),
     /// Persisted trusted turn time is not canonical UTC.
@@ -124,6 +126,7 @@ impl core::fmt::Display for PersistenceError {
             Self::InvalidPlayer(source) => write!(formatter, "invalid player: {source}"),
             Self::InvalidUnit(source) => write!(formatter, "invalid unit: {source}"),
             Self::InvalidCity(source) => write!(formatter, "invalid city: {source}"),
+            Self::InvalidRoadBypass => formatter.write_str("invalid road bypass"),
             Self::InvalidArtifact(source) => write!(formatter, "invalid artifact: {source}"),
             Self::InvalidTurnTime(source) => write!(formatter, "invalid turn time: {source}"),
             Self::State(source) => write!(formatter, "invalid canonical state: {source}"),

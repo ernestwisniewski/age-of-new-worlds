@@ -14,4 +14,9 @@ final class AonwCoordinate {
 
   final int col;
   final int row;
+
+  /// Whether this can denote a tile. The recipient checks actual map bounds.
+  bool get isMapPosition => _isMapIndex(col) && _isMapIndex(row);
+
+  static bool _isMapIndex(int value) => value >= 0 && value <= 0x7fffffff;
 }

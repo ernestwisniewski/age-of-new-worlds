@@ -44,6 +44,7 @@ import '../../../turns/read_model/pending_turn_actions_view.dart';
 import '../../../workers/read_model/worker_view.dart';
 import '../../application/game_session_state.dart';
 import '../../application/hex_inspection_state.dart';
+import '../../application/map_coordinator.dart' show SupplyBypassChoice;
 import '../../application/map_interaction_state.dart';
 import '../../application/network_game_session_port.dart';
 import '../../read_model/map_scene.dart';

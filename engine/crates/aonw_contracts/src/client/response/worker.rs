@@ -61,9 +61,16 @@ pub enum WorkerJobViewDto {
     },
     /// Road construction.
     RoadConstruction {
-        /// Destination for an ongoing intercity order.
+        /// Destination city or anchor city of an ongoing bypass.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         destination: Option<String>,
+        /// Final construction site of an ongoing supply bypass.
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "CoordinateDto::bypass_when_present"
+        )]
+        bypass: Option<CoordinateDto>,
         /// Remaining corridor, beginning at the worker.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         path: Vec<CoordinateDto>,
@@ -76,13 +83,27 @@ pub enum WorkerJobViewDto {
     },
 }
 
-/// A server-computed route to a controlled city. The city center is not built on.
+/// A server-computed city route or supply bypass. City centers are not built on.
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RoadPlanDto {
     /// City identifier accepted by the build command.
     pub destination: String,
-    /// Worker coordinate through the final approach to the city.
+    /// Final construction site for a supply bypass only.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "CoordinateDto::bypass_when_present"
+    )]
+    pub bypass: Option<CoordinateDto>,
+    /// Cut units expected to regain supply, including zero for a bypass without cut units.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "restored_units_when_present"
+    )]
+    pub restored_units: Option<u32>,
+    /// Worker coordinate through the final approach or bypass site.
     pub path: Vec<CoordinateDto>,
     /// Coordinates that need new road segments.
     pub build_hexes: Vec<CoordinateDto>,
@@ -92,6 +113,32 @@ pub struct RoadPlanDto {
     pub gold: i64,
     /// Marginal supply capacity before the map limit.
     pub supply: i64,
+}
+
+fn restored_units_when_present<'de, D: serde::Deserializer<'de>>(
+    input: D,
+) -> Result<Option<u32>, D::Error> {
+    let count = u32::deserialize(input)?;
+    if !usize::try_from(count).is_ok_and(|n| n <= crate::MAX_GAME_STATE_UNIT_COUNT) {
+        return Err(serde::de::Error::custom("invalid restored unit count"));
+    }
+    Ok(Some(count))
+}
+
+pub(super) fn road_plans<'de, D: serde::Deserializer<'de>>(
+    input: D,
+) -> Result<Vec<RoadPlanDto>, D::Error> {
+    let plans = Vec::<RoadPlanDto>::deserialize(input)?;
+    for plan in &plans {
+        if plan.bypass.is_some() != plan.restored_units.is_some()
+            || plan.bypass.is_some_and(|site| {
+                plan.path.last() != Some(&site) || plan.build_hexes.last() != Some(&site)
+            })
+        {
+            return Err(serde::de::Error::custom("inconsistent road bypass preview"));
+        }
+    }
+    Ok(plans)
 }
 
 /// One currently legal field improvement.

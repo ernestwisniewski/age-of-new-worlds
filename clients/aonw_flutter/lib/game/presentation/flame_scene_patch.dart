@@ -444,7 +444,9 @@ bool _sameFlameWorkerJob(WorkerJobView? left, WorkerJobView? right) {
     ) =>
       leftImprovement == rightImprovement,
     (final RoadConstructionJobView a, final RoadConstructionJobView b) =>
-      a.destination == b.destination && listEquals(a.path, b.path),
+      a.destination == b.destination &&
+          a.bypass == b.bypass &&
+          listEquals(a.path, b.path),
     _ => false,
   };
 }

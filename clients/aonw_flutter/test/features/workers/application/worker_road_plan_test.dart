@@ -1,5 +1,6 @@
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
+import 'package:aonw_flutter/features/map/presentation/map_road_plan.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/workers/application/worker_session_port.dart';
 import 'package:aonw_flutter/features/workers/application/worker_state.dart';
@@ -42,6 +43,40 @@ void main() {
     },
   );
 
+  test(
+    'a city order cannot replace a previewed bypass sharing its anchor',
+    () async {
+      final bypass = RoadPlanView(
+        destination: 'east',
+        destinationName: 'EAST',
+        path: const [(col: 0, row: 0), (col: 1, row: 0)],
+        buildHexes: const [(col: 1, row: 0)],
+        bypass: (col: 1, row: 0),
+        restoredUnits: 1,
+        turns: 2,
+        gold: 0,
+        supply: 0,
+      );
+      final (controller, session) = await _open(bypass: bypass);
+      final city = _worker(controller).options!.roadPlans.first;
+      controller.executeWorkerAction(_preview(bypass));
+      final ready = controller.state as GameSessionReady;
+      expect(
+        selectedRoadPlan(ready.interaction, ready.recipient)?.route,
+        bypass.path,
+      );
+      controller.executeWorkerAction(_confirm(city));
+      expect(session.workerCommandCalls, 0);
+      controller.executeWorkerAction(_confirm(bypass));
+      await pumpEventQueue();
+      expect(session.workerCommandCalls, 1);
+      expect(
+        (session.lastWorkerAction as BuildRoadActionView).plan,
+        same(bypass),
+      );
+    },
+  );
+
   test('one confirmation authorizes only the current option', () async {
     final (controller, session) = await _open();
     final plan = _worker(
@@ -80,7 +115,9 @@ RoadPlanView _plan(String city) => RoadPlanView(
   supply: 2,
 );
 
-Future<(MapPresentationController, FakeGameSession)> _open() async {
+Future<(MapPresentationController, FakeGameSession)> _open({
+  RoadPlanView? bypass,
+}) async {
   final worker = testVisibleUnit(kind: VisibleUnitKind.worker);
   final cities = [
     testCityView(id: 'east', center: (col: 2, row: 0)),
@@ -93,7 +130,7 @@ Future<(MapPresentationController, FakeGameSession)> _open() async {
       stamp: testSessionStamp(),
       unitId: worker.id,
       coordinate: worker.coordinate,
-      roadPlans: [_plan('east'), _plan('south')],
+      roadPlans: [_plan('east'), _plan('south'), ?bypass],
       improvements: const [],
       canAssign: false,
       canBuildRoad: true,

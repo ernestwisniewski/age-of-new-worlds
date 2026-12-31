@@ -36,7 +36,7 @@ impl RoadNetwork {
     /// Computes the same connections for settlement, supply and the recipient view.
     #[must_use]
     pub fn for_player(state: &GameState, player: &PlayerId, ruleset: &RulesetDefinition) -> Self {
-        Self::derive(state, player, ruleset, None, false)
+        Self::derive(state, player, ruleset, None, false, &[])
     }
 
     /// The road planner also needs a city representative for each component,
@@ -46,8 +46,18 @@ impl RoadNetwork {
         player: &PlayerId,
         ruleset: &RulesetDefinition,
     ) -> (Self, BTreeMap<HexCoord, CityId>) {
+        Self::after_construction(state, player, ruleset, &[])
+    }
+
+    /// Preview only validated new segments, without cloning or mutating the world.
+    pub(crate) fn after_construction(
+        state: &GameState,
+        player: &PlayerId,
+        ruleset: &RulesetDefinition,
+        build: &[HexCoord],
+    ) -> (Self, BTreeMap<HexCoord, CityId>) {
         let mut anchors = BTreeMap::new();
-        let network = Self::derive(state, player, ruleset, Some(&mut anchors), false);
+        let network = Self::derive(state, player, ruleset, Some(&mut anchors), false, build);
         (network, anchors)
     }
 
@@ -65,7 +75,7 @@ impl RoadNetwork {
         ruleset: &RulesetDefinition,
     ) -> BTreeMap<HexCoord, CityId> {
         let mut anchors = BTreeMap::new();
-        Self::derive(state, player, ruleset, Some(&mut anchors), true);
+        Self::derive(state, player, ruleset, Some(&mut anchors), true, &[]);
         anchors
     }
 
@@ -75,6 +85,7 @@ impl RoadNetwork {
         ruleset: &RulesetDefinition,
         anchors: Option<&mut BTreeMap<HexCoord, CityId>>,
         ignore_blockades: bool,
+        build: &[HexCoord],
     ) -> Self {
         let mut network = Self::default();
         let mut remaining = BTreeMap::new();
@@ -91,6 +102,10 @@ impl RoadNetwork {
                     remaining.insert(hex, Node::Road);
                 }
             }
+        }
+        for &hex in build {
+            remaining.insert(hex, Node::Road);
+            network.roads.insert(hex, RoadStatus::Isolated);
         }
         if remaining.is_empty() && anchors.is_none() {
             return network;

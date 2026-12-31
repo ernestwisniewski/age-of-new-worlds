@@ -244,10 +244,13 @@ extension MapCoordinatorSelection on MapCoordinator {
     );
 
     if (_currentInteraction(generation) == null) return;
-    _loadSelectedUnitFeatures(unit, city);
+    await _loadSelectedUnitFeatures(unit, city);
   }
 
-  void _loadSelectedUnitFeatures(VisibleUnitView unit, CityView? city) {
+  Future<void> _loadSelectedUnitFeatures(
+    VisibleUnitView unit,
+    CityView? city,
+  ) async {
     _logistics.load(
       unitId: unit.id,
       readScope: _unitActionOptionsScope,
@@ -255,14 +258,14 @@ extension MapCoordinatorSelection on MapCoordinator {
       publish: _setState,
       isDisposed: () => _disposed,
     );
-    if (unit.kind == VisibleUnitKind.worker) {
-      _workers.load(
-        unitId: unit.id,
-        readState: () => _state,
-        publish: _setState,
-        isDisposed: () => _disposed,
-      );
-    }
+    final loading = unit.kind == VisibleUnitKind.worker
+        ? _workers.load(
+            unitId: unit.id,
+            readState: () => _state,
+            publish: _setState,
+            isDisposed: () => _disposed,
+          )
+        : null;
     if (city?.ownedDetails != null) {
       _cities.inspect(
         cityId: city!.id,
@@ -277,6 +280,7 @@ extension MapCoordinatorSelection on MapCoordinator {
         isDisposed: () => _disposed,
       );
     }
+    if (loading != null) await loading;
   }
 
   void _publishSelectedUnitReachability(

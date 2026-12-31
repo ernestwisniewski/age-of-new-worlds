@@ -11,6 +11,12 @@ typedef MapRoadPlan = ({
   List<MapHexCoordinate>? buildHexes,
 });
 
+extension MapRoadPlanRoute on MapRoadPlan {
+  /// Only intercity roads need the destination appended to the worker path.
+  List<MapHexCoordinate> get route =>
+      path.lastOrNull == destination ? path : [...path, destination];
+}
+
 MapRoadPlan? selectedRoadPlan(
   MapInteractionState interaction,
   PlayerMapView player,
@@ -49,7 +55,7 @@ MapRoadPlan? _preview(
   if (city == null) return null;
   return (
     path: plan.path,
-    destination: city.center,
+    destination: plan.bypass ?? city.center,
     buildHexes: plan.buildHexes,
   );
 }
@@ -63,5 +69,9 @@ MapRoadPlan? _activeRoad(VisibleUnitView unit, PlayerMapView player) {
   }
   final city = player.controlledCityById(job.destination!);
   if (city == null) return null;
-  return (path: job.path, destination: city.center, buildHexes: null);
+  return (
+    path: job.path,
+    destination: job.bypass ?? city.center,
+    buildHexes: null,
+  );
 }

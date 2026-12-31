@@ -61,6 +61,16 @@ extension _MapScreenSupply on _MapScreenState {
     final recovery = ready.interaction.supplyRecoveryFor(ready.recipient);
     return MapSupplyControls(
       recovery: recovery,
+      bypass:
+          ready.interaction.route == null &&
+              ready.inspection == null &&
+              _supplyRequest == null
+          ? (
+              find: (active, previous) =>
+                  widget.controller.findSupplyBypasses(ready, active, previous),
+              preview: (choice) => unawaited(_previewBypass(ready, choice)),
+            )
+          : null,
       onLocate: (hex, unitId) => _locateSupply(ready, hex, unitId),
       onRecover: recovery != null && _canRequestReturn(ready)
           ? () => _previewReturn(ready)
@@ -133,6 +143,26 @@ extension _MapScreenSupply on _MapScreenState {
       return null;
     }
     return ready;
+  }
+
+  Future<void> _previewBypass(
+    GameSessionReady expected,
+    SupplyBypassChoice choice,
+  ) async {
+    final ready = _readyForReturn(expected);
+    if (ready == null || _supplySelection != _supplyScope) return;
+    final controller = widget.controller;
+    final previewed = await controller.previewSupplyBypass(ready, choice);
+    if (!mounted || previewed || widget.controller != controller) return;
+    final current = controller.state;
+    if (current is GameSessionReady &&
+        identical(current.recipient, ready.recipient) &&
+        _supplyScope != null &&
+        current.interaction.selectedUnitId == choice.worker.id) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(context.aonwL10n.supplyBypassChanged)),
+      );
+    }
   }
 
   Future<void> _previewReturn(GameSessionReady expected) async {

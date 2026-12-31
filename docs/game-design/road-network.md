@@ -76,6 +76,33 @@ A brief **Supply lost** or **Supply restored** notice counts your units
 whose access changed. Switching between city and road delivery keeps
 the unit supplied.
 
+### Building a bypass
+
+Open **Supply disruptions** and choose **Find a bypass** for a blockaded
+road. The report checks up to eight ready workers nearest the blockades.
+Choose **Check more workers** to include the next group in the comparison.
+A worker needs movement left and must be on or next to a city or road in
+the affected network. A worker on the isolated side can also help. To
+check a specific worker, select it and open its road plans.
+
+Each row shows the worker's best proposal. More units back in supply
+ranks first, then fewer turns and fewer new segments. The forecast
+assumes units and blockades stay in place. A route can reconnect part of
+the network even when no unit immediately regains supply. Any extra gold
+and supply come from restored city connections, before the map limit.
+
+Choose a worker to preview the route on the map. The label names the
+supplying city and gives the coordinates of the last construction site.
+Use the destination selector to compare up to three bypasses per worker.
+Choose **Build bypass** to issue the order. The worker follows the
+approved path even if the original blockade lifts. Cancel the job to
+stop early and keep completed segments.
+
+The [search](../../engine/crates/aonw_engine/src/worker/road_planning/bypass.rs)
+uses fully visible terrain and avoids known threats. It examines up to
+32 possible endpoints within the road planner's search budget. If no
+safe route appears, scout around the blockade or reposition a worker.
+
 ### Returning to supply
 
 Select an unsupplied land combat unit. If it can move and has no queued

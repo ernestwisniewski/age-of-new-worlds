@@ -119,6 +119,7 @@ AonwClientRequest _request(WorkerActionView action, int expectedRevision) =>
       BuildRoadActionView(:final unitId, :final plan) =>
         AonwWorkerRequest.buildRoad(
           destination: plan?.destination,
+          bypass: _bypassTarget(plan),
           expectedRevision: expectedRevision,
           unitId: unitId,
         ),
@@ -127,6 +128,13 @@ AonwClientRequest _request(WorkerActionView action, int expectedRevision) =>
         unitId: unitId,
       ),
     };
+
+AonwCoordinate? _bypassTarget(RoadPlanView? plan) {
+  final target = plan?.bypass;
+  return target == null
+      ? null
+      : AonwCoordinate(col: target.col, row: target.row);
+}
 
 WorkerSessionException _transportFailure(
   EngineSessionTransportException error,

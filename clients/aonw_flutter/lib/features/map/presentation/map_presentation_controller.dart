@@ -418,6 +418,17 @@ extension MapPresentationMovePreviews on MapPresentationController {
     MapHexCoordinate target,
   ) => _coordinator.previewReachableMove(expected, target);
 
+  Future<SupplyBypassResult?> findSupplyBypasses(
+    GameSessionReady expected,
+    bool Function() active,
+    SupplyBypassResult? previous,
+  ) => _coordinator.findSupplyBypasses(expected, active, previous);
+
+  Future<bool> previewSupplyBypass(
+    GameSessionReady expected,
+    SupplyBypassChoice choice,
+  ) => _coordinator.previewSupplyBypass(expected, choice);
+
   Future<SupplyRecoveryResult> previewSupplyRecovery(
     GameSessionReady expected, {
     bool Function()? active,

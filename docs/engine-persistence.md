@@ -38,6 +38,14 @@ omit the opt-in and retain their original safety checks and digest.
 Loading a save restores the recorded stop without rerunning movement.
 Use client API 64 and host API 28 together for this feature.
 
+A [road bypass](game-design/road-network.md#building-a-bypass) stores
+`bypass` alongside the city ID in its command and active job. The endpoint
+must match the last hex of the remaining path. Its distinct digest tag
+preserves the meaning of older city orders. Saves resume construction
+from the current segment. Replays resolve the endpoint against the
+original revision. The projected supply gain is never persisted. Use
+client API 66 and host API 30 for games containing bypass orders.
+
 Local saves, replays and live server matches require the matching engine
 behavior. Keep a backup and the original binary for existing games. Finish
 or archive active matches on the matching server before upgrading. Changing

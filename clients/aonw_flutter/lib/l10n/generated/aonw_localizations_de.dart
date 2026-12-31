@@ -4310,6 +4310,53 @@ class AonwLocalizationsDe extends AonwLocalizations {
   }
 
   @override
+  String get workerBypassPlan => 'Umgehung planen';
+
+  @override
+  String get workerRoadRoutes => 'Straße planen';
+
+  @override
+  String workerBypassTarget(String city, int col, int row) {
+    return 'Umgehung ($col, $row) · $city';
+  }
+
+  @override
+  String workerBypassRestored(int count) {
+    return 'Wieder versorgte Einheiten · $count';
+  }
+
+  @override
+  String get workerBypassActive => 'Bau der Umgehung';
+
+  @override
+  String get workerBypassConfirm => 'Umgehung bauen';
+
+  @override
+  String get workerBypassSafety =>
+      'Die Prognose setzt voraus, dass Einheiten und Blockaden an Ort und Stelle bleiben. Bei Gefahr stoppt der Arbeiter den Bau. Die Versorgung wird vor Anwendung des Kartenlimits angezeigt.';
+
+  @override
+  String get supplyBypassFind => 'Umgehung suchen';
+
+  @override
+  String get supplyBypassMore => 'Weitere Bautrupps prüfen';
+
+  @override
+  String get supplyBypassWorkers => 'Arbeiter für die Routenvorschau wählen';
+
+  @override
+  String get supplyBypassUnavailable =>
+      'Keine sichere Umgehung gefunden. Erkunde das Gebiet um die Blockade und platziere einen Arbeiter in der Nähe einer angebundenen Straße.';
+
+  @override
+  String get supplyBypassChanged =>
+      'Die Umgehung konnte nicht bestätigt werden. Prüfe das Straßennetz und versuche es erneut.';
+
+  @override
+  String get supplyBypassNoWorkers =>
+      'Kein freier Arbeiter mit übrigen Bewegungspunkten in dieser Runde.';
+
+  @override
   String get supplyDisruptions => 'Versorgungsstörungen';
 
   @override

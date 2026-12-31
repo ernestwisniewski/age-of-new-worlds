@@ -182,11 +182,15 @@ _openDisruptions(
   WidgetTester tester,
   Size size,
   double scale,
-  String locale,
-) async {
-  final session = _cutSession();
+  String locale, {
+  _BypassWorkers? workers,
+}) async {
+  final session = _cutSession(
+    extra: workers?.units ?? const [],
+    roads: workers?.roads ?? const [],
+  );
   final controller = MapPresentationController(
-    capabilities: testGameSessionCapabilities(session),
+    capabilities: testGameSessionCapabilities(session, workers: workers),
   );
   final game = AonwFlameGame();
   addTearDown(controller.dispose);
@@ -224,10 +228,29 @@ _openDisruptions(
   return (game, controller, session);
 }
 
-FakeGameSession _cutSession({bool archers = false}) {
+FakeGameSession _cutSession({
+  bool archers = false,
+  List<VisibleUnitView> extra = const [],
+  List<RoadView> roads = const [],
+}) {
   final scene = testMapScene(
     cols: 24,
     rows: 18,
+    diplomacy: DiplomacyView(
+      relations: const [
+        DiplomaticRelationView(
+          counterpartPlayerId: 'other',
+          status: DiplomaticRelationStatusView.war,
+          relationScore: 0,
+          statusExpiresOnTurn: null,
+          lastChangedTurn: null,
+          lastChangeReason: null,
+        ),
+      ],
+      proposals: const [],
+      messages: const [],
+      resourceTradeAgreements: const [],
+    ),
     units: [
       testVisibleUnit(
         id: _unitId,
@@ -243,11 +266,18 @@ FakeGameSession _cutSession({bool archers = false}) {
         coordinate: _other,
         needsArmySupply: true,
       ),
-      testVisibleUnit(id: 'hostile', ownerPlayerId: 'other', coordinate: _gate),
+      testVisibleUnit(
+        id: 'hostile',
+        ownerPlayerId: 'other',
+        coordinate: _gate,
+        threatenedHexes: const [(col: 10, row: 7)],
+      ),
+      ...extra,
     ],
     cities: [testCityView(center: _city)],
-    roads: const [
-      RoadView(
+    roads: [
+      ...roads,
+      const RoadView(
         coordinate: _gate,
         condition: TransportConditionView.operational,
         network: RoadNetworkStatusView.blockaded,
@@ -256,6 +286,7 @@ FakeGameSession _cutSession({bool archers = false}) {
   );
   return FakeGameSession.success(
     scene,
+    cityInspection: testCityInspectionView(),
     reachableResult: testReachableView(
       unitId: _unitId,
       tiles: const [

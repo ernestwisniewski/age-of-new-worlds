@@ -135,9 +135,10 @@ fn road_plan_requires_a_stationary_worker_and_an_unbroken_simple_path() {
     let a = HexCoord::new(1, 2);
     let b = HexCoord::new(2, 2);
     let c = HexCoord::new(3, 2);
-    let restore = |path: Vec<HexCoord>, movement| {
+    let restore_order = |path: Vec<HexCoord>, movement, bypass| {
         let job = WorkerJob::RoadPlan {
             target: a,
+            bypass,
             path: path.into_boxed_slice(),
             destination: crate::CityId::new("east").unwrap(),
             remaining_turns: 1,
@@ -154,6 +155,14 @@ fn road_plan_requires_a_stationary_worker_and_an_unbroken_simple_path() {
         .with_activity(UnitActivity::new(Some(job), None, None, None))
         .build()
     };
+    assert_eq!(
+        restore_order(vec![a, b], MovementUnits::ZERO, Some(c)),
+        Err(UnitBuildError::InvalidRoadPlan)
+    );
+    let bypass = restore_order(vec![a, b], MovementUnits::ZERO, Some(b)).unwrap();
+    let job = bypass.activity().worker_job().unwrap();
+    assert_eq!(&job.with_remaining_turns(1), job);
+    let restore = |path, movement| restore_order(path, movement, None);
     for path in [vec![], vec![b, c], vec![a, c], vec![a, b, a]] {
         assert_eq!(
             restore(path, MovementUnits::ZERO),
