@@ -100,6 +100,63 @@ List<MapHexCoordinate> _roadPath(
   return path;
 }
 
+BypassReviewView? _bypassReview(
+  AonwWorkerOptionsResult wire,
+  VisibleUnitView worker,
+  PlayerMapView? player,
+) {
+  final review = wire.bypassReview;
+  final job = worker.workerJob;
+  if (review == null) {
+    if (job != null && wire.roadPlans.isNotEmpty) {
+      throw const FormatException(
+        'Construction alternatives without a review.',
+      );
+    }
+    return null;
+  }
+  if (job is! RoadConstructionJobView ||
+      job.bypass == null ||
+      job.path.firstOrNull != worker.coordinate ||
+      job.path.lastOrNull != job.bypass ||
+      player?.controlledUnitById(worker.id)?.workerJob != job ||
+      !_validReview(wire, review, job)) {
+    throw const FormatException('Invalid review for this worker.');
+  }
+  return BypassReviewView(
+    reason: BypassReviewReasonView.values.byName(review.reason.name),
+    turns: review.turns,
+    restoredUnits: review.restoredUnits,
+    segments: review.segments,
+  );
+}
+
+bool _validReview(
+  AonwWorkerOptionsResult wire,
+  AonwBypassReview review,
+  RoadConstructionJobView job,
+) {
+  final plans = wire.roadPlans;
+  if (wire.canBuildRoad ||
+      plans.any((plan) => plan.bypass == null) ||
+      !_validEstimate(review, job)) {
+    return false;
+  }
+  return switch (review.reason) {
+    AonwBypassReviewReason.betterRoute => plans.isNotEmpty,
+    AonwBypassReviewReason.onTrack => plans.isEmpty,
+    AonwBypassReviewReason.unsafe || AonwBypassReviewReason.unneeded => true,
+  };
+}
+
+bool _validEstimate(AonwBypassReview review, RoadConstructionJobView job) =>
+    review.turns >= 1 &&
+    review.turns <= 0xffffffff &&
+    review.segments >= 0 &&
+    review.segments <= job.path.length &&
+    review.restoredUnits >= 0 &&
+    review.restoredUnits <= 4096;
+
 String? _activeRoadCity(VisibleUnitView worker, PlayerMapView? player) {
   if (worker.workerJob case RoadConstructionJobView(destination: final city?)) {
     return player?.controlledCityById(city)?.name;
@@ -132,8 +189,13 @@ MoveUnitExecutionView? _roadStep(
   String unitId,
   int expectedRevision,
   int currentRevision,
+  WorkerJobView? currentJob,
 ) {
-  if (plan.buildHexes.first == plan.path.first) {
+  // A replacement keeps the current leg and spends no additional movement.
+  if (currentJob != null && !_replacesBypass(currentJob, plan)) {
+    throw const FormatException('Unexpected road replacement.');
+  }
+  if (currentJob != null || plan.buildHexes.first == plan.path.first) {
     if (wire.evidence != null || wire.events.isNotEmpty) {
       throw const FormatException('Unexpected road movement.');
     }
@@ -146,6 +208,17 @@ MoveUnitExecutionView? _roadStep(
     expectedRevision: expectedRevision,
     currentRevision: currentRevision,
   );
+  _validateRoadStep(movement, plan);
+  return movement;
+}
+
+bool _replacesBypass(WorkerJobView job, RoadPlanView plan) =>
+    job is RoadConstructionJobView &&
+    job.bypass != null &&
+    plan.bypass != null &&
+    job.target == plan.path.firstOrNull;
+
+void _validateRoadStep(MoveUnitExecutionView movement, RoadPlanView plan) {
   final evidence = movement.evidence;
   if (evidence == null ||
       movement.events.length != 1 ||
@@ -155,5 +228,4 @@ MoveUnitExecutionView? _roadStep(
       evidence.steps.single.coordinate != plan.path[1]) {
     throw const FormatException('Road movement mismatches the confirmed plan.');
   }
-  return movement;
 }

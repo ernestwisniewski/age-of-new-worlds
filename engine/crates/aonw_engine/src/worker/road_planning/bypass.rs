@@ -3,15 +3,115 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
-use aonw_domain::{CityId, FogVisibility, HexCoord, Unit};
+use aonw_domain::{CityId, FogVisibility, GameState, HexCoord, Unit, WorkerJob};
 
-use super::{Board, RoadPlan, origin_anchor, search};
+use super::{Board, RoadOptions, RoadPlan, origin_anchor, search};
+use crate::EngineContext;
 use crate::road_network::{RoadNetwork, RoadStatus};
 use crate::{ArmySupplyResolver, ArmySupplyStatus, ROAD_GOLD_PER_CITY, ROAD_SUPPLY_PER_CITY};
 
 const MAX_BYPASSES: usize = 3;
 
+/// Current assessment of the already approved construction route.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct BypassReview {
+    /// Most important reason to revisit this worker.
+    pub reason: BypassReviewReason,
+    /// Remaining nominal duration, including only unfinished work.
+    pub turns: u32,
+    /// Currently cut units that the approved route would resupply.
+    pub restored_units: u32,
+    /// Number of missing segments, including a partially built road.
+    pub segments: u32,
+}
+
+/// Whether to draw the owner's attention to a bypass.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum BypassReviewReason {
+    /// Current route still serves the network and no better offer exists.
+    OnTrack,
+    /// A step is threatened, obstructed or no longer verifiable.
+    Unsafe,
+    /// The remaining work would no longer undo a visible disruption.
+    Unneeded,
+    /// A safer eligible route serves more units or costs less.
+    BetterRoute,
+}
+
+pub(super) fn review(
+    state: &GameState,
+    context: EngineContext<'_>,
+    unit: &Unit,
+) -> Option<RoadOptions> {
+    let WorkerJob::RoadPlan {
+        destination,
+        bypass: Some(_),
+        path,
+        ..
+    } = unit.activity().worker_job()?
+    else {
+        return None;
+    };
+    let owner = unit.owner_player_id();
+    if owner != context.actor_player_id()
+        || !context.can_act()
+        || state.fog_of_war().visibility(owner, unit.position()) != FogVisibility::Visible
+    {
+        return None;
+    }
+    let (network, anchors) = RoadNetwork::with_anchors(state, owner, context.ruleset());
+    let mut board = Board::new(state, context, unit, network, anchors);
+    let (turns, segments) = search::remaining(&mut board, path);
+    let safe = state
+        .city(destination)
+        .is_some_and(|city| city.owner_player_id() == owner)
+        && path.iter().all(|&hex| {
+            board.context.visibility_at(hex) == FogVisibility::Visible && board.tile(hex).is_some()
+        });
+    let mut review = BypassReview {
+        reason: if safe {
+            BypassReviewReason::Unneeded
+        } else {
+            BypassReviewReason::Unsafe
+        },
+        turns,
+        restored_units: 0,
+        segments,
+    };
+    let mut plans = evaluate(&mut board, Some((path, &mut review)));
+    plans.retain(|candidate| candidate.path != *path && review.prefers(candidate));
+    if review.reason == BypassReviewReason::OnTrack && !plans.is_empty() {
+        review.reason = BypassReviewReason::BetterRoute;
+    }
+    Some(RoadOptions {
+        review: Some(review),
+        plans,
+    })
+}
+
+impl BypassReview {
+    fn prefers(&self, candidate: &RoadPlan) -> bool {
+        self.reason != BypassReviewReason::OnTrack
+            || (
+                Reverse(candidate.restored_units),
+                candidate.turns,
+                candidate.build_hexes.len(),
+            ) < (
+                Reverse(self.restored_units),
+                self.turns,
+                self.segments as usize,
+            )
+    }
+}
+
 pub(super) fn plans(board: &mut Board<'_>) -> Vec<RoadPlan> {
+    evaluate(board, None)
+}
+
+fn evaluate(
+    board: &mut Board<'_>,
+    active: Option<(&[HexCoord], &mut BypassReview)>,
+) -> Vec<RoadPlan> {
     let Some(cut) = Disruption::near_worker(board) else {
         return Vec::new();
     };
@@ -28,6 +128,14 @@ pub(super) fn plans(board: &mut Board<'_>) -> Vec<RoadPlan> {
                     .is_some_and(|s| s.status == ArmySupplyStatus::Cut)
         })
         .collect();
+    if let Some((path, review)) = active
+        && review.reason != BypassReviewReason::Unsafe
+        && review.segments > 0
+        && let Some(plan) = cut.forecast(board, path.to_vec(), review.turns, &units, &mut resolver)
+    {
+        review.reason = BypassReviewReason::OnTrack;
+        review.restored_units = plan.restored_units;
+    }
     let goals = cut.goals(board, &units);
     let mut plans: Vec<RoadPlan> = Vec::new();
     for (path, turns) in search::bypass_sites(board, goals) {

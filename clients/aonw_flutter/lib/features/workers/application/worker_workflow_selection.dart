@@ -99,11 +99,10 @@ bool _validRoadPlan(
     !current.interaction.selectionCommandPending &&
     !current.interaction.researchFocused &&
     current.recipient.pendingAction is! PendingWorkerActionSelectionView &&
-    unit.workerJob == null &&
     plan.path.isNotEmpty &&
     plan.path.first == unit.coordinate &&
     current.recipient.controlledCityById(plan.destination) != null &&
-    options.roadPlans.contains(plan);
+    options.canPreviewRoad(unit, plan);
 
 GameSessionReady _previewRoad(GameSessionReady current, RoadPlanView plan) =>
     current.withInteraction(

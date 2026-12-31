@@ -4326,6 +4326,53 @@ class AonwLocalizationsDe extends AonwLocalizations {
   }
 
   @override
+  String get workerBypassChange => 'Umgehung ändern';
+
+  @override
+  String get workerBypassReplace => 'Neue Route bestätigen';
+
+  @override
+  String get workerBypassCurrent => 'Aktuelle Route';
+
+  @override
+  String get workerBypassAlternative => 'Alternative Route';
+
+  @override
+  String get turnBypassTitle => 'Bau von Umgehungen';
+
+  @override
+  String get turnBypassHelp =>
+      'Wähle einen Bautrupp, um die Straße zu prüfen. Beim Schließen bleiben alle Aufträge bestehen.';
+
+  @override
+  String get turnBypassStop => 'Bau abbrechen';
+
+  @override
+  String get turnBypassStopConfirm =>
+      'Bau der Umgehung abbrechen? Fertige Abschnitte bleiben erhalten. Der Fortschritt am unfertigen Abschnitt geht verloren.';
+
+  @override
+  String get turnBypassKeep => 'Weiterbauen';
+
+  @override
+  String get turnBypassPreview => 'Alternative anzeigen';
+
+  @override
+  String workerBypassReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'onTrack': 'Der Bau läuft nach Plan.',
+      'unsafe': 'Die restliche Route könnte gefährlich sein.',
+      'unneeded': 'Die Umgehung verbessert die Versorgung nicht mehr.',
+      'betterRoute': 'Eine bessere Umgehung ist verfügbar.',
+      'interrupted':
+          'Der Bau wurde vor Fertigstellung der Umgehung unterbrochen.',
+      'other':
+          'Die Route konnte nicht geprüft werden. Wähle den Bautrupp für einen neuen Versuch.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get workerBypassActive => 'Bau der Umgehung';
 
   @override

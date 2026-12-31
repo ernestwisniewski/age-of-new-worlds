@@ -149,7 +149,10 @@ fn bypass_and_ordinary_plans_remain_distinct_when_repairing_an_intercity_link() 
     let actor = owner();
     let context = EngineContext::canonical(&actor, &map, RulesetDefinition::standard());
     let unit = state.unit(&UnitId::new("worker").unwrap()).unwrap();
-    assert_eq!(options(&state, context, unit), [ordinary, bypass].concat());
+    assert_eq!(
+        options(&state, context, unit).plans,
+        [ordinary, bypass].concat()
+    );
 }
 
 #[test]
@@ -220,3 +223,6 @@ fn bypass_prioritizes_more_restored_units_over_faster_dispatch_only() {
     );
     assert!(choices[0].turns > choices[1].turns);
 }
+
+#[path = "monitor_tests.rs"]
+mod monitor_tests;

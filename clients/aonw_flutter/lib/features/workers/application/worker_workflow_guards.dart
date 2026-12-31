@@ -92,10 +92,16 @@ bool _roadAction(
       worker.actionsOpen &&
           identical(worker.previewedRoad, plan) &&
           _validRoadPlan(current, options, unit, plan),
-    BuildRoadActionView() => !worker.actionsOpen && options.canBuildRoad,
+    BuildRoadActionView() => _canBuildHere(worker, unit, options),
     _ => false,
   };
 }
+
+bool _canBuildHere(
+  WorkerState worker,
+  VisibleUnitView unit,
+  WorkerOptionsView options,
+) => !worker.actionsOpen && unit.workerJob == null && options.canBuildRoad;
 
 GameSessionReady? _correlatedWorker(
   GameSessionState state,

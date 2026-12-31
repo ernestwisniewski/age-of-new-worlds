@@ -4199,6 +4199,52 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String get workerBypassChange => 'Change bypass';
+
+  @override
+  String get workerBypassReplace => 'Confirm new route';
+
+  @override
+  String get workerBypassCurrent => 'Current route';
+
+  @override
+  String get workerBypassAlternative => 'Alternative route';
+
+  @override
+  String get turnBypassTitle => 'Bypass construction';
+
+  @override
+  String get turnBypassHelp =>
+      'Select a worker to inspect the road. Closing this window keeps all current orders.';
+
+  @override
+  String get turnBypassStop => 'Stop construction';
+
+  @override
+  String get turnBypassStopConfirm =>
+      'Stop building this bypass? Completed segments will remain. Progress on the unfinished segment will be lost.';
+
+  @override
+  String get turnBypassKeep => 'Keep building';
+
+  @override
+  String get turnBypassPreview => 'Preview alternative';
+
+  @override
+  String workerBypassReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'onTrack': 'Construction is on track.',
+      'unsafe': 'The remaining route may be unsafe.',
+      'unneeded': 'The bypass no longer improves the supply network.',
+      'betterRoute': 'A better bypass is available.',
+      'interrupted': 'Construction stopped before the bypass was complete.',
+      'other':
+          'The route could not be checked. Select the worker to try again.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get workerBypassActive => 'Bypass construction';
 
   @override

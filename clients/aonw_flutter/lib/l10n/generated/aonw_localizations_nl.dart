@@ -4305,6 +4305,52 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String get workerBypassChange => 'Omweg wijzigen';
+
+  @override
+  String get workerBypassReplace => 'Nieuwe route bevestigen';
+
+  @override
+  String get workerBypassCurrent => 'Huidige route';
+
+  @override
+  String get workerBypassAlternative => 'Andere route';
+
+  @override
+  String get turnBypassTitle => 'Aanleg van omwegen';
+
+  @override
+  String get turnBypassHelp =>
+      'Kies een arbeider om de weg te bekijken. Bij het sluiten blijven de huidige opdrachten behouden.';
+
+  @override
+  String get turnBypassStop => 'Aanleg stoppen';
+
+  @override
+  String get turnBypassStopConfirm =>
+      'De aanleg van deze omweg stoppen? Voltooide stukken blijven liggen. De voortgang van het onvoltooide stuk gaat verloren.';
+
+  @override
+  String get turnBypassKeep => 'Verder bouwen';
+
+  @override
+  String get turnBypassPreview => 'Alternatief bekijken';
+
+  @override
+  String workerBypassReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'onTrack': 'De aanleg verloopt volgens plan.',
+      'unsafe': 'De rest van de route is mogelijk onveilig.',
+      'unneeded': 'De omweg verbetert de bevoorrading niet meer.',
+      'betterRoute': 'Er is een betere omweg beschikbaar.',
+      'interrupted': 'De aanleg is gestopt voordat de omweg af was.',
+      'other':
+          'De route kon niet worden gecontroleerd. Kies de arbeider om het opnieuw te proberen.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get workerBypassActive => 'Aanleg van omweg';
 
   @override

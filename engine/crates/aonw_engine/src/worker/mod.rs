@@ -15,7 +15,7 @@ pub use model::{
     WorkerAutomationMetrics, WorkerAutomationOption, WorkerImprovementBlocker,
     WorkerImprovementOption, WorkerOptions, WorkerOptionsQuery,
 };
-pub use road_planning::RoadPlan;
+pub use road_planning::{BypassReview, BypassReviewReason, RoadPlan};
 
 pub(crate) use automation::apply_automation;
 pub(crate) use cancellation::{WorkerCancellationKind, validate_cancellation};

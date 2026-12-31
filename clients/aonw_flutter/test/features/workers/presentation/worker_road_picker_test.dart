@@ -30,6 +30,12 @@ void main() {
         unitId: unit.id,
         coordinate: unit.coordinate,
         activeRoadCity: 'Port',
+        bypassReview: const BypassReviewView(
+          reason: BypassReviewReasonView.onTrack,
+          turns: 3,
+          restoredUnits: 4,
+          segments: 1,
+        ),
         improvements: const [],
         canAssign: false,
         canBuildRoad: false,
@@ -51,6 +57,9 @@ void main() {
       final l10n = tester.element(find.byType(WorkerPanel)).aonwL10n;
       expect(find.text(l10n.workerBypassTarget('Port', 1, 0)), findsOneWidget);
       expect(find.text(l10n.workerRoadActive('Port')), findsNothing);
+      expect(find.text(l10n.workerBypassReason('onTrack')), findsOneWidget);
+      expect(find.textContaining(l10n.workerBypassRestored(4)), findsOneWidget);
+      expect(find.byKey(const ValueKey('worker-road-plan')), findsNothing);
       expect(find.byKey(const ValueKey('worker-job-progress')), findsOneWidget);
     },
   );

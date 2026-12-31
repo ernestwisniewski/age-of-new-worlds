@@ -2,12 +2,12 @@ use super::encode_production_options;
 use crate::encode_merchant_availability;
 use aonw_contracts::CoordinateDto;
 use aonw_contracts::client::{
-    AutoExploreOptionDto, BlockedWorkerImprovementDto, CityExpansionCandidateDto,
-    CityYieldContributionDto, CityYieldContributionKindDto, ClientQueryResultDto,
-    DetachmentOptionDto, MerchantDestinationOptionDto, MovementSearchMetricsDto,
-    MovementStepViewDto, ReachableTileViewDto, StrategicResourceAmountDto,
-    StrategicResourceSourceDto, WorkerImprovementBlockerDto, WorkerImprovementOptionDto,
-    YieldValueDto,
+    AutoExploreOptionDto, BlockedWorkerImprovementDto, BypassReviewDto, BypassReviewReasonDto,
+    CityExpansionCandidateDto, CityYieldContributionDto, CityYieldContributionKindDto,
+    ClientQueryResultDto, DetachmentOptionDto, MerchantDestinationOptionDto,
+    MovementSearchMetricsDto, MovementStepViewDto, ReachableTileViewDto,
+    StrategicResourceAmountDto, StrategicResourceSourceDto, WorkerImprovementBlockerDto,
+    WorkerImprovementOptionDto, YieldValueDto,
 };
 use aonw_domain::HexCoord;
 use aonw_engine::{
@@ -246,6 +246,7 @@ pub fn encode_worker_options(stamp: SessionStamp, options: &WorkerOptions) -> Cl
         blocked_improvements,
         can_assign: options.can_assign(),
         can_build_road: options.can_build_road(),
+        bypass_review: options.bypass_review().map(bypass_review),
         road_plans: options
             .road_plans()
             .iter()
@@ -265,6 +266,21 @@ pub fn encode_worker_options(stamp: SessionStamp, options: &WorkerOptions) -> Cl
             .road_rejection_code()
             .map(crate::encode_command_rejection),
         automation: options.automation().map(encode_worker_automation_option),
+    }
+}
+
+const fn bypass_review(review: &aonw_engine::BypassReview) -> BypassReviewDto {
+    use aonw_engine::BypassReviewReason as Reason;
+    BypassReviewDto {
+        reason: match review.reason {
+            Reason::OnTrack => BypassReviewReasonDto::OnTrack,
+            Reason::Unsafe => BypassReviewReasonDto::Unsafe,
+            Reason::Unneeded => BypassReviewReasonDto::Unneeded,
+            Reason::BetterRoute => BypassReviewReasonDto::BetterRoute,
+        },
+        turns: review.turns,
+        restored_units: review.restored_units,
+        segments: review.segments,
     }
 }
 

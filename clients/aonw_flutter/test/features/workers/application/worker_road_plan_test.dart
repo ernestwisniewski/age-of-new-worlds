@@ -46,17 +46,7 @@ void main() {
   test(
     'a city order cannot replace a previewed bypass sharing its anchor',
     () async {
-      final bypass = RoadPlanView(
-        destination: 'east',
-        destinationName: 'EAST',
-        path: const [(col: 0, row: 0), (col: 1, row: 0)],
-        buildHexes: const [(col: 1, row: 0)],
-        bypass: (col: 1, row: 0),
-        restoredUnits: 1,
-        turns: 2,
-        gold: 0,
-        supply: 0,
-      );
+      final bypass = _bypass();
       final (controller, session) = await _open(bypass: bypass);
       final city = _worker(controller).options!.roadPlans.first;
       controller.executeWorkerAction(_preview(bypass));
@@ -74,6 +64,56 @@ void main() {
         (session.lastWorkerAction as BuildRoadActionView).plan,
         same(bypass),
       );
+    },
+  );
+
+  test(
+    'a replacement requires the reviewed option and a fresh confirmation',
+    () async {
+      final bypass = _bypass();
+      const job = RoadConstructionJobView(
+        target: (col: 0, row: 0),
+        remainingTurns: 1,
+        totalTurns: 1,
+        destination: 'east',
+        path: [(col: 0, row: 0), (col: 0, row: 1), (col: 1, row: 0)],
+        bypass: (col: 1, row: 0),
+      );
+      final (controller, session) = await _open(
+        bypass: bypass,
+        job: job,
+        review: const BypassReviewView(
+          reason: BypassReviewReasonView.betterRoute,
+          turns: 4,
+          segments: 2,
+          restoredUnits: 1,
+        ),
+      );
+      final options = _worker(controller).options!;
+      // Even malformed options cannot enable ordinary road orders during a bypass.
+      controller.executeWorkerAction(
+        BuildRoadActionView(unitId: options.unitId),
+      );
+      controller.executeWorkerAction(_preview(options.roadPlans.first));
+      controller.executeWorkerAction(_preview(_bypass()));
+      controller.executeWorkerAction(_confirm(bypass));
+      expect(_worker(controller).previewedRoad, isNull);
+      controller.executeWorkerAction(_preview(bypass));
+      expect(_worker(controller).previewedRoad, same(bypass));
+      controller.executeWorkerAction(_confirm(_bypass()));
+      expect(session.workerCommandCalls, 0);
+      controller.cancelInteraction();
+      final ready = controller.state as GameSessionReady;
+      expect(
+        selectedRoadPlan(ready.interaction, ready.recipient)?.route,
+        job.path,
+      );
+      controller.executeWorkerAction(_confirm(bypass));
+      expect(session.workerCommandCalls, 0);
+
+      final (stale, _) = await _open(bypass: bypass, job: job);
+      stale.executeWorkerAction(_preview(bypass));
+      expect(_worker(stale).previewedRoad, isNull);
     },
   );
 
@@ -97,6 +137,18 @@ void main() {
   });
 }
 
+RoadPlanView _bypass() => RoadPlanView(
+  destination: 'east',
+  destinationName: 'EAST',
+  path: const [(col: 0, row: 0), (col: 1, row: 0)],
+  buildHexes: const [(col: 1, row: 0)],
+  bypass: (col: 1, row: 0),
+  restoredUnits: 1,
+  turns: 2,
+  gold: 0,
+  supply: 0,
+);
+
 WorkerState _worker(MapPresentationController controller) =>
     (controller.state as GameSessionReady).interaction.worker!;
 
@@ -117,8 +169,10 @@ RoadPlanView _plan(String city) => RoadPlanView(
 
 Future<(MapPresentationController, FakeGameSession)> _open({
   RoadPlanView? bypass,
+  RoadConstructionJobView? job,
+  BypassReviewView? review,
 }) async {
-  final worker = testVisibleUnit(kind: VisibleUnitKind.worker);
+  final worker = testVisibleUnit(kind: VisibleUnitKind.worker, workerJob: job);
   final cities = [
     testCityView(id: 'east', center: (col: 2, row: 0)),
     testCityView(id: 'south', center: (col: 2, row: 1)),
@@ -130,6 +184,7 @@ Future<(MapPresentationController, FakeGameSession)> _open({
       stamp: testSessionStamp(),
       unitId: worker.id,
       coordinate: worker.coordinate,
+      bypassReview: review,
       roadPlans: [_plan('east'), _plan('south'), ?bypass],
       improvements: const [],
       canAssign: false,

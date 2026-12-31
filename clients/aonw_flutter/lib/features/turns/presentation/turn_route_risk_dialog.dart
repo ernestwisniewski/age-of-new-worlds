@@ -8,6 +8,7 @@ import '../../empire/presentation/empire_entity_rows.dart';
 import '../../map/presentation/map_route_review.dart';
 import '../../map/read_model/map_scene.dart';
 import '../../map/read_model/player_map_view.dart';
+import 'supply_bypass_monitor.dart';
 import 'turn_risk_dialog.dart';
 import 'turn_route_alternative.dart';
 import 'turn_route_comparison.dart';
@@ -15,6 +16,7 @@ import 'turn_route_map_overlay.dart';
 import 'turn_route_map_projection.dart';
 import 'turn_route_monitor.dart';
 
+part 'turn_bypass_review.dart';
 part 'turn_route_map_controls.dart';
 
 /// The confirmation callback captures the exact engine response being shown.
@@ -35,6 +37,8 @@ final class TurnRouteRiskDialog extends StatefulWidget {
     required this.scene,
     required this.risks,
     this.stopped = const [],
+    this.bypasses = const [],
+    this.onBypass,
     required this.onUnit,
     required this.onFind,
     required this.onClose,
@@ -50,6 +54,8 @@ final class TurnRouteRiskDialog extends StatefulWidget {
   final RouteMapFrame onFrame;
   final List<TurnRouteRisk> risks;
   final List<VisibleUnitView> stopped;
+  final List<BypassAlert> bypasses;
+  final void Function(BypassAlert alert, bool cancel)? onBypass;
   final ValueChanged<String> onUnit;
   final TurnRouteSearch onFind;
   final VoidCallback onClose;
@@ -61,6 +67,7 @@ final class TurnRouteRiskDialog extends StatefulWidget {
 enum _SearchState { searching, failed, unavailable, ready }
 
 final class _TurnRouteRiskDialogState extends State<TurnRouteRiskDialog> {
+  BypassAlert? _stopping;
   TurnRouteRisk? _selected;
   TurnRouteOffer? _offer;
   TurnRoutePriority _priority = TurnRoutePriority.safety;
@@ -76,6 +83,8 @@ final class _TurnRouteRiskDialogState extends State<TurnRouteRiskDialog> {
     _optionsScroll.dispose();
     super.dispose();
   }
+
+  void _selectStop(BypassAlert? alert) => setState(() => _stopping = alert);
 
   Future<void> _search(TurnRouteRisk risk) async {
     if (_request != null) return;
@@ -139,30 +148,33 @@ final class _TurnRouteRiskDialogState extends State<TurnRouteRiskDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.aonwL10n;
+    if (_stopping case final alert?) return _confirmStop(l10n, alert);
     if (_selected case final risk?) {
       if (widget.mapPreview case final preview?) {
         return _mapOverlay(l10n, risk, preview);
       }
       return _comparison(l10n, risk);
     }
+    return _alertList(l10n);
+  }
+
+  Widget _alertList(AonwLocalizations l10n) {
     return TurnRiskDialog(
       key: const ValueKey('route-list'),
       surfaceKey: const ValueKey('turn-route-risks'),
       listKey: const ValueKey('turn-route-risk-list'),
-      title: widget.risks.isEmpty
-          ? l10n.supplyReturnStopped
-          : l10n.turnRouteRiskTitle,
-      help: widget.stopped.isEmpty
-          ? l10n.turnRouteRiskHelp
-          : l10n.supplyReturnStoppedHelp,
+      title: _reviewTitle(l10n),
+      help: _reviewHelp(l10n),
       onDismiss: widget.onClose,
       rows: [
+        for (final alert in widget.bypasses) _bypassRow(l10n, alert),
         for (final unit in widget.stopped)
           TurnRiskUnit(
             targetKey: ValueKey(('stopped-supply-return', unit.id)),
             unit: unit,
             warnings: [
-              if (widget.risks.isNotEmpty) l10n.supplyReturnStopped,
+              if (widget.risks.isNotEmpty || widget.bypasses.isNotEmpty)
+                l10n.supplyReturnStopped,
               if (unit.supplyReturnStop case final stop?)
                 l10n.supplyReturnReason(stop.name),
               l10n.supplyReturnFind,
@@ -174,7 +186,9 @@ final class _TurnRouteRiskDialogState extends State<TurnRouteRiskDialog> {
       actions: [
         AonwButton(
           key: const ValueKey('turn-route-close'),
-          label: MaterialLocalizations.of(context).closeButtonTooltip,
+          label: _onlyActiveBypasses
+              ? l10n.turnBypassKeep
+              : MaterialLocalizations.of(context).closeButtonTooltip,
           autofocus: true,
           onPressed: widget.onClose,
         ),

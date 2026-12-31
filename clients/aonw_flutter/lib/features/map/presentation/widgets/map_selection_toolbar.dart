@@ -197,7 +197,8 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
       _attackActions(context),
       _workerActions(context),
       _artifactActions(context),
-    ],
+    ] else if (interaction.worker?.options?.bypassReview != null)
+      _workerActions(context),
     _unitInspectionActions(context),
     ..._routineUnitGroups(context),
   ];
@@ -232,6 +233,7 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
     return WorkerPanel.toolbarActions(
       context,
       movementUnitsPerPoint: _workerMovementScale,
+      replacementOnly: interaction.hasExclusiveOrder,
       state: worker,
       unit: unit!,
       onOpenChanged: onWorkerOpenChanged,

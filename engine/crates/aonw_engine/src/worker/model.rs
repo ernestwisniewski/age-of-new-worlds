@@ -1,6 +1,6 @@
 use aonw_domain::{CityId, FieldImprovementKind, HexCoord, Unit, UnitId};
 
-use super::RoadPlan;
+use super::{BypassReview, RoadPlan};
 
 use crate::{CommandRejectionCode, UnitMovementExecution, YieldValue};
 
@@ -402,6 +402,7 @@ pub struct WorkerOptions {
     can_assign: bool,
     road: RoadOption,
     road_plans: Box<[RoadPlan]>,
+    bypass_review: Option<BypassReview>,
     automation: Option<WorkerAutomationOption>,
 }
 
@@ -425,6 +426,7 @@ impl WorkerOptions {
             can_assign,
             road,
             road_plans: Box::new([]),
+            bypass_review: None,
             automation,
         }
     }
@@ -452,8 +454,13 @@ impl WorkerOptions {
     pub const fn can_assign(&self) -> bool {
         self.can_assign
     }
-    pub(super) fn with_road_plans(mut self, plans: Vec<RoadPlan>) -> Self {
-        self.road_plans = plans.into_boxed_slice();
+    #[must_use]
+    pub const fn bypass_review(&self) -> Option<&BypassReview> {
+        self.bypass_review.as_ref()
+    }
+    pub(super) fn with_road_plans(mut self, options: super::road_planning::RoadOptions) -> Self {
+        self.bypass_review = options.review;
+        self.road_plans = options.plans.into_boxed_slice();
         self
     }
     #[must_use]

@@ -337,7 +337,7 @@ pub enum ClientQueryResultDto {
         /// Whether the queried unit has a queued movement path.
         has_queued_path: bool,
         /// Stable row-major reachable tiles.
-        tiles: Vec<ReachableTileViewDto>,
+        tiles: Vec<super::ReachableTileViewDto>,
     },
     /// Deterministic route preview.
     RoutePlan {
@@ -465,7 +465,14 @@ pub enum ClientQueryResultDto {
         blocked_improvements: Vec<super::BlockedWorkerImprovementDto>,
         /// Whether the current improvement can be assigned.
         can_assign: bool,
-        /// Safe plans visible to the acting worker.
+        /// Private forecast for the active supply bypass, when applicable.
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "super::BypassReviewDto::when_present"
+        )]
+        bypass_review: Option<super::BypassReviewDto>,
+        /// Safe plans, restricted to useful replacements during a bypass.
         #[serde(
             default,
             skip_serializing_if = "Vec::is_empty",
@@ -483,16 +490,4 @@ pub enum ClientQueryResultDto {
         /// Deterministic automation action, when one exists.
         automation: Option<WorkerAutomationOptionDto>,
     },
-}
-
-/// One current-turn reachable map tile.
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct ReachableTileViewDto {
-    /// Tile coordinate.
-    pub coordinate: CoordinateDto,
-    /// Fixed-point route cost.
-    pub cost_units: u32,
-    /// Whether entry consumes remaining current-turn movement.
-    pub exhausts_movement: bool,
 }

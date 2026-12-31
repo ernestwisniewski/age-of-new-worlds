@@ -84,6 +84,7 @@ part 'map_coordinator_actions.dart';
 part 'map_coordinator_attack_targeting.dart';
 part 'map_coordinator_autosave.dart';
 part 'map_coordinator_cancellation.dart';
+part 'map_coordinator_bypass_review.dart';
 part 'map_coordinator_city_inspection.dart';
 part 'map_coordinator_combat_freshness.dart';
 part 'map_coordinator_inspection.dart';

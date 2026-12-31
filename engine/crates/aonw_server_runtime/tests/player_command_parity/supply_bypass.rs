@@ -2,12 +2,15 @@ use super::*;
 use aonw_content::{GridLayout, MapDefinition, TerrainType, TileDefinition};
 use aonw_contracts::{
     SaveGameDto, WorkerJobDto,
-    client::{RoadPlanDto, WorkerJobViewDto},
+    client::{BypassReviewDto, RoadPlanDto, WorkerJobViewDto},
 };
 use aonw_domain::{
     DiplomacyState, DiplomaticRelation, DiplomaticRelationStatus, FogOfWarState, PlayerFogState,
     PlayerPair,
 };
+
+#[path = "bypass_review.rs"]
+mod bypass_review;
 
 const SITE: CoordinateDto = CoordinateDto { col: 3, row: 1 };
 
@@ -139,16 +142,28 @@ fn open(fixture: &support::Fixture, map: &MapDefinition, actor: &str) -> LocalRu
     local
 }
 
-fn preview(fixture: &support::Fixture, local: &mut LocalRuntime) -> RoadPlanDto {
+fn review(
+    fixture: &support::Fixture,
+    local: &mut LocalRuntime,
+) -> (Option<BypassReviewDto>, Vec<RoadPlanDto>) {
     let query = ClientQueryDto::WorkerOptions {
-        expected_revision: 7,
+        expected_revision: fixture.state.revision().get(),
         unit_id: "worker".into(),
     };
-    let ClientQueryResultDto::WorkerOptions { road_plans, .. } =
-        query_private(fixture, local, query, "worker_not_controlled")
+    let ClientQueryResultDto::WorkerOptions {
+        bypass_review,
+        road_plans,
+        ..
+    } = query_private(fixture, local, query, "worker_not_controlled")
     else {
-        panic!("missing worker options")
+        panic!("missing private worker report")
     };
+    (bypass_review, road_plans)
+}
+
+fn preview(fixture: &support::Fixture, local: &mut LocalRuntime) -> RoadPlanDto {
+    let (report, road_plans) = review(fixture, local);
+    assert!(report.is_none());
     assert_eq!(road_plans.len(), 1);
     road_plans.into_iter().next().unwrap()
 }
@@ -362,6 +377,7 @@ fn bypass_reconnects_guard_on_the_forecast_turn_on_both_hosts() {
     );
     for elapsed in 0..plan.turns {
         assert_eq!(fixture.state.turn(), first_turn + elapsed);
+        bypass_review::check_active(&fixture, &map, plan.turns - elapsed);
         assert_eq!(guard_status(&fixture, &map), ArmySupplyStatusDto::Cut);
         for actor in ["player-1", "player-2"] {
             let submit = ClientCommandDto::SubmitTurn {
@@ -371,6 +387,7 @@ fn bypass_reconnects_guard_on_the_forecast_turn_on_both_hosts() {
         }
     }
     assert_eq!(fixture.state.turn(), first_turn + plan.turns);
+    bypass_review::check_finished(&fixture, &map);
     assert_eq!(guard_status(&fixture, &map), ArmySupplyStatusDto::Road);
     let final_state = encode_game_state(&fixture.state);
     for site in &plan.build_hexes {

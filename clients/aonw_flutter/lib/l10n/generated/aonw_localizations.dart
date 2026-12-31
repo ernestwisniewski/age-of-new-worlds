@@ -3985,6 +3985,72 @@ abstract class AonwLocalizations {
   /// **'Units resupplied · {count}'**
   String workerBypassRestored(int count);
 
+  /// No description provided for @workerBypassChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change bypass'**
+  String get workerBypassChange;
+
+  /// No description provided for @workerBypassReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new route'**
+  String get workerBypassReplace;
+
+  /// No description provided for @workerBypassCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current route'**
+  String get workerBypassCurrent;
+
+  /// No description provided for @workerBypassAlternative.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternative route'**
+  String get workerBypassAlternative;
+
+  /// No description provided for @turnBypassTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bypass construction'**
+  String get turnBypassTitle;
+
+  /// No description provided for @turnBypassHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a worker to inspect the road. Closing this window keeps all current orders.'**
+  String get turnBypassHelp;
+
+  /// No description provided for @turnBypassStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop construction'**
+  String get turnBypassStop;
+
+  /// No description provided for @turnBypassStopConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop building this bypass? Completed segments will remain. Progress on the unfinished segment will be lost.'**
+  String get turnBypassStopConfirm;
+
+  /// No description provided for @turnBypassKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep building'**
+  String get turnBypassKeep;
+
+  /// No description provided for @turnBypassPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview alternative'**
+  String get turnBypassPreview;
+
+  /// No description provided for @workerBypassReason.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason, select, onTrack{Construction is on track.} unsafe{The remaining route may be unsafe.} unneeded{The bypass no longer improves the supply network.} betterRoute{A better bypass is available.} interrupted{Construction stopped before the bypass was complete.} other{The route could not be checked. Select the worker to try again.}}'**
+  String workerBypassReason(String reason);
+
   /// No description provided for @workerBypassActive.
   ///
   /// In en, this message translates to:

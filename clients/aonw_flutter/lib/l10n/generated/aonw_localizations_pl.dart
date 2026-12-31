@@ -4221,6 +4221,52 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String get workerBypassChange => 'Zmień objazd';
+
+  @override
+  String get workerBypassReplace => 'Zatwierdź nową trasę';
+
+  @override
+  String get workerBypassCurrent => 'Obecna trasa';
+
+  @override
+  String get workerBypassAlternative => 'Alternatywna trasa';
+
+  @override
+  String get turnBypassTitle => 'Budowa objazdów';
+
+  @override
+  String get turnBypassHelp =>
+      'Wybierz robotnika, aby sprawdzić drogę. Zamknięcie okna pozostawi wszystkie rozkazy bez zmian.';
+
+  @override
+  String get turnBypassStop => 'Przerwij budowę';
+
+  @override
+  String get turnBypassStopConfirm =>
+      'Przerwać budowę objazdu? Gotowe odcinki pozostaną na mapie. Postęp na niedokończonym odcinku przepadnie.';
+
+  @override
+  String get turnBypassKeep => 'Kontynuuj budowę';
+
+  @override
+  String get turnBypassPreview => 'Pokaż inną trasę';
+
+  @override
+  String workerBypassReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'onTrack': 'Budowa przebiega zgodnie z planem.',
+      'unsafe': 'Dalsza trasa może być niebezpieczna.',
+      'unneeded': 'Objazd nie poprawi już zaopatrzenia.',
+      'betterRoute': 'Dostępny jest korzystniejszy objazd.',
+      'interrupted': 'Budowa została przerwana przed ukończeniem objazdu.',
+      'other':
+          'Nie udało się sprawdzić trasy. Wybierz robotnika, aby ponowić próbę.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get workerBypassActive => 'Budowa objazdu';
 
   @override

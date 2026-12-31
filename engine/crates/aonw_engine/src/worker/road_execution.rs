@@ -33,6 +33,29 @@ pub(super) fn begin(
     if plan.path.first() != Some(&unit.position()) {
         return Err(UNAVAILABLE.into());
     }
+    // Only a freshly offered alternative can get here for an active worker.
+    // Replace the future corridor without granting movement or resetting work.
+    if let Some(WorkerJob::RoadPlan {
+        bypass: Some(_),
+        remaining_turns,
+        total_turns,
+        ..
+    }) = unit.activity().worker_job()
+    {
+        let job = WorkerJob::RoadPlan {
+            target: unit.position(),
+            destination: destination.clone(),
+            bypass,
+            path: plan.path,
+            remaining_turns: *remaining_turns,
+            total_turns: *total_turns,
+        };
+        return update_unit(
+            state,
+            unit.with_worker_job(Some(job)),
+            clear_worker_pending(state, unit),
+        );
+    }
     if traversable_link(state, unit, unit.position()) {
         return step(state, context, unit, destination, bypass, &plan.path);
     }

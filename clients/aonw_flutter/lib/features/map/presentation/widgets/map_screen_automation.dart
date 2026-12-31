@@ -10,6 +10,7 @@ extension _MapScreenAutomation on _MapScreenState {
     );
     _automaticFlow.observe(state, session: session);
     if (state is GameSessionReady && !widget.controller.readOnly) {
+      _bypassMonitor.observe(state.recipient, session: _turnSession);
       _checkStoppedReturn(state);
     }
     final signature = (
@@ -59,8 +60,8 @@ extension _MapScreenAutomation on _MapScreenState {
         _automaticMapAvailable;
     try {
       if (game.hasActiveUnitEffects) await game.waitForCommandEffects();
-      if (!available() || _reviewPlannedRoutes()) return;
-      if (!_automationEnabled) return;
+      if (!available() || await _reviewPlannedRoutes(available)) return;
+      if (!available() || !_automationEnabled) return;
       await controller.navigateTurnActions(
         onEndTurn: _requestAutomaticEnd,
         step: 1,

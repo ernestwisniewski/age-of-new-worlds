@@ -4329,6 +4329,52 @@ class AonwLocalizationsFr extends AonwLocalizations {
   }
 
   @override
+  String get workerBypassChange => 'Modifier le détour';
+
+  @override
+  String get workerBypassReplace => 'Confirmer le trajet';
+
+  @override
+  String get workerBypassCurrent => 'Trajet actuel';
+
+  @override
+  String get workerBypassAlternative => 'Autre trajet';
+
+  @override
+  String get turnBypassTitle => 'Construction de détours';
+
+  @override
+  String get turnBypassHelp =>
+      'Choisissez un ouvrier pour examiner la route. Fermer cette fenêtre conserve les ordres en cours.';
+
+  @override
+  String get turnBypassStop => 'Arrêter les travaux';
+
+  @override
+  String get turnBypassStopConfirm =>
+      'Arrêter la construction du détour ? Les tronçons achevés resteront en place. La progression du tronçon inachevé sera perdue.';
+
+  @override
+  String get turnBypassKeep => 'Continuer les travaux';
+
+  @override
+  String get turnBypassPreview => 'Voir l’autre trajet';
+
+  @override
+  String workerBypassReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'onTrack': 'Les travaux avancent comme prévu.',
+      'unsafe': 'La suite du trajet pourrait être dangereuse.',
+      'unneeded': 'Le détour n’améliore plus le ravitaillement.',
+      'betterRoute': 'Un meilleur détour est disponible.',
+      'interrupted': 'Les travaux se sont arrêtés avant la fin du détour.',
+      'other':
+          'Impossible de vérifier le trajet. Sélectionnez l’ouvrier pour réessayer.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get workerBypassActive => 'Construction du détour';
 
   @override

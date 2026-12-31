@@ -76,6 +76,7 @@ pub(super) fn requests() -> [ClientRequestBodyDto; 9] {
 pub(super) fn response() -> ClientResponseBodyDto {
     ClientResponseBodyDto::Query {
         result: ClientQueryResultDto::WorkerOptions {
+            bypass_review: None,
             road_plans: vec![RoadPlanDto {
                 bypass: None,
                 restored_units: None,
@@ -261,5 +262,69 @@ fn bypass_previews_require_the_last_build_site_and_bounded_restore_count() {
             .unwrap()
             .remove(key);
         assert!(from_value::<ClientResponseBodyDto>(missing).is_err());
+    }
+}
+
+#[test]
+fn bypass_reviews_omit_inactive_work_and_require_bounded_forecasts() {
+    use aonw_contracts::client::BypassReviewReasonDto as Reason;
+    use serde_json::{from_value, json, to_value};
+
+    let mut wire = to_value(response()).unwrap();
+    let result = wire["result"].as_object_mut().unwrap();
+    assert!(!result.contains_key("bypassReview"));
+    result.remove("roadPlans");
+    result.insert("canBuildRoad".into(), json!(false));
+    result.insert("roadBuildTurns".into(), json!(null));
+    result.insert("roadRejectionCode".into(), json!("worker_road_unavailable"));
+    result.insert("automation".into(), json!(null));
+    result.insert("improvements".into(), json!([]));
+    for reason in [
+        Reason::OnTrack,
+        Reason::Unsafe,
+        Reason::Unneeded,
+        Reason::BetterRoute,
+    ] {
+        let mut sample = wire.clone();
+        let body = &mut sample["result"];
+        body["bypassReview"] = json!({
+            "reason":reason, "turns":2, "restoredUnits":0, "segments":1
+        });
+        if reason == Reason::BetterRoute {
+            let site = json!({"col":2,"row":1});
+            body["roadPlans"] = json!([{
+                "destination":"port", "bypass":site, "restoredUnits":1,
+                "path":[{"col":1,"row":1},site], "buildHexes":[site],
+                "turns":1, "gold":0, "supply":0
+            }]);
+        }
+        let decoded = from_value::<ClientResponseBodyDto>(sample.clone()).unwrap();
+        assert_eq!(to_value(decoded).unwrap(), sample);
+    }
+    let review = json!({
+        "reason":"onTrack", "turns":2, "restoredUnits":0, "segments":0
+    });
+    let field = "bypassReview";
+    for malformed in [json!(null), json!(["onTrack", 2, 0, 0])] {
+        wire["result"][field] = malformed;
+        assert!(from_value::<ClientResponseBodyDto>(wire.clone()).is_err());
+    }
+    for key in ["reason", "turns", "restoredUnits", "segments"] {
+        let mut missing = review.clone();
+        missing.as_object_mut().unwrap().remove(key);
+        wire["result"][field] = missing;
+        assert!(from_value::<ClientResponseBodyDto>(wire.clone()).is_err());
+    }
+    for (key, invalid) in [
+        ("reason", json!("unknown")),
+        ("turns", json!(0)),
+        ("turns", json!(4_294_967_296_u64)),
+        ("segments", json!(1201)),
+        ("restoredUnits", json!(4097)),
+        ("blocker", json!("undisclosed")),
+    ] {
+        wire["result"][field] = review.clone();
+        wire["result"][field][key] = invalid;
+        assert!(from_value::<ClientResponseBodyDto>(wire.clone()).is_err());
     }
 }

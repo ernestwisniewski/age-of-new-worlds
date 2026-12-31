@@ -4317,6 +4317,52 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
+  String get workerBypassChange => 'Cambiar desvío';
+
+  @override
+  String get workerBypassReplace => 'Confirmar nueva ruta';
+
+  @override
+  String get workerBypassCurrent => 'Ruta actual';
+
+  @override
+  String get workerBypassAlternative => 'Ruta alternativa';
+
+  @override
+  String get turnBypassTitle => 'Construcción de desvíos';
+
+  @override
+  String get turnBypassHelp =>
+      'Selecciona un trabajador para revisar la carretera. Al cerrar se mantienen las órdenes actuales.';
+
+  @override
+  String get turnBypassStop => 'Detener construcción';
+
+  @override
+  String get turnBypassStopConfirm =>
+      '¿Detener la construcción del desvío? Se conservarán los tramos terminados. Se perderá el progreso del tramo sin terminar.';
+
+  @override
+  String get turnBypassKeep => 'Seguir construyendo';
+
+  @override
+  String get turnBypassPreview => 'Ver alternativa';
+
+  @override
+  String workerBypassReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'onTrack': 'La construcción sigue según lo previsto.',
+      'unsafe': 'El resto de la ruta podría ser peligroso.',
+      'unneeded': 'El desvío ya no mejora el suministro.',
+      'betterRoute': 'Hay un desvío mejor disponible.',
+      'interrupted': 'La construcción se detuvo antes de completar el desvío.',
+      'other':
+          'No se pudo comprobar la ruta. Selecciona al trabajador para volver a intentarlo.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get workerBypassActive => 'Construcción del desvío';
 
   @override

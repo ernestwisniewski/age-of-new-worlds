@@ -120,3 +120,67 @@ List<AonwRoadPlan> _readRoadPlans(Object? source, AonwCoordinate origin) {
     return plan;
   });
 }
+
+enum AonwBypassReviewReason { onTrack, unsafe, unneeded, betterRoute }
+
+/// Current forecast for the unfinished portion of an approved bypass.
+final class AonwBypassReview {
+  const AonwBypassReview({
+    required this.reason,
+    required this.turns,
+    required this.restoredUnits,
+    required this.segments,
+  });
+
+  factory AonwBypassReview.fromJson(Object? source) {
+    final value = readObject(source, 'bypass review');
+    requireKeys(value, const {
+      'reason',
+      'turns',
+      'restoredUnits',
+      'segments',
+    }, 'bypass review');
+    final reason = AonwBypassReviewReason.values.asNameMap()[value['reason']];
+    final turns = readUnsigned(value['turns'], 'remaining bypass turns');
+    final restored = readUnsigned(value['restoredUnits'], 'restored units');
+    final segments = readUnsigned(
+      value['segments'],
+      'remaining bypass segments',
+    );
+    if (reason == null ||
+        turns == 0 ||
+        turns > 0xffffffff ||
+        restored > 4096 ||
+        segments > 1200) {
+      throw const FormatException('Invalid bypass review.');
+    }
+    return AonwBypassReview(
+      reason: reason,
+      turns: turns,
+      restoredUnits: restored,
+      segments: segments,
+    );
+  }
+
+  final AonwBypassReviewReason reason;
+  final int turns;
+  final int restoredUnits;
+  final int segments;
+}
+
+(List<AonwRoadPlan>, AonwBypassReview?) _workerRoads(
+  Map<String, Object?> value,
+  AonwCoordinate coordinate,
+) {
+  final plans = value.containsKey('roadPlans')
+      ? _readRoadPlans(value['roadPlans'], coordinate)
+      : const <AonwRoadPlan>[];
+  if (!value.containsKey('bypassReview')) return (plans, null);
+  final review = AonwBypassReview.fromJson(value['bypassReview']);
+  if (plans.any((plan) => plan.bypass == null) ||
+      (review.reason == AonwBypassReviewReason.onTrack && plans.isNotEmpty) ||
+      (review.reason == AonwBypassReviewReason.betterRoute && plans.isEmpty)) {
+    throw const FormatException('Inconsistent bypass alternatives.');
+  }
+  return (plans, review);
+}

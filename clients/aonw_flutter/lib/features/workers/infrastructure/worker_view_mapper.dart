@@ -51,6 +51,7 @@ final class WorkerViewMapper {
       roadBuildTurns: wire.roadBuildTurns,
       roadPlans: _roadPlans(wire, map, recipient),
       activeRoadCity: _activeRoadCity(worker, recipient),
+      bypassReview: _bypassReview(wire, worker, recipient),
       showRoadHint: _showRoadHint(worker, recipient, wire),
       roadRejectionCode: _rejections[wire.roadRejectionCode],
       automation: wire.automation == null
@@ -96,6 +97,7 @@ final class WorkerViewMapper {
     AonwCommandResult wire, {
     required MapView map,
     required WorkerActionView action,
+    WorkerJobView? currentJob,
     required int expectedRevision,
     required int currentRevision,
   }) {
@@ -120,6 +122,7 @@ final class WorkerViewMapper {
         action.unitId,
         expectedRevision,
         currentRevision,
+        currentJob,
       );
       return (rejection: null, automation: null, movement: movement);
     }

@@ -54,6 +54,7 @@ final class WorkerPanel extends StatelessWidget {
     required ValueChanged<bool> onOpenChanged,
     required ValueChanged<FieldImprovementKind> onPreview,
     required ValueChanged<WorkerActionView> onAction,
+    bool replacementOnly = false,
     bool readOnly = false,
     bool enabled = true,
     int? movementUnitsPerPoint,
@@ -72,7 +73,7 @@ final class WorkerPanel extends StatelessWidget {
       showCommands: true,
       showDecisionActions: false,
       movementUnitsPerPoint: movementUnitsPerPoint,
-    ).toolbarActions(context);
+    ).toolbarActions(context, replacementOnly: replacementOnly);
   }
 
   @override
@@ -109,6 +110,8 @@ final class WorkerPanel extends StatelessWidget {
         style: AonwTextStyles.bodyStrong,
       ),
     if (unit.workerJob case final job?) _WorkerJobProgress(job: job),
+    if (state.options?.bypassReview case final review?)
+      _BypassReviewSummary(review: review),
     if (!readOnly && !state.actionsOpen && state.options?.showRoadHint == true)
       Text(
         context.aonwL10n.workerRoadHint,
@@ -215,12 +218,17 @@ final class _WorkerActions extends StatelessWidget {
 
   bool get _commandsEnabled => enabled && !readOnly;
 
-  List<Widget> toolbarActions(BuildContext context) {
+  List<Widget> toolbarActions(
+    BuildContext context, {
+    required bool replacementOnly,
+  }) {
     final copy = WorkerCopy.of(context);
     var order = 20.0;
     final available = options.improvements.isNotEmpty;
     return [
-      if (unit.workerJob == null && options.hasImprovementChoices)
+      if (!replacementOnly &&
+          unit.workerJob == null &&
+          options.hasImprovementChoices)
         FocusTraversalOrder(
           order: NumericFocusOrder(order++),
           child: AonwToolbarButton(
@@ -237,12 +245,11 @@ final class _WorkerActions extends StatelessWidget {
             onPressed: enabled ? () => onOpenChanged(true) : null,
           ),
         ),
-      for (final command in _workerCommands(
-        copy,
-        options,
-        unit,
-        movementUnitsPerPoint,
-      ))
+      for (final command
+          in _workerCommands(copy, options, unit, movementUnitsPerPoint).where(
+            (command) =>
+                !replacementOnly || command.action is PreviewRoadPlanActionView,
+          ))
         FocusTraversalOrder(
           order: NumericFocusOrder(order++),
           child: AonwToolbarButton(

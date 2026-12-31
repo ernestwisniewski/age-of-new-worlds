@@ -118,6 +118,23 @@ final class RoadPlanView {
   final int supply;
 }
 
+enum BypassReviewReasonView { onTrack, unsafe, unneeded, betterRoute }
+
+/// Current estimate for finishing the existing order from its current site.
+final class BypassReviewView {
+  const BypassReviewView({
+    required this.reason,
+    required this.turns,
+    required this.restoredUnits,
+    required this.segments,
+  });
+
+  final BypassReviewReasonView reason;
+  final int turns;
+  final int restoredUnits;
+  final int segments;
+}
+
 final class WorkerOptionsView {
   WorkerOptionsView({
     required this.stamp,
@@ -131,6 +148,7 @@ final class WorkerOptionsView {
     this.roadRejectionCode,
     List<RoadPlanView> roadPlans = const [],
     this.activeRoadCity,
+    this.bypassReview,
     this.showRoadHint = false,
     required this.automation,
   }) : roadPlans = List.unmodifiable(roadPlans),
@@ -148,10 +166,23 @@ final class WorkerOptionsView {
   final bool canBuildRoad;
   final List<RoadPlanView> roadPlans;
   final String? activeRoadCity;
+  final BypassReviewView? bypassReview;
   final bool showRoadHint;
   final int? roadBuildTurns;
   final WorkerRejectionCodeView? roadRejectionCode;
   final WorkerAutomationOptionView? automation;
+
+  /// A worker already building a bypass may only revise the unfinished route.
+  bool canPreviewRoad(VisibleUnitView unit, RoadPlanView plan) {
+    if (!roadPlans.contains(plan)) return false;
+    final job = unit.workerJob;
+    if (job == null) return bypassReview == null;
+    return job is RoadConstructionJobView &&
+        job.bypass != null &&
+        plan.bypass != null &&
+        bypassReview != null &&
+        bypassReview!.reason != BypassReviewReasonView.onTrack;
+  }
 
   bool isCurrentFor(PlayerMapView player, String selectedUnitId) {
     final unit = player.controlledUnitById(selectedUnitId);

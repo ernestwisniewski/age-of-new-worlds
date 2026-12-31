@@ -33,6 +33,7 @@ import '../../../turns/application/pending_turn_action_cursor.dart';
 import '../../../turns/application/turn_action_state.dart';
 import '../../../turns/application/turn_presentation_queue.dart';
 import '../../../turns/presentation/end_turn_risk_dialog.dart';
+import '../../../turns/presentation/supply_bypass_monitor.dart';
 import '../../../turns/presentation/supply_return_monitor.dart';
 import '../../../turns/presentation/turn_banner.dart';
 import '../../../turns/presentation/turn_hud.dart';
@@ -87,6 +88,7 @@ import 'network_game_status_overlay.dart';
 part 'map_screen_action_palette.dart';
 part 'map_screen_automation.dart';
 part 'map_screen_binding.dart';
+part 'map_screen_bypass_review.dart';
 part 'map_screen_bottom_dock.dart';
 part 'map_screen_city_planning.dart';
 part 'map_screen_combat.dart';
@@ -169,10 +171,17 @@ final class _MapScreenState extends State<MapScreen>
   AonwLocalizations? _localizations;
   final _routeMonitor = TurnRouteMonitor();
   final _supplyMonitor = SupplyReturnMonitor();
+  final _bypassMonitor = SupplyBypassMonitor();
   _StoppedReturn? _stoppedReturn;
   Object? _routeReviewPause;
-  ({Object scope, Set<String> units, Map<String, MapHexCoordinate> stopped})?
+  ({
+    Object scope,
+    Set<String> units,
+    Set<String> bypasses,
+    Map<String, MapHexCoordinate> stopped,
+  })?
   _remainingRouteReview;
+  ({_RouteReview review, String id})? _pendingBypass;
   _TurnReview? _turnReview;
   Object? _supplySelection;
   Object? _supplyRequest;

@@ -83,6 +83,52 @@ pub enum WorkerJobViewDto {
     },
 }
 
+/// Why the owner may wish to review the current road order.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum BypassReviewReasonDto {
+    /// The approved corridor is still useful.
+    OnTrack,
+    /// The remaining corridor has a known obstacle or threat.
+    Unsafe,
+    /// The bypass no longer restores a lost connection.
+    Unneeded,
+    /// A more useful route can replace the current one.
+    BetterRoute,
+}
+
+/// Remaining work and projected benefit of the approved bypass.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct BypassReviewDto {
+    /// Assessment at the queried revision.
+    pub reason: BypassReviewReasonDto,
+    /// Remaining duration including work in progress.
+    pub turns: u32,
+    /// Cut units expected to regain supply.
+    pub restored_units: u32,
+    /// Road segments still to build.
+    pub segments: u32,
+}
+
+impl BypassReviewDto {
+    pub(super) fn when_present<'de, D: serde::Deserializer<'de>>(
+        input: D,
+    ) -> Result<Option<Self>, D::Error> {
+        let review: Self =
+            crate::canonical::deserialize_object(input, "a road bypass review object")?;
+        if review.turns == 0
+            || !usize::try_from(review.segments)
+                .is_ok_and(|n| n <= crate::MAX_QUEUED_PATH_STEP_COUNT)
+            || !usize::try_from(review.restored_units)
+                .is_ok_and(|n| n <= crate::MAX_GAME_STATE_UNIT_COUNT)
+        {
+            return Err(serde::de::Error::custom("invalid road bypass review"));
+        }
+        Ok(Some(review))
+    }
+}
+
 /// A server-computed city route or supply bypass. City centers are not built on.
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

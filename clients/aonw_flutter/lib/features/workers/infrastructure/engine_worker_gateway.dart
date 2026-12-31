@@ -61,7 +61,8 @@ final class EngineWorkerGateway {
   }) async {
     try {
       final context = readContext();
-      if (context.player.controlledUnitById(action.unitId) == null) {
+      final worker = context.player.controlledUnitById(action.unitId);
+      if (worker == null) {
         throw const FormatException('Worker is not recipient-controlled.');
       }
       final response = await send(context, _request(action, expectedRevision));
@@ -70,6 +71,7 @@ final class EngineWorkerGateway {
         command,
         map: context.map,
         action: action,
+        currentJob: worker.workerJob,
         expectedRevision: expectedRevision,
         currentRevision: context.player.stamp.revision,
       );

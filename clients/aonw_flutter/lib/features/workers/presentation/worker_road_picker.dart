@@ -29,6 +29,10 @@ final class _WorkerRoadPicker extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: AonwSpacing.sm,
       children: [
+        if (options.bypassReview case final review?) ...[
+          _BypassReviewSummary(review: review),
+          Text(l10n.workerBypassAlternative, style: AonwTextStyles.bodyStrong),
+        ],
         _destination(context),
         Semantics(
           liveRegion: true,
@@ -139,5 +143,37 @@ final class _WorkerRoadPicker extends StatelessWidget {
   void _select(RoadPlanView? plan) {
     if (plan == null || plan == selected) return;
     onAction(PreviewRoadPlanActionView(unitId: options.unitId, plan: plan));
+  }
+}
+
+final class _BypassReviewSummary extends StatelessWidget {
+  const _BypassReviewSummary({required this.review});
+
+  final BypassReviewView review;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.aonwL10n;
+    return Column(
+      key: const ValueKey('worker-bypass-review'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      spacing: AonwSpacing.xs,
+      children: [
+        Text(
+          l10n.workerBypassReason(review.reason.name),
+          style: AonwTextStyles.body,
+        ),
+        Text(l10n.workerBypassCurrent, style: AonwTextStyles.bodyStrong),
+        Text(
+          [
+            l10n.turnCountLabel(review.turns),
+            l10n.workerRoadSegments(review.segments),
+            l10n.workerBypassRestored(review.restoredUnits),
+          ].join(' · '),
+          style: AonwTextStyles.body,
+        ),
+      ],
+    );
   }
 }

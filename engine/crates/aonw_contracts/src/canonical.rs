@@ -274,28 +274,35 @@ pub struct CoordinateDto {
     pub row: i32,
 }
 
+// The default struct visitor would also accept positional arrays. Road
+// selectors and forecasts are objects on every client and authoritative host.
+pub(crate) fn deserialize_object<'de, T: Deserialize<'de>, D: serde::Deserializer<'de>>(
+    input: D,
+    expected: &'static str,
+) -> Result<T, D::Error> {
+    struct Object<T>(&'static str, core::marker::PhantomData<T>);
+
+    impl<'de, T: Deserialize<'de>> serde::de::Visitor<'de> for Object<T> {
+        type Value = T;
+
+        fn expecting(&self, formatter: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+            formatter.write_str(self.0)
+        }
+
+        fn visit_map<A: serde::de::MapAccess<'de>>(self, map: A) -> Result<Self::Value, A::Error> {
+            T::deserialize(serde::de::value::MapAccessDeserializer::new(map))
+        }
+    }
+
+    input.deserialize_map(Object(expected, core::marker::PhantomData))
+}
+
 impl CoordinateDto {
     pub(crate) fn bypass_when_present<'de, D: serde::Deserializer<'de>>(
         deserializer: D,
     ) -> Result<Option<Self>, D::Error> {
         // A missing selector means a different order. Do not silently downgrade null.
-        // The default struct visitor would also accept a positional [col, row].
-        struct Site;
-        impl<'de> serde::de::Visitor<'de> for Site {
-            type Value = CoordinateDto;
-
-            fn expecting(&self, formatter: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-                formatter.write_str("a road bypass coordinate object")
-            }
-
-            fn visit_map<A: serde::de::MapAccess<'de>>(
-                self,
-                map: A,
-            ) -> Result<Self::Value, A::Error> {
-                CoordinateDto::deserialize(serde::de::value::MapAccessDeserializer::new(map))
-            }
-        }
-        let coordinate = deserializer.deserialize_map(Site)?;
+        let coordinate: Self = deserialize_object(deserializer, "a road bypass coordinate object")?;
         if coordinate.col < 0 || coordinate.row < 0 {
             return Err(serde::de::Error::custom("negative road bypass coordinate"));
         }

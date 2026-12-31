@@ -12,6 +12,7 @@ final class AonwWorkerOptionsResult extends AonwQueryResult {
     required this.roadBuildTurns,
     required this.roadRejectionCode,
     List<AonwRoadPlan> roadPlans = const [],
+    this.bypassReview,
     required this.automation,
   }) : roadPlans = List.unmodifiable(roadPlans),
        improvements = List.unmodifiable(improvements),
@@ -20,6 +21,7 @@ final class AonwWorkerOptionsResult extends AonwQueryResult {
   factory AonwWorkerOptionsResult.fromJson(Map<String, Object?> value) {
     requireKeys(value, {
       if (value.containsKey('roadPlans')) 'roadPlans',
+      if (value.containsKey('bypassReview')) 'bypassReview',
       'type',
       'stamp',
       'unitId',
@@ -43,13 +45,13 @@ final class AonwWorkerOptionsResult extends AonwQueryResult {
       throw const FormatException('Inconsistent road construction option.');
     }
     final coordinate = AonwCoordinate.fromJson(value['coordinate']);
+    final (plans, review) = _workerRoads(value, coordinate);
     return AonwWorkerOptionsResult(
       stamp: AonwSessionStamp.fromJson(value['stamp']),
       unitId: readString(value['unitId'], 'worker options unit id'),
       coordinate: coordinate,
-      roadPlans: value.containsKey('roadPlans')
-          ? _readRoadPlans(value['roadPlans'], coordinate)
-          : const [],
+      roadPlans: plans,
+      bypassReview: review,
       improvements: readList(
         value['improvements'],
         'worker improvement options',
@@ -78,6 +80,7 @@ final class AonwWorkerOptionsResult extends AonwQueryResult {
   final bool canAssign;
   final bool canBuildRoad;
   final List<AonwRoadPlan> roadPlans;
+  final AonwBypassReview? bypassReview;
   final int? roadBuildTurns;
   final AonwCommandRejectionCode? roadRejectionCode;
   final AonwWorkerAutomationOption? automation;

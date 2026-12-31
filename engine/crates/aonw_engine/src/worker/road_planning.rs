@@ -1,6 +1,7 @@
 //! Plan intercity corridors and supply bypasses without changing canonical state.
 
 mod bypass;
+pub use bypass::{BypassReview, BypassReviewReason};
 mod search;
 #[cfg(test)]
 mod tests;
@@ -44,8 +45,16 @@ enum Request {
     Bypass,
 }
 
-pub(super) fn options(state: &GameState, context: EngineContext<'_>, unit: &Unit) -> Vec<RoadPlan> {
-    plan(state, context, unit, Request::Options)
+pub(super) struct RoadOptions {
+    pub(super) review: Option<BypassReview>,
+    pub(super) plans: Vec<RoadPlan>,
+}
+
+pub(super) fn options(state: &GameState, context: EngineContext<'_>, unit: &Unit) -> RoadOptions {
+    bypass::review(state, context, unit).unwrap_or_else(|| RoadOptions {
+        review: None,
+        plans: plan(state, context, unit, Request::Options),
+    })
 }
 
 pub(super) fn bypass_plans(
@@ -53,7 +62,10 @@ pub(super) fn bypass_plans(
     context: EngineContext<'_>,
     unit: &Unit,
 ) -> Vec<RoadPlan> {
-    plan(state, context, unit, Request::Bypass)
+    bypass::review(state, context, unit).map_or_else(
+        || plan(state, context, unit, Request::Bypass),
+        |options| options.plans,
+    )
 }
 
 pub(super) fn road_plans(
@@ -129,7 +141,8 @@ fn reservations(state: &GameState, unit: &Unit) -> BTreeSet<HexCoord> {
     let owner = unit.owner_player_id();
     let mut reserved = super::planner_support::reserved_coordinates(state, unit);
     for other in state.units() {
-        if other.owner_player_id() == owner
+        if other.id() != unit.id()
+            && other.owner_player_id() == owner
             && let Some(WorkerJob::RoadPlan { path, .. }) = other.activity().worker_job()
         {
             reserved.extend(path.iter().copied().filter(|&hex| {

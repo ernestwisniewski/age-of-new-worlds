@@ -14,12 +14,25 @@ final class _EndTurnReview extends _TurnReview {
 }
 
 final class _RouteReview extends _TurnReview {
-  _RouteReview(this.scene, Object session, this.risks, this.stopped)
-    : super(scene.player, session);
+  _RouteReview(
+    this.scene,
+    Object session,
+    this.risks,
+    this.stopped,
+    this.bypasses,
+  ) : super(scene.player, session);
 
   final MapScene scene;
   final List<TurnRouteRisk> risks;
   final List<VisibleUnitView> stopped;
+  final List<BypassAlert> bypasses;
+  int get count => risks.length + stopped.length + bypasses.length;
+  bool get isEmpty => count == 0;
+  Set<String> otherBypasses(String id) => {
+    for (final alert in bypasses)
+      if (alert.worker.id != id) alert.worker.id,
+  };
+
   MapRouteReview? preview;
   MapReviewCamera? savedCamera;
 }
@@ -30,7 +43,7 @@ extension _MapScreenTurnReview on _MapScreenState {
 
   // Run after handoff and playback, before automatic navigation can select
   // a different unit or submit an otherwise empty turn.
-  bool _reviewPlannedRoutes() {
+  Future<bool> _reviewPlannedRoutes(bool Function() available) async {
     final state = widget.controller.state;
     if (state is! GameSessionReady || !_canInspectRoutes(state)) return true;
     final player = state.recipient;
@@ -42,27 +55,52 @@ extension _MapScreenTurnReview on _MapScreenState {
       player.stamp.revision,
     );
     if (_routeReviewPause == scope) return true;
-    final remaining = _remainingRouteReview;
+    final pending = _remainingRouteReview;
+    final remaining = pending?.scope == scope ? pending : null;
+    bool active() => available() && _reviewStillCurrent(state, session);
+    final bypasses = await _bypassMonitor.review(
+      player,
+      session: session,
+      active: active,
+      resume: remaining?.bypasses,
+      inspect: (id) => widget.controller.inspectBypass(state, id, active),
+    );
+    if (bypasses == null || !active()) return true;
     _remainingRouteReview = null;
-    final risks = remaining != null && remaining.scope == scope
-        ? turnRouteRisks(
+    final review = _collectAlerts(
+      state.scene,
+      session,
+      bypasses,
+      remaining?.units,
+      remaining?.stopped,
+    );
+    if (review.isEmpty) return false;
+
+    // Wait for a new revision or a manual action after dismissal.
+    _routeReviewPause = scope;
+    _showTurnReview(review);
+    return true;
+  }
+
+  _RouteReview _collectAlerts(
+    MapScene scene,
+    Object session,
+    List<BypassAlert> bypasses,
+    Set<String>? units,
+    Map<String, MapHexCoordinate>? stoppedIds,
+  ) {
+    final player = scene.player;
+    final risks = units == null
+        ? _routeMonitor.review(player, session: session)
+        : turnRouteRisks(
             player,
-          ).where((risk) => remaining.units.contains(risk.unit.id)).toList()
-        : _routeMonitor.review(player, session: session);
+          ).where((risk) => units.contains(risk.unit.id)).toList();
     final stopped = _supplyMonitor.review(
       player,
       session: session,
-      resume: remaining != null && remaining.scope == scope
-          ? remaining.stopped
-          : const {},
+      resume: stoppedIds ?? const {},
     );
-    if (risks.isEmpty && stopped.isEmpty) return false;
-
-    // Dismissal and focusing a unit are local actions. Wait for a new
-    // authoritative revision or a manual turn action before advancing.
-    _routeReviewPause = scope;
-    _showTurnReview(_RouteReview(state.scene, session, risks, stopped));
-    return true;
+    return _RouteReview(scene, session, risks, stopped, bypasses);
   }
 
   bool _canInspectRoutes(GameSessionReady state) =>
@@ -105,6 +143,7 @@ extension _MapScreenTurnReview on _MapScreenState {
   }
 
   void _validateTurnReview(GameSessionState state) {
+    _checkBypassDecision(state);
     final review = _turnReview;
     if (review == null) return;
     if (!_isCurrentReview(review, state)) {
@@ -152,6 +191,9 @@ extension _MapScreenTurnReview on _MapScreenState {
         scene: review.scene,
         risks: review.risks,
         stopped: review.stopped,
+        bypasses: review.bypasses,
+        onBypass: (alert, cancel) =>
+            unawaited(_resolveBypass(review, alert, cancel: cancel)),
         onFind: (risk, active) => _findRouteChange(review, risk, active),
         mapPreview: review.preview,
         onPreview: (preview) => _showRouteMap(review, preview),

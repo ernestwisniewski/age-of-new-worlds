@@ -68,10 +68,17 @@ struct Cost {
 type Visits = BTreeMap<HexCoord, (Cost, Option<HexCoord>)>;
 
 impl Cost {
-    fn start(tile: Tile, duration: u32) -> Self {
+    fn start(board: &Board<'_>, tile: Tile, duration: u32) -> Self {
         let builds = u32::from(matches!(tile, Tile::Build(_)));
+        // A replacement keeps the worker on this leg until it settles. A
+        // travel-only leg on an existing road still costs its pending reset.
+        let turns = board
+            .unit
+            .activity()
+            .worker_job()
+            .map_or(builds * duration, aonw_domain::WorkerJob::remaining_turns);
         Self {
-            turns: builds * duration,
+            turns,
             builds,
             length: 1,
         }
@@ -85,7 +92,7 @@ impl Cost {
             Tile::Build(entry) => (duration + u32::from(entry >= available), 1),
         };
         Self {
-            turns: self.turns + turns,
+            turns: self.turns.saturating_add(turns),
             builds: self.builds + builds,
             length: self.length + 1,
         }
@@ -178,19 +185,8 @@ fn visit_sites(
     mut visit: impl FnMut(&mut Board<'_>, &Visits, HexCoord, u32) -> bool,
 ) {
     let start = board.unit.position();
-    let rules = board.state.match_lifecycle().identity().match_rules();
-    let duration = board
-        .context
-        .ruleset()
-        .worker()
-        .road_build_turns(rules.game_length().pace_profile());
-    let maximum = maximum_movement_units(
-        board.context.ruleset(),
-        board.unit.kind(),
-        board.unit.carried_artifact_id().is_some(),
-    )
-    .get();
-    let initial = Cost::start(origin, duration);
+    let (duration, maximum) = pace(board);
+    let initial = Cost::start(board, origin, duration);
     let mut visits = BTreeMap::from([(start, (initial, None))]);
     let mut queue = BinaryHeap::from([Reverse((initial, start))]);
     while let Some(Reverse((cost, hex))) = queue.pop() {
@@ -208,7 +204,10 @@ fn visit_sites(
         if cost.length == MAX_PATH {
             continue;
         }
-        let available = if hex == start && matches!(origin, Tile::Built) {
+        let available = if hex == start
+            && matches!(origin, Tile::Built)
+            && board.unit.activity().worker_job().is_none()
+        {
             board.unit.movement_units().get()
         } else {
             maximum
@@ -237,4 +236,47 @@ fn visit_sites(
             queue.push(Reverse((candidate, next)));
         }
     }
+}
+
+fn pace(board: &Board<'_>) -> (u32, u32) {
+    let rules = board.state.match_lifecycle().identity().match_rules();
+    let duration = board
+        .context
+        .ruleset()
+        .worker()
+        .road_build_turns(rules.game_length().pace_profile());
+    let maximum = maximum_movement_units(
+        board.context.ruleset(),
+        board.unit.kind(),
+        board.unit.carried_artifact_id().is_some(),
+    )
+    .get();
+    (duration, maximum)
+}
+
+// Use the same entry and reset costs as the planner, through the last
+// missing segment only. For an obstructed route this is the nominal duration
+// if that obstruction clears, never a probe for an unseen enemy or road.
+pub(super) fn remaining(board: &mut Board<'_>, path: &[HexCoord]) -> (u32, u32) {
+    let (duration, maximum) = pace(board);
+    let known_tile = |board: &mut Board<'_>, hex| {
+        if board.network.status(hex).is_some() {
+            return Tile::Built;
+        }
+        if board.context.visibility_at(hex) != FogVisibility::Visible {
+            return Tile::Build(0);
+        }
+        board.tile(hex).unwrap_or(Tile::Build(0))
+    };
+    let origin = known_tile(board, board.unit.position());
+    let mut cost = Cost::start(board, origin, duration);
+    let mut finish = cost.turns;
+    for &hex in path.iter().skip(1) {
+        let tile = known_tile(board, hex);
+        cost = cost.advance(tile, duration, maximum);
+        if matches!(tile, Tile::Build(_)) {
+            finish = cost.turns;
+        }
+    }
+    (finish, cost.builds)
 }

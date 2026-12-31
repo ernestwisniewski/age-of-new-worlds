@@ -132,6 +132,120 @@ void main() {
     expect(active.bypass, plans.last.bypass);
   });
 
+  test('reviews and replaces only the active bypass, without moving again', () {
+    const start = AonwCoordinate(col: 0, row: 0);
+    const next = AonwCoordinate(col: 1, row: 0);
+    const job = RoadConstructionJobView(
+      target: (col: 0, row: 0),
+      remainingTurns: 1,
+      totalTurns: 1,
+      destination: 'target',
+      path: [(col: 0, row: 0), (col: 0, row: 1), (col: 1, row: 0)],
+      bypass: (col: 1, row: 0),
+    );
+    final city = testCityView(id: 'target', center: (col: 2, row: 0));
+    WorkerOptionsView options({
+      bool active = true,
+      bool reviewed = true,
+      bool alternative = true,
+      bool ordinary = false,
+      int turns = 4,
+      AonwBypassReviewReason reason = AonwBypassReviewReason.betterRoute,
+    }) {
+      final worker = testVisibleUnit(
+        kind: VisibleUnitKind.worker,
+        workerJob: active ? job : null,
+      );
+      final scene = testMapScene(units: [worker], cities: [city]);
+      return mapper.options(
+        AonwWorkerOptionsResult(
+          stamp: _stamp(),
+          unitId: worker.id,
+          coordinate: start,
+          improvements: const [],
+          blockedImprovements: const [],
+          canAssign: false,
+          canBuildRoad: false,
+          roadBuildTurns: null,
+          roadRejectionCode: null,
+          automation: null,
+          bypassReview: reviewed
+              ? AonwBypassReview(
+                  reason: reason,
+                  turns: turns,
+                  restoredUnits: 1,
+                  segments: 2,
+                )
+              : null,
+          roadPlans: [
+            if (alternative)
+              AonwRoadPlan(
+                destination: 'target',
+                path: [start, next],
+                buildHexes: [next],
+                bypass: ordinary ? null : next,
+                restoredUnits: ordinary ? 0 : 2,
+                turns: 2,
+                gold: 0,
+                supply: 0,
+              ),
+          ],
+        ),
+        map: scene.map,
+        recipient: scene.player,
+        worker: worker,
+        expectedRevision: 0,
+      );
+    }
+
+    final result = options();
+    final review = result.bypassReview!;
+    expect(review.reason, BypassReviewReasonView.betterRoute);
+    expect((review.turns, review.segments, review.restoredUnits), (4, 2, 1));
+    expect(() => options(active: false), throwsFormatException);
+    expect(() => options(reviewed: false), throwsFormatException);
+    expect(() => options(alternative: false), throwsFormatException);
+    expect(() => options(ordinary: true), throwsFormatException);
+    expect(() => options(turns: 0), throwsFormatException);
+    expect(
+      () => options(reason: AonwBypassReviewReason.onTrack),
+      throwsFormatException,
+    );
+    expect(
+      options(
+        reason: AonwBypassReviewReason.unsafe,
+        alternative: false,
+      ).roadPlans,
+      isEmpty,
+    );
+    WorkerCommandProjection replace({
+      WorkerJobView? active,
+      bool moved = false,
+    }) => mapper.command(
+      AonwCommandResult(
+        stamp: _stamp(revision: 1),
+        outcome: const AonwCommandAccepted(),
+        events: [
+          if (moved)
+            AonwUnitMovedEvent(unitId: result.unitId, from: start, to: next),
+        ],
+        evidence: null,
+        viewPatch: _patch(toRevision: 1),
+      ),
+      map: testMapScene().map,
+      action: BuildRoadActionView(
+        unitId: result.unitId,
+        plan: result.roadPlans.single,
+      ),
+      currentJob: active,
+      expectedRevision: 0,
+      currentRevision: 0,
+    );
+    expect(replace(active: job).movement, isNull);
+    expect(() => replace(active: job, moved: true), throwsFormatException);
+    expect(() => replace(), throwsFormatException);
+  });
+
   test('accepts only the first authorized road step on dispatch', () {
     const start = AonwCoordinate(col: 0, row: 0);
     const next = AonwCoordinate(col: 1, row: 0);

@@ -96,8 +96,8 @@ a private view from another player's history.
 
 | Boundary | Contract |
 | --- | --- |
-| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 66 |
-| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 30 |
+| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 67 |
+| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 31 |
 | Stored state and replay | [Schema 3 and behavior 12](engine-persistence.md#behavior-12) |
 
 Both native adapters require an exact version match. Serverpod forwards
@@ -379,6 +379,22 @@ turn response. The reason refers to the interruption, so request fresh
 options before offering a different route.
 
 ## Empire and worker queries
+
+Client API 67 and server host API 31 add
+[active bypass reviews](game-design/road-network.md#reviewing-a-bypass).
+
+- The owner's `workerOptions` query returns `bypassReview` for an
+  active bypass, even when the worker has spent its movement. The
+  `reason` is `onTrack`, `unsafe`, `unneeded` or `betterRoute`.
+  `turns`, `segments` and `restoredUnits` describe the remaining order.
+  `roadPlans` contains only eligible replacements for this worker.
+- To switch routes, submit `buildRoad` at the reviewed revision with
+  the proposed destination and `bypass` endpoint. Rust checks the
+  current offers again and carries the current leg's progress into
+  the new order. The worker receives no movement. Keep the existing
+  order by sending nothing, or use the usual worker cancellation command.
+- Only a confirmed command changes state. The turn review and its
+  forecasts are private queries and create no replay entries.
 
 Client API 66 and server host API 30 extend road planning with
 [construction around blockades](game-design/road-network.md#building-a-bypass).

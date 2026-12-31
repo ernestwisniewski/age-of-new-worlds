@@ -88,6 +88,19 @@ This leaves the map, order history and game revision untouched during
 the search. Both runtimes execute the approved corridor under the same
 [turn and persistence checks](../../engine/crates/aonw_server_runtime/tests/player_command_parity/supply_bypass.rs).
 
+At the start of a playable turn, request a private review for each
+visible bypass worker. Reuse the planner's threat checks and supply
+forecast for both the remaining path and possible replacements. Only
+offer routes that can continue from the current site. A replacement
+must match the latest revision and a fresh engine offer. Preserve work
+on the current segment and grant no additional movement. See the
+[review parity tests](../../engine/crates/aonw_server_runtime/tests/player_command_parity/bypass_review.rs).
+
+Flutter can infer an interrupted job from consecutive snapshots of the
+same seat. It checks the previous path for a continuous road
+and avoids attributing a specific cause. This observation is local to
+the map session. Active orders can be reviewed from a single snapshot.
+
 ### Returning to supply
 
 For an unsupplied unit, [collect destinations](../../engine/crates/aonw_engine/src/army_supply/recovery.rs)

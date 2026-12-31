@@ -52,12 +52,21 @@ final class WorkerCopy {
 
   String improvement(String name) => _l10n.presentationName(name);
 
-  String roadPlanLabel(List<RoadPlanView> plans) {
+  String roadPlanLabel(WorkerOptionsView options) {
+    if (options.bypassReview != null) return _l10n.workerBypassChange;
+    final plans = options.roadPlans;
     if (!plans.any((plan) => plan.bypass != null)) return _l10n.workerRoadPlan;
     if (plans.every((plan) => plan.bypass != null)) {
       return _l10n.workerBypassPlan;
     }
     return _l10n.workerRoadRoutes;
+  }
+
+  String roadConfirmationLabel(WorkerOptionsView options, RoadPlanView plan) {
+    if (options.bypassReview != null) return _l10n.workerBypassReplace;
+    return plan.bypass == null
+        ? _l10n.workerRoadConfirm
+        : _l10n.workerBypassConfirm;
   }
 
   String roadTarget(RoadPlanView plan) =>

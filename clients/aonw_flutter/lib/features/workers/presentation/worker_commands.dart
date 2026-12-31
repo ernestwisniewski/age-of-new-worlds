@@ -72,13 +72,14 @@ List<_WorkerCommand> _workerCommands(
       ].join(' · '),
       Icons.add_road,
     ),
-  if (unit.workerJob == null && options.roadPlans.isNotEmpty)
+  if (options.roadPlans.isNotEmpty &&
+      options.canPreviewRoad(unit, options.roadPlans.first))
     _WorkerCommand(
       PreviewRoadPlanActionView(
         unitId: options.unitId,
         plan: options.roadPlans.first,
       ),
-      copy.roadPlanLabel(options.roadPlans),
+      copy.roadPlanLabel(options),
       Icons.route_outlined,
     ),
   if (options.automation case final automation?)

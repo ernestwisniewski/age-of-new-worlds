@@ -33,9 +33,8 @@ final class WorkerImprovementConfirmation extends StatelessWidget {
       return mapCancel ?? const SizedBox.shrink();
     }
     final l10n = context.aonwL10n;
-    final label = plan.bypass == null
-        ? l10n.workerRoadConfirm
-        : l10n.workerBypassConfirm;
+    final copy = WorkerCopy.fromLocalizations(l10n);
+    final label = copy.roadConfirmationLabel(options, plan);
     final confirm = AonwMapDecision.confirmButton(
       key: const ValueKey('worker-road-confirm'),
       label: label,
@@ -44,7 +43,7 @@ final class WorkerImprovementConfirmation extends StatelessWidget {
         if (plan.bypass == null)
           plan.destinationName
         else
-          WorkerCopy.of(context).roadTarget(plan),
+          copy.roadTarget(plan),
         l10n.turnCountLabel(plan.turns),
       ].join(' · '),
       onPressed: _acceptsInput

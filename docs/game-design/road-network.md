@@ -103,6 +103,33 @@ uses fully visible terrain and avoids known threats. It examines up to
 32 possible endpoints within the road planner's search budget. If no
 safe route appears, scout around the blockade or reposition a worker.
 
+### Reviewing a bypass
+
+At the start of your turn, the game checks each visible worker building a
+bypass. A warning appears if part of the route is unsafe or out of sight,
+the bypass no longer helps, or another route offers a better result. A
+worker on track needs no attention. The check runs even when automatic
+unit selection is off.
+
+Compare the remaining turns, unfinished segments and units expected to
+regain supply. The estimate assumes current positions and blockades. An
+unsafe route may stop before that time. A safer alternative must start
+at the current site. The game favors more units resupplied, then fewer
+turns, then fewer segments.
+
+- **Keep building** leaves the order in place. The normal safety checks
+  still apply before the worker advances.
+- **Preview alternative** shows the proposed path on the map. Only
+  **Confirm new route** changes the order. The worker keeps progress on
+  the current segment and stays in place. To review the offer later,
+  select the worker and choose **Change bypass**.
+- **Stop construction** asks for confirmation. Completed roads stay on
+  the map and the worker loses progress on the unfinished segment.
+
+The map can also flag a worker who stopped between consecutive turns
+before reaching the endpoint. Loading a game starts a new observation
+period. The game checks any orders still in progress immediately.
+
 ### Returning to supply
 
 Select an unsupplied land combat unit. If it can move and has no queued

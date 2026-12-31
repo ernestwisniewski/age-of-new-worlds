@@ -86,7 +86,7 @@ pub use production::{
     CitySpecializationOptionDto, ProductionAvailabilityDto, ProductionForecastDto,
     ProductionOptionDto, ProductionRushQuoteDto, UnitProductionOptionDto,
 };
-pub use query::{ClientEvidenceDto, ClientQueryResultDto, ReachableTileViewDto};
+pub use query::{ClientEvidenceDto, ClientQueryResultDto};
 pub use rejection::ClientCommandRejectionCodeDto;
 pub use research::{
     CompletedTechnologyDto, PlayerResearchViewDto, ResearchOptionDto, ResearchRecommendationDto,
@@ -104,10 +104,10 @@ pub use victory::{
     MapObjectiveStatusDto, PlayerVictoryViewDto,
 };
 pub use worker::{
-    BlockedWorkerImprovementDto, FieldImprovementViewDto, RoadNetworkStatusDto, RoadPlanDto,
-    RoadViewDto, WorkerAutomationActionDto, WorkerAutomationMetricsDto, WorkerAutomationOptionDto,
-    WorkerImprovementBlockerDto, WorkerImprovementOptionDto, WorkerJobCompletionDto,
-    WorkerJobViewDto,
+    BlockedWorkerImprovementDto, BypassReviewDto, BypassReviewReasonDto, FieldImprovementViewDto,
+    RoadNetworkStatusDto, RoadPlanDto, RoadViewDto, WorkerAutomationActionDto,
+    WorkerAutomationMetricsDto, WorkerAutomationOptionDto, WorkerImprovementBlockerDto,
+    WorkerImprovementOptionDto, WorkerJobCompletionDto, WorkerJobViewDto,
 };
 
 /// One current client protocol response.
@@ -458,4 +458,16 @@ pub struct MovementStepViewDto {
     pub enter_cost_units: u32,
     /// Fixed-point cumulative cost.
     pub cumulative_cost_units: u32,
+}
+
+/// One current-turn reachable map tile.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ReachableTileViewDto {
+    /// Tile coordinate.
+    pub coordinate: CoordinateDto,
+    /// Fixed-point route cost.
+    pub cost_units: u32,
+    /// Whether entry consumes remaining current-turn movement.
+    pub exhausts_movement: bool,
 }

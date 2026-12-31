@@ -418,6 +418,28 @@ extension MapPresentationMovePreviews on MapPresentationController {
     MapHexCoordinate target,
   ) => _coordinator.previewReachableMove(expected, target);
 
+  Future<WorkerOptionsView?> inspectBypass(
+    GameSessionReady expected,
+    String id,
+    bool Function() active,
+  ) => _coordinator.inspectBypass(expected, id, active);
+
+  Future<bool> resolveBypass(
+    GameSessionReady expected,
+    String id,
+    BypassReviewView review, {
+    required bool cancel,
+    required RoadPlanView? alternative,
+    required bool Function() active,
+  }) => _coordinator.resolveBypass(
+    expected,
+    id,
+    review,
+    cancel: cancel,
+    alternative: alternative,
+    active: active,
+  );
+
   Future<SupplyBypassResult?> findSupplyBypasses(
     GameSessionReady expected,
     bool Function() active,

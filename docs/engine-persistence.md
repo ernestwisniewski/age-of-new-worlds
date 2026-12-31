@@ -43,8 +43,12 @@ A [road bypass](game-design/road-network.md#building-a-bypass) stores
 must match the last hex of the remaining path. Its distinct digest tag
 preserves the meaning of older city orders. Saves resume construction
 from the current segment. Replays resolve the endpoint against the
-original revision. The projected supply gain is never persisted. Use
-client API 66 and host API 30 for games containing bypass orders.
+original revision. The projected supply gain is never persisted.
+Client API 66 and host API 30 introduced bypass construction.
+[Changing the route](game-design/road-network.md#reviewing-a-bypass) of
+an active job uses the same command and job format. Replaying a change
+requires the replacement rules in client API 67 and host API 31.
+Loading a save recalculates the private forecast from the remaining path.
 
 Local saves, replays and live server matches require the matching engine
 behavior. Keep a backup and the original binary for existing games. Finish
