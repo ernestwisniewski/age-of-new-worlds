@@ -44,6 +44,20 @@ pub(super) fn decode<R>(
                 HexCoord::new(target.col, target.row),
             )))
         }),
+        ClientCommandDto::ReturnToSupply {
+            expected_revision,
+            unit_id,
+            target,
+        } => unit(unit_id, |unit| {
+            apply(PlayerCommand::MoveUnit(
+                MoveUnitCommand::new(
+                    expected_revision,
+                    unit,
+                    HexCoord::new(target.col, target.row),
+                )
+                .with_supply_recovery(),
+            ))
+        }),
         ClientCommandDto::AutoExploreUnit {
             expected_revision,
             unit_id,

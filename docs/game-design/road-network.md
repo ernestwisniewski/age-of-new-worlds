@@ -73,9 +73,19 @@ and the fewest steps. A road can make a farther tile quicker to reach.
 The entire route must be in sight. After leaving its starting tile, the
 unit avoids occupied hexes, foreign cities, visible hostile attack ranges,
 blockades and threatened roads. If the usual route to a tile crosses
-danger, the game checks other destinations. Multi-turn orders remember
-the destination. The route can change on later turns as enemies move
-and supply lines break.
+danger, the game checks other destinations.
+
+Confirming **Resupply** also protects the rest of a multi-turn trip.
+Before the next move the unit checks its remaining path, the route it
+would take now and the destination's supply. If any tile becomes unsafe
+or falls out of sight, or if delivery fails, the unit stops without
+spending movement. The return also ends if supplies reach the unit where
+it stands. Choosing the same tile with **Move** issues an ordinary order.
+
+At the start of your turn, select a stopped unit in the route warning
+to look for a new safe destination. Review the new path, cost and travel
+time before confirming. You can dismiss the warning and give your own
+orders. If there is no safe route, the unit stays selected.
 
 Before the turn ends, the game lists wounded units without supply,
 including those that have spent their movement. If a unit also risks

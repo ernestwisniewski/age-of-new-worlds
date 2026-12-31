@@ -67,12 +67,33 @@ take. Check the first settled path to each destination and skip that
 destination if its path is unsafe. Return the first safe proposal.
 Previewing it leaves the turn and existing orders unchanged.
 
+### Monitoring a confirmed return
+
+Only an explicit `returnToSupply` records the return intent. The client
+sends the same target fields as a normal move. The engine verifies the
+suggested path at the command revision and marks any remaining queued
+steps. This avoids inferring the player's intent from the destination.
+
+At [each movement reset](../../engine/crates/aonw_engine/src/movement/turn/supply_orders.rs),
+check the owner's current visibility, supply, threats and units,
+including moves already applied in the same reset. Check both the saved
+steps and the new plan. Stop before moving if either is unsafe, the unit
+already has supply or the target has lost it. Preserve all movement
+points. Do not select another destination without consent.
+
+The Flutter client remembers the starting positions of monitored orders
+per local player. Across consecutive turns it can distinguish a halted
+return from arrival, cancellation or loss of the unit. It offers a new
+preview using a fresh selection query. The engine enforces the guard even
+if the player has disconnected or no earlier view is available.
+
 ## Consequences
 
 The [protocol](../multiplayer-protocol.md) exposes the delivery point
 and recovery rate only to the owner. Visible health remains public.
-Client API 62 and server host API 26 add the optional return route and
-the owner's unsupplied flag. Schema 3 and behavior 12 remain unchanged.
+Client API 63 and server host API 27 expose the guard only to the
+owner. Older commands replay normally. Schema 3 and behavior 12 remain
+unchanged.
 Only a confirmed move enters the command history. Projection 2 replay
 receipts omit the derived \`needsArmySupply\` field so existing recordings
 still verify. Live views and patches include it for the owner. The

@@ -23,6 +23,13 @@ state and owner visibility. Schema 3 still stores only the resulting
 health and posture for recovery. Loading a checkpoint never heals a
 second time.
 
+A monitored [return to supply](game-design/road-network.md#returning-to-supply)
+stores `supplyRecovery: true` on the queued path. The digest distinguishes
+it from an ordinary move with identical steps. A replay records the
+explicit `returnToSupply` command. Existing orders omit this flag and
+retain their original digest and movement behavior. Use a build supporting
+client API 63 or later to open games containing these new orders.
+
 Local saves, replays and live server matches require the matching engine
 behavior. Keep a backup and the original binary for existing games. Finish
 or archive active matches on the matching server before upgrading. Changing

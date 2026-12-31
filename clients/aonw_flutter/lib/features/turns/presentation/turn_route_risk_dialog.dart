@@ -34,6 +34,7 @@ final class TurnRouteRiskDialog extends StatefulWidget {
   const TurnRouteRiskDialog({
     required this.scene,
     required this.risks,
+    this.stopped = const [],
     required this.onUnit,
     required this.onFind,
     required this.onClose,
@@ -48,6 +49,7 @@ final class TurnRouteRiskDialog extends StatefulWidget {
   final ValueChanged<MapRouteReview?> onPreview;
   final RouteMapFrame onFrame;
   final List<TurnRouteRisk> risks;
+  final List<VisibleUnitView> stopped;
   final ValueChanged<String> onUnit;
   final TurnRouteSearch onFind;
   final VoidCallback onClose;
@@ -147,10 +149,26 @@ final class _TurnRouteRiskDialogState extends State<TurnRouteRiskDialog> {
       key: const ValueKey('route-list'),
       surfaceKey: const ValueKey('turn-route-risks'),
       listKey: const ValueKey('turn-route-risk-list'),
-      title: l10n.turnRouteRiskTitle,
-      help: l10n.turnRouteRiskHelp,
+      title: widget.risks.isEmpty
+          ? l10n.supplyReturnStopped
+          : l10n.turnRouteRiskTitle,
+      help: widget.stopped.isEmpty
+          ? l10n.turnRouteRiskHelp
+          : l10n.supplyReturnStoppedHelp,
       onDismiss: widget.onClose,
-      rows: [for (final risk in widget.risks) _riskRow(l10n, risk)],
+      rows: [
+        for (final unit in widget.stopped)
+          TurnRiskUnit(
+            targetKey: ValueKey(('stopped-supply-return', unit.id)),
+            unit: unit,
+            warnings: [
+              if (widget.risks.isNotEmpty) l10n.supplyReturnStopped,
+              l10n.supplyReturnFind,
+            ],
+            onTap: () => widget.onUnit(unit.id),
+          ),
+        for (final risk in widget.risks) _riskRow(l10n, risk),
+      ],
       actions: [
         AonwButton(
           key: const ValueKey('turn-route-close'),

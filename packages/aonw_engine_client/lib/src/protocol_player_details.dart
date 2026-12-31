@@ -312,18 +312,25 @@ final class AonwQueuedMovePath {
     required this.steps,
     required this.stepTurns,
     required this.roadStepIndices,
+    this.supplyRecovery = false,
   });
 
   factory AonwQueuedMovePath.fromJson(Object? source) {
     final value = readObject(source, 'queued movement path');
-    requireKeys(value, const {
+    final guarded = value.containsKey('supplyRecovery');
+    requireKeys(value, {
+      if (guarded) 'supplyRecovery',
       'targetCol',
       'targetRow',
       'steps',
       'stepTurns',
       'roadStepIndices',
     }, 'queued movement path');
+    if (guarded && value['supplyRecovery'] != true) {
+      throw const FormatException('Invalid queued supply recovery flag.');
+    }
     return AonwQueuedMovePath(
+      supplyRecovery: guarded,
       target: AonwCoordinate(
         col: readInt(value['targetCol'], 'queued target column'),
         row: readInt(value['targetRow'], 'queued target row'),
@@ -347,6 +354,7 @@ final class AonwQueuedMovePath {
   }
 
   final AonwCoordinate target;
+  final bool supplyRecovery;
   final List<AonwPersistedMovementStep> steps;
   final List<int> stepTurns;
   final List<int> roadStepIndices;

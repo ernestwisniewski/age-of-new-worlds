@@ -210,5 +210,6 @@ final class UnitActionIntentMovement implements MovementSessionPort {
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
+    bool returnToSupply = false,
   }) => throw StateError('Routine entry tests never execute movement.');
 }

@@ -14,11 +14,12 @@ final class _EndTurnReview extends _TurnReview {
 }
 
 final class _RouteReview extends _TurnReview {
-  _RouteReview(this.scene, Object session, this.risks)
+  _RouteReview(this.scene, Object session, this.risks, this.stopped)
     : super(scene.player, session);
 
   final MapScene scene;
   final List<TurnRouteRisk> risks;
+  final List<VisibleUnitView> stopped;
   MapRouteReview? preview;
   MapReviewCamera? savedCamera;
 }
@@ -48,12 +49,19 @@ extension _MapScreenTurnReview on _MapScreenState {
             player,
           ).where((risk) => remaining.units.contains(risk.unit.id)).toList()
         : _routeMonitor.review(player, session: session);
-    if (risks.isEmpty) return false;
+    final stopped = _supplyMonitor.review(
+      player,
+      session: session,
+      resume: remaining != null && remaining.scope == scope
+          ? remaining.stopped
+          : const {},
+    );
+    if (risks.isEmpty && stopped.isEmpty) return false;
 
     // Dismissal and focusing a unit are local actions. Wait for a new
     // authoritative revision or a manual turn action before advancing.
     _routeReviewPause = scope;
-    _showTurnReview(_RouteReview(state.scene, session, risks));
+    _showTurnReview(_RouteReview(state.scene, session, risks, stopped));
     return true;
   }
 
@@ -143,6 +151,7 @@ extension _MapScreenTurnReview on _MapScreenState {
         key: ObjectKey(review),
         scene: review.scene,
         risks: review.risks,
+        stopped: review.stopped,
         onFind: (risk, active) => _findRouteChange(review, risk, active),
         mapPreview: review.preview,
         onPreview: (preview) => _showRouteMap(review, preview),
@@ -176,6 +185,19 @@ extension _MapScreenTurnReview on _MapScreenState {
     if (confirm && review is _EndTurnReview) {
       controller.endTurn();
     } else if (unitId != null && state is GameSessionReady) {
+      _openReviewedUnit(review, state, unitId);
+    }
+  }
+
+  void _openReviewedUnit(
+    _TurnReview review,
+    GameSessionReady state,
+    String unitId,
+  ) {
+    if (review is _RouteReview &&
+        review.stopped.any((unit) => unit.id == unitId)) {
+      _findNewReturn(state, unitId);
+    } else {
       _visitTurnUnit(state, unitId);
     }
   }

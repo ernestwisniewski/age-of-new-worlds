@@ -4247,7 +4247,20 @@ class AonwLocalizationsNl extends AonwLocalizations {
 
   @override
   String get supplyRecoveryHint =>
-      'De route vermijdt bekende gevaren. Controleer hem de volgende beurt opnieuw.';
+      'De eenheid controleert de route voor elke beurt en stopt als de weg onveilig wordt of de bestemming geen bevoorrading meer krijgt.';
+
+  @override
+  String get supplyReturnStopped => 'Terugkeer naar bevoorrading gestopt';
+
+  @override
+  String get supplyReturnStoppedHelp =>
+      'De route is niet meer veilig of de bestemming heeft geen bevoorrading meer. Kies een gestopte eenheid om een andere route te zoeken.';
+
+  @override
+  String get supplyReturnFind => 'Andere route naar bevoorrading zoeken';
+
+  @override
+  String get supplyReturnGuard => 'Routecontrole bij elke beurt';
 
   @override
   String unitSupplyLost(int count) {

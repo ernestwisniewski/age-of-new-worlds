@@ -101,38 +101,54 @@ void main() {
     );
   });
 
-  test('retries an interrupted command with the same identity', () async {
-    final commandIds = <String>[];
-    var reconnectCalls = 0;
-    final retryFailure = StateError('retry reached');
-    final transport = ServerpodGameTransport(
-      setup: setup,
-      resync: (_) => throw UnimplementedError(),
-      query: (_) => throw UnimplementedError(),
-      command: (request) async {
-        commandIds.add(request.clientCommandId);
-        if (commandIds.length == 1) {
-          throw const MultiplayerSessionException(
-            code: 'connection_interrupted',
-            message: 'Connection interrupted.',
-            retryable: true,
-          );
-        }
-        throw retryFailure;
-      },
-      reconnect: () async => reconnectCalls += 1,
-      commandIdFactory: () => 'command-1',
-    );
-    addTearDown(transport.close);
+  for (final (name, command) in [
+    ('end turn', AonwClientRequest.endTurn(expectedRevision: 7)),
+    (
+      'supply recovery',
+      AonwClientRequest.returnToSupply(
+        expectedRevision: 7,
+        unitId: 'unit-1',
+        targetCol: 2,
+        targetRow: 3,
+      ),
+    ),
+  ]) {
+    test('retries $name with the same identity and intent', () async {
+      final commandIds = <String>[];
+      final payloads = <String>[];
+      var reconnectCalls = 0;
+      final retryFailure = StateError('retry reached');
+      final transport = ServerpodGameTransport(
+        setup: setup,
+        resync: (_) => throw UnimplementedError(),
+        query: (_) => throw UnimplementedError(),
+        command: (request) async {
+          commandIds.add(request.clientCommandId);
+          payloads.add(request.commandJson);
+          if (commandIds.length == 1) {
+            throw const MultiplayerSessionException(
+              code: 'connection_interrupted',
+              message: 'Connection interrupted.',
+              retryable: true,
+            );
+          }
+          throw retryFailure;
+        },
+        reconnect: () async => reconnectCalls += 1,
+        commandIdFactory: () => 'command-1',
+      );
+      addTearDown(transport.close);
 
-    await expectLater(
-      transport.send(AonwClientRequest.endTurn(expectedRevision: 7)),
-      throwsA(same(retryFailure)),
-    );
+      await expectLater(transport.send(command), throwsA(same(retryFailure)));
 
-    expect(reconnectCalls, 1);
-    expect(commandIds, ['command-1', 'command-1']);
-  });
+      expect(reconnectCalls, 1);
+      expect(commandIds, ['command-1', 'command-1']);
+      expect(payloads, [
+        command.toPlayerCommandJson(),
+        command.toPlayerCommandJson(),
+      ]);
+    });
+  }
 
   test('reports a recovered retryable query', () async {
     final notices = <String>[];

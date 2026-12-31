@@ -261,12 +261,14 @@ final class EngineGameSessionGateway
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
+    bool returnToSupply = false,
   }) => _serialize(
     () => _movementGateway.moveUnit(
       readContext: _context,
       expectedRevision: expectedRevision,
       unitId: unitId,
       target: target,
+      returnToSupply: returnToSupply,
       send: _send,
       applyPatch: _applyCommandPatch,
     ),

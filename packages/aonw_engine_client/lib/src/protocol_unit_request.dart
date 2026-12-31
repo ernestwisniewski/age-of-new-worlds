@@ -26,6 +26,22 @@ Map<String, Object?> _unitCommand(
   },
 };
 
+Map<String, Object?> _movementCommand(
+  String type,
+  int expectedRevision,
+  String unitId,
+  int targetCol,
+  int targetRow,
+) => {
+  'type': 'dispatch',
+  'command': {
+    'type': type,
+    'expectedRevision': expectedRevision,
+    'unitId': unitId,
+    'target': {'col': targetCol, 'row': targetRow},
+  },
+};
+
 Map<String, Object?> _merchantCommand(
   String type,
   int expectedRevision,

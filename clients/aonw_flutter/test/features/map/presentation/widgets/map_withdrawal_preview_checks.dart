@@ -261,6 +261,7 @@ final class _WithdrawalMovement implements MovementSessionPort {
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
+    bool returnToSupply = false,
   }) async {
     moves.add((unitId, target));
     return const MoveUnitResultView.rejected(

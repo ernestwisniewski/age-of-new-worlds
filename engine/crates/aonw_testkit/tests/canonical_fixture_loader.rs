@@ -239,6 +239,13 @@ fn capability_must_match_the_typed_command() {
         CanonicalFixtureLoader::default().parse(&encoded(&value)),
         Err(FixtureLoadError::Invalid { ref field, .. }) if field.as_ref() == "$.capability"
     ));
+    for kind in ["moveUnit", "returnToSupply"] {
+        value["input"]["command"]["type"] = json!(kind);
+        value["input"]["command"]["target"] = json!({"col": 1, "row": 0});
+        CanonicalFixtureLoader::default()
+            .parse(&encoded(&value))
+            .expect("both manual and guarded moves use the movement capability");
+    }
 }
 
 #[test]

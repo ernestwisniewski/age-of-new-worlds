@@ -4,9 +4,10 @@ use std::collections::BTreeSet;
 
 use aonw_domain::{FogVisibility, GameState, HexCoord, MovementStep, Unit, UnitPosture};
 
-use super::{ArmySupplyMap, SUPPLIED_RECOVERY};
+use super::{ArmySupplyMap, ArmySupplyResolver, SUPPLIED_RECOVERY};
 use crate::{
-    DiplomacyPolicy, DiplomacyPolicyQuery, EngineContext, movement, unit_threatened_hexes,
+    DiplomacyPolicy, DiplomacyPolicyQuery, EngineContext, TerrainMovementPlan, movement,
+    unit_threatened_hexes,
 };
 
 /// A proposed ordinary move back into the current supply network.
@@ -23,6 +24,68 @@ pub struct ArmySupplyRecovery {
 }
 
 impl ArmySupplyMap {
+    fn for_return(state: &GameState, context: EngineContext<'_>, unit: &Unit) -> Option<Self> {
+        let mut resolver = ArmySupplyResolver::new(state, context.map(), context.ruleset());
+        let supply = resolver.for_unit(unit)?;
+        if supply.source.is_some() {
+            return None;
+        }
+        Some(resolver.map_for_unit(unit, supply))
+    }
+
+    /// The client sends a target, never a trusted route. An occupied target's
+    /// approach tile must not be accepted as the requested supply destination.
+    pub(crate) fn matches_recovery_order(
+        state: &GameState,
+        context: EngineContext<'_>,
+        unit: &Unit,
+        plan: &TerrainMovementPlan,
+    ) -> bool {
+        plan.target() == plan.destination()
+            && Self::for_return(state, context, unit)
+                .and_then(|map| map.find_recovery(state, context.with_world(state), unit))
+                .is_some_and(|proposal| {
+                    proposal.path.iter().copied().eq(plan
+                        .steps()
+                        .iter()
+                        .copied()
+                        .map(MovementStep::coordinate))
+                })
+    }
+
+    /// Check both the approved itinerary and the actual route for the new
+    /// movement allowance. Stop if either path crosses a newly threatened tile.
+    pub(crate) fn can_continue_return(
+        state: &GameState,
+        context: EngineContext<'_>,
+        unit: &Unit,
+        plan: &TerrainMovementPlan,
+    ) -> bool {
+        let Some(saved) = unit.queued_path() else {
+            return false;
+        };
+        let Some(map) = Self::for_return(state, context, unit) else {
+            return false;
+        };
+        let target = saved.target();
+        if plan.destination() != target
+            || !(map.city.contains(&target) || map.road.contains(&target))
+        {
+            return false;
+        }
+        let danger = map.danger(state, context);
+        let visible = |hex| {
+            state.fog_of_war().visibility(unit.owner_player_id(), hex) == FogVisibility::Visible
+        };
+        visible(unit.position())
+            && saved
+                .steps()
+                .iter()
+                .skip(1)
+                .chain(plan.steps().iter().skip(1))
+                .all(|step| visible(step.coordinate()) && !danger.contains(&step.coordinate()))
+    }
+
     pub(crate) fn find_recovery(
         &self,
         state: &GameState,

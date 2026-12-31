@@ -438,6 +438,7 @@ final class _MovementProbe implements MovementSessionPort {
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
+    bool returnToSupply = false,
   }) async {
     commands.add((revision: expectedRevision, unit: unitId, target: target));
     final completion = pending;

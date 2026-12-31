@@ -4260,7 +4260,20 @@ class AonwLocalizationsEs extends AonwLocalizations {
 
   @override
   String get supplyRecoveryHint =>
-      'La ruta evita las amenazas conocidas. Revísala en el próximo turno.';
+      'Antes de moverse en cada turno, la unidad comprueba la ruta. Se detiene si deja de ser segura o el destino pierde el suministro.';
+
+  @override
+  String get supplyReturnStopped => 'Regreso al suministro interrumpido';
+
+  @override
+  String get supplyReturnStoppedHelp =>
+      'La ruta ya no es segura o el destino ha perdido el suministro. Selecciona una unidad detenida para buscar otra ruta.';
+
+  @override
+  String get supplyReturnFind => 'Buscar otra ruta al suministro';
+
+  @override
+  String get supplyReturnGuard => 'Ruta revisada cada turno';
 
   @override
   String unitSupplyLost(int count) {

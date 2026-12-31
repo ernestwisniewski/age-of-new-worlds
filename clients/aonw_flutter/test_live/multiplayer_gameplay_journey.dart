@@ -65,6 +65,19 @@ Future<int> _prepareGameplay(AonwEngineSession session, int revision) async {
         (tile) => tile.coordinate.col == 2 && tile.coordinate.row == 4,
       )
       .coordinate;
+  // This tile is reachable, but there is no supply network yet. The server
+  // must reject a stale return without spending movement or a revision.
+  final rejected = (await session.send(
+    AonwClientRequest.returnToSupply(
+      expectedRevision: revision,
+      unitId: 'mover',
+      targetCol: target.col,
+      targetRow: target.row,
+    ),
+  )).require<AonwCommandResponse>().result;
+  expect(rejected.rejection, AonwCommandRejectionCode.movePathNotFound);
+  expect(rejected.stamp.revision, revision);
+  expect(rejected.evidence, isNull);
   final movement = await _command(
     session,
     AonwClientRequest.moveUnit(

@@ -11,14 +11,17 @@ import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/movement_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
+import 'package:aonw_flutter/features/map/read_model/stored_unit_route_view.dart';
 import 'package:aonw_flutter/features/settings/application/client_settings.dart';
 import 'package:aonw_flutter/features/settings/presentation/client_settings_controller.dart';
 import 'package:aonw_flutter/features/settings/presentation/client_settings_scope.dart';
 import 'package:aonw_flutter/features/turns/application/turn_session_port.dart';
+import 'package:aonw_flutter/features/turns/presentation/supply_return_monitor.dart';
 import 'package:aonw_flutter/features/turns/read_model/end_turn_risks.dart';
 import 'package:aonw_flutter/features/turns/read_model/pending_turn_actions_view.dart';
 import 'package:aonw_flutter/features/turns/read_model/turn_activity_view.dart';
 import 'package:aonw_flutter/features/turns/read_model/turn_command_view.dart';
+import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter/material.dart';
@@ -32,6 +35,7 @@ import '../../../../support/stored_route_test_fixture.dart';
 import '../../../../support/test_map_input_source.dart';
 import 'map_withdrawal_fixture.dart';
 
+part 'map_turn_review_harness.dart';
 part 'map_turn_route_change_checks.dart';
 part 'map_turn_route_overlay_checks.dart';
 part 'map_turn_route_pair_checks.dart';
@@ -39,6 +43,7 @@ part 'map_turn_route_priority_checks.dart';
 part 'map_turn_route_risk_checks.dart';
 part 'map_turn_route_timeline_checks.dart';
 part 'map_turn_supply_checks.dart';
+part 'map_turn_supply_monitor_checks.dart';
 part 'map_withdrawal_preview_checks.dart';
 part 'map_withdrawal_route_checks.dart';
 
@@ -69,6 +74,7 @@ void main() {
   _turnRouteRiskChecks();
   _turnRouteTimelineChecks();
   _turnSupplyChecks();
+  _turnSupplyMonitorChecks();
   _withdrawalPreviewChecks();
   _withdrawalRouteChecks();
 
@@ -347,151 +353,4 @@ void main() {
     expect(current.session.endTurnCalls, 0);
     expect(previous.session.endTurnCalls, 0);
   });
-}
-
-final class _Harness {
-  _Harness(this.session, this.movement, this.readOnly);
-
-  final FakeGameSession session;
-  final MovementSessionPort? movement;
-  final bool readOnly;
-  final input = TestMapInputSource();
-  final game = AonwFlameGame();
-  late final capabilities = testGameSessionCapabilities(
-    session,
-    movement: movement,
-  );
-  late final controller = MapPresentationController(
-    capabilities: readOnly
-        ? capabilities.forViewer(map: session)
-        : capabilities,
-  );
-  GameSessionReady get ready => controller.state as GameSessionReady;
-
-  Future<void> open(WidgetTester tester) async {
-    await tester.tap(_end);
-    await tester.pumpAndSettle();
-    expect(_review, findsOneWidget);
-    expect(session.endTurnCalls, 0);
-  }
-
-  static Future<_Harness> mount(
-    WidgetTester tester, {
-    bool automatic = false,
-    bool gamepad = true,
-    bool pending = false,
-    bool hidden = false,
-    int due = 9,
-    MediaQueryData? display,
-    MovementSessionPort? movement,
-    FakeGameSession? session,
-    bool readOnly = false,
-  }) async {
-    final h = _Harness(
-      session ?? _session(pending, hidden, due),
-      movement,
-      readOnly,
-    );
-    addTearDown(h.controller.dispose);
-    addTearDown(h.input.close);
-    final settings = ClientSettingsController.ephemeral();
-    addTearDown(settings.dispose);
-    await settings.update(
-      ClientSettings.defaults.copyWith(
-        gamepad: ClientGamepadSettings(enabled: gamepad),
-        automation: ClientAutomationSettings(
-          advanceActions: false,
-          endTurn: automatic,
-        ),
-      ),
-    );
-    await settings.load();
-    final routes = RouteObserver<ModalRoute<void>>();
-    final media =
-        display ??
-        const MediaQueryData(size: Size(1000, 800), disableAnimations: true);
-    await tester.binding.setSurfaceSize(media.size);
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(
-      ClientSettingsScope(
-        controller: settings,
-        child: LocalizedTestApp(
-          navigatorObservers: [routes],
-          home: MediaQuery(
-            data: media,
-            child: Scaffold(
-              body: MapScreen(
-                onReturnToMenu: display == null ? null : () {},
-                routeObserver: routes,
-                controller: h.controller,
-                inputSource: h.input,
-                flameGameFactory: () => h.game,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    return h;
-  }
-}
-
-FakeGameSession _session(bool pending, bool hidden, int due) {
-  final movement = pending ? 12 : 0;
-  final base = testMapScene(
-    cols: 10,
-    rows: 6,
-    units: [
-      testVisibleUnit(
-        id: 'merchant',
-        name: 'Merchant',
-        kind: VisibleUnitKind.merchant,
-        coordinate: _stack,
-        movementUnits: 0,
-      ),
-      testVisibleUnit(coordinate: _stack, movementUnits: movement),
-      testVisibleUnit(
-        id: 'foreign',
-        ownerPlayerId: 'other',
-        coordinate: (col: 2, row: 1),
-      ),
-      testVisibleUnit(
-        id: 'distant',
-        coordinate: (col: 7, row: 3),
-        movementUnits: 0,
-      ),
-    ],
-  );
-  final player = targetFeedbackPlayer(
-    promisedWithdrawal(base.player, due: due),
-    fog: hidden
-        ? MapFogView(
-            enabled: true,
-            discoveredHexes: const [_stack, (col: 3, row: 1)],
-            visibleHexes: const [_stack],
-          )
-        : null,
-  );
-  final session = FakeGameSession.success(
-    base.withPlayer(player),
-    reachableResult: testReachableView(
-      availableMovementUnits: movement,
-      tiles: movement > 0 ? withdrawalTiles : const [],
-    ),
-    turnFailure: const TurnSessionException(
-      code: 'offline',
-      message: 'Unavailable',
-    ),
-  );
-  session.pendingTurnActionsResult = PendingTurnActionsView(
-    stamp: player.stamp,
-    actorPlayerId: player.actorPlayerId,
-    canActivate: true,
-    actions: [
-      if (pending)
-        const PendingUnitTurnActionView(unitId: _commander, coordinate: _stack),
-    ],
-  );
-  return session;
 }

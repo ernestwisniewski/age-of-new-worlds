@@ -75,11 +75,13 @@ final class MovementCommandRunner {
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
+    required bool returnToSupply,
   }) => _execute(
     () => _session.moveUnit(
       expectedRevision: expectedRevision,
       unitId: unitId,
       target: target,
+      returnToSupply: returnToSupply,
     ),
   );
 

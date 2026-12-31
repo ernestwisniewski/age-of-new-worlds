@@ -1,3 +1,5 @@
+mod monitor;
+
 use aonw_domain::{MovementStep, QueuedMovePath, UnitPosture};
 
 use super::*;

@@ -204,6 +204,7 @@ final class MerchantMovementSpy implements MovementSessionPort {
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
+    bool returnToSupply = false,
   }) async {
     moveCalls += 1;
     throw StateError('Merchant targeting must use its native logistics order.');

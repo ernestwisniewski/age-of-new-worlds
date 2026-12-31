@@ -63,7 +63,8 @@ extension _MapScreenRouteChange on _MapScreenState {
   }
 
   void _resumeOtherAlerts(_RouteReview review, String changedUnitId) {
-    if (review.risks.length < 2 || !identical(review.session, _turnSession)) {
+    if (review.risks.length + review.stopped.length < 2 ||
+        !identical(review.session, _turnSession)) {
       return;
     }
     final state = widget.controller.state;
@@ -83,6 +84,10 @@ extension _MapScreenRouteChange on _MapScreenState {
         player.turn,
         player.stamp.revision,
       ),
+      stopped: {
+        for (final unit in review.stopped)
+          if (unit.id != changedUnitId) unit.id: unit.coordinate,
+      },
       units: {
         for (final risk in review.risks)
           if (risk.unit.id != changedUnitId) risk.unit.id,

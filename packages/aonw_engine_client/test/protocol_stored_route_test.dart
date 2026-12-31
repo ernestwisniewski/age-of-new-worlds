@@ -2,6 +2,28 @@ import 'package:aonw_engine_client/aonw_engine_client.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('only an explicit true opts a queued move into supply monitoring', () {
+    final path = _route(false);
+    expect(AonwQueuedMovePath.fromJson(path).supplyRecovery, isFalse);
+    expect(
+      AonwQueuedMovePath.fromJson({
+        ...path,
+        'supplyRecovery': true,
+      }).supplyRecovery,
+      isTrue,
+    );
+    for (final invalid in [false, null, 1, 'true']) {
+      expect(
+        () => AonwQueuedMovePath.fromJson({...path, 'supplyRecovery': invalid}),
+        throwsFormatException,
+      );
+    }
+    expect(
+      () => _decode({..._route(true), 'supplyRecovery': true}, true),
+      throwsFormatException,
+    );
+  });
+
   for (final merchant in [false, true]) {
     test('decodes immutable private route metadata (merchant: $merchant)', () {
       final value = _route(merchant);

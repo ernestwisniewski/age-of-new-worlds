@@ -33,6 +33,7 @@ pub(crate) const fn command_name(command: &ReplayCommandDto) -> &'static str {
         ReplayCommandDto::AutomateWorker { .. } => "AutomateWorker",
         ReplayCommandDto::AttackHex { .. } => "AttackHex",
         ReplayCommandDto::MoveUnit { .. } => "MoveUnit",
+        ReplayCommandDto::ReturnToSupply { .. } => "ReturnToSupply",
         ReplayCommandDto::AutoExploreUnit { .. } => "AutoExploreUnit",
         ReplayCommandDto::AssignMerchantTradeRoute { .. } => "AssignMerchantTradeRoute",
         ReplayCommandDto::MoveMerchantToCity { .. } => "MoveMerchantToCity",

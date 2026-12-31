@@ -89,6 +89,7 @@ pub fn decode_client_player_command<R>(
         ))),
         command @ (ClientCommandDto::AttackHex { .. }
         | ClientCommandDto::MoveUnit { .. }
+        | ClientCommandDto::ReturnToSupply { .. }
         | ClientCommandDto::AutoExploreUnit { .. }
         | ClientCommandDto::AssignMerchantTradeRoute { .. }
         | ClientCommandDto::MoveMerchantToCity { .. }

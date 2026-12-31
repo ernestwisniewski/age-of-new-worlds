@@ -39,6 +39,7 @@ pub(super) enum DecodedCommand {
     AutomateWorker(WorkerUnitRequest),
     Attack(AttackHexRequest),
     Move(MoveUnitRequest),
+    ReturnToSupply(MoveUnitRequest),
     AutoExplore(AutoExploreUnitRequest),
     AssignMerchantRoute(MerchantCityRequest),
     MoveMerchantToCity(MerchantCityRequest),
@@ -306,11 +307,12 @@ pub(super) fn command(command: ClientCommandDto) -> Result<DecodedCommand, Clien
             expected_revision,
             unit_id,
             target,
-        } => Ok(DecodedCommand::Move(MoveUnitRequest {
+        } => move_unit(expected_revision, unit_id, target).map(DecodedCommand::Move),
+        ClientCommandDto::ReturnToSupply {
             expected_revision,
-            unit_id: decode_unit_id(unit_id)?,
-            target: HexCoord::new(target.col, target.row),
-        })),
+            unit_id,
+            target,
+        } => move_unit(expected_revision, unit_id, target).map(DecodedCommand::ReturnToSupply),
         ClientCommandDto::AutoExploreUnit {
             expected_revision,
             unit_id,
@@ -399,6 +401,18 @@ fn select_city_expansion_hex(
     Ok(SelectCityExpansionHexRequest {
         expected_revision,
         city_id: decode_city_id(city_id)?,
+        target: HexCoord::new(target.col, target.row),
+    })
+}
+
+fn move_unit(
+    expected_revision: u64,
+    unit_id: String,
+    target: CoordinateDto,
+) -> Result<MoveUnitRequest, ClientDecodeError> {
+    Ok(MoveUnitRequest {
+        expected_revision,
+        unit_id: decode_unit_id(unit_id)?,
         target: HexCoord::new(target.col, target.row),
     })
 }

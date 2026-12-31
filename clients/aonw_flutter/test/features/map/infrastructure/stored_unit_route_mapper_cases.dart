@@ -30,6 +30,9 @@ void registerStoredUnitRouteCases(PlayerMapViewMapper mapper) {
       (col: 0, row: 0),
       (col: 1, row: 0),
     ]);
+    expect(route.supplyRecovery, isFalse);
+    final monitored = read(_routeDetails(_storedRouteSteps, guarded: true));
+    expect(monitored.units.single.queuedRoute!.supplyRecovery, isTrue);
     expect(route.steps.last.enterCostUnits, 2);
     expect(route.steps.last.cumulativeCostUnits, 2);
     expect(() => route.steps.clear(), throwsUnsupportedError);
@@ -109,6 +112,7 @@ AonwOwnedUnitDetails _routeDetails(
   List<AonwPersistedMovementStep> steps, {
   List<int> turns = const [1, 1],
   List<int> roads = const [],
+  bool guarded = false,
   AonwCoordinate target = const AonwCoordinate(col: 1, row: 0),
 }) => AonwOwnedUnitDetails(
   canOfferCityFounding: false,
@@ -119,6 +123,7 @@ AonwOwnedUnitDetails _routeDetails(
     stepTurns: turns,
     roadStepIndices: roads,
     target: target,
+    supplyRecovery: guarded,
     steps: steps,
   ),
   merchantTradeRoute: null,

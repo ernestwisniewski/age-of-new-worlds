@@ -88,15 +88,19 @@ final class EngineMovementGateway {
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
+    required bool returnToSupply,
     required EngineRequestSender send,
     required EnginePatchApplier applyPatch,
   }) async {
     try {
       final context = readContext();
       requireControlledUnit(context, unitId);
+      final commandRequest = returnToSupply
+          ? AonwClientRequest.returnToSupply
+          : AonwClientRequest.moveUnit;
       final response = await send(
         context,
-        AonwClientRequest.moveUnit(
+        commandRequest(
           expectedRevision: expectedRevision,
           unitId: unitId,
           targetCol: target.col,

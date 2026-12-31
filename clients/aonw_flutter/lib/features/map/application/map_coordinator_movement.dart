@@ -9,7 +9,12 @@ extension MapCoordinatorMovement on MapCoordinator {
       return null;
     }
     final route = current.interaction.currentRouteFor(current.recipient);
-    return route == null ? null : (current, route);
+    if (route == null) return null;
+    if (current.interaction.returningToSupply) {
+      final proposal = current.interaction.supplyRecoveryFor(current.recipient);
+      if (proposal == null || !proposal.matchesRoute(route)) return null;
+    }
+    return (current, route);
   }
 
   Future<void> _confirmMove() async {
@@ -37,6 +42,7 @@ extension MapCoordinatorMovement on MapCoordinator {
       expectedRevision: current.recipient.stamp.revision,
       unitId: unitId,
       target: route.target,
+      returnToSupply: current.interaction.returningToSupply,
     );
     final ready = _currentInteraction(generation);
     if (ready == null) return false;

@@ -13,6 +13,7 @@ extension _MapScreenBinding on _MapScreenState {
     if (oldWidget.controller != widget.controller) {
       _turnReview = null;
       _reviewedTurn = null;
+      _stoppedReturn = null;
       _routeReviewPause = null;
       _remainingRouteReview = null;
       _turnFocusGeneration += 1;

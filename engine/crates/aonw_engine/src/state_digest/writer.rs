@@ -106,7 +106,8 @@ impl DigestWriter {
         match route {
             None => self.u8(0),
             Some(route) => {
-                self.u8(1);
+                // Keep the original route tag for historical orders and replays.
+                self.u8(if route.is_supply_recovery() { 2 } else { 1 });
                 self.coordinate(route.target());
                 self.steps(route.steps());
             }

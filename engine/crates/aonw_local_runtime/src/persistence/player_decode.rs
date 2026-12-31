@@ -65,15 +65,9 @@ pub(super) fn decode_command(
                 aonw_contracts::CityConquestActionDto::Destroy => CityConquestAction::Destroy,
             },
         })),
-        ReplayCommandDto::MoveUnit {
-            expected_revision,
-            unit_id,
-            target,
-        } => Ok(ReplayRuntimeCommand::Move(MoveUnitRequest {
-            expected_revision: *expected_revision,
-            unit_id: UnitId::new(unit_id.clone()).map_err(PersistenceError::InvalidUnit)?,
-            target: aonw_domain::HexCoord::new(target.col, target.row),
-        })),
+        command @ (ReplayCommandDto::MoveUnit { .. } | ReplayCommandDto::ReturnToSupply { .. }) => {
+            decode_move_command(command)
+        }
         ReplayCommandDto::AutoExploreUnit {
             expected_revision,
             unit_id,
@@ -118,6 +112,36 @@ pub(super) fn decode_command(
             Ok(decode_turn_command(command))
         }
     }
+}
+
+fn decode_move_command(
+    command: &ReplayCommandDto,
+) -> Result<ReplayRuntimeCommand, PersistenceError> {
+    let (ReplayCommandDto::MoveUnit {
+        expected_revision,
+        unit_id,
+        target,
+    }
+    | ReplayCommandDto::ReturnToSupply {
+        expected_revision,
+        unit_id,
+        target,
+    }) = command
+    else {
+        unreachable!("only movement commands are decoded here")
+    };
+    let request = MoveUnitRequest {
+        expected_revision: *expected_revision,
+        unit_id: UnitId::new(unit_id.clone()).map_err(PersistenceError::InvalidUnit)?,
+        target: aonw_domain::HexCoord::new(target.col, target.row),
+    };
+    Ok(
+        if matches!(command, ReplayCommandDto::ReturnToSupply { .. }) {
+            ReplayRuntimeCommand::ReturnToSupply(request)
+        } else {
+            ReplayRuntimeCommand::Move(request)
+        },
+    )
 }
 
 fn decode_research_command(command: &ReplayCommandDto) -> ReplayRuntimeCommand {

@@ -110,7 +110,12 @@ final class MapUnitDetails extends StatelessWidget {
           if (options?.supply case final supply?) ...[
             _UnitSupply(supply: supply),
             if (MapSupplyControls.maybeOf(context) case final controls?) ...[
-              if (supply.source == null)
+              if (unit.queuedRoute?.supplyRecovery == true)
+                Text(
+                  l10n.supplyRecoveryHint,
+                  key: const ValueKey('monitored-supply-order'),
+                )
+              else if (supply.source == null)
                 _UnitSupplyRecovery(
                   controls: controls,
                   options: options!,

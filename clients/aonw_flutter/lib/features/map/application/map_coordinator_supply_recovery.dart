@@ -54,7 +54,7 @@ extension MapCoordinatorSupplyRecovery on MapCoordinator {
           selected: route.target,
           route: route,
           moveTargeting: true,
-          withdrawalSuggested: false,
+          suggestion: MoveSuggestion.supplyRecovery,
           clearMovementError: true,
         ),
       ),

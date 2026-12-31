@@ -115,6 +115,7 @@ impl MovementStep {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct QueuedMovePath {
     target: HexCoord,
+    supply_recovery: bool,
     steps: Box<[MovementStep]>,
 }
 
@@ -177,7 +178,24 @@ impl QueuedMovePath {
                 actual: actual_target,
             });
         }
-        Ok(Self { target, steps })
+        Ok(Self {
+            target,
+            steps,
+            supply_recovery: false,
+        })
+    }
+
+    /// Requires a supply and safety check before each automated movement.
+    #[must_use]
+    pub const fn with_supply_recovery(mut self) -> Self {
+        self.supply_recovery = true;
+        self
+    }
+
+    /// Whether this route was explicitly ordered as a return to supply.
+    #[must_use]
+    pub const fn is_supply_recovery(&self) -> bool {
+        self.supply_recovery
     }
 
     /// Returns the final requested coordinate.

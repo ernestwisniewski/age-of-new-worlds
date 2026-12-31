@@ -4268,7 +4268,20 @@ class AonwLocalizationsDe extends AonwLocalizations {
 
   @override
   String get supplyRecoveryHint =>
-      'Die Route umgeht bekannte Gefahren. Prüfe sie in der nächsten Runde erneut.';
+      'Vor jeder Bewegung prüft die Einheit die Route. Sie hält an, wenn der Weg unsicher wird oder das Ziel die Versorgung verliert.';
+
+  @override
+  String get supplyReturnStopped => 'Rückkehr zur Versorgung gestoppt';
+
+  @override
+  String get supplyReturnStoppedHelp =>
+      'Die Route ist unsicher oder das Ziel wird nicht mehr versorgt. Wähle eine angehaltene Einheit, um eine andere Route zu suchen.';
+
+  @override
+  String get supplyReturnFind => 'Andere Route zur Versorgung suchen';
+
+  @override
+  String get supplyReturnGuard => 'Routenprüfung in jeder Runde';
 
   @override
   String unitSupplyLost(int count) {

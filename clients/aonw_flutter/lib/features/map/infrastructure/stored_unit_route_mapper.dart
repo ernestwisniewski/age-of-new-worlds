@@ -22,6 +22,7 @@ StoredUnitRouteView? mapQueuedUnitRoute(AonwPlayerUnitView unit, MapView map) {
   validateRouteRoadIndices(route.roadStepIndices, steps.length);
   return StoredUnitRouteView(
     kind: StoredUnitRouteKind.queued,
+    supplyRecovery: route.supplyRecovery,
     target: target,
     steps: steps,
     stepTurns: route.stepTurns,

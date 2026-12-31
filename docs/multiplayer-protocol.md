@@ -96,8 +96,8 @@ a private view from another player's history.
 
 | Boundary | Contract |
 | --- | --- |
-| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 62 |
-| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 26 |
+| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 63 |
+| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 27 |
 | Stored state and replay | [Schema 3 and behavior 12](engine-persistence.md#behavior-12) |
 
 Both native adapters require an exact version match. Serverpod forwards
@@ -115,10 +115,10 @@ Behavior 12 uses [army supply](game-design/road-network.md#army-supply)
 for fortified recovery. There is no automatic migration from behavior 11.
 Finish or archive older matches on their original server build before upgrading.
 
-Client API 62 and server host API 26 add an optional
-[return route](#return-to-supply) and flag unsupplied units in the
-owner's view. These are derived from the current revision. Schema 3
-and behavior 12 remain unchanged.
+Client API 63 and server host API 27 add the explicit
+[`returnToSupply` command](#return-to-supply). Schema 3 and behavior 12
+remain compatible with earlier saves and replays. Upgrade both hosts
+before creating orders that use the new command.
 
 Unit production options and unit details report `oilUpkeep` when the unit
 will consume oil after deployment. The value is a positive integer per turn.
@@ -338,8 +338,17 @@ ranges. These checks use the owner's view at the query stamp.
 The [search](adr/0019-army-supply.md#returning-to-supply) proposes one
 ordinary route. Recheck the target, path, cost and timing against
 `routePlan` before showing the move for confirmation. Discard a stale
-proposal. Only a confirmed `moveUnit` changes the game. Later turns may
-change both threats and coverage.
+proposal. On explicit confirmation send `returnToSupply` with
+`expectedRevision`, `unitId` and `target`. The engine computes its own
+proposal and verifies the target and actual path. An ordinary `moveUnit`
+to the same hex retains the standard movement rules.
+
+The owner's `ownedDetails.queuedPath` includes `supplyRecovery: true`
+only while a monitored trip is queued. Omit the field for normal orders.
+A stopped return clears the queued path, preserves the refreshed movement
+budget and uses the existing owner-filtered `invalidatedOrderUnitIds`
+evidence. The next `unitActionOptions` query can offer a new route. A
+preview never issues a replacement order.
 
 ## Empire and worker queries
 

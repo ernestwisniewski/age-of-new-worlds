@@ -282,6 +282,7 @@ final class _MovementSpy implements MovementSessionPort {
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
+    bool returnToSupply = false,
   }) {
     moveCalls++;
     return session.moveUnit(

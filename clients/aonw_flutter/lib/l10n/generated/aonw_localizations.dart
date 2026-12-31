@@ -3916,8 +3916,32 @@ abstract class AonwLocalizations {
   /// No description provided for @supplyRecoveryHint.
   ///
   /// In en, this message translates to:
-  /// **'The route avoids known threats. Check it again next turn.'**
+  /// **'Before each turn’s move, the unit checks the route and stops if it is unsafe or the destination loses supply.'**
   String get supplyRecoveryHint;
+
+  /// No description provided for @supplyReturnStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to supply halted'**
+  String get supplyReturnStopped;
+
+  /// No description provided for @supplyReturnStoppedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The route is no longer safe or the destination has lost supply. Select a stopped unit to look for another route.'**
+  String get supplyReturnStoppedHelp;
+
+  /// No description provided for @supplyReturnFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find another route to supply'**
+  String get supplyReturnFind;
+
+  /// No description provided for @supplyReturnGuard.
+  ///
+  /// In en, this message translates to:
+  /// **'Return monitored each turn'**
+  String get supplyReturnGuard;
 
   /// No description provided for @unitSupplyLost.
   ///

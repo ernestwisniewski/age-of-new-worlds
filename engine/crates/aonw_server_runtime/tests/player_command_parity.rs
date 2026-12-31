@@ -46,7 +46,7 @@ fn every_closed_player_command_shape_matches_local_and_server_runtime() {
     let fixture = support::fixture([]);
     let map = support::map(2);
     let commands = command_shapes();
-    assert_eq!(commands.len(), 40);
+    assert_eq!(commands.len(), 41);
 
     for (label, command) in commands {
         verify_command_shape(label, &fixture, &map, command);
@@ -212,7 +212,7 @@ fn verify_command_shape(
     fixture: &support::Fixture,
     map: &aonw_content::MapDefinition,
     command: ClientCommandDto,
-) {
+) -> Vec<aonw_contracts::server::ServerRecipientOutcomeDto> {
     let actor = player("player-1");
     let ruleset = RulesetDefinition::standard().clone();
     let mut local = LocalRuntime::default();
@@ -292,6 +292,7 @@ fn verify_command_shape(
             recipient.recipient_player_id
         );
     }
+    server_result.recipients
 }
 
 #[test]

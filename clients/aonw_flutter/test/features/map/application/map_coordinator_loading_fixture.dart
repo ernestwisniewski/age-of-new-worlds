@@ -44,6 +44,7 @@ final class _CompletingGameSession
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
+    bool returnToSupply = false,
   }) => throw UnimplementedError();
 
   @override

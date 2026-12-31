@@ -41,3 +41,38 @@ pub(super) fn responses() -> Vec<ClientResponseBodyDto> {
         },
     ]
 }
+
+#[test]
+fn return_to_supply_accepts_only_revision_unit_and_target() {
+    use aonw_contracts::client::ClientCommandDto;
+    use serde_json::json;
+
+    let mut command = json!({
+        "type":"returnToSupply", "expectedRevision":7, "unitId":"guard",
+        "target":{"col":2,"row":0}
+    });
+    let decoded: ClientCommandDto = serde_json::from_value(command.clone()).unwrap();
+    assert!(matches!(decoded, ClientCommandDto::ReturnToSupply { .. }));
+    assert_eq!(serde_json::to_value(decoded).unwrap(), command);
+    command["path"] = json!([]);
+    assert!(serde_json::from_value::<ClientCommandDto>(command).is_err());
+}
+
+#[test]
+fn persisted_and_owner_route_flags_must_be_true_or_absent() {
+    use aonw_contracts::{QueuedMovePathDto, client::QueuedRouteViewDto};
+    use serde_json::json;
+
+    let legacy = json!({"targetCol":2,"targetRow":0,"steps":[]});
+    let route = serde_json::from_value::<QueuedMovePathDto>(legacy.clone()).unwrap();
+    assert!(!route.supply_recovery);
+    assert_eq!(serde_json::to_value(route).unwrap(), legacy);
+    for value in [json!(false), json!(null), json!(1), json!("true")] {
+        let mut saved = legacy.clone();
+        saved["supplyRecovery"] = value;
+        assert!(serde_json::from_value::<QueuedMovePathDto>(saved.clone()).is_err());
+        saved["stepTurns"] = json!([]);
+        saved["roadStepIndices"] = json!([]);
+        assert!(serde_json::from_value::<QueuedRouteViewDto>(saved).is_err());
+    }
+}

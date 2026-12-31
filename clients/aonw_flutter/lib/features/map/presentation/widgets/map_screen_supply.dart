@@ -100,10 +100,7 @@ extension _MapScreenSupply on _MapScreenState {
         ready,
         active: active,
       );
-      if (!active()) return;
-      if (result == SupplyRecoveryResult.previewed) {
-        _focusPlanPreview(returnRequested: true);
-      } else if (result == SupplyRecoveryResult.failed && mounted) {
+      if (result == SupplyRecoveryResult.failed && active() && mounted) {
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
           SnackBar(content: Text(context.aonwL10n.supplyRecoveryChanged)),
         );
@@ -113,5 +110,87 @@ extension _MapScreenSupply on _MapScreenState {
         _updateSupply(() => _supplyRequest = null);
       }
     }
+  }
+}
+
+typedef _StoppedReturn = ({
+  Object session,
+  PlayerMapView player,
+  String unitId,
+});
+
+extension _MapScreenStoppedReturn on _MapScreenState {
+  void _findNewReturn(GameSessionReady state, String unitId) {
+    final unit = state.recipient.controlledUnitById(unitId);
+    if (unit == null || unit.queuedTarget != null) return;
+    _stoppedReturn = (
+      session: _turnSession,
+      player: state.recipient,
+      unitId: unitId,
+    );
+    _flameGame.mapCamera.centerOnHex(unit.coordinate);
+    widget.controller.selectUnit(unitId, expectedCoordinate: unit.coordinate);
+    final ready = widget.controller.state;
+    if (ready is! GameSessionReady ||
+        ready.interaction.selectedUnitId != unitId) {
+      _stoppedReturn = null;
+    }
+  }
+
+  bool _currentReturnSelection(
+    GameSessionReady state,
+    _StoppedReturn request,
+  ) =>
+      identical(request.session, _turnSession) &&
+      identical(request.player, state.recipient) &&
+      state.interaction.selectedUnitId == request.unitId &&
+      state.interaction.route == null &&
+      state.inspection == null &&
+      _canReview(state);
+
+  // Selection loads reachability and owner-only action options separately.
+  // Never reuse an earlier proposal or replace a new manual selection.
+  void _checkStoppedReturn(GameSessionReady ready) {
+    final pending = _stoppedReturn;
+    if (pending == null) return;
+    if (!_currentReturnSelection(ready, pending)) {
+      _stoppedReturn = null;
+      return;
+    }
+    final interaction = ready.interaction;
+    final deck = interaction.actionDeck;
+    if (interaction.movementPending || deck?.loading == true) return;
+    if (deck?.options == null &&
+        deck?.queryFailure == null &&
+        interaction.movementError == null) {
+      return;
+    }
+    _stoppedReturn = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_turnPresentationAvailable || _turnReview != null) {
+        return;
+      }
+      final current = widget.controller.state;
+      if (current is GameSessionReady &&
+          _currentReturnSelection(current, pending) &&
+          identical(current.interaction.actionDeck?.options, deck?.options)) {
+        _offerNewReturn(current);
+      }
+    });
+  }
+
+  void _offerNewReturn(GameSessionReady ready) {
+    if (ready.interaction.supplyRecoveryFor(ready.recipient) != null &&
+        _canRequestReturn(ready)) {
+      unawaited(_previewReturn(ready));
+      return;
+    }
+    final l10n = context.aonwL10n;
+    final text = ready.interaction.actionDeck?.options == null
+        ? l10n.supplyRecoveryChanged
+        : l10n.supplyRecoveryNone;
+    ScaffoldMessenger.maybeOf(
+      context,
+    )?.showSnackBar(SnackBar(content: Text(text)));
   }
 }

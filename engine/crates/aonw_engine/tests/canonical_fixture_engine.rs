@@ -269,7 +269,26 @@ fn apply_command(
             expected_revision,
             unit_id,
             target,
-        } => apply_move_command(state, context, *expected_revision, unit_id, *target),
+        }
+        | ReplayCommandDto::ReturnToSupply {
+            expected_revision,
+            unit_id,
+            target,
+        } => {
+            let unit_id = UnitId::new(unit_id.as_str()).map_err(display_error)?;
+            let movement = MoveUnitCommand::new(
+                *expected_revision,
+                &unit_id,
+                HexCoord::new(target.col, target.row),
+            );
+            let movement = if matches!(command, ReplayCommandDto::ReturnToSupply { .. }) {
+                movement.with_supply_recovery()
+            } else {
+                movement
+            };
+            GameEngine::apply_player_owned(state, context, PlayerCommand::MoveUnit(movement))
+                .map_err(display_error)
+        }
         ReplayCommandDto::AutoExploreUnit {
             expected_revision,
             unit_id,
@@ -337,26 +356,6 @@ fn apply_command(
             turn::apply(state, context, command)
         }
     }
-}
-
-fn apply_move_command(
-    state: aonw_domain::GameState,
-    context: EngineContext<'_>,
-    expected_revision: u64,
-    unit_id: &str,
-    target: aonw_contracts::CoordinateDto,
-) -> Result<aonw_engine::DomainTransition, ExecutionError> {
-    let unit_id = UnitId::new(unit_id).map_err(display_error)?;
-    GameEngine::apply_player_owned(
-        state,
-        context,
-        PlayerCommand::MoveUnit(MoveUnitCommand::new(
-            expected_revision,
-            &unit_id,
-            HexCoord::new(target.col, target.row),
-        )),
-    )
-    .map_err(display_error)
 }
 
 fn apply_auto_explore(

@@ -349,6 +349,15 @@ pub enum ClientCommandDto {
         /// Requested target.
         target: CoordinateDto,
     },
+    /// Confirms a proposed return to supply, monitored before queued movement.
+    ReturnToSupply {
+        /// Revision bearing the owner's proposal.
+        expected_revision: u64,
+        /// Unit receiving the command.
+        unit_id: String,
+        /// Exact destination from the proposed return.
+        target: CoordinateDto,
+    },
     /// Starts or continues deterministic scout auto-exploration.
     AutoExploreUnit {
         /// Revision observed by the client.

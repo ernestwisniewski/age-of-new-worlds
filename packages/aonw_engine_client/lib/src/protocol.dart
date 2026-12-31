@@ -209,15 +209,31 @@ final class AonwClientRequest {
     required String unitId,
     required int targetCol,
     required int targetRow,
-  }) => AonwClientRequest._({
-    'type': 'dispatch',
-    'command': {
-      'type': 'moveUnit',
-      'expectedRevision': expectedRevision,
-      'unitId': unitId,
-      'target': {'col': targetCol, 'row': targetRow},
-    },
-  });
+  }) => AonwClientRequest._(
+    _movementCommand(
+      'moveUnit',
+      expectedRevision,
+      unitId,
+      targetCol,
+      targetRow,
+    ),
+  );
+
+  /// Confirms a resupply proposal and guards any automatic follow-up moves.
+  factory AonwClientRequest.returnToSupply({
+    required int expectedRevision,
+    required String unitId,
+    required int targetCol,
+    required int targetRow,
+  }) => AonwClientRequest._(
+    _movementCommand(
+      'returnToSupply',
+      expectedRevision,
+      unitId,
+      targetCol,
+      targetRow,
+    ),
+  );
 
   factory AonwClientRequest.autoExploreUnit({
     required int expectedRevision,

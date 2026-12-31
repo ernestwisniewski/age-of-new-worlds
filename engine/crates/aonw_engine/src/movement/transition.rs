@@ -12,6 +12,7 @@ pub struct MoveUnitCommand<'command> {
     expected_revision: u64,
     unit_id: &'command UnitId,
     target: HexCoord,
+    supply_recovery: bool,
 }
 
 impl<'command> MoveUnitCommand<'command> {
@@ -22,7 +23,15 @@ impl<'command> MoveUnitCommand<'command> {
             expected_revision,
             unit_id,
             target,
+            supply_recovery: false,
         }
+    }
+
+    /// Restricts this order to the owner's current supply recovery proposal.
+    #[must_use]
+    pub const fn with_supply_recovery(mut self) -> Self {
+        self.supply_recovery = true;
+        self
     }
 
     /// Returns the commanded unit.
@@ -216,6 +225,13 @@ pub(crate) fn apply_move_unit(
     let unit = state
         .unit(command.unit_id)
         .ok_or(MoveUnitError::UnitUpdateFailed)?;
+    if command.supply_recovery
+        && !crate::ArmySupplyMap::matches_recovery_order(state, context, unit, &plan)
+    {
+        return Err(MoveUnitError::Query(
+            TerrainMovementQueryError::PathNotFound,
+        ));
+    }
     let reachable_steps = plan.reachable_steps();
 
     if reachable_path_hits_hidden_blocker(state.units(), unit, reachable_steps, context) {
@@ -244,6 +260,7 @@ pub(crate) fn apply_move_unit(
             plan.destination(),
             plan.steps(),
             reachable_steps.len().saturating_sub(1),
+            command.supply_recovery,
         )?)
     };
     let updated = unit
@@ -321,6 +338,8 @@ pub(crate) fn movement_from_plan(
             plan.destination(),
             plan.steps(),
             reachable_steps.len().saturating_sub(1),
+            unit.queued_path()
+                .is_some_and(QueuedMovePath::is_supply_recovery),
         )?)
     };
     let updated = unit
@@ -355,6 +374,7 @@ fn rebase_queued_path(
     target: HexCoord,
     steps: &[MovementStep],
     reached_index: usize,
+    supply_recovery: bool,
 ) -> Result<QueuedMovePath, MoveUnitError> {
     let remaining = steps
         .get(reached_index..)
@@ -378,5 +398,11 @@ fn rebase_queued_path(
             Ok(MovementStep::new(step.coordinate(), enter_cost, cumulative))
         })
         .collect::<Result<Vec<_>, MoveUnitError>>()?;
-    QueuedMovePath::try_new(target, rebased).map_err(MoveUnitError::InvalidQueuedPath)
+    let path =
+        QueuedMovePath::try_new(target, rebased).map_err(MoveUnitError::InvalidQueuedPath)?;
+    Ok(if supply_recovery {
+        path.with_supply_recovery()
+    } else {
+        path
+    })
 }

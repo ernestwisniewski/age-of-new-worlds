@@ -59,7 +59,7 @@ extension _MapScreenScene on _MapScreenState {
 
   // Frame a new choice once. Rebuilds and panning must not pull the player
   // back. On cancellation, restore only within the original unit selection.
-  void _focusPlanPreview({bool returnRequested = false}) {
+  void _focusPlanPreview() {
     final ready = widget.controller.state;
     if (ready is! GameSessionReady ||
         ready.localHandoff.blocksGameplay ||
@@ -67,10 +67,10 @@ extension _MapScreenScene on _MapScreenState {
       _planFrame = null;
       return;
     }
-    _syncPlanChoice(ready, returnRequested);
+    _syncPlanChoice(ready);
   }
 
-  void _syncPlanChoice(GameSessionReady ready, bool returnRequested) {
+  void _syncPlanChoice(GameSessionReady ready) {
     final scope = (
       widget.controller,
       widget.controller.clientSessionIdentity?.instance,
@@ -81,13 +81,10 @@ extension _MapScreenScene on _MapScreenState {
     );
     final old = _planFrame;
     final same = old != null && old.scope == scope;
-    final move = ready.interaction.route;
-    final returning = _isReturnPreview(
-      move,
-      same ? old.plan : null,
-      returnRequested,
-    );
-    final plan = returning ? move : ready.interaction.worker?.previewedRoad;
+    final returning = ready.interaction.returningToSupply;
+    final plan = returning
+        ? ready.interaction.route
+        : ready.interaction.worker?.previewedRoad;
     final camera = _flameGame.mapCamera;
     if (plan == null) {
       _planFrame = null;
@@ -107,11 +104,6 @@ extension _MapScreenScene on _MapScreenState {
       (_) => _framePlan(path, frame),
     );
   }
-
-  // Only an explicit return request may frame a move. Keep that frame
-  // through rebuilds but leave manual route selection alone.
-  bool _isReturnPreview(Object? move, Object? previous, bool requested) =>
-      move != null && (requested || identical(move, previous));
 
   List<MapHexCoordinate>? _previewPath(GameSessionReady ready, bool returning) {
     if (returning) {

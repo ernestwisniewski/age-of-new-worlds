@@ -301,7 +301,7 @@ pub const fn encode_unit_posture(posture: UnitPosture) -> UnitPostureDto {
 }
 
 fn decode_queued_path(path: QueuedMovePathDto) -> Result<QueuedMovePath, MovementPathError> {
-    QueuedMovePath::try_new(
+    let route = QueuedMovePath::try_new(
         HexCoord::new(path.target_col, path.target_row),
         path.steps
             .into_iter()
@@ -313,13 +313,19 @@ fn decode_queued_path(path: QueuedMovePathDto) -> Result<QueuedMovePath, Movemen
                 )
             })
             .collect::<Vec<_>>(),
-    )
+    )?;
+    Ok(if path.supply_recovery {
+        route.with_supply_recovery()
+    } else {
+        route
+    })
 }
 
 /// Converts a validated queued route into its stable wire representation.
 #[must_use]
 pub fn encode_queued_path(path: &QueuedMovePath) -> QueuedMovePathDto {
     QueuedMovePathDto {
+        supply_recovery: path.is_supply_recovery(),
         target_col: path.target().col(),
         target_row: path.target().row(),
         steps: path

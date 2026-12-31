@@ -261,6 +261,7 @@ final class _Garrison implements UnitActionSessionPort, MovementSessionPort {
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
+    bool returnToSupply = false,
   }) => throw UnsupportedError('Unexpected move');
 
   @override

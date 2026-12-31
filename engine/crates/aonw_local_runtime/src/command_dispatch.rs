@@ -3,12 +3,13 @@ use aonw_domain::{CityConquestAction, CityId, HexCoord, TroopKind, UnitId};
 use aonw_engine::{
     AssignMerchantTradeRouteCommand, AttackHexCommand, AutoExploreUnitCommand,
     CommandRejectionCode, DetachTroopCommand, DomainEvent, ExecutionEvidence, FoundCityCommand,
-    GameEngine, MoveMerchantToCityCommand, MoveUnitCommand, PlayerCommand,
-    SelectCityExpansionHexCommand, ToggleWorkedHexCommand, UnitActionCommand,
+    GameEngine, MoveMerchantToCityCommand, PlayerCommand, SelectCityExpansionHexCommand,
+    ToggleWorkedHexCommand, UnitActionCommand,
 };
 
 mod artifact;
 mod diplomacy;
+mod movement;
 mod production;
 mod research;
 mod worker;
@@ -16,6 +17,8 @@ mod worker;
 pub use aonw_projection::PlayerViewPatch;
 pub(crate) use aonw_projection::{ProjectedView, RecipientDisclosure, diff_view, unchanged_view};
 pub(crate) use diplomacy::dispatch_diplomacy;
+pub use movement::MoveUnitRequest;
+pub(crate) use movement::{RuntimeMoveKind, dispatch_move};
 pub use production::ProductionCommandRequest;
 pub(crate) use production::dispatch_production;
 pub use research::{CancelResearchSelectionRequest, SelectTechnologyRequest};
@@ -43,17 +46,6 @@ pub struct AttackHexRequest {
 use crate::persistence::{replay_context, replay_entry};
 use crate::session::Session;
 use crate::{RuntimeError, SessionStamp};
-
-/// Current revision-bound manual-movement command.
-#[derive(Clone, Debug, Eq, Hash, PartialEq)]
-pub struct MoveUnitRequest {
-    /// Expected canonical revision.
-    pub expected_revision: u64,
-    /// Unit to move.
-    pub unit_id: UnitId,
-    /// Requested target.
-    pub target: HexCoord,
-}
 
 /// Current revision-bound city-founding command.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
@@ -231,31 +223,6 @@ pub(crate) fn dispatch_select_city_expansion_hex(
                     row: command.target.row(),
                 },
             },
-        },
-    )
-}
-
-pub(crate) fn dispatch_move(
-    session: &mut Session,
-    command: &MoveUnitRequest,
-) -> Result<CommandResult, RuntimeError> {
-    let replay_command = ReplayCommandDto::MoveUnit {
-        expected_revision: command.expected_revision,
-        unit_id: command.unit_id.as_str().to_owned(),
-        target: aonw_contracts::CoordinateDto {
-            col: command.target.col(),
-            row: command.target.row(),
-        },
-    };
-    dispatch_player(
-        session,
-        PlayerCommand::MoveUnit(MoveUnitCommand::new(
-            command.expected_revision,
-            &command.unit_id,
-            command.target,
-        )),
-        ReplayRecordDto::Player {
-            command: replay_command,
         },
     )
 }

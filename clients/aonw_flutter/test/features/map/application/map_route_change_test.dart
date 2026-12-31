@@ -489,6 +489,7 @@ final class _Harness implements MovementSessionPort {
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
+    bool returnToSupply = false,
   }) async {
     moves.add((expectedRevision, unitId, target));
     return result;

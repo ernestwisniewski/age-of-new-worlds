@@ -11,9 +11,13 @@ use aonw_server_runtime::query_player_dto;
 
 use super::*;
 
-fn garrison(first: TransportCondition, second: TransportCondition) -> support::Fixture {
+fn garrison(
+    first: TransportCondition,
+    second: TransportCondition,
+    guard_col: u16,
+) -> support::Fixture {
     let rules = RulesetDefinition::standard();
-    let map = support::map(4);
+    let map = support::map(guard_col + 1);
     let owner = player("player-1");
     let base = support::fixture([player("player-2")]);
     let soldier = Unit::builder(
@@ -21,7 +25,7 @@ fn garrison(first: TransportCondition, second: TransportCondition) -> support::F
         owner.clone(),
         UnitKind::Warrior,
         "Guard",
-        HexCoord::new(3, 0),
+        HexCoord::new(i32::from(guard_col), 0),
         MovementUnits::ZERO,
     )
     .with_posture(UnitPosture::Fortified)
@@ -190,7 +194,7 @@ fn army_supply_matches_private_queries_settlement_saves_and_replay_on_both_hosts
             true,
         ),
     ] {
-        let fixture = garrison(first, second);
+        let fixture = garrison(first, second, 3);
         let map = support::map(4);
         let rules = RulesetDefinition::standard().clone();
         let submit = ClientCommandDto::SubmitTurn {
@@ -223,5 +227,111 @@ fn army_supply_matches_private_queries_settlement_saves_and_replay_on_both_hosts
             .open_save_json(map, rules, &local.export_save_json().unwrap())
             .unwrap();
         assert_eq!(local_snapshot(&mut restored), expected);
+    }
+}
+
+#[test]
+fn only_explicit_returns_persist_monitoring_on_both_hosts_and_in_replays() {
+    use TransportCondition::{Operational, Pillaged};
+    let fixture = garrison(Operational, Pillaged, 8);
+    let map = support::map(9);
+    let rules = RulesetDefinition::standard();
+    let target = CoordinateDto { col: 2, row: 0 };
+    for (guarded, command) in [
+        (
+            true,
+            ClientCommandDto::ReturnToSupply {
+                expected_revision: 7,
+                unit_id: "guard".into(),
+                target,
+            },
+        ),
+        (
+            false,
+            ClientCommandDto::MoveUnit {
+                expected_revision: 7,
+                unit_id: "guard".into(),
+                target,
+            },
+        ),
+    ] {
+        verify_command_shape("supply return", &fixture, &map, command.clone());
+        let mut local = LocalRuntime::default();
+        local
+            .open(OpenSession::from_state(
+                map.clone(),
+                rules.clone(),
+                fixture.state.clone(),
+                player("player-1"),
+            ))
+            .unwrap();
+        let result = dispatch_local(&mut local, command);
+        assert_eq!(result.outcome, ClientCommandOutcomeDto::Accepted);
+        let snapshot = local_snapshot(&mut local);
+        let unit = &snapshot.units[0];
+        let path = unit
+            .owned_details
+            .as_ref()
+            .unwrap()
+            .queued_path
+            .as_ref()
+            .unwrap();
+        assert_eq!(path.supply_recovery, guarded);
+        assert_eq!(path.target_col, target.col);
+        assert!(unit.coordinate.col > target.col && unit.coordinate.col < 8);
+        let save = local.export_save_json().unwrap();
+        assert_eq!(save.contains("\"supplyRecovery\":true"), guarded);
+        let mut restored = LocalRuntime::default();
+        restored
+            .open_save_json(map.clone(), rules.clone(), &save)
+            .unwrap();
+        assert_eq!(local_snapshot(&mut restored), snapshot);
+        let replay = local.export_replay_json().unwrap();
+        assert_eq!(replay.contains("\"returnToSupply\""), guarded);
+        let verified =
+            LocalRuntime::verify_replay_json(map.clone(), rules.clone(), &replay).unwrap();
+        assert_eq!(&verified.final_stamp, local.snapshot().unwrap().stamp());
+        verify_dispatch_road_cut(&save, &map, guarded);
+    }
+}
+
+fn verify_dispatch_road_cut(save: &str, map: &aonw_content::MapDefinition, guarded: bool) {
+    use aonw_contracts::{SaveGameDto, TransportConditionDto, client::ClientEvidenceDto};
+    let mut state = SaveGameDto::from_json(save).unwrap().state;
+    let before = state.units[0].col;
+    let submit = ClientCommandDto::SubmitTurn {
+        expected_revision: state.revision,
+    };
+    for segment in &mut state.transport_network {
+        segment.condition = TransportConditionDto::Pillaged;
+    }
+    let cut = support::Fixture {
+        state: decode_game_state(state).unwrap(),
+        world: PreparedServerWorld::try_new(map.clone(), RulesetDefinition::standard().clone())
+            .unwrap(),
+    };
+    let deliveries = verify_command_shape("dispatch road cut", &cut, map, submit);
+    assert_eq!(deliveries.len(), 2);
+    for recipient in deliveries {
+        let Some(ClientEvidenceDto::TurnKernel {
+            invalidated_order_unit_ids,
+            movement_executions,
+            ..
+        }) = recipient.evidence
+        else {
+            panic!("missing turn evidence");
+        };
+        let unit = &recipient.snapshot.units[0];
+        let owner = recipient.recipient_player_id == "player-1";
+        assert_eq!(unit.owned_details.is_some(), owner);
+        assert_eq!(unit.coordinate.col == before, guarded);
+        if owner && guarded {
+            assert_eq!(invalidated_order_unit_ids, ["guard"]);
+            assert!(movement_executions.is_empty());
+            assert!(unit.movement_units > 0);
+            assert!(unit.owned_details.as_ref().unwrap().queued_path.is_none());
+        } else {
+            assert!(invalidated_order_unit_ids.is_empty());
+        }
     }
 }

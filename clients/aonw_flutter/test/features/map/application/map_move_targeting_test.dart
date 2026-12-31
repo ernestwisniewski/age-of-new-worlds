@@ -448,6 +448,7 @@ final class _Movement implements MovementSessionPort {
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
+    bool returnToSupply = false,
   }) async {
     commands.add(target);
     if (rejectFirstMove && commands.length == 1) {

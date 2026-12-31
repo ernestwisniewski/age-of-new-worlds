@@ -294,6 +294,7 @@ final class FakeGameSession
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
+    bool returnToSupply = false,
   }) async {
     final error = moveFailure;
     if (error != null) throw error;

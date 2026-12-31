@@ -128,10 +128,27 @@ pub struct MovementStepDto {
 #[derive(Clone, Debug, Eq, PartialEq, serde::Deserialize, serde::Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct QueuedMovePathDto {
+    /// Omitted for ordinary movement and legacy saves.
+    #[serde(
+        default,
+        skip_serializing_if = "std::ops::Not::not",
+        deserialize_with = "supplied"
+    )]
+    pub supply_recovery: bool,
     /// Final requested odd-q column.
     pub target_col: i32,
     /// Final requested odd-q row.
     pub target_row: i32,
     /// Steps in execution order, including the origin.
     pub steps: Vec<MovementStepDto>,
+}
+
+fn supplied<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<bool, D::Error> {
+    if <bool as serde::Deserialize>::deserialize(deserializer)? {
+        Ok(true)
+    } else {
+        Err(serde::de::Error::custom(
+            "supply flags must be true or absent",
+        ))
+    }
 }

@@ -120,7 +120,7 @@ extension MapCoordinatorWithdrawal on MapCoordinator {
         ready.interaction.copyWith(
           selected: best.target,
           route: best,
-          withdrawalSuggested: true,
+          suggestion: MoveSuggestion.withdrawal,
           clearMovementError: true,
         ),
       ),

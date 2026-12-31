@@ -303,10 +303,12 @@ final class _DelayedReachableSession implements MovementSessionPort {
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
+    bool returnToSupply = false,
   }) => delegate.moveUnit(
     expectedRevision: expectedRevision,
     unitId: unitId,
     target: target,
+    returnToSupply: returnToSupply,
   );
 }
 

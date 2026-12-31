@@ -1,3 +1,4 @@
+mod supply_orders;
 mod worker_orders;
 
 use std::collections::BTreeSet;
@@ -202,9 +203,14 @@ fn reset_and_advance_orders(
         let context = movement_context(&original, map, ruleset, state, &fog, &diplomacy);
         let (updated, execution, invalidated) = if original.merchant_trade_route().is_some() {
             advance_merchant(state.revision().get(), &units, state, context, &original)
+        } else if original
+            .queued_path()
+            .is_some_and(aonw_domain::QueuedMovePath::is_supply_recovery)
+        {
+            supply_orders::advance(state, &units, context, &original, &diplomacy, scope)
         } else if original.queued_path().is_some() && original.posture() != UnitPosture::AutoWorking
         {
-            advance_queued(state.revision().get(), &units, context, &original)
+            advance_queued(state, &units, context, &original)
         } else {
             (original, None, false)
         };
@@ -241,7 +247,7 @@ fn reset_and_advance_orders(
 }
 
 fn advance_queued(
-    revision: u64,
+    state: &GameState,
     units: &[Unit],
     context: EngineContext<'_>,
     unit: &Unit,
@@ -249,15 +255,19 @@ fn advance_queued(
     let Some(path) = unit.queued_path() else {
         return (unit.clone(), None, false);
     };
-    let planning_context = if unit.kind() == UnitKind::Merchant {
-        context.with_owned_city_stacking()
-    } else {
+    let planning_context = if path.is_supply_recovery() {
         context
+    } else if unit.kind() == UnitKind::Merchant {
+        context
+            .with_owned_city_stacking()
+            .with_unrestricted_hidden_pathing()
+    } else {
+        context.with_unrestricted_hidden_pathing()
     };
     let plan = plan_route_for_unit(
-        revision,
+        state.revision().get(),
         units,
-        planning_context.with_unrestricted_hidden_pathing(),
+        planning_context,
         unit,
         path.target(),
         unit.movement_units(),
@@ -266,17 +276,15 @@ fn advance_queued(
     let Ok(plan) = plan else {
         return (unit.without_queued_path(), None, true);
     };
+    if path.is_supply_recovery()
+        && !crate::ArmySupplyMap::can_continue_return(state, context, unit, &plan)
+    {
+        return (unit.without_queued_path(), None, true);
+    }
     if reachable_path_hits_hidden_blocker(units, unit, plan.reachable_steps(), context) {
         return (unit.clone(), None, false);
     }
-    movement_from_plan(
-        unit,
-        &plan,
-        aonw_domain::StateRevision::new(revision),
-        true,
-        unit.posture(),
-    )
-    .map_or_else(
+    movement_from_plan(unit, &plan, state.revision(), true, unit.posture()).map_or_else(
         |_| (unit.without_queued_path(), None, true),
         |movement| {
             (

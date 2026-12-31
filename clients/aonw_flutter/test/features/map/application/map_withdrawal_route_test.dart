@@ -316,5 +316,6 @@ final class _Search implements MovementSessionPort {
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
+    bool returnToSupply = false,
   }) => throw StateError('A withdrawal search cannot order a move.');
 }

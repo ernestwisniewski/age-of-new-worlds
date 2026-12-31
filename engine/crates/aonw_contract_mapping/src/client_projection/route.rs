@@ -5,6 +5,7 @@ use aonw_projection::OwnedRouteView;
 pub(super) fn queued_route(view: &OwnedRouteView<QueuedMovePath>) -> QueuedRouteViewDto {
     let route = crate::encode_queued_path(view.route());
     QueuedRouteViewDto {
+        supply_recovery: route.supply_recovery,
         target_col: route.target_col,
         target_row: route.target_row,
         steps: route.steps,

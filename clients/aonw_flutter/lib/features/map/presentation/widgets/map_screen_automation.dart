@@ -9,6 +9,10 @@ extension _MapScreenAutomation on _MapScreenState {
       widget.controller.networkResync,
     );
     _automaticFlow.observe(state, session: session);
+    if (state is GameSessionReady && !widget.controller.readOnly) {
+      _supplyMonitor.observe(state.recipient, session: _turnSession);
+      _checkStoppedReturn(state);
+    }
     final signature = (
       session,
       widget.controller.networkConnection,

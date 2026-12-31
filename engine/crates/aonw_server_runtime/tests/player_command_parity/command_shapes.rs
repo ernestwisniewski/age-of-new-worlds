@@ -265,6 +265,14 @@ pub(super) fn command_shapes() -> Vec<(&'static str, ClientCommandDto)> {
             },
         ),
         (
+            "returnToSupply",
+            ClientCommandDto::ReturnToSupply {
+                expected_revision: revision,
+                unit_id: unit_id(),
+                target: target(),
+            },
+        ),
+        (
             "autoExploreUnit",
             ClientCommandDto::AutoExploreUnit {
                 expected_revision: revision,

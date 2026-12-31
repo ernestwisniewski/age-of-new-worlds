@@ -18,6 +18,7 @@ abstract interface class MovementSessionPort {
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
+    bool returnToSupply = false,
   });
 }
 

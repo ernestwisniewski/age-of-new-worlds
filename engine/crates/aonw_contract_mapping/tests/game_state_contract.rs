@@ -61,6 +61,7 @@ fn contract() -> GameStateDto {
                 count: 2,
             }],
             queued_path: Some(QueuedMovePathDto {
+                supply_recovery: false,
                 target_col: 2,
                 target_row: 1,
                 steps: vec![

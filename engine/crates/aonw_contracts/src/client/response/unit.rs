@@ -45,14 +45,14 @@ pub struct OwnedUnitDetailsViewDto {
     #[serde(
         default,
         skip_serializing_if = "std::ops::Not::not",
-        deserialize_with = "supplied"
+        deserialize_with = "crate::supplied"
     )]
     pub has_army_supply: bool,
     /// Omitted unless a unit that can receive supplies currently lacks them.
     #[serde(
         default,
         skip_serializing_if = "std::ops::Not::not",
-        deserialize_with = "supplied"
+        deserialize_with = "crate::supplied"
     )]
     pub needs_army_supply: bool,
     /// Authoritative canOfferCityFounding affordance.
@@ -100,6 +100,13 @@ pub struct CityFoundingJobViewDto {
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct QueuedRouteViewDto {
+    /// True only for an explicitly confirmed return to supply.
+    #[serde(
+        default,
+        skip_serializing_if = "std::ops::Not::not",
+        deserialize_with = "crate::supplied"
+    )]
+    pub supply_recovery: bool,
     /// Target column.
     pub target_col: i32,
     /// Target row.
@@ -128,14 +135,4 @@ pub struct MerchantRouteViewDto {
     pub step_turns: Vec<u32>,
     /// Destination-step indices of recipient-known operational road edges.
     pub road_step_indices: Vec<u32>,
-}
-
-fn supplied<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<bool, D::Error> {
-    if bool::deserialize(deserializer)? {
-        Ok(true)
-    } else {
-        Err(serde::de::Error::custom(
-            "supply flags must be true or absent",
-        ))
-    }
 }

@@ -51,17 +51,18 @@ fn validate_capability(
 ) -> Result<(), FixtureLoadError> {
     let matches = matches!(
         (capability, command),
-        ("movement", ReplayCommandDto::MoveUnit { .. })
-            | (
-                "unit-action",
-                ReplayCommandDto::CancelUnitAction { .. }
-                    | ReplayCommandDto::SkipUnitTurn { .. }
-                    | ReplayCommandDto::FortifyUnit { .. }
-            )
-            | (
-                "turn-kernel-ready",
-                ReplayCommandDto::EndTurn { .. } | ReplayCommandDto::SubmitTurn { .. }
-            )
+        (
+            "movement",
+            ReplayCommandDto::MoveUnit { .. } | ReplayCommandDto::ReturnToSupply { .. }
+        ) | (
+            "unit-action",
+            ReplayCommandDto::CancelUnitAction { .. }
+                | ReplayCommandDto::SkipUnitTurn { .. }
+                | ReplayCommandDto::FortifyUnit { .. }
+        ) | (
+            "turn-kernel-ready",
+            ReplayCommandDto::EndTurn { .. } | ReplayCommandDto::SubmitTurn { .. }
+        )
     );
     if matches {
         Ok(())

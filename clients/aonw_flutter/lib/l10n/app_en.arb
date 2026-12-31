@@ -1201,7 +1201,11 @@
   "supplyRecoveryNone": "No safe route through visible tiles.",
   "supplyRecoveryBlocked": "Movement is unavailable or the unit already has orders.",
   "supplyRecoveryChanged": "The route has changed. Select the unit again.",
-  "supplyRecoveryHint": "The route avoids known threats. Check it again next turn.",
+  "supplyRecoveryHint": "Before each turn’s move, the unit checks the route and stops if it is unsafe or the destination loses supply.",
+  "supplyReturnStopped": "Return to supply halted",
+  "supplyReturnStoppedHelp": "The route is no longer safe or the destination has lost supply. Select a stopped unit to look for another route.",
+  "supplyReturnFind": "Find another route to supply",
+  "supplyReturnGuard": "Return monitored each turn",
   "unitSupplyLost": "Supply lost · {count}",
   "@unitSupplyLost": {
     "placeholders": {

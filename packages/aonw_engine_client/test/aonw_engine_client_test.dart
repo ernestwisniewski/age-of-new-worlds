@@ -20,6 +20,26 @@ void main() {
     });
   });
 
+  test('supply recovery retains its intent locally and online', () {
+    final request = AonwClientRequest.returnToSupply(
+      expectedRevision: 7,
+      unitId: 'unit-1',
+      targetCol: 3,
+      targetRow: 4,
+    );
+    const command = {
+      'type': 'returnToSupply',
+      'expectedRevision': 7,
+      'unitId': 'unit-1',
+      'target': {'col': 3, 'row': 4},
+    };
+    expect(jsonDecode(request.toJson()), {
+      'apiVersion': aonwClientApiVersion,
+      'request': {'type': 'dispatch', 'command': command},
+    });
+    expect(jsonDecode(request.toPlayerCommandJson()), command);
+  });
+
   test('queries cannot be encoded as player commands', () {
     expect(
       () => AonwClientRequest.reachable(

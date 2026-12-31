@@ -4164,7 +4164,20 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String get supplyRecoveryHint =>
-      'Trasa omija znane zagrożenia. Sprawdź ją ponownie w następnej turze.';
+      'Przed ruchem w każdej turze jednostka sprawdza trasę. Zatrzyma się, jeśli droga przestanie być bezpieczna lub cel straci zaopatrzenie.';
+
+  @override
+  String get supplyReturnStopped => 'Powrót do zaopatrzenia wstrzymany';
+
+  @override
+  String get supplyReturnStoppedHelp =>
+      'Trasa przestała być bezpieczna lub cel stracił zaopatrzenie. Wybierz zatrzymaną jednostkę, by poszukać innej drogi.';
+
+  @override
+  String get supplyReturnFind => 'Znajdź inną trasę do zaopatrzenia';
+
+  @override
+  String get supplyReturnGuard => 'Trasa sprawdzana co turę';
 
   @override
   String unitSupplyLost(int count) {

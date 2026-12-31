@@ -5,10 +5,11 @@ mod diplomacy;
 mod research;
 
 use crate::command_dispatch::{
-    RuntimeUnitActionKind, RuntimeWorkerCommandKind, dispatch_assign_merchant_route,
-    dispatch_attack, dispatch_auto_explore, dispatch_confirm_worker_improvement,
-    dispatch_detach_troop, dispatch_move, dispatch_move_merchant_to_city,
-    dispatch_select_worker_improvement, dispatch_unit_action, dispatch_worker_unit,
+    RuntimeMoveKind, RuntimeUnitActionKind, RuntimeWorkerCommandKind,
+    dispatch_assign_merchant_route, dispatch_attack, dispatch_auto_explore,
+    dispatch_confirm_worker_improvement, dispatch_detach_troop, dispatch_move,
+    dispatch_move_merchant_to_city, dispatch_select_worker_improvement, dispatch_unit_action,
+    dispatch_worker_unit,
 };
 use crate::query_cache::{QueryCache, QueryCacheStats};
 use crate::query_dispatch::dispatch_query;
@@ -279,10 +280,19 @@ impl LocalRuntime {
     ///
     /// Returns a session or internal error; see [`Self`] for command acceptance semantics.
     pub fn dispatch(&mut self, command: &MoveUnitRequest) -> Result<CommandResult, RuntimeError> {
-        let result = {
-            let session = self.session_mut()?;
-            dispatch_move(session, command)
-        };
+        let result = dispatch_move(self.session_mut()?, command, RuntimeMoveKind::Manual);
+        self.complete_dispatch(result)
+    }
+
+    pub(crate) fn return_to_supply(
+        &mut self,
+        command: &MoveUnitRequest,
+    ) -> Result<CommandResult, RuntimeError> {
+        let result = dispatch_move(
+            self.session_mut()?,
+            command,
+            RuntimeMoveKind::ReturnToSupply,
+        );
         self.complete_dispatch(result)
     }
 
@@ -295,10 +305,7 @@ impl LocalRuntime {
         &mut self,
         command: &AutoExploreUnitRequest,
     ) -> Result<CommandResult, RuntimeError> {
-        let result = {
-            let session = self.session_mut()?;
-            dispatch_auto_explore(session, command)
-        };
+        let result = dispatch_auto_explore(self.session_mut()?, command);
         self.complete_dispatch(result)
     }
 
@@ -311,10 +318,7 @@ impl LocalRuntime {
         &mut self,
         command: &MerchantCityRequest,
     ) -> Result<CommandResult, RuntimeError> {
-        let result = {
-            let session = self.session_mut()?;
-            dispatch_assign_merchant_route(session, command)
-        };
+        let result = dispatch_assign_merchant_route(self.session_mut()?, command);
         self.complete_dispatch(result)
     }
 
@@ -327,10 +331,7 @@ impl LocalRuntime {
         &mut self,
         command: &MerchantCityRequest,
     ) -> Result<CommandResult, RuntimeError> {
-        let result = {
-            let session = self.session_mut()?;
-            dispatch_move_merchant_to_city(session, command)
-        };
+        let result = dispatch_move_merchant_to_city(self.session_mut()?, command);
         self.complete_dispatch(result)
     }
 

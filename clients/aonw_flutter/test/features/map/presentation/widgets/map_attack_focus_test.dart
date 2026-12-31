@@ -191,10 +191,12 @@ final class _DelayedSelection
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
+    bool returnToSupply = false,
   }) => gameplay.moveUnit(
     expectedRevision: expectedRevision,
     unitId: unitId,
     target: target,
+    returnToSupply: returnToSupply,
   );
 
   @override

@@ -332,6 +332,7 @@ final class _LifecycleGameSession
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
+    bool returnToSupply = false,
   }) => throw UnimplementedError();
 
   @override

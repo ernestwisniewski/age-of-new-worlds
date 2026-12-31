@@ -175,7 +175,18 @@ final class MapSupplyLegend extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        summary,
+        if (interaction.returningToSupply && plan.estimatedTurns > 1)
+          Text(
+            context.aonwL10n.supplyReturnGuard,
+            key: const ValueKey('supply-return-guard'),
+            textAlign: TextAlign.center,
+            style: AonwTextStyles.bodyStrong.copyWith(
+              fontSize: 13,
+              color: MapPalette.unitSuccess,
+            ),
+          )
+        else
+          summary,
         Text(
           context.aonwL10n.supplyRecoveryHealing(
             supply.recoveryPerTurn,

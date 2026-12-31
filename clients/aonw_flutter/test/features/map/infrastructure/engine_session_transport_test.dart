@@ -42,6 +42,34 @@ void main() {
     diagnosticCause: cause,
   );
 
+  for (final guarded in [true, false]) {
+    test('movement dispatch preserves returnToSupply=$guarded', () async {
+      final requests = <AonwClientRequest>[];
+      await expectLater(
+        const EngineMovementGateway().moveUnit(
+          readContext: () => context,
+          expectedRevision: 0,
+          unitId: 'preview-commander',
+          target: (col: 1, row: 0),
+          returnToSupply: guarded,
+          send: (session, request) {
+            requests.add(request);
+            return fail(session, request);
+          },
+          applyPatch: (_, _) =>
+              throw StateError('No patch after transport failure.'),
+        ),
+        throwsA(isA<MovementSessionException>()),
+      );
+      expect(requests.single.request['command'], {
+        'type': guarded ? 'returnToSupply' : 'moveUnit',
+        'expectedRevision': 0,
+        'unitId': 'preview-commander',
+        'target': {'col': 1, 'row': 0},
+      });
+    });
+  }
+
   test('maps shared transport failures to the movement boundary', () async {
     await expectLater(
       const EngineMovementGateway().reachable(

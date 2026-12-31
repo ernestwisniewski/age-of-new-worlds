@@ -4271,7 +4271,20 @@ class AonwLocalizationsFr extends AonwLocalizations {
 
   @override
   String get supplyRecoveryHint =>
-      'Le trajet évite les menaces connues. Vérifiez-le à nouveau au prochain tour.';
+      'Avant de se déplacer à chaque tour, l’unité vérifie son itinéraire. Elle s’arrête en cas de danger ou si la destination perd son ravitaillement.';
+
+  @override
+  String get supplyReturnStopped => 'Retour au ravitaillement interrompu';
+
+  @override
+  String get supplyReturnStoppedHelp =>
+      'Le trajet n’est plus sûr ou la destination n’est plus ravitaillée. Sélectionnez une unité à l’arrêt pour chercher un autre itinéraire.';
+
+  @override
+  String get supplyReturnFind => 'Chercher un autre trajet de ravitaillement';
+
+  @override
+  String get supplyReturnGuard => 'Trajet vérifié à chaque tour';
 
   @override
   String unitSupplyLost(int count) {

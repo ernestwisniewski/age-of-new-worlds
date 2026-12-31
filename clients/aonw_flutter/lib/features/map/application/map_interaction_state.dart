@@ -30,13 +30,16 @@ final class MapMovementFailure {
   final CommandRejectionCodeView? rejectionCode;
 }
 
+/// How the current route was requested. Manual previews have no suggestion.
+enum MoveSuggestion { withdrawal, supplyRecovery }
+
 final class MapInteractionState {
   const MapInteractionState({
     this.selected,
     this.selectedUnitId,
     this.reachable,
     this.route,
-    bool withdrawalSuggested = false,
+    MoveSuggestion? suggestion,
     this.movementPending = false,
     this.moveTargeting = false,
     this.researchFocused = false,
@@ -51,13 +54,13 @@ final class MapInteractionState {
     this.production,
     this.artifact,
     this.viewMode = MapViewMode.graphic,
-  }) : _withdrawalSuggested = withdrawalSuggested;
+  }) : _suggestion = suggestion;
 
   final MapHexCoordinate? selected;
   final String? selectedUnitId;
   final ReachableView? reachable;
   final RoutePlanView? route;
-  final bool _withdrawalSuggested;
+  final MoveSuggestion? _suggestion;
   final bool movementPending;
   final bool moveTargeting;
   final bool researchFocused;
@@ -74,7 +77,12 @@ final class MapInteractionState {
   final MapViewMode viewMode;
 
   bool get withdrawalSuggested =>
-      _withdrawalSuggested &&
+      _suggestion == MoveSuggestion.withdrawal && _matchesSuggestion;
+
+  bool get returningToSupply =>
+      _suggestion == MoveSuggestion.supplyRecovery && _matchesSuggestion;
+
+  bool get _matchesSuggestion =>
       moveTargeting &&
       route != null &&
       movementError == null &&
@@ -132,7 +140,7 @@ final class MapInteractionState {
     bool clearReachable = false,
     RoutePlanView? route,
     bool clearRoute = false,
-    bool withdrawalSuggested = false,
+    MoveSuggestion? suggestion,
     bool? movementPending,
     bool? moveTargeting,
     bool? researchFocused,
@@ -161,7 +169,7 @@ final class MapInteractionState {
     selectedUnitId: _nextUnitId(selectedUnitId, clearSelectedUnit),
     reachable: _replaceNullable(this.reachable, reachable, clearReachable),
     route: _replaceNullable(this.route, route, clearRoute),
-    withdrawalSuggested: _nextSuggestion(route, withdrawalSuggested),
+    suggestion: _nextSuggestion(route, suggestion, clearRoute),
     movementPending: movementPending ?? this.movementPending,
     researchFocused: researchFocused ?? this.researchFocused,
     moveTargeting: clearSelectedUnit || clearReachable
@@ -192,8 +200,17 @@ final class MapInteractionState {
     bool clear,
   ) => clear ? null : replacement ?? movementError;
 
-  bool _nextSuggestion(RoutePlanView? next, bool suggested) =>
-      next == null || identical(next, route) ? withdrawalSuggested : suggested;
+  // Only edits that retain the route also retain its intent. Replacing it
+  // with a manual preview of the same destination must drop the guard.
+  MoveSuggestion? _nextSuggestion(
+    RoutePlanView? next,
+    MoveSuggestion? suggestion,
+    bool clear,
+  ) => clear
+      ? null
+      : next == null
+      ? _suggestion
+      : suggestion;
 }
 
 T? _replaceNullable<T>(T? current, T? replacement, bool clear) =>

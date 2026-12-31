@@ -18,6 +18,58 @@ const _destination = (col: 2, row: 1);
 
 void main() {
   test(
+    'confirmation guards only the reviewed return, even after a double tap',
+    () async {
+      final probe = await _Probe.open(() async => _route());
+      expect(await probe.preview(probe.ready), SupplyRecoveryResult.previewed);
+      final selection = probe.ready.interaction;
+      expect(selection.returningToSupply, isTrue);
+      expect(selection.copyWith().returningToSupply, isTrue);
+      expect(probe.orders, isEmpty);
+      probe.controller.confirmMove();
+      probe.controller.confirmMove();
+      await pumpEventQueue();
+      expect(probe.orders, [(0, _unit, _destination, true)]);
+      // The test transport rejects the order. Reconfirming cannot silently
+      // submit an ordinary unguarded move instead.
+      expect(probe.controller.canConfirmMove, isFalse);
+      probe.controller.confirmMove();
+      await pumpEventQueue();
+      expect(probe.orders, hasLength(1));
+    },
+  );
+
+  test(
+    'a manual preview of the same destination does not inherit the guard',
+    () async {
+      final route = _route();
+      final probe = await _Probe.open(() async => route);
+      expect(await probe.preview(probe.ready), SupplyRecoveryResult.previewed);
+      probe.controller.cancelInteraction();
+      expect(probe.ready.interaction.returningToSupply, isFalse);
+      probe.controller.toggleMoveTargeting();
+      probe.controller.select(_destination);
+      await pumpEventQueue();
+      expect(probe.ready.interaction.route, same(route));
+      expect(probe.ready.interaction.returningToSupply, isFalse);
+      probe.controller.select(_destination);
+      await pumpEventQueue();
+      expect(probe.orders, [(0, _unit, _destination, false)]);
+    },
+  );
+
+  test('a different target replaces the guard before the new order', () async {
+    final probe = await _Probe.open(() async => _route());
+    expect(await probe.preview(probe.ready), SupplyRecoveryResult.previewed);
+    probe.controller.select(_stop);
+    await pumpEventQueue();
+    expect(probe.ready.interaction.returningToSupply, isFalse);
+    probe.controller.confirmMove();
+    await pumpEventQueue();
+    expect(probe.orders, [(0, _unit, _stop, false)]);
+  });
+
+  test(
     'a second tap cannot duplicate or confirm a pending supply preview',
     () async {
       final gate = Completer<RoutePlanView>();
@@ -215,6 +267,7 @@ final class _Probe implements MovementSessionPort {
   final bool queued;
   final int movement;
   final queries = <(int, String, MapHexCoordinate)>[];
+  final orders = <(int, String, MapHexCoordinate, bool)>[];
   late final MapCoordinator controller;
 
   GameSessionReady get ready => controller.state as GameSessionReady;
@@ -295,7 +348,13 @@ final class _Probe implements MovementSessionPort {
     required int expectedRevision,
     required String unitId,
     required MapHexCoordinate target,
-  }) => throw StateError('A supply preview cannot order a move.');
+    bool returnToSupply = false,
+  }) async {
+    orders.add((expectedRevision, unitId, target, returnToSupply));
+    return const MoveUnitResultView.rejected(
+      code: CommandRejectionCodeView.movePathNotFound,
+    );
+  }
 }
 
 UnitActionOptionsView _options(int movement, ActiveUnitOrderKindView? order) =>
